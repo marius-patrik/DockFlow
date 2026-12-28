@@ -9,6 +9,12 @@ Set-Location $Root
 $LogDir = Join-Path $Root 'data\host-logs'
 New-Item -ItemType Directory -Force $LogDir | Out-Null
 $env:PGPORT = '55432' # 5432 often in Windows excluded port ranges
+# Managed tools + assistant mailbox live inside the repo (writable on
+# any checkout depth); never assume ~/workspace/projects/<repo>.
+$env:DOCKFLOW_TOOLS_DIR = Join-Path $Root 'tools'
+$env:PANDOC_BIN = Join-Path $Root 'tools\pandoc-3.8.2.1\pandoc.exe'
+$env:TYPST_BIN = Join-Path $Root 'tools\typst-x86_64-pc-windows-msvc\typst.exe'
+$env:ASSISTANT_BRIDGE_DIR = Join-Path $Root 'data\assistant-bridge'
 $Bun = (Get-Command bun -ErrorAction SilentlyContinue).Source
 if (-not $Bun) { $Bun = Join-Path $env:USERPROFILE '.bun\bin\bun.exe' }
 function Log($m) { "$(Get-Date -Format o) $m" | Tee-Object -Append (Join-Path $LogDir 'host.log') }
@@ -36,8 +42,30 @@ function Stop-One($name) {
   $pidFile = Join-Path $LogDir "$name.pid"
   if (Test-Path $pidFile) { Stop-Process -Id (Get-Content $pidFile) -Force -ErrorAction SilentlyContinue; Remove-Item $pidFile -Force }
 }
+function Ensure-Tools {
+  # Document panel binaries (pandoc + typst), fail-soft like
+  # ops/ensure-stack.sh: the stack runs without them, conversion
+  # reports the missing binary instead of a bogus path.
+  if (-not (Test-Path $env:PANDOC_BIN)) {
+    try {
+      $zip = Join-Path $env:TEMP 'dockflow-pandoc.zip'
+      Invoke-WebRequest 'https://github.com/jgm/pandoc/releases/download/3.8.2.1/pandoc-3.8.2.1-windows-x86_64.zip' -OutFile $zip
+      Expand-Archive $zip -DestinationPath $env:DOCKFLOW_TOOLS_DIR -Force
+      Log 'installed pandoc'
+    } catch { Log "pandoc download failed: $_" }
+  }
+  if (-not (Test-Path $env:TYPST_BIN)) {
+    try {
+      $zip = Join-Path $env:TEMP 'dockflow-typst.zip'
+      Invoke-WebRequest 'https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-pc-windows-msvc.zip' -OutFile $zip
+      Expand-Archive $zip -DestinationPath $env:DOCKFLOW_TOOLS_DIR -Force
+      Log 'installed typst'
+    } catch { Log "typst download failed: $_" }
+  }
+}
 function Start-Stack {
   Ensure-Env
+  Ensure-Tools
   Start-One 'db' @('run','scripts/db-embedded.ts')
   Start-Sleep 5
   Start-One 'api' @('run','src/server/index.ts')
@@ -47,6 +75,7 @@ function Stop-Stack { Stop-One 'dev'; Stop-One 'api'; Stop-One 'db' }
 switch ($Command) {
   'install' {
     Ensure-Env
+    Ensure-Tools
     & $Bun install
     Start-One 'db' @('run','scripts/db-embedded.ts'); Start-Sleep 8
     & $Bun run db:push

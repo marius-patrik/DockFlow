@@ -246,6 +246,8 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'terminal.fontSize',
   // color
   'appearance.theme',
+  'appearance.themeScheduleLightAt',
+  'appearance.themeScheduleDarkAt',
   'appearance.accentColor',
   'appearance.accentPreset',
   'appearance.fontSizeFloor',
@@ -296,6 +298,7 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'workbench.editor.editorActionsLocation',
   'terminal.integrated.tabs.enabled',
   'workbench.welcomePage.walkthroughs.openOnInstall',
+  'workbench.personalisedStart.enabled',
   'telemetry.telemetryLevel',
   'update.channel',
   'extensions.autoUpdate',

@@ -6,8 +6,26 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   // Radius scale (STYLING-ENGINE §G): derived from --radius by default,
   // each step independently overridable; Tailwind rounded-* utilities
   // resolve through these vars (@theme inline in index.css).
-  length('Shape', 'radius-sm', 'Radius small', 'calc(var(--radius) - 4px)', 0, 2, 0.0625, 'rem'),
-  length('Shape', 'radius-md', 'Radius medium', 'calc(var(--radius) - 2px)', 0, 2, 0.0625, 'rem'),
+  length(
+    'Shape',
+    'radius-sm',
+    'Radius small',
+    'max(0px, calc(var(--radius) - 4px))',
+    0,
+    2,
+    0.0625,
+    'rem',
+  ),
+  length(
+    'Shape',
+    'radius-md',
+    'Radius medium',
+    'max(0px, calc(var(--radius) - 2px))',
+    0,
+    2,
+    0.0625,
+    'rem',
+  ),
   length('Shape', 'radius-lg', 'Radius large', 'var(--radius)', 0, 2, 0.0625, 'rem'),
   length('Shape', 'radius-xl', 'Radius XL', 'calc(var(--radius) + 4px)', 0, 2.5, 0.0625, 'rem'),
   length('Shape', 'radius-2xl', 'Radius 2XL', 'calc(var(--radius) + 8px)', 0, 3, 0.0625, 'rem'),
@@ -71,7 +89,10 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     dark: 'solid',
     light: 'solid',
   },
-  length('Shape', 'border-width', 'Border width', '1px', 0, 4, 0.5),
+  // Default is one device pixel: --df-hairline is kept on the physical
+  // grid by installPixelSnapVars (125%/150% scaling); explicit theme
+  // values win over this default.
+  length('Shape', 'border-width', 'Border width', 'var(--df-hairline)', 0, 4, 0.5),
   length('Shape', 'ring-width', 'Focus ring width', '3px', 0, 6, 0.5),
   length('Shape', 'spacing', 'Spacing base', '0.25rem', 0.125, 0.5, 0.03125, 'rem'),
   length('Shape', 'label-fade-width', 'Label truncation fade width', '0px', 0, 48, 2),
@@ -467,10 +488,10 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   {
     group: 'Controls',
     name: '--segmented-trigger-radius',
-    label: 'Segmented trigger radius',
+    label: 'Segmented trigger radius (concentric)',
     type: 'text',
-    dark: 'var(--radius-md)',
-    light: 'var(--radius-md)',
+    dark: 'max(0px, calc(var(--segmented-radius) - var(--segmented-padding)))',
+    light: 'max(0px, calc(var(--segmented-radius) - var(--segmented-padding)))',
   },
   color(
     'Controls',
@@ -588,6 +609,14 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     type: 'font',
     dark: 'var(--font-sans)',
     light: 'var(--font-sans)',
+  },
+  {
+    group: 'Shape',
+    name: '--shadow-xs',
+    label: 'Shadow extra small',
+    type: 'shadow',
+    dark: '0 1px 1px oklch(0 0 0 / 20%)',
+    light: '0 1px 1px oklch(0 0 0 / 5%)',
   },
   {
     group: 'Shape',

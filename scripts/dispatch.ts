@@ -66,10 +66,26 @@ if (!process.env.DOCKFLOW_ALLOW_OVER_WIP) {
     nowUnix: Math.floor(Date.now() / 1000),
     minAgeMinutes: 0,
   });
+  // Dirty worktrees count toward WIP (was hardcoded 0: dispatch
+  // admitted past the limit while agents held dirty trees).
+  // Early-stop once dirty alone reaches the limit.
+  const wipLimit = Number(process.env.DOCKFLOW_WIP_LIMIT ?? WIP_LIMIT) || WIP_LIMIT;
+  let dirtyCount = 0;
+  const wtPaths = git(['worktree', 'list', '--porcelain'])
+    .filter((l) => l.startsWith('worktree '))
+    .map((l) => l.slice(9));
+  for (const wt of wtPaths) {
+    if (tips.length + dirtyCount >= wipLimit) break;
+    const status = Bun.spawnSync(['git', '-C', wt, 'status', '--porcelain'], {
+      stdout: 'pipe',
+      stderr: 'pipe',
+    });
+    if (status.exitCode === 0 && status.stdout.toString().trim()) dirtyCount++;
+  }
   const decision = wipDecision({
     tips: tips.length,
-    dirty: 0,
-    limit: Number(process.env.DOCKFLOW_WIP_LIMIT ?? WIP_LIMIT) || WIP_LIMIT,
+    dirty: dirtyCount,
+    limit: wipLimit,
     slug: task,
   });
   if (!decision.allowed) {
@@ -112,7 +128,9 @@ const proc = Bun.spawn(
 );
 const out = await new Response(proc.stdout).text();
 if ((await proc.exited) !== 0) {
-  console.error('dispatch: slot claim failed — queue the task, do not share a checkout');
+  console.error(
+    'dispatch: slot claim failed (load-aware admission may have refused, exit 75) — queue the task, do not share a checkout',
+  );
   process.exit(1);
 }
 const slot = JSON.parse(out.slice(out.indexOf('{'))) as {
