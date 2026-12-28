@@ -372,6 +372,7 @@ export function RealFileEditor({ path }: { path: string }) {
   // (manual + autosave) pauses until reload / keep mine / compare.
   const [baseline, setBaseline] = useState<string | null>(null);
   const [comparing, setComparing] = useState(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: path is the reset trigger when the editor switches files
   useEffect(() => {
     setBaseline(null);
     setComparing(false);
