@@ -1,0 +1,11 @@
+[Unit]
+Description=Dockflow automatic branch cleanup / landing / sync (local half)
+After=network-online.target
+
+[Service]
+Environment=PATH=/opt/hatch-image/bin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=HOME=/home/hatch
+Type=oneshot
+WorkingDirectory=/home/hatch/workspace/projects/dockflow
+ExecStart=/bin/sh /home/hatch/workspace/projects/dockflow-wt/branch-hygiene-runner/ops/branch-hygiene.sh
+TimeoutStopSec=10
