@@ -5,34 +5,19 @@ import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { WebGPURenderer } from 'three/webgpu';
 import { evaluateTransform } from '@/lib/blender/evaluate-constraints';
-import { evaluateCurveMesh, sampleSpline } from '@/lib/blender/evaluate-curve';
-import {
-  evaluateMetaballFamilyMesh,
-  metaballBounds,
-  metaballFamily,
-} from '@/lib/blender/evaluate-metaball';
-import { evaluateModifiers } from '@/lib/blender/evaluate-modifiers';
+import { sampleSpline } from '@/lib/blender/evaluate-curve';
+import { metaballBounds, metaballFamily } from '@/lib/blender/evaluate-metaball';
+
 import { normalizePointCloud } from '@/lib/blender/evaluate-point-cloud';
-import { evaluateSurfaceMesh } from '@/lib/blender/evaluate-surface';
-import { evaluateVolumeMesh } from '@/lib/blender/evaluate-volume';
-import { greasePencilMesh } from '@/lib/blender/grease-pencil';
+
 import { compositePaintChannel } from '@/lib/blender/images';
 import { linearToHex, materialViewportParams, normalizeMaterials } from '@/lib/blender/materials';
-import { faceNormal, meshEdges } from '@/lib/blender/mesh-operators';
-import { weightToColor } from '@/lib/blender/paint';
-import { evaluateParticleSystem } from '@/lib/blender/particles';
-import { primitiveMesh } from '@/lib/blender/primitive-mesh';
-import type {
-  BlenderMesh,
-  BlenderObject,
-  BlenderSceneDocument,
-  Vec3,
-} from '@/lib/blender/scene-types';
-import type { SculptDab } from '@/lib/blender/sculpt';
+import { meshEdges } from '@/lib/blender/mesh-operators';
+
+import type { BlenderMesh, Vec3 } from '@/lib/blender/scene-types';
+
 import { effectiveMaterial } from '@/lib/blender/shader-evaluate';
 import {
-  blenderDabPressure,
-  blenderDragThresholdScale,
   blenderFontSize,
   blenderLineWidth,
   blenderOrbitStyle,
@@ -44,323 +29,30 @@ import {
   normalizeWorkspaces,
 } from '@/lib/blender/workspaces';
 import { activeWorld, evaluateWorld } from '@/lib/blender/worlds';
-import { themeColorHex } from '@/lib/theme';
+
+import {
+  type BlenderViewportProps,
+  displayMesh,
+  evaluatedMesh,
+  meshGeometry,
+  particleViewportObjects,
+  viewportPalette,
+} from './BlenderViewportMesh';
+import { attachBlenderViewportPointer } from './BlenderViewportPointer';
 import { sceneObjectHelper } from './scene-object-helpers';
 
-export type GizmoMode = 'translate' | 'rotate' | 'scale';
-export type EditSelectMode = 'vertex' | 'edge' | 'face';
-
-export interface EditSelection {
-  vertices: number[];
-  edges: string[];
-  faces: number[];
-}
-
-interface Props {
-  document: BlenderSceneDocument;
-  selectedId: string | null;
-  gizmoMode: GizmoMode;
-  editMode: boolean;
-  editSelectMode: EditSelectMode;
-  editSelection: EditSelection;
-  onSelect: (id: string | null) => void;
-  onEditSelect: (selection: EditSelection) => void;
-  /** Knife tool (K): clicks place cut points instead of selecting. */
-  knifeActive?: boolean;
-  knifePoints?: Vec3[];
-  onKnifePoint?: (point: Vec3, viewDirection: Vec3) => void;
-  /** Sculpt mode (slice 14): drag captures a stroke on the selected
-   * mesh instead of orbiting/selecting; ring shows brush radius. */
-  sculptActive?: boolean;
-  sculptRadius?: number;
-  /** Weight paint (slice 17): render the selected mesh with the
-   * Blender weight colour ramp for this vertex group. */
-  paintWeightGroup?: string | null;
-  /** Frame at which particle systems evaluate in the viewport. */
-  particleFrame?: number;
-  onSculptStroke?: (points: SculptDab[]) => void;
-  /** Alt-drag in sculpt mode (slice 18): lasso polygon in object
-   * space + view normal, for lasso mask/hide. */
-  onSculptLasso?: (polygon: Vec3[], normal: Vec3) => void;
-  onTransform: (id: string, transform: BlenderObject['transform']) => void;
-  onRendererKind: (kind: 'webgpu' | 'webgl') => void;
-}
-
-/** Editable mesh for display: the object's own mesh, or its primitive
- * materialised locally until the first operator persists it. */
-export function displayMesh(object: BlenderObject): BlenderMesh | null {
-  if (object.mesh) return object.mesh;
-  if (object.kind === 'primitive' && object.primitive) return primitiveMesh(object.primitive);
-  return null;
-}
-
-/** Object-mode display: modifier stack evaluated (client echo of the
- * server evaluation); edit mode keeps the base cage. */
-export function evaluatedMesh(
-  object: BlenderObject,
-  document?: BlenderSceneDocument,
-): BlenderMesh | null {
-  const base =
-    displayMesh(object) ??
-    (object.kind === 'curve' && object.curve
-      ? evaluateCurveMesh(object.curve)
-      : object.kind === 'surface' && object.surface
-        ? evaluateSurfaceMesh(object.surface)
-        : object.kind === 'metaball' && document && object.metaball?.display !== 'bounds'
-          ? evaluateMetaballFamilyMesh(document, object)
-          : object.kind === 'volume' &&
-              object.volume &&
-              (object.volume.display === 'mesh' || object.volume.display === 'wire')
-            ? evaluateVolumeMesh(object.volume)
-            : object.kind === 'greasePencil' && object.greasePencil
-              ? greasePencilMesh(object.greasePencil, 1, true)
-              : null);
-  if (!base) return null;
-  if ((object.modifiers?.length ?? 0) === 0) return base;
-  const evaluated = evaluateModifiers(base, object.modifiers, {
-    object,
-    objects: document?.objects ?? [],
-    ...(document ? { document } : {}),
-  });
-  // Face material assignment survives modifiers that keep face count.
-  if (base.faceMaterialIndices && evaluated.faces.length === base.faces.length) {
-    evaluated.faceMaterialIndices = [...base.faceMaterialIndices];
-  }
-  if (base.uv && evaluated.faces.length === base.faces.length) {
-    evaluated.uv = base.uv;
-  }
-  return evaluated;
-}
-
-const FACE_SET_TINTS: Vec3[] = [
-  [1, 1, 1],
-  [1, 0.55, 0.55],
-  [0.55, 1, 0.55],
-  [0.55, 0.55, 1],
-  [1, 1, 0.55],
-  [1, 0.55, 1],
-  [0.55, 1, 1],
-  [1, 0.8, 0.55],
-];
-
-function sculptVertexColor(
-  mesh: BlenderMesh,
-  vertex: number,
-  faceIndex: number,
-  weightGroup?: string | null,
-): Vec3 {
-  if (weightGroup) {
-    const group = mesh.paint?.vertexGroups.find((g) => g.name === weightGroup);
-    return weightToColor(group?.weights[vertex] ?? 0);
-  }
-  const data = mesh.sculpt;
-  if (!data) return [1, 1, 1];
-  const paint = data.colors[vertex] ?? [1, 1, 1];
-  const mask = data.mask[vertex] ?? 0;
-  const tint = FACE_SET_TINTS[(data.faceSets[faceIndex] ?? 0) % FACE_SET_TINTS.length] as Vec3;
-  const shade = 1 - mask * 0.75;
-  return [paint[0] * tint[0] * shade, paint[1] * tint[1] * shade, paint[2] * tint[2] * shade];
-}
-
-function meshGeometry(
-  mesh: BlenderMesh,
-  smooth: boolean,
-  weightGroup?: string | null,
-): Three.BufferGeometry {
-  const positions: number[] = [];
-  const normals: number[] = [];
-  const colors: number[] = [];
-  const uvs: number[] = [];
-  const indices: number[] = [];
-  const uvMap = mesh.uv?.maps[mesh.uv.renderIndex] ?? mesh.uv?.maps[mesh.uv.activeIndex];
-  const triFace: number[] = [];
-  if (smooth) {
-    const accumulated = mesh.vertices.map(() => new Three.Vector3());
-    mesh.faces.forEach((face) => {
-      const n = faceNormal(mesh, face);
-      for (const v of face) accumulated[v]?.add(new Three.Vector3(...n));
-    });
-    mesh.vertices.forEach((v, i) => {
-      positions.push(...v);
-      const n = (accumulated[i] as Three.Vector3).normalize();
-      normals.push(n.x, n.y, n.z);
-      colors.push(...sculptVertexColor(mesh, i, 0, weightGroup));
-      uvs.push(0, 0);
-    });
-    // Smooth shading shares vertices: first face corner wins.
-    mesh.faces.forEach((face, faceIndex) => {
-      face.forEach((v, corner) => {
-        const uv = uvMap?.uvs[faceIndex]?.[corner];
-        if (uv) {
-          uvs[v * 2] = uv[0];
-          uvs[v * 2 + 1] = uv[1];
-        }
-      });
-    });
-    mesh.faces.forEach((face, faceIndex) => {
-      if (mesh.sculpt?.hiddenFaces?.[faceIndex]) return;
-      for (let i = 1; i < face.length - 1; i++) {
-        indices.push(face[0] as number, face[i] as number, face[i + 1] as number);
-        triFace.push(faceIndex);
-      }
-    });
-  } else {
-    mesh.faces.forEach((face, faceIndex) => {
-      if (mesh.sculpt?.hiddenFaces?.[faceIndex]) return;
-      const n = faceNormal(mesh, face);
-      const base = positions.length / 3;
-      face.forEach((v, corner) => {
-        positions.push(...(mesh.vertices[v] as [number, number, number]));
-        normals.push(...n);
-        colors.push(...sculptVertexColor(mesh, v, faceIndex, weightGroup));
-        const uv = uvMap?.uvs[faceIndex]?.[corner] ?? [0, 0];
-        uvs.push(uv[0], uv[1]);
-      });
-      for (let i = 1; i < face.length - 1; i++) {
-        indices.push(base, base + i, base + i + 1);
-        triFace.push(faceIndex);
-      }
-    });
-  }
-  const geometry = new Three.BufferGeometry();
-  geometry.setAttribute('position', new Three.Float32BufferAttribute(positions, 3));
-  geometry.setAttribute('normal', new Three.Float32BufferAttribute(normals, 3));
-  if (mesh.sculpt || weightGroup) {
-    geometry.setAttribute('color', new Three.Float32BufferAttribute(colors, 3));
-  }
-  if (uvMap) {
-    geometry.setAttribute('uv', new Three.Float32BufferAttribute(uvs, 2));
-  }
-  // Material groups (slice 21): reorder triangles by slot so each
-  // slot is one contiguous draw group; triFace follows the reorder
-  // so picking still maps to the original face.
-  const slotOfFace = mesh.faceMaterialIndices;
-  if (slotOfFace?.length) {
-    const order = triFace
-      .map((face, tri) => ({ face, tri, slot: slotOfFace[face] ?? 0 }))
-      .sort((a, b) => a.slot - b.slot || a.tri - b.tri);
-    const sortedIndices: number[] = [];
-    const sortedFaces: number[] = [];
-    let groupStart = 0;
-    let groupSlot = order[0]?.slot ?? 0;
-    order.forEach((entry, position) => {
-      if (entry.slot !== groupSlot) {
-        geometry.addGroup(groupStart * 3, (position - groupStart) * 3, groupSlot);
-        groupStart = position;
-        groupSlot = entry.slot;
-      }
-      sortedIndices.push(
-        indices[entry.tri * 3] as number,
-        indices[entry.tri * 3 + 1] as number,
-        indices[entry.tri * 3 + 2] as number,
-      );
-      sortedFaces.push(entry.face);
-    });
-    if (order.length) {
-      geometry.addGroup(groupStart * 3, (order.length - groupStart) * 3, groupSlot);
-    }
-    geometry.setIndex(sortedIndices);
-    geometry.userData.triFace = sortedFaces;
-    return geometry;
-  }
-  geometry.setIndex(indices);
-  geometry.userData.triFace = triFace;
-  return geometry;
-}
-
-/** Viewport chrome colours from the theme stack (customisation audit:
- * no hardcoded canvas palette — profiles/themes recolour the viewport
- * like Monaco/xterm; fallbacks only for unparseable vars). */
-function viewportPalette() {
-  const v = (name: string, fallback: string) => themeColorHex(name, fallback);
-  return {
-    background: v('--background', '#1a1a1a'),
-    gridMajor: v('--muted-foreground', '#444444'),
-    gridMinor: v('--border', '#2c2c2c'),
-    foreground: v('--foreground', '#e5e5e5'),
-    selection: v('--highlight-color', '#ff8c1a'),
-    lightHelper: v('--warning', '#ffdd88'),
-    cameraHelper: v('--info', '#88aaff'),
-  };
-}
-
-/** Particle/hair viewport echo (slice 28): same engine as the server,
- * points for emitters (velocity streaks for line/path), line segments
- * for hair strands. Hidden / render-none systems draw nothing. */
-function particleViewportObjects(
-  doc: BlenderSceneDocument,
-  object: BlenderObject,
-  frame: number,
-  color: string,
-): Three.Object3D[] {
-  const objects: Three.Object3D[] = [];
-  for (const system of doc.particleSystems ?? []) {
-    if (system.objectId !== object.id || !system.showViewport) continue;
-    if (system.settings.renderType === 'none') continue;
-    const evaluation = evaluateParticleSystem(doc, system, frame);
-    if (evaluation.particles.length) {
-      const geometry = new Three.BufferGeometry();
-      geometry.setAttribute(
-        'position',
-        new Three.Float32BufferAttribute(
-          evaluation.particles.flatMap((particle) => particle.position),
-          3,
-        ),
-      );
-      const points = new Three.Points(
-        geometry,
-        new Three.PointsMaterial({
-          color,
-          size: Math.max(0.01, system.settings.size * 2),
-          sizeAttenuation: true,
-        }),
-      );
-      points.userData.blenderId = object.id;
-      objects.push(points);
-      if (system.settings.renderType === 'line' || system.settings.renderType === 'path') {
-        const streaks: number[] = [];
-        for (const particle of evaluation.particles) {
-          streaks.push(
-            ...particle.position,
-            particle.position[0] - particle.velocity[0] * 0.05,
-            particle.position[1] - particle.velocity[1] * 0.05,
-            particle.position[2] - particle.velocity[2] * 0.05,
-          );
-        }
-        const streakGeometry = new Three.BufferGeometry();
-        streakGeometry.setAttribute('position', new Three.Float32BufferAttribute(streaks, 3));
-        const lines = new Three.LineSegments(
-          streakGeometry,
-          new Three.LineBasicMaterial({ color, transparent: true, opacity: 0.6 }),
-        );
-        lines.userData.blenderId = object.id;
-        objects.push(lines);
-      }
-    }
-    if (evaluation.strands.length) {
-      const segments: number[] = [];
-      for (const strand of evaluation.strands) {
-        for (let i = 0; i + 1 < strand.points.length; i++) {
-          segments.push(...(strand.points[i] as Vec3), ...(strand.points[i + 1] as Vec3));
-        }
-      }
-      const geometry = new Three.BufferGeometry();
-      geometry.setAttribute('position', new Three.Float32BufferAttribute(segments, 3));
-      const lines = new Three.LineSegments(
-        geometry,
-        new Three.LineBasicMaterial({ color, transparent: true, opacity: 0.85 }),
-      );
-      lines.userData.blenderId = object.id;
-      objects.push(lines);
-    }
-  }
-  return objects;
-}
+export type {
+  BlenderViewportProps,
+  EditSelection,
+  EditSelectMode,
+  GizmoMode,
+} from './BlenderViewportMesh';
+export { displayMesh, evaluatedMesh } from './BlenderViewportMesh';
 
 /** Imperative three.js viewport: WebGPURenderer first (final
  * architecture), WebGLRenderer only as capability fallback with the
  * identical scene. React owns chrome; this owns canvas/buffers/gizmos. */
-export function BlenderViewport(props: Props) {
+export function BlenderViewport(props: BlenderViewportProps) {
   const {
     document,
     selectedId,
@@ -380,8 +72,21 @@ export function BlenderViewport(props: Props) {
   stateRef.current = props;
   const syncRef = useRef<(() => void) | null>(null);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: sync reads latest via stateRef
   useEffect(() => {
+    void [
+      document,
+      selectedId,
+      gizmoMode,
+      editMode,
+      editSelectMode,
+      editSelection,
+      knifeActive,
+      knifePoints,
+      sculptActive,
+      sculptRadius,
+      paintWeightGroup,
+      particleFrame,
+    ]; // trigger only: sync reads latest via stateRef
     syncRef.current?.();
   }, [
     document,
@@ -398,7 +103,6 @@ export function BlenderViewport(props: Props) {
     particleFrame,
   ]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: mount once, state via refs
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
@@ -1014,271 +718,18 @@ export function BlenderViewport(props: Props) {
       attributeFilter: ['style', 'class'],
     });
 
-    // Sculpt stroke capture + brush ring (slice 14).
-    const ringGeometry = new Three.BufferGeometry().setFromPoints(
-      Array.from({ length: 48 }, (_, i) => {
-        const angle = (i / 48) * Math.PI * 2;
-        return new Three.Vector3(Math.cos(angle), Math.sin(angle), 0);
-      }),
-    );
-    const brushRing = new Three.LineLoop(
-      ringGeometry,
-      new Three.LineBasicMaterial({ color: palette.selection, depthTest: false }),
-    );
-    brushRing.visible = false;
-    brushRing.renderOrder = 4;
-    scene.add(brushRing);
-    let sculptPoints: SculptDab[] | null = null;
-    let lassoPoints: SculptDab[] | null = null;
-    const sculptHit = (event: PointerEvent) => {
-      const state = stateRef.current;
-      if (!state.sculptActive || !state.selectedId) return null;
-      const node = nodes.get(state.selectedId);
-      if (!node) return null;
-      const rect = host.getBoundingClientRect();
-      const pointer = new Three.Vector2(
-        ((event.clientX - rect.left) / rect.width) * 2 - 1,
-        -((event.clientY - rect.top) / rect.height) * 2 + 1,
-      );
-      const raycaster = new Three.Raycaster();
-      raycaster.setFromCamera(pointer, camera);
-      const hit = raycaster.intersectObject(node, true)[0];
-      if (!hit) return null;
-      const local = node.worldToLocal(hit.point.clone());
-      const worldNormal = hit.face
-        ? hit.face.normal.clone().transformDirection(node.matrixWorld)
-        : raycaster.ray.direction.clone().negate();
-      const ahead = node.worldToLocal(hit.point.clone().add(worldNormal));
-      const localNormal = ahead.sub(local).normalize();
-      return {
-        dab: {
-          co: [local.x, local.y, local.z] as Vec3,
-          normal: [localNormal.x, localNormal.y, localNormal.z] as Vec3,
-          pressure: blenderDabPressure(
-            normalizeWorkspaces(state.document).preferences,
-            event.pressure,
-          ),
-          time: performance.now(),
-        },
-        worldPoint: hit.point,
-        worldNormal,
-      };
-    };
-    const onSculptMove = (event: PointerEvent) => {
-      const state = stateRef.current;
-      if (!state.sculptActive) {
-        brushRing.visible = false;
-        return;
-      }
-      const hit = sculptHit(event);
-      if (hit) {
-        brushRing.visible = true;
-        brushRing.position.copy(hit.worldPoint);
-        brushRing.lookAt(hit.worldPoint.clone().add(hit.worldNormal));
-        const radius = state.sculptRadius ?? 0.5;
-        brushRing.scale.set(radius, radius, radius);
-      } else {
-        brushRing.visible = false;
-      }
-      if (lassoPoints && hit) {
-        const last = lassoPoints[lassoPoints.length - 1] as SculptDab;
-        if (
-          Math.hypot(
-            hit.dab.co[0] - last.co[0],
-            hit.dab.co[1] - last.co[1],
-            hit.dab.co[2] - last.co[2],
-          ) >
-          0.01 * blenderDragThresholdScale(normalizeWorkspaces(state.document).preferences)
-        ) {
-          lassoPoints.push(hit.dab);
-        }
-      }
-      if (sculptPoints && hit) {
-        const last = sculptPoints[sculptPoints.length - 1] as SculptDab;
-        const delta: Vec3 = [
-          hit.dab.co[0] - last.co[0],
-          hit.dab.co[1] - last.co[1],
-          hit.dab.co[2] - last.co[2],
-        ];
-        if (
-          Math.hypot(...delta) >
-          0.005 * blenderDragThresholdScale(normalizeWorkspaces(state.document).preferences)
-        ) {
-          sculptPoints.push({ ...hit.dab, delta });
-        }
-      }
-    };
-    const onSculptUp = () => {
-      if (lassoPoints) {
-        const points = lassoPoints;
-        lassoPoints = null;
-        if (orbit) orbit.enabled = true;
-        if (points.length >= 3) {
-          const normal = points[0]?.normal ?? [0, 0, 1];
-          stateRef.current.onSculptLasso?.(
-            points.map((point) => point.co),
-            normal as Vec3,
-          );
-        }
-        return;
-      }
-      if (!sculptPoints) return;
-      const points = sculptPoints;
-      sculptPoints = null;
-      if (orbit) orbit.enabled = true;
-      if (points.length > 0) stateRef.current.onSculptStroke?.(points);
-    };
-    host.addEventListener('pointermove', onSculptMove);
-    host.addEventListener('pointerup', onSculptUp);
-
-    const onPointerDown = (event: PointerEvent) => {
-      if (event.button !== 0 || gizmo?.dragging) return;
-      const state = stateRef.current;
-      if (state.sculptActive) {
-        const hit = sculptHit(event);
-        if (hit && event.altKey) {
-          lassoPoints = [hit.dab];
-          if (orbit) orbit.enabled = false;
-          host.setPointerCapture(event.pointerId);
-        } else if (hit) {
-          sculptPoints = [hit.dab];
-          if (orbit) orbit.enabled = false;
-          host.setPointerCapture(event.pointerId);
-        }
-        return;
-      }
-      if (state.editMode && state.selectedId) {
-        const object = state.document.objects.find((o) => o.id === state.selectedId);
-        const meshData = object ? displayMesh(object) : null;
-        const node = state.selectedId ? nodes.get(state.selectedId) : undefined;
-        if (object && meshData && node) {
-          const rect = host.getBoundingClientRect();
-          if (state.knifeActive && state.onKnifePoint) {
-            const pointer = new Three.Vector2(
-              ((event.clientX - rect.left) / rect.width) * 2 - 1,
-              -((event.clientY - rect.top) / rect.height) * 2 + 1,
-            );
-            const raycaster = new Three.Raycaster();
-            raycaster.setFromCamera(pointer, camera);
-            const hit = raycaster.intersectObject(node, true)[0];
-            if (hit) {
-              const local = node.worldToLocal(hit.point.clone());
-              const ahead = node.worldToLocal(hit.point.clone().add(raycaster.ray.direction));
-              const direction = ahead.sub(local).normalize();
-              state.onKnifePoint(
-                [local.x, local.y, local.z],
-                [direction.x, direction.y, direction.z],
-              );
-            }
-            return;
-          }
-          const additive = event.shiftKey;
-          const current = state.editSelection;
-          if (state.editSelectMode === 'face') {
-            const pointer = new Three.Vector2(
-              ((event.clientX - rect.left) / rect.width) * 2 - 1,
-              -((event.clientY - rect.top) / rect.height) * 2 + 1,
-            );
-            const raycaster = new Three.Raycaster();
-            raycaster.setFromCamera(pointer, camera);
-            const hit = raycaster.intersectObject(node, true)[0];
-            const triFace =
-              hit?.object instanceof Three.Mesh
-                ? (hit.object.geometry.userData.triFace as number[] | undefined)
-                : undefined;
-            const faceIndex =
-              hit && hit.faceIndex != null && triFace ? triFace[hit.faceIndex] : undefined;
-            if (faceIndex !== undefined) {
-              const faces = additive
-                ? current.faces.includes(faceIndex)
-                  ? current.faces.filter((f) => f !== faceIndex)
-                  : [...current.faces, faceIndex]
-                : [faceIndex];
-              state.onEditSelect({ ...current, faces });
-            } else if (!additive) {
-              state.onEditSelect({ ...current, faces: [] });
-            }
-            return;
-          }
-          // Vertex/edge: nearest in screen space.
-          const projected = meshData.vertices.map((v) => {
-            const world = new Three.Vector3(...v).applyMatrix4(node.matrixWorld);
-            const ndc = world.project(camera);
-            return {
-              x: ((ndc.x + 1) / 2) * rect.width,
-              y: ((1 - ndc.y) / 2) * rect.height,
-              behind: ndc.z > 1,
-            };
-          });
-          const clickX = event.clientX - rect.left;
-          const clickY = event.clientY - rect.top;
-          if (state.editSelectMode === 'vertex') {
-            let best = -1;
-            let bestDistance = 14;
-            projected.forEach((point, i) => {
-              if (point.behind) return;
-              const distance = Math.hypot(point.x - clickX, point.y - clickY);
-              if (distance < bestDistance) {
-                bestDistance = distance;
-                best = i;
-              }
-            });
-            if (best >= 0) {
-              const vertices = additive
-                ? current.vertices.includes(best)
-                  ? current.vertices.filter((v) => v !== best)
-                  : [...current.vertices, best]
-                : [best];
-              state.onEditSelect({ ...current, vertices });
-            } else if (!additive) {
-              state.onEditSelect({ ...current, vertices: [] });
-            }
-            return;
-          }
-          let bestEdge: string | null = null;
-          let bestDistance = 10;
-          for (const [a, b] of meshEdges(meshData)) {
-            const pa = projected[a] as { x: number; y: number; behind: boolean };
-            const pb = projected[b] as { x: number; y: number; behind: boolean };
-            if (pa.behind || pb.behind) continue;
-            const dx = pb.x - pa.x;
-            const dy = pb.y - pa.y;
-            const t = Math.max(
-              0,
-              Math.min(1, ((clickX - pa.x) * dx + (clickY - pa.y) * dy) / (dx * dx + dy * dy || 1)),
-            );
-            const distance = Math.hypot(pa.x + t * dx - clickX, pa.y + t * dy - clickY);
-            if (distance < bestDistance) {
-              bestDistance = distance;
-              bestEdge = `${a}-${b}`;
-            }
-          }
-          if (bestEdge) {
-            const edges = additive
-              ? current.edges.includes(bestEdge)
-                ? current.edges.filter((e) => e !== bestEdge)
-                : [...current.edges, bestEdge]
-              : [bestEdge];
-            state.onEditSelect({ ...current, edges });
-          } else if (!additive) {
-            state.onEditSelect({ ...current, edges: [] });
-          }
-          return;
-        }
-      }
-      const rect = host.getBoundingClientRect();
-      const pointer = new Three.Vector2(
-        ((event.clientX - rect.left) / rect.width) * 2 - 1,
-        -((event.clientY - rect.top) / rect.height) * 2 + 1,
-      );
-      const raycaster = new Three.Raycaster();
-      raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects([...nodes.values()], true);
-      let hit: Three.Object3D | undefined = hits[0]?.object;
-      while (hit && !hit.userData.blenderId) hit = hit.parent ?? undefined;
-      stateRef.current.onSelect(hit?.userData.blenderId ?? null);
-    };
-    host.addEventListener('pointerdown', onPointerDown);
+    const detachPointer = attachBlenderViewportPointer({
+      host,
+      scene,
+      camera,
+      nodes,
+      stateRef,
+      selectionColor: palette.selection,
+      setOrbitEnabled: (enabled) => {
+        if (orbit) orbit.enabled = enabled;
+      },
+      isGizmoDragging: () => gizmo?.dragging ?? false,
+    });
 
     (async () => {
       try {
@@ -1327,9 +778,7 @@ export function BlenderViewport(props: Props) {
       cancelAnimationFrame(frame);
       observer.disconnect();
       themeObserver.disconnect();
-      host.removeEventListener('pointerdown', onPointerDown);
-      host.removeEventListener('pointermove', onSculptMove);
-      host.removeEventListener('pointerup', onSculptUp);
+      detachPointer();
       gizmo?.dispose();
       orbit?.dispose();
       renderer?.dispose();

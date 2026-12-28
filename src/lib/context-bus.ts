@@ -4,7 +4,7 @@ import { type ContextItem, capContextItems, isSensitiveContextItem } from '@/lib
 import type { ContextTarget } from '@/lib/context-target';
 import { openPanel } from '@/lib/layout';
 
-export type { ContextItem, ContextKind } from '@/lib/context-bus-core';
+export type { ContextItem } from '@/lib/context-bus-core';
 export { makeContextItem, renderContextItems } from '@/lib/context-bus-core';
 
 /**

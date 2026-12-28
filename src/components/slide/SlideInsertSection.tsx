@@ -177,8 +177,7 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
           const active = row <= gridHover.rows && col <= gridHover.cols;
           return (
             <button
-              // biome-ignore lint/suspicious/noArrayIndexKey: grid cells are positional
-              key={i}
+              key={`${row}x${col}`}
               type="button"
               aria-label={`${col} × ${row} table`}
               className={`h-3.5 w-3.5 border ${active ? 'bg-primary' : 'bg-transparent'}`}
@@ -295,8 +294,6 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
         </button>
       </div>
       {clipFrame && (
-        // biome-ignore lint/a11y/useKeyWithClickEvents: drag region over capture
-        // biome-ignore lint/a11y/noStaticElementInteractions: drag region over capture
         <img
           src={clipFrame}
           alt="Captured screen — drag to clip"

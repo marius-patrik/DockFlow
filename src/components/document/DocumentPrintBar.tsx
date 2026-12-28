@@ -451,7 +451,7 @@ export function DocumentPrintBar({
               {previewPage.placements.map((placement) => (
                 <div
                   key={`${placement.page}-${placement.x}-${placement.y}`}
-                  className="absolute flex items-center justify-center border border-dashed border-neutral-300 text-xs"
+                  className="absolute flex items-center justify-center border border-dashed border-border text-xs"
                   style={{
                     left: `${placement.x * 100}%`,
                     top: `${placement.y * 100}%`,

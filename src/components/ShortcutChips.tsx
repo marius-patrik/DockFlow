@@ -1,5 +1,6 @@
 import { Kbd, KbdGroup } from '@/components/ui/kbd';
 import { splitShortcutLabel } from '@/lib/shortcut-chips/split-shortcut-label';
+import { withContentKeys } from '@/lib/with-content-keys';
 
 /**
  * One shortcut rendered as individual key chips (⌘ + , Ctrl Shift Z),
@@ -16,12 +17,10 @@ export function ShortcutChips({ label, className }: { label: string; className?:
       aria-label={label}
       className={`inline-flex shrink-0 items-center gap-(--kbd-chord-gap) ${className ?? ''}`}
     >
-      {strokes.map((keys, strokeIndex) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: static label, chords may repeat a stroke
-        <KbdGroup key={strokeIndex} className="gap-(--kbd-gap)">
-          {keys.map((key, keyIndex) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: static label, keys may repeat in a chord
-            <Kbd key={keyIndex} aria-hidden="true">
+      {withContentKeys(strokes, (keys) => keys.join('+')).map(({ key: strokeKey, item: keys }) => (
+        <KbdGroup key={strokeKey} className="gap-(--kbd-gap)">
+          {withContentKeys(keys, (key) => key).map(({ key: chipKey, item: key }) => (
+            <Kbd key={chipKey} aria-hidden="true">
               {key}
             </Kbd>
           ))}

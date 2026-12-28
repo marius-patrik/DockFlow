@@ -9,26 +9,8 @@ import {
   remapDocumentColors,
   usedColors,
 } from '../lib/illustrator/appearance';
-import {
-  applyBrush,
-  createBrush,
-  deleteUnusedBrushes,
-  expandBrushStrokes,
-} from '../lib/illustrator/brushes';
 import { harmonyColors } from '../lib/illustrator/colour';
-import { expandAppearance, expandSymbolInstance } from '../lib/illustrator/evaluate';
 import {
-  flattenTransparency,
-  makeClippingMask,
-  makeOpacityMask,
-  releaseClippingMask,
-  releaseOpacityMask,
-  setOpacityMaskOptions,
-  setTransparency,
-} from '../lib/illustrator/masks';
-import {
-  BLEND_MODES,
-  type BrushDef,
   nodeSubpaths,
   normalizeDocument,
   type Subpath,
@@ -63,18 +45,6 @@ import {
 } from '../lib/illustrator/pathfinder';
 import { exportSvg, importSvg } from '../lib/illustrator/svg';
 import {
-  applySymbolismTool,
-  breakSymbolLink,
-  createSymbolFromSelection,
-  deleteUnusedSymbols,
-  duplicateSymbol,
-  expandSymbolSet,
-  placeSymbolInstance,
-  redefineSymbol,
-  replaceSymbolInstances,
-  symbolInstanceCount,
-} from '../lib/illustrator/symbols';
-import {
   changeCase,
   createOutlines,
   defaultCharacterAttrs,
@@ -85,7 +55,6 @@ import {
 } from '../lib/illustrator/text';
 import { omitUndefined } from '../lib/omit-undefined';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
-import { jsonObjectWithinBytes } from './bounded-json';
 import { illustratorAccessibilityProcedures } from './illustrator-accessibility';
 import { illustratorAppearanceProcedures } from './illustrator-appearance';
 import { illustratorAutomationProcedures } from './illustrator-automation';
@@ -97,8 +66,10 @@ import { illustratorFormatFidelityProcedures } from './illustrator-format-fideli
 import { illustratorFormatsProcedures } from './illustrator-formats';
 import { illustratorGradientProcedures } from './illustrator-gradients';
 import { illustratorI18nProcedures } from './illustrator-i18n';
+import { documentInput, nameInput, ringsInput } from './illustrator-inputs';
 import { illustratorLifecycleProcedures } from './illustrator-lifecycle';
 import { illustratorLivePaintProcedures } from './illustrator-live-paint';
+import { illustratorObjectProcedures } from './illustrator-object-procedures';
 import { illustratorPathOperationsProcedures } from './illustrator-path-operations';
 import { illustratorPatternProcedures } from './illustrator-patterns';
 import { illustratorPreferencesProcedures } from './illustrator-preferences';
@@ -113,6 +84,7 @@ import { illustratorTypeProcedures } from './illustrator-type';
 import { illustratorVerificationProcedures } from './illustrator-verification';
 import { illustratorViewProcedures } from './illustrator-view';
 import { illustratorWebProcedures } from './illustrator-web';
+import { illustratorWebDepthProcedures } from './illustrator-web-depth';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**
@@ -121,10 +93,6 @@ import { protectedProcedure, requireDb, t } from './procedure';
  * SVG import/export. Every procedure is auto-exposed as an MCP tool
  * (dockflow_illustrator_*) by the MCP registry introspection.
  */
-const MAX_DOCUMENT_BYTES = 4 * 1024 * 1024;
-const documentInput = jsonObjectWithinBytes(MAX_DOCUMENT_BYTES);
-const nameInput = z.string().trim().min(1).max(200);
-const ringsInput = z.array(z.array(z.tuple([z.number(), z.number()])).max(20000)).max(512);
 
 function toClient(row: typeof illustratorDocuments.$inferSelect) {
   return {
@@ -693,309 +661,12 @@ export const illustratorRouter = t.router({
     .mutation(async ({ input }) => ({
       document: deleteUnusedSwatches(normalizeDocument(input.document)),
     })),
-  /** Brushes (§11): create from artwork/scratch, apply/remove, expand. */
-  createBrush: protectedProcedure
-    .input(
-      z.object({
-        document: documentInput,
-        kind: z.enum(['calligraphic', 'scatter', 'art', 'pattern', 'bristle']),
-        name: nameInput,
-        sourceIds: z.array(z.string().max(200)).max(512).default([]),
-      }),
-    )
-    .mutation(async ({ input }) => {
-      const result = createBrush(
-        normalizeDocument(input.document),
-        input.kind,
-        input.name,
-        input.sourceIds,
-      );
-      return { document: result.document, brush: result.brush };
-    }),
-  applyBrush: protectedProcedure
-    .input(
-      z.object({
-        document: documentInput,
-        ids: z.array(z.string().max(200)).min(1).max(512),
-        brushId: z.string().max(200).nullable(),
-      }),
-    )
-    .mutation(async ({ input }) => ({
-      document: applyBrush(normalizeDocument(input.document), input.ids, input.brushId),
-    })),
-  /** Edit a brush definition; every stroke using it re-renders live. */
-  updateBrush: protectedProcedure
-    .input(z.object({ document: documentInput, brush: z.record(z.string(), z.unknown()) }))
-    .mutation(async ({ input }) => {
-      const doc = normalizeDocument(input.document);
-      const brush = input.brush as unknown as BrushDef;
-      return {
-        document: {
-          ...doc,
-          brushes: doc.brushes.map((b) => (b.id === brush.id ? { ...b, ...brush } : b)),
-        },
-      };
-    }),
-  deleteUnusedBrushes: protectedProcedure
-    .input(z.object({ document: documentInput }))
-    .mutation(async ({ input }) => ({
-      document: deleteUnusedBrushes(normalizeDocument(input.document)),
-    })),
-  expandBrushStrokes: protectedProcedure
-    .input(
-      z.object({
-        document: documentInput,
-        ids: z.array(z.string().max(200)).min(1).max(512),
-      }),
-    )
-    .mutation(async ({ input }) => ({
-      document: expandBrushStrokes(normalizeDocument(input.document), input.ids),
-    })),
-  /** Symbols (§12): create/place/break/replace/redefine/symbolism. */
-  createSymbol: protectedProcedure
-    .input(
-      z.object({
-        document: documentInput,
-        ids: z.array(z.string().max(200)).min(1).max(512),
-        name: nameInput,
-        kind: z.enum(['static', 'dynamic']).default('dynamic'),
-      }),
-    )
-    .mutation(async ({ input }) => {
-      const result = createSymbolFromSelection(
-        normalizeDocument(input.document),
-        input.ids,
-        input.name,
-        input.kind,
-      );
-      return { document: result.document, symbol: result.symbol, instanceId: result.instanceId };
-    }),
-  placeSymbol: protectedProcedure
-    .input(
-      z.object({
-        document: documentInput,
-        symbolId: z.string().max(200),
-        x: z.number(),
-        y: z.number(),
-      }),
-    )
-    .mutation(async ({ input }) => {
-      const result = placeSymbolInstance(normalizeDocument(input.document), input.symbolId, {
-        x: input.x,
-        y: input.y,
-      });
-      return { document: result.document, instanceId: result.instanceId };
-    }),
-  breakSymbolLink: protectedProcedure
-    .input(
-      z.object({
-        document: documentInput,
-        ids: z.array(z.string().max(200)).min(1).max(512),
-      }),
-    )
-    .mutation(async ({ input }) => ({
-      document: breakSymbolLink(normalizeDocument(input.document), input.ids, expandSymbolInstance),
-    })),
-  replaceSymbol: protectedProcedure
-    .input(
-      z.object({
-        document: documentInput,
-        ids: z.array(z.string().max(200)).min(1).max(512),
-        symbolId: z.string().max(200),
-      }),
-    )
-    .mutation(async ({ input }) => ({
-      document: replaceSymbolInstances(
-        normalizeDocument(input.document),
-        input.ids,
-        input.symbolId,
-      ),
-    })),
-  redefineSymbol: protectedProcedure
-    .input(
-      z.object({
-        document: documentInput,
-        symbolId: z.string().max(200),
-        ids: z.array(z.string().max(200)).min(1).max(512),
-      }),
-    )
-    .mutation(async ({ input }) => ({
-      document: redefineSymbol(normalizeDocument(input.document), input.symbolId, input.ids),
-    })),
-  duplicateSymbol: protectedProcedure
-    .input(z.object({ document: documentInput, symbolId: z.string().max(200) }))
-    .mutation(async ({ input }) => ({
-      document: duplicateSymbol(normalizeDocument(input.document), input.symbolId),
-    })),
-  deleteUnusedSymbols: protectedProcedure
-    .input(z.object({ document: documentInput }))
-    .mutation(async ({ input }) => ({
-      document: deleteUnusedSymbols(normalizeDocument(input.document)),
-    })),
-  symbolInstanceCount: protectedProcedure
-    .input(z.object({ document: documentInput, symbolId: z.string().max(200) }))
-    .mutation(async ({ input }) => ({
-      count: symbolInstanceCount(normalizeDocument(input.document), input.symbolId),
-    })),
-  symbolism: protectedProcedure
-    .input(
-      z.object({
-        document: documentInput,
-        tool: z.enum([
-          'sprayer',
-          'shifter',
-          'scruncher',
-          'sizer',
-          'spinner',
-          'stainer',
-          'screener',
-          'styler',
-        ]),
-        x: z.number(),
-        y: z.number(),
-        diameter: z.number().min(1).max(10000).default(120),
-        intensity: z.number().min(0).max(100).default(50),
-        density: z.number().min(0).max(100).default(50),
-        symbolId: z.string().max(200).optional(),
-        color: z.string().max(64).optional(),
-      }),
-    )
-    .mutation(async ({ input }) => {
-      const result = applySymbolismTool(
-        normalizeDocument(input.document),
-        input.tool,
-        { x: input.x, y: input.y },
-        omitUndefined({
-          diameter: input.diameter,
-          intensity: input.intensity,
-          density: input.density,
-          symbolId: input.symbolId,
-          color: input.color,
-        }),
-      );
-      return { document: result.document, setId: result.setId ?? null };
-    }),
-  expandSymbolSet: protectedProcedure
-    .input(
-      z.object({
-        document: documentInput,
-        ids: z.array(z.string().max(200)).min(1).max(512),
-      }),
-    )
-    .mutation(async ({ input }) => ({
-      document: expandSymbolSet(normalizeDocument(input.document), input.ids),
-    })),
-  /** Masks + transparency (§16). */
-  makeClippingMask: protectedProcedure
-    .input(
-      z.object({
-        document: documentInput,
-        ids: z.array(z.string().max(200)).min(2).max(512),
-      }),
-    )
-    .mutation(async ({ input }) => ({
-      document: makeClippingMask(normalizeDocument(input.document), input.ids),
-    })),
-  releaseClippingMask: protectedProcedure
-    .input(
-      z.object({
-        document: documentInput,
-        ids: z.array(z.string().max(200)).min(1).max(512),
-      }),
-    )
-    .mutation(async ({ input }) => ({
-      document: releaseClippingMask(normalizeDocument(input.document), input.ids),
-    })),
-  makeOpacityMask: protectedProcedure
-    .input(
-      z.object({
-        document: documentInput,
-        ids: z.array(z.string().max(200)).min(2).max(512),
-      }),
-    )
-    .mutation(async ({ input }) => ({
-      document: makeOpacityMask(normalizeDocument(input.document), input.ids),
-    })),
-  releaseOpacityMask: protectedProcedure
-    .input(
-      z.object({
-        document: documentInput,
-        ids: z.array(z.string().max(200)).min(1).max(512),
-      }),
-    )
-    .mutation(async ({ input }) => ({
-      document: releaseOpacityMask(normalizeDocument(input.document), input.ids),
-    })),
-  setOpacityMaskOptions: protectedProcedure
-    .input(
-      z.object({
-        document: documentInput,
-        id: z.string().max(200),
-        clip: z.boolean().optional(),
-        invert: z.boolean().optional(),
-        linked: z.boolean().optional(),
-      }),
-    )
-    .mutation(async ({ input }) => ({
-      document: setOpacityMaskOptions(
-        normalizeDocument(input.document),
-        input.id,
-        omitUndefined({
-          clip: input.clip,
-          invert: input.invert,
-          linked: input.linked,
-        }),
-      ),
-    })),
-  setTransparency: protectedProcedure
-    .input(
-      z.object({
-        document: documentInput,
-        ids: z.array(z.string().max(200)).min(1).max(512),
-        opacity: z.number().min(0).max(1).optional(),
-        blendMode: z.enum(BLEND_MODES as [string, ...string[]]).optional(),
-        isolateBlending: z.boolean().optional(),
-        knockoutGroup: z.boolean().optional(),
-        knockout: z.boolean().optional(),
-      }),
-    )
-    .mutation(async ({ input }) => ({
-      document: setTransparency(
-        normalizeDocument(input.document),
-        input.ids,
-        omitUndefined({
-          opacity: input.opacity,
-          blendMode: input.blendMode as never,
-          isolateBlending: input.isolateBlending,
-          knockoutGroup: input.knockoutGroup,
-          knockout: input.knockout,
-        }),
-      ),
-    })),
-  expandAppearance: protectedProcedure
-    .input(
-      z.object({
-        document: documentInput,
-        ids: z.array(z.string().max(200)).min(1).max(512),
-      }),
-    )
-    .mutation(async ({ input }) => ({
-      document: expandAppearance(normalizeDocument(input.document), input.ids),
-    })),
-  flattenTransparency: protectedProcedure
-    .input(
-      z.object({
-        document: documentInput,
-        preset: z.enum(['high', 'medium', 'low']).default('high'),
-      }),
-    )
-    .mutation(async ({ input }) => ({
-      document: flattenTransparency(normalizeDocument(input.document), input.preset),
-    })),
+  ...illustratorObjectProcedures,
   ...illustratorEffectsProcedures,
   ...illustratorFormatsProcedures,
   ...illustratorAutomationProcedures,
   ...illustratorWebProcedures,
+  ...illustratorWebDepthProcedures,
   ...illustratorStructureProcedures,
   ...illustratorSelectionProcedures,
   ...illustratorLifecycleProcedures,

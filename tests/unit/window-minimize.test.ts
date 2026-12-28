@@ -163,13 +163,13 @@ describe('window minimize effect (§H/§N)', () => {
   });
 
   test('layout wiring plays the effect both ways, no profile branches', () => {
-    const layout = read('src/lib/layout.ts');
+    const layout = read('src/lib/layout/workspaces.ts');
     expect(layout).toContain("direction: 'minimize'");
     expect(layout).toContain("direction: 'restore'");
     expect(layout).toContain('resolveWindowMinimizeEffect');
     expect(layout).toContain('prefers-reduced-motion');
     for (const file of [
-      'src/lib/layout.ts',
+      'src/lib/layout/workspaces.ts',
       'src/lib/window-minimize/animate-window-minimize.ts',
       'src/lib/window-minimize/minimize-keyframes.ts',
     ]) {

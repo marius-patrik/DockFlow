@@ -6,19 +6,23 @@ import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
+  AUTO_MACRO_NAMES,
   canRunMacro,
   createMacro,
+  DOCUMENT_EVENTS,
   type DocumentMacro,
   defaultTrustCenter,
   deleteMacro,
   deserializeMacroLibrary,
   MACRO_SECURITY_LEVELS,
+  MACRO_STEP_KINDS,
   type MacroDebugSession,
   type MacroLibrary,
   type MacroRecorder,
   type MacroSecurityLevel,
   type MacroStep,
   type MacroStore,
+  OFFICE_SCRIPTS_STATUS,
   organizerTransfer,
   pauseRecording,
   recordStep,
@@ -474,7 +478,15 @@ export function DocumentMacrosBar({ editor, onClose }: { editor: Editor; onClose
           </table>
         )}
       </div>
+      <p className="text-xs text-muted-foreground">
+        {t('document.macrosStepKinds', 'Step kinds')}: {MACRO_STEP_KINDS.join(' · ')}
+      </p>
+      <p className="text-xs text-muted-foreground">
+        {t('document.macrosAutoNames', 'Auto macros')}: {AUTO_MACRO_NAMES.join(' · ')} —{' '}
+        {t('document.macrosEvents', 'Document events')}: {DOCUMENT_EVENTS.join(' · ')}
+      </p>
       <p className="text-xs text-muted-foreground">{VBA_STATUS}</p>
+      <p className="text-xs text-muted-foreground">{OFFICE_SCRIPTS_STATUS}</p>
     </div>
   );
 }

@@ -46,7 +46,7 @@ export function SetupStatusElement() {
             <Badge
               variant="secondary"
               data-status-segment="attention"
-              className="h-4 min-w-4 px-1 text-[10px]"
+              className="h-4 min-w-4 px-1 text-mini"
             >
               {attention}
             </Badge>

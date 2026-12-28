@@ -43,7 +43,10 @@ describe('tree row style vars', () => {
   });
 
   test('FileTree rows carry the hook and guides read the vars', () => {
-    const tree = read('src/components/FileTree.tsx');
+    const tree =
+      read('src/components/FileTree.tsx') +
+      read('src/components/FileTreeNodes.tsx') +
+      read('src/components/FileTreeShared.ts');
     expect(tree.match(/data-tree-row/g)?.length).toBe(2);
     expect(tree).toContain('var(--tree-guide-color)');
     expect(tree).toContain('var(--tree-guide-width)');

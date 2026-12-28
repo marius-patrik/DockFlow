@@ -75,7 +75,7 @@ function settingFieldControl(
               key={option.value}
               type="button"
               aria-pressed={active}
-              className={`rounded-full border px-2 py-0.5 text-[11px] ${
+              className={`rounded-full border px-2 py-0.5 text-caption ${
                 active
                   ? 'border-primary bg-primary text-primary-foreground'
                   : 'border-border text-muted-foreground hover:text-foreground'
@@ -179,7 +179,7 @@ export function GeneratedSettingField({ field }: { field: SettingField }) {
       </div>
       {control}
       {field.description ? (
-        <p className="text-[11px] leading-snug text-muted-foreground">{field.description}</p>
+        <p className="text-caption leading-snug text-muted-foreground">{field.description}</p>
       ) : null}
     </div>
   );
@@ -281,7 +281,7 @@ function ThemeVariableField({ variable }: { variable: ThemeVariable }) {
             set(variable.unit ? `${raw}${variable.unit}` : String(raw));
           }}
         />
-        <span className="w-16 shrink-0 text-right text-[11px] text-muted-foreground tabular-nums">
+        <span className="w-16 shrink-0 text-right text-caption text-muted-foreground tabular-nums">
           {value}
         </span>
       </div>
@@ -289,7 +289,7 @@ function ThemeVariableField({ variable }: { variable: ThemeVariable }) {
   } else {
     control = (
       <Input
-        className="h-8 font-mono text-[11px]"
+        className="h-8 font-mono text-caption"
         value={value}
         aria-label={variable.label}
         onChange={(event) => set(event.target.value)}
@@ -366,7 +366,7 @@ export function TabBarInspector() {
     <div className="grid gap-3">
       <div>
         <p className="text-sm font-medium">Tab bar</p>
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-caption text-muted-foreground">
           Every tab setting and tab theme variable, generated from the schema.
         </p>
       </div>

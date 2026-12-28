@@ -269,11 +269,23 @@ export function normalizeTrackDisplay(raw: unknown): TrackChangesDisplay {
   const pick = <T extends string>(v: unknown, allowed: T[], fallback: T): T =>
     allowed.includes(v as T) ? (v as T) : fallback;
   return {
-    insertions: pick(r.insertions, ['underline', 'colour-only', 'hidden'], 'underline'),
-    deletions: pick(r.deletions, ['strikethrough', 'balloon', 'hidden'], 'strikethrough'),
-    formatting: pick(r.formatting, ['balloon', 'inline', 'hidden'], 'balloon'),
-    balloons: r.balloons !== false,
-    colourByAuthor: r.colourByAuthor !== false,
+    insertions: pick(
+      r.insertions,
+      ['underline', 'colour-only', 'hidden'],
+      DEFAULT_TRACK_DISPLAY.insertions,
+    ),
+    deletions: pick(
+      r.deletions,
+      ['strikethrough', 'balloon', 'hidden'],
+      DEFAULT_TRACK_DISPLAY.deletions,
+    ),
+    formatting: pick(
+      r.formatting,
+      ['balloon', 'inline', 'hidden'],
+      DEFAULT_TRACK_DISPLAY.formatting,
+    ),
+    balloons: r.balloons !== false && DEFAULT_TRACK_DISPLAY.balloons,
+    colourByAuthor: r.colourByAuthor !== false && DEFAULT_TRACK_DISPLAY.colourByAuthor,
   };
 }
 
@@ -430,13 +442,4 @@ export function stopProtection(
   if (session.passwordGate && protectionGate(password) !== session.passwordGate)
     return { session, stopped: false };
   return { session: { ...session, enforcing: false, passwordGate: '' }, stopped: true };
-}
-
-export function reviewSessionCatalogue() {
-  return {
-    languages: PROOFING_LANGUAGES,
-    defaultSession: DEFAULT_PROOFING_SESSION,
-    defaultTrackDisplay: DEFAULT_TRACK_DISPLAY,
-    authorColours: AUTHOR_COLOURS,
-  };
 }

@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import type { VolumeOperator, VolumePreset } from '@/lib/blender/evaluate-volume';
 import { volumeSlice, volumeStatistics } from '@/lib/blender/evaluate-volume';
 import type { BlenderVolume, Vec3, VolumeDisplay } from '@/lib/blender/scene-types';
+import { withContentKeys } from '@/lib/with-content-keys';
 import { NumberField } from './NumberField';
 
 /** Volume properties (slice 13): resolution/domain, grid list with
@@ -131,10 +132,9 @@ export function VolumeProperties({
             role="img"
             aria-label="Density slice preview"
           >
-            {slice.values.map((value, i) => (
+            {withContentKeys(slice.values, (value) => String(value)).map(({ key, item: value }) => (
               <div
-                // biome-ignore lint/suspicious/noArrayIndexKey: slice cells are positional
-                key={i}
+                key={key}
                 className="aspect-square bg-foreground"
                 style={{ opacity: Math.max(0.04, Math.min(1, value / sliceMax)) }}
               />
