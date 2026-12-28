@@ -37,6 +37,25 @@ for unit in dockflow-branch-sync.service dockflow-branch-sync.timer; do
   fi
 done
 systemctl enable --now dockflow-branch-sync.timer >/dev/null 2>&1 || true
+# Automatic branch hygiene (Patrik 2026-12-28): 30-min timer running
+# scripts/branch-hygiene.ts from a dedicated runner worktree pinned to
+# origin/dev (ops/branch-hygiene.sh self-updates it). Bootstrap the
+# runner once; install/refresh units without restarting the stack.
+RUNNER=/home/hatch/workspace/projects/dockflow-wt/branch-hygiene-runner
+if [ ! -e "$RUNNER/.git" ]; then
+  git -C "$PROJECT" fetch --prune origin '+refs/heads/*:refs/remotes/origin/*' || true
+  mkdir -p "$(dirname "$RUNNER")"
+  git -C "$PROJECT" worktree add --detach "$RUNNER" origin/dev || true
+fi
+hygiene_changed=0
+for unit in dockflow-branch-hygiene.service dockflow-branch-hygiene.timer; do
+  if [ -f "$RUNNER/ops/systemd/$unit" ] && ! cmp -s "$RUNNER/ops/systemd/$unit" "/etc/systemd/system/$unit"; then
+    cp "$RUNNER/ops/systemd/$unit" "/etc/systemd/system/$unit"
+    hygiene_changed=1
+  fi
+done
+if [ "$hygiene_changed" = 1 ]; then systemctl daemon-reload; fi
+systemctl enable --now dockflow-branch-hygiene.timer >/dev/null 2>&1 || true
 
 # Document panel binaries: typst 0.15.1 + pandoc 3.8.2.1 (~/workspace/tools).
 TOOLS=/home/hatch/workspace/tools
