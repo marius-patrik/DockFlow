@@ -3557,3 +3557,5 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   '--activitybar-start-label': [
   '--activitybar-start-radius': [
   '--activitybar-start-width': [
+      count: 25,
+      count: 23,

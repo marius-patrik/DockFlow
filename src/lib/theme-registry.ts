@@ -3776,6 +3776,44 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     0.0625,
     'rem',
   ),
+  // Icon-size tokens + chrome icon sizes (union-merge unique entries;
+  // setup/icon-size duplicates keep the card/base entries above).
+  length('Activity bar', 'activitybar-icon-size', 'Activity icon size', '20px', 12, 48, 1),
+  length(
+    'Activity bar',
+    'activitybar-horizontal-icon-size',
+    'Horizontal activity icon size',
+    '20px',
+    12,
+    48,
+    1,
+  ),
+  length('Shell', 'account-chevron-size', 'Account chevron size', '1rem', 0.5, 2, 0.125, 'rem'),
+  length('Omnibar', 'search-icon-size', 'Search icon size', '1rem', 0.625, 1.5, 0.0625, 'rem'),
+  length(
+    'Tabs',
+    'tabbar-control-icon-size',
+    'Group control icon size',
+    '1rem',
+    0.875,
+    1.5,
+    0.0625,
+    'rem',
+  ),
+  length('Editor', 'breadcrumb-separator-size', 'Breadcrumb separator size', '12px', 8, 24, 1),
+  length(
+    'Shell',
+    'layout-controls-icon-size',
+    'Layout controls icon size',
+    '1rem',
+    0,
+    2,
+    0.0625,
+    'rem',
+  ),
+  length('Shape', 'empty-state-icon-size', 'Empty-state icon size', '40px', 16, 128, 4),
+  length('Shape', 'icon-size-xs', 'Icon size XS', '0.75rem', 0.5, 1.25, 0.0625, 'rem'),
+  length('Shape', 'icon-size-xl', 'Icon size XL', '1.5rem', 0.75, 2.5, 0.0625, 'rem'),
 ];
 
 export const THEME_GROUPS: string[] = [...new Set(THEME_VARIABLES.map((v) => v.group))];

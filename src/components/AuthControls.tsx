@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CircleUserRound, LogIn } from 'lucide-react';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ChevronsUpDown, Eye, EyeOff, LayoutGrid, LogOut } from '@/components/AnimatedIcon';
 
 // GitHub connect dialog loads on first open (perf budget).
@@ -581,13 +581,14 @@ export function AuthDialog() {
     await queryClient.invalidateQueries();
   };
 
+  const signInWithPasskeyRef = useRef(signInWithPasskey);
+  signInWithPasskeyRef.current = signInWithPasskey;
   // Conditional UI: offer passkeys from the email field on open.
   useEffect(() => {
     if (open && mode === 'sign-in' && passkeyUi.enabled && passkeyUi.conditionalUi) {
-      void signInWithPasskey(true);
+      void signInWithPasskeyRef.current(true);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, passkeyUi.enabled, passkeyUi.conditionalUi]);
+  }, [open, mode, passkeyUi.enabled, passkeyUi.conditionalUi]);
 
   const submit = async () => {
     if (twoFactorStep) {

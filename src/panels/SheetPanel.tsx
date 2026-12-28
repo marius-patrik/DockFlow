@@ -1065,3 +1065,73 @@ function workbookExtras(workbook: SheetWorkbook): WorkbookExtras {
     cellStyleAssignments: workbook.cellStyleAssignments,
     deletedBuiltInCellStyles: workbook.deletedBuiltInCellStyles,
   const extrasRef = useRef<WorkbookExtras | null>(null);
+// Workbook-level extras Univer's snapshot does not carry: preserved
+// across grid snapshots so they survive edits and saves.
+function workbookExtras(workbook: SheetWorkbook): Partial<SheetWorkbook> {
+    tableStyles: workbook.tableStyles,
+    recentSymbols: workbook.recentSymbols,
+    theme: workbook.theme,
+    customThemes: workbook.customThemes,
+    watches: workbook.watches,
+  const deleteNamedCellStyleMut = useMutation(trpc.sheet.deleteNamedCellStyle.mutationOptions());
+            upsertNamedCellStyleMut.mutateAsync({ workbook, ...options })
+            deleteNamedCellStyleMut.mutateAsync({ workbook, name: styleName })
+              upsertCellStyleMut.mutateAsync({
+                patch: format,
+            duplicate: async (workbook, sourceName, styleName) => {
+              const result = await duplicateCellStyleMut.mutateAsync({
+                styleName: sourceName,
+                newName: styleName,
+              return { workbook: result.workbook, name: result.style.name };
+            },
+              deleteCellStyleMut.mutateAsync({ workbook, styleName }),
+            merge: async (workbook, sourceWorkbook, onConflict) => {
+              const result = await mergeNamedCellStylesMut.mutateAsync({
+                source: sourceWorkbook,
+                onConflict,
+              const names = (action: string) =>
+                result.outcomes
+                  .filter((outcome) => outcome.action === action)
+                  .map((outcome) => outcome.name);
+              return {
+                workbook: result.workbook,
+                added: names('added'),
+                skipped: names('skipped'),
+                overwritten: names('overwritten'),
+                renamed: result.outcomes
+                  .filter((outcome) => outcome.action === 'renamed')
+                  .map((outcome) => ({
+                    from: outcome.name,
+                    to: outcome.finalName ?? outcome.name,
+                  })),
+              };
+            },
+import { SheetChartsSection } from '@/components/sheet/sheet-charts-section';
+  const chartsRef = useRef<Record<string, SheetWorkbook['sheets'][string]['charts']>>({});
+    chartsRef.current = Object.fromEntries(
+      Object.values(workbook.sheets).map((sheet) => [sheet.id, sheet.charts ?? []]),
+      sheet.charts = chartsRef.current[sheet.id] ?? sheet.charts ?? [];
+  const createChartMut = useMutation(trpc.sheet.createChart.mutationOptions());
+  const recommendedChartsMut = useMutation(trpc.sheet.recommendedCharts.mutationOptions());
+  const updateChartMut = useMutation(trpc.sheet.updateChart.mutationOptions());
+  const deleteChartMut = useMutation(trpc.sheet.deleteChart.mutationOptions());
+  const switchChartMut = useMutation(trpc.sheet.switchChartRowColumn.mutationOptions());
+  const addChartSeriesMut = useMutation(trpc.sheet.addChartSeries.mutationOptions());
+  const removeChartSeriesMut = useMutation(trpc.sheet.removeChartSeries.mutationOptions());
+  const chartDataMut = useMutation(trpc.sheet.chartData.mutationOptions());
+        <SheetChartsSection
+          createChart={async (workbook, input) =>
+            createChartMut.mutateAsync({ workbook, ...input })
+          recommendedCharts={async (workbook, range) =>
+            recommendedChartsMut.mutateAsync({ workbook, range })
+          updateChart={async (workbook, chartId, patch) =>
+            updateChartMut.mutateAsync({ workbook, chartId, patch })
+          deleteChart={async (workbook, chartId) =>
+            deleteChartMut.mutateAsync({ workbook, chartId })
+          switchChartRowColumn={async (workbook, chartId) =>
+            switchChartMut.mutateAsync({ workbook, chartId })
+          addChartSeries={async (workbook, chartId, input) =>
+            addChartSeriesMut.mutateAsync({ workbook, chartId, ...input })
+          removeChartSeries={async (workbook, chartId, index) =>
+            removeChartSeriesMut.mutateAsync({ workbook, chartId, index })
+          chartData={async (workbook, chartId) => chartDataMut.mutateAsync({ workbook, chartId })}
