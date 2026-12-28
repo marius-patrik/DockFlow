@@ -62,6 +62,7 @@ import {
   printerMarks,
   separations,
 } from '../lib/illustrator/prepress';
+import { flattenerDecision, normalizePrintSettings } from '../lib/illustrator/print-system';
 import { exportSvg, importSvg } from '../lib/illustrator/svg';
 import { omitUndefined } from '../lib/omit-undefined';
 import { jsonObjectWithinBytes } from './bounded-json';
@@ -141,13 +142,32 @@ export async function renderPdf(
   const notes: string[] = [];
   const press = ['press-quality', 'pdfx-1a', 'pdfx-3', 'pdfx-4'].includes(preset);
   const useCmyk = doc.colorMode === 'cmyk' || press;
-  const flatten = preset === 'pdfx-1a';
-  if (flatten) notes.push('PDF/X-1a: live transparency flattened (alpha baked to opaque)');
+  const printSettings = options.printSettings
+    ? normalizePrintSettings(options.printSettings)
+    : undefined;
+  const flattener = printSettings
+    ? flattenerDecision(doc, printSettings, { pdfx1a: preset === 'pdfx-1a' })
+    : null;
+  const flatten = preset === 'pdfx-1a' || flattener?.flatten === true;
+  if (preset === 'pdfx-1a')
+    notes.push('PDF/X-1a: live transparency flattened (alpha baked to opaque)');
+  if (flattener) notes.push(flattener.report);
+  if (printSettings?.overprintBlack && printSettings.overprint !== 'discard')
+    notes.push('Overprint black: black fills/strokes/text carry the overprint state');
+  if (printSettings?.convertSpotToProcess) notes.push('Spot colours converted to process CMYK');
+  if (printSettings?.emulsion === 'down')
+    notes.push('Emulsion down: separations plates mirrored (report in print summary)');
+  if (printSettings?.polarity === 'negative')
+    notes.push('Negative polarity: separations plates inverted (report in print summary)');
+  if (printSettings && printSettings.output === 'separations')
+    notes.push(
+      `Screening ${printSettings.screening.mode} ${printSettings.screening.frequencyLpi} lpi / ${printSettings.screening.resolutionDpi} dpi ${printSettings.screening.spotFunction} spot; printer ${printSettings.printerResolutionDpi} dpi (RIP applies the per-plate table)`,
+    );
   if (preset.startsWith('pdfx'))
     notes.push(`${preset.toUpperCase()}: output intent FOGRA39 declared`);
   const pdf = await PDFDocument.create();
   const font = await pdf.embedFont(StandardFonts.Helvetica);
-  const settings = options.printSettings;
+  const settings = printSettings;
   const pages = settings
     ? planPrintPages(doc, settings)
     : doc.artboards.map((board, index) => ({
@@ -157,6 +177,7 @@ export async function renderPdf(
         mediaWidth: board.width + doc.bleed.left + doc.bleed.right,
         mediaHeight: board.height + doc.bleed.top + doc.bleed.bottom,
         scale: 1,
+        placement: { x: 0, y: 0 },
       }));
   const evaluated = evaluateDocument(doc, { forPrint: true });
   for (const plan of pages) {
@@ -167,12 +188,8 @@ export async function renderPdf(
     const pageWidth = settings ? plan.mediaWidth : plan.mediaWidth + markSpace * 2;
     const pageHeight = settings ? plan.mediaHeight : plan.mediaHeight + markSpace * 2;
     const page = pdf.addPage([pageWidth, pageHeight]);
-    const trimX = settings
-      ? Math.max(0, (plan.mediaWidth - plan.source.width * plan.scale) / 2)
-      : markSpace + doc.bleed.left;
-    const trimY = settings
-      ? Math.max(0, (plan.mediaHeight - plan.source.height * plan.scale) / 2)
-      : markSpace + doc.bleed.bottom;
+    const trimX = settings ? plan.placement.x : markSpace + doc.bleed.left;
+    const trimY = settings ? plan.placement.y : markSpace + doc.bleed.bottom;
     const trimW = plan.source.width * plan.scale;
     const trimH = plan.source.height * plan.scale;
     page.setTrimBox(trimX, trimY, trimW, trimH);
@@ -207,6 +224,12 @@ export async function renderPdf(
         PDFOperator.of(PDFOperatorNames.SetGraphicsStateParams, [name]),
       );
     };
+    const isBlackPaint = (color: string) => {
+      const [r, g, b] = rgb01(color);
+      return r <= 0.1 && g <= 0.1 && b <= 0.1;
+    };
+    const overprintFor = (color: string, itemOverprint?: boolean) =>
+      itemOverprint === true || (settings?.overprintBlack === true && isBlackPaint(color));
     for (const entry of evaluated) {
       const node = entry.node;
       if (!node.visible) continue;
@@ -215,6 +238,8 @@ export async function renderPdf(
         const color = fill ? paintBaseColor(fill.paint, doc.swatches) : null;
         const [r, g, b] = rgb01(color ?? '#000000');
         const cmykValue = hexToCmyk(color ?? '#000000');
+        const textOverprint = overprintFor(color ?? '#000000', fill?.overprint);
+        if (textOverprint) applyState(node.appearance.opacity, undefined, true);
         page.drawText(node.text, {
           x: px(node.x),
           y: py(node.y),
@@ -225,6 +250,7 @@ export async function renderPdf(
             : rgb(r, g, b),
           opacity: flatten ? 1 : node.appearance.opacity,
         });
+        if (textOverprint) page.pushOperators(popGraphicsState());
         continue;
       }
       for (const item of [...node.appearance.items].reverse()) {
@@ -235,7 +261,7 @@ export async function renderPdf(
         applyState(
           alpha,
           item.blendMode !== 'normal' ? item.blendMode : node.appearance.blendMode,
-          item.overprint,
+          overprintFor(color, item.overprint),
         );
         const [r, g, b] = rgb01(color);
         const cmykValue = hexToCmyk(color);
@@ -747,6 +773,38 @@ const printSettingsInput = z
     convertSpotToProcess: z.boolean().default(false),
     overprint: z.enum(['preserve', 'discard', 'simulate']).default('preserve'),
     flattener: z.enum(['high', 'medium', 'low']).default('high'),
+    placement: z
+      .enum([
+        'top-left',
+        'top-center',
+        'top-right',
+        'middle-left',
+        'center',
+        'middle-right',
+        'bottom-left',
+        'bottom-center',
+        'bottom-right',
+      ])
+      .default('center'),
+    placementOffsetX: z.number().min(-5000).max(5000).default(0),
+    placementOffsetY: z.number().min(-5000).max(5000).default(0),
+    tileMode: z.enum(['imageable', 'full']).default('full'),
+    imageableMargin: z.number().min(0).max(500).default(36),
+    overprintBlack: z.boolean().default(false),
+    screening: z
+      .object({
+        mode: z.enum(['host', 'in-rip']).default('in-rip'),
+        resolutionDpi: z.number().min(72).max(9600).default(2400),
+        frequencyLpi: z.number().min(10).max(600).default(150),
+        angleOffset: z.number().min(-180).max(180).default(0),
+        spotFunction: z
+          .enum(['round', 'diamond', 'ellipse', 'line', 'square', 'cross'])
+          .default('round'),
+      })
+      .prefault({}),
+    emulsion: z.enum(['up', 'down']).default('up'),
+    polarity: z.enum(['positive', 'negative']).default('positive'),
+    printerResolutionDpi: z.number().min(72).max(9600).default(2400),
   })
   .prefault({});
 
@@ -939,7 +997,7 @@ export const illustratorFormatsProcedures = {
     .input(z.object({ document: documentInput, settings: printSettingsInput }))
     .mutation(async ({ input }) => {
       const doc = normalizeDocument(input.document);
-      const settings = { ...defaultPrintSettings(), ...input.settings };
+      const settings = normalizePrintSettings({ ...defaultPrintSettings(), ...input.settings });
       const plan = planPrintPages(doc, settings);
       const { bytes, notes } = await renderPdf(doc, {
         preset: settings.output === 'separations' ? 'press-quality' : 'high-quality-print',
@@ -973,6 +1031,22 @@ export const illustratorFormatsProcedures = {
       zip.file(`${doc.name}.ai`, ai.bytes);
       zip.file(`${doc.name}.pdf`, pdf.bytes);
       zip.file('package-report.txt', pkg.report);
+      if (pkg.links.length) {
+        zip.file(
+          'links/link-report.txt',
+          pkg.links
+            .map(
+              (link) =>
+                `${link.name}\t${link.embedded ? 'embedded' : link.path}\t${link.status}\t${link.effectivePpi} ppi effective`,
+            )
+            .join('\n'),
+        );
+        for (const link of pkg.links)
+          zip.file(
+            `links/${(link.path.split('/').pop() || link.name).replace(/[^\w. -]+/g, '_')}.txt`,
+            `Placed image "${link.name}" is ${link.embedded ? 'embedded in the document' : `linked from ${link.path || '(no path)'}`} (status ${link.status}, ${link.format} ${link.colorSpace}, ${link.naturalWidth}x${link.naturalHeight}px, ${link.effectivePpi} ppi effective). Link files are referenced, not copied, by Dockflow package.`,
+          );
+      }
       for (const font of pkg.fonts)
         zip.file(
           `fonts/${font}.txt`,
