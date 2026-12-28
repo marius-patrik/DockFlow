@@ -5898,3 +5898,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   seven debug commands stay open (no debug-adapter surface). Unit
   tests 6/6 vscode-commands-batch4, command-aliases + i18n-parity
   green. Parity 376 -> 383 checked / 268 open.
+- 2026-12-27: strict-plus exactOptionalPropertyTypes slice 9
+  (stacked on slice 8): scripts chunk 12 -> 0 diagnostics measured
+  with single-threaded chunked tsc (full-tree/panels/tests chunks
+  OOM under parallel load); tests/acceptance chunk 0. Fixes: shell
+  layout v8 check, image scripting imports from owning module,
+  music fixture completion, webhook closure snapshot. Baseline held
+  at 347 pending a quiet-tree full measurement.
