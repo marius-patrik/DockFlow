@@ -11,6 +11,10 @@ exactly when to stop and ask. See `.agents/notes/plans/autonomy.md`.
 - Risk tier: <0|1|2|3> (bun scripts/risk-tier.ts)
 - Spec/plan: <.agents/notes/plans/… or parity section + requirement ids>
 - Depends on / blocked by: <ids, or none>
+- Stack: <independent (base dev) | stacked on agent/<parent> via
+  dispatch --stack-on — PR bases on the parent, lands bottom-up
+  after it, retargeted to dev on parent merge. Default whenever
+  the task needs unlanded work; follow-ups stack on this branch>
 
 ## Outcome
 <What exists when done, in user-visible terms. Non-goals listed too.>

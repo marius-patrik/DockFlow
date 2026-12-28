@@ -74,6 +74,8 @@ export default {
   keyboardShortcuts: 'Klávesové zkratky',
   help: {
     whatsNewOpen: 'Otevřít',
+    whatsNewPromptTitle: 'Novinky: {{count}} změn od vaší poslední návštěvy',
+    whatsNewPromptAction: 'Zobrazit novinky',
     aboutVersionUpdated: 'Verze {{version}} · Aktualizováno {{date}}',
     title: 'Nápověda',
     subtitle: 'Prohlídka, nastavení, novinky a hlášení problému.',
