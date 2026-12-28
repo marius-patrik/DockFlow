@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { openBrowserTab } from '@/lib/browser-engine';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
@@ -243,19 +244,18 @@ export function SchematicGraphicsSection(props: Props) {
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-0.5">
+        <div className="flex flex-col gap-0.5">
           Margins (mm)
-          <input
+          <NumericInput
+            aria-label="Margins (mm)"
             className={inputClass}
-            type="number"
             min={0}
             max={50}
+            unit="mm"
             value={setup.marginsMm}
-            onChange={(e) =>
-              patchSetup({ marginsMm: Number(e.target.value) }, 'Page setup margins')
-            }
+            onChange={(value) => patchSetup({ marginsMm: value }, 'Page setup margins')}
           />
-        </label>
+        </div>
       </div>
       <label className="flex items-center gap-1.5">
         <input
@@ -310,18 +310,18 @@ export function SchematicGraphicsSection(props: Props) {
             <option value="all">All sheets</option>
           </select>
         </label>
-        <label className="flex flex-col gap-0.5">
+        <div className="flex flex-col gap-0.5">
           Scale
-          <input
+          <NumericInput
+            aria-label="Scale"
             className={inputClass}
-            type="number"
             step={0.1}
             min={0.1}
             max={10}
             value={scale}
-            onChange={(e) => setScale(Number(e.target.value) || 1)}
+            onChange={setScale}
           />
-        </label>
+        </div>
       </div>
       <label className="flex items-center gap-1.5">
         <input type="checkbox" checked={colour} onChange={(e) => setColour(e.target.checked)} />

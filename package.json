@@ -22,6 +22,7 @@
     "db:embedded": "bun run scripts/db-embedded.ts",
     "test": "bun test tests/unit",
     "test:e2e": "bun run scripts/e2e-flow.ts",
+    "test:smoke": "bun run scripts/client-smoke.ts",
     "verify": "bun run scripts/verify.ts",
     "verify:fast": "bun run scripts/verify-fast.ts",
     "dispatch": "bun run scripts/dispatch.ts",
@@ -38,8 +39,10 @@
     "github:protection": "bun run scripts/branch-protection.ts",
     "prepare": "bun scripts/install-hooks.ts",
     "preflight": "bun run scripts/preflight.ts",
+    "theme:css": "bun scripts/generate-theme-css.ts",
     "lint:type-aware": "biome lint --config-path biome.type-aware.json --only=lint/nursery/noFloatingPromises src scripts tests",
-    "stacks": "bun run scripts/pr-stack.ts"
+    "stacks": "bun run scripts/pr-stack.ts",
+    "client:ready": "bun run scripts/client-readiness-check.ts"
   },
   "type": "module",
   "version": "0.1.2235",
@@ -73,6 +76,7 @@
     "@tanstack/react-table": "^9.3.8",
     "@tanstack/react-virtual": "^3.15.4",
     "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-updater": "^2",
     "@tiptap/extension-character-count": "^3.35.3",
     "@tiptap/extension-highlight": "^3.35.3",
     "@tiptap/extension-image": "^3.35.3",

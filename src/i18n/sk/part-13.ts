@@ -75,6 +75,13 @@ export default {
   keyboardShortcuts: 'Klávesové skratky',
   help: {
     whatsNewOpen: 'Otvoriť',
+    tutorialTitle: 'Tutoriály panelov',
+    tutorialHint:
+      'Otvorte panel, vyskúšajte každý krok priamo v ňom a odškrtnite ho. Postup sa ukladá v tomto zariadení.',
+    tutorialProgress: 'Hotové {{done}} z {{total}} krokov',
+    tutorialComplete: 'Tutoriál dokončený',
+    tutorialReset: 'Začať znova',
+    tutorialStepDone: 'Označiť krok ako hotový',
     whatsNewPromptTitle: 'Novinky: {{count}} zmien od vašej poslednej návštevy',
     whatsNewPromptAction: 'Zobraziť novinky',
     aboutVersionUpdated: 'Verzia {{version}} · Aktualizované {{date}}',

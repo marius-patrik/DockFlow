@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
 import { toast } from '@/components/ui/toast';
 import {
   LOCATION_KINDS,
@@ -542,17 +543,18 @@ export function MusicResidencyView({
             />
             {t('music.residencyMarkMissing')}
           </label>
-          <label className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5">
             {t('music.residencyMaxFiles')}
-            <input
-              type="number"
+            <NumericInput
+              aria-label={t('music.residencyMaxFiles')}
               min={50}
               max={20000}
+              step={1}
               value={prefs.maxFiles}
-              onChange={(event) => savePrefs({ ...prefs, maxFiles: Number(event.target.value) })}
-              className="w-24 rounded-md border bg-background px-2 py-1 text-sm"
+              onChange={(maxFiles) => savePrefs({ ...prefs, maxFiles })}
+              className="w-24"
             />
-          </label>
+          </div>
         </div>
         {(deviceSources.data?.sources.length ?? 0) > 0 ? (
           <p className="mt-2 text-xs text-muted-foreground">

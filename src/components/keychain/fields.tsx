@@ -1,5 +1,5 @@
 import { cn } from 'cn';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RequiredMark } from '@/components/FormErrorSummary';
 import { Tip } from '@/components/Tip';
@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { copySecret, passwordStrength } from '@/lib/keychain-crypto';
+import { formatCountdown } from '@/lib/keychain-vault/format-countdown';
 import { Check, Copy, Eye, EyeOff } from './icon';
 
 /** Copy-to-clipboard button; secrets auto-clear after the setting's delay. */
@@ -25,18 +26,25 @@ export function CopyButton({
 }) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
+  const [clearIn, setClearIn] = useState(0);
+  useEffect(() => {
+    if (clearIn <= 0) return;
+    const timer = setTimeout(() => setClearIn((value) => value - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [clearIn]);
   return (
     <Tip content={label}>
       <Button
         size="icon-sm"
         variant="ghost"
-        className="size-6 shrink-0"
+        className="h-6 min-w-6 shrink-0 px-1"
         aria-label={label}
         disabled={!value}
         onClick={() => {
           void copySecret(value, secret ? clipboardClearSeconds : 0)
             .then(() => {
               setCopied(true);
+              if (secret && clipboardClearSeconds > 0) setClearIn(clipboardClearSeconds);
               setTimeout(() => setCopied(false), 1500);
               toast.add({
                 title: t('keychain.copied', { defaultValue: 'Copied' }),
@@ -55,6 +63,11 @@ export function CopyButton({
         }}
       >
         {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+        {clearIn > 0 ? (
+          <span aria-live="polite" className="font-mono text-mini">
+            {formatCountdown(clearIn)}
+          </span>
+        ) : null}
       </Button>
     </Tip>
   );
@@ -78,6 +91,24 @@ export function SecretField({
 }) {
   const { t } = useTranslation();
   const [revealed, setRevealed] = useState(false);
+  const [hideIn, setHideIn] = useState(0);
+  useEffect(() => {
+    if (!revealed) {
+      setHideIn(0);
+      return;
+    }
+    setHideIn(30);
+    const timer = setInterval(() => {
+      setHideIn((value) => {
+        if (value <= 1) {
+          setRevealed(false);
+          return 0;
+        }
+        return value - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [revealed]);
   if (!value && !children) return null;
   return (
     <div className="flex flex-col gap-1">
@@ -109,6 +140,11 @@ export function SecretField({
               onClick={() => setRevealed((current) => !current)}
             >
               {revealed ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
+              {revealed && hideIn > 0 ? (
+                <span aria-live="polite" className="font-mono text-mini">
+                  {formatCountdown(hideIn)}
+                </span>
+              ) : null}
             </Button>
           </Tip>
         ) : null}

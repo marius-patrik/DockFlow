@@ -12,6 +12,10 @@ import {
   Trash2,
 } from 'lucide-react';
 import * as React from 'react';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
+import type { FormFieldError } from '@/lib/form-errors/form-error-types';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { ConfirmAction } from './confirm-action';
 import { NumberRoll } from './number-roll';
 import { TextMorph } from './text-morph';
@@ -359,6 +363,7 @@ export function IpAllowlist({
   const [cidrDraft, setCidrDraft] = React.useState('');
   const [labelDraft, setLabelDraft] = React.useState('');
   const [formError, setFormError] = React.useState<string | null>(null);
+  const [formErrors, setFormErrors] = React.useState<FormFieldError[]>([]);
   const [lastFormError, setLastFormError] = React.useState('');
   const [copyError, setCopyError] = React.useState<string | null>(null);
   const [lastCopyError, setLastCopyError] = React.useState('');
@@ -454,30 +459,27 @@ export function IpAllowlist({
   );
   const showAddMyIp = Boolean(currentIpParsed?.valid && !currentIpAlreadyAdded && !atLimit);
 
-  const addSingleEntry = (rawCidr: string, rawLabel?: string) => {
+  /** Adds one rule; returns the rejection message, or null when added. */
+  const addSingleEntry = (rawCidr: string, rawLabel?: string): string | null => {
     if (atLimit) {
-      setFormError(`Maximum of ${maxEntries} rules reached`);
       recoilComposer();
-      return;
+      return `Maximum of ${maxEntries} rules reached`;
     }
     const p = parseIpCidr(rawCidr);
     if (!p.valid) {
-      setFormError(p.error ?? 'Invalid IP or CIDR');
       recoilComposer();
       if (sound) playSound('error', 0.32);
-      return;
+      return p.error ?? 'Invalid IP or CIDR';
     }
     if (p.isWildcard && !allowWildcard) {
-      setFormError('Wildcard rules (0.0.0.0/0 or ::/0) are disabled by policy');
       recoilComposer();
       if (sound) playSound('error', 0.32);
-      return;
+      return 'Wildcard rules (0.0.0.0/0 or ::/0) are disabled by policy';
     }
     if (analyzed.some((a) => a.parsed.normalized === p.normalized)) {
-      setFormError(`${p.normalized} is already in the allowlist`);
       recoilComposer();
       if (sound) playSound('error', 0.32);
-      return;
+      return `${p.normalized} is already in the allowlist`;
     }
 
     const nextEntry: IpAllowlistEntry = {
@@ -489,13 +491,32 @@ export function IpAllowlist({
     setCidrDraft('');
     setLabelDraft('');
     setFormError(null);
+    setFormErrors([]);
     setLiveStatus(`Added ${p.normalized}`);
     if (sound) playSound('success', 0.32);
+    return null;
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    addSingleEntry(cidrDraft, labelDraft);
+    const requiredErrors = validateRequiredText(
+      [{ fieldId: 'ip-allowlist-cidr', label: 'CIDR range', value: cidrDraft }],
+      'Enter a value.',
+    );
+    const rejection = requiredErrors.length ? null : addSingleEntry(cidrDraft, labelDraft);
+    const errors = collectFormErrors([
+      ...requiredErrors,
+      {
+        fieldId: 'ip-allowlist-cidr',
+        label: 'CIDR range',
+        message: rejection,
+      },
+    ]);
+    setFormErrors(errors);
+    if (errors.length) {
+      setFormError(null);
+      focusFormField(errors[0].fieldId);
+    }
   };
 
   const handleBulkPaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
@@ -521,6 +542,7 @@ export function IpAllowlist({
       });
     }
     if (additions.length === 0) {
+      setFormErrors([]);
       setFormError('No new valid CIDR blocks found in clipboard');
       recoilComposer();
       return;
@@ -528,6 +550,7 @@ export function IpAllowlist({
     commit([...entries, ...additions]);
     setCidrDraft('');
     setFormError(null);
+    setFormErrors([]);
     const msg = `Imported ${additions.length} rule${additions.length === 1 ? '' : 's'}`;
     setImportNote(msg);
     setLiveStatus(msg);
@@ -571,7 +594,8 @@ export function IpAllowlist({
     }
   };
 
-  const composerHint = formError
+  const cidrError = formErrors.find((e) => e.fieldId === 'ip-allowlist-cidr')?.message;
+  const composerHint = formError && !cidrError
     ? { tone: 'error' as const, text: formError }
     : parsedDraft.valid && parsedDraft.isWildcard
       ? {
@@ -642,10 +666,11 @@ export function IpAllowlist({
               <div className="pr-1.5">
                 <button
                   type="button"
-                  onClick={() =>
-                    currentIpParsed?.valid &&
-                    addSingleEntry(currentIpParsed.normalized, 'Current device')
-                  }
+                  onClick={() => {
+                    if (!currentIpParsed?.valid) return;
+                    const rejection = addSingleEntry(currentIpParsed.normalized, 'Current device');
+                    if (rejection) setFormError(rejection);
+                  }}
                   className={`inline-flex h-7 w-max cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[8px] border border-border bg-background px-2 text-[11.5px] font-medium text-foreground hover:bg-accent ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
                 >
                   <LocateFixed className="size-3 text-muted-foreground" strokeWidth={2} />
@@ -745,64 +770,106 @@ export function IpAllowlist({
         onSubmit={handleSubmit}
         className="flex flex-col border-b border-border/80 px-4 py-3"
       >
-        <div className="flex flex-col gap-2 @[460px]:flex-row @[460px]:items-center">
-          <div className="relative flex min-w-0 flex-1">
-            <input
-              type="text"
-              spellCheck={false}
-              autoComplete="off"
-              disabled={atLimit}
-              aria-label="IP address or CIDR block"
-              aria-invalid={Boolean(formError) || undefined}
-              placeholder="203.0.113.0/24 or 2001:db8::/32"
-              value={cidrDraft}
-              onPaste={handleBulkPaste}
-              onChange={(e) => {
-                setCidrDraft(e.currentTarget.value);
-                setFormError(null);
-              }}
-              className={`h-9 w-full rounded-[9px] border bg-background pl-2.5 font-mono text-[12.5px] text-foreground placeholder:text-muted-foreground/45 focus:border-foreground/30 focus:outline-none disabled:opacity-50 ${
-                cidrDraft.trim() ? 'pr-28' : 'pr-2.5'
-              } ${formError ? 'border-red-500/55' : 'border-border/85'}`}
-            />
-            {cidrDraft.trim() && (
-              <span
-                className={`pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded-[5px] px-1.5 py-0.5 font-mono text-[10px] font-medium transition-colors ${
-                  !parsedDraft.valid
-                    ? 'bg-red-500/12 text-red-600 dark:text-red-400'
-                    : parsedDraft.isWildcard
-                      ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
-                      : 'bg-muted text-muted-foreground'
-                }`}
+        <FormErrorSummary errors={formErrors} />
+        <div className={`flex flex-col gap-2 @[460px]:flex-row @[460px]:items-start ${formErrors.length ? 'mt-2' : ''}`}>
+          <div className="min-w-0 flex-1">
+            <label
+              htmlFor="ip-allowlist-cidr"
+              className="mb-1 block text-[11.5px] font-medium text-foreground"
+            >
+              CIDR range
+              <RequiredMark />
+            </label>
+            <div className="relative flex min-w-0">
+              <input
+                id="ip-allowlist-cidr"
+                type="text"
+                spellCheck={false}
+                autoComplete="off"
+                disabled={atLimit}
+                aria-required
+                aria-invalid={cidrError || formError ? true : undefined}
+                aria-describedby={
+                  cidrError
+                    ? 'ip-allowlist-cidr-error'
+                    : atLimit
+                      ? 'ip-allowlist-limit'
+                      : undefined
+                }
+                placeholder="203.0.113.0/24 or 2001:db8::/32"
+                value={cidrDraft}
+                onPaste={handleBulkPaste}
+                onChange={(e) => {
+                  setCidrDraft(e.currentTarget.value);
+                  setFormError(null);
+                  setFormErrors([]);
+                }}
+                className={`h-9 w-full rounded-[9px] border bg-background pl-2.5 font-mono text-[12.5px] text-foreground placeholder:text-muted-foreground/45 focus:border-foreground/30 focus:outline-none disabled:opacity-50 ${
+                  cidrDraft.trim() ? 'pr-28' : 'pr-2.5'
+                } ${cidrError || formError ? 'border-red-500/55' : 'border-border/85'}`}
+              />
+              {cidrDraft.trim() && (
+                <span
+                  className={`pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded-[5px] px-1.5 py-0.5 font-mono text-[10px] font-medium transition-colors ${
+                    !parsedDraft.valid
+                      ? 'bg-red-500/12 text-red-600 dark:text-red-400'
+                      : parsedDraft.isWildcard
+                        ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                        : 'bg-muted text-muted-foreground'
+                  }`}
+                >
+                  <TextMorph>
+                    {parsedDraft.valid
+                      ? `v${parsedDraft.version} · ${parsedDraft.hostCountLabel}`
+                      : 'Invalid'}
+                  </TextMorph>
+                </span>
+              )}
+            </div>
+            {cidrError ? (
+              <p
+                id="ip-allowlist-cidr-error"
+                className="mt-1 text-[11.5px] font-medium text-red-600 dark:text-red-400"
               >
-                <TextMorph>
-                  {parsedDraft.valid
-                    ? `v${parsedDraft.version} · ${parsedDraft.hostCountLabel}`
-                    : 'Invalid'}
-                </TextMorph>
-              </span>
-            )}
+                {cidrError}
+              </p>
+            ) : null}
           </div>
 
-          <input
-            type="text"
-            disabled={atLimit}
-            aria-label="Optional rule description"
-            placeholder="Label (optional)"
-            value={labelDraft}
-            onChange={(e) => setLabelDraft(e.currentTarget.value)}
-            className="h-9 w-full rounded-[9px] border border-border/85 bg-background px-2.5 text-[12.5px] text-foreground placeholder:text-muted-foreground/45 focus:border-foreground/30 focus:outline-none disabled:opacity-50 @[460px]:w-36"
-          />
+          <div className="w-full @[460px]:w-36">
+            <label
+              htmlFor="ip-allowlist-label"
+              className="mb-1 block text-[11.5px] font-medium text-foreground"
+            >
+              Label (optional)
+            </label>
+            <input
+              id="ip-allowlist-label"
+              type="text"
+              disabled={atLimit}
+              aria-describedby={atLimit ? 'ip-allowlist-limit' : undefined}
+              placeholder="Office VPN"
+              value={labelDraft}
+              onChange={(e) => setLabelDraft(e.currentTarget.value)}
+              className="h-9 w-full rounded-[9px] border border-border/85 bg-background px-2.5 text-[12.5px] text-foreground placeholder:text-muted-foreground/45 focus:border-foreground/30 focus:outline-none disabled:opacity-50"
+            />
+          </div>
 
           <button
             type="submit"
-            disabled={atLimit || !cidrDraft.trim()}
-            className={`inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[9px] bg-primary px-3 text-[12px] font-medium text-primary-foreground hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-35 ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
+            disabled={atLimit}
+            aria-describedby={atLimit ? 'ip-allowlist-limit' : undefined}
+            className={`inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[9px] bg-primary @[460px]:mt-5 px-3 text-[12px] font-medium text-primary-foreground hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-35 ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
           >
             <Plus className="size-3.5" strokeWidth={2.2} />
             Add
           </button>
         </div>
+        {atLimit ? (
+          <p id="ip-allowlist-limit" className="mt-2 text-[11.5px] text-muted-foreground">
+            Maximum of {maxEntries} rules reached — remove a rule to add another.
+          </p>
+        ) : null}
 
         {/* Live composer guidance / error fold */}
         <div

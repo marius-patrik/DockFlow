@@ -15,8 +15,8 @@ every commit pushed straight to GitHub, local branches always match remote — e
 
 ## Stack
 
-Bun, React 19, TypeScript, Rsbuild, Tauri (scaffold; builds on Mac, no Rust on
-VM), Dockview, i18next (EN/CS/SK), Zustand, PostgreSQL (plain, never Supabase;
+Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM;
+signed auto-update via tauri-plugin-updater, TODO 111), Dockview, i18next (EN/CS/SK), Zustand, PostgreSQL (plain, never Supabase;
 embedded cluster, data `.postgres-data/`) + Drizzle, tRPC + TanStack Query,
 Better Auth, Tailwind 4 + shadcn Base UI Nova (33 ui primitives in use; toast/field are the Base UI forms),
 Biome, Monaco, xterm.js (Bun PTY), Motion, Lucide Animated (UI icons),
@@ -307,7 +307,7 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   clean worktrees, draft-PRs orphan tips, keeps auto-merge capped
   (batch PRs + oldest landable PR into `dev`, excess disarmed;
   `hold`/`no-auto-merge` opts out). Ready = ready-for-review;
-  draft = WIP, never lands, runs no CI; behind-base PRs skip all CI shards incl. docs (Up-to-date blocks merge; update = new head = full CI). Dev/main push CI cancels superseded runs. WIP limit 24 tips+dirty in `scripts/dispatch.ts` (integration exempt). **PR stacks are the default for dependent work** (Patrik 2026-12-28, native GitHub feature): a task needing unlanded work stacks on it — `bun scripts/dispatch.ts <task> --stack-on <parent-branch>` branches off the parent tip and the PR bases on the parent, not dev; stacks on stacks and branches off stack branches are normal, several independent streams run at once. Landing is bottom-up (`scripts/pr-stack.ts` graph is the one mechanism dispatch/land-all/hygiene read): only roots (base dev) land or arm auto-merge, children wait behind their open parent and are retargeted to dev when it merges (land-all + hygiene do this; `bun scripts/pr-stack.ts` prints the graph, `--retarget <branch> --apply` by hand). Never land a child straight into dev over its open parent, never arm a child (auto-merge would merge it into the parent branch). Independent work still bases on dev.
+  draft = WIP, never lands, runs no CI; behind-base PRs skip all CI shards incl. docs (Up-to-date blocks merge; update = new head = full CI). Dev/main push CI cancels superseded runs. WIP limit 24 tips+dirty in `scripts/dispatch.ts` (integration exempt). **PR stacks are the default for dependent work** (Patrik 2026-12-28, native GitHub feature): a task needing unlanded work stacks on it — `bun scripts/dispatch.ts <task> --stack-on <parent-branch>` branches off the parent tip and the PR bases on the parent, not dev; stacks on stacks and branches off stack branches are normal, several independent streams run at once. Landing is bottom-up (`scripts/pr-stack.ts` graph is the one mechanism dispatch/land-all/hygiene read): only roots (base dev) land or arm auto-merge, children wait behind their open parent and are retargeted to dev when it merges (land-all + hygiene do this; `bun scripts/pr-stack.ts` prints the graph, `--retarget <branch> --apply` by hand). Never land a child straight into dev over its open parent, never arm a child (auto-merge would merge it into the parent branch). Independent work still bases on dev. **Land train (Patrik 2026-12-28):** a slice is done only when merged, branch/worktree cleaned and dev verified — PR opened is not done. Production rate is capped by landing rate: when open PRs exceed the WIP limit, no new slices start and all capacity goes to consolidation, duplicate closure, root update/arm and batch landing. Consolidate stack chains into one batch PR per root so full CI runs once per batch, not once per slice; only the batch/root at the front of the train is updated against dev, never every root on every merge. Docs freshness is part of the train: land a genuine `.agents/AGENTS.md`/PRD/ADR update before the 25-commit gate blocks otherwise-green roots, then update roots from dev to inherit it.
 - Worktree-by-default (enforced): dispatch via
   `bun scripts/dispatch.ts <task>` (slot + worktree/branch off `dev`, or off the stack parent with `--stack-on <branch>`, +
   `.slot.env`; no shared checkout). One agent = one slot/worktree/
@@ -347,7 +347,7 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   `src/lib/icon-pack/` native + VS Code themes); dock/rail previews in Settings.
   Theme editor: structured control per var shape (shadow/font/enum/easing/
   filter/features/length-expression, raw escape) + where-used index
-  (`scripts/theme-var-usage.ts`).
+  (`scripts/theme-var-usage.ts`). Registered-var CSS defaults are generated from the registry (`bun run theme:css` → `src/theme-defaults.generated.css`, imported by `index.css`); never hand-write one in `index.css` — conditional mode bundles layer on top, `scripts/theme-drift.ts` gates freshness/hand-duplicates/`@theme` mirror.
 - A profile painting a light palette in both modes must pin the
   foreground vars too (`--card-foreground`, `--dock-foreground`, …),
   or dark-mode defaults render near-white on beige (windows-xp, fixed
