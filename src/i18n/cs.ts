@@ -2370,12 +2370,8 @@ export default {
     settingsDeletePreset: 'Smazat preset',
     settingsPresetName: 'Název presetu pro aktuální EQ',
     settingsSavePreset: 'Uložit aktuální EQ',
-    settingsScrobble: 'Scrobble služby',
-    settingsScrobbleHint:
-      'Připojte Last.fm, ListenBrainz nebo Libre.fm. Služba scrobbluje, jakmile je zapnutá, pojmenovaná a přihlášená; tokeny se v nastavení nikdy neukládají.',
     settingsUsername: 'Uživatelské jméno',
     settingsEnabled: 'Zapnuto',
-    settingsScrobbleActive: '{{count}} služba/služeb připraveno ke scrobblování',
     settingsLibraryRoots: 'Kořeny knihovny',
     settingsLibraryRootsHint: 'Složky v pracovním prostoru skenované do knihovny podle plánu výše.',
     settingsRootPath: 'Cesta ke složce (relativní k pracovnímu prostoru)',
