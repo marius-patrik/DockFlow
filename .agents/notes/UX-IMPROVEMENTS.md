@@ -145,14 +145,18 @@ checked — that is the flip condition for these boxes, TODO row 35).
 - [ ] **P0** Every feature reachable three ways: visible UI, command
   palette, context menu — accept: palette coverage audit lists zero
   orphan features.
-- [ ] **P0** Command palette: fuzzy ranking by recency/frequency, grouped
+- [x] **P0** Command palette: fuzzy ranking by recency/frequency, grouped
   results (commands/files/panels/settings), argument prompts, shortcut
   hints, empty-query suggestions — accept: top result correct for the
   50 most common intents (test list in verify). (Ranking extracted to
   `rankPaletteItems`, panel synonyms added — files/settings/chat/
   passwords — and the 50-intent list passes in
   `tests/unit/palette-intents.test.ts`; empty query suggests by
-  frecency. Argument prompts remain.)
+  frecency. Argument prompts: a command declaring `argument` collects
+  its value inline as a palette second step — prompt chip, example
+  placeholder, inline required error, Enter runs, Esc/Backspace goes
+  back — wired for Open file by path and Find in files, unit-tested
+  in `tests/unit/palette-argument.test.ts`. TODO row 37.)
 - [x] **P0** Menus (File/Edit/View/Window/Help) complete and honest: every
   item works, disabled items explain why in tooltip, shortcuts shown are
   the live bindings. (`ToolbarAction.disabledReason` renders beside the
@@ -161,9 +165,22 @@ checked — that is the flip condition for these boxes, TODO row 35).
   globals by id so Save enables where saving works; Cut/Copy/Paste/
   Select-all now read the live binding. Verified by typecheck + unit
   suite; headless screenshot pending.)
-- [ ] **P1** Search everything from omnibar with scoped chips
+- [x] **P1** Search everything from omnibar with scoped chips
   (files/commands/settings/history/tables/conversations) and result
-  previews.
+  previews. (Scope chips All/Commands/Panels/Files/Settings/Help with
+  per-chip counts, Tab/Shift+Tab cycling, reset on close —
+  `src/lib/palette/palette-scope.ts`, unit tests palette-scope;
+  file/settings/help results already preview path/section.
+  Conversations scope searches Agent conversations by title with
+  updated-date preview and opens the selected conversation. Tables
+  scope searches public-schema database tables with row-estimate
+  preview and opens the selected table in the Database panel
+  (internal tables hidden server-side unless revealed). History
+  scope searches browser history by title/URL with URL preview and
+  reopens the selected page in a Browser tab — every named scope
+  (files/commands/settings/history/tables/conversations) now rides
+  the one omnibar with per-chip counts; unit tests palette-scope,
+  TODO row 37.)
 - [ ] **P1** Breadcrumbs/location always answer "where am I": workspace,
   panel, file path, branch, database — one click each to navigate.
 - [ ] **P1** Recently used + favourites across panels (files, chats,
@@ -816,7 +833,12 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 - [ ] **P1** RTL readiness: logical properties, mirrored chrome option,
   bidi-safe text rendering in chat/document.
 - [ ] **P1** Locale-aware sorting/search (diacritics-insensitive),
-  keyboard-layout-aware shortcut display.
+  keyboard-layout-aware shortcut display. (Shared
+  `normalizeSearchText` folds non-decomposing letters too — ß→ss,
+  ł→l, æ→ae, œ→oe, ø→o — so palette, settings, help, theme and
+  shortcut search all match typed-without-the-layout spellings;
+  palette score ties break by locale collation, numeric-aware.
+  Remaining: keyboard-layout-aware shortcut display.)
 - [ ] **P2** Community translation contribution flow + in-app string
   reporting.
 

@@ -455,6 +455,24 @@ export function registerShellViewCommands(deps: {
       },
     }),
     registerCommand({
+      id: 'file.open-by-path',
+      label: 'Open file by path',
+      category: 'File',
+      defaultBinding: '',
+      argument: { prompt: 'File path', placeholder: 'src/App.tsx' },
+      handler: (path) => {
+        if (path) useAppStore.getState().openFile(path);
+      },
+    }),
+    registerCommand({
+      id: 'search.find-in-files',
+      label: 'Find in files',
+      category: 'Search',
+      defaultBinding: '',
+      argument: { prompt: 'Search text', placeholder: 'text to find across the workspace' },
+      handler: (query) => openSearchEditor(query ? { query } : {}),
+    }),
+    registerCommand({
       id: 'editor.configure-snippets',
       label: 'Configure user snippets',
       category: 'Editor',
