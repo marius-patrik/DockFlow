@@ -226,6 +226,9 @@ a slice lands or its status changes. Binding repo rules live in
 `.agents/AGENTS.md` (also symlinked as `CONTRIBUTING.md`); never commit
 secrets or `.env` values.
 
+Security reports: see `SECURITY.md` (private reporting, not public
+issues).
+
 ## Licence
 
 Dockflow is free software licensed under the GNU Affero General
