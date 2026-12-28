@@ -16,7 +16,7 @@ import path from 'node:path';
 const root = path.resolve(import.meta.dir, '..');
 const args = process.argv.slice(2);
 const sshConfig = path.join(homedir(), '.ssh/config');
-const macHost = process.env.DOCKFLOW_PUSH_HOST ?? 'patrik-mac';
+const macHost = process.env.DOCKFLOW_PUSH_HOST ?? 'dockflow-host';
 const remoteUrl = 'https://github.com/marius-patrik/DockFlow.git';
 
 async function run(

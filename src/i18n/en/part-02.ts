@@ -570,7 +570,7 @@ export default {
     profileTitle: 'Pick a look',
     profileHint: 'Applies instantly — change it any time in Settings → Profiles.',
     profileActive: 'Active',
-    percyChat: 'Percy',
+    percyChat: 'Assistant',
   },
   featureTip: {
     heading: 'Did you know?',
