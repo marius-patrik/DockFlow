@@ -5,11 +5,13 @@ import {
   addNote,
   commentNavigation,
   convertNotesToComments,
+  editNote,
   parseMentions,
   replyComment,
   reviewAccessibility,
   setChartAltText,
   setCommentResolved,
+  sortedComments,
   workbookStatistics,
 } from '../../src/server/sheet-review';
 
@@ -122,5 +124,73 @@ describe('sheet review (slice 22)', () => {
     expect(wb.sheets['sheet-1'].charts[0].altText).toBe('Sales rising');
     const after = reviewAccessibility(wb);
     expect(after.findings.some((f) => f.kind === 'chart-missing-alt-text')).toBe(false);
+  });
+
+  test('mentions ignore plain emails and trailing sentence punctuation', () => {
+    expect(parseMentions('mail bob@example.com, ask @patrik.')).toEqual(['patrik']);
+    expect(parseMentions('@annie@example.com hi @pmarius,')).toEqual([
+      'annie@example.com',
+      'pmarius',
+    ]);
+    expect(parseMentions('@patrik @patrik')).toEqual(['patrik']);
+  });
+
+  test('whitespace-only chart alt text still flags, and is stored trimmed', () => {
+    const wb = blankWorkbook('Review');
+    wb.sheets['sheet-1'].charts = [
+      sheetChartSchema.parse({
+        id: 'c1',
+        name: 'Sales chart',
+        type: 'line',
+        title: 'Sales',
+        altText: '   ',
+        series: [{ name: 'Sales', valuesRef: 'B2:B5' }],
+      }),
+    ];
+    expect(reviewAccessibility(wb).findings.some((f) => f.kind === 'chart-missing-alt-text')).toBe(
+      true,
+    );
+    setChartAltText(wb, { sheetId: 'sheet-1', chartId: 'c1', altText: '  Sales rising  ' });
+    expect(wb.sheets['sheet-1'].charts[0].altText).toBe('Sales rising');
+    setChartAltText(wb, { sheetId: 'sheet-1', chartId: 'c1', altText: '   ' });
+    expect(wb.sheets['sheet-1'].charts[0].altText).toBeUndefined();
+  });
+
+  test('statistics ignore cleared empty-string cells but count formulas', () => {
+    const wb = blankWorkbook('Review');
+    wb.sheets['sheet-1'].cellData = {
+      '0': { '0': { v: '' }, '1': { v: 'kept' } },
+      '1': { '0': { f: '=""', v: '' } },
+    };
+    const stats = workbookStatistics(wb);
+    expect(stats.cellsWithData).toBe(2);
+    expect(stats.formulas).toBe(1);
+    expect(stats.words).toBe(1);
+  });
+
+  test('note size edits clamp to procedure bounds and ignore non-finite', () => {
+    const wb = blankWorkbook('Review');
+    const note = addNote(wb, { sheetId: 'sheet-1', ref: ' c3 ', author: ' P ', text: ' x ' }).note;
+    expect(note.ref).toBe('C3');
+    expect(note.author).toBe('P');
+    editNote(wb, { id: note.id, width: 1, height: 99999 });
+    expect(wb.notes[0].width).toBe(40);
+    expect(wb.notes[0].height).toBe(2000);
+    editNote(wb, { id: note.id, width: Number.NaN, height: Number.POSITIVE_INFINITY });
+    expect(wb.notes[0].width).toBe(40);
+    expect(wb.notes[0].height).toBe(2000);
+  });
+
+  test('comments on unknown sheets sort after known sheets, same cell stable', () => {
+    const wb = blankWorkbook('Review');
+    const known = addComment(wb, { sheetId: 'sheet-1', ref: 'A1', author: 'P', text: 'a' }).comment;
+    const sameCell = addComment(wb, {
+      sheetId: 'sheet-1',
+      ref: 'A1',
+      author: 'P',
+      text: 'b',
+    }).comment;
+    wb.comments.push({ ...known, id: 'orphan', sheetId: 'gone', ref: 'A1' });
+    expect(sortedComments(wb).map((c) => c.id)).toEqual([known.id, sameCell.id, 'orphan']);
   });
 });
