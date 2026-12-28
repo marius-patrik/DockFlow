@@ -6,6 +6,7 @@ import {
   normalizeHyphenation,
   normalizeLineNumbers,
 } from '@/lib/document/layout';
+import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';
 import type { DocumentStyle } from '@/lib/document/styles';
 import { DEFAULT_PAGE_SETUP, type PageSetup } from '@/lib/document-types';
 import { useAppStore } from '@/store/app-store';
@@ -455,6 +456,10 @@ export interface DocumentStateData {
   comments: DocumentComment[];
   /** User-defined styles + built-in overrides for this document. */
   styles: DocumentStyle[];
+  /** User-saved style sets for this document (§13). */
+  styleSets?: DocumentStyleSet[] | undefined;
+  /** Active style set id (built-in or user-saved). */
+  activeStyleSetId?: string | null | undefined;
   title: string;
   updatedAt: string;
 }

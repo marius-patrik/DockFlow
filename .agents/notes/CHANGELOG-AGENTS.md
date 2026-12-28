@@ -5759,3 +5759,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   stretching attached wires with orthogonal elbows; 5 new
   `kicad.schematicClipboard.*` procedures (449 kicad tools),
   Clipboard block EN/CS/SK. Parity 438/93.
+- 2026-12-27: Document §13 Styles & style sets slice (branch
+  `agent/document-stylesets`): 83-style built-in catalogue (Heading/
+  TOC/Index 1–9, latent until used), linked paragraph↔character
+  twins, 12 style sets with apply/reset/save-as persisted per
+  document, precedence + clear-direct/clear-style semantics, style
+  separator, `document.styles.*` auto-MCP, styles.xml emit/parse
+  round-trip. Parity 304→319 checked (table/list galleries stay
+  with §14/§15).

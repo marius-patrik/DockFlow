@@ -1778,5 +1778,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Video Session & state: restore/recovery plans, per-file state, audio-focus and ducking policy, sleep timer, wake status, state export/import',
     surface: 'Video panel',
+      'Document Styles: full Word catalogue, style-set gallery (Default to Word 2013), latent/linked styles, clear-direct vs clear-style, style separator',
+    surface: 'Document panel',
   },
 ];

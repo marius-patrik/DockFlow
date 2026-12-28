@@ -741,23 +741,23 @@
 
 ## 13. Styles & Style Sets
 
-- [ ] Built-in paragraph styles: Normal, Heading 1–9, Title, Subtitle, Quote, Intense Quote, Caption, List Paragraph, TOC 1–9, Index 1–9, Header, Footer, Footnote Text, Endnote Text, Bibliography, etc.
-- [ ] Built-in character styles: Emphasis, Strong, Intense Emphasis, Subtle Emphasis, Book Title, Hyperlink, Followed Hyperlink, HTML Code, etc.
+- [x] Built-in paragraph styles: Normal, Heading 1–9, Title, Subtitle, Quote, Intense Quote, Caption, List Paragraph, TOC 1–9, Index 1–9, Header, Footer, Footnote Text, Endnote Text, Bibliography, etc. — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Built-in character styles: Emphasis, Strong, Intense Emphasis, Subtle Emphasis, Book Title, Hyperlink, Followed Hyperlink, HTML Code, etc. — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
 - [ ] Built-in table styles gallery (§14)
 - [ ] Built-in list styles (§15)
-- [ ] Linked styles (paragraph + character)
-- [ ] Style sets: Default, Distinctive, Elegant, Fancy, Manuscript, Newsprint, Perspective, Simple, Traditional, Word 2003/2010/2013 sets
-- [ ] Apply style set restyles document coherently
-- [ ] Reset document to style set / template
-- [ ] Save as new style set
-- [ ] Latent styles behaviour (recommended/hidden until used)
-- [ ] Style priority / gallery ordering; hide until used; show in gallery toggle
-- [ ] Direct formatting vs style precedence (Word semantics)
-- [ ] Clear direct formatting keeps style; clear style keeps direct formatting
-- [ ] Style separator (hidden paragraph mark joining styles)
-- [ ] Next-style chaining on Enter
-- [ ] Keyboard shortcuts assigned to styles
-- [ ] Styles round-trip: definitions, based-on chains, latent styles, docDefaults
+- [x] Linked styles (paragraph + character) — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Style sets: Default, Distinctive, Elegant, Fancy, Manuscript, Newsprint, Perspective, Simple, Traditional, Word 2003/2010/2013 sets — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Apply style set restyles document coherently — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Reset document to style set / template — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Save as new style set — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Latent styles behaviour (recommended/hidden until used) — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Style priority / gallery ordering; hide until used; show in gallery toggle — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Direct formatting vs style precedence (Word semantics) — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Clear direct formatting keeps style; clear style keeps direct formatting — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Style separator (hidden paragraph mark joining styles) — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Next-style chaining on Enter — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Keyboard shortcuts assigned to styles — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Styles round-trip: definitions, based-on chains, latent styles, docDefaults — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested); partial: styles.xml emit/parse + Typst marker, docx body via pandoc
 
 ## 14. Tables (full feature set)
 
