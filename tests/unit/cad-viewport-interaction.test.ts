@@ -124,7 +124,6 @@ describe('cad viewport interaction slice 35', () => {
   });
 
   test('curvature, zebra, comb and undercut inspect a cube', () => {
-    const positions = [0, 0, 0, 10, 0, 0, 10, 10, 0, 0, 10, 0, 0, 0, 10, 10, 0, 10, 10, 10, 10, 0, 10, 10];
     const positions = [
       0, 0, 0, 10, 0, 0, 10, 10, 0, 0, 10, 0, 0, 0, 10, 10, 0, 10, 10, 10, 10, 0, 10, 10,
     ];
