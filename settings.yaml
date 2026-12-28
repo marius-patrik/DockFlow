@@ -1289,9 +1289,9 @@ sections:
           - label: Auto (follow pointer)
             value: auto
           - label: On
-            value: 'on'
+            value: "on"
           - label: Off
-            value: 'off'
+            value: "off"
       - key: appearance.fontSize
         label: UI font size
         description: Base interface font size in pixels.
