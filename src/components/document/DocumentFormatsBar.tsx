@@ -8,6 +8,7 @@ import {
   DOCUMENT_FORMATS,
   FILE_FORMATS_STATUS,
   formatById,
+  IMAGE_DPI_TARGETS,
   scanDocumentFeatures,
 } from '@/lib/document/file-formats';
 
@@ -92,6 +93,10 @@ export function DocumentFormatsBar({ editor, onClose }: { editor: Editor; onClos
       )}
 
       {target?.note ? <p className="text-xs text-muted-foreground">{target.note}</p> : null}
+      <p className="text-xs text-muted-foreground">
+        {t('document.formatsImageDpi', 'Image compression targets (ppi)')}:{' '}
+        {IMAGE_DPI_TARGETS.join(' · ')}
+      </p>
       <p className="text-xs text-muted-foreground">{FILE_FORMATS_STATUS}</p>
 
       <table className="w-full text-left text-xs">

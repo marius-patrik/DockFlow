@@ -113,6 +113,7 @@ import { illustratorTypeProcedures } from './illustrator-type';
 import { illustratorVerificationProcedures } from './illustrator-verification';
 import { illustratorViewProcedures } from './illustrator-view';
 import { illustratorWebProcedures } from './illustrator-web';
+import { illustratorWebDepthProcedures } from './illustrator-web-depth';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**
@@ -996,6 +997,7 @@ export const illustratorRouter = t.router({
   ...illustratorFormatsProcedures,
   ...illustratorAutomationProcedures,
   ...illustratorWebProcedures,
+  ...illustratorWebDepthProcedures,
   ...illustratorStructureProcedures,
   ...illustratorSelectionProcedures,
   ...illustratorLifecycleProcedures,

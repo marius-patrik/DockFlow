@@ -12,7 +12,7 @@ import {
 } from '../image-analysis';
 
 export type { HistoryOptions };
-export { clampHistoryOptions, DEFAULT_HISTORY_OPTIONS };
+export { clampHistoryOptions };
 
 export interface HistoryEntry<T> {
   /** Label of the edit this entry undoes/redoes. */

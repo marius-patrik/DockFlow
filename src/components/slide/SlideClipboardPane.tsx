@@ -15,7 +15,7 @@ const MODE_LABELS: Record<PasteMode, string> = {
   'unformatted-text': 'Unformatted text',
 };
 
-export function pasteModeLabel(mode: PasteMode): string {
+function pasteModeLabel(mode: PasteMode): string {
   return MODE_LABELS[mode];
 }
 
@@ -91,7 +91,7 @@ export function SlideClipboardPane({
         >
           {PASTE_MODES.map((mode) => (
             <option key={mode} value={mode}>
-              {MODE_LABELS[mode]}
+              {pasteModeLabel(mode)}
             </option>
           ))}
         </select>
@@ -148,7 +148,7 @@ export function SlideClipboardPane({
                   className="rounded border px-1.5 py-0.5 text-xs"
                   onClick={() => onPaste(payload, mode)}
                 >
-                  {MODE_LABELS[mode]}
+                  {pasteModeLabel(mode)}
                 </button>
               ))}
             </div>

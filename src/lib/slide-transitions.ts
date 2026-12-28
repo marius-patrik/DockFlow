@@ -389,5 +389,3 @@ export function transitionSummary(t: SlideTransition): string {
   if (n.sound !== 'none') bits.push(`sound: ${n.sound}`);
   return bits.join(' · ');
 }
-
-export { TRANSITION_KINDS };
