@@ -792,3 +792,21 @@ export function normalizeWorkspaceState(
     preferences: normalizePreferences(raw.preferences),
   };
 }
+
+/** Canvas surround colour from preferences (stock #282828). */
+export function resolveImageCanvasColour(prefs: ImagePreferences | undefined): string {
+  const value = prefs?.interface?.canvasColour;
+  return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value : '#282828';
+}
+
+/**
+ * Wheel-zoom gate: Ctrl/Cmd+wheel always zooms (stock); plain wheel
+ * zooms only when `tools.zoomWithScrollWheel` is on.
+ */
+export function imageWheelZooms(
+  prefs: ImagePreferences | undefined,
+  event: { ctrlKey: boolean; metaKey: boolean },
+): boolean {
+  if (event.ctrlKey || event.metaKey) return true;
+  return prefs?.tools?.zoomWithScrollWheel === true;
+}
