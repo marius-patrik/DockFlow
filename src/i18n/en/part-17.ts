@@ -377,6 +377,10 @@ export default {
     syncTitle: 'Sync changes?',
     syncBody: 'Pull remote changes, then push your local commits.',
     sync: 'Sync',
+    typeToConfirm: 'Type {{phrase}} to confirm',
+    signOutDirtyTitle: 'Sign out with unsaved changes?',
+    signOutDirtyBody: '{{count}} file(s) have unsaved changes. Signing out may lose them.',
+    signOutAnyway: 'Sign out anyway',
   },
   authForm: {
     confirmPassword: 'Confirm password',
