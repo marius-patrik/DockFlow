@@ -1,7 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { dedupeDiagnostics, FULL_INCLUDE, SHARDS, shardConfig } from '../../scripts/typecheck';
+import {
+  AMBIENT,
+  dedupeDiagnostics,
+  FULL_INCLUDE,
+  SHARDS,
+  shardConfig,
+} from '../../scripts/typecheck';
 
 const root = path.resolve(import.meta.dir, '..', '..');
 
