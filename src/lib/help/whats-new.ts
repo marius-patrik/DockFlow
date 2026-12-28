@@ -139,6 +139,18 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Document Lists: multilevel gallery (legal 01.01.01, headings-linked, outline, bullets), promote/demote level and resume numbering in the numbered-list menu',
+    surface: 'Document → Numbered list',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Document Tables: style gallery with header/total/banded/first/last-column options, alignment and repeat-header controls, merge and split cells, multi-key sort, distribute columns, and Word table formulas (SUM(ABOVE), ranges, IF, bookmarks, number formats) in the table bar',
+    surface: 'Document → Table',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Welcome "Pick a look" cards now apply the profile look instantly — the picker preloads the profile layers before activating, and the macOS colour layer loads again',
     surface: 'Welcome',
   },
