@@ -185,6 +185,18 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 8,
     },
   ],
+  '--scroll-shadow-color': [
+    {
+      area: 'scrollbars.css',
+      count: 4,
+    },
+  ],
+  '--scroll-shadow-size': [
+    {
+      area: 'scrollbars.css',
+      count: 1,
+    },
+  ],
   '--scrollbar-hover-width': [
     {
       area: 'index.css',
@@ -488,18 +500,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     },
   ],
   '--setup-row-next-background': [
-    {
-      area: 'components',
-      count: 1,
-    },
-  ],
-  '--setup-row-next-border': [
-    {
-      area: 'components',
-      count: 1,
-    },
-  ],
-  '--setup-row-padding-x': [
     {
       area: 'components',
       count: 1,
