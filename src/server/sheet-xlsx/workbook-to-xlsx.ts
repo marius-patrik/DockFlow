@@ -360,3 +360,5 @@ import { injectCellStylesIntoXlsx } from './inject-cell-styles-into-xlsx';
       ws.views = [{ state: 'frozen', xSplit: sheet.freeze.xSplit, ySplit: sheet.freeze.ySplit }];
   const buffer = await wb.xlsx.writeBuffer();
   return injectCellStylesIntoXlsx(Buffer.from(buffer as ArrayBuffer), workbook);
+import { addCellStylesToXlsx } from './cell-styles-xml';
+  return addCellStylesToXlsx(Buffer.from(buffer as ArrayBuffer), workbook);
