@@ -339,6 +339,10 @@ export function useMusicPanelCore() {
 
   /** WebAudio graph: media -> 10-band EQ -> gain -> analyser -> destination. */
   const ensureGraph = useCallback(() => {
+    // A closed graph (unmount cleanup won the race) must not block a
+    // fresh one: holding it would resume() a closed context and route
+    // audio into a dead graph.
+    if (graphRef.current?.ctx.state === 'closed') graphRef.current = null;
     if (graphRef.current || !audioRef.current) return;
     try {
       const ctx = new AudioContext();
