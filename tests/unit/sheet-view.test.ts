@@ -11,8 +11,11 @@ import {
   importWorkspace,
   newWindow,
   pageBreakPreview,
+  parseViewRange,
+  renameSheetView,
   selectionSummary,
   setSideBySide,
+  setViewMode,
   setViewToggles,
   setZoom,
   showCustomView,
@@ -144,5 +147,81 @@ describe('sheet view (slice 23)', () => {
     expect(summary.count).toBe(3);
     expect(summary.sum).toBe(30);
     expect(summary.average).toBe(15);
+  });
+
+  test('references outside the Excel grid are rejected', () => {
+    expect(() => parseViewRange('A0')).toThrow();
+    expect(() => parseViewRange('XFE1')).toThrow();
+    expect(() => parseViewRange('A1048577')).toThrow();
+    expect(parseViewRange('XFD1048576')).toEqual({
+      startRow: 1048575,
+      startColumn: 16383,
+      endRow: 1048575,
+      endColumn: 16383,
+    });
+    const wb = blankWorkbook('View');
+    expect(() => setViewMode(wb, { mode: 'normal', selection: 'A0' })).toThrow();
+  });
+
+  test('full-grid selection summary and zoom stay fast and correct', () => {
+    const wb = blankWorkbook('View');
+    wb.sheets['sheet-1'].cellData = { '0': { '0': { v: 5 } }, '999': { '9': { v: 7 } } };
+    const summary = selectionSummary(wb, { selection: 'A1:XFD1048576' });
+    expect(summary).toMatchObject({ count: 2, numbers: 2, sum: 12, min: 5, max: 7 });
+    // Hidden columns/rows contribute no size to zoom-to-selection.
+    wb.sheets['sheet-1'].columnData = { '1': { hd: 1 } };
+    wb.sheets['sheet-1'].rowData = { '1': { hd: 1 } };
+    expect(
+      zoomToSelection(wb, { selection: 'A1:B2', viewportWidth: 80, viewportHeight: 20 }).zoom,
+    ).toBe(100);
+  });
+
+  test('zoom/mode sync only the window showing that sheet', () => {
+    const wb = blankWorkbook('View');
+    wb.sheets['sheet-2'] = { ...wb.sheets['sheet-1'], id: 'sheet-2', name: 'Sheet2' };
+    wb.sheetOrder.push('sheet-2');
+    newWindow(wb, { sheetId: 'sheet-1' });
+    setZoom(wb, { sheetId: 'sheet-2', zoom: 200 });
+    expect(wb.windows.at(-1)?.zoom).toBe(100);
+    setZoom(wb, { sheetId: 'sheet-1', zoom: 150 });
+    expect(wb.windows.at(-1)?.zoom).toBe(150);
+  });
+
+  test('duplicate breaks, cascade bounds, rename and title uniqueness', () => {
+    const wb = blankWorkbook('View');
+    const sheet = wb.sheets['sheet-1'];
+    sheet.cellData = { '9': { '3': { v: 1 } } };
+    sheet.outline.rowBreaks = [5, 5];
+    sheet.pageSetup.columnBreaks = [2, 2];
+    expect(pageBreakPreview(wb, {}).pages.map((p) => p.range)).toEqual([
+      'A1:B5',
+      'C1:D5',
+      'A6:B10',
+      'C6:D10',
+    ]);
+    for (let i = 0; i < 10; i++) newWindow(wb, {});
+    arrangeWindows(wb, { layout: 'cascade' });
+    expect(wb.windows.every((w) => w.x + w.width <= 100 && w.y + w.height <= 100)).toBe(true);
+    expect(new Set(wb.windows.map((w) => w.title)).size).toBe(wb.windows.length);
+    const a = createSheetView(wb, { name: ' Alpha ' }).sheetView;
+    createSheetView(wb, { name: 'Beta' });
+    expect(a.name).toBe('Alpha');
+    expect(() => renameSheetView(wb, { id: a.id, name: 'beta' })).toThrow();
+    expect(renameSheetView(wb, { id: a.id, name: 'Alpha' }).sheetView.name).toBe('Alpha');
+  });
+
+  test('workspace import clamps zoom, clears dangling ids, rejects unknown sheets', () => {
+    const wb = blankWorkbook('View');
+    const { workspace } = exportWorkspace(wb);
+    workspace.view.zooms['sheet-1'] = 9999;
+    workspace.view.activeCustomViewId = 'gone';
+    workspace.view.activeWindowId = 'gone';
+    importWorkspace(wb, { workspace });
+    expect(wb.view.zooms['sheet-1']).toBe(400);
+    expect(wb.view.activeCustomViewId).toBeUndefined();
+    expect(wb.view.activeWindowId).toBe(wb.windows.find((w) => !w.hidden)?.id);
+    const bad = exportWorkspace(wb).workspace;
+    bad.windows[0].sheetId = 'nope';
+    expect(() => importWorkspace(wb, { workspace: bad })).toThrow();
   });
 });
