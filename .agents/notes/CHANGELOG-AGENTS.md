@@ -5740,3 +5740,39 @@ Older entries: `docs/maintenance-log-archive.md`.
   on dev, D1-D8 decisions pending); TODO 88. No migration yet.
 
 - 2026-12-27 shell compact polish: sidebar auto-collapse threshold sidebarWidth+780 (was +640) so narrow windows get the icon rail instead of clipped labels/cramped welcome; sidebar menu rows 28px/13px with explicit 16px account-stack icons; welcome/profile/checklist denser, shortcut watermark hidden on short windows; status bar overflow-hidden and sheds clock/health/active-panel/git segments at narrow widths.
+- 2026-12-27 desktop tiling slice 7: named layout presets
+  (`layout-presets.ts` engine + meta, save/apply/rename/delete,
+  overview mini-map cards, `window.save-layout-preset` /
+  `apply-layout-preset-1..9` commands, EN/CS/SK); unit
+  window-manager 4 new tests (44/44). Client-only.
+- 2026-12-27 desktop tiling slice 8: display zones
+  (`display-zones.ts` engine + meta, single/halves/thirds/quadrants/
+  main+side virtual monitors, snap-to-display-1..4 +
+  move-to-next/previous-display mod+alt+shift+[/] preserving
+  relative geometry, overview picker, EN/CS/SK); unit
+  window-manager 4 new tests (48/48). Client-only.
+
+- 2026-12-27: Desktop tiling slice 9 focus policy + history (`focus-policy.ts`): `general.windowFocusMode` click|sloppy|strict + `general.windowAutoRaiseDelayMs`, hover wiring in layout.ts (drag never steals, strict clears, autoraise cancellable), focus history cap 50 with back/forward commands mod+alt+,/. , overview picker EN/CS/SK, settings.json + defaults + theme-managed keys; unit tests 4 new.
+
+- 2026-12-27: Desktop tiling slice 10 modal move/resize modes
+  (`window-mode.ts`): `window.move-mode` mod+alt+shift+m /
+  `window.resize-mode` mod+alt+shift+r, arrows/hjkl fine 16px /
+  Shift coarse 64px, Tab switches kind, Enter/Escape exits, junk
+  swallowed, badge indicator EN/CS/SK; move swaps tiled / translates
+  floating, mode follows its window; unit tests 3 new (55/55).
+  Client-only.
+
+- 2026-12-27: Desktop tiling slice 11 stacking order
+  (`stacking-order.ts`): persisted `stackingOrder` in windows meta
+  replaces the unbounded z-counter; raise/lower/front/back commands
+  (mod+alt+PageUp/PageDown, +Shift for ends) + context-menu actions,
+  always-on-top as a band above normal windows, overview stack
+  position EN/CS/SK; unit tests 5 new (60/60). Client-only.
+
+- 2026-12-27: Desktop tiling slice 12 layouts: `bsp` (balanced
+  binary-space partition, axis alternates by depth from the longer
+  side, split tree mirrors rects), `center-main` (centred main,
+  alternating left/right stacks, 2 windows degrade to main-stack),
+  `main-bottom` (main + bottom row) in `compute-tiling-rects.ts` +
+  `TILING_LAYOUTS`; cycle/overview/presets/rules pick them up via
+  the registry. Unit tests 3 new (63/63). Client-only.
