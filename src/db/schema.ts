@@ -724,6 +724,8 @@ export const videoBookmarks = pgTable(
   (table) => [index('video_bookmarks_user_path_idx').on(table.userId, table.path)],
 );
 
+export * from './audit-schema';
+export * from './blob-schema';
 export * from './browser-schema';
 export * from './clipboard-schema';
 export * from './document-schema';
@@ -775,11 +777,13 @@ export const videoPlaylistItems = pgTable(
   ],
 );
 
+export * from './idempotency-schema';
 export * from './keychain-schema';
 export * from './mcp-token-schema';
 export * from './nodes-schema';
 export * from './pdf-schema';
 export * from './search-schema';
+export * from './workspace-schema';
 
 /** SSH host registry (docs/plans/ssh-hosts.md). Key/agent auth only. */
 export const sshHosts = pgTable(

@@ -505,6 +505,15 @@ search_chunks(id bigint identity PK, workspace_id uuid NOT NULL,
 
 ## 10. Blobs: bytes outside Postgres, content-addressed
 
+Foundation landed 2026-12-28 (DB-8 slice 1): catalogue tables in
+`src/db/blob-schema.ts` (`blobs` global by content, db-audit
+`GLOBAL_TABLES`; `file_versions`/`media_derivatives` workspace-scoped,
+node/workspace FKs follow DB-4/DB-2) and the local `BlobStore` in
+`src/server/blob-store.ts` (sha256 dedup, atomic put, digest-verified
+get, quota gate, derived-refcount GC selection with 7-day grace).
+Upload-flow wiring, music/video registration, the GC job and the S3
+implementation are the remaining DB-8 steps.
+
 ```sql
 blobs(sha256 text PK, size bigint NOT NULL, content_type text,
   storage_key text NOT NULL, created_at)

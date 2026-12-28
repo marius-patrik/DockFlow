@@ -15,6 +15,13 @@
       "when": 1798471988254,
       "tag": "0001_batch_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798472057564,
+      "tag": "0002_dev_tables_589",
+      "breakpoints": true
     }
   ]
 }
