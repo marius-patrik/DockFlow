@@ -2163,6 +2163,8 @@ check(
       { name: 'Move', coalesceKey: 'd' },
     ]).stepCount === 1 &&
     core33.performanceBudget(createDocument()).budgetMs === 16,
+);
+
 // Slice 34: verification harness (§28).
 const ver34 = await import('../src/lib/illustrator/verification');
 const { illustratorVerificationProcedures: verProcs34 } = await import(
@@ -2184,4 +2186,3 @@ check(
 
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');
-  star13.kind === 'shape' && shapes13.shapeSvgElement(star13)?.includes('<polygon') === true,
