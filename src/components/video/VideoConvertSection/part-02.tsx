@@ -2,6 +2,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Circle, Download, History, Radio, RefreshCw, Square, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -456,13 +457,15 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
       <ul className="flex flex-col gap-1" aria-label="Video jobs">
         {(jobs.data ?? []).slice(0, 8).map((job) => (
           <li key={job.id} className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="min-w-0 flex-1 truncate" title={job.outputPath ?? job.label}>
-              {job.kind} · {job.status}
-              {job.progressPct !== null && job.status === 'running' ? ` ${job.progressPct}%` : ''}
-              {job.elapsedSec !== null && job.status === 'running' ? ` · ${job.elapsedSec}s` : ''}
-              {job.outputPath ? ` · ${job.outputPath}` : ''}
-              {job.error ? ` · ${job.error}` : ''}
-            </span>
+            <Tip content={job.outputPath ?? job.label}>
+              <span className="min-w-0 flex-1 truncate">
+                {job.kind} · {job.status}
+                {job.progressPct !== null && job.status === 'running' ? ` ${job.progressPct}%` : ''}
+                {job.elapsedSec !== null && job.status === 'running' ? ` · ${job.elapsedSec}s` : ''}
+                {job.outputPath ? ` · ${job.outputPath}` : ''}
+                {job.error ? ` · ${job.error}` : ''}
+              </span>
+            </Tip>
             {job.canRetry ? (
               <Button
                 size="sm"

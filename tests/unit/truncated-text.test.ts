@@ -1,0 +1,31 @@
+import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+
+const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+
+describe('truncation + hyphenation (UX §5)', () => {
+  test('TruncatedText tooltips only when clipped, via Tip never title=', () => {
+    const src = read('src/components/TruncatedText.tsx');
+    expect(src).toContain('ResizeObserver');
+    expect(src).toContain('scrollWidth > el.clientWidth');
+    expect(src).toContain('<Tip content={text}');
+    expect(src).not.toContain('title={');
+    expect(src).toContain("'truncate'");
+    expect(src).toContain("'line-clamp-2'");
+  });
+
+  test('prose hyphenates, headings balance, css wired in entry', () => {
+    const css = read('src/text-flow.css');
+    expect(css).toContain('hyphens: auto');
+    expect(css).toContain('overflow-wrap: break-word');
+    expect(css).toContain('text-wrap: balance');
+    expect(read('src/index.tsx')).toContain("import './text-flow.css';");
+  });
+
+  test('adopted on tab labels and MRU switcher rows', () => {
+    expect(read('src/components/DockviewTab.tsx')).toContain('<TruncatedText text={label}');
+    expect(read('src/components/MruSwitcher.tsx')).toContain(
+      '<TruncatedText text={panelTitle(id)}',
+    );
+  });
+});
