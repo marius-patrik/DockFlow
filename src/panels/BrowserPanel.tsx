@@ -43,6 +43,9 @@ import {
   normalizeOmniboxInput,
   unproxiedUrl,
 } from '@/lib/browser-url';
+import { parseSiteZoom } from '@/lib/browser-zoom/parse-site-zoom';
+import { recordSiteZoom } from '@/lib/browser-zoom/record-site-zoom';
+import { resolveSiteZoom } from '@/lib/browser-zoom/resolve-site-zoom';
 import { listActiveBindings, useKeybindingsVersion } from '@/lib/keybindings';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { endpointCredentials, endpointUrl } from '@/lib/remote-servers/active-endpoint';
@@ -378,10 +381,34 @@ export function BrowserPanel(props: BrowserPanelProps) {
     if (!result) toast.add({ title: t('browser.devtoolsFailed') });
   }, [t]);
 
-  const applyZoom = useCallback((factor: number) => {
-    setZoom(factor);
-    void sendBrowserCommand(iframeRef.current, 'zoom', { factor });
-  }, []);
+  // Per-site zoom: remembered per origin (never in private tabs), applied
+  // on navigation, forgotten when the site returns to the default.
+  const siteZoomRef = useRef<Record<string, number>>(
+    isPrivate ? {} : parseSiteZoom(localStorage.getItem('dockflow-browser-site-zoom')),
+  );
+  const applyZoom = useCallback(
+    (factor: number, remember = true) => {
+      setZoom(factor);
+      void sendBrowserCommand(iframeRef.current, 'zoom', { factor });
+      if (remember && !isPrivate) {
+        siteZoomRef.current = recordSiteZoom(
+          siteZoomRef.current,
+          urlRef.current,
+          factor,
+          zoomDefault,
+        );
+        localStorage.setItem('dockflow-browser-site-zoom', JSON.stringify(siteZoomRef.current));
+      }
+    },
+    [isPrivate, zoomDefault],
+  );
+  const zoomOriginRef = useRef<string | null>(null);
+  useEffect(() => {
+    const origin = url === 'about:newtab' ? null : url;
+    if (origin === zoomOriginRef.current) return;
+    zoomOriginRef.current = origin;
+    applyZoom(resolveSiteZoom(siteZoomRef.current, url, zoomDefault), false);
+  }, [url, zoomDefault, applyZoom]);
 
   const zoomStep = useCallback(
     (direction: 1 | -1) => {
