@@ -52,8 +52,8 @@ Binaries in `~/workspace/tools/`.
   rules and docs state what the system does/is (positive statements), kept
   up to date in the same change; stale/negative framing gets rewritten,
   not appended to. Verify script enforces freshness.
-- **`.agents/TODO.md` is the canonical todo list** (Patrik 2026-12-27 21:46; table 22:07–22:09; moved 22:54):
-  ONE table, columns # | Item | Section | Priority | Active | Branch | Related artefacts | Status/counts. Sections Urgent/Priority/Active/Backlog/Integration/Decisions/Infra/Done (emojis in Section values), Priority P0/P1/P2/P3/— shared, stable globally-unique numbers (moves keep number, never reused). Backlog order: Styling, Repository, God-files, Autonomy, Strict-plus, then rest. Every completion/merge/request/decision updates it same-change; todo answers read from it complete, no sample.
+- **`.agents/TODO.md` + `.agents/BACKLOG.md` + `.agents/DECISIONS.md` are the canonical work list** (Patrik 2026-12-27 21:46; table 22:07–22:09; split 2026-12-28):
+  one table per file, columns Item (number merged in, `88. Name`) | Priority | Active | Branch | Files | Status/counts — no Section column, the file is the section. Split rule: DECISIONS = decisions awaiting Patrik; BACKLOG = backlog plus every P2/P3 row; TODO = the rest (P0/P1 active/priority work). Priority P0/P1/P2/P3 shared, stable globally-unique numbers across all three files (moves keep number, never reused; Done rows removed). Backlog order: Styling, Repository, God-files, Autonomy, Strict-plus, then rest. Every completion/merge/request/decision updates the owning file same-change; todo answers read all three complete, no sample. Merge driver + merge-artefacts gate enforce placement and cross-file uniqueness.
 - **Entire app API as MCP** (Patrik 2026-12-27): AI features work by
   exposing the whole app API (tRPC procedures + panel actions) as an MCP
   server; agents get exactly human-level control through the same API,
@@ -283,7 +283,7 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   unit test file in the same change.
   Exit 1 on any failure; report failures honestly, never silently skip.
 - CI (`.github/workflows/ci.yml`) runs `bun run verify -- --require-headless` (Postgres/API/dev-server/Chrome provisioning, e2e seeding; unit + e2e never skip) and surfaces typecheck/lint/format/dead-code (knip, `scripts/dead-code.ts`) as named jobs running identical package scripts; Verify + those four are required on `main`. Add/change checks in `scripts/verify.ts`, not YAML; never edit gates/baselines to pass. Releases (`.github/workflows/release.yml`): version = commit count, never resets; dispatch/tag builds Tauri client + Bun server macOS/Windows/Linux x64+arm64, checksums/notes/provenance, unsigned until signing secrets exist (empty signing env must be unset, or Tauri codesigns with identity ""); macOS arm64 client cross-compiles on the Intel runner because arm64 macOS runners queue-starve.
-- Product requirements: `.agents/notes/PRD.md` — notes live in `.agents/notes/`; self-maintaining, update in the
+- Product requirements: `.agents/PRD.md` (symlinked as root `PRD.md`) — notes live in `.agents/notes/`; self-maintaining, update in the
   same change as feature work). Decisions: `.agents/notes/adr/` (new numbered ADR
   per decision, supersede don't rewrite).
 - Headless browser testing: `~/workspace/tools/pwtest/` (playwright-core +
@@ -417,4 +417,4 @@ decisions D1–D11): `.agents/notes/plans/database-contracts.md` (2026-12-28).
   on real Postgres; API/MCP tokens hashed, scoped, workspace-bound, expiring, audited.
 - Existing per-user JSONB tables migrate toward this when touched or in a planned expand–contract slice
   (contract § Current state); new tables follow it immediately.
-- **God-file split pattern (2026-12-28):** declaration-chunk parts under a sibling dir (`foo/part-01.ts`…), entry re-exports exactly the original names (type vs value, incl. export-from/alias lines); routers split as procedure-record parts merged in the entry, shared helpers in `shared.ts`. Mutable module `let` state written across parts breaks (read-only import bindings) — those files (layout, settings) need a state-object refactor first. Verify runtime export set identical + no `noImportAssign` before committing a split.
+- **God-file split pattern (2026-12-28):** declaration-chunk parts under a sibling dir (`foo/part-01.ts`…), entry re-exports exactly the original names (type vs value, incl. export-from/alias lines); routers split as procedure-record parts merged in the entry, shared helpers in `shared.ts`. Mutable module `let` state written across parts breaks (read-only import bindings) — those files (layout, settings) need a state-object refactor first. Verify runtime export set identical + no `noImportAssign` before committing a split. Batch-land PR piles (strict dev invalidates serial PRs); cherry-pick pre-rewrite branches.

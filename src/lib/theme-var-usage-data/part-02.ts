@@ -160,7 +160,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--density-control-height': [
     {
       area: 'index.css',
-      count: 10,
+      count: 11,
     },
   ],
   '--density-control-height-lg': [

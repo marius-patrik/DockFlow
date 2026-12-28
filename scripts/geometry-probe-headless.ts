@@ -1,0 +1,116 @@
+/**
+ * Headless geometry assertions (STYLING-ENGINE §C/§Y): sign in with the
+ * e2e test account, collect live shell rects the same way the edit-mode
+ * overlay does, run the shared probe engine, fail on any `fail`
+ * measurement (junction spacing, dock offset, rail pitch, min target).
+ * Usage: bun scripts/geometry-probe-headless.ts [DOCKFLOW_URL]
+ */
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { measureGeometry } from '../src/lib/geometry-probe/measure-geometry';
+import type { ProbeInput } from '../src/lib/geometry-probe/probe-types';
+import { summariseMeasurements } from '../src/lib/geometry-probe/summarise-measurements';
+import { pwtestDir, resolveChromeBin } from './chrome-bin';
+import { E2E_EMAIL, E2E_PASSWORD } from './e2e-account';
+
+const url = process.argv[2] ?? process.env.DOCKFLOW_URL ?? 'http://127.0.0.1:5173/';
+const pwtest = pwtestDir();
+const chrome = resolveChromeBin();
+const playwrightEntry = path.join(pwtest, 'node_modules/playwright-core/index.mjs');
+if (!chrome || !existsSync(playwrightEntry)) {
+  console.error(`geometry-probe: playwright-core/chrome not found under ${pwtest}`);
+  process.exit(2);
+}
+// biome-ignore lint/suspicious/noExplicitAny: external tool, no repo types
+const { chromium } = (await import(pathToFileURL(playwrightEntry).href)) as any;
+const browser = await chromium.launch({ executablePath: chrome, args: ['--no-sandbox'] });
+try {
+  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
+  page.setDefaultTimeout(60_000);
+  await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 180_000 });
+  const dismiss = page.locator('button', { hasText: 'Continue without a server' }).first();
+  if ((await dismiss.count().catch(() => 0)) > 0)
+    await dismiss.evaluate((el: HTMLElement) => el.click()).catch(() => undefined);
+  const signIn = page.locator('button', { hasText: 'Sign in' }).first();
+  if ((await signIn.count().catch(() => 0)) > 0) {
+    await signIn.evaluate((el: HTMLElement) => el.click()).catch(() => undefined);
+    const email = page.locator('#auth-email');
+    if (
+      await email
+        .waitFor({ timeout: 20_000 })
+        .then(() => true)
+        .catch(() => false)
+    ) {
+      await email.fill(E2E_EMAIL);
+      await page.locator('#auth-password').fill(E2E_PASSWORD);
+      await page
+        .locator('button[type="submit"]')
+        .first()
+        .click()
+        .catch(() => undefined);
+      await page.waitForTimeout(3000);
+    }
+  }
+  await page.locator('[data-shell-region]').first().waitFor({ state: 'attached', timeout: 60_000 });
+  await page.waitForTimeout(1000);
+  const input = (await page.evaluate(() => {
+    const num = (name: string, fallback: number) =>
+      Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) ||
+      fallback;
+    const rect = (id: string, label: string, el: Element) => {
+      const r = el.getBoundingClientRect();
+      return { id, label, left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+    };
+    const regions = [...document.querySelectorAll('[data-shell-region]:not([data-shell-element])')]
+      .map((container) => {
+        const id = container.getAttribute('data-shell-region') ?? 'region';
+        return {
+          id,
+          label: id,
+          axis: id === 'sidebar' ? 'y' : 'x',
+          rect: rect(id, id, container),
+          elements: [
+            ...document.querySelectorAll(`[data-shell-element][data-shell-region="${id}"]`),
+          ].map((el) =>
+            rect(
+              el.getAttribute('data-shell-instance') ?? 'element',
+              el.getAttribute('data-shell-element') ?? 'element',
+              el,
+            ),
+          ),
+        };
+      })
+      .filter((r) => r.rect.right > r.rect.left && r.rect.bottom > r.rect.top);
+    const main = document.querySelector('.dockflow-main-card');
+    const pinnedEl = document.querySelector('[data-pinned-surface]');
+    return {
+      spacing: num('--shell-spacing', 4),
+      mainGap: num('--main-gap', num('--shell-spacing', 4)),
+      viewport: { width: window.innerWidth, height: window.innerHeight },
+      regions,
+      mainCard: main ? rect('main', 'Main card', main) : undefined,
+      pinned: pinnedEl
+        ? {
+            kind: pinnedEl.getAttribute('data-pinned-surface') ?? '',
+            rect: rect('pinned', 'Pinned surface', pinnedEl),
+            buttons: [...pinnedEl.querySelectorAll('button')].map((b, i) =>
+              rect(`pinned-${i}`, b.getAttribute('aria-label') ?? `Pinned ${i + 1}`, b),
+            ),
+          }
+        : undefined,
+      dockOffset: 0,
+      minTargetSize: num('--min-target-size', 24),
+    };
+  })) as ProbeInput;
+  const measurements = measureGeometry(input);
+  const summary = summariseMeasurements(measurements);
+  for (const m of measurements.filter((m) => m.status === 'fail' || m.status === 'warn'))
+    console.log(`${m.status.toUpperCase()} ${m.label}: ${m.value} (expected ${m.expected})`);
+  console.log(
+    `geometry-probe: ${summary.counts.pass} pass, ${summary.counts.warn} warn, ${summary.counts.fail} fail, ${summary.counts.info} info (${measurements.length} measurements, spacing ${input.spacing}px)`,
+  );
+  if (measurements.length === 0 || summary.counts.fail > 0) process.exit(1);
+} finally {
+  await browser.close();
+}

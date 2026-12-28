@@ -127,7 +127,7 @@ function DocumentWorkspace({
   const ext = documentExtension(title);
 
   const [mode, setMode] = useState<DocumentMode>(() =>
-    source.kind === 'untitled' ? 'wysiwyg' : modeForPath(title),
+    modeForPath(title) === 'pdf' ? 'pdf' : 'wysiwyg',
   );
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<Error | null>(null);
@@ -359,7 +359,7 @@ function DocumentWorkspace({
             if (cancelled) return;
             seedEditor(result.text ?? '');
             setMode('wysiwyg');
-          } else if (initialMode === 'wysiwyg' && format && format !== 'plain') {
+          } else if (initialMode === 'wysiwyg' && format) {
             const result = await pandoc(format, 'html', text ?? '');
             if (cancelled) return;
             seedEditor(result.text ?? '');
@@ -986,9 +986,11 @@ export function DocumentPanel(props: { api?: { id: string } }) {
     return resolveDocumentAppMode(panelId, stored);
   });
   const switchAppMode = (next: DocumentAppMode) => {
+    // Code mode is an in-session choice only: never persist it, so
+    // reopening Document always lands in the WYSIWYG editor.
     setAppMode(next);
     try {
-      localStorage.setItem(DOCUMENT_APP_MODE_KEY, next);
+      localStorage.removeItem(DOCUMENT_APP_MODE_KEY);
     } catch {
       // ignore
     }

@@ -40,7 +40,13 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { isCodePath, scanDuplicateDeclarations } from './merge-artefacts-code';
-import { isTodoPath, todoItemKey } from './todo-table';
+import {
+  isTodoPath,
+  parseTodoRows,
+  todoFileForRow,
+  todoItemKey,
+  todoRowNumber,
+} from './todo-table';
 
 export { isCodePath, scanDuplicateDeclarations };
 
@@ -646,12 +652,16 @@ export function whatsNewEntrySignatures(text: string): { signature: string; line
 // (332 rows, 141 duplicates, 2026-12-28). One table, unique numbers,
 // unique items — anything else is a merge artefact, never intentional.
 // Row detection is deliberately looser than parseTodoRows (which only
-// returns well-formed 8-cell rows): a fused row with a stray pipe or a
-// dropped cell must be a finding, not invisible to the gate.
+// returns well-formed rows): a fused row with a stray pipe or a
+// dropped cell must be a finding, not invisible to the gate. One
+// table per file (TODO/BACKLOG/DECISIONS), unique numbers and items
+// within and across files, rows in their split-rule home file.
 export function scanTodoTable(filePath: string, text: string): ArtefactFinding[] {
   const findings: ArtefactFinding[] = [];
   const lines = text.split('\n');
-  const headers = lines.filter((l) => /^\|\s*#\s*\|\s*Item\s*\|/.test(l)).length;
+  const headers = lines.filter((l) =>
+    /^\|\s*(?:#\s*\|\s*)?Item\s*\|\s*(?:Section|Priority)\s*\|/.test(l),
+  ).length;
   if (headers !== 1)
     findings.push({
       rule: 'todo-duplicate-table',
@@ -663,47 +673,69 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
   const byItem = new Map<string, number>();
   lines.forEach((raw, index) => {
     const line = index + 1;
-    if (!/^\|\s*\d+\s*\|/.test(raw)) return;
+    // New rows: `| 88. Name | P0 | …` (6 cells). Legacy rows from
+    // older branches: `| 88 | Name | Section | …` (8 cells).
+    if (!/^\|\s*\d+(?:\.\s|\s*\|)/.test(raw)) return;
     const cells = raw
       .trim()
       .replace(/^\|/, '')
       .replace(/\|$/, '')
       .split('|')
       .map((c) => c.trim());
-    if (cells.length !== 8)
+    const legacy = /^\d+$/.test(cells[0]);
+    const expectedCells = legacy ? 8 : 6;
+    if (cells.length !== expectedCells)
       findings.push({
         rule: 'todo-malformed-row',
         path: filePath,
         line,
-        detail: `TODO row has ${cells.length} cells, expected 8 (fused or split row?)`,
+        detail: `TODO row has ${cells.length} cells, expected ${expectedCells} (fused or split row?)`,
       });
-    const [num, item] = cells;
-    const firstNum = byNumber.get(num);
-    if (firstNum !== undefined)
-      findings.push({
-        rule: 'todo-duplicate-number',
-        path: filePath,
-        line,
-        detail: `row number ${num} also used at line ${firstNum} (numbers are globally unique)`,
-      });
-    else byNumber.set(num, line);
-    if (!item) return;
-    // Variants of one item across fused copies differ in markdown
-    // dressing; compare the plain text.
-    const plain = item
-      .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
-      .replace(/[`*_]/g, '')
-      .replace(/[\s.]+$/, '');
-    const key = todoItemKey(plain);
-    const firstItem = byItem.get(key);
-    if (firstItem !== undefined)
-      findings.push({
-        rule: 'todo-duplicate-item',
-        path: filePath,
-        line,
-        detail: `duplicate item also at line ${firstItem}: ${item.slice(0, 80)}`,
-      });
-    else byItem.set(key, line);
+    const num = legacy ? cells[0] : (cells[0].match(/^(\d+)\./)?.[1] ?? '');
+    const item = legacy ? (cells[1] ?? '') : cells[0];
+    if (num) {
+      const firstNum = byNumber.get(num);
+      if (firstNum !== undefined)
+        findings.push({
+          rule: 'todo-duplicate-number',
+          path: filePath,
+          line,
+          detail: `row number ${num} also used at line ${firstNum} (numbers are globally unique)`,
+        });
+      else byNumber.set(num, line);
+    }
+    if (item) {
+      // Variants of one item across fused copies differ in markdown
+      // dressing; compare the plain text.
+      const plain = item
+        .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+        .replace(/[`*_]/g, '')
+        .replace(/[\s.]+$/, '');
+      const key = todoItemKey(plain);
+      const firstItem = byItem.get(key);
+      if (firstItem !== undefined)
+        findings.push({
+          rule: 'todo-duplicate-item',
+          path: filePath,
+          line,
+          detail: `duplicate item also at line ${firstItem}: ${item.slice(0, 80)}`,
+        });
+      else byItem.set(key, line);
+    }
+    if (cells.length === expectedCells) {
+      // todoFileForRow reads the new format (priority at index 1).
+      const normalized = legacy
+        ? [`${cells[0]}. ${cells[1]}`, cells[3], cells[4], cells[5], cells[6], cells[7]]
+        : cells;
+      const home = todoFileForRow(normalized, filePath);
+      if (home !== filePath.replace(/^\.\//, ''))
+        findings.push({
+          rule: 'todo-wrong-file',
+          path: filePath,
+          line,
+          detail: `row ${num} (${normalized[1]}) belongs in ${home} per the TODO/BACKLOG/DECISIONS split rule`,
+        });
+    }
   });
   return findings;
 }
@@ -916,6 +948,30 @@ export function scanMergeArtefacts(root: string, relPaths: string[]): MergeArtef
           detail: `identical date/title/surface to entry at ${firstAt} (union merge kept both copies?)`,
         });
       else if (!firstAt) seenSignatures.set(signature, `${relPath}:${line}`);
+    }
+  }
+  // Cross-file TODO/BACKLOG/DECISIONS duplicates: numbers and items are
+  // globally unique across the three canonical tables.
+  const seenRows = new Map<string, string>();
+  for (const relPath of relPaths.filter(isTodoPath)) {
+    const absPath = path.join(root, relPath);
+    if (!existsSync(absPath)) continue;
+    for (const row of parseTodoRows(readFileSync(absPath, 'utf8'))) {
+      for (const [kind, key] of [
+        ['number', todoRowNumber(row.cells)],
+        ['item', todoItemKey(row.cells[0])],
+      ] as const) {
+        const seenKey = `${kind}:${key}`;
+        const firstAt = seenRows.get(seenKey);
+        if (firstAt && !firstAt.startsWith(`${relPath}:`))
+          findings.push({
+            rule: `todo-duplicate-${kind}`,
+            path: relPath,
+            line: row.line,
+            detail: `row ${kind} also used at ${firstAt} (unique across TODO/BACKLOG/DECISIONS)`,
+          });
+        else if (!firstAt) seenRows.set(seenKey, `${relPath}:${row.line}`);
+      }
     }
   }
   return findings;

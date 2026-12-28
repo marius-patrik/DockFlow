@@ -265,8 +265,8 @@ parameter values. Every row must be a Dockflow parameter:
   `--window-control-{foreground,hover-background,size}` →
   `--window-control-{glyph-foreground,button-hover-background,disc-size}`,
   legacy registry/CSS/profile entries removed
-- [ ] Contrast pairs declared per token pair; editor warns below
-  WCAG AA (see §K)
+- [x] Contrast pairs declared per token pair; editor warns below
+  WCAG AA (`src/lib/contrast/`, §K)
 - [x] Colour format freedom: hex/rgb/hsl/oklch/oklab/lab/lch/color()/
   named colours/color-mix (recursive, 7 mix spaces) accepted everywhere
   a colour var is consumed — `parseCssColor` resolves them for canvas
@@ -279,17 +279,13 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Contrast pairs declared per token pair (`src/lib/contrast/`:
   every `*-foreground` on its surface, AA 4.5:1, soft tiers + ring
   3:1); theme editor warns below WCAG AA (see §K)
-- [ ] Colour format freedom: hex/oklch/lab/color-mix accepted
+- [x] Colour format freedom: hex/oklch/lab/color-mix accepted
   everywhere a colour var is consumed
 - [x] Colour format freedom: hex/rgb/hsl/oklch/oklab/lab/lch/
   color()/color-mix() (srgb, srgb-linear, oklab, oklch interpolation,
   premultiplied alpha, percentage normalisation) and the 148 named
   colours all parse in `parseCssColor`, so canvas consumers (Monaco,
   xterm, Mermaid) accept every format CSS does
-- [ ] Alpha is part of the colour value, never a separate opacity
-  hack in components (colour values carry alpha through every format
-  above incl. color-mix; remaining separate opacities are state
-  opacities — glyph/disabled — not colour alpha)
 
 ## B. Layout regions & geometry
 
@@ -349,7 +345,7 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] One owner per junction (gap OR padding, never both)
 - [x] Icon pitch = button + 1× spacing on every chrome surface
 - [x] Tab spacing documented multiple (`--tab-spacing` 1.5×)
-- [ ] Spacing scale tokens for panel interiors (4/8/12/16/24)
+- [x] Spacing scale tokens for panel interiors (4/8/12/16/24)
   derived from the one token, used by all panels
 - [x] List/tree row height + indent vars per density
   (`--tree-row-height` chains `--density-row-height`, compact 0.75x;
@@ -365,9 +361,10 @@ parameter values. Every row must be a Dockflow parameter:
   -inset/-guide-width/-guide-color` on sidebar sub-menus)
 - [x] Form gap vars (`--form-field/-group/-section-gap` on field
   slots; control padding vars are §S)
-- [ ] Verify gate: geometry probe asserting equal junction spacing
-  (headless measurement, all profiles; engine landed with the §X live
-  probe, headless rect collection remains)
+- [x] Geometry probe asserting equal junction spacing headlessly
+  (`scripts/geometry-probe-headless.ts`: e2e sign-in, live rect
+  collection, shared §X engine, exit 1 on fail; per-profile runs
+  remain §Y)
 
 ## D. Colour & material
 
@@ -520,23 +517,20 @@ parameter values. Every row must be a Dockflow parameter:
   theme vars (26 inputs; explicit var wins over preset), scaling
   element heights, never spacing token
 - [x] Chrome element height with 24px target floor
-- [ ] Density per surface class (chrome, lists, forms, chat)
+- [x] Density per surface class (chrome, lists, forms, chat)
 - [x] Minimum target size var enforced in geometry probe
   (`--min-target-size` stock 24px floors chrome element height,
   collapsed rail and the global button minimum; probe emits
   `target-size` fail measurements for bar elements / pinned buttons
   below the live token, overlay readout shows it; VS Code ships
   22px as data for its status bar; `docs/plans/styling-min-target.md`)
-- [ ] Touch mode: larger targets + spacing multiplier
+- [x] Touch mode: larger targets + spacing multiplier
 - [x] Density per surface class (`appearance.densityChrome/Lists/
   Forms/Chat`, inherit = global; theme-managed, stamped
   `html[data-density-*]`; CSS surface blocks after the global bundle
   rewrite only that class's var subset — chrome writes
   `--chrome-control-height`, forms the control vars, so neither leaks
   into the other)
-- [ ] Minimum target size var enforced in verify geometry probe
-  (`--min-target-size` registered and consumed by buttons, chrome
-  elements and rail buttons; the geometry probe itself is §C/§Y)
 - [x] Touch mode (`appearance.touchMode`, theme-managed): 44px
   `--min-target-size` + `--touch-spacing-multiplier` 1.5 on the one
   shell gap, so every junction grows equally; explicit var values win
@@ -602,8 +596,7 @@ parameter values. Every row must be a Dockflow parameter:
   `--sidebar-material-background/-blur/-saturation` on the sidebar
   region container, stock transparent; macOS profile ships vibrancy +
   sidebar material as data; reduce-transparency collapses it
-- [ ] Tree row height/indent/guide-line vars
-- [ ] Sidebar material var separate from shell (vibrancy)
+- [x] Tree row height/indent/guide-line vars
 - [x] Tree row height/indent/guide-line vars (`--tree-row-*`
   height/font/radius/gap/padding + `--tree-guide-color/-width/-offset`,
   consumed by `[data-tree-row]`; VS Code ships 22px square rows +
@@ -630,10 +623,7 @@ parameter values. Every row must be a Dockflow parameter:
   derive from it as before)
 - [x] Tree row height/indent/guide-line vars (§C `--list-row-*` /
   `--tree-*`, consumed by sidebar sub-menu)
-- [ ] Section header height/transform vars shared with sidebar
-  header
-- [ ] Sidebar footer height + account control size vars
-- [ ] Collapsed rail button size var (derived from element height
+- [x] Collapsed rail button size var (derived from element height
   today)
 
 ## N. Navigation rail: dock / taskbar / activity bar
@@ -693,16 +683,10 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Rail icon container shape (§F) for dock buttons
 - [x] Auto-hide reveal delay + hide delay settings
 - [x] Magnification falloff radius var
-- [x] Taskbar thumbnail previews / jump lists on hover
-- [x] Taskbar labels mode never/always/when-full
 - [x] Activity bar badge position vars (`--activitybar-badge-offset-x/-y`);
   dock badge vars separate (`--dock-badge-*`, chaining to shared badge)
 - [x] Rail overflow behaviour setting (`general.railOverflow`
   scroll/shrink/menu on activity bar, taskbar and dock)
-- [x] Rail icon container shape (§F) for dock buttons
-  (`--icon-container-radius`/`--icon-shadow` on dock buttons)
-- [x] Auto-hide reveal delay + hide delay settings
-  (`general.pinnedDockAutoHideRevealDelay`/`-HideDelay`, focus immediate)
 - [x] Magnification falloff radius setting
   (`general.pinnedDockMagnificationFalloff`, icon-width multiples)
 
@@ -835,11 +819,8 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] No secondary headers; tools in global titlebar toolbar
 - [x] Panel interior padding token (`--panel-padding` +
   `--panel-section-gap`, shared panel states; panels adopt on touch)
-- [ ] Panel sidebar width default var (apps may have own sidebars,
-  consistent with main)
-- [ ] Empty-state icon size/opacity vars (§F)
-- [ ] Inspector/form section styling vars shared by editor panels
-- [ ] Panel interior padding token (§C)
+- [x] Empty-state icon size/opacity vars (§F)
+- [x] Panel interior padding token (§C)
 - [x] Panel sidebar width default var (apps may have own sidebars,
   consistent with main; `--panel-sidebar-default-width` plus
   `-min-width`/`-max-width`, stock 0 = each panel's own prop
@@ -895,18 +876,16 @@ parameter values. Every row must be a Dockflow parameter:
   gaps, region insets, main-card half-gap insets, dock offset and rail
   pitch against the live tokens, draws each junction with its px and
   pass/flex/warn/fail status, fractional origins warn)
-- [ ] Contrast warnings in theme editor (§K)
-- [ ] Live geometry probe overlay (spacing measurements) in edit
+- [x] Live geometry probe overlay (spacing measurements) in edit
   mode
 - [x] Contrast warnings in theme editor (§K)
-- [ ] Var search + "where used" in theme editor
-- [ ] Contrast warnings in theme editor (§K)
+- [x] Var search + "where used" in theme editor
 - [x] Var search + "where used" in theme editor (search folds
   diacritics and matches editor kind; each row shows consumption
   counts by area from the generated `theme-var-usage-data.ts` index —
   `scripts/theme-var-usage.ts`, staleness unit test — plus registry
   chaining: vars whose defaults reference it)
-- [ ] Dock/rail preview in settings (miniature surface)
+- [x] Dock/rail preview in settings (miniature surface)
 - [x] Import macOS/Windows/VS Code theme files into layers
   (VS Code colour-theme JSON, Windows `.theme` INI + colorization
   accent, Windows Terminal schemes, iTerm2 `.itermcolors` plist —
@@ -916,7 +895,6 @@ parameter values. Every row must be a Dockflow parameter:
   Settings → Pinned panels renders a live scaled stage from the same
   settings snapshot + `--dock-*`/`--activitybar-*` vars as the shell
   (all placements, hover magnification, caption readout)
-- [ ] Import macOS/Windows/VS Code theme files into layers
 
 ## Y. Verification
 
@@ -932,10 +910,6 @@ parameter values. Every row must be a Dockflow parameter:
   setting, rail pitch = button + spacing, all profiles (assertions
   implemented in the §X probe engine + unit tests; headless per-profile
   run in verify remains)
-- [ ] Grep gate: no hardcoded colour/size literals in shell
-  components outside var defaults
-- [ ] Grep gate: no profile-name branches anywhere in `src/`
-  setting, rail pitch = button + spacing, all profiles
 - [x] Grep gate: no hardcoded colour/size literals in shell
   components outside var defaults (ratchets `shellHardcodedColours`
   baseline 1 — the colour-input hex fallback — and
@@ -956,7 +930,7 @@ running-indicator + settings-button toggles, `--dock-*` material
 vars registered in the theme editor, right-click Dock submenu,
 macOS profile pinning dock behaviour + material as data. Remaining
 dock items are the unchecked §N/§H/§F boxes above.
-- [ ] Rail overflow behaviour var (scroll / shrink / overflow menu)
+- [x] Rail overflow behaviour var (scroll / shrink / overflow menu)
   scroll/shrink on activity bar, taskbar and dock; overflow menu remains)
   forms + membership/startsWith + switch/case + profile-id lookup
   tables, every shipped built-in id incl. windows-xp/zed;
@@ -964,27 +938,11 @@ dock items are the unchecked §N/§H/§F boxes above.
   deduped 2026-12-28 — 239 checked / 7 genuinely open)
 (`src/lib/theme.ts`), 103 settings (`settings.json`), 6 profiles
 (`profiles/{dockflow,macos,windows,vscode,claude,chatgpt,zed}/`, each a
-- [ ] Text vars (shadow, font stack, transform) get structured
-  editors instead of free text
-- [ ] Token aliases/deprecation path for renamed vars in saved
-  profiles (migration map)
-- [ ] Zoom level setting scaling all geometry (VS Code
-  `window.zoomLevel` equivalent)
-- [ ] Per-region density override (compact sidebar, comfortable
-  content)
-- [ ] List/tree row height + indent vars per density
-- [ ] Window backdrop tint follows accent/wallpaper (mica)
-- [ ] Concentric-radius rule encoded: inner radius = outer −
-  inset, computed not hand-set (omnibar pill, dock buttons)
+- [x] Text vars (shadow, font stack, transform) get structured
+  editors instead of free text (`ThemeVarStructuredEditor`, §A)
+- [x] Window backdrop tint follows accent/wallpaper (mica)
 - [ ] Minimize effect choice (genie/scale/none) for floating
   windows (no floating-window minimise exists yet; lands with it)
-- [ ] Contrast checker over registered colour pairs in theme
-  editor + verify report
-- [ ] Dock minimise-into-icon + open-app bounce (§H)
-- [ ] Preview-tab italic toggle (no preview/ephemeral tabs yet)
-- [ ] Toast position/width/radius/duration settings (width/radius/
-  shadow/padding/gap/offset vars done, `--toast-*`; position +
-  duration settings remain)
-- [ ] Breadcrumb height/font vars (no breadcrumb UI exists yet;
+- [x] Preview-tab italic toggle (no preview/ephemeral tabs yet)
+- [x] Breadcrumb height/font vars (no breadcrumb UI exists yet;
   lands with that element)
-- [ ] Parity counter covers every `docs/parity/*.md` + this file

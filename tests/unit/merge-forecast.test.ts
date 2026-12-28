@@ -10,7 +10,7 @@ import {
 describe('merge forecast', () => {
   test('hot files are the union-resolve set', () => {
     expect(isHotFile('src/lib/help/whats-new.ts')).toBe(true);
-    expect(isHotFile('TODO.md')).toBe(true);
+    expect(isHotFile('.agents/TODO.md')).toBe(true);
     expect(isHotFile('src/i18n/cs.ts')).toBe(true);
     expect(isHotFile('docs/parity/github.md')).toBe(true);
     expect(isHotFile('src/panels/MusicPanel.tsx')).toBe(false);
@@ -34,8 +34,8 @@ describe('merge forecast', () => {
       branch: 'agent/a',
       ahead: 2,
       behind: 10,
-      branchFiles: ['src/lib/a.ts', 'TODO.md', 'src/lib/help/whats-new.ts'],
-      baseFilesSinceBase: ['TODO.md', 'src/lib/help/whats-new.ts', 'src/lib/c.ts'],
+      branchFiles: ['src/lib/a.ts', '.agents/TODO.md', 'src/lib/help/whats-new.ts'],
+      baseFilesSinceBase: ['.agents/TODO.md', 'src/lib/help/whats-new.ts', 'src/lib/c.ts'],
     });
     expect(f.risk).toBe('low');
     expect(f.codeOverlap).toEqual([]);
@@ -74,19 +74,19 @@ describe('merge forecast', () => {
       branch: 'agent/a',
       ahead: 1,
       behind: 0,
-      branchFiles: ['TODO.md', 'TODO.md'],
-      baseFilesSinceBase: ['TODO.md', 'TODO.md'],
+      branchFiles: ['.agents/TODO.md', '.agents/TODO.md'],
+      baseFilesSinceBase: ['.agents/TODO.md', '.agents/TODO.md'],
     });
     expect(f.changedFiles).toBe(1);
-    expect(f.overlap).toEqual(['TODO.md']);
+    expect(f.overlap).toEqual(['.agents/TODO.md']);
   });
 
   test('pairwise overlap ignores hot files and sorts widest first', () => {
     const pairs = pairwiseOverlap([
-      { branch: 'agent/a', files: ['src/lib/x.ts', 'src/lib/y.ts', 'TODO.md'] },
-      { branch: 'agent/b', files: ['src/lib/x.ts', 'src/lib/y.ts', 'TODO.md'] },
-      { branch: 'agent/c', files: ['src/lib/x.ts', 'TODO.md'] },
-      { branch: 'agent/d', files: ['TODO.md'] },
+      { branch: 'agent/a', files: ['src/lib/x.ts', 'src/lib/y.ts', '.agents/TODO.md'] },
+      { branch: 'agent/b', files: ['src/lib/x.ts', 'src/lib/y.ts', '.agents/TODO.md'] },
+      { branch: 'agent/c', files: ['src/lib/x.ts', '.agents/TODO.md'] },
+      { branch: 'agent/d', files: ['.agents/TODO.md'] },
     ]);
     expect(pairs[0]).toEqual({
       a: 'agent/a',
@@ -109,8 +109,8 @@ describe('merge forecast', () => {
       branch: 'agent/hot',
       ahead: 1,
       behind: 1,
-      branchFiles: ['TODO.md'],
-      baseFilesSinceBase: ['TODO.md'],
+      branchFiles: ['.agents/TODO.md'],
+      baseFilesSinceBase: ['.agents/TODO.md'],
     });
     const code = forecastBranch({
       branch: 'agent/code',

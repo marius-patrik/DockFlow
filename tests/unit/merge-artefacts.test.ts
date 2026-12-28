@@ -526,3 +526,29 @@ describe('scanText dispatch', () => {
     ]);
   });
 });
+
+describe('scanTodoTable new format', () => {
+  const header = '| Item | Priority | Active | Branch | Files | Status/counts |';
+  const row = (n: number, item: string, priority = 'P0') =>
+    `| ${n}. ${item} | ${priority} | yes | — | — | open |`;
+
+  test('flags duplicate number/item, malformed rows and wrong-file rows', () => {
+    const text = [
+      header,
+      row(1, 'Alpha'),
+      row(1, 'Alpha'),
+      '| 2. Beta | P0 | yes |',
+      row(3, 'Gamma', 'P2'),
+    ].join('\n');
+    const rules = scanTodoTable('.agents/TODO.md', text).map((f) => f.rule);
+    expect(rules).toContain('todo-duplicate-number');
+    expect(rules).toContain('todo-duplicate-item');
+    expect(rules).toContain('todo-malformed-row');
+    expect(rules).toContain('todo-wrong-file');
+  });
+
+  test('clean new-format table passes', () => {
+    const text = [header, row(1, 'Alpha'), row(2, 'Beta', 'P1')].join('\n');
+    expect(scanTodoTable('.agents/TODO.md', text)).toEqual([]);
+  });
+});

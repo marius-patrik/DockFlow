@@ -229,7 +229,7 @@ export function RepoDetail({
         }
         className="flex min-h-0 min-w-0 flex-1 flex-col"
       >
-        <TabsList className="mx-3 mt-2 w-fit max-w-full flex-wrap justify-start">
+        <TabsList className="mx-3 mt-2 w-fit max-w-full flex-wrap justify-start gap-1 [&_[data-slot=tabs-trigger]]:flex-none [&_[data-slot=tabs-trigger]]:px-2.5">
           {TABS.map(([value, labelKey]) => (
             <TabsTrigger key={value} value={value}>
               {t(labelKey)}

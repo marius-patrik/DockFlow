@@ -1,7 +1,7 @@
 # Dockflow
 
 Patrik's ultracustomizable workbench: one shell, twelve apps, everything
-through the server. Canonical docs: `.agents/AGENTS.md` (rules; also symlinked as `CONTRIBUTING.md`), `.agents/notes/PRD.md` (requirements + status),
+through the server. Canonical docs: `.agents/AGENTS.md` (rules; also symlinked as `CONTRIBUTING.md`), `.agents/PRD.md` (requirements + status),
 `.agents/notes/adr/` (decisions), `.agents/notes/plans/` (plan + contract per system),
 `.agents/notes/IMPROVEMENTS.md` (prioritised improvement proposals).
 
@@ -220,8 +220,8 @@ bun run lint                                 # Biome
 `bun run verify` is the full gate (docs, format, lint, typecheck,
 build, smokes, budgets). For UI changes, attach a screenshot or say
 plainly that the change is not verified in the live app — headless
-checks alone are not UI acceptance. Update `.agents/TODO.md` (the
-canonical todo table) in the same change when
+checks alone are not UI acceptance. Update the owning canonical table (`.agents/TODO.md`,
+`.agents/BACKLOG.md`, or `.agents/DECISIONS.md`) in the same change when
 a slice lands or its status changes. Binding repo rules live in
 `.agents/AGENTS.md` (also symlinked as `CONTRIBUTING.md`); never commit
 secrets or `.env` values.
