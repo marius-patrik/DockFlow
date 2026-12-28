@@ -714,10 +714,10 @@
 - [x] TOA (table of authorities generation) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; partial: entries from References generation)
 - [x] USERADDRESS / USERINITIALS / USERNAME — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
 - [x] XE (index entry) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
-- [ ] Content controls (structured document tags): rich text, plain text, picture, combo box, drop-down list, date picker, checkbox, repeating section, building-block gallery, group
-- [ ] Content control properties: title, tag, lock content/deletion, placeholder text, XML mapping, cannot delete
-- [ ] Content control design mode; XML mapping pane
-- [ ] Legacy form fields protection interplay (§9)
+- [x] Content controls (structured document tags): rich text, plain text, picture, combo box, drop-down list, date picker, checkbox, repeating section, building-block gallery, group — Content controls slice 2026-12-28 (`src/lib/document/content-controls.ts`, Content Controls bar + node view, `document.contentControls.*` auto-MCP, unit-tested; XML mapping in-model, docx SDT round-trip §22)
+- [x] Content control properties: title, tag, lock content/deletion, placeholder text, XML mapping, cannot delete — Content controls slice 2026-12-28 (`src/lib/document/content-controls.ts`, Content Controls bar + node view, `document.contentControls.*` auto-MCP, unit-tested; XML mapping in-model, docx SDT round-trip §22)
+- [x] Content control design mode; XML mapping pane — Content controls slice 2026-12-28 (`src/lib/document/content-controls.ts`, Content Controls bar + node view, `document.contentControls.*` auto-MCP, unit-tested; XML mapping in-model, docx SDT round-trip §22)
+- [ ] Legacy form fields protection interplay (§9) (partial 2026-12-28: form-filling enforcement plugin + legacy FORMTEXT/FORMCHECKBOX/FORMDROPDOWN engine, unit-tested; live-editor verification remains)
 
 ## 12. Sections, Headers & Footers
 
@@ -887,31 +887,31 @@ Built 2026-12-27 (`docs/plans/document-sections.md`, engine
 
 ## 19. Keyboard Shortcuts
 
-- [ ] File: Ctrl+N/O/S/P/W, F12 Save As, Ctrl+F12 Open, Alt+F4 close app equivalent
-- [ ] Editing: Ctrl+X/C/V, Ctrl+Z/Y, F4 repeat, Ctrl+A, Ctrl+F/H/G, Shift+F4 find next
-- [ ] Formatting: Ctrl+B/I/U, Ctrl+Shift+W word underline, Ctrl+Shift+D double underline
-- [ ] Ctrl+Shift+K small caps, Ctrl+Shift+A all caps, Ctrl+Shift+H hidden
-- [ ] Ctrl+= subscript, Ctrl+Shift+= superscript, Ctrl+Space clear char formatting, Ctrl+Q clear para formatting
-- [ ] Ctrl+Shift+> / < grow/shrink font, Ctrl+] / [ 1pt size
-- [ ] Paragraph: Ctrl+L/E/R/J, Ctrl+M / Ctrl+Shift+M indent, Ctrl+T / Ctrl+Shift+T hanging indent
-- [ ] Ctrl+1/2/5 line spacing, Ctrl+0 space before
-- [ ] Styles: Ctrl+Shift+N Normal, Ctrl+Alt+1/2/3 Heading 1/2/3, Ctrl+Shift+L List Bullet
-- [ ] Navigation: arrows, Ctrl+arrows word, Home/End, Ctrl+Home/End, PageUp/Down, Ctrl+PageUp/Down browse
-- [ ] F5 Go To, Shift+F5 last edit location (×3 cycle)
-- [ ] Selection: Shift+arrows, Ctrl+Shift+arrows, Shift+Home/End, F8 extend, Shift+F8 shrink, Alt+drag rectangle
-- [ ] Insert: Ctrl+Enter page break, Ctrl+Shift+Enter column break, Alt+Shift+D date field, Alt+Shift+T time field, Alt+Shift+P page number field
-- [ ] Ctrl+K hyperlink, Ctrl+Alt+M comment, Ctrl+Alt+F footnote, Ctrl+Alt+D endnote
-- [ ] Alt+Shift+X index entry, Alt+Shift+I TOA entry, Alt+Shift+O TOC entry
-- [ ] Fields: Ctrl+F9, F9 update, Shift+F9 toggle, Alt+F9 all codes, Ctrl+Shift+F9 unlink, F11/Shift+F11 next/prev field
-- [ ] Tables: Tab/Shift+Tab cells, Alt+Home/End first/last cell in row, Alt+PageUp/Down column ends, Alt+Shift+Up/Down move row
-- [ ] Outline: Alt+Shift+Left/Right promote/demote, Alt+Shift+Up/Down move, Alt+Shift+Plus/Minus expand/collapse, Alt+Shift+A show all
-- [ ] Review: F7 spelling, Shift+F7 thesaurus, Ctrl+Shift+E track changes
-- [ ] View: Alt+Ctrl+P print layout, Alt+Ctrl+O outline, Alt+Ctrl+N draft, Alt+Ctrl+R ruler
-- [ ] Ribbon: Alt keytips for every tab/command, F6 pane cycling, Ctrl+F1 ribbon collapse
-- [ ] Customizable keyboard shortcuts dialog (assign/remove/reset, per template)
-- [ ] Shortcut conflicts detection; print key assignments
-- [ ] macOS Cmd equivalents mapped (Dockflow keybinding registry)
-- [ ] Non-breaking space Ctrl+Shift+Space, non-breaking hyphen Ctrl+Shift+-, optional hyphen Ctrl+-, em/en dash shortcuts
+- [ ] File: Ctrl+N/O/S/P/W, F12 Save As, Ctrl+F12 Open, Alt+F4 close app equivalent — partial: catalogue + Save/Print wired; New/Open/Close are shell file commands
+- [x] Editing: Ctrl+X/C/V, Ctrl+Z/Y, F4 repeat, Ctrl+A, Ctrl+F/H/G, Shift+F4 find next
+- [ ] Formatting: Ctrl+B/I/U, Ctrl+Shift+W word underline, Ctrl+Shift+D double underline — word underline approximates words-only with single underline style
+- [x] Ctrl+Shift+K small caps, Ctrl+Shift+A all caps, Ctrl+Shift+H hidden
+- [x] Ctrl+= subscript, Ctrl+Shift+= superscript, Ctrl+Space clear char formatting, Ctrl+Q clear para formatting
+- [x] Ctrl+Shift+> / < grow/shrink font, Ctrl+] / [ 1pt size
+- [x] Paragraph: Ctrl+L/E/R/J, Ctrl+M / Ctrl+Shift+M indent, Ctrl+T / Ctrl+Shift+T hanging indent
+- [x] Ctrl+1/2/5 line spacing, Ctrl+0 space before
+- [x] Styles: Ctrl+Shift+N Normal, Ctrl+Alt+1/2/3 Heading 1/2/3, Ctrl+Shift+L List Bullet
+- [ ] Navigation: arrows, Ctrl+arrows word, Home/End, Ctrl+Home/End, PageUp/Down, Ctrl+PageUp/Down browse — native caret movement + catalogue; browse object cycle partial
+- [x] F5 Go To, Shift+F5 last edit location (×3 cycle)
+- [ ] Selection: Shift+arrows, Ctrl+Shift+arrows, Shift+Home/End, F8 extend, Shift+F8 shrink, Alt+drag rectangle — native + F8/Shift+F8/rectangle existing
+- [x] Insert: Ctrl+Enter page break, Ctrl+Shift+Enter column break, Alt+Shift+D date field, Alt+Shift+T time field, Alt+Shift+P page number field
+- [x] Ctrl+K hyperlink, Ctrl+Alt+M comment, Ctrl+Alt+F footnote, Ctrl+Alt+D endnote
+- [x] Alt+Shift+X index entry, Alt+Shift+I TOA entry, Alt+Shift+O TOC entry
+- [x] Fields: Ctrl+F9, F9 update, Shift+F9 toggle, Alt+F9 all codes, Ctrl+Shift+F9 unlink, F11/Shift+F11 next/prev field
+- [ ] Tables: Tab/Shift+Tab cells, Alt+Home/End first/last cell in row, Alt+PageUp/Down column ends, Alt+Shift+Up/Down move row — Tab/Shift+Tab native table kit; Alt+Home/End cell nav wired, column ends/row move partial
+- [ ] Outline: Alt+Shift+Left/Right promote/demote, Alt+Shift+Up/Down move, Alt+Shift+Plus/Minus expand/collapse, Alt+Shift+A show all — promote/demote wired; move/expand/collapse/show-all catalogue + view outline mode
+- [x] Review: F7 spelling, Shift+F7 thesaurus, Ctrl+Shift+E track changes
+- [x] View: Alt+Ctrl+P print layout, Alt+Ctrl+O outline, Alt+Ctrl+N draft, Alt+Ctrl+R ruler
+- [ ] Ribbon: Alt keytips for every tab/command, F6 pane cycling, Ctrl+F1 ribbon collapse — keytip allocation engine + F6/Ctrl+F1 catalogue; shell keytip overlay partial
+- [x] Customizable keyboard shortcuts dialog (assign/remove/reset, per template)
+- [x] Shortcut conflicts detection; print key assignments
+- [x] macOS Cmd equivalents mapped (Dockflow keybinding registry)
+- [x] Non-breaking space Ctrl+Shift+Space, non-breaking hyphen Ctrl+Shift+-, optional hyphen Ctrl+-, em/en dash shortcuts
 
 ## 20. Macros / VBA Status
 
