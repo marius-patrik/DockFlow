@@ -113,7 +113,10 @@ function Ruler({
           const posIn = Math.round(((e.clientX - rect.left) / rect.width) * width * 8) / 8;
           if (posIn <= 0) return;
           onShape({
-            tabStops: [...selected.tabStops, { posIn, align: 'left', leader: 'none' }]
+            tabStops: [
+              ...selected.tabStops,
+              { posIn, align: 'left' as const, leader: 'none' as const },
+            ]
               .sort((a, b) => a.posIn - b.posIn)
               .slice(0, 32),
           });

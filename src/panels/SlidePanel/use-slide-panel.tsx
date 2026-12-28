@@ -1,10 +1,12 @@
 /** Extracted from ../SlidePanel.tsx (ratchet split): slide editing, clipboard and canvas actions hook (part 2). Behavior preserved verbatim. */
 import { useEffect } from 'react';
 import { persistSlideDeck } from '@/components/slide/persist-slide-deck';
+import { useSlideClipboard } from '@/components/slide/use-slide-clipboard';
+import { useSlideContributions } from '@/components/slide/use-slide-contributions';
 import { toast } from '@/components/ui/toast';
-import { applyFormat, parseClipboardPayload, pushClipboardHistory } from '@/lib/slide-clipboard';
+import { applyFormat } from '@/lib/slide-clipboard';
 import { groupMemberIds, makeGalleryShape } from '@/lib/slide-drawing';
-import { selectAllShapeIds, smartPasteSpacing } from '@/lib/slide-editing';
+import { selectAllShapeIds } from '@/lib/slide-editing';
 import { shouldOfferRecovery } from '@/lib/slide-file';
 import { stepFontSize } from '@/lib/slide-font';
 import { isInk, moveInk, resizeInk } from '@/lib/slide-ink';
@@ -46,11 +48,8 @@ export function useSlidePanel(core: ReturnType<typeof useSlidePanelCore>) {
     rehearseRef,
     sorter,
     setSorter,
+    selectedSlides,
     setSelectedSlides,
-    clipboardHistory,
-    setClipboardHistory,
-    painter,
-    setPainter,
     setHistoryVersion,
     repeatAction,
     showGrid,
@@ -73,10 +72,6 @@ export function useSlidePanel(core: ReturnType<typeof useSlidePanelCore>) {
     undo,
     redo,
     repeatLast,
-    doPaste,
-    copySelection,
-    cutSelection,
-    pasteFromHistory,
     save,
     addSlide,
     visibleIndexes,
@@ -85,6 +80,55 @@ export function useSlidePanel(core: ReturnType<typeof useSlidePanelCore>) {
     presentAdvance,
     startPresent,
   } = core;
+  const addShape = (shape: SlideShape) => {
+    mutateSlide((s) => ({ ...s, shapes: [...s.shapes, shape] }));
+    setSelectedId(shape.id);
+  };
+  addShapeRef.current = addShape;
+  const insertKind = (kind: SlideShape['kind']) =>
+    addShape(
+      makeSlideShape({
+        kind,
+        name: kind,
+        x: 4.5,
+        y: 2.8,
+        w: kind === 'text' ? 4.5 : 2.5,
+        h: kind === 'text' ? 0.8 : kind === 'line' ? 0.05 : 1.6,
+        text: kind === 'text' ? 'Text' : '',
+        fontSize: 28,
+        color: deck.theme.text,
+        fontFamily: deck.theme.bodyFont,
+        fill: kind === 'text' || kind === 'line' ? 'transparent' : deck.theme.accent,
+        lineColor: kind === 'line' ? deck.theme.accent : 'transparent',
+      }),
+    );
+
+  const insertGalleryShape = (preset: string) => {
+    const shape = makeGalleryShape(preset, deckRef.current.theme);
+    addShape(shape);
+    setSelectedIds([shape.id]);
+  };
+  const selectShapes = (ids: string[]) => {
+    setSelectedIds(ids);
+    setSelectedId(ids[ids.length - 1] ?? null);
+  };
+
+  const clipboard = useSlideClipboard({
+    deckRef,
+    slideIndex,
+    selected,
+    selectedId,
+    selectedSlides,
+    presenting,
+    editingId,
+    mutate,
+    mutateSlide,
+    mutateShape,
+    setSlideIndex,
+    setSelectedId,
+    setSelectedSlides,
+    addShape,
+  });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
@@ -165,22 +209,22 @@ export function useSlidePanel(core: ReturnType<typeof useSlidePanelCore>) {
         }
         return;
       }
-      if (e.key === 'Escape' && painter) {
-        setPainter(null);
+      if (e.key === 'Escape' && clipboard.painter) {
+        clipboard.setPainter(null);
         return;
       }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'c') {
         e.preventDefault();
-        copySelection();
+        clipboard.copySelection();
       } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'x') {
         e.preventDefault();
-        cutSelection();
+        clipboard.cutSelection();
       } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'v') {
         // The paste event handles system-clipboard payloads; this covers
         // the in-app history when no paste event payload arrives.
-        if (clipboardHistory.length > 0) {
+        if (clipboard.clipboardHistory.length > 0) {
           e.preventDefault();
-          pasteFromHistory();
+          clipboard.pasteFromHistory();
         }
       } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault();
@@ -286,18 +330,13 @@ export function useSlidePanel(core: ReturnType<typeof useSlidePanelCore>) {
     slideIndex,
     mutate,
     startPresent,
-    painter,
-    copySelection,
-    cutSelection,
-    clipboardHistory,
-    pasteFromHistory,
+    clipboard,
     repeatLast,
     sorter,
     typedNumber,
     showSettings.type,
     rehearsing,
     endShow,
-    setPainter,
     setSelectedId,
     setSlideIndex,
     setTypedNumber,
@@ -311,107 +350,6 @@ export function useSlidePanel(core: ReturnType<typeof useSlidePanelCore>) {
     setPresentStep,
     historyRef.current.future.length,
   ]);
-
-  // Cross-app paste: Dockflow payloads, plain/HTML text and images.
-  useEffect(() => {
-    const onPaste = (e: ClipboardEvent) => {
-      const target = e.target as HTMLElement;
-      if (
-        presenting ||
-        editingId ||
-        target instanceof HTMLInputElement ||
-        target instanceof HTMLTextAreaElement ||
-        target instanceof HTMLSelectElement
-      )
-        return;
-      const data = e.clipboardData;
-      if (!data) return;
-      const payload = parseClipboardPayload(data.getData('text/plain'));
-      if (payload) {
-        e.preventDefault();
-        setClipboardHistory((history) => pushClipboardHistory(history, payload));
-        doPaste(payload);
-        return;
-      }
-      const image = [...data.files].find((f) => f.type.startsWith('image/'));
-      if (image) {
-        e.preventDefault();
-        const reader = new FileReader();
-        reader.onload = () =>
-          addShapeRef.current(
-            makeSlideShape({
-              kind: 'image',
-              name: image.name || 'Pasted image',
-              x: 4,
-              y: 2,
-              w: 5,
-              h: 3.5,
-              imageDataUrl: String(reader.result),
-            }),
-          );
-        reader.readAsDataURL(image);
-        return;
-      }
-      const html = data.getData('text/html');
-      const text = data.getData('text/plain') || html.replace(/<[^>]+>/g, ' ').trim();
-      if (text) {
-        e.preventDefault();
-        const current = deckRef.current.slides[slideIndex];
-        const target = current?.shapes.find((sh) => sh.id === selectedId);
-        if (target && target.kind !== 'table' && target.kind !== 'chart') {
-          // Smart cut-and-paste spacing into the selected shape.
-          mutateShape(target.id, { text: smartPasteSpacing(target.text, text, '') });
-        } else {
-          doPaste({ kind: 'text', text });
-        }
-      }
-    };
-    window.addEventListener('paste', onPaste);
-    return () => window.removeEventListener('paste', onPaste);
-  }, [
-    presenting,
-    editingId,
-    doPaste,
-    mutateShape,
-    selectedId,
-    slideIndex,
-    setClipboardHistory,
-    deckRef.current.slides,
-    addShapeRef.current,
-  ]);
-
-  const addShape = (shape: SlideShape) => {
-    mutateSlide((s) => ({ ...s, shapes: [...s.shapes, shape] }));
-    setSelectedId(shape.id);
-  };
-  addShapeRef.current = addShape;
-  const insertKind = (kind: SlideShape['kind']) =>
-    addShape(
-      makeSlideShape({
-        kind,
-        name: kind,
-        x: 4.5,
-        y: 2.8,
-        w: kind === 'text' ? 4.5 : 2.5,
-        h: kind === 'text' ? 0.8 : kind === 'line' ? 0.05 : 1.6,
-        text: kind === 'text' ? 'Text' : '',
-        fontSize: 28,
-        color: deck.theme.text,
-        fontFamily: deck.theme.bodyFont,
-        fill: kind === 'text' || kind === 'line' ? 'transparent' : deck.theme.accent,
-        lineColor: kind === 'line' ? deck.theme.accent : 'transparent',
-      }),
-    );
-
-  const insertGalleryShape = (preset: string) => {
-    const shape = makeGalleryShape(preset, deckRef.current.theme);
-    addShape(shape);
-    setSelectedIds([shape.id]);
-  };
-  const selectShapes = (ids: string[]) => {
-    setSelectedIds(ids);
-    setSelectedId(ids[ids.length - 1] ?? null);
-  };
 
   const doExport = async () => {
     const result = await exportPptx.mutateAsync({ deck });
@@ -644,6 +582,7 @@ export function useSlidePanel(core: ReturnType<typeof useSlidePanelCore>) {
   };
   return {
     ...core,
+    clipboard,
     addShape,
     insertGalleryShape,
     selectShapes,

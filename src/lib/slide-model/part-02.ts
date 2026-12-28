@@ -353,10 +353,28 @@ export function newSlideId(): string {
 }
 
 /** A shape with every model default filled in; callers override what differs. */
-export function makeSlideShape(
-  partial: Partial<SlideShape> & Pick<SlideShape, 'kind'>,
-): SlideShape {
-  return slideShapeSchema.parse({ id: newSlideId(), x: 1, y: 1, w: 4, h: 1, ...partial });
+export function makeSlideShape(partial: Partial<z.input<typeof slideShapeSchema>>): SlideShape {
+  return slideShapeSchema.parse({
+    id: newSlideId(),
+    kind: 'text',
+    x: 1,
+    y: 1,
+    w: 4,
+    h: 1,
+    ...partial,
+  });
+}
+
+/** A transition with every model default filled in; callers override what differs. */
+export function makeSlideTransition(
+  partial: Partial<z.input<typeof slideTransitionSchema>> = {},
+): z.infer<typeof slideTransitionSchema> {
+  return slideTransitionSchema.parse(partial);
+}
+
+/** A slide with every model default filled in; callers override what differs. */
+export function makeSlide(partial: Partial<z.input<typeof slideSchema>> = {}): Slide {
+  return slideSchema.parse({ id: newSlideId(), ...partial });
 }
 
 export function blankSlide(title = 'Click to add title'): Slide {

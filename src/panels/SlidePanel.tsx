@@ -5,6 +5,7 @@ import { SlideClipboardPane } from '@/components/slide/SlideClipboardPane';
 import { saveEditingPrefs } from '@/components/slide/SlideEditingSection';
 import { IDLE_DRAW_TABLE } from '@/components/slide/SlideInsertSection';
 import { SlideInspector } from '@/components/slide/SlideInspector';
+import { SlidePanelBanners } from '@/components/slide/SlidePanelBanners';
 import { SlideThumbnail } from '@/components/slide/SlideThumbnail';
 import { toast } from '@/components/ui/toast';
 import { captureFormat, moveSlides } from '@/lib/slide-clipboard';
@@ -25,7 +26,7 @@ import {
   arrangeShape,
   duplicateSlide,
 } from '@/lib/slide-operations';
-import { formatShowClock, type ShowInkStroke } from '@/lib/slide-show';
+import { captionText, formatShowClock, presenterModel, type ShowInkStroke } from '@/lib/slide-show';
 import { useSlidePanel } from './SlidePanel/use-slide-panel';
 import { RECOVERY_KEY, useSlidePanelCore } from './SlidePanel/use-slide-panel-core';
 export function SlidePanel() {
@@ -113,6 +114,8 @@ export function SlidePanel() {
     doImport,
     openDeck,
     onPointerDown,
+    clipboard,
+    scale,
   } = core;
   if (isPending) return <PanelLoading label="Loading Slide…" />;
   if (!session) return <SignInRequired />;
@@ -214,6 +217,23 @@ export function SlidePanel() {
         setSelectedSlides([]);
       }}
     />
+  );
+
+  const presenter = presenterModel(deck, slideIndex);
+  const captions = captionText(deck, slideIndex);
+  const toolButton = (tool: typeof showTool, label: string) => (
+    <button
+      key={tool}
+      type="button"
+      aria-pressed={showTool === tool}
+      className={`rounded border px-2 py-1 text-xs ${showTool === tool ? 'bg-accent' : ''}`}
+      onClick={(e) => {
+        e.stopPropagation();
+        setShowTool(tool);
+      }}
+    >
+      {label}
+    </button>
   );
 
   if (presenting) {
@@ -624,22 +644,6 @@ export function SlidePanel() {
           setTransitionPainter((prev) => (prev && !locked ? null : { from: slideIndex, locked }))
         }
         transitionPainterArmed={transitionPainter !== null}
-        onApplyTheme={(name) => {
-          const theme = SLIDE_THEMES.find((th) => th.name === name);
-          if (theme) mutate(applyThemeToDeck(deck, theme));
-        }}
-        onBackgroundToAll={() =>
-          mutate({
-            ...deck,
-            slides: deck.slides.map((s) => ({ ...s, background: slide.background })),
-          })
-        }
-        onTransitionToAll={() =>
-          mutate({
-            ...deck,
-            slides: deck.slides.map((s) => ({ ...s, transition: slide.transition })),
-          })
-        }
         onArrange={(mode: ArrangeMode) => {
           if (selected)
             mutateSlide((s) => ({ ...s, shapes: arrangeShape(s.shapes, selected.id, mode) }));
