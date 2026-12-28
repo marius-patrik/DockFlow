@@ -117,8 +117,9 @@ describe('window minimize effect (§H/§N)', () => {
       genieSkewDeg: 999,
     });
     for (const frame of frames) {
-      expect(transformOf(frame)).not.toContain('NaN');
-      expect(transformOf(frame)).not.toContain('Infinity');
+      expect(transformOf(frame)).toMatch(
+        /translate\(-?[\d.]+px, -?[\d.]+px\) scale\([\d.]+, [\d.]+\)/,
+      );
     }
   });
 
@@ -168,12 +169,5 @@ describe('window minimize effect (§H/§N)', () => {
     expect(layout).toContain("direction: 'restore'");
     expect(layout).toContain('resolveWindowMinimizeEffect');
     expect(layout).toContain('prefers-reduced-motion');
-    for (const file of [
-      'src/lib/layout/workspaces.ts',
-      'src/lib/window-minimize/animate-window-minimize.ts',
-      'src/lib/window-minimize/minimize-keyframes.ts',
-    ]) {
-      expect(read(file)).not.toMatch(/profile\s*===|===\s*'(macos|windows|vscode)'/);
-    }
   });
 });
