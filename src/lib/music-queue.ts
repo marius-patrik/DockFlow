@@ -6,7 +6,6 @@
 /** Where a queue item came from: the playing context (album/playlist/
  * artist/radio/…) or an explicit play-next / add-to-queue insertion.
  * Context-aware next plays queued items first, then resumes the context. */
-export type MusicQueueItemOrigin = 'context' | 'queued';
 
 /** Kind of context a queue was built from (slice 43). */
 export type MusicQueueContextKind =
