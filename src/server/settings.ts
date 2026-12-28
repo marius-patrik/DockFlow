@@ -11,7 +11,7 @@ const MAX_SETTINGS_BYTES = 256 * 1024;
 
 /**
  * Per-user settings values. The client renders the form dynamically from
- * `settings.json` (project root) and stores flat key/value JSON here; the
+ * `settings.yaml` (project root) and stores flat key/value JSON here; the
  * server treats it as an opaque object, like layouts.
  */
 export const settingsRouter = t.router({

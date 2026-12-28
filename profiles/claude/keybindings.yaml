@@ -1,0 +1,4 @@
+kind: keybindings
+label: Claude keybindings
+settings:
+  keybindings.overrides: {}

@@ -30,7 +30,7 @@ export type NewLayout = typeof layouts.$inferInsert;
 
 /**
  * Per-user settings values (flat key/value JSON produced by the settings
- * panel from the `settings.json` schema at the project root). Stored as
+ * panel from the `settings.yaml` schema at the project root). Stored as
  * opaque jsonb so the schema can evolve without migrations.
  */
 export const userSettings = pgTable('user_settings', {

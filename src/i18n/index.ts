@@ -1138,6 +1138,13 @@ export const resources = {
         savedAsPlaylist: 'Saved as playlist',
         clearQueue: 'Clear queue',
         queueEmpty: 'Queue is empty — play something or add tracks.',
+        queueRemaining: '{{duration}} remaining',
+        queueEndsAt: 'ends {{time}}',
+        queueUnknownDurations: '{{count}} without duration — end time is a lower bound',
+        queueQueuedBadge: 'Queued',
+        queueAutoplayBadge: 'Autoplay',
+        queueFromContext: 'From {{label}}',
+        queueResumes: 'Then resumes {{label}}',
         browse: 'Browse',
         moveUp: 'Move up',
         moveDown: 'Move down',
@@ -5389,6 +5396,7 @@ export const resources = {
       },
       document: {
         addComment: 'Add comment',
+        splitPages: 'Pages to extract',
         editing: 'Editing',
         undo: 'Undo',
         redo: 'Redo',
@@ -5819,6 +5827,22 @@ export const resources = {
         shapeDelete: 'Delete shape',
         shapeSelectHint: 'Insert a shape, or select one in the document to format it.',
         draw: 'Draw',
+        mailings: 'Mailings',
+        mailKind: 'Merge type',
+        mailRecipients: 'Recipients (CSV/TSV)',
+        mailLoadRecipients: 'Load recipients',
+        mailIncluded: 'included',
+        mailIssues: 'with issues',
+        mailAddressBlock: 'Address block',
+        mailGreeting: 'Greeting line',
+        mailHighlight: 'Highlight fields',
+        mailFinish: 'Finish & merge (download)',
+        mailMerged: '{{count}} documents merged, {{skipped}} skipped',
+        mailReturn: 'Return address',
+        mailEnvelope: 'Envelope',
+        mailAddEnvelope: 'Add envelope',
+        mailLabels: 'Labels',
+        mailInsertLabels: 'Insert labels',
         drawCanvas: 'Drawing canvas',
         drawPens: 'Pens',
         drawAddPen: 'Add pen',
@@ -6865,9 +6889,16 @@ export async function ensureLanguage(code: string): Promise<void> {
   if (i18n.language !== code) await i18n.changeLanguage(code);
 }
 
+const detectedLanguage =
+  typeof navigator !== 'undefined'
+    ? navigator.languages
+        ?.map((language) => language.slice(0, 2).toLowerCase())
+        .find((language) => ['en', 'cs', 'sk'].includes(language))
+    : undefined;
+
 void i18n.use(initReactI18next).init({
   resources,
-  lng: 'en',
+  lng: detectedLanguage ?? 'en',
   fallbackLng: 'en',
   interpolation: { escapeValue: false },
 });

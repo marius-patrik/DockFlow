@@ -406,3 +406,18 @@ await run('merge artefacts', ['bun', 'scripts/merge-artefacts.ts']);
     record('headless', 'skip', 'chrome-headless-shell not found in ~/workspace/tools/pwtest');
   else if (!serverUp) record('headless', 'skip', `dev server not reachable at ${url}`);
     const exe = path.join(process.env.HOME ?? '', 'workspace/tools/pwtest', chrome);
+// Styling DRY ratchet: hardcoded typography/spacing/icon values that
+// bypass the shared tokens may only shrink; baseline never raises
+// (docs/plans/styling-ratchet-gate.md).
+await run('styling ratchet', ['bun', 'scripts/styling-ratchet.ts']);
+import { parseYaml } from '../src/lib/parse-yaml';
+// hash-pinned in tests/acceptance/manifest.yaml; editing them or the
+  const manifestPath = path.join(root, 'tests/acceptance/manifest.yaml');
+    record('frozen acceptance hashes', 'fail', 'manifest.yaml missing');
+    const manifest = parseYaml<Record<string, string>>(readFileSync(manifestPath, 'utf8'));
+// of the files tests import may only rise; baseline coverage-baseline.yaml.
+// --- Dead code (knip vs knip-baseline.yaml) -------------------------------
+  const baselinePath = path.join(root, 'knip-baseline.yaml');
+    record('dead code (knip)', 'fail', 'knip or knip-baseline.yaml missing');
+      const baseline = parseYaml<{ items: string[] }>(readFileSync(baselinePath, 'utf8'));
+          `${gone.length} baseline items gone — shrink knip-baseline.yaml`,

@@ -34,7 +34,7 @@ import { useAppStore } from '@/store/app-store';
  * immediately after the last tab in the left header-actions slot (which
  * Dockview renders between the tab strip and the flexible void area, so
  * the button hugs the tabs and stays visible when they overflow/scroll).
- * Unknown/missing values (e.g. before the settings.json field lands) fall
+ * Unknown/missing values (e.g. before the settings.yaml field lands) fall
  * back to 'right'. Live via useSetting; persisted by the settings record.
  */
 export type TabPlusAlignment = 'right' | 'after-tabs';
