@@ -112,7 +112,7 @@ export async function fetchReviewThreadState(
   let cursor: string | null = null;
   try {
     for (let page = 0; page < 10; page += 1) {
-      const data = await graphql<Response>(
+      const data: Response = await graphql<Response>(
         `query ($owner: String!, $repo: String!, $number: Int!, $cursor: String) {
           repository(owner: $owner, name: $repo) {
             pullRequest(number: $number) {

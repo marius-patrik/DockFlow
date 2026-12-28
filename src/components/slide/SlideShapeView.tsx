@@ -8,14 +8,6 @@ import {
   wordRangeAt,
 } from '@/lib/slide-editing';
 import { characterCss } from '@/lib/slide-font';
-import {
-  histogramBins,
-  quartiles,
-  SMARTART_PALETTE,
-  slideIcon,
-  smartArtNodes,
-  waterfallSteps,
-} from '@/lib/slide-illustrations';
 import { evaluateSheetCells } from '@/lib/slide-insert';
 import type { SlideShape } from '@/lib/slide-model';
 import {
@@ -39,304 +31,96 @@ const CLIP_PATHS: Record<string, string> = {
 function ChartView({ shape }: { shape: SlideShape }) {
   const chart = shape.chart;
   if (!chart || chart.series.length === 0) return null;
-  const type = chart.chartType;
-  const palette = SMARTART_PALETTE;
-  const first = chart.series[0].values;
-  const label = shape.altText || 'Chart';
-  if (type === 'pie' || type === 'doughnut' || type === 'sunburst') {
-    const rings = type === 'sunburst' ? chart.series : [chart.series[0]];
+  const values = chart.series.flatMap((s) => s.values);
+  const max = Math.max(1, ...values);
+  const palette = ['#2563eb', '#16a34a', '#f59e0b', '#dc2626', '#9333ea', '#0891b2'];
+  if (chart.chartType === 'pie') {
+    const data = chart.series[0].values;
+    const total = Math.max(
+      1,
+      data.reduce((a, b) => a + Math.abs(b), 0),
+    );
+    let angle = -Math.PI / 2;
     return (
-      <svg viewBox="0 0 100 100" className="h-full w-full" role="img" aria-label={label}>
-        {rings.map((series, ring) => {
-          const total = Math.max(
-            1,
-            series.values.reduce((a, b) => a + Math.abs(b), 0),
+      <svg
+        viewBox="0 0 100 100"
+        className="h-full w-full"
+        role="img"
+        aria-label={shape.altText || 'Chart'}
+      >
+        {data.map((value, i) => {
+          const sweep = (Math.abs(value) / total) * Math.PI * 2;
+          const x1 = 50 + 46 * Math.cos(angle);
+          const y1 = 50 + 46 * Math.sin(angle);
+          angle += sweep;
+          const x2 = 50 + 46 * Math.cos(angle);
+          const y2 = 50 + 46 * Math.sin(angle);
+          return (
+            <path
+              // biome-ignore lint/suspicious/noArrayIndexKey: pie slices are positional
+              key={i}
+              d={`M50 50 L${x1} ${y1} A46 46 0 ${sweep > Math.PI ? 1 : 0} 1 ${x2} ${y2} Z`}
+              fill={palette[i % palette.length]}
+            />
           );
-          const outer = 46 - ring * 14;
-          const inner = type === 'pie' ? 0 : Math.max(8, outer - 12);
-          let angle = -Math.PI / 2;
-          return series.values.map((value, i) => {
-            const sweep = (Math.abs(value) / total) * Math.PI * 2;
-            const a0 = angle;
-            angle += sweep;
-            const pt = (r: number, a: number) => `${50 + r * Math.cos(a)} ${50 + r * Math.sin(a)}`;
-            const large = sweep > Math.PI ? 1 : 0;
-            const d =
-              inner === 0
-                ? `M50 50 L${pt(outer, a0)} A${outer} ${outer} 0 ${large} 1 ${pt(outer, angle)} Z`
-                : `M${pt(outer, a0)} A${outer} ${outer} 0 ${large} 1 ${pt(outer, angle)} L${pt(inner, angle)} A${inner} ${inner} 0 ${large} 0 ${pt(inner, a0)} Z`;
-            return (
-              <path
-                // biome-ignore lint/suspicious/noArrayIndexKey: slices are positional
-                key={`${ring}-${i}`}
-                d={d}
-                fill={palette[i % palette.length]}
-              />
-            );
-          });
         })}
       </svg>
     );
   }
   const count = Math.max(chart.categories.length, ...chart.series.map((s) => s.values.length), 1);
-  const all = chart.series.flatMap((s) => s.values);
-  const max = Math.max(1, ...all.map(Math.abs));
-  const y = (v: number) => 54 - (Math.max(0, v) / max) * 48;
-  const x = (i: number) => 8 + (i * 88) / Math.max(1, count - 1);
-  let body: React.ReactNode = null;
-  if (type === 'bar') {
-    body = chart.series.flatMap((series, si) =>
-      series.values.map((value, i) => {
-        const slot = 48 / count;
-        return (
-          <rect
-            key={`${series.name}-${chart.categories[i] ?? series.name}`}
-            x={8}
-            y={6 + i * slot + (si * slot * 0.7) / chart.series.length}
-            width={(Math.max(0, value) / max) * 86}
-            height={(slot * 0.7) / chart.series.length}
-            fill={series.color}
-          />
-        );
-      }),
-    );
-  } else if (type === 'funnel') {
-    const sorted = [...first].sort((a, b) => b - a);
-    body = sorted.map((value, i) => {
-      const w = (Math.max(0, value) / max) * 80;
-      const h = 48 / Math.max(1, sorted.length);
-      return (
-        <rect
-          // biome-ignore lint/suspicious/noArrayIndexKey: funnel stages positional
-          key={i}
-          x={50 - w / 2}
-          y={6 + i * h}
-          width={w}
-          height={h - 1.5}
-          fill={palette[i % palette.length]}
-        />
-      );
-    });
-  } else if (type === 'waterfall') {
-    const steps = waterfallSteps(first);
-    const peak = Math.max(1, ...steps.map((s) => Math.max(s.start, s.end)));
-    body = steps.map((step, i) => {
-      const slot = 90 / count;
-      const top = 54 - (Math.max(step.start, step.end) / peak) * 48;
-      const height = Math.max(1, (Math.abs(step.delta) / peak) * 48);
-      return (
-        <rect
-          // biome-ignore lint/suspicious/noArrayIndexKey: waterfall steps positional
-          key={i}
-          x={7 + i * slot}
-          y={top}
-          width={slot * 0.65}
-          height={height}
-          fill={step.delta >= 0 ? '#16a34a' : '#dc2626'}
-        />
-      );
-    });
-  } else if (type === 'histogram') {
-    const bins = histogramBins(all);
-    const peak = Math.max(1, ...bins.map((b) => b.count));
-    body = bins.map((bin, i) => (
-      <rect
-        key={bin.label}
-        x={8 + i * (88 / bins.length)}
-        y={54 - (bin.count / peak) * 48}
-        width={88 / bins.length - 1}
-        height={(bin.count / peak) * 48}
-        fill={chart.series[0].color}
-      />
-    ));
-  } else if (type === 'treemap') {
-    const total = Math.max(
-      1,
-      first.reduce((a, b) => a + Math.abs(b), 0),
-    );
-    let cursor = 4;
-    body = first.map((value, i) => {
-      const w = (Math.abs(value) / total) * 92;
-      const rect = (
-        <g key={chart.categories[i] ?? i}>
-          <rect
-            x={cursor}
-            y={6}
-            width={Math.max(1, w - 1)}
-            height={46}
-            fill={palette[i % palette.length]}
-          />
-          <text x={cursor + w / 2} y={30} fontSize="4.5" textAnchor="middle" fill="#fff">
-            {chart.categories[i] ?? ''}
-          </text>
-        </g>
-      );
-      cursor += w;
-      return rect;
-    });
-  } else if (type === 'radar') {
-    body = chart.series.map((series) => (
-      <polygon
-        key={series.name}
-        fill={`${series.color}55`}
-        stroke={series.color}
-        strokeWidth="1.2"
-        points={series.values
-          .map((value, i) => {
-            const angle = (i / Math.max(1, series.values.length)) * Math.PI * 2 - Math.PI / 2;
-            const r = (Math.max(0, value) / max) * 24;
-            return `${50 + r * Math.cos(angle)},${31 + r * Math.sin(angle)}`;
-          })
-          .join(' ')}
-      />
-    ));
-  } else if (type === 'scatter') {
-    const xs = chart.series[0].values;
-    const xMax = Math.max(1, ...xs.map(Math.abs));
-    body = chart.series
-      .slice(1)
-      .flatMap((series) =>
-        series.values.map((value, i) => (
-          <circle
-            key={`${series.name}-${chart.categories[i] ?? series.name}`}
-            cx={8 + (Math.max(0, xs[i] ?? i) / xMax) * 86}
-            cy={y(value)}
-            r="1.8"
-            fill={series.color}
-          />
-        )),
-      );
-  } else if (type === 'boxWhisker') {
-    body = chart.series.map((series, si) => {
-      const q = quartiles(series.values);
-      const cx = 20 + si * (60 / Math.max(1, chart.series.length));
-      return (
-        <g key={series.name} stroke={series.color} fill="none">
-          <line x1={cx} y1={y(q.max)} x2={cx} y2={y(q.min)} />
-          <rect
-            x={cx - 6}
-            y={y(q.q3)}
-            width={12}
-            height={Math.max(1, y(q.q1) - y(q.q3))}
-            fill={`${series.color}44`}
-          />
-          <line x1={cx - 6} y1={y(q.median)} x2={cx + 6} y2={y(q.median)} strokeWidth="1.6" />
-        </g>
-      );
-    });
-  } else {
-    // column / line / area / combo / stock / surface / map fallbacks.
-    const bars =
-      type === 'column' || type === 'combo' || type === 'map'
-        ? (type === 'combo' ? [chart.series[0]] : chart.series).flatMap((series, si) =>
+  return (
+    <svg
+      viewBox="0 0 100 62"
+      className="h-full w-full"
+      role="img"
+      aria-label={shape.altText || 'Chart'}
+    >
+      <line x1="6" y1="54" x2="98" y2="54" stroke="#9ca3af" strokeWidth="0.5" />
+      {chart.chartType === 'bar'
+        ? chart.series.flatMap((series, si) =>
             series.values.map((value, i) => {
               const slot = 90 / count;
-              const seriesCount = type === 'combo' ? 1 : chart.series.length;
+              const barW = (slot * 0.7) / chart.series.length;
+              const h = (Math.max(0, value) / max) * 48;
               return (
                 <rect
-                  key={`${series.name}-${chart.categories[i] ?? series.name}`}
-                  x={7 + i * slot + (si * slot * 0.7) / seriesCount}
-                  y={y(value)}
-                  width={(slot * 0.7) / seriesCount}
-                  height={54 - y(value)}
+                  key={`${series.name}-${chart.categories[i] ?? i}`}
+                  x={7 + i * slot + si * barW}
+                  y={54 - h}
+                  width={barW}
+                  height={h}
                   fill={series.color}
                 />
               );
             }),
           )
-        : null;
-    const lines =
-      type === 'column' || type === 'map'
-        ? null
-        : (type === 'combo' ? chart.series.slice(1) : chart.series).map((series) => {
-            const points = series.values.map((value, i) => `${x(i)},${y(value)}`).join(' ');
-            return type === 'area' || type === 'surface' ? (
-              <polygon
-                key={series.name}
-                points={`8,54 ${points} ${x(series.values.length - 1)},54`}
-                fill={`${series.color}66`}
-                stroke={series.color}
-              />
-            ) : (
-              <polyline
-                key={series.name}
-                fill="none"
-                stroke={series.color}
-                strokeWidth="1.6"
-                points={points}
-              />
-            );
-          });
-    body = (
-      <>
-        {bars}
-        {lines}
-      </>
-    );
-  }
-  return (
-    <svg viewBox="0 0 100 62" className="h-full w-full" role="img" aria-label={label}>
-      <line x1="6" y1="54" x2="98" y2="54" stroke="#9ca3af" strokeWidth="0.5" />
-      {body}
-      {chart.categories.map((labelText, i) => (
-        <text key={labelText} x={x(i)} y="60" fontSize="4" textAnchor="middle" fill="#6b7280">
-          {labelText}
+        : chart.series.map((series) => (
+            <polyline
+              key={series.name}
+              fill="none"
+              stroke={series.color}
+              strokeWidth="1.6"
+              points={series.values
+                .map(
+                  (value, i) =>
+                    `${8 + (i * 88) / Math.max(1, count - 1)},${54 - (Math.max(0, value) / max) * 48}`,
+                )
+                .join(' ')}
+            />
+          ))}
+      {chart.categories.map((label, i) => (
+        <text
+          key={label}
+          x={8 + (i * 88) / Math.max(1, count - 1)}
+          y="60"
+          fontSize="4"
+          textAnchor="middle"
+          fill="#6b7280"
+        >
+          {label}
         </text>
       ))}
     </svg>
-  );
-}
-
-function IconView({ shape }: { shape: SlideShape }) {
-  const found = slideIcon(shape.iconId);
-  if (!found) return null;
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="h-full w-full"
-      fill="none"
-      stroke={shape.iconColor}
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      role="img"
-      aria-label={shape.altText || found.title}
-      // biome-ignore lint/security/noDangerouslySetInnerHtml: built-in catalogue markup only
-      dangerouslySetInnerHTML={{ __html: found.path }}
-    />
-  );
-}
-
-function SmartArtView({ shape, fontScale }: { shape: SlideShape; fontScale: number }) {
-  const nodes = smartArtNodes(shape.smartArtLayout, shape.smartArtItems);
-  return (
-    <div className="relative h-full w-full" role="img" aria-label={shape.altText || 'SmartArt'}>
-      {nodes.map((node, i) => (
-        <div
-          // biome-ignore lint/suspicious/noArrayIndexKey: SmartArt nodes positional
-          key={i}
-          className="absolute flex items-center justify-center overflow-hidden text-center text-white"
-          style={{
-            left: `${node.x * 100}%`,
-            top: `${node.y * 100}%`,
-            width: `${node.w * 100}%`,
-            height: `${node.h * 100}%`,
-            background: SMARTART_PALETTE[node.accent % SMARTART_PALETTE.length],
-            borderRadius: node.geometry === 'ellipse' ? '50%' : '10% / 18%',
-            clipPath:
-              node.geometry === 'chevron'
-                ? 'polygon(0 0, 82% 0, 100% 50%, 82% 100%, 0 100%, 14% 50%)'
-                : node.geometry === 'trapezoid'
-                  ? 'polygon(6% 0, 94% 0, 100% 100%, 0 100%)'
-                  : undefined,
-            fontSize: Math.max(9, 15 * fontScale),
-            padding: '2%',
-          }}
-        >
-          {node.text}
-        </div>
-      ))}
-    </div>
   );
 }
 
@@ -360,7 +144,8 @@ function TableView({ shape, accent }: { shape: SlideShape; accent: string }) {
       <tbody>
         {displayRows.map((row, r) => (
           <tr
-            key={row.join('|') || `empty-${table.headerRow}`}
+            // biome-ignore lint/suspicious/noArrayIndexKey: table rows are positional
+            key={r}
             style={
               table.rowHeightsIn[r]
                 ? { height: `${(table.rowHeightsIn[r] / shape.h) * 100}%` }
@@ -419,8 +204,6 @@ export interface SlideShapeViewProps {
   onEditEnd?: () => void;
   highlightQuery?: string;
   spellcheck?: boolean;
-  /** Follow hyperlink/action/zoom (present click, editor Ctrl+click, hover action). */
-  onFollowLink?: (shape: SlideShape) => void;
 }
 
 /** Paragraph-formatted text: per-line list markers/levels, spacing,
@@ -550,131 +333,6 @@ export function SlideShapeView(props: SlideShapeViewProps) {
       )}
       {shape.kind === 'table' && <TableView shape={shape} accent={props.accent} />}
       {shape.kind === 'chart' && <ChartView shape={shape} />}
-      {shape.kind === 'icon' && <IconView shape={shape} />}
-      {shape.kind === 'smartart' && <SmartArtView shape={shape} fontScale={fontScale} />}
-      {(shape.kind === 'video' || shape.kind === 'audio' || shape.kind === 'cameo') && (
-        <div
-          className="flex h-full w-full items-center justify-center overflow-hidden bg-black/85 text-white"
-          style={{
-            borderRadius:
-              shape.kind === 'cameo'
-                ? shape.cameoShape === 'oval' || shape.cameoShape === 'circle'
-                  ? '50%'
-                  : shape.cameoShape === 'rounded'
-                    ? '8%'
-                    : 0
-                : 0,
-            filter:
-              shape.kind === 'cameo' && shape.cameoEffect === 'grayscale'
-                ? 'grayscale(1)'
-                : undefined,
-          }}
-        >
-          {shape.kind === 'cameo' ? (
-            <span style={{ fontSize: 16 * fontScale }}>◉ {shape.text || 'Camera'}</span>
-          ) : !shape.mediaSource ? (
-            <span style={{ fontSize: 16 * fontScale }}>
-              {shape.kind === 'audio' ? '♪' : '▶'} {shape.name || shape.kind}
-            </span>
-          ) : /youtube-nocookie\.com\/embed|player\.vimeo\.com/.test(shape.mediaSource) ? (
-            <iframe
-              src={shape.mediaSource}
-              title={shape.altText || shape.name || 'Video'}
-              className="h-full w-full border-0"
-              allow="accelerometer; autoplay; encrypted-media; picture-in-picture"
-              allowFullScreen
-            />
-          ) : shape.kind === 'audio' ? (
-            // biome-ignore lint/a11y/useMediaCaption: captions track added when VTT present
-            <audio
-              src={shape.mediaSource}
-              controls
-              loop={shape.mediaLoop}
-              muted={shape.mediaMuted}
-              autoPlay={shape.mediaStart === 'automatically'}
-              className="w-full"
-              aria-label={shape.altText || shape.name}
-            >
-              {shape.mediaCaptionsShown && shape.mediaCaptionsVtt && (
-                <track
-                  kind="captions"
-                  label={shape.mediaCaptionLabel}
-                  src={`data:text/vtt;charset=utf-8,${encodeURIComponent(shape.mediaCaptionsVtt)}`}
-                  default
-                />
-              )}
-            </audio>
-          ) : (
-            // biome-ignore lint/a11y/useMediaCaption: captions track added when VTT present
-            <video
-              src={shape.mediaSource}
-              poster={shape.mediaPosterDataUrl}
-              controls
-              loop={shape.mediaLoop}
-              muted={shape.mediaMuted}
-              autoPlay={shape.mediaStart === 'automatically'}
-              className="h-full w-full object-contain"
-              aria-label={shape.altText || shape.name}
-            >
-              {shape.mediaCaptionsShown && shape.mediaCaptionsVtt && (
-                <track
-                  kind="captions"
-                  label={shape.mediaCaptionLabel}
-                  src={`data:text/vtt;charset=utf-8,${encodeURIComponent(shape.mediaCaptionsVtt)}`}
-                  default
-                />
-              )}
-            </video>
-          )}
-        </div>
-      )}
-      {shape.kind === 'ink' && shape.inkPoints.length > 0 && (
-        <svg
-          className="absolute inset-0 h-full w-full overflow-visible"
-          viewBox={`${shape.x} ${shape.y} ${Math.max(shape.w, 0.05)} ${Math.max(shape.h, 0.05)}`}
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          {shape.inkPoints.slice(1).map((pt, i) => {
-            const prev = shape.inkPoints[i];
-            const widthPt =
-              shape.inkTool === 'highlighter'
-                ? shape.inkWidthPt
-                : Math.max(0.25, shape.inkWidthPt * (0.4 + pt.pressure * 1.2));
-            return (
-              <line
-                // biome-ignore lint/suspicious/noArrayIndexKey: stroke segments are positional
-                key={i}
-                x1={prev.x}
-                y1={prev.y}
-                x2={pt.x}
-                y2={pt.y}
-                stroke={shape.lineColor === 'transparent' ? shape.color : shape.lineColor}
-                strokeWidth={widthPt / 72}
-                strokeLinecap="round"
-                strokeDasharray={
-                  shape.dash === 'dash'
-                    ? '0.08 0.05'
-                    : shape.dash === 'dot'
-                      ? '0.01 0.05'
-                      : undefined
-                }
-              />
-            );
-          })}
-          {shape.inkClosed && shape.inkPoints.length > 2 && (
-            <line
-              x1={shape.inkPoints[shape.inkPoints.length - 1].x}
-              y1={shape.inkPoints[shape.inkPoints.length - 1].y}
-              x2={shape.inkPoints[0].x}
-              y2={shape.inkPoints[0].y}
-              stroke={shape.lineColor === 'transparent' ? shape.color : shape.lineColor}
-              strokeWidth={shape.inkWidthPt / 72}
-              strokeLinecap="round"
-            />
-          )}
-        </svg>
-      )}
       {editing && interactive ? (
         <textarea
           className="h-full w-full resize-none bg-transparent outline-none"
@@ -759,12 +417,7 @@ export function SlideShapeView(props: SlideShapeViewProps) {
             });
           }}
         />
-      ) : shape.text &&
-        shape.kind !== 'table' &&
-        shape.kind !== 'chart' &&
-        shape.kind !== 'ink' &&
-        shape.kind !== 'icon' &&
-        shape.kind !== 'smartart' ? (
+      ) : shape.text && shape.kind !== 'table' && shape.kind !== 'chart' ? (
         <div
           className="flex h-full w-full flex-col overflow-hidden whitespace-pre-wrap"
           style={{ justifyContent: justify }}
@@ -856,8 +509,6 @@ export function SlideShapeView(props: SlideShapeViewProps) {
     shape.kind === 'text' ||
     shape.kind === 'table' ||
     shape.kind === 'chart' ||
-    shape.kind === 'icon' ||
-    shape.kind === 'smartart' ||
     shape.kind === 'line'
       ? { background: 'transparent' }
       : fillCss(shape)),
@@ -886,21 +537,407 @@ export function SlideShapeView(props: SlideShapeViewProps) {
       ? shape.locked
         ? 'not-allowed'
         : 'move'
-      : shape.hyperlink || shape.linkKind !== 'none'
+      : shape.hyperlink
         ? 'pointer'
         : undefined,
     ...props.style,
   };
-  const hasLink = Boolean(shape.hyperlink) || shape.linkKind !== 'none';
+  if (!interactive && shape.hyperlink) {
+    return (
+      <a
+        href={shape.hyperlink}
+        target="_blank"
+        rel="noreferrer"
+        className="absolute block"
+        style={style}
+        aria-label={shape.altText || shape.text || shape.name}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {content}
+      </a>
+    );
+  }
   return (
     <div
       className="absolute"
       style={style}
       role="img"
-      aria-label={shape.screenTip || shape.altText || shape.name || shape.kind}
-      data-screen-tip={shape.screenTip || undefined}
+      aria-label={shape.altText || shape.name || shape.kind}
       onPointerDown={interactive ? (e) => props.onPointerDown?.(e, shape, 'move') : undefined}
       onDoubleClick={interactive ? () => props.onDoubleClick?.(shape) : undefined}
+    >
+      {content}
+    </div>
+  );
+}
+  histogramBins,
+  quartiles,
+  SMARTART_PALETTE,
+  slideIcon,
+  smartArtNodes,
+  waterfallSteps,
+} from '@/lib/slide-illustrations';
+  const type = chart.chartType;
+  const palette = SMARTART_PALETTE;
+  const first = chart.series[0].values;
+  const label = shape.altText || 'Chart';
+  if (type === 'pie' || type === 'doughnut' || type === 'sunburst') {
+    const rings = type === 'sunburst' ? chart.series : [chart.series[0]];
+      <svg viewBox="0 0 100 100" className="h-full w-full" role="img" aria-label={label}>
+        {rings.map((series, ring) => {
+          const total = Math.max(
+            1,
+            series.values.reduce((a, b) => a + Math.abs(b), 0),
+          const outer = 46 - ring * 14;
+          const inner = type === 'pie' ? 0 : Math.max(8, outer - 12);
+          let angle = -Math.PI / 2;
+          return series.values.map((value, i) => {
+            const sweep = (Math.abs(value) / total) * Math.PI * 2;
+            const a0 = angle;
+            angle += sweep;
+            const pt = (r: number, a: number) => `${50 + r * Math.cos(a)} ${50 + r * Math.sin(a)}`;
+            const large = sweep > Math.PI ? 1 : 0;
+            const d =
+              inner === 0
+                ? `M50 50 L${pt(outer, a0)} A${outer} ${outer} 0 ${large} 1 ${pt(outer, angle)} Z`
+                : `M${pt(outer, a0)} A${outer} ${outer} 0 ${large} 1 ${pt(outer, angle)} L${pt(inner, angle)} A${inner} ${inner} 0 ${large} 0 ${pt(inner, a0)} Z`;
+            return (
+                // biome-ignore lint/suspicious/noArrayIndexKey: slices are positional
+                key={`${ring}-${i}`}
+                d={d}
+                fill={palette[i % palette.length]}
+          });
+  const all = chart.series.flatMap((s) => s.values);
+  const max = Math.max(1, ...all.map(Math.abs));
+  const y = (v: number) => 54 - (Math.max(0, v) / max) * 48;
+  const x = (i: number) => 8 + (i * 88) / Math.max(1, count - 1);
+  let body: React.ReactNode = null;
+  if (type === 'bar') {
+    body = chart.series.flatMap((series, si) =>
+      series.values.map((value, i) => {
+        const slot = 48 / count;
+          <rect
+            key={`${series.name}-${chart.categories[i] ?? series.name}`}
+            x={8}
+            y={6 + i * slot + (si * slot * 0.7) / chart.series.length}
+            width={(Math.max(0, value) / max) * 86}
+            height={(slot * 0.7) / chart.series.length}
+            fill={series.color}
+      }),
+  } else if (type === 'funnel') {
+    const sorted = [...first].sort((a, b) => b - a);
+    body = sorted.map((value, i) => {
+      const w = (Math.max(0, value) / max) * 80;
+      const h = 48 / Math.max(1, sorted.length);
+      return (
+        <rect
+          // biome-ignore lint/suspicious/noArrayIndexKey: funnel stages positional
+          key={i}
+          x={50 - w / 2}
+          y={6 + i * h}
+          width={w}
+          height={h - 1.5}
+          fill={palette[i % palette.length]}
+      );
+    });
+  } else if (type === 'waterfall') {
+    const steps = waterfallSteps(first);
+    const peak = Math.max(1, ...steps.map((s) => Math.max(s.start, s.end)));
+    body = steps.map((step, i) => {
+      const slot = 90 / count;
+      const top = 54 - (Math.max(step.start, step.end) / peak) * 48;
+      const height = Math.max(1, (Math.abs(step.delta) / peak) * 48);
+      return (
+        <rect
+          // biome-ignore lint/suspicious/noArrayIndexKey: waterfall steps positional
+          key={i}
+          x={7 + i * slot}
+          y={top}
+          width={slot * 0.65}
+          height={height}
+          fill={step.delta >= 0 ? '#16a34a' : '#dc2626'}
+      );
+    });
+  } else if (type === 'histogram') {
+    const bins = histogramBins(all);
+    const peak = Math.max(1, ...bins.map((b) => b.count));
+    body = bins.map((bin, i) => (
+      <rect
+        key={bin.label}
+        x={8 + i * (88 / bins.length)}
+        y={54 - (bin.count / peak) * 48}
+        width={88 / bins.length - 1}
+        height={(bin.count / peak) * 48}
+        fill={chart.series[0].color}
+      />
+    ));
+  } else if (type === 'treemap') {
+      first.reduce((a, b) => a + Math.abs(b), 0),
+    let cursor = 4;
+    body = first.map((value, i) => {
+      const w = (Math.abs(value) / total) * 92;
+      const rect = (
+        <g key={chart.categories[i] ?? i}>
+          <rect
+            x={cursor}
+            y={6}
+            width={Math.max(1, w - 1)}
+            height={46}
+            fill={palette[i % palette.length]}
+          <text x={cursor + w / 2} y={30} fontSize="4.5" textAnchor="middle" fill="#fff">
+            {chart.categories[i] ?? ''}
+          </text>
+        </g>
+      );
+      cursor += w;
+      return rect;
+    });
+  } else if (type === 'radar') {
+    body = chart.series.map((series) => (
+      <polygon
+        key={series.name}
+        fill={`${series.color}55`}
+        stroke={series.color}
+        strokeWidth="1.2"
+        points={series.values
+          .map((value, i) => {
+            const angle = (i / Math.max(1, series.values.length)) * Math.PI * 2 - Math.PI / 2;
+            const r = (Math.max(0, value) / max) * 24;
+            return `${50 + r * Math.cos(angle)},${31 + r * Math.sin(angle)}`;
+          })
+          .join(' ')}
+      />
+    ));
+  } else if (type === 'scatter') {
+    const xs = chart.series[0].values;
+    const xMax = Math.max(1, ...xs.map(Math.abs));
+    body = chart.series
+      .slice(1)
+      .flatMap((series) =>
+        series.values.map((value, i) => (
+          <circle
+            key={`${series.name}-${chart.categories[i] ?? series.name}`}
+            cx={8 + (Math.max(0, xs[i] ?? i) / xMax) * 86}
+            cy={y(value)}
+            r="1.8"
+            fill={series.color}
+        )),
+      );
+  } else if (type === 'boxWhisker') {
+    body = chart.series.map((series, si) => {
+      const q = quartiles(series.values);
+      const cx = 20 + si * (60 / Math.max(1, chart.series.length));
+      return (
+        <g key={series.name} stroke={series.color} fill="none">
+          <line x1={cx} y1={y(q.max)} x2={cx} y2={y(q.min)} />
+          <rect
+            x={cx - 6}
+            y={y(q.q3)}
+            width={12}
+            height={Math.max(1, y(q.q1) - y(q.q3))}
+            fill={`${series.color}44`}
+          <line x1={cx - 6} y1={y(q.median)} x2={cx + 6} y2={y(q.median)} strokeWidth="1.6" />
+        </g>
+      );
+    });
+  } else {
+    // column / line / area / combo / stock / surface / map fallbacks.
+    const bars =
+      type === 'column' || type === 'combo' || type === 'map'
+        ? (type === 'combo' ? [chart.series[0]] : chart.series).flatMap((series, si) =>
+              const seriesCount = type === 'combo' ? 1 : chart.series.length;
+                  key={`${series.name}-${chart.categories[i] ?? series.name}`}
+                  x={7 + i * slot + (si * slot * 0.7) / seriesCount}
+                  y={y(value)}
+                  width={(slot * 0.7) / seriesCount}
+                  height={54 - y(value)}
+        : null;
+    const lines =
+      type === 'column' || type === 'map'
+        ? null
+        : (type === 'combo' ? chart.series.slice(1) : chart.series).map((series) => {
+            const points = series.values.map((value, i) => `${x(i)},${y(value)}`).join(' ');
+            return type === 'area' || type === 'surface' ? (
+              <polygon
+                key={series.name}
+                points={`8,54 ${points} ${x(series.values.length - 1)},54`}
+                fill={`${series.color}66`}
+                stroke={series.color}
+            ) : (
+              <polyline
+                key={series.name}
+                fill="none"
+                stroke={series.color}
+                strokeWidth="1.6"
+                points={points}
+          });
+    body = (
+      <>
+        {bars}
+        {lines}
+      </>
+    <svg viewBox="0 0 100 62" className="h-full w-full" role="img" aria-label={label}>
+      {body}
+      {chart.categories.map((labelText, i) => (
+        <text key={labelText} x={x(i)} y="60" fontSize="4" textAnchor="middle" fill="#6b7280">
+          {labelText}
+function IconView({ shape }: { shape: SlideShape }) {
+  const found = slideIcon(shape.iconId);
+  if (!found) return null;
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={shape.iconColor}
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-label={shape.altText || found.title}
+      // biome-ignore lint/security/noDangerouslySetInnerHtml: built-in catalogue markup only
+      dangerouslySetInnerHTML={{ __html: found.path }}
+    />
+function SmartArtView({ shape, fontScale }: { shape: SlideShape; fontScale: number }) {
+  const nodes = smartArtNodes(shape.smartArtLayout, shape.smartArtItems);
+    <div className="relative h-full w-full" role="img" aria-label={shape.altText || 'SmartArt'}>
+      {nodes.map((node, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: SmartArt nodes positional
+          key={i}
+          className="absolute flex items-center justify-center overflow-hidden text-center text-white"
+            left: `${node.x * 100}%`,
+            top: `${node.y * 100}%`,
+            width: `${node.w * 100}%`,
+            height: `${node.h * 100}%`,
+            background: SMARTART_PALETTE[node.accent % SMARTART_PALETTE.length],
+            borderRadius: node.geometry === 'ellipse' ? '50%' : '10% / 18%',
+            clipPath:
+              node.geometry === 'chevron'
+                ? 'polygon(0 0, 82% 0, 100% 50%, 82% 100%, 0 100%, 14% 50%)'
+                : node.geometry === 'trapezoid'
+                  ? 'polygon(6% 0, 94% 0, 100% 100%, 0 100%)'
+                  : undefined,
+            fontSize: Math.max(9, 15 * fontScale),
+            padding: '2%',
+          {node.text}
+            key={row.join('|') || `empty-${table.headerRow}`}
+  /** Follow hyperlink/action/zoom (present click, editor Ctrl+click, hover action). */
+  onFollowLink?: (shape: SlideShape) => void;
+      {shape.kind === 'icon' && <IconView shape={shape} />}
+      {shape.kind === 'smartart' && <SmartArtView shape={shape} fontScale={fontScale} />}
+      {(shape.kind === 'video' || shape.kind === 'audio' || shape.kind === 'cameo') && (
+          className="flex h-full w-full items-center justify-center overflow-hidden bg-black/85 text-white"
+              shape.kind === 'cameo'
+                ? shape.cameoShape === 'oval' || shape.cameoShape === 'circle'
+                  ? '50%'
+                  : shape.cameoShape === 'rounded'
+                    ? '8%'
+                    : 0
+                : 0,
+            filter:
+              shape.kind === 'cameo' && shape.cameoEffect === 'grayscale'
+                ? 'grayscale(1)'
+                : undefined,
+          {shape.kind === 'cameo' ? (
+            <span style={{ fontSize: 16 * fontScale }}>◉ {shape.text || 'Camera'}</span>
+          ) : !shape.mediaSource ? (
+            <span style={{ fontSize: 16 * fontScale }}>
+              {shape.kind === 'audio' ? '♪' : '▶'} {shape.name || shape.kind}
+            </span>
+          ) : /youtube-nocookie\.com\/embed|player\.vimeo\.com/.test(shape.mediaSource) ? (
+            <iframe
+              src={shape.mediaSource}
+              title={shape.altText || shape.name || 'Video'}
+              className="h-full w-full border-0"
+              allow="accelerometer; autoplay; encrypted-media; picture-in-picture"
+              allowFullScreen
+          ) : shape.kind === 'audio' ? (
+            // biome-ignore lint/a11y/useMediaCaption: captions track added when VTT present
+            <audio
+              src={shape.mediaSource}
+              controls
+              loop={shape.mediaLoop}
+              muted={shape.mediaMuted}
+              autoPlay={shape.mediaStart === 'automatically'}
+              className="w-full"
+              aria-label={shape.altText || shape.name}
+              {shape.mediaCaptionsShown && shape.mediaCaptionsVtt && (
+                <track
+                  kind="captions"
+                  label={shape.mediaCaptionLabel}
+                  src={`data:text/vtt;charset=utf-8,${encodeURIComponent(shape.mediaCaptionsVtt)}`}
+                  default
+              )}
+            </audio>
+          ) : (
+            // biome-ignore lint/a11y/useMediaCaption: captions track added when VTT present
+            <video
+              src={shape.mediaSource}
+              poster={shape.mediaPosterDataUrl}
+              controls
+              loop={shape.mediaLoop}
+              muted={shape.mediaMuted}
+              autoPlay={shape.mediaStart === 'automatically'}
+              className="h-full w-full object-contain"
+              aria-label={shape.altText || shape.name}
+              {shape.mediaCaptionsShown && shape.mediaCaptionsVtt && (
+                <track
+                  kind="captions"
+                  label={shape.mediaCaptionLabel}
+                  src={`data:text/vtt;charset=utf-8,${encodeURIComponent(shape.mediaCaptionsVtt)}`}
+                  default
+              )}
+            </video>
+          )}
+      {shape.kind === 'ink' && shape.inkPoints.length > 0 && (
+        <svg
+          className="absolute inset-0 h-full w-full overflow-visible"
+          viewBox={`${shape.x} ${shape.y} ${Math.max(shape.w, 0.05)} ${Math.max(shape.h, 0.05)}`}
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          {shape.inkPoints.slice(1).map((pt, i) => {
+            const prev = shape.inkPoints[i];
+            const widthPt =
+              shape.inkTool === 'highlighter'
+                ? shape.inkWidthPt
+                : Math.max(0.25, shape.inkWidthPt * (0.4 + pt.pressure * 1.2));
+            return (
+              <line
+                // biome-ignore lint/suspicious/noArrayIndexKey: stroke segments are positional
+                key={i}
+                x1={prev.x}
+                y1={prev.y}
+                x2={pt.x}
+                y2={pt.y}
+                stroke={shape.lineColor === 'transparent' ? shape.color : shape.lineColor}
+                strokeWidth={widthPt / 72}
+                strokeLinecap="round"
+                strokeDasharray={
+                  shape.dash === 'dash'
+                    ? '0.08 0.05'
+                    : shape.dash === 'dot'
+                      ? '0.01 0.05'
+                      : undefined
+                }
+          })}
+          {shape.inkClosed && shape.inkPoints.length > 2 && (
+            <line
+              x1={shape.inkPoints[shape.inkPoints.length - 1].x}
+              y1={shape.inkPoints[shape.inkPoints.length - 1].y}
+              x2={shape.inkPoints[0].x}
+              y2={shape.inkPoints[0].y}
+              stroke={shape.lineColor === 'transparent' ? shape.color : shape.lineColor}
+              strokeWidth={shape.inkWidthPt / 72}
+              strokeLinecap="round"
+          )}
+      ) : shape.text &&
+        shape.kind !== 'table' &&
+        shape.kind !== 'chart' &&
+        shape.kind !== 'ink' &&
+        shape.kind !== 'icon' &&
+        shape.kind !== 'smartart' ? (
+    shape.kind === 'icon' ||
+    shape.kind === 'smartart' ||
+      : shape.hyperlink || shape.linkKind !== 'none'
+  const hasLink = Boolean(shape.hyperlink) || shape.linkKind !== 'none';
+      aria-label={shape.screenTip || shape.altText || shape.name || shape.kind}
+      data-screen-tip={shape.screenTip || undefined}
       onClick={(e) => {
         // Present mode: click follows. Editor: Ctrl/Cmd+click follows.
         if (!hasLink) return;
@@ -919,8 +956,3 @@ export function SlideShapeView(props: SlideShapeViewProps) {
       onMouseEnter={() => {
         if (shape.actionOn === 'hover' && shape.actionKind !== 'none') props.onFollowLink?.(shape);
       }}
-    >
-      {content}
-    </div>
-  );
-}

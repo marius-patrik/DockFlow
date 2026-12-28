@@ -2089,3 +2089,5 @@ export function VideoPanel() {
     </div>
   );
 }
+      const next = addRecentMedia(prior, { target, kind, title, lastOpenedAt: Date.now() });
+              filter: touchBrightness !== 1 ? `brightness(${touchBrightness})` : undefined,

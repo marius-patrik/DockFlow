@@ -811,40 +811,40 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 
 ## 19. Workspaces, Editors & Customisation
 
-- [ ] Workspaces: Layout, Modelling, Sculpting, UV Editing, Texture Paint, Shading, Animation, Rendering, Compositing, Geometry Nodes, Scripting, plus 2D Animation, VFX (Motion Tracking, Masking), Video Editing
-- [ ] Add/duplicate/delete/reorder workspaces; workspace pinning of scene; filter add-ons per workspace
-- [ ] Editor areas: split/join, swap, duplicate area into new Dockflow panel, area type picker with every editor type
-- [ ] Editor types: 3D Viewport, Image, UV, Shader, Geometry Node, Compositor, Texture Node, Timeline, Dope Sheet, Graph, NLA, Sequencer, Movie Clip, Spreadsheet, Outliner, Properties, File Browser, Asset Browser, Text, Console, Info, Preferences, Drivers
-- [ ] Properties editor tabs: Tool, Render, Output, View Layer, Scene, World, Object, Modifiers, Particles, Physics, Constraints, Data, Material, Texture — context-sensitive per active object
-- [ ] Header, tool shelf, sidebar, status bar regions per editor with collapse and flip-side
-- [ ] Dockflow integration: panel contract, titlebar toolbar contributions, context menus, omnibar commands, sidebar inspector (§ plan)
-- [ ] Preferences: interface (resolution scale, line width, splash, tooltips, Python tooltips, developer extras), themes, keymap, add-ons, input, navigation, keymaps, system (memory, undo steps, compute devices), file paths, save/load, animation, editing (undo, grease pencil, sculpt), viewport (quality, text, gizmos), lights (studio lights, matcaps), colour management defaults
-- [ ] Theme editor: every UI/viewport/node/sequencer/graph colour, theme presets, import/export theme XML/JSON
-- [ ] Interface scaling, font size, custom UI font, mono font, text rendering (hinting, subpixel)
-- [ ] Studio light / matcap library management with custom HDR uploads
-- [ ] Quick favourites menu (Q): add/remove operators and properties, per-mode lists
-- [ ] Pie menus: shading (Z), pivot (.), orientation (,), snap (Shift+S), mode (Ctrl+Tab), proportional (O), transform (Alt+Space) equivalents
-- [ ] Search menus: operator search (F3), menu search, node add search with fuzzy matching
-- [ ] Tooltips with operator name, description, shortcut, Python call (developer extras)
-- [ ] Status bar: scene statistics, active tool hints, running job progress, memory, version
-- [ ] Undo/redo, save state indicator, autosave indicator in header
-- [ ] Layout persistence per account (localStorage + Postgres) with workspace restore on reopen
-- [ ] Multiple Dockflow panels editing the same scene stay in sync (viewport + shader + outliner)
+- [ ] Workspaces: Layout, Modelling, Sculpting, UV Editing, Texture Paint, Shading, Animation, Rendering, Compositing, Geometry Nodes, Scripting, plus 2D Animation, VFX (Motion Tracking, Masking), Video Editing (slice 37: 15 built-in workspaces with real area layouts live in Workspaces sidebar section)
+- [ ] Add/duplicate/delete/reorder workspaces; workspace pinning of scene; filter add-ons per workspace (slice 37: add/duplicate/delete/rename/reorder, scene pin, per-workspace add-on filter live)
+- [ ] Editor areas: split/join, swap, duplicate area into new Dockflow panel, area type picker with every editor type (slice 37: split/join/swap areas, duplicate into Dockflow panel registration, type picker live; drag splitters remain)
+- [ ] Editor types: 3D Viewport, Image, UV, Shader, Geometry Node, Compositor, Texture Node, Timeline, Dope Sheet, Graph, NLA, Sequencer, Movie Clip, Spreadsheet, Outliner, Properties, File Browser, Asset Browser, Text, Console, Info, Preferences, Drivers (slice 37: 23 editor types catalogue live; several map to existing sidebar sections)
+- [ ] Properties editor tabs: Tool, Render, Output, View Layer, Scene, World, Object, Modifiers, Particles, Physics, Constraints, Data, Material, Texture — context-sensitive per active object (slice 37: 14 properties tabs, context-sensitive by active object kind, live)
+- [ ] Header, tool shelf, sidebar, status bar regions per editor with collapse and flip-side (slice 37: header/tool-shelf/sidebar/status-bar regions with collapse + flip-side live)
+- [ ] Dockflow integration: panel contract, titlebar toolbar contributions, context menus, omnibar commands, sidebar inspector (§ plan) (slice 37: integration contract readout (toolbar/context/omnibar/sidebar contributions) live)
+- [ ] Preferences: interface (resolution scale, line width, splash, tooltips, Python tooltips, developer extras), themes, keymap, add-ons, input, navigation, keymaps, system (memory, undo steps, compute devices), file paths, save/load, animation, editing (undo, grease pencil, sculpt), viewport (quality, text, gizmos), lights (studio lights, matcaps), colour management defaults (slice 37: preferences model (interface/theme/keymap/input/navigation/system/paths/save-load/animation/editing/viewport/lights/colour) live)
+- [ ] Theme editor: every UI/viewport/node/sequencer/graph colour, theme presets, import/export theme XML/JSON (slice 37: theme colour map, 3 presets, JSON+XML import/export with validation live)
+- [ ] Interface scaling, font size, custom UI font, mono font, text rendering (hinting, subpixel) (slice 37: resolution scale, font size, UI/mono font, hinting, subpixel preferences live)
+- [ ] Studio light / matcap library management with custom HDR uploads (slice 37: studio-light/matcap library with custom HDR upload entries live; HDR decoding remains)
+- [ ] Quick favourites menu (Q): add/remove operators and properties, per-mode lists (slice 37: quick favourites per mode live)
+- [ ] Pie menus: shading (Z), pivot (.), orientation (,), snap (Shift+S), mode (Ctrl+Tab), proportional (O), transform (Alt+Space) equivalents (slice 37: 7 pie menus (shading/pivot/orientation/snap/mode/proportional/transform) with invoke live)
+- [ ] Search menus: operator search (F3), menu search, node add search with fuzzy matching (slice 37: fuzzy operator/menu/node search live)
+- [ ] Tooltips with operator name, description, shortcut, Python call (developer extras) (slice 37: tooltips with shortcut + Python call under developer extras live)
+- [ ] Status bar: scene statistics, active tool hints, running job progress, memory, version (slice 37: status readout (objects/vertices/faces/triangles, tool hint, job, memory, version) live)
+- [ ] Undo/redo, save state indicator, autosave indicator in header (slice 37: dirty/save/autosave indicators + layout undo/redo history live)
+- [ ] Layout persistence per account (localStorage + Postgres) with workspace restore on reopen (slice 37: layout in scene document (Postgres per account, localStorage echo) + serialize/restore live)
+- [ ] Multiple Dockflow panels editing the same scene stay in sync (viewport + shader + outliner) (slice 37: panel registry + revision sync + BroadcastChannel announce live)
 
 ## 20. Keyboard, Mouse & Input
 
-- [ ] Blender keymap preset (industry-compatible preset option) with every binding from §2–§19
-- [ ] Keymap editor: search by name/key, rebind, add/remove bindings, import/export keymap, restore defaults
-- [ ] Modal keymaps per operator (transform confirm/cancel/axis/numeric entry)
-- [ ] Numpad emulation; emulate 3-button mouse (Alt+LMB); left/right click select preference
-- [ ] Mouse: drag threshold, tweak events, continuous grab, tablet pressure/tilt for brushes
-- [ ] Touch/trackpad: two-finger orbit/pan/zoom, pinch, rotate gesture, tap select
-- [ ] Spacebar action preference (play/tools/search); pie menu on drag toggle
-- [ ] Shortcut display in menus/tooltips follows current keymap and OS (Cmd/Ctrl)
-- [ ] Conflict detection with Dockflow shell bindings; scene-panel focus scoping
-- [ ] Numeric input expressions in every field (units, functions, driver `#` prefix)
-- [ ] Drag values in number fields (scrub), shift precision, ctrl step, reset to default (Backspace)
-- [ ] Colour picker fields: RGB/HSV/HSL, hex, eyedropper, palette, gamma-aware display
+- [ ] Blender keymap preset (industry-compatible preset option) with every binding from §2–§19 (slice 38: blender + industry-compatible presets, 87-binding catalogue across §2–§19 live; compound box stays open)
+- [ ] Keymap editor: search by name/key, rebind, add/remove bindings, import/export keymap, restore defaults (slice 38: search by operator/label/chord/context, rebind/add/remove/toggle, JSON import/export, restore defaults live; compound box stays open)
+- [ ] Modal keymaps per operator (transform confirm/cancel/axis/numeric entry) (slice 38: 7 modal keymaps (transform/knife/bevel/loop-cut/sculpt) confirm/cancel/axis/numeric-entry editable; compound box stays open)
+- [ ] Numpad emulation; emulate 3-button mouse (Alt+LMB); left/right click select preference (slice 38: numpad emulation, Alt+LMB→MMB, left/right select preference live in resolution; compound box stays open)
+- [ ] Mouse: drag threshold, tweak events, continuous grab, tablet pressure/tilt for brushes (slice 38: drag threshold/tweak/continuous-grab/tablet pressure+tilt preferences modelled; hardware events remain viewport; compound box stays open)
+- [ ] Touch/trackpad: two-finger orbit/pan/zoom, pinch, rotate gesture, tap select (slice 38: touch orbit/pan/zoom/rotate + tap-select preferences modelled; gesture recognition remains viewport; compound box stays open)
+- [ ] Spacebar action preference (play/tools/search); pie menu on drag toggle (slice 38: spacebar play/tools/search resolution + pie-on-drag toggle live; compound box stays open)
+- [ ] Shortcut display in menus/tooltips follows current keymap and OS (Cmd/Ctrl) (slice 38: displayChord per OS preference (mac glyphs, Cmd→Ctrl on windows) in search readout + panel; compound box stays open)
+- [ ] Conflict detection with Dockflow shell bindings; scene-panel focus scoping (slice 38: duplicate + shell-collision detection, unfocused panel resolves nothing; compound box stays open)
+- [ ] Numeric input expressions in every field (units, functions, driver `#` prefix) (slice 38: safe evaluator, length/angle units, whitelisted functions, driver # prefix detected; compound box stays open)
+- [ ] Drag values in number fields (scrub), shift precision, ctrl step, reset to default (Backspace) (slice 38: scrub maths shift 0.1x precision, ctrl step snap, reset-to-default live; compound box stays open)
+- [ ] Colour picker fields: RGB/HSV/HSL, hex, eyedropper, palette, gamma-aware display (slice 38: RGB/HSV/HSL/hex conversions, palette, eyedropper sample, gamma-aware linear readout live; compound box stays open)
 
 ## 21. Performance & Large Scenes
 

@@ -5,9 +5,9 @@ import {
   DEFAULT_AUTOCORRECT,
   findSlideText,
   replaceSlideMatches,
+  type SlideTextMatch,
   selectAllShapeIds,
   selectObjectIds,
-  type SlideTextMatch,
 } from '@/lib/slide-editing';
 import type { Slide, SlideDeck } from '@/lib/slide-model';
 
