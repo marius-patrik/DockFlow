@@ -51,6 +51,9 @@ name: CI
 
 permissions:
   contents: read
+  # Changes job probes self-hosted runner status to route
+  # Typecheck (ubuntu fallback when the desktop is offline).
+  actions: read
 
 env:
   # Keep in sync with package.json "packageManager".
@@ -75,6 +78,7 @@ jobs:
     outputs:
       docs_only: ${{ steps.classify.outputs.docs_only }}
       behind: ${{ steps.classify.outputs.behind }}
+      typecheck_runner: ${{ steps.classify.outputs.typecheck_runner }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -92,6 +96,8 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          DESKTOP_RUNNER_VAR: ${{ vars.DOCKFLOW_DESKTOP_RUNNER }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
         run: bun scripts/ci-changes.ts
 
   docs:
@@ -381,14 +387,15 @@ jobs:
       needs.changes.outputs.behind != 'true'
     # Desktop runner (Patrik's Windows PC, self-hosted
     # patrik-desktop-dockflow) is opt-in via the repo variable
-    # DOCKFLOW_DESKTOP_RUNNER=true — unset/false keeps ubuntu.
-    # Typecheck only: it is the heaviest named job (~43s) and one
-    # runner serialises, so moving all four named jobs would queue
-    # them behind each other. Fork PRs ALWAYS stay on ubuntu
-    # (head.repo check): untrusted code never runs on the desktop.
-    # Enable the variable only while the runner is online, else
-    # Typecheck queues waiting for it.
-    runs-on: ${{ vars.DOCKFLOW_DESKTOP_RUNNER == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted", "Windows", "X64", "dockflow-desktop"]') || 'ubuntu-24.04' }}
+    # DOCKFLOW_DESKTOP_RUNNER=true. Route is decided live by the
+    # Changes job (scripts/ci-changes.ts typecheckRunner): desktop
+    # only when variable true AND runner online AND head non-fork;
+    # variable false, runner offline, fork, or probe failure all
+    # fall back to ubuntu. (2026-12-28: runs-on pinned at run
+    # creation queued 12 Typechecks on an offline desktop for
+    # hours and flipping the variable did not reroute them.)
+    # Typecheck only: heaviest named job, one runner serialises.
+    runs-on: ${{ fromJSON(needs.changes.outputs.typecheck_runner || '["ubuntu-24.04"]') }}
     timeout-minutes: 15
     steps:
       - name: Check out repository

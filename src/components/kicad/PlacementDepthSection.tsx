@@ -1,7 +1,10 @@
 import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { type Board, FOOTPRINT_LIBRARY, type FootprintInstance } from '@/lib/kicad/board';
 import { type BoardDesignSetup, resolveNetClass } from '@/lib/kicad/board-setup';
 import {
@@ -50,6 +53,8 @@ export function PlacementDepthSection({
   const [fieldValue, setFieldValue] = useState('');
   const [libId, setLibId] = useState('');
   const [groupName, setGroupName] = useState('');
+  const [fieldSubmitted, setFieldSubmitted] = useState(false);
+  const [libSubmitted, setLibSubmitted] = useState(false);
   const primary = board.footprints.find((fp) => fp.uuid === selectedUuids[0]);
   const groups = board.groups ?? [];
   const localNest = useMemo(
@@ -87,6 +92,67 @@ export function PlacementDepthSection({
       courtyardWidth: template.courtyard[0],
       courtyardHeight: template.courtyard[1],
     };
+  };
+  const fieldErrors = fieldSubmitted
+    ? validateRequiredText(
+        [{ fieldId: `${uid}-field-name`, label: t('kicadPlacement.fieldName'), value: fieldName }],
+        t('formFieldRequired'),
+      )
+    : [];
+  const fieldNameError = fieldErrors[0]?.message;
+  const libErrors = libSubmitted
+    ? validateRequiredText(
+        [{ fieldId: `${uid}-lib-id`, label: t('kicadPlacement.libId'), value: libId }],
+        t('formFieldRequired'),
+      )
+    : [];
+  const libIdError = libErrors[0]?.message;
+  const submitAddField = () => {
+    if (!primary || primary.locked) return;
+    setFieldSubmitted(true);
+    const errors = validateRequiredText(
+      [{ fieldId: `${uid}-field-name`, label: t('kicadPlacement.fieldName'), value: fieldName }],
+      t('formFieldRequired'),
+    );
+    const first = firstFormErrorFieldId(errors);
+    if (first) {
+      focusFormField(first);
+      return;
+    }
+    run(() => {
+      const result = setFootprintProperties(board, primary.uuid, {
+        fields: { [fieldName.trim()]: fieldValue },
+      });
+      setFieldName('');
+      setFieldValue('');
+      setFieldSubmitted(false);
+      return result;
+    });
+  };
+  const submitChangeFootprint = () => {
+    if (!primary || primary.locked) return;
+    setLibSubmitted(true);
+    const errors = validateRequiredText(
+      [{ fieldId: `${uid}-lib-id`, label: t('kicadPlacement.libId'), value: libId }],
+      t('formFieldRequired'),
+    );
+    const first = firstFormErrorFieldId(errors);
+    if (first) {
+      focusFormField(first);
+      return;
+    }
+    setLibSubmitted(false);
+    run(() => {
+      const result = swapFootprint(board, primary.uuid, templateFor(libId.trim()));
+      return {
+        board: result.board,
+        note: t('kicadPlacement.swapped', {
+          reference: result.report.reference,
+          libId: result.report.toLibId,
+          kept: result.report.padsKept,
+        }),
+      };
+    });
   };
   const flagToggle = (
     label: string,
@@ -173,44 +239,62 @@ export function PlacementDepthSection({
               </Button>
             </div>
           ))}
+          <FormErrorSummary errors={fieldErrors} />
+          <label htmlFor={`${uid}-field-name`} className="text-xs">
+            {t('kicadPlacement.fieldName')}
+            <RequiredMark />
+          </label>
           <div className="flex gap-1">
             <Input
+              id={`${uid}-field-name`}
               className="h-7 min-w-0 flex-1"
               placeholder={t('kicadPlacement.fieldName')}
+              aria-required
+              aria-invalid={fieldNameError ? true : undefined}
+              aria-describedby={fieldNameError ? `${uid}-field-name-error` : undefined}
               value={fieldName}
               onChange={(event) => setFieldName(event.target.value)}
+              onKeyDown={(event) => event.key === 'Enter' && submitAddField()}
             />
             <Input
               className="h-7 min-w-0 flex-1"
               placeholder={t('kicadPlacement.fieldValue')}
+              aria-label={t('kicadPlacement.fieldValue')}
               value={fieldValue}
               onChange={(event) => setFieldValue(event.target.value)}
+              onKeyDown={(event) => event.key === 'Enter' && submitAddField()}
             />
             <Button
               type="button"
               size="sm"
               variant="ghost"
-              disabled={primary.locked || !fieldName.trim()}
-              onClick={() =>
-                run(() => {
-                  const result = setFootprintProperties(board, primary.uuid, {
-                    fields: { [fieldName.trim()]: fieldValue },
-                  });
-                  setFieldName('');
-                  setFieldValue('');
-                  return result;
-                })
-              }
+              disabled={primary.locked}
+              onClick={submitAddField}
             >
               {t('kicadPlacement.addField')}
             </Button>
           </div>
+          {fieldNameError ? (
+            <p id={`${uid}-field-name-error`} className="text-xs text-destructive">
+              {fieldNameError}
+            </p>
+          ) : null}
+          <FormErrorSummary errors={libErrors} />
+          <label htmlFor={`${uid}-lib-id`} className="text-xs">
+            {t('kicadPlacement.libId')}
+            <RequiredMark />
+          </label>
           <div className="flex gap-1">
             <Input
+              id={`${uid}-lib-id`}
               className="h-7 min-w-0 flex-1"
               placeholder={t('kicadPlacement.libId')}
+              aria-required
+              aria-invalid={libIdError ? true : undefined}
+              aria-describedby={libIdError ? `${uid}-lib-id-error` : undefined}
               value={libId}
               onChange={(event) => setLibId(event.target.value)}
+              onKeyDown={(event) => event.key === 'Enter' && submitChangeFootprint()}
               list={`${uid}-libs`}
             />
             <datalist id={`${uid}-libs`}>
@@ -219,25 +303,18 @@ export function PlacementDepthSection({
               ))}
             </datalist>
           </div>
+          {libIdError ? (
+            <p id={`${uid}-lib-id-error`} className="text-xs text-destructive">
+              {libIdError}
+            </p>
+          ) : null}
           <div className="flex flex-wrap gap-1">
             <Button
               type="button"
               size="sm"
               variant="ghost"
-              disabled={primary.locked || !libId.trim()}
-              onClick={() =>
-                run(() => {
-                  const result = swapFootprint(board, primary.uuid, templateFor(libId.trim()));
-                  return {
-                    board: result.board,
-                    note: t('kicadPlacement.swapped', {
-                      reference: result.report.reference,
-                      libId: result.report.toLibId,
-                      kept: result.report.padsKept,
-                    }),
-                  };
-                })
-              }
+              disabled={primary.locked}
+              onClick={submitChangeFootprint}
             >
               {t('kicadPlacement.changeFootprint')}
             </Button>

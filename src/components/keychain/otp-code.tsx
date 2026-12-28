@@ -80,6 +80,7 @@ export function OtpCodeView({
                 variant="ghost"
                 className="size-6 shrink-0"
                 onClick={() => onAdvance(config.counter + 1)}
+                aria-label={t('keychain.otp.next', { defaultValue: 'Next code' })}
               >
                 <RefreshCw className="size-3.5" />
               </Button>

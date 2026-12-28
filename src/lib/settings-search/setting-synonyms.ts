@@ -74,6 +74,8 @@ export const SETTING_SYNONYMS: Record<string, string> = {
     'glass blur acrylic mica vibrancy wallpaper transparency priehladnost pruhlednost',
   'appearance.reduceTransparency': 'transparency blur glass solid priehladnost pruhlednost',
   'appearance.increaseContrast': 'contrast accessibility viditelnost kontrast',
+  'appearance.colourVisionSafe':
+    'colour vision colorblind colourblind deuteranopia protanopia diff status palette farboslepost barvoslepost',
   'appearance.animateIcons': 'animated icons motion ikony',
   'appearance.tooltipsEnabled': 'tooltips hints hover popisky napoveda',
   'appearance.tooltipDelay': 'tooltip hover delay wait oneskorenie zpozdeni',

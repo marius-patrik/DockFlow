@@ -1,5 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import {
   type AutoCorrectOptions,
   DEFAULT_AUTOCORRECT,
@@ -86,12 +89,47 @@ export function SlideEditingSection(props: SlideEditingSectionProps) {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [newFrom, setNewFrom] = useState('');
   const [newTo, setNewTo] = useState('');
+  const [replacementSubmitted, setReplacementSubmitted] = useState(false);
   const options = useMemo(() => ({ matchCase, wholeWord }), [matchCase, wholeWord]);
   const matches = useMemo(
     () => findSlideText(deck, props.findQuery, options),
     [deck, props.findQuery, options],
   );
   const setPref = (patch: Partial<SlideEditingPrefs>) => props.onPrefs({ ...prefs, ...patch });
+  const replacementEntries = [
+    {
+      fieldId: 'slide-replacement-from',
+      label: t('slide.replaceFrom', { defaultValue: 'Replace' }),
+      value: newFrom,
+    },
+    {
+      fieldId: 'slide-replacement-to',
+      label: t('slide.replaceTo', { defaultValue: 'With' }),
+      value: newTo,
+    },
+  ];
+  const replacementErrors = replacementSubmitted
+    ? validateRequiredText(replacementEntries, t('formFieldRequired'))
+    : [];
+  const newFromError = replacementErrors.find(
+    (e) => e.fieldId === 'slide-replacement-from',
+  )?.message;
+  const newToError = replacementErrors.find((e) => e.fieldId === 'slide-replacement-to')?.message;
+  const submitAddReplacement = () => {
+    setReplacementSubmitted(true);
+    const errors = validateRequiredText(replacementEntries, t('formFieldRequired'));
+    const first = firstFormErrorFieldId(errors);
+    if (first) {
+      focusFormField(first);
+      return;
+    }
+    setPref({
+      replacements: { ...prefs.replacements, [newFrom.trim().toLowerCase()]: newTo },
+    });
+    setNewFrom('');
+    setNewTo('');
+    setReplacementSubmitted(false);
+  };
   const jump = (index: number) => {
     if (matches.length === 0) return;
     const next = ((index % matches.length) + matches.length) % matches.length;
@@ -326,30 +364,57 @@ export function SlideEditingSection(props: SlideEditingSectionProps) {
           onChange={(v) => setPref({ autoFormat: v })}
         />
       </div>
-      <div className="flex gap-1">
-        <input
-          className={inputClass}
-          placeholder={t('slide.replaceFrom', { defaultValue: 'Replace' })}
-          value={newFrom}
-          onChange={(e) => setNewFrom(e.target.value)}
-        />
-        <input
-          className={inputClass}
-          placeholder={t('slide.replaceTo', { defaultValue: 'With' })}
-          value={newTo}
-          onChange={(e) => setNewTo(e.target.value)}
-        />
+      <FormErrorSummary errors={replacementErrors} />
+      <div className="flex items-end gap-1">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <label htmlFor="slide-replacement-from" className="text-xs">
+            {t('slide.replaceFrom', { defaultValue: 'Replace' })}
+            <RequiredMark />
+          </label>
+          <input
+            id="slide-replacement-from"
+            className={inputClass}
+            placeholder={t('slide.replaceFrom', { defaultValue: 'Replace' })}
+            aria-required
+            aria-invalid={newFromError ? true : undefined}
+            aria-describedby={newFromError ? 'slide-replacement-from-error' : undefined}
+            value={newFrom}
+            onChange={(e) => setNewFrom(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && submitAddReplacement()}
+          />
+          {newFromError ? (
+            <p id="slide-replacement-from-error" className="text-xs text-destructive">
+              {newFromError}
+            </p>
+          ) : null}
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <label htmlFor="slide-replacement-to" className="text-xs">
+            {t('slide.replaceTo', { defaultValue: 'With' })}
+            <RequiredMark />
+          </label>
+          <input
+            id="slide-replacement-to"
+            className={inputClass}
+            placeholder={t('slide.replaceTo', { defaultValue: 'With' })}
+            aria-required
+            aria-invalid={newToError ? true : undefined}
+            aria-describedby={newToError ? 'slide-replacement-to-error' : undefined}
+            value={newTo}
+            onChange={(e) => setNewTo(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && submitAddReplacement()}
+          />
+          {newToError ? (
+            <p id="slide-replacement-to-error" className="text-xs text-destructive">
+              {newToError}
+            </p>
+          ) : null}
+        </div>
         <button
           type="button"
           className={buttonClass}
-          disabled={!newFrom.trim() || !newTo}
-          onClick={() => {
-            setPref({
-              replacements: { ...prefs.replacements, [newFrom.trim().toLowerCase()]: newTo },
-            });
-            setNewFrom('');
-            setNewTo('');
-          }}
+          aria-label={t('slide.addReplacement', { defaultValue: 'Add replacement' })}
+          onClick={submitAddReplacement}
         >
           +
         </button>
