@@ -839,6 +839,7 @@ export function withShellElementLocation(
   }
   if (existing && config.regions[region].some((entry) => entry.elementId === elementId)) {
     return withShellRegionVisible(config, region, true);
+  }
   const without = existing ? removeShellInstance(config, existing.instanceId) : config;
   const instance =
     existing ?? createShellInstance(elementId, region, { instanceId: `${elementId}@${region}` });
@@ -853,3 +854,4 @@ export function shellRegionForLocation(value: unknown): ShellRegionId | null {
   if (value === 'header' || value === 'titlebar') return 'titlebar';
   if (value === 'statusbar' || value === 'sidebar') return value;
   return null;
+}

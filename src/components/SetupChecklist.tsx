@@ -249,10 +249,8 @@ export function SetupChecklist({
                       ? 'var(--setup-chip-done-foreground)'
                       : 'var(--setup-chip-foreground)',
                   }}
-                  {done ? <Check size={20} /> : <Icon size={20} animateOnHover />}
-                    className="block truncate font-medium"
                 >
-                  {done ? <Check size={18} /> : <Icon size={18} animateOnHover />}
+                  {done ? <Check size={20} /> : <Icon size={20} animateOnHover />}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span
