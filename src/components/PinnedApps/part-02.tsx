@@ -355,6 +355,7 @@ export function PinnedFloatingDock() {
     <nav
       aria-label="Pinned apps dock"
       data-pinned-surface="dock-floating"
+      data-dock-offset={offset}
       data-rail-overflow={dock.railOverflow}
       data-shell-element="pinned-list"
       data-dock-position={position}

@@ -1,4 +1,4 @@
-import { exactStatus, mid, TOLERANCE } from './probe-status';
+import { exactStatus, mid, pitchStatus, TOLERANCE } from './probe-status';
 import type { ProbeInput, ProbeMeasurement } from './probe-types';
 
 /** Main positioning-box insets vs half the main gap (window-edge sides). */
@@ -124,13 +124,17 @@ export function measurePinned(input: ProbeInput): ProbeMeasurement[] {
                   },
       });
     }
-    // Rail pitch = button + 1x spacing, same as bar icon pitch.
+    // Rail pitch = button + surface gap token. Labelled taskbar
+    // buttons vary in width, so centre pitch uses the mean size.
+    const gap = input.pinned.gap ?? spacing;
     const sorted = [...buttons].sort((a, b) => a.left + a.top - (b.left + b.top));
     for (let i = 0; i + 1 < sorted.length; i++) {
       const a = sorted[i];
       const b = sorted[i + 1];
       const horizontal = Math.abs(mid(a.top, a.bottom) - mid(b.top, b.bottom)) < 2;
-      const size = horizontal ? a.right - a.left : a.bottom - a.top;
+      const size = horizontal
+        ? (a.right - a.left + (b.right - b.left)) / 2
+        : (a.bottom - a.top + (b.bottom - b.top)) / 2;
       const pitch = horizontal
         ? mid(b.left, b.right) - mid(a.left, a.right)
         : mid(b.top, b.bottom) - mid(a.top, a.bottom);
@@ -140,8 +144,8 @@ export function measurePinned(input: ProbeInput): ProbeMeasurement[] {
         kind: 'rail-pitch',
         label: `Pinned pitch: ${a.label} → ${b.label}`,
         value: pitch,
-        expected: size + spacing,
-        status: exactStatus(pitch, size + spacing),
+        expected: size + gap,
+        status: pitchStatus(pitch, size + gap),
         segment: horizontal
           ? {
               x1: mid(a.left, a.right),

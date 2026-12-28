@@ -61,6 +61,7 @@ settings:
       --titlebar-border: "#0831d9"
       --chrome-titlebar-height: 30px
       --titlebar-element-height: 22px
+      --min-target-size: 22px
       --window-title-align: left
       --window-title-font-weight: "700"
       --activitybar-background: linear-gradient(180deg,#245edb 0%,#3f8cf3 9%,#245edb 18%,#245edb 92%,#1941a5 100%)
@@ -182,6 +183,7 @@ settings:
       --titlebar-border: "#0831d9"
       --chrome-titlebar-height: 30px
       --titlebar-element-height: 22px
+      --min-target-size: 22px
       --window-title-align: left
       --window-title-font-weight: "700"
       --activitybar-background: linear-gradient(180deg,#245edb 0%,#3f8cf3 9%,#245edb 18%,#245edb 92%,#1941a5 100%)

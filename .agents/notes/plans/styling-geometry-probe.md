@@ -1,10 +1,10 @@
 # Styling slice: live geometry probe (§X authoring + §Y assertions)
 
-Status: implemented 2026-12-27 (branch `agent/styling-geometry-probe`).
-Checklist: `docs/STYLING-ENGINE.md` §X "Live geometry probe overlay
-(spacing measurements) in edit mode"; §Y geometry assertions and §C
-verify gate are the headless follow-up — this slice builds the shared
-measurement engine both consume.
+Status: implemented; headless per-profile assertions in verify's
+headless section (`scripts/geometry-probe-headless.ts`: every built-in
+profile seeded signed-out plus the signed-in shell, screenshot per
+profile, coverage failures when a named assertion cannot run).
+Checklist: `.agents/notes/STYLING-ENGINE.md` §X/§Y.
 
 ## Why
 
@@ -63,9 +63,5 @@ Off by default; nothing persists (authoring tool, not a preference).
 
 ## Out of scope / follow-up
 
-- Headless geometry assertions in verify (§Y/§C): run the same engine
-  over rects collected by the headless browser per profile. The
-  engine input is plain data precisely so that harness needs no
-  component changes.
 - Panel-interior junctions (tab strip, omnibar internals): add rect
   groups when those surfaces expose stable data attributes.
