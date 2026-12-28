@@ -7,6 +7,7 @@ import { Calculator, Download, FilePlus2, Save, Table2, Trash2, Upload } from 'l
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PanelLoading, SignInRequired } from '@/components/PanelStates';
+import { SheetAuditSection } from '@/components/sheet/sheet-audit-section';
 import { SheetClipboardSection } from '@/components/sheet/sheet-clipboard-section';
 import { SheetDataSection } from '@/components/sheet/sheet-data-section';
 import { SheetFileSection } from '@/components/sheet/sheet-file-section';
@@ -104,6 +105,7 @@ export function SheetPanel() {
   const outlineRef = useRef<Record<string, SheetWorkbook['sheets'][string]['outline']>>({});
   const hyperlinksRef = useRef<Record<string, SheetWorkbook['sheets'][string]['hyperlinks']>>({});
   const pageSetupRef = useRef<Record<string, SheetWorkbook['sheets'][string]['pageSetup']>>({});
+  const showFormulasRef = useRef<Record<string, boolean>>({});
   const rememberExtras = useCallback((workbook: SheetWorkbook) => {
     extrasRef.current = {
       properties: workbook.properties,
@@ -117,6 +119,7 @@ export function SheetPanel() {
       recentSymbols: workbook.recentSymbols,
       theme: workbook.theme,
       customThemes: workbook.customThemes,
+      watches: workbook.watches,
     };
     tablesRef.current = Object.fromEntries(
       Object.values(workbook.sheets).map((sheet) => [sheet.id, sheet.tables ?? []]),
@@ -130,6 +133,9 @@ export function SheetPanel() {
     pageSetupRef.current = Object.fromEntries(
       Object.values(workbook.sheets).map((sheet) => [sheet.id, sheet.pageSetup]),
     );
+    showFormulasRef.current = Object.fromEntries(
+      Object.values(workbook.sheets).map((sheet) => [sheet.id, sheet.showFormulas ?? false]),
+    );
   }, []);
   const withTables = useCallback((workbook: SheetWorkbook): SheetWorkbook => {
     for (const sheet of Object.values(workbook.sheets)) {
@@ -137,6 +143,7 @@ export function SheetPanel() {
       sheet.outline = outlineRef.current[sheet.id] ?? sheet.outline;
       sheet.hyperlinks = hyperlinksRef.current[sheet.id] ?? sheet.hyperlinks ?? [];
       sheet.pageSetup = pageSetupRef.current[sheet.id] ?? sheet.pageSetup;
+      sheet.showFormulas = showFormulasRef.current[sheet.id] ?? sheet.showFormulas ?? false;
     }
     return workbook;
   }, []);
@@ -224,6 +231,13 @@ export function SheetPanel() {
   const deleteCustomThemeMut = useMutation(trpc.sheet.deleteCustomTheme.mutationOptions());
   const exportThemeMut = useMutation(trpc.sheet.exportTheme.mutationOptions());
   const importThemeMut = useMutation(trpc.sheet.importTheme.mutationOptions());
+  const tracePrecedentsMut = useMutation(trpc.sheet.tracePrecedents.mutationOptions());
+  const traceDependentsMut = useMutation(trpc.sheet.traceDependents.mutationOptions());
+  const errorCheckMut = useMutation(trpc.sheet.errorCheck.mutationOptions());
+  const evaluateStepsMut = useMutation(trpc.sheet.evaluateFormulaSteps.mutationOptions());
+  const addWatchMut = useMutation(trpc.sheet.addWatch.mutationOptions());
+  const removeWatchMut = useMutation(trpc.sheet.removeWatch.mutationOptions());
+  const setShowFormulasMut = useMutation(trpc.sheet.setShowFormulas.mutationOptions());
   const unmergeCellsMut = useMutation(trpc.sheet.unmergeCells.mutationOptions());
   const cellStyleFromSelectionMut = useMutation(
     trpc.sheet.cellStyleFromSelection.mutationOptions(),
@@ -697,6 +711,30 @@ export function SheetPanel() {
           deleteTableStyle={async (workbook, styleName) =>
             deleteTableStyleMut.mutateAsync({ workbook, name: styleName })
           }
+          savedWorkbooks={(list.data ?? []).map((row) => ({ id: row.id, name: row.name }))}
+          loadSaved={async (id) => {
+            const row = await queryClient.fetchQuery(trpc.sheet.get.queryOptions({ id }));
+            return row.workbook;
+          }}
+          actions={{
+            applyStyle: async (workbook, range, styleName) =>
+              applyCellStyleMut.mutateAsync({ workbook, range, styleName }),
+            upsert: async (workbook, styleName, format, protection) =>
+              upsertCellStyleMut.mutateAsync({ workbook, name: styleName, format, protection }),
+            duplicate: async (workbook, sourceName, styleName) =>
+              duplicateCellStyleMut.mutateAsync({ workbook, sourceName, name: styleName }),
+            remove: async (workbook, styleName) =>
+              deleteCellStyleMut.mutateAsync({ workbook, name: styleName }),
+            fromSelection: async (workbook, range, styleName, protection) =>
+              cellStyleFromSelectionMut.mutateAsync({
+                workbook,
+                range,
+                name: styleName,
+                protection,
+              }),
+            merge: async (workbook, sourceWorkbook, onConflict) =>
+              mergeCellStylesMut.mutateAsync({ workbook, sourceWorkbook, onConflict }),
+          }}
         />
         <SheetTablesSection
           snapshot={snapshot}
@@ -861,36 +899,28 @@ export function SheetPanel() {
             importThemeMut.mutateAsync({ workbook, dataBase64 })
           }
         />
-        <SheetStylesSection
+        <SheetAuditSection
           snapshot={snapshot}
           apply={(workbook) => {
             loadWorkbook({ ...workbook, name }, workbookId);
             setDirty(true);
           }}
-          savedWorkbooks={(list.data ?? []).map((row) => ({ id: row.id, name: row.name }))}
-          loadSaved={async (id) => {
-            const row = await queryClient.fetchQuery(trpc.sheet.get.queryOptions({ id }));
-            return row.workbook;
+          trace={async (workbook, ref, direction) => {
+            const result =
+              direction === 'precedents'
+                ? await tracePrecedentsMut.mutateAsync({ workbook, ref })
+                : await traceDependentsMut.mutateAsync({ workbook, ref });
+            return {
+              rows: 'precedents' in result ? result.precedents : result.dependents,
+            };
           }}
-          actions={{
-            applyStyle: async (workbook, range, styleName) =>
-              applyCellStyleMut.mutateAsync({ workbook, range, styleName }),
-            upsert: async (workbook, styleName, format, protection) =>
-              upsertCellStyleMut.mutateAsync({ workbook, name: styleName, format, protection }),
-            duplicate: async (workbook, sourceName, styleName) =>
-              duplicateCellStyleMut.mutateAsync({ workbook, sourceName, name: styleName }),
-            remove: async (workbook, styleName) =>
-              deleteCellStyleMut.mutateAsync({ workbook, name: styleName }),
-            fromSelection: async (workbook, range, styleName, protection) =>
-              cellStyleFromSelectionMut.mutateAsync({
-                workbook,
-                range,
-                name: styleName,
-                protection,
-              }),
-            merge: async (workbook, sourceWorkbook, onConflict) =>
-              mergeCellStylesMut.mutateAsync({ workbook, sourceWorkbook, onConflict }),
-          }}
+          errorCheck={async (workbook) => errorCheckMut.mutateAsync({ workbook })}
+          evaluate={async (workbook, ref) => evaluateStepsMut.mutateAsync({ workbook, ref })}
+          addWatch={async (workbook, ref) => addWatchMut.mutateAsync({ workbook, ref })}
+          removeWatch={async (workbook, ref) => removeWatchMut.mutateAsync({ workbook, ref })}
+          setShowFormulas={async (workbook, show) =>
+            setShowFormulasMut.mutateAsync({ workbook, show })
+          }
         />
         <SheetStructureSection
           snapshot={snapshot}

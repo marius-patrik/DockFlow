@@ -398,23 +398,23 @@
 
 ## 10. Review
 
-- [ ] Spelling check (F7): dialog, ignore once/all, add to dictionary, change/change all, AutoCorrect entry
-- [ ] Thesaurus (Shift+F7): synonyms, antonyms, look up, insert
-- [ ] Word count / slide count statistics (words, characters, paragraphs, slides, notes)
-- [ ] Accessibility checker pane: errors/warnings/tips, fix suggestions, keep checker running
-- [ ] Accessibility: alt text editor entry, reading order pane entry, captions check
-- [ ] Smart Lookup / Insights pane (definitions, web search) — or documented omission
-- [ ] Translate: selection / whole presentation, language pair, insert translation
-- [ ] Language: set proofing language for selection, detect language automatically
-- [ ] New Comment, Delete comment, Previous/Next comment navigation
-- [ ] Show Comments pane toggle
-- [ ] Compare: merge/combine another presentation, revisions pane (insertions, deletions, formatting, slide changes), accept/reject change, accept/reject all
-- [ ] End Review (accept all, stop tracking merged changes)
-- [ ] Ink annotations review: hide ink, delete ink
-- [ ] Restrict Editing / block authors (co-authoring presence locks, see §22)
-- [ ] Proofing options entry (grammar, contextual spelling, repeated words)
-- [ ] Editor pane: spelling, grammar, clarity, conciseness, formality suggestions with scores
-- [ ] Check compatibility / inspect document entries (see §1)
+- [ ] Spelling check (F7): dialog, ignore once/all, add to dictionary, change/change all, AutoCorrect entry (slice 20: partial — built-in dictionary + suggestions, ignore/add/change/AutoCorrect built, see .agents/notes/plans/slide-review.md)
+- [ ] Thesaurus (Shift+F7): synonyms, antonyms, look up, insert (slice 20: partial — built-in thesaurus, insert/replace built)
+- [x] Word count / slide count statistics (words, characters, paragraphs, slides, notes) (slice 20)
+- [x] Accessibility checker pane: errors/warnings/tips, fix suggestions, keep checker running (slice 20)
+- [x] Accessibility: alt text editor entry, reading order pane entry, captions check (slice 20)
+- [ ] Smart Lookup / Insights pane (definitions, web search) — or documented omission (slice 20: partial — local glossary definitions + web search entry, no Insights service)
+- [ ] Translate: selection / whole presentation, language pair, insert translation (slice 20: partial — built-in glossary EN/CS/SK/DE/FR/ES, selection/deck/insert built)
+- [x] Language: set proofing language for selection, detect language automatically (slice 20)
+- [x] New Comment, Delete comment, Previous/Next comment navigation (slice 20)
+- [x] Show Comments pane toggle (slice 20)
+- [ ] Compare: merge/combine another presentation, revisions pane (insertions, deletions, formatting, slide changes), accept/reject change, accept/reject all (slice 20: partial — deck-JSON compare + revisions accept/reject built, PPTX via import first)
+- [x] End Review (accept all, stop tracking merged changes) (slice 20)
+- [x] Ink annotations review: hide ink, delete ink (slice 20)
+- [ ] Restrict Editing / block authors (co-authoring presence locks, see §22) (slice 20: partial — deck-level blocked authors, presence locks stay §22)
+- [x] Proofing options entry (grammar, contextual spelling, repeated words) (slice 20)
+- [ ] Editor pane: spelling, grammar, clarity, conciseness, formality suggestions with scores (slice 20: partial — rule-based checks + scores built, no cloud Editor service)
+- [x] Check compatibility / inspect document entries (see §1) (slice 20)
 
 ## 11. View
 

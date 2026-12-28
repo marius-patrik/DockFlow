@@ -2262,6 +2262,7 @@ export function SlidePanel() {
           setBaseUpdatedAt(updatedAt);
           setDirty(false);
         }}
+        onJumpToSlide={(index) => setSlideIndex(index)}
       />
     </div>
   );
