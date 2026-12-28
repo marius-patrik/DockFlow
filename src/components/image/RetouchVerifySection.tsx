@@ -41,8 +41,8 @@ export function RetouchVerifySection({ doc }: { doc: Doc }) {
         {catalogue.data && (
           <div className="text-xs opacity-80">
             {catalogue.data.summary.total} retouch/repair checks ({catalogue.data.summary.handled}{' '}
-            handled, {catalogue.data.summary.partial} partial) — spot healing, patch,
-            content-aware fill, clone stamp, red eye, dodge/burn, sponge, dust.
+            handled, {catalogue.data.summary.partial} partial) — spot healing, patch, content-aware
+            fill, clone stamp, red eye, dodge/burn, sponge, dust.
           </div>
         )}
         <div className={rowCls}>
@@ -100,9 +100,7 @@ export function RetouchVerifySection({ doc }: { doc: Doc }) {
               value={tool}
               onChange={(e) => setTool(e.target.value as PreviewRetouchTool)}
             >
-              {(
-['spot-heal', 'clone', 'dodge', 'burn', 'sponge', 'dust'] as const
-              ).map((entry) => (
+              {(['spot-heal', 'clone', 'dodge', 'burn', 'sponge', 'dust'] as const).map((entry) => (
                 <option key={entry} value={entry}>
                   {entry}
                 </option>
