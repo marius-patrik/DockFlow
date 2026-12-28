@@ -1,3 +1,4 @@
+/* biome-ignore-all lint/complexity/noImportantStyles: explicit accessibility choice must win over inline profile theme vars while on */
 /*
  * Colour-vision-safe diff/status palette (UX §7, TODO row 42).
  *
