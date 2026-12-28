@@ -162,6 +162,7 @@ export function MenubarElement() {
       icon: Save,
       shortcut: bindingLabel('file.save'),
       disabled: true,
+      disabledReason: 'nothing to save in this panel',
       separatorBefore: true,
     },
   ];
@@ -357,6 +358,9 @@ export function MenubarElement() {
       label: 'Help for this panel',
       icon: CircleHelp,
       disabled: !contextualHelpTopic(activePanelId),
+      disabledReason: contextualHelpTopic(activePanelId)
+        ? undefined
+        : 'no help topic for this panel',
       onSelect: () => openHelp('context'),
     },
     {

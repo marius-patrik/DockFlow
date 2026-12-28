@@ -19,6 +19,12 @@ import {
 } from '@/components/ui/menubar';
 import type { ToolbarAction } from '@/lib/toolbar';
 
+/** Disabled items explain themselves beside the label (UX §2). */
+function DisabledReason({ item }: { item: ToolbarAction }) {
+  if (!item.disabled || !item.disabledReason) return null;
+  return <span className="text-muted-foreground text-xs">— {item.disabledReason}</span>;
+}
+
 /** Render registered toolbar actions as TitleBar (Menubar) items. */
 export function ToolbarMenubarItems({ items }: { items: ToolbarAction[] }) {
   return (
@@ -31,6 +37,7 @@ export function ToolbarMenubarItems({ items }: { items: ToolbarAction[] }) {
               <MenubarSubTrigger disabled={item.disabled}>
                 {item.icon ? <item.icon /> : null}
                 {item.label}
+                <DisabledReason item={item} />
               </MenubarSubTrigger>
               <MenubarSubContent className="max-h-[70vh] overflow-y-auto">
                 <ToolbarMenubarItems items={item.submenu} />
@@ -44,6 +51,7 @@ export function ToolbarMenubarItems({ items }: { items: ToolbarAction[] }) {
             >
               {item.icon ? <item.icon /> : null}
               {item.label}
+              <DisabledReason item={item} />
               {item.shortcut ? <MenubarShortcut>{item.shortcut}</MenubarShortcut> : null}
             </MenubarCheckboxItem>
           ) : (
@@ -54,6 +62,7 @@ export function ToolbarMenubarItems({ items }: { items: ToolbarAction[] }) {
             >
               {item.icon ? <item.icon /> : null}
               {item.label}
+              <DisabledReason item={item} />
               {item.shortcut ? <MenubarShortcut>{item.shortcut}</MenubarShortcut> : null}
             </MenubarItem>
           )}
@@ -75,6 +84,7 @@ export function ToolbarDropdownItems({ items }: { items: ToolbarAction[] }) {
               <DropdownMenuSubTrigger disabled={item.disabled}>
                 {item.icon ? <item.icon /> : null}
                 {item.label}
+                <DisabledReason item={item} />
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent className="max-h-[70vh] overflow-y-auto">
                 <ToolbarDropdownItems items={item.submenu} />
@@ -88,6 +98,7 @@ export function ToolbarDropdownItems({ items }: { items: ToolbarAction[] }) {
             >
               {item.icon ? <item.icon /> : null}
               {item.label}
+              <DisabledReason item={item} />
               {item.shortcut ? <DropdownMenuShortcut>{item.shortcut}</DropdownMenuShortcut> : null}
             </DropdownMenuCheckboxItem>
           ) : (
@@ -98,6 +109,7 @@ export function ToolbarDropdownItems({ items }: { items: ToolbarAction[] }) {
             >
               {item.icon ? <item.icon /> : null}
               {item.label}
+              <DisabledReason item={item} />
               {item.shortcut ? <DropdownMenuShortcut>{item.shortcut}</DropdownMenuShortcut> : null}
             </DropdownMenuItem>
           )}

@@ -128,7 +128,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   50 most common intents (test list in verify).
 - [ ] **P0** Menus (File/Edit/View/Window/Help) complete and honest: every
   item works, disabled items explain why in tooltip, shortcuts shown are
-  the live bindings.
+  the live bindings. (TODO row 37: `disabledReason` on ToolbarAction,
+  rendered beside the label in menubar + context menus; pure
+  `menuHonestyIssues` audit names disabled-without-reason,
+  enabled-without-action and duplicate ids, unit tests 2/2; shell
+  globals Save and Help-for-this-panel explain themselves. Remaining:
+  panel contributions carry reasons, audit wired into verify.)
 - [ ] **P1** Search everything from omnibar with scoped chips
   (files/commands/settings/history/tables/conversations) and result
   previews.
@@ -136,6 +141,11 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   panel, file path, branch, database — one click each to navigate.
 - [ ] **P1** Recently used + favourites across panels (files, chats,
   diagrams, tables, sites) in one switcher (`mod+tab`-style hold UI).
+  (MRU hold switcher lists open panels most-recent-first; favourites
+  pin to the top in MRU order, toggled by star button or F while
+  open, persisted — `src/lib/switcher/`, unit-tested. Remaining:
+  closed-entity recents — files/chats/diagrams/tables/sites not
+  currently open as panels.)
 - [x] **P1** Settings discoverability: every setting searchable by synonym
   ("dark", "font size", "dock"), deep-linkable, "changed from default"
   indicator + per-setting reset.

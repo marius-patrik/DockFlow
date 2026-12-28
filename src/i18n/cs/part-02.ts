@@ -457,6 +457,8 @@ export default {
   mruSwitcher: {
     label: 'Přepnout editor',
     unsaved: 'Neuložené změny',
+    favourite: 'Přidat do oblíbených',
+    unfavourite: 'Odebrat z oblíbených',
   },
   pcbCanvas: {
     title: 'Plátno',
