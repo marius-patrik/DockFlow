@@ -407,8 +407,11 @@ Plain PostgreSQL + Drizzle stays (never Supabase).
   (non-owner app role, FORCE, `SET LOCAL app.workspace_id`,
   fail-closed policy, composite FKs since FK checks bypass RLS).
   Until then `user_id` is the tenant key and db-audit enforces it.
-- D2 IDs: UUIDv7 for every new user-visible table; existing serial
+- D2 IDs: UUIDv7 for every new user-visible table via
+  `uuidv7PrimaryKey()` (`src/db/uuidv7.ts`); existing serial
   tables migrate only when touched for another reason (no big-bang).
+  Enforced by `scripts/db-audit.ts` in verify: the 33 legacy serial
+  tables are an allowlist ratchet that only shrinks (issue #305).
 - D3 Nodes: new document-like types register in a `nodes` identity
   table + 1:1 subtype; existing types backfill opportunistically.
   Folders = adjacency list + recursive CTE until measured otherwise.
