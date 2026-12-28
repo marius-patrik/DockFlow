@@ -176,6 +176,7 @@ export function WorkspaceSearchResults({
             label: name,
           })}
           data-highlight-active={active || undefined}
+          data-search-result
           onClick={() => open(result.path, result.line)}
           className={cn(
             'flex w-full min-w-0 flex-col items-start gap-0.5 rounded-md px-2 text-left hover:bg-accent',

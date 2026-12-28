@@ -4,7 +4,9 @@ import path from 'node:path';
 
 const root = path.resolve(import.meta.dir, '../..');
 const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
-const css = read('src/index.css');
+// Registered theme defaults live in the generated sheet (registry →
+// theme-defaults.generated.css); index.css holds derivations + rules.
+const css = read('src/index.css') + read('src/theme-defaults.generated.css');
 
 /** Every `--shadow-<step>: 0 <y>px <blur>px oklch(0 0 0 / <alpha>%)` in file order. */
 function shadowSteps() {

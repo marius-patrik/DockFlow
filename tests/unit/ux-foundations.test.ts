@@ -6,7 +6,9 @@ import { resolveTerminalFont } from '../../src/lib/terminal-profiles/resolve-ter
 const root = path.join(import.meta.dir, '../..');
 const read = (rel: string) => readFileSync(path.join(root, rel), 'utf8');
 const css = read('src/ux-foundations.css');
-const indexCss = read('src/index.css');
+// Registered theme defaults live in the generated sheet (registry →
+// theme-defaults.generated.css); index.css holds derivations + rules.
+const indexCss = read('src/index.css') + read('src/theme-defaults.generated.css');
 const entry = read('src/index.tsx');
 
 describe('UX foundations §§5/6/8/9 (TODO row 42)', () => {

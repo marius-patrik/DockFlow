@@ -2,7 +2,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, FileUp, GitMerge, ListMusic } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { toast } from '@/components/ui/toast';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { PLAYLIST_SORT_FIELDS, type PlaylistSortField } from '@/lib/music-playlist-tools';
 import { useTRPC } from '@/lib/trpc';
 
@@ -52,6 +54,8 @@ export function MusicPlaylistIoView() {
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [mergeIds, setMergeIds] = useState<number[]>([]);
   const [mergeName, setMergeName] = useState('');
+  const [importSubmitted, setImportSubmitted] = useState(false);
+  const [mergeSubmitted, setMergeSubmitted] = useState(false);
 
   const preview = useMutation(trpc.music.previewPlaylistImport.mutationOptions());
   const importFile = useMutation(trpc.music.importPlaylistFile.mutationOptions());
@@ -78,6 +82,82 @@ export function MusicPlaylistIoView() {
     content,
     filename,
     basePath: basePath.trim() || null,
+  };
+  const importErrors = importSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: 'music-playlist-content',
+          label: t('music.playlistContent'),
+          message: content.trim() ? null : t('formFieldRequired'),
+        },
+      ])
+    : [];
+  const mergeErrors = mergeSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: 'music-playlist-merge-pick',
+          label: t('music.playlistMerge'),
+          message: mergeIds.length < 2 ? t('music.playlistMergePickTwo') : null,
+        },
+        {
+          fieldId: 'music-playlist-merge-name',
+          label: t('music.playlistMergeName'),
+          message: mergeName.trim() ? null : t('formFieldRequired'),
+        },
+      ])
+    : [];
+  const requireContent = () => {
+    setImportSubmitted(true);
+    if (content.trim()) return true;
+    focusFormField('music-playlist-content');
+    return false;
+  };
+  const submitPreview = () => {
+    if (requireContent()) preview.mutate(importInput, { onError });
+  };
+  const submitImport = () => {
+    if (!requireContent()) return;
+    importFile.mutate(
+      { ...importInput, name: importName.trim() || null, skipDuplicates },
+      {
+        onError,
+        onSuccess: (data) => {
+          invalidate();
+          setImportSubmitted(false);
+          toast.add({
+            type: 'success',
+            title: t('music.playlistImported', {
+              count: data.created.reduce((sum, item) => sum + item.matchedCount, 0),
+              playlists: data.created.length,
+            }),
+          });
+        },
+      },
+    );
+  };
+  const submitMerge = () => {
+    setMergeSubmitted(true);
+    if (mergeIds.length < 2) {
+      focusFormField('music-playlist-merge-pick');
+      return;
+    }
+    if (!mergeName.trim()) {
+      focusFormField('music-playlist-merge-name');
+      return;
+    }
+    merge.mutate(
+      { ids: mergeIds, name: mergeName.trim(), skipDuplicates },
+      {
+        onError,
+        onSuccess: () => {
+          invalidate();
+          setMergeIds([]);
+          setMergeName('');
+          setMergeSubmitted(false);
+          toast.add({ type: 'success', title: t('music.playlistMerged') });
+        },
+      },
+    );
   };
 
   return (
@@ -113,16 +193,32 @@ export function MusicPlaylistIoView() {
             }}
           />
         </div>
-        <textarea
-          value={content}
-          onChange={(event) => {
-            setContent(event.target.value);
-            setFilename(null);
-          }}
-          placeholder={t('music.playlistPasteHint')}
-          rows={5}
-          className={`${inputClass} w-full font-mono text-xs`}
-        />
+        <label className="flex flex-col gap-1 text-sm" htmlFor="music-playlist-content">
+          <span>
+            {t('music.playlistContent')}
+            <RequiredMark />
+          </span>
+          <textarea
+            id="music-playlist-content"
+            aria-required
+            aria-invalid={importErrors.length ? true : undefined}
+            aria-describedby={importErrors.length ? 'music-playlist-content-error' : undefined}
+            value={content}
+            onChange={(event) => {
+              setContent(event.target.value);
+              setFilename(null);
+            }}
+            placeholder={t('music.playlistPasteHint')}
+            rows={5}
+            className={`${inputClass} w-full font-mono text-xs`}
+          />
+          {importErrors.length ? (
+            <span id="music-playlist-content-error" className="text-destructive">
+              {importErrors[0]?.message}
+            </span>
+          ) : null}
+        </label>
+        <FormErrorSummary errors={importErrors} />
         <div className="flex flex-wrap gap-2">
           <input
             value={importName}
@@ -148,34 +244,17 @@ export function MusicPlaylistIoView() {
         <div className="flex gap-2">
           <button
             type="button"
-            disabled={!content.trim() || preview.isPending}
+            disabled={preview.isPending}
             className="rounded-md border px-2 py-1.5 text-sm disabled:opacity-50"
-            onClick={() => preview.mutate(importInput, { onError })}
+            onClick={submitPreview}
           >
             {t('music.playlistPreview')}
           </button>
           <button
             type="button"
-            disabled={!content.trim() || importFile.isPending}
+            disabled={importFile.isPending}
             className="rounded-md bg-primary px-2 py-1.5 text-sm text-primary-foreground disabled:opacity-50"
-            onClick={() =>
-              importFile.mutate(
-                { ...importInput, name: importName.trim() || null, skipDuplicates },
-                {
-                  onError,
-                  onSuccess: (data) => {
-                    invalidate();
-                    toast.add({
-                      type: 'success',
-                      title: t('music.playlistImported', {
-                        count: data.created.reduce((sum, item) => sum + item.matchedCount, 0),
-                        playlists: data.created.length,
-                      }),
-                    });
-                  },
-                },
-              )
-            }
+            onClick={submitImport}
           >
             {t('music.playlistImportAction')}
           </button>
@@ -358,7 +437,7 @@ export function MusicPlaylistIoView() {
         <h3 className="flex items-center gap-1.5 text-sm font-medium">
           <GitMerge className="size-4" /> {t('music.playlistMerge')}
         </h3>
-        <div className="flex flex-col gap-1">
+        <div id="music-playlist-merge-pick" tabIndex={-1} className="flex flex-col gap-1">
           {allPlaylists.map((playlist) => (
             <label key={playlist.id} className="flex items-center gap-1.5 text-sm">
               <input
@@ -376,31 +455,51 @@ export function MusicPlaylistIoView() {
             </label>
           ))}
         </div>
-        <div className="flex flex-wrap gap-2">
-          <input
-            value={mergeName}
-            onChange={(event) => setMergeName(event.target.value)}
-            placeholder={t('music.playlistMergeName')}
-            className={inputClass}
-          />
+        <FormErrorSummary errors={mergeErrors} />
+        <div className="flex flex-wrap items-end gap-2">
+          <label className="flex flex-col gap-1 text-sm" htmlFor="music-playlist-merge-name">
+            <span>
+              {t('music.playlistMergeName')}
+              <RequiredMark />
+            </span>
+            <input
+              id="music-playlist-merge-name"
+              aria-required
+              aria-invalid={
+                mergeErrors.some((e) => e.fieldId === 'music-playlist-merge-name')
+                  ? true
+                  : undefined
+              }
+              aria-describedby={
+                mergeErrors.some((e) => e.fieldId === 'music-playlist-merge-name')
+                  ? 'music-playlist-merge-name-error'
+                  : undefined
+              }
+              value={mergeName}
+              onChange={(event) => setMergeName(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') submitMerge();
+              }}
+              placeholder={t('music.playlistMergeName')}
+              className={inputClass}
+            />
+            {mergeErrors
+              .filter((e) => e.fieldId === 'music-playlist-merge-name')
+              .map((e) => (
+                <span
+                  key={e.fieldId}
+                  id="music-playlist-merge-name-error"
+                  className="text-destructive"
+                >
+                  {e.message}
+                </span>
+              ))}
+          </label>
           <button
             type="button"
-            disabled={mergeIds.length < 2 || !mergeName.trim() || merge.isPending}
+            disabled={merge.isPending}
             className="rounded-md border px-2 py-1.5 text-sm disabled:opacity-50"
-            onClick={() =>
-              merge.mutate(
-                { ids: mergeIds, name: mergeName.trim(), skipDuplicates },
-                {
-                  onError,
-                  onSuccess: () => {
-                    invalidate();
-                    setMergeIds([]);
-                    setMergeName('');
-                    toast.add({ type: 'success', title: t('music.playlistMerged') });
-                  },
-                },
-              )
-            }
+            onClick={submitMerge}
           >
             {t('music.playlistMergeAction')}
           </button>

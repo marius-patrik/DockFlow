@@ -1,8 +1,8 @@
 import { Gauge } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   effectiveVolume,
   type LoopMode,
@@ -134,13 +134,15 @@ export function VideoPlaybackDepthSection({ positionSec }: { positionSec: number
       </p>
       <div className="flex items-center justify-between gap-2 text-sm">
         {t('video.playbackDepth.masterVolume')}
-        <Input
+        <NumericInput
           className="w-24"
-          type="number"
           min={0}
           max={150}
+          step={1}
+          unit="%"
+          aria-label={t('video.playbackDepth.masterVolume')}
           value={Math.round(prefs.masterVolume * 100)}
-          onChange={(e) => update({ masterVolume: Number(e.target.value) / 100 })}
+          onChange={(percent) => update({ masterVolume: percent / 100 })}
         />
       </div>
       <p className="text-xs text-muted-foreground">
@@ -175,14 +177,15 @@ export function VideoPlaybackDepthSection({ positionSec }: { positionSec: number
       </div>
       <div className="flex items-center justify-between gap-2 text-sm">
         {t('video.playbackDepth.osdDuration')}
-        <Input
+        <NumericInput
           className="w-24"
-          type="number"
           min={500}
           max={10000}
           step={250}
+          unit="ms"
+          aria-label={t('video.playbackDepth.osdDuration')}
           value={prefs.osdDurationMs}
-          onChange={(e) => update({ osdDurationMs: Number(e.target.value) })}
+          onChange={(osdDurationMs) => update({ osdDurationMs })}
         />
       </div>
       {osd.enabled ? (

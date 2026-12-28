@@ -1,6 +1,7 @@
 import { Boxes } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
 import { Input } from '@/components/ui/input';
 import {
   classifyContainer,
@@ -101,13 +102,15 @@ export function VideoContainersSection({ currentPath }: { currentPath: string })
       ))}
       <div className="flex items-center justify-between gap-2 text-sm">
         {t('video.containers.sequenceFps')}
-        <Input
+        <NumericInput
           className="w-24"
-          type="number"
           min={1}
           max={120}
+          step={1}
+          unit="fps"
+          aria-label={t('video.containers.sequenceFps')}
           value={fps}
-          onChange={(e) => setFps(Number(e.target.value))}
+          onChange={setFps}
         />
       </div>
       <Input

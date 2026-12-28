@@ -35,6 +35,9 @@ export const EDITOR_ACTION_COMMANDS: ReadonlyArray<readonly [string, string]> = 
   ['editor.action.showHover', 'Show hover'],
   ['editor.action.marker.next', 'Go to next problem'],
   ['editor.action.marker.prev', 'Go to previous problem'],
+  ['actions.find', 'Find'],
+  ['editor.action.startFindReplaceAction', 'Find and replace'],
+  ['editor.action.toggleWordWrap', 'Toggle word wrap'],
   ['editor.action.gotoLine', 'Go to line'],
   ['editor.action.quickOutline', 'Go to symbol in editor'],
 ];

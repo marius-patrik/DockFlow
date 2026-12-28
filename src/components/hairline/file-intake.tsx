@@ -2,6 +2,9 @@
 
 import { FileText, Lock, RefreshCw, Scissors, Unlock } from 'lucide-react';
 import * as React from 'react';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import type { FormFieldError } from '@/lib/form-errors/form-error-types';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { NumberRoll } from './number-roll';
 import { type ActionStatus, StatusButton } from './status-button';
 import { TextMorph } from './text-morph';
@@ -144,6 +147,7 @@ export function FileIntake({
   const [password, setPassword] = React.useState('');
   const [unlockStatus, setUnlockStatus] = React.useState<ActionStatus>('idle');
   const [actionError, setActionError] = React.useState('');
+  const [formErrors, setFormErrors] = React.useState<FormFieldError[]>([]);
 
   const matrixRef = React.useRef<HTMLDivElement>(null);
   const reticleRef = React.useRef<HTMLSpanElement>(null);
@@ -296,12 +300,23 @@ export function FileIntake({
 
   async function handleUnlock(e: React.FormEvent) {
     e.preventDefault();
-    if (!onUnlock || !password.trim() || unlockStatus === 'pending') return;
+    if (unlockStatus === 'pending') return;
+    const errors = validateRequiredText(
+      [{ fieldId: 'file-intake-password', label: 'Password', value: password }],
+      'This field is required.',
+    );
+    setFormErrors(errors);
+    if (errors.length) {
+      focusFormField(errors[0].fieldId);
+      return;
+    }
+    if (!onUnlock) return;
     setActionError('');
     setUnlockStatus('pending');
     try {
       await onUnlock(password);
       setPassword('');
+      setFormErrors([]);
       setUnlockStatus('success');
     } catch (err) {
       setActionError(
@@ -402,39 +417,60 @@ export function FileIntake({
                   Encrypted · {pages.length} pages
                 </span>
               </div>
-              <form
-                onSubmit={handleUnlock}
-                className="flex flex-col gap-2.5 @[22rem]:flex-row @[22rem]:items-center"
-              >
-                <label htmlFor="file-intake-pw" className="sr-only">
-                  Document password
-                </label>
-                <input
-                  id="file-intake-pw"
-                  type="password"
-                  value={password}
-                  onChange={(e) => {
-                    setPassword(e.target.value);
-                    if (unlockStatus === 'error') setUnlockStatus('idle');
-                  }}
-                  placeholder="Enter password to unlock pages"
-                  className={`h-9 min-w-0 rounded-[10px] border border-border bg-background px-3 text-base @[22rem]:flex-1 @[22rem]:text-[13px] text-foreground placeholder:text-muted-foreground ${INTERACTION_FOCUS}`}
-                />
-                <StatusButton
-                  type="submit"
-                  size="sm"
-                  variant="primary"
-                  status={unlockStatus}
-                  disabled={!password.trim()}
-                  icon={<Unlock aria-hidden="true" className="size-3.5" />}
-                  labels={{
-                    idle: 'Unlock',
-                    pending: 'Unlocking',
-                    success: 'Unlocked',
-                    error: 'Try again',
-                  }}
-                  className="h-9 w-fit shrink-0 px-3.5"
-                />
+              <form onSubmit={handleUnlock} className="flex flex-col gap-2.5">
+                <FormErrorSummary errors={formErrors} />
+                <div className="flex flex-col gap-2.5 @[22rem]:flex-row @[22rem]:items-start">
+                  <div className="min-w-0 @[22rem]:flex-1">
+                    <label
+                      htmlFor="file-intake-password"
+                      className="mb-1 block text-[12px] font-medium text-foreground"
+                    >
+                      Password
+                      <RequiredMark />
+                    </label>
+                    <input
+                      id="file-intake-password"
+                      type="password"
+                      autoComplete="current-password"
+                      aria-required
+                      aria-invalid={formErrors.length ? true : undefined}
+                      aria-describedby={
+                        formErrors.length ? 'file-intake-password-error' : undefined
+                      }
+                      value={password}
+                      onChange={(e) => {
+                        setPassword(e.target.value);
+                        if (e.target.value.trim()) setFormErrors([]);
+                        if (unlockStatus === 'error') setUnlockStatus('idle');
+                      }}
+                      placeholder="Enter password to unlock pages"
+                      className={`h-9 w-full min-w-0 rounded-[10px] border bg-background px-3 text-base @[22rem]:text-[13px] text-foreground placeholder:text-muted-foreground ${formErrors.length ? 'border-red-500/55' : 'border-border'} ${INTERACTION_FOCUS}`}
+                    />
+                    {formErrors.length ? (
+                      <p
+                        id="file-intake-password-error"
+                        className="mt-1 text-[12px] text-red-600 dark:text-red-400"
+                      >
+                        {formErrors[0].message}
+                      </p>
+                    ) : null}
+                  </div>
+                  <StatusButton
+                    type="submit"
+                    size="sm"
+                    variant="primary"
+                    status={unlockStatus}
+                    disabled={unlockStatus === 'pending'}
+                    icon={<Unlock aria-hidden="true" className="size-3.5" />}
+                    labels={{
+                      idle: 'Unlock',
+                      pending: 'Unlocking',
+                      success: 'Unlocked',
+                      error: 'Try again',
+                    }}
+                    className="h-9 w-fit shrink-0 px-3.5 @[22rem]:mt-5"
+                  />
+                </div>
               </form>
             </div>
           ) : (

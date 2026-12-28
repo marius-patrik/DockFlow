@@ -4,7 +4,9 @@ import path from 'node:path';
 
 const root = path.join(import.meta.dir, '../..');
 const css = readFileSync(path.join(root, 'src/forced-colors.css'), 'utf8');
-const indexCss = readFileSync(path.join(root, 'src/index.css'), 'utf8');
+const indexCss =
+  readFileSync(path.join(root, 'src/index.css'), 'utf8') +
+  readFileSync(path.join(root, 'src/theme-defaults.generated.css'), 'utf8');
 const entry = readFileSync(path.join(root, 'src/index.tsx'), 'utf8');
 
 const SYSTEM =
@@ -17,7 +19,7 @@ describe('forced-colors completeness (UX §8)', () => {
     );
   });
 
-  test('every mapped var exists in index.css and maps to a system value', () => {
+  test('every mapped var exists in the theme CSS and maps to a system value', () => {
     const mappings = [...css.matchAll(/^\s+(--[a-z0-9-]+):\s*([^;]+);/gm)];
     expect(mappings.length).toBeGreaterThan(80);
     for (const [, name, value] of mappings) {

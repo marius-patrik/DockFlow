@@ -6,6 +6,14 @@
  * that sets the same var.
  */
 
+/* §6 Pixel-snapped hairline fallback (TODO row 41): one device pixel;
+   installPixelSnapVars restamps --df-hairline on the physical grid at
+   fractional scaling, and the registry's --border-width default
+   consumes it. */
+:root {
+  --df-hairline: 1px;
+}
+
 /* §5 Typography: optical sizing follows the rendered size (SF/Segoe/
    Inter all ship optical axes); tracking tightens as size grows, per
    type-scale step instead of one global value. */
