@@ -127,7 +127,7 @@ search, blobs, audit/outbox, backup, DB tests).
 - [ ] `push` restricted to local dev; production/team flow is generate → review → commit → migrate
 - [ ] Rename safety: `strict: true` prompting + hand-written rename migrations (no drop+add data loss)
 - [ ] Custom SQL migrations for RLS policies, triggers, extensions, `CREATE INDEX CONCURRENTLY`
-- [ ] Separate migrator role (owns tables) vs app role (non-owner, `NOBYPASSRLS`) — today one connection string/role
+- [ ] Separate migrator role (owns tables) vs app role (non-owner, `NOBYPASSRLS`) — slice 1 (2026-12-28): `db.roleHealth` (host-access) classifies live `pg_roles`/`pg_class` facts (superuser/BYPASSRLS/CREATEROLE, owned-table count, migrator/panel presence, migration-vs-app URL user) into separated/partial/unseparated, shown as an adjustable Database-panel strip (EN/CS/SK); role names env-adjustable (`DATABASE_MIGRATOR_ROLE`/`DATABASE_APP_ROLE`/`DATABASE_PANEL_ROLE`); drizzle-kit now runs on `MIGRATION_DATABASE_URL` when set. Remaining to flip: provision the roles in the deployment, transfer table ownership to the migrator, point `DATABASE_URL` at the non-owner app role, verify live
 - [ ] Session advisory lock around the migrator so concurrent deploys don't race
 - [ ] Expand–contract discipline for breaking changes (additive expand → dual-write/backfill → contract), `SET lock_timeout` on DDL
 - [ ] `NOT VALID` + `VALIDATE CONSTRAINT` for FK/CHECK/`SET NOT NULL` without blocking writes
@@ -280,7 +280,7 @@ search, blobs, audit/outbox, backup, DB tests).
 - [ ] `pg_stat_statements` enabled from day one (`shared_preload_libraries`), ranked by total exec time
 - [ ] `log_min_duration_statement` + sampled `auto_explain` for slow-query plans; slow log free of secrets/PII
 - [ ] Metrics/alerts: connections vs max, pool waiters, long transactions, lock waits, dead tuples/autovacuum lag, index usage/bloat, replication lag, WAL archive failures, outbox oldest-pending age, job queue depth/age, storage growth per workspace, cache hit ratio
-- [ ] `application_name` per service/instance; `request_id` propagated into audit/outbox/logs
+- [ ] `application_name` per service/instance; `request_id` propagated into audit/outbox/logs — app pool sets `application_name` (env `DATABASE_APPLICATION_NAME`, default `dockflow-app`, 2026-12-28); migrator/panel names + `request_id` propagation remain
 
 ## 22. Realtime collaboration & MCP/API
 
