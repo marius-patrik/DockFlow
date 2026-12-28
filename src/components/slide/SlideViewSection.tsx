@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ColorPicker } from '@/components/ColorPicker';
 import type { Slide, SlideDeck, SlideShape, SlideViewSettings } from '@/lib/slide-model';
 import {
   addGuide,
@@ -324,11 +325,11 @@ export function SlideViewSection(props: SlideViewSectionProps) {
               props.onReplaceDeck(moveGuide(deck, guide.id, Number(e.target.value) || 0))
             }
           />
-          <input
-            type="color"
+          <ColorPicker
+            compact
             value={guide.color}
-            aria-label={t('slide.viewGuideColour')}
-            onChange={(e) => props.onReplaceDeck(recolourGuide(deck, guide.id, e.target.value))}
+            label={t('slide.viewGuideColour')}
+            onChange={(color) => props.onReplaceDeck(recolourGuide(deck, guide.id, color))}
           />
           <button
             type="button"

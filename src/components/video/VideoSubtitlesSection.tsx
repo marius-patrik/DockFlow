@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Captions, Download, KeyRound, Search, Wand2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -418,19 +419,21 @@ export function VideoSubtitlesSection({
         </div>
         <div className="flex items-center justify-between gap-1">
           Text
-          <input
-            type="color"
+          <ColorPicker
+            compact
             value={style.color}
-            onChange={(e) => onStyle(normalizeSubtitleStyle({ ...style, color: e.target.value }))}
+            label="Subtitle text colour"
+            onChange={(color) => onStyle(normalizeSubtitleStyle({ ...style, color }))}
           />
         </div>
         <div className="flex items-center justify-between gap-1">
           Background
-          <input
-            type="color"
+          <ColorPicker
+            compact
             value={style.backgroundColor}
-            onChange={(e) =>
-              onStyle(normalizeSubtitleStyle({ ...style, backgroundColor: e.target.value }))
+            label="Subtitle background colour"
+            onChange={(backgroundColor) =>
+              onStyle(normalizeSubtitleStyle({ ...style, backgroundColor }))
             }
           />
         </div>

@@ -1,4 +1,5 @@
 import { useId, useMemo, useState } from 'react';
+import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -332,15 +333,15 @@ export function ShaderNodeProperties({
                   />
                 )}
                 {!link && (socket.type === 'color' || socket.type === 'vector') && (
-                  <input
-                    aria-label={`${socket.name} colour`}
-                    type="color"
+                  <ColorPicker
+                    compact
+                    label={`${socket.name} colour`}
                     value={linearToHex((raw as Vec3) ?? [0.8, 0.8, 0.8])}
-                    onChange={(e) =>
+                    onChange={(value) =>
                       onOperator('setInput', {
                         nodeId: selected.id,
                         socket: socket.name,
-                        value: hexToLinear(e.target.value),
+                        value: hexToLinear(value),
                       })
                     }
                   />
@@ -372,13 +373,13 @@ export function ShaderNodeProperties({
                       if (stops) onOperator('setStops', { nodeId: selected.id, stops });
                     }}
                   />
-                  <input
-                    aria-label={`Stop ${index} colour`}
-                    type="color"
+                  <ColorPicker
+                    compact
+                    label={`Stop ${index} colour`}
                     value={linearToHex(stop.color)}
-                    onChange={(e) => {
+                    onChange={(value) => {
                       const stops = selected.stops?.map((s, i) =>
-                        i === index ? { ...s, color: hexToLinear(e.target.value) } : s,
+                        i === index ? { ...s, color: hexToLinear(value) } : s,
                       );
                       if (stops) onOperator('setStops', { nodeId: selected.id, stops });
                     }}
