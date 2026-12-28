@@ -7,9 +7,9 @@ biomeIgnore: 87
 eslintDisable: 4
 paletteColorClasses: 0
 profileIdentityBranches: 0
+maxFileLines: 1141
+filesOver800Lines: 5
+filesOver1200Lines: 0
 shellHardcodedColours: 0
 shellArbitraryPx: 0
 agentsMdLines: 421
-maxFileLines: 2236
-filesOver800Lines: 31
-filesOver1200Lines: 12
