@@ -66,9 +66,10 @@ describe('video performance (§29)', () => {
     ];
     expect(fairQueueOrder(jobs)).toEqual(['a1', 'b1', 'a2', 'a3']);
     expect(cancelJob(jobs, 'a2').action).toBe('removed-queued');
-    expect(cancelJob([{ id: 'a1', accountId: 'a', state: 'running' as const, queuedAtMs: 1 }], 'a1').action).toBe(
-      'flagged-running',
-    );
+    expect(
+      cancelJob([{ id: 'a1', accountId: 'a', state: 'running' as const, queuedAtMs: 1 }], 'a1')
+        .action,
+    ).toBe('flagged-running');
     expect(cancelJob(jobs, 'nope').action).toBe('not-found');
   });
 

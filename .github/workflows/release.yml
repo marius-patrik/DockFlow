@@ -1,0 +1,325 @@
+# Release assets for all platforms, server + client
+# (docs/plans/release-assets.md). Version = commit count, never
+# resets: tag v<count>, bundle version 0.0.<count>.
+# Dispatch from main for a real release, or push a v<count> tag.
+name: Release
+
+"on":
+  workflow_dispatch:
+    inputs:
+      prerelease:
+        description: Mark as prerelease (unsigned builds default to true)
+        type: boolean
+        default: true
+      draft:
+        description: Create as draft
+        type: boolean
+        default: false
+  push:
+    tags:
+      - "v[0-9]+"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  BUN_VERSION: 1.4.4 # keep in sync with package.json "packageManager"
+
+jobs:
+  version:
+    name: Version (commit count)
+    runs-on: ubuntu-24.04
+    outputs:
+      count: ${{ steps.version.outputs.count }}
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+      sha: ${{ steps.version.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # commit count needs full history
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - id: version
+        run: |
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            bun scripts/release-version.ts --github-output --check-tag "${{ github.ref_name }}"
+          else
+            bun scripts/release-version.ts --github-output
+          fi
+
+  server:
+    name: Server ${{ matrix.label }}
+    needs: version
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: linux-x64
+            runner: ubuntu-24.04
+            web: true
+          - label: linux-arm64
+            runner: ubuntu-24.04-arm
+          - label: macos-arm64
+            runner: macos-14
+          - label: macos-x64
+            runner: macos-15-intel
+          - label: windows-x64
+            runner: windows-2025
+          - label: windows-arm64
+            runner: windows-11-arm
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-${{ runner.arch }}-bun-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-bun-
+      - run: bun install --frozen-lockfile
+      - name: Stamp version 0.0.<count>
+        run: bun scripts/release-version.ts --stamp
+      - name: Build web client
+        run: bun run build
+      - name: Bundle server + stage Bun runtime
+        shell: bash
+        run: |
+          mkdir -p release-staging
+          # Native/binary packages stay external and ship as sidecars
+          # (scripts/package-server.ts). A compiled executable cannot
+          # resolve externals at runtime, so the archive ships the
+          # platform Bun binary + server.js bundle + sidecar closure.
+          bun build src/server/index.ts --target=bun \
+            --external @parcel/watcher \
+            --external sharp \
+            --external dugite \
+            --external @vscode/ripgrep \
+            --external embedded-postgres \
+            --external clipper2-wasm \
+            --external harfbuzzjs \
+            --external @napi-rs/canvas \
+            --outfile release-staging/server.js
+          cp "$(command -v bun)" release-staging/bun-binary
+      - name: Package server archive
+        shell: bash
+        run: |
+          bun scripts/package-server.ts \
+            --server-js release-staging/server.js \
+            --bun-binary release-staging/bun-binary \
+            --name "dockflow-server-${{ needs.version.outputs.tag }}-${{ matrix.label }}" \
+            --out-dir release-assets
+      - name: Package web client
+        if: matrix.web
+        shell: bash
+        run: |
+          tar -czf "release-assets/dockflow-web-${{ needs.version.outputs.tag }}.tar.gz" -C dist .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dockflow-server-${{ matrix.label }}
+          path: release-assets/*
+          if-no-files-found: error
+
+  client:
+    name: Client ${{ matrix.label }}
+    needs: version
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: macos-arm64
+            runner: macos-14
+            target: aarch64-apple-darwin
+            bundles: dmg,app
+          - label: macos-x64
+            runner: macos-15-intel
+            target: x86_64-apple-darwin
+            bundles: dmg,app
+          - label: windows-x64
+            runner: windows-2025
+            target: x86_64-pc-windows-msvc
+            bundles: nsis,msi
+          - label: windows-arm64
+            runner: windows-11-arm
+            target: aarch64-pc-windows-msvc
+            bundles: nsis,msi
+          - label: linux-x64
+            runner: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+            bundles: deb,rpm,appimage
+          - label: linux-arm64
+            runner: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            bundles: deb,rpm,appimage
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-${{ runner.arch }}-bun-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-bun-
+      - name: Install Linux Tauri system dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev \
+            libayatana-appindicator3-dev librsvg2-dev libssl-dev \
+            patchelf file xdg-utils
+      - name: Install Rust stable + target
+        shell: bash
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add ${{ matrix.target }}
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            src-tauri/target
+          key: ${{ runner.os }}-${{ matrix.target }}-cargo-${{ hashFiles('src-tauri/Cargo.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ matrix.target }}-cargo-
+      - run: bun install --frozen-lockfile
+      - name: Stamp version 0.0.<count>
+        run: bun scripts/release-version.ts --stamp
+      # Signing is opt-in via secrets; absent secrets = unsigned build
+      # (honest gaps in docs/plans/release-assets.md).
+      - name: Import Apple signing certificate (when configured)
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+        run: |
+          if [ -z "$APPLE_CERTIFICATE" ]; then
+            echo "No APPLE_CERTIFICATE secret: building unsigned (Gatekeeper will warn)."
+            exit 0
+          fi
+          keychain="$RUNNER_TEMP/dockflow-signing.keychain-db"
+          keychain_password="$(openssl rand -hex 16)"
+          echo "$APPLE_CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
+          security create-keychain -p "$keychain_password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$keychain_password" "$keychain"
+          security import "$RUNNER_TEMP/certificate.p12" -P "$APPLE_CERTIFICATE_PASSWORD" \
+            -A -t cert -f pkcs12 -k "$keychain"
+          security list-keychain -d user -s "$keychain"
+          security set-key-partition-list -S apple-tool:,apple: -k "$keychain_password" "$keychain"
+      - name: Import Windows signing certificate (when configured)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: |
+          if (-not $env:WINDOWS_CERTIFICATE) {
+            Write-Host "No WINDOWS_CERTIFICATE secret: building unsigned (SmartScreen will warn)."
+            exit 0
+          }
+          $pfx = Join-Path $env:RUNNER_TEMP "certificate.pfx"
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE))
+          $password = ConvertTo-SecureString $env:WINDOWS_CERTIFICATE_PASSWORD -AsPlainText -Force
+          $cert = Import-PfxCertificate -FilePath $pfx -CertStoreLocation Cert:\CurrentUser\My -Password $password
+          "WINDOWS_CERTIFICATE_THUMBPRINT=$($cert.Thumbprint)" >> $env:GITHUB_ENV
+      - name: Build Tauri client
+        shell: bash
+        env:
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          config_args=()
+          if [ -n "${WINDOWS_CERTIFICATE_THUMBPRINT:-}" ]; then
+            config_args=(--config "{\"bundle\":{\"windows\":{\"certificateThumbprint\":\"$WINDOWS_CERTIFICATE_THUMBPRINT\",\"digestAlgorithm\":\"sha256\"}}}")
+          fi
+          bun run tauri build --target ${{ matrix.target }} \
+            --bundles ${{ matrix.bundles }} "${config_args[@]}"
+      - name: Collect client assets
+        shell: bash
+        run: |
+          bun scripts/collect-client-assets.ts \
+            --bundle-dir "src-tauri/target/${{ matrix.target }}/release/bundle" \
+            --name-prefix "dockflow-client-${{ needs.version.outputs.tag }}-${{ matrix.label }}" \
+            --out-dir release-assets
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dockflow-client-${{ matrix.label }}
+          path: release-assets/*
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: [version, server, client]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+      PRERELEASE: ${{ github.event_name == 'workflow_dispatch' && inputs.prerelease || true }}
+      DRAFT: ${{ github.event_name == 'workflow_dispatch' && inputs.draft || false }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+          fetch-depth: 0 # release notes walk history since previous tag
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dockflow-*
+          path: release-assets
+          merge-multiple: true
+      - name: Checksums
+        run: bun scripts/release-checksums.ts release-assets
+      - name: Release notes
+        run: |
+          bun scripts/release-notes.ts --tag "$TAG" \
+            --assets-dir release-assets --out release-notes.md
+          cat release-notes.md
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: release-assets/*
+      - name: Publish GitHub release
+        shell: bash
+        run: |
+          set -euo pipefail
+          flags=()
+          if [ "$PRERELEASE" = "true" ]; then flags+=(--prerelease); fi
+          if [ "$DRAFT" = "true" ]; then flags+=(--draft); fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/* --clobber
+            gh release edit "$TAG" --notes-file release-notes.md "${flags[@]}"
+          else
+            gh release create "$TAG" release-assets/* \
+              --title "Dockflow $TAG" \
+              --notes-file release-notes.md \
+              --target "${{ needs.version.outputs.sha }}" \
+              "${flags[@]}"
+          fi
+          gh release view "$TAG" --json url --jq .url
