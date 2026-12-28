@@ -158,6 +158,38 @@ Priority tracks, ahead of Active.
       land the rest serially)
 - [ ] **10** Strict exact-optional slice 8 (slice 7 landed:
       347 diagnostics, zero TS2375/TS2379, baseline 395 → 347)
+- [ ] **2a** Remote tab: full in-app Tailscale client managed in Dockflow,
+      merged with SSH host management (`agent/remote-tailscale`) —
+      per-account node, login/auth-key, Serve HTTPS, peers/ping/exit
+      node/routes/DNS, peer → SSH host, share link + QR
+- [ ] **2b** Desktop tiling + floating windows, both first-class
+      (`agent/desktop-tiling`) — layouts, snap, keyboard move/resize/
+      swap, minimize/maximize/fullscreen, alt-tab, overview,
+      workspaces, tile↔float preserving geometry
+- [ ] **2c** Zed theme/profile (`agent/zed-profile`) — Zed One Dark/Light
+      exact hex as layer data, Zed theme JSON import
+- [ ] **2d** Styling next slice (`agent/styling-rail-overflow-menu` built;
+      zoom-level built merge-pending)
+- [ ] **2e** UX phase 54 (53 built merge-pending `agent/ux-phase53`; 49–51 built merge-pending, 52 merged)
+- [ ] **2f** Code-quality next split (github-wiki built merge-pending)
+- [ ] **2g** Autonomy next slice (`docs/plans/autonomy.md`)
+- [ ] **2h** Integration verify 5 (`agent/integration-verify-5`)
+- [ ] **2i** Merge-backlog lander (land unmerged branches serially)
+- [ ] **2j** Strict exact-optional slice 8 (slice 7 built: 347 diagnostics,
+      zero TS2375/TS2379, baseline 395 → 347)
+- [ ] **2k** Repository 39 — orgs i18n, last deep surface (170/6)
+- [ ] **2l** Document §6 Layout (`agent/document-layout`; §5 Design built)
+- [ ] **2m** Vector 24 (slice 23 built: 377/337, stroke completion)
+- [ ] **2n** 3D 27 (`agent/blender-parity-slice27`; 25+26 built stacked)
+- [ ] **2o** CAD 24 (21 collaboration + 22 import + 23 export built stacked:
+      420/298 on stack)
+- [ ] **2p** PCB 32 (slice 31 built: 361/170, board sync)
+- [ ] **2q** Music 32 (slice 31 built: 262/226, queue context)
+- [ ] **2r** Video 24 (`agent/video-parity-slice24`; 23 built: 242/232)
+- [ ] **2s** Image 25 — §40 Print & Prepress (merging)
+- [ ] **2t** VS Code next7 (`agent/vscode-next7`; next5/next6 built)
+- [ ] **2u** Sheet 5 (slice 4 built: 23/831, rules UI)
+- [ ] **2v** Slide 5 (slice 4 built: 31/565, File/backstage)
 
 ## ✨ Active
 
@@ -192,8 +224,15 @@ order.
 - [ ] **20** Music 34 (31–33 built stacked: 281/207, free sources
       live-verified)
 - [ ] **21** Video 32 (29+30+31 merged: 306/168, home/storage + menus + effects)
+- [ ] **21** Video 40 (39 built stacked: 378/96, §4 audio codecs & tracks)
 - [ ] **22** Image 31 (30 built stacked, §45 selection & masking,
       368 image tools; compound boxes 0/652 by convention)
+- [ ] **20** Music 43 (42 built stacked: 347/141, radio depth)
+- [ ] **21** Video 29 (25–28 merged: 289/185, privacy/performance/hard-limits/server-pipeline)
+- [ ] **22** Image 28 (27 merged, §42 interactive surfaces,
+      351 image tools; compound boxes 0/616 by convention)
+- [ ] **22** Image 38 (37 built stacked, §52 history/undo/snapshots,
+      403 image tools; compound boxes 0/736 by convention)
 - [ ] **23** VS Code next9 (next7+next8 built stacked: 272/379,
       colour keys + commands batch 2)
 - [ ] **24** Sheet 12 (slice 11 built: 112/742, Home formatting)
@@ -229,6 +268,9 @@ merge.
 - [ ] **33** Image 0/652 — compound boxes unchecked by convention,
       slices 1–30 built; deepen partials (live glyph shaping,
       presence transport, learned matting), flip compound clauses
+- [ ] **33** Image 0/736 — compound boxes unchecked by convention,
+      slices 1–37 built; deepen partials (live glyph shaping,
+      presence transport, learned matting, blend-if wiring), flip clauses
 - [ ] **34** 3D Model 0/715 — same convention, slices 1–31 built/merged;
       curve/volume nodes, simulation/repeat zones, image scopes
 - [ ] **35** Document 162/627 merged (192/599 on stack) — §8
@@ -244,6 +286,7 @@ merge.
       residency, catalogue/acquisition, shell-level playback
       surviving panel close
 - [ ] **40** Video 306/168 — §32 and-more, §35 encoding matrix; OpenSubtitles key
+- [ ] **40** Video 378/96 — §1 open sources / §32 remainder (AI subs, clip editor) next, §2 image-sequence/archive + §3 HDR-metadata/MVC/alpha + §4 seamless-switch/external-audio transports; OpenSubtitles key
 - [ ] **41** PCB 400/131 — placement/routing
       remainder, canvas/navigation
 - [ ] **42** UX 27/185 boxes (`docs/UX-IMPROVEMENTS.md`; phases

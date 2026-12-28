@@ -439,6 +439,10 @@ function ExplorerSections({
   timeline: boolean;
 }) {
   const { t } = useTranslation();
+  // The sidebar view header above already says Explorer; the stacked
+  // tree section is the workspace folder (VS Code shows the folder
+  // name here), never a second Explorer header.
+  const workspaceLabel = useAppStore((state) => state.activeRepo.label);
   return (
     <div className="flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden">
       {openEditors ? (
@@ -446,7 +450,7 @@ function ExplorerSections({
           <OpenEditorsView />
         </StackedSection>
       ) : null}
-      <StackedSection title={t('files', { defaultValue: 'Explorer' })} grow>
+      <StackedSection title={workspaceLabel} grow>
         <FileTree density="compact" />
       </StackedSection>
       {outline ? (

@@ -5740,6 +5740,48 @@ Older entries: `docs/maintenance-log-archive.md`.
   on dev, D1-D8 decisions pending); TODO 88. No migration yet.
 
 - 2026-12-27 shell compact polish: sidebar auto-collapse threshold sidebarWidth+780 (was +640) so narrow windows get the icon rail instead of clipped labels/cramped welcome; sidebar menu rows 28px/13px with explicit 16px account-stack icons; welcome/profile/checklist denser, shortcut watermark hidden on short windows; status bar overflow-hidden and sheds clock/health/active-panel/git segments at narrow widths.
+- 2026-12-27: Music slice 38 dynamic mixes: pure engine
+  (`music-dynamic-mixes.ts`) — daily/weekly day/week-seeded affinity,
+  on-repeat, repeat-rewind, discover (unplayed + external candidates),
+  release radar (followed), blend (two taste profiles, fair
+  alternation), time capsule/decade, mood from audio features,
+  smart shuffle seed; `music.dynamicMix*`/`tasteProfile`/
+  `saveDynamicMix` auto-MCP, Mixes section, EN/CS/SK.
+  8 boxes flipped (322/166).
+
+- 2026-12-27: Music slice 39 library sources & ingestion: pure `music-library-sources` engine (10-kind catalogue, junk-tolerant source records with credentials never retained, ingest classification, incremental/full manifest scan diff, watch-event debounce coalescing, scan progress/ETA, chunked resumable-upload plan, Subsonic/Jellyfin/WebDAV/S3/SMB config validation with endpoints + redaction, viewer/player/editor share access + isolation), `music.librarySourceCatalogue/classifyIngest/planLibraryScan/watchPlan/scanProgress/uploadPlan/validateRemoteSource/libraryShareAccess` auto-MCP, Music → Sources sidebar section with drag-and-drop import; unit 9/9, smoke ok; 8 parity boxes flipped (330 checked / 158 open). Live remote mirror/watcher/chunk transport remain stated partials.
+
+- 2026-12-27: Music slice 40 lyrics depth: pure `music-lyrics-depth` engine (A2 enhanced word-tag LRC parse with metadata/offset, karaoke active-word progress, USLT/SYLT/LYRICS/©lyr embedded extraction, sidecar `.lrc` naming/validation, translation alignment with coverage, Cyrillic/Greek romanisation + script detection with CJK honesty, availability badge, snippet card, LRC serialise + tag/sidecar save plan), `music.parseLyrics/embeddedLyrics/sidecarLyrics/alignLyricsTranslation/romaniseLyrics/lyricsAvailability/shareLyricSnippet/planLyricsSave` auto-MCP, Music → Lyrics sidebar section, EN/CS/SK; unit 9/9, smoke ok; 8 parity boxes flipped (338 checked / 150 open). Vocal reduction/stem separation and mini-player lyrics remain open.
+- 2026-12-27: Music slice 41 podcast depth: pure `music-podcast-depth` engine (Podcasting 2.0 chapters, SRT/VTT/JSON transcripts + folded search, retention/auto-download plans with reasons, episode queue, speech parameters, audiobook plan), 8 `music.*` auto-MCP procedures, Podcasts depth section EN/CS/SK; unit 6/6, smoke ok; 5 parity boxes flipped (343 checked / 145 open). Auto-download/retention transport remains open.
+
+- 2026-12-27 music slice 42: radio depth — seeded song/artist/genre/mood radio (artist spacing, endless refill), ICY artwork lookup, recording-plan validation; parity 347/141.
+- 2026-12-28: Image slice 36 retouching & repair verification (§51):
+  spot healing proximity/create-texture/content-aware scoring,
+  healing diffusion + aligned source, patch transparent/adaptation,
+  content-aware move/fill candidates, clone stamp transform/sample
+  modes/overlay, red eye, blur/sharpen/smudge, dodge/burn
+  protect-tones + airbrush, sponge vibrance, dust/despeckle/reduce
+  noise, sampling/output targets + remove-after-stroke state;
+  `image.retouch*` auto-MCP (398 image tools), Retouching & repair
+  verification panel section (EN/CS/SK strings), probes 12/12, unit
+  tests 12/12. Compound boxes 0/724.
+- 2026-12-28: Image slice 37 history, undo & snapshots verification
+  (§52): pure generic history machine (labelled stacks, clamped jump,
+  toggle vs step, cap eviction, non-linear branch, visibility toggle,
+  snapshot kinds/rename/delete/restore, auto-first/snapshot-on-save,
+  new document/duplicate state, history + art-history brush source,
+  purge reclaim estimate, edit log, persistence + legacy
+  normalisation); `image.history*` auto-MCP (403 image tools),
+  History, undo & snapshots verification panel section (EN/CS/SK
+  strings), probes 12/12, unit tests 14/14. Compound boxes 0/736.
+- 2026-12-27: UX phase 51 form-error adoption wave 9 (docs/plans/ux-phase51.md): Code untitled Save as, Diagram rename and Image preset create group gain required markers, inline + summary errors and focus-to-first-error; Enter and button share one submit, no silent disabled/no-op. Also split fused imports in EditorPanel/FlowPanel and the fused form-adoption test file. Unit tests form-adoption 15/15.
+- Code quality: `src/server/github.ts` (2277 → 11) split into
+  `src/server/github/` (client/run-github/inputs/mappers + 9 procedure
+  groups in original order, 61 procedures identical); migration barrel,
+  importers untouched. Helper unit tests 4/4, github-smoke 64/64.
+- 2026-12-27 code-quality: `src/server/github-wiki.ts` (547) split one function per file into `src/server/github-wiki/` (17 files, migration barrel, procedure names/order identical 6, helpers renamed descriptively); new unit tests 4/4, github-smoke wiki wiring updated to split files.
+- 2026-12-27: Canonical todo is now a table (#/Item/Section/Priority/Active/Branch/Related/Status, rows 1–100) at `.agents/TODO.md`, symlinked at root as `PLAN.md`; AGENTS rule updated same-change.
+- 2026-12-27: Settings menu + shortcut chips polish: `ShortcutChips` (pure `splitShortcutLabel`, unit-tested) renders per-key chips in dropdown/menubar/context shortcuts, account Settings item, command palette, tooltips and shortcut sheet; new adjustable `--kbd-border/shadow/gap/chord-gap`, `--menu-shortcut-gap/border-color`, `--account-menu-width` theme vars (registry + usage index regenerated), coordinating with shell compact polish (account rows already compact on main).
 - 2026-12-27 VS Code colour keys batch (§29): extracted
   `VSCODE_COLOR_MAP` to `src/lib/vscode-color-map.ts`, expanded
   35 -> 107 keys (activity bar/badge, sidebar, editor/find, tabs,
@@ -5957,6 +5999,69 @@ Older entries: `docs/maintenance-log-archive.md`.
   `presentations.insertCatalogue`/`insertTable`/`insertPicture`/
   `photoAlbum`/`onlinePictures` auto-MCP. 11 parity boxes flipped
   (97 checked / 499 open). Unit slide-insert 9/9, slide-smoke ok.
+- 2026-12-27 integration verify 5 (ratchet reduction): ambient
+  declarations for clipper2-wasm + wisp-js (`src/untyped-packages.d.ts`)
+  and boolean `inert` remove 6 of 7 `@ts-expect-error` (only the Bun
+  WS-upgrade fetch remains); palette classes 39→5 via semantic
+  success/warning/destructive vars (remaining 5 are paper/content
+  colours in Document/Slide/PDF previews); AGENTS.md parity enumeration
+  pruned to pointers (468→449 lines). Baselines shrunk to match
+  (tsExpectError 4→1, paletteColorClasses 11→5, agentsMdLines 460→450)
+  — tier-3 gate/baseline edits flagged for Patrik review on merge.
+- 2026-12-27 integration verify 5 results: `verify.ts --quick` 71 pass /
+  6 fail (lint, typecheck OOM 137 under load, ratchets, coverage,
+  knip, image smoke). Fixed fresh: duplicate `useSetting` import in
+  ShellLayout (lint error-level now clean), 6 knip dead exports covered
+  by unit tests (appearance stack ops, search labels, metadata merge —
+  which exposed and fixed genre-patch being ignored), image-smoke
+  document-health assertion used a stale pre-develop layer count
+  (smoke now all-ok, knip 60 baseline / 0 fresh). Remaining:
+  typecheck OOM under parallel load, coverage unit run failing under
+  coverage+load (plain unit step passed; coverage itself 83.62% lines /
+  84.96% functions, above floors), ratchets biomeIgnore 132/93 and
+  god-files (maxFileLines 6402/2236, filesOver800 105/31,
+  filesOver1200 36/12) pre-existing. Full verify (build/bundle/
+  headless) not run — load.
+- 2026-12-27 integration verify 5 (main sync): typecheck on merged main
+  surfaced 59 syntax errors from merge fusions — eaten `import {`
+  openings (App, ShellLayout, SourceControl, github code/refs,
+  FlowPanel, VideoPanel), NumericInput adoption leaving old raw inputs
+  fused into new controls (DocumentHeaderFooterBar, refs,
+  settings-actions, VideoTransport jump fields), fused duplicate
+  describe/test openings in 3 unit files, missing commas in
+  profiles/macos/color.json, duplicate `fail`/object keys, and the
+  dead pre-extraction ShellLayout edit panel (PaletteItem/Inspector/
+  RegionVisibility/EditPanel, superseded by lazy ShellEditPanel)
+  removed. Repaired files biome error-level clean; the 3 unit files
+  pass (38 tests). Full tsc still OOMs under parallel load (137).
+
+- 2026-12-28: Video parity slice 39 audio codecs & tracks (§4):
+  18-family catalogue (AAC/HE-AAC, MP3/MP2, Opus, Vorbis, FLAC, ALAC,
+  AC-3/E-AC-3, DTS/DTS-HD MA/DTS:X status, TrueHD/Atmos status, PCM,
+  ADPCM, WMA, RealAudio status, AMR, GSM, Speex), sample-format
+  bit-depth/float classification, direct-vs-transparent-transcode
+  plan, mono→7.1 layout + ITU downmix coefficients, track labels +
+  language-preference/default selection, audio disable wired
+  (`audioStream: -1`, toolbar None), external-audio delay +
+  ReplayGain plans, passthrough status; `src/lib/video-audio-codecs.ts`,
+  `video.audioCodecsCatalogue/audioCodec*` auto-MCP (7 procedures),
+  Audio codecs sidebar section, EN/CS/SK; parity 367/107 → 378/96
+  (11 boxes; seamless switch + external-audio transport partial);
+  unit 9/9 new + i18n-parity, smoke check added.
+- 2026-12-27: UX phase 53 form-error adoption wave 11
+  (`docs/plans/ux-phase53.md`): GitHub team dialog and Actions
+  secret/variable forms gain visible labels, required markers,
+  inline + summary errors, focus-on-first-error, Enter submit for
+  team; unfused leftover `<Input type="number">` tag in
+  settings-actions (broke parsing on main). Wiring pins in
+  form-adoption tests (16/16).
+
+- 2026-12-28 explorer header fix: stacked section title = workspace label (no duplicate Explorer), files.list/remoteList report symlink + tree link marker, account stack border separator, status-bar elements shrink-0/overflow-visible, tree bottom padding, compact-folder aria-label.
+- 2026-12-28: Patrik's Dockflow messages recorded verbatim in
+  `.agents/requests/` (one file per day, format in its README; skill
+  `record_dockflow_requests`); binding rule added to AGENTS.md,
+  Stack paragraph rewrapped to offset lines (475 -> 467, ratchet 460
+  still pre-existing red).
 
 - 2026-12-27: Slide slice 11 Draw (§4): ink shape kind + points
   (pressure/tilt/time), pure `src/lib/slide-ink.ts` (simplify, stroke/
