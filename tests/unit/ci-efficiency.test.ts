@@ -2,7 +2,14 @@ import { describe, expect, test } from 'bun:test';
 import { mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { classifyCompare, hasSymlink, isDocsOnly } from '../../scripts/ci-changes';
+import {
+  classifyCompare,
+  DESKTOP_RUNNER,
+  hasSymlink,
+  isDocsOnly,
+  typecheckRunner,
+  UBUNTU_RUNNER,
+} from '../../scripts/ci-changes';
 import {
   NAMED_JOB_SECTIONS,
   sectionsForShard,
@@ -76,5 +83,31 @@ describe('behind-base classification', () => {
     expect(classifyCompare({ ...base, status: 'ahead', files: ['README.md'] }).docsOnly).toBe(true);
     const v = classifyCompare({ ...base, status: 'diverged', files: ['README.md'] });
     expect(v).toMatchObject({ docsOnly: false, behind: true });
+  });
+});
+
+describe('typecheck runner routing', () => {
+  const base = {
+    variable: 'true',
+    eventName: 'pull_request',
+    headRepo: 'marius-patrik/DockFlow',
+    repository: 'marius-patrik/DockFlow',
+    runnerOnline: true,
+  };
+  test('opted in, online, non-fork routes to the desktop', () => {
+    expect(typecheckRunner(base).labels).toEqual(DESKTOP_RUNNER);
+    expect(typecheckRunner({ ...base, eventName: 'push' }).labels).toEqual(DESKTOP_RUNNER);
+  });
+  test('variable false routes to ubuntu even when runner online', () => {
+    expect(typecheckRunner({ ...base, variable: 'false' }).labels).toEqual(UBUNTU_RUNNER);
+    expect(typecheckRunner({ ...base, variable: undefined }).labels).toEqual(UBUNTU_RUNNER);
+  });
+  test('runner offline falls back to ubuntu', () => {
+    expect(typecheckRunner({ ...base, runnerOnline: false }).labels).toEqual(UBUNTU_RUNNER);
+  });
+  test('fork head routes to ubuntu', () => {
+    expect(typecheckRunner({ ...base, headRepo: 'someone/DockFlow' }).labels).toEqual(
+      UBUNTU_RUNNER,
+    );
   });
 });

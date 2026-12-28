@@ -231,5 +231,11 @@ groups/floating/serialisation compatibility; a WM library for floating
     per-workspace memory, presets and window rules pick them up
     with no new surface; persisted ids validate via
     `isTilingLayoutId` as before.
-13. Next: multi-monitor/Tauri native window parity when desktop
+13. **This slice**: exact tiling partition — `splitEvenly` rounds
+    boundaries cumulatively so parts+gaps sum to the area exactly;
+    nested BSP/spiral no longer drift past the edge, spiral tail
+    never negative (gap shrinks in tiny areas). Invariant test
+    `tests/unit/tiling-rects-exact.test.ts` (9 layouts x counts
+    1-24 x gaps x odd areas).
+14. Next: multi-monitor/Tauri native window parity when desktop
     build lands.

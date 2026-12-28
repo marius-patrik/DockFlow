@@ -272,11 +272,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     },
     {
       area: 'components',
-      count: 3,
-    },
-    {
-      area: 'panels',
-      count: 1,
+      count: 4,
     },
   ],
   '--destructive-foreground': [
@@ -486,6 +482,12 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     },
   ],
   '--editor-keyword': [
+    {
+      area: 'index.css',
+      count: 6,
+    },
+  ],
+  '--editor-number': [
     {
       area: 'index.css',
       count: 6,

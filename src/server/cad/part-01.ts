@@ -29,7 +29,6 @@ import {
   resolveAppearance,
 } from '../../lib/cad/materials';
 import { compareResults, probeResult, SIMULATION_STUDY_TYPES } from '../../lib/cad/simulation';
-import { solveSketch } from '../../lib/cad/solve-sketch';
 import { isCadVersionRowName } from '../../lib/cad/versioning';
 import type {
   CadConstraint,
@@ -57,12 +56,14 @@ import {
 import { cadKernelInstalled, callCadKernel } from '../cad-kernel';
 import { snapshotCadVersion } from '../cad-versioning';
 import { protectedProcedure, requireDb } from '../procedure';
+import { solveSketchPlanegcs } from './planegcs-solve';
 import {
   findStudy,
   kernel,
   MAX_STEP_BASE64,
   prepareDesign,
   prepareDesignWithReport,
+  recomputeDesign,
   runStudy,
   simulationReportPdf,
   toClient,
@@ -182,7 +183,7 @@ export const cadProceduresPart01 = {
       }),
     )
     .mutation(async ({ input }) =>
-      solveSketch(
+      solveSketchPlanegcs(
         input.entities.map((entity) => omitUndefined(entity)),
         input.constraints as CadConstraint[],
         input.drag,
@@ -193,26 +194,9 @@ export const cadProceduresPart01 = {
     .mutation(async ({ ctx, input }) => {
       const document = input.document as CadDesign;
       const prepared = prepareDesignWithReport(document);
-      if (hasAssembly(document)) {
-        const { instances } = await assemblyRequest(
-          ctx.session.user.id,
-          prepared.document,
-          prepareDesign,
-        );
-        return enrichBodyResults(
-          document,
-          withHistoryStates(
-            await kernel<CadRecomputeResult>({ op: 'assembly', instances }),
-            prepared,
-          ),
-        );
-      }
       return enrichBodyResults(
         document,
-        withHistoryStates(
-          await kernel<CadRecomputeResult>({ op: 'recompute', design: prepared.document }),
-          prepared,
-        ),
+        withHistoryStates(await recomputeDesign(ctx.session.user.id, document, prepared), prepared),
       );
     }),
   /** Force a full rebuild (§9): every feature replays through the
@@ -223,26 +207,9 @@ export const cadProceduresPart01 = {
     .mutation(async ({ ctx, input }) => {
       const document = input.document as CadDesign;
       const prepared = prepareDesignWithReport(document);
-      if (hasAssembly(document)) {
-        const { instances } = await assemblyRequest(
-          ctx.session.user.id,
-          prepared.document,
-          prepareDesign,
-        );
-        return enrichBodyResults(
-          document,
-          withHistoryStates(
-            await kernel<CadRecomputeResult>({ op: 'assembly', instances }),
-            prepared,
-          ),
-        );
-      }
       return enrichBodyResults(
         document,
-        withHistoryStates(
-          await kernel<CadRecomputeResult>({ op: 'recompute', design: prepared.document }),
-          prepared,
-        ),
+        withHistoryStates(await recomputeDesign(ctx.session.user.id, document, prepared), prepared),
       );
     }),
   /** Delete a feature, healing references to it (§9); returns the new

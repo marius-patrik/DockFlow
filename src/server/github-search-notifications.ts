@@ -1,3 +1,4 @@
+import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { buildSearchQuery, GITHUB_SEARCH_TYPES } from '../lib/github-search';
 import { omitUndefined } from '../lib/omit-undefined';
@@ -216,7 +217,17 @@ export const githubSearchNotificationsProcedures = {
 
   /** Unread notification count for the shell/pinned-app badge (capped). */
   githubUnreadNotificationCount: protectedProcedure.query(async ({ ctx }) => {
-    const octokit = await githubClient(ctx.headers, ctx.session.user.id);
+    // Badge poll (60s, shell-wide): GitHub not connected is a normal
+    // state, not an error — answer empty instead of 412 console spam.
+    let octokit: Awaited<ReturnType<typeof githubClient>>;
+    try {
+      octokit = await githubClient(ctx.headers, ctx.session.user.id);
+    } catch (error) {
+      if (error instanceof TRPCError && error.code === 'PRECONDITION_FAILED') {
+        return { count: 0, capped: false };
+      }
+      throw error;
+    }
     const { data } = await runGithub(() =>
       octokit.rest.activity.listNotificationsForAuthenticatedUser({
         all: false,

@@ -5,6 +5,8 @@ import { TRPCError } from '@trpc/server';
 import { asc } from 'drizzle-orm';
 import { z } from 'zod';
 import { user } from '../db/auth-schema';
+import { effectiveAccountRole } from './account-role';
+import { isMachineOwner } from './machine-owner';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**
@@ -60,33 +62,48 @@ export interface BridgeUser {
   name: string;
 }
 
-/** Is this user the bridge owner? See module docstring for the rule. */
-export async function isAssistantOwner(candidate: { id: string; email: string }): Promise<boolean> {
-  const configured = (
-    process.env.DOCKFLOW_OWNER_EMAIL ??
-    process.env.ASSISTANT_BRIDGE_EMAIL ??
-    process.env.PERCY_BRIDGE_EMAIL
-  )
-    ?.trim()
-    .toLowerCase();
-  if (configured) {
-    return candidate.email.trim().toLowerCase() === configured;
-  }
+export function configuredOwnerEmail(): string | null {
+  return (
+    (
+      process.env.DOCKFLOW_OWNER_EMAIL ??
+      process.env.ASSISTANT_BRIDGE_EMAIL ??
+      process.env.PERCY_BRIDGE_EMAIL
+    )
+      ?.trim()
+      .toLowerCase() ?? null
+  );
+}
+
+/** Every account oldest-first with stored roles, for role resolution. */
+export async function accountsOldestFirst() {
+  const db = requireDb();
+  return db
+    .select({ id: user.id, email: user.email, role: user.role })
+    .from(user)
+    .orderBy(asc(user.createdAt), asc(user.email));
+}
+
+/** Effective account role: stored role, bootstrap fallback until an owner is stored. */
+export async function accountRoleFor(candidate: { id: string; email: string }) {
   try {
-    const db = requireDb();
-    const [first] = await db
-      .select({ id: user.id })
-      .from(user)
-      .orderBy(asc(user.createdAt), asc(user.email))
-      .limit(1);
-    return first?.id === candidate.id;
+    const accounts = await accountsOldestFirst();
+    const self = accounts.find((account) => account.id === candidate.id) ?? {
+      ...candidate,
+      role: 'member',
+    };
+    return effectiveAccountRole(self, accounts, configuredOwnerEmail());
   } catch {
-    return false;
+    return 'member' as const;
   }
 }
 
+/** Is this user the bridge owner? Stored owner role, bootstrap fallback. */
+export async function isAssistantOwner(candidate: { id: string; email: string }): Promise<boolean> {
+  return (await accountRoleFor(candidate)) === 'owner';
+}
+
 /** General machine-owner rule (admin/host gates share it). */
-export const isMachineOwner = isAssistantOwner;
+export { isMachineOwner };
 
 async function requireOwner(candidate: BridgeUser): Promise<void> {
   if (!(await isAssistantOwner(candidate))) {

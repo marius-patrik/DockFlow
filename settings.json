@@ -27,6 +27,14 @@
           ]
         },
         {
+          "key": "general.timeZone",
+          "label": "Time zone",
+          "description": "IANA time zone for dates and times (for example Europe/Prague). Blank uses this device's time zone.",
+          "type": "text",
+          "default": "",
+          "placeholder": "Europe/Prague"
+        },
+        {
           "key": "general.autosave",
           "label": "Autosave settings",
           "description": "Save changes automatically instead of waiting for the Save button.",
@@ -380,9 +388,26 @@
         {
           "key": "appearance.sidebarCollapsed",
           "label": "Collapse sidebar by default",
-          "description": "Start with the sidebar collapsed to its rail.",
+          "description": "Start with the sidebar collapsed (see Sidebar collapse mode for what collapsed shows).",
           "type": "boolean",
-          "default": false
+          "default": true
+        },
+        {
+          "key": "appearance.sidebarCollapseMode",
+          "label": "Sidebar collapse mode",
+          "description": "What a collapsed sidebar shows — nothing at all (no leftover icons), or the icon column. Applies immediately.",
+          "type": "select",
+          "default": "hidden",
+          "options": [
+            {
+              "label": "Hidden completely",
+              "value": "hidden"
+            },
+            {
+              "label": "Icon column",
+              "value": "icons"
+            }
+          ]
         },
         {
           "key": "appearance.sidebarWidth",
@@ -1014,9 +1039,9 @@
         {
           "key": "general.locationSwitcherIconPosition",
           "label": "Location selector icon position",
-          "description": "Where the location selector shows the icon of the actual selection (current panel, file or workspace): right of its label, or left beside the pin. Applies immediately.",
+          "description": "Where the location selector shows the icon of the actual selection (current panel, file or workspace): left of its label, or right of it. Applies immediately.",
           "type": "select",
-          "default": "right",
+          "default": "left",
           "options": [
             {
               "label": "Right of the label",
@@ -2575,6 +2600,13 @@
           "default": false
         },
         {
+          "key": "appearance.colourVisionSafe",
+          "label": "Colour-vision-safe palette",
+          "description": "Diff and status colours switch from red/green to blue/orange (Okabe-Ito), distinguishable with red-green colour-vision deficiency. Applies immediately and wins over profile theme colours while on.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "appearance.animateIcons",
           "label": "Animate icons",
           "description": "Animate icons on hover. Respects your system reduced-motion setting.",
@@ -2656,7 +2688,7 @@
         {
           "key": "appearance.uiIconPack",
           "label": "UI icon pack",
-          "description": "Icon pack for panel/UI icons. Animated = lucide-animated, Static = lucide-react.",
+          "description": "Icon pack for panel/UI icons. Animated = lucide-animated, Static = lucide-react, Codicons = VS Code Codicons.",
           "type": "select",
           "default": "animated",
           "options": [
@@ -2667,13 +2699,17 @@
             {
               "label": "Lucide static",
               "value": "static"
+            },
+            {
+              "label": "Codicons (VS Code)",
+              "value": "codicons"
             }
           ]
         },
         {
           "key": "appearance.fileIconPack",
           "label": "File icon pack",
-          "description": "Icon pack for file tree icons. Brand = Simple Icons logos, Generic = lucide file glyphs.",
+          "description": "Icon pack for file tree icons. Brand = Simple Icons logos, Generic = lucide file glyphs, Seti = VS Code Seti file icons.",
           "type": "select",
           "default": "brand",
           "options": [
@@ -2684,6 +2720,10 @@
             {
               "label": "Generic (lucide)",
               "value": "generic"
+            },
+            {
+              "label": "Seti (VS Code)",
+              "value": "seti"
             }
           ]
         },
@@ -4300,7 +4340,7 @@
     {
       "id": "chat",
       "title": "Chat",
-      "description": "AI chat, ACP agents and Percy. Model requests go through the server-side LiteLLM gateway; provider keys live in the server .env, never in the browser.",
+      "description": "AI chat, ACP agents and the assistant. Model requests go through the server-side LiteLLM gateway; provider keys live in the server .env, never in the browser.",
       "fields": [
         {
           "key": "chat.defaultModel",
@@ -4338,7 +4378,7 @@
         {
           "key": "chat.sendKey",
           "label": "Send key",
-          "description": "Enter sends and Shift+Enter adds a line, or Enter adds a line and only Cmd/Ctrl+Enter sends — safer for long prompts. Applies to Chat, agent and Percy composers; the send button always sends.",
+          "description": "Enter sends and Shift+Enter adds a line, or Enter adds a line and only Cmd/Ctrl+Enter sends — safer for long prompts. Applies to Chat, agent and assistant composers; the send button always sends.",
           "type": "select",
           "default": "enter",
           "options": [

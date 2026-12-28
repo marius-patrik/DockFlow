@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { APP_VERSION } from '@/lib/help/app-version';
 import type { SettingsValues } from '@/lib/settings';
+import type { SettingsSurface } from '@/lib/settings-surface';
 import { useAppStore } from '@/store/app-store';
 import {
   ContextMenuEditor,
@@ -60,15 +61,16 @@ function ViewFallback({ label }: { label: string }) {
 }
 
 /**
- * Settings panel: the form is rendered dynamically from `settings.yaml`
+ * Preferences / Appearance panels: the form is rendered dynamically from `settings.yaml`
  * (project root). Values persist in localStorage instantly and, when
  * signed in, per-account in Postgres via the `settings` tRPC router.
  * On sign-in the newer copy (by updatedAt) wins.
  */
-export function SettingsPanel() {
-  const core = useSettingsPanel();
+export function SettingsPanel({ surface = 'preferences' }: { surface?: SettingsSurface } = {}) {
+  const core = useSettingsPanel(surface);
   const {
     t,
+    title,
     session,
     adminStatus,
     values,
@@ -106,8 +108,7 @@ export function SettingsPanel() {
             <AlertTitle>{t('settings.signedOut', { defaultValue: 'Signed out' })}</AlertTitle>
             <AlertDescription>
               {t('settings.signedOutDescription', {
-                defaultValue:
-                  'Settings are stored in this browser only. Sign in to sync them to your account.',
+                defaultValue: `${title} are stored in this browser only. Sign in to sync them to your account.`,
               })}
             </AlertDescription>
             <Button
@@ -125,12 +126,10 @@ export function SettingsPanel() {
             {activeProfileLabel
               ? t('settingsProfileScope', {
                   profile: activeProfileLabel,
-                  defaultValue:
-                    'Settings for the {{profile}} profile — each profile keeps its own settings.',
+                  defaultValue: `${title} for the {{profile}} profile — each profile keeps its own settings.`,
                 })
               : t('settingsNoProfileScope', {
-                  defaultValue:
-                    'Settings for the custom stack (no profile) — each profile keeps its own settings.',
+                  defaultValue: `${title} for the custom stack (no profile) — each profile keeps its own settings.`,
                 })}
           </span>
           <span data-app-version="" className="shrink-0 tabular-nums">
@@ -164,10 +163,10 @@ export function SettingsPanel() {
                   }
                 }}
                 placeholder={t('settings.searchPlaceholder', {
-                  defaultValue: 'Search all settings… (try “titlebar”)',
+                  defaultValue: `Search all ${title.toLowerCase()}…`,
                 })}
                 aria-label={t('settings.searchPlaceholder', {
-                  defaultValue: 'Search all settings',
+                  defaultValue: `Search all ${title.toLowerCase()}`,
                 })}
                 className="pl-8"
               />

@@ -664,11 +664,12 @@ export default {
     hint: 'Servery, ke kterým se přihlásíte systémovým přihlášením daného počítače nebo SSH klíčem. Výběr se uloží a otestuje se dostupnost; samotné přihlášení přijde s napojením endpointů.',
     switch: 'Přepnout server',
     none: 'Žádný server',
+    thisServer: 'Tento server',
     empty: 'Zatím žádné servery — přidejte jeden pro přihlášení',
     manage: 'Přidat / spravovat servery',
     startupTitle: 'Vyberte server',
     startupEmpty:
-      'Zatím žádné servery. Přidejte server Dockflow, ke kterému se chcete přihlásit — žádný není vestavěný.',
+      'Zatím žádné servery. Server, který tento klient obsluhuje, se při prvním spuštění přidá automaticky; další přidejte podle jejich adresy, např. https://host:8443.',
     startupPick: 'Vyberte server pro přihlášení.',
     continueWithout: 'Pokračovat bez serveru',
     reachable: '{{name}} je dostupný',

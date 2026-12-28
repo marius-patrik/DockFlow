@@ -1,15 +1,20 @@
 /** English translations, part 17 of 17 — merged by ../en.ts. */
 export default {
+  promptDialog: {
+    cancel: 'Cancel',
+    confirm: 'Confirm',
+  },
   remoteServers: {
     title: 'Remote servers',
     hint: "Servers you can log in to with that machine's system login or an SSH key. Selecting one records the choice and tests reachability; signing in to it lands with the endpoint plumbing slice.",
     switch: 'Switch server',
     none: 'No server',
+    thisServer: 'This server',
     empty: 'No servers yet — add one to log in',
     manage: 'Add / manage servers',
     startupTitle: 'Choose a server',
     startupEmpty:
-      'No servers yet. Add the Dockflow server you want to log in to — nothing is built in.',
+      'No servers yet. The server serving this client is added automatically on first run; add others by their origin, e.g. https://host:8443.',
     startupPick: 'Pick the server to log in to.',
     continueWithout: 'Continue without a server',
     reachable: '{{name}} reachable',
@@ -360,6 +365,18 @@ export default {
     sliceTypeHtml: 'HTML text',
     sliceTypeImage: 'Image',
     sliceTypeNoImage: 'No image',
+  },
+  confirmDialog: {
+    cancel: 'Cancel',
+    confirm: 'Confirm',
+    closeDirtyTitle: 'Close {{label}} with unsaved changes?',
+    closeDirtyBody: 'Your unsaved changes in {{label}} will be lost.',
+    closeAnyway: 'Close anyway',
+    closeGroupTitle: 'Close group with unsaved changes?',
+    closeGroupBody: 'Unsaved changes in {{files}} will be lost.',
+    syncTitle: 'Sync changes?',
+    syncBody: 'Pull remote changes, then push your local commits.',
+    sync: 'Sync',
   },
   authForm: {
     confirmPassword: 'Confirm password',

@@ -47,6 +47,7 @@ function Toggle({
       <button
         type="button"
         aria-pressed={active}
+        aria-label={title}
         onClick={onClick}
         className={cn(
           'rounded px-1 font-mono text-caption leading-5 text-muted-foreground hover:bg-accent',
@@ -249,6 +250,7 @@ export function SearchView() {
               if (event.key === 'Enter') remember(input.trim());
             }}
             placeholder={t('searchInWorkspace', { defaultValue: 'Search in workspace…' })}
+            aria-label={t('searchInWorkspace', { defaultValue: 'Search in workspace…' })}
             className="h-8 pr-20 pl-7 text-sm"
             list="dockflow-search-history"
           />
@@ -282,6 +284,7 @@ export function SearchView() {
           <button
             type="button"
             className="rounded px-1 py-0.5 hover:bg-accent"
+            aria-expanded={showReplace}
             onClick={() => setShowReplace(!showReplace)}
           >
             {t('searchView.replaceToggle', { defaultValue: 'Replace' })}
@@ -289,6 +292,7 @@ export function SearchView() {
           <button
             type="button"
             className="rounded px-1 py-0.5 hover:bg-accent"
+            aria-expanded={showFilters}
             onClick={() => setShowFilters(!showFilters)}
           >
             {t('searchView.filtersToggle', { defaultValue: 'Files to include/exclude' })}
@@ -342,7 +346,7 @@ export function SearchView() {
             </>
           ) : null}
           {query.length >= 2 && !search.isPending ? (
-            <span className="ml-auto">
+            <span className="ml-auto" role="status" aria-live="polite">
               {t('searchView.summary', {
                 defaultValue: '{{count}} results in {{files}} files',
                 count: matchCount,
@@ -359,6 +363,7 @@ export function SearchView() {
               value={replacement}
               onChange={(event) => setReplacement(event.target.value)}
               placeholder={t('searchView.replacePlaceholder', { defaultValue: 'Replace…' })}
+              aria-label={t('searchView.replacePlaceholder', { defaultValue: 'Replace…' })}
               className="h-8 min-w-0 flex-1 text-sm"
             />
             <button
@@ -387,12 +392,18 @@ export function SearchView() {
               placeholder={t('searchView.include', {
                 defaultValue: 'Files to include (e.g. src/**, *.md)',
               })}
+              aria-label={t('searchView.include', {
+                defaultValue: 'Files to include (e.g. src/**, *.md)',
+              })}
               className="h-7 text-xs"
             />
             <Input
               value={exclude}
               onChange={(event) => setExclude(event.target.value)}
               placeholder={t('searchView.exclude', {
+                defaultValue: 'Files to exclude (e.g. **/dist/**)',
+              })}
+              aria-label={t('searchView.exclude', {
                 defaultValue: 'Files to exclude (e.g. **/dist/**)',
               })}
               className="h-7 text-xs"
