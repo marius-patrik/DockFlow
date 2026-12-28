@@ -7,6 +7,7 @@ import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -139,29 +140,31 @@ export function GitStatusElement({ region }: StatusElementProps) {
         </DropdownMenuTrigger>
       </Tip>
       <DropdownMenuContent side={region === 'statusbar' ? 'top' : 'bottom'} align="start">
-        <DropdownMenuLabel>Checkout branch</DropdownMenuLabel>
-        {localBranches.length === 0 && remoteBranches.length === 0 ? (
-          <DropdownMenuItem disabled>No branches</DropdownMenuItem>
-        ) : null}
-        {localBranches.map((branch) => (
-          <DropdownMenuCheckboxItem
-            key={`local-${branch.name}`}
-            checked={branch.current}
-            disabled={branch.current}
-            onClick={() => switchTo(branch.name, false)}
-          >
-            {branch.name}
-          </DropdownMenuCheckboxItem>
-        ))}
-        {remoteBranches.length > 0 ? <DropdownMenuSeparator /> : null}
-        {remoteBranches.map((branch) => (
-          <DropdownMenuItem
-            key={`remote-${branch.name}`}
-            onClick={() => switchTo(branch.name, true)}
-          >
-            {branch.name}
-          </DropdownMenuItem>
-        ))}
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>Checkout branch</DropdownMenuLabel>
+          {localBranches.length === 0 && remoteBranches.length === 0 ? (
+            <DropdownMenuItem disabled>No branches</DropdownMenuItem>
+          ) : null}
+          {localBranches.map((branch) => (
+            <DropdownMenuCheckboxItem
+              key={`local-${branch.name}`}
+              checked={branch.current}
+              disabled={branch.current}
+              onClick={() => switchTo(branch.name, false)}
+            >
+              {branch.name}
+            </DropdownMenuCheckboxItem>
+          ))}
+          {remoteBranches.length > 0 ? <DropdownMenuSeparator /> : null}
+          {remoteBranches.map((branch) => (
+            <DropdownMenuItem
+              key={`remote-${branch.name}`}
+              onClick={() => switchTo(branch.name, true)}
+            >
+              {branch.name}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => openPanel('git')}>Open Source Control</DropdownMenuItem>
       </DropdownMenuContent>
@@ -319,28 +322,30 @@ export function NotificationsStatusElement({ region }: StatusElementProps) {
         align="end"
         className="max-h-[70vh] w-80 overflow-y-auto"
       >
-        <DropdownMenuLabel data-notification-center-header>Notifications</DropdownMenuLabel>
-        {notifications.length === 0 ? (
-          <DropdownMenuItem disabled>No notifications</DropdownMenuItem>
-        ) : (
-          notifications.map((entry) => (
-            <DropdownMenuItem key={entry.id} className="items-start whitespace-normal">
-              <span className="flex min-w-0 flex-col">
-                <span className="font-medium">{entry.title}</span>
-                {entry.description ? (
-                  <span className="text-xs text-muted-foreground">{entry.description}</span>
-                ) : null}
-                <span className="text-caption text-muted-foreground">
-                  {new Date(entry.at).toLocaleTimeString([], {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
-                  {entry.type ? ` · ${entry.type}` : ''}
+        <DropdownMenuGroup>
+          <DropdownMenuLabel data-notification-center-header>Notifications</DropdownMenuLabel>
+          {notifications.length === 0 ? (
+            <DropdownMenuItem disabled>No notifications</DropdownMenuItem>
+          ) : (
+            notifications.map((entry) => (
+              <DropdownMenuItem key={entry.id} className="items-start whitespace-normal">
+                <span className="flex min-w-0 flex-col">
+                  <span className="font-medium">{entry.title}</span>
+                  {entry.description ? (
+                    <span className="text-xs text-muted-foreground">{entry.description}</span>
+                  ) : null}
+                  <span className="text-caption text-muted-foreground">
+                    {new Date(entry.at).toLocaleTimeString([], {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                    {entry.type ? ` · ${entry.type}` : ''}
+                  </span>
                 </span>
-              </span>
-            </DropdownMenuItem>
-          ))
-        )}
+              </DropdownMenuItem>
+            ))
+          )}
+        </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuCheckboxItem
           checked={doNotDisturb}
