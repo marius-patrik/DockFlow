@@ -86,8 +86,6 @@ export const CONTEXT_MENU_SECTIONS = [
   'app',
 ] as const;
 
-export type ContextMenuSection = (typeof CONTEXT_MENU_SECTIONS)[number];
-
 export interface ContextMenuConfig {
   version: 1;
   targets: Record<string, ContextMenuTargetConfig>;
