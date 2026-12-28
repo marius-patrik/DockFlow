@@ -54,6 +54,8 @@ import {
   treeGuideStyle,
 } from './FileTreeShared';
 
+export { getFileTreeActions } from './FileTreeShared';
+
 /**
  * Unified file tree: ONE component behind the Files tab
  * (density="comfortable", with its search box) and the sidebar Files
