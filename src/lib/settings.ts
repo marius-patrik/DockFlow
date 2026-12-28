@@ -43,6 +43,7 @@ import { setNotificationPreferences } from '@/lib/notification-preferences/notif
 import { resolveNotificationPreferences } from '@/lib/notification-preferences/resolve-notification-preferences';
 import { setOsNotificationPreferences } from '@/lib/os-notifications/os-notification-gate';
 import { resolveOsNotificationPreferences } from '@/lib/os-notifications/resolve-os-notification-preferences';
+import { recordSettingsHistory } from '@/lib/settings-history/settings-history-store';
 import {
   defaultShellLayout,
   parseShellLayout,
@@ -750,6 +751,7 @@ export function applySettings(unmigratedValues: SettingsValues): void {
  */
 export function updateSettingsValues(patch: SettingsValues): SettingsValues {
   const next = { ...currentValues, ...patch };
+  recordSettingsHistory(currentValues, next, 'app');
   saveLocalSettings(next, new Date().toISOString());
   applySettings(next);
   return next;

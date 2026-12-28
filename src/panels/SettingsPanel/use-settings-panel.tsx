@@ -28,6 +28,7 @@ import {
   saveLocalSettings,
   useSetting,
 } from '@/lib/settings';
+import { recordSettingsHistory } from '@/lib/settings-history/settings-history-store';
 import {
   noteSettingsServerUpdatedAt,
   settingsSaveQueue,
@@ -183,6 +184,7 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
         'general.contextMenu': extras['general.contextMenu'],
         'general.shellLayout': extras['general.shellLayout'] ?? null,
       };
+      recordSettingsHistory(extras, next, 'preferences');
       const updatedAt = new Date().toISOString();
       saveLocalSettings(next, updatedAt);
       setLocalUpdatedAt(updatedAt);
@@ -437,6 +439,7 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
         { id: 'window-rules', label: 'Window rules' },
         { id: 'context-menu', label: 'Context menu' },
         { id: 'json', label: 'JSON values' },
+        { id: 'history', label: 'History' },
       ]
         .filter((view) => viewBelongsToSurface(view.id, surface))
         .filter((view) => matches(view.label))
@@ -535,6 +538,12 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
               label: 'JSON values',
               checked: tab === 'json',
               onSelect: () => setTab('json'),
+            },
+            {
+              id: 'settings.view.history',
+              label: 'History',
+              checked: tab === 'history',
+              onSelect: () => setTab('history'),
             },
             {
               id: 'settings.view.pinned',

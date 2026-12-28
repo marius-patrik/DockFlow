@@ -253,4 +253,9 @@ export default {
     zoomOut: 'Zoom out',
     zoomReset: 'Reset zoom',
   },
+  settingsHistory: {
+    empty: 'No setting changes recorded yet. Changes you make will appear here.',
+    revert: 'Revert',
+    source: { preferences: 'Preferences', app: 'In the app' },
+  },
 };
