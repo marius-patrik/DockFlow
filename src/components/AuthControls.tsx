@@ -176,7 +176,7 @@ export function AccountMenu({
           aria-label="Sign in"
           onClick={() => setAuthDialogOpen(true)}
         >
-          <CircleUserRound className="size-5" />
+          <CircleUserRound className="size-(--activitybar-icon-size)" />
         </Button>
       );
     }
@@ -206,7 +206,7 @@ export function AccountMenu({
       );
     }
     return (
-      <SidebarMenu className="shrink-0 gap-0.5 border-t border-sidebar-border pt-1">
+      <SidebarMenu className="gap-0.5">
         <SidebarMenuItem>
           <SignedOutSettingsButton />
         </SidebarMenuItem>
@@ -253,13 +253,13 @@ export function AccountMenu({
       }
       align="end"
       sideOffset={4}
-      className="w-(--account-menu-width)"
+      className="w-60"
     >
       <DropdownMenuGroup>
         <DropdownMenuLabel className="font-normal">
-          <span className="grid min-w-0 text-sm leading-tight">
-            <span className="truncate font-medium">{session.user.name}</span>
-            <span className="truncate text-xs text-muted-foreground">{session.user.email}</span>
+          <span className="grid text-sm leading-tight">
+            <span className="font-medium">{session.user.name}</span>
+            <span className="text-xs text-muted-foreground">{session.user.email}</span>
           </span>
         </DropdownMenuLabel>
       </DropdownMenuGroup>
@@ -398,7 +398,7 @@ export function AccountMenu({
 
   return (
     <>
-      <SidebarMenu className="shrink-0 gap-0.5 border-t border-sidebar-border pt-1">
+      <SidebarMenu className="gap-0.5">
         {/* Discoverability (audit UX 1/8): signed-in keeps the same
             Settings / Language / Edit-layout rows signed-out has, instead
             of hiding them inside the account dropdown. They respect the
@@ -443,7 +443,7 @@ export function AccountMenu({
                   {session.user.email}
                 </span>
               </span>
-              <ChevronsUpDown className="ml-auto size-4" />
+              <ChevronsUpDown className="ml-auto size-(--account-chevron-size)" />
             </DropdownMenuTrigger>
             {menuContent}
           </DropdownMenu>

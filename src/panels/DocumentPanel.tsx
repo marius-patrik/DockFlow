@@ -2241,3 +2241,11 @@ export function DocumentFilePanel(props: { params: { path: string }; api?: { id:
 }
 
 export { documentPathFromPanelId };
+  applyPageSetupToTypstSource,
+  normalizePageSetup,
+              <HoverAnimatedIcon icon={LoaderCircleIcon} size={15} className="animate-spin" />
+      className="pointer-events-none block aspect-[3/4] w-full overflow-hidden rounded-sm border border-zinc-200 bg-white px-2.5 py-2 text-left text-zinc-800 shadow-sm"
+              : 'block truncate text-[6.5px] leading-[1.5] text-zinc-600'
+            <HoverAnimatedIcon icon={FileTextIcon} size={28} />
+                <HoverAnimatedIcon icon={FolderOpenIcon} size={15} />
+                <HoverAnimatedIcon icon={LinkIcon} size={15} />

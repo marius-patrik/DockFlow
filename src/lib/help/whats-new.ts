@@ -13,8 +13,20 @@ export interface WhatsNewEntry {
 
 /** Newest first. Each entry names the surface it changed (§16 P1). */
 export const WHATS_NEW: WhatsNewEntry[] = [
+  {
+    date: '2026-12-28',
+    title:
+      'Remote host-shell: add any SSH server with agent, identity-file, Keychain SSH-key or Keychain password login, then open a shell on that host',
+    surface: 'Remote',
+    target: { kind: 'panel', panelId: 'remote' },
+  },
+  {
+    date: '2026-12-28',
+    title:
+      'Vector print & prepress depth: media presets with 9-point placement and imageable/full tiling, screening table with emulsion/polarity and convert-spot-to-process, overprint black and flattener decision honoured in print PDF, summary warnings for missing/modified/low-ppi links, save/load/export/import print presets, flattener preview regions, Attributes overprint/knockout/URL for the selection, and a real font + link package report',
+    surface: 'Vector → Prepress',
+  },
   { date: '2026-12-28', title: 'Sheet Formula Auditing: trace precedents and dependents across sheets and defined names, error checking with circular-reference and inconsistent-formula detection, evaluate-formula steps, a persistent Watch Window and Show Formulas toggle', surface: 'Sheet → Formula Auditing', target: { kind: 'panel', panelId: 'sheet' } },
-  { date: '2026-12-28', title: 'Remote host-shell: add any SSH server with agent, identity-file, Keychain SSH-key or Keychain password login, then open a shell on that host', surface: 'Remote', target: { kind: 'panel', panelId: 'remote' } },
   {
     date: '2026-12-28',
     title:
@@ -126,8 +138,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-28',
     title:
-      'Vector print & prepress depth: media presets with 9-point placement and imageable/full tiling, screening table with emulsion/polarity and convert-spot-to-process, overprint black and flattener decision honoured in print PDF, summary warnings for missing/modified/low-ppi links, save/load/export/import print presets, flattener preview regions, Attributes overprint/knockout/URL for the selection, and a real font + link package report',
-    surface: 'Vector → Prepress',
+      'Pull requests now merge only when up to date with their base branch, and branches update themselves: pushes to dev/main auto-update open PRs, with /update-branch and /rebase commands for on-demand fixes',
+    surface: 'Repository',
   },
   {
     date: '2026-12-28',
@@ -159,6 +171,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Document content controls: insert rich/plain text, picture, combo box, drop-down, date picker, checkbox, repeating section, building-block gallery and group controls, edit their properties, toggle design mode, and bind them in the XML mapping pane (Insert → Content controls)',
     surface: 'Document → Insert',
+      'Slide Record: narration studio with teleprompter, ink, captions, cameo and video export',
+    surface: 'Slide panel',
   },
   {
     date: '2026-12-27',
@@ -195,6 +209,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Styling guardrail completed: the no-profile-special-cases gate now also catches switch/case and profile lookup tables for every built-in profile including Windows XP, and the styling checklist counts only genuinely open work (239 done, 7 open)',
     surface: 'Settings → Profiles',
+    surface: 'Styling',
   },
   {
     date: '2026-12-27',
@@ -847,6 +862,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Density can now differ per region: make the sidebar compact while the main area stays comfortable, or set titlebar and status bar independently — each region inherits the global density until you choose otherwise',
     surface: 'Settings → Appearance',
     target: { kind: 'settings', sectionId: 'appearance', fieldKey: 'appearance.densitySidebar', },
+    target: { kind: 'settings', sectionId: 'appearance', fieldKey: 'appearance.densitySidebar' },
   },
   {
     date: '2026-12-27',
@@ -1753,7 +1769,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title:
       'Preview tab labels are themeable: font style, weight, colour and opacity vars (set font style normal to remove the italic slant)',
-    surface: 'Settings \u2192 Theme',
+    surface: 'Settings → Theme',
   },
   {
     date: '2026-12-27',
@@ -2193,7 +2209,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
-      'Slide Font: family/size pickers, text effects, change case, highlight, Font dialog, missing-font warning',
+      'Slide Paragraph: bullets, numbering, multilevel lists, line spacing, columns, ruler tab stops, AutoFit',
     surface: 'Slide panel',
   },
   {
@@ -2229,8 +2245,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
-      'Slide Paragraph: bullets, numbering, multilevel lists, line spacing, columns, ruler tab stops, AutoFit',
-    surface: 'Slide panel',
+      'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
+    surface: 'Autonomy scripts',
   },
   {
     date: '2026-12-27',
@@ -2356,18 +2372,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title:
       'Music Radio: song/artist/genre/mood seeded radio, ICY artwork lookup',
+    title: 'Music Radio: song/artist/genre/mood seeded radio, ICY artwork lookup',
     surface: 'Music panel',
   },
   {
     date: '2026-12-27',
     title:
       'Slide Illustrations & Links: icon library, SmartArt, chart gallery + data editor, hyperlinks, actions, Zoom links',
-    surface: 'Slide panel',
-  },
-  {
-    date: '2026-12-28',
-    title:
-      'Slide Record: narration studio with teleprompter, ink, captions, cameo and video export',
     surface: 'Slide panel',
   },
 ];

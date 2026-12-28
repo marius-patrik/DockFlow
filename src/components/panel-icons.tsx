@@ -191,3 +191,10 @@ function panelIconComponent(panelId: PanelId): AnimatedIcon {
 export const PANEL_ICONS: Record<PanelId, AnimatedIcon> = Object.fromEntries(
   (Object.keys(DEFAULT_PANEL_ICON) as PanelId[]).map((id) => [id, panelIconComponent(id)]),
 ) as Record<PanelId, AnimatedIcon>;
+    const isStatic = theme.uiPack === 'static';
+    const Icon = isStatic
+      ? (STATIC[iconName] ?? STATIC[DEFAULT_PANEL_ICON[panelId]])
+      : (ANIMATED[iconName] ?? ANIMATED[DEFAULT_PANEL_ICON[panelId]]);
+    const { animateOnHover, ...iconProps } = props;
+        {...iconProps}
+        {...(isStatic ? {} : { animateOnHover })}

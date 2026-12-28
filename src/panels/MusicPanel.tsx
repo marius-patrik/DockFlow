@@ -2520,3 +2520,8 @@ export function MusicPanel() {
     </div>
   );
 }
+   * and play from index; kind + label ride along (slice 43). */
+    const next = buildContextQueue(items, {
+    setQueue((current) => insertQueuedItems(current, [item], next ? 'next' : 'append', order));
+      node.connect(gain).connect(analyser).connect(ctx.destination);
+      graphRef.current = { ctx, gain, analyser, filters };

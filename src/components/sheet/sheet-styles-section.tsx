@@ -1071,3 +1071,23 @@ function StyleGallery({ categories, cellStyles, styleName, onPick }: StyleGaller
                     styleName === style.name ? 'ring-1 ring-ring' : ''
                   onClick={() => onPick(style)}
     </>
+  const cellStyles = useMemo(() => {
+    // Catalogue reads the slice-12 `patch` shape; slice-15 definitions
+    // store `format`, and deleted built-ins are tombstoned — honour
+    // both so the gallery matches listCellStyles (sheet-cell-styles).
+    const tombstoned = new Set(
+      (workbook?.deletedBuiltInCellStyles ?? []).map((n) => n.toLowerCase()),
+    return cellStyleCatalogue(workbook ?? undefined)
+      .styles.filter((style) => style.overridden || !tombstoned.has(style.name.toLowerCase()))
+      .map((style) => {
+        const stored = workbook?.cellStyles.find(
+          (c) => c.name.toLowerCase() === style.name.toLowerCase(),
+        return stored?.format && Object.keys(stored.format).length > 0
+          ? { ...style, patch: { ...style.patch, ...stored.format } }
+          : style;
+      });
+  }, [workbook]);
+              (wb) =>
+                actions
+                  ? actions.duplicate(wb, styleName, name && name !== styleName ? name : undefined)
+                  : props.duplicateCellStyle(wb, styleName),

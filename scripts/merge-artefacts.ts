@@ -1058,3 +1058,62 @@ export function scanMergeArtefacts(root: string, relPaths: string[]): MergeArtef
   else for (const f of findings) console.log(`${f.path}:${f.line} ${f.rule} — ${f.detail}`);
   process.exit(findings.length ? 1 : 0);
 }
+ * Merge-artefact gate (docs/plans/autonomy.md item 17, TODO row 108):
+ * deterministic, no-dependency check for the failure mode parallel
+ * slices keep producing — a merge that "succeeded" but left fused
+ * content behind. Recurring examples: conflict markers committed in a
+ * panel, two whats-new entries fused into one object (losing a
+ * date/title), and profile JSON fused into invalid JSON or duplicate
+ * keys (the later value silently wins, so the loss is invisible at
+ * runtime).
+ *   bun scripts/merge-artefacts.ts <path>...  named files, cwd-relative
+ * the fused content properly, never to allowlist it. Binary files
+ * (NUL byte / known binary extension) and files over 5 MB are
+ * skipped. A marker example in docs must be indented or fenced
+ * mid-line: a line that is exactly a marker is a finding.
+ * Two naming families share one implementation each: the `scan*`
+ * names (autonomy-smoke, unit tests) and the `find*`/`check*` names
+ * (unit tests, `scanMergeArtefacts`). `scanWhatsNew` reports fused
+ * entries at the entry line; `checkWhatsNewText` is the stricter
+ * token-level check (orphan strings, unknown/empty/bad-date fields,
+ * verbatim-duplicated entries) used by `scanMergeArtefacts` and the
+ * CLI.
+// followed by a space + label or end of line: `<<<<<<< ref`,
+// `||||||| base` (diff3), `=======` alone, `>>>>>>> ref`. Six or
+// eight chars, an indented marker, or a longer markdown setext
+// underline is ordinary text.
+        detail: `unresolved merge conflict marker: ${line.slice(0, 40)}`,
+// is exactly what a union merge of two profile/settings files
+// produces. This is a small strict recursive-descent parser reporting
+// both, with the JSON path of each duplicate; duplicates found before
+// a later syntax error are still reported.
+          out +=
+            { '"': '"', '\\': '\\', '/': '/', b: '\b', f: '\f', n: '\n', r: '\r', t: '\t' }[
+              esc as string
+            ] ?? '';
+    if (path.basename(relPath) === 'bun.lock') continue;
+// --- Compatibility API (autonomy item 17 implementation) -------------------
+// The gate was implemented twice in parallel; both surfaces are kept:
+// scanText/scanJson/scanWhatsNew/scanConflictMarkers for the autonomy
+// smoke + unit tests, findConflictMarkers/checkJsonText/
+// checkWhatsNewText/scanMergeArtefacts above for the tree scan.
+export type ArtefactFinding = MergeArtefactFinding;
+  return findConflictMarkers(filePath, text);
+  return checkJsonText(filePath, text);
+ * missing key where the split dropped it. Findings point at the
+ * entry's opening line. */
+  if (filePath.toLowerCase().endsWith('.json')) findings.push(...scanJson(filePath, text));
+function gitFiles(args: string[], cwd: string): string[] {
+  const proc = Bun.spawnSync(['git', ...args], { cwd, stdout: 'pipe', stderr: 'pipe' });
+  return new TextDecoder()
+    .decode(proc.stdout)
+    .split('\0')
+    .filter((f) => f && existsSync(path.join(cwd, f)));
+  const explicit = args.filter((a) => a !== '--json' && a !== '--staged');
+  if (explicit.length === 0 && args.includes('--staged')) {
+    files = gitFiles(['diff', '--cached', '--name-only', '-z', '--diff-filter=ACMR'], repoRoot);
+  } else if (explicit.length === 0) {
+    files = gitFiles(['ls-files', '-z'], repoRoot);
+    console.log(JSON.stringify({ files: files.length, scanned: files.length, findings }, null, 2));
+  } else if (findings.length === 0) {
+      `merge-artefacts: ${findings.length} finding(s) in ${files.length} files — split/union the fused content, never allowlist`,

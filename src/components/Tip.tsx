@@ -1,5 +1,5 @@
 import { isValidElement, type ReactElement, type ReactNode } from 'react';
-import { Kbd } from '@/components/ui/kbd';
+import { ShortcutChips } from '@/components/ShortcutChips';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useSetting } from '@/lib/settings';
 
@@ -46,9 +46,9 @@ export function Tip({
   return (
     <Tooltip>
       <TooltipTrigger render={children as ReactElement} />
-      <TooltipContent side={side}>
+      <TooltipContent side={side} className="flex items-center gap-2">
         <span>{body}</span>
-        {keys ? <Kbd>{keys}</Kbd> : null}
+        {keys ? <ShortcutChips label={keys} /> : null}
       </TooltipContent>
     </Tooltip>
   );
