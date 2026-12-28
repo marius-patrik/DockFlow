@@ -13,6 +13,7 @@ export interface WhatsNewEntry {
 
 /** Newest first. Each entry names the surface it changed (§16 P1). */
 export const WHATS_NEW: WhatsNewEntry[] = [
+  { date: '2026-12-28', title: 'Vector web export completed: canvas Slice tool (Shift+K) with per-slice URL/alt/background options, Save for Web colour-table editor with locks, clickable PDF hyperlink annotations, and batch export with live progress and cancel', surface: 'Vector → Export', target: { kind: 'panel', panelId: 'illustrator' } },
   { date: '2026-12-28', title: 'Sheet Formula Auditing: trace precedents and dependents across sheets and defined names, error checking with circular-reference and inconsistent-formula detection, evaluate-formula steps, a persistent Watch Window and Show Formulas toggle', surface: 'Sheet → Formula Auditing', target: { kind: 'panel', panelId: 'sheet' } },
   { date: '2026-12-28', title: 'Remote host-shell: add any SSH server with agent, identity-file, Keychain SSH-key or Keychain password login, then open a shell on that host', surface: 'Remote', target: { kind: 'panel', panelId: 'remote' } },
   {
