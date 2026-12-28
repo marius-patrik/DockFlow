@@ -1,0 +1,79 @@
+import { sql } from 'drizzle-orm';
+import {
+  type AnyPgColumn,
+  check,
+  index,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from 'drizzle-orm/pg-core';
+import { user } from './auth-schema';
+import { uuidv7PrimaryKey } from './uuidv7';
+
+/**
+ * Unified node identity (DB slice 6, issue #298, TODO row 119;
+ * `.agents/notes/plans/database-design.md` D3).
+ *
+ * New document-like types register a row here first, so sharing,
+ * trash, search and provenance attach to `nodes.id` with real foreign
+ * keys instead of polymorphic (kind, id) pairs with no integrity.
+ * Existing types backfill opportunistically when touched; nothing is
+ * migrated by this slice alone.
+ *
+ * `owner_id` is the tenant key until workspaces land (slice 5,
+ * row 118), when `workspace_id` + composite parent FK replace it.
+ * `parent_id` is a real self-FK: deleting a folder cascades its
+ * subtree identity rows. `deleted_at` is the trash bin (soft delete
+ * only here; hard delete stays an explicit purge). `version` is the
+ * optimistic-concurrency counter, starting at 1.
+ */
+export const nodes = pgTable(
+  'nodes',
+  {
+    id: uuidv7PrimaryKey(),
+    ownerId: text('owner_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    parentId: uuid('parent_id').references((): AnyPgColumn => nodes.id, {
+      onDelete: 'cascade',
+    }),
+    /** Registered kind, e.g. 'folder' | 'document' | 'sheet' (text+CHECK, never enum). */
+    kind: text('kind').notNull(),
+    name: text('name').notNull().default(''),
+    version: integer('version').notNull().default(1),
+    deletedAt: timestamp('deleted_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('nodes_parent_idx').on(table.parentId),
+    index('nodes_owner_parent_idx').on(table.ownerId, table.parentId),
+    index('nodes_owner_kind_idx').on(table.ownerId, table.kind),
+    check('nodes_kind_nonempty', sql`length(trim(${table.kind})) > 0`),
+    check('nodes_version_positive', sql`${table.version} >= 1`),
+    check(
+      'nodes_not_own_parent',
+      sql`${table.parentId} is null or ${table.parentId} <> ${table.id}`,
+    ),
+  ],
+);
+
+export type Node = typeof nodes.$inferSelect;
+export type NewNode = typeof nodes.$inferInsert;
+
+/** Fail-closed input validation for registering a node identity row. */
+export function validateNodeInput(input: { ownerId: string; kind: string; name?: string }): {
+  ownerId: string;
+  kind: string;
+  name: string;
+} {
+  const ownerId = input.ownerId.trim();
+  const kind = input.kind.trim();
+  if (!ownerId) throw new Error('node ownerId must not be empty');
+  if (!/^[a-z][a-z0-9-]*$/.test(kind)) {
+    throw new Error(`node kind must be kebab-case, got: ${input.kind}`);
+  }
+  return { ownerId, kind, name: input.name ?? '' };
+}
