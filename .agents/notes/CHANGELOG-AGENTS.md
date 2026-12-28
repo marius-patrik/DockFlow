@@ -5297,3 +5297,16 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`worktree-guard`); `main` is release/promotion only via PR
   dev -> main. CI `Verify` not required yet (currently red).
 - 2026-12-27 one shell sidebar: activity rail is a section of AppSidebar, secondary tab area swaps into the same slot at canonical appearance.sidebarPosition/Width (legacy secondary keys fallback only), one account control; plan docs/plans/one-shell-sidebar.md, resolver unit tests 6/6.
+
+- 2026-12-28: PCB slice 41 (§6 3D viewer models & presentation, plan
+  `docs/plans/kicad-view3d-models.md`): server-side STEP AP203/AP214
+  faceted/edge-loop + VRML97 parsers into triangulated meshes
+  (`src/lib/kicad/step-model.ts`, `vrml-model.ts`, `model-mesh.ts`),
+  model/enclosure scene kinds, paste boxes, presentation settings
+  (lighting/shadows/reflections/background gradient/axes/bboxes,
+  fast vs high-quality shaded — not raytraced), pan/flip/click-measure,
+  cross-probe to footprint+symbol, filtered board STEP export with
+  re-parse round-trip, VRML export corrected to KiCad mm convention,
+  `kicad.view3d.model/resolveModel/enclosure/exportStep/crossProbe/
+  presentation` auto-MCP. 7 parity boxes flipped (407 checked / 124
+  open on dev; 428/103 built incl. merge-pending slices).

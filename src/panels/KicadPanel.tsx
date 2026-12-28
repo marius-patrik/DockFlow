@@ -1210,7 +1210,19 @@ export function KicadPanel() {
         <FootprintEditor />
       ) : subEditor === '3d' ? (
         <div className="min-h-0 flex-1">
-          <Board3dView board={board} />
+          <Board3dView
+            board={board}
+            accountKey={session?.user?.id ?? 'anonymous'}
+            onCrossProbe={(reference) => {
+              const footprint = board.footprints.find((entry) => entry.reference === reference);
+              if (footprint) setProbeFootprintUuid(footprint.uuid);
+              const symbol = schematic.symbols.find((entry) => entry.reference === reference);
+              if (symbol) {
+                setSelected(symbol.uuid);
+                setSelectedIds([symbol.uuid]);
+              }
+            }}
+          />
         </div>
       ) : subEditor === 'pcb' ? (
         <div className="min-h-0 flex-1">
