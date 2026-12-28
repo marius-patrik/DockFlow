@@ -462,6 +462,8 @@ export default {
     install: 'Install update',
     installed: 'Update installed',
     restart: 'Restart now',
+    channelStable: 'Stable channel',
+    channelInsider: 'Insider channel',
     failed: 'Update failed — try again next launch',
   },
   mruSwitcher: {

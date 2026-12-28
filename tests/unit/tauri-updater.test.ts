@@ -130,4 +130,26 @@ describe('release update UX (TODO row 69)', () => {
     expect(update?.currentVersion).toBe('0.0.4999');
     expect(update?.notes).toBe('Faster panels');
   });
+  test('update channel gates the native check and names the offer', async () => {
+    let loads = 0;
+    const load = async () => {
+      loads += 1;
+      return {
+        check: async () => ({
+          version: '0.0.5000',
+          currentVersion: '0.0.4999',
+          downloadAndInstall: async () => {},
+        }),
+      };
+    };
+    expect(await checkNativeUpdate('native', load, 'none')).toBeNull();
+    expect(loads).toBe(0);
+    const stable = await checkNativeUpdate('native', load, 'stable');
+    expect(stable?.channel).toBe('stable');
+    const insider = await checkNativeUpdate('native', load, 'insider');
+    expect(insider?.channel).toBe('insider');
+    const junk = await checkNativeUpdate('native', load, 'beta');
+    expect(junk?.channel).toBe('stable');
+    expect(loads).toBe(3);
+  });
 });

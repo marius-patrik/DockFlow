@@ -350,6 +350,7 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'debug.openDebug': 'openOnDebugBreak',
   'security.workspace.trust.enabled': true,
   'remote.autoForwardPorts': true,
+  'labs.paletteFrecency': true,
   'inlineChat.enabled': true,
   'files.simpleDialog.enable': false,
   'video.osdEnabled': true,

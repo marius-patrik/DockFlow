@@ -462,6 +462,8 @@ export default {
     install: 'Nainštalovať aktualizáciu',
     installed: 'Aktualizácia nainštalovaná',
     restart: 'Reštartovať teraz',
+    channelStable: 'Stabilný kanál',
+    channelInsider: 'Insider kanál',
     failed: 'Aktualizácia zlyhala — skúste to pri ďalšom spustení',
   },
   mruSwitcher: {
