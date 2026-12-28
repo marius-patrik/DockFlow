@@ -581,7 +581,7 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     light: 'calc(var(--shell-spacing) * 1.5)',
   },
   length('Shell', 'statusbar-font-size', 'Status bar font size', '12px', 9, 18, 1),
-  length('Shell', 'omnibar-radius', 'Omnibar radius', '999px', 0, 999, 1),
+  length('Shell', 'omnibar-radius', 'Omnibar radius', 'var(--input-radius)', 0, 999, 1),
   // Concentric by construction (§G): pill radius minus the one-spacing
   // inset the badge/submit disc sits at inside the omnibar.
   length(

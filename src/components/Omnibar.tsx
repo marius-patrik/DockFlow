@@ -233,7 +233,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
       'h-[var(--chrome-element-height)] min-w-[var(--chrome-element-height)]',
   );
   const barClass = cn(
-    'relative flex min-w-0 items-center gap-[var(--shell-spacing)] rounded-(--omnibar-radius,999px) border border-(--omnibar-border,var(--border)) bg-(--omnibar-background,var(--background)) px-[calc(var(--shell-spacing)-1px)] text-foreground shadow-none transition-colors focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30',
+    'relative flex min-w-0 items-center gap-[var(--shell-spacing)] rounded-(--omnibar-radius) border border-(--omnibar-border,var(--border)) bg-(--omnibar-background,var(--background)) px-[calc(var(--shell-spacing)-1px)] text-foreground shadow-none transition-colors focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30',
     // Basis widths are the non-growing size; grow/shrink/basis-auto lets
     // the shell element's flex settings (wrapper + inner flex-1 in
     // ShellLayout) actually stretch or compress the bar in any region.
@@ -251,7 +251,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
     // pill's top/bottom margins unequal by exactly that margin.
     multiline && variant === 'header' && 'self-start',
     multiline && variant === 'statusbar' && 'self-end',
-    multiline && 'rounded-[calc(var(--chrome-element-height)/2)]',
+    multiline && 'rounded-(--omnibar-radius)',
   );
 
   if (mode === 'global' || !contribution) {
@@ -376,7 +376,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
           role="listbox"
           aria-label={contribution.modeLabel}
           className={cn(
-            'absolute left-0 z-50 max-h-80 overflow-y-auto rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-lg',
+            'absolute left-0 z-50 max-h-80 overflow-y-auto rounded-(--popover-radius) border border-border bg-popover p-1 text-popover-foreground shadow-lg',
             variant === 'statusbar' ||
               (variant === 'activity-bar' && pinnedPlacement === 'activity-bar-bottom')
               ? 'bottom-full mb-1'
@@ -409,7 +409,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
                     data-highlight-active={index === highlighted || undefined}
                     disabled={suggestion.disabled}
                     className={cn(
-                      'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors disabled:opacity-40',
+                      'flex w-full items-center gap-2 rounded-(--panel-menu-row-radius) px-2 py-1.5 text-left text-sm transition-colors disabled:opacity-40',
                       index === highlighted
                         ? 'bg-accent text-accent-foreground'
                         : 'hover:bg-accent/60',
@@ -551,13 +551,13 @@ export function FloatingOmnibar() {
 
   return (
     <div
-      className="fixed z-40 flex w-80 items-center gap-1 rounded-full border border-border bg-popover py-0.5 pr-2 pl-1 text-popover-foreground shadow-lg"
+      className="fixed z-40 flex w-80 items-center gap-1 rounded-(--omnibar-radius) border border-border bg-popover py-0.5 pr-2 pl-1 text-popover-foreground shadow-lg"
       style={{ left: pos.x, top: pos.y }}
     >
       <button
         type="button"
         aria-label="Drag omnibar"
-        className="flex h-8 w-6 shrink-0 cursor-grab touch-none items-center justify-center rounded-full text-muted-foreground hover:bg-accent active:cursor-grabbing"
+        className="flex h-8 w-6 shrink-0 cursor-grab touch-none items-center justify-center rounded-(--omnibar-chip-radius) text-muted-foreground hover:bg-accent active:cursor-grabbing"
         onPointerDown={(event) => {
           drag.current = { startX: event.clientX, startY: event.clientY, origin: pos };
           event.currentTarget.setPointerCapture(event.pointerId);
@@ -638,7 +638,7 @@ export function CommandCentre() {
             type="button"
             onClick={() => openPanel('chat')}
             aria-label={t('chat', { defaultValue: 'Agent' })}
-            className="flex size-(--chrome-element-height) shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+            className="flex size-(--chrome-element-height) shrink-0 items-center justify-center rounded-(--radius) text-muted-foreground hover:bg-accent hover:text-accent-foreground"
           >
             <Sparkles className="size-4" />
           </button>
