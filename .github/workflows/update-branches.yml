@@ -2,17 +2,15 @@
 # (Patrik 2026-12-28 01:40: auto-rebase dev branches if no conflicts,
 # via bot push, formatting also bot push).
 # Contract: .agents/notes/plans/ci-up-to-date-branches.md
-# Push to dev/main auto-rebases open PRs targeting it (conflict-free
-# only, force-with-lease) and bot-commits Biome formatting;
-# /update-branch and /rebase PR comments do the same for one PR.
+# MANUAL ONLY (Patrik 2026-12-28 efficiency): push/schedule auto-rebase
+# disabled — every dev merge rebased all open PRs, each force-push
+# re-ran full CI (median 5.7m) and parked bot runs awaiting approval,
+# invalidating the rest. Batch landing (bun run land, default batches)
+# brings tips up to date once, in one PR. /update-branch, /rebase and
+# workflow_dispatch still do the same for one PR on demand.
 name: Update PR branches
 
 "on":
-  push:
-    branches: [dev, main]
-  schedule:
-    # Catch anything a push run missed (conflict resolved, label removed).
-    - cron: "17 * * * *"
   workflow_dispatch:
     inputs:
       base:
@@ -59,7 +57,7 @@ jobs:
       - name: Rebase PR branches and bot-push formatting
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          BASE: ${{ github.event_name == 'push' && github.ref_name || inputs.base || 'all' }}
+          BASE: ${{ inputs.base || 'all' }}
           PR: ${{ inputs.pr }}
         run: |
           if [ -n "$PR" ]; then
