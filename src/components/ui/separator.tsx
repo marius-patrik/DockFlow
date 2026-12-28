@@ -6,7 +6,13 @@ function Separator({ className, orientation = 'horizontal', ...props }: Separato
     <SeparatorPrimitive
       data-slot="separator"
       orientation={orientation}
-      className={cn('shrink-0 data-horizontal:w-full data-vertical:self-stretch', className)}
+      // Centred on the cross axis by default, both orientations: a
+      // vertical separator with a definite (shorter-than-row) height
+      // under align-self:stretch behaves as flex-start, which pinned
+      // statusbar/toolbar separators one spacing token above centre.
+      // Length defaults to the full cross size; callers shorten it
+      // with an explicit height/width and it stays centred.
+      className={cn('shrink-0 self-center data-horizontal:w-full data-vertical:h-full', className)}
       {...props}
     />
   );

@@ -8,6 +8,7 @@
  */
 import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { BIOME_IGNORE_ALLOWLIST, type BiomeIgnoreEntry } from './biome-ignore-allowlist';
 
 const root = path.resolve(import.meta.dir, '..');
 
@@ -28,7 +29,6 @@ export const PATTERNS: Record<string, RegExp> = {
   // tests (AGENTS gate rule).
   silentDisabledSubmits: /disabled=\{[^}]*\.trim\(\)/g,
   rawNumberInputs: /type="number"/g,
-  biomeIgnore: /biome-ignore/g,
   eslintDisable: /eslint-disable/g,
   // Customisation audit (docs/CUSTOMIZATION-AUDIT.md): styling goes
   // through theme vars/settings/profile layers. Tailwind palette classes
@@ -82,6 +82,54 @@ export function countShellLiterals(text: string): { colours: number; arbitraryPx
   return { colours, arbitraryPx };
 }
 
+const BIOME_IGNORE_RE =
+  /biome-ignore(?:-all)?\s+(lint\/[a-z0-9]+\/[A-Za-z0-9]+|format)(?::\s*(.*?))?\s*(?:\*\/\}?)?$/gm;
+
+export function parseBiomeIgnores(file: string, text: string): BiomeIgnoreEntry[] {
+  return [...text.matchAll(BIOME_IGNORE_RE)].map((m) => ({
+    file,
+    rule: m[1] ?? '',
+    reason: (m[2] ?? '').trim(),
+  }));
+}
+
+export interface BiomeIgnoreVerdict {
+  justified: BiomeIgnoreEntry[];
+  unlisted: BiomeIgnoreEntry[];
+  stale: BiomeIgnoreEntry[];
+}
+
+export function judgeBiomeIgnores(
+  found: BiomeIgnoreEntry[],
+  allowlist: BiomeIgnoreEntry[],
+): BiomeIgnoreVerdict {
+  const key = (e: BiomeIgnoreEntry) => `${e.file}\0${e.rule}\0${e.reason}`;
+  const remaining = new Map<string, BiomeIgnoreEntry[]>();
+  for (const e of allowlist) remaining.set(key(e), [...(remaining.get(key(e)) ?? []), e]);
+  const justified: BiomeIgnoreEntry[] = [];
+  const unlisted: BiomeIgnoreEntry[] = [];
+  for (const e of found) {
+    const bucket = remaining.get(key(e));
+    if (e.reason && bucket && bucket.length > 0) {
+      bucket.pop();
+      justified.push(e);
+    } else {
+      unlisted.push(e);
+    }
+  }
+  return { justified, unlisted, stale: [...remaining.values()].flat() };
+}
+
+export function measureBiomeIgnores(): BiomeIgnoreVerdict {
+  const files = globSync('src/**/*.{ts,tsx,css}', { cwd: root }).filter(
+    (f) => !f.includes('components/hairline/') && !f.includes('components/react-bits/'),
+  );
+  const found = files.flatMap((f) =>
+    parseBiomeIgnores(f, readFileSync(path.join(root, f), 'utf8')),
+  );
+  return judgeBiomeIgnores(found, BIOME_IGNORE_ALLOWLIST);
+}
+
 export function measureQualityCounts(): Record<string, number> {
   const counts: Record<string, number> = Object.fromEntries(
     Object.keys(PATTERNS).map((k) => [k, 0]),
@@ -117,6 +165,18 @@ if (import.meta.main) {
     } else {
       console.log(`ok quality ${name}: 0`);
     }
+  }
+  const biome = measureBiomeIgnores();
+  if (biome.unlisted.length > 0 || biome.stale.length > 0) {
+    failed = true;
+    for (const e of biome.unlisted)
+      console.log(`FAIL biome-ignore unlisted: ${e.file} ${e.rule}: ${e.reason || '(no reason)'}`);
+    for (const e of biome.stale)
+      console.log(`FAIL biome-ignore stale allowlist entry: ${e.file} ${e.rule}: ${e.reason}`);
+  } else {
+    console.log(
+      `ok biome-ignore: 0 unlisted, ${biome.justified.length} named justified (scripts/biome-ignore-allowlist.ts)`,
+    );
   }
   process.exit(failed ? 1 : 0);
 }

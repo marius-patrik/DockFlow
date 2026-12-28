@@ -153,10 +153,8 @@ export function MruSwitcher() {
           return (
             <li
               key={id}
-              className={cn(
-                'flex items-center rounded-[var(--menu-item-radius)]',
-                i === index && 'bg-accent text-accent-foreground',
-              )}
+              data-highlight-active={i === index || undefined}
+              className="flex items-center rounded-[var(--menu-item-radius)]"
             >
               <Button
                 variant="plain"

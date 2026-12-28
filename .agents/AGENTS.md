@@ -21,10 +21,16 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockvi
 - **This codebase is entirely Assistant's** (Patrik 2026-12-27): do anything to
   make it better; never be scared to delete or rewrite anything. No legacy
   preservation for its own sake — if a rewrite is cleaner, rewrite.
-- **Ultracustomizable is the goal** (Patrik 2026-12-27): customisation depth
-  (theme vars, shell layout, keybindings, highlight/tab styles, placements)
-  is a feature, not over-engineering. Never cut customisation for simplicity;
-  make it consistent and discoverable instead.
+- **Everything configurable** (Patrik 2026-12-27; restated 2026-12-29
+  00:37 CET, "remember everything configurable"): ultracustomizable is the
+  goal — every visual/behavioural value (theme vars, shell layout,
+  keybindings, highlight/button/shadow styles, placements, sizes, motion)
+  is user-configurable through the general customisation system (settings
+  schema + theme registry), never hardcoded per surface. Consistency means
+  one setting/token applied identically on every surface, not one fixed
+  look: a style that only changes some surfaces, or a setting that changes
+  nothing, is a dead-setting bug and gets fixed same-change. Never cut
+  customisation for simplicity; make it consistent and discoverable.
 - **No profile or person special cases** (Patrik 2026-12-27, hard rule; app is for anyone, no hardcoded assistant/owner identity — per-install config e.g. `DOCKFLOW_ASSISTANT_NAME`): everything
   goes through the customisation system; no profile gets special-case
   components or `if (profile === …)` branches. If a profile look (e.g.

@@ -151,7 +151,10 @@ export function DocumentHeaderFooterBar({
         {tabButton('header', t('document.header', 'Header'))}
         {tabButton('footer', t('document.footer', 'Footer'))}
         {tabButton('page-number', t('document.hfPageNumber', 'Page number'))}
-        <span className="mx-1 h-4 w-px bg-border" aria-hidden />
+        <span
+          className="mx-1 h-4 w-(--menu-separator-height) shrink-0 self-center bg-(--menu-separator-color)"
+          aria-hidden
+        />
         {variantButton('primary', t('document.hfPrimary', 'Primary'), true)}
         {variantButton('first', t('document.hfFirstPage', 'First page'), config.differentFirstPage)}
         {variantButton('even', t('document.hfEvenPage', 'Even pages'), config.differentOddEven)}

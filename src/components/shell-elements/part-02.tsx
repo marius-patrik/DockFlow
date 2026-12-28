@@ -382,7 +382,7 @@ export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementP
     ) : (
       <Separator
         orientation="vertical"
-        className="h-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] self-center"
+        className="h-[calc(var(--chrome-element-height)-2*var(--separator-inset))] self-center"
       />
     ),
   spacer: () => <span aria-hidden="true" className="block min-h-1 min-w-1 flex-1 self-stretch" />,

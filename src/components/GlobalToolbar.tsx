@@ -51,8 +51,8 @@ function ToolbarButton({ action, showLabel }: { action: ToolbarAction; showLabel
       variant="ghost"
       size={showLabel ? 'sm' : 'icon'}
       className={`${showLabel ? 'h-7 gap-1.5 px-2 text-xs' : 'size-7'} shrink-0 ${
-        pressed ? 'bg-accent text-accent-foreground' : ''
-      } ${action.destructive ? 'text-destructive hover:text-destructive' : ''}`}
+        action.destructive ? 'text-destructive hover:text-destructive' : ''
+      }`}
       disabled={action.disabled}
       aria-label={action.label}
       aria-pressed={action.checked !== undefined ? pressed : undefined}
@@ -238,7 +238,7 @@ function ToolbarRow({
           {visible.length > 0 ? (
             <Separator
               orientation="vertical"
-              className="h-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] shrink-0 self-center"
+              className="h-[calc(var(--chrome-element-height)-2*var(--separator-inset))] shrink-0 self-center"
             />
           ) : null}
         </>
@@ -248,7 +248,7 @@ function ToolbarRow({
           {action.separatorBefore ? (
             <Separator
               orientation="vertical"
-              className="h-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] shrink-0 self-center"
+              className="h-[calc(var(--chrome-element-height)-2*var(--separator-inset))] shrink-0 self-center"
             />
           ) : null}
           <ToolbarButton action={action} showLabel={showLabel} />
@@ -325,7 +325,12 @@ function ToolbarRow({
       >
         {actions.map((action) => (
           <span key={action.id} className="flex shrink-0 items-center gap-0.5">
-            {action.separatorBefore ? <span className="w-px shrink-0" /> : null}
+            {action.separatorBefore ? (
+              <span
+                className="h-[calc(var(--chrome-element-height)-2*var(--separator-inset))] w-(--menu-separator-height) shrink-0 self-center bg-(--menu-separator-color)"
+                aria-hidden
+              />
+            ) : null}
             <ToolbarButton action={action} showLabel={showLabel} />
           </span>
         ))}
