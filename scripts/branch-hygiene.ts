@@ -47,7 +47,7 @@ import {
   type BranchInfo,
   classifyBranches,
   PROTECTED_BRANCHES,
-  selectAutoMerge,
+  planAutoMerge,
   staleTips,
   wipDecision,
 } from './branch-hygiene-classify';
@@ -122,6 +122,7 @@ interface Pr {
   isDraft: boolean;
   labels: { name: string }[];
   autoMergeRequest: unknown;
+  mergeStateStatus?: string;
 }
 
 async function openPrs(): Promise<Pr[]> {
@@ -136,7 +137,7 @@ async function openPrs(): Promise<Pr[]> {
     '--limit',
     '500',
     '--json',
-    'number,headRefName,baseRefName,isDraft,labels,autoMergeRequest',
+    'number,headRefName,baseRefName,isDraft,labels,autoMergeRequest,mergeStateStatus',
   ]);
   if (r.code !== 0)
     throw new Error(`cannot list open PRs (refusing to act blind): ${r.out.trim()}`);
@@ -431,15 +432,24 @@ async function ensureDraftPrs(
 }
 
 async function enableAutoMerge(prs: Pr[]) {
-  const numbers = selectAutoMerge({ prs });
+  const { arm, disarm } = planAutoMerge({ prs });
   console.log(
-    `PRs to arm auto-merge (batch PRs + oldest ready, capped): ${numbers.length}${numbers.length ? ` (${numbers.map((n) => `#${n}`).join(', ')})` : ''}`,
+    `auto-merge: arm ${arm.length}${arm.length ? ` (${arm.map((n) => `#${n}`).join(', ')})` : ''}` +
+      ` (batch PRs + oldest landable), disarm excess ${disarm.length}` +
+      `${disarm.length ? ` (${disarm.slice(0, 20).map((n) => `#${n}`).join(', ')}${disarm.length > 20 ? ', …' : ''})` : ''}`,
   );
   if (!apply) return;
-  for (const n of numbers) {
+  // Pooled: disarming the pre-cap pile (87 armed) serially would
+  // take minutes of gh round-trips every hygiene run.
+  await pool(disarm, 8, async (n) => {
+    const r = await run(['gh', 'pr', 'merge', String(n), '--repo', repoSlug, '--disable-auto']);
+    // A PR that merged/closed mid-run is the goal state, not an error.
+    if (r.code !== 0) warnings.push(`disarm auto-merge #${n}: ${r.out.trim().slice(0, 200)}`);
+  });
+  await pool(arm, 8, async (n) => {
     const r = await run(['gh', 'pr', 'merge', String(n), '--repo', repoSlug, '--auto', '--merge']);
     if (r.code !== 0) errors.push(`auto-merge #${n}: ${r.out.trim().slice(0, 200)}`);
-  }
+  });
 }
 
 function reportWip(tips: string[], branches: BranchInfo[], dirty: Set<string>) {

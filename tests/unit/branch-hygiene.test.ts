@@ -2,6 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import {
   type BranchInfo,
   classifyBranches,
+  mergeableTier,
+  planAutoMerge,
   selectAutoMerge,
 } from '../../scripts/branch-hygiene-classify';
 
@@ -131,6 +133,52 @@ describe('branch-hygiene classify', () => {
       }),
     ).toEqual([20, 30, 31]);
     expect(selectAutoMerge({ prs: [] })).toEqual([]);
+  });
+  test('keeper is oldest landable, excess armed PRs are disarmed', () => {
+    const pr = (partial: object) => ({
+      number: 1,
+      headRefName: 'agent/slice',
+      baseRefName: 'dev',
+      isDraft: false,
+      labels: [],
+      autoMergeRequest: null,
+      ...partial,
+    });
+    const armed = { autoMergeRequest: { enabledAt: 'x' } };
+    // Oldest PRs are BEHIND/DIRTY (unlandable as-is): the keeper is
+    // the oldest CLEAN one; every other armed regular PR disarms,
+    // armed batch PRs and non-dev PRs are left alone.
+    expect(
+      planAutoMerge({
+        prs: [
+          pr({ number: 1, mergeStateStatus: 'BEHIND', ...armed }),
+          pr({ number: 2, mergeStateStatus: 'DIRTY', ...armed }),
+          pr({ number: 3, mergeStateStatus: 'BLOCKED', ...armed }),
+          pr({ number: 4, mergeStateStatus: 'CLEAN' }),
+          pr({ number: 5, mergeStateStatus: 'CLEAN', ...armed }),
+          pr({ number: 6, headRefName: 'agent/land-batch-x', mergeStateStatus: 'BEHIND', ...armed }),
+          pr({ number: 7, baseRefName: 'main', mergeStateStatus: 'CLEAN', ...armed }),
+          pr({ number: 8, mergeStateStatus: 'CLEAN', labels: [{ name: 'hold' }], ...armed }),
+        ],
+      }),
+    ).toEqual({ arm: [4], disarm: [1, 2, 3, 5, 8] });
+    // Nothing landable: arm nothing, disarm the whole excess pile.
+    expect(
+      planAutoMerge({
+        prs: [
+          pr({ number: 1, mergeStateStatus: 'BEHIND', ...armed }),
+          pr({ number: 2, mergeStateStatus: 'DIRTY' }),
+        ],
+      }),
+    ).toEqual({ arm: [], disarm: [1] });
+    // Already-armed keeper stays armed (no arm, no disarm).
+    expect(
+      planAutoMerge({ prs: [pr({ number: 1, mergeStateStatus: 'CLEAN', ...armed })] }),
+    ).toEqual({ arm: [], disarm: [] });
+    expect(mergeableTier('CLEAN')).toBeLessThan(mergeableTier('BLOCKED'));
+    expect(mergeableTier('BLOCKED')).toBeLessThan(mergeableTier('UNKNOWN'));
+    expect(mergeableTier('BEHIND')).toBe(3);
+    expect(mergeableTier('DIRTY')).toBe(3);
   });
 });
 
