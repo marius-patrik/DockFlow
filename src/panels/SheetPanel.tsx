@@ -28,6 +28,7 @@ import {
 import { SheetStylesSection } from '@/components/sheet/sheet-styles-section';
 import { SheetTablesSection } from '@/components/sheet/sheet-tables-section';
 import { SheetThemesSection } from '@/components/sheet/sheet-themes-section';
+import { SheetViewSection } from '@/components/sheet/sheet-view-section';
 import { SheetWhatIfSection } from '@/components/sheet/sheet-what-if-section';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
@@ -89,6 +90,7 @@ export function SheetPanel() {
   const containerRef = useRef<HTMLDivElement>(null);
   const univerRef = useRef<UniverHandle | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const wheelZoomRef = useRef(0);
   const [workbookId, setWorkbookId] = useState<number | null>(null);
   const [name, setName] = useState('Untitled workbook');
   const [dirty, setDirty] = useState(false);
@@ -120,6 +122,10 @@ export function SheetPanel() {
       comments: workbook.comments,
       notes: workbook.notes,
       review: workbook.review,
+      view: workbook.view,
+      customViews: workbook.customViews,
+      sheetViews: workbook.sheetViews,
+      windows: workbook.windows,
     };
     tablesRef.current = Object.fromEntries(
       Object.values(workbook.sheets).map((sheet) => [sheet.id, sheet.tables ?? []]),
@@ -266,6 +272,32 @@ export function SheetPanel() {
     workbookStatistics: useMutation(trpc.sheet.workbookStatistics.mutationOptions()),
     reviewAccessibility: useMutation(trpc.sheet.reviewAccessibility.mutationOptions()),
     setReviewSettings: useMutation(trpc.sheet.setReviewSettings.mutationOptions()),
+  };
+  const viewMutations = {
+    setViewMode: useMutation(trpc.sheet.setViewMode.mutationOptions()),
+    setViewToggles: useMutation(trpc.sheet.setViewToggles.mutationOptions()),
+    setZoom: useMutation(trpc.sheet.setZoom.mutationOptions()),
+    zoomToSelection: useMutation(trpc.sheet.zoomToSelection.mutationOptions()),
+    freezePanes: useMutation(trpc.sheet.freezePanes.mutationOptions()),
+    splitWindow: useMutation(trpc.sheet.splitWindow.mutationOptions()),
+    removeSplit: useMutation(trpc.sheet.removeSplit.mutationOptions()),
+    addCustomView: useMutation(trpc.sheet.addCustomView.mutationOptions()),
+    showCustomView: useMutation(trpc.sheet.showCustomView.mutationOptions()),
+    deleteCustomView: useMutation(trpc.sheet.deleteCustomView.mutationOptions()),
+    createSheetView: useMutation(trpc.sheet.createSheetView.mutationOptions()),
+    applySheetView: useMutation(trpc.sheet.applySheetView.mutationOptions()),
+    exitSheetView: useMutation(trpc.sheet.exitSheetView.mutationOptions()),
+    keepSheetView: useMutation(trpc.sheet.keepSheetView.mutationOptions()),
+    deleteSheetView: useMutation(trpc.sheet.deleteSheetView.mutationOptions()),
+    newWindow: useMutation(trpc.sheet.newWindow.mutationOptions()),
+    arrangeWindows: useMutation(trpc.sheet.arrangeWindows.mutationOptions()),
+    setWindowHidden: useMutation(trpc.sheet.setWindowHidden.mutationOptions()),
+    switchWindow: useMutation(trpc.sheet.switchWindow.mutationOptions()),
+    setSideBySide: useMutation(trpc.sheet.setSideBySide.mutationOptions()),
+    resetWindowPosition: useMutation(trpc.sheet.resetWindowPosition.mutationOptions()),
+    pageBreakPreview: useMutation(trpc.sheet.pageBreakPreview.mutationOptions()),
+    navigationPane: useMutation(trpc.sheet.navigationPane.mutationOptions()),
+    selectionSummary: useMutation(trpc.sheet.selectionSummary.mutationOptions()),
   };
   const unmergeCellsMut = useMutation(trpc.sheet.unmergeCells.mutationOptions());
   const structureMutations: Record<
@@ -973,6 +1005,16 @@ export function SheetPanel() {
             reviewMutations[action].mutateAsync({ workbook, ...input } as never)
           }
         />
+        <SheetViewSection
+          snapshot={snapshot}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          run={async (action, workbook, input) =>
+            viewMutations[action].mutateAsync({ workbook, ...input } as never)
+          }
+        />
         <SheetStructureSection
           snapshot={snapshot}
           apply={(workbook) => {
@@ -1005,7 +1047,28 @@ export function SheetPanel() {
           }}
         />
       </aside>
-      <div ref={containerRef} className="min-w-0 flex-1" onInput={() => setDirty(true)} />
+      <div
+        ref={containerRef}
+        className="min-w-0 flex-1"
+        onInput={() => setDirty(true)}
+        onWheel={(event) => {
+          if (!event.ctrlKey) return;
+          const now = Date.now();
+          if (now - wheelZoomRef.current < 300) return;
+          wheelZoomRef.current = now;
+          const wb = peek();
+          if (!wb) return;
+          const sheetId = wb.view.activeSheetId ?? wb.sheetOrder[0];
+          const zoom = (wb.view.zooms[sheetId] ?? 100) + (event.deltaY < 0 ? 10 : -10);
+          void viewMutations.setZoom
+            .mutateAsync({ workbook: wb, sheetId, zoom } as never)
+            .then((result: { workbook: SheetWorkbook }) => {
+              loadWorkbook({ ...result.workbook, name }, workbookId);
+              setDirty(true);
+            })
+            .catch(() => undefined);
+        }}
+      />
       <input
         ref={fileRef}
         type="file"

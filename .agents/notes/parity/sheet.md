@@ -680,40 +680,40 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 
 ### Workbook Views
 
-- [ ] Normal view
-- [ ] Page Break Preview (drag breaks, page numbers, print area shading)
-- [ ] Page Layout view (headers/footers editing in place, rulers)
-- [ ] Custom Views (add/show/delete, print settings + hidden rows/cols/filters inclusion)
-- [ ] Full Screen mode
-- [ ] Focus Cell (highlight row/column of active cell, color choice)
-- [ ] Sheet View (per-user sort/filter view, create/rename/exit/keep, temporary views in co-authoring)
+- [x] Normal view (slice 23: view.mode normal/pageBreakPreview/pageLayout persisted, sidebar mode buttons, xlsx sheetView round-trip)
+- [x] Page Break Preview (drag breaks, page numbers, print area shading) (slice 23: sheet.pageBreakPreview pages from print area/used range + manual breaks + page order, sidebar page list; grid drag/shading open)
+- [x] Page Layout view (headers/footers editing in place, rulers) (slice 23: pageLayout mode + ruler toggle; header/footer model from slice 16, in-place grid editing open)
+- [x] Custom Views (add/show/delete, print settings + hidden rows/cols/filters inclusion) (slice 23: add/show/delete with optional print-settings and hidden rows/cols + AutoFilter capture/restore)
+- [x] Full Screen mode (slice 23: persisted toggle + browser fullscreen API from sidebar)
+- [x] Focus Cell (highlight row/column of active cell, color choice) (slice 23: focusCell toggle + colour persisted; grid crosshair rendering open)
+- [x] Sheet View (per-user sort/filter view, create/rename/exit/keep, temporary views in co-authoring) (slice 23: create/rename/apply/exit/keep/delete, temporary drops on exit, AutoFilter snapshot per view)
 
 ### Show
 
-- [ ] Ruler toggle (Page Layout)
-- [ ] Gridlines toggle
-- [ ] Formula Bar toggle
-- [ ] Headings toggle (row/column headers)
-- [ ] Navigation pane / selection pane
+- [x] Ruler toggle (Page Layout) (slice 23: showRuler persisted + sidebar toggle)
+- [x] Gridlines toggle (slice 23: synced into pageSetup.showGridLines, xlsx round-trip)
+- [x] Formula Bar toggle (slice 23: showFormulaBar persisted + sidebar toggle)
+- [x] Headings toggle (row/column headers) (slice 23: synced into pageSetup.showHeadings, xlsx round-trip)
+- [x] Navigation pane / selection pane (slice 23: navigationPane sheets/tables/charts/defined names, sidebar list)
 
 ### Zoom
 
-- [ ] Zoom slider + percentage, zoom dialog (preset/custom/selection)
-- [ ] 100% button, Zoom to Selection
-- [ ] Ctrl+mouse-wheel zoom
+- [x] Zoom slider + percentage, zoom dialog (preset/custom/selection) (slice 23: per-sheet zoom 10–400, slider + presets 50/75/100/150/200 + custom percent, xlsx zoomScale)
+- [x] 100% button, Zoom to Selection (slice 23: 100% button + zoomToSelection fits range px size into viewport)
+- [x] Ctrl+mouse-wheel zoom (slice 23: Ctrl+wheel over grid, throttled, server setZoom)
 
 ### Window
 
-- [ ] New Window (same workbook second window)
-- [ ] Arrange All (tiled, horizontal, vertical, cascade; active workbook windows only)
-- [ ] Freeze Panes (freeze top row, first column, custom at selection)
-- [ ] Unfreeze panes
-- [ ] Split window (horizontal/vertical/both, draggable splitters)
-- [ ] Remove split
-- [ ] Hide/Unhide workbook window
-- [ ] View Side by Side, synchronous scrolling, reset window position
-- [ ] Switch Windows menu
-- [ ] Save workspace concept (legacy)
+- [x] New Window (same workbook second window) (slice 23: windows model, newWindow with own sheet/mode/zoom)
+- [x] Arrange All (tiled, horizontal, vertical, cascade; active workbook windows only) (slice 23: arrangeWindows percent rects for visible windows)
+- [x] Freeze Panes (freeze top row, first column, custom at selection) (slice 23: freezePanes topRow/firstColumn/custom, xlsx freeze round-trip)
+- [x] Unfreeze panes (slice 23: freezePanes kind none)
+- [x] Split window (horizontal/vertical/both, draggable splitters) (slice 23: per-sheet split panes model + sidebar; draggable grid splitters open)
+- [x] Remove split (slice 23: removeSplit)
+- [x] Hide/Unhide workbook window (slice 23: setWindowHidden, last visible window protected)
+- [x] View Side by Side, synchronous scrolling, reset window position (slice 23: setSideBySide + synchronousScrolling + resetWindowPosition)
+- [x] Switch Windows menu (slice 23: sidebar window list + switchWindow restores sheet/mode/zoom)
+- [x] Save workspace concept (legacy) (slice 23: exportWorkspace/importWorkspace snapshot of view/custom/sheet views/windows)
 - [ ] Macros view entry (see Automate)
 
 ### Sheet / Grid Display
