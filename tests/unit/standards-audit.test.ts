@@ -69,8 +69,9 @@ describe('standards audit', () => {
 
   test('legacy icon classes all bucket into the three tokens', () => {
     const css = read('src/index.css');
-    for (const cls of ['size-4\\.5', 'size-44', 'size-48']) {
-      expect(css).toContain(`svg.lucide.${cls}`);
-    }
+    // Large bucket is one generic selector past the base step, not an
+    // enumeration of every legacy step.
+    expect(css).toContain('[class*="size-"]:not([class*="size-("])');
+    expect(css).toContain('width: var(--icon-size-lg);');
   });
 });

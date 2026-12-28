@@ -115,10 +115,28 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 1,
     },
   ],
+  '--font-weight-bold': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--font-weight-medium': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--font-weight-normal': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
   '--foreground': [
     {
       area: 'index.css',
-      count: 33,
+      count: 59,
     },
     {
       area: 'components',
@@ -355,6 +373,22 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 2,
     },
   ],
+  '--leading-flat': [
+    {
+      area: 'index.css',
+      count: 4,
+    },
+    {
+      area: 'components',
+      count: 1,
+    },
+  ],
+  '--leading-prose': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
   '--link-color': [
     {
       area: 'index.css',
@@ -455,40 +489,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     {
       area: 'index.css',
       count: 1,
-    },
-  ],
-  '--material-saturation': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--material-tint': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--menu-item-radius': [
-    {
-      area: 'components',
-      count: 11,
-    },
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--menu-padding': [
-    {
-      area: 'index.css',
-      count: 2,
-    },
-  ],
-  '--menu-radius': [
-    {
-      area: 'index.css',
-      count: 3,
     },
   ],
 };
