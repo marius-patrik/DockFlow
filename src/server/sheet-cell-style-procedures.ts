@@ -121,3 +121,5 @@ export const sheetCellStyleProcedures = {
     )
     .mutation(({ input }) => mergeCellStyles(input.workbook, input)),
 };
+  upsertCellStyle: protectedProcedure
+  mergeCellStyles: protectedProcedure
