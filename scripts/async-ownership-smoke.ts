@@ -101,14 +101,14 @@ const tick = () => new Promise((resolve) => setTimeout(resolve, 5));
   const a = defaultShellLayout();
   const b = defaultShellLayout();
   check('default layout identical across regeneration', JSON.stringify(a) === JSON.stringify(b));
-  check('default layout hides titlebar', a.hiddenRegions?.includes('titlebar') === true);
+  check('default layout shows titlebar', !a.hiddenRegions?.includes('titlebar'));
   check(
     'sidebar toggle at status bar right edge',
     a.regions.statusbar.at(-1)?.elementId === 'sidebar-toggle',
   );
   check(
-    'global toolbar not visible in default layout (panel fallback)',
-    !isShellElementVisible(a, 'toolbar-actions'),
+    'global toolbar visible in default layout (titlebar shown)',
+    isShellElementVisible(a, 'toolbar-actions'),
   );
   const header = defaultShellLayout({ omnibarLocation: 'header' });
   check(

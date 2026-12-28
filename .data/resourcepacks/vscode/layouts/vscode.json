@@ -200,6 +200,9 @@
     "window.title": "${rootName} \u2014 ${activeEditorShort}",
     "workbench.treeIndent": 12,
     "workbench.treeRenderIndentGuides": "onHover",
-    "workbench.fontAliasing": "antialiased"
+    "workbench.fontAliasing": "antialiased",
+    "appearance.titlebarVisible": true,
+    "appearance.statusbarVisible": true,
+    "appearance.sidebarVisible": true
   }
 }

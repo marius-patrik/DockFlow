@@ -15,7 +15,12 @@ export const SETTING_SYNONYMS: Record<string, string> = {
   'appearance.sidebarPosition': 'side panel left right bocny panel',
   'appearance.sidebarCollapsed': 'hide sidebar rail skryt',
   'appearance.sidebarWidth': 'side panel width sirka',
+  'appearance.sidebarVisible': 'show hide enable sidebar side panel bocny panel zobrazit skryt',
+  'appearance.titlebarVisible':
+    'show hide enable titlebar title bar window header horna lista horni lista zobrazit skryt zapnut',
   'appearance.titlebarPlacement': 'title bar window header horna lista horni lista',
+  'appearance.statusbarVisible':
+    'show hide enable statusbar status bar bottom bar spodna lista dolni lista zobrazit skryt zapnut',
   'appearance.statusbarPlacement': 'status bar bottom bar spodna lista dolni lista',
   'general.secondaryPanelEnabled': 'bottom panel terminal panel druhy panel',
   'general.secondarySidebarEnabled': 'second sidebar aux bar druhy bocny panel',
