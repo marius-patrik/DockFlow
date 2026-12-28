@@ -20,10 +20,32 @@ jobs:
     name: Verify
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    # Headless verify (screenshot/DOM/e2e/latency) needs the real stack:
+    # Postgres + API server + dev server + chrome-headless-shell. Without
+    # provisioning, verify's headless section silently skipped in CI.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: dockflow
+          POSTGRES_PASSWORD: dockflow
+          POSTGRES_DB: dockflow
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U dockflow"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
     env:
       # Pinned to the versions Dockflow's document smoke test expects.
       PANDOC_VERSION: 3.8.2.1
       TYPST_VERSION: 0.15.1
+      CHROME_HEADLESS_SHELL_VERSION: 159.0.8154.112
+      PLAYWRIGHT_CORE_VERSION: 1.66.1
+      DATABASE_URL: postgres://dockflow:dockflow@127.0.0.1:5432/dockflow
+      BETTER_AUTH_SECRET: ci-only-secret-not-used-outside-ci
+      BETTER_AUTH_URL: http://127.0.0.1:5173
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -68,8 +90,54 @@ jobs:
             echo "TYPST_BIN=$tools_dir/typst-x86_64-unknown-linux-musl/typst"
           } >> "$GITHUB_ENV"
 
+      # Headless tools in the layout verify/e2e/latency expect
+      # (~/workspace/tools/pwtest; deliberately no repo dependency).
+      - name: Install headless browser tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          pwtest="$HOME/workspace/tools/pwtest"
+          mkdir -p "$pwtest/chrome-headless-shell/$CHROME_HEADLESS_SHELL_VERSION"
+          curl --fail --location --retry 3 \
+            "https://storage.googleapis.com/chrome-for-testing-public/${CHROME_HEADLESS_SHELL_VERSION}/linux64/chrome-headless-shell-linux64.zip" \
+            --output "$RUNNER_TEMP/chrome-headless-shell.zip"
+          unzip -q "$RUNNER_TEMP/chrome-headless-shell.zip" \
+            -d "$pwtest/chrome-headless-shell/$CHROME_HEADLESS_SHELL_VERSION"
+          cd "$pwtest"
+          bun add "playwright-core@$PLAYWRIGHT_CORE_VERSION"
+
+      # Real stack for headless verify: schema push, API server, dev
+      # server (proxies /api to the API server). Logs kept for failures.
+      - name: Start Dockflow stack
+        shell: bash
+        run: |
+          set -euo pipefail
+          bun run db:push
+          nohup bun run server > "$RUNNER_TEMP/dockflow-api.log" 2>&1 &
+          nohup bun run dev > "$RUNNER_TEMP/dockflow-dev.log" 2>&1 &
+          for _ in $(seq 1 60); do
+            if curl -fs http://127.0.0.1:5173/api/health >/dev/null \
+              && curl -fs http://127.0.0.1:5173/ >/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "stack did not become healthy" >&2
+          tail -n 50 "$RUNNER_TEMP/dockflow-api.log" "$RUNNER_TEMP/dockflow-dev.log" >&2
+          exit 1
+
       # Single source of truth: format, lint, typecheck, build, bundle
       # budgets, smoke tests, docs/parity checks, and any future checks
       # (including dead-code analysis) belong in scripts/verify.ts.
       - name: Verify
         run: bun run verify
+
+      - name: Upload stack logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dockflow-stack-logs
+          path: |
+            ${{ runner.temp }}/dockflow-api.log
+            ${{ runner.temp }}/dockflow-dev.log
+          if-no-files-found: ignore

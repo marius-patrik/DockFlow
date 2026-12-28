@@ -305,9 +305,11 @@ for (const s of smokes) {
 if (noHeadless) {
   record('headless', 'skip', quick ? '--quick' : '--no-headless');
 } else {
+  const pwtest =
+    process.env.DOCKFLOW_PWTEST ?? path.join(process.env.HOME ?? '', 'workspace/tools/pwtest');
   const chrome = globSync(
     'chrome-headless-shell/*/chrome-headless-shell-linux64/chrome-headless-shell',
-    { cwd: path.join(process.env.HOME ?? '', 'workspace/tools/pwtest') },
+    { cwd: pwtest },
   )[0];
   const url = process.env.DOCKFLOW_URL ?? 'http://127.0.0.1:5173/';
   let serverUp = false;
@@ -316,11 +318,14 @@ if (noHeadless) {
   } catch {
     serverUp = false;
   }
-  if (!chrome)
-    record('headless', 'skip', 'chrome-headless-shell not found in ~/workspace/tools/pwtest');
-  else if (!serverUp) record('headless', 'skip', `dev server not reachable at ${url}`);
+  // Locally a missing browser/server is an explicit skip; in CI the
+  // workflow provisions both, so missing either is a failure, never a
+  // silent green (headless previously never ran in CI at all).
+  const missingStatus = process.env.CI ? 'fail' : 'skip';
+  if (!chrome) record('headless', missingStatus, `chrome-headless-shell not found in ${pwtest}`);
+  else if (!serverUp) record('headless', missingStatus, `dev server not reachable at ${url}`);
   else {
-    const exe = path.join(process.env.HOME ?? '', 'workspace/tools/pwtest', chrome);
+    const exe = path.join(pwtest, chrome);
     const shot = path.join(tmpdir(), 'dockflow-verify.png');
     const okShot = await run('headless screenshot', [
       exe,
