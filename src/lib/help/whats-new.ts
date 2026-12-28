@@ -13,6 +13,7 @@ export interface WhatsNewEntry {
 
 /** Newest first. Each entry names the surface it changed (§16 P1). */
 export const WHATS_NEW: WhatsNewEntry[] = [
+  { date: '2026-12-28', title: 'Remote host-shell: add any SSH server with agent, identity-file, Keychain SSH-key or Keychain password login, then open a shell on that host', surface: 'Remote', target: { kind: 'panel', panelId: 'remote' } },
   {
     date: '2026-12-28',
     title:
@@ -20,18 +21,26 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     surface: 'Repository → landing (scripts/land-all.ts)',
       'Sheet gains workbook Themes: a 24-theme gallery with swatch previews that recolours and refonts the whole workbook, custom theme colours (all 12 slots), heading/body theme fonts, Office/Subtle/Moderate/Intense theme effects, saved custom themes, and saving or browsing .thmx theme files — round-tripping through xlsx',
     surface: 'Sheet sidebar → Themes',
+      'Image gains History, undo & snapshots verification: labelled state list with click-to-revert jump, undo/redo toggle versus step backward/forward, states cap, non-linear history branch, visibility-undoable toggle, snapshot kinds with restore, history and art-history brush sources, purge and edit log — with a server-rendered state-timeline preview',
+    surface: 'Image',
+      'Slide Show: Set Up Slide Show (speaker/individual/kiosk, loop, range or custom show, manual or timings advance, presenter view, captions), custom shows create/copy/remove/show, hide slide, rehearse timings with keep/discard, presenter view with next slide, notes and timer, pen/highlighter/laser/eraser with ink keep-or-discard, black/white screen, pause, type-a-number jump, wheel and swipe navigation',
+    surface: 'Slide',
   },
   {
     date: '2026-12-28',
     title:
       'Document accessibility: checker with errors, warnings, tips and fix guidance (alt text, table headers, heading order, contrast, link text, floating objects), alt-text editor with generated descriptions for pictures, shapes, charts, SmartArt, tables, ink, video and 3D models, heading-structure navigation, reading order, document title and language, high contrast, Read Aloud',
     surface: 'Document → Review → Accessibility',
+      'Slide Animations: the full Entrance, Emphasis, Exit and Motion Path catalogue with tiers and search, multiple effects per object, an Animation Pane grouped by click sequence with numbered tags on objects, timing and effect options, triggers, Animation Painter, motion-path point editing, preview, and present-mode click-step playback — animations round-trip through .pptx',
+    surface: 'Slide',
   },
   {
     date: '2026-12-28',
     title:
       'Document equations: structure palette (fractions, scripts, radicals, integrals, matrices), math symbol galleries, Math AutoCorrect, professional/linear formats, justification and numbering, save-to-gallery, normal-text conversion, OMML/MathML and LaTeX interchange, chemical/physics notation',
     surface: 'Document → Insert → Equation',
+      'Video gains Audio codecs & tracks: every audio codec family with direct-vs-transcode route, mono-to-7.1 downmix, language-preference track choice, video-only audio disable, and honest Atmos/DTS:X and passthrough status',
+    surface: 'Video sidebar → Audio codecs & tracks',
   },
   {
     date: '2026-12-28',
@@ -44,6 +53,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Video gains Containers & formats: every container family with its playback route, ffprobe sniffing that wins over file extension, moov-at-end and broken-AVI repair plans, and honest SWF/Smooth Streaming/torrent status',
     surface: 'Video sidebar → Containers & formats',
+      'Image gains Retouching & repair verification: spot healing proximity/texture/content-aware scoring, healing diffusion, patch adaptation, content-aware move and fill candidates, clone stamp transforms and sample modes, red eye, blur/sharpen/smudge, dodge/burn with protect tones, sponge, dust and despeckle — with a server-rendered synthetic-scene preview',
+    surface: 'Image',
   },
   {
     date: '2026-12-28',
@@ -92,6 +103,14 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Styling guardrail completed: the no-profile-special-cases gate now also catches switch/case and profile lookup tables for every built-in profile including Windows XP, and the styling checklist counts only genuinely open work (239 done, 7 open)',
       'Dockflow configuration is YAML now: profile folders, the settings schema and project baselines are readable .yaml files, profile export/import uses YAML (older JSON profile folders still import), and only tool-mandated files like package.json stay JSON',
     surface: 'Settings → Profiles',
+      'Explorer sidebar: the stacked tree section now shows the workspace name instead of a second Explorer header, symlinked files and folders (PLAN.md, docs) carry a link marker, and the account stack is separated from the tree',
+    surface: 'Explorer',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Window controls and tooltips polished: traffic-light discs get an inset border, press feedback and a focus ring, and tooltips gain a proper shadow, border and shortcut chip — every colour and dimension is adjustable in the theme editor',
+    surface: 'Shell',
   },
   {
     date: '2026-12-27',
@@ -144,6 +163,14 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Shortcuts are proper key chips everywhere — menus, the account/Settings menu, command palette, tooltips and the shortcut sheet render each key as its own chip, restylable through the Kbd theme variables',
+    surface: 'Menus',
+      "The Dockflow look now uses the same floating-window setup as the macOS and Windows looks: rounded floating windows, window controls and title in the titlebar, minimise into the dock icon, and a translucent material — with Dockflow's own custom controls and liquid-glass finish",
+    surface: 'Profiles',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Welcome "Pick a look" cards now apply the profile look instantly — the picker preloads the profile layers before activating, and the macOS colour layer loads again',
     surface: 'Welcome',
   },
@@ -152,6 +179,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Compact shell scale: sidebar and account rows are tighter with matched 16px icons, the sidebar collapses to its icon rail earlier on narrow windows instead of clipping labels, the welcome surface is denser, and the status bar sheds informational items before crowding',
     surface: 'Shell',
+      'Slide Drawing: a searchable shape gallery (lines, rectangles, basic shapes, block arrows, equation, flowchart, stars and banners, callouts) with recently used shapes, Quick Styles, gradient/picture/texture fill, outline dashes and arrowheads, shape effects, align/distribute/group, and a selection pane — Shift-click to select several shapes',
+    surface: 'Slide',
   },
   {
     date: '2026-12-27',
@@ -378,6 +407,30 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'PCB placement depth: footprint properties with custom fields, DNP and exclude flags, change or update footprints from the library keeping position and nets, edit a board footprint in the footprint editor, lock tracks and graphics, group items to move/rotate/copy as one, footprint-local ratsnest coloured by net class, and courtyard clearance halos',
     surface: 'PCB',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Music → Podcasts: chapter lists and transcript search with click-to-seek, retention and auto-download plans, episode queue with remaining time, and speech speed, silence-trim and voice-boost controls',
+    surface: 'Music → Podcasts',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Music → Lyrics: word-by-word karaoke highlighting from enhanced LRC, embedded-tag and sidecar .lrc lyrics, side-by-side translation, romanisation toggle, lyric snippet sharing and checked tag/sidecar save planning',
+    surface: 'Music → Lyrics',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Music → Sources: every library source in one catalogue with your per-source counts, drag-and-drop audio import with classification, and Subsonic/Jellyfin/WebDAV/S3 remote-source configuration validation',
+    surface: 'Music → Sources',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Music → Mixes: daily and weekly mixes from your listening, On Repeat, Repeat Rewind, Discover Weekly, Release Radar, Blend with a second taste, decade Time Capsule, focus/workout/chill mood mixes and seed-based Smart Shuffle — play any mix or save it as a playlist',
+    surface: 'Music → Mixes',
   },
   {
     date: '2026-12-27',
@@ -644,6 +697,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'GitHub team, Actions secret and variable forms now explain blank fields inline with a summary and focus, instead of sitting on a silently disabled button',
+    surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Windows now minimise with an effect: scale shrinks into the dock or taskbar icon, genie squeezes in macOS-style, or none for instant — restore plays it in reverse, and reduced motion always wins',
     surface: 'Settings → Appearance',
     target: {
@@ -691,6 +750,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Blank forms explain themselves in more places: Code Save as, Diagram rename and Image preset groups now show a required marker, inline + summary errors and focus the field instead of a silently disabled button',
+    surface: 'Forms',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'PCB schematic graphics: add text, text boxes, shapes, images and tables to a schematic, set paper size, orientation, margins and title block, follow hyperlinks into the Browser panel, and plot the schematic to PDF, SVG, DXF, HPGL or PostScript in colour or black-and-white',
     surface: 'PCB',
   },
@@ -729,18 +794,24 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'CAD import: open STEP/IGES solids, DXF/SVG sketches and STL/OBJ/PLY/3MF mesh bodies as editable base features (unit detection, healing, import as body/component/new design), insert a linked component from another design, or drop in an ISO standard part (screws, bolts, nuts, washers, dowel pins) generated as editable features',
     surface: 'CAD → Import',
+      'More VS Code commands work from the palette: Show Extensions (language servers), Open Folder (workspace picker), Run Task (package.json scripts and .vscode/tasks.json in the terminal), Configure Snippets (workspace .code-snippets expanding in the editor), Settings Sync, Check for Updates, and Go to Symbol in Workspace — general commands any profile can bind, VS Code keymap in the VS Code profile',
+    surface: 'Editor / Terminal / Settings',
   },
   {
     date: '2026-12-27',
     title:
       'Image detail checks: colour table extracted from your image with hue/luminance/popularity sorting and .act export, HDR histogram with exposure readout, colour-blind and duotone proof previews, layer bounds with off-canvas flags, and 20 verified detail checks covering type, shapes, proof presets and more',
     surface: 'Image → Detail checks',
+      'More VS Code settings as general settings: file watcher exclude globs, welcome walkthroughs on install, telemetry level, update channel, and extensions auto-update / ignore recommendations — VS Code defaults in the VS Code profile',
+    surface: 'Settings / Workspace',
   },
   {
     date: '2026-12-27',
     title:
       'Music → Residency shows where every copy of each recording lives (this device, server, remote, relay, YouTube), with storage filters, usage by location and a preferred-copy choice',
     surface: 'Music → Residency',
+      'More VS Code theme colours resolve exactly: find-widget toggle, peek view border/editor/result, merge editor headers, and the inactive-window title bar — dedicated theme variables any profile can set, Dark Modern values in the VS Code profile',
+    surface: 'Settings / Themes / Editor',
   },
   {
     date: '2026-12-27',
@@ -749,66 +820,100 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     surface: 'Settings → Layout',
       'More small forms explain themselves: splitting a PDF with no page range, publishing a release with no tag, and creating a CAD branch with no name now show a named error and focus the field instead of a silently disabled button',
     surface: 'Document / Repository / CAD',
+      'More VS Code theme colours resolve exactly in the editor: inactive selection, word highlight, whitespace, active indent guide, bracket match, error/warning/info squiggles, gutter change bars, minimap and its slider, hover and suggest widgets — dedicated theme variables any profile can set, Dark Modern values in the VS Code profile',
+    surface: 'Settings / Themes / Editor',
   },
   {
     date: '2026-12-27',
     title:
       'Repository settings and admin in Repository now follow the app language (English, Czech, Slovak), including general settings, collaborators, rulesets, webhooks, Actions secrets, environments, deploy keys, Pages, moderation and the danger zone',
     surface: 'Repository → Settings',
+      'More VS Code theme colours resolve exactly: list highlight, button hover, menu and quick-input selection, notification centre header, breadcrumbs, tree indent guides and git decoration colours in Explorer — dedicated theme variables any profile can set, Dark Modern values in the VS Code profile',
+    surface: 'Settings / Themes / Explorer',
   },
   {
     date: '2026-12-27',
     title:
       'PCB board sync: Update PCB from schematic now shows a change report first (added, removed, changed, warnings) with match-by-reference or UUID-path, reassign-footprints and delete-extra options; back-annotate reference/value/footprint changes to the schematic, and cross-probe between symbol and footprint both ways',
     surface: 'PCB',
+      'More VS Code theme colours resolve exactly: scrollbar hover/active, editor group header, panel titles, sidebar section headers, list selection, input background/placeholder, selection and error colours — dedicated theme variables any profile can set, Dark Modern values in the VS Code profile',
+    surface: 'Settings / Themes',
+      'Slide Transitions: the full Subtle and Exciting gallery (Fade to Morph, Cube, Vortex and Dynamic Content) with Effect Options per transition, preview and auto-preview, transition sounds with loop, Apply to All or Section, Transition Painter, and a reduced-motion fallback — transitions round-trip through .pptx including Morph',
+    surface: 'Slide',
   },
   {
     date: '2026-12-27',
     title:
       'Vector strokes: align dashes to corners and path ends (lengths adjust to fit), preview bounds include stroke weight, caps, arrowheads and width profiles, and Outline Stroke expands dashes, arrowheads and variable width faithfully',
     surface: 'Vector → Appearance',
+      'More VS Code settings as general settings: panel alignment, preferred dark/light colour themes for auto-detect, editor actions location, terminal tabs on/off, and hot exit (prompt before leaving with unsaved editors when off) — VS Code defaults in the VS Code profile',
+    surface: 'Settings / Workbench',
+      'Slide Design: a 12-theme gallery with live previews and custom themes, browse .thmx/.potx theme files, colour/font/effect/background variants, 12 theme colours, slide-size presets with maximize/fit resizing, Format Background (solid, gradient, picture, texture, pattern), hide background graphics, apply a theme to one slide or all, and Design Ideas you can apply, dismiss or refresh',
+    surface: 'Slide',
   },
   {
     date: '2026-12-27',
     title:
       'Sheet gains a Name Manager plus conditional formatting and data validation editors in its sidebar: define names (workbook or sheet scope, with comments), create names from a header row, add highlight/top-10/duplicate/formula rules, set validation criteria with prompts and error alerts, and circle invalid data using server evaluation',
     surface: 'Sheet',
+      'More VS Code settings as general settings: file associations (glob to language), default file encoding, native title bar style, editor tabs multiple/single/none, and git autofetch with period — VS Code defaults in the VS Code profile',
+    surface: 'Settings / Editor / Source Control',
+      'Slide Media: video and audio from device or YouTube/Vimeo/online URL, record audio and screen, cameo placeholders, playback controls with trim, fade, poster and playback options, WebVTT captions, animated GIF and SVG-to-shapes, and linked/embedded media management',
+    surface: 'Slide',
   },
   {
     date: '2026-12-27',
     title:
       'Document Layout tab: Page Setup with margins/gutter, orientation and custom paper size, columns (presets, widths, line between), page/column/wrapping breaks, line numbers, hyphenation with manual review, and numeric indent/spacing controls — editor and PDF export follow',
     surface: 'Document → Layout',
+      'Explorer file nesting: related files nest under a parent file (app.js and app.d.ts under app.ts, lockfiles under package.json) with editable patterns and expand-by-default control — general settings, VS Code defaults in the VS Code profile',
+    surface: 'Explorer / Settings',
+      'Slide Comments & Text: comment threads on slides, objects and text ranges with replies and resolve, horizontal/vertical text boxes, Header & Footer with date/footer/slide number, WordArt styles, date and slide-number fields, equations with linear-to-professional conversion, symbol and emoji pickers, and OLE object records',
+    surface: 'Slide',
   },
   {
     date: '2026-12-27',
     title:
       'Music queue knows its context: queued songs play in order, then your album or playlist resumes where it left off, and the queue shows total time, time remaining and when it ends',
     surface: 'Music → Queue',
+      'Git stash and merge: stash changes (with optional message and untracked files), pop the latest stash, and merge another branch into the current one from Source Control — also in the command palette as git.stash and git.merge',
+    surface: 'Source Control / Command palette',
+      'Slide Drawing: a searchable shape gallery (lines, rectangles, basic shapes, block arrows, equation, flowchart, stars and banners, callouts) with recently used shapes, Quick Styles, gradient/picture/texture fill, outline dashes and arrowheads, shape effects, align/distribute/group, and a selection pane — Shift-click to select several shapes',
+    surface: 'Slide',
   },
   {
     date: '2026-12-27',
     title:
       'Zed profile: One Dark and One Light with exact Zed colours, project panel, flat tabs and no activity bar — plus import any Zed theme JSON as a colour profile',
     surface: 'Settings → Profiles',
+      'Editor options depth: word wrap modes (off/on/column/bounded) with wrap column and wrapping indent, line number modes, glyph margin, overview ruler, line highlight, cursor width, and minimap side/scale/slider — all general settings, with VS Code defaults in the VS Code profile',
+    surface: 'Settings → Editor / VS Code profile',
+      'Slide File section: document properties (author, keywords, category…) that round-trip through .pptx, Info readout, Save As to Dockflow/.pptx/PDF, mark as final, Document Inspector with remove-all, pinned Recent presentations, and AutoRecover restore offers',
+    surface: 'Slide',
   },
   {
     date: '2026-12-27',
     title:
       'Small forms explain themselves: an invalid OTP URI in Keychain, creating a Document style with no name or no selection, and posting an empty Document comment now show a named error and focus the field instead of silently doing nothing',
     surface: 'Keychain / Document',
+      'VS Code commands batch 3: Go to Line, Go to Symbol, Find/Replace in Files, new terminal, focus first editor group, navigate back/forward through panel history, Open Recent, new/close window, move panel to secondary sidebar, and Git create-branch/checkout — in the palette under their VS Code ids with VS Code keybindings in the VS Code profile',
+    surface: 'Command palette / VS Code profile',
   },
   {
     date: '2026-12-27',
     title:
       'Import theme files from other platforms: Windows .theme files, Windows Terminal colour schemes and iTerm2 .itermcolors join VS Code themes — each becomes an editable colour profile',
     surface: 'Settings → Profiles',
+      'VS Code commands batch 2: 19 editor actions (format, rename, go to definition, quick fix, multi-cursor, next problem and more) plus full screen, Show Search, Save All, settings/keybindings JSON, icon theme, profiles and activity-bar toggle — all in the palette under their VS Code ids, with VS Code keybindings in the VS Code profile',
+    surface: 'Command palette / VS Code profile',
   },
   {
     date: '2026-12-27',
     title:
       'Image print & prepress: proof, separation and overprint previews with ink-limit and rich-black readout, halftone screening (frequency/angle/dot shape), trap preview, and PDF/X export with output intent, crop/registration marks, spot plates and a validation report',
     surface: 'Image → Print & prepress',
+      'VS Code theme import now understands 107 colour keys (activity bar, tabs, terminal ANSI, diff, menus, git decorations and more), and the VS Code profile sets exact Dark Modern values for them',
+    surface: 'Profiles → Import VS Code theme',
   },
   {
     date: '2026-12-27',
@@ -1726,18 +1831,35 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title: 'Vector Align: key object/artboard, distribute spacing, pixel grid, glyph bounds',
     surface: 'Vector panel',
+    title: 'Slide clipboard: Paste Special, Format Painter, clipboard pane, thumbnail multi-select',
+    surface: 'Slide panel',
+  },
+  {
+    date: '2026-12-27',
+    title: 'Slide clipboard: Paste Special, Format Painter, clipboard pane, thumbnail multi-select',
+    surface: 'Slide panel',
   },
   {
     date: '2026-12-27',
     title:
       'CAD sketch dimensions: ordinate, auto-dimension, expression entry, constraint glyphs and inference',
     surface: 'CAD panel',
+      'Slide Font: family/size pickers, text effects, change case, highlight, Font dialog, missing-font warning',
+    surface: 'Slide panel',
   },
   {
     date: '2026-12-27',
     title:
       'Sheet: workbook properties, custom properties, Mark as Final, Inspect, accessibility + compatibility checks, Save As',
     surface: 'Sheet panel',
+      'Slide Paragraph: bullets, numbering, multilevel lists, line spacing, columns, ruler tab stops, AutoFit',
+    surface: 'Slide panel',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Slide Font: family/size pickers, text effects, change case, highlight, Font dialog, missing-font warning',
+    surface: 'Slide panel',
   },
   {
     date: '2026-12-27',
@@ -1759,18 +1881,38 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title: 'Video Menus: VLC menu tree with live disabled reasons, command ids and MCP tools',
     surface: 'Video panel',
+      'Slide Editing: Find/Replace with highlighting, undo history, Repeat, AutoCorrect and AutoFormat as you type',
+    surface: 'Slide panel',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Slide Paragraph: bullets, numbering, multilevel lists, line spacing, columns, ruler tab stops, AutoFit',
+    surface: 'Slide panel',
   },
   {
     date: '2026-12-27',
     title:
       'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
     surface: 'Autonomy scripts',
+      'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
+    surface: 'Autonomy scripts',
+      'Slide Insert: table grid/dialog/draw/embedded spreadsheet, pictures, stock + online search, screenshot, photo album, placeholder',
+    surface: 'Slide panel',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Slide Editing: Find/Replace with highlighting, undo history, Repeat, AutoCorrect and AutoFormat as you type',
+    surface: 'Slide panel',
   },
   {
     date: '2026-12-27',
     title:
       'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
     surface: 'Autonomy scripts',
+      'Slide Draw: pen/highlighter/pencil ink with pressure, erasers, lasso, ruler, Ink to Shape, Ink Replay',
+    surface: 'Slide panel',
   },
   {
     date: '2026-12-27',
@@ -1802,6 +1944,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Sheet Styles: Excel cell-style gallery, custom styles from selection, merge styles, Format as Table light/medium/dark with banding options',
     surface: 'Sheet panel',
+      'Slide Insert: table grid/dialog/draw/embedded spreadsheet, pictures, stock + online search, screenshot, photo album, placeholder',
+    surface: 'Slide panel',
   },
   {
     date: '2026-12-27',
@@ -1829,5 +1973,15 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Video Session & state: restore/recovery plans, per-file state, audio-focus and ducking policy, sleep timer, wake status, state export/import',
     surface: 'Video panel',
+    title: 'Music Radio: song/artist/genre/mood seeded radio, ICY artwork lookup',
+    surface: 'Music panel',
+      'Slide Illustrations & Links: icon library, SmartArt, chart gallery + data editor, hyperlinks, actions, Zoom links',
+    surface: 'Slide panel',
+  },
+  {
+    date: '2026-12-28',
+    title:
+      'Slide Record: narration studio with teleprompter, ink, captions, cameo and video export',
+    surface: 'Slide panel',
   },
 ];

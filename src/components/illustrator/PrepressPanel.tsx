@@ -213,7 +213,7 @@ export function PrepressPanel({
                 issue.severity === 'error'
                   ? 'text-destructive'
                   : issue.severity === 'warning'
-                    ? 'text-amber-600'
+                    ? 'text-warning'
                     : 'text-muted-foreground'
               }
             >
