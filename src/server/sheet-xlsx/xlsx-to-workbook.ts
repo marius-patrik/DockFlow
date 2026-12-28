@@ -475,3 +475,4 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
     cellStyles: [],
     cellStyles: namedStyles.cellStyles,
     deletedBuiltInCellStyles: [],
+      charts: [],

@@ -776,3 +776,125 @@ export function columnLetters(index: number): string {
  * validate its shape at the boundary.
   format: sheetCellStyleFormatSchema.default({}),
   /** Materialised named cell styles (slice 15); built-ins live in the lib catalogue. */
+/** Chart types (slice 18, docs/plans/sheet-charts.md). */
+export const sheetChartTypeSchema = z.enum([
+  'column',
+  'columnStacked',
+  'columnPercentStacked',
+  'bar',
+  'barStacked',
+  'barPercentStacked',
+  'line',
+  'lineMarkers',
+  'lineStacked',
+  'linePercentStacked',
+  'area',
+  'areaStacked',
+  'areaPercentStacked',
+  'pie',
+  'doughnut',
+  'scatter',
+  'scatterLines',
+  'scatterSmooth',
+export type SheetChartType = z.infer<typeof sheetChartTypeSchema>;
+export const sheetChartSeriesSchema = z.object({
+  /** Literal series name; nameRef (A1 cell) wins when set. */
+  name: z.string().max(255).optional(),
+  nameRef: z.string().max(64).optional(),
+  /** A1 range of values on the chart's sheet. */
+  valuesRef: z.string().min(1).max(64),
+  /** A1 range of category labels (defaults to the chart's). */
+  categoriesRef: z.string().max(64).optional(),
+  color: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+  hidden: z.boolean().default(false),
+export type SheetChartSeries = z.infer<typeof sheetChartSeriesSchema>;
+/** Embedded chart object (slice 18). Computation is server-side. */
+export const sheetChartSchema = z.object({
+  type: sheetChartTypeSchema.default('column'),
+  /** A1 cell the title is linked to (Excel linked chart title). */
+  titleRef: z.string().max(64).optional(),
+  categoryAxisTitle: z.string().max(512).optional(),
+  valueAxisTitle: z.string().max(512).optional(),
+  /** Source range the chart was created from (switch row/column). */
+  dataRange: sheetRangeSchema.optional(),
+  seriesIn: z.enum(['columns', 'rows']).default('columns'),
+  categoriesRef: z.string().max(64).optional(),
+  series: z.array(sheetChartSeriesSchema).min(1).max(255),
+  legend: z.enum(['none', 'right', 'bottom', 'top', 'left']).default('bottom'),
+  dataLabels: z
+      showValue: z.boolean().default(false),
+      showCategory: z.boolean().default(false),
+      showSeries: z.boolean().default(false),
+      showPercent: z.boolean().default(false),
+      showLeaderLines: z.boolean().default(false),
+      position: z
+        .enum(['outsideEnd', 'insideEnd', 'insideBase', 'center', 'bestFit'])
+        .default('outsideEnd'),
+      showValue: false,
+      showCategory: false,
+      showSeries: false,
+      showPercent: false,
+      showLeaderLines: false,
+      position: 'outsideEnd',
+  /** Excel gap width: 0-500 (% of bar width). */
+  gapWidth: z.number().int().min(0).max(500).default(150),
+  /** Excel series overlap: -100..100. */
+  overlap: z.number().int().min(-100).max(100).default(-27),
+  doughnutHoleSize: z.number().int().min(0).max(90).default(50),
+  firstSliceAngle: z.number().int().min(0).max(360).default(0),
+  palette: z.enum(['colorful', 'monochromatic']).default('colorful'),
+  majorGridlines: z.boolean().default(true),
+  showHiddenData: z.boolean().default(false),
+  emptyCells: z.enum(['gap', 'zero', 'span']).default('gap'),
+  valueAxis: z
+      min: z.number().optional(),
+      max: z.number().optional(),
+      majorUnit: z.number().positive().optional(),
+      logScale: z.boolean().default(false),
+      reverse: z.boolean().default(false),
+    .default({ logScale: false, reverse: false }),
+  trendline: z
+      type: z
+          'linear',
+          'exponential',
+          'logarithmic',
+          'power',
+          'polynomial',
+          'movingAverage',
+        .default('none'),
+      order: z.number().int().min(2).max(6).default(2),
+      period: z.number().int().min(2).max(100).default(2),
+      forecastForward: z.number().min(0).max(1000).default(0),
+      forecastBackward: z.number().min(0).max(1000).default(0),
+      displayEquation: z.boolean().default(false),
+      displayRSquared: z.boolean().default(false),
+      type: 'none',
+      order: 2,
+      period: 2,
+      forecastForward: 0,
+      forecastBackward: 0,
+      displayEquation: false,
+      displayRSquared: false,
+  errorBars: z
+      kind: z
+        .enum(['none', 'fixed', 'percentage', 'standardDeviation', 'standardError'])
+        .default('none'),
+      value: z.number().min(0).max(1_000_000).default(0),
+    .default({ kind: 'none', value: 0 }),
+  /** Anchor cell + size in px; fully adjustable. */
+  anchor: z
+      row: z.number().int().min(0).default(0),
+      column: z.number().int().min(0).default(0),
+      width: z.number().int().min(80).max(4000).default(480),
+      height: z.number().int().min(60).max(4000).default(288),
+    .default({ row: 0, column: 0, width: 480, height: 288 }),
+export type SheetChart = z.infer<typeof sheetChartSchema>;
+  /** Embedded charts on this sheet (slice 18). */
+  charts: z.array(sheetChartSchema).max(1024).default([]),
+  /** Materialised built-in flag + format patch (slice 15 cell styles). */
+  /** Custom cell styles + built-in overrides (slice 12). */
+  /** Built-in cell styles deleted from the gallery (slice 15). */
+  /** Cell -> named style, keyed sheetId then "row,col" (slice 15). */
+        charts: [],
