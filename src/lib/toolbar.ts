@@ -127,6 +127,12 @@ export interface ToolbarStatusItem {
   onSelect?: (() => void) | undefined;
   /** Custom tooltip text (never native title=). */
   tooltip?: string | undefined;
+  /**
+   * Narrow-window shedding priority (UX §20 Shell): higher survives
+   * longer as the status bar narrows; absent reads as 0 (sheds first).
+   * See `statusItemShedClass`.
+   */
+  priority?: number | undefined;
 }
 
 export interface ToolbarContributions {

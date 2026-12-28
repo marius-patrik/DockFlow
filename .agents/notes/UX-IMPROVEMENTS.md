@@ -768,8 +768,13 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   hover preview carries title + path + unsaved state; pinned tabs and
   middle-click close already shipped — `src/lib/panel-ux/`, unit tests
   8/8.)
-- [ ] **P1** Statusbar items: click = detail popover; priority shedding
-  at narrow widths; customisable.
+- [x] **P1** Statusbar items: click = detail popover; priority shedding
+  at narrow widths; customisable. (Click: git branch picker, problems
+  panel, notifications centre, panel picker menus. Customisable:
+  `general.hiddenStatusItems` right-click toggles. Shedding TODO row
+  55: `ToolbarStatusItem.priority` + `statusItemShedClass` tiers
+  980/760/560px, lowest first, sidebar exempt; editor items tiered
+  language 60 > indentation 30 > encoding 20 > EOL 10; unit tests.)
 - [ ] **P1** Sidebar sections remember scroll/expansion per workspace;
   drag between sections where meaningful.
 - [x] **P2** Window title/favicon reflect active panel + dirty state.

@@ -24,6 +24,7 @@ import {
 } from '@/lib/notifications';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
 import type { ShellRegionId } from '@/lib/shell-layout';
+import { statusItemShedClass } from '@/lib/status-item-shed-class';
 import { parseHiddenStatusItems, visibleStatusItems } from '@/lib/status-items';
 import { type ToolbarStatusItem, useActiveToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
@@ -208,6 +209,7 @@ export function ProblemsStatusElement({ region }: StatusElementProps) {
 }
 
 function PanelStatusItem({ item, region }: { item: ToolbarStatusItem; region: ShellRegionId }) {
+  const shed = statusItemShedClass(item.priority, region);
   const label = (
     <>
       {item.icon ? <item.icon className="size-3.5" /> : null}
@@ -219,7 +221,7 @@ function PanelStatusItem({ item, region }: { item: ToolbarStatusItem; region: Sh
       <DropdownMenu>
         <Tip content={item.tooltip ?? item.label}>
           <DropdownMenuTrigger
-            render={<button type="button" className={statusButtonClass(region)} />}
+            render={<button type="button" className={`${statusButtonClass(region)} ${shed}`} />}
           >
             {label}
           </DropdownMenuTrigger>
@@ -247,14 +249,20 @@ function PanelStatusItem({ item, region }: { item: ToolbarStatusItem; region: Sh
   if (item.onSelect) {
     return (
       <Tip content={item.tooltip ?? item.label}>
-        <button type="button" onClick={item.onSelect} className={statusButtonClass(region)}>
+        <button
+          type="button"
+          onClick={item.onSelect}
+          className={`${statusButtonClass(region)} ${shed}`}
+        >
           {label}
         </button>
       </Tip>
     );
   }
   return (
-    <span className="flex items-center gap-(--tab-spacing) px-(--statusbar-item-padding-x)">
+    <span
+      className={`flex items-center gap-(--tab-spacing) px-(--statusbar-item-padding-x) ${shed}`}
+    >
       {label}
     </span>
   );
