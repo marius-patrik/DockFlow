@@ -29,6 +29,7 @@ unrendered — systemd would see literal placeholders.
 | `DOCKFLOW_PATH` | `/opt/hatch-image/bin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin` | unit `PATH` (`/usr/sbin` for `useradd`) |
 | `DOCKFLOW_SYSTEMD_DIR` | `/etc/systemd/system` | where rendered units install |
 | `DOCKFLOW_SYSTEMCTL_BIN` | `systemctl` | systemctl command |
+| `DOCKFLOW_BRANCH_HYGIENE_RUNNER` | `$DOCKFLOW_HOME/workspace/projects/dockflow-wt/branch-hygiene-runner` | worktree pinned to `origin/dev` the branch-hygiene timer runs from (bootstrapped by ensure-stack) |
 | `DOCKFLOW_ENV_FILE` | `$DOCKFLOW_PROJECT_DIR/.env` | LiteLLM unit `EnvironmentFile` |
 | `DOCKFLOW_EGRESS_PROXY` | `http://hatch-egress-proxy:3128` (never inherited from `HTTPS_PROXY` — rendered units persist on disk) | outbound proxy in api/litellm/tunnel; **empty = direct outbound** |
 | `DOCKFLOW_NO_PROXY` | `127.0.0.1,localhost,::1` | api unit `NO_PROXY` |
@@ -63,16 +64,19 @@ Rendered tunnel values are pinned as `Environment=` in
 re-run `ops/ensure-stack.sh` after changing any variable; it
 re-renders, and restarts the stack only if a unit actually changed.
 
-## Auth origin (`BETTER_AUTH_URL`)
+## Auth origin (`PUBLIC_URL`)
 
-`BETTER_AUTH_URL` in `.env` (see `.env.example`) is the origin users'
-browsers use to reach Dockflow; the API defaults to
-`http://127.0.0.1:5173` when unset. Set it to your real origin
-whenever Dockflow is reached any other way — another port, a LAN
-hostname, a Tailscale Serve name (`https://<host>.<tailnet>.ts.net:8443`),
-or a reverse proxy — and register OAuth callbacks as
-`<BETTER_AUTH_URL>/api/auth/callback/<provider>`. Additional origins
-users may arrive from go in `BETTER_AUTH_TRUSTED_ORIGINS`
-(comma-separated). Ports: dev client `5173`, API `API_PORT` (default
-`3001`), LiteLLM `4000` — if you move the client port, move
-`BETTER_AUTH_URL` and the tunnel ports with it.
+`PUBLIC_URL` in `.env` (see `.env.example`; legacy `BETTER_AUTH_URL`
+also works) is the origin users' browsers use to reach Dockflow.
+Unset, it derives from `HOST`/`PORT` in production and stays the
+Rsbuild dev origin (`http://127.0.0.1:5173`) in dev. Set it to your
+real origin whenever Dockflow is reached any other way — another
+port, a LAN hostname, a Tailscale Serve name
+(`https://<host>.<tailnet>.ts.net:8443`), or a reverse proxy — and
+register OAuth callbacks as
+`<PUBLIC_URL>/api/auth/callback/<provider>`. Additional origins
+users may arrive from go in `TRUSTED_ORIGINS` (legacy
+`BETTER_AUTH_TRUSTED_ORIGINS`; comma-separated). Ports: dev client
+`5173`, API `PORT` (legacy `API_PORT`, default `3001`), LiteLLM
+`4000` — if you move the client port, move `PUBLIC_URL` and the
+tunnel ports with it.
