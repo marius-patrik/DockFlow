@@ -210,6 +210,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Styling guardrail completed: the no-profile-special-cases gate now also catches switch/case and profile lookup tables for every built-in profile including Windows XP, and the styling checklist counts only genuinely open work (239 done, 7 open)',
     surface: 'Settings → Profiles',
     surface: 'Styling',
+    surface: 'Settings → Appearance',
   },
   {
     date: '2026-12-27',
@@ -2295,6 +2296,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
     surface: 'Autonomy scripts',
+    surface: 'Repository',
   },
   {
     date: '2026-12-27',
