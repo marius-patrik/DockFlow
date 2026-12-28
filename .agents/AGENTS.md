@@ -155,7 +155,7 @@ Form follows function.
 - Tab pill spacing: equal gaps edge→icon→text→close→edge; solid button
   variables, no alpha tints; radius = button radius, not fully rounded.
 - Animated icons everywhere an equivalent exists (`AnimatedIcon.tsx`);
-  `appearance.animateIcons` toggle; respect reduced motion. Icon sizes:
+  `appearance.animateIcons` toggle; respect reduced motion. Every default panel icon name resolves in BOTH animated+static packs (`panel-icons.tsx`, gate `tests/unit/panel-icons.test.ts`) — a missing name renders undefined and crashes the shell. Icon sizes:
   exactly three shared tokens (`--icon-size-sm`/`--icon-size`/
   `--icon-size-lg`, adjustable, gate `tests/unit/icon-size-tokens.test.ts`).
 - Standards (Patrik 2026-12-28, gate `tests/unit/standards-audit.test.ts`):
