@@ -308,3 +308,172 @@ export function SheetStylesSection(props: Props) {
     </div>
   );
 }
+import { useCallback, useEffect, useState } from 'react';
+import type { SheetCellStyle, SheetWorkbook } from '@/lib/sheet-model';
+const DENSITY_KEY = 'dockflow-sheet-styles-density';
+const CATEGORIES = [
+  'goodBadNeutral',
+  'dataModel',
+  'titlesHeadings',
+  'themed',
+  'numberFormat',
+  'custom',
+] as const;
+type CatalogueStyle = SheetCellStyle & { assigned: number };
+  catalogue: (workbook: SheetWorkbook | null) => Promise<{ styles: CatalogueStyle[] }>;
+  applyStyle: (
+  upsert: (
+    options: {
+      name: string;
+      format?: SheetCellStyle['format'];
+      sourceName?: string;
+    },
+  deleteStyle: (workbook: SheetWorkbook, name: string) => Promise<{ workbook: SheetWorkbook }>;
+  fromSelection: (
+  mergeSources: { id: number; name: string }[];
+  mergeFrom: (
+    sourceId: number,
+    onConflict: 'skip' | 'overwrite' | 'rename',
+  ) => Promise<{ workbook: SheetWorkbook; outcomes: { name: string; action: string }[] }>;
+ * Home Styles cell-style gallery for the Sheet sidebar
+ * (docs/plans/sheet-cell-styles.md). All style processing runs
+ * server-side; this renders the gallery and sends commands. Preview
+ * swatches are display formatting of catalogue data only.
+export function SheetStylesSection({
+  snapshot,
+  apply,
+  catalogue,
+  applyStyle,
+  upsert,
+  deleteStyle,
+  fromSelection,
+  mergeSources,
+  mergeFrom,
+}: Props) {
+  const [range, setRange] = useState('A1:B2');
+  const [styles, setStyles] = useState<CatalogueStyle[]>([]);
+  const [selected, setSelected] = useState('Good');
+  const [fontColor, setFontColor] = useState('#000000');
+  const [fillColor, setFillColor] = useState('#ffff00');
+  const [bold, setBold] = useState(false);
+  const [sourceId, setSourceId] = useState('');
+  const [onConflict, setOnConflict] = useState<'skip' | 'overwrite' | 'rename'>('skip');
+  const [density, setDensity] = useState<'compact' | 'comfortable'>(() =>
+    localStorage.getItem(DENSITY_KEY) === 'comfortable' ? 'comfortable' : 'compact',
+  const refresh = useCallback(
+    (workbook: SheetWorkbook | null) => {
+      void catalogue(workbook)
+        .then((result) => setStyles(result.styles))
+        .catch(() => setStyles([]));
+    },
+    [catalogue],
+  // Initial catalogue load only; later loads follow each operation.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: mount-only load
+  useEffect(() => {
+    refresh(snapshot());
+  }, []);
+  const run = (action: (workbook: SheetWorkbook) => Promise<{ workbook: SheetWorkbook }>) => {
+    const workbook = snapshot();
+    if (!workbook) return;
+        const result = await action(workbook);
+        apply(result.workbook);
+        refresh(result.workbook);
+        toast.add({ type: 'success', title: t('sheet.styles.done') });
+  const selectedStyle = styles.find((style) => style.name === selected);
+  const swatchPadding = density === 'comfortable' ? 'px-2 py-2' : 'px-1.5 py-1';
+          value={range}
+          onChange={(e) => setRange(e.target.value)}
+          aria-label={t('sheet.styles.range')}
+          placeholder={t('sheet.styles.range')}
+          onClick={() => {
+            const next = density === 'compact' ? 'comfortable' : 'compact';
+            setDensity(next);
+            localStorage.setItem(DENSITY_KEY, next);
+          }}
+          {t(`sheet.styles.${density}`)}
+        <button type="button" className={btnCls} onClick={() => refresh(snapshot())}>
+          {t('sheet.styles.refresh')}
+      {CATEGORIES.map((category) => {
+        const group = styles.filter((style) => (style.category ?? 'custom') === category);
+        if (!group.length) return null;
+        return (
+          <div key={category} className="flex flex-col gap-1">
+            <p className="px-1 text-xs text-muted-foreground">
+              {t(`sheet.styles.category.${category}`)}
+            </p>
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(0,1fr))] gap-1">
+              {group.map((style) => (
+                <button
+                  key={style.name}
+                  type="button"
+                  aria-pressed={selected === style.name}
+                  className={`min-w-0 shrink truncate rounded-md border text-left text-xs ${swatchPadding} ${
+                    selected === style.name ? 'ring-2 ring-ring' : ''
+                  }`}
+                  style={{
+                    color: style.format.fontColor ?? undefined,
+                    backgroundColor: style.format.fillColor ?? undefined,
+                    fontWeight: style.format.bold ? 700 : undefined,
+                    fontStyle: style.format.italic ? 'italic' : undefined,
+                    fontSize: style.format.fontSize
+                      ? Math.min(style.format.fontSize, 15)
+                      : undefined,
+                    textDecoration: style.format.underline ? 'underline' : undefined,
+                  }}
+                  onClick={() => {
+                    setSelected(style.name);
+                    run((wb) => applyStyle(wb, range, style.name));
+                  }}
+                >
+                  {style.name}
+                  {style.assigned > 0 ? ` (${style.assigned})` : ''}
+                </button>
+            </div>
+          </div>
+        );
+      })}
+        value={newName}
+        onChange={(e) => setNewName(e.target.value)}
+        aria-label={t('sheet.styles.styleName')}
+        placeholder={t('sheet.styles.styleName')}
+          onClick={() => newName.trim() && run((wb) => fromSelection(wb, range, newName.trim()))}
+            newName.trim() &&
+            run((wb) => upsert(wb, { name: newName.trim(), sourceName: selected }))
+          onClick={() => run((wb) => deleteStyle(wb, selected))}
+          value={fontColor}
+          onChange={(e) => setFontColor(e.target.value)}
+          aria-label={t('sheet.format.fontColor')}
+          placeholder={t('sheet.format.fontColor')}
+          value={fillColor}
+          onChange={(e) => setFillColor(e.target.value)}
+          aria-label={t('sheet.format.fillColor')}
+          placeholder={t('sheet.format.fillColor')}
+        <button type="button" className={btnCls} aria-pressed={bold} onClick={() => setBold(!bold)}>
+          {t('sheet.format.bold')}
+            selectedStyle &&
+              upsert(wb, {
+                name: selected,
+                format: { ...selectedStyle.format, fontColor, fillColor, bold },
+          {t('sheet.styles.modify')}
+      <p className={headCls}>{t('sheet.styles.mergeTitle')}</p>
+        <select
+          value={sourceId}
+          onChange={(e) => setSourceId(e.target.value)}
+          aria-label={t('sheet.styles.mergeSource')}
+          <option value="">{t('sheet.styles.mergeSource')}</option>
+          {mergeSources.map((source) => (
+            <option key={source.id} value={source.id}>
+              {source.name}
+            </option>
+          ))}
+        </select>
+        <select
+          value={onConflict}
+          onChange={(e) => setOnConflict(e.target.value as typeof onConflict)}
+          aria-label={t('sheet.styles.onConflict')}
+          <option value="skip">{t('sheet.styles.skip')}</option>
+          <option value="overwrite">{t('sheet.styles.overwrite')}</option>
+          <option value="rename">{t('sheet.styles.rename')}</option>
+        </select>
+          onClick={() => sourceId && run((wb) => mergeFrom(wb, Number(sourceId), onConflict))}
+          {t('sheet.styles.merge')}
