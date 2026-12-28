@@ -1,0 +1,143 @@
+# Gotchas (moved from AGENTS.md, ratchet split 2026-12-28)
+
+Do not regress these. Binding cores stay in `.agents/AGENTS.md`; this
+file holds the full mechanisms. Load before touching shell layout,
+settings, floating windows, Scramjet, terminal, or server guards.
+Keep current same-change, positive-only.
+
+- Base UI trigger wrappers overwrite `data-slot` — target
+  `[data-sidebar="menu-button"]` etc., not `data-slot`, for sidebar CSS.
+- Floating windows float over the whole UI: Dockview clamps drag/resize
+  to `.dv-floating-overlay-host`, which it syncs (inline) to the grid rect,
+  so `boundedWithinViewport` alone bounds them to the main card.
+  index.css pins the host `position:fixed; inset:0 !important` (viewport
+  container, z 40 < menus/dialogs 50); positions serialize in viewport
+  coords (`floatingCoords:'viewport'` in the blob; legacy main-area coords
+  migrated on load). `addFloatingGroup` silently refuses edge groups —
+  float via `floatGroup()` in `src/lib/layout.ts`, which routes edge-area
+  panels through a fresh grid group and collapses the emptied area.
+- Edge-group `initialSize` lands off by the collapsed-strip share (35px)
+  on right/bottom (280px left sidebar → 315px on the right); `ensureAreaGroup`
+  follows with exact `setSize`. `updateSettingsValues` merges into the
+  in-memory snapshot, which holds DEFAULTS until `applySettings` runs —
+  persisting a setting during `initLayout` through it wipes user settings;
+  merge into `loadLocalSettings().values` instead (see `persistSetting`).
+- Settings schema is `settings.yaml` only (`settings.json` is a stale
+  duplicate; keys defined only there are dead — the form never shows
+  them and `mergeWithDefaults` drops stored values). Every yaml key
+  needs a live consumer; `settings-defaults.ts` is generated from the
+  yaml and asserted equal by test. Location settings
+  (omnibar/settings/language/secondary toggles) move their element in
+  a customised shell layout on change (`withShellElementLocation`);
+  `general.tilingLayout` re-tiles on edit and commands write it back.
+- Base UI variants: `data-horizontal:` not `data-orientation` (giant tabs).
+- cmdk: use `data-[selected=true]`, not presence selector.
+- HMR resets module-level Dockview api — api on globalThis +
+  `ensureLayoutWiring()`. Stale HMR chunks after restarts break clicks:
+  advise hard reload after shell changes.
+- `bunx` not on PATH; use `bun x`. TypeScript 7 removed `baseUrl`.
+- Embedded Postgres as root: postgres user recreation, `umask 022`,
+  o+x/o+rX perms; systemd PATH needs `/usr/sbin` (useradd) and
+  `/opt/hatch-image/bin` (nested bun). LiteLLM hijacks `DATABASE_URL`;
+  httpx needs bracketed-IPv6 `NO_PROXY` (fixed in unit).
+- **VM egress needs the proxy; systemd inherits none.** Direct outbound
+  TLS from the VM fails (intercepted: `tls: first record does not look
+  like a TLS handshake`). Interactive shells get credentialed
+  `HTTPS_PROXY` from the runtime; systemd services get nothing unless
+  the unit sets it — this broke GitHub `gh` device login (and would hit
+  Octokit, browser fetch, HIBP, LiteLLM providers). Units set
+  unauthenticated `http://hatch-egress-proxy:3128` (works, cf.
+  `ops/tunnel.sh`); `github-auth.ts` also falls back to it for `gh` +
+  identity fetch (`DOCKFLOW_EGRESS_PROXY` override, empty disables).
+  After editing a canonical unit, `ops/ensure-stack.sh` syncs it to
+  /etc and restarts the stack (watchdog does this within ~10 min).
+- **systemd services have no HOME** (`USER=root`, `homedir()` = `/root`):
+  home-relative paths miss live while working in interactive shells —
+  this broke pandoc/typst lookup (`~/workspace/tools/...`), so every
+  Document conversion failed. Resolve tools relative to the source file
+  (`document-tools.ts` `toolsBin`), and the API unit pins `HOME`,
+  `PANDOC_BIN`, `TYPST_BIN`. Same class as the egress-proxy gotcha.
+- Monaco crashes on short hex token colours (`#000`) — always normalise.
+- `group.api.boundingBox` is relative to the Dockview root, not the
+  viewport — add the root rect before using it for floating-window
+  (viewport) coordinates, or windows spawn under the titlebar.
+- `Bun.Terminal` does not setsid/TIOCSCTTY: spawn the shell via
+  `setsid -c` on Linux or bash has no job control (Ctrl+Z/fg/bg).
+- Gap measurements: group boxes touch by design (half-gap padding
+  inside each); measure card borders (header/content rects), which
+  sit exactly `--main-gap` apart on every side.
+- Button-based cards/rows inherit `whitespace-nowrap shrink-0` — override
+  with `min-w-0 shrink whitespace-normal` or text spills over neighbours;
+  bare `grid` columns size to min-content — use `minmax(0,1fr)`.
+- Scramjet SW: `URL.createObjectURL` doesn't exist in
+  ServiceWorkerGlobalScope (stub before importScripts);
+  `navigator.serviceWorker.ready`/`.controller` never settle/apply for
+  the panel page outside scope `/scramjet/` — message
+  `registration.active`. Scramjet core dereferences
+  `parsed.trackedClient!.history` for document/iframe fetches but only
+  creates a trackedClient when `clientId` is non-empty — the initial
+  iframe navigation from the uncontrolled panel page has
+  `event.clientId === ''`, so the SW must pass
+  `event.resultingClientId` (aliased to the initiating frame's tracked
+  client so history survives navigations) or every first load crashes
+  with "Cannot read properties of undefined (reading 'history')".
+  VM DNS resolves public hostnames to egress-proxy fake IPs
+  (198.18.0.0/15); the SSRF guard (`src/server/upstream-url.ts`) exempts
+  that exact shape (hostname, all answers fake-IP, proxy configured) or
+  it blocks every site as "private".
+- `selectedFile` in the store is only ever set, never cleared on tab
+  close/switch — file highlighting must derive from the active panel
+  id (`useActiveFilePath()` in `src/store/app-store.ts`), not
+  `selectedFile`, or closed files stay highlighted.
+- Sidebar column sizing contract (`instanceStyle` in ShellLayout):
+  fixed elements (Pinned, account) are intrinsic-height, shrink 0;
+  the growing lower section starts at flex-basis 0% and scrolls
+  internally. Basis:auto + shrinkable siblings let a tall list's
+  intrinsic height shrink Pinned's wrapper below its content, which
+  overflowed and overlapped the section. List rows in the sidebar
+  views need min-w-0 + truncate and grid lists
+  `grid-cols-[minmax(0,1fr)]`, or the implicit grid column sizes to
+  min-content and rows clip off the right edge.
+
+- **Path/SSRF guards are shared, never re-implemented per panel:**
+  `src/server/workspace-path.ts` checks requested AND symlink-resolved
+  targets (`.env*` via symlink is refused; delete/rename of the link
+  itself uses `allowFinalSymlink`), `src/server/upstream-url.ts` is the
+  SSRF policy for browser + PDF proxy (DNS answers checked, redirects
+  followed manually per hop; metadata/link-local always blocked,
+  loopback only with browser's explicit local opt-in, LAN only where
+  allowed). DNS-rebinding TOCTOU remains (fetch re-resolves).
+  wisp-js options are process-global: fixed strict, never mutated per
+  connection — per-request policy lives in the fetch/WS transport, so
+  wisp cannot reach private/loopback even with allowLocalNetwork on.
+  Terminal PTY env is an allowlist (`src/server/terminal-env.ts`),
+  never `process.env`. Root internal dirs `data/` (GitHub tokens in
+  `data/gh/*/hosts.yml`, profile mirrors, SQLite files), `.git/` and
+  `.postgres-data/` are refused read+write by the shared guard
+  (requested and symlink-resolved; nested `src/data/` stays ordinary),
+  hidden in listings/search/watcher/git, and `data/` is gitignored.
+  Built-in DB internal tables are hidden/blocked unless the owner
+  account (Assistant-bridge rule) enables `database.showInternalTables`
+  (server-protected key, stripped for non-owners on settings save);
+  raw SQL on the built-in connection runs single-statement under the
+  restricted `dockflow_panel` role (internal tables revoked, COPY to
+  file/program and server-file functions denied) whenever they are not
+  revealed. Read-only SQL is single-statement engine-enforced on every
+  engine: PG extended protocol + read-only txn, MySQL dedicated
+  `multipleStatements:false` connection + read-only txn, SQLite
+  separate readonly connection (ATTACH/load_extension refused).
+  Regression checks: `scripts/security-smoke.ts`.
+- **Caps before buffering, one upstream fetch** (2026-12-27, plan
+  `docs/plans/streaming-caps.md`): every server body read goes through
+  `readBodyWithCap` (streaming counter, cancels producer at cap);
+  `fetchUpstream` (`src/server/fetch-upstream.ts`) is the one upstream
+  fetch — manual redirects, per-hop SSRF guard, `Authorization`/`Cookie`/
+  URL userinfo stripped when a hop changes origin or downgrades
+  https→http, declared content-length refused pre-read. Request bodies
+  capped at the edge in `index.ts` (`capRequestBody`: auth 2 MB, chat
+  32 MB, tRPC 64 MB, browser transport 96 MB); base64 uploads
+  length-checked pre-decode (`decodeBase64WithCap`). SSRF guard
+  classifies embedded-IPv4 IPv6 forms (mapped/compatible/NAT64/6to4/
+  Teredo) by the embedded address. Clipboard item combined cap 2 MB,
+  list byte budget 8 MB; ACP terminal output limit clamped 1 KB–4 MB
+  with byte-counted tail. Checks: `scripts/streaming-caps-smoke.ts`.
