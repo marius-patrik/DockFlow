@@ -91,6 +91,7 @@ export default {
       tour: 'Prehliadka',
       setup: 'Kontrolný zoznam nastavenia',
       'whats-new': 'Novinky',
+      docs: 'Dokumentácia',
       about: 'O aplikácii',
       report: 'Nahlásiť problém',
     },

@@ -592,8 +592,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   matching with diacritics folding, Help group in the command
   palette deep-linking via the existing `dockflow:help` event;
   offline and signed-out by construction, unit tests 6/6.
-  Remaining: PRD corpus itself is a repo document, not shipped UI
-  copy, so it is not indexed; headless screenshot.)
+  PRD corpus now indexed too (TODO row 51): generated headings +
+  lead paragraphs (`scripts/generate-prd-help-corpus.ts`, operator
+  sections excluded) ship offline, palette Help group + Help centre
+  Docs section, unit tests 8/8. Remaining: headless screenshot.)
 - [ ] **P2** Interactive tutorials per panel (do-it-with-me steps with
   completion state). (TODO row 51: Help centre tour section carries a
   tutorial per contextual-help surface — Keychain, Database, Diagram,

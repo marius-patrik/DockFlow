@@ -80,6 +80,7 @@ export default {
       tour: 'Guided tour',
       setup: 'Setup checklist',
       'whats-new': "What's new",
+      docs: 'Docs',
       about: 'About',
       report: 'Report a problem',
     },
