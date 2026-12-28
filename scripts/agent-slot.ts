@@ -30,6 +30,12 @@
  */
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import {
+  evaluateLoad,
+  type LoadEvaluation,
+  parseLoadThresholds,
+  readLoadSample,
+} from './load-aware';
 
 const root = process.env.DOCKFLOW_SLOT_REPO ?? path.resolve(import.meta.dir, '..');
 const statePath = process.env.DOCKFLOW_SLOT_STATE ?? path.join(root, 'data', 'agent-slots.json');
@@ -154,6 +160,27 @@ const [command, arg] = process.argv.slice(2);
 
 if (command === 'claim') {
   if (!arg) throw new Error('usage: agent-slot claim <task-slug> [--no-worktree]');
+  // Load management (TODO row 112): do not start another agent on an
+  // overloaded box — that is what made the live client 504. Fail
+  // closed with EX_TEMPFAIL (75, same as heavy-gate); coordinators
+  // queue and retry. Explicit override for landing/cleanup work:
+  // DOCKFLOW_ALLOW_OVER_LOAD=1 or --allow-over-load.
+  if (!process.env.DOCKFLOW_ALLOW_OVER_LOAD && !process.argv.includes('--allow-over-load')) {
+    let evaluation: LoadEvaluation;
+    try {
+      evaluation = evaluateLoad(readLoadSample(), parseLoadThresholds());
+    } catch (error) {
+      console.error(`agent-slot: ${error instanceof Error ? error.message : String(error)}`);
+      process.exit(64);
+    }
+    if (!evaluation.ok) {
+      console.error(
+        `agent-slot: overloaded, claim refused — ${evaluation.reasons.join('; ')}. ` +
+          'Queue and retry, or override with DOCKFLOW_ALLOW_OVER_LOAD=1.',
+      );
+      process.exit(75);
+    }
+  }
   const withWorktree = !process.argv.includes('--no-worktree');
   const slot = await withLock(() => {
     git(['worktree', 'prune']);
