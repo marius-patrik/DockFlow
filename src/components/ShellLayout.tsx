@@ -465,7 +465,7 @@ export function ShellLayoutProvider({ children }: { children: ReactNode }) {
       {children}
       <DragOverlay>
         {activeDrag ? (
-          <div className="rounded-md border border-primary bg-popover px-2 py-1 text-xs font-medium text-popover-foreground shadow-lg">
+          <div className="rounded-md border border-primary bg-popover px-2 py-1 text-xs font-medium text-popover-foreground shadow-(--menu-shadow)">
             {activeDrag.label}
           </div>
         ) : null}

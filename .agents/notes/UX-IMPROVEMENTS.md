@@ -274,7 +274,13 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   for floating windows, menus, dialogs, dock. (Done 2026-12-28 audit:
   `--border-width` hairline token; `--shadow-sm/md/lg` scale consumed
   by menu/popover/dialog/dock/floating-window vars — gate in
-  `tests/unit/ux-foundations.test.ts`.)
+  `tests/unit/ux-foundations.test.ts`. Elevation adoption completed
+  2026-12-28 (TODO row 41): `--shadow-xs` step added to the scale +
+  theme registry, preview-card joins the popover shape rules, and the
+  unslotted floating surfaces (coach marks, connection banner,
+  omnibar, drag ghost, window-mode indicator/overview, diagram and
+  shapes popovers, terminal chips) consume semantic elevation tokens
+  instead of raw shadow utilities — `tests/unit/elevation-scale.test.ts`.)
 - [ ] **P1** Corner-radius scale tied to theme; nested radii concentric.
   (Scale is theme-tied — `--radius` steps + menu/dialog/button/input
   radii derive from it; concentric inner tokens

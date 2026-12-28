@@ -437,7 +437,7 @@ export function TerminalPanel() {
       {shellIntegration && integrationState.cwd ? (
         <div
           role="status"
-          className="absolute bottom-3 left-3 flex max-w-[70%] items-center gap-2 rounded-md border bg-background/90 px-2.5 py-1.5 text-xs shadow-sm backdrop-blur"
+          className="absolute bottom-3 left-3 flex max-w-[70%] items-center gap-2 rounded-md border bg-background/90 px-2.5 py-1.5 text-xs shadow-(--shadow-sm) backdrop-blur"
         >
           <span className="truncate font-mono">{integrationState.cwd}</span>
           {integrationState.lastExitCode !== null ? (
@@ -468,7 +468,7 @@ function TerminalConnectionBadge({
   return (
     <div
       role="status"
-      className="absolute right-3 bottom-3 flex items-center gap-2 rounded-md border bg-background/90 px-2.5 py-1.5 text-xs shadow-sm backdrop-blur"
+      className="absolute right-3 bottom-3 flex items-center gap-2 rounded-md border bg-background/90 px-2.5 py-1.5 text-xs shadow-(--shadow-sm) backdrop-blur"
     >
       <span
         className={
