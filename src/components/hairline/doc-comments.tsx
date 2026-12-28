@@ -2,6 +2,9 @@
 
 import { Check, MessageSquare, MessageSquarePlus } from 'lucide-react';
 import * as React from 'react';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import type { FormFieldError } from '@/lib/form-errors/form-error-types';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { NumberRoll } from './number-roll';
 import { type ActionStatus, StatusButton } from './status-button';
 
@@ -228,18 +231,22 @@ function Avatar({ author }: { author: CommentAuthor }) {
 
 /** A textarea that grows with what's typed. */
 function Grow({
+  id,
   value,
   onChange,
   onKeyDown,
   placeholder,
-  label,
+  invalid,
+  describedBy,
   autoFocus,
 }: {
+  id: string;
   value: string;
   onChange: (v: string) => void;
   onKeyDown: (e: React.KeyboardEvent<HTMLTextAreaElement>) => void;
   placeholder: string;
-  label: string;
+  invalid?: boolean;
+  describedBy?: string;
   autoFocus?: boolean;
 }) {
   const ref = React.useRef<HTMLTextAreaElement>(null);
@@ -255,9 +262,12 @@ function Grow({
   return (
     <textarea
       ref={ref}
+      id={id}
       rows={1}
       value={value}
-      aria-label={label}
+      aria-required
+      aria-invalid={invalid ? true : undefined}
+      aria-describedby={describedBy}
       placeholder={placeholder}
       onChange={(e) => onChange(e.target.value)}
       onKeyDown={onKeyDown}
@@ -316,6 +326,7 @@ function Card({
   const [h, setH] = React.useState<number | null>(null);
   const [text, setText] = React.useState('');
   const [status, setStatus] = React.useState<ActionStatus>('idle');
+  const [formErrors, setFormErrors] = React.useState<FormFieldError[]>([]);
   const [hold, setHold] = React.useState(false);
   const [initialCommentIds] = React.useState(
     () => new Set(thread?.comments.map((c) => c.id) ?? []),
@@ -324,7 +335,10 @@ function Card({
   const [prevDraft, setPrevDraft] = React.useState(!!draft);
   if (prevDraft !== !!draft) {
     setPrevDraft(!!draft);
-    if (prevDraft && !draft && text) setText('');
+    if (prevDraft && !draft) {
+      if (text) setText('');
+      setFormErrors([]);
+    }
   }
 
   React.useLayoutEffect(() => {
@@ -357,9 +371,24 @@ function Card({
   const first = comments[0];
   const replies = Math.max(0, comments.length - 1);
   const quote = draft?.anchor.quote ?? thread?.anchor.quote ?? '';
+  const changeText = (v: string) => {
+    setText(v);
+    if (v.trim()) setFormErrors([]);
+    if (status === 'error') setStatus('idle');
+  };
+  const formError = formErrors[0]?.message;
   const send = async () => {
+    if (status === 'pending' || draft?.status === 'pending') return;
+    const errors = validateRequiredText(
+      [{ fieldId: 'doc-comment', label: draft ? 'Comment' : 'Reply', value: text }],
+      'This field is required.',
+    );
+    setFormErrors(errors);
+    if (errors.length) {
+      focusFormField(errors[0].fieldId);
+      return;
+    }
     const body = text.trim();
-    if (!body || status === 'pending') return;
     if (draft) {
       actions.current.create(draft, body);
       return;
@@ -368,7 +397,10 @@ function Card({
     setStatus('pending');
     const ok = await actions.current.reply(thread, body);
     setStatus(ok ? 'success' : 'error');
-    if (ok) setText('');
+    if (ok) {
+      setText('');
+      setFormErrors([]);
+    }
   };
   const keys = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
@@ -419,14 +451,32 @@ function Card({
               {user.name}
             </div>
             <div className="mt-2">
+              <FormErrorSummary errors={formErrors} />
+              <label
+                htmlFor="doc-comment"
+                className={`block text-[12px] font-medium ${formErrors.length ? 'mt-2' : ''}`}
+              >
+                Comment
+                <RequiredMark />
+              </label>
               <Grow
+                id="doc-comment"
                 value={text}
-                onChange={setText}
+                onChange={changeText}
                 onKeyDown={keys}
                 placeholder="Add a comment…"
-                label={`Comment on “${quote}”`}
+                invalid={!!formError}
+                describedBy={formError ? 'doc-comment-error' : undefined}
                 autoFocus
               />
+              {formError ? (
+                <p
+                  id="doc-comment-error"
+                  className="mt-1 text-[12px] text-red-600 dark:text-red-400"
+                >
+                  {formError}
+                </p>
+              ) : null}
             </div>
             <div className="mt-2.5 flex items-center justify-end gap-1">
               <button
@@ -445,7 +495,7 @@ function Card({
                   success: 'Posted',
                   error: 'Try again',
                 }}
-                disabled={!text.trim()}
+                disabled={draft.status === 'pending'}
                 onClick={send}
               />
             </div>
@@ -522,37 +572,46 @@ function Card({
                 className="mt-2.5 border-t border-border pt-2.5"
                 onClick={(e) => e.stopPropagation()}
               >
+                <FormErrorSummary errors={formErrors} />
+                <label
+                  htmlFor="doc-comment"
+                  className={`block text-[12px] font-medium ${formErrors.length ? 'mt-2' : ''}`}
+                >
+                  Reply
+                  <RequiredMark />
+                </label>
                 <Grow
+                  id="doc-comment"
                   value={text}
-                  onChange={(v) => (setText(v), status === 'error' && setStatus('idle'))}
+                  onChange={changeText}
                   onKeyDown={keys}
                   placeholder="Reply…"
-                  label={`Reply to ${first?.author.name ?? 'the thread'}`}
+                  invalid={!!formError}
+                  describedBy={formError ? 'doc-comment-error' : undefined}
                 />
-                <div
-                  className="grid transition-[grid-template-rows] duration-200"
-                  style={{
-                    gridTemplateRows: text.trim() || status !== 'idle' ? '1fr' : '0fr',
-                    transitionTimingFunction: EASE,
-                  }}
-                >
-                  <div className="min-h-0 overflow-hidden">
-                    <div className="flex justify-end pt-2">
-                      <StatusButton
-                        size="sm"
-                        status={status}
-                        labels={{
-                          idle: 'Reply',
-                          pending: 'Sending',
-                          success: 'Sent',
-                          error: 'Try again',
-                        }}
-                        onClick={send}
-                        onReset={() => setStatus('idle')}
-                        resetAfter={1200}
-                      />
-                    </div>
-                  </div>
+                {formError ? (
+                  <p
+                    id="doc-comment-error"
+                    className="mt-1 text-[12px] text-red-600 dark:text-red-400"
+                  >
+                    {formError}
+                  </p>
+                ) : null}
+                <div className="flex justify-end pt-2">
+                  <StatusButton
+                    size="sm"
+                    status={status}
+                    labels={{
+                      idle: 'Reply',
+                      pending: 'Sending',
+                      success: 'Sent',
+                      error: 'Try again',
+                    }}
+                    disabled={status === 'pending'}
+                    onClick={send}
+                    onReset={() => setStatus('idle')}
+                    resetAfter={1200}
+                  />
                 </div>
               </div>
             )}
