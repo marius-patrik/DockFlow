@@ -512,6 +512,11 @@ State matrix — shared surface per state (total in
   category, bursts coalesce with error override — unit tests 7/7.)
 - [ ] **P2** Seasonal/profile Easter eggs that never impede work;
   confetti only for genuine milestones, reduced-motion safe.
+  (Confetti half done: `celebrateMilestone` is the only firing site,
+  behind the once-only milestone claim; deterministic seeded burst in
+  theme tokens, pointer-events-none self-removing overlay, skipped
+  entirely at reduced/off motion — unit tests in panel-states.
+  Remaining: seasonal/profile Easter eggs themselves.)
 - [ ] **P2** Cursor affordances: resize/grab/text/not-allowed correct on
   every surface; custom cursors only in canvas editors.
 
