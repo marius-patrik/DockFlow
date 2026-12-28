@@ -586,5 +586,9 @@ export default {
     diagramConnected: 'Tvary propojeny.',
     diagramAligned: 'Výběr zarovnán.',
     diagramDistributed: 'Výběr rozložen.',
+    editorPreview: {
+      title: 'Náhled editoru',
+      label: 'Ukázkový kód vykreslený s aktuálním nastavením editoru',
+    },
   },
 };

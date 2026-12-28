@@ -418,5 +418,9 @@ export default {
     diagramConnected: 'Shapes connected.',
     diagramAligned: 'Selection aligned.',
     diagramDistributed: 'Selection distributed.',
+    editorPreview: {
+      title: 'Editor preview',
+      label: 'Sample code rendered with the current editor settings',
+    },
   },
 };
