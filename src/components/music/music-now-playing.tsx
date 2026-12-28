@@ -8,6 +8,7 @@ import {
   SkipBack,
   SkipForward,
 } from 'lucide-react';
+
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useReducedMotion } from '@/lib/motion-preference';
@@ -37,6 +38,7 @@ import {
   type VisualizerPrefs,
   withLyricsOffset,
 } from '@/lib/music-visualizer';
+import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
 import { getSettingsValues, useSetting } from '@/lib/settings';
 import { withContentKeys } from '@/lib/with-content-keys';
 
@@ -141,7 +143,7 @@ export function MusicNowPlayingView(props: Props) {
   );
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const palette = useArtworkPalette(props.track.artworkUrl);
+  const palette = useArtworkPalette(endpointMediaUrl(props.track.artworkUrl));
   // music.artworkAccent: off keeps the profile theme colours untouched.
   const artworkAccent = useSetting<boolean>('music.artworkAccent') !== false;
   const accent = isColourblindPalette(a11y.palette)
@@ -302,7 +304,7 @@ export function MusicNowPlayingView(props: Props) {
     <div ref={rootRef} className="relative overflow-hidden rounded-xl border">
       {props.track.artworkUrl && !a11y.highContrastText && (
         <img
-          src={props.track.artworkUrl}
+          src={endpointMediaUrl(props.track.artworkUrl)}
           alt=""
           aria-hidden
           className="pointer-events-none absolute inset-0 size-full scale-125 object-cover opacity-30 blur-2xl"
@@ -335,7 +337,7 @@ export function MusicNowPlayingView(props: Props) {
         <div className="flex flex-wrap items-start gap-5">
           {props.track.artworkUrl ? (
             <img
-              src={props.track.artworkUrl}
+              src={endpointMediaUrl(props.track.artworkUrl)}
               alt=""
               className="size-44 shrink-0 rounded-lg object-cover shadow-lg"
             />

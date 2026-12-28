@@ -7,6 +7,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   real,
   serial,
   text,
@@ -14,19 +15,25 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
+import { schemaVersionCheck, schemaVersionColumn } from './schema-version';
 
 /**
  * One saved Dockview layout per user. `data` is the opaque JSON blob the
  * client produces (Dockview `api.toJSON()` wrapped with a version), stored
  * as-is so the layout format can evolve without migrations.
  */
-export const layouts = pgTable('layouts', {
-  userId: text('user_id')
-    .primaryKey()
-    .references(() => user.id, { onDelete: 'cascade' }),
-  data: jsonb('data').notNull(),
-  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
-});
+export const layouts = pgTable(
+  'layouts',
+  {
+    userId: text('user_id')
+      .primaryKey()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    data: jsonb('data').notNull(),
+    schemaVersion: schemaVersionColumn(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [schemaVersionCheck('layouts', table.schemaVersion)],
+);
 
 export type Layout = typeof layouts.$inferSelect;
 export type NewLayout = typeof layouts.$inferInsert;
@@ -36,13 +43,18 @@ export type NewLayout = typeof layouts.$inferInsert;
  * panel from the `settings.yaml` schema at the project root). Stored as
  * opaque jsonb so the schema can evolve without migrations.
  */
-export const userSettings = pgTable('user_settings', {
-  userId: text('user_id')
-    .primaryKey()
-    .references(() => user.id, { onDelete: 'cascade' }),
-  data: jsonb('data').notNull(),
-  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
-});
+export const userSettings = pgTable(
+  'user_settings',
+  {
+    userId: text('user_id')
+      .primaryKey()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    data: jsonb('data').notNull(),
+    schemaVersion: schemaVersionColumn(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [schemaVersionCheck('user_settings', table.schemaVersion)],
+);
 
 export type UserSettings = typeof userSettings.$inferSelect;
 
@@ -75,10 +87,14 @@ export const illustratorDocuments = pgTable(
       .references(() => user.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),
     document: jsonb('document').notNull(),
+    schemaVersion: schemaVersionColumn(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index('illustrator_documents_user_updated_idx').on(table.userId, table.updatedAt)],
+  (table) => [
+    index('illustrator_documents_user_updated_idx').on(table.userId, table.updatedAt),
+    schemaVersionCheck('illustrator_documents', table.schemaVersion),
+  ],
 );
 
 export type IllustratorDocument = typeof illustratorDocuments.$inferSelect;
@@ -93,10 +109,14 @@ export const presentations = pgTable(
       .references(() => user.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),
     deck: jsonb('deck').notNull(),
+    schemaVersion: schemaVersionColumn(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index('presentations_user_updated_idx').on(table.userId, table.updatedAt)],
+  (table) => [
+    index('presentations_user_updated_idx').on(table.userId, table.updatedAt),
+    schemaVersionCheck('presentations', table.schemaVersion),
+  ],
 );
 
 export type Presentation = typeof presentations.$inferSelect;
@@ -112,10 +132,14 @@ export const sheetWorkbooks = pgTable(
       .references(() => user.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),
     workbook: jsonb('workbook').notNull(),
+    schemaVersion: schemaVersionColumn(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index('sheet_workbooks_user_updated_idx').on(table.userId, table.updatedAt)],
+  (table) => [
+    index('sheet_workbooks_user_updated_idx').on(table.userId, table.updatedAt),
+    schemaVersionCheck('sheet_workbooks', table.schemaVersion),
+  ],
 );
 
 export type SheetWorkbookRow = typeof sheetWorkbooks.$inferSelect;
@@ -131,10 +155,14 @@ export const blenderScenes = pgTable(
       .references(() => user.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),
     document: jsonb('document').notNull(),
+    schemaVersion: schemaVersionColumn(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index('blender_scenes_user_updated_idx').on(table.userId, table.updatedAt)],
+  (table) => [
+    index('blender_scenes_user_updated_idx').on(table.userId, table.updatedAt),
+    schemaVersionCheck('blender_scenes', table.schemaVersion),
+  ],
 );
 
 export type BlenderScene = typeof blenderScenes.$inferSelect;
@@ -151,10 +179,14 @@ export const cadDesigns = pgTable(
       .references(() => user.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),
     document: jsonb('document').notNull(),
+    schemaVersion: schemaVersionColumn(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index('cad_designs_user_updated_idx').on(table.userId, table.updatedAt)],
+  (table) => [
+    index('cad_designs_user_updated_idx').on(table.userId, table.updatedAt),
+    schemaVersionCheck('cad_designs', table.schemaVersion),
+  ],
 );
 
 export type CadDesignRow = typeof cadDesigns.$inferSelect;
@@ -692,12 +724,66 @@ export const videoBookmarks = pgTable(
   (table) => [index('video_bookmarks_user_path_idx').on(table.userId, table.path)],
 );
 
+export * from './audit-schema';
+export * from './blob-schema';
 export * from './browser-schema';
 export * from './clipboard-schema';
 export * from './document-schema';
 export * from './github-auth-schema';
+/**
+ * Playlist membership as real join rows (DB slice 6, issue #298,
+ * TODO row 119): replaces the JSONB `track_ids`/`item_ids` arrays as
+ * the integrity-bearing copy — a deleted track/item cascades out of
+ * every playlist instead of leaving a dangling id in JSON. Position
+ * is explicit and unique per playlist; the JSONB arrays stay as the
+ * read cache until writers switch over in a follow-up slice.
+ */
+export const musicPlaylistItems = pgTable(
+  'music_playlist_items',
+  {
+    playlistId: integer('playlist_id')
+      .notNull()
+      .references(() => musicPlaylists.id, { onDelete: 'cascade' }),
+    trackId: integer('track_id')
+      .notNull()
+      .references(() => musicTracks.id, { onDelete: 'cascade' }),
+    position: integer('position').notNull(),
+    addedAt: timestamp('added_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.playlistId, table.position] }),
+    uniqueIndex('music_playlist_items_playlist_track_idx').on(table.playlistId, table.trackId),
+    index('music_playlist_items_track_idx').on(table.trackId),
+    check('music_playlist_items_position_nonneg', sql`${table.position} >= 0`),
+  ],
+);
+export const videoPlaylistItems = pgTable(
+  'video_playlist_items',
+  {
+    playlistId: integer('playlist_id')
+      .notNull()
+      .references(() => videoPlaylists.id, { onDelete: 'cascade' }),
+    itemId: integer('item_id')
+      .notNull()
+      .references(() => videoLibraryItems.id, { onDelete: 'cascade' }),
+    position: integer('position').notNull(),
+    addedAt: timestamp('added_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.playlistId, table.position] }),
+    uniqueIndex('video_playlist_items_playlist_item_idx').on(table.playlistId, table.itemId),
+    index('video_playlist_items_item_idx').on(table.itemId),
+    check('video_playlist_items_position_nonneg', sql`${table.position} >= 0`),
+  ],
+);
+
+export * from './idempotency-schema';
 export * from './keychain-schema';
+export * from './mcp-token-schema';
+export * from './nodes-schema';
 export * from './pdf-schema';
+export * from './search-schema';
+export * from './workspace-schema';
 
 /** SSH host registry (docs/plans/ssh-hosts.md). Key/agent auth only. */
 export const sshHosts = pgTable(

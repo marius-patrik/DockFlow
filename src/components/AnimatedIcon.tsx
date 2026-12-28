@@ -39,7 +39,6 @@ import {
   Minimize as StaticMinimize,
   PanelLeftClose as StaticPanelLeftClose,
   PanelLeftOpen as StaticPanelLeftOpen,
-  PanelRightOpen as StaticPanelRightOpen,
   Play as StaticPlay,
   Plus as StaticPlus,
   Redo as StaticRedo,
@@ -330,11 +329,6 @@ export const PanelLeftOpen = lazyAnimatedIcon(
   'PanelLeftOpen',
   StaticPanelLeftOpen,
   'PanelLeftOpen',
-);
-export const PanelRightOpen = lazyAnimatedIcon(
-  'PanelRightOpen',
-  StaticPanelRightOpen,
-  'PanelRightOpen',
 );
 export const Play = lazyAnimatedIcon('Play', StaticPlay, 'Play');
 export const Plus = lazyAnimatedIcon('Plus', StaticPlus, 'Plus');

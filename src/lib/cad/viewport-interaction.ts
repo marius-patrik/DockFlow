@@ -539,7 +539,7 @@ export function spaceMouseStatus(webHidAvailable: boolean): {
   return {
     supported: false,
     status: webHidAvailable
-      ? 'WebHID present; 3Dconnexion driver is a dependency decision for Patrik — no device input is read today.'
+      ? 'WebHID present; 3Dconnexion driver support is not bundled — no device input is read today.'
       : 'No WebHID in this client; 3Dconnexion support needs the driver dependency decision — orbit/pan/zoom cover navigation today.',
     axes: ['tx', 'ty', 'tz', 'rx', 'ry', 'rz'],
   };

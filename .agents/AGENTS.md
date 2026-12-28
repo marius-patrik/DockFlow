@@ -47,10 +47,7 @@ Binaries in `~/workspace/tools/`.
   feature/system, write the plan + contracts (types, APIs, JSON schemas,
   hook interfaces, persistence, migration) in `.agents/notes/plans/` or ADR; build
   against the contract; update contract when reality changes.
-- **Docs positive-only and always current** (Patrik 2026-12-27): contracts,
-  rules and docs state what the system does/is (positive statements), kept
-  up to date in the same change; stale/negative framing gets rewritten,
-  not appended to. Verify script enforces freshness.
+- **Docs positive-only and always current** (Patrik 2026-12-28): contracts, rules and docs state what the system is/does now, with current facts and next actions, kept up to date in the same change. Past info that is useless now is removed, not kept — no changelogs, maintenance logs, dated one-off reports, raw evidence or superseded sections; git history is the record. Judgement rule (gate rule below), applied same-change; no string-matching gate. Verify script enforces freshness.
 - **`.agents/TODO.md` + `.agents/BACKLOG.md` + `.agents/DECISIONS.md` are the canonical work list** (Patrik 2026-12-27 21:46; table 22:07–22:09; split 2026-12-28):
   one table per file, columns Item (number merged in, `88. Name`) | Priority | Active | Branch | Files | Status/counts — no Section column, the file is the section. Split rule: DECISIONS = decisions awaiting Patrik; TODO = P0 infra, styling/UX, DB, anyone, planning, audits and fixes (Patrik 2026-12-28 14:16 CET); BACKLOG = frozen app-parity rows (P2/P3, Active: no) plus any P2/P3 row — no app parity work until the P0 categories are done, then move backlog rows into TODO as work proceeds. Priority P0/P1/P2/P3 shared, stable globally-unique numbers across all three files (moves keep number, never reused; Done rows removed). Every completion/merge/request/decision updates the owning file same-change; todo answers read all three complete, no sample. Merge driver + merge-artefacts gate enforce placement and cross-file uniqueness.
 - **Entire app API as MCP** (Patrik 2026-12-27): AI features work by
@@ -67,7 +64,7 @@ Binaries in `~/workspace/tools/`.
 - **Production commercial grade** (Patrik 2026-12-27): Dockflow targets
   Anthropic/OpenAI-grade production quality in UX, polish, reliability,
   onboarding, error/empty/loading states, microcopy and accessibility.
-  `.agents/notes/UX-IMPROVEMENTS.md` is the exhaustive prioritised checklist.
+  `.agents/notes/UX-IMPROVEMENTS.md` is the exhaustive prioritised checklist; forms never silently disable submit for invalid input (visible label, inline + summary errors, focus first invalid — ux-phase54/55).
 - **Consistent, polished, unified, powerful** (Patrik 2026-12-27): every
   surface follows the same systems (hooks, spacing token, highlight style,
   context targets, omnibar contributions); polish is a requirement, not a
@@ -80,7 +77,7 @@ Binaries in `~/workspace/tools/`.
   toolbar registry (`src/lib/toolbar.ts`), context-menu contributions,
   keybinding registry (`src/lib/keybindings.ts`, rebindable, when-clauses over context keys, VS Code-format keybindings.json editor `src/lib/keybindings-json/`), custom tooltips
   (`src/components/Tip.tsx`, never native `title=`), omnibar contributions
-  (`useOmnibarContribution`).
+  (`useOmnibarContribution`). Shell-aware defaults: `detectShellKind()` is the only Tauri probe; browser-reserved Word bindings carry a catalogue `webBinding` remap (align Mod+L/E/R/J native → Mod+Alt+Shift+L/E/R/J web, TODO 55), overrides win both shells.
 - **One global toolbar for every tab** (Patrik 2026-12-27, ADR-0026,
   contract `.agents/notes/plans/global-toolbar.md`): `GlobalToolbar` component,
   shell element `toolbar-actions`, titlebar right in profiles
@@ -126,7 +123,7 @@ Binaries in `~/workspace/tools/`.
   inside that panel's content (`data-panel-id` ancestry, stamped by
   panel-registry) or its tab, never the active panel.
 - Apps may have their own sidebars, consistent with the main sidebar.
-- Everything persists localStorage + Postgres per account ("data everywhere"); DB contract `.agents/notes/plans/database-design.md` (owner-scoped + FK-indexed tables enforced by `scripts/db-audit.ts`, UUIDv7 for new tables, jsonb payloads + promoted columns).
+- Everything persists localStorage + Postgres per account ("data everywhere"); DB contract `.agents/notes/plans/database-design.md` (owner-scoped + FK-indexed tables enforced by `scripts/db-audit.ts`, UUIDv7 for new user-visible tables via `uuidv7PrimaryKey()` (`src/db/uuidv7.ts`; 33 legacy serial PKs are a db-audit allowlist ratchet that only shrinks, issue #305), jsonb payloads + promoted columns).
 - Save via File menu / Cmd+S. One account control only (sidebar footer).
 - No pop-out windows (removed; saved popouts restore as floating).
 - Unified chrome: sidebar/titlebar/statusbar one shell surface, no borders
@@ -305,22 +302,16 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   merges/commits to `main`. Worktrees branch off `dev`, merge into
   `dev`. ALL merges via GitHub PRs; `dev`+`main` protected (PR-merge
   only, no direct/force push/deletion, admins incl.; `main` requires
-  green CI `Verify`; strict required checks: PR head contains current base tip (`Up to date with base` dev+main, manual `/rebase` only since 2026-12-28 efficiency change, `.agents/notes/plans/ci-up-to-date-branches.md`)). Every commit pushed at once
-  (`bun scripts/github-push.ts`). Branch hygiene is automatic
-  (Patrik 2026-12-28, never pile up again): `scripts/branch-hygiene.ts`
-  runs every 30 min (GitHub workflow remote half + VM systemd timer
-  local half, runner worktree pinned to `origin/dev`) — syncs
+  green CI `Verify`; strict: PR head contains current base tip (`Up to date with base`, manual `/rebase` only). Every commit pushed at once (`bun scripts/github-push.ts`). Hygiene is automatic (Patrik 2026-12-28, never pile up again): `scripts/branch-hygiene.ts` runs every 30 min (GitHub workflow remote half + VM systemd timer local half, runner worktree pinned to `origin/dev`) — syncs
   local<->remote, deletes merged/ancestor/duplicate branches +
-  clean worktrees, draft-PRs orphan tips, auto-merges ready PRs
-  into `dev` (`hold`/`no-auto-merge` label opts out). Ready signal
-  = PR ready-for-review; draft = WIP, never lands itself. WIP limit
-  24 tips+dirty enforced in `scripts/dispatch.ts` (integration tasks
-  exempt); one tip per stack — extending a stack deletes its ancestor
-  branch/worktree, hygiene enforces within 30 min.
+  clean worktrees, draft-PRs orphan tips, keeps auto-merge capped
+  (batch PRs + oldest landable PR into `dev`, excess disarmed;
+  `hold`/`no-auto-merge` opts out). Ready = ready-for-review;
+  draft = WIP, never lands, runs no CI; behind-base PRs skip all CI shards incl. docs (Up-to-date blocks merge; update = new head = full CI). Dev/main push CI cancels superseded runs. WIP limit 24 tips+dirty in `scripts/dispatch.ts` (integration exempt); one tip per stack — extending a stack deletes its ancestor branch/worktree, hygiene enforces within 30 min.
 - Worktree-by-default (enforced): dispatch via
   `bun scripts/dispatch.ts <task>` (slot + worktree/branch off `dev` +
   `.slot.env`; no shared checkout). One agent = one slot/worktree/
-  branch/port-block/schema. Direct `dev`/`main` commits blocked by
+  branch/port/schema. Direct `dev`/`main` commits blocked by
   `scripts/worktree-guard.ts` + `.githooks/pre-commit` (escape
   `DOCKFLOW_ALLOW_MAIN_COMMIT=1`). Integrate serially into `dev` via
   `bun scripts/merge-queue.ts <branch>`; release slot after merge.
@@ -351,7 +342,7 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   (user). Resolution defaults -> stack layers -> user overrides
   (diff vs stack base); only `THEME_MANAGED_KEYS` may be set by a layer.
   Settings per profile: snapshots, switch captures/restores, no leakage;
-  manifest `extends` stacks parents first, `keybindings.yaml` is a layer kind. Translations belong in packs (`<pack>/languages/`, plan `docs/plans/language-pack-format.md`); EN/CS/SK still live in `src/i18n/` until that migration lands. Top-level `plugins/` tree is plan-only (no plugin runtime yet; `docs/plans/plugins-tree.md`). Chat → Agent rename decided and pending: code/layouts still say Chat until that slice lands.
+  manifest `extends` stacks parents first, `keybindings.yaml` is a layer kind. Translations belong in packs (`<pack>/languages/`, plan `docs/plans/language-pack-format.md`); EN/CS/SK still live in `src/i18n/` until that migration lands. Top-level `plugins/` tree is plan-only: multipackage tree (row 91) + Cordis runtime contract `.agents/notes/plans/cordis-plugin-system.md` (row 197, core boots plugin-absent, manifest projection, typed services, runtime disable/remove/add; approval-gated). Chat → Agent rename decided and pending: code/layouts still say Chat until that slice lands.
   Icon packs/mappings/custom SVGs are settings layers (`icon-theme.ts`,
   `src/lib/icon-pack/` native + VS Code themes); dock/rail previews in Settings.
   Theme editor: structured control per var shape (shadow/font/enum/easing/
@@ -362,10 +353,6 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   or dark-mode defaults render near-white on beige (windows-xp, fixed
   2026-12-28); every `--*` a profile sets is registered + has a CSS
   default (theme-drift gate), incl. stock `--min-target-size: 24px`.
-
-## Maintenance log
-
-Moved to `.agents/notes/CHANGELOG-AGENTS.md`; append there, not here.
 
 ## Database design (binding, research 2026-12-27; contract `.agents/notes/plans/database-design.md`)
 Target contracts (workspaces as tenant boundary, `nodes` identity +
@@ -403,7 +390,7 @@ decisions D1–D11): `.agents/notes/plans/database-contracts.md` (2026-12-28).
   feature (`nodes`, partial unique/indexes `WHERE deleted_at IS NULL`, purge job); sessions/tokens/jobs/outbox
   hard-delete. Audit (same transaction, redacted) and user version history are separate; restore creates a new
   version.
-- **Migrations:** Drizzle `generate` → review SQL → `migrate`; `push` local-dev only; expand–contract for
+- **Migrations:** Drizzle `generate` → review SQL → `migrate`; `push` local-dev only (`scripts/db-push.ts` refuses production env; daily backup timer via ensure-stack, `DOCKFLOW_BACKUP_DIR`); expand–contract for
   breaking changes, `lock_timeout`, `CREATE INDEX CONCURRENTLY` as its own step, `NOT VALID` + validate, custom
   SQL for RLS/triggers/extensions, migrator advisory lock, backward-compatible with the previous release, tested
   from empty + previous snapshot; applied migrations never edited/reordered.
@@ -416,4 +403,5 @@ decisions D1–D11): `.agents/notes/plans/database-contracts.md` (2026-12-28).
 - Existing per-user JSONB tables migrate toward this when touched or in a planned expand–contract slice
   (contract § Current state); new tables follow it immediately.
 - **God-file split pattern (2026-12-28):** declaration-chunk parts under a sibling dir (`foo/part-01.ts`…), entry re-exports exactly the original names (type vs value, incl. export-from/alias lines); routers split as procedure-record parts merged in the entry, shared helpers in `shared.ts`. Mutable module `let` state written across parts breaks (read-only import bindings) — those files (layout, settings) need a state-object refactor first. Verify runtime export set identical + no `noImportAssign` before committing a split. Batch-land PR piles (strict dev invalidates serial PRs); cherry-pick pre-rewrite branches.
-- **Efficiency (2026-12-28, measured: median CI 5.7m, 45/100 runs push-duplicates, 22 cancelled, 14 parked bot runs):** `bun run land` batches by default (4, `--serial` opts out); auto-rebase on dev push DISABLED (manual `/rebase` only) — it re-ran full CI on every open PR per merge; CI push trigger is dev/main only (PR branches run via pull_request); run `bun run preflight` (changed-files format/lint gate, seconds) before every push so CI never finds format/lint failures; land batches format locally before push. Fewer, bigger PRs; partition by files. **Batch #449/#450/#454/#466 (2026-12-28):** merge-artefacts gate also catches fused duplicate TS declarations/imports/exports/object keys/methods/cases, duplicate YAML/TOML keys, malformed TODO rows and repeated adjacent blocks (`scripts/merge-artefacts-code.ts`); `layouts.save` is idempotent for an identical blob and the client re-pushes only on a strictly newer timestamp with canonical-JSON dedupe (no 409 save loop); sheet View validates refs/zoom fail-closed, syncs zoom/mode only to the window showing that sheet, and offers custom zoom percent; backup/restore (`ops/backup.md`, pg_dump + sha256 manifest, fail-closed guards, drill) probes pg binaries honouring the passed env.
+- **Gates: mechanism where mechanical, judgement where semantic** (Patrik 2026-12-28): a gate/test may check parse/types, counts/ratchets, duplicates, links, registry↔CSS sync, structural attributes, and behaviour through the real API. It must never hardcode semantic strings — banned phrases/values, exact wording, headings, theme values, or source-snippet pins (`toContain` on implementation text) — that catches only yesterday's exact strings, breaks legitimate mentions, and gives false confidence. Semantic rules (positive-only artefacts, quality, design intent) live here with a proper definition + examples, are briefed to every agent, applied by judgement in the same change, reviewed on the diff, and audited periodically by reading. Replace a pin with a behavioural/property test or a general scanner/ratchet, or delete it and let the rule + review carry it. Never add a string-matching gate for a judgement rule.
+- **Efficiency (2026-12-28, measured: median CI 5.7m, 45/100 runs push-duplicates, 22 cancelled, 14 parked bot runs):** `bun run land` batches by default (4, `--serial` opts out); auto-rebase on dev push DISABLED (manual `/rebase` only) — it re-ran full CI on every open PR per merge; CI push trigger is dev/main only (PR branches run via pull_request); run `bun run preflight` (changed-files format/lint gate, seconds) before every push so CI never finds format/lint failures; land batches format locally before push; a batch that flips a format/status from status-only to implemented must update the stale status assertions (unit + smoke) and dedupe TODO rows the union merge duplicated, in the batch branch before CI; land-all canonicalises TODO tables after every batch merge (clean textual merges duplicate rows too). Fewer, bigger PRs; partition by files; batch PRs reconcile ratchets in-batch, never raise baselines. **Batch #449/#450/#454/#466 (2026-12-28):** merge-artefacts gate also catches fused duplicate TS declarations/imports/exports/object keys/methods/cases, duplicate YAML/TOML keys, malformed TODO rows and repeated adjacent blocks (`scripts/merge-artefacts-code.ts`); `layouts.save` is idempotent for an identical blob and the client re-pushes only on a strictly newer timestamp with canonical-JSON dedupe (no 409 save loop); sheet View validates refs/zoom fail-closed, syncs zoom/mode only to the window showing that sheet, and offers custom zoom percent; backup/restore (`ops/backup.md`, pg_dump + sha256 manifest, fail-closed guards, drill) probes pg binaries honouring the passed env. **Even tranche 2 #476/#478/#486/#490/#494/#532 (2026-12-28):** sheet review mentions ignore plain emails/trailing punctuation (one canonical `parseMentions`), note conversion atomic, blank alt text flags; `db:push` refuses production (`scripts/db-push.ts`) and ensure-stack renders/installs/enables the daily backup timer; agent-slot claim refused exit 75 under overload (`DOCKFLOW_ALLOW_OVER_LOAD` overrides); language-pack plan: translations inside each resourcepack, no separate en/cs/sk packs; `user_email_lower_idx` unique `lower(email)` index + DB checklist 33/158. Track-B seed picker-only.

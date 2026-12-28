@@ -1,36 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
-import { Box, ChevronDown, ChevronUp, Circle, Eye, EyeOff, Square, Trash2 } from 'lucide-react';
+import { Box, ChevronDown, ChevronUp, Eye, EyeOff, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { AccessibilitySection } from '@/components/cad/AccessibilitySection';
-import { AssemblySection } from '@/components/cad/AssemblySection';
-import { BodiesSection } from '@/components/cad/BodiesSection';
-import { CamSection } from '@/components/cad/CamSection';
-import { CollaborationSection } from '@/components/cad/CollaborationSection';
-import { CustomisationSection } from '@/components/cad/CustomisationSection';
-import { DocumentsSection } from '@/components/cad/DocumentsSection';
-import { DrawingSection } from '@/components/cad/DrawingSection';
-import { DressUpSection } from '@/components/cad/DressUpSection';
-import { ElectronicsSection } from '@/components/cad/ElectronicsSection';
-import { ExportSection } from '@/components/cad/ExportSection';
-import { FormSection } from '@/components/cad/FormSection';
-import { GenerativeSection } from '@/components/cad/GenerativeSection';
+import { CadConstraintList } from '@/components/cad/CadConstraintList';
+import { CadSections } from '@/components/cad/CadSections';
+import { CadSketchCanvas } from '@/components/cad/CadSketchCanvas';
 import { HistorySection } from '@/components/cad/HistorySection';
-import { HoleThreadSection } from '@/components/cad/HoleThreadSection';
-import { ImportSection } from '@/components/cad/ImportSection';
-import { MaterialsSection } from '@/components/cad/MaterialsSection';
-import { ModifySection } from '@/components/cad/ModifySection';
-import { PatternSection } from '@/components/cad/PatternSection';
-import { RenderSection } from '@/components/cad/RenderSection';
-import { SheetMetalSection } from '@/components/cad/SheetMetalSection';
-import { SimulationSection } from '@/components/cad/SimulationSection';
-import { SketchSection } from '@/components/cad/SketchSection';
-import { SurfaceSection } from '@/components/cad/SurfaceSection';
-import { VerificationSection } from '@/components/cad/VerificationSection';
-import { VersionsSection } from '@/components/cad/VersionsSection';
-import { ViewportSection } from '@/components/cad/ViewportSection';
 import { NumericInput } from '@/components/NumericInput';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
@@ -47,7 +24,6 @@ import {
   cadRecoveryIntervalMs,
   formatCadLength,
   normalizeCustomisation,
-  snapSketchPoint,
 } from '@/lib/cad/customisation';
 import { normalizeCadDocumentMeta } from '@/lib/cad/documents';
 import { deleteFeatureWithHealing } from '@/lib/cad/history';
@@ -61,13 +37,12 @@ import {
   type CadSketchEntity,
   type CadSolidFeature,
   type CadSolveResult,
-  constraintEntityIndexes,
   defaultCadDesign,
 } from '@/lib/cad-types';
 
 import { useTRPC } from '@/lib/trpc';
 
-import { CONSTRAINT_GLYPHS, nextConstraintId, parseDimensionInput } from './CadToolbarContext';
+import { nextConstraintId } from './CadToolbarContext';
 import { CadViewport } from './CadViewport';
 import { useCadToolbar } from './useCadToolbar';
 
@@ -154,7 +129,7 @@ export function CadPanel() {
 
   useEffect(() => {
     if (!session || designId !== null || list.isPending) return;
-    (async () => {
+    void (async () => {
       try {
         const first = list.data?.[0];
         const row = first
@@ -647,278 +622,29 @@ export function CadPanel() {
             />
           </div>
         </div>
-        <div>
-          <div className="mb-1 text-xs font-medium text-muted-foreground">
-            Sketch (click to add profile points, mm)
-          </div>
-          <svg
-            viewBox="-60 -45 120 90"
-            className="w-full cursor-crosshair rounded-md border border-border bg-muted/30"
-            role="img"
-            aria-label="Sketch canvas"
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') closeDraft();
-            }}
-            onClick={(event) => {
-              const rect = event.currentTarget.getBoundingClientRect();
-              const x = ((event.clientX - rect.left) / rect.width) * 120 - 60;
-              const y = -(((event.clientY - rect.top) / rect.height) * 90 - 45);
-              setDraftPoints((points) => [
-                ...points,
-                snapSketchPoint(cadPrefs, [x, y], points[points.length - 1]),
-              ]);
-            }}
-            onPointerUp={(event) => {
-              const drag = dragRef.current;
-              dragRef.current = null;
-              if (!drag || sketch?.kind !== 'sketch') return;
-              const rect = event.currentTarget.getBoundingClientRect();
-              const x = ((event.clientX - rect.left) / rect.width) * 120 - 60;
-              const y = -(((event.clientY - rect.top) / rect.height) * 90 - 45);
-              void applySketch(sketch.entities, sketchConstraints, { point: drag, x, y });
-            }}
-          >
-            {sketch?.kind === 'sketch' &&
-              sketch.entities.map((entity, index) => {
-                const stroke = selectedEntities.includes(index)
-                  ? 'var(--info)'
-                  : solveResult?.unconstrainedEntities.includes(index)
-                    ? 'var(--warning)'
-                    : solveResult?.status === 'fully-constrained'
-                      ? 'var(--success)'
-                      : 'currentColor';
-                const select = (event: React.MouseEvent) => {
-                  event.stopPropagation();
-                  setSelectedEntities((current) =>
-                    current.includes(index)
-                      ? current.filter((i) => i !== index)
-                      : [...current.slice(-1), index],
-                  );
-                };
-                return (
-                  <g key={JSON.stringify(entity)}>
-                    {entity.type === 'circle' ? (
-                      // biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: sketch entity selection/drag surface
-                      <circle
-                        cx={entity.cx}
-                        cy={-entity.cy}
-                        r={entity.r}
-                        fill="none"
-                        stroke={stroke}
-                        strokeWidth={1.4}
-                        role="img"
-                        tabIndex={-1}
-                        aria-label={`Sketch entity ${index + 1}`}
-                        onClick={select}
-                      />
-                    ) : entity.type === 'line' ? (
-                      // biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: sketch entity selection/drag surface
-                      <line
-                        x1={entity.x1}
-                        y1={-entity.y1}
-                        x2={entity.x2}
-                        y2={-entity.y2}
-                        stroke={stroke}
-                        strokeWidth={1.4}
-                        role="img"
-                        tabIndex={-1}
-                        aria-label={`Sketch entity ${index + 1}`}
-                        onClick={select}
-                      />
-                    ) : (
-                      // biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: sketch entity selection/drag surface
-                      <path
-                        d={`M ${entity.x1} ${-entity.y1} Q ${entity.xm} ${-entity.ym} ${entity.x2} ${-entity.y2}`}
-                        fill="none"
-                        stroke={stroke}
-                        strokeWidth={1.4}
-                        role="img"
-                        tabIndex={-1}
-                        aria-label={`Sketch entity ${index + 1}`}
-                        onClick={select}
-                      />
-                    )}
-                    {(['start', 'end'] as const).map((point) => {
-                      const [px, py] = entityPoint(entity, point);
-                      return (
-                        // biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: sketch entity selection/drag surface
-                        <circle
-                          key={point}
-                          cx={px}
-                          cy={-py}
-                          r={1.6}
-                          fill={stroke}
-                          role="img"
-                          tabIndex={-1}
-                          aria-label={`Drag entity ${index + 1} ${point}`}
-                          className="cursor-move"
-                          onPointerDown={(event) => {
-                            event.stopPropagation();
-                            dragRef.current = { entity: index, point };
-                          }}
-                          onClick={(event) => event.stopPropagation()}
-                        />
-                      );
-                    })}
-                  </g>
-                );
-              })}
-            {sketch?.kind === 'sketch' &&
-              sketchConstraints.map((constraint) => {
-                const first = constraintEntityIndexes(constraint)[0];
-                const entity = sketch.entities[first];
-                if (!entity) return null;
-                const [gx, gy] = entityPoint(entity, 'mid');
-                const conflicting = solveResult?.conflictingConstraintIds.includes(constraint.id);
-                const redundant = solveResult?.redundantConstraintIds.includes(constraint.id);
-                return (
-                  <text
-                    key={constraint.id}
-                    x={gx + 1}
-                    y={-gy - 1}
-                    fontSize={4}
-                    fill={
-                      conflicting
-                        ? 'var(--destructive)'
-                        : redundant
-                          ? 'var(--warning)'
-                          : 'var(--muted-foreground)'
-                    }
-                  >
-                    {CONSTRAINT_GLYPHS[constraint.kind]}
-                    {'value' in constraint
-                      ? ` ${constraint.driven ? `(${constraint.value.toFixed(1)})` : constraint.value.toFixed(1)}`
-                      : ''}
-                  </text>
-                );
-              })}
-            {draftPoints.map(([x, y]) => (
-              <circle key={`draft-${x}-${y}`} cx={x} cy={-y} r={1.4} fill="currentColor" />
-            ))}
-          </svg>
-          <div className="mt-2 flex gap-2">
-            <Button size="sm" variant="outline" onClick={addRectangle}>
-              <Square /> Rectangle
-            </Button>
-            <Button size="sm" variant="outline" onClick={addCircle}>
-              <Circle /> Circle
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={draftPoints.length < 3}
-              onClick={closeDraft}
-            >
-              Close
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              disabled={draftPoints.length === 0}
-              onClick={() => setDraftPoints([])}
-              aria-label="Clear draft points"
-            >
-              <Trash2 />
-            </Button>
-          </div>
-        </div>
-        <div>
-          <div className="mb-1 text-xs font-medium text-muted-foreground">
-            Constraints
-            {solveResult
-              ? ` — ${solveResult.status}, ${solveResult.dof} DOF`
-              : ' — select entities, then Constrain'}
-          </div>
-          {solveResult && solveResult.redundantConstraintIds.length > 0 && (
-            <div className="mb-1 text-xs text-warning">
-              Redundant: {solveResult.redundantConstraintIds.join(', ')}
-            </div>
-          )}
-          {solveResult && solveResult.conflictingConstraintIds.length > 0 && (
-            <div className="mb-1 text-xs text-destructive">
-              Conflicting: {solveResult.conflictingConstraintIds.join(', ')}
-            </div>
-          )}
-          <ul className="space-y-1">
-            {sketchConstraints
-              .filter(
-                (constraint) =>
-                  selectedEntities.length === 0 ||
-                  constraintEntityIndexes(constraint).some((i) => selectedEntities.includes(i)),
-              )
-              .map((constraint) => (
-                <li
-                  key={constraint.id}
-                  className={cn(
-                    'flex items-center gap-1 rounded-md bg-muted/50 px-2 py-1 text-xs',
-                    solveResult?.conflictingConstraintIds.includes(constraint.id) &&
-                      'text-destructive',
-                    solveResult?.redundantConstraintIds.includes(constraint.id) && 'text-warning',
-                  )}
-                >
-                  <span className="min-w-0 flex-1 truncate">
-                    {CONSTRAINT_GLYPHS[constraint.kind]} {constraint.kind}
-                  </span>
-                  {'value' in constraint && (
-                    <>
-                      <Input
-                        className="h-6 w-20 text-xs"
-                        aria-label={`${constraint.kind} dimension`}
-                        defaultValue={String(
-                          solveResult?.dimensionValues.find((d) => d.id === constraint.id)?.value ??
-                            constraint.value,
-                        )}
-                        onBlur={(event) => {
-                          const value = parseDimensionInput(event.target.value);
-                          if (value === null || sketch?.kind !== 'sketch') return;
-                          void applySketch(
-                            sketch.entities,
-                            sketchConstraints.map((c) =>
-                              c.id === constraint.id && 'value' in c ? { ...c, value } : c,
-                            ),
-                          );
-                        }}
-                      />
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="h-6 px-1 text-xs"
-                        aria-label="Toggle driven dimension"
-                        onClick={() => {
-                          if (sketch?.kind !== 'sketch') return;
-                          void applySketch(
-                            sketch.entities,
-                            sketchConstraints.map((c) =>
-                              c.id === constraint.id && 'value' in c
-                                ? { ...c, driven: !c.driven }
-                                : c,
-                            ),
-                          );
-                        }}
-                      >
-                        {constraint.driven ? '(ref)' : 'drive'}
-                      </Button>
-                    </>
-                  )}
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="h-6 px-1"
-                    aria-label={`Delete ${constraint.kind} constraint`}
-                    onClick={() => {
-                      if (sketch?.kind !== 'sketch') return;
-                      void applySketch(
-                        sketch.entities,
-                        sketchConstraints.filter((c) => c.id !== constraint.id),
-                      );
-                    }}
-                  >
-                    <Trash2 className="size-3" />
-                  </Button>
-                </li>
-              ))}
-          </ul>
-        </div>
+        <CadSketchCanvas
+          sketch={sketch}
+          sketchConstraints={sketchConstraints}
+          selectedEntities={selectedEntities}
+          setSelectedEntities={setSelectedEntities}
+          solveResult={solveResult}
+          draftPoints={draftPoints}
+          setDraftPoints={setDraftPoints}
+          cadPrefs={cadPrefs}
+          dragRef={dragRef}
+          closeDraft={closeDraft}
+          addRectangle={addRectangle}
+          addCircle={addCircle}
+          applySketch={applySketch}
+          entityPoint={entityPoint}
+        />
+        <CadConstraintList
+          sketch={sketch}
+          sketchConstraints={sketchConstraints}
+          selectedEntities={selectedEntities}
+          solveResult={solveResult}
+          applySketch={applySketch}
+        />
         {extrude?.kind === 'extrude' && (
           <label
             htmlFor="cad-extrude-depth"
@@ -959,133 +685,25 @@ export function CadPanel() {
             </div>
           </div>
         )}
-        <MaterialsSection
+        <CadSections
           design={design}
-          volumeMm3={result?.mass.volume ?? null}
-          onChange={applyDesign}
-          onNotice={setError}
-        />
-        <SimulationSection design={design} onChange={applyDesign} onNotice={setError} />
-        <GenerativeSection design={design} onChange={applyDesign} onNotice={setError} />
-        <CamSection design={design} onChange={applyDesign} onNotice={setError} />
-        <DrawingSection
-          design={design}
-          designName={name}
-          bbox={result?.mass.bbox ?? null}
-          onChange={applyDesign}
-          onNotice={setError}
-        />
-        <RenderSection
-          design={design}
-          designName={name}
-          onChange={applyDesign}
-          onNotice={setError}
-        />
-        <ElectronicsSection
-          design={design}
-          designName={name}
-          bbox={result?.mass.bbox ?? null}
-          onChange={applyDesign}
-          onNotice={setError}
-        />
-        <CustomisationSection
-          design={design}
-          designName={name}
-          onChange={applyDesign}
-          onNotice={setError}
-        />
-        <AccessibilitySection
-          design={design}
-          onChange={applyDesign}
-          onSelectFeature={setSelectedFeatureId}
-        />
-        <AssemblySection
-          design={design}
-          savedDesigns={list.data ?? []}
-          currentDesignId={designId}
-          onChange={applyDesign}
-        />
-        <SheetMetalSection
-          design={design}
-          onApplyRule={(rule) => applyDesign({ ...design, sheetMetalRule: rule })}
-        />
-        <DocumentsSection
-          design={design}
+          name={name}
           designId={designId}
-          onChange={applyDesign}
-          onNotice={setError}
-          onOpen={(row) => {
-            setDesignId(row.id);
-            setName(row.name);
-            setDesign(row.document);
-            baseUpdatedAt.current = row.updatedAt;
-            void runRecompute(row.document);
-            void list.refetch();
-          }}
-        />
-        <VersionsSection
-          designId={designId}
-          onNotice={setError}
-          onOpen={(row) => {
-            setDesignId(row.id);
-            setName(row.name);
-            setDesign(row.document);
-            baseUpdatedAt.current = row.updatedAt;
-            void runRecompute(row.document);
-            void list.refetch();
-          }}
-        />
-        <CollaborationSection
-          design={design}
-          designId={designId}
-          designName={name}
-          selectedFeatureId={selectedFeatureId}
-          onNotice={setError}
-          onOpen={(row) => {
-            setDesignId(row.id);
-            setName(row.name);
-            setDesign(row.document);
-            baseUpdatedAt.current = row.updatedAt;
-            void runRecompute(row.document);
-            void list.refetch();
-          }}
-        />
-        <ImportSection
-          design={design}
-          designId={designId}
-          savedDesigns={list.data ?? []}
-          onChange={applyDesign}
-          onNotice={setError}
-          onOpen={(row) => {
-            setDesignId(row.id);
-            setName(row.name);
-            setDesign(row.document);
-            baseUpdatedAt.current = row.updatedAt;
-            void runRecompute(row.document);
-            void list.refetch();
-          }}
-        />
-        <SketchSection design={design} onChange={applyDesign} />
-        <HoleThreadSection design={design} onChange={applyDesign} />
-        <DressUpSection design={design} onChange={applyDesign} />
-        <PatternSection design={design} onChange={applyDesign} />
-        <ModifySection design={design} onChange={applyDesign} />
-        <SurfaceSection design={design} onChange={applyDesign} />
-        <BodiesSection
-          design={design}
-          bodies={result?.bodies}
-          onChange={applyDesign}
-          onNotice={setError}
-        />
-        <FormSection design={design} onChange={applyDesign} />
-        <ViewportSection
-          design={design}
           result={result}
+          savedDesigns={list.data ?? []}
           selectedFeatureId={selectedFeatureId}
-          onChange={applyDesign}
+          applyDesign={applyDesign}
+          onNotice={setError}
+          onSelectFeature={setSelectedFeatureId}
+          onOpenDesign={(row) => {
+            setDesignId(row.id);
+            setName(row.name);
+            setDesign(row.document);
+            baseUpdatedAt.current = row.updatedAt;
+            void runRecompute(row.document);
+            void list.refetch();
+          }}
         />
-        <ExportSection design={design} designName={name} onNotice={setError} />
-        <VerificationSection onNotice={setError} />
         {(list.data?.length ?? 0) > 1 && (
           <div>
             <div className="mb-1 text-xs font-medium text-muted-foreground">Designs</div>

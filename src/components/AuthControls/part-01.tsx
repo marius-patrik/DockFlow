@@ -2,6 +2,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CircleUserRound, LogIn } from 'lucide-react';
 import { lazy, Suspense, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ChevronsUpDown, LayoutGrid, LogOut } from '@/components/AnimatedIcon';
 
 // GitHub connect dialog loads on first open (perf budget).
@@ -74,8 +75,8 @@ export function useAvailableProviders() {
   return providers.filter((provider) => configured?.[provider.id]);
 }
 
-/** Passkey UI shows only when server env (RP ID/origin) and the
- * browser both support it (docs/plans/passkeys.md). */
+/** Passkey UI shows only when the server has an RP config covering
+ * this origin and the browser supports it (.agents/notes/plans/passkeys.md). */
 export function usePasskeyEnabled() {
   const trpc = useTRPC();
   const { data: configured } = useQuery(trpc.authProviders.queryOptions());
@@ -99,8 +100,11 @@ export function usePasskeyEnabled() {
     hasPublicKeyCredential: typeof PublicKeyCredential !== 'undefined',
     conditionalMediationAvailable: conditionalUi,
   });
+  const originMatches =
+    typeof window !== 'undefined' &&
+    (configured?.passkeyOrigins ?? []).includes(window.location.origin);
   return {
-    enabled: Boolean(configured?.passkey) && support.supported,
+    enabled: Boolean(configured?.passkey) && originMatches && support.supported,
     conditionalUi: support.conditionalUi,
   };
 }
@@ -450,17 +454,27 @@ export function AccountMenu({
  * bundle stays lean; the lightweight estimator covers the gap.
  */
 export function PasswordStrengthMeter({ password }: { password: string }) {
+  const { t } = useTranslation();
   const [zxcvbn, setZxcvbn] = useState<{
     score: number;
     warning: string;
     suggestions: string[];
   } | null>(null);
   useEffect(() => {
-    if (!password) return;
+    if (!password) {
+      setZxcvbn(null);
+      return;
+    }
     let cancelled = false;
-    void import('@/lib/keychain-crypto/password-strength').then((module) => {
-      if (!cancelled) setZxcvbn(module.passwordStrength(password));
-    });
+    void import('@/lib/keychain-crypto/password-strength')
+      .then((module) => {
+        if (!cancelled) setZxcvbn(module.passwordStrength(password));
+      })
+      .catch(() => {
+        // Estimator below already covers the meter; a failed lazy
+        // chunk must not surface as an unhandled rejection.
+        if (!cancelled) setZxcvbn(null);
+      });
     return () => {
       cancelled = true;
     };
@@ -469,21 +483,42 @@ export function PasswordStrengthMeter({ password }: { password: string }) {
     ? passwordStrengthLabel(zxcvbn.score)
     : estimatePasswordStrength(password);
   const hint = zxcvbn?.warning || zxcvbn?.suggestions[0];
+  const label = t(
+    (
+      [
+        'authForm.strengthWeak',
+        'authForm.strengthFair',
+        'authForm.strengthGood',
+        'authForm.strengthStrong',
+      ] as const
+    )[strength.score],
+  );
   return (
     <div id="auth-password-hint" className="grid gap-1">
       <div className="flex items-center gap-2">
+        <meter
+          className="sr-only"
+          aria-label={t('authForm.passwordStrength', { label })}
+          min={0}
+          max={3}
+          value={password ? strength.score : 0}
+        />
         <div className="flex flex-1 gap-1" aria-hidden="true">
           {[0, 1, 2, 3].map((segment) => (
             <span
               key={segment}
               className={`h-1 flex-1 rounded-full ${
-                password && segment <= strength.score ? 'bg-primary' : 'bg-muted'
+                password && segment <= strength.score
+                  ? strength.score === 0
+                    ? 'bg-destructive'
+                    : 'bg-primary'
+                  : 'bg-muted'
               }`}
             />
           ))}
         </div>
-        <span className="text-xs text-muted-foreground">
-          {password ? strength.label : `At least ${AUTH_PASSWORD_MIN_LENGTH} characters`}
+        <span aria-live="polite" className="text-xs text-muted-foreground">
+          {password ? label : t('authForm.atLeastCharacters', { count: AUTH_PASSWORD_MIN_LENGTH })}
         </span>
       </div>
       {password && hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}

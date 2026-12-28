@@ -438,18 +438,6 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
   );
 }
 
-export function HeaderOmnibar() {
-  const location = useAppStore((state) => state.omnibarLocation);
-  if (location !== 'header') return <div className="flex-1" />;
-  return <OmnibarBar variant="header" />;
-}
-
-export function StatusBarOmnibar() {
-  const location = useAppStore((state) => state.omnibarLocation);
-  if (location !== 'statusbar') return null;
-  return <OmnibarBar variant="statusbar" />;
-}
-
 function ActivityBarOmnibarField({ inSidebar = false }: { inSidebar?: boolean }) {
   const { t } = useTranslation();
   const binding = usePaletteBinding();
@@ -645,11 +633,11 @@ export function CommandCentre() {
         </button>
       </Tip>
       {chatEnabled ? (
-        <Tip content={t('chat', { defaultValue: 'Chat' })}>
+        <Tip content={t('chat', { defaultValue: 'Agent' })}>
           <button
             type="button"
             onClick={() => openPanel('chat')}
-            aria-label={t('chat', { defaultValue: 'Chat' })}
+            aria-label={t('chat', { defaultValue: 'Agent' })}
             className="flex size-(--chrome-element-height) shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground"
           >
             <Sparkles className="size-4" />

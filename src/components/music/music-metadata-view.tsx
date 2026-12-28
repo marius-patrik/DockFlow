@@ -2,8 +2,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Disc3, Tags, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { toast } from '@/components/ui/toast';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { deriveSortName, splitArtists } from '@/lib/music-metadata-depth';
+import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
 import { useTRPC } from '@/lib/trpc';
 
 type UndoEntries = Array<Record<string, unknown>>;
@@ -33,6 +36,31 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
   const [showCandidates, setShowCandidates] = useState(false);
   const [genreFrom, setGenreFrom] = useState('');
   const [genreTo, setGenreTo] = useState('');
+  const [artworkSubmitted, setArtworkSubmitted] = useState(false);
+  const [genreSubmitted, setGenreSubmitted] = useState(false);
+  const artworkErrors = artworkSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: 'music-artwork-url',
+          label: t('music.metadataArtworkUrl'),
+          message: artworkUrl.trim() ? null : t('formFieldRequired'),
+        },
+      ])
+    : [];
+  const genreErrors = genreSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: 'music-genre-from',
+          label: t('music.metadataGenreFrom'),
+          message: genreFrom.trim() ? null : t('formFieldRequired'),
+        },
+        {
+          fieldId: 'music-genre-to',
+          label: t('music.metadataGenreTo'),
+          message: genreTo.trim() ? null : t('formFieldRequired'),
+        },
+      ])
+    : [];
   const [pattern, setPattern] = useState('%albumartist%/%album%/%disc%-%track% %artist% - %title%');
   const [patternFilename, setPatternFilename] = useState('');
   const [splitRules, setSplitRules] = useState({
@@ -184,7 +212,11 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
           <section className="rounded-md border p-3">
             <div className="flex flex-wrap gap-4">
               {track.artworkUrl ? (
-                <img src={track.artworkUrl} alt="" className="size-28 rounded-md object-cover" />
+                <img
+                  src={endpointMediaUrl(track.artworkUrl)}
+                  alt=""
+                  className="size-28 rounded-md object-cover"
+                />
               ) : (
                 <span className="flex size-28 items-center justify-center rounded-md bg-muted">
                   <Disc3 className="size-8 text-muted-foreground" />
@@ -192,7 +224,7 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
               )}
               {detail.data?.artistImageUrl && (
                 <img
-                  src={detail.data.artistImageUrl}
+                  src={endpointMediaUrl(detail.data.artistImageUrl)}
                   alt=""
                   className="size-28 rounded-md object-cover"
                 />
@@ -310,26 +342,52 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
 
           <section className="rounded-md border p-3">
             <p className="mb-2 text-sm font-medium">{t('music.metadataArtwork')}</p>
-            <div className="flex flex-wrap items-center gap-2">
-              <input
-                value={artworkUrl}
-                onChange={(event) => setArtworkUrl(event.target.value)}
-                placeholder={t('music.metadataArtworkUrl')}
-                className="min-w-56 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
-              />
+            <FormErrorSummary errors={artworkErrors} />
+            <div className="flex flex-wrap items-end gap-2">
+              <div className="grid min-w-56 flex-1 gap-1">
+                <label htmlFor="music-artwork-url" className="text-xs font-medium">
+                  {t('music.metadataArtworkUrl')}
+                  <RequiredMark />
+                </label>
+                <input
+                  id="music-artwork-url"
+                  value={artworkUrl}
+                  aria-required
+                  aria-invalid={artworkErrors.length > 0 || undefined}
+                  aria-describedby={
+                    artworkErrors.length > 0 ? 'music-artwork-url-error' : undefined
+                  }
+                  onChange={(event) => setArtworkUrl(event.target.value)}
+                  placeholder={t('music.metadataArtworkUrl')}
+                  className="rounded-md border bg-background px-2 py-1.5 text-sm"
+                />
+                {artworkErrors[0] ? (
+                  <p id="music-artwork-url-error" className="text-xs text-destructive">
+                    {artworkErrors[0].message}
+                  </p>
+                ) : null}
+              </div>
               <button
                 type="button"
-                disabled={!artworkUrl.trim() || setArtwork.isPending}
+                disabled={setArtwork.isPending}
                 className="rounded-md border px-3 py-1.5 text-sm disabled:opacity-50"
-                onClick={() =>
+                onClick={() => {
+                  setArtworkSubmitted(true);
+                  if (!artworkUrl.trim()) {
+                    focusFormField('music-artwork-url');
+                    return;
+                  }
                   setArtwork.mutate(
                     { ids: [track.id], source: { kind: 'url', url: artworkUrl.trim() }, embed },
                     {
-                      onSuccess: (data) => onDone(data.undo, t('music.metadataArtworkDone')),
+                      onSuccess: (data) => {
+                        setArtworkSubmitted(false);
+                        onDone(data.undo, t('music.metadataArtworkDone'));
+                      },
                       onError,
                     },
-                  )
-                }
+                  );
+                }}
               >
                 {t('music.metadataArtworkFromUrl')}
               </button>
@@ -482,33 +540,81 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
             </li>
           ))}
         </ul>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <input
-            value={genreFrom}
-            onChange={(event) => setGenreFrom(event.target.value)}
-            placeholder={t('music.metadataGenreFrom')}
-            className="rounded-md border bg-background px-2 py-1.5 text-sm"
-          />
-          <input
-            value={genreTo}
-            onChange={(event) => setGenreTo(event.target.value)}
-            placeholder={t('music.metadataGenreTo')}
-            className="rounded-md border bg-background px-2 py-1.5 text-sm"
-          />
+        <div className="mt-3">
+          <FormErrorSummary errors={genreErrors} />
+        </div>
+        <div className="mt-3 flex flex-wrap items-end gap-2">
+          <div className="grid gap-1">
+            <label htmlFor="music-genre-from" className="text-xs font-medium">
+              {t('music.metadataGenreFrom')}
+              <RequiredMark />
+            </label>
+            <input
+              id="music-genre-from"
+              value={genreFrom}
+              aria-required
+              aria-invalid={genreErrors.some((e) => e.fieldId === 'music-genre-from') || undefined}
+              aria-describedby={
+                genreErrors.some((e) => e.fieldId === 'music-genre-from')
+                  ? 'music-genre-from-error'
+                  : undefined
+              }
+              onChange={(event) => setGenreFrom(event.target.value)}
+              placeholder={t('music.metadataGenreFrom')}
+              className="rounded-md border bg-background px-2 py-1.5 text-sm"
+            />
+            {genreErrors.find((e) => e.fieldId === 'music-genre-from') ? (
+              <p id="music-genre-from-error" className="text-xs text-destructive">
+                {genreErrors.find((e) => e.fieldId === 'music-genre-from')?.message}
+              </p>
+            ) : null}
+          </div>
+          <div className="grid gap-1">
+            <label htmlFor="music-genre-to" className="text-xs font-medium">
+              {t('music.metadataGenreTo')}
+              <RequiredMark />
+            </label>
+            <input
+              id="music-genre-to"
+              value={genreTo}
+              aria-required
+              aria-invalid={genreErrors.some((e) => e.fieldId === 'music-genre-to') || undefined}
+              aria-describedby={
+                genreErrors.some((e) => e.fieldId === 'music-genre-to')
+                  ? 'music-genre-to-error'
+                  : undefined
+              }
+              onChange={(event) => setGenreTo(event.target.value)}
+              placeholder={t('music.metadataGenreTo')}
+              className="rounded-md border bg-background px-2 py-1.5 text-sm"
+            />
+            {genreErrors.find((e) => e.fieldId === 'music-genre-to') ? (
+              <p id="music-genre-to-error" className="text-xs text-destructive">
+                {genreErrors.find((e) => e.fieldId === 'music-genre-to')?.message}
+              </p>
+            ) : null}
+          </div>
           <button
             type="button"
-            disabled={!genreFrom.trim() || !genreTo.trim() || renameGenre.isPending}
+            disabled={renameGenre.isPending}
             className="rounded-md border px-3 py-1.5 text-sm disabled:opacity-50"
-            onClick={() =>
+            onClick={() => {
+              setGenreSubmitted(true);
+              if (!genreFrom.trim() || !genreTo.trim()) {
+                focusFormField(!genreFrom.trim() ? 'music-genre-from' : 'music-genre-to');
+                return;
+              }
               renameGenre.mutate(
                 { from: genreFrom.trim(), to: genreTo.trim() },
                 {
-                  onSuccess: (data) =>
-                    onDone(data.undo, t('music.metadataGenreRenamed', { count: data.renamed })),
+                  onSuccess: (data) => {
+                    setGenreSubmitted(false);
+                    onDone(data.undo, t('music.metadataGenreRenamed', { count: data.renamed }));
+                  },
                   onError,
                 },
-              )
-            }
+              );
+            }}
           >
             {t('music.metadataGenreRename')}
           </button>

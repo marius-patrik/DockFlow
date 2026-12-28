@@ -252,7 +252,7 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Registry/CSS drift gate in verify (`scripts/theme-drift.ts`):
   registered defaults checked against `index.css` :root/.dark/.light,
   profile-layer vars must be registered; pre-existing drift pinned in
-  `theme-drift-baseline.json`, may only shrink
+  `theme-drift-baseline.yaml`, may only shrink
 - [ ] CSS defaults generated from the registry (gate above is the
   check; generation removes the duplicate), no unregistered `--*`
   consumed in shell CSS, no registered var unconsumed
@@ -944,8 +944,9 @@ dock items are the unchecked §N/§H/§F boxes above.
 - [x] Text vars (shadow, font stack, transform) get structured
   editors instead of free text (`ThemeVarStructuredEditor`, §A)
 - [x] Window backdrop tint follows accent/wallpaper (mica)
-- [ ] Minimize effect choice (genie/scale/none) for floating
-  windows (no floating-window minimise exists yet; lands with it)
+- [x] Minimize effect choice (genie/scale/none) for floating
+  windows (`appearance.windowMinimizeEffect`, theme-managed, tiled +
+  floating, restore reverses; gate `tests/unit/window-minimize.test.ts`)
 - [x] Preview-tab italic toggle (no preview/ephemeral tabs yet)
 - [x] Breadcrumb height/font vars (no breadcrumb UI exists yet;
   lands with that element)

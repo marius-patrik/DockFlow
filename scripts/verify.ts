@@ -205,6 +205,10 @@ if (inSection('tests'))
   });
 if (inSection('static')) await run('theme registry/CSS drift', ['bun', 'scripts/theme-drift.ts']);
 if (inSection('static')) await run('WCAG contrast audit', ['bun', 'scripts/contrast-audit.ts']);
+// DB design audit: owner scoping, FK indexes, timestamptz, and the
+// UUIDv7 ratchet — 33 legacy serial PKs allowlisted in db-audit.ts,
+// new user-visible tables must use uuidv7PrimaryKey() (issue #305).
+if (inSection('static')) await run('db audit (UUIDv7 ratchet)', ['bun', 'scripts/db-audit.ts']);
 if (inSection('docs')) await run('docs drift', ['bun', 'scripts/docs-drift.ts']);
 // Import boundaries (autonomy item 4): client/server/db/lib zones;
 // runtime server/db/node imports stay out of client + shared lib.

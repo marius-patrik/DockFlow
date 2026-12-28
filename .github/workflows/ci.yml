@@ -16,6 +16,20 @@
 # and the aggregator enforces the docs shard actually succeeded).
 # The workflow itself always triggers — path filters would leave
 # required checks pending forever.
+#
+# Landing-efficiency pass (2026-12-28, 90 open PRs / 73 BEHIND,
+# CI median ~12-15m wall on runner queue): draft PRs run nothing
+# (job-level `if`, so every required name reports skipped;
+# ready_for_review triggers the full run), and PRs whose head does
+# not contain the base tip (compare behind/diverged) skip the heavy
+# shards + named jobs — strict protection + the required
+# Up-to-date check still block the merge, and updating the branch
+# creates a new head SHA that re-runs full CI, so no stale-head
+# green can ever land. Round 2: the docs shard skips when behind
+# too (68% of runner-minutes were DIRTY/BEHIND PRs; the aggregator
+# accepts docs skipped only when behind), and dev/main push runs
+# cancel in progress — only the newest tree needs proof.
+# No gate weakened, no check renamed.
 name: CI
 
 "on":
@@ -25,7 +39,15 @@ name: CI
   push:
     branches: [dev, main]
   pull_request:
+    # Default types + ready_for_review: drafts skip every job, so
+    # marking ready must trigger the first full run.
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
+    inputs:
+      desktop_trial:
+        description: Also run the desktop-runner trial job (non-required)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -35,20 +57,24 @@ env:
   BUN_VERSION: 1.4.4
 
 concurrency:
-  # One run per PR (new push cancels the old) or per branch.
-  # dev/main pushes queue instead of cancelling: a cancelled dev
-  # run proves nothing, and the queue keeps only the newest
-  # pending run, so merges cannot pile up stale CI.
+  # One run per PR or per branch, newest wins. dev/main pushes
+  # cancel in progress too: with merges landing every few minutes
+  # a queued push run only proves a tree that no longer exists,
+  # while the newest push run proves the newest tree. (Trade-off:
+  # if the newest tree is red, bisecting which merge broke it is
+  # on us — the queue was costing more than that is worth.)
   group: ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
 
 jobs:
   changes:
     name: Changes
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       docs_only: ${{ steps.classify.outputs.docs_only }}
+      behind: ${{ steps.classify.outputs.behind }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -58,7 +84,7 @@ jobs:
         with:
           bun-version: ${{ env.BUN_VERSION }}
 
-      # Fail-safe classifier: unknown/diverged/huge => full CI.
+      # Fail-safe classifier: unknown/huge => full CI; behind/diverged => heavy skip (see header).
       - name: Classify change (docs-only?)
         id: classify
         env:
@@ -70,7 +96,14 @@ jobs:
 
   docs:
     name: Verify (docs)
+    # Needs Changes so behind-base PRs skip the docs shard too
+    # (round 2): a stale head's docs verdict proves nothing the
+    # updated head will not re-prove, and Up-to-date blocks the
+    # merge meanwhile. Docs-only PRs pay one short Changes wait.
     needs: changes
+    if: >-
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
+      needs.changes.outputs.behind != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -92,7 +125,10 @@ jobs:
   static-tests:
     name: Verify (static+tests)
     needs: changes
-    if: needs.changes.outputs.docs_only != 'true'
+    if: >-
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
+      needs.changes.outputs.docs_only != 'true' &&
+      needs.changes.outputs.behind != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
@@ -115,7 +151,10 @@ jobs:
   build:
     name: Verify (build+smoke)
     needs: changes
-    if: needs.changes.outputs.docs_only != 'true'
+    if: >-
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
+      needs.changes.outputs.docs_only != 'true' &&
+      needs.changes.outputs.behind != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     services:
@@ -149,7 +188,17 @@ jobs:
         with:
           bun-version: ${{ env.BUN_VERSION }}
 
+      # Pinned release tarballs, cached by version: a hit skips both
+      # downloads; the probe below still proves the binaries exist.
+      - name: Cache document smoke-test tools
+        id: doc-tools
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/dockflow-tools
+          key: ${{ runner.os }}-${{ runner.arch }}-doc-tools-pandoc-${{ env.PANDOC_VERSION }}-typst-${{ env.TYPST_VERSION }}
+
       - name: Install document smoke-test tools
+        if: steps.doc-tools.outputs.cache-hit != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -164,6 +213,13 @@ jobs:
             "https://github.com/typst/typst/releases/download/v${TYPST_VERSION}/typst-x86_64-unknown-linux-musl.tar.xz" \
             | tar --extract --xz --directory "$tools_dir"
 
+      - name: Point smoke tests at document tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          tools_dir="$RUNNER_TEMP/dockflow-tools"
+          test -x "$tools_dir/pandoc-${PANDOC_VERSION}/bin/pandoc"
+          test -x "$tools_dir/typst-x86_64-unknown-linux-musl/typst"
           {
             echo "PANDOC_BIN=$tools_dir/pandoc-${PANDOC_VERSION}/bin/pandoc"
             echo "TYPST_BIN=$tools_dir/typst-x86_64-unknown-linux-musl/typst"
@@ -194,7 +250,10 @@ jobs:
   headless:
     name: Verify (headless e2e)
     needs: changes
-    if: needs.changes.outputs.docs_only != 'true'
+    if: >-
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
+      needs.changes.outputs.docs_only != 'true' &&
+      needs.changes.outputs.behind != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     services:
@@ -316,8 +375,20 @@ jobs:
   typecheck:
     name: Typecheck
     needs: changes
-    if: needs.changes.outputs.docs_only != 'true'
-    runs-on: ubuntu-24.04
+    if: >-
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
+      needs.changes.outputs.docs_only != 'true' &&
+      needs.changes.outputs.behind != 'true'
+    # Desktop runner (Patrik's Windows PC, self-hosted
+    # patrik-desktop-dockflow) is opt-in via the repo variable
+    # DOCKFLOW_DESKTOP_RUNNER=true — unset/false keeps ubuntu.
+    # Typecheck only: it is the heaviest named job (~43s) and one
+    # runner serialises, so moving all four named jobs would queue
+    # them behind each other. Fork PRs ALWAYS stay on ubuntu
+    # (head.repo check): untrusted code never runs on the desktop.
+    # Enable the variable only while the runner is online, else
+    # Typecheck queues waiting for it.
+    runs-on: ${{ vars.DOCKFLOW_DESKTOP_RUNNER == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted", "Windows", "X64", "dockflow-desktop"]') || 'ubuntu-24.04' }}
     timeout-minutes: 15
     steps:
       - name: Check out repository
@@ -332,7 +403,10 @@ jobs:
   lint:
     name: Lint
     needs: changes
-    if: needs.changes.outputs.docs_only != 'true'
+    if: >-
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
+      needs.changes.outputs.docs_only != 'true' &&
+      needs.changes.outputs.behind != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -348,7 +422,10 @@ jobs:
   format:
     name: Format
     needs: changes
-    if: needs.changes.outputs.docs_only != 'true'
+    if: >-
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
+      needs.changes.outputs.docs_only != 'true' &&
+      needs.changes.outputs.behind != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -364,7 +441,10 @@ jobs:
   dead-code:
     name: Dead code
     needs: changes
-    if: needs.changes.outputs.docs_only != 'true'
+    if: >-
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft) &&
+      needs.changes.outputs.docs_only != 'true' &&
+      needs.changes.outputs.behind != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -377,17 +457,68 @@ jobs:
       - name: Dead code
         run: bun run dead-code
 
+  # Desktop-runner trial (non-required, workflow_dispatch opt-in):
+  # proves the exact Typecheck provisioning (bun-deps composite,
+  # incl. its Windows caches), tsc, biome and LF line endings on
+  # Patrik's Windows runner before DOCKFLOW_DESKTOP_RUNNER routes
+  # Typecheck there; set that variable only after a green trial.
+  # Dispatch needs write access, and the head-repo guard keeps it
+  # non-fork even if the trigger ever widens: untrusted code never
+  # runs on the desktop. Not in the Verify aggregator's needs;
+  # never a required check.
+  desktop-trial:
+    name: Desktop runner trial
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.desktop_trial &&
+      (github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: [self-hosted, Windows, X64, dockflow-desktop]
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Bun + dependencies
+        uses: ./.github/actions/bun-deps
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      # PowerShell, not bash: `shell: bash` on Windows is the WSL
+      # stub (no distro on the desktop runner). Native exit codes
+      # do not stop PowerShell 5.1, so check each one.
+      - name: Validate bun, tsc, biome, line endings
+        shell: powershell
+        run: |
+          bun --version; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          bun run typecheck; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          bunx biome --version; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # .gitattributes forces eol=lf except declared eol=crlf
+          # files (ops/host/*.ps1); any other CRLF in the working
+          # tree means the checkout did not honour it.
+          $crlf = git ls-files --eol | Select-String 'w/crlf' |
+            Where-Object { $_.Line -notmatch 'eol=crlf' } | Select-Object -First 20
+          if ($crlf) {
+            Write-Output "::error::CRLF files in working tree:"
+            $crlf | ForEach-Object { Write-Output $_.Line }
+            exit 1
+          }
+          Write-Output "desktop trial: bun + tsc + biome + LF endings OK"
+
   # Required status check. Green only when every shard + named job
   # succeeded — or, for docs-only changes, when the docs shard
-  # succeeded and the rest were skipped by the fast path.
+  # succeeded and the rest skipped; or, for behind-base PRs, when
+  # every shard (docs included) skipped. Behind-base green cannot
+  # land: Up-to-date still fails, and the branch update re-runs
+  # full CI on the new head.
   verify:
     name: Verify
     needs: [changes, docs, static-tests, build, headless, typecheck, lint, format, dead-code]
-    if: always() && !cancelled()
+    if: >-
+      always() && !cancelled() &&
+      (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     env:
       DOCS_ONLY: ${{ needs.changes.outputs.docs_only }}
+      BEHIND: ${{ needs.changes.outputs.behind }}
       NEEDS: ${{ toJSON(needs) }}
     steps:
       - name: All verify shards green
@@ -395,15 +526,21 @@ jobs:
         run: |
           set -euo pipefail
           echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
-          echo "docs_only=$DOCS_ONLY"
+          echo "docs_only=$DOCS_ONLY behind=$BEHIND"
           result() { echo "$NEEDS" | jq -r --arg job "$1" '.[$job].result'; }
           fail=0
-          for job in changes docs; do
-            [ "$(result "$job")" = "success" ] || fail=1
-          done
+          [ "$(result changes)" = "success" ] || fail=1
+          # Docs must succeed unless behind (then it skips with the
+          # heavy shards; a docs failure on a stale head is noise,
+          # and the updated head re-runs it for real).
+          if [ "$BEHIND" = "true" ]; then
+            case "$(result docs)" in success|skipped) ;; *) fail=1 ;; esac
+          else
+            [ "$(result docs)" = "success" ] || fail=1
+          fi
           for job in static-tests build headless typecheck lint format dead-code; do
             r="$(result "$job")"
-            if [ "$DOCS_ONLY" = "true" ]; then
+            if [ "$DOCS_ONLY" = "true" ] || [ "$BEHIND" = "true" ]; then
               case "$r" in success|skipped) ;; *) fail=1 ;; esac
             else
               [ "$r" = "success" ] || fail=1

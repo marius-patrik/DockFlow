@@ -28,8 +28,8 @@ export interface IconMapping {
 }
 
 export interface IconTheme {
-  uiPack: 'animated' | 'static';
-  filePack: 'brand' | 'generic';
+  uiPack: 'animated' | 'static' | 'codicons';
+  filePack: 'brand' | 'generic' | 'seti';
   uiColorMode: 'inherit' | 'monochrome' | 'tint';
   fileColorMode: 'brand' | 'monochrome' | 'tint';
   uiTint: string;
@@ -72,7 +72,7 @@ export function useIconTheme(): IconTheme {
   const customIcons = useSetting<unknown>('appearance.customIcons');
   return {
     uiPack: resolveProductIconTheme(productIconTheme, uiPack),
-    filePack: filePack === 'generic' ? 'generic' : 'brand',
+    filePack: filePack === 'generic' || filePack === 'seti' ? filePack : 'brand',
     uiColorMode: uiColorMode === 'monochrome' || uiColorMode === 'tint' ? uiColorMode : 'inherit',
     fileColorMode:
       fileColorMode === 'monochrome' || fileColorMode === 'tint' ? fileColorMode : 'brand',
