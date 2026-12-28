@@ -30,7 +30,7 @@ export function Tip({
     <Tooltip>
       <TooltipTrigger render={children as ReactElement} />
       <TooltipContent side={side} className="flex items-center gap-2">
-        <span>{content}</span>
+        <span className="whitespace-pre-line">{content}</span>
         {shortcut ? <ShortcutChips label={shortcut} /> : null}
       </TooltipContent>
     </Tooltip>
