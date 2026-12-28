@@ -45,6 +45,7 @@ import {
 } from '@/lib/browser-url';
 import { listActiveBindings, useKeybindingsVersion } from '@/lib/keybindings';
 import { useOmnibarContribution } from '@/lib/omnibar';
+import { endpointCredentials, endpointUrl } from '@/lib/remote-servers/active-endpoint';
 import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPCClient } from '@/lib/trpc';
@@ -250,9 +251,9 @@ export function BrowserPanel(props: BrowserPanelProps) {
       const sourceUrl = target ?? url;
       if (!sourceUrl || sourceUrl === 'about:newtab') return;
       try {
-        const response = await fetch('/api/browser/fetch', {
+        const response = await fetch(endpointUrl('/api/browser/fetch'), {
           method: 'POST',
-          credentials: 'same-origin',
+          credentials: endpointCredentials(),
           headers: {
             'content-type': 'application/json',
             'x-dockflow-adblock': adBlock ? '1' : '0',
@@ -359,7 +360,9 @@ export function BrowserPanel(props: BrowserPanelProps) {
     if (!erudaSourceRef.current) {
       try {
         erudaSourceRef.current = await (
-          await fetch('/api/browser/assets/eruda.js', { credentials: 'same-origin' })
+          await fetch(endpointUrl('/api/browser/assets/eruda.js'), {
+            credentials: endpointCredentials(),
+          })
         ).text();
       } catch {
         toast.add({ title: t('browser.devtoolsFailed') });
