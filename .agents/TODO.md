@@ -422,3 +422,4 @@ Waiting on Patrik.
 | 120 | DB slice 7: search projection (search_chunks, tsvector/GIN, pg_trgm; pgvector when picked) | 📦 Backlog | P2 | no | — | `docs/plans/database-design.md` | Permission filter in-query |
 | 121 | DB slice 8: production migrations (generate+migrate, expand-contract) + PITR backup/restore drill | 🛠️ Infra | P1 | no | — | `docs/plans/database-design.md`, #65 | Never db:push in production |
 | 122 | DB: UUIDv7 for new user-visible tables (33 serial PKs ratchet in db-audit) | 📦 Backlog | P3 | no | — | `scripts/db-audit.ts` | Migrate existing only when touched |
+| 101 | DB audit vs database-design research — gaps/risks/counts, fix sequence | ✨ Active | P1 | yes | `agent/db-audit` | `docs/DB-AUDIT.md` | 46 tables, 0 migrations/RLS/workspace/audit; P0 push-only + no backup, app-only isolation |
