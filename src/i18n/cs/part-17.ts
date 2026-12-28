@@ -608,6 +608,10 @@ export default {
     diagramConnectArmed: 'Propojení: Tab na cílový tvar, Enter propojí, Esc zruší.',
     diagramConnected: 'Tvary propojeny.',
     diagramAligned: 'Výběr zarovnán.',
+    agentTurnComplete: '{{agent}} dokončil svůj tah',
+    agentPermissionWaiting: '{{agent}} čeká na povolení',
+    agentPermissionQueue: 'Čeká {{count}} žádostí o povolení — agent je pozastaven.',
+    agentNotificationOpen: 'Otevřít konverzaci',
     diagramDistributed: 'Výběr rozložen.',
   },
 };

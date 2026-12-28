@@ -465,7 +465,14 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   Remaining: decision errors routed to dialogs/inbox, screenshot
   evidence.)
 - [ ] **P1** Agent/background task completion notifies with deep link;
-  permission requests queue visibly with context.
+  permission requests queue visibly with context. (TODO row 49 slice:
+  ACP turn completion and each new permission request toast only when
+  the window is hidden or another panel is active
+  (`resolveAgentNotification`); completion is transient, permission
+  waits; both carry an Open-conversation action deep-linking via
+  `conversationRequest` + `openPanel('chat')`, and 2+ waiting requests
+  show a queue count above the cards. Remaining: non-ACP background
+  tasks, screenshot evidence.)
 - [x] **P1** Notification preferences per category; quiet hours; badge
   counts accurate and clearable. (Phases 23+26,
   docs/plans/ux-phase23.md: per-category toggles

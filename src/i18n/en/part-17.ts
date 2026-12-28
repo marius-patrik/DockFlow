@@ -440,6 +440,10 @@ export default {
     diagramConnectArmed: 'Connect: Tab to the target shape, Enter to connect, Esc to cancel.',
     diagramConnected: 'Shapes connected.',
     diagramAligned: 'Selection aligned.',
+    agentTurnComplete: '{{agent}} finished its turn',
+    agentPermissionWaiting: '{{agent}} is waiting for permission',
+    agentPermissionQueue: '{{count}} permission requests waiting — the agent is paused.',
+    agentNotificationOpen: 'Open conversation',
     diagramDistributed: 'Selection distributed.',
   },
 };
