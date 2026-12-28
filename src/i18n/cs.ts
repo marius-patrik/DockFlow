@@ -5515,6 +5515,8 @@ export default {
     zoomReset: 'Resetovat přiblížení',
   },
   document: {
+    appModeRich: 'Dokument',
+    appModeCode: 'Kód',
     addComment: 'Přidat komentář',
     splitPages: 'Stránky k extrakci',
     editing: 'Úpravy',

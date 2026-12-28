@@ -56,6 +56,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Pull requests now merge only when up to date with their base branch, and branches update themselves: pushes to dev/main auto-update open PRs, with /update-branch and /rebase commands for on-demand fixes',
     surface: 'Repository',
+      'Document and Code are one app: the Document panel now switches between rich document and code buffer from the titlebar, code files still open as their own tabs, and saved Code tabs/pins migrate to Document automatically',
+    surface: 'Document app',
+    target: { kind: 'panel', panelId: 'document' },
   },
   {
     date: '2026-12-27',
@@ -1655,8 +1658,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title: 'Language servers in the editor and for agents',
-    surface: 'Code panel',
-    target: { kind: 'panel', panelId: 'editor' },
+    surface: 'Document app (code mode)',
+    target: { kind: 'panel', panelId: 'document' },
   },
   {
     date: '2026-12-27',

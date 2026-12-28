@@ -5511,6 +5511,8 @@ export const resources = {
         zoomReset: 'Reset zoom',
       },
       document: {
+        appModeRich: 'Document',
+        appModeCode: 'Code',
         addComment: 'Add comment',
         splitPages: 'Pages to extract',
         editing: 'Editing',
