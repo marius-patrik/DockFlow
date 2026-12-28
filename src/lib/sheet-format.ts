@@ -443,6 +443,25 @@ function patchStyle(
   return next;
 }
 
+/** Resolve a cell's inline style object (style ids via workbook.styles). */
+export function resolveCellStyle(
+  workbook: SheetWorkbook,
+  cell: { s?: string | Record<string, unknown> } | undefined,
+): Record<string, unknown> {
+  return resolveStyle(workbook, cell);
+}
+
+/** Apply a format patch to one resolved style object (single-cell range). */
+export function patchCellStyleObject(
+  style: Record<string, unknown>,
+  format: SheetFormatPatch,
+  row: number,
+  column: number,
+): Record<string, unknown> {
+  const range = { startRow: row, startColumn: column, endRow: row, endColumn: column };
+  return patchStyle(style, format, row, column, range);
+}
+
 export function applyCellFormat(
   workbook: SheetWorkbook,
   options: { sheetName?: string; range: string; format: SheetFormatPatch },

@@ -9,12 +9,16 @@ import path from 'node:path';
  * for non-GET requests, and for /api paths. SPA fallback serves
  * index.html for extensionless paths; asset-looking paths 404.
  */
-export function serveWebClient(request: Request, root: string): Response | null {
+export function serveWebClient(
+  request: Request,
+  root: string,
+  clientDist = 'dist',
+): Response | null {
   if (request.method !== 'GET') return null;
   const url = new URL(request.url);
   if (url.pathname.startsWith('/api/') || url.pathname === '/api') return null;
 
-  const distDir = path.join(root, 'dist');
+  const distDir = path.resolve(root, clientDist);
   const indexFile = path.join(distDir, 'index.html');
   if (!existsSync(indexFile)) return null;
 
