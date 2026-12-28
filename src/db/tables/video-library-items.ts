@@ -1,0 +1,55 @@
+import { sql } from 'drizzle-orm';
+import {
+  bigint,
+  boolean,
+  check,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  serial,
+  text,
+  timestamp,
+} from 'drizzle-orm/pg-core';
+import { user } from '../auth-schema';
+
+/** Video library (slice 3): scanned items + watch state per account. */
+export const videoLibraryItems = pgTable(
+  'video_library_items',
+  {
+    id: serial('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    path: text('path').notNull(),
+    title: text('title').notNull(),
+    kind: text('kind').notNull().default('other'),
+    year: integer('year'),
+    season: integer('season'),
+    episode: integer('episode'),
+    durationSec: integer('duration_sec'),
+    sizeBytes: bigint('size_bytes', { mode: 'number' }),
+    container: text('container'),
+    videoCodec: text('video_codec'),
+    width: integer('width'),
+    height: integer('height'),
+    tags: jsonb('tags').notNull().default({}),
+    watched: boolean('watched').notNull().default(false),
+    favourite: boolean('favourite').notNull().default(false),
+    rating: integer('rating').notNull().default(0),
+    playCount: integer('play_count').notNull().default(0),
+    positionSec: integer('position_sec').notNull().default(0),
+    lastPlayedAt: timestamp('last_played_at', { withTimezone: true }),
+    missing: boolean('missing').notNull().default(false),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('video_library_items_user_updated_idx').on(table.userId, table.updatedAt),
+    check(
+      'video_library_items_size_bytes_nonneg',
+      sql`${table.sizeBytes} is null or ${table.sizeBytes} >= 0`,
+    ),
+    check('video_library_items_rating_range', sql`${table.rating} between 0 and 5`),
+  ],
+);

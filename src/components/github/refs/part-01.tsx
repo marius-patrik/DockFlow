@@ -27,6 +27,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import type { GitHubRoute } from '@/lib/github-route';
+import { promptText } from '@/lib/prompt/prompt-text';
 import { useTRPC } from '@/lib/trpc';
 import { prFileStatusLabel } from '../pr-files';
 import { relativeTime, selectClassName, splitRepo, UserChip } from '../shared';
@@ -181,8 +182,11 @@ export function BranchesTab({
                 <Button
                   size="sm"
                   variant="ghost"
-                  onClick={() => {
-                    const next = window.prompt(t('repository.refs.renamePrompt'), branch.name);
+                  onClick={async () => {
+                    const next = await promptText({
+                      title: t('repository.refs.renamePrompt'),
+                      initialValue: branch.name,
+                    });
                     if (next && next !== branch.name)
                       rename.mutate({ ...base, branch: branch.name, newName: next });
                   }}

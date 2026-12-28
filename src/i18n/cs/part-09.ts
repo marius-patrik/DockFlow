@@ -304,6 +304,7 @@ export default {
       addInlineComment: 'Přidat řádkový komentář k revizi',
       line: 'Řádek',
       lineNumberIn: 'Číslo řádku v {{path}}',
+      lineNumberPositive: 'Zadejte kladné číslo řádku.',
       diffSide: 'Strana diffu',
       newRight: 'Nová (vpravo)',
       oldLeft: 'Stará (vlevo)',
