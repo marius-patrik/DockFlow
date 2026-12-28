@@ -141,6 +141,8 @@ export interface AutoMergePr {
   autoMergeRequest: unknown;
   mergeStateStatus?: string | undefined;
   title?: string;
+  /** Fork/outside PR: never auto-merge; Patrik approves any outside PR (2026-12-29). */
+  isExternal?: boolean;
 }
 
 /**
@@ -195,6 +197,7 @@ export function planAutoMerge(input: { prs: AutoMergePr[]; freeze?: ClientFreeze
   // disarmed below if anything re-armed them.
   const eligible = (pr: AutoMergePr) =>
     pr.baseRefName === 'dev' &&
+    !pr.isExternal &&
     !pr.isDraft &&
     freezeAllowsPr(pr, freeze) &&
     !pr.labels.some((l) => l.name === 'hold' || l.name === 'no-auto-merge');

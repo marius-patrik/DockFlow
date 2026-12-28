@@ -150,6 +150,7 @@ interface Pr {
   autoMergeRequest: unknown;
   mergeStateStatus?: string | undefined;
   title?: string;
+  isExternal?: boolean;
 }
 
 async function openPrs(): Promise<Pr[]> {

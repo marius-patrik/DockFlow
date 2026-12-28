@@ -3,7 +3,7 @@
  * `bun run verify [--quick] [--no-headless] [--require-headless]
  *   [--shard=docs|static-tests|build|headless]`
  *
- * Runs, in order: docs presence/freshness, parity checkbox counts,
+ * Runs, in order: docs presence, parity checkbox counts,
  * format check, lint, typecheck, unit tests (tests/unit, bun test),
  * build, smoke tests (scripts/*-smoke.ts), and headless screenshot/DOM
  * + flow checks (scripts/e2e-flow.ts) when Chrome + the dev server are
@@ -93,7 +93,7 @@ async function git(args: string[]): Promise<string> {
   return out.trim();
 }
 
-// --- Docs presence + freshness -------------------------------------------
+// --- Docs presence (no freshness gate: arbitrary commit count, Patrik 2026-12-29) -------------------------------------------
 // Notes live in .agents/notes/ (root symlinks removed 2026-12-28).
 const docFiles = [
   '.agents/AGENTS.md',
@@ -107,42 +107,6 @@ for (const f of inSection('docs') ? docFiles : []) {
 }
 const adrCount = globSync('.agents/notes/adr/[0-9]*.md', { cwd: root }).length;
 if (inSection('docs')) record('ADRs present', adrCount > 0 ? 'pass' : 'fail', `${adrCount} ADRs`);
-
-// Freshness: commits since docs (PRD/ADR/AGENTS) were last touched.
-// Uncommitted doc changes count as fresh. Warn >10, fail >25.
-if (inSection('docs')) {
-  const dirty = await git([
-    'status',
-    '--porcelain',
-    '--',
-    '.agents/AGENTS.md',
-    '.agents/PRD.md',
-    '.agents/notes/adr',
-  ]);
-  if (dirty) {
-    record('docs freshness', 'pass', 'uncommitted doc changes present');
-  } else {
-    const lastDocs = await git([
-      'log',
-      '-1',
-      '--format=%H',
-      '--',
-      '.agents/AGENTS.md',
-      '.agents/PRD.md',
-      '.agents/notes/adr',
-    ]);
-    if (!lastDocs) {
-      record('docs freshness', 'warn', 'docs never committed');
-    } else {
-      const since = Number(await git(['rev-list', '--count', `${lastDocs}..HEAD`]));
-      record(
-        'docs freshness',
-        since > 25 ? 'fail' : since > 10 ? 'warn' : 'pass',
-        `${since} commits since docs last touched`,
-      );
-    }
-  }
-}
 
 // --- Parity counts (informational; parity itself is not a gate yet) -----
 // Every .agents/notes/parity/*.md discovered by listing, plus the styling/UX
