@@ -1,5 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  CORE_CATALOGUE,
+  deterministicExport,
+  performanceBudget,
+  sceneGraphAudit,
+  spatialIndex,
+  virtualisationPlan,
+} from '@/lib/illustrator/core-engine';
+import {
   bestClipboardFormat,
   CLIPBOARD_FORMATS,
   contentHash,
@@ -48,15 +56,13 @@ import {
   toggleRecentPin,
   unitToPoints,
 } from '@/lib/illustrator/lifecycle';
-import {
-  CORE_CATALOGUE,
-  deterministicExport,
-  performanceBudget,
-  sceneGraphAudit,
-  spatialIndex,
-  virtualisationPlan,
-} from '@/lib/illustrator/core-engine';
 import type { VectorDocument } from '@/lib/illustrator/model';
+import {
+  corpusCoverage,
+  performanceFixture,
+  REGRESSION_SUITE,
+  roundTripHarness,
+} from '@/lib/illustrator/verification';
 import { Num, panelHeading, panelSection, Sel } from './panel-controls';
 
 const RECENTS_KEY = 'dockflow:illustrator:recents';
@@ -682,11 +688,11 @@ export function FilePanel({
       <p className="text-xs text-muted-foreground">
         {sceneGraphAudit(doc).objects} objects · {sceneGraphAudit(doc).layers} layers ·{' '}
         {sceneGraphAudit(doc).artboards} artboards · stable ids{' '}
-        {sceneGraphAudit(doc).stableIds ? 'yes' : 'no'} · spatial index{' '}
-        {spatialIndex(doc).cells} cells (max load {spatialIndex(doc).maxCellLoad}) · render{' '}
+        {sceneGraphAudit(doc).stableIds ? 'yes' : 'no'} · spatial index {spatialIndex(doc).cells}{' '}
+        cells (max load {spatialIndex(doc).maxCellLoad}) · render{' '}
         {virtualisationPlan(doc, { x: 0, y: 0, width: 800, height: 600 }).render}/
-        {virtualisationPlan(doc, { x: 0, y: 0, width: 800, height: 600 }).total} in viewport ·
-        frame estimate {performanceBudget(doc).estimatedFrameMs}ms / 16ms · export hash{' '}
+        {virtualisationPlan(doc, { x: 0, y: 0, width: 800, height: 600 }).total} in viewport · frame
+        estimate {performanceBudget(doc).estimatedFrameMs}ms / 16ms · export hash{' '}
         {deterministicExport(doc).hash}
       </p>
       {CORE_CATALOGUE.filter((c) => c.status !== 'full').map((c) => (
@@ -694,6 +700,14 @@ export function FilePanel({
           {c.label}: {c.status} — {c.note}
         </p>
       ))}
+      <h3 className={panelHeading}>Verification</h3>
+      <p className="text-xs text-muted-foreground">
+        {corpusCoverage().fixtures} fixtures · {corpusCoverage().sections} sections ·{' '}
+        {corpusCoverage().formats.join('/')} · self round-trip fidelity{' '}
+        {roundTripHarness(doc, doc).fidelityScore}% · byte-stable{' '}
+        {String(roundTripHarness(doc, doc).byteStable)} · performance fixture{' '}
+        {performanceFixture().objects} objects · regression suite {REGRESSION_SUITE.length} checks
+      </p>
     </div>
   );
 }

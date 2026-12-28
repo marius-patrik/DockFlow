@@ -253,6 +253,18 @@ export function rewriteWorkbookReferences(
       };
     })
     .filter((rule): rule is NonNullable<typeof rule> => rule !== null);
+  // Bound Table objects (slice 13) move/expand/shrink with the edit;
+  // column edits keep columns[] in sync with the new width.
+  editedSheet.tables = (editedSheet.tables ?? [])
+    .map((table) => {
+      const range = adjustRange(table.range, edit);
+      if (!range) return null;
+      const width = range.endColumn - range.startColumn + 1;
+      const columns = table.columns.slice(0, width);
+      while (columns.length < width) columns.push({ name: `Column${columns.length + 1}` });
+      return { ...table, range, columns };
+    })
+    .filter((table): table is NonNullable<typeof table> => table !== null);
   if (editedSheet.autoFilter) {
     const range = adjustRange(editedSheet.autoFilter.range, edit);
     if (!range) delete editedSheet.autoFilter;

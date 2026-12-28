@@ -14,10 +14,48 @@ export interface WhatsNewEntry {
 /** Newest first. Each entry names the surface it changed (§16 P1). */
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    date: '2026-12-28',
+    title:
+      'Document equations: structure palette (fractions, scripts, radicals, integrals, matrices), math symbol galleries, Math AutoCorrect, professional/linear formats, justification and numbering, save-to-gallery, normal-text conversion, OMML/MathML and LaTeX interchange, chemical/physics notation',
+    surface: 'Document → Insert → Equation',
+  },
+  {
+    date: '2026-12-28',
+    title:
+      'Video gains Containers & formats: every container family with its playback route, ffprobe sniffing that wins over file extension, moov-at-end and broken-AVI repair plans, and honest SWF/Smooth Streaming/torrent status',
+    surface: 'Video sidebar → Containers & formats',
+  },
+  {
+    date: '2026-12-28',
+    title:
+      'Image gains Adjustments & tone verification: brightness/contrast, levels and monotone curves with auto and eyedroppers, HDR exposure, hue/saturation ranges with colourize and vibrance, colour balance, black & white and photo filter, channel mixer and selective colour, shadows/highlights and HDR toning, match/replace colour and apply image — with a server-rendered split test-chart preview',
+    surface: 'Image',
+      'Pull requests now merge only when up to date with their base branch, and branches update themselves: pushes to dev/main auto-update open PRs, with /update-branch and /rebase commands for on-demand fixes',
+    surface: 'Repository',
+  },
+  {
     date: '2026-12-27',
     title:
       'One shell sidebar: the pinned activity rail and the secondary tab area are now sections/states of the single sidebar — one position, width and visibility in Settings and profile layers, no duplicate sidebars or account controls',
     surface: 'Sidebar',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Release pipeline: version is now the commit count and never resets, with downloadable client and server builds for macOS, Windows and Linux (x64 and arm64), checksums and release notes for every release',
+    surface: 'Settings',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Video gains Playback & timeline: stop keep/clear position, loop and shuffle modes, master volume, OSD position/duration, renderer status, live-DVR readout and timeline bookmarks',
+    surface: 'Video sidebar → Playback & timeline',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Image gains Painting & brush verification: tip profile with hardness/roundness/wet edges, dab spacing, seeded shape and colour dynamics, scattering, texture and dual brush, transfer build-up, pulled-string smoothing, ten symmetry modes, mixer brush reservoir and gradient/pattern maths — with a server-rendered symmetry stroke preview',
+    surface: 'Image',
   },
   {
     date: '2026-12-27',
@@ -28,14 +66,38 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Video gains And more: multi-view grid with audio focus, theatre mode with queue rail, per-profile defaults, HDR readout and phone-remote pairing code',
+    surface: 'Video sidebar → And more',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Image gains Type & shape verification: point/paragraph wrap with overflow, character metrics, justified paragraph layout, hyphenation, type on a path, warp text, live shape outlines with per-corner radii and arrowheads, path operations, frame fit and copy-as-SVG/CSS — with a server-rendered shape + warped-text preview',
+    surface: 'Image',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'CAD patterns and mirror completed: mirror about a face or arbitrary plane, rectangular patterns by extent or spacing in two directions, patterns along a path with tangent or fixed orientation, feature/body/component targets, optimised/identical/adjust compute types, and nested patterns',
     surface: 'CAD',
   },
   {
     date: '2026-12-27',
     title:
+      'Image gains Transform & warp: affine compose/invert with reference-point anchors, numeric W/H/angle/skew fields, nearest/bilinear/bicubic resampling, perspective quad, ten warp presets, puppet pins and seam-carving content-aware scale — with a live warp preview processed server-side',
+    surface: 'Image',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Welcome "Pick a look" cards now apply the profile look instantly — the picker preloads the profile layers before activating, and the macOS colour layer loads again',
     surface: 'Welcome',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Compact shell scale: sidebar and account rows are tighter with matched 16px icons, the sidebar collapses to its icon rail earlier on narrow windows instead of clipping labels, the welcome surface is denser, and the status bar sheds informational items before crowding',
+    surface: 'Shell',
   },
   {
     date: '2026-12-27',
@@ -82,6 +144,18 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Video gains Access modules: every protocol with honest ready/partial/host status, an address classifier that hides credentials, and human error messages with Retry and Edit URL actions',
+    surface: 'Video sidebar → Access modules',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Image gains Layers & compositing: all 27 blend modes verified, opacity vs fill, clipping chains, groups pass-through vs isolated, adjustment scoping, blend-if and knockout — with a live layer-stack report and blend preview processed server-side',
+    surface: 'Image',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Image gains Selection & masking: selection algebra, feather/expand/smooth, refine edge with smart radius, contrast and shift edge over your actual selection, colour and focus range readouts, channel calculations and marching-ants contour — all processed server-side',
     surface: 'Image',
   },
@@ -101,6 +175,48 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Merge-conflict forecast for parallel agent work: every unmerged branch is rated clean/low/medium/high against main before integration, with pairwise branch collisions and a cleanest-first landing order',
     surface: 'Autonomy tooling (scripts/merge-forecast.ts)',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Sheet gains Insert Links & Symbols: hyperlink cells to web pages, files, e-mail addresses with a subject, places in the workbook or a new document, follow them from the sidebar, auto-detect URL and e-mail cells, and insert symbols or emoji from a searchable catalogue with recently used',
+    surface: 'Sheet sidebar → Links & symbols',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Sheet gains Data Outline & Subtotals: group and ungroup rows or columns into outline levels, collapse detail or show to a level, auto-outline from summary formulas, and insert subtotal rows at each change in a column with a grand total — SUBTOTAL now ignores hidden and nested subtotal rows like Excel',
+    surface: 'Sheet sidebar → Outline & subtotals',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      '3D Model Scripting: write and run bpy-style scripts in a sandboxed server interpreter, register operators and panels, use the console with autocomplete, manage add-ons and extensions, insert operator/panel/add-on templates',
+    surface: '3D Model sidebar → Scripting',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      '3D Model Motion Tracking: add tracks and markers, fit translation/affine/perspective motion, read camera-solve error, stabilize against an anchor frame, build feathered spline masks with coverage readout, export tracking as JSON/USD',
+    surface: '3D Model sidebar → Motion Tracking',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      '3D Model Video Sequencer: build a timeline with movie, image, sound, scene, text, colour and effect strips across channels, split, slip, slide, duplicate and mute strips, add crossfades, glow effects and markers, scrub the frame to see active strips, mean colour, audio mix and scopes',
+    surface: '3D Model sidebar → Video Sequencer',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      '3D Model Rendering & Compositor: choose Eevee, Cycles or Workbench, set resolution, format and AgX/Filmic colour management, toggle render passes per view layer, build a compositor node graph with live mean-colour evaluation, queue render jobs and store render slots',
+    surface: '3D Model sidebar → Rendering & Compositor',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      '3D Model Grease Pencil: add a blank, stroke, monkey or scene line-art grease pencil, draw on the pad with pencil, pen, ink, marker, airbrush, chalk, fill and eraser brushes, organise layers and materials, insert and duplicate keyframes with onion skinning, stack mirror, array and other modifiers plus shader effects, and export SVG',
+    surface: '3D Model sidebar → Grease Pencil',
   },
   {
     date: '2026-12-27',
@@ -154,6 +270,36 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Discussion comments and replies can now be upvoted and reacted to, and your own comments can be edited or deleted in place',
     surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'PCB project home: recent projects with pin/remove/clear/search and missing badges, grouped project tree, templates gallery with board-outline previews and user-template scanning, title-block editor applied to sheet and board',
+    surface: 'PCB',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'PCB navigate & inspect: find footprints, nets and text and jump to them, filter selection by item kind with counts, measure with snap, net/length/clearance inspectors, zoom to fit board or selection, ratsnest/zone-fill/footprint-text toggles',
+    surface: 'PCB',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'PCB project settings: project net classes, board design-rule constraints, text and graphics defaults, field name templates, pinned libraries, simulation model paths and 3D model search paths, imported and exported with the real .kicad_pro project file',
+    surface: 'PCB',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'PCB schematic directives: swap pins within a placed unit, auto-place the remaining units of a package, place net-class directive labels with custom clearance/track/priority rule parameters, see net assignments and conflicts, and SPICE directives listed separately from net directives',
+    surface: 'PCB',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'PCB placement depth: footprint properties with custom fields, DNP and exclude flags, change or update footprints from the library keeping position and nets, edit a board footprint in the footprint editor, lock tracks and graphics, group items to move/rotate/copy as one, footprint-local ratsnest coloured by net class, and courtyard clearance halos',
+    surface: 'PCB',
   },
   {
     date: '2026-12-27',
@@ -247,7 +393,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
-      'Evidence bundles for slice review: one command prints a branch\'s risk tier, diff by area and same-change checks (tests, docs, no profile special-cases, no secrets), blocking merge on missing evidence',
+      "Evidence bundles for slice review: one command prints a branch's risk tier, diff by area and same-change checks (tests, docs, no profile special-cases, no secrets), blocking merge on missing evidence",
     surface: 'Autonomy tooling',
   },
   {
@@ -1312,7 +1458,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title: 'Czech and Slovak are complete again — every string checked in all three languages',
     surface: 'Language',
-    target: { kind: 'settings', sectionId: 'layout', fieldKey: 'general.language' },
+    target: { kind: 'settings', sectionId: 'general', fieldKey: 'general.language' },
   },
   {
     date: '2026-12-27',
@@ -1478,6 +1624,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title:
       'Autonomy metrics: merge/revert/fix/conflict-repair rates + integration backlog from git history',
+    title:
+      'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
     surface: 'Autonomy scripts',
   },
   {
@@ -1500,7 +1648,33 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Sheet Styles: Excel cell-style gallery, custom styles from selection, merge styles, Format as Table light/medium/dark with banding options',
+    surface: 'Sheet panel',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'CAD hole & thread: ISO/UNC/UNF/BSP/NPT fits, concentric placement, cosmetic and modelled threads',
     surface: 'CAD panel',
+    title: 'Vector Verification: fixture corpus, round-trip/visual/colour/type diffs, performance fixtures',
+    surface: 'Vector panel',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Sheet Tables: insert bound Excel tables with headers choice, total-row aggregates, calculated columns, structured references like Sales[Qty], remove duplicates, xlsx table round-trip',
+    surface: 'Sheet panel',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Video Encoding matrix: muxer/encoder catalogue, CBR and maxrate caps, GOP/B-frames/tune/profile/level, fragmented MP4, raw stream, job retry',
+    surface: 'Video panel',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Video Session & state: restore/recovery plans, per-file state, audio-focus and ducking policy, sleep timer, wake status, state export/import',
+    surface: 'Video panel',
   },
 ];

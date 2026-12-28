@@ -49,9 +49,9 @@
 - [x] Worksheet / drawing sheet `.kicad_wks` read/write — slice 8, verified tests/unit/kicad-library-files.test.ts + scripts/kicad-smoke.ts
 - [ ] Legacy formats read: `.pro`, `.sch`, `.brd`, `.lib`, `.dcm`, `.mod` — partial (slice 21): all six detected/inventoried, `.lib`/`.mod` convert natively to `.kicad_sym`/`.kicad_mod`; legacy schematic/board/project geometry routes to KiCad's own converter with explicit guidance, never faked
 - [ ] Legacy project migration to current formats with report — partial (slice 21): migration plan + per-file report + converted library contents via `kicad.project.lifecycle.legacyMigration`; legacy sch/brd/pro conversion remains guidance (see above)
-- [ ] Open project from workspace file tree, omnibar, and recent list
-- [ ] Recent projects list: pinned, remove, clear, missing-path state — partial (slice 7): engine + `kicad.project.recent` API (pin/remove/clear/missing); project-home UI pending
-- [ ] Project tree view: schematic sheets, board, libraries, outputs — slice 6 classification engine + `kicad.project.tree` API; panel view pending
+- [ ] Open project from workspace file tree, omnibar, and recent list — partial (slice 41): recent-list open live in Project home (loads entry, bumps recency); file-tree/omnibar routing remains
+- [x] Recent projects list: pinned, remove, clear, missing-path state — slice 41 Project home UI (pin/remove/clear-unpinned/search/missing badge, per-account persisted) over slice 7 engine + `kicad.projectHome.recent`, verified tests/unit/kicad-project-home.test.ts + scripts/kicad-smoke.ts slice-41 checks
+- [x] Project tree view: schematic sheets, board, libraries, outputs — slice 41 grouped tree in Project home over slice 6 classification + `kicad.projectHome.tree`, verified tests/unit/kicad-project-home.test.ts + scripts/kicad-smoke.ts slice-41 checks
 - [x] Save project (all dirty documents, one command) — slice 21, verified tests/unit/kicad-project-lifecycle.test.ts + scripts/kicad-smoke.ts
 - [x] Save As: copy project to new name/location, relink libraries — slice 21, verified tests/unit/kicad-project-lifecycle.test.ts + scripts/kicad-smoke.ts
 - [x] Save a Copy of schematic / board — slice 21, verified tests/unit/kicad-project-lifecycle.test.ts + scripts/kicad-smoke.ts
@@ -65,15 +65,15 @@
 - [x] Project text variables (title block + field substitution) — slice 6 engine + API, verified scripts/kicad-smoke.ts
 - [x] Environment variables in paths (`${KICAD9_3DMODEL_DIR}` etc.) — slice 6 incl. `${KIPRJMOD}`, verified scripts/kicad-smoke.ts
 - [x] Path variables editor (global + project scope) — slice 21, verified tests/unit/kicad-project-lifecycle.test.ts + scripts/kicad-smoke.ts
-- [ ] Title block / page settings per sheet and board (size, rev, date) — partial (slice 8): paper sizes + title_block parse/serialize engine + `kicad.files.*` API; per-sheet/board panel UI pending
+- [x] Title block / page settings per sheet and board (size, rev, date) — slice 41 editor (paper/portrait/title/date/rev/company/comment) applied to live sheet + board; board `(paper)`/`(title_block)` parse/serialize round-trip, `kicad.projectHome.titleBlock`, verified tests/unit/kicad-project-home.test.ts + scripts/kicad-smoke.ts slice-41 checks
 - [ ] Drawing sheet editor entry point (§3 worksheet items)
 - [x] Project notes / README shown in project home — slice 21, verified tests/unit/kicad-project-lifecycle.test.ts + scripts/kicad-smoke.ts
 
 ### Templates
 
-- [ ] Built-in project templates gallery with previews — partial (slice 7): 8 built-in templates in File → New from template submenu + `kicad.project.templates` API; preview cards pending
+- [x] Built-in project templates gallery with previews — slice 41 gallery cards with scaled outline + mounting-hole SVG previews, category filter + search, click selects wizard template; `kicad.projectHome.gallery`, verified tests/unit/kicad-project-home.test.ts + scripts/kicad-smoke.ts slice-41 checks
 - [x] Template categories: Arduino shields, Raspberry Pi HATs, Eurocard, etc. — verified 2026-12-27 (slice 7 unit tests + kicad-smoke)
-- [ ] User templates directory support — partial (slice 7): `template.json` manifest parse + save-as-template bundle; directory scanning pending
+- [x] User templates directory support — slice 41 directory scan (`<dir>/template.json` + icon/info detection, per-directory errors, duplicate-id refusal) feeding the gallery; `kicad.projectHome.scanUserTemplates`, verified tests/unit/kicad-project-home.test.ts + scripts/kicad-smoke.ts slice-41 checks
 - [x] Save project as template (with meta/info.html + icon) — verified 2026-12-27 (slice 7 unit tests + kicad-smoke)
 - [x] Template variables substituted on instantiation — verified 2026-12-27 (slice 7 unit tests + kicad-smoke)
 - [x] Board templates: outline + stackup + rules presets (e.g. fab presets) — verified 2026-12-27 (slice 7 unit tests + kicad-smoke)
@@ -91,14 +91,14 @@
 
 ### Project settings
 
-- [ ] Net classes defined at project level (§5) — partial slice 9: net-class engine/API/panel; `.kicad_pro` persistence pending
+- [x] Net classes defined at project level (§5) — slice 39 `.kicad_pro` `net_settings` persistence (classes/patterns/assignments round-trip), verified tests/unit/kicad-project-settings.test.ts + scripts/kicad-smoke.ts slice-39 checks
 - [x] Schematic design rules / ERC severity settings (§2) — slice 30 stored `ercSettings` (severities/exclusions/pin-conflict matrix/grid) on root sheet, round-trip + panel editors
-- [ ] Board design rules / constraints (§5)
-- [ ] Text and graphics defaults (schematic + board)
-- [ ] Field name templates for symbols
-- [ ] Library tables: global + project, symbol + footprint (§11)
-- [ ] Simulation model library paths
-- [ ] 3D model search paths
+- [x] Board design rules / constraints (§5) — slice 39 constraints grid persisted in `board.design_settings.rules`, validated against net classes, verified tests/unit/kicad-project-settings.test.ts + scripts/kicad-smoke.ts slice-39 checks
+- [x] Text and graphics defaults (schematic + board) — slice 39 schematic drawing + board defaults editors persisted in `.kicad_pro`, verified tests/unit/kicad-project-settings.test.ts + scripts/kicad-smoke.ts slice-39 checks
+- [x] Field name templates for symbols — slice 39 built-ins + custom templates add/remove/reorder persisted in `schematic.drawing.field_names`, verified tests/unit/kicad-project-settings.test.ts + scripts/kicad-smoke.ts slice-39 checks
+- [x] Library tables: global + project, symbol + footprint (§11) — slice 17 tables + slice 39 project-settings view (project shadowing, integrity, pinned libraries in `.kicad_pro`), verified tests/unit/kicad-project-settings.test.ts + scripts/kicad-smoke.ts slice-39 checks
+- [x] Simulation model library paths — slice 39 ordered deduped `spice_library_paths` + external command persisted in `.kicad_pro`, verified tests/unit/kicad-project-settings.test.ts + scripts/kicad-smoke.ts slice-39 checks
+- [x] 3D model search paths — slice 39 ordered deduped `model_search_paths` with `${KIPRJMOD}`/env expansion persisted in `.kicad_pro`, verified tests/unit/kicad-project-settings.test.ts + scripts/kicad-smoke.ts slice-39 checks
 - [x] Embedded files manager (fonts, datasheets, models in project) — slice 21, verified tests/unit/kicad-project-lifecycle.test.ts + scripts/kicad-smoke.ts
 
 ## 2. Schematic Editor
@@ -256,11 +256,11 @@
 - [x] Design blocks: save selection as reusable block with preview — slice 34, verified tests/unit/kicad-design-blocks.test.ts + scripts/kicad-smoke.ts slice-34 checks (391 kicad tools)
 - [x] Design blocks: place block, library of blocks per project/account — slice 34, verified tests/unit/kicad-design-blocks.test.ts + scripts/kicad-smoke.ts slice-34 checks (391 kicad tools)
 - [x] Hierarchical design block reuse with per-instance fields — slice 34, verified tests/unit/kicad-design-blocks.test.ts + scripts/kicad-smoke.ts slice-34 checks (391 kicad tools)
-- [ ] Pin/group editing: swap pins and units from schematic
-- [ ] Symbol unit auto-placement for remaining units of a package
-- [ ] Net class assignment from schematic (net class directive labels)
-- [ ] Custom net class directives with rule parameters on labels
-- [ ] Simulation/spice directives distinguished from net directives
+- [x] Pin/group editing: swap pins and units from schematic — slice 38, verified tests/unit/kicad-schematic-directives.test.ts + scripts/kicad-smoke.ts slice-38 checks
+- [x] Symbol unit auto-placement for remaining units of a package — slice 38, verified tests/unit/kicad-schematic-directives.test.ts + scripts/kicad-smoke.ts slice-38 checks
+- [x] Net class assignment from schematic (net class directive labels) — slice 38, verified tests/unit/kicad-schematic-directives.test.ts + scripts/kicad-smoke.ts slice-38 checks
+- [x] Custom net class directives with rule parameters on labels — slice 38, verified tests/unit/kicad-schematic-directives.test.ts + scripts/kicad-smoke.ts slice-38 checks
+- [x] Simulation/spice directives distinguished from net directives — slice 38, verified tests/unit/kicad-schematic-directives.test.ts + scripts/kicad-smoke.ts slice-38 checks
 - [x] Schematic cleanup: remove unused symbols, dangling wires/labels — slice 34, verified tests/unit/kicad-design-blocks.test.ts + scripts/kicad-smoke.ts slice-34 checks (391 kicad tools)
 - [x] Grid alignment tool for off-grid items with report — slice 34, verified tests/unit/kicad-design-blocks.test.ts + scripts/kicad-smoke.ts slice-34 checks (391 kicad tools)
 
@@ -366,17 +366,17 @@
 - [ ] Move, drag (with connected tracks), rotate (any angle), flip side — partial slice 10: drag, any-angle position editor and flip done; connected-track drag pending
 - [x] Position dialog: X/Y, orientation, side, locked flag — slice 10 Placement sidebar (exact X/Y/any-angle/side/lock), verified tests/unit/kicad-placement.test.ts
 - [x] Align/distribute footprints, arrange in grid/circle — slice 10 (courtyard-edge align, equal-centre distribute, grid by reference, circle radial/tangent), verified tests/unit/kicad-placement.test.ts
-- [ ] Footprint properties: reference, value, fields, DNP, exclude flags
-- [ ] Update footprint from library (per footprint / all)
-- [ ] Change footprint (swap library footprint, keep position/nets)
-- [ ] Edit footprint in footprint editor from board
-- [ ] Lock/unlock footprints, tracks, graphics individually — partial slice 10: footprint lock enforced in drag/rotate/flip/delete/group ops; track/graphic lock pending
-- [ ] Group items; groups move/rotate/copy as one
+- [x] Footprint properties: reference, value, fields, DNP, exclude flags — slice 37, verified tests/unit/kicad-placement-depth.test.ts + scripts/kicad-smoke.ts slice-37 checks
+- [x] Update footprint from library (per footprint / all) — slice 37, verified tests/unit/kicad-placement-depth.test.ts + scripts/kicad-smoke.ts slice-37 checks
+- [x] Change footprint (swap library footprint, keep position/nets) — slice 37, verified tests/unit/kicad-placement-depth.test.ts + scripts/kicad-smoke.ts slice-37 checks
+- [x] Edit footprint in footprint editor from board — slice 37, verified tests/unit/kicad-placement-depth.test.ts + scripts/kicad-smoke.ts slice-37 checks
+- [x] Lock/unlock footprints, tracks, graphics individually — slice 37, verified tests/unit/kicad-placement-depth.test.ts + scripts/kicad-smoke.ts slice-37 checks
+- [x] Group items; groups move/rotate/copy as one — slice 37, verified tests/unit/kicad-placement-depth.test.ts + scripts/kicad-smoke.ts slice-37 checks
 - [x] Array placement: linear, grid, circular, with numbering — slice 10 (sequential references, pad nets kept), verified tests/unit/kicad-placement.test.ts + kicad-smoke
 - [x] Duplicate footprint with next reference — slice 10, verified tests/unit/kicad-placement.test.ts
-- [ ] Ratsnest display: all nets, selected net, footprint-local — partial slice 2: all + selected-net done; footprint-local pending
-- [ ] Ratsnest colour/visibility per net class
-- [ ] Footprint courtyard and clearance halo display
+- [x] Ratsnest display: all nets, selected net, footprint-local — slice 37, verified tests/unit/kicad-placement-depth.test.ts + scripts/kicad-smoke.ts slice-37 checks
+- [x] Ratsnest colour/visibility per net class — slice 37, verified tests/unit/kicad-placement-depth.test.ts + scripts/kicad-smoke.ts slice-37 checks
+- [x] Footprint courtyard and clearance halo display — slice 37, verified tests/unit/kicad-placement-depth.test.ts + scripts/kicad-smoke.ts slice-37 checks
 
 ### Routing
 
@@ -449,22 +449,22 @@
 - [x] DRC report export (text/JSON/HTML) for CI — slice 9, verified tests/unit/kicad-board-setup.test.ts; panel File menu HTML
 - [x] Connectivity check: net completion percentage, unrouted list — slice 9, verified tests/unit/kicad-board-setup.test.ts + ratsnest
 - [x] Board statistics: counts, area, drill counts, layer usage — slice 9, verified tests/unit/kicad-board-setup.test.ts
-- [ ] Inspect: net inspector, clearance inspector, length inspector
-- [ ] Measure tool (distance, dx/dy, angle) with snap
+- [x] Inspect: net inspector, clearance inspector, length inspector — slice 40: net pads/length-by-layer/vias/zones, per-net length by layer+width, bounds clearance to nearest other-net item (zones excluded, DRC owns zone clearance); Navigate & inspect section + `kicad.navigation.inspect*`, verified tests/unit/kicad-board-navigation.test.ts
+- [x] Measure tool (distance, dx/dy, angle) with snap — slice 40: feature snap to pad/via/track-end centres wins over grid snap, snapped-to named; panel measure selection→find-hit + `kicad.navigation.measure`
 - [ ] Live DRC while routing (collision highlight)
 
 ### PCB canvas and navigation
 
-- [ ] Pan/zoom parity with schematic canvas; zoom to selection/fit board — partial slice 2: pan/zoom done; zoom-to-fit pending
-- [ ] Selection: click cycling through overlapping items, drag box
-- [ ] Selection filter by item type and layer
-- [ ] Find footprint/net/text; jump and highlight
+- [ ] Pan/zoom parity with schematic canvas; zoom to selection/fit board — partial slice 2 pan/zoom + slice 40 zoom-fit engine/panel Fit board/selection buttons; canvas gesture parity pending
+- [ ] Selection: click cycling through overlapping items, drag box — partial slice 40: smallest-first cycling + intersect/contain box select engine + `kicad.navigation.cycle/boxSelect`; canvas gesture wiring pending
+- [x] Selection filter by item type and layer — slice 40: junk-tolerant filter, kind toggles with counts in Navigate & inspect, layer filter in engine/procedures
+- [x] Find footprint/net/text; jump and highlight — slice 40: diacritics-folded ranked find (exact>prefix>substring), click selects footprint / highlights net and jumps view
 - [ ] Undo/redo with named history steps
 - [ ] Copy/paste items, paste special (keep nets / new nets)
 - [ ] Properties panel for selection with multi-edit
 - [ ] Layer switch hotkeys, layer pair switching for routing
 - [ ] Flip board view (mirror) for bottom-side work
-- [ ] Ratsnest, zone fill, footprint text visibility toggles
+- [ ] Ratsnest, zone fill, footprint text visibility toggles — partial slice 40: visibility state model + panel toggles; canvas rendering consumers pending
 - [ ] Teardrops: add/remove on pads and vias, shape settings — partial slice 23: teardrop polygon engine/API; board rendering/settings pending
 - [x] Via stitching: grid fill of a zone/net with vias — slice 23 staggered grid inside polygon engine/API, verified tests/unit/kicad-routing.test.ts
 - [x] Via shielding along a track or zone edge — slice 23 flanking via rows engine/API, verified tests/unit/kicad-routing.test.ts

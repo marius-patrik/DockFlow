@@ -19,6 +19,7 @@ import { handleMusicArtwork, handleMusicStream } from './music';
 import { handleMusicPodcastEpisode } from './music-podcast';
 import { handleMusicRadioStream } from './music-radio';
 import { handlePdfRequest } from './pdf';
+import { serveWebClient } from './serve-web-client';
 import { parseTerminalArgsParam, shellIntegrationLaunch } from './shell-integration';
 import { buildTerminalEnv } from './terminal-env';
 import { appRouter } from './trpc';
@@ -118,7 +119,9 @@ function ensureWatcher(): void {
 }
 
 const server = Bun.serve<SocketData>({
-  hostname: '127.0.0.1',
+  // Localhost by default; HOST=0.0.0.0 exposes a standalone server
+  // release on the network (docs/plans/release-assets.md).
+  hostname: process.env.HOST ?? '127.0.0.1',
   port,
   // Auth/tRPC under parallel-agent load can exceed Bun's 10s default;
   // timing out mid-request surfaces as proxy 504s in the client.
@@ -284,6 +287,12 @@ const server = Bun.serve<SocketData>({
         }),
       });
     }
+
+    // Standalone server release: serve the built web client (dist/)
+    // same-origin so relative /api calls work (release-assets plan).
+    // Absent in dev, where Rsbuild serves the client and proxies /api.
+    const webClient = serveWebClient(request, ROOT);
+    if (webClient) return webClient;
 
     return Response.json({ error: 'not found' }, { status: 404 });
   },

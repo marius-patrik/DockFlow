@@ -65,7 +65,7 @@ export function normalizeExtendedMetadata(value: unknown): ExtendedMusicMetadata
 }
 
 /** Merge a patch over a stored record, preserving explicit clears. */
-export function mergeExtendedMetadata(
+function _mergeExtendedMetadata(
   current: unknown,
   patch: Record<string, unknown>,
 ): ExtendedMusicMetadata {

@@ -28,7 +28,7 @@ LiteLLM gateway, ACP SDK, Scramjet (browser tab), Tiptap + Typst + pandoc
 (document tab), @noble/ciphers+hashes + otpauth + cbor-x (keychain).
 Hairline UI in `src/components/hairline/` (319/343; 24 Pro missing),
 React Bits in `src/components/react-bits/` (242). Vendor dirs lint-exempt.
-Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
+Binaries in `~/workspace/tools/`.
 
 ## Rules from Patrik (binding)
 
@@ -61,9 +61,10 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
 - **Final architecture first** (Patrik 2026-12-27): build the end-state
   architecture immediately (e.g. WebGPU renderer), never a throwaway
   interim that will be replaced.
-- **Commit per atomic change** (Patrik 2026-12-27): every completed atomic
-  change gets its own commit immediately; working tree stays clean between
-  changes; commit messages state the change plainly.
+- **Commit per atomic change, push straight to GitHub** (Patrik
+  2026-12-27 22:55): every completed atomic change gets its own commit
+  immediately, then `bun scripts/github-push.ts` pushes the branch;
+  working tree stays clean between changes. Failed push = not done.
 - **Production commercial grade** (Patrik 2026-12-27): Dockflow targets
   Anthropic/OpenAI-grade production quality in UX, polish, reliability,
   onboarding, error/empty/loading states, microcopy and accessibility.
@@ -174,7 +175,7 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
   router, ngspice, three.js/OCCT. Schematic + PCB sub-editors live
   (`src/lib/kicad/`, s-expression round-trip, ERC/DRC, manufacturing
   outputs, calculators, board setup/stackup/net classes + expanded DRC,
-  placement align/distribute/arrange/arrays, 3D viewer scene/collision/
+  placement align/distribute/arrange/arrays + properties/swap/groups/halos, 3D viewer scene/collision/
 glTF/VRML, symbol + footprint editors: wizards/checkers/pad arrays, SPICE simulation via ngspice 42 in ~/workspace/tools/ngspice, manufacturing outputs: fab presets/IPC-2581/ODB++/plots/drawings/job sets, import/export: Eagle/EasyEDA/gEDA/PADS/netlist + DXF/STEP/IDF/SVG with conversion reports, libraries/content manager, sandboxed Python scripting + plugins + headless CLI, customisation/keymaps/themes/accessibility, round-trip/verification harness, project lifecycle wizard/save/autosave/legacy/snapshots, schematic fields/variants/preset BOM, zones/keepouts/copper fill, board graphics/outline/dimensions/barcodes/tables/origins, schematic selection/find/block/inspector/history, schematic symbols chooser/multi-unit/De Morgan/properties/pin-table, schematic wiring routes/buses/labels/net colours, schematic hierarchy sheets/pins/project nets/intersheet refs, board sync forward/back annotation + cross-probing), `kicad.*` auto-MCP;
   `scripts/kicad-smoke.ts`.
   Blender 3D parity likewise: `docs/parity/blender.md` (715 items),
@@ -399,10 +400,7 @@ reference/history load just-in-time). Update it same-change.
   available. Contract: `docs/plans/test-floor.md`; new pure lib gets a
   unit test file in the same change.
   Exit 1 on any failure; report failures honestly, never silently skip.
-- CI (`.github/workflows/ci.yml`, activates on first GitHub push) runs the
-  actual `bun run verify` after checkout/Bun/cache/install and pinned
-  Pandoc/Typst setup for the document smoke test. Do not duplicate checks
-  in YAML; add/change checks in `scripts/verify.ts` so local and CI match.
+- CI (`.github/workflows/ci.yml`) runs `bun run verify -- --require-headless` (Postgres/API/dev-server/Chrome provisioning, e2e seeding; unit + e2e never skip) and surfaces typecheck/lint/format/dead-code (knip, `scripts/dead-code.ts`) as named jobs running identical package scripts; Verify + those four are required on `main`. Add/change checks in `scripts/verify.ts`, not YAML; never edit gates/baselines to pass. Releases (`.github/workflows/release.yml`): version = commit count, never resets; dispatch/tag builds Tauri client + Bun server macOS/Windows/Linux x64+arm64, checksums/notes/provenance, unsigned until signing secrets exist.
 - Product requirements: `docs/PRD.md` — notes live in `.agents/notes/`, root `docs` symlinks there so `docs/…` resolves (git pathspecs need the real path); self-maintaining, update in the
   same change as feature work). Decisions: `docs/adr/` (new numbered ADR
   per decision, supersede don't rewrite).
@@ -427,8 +425,9 @@ reference/history load just-in-time). Update it same-change.
   runs `dev`), `main` = promotion only (PR dev -> main); NO other
   merges/commits to `main`. Worktrees branch off `dev`, merge into
   `dev`. ALL merges via GitHub PRs; `dev`+`main` protected (PR-merge
-  only, no direct/force push/deletion, admins incl.). Every commit
-  pushed at once (`bun scripts/github-push.ts`); queue prepares PR.
+  only, no direct/force push/deletion, admins incl.; `main` requires
+  green CI `Verify`; strict required checks: PR head contains current base tip (`Up to date with base` dev+main, auto-update/rebase workflows, `docs/plans/ci-up-to-date-branches.md`)). Every commit pushed at once
+  (`bun scripts/github-push.ts`); queue prepares PR.
 - Worktree-by-default (enforced): dispatch via
   `bun scripts/dispatch.ts <task>` (slot + worktree/branch off `dev` +
   `.slot.env`; no shared checkout). One agent = one slot/worktree/

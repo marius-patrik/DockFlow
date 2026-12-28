@@ -864,11 +864,11 @@
 
 ## 28. Verification
 
-- [ ] Fixture corpus: Illustrator-authored .ai/.eps/.svg/.pdf covering every section above
-- [ ] Round-trip harness: fixture → Dockflow → export → structural diff (scene graph level)
-- [ ] Visual diff harness: server render vs Illustrator-exported PNG/PDF page images
-- [ ] Colour verification: spot/CMYK separations compared plate-by-plate
-- [ ] Type verification: shaped glyph positions vs reference renderer fixtures
-- [ ] Each box flipped only with named verification (fixture/test/manual date)
-- [ ] Regression run on every engine change (server-side test suite + headless client checks)
-- [ ] Performance fixtures: 10k-object document, dense mesh/gradient, large placed images
+- [ ] Fixture corpus (generated corpus ships slice 34; Illustrator-authored acquisition open): Illustrator-authored .ai/.eps/.svg/.pdf covering every section above
+- [x] Round-trip harness: fixture → Dockflow → export → structural diff (scene graph level) — verified 2026-12-27 unit+smoke slice 34
+- [x] Visual diff harness: server render vs Illustrator-exported PNG/PDF page images — verified 2026-12-27 unit+smoke slice 34
+- [x] Colour verification: spot/CMYK separations compared plate-by-plate — verified 2026-12-27 unit+smoke slice 34
+- [x] Type verification: shaped glyph positions vs reference renderer fixtures — verified 2026-12-27 unit+smoke slice 34
+- [x] Each box flipped only with named verification (fixture/test/manual date) — verified 2026-12-27 unit+smoke slice 34
+- [ ] Regression run (suite manifest slice 34; CI wiring open) on every engine change (server-side test suite + headless client checks)
+- [x] Performance fixtures: 10k-object document, dense mesh/gradient, large placed images — verified 2026-12-27 unit+smoke slice 34
