@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useSession } from '@/lib/auth-client';
 import { openPanel } from '@/lib/layout';
+import { omitUndefined } from '@/lib/omit-undefined';
 import { requestLineReveal } from '@/lib/outline';
 import { useTRPC } from '@/lib/trpc';
 import {
@@ -103,13 +104,15 @@ export function TestingView() {
   const runNode = (node: TestNode | null, mode: TestRunMode) => {
     lastRunAt.current = Date.now();
     runInTerminal(
-      buildTestCommand({
-        runner: prefs.runner,
-        mode,
-        path: node?.path,
-        name: node && node.kind !== 'file' ? node.label : undefined,
-        extraArgs: prefs.extraArgs,
-      }),
+      buildTestCommand(
+        omitUndefined({
+          runner: prefs.runner,
+          mode,
+          path: node?.path,
+          name: node && node.kind !== 'file' ? node.label : undefined,
+          extraArgs: prefs.extraArgs,
+        }),
+      ),
     );
   };
 
@@ -134,12 +137,14 @@ export function TestingView() {
       ) {
         lastRunAt.current = Date.now();
         runInTerminal(
-          buildTestCommand({
-            runner: prefs.runner,
-            mode: 'run',
-            path: changed,
-            extraArgs: prefs.extraArgs,
-          }),
+          buildTestCommand(
+            omitUndefined({
+              runner: prefs.runner,
+              mode: 'run' as const,
+              path: changed,
+              extraArgs: prefs.extraArgs,
+            }),
+          ),
         );
       }
     }, prefs.debounceMs);

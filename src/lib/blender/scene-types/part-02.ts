@@ -543,7 +543,7 @@ export interface BlenderObject {
   id: string;
   name: string;
   kind: BlenderObjectKind;
-  primitive?: PrimitiveKind;
+  primitive?: PrimitiveKind | undefined;
   /** Editable mesh; materialised from the primitive on first edit. */
   mesh?: BlenderMesh;
   curve?: BlenderCurve;

@@ -268,7 +268,18 @@ export const kicadPlacementRouter = t.router({
         lines: ratsnestView(toBoard(input.board), {
           mode: input.mode,
           ...omitUndefined({ netId: input.netId, footprintUuid: input.footprintUuid }),
-          ...(setup ? { netClassOf: (net: string) => resolveNetClass(setup, net) } : {}),
+          ...(setup
+            ? {
+                netClassOf: (net: string) => {
+                  const netClass = resolveNetClass(setup, net);
+                  return omitUndefined({
+                    name: netClass.name,
+                    colour: netClass.colour,
+                    visible: netClass.visible,
+                  });
+                },
+              }
+            : {}),
         }),
       };
     }),

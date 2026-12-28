@@ -16,7 +16,8 @@
     "strict": true,
     "target": "ES2022",
     "types": ["bun"],
-    "verbatimModuleSyntax": true
+    "verbatimModuleSyntax": true,
+    "exactOptionalPropertyTypes": true
   },
   "include": ["src", "scripts", "tests", "rsbuild.config.ts", "drizzle.config.ts"]
 }

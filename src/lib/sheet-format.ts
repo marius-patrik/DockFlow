@@ -1,3 +1,4 @@
+import type { PartialUndefined } from './omit-undefined';
 import { parseA1Range, type SheetRange } from './sheet-a1-range';
 import type { SheetWorkbook, SheetWorksheet } from './sheet-model';
 
@@ -38,24 +39,28 @@ export type SheetBorderStyle =
   | 'thick';
 
 export interface SheetFormatPatch {
-  fontFamily?: string | null;
-  fontSize?: number | null;
-  fontSizeDelta?: number;
-  bold?: boolean;
-  italic?: boolean;
-  underline?: SheetUnderline;
-  strikethrough?: boolean;
-  baseline?: 'normal' | 'superscript' | 'subscript';
-  fontColor?: string | null;
-  fillColor?: string | null;
-  border?: {
-    preset?: SheetBorderPreset;
-    style?: SheetBorderStyle;
-    color?: string;
-    edges?: Partial<
-      Record<'top' | 'right' | 'bottom' | 'left' | 'diagonalDown' | 'diagonalUp', boolean>
-    >;
-  };
+  fontFamily?: string | null | undefined;
+  fontSize?: number | null | undefined;
+  fontSizeDelta?: number | undefined;
+  bold?: boolean | undefined;
+  italic?: boolean | undefined;
+  underline?: SheetUnderline | undefined;
+  strikethrough?: boolean | undefined;
+  baseline?: 'normal' | 'superscript' | 'subscript' | undefined;
+  fontColor?: string | null | undefined;
+  fillColor?: string | null | undefined;
+  border?:
+    | {
+        preset?: SheetBorderPreset | undefined;
+        style?: SheetBorderStyle | undefined;
+        color?: string | undefined;
+        edges?:
+          | PartialUndefined<
+              Record<'top' | 'right' | 'bottom' | 'left' | 'diagonalDown' | 'diagonalUp', boolean>
+            >
+          | undefined;
+      }
+    | undefined;
   horizontal?:
     | 'left'
     | 'center'
@@ -64,17 +69,18 @@ export interface SheetFormatPatch {
     | 'distributed'
     | 'fill'
     | 'centerContinuous'
-    | null;
-  vertical?: 'top' | 'middle' | 'bottom' | 'justify' | 'distributed' | null;
-  wrap?: boolean;
-  shrinkToFit?: boolean;
-  indent?: number;
-  indentDelta?: number;
-  orientation?: number | 'vertical' | null;
-  textDirection?: 'ltr' | 'rtl' | null;
-  numberFormat?: string | null;
-  decimalsDelta?: number;
-  clearFormats?: boolean;
+    | null
+    | undefined;
+  vertical?: 'top' | 'middle' | 'bottom' | 'justify' | 'distributed' | null | undefined;
+  wrap?: boolean | undefined;
+  shrinkToFit?: boolean | undefined;
+  indent?: number | undefined;
+  indentDelta?: number | undefined;
+  orientation?: number | 'vertical' | null | undefined;
+  textDirection?: 'ltr' | 'rtl' | null | undefined;
+  numberFormat?: string | null | undefined;
+  decimalsDelta?: number | undefined;
+  clearFormats?: boolean | undefined;
 }
 
 const BORDER_STYLE_CODE: Record<SheetBorderStyle, number> = {
@@ -195,7 +201,7 @@ function cloneWorkbook(workbook: SheetWorkbook): SheetWorkbook {
   return structuredClone(workbook);
 }
 
-function findSheet(workbook: SheetWorkbook, sheetName?: string): SheetWorksheet {
+function findSheet(workbook: SheetWorkbook, sheetName?: string | undefined): SheetWorksheet {
   const sheet = sheetName
     ? Object.values(workbook.sheets).find((s) => s.name === sheetName)
     : workbook.sheets[workbook.sheetOrder[0] as string];
@@ -205,7 +211,7 @@ function findSheet(workbook: SheetWorkbook, sheetName?: string): SheetWorksheet 
 
 function resolveStyle(
   workbook: SheetWorkbook,
-  cell: { s?: string | Record<string, unknown> } | undefined,
+  cell: { s?: string | Record<string, unknown> | undefined } | undefined,
 ): Record<string, unknown> {
   if (!cell?.s) return {};
   if (typeof cell.s === 'string') {
@@ -452,7 +458,7 @@ function patchStyle(
 /** Resolve a cell's inline style object (style ids via workbook.styles). */
 export function resolveCellStyle(
   workbook: SheetWorkbook,
-  cell: { s?: string | Record<string, unknown> } | undefined,
+  cell: { s?: string | Record<string, unknown> | undefined } | undefined,
 ): Record<string, unknown> {
   return resolveStyle(workbook, cell);
 }
@@ -470,7 +476,7 @@ export function patchCellStyleObject(
 
 export function applyCellFormat(
   workbook: SheetWorkbook,
-  options: { sheetName?: string; range: string; format: SheetFormatPatch },
+  options: { sheetName?: string | undefined; range: string; format: SheetFormatPatch },
 ): { workbook: SheetWorkbook; formatted: number } {
   const parsed = parseA1Range(options.range);
   if (!parsed) throw new Error(`Invalid range: ${options.range}`);
@@ -509,7 +515,7 @@ export function applyCellFormat(
  */
 export function applyCellFormatToCells(
   workbook: SheetWorkbook,
-  options: { sheetName?: string; cells: [number, number][]; format: SheetFormatPatch },
+  options: { sheetName?: string | undefined; cells: [number, number][]; format: SheetFormatPatch },
 ): { workbook: SheetWorkbook; formatted: number } {
   const next = cloneWorkbook(workbook);
   const sheet = findSheet(next, options.sheetName);
@@ -547,9 +553,9 @@ export function applyCellFormatToCells(
 export function mergeCells(
   workbook: SheetWorkbook,
   options: {
-    sheetName?: string;
+    sheetName?: string | undefined;
     range: string;
-    mode?: 'center' | 'across' | 'cells';
+    mode?: 'center' | 'across' | 'cells' | undefined;
   },
 ): { workbook: SheetWorkbook; merged: number } {
   const parsed = parseA1Range(options.range);
@@ -603,7 +609,7 @@ export function mergeCells(
 
 export function unmergeCells(
   workbook: SheetWorkbook,
-  options: { sheetName?: string; range: string },
+  options: { sheetName?: string | undefined; range: string },
 ): { workbook: SheetWorkbook; unmerged: number } {
   const parsed = parseA1Range(options.range);
   if (!parsed) throw new Error(`Invalid range: ${options.range}`);

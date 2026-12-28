@@ -381,10 +381,10 @@ export function romaniseLyrics(text: string): {
 
 /** Track-list lyrics badge verdict; best source named. */
 export function lyricsAvailability(input: {
-  synced?: boolean;
-  plain?: boolean;
-  embedded?: boolean;
-  sidecar?: boolean;
+  synced?: boolean | undefined;
+  plain?: boolean | undefined;
+  embedded?: boolean | undefined;
+  sidecar?: boolean | undefined;
 }): { badge: 'synced' | 'plain' | 'none'; source: string | null } {
   if (input.synced) return { badge: 'synced', source: 'synced' };
   if (input.sidecar) return { badge: 'synced', source: 'sidecar' };
@@ -408,7 +408,7 @@ function formatStamp(atMs: number): string {
 export function shareLyricSnippet(
   lines: LyricLine[],
   range: { fromIndex: number; toIndex: number },
-  credit: { title?: string; artist?: string },
+  credit: { title?: string | undefined; artist?: string | undefined },
 ): { ok: boolean; reason: string; card: string; lineCount: number } {
   const from = Math.max(0, Math.min(range.fromIndex, range.toIndex));
   const to = Math.min(lines.length - 1, Math.max(range.fromIndex, range.toIndex));
@@ -456,10 +456,10 @@ export function serializeLyricsLrc(
  */
 export function planLyricsSave(input: {
   target: 'sidecar' | 'embedded';
-  lines?: LyricLine[];
-  plain?: string;
-  trackFileName?: string;
-  metadata?: Record<string, string>;
+  lines?: LyricLine[] | undefined;
+  plain?: string | undefined;
+  trackFileName?: string | undefined;
+  metadata?: Record<string, string> | undefined;
 }): {
   ok: boolean;
   problems: string[];

@@ -27,7 +27,7 @@ export interface CadDrawingRevision {
   date: string;
   description: string;
   author?: string | undefined;
-  approvedBy?: string;
+  approvedBy?: string | undefined;
 }
 
 export interface CadDrawingTitleBlock {
@@ -36,7 +36,7 @@ export interface CadDrawingTitleBlock {
   /** Field values; `{property}` placeholders bind to design properties. */
   fields: Record<string, string>;
   /** Extra custom rows rendered under the standard fields. */
-  customFields?: Record<string, string>;
+  customFields?: Record<string, string> | undefined;
 }
 
 export interface CadDrawingSheet {
@@ -67,17 +67,17 @@ export type CadDrawingViewKind =
 
 export interface CadDrawingSection {
   /** Section plane normal (model space); defaults to the view normal. */
-  planeNormal?: [number, number, number];
+  planeNormal?: [number, number, number] | undefined;
   /** Plane offset: points with dot(point, normal) beyond it are cut. */
   offsetMm: number;
   mode: 'full' | 'half' | 'offset' | 'broken-out';
-  keepSide?: 'below' | 'above';
+  keepSide?: 'below' | 'above' | undefined;
   /** Offset section: plane offset changes at projected-x boundaries. */
-  offsetSteps?: Array<{ untilXMm: number; offsetMm: number }>;
+  offsetSteps?: Array<{ untilXMm: number; offsetMm: number }> | undefined;
   label: string;
-  hatchPattern?: 'ansi31' | 'cross' | 'dots' | 'none';
-  hatchAngleDeg?: number;
-  hatchScaleMm?: number;
+  hatchPattern?: 'ansi31' | 'cross' | 'dots' | 'none' | undefined;
+  hatchAngleDeg?: number | undefined;
+  hatchScaleMm?: number | undefined;
 }
 
 export interface CadDrawingView {
@@ -151,12 +151,12 @@ export type CadDrawingDimensionKind =
 
 export interface CadDrawingTolerance {
   mode: 'none' | 'symmetric' | 'deviation' | 'limits' | 'fit';
-  plusMm?: number;
-  minusMm?: number;
-  upperMm?: number;
-  lowerMm?: number;
+  plusMm?: number | undefined;
+  minusMm?: number | undefined;
+  upperMm?: number | undefined;
+  lowerMm?: number | undefined;
   /** ISO fit class pair, e.g. `H7/g6`. */
-  fitClass?: string;
+  fitClass?: string | undefined;
 }
 
 export interface CadDrawingDimension {
@@ -166,16 +166,16 @@ export interface CadDrawingDimension {
   /** Model-space anchor points (2 for linear, 3 for angle/arc). */
   points: Array<[number, number, number]>;
   /** Hole feature this dimension/callout is bound to. */
-  holeFeatureId?: string;
+  holeFeatureId?: string | undefined;
   /** Paper-mm offset of the dimension line from the anchors. */
-  offsetMm?: number;
-  prefix?: string;
-  suffix?: string;
+  offsetMm?: number | undefined;
+  prefix?: string | undefined;
+  suffix?: string | undefined;
   /** Manual value override; flagged on the drawing when set. */
-  overrideValue?: string;
+  overrideValue?: string | undefined;
   tolerance?: CadDrawingTolerance | undefined;
   /** Decimal places for the rendered value. */
-  precision?: number;
+  precision?: number | undefined;
 }
 
 export type CadDrawingAnnotationKind =
@@ -214,15 +214,17 @@ export interface CadDrawingAnnotation {
 }
 
 export interface CadDrawingTables {
-  bom?: {
-    enabled: boolean;
-    mode: 'structured' | 'parts-only';
-    sort: 'item' | 'name' | 'quantity' | 'mass';
-    groupBy?: 'none' | 'material' | 'definition';
-    position: [number, number];
-  };
-  holeTable?: { enabled: boolean; position: [number, number] };
-  bendTable?: { enabled: boolean; position: [number, number] };
+  bom?:
+    | {
+        enabled: boolean;
+        mode: 'structured' | 'parts-only';
+        sort: 'item' | 'name' | 'quantity' | 'mass';
+        groupBy?: 'none' | 'material' | 'definition' | undefined;
+        position: [number, number];
+      }
+    | undefined;
+  holeTable?: { enabled: boolean; position: [number, number] } | undefined;
+  bendTable?: { enabled: boolean; position: [number, number] } | undefined;
 }
 
 export interface CadDrawing {

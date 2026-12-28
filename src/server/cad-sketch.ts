@@ -47,6 +47,7 @@ import {
   sketchesByComponent,
   sketchLifecycle,
 } from '../lib/cad/sketch-planes';
+import { omitUndefined } from '../lib/omit-undefined';
 import { constraintInput, designInput, entityInput, num, sketchHostInput } from './cad-input';
 import { protectedProcedure, t } from './procedure';
 
@@ -62,6 +63,12 @@ import { protectedProcedure, t } from './procedure';
 
 const pt = z.tuple([num, num]);
 const entities = z.array(entityInput).max(10000);
+
+/** Zod optionals carry explicit `undefined`; lib entities omit the key. */
+const cleanEntities = (list: z.infer<typeof entities>) =>
+  list.map((entity) => omitUndefined(entity));
+const cleanConstraints = (list: Array<z.infer<typeof constraintInput>>) =>
+  list.map((constraint) => omitUndefined(constraint));
 
 export const cadSketchRouter = t.router({
   catalogue: protectedProcedure.query(() => ({
@@ -171,7 +178,7 @@ export const cadSketchRouter = t.router({
       }),
     )
     .mutation(({ input }) => {
-      const ents = input.entities;
+      const ents = cleanEntities(input.entities);
       const centre = (input.centre ?? [0, 0]) as SketchPoint;
       switch (input.transform) {
         case 'mirror':
@@ -265,7 +272,7 @@ export const cadSketchRouter = t.router({
 
   health: protectedProcedure
     .input(z.object({ entities, tinyThreshold: num.positive().optional() }))
-    .query(({ input }) => sketchHealth(input.entities, input.tinyThreshold)),
+    .query(({ input }) => sketchHealth(cleanEntities(input.entities), input.tinyThreshold)),
 
   snap: protectedProcedure
     .input(
@@ -278,7 +285,7 @@ export const cadSketchRouter = t.router({
       }),
     )
     .query(({ input }) => ({
-      candidates: snapCandidates(input.entities, input.cursor as SketchPoint, {
+      candidates: snapCandidates(cleanEntities(input.entities), input.cursor as SketchPoint, {
         ...(input.gridSpacing === undefined ? {} : { gridSpacing: input.gridSpacing }),
         ...(input.angleIncrementDeg === undefined
           ? {}
@@ -351,7 +358,7 @@ export const cadSketchRouter = t.router({
       }),
     )
     .mutation(({ input }) => {
-      const next = setEntityRole(input.entities, input.role, input.indexes);
+      const next = setEntityRole(cleanEntities(input.entities), input.role, input.indexes);
       return { entities: next, centrelineAxes: centrelineAxes(next) };
     }),
 
@@ -370,7 +377,20 @@ export const cadSketchRouter = t.router({
       }),
     )
     .mutation(({ input }) => ({
-      entities: explodeSketchText({ id: 'text', ...input }, input.path),
+      entities: explodeSketchText(
+        omitUndefined({
+          id: 'text',
+          text: input.text,
+          x: input.x,
+          y: input.y,
+          height: input.height,
+          font: input.font,
+          bold: input.bold,
+          italic: input.italic,
+          align: input.align,
+        }),
+        input.path ? omitUndefined(input.path) : undefined,
+      ),
     })),
 
   project: protectedProcedure
@@ -428,16 +448,17 @@ export const cadSketchRouter = t.router({
       }),
     )
     .mutation(({ input }) => {
+      const cleaned = cleanConstraints(input.constraints);
       const constraints = input.toggleId
-        ? input.constraints.map((c) => (c.id === input.toggleId ? toggleRadiusDiameter(c) : c))
-        : input.constraints;
+        ? cleaned.map((c) => (c.id === input.toggleId ? toggleRadiusDiameter(c) : c))
+        : cleaned;
       return {
-        dimensions: measureDimensions(input.entities, constraints, input),
+        dimensions: measureDimensions(cleanEntities(input.entities), constraints, input),
         placements: constraints
-          .map((c) => dimensionPlacement(input.entities, c, input.offset ?? 10))
+          .map((c) => dimensionPlacement(cleanEntities(input.entities), c, input.offset ?? 10))
           .filter((p) => p !== null),
-        ordinateX: ordinateDimensions(input.entities, [0, 0], 'x', input),
-        ordinateY: ordinateDimensions(input.entities, [0, 0], 'y', input),
+        ordinateX: ordinateDimensions(cleanEntities(input.entities), [0, 0], 'x', input),
+        ordinateY: ordinateDimensions(cleanEntities(input.entities), [0, 0], 'y', input),
         constraints,
         ...(input.expression
           ? { expression: dimensionFromExpression(input.expression, input.parameters ?? {}) }
@@ -453,7 +474,10 @@ export const cadSketchRouter = t.router({
       }),
     )
     .mutation(({ input }) => ({
-      generated: autoDimension(input.entities, input.constraints ?? []),
+      generated: autoDimension(
+        cleanEntities(input.entities),
+        cleanConstraints(input.constraints ?? []),
+      ),
     })),
 
   inferConstraints: protectedProcedure
@@ -465,9 +489,9 @@ export const cadSketchRouter = t.router({
       }),
     )
     .mutation(({ input }) => ({
-      inferred: inferConstraints(input.entities, {
+      inferred: inferConstraints(cleanEntities(input.entities), {
         tolerance: input.tolerance,
-        existing: input.constraints ?? [],
+        existing: cleanConstraints(input.constraints ?? []),
       }),
     })),
 
@@ -479,6 +503,6 @@ export const cadSketchRouter = t.router({
       }),
     )
     .mutation(({ input }) => ({
-      glyphs: constraintGlyphs(input.entities, input.constraints),
+      glyphs: constraintGlyphs(cleanEntities(input.entities), cleanConstraints(input.constraints)),
     })),
 });

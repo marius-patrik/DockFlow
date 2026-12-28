@@ -26,6 +26,7 @@ import {
   verticalMetrics,
   wrapExclusionSpans,
 } from '../lib/illustrator/type-system';
+import { omitUndefined } from '../lib/omit-undefined';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { listFonts } from './illustrator-text';
 import { protectedProcedure } from './procedure';
@@ -137,13 +138,13 @@ export const illustratorTypeProcedures = {
               node.text,
               measure,
               input.availableWidth ?? node.width ?? 300,
-              {
+              omitUndefined({
                 hyphenation: paragraph.hyphenate
                   ? (paragraph.hyphenation ?? defaultHyphenationOptions())
                   : undefined,
                 language: paragraph.language,
                 justification: paragraph.justification,
-              },
+              }),
             ),
             tabbed: [],
           };
@@ -196,7 +197,11 @@ export const illustratorTypeProcedures = {
       };
       switch (input.op) {
         case 'touch-type': {
-          const node = setTouchTypeChar(needNode(), input.index ?? 0, input.patch ?? {});
+          const node = setTouchTypeChar(
+            needNode(),
+            input.index ?? 0,
+            omitUndefined(input.patch ?? {}),
+          );
           document = {
             ...document,
             nodes: document.nodes.map((n) => (n.id === node.id ? node : n)),

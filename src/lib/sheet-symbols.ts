@@ -143,7 +143,9 @@ export const SHEET_SYMBOLS: SheetSymbol[] = Object.entries(SUBSETS).flatMap(([su
 );
 
 /** Search by name, subset, character or code point (e.g. U+00A9). */
-export function searchSymbols(input: { query?: string; subset?: string } = {}): {
+export function searchSymbols(
+  input: { query?: string | undefined; subset?: string | undefined } = {},
+): {
   symbols: SheetSymbol[];
   subsets: string[];
 } {
@@ -171,7 +173,12 @@ const MAX_RECENT_SYMBOLS = 24;
  */
 export function insertSymbol(
   workbook: SheetWorkbook,
-  input: { sheetName?: string; cell: string; symbol: string; mode?: 'append' | 'replace' },
+  input: {
+    sheetName?: string | undefined;
+    cell: string;
+    symbol: string;
+    mode?: 'append' | 'replace' | undefined;
+  },
 ): { workbook: SheetWorkbook; value: string; recentSymbols: string[] } {
   const symbol = input.symbol;
   if (!symbol || [...symbol].length > 4) throw new Error(`Invalid symbol: ${symbol}`);

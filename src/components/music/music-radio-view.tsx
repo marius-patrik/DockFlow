@@ -307,7 +307,11 @@ export function MusicRadioView({
   );
 }
 
-function SeededRadio({ onPlayLocalIds }: { onPlayLocalIds?: (ids: number[]) => void }) {
+function SeededRadio({
+  onPlayLocalIds,
+}: {
+  onPlayLocalIds?: ((ids: number[]) => void) | undefined;
+}) {
   const { t } = useTranslation();
   const trpc = useTRPC();
   const [kind, setKind] = useState<'song' | 'artist' | 'genre' | 'mood'>('mood');

@@ -13,8 +13,8 @@ export interface CadRenderScene {
   name: string;
   environmentId: CadRenderEnvironmentId;
   /** Custom environment image (data URL) sampled server-side. */
-  customEnvironmentImage?: string;
-  customEnvironmentName?: string;
+  customEnvironmentImage?: string | undefined;
+  customEnvironmentName?: string | undefined;
   /** Environment rotation around Z, degrees. */
   environmentRotation: number;
   /** Exposure multiplier (1 = neutral). */
@@ -52,7 +52,7 @@ export interface CadRenderGalleryEntry {
   height: number;
   createdAt: string;
   /** PNG data URL (bounded; oversized renders keep metadata only). */
-  dataUrl?: string;
+  dataUrl?: string | undefined;
 }
 
 export type CadAnimationActionKind = 'transform' | 'explode' | 'camera' | 'visibility' | 'joint';
@@ -67,21 +67,21 @@ export interface CadAnimationAction {
   durationSec: number;
   easing: CadAnimationEasing;
   /** Component instance id (transform/visibility); empty = whole model. */
-  targetId?: string;
-  fromTranslation?: [number, number, number];
-  toTranslation?: [number, number, number];
-  fromRotation?: [number, number, number];
-  toRotation?: [number, number, number];
+  targetId?: string | undefined;
+  fromTranslation?: [number, number, number] | undefined;
+  toTranslation?: [number, number, number] | undefined;
+  fromRotation?: [number, number, number] | undefined;
+  toRotation?: [number, number, number] | undefined;
   /** Explode factor range (0 = assembled, 1 = full explode). */
-  fromFactor?: number;
-  toFactor?: number;
-  fromOpacity?: number;
-  toOpacity?: number;
-  jointId?: string;
-  fromJointValues?: [number, number, number];
-  toJointValues?: [number, number, number];
-  fromCamera?: { azimuthDeg: number; elevationDeg: number; distanceScale: number };
-  toCamera?: { azimuthDeg: number; elevationDeg: number; distanceScale: number };
+  fromFactor?: number | undefined;
+  toFactor?: number | undefined;
+  fromOpacity?: number | undefined;
+  toOpacity?: number | undefined;
+  jointId?: string | undefined;
+  fromJointValues?: [number, number, number] | undefined;
+  toJointValues?: [number, number, number] | undefined;
+  fromCamera?: { azimuthDeg: number; elevationDeg: number; distanceScale: number } | undefined;
+  toCamera?: { azimuthDeg: number; elevationDeg: number; distanceScale: number } | undefined;
 }
 
 export interface CadStoryboard {

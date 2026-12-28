@@ -39,7 +39,9 @@ export function countDiagnostics(output: string): number {
 
 async function measure(flag: string): Promise<number> {
   const tsc = path.join(root, 'node_modules/.bin/tsc');
-  const proc = Bun.spawn([tsc, '--noEmit', `--${flag}`], {
+  // Single-threaded: parallel checkers OOM-kill tsc on the shared VM
+  // (measured 2026-12-28, exit 137); one checker completes the tree.
+  const proc = Bun.spawn([tsc, '--noEmit', `--${flag}`, '--singleThreaded', '--checkers', '1'], {
     cwd: root,
     stdout: 'pipe',
     stderr: 'pipe',

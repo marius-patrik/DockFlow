@@ -57,7 +57,11 @@ const finite = (v: unknown, fallback: number) =>
  * origin plane so junk input never crashes a solve.
  */
 export function resolveSketchFrame(
-  sketch: Pick<CadSketchFeature, 'plane' | 'planeId' | 'host' | 'orientation'>,
+  sketch: Pick<CadSketchFeature, 'plane'> & {
+    planeId?: string | undefined;
+    host?: CadSketchFeature['host'] | undefined;
+    orientation?: { flipNormal?: boolean | undefined; swapAxes?: boolean | undefined } | undefined;
+  },
   constructionFrames: Record<string, SketchFrame> = {},
 ): SketchFrame {
   const host: CadSketchHost =
@@ -137,10 +141,21 @@ export function worldPointToSketch(frame: SketchFrame, p: Vec3): SketchPoint {
 }
 
 export type SketchLifecycleOp =
-  | { op: 'create'; id: string; name: string; host: CadSketchHost; componentId?: string }
+  | {
+      op: 'create';
+      id: string;
+      name: string;
+      host: CadSketchHost;
+      componentId?: string | undefined;
+    }
   | { op: 'rename'; sketchId: string; name: string }
   | { op: 'redefine-host'; sketchId: string; host: CadSketchHost }
-  | { op: 'orientation'; sketchId: string; flipNormal?: boolean; swapAxes?: boolean }
+  | {
+      op: 'orientation';
+      sketchId: string;
+      flipNormal?: boolean | undefined;
+      swapAxes?: boolean | undefined;
+    }
   | { op: 'visibility'; sketchId: string; visible: boolean }
   | { op: 'auto-hide-consumed' };
 

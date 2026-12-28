@@ -58,18 +58,22 @@ export function theatrePlan(viewportWidth: number, queueLength: number) {
 
 export interface VideoProfileDefaults {
   name: string;
-  ratingsCap?: string;
-  allowSout?: boolean;
-  allowConvert?: boolean;
-  maxVolume?: number;
-  autoplay?: boolean;
+  ratingsCap?: string | undefined;
+  allowSout?: boolean | undefined;
+  allowConvert?: boolean | undefined;
+  maxVolume?: number | undefined;
+  autoplay?: boolean | undefined;
 }
 
 const RATING_ORDER = ['G', 'PG', 'PG-13', 'R', 'NC-17'];
 
 export function evaluateProfileDefaults(
   profile: VideoProfileDefaults,
-  action: { kind: 'play' | 'sout' | 'convert'; rating?: string; volume?: number },
+  action: {
+    kind: 'play' | 'sout' | 'convert';
+    rating?: string | undefined;
+    volume?: number | undefined;
+  },
 ) {
   const refusals: string[] = [];
   if (action.kind === 'sout' && profile.allowSout === false)
@@ -120,11 +124,11 @@ export function releaseCalendar(episodes: TrackedEpisode[], now = Date.now()) {
 }
 
 export function hdrAnalysis(input: {
-  maxCll?: number;
-  maxFall?: number;
-  minLuminance?: number;
-  transfer?: string;
-  dolbyVision?: boolean;
+  maxCll?: number | undefined;
+  maxFall?: number | undefined;
+  minLuminance?: number | undefined;
+  transfer?: string | undefined;
+  dolbyVision?: boolean | undefined;
 }) {
   const maxCll = clamp(input.maxCll ?? 0, 0, 10000);
   const maxFall = clamp(input.maxFall ?? 0, 0, 10000);
@@ -155,9 +159,9 @@ export function hdrAnalysis(input: {
 export function smartDownloadPlan(input: {
   durationSec: number;
   sourceHeight: number;
-  sourceBitrateKbps?: number;
-  device: { maxHeight: number; maxBitrateKbps: number; codecs?: string[] };
-  sourceCodec?: string;
+  sourceBitrateKbps?: number | undefined;
+  device: { maxHeight: number; maxBitrateKbps: number; codecs?: string[] | undefined };
+  sourceCodec?: string | undefined;
 }) {
   const height = Math.min(
     clamp(input.sourceHeight, 144, 4320),

@@ -1,3 +1,4 @@
+import { omitUndefined } from '@/lib/omit-undefined';
 import { smartArtLayout } from '@/lib/slide-illustrations';
 import type { SlideShape } from '@/lib/slide-model';
 
@@ -233,7 +234,9 @@ export function rulerTicks(widthIn: number): RulerTick[] {
   const steps = Math.floor(widthIn * 8);
   for (let i = 0; i <= steps; i++) {
     const posIn = i / 8;
-    ticks.push({ posIn, major: i % 8 === 0, label: i % 8 === 0 ? String(i / 8) : undefined });
+    ticks.push(
+      omitUndefined({ posIn, major: i % 8 === 0, label: i % 8 === 0 ? String(i / 8) : undefined }),
+    );
   }
   return ticks;
 }

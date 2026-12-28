@@ -14,12 +14,12 @@ import {
 
 export interface SheetFindOptions {
   query: string;
-  matchCase?: boolean;
-  entireCell?: boolean;
-  lookIn?: 'values' | 'formulas';
-  sheetName?: string;
-  searchBy?: 'rows' | 'columns';
-  limit?: number;
+  matchCase?: boolean | undefined;
+  entireCell?: boolean | undefined;
+  lookIn?: 'values' | 'formulas' | undefined;
+  sheetName?: string | undefined;
+  searchBy?: 'rows' | 'columns' | undefined;
+  limit?: number | undefined;
 }
 
 export interface SheetFindHit {
@@ -72,7 +72,10 @@ interface LocatedCell {
   cell: SheetCell;
 }
 
-function* locatedCells(workbook: SheetWorkbook, sheetName?: string): Generator<LocatedCell> {
+function* locatedCells(
+  workbook: SheetWorkbook,
+  sheetName?: string | undefined,
+): Generator<LocatedCell> {
   for (const sheetId of workbook.sheetOrder) {
     const sheet = workbook.sheets[sheetId];
     if (!sheet || (sheetName && sheet.name !== sheetName)) continue;
@@ -124,7 +127,7 @@ export interface SheetReplaceResult {
  */
 export function replaceInWorkbook(
   workbook: SheetWorkbook,
-  options: SheetFindOptions & { replacement: string; onlyRef?: string },
+  options: SheetFindOptions & { replacement: string; onlyRef?: string | undefined },
 ): SheetReplaceResult {
   if (!options.query) return { workbook, replaced: 0 };
   const lookIn = options.lookIn ?? 'values';
@@ -275,8 +278,10 @@ function usedRange(sheet: SheetWorksheet): SheetGoToTarget['range'] | null {
   return { startRow: 0, startColumn: 0, endRow: maxRow, endColumn: maxColumn };
 }
 
-function formulaRefs(formula: string): { sheet?: string; range: SheetGoToTarget['range'] }[] {
-  const out: { sheet?: string; range: SheetGoToTarget['range'] }[] = [];
+function formulaRefs(
+  formula: string,
+): { sheet?: string | undefined; range: SheetGoToTarget['range'] }[] {
+  const out: { sheet?: string | undefined; range: SheetGoToTarget['range'] }[] = [];
   const re =
     /(?:('(?:[^']|'')+'|[A-Za-z_][A-Za-z0-9_.]*)!)?\$?([A-Za-z]{1,3})\$?(\d{1,7})(?::\$?([A-Za-z]{1,3})\$?(\d{1,7}))?/g;
   for (const m of formula.replace(/"[^"]*"/g, '""').matchAll(re)) {
@@ -296,16 +301,16 @@ function formulaRefs(formula: string): { sheet?: string; range: SheetGoToTarget[
 export interface SheetGoToSpecialResult {
   sheet: string;
   refs: string[];
-  range?: SheetGoToTarget['range'];
+  range?: SheetGoToTarget['range'] | undefined;
 }
 
 export function goToSpecial(
   workbook: SheetWorkbook,
   options: {
     kind: SheetGoToSpecialKind;
-    sheetName?: string;
-    ref?: string;
-    types?: SheetCellTypeFilter[];
+    sheetName?: string | undefined;
+    ref?: string | undefined;
+    types?: SheetCellTypeFilter[] | undefined;
   },
 ): SheetGoToSpecialResult {
   const sheet =

@@ -8,10 +8,10 @@
 
 export interface RawChapter {
   startSec: number;
-  endSec?: number | null;
-  title?: string | null;
-  language?: string | null;
-  uid?: string | null;
+  endSec?: number | null | undefined;
+  title?: string | null | undefined;
+  language?: string | null | undefined;
+  uid?: string | null | undefined;
 }
 
 export interface Chapter {
@@ -315,8 +315,8 @@ export function sceneIndex(input: {
   chapters: Chapter[];
   sceneCuts: number[];
   durationSec: number;
-  minGapSec?: number;
-  thumbEverySec?: number;
+  minGapSec?: number | undefined;
+  thumbEverySec?: number | undefined;
 }): { entries: SceneIndexEntry[]; thumbnailScheduleSec: number[] } {
   const minGap = input.minGapSec ?? 20;
   const duration = Math.max(0, input.durationSec || 0);
@@ -359,26 +359,26 @@ export function sceneIndex(input: {
 
 export interface OrderedChapter {
   startSec: number;
-  endSec?: number | null;
-  segmentUid?: string | null;
-  title?: string | null;
-  hidden?: boolean;
-  enabled?: boolean;
+  endSec?: number | null | undefined;
+  segmentUid?: string | null | undefined;
+  title?: string | null | undefined;
+  hidden?: boolean | undefined;
+  enabled?: boolean | undefined;
 }
 
 export interface Edition {
   id: string;
   label: string;
   ordered: boolean;
-  isDefault?: boolean;
-  hidden?: boolean;
+  isDefault?: boolean | undefined;
+  hidden?: boolean | undefined;
   chapters: OrderedChapter[];
 }
 
 export interface SegmentInfo {
   uid: string;
   durationSec: number;
-  label?: string | null;
+  label?: string | null | undefined;
 }
 
 export interface OrderedEntry {

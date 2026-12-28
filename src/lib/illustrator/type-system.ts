@@ -6,6 +6,8 @@
  * sets, variable-font named instances, CJK vertical metrics, text variables
  * and style redefine. Pure; measure callbacks injected by caller.
  */
+
+import { omitUndefined } from '../omit-undefined';
 import {
   flattenSubpath,
   type HyphenationOptions,
@@ -128,11 +130,12 @@ export function layoutAreaInPath(
       continue;
     }
     const span = spans[0];
-    const wrapped = wrapText(remaining, opts.measure, () => span.x1 - span.x0, {
-      hyphenate: opts.hyphenate,
-      language: opts.language,
-      maxLines: 1,
-    });
+    const wrapped = wrapText(
+      remaining,
+      opts.measure,
+      () => span.x1 - span.x0,
+      omitUndefined({ hyphenate: opts.hyphenate, language: opts.language, maxLines: 1 }),
+    );
     const line = wrapped.lines[0];
     if (!line) break;
     lines.push({
@@ -419,7 +422,7 @@ export function expandTabs(
         : stop.align === 'center'
           ? stop.position - w / 2
           : stop.position;
-    out.push({ text: segment, x: Math.max(x, start), leader: stop.leader });
+    out.push(omitUndefined({ text: segment, x: Math.max(x, start), leader: stop.leader }));
     x = Math.max(x, start) + w;
   });
   return out;
@@ -525,7 +528,7 @@ export function fontStatus(
   return [...new Set(usedFamilies)].map((family) => {
     const hit = installed.get(family.toLocaleLowerCase());
     const lower = family.toLocaleLowerCase();
-    return {
+    return omitUndefined({
       family,
       installed: Boolean(hit),
       substitute: hit
@@ -533,7 +536,7 @@ export function fontStatus(
         : (installedFamilies.find((f) => /sans/i.test(f)) ?? installedFamilies[0]),
       colourFont: flags[family]?.colour ?? COLOUR_FONT_HINTS.some((h) => lower.includes(h)),
       emoji: flags[family]?.emoji ?? /emoji|pictograph|symbol/i.test(family),
-    };
+    });
   });
 }
 /** Find Font: every text node using a family (for replace-all). */

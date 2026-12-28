@@ -10,8 +10,8 @@ import { btnCls, CATEGORIES, DENSITY_KEY, headCls, inputCls, previewStyle } from
 export interface MergeControlsProps {
   onConflict: 'skip' | 'overwrite' | 'rename';
   setOnConflict: (value: 'skip' | 'overwrite' | 'rename') => void;
-  savedWorkbooks?: { id: number; name: string }[];
-  loadSaved?: (id: number) => Promise<SheetWorkbook>;
+  savedWorkbooks?: { id: number; name: string }[] | undefined;
+  loadSaved?: ((id: number) => Promise<SheetWorkbook>) | undefined;
   mergeFrom: (source: SheetWorkbook) => void;
   mergeResult: string;
 }

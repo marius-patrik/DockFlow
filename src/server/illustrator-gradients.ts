@@ -31,6 +31,7 @@ import {
   normalizePaint,
   type VectorDocument,
 } from '../lib/illustrator/model';
+import { omitUndefined } from '../lib/omit-undefined';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';
 
@@ -227,12 +228,12 @@ export const illustratorGradientProcedures = {
       let paint = paintOf(input, document, input.nodeId);
       switch (input.op) {
         case 'add-point':
-          paint = addFreeformPoint(paint, input.point ?? {});
+          paint = addFreeformPoint(paint, omitUndefined(input.point ?? {}));
           break;
         case 'update-point':
           if (!input.pointId)
             throw new TRPCError({ code: 'BAD_REQUEST', message: 'pointId is required' });
-          paint = updateFreeformPoint(paint, input.pointId, input.point ?? {});
+          paint = updateFreeformPoint(paint, input.pointId, omitUndefined(input.point ?? {}));
           break;
         case 'delete-point':
           if (!input.pointId)
@@ -240,7 +241,10 @@ export const illustratorGradientProcedures = {
           paint = deleteFreeformPoint(paint, input.pointId);
           break;
         case 'add-line':
-          paint = addFreeformLine(paint, input.stops ?? []);
+          paint = addFreeformLine(
+            paint,
+            (input.stops ?? []).map((stop) => omitUndefined(stop)),
+          );
           break;
         case 'delete-line':
           if (!input.lineId)
@@ -308,10 +312,12 @@ export const illustratorGradientProcedures = {
       }
       switch (input.op) {
         case 'create':
-          paint = createGradientMesh(paint, input.rows ?? 2, input.cols ?? 2, {
-            appearance: input.appearance,
-            highlight: input.highlight,
-          });
+          paint = createGradientMesh(
+            paint,
+            input.rows ?? 2,
+            input.cols ?? 2,
+            omitUndefined({ appearance: input.appearance, highlight: input.highlight }),
+          );
           break;
         case 'update-point':
           if (!input.pointId)
@@ -319,7 +325,7 @@ export const illustratorGradientProcedures = {
           paint = meshPointOp(paint, {
             kind: 'update',
             pointId: input.pointId,
-            patch: input.point ?? {},
+            patch: omitUndefined(input.point ?? {}),
           });
           break;
         case 'add-row':

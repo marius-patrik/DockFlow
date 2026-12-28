@@ -211,13 +211,13 @@ export const rotateAbout = (point: Vec3, centre: Vec3, axis: CadAxis, degrees: n
 export function editForm(
   body: CadFormBody,
   edit: {
-    mode?: CadFormSelectionMode;
-    ids?: number[];
-    translate?: Vec3;
-    rotateDeg?: number;
-    axis?: CadAxis;
-    scaleFactor?: number;
-    falloffMm?: number;
+    mode?: CadFormSelectionMode | undefined;
+    ids?: number[] | undefined;
+    translate?: Vec3 | undefined;
+    rotateDeg?: number | undefined;
+    axis?: CadAxis | undefined;
+    scaleFactor?: number | undefined;
+    falloffMm?: number | undefined;
   },
 ): { body: CadFormBody; warnings: string[] } {
   const warnings: string[] = [];
@@ -597,12 +597,12 @@ export function interpolateFormBody(body: CadFormBody, levels = 2) {
 
 /** Convert a B-rep face extent (origin + u/v axes) to a form net. */
 export function formFromFaceGrid(input: {
-  origin?: Vec3;
-  uAxis?: Vec3;
-  vAxis?: Vec3;
-  width?: number;
-  height?: number;
-  segments?: number;
+  origin?: Vec3 | undefined;
+  uAxis?: Vec3 | undefined;
+  vAxis?: Vec3 | undefined;
+  width?: number | undefined;
+  height?: number | undefined;
+  segments?: number | undefined;
 }): CadFormBody {
   const origin = input.origin ?? [0, 0, 0];
   const u = unit(input.uAxis ?? [1, 0, 0]);

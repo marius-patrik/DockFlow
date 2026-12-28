@@ -1,3 +1,4 @@
+import type { PartialUndefined } from '../omit-undefined';
 import type {
   BlenderCollisionShape,
   BlenderForceField,
@@ -625,10 +626,10 @@ export interface PhysicsOperatorOptions {
   fieldId?: string | undefined;
   constraintId?: string | undefined;
   preset?: string | undefined;
-  body?: Partial<BlenderRigidBody> | undefined;
-  field?: Partial<BlenderForceField> | undefined;
-  constraint?: Partial<BlenderRigidConstraint> | undefined;
-  world?: Partial<BlenderPhysicsWorld> | undefined;
+  body?: PartialUndefined<BlenderRigidBody> | undefined;
+  field?: PartialUndefined<BlenderForceField> | undefined;
+  constraint?: PartialUndefined<BlenderRigidConstraint> | undefined;
+  world?: PartialUndefined<BlenderPhysicsWorld> | undefined;
 }
 
 export interface PhysicsOperatorResult {

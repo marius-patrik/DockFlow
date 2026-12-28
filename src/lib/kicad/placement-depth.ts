@@ -539,7 +539,13 @@ export interface RatsnestViewOptions {
   netId?: number | undefined;
   footprintUuid?: string | undefined;
   /** Net-class lookup injected by caller (board-setup resolveNetClass). */
-  netClassOf?: ((net: string) => { name: string; colour?: string; visible?: boolean }) | undefined;
+  netClassOf?:
+    | ((net: string) => {
+        name: string;
+        colour?: string | undefined;
+        visible?: boolean | undefined;
+      })
+    | undefined;
 }
 
 /** Ratsnest lines annotated with net-class colour/visibility, optionally local. */

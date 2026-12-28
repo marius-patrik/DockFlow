@@ -34,7 +34,7 @@ const CONSTRAINT_TYPES: BlenderConstraintType[] = [
 interface Props {
   object: BlenderObject;
   objects: BlenderObject[];
-  geometryNodeGroups?: BlenderGeometryNodeGroup[];
+  geometryNodeGroups?: BlenderGeometryNodeGroup[] | undefined;
   onAddModifier: (type: BlenderModifier['type']) => void;
   onUpdateModifier: (modifier: BlenderModifier) => void;
   onRemoveModifier: (id: string) => void;
@@ -50,7 +50,7 @@ interface Props {
 function ModifierParams(props: {
   modifier: BlenderModifier;
   objects: BlenderObject[];
-  geometryNodeGroups?: BlenderGeometryNodeGroup[];
+  geometryNodeGroups?: BlenderGeometryNodeGroup[] | undefined;
   onChange: (modifier: BlenderModifier) => void;
 }) {
   const m = props.modifier;

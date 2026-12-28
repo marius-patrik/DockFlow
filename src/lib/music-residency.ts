@@ -98,12 +98,12 @@ export function normalizeTrackLocation(raw: unknown, fallbackId: string): TrackL
 export interface ResidencyTrackLike {
   id: number;
   residency: string;
-  location?: string | null;
-  source?: string;
-  format?: string | null;
-  sizeBytes?: number | null;
-  previewUrl?: string | null;
-  externalRefs?: unknown;
+  location?: string | null | undefined;
+  source?: string | undefined;
+  format?: string | null | undefined;
+  sizeBytes?: number | null | undefined;
+  previewUrl?: string | null | undefined;
+  externalRefs?: unknown | undefined;
 }
 
 /** Stored extra copies live in external_refs as dockflow-location entries. */
@@ -251,12 +251,12 @@ export function locationsForTrack(track: ResidencyTrackLike): TrackLocation[] {
 }
 
 export interface ResolveContext {
-  deviceId?: string;
+  deviceId?: string | undefined;
   /** Server reachable from this device right now. */
-  serverReachable?: boolean;
-  preferLossless?: boolean;
+  serverReachable?: boolean | undefined;
+  preferLossless?: boolean | undefined;
   /** Cap in kbps; over-cap copies lose to a transcode-capable server copy. */
-  maxBitrateKbps?: number | null;
+  maxBitrateKbps?: number | null | undefined;
 }
 
 export interface ResolvedCandidate {

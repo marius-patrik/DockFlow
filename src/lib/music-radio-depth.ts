@@ -94,7 +94,11 @@ export function buildRadioQueue(
   candidates: RadioCandidate[],
   kind: RadioSeedKind,
   seed: string,
-  opts: { limit?: number; excludeIds?: number[]; seedTrack?: RadioCandidate } = {},
+  opts: {
+    limit?: number | undefined;
+    excludeIds?: number[] | undefined;
+    seedTrack?: RadioCandidate | undefined;
+  } = {},
 ): RadioPick[] {
   const limit = Math.min(Math.max(opts.limit ?? 25, 1), 100);
   const exclude = new Set(opts.excludeIds ?? []);
@@ -145,7 +149,7 @@ export function planStreamRecording(input: {
   streamUrl: string;
   startsAt: string;
   durationMin: number;
-  format?: string;
+  format?: string | undefined;
 }) {
   const errors: string[] = [];
   let url: URL | null = null;

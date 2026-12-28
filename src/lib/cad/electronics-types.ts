@@ -55,6 +55,6 @@ export interface CadElectronicsLink {
   /** Required clearance to enclosure walls, mm. */
   enclosureClearanceMm: number;
   /** Hash of outline+components at last sync; drift = stale link. */
-  syncedHash?: string;
-  linkedAt?: string;
+  syncedHash?: string | undefined;
+  linkedAt?: string | undefined;
 }

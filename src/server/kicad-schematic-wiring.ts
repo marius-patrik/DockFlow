@@ -25,6 +25,7 @@ import {
   toggleJunction,
   toggleNoConnect,
 } from '../lib/kicad/schematic-wiring';
+import { omitUndefined } from '../lib/omit-undefined';
 import { schematicInput, toSchematic } from './kicad-schematic-input';
 import { protectedProcedure, t } from './procedure';
 
@@ -62,7 +63,7 @@ export const kicadSchematicWiringRouter = t.router({
       }),
     )
     .mutation(({ input }) => {
-      const result = addWire(toSchematic(input.schematic), input.points, input);
+      const result = addWire(toSchematic(input.schematic), input.points, omitUndefined(input));
       return {
         schematic: strip(result.schematic),
         wire: result.wire,
@@ -186,7 +187,7 @@ export const kicadSchematicWiringRouter = t.router({
       }),
     )
     .mutation(({ input }) => {
-      const result = placeLabel(toSchematic(input.schematic), input);
+      const result = placeLabel(toSchematic(input.schematic), omitUndefined(input));
       return { schematic: strip(result.schematic), label: result.label };
     }),
   assignNetColor: protectedProcedure

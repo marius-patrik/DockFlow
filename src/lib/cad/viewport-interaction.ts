@@ -125,9 +125,9 @@ function mergeSelection(
 export interface CadHoverEntity {
   id: string;
   kind: 'body' | 'face' | 'edge' | 'vertex' | 'sketch' | 'component' | 'joint';
-  name?: string;
-  featureId?: string;
-  featureName?: string;
+  name?: string | undefined;
+  featureId?: string | undefined;
+  featureName?: string | undefined;
 }
 
 export function hoverTooltip(entity: CadHoverEntity): {

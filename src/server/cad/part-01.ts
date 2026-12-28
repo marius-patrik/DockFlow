@@ -38,6 +38,7 @@ import type {
   CadRecomputeResult,
   CadSimulationStudy,
 } from '../../lib/cad-types';
+import { omitUndefined } from '../../lib/omit-undefined';
 import { assertWriteBaseCurrent } from '../assert-write-base-current';
 import { assemblyRequest, hasAssembly } from '../cad-assembly';
 import {
@@ -181,7 +182,11 @@ export const cadProceduresPart01 = {
       }),
     )
     .mutation(async ({ input }) =>
-      solveSketch(input.entities, input.constraints as CadConstraint[], input.drag),
+      solveSketch(
+        input.entities.map((entity) => omitUndefined(entity)),
+        input.constraints as CadConstraint[],
+        input.drag,
+      ),
     ),
   recompute: protectedProcedure
     .input(z.object({ document: designInput }))

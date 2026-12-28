@@ -16,6 +16,7 @@ import type {
   CadMoveFeature,
   CadToolShape,
 } from '../cad-types';
+import type { PartialUndefined } from '../omit-undefined';
 
 export type { CadAlignFace, CadAxis, CadCombineOperation, CadToolShape };
 export type Vec3 = [number, number, number];
@@ -110,7 +111,7 @@ export interface ResolvedMove {
   copy: boolean;
 }
 
-export function resolveMove(feature: Partial<CadMoveFeature>): ResolvedMove {
+export function resolveMove(feature: PartialUndefined<CadMoveFeature>): ResolvedMove {
   const pointToPoint = feature.fromPoint !== undefined && feature.toPoint !== undefined;
   const from = vec(feature.fromPoint, [0, 0, 0]);
   const to = vec(feature.toPoint, [0, 0, 0]);

@@ -38,18 +38,18 @@ let counter = 0;
 const uid = (prefix: string): string => `${prefix}-${Date.now().toString(36)}-op${++counter}`;
 
 export interface SequencerOperatorOptions {
-  stripId?: string;
-  stripType?: string;
-  effectType?: string;
-  modifierType?: string;
-  modifierId?: string;
-  markerId?: string;
-  name?: string;
-  frame?: number;
-  amount?: number;
-  channel?: number;
-  settings?: Record<string, unknown>;
-  strip?: Record<string, unknown>;
+  stripId?: string | undefined;
+  stripType?: string | undefined;
+  effectType?: string | undefined;
+  modifierType?: string | undefined;
+  modifierId?: string | undefined;
+  markerId?: string | undefined;
+  name?: string | undefined;
+  frame?: number | undefined;
+  amount?: number | undefined;
+  channel?: number | undefined;
+  settings?: Record<string, unknown> | undefined;
+  strip?: Record<string, unknown> | undefined;
 }
 
 export function applySequencerOperator(
@@ -72,7 +72,7 @@ export function applySequencerOperator(
         options.frame ??
         Math.max(sequencer.frameStart, ...sequencer.strips.map((s) => stripEnd(s) + 1));
       const created = defaultStrip(type, {
-        name: options.name ?? undefined,
+        ...(options.name !== undefined ? { name: options.name } : {}),
         startFrame: int(start, -100000, 1000000, sequencer.frameStart),
         channel: int(options.channel, 1, 128, type === 'sound' ? 1 : 2),
       });

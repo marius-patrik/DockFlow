@@ -68,7 +68,7 @@ export function GradientEditor({
 }: {
   paint: GradientPaint;
   swatches: Swatch[];
-  isStroke?: boolean;
+  isStroke?: boolean | undefined;
   onChange: (paint: GradientPaint) => void;
 }) {
   const [selectedStop, setSelectedStop] = useState(0);

@@ -359,9 +359,9 @@ export interface CodecClassification {
 }
 
 export function classifyVideoCodec(input: {
-  codecName?: string | null;
-  profile?: string | null;
-  pixFmt?: string | null;
+  codecName?: string | null | undefined;
+  profile?: string | null | undefined;
+  pixFmt?: string | null | undefined;
 }): CodecClassification {
   const name = (input.codecName ?? '').trim().toLowerCase();
   const codec = VIDEO_CODECS.find((c) => c.probeNames.includes(name)) ?? null;
@@ -398,12 +398,12 @@ export interface HdrPlan {
  * happens when the client display is SDR-only.
  */
 export function hdrPlan(input: {
-  colorTransfer?: string | null;
-  colorPrimaries?: string | null;
-  hasStaticMetadata?: boolean;
-  hdr10Plus?: boolean;
-  dolbyVisionProfile?: number | null;
-  clientHdr?: boolean;
+  colorTransfer?: string | null | undefined;
+  colorPrimaries?: string | null | undefined;
+  hasStaticMetadata?: boolean | undefined;
+  hdr10Plus?: boolean | undefined;
+  dolbyVisionProfile?: number | null | undefined;
+  clientHdr?: boolean | undefined;
 }): HdrPlan {
   const transfer = (input.colorTransfer ?? '').toLowerCase();
   const primaries = (input.colorPrimaries ?? '').toLowerCase();
@@ -497,13 +497,13 @@ export interface DisplayGeometry {
  * manual override winning), and 3D packing per-eye dimensions.
  */
 export function displayGeometryPlan(input: {
-  width?: number | null;
-  height?: number | null;
-  sarNum?: number | null;
-  sarDen?: number | null;
-  rotationMetadata?: number | null;
-  rotationOverride?: number | null;
-  stereoMode?: StereoMode | null;
+  width?: number | null | undefined;
+  height?: number | null | undefined;
+  sarNum?: number | null | undefined;
+  sarDen?: number | null | undefined;
+  rotationMetadata?: number | null | undefined;
+  rotationOverride?: number | null | undefined;
+  stereoMode?: StereoMode | null | undefined;
 }): DisplayGeometry {
   const width = Math.max(0, Math.round(input.width ?? 0));
   const height = Math.max(0, Math.round(input.height ?? 0));
@@ -585,25 +585,25 @@ export interface VideoCodecPlan {
  * refusal. Status-only cases state why and what to do instead.
  */
 export function videoCodecPlan(input: {
-  codecName?: string | null;
-  profile?: string | null;
-  pixFmt?: string | null;
-  width?: number | null;
-  height?: number | null;
-  fps?: number | null;
-  clientDirect?: boolean;
-  colorTransfer?: string | null;
-  colorPrimaries?: string | null;
-  hasStaticMetadata?: boolean;
-  hdr10Plus?: boolean;
-  dolbyVisionProfile?: number | null;
-  clientHdr?: boolean;
-  fieldOrder?: string | null;
-  sarNum?: number | null;
-  sarDen?: number | null;
-  rotationMetadata?: number | null;
-  rotationOverride?: number | null;
-  stereoMode?: StereoMode | null;
+  codecName?: string | null | undefined;
+  profile?: string | null | undefined;
+  pixFmt?: string | null | undefined;
+  width?: number | null | undefined;
+  height?: number | null | undefined;
+  fps?: number | null | undefined;
+  clientDirect?: boolean | undefined;
+  colorTransfer?: string | null | undefined;
+  colorPrimaries?: string | null | undefined;
+  hasStaticMetadata?: boolean | undefined;
+  hdr10Plus?: boolean | undefined;
+  dolbyVisionProfile?: number | null | undefined;
+  clientHdr?: boolean | undefined;
+  fieldOrder?: string | null | undefined;
+  sarNum?: number | null | undefined;
+  sarDen?: number | null | undefined;
+  rotationMetadata?: number | null | undefined;
+  rotationOverride?: number | null | undefined;
+  stereoMode?: StereoMode | null | undefined;
 }): VideoCodecPlan {
   const classification = classifyVideoCodec(input);
   const hdr = hdrPlan(input);

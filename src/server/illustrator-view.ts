@@ -17,6 +17,7 @@ import {
   savePerspectivePreset,
   VIEW_CATALOGUE,
 } from '../lib/illustrator/view-system';
+import { omitUndefined } from '../lib/omit-undefined';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';
 
@@ -155,7 +156,10 @@ export const illustratorViewProcedures = {
           return {
             document: {
               ...document,
-              perspective: definePerspectiveGrid(document.perspective, input.patch ?? {}),
+              perspective: definePerspectiveGrid(
+                document.perspective,
+                omitUndefined(input.patch ?? {}),
+              ),
             },
             count: 1,
           };

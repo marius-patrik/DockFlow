@@ -1,4 +1,5 @@
 /** Part 1 of 2 — split from ../sheet-tables.ts; entry re-exports all parts. */
+import { omitUndefined, type PartialUndefined } from '../omit-undefined';
 import { formatA1Range, parseA1Range, type SheetRange } from '../sheet-a1-range';
 import {
   columnLetters,
@@ -195,7 +196,7 @@ export interface CreateTableOptions {
   hasHeaders?: boolean | undefined;
   name?: string | undefined;
   styleId?: string | undefined;
-  options?: Partial<SheetTable['options']> | undefined;
+  options?: PartialUndefined<SheetTable['options']> | undefined;
 }
 
 export function createTable(
@@ -260,7 +261,7 @@ export function createTable(
       firstColumn: false,
       lastColumn: false,
       filterButtons: true,
-      ...options.options,
+      ...omitUndefined(options.options ?? {}),
     },
     columns: headers.map((header) => ({ name: header })),
   };
@@ -399,7 +400,7 @@ export function setTableOptions(
     styleId?: string | undefined;
     headerRow?: boolean | undefined;
     totalRow?: boolean | undefined;
-    options?: Partial<SheetTable['options']> | undefined;
+    options?: PartialUndefined<SheetTable['options']> | undefined;
   },
 ): { workbook: SheetWorkbook; table: TableInfo } {
   let next = clone(workbook);
@@ -435,7 +436,8 @@ export function setTableOptions(
   }
   if (options.headerRow !== undefined) found.table.headerRow = options.headerRow;
   if (options.styleId) found.table.styleId = options.styleId;
-  if (options.options) found.table.options = { ...found.table.options, ...options.options };
+  if (options.options)
+    found.table.options = { ...found.table.options, ...omitUndefined(options.options) };
   writeTotals(found.sheet, found.table);
   return refresh(next, found.table.name);
 }

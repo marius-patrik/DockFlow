@@ -19,9 +19,9 @@ export function Num({
   label: string;
   value: number;
   step?: number | undefined;
-  min?: number;
-  max?: number;
-  unit?: string;
+  min?: number | undefined;
+  max?: number | undefined;
+  unit?: string | undefined;
   onCommit: (v: number) => void;
 }) {
   const id = useId();

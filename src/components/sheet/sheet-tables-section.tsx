@@ -17,7 +17,7 @@ interface Props {
   apply: (workbook: SheetWorkbook) => void;
   createTable: (
     workbook: SheetWorkbook,
-    input: { range: string; hasHeaders: boolean; name?: string; styleId: string },
+    input: { range: string; hasHeaders: boolean; name?: string | undefined; styleId: string },
   ) => Result;
   renameTable: (workbook: SheetWorkbook, tableName: string, newName: string) => Result;
   resizeTable: (workbook: SheetWorkbook, tableName: string, range: string) => Result;
