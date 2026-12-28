@@ -1533,3 +1533,60 @@ export default function App() {
     </QueryClientProvider>
   );
 }
+import { PinnedActivityBar, PinnedAppsHost, usePinnedPlacement } from '@/components/PinnedApps';
+  applyTabBarPosition,
+  type TabBarPosition,
+import { isPinnedActivityBarSide } from '@/lib/pinned-placement';
+  const secondarySidebarSideSetting = useSetting<string>('general.secondarySidebarSide');
+  const secondarySidebarWidthSetting = useSetting<number>('general.secondarySidebarWidth');
+  const shellEditMode = useAppStore((state) => state.shellEditMode);
+  // Layout edit mode guarantees every chrome surface is present and
+  // selectable: zen/hidden/collapsed state shows as badges in the
+  // editor, never by removing the surface being edited.
+  const chromeHidden = zenMode && !shellEditMode;
+  const pinnedPlacement = usePinnedPlacement();
+  const pinnedActivityBarSideSetting = useSetting<string>('general.activityBarSide');
+  // Vertical pinned surfaces (activity bar / side edge dock) sit in the
+  // shell row at their own edge, independent of the main sidebar side:
+  // DOM-first is the left edge in a row, the right edge in row-reverse.
+  const pinnedSurfaceSide =
+    pinnedPlacement === 'activity-bar'
+      ? isPinnedActivityBarSide(pinnedActivityBarSideSetting)
+        ? pinnedActivityBarSideSetting
+        : 'left'
+      : null;
+  const pinnedSurface = pinnedPlacement === 'activity-bar' ? <PinnedActivityBar /> : null;
+  const pinnedSurfaceFirst =
+    pinnedSurfaceSide !== null && (pinnedSurfaceSide === 'left') !== (sidebarPosition === 'right');
+  // general.prefetchStrategy picks pinned (default) / recents / all / off.
+      prefetchStrategy === 'recents' || prefetchStrategy === 'all' || prefetchStrategy === 'off'
+        : 'pinned';
+  // Tab bar position setting applies live (also set by dragging the
+  // tab bar in layout edit mode).
+  const tabBarPosition = useSetting<string>('appearance.tabBarPosition');
+  // biome-ignore lint/correctness/useExhaustiveDependencies: layoutReady re-applies once Dockview exists
+    if (['top', 'bottom', 'left', 'right'].includes(tabBarPosition)) {
+      applyTabBarPosition(tabBarPosition as TabBarPosition);
+  }, [tabBarPosition, layoutReady]);
+  // Secondary sidebar side setting applies live (moves its tabs;
+  // independent of the main sidebar's side).
+      isSecondarySidebarSide(secondarySidebarSideSetting) &&
+      secondarySidebarSideSetting !== useAppStore.getState().secondarySidebarSide
+      setSecondarySidebarSide(secondarySidebarSideSetting);
+  }, [secondarySidebarSideSetting]);
+  // Secondary sidebar width setting applies live when open. First run
+    if (typeof secondarySidebarWidthSetting === 'number') {
+      setSecondarySidebarWidth(secondarySidebarWidthSetting);
+  }, [secondarySidebarWidthSetting]);
+        open={shellEditMode || sidebarOpen}
+          {titlebarFull && !chromeHidden ? <TitleBar /> : null}
+          {chromeHidden ? null : <PinnedAppsHost position="top" />}
+            {pinnedSurfaceFirst && !chromeHidden ? pinnedSurface : null}
+            {chromeHidden ? null : <AppSidebar />}
+              {!titlebarFull && !chromeHidden ? <TitleBar /> : null}
+              {!statusbarFull && !chromeHidden ? <AppFooter /> : null}
+            {!pinnedSurfaceFirst && !chromeHidden ? pinnedSurface : null}
+          {chromeHidden ? null : <PinnedAppsHost />}
+          {statusbarFull && !chromeHidden ? <AppFooter /> : null}
+      {chromeHidden ? null : <FloatingOmnibar />}
+      {chromeHidden ? null : <ConnectionBanner />}
