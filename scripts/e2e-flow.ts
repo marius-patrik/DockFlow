@@ -235,9 +235,11 @@ try {
       .catch(() => false),
   );
   // Density lives in Appearance (Preferences holds everything else).
+  // Probe the density field itself: a search input also exists in
+  // Preferences, so it cannot prove the Appearance panel opened.
   await openPanel('Appearance', async () =>
     page
-      .locator('[data-setting-key="appearance.density"], input[placeholder*="Search" i]')
+      .locator('[data-setting-key="appearance.density"]')
       .first()
       .isVisible()
       .catch(() => false),
@@ -250,8 +252,11 @@ try {
   // Jump to the Appearance section if the density field is not mounted.
   const densityField = page.locator('[data-setting-key="appearance.density"]');
   if (!(await densityField.isVisible().catch(() => false))) {
+    // Scope to the section nav: bare text 'Appearance' matches the
+    // panel tab first, which does not switch the form section.
     await page
-      .getByText('Appearance', { exact: true })
+      .locator('nav[aria-label="Settings sections"] button', { hasText: 'Appearance' })
+      .filter({ visible: true })
       .first()
       .click()
       .catch(() => undefined);

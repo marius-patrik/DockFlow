@@ -41,12 +41,15 @@ export function surfaceTitle(surface: SettingsSurface): string {
   return surface === 'appearance' ? 'Appearance' : 'Preferences';
 }
 
-/** First form section belonging to a surface (panel initial section). */
+/** Initial form section for a surface: its namesake section when one
+ *  exists (Appearance opens on Appearance, not Layout — schema order
+ *  puts Layout first), else the first section belonging to it. */
 export function firstSectionIdForSurface(
   sections: readonly { id: string }[],
   surface: SettingsSurface,
 ): string {
-  return sections.find((section) => sectionBelongsToSurface(section.id, surface))?.id ?? '';
+  const own = sections.filter((section) => sectionBelongsToSurface(section.id, surface));
+  return own.find((section) => section.id === surface)?.id ?? own[0]?.id ?? '';
 }
 
 /** Deep-linked tab if it belongs to this surface, else the form view. */

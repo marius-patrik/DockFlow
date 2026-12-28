@@ -279,6 +279,10 @@ export function registerShellViewCommands(deps: {
         defaultBinding: '',
         handler: () => {
           requestSettingsTab(tab);
+<<<<<<< HEAD
+=======
+          // Profiles & themes live in Appearance, not Preferences.
+>>>>>>> origin/agent/p0-ux-wave-land
           openPanel(tab === 'profiles' ? 'appearance' : 'settings');
         },
       }),
