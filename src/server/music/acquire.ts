@@ -8,6 +8,7 @@ import { archiveSafety } from '../../lib/music-acquisition';
 import { fetchUpstream } from '../fetch-upstream';
 import { classifyAcquisitionInput } from '../music-catalogue';
 import { requireDb } from '../procedure';
+import { aria2Path } from './aria2-path';
 import { findAudioFiles } from './find-audio-files';
 import { importAudioFile } from './import-audio-file';
 import { MAX_AUDIO_BYTES, STAGING_DIR } from './music-store-constants';
@@ -47,7 +48,7 @@ export async function acquire(
     } else if (kind === 'magnet') {
       const result = await runCommand(
         [
-          'aria2c',
+          aria2Path(),
           '--seed-time=0',
           '--bt-stop-timeout=600',
           '--max-connection-per-server=8',
