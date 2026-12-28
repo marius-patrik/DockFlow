@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import settingsSchema from '../../settings.json';
+import { parseYaml } from '@/lib/parse-yaml';
+import settingsSchemaYaml from '../../settings.yaml';
+
+const settingsSchema: any = parseYaml(settingsSchemaYaml);
+
 import { resolveWhatsNewTarget } from '../../src/lib/help/resolve-whats-new-target';
 import { WHATS_NEW } from '../../src/lib/help/whats-new';
 

@@ -6,6 +6,7 @@ import {
   resolveTaskbarLabelsMode,
   taskbarLabelsVisible,
 } from '@/lib/dock-recents/resolve-taskbar-labels';
+import { parseYaml } from '@/lib/parse-yaml';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 
 describe('resolveDockRecents', () => {
@@ -95,10 +96,10 @@ describe('settings and profile data', () => {
     expect(SETTING_DEFAULTS['general.activityBarLabels']).toBe('never');
   });
   test('macOS ships recents, Windows ships when-full labels, as data', () => {
-    const macos = JSON.parse(readFileSync('profiles/macos/layout.json', 'utf8'));
+    const macos = parseYaml(readFileSync('profiles/macos/layout.yaml', 'utf8'));
     expect(macos.settings['general.pinnedDockShowRecents']).toBe(true);
     expect(macos.settings['general.pinnedDockSeparator']).toBe('both');
-    const windows = JSON.parse(readFileSync('profiles/windows/layout.json', 'utf8'));
+    const windows = parseYaml(readFileSync('profiles/windows/layout.yaml', 'utf8'));
     expect(windows.settings['general.activityBarLabels']).toBe('when-full');
   });
 });

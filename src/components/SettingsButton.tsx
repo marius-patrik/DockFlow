@@ -84,3 +84,8 @@ export function ShellSettingsButton({ region }: { region: ShellRegionId }) {
     </Tip>
   );
 }
+      <Settings size={16} /> Settings
+    <SidebarMenuButton tooltip="Settings" onClick={() => openPanel('settings')}>
+      <Settings size={16} />
+      <SidebarMenuButton tooltip="Settings" onClick={() => openPanel('settings')}>
+        <Settings className="size-4" />
