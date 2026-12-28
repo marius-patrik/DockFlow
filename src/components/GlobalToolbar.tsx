@@ -59,7 +59,7 @@ function ToolbarButton({ action, showLabel }: { action: ToolbarAction; showLabel
   if (action.submenu?.length) {
     return (
       <DropdownMenu>
-        <Tip content={action.label} shortcut={action.shortcut}>
+        <Tip content={action.label} shortcut={action.shortcut} consequence={action.consequence}>
           <DropdownMenuTrigger render={button} />
         </Tip>
         <DropdownMenuContent align="end" className="max-h-[70vh] overflow-y-auto">
@@ -69,7 +69,7 @@ function ToolbarButton({ action, showLabel }: { action: ToolbarAction; showLabel
     );
   }
   return (
-    <Tip content={action.label} shortcut={action.shortcut}>
+    <Tip content={action.label} shortcut={action.shortcut} consequence={action.consequence}>
       {button}
     </Tip>
   );

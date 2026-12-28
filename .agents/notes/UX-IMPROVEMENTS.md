@@ -200,7 +200,13 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P0** Placeholder text is an example, never the only label; labels
   persist above fields.
 - [ ] **P1** Tooltip copy: action + shortcut + consequence where relevant;
-  no tooltip repeats the visible label verbatim.
+  no tooltip repeats the visible label verbatim. (Row 39 slice:
+  `resolveTooltipCopy` drops an action line that repeats the visible
+  label, keeping shortcut/consequence, and renders no tooltip when
+  nothing is added; `Tip` and `ToolbarAction` carry `consequence`,
+  wired for browser clear-data, clipboard-item and custom-action
+  deletes; unit tests `resolve-tooltip-copy`. Remaining: consequence
+  audit over the other destructive `Tip` sites, then flip.)
 - [ ] **P1** Confirmation dialogs: title is the question, body is the
   consequence, buttons are the outcomes (never Yes/No). (Row 39 slice:
   every `window.confirm` call site migrated to the themed
