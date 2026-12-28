@@ -1461,15 +1461,33 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 
 ### Database
 - [ ] **P0** Connection states (connecting/failed/SSL/read-only) explicit;
-  destructive SQL confirmation with row-count preview. (Checklist E:
-  destructive SQL — DROP/TRUNCATE/unscoped DELETE/UPDATE/DROP COLUMN —
-  confirms by name when writes are enabled; row-count preview remains.)
+  destructive SQL confirmation with row-count preview. (TODO row 61:
+  `classifySqlRisk` names DROP/TRUNCATE and DELETE/UPDATE without WHERE,
+  and `classifyDestructiveSql` adds DROP COLUMN;
+  writes-enabled SQL tab confirms via the shared confirm host, EN/CS/SK,
+  honouring general.confirmDestructive; read-only never prompts.
+  Row-count preview: `sqlRowCountPreview` counts each named table
+  read-only before the confirm, EN/CS/SK, failed counts stated.
+  Remaining: connection-state audit.)
 - [ ] **P0** Grid: keyboard editing, copy formats, filter builder +
-  raw WHERE, export CSV/JSON with progress. (Checklist E: page export
-  CSV/JSON + copy-as-CSV added beside TSV/JSON row copy; filter
-  builder + raw WHERE remain.)
+  raw WHERE, export CSV/JSON with progress. (TODO row 61: row copy in
+  TSV/CSV/JSON/Markdown from clipboard menu, context menu and toolbar,
+  EN/CS/SK, `formatRowCopy` unit-tested. Page export CSV/JSON from
+  the Database panel menu downloads the visible page with a row-count
+  toast, EN/CS/SK, `formatRowsExport` unit-tested. Filter builder:
+  column/operator/value conditions (contains/equals/starts-with/
+  comparisons/NULL) plus raw WHERE, draft-until-Apply, active count,
+  clear-all; server validates columns, binds every value, refuses
+  multi-statement raw WHERE and raw WHERE on the built-in database
+  while internal tables are hidden; EN/CS/SK, `buildRowsWhere`
+  unit-tested across dialects. Remaining: keyboard-editing audit,
+  whole-table export with progress.)
 - [ ] **P1** Schema browser search, ER diagram, query history + saved
-  queries, explain-plan viewer.
+  queries, explain-plan viewer. (Query history + saved queries done:
+  every run recorded account-scoped, deduped, capped at 50, failed
+  runs marked; save/load/remove saved queries and clear history from
+  the Database panel menu, EN/CS/SK — panel-ux unit tests. Remaining:
+  schema search in its own stack, ER diagram, explain-plan viewer.)
 - [ ] **P2** Data diff between environments; scheduled exports.
 
 ### Diagram

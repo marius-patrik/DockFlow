@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { branchTitle } from '../../src/lib/panel-ux/branch-title';
 import { classifyGitHubState } from '../../src/lib/panel-ux/classify-github-state';
+import { classifySqlRisk } from '../../src/lib/panel-ux/classify-sql-risk';
 import { countdownSeconds } from '../../src/lib/panel-ux/countdown-seconds';
 import { diagramSnapGuides } from '../../src/lib/panel-ux/diagram-snap-guides';
 import { filterTabsByQuery } from '../../src/lib/panel-ux/filter-tabs-by-query';
@@ -18,6 +19,19 @@ import { tabHoverPreview } from '../../src/lib/panel-ux/tab-hover-preview';
 import { terminalFindMatches } from '../../src/lib/panel-ux/terminal-find-matches';
 import { terminalLinkRanges } from '../../src/lib/panel-ux/terminal-link-ranges';
 import { upsertSavedThreadFilter } from '../../src/lib/panel-ux/upsert-saved-thread-filter';
+import { formatRowCopy, ROW_COPY_FORMATS } from '../../src/lib/panel-ux/format-row-copy';
+import { formatRowsExport } from '../../src/lib/panel-ux/format-rows-export';
+import { parseQueryHistoryStore } from '../../src/lib/panel-ux/parse-query-history-store';
+import {
+  loadQueryHistoryStore,
+  saveQueryHistoryStore,
+} from '../../src/lib/panel-ux/query-history-storage';
+import { recordQueryRun } from '../../src/lib/panel-ux/record-query-run';
+import { removeSavedQuery } from '../../src/lib/panel-ux/remove-saved-query';
+import { rowsExportFileName } from '../../src/lib/panel-ux/rows-export-file-name';
+import { savedQueryName } from '../../src/lib/panel-ux/saved-query-name';
+import { sqlRowCountPreview } from '../../src/lib/panel-ux/sql-row-count-preview';
+import { upsertSavedQuery } from '../../src/lib/panel-ux/upsert-saved-query';
 
 describe('panel UX helpers (§20)', () => {
   test('triage keys move, clamp at ends, jump Home/End', () => {
@@ -243,5 +257,116 @@ describe('saved thread filters (TODO row 59)', () => {
       'bugs',
     );
     expect(next.map((filter) => filter.kind)).toEqual(['pull']);
+  test('destructive SQL is named before it runs (TODO row 61)', () => {
+    expect(classifySqlRisk('drop table users;').level).toBe('destructive');
+    expect(classifySqlRisk('DELETE FROM users').reasons).toEqual([
+      'DELETE without WHERE affects every row',
+    expect(classifySqlRisk('update users set name = name').level).toBe('destructive');
+    expect(classifySqlRisk('select 1; truncate audit_log').level).toBe('destructive');
+    expect(
+      classifySqlRisk('with gone as (delete from t returning id) select * from gone').level,
+    ).toBe('destructive');
+  test('scoped writes and reads run without a prompt', () => {
+    expect(classifySqlRisk('delete from users where id = 1').level).toBe('write');
+    expect(classifySqlRisk("update users set name='x' where id=1").level).toBe('write');
+    expect(classifySqlRisk('insert into t values (1)').level).toBe('write');
+    expect(classifySqlRisk('select update, delete from t').level).toBe('read');
+    expect(classifySqlRisk("select 'drop table users' -- delete").level).toBe('read');
+  test('destructive SQL preview counts every named table, safely quoted', () => {
+    expect(sqlRowCountPreview('delete from public.users', 'postgres')).toEqual([
+      { table: 'public.users', countSql: 'select count(*) as total from "public"."users"' },
+    expect(
+      sqlRowCountPreview('truncate table audit_log, sessions; drop table if exists old', 'mysql'),
+    ).toEqual([
+      { table: 'audit_log', countSql: 'select count(*) as total from `audit_log`' },
+      { table: 'sessions', countSql: 'select count(*) as total from `sessions`' },
+      { table: 'old', countSql: 'select count(*) as total from `old`' },
+    expect(sqlRowCountPreview('update "order items" set x = 1', 'sqlite')).toEqual([
+      { table: 'order items', countSql: 'select count(*) as total from "order items"' },
+    expect(sqlRowCountPreview("select 'delete from users' -- drop table t", 'postgres')).toEqual(
+      [],
+    expect(sqlRowCountPreview('delete from t; delete from t', 'postgres')).toHaveLength(1);
+  test('query history dedupes re-runs to the front and caps', () => {
+    let history = recordQueryRun([], { sql: 'select 1', connectionId: 1, ranAt: 1, ok: true });
+    history = recordQueryRun(history, { sql: 'select 2', connectionId: 1, ranAt: 2, ok: false });
+    history = recordQueryRun(history, { sql: ' select 1 ', connectionId: 1, ranAt: 3, ok: true });
+    expect(history.map((entry) => entry.sql)).toEqual(['select 1', 'select 2']);
+    expect(history[0]?.ranAt).toBe(3);
+    const otherConnection = recordQueryRun(history, {
+      sql: 'select 1',
+      connectionId: 2,
+      ranAt: 4,
+      ok: true,
+    });
+    expect(otherConnection).toHaveLength(3);
+    let capped = otherConnection;
+    for (let i = 0; i < 60; i += 1) {
+      capped = recordQueryRun(capped, { sql: `select ${i}`, connectionId: 1, ranAt: i, ok: true });
+    }
+    expect(capped).toHaveLength(50);
+    expect(capped[0]?.sql).toBe('select 59');
+  test('saved queries name, refresh and suffix collisions', () => {
+    expect(savedQueryName('-- note\nselect * from users;')).toBe('select * from users');
+    let saved = upsertSavedQuery([], 'select * from users', 1, 1);
+    saved = upsertSavedQuery(saved, 'select * from users where id = 1', 1, 2);
+    expect(saved.map((entry) => entry.name)).toEqual([
+      'select * from users where id = 1',
+      'select * from users',
+    saved = upsertSavedQuery(saved, 'select * from users', 1, 3);
+    expect(saved).toHaveLength(2);
+    expect(saved[0]?.savedAt).toBe(3);
+    const colliding = upsertSavedQuery(saved, 'select * from users', 2, 4);
+    expect(colliding[0]?.name).toBe('select * from users (2)');
+    expect(removeSavedQuery(colliding, 'select * from users (2)')).toHaveLength(2);
+  test('query history store parses defensively and round-trips storage', () => {
+    expect(
+      parseQueryHistoryStore({
+        history: [{ sql: 'select 1', connectionId: 1, ranAt: 5, ok: true }, { sql: '' }, 'junk'],
+        saved: [{ name: 'q', sql: 'select 2', connectionId: null, savedAt: 6 }, { name: 'x' }],
+      }),
+    ).toEqual({
+      history: [{ sql: 'select 1', connectionId: 1, ranAt: 5, ok: true }],
+      saved: [{ name: 'q', sql: 'select 2', connectionId: null, savedAt: 6 }],
+    });
+    const backing = new Map<string, string>();
+    const storage = {
+      getItem: (key: string) => backing.get(key) ?? null,
+      setItem: (key: string, value: string) => backing.set(key, value),
+      removeItem: (key: string) => backing.delete(key),
+    };
+    const store = {
+      history: [{ sql: 'select 1', connectionId: 1, ranAt: 5, ok: true }],
+      saved: [{ name: 'q', sql: 'select 2', connectionId: null, savedAt: 6 }],
+    };
+    saveQueryHistoryStore(store, storage);
+    expect(loadQueryHistoryStore(storage)).toEqual(store);
+    saveQueryHistoryStore({ history: [], saved: [] }, storage);
+    expect(loadQueryHistoryStore(storage)).toEqual({ history: [], saved: [] });
+  test('row copy formats carry the grid columns in order', () => {
+    const columns = ['id', 'name', 'note', 'meta'];
+    const row = { id: 7, name: 'a, "b"', note: null, meta: { ok: true }, hidden: 'x' };
+    expect(ROW_COPY_FORMATS).toEqual(['tsv', 'csv', 'json', 'markdown']);
+    expect(formatRowCopy(columns, row, 'tsv')).toBe('7\ta, "b"\tNULL\t{"ok":true}');
+    expect(formatRowCopy(columns, row, 'csv')).toBe(
+      'id,name,note,meta\r\n7,"a, ""b""",,"{""ok"":true}"',
+    expect(formatRowCopy(columns, row, 'markdown')).toBe(
+      '| id | name | note | meta |\n| --- | --- | --- | --- |\n| 7 | a, "b" | NULL | {"ok":true} |',
+    expect(JSON.parse(formatRowCopy(columns, row, 'json'))).toEqual(row);
+  test('markdown row copy escapes pipes and line breaks', () => {
+    expect(formatRowCopy(['a|b'], { 'a|b': 'x|y\nz' }, 'markdown')).toBe(
+      '| a\\|b |\n| --- |\n| x\\|y<br>z |',
+  test('grid page export: CSV header once, quoting, null empty', () => {
+    const rows = [
+      { id: 1, name: 'a, "b"', note: null },
+      { id: 2, name: 'plain', note: 'x\ny' },
+    ];
+    expect(formatRowsExport(['id', 'name', 'note'], rows, 'csv')).toBe(
+      'id,name,note\r\n1,"a, ""b""",\r\n2,plain,"x\ny"',
+  test('grid page export: JSON projects visible columns, safe file name', () => {
+    const parsed = JSON.parse(
+      formatRowsExport(['id', 'name'], [{ id: 1, name: 'a', secret: 'hidden' }], 'json'),
+    expect(parsed).toEqual([{ id: 1, name: 'a' }]);
+    expect(rowsExportFileName('my table/x', 0, 'csv')).toBe('my-table-x-page-1.csv');
+    expect(rowsExportFileName('users', 2, 'json')).toBe('users-page-3.json');
   });
 });

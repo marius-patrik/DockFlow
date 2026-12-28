@@ -4,6 +4,7 @@ import { omitUndefined } from '../../lib/omit-undefined';
 import { countSqlStatements } from '../sql/count-sql-statements';
 import { assertIdent } from './assert-ident';
 import { badRequest } from './bad-request';
+import { buildRowsWhere } from './build-rows-where';
 import { checkedValues } from './checked-values';
 import { columnDdl } from './column-ddl';
 import { MAX_QUERY_ROWS, STATEMENT_TIMEOUT_MS } from './driver-limits';
@@ -18,7 +19,6 @@ import type {
 } from './driver-types';
 import { engineError } from './engine-error';
 import { jsonSafeRow } from './json-safe-row';
-import { likePattern } from './like-pattern';
 import { pkNames } from './pk-names';
 import { quoteMysql } from './quote-mysql-identifier';
 
@@ -164,15 +164,16 @@ export class MysqlDriver implements Driver {
     await this.assertTable(input.schema, input.table);
     const columns = await this.columns(input.schema, input.table);
     const target = `${quoteMysql(input.schema)}.${quoteMysql(input.table)}`;
-    const params: unknown[] = [];
-    let where = '';
-    if (input.filter?.trim()) {
-      const pattern = likePattern(input.filter.trim());
-      where = ` where (${columns
-        .map((column) => `cast(${quoteMysql(column.name)} as char) like ? escape '\\\\'`)
-        .join(' or ')})`;
-      params.push(...columns.map(() => pattern));
-    }
+    const { where, params } = buildRowsWhere(
+      { columns: columns.map((column) => column.name), ...input },
+      {
+        quote: quoteMysql,
+        placeholder: () => '?',
+        textCast: (quoted) => `cast(${quoted} as char)`,
+        likeOperator: 'like',
+        escapeClause: "escape '\\\\'",
+      },
+    );
     let order = '';
     if (input.orderBy) {
       if (!columns.some((column) => column.name === input.orderBy)) {
