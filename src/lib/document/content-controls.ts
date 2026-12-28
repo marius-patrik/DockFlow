@@ -626,11 +626,11 @@ export function contentControlTypst(raw: unknown): string {
       ? `, alt: "${control.pictureAlt.replaceAll('\\', '\\\\').replaceAll('"', '\\"')}"`
       : '';
     const src = control.pictureSrc.replaceAll('\\', '\\\\').replaceAll('"', '\\"');
-    return `${head} #image("${src}"${alt})`;
+    return `#box[${head}#image("${src}"${alt})]`;
   }
   const display = contentControlDisplayText(control);
-  if (!display) return head;
-  return `${head} ${escapeTypstText(display).replaceAll('\n', ' \\ ')}`;
+  if (!display) return `#box[${head}]`;
+  return `#box[${head}${escapeTypstText(display).replaceAll('\n', ' \\ ')}]`;
 }
 
 /** Recover a control from a Typst metadata marker, or null. */

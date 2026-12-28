@@ -1,4 +1,11 @@
 import { describe, expect, test } from 'bun:test';
+import { getSchema } from '@tiptap/core';
+import { EditorState } from '@tiptap/pm/state';
+import { StarterKit } from '@tiptap/starter-kit';
+import {
+  ContentControlNode,
+  contentControlProtectionPlugin,
+} from '../../src/components/document/content-control-extension';
 import {
   addRepeatingItem,
   applyGroupLocks,
@@ -368,5 +375,53 @@ describe('typst marker round-trip', () => {
     });
     expect(contentControlTypst(picture)).toContain('#image("https://example.com/a.png"');
     expect(parseContentControlTypstMarker('no marker here')).toBeNull();
+  });
+});
+
+describe('protection plugin (ProseMirror level)', () => {
+  test('form-filling blocks text edits, allows control value edits', () => {
+    const store = new Map<string, string>();
+    const globalRef = globalThis as Record<string, unknown>;
+    const previous = globalRef.localStorage;
+    globalRef.localStorage = {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => store.set(key, value),
+    };
+    try {
+      const schema = getSchema([StarterKit, ContentControlNode]);
+      const control = createContentControl('plain-text', { id: 'c1', value: 'a' });
+      const doc = schema.nodeFromJSON({
+        type: 'doc',
+        content: [
+          {
+            type: 'paragraph',
+            content: [
+              { type: 'text', text: 'Hello ' },
+              { type: 'contentControl', attrs: { control } },
+            ],
+          },
+        ],
+      });
+      const state = EditorState.create({
+        schema,
+        doc,
+        plugins: [contentControlProtectionPlugin()],
+      });
+      store.set('dockflow-document-protect', JSON.stringify({ mode: 'form-filling' }));
+      const textEdit = state.apply(state.tr.insertText('X', 1));
+      expect(textEdit.doc.textContent).toBe('Hello ');
+      const pos = 7;
+      expect(state.doc.nodeAt(pos)?.type.name).toBe('contentControl');
+      const valueEdit = state.apply(
+        state.tr.setNodeMarkup(pos, undefined, { control: { ...control, value: 'b' } }),
+      );
+      expect(
+        (valueEdit.doc.nodeAt(pos)?.attrs.control as { value: string } | undefined)?.value,
+      ).toBe('b');
+      const deletion = state.apply(state.tr.delete(pos, pos + 1));
+      expect(deletion.doc.nodeAt(pos)?.type.name).toBe('contentControl');
+    } finally {
+      globalRef.localStorage = previous;
+    }
   });
 });
