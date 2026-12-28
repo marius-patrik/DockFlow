@@ -1,0 +1,60 @@
+# ADR-0037: Merge queue = DIY batch train, policy-encoded triggers
+
+- Status: Accepted 2026-12-28 (Patrik approved lever C process work)
+- Date: 2026-12-28
+
+## Context
+
+Strict dev (PR head must contain current dev tip) makes serial
+landing quadratic: every merge invalidates every other open PR and
+each re-runs full CI (median 5.7m; 2026-12-28 measured 51-93 open
+PRs into dev, 87 auto-merge armed, 68% of runner-minutes on
+DIRTY/BEHIND heads). Queue options researched 2026-12-28:
+
+- GitHub native merge queue: unavailable on a personal-account
+  repository (organization-owned repos only). Not an option until
+  the repo moves to an org.
+- Self-hosted batching queues (MergeLoop, merge-steward): young
+  projects; speculative merging multiplies CI runs per speculation,
+  which is the cost strict dev already imposes — adopting one adds
+  a service to operate for negative expected CI savings today.
+- Kodiak: mature but serial-only; serial is the failure mode.
+- DIY batch train (already built): `scripts/land-all.ts`
+  size-balanced batches off dev, union conflict resolution,
+  split-on-fail bisect, auto-merge armed, fail-fast on required
+  checks; branch hygiene caps armed auto-merge to batch PRs +
+  oldest landable PR. Measured working through the 2026-12-28 pile.
+
+The remaining cost was coordinator judgement: when to batch, when
+to freeze new production, when serial is allowed. That is now a
+trigger table, not a call.
+
+## Decision
+
+- The DIY batch train is the merge queue. Revisit native queue if
+  the repo moves to an organization; revisit self-hosted batching
+  only if batch-train CI waste is measured above its operating cost.
+- Trigger table in `scripts/landing-policy.ts` (unit-tested),
+  consumed by dispatch/merge-queue/land defaults:
+  ready PRs into dev <= 4 serial oldest-first; 5-12 batch train
+  (`bun run land`); >= 13 mega batch (`bun run land --batches 8`)
+  and production admission frozen in `scripts/dispatch.ts`
+  (integration slugs exempt) until the pile drops below 13.
+  `scripts/merge-queue.ts` refuses serial merges in mega mode
+  (`--force-serial` override, recorded in TODO).
+- Admission caps stay: WIP limit 24 unlanded tips + dirty
+  worktrees (dispatch), auto-merge cap batch PRs + oldest
+  (branch hygiene), one tip per stack.
+- Local typecheck is sharded + incremental with identical options
+  and coverage (`scripts/typecheck.ts`); CI keeps the single
+  full-program gate. Preflight is enforced on push
+  (`.githooks/pre-push`, `scripts/github-push.ts` gate), explicit
+  skip only.
+
+## Consequences
+
+Landing throughput no longer depends on a coordinator noticing the
+pile: dispatch stops production at mega size, merge-queue refuses
+the serial path that invalidates the pile, and the batch command
+is named by the refusing script. Thresholds change in one module
+with tests, not in chat.
