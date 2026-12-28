@@ -149,6 +149,39 @@ async function pushAndDelete(push: string[], del: string[]): Promise<boolean> {
   }
 }
 
+// CI enforcement mode (Patrik 2026-12-28: local=remote "its supposed
+// to be enforced"): a CI checkout has no meaningful local branch set,
+// so instead fail when GitHub still carries branches already merged
+// into dev that no open PR uses — the remote half of the mismatch.
+// 2h grace so in-flight land batches are not flagged.
+if (args.has('--ci-stale-check')) {
+  const remote = await remoteRefs();
+  const devSha = remote.get('dev');
+  if (!devSha) throw new Error('sync: no remote dev branch');
+  await run(['git', 'fetch', '-q', 'origin', 'dev'], { capture: true });
+  const prs = await run(
+    ['gh', 'pr', 'list', '--limit', '200', '--json', 'headRefName,baseRefName'],
+    { capture: true },
+  );
+  if (prs.code !== 0) throw new Error(`sync: gh pr list failed\n${prs.out}`);
+  const inUse = new Set<string>();
+  for (const pr of JSON.parse(prs.out) as { headRefName: string; baseRefName: string }[]) {
+    inUse.add(pr.headRefName);
+    inUse.add(pr.baseRefName);
+  }
+  const stale: string[] = [];
+  for (const [branch, sha] of remote) {
+    if (PROTECTED.has(branch) || isExternal(branch) || inUse.has(branch)) continue;
+    await run(['git', 'fetch', '-q', 'origin', sha], { capture: true });
+    if (!(await isAncestor(sha, devSha))) continue;
+    const { out } = await run(['git', 'show', '-s', '--format=%ct', sha], { capture: true });
+    if (Date.now() / 1000 - Number(out.trim()) > 2 * 3600) stale.push(branch);
+  }
+  console.log(`sync: ci-stale-check remote ${remote.size}, stale merged ${stale.length}`);
+  for (const b of stale.sort()) console.log(`sync: STALE-MERGED ${b}`);
+  process.exit(stale.length > 0 ? 1 : 0);
+}
+
 const [local, remote] = await Promise.all([localRefs(), remoteRefs()]);
 console.log(`sync: local ${local.size}, remote ${remote.size}${dryRun ? ' (dry-run)' : ''}`);
 
