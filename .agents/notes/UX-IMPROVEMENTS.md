@@ -359,6 +359,11 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   panel from the sidebar" only when a sidebar is visible).
 - [ ] **P0** Narrow windows: panels stack/scroll internally, dialogs fit
   with margin, menus flip/shift on-screen, tooltips reposition.
+  (Transient caps slice: sheet/popover/preview-card/tooltip cap to
+  available space and scroll; menu/select/menubar min-width floors
+  yield to available width; gate
+  `tests/unit/transient-viewport-caps.test.ts`. Panel stacking and
+  screenshot set remain.)
 - [ ] **P1** Touch: hit targets, long-press = context menu, swipe where
   idiomatic, no hover-only actions.
 - [ ] **P1** Multi-window/floating: geometry persists per display,
