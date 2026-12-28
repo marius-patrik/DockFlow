@@ -1687,6 +1687,7 @@ import { APP_VERSION } from '@/lib/help/app-version';
 import { handleKeybindingEvent, registerCommand, runCommandById } from '@/lib/keybindings';
   activatePanelById,
   editorPanelId,
+  focusEditorGroup,
   focusFirstEditorGroup,
   moveActivePanelToSecondarySidebar,
 import { requestLineReveal } from '@/lib/outline';
@@ -1757,6 +1758,18 @@ import { resolveUpdateChannel } from '@/lib/workbench-options/resolve-settings-b
         id: 'view.focus-first-group',
         label: 'Focus first editor group',
         handler: () => focusFirstEditorGroup(),
+      ...[2, 3, 4, 5, 6, 7, 8].map((n) => ({
+        id: `view.focus-group-${n}`,
+        label: `Focus editor group ${n}`,
+        category: 'View',
+        handler: () => focusEditorGroup(n),
+      })),
+      {
+        id: 'view.focus-last-group',
+        label: 'Focus last editor group',
+        category: 'View',
+        handler: () => focusEditorGroup('last'),
+      },
         id: 'view.move-panel-to-secondary-sidebar',
         label: 'Move panel to secondary sidebar',
         handler: () => moveActivePanelToSecondarySidebar(),

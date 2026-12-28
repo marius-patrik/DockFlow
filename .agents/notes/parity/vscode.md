@@ -270,7 +270,7 @@
 
 - [x] Keybindings editor: search by command/key, record keys, when-clause editing, conflict detection, copy command id (search by command/id/key/when-clause, record + conflict replace-swap + reset, when-clause edit with live validation, copy-id button; aliases listed with VS Code ids)
 - [x] keybindings.json with schema, user overrides over defaults, remove binding (Settings → Keybindings JSON view: VS Code-format document, JSONC comments/trailing commas, schema validation with [index].field errors, `-command` removal, when clauses, unknown/args/duplicate warnings, apply replaces user layer over profile stack, download/import/copy-schema; engine `src/lib/keybindings-json/`, unit tests 11/11)
-- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+,, mod+k mod+s/t; next22: +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 and groups mod+2..9 remain) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme)
+- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+,, mod+k mod+s/t; next22: +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; next23 groups mod+2..9 (focus second..eighth/last editor group commands + keymap)) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme)
 - [x] Chord keybindings support, when-clause context keys (editorTextFocus, sideBarVisible, panelVisible, etc.) (chords incl. mod+k mod+s/t; when-clauses: !/&&/||/==/!=/=~/in over shell context keys sideBarVisible/panelVisible/auxiliaryBarVisible/statusBarVisible/titleBarVisible/zenMode/activePanelId/openPanelIds/editorTextFocus/inputFocus/terminalFocus, disjoint clauses share a key without conflict)
 - [ ] Keybinding hints in menus, palette, tooltips, welcome watermark
 - [ ] Accessibility: keybinding for every command, no mouse-only actions
@@ -731,6 +731,14 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Command `workbench.action.reopenClosedEditor`
 - [x] Command `workbench.action.splitEditor`
 - [x] Command `workbench.action.focusFirstEditorGroup`
+- [x] Command `workbench.action.focusSecondEditorGroup` — 2026-12-28 next23
+- [x] Command `workbench.action.focusThirdEditorGroup` — 2026-12-28 next23
+- [x] Command `workbench.action.focusFourthEditorGroup` — 2026-12-28 next23
+- [x] Command `workbench.action.focusFifthEditorGroup` — 2026-12-28 next23
+- [x] Command `workbench.action.focusSixthEditorGroup` — 2026-12-28 next23
+- [x] Command `workbench.action.focusSeventhEditorGroup` — 2026-12-28 next23
+- [x] Command `workbench.action.focusEighthEditorGroup` — 2026-12-28 next23
+- [x] Command `workbench.action.focusLastEditorGroup` — 2026-12-28 next23 (mod+9)
 - [x] Command `workbench.action.navigateBack` (panel activation history)
 - [x] Command `workbench.action.navigateForward` (panel activation history)
 - [x] Command `editor.action.formatDocument`
