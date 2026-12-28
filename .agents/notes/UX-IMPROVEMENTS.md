@@ -761,7 +761,16 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   69 raw number fields in Image/Sheet/Slide/Document/Video/KiCad/
   VS Code/Music/Vector/CAD and the theme-var editor.
 - [ ] **P1** Multi-step flows show progress, allow back without loss,
-  summarise before commit.
+  summarise before commit. (TODO row 53: shared
+  `src/lib/multi-step-flow/` progress/back/summary engine +
+  `MultiStepProgress`/`MultiStepSummary` components, adopted in the
+  two-factor flow — named steps with Step n of m, Back from
+  enrolment keeps password/code/QR and Continue setup resumes
+  without regenerating the secret, summary of sign-in + backup-code
+  consequences before Verify, regenerate warns existing codes stop
+  working, backup codes reachable again after Back; EN/CS/SK;
+  unit tests 5/5. Remaining: adopt in the other multi-step flows
+  and screenshot evidence, so the box stays open.)
 - [ ] **P2** Inline AI assist in long text fields (opt-in) with diff
   accept/reject.
 
