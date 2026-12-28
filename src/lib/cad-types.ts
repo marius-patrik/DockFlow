@@ -326,8 +326,19 @@ export interface CadShellFeature extends CadSolidFeatureBase {
 
 export interface CadDraftFeature extends CadSolidFeatureBase {
   kind: 'draft';
-  /** Degrees; positive tapers vertical faces inward going up. */
+  /** Degrees; positive tapers side faces inward along the pull. */
   angle: number;
+  /** Pull direction axis (slice 31; default z). */
+  pullAxis?: CadAxis | undefined;
+  /** Reverse the pull direction. */
+  flip?: boolean | undefined;
+  /** Parting/neutral plane coordinate along the pull axis
+   * (default: bbox minimum on that axis). */
+  partingOffset?: number | undefined;
+  /** Split-face draft: both sides drafted from the parting plane. */
+  split?: boolean | undefined;
+  /** Second-side angle for split draft (default = angle). */
+  angle2?: number | undefined;
 }
 
 /** Thread specification (parity §4): standard + catalogue size. */
@@ -443,6 +454,36 @@ export interface CadMoveFeature extends CadSolidFeatureBase {
   rotationAngle?: number;
   /** Keep the original body and fuse the moved copy. */
   copy?: boolean;
+  /** Point-to-point move (slice 31): translation = to − from. */
+  fromPoint?: [number, number, number] | undefined;
+  toPoint?: [number, number, number] | undefined;
+  /** Centre of rotation (default origin). */
+  rotationPoint?: [number, number, number] | undefined;
+}
+
+export type CadCombineOperation = 'join' | 'cut' | 'intersect';
+export type CadToolShape = 'box' | 'cylinder' | 'sphere' | 'cone' | 'torus';
+
+/** Boolean combine against a primitive tool body (slice 31). */
+export interface CadCombineFeature extends CadSolidFeatureBase {
+  kind: 'combine';
+  operation: CadCombineOperation;
+  toolShape: CadToolShape;
+  /** Same size semantics as CadPrimitiveFeature. */
+  toolSize: [number, number, number];
+  toolOrigin: [number, number, number];
+  /** Keep the tool as a separate solid in a compound. */
+  keepTool?: boolean | undefined;
+}
+
+export type CadAlignFace = 'min' | 'max' | 'centre';
+
+/** Align a bbox face/centre onto a target coordinate (slice 31). */
+export interface CadAlignFeature extends CadSolidFeatureBase {
+  kind: 'align';
+  axis: CadAxis;
+  face: CadAlignFace;
+  target: number;
 }
 
 /** Sweep: closed sketch profile swept along a 3D polyline path. The
@@ -558,11 +599,149 @@ export interface CadSurfaceLoftFeature extends CadSolidFeatureBase {
   operation: CadBooleanOperation;
 }
 
-/** Patch: planar face filling a closed sketch profile at height `z`. */
+export type CadPatchEdgeCondition = 'free' | 'tangent' | 'curvature';
+export type CadRuledDirectionType = 'normal' | 'tangent' | 'sweep';
+export type CadSurfaceKeep = 'positive' | 'negative' | 'both';
+export type CadSurfaceExtensionType = 'natural' | 'linear';
+
+/** Surface sweep: profile sketch swept along a 3D path as a sheet. */
+export interface CadSurfaceSweepFeature extends CadSolidFeatureBase {
+  kind: 'surfaceSweep';
+  sketchId: string;
+  path: Array<[number, number, number]>;
+  /** Guide rails: profile scale at path end relative to start. */
+  railScale?: number | undefined;
+  operation: CadBooleanOperation;
+}
+
+/**
+ * Patch: face filling a closed sketch profile at height `z`.
+ * Guide points dome the patch through an internal section;
+ * edgeCondition records the boundary continuity intent (§5).
+ */
 export interface CadPatchFeature extends CadSolidFeatureBase {
   kind: 'patch';
   sketchId: string;
   z: number;
+  edgeCondition?: CadPatchEdgeCondition | undefined;
+  guidePoints?: Array<[number, number, number]> | undefined;
+  operation: CadBooleanOperation;
+}
+
+/** Ruled surface between two section sketches (§5). */
+export interface CadRuledSurfaceFeature extends CadSolidFeatureBase {
+  kind: 'ruledSurface';
+  sections: Array<{ sketchId: string; z: number; scale?: number | undefined }>;
+  directionType?: CadRuledDirectionType | undefined;
+  operation: CadBooleanOperation;
+}
+
+/** Trim the sheet body by an origin plane, keeping one/both sides. */
+export interface CadTrimSurfaceFeature extends CadSolidFeatureBase {
+  kind: 'trimSurface';
+  plane: 'XY' | 'XZ' | 'YZ';
+  offset: number;
+  keep?: CadSurfaceKeep | undefined;
+}
+
+/** Extend the sheet boundary by `distance` (§5). */
+export interface CadExtendSurfaceFeature extends CadSolidFeatureBase {
+  kind: 'extendSurface';
+  distance: number;
+  extensionType?: CadSurfaceExtensionType | undefined;
+}
+
+/** Fillet shared edges of a stitched sheet body (§5). */
+export interface CadSurfaceFilletFeature extends CadSolidFeatureBase {
+  kind: 'surfaceFillet';
+  radius: number;
+}
+
+/** Chamfer shared edges of a stitched sheet body (§5). */
+export interface CadSurfaceChamferFeature extends CadSolidFeatureBase {
+  kind: 'surfaceChamfer';
+  distance: number;
+}
+
+/** Split the sheet body by an origin plane, both sides kept. */
+export interface CadSplitSurfaceFeature extends CadSolidFeatureBase {
+  kind: 'splitSurface';
+  plane: 'XY' | 'XZ' | 'YZ';
+  offset: number;
+}
+
+export type CadFormPrimitive =
+  | 'box'
+  | 'cylinder'
+  | 'sphere'
+  | 'torus'
+  | 'quadball'
+  | 'plane'
+  | 'pipe';
+export type CadFormDisplayMode = 'smooth' | 'box' | 'smoothBox';
+export type CadFormSelectionMode = 'face' | 'edge' | 'vertex';
+export type CadFormConvertTarget = 'solid' | 'surface';
+
+/**
+ * One edit-form operation (parity §6). Operations replay in order on
+ * the primitive control net; reopening the feature appends more.
+ */
+export type CadFormOperation =
+  | {
+      op: 'edit';
+      selection: number[];
+      selectionMode?: CadFormSelectionMode | undefined;
+      translation?: [number, number, number] | undefined;
+      rotationAxis?: CadAxis | undefined;
+      rotationAngle?: number | undefined;
+      scale?: [number, number, number] | undefined;
+      /** Soft-modification falloff radius (mm); 0 = hard selection. */
+      falloffRadius?: number | undefined;
+    }
+  | { op: 'insertEdge'; edge: [number, number] }
+  | { op: 'insertPoint'; face: number; u?: number | undefined; v?: number | undefined }
+  | { op: 'subdivide'; faces?: number[] | undefined }
+  | { op: 'bridge'; a: number[]; b: number[] }
+  | { op: 'fillHole'; loop?: number[] | undefined }
+  | { op: 'crease'; edges: Array<[number, number]>; creased?: boolean | undefined }
+  | { op: 'weld'; vertices: number[] }
+  | { op: 'mergeEdges'; a: [number, number]; b: [number, number] }
+  | {
+      op: 'symmetry';
+      plane?: 'XY' | 'XZ' | 'YZ' | undefined;
+      offset?: number | undefined;
+      clear?: boolean | undefined;
+    }
+  | { op: 'circularSymmetry'; axis?: CadAxis | undefined; count: number }
+  | {
+      op: 'thicken';
+      thickness: number;
+      direction?: 'inside' | 'outside' | 'both' | undefined;
+    }
+  | {
+      op: 'pull';
+      referencePoints: Array<[number, number, number]>;
+      strength?: number | undefined;
+    }
+  | { op: 'convert'; target: CadFormConvertTarget };
+
+/**
+ * Form body (T-spline sculpting, parity §6): primitive control net
+ * plus replayed edit operations. `sourceFace` seeds the net from the
+ * current body's top/bottom face instead of the primitive (B-rep →
+ * form). Finish-form conversion is the `convert` operation / the
+ * kernel solid-vs-surface result.
+ */
+export interface CadFormFeature extends CadSolidFeatureBase {
+  kind: 'form';
+  primitive: CadFormPrimitive;
+  size: [number, number, number];
+  origin?: [number, number, number] | undefined;
+  segments?: [number, number] | undefined;
+  sourceFace?: 'top' | 'bottom' | undefined;
+  displayMode?: CadFormDisplayMode | undefined;
+  selectionMode?: CadFormSelectionMode | undefined;
+  operations?: CadFormOperation[] | undefined;
   operation: CadBooleanOperation;
 }
 
@@ -775,6 +954,8 @@ export type CadSolidFeature =
   | CadPatternFeature
   | CadScaleFeature
   | CadMoveFeature
+  | CadCombineFeature
+  | CadAlignFeature
   | CadSweepFeature
   | CadLoftFeature
   | CadCoilFeature
@@ -786,7 +967,15 @@ export type CadSolidFeature =
   | CadSurfaceExtrudeFeature
   | CadSurfaceRevolveFeature
   | CadSurfaceLoftFeature
+  | CadSurfaceSweepFeature
   | CadPatchFeature
+  | CadRuledSurfaceFeature
+  | CadTrimSurfaceFeature
+  | CadExtendSurfaceFeature
+  | CadSurfaceFilletFeature
+  | CadSurfaceChamferFeature
+  | CadSplitSurfaceFeature
+  | CadFormFeature
   | CadOffsetSurfaceFeature
   | CadReverseNormalFeature
   | CadStitchFeature

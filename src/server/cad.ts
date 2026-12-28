@@ -2601,3 +2601,11 @@ export const cadRouter = t.router({
       ),
   }),
 });
+import { cadModifyRouter } from './cad-modify';
+import { cadSurfaceRouter } from './cad-surface';
+import { cadFormRouter } from './cad-form';
+  modify: cadModifyRouter,
+  /** Surface depth (§5): catalogue, resolution, continuity analysis. */
+  surface: cadSurfaceRouter,
+  /** Form sculpting (§6): catalogue, resolution, analysis. */
+  form: cadFormRouter,

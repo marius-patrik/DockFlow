@@ -699,7 +699,11 @@ XY/XZ/YZ, planar-face, construction-plane and tangent-cylinder
 hosts with orientation, lifecycle/visibility/auto-hide, entity
 roles excluded from profiles, sketch points, stroke-font text
 straight/on-path/exploded, project + mesh-section intersect,
-DXF/SVG curve import into the active sketch), hole/thread depth, fillet/chamfer dress-up depth (variable/chord/face/full-round/setback, chamfer modes, tangent chains) and patterns/mirror depth (face/arbitrary mirror, rectangular extent, path pattern, target/compute types, nested) — 528/718 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
+DXF/SVG curve import into the active sketch), hole/thread depth, fillet/chamfer dress-up depth (variable/chord/face/full-round/setback, chamfer modes, tangent chains) and patterns/mirror depth (face/arbitrary mirror, rectangular extent, path pattern, target/compute types, nested) and draft/combine/move/align depth (pull axis/parting/split-face draft, combine keep-tool, point-to-point move, face/centre align) and form/T-spline
+sculpting depth (primitive control nets, edit triad + soft
+falloff, insert/subdivide/bridge/fill/crease/weld, mirror +
+circular symmetry, thicken, finish-form solid/surface,
+star/T-junction/self-intersection analysis) — 553/718 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
 
 ### 5.16 3D Model (Blender parity) — slices 1–28 live, 29–34 built
 Slice 34 (§16 video sequencer core, stacked on 33):

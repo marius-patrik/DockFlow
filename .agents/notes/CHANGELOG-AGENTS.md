@@ -5767,3 +5767,29 @@ Older entries: `docs/maintenance-log-archive.md`.
   + MCP checks. Compound parity boxes stay unchecked (715 open),
   §20 annotated. No OS hotkey capture/tablet hardware events yet
   — model, resolution and field maths are real over scene data.
+- 2026-12-27: CAD parity slice 31 draft/combine/move/align depth
+  (§4, off main tip 416524ff since dev lags 105 commits): draft pull
+  axis/flip + parting plane + split-face both-ways (halve, opposite
+  drafts, fuse), combine join/cut/intersect vs primitive tool with
+  keepTool compound, move point-to-point + rotation point, align
+  bbox min/max/centre onto target; `cad.modify.catalogue/
+  resolveDraft/resolveMove/resolveAlign/resolveCombine` (auto-MCP),
+  Draft & modify sidebar section EN/CS/SK, pure
+  `src/lib/cad/modify.ts`. Unit 5/5 new + i18n parity, cad-smoke
+  analytic volumes. 5 parity boxes flipped (533 checked / 185 open
+  of 718).
+- 2026-12-28: CAD parity slice 33 form / T-spline sculpting (§6,
+  stacked on slice 32 surface depth): `form` timeline feature
+  (primitive control nets box/cylinder/sphere/torus/quadball/plane/
+  pipe, sourceFace B-rep seed, replayed operations edit/insertEdge/
+  insertPoint/subdivide/bridge/fillHole/crease/weld/mergeEdges/
+  symmetry/circularSymmetry/thicken/pull/convert), pure engine
+  `src/lib/cad/form.ts` (Catmull-Clark smooth surface, star-point/
+  T-junction/self-intersection analysis), kernel net sewing +
+  finish-form solid/surface, `cad.form.catalogue/resolve/primitive/
+  analyze/interpolate` auto-MCP (verified in tool registry), Form
+  sidebar section EN/CS/SK. Unit 7/7 new + i18n parity; cad-smoke
+  form checks added but kernel smoke skipped on desktop (no OCCT
+  venv), kernel net logic stub-verified against the TS engine.
+  20 parity boxes flipped (553 checked / 165 open of 718); pull-to-
+  scan-mesh and viewport display modes stay open.
