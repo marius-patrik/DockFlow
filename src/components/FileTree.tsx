@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { ClipboardPaste, Copy, FilePlus2, Music2, Scissors, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -6,128 +6,53 @@ import { useTranslation } from 'react-i18next';
 import { ChevronRight, FolderPlus, Search, SquarePen } from '@/components/AnimatedIcon';
 import { isUnauthorized, PanelEmpty, PanelError, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import { type DensityVariant, WorkspaceSearchResults } from '@/components/WorkspaceSearch';
 import { useSession } from '@/lib/auth-client';
 import {
-  blobToDataUrl,
   getFileClipboard,
   setFileClipboard,
   useFileClipboard,
   writeClipboardText,
 } from '@/lib/clipboard';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
-import { FileTypeIcon, FolderTypeIcon } from '@/lib/file-icons';
-import { openPanel } from '@/lib/layout';
-import { isMusicAudioPath, requestMusicPlayback } from '@/lib/music-shell';
+import { FileTypeIcon } from '@/lib/file-icons';
+import { isMusicAudioPath } from '@/lib/music-shell';
 import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
 import { suggestFileName, suggestFolderName } from '@/lib/smart-defaults/suggest-file-name';
 import type { ToolbarAction } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPC } from '@/lib/trpc';
-import { compactFolderChild } from '@/lib/workbench-options/compact-folder-chain';
 import { incrementalName } from '@/lib/workbench-options/incremental-name';
 import { keyboardNavMatch } from '@/lib/workbench-options/keyboard-nav-match';
 import { isExcludedPath, parseFilesExclude } from '@/lib/workbench-options/match-files-exclude';
-import { type NestedEntry, nestFileEntries } from '@/lib/workbench-options/nest-file-entries';
-import {
-  type FileNestingPattern,
-  parseFileNestingPatterns,
-} from '@/lib/workbench-options/parse-file-nesting-patterns';
+import type { NestedEntry } from '@/lib/workbench-options/nest-file-entries';
+import { parseFileNestingPatterns } from '@/lib/workbench-options/parse-file-nesting-patterns';
 import { resolveIncrementalNaming } from '@/lib/workbench-options/resolve-incremental-naming';
 import { resolveListKeyboardNavigation } from '@/lib/workbench-options/resolve-list-keyboard-navigation';
-import {
-  resolveTreeExpandMode,
-  type TreeExpandMode,
-} from '@/lib/workbench-options/resolve-tree-expand-mode';
+import { resolveTreeExpandMode } from '@/lib/workbench-options/resolve-tree-expand-mode';
 import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';
 import {
   resolveExplorerSortOrder,
   sortExplorerEntries,
 } from '@/lib/workbench-options/sort-explorer-entries';
 import { useActiveFilePath, useAppStore } from '@/store/app-store';
-
-/** Git decoration letter → dedicated theme var (§29 batch 3). */
-const GIT_DECORATION_COLORS: Record<string, string> = {
-  M: 'var(--git-decoration-modified-foreground)',
-  R: 'var(--git-decoration-modified-foreground)',
-  T: 'var(--git-decoration-modified-foreground)',
-  A: 'var(--git-decoration-added-foreground)',
-  D: 'var(--git-decoration-deleted-foreground)',
-  U: 'var(--git-decoration-untracked-foreground)',
-  C: 'var(--git-decoration-conflicting-foreground)',
-  '!': 'var(--git-decoration-ignored-foreground)',
-};
-
-let fileTreeActions: { newFile: () => void; newFolder: () => void; refresh: () => void } | null =
-  null;
-
-/** Actions of the mounted full Files tree, for toolbar contributions. */
-export function getFileTreeActions() {
-  return fileTreeActions;
-}
-
-interface FileEntry {
-  name: string;
-  path: string;
-  type: 'file' | 'directory';
-  symlink?: boolean;
-  size: number;
-  modifiedAt: string;
-}
-
-type DialogState =
-  | { kind: 'create-file' | 'create-folder'; parentPath: string }
-  | { kind: 'rename' | 'delete'; entry: FileEntry }
-  | { kind: 'move'; from: string; to: string }
-  | null;
-
-/** Drag-and-drop move wiring shared by every tree row. */
-interface TreeDragAndDrop {
-  dropTargetPath: string | null;
-  onDragStartEntry: (event: React.DragEvent, entry: FileEntry) => void;
-  onDragOverFolder: (event: React.DragEvent, path: string) => void;
-  onDragLeaveFolder: (path: string) => void;
-  onDropOnFolder: (event: React.DragEvent, path: string) => void;
-}
-
-function parentOf(path: string): string {
-  const index = path.lastIndexOf('/');
-  return index === -1 ? '' : path.slice(0, index);
-}
-
-function joinPath(parent: string, name: string): string {
-  return parent ? `${parent}/${name}` : name;
-}
-
-/** Indent-guide background for a tree row; colour/width/offset are
- * --tree-guide-* theme vars, visibility is the workbench setting. */
-function treeGuideStyle(
-  depth: number,
-  treeIndent: number,
-  guides: 'none' | 'always' | 'onHover',
-): React.CSSProperties {
-  if (guides === 'none' || depth === 0) return {};
-  return {
-    backgroundImage: `repeating-linear-gradient(to right, transparent 0, transparent calc(${treeIndent}px - var(--tree-guide-width)), var(--tree-guide-color) calc(${treeIndent}px - var(--tree-guide-width)), var(--tree-guide-color) ${treeIndent}px)`,
-    backgroundSize: `${depth * treeIndent}px 100%`,
-    backgroundRepeat: 'no-repeat',
-    backgroundPosition: 'var(--tree-guide-offset) 0',
-  };
-}
+import { FileTreeDialog } from './FileTreeDialog';
+import { useFileTreeMutations } from './FileTreeMutations';
+import { DirectoryNode, NestedFileNode } from './FileTreeNodes';
+import {
+  type DialogState,
+  type FileEntry,
+  GIT_DECORATION_COLORS,
+  groupNestedEntries,
+  joinPath,
+  parentOf,
+  type TreeDragAndDrop,
+  treeGuideStyle,
+} from './FileTreeShared';
 
 /**
  * Unified file tree: ONE component behind the Files tab
@@ -251,123 +176,16 @@ export function FileTree({
     // revealNonce re-runs the scroll when the same file is revealed again.
   }, [autoReveal, selectedFile, revealPath, revealNonce]);
 
-  const invalidate = async () => {
-    await queryClient.invalidateQueries(trpc.files.list.queryFilter());
-    await queryClient.invalidateQueries(trpc.git.status.queryFilter());
-  };
-  const onMutationError = (error: { message: string }) =>
-    toast.add({ title: 'File operation failed', description: error.message });
-
-  const create = useMutation(
-    trpc.files.create.mutationOptions({
-      onSuccess: async (_data, variables) => {
-        setDialog(null);
-        await invalidate();
-        if (variables.type === 'file') openFile(variables.path);
-      },
-      onError: onMutationError,
-    }),
-  );
-  const rename = useMutation(
-    trpc.files.rename.mutationOptions({
-      onSuccess: async () => {
-        setDialog(null);
-        await invalidate();
-      },
-      onError: onMutationError,
-    }),
-  );
-  const remove = useMutation(
-    trpc.files.delete.mutationOptions({
-      onSuccess: async () => {
-        setDialog(null);
-        await invalidate();
-      },
-      onError: onMutationError,
-    }),
-  );
-
-  const copyFile = useMutation(trpc.files.copy.mutationOptions({ onError: onMutationError }));
-  // Slice 22: Explorer open-with / send-to Music. importFromHost is
-  // host-access gated server-side; playback requests queue until the
-  // Music panel mounts.
-  const importMusic = useMutation(trpc.music.importFromHost.mutationOptions());
-  const sendToMusic = async (entry: FileEntry, play: boolean) => {
-    try {
-      const result = await importMusic.mutateAsync({ path: entry.path });
-      await queryClient.invalidateQueries({ queryKey: trpc.music.library.queryKey() });
-      toast.add({ type: 'success', title: t('music.shellAddedToLibrary') });
-      if (play) {
-        openPanel('music');
-        requestMusicPlayback({ trackIds: result.trackIds, label: entry.name });
-      }
-    } catch (error) {
-      toast.add({
-        type: 'error',
-        title: t('music.shellImportFailed'),
-        description: error instanceof Error ? error.message : undefined,
-      });
-    }
-  };
-  const uploadFile = useMutation(trpc.files.upload.mutationOptions({ onError: onMutationError }));
-
-  /** Paste internal file clipboard into a directory (unique-ified names). */
-  const pasteFilesInto = async (targetDir: string) => {
-    const clipboard = getFileClipboard();
-    if (!clipboard) return;
-    for (const source of clipboard.paths) {
-      const name = source.split('/').pop() ?? source;
-      const dot = name.lastIndexOf('.');
-      const stem = dot > 0 ? name.slice(0, dot) : name;
-      const ext = dot > 0 ? name.slice(dot) : '';
-      let destination = joinPath(targetDir, name);
-      if (destination === source) destination = joinPath(targetDir, `${stem} copy${ext}`);
-      try {
-        if (clipboard.mode === 'cut') {
-          await rename.mutateAsync({ from: source, to: destination });
-        } else {
-          await copyFile.mutateAsync({ from: source, to: destination });
-        }
-      } catch {
-        // Conflict etc. already toasted; try a numbered copy name once.
-        try {
-          const retry = joinPath(targetDir, `${stem} copy${ext}`);
-          if (clipboard.mode === 'cut') {
-            await rename.mutateAsync({ from: source, to: retry });
-          } else {
-            await copyFile.mutateAsync({ from: source, to: retry });
-          }
-        } catch {
-          // Give up on this entry.
-        }
-      }
-    }
-    if (clipboard.mode === 'cut') setFileClipboard(null);
-    await invalidate();
-  };
-
-  /** Paste OS files/images into the project root (or selected folder). */
-  const pasteOsFiles = async (files: File[]) => {
-    for (const file of files) {
-      if (file.size > 10 * 1024 * 1024) {
-        toast.add({ title: `${file.name} is too large`, description: 'Paste is capped at 10 MB.' });
-        continue;
-      }
-      const dataUrl = await blobToDataUrl(file).catch(() => null);
-      if (!dataUrl) continue;
-      const name = file.name || `pasted-${Date.now()}.png`;
-      try {
-        await uploadFile.mutateAsync({
-          path: name,
-          dataBase64: dataUrl.split(',')[1] ?? '',
-        });
-        toast.add({ title: `Pasted ${name}` });
-      } catch {
-        // Already toasted.
-      }
-    }
-    await invalidate();
-  };
+  const {
+    invalidate,
+    create,
+    rename,
+    remove,
+    importMusic,
+    sendToMusic,
+    pasteFilesInto,
+    pasteOsFiles,
+  } = useFileTreeMutations({ setDialog, openFile });
 
   const root = useQuery({
     ...trpc.files.list.queryOptions({}),
@@ -864,323 +682,14 @@ export function FileTree({
           )}
         </div>
       </ScrollArea>
-
-      <Dialog open={dialog !== null} onOpenChange={(open) => !open && setDialog(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
-              {dialog?.kind === 'create-file'
-                ? 'New file'
-                : dialog?.kind === 'create-folder'
-                  ? 'New folder'
-                  : dialog?.kind === 'rename'
-                    ? 'Rename'
-                    : dialog?.kind === 'move'
-                      ? 'Move'
-                      : 'Delete'}
-            </DialogTitle>
-            <DialogDescription>
-              {dialog?.kind === 'delete'
-                ? `Delete ${dialog.entry.path}${dialog.entry.type === 'directory' ? ' and everything inside it' : ''}? This cannot be undone.`
-                : dialog?.kind === 'move'
-                  ? `Move ${dialog.from} to ${dialog.to}?`
-                  : dialog?.kind === 'rename'
-                    ? `Rename ${dialog.entry.path}`
-                    : `Created in ${dialog && 'parentPath' in dialog ? dialog.parentPath || 'project root' : 'project root'}`}
-            </DialogDescription>
-          </DialogHeader>
-          {dialog && dialog.kind !== 'delete' && dialog.kind !== 'move' ? (
-            <div className="grid gap-1.5">
-              <Label htmlFor="file-dialog-name">Name</Label>
-              <Input
-                id="file-dialog-name"
-                value={dialogValue}
-                onChange={(event) => setDialogValue(event.target.value)}
-                onFocus={(event) => {
-                  // Select the stem so typing replaces the suggestion
-                  // but keeps its extension.
-                  const dot = dialogValue.lastIndexOf('.');
-                  event.target.setSelectionRange(0, dot > 0 ? dot : dialogValue.length);
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter') submitDialog();
-                }}
-                autoFocus
-              />
-              {dialog.kind === 'create-file' || dialog.kind === 'create-folder' ? (
-                <p className="text-xs text-muted-foreground">{t('smartDefaultHint')}</p>
-              ) : null}
-            </div>
-          ) : null}
-          <DialogFooter>
-            <Button variant="ghost" onClick={() => setDialog(null)}>
-              Cancel
-            </Button>
-            <Button
-              variant={dialog?.kind === 'delete' ? 'destructive' : 'default'}
-              onClick={submitDialog}
-              disabled={
-                create.isPending ||
-                rename.isPending ||
-                remove.isPending ||
-                (dialog?.kind !== 'delete' && dialog?.kind !== 'move' && !dialogValue.trim())
-              }
-            >
-              {dialog?.kind === 'delete'
-                ? 'Delete'
-                : dialog?.kind === 'move'
-                  ? 'Move'
-                  : dialog?.kind === 'rename'
-                    ? 'Rename'
-                    : 'Create'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </div>
-  );
-}
-
-function DirectoryNode({
-  entry,
-  depth,
-  compact,
-  renderEntry,
-  onFocusEntry,
-  sortOrder,
-  treeIndent,
-  treeGuides,
-  autoRevealPath,
-  decorationForPath,
-  excludePatterns,
-  compactFolders,
-  nestingPatterns,
-  dragAndDrop,
-  expandMode,
-  horizontalScrolling,
-  labelPrefix,
-}: {
-  entry: FileEntry;
-  depth: number;
-  compact: boolean;
-  renderEntry: (
-    entry: FileEntry,
-    depth: number,
-    nested?: NestedEntry<FileEntry>[],
-  ) => React.ReactNode;
-  onFocusEntry: (entry: FileEntry) => void;
-  sortOrder: ReturnType<typeof resolveExplorerSortOrder>;
-  treeIndent: number;
-  treeGuides: 'none' | 'always' | 'onHover';
-  autoRevealPath: string | null;
-  decorationForPath?: ((path: string) => string | undefined) | undefined;
-  excludePatterns: readonly string[];
-  compactFolders: boolean;
-  nestingPatterns: readonly FileNestingPattern[] | null;
-  dragAndDrop: TreeDragAndDrop;
-  expandMode: TreeExpandMode;
-  horizontalScrolling: boolean;
-  /** explorer.compactFolders: joined names of the chain above this row. */
-  labelPrefix?: string | undefined;
-}) {
-  const trpc = useTRPC();
-  const [open, setOpen] = useState(false);
-  // explorer.autoReveal: expand ancestors of the active file.
-  useEffect(() => {
-    if (autoRevealPath?.startsWith(`${entry.path}/`)) setOpen(true);
-  }, [autoRevealPath, entry.path]);
-  const children = useQuery({
-    ...trpc.files.list.queryOptions({ path: entry.path }),
-    // Compact folders must read the chain before the row can render.
-    enabled: open || compactFolders,
-  });
-  const visibleChildren = (children.data?.entries ?? []).filter(
-    (child) => !isExcludedPath(child.path, excludePatterns),
-  );
-
-  // explorer.compactFolders: a lone child folder joins this row's label
-  // (a/b/c) and the deepest folder owns the row, its children and drops.
-  if (compactFolders && children.data) {
-    const only = compactFolderChild(visibleChildren);
-    if (only) {
-      return (
-        <DirectoryNode
-          entry={only}
-          depth={depth}
-          compact={compact}
-          renderEntry={renderEntry}
-          onFocusEntry={onFocusEntry}
-          sortOrder={sortOrder}
-          treeIndent={treeIndent}
-          treeGuides={treeGuides}
-          autoRevealPath={autoRevealPath}
-          decorationForPath={decorationForPath}
-          excludePatterns={excludePatterns}
-          compactFolders={compactFolders}
-          nestingPatterns={nestingPatterns}
-          dragAndDrop={dragAndDrop}
-          expandMode={expandMode}
-          horizontalScrolling={horizontalScrolling}
-          labelPrefix={labelPrefix ? `${labelPrefix}/${entry.name}` : entry.name}
-        />
-      );
-    }
-  }
-
-  const label = labelPrefix ? `${labelPrefix}/${entry.name}` : entry.name;
-  const decoration = decorationForPath?.(entry.path);
-  const isDropTarget = dragAndDrop.dropTargetPath === entry.path;
-  const doubleClickExpand = expandMode === 'doubleClick';
-
-  const row = (
-    <button
-      type="button"
-      data-explorer-path={entry.path}
-      data-explorer-name={entry.name}
-      {...ctxAttrs('folder', { path: entry.path, name: entry.name, label })}
-      data-tree-row
-      data-compact={compact || undefined}
-      draggable
-      onDragStart={(event) => dragAndDrop.onDragStartEntry(event, entry)}
-      onDragOver={(event) => dragAndDrop.onDragOverFolder(event, entry.path)}
-      onDragLeave={() => dragAndDrop.onDragLeaveFolder(entry.path)}
-      onDrop={(event) => dragAndDrop.onDropOnFolder(event, entry.path)}
-      onClick={() => onFocusEntry(entry)}
-      onDoubleClick={doubleClickExpand ? () => setOpen((value) => !value) : undefined}
-      aria-expanded={open}
-      aria-label={label}
-      data-compact-folder={labelPrefix ? '' : undefined}
-      className={cn(
-        'flex w-full min-w-0 items-center text-left hover:bg-accent',
-        isDropTarget && 'bg-accent text-accent-foreground outline outline-1 outline-ring',
-      )}
-      style={{
-        paddingLeft: `${depth * treeIndent + 8}px`,
-        ...treeGuideStyle(depth, treeIndent, treeGuides),
-      }}
-    >
-      {/* Twistie always toggles on single click, even in doubleClick mode. */}
-      <span
-        aria-hidden
-        onClick={
-          doubleClickExpand
-            ? (event) => {
-                event.stopPropagation();
-                setOpen((value) => !value);
-              }
-            : undefined
-        }
-        onDoubleClick={doubleClickExpand ? (event) => event.stopPropagation() : undefined}
-        className="shrink-0"
-      >
-        <ChevronRight
-          className={cn('size-3.5 shrink-0 transition-transform', open && 'rotate-90')}
-        />
-      </span>
-      <FolderTypeIcon name={entry.name} open={open} />
-      <span className={horizontalScrolling ? 'whitespace-nowrap' : 'min-w-0 truncate'}>
-        {label}
-      </span>
-      {entry.symlink ? (
-        <span
-          role="img"
-          className="ml-auto shrink-0 text-mini text-muted-foreground"
-          aria-label="Symbolic link"
-        >
-          ↗
-        </span>
-      ) : null}
-      {decoration ? (
-        <span
-          className="ml-auto shrink-0 font-mono text-mini"
-          style={{ color: GIT_DECORATION_COLORS[decoration] }}
-        >
-          {decoration}
-        </span>
-      ) : null}
-    </button>
-  );
-  const content = children.isPending ? (
-    <Skeleton className="mx-2 my-1 h-4 w-1/2" />
-  ) : children.isError ? (
-    <p className="px-2 py-1 text-xs text-destructive">{children.error.message}</p>
-  ) : visibleChildren.length === 0 ? (
-    <p
-      className="py-1 text-xs text-muted-foreground"
-      style={{ paddingLeft: `${depth * treeIndent + 36}px` }}
-    >
-      empty
-    </p>
-  ) : (
-    groupNestedEntries(sortExplorerEntries(visibleChildren, sortOrder), nestingPatterns).map(
-      ({ entry: child, nested }) => renderEntry(child, depth + 1, nested),
-    )
-  );
-
-  if (doubleClickExpand) {
-    return (
-      <div className="min-w-0">
-        {row}
-        {open ? content : null}
-      </div>
-    );
-  }
-  return (
-    <Collapsible open={open} onOpenChange={setOpen} className="min-w-0">
-      <CollapsibleTrigger render={row} />
-      <CollapsibleContent className="min-w-0">{content}</CollapsibleContent>
-    </Collapsible>
-  );
-}
-
-/** Group sorted siblings under nesting parents when file nesting is on. */
-function groupNestedEntries(
-  entries: FileEntry[],
-  nestingPatterns: readonly FileNestingPattern[] | null,
-): NestedEntry<FileEntry>[] {
-  return nestingPatterns
-    ? nestFileEntries(entries, nestingPatterns)
-    : entries.map((entry) => ({ entry, nested: [] }));
-}
-
-function nestedContainsPath(nested: NestedEntry<FileEntry>[], path: string): boolean {
-  return nested.some((node) => node.entry.path === path || nestedContainsPath(node.nested, path));
-}
-
-/**
- * explorer.fileNesting: a parent file row with collapsible nested
- * children. Clicking the row opens the file and toggles the children;
- * auto-reveal expands a parent hiding the active file.
- */
-function NestedFileNode({
-  nested,
-  depth,
-  renderEntry,
-  autoRevealPath,
-  defaultOpen,
-  initialOpen = false,
-  children,
-}: {
-  nested: NestedEntry<FileEntry>[];
-  depth: number;
-  renderEntry: (
-    entry: FileEntry,
-    depth: number,
-    nested?: NestedEntry<FileEntry>[],
-  ) => React.ReactNode;
-  autoRevealPath: string | null;
-  defaultOpen?: boolean;
-  initialOpen?: boolean;
-  children: (open: boolean, toggle: () => void) => React.ReactNode;
-}) {
-  const [open, setOpen] = useState(initialOpen || (defaultOpen ?? false));
-  useEffect(() => {
-    if (autoRevealPath && nestedContainsPath(nested, autoRevealPath)) setOpen(true);
-  }, [autoRevealPath, nested]);
-  return (
-    <div className="min-w-0">
-      {children(open, () => setOpen((value) => !value))}
-      {open ? nested.map((node) => renderEntry(node.entry, depth + 1, node.nested)) : null}
+      <FileTreeDialog
+        dialog={dialog}
+        dialogValue={dialogValue}
+        setDialog={setDialog}
+        setDialogValue={setDialogValue}
+        submitDialog={submitDialog}
+        pending={create.isPending || rename.isPending || remove.isPending}
+      />
     </div>
   );
 }
