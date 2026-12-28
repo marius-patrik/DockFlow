@@ -106,5 +106,3 @@ export function ShortcutSheetDialog({
     </Dialog>
   );
 }
-import { ShortcutChips } from '@/components/ShortcutChips';
-<ShortcutChips label={entry.bindingLabel} />;
