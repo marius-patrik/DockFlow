@@ -1,5 +1,5 @@
 /** Video panel snapshot, display/audio and control actions (split from ../VideoPanel.tsx). */
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect } from 'react';
 import { toast } from '@/components/ui/toast';
 import { buildVideoToolbarContributions } from '@/components/video/build-video-toolbar-contributions';
 import type {
