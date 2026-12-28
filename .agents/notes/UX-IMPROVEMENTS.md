@@ -101,8 +101,6 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   note, Help-centre tour link, dismiss-forever per surface in
   localStorage; EN/CS/SK copy; seen-state logic unit-tested 5/5.
   Headless screenshot pending.)
-- [ ] **P1** First-use coach marks for omnibar, context menus, global
-  open with a one-line purpose + link to help.
 - [x] **P1** First-use coach marks for omnibar, context menus, global
   toolbar, pinned placement — one at a time, dismiss forever, respect
   reduced motion. (Phase 17, docs/plans/ux-phase17.md: marks anchor
@@ -155,8 +153,6 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   suggestions/submit and command palette; CS/SK headline terms included;
   unit tests 8/8 against the shipped schema. Deep links, changed dot and
   per-setting reset predate this phase. Headless screenshot pending.)
-- [ ] **P2** Feature discovery rotation: subtle "did you know" in empty
-  states, capped frequency, never modal.
 
 ## 3. States: empty / loading / error / success / offline
 
@@ -924,15 +920,11 @@ Boxes flip only with verification evidence named in the same change.
   attribute (blank + duplicate name explained) and CAD add-in
   manifest (visible label, blank + server parse errors on the
   field); wiring pins in form-adoption tests.)
-- [ ] **P1** Progressive disclosure: advanced surfaces (shell-layout edit,
-  reduced motion.
-- [ ] **P1** Settings discoverability: every setting searchable by synonym
   surfaces; version + build visible in About/status.
   pins in form-adoption tests. Phase 47,
   docs/plans/ux-phase47.md: adoption wave 5 — Database add column
   and rename column (visible labels, blank explained) and Music
   smart playlist (visible label, blank explained); wiring pins.)
-- [ ] **P2** Window title/favicon reflect active panel + dirty state.
   wiring pins in form-adoption tests, fused test file split.
   Phase 53, docs/plans/ux-phase53.md: adoption wave 11 — GitHub
   create/edit team (visible label, blank explained, Enter submits)
