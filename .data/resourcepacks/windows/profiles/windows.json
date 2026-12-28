@@ -2,13 +2,5 @@
   "id": "windows",
   "label": "Windows 11",
   "description": "Taskbar at the bottom, window controls on the right.",
-  "stack": [
-    "layout",
-    "color",
-    "ui-icons",
-    "file-icons",
-    "context-menu",
-    "keybindings",
-    "video"
-  ]
+  "stack": ["layout", "color", "ui-icons", "file-icons", "context-menu", "keybindings", "video"]
 }

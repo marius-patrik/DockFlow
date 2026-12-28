@@ -35,7 +35,9 @@ const viewport = z.object({
 
 export const kicadSchematicCanvasRouter = t.router({
   pan: protectedProcedure
-    .input(z.object({ view, dxPx: z.number().min(-1e6).max(1e6), dyPx: z.number().min(-1e6).max(1e6) }))
+    .input(
+      z.object({ view, dxPx: z.number().min(-1e6).max(1e6), dyPx: z.number().min(-1e6).max(1e6) }),
+    )
     .query(({ input }) => ({ view: panView(input.view, input.dxPx, input.dyPx) })),
   zoomAt: protectedProcedure
     .input(z.object({ view, anchorPx: point, factor: z.number().min(0.001).max(1000) }))
@@ -88,12 +90,10 @@ export const kicadSchematicCanvasRouter = t.router({
         grid: visibleGrid(input.view, input.viewport, spacingMm),
       };
     }),
-  rulers: protectedProcedure
-    .input(z.object({ view, viewport }))
-    .query(({ input }) => ({
-      x: rulerTicks(input.view, input.viewport, 'x'),
-      y: rulerTicks(input.view, input.viewport, 'y'),
-    })),
+  rulers: protectedProcedure.input(z.object({ view, viewport })).query(({ input }) => ({
+    x: rulerTicks(input.view, input.viewport, 'x'),
+    y: rulerTicks(input.view, input.viewport, 'y'),
+  })),
   cursor: protectedProcedure
     .input(
       z.object({

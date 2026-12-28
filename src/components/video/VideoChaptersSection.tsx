@@ -53,10 +53,7 @@ export function VideoChaptersSection() {
   const [position, setPosition] = useState('800');
   const [markers, setMarkers] = useState<SkipMarker[]>([]);
   const [markerLabel, setMarkerLabel] = useState('');
-  const normalized = useMemo(
-    () => normalizeChapters(SAMPLE_CHAPTERS, SAMPLE_DURATION),
-    [],
-  );
+  const normalized = useMemo(() => normalizeChapters(SAMPLE_CHAPTERS, SAMPLE_DURATION), []);
   const positionSec = Math.min(SAMPLE_DURATION, Math.max(0, Number(position) || 0));
   const navigation = chapterNavigation(normalized.chapters, positionSec);
   const scenes = useMemo(
@@ -110,9 +107,7 @@ export function VideoChaptersSection() {
           title: navigation.current?.title ?? '—',
           remaining: formatChapterTime(navigation.remainingInChapterSec),
           next:
-            navigation.nextTargetSec != null
-              ? formatChapterTime(navigation.nextTargetSec)
-              : '—',
+            navigation.nextTargetSec != null ? formatChapterTime(navigation.nextTargetSec) : '—',
         })}
       </p>
       <div className="flex flex-col gap-1">
