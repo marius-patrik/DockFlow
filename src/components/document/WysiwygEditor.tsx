@@ -110,7 +110,6 @@ import {
 import { DocumentMailingsBar } from '@/components/document/DocumentMailingsBar';
 import { DocumentPictureBar, preparePictureNode } from '@/components/document/DocumentPictureBar';
 import { DocumentPrintBar } from '@/components/document/DocumentPrintBar';
-import { DocumentShortcutsBar } from '@/components/document/DocumentShortcutsBar';
 import {
   DocumentReferencesBar,
   type DocumentReferencesTab,
@@ -121,6 +120,7 @@ import {
   TRACK_CHANGES_KEY,
 } from '@/components/document/DocumentReviewBar';
 import { DocumentShapesBar } from '@/components/document/DocumentShapesBar';
+import { DocumentShortcutsBar } from '@/components/document/DocumentShortcutsBar';
 import { DocumentSmartArtBar } from '@/components/document/DocumentSmartArtBar';
 import {
   DocumentSymbolsBar,
@@ -145,9 +145,9 @@ import { runDocumentShortcut } from '@/components/document/document-shortcut-act
 import { DocumentDrawingNode } from '@/components/document/drawing-extension';
 import { EquationNode } from '@/components/document/equation-extension';
 import { FieldNode } from '@/components/document/field-extension';
-import { REFERENCE_NODES } from '@/components/document/references-extension';
 import { DocumentLink } from '@/components/document/link-extension';
 import { PictureImage } from '@/components/document/picture-extension';
+import { REFERENCE_NODES } from '@/components/document/references-extension';
 import { CommentMark, RevisionMark } from '@/components/document/review-extension';
 import { SectionBreakNode } from '@/components/document/section-break-extension';
 import { DocumentShapeNode } from '@/components/document/shape-extension';

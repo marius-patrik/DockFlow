@@ -1,4 +1,15 @@
-import { ChevronDown, ChevronUp, Clock, Copy, Disc3, ListMusic, Pencil, Play, Trash2, X } from 'lucide-react';
+import {
+  ChevronDown,
+  ChevronUp,
+  Clock,
+  Copy,
+  Disc3,
+  ListMusic,
+  Pencil,
+  Play,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -335,42 +346,48 @@ export function MusicPlaylistView({
       {tracks.length === 0 && (
         <p className="text-sm text-muted-foreground">{t('music.playlistEmpty')}</p>
       )}
-      {tracks.map((track, index) => (
-        <div
-          key={`${track.id}-${index}`}
-          draggable
-          onDragStart={() => setDragIndex(index)}
-          onDragOver={(event) => event.preventDefault()}
-          onDrop={() => {
-            if (dragIndex == null || dragIndex === index) return;
-            const ids = [...trackIds];
-            const [moved] = ids.splice(dragIndex, 1);
-            if (moved != null) ids.splice(index, 0, moved);
-            onSetTracks(ids);
-            setDragIndex(null);
-          }}
-          className="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-muted"
-        >
-          {track.artworkUrl ? (
-            <img src={track.artworkUrl} alt="" className="size-8 rounded" />
-          ) : (
-            <Disc3 className="size-8 shrink-0 text-muted-foreground" />
-          )}
-          <button type="button" className="min-w-0 flex-1 text-left" onClick={() => onPlay(index)}>
-            <span className="block truncate text-sm">{track.title}</span>
-            <span className="block truncate text-xs text-muted-foreground">
-              {track.artist} · {formatDuration(track.durationMs)}
-            </span>
-          </button>
-          <button
-            type="button"
-            aria-label={t('music.removeFromPlaylist')}
-            onClick={() => onSetTracks(trackIds.filter((_, i) => i !== index))}
+      <ul>
+        {tracks.map((track, index) => (
+          <li
+            key={`${track.id}-${tracks.slice(0, index).filter((q) => q.id === track.id).length}`}
+            draggable
+            onDragStart={() => setDragIndex(index)}
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={() => {
+              if (dragIndex == null || dragIndex === index) return;
+              const ids = [...trackIds];
+              const [moved] = ids.splice(dragIndex, 1);
+              if (moved != null) ids.splice(index, 0, moved);
+              onSetTracks(ids);
+              setDragIndex(null);
+            }}
+            className="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-muted"
           >
-            <X className="size-4" />
-          </button>
-        </div>
-      ))}
+            {track.artworkUrl ? (
+              <img src={track.artworkUrl} alt="" className="size-8 rounded" />
+            ) : (
+              <Disc3 className="size-8 shrink-0 text-muted-foreground" />
+            )}
+            <button
+              type="button"
+              className="min-w-0 flex-1 text-left"
+              onClick={() => onPlay(index)}
+            >
+              <span className="block truncate text-sm">{track.title}</span>
+              <span className="block truncate text-xs text-muted-foreground">
+                {track.artist} · {formatDuration(track.durationMs)}
+              </span>
+            </button>
+            <button
+              type="button"
+              aria-label={t('music.removeFromPlaylist')}
+              onClick={() => onSetTracks(trackIds.filter((_, i) => i !== index))}
+            >
+              <X className="size-4" />
+            </button>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

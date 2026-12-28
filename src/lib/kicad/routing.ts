@@ -334,7 +334,9 @@ export function shoveTracks(
       const shift = shiftAway([via.x, via.y], deficit);
       const from: Point = [via.x, via.y];
       const to: Point = [via.x + shift[0], via.y + shift[1]];
-      vias = vias.map((entry) => (entry.uuid === via.uuid ? { ...entry, x: to[0], y: to[1] } : entry));
+      vias = vias.map((entry) =>
+        entry.uuid === via.uuid ? { ...entry, x: to[0], y: to[1] } : entry,
+      );
       tracks = tracks.map((track) => ({
         ...track,
         start: samePoint(track.start, from) ? to : track.start,
@@ -443,7 +445,9 @@ export function placeVia(
         ? 0.25
         : (sizeOverride?.diameter ?? netClass?.viaDiameter ?? board.setup.viaSize),
     drill:
-      type === 'microvia' ? 0.1 : (sizeOverride?.drill ?? netClass?.viaDrill ?? board.setup.viaDrill),
+      type === 'microvia'
+        ? 0.1
+        : (sizeOverride?.drill ?? netClass?.viaDrill ?? board.setup.viaDrill),
     layers: span.layers,
     netId,
   };
@@ -532,9 +536,7 @@ export function optimizeRoutePoints(
   options: { optimize: boolean; removeRedundant: boolean },
 ): Point[] {
   if (points.length < 3 || (!options.optimize && !options.removeRedundant)) return points;
-  let result = points.filter(
-    (point, i) => i === 0 || !samePoint(point, points[i - 1] as Point),
-  );
+  let result = points.filter((point, i) => i === 0 || !samePoint(point, points[i - 1] as Point));
   if (options.removeRedundant) {
     result = result.filter((point, i) => {
       if (i === 0 || i === result.length - 1) return true;
@@ -947,9 +949,15 @@ export function tuneDiffPairSkew(
 } {
   const pair = diffPairs(board).find((entry) => entry.base === base);
   if (!pair)
-    return { board, ok: false, reason: `No diff pair ${base}`, skewBeforeMm: 0, skewAfterMm: 0, addedMm: 0 };
-  if (pair.skewMm < 1e-9)
-    return { board, ok: true, skewBeforeMm: 0, skewAfterMm: 0, addedMm: 0 };
+    return {
+      board,
+      ok: false,
+      reason: `No diff pair ${base}`,
+      skewBeforeMm: 0,
+      skewAfterMm: 0,
+      addedMm: 0,
+    };
+  if (pair.skewMm < 1e-9) return { board, ok: true, skewBeforeMm: 0, skewAfterMm: 0, addedMm: 0 };
   const shorterIsPositive = pair.positiveLengthMm < pair.negativeLengthMm;
   const shorterName = shorterIsPositive ? pair.positive : pair.negative;
   const target = Math.max(pair.positiveLengthMm, pair.negativeLengthMm);

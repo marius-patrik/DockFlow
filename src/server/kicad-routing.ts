@@ -196,9 +196,7 @@ export const kicadRoutingRouter = t.router({
     )
     .mutation(({ input }) => {
       const board = toBoard(input.board);
-      const snapped = input.points.map((point) =>
-        snapRoutePoint(board, point, input.snapToPads),
-      );
+      const snapped = input.points.map((point) => snapRoutePoint(board, point, input.snapToPads));
       return {
         points: optimizeRoutePoints(
           snapped.map((entry) => entry.point),

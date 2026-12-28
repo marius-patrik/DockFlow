@@ -52,6 +52,3 @@ describe('concentric radius (STYLING-ENGINE §G)', () => {
     expect(text).toContain('"--dock-button-radius":"0.75rem"');
   });
 });
-const json = (path: string) => JSON.parse(read(path));
-const vscode = json('.data/resourcepacks/vscode/themes/vscode.json');
-const macos = json('.data/resourcepacks/macos/themes/macos.json');

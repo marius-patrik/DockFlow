@@ -926,40 +926,77 @@ export function greasePencilMesh(
     ]);
     return vertices.length - 1;
   };
-  const groups: { strokes: BlenderGreasePencilStroke[]; opacity: number; tint?: [number, number, number] }[] = [];
+  const groups: {
+    strokes: BlenderGreasePencilStroke[];
+    opacity: number;
+    tint?: [number, number, number];
+  }[] = [];
   for (const layer of data.layers) {
     if (layer.hide || !layer.useInViewLayer) continue;
     const held = keyframeAt(layer, frame);
     if (held && !held.blank) groups.push({ strokes: held.strokes, opacity: layer.opacity });
     if (includeGhosts && data.onionSkinning.enabled && layer.onionSkinning) {
-      for (const key of layer.keyframes.filter((k) => k.frame < frame).slice(-data.onionSkinning.before))
-        groups.push({ strokes: key.strokes, opacity: data.onionSkinning.opacity, tint: data.onionSkinning.beforeColor });
-      for (const key of layer.keyframes.filter((k) => k.frame > frame).slice(0, data.onionSkinning.after))
-        groups.push({ strokes: key.strokes, opacity: data.onionSkinning.opacity, tint: data.onionSkinning.afterColor });
+      for (const key of layer.keyframes
+        .filter((k) => k.frame < frame)
+        .slice(-data.onionSkinning.before))
+        groups.push({
+          strokes: key.strokes,
+          opacity: data.onionSkinning.opacity,
+          tint: data.onionSkinning.beforeColor,
+        });
+      for (const key of layer.keyframes
+        .filter((k) => k.frame > frame)
+        .slice(0, data.onionSkinning.after))
+        groups.push({
+          strokes: key.strokes,
+          opacity: data.onionSkinning.opacity,
+          tint: data.onionSkinning.afterColor,
+        });
     }
   }
   for (const group of groups) {
     for (const stroke of group.strokes) {
       const material = materials.get(stroke.materialId);
-      const base = group.tint ?? (stroke.fill && material?.showFill
-        ? [material.fillColor[0], material.fillColor[1], material.fillColor[2]] as [number, number, number]
-        : material
-          ? [material.strokeColor[0], material.strokeColor[1], material.strokeColor[2]] as [number, number, number]
-          : [0, 0, 0] as [number, number, number]);
+      const base =
+        group.tint ??
+        (stroke.fill && material?.showFill
+          ? ([material.fillColor[0], material.fillColor[1], material.fillColor[2]] as [
+              number,
+              number,
+              number,
+            ])
+          : material
+            ? ([material.strokeColor[0], material.strokeColor[1], material.strokeColor[2]] as [
+                number,
+                number,
+                number,
+              ])
+            : ([0, 0, 0] as [number, number, number]));
       if (stroke.fill && stroke.points.length >= 3) {
         const centroid = stroke.points
-          .reduce<Vec3>((acc, p) => [acc[0] + p.position[0], acc[1] + p.position[1], acc[2] + p.position[2]], [0, 0, 0])
+          .reduce<Vec3>(
+            (acc, p) => [acc[0] + p.position[0], acc[1] + p.position[1], acc[2] + p.position[2]],
+            [0, 0, 0],
+          )
           .map((v) => v / stroke.points.length) as Vec3;
         const centre = push(centroid, base, group.opacity);
         const ring = stroke.points.map((p) => push(p.position, base, group.opacity * p.opacity));
-        ring.forEach((vertex, i) => faces.push([centre, vertex, ring[(i + 1) % ring.length] as number]));
+        ring.forEach((vertex, i) => {
+          faces.push([centre, vertex, ring[(i + 1) % ring.length] as number]);
+        });
         continue;
       }
       const pairs: [number, number][] = [];
       stroke.points.forEach((point, i) => {
-        const next = stroke.points[Math.min(i + 1, stroke.points.length - 1)] as BlenderGreasePencilPoint;
+        const next = stroke.points[
+          Math.min(i + 1, stroke.points.length - 1)
+        ] as BlenderGreasePencilPoint;
         const prev = stroke.points[Math.max(i - 1, 0)] as BlenderGreasePencilPoint;
-        const dir: Vec3 = [next.position[0] - prev.position[0], next.position[1] - prev.position[1], next.position[2] - prev.position[2]];
+        const dir: Vec3 = [
+          next.position[0] - prev.position[0],
+          next.position[1] - prev.position[1],
+          next.position[2] - prev.position[2],
+        ];
         const len = Math.hypot(...dir) || 1;
         // Perpendicular in the stroke plane; Z fallback for vertical runs.
         let perp: Vec3 = [-dir[1] / len, dir[0] / len, 0];
@@ -967,8 +1004,24 @@ export function greasePencilMesh(
         const w = Math.max(point.radius, 0.001);
         const opacity = group.opacity * point.opacity;
         pairs.push([
-          push([point.position[0] + perp[0] * w, point.position[1] + perp[1] * w, point.position[2] + perp[2] * w], base, opacity),
-          push([point.position[0] - perp[0] * w, point.position[1] - perp[1] * w, point.position[2] - perp[2] * w], base, opacity),
+          push(
+            [
+              point.position[0] + perp[0] * w,
+              point.position[1] + perp[1] * w,
+              point.position[2] + perp[2] * w,
+            ],
+            base,
+            opacity,
+          ),
+          push(
+            [
+              point.position[0] - perp[0] * w,
+              point.position[1] - perp[1] * w,
+              point.position[2] - perp[2] * w,
+            ],
+            base,
+            opacity,
+          ),
         ]);
       });
       for (let i = 0; i + 1 < pairs.length; i++) {
@@ -983,7 +1036,11 @@ export function greasePencilMesh(
       }
     }
   }
-  return { vertices, faces, sculpt: { mask: vertices.map(() => 0), faceSets: faces.map(() => 0), colors } };
+  return {
+    vertices,
+    faces,
+    sculpt: { mask: vertices.map(() => 0), faceSets: faces.map(() => 0), colors },
+  };
 }
 
 /** Pressure response for a brush curve. */

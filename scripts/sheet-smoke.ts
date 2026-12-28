@@ -737,9 +737,9 @@ import {
   duplicateCellStyle,
   listCellStyles,
   mergeCellStyles as mergeCellStyles15,
-  upsertCellStyle as upsertCellStyle15,
   mergeCellStyles as mergeNamedCellStyles,
   cellStyleCatalogue as namedCellStyleCatalogue,
+  upsertCellStyle as upsertCellStyle15,
   upsertCellStyle as upsertNamedCellStyle,
 } from '../src/lib/sheet-cell-styles';
 

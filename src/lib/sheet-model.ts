@@ -810,7 +810,6 @@ export const sheetWatchSchema = z.object({
 });
 export type SheetWatch = z.infer<typeof sheetWatchSchema>;
 
-
 /** AutoFilter state: range plus per-column criteria (slice 8). */
 export const sheetAutoFilterSchema = z.object({
   range: sheetRangeSchema,

@@ -35,10 +35,7 @@
             "primary",
             "target-groups"
           ],
-          "hidden": [
-            "file.open-in-music",
-            "file.add-to-music-library"
-          ],
+          "hidden": ["file.open-in-music", "file.add-to-music-library"],
           "order": [
             "file.open",
             "file.new-file",
@@ -55,11 +52,7 @@
             "file.new-folder": "New Folder…",
             "file.copy-path": "Copy Path"
           },
-          "sections": [
-            "target",
-            "clipboard",
-            "shell-element"
-          ]
+          "sections": ["target", "clipboard", "shell-element"]
         },
         "folder": {
           "hiddenSections": [
@@ -73,10 +66,7 @@
             "primary",
             "target-groups"
           ],
-          "hidden": [
-            "file.open-in-music",
-            "file.add-to-music-library"
-          ],
+          "hidden": ["file.open-in-music", "file.add-to-music-library"],
           "order": [
             "file.new-file",
             "file.new-folder",
@@ -92,11 +82,7 @@
             "file.new-folder": "New Folder…",
             "file.copy-path": "Copy Path"
           },
-          "sections": [
-            "target",
-            "clipboard",
-            "shell-element"
-          ]
+          "sections": ["target", "clipboard", "shell-element"]
         },
         "tab": {
           "hiddenSections": [
@@ -122,20 +108,14 @@
             "tab.reopen-closed",
             "tab.toggle-readonly"
           ],
-          "hidden": [
-            "tab.activate"
-          ],
+          "hidden": ["tab.activate"],
           "labels": {
             "tab.split-right": "Split Editor Right",
             "tab.split-below": "Split Editor Down",
             "tab.float": "Move Editor into New Window",
             "tab.pin": "Pin"
           },
-          "sections": [
-            "target",
-            "clipboard",
-            "shell-element"
-          ]
+          "sections": ["target", "clipboard", "shell-element"]
         },
         "editor": {
           "hiddenSections": [
@@ -149,12 +129,7 @@
             "primary",
             "target-groups"
           ],
-          "sections": [
-            "provider-extras",
-            "clipboard",
-            "find-in-files",
-            "shell-element"
-          ]
+          "sections": ["provider-extras", "clipboard", "find-in-files", "shell-element"]
         },
         "input": {
           "hiddenSections": [
@@ -168,11 +143,7 @@
             "primary",
             "target-groups"
           ],
-          "sections": [
-            "provider-extras",
-            "clipboard",
-            "shell-element"
-          ]
+          "sections": ["provider-extras", "clipboard", "shell-element"]
         },
         "link": {
           "hiddenSections": [
@@ -186,10 +157,7 @@
             "primary",
             "target-groups"
           ],
-          "sections": [
-            "target",
-            "clipboard"
-          ]
+          "sections": ["target", "clipboard"]
         },
         "image": {
           "hiddenSections": [
@@ -203,10 +171,7 @@
             "primary",
             "target-groups"
           ],
-          "sections": [
-            "target",
-            "clipboard"
-          ]
+          "sections": ["target", "clipboard"]
         },
         "chrome": {
           "hiddenSections": [
@@ -220,11 +185,7 @@
             "primary",
             "target-groups"
           ],
-          "sections": [
-            "edit-layout",
-            "clipboard",
-            "shell-element"
-          ]
+          "sections": ["edit-layout", "clipboard", "shell-element"]
         },
         "empty": {
           "hiddenSections": [
@@ -238,10 +199,7 @@
             "primary",
             "target-groups"
           ],
-          "sections": [
-            "clipboard",
-            "shell-element"
-          ]
+          "sections": ["clipboard", "shell-element"]
         }
       },
       "customActions": []

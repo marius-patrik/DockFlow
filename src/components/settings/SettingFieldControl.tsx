@@ -203,7 +203,6 @@ function renderControl(
           aria-labelledby={labelId}
           aria-describedby={a11y.describedBy}
           aria-invalid={a11y.invalid || undefined}
-          className="m-0 min-w-0 space-y-2 border-0 p-0"
           className="min-w-0 space-y-2"
         >
           {options.map((option) => (

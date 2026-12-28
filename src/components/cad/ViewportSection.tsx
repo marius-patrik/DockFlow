@@ -18,7 +18,6 @@ import {
   standardViewPose,
   viewCubePose,
 } from '@/lib/cad/viewport';
-import type { CadDesign, CadRecomputeResult } from '@/lib/cad-types';
 import {
   applyBrowserOp,
   browserTree,
@@ -27,6 +26,7 @@ import {
   searchCadCommands,
   undercutAnalysis,
 } from '@/lib/cad/viewport-interaction';
+import type { CadDesign, CadRecomputeResult } from '@/lib/cad-types';
 
 /**
  * Viewport sidebar section (Fusion parity §2): standard views +
@@ -551,9 +551,16 @@ export function ViewportSection({
           </ul>
         )}
       </div>
-      <label className="mb-2 block text-xs text-muted-foreground">
+      <label
+        className="mb-2 block text-xs text-muted-foreground"
+        htmlFor="cad-viewport-explode-factor"
+      >
         {t('cadViewport.explodeFactor')}
-        <NumericInput value={explodeFactor} onChange={setExplodeFactor} />
+        <NumericInput
+          id="cad-viewport-explode-factor"
+          value={explodeFactor}
+          onChange={setExplodeFactor}
+        />
       </label>
       {explodeFactor !== 0 && (
         <div className="mb-2 text-xs text-muted-foreground">

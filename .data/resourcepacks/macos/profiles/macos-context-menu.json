@@ -35,10 +35,7 @@
             "primary",
             "target-groups"
           ],
-          "hidden": [
-            "file.open-in-music",
-            "file.add-to-music-library"
-          ],
+          "hidden": ["file.open-in-music", "file.add-to-music-library"],
           "order": [
             "file.open",
             "file.copy",
@@ -58,11 +55,7 @@
             "file.copy-path": "Copy as Pathname",
             "file.new-folder": "New Folder"
           },
-          "sections": [
-            "target",
-            "clipboard",
-            "shell-element"
-          ]
+          "sections": ["target", "clipboard", "shell-element"]
         },
         "folder": {
           "hiddenSections": [
@@ -76,10 +69,7 @@
             "primary",
             "target-groups"
           ],
-          "hidden": [
-            "file.open-in-music",
-            "file.add-to-music-library"
-          ],
+          "hidden": ["file.open-in-music", "file.add-to-music-library"],
           "order": [
             "file.copy",
             "file.cut",
@@ -97,11 +87,7 @@
             "file.copy-path": "Copy as Pathname",
             "file.new-folder": "New Folder"
           },
-          "sections": [
-            "target",
-            "clipboard",
-            "shell-element"
-          ]
+          "sections": ["target", "clipboard", "shell-element"]
         },
         "tab": {
           "hiddenSections": [
@@ -123,23 +109,14 @@
             "tab.reopen-closed",
             "tab.activate"
           ],
-          "hidden": [
-            "tab.float",
-            "tab.split-right",
-            "tab.split-below",
-            "tab.toggle-readonly"
-          ],
+          "hidden": ["tab.float", "tab.split-right", "tab.split-below", "tab.toggle-readonly"],
           "labels": {
             "tab.close": "Close Tab",
             "tab.close-others": "Close Other Tabs",
             "tab.close-right": "Close Tabs to the Right",
             "tab.pin": "Pin Tab"
           },
-          "sections": [
-            "target",
-            "clipboard",
-            "shell-element"
-          ]
+          "sections": ["target", "clipboard", "shell-element"]
         },
         "editor": {
           "hiddenSections": [
@@ -153,11 +130,7 @@
             "primary",
             "target-groups"
           ],
-          "sections": [
-            "provider-extras",
-            "clipboard",
-            "shell-element"
-          ]
+          "sections": ["provider-extras", "clipboard", "shell-element"]
         },
         "input": {
           "hiddenSections": [
@@ -171,11 +144,7 @@
             "primary",
             "target-groups"
           ],
-          "sections": [
-            "provider-extras",
-            "clipboard",
-            "shell-element"
-          ]
+          "sections": ["provider-extras", "clipboard", "shell-element"]
         },
         "link": {
           "hiddenSections": [
@@ -193,10 +162,7 @@
             "link.open": "Open Link",
             "link.copy": "Copy Link"
           },
-          "sections": [
-            "target",
-            "clipboard"
-          ]
+          "sections": ["target", "clipboard"]
         },
         "image": {
           "hiddenSections": [
@@ -214,10 +180,7 @@
             "image.open": "Open Image",
             "image.copy-url": "Copy Image Address"
           },
-          "sections": [
-            "target",
-            "clipboard"
-          ]
+          "sections": ["target", "clipboard"]
         },
         "chrome": {
           "hiddenSections": [
@@ -231,11 +194,7 @@
             "primary",
             "target-groups"
           ],
-          "sections": [
-            "edit-layout",
-            "clipboard",
-            "shell-element"
-          ]
+          "sections": ["edit-layout", "clipboard", "shell-element"]
         },
         "empty": {
           "hiddenSections": [
@@ -249,10 +208,7 @@
             "primary",
             "target-groups"
           ],
-          "sections": [
-            "clipboard",
-            "shell-element"
-          ]
+          "sections": ["clipboard", "shell-element"]
         }
       },
       "customActions": []
