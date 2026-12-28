@@ -4,6 +4,15 @@
  * so definitions and cell linkage are read/written as styles.xml
  * `cellStyleXfs`/`cellStyles` plus `xfId` on `cellXfs` entries.
  */
+import JSZip from 'jszip';
+import { builtinCellStyles, listCellStyles } from '../../lib/sheet-cell-styles';
+import type { SheetFormatPatch } from '../../lib/sheet-format';
+import {
+  columnIndex,
+  columnLetters,
+  type SheetCellStyle,
+  type SheetWorkbook,
+} from '../../lib/sheet-model';
 
 export function escapeXml(value: string): string {
   return value
@@ -102,20 +111,6 @@ export const BUILT_IN_NUM_FORMATS: Record<number, string> = {
   48: '##0.0E+0',
   49: '@',
 };
-import JSZip from 'jszip';
-import { builtinCellStyles, listCellStyles } from '../../lib/sheet-cell-styles';
-import type { SheetFormatPatch } from '../../lib/sheet-format';
-import {
-  columnIndex,
-  columnLetters,
-  type SheetCellStyle,
-  type SheetWorkbook,
-} from '../../lib/sheet-model';
- * Named cell styles in OOXML (slice 15): definitions as
- * cellStyleXfs/cellStyles in xl/styles.xml plus cell xfId linkage
- * for assignments. ExcelJS writes direct formatting only, so export
- * post-processes its buffer with JSZip and import pre-parses the
- * same parts before ExcelJS reads values/direct formatting.
 const BUILTIN_NUM_FMT: Record<string, number> = {
   General: 0,
   '0': 1,
@@ -128,19 +123,23 @@ const BUILTIN_NUM_FMT: Record<string, number> = {
   '# ?/?': 12,
   '# ??/??': 13,
   '@': 49,
+};
 const BUILTIN_NUM_FMT_PATTERN: Record<number, string> = Object.fromEntries(
   Object.entries(BUILTIN_NUM_FMT).map(([pattern, id]) => [id, pattern]),
 );
 function escapeAttr(value: string): string {
+  return escapeXml(value);
+}
 function unescapeAttr(value: string): string {
+  return unescapeXml(value);
+}
 function argb(hex: string): string {
   return `FF${hex.replace('#', '').toUpperCase()}`;
+}
 function hexFromArgb(value: string | undefined): string | undefined {
   if (!value || !/^[0-9a-fA-F]{8}$/.test(value)) return undefined;
   return `#${value.slice(2).toLowerCase()}`;
-function attr(tag: string, name: string): string | undefined {
-  const match = new RegExp(`\\b${name}="([^"]*)"`).exec(tag);
-  return match ? unescapeAttr(match[1] as string) : undefined;
+}
 function sectionEntries(xml: string, section: string, entry: string): string[] {
   const sectionMatch = new RegExp(`<${section}\\b[^>]*>([\\s\\S]*?)</${section}>`).exec(xml);
   if (!sectionMatch) return [];
@@ -148,6 +147,7 @@ function sectionEntries(xml: string, section: string, entry: string): string[] {
   return [
     ...inner.matchAll(new RegExp(`<${entry}\\b(?:[^>]*?/>|[^>]*>[\\s\\S]*?</${entry}>)`, 'g')),
   ].map((m) => m[0]);
+}
 function replaceSection(xml: string, section: string, entries: string[]): string {
   const body = `<${section} count="${entries.length}">${entries.join('')}</${section}>`;
   const pattern = new RegExp(`<${section}\\b(?:[^>]*?/>|[^>]*>[\\s\\S]*?</${section}>)`);
@@ -155,11 +155,13 @@ function replaceSection(xml: string, section: string, entries: string[]): string
   if (section === 'numFmts') return xml.replace(/<fonts\b/, `${body}<fonts`);
   if (section === 'cellStyles') return xml.replace(/<\/cellXfs>/, `</cellXfs>${body}`);
   return xml;
+}
 function appendUnique(entries: string[], entry: string): number {
   const existing = entries.indexOf(entry);
   if (existing >= 0) return existing;
   entries.push(entry);
   return entries.length - 1;
+}
 function fontXml(format: SheetFormatPatch): string | null {
   const parts: string[] = [];
   if (format.bold) parts.push('<b/>');
@@ -174,13 +176,17 @@ function fontXml(format: SheetFormatPatch): string | null {
         ? ''
         : ` val="${format.underline === 'double' ? 'double' : format.underline}"`;
     parts.push(`<u${val}/>`);
+  }
   if (format.baseline === 'superscript' || format.baseline === 'subscript') {
     parts.push(`<vertAlign val="${format.baseline}"/>`);
+  }
   return parts.length ? `<font>${parts.join('')}</font>` : null;
+}
 function fillXml(format: SheetFormatPatch): string | null {
   if (!format.fillColor) return null;
   const color = argb(format.fillColor);
   return `<fill><patternFill patternType="solid"><fgColor rgb="${color}"/><bgColor rgb="${color}"/></patternFill></fill>`;
+}
 function borderXml(format: SheetFormatPatch): string | null {
   const border = format.border;
   if (!border || border.preset === 'none') return null;
@@ -195,11 +201,13 @@ function borderXml(format: SheetFormatPatch): string | null {
     edges.left = false;
     edges.right = false;
     edges.bottom = true;
+  }
   if (border.preset === 'top') {
     edges.bottom = false;
     edges.left = false;
     edges.right = false;
     edges.top = true;
+  }
   const style = border.preset === 'thickBox' ? 'thick' : (border.style ?? 'thin');
   const edgeXml = (name: string, on?: boolean) =>
     on
@@ -210,14 +218,17 @@ function borderXml(format: SheetFormatPatch): string | null {
       ? `<diagonal style="${style}"><color rgb="${argb(border.color ?? '#000000')}"/></diagonal>`
       : '<diagonal/>';
   return `<border${edges.diagonalDown ? ' diagonalDown="1"' : ''}${edges.diagonalUp ? ' diagonalUp="1"' : ''}>${edgeXml('left', edges.left)}${edgeXml('right', edges.right)}${edgeXml('top', edges.top)}${edgeXml('bottom', edges.bottom)}${diagonal}</border>`;
+}
 function alignmentXml(format: SheetFormatPatch): string | null {
   const attrs: string[] = [];
   if (format.horizontal) {
     attrs.push(
       `horizontal="${format.horizontal === 'centerContinuous' ? 'centerContinuous' : format.horizontal}"`,
     );
+  }
   if (format.vertical) {
     attrs.push(`vertical="${format.vertical === 'middle' ? 'center' : format.vertical}"`);
+  }
   if (format.wrap) attrs.push('wrapText="1"');
   if (format.shrinkToFit) attrs.push('shrinkToFit="1"');
   if (format.indent) attrs.push(`indent="${format.indent}"`);
@@ -226,24 +237,27 @@ function alignmentXml(format: SheetFormatPatch): string | null {
     attrs.push(
       `textRotation="${format.orientation < 0 ? 90 - format.orientation : format.orientation}"`,
     );
+  }
   if (format.textDirection === 'rtl') attrs.push('readingOrder="2"');
   if (format.textDirection === 'ltr') attrs.push('readingOrder="1"');
   return attrs.length ? `<alignment ${attrs.join(' ')}/>` : null;
+}
 /** Worksheet part paths in workbook order, via workbook.xml + rels. */
 function sheetPartPaths(workbookXml: string, relsXml: string): string[] {
-  const targets = new Map<string, string>();
-    if (id && target) targets.set(id, target.replace(/^\/?xl\//, '').replace(/^\//, ''));
-    const target = relId ? targets.get(relId) : undefined;
+  return worksheetPaths(workbookXml, relsXml);
+}
 export async function addCellStylesToXlsx(
   buffer: Buffer,
   workbook: SheetWorkbook,
 ): Promise<Buffer> {
   const assignedNames = new Set(
     Object.values(workbook.cellStyleAssignments).flatMap((a) => Object.values(a)),
+  );
   const definitions = listCellStyles(workbook).filter(
     (style) =>
       workbook.cellStyles.some((s) => s.name.toLowerCase() === style.name.toLowerCase()) ||
       assignedNames.has(style.name),
+  );
   if (!definitions.length) return buffer;
   const zip = await JSZip.loadAsync(buffer);
   const stylesFile = zip.file('xl/styles.xml');
@@ -259,7 +273,7 @@ export async function addCellStylesToXlsx(
   let nextNumFmtId = Math.max(163, ...numFmts.map((e) => Number(attr(e, 'numFmtId') ?? 0))) + 1;
   const styleXfIndex = new Map<string, number>();
   for (const definition of definitions) {
-    const format = definition.format;
+    const format = definition.format ?? definition.patch ?? {};
     const font = fontXml(format);
     const fill = fillXml(format);
     const border = borderXml(format);
@@ -303,6 +317,7 @@ export async function addCellStylesToXlsx(
     cellStyles.push(
       `<cellStyle name="${escapeAttr(definition.name)}" xfId="${xfIndex}"${definition.name === 'Normal' ? ' builtinId="0"' : ''}/>`,
     );
+  }
   // Assignment linkage: clone each assigned cell's xf with xfId set.
   const workbookXml = (await zip.file('xl/workbook.xml')?.async('string')) ?? '';
   const relsXml = (await zip.file('xl/_rels/workbook.xml.rels')?.async('string')) ?? '';
@@ -346,6 +361,7 @@ export async function addCellStylesToXlsx(
       }
     }
     zip.file(partPath, sheetXml);
+  }
   if (numFmts.length) stylesXml = replaceSection(stylesXml, 'numFmts', numFmts);
   stylesXml = replaceSection(stylesXml, 'fonts', fonts);
   stylesXml = replaceSection(stylesXml, 'fills', fills);
@@ -355,6 +371,7 @@ export async function addCellStylesToXlsx(
   stylesXml = replaceSection(stylesXml, 'cellStyles', cellStyles);
   zip.file('xl/styles.xml', stylesXml);
   return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
+}
 function formatFromXf(
   xf: string,
   fonts: string[],
@@ -381,12 +398,14 @@ function formatFromXf(
         : underline[1] === 'singleAccounting' || underline[1] === 'doubleAccounting'
           ? underline[1]
           : 'single';
+  }
   const vertAlign = /<vertAlign val="(superscript|subscript)"/.exec(font);
   if (vertAlign) format.baseline = vertAlign[1] as 'superscript' | 'subscript';
   const fill = fills[Number(attr(xf, 'fillId') ?? 0)] ?? '';
   if (/patternType="solid"/.test(fill)) {
     const fg = hexFromArgb(/<fgColor[^>]*rgb="([0-9a-fA-F]{8})"/.exec(fill)?.[1]);
     if (fg) format.fillColor = fg;
+  }
   const border = borders[Number(attr(xf, 'borderId') ?? 0)] ?? '';
   const edges: NonNullable<SheetFormatPatch['border']>['edges'] = {};
   let borderStyle: string | undefined;
@@ -402,6 +421,7 @@ function formatFromXf(
     edges[edgeName] = true;
     borderStyle ??= edge[1];
     borderColor ??= hexFromArgb(/rgb="([0-9a-fA-F]{8})"/.exec(edge[2] as string)?.[1]);
+  }
   const diagonal = /<diagonal style="([^"]*)">([\s\S]*?)<\/diagonal>/.exec(border);
   if (diagonal && /diagonalDown="1"/.test(border)) edges.diagonalDown = true;
   if (diagonal && /diagonalUp="1"/.test(border)) edges.diagonalUp = true;
@@ -411,6 +431,7 @@ function formatFromXf(
       style: borderStyle as NonNullable<SheetFormatPatch['border']>['style'],
       color: borderColor,
     };
+  }
   const numFmtId = Number(attr(xf, 'numFmtId') ?? 0);
   const pattern = numFmtPatterns.get(numFmtId) ?? BUILTIN_NUM_FMT_PATTERN[numFmtId];
   if (pattern && pattern !== 'General') format.numberFormat = pattern;
@@ -426,6 +447,7 @@ function formatFromXf(
     horizontal === 'centerContinuous'
   ) {
     format.horizontal = horizontal;
+  }
   const vertical = attr(alignment, 'vertical');
   if (
     vertical === 'top' ||
@@ -444,6 +466,7 @@ function formatFromXf(
   else if (rotation && rotation !== '0') {
     const value = Number(rotation);
     format.orientation = value > 90 ? 90 - value : value;
+  }
   if (attr(alignment, 'readingOrder') === '2') format.textDirection = 'rtl';
   if (attr(alignment, 'readingOrder') === '1') format.textDirection = 'ltr';
   const protectionTag = /<protection\b([^>]*)\/>/.exec(xf)?.[1];
@@ -454,6 +477,7 @@ function formatFromXf(
       }
     : undefined;
   return { format, protection };
+}
 export async function readCellStylesFromXlsx(buffer: Buffer): Promise<{
   cellStyles: SheetCellStyle[];
   assignmentsBySheetIndex: Record<number, Record<string, string>>;
@@ -464,6 +488,7 @@ export async function readCellStylesFromXlsx(buffer: Buffer): Promise<{
     zip = await JSZip.loadAsync(buffer);
   } catch {
     return empty;
+  }
   const stylesFile = zip.file('xl/styles.xml');
   if (!stylesFile) return empty;
   const stylesXml = await stylesFile.async('string');
@@ -477,6 +502,7 @@ export async function readCellStylesFromXlsx(buffer: Buffer): Promise<{
     const id = attr(entry, 'numFmtId');
     const code = attr(entry, 'formatCode');
     if (id && code) numFmtPatterns.set(Number(id), code);
+  }
   const catalogue = new Map(builtinCellStyles().map((s) => [s.name.toLowerCase(), s]));
   const cellStyles: SheetCellStyle[] = [];
   const nameByStyleXf = new Map<number, string>();
@@ -505,6 +531,7 @@ export async function readCellStylesFromXlsx(buffer: Buffer): Promise<{
       format,
       protection,
     });
+  }
   const assignmentsBySheetIndex: Record<number, Record<string, string>> = {};
   const workbookXml = (await zip.file('xl/workbook.xml')?.async('string')) ?? '';
   const relsXml = (await zip.file('xl/_rels/workbook.xml.rels')?.async('string')) ?? '';
@@ -527,4 +554,6 @@ export async function readCellStylesFromXlsx(buffer: Buffer): Promise<{
       assignments[`${Number(refMatch[2]) - 1},${columnIndex(refMatch[1] as string)}`] = styleName;
     }
     if (Object.keys(assignments).length) assignmentsBySheetIndex[index] = assignments;
+  }
   return { cellStyles, assignmentsBySheetIndex };
+}
