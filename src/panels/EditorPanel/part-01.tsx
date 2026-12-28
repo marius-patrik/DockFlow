@@ -749,15 +749,6 @@ export function RealFileEditor({ path }: { path: string }) {
               const dispose = registerMonacoClipboard(editor);
               editor.onDidDispose(dispose);
               publishEditorActions(editor, editorPanelId(path));
-              const cursorSub = editor.onDidChangeCursorSelection((event) => {
-                const model = editor.getModel();
-                setCursor({
-                  line: event.selection.positionLineNumber,
-                  column: event.selection.positionColumn,
-                  selected: model ? model.getValueLengthInRange(event.selection) : 0,
-                });
-              });
-              editor.onDidDispose(() => cursorSub.dispose());
               // editor.splitSyncScroll: split editors of the same file
               // scroll together; the setting is read live so toggling
               // it applies without remounting.
@@ -775,6 +766,15 @@ export function RealFileEditor({ path }: { path: string }) {
                 scrollSub.dispose();
                 scrollSync.dispose();
               });
+              const cursorSub = editor.onDidChangeCursorSelection((event) => {
+                const model = editor.getModel();
+                setCursor({
+                  line: event.selection.positionLineNumber,
+                  column: event.selection.positionColumn,
+                  selected: model ? model.getValueLengthInRange(event.selection) : 0,
+                });
+              });
+              editor.onDidDispose(() => cursorSub.dispose());
             }}
             options={monacoOptions}
           />

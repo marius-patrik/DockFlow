@@ -35,9 +35,9 @@ export interface NotificationInput {
   title: string;
   description?: string | undefined;
   type?: string | undefined;
+  panelId?: string | undefined;
   decision?: boolean | undefined;
   action?: { label?: string | undefined; onClick: () => void } | undefined;
-  panelId?: string | undefined;
 }
 
 export const NOTIFICATION_CAP = 50;
@@ -75,9 +75,9 @@ export function upsertNotification(
         existing.title === record.title &&
         existing.description === record.description &&
         existing.type === record.type &&
+        existing.panelId === record.panelId &&
         existing.decision === record.decision &&
-        existing.actionLabel === record.actionLabel &&
-        existing.panelId === record.panelId
+        existing.actionLabel === record.actionLabel
       ) {
         return list as NotificationRecord[];
       }
@@ -125,9 +125,9 @@ export function recordNotification(input: NotificationInput): void {
     title,
     ...(input.description ? { description: input.description } : {}),
     ...(input.type ? { type: input.type } : {}),
+    ...(input.panelId ? { panelId: input.panelId } : {}),
     ...(input.decision ? { decision: true } : {}),
     ...(input.action?.label ? { actionLabel: input.action.label } : {}),
-    ...(input.panelId ? { panelId: input.panelId } : {}),
     at: Date.now(),
     read: false,
   });

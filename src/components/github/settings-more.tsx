@@ -283,6 +283,7 @@ export function PagesSettings({ fullName }: { fullName: string }) {
           </label>
           <Input
             id="pages-branch"
+            aria-label={t('repository.settingsPage.branch')}
             value={branch}
             onChange={(event) => setBranch(event.target.value)}
             onKeyDown={(event) => event.key === 'Enter' && submit()}

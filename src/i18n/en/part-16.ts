@@ -809,10 +809,7 @@ export default {
       'Staged and working-tree changes to {{path}} will be discarded, restoring the HEAD version. A snapshot is kept in the trash for 30 days.',
     discardWorktreeBody:
       'Working-tree changes to {{path}} will be discarded (any staged copy is kept). A snapshot is kept in the trash for 30 days.',
-    syncSaved: 'All changes saved to your account',
     syncSyncing: 'Syncing to your account…',
-    syncOffline: 'Offline — changes are saved locally and retry on reconnect',
-    syncConflict: 'Sync conflict — a newer copy exists on the server; local copy kept',
     syncConflictChoose: 'Sync conflict — choose which settings copy to keep',
     syncConflictTitle: 'Settings changed on the server',
     syncConflictBody:

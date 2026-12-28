@@ -146,12 +146,12 @@ interface AppState {
   explorerRevealRequest: { path: string; nonce: number } | null;
   diagramRequest: { key: string | null; name: string; nonce: number } | null;
   dbTableRequest: { schema: string; table: string; nonce: number } | null;
-  /** Pending one-shot "open this conversation" request (agent
-   * completion/permission notification deep link). Transient. */
-  conversationRequest: { id: number; nonce: number } | null;
   /** Table selected in the Database panel, mirrored for the location
    * breadcrumbs (UX §2); transient, never persisted. */
   activeDatabaseTable: { schema: string; table: string } | null;
+  /** Pending one-shot "open this conversation" request (agent
+   * completion/permission notification deep link). Transient. */
+  conversationRequest: { id: number; nonce: number } | null;
   setActivePanelId: (id: string | null) => void;
   setPanelIds: (ids: string[]) => void;
   setSelectedFile: (path: string | null) => void;
@@ -194,8 +194,8 @@ interface AppState {
   requestExplorerReveal: (path: string) => void;
   requestDiagram: (key: string | null, name: string) => void;
   requestDbTable: (schema: string, table: string) => void;
-  requestConversation: (id: number) => void;
   setActiveDatabaseTable: (table: { schema: string; table: string } | null) => void;
+  requestConversation: (id: number) => void;
 }
 
 /**
@@ -249,8 +249,8 @@ export const useAppStore = create<AppState>()(
       explorerRevealRequest: null,
       diagramRequest: null,
       dbTableRequest: null,
-      conversationRequest: null,
       activeDatabaseTable: null,
+      conversationRequest: null,
       setActivePanelId: (id) =>
         set((state) => {
           // A reveal request lives until a different file's editor
@@ -356,8 +356,8 @@ export const useAppStore = create<AppState>()(
       requestDiagram: (key, name) => set({ diagramRequest: { key, name, nonce: Date.now() } }),
       requestDbTable: (schema, table) =>
         set({ dbTableRequest: { schema, table, nonce: Date.now() } }),
-      requestConversation: (id) => set({ conversationRequest: { id, nonce: Date.now() } }),
       setActiveDatabaseTable: (table) => set({ activeDatabaseTable: table }),
+      requestConversation: (id) => set({ conversationRequest: { id, nonce: Date.now() } }),
     }),
     {
       name: 'dockflow-store',

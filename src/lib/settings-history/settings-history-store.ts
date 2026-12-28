@@ -1,0 +1,38 @@
+import { parseSettingsHistory } from './parse-settings-history';
+import { recordSettingsChanges } from './record-settings-changes';
+import type { SettingsChange } from './settings-history-types';
+
+const STORAGE_KEY = 'dockflow-settings-history-v1';
+
+type StorageLike = Pick<Storage, 'getItem' | 'setItem'>;
+
+function defaultStorage(): StorageLike | null {
+  try {
+    return typeof localStorage === 'undefined' ? null : localStorage;
+  } catch {
+    return null;
+  }
+}
+
+export function loadSettingsHistory(
+  storage: StorageLike | null = defaultStorage(),
+): SettingsChange[] {
+  return parseSettingsHistory(storage?.getItem(STORAGE_KEY) ?? null);
+}
+
+/** Record a snapshot diff; returns the stored history (newest first). */
+export function recordSettingsHistory(
+  before: Record<string, unknown>,
+  after: Record<string, unknown>,
+  source: SettingsChange['source'],
+  storage: StorageLike | null = defaultStorage(),
+  at: string = new Date().toISOString(),
+): SettingsChange[] {
+  const next = recordSettingsChanges(loadSettingsHistory(storage), before, after, at, source);
+  try {
+    storage?.setItem(STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // History is best-effort; a full/blocked store never blocks saving.
+  }
+  return next;
+}

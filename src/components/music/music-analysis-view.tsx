@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Activity, Pause, Play, Square } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/ui/toast';
+import { errorReason } from '@/lib/microcopy/error-reason';
 import { useTRPC } from '@/lib/trpc';
 
 /**
@@ -77,7 +78,13 @@ export function MusicAnalysisView() {
   const analyzeLibrary = useMutation(
     trpc.music.analyzeLibrary.mutationOptions({
       onSuccess: invalidate,
-      onError: (error) => toast.error(error.message),
+      onError: (error) =>
+        toast.errorCopy({
+          what: t('errorCopy.musicAnalysisWhat'),
+          why: errorReason(error),
+          action: t('errorCopy.musicAnalysisAction'),
+          preserved: t('errorCopy.musicAnalysisPreserved'),
+        }),
     }),
   );
   const control = useMutation(

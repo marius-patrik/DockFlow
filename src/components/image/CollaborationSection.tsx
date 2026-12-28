@@ -405,6 +405,7 @@ export function CollaborationSection({
                 before={
                   <>
                     <select
+                      aria-label="Link role"
                       className={inputCls}
                       value={linkRole}
                       onChange={(e) => setLinkRole(e.target.value as typeof linkRole)}

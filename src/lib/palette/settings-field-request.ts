@@ -4,7 +4,9 @@
  * sessionStorage, and reaches an already-open panel via a window event.
  */
 export interface SettingsFieldRequest {
-  sectionId: string;
+  /** Optional: surfaces deep-linking from a context menu know only the
+   * key they own; the panel resolves the owning section. */
+  sectionId?: string;
   fieldKey: string;
 }
 
@@ -26,7 +28,7 @@ export function consumePendingSettingsField(): SettingsFieldRequest | null {
     if (!raw) return null;
     sessionStorage.removeItem(STORAGE_KEY);
     const parsed = JSON.parse(raw) as SettingsFieldRequest;
-    return parsed.sectionId && parsed.fieldKey ? parsed : null;
+    return parsed.fieldKey ? parsed : null;
   } catch {
     return null;
   }

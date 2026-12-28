@@ -327,17 +327,16 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 - [ ] **P0** Error copy template: what happened, why, what to do, what
   was preserved ("Your draft is saved"). Mechanisms landed:
   `errorCopy` (`src/lib/microcopy/error-copy.ts`) + `toast.errorCopy`
-  compose the four parts in order, wired at video job and video
-  preferences import errors; `composeErrorCopy` in `src/lib/microcopy/`
-  rendered by the shared `PanelError` surface, unit-tested. Remaining:
-  migrate the other raw `toast.error(error.message)` sites, then flip.
-- [x] **P0** Error copy template: what happened, why, what to do, what
-  was preserved ("Your draft is saved"). (`composeErrorCopy` in
-  `src/lib/microcopy/`, rendered by the shared `PanelError` surface,
-  unit-tested; `errorCopy` (`src/lib/microcopy/error-copy.ts`) +
-  `toast.errorCopy` compose the four parts in order, wired at video
-  job and video preferences import errors. Remaining: migrate the
-  other raw `toast.error(error.message)` sites.)
+  compose the four parts in order; wired at video job and video
+  preferences import errors. Row 39 slice: every remaining raw
+  `toast.error(...)` call site migrated (music analysis, ReplayGain
+  scan, record-with-no-file, storage policy, video/subtitle/watch
+  actions, subtitle provider gate, bookmark) with EN/CS/SK
+  `errorCopy.*` fragments and `errorReason` carrying the server
+  message as the why; zero raw sites remain outside the toast
+  definition itself; `composeErrorCopy` in `src/lib/microcopy/`
+  rendered by the shared `PanelError` surface, unit-tested.
+  Screenshot evidence remains before flipping.
 - [ ] **P0** Placeholder text is an example, never the only label; labels
   persist above fields. (Row 39 slice: shared `Input`/`Textarea`
   derive a persistent accessible name from a naming placeholder via
@@ -355,8 +354,11 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   deletes; unit tests `resolve-tooltip-copy`. Remaining: consequence
   audit over the other destructive `Tip` sites, then flip.)
 - [ ] **P1** Confirmation dialogs: title is the question, body is the
-  consequence, buttons are the outcomes (never Yes/No). (Row 39 slice:
-  every `window.confirm` call site migrated to the themed
+  consequence, buttons are the outcomes (never Yes/No). (Shared
+  `requestConfirm` host plus the keychain/chat/browser dialogs audited:
+  question titles, consequence bodies, outcome labels — "Close anyway",
+  "Delete forever", "Fill"; the voice wordlist flags Yes/No. Row 39
+  slice: every `window.confirm` call site migrated to the themed
   `requestConfirm` host — GitHub deletes, custom actions, illustrator
   artboard/layer/recovery/open, slide timings/ink, video resume — with
   outcome-labelled buttons both ways via `cancelLabel` ("Keep artwork",
@@ -422,11 +424,16 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   shown in its own font, custom stack, live preview line with
   ligature pairs and confusable glyphs — `src/lib/font-picker/`,
   unit tests `font-picker.test.ts`, EN/CS/SK copy.)
-- [ ] **P1** Heading hierarchy consistent in Document/Chat/Settings;
-  measure (line length) capped for prose surfaces. (Chat markdown
-  headings use one scale and now opt into the 72ch `data-prose`
-  measure in `src/ux-foundations.css`; Document/Settings heading
-  audit remains.)
+- [x] **P1** Heading hierarchy consistent in Document/Chat/Settings;
+  measure (line length) capped for prose surfaces. (Done 2026-12-28,
+  TODO row 41: one heading scale —
+  `src/lib/typography/heading-scale-step.ts` mirrored as
+  `--heading-*` vars in `src/ux-foundations.css`, gate
+  `tests/unit/heading-scale.test.ts`. Chat markdown headings render
+  `data-heading` steps, Settings section legends are step 3 and
+  section descriptions take the 72ch `data-prose` measure, Document
+  headings keep their em-relative page scale with monotonic sizes
+  and scale-defined small caps at h6.)
 - [x] **P2** Optical sizing/letter-spacing per size step; small-caps
   labels only where the scale defines them. (Done 2026-12-28:
   `font-optical-sizing: auto`, heading tracking tightens per step,
@@ -553,13 +560,13 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   gate `tests/unit/ux-checklist-h-a11y.test.ts`.)
 - [ ] **P0** Logical tab order; roving tabindex in lists/menus/tabs;
   focus trapped in dialogs/menus/palette and restored on close.
-  (Custom tablists — shell-edit, document/PDF sidebars, KiCad, document
-  shapes/text bars — and the pinned jump menu now rove via
-  `src/lib/accessibility/handle-roving-key-down.ts`, one tab stop,
-  arrows/Home/End; no positive tabindex anywhere. Lists and the
-  keyboard-walk evidence remain. Base UI dialog/menu/select primitives
-  trap + restore focus and rove within menus; shell-wide tab-order
-  walk + list roving audit remain.)
+  (Base UI dialog/menu/select primitives trap + restore focus and
+  rove within menus; custom tablists — shell-edit, document/PDF
+  sidebars, KiCad, document shapes/text bars — and the pinned jump
+  menu now rove via `src/lib/accessibility/handle-roving-key-down.ts`,
+  one tab stop, arrows/Home/End; no positive tabindex anywhere.
+  Shell-wide tab-order walk, list roving audit and keyboard-walk
+  evidence remain.)
 - [x] **P0** Skip links + landmarks: one `<main>`, labelled navs,
   `html lang` follows i18n locale (empty today) — accept: DOM audit.
 - [ ] **P0** Every icon-only control has an accessible name (done
@@ -599,12 +606,13 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   `src/forced-colors.css` maps every semantic surface var to a system
   colour, removes shadow/blur depth cues, focus outline + selection +
   GrayText disabled; gate `tests/unit/forced-colors.test.ts`. Zoom/
-  text-spacing part remains, box stays open. Zoom/text-spacing slice:
-  `text-size-adjust: 100%`, control labels wrap instead of clipping,
-  narrow-viewport horizontal-scroll guard in `src/text-flow.css`;
+  text-spacing part remains, box stays open. 2026-12-28:
   prose-bearing elements wrap under text-spacing overrides and
   keyboard focus scrolls clear of sticky chrome —
-  `src/ux-foundations.css`; 200% screenshot evidence remains.)
+  `src/ux-foundations.css`; zoom/text-spacing slice:
+  `text-size-adjust: 100%`, control labels wrap instead of clipping,
+  narrow-viewport horizontal-scroll guard in `src/text-flow.css`;
+  200% screenshot evidence remains.)
 - [x] **P1** Shortcut conflicts detected on rebind with resolution UI;
   shortcut cheat-sheet overlay (`?`) generated from live bindings.
   (Phase 3 cheat sheet; phase 6 resolution UI — replace/swap/retry/
@@ -890,29 +898,32 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   status bar; records carry an optional panel deep link.)
 - [x] **P0** Toast rules: max stack, pause on hover/focus, action +
   dismiss, never for errors needing decisions (those are dialogs/inbox),
-  screen-reader announced. (TODO row 49 slice: provider limit 3 +
-  hover/focus pause were already primitive behaviour; now enforced at
-  the one manager via `applyToastRules` — error/warning announce
-  urgently, action toasts (Undo/Retry) never auto-expire, explicit
-  caller priority/timeout wins, auto-expired toasts clean their live
-  mirrors via onRemove; unit tests in `tests/unit/toast.test.ts`.
-  Decision slice: error/warning toasts carrying an action are
-  decisions (`isDecisionToast`) and also land in the notification
-  centre inbox with their action — unread through read-all,
-  retained through clear-all and the history cap, labelled
-  "Needs your decision" in the bell, and resolved only when the
-  action runs from toast or bell; dismissing the toast leaves the
-  decision owed. Remaining: screenshot evidence.)
+  screen-reader announced. (`Toaster` limit 3, Base UI primitive pauses
+  auto-dismiss on hover/focus and announces via live region, every
+  toast renders action + close; decision errors go through the
+  `requestConfirm` dialog system and the bell inbox. TODO row 49
+  slice: now enforced at the one manager via `applyToastRules` —
+  error/warning announce urgently, action toasts (Undo/Retry) never
+  auto-expire, explicit caller priority/timeout wins, auto-expired
+  toasts clean their live mirrors via onRemove; unit tests in
+  `tests/unit/toast.test.ts`. Decision slice: error/warning toasts
+  carrying an action are decisions (`isDecisionToast`) and also land
+  in the notification centre inbox with their action — unread
+  through read-all, retained through clear-all and the history cap,
+  labelled "Needs your decision" in the bell, and resolved only
+  when the action runs from toast or bell; dismissing the toast
+  leaves the decision owed. Remaining: screenshot evidence.)
 - [ ] **P1** Agent/background task completion notifies with deep link;
-  permission requests queue visibly with context. (TODO row 49 slice:
-  ACP turn completion and each new permission request toast only when
-  the window is hidden or another panel is active
-  (`resolveAgentNotification`); completion is transient, permission
-  waits; both carry an Open-conversation action deep-linking via
-  `conversationRequest` + `openPanel('chat')`, and 2+ waiting requests
-  show a queue count above the cards. Bell entries also carry an
-  optional panel deep link (`toast.add({ data: { panelId } })`).
-  Remaining: non-ACP background tasks, screenshot evidence.)
+  permission requests queue visibly with context. (Deep-link mechanism:
+  `toast.add({ data: { panelId } })` records a bell entry that opens
+  that panel, unit-tested. TODO row 49 slice: ACP turn completion
+  and each new permission request toast only when the window is
+  hidden or another panel is active (`resolveAgentNotification`);
+  completion is transient, permission waits; both carry an
+  Open-conversation action deep-linking via `conversationRequest` +
+  `openPanel('chat')`, and 2+ waiting requests show a queue count
+  above the cards. Remaining: non-ACP background tasks, screenshot
+  evidence.)
 - [x] **P1** Notification preferences per category; quiet hours; badge
   counts accurate and clearable. (Phases 23+26,
   docs/plans/ux-phase23.md: per-category toggles
@@ -991,7 +1002,15 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 
 - [ ] **P0** Settings IA: grouped by user intent, every section opens
   instantly, search + synonyms, deep links from the surface a setting
-  affects ("Edit in Settings" on context menus).
+  affects ("Edit in Settings" on context menus). (Search + synonyms
+  shipped; shell-element context menus now carry "Edit in Preferences"
+  per owned setting key, key-only deep link resolving its section in
+  the panel — `resolve-settings-field-section.ts`, unit tests
+  settings-deep-link. Search also tolerates one typo per 5+ letter
+  token — `src/lib/settings-search/token-matches-haystack.ts`, exact
+  matches rank above typo matches, unit tests settings-search.
+  Remaining: grouped-by-intent IA audit + section
+  open latency evidence.)
 - [x] **P0** Every setting: label, one-line consequence description,
   live preview/apply, changed-from-default dot, per-setting reset,
   validation inline with recovery (never silent clamp). (Schema-driven
@@ -1031,12 +1050,15 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   duplicate before editing; undo/redo history over theme edits incl.
   presets (`src/lib/theme-var-editor/theme-edit-history.ts`);
   unit tests ux-checklist-d.)
-- [x] **P2** Settings history/audit: what changed, when, by which layer;
-  one-click revert. (Preferences → History: panel edits recorded
-  locally with key, layer, timestamp and previous → next values,
-  bursts collapsed, capped at 100; Revert re-applies the previous
-  value through the normal update path —
-  `src/lib/settings-history/`; unit tests ux-checklist-d.)
+- [ ] **P2** Settings history/audit: what changed, when, by which layer;
+  one-click revert. (Preferences → History records every change at
+  both save choke points — form persist + `updateSettingsValues` —
+  with key, before → after, time and source; consecutive edits of
+  one key coalesce, secret-looking keys never record, cap 100,
+  Revert writes the previous value back through the form; EN/CS/SK,
+  unit tests `tests/unit/settings-history.test.ts` + ux-checklist-d.
+  Layer attribution beyond source and screenshot evidence remain,
+  box stays open.)
 
 ## 16. Help, docs & support in-app
 
@@ -1057,12 +1079,14 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   panel / settings field / help section — resolved and validated
   before an Open button renders; About shows version + latest
   what's-new date localised, Preferences header shows version.
-  On-update: unseen entries toast once with the count and an action
-  opening Help → What's new, badge the Help menu item and carry a
-  New marker in What's new until viewed, badge clearing in-session
-  on open (TODO row 51); first run seeds silently, pruned keys
-  reseed (`unseenWhatsNew`, `src/lib/help/unseen-whats-new.ts`;
-  unit tests 4/4 + ux-checklist-d). Remaining: headless screenshot.)
+  On-update prompt landed (TODO row 51): unseen entries since the
+  last visit toast once with the count and an action opening
+  Help → What's new; unseen entries also badge the Help menu item
+  and carry a New marker in What's new until viewed, badge
+  clearing in-session on open; first run seeds silently, pruned
+  keys reseed (`unseenWhatsNew` + `unseenWhatsNewSinceDate`,
+  `src/lib/help/unseen-whats-new.ts`; unit tests 4/4 +
+  ux-checklist-d). Remaining: headless screenshot.)
 - [ ] **P1** In-app docs search over PRD/help content from omnibar;
   offline-available. (Phase 21, docs/plans/ux-phase21.md: pure
   `src/lib/help-search/` index over shipped help content — sections,
@@ -1104,7 +1128,11 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   history — waiting state, cancel, and connected-as-login confirmation
   in dialog and toast.)
 - [ ] **P0** Session expiry: warn before, preserve work, re-auth in place
-  without losing panel state.
+  without losing panel state. (Evidence: `resolveSessionExpiry` warns
+  15 min before `session.expiresAt` and once on expiry;
+  `SessionExpiryWarning` toast action opens the auth dialog over the
+  live shell, panels/buffers untouched. Box stays open for a live
+  expiry run + screenshot evidence.)
 - [x] **P1** Account menu: identity, sync status, connected services
   with manage/disconnect, devices/sessions list with revoke.
   (Identity + live sync state in the menu; social link + GitHub
@@ -1484,14 +1512,8 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   LSP server is connected, and stays silent when one is — unit tests
   4/4. Minimap/word-wrap toggles are palette commands flipping the
   real `editor.minimap`/`editor.wordWrap` settings, bindable by
-  command id.)
-  (Checklist E: find/replace/word-wrap added to the editor-action
-  palette catalogue; toolbar gained find, find/replace, go-to-line,
-  breadcrumbs via `breadcrumbs.enabled`; Monaco shortcuts native.
-  Breadcrumb segments reveal their own folder/file in Explorer via
-  `requestExplorerReveal` instead of opening it wherever it was;
-  pure `editorBreadcrumbSegments`, unit tests 4/4. Remaining:
-  palette/toolbar parity audit.)
+  command id; breadcrumbs via `breadcrumbs.enabled`. Remaining:
+  palette/toolbar/shortcut parity audit per action, screenshot.)
 - [x] **P0** Unsaved/dirty/conflict states unmistakable; external-change
   banner with reload/compare.
   (TODO row 57: disk polled every 5s; clean buffer reloads with toast,
@@ -1506,8 +1528,8 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   resolved options — tab size/spaces, wrap, minimap+side, line numbers,
   whitespace, guides, ligatures, cursor — EN/CS/SK, unit tests 3/3;
   split sync scroll: `editor.splitSyncScroll` setting, split editors
-  of the same file scroll together with echo suppression, unit tests
-  3/3.)
+  of the same file scroll together with echo suppression, unit
+  tests 3/3.)
 - [ ] **P2** Inline blame/hover docs when language services land.
 
 ### Git / Source Control
@@ -1532,9 +1554,11 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 - [ ] **P1** Issue/PR triage keyboard flow, filters saved, notifications
   inbox, create issue/PR from context. (Saved filters + triage keys
   j/k/arrows/Home/End with roving tabindex and Enter-to-open shipped,
-  TODO row 59; create-from-context shipped: issue/PR row context menu
-  opens a follow-up issue prefilled with title + source reference;
-  notifications inbox remains, box stays open.)
+  TODO row 59; named issue/PR filters save/apply/delete per kind,
+  persisted locally — `src/lib/panel-ux/parse-saved-thread-filters.ts`;
+  create-from-context shipped: issue/PR row context menu opens a
+  follow-up issue prefilled with title + source reference;
+  notifications inbox remains in its own stack, box stays open.)
 - [x] **P2** Actions runs viewer with log search. (Runs/jobs/steps
   viewer with per-job logs, annotations and download; search filters
   case-insensitively keeping two context lines and the log's own line
@@ -1573,9 +1597,14 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   TSV/CSV/JSON/Markdown from clipboard menu, context menu and toolbar,
   EN/CS/SK, `formatRowCopy` unit-tested. Page export CSV/JSON from
   the Database panel menu downloads the visible page with a row-count
-  toast, EN/CS/SK, `formatRowsExport` unit-tested; remaining:
-  keyboard-editing audit, filter builder + raw WHERE, whole-table
-  export with progress.)
+  toast, EN/CS/SK, `formatRowsExport` unit-tested. Filter builder:
+  column/operator/value conditions (contains/equals/starts-with/
+  comparisons/NULL) plus raw WHERE, draft-until-Apply, active count,
+  clear-all; server validates columns, binds every value, refuses
+  multi-statement raw WHERE and raw WHERE on the built-in database
+  while internal tables are hidden; EN/CS/SK, `buildRowsWhere`
+  unit-tested across dialects. Remaining: keyboard-editing audit,
+  whole-table export with progress.)
 - [ ] **P1** Schema browser search, ER diagram, query history + saved
   queries, explain-plan viewer. (Schema search is tokenised,
   diacritics-folded, `_`/`-`/space-equivalent and matches entry type,

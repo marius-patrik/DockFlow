@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { errorReason } from '@/lib/microcopy/error-reason';
 import { useTRPC } from '@/lib/trpc';
 
 /** Video slice 29 (parity §32): continue-watching home row + storage policies. */
@@ -27,7 +28,13 @@ export function VideoHomeSection({
         toast.success(
           `${r.dryRun ? t('video.home.dryRun') : t('video.home.pruned')}: ${r.deleteCount} · ${(r.freedBytes / 1024 / 1024).toFixed(1)} MB`,
         ),
-      onError: (e) => toast.error(e instanceof Error ? e.message : 'Storage policy failed'),
+      onError: (e) =>
+        toast.errorCopy({
+          what: t('errorCopy.storagePolicyWhat'),
+          why: errorReason(e),
+          action: t('errorCopy.storagePolicyAction'),
+          preserved: t('errorCopy.storagePolicyPreserved'),
+        }),
     }),
   );
   const runPolicy = (dryRun: boolean) =>

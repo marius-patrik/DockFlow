@@ -4,6 +4,7 @@ import { countSqlStatements } from '../sql/count-sql-statements';
 import { stripSqlStringsAndComments } from '../sql/strip-sql-strings-and-comments';
 import { assertIdent } from './assert-ident';
 import { badRequest } from './bad-request';
+import { buildRowsWhere } from './build-rows-where';
 import { checkedValues } from './checked-values';
 import { columnDdl } from './column-ddl';
 import { MAX_QUERY_ROWS } from './driver-limits';
@@ -17,7 +18,6 @@ import type {
 } from './driver-types';
 import { engineError } from './engine-error';
 import { jsonSafeRow } from './json-safe-row';
-import { likePattern } from './like-pattern';
 import { pkNames } from './pk-names';
 import { quoteSqlite } from './quote-sqlite-identifier';
 import { resolveSqlitePath } from './resolve-sqlite-path';
@@ -148,15 +148,16 @@ export class SqliteDriver implements Driver {
     this.assertSchema(input.schema);
     this.assertTable(input.table);
     const columns = this.columns(input.table);
-    const params: unknown[] = [];
-    let where = '';
-    if (input.filter?.trim()) {
-      const pattern = likePattern(input.filter.trim());
-      where = ` where (${columns
-        .map((column) => `cast(${quoteSqlite(column.name)} as text) like ? escape '\\'`)
-        .join(' or ')})`;
-      params.push(...columns.map(() => pattern));
-    }
+    const { where, params } = buildRowsWhere(
+      { columns: columns.map((column) => column.name), ...input },
+      {
+        quote: quoteSqlite,
+        placeholder: () => '?',
+        textCast: (quoted) => `cast(${quoted} as text)`,
+        likeOperator: 'like',
+        escapeClause: "escape '\\'",
+      },
+    );
     let order = '';
     if (input.orderBy) {
       if (!columns.some((column) => column.name === input.orderBy)) {
