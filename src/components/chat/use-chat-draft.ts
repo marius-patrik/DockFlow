@@ -16,6 +16,7 @@ const WRITE_DEBOUNCE_MS = 300;
 export function useChatDraft(draftId: string): {
   draft: string;
   setDraft: (value: string) => void;
+  appendDraft: (transform: (draft: string) => string) => void;
   restored: boolean;
 } {
   const [draft, setDraftState] = useState(() => readChatDraft(draftId));
@@ -24,6 +25,8 @@ export function useChatDraft(draftId: string): {
   const pendingRef = useRef<string | null>(null);
   const draftIdRef = useRef(draftId);
   draftIdRef.current = draftId;
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
 
   const flush = useCallback(() => {
     if (timerRef.current !== null) {
@@ -67,5 +70,12 @@ export function useChatDraft(draftId: string): {
     [flush],
   );
 
-  return { draft, setDraft, restored };
+  // Transform the live draft (quote-to-composer): reads through a ref so
+  // memoised message rows never append to a stale draft snapshot.
+  const appendDraft = useCallback(
+    (transform: (draft: string) => string) => setDraft(transform(draftRef.current)),
+    [setDraft],
+  );
+
+  return { draft, setDraft, appendDraft, restored };
 }

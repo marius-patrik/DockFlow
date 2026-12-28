@@ -7,6 +7,7 @@ import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
 import { EDITOR_ACTION_COMMANDS, runEditorAction } from '@/lib/editor-actions';
 import { EDITOR_GROUP_LAYOUTS } from '@/lib/editor-group-layout';
+import { toggleEditorViewSetting } from '@/lib/editor-options/toggle-editor-view-setting';
 import { APP_VERSION } from '@/lib/help/app-version';
 import { registerCommand, runCommandById } from '@/lib/keybindings';
 import {
@@ -295,6 +296,25 @@ export function registerShellViewCommands(deps: {
         defaultBinding: '',
         handler: () => {
           runEditorAction(useAppStore.getState().activePanelId, id);
+        },
+      }),
+    ),
+    // Minimap / word-wrap toggles (UX §20 Code editor): flip the real
+    // editor settings so every Monaco surface follows and it persists.
+    ...(
+      [
+        ['editor.action.toggleMinimap', 'Toggle minimap', 'editor.minimap'],
+        ['editor.action.toggleWordWrap', 'Toggle word wrap', 'editor.wordWrap'],
+      ] as const
+    ).map(([id, label, key]) =>
+      registerCommand({
+        id,
+        label,
+        category: 'Editor',
+        defaultBinding: '',
+        handler: () => {
+          const current = loadLocalSettings().values[key];
+          updateSettingsValues({ [key]: toggleEditorViewSetting(key, current) });
         },
       }),
     ),

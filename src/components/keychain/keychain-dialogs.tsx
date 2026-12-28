@@ -133,6 +133,7 @@ export function KeychainDialogs(props: KeychainDialogsProps) {
                 {t('keychain.newPassword', { defaultValue: 'New vault password' })}
               </Label>
               <Input
+                aria-label={t('keychain.newPassword')}
                 type="password"
                 autoComplete="new-password"
                 value={newPassword}
@@ -144,6 +145,7 @@ export function KeychainDialogs(props: KeychainDialogsProps) {
                 {t('keychain.create.confirm', { defaultValue: 'Confirm password' })}
               </Label>
               <Input
+                aria-label={t('keychain.create.confirm')}
                 type="password"
                 autoComplete="new-password"
                 value={newPasswordConfirm}

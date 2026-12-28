@@ -206,6 +206,7 @@ export function EngineSection({ doc }: { doc: Doc }) {
             onChange={(e) => setShortcutQuery(e.target.value)}
           />
           <select
+            aria-label="Shortcut platform"
             className={inputCls}
             value={platform}
             onChange={(e) => setPlatform(e.target.value as typeof platform)}

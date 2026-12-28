@@ -10,7 +10,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { respondToCredentialsRequest } from '@/lib/browser-bridge';
+import { respondToCredentialsRequest, sendBrowserCommand } from '@/lib/browser-bridge';
 import { findBrowserFrameByIframe, findBrowserFrameBySource } from '@/lib/browser-frame-registry';
 import {
   buildFillPayload,
@@ -21,6 +21,11 @@ import {
 } from '@/lib/keychain-autofill';
 import { rpIdValidForHost, trustedPageUrl } from '@/lib/keychain-bridge-validation';
 import { bytesToBase64Url, encryptItemPayload } from '@/lib/keychain-crypto';
+import { autofillFieldSpecs } from '@/lib/keychain-guidance/autofill-field-specs';
+import {
+  autofillPromptFor,
+  type OpportunityField,
+} from '@/lib/keychain-guidance/autofill-prompt-for';
 import {
   createPasskeyCredential,
   getPasskeyAssertion,
@@ -58,6 +63,10 @@ interface PendingSave {
 interface PendingAutofill {
   item: DecryptedItem;
   host: string;
+  /** Further matching logins beyond the offered one (opportunity prompts). */
+  otherCount?: number;
+  /** Dismissing an opportunity prompt suppresses this host for the session. */
+  dismissHost?: string;
   respond: Respond;
 }
 
@@ -87,6 +96,7 @@ export function KeychainBridgeHost() {
   const [savePending, setSavePending] = useState<PendingSave | null>(null);
   const [autofillPending, setAutofillPending] = useState<PendingAutofill | null>(null);
   const busyRef = useRef(false);
+  const dismissedAutofillHosts = useRef(new Set<string>());
   busyRef.current = passkeyPending !== null || savePending !== null || autofillPending !== null;
 
   const persistPayload = useCallback(
@@ -324,11 +334,66 @@ export function KeychainBridgeHost() {
       }
     };
 
+    // Autofill opportunity: a login field focused in a proxied page.
+    // Page identity is the registry URL; the prompt names item + site
+    // and only an explicit Fill writes into the page.
+    const onAutofillOpportunity = (event: Event) => {
+      const detail = (event as CustomEvent).detail as {
+        fields?: unknown;
+        iframe?: HTMLIFrameElement | null;
+      } | null;
+      if (!detail || busyRef.current) return;
+      const frame = findBrowserFrameByIframe(detail.iframe);
+      if (!frame) return;
+      const page = trustedPageUrl(frame.url);
+      const state = useVaultStore.getState();
+      if (!page || state.status !== 'unlocked' || state.vaultKey === null) return;
+      const fields: OpportunityField[] = (Array.isArray(detail.fields) ? detail.fields : [])
+        .slice(0, 20)
+        .map((entry) => {
+          const record = asRecord(entry) ?? {};
+          return {
+            type: stringField(record, 'type', 32) ?? '',
+            name: stringField(record, 'name', 128) ?? '',
+            id: stringField(record, 'id', 128) ?? '',
+            autocomplete: stringField(record, 'autocomplete', 64) ?? '',
+          };
+        });
+      const matches = matchLoginsForHost(state.items, page.hostname);
+      const prompt = autofillPromptFor({
+        host: page.hostname,
+        fields,
+        matches: matches.map((item) => ({
+          id: item.record.id,
+          title: item.record.title,
+          username: item.record.username,
+        })),
+        dismissedHosts: dismissedAutofillHosts.current,
+      });
+      const item = prompt ? matches.find((entry) => entry.record.id === prompt.item.id) : undefined;
+      if (!prompt || !item) return;
+      setAutofillPending({
+        item,
+        host: prompt.host,
+        otherCount: prompt.otherCount,
+        dismissHost: prompt.host,
+        respond: (ok, result) => {
+          if (!ok) return;
+          const fill = result as ReturnType<typeof buildFillPayload>;
+          void sendBrowserCommand(frame.iframe, 'autofill', {
+            fields: autofillFieldSpecs(prompt, fill.username, fill.password),
+          });
+        },
+      });
+    };
+
     window.addEventListener('message', onMessage);
     window.addEventListener('dockflow:keychain-credentials-request', onCredentialsRequest);
+    window.addEventListener('dockflow:keychain-autofill-opportunity', onAutofillOpportunity);
     return () => {
       window.removeEventListener('message', onMessage);
       window.removeEventListener('dockflow:keychain-credentials-request', onCredentialsRequest);
+      window.removeEventListener('dockflow:keychain-autofill-opportunity', onAutofillOpportunity);
     };
   }, []);
 
@@ -446,6 +511,8 @@ export function KeychainBridgeHost() {
         open={autofillPending !== null}
         onOpenChange={(open) => {
           if (!open && autofillPending) {
+            if (autofillPending.dismissHost)
+              dismissedAutofillHosts.current.add(autofillPending.dismissHost);
             autofillPending.respond(false, undefined, 'User denied the request');
             setAutofillPending(null);
           }
@@ -453,16 +520,19 @@ export function KeychainBridgeHost() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>
-              {t('keychain.autofillConfirmTitle', { defaultValue: 'Fill login?' })}
-            </AlertDialogTitle>
+            <AlertDialogTitle>{t('keychain.autofill.confirmTitle')}</AlertDialogTitle>
             <AlertDialogDescription>
-              {t('keychain.autofillConfirmDescription', {
-                defaultValue: 'Fill {{title}} ({{username}}) on {{host}}?',
-                title: autofillPending?.item.record.title ?? '',
-                username: autofillPending?.item.record.username ?? '',
-                host: autofillPending?.host ?? '',
-              })}
+              {t(
+                autofillPending?.otherCount
+                  ? 'keychain.autofill.confirmDescriptionMore'
+                  : 'keychain.autofill.confirmDescription',
+                {
+                  title: autofillPending?.item.record.title ?? '',
+                  username: autofillPending?.item.record.username ?? '',
+                  host: autofillPending?.host ?? '',
+                  count: autofillPending?.otherCount ?? 0,
+                },
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -477,7 +547,7 @@ export function KeychainBridgeHost() {
                 }
               }}
             >
-              {t('keychain.autofillConfirmAction', { defaultValue: 'Fill' })}
+              {t('keychain.autofill.confirmAction')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

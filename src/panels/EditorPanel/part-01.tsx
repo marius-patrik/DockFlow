@@ -13,6 +13,7 @@ import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { externalChangeState } from '@/lib/editor/external-change-state';
 import { registerEditorActions } from '@/lib/editor-actions';
+import { editorScrollSync } from '@/lib/editor-scroll-sync/editor-scroll-sync';
 import {
   type CursorState,
   type EditorEncoding,
@@ -20,6 +21,7 @@ import {
   parseLanguageOverrides,
   resolveEditorLanguage,
 } from '@/lib/editor-status';
+import { registerFallbackDocumentSymbols } from '@/lib/editor-symbols/register-fallback-document-symbols';
 import { formatBlameDecoration } from '@/lib/git-blame/format-blame-decoration';
 import { editorPanelId } from '@/lib/layout';
 import { ensureLspClient, lspServerForLanguage, workspaceFileUri } from '@/lib/lsp-client';
@@ -48,6 +50,7 @@ import {
   hotExitEnabled,
   hotExitRestore,
   hotExitStorageKey,
+  legacyHotExitStorageKey,
   serializeHotExitDraft,
 } from '@/lib/workbench-options/hot-exit-draft';
 import {
@@ -416,12 +419,17 @@ export function RealFileEditor({ path }: { path: string }) {
   useEffect(() => {
     if (!hotExit || !file.data || hotExitRestoredFor.current === path) return;
     hotExitRestoredFor.current = path;
+    // Legacy unscoped drafts are removed unread (account-switch leak).
+    window.localStorage.removeItem(legacyHotExitStorageKey(path));
     const restored = hotExitRestore(
       window.localStorage.getItem(hotExitStorageKey(path)),
       file.data.content,
     );
-    if (restored !== null) setDraft(restored);
-  }, [hotExit, file.data, path]);
+    if (restored !== null) {
+      setDraft(restored);
+      toast.add({ title: t('dataLoss.bufferRecovered'), description: path });
+    }
+  }, [hotExit, file.data, path, t]);
   useEffect(() => {
     if (!hotExit || !file.data || draft === null) return;
     if (draft === file.data.content) {
@@ -736,6 +744,7 @@ export function RealFileEditor({ path }: { path: string }) {
             onMount={(editor, monaco) => {
               editorRef.current = editor;
               registerSnippetCompletions(monaco);
+              registerFallbackDocumentSymbols(monaco);
               publishEditorActions(editor, editorPanelId(path));
               const dispose = registerMonacoClipboard(editor);
               editor.onDidDispose(dispose);
@@ -749,6 +758,23 @@ export function RealFileEditor({ path }: { path: string }) {
                 });
               });
               editor.onDidDispose(() => cursorSub.dispose());
+              // editor.splitSyncScroll: split editors of the same file
+              // scroll together; the setting is read live so toggling
+              // it applies without remounting.
+              const scrollSync = editorScrollSync.register(path, (scrollTop) => {
+                if (getSettingsValues()['editor.splitSyncScroll'] === true) {
+                  editor.setScrollTop(scrollTop);
+                }
+              });
+              const scrollSub = editor.onDidScrollChange((event) => {
+                if (getSettingsValues()['editor.splitSyncScroll'] === true) {
+                  scrollSync.publish(event.scrollTop);
+                }
+              });
+              editor.onDidDispose(() => {
+                scrollSub.dispose();
+                scrollSync.dispose();
+              });
             }}
             options={monacoOptions}
           />

@@ -79,7 +79,7 @@ import { panelSearchAliases } from '@/lib/palette/panel-search-aliases';
 import { rankPaletteItems } from '@/lib/palette/rank-palette-items';
 import { scopeShowsGroup } from '@/lib/palette/scope-shows-group';
 import { requestSettingsField } from '@/lib/palette/settings-field-request';
-import { confirmSignOutIfDirty } from '@/lib/session/confirm-sign-out-if-dirty';
+import { requestSignOut } from '@/lib/session/request-sign-out';
 import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
 import { SETTINGS_SCHEMA } from '@/lib/settings-schema';
 import { settingSearchHaystack } from '@/lib/settings-search/setting-search-haystack';
@@ -257,7 +257,7 @@ export function CommandPalette({
       icon: Save,
       action: () => {
         saveLayout();
-        toast.add({ title: 'Layout saved', description: 'Synced to your account.' });
+        toast.successCopy({ done: 'Layout saved', detail: 'Synced to your account' });
       },
     },
     {
@@ -649,12 +649,9 @@ export function CommandPalette({
                   value="sign-out"
                   onSelect={() =>
                     run('sign-out', () => {
-                      void confirmSignOutIfDirty(useAppStore.getState().dirtyFiles, {
-                        title: t('confirmDialog.signOutDirtyTitle'),
-                        body: (count) => t('confirmDialog.signOutDirtyBody', { count }),
-                        actionLabel: t('confirmDialog.signOutAnyway'),
-                      }).then((ok) => {
-                        if (ok) void signOut().then(() => queryClient.invalidateQueries());
+                      void requestSignOut(t, async () => {
+                        await signOut();
+                        await queryClient.invalidateQueries();
                       });
                     })
                   }

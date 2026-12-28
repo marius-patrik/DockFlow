@@ -88,6 +88,7 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
           onChange={(e) => setIconQuery(e.target.value)}
         />
         <select
+          aria-label={t('a11y.iconCategory')}
           className={inputClass}
           value={iconCategory}
           onChange={(e) => setIconCategory(e.target.value as IconCategory | 'all')}
@@ -133,6 +134,7 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
 
       <h4 className="mt-1 font-medium">SmartArt</h4>
       <select
+        aria-label={t('a11y.smartArtCategory')}
         className={inputClass}
         value={smartArtCategory}
         onChange={(e) => setSmartArtCategory(e.target.value)}
@@ -257,6 +259,7 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
       {selected ? (
         <>
           <select
+            aria-label={t('a11y.linkKind')}
             className={inputClass}
             value={selected.linkKind}
             onChange={(e) => shape({ linkKind: e.target.value as SlideShape['linkKind'] })}
@@ -283,6 +286,7 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
           </select>
           {(selected.linkKind === 'slide' || selected.linkKind === 'zoomSlide') && (
             <select
+              aria-label={t('a11y.linkTarget')}
               className={inputClass}
               value={selected.linkTarget}
               onChange={(e) => shape({ linkTarget: e.target.value })}
@@ -298,6 +302,7 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
           )}
           {selected.linkKind === 'bookmark' && (
             <select
+              aria-label={t('a11y.linkTarget')}
               className={inputClass}
               value={selected.linkTarget}
               onChange={(e) => shape({ linkTarget: e.target.value })}
@@ -314,6 +319,7 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
           )}
           {selected.linkKind === 'customShow' && (
             <select
+              aria-label={t('a11y.linkTarget')}
               className={inputClass}
               value={selected.linkTarget}
               onChange={(e) => shape({ linkTarget: e.target.value })}
@@ -330,6 +336,7 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
           )}
           {selected.linkKind === 'zoomSection' && (
             <select
+              aria-label={t('slide.chooseShow')}
               className={inputClass}
               value={selected.linkTarget}
               onChange={(e) => shape({ linkTarget: e.target.value })}
@@ -377,6 +384,7 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
           />
           <div className="grid grid-cols-2 gap-2">
             <select
+              aria-label={t('a11y.actionTrigger')}
               className={inputClass}
               value={selected.actionOn}
               onChange={(e) => shape({ actionOn: e.target.value as SlideShape['actionOn'] })}
@@ -390,6 +398,7 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
               </option>
             </select>
             <select
+              aria-label={t('a11y.actionKind')}
               className={inputClass}
               value={selected.actionKind}
               onChange={(e) => shape({ actionKind: e.target.value as SlideShape['actionKind'] })}

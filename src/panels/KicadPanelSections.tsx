@@ -13,6 +13,7 @@ import { SymbolEditor } from '@/components/kicad/SymbolEditor';
 import { TransferPanel } from '@/components/kicad/TransferPanel';
 import { VerificationPanel } from '@/components/kicad/VerificationPanel';
 import { Button } from '@/components/ui/button';
+import { handleRovingKeyDown } from '@/lib/accessibility/handle-roving-key-down';
 import { pcbTouchTargetMinHeightPx } from '@/lib/kicad/customisation';
 import { editableFromBoardFootprint } from '@/lib/kicad/footprint-editor';
 import { newUuid } from '@/lib/kicad/schematic';
@@ -45,7 +46,12 @@ export function KicadPanelSections({ state }: { state: KicadPanelState }) {
   } = state;
   return (
     <>
-      <div className="flex shrink-0 gap-1 border-b p-1" role="tablist" aria-label="PCB sub-editors">
+      <div
+        className="flex shrink-0 gap-1 border-b p-1"
+        role="tablist"
+        aria-label="PCB sub-editors"
+        onKeyDown={(event) => handleRovingKeyDown(event, '[role="tab"]')}
+      >
         {(
           [
             'schematic',
@@ -70,6 +76,7 @@ export function KicadPanelSections({ state }: { state: KicadPanelState }) {
             size="sm"
             role="tab"
             aria-selected={subEditor === mode}
+            tabIndex={subEditor === mode ? 0 : -1}
             variant={subEditor === mode ? 'default' : 'ghost'}
             style={{ minHeight: pcbTouchTargetMinHeightPx(preferences) }}
             onClick={() => setSubEditor(mode)}

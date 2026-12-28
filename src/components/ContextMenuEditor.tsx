@@ -392,7 +392,7 @@ export function ContextMenuEditor() {
                   {action.confirm ? ' · confirm' : ''}
                 </span>
               </span>
-              <Tip content="Delete custom action">
+              <Tip content="Delete custom action" consequence="Removes it from every context menu.">
                 <Button
                   size="icon"
                   aria-label="Delete custom action"
@@ -525,6 +525,7 @@ export function ContextMenuEditor() {
           </p>
         </div>
         <Textarea
+          aria-label="Context menu config JSON"
           className="min-h-48 font-mono text-xs"
           value={jsonText ?? JSON.stringify(config, null, 2)}
           onChange={(event) => setJsonText(event.target.value)}

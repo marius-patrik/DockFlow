@@ -2,19 +2,37 @@ import { Input as InputPrimitive } from '@base-ui/react/input';
 import { cn } from 'cn';
 import type * as React from 'react';
 import { resolveInputAttributes } from '@/lib/input-attributes/resolve-input-attributes';
+import { placeholderAriaLabel } from '@/lib/microcopy/placeholder-aria-label';
 
-function Input({ className, type, name, id, ...props }: React.ComponentProps<'input'>) {
+function Input({
+  className,
+  type,
+  name,
+  id,
+  placeholder,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
+  ...props
+}: React.ComponentProps<'input'>) {
   // Keyboard/autofill defaults by field kind (UX phase 29): email,
   // URL, search and number fields get the right touch keyboard,
   // code-like fields skip capitalise/autocorrect/spellcheck, and
   // identity fields earn their autocomplete token. Defaults spread
   // first — every explicit caller attribute wins.
   const defaults = resolveInputAttributes({ type, name, id });
+  // Placeholder is never the only label (UX §4): a field named only
+  // by its placeholder keeps that name for assistive tech once
+  // typing hides the placeholder. Explicit names and id-labelled
+  // fields resolve undefined and keep their own naming.
+  const derivedLabel = placeholderAriaLabel({ placeholder, ariaLabel, ariaLabelledBy, id });
   return (
     <InputPrimitive
       type={type}
       name={name}
       id={id}
+      placeholder={placeholder}
+      aria-label={ariaLabel ?? derivedLabel}
+      aria-labelledby={ariaLabelledBy}
       data-slot="input"
       className={cn(
         'h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40',

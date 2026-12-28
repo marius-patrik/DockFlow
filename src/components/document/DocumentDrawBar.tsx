@@ -657,7 +657,7 @@ export function DocumentDrawBar({ editor, onClose }: { editor: Editor; onClose: 
             setSelectedIds([]);
           }}
         >
-          {t('document.drawClear', 'Clear')}
+          {t('document.drawClear', 'Clear drawing')}
         </Button>
         <span className="flex-1" />
         <Button size="sm" className="h-7 text-xs" onClick={commit}>

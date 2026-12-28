@@ -1100,6 +1100,24 @@ async function landBatch(batch: BatchResult): Promise<LandBatchOutcome> {
   return 'failed';
 }
 
+<<<<<<< HEAD
+=======
+/**
+ * Arm only batch PRs: disarm constituent PR auto-merge before
+ * batch CI starts, so constituents neither burn duplicate CI
+ * nor merge out from under the batch. No PR / not armed is fine.
+ */
+async function disarmTipAutoMerge(tips: string[]): Promise<number> {
+  let disarmed = 0;
+  await pool(tips, 8, async (tip) => {
+    const r = await gh(['pr', 'merge', tip, '--repo', repoSlug, '--disable-auto']);
+    if (r.code === 0) disarmed++;
+  });
+  if (disarmed > 0) console.log(`land-all: disarmed auto-merge on ${disarmed} constituent PR(s)`);
+  return disarmed;
+}
+
+>>>>>>> origin/dev
 /** Close constituent PRs still open after their batch merged. */
 async function closeSuperseded(tips: string[]): Promise<number> {
   let closed = 0;
@@ -1175,7 +1193,7 @@ async function landBatches(
       `${speculative ? ' (speculative graph-coloured mega-batches, CI in parallel, no integrator order)' : ''}: ` +
       groups.map((g) => g.length).join('/'),
   );
-  if (speculative) await disarmConstituents(clean.map((t) => t.branch));
+  if (speculative) await disarmTipAutoMerge(clean.map((t) => t.branch));
   const built = await Promise.all(
     groups.map((g, i) =>
       buildBatch(

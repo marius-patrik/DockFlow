@@ -8,7 +8,9 @@ import {
   ReactFlow,
   ReactFlowProvider,
   reconnectEdge,
+  ViewportPortal,
 } from '@xyflow/react';
+import { useTranslation } from 'react-i18next';
 import { X } from '@/components/AnimatedIcon';
 import { absolutePosition } from '@/components/diagram/absolute-position';
 import { DiagramEdgeView } from '@/components/diagram/DiagramEdgeView';
@@ -52,6 +54,7 @@ function DiagramVisualEditorInner({
   registerFlush,
   onOpenCode,
 }: DiagramVisualEditorProps) {
+  const { t } = useTranslation();
   const core = useDiagramVisualEditor({
     model: initialModel,
     warnings,
@@ -95,6 +98,10 @@ function DiagramVisualEditorInner({
     editorContext,
     onKeyDown,
     onDrop,
+    onNodeDrag,
+    clearSnapGuides,
+    snapGuides,
+    statusKey,
     singleNode,
     singleEdge,
   } = core;
@@ -113,11 +120,19 @@ function DiagramVisualEditorInner({
           // biome-ignore lint/a11y/noNoninteractiveTabindex: canvas keyboard shortcuts (copy/paste/nudge)
           tabIndex={0}
           role="application"
-          aria-label="Diagram canvas"
+          aria-label={t('a11y.diagramCanvas')}
+          aria-describedby="diagram-canvas-summary"
           onKeyDown={onKeyDown}
           onDrop={onDrop}
           onDragOver={(event) => event.preventDefault()}
         >
+          <span id="diagram-canvas-summary" className="sr-only">
+            {t('a11y.diagramSummary', {
+              nodes: nodes.length,
+              edges: edges.length,
+              selected: selectedNodes.length,
+            })}
+          </span>
           <style>{DIAGRAM_VISUAL_CSS}</style>
           <ReactFlow<DNode, DEdge>
             nodes={nodes}
@@ -153,7 +168,9 @@ function DiagramVisualEditorInner({
               const nextEdges = reconnectEdge(oldEdge, connection, edgesRef.current) as DEdge[];
               mutate(nodesRef.current, nextEdges);
             }}
+            onNodeDrag={onNodeDrag}
             onNodeDragStop={(_event, dragged) => {
+              clearSnapGuides();
               reparentOnDragStop(dragged);
               flush();
             }}
@@ -198,7 +215,31 @@ function DiagramVisualEditorInner({
                 maskColor="color-mix(in oklch, var(--background) 70%, transparent)"
               />
             )}
+            {snapGuides.length > 0 ? (
+              <ViewportPortal>
+                {snapGuides.map((guide) => (
+                  <div
+                    key={`${guide.axis}:${guide.position}`}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute bg-ring"
+                    style={
+                      guide.axis === 'x'
+                        ? { left: guide.position, top: -10000, width: 1, height: 20000 }
+                        : { top: guide.position, left: -10000, height: 1, width: 20000 }
+                    }
+                  />
+                ))}
+              </ViewportPortal>
+            ) : null}
           </ReactFlow>
+          {statusKey ? (
+            <div
+              role="status"
+              className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-md border bg-background/90 px-2.5 py-1.5 text-xs shadow-sm backdrop-blur"
+            >
+              {t(statusKey)}
+            </div>
+          ) : null}
           {nodes.length === 0 && (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
               <p className="max-w-xs text-center text-sm text-muted-foreground">

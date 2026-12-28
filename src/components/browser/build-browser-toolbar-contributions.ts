@@ -167,6 +167,7 @@ export function buildBrowserToolbarContributions(
           {
             id: 'browser.clear-data',
             label: t('browser.clearData'),
+            consequence: t('browser.clearDataDescription'),
             icon: toolbarIcon(BrowserIcons.clear),
             destructive: true,
             separatorBefore: true,

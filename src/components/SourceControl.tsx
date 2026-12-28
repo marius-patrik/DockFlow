@@ -52,7 +52,6 @@ export {
 
 import { FileTypeIcon } from '@/lib/file-icons';
 import { useKeyCommand } from '@/lib/keybindings';
-import { buildSuccessToast } from '@/lib/panel-states/build-success-toast';
 import { celebrateMilestone } from '@/lib/panel-states/celebrate-milestone';
 import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
 import type { ToolbarAction } from '@/lib/toolbar';
@@ -155,11 +154,31 @@ export function SourceControl({
       await invalidateGit();
     }
   };
+  const restoreTrash = useMutation(
+    trpc.files.trashRestore.mutationOptions({
+      onSuccess: async () => {
+        await invalidateGit();
+        await queryClient.invalidateQueries(trpc.files.list.queryFilter());
+      },
+      onError,
+    }),
+  );
   const discard = useMutation(
     trpc.git.discard.mutationOptions({
-      onSuccess: async () => {
+      onSuccess: async (data) => {
         setDiscardTarget(null);
         await invalidateGit();
+        if (data.trashIds.length === 0) return;
+        const trashIds = data.trashIds;
+        toast.add({
+          title: t('dataLoss.discardSnapshot'),
+          actionProps: {
+            children: t('dataLoss.undo'),
+            onClick: () => {
+              for (const id of trashIds) restoreTrash.mutate({ id, overwrite: true });
+            },
+          },
+        });
       },
       onError,
     }),
@@ -181,7 +200,10 @@ export function SourceControl({
             description: t('panelStates.firstCommitBody'),
           })
         ) {
-          toast.add(buildSuccessToast({ title: t('panelStates.committed') }));
+          toast.successCopy({
+            done: 'Committed changes',
+            detail: 'Push to share them with the remote',
+          });
         }
         await invalidateGit();
       },
@@ -229,7 +251,10 @@ export function SourceControl({
     try {
       await pull.mutateAsync();
       await push.mutateAsync();
-      toast.add({ title: 'Synced' });
+      toast.successCopy({
+        done: 'Pulled and pushed changes',
+        detail: 'Your branch matches the remote',
+      });
     } catch {
       // mutationOptions onError already toasted.
     }
@@ -658,10 +683,10 @@ export function SourceControl({
             </DialogTitle>
             <DialogDescription>
               {discardTarget?.kind === 'untracked'
-                ? `${discardTarget.path} will be deleted from disk. This cannot be undone.`
+                ? t('dataLoss.discardUntrackedBody', { path: discardTarget.path })
                 : discardTarget?.kind === 'staged'
-                  ? `Staged and working-tree changes to ${discardTarget.path} will be discarded, restoring the HEAD version. This cannot be undone.`
-                  : `Working-tree changes to ${discardTarget?.path} will be discarded${' '}(any staged copy is kept). This cannot be undone.`}
+                  ? t('dataLoss.discardStagedBody', { path: discardTarget.path })
+                  : t('dataLoss.discardWorktreeBody', { path: discardTarget?.path ?? '' })}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

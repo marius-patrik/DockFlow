@@ -139,6 +139,12 @@ export function mergeWithDefaults(rawValues: SettingsValues | null | undefined):
       // (VS Code slice 6 pickers; written by the status bar itself).
       'general.hiddenStatusItems',
       'editor.languageOverrides',
+      // Sidebar section expansion/scroll memory per workspace
+      // (written by SidebarSection itself).
+      'general.sidebarSectionState',
+      // Global-toolbar action order/visibility (written by the
+      // toolbar's own Customise menu).
+      'general.toolbarActionCustomisation',
     ]) {
       if (extra in values) merged[extra] = values[extra];
     }

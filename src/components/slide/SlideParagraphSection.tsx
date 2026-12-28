@@ -519,7 +519,7 @@ export function SlideParagraphSection({
         <button
           type="button"
           className={btnClass}
-          aria-label="Decrease list level"
+          aria-label="Level: decrease list level"
           onClick={() => onShape({ listLevels: shiftListLevels(selected, allLines, -1) })}
         >
           ⇤ Level
@@ -527,7 +527,7 @@ export function SlideParagraphSection({
         <button
           type="button"
           className={btnClass}
-          aria-label="Increase list level"
+          aria-label="Level: increase list level"
           onClick={() => onShape({ listLevels: shiftListLevels(selected, allLines, 1) })}
         >
           Level ⇥

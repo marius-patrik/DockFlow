@@ -504,6 +504,7 @@ export function PdfTools({
                 </label>
               ) : field.options ? (
                 <select
+                  aria-label={field.name}
                   className="h-7 rounded-md border border-input bg-transparent px-1 text-xs"
                   value={values[field.name] ?? ''}
                   disabled={field.readOnly}
@@ -520,6 +521,7 @@ export function PdfTools({
                 </select>
               ) : (
                 <Input
+                  aria-label={field.name}
                   value={values[field.name] ?? ''}
                   disabled={field.readOnly || field.type === 'other'}
                   className="h-7 text-xs"

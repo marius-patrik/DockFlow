@@ -454,11 +454,16 @@ function ReleaseDialog({
           </div>
           <div className="grid gap-1 text-xs">
             {t('repository.releases.releaseTitle')}
-            <Input value={name} onChange={(event) => setName(event.target.value)} />
+            <Input
+              aria-label={t('repository.releases.releaseTitle')}
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
           </div>
           <div className="grid gap-1 text-xs">
             {t('repository.releases.releaseNotes')}
             <Textarea
+              aria-label={t('repository.releases.releaseNotes')}
               value={body}
               onChange={(event) => setBody(event.target.value)}
               rows={7}

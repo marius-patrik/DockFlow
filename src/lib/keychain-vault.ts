@@ -4,6 +4,7 @@
  * re-exports the same public API so importers are untouched.
  */
 
+export { analyseImport, type ImportReport } from './keychain-vault/analyse-import';
 export type { ImportedItem } from './keychain-vault/imported-item';
 export { parseBitwardenJson } from './keychain-vault/parse-bitwarden-json';
 export { parseCsv } from './keychain-vault/parse-csv';

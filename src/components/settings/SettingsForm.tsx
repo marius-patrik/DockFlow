@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { EditorSettingsPreview } from '@/components/settings/EditorSettingsPreview';
 import { SettingFieldControl } from '@/components/settings/SettingFieldControl';
 import { Button } from '@/components/ui/button';
 import { FieldGroup, FieldLegend, FieldSet } from '@/components/ui/field';
@@ -99,6 +100,7 @@ export function SettingsForm({
                 />
               ))}
             </FieldGroup>
+            {section.id === 'editor' ? <EditorSettingsPreview values={values} /> : null}
             <Separator />
           </FieldSet>
         ))}

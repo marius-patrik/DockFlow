@@ -110,6 +110,7 @@ export function BoardSetupSection({
     <div className="flex items-center justify-between gap-2 text-xs">
       <span>{label}</span>
       <Input
+        aria-label={label}
         className="h-7 w-24"
         defaultValue={formatLength(setup.constraints[key], setup.units)}
         key={`${key}-${setup.constraints[key]}-${setup.units}`}

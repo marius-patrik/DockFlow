@@ -376,27 +376,35 @@ export function SimulationPanel({
         <div className="grid grid-cols-2 gap-1">
           <div className="flex flex-col gap-1">
             Source
-            <Input value={source} onChange={(e) => setSource(e.target.value)} />
+            <Input aria-label="Source" value={source} onChange={(e) => setSource(e.target.value)} />
           </div>
           <div className="flex flex-col gap-1">
             Output net
-            <Input value={output} onChange={(e) => setOutput(e.target.value)} />
+            <Input
+              aria-label="Output net"
+              value={output}
+              onChange={(e) => setOutput(e.target.value)}
+            />
           </div>
           <div className="flex flex-col gap-1">
             Start
-            <Input value={start} onChange={(e) => setStart(e.target.value)} />
+            <Input aria-label="Start" value={start} onChange={(e) => setStart(e.target.value)} />
           </div>
           <div className="flex flex-col gap-1">
             Stop
-            <Input value={stop} onChange={(e) => setStop(e.target.value)} />
+            <Input aria-label="Stop" value={stop} onChange={(e) => setStop(e.target.value)} />
           </div>
           <div className="flex flex-col gap-1">
             Step
-            <Input value={step} onChange={(e) => setStep(e.target.value)} />
+            <Input aria-label="Step" value={step} onChange={(e) => setStep(e.target.value)} />
           </div>
           <div className="flex flex-col gap-1">
             Points/dec
-            <Input value={points} onChange={(e) => setPoints(e.target.value)} />
+            <Input
+              aria-label="Points/dec"
+              value={points}
+              onChange={(e) => setPoints(e.target.value)}
+            />
           </div>
         </div>
         <label className="flex flex-col gap-1">
@@ -482,6 +490,7 @@ export function SimulationPanel({
         <div>
           <p className="font-medium">Model editor</p>
           <select
+            aria-label="Model editor"
             className="w-full rounded border bg-background p-1"
             value={selectedRef}
             onChange={(event) => setSelectedRef(event.target.value)}
@@ -496,6 +505,7 @@ export function SimulationPanel({
           {selectedRef && (
             <div className="mt-1 flex flex-col gap-1">
               <select
+                aria-label="Model"
                 className="rounded border bg-background p-1"
                 value={models[selectedRef]?.modelName ?? ''}
                 onChange={(event) =>
@@ -692,11 +702,19 @@ export function SimulationPanel({
         <div className="flex flex-wrap items-end gap-1">
           <div className="flex flex-col gap-1 text-xs">
             Sweep ref
-            <Input value={sweepRef} onChange={(e) => setSweepRef(e.target.value)} />
+            <Input
+              aria-label="Sweep ref"
+              value={sweepRef}
+              onChange={(e) => setSweepRef(e.target.value)}
+            />
           </div>
           <div className="flex flex-col gap-1 text-xs">
             Values
-            <Input value={sweepValues} onChange={(e) => setSweepValues(e.target.value)} />
+            <Input
+              aria-label="Values"
+              value={sweepValues}
+              onChange={(e) => setSweepValues(e.target.value)}
+            />
           </div>
           <Button
             size="sm"
@@ -707,11 +725,20 @@ export function SimulationPanel({
             Parameter sweep
           </Button>
           <div className="flex flex-col gap-1 text-xs">
-            MC tol %<Input value={mcTolerance} onChange={(e) => setMcTolerance(e.target.value)} />
+            MC tol %
+            <Input
+              aria-label="MC tol %"
+              value={mcTolerance}
+              onChange={(e) => setMcTolerance(e.target.value)}
+            />
           </div>
           <div className="flex flex-col gap-1 text-xs">
             MC runs
-            <Input value={mcRuns} onChange={(e) => setMcRuns(e.target.value)} />
+            <Input
+              aria-label="MC runs"
+              value={mcRuns}
+              onChange={(e) => setMcRuns(e.target.value)}
+            />
           </div>
           <Button
             size="sm"
@@ -730,7 +757,11 @@ export function SimulationPanel({
         <div className="flex flex-wrap items-end gap-1">
           <div className="flex flex-col gap-1 text-xs">
             Setup name
-            <Input value={setupName} onChange={(e) => setSetupName(e.target.value)} />
+            <Input
+              aria-label="Setup name"
+              value={setupName}
+              onChange={(e) => setSetupName(e.target.value)}
+            />
           </div>
           <Button size="sm" variant="ghost" onClick={saveSetup}>
             Save setup

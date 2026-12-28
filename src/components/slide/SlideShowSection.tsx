@@ -138,6 +138,7 @@ export function SlideShowSection(props: SlideShowSectionProps) {
       )}
       {s.slidesMode === 'custom' && (
         <select
+          aria-label="Custom show"
           className={inputClass}
           value={s.customShowName}
           onChange={(e) => set({ customShowName: e.target.value })}
