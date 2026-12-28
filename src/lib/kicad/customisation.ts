@@ -1692,3 +1692,22 @@ export function pcbTouchTargetMinHeightPx(prefs: PcbPreferences): number {
   const scale = Math.min(2.5, Math.max(1, prefs.touchTargetScale || 1));
   return Math.round(28 * scale);
 }
+
+/* settings-dead-b2: symbol/footprint grid pitch wired. */
+
+/** Grid line positions (mm) covering [min,max] at the editor pitch. */
+export function pcbGridPositions(
+  prefs: PcbPreferences,
+  editor: 'symbol' | 'footprint',
+  min: number,
+  max: number,
+): number[] {
+  if (!prefs.showGrid) return [];
+  const pitch = prefs.gridMm[editor];
+  if (!(pitch > 0) || !(max > min)) return [];
+  const out: number[] = [];
+  for (let v = Math.ceil(min / pitch) * pitch; v <= max && out.length < 400; v += pitch) {
+    out.push(Math.round(v * 1e6) / 1e6);
+  }
+  return out;
+}

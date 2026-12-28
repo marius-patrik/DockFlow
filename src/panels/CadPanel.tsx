@@ -54,7 +54,12 @@ import {
 } from '@/lib/cad/accessibility';
 import {
   CAD_COMMANDS,
+  cadNewDesignDefaults,
+  cadPixelRatio,
   cadRecoveryIntervalMs,
+  cadViewportBackground,
+  cadViewportEdgeColour,
+  formatCadLength,
   normalizeCustomisation,
   snapSketchPoint,
 } from '@/lib/cad/customisation';
@@ -218,7 +223,9 @@ function CadViewport({ result, design }: { result: CadRecomputeResult | null; de
     const controls = controlsRef.current;
     if (!scene || !renderer || !controls) return;
     const viewport = normalizeCadViewport(design.viewport);
-    scene.background = new Three.Color(viewport.background);
+    const prefs = normalizeCustomisation(design.customisation).preferences;
+    scene.background = new Three.Color(cadViewportBackground(prefs, viewport.background));
+    renderer.setPixelRatio(cadPixelRatio(prefs, window.devicePixelRatio));
     if (gridRef.current) gridRef.current.visible = viewport.gridVisible;
     if (axesRef.current) axesRef.current.visible = viewport.originVisible;
     if (groundRef.current) groundRef.current.visible = viewport.groundVisible;
@@ -371,7 +378,11 @@ function CadViewport({ result, design }: { result: CadRecomputeResult | null; de
                 ? 45
                 : 25,
           ),
-          new Three.LineBasicMaterial({ color: 0x27272a }),
+          new Three.LineBasicMaterial({
+            color: cadViewportEdgeColour(
+              normalizeCustomisation(design.customisation).preferences,
+            ),
+          }),
         );
         group.add(edges);
       }
@@ -739,7 +750,7 @@ export function CadPanel() {
     try {
       const row = await create.mutateAsync({
         name: 'Untitled design',
-        document: defaultCadDesign(),
+        document: { ...defaultCadDesign(), ...cadNewDesignDefaults(cadPrefs) },
       });
       setDesignId(row.id);
       setName(row.name);
@@ -862,8 +873,8 @@ export function CadPanel() {
       setError(
         result
           ? `Measure: volume ${result.mass.volume.toFixed(1)} mm³ · size ${result.mass.bbox.max
-              .map((value, i) => (value - result.mass.bbox.min[i]).toFixed(1))
-              .join(' × ')} mm`
+              .map((value, i) => formatCadLength(cadPrefs, value - result.mass.bbox.min[i]))
+              .join(' × ')}`
           : 'Measure: recompute first',
       ),
     'cad.design.new': () => void newDesign(),
@@ -2237,13 +2248,14 @@ export function CadPanel() {
             <div>Volume: {result.mass.volume.toFixed(1)} mm³</div>
             <div>Area: {result.mass.area.toFixed(1)} mm²</div>
             <div>Inertia: {result.mass.inertia.map((v) => v.toExponential(2)).join(' / ')} mm⁵</div>
-            <div>Centroid: {result.mass.centroid.map((v) => v.toFixed(1)).join(', ')} mm</div>
+            <div>
+              Centroid: {result.mass.centroid.map((v) => formatCadLength(cadPrefs, v)).join(', ')}
+            </div>
             <div>
               Size:{' '}
               {result.mass.bbox.max
-                .map((value, i) => (value - result.mass.bbox.min[i]).toFixed(1))
-                .join(' × ')}{' '}
-              mm
+                .map((value, i) => formatCadLength(cadPrefs, value - result.mass.bbox.min[i]))
+                .join(' × ')}
             </div>
           </div>
         )}
