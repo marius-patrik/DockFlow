@@ -125,14 +125,3 @@ export const profilesRouter = t.router({
     return { profiles };
   }),
 });
- * User profile folders on disk: .data/user-profiles/<userId>/<profileId>/
- * {profile,layout,color,ui-icons,file-icons,context-menu,keybindings,video}.json — the same folder
- * shape as the built-ins in repo .data/resourcepacks/. The settings record
-  const base = path.join(ROOT, '.data', 'user-profiles');
-  await writeFile(path.join(dir, 'profile.json'), `${JSON.stringify(profile.manifest, null, 2)}\n`);
-    const file = `${kind}.json`;
-      await writeFile(path.join(dir, file), `${JSON.stringify(doc, null, 2)}\n`);
-  /** Mirror the account's user profiles to .data/user-profiles/<userId>/. */
-        const manifest = JSON.parse(await readFile(path.join(base, entry, 'profile.json'), 'utf8'));
-            layers[kind] = JSON.parse(
-              await readFile(path.join(base, entry, `${kind}.json`), 'utf8'),
