@@ -6,6 +6,7 @@ import { toast } from '@/components/ui/toast';
 import { activeLyricIndex, parseSyncedLyrics } from '@/lib/music-library';
 import { filterExplicit } from '@/lib/music-settings';
 import { parseSmartPlaylistRules } from '@/lib/music-smart-playlist';
+import { promptText } from '@/lib/prompt/prompt-text';
 import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
 import { formatDuration } from './shared';
 import type { MusicPanelContext } from './use-music-panel';
@@ -163,8 +164,11 @@ export function MusicPanelViews({ ctx }: { ctx: MusicPanelContext }) {
               'playlist',
             )
           }
-          onRename={() => {
-            const name = window.prompt(t('music.renamePlaylist'), activePlaylist.name);
+          onRename={async () => {
+            const name = await promptText({
+              title: t('music.renamePlaylist'),
+              initialValue: activePlaylist.name,
+            });
             if (name?.trim())
               renamePlaylist.mutate(
                 { id: activePlaylist.id, name: name.trim() },

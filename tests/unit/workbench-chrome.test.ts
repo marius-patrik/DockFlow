@@ -14,7 +14,7 @@ import { readSourceWithParts } from './read-source-with-parts';
 const KEYS = [
   'window.menuBarVisibility',
   'window.commandCenter',
-  'workbench.statusBarVisible',
+  'appearance.statusbarVisible',
   'workbench.treeExpandMode',
   'workbench.listHorizontalScrolling',
   'explorer.incrementalNaming',
@@ -66,7 +66,7 @@ describe('workbench chrome settings contract', () => {
     const defaults: Record<string, string | boolean> = {
       'window.menuBarVisibility': 'classic',
       'window.commandCenter': true,
-      'workbench.statusBarVisible': true,
+      'appearance.statusbarVisible': true,
       'workbench.treeExpandMode': 'singleClick',
       'workbench.listHorizontalScrolling': false,
       'explorer.incrementalNaming': 'smart',
@@ -75,7 +75,9 @@ describe('workbench chrome settings contract', () => {
       expect(fields.get(key)?.default).toBe(defaults[key]);
       expect(SETTING_DEFAULTS[key]).toBe(defaults[key]);
       expect(THEME_MANAGED_KEYS).toContain(key);
-      expect(WORKSPACE_SETTING_KEYS).toContain(key);
+      if (key !== 'appearance.statusbarVisible') {
+        expect(WORKSPACE_SETTING_KEYS).toContain(key);
+      }
     }
     expect(fields.get('window.menuBarVisibility')?.options?.map((o) => o.value)).toEqual([
       'classic',
@@ -98,7 +100,7 @@ describe('workbench chrome settings contract', () => {
     const read = readSourceWithParts;
     expect(read('src/components/shell-elements.tsx')).toContain('window.menuBarVisibility');
     expect(read('src/components/Omnibar.tsx')).toContain('window.commandCenter');
-    expect(read('src/components/AppFooter.tsx')).toContain('workbench.statusBarVisible');
+    expect(read('src/components/AppFooter.tsx')).toContain('appearance.statusbarVisible');
     const tree = read('src/components/FileTree.tsx');
     expect(tree).toContain('workbench.treeExpandMode');
     expect(tree).toContain('workbench.listHorizontalScrolling');

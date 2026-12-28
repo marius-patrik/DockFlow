@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { Schematic } from '@/lib/kicad/schematic';
@@ -124,9 +125,9 @@ export function SchematicEditSection(props: Props) {
         <Button size="sm" variant="outline" disabled={!props.canRedo} onClick={props.onRedo}>
           Redo
         </Button>
-        <span className="min-w-0 truncate text-muted-foreground" title={props.historyLabel}>
-          {props.historyLabel}
-        </span>
+        <Tip content={props.historyLabel}>
+          <span className="min-w-0 truncate text-muted-foreground">{props.historyLabel}</span>
+        </Tip>
       </div>
       <div className="flex gap-1">
         <Button size="sm" variant="ghost" onClick={() => props.onZoomPreset('fitSheet')}>
