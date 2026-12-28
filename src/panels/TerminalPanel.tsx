@@ -2,15 +2,18 @@ import '@xterm/xterm/css/xterm.css';
 import { FitAddon } from '@xterm/addon-fit';
 import { WebglAddon } from '@xterm/addon-webgl';
 import { Terminal } from '@xterm/xterm';
-import { Eraser } from 'lucide-react';
+import { Bell, ChevronDown, ChevronUp, Eraser, Search, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Terminal as TerminalAnimated } from '@/components/AnimatedIcon';
 import { PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import { useSession } from '@/lib/auth-client';
+import { openBrowserTab } from '@/lib/browser-engine';
 import { readClipboardText, registerClipboardProvider, writeClipboardText } from '@/lib/clipboard';
 import { useOmnibarContribution } from '@/lib/omnibar';
+import { terminalFindMatches } from '@/lib/panel-ux/terminal-find-matches';
+import { terminalLinkRanges } from '@/lib/panel-ux/terminal-link-ranges';
 import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
 import { endpointWsUrl } from '@/lib/remote-servers/active-endpoint';
 import { useSetting } from '@/lib/settings';
@@ -88,6 +91,11 @@ export function TerminalPanel() {
   const defaultProfile = useSetting<string>('terminal.defaultProfile');
   const shellIntegration = useSetting<boolean>('terminal.shellIntegration') === true;
   const [pickedProfile, setPickedProfile] = useState<string | null>(null);
+  const [bell, setBell] = useState(false);
+  const [findOpen, setFindOpen] = useState(false);
+  const [findQuery, setFindQuery] = useState('');
+  const [findIndex, setFindIndex] = useState(0);
+  const [findMatches, setFindMatches] = useState<ReturnType<typeof terminalFindMatches>>([]);
   const [integrationState, setIntegrationState] = useState<ShellIntegrationState>(
     EMPTY_SHELL_INTEGRATION_STATE,
   );
@@ -217,6 +225,22 @@ export function TerminalPanel() {
       const text = terminal.getSelection();
       if (text) void writeClipboardText(text, { source: 'Terminal' });
     });
+    const bellDisposable = terminal.onBell(() => setBell(true));
+    const linkDisposable = terminal.registerLinkProvider({
+      provideLinks: (lineNumber, callback) => {
+        const text = terminal.buffer.active.getLine(lineNumber - 1)?.translateToString(true) ?? '';
+        callback(
+          terminalLinkRanges(text).map((range) => ({
+            range: {
+              start: { x: range.start + 1, y: lineNumber },
+              end: { x: range.end, y: lineNumber },
+            },
+            text: range.url,
+            activate: () => openBrowserTab({ url: range.url }),
+          })),
+        );
+      },
+    });
     const dataDisposable = terminal.onData((data) => {
       if (socket.readyState !== WebSocket.OPEN) return;
       // Focus trap: while a modal (palette/dialog) is open, keystrokes
@@ -274,6 +298,8 @@ export function TerminalPanel() {
       dataDisposable.dispose();
       for (const disposable of oscDisposables) disposable.dispose();
       selectionDisposable.dispose();
+      bellDisposable.dispose();
+      linkDisposable.dispose();
       resizeDisposable.dispose();
       socket.onclose = null;
       socket.onerror = null;
@@ -364,6 +390,33 @@ export function TerminalPanel() {
     },
   });
 
+  const runFind = (query: string, index: number) => {
+    const terminal = terminalRef.current;
+    if (!terminal) return;
+    const lines: string[] = [];
+    const buffer = terminal.buffer.active;
+    for (let line = 0; line < buffer.length; line++) {
+      lines.push(buffer.getLine(line)?.translateToString(true) ?? '');
+    }
+    const matches = terminalFindMatches(lines, query);
+    setFindMatches(matches);
+    if (matches.length === 0) {
+      setFindIndex(0);
+      return;
+    }
+    const next = ((index % matches.length) + matches.length) % matches.length;
+    setFindIndex(next);
+    const match = matches[next];
+    terminal.scrollToLine(match.line);
+    terminal.select(match.column, match.line, match.length);
+  };
+  const findAction = {
+    id: 'terminal.find',
+    label: t('panelUx.terminalFind'),
+    icon: Search,
+    disabled: !session,
+    onSelect: () => setFindOpen(true),
+  };
   const clearAction = {
     id: 'terminal.clear',
     label: t('terminalPanel.clear'),
@@ -405,11 +458,11 @@ export function TerminalPanel() {
     menus: {
       panel: {
         label: 'Terminal',
-        items: [clearAction, ...profileActions],
+        items: [findAction, clearAction, ...profileActions],
       },
     },
-    context: [clearAction, ...profileActions],
-    actions: [clearAction],
+    context: [findAction, clearAction, ...profileActions],
+    actions: [findAction, clearAction],
   });
 
   if (isPending) return <PanelLoading label="Loading terminal…" />;
@@ -427,6 +480,77 @@ export function TerminalPanel() {
           paddingBlock: 'var(--terminal-padding-y)',
         }}
       />
+      {bell ? (
+        <button
+          type="button"
+          onClick={() => {
+            setBell(false);
+            terminalRef.current?.focus();
+          }}
+          className="absolute top-3 right-3 flex items-center gap-1.5 rounded-md border bg-background/90 px-2.5 py-1.5 text-xs shadow-sm backdrop-blur"
+        >
+          <Bell className="size-3.5" /> {t('panelUx.terminalBell')}
+        </button>
+      ) : null}
+      {findOpen ? (
+        <div className="absolute top-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-md border bg-background/95 px-2 py-1.5 shadow-sm backdrop-blur">
+          <input
+            ref={(element) => element?.focus()}
+            value={findQuery}
+            onChange={(event) => {
+              setFindQuery(event.target.value);
+              runFind(event.target.value, 0);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') runFind(findQuery, findIndex + (event.shiftKey ? -1 : 1));
+              if (event.key === 'Escape') {
+                setFindOpen(false);
+                terminalRef.current?.focus();
+              }
+            }}
+            placeholder={t('panelUx.terminalFindPlaceholder')}
+            aria-label={t('panelUx.terminalFind')}
+            className="h-7 w-44 rounded-md border border-border bg-background px-2 text-xs outline-none focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50"
+          />
+          <span role="status" className="min-w-14 text-center text-[11px] text-muted-foreground">
+            {findQuery
+              ? findMatches.length > 0
+                ? t('panelUx.terminalFindCount', {
+                    current: findIndex + 1,
+                    total: findMatches.length,
+                  })
+                : t('panelUx.terminalFindNone')
+              : ''}
+          </span>
+          <button
+            type="button"
+            aria-label={t('panelUx.terminalFindPrevious')}
+            onClick={() => runFind(findQuery, findIndex - 1)}
+            className="flex size-6 items-center justify-center rounded-md hover:bg-accent"
+          >
+            <ChevronUp className="size-3.5" />
+          </button>
+          <button
+            type="button"
+            aria-label={t('panelUx.terminalFindNext')}
+            onClick={() => runFind(findQuery, findIndex + 1)}
+            className="flex size-6 items-center justify-center rounded-md hover:bg-accent"
+          >
+            <ChevronDown className="size-3.5" />
+          </button>
+          <button
+            type="button"
+            aria-label={t('panelUx.terminalFindClose')}
+            onClick={() => {
+              setFindOpen(false);
+              terminalRef.current?.focus();
+            }}
+            className="flex size-6 items-center justify-center rounded-md hover:bg-accent"
+          >
+            <X className="size-3.5" />
+          </button>
+        </div>
+      ) : null}
       <TerminalConnectionBadge
         connection={connection}
         onReconnect={() => setReconnectNonce((n) => n + 1)}

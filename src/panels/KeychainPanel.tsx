@@ -1,5 +1,6 @@
 import { cn } from 'cn';
 import { Dices, Folder, RotateCcw, Star, Trash2 } from 'lucide-react';
+import { AutoLockCountdown } from '@/components/keychain/auto-lock-countdown';
 import { countKeychainCategory } from '@/components/keychain/count-keychain-category';
 import {
   ITEM_TYPE_ICONS,
@@ -58,6 +59,7 @@ export function KeychainPanel() {
     records,
     items,
     clipboardClearSeconds,
+    autoLockDeadline,
     loading,
     loadError,
     busy,
@@ -221,6 +223,7 @@ export function KeychainPanel() {
               className="h-7 pl-7 text-xs"
             />
           </div>
+          <AutoLockCountdown deadlineMs={autoLockDeadline} />
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-1 pb-2">
           {search.filtered.length === 0 ? (

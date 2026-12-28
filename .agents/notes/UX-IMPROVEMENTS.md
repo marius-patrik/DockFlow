@@ -762,8 +762,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 ### Shell (titlebar/statusbar/sidebar/dock/activity bar)
 - [ ] **P0** Global toolbar reflects focused target; overflow into menu
   by priority; customisable order/visibility.
-- [ ] **P0** Tab overflow: scroll + overflow menu with search; pinned
+- [x] **P0** Tab overflow: scroll + overflow menu with search; pinned
   tabs; tab hover preview (title/path/dirty); middle-click close.
+  (Checklist J: searchable all-tabs overflow menu in the group header,
+  hover preview carries title + path + unsaved state; pinned tabs and
+  middle-click close already shipped — `src/lib/panel-ux/`, unit tests
+  8/8.)
 - [ ] **P1** Statusbar items: click = detail popover; priority shedding
   at narrow widths; customisable.
 - [ ] **P1** Sidebar sections remember scroll/expansion per workspace;
@@ -801,16 +805,21 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P2** Interactive rebase UI.
 
 ### GitHub
-- [ ] **P0** Signed-out/connect states with exact next step; rate-limit
-  and offline states honest.
+- [x] **P0** Signed-out/connect states with exact next step; rate-limit
+  and offline states honest. (Checklist J: offline/rate-limited/error
+  banner over the GitHub browser from connectivity + quota + query
+  errors; signed-out/connect flow already shipped.)
 - [ ] **P1** Issue/PR triage keyboard flow, filters saved, notifications
   inbox, create issue/PR from context.
 - [ ] **P2** Actions runs viewer with log search.
 
 ### Terminal
-- [ ] **P0** Copy/paste/selection/clear/find; link detection; bell
+- [x] **P0** Copy/paste/selection/clear/find; link detection; bell
   indicator; exit state with restart; session persists across panel
-  close (or warns).
+  close (or warns). (Checklist J: find bar with match count/next/prev,
+  HTTP(S) link detection opening the Browser tab, bell indicator, and
+  a close warning because the session ends; copy/paste/selection/
+  clear and disconnect-with-reconnect already shipped.)
 - [ ] **P1** Multiple terminals/tabs/splits, profiles (shell/cwd/env),
   command history search UI, cwd in tab title.
 - [ ] **P2** Command blocks (Warp-style) with per-command actions.
@@ -825,8 +834,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P2** Data diff between environments; scheduled exports.
 
 ### Diagram
-- [ ] **P0** Canvas keyboard model (select/move/connect/label), zoom
+- [x] **P0** Canvas keyboard model (select/move/connect/label), zoom
   controls + fit, snap guides, alignment/distribute feedback.
+  (Checklist J: Tab/Shift+Tab select, arrows move, C arms connect then
+  Tab+Enter connects, Enter/F2 labels, alignment snap guides while
+  dragging, align/distribute status feedback; zoom/fit controls
+  already shipped.)
 - [ ] **P1** Template gallery with previews, style presets, export
   options (scale/background), comments.
 - [ ] **P2** Real-time cursors when collaboration lands.
@@ -858,8 +871,11 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P2** Tab groups, vertical tabs option, picture-in-picture.
 
 ### Keychain
-- [ ] **P0** Lock/unlock states unmistakable; auto-lock countdown;
-  clipboard-clear countdown; reveal timers.
+- [x] **P0** Lock/unlock states unmistakable; auto-lock countdown;
+  clipboard-clear countdown; reveal timers. (Checklist J: live
+  auto-lock countdown in the vault list, live clipboard-clear
+  countdown beside copy, revealed secrets auto-hide after 15s with a
+  countdown; lock screen/sidebar lock already shipped.)
 - [ ] **P0** Item creation guidance per type; strength + breach warnings
   actionable; TOTP enrolment with test code.
 - [ ] **P1** Autofill prompt clarity (which item, which site), passkey
