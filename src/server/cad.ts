@@ -198,6 +198,7 @@ import {
   storyboardInput,
 } from './cad-input';
 import { cadKernelInstalled, callCadKernel } from './cad-kernel';
+import { cadModifyRouter } from './cad-modify';
 import { cadPatternRouter } from './cad-pattern';
 import {
   cadRenderJobs,
@@ -209,6 +210,7 @@ import {
   storyboardRenderOptions,
 } from './cad-render';
 import { cadSketchRouter } from './cad-sketch';
+import { cadSurfaceRouter } from './cad-surface';
 import { cadVersioningRouter, snapshotCadVersion } from './cad-versioning';
 import { cadViewportRouter } from './cad-viewport';
 import { protectedProcedure, requireDb, t } from './procedure';
@@ -2612,8 +2614,11 @@ export const cadRouter = t.router({
           : (document.camSetups?.[0] ?? findCamSetup(document, '')),
       ),
   }),
-});
-import { cadSurfaceRouter } from './cad-surfaces';
-  /** Surfaces (§5): creation + boundary editing catalogue/resolution. */
+  modify: cadModifyRouter,
+  /** Surface depth (§5): catalogue, resolution, continuity analysis. */
+  surface: cadSurfaceRouter,
   /** Form / T-spline sculpting (§6): primitives, edit, topology, validate. */
-/** Surfaces (§5): creation + boundary editing catalogue/resolution. */
+  form: cadFormRouter,
+  /** History depth (§9): reorder/edit/repair/timeline/capture/sync. */
+  history: cadHistoryRouter,
+});

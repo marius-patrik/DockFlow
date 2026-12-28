@@ -916,406 +916,72 @@ export function SlidePanel() {
       setRecovery(null);
     }
   };
-  useOmnibarContribution('slide', {
-    placeholder: t('slide.search', { defaultValue: 'Search presentations…' }),
-    modeLabel: t('slide.title', { defaultValue: 'Slide' }),
-    icon: Presentation,
-    suggestions: (query) =>
-      (list.data ?? [])
-        .filter((d) => d.name.toLowerCase().includes(query.trim().toLowerCase()))
-        .slice(0, 12)
-        .map((d) => ({
-          id: `presentation:${d.id}`,
-          label: d.name,
-          icon: Presentation,
-          onSelect: () => void openDeck(d.id),
-        })),
-  });
-
-  useToolbarFocus(
-    selected
-      ? {
-          panelId: 'slide',
-          key: selected.id,
-          type: 'slide-shape',
-          label: selected.name || selected.kind,
-          actions: [
-            {
-              id: 'slide.shape.bold',
-              label: 'Bold',
-              icon: Bold,
-              checked: selected.bold,
-              onSelect: () => mutateShape(selected.id, { bold: !selected.bold }),
-            },
-            {
-              id: 'slide.shape.italic',
-              label: 'Italic',
-              icon: Italic,
-              checked: selected.italic,
-              onSelect: () => mutateShape(selected.id, { italic: !selected.italic }),
-            },
-            {
-              id: 'slide.shape.underline',
-              label: 'Underline',
-              icon: Underline,
-              checked: selected.underline,
-              onSelect: () => mutateShape(selected.id, { underline: !selected.underline }),
-            },
-            {
-              id: 'slide.shape.duplicate',
-              label: 'Duplicate shape',
-              icon: Copy,
-              onSelect: () => {
-                const copy = duplicateShape(selected);
-                mutateSlide((s) => ({ ...s, shapes: [...s.shapes, copy] }));
-                setSelectedId(copy.id);
-              },
-            },
-            {
-              id: 'slide.shape.copy',
-              label: 'Copy shape',
-              icon: Copy,
-              shortcut: '⌘C',
-              onSelect: copySelection,
-            },
-            {
-              id: 'slide.shape.cut',
-              label: 'Cut shape',
-              icon: Scissors,
-              shortcut: '⌘X',
-              onSelect: cutSelection,
-            },
-            {
-              id: 'slide.shape.copy-picture',
-              label: 'Copy as picture',
-              icon: ClipboardPaste,
-              onSelect: () => {
-                const picture = shapeToSvgPicture(selected);
-                copyPayload(shapesPayload([picture], deckRef.current.theme));
-                toast.add({ title: 'Picture copied — paste it anywhere in the deck' });
-              },
-            },
-            {
-              id: 'slide.shape.format-painter',
-              label: painter?.locked ? 'Format Painter (locked)' : 'Format Painter',
-              icon: Paintbrush,
-              checked: Boolean(painter),
-              onSelect: () =>
-                setPainter(painter ? null : { paint: captureFormat(selected), locked: false }),
-            },
-            {
-              id: 'slide.shape.delete',
-              label: 'Delete shape',
-              icon: Trash2,
-              destructive: true,
-              onSelect: () => {
-                mutateSlide((s) => ({
-                  ...s,
-                  shapes: s.shapes.filter((sh) => sh.id !== selected.id),
-                }));
-                setSelectedId(null);
-              },
-            },
-          ],
-        }
-      : null,
-  );
-
-  useToolbarContributions('slide', {
-    menus: {
-      file: [
-        {
-          id: 'slide.new',
-          label: 'New presentation',
-          icon: Plus,
-          onSelect: () => {
-            mutate(blankDeck(), false);
-            historyRef.current = { past: [], future: [] };
-            setDeckId(null);
-            setSlideIndex(0);
-          },
-        },
-        {
-          id: 'slide.new-from-template',
-          label: 'New from template',
-          icon: LayoutGrid,
-          submenu: SLIDE_TEMPLATES.map((template) => ({
-            id: `slide.template.${template.id}`,
-            label: `${template.category}: ${template.label}`,
-            onSelect: () => {
-              mutate(createDeckFromTemplate(template.id), false);
-              historyRef.current = { past: [], future: [] };
-              setDeckId(null);
-              setSlideIndex(0);
-              setSelectedId(null);
-            },
-          })),
-        },
-        {
-          id: 'slide.save-copy',
-          label: 'Save a copy',
-          icon: Copy,
-          onSelect: () => {
-            void duplicateDeck
-              .mutateAsync({ deck: deckRef.current })
-              .then((row) => {
-                void queryClient.invalidateQueries({
-                  queryKey: trpc.presentations.list.queryKey(),
-                });
-                toast.add({ title: `Saved copy “${row.name}”` });
-              })
-              .catch((error) =>
-                toast.add({ title: 'Save a copy failed', description: String(error) }),
-              );
-          },
-        },
-        {
-          id: 'slide.import',
-          label: 'Import .pptx…',
-          icon: Upload,
-          onSelect: () => fileRef.current?.click(),
-        },
-        {
-          id: 'slide.export',
-          label: 'Export .pptx',
-          icon: Download,
-          onSelect: () => void doExport(),
-        },
-        {
-          id: 'file.save',
-          label: 'Save presentation',
-          icon: Save,
-          shortcut: '⌘S',
-          onSelect: () => void save(),
-        },
-      ],
-      edit: [
-        { id: 'edit.undo', label: 'Undo', icon: Undo2, shortcut: '⌘Z', onSelect: undo },
-        { id: 'edit.redo', label: 'Redo', icon: Redo2, shortcut: '⌘⇧Z', onSelect: redo },
-        {
-          id: 'edit.repeat',
-          label: repeatAction ? `Repeat ${repeatAction.label}` : 'Repeat',
-          shortcut: 'F4',
-          onSelect: repeatLast,
-        },
-        {
-          id: 'edit.find',
-          label: 'Find…',
-          shortcut: '⌘F',
-          separatorBefore: true,
-          onSelect: () => document.getElementById('slide-find-input')?.focus(),
-        },
-        {
-          id: 'edit.replace',
-          label: 'Replace…',
-          shortcut: '⌘H',
-          onSelect: () => document.getElementById('slide-replace-input')?.focus(),
-        },
-        {
-          id: 'edit.select-all',
-          label: 'Select All',
-          shortcut: '⌘A',
-          onSelect: () => selectShapes(selectAllShapeIds(slide)),
-        },
-        {
-          id: 'edit.select-objects',
-          label: 'Select Objects',
-          onSelect: () => selectShapes(selectObjectIds(slide)),
-        },
-        {
-          id: 'slide.cut',
-          label: selected ? 'Cut shape' : 'Cut slide(s)',
-          icon: Scissors,
-          shortcut: '⌘X',
-          separatorBefore: true,
-          onSelect: cutSelection,
-        },
-        {
-          id: 'slide.copy',
-          label: selected ? 'Copy shape' : 'Copy slide(s)',
-          icon: Copy,
-          shortcut: '⌘C',
-          onSelect: copySelection,
-        },
-        {
-          id: 'slide.paste',
-          label: 'Paste',
-          icon: ClipboardPaste,
-          shortcut: '⌘V',
-          onSelect: pasteFromHistory,
-        },
-        {
-          id: 'slide.paste-special',
-          label: 'Paste Special',
-          icon: ClipboardPaste,
-          submenu: PASTE_MODES.map((mode) => ({
-            id: `slide.paste-special.${mode}`,
-            label: pasteModeLabel(mode),
-            onSelect: () => {
-              const payload = clipboardHistory[0];
-              if (payload) doPaste(payload, mode);
-              else toast.add({ title: 'Clipboard is empty — copy a shape or slide first' });
-            },
-          })),
-        },
-        {
-          id: 'slide.clipboard-pane',
-          label: 'Clipboard pane',
-          icon: ClipboardPaste,
-          checked: clipboardOpen,
-          onSelect: () => setClipboardOpen(!clipboardOpen),
-        },
-        {
-          id: 'slide.format-painter',
-          label: 'Format Painter',
-          icon: Paintbrush,
-          checked: Boolean(painter),
-          onSelect: () => {
-            if (painter) setPainter(null);
-            else if (selected) setPainter({ paint: captureFormat(selected), locked: false });
-            else toast.add({ title: 'Select a shape to copy its formatting' });
-          },
-        },
-      ],
-      view: [
-        {
-          id: 'slide.sorter',
-          label: 'Slide sorter',
-          icon: LayoutGrid,
-          checked: sorter,
-          onSelect: () => setSorter(!sorter),
-        },
-        {
-          id: 'slide.grid',
-          label: 'Gridlines',
-          checked: showGrid,
-          onSelect: () => setShowGrid(!showGrid),
-        },
-      ],
-      panel: {
-        label: t('slide.title', { defaultValue: 'Slide' }),
-        items: [
-          {
-            id: 'slide.add-slide',
-            label: 'New slide',
-            icon: Plus,
-            shortcut: '⌘M',
-            submenu: SLIDE_LAYOUTS.map((layout) => ({
-              id: `slide.add-slide.${layout.id}`,
-              label: layout.label,
-              onSelect: () => addSlide(layout.id),
-            })),
-          },
-          {
-            id: 'slide.add-text',
-            label: 'Add text box',
-            icon: Type,
-            onSelect: () => insertKind('text'),
-          },
-          {
-            id: 'slide.add-rect',
-            label: 'Add rectangle',
-            icon: Square,
-            onSelect: () => insertKind('rect'),
-          },
-          {
-            id: 'slide.add-ellipse',
-            label: 'Add ellipse',
-            icon: Circle,
-            onSelect: () => insertKind('ellipse'),
-          },
-          {
-            id: 'slide.add-triangle',
-            label: 'Add triangle',
-            icon: Triangle,
-            onSelect: () => insertKind('triangle'),
-          },
-          {
-            id: 'slide.add-diamond',
-            label: 'Add diamond',
-            icon: Diamond,
-            onSelect: () => insertKind('diamond'),
-          },
-          {
-            id: 'slide.add-star',
-            label: 'Add star',
-            icon: Star,
-            onSelect: () => insertKind('star'),
-          },
-          {
-            id: 'slide.add-line',
-            label: 'Add line',
-            icon: Minus,
-            onSelect: () => insertKind('line'),
-          },
-          {
-            id: 'slide.add-table',
-            label: 'Insert table',
-            icon: Table,
-            onSelect: () => addShape(makeTableShape()),
-          },
-          {
-            id: 'slide.add-chart',
-            label: 'Insert chart',
-            icon: BarChart3,
-            onSelect: () => addShape(makeChartShape()),
-          },
-          {
-            id: 'slide.reset-slide',
-            label: 'Reset slide',
-            icon: LayoutGrid,
-            separatorBefore: true,
-            onSelect: () => mutateSlide((s) => resetSlideToLayout(s, deckRef.current)),
-          },
-          {
-            id: 'slide.delete-slide',
-            label: 'Delete slide',
-            icon: Trash2,
-            destructive: true,
-            onSelect: () => {
-              mutate(deleteSlides(deckRef.current, [slideIndex]));
-              setSlideIndex(Math.max(0, slideIndex - 1));
-              setSelectedId(null);
-            },
-          },
-          {
-            id: 'slide.hide-slide',
-            label: slide.hidden ? 'Unhide slide' : 'Hide slide',
-            icon: EyeOff,
-            separatorBefore: true,
-            onSelect: () => mutateSlide((s) => ({ ...s, hidden: !s.hidden })),
-          },
-          {
-            id: 'slide.present-current',
-            label: 'Present from current slide',
-            icon: Play,
-            onSelect: () => startPresent(false),
-          },
-          {
-            id: 'slide.present',
-            label: 'Present from beginning',
-            icon: Play,
-            onSelect: () => startPresent(true),
-          },
-        ],
-      },
+  useSlideContributions({
+    deck,
+    slide,
+    slideIndex,
+    selected,
+    dirty,
+    sorter,
+    showGrid,
+    presentations: list.data ?? [],
+    openDeck,
+    mutate,
+    mutateSlide,
+    mutateShape,
+    setSelectedId,
+    setSlideIndex,
+    setSorter,
+    setShowGrid,
+    addSlide,
+    insertKind,
+    addShape,
+    save,
+    undo,
+    redo,
+    startPresent,
+    doExport,
+    newPresentation: () => {
+      mutate(blankDeck(), false);
+      historyRef.current = { past: [], future: [] };
+      setDeckId(null);
+      setSlideIndex(0);
     },
-    actions: [
-      { id: 'slide.add-slide', label: 'Add slide', icon: Plus, onSelect: () => addSlide() },
-      { id: 'slide.present', label: 'Present', icon: Play, onSelect: () => startPresent(true) },
-      {
-        id: 'slide.export',
-        label: 'Export .pptx',
-        icon: Download,
-        onSelect: () => void doExport(),
-      },
-    ],
-    status: [
-      {
-        id: 'slide.status',
-        label: `${slideIndex + 1} / ${deck.slides.length}${slide.hidden ? ' (hidden)' : ''}${dirty ? ' • unsaved' : ''}`,
-      },
-    ],
+    newFromTemplate: (templateId) => {
+      mutate(createDeckFromTemplate(templateId), false);
+      historyRef.current = { past: [], future: [] };
+      setDeckId(null);
+      setSlideIndex(0);
+      setSelectedId(null);
+    },
+    saveCopy: () => {
+      void duplicateDeck
+        .mutateAsync({ deck: deckRef.current })
+        .then((row) => {
+          void queryClient.invalidateQueries({
+            queryKey: trpc.presentations.list.queryKey(),
+          });
+          toast.add({ title: `Saved copy \u201c${row.name}\u201d` });
+        })
+        .catch((error) => toast.add({ title: 'Save a copy failed', description: String(error) }));
+    },
+    importPptx: () => fileRef.current?.click(),
+    repeatLabel: repeatAction?.label ?? '',
+    repeatLast,
+    selectShapes,
+    copySelection: clipboard.copySelection,
+    cutSelection: clipboard.cutSelection,
+    pasteFromHistory: clipboard.pasteFromHistory,
+    pasteSpecial: (mode) => {
+      const payload = clipboard.clipboardHistory[0];
+      if (payload) clipboard.doPaste(payload, mode);
+      else toast.add({ title: 'Clipboard is empty — copy a shape or slide first' });
+    },
+    copyPayload: clipboard.copyPayload,
+    clipboardOpen: clipboard.clipboardOpen,
+    setClipboardOpen: clipboard.setClipboardOpen,
+    painter: clipboard.painter,
+    setPainter: clipboard.setPainter,
   });
 
   if (isPending) return <PanelLoading label="Loading Slide…" />;
@@ -1329,9 +995,9 @@ export function SlidePanel() {
     mode: 'move' | 'resize' | 'rotate',
   ) => {
     e.stopPropagation();
-    if (painter && mode === 'move') {
-      mutateShape(shape.id, applyFormat(shape, painter.paint));
-      if (!painter.locked) setPainter(null);
+    if (clipboard.painter && mode === 'move') {
+      mutateShape(shape.id, applyFormat(shape, clipboard.painter.paint));
+      if (!clipboard.painter.locked) clipboard.setPainter(null);
       setSelectedId(shape.id);
       return;
     }
@@ -1415,464 +1081,113 @@ export function SlidePanel() {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
     };
-    historyRef.current.past.push(deckRef.current);
+    historyRef.current.past.push({ deck: deckRef.current, label: 'Move shape' });
     historyRef.current.future = [];
+    setHistoryVersion((v) => v + 1);
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
   };
 
-  const footer = (index: number) => {
-    const hf = resolveHeaderFooter(deck, index);
-    const footerText = hf.footerText || (deck.showFooter ? deck.footerText : '');
-    const dateText = hf.dateText || (deck.showDate ? new Date().toLocaleDateString('en-GB') : '');
-    const numberText = hf.slideNumberText || (deck.showSlideNumber ? String(index + 1) : '');
-    return (
-      <>
-        {footerText && (
-          <div
-            className="absolute bottom-[2%] left-[4%] text-xs"
-            style={{ color: deck.theme.text, fontSize: 12 * fontScale }}
-          >
-            {footerText}
-          </div>
-        )}
-        {dateText && (
-          <div
-            className="absolute right-[8%] bottom-[2%] text-xs"
-            style={{ color: deck.theme.text, fontSize: 12 * fontScale }}
-          >
-            {dateText}
-          </div>
-        )}
-        {numberText && (
-          <div
-            className="absolute right-[3%] bottom-[2%] text-xs"
-            style={{ color: deck.theme.text, fontSize: 12 * fontScale }}
-          >
-            {numberText}
-          </div>
-        )}
-      </>
-    );
-  };
-
-  const renderSlide = (target: Slide, index: number, interactive: boolean) => {
-    const tags = interactive && !presenting ? animationTags(target) : {};
-    return (
-      <div
-        ref={interactive ? canvasRef : undefined}
-        className="relative w-full shadow-lg"
-        style={{
-          aspectRatio: `${deck.widthIn} / ${deck.heightIn}`,
-          ...backgroundCss(target.backgroundFill),
-          backgroundImage:
-            [
-              interactive && showGrid
-                ? 'linear-gradient(to right, rgba(128,128,128,0.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(128,128,128,0.18) 1px, transparent 1px)'
-                : '',
-              backgroundCss(target.backgroundFill).backgroundImage ?? '',
-            ]
-              .filter(Boolean)
-              .join(', ') || undefined,
-          backgroundSize: interactive && showGrid ? `${scale / 2}px ${scale / 2}px` : undefined,
-          animation: (() => {
-            const plan = transitionPlan(target.transition, {
-              reducedMotion:
-                deck.transitionReducedMotion ||
-                (typeof window !== 'undefined' &&
-                  window.matchMedia('(prefers-reduced-motion: reduce)').matches),
-            });
-            const active = presenting || (interactive && transitionPreviewNonce > 0);
-            return active && plan.animation
-              ? `${plan.animation} ${plan.durationMs}ms ease both`
-              : undefined;
-          })(),
-        }}
-        onPointerDown={
-          interactive
-            ? () => {
-                setSelectedId(null);
-                setEditingId(null);
-              }
-            : undefined
+  const renderSlide = (target: Slide, index: number, interactive: boolean) => (
+    <SlideCanvas
+      deck={deck}
+      target={target}
+      index={index}
+      interactive={interactive}
+      presenting={presenting}
+      presentStep={presentStep}
+      showGrid={showGrid}
+      scale={scale}
+      fontScale={fontScale}
+      selectedId={selectedId}
+      selectedIds={selectedIds}
+      editingId={editingId}
+      findQuery={findQuery}
+      spellcheck={editingPrefs.spellcheck}
+      drawTable={drawTable}
+      onDrawTable={setDrawTable}
+      canvasRef={canvasRef}
+      onPointerDown={onPointerDown}
+      onBackgroundPointerDown={() => {
+        setSelectedId(null);
+        setSelectedIds([]);
+        setEditingId(null);
+      }}
+      onDoubleClick={(s) => setEditingId(s.id)}
+      onTextChange={(s, text) => {
+        // AutoCorrect/AutoFormat on word boundaries (slice 9, §2.6).
+        let next = text;
+        const patch: Partial<SlideShape> = {};
+        if (/[\s.,;:!?)]$/.test(text)) {
+          next = autoCorrectText(next, editingPrefs).text;
+          if (editingPrefs.autoFormat) next = autoFormatText(next);
+          const firstLine = next.split('\n')[0] ?? '';
+          const formatted = autoFormatLine(firstLine);
+          if (editingPrefs.autoFormat && formatted.listType !== 'none' && s.listType === 'none') {
+            patch.listType = formatted.listType;
+            patch.bulletChar = formatted.bulletChar;
+            patch.numberStart = formatted.numberStart;
+            next = [formatted.text, ...next.split('\n').slice(1)].join('\n');
+          }
+          const link = detectHyperlink(next);
+          if (link && !s.hyperlink) patch.hyperlink = link;
         }
-      >
-        <style>{transitionPlan(target.transition).keyframes}</style>
-        {visibleSlideShapes(target).map((rawShape) => {
-          const shape =
-            interactive && draw.replayAtMs !== null && isInk(rawShape)
-              ? { ...rawShape, inkPoints: replayPointsAt(rawShape, draw.replayAtMs) }
-              : rawShape;
-          const playback = presenting
-            ? shapePlayback(target, shape, Math.min(presentStep, clickStepCount(target)), scale)
-            : null;
-          const revealed = !presenting || (playback?.visible ?? true);
-          return (
-            <SlideShapeView
-              key={shape.id}
-              shape={shape}
-              deckWidthIn={deck.widthIn}
-              deckHeightIn={deck.heightIn}
-              fontScale={fontScale}
-              accent={deck.theme.accent}
-              selected={interactive && shape.id === selectedId}
-              editing={interactive && editingId === shape.id}
-              interactive={interactive}
-              style={{
-                opacity: revealed ? (playback?.dimmed ? 0.4 : undefined) : 0,
-                animation: playback?.animation,
-                ...(playback?.offsetPath ? { offsetPath: playback.offsetPath } : {}),
-              }}
-              onPointerDown={onPointerDown}
-              onDoubleClick={(s) => setEditingId(s.id)}
-              highlightQuery={interactive ? findQuery : undefined}
-              spellcheck={editingPrefs.spellcheck}
-              onTextChange={(s, text) => {
-                // AutoCorrect/AutoFormat on word boundaries (slice 9, §2.6).
-                let next = text;
-                const patch: Partial<SlideShape> = {};
-                if (/[\s.,;:!?)]$/.test(text)) {
-                  next = autoCorrectText(next, editingPrefs).text;
-                  if (editingPrefs.autoFormat) next = autoFormatText(next);
-                  const firstLine = next.split('\n')[0] ?? '';
-                  const formatted = autoFormatLine(firstLine);
-                  if (
-                    editingPrefs.autoFormat &&
-                    formatted.listType !== 'none' &&
-                    s.listType === 'none'
-                  ) {
-                    patch.listType = formatted.listType;
-                    patch.bulletChar = formatted.bulletChar;
-                    patch.numberStart = formatted.numberStart;
-                    next = [formatted.text, ...next.split('\n').slice(1)].join('\n');
-                  }
-                  const link = detectHyperlink(next);
-                  if (link && !s.hyperlink) patch.hyperlink = link;
-                }
-                mutateShape(s.id, { ...patch, text: next });
-              }}
-              onShapePatch={(s, patch) => mutateShape(s.id, patch)}
-              onFollowLink={followLink}
-              onEditEnd={() => setEditingId(null)}
-            />
-          );
-        })}
-        {presenting && (
-          <style>
-            {target.shapes
-              .map(
-                (sh) =>
-                  shapePlayback(target, sh, Math.min(presentStep, clickStepCount(target)), scale)
-                    .keyframes,
-              )
-              .join('')}
-          </style>
-        )}
-        {interactive &&
-          !presenting &&
-          target.shapes.flatMap((sh) =>
-            (tags[sh.id] ?? []).map((n, i) => (
-              <span
-                key={`${sh.id}-tag-${n}`}
-                className="pointer-events-none absolute z-30 flex h-5 w-5 items-center justify-center rounded-full border bg-background text-[10px] font-medium"
-                style={{
-                  left: `${(sh.x / deck.widthIn) * 100}%`,
-                  top: `${(sh.y / deck.heightIn) * 100}%`,
-                  transform: `translate(${-50 + i * 110}%, -50%)`,
-                }}
-              >
-                {n}
-              </span>
-            )),
-          )}
-        {footer(index)}
-        {interactive && draw.tool && (
-          <div
-            className="absolute inset-0 z-20 cursor-crosshair touch-none"
-            onPointerDown={(e) => {
-              e.stopPropagation();
-              if (draw.stylusOnly && e.pointerType !== 'pen') return;
-              e.currentTarget.setPointerCapture(e.pointerId);
-              strokeStartRef.current = performance.now();
-              const r = e.currentTarget.getBoundingClientRect();
-              setLiveStroke([
-                {
-                  x: ((e.clientX - r.left) / r.width) * deck.widthIn,
-                  y: ((e.clientY - r.top) / r.height) * deck.heightIn,
-                  pressure: e.pressure || 0.5,
-                  tiltX: e.tiltX ?? 0,
-                  tiltY: e.tiltY ?? 0,
-                  t: 0,
-                },
-              ]);
-            }}
-            onPointerMove={(e) => {
-              if (!liveStroke.length) return;
-              const r = e.currentTarget.getBoundingClientRect();
-              const point: InkPoint = {
-                x: ((e.clientX - r.left) / r.width) * deck.widthIn,
-                y: ((e.clientY - r.top) / r.height) * deck.heightIn,
-                pressure: e.pressure || 0.5,
-                tiltX: e.tiltX ?? 0,
-                tiltY: e.tiltY ?? 0,
-                t: performance.now() - strokeStartRef.current,
-              };
-              if (draw.tool === 'stroke-eraser') {
-                const ids = strokeEraseIds(slide.shapes, point.x, point.y);
-                if (ids.length)
-                  mutateSlide((sl) => ({
-                    ...sl,
-                    shapes: sl.shapes.filter((sh) => !ids.includes(sh.id)),
-                  }));
-              } else if (draw.tool === 'point-eraser') {
-                mutateSlide((sl) => ({
-                  ...sl,
-                  shapes: sl.shapes.flatMap((sh) =>
-                    isInk(sh) ? pointErase(sh, point.x, point.y) : [sh],
-                  ),
-                }));
-              }
-              setLiveStroke((prev) => [...prev, point]);
-            }}
-            onPointerUp={() => {
-              const points = liveStroke;
-              setLiveStroke([]);
-              if (points.length < 2 || !draw.tool) return;
-              if (draw.tool === 'lasso') {
-                const ids = lassoSelectIds(slide.shapes, points);
-                setSelectedIds(ids);
-                setSelectedId(ids[0] ?? null);
-              } else if (draw.tool === 'ruler') {
-                const snapped = rulerSnap(points[0], points[points.length - 1]);
-                addShape(makeInkShape([points[0], snapped.end], draw.pen));
-                setDraw({
-                  ...draw,
-                  rulerReadout: `Ruler: ${snapped.angleDeg}°, ${snapped.lengthIn} in`,
-                });
-              } else if (
-                draw.tool === 'pen' ||
-                draw.tool === 'highlighter' ||
-                draw.tool === 'pencil' ||
-                draw.tool === 'freeform'
-              ) {
-                addShape(
-                  makeInkShape(
-                    points,
-                    { ...draw.pen, tool: draw.tool === 'freeform' ? 'pen' : draw.tool },
-                    draw.tool === 'freeform',
-                  ),
-                );
-              }
-            }}
-          >
-            {liveStroke.length > 1 && (
-              <svg
-                className="absolute inset-0 h-full w-full"
-                viewBox={`0 0 ${deck.widthIn} ${deck.heightIn}`}
-                preserveAspectRatio="none"
-                aria-hidden="true"
-              >
-                <polyline
-                  points={liveStroke.map((pt) => `${pt.x},${pt.y}`).join(' ')}
-                  fill="none"
-                  stroke={draw.tool === 'lasso' ? 'var(--ring)' : draw.pen.color}
-                  strokeWidth={(draw.tool === 'lasso' ? 1.5 : draw.pen.widthPt) / 72}
-                  strokeDasharray={draw.tool === 'lasso' ? '0.08 0.05' : undefined}
-                  strokeLinecap="round"
-                  opacity={draw.pen.opacity}
-                />
-              </svg>
-            )}
-          </div>
-        )}
-        {interactive && drawTable.active && (
-          <div
-            className="absolute inset-0 z-20 cursor-crosshair"
-            onPointerDown={(e) => {
-              e.stopPropagation();
-              const r = e.currentTarget.getBoundingClientRect();
-              const fx = (e.clientX - r.left) / r.width;
-              const fy = (e.clientY - r.top) / r.height;
-              if (!drawTable.rect) {
-                drawDragRef.current = { x: fx * deck.widthIn, y: fy * deck.heightIn };
-                return;
-              }
-              const rect = drawTable.rect;
-              const relX = (fx * deck.widthIn - rect.x) / rect.w;
-              const relY = (fy * deck.heightIn - rect.y) / rect.h;
-              if (relX < 0 || relX > 1 || relY < 0 || relY > 1) return;
-              // Nearer to a vertical edge fraction adds a column divider.
-              const nearestCol = Math.min(
-                ...[0, ...drawTable.colDividers, 1].map((d) => Math.abs(d - relX)),
-              );
-              const nearestRow = Math.min(
-                ...[0, ...drawTable.rowDividers, 1].map((d) => Math.abs(d - relY)),
-              );
-              if (drawTable.eraser) {
-                setDrawTable(
-                  nearestCol < nearestRow
-                    ? {
-                        ...drawTable,
-                        colDividers: eraseNearestDivider(drawTable.colDividers, relX),
-                      }
-                    : {
-                        ...drawTable,
-                        rowDividers: eraseNearestDivider(drawTable.rowDividers, relY),
-                      },
-                );
-              } else if (nearestCol < nearestRow) {
-                setDrawTable({ ...drawTable, colDividers: [...drawTable.colDividers, relX] });
-              } else {
-                setDrawTable({ ...drawTable, rowDividers: [...drawTable.rowDividers, relY] });
-              }
-            }}
-            onPointerUp={(e) => {
-              if (drawTable.rect || !drawDragRef.current) return;
-              const r = e.currentTarget.getBoundingClientRect();
-              const endX = ((e.clientX - r.left) / r.width) * deck.widthIn;
-              const endY = ((e.clientY - r.top) / r.height) * deck.heightIn;
-              const start = drawDragRef.current;
-              drawDragRef.current = null;
-              const rect = {
-                x: Math.min(start.x, endX),
-                y: Math.min(start.y, endY),
-                w: Math.max(0.5, Math.abs(endX - start.x)),
-                h: Math.max(0.4, Math.abs(endY - start.y)),
-              };
-              setDrawTable({ ...drawTable, rect });
-            }}
-          >
-            {drawTable.rect && (
-              <div
-                className="absolute border-2 border-[var(--ring)]"
-                style={{
-                  left: `${(drawTable.rect.x / deck.widthIn) * 100}%`,
-                  top: `${(drawTable.rect.y / deck.heightIn) * 100}%`,
-                  width: `${(drawTable.rect.w / deck.widthIn) * 100}%`,
-                  height: `${(drawTable.rect.h / deck.heightIn) * 100}%`,
-                }}
-              >
-                {drawTable.colDividers.map((d) => (
-                  <div
-                    key={`c${d}`}
-                    className="absolute top-0 h-full w-px bg-[var(--ring)]"
-                    style={{ left: `${d * 100}%` }}
-                  />
-                ))}
-                {drawTable.rowDividers.map((d) => (
-                  <div
-                    key={`r${d}`}
-                    className="absolute left-0 h-px w-full bg-[var(--ring)]"
-                    style={{ top: `${d * 100}%` }}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-    );
-  };
+        mutateShape(s.id, { ...patch, text: next });
+      }}
+      onShapePatch={(s, patch) => mutateShape(s.id, patch)}
+      onEditEnd={() => setEditingId(null)}
+    />
+  );
 
   const thumbnail = (s: Slide, i: number) => (
-    <button
+    <SlideThumbnail
       key={s.id}
-      type="button"
-      draggable
-      aria-pressed={selectedSlides.includes(i)}
-      className={`rounded-md border p-1 text-left ${i === slideIndex || selectedSlides.includes(i) ? 'border-[var(--ring)]' : ''} ${selectedSlides.includes(i) ? 'bg-accent/60' : ''} ${s.hidden ? 'opacity-50' : ''}`}
-      onClick={(e) => {
+      deck={deck}
+      slide={s}
+      index={i}
+      active={i === slideIndex}
+      multiSelected={selectedSlides.includes(i)}
+      dragSlideRef={dragSlideRef}
+      onSelect={(index, e) => {
         setSelectedId(null);
-        if (transitionPainter && i !== transitionPainter.from) {
-          mutate(paintTransition(deck, transitionPainter.from, i));
-          if (!transitionPainter.locked) setTransitionPainter(null);
-          setSlideIndex(i);
-          return;
-        }
         if (e.shiftKey) {
-          const from = Math.min(slideIndex, i);
-          const to = Math.max(slideIndex, i);
+          const from = Math.min(slideIndex, index);
+          const to = Math.max(slideIndex, index);
           setSelectedSlides(Array.from({ length: to - from + 1 }, (_, k) => from + k));
         } else if (e.ctrlKey || e.metaKey) {
           setSelectedSlides((prev) =>
-            prev.includes(i) ? prev.filter((x) => x !== i) : [...prev, i].sort((a, b) => a - b),
+            prev.includes(index)
+              ? prev.filter((x) => x !== index)
+              : [...prev, index].sort((a, b) => a - b),
           );
-          setSlideIndex(i);
+          setSlideIndex(index);
         } else {
           setSelectedSlides([]);
-          setSlideIndex(i);
+          setSlideIndex(index);
         }
       }}
-      onContextMenu={(e) => {
-        e.preventDefault();
-        if (!selectedSlides.includes(i)) setSelectedSlides([i]);
-        setSlideIndex(i);
+      onContextMenu={(index) => {
+        if (!selectedSlides.includes(index)) setSelectedSlides([index]);
+        setSlideIndex(index);
         setSelectedId(null);
-        setClipboardOpen(true);
+        clipboard.setClipboardOpen(true);
       }}
-      onDragStart={() => {
-        dragSlideRef.current = i;
-        if (!selectedSlides.includes(i)) setSelectedSlides([i]);
+      onDragStartSlide={(index) => {
+        if (!selectedSlides.includes(index)) setSelectedSlides([index]);
       }}
-      onDragOver={(e) => e.preventDefault()}
-      onDrop={() => {
+      onDropSlide={(to) => {
         const from = dragSlideRef.current;
         dragSlideRef.current = null;
         if (from === null) return;
         const indexes = selectedSlides.includes(from) ? selectedSlides : [from];
-        mutate(moveSlides(deck, indexes, i));
-        setSlideIndex(i);
+        mutate(moveSlides(deck, indexes, to));
+        setSlideIndex(to);
         setSelectedSlides([]);
       }}
-    >
-      <div
-        className="relative w-full overflow-hidden"
-        style={{
-          aspectRatio: `${deck.widthIn}/${deck.heightIn}`,
-          ...backgroundCss(s.backgroundFill),
-        }}
-      >
-        {visibleSlideShapes(s)
-          .slice(0, 8)
-          .map((sh) => (
-            <div
-              key={sh.id}
-              className="absolute overflow-hidden text-[6px]"
-              style={{
-                left: `${(sh.x / deck.widthIn) * 100}%`,
-                top: `${(sh.y / deck.heightIn) * 100}%`,
-                width: `${(sh.w / deck.widthIn) * 100}%`,
-                height: `${(sh.h / deck.heightIn) * 100}%`,
-                background:
-                  sh.kind === 'text' || sh.kind === 'table' || sh.kind === 'chart'
-                    ? 'transparent'
-                    : sh.fill,
-                color: sh.color,
-              }}
-            >
-              {sh.text}
-            </div>
-          ))}
-      </div>
-      <span className="flex items-center gap-1 text-xs text-muted-foreground">
-        {i + 1}
-        {s.transition.kind !== 'none' && <Star className="h-3 w-3" aria-label="Has transition" />}
-        {sorter && s.transition.kind !== 'none' && (
-          <span className="truncate">{transitionSummary(s.transition)}</span>
-        )}
-        {s.hidden && <EyeOff className="h-3 w-3" aria-label="Hidden slide" />}
-      </span>
-    </button>
+    />
   );
 
   if (presenting) {
-    const presenter = presenterModel(deck, slideIndex);
-    const captions = captionText(deck, slideIndex);
-    const toolButton = (tool: typeof showTool, label: string) => (
-      <button key={tool} type="button" aria-pressed={showTool === tool}
-        className={`rounded border px-2 py-1 text-xs ${showTool === tool ? 'bg-accent' : ''}`}
-        onClick={(e) => { e.stopPropagation(); setShowTool(tool); }}>{label}</button>
-    );
     return (
       // biome-ignore lint/a11y/noStaticElementInteractions: present-mode click advances; keys handled globally
       // biome-ignore lint/a11y/useKeyWithClickEvents: arrow keys handled globally
@@ -1982,38 +1297,26 @@ export function SlidePanel() {
           e.target.value = '';
         }}
       />
-      {clipboardOpen && (
+      {clipboard.clipboardOpen && (
         <SlideClipboardPane
-          history={clipboardHistory}
-          defaultMode={defaultPasteMode}
-          painterArmed={Boolean(painter)}
-          painterLocked={Boolean(painter?.locked)}
-          onPaste={doPaste}
-          onPasteAll={() => {
-            let next = deckRef.current;
-            let index = slideIndex;
-            for (const payload of [...clipboardHistory].reverse()) {
-              const result = pastePayload(next, index, payload, defaultPasteMode);
-              next = result.deck;
-              index = result.slideIndex;
-            }
-            mutate(next);
-            setSlideIndex(index);
-          }}
-          onClear={() => setClipboardHistory([])}
+          history={clipboard.clipboardHistory}
+          defaultMode={clipboard.defaultPasteMode}
+          painterArmed={Boolean(clipboard.painter)}
+          painterLocked={Boolean(clipboard.painter?.locked)}
+          onPaste={clipboard.doPaste}
+          onPasteAll={clipboard.pasteAll}
+          onClear={() => clipboard.setClipboardHistory([])}
           onRemove={(index) =>
-            setClipboardHistory((history) => history.filter((_, i) => i !== index))
+            clipboard.setClipboardHistory((history) => history.filter((_, i) => i !== index))
           }
-          onDefaultMode={(mode) => {
-            setDefaultPasteMode(mode);
-            localStorage.setItem(PASTE_MODE_KEY, mode);
-          }}
+          onDefaultMode={clipboard.setDefaultPasteMode}
           onPainter={(lock) => {
-            if (painter && !lock) setPainter(null);
-            else if (selected) setPainter({ paint: captureFormat(selected), locked: lock });
+            if (clipboard.painter && !lock) clipboard.setPainter(null);
+            else if (selected)
+              clipboard.setPainter({ paint: captureFormat(selected), locked: lock });
             else toast.add({ title: 'Select a shape to copy its formatting' });
           }}
-          onClose={() => setClipboardOpen(false)}
+          onClose={() => clipboard.setClipboardOpen(false)}
         />
       )}
       <aside className="flex w-44 shrink-0 flex-col gap-2 overflow-y-auto border-r p-2">
@@ -2083,63 +1386,27 @@ export function SlidePanel() {
         </label>
       </aside>
       <main className="flex min-w-0 flex-1 flex-col gap-2 overflow-auto bg-muted/40 p-6">
-        {recovery && (
-          <div className="flex items-center gap-2 rounded-md border bg-background px-3 py-2 text-sm">
-            <span className="flex-1">AutoRecover found a newer unsaved version.</span>
-            <button
-              type="button"
-              className="rounded border px-2 py-1"
-              onClick={() => {
-                mutate(recovery, false);
-                setRecovery(null);
-                setDirty(true);
-              }}
-            >
-              Restore
-            </button>
-            <button
-              type="button"
-              className="rounded border px-2 py-1"
-              onClick={() => {
-                localStorage.removeItem(RECOVERY_KEY);
-                setRecovery(null);
-              }}
-            >
-              Discard
-            </button>
-          </div>
-        )}
-        {pasteOptions && (
-          <div className="flex flex-wrap items-center gap-1 rounded-md border bg-background px-3 py-2 text-xs">
-            <span className="mr-1 text-muted-foreground">Paste options:</span>
-            {PASTE_MODES.map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                className="rounded border px-2 py-0.5"
-                onClick={() => {
-                  // Re-paste in the chosen mode instead of the last paste.
-                  undo();
-                  doPaste(pasteOptions, mode);
-                }}
-              >
-                {pasteModeLabel(mode)}
-              </button>
-            ))}
-            <button
-              type="button"
-              className="ml-auto rounded border px-2 py-0.5"
-              onClick={() => setPasteOptions(null)}
-            >
-              Dismiss
-            </button>
-          </div>
-        )}
-        {deck.final && (
-          <div className="rounded-md border bg-background px-3 py-2 text-sm">
-            Marked as final — this presentation is read-only.
-          </div>
-        )}
+        <SlidePanelBanners
+          recovery={recovery}
+          onRestoreRecovery={() => {
+            if (recovery) mutate(recovery, false);
+            setRecovery(null);
+            setDirty(true);
+          }}
+          onDiscardRecovery={() => {
+            localStorage.removeItem(RECOVERY_KEY);
+            setRecovery(null);
+          }}
+          pasteOptions={clipboard.pasteOptions}
+          onPasteOption={(mode) => {
+            // Re-paste in the chosen mode instead of the last paste.
+            if (!clipboard.pasteOptions) return;
+            undo();
+            clipboard.doPaste(clipboard.pasteOptions, mode);
+          }}
+          onDismissPasteOptions={() => clipboard.setPasteOptions(null)}
+          final={deck.final}
+        />
         {sorter ? (
           <div className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-3">
             {deck.slides.map(thumbnail)}
@@ -2195,6 +1462,22 @@ export function SlidePanel() {
           setTransitionPainter((prev) => (prev && !locked ? null : { from: slideIndex, locked }))
         }
         transitionPainterArmed={transitionPainter !== null}
+        onApplyTheme={(name) => {
+          const theme = SLIDE_THEMES.find((th) => th.name === name);
+          if (theme) mutate(applyThemeToDeck(deck, theme));
+        }}
+        onBackgroundToAll={() =>
+          mutate({
+            ...deck,
+            slides: deck.slides.map((s) => ({ ...s, background: slide.background })),
+          })
+        }
+        onTransitionToAll={() =>
+          mutate({
+            ...deck,
+            slides: deck.slides.map((s) => ({ ...s, transition: slide.transition })),
+          })
+        }
         onArrange={(mode: ArrangeMode) => {
           if (selected)
             mutateSlide((s) => ({ ...s, shapes: arrangeShape(s.shapes, selected.id, mode) }));
@@ -2258,235 +1541,3 @@ export function SlidePanel() {
     </div>
   );
 }
-const LOCAL_KEY = 'dockflow-slide-deck';
-function loadLocal(): SlideDeck {
-  try {
-    const raw = localStorage.getItem(LOCAL_KEY);
-    if (raw) return slideDeckSchema.parse(JSON.parse(raw));
-  } catch {
-    /* fresh deck */
-  return blankDeck();
-  const [deck, setDeck] = useState<SlideDeck>(loadLocal);
-    localStorage.setItem(LOCAL_KEY, JSON.stringify(next));
-    localStorage.setItem(LOCAL_KEY, JSON.stringify(next));
-      localStorage.setItem(LOCAL_KEY, JSON.stringify(next));
-import { ImagePlus } from 'lucide-react';
-import { SlideCanvas } from '@/components/slide/SlideCanvas';
-import { SlideClipboardPane } from '@/components/slide/SlideClipboardPane';
-import { SlidePanelBanners } from '@/components/slide/SlidePanelBanners';
-import { SlideThumbnail } from '@/components/slide/SlideThumbnail';
-import { useSlideClipboard } from '@/components/slide/use-slide-clipboard';
-import { useSlideContributions } from '@/components/slide/use-slide-contributions';
-import { useSlideKeybindings } from '@/components/slide/use-slide-keybindings';
-import { applyFormat, captureFormat, moveSlides } from '@/lib/slide-clipboard';
-import { drawnTableShape } from '@/lib/slide-insert';
-  applyThemeToDeck,
-  SLIDE_THEMES,
-  visibleSlideIndexes,
-import { createDeckFromTemplate } from '@/lib/slide-templates';
-  const visibleIndexes = useMemo(() => visibleSlideIndexes(deck), [deck]);
-  const clickSteps = useMemo(
-    () =>
-      slide.shapes.filter((s) => s.animation.effect !== 'none' && s.animation.start === 'on-click')
-        .length,
-    [slide],
-        setPresenting(false);
-    [presentStep, clickSteps, visibleIndexes, slideIndex],
-      setPresentStep(0);
-    [visibleIndexes, slide.hidden, slideIndex],
-    if (!presenting || slide.transition.advanceAfterMs <= 0) return;
-  }, [presenting, slide, presentAdvance]);
-  const clipboard = useSlideClipboard({
-    deckRef,
-    selectedId,
-    selectedSlides,
-    setSlideIndex,
-    setSelectedId,
-    setSelectedSlides,
-    addShape,
-  useSlideKeybindings({
-    setBlankScreen,
-    setPresenting,
-    setSlideIndex,
-    setPresentStep,
-    setSelectedId,
-    painterArmed: Boolean(clipboard.painter),
-    clearPainter: () => clipboard.setPainter(null),
-    copySelection: clipboard.copySelection,
-    cutSelection: clipboard.cutSelection,
-    pasteFromHistory: clipboard.pasteFromHistory,
-    hasClipboardHistory: clipboard.clipboardHistory.length > 0,
-    canRedo: historyRef.current.future.length > 0,
-    setSelectedIds,
-    setSelectedSlides,
-  useSlideContributions({
-    dirty,
-    showGrid,
-    presentations: list.data ?? [],
-    openDeck,
-    setSelectedId,
-    setSlideIndex,
-    setSorter,
-    setShowGrid,
-    insertKind,
-    addShape,
-    doExport,
-    newPresentation: () => {
-      mutate(blankDeck(), false);
-      historyRef.current = { past: [], future: [] };
-      setDeckId(null);
-      setSlideIndex(0);
-    newFromTemplate: (templateId) => {
-      mutate(createDeckFromTemplate(templateId), false);
-      historyRef.current = { past: [], future: [] };
-      setDeckId(null);
-      setSlideIndex(0);
-    saveCopy: () => {
-      void duplicateDeck
-        .mutateAsync({ deck: deckRef.current })
-        .then((row) => {
-          void queryClient.invalidateQueries({
-            queryKey: trpc.presentations.list.queryKey(),
-          toast.add({ title: `Saved copy \u201c${row.name}\u201d` });
-        })
-        .catch((error) => toast.add({ title: 'Save a copy failed', description: String(error) }));
-    importPptx: () => fileRef.current?.click(),
-    repeatLabel: repeatAction?.label ?? '',
-    selectShapes,
-    copySelection: clipboard.copySelection,
-    cutSelection: clipboard.cutSelection,
-    pasteFromHistory: clipboard.pasteFromHistory,
-    pasteSpecial: (mode) => {
-      const payload = clipboard.clipboardHistory[0];
-      if (payload) clipboard.doPaste(payload, mode);
-      else toast.add({ title: 'Clipboard is empty — copy a shape or slide first' });
-    copyPayload: clipboard.copyPayload,
-    clipboardOpen: clipboard.clipboardOpen,
-    setClipboardOpen: clipboard.setClipboardOpen,
-    painter: clipboard.painter,
-    setPainter: clipboard.setPainter,
-    if (clipboard.painter && mode === 'move') {
-      mutateShape(shape.id, applyFormat(shape, clipboard.painter.paint));
-      if (!clipboard.painter.locked) clipboard.setPainter(null);
-                          ? { x: snap(drag.orig.x + dx), y: snap(drag.orig.y + dy) }
-                            : {
-                                w: Math.max(0.2, snap(drag.orig.w + dx)),
-                                h: Math.max(0.15, snap(drag.orig.h + dy)),
-                              }),
-    historyRef.current.past.push({ deck: deckRef.current, label: 'Move shape' });
-  const renderSlide = (target: Slide, index: number, interactive: boolean) => (
-    <SlideCanvas
-      deck={deck}
-      target={target}
-      index={index}
-      interactive={interactive}
-      presenting={presenting}
-      presentStep={presentStep}
-      showGrid={showGrid}
-      scale={scale}
-      fontScale={fontScale}
-      selectedId={selectedId}
-      selectedIds={selectedIds}
-      editingId={editingId}
-      findQuery={findQuery}
-      spellcheck={editingPrefs.spellcheck}
-      drawTable={drawTable}
-      onDrawTable={setDrawTable}
-      canvasRef={canvasRef}
-      onPointerDown={onPointerDown}
-      onBackgroundPointerDown={() => {
-        setSelectedIds([]);
-        setEditingId(null);
-      onDoubleClick={(s) => setEditingId(s.id)}
-      onTextChange={(s, text) => {
-        // AutoCorrect/AutoFormat on word boundaries (slice 9, §2.6).
-        let next = text;
-        const patch: Partial<SlideShape> = {};
-        if (/[\s.,;:!?)]$/.test(text)) {
-          next = autoCorrectText(next, editingPrefs).text;
-          if (editingPrefs.autoFormat) next = autoFormatText(next);
-          const firstLine = next.split('\n')[0] ?? '';
-          const formatted = autoFormatLine(firstLine);
-          if (editingPrefs.autoFormat && formatted.listType !== 'none' && s.listType === 'none') {
-            patch.listType = formatted.listType;
-            patch.bulletChar = formatted.bulletChar;
-            patch.numberStart = formatted.numberStart;
-            next = [formatted.text, ...next.split('\n').slice(1)].join('\n');
-          const link = detectHyperlink(next);
-          if (link && !s.hyperlink) patch.hyperlink = link;
-        mutateShape(s.id, { ...patch, text: next });
-      onShapePatch={(s, patch) => mutateShape(s.id, patch)}
-      onEditEnd={() => setEditingId(null)}
-    />
-    <SlideThumbnail
-      deck={deck}
-      slide={s}
-      index={i}
-      active={i === slideIndex}
-      multiSelected={selectedSlides.includes(i)}
-      dragSlideRef={dragSlideRef}
-      onSelect={(index, e) => {
-          const from = Math.min(slideIndex, index);
-          const to = Math.max(slideIndex, index);
-            prev.includes(index)
-              ? prev.filter((x) => x !== index)
-              : [...prev, index].sort((a, b) => a - b),
-          setSlideIndex(index);
-          setSlideIndex(index);
-      onContextMenu={(index) => {
-        if (!selectedSlides.includes(index)) setSelectedSlides([index]);
-        setSlideIndex(index);
-        clipboard.setClipboardOpen(true);
-      onDragStartSlide={(index) => {
-        if (!selectedSlides.includes(index)) setSelectedSlides([index]);
-      onDropSlide={(to) => {
-        mutate(moveSlides(deck, indexes, to));
-        setSlideIndex(to);
-    />
-        className="flex h-full items-center justify-center p-4"
-        style={{ background: blankScreen ?? '#000000' }}
-        onClick={() => {
-          if (!blankScreen && slide.transition.advanceOnClick) presentAdvance(1);
-          <div key={slide.id} className="w-full max-w-[1600px]">
-            {renderSlide(slide, slideIndex, false)}
-      {clipboard.clipboardOpen && (
-          history={clipboard.clipboardHistory}
-          defaultMode={clipboard.defaultPasteMode}
-          painterArmed={Boolean(clipboard.painter)}
-          painterLocked={Boolean(clipboard.painter?.locked)}
-          onPaste={clipboard.doPaste}
-          onPasteAll={clipboard.pasteAll}
-          onClear={() => clipboard.setClipboardHistory([])}
-            clipboard.setClipboardHistory((history) => history.filter((_, i) => i !== index))
-          onDefaultMode={clipboard.setDefaultPasteMode}
-            if (clipboard.painter && !lock) clipboard.setPainter(null);
-            else if (selected)
-              clipboard.setPainter({ paint: captureFormat(selected), locked: lock });
-          onClose={() => clipboard.setClipboardOpen(false)}
-        <SlidePanelBanners
-          recovery={recovery}
-          onRestoreRecovery={() => {
-            if (recovery) mutate(recovery, false);
-            setRecovery(null);
-            setDirty(true);
-          onDiscardRecovery={() => {
-            localStorage.removeItem(RECOVERY_KEY);
-            setRecovery(null);
-          pasteOptions={clipboard.pasteOptions}
-          onPasteOption={(mode) => {
-            // Re-paste in the chosen mode instead of the last paste.
-            if (!clipboard.pasteOptions) return;
-            undo();
-            clipboard.doPaste(clipboard.pasteOptions, mode);
-          onDismissPasteOptions={() => clipboard.setPasteOptions(null)}
-          final={deck.final}
-            <div className="mx-auto w-full" style={{ maxWidth: `${zoom * 100}%` }}>
-        onApplyTheme={(name) => {
-          const theme = SLIDE_THEMES.find((th) => th.name === name);
-          if (theme) mutate(applyThemeToDeck(deck, theme));
-        onBackgroundToAll={() =>
-            slides: deck.slides.map((s) => ({ ...s, background: slide.background })),
-          })
-        onTransitionToAll={() =>
-            slides: deck.slides.map((s) => ({ ...s, transition: slide.transition })),
-          })
