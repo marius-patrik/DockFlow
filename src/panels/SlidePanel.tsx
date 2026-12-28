@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { loadLocalSlideDeck } from '@/components/slide/load-local-slide-deck';
 import { persistSlideDeck } from '@/components/slide/persist-slide-deck';
+import { SlideCanvas } from '@/components/slide/SlideCanvas';
 import { SlideClipboardPane } from '@/components/slide/SlideClipboardPane';
 import { type DrawState, IDLE_DRAW } from '@/components/slide/SlideDrawSection';
 import {
@@ -14,6 +15,7 @@ import {
 } from '@/components/slide/SlideEditingSection';
 import { type DrawTableState, IDLE_DRAW_TABLE } from '@/components/slide/SlideInsertSection';
 import { SlideInspector } from '@/components/slide/SlideInspector';
+import { SlideThumbnail } from '@/components/slide/SlideThumbnail';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { clickStepCount } from '@/lib/slide-animations';
