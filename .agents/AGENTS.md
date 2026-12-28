@@ -141,8 +141,17 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockvi
   `appearance.animateIcons` toggle; respect reduced motion. Every default panel icon name resolves in BOTH animated+static packs (`panel-icons.tsx`, gate `tests/unit/panel-icons.test.ts`) — a missing name renders undefined and crashes the shell. Icon sizes:
   exactly three shared tokens (`--icon-size-sm`/`--icon-size`/
   `--icon-size-lg`, adjustable, gate `tests/unit/icon-size-tokens.test.ts`).
-- Standards (Patrik 2026-12-28, gate `tests/unit/standards-audit.test.ts`; broader standards plan deferred to later, this gate binds today):
-  neutral OLED dark default, no purple default accent/chart/mermaid, no page titles (`<h1>` in app surfaces), one shell sidebar, dead settings forbidden (wire or delete; allowlist stays empty). Defaults only — every value stays adjustable via settings/theme vars.
+- Standards (Patrik 2026-12-29, Annie standards applied selectively): fail-closed,
+  no silent no-ops; honest not-done, live-verified before claiming done; dead
+  settings are bugs (wire or delete; allowlist stays empty); positive tests;
+  code merges 3-way, union append-only only; server-authoritative human/agent
+  parity; keyboard-dense; commercial polish; plain PostgreSQL; at most three
+  adjustable icon sizes; every UI value adjustable; canonical source
+  projections as a principle. OLED grayscale/no-purple and mobile-first are
+  not standards: theme is a user/design choice (defaults stay adjustable via
+  settings/theme vars, gate `tests/unit/standards-audit.test.ts`), and the
+  desktop-style app is responsive without being mobile-first. No page titles
+  (`<h1>` in app surfaces), one shell sidebar.
 - Motion/focus contract (`.agents/notes/plans/motion-and-focus.md`): durations/easings
   from `--motion-*` tokens only; `appearance.motion`
   (system/full/reduced/off, theme-managed) stamps `html[data-motion]`;
