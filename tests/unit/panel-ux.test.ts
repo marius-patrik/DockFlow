@@ -1,10 +1,13 @@
 import { describe, expect, test } from 'bun:test';
+import { appendDictation } from '../../src/lib/panel-ux/append-dictation';
 import { classifyGitHubState } from '../../src/lib/panel-ux/classify-github-state';
 import { countdownSeconds } from '../../src/lib/panel-ux/countdown-seconds';
 import { diagramSnapGuides } from '../../src/lib/panel-ux/diagram-snap-guides';
 import { filterSchemaEntries } from '../../src/lib/panel-ux/filter-schema-entries';
+import { dictationLocale } from '../../src/lib/panel-ux/dictation-locale';
 import { filterTabsByQuery } from '../../src/lib/panel-ux/filter-tabs-by-query';
 import { nextDiagramSelection } from '../../src/lib/panel-ux/next-diagram-selection';
+import { suggestedPrompts } from '../../src/lib/panel-ux/suggested-prompts';
 import { tabHoverPreview } from '../../src/lib/panel-ux/tab-hover-preview';
 import { terminalFindMatches } from '../../src/lib/panel-ux/terminal-find-matches';
 import { terminalLinkRanges } from '../../src/lib/panel-ux/terminal-link-ranges';
@@ -93,5 +96,41 @@ describe('panel UX helpers (§20)', () => {
     expect(nextDiagramSelection(['a', 'b', 'c'], 'a', -1)).toBe('c');
     expect(nextDiagramSelection(['a', 'b'], null, 1)).toBe('a');
     expect(nextDiagramSelection([], null, 1)).toBeNull();
+  });
+
+  test('suggested prompts match attached context kinds', () => {
+    expect(suggestedPrompts(['diff'])).toEqual(['reviewDiff', 'summariseDiff', 'findBugs']);
+    expect(suggestedPrompts(['terminal'])).toEqual(['explainError', 'fixCommand']);
+    expect(suggestedPrompts(['db-schema'])).toEqual(['explainQuery', 'optimiseQuery']);
+    expect(suggestedPrompts(['image'])).toEqual(['describeImage', 'extractText']);
+  });
+
+  test('suggested prompts dedupe across chips and cap the list', () => {
+    expect(suggestedPrompts(['selection', 'file', 'diff'])).toEqual([
+      'explainContext',
+      'findBugs',
+      'writeTests',
+      'reviewDiff',
+    ]);
+    expect(suggestedPrompts(['page', 'issue', 'text'], 3)).toHaveLength(3);
+  });
+
+  test('suggested prompts fall back to generic starters with no context', () => {
+    expect(suggestedPrompts([])).toEqual(['planTask', 'explainTopic', 'draftText', 'brainstorm']);
+  });
+
+  test('dictation appends to the draft with one separating space', () => {
+    expect(appendDictation('', '  hello there ')).toBe('hello there');
+    expect(appendDictation('fix the bug', 'in the parser')).toBe('fix the bug in the parser');
+    expect(appendDictation('fix the bug ', 'in the parser')).toBe('fix the bug in the parser');
+    expect(appendDictation('fix the bug\n', 'in the parser')).toBe('fix the bug\nin the parser');
+    expect(appendDictation('fix the bug', '   ')).toBe('fix the bug');
+  });
+
+  test('dictation locale maps shipped languages to their home region', () => {
+    expect(dictationLocale('cs')).toBe('cs-CZ');
+    expect(dictationLocale('sk')).toBe('sk-SK');
+    expect(dictationLocale('en')).toBe('en-GB');
+    expect(dictationLocale('en-US')).toBe('en-US');
   });
 });
