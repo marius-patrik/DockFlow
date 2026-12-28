@@ -221,7 +221,12 @@ export function VideoPanel() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const playerRef = useRef<shaka.Player | null>(null);
   const jassubRef = useRef<JASSUB | null>(null);
-  const [path, setPath] = useState('');
+  // Dead-settings wiring (group C): canonical video.* settings seed
+  // the panel's local prefs when no local value exists yet.
+  const [initialEffects] = useState(() =>
+    deriveVideoPreferenceEffects(videoPreferencesFromSettings(getSettingsValues())),
+  );
+  const [path, setPath] = useState(initialEffects.defaultDirectory);
   const [currentPath, setCurrentPath] = useState('');
   const [url, setUrl] = useState('');
   const [opened, setOpened] = useState<OpenedVideo | null>(null);
@@ -236,19 +241,37 @@ export function VideoPanel() {
   const [externalLabel, setExternalLabel] = useState('External');
   const [subtitleStyle, setSubtitleStyle] = useState<SubtitleStyle>(() => {
     try {
-      return normalizeSubtitleStyle(
-        JSON.parse(localStorage.getItem('dockflow.video.subtitleStyle') ?? 'null') ??
-          DEFAULT_SUBTITLE_STYLE,
-      );
+      const stored = localStorage.getItem('dockflow.video.subtitleStyle');
+      if (stored !== null) return normalizeSubtitleStyle(JSON.parse(stored) ?? null);
+      return normalizeSubtitleStyle({
+        ...DEFAULT_SUBTITLE_STYLE,
+        fontSizePercent: initialEffects.subtitleFontSizePercent,
+        bottomOffsetPercent: initialEffects.subtitlePositionPercent,
+        outlineWidthPx: initialEffects.subtitleEffect === 'none' ? 0 : 1,
+        backgroundOpacity:
+          initialEffects.subtitleEffect === 'box'
+            ? 0.85
+            : initialEffects.subtitleEffect === 'none'
+              ? 0
+              : DEFAULT_SUBTITLE_STYLE.backgroundOpacity,
+        bold: initialEffects.subtitleEffect === 'shadow',
+      });
     } catch {
       return DEFAULT_SUBTITLE_STYLE;
     }
   });
   const [subtitlePrefs, setSubtitlePrefs] = useState<SubtitlePreferences>(() => {
     try {
+      const stored = localStorage.getItem('dockflow.video.subtitlePrefs');
+      if (stored !== null) {
+        return {
+          ...DEFAULT_SUBTITLE_PREFERENCES,
+          ...(JSON.parse(stored) as object),
+        };
+      }
       return {
         ...DEFAULT_SUBTITLE_PREFERENCES,
-        ...(JSON.parse(localStorage.getItem('dockflow.video.subtitlePrefs') ?? '{}') as object),
+        languages: initialEffects.subtitleLanguageOrder,
       };
     } catch {
       return DEFAULT_SUBTITLE_PREFERENCES;
@@ -258,7 +281,15 @@ export function VideoPanel() {
   subtitlePrefsRef.current = subtitlePrefs;
   const subtitleFontsRef = useRef<string[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [options, setOptions] = useState<VideoOptionsState>(DEFAULT_OPTIONS);
+  const [options, setOptions] = useState<VideoOptionsState>(() => ({
+    ...DEFAULT_OPTIONS,
+    maxHeight: initialEffects.maxHeight,
+    deinterlace: (DEINTERLACE_MODES as readonly string[]).includes(
+      initialEffects.deinterlaceDefault,
+    )
+      ? (initialEffects.deinterlaceDefault as DeinterlaceMode)
+      : DEFAULT_OPTIONS.deinterlace,
+  }));
   const [quality, setQuality] = useState<number | null>(null);
   const [storyboard, setStoryboard] = useState<{
     intervalSec: number;
@@ -300,18 +331,65 @@ export function VideoPanel() {
     }
   });
 
-  const [displayPrefs, setDisplayPrefs] = useState<DisplayPrefs>(() =>
-    parseDisplayPrefs(localStorage.getItem('dockflow.video.displayPrefs')),
-  );
+  const [displayPrefs, setDisplayPrefs] = useState<DisplayPrefs>(() => {
+    const stored = localStorage.getItem('dockflow.video.displayPrefs');
+    const parsed = parseDisplayPrefs(stored);
+    if (stored !== null) return parsed;
+    return {
+      ...parsed,
+      global: {
+        ...parsed.global,
+        deinterlace: (DEINTERLACE_MODES as readonly string[]).includes(
+          initialEffects.deinterlaceDefault,
+        )
+          ? (initialEffects.deinterlaceDefault as DeinterlaceMode)
+          : parsed.global.deinterlace,
+      },
+    };
+  });
   const displayPrefsRef = useRef(displayPrefs);
   displayPrefsRef.current = displayPrefs;
-  const [windowPrefs, setWindowPrefs] = useState<WindowPrefs>(() =>
-    parseWindowPrefs(localStorage.getItem('dockflow.video.windowPrefs')),
-  );
+  const [windowPrefs, setWindowPrefs] = useState<WindowPrefs>(() => {
+    const stored = localStorage.getItem('dockflow.video.windowPrefs');
+    const parsed = parseWindowPrefs(stored);
+    if (stored !== null) return parsed;
+    // video.backgroundPlayback / video.miniPlayerOnHide seed window prefs.
+    const values = getSettingsValues();
+    return {
+      ...parsed,
+      backgroundPlayback: values['video.backgroundPlayback'] !== false,
+      pauseWhenHidden: values['video.backgroundPlayback'] === false,
+      miniPlayer: values['video.miniPlayerOnHide'] === true ? parsed.miniPlayer : false,
+    };
+  });
   const [nativeAspect, setNativeAspect] = useState<number | null>(null);
-  const [audioPrefs, setAudioPrefs] = useState<AudioPrefs>(() =>
-    parseAudioPrefs(localStorage.getItem('dockflow.video.audioPrefs')),
-  );
+  const [audioPrefs, setAudioPrefs] = useState<AudioPrefs>(() => {
+    const stored = localStorage.getItem('dockflow.video.audioPrefs');
+    const parsed = parseAudioPrefs(stored);
+    if (stored !== null) return parsed;
+    // video.eqPresetDefault / normalisationDefault / resampleQuality
+    // seed the global audio chain for new sessions.
+    const eqPreset = getSettingsValues()['video.eqPresetDefault'];
+    return {
+      ...parsed,
+      global: {
+        ...parsed.global,
+        eqEnabled:
+          typeof eqPreset === 'string' && ['bass', 'treble', 'vocal'].includes(eqPreset),
+        eqPreset: (typeof eqPreset === 'string' &&
+        ['flat', 'bass', 'treble', 'vocal'].includes(eqPreset)
+          ? eqPreset
+          : 'flat') as AudioEffectsState['eqPreset'],
+        // 'night' maps to the night compressor preset (no night EQ).
+        compressorEnabled: eqPreset === 'night' ? true : parsed.global.compressorEnabled,
+        compressorPreset: eqPreset === 'night' ? 'night' : parsed.global.compressorPreset,
+        normalizeEnabled: initialEffects.normalisationTargetLufs !== null,
+        normalizeTargetLufs:
+          initialEffects.normalisationTargetLufs ?? parsed.global.normalizeTargetLufs,
+        resampleQuality: initialEffects.resampleQuality === 'high' ? 'high' : 'standard',
+      },
+    };
+  });
   const audioPrefsRef = useRef(audioPrefs);
   audioPrefsRef.current = audioPrefs;
   const [audioClientPrefs, setAudioClientPrefs] = useState<AudioClientPrefs>(() =>
@@ -448,6 +526,16 @@ export function VideoPanel() {
       if (isManifest && shaka.Player.isBrowserSupported()) {
         const player = new shaka.Player(video);
         playerRef.current = player;
+        // video.cacheFileMs / cacheNetworkMs size the Shaka buffer.
+        const cacheEffects = deriveVideoPreferenceEffects(
+          videoPreferencesFromSettings(getSettingsValues()),
+        );
+        const cacheMs = source.startsWith('http')
+          ? cacheEffects.cacheNetworkMs
+          : cacheEffects.cacheFileMs;
+        player.configure({
+          streaming: { bufferingGoal: Math.max(1, cacheMs / 1000) },
+        });
         player.addEventListener('error', (event) => {
           const detail = (event as unknown as { detail?: { message?: string } }).detail;
           setError(detail?.message ?? 'Playback error');
@@ -502,6 +590,22 @@ export function VideoPanel() {
       const effectiveOpenWith = withOverride ?? openWith;
       const target = (explicitPath ?? path).trim();
       if (!target) return;
+      // video.rememberPosition / continuePlayback govern resume:
+      // never (or remembering off) starts from the beginning, ask
+      // confirms, always resumes silently.
+      const resumeEffects = deriveVideoPreferenceEffects(
+        videoPreferencesFromSettings(getSettingsValues()),
+      );
+      if (usePrefs && resumeAt > 0 && (!resumeEffects.rememberPosition || resumeEffects.continuePlayback === 'never')) {
+        resumeAt = 0;
+      } else if (
+        usePrefs &&
+        resumeAt > 0 &&
+        resumeEffects.continuePlayback === 'ask' &&
+        !window.confirm(`Resume from ${Math.floor(resumeAt / 60)}:${String(Math.floor(resumeAt % 60)).padStart(2, '0')}?`)
+      ) {
+        resumeAt = 0;
+      }
       const prefs = usePrefs
         ? (parsePlaybackPrefs(localStorage.getItem('dockflow.video.filePrefs'))[target] ?? {})
         : {};
@@ -558,15 +662,50 @@ export function VideoPanel() {
           started: true,
         });
         setQuality(null);
-        void storyboardMutation
-          .mutateAsync({ id: result.id })
-          .then(setStoryboard)
-          .catch(() => setStoryboard(null));
+        // video.metadataFetch: manual/never skip automatic
+        // storyboard/metadata fetching on open.
+        if (resumeEffects.metadataFetch === 'auto') {
+          void storyboardMutation
+            .mutateAsync({ id: result.id })
+            .then(setStoryboard)
+            .catch(() => setStoryboard(null));
+        } else {
+          setStoryboard(null);
+        }
+        // video.fullscreenDefault: open new media in fullscreen.
+        if (resumeEffects.fullscreenDefault && !document.fullscreenElement) {
+          void containerRef.current?.requestFullscreen().catch(() => undefined);
+        }
         setSubtitleIndex(null);
         setSecondarySubtitleIndex(null);
         subtitleFontsRef.current = (result.subtitleFonts ?? []).map((font) => font.url);
         const source = result.manifestUrl ?? result.streamUrl;
         if (source) await loadSource(source, Boolean(result.manifestUrl));
+        // video.audioLanguageOrder: switch to the preferred-language
+        // audio track when it is not the one already playing.
+        const preferredAudio = result.audioTracks
+          .map((track) => ({
+            track,
+            rank: track.language
+              ? resumeEffects.audioLanguageOrder.indexOf(track.language.toLowerCase())
+              : -1,
+          }))
+          .filter((entry) => entry.rank >= 0)
+          .sort((a, b) => a.rank - b.rank)[0]?.track;
+        if (
+          preferredAudio &&
+          !preferredAudio.isDefault &&
+          effectiveOptions.audioStream !== preferredAudio.index
+        ) {
+          void openPath(
+            { ...effectiveOptions, audioStream: preferredAudio.index },
+            resumeAt,
+            target,
+            withOverride,
+            false,
+          );
+          return;
+        }
         recordRecent(target, 'file', result.title);
         const startAt = resumeAt > 0 ? resumeAt : (effectiveOpenWith.startSec ?? 0);
         if (startAt > 0 && videoRef.current) videoRef.current.currentTime = startAt;
@@ -588,7 +727,20 @@ export function VideoPanel() {
         showOsd(result.title);
         if (effectiveOpenWith.subtitlePath) {
           const sub = await externalSubtitleMutation
-            .mutateAsync({ path: effectiveOpenWith.subtitlePath, charset: null, fps: 25 })
+            .mutateAsync({
+            path: effectiveOpenWith.subtitlePath,
+            // video.subtitleEncoding: fallback charset for external subs.
+            charset:
+              resumeEffects.subtitleEncoding === 'auto'
+                ? null
+                : (resumeEffects.subtitleEncoding as
+                    | 'utf-8'
+                    | 'windows-1250'
+                    | 'windows-1252'
+                    | 'iso-8859-1'
+                    | 'iso-8859-2'),
+            fps: 25,
+          })
             .catch(() => null);
           if (sub) {
             setExternalLabel(sub.path);
@@ -597,11 +749,14 @@ export function VideoPanel() {
         } else {
           // Slice 10: preferred-language/forced/SDH auto-select, else
           // auto-load a matching external file beside the media.
-          const chosen = chooseSubtitleTrack(result.subtitles, subtitlePrefsRef.current);
+          // video.subtitleAutoLoad off = no automatic selection.
+          const chosen = resumeEffects.subtitleAutoLoad
+            ? chooseSubtitleTrack(result.subtitles, subtitlePrefsRef.current)
+            : null;
           if (chosen) {
             const track = result.subtitles.find((entry) => entry.index === chosen.index);
             if (track) void selectSubtitleRef.current(track);
-          } else if (subtitlePrefsRef.current.languages.length > 0) {
+          } else if (resumeEffects.subtitleAutoLoad && subtitlePrefsRef.current.languages.length > 0) {
             const auto = await subtitleAutoLoadMutation
               .mutateAsync({
                 mediaPath: target,
@@ -667,7 +822,15 @@ export function VideoPanel() {
         let source = trimmed;
         let reason = `${classification.label} played direct.`;
         if (classification.needsRelay) {
-          const relay = await networkOpenMutation.mutateAsync({ url: trimmed, headers: {} });
+          const networkEffects = deriveVideoPreferenceEffects(
+            videoPreferencesFromSettings(getSettingsValues()),
+          );
+          const relay = await networkOpenMutation.mutateAsync({
+            url: trimmed,
+            headers: {},
+            proxyUrl: networkEffects.networkProxy.trim() || null,
+            cacheMs: networkEffects.cacheNetworkMs,
+          });
           source = relay.playlistUrl;
           reason = `${classification.label} via server relay (${relay.copyCodecs ? 'codec copy' : 'transcode'}).`;
         }
@@ -1522,6 +1685,7 @@ export function VideoPanel() {
   const highContrastSetting = useSetting<boolean>('video.highContrast');
   const colourBlindSafeSetting = useSetting<boolean>('video.colourBlindSafe');
   const doubleClickSetting = useSetting<string>('video.doubleClick');
+  const playlistInSidebar = useSetting<boolean>('video.playlistInSidebar') !== false;
   const canVisualise = Boolean(
     opened &&
       ((opened.manifestUrl?.startsWith('/') ?? false) ||
@@ -1548,6 +1712,23 @@ export function VideoPanel() {
     applyVolume,
     volume,
   });
+
+  // video.miniPlayerOnHide: shrink to mini-player when the tab/panel
+  // is hidden instead of pausing (backgroundPlayback still applies).
+  useEffect(() => {
+    const onVisibility = () => {
+      if (!document.hidden) return;
+      if (getSettingsValues()['video.miniPlayerOnHide'] !== true) return;
+      setWindowPrefs((prior) => {
+        if (prior.miniPlayer) return prior;
+        const next = { ...prior, miniPlayer: true };
+        localStorage.setItem('dockflow.video.windowPrefs', JSON.stringify(next));
+        return next;
+      });
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
 
   useEffect(() => {
     if (!ambient) return;
@@ -1622,6 +1803,7 @@ export function VideoPanel() {
       {theatre ||
       windowPrefs.miniPlayer ||
       windowPrefs.minimal ||
+      !initialEffects.windowDecorations ||
       resolveViewMode(viewModeSetting, isFullscreen).showSidebar === false ? null : (
         <VideoLibrarySidebar
           statusLine={{
@@ -1673,6 +1855,7 @@ export function VideoPanel() {
             />
           }
           playlistSection={
+            !playlistInSidebar ? undefined : (
             <VideoPlaylistSection
               queue={queue}
               queueIndex={queueIndex}
@@ -1700,6 +1883,7 @@ export function VideoPanel() {
               onEnqueueTargets={(targets) => void enqueueTargets(targets)}
               onPlayNextTargets={(targets) => void playNextTargets(targets)}
             />
+            )
           }
           displaySection={
             <VideoDisplaySection
@@ -1885,6 +2069,7 @@ export function VideoPanel() {
               }
               if (
                 currentPath &&
+                initialEffects.rememberPosition &&
                 Math.floor(now) % 10 === 0 &&
                 Math.abs(now - Math.floor(now)) < 0.3
               )
@@ -1929,7 +2114,15 @@ export function VideoPanel() {
               ))}
           </video>
           {osdVisible(osd, Date.now()) && osd ? (
-            <div className="pointer-events-none absolute left-4 top-4 z-10 rounded bg-black/70 px-3 py-1.5 text-sm text-white">
+            <div
+              className={`pointer-events-none absolute left-4 z-10 rounded bg-black/70 px-3 py-1.5 text-sm text-white ${
+                initialEffects.osdPosition === 'bottom'
+                  ? 'bottom-16'
+                  : initialEffects.osdPosition === 'centre'
+                    ? 'top-1/2 -translate-y-1/2'
+                    : 'top-4'
+              }`}
+            >
               {osd.text}
             </div>
           ) : null}
@@ -2009,7 +2202,10 @@ export function VideoPanel() {
             </div>
           ) : null}
         </div>
-        {opened && !windowPrefs.minimal && (!isFullscreen || controlsVisible) ? (
+        {opened &&
+        !windowPrefs.minimal &&
+        (initialEffects.windowDecorations || controlsVisible) &&
+        (!isFullscreen || controlsVisible) ? (
           <VideoTransport
             playing={playing}
             position={position}
