@@ -61,6 +61,8 @@ import {
   toggleSecondarySidebar,
 } from '@/lib/layout';
 import { setOmnibarPaletteOpen, useActiveOmnibarContribution } from '@/lib/omnibar';
+import type { CommandArgument } from '@/lib/palette/command-argument';
+import { commandArgumentError } from '@/lib/palette/command-argument-error';
 import { fuzzyScore } from '@/lib/palette/fuzzy-score';
 import { consumePendingPaletteQuery } from '@/lib/palette/palette-open-request';
 import { loadPaletteUsage, recordPaletteUse } from '@/lib/palette/palette-usage';
@@ -101,13 +103,24 @@ export function CommandPalette({
   const profileState = parseProfileState(useSetting<unknown>('appearance.profileState'));
   const [debounced, setDebounced] = useState('');
   const [usage, setUsage] = useState(loadPaletteUsage);
+  // Argument step (UX §2): a command declaring an argument collects
+  // its value inline here instead of running blind.
+  const [argumentStep, setArgumentStep] = useState<{
+    commandId: string;
+    label: string;
+    spec: CommandArgument;
+  } | null>(null);
+  const [argumentError, setArgumentError] = useState<string | null>(null);
   useEffect(() => {
     if (open) setUsage(loadPaletteUsage());
   }, [open]);
 
   useEffect(() => {
-    if (!open) setInput('');
-    else {
+    if (!open) {
+      setInput('');
+      setArgumentStep(null);
+      setArgumentError(null);
+    } else {
       // Palette open-with-query (tasks.run / show-all-symbols).
       const pending = consumePendingPaletteQuery();
       if (pending !== null) setInput(pending);
@@ -138,7 +151,7 @@ export function CommandPalette({
 
   const fileSearch = useQuery({
     ...trpc.files.search.queryOptions({ query: debounced }),
-    enabled: open && Boolean(session) && debounced.length >= 2,
+    enabled: open && !argumentStep && Boolean(session) && debounced.length >= 2,
   });
 
   const gitAction = (label: string) => ({
@@ -161,7 +174,8 @@ export function CommandPalette({
     action();
   };
 
-  const query = input.trim();
+  // Argument step: no result list — a sentinel query matches nothing.
+  const query = argumentStep ? '\u0000argument' : input.trim();
   // Fuzzy subsequence matching + frecency (UX phase 2): exact/prefix first,
   // word-boundary next; recent/frequent entries rise within their group.
   // Commands and panels still outrank file results (files render last).
@@ -233,20 +247,21 @@ export function CommandPalette({
     (item) => item.label,
   );
 
-  const settingsItems = query
-    ? byScore(
-        SETTINGS_SCHEMA.sections.flatMap((section) =>
-          section.fields.map((field) => ({ section, field })),
-        ),
-        ({ field }) => `setting-${field.key}`,
-        // Synonym haystack (phase 16): "dark"/"taskbar" find their setting.
-        ({ section, field }) => settingSearchHaystack(field, section),
-      ).slice(0, 8)
-    : [];
+  const settingsItems =
+    query && !argumentStep
+      ? byScore(
+          SETTINGS_SCHEMA.sections.flatMap((section) =>
+            section.fields.map((field) => ({ section, field })),
+          ),
+          ({ field }) => `setting-${field.key}`,
+          // Synonym haystack (phase 16): "dark"/"taskbar" find their setting.
+          ({ section, field }) => settingSearchHaystack(field, section),
+        ).slice(0, 8)
+      : [];
   // Help search (UX phase 21, §16): shipped help content, indexed in
   // the active locale, offline and signed-out safe. Only for a query.
   const helpIndex = useMemo(() => buildHelpSearchIndex((key) => t(key)), [t]);
-  const helpItems = searchHelpEntries(helpIndex, query);
+  const helpItems = argumentStep ? [] : searchHelpEntries(helpIndex, query);
   const fileResults = fileSearch.data?.results ?? [];
   const panelActions = byScore(
     flattenToolbarActions(contributions).filter(({ action }) => !action.disabled),
@@ -259,18 +274,19 @@ export function CommandPalette({
   // currently registered are hidden rather than no-ops. Query-only so
   // the resting palette stays curated.
   const registeredIds = new Set(listCommands().map((command) => command.id));
-  const commandItems = query
-    ? byScore(
-        listCommands().filter(
-          (command) =>
-            command.handler &&
-            !command.id.startsWith('panel.open.') &&
-            (!command.aliasOf || registeredIds.has(resolveCommandId(command.id))),
-        ),
-        (command) => `command-${command.id}`,
-        (command) => `${command.category} ${command.label} ${command.id}`,
-      ).slice(0, 12)
-    : [];
+  const commandItems =
+    query && !argumentStep
+      ? byScore(
+          listCommands().filter(
+            (command) =>
+              command.handler &&
+              !command.id.startsWith('panel.open.') &&
+              (!command.aliasOf || registeredIds.has(resolveCommandId(command.id))),
+          ),
+          (command) => `command-${command.id}`,
+          (command) => `${command.category} ${command.label} ${command.id}`,
+        ).slice(0, 12)
+      : [];
 
   const nothing =
     commandItems.length === 0 &&
@@ -308,17 +324,56 @@ export function CommandPalette({
             </span>
           </div>
         ) : null}
+        {argumentStep ? (
+          <div className="flex items-center gap-1.5 px-2 pt-1.5 text-caption text-muted-foreground">
+            <span className="flex h-5 items-center gap-1 rounded-full bg-accent px-1.5 font-medium text-accent-foreground">
+              {argumentStep.label}
+            </span>
+            <span>{argumentStep.spec.prompt} · Enter to run · Esc to go back</span>
+          </div>
+        ) : null}
         <CommandInput
           // autoFocus is load-bearing: without it focus stays in the
           // previously focused surface (e.g. xterm textarea) and the
           // typed query goes there — into the shell — instead.
           autoFocus
           value={input}
-          onValueChange={setInput}
-          placeholder="Search files, panels and commands…"
+          onValueChange={(value) => {
+            setInput(value);
+            setArgumentError(null);
+          }}
+          onKeyDown={(event) => {
+            if (!argumentStep) return;
+            if (event.key === 'Escape' || (event.key === 'Backspace' && input === '')) {
+              event.preventDefault();
+              event.stopPropagation();
+              setArgumentStep(null);
+              setArgumentError(null);
+              setInput('');
+            } else if (event.key === 'Enter') {
+              event.preventDefault();
+              event.stopPropagation();
+              const error = commandArgumentError(argumentStep.spec, input);
+              if (error) {
+                setArgumentError(error);
+              } else {
+                const step = argumentStep;
+                setArgumentStep(null);
+                run(`command-${step.commandId}`, () => runCommandById(step.commandId, input));
+              }
+            }
+          }}
+          placeholder={
+            argumentStep ? argumentStep.spec.placeholder : 'Search files, panels and commands…'
+          }
         />
+        {argumentError ? (
+          <div className="px-3 pt-1 text-caption text-destructive" role="alert">
+            {argumentError}
+          </div>
+        ) : null}
         <CommandList>
-          {nothing ? (
+          {nothing && !argumentStep ? (
             <CommandEmpty>
               {session ? 'No results.' : 'No results. Sign in to search files.'}
             </CommandEmpty>
@@ -351,10 +406,23 @@ export function CommandPalette({
                 <CommandItem
                   key={command.id}
                   value={`command-${command.id}`}
-                  onSelect={() => run(`command-${command.id}`, () => runCommandById(command.id))}
+                  onSelect={() => {
+                    if (command.argument) {
+                      setArgumentStep({
+                        commandId: command.id,
+                        label: command.label,
+                        spec: command.argument,
+                      });
+                      setArgumentError(null);
+                      setInput('');
+                    } else {
+                      run(`command-${command.id}`, () => runCommandById(command.id));
+                    }
+                  }}
                 >
                   <span className="min-w-0 flex-1 truncate">
                     {command.category}: {command.label}
+                    {command.argument ? '…' : ''}
                   </span>
                   {bindingLabel(command.id) ? (
                     <ShortcutChips label={bindingLabel(command.id)} />

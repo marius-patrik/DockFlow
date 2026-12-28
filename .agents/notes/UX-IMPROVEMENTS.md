@@ -128,14 +128,18 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P0** Every feature reachable three ways: visible UI, command
   palette, context menu — accept: palette coverage audit lists zero
   orphan features.
-- [ ] **P0** Command palette: fuzzy ranking by recency/frequency, grouped
+- [x] **P0** Command palette: fuzzy ranking by recency/frequency, grouped
   results (commands/files/panels/settings), argument prompts, shortcut
   hints, empty-query suggestions — accept: top result correct for the
   50 most common intents (test list in verify). (Ranking extracted to
   `rankPaletteItems`, panel synonyms added — files/settings/chat/
   passwords — and the 50-intent list passes in
   `tests/unit/palette-intents.test.ts`; empty query suggests by
-  frecency. Argument prompts remain.)
+  frecency. Argument prompts: a command declaring `argument` collects
+  its value inline as a palette second step — prompt chip, example
+  placeholder, inline required error, Enter runs, Esc/Backspace goes
+  back — wired for Open file by path and Find in files, unit-tested
+  in `tests/unit/palette-argument.test.ts`. TODO row 37.)
 - [x] **P0** Menus (File/Edit/View/Window/Help) complete and honest: every
   item works, disabled items explain why in tooltip, shortcuts shown are
   the live bindings. (`ToolbarAction.disabledReason` renders beside the
