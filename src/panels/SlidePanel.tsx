@@ -1284,6 +1284,8 @@ export function SlidePanel() {
                       key={`${stroke.slideIndex}-${stroke.color}-${stroke.points.length}-${stroke.points[0]?.x ?? 0}`}
                       // biome-ignore lint/suspicious/noArrayIndexKey: ink strokes are positional
                       key={i}
+                  .map((stroke) => (
+                      key={`${stroke.slideIndex}:${stroke.tool}:${stroke.color}:${stroke.points[0]?.x ?? 0},${stroke.points[0]?.y ?? 0}`}
                       fill="none"
                       stroke={stroke.color}
                       strokeWidth={stroke.tool === 'pen' ? 0.4 : 1.2}
@@ -1364,6 +1366,10 @@ export function SlidePanel() {
             type="button"
             className="rounded border px-2 py-1 text-xs"
             onClick={() => setBlankScreen(blankScreen === 'black' ? null : 'black')}
+            onClick={(e) => {
+              e.stopPropagation();
+              setBlankScreen(blankScreen === 'black' ? null : 'black');
+            }}
           >
             Black
           </button>
@@ -1371,6 +1377,10 @@ export function SlidePanel() {
             type="button"
             className="rounded border px-2 py-1 text-xs"
             onClick={() => setBlankScreen(blankScreen === 'white' ? null : 'white')}
+            onClick={(e) => {
+              e.stopPropagation();
+              setBlankScreen(blankScreen === 'white' ? null : 'white');
+            }}
           >
             White
           </button>
@@ -1378,6 +1388,10 @@ export function SlidePanel() {
             type="button"
             className="rounded border px-2 py-1 text-xs"
             onClick={() => setShowPaused((v) => !v)}
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowPaused((v) => !v);
+            }}
           >
             {showPaused ? 'Resume' : 'Pause'}
           </button>
@@ -1385,6 +1399,10 @@ export function SlidePanel() {
             type="button"
             className="rounded border px-2 py-1 text-xs"
             onClick={() => setShowZoom((v) => !v)}
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowZoom((v) => !v);
+            }}
           >
             Zoom
           </button>
@@ -1392,6 +1410,10 @@ export function SlidePanel() {
             type="button"
             className="rounded border px-2 py-1 text-xs"
             onClick={() => presentAdvance(-1)}
+            onClick={(e) => {
+              e.stopPropagation();
+              presentAdvance(-1);
+            }}
           >
             Previous
           </button>
@@ -1399,6 +1421,10 @@ export function SlidePanel() {
             type="button"
             className="rounded border px-2 py-1 text-xs"
             onClick={() => presentAdvance(1)}
+            onClick={(e) => {
+              e.stopPropagation();
+              presentAdvance(1);
+            }}
           >
             Next
           </button>
@@ -1412,6 +1438,10 @@ export function SlidePanel() {
             type="button"
             className="ml-auto rounded border px-2 py-1 text-xs"
             onClick={endShow}
+            onClick={(e) => {
+              e.stopPropagation();
+              endShow();
+            }}
           >
             End show
           </button>

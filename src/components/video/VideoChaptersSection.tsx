@@ -9,9 +9,9 @@ import {
   formatChapterTime,
   normalizeChapters,
   removeSkipMarker,
+  type SkipMarker,
   sceneIndex,
   upsertSkipMarker,
-  type SkipMarker,
 } from '@/lib/video-chapters';
 
 const SAMPLE_DURATION = 2700;

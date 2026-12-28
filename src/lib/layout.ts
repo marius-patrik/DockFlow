@@ -154,6 +154,7 @@ export type {
   WindowModeState,
   WindowModeState,
 } from '@/lib/window-manager/window-mode';
+export type { WindowModeKind, WindowModeState } from '@/lib/window-manager/window-mode';
 export type { WindowRule } from '@/lib/window-manager/window-rules';
 export type {
   Direction,

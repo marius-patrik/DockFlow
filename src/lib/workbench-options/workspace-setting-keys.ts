@@ -69,6 +69,7 @@ export const WORKSPACE_SETTING_KEYS: readonly string[] = [
   'git.confirmSync',
   'git.autofetch',
   'git.autofetchPeriod',
+  'git.blame.editorDecoration.enabled',
   'terminal.fontFamily',
   'terminal.copyOnSelection',
   'terminal.profiles',
@@ -82,7 +83,6 @@ export const WORKSPACE_SETTING_KEYS: readonly string[] = [
   'update.channel',
   'extensions.autoUpdate',
   'extensions.ignoreRecommendations',
-  'git.blame.editorDecoration.enabled',
 ];
   'git.openRepositoryInParentFolders',
   'debug.toolBarLocation',
@@ -91,3 +91,4 @@ export const WORKSPACE_SETTING_KEYS: readonly string[] = [
   'remote.autoForwardPorts',
   'inlineChat.enabled',
   'files.simpleDialog.enable',
+  'git.blame.editorDecoration.enabled',

@@ -600,6 +600,11 @@ export type SheetCustomProperty = z.infer<typeof sheetCustomPropertySchema>;
  * procedures; stored definitions use this full patch shape.
  */
 /** Serialisable Home format patch (slice 11/15), shared by procedures + cell styles. */
+/**
+ * Serialisable Home Font/Alignment/Number format patch (slice 11);
+ * the engine type is SheetFormatPatch in sheet-format.ts. Shared by
+ * the format procedures and cell-style definitions (slice 15).
+ */
 export const sheetFormatPatchSchema = z.object({
   fontFamily: z.string().max(128).nullable().optional(),
   fontSize: z.number().min(1).max(409).nullable().optional(),
@@ -700,15 +705,20 @@ export type SheetFormatPatchInput = z.infer<typeof sheetFormatPatchSchema>;
  * other's styles. `format` accepts the full serialisable Home
  * format patch (slice 11/15), a superset of the absolute-only
  * SheetCellStyleFormat above.
+ * always carry a definition; `patch` defaults to {} and writers
+ * mirror it with `format`, so catalogue literals carrying only
+ * `format` still parse with both fields present.
  */
+/** Named cell style definition (slices 12/15, docs/plans/sheet-cell-styles.md). */
 export const sheetCellStyleSchema = z.object({
   name: z.string().trim().min(1).max(255),
-  /** Named cell style definition (slice 15, docs/plans/sheet-cell-styles.md). */
   builtIn: z.boolean().optional(),
   category: z.string().max(128).optional(),
   format: sheetFormatPatchSchema.default({}),
   /** Slice-12 shape: SheetFormatPatch kept as a record (see above). */
   patch: z.record(z.string(), z.unknown()).optional(),
+  /** Slice-12 shape: SheetFormatPatch kept as a record; mirrored with `format`. */
+  patch: z.record(z.string(), z.unknown()).default({}),
   /** Stored on the definition; enforcement is the Protection section. */
   protection: z
     .object({ locked: z.boolean().optional(), hidden: z.boolean().optional() })
@@ -994,6 +1004,8 @@ export const sheetWorkbookSchema = z.object({
   theme: sheetThemeSchema.default(officeTheme),
   /** Saved custom themes (slice 17); .thmx export covers files. */
   customThemes: z.array(sheetThemeSchema).max(64).default([]),
+  /** Custom/named cell styles + built-in overrides (slices 12/15). */
+  cellStyles: z.array(sheetCellStyleSchema).max(512).default([]),
   /** Watch Window cells (slice 18). */
   watches: z.array(sheetWatchSchema).max(256).default([]),
   /** Built-in cell styles deleted from this workbook's gallery (slice 15). */

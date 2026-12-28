@@ -15,11 +15,11 @@ import {
   orderedTimeline,
   parseFfmetadataChapters,
   removeSkipMarker,
+  type SkipMarker,
   sceneIndex,
   searchChapters,
   selectEdition,
   upsertSkipMarker,
-  type SkipMarker,
 } from '../../src/lib/video-chapters';
 
 const RAW = [

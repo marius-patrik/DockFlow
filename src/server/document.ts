@@ -1191,63 +1191,6 @@ const referencesProcedures = t.router({
     })),
 });
 
-const themeColourInput = z.string().regex(/^#[0-9a-f]{6}$/i);
-const designInput = z.object({
-  themeId: z.string().max(80),
-  themeName: z.string().max(80),
-  colours: z.object({
-    text: themeColourInput,
-    background: themeColourInput,
-    accent1: themeColourInput,
-    accent2: themeColourInput,
-    accent3: themeColourInput,
-    accent4: themeColourInput,
-    accent5: themeColourInput,
-    accent6: themeColourInput,
-    hyperlink: themeColourInput,
-    followedHyperlink: themeColourInput,
-  }),
-  fonts: z.object({ heading: z.string().max(100), body: z.string().max(100) }),
-  effects: z.enum(['none', 'subtle', 'moderate', 'intense']),
-  styleSet: z.string().max(40),
-  spacing: z.string().max(40),
-  defaults: z.object({
-    fontFamily: z.string().max(100),
-    fontSizePt: z.number().min(6).max(36),
-    spaceAfterPt: z.number().min(0).max(72),
-    lineSpacing: z.number().min(0.5).max(4),
-  }),
-  watermark: z.object({
-    kind: z.enum(['none', 'text', 'picture']),
-    text: z.string().max(100),
-    fontFamily: z.string().max(100),
-    sizePt: z.number().min(8).max(288),
-    colour: themeColourInput,
-    opacity: z.number().min(0.05).max(1),
-    layout: z.enum(['diagonal', 'horizontal']),
-    picture: z.string().max(2_000_000),
-    scale: z.number().min(0.1).max(1),
-    washout: z.boolean(),
-  }),
-  pageBackground: z.object({
-    kind: z.enum(['none', 'fill', 'gradient', 'texture', 'pattern', 'picture']),
-    colour: themeColourInput,
-    colour2: themeColourInput,
-    angle: z.number().min(0).max(360),
-    pattern: z.string().max(40),
-    picture: z.string().max(2_000_000),
-  }),
-  pageBorder: z.object({
-    style: z.enum(['none', 'solid', 'double', 'dashed', 'dotted', 'art']),
-    colour: themeColourInput,
-    widthPt: z.number().min(0.25).max(12),
-    art: z.enum(BORDER_ART),
-    offsetPt: z.number().min(0).max(144),
-    applyTo: z.enum(['all', 'first', 'section']),
-  }),
-  printBackground: z.boolean(),
-});
-
 const designProcedures = t.router({
   catalogue: protectedProcedure.query(() => ({
     themes: DOCUMENT_THEMES,
@@ -2242,6 +2185,245 @@ export const documentRouter = t.router({
               ppi: z.number().int().min(36).max(600),
             })
             .optional(),
+          zoomPercent: z.number().min(10).max(400).optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const info = {
+          pageCount: input.pageCount,
+          currentPage: input.currentPage,
+          sections: input.sections,
+        };
+        const plan = planPrintJob(input.settings, info);
+        return {
+          plan,
+          preview: previewModel(plan, input.zoomPercent ?? 100),
+          manifest: printRenderManifest(plan),
+          pdfOptions: printToPdfOptions(input.settings, info),
+          settings: normalizePrintSettings(input.settings),
+        };
+      }),
+    parseRange: protectedProcedure
+      .input(
+        z.object({
+          spec: z.string().max(500),
+          pageCount: z.number().int().min(1).max(100000),
+          sections: z
+            .array(
+              z.object({
+                startPage: z.number().int().min(1).max(100000),
+                pageCount: z.number().int().min(1).max(100000),
+              }),
+            )
+            .max(1000)
+            .optional(),
+        }),
+      )
+      .query(({ input }) => parsePageRange(input.spec, input.pageCount, input.sections ?? [])),
+    prepare: protectedProcedure
+      .input(z.object({ doc: z.unknown(), settings: z.unknown().optional() }))
+      .mutation(({ input }) => prepareDocForPrint(input.doc, input.settings)),
+    printWhat: protectedProcedure
+      .input(
+        z.object({
+          what: z.enum([
+            'document',
+            'properties',
+            'tracked-changes',
+            'styles',
+            'autotext',
+            'key-assignments',
+          ]),
+          doc: z.unknown().optional(),
+          data: z.unknown().optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const data = (input.data ?? {}) as Parameters<typeof printWhatContent>[1];
+        if (input.what === 'styles' && input.doc !== undefined && !data.styles) {
+          data.styles = extractPrintStyles(input.doc);
+        }
+        return printWhatContent(input.what, data);
+      }),
+  }),
+  /** Design tab themes/background (docs/plans/document-design.md). */
+  design: t.router({
+    catalogue: protectedProcedure.query(() => ({
+      themes: DOCUMENT_THEMES,
+      colourSets: COLOUR_SETS,
+      fontPairs: FONT_PAIRS,
+      effects: EFFECTS_SETS,
+      styleSets: STYLE_SETS,
+      spacingSets: SPACING_SETS,
+      watermarks: WATERMARK_GALLERY,
+      borderArt: BORDER_ART,
+      patterns: BACKGROUND_PATTERNS,
+      textures: BACKGROUND_TEXTURES,
+    })),
+    design: protectedProcedure.input(z.object({ design: z.unknown() })).mutation(({ input }) => {
+      if (JSON.stringify(input.design ?? null).length > 4_500_000) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Design is too large.' });
+      }
+      const design = normalizeDocumentDesign(input.design);
+      return {
+        design,
+        styleOverrides: designStyleOverrides(design),
+        cssVariables: designCssVariables(design),
+        typst: designTypst(design, (text) => text),
+      };
+    }),
+    themeFile: protectedProcedure
+      .input(
+        z.object({
+          xml: z.string().max(500_000).optional(),
+          design: z.unknown().optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        if (input.xml) {
+          const design = parseThmxXml(input.xml);
+          if (!design) {
+            throw new TRPCError({
+              code: 'BAD_REQUEST',
+              message: 'No OOXML theme scheme found in that file.',
+            });
+          }
+          return { design, xml: themeToThmxXml(design) };
+        }
+        const design = normalizeDocumentDesign(input.design);
+        return { design, xml: themeToThmxXml(design) };
+      }),
+  }),
+  /** Content controls (docs/plans/document-content-controls.md); pure. */
+  contentControls: t.router({
+    catalogue: protectedProcedure.query(() => contentControlCatalogue()),
+    normalize: protectedProcedure
+      .input(z.object({ control: z.unknown() }))
+      .mutation(({ input }) => ({
+        control: normalizeContentControl(input.control),
+        validation: validateContentControl(input.control),
+      })),
+    collect: protectedProcedure
+      .input(z.object({ doc: z.unknown() }))
+      .mutation(({ input }) => ({ controls: collectContentControls(input.doc) })),
+    applyXmlMapping: protectedProcedure
+      .input(
+        z.object({
+          doc: z.unknown(),
+          customXml: z.record(z.string().max(500), z.string().max(100_000)).optional(),
+          direction: z.enum(['to-controls', 'to-xml']),
+        }),
+      )
+      .mutation(({ input }) => applyXmlMapping(input.doc, input.customXml ?? {}, input.direction)),
+    protectCheck: protectedProcedure
+      .input(
+        z.object({
+          settings: z.record(z.string(), z.unknown()),
+          control: z.unknown().optional(),
+          instruction: z.string().max(2000).optional(),
+          action: z.enum(['edit-value', 'delete', 'edit-properties']).optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const protect = normalizeProtect(input.settings);
+        return {
+          control: input.control
+            ? canEditContentControl(
+                protect,
+                normalizeContentControl(input.control),
+                input.action ?? 'edit-value',
+              )
+            : null,
+          legacyField: input.instruction
+            ? canEditLegacyFormField(protect, input.instruction)
+            : null,
+        };
+      }),
+  }),
+  /** Insert > Pages cover gallery (docs/plans/document-insert-pages.md). */
+  insert: t.router({
+    coverTemplates: protectedProcedure.query(() => COVER_TEMPLATES),
+    coverPage: protectedProcedure
+      .input(
+        z.object({
+          templateId: z.string().max(32),
+          properties: z
+            .object({
+              title: z.string().max(300).optional(),
+              subtitle: z.string().max(300).optional(),
+              author: z.string().max(300).optional(),
+              date: z.string().max(300).optional(),
+              company: z.string().max(300).optional(),
+            })
+            .optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const properties = normalizeCoverProperties(
+          input.properties,
+          new Date().toLocaleDateString('en-GB', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+          }),
+        );
+        return { properties, blocks: buildCoverPage(input.templateId, properties) };
+      }),
+    /** Insert > Tables (docs/plans/document-insert-tables.md). */
+    table: protectedProcedure
+      .input(
+        z.object({
+          columns: z.number().int().min(1).max(63).optional(),
+          rows: z.number().int().min(1).max(500).optional(),
+          autoFit: z.enum(['fixed', 'contents', 'window']).optional(),
+          fixedColumnWidthCm: z.number().min(0.5).max(30).optional(),
+          rememberDimensions: z.boolean().optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const spec = normalizeInsertTableSpec(input);
+        return { spec, block: buildEmptyTable(spec) };
+      }),
+    quickTables: protectedProcedure.query(() => QUICK_TABLES),
+    quickTable: protectedProcedure
+      .input(
+        z.object({
+          id: z.string().max(32),
+          year: z.number().int().min(1900).max(2200).optional(),
+          month: z.number().int().min(1).max(12).optional(),
+          weekdayLabels: z.array(z.string().max(16)).max(7).optional(),
+        }),
+      )
+      .mutation(({ input }) => ({ block: buildQuickTable(input.id, input) })),
+    convertTextToTable: protectedProcedure
+      .input(
+        z.object({
+          text: z.string().max(200_000),
+          separator: z.enum(['paragraphs', 'tabs', 'commas', 'other']),
+          other: z.string().max(1).optional(),
+          headerRow: z.boolean().optional(),
+        }),
+      )
+      .mutation(({ input }) => ({
+        block: buildTableBlock(textToTableRows(input.text, input.separator, input.other), {
+          headerRow: input.headerRow,
+          autoFit: 'window',
+        }),
+      })),
+    /** Insert > Illustrations > Pictures (docs/plans/document-insert-pictures.md). */
+    pictureFormats: protectedProcedure.query(() => PICTURE_FORMATS),
+    picturePrepare: protectedProcedure
+      .input(
+        z.object({
+          name: z.string().max(300),
+          // ~25 MB decoded cap, enforced again in preparePicture.
+          base64: z.string().max(36 * 1024 * 1024),
+          compress: z
+            .object({
+              widthCm: z.number().min(0.1).max(100).nullable(),
+              ppi: z.number().int().min(36).max(600),
+            })
+            .optional(),
         }),
       )
       .mutation(async ({ input }) => {
@@ -2815,6 +2997,13 @@ export const documentRouter = t.router({
     })),
     analyse: protectedProcedure
       .input(z.object({ doc: z.unknown(), tocOptions: z.unknown().optional(), noteOptions: z.unknown().optional() }))
+      .input(
+        z.object({
+          doc: z.unknown(),
+          tocOptions: z.unknown().optional(),
+          noteOptions: z.unknown().optional(),
+        }),
+      )
       .mutation(({ input }) =>
         analyseReferences(
           input.doc as never,
@@ -2826,6 +3015,15 @@ export const documentRouter = t.router({
       .input(z.object({ source: z.unknown(), style: z.enum(CITATION_STYLES), pages: z.string().max(100).optional() }))
       .mutation(({ input }) => ({
         citation: formatCitation(normalizeSource(input.source), input.style, { pages: input.pages }),
+      .input(
+        z.object({
+          source: z.unknown(),
+          style: z.enum(CITATION_STYLES),
+          pages: z.string().max(100).optional(),
+        }),
+      )
+        citation: formatCitation(normalizeSource(input.source), input.style, {
+          pages: input.pages,
       })),
     bibliography: protectedProcedure
       .input(z.object({ doc: z.unknown(), style: z.enum(CITATION_STYLES) }))
@@ -2836,6 +3034,16 @@ export const documentRouter = t.router({
     concordance: protectedProcedure
       .input(z.object({ doc: z.unknown(), concordance: z.string().max(100000) }))
       .mutation(({ input }) => ({ marks: concordanceMarks(input.doc as never, input.concordance) })),
+      .input(
+        z.object({
+          doc: z.unknown(),
+          to: z.enum(['footnote', 'endnote']),
+          ids: z.array(z.string().max(100)).max(1000).optional(),
+        }),
+      )
+      .mutation(({ input }) => ({
+        marks: concordanceMarks(input.doc as never, input.concordance),
+      })),
   }),
   tools: protectedProcedure.query(() => toolVersions()),
 
