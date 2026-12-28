@@ -43,6 +43,7 @@ import { resolveTransientMotion } from '@/lib/transient-motion';
 import { resolveUiScale } from '@/lib/ui-scale/resolve-ui-scale';
 import { formatWindowTitle } from '@/lib/workbench-options/format-window-title';
 import { resolvePanelAlignment } from '@/lib/workbench-options/resolve-panel-alignment';
+import { resolveEditorShowTabs } from '@/lib/workbench-options/resolve-editor-show-tabs';
 import {
   hotExitPromptsOnLeave,
   preferredThemeMode,

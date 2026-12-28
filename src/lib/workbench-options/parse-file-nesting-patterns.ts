@@ -1,7 +1,9 @@
 /**
  * `explorer.fileNesting.patterns`: `;`-separated
- * `parentGlob = childGlob, childGlob…` entries (VS Code uses an object;
- * Dockflow settings are scalar). Child globs may contain `${capture}`,
+ * `parentGlob: childGlob, childGlob…` entries (the schema default's
+ * format; the legacy `parentGlob = childGlob…` spelling and a JSON
+ * object string/object value are also accepted, matching
+ * `nest-explorer-entries`). Child globs may contain `${capture}`,
  * the text the parent glob's single `*` matched.
  */
 export interface FileNestingPattern {
@@ -20,14 +22,33 @@ export const DEFAULT_FILE_NESTING_PATTERNS =
   `*.sass = \${capture}.css; *.less = \${capture}.css`;
 
 export function parseFileNestingPatterns(value: unknown): FileNestingPattern[] {
+  if (value && typeof value === 'object' && !Array.isArray(value)) {
+    return Object.entries(value as Record<string, unknown>)
+      .map(([parent, children]) => ({
+        parent: parent.trim(),
+        children: (Array.isArray(children) ? children : [children]).filter(
+          (child): child is string => typeof child === 'string' && child.trim().length > 0,
+        ),
+      }))
+      .filter((pattern) => pattern.parent && pattern.children.length > 0)
+      .slice(0, 64);
+  }
   if (typeof value !== 'string') return [];
+  const trimmed = value.trim();
+  if (trimmed.startsWith('{')) {
+    try {
+      return parseFileNestingPatterns(JSON.parse(trimmed) as unknown);
+    } catch {
+      return [];
+    }
+  }
   const patterns: FileNestingPattern[] = [];
   for (const entry of value.split(';')) {
-    const eq = entry.indexOf('=');
-    if (eq <= 0) continue;
-    const parent = entry.slice(0, eq).trim();
+    const sep = entry.search(/[=:]/);
+    if (sep <= 0) continue;
+    const parent = entry.slice(0, sep).trim();
     const children = entry
-      .slice(eq + 1)
+      .slice(sep + 1)
       .split(',')
       .map((child) => child.trim())
       .filter((child) => child.length > 0);

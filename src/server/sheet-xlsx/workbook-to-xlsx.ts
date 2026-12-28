@@ -281,6 +281,8 @@ export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
   const styled = await addCellStylesToXlsx(buffer, workbook);
   const paged = await postProcessPageSetup(computed, styled);
   return injectCellStylesIntoXlsx(paged, workbook);
+  // Named cell styles (slice 15) inject after page-setup post-processing.
+  return injectCellStylesIntoXlsx(await postProcessPageSetup(computed, buffer), workbook);
 }
 
 /**
@@ -361,14 +363,3 @@ async function postProcessPageSetup(workbook: SheetWorkbook, buffer: Buffer): Pr
   }
   return zip.generateAsync({ type: 'nodebuffer' });
 }
-import { injectCellStylesIntoXlsx } from './inject-cell-styles-into-xlsx';
-      ws.views = [{ state: 'frozen', xSplit: sheet.freeze.xSplit, ySplit: sheet.freeze.ySplit }];
-  const buffer = await wb.xlsx.writeBuffer();
-  return injectCellStylesIntoXlsx(Buffer.from(buffer as ArrayBuffer), workbook);
-import { addCellStylesToXlsx } from './cell-styles-xml';
-  return addCellStylesToXlsx(Buffer.from(buffer as ArrayBuffer), workbook);
-  return injectCellStylesIntoXlsx(await postProcessPageSetup(computed, buffer), workbook);
-  const styled = await addCellStylesToXlsx(buffer, workbook);
-  return postProcessPageSetup(computed, styled);
-  const processed = await postProcessPageSetup(computed, buffer);
-  return addCellStylesToXlsx(processed, workbook);

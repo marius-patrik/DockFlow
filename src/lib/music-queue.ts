@@ -215,5 +215,3 @@ export function queueTiming(
     resumesContextLabel: queuedAhead > 0 && contextAhead > 0 ? state.contextLabel : '',
   };
 }
-  /** Slice 43: kind behind contextLabel; absent = other (legacy). */
-  contextKind?: MusicQueueContextKind | undefined;
