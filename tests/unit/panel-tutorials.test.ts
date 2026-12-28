@@ -11,6 +11,7 @@ describe('panel tutorials', () => {
       'data',
       'flow',
       'settings',
+      'appearance',
       'files',
       'git',
       'github',

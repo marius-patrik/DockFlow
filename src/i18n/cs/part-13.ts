@@ -267,6 +267,17 @@ export default {
         point3:
           'Nastavení stránky ukáže náhled přizpůsobení, měřítka a okrajů před tiskem nebo exportem.',
       },
+      appearance: {
+        title: 'Vzhled',
+        summary:
+          'Motiv, hustota, písma a rozložení prostředí — každá vizuální volba na jednom místě.',
+        point1:
+          'Profily sdružují celý vzhled; přepnutí nikdy neztratí úpravy, které si každý profil pamatuje.',
+        point2:
+          'Vrstvy barev, ikon a rozložení se skládají, takže malá úprava neznamená kopírovat celý motiv.',
+        point3:
+          'Změny se živě náhledují na skutečném prostředí a varování kontrastu pojmenují nečitelné kombinace.',
+      },
     },
   },
   keyboardShortcutsHint:
