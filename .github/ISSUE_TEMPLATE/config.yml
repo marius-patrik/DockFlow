@@ -3,3 +3,9 @@ contact_links:
   - name: Security vulnerability
     url: https://github.com/marius-patrik/DockFlow/security/advisories/new
     about: Report vulnerabilities privately — see SECURITY.md. Do not open a public issue with details.
+  - name: Contributing guide
+    url: https://github.com/marius-patrik/DockFlow/blob/dev/CONTRIBUTING.md
+    about: How to propose changes — branch off dev, PRs target dev, contributions are AGPL-3.0-only.
+  - name: Licence
+    url: https://github.com/marius-patrik/DockFlow/blob/dev/LICENSE
+    about: Dockflow is licensed under AGPL-3.0-only.
