@@ -4,7 +4,7 @@
 - Scope: architecture risks, product gaps, tech-debt priorities, roadmap
   sequencing, kill/merge candidates. Separate from the code review and
   from `docs/AUDIT.md` (requirements audit).
-- Sources: `docs/PRD.md`, `docs/adr/` (22), `AGENTS.md`, `docs/parity/`
+- Sources: `.agents/PRD.md`, `docs/adr/` (22), `AGENTS.md`, `docs/parity/`
   (2,239 boxes, 0 checked), `docs/AUDIT.md`, `docs/CODE-QUALITY.md`,
   `src/server|lib|store|panels`, `ops/`, `apps/native/`, git history.
 - Caveat: tree was moving under parallel agents during the review

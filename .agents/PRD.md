@@ -5,12 +5,12 @@
 > same change**. Statuses must be honest: `done` = implemented + verified in
 > the live client, `partial` = implemented with named gaps, `planned` = not
 > built. Never mark `done` for stubs. Architecture decisions go in
-> `docs/adr/` (new ADR, supersede old ones — don't rewrite history).
-> Working conventions/gotchas go in `AGENTS.md`. Office parity detail lives
-> in `docs/parity/`. Run `bun run verify` before reporting work done.
+> `.agents/notes/adr/` (new ADR, supersede old ones — don't rewrite history).
+> Working conventions/gotchas go in `.agents/AGENTS.md`. Office parity detail lives
+> in `.agents/notes/parity/`. Run `bun run verify` before reporting work done.
 >
-> Last backfilled: 2026-12-27, from `AGENTS.md`, `README.md`, `TODO.md`,
-> `docs/parity/*`, git history (scaffold 2026-12-27 → `48401ab`), and the
+> Last backfilled: 2026-12-27, from `.agents/AGENTS.md`, `README.md`, `TODO.md`,
+> `.agents/notes/parity/*`, git history (scaffold 2026-12-27 → `48401ab`), and the
 > code. Owner: Patrik. Name "Dockflow" is a placeholder chosen by Assistant;
 > Patrik has not specified a final name/purpose statement.
 
