@@ -834,7 +834,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P0** Grid: keyboard editing, copy formats, filter builder +
   raw WHERE, export CSV/JSON with progress.
 - [ ] **P1** Schema browser search, ER diagram, query history + saved
-  queries, explain-plan viewer.
+  queries, explain-plan viewer. (Explain-plan viewer: Explain plan
+  action in Database menu/toolbar, plain EXPLAIN per engine —
+  Postgres FORMAT JSON tree with cost/rows, SQLite QUERY PLAN
+  nesting, statement never executed, always read-only;
+  `src/lib/panel-ux/explain-plan-sql.ts` + `parse-explain-plan.ts`,
+  unit tests. Remaining in this box: ER diagram.)
 - [ ] **P2** Data diff between environments; scheduled exports.
 
 ### Diagram

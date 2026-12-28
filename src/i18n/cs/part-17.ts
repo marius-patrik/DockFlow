@@ -589,5 +589,9 @@ export default {
     sqlConfirmTitle: 'Spustit destruktivní SQL?',
     sqlConfirmBody: '{{reasons}}. Z Dockflow to nelze vrátit zpět.',
     sqlConfirmAction: 'Spustit SQL',
+    explainPlanAction: 'Vysvětlit plán',
+    explainPlanTitle: 'Plán dotazu — příkaz nebyl spuštěn',
+    explainCost: 'cena {{cost}}',
+    explainRows: '~{{count}} řádků',
   },
 };

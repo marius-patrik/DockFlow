@@ -421,5 +421,9 @@ export default {
     sqlConfirmTitle: 'Run destructive SQL?',
     sqlConfirmBody: '{{reasons}}. This cannot be undone from Dockflow.',
     sqlConfirmAction: 'Run SQL',
+    explainPlanAction: 'Explain plan',
+    explainPlanTitle: 'Query plan — statement was not executed',
+    explainCost: 'cost {{cost}}',
+    explainRows: '~{{count}} rows',
   },
 };
