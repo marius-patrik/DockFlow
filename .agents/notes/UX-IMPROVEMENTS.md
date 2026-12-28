@@ -830,7 +830,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   `classifySqlRisk` names DROP/TRUNCATE and DELETE/UPDATE without WHERE;
   writes-enabled SQL tab confirms via the shared confirm host, EN/CS/SK,
   honouring general.confirmDestructive; read-only never prompts.
-  Remaining: row-count preview and connection-state audit.)
+  Connection state explicit in the sidebar (`databaseConnectionState`:
+  connecting/failed/connected + SSL in every state, built-in named,
+  EN/CS/SK, unit-tested; read-only state lives on the SQL tab).
+  Remaining: row-count preview.)
 - [ ] **P0** Grid: keyboard editing, copy formats, filter builder +
   raw WHERE, export CSV/JSON with progress.
 - [ ] **P1** Schema browser search, ER diagram, query history + saved

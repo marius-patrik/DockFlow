@@ -593,5 +593,10 @@ export default {
     sqlConfirmTitle: 'Spustiť deštruktívne SQL?',
     sqlConfirmBody: '{{reasons}}. Z Dockflow sa to nedá vrátiť späť.',
     sqlConfirmAction: 'Spustiť SQL',
+    dbConnecting: 'Pripájanie…',
+    dbConnectionFailed: 'Pripojenie zlyhalo',
+    dbConnected: 'Pripojené',
+    dbConnectedBuiltin: 'Pripojené · vstavaná',
+    dbSsl: 'SSL',
   },
 };
