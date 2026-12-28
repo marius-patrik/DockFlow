@@ -631,7 +631,11 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   inline + summary errors and focus-on-first-error; base-equals-head
   is an explained Base error instead of a disabled button; unit
   tests 9/9 in form-adoption. Remaining: the long tail of smaller
-  forms.)
+  forms. TODO row 53 slice: Remote panel add-host form adopts the
+  shared host-draft validator — visible labels + required marks,
+  inline + summary errors, focus-to-first-error, invalid port and
+  missing keychain credential explained instead of a silently
+  disabled Add / silent port-22 fallback.)
 - [x] **P0** Autocomplete/inputmode/autocapitalize correct per field
   (email, URL, code, search); paste never blocked. (Phase 29,
   docs/plans/ux-phase29.md: pure `src/lib/input-attributes/`
