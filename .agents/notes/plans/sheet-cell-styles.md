@@ -97,17 +97,23 @@ back into `cellStyles` and rebuilds assignments from the
 cell → `cellXfs.xfId` → `cellStyles` chain. Styles export as named
 styles without `builtinId`; Excel lists them in the Cell Styles
 gallery by name.
-# Sheet slice 15 — Home Styles: cell styles core
 
+## Verification
+
+Unit tests `tests/unit/sheet-cell-styles.test.ts` (catalogue
+completeness, apply/modify/delete/duplicate semantics, Normal
+guards, from-selection capture, merge conflict policies, invalid
+names, model defaults). `scripts/sheet-smoke.ts` cell-styles checks
+incl. xlsx definition + assignment round-trip. i18n parity EN/CS/SK.
+Live-view check by Patrik still required before calling the gallery
+accepted.
+# Sheet slice 15 — Home Styles: cell styles core
 Status: implemented 2026-12-28. Parity: `docs/parity/sheet.md` Home >
 Styles (cell styles gallery, apply/modify/duplicate/delete, new style
 from selection, merge styles from another workbook). Builds on slice
 11 (`docs/plans/sheet-format.md`). No new dependencies, no profile
 special cases. Slice number assumes slice 14 is Sort & Filter / Data
 Tools / Charts; renumber on integration if 12–14 land differently.
-
-## Scope
-
 - Built-in gallery: Normal; Good/Bad/Neutral; Data and Model (Input,
   Calculation, Check Cell, Linked Cell, Explanatory Text, Note,
   Output, Warning Text); Titles and Headings (Heading 1–4, Title,
@@ -142,36 +148,22 @@ Tools / Charts; renumber on integration if 12–14 land differently.
   (`cellStyleXfs`/`cellStyles`, cell `xfId` linkage) written/read
   with JSZip post-/pre-processing in
   `src/server/sheet-xlsx/cell-styles-xml.ts`.
-
 Open after this slice (annotated in parity): Format as Table /
 custom table styles, PivotTable/slicer/timeline/chart styles (their
 models land with their sections), Conditional Formatting entry point
 flips with the CF section, theme-driven gallery recolouring and
 hover preview (Themes & Styles system section).
-
-## Contract
-
 Model (`src/lib/sheet-model.ts`, additive with defaults so older
 snapshots stay valid):
-
-```ts
 cellStyles: SheetCellStyle[]                 // materialised defs, max 512
 deletedBuiltInCellStyles: string[]           // gallery tombstones
-cellStyleAssignments: Record<sheetId, Record<"row,col", styleName>>
 SheetCellStyle = { name, builtIn?, category?, format: SheetFormatPatch,
-                   protection?: { locked?, hidden? } }
-```
-
 Assignments live at workbook level because Univer owns the cell
 snapshot shape; the Sheet panel preserves the three fields across
 Univer save/load (sidecar merge in `SheetPanel.tsx`), so they
 survive grid edits, local mirror and server save.
-
-Pure engine `src/lib/sheet-cell-styles.ts` over `SheetWorkbook`
 (server-side processing rule: procedures run it; the panel renders
 the gallery and applies returned workbooks):
-
-```ts
 builtinCellStyles(): SheetCellStyle[]
 listCellStyles(workbook): SheetCellStyle[]   // built-ins + customs
 applyCellStyle(workbook, { sheetName?, range, styleName })
@@ -180,36 +172,21 @@ upsertCellStyle(workbook, { name, format, protection?, category? })
   : { workbook, created, reapplied }
 duplicateCellStyle(workbook, { sourceName, name? })
   : { workbook, name }
-deleteCellStyle(workbook, { name }): { workbook, unassigned }
 cellStyleFromSelection(workbook, { sheetName?, range, name, protection? })
   : { workbook, style }
 mergeCellStyles(workbook, { sourceWorkbook, onConflict? })
   : { workbook, added, skipped, overwritten, renamed }
-```
-
 Style names are unique case-insensitively, trimmed, 1–255 chars,
 and reject `[]:*?/\` and control characters. `SheetFormatPatch` is
 the slice-11 patch; its zod schema is shared from
 `sheet-model.ts` (`sheetFormatPatchSchema`).
-
 Procedures (auto-MCP): `sheet.cellStyleCatalogue` (query, optional
 workbook for the merged gallery), `sheet.applyCellStyle`,
 `sheet.upsertCellStyle`, `sheet.duplicateCellStyle`,
-`sheet.deleteCellStyle`, `sheet.cellStyleFromSelection`,
 `sheet.mergeCellStyles`. Panel: **Cell styles** sidebar section
 (range, gallery grid, create/modify form, duplicate/delete,
 new-from-selection, merge from a saved workbook with conflict
 policy). EN/CS/SK `sheet.styles.*`.
-
-## Verification
-
-Unit tests `tests/unit/sheet-cell-styles.test.ts` (catalogue
-completeness, apply/modify/delete/duplicate semantics, Normal
-guards, from-selection capture, merge conflict policies, invalid
-names, model defaults). `scripts/sheet-smoke.ts` cell-styles checks
-incl. xlsx definition + assignment round-trip. i18n parity EN/CS/SK.
-Live-view check by Patrik still required before calling the gallery
-accepted.
 completeness, apply + assignment, modify re-applies to assigned
 cells only, delete keeps direct formatting + tombstone, duplicate
 uniquified, Normal delete refused, from-selection capture,
