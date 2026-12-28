@@ -49,6 +49,7 @@ import {
   type VectorDocument,
   type VectorNode,
 } from '../lib/illustrator/model';
+import { addPdfLinkAnnotations } from '../lib/illustrator/pdf-links';
 import {
   buildXmp,
   convertColorMode,
@@ -392,6 +393,9 @@ export async function renderPdf(
           });
       }
     }
+    const linkCount = addPdfLinkAnnotations(pdf, page, doc, plan.source, px, py, plan.scale);
+    if (linkCount > 0 && !notes.some((n) => n.startsWith('PDF link annotations')))
+      notes.push(`PDF link annotations: ${linkCount} hyperlink(s) on page ${plan.artboardName}`);
   }
   pdf.setTitle(doc.metadata.title || doc.name);
   pdf.setAuthor(doc.metadata.author);

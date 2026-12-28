@@ -10,11 +10,18 @@ import {
   normalizeDocument,
   type VectorDocument,
 } from '../lib/illustrator/model';
+import { addPdfLinkAnnotations } from '../lib/illustrator/pdf-links';
 import { exportSvg, importSvg } from '../lib/illustrator/svg';
 import {
   accessibilityTree,
+  addSliceFromDrag,
+  advanceBatchProgress,
   animatedSvgMarkup,
+  applyColourTableEdits,
+  type BatchExportProgress,
   collectAsset,
+  colourTableRows,
+  createBatchProgress,
   defaultExportRows,
   iconPresetRows,
   imageMapHtml,
@@ -28,6 +35,7 @@ import {
   slicesFromGuides,
   slicesFromSelection,
   textContrastReport,
+  updateSliceOptions,
 } from '../lib/illustrator/web-export';
 import {
   announcementText,
@@ -106,6 +114,14 @@ async function renderPlan(document: VectorDocument, plan: PlannedExport): Promis
         color: rgb(1, 1, 1),
       });
       page.drawImage(image, { x: 0, y: 0, width: plan.width, height: plan.height });
+      addPdfLinkAnnotations(
+        pdf,
+        page,
+        document,
+        { x: plan.x, y: plan.y, width: plan.width, height: plan.height },
+        (x) => x - plan.x,
+        (y) => plan.height - (y - plan.y),
+      );
       if (document.metadata.title) pdf.setTitle(document.metadata.title);
       return Buffer.from(await pdf.save());
     }
@@ -119,10 +135,14 @@ async function zipPlans(
   plans: PlannedExport[],
   kind: ExportHistoryEntry['kind'],
   planJson: string,
+  onProgress?: (event: Parameters<typeof advanceBatchProgress>[1]) => void,
+  isCancelled?: () => boolean,
 ) {
   const zip = new JSZip();
   const files: { filename: string; bytes: number; width: number; height: number }[] = [];
   for (const plan of plans.slice(0, 200)) {
+    if (isCancelled?.()) throw new Error('Batch export cancelled');
+    onProgress?.({ type: 'start-file', filename: plan.filename });
     const bytes = await renderPlan(document, plan);
     zip.file(plan.filename, bytes);
     files.push({
@@ -131,7 +151,9 @@ async function zipPlans(
       width: plan.size.width,
       height: plan.size.height,
     });
+    onProgress?.({ type: 'finish-file', filename: plan.filename, bytes: bytes.length });
   }
+  onProgress?.({ type: 'archiving' });
   const archive = await zip.generateAsync({ type: 'nodebuffer' });
   const history: ExportHistoryEntry = {
     id: newId('export'),
@@ -148,6 +170,32 @@ async function zipPlans(
     history,
     document: { ...document, exportHistory: [...document.exportHistory, history].slice(-50) },
   };
+}
+
+/**
+ * Batch-export jobs (slice 36, §22): server-side runs with progress.
+ * In-memory registry (single server process); jobs expire after 10
+ * minutes and the registry is capped so a runaway client cannot grow
+ * it without bound. Progress uses the shared pure reducer.
+ */
+interface BatchJob {
+  progress: BatchExportProgress;
+  cancelled: boolean;
+  startedAt: number;
+  result: Awaited<ReturnType<typeof zipPlans>> | null;
+}
+const batchJobs = new Map<string, BatchJob>();
+const BATCH_JOB_TTL_MS = 10 * 60 * 1000;
+function pruneBatchJobs() {
+  const now = Date.now();
+  for (const [id, job] of batchJobs) {
+    if (now - job.startedAt > BATCH_JOB_TTL_MS) batchJobs.delete(id);
+  }
+  while (batchJobs.size > 32) {
+    const oldest = batchJobs.keys().next().value;
+    if (!oldest) break;
+    batchJobs.delete(oldest);
+  }
 }
 
 export const illustratorWebProcedures = {
@@ -217,12 +265,24 @@ export const illustratorWebProcedures = {
     .input(
       z.object({
         document: documentInput,
-        source: z.enum(['selection', 'guides']),
+        source: z.enum(['selection', 'guides', 'drag']),
         nodeIds: z.array(z.string().max(200)).max(500).default([]),
+        start: z.object({ x: z.number(), y: z.number() }).optional(),
+        end: z.object({ x: z.number(), y: z.number() }).optional(),
+        square: z.boolean().default(false),
+        fromCentre: z.boolean().default(false),
       }),
     )
     .mutation(async ({ input }) => {
       const document = doc(input);
+      if (input.source === 'drag') {
+        if (!input.start || !input.end) throw new Error('Slice drag needs start and end');
+        const result = addSliceFromDrag(document, input.start, input.end, {
+          square: input.square,
+          fromCentre: input.fromCentre,
+        });
+        return { document: result.document, slices: result.slice ? [result.slice] : [] };
+      }
       const slices =
         input.source === 'guides'
           ? slicesFromGuides(document)
@@ -240,27 +300,25 @@ export const illustratorWebProcedures = {
         altText: z.string().max(1000).optional(),
         background: z.string().max(40).optional(),
         type: z.enum(['image', 'no-image', 'html-text']).optional(),
+        x: z.number().optional(),
+        y: z.number().optional(),
+        width: z.number().min(1).max(20000).optional(),
+        height: z.number().min(1).max(20000).optional(),
         delete: z.boolean().default(false),
       }),
     )
     .mutation(async ({ input }) => {
       const document = doc(input);
-      const slices = input.delete
-        ? document.slices.filter((s) => s.id !== input.sliceId)
-        : document.slices.map((s) =>
-            s.id === input.sliceId
-              ? {
-                  ...s,
-                  ...(input.name !== undefined ? { name: input.name } : {}),
-                  ...(input.url !== undefined ? { url: input.url } : {}),
-                  ...(input.target !== undefined ? { target: input.target } : {}),
-                  ...(input.altText !== undefined ? { altText: input.altText } : {}),
-                  ...(input.background !== undefined ? { background: input.background } : {}),
-                  ...(input.type !== undefined ? { type: input.type } : {}),
-                }
-              : s,
-          );
-      return { document: { ...document, slices } };
+      if (input.delete) {
+        return {
+          document: { ...document, slices: document.slices.filter((s) => s.id !== input.sliceId) },
+        };
+      }
+      const { document: _doc, sliceId, delete: _delete, ...patch } = input;
+      const defined = Object.fromEntries(
+        Object.entries(patch).filter(([, value]) => value !== undefined),
+      );
+      return { document: updateSliceOptions(document, sliceId, defined) };
     }),
   exportSlices: protectedProcedure
     .input(
@@ -314,6 +372,7 @@ export const illustratorWebProcedures = {
         transparency: z.boolean().default(true),
         matte: z.string().max(40).default('#ffffff'),
         colourTableEdits: z.record(z.string(), z.string()).default({}),
+        lockedColours: z.array(z.string().max(40)).max(256).default([]),
         svgDecimals: z.number().int().min(0).max(6).default(2),
         svgMinify: z.boolean().default(true),
         svgResponsive: z.boolean().default(true),
@@ -330,12 +389,13 @@ export const illustratorWebProcedures = {
         input.paletteColors,
         input.paletteMethod,
       );
-      const editedMapping = { ...mapping };
-      for (const [from, to] of Object.entries(input.colourTableEdits)) {
-        for (const key of Object.keys(editedMapping)) {
-          if (editedMapping[key].toLowerCase() === from.toLowerCase()) editedMapping[key] = to;
-        }
-      }
+      const table = applyColourTableEdits(
+        palette,
+        mapping,
+        input.colourTableEdits,
+        input.lockedColours,
+      );
+      const editedMapping = table.mapping;
       if (input.format === 'gif' || (input.format === 'png' && input.paletteColors < 256)) {
         document = remapDocumentColors(document, editedMapping);
       }
@@ -405,8 +465,16 @@ export const illustratorWebProcedures = {
         filename: `${document.name}.${input.format === 'jpeg' ? 'jpg' : input.format}`,
         base64: bytes.toString('base64'),
         bytes: bytes.length,
-        palette,
+        palette: table.palette,
         colourTable: editedMapping,
+        colourTableRows: colourTableRows(
+          palette,
+          mapping,
+          input.colourTableEdits,
+          input.lockedColours,
+        ),
+        colourTableApplied: table.applied,
+        colourTableIgnored: table.ignored,
         variants,
       };
     }),
@@ -455,6 +523,70 @@ export const illustratorWebProcedures = {
         ...planAssetExports(document, document.assets, input.template),
       ];
       return zipPlans(document, plans, 'batch', JSON.stringify({ rows, template: input.template }));
+    }),
+  /** Batch export with progress: start a server job, poll status. */
+  batchExportStart: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        rows: z.array(rowInput).max(24).optional(),
+        template: z.string().max(200).default('{name}-{format}'),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      pruneBatchJobs();
+      const document = doc(input);
+      const rows = (input.rows ?? defaultExportRows()) as ExportFormatRow[];
+      const plans = [
+        ...planArtboardExports(document, { '*': rows }, input.template),
+        ...planAssetExports(document, document.assets, input.template),
+      ].slice(0, 200);
+      const jobId = newId('batch');
+      const job: BatchJob = {
+        progress: createBatchProgress(plans.length),
+        cancelled: false,
+        startedAt: Date.now(),
+        result: null,
+      };
+      batchJobs.set(jobId, job);
+      void (async () => {
+        try {
+          job.result = await zipPlans(
+            document,
+            plans,
+            'batch',
+            JSON.stringify({ rows, template: input.template }),
+            (event) => {
+              job.progress = advanceBatchProgress(job.progress, event);
+            },
+            () => job.cancelled,
+          );
+          job.progress = advanceBatchProgress(job.progress, { type: 'done' });
+        } catch (error) {
+          job.progress = advanceBatchProgress(job.progress, {
+            type: job.cancelled ? 'cancelled' : 'failed',
+            ...(job.cancelled
+              ? {}
+              : { error: error instanceof Error ? error.message : String(error) }),
+          } as Parameters<typeof advanceBatchProgress>[1]);
+        }
+      })();
+      return { jobId, total: plans.length, progress: job.progress };
+    }),
+  batchExportStatus: protectedProcedure
+    .input(z.object({ jobId: z.string().max(200), cancel: z.boolean().default(false) }))
+    .mutation(async ({ input }) => {
+      pruneBatchJobs();
+      const job = batchJobs.get(input.jobId);
+      if (!job) throw new Error('Batch export job not found (expired?)');
+      if (input.cancel && job.progress.phase !== 'done') job.cancelled = true;
+      return {
+        progress: job.progress,
+        filename: job.result?.filename ?? null,
+        base64: job.result?.base64 ?? null,
+        files: job.result?.files ?? [],
+        document: job.result?.document ?? null,
+      };
     }),
   /** Re-export a recorded history entry's plan (screens/assets/icons). */
   reExport: protectedProcedure
