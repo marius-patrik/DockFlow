@@ -25,6 +25,7 @@ const PANEL_IDS = [
   'illustrator',
   'terminal',
   'problems',
+  'remote',
   'blender',
   'kicad',
   'cad',

@@ -63,6 +63,7 @@ import {
 } from '../src/lib/cad/electronics';
 import { evaluateCadExpression } from '../src/lib/cad/evaluate-cad-expression';
 import { bodiesToStlBinary, bomRows, bomToCsv, type CadExportBody } from '../src/lib/cad/export';
+import { formPrimitive, resolveForm, validateForm } from '../src/lib/cad/form';
 import { outcomeToFeatures, solveGenerative } from '../src/lib/cad/generative';
 import {
   applyCadHistory,
@@ -72,6 +73,14 @@ import {
   parametersFromCsv,
   parametersToCsv,
 } from '../src/lib/cad/history';
+import {
+  convertDirectToParametric,
+  deletePreview,
+  lostReferences,
+  reorderFeature,
+  syncLinkedParameters,
+  timelineEntries,
+} from '../src/lib/cad/history-depth';
 import { resolveHolePlan, resolveThread, threadCallout } from '../src/lib/cad/hole-thread';
 import {
   analyseMesh,
@@ -89,7 +98,6 @@ import {
   resolveAppearance,
 } from '../src/lib/cad/materials';
 import { resolveAlign, resolveDraft } from '../src/lib/cad/modify';
-import { resolveForm } from '../src/lib/cad/form';
 import { resolvePattern } from '../src/lib/cad/patterns';
 import { defaultRenderScene } from '../src/lib/cad/render';
 import { resolveDesignParameters } from '../src/lib/cad/resolve-design-parameters';
@@ -118,6 +126,7 @@ import {
   resolveSketchFrame,
   setEntityRole,
 } from '../src/lib/cad/sketch-planes';
+import { continuityReport, resolveSurface } from '../src/lib/cad/surface';
 import {
   CAD_FEATURE_MATRIX,
   CAD_FIXTURES,
@@ -2815,10 +2824,8 @@ check(
   );
   check(
     'align resolution translation',
-    resolveAlign(
-      { axis: 'z', face: 'min', target: 20 },
-      { min: [-25, -15, 0], max: [25, 15, 10] },
-    ).translation[2] === 20,
+    resolveAlign({ axis: 'z', face: 'min', target: 20 }, { min: [-25, -15, 0], max: [25, 15, 10] })
+      .translation[2] === 20,
   );
   const drafted = await volumeOf([
     boxFeature,
@@ -2891,6 +2898,220 @@ check(
     'align centroid z at 25',
     Math.abs(aligned.mass.centroid[2] - 25) < 1e-6,
     `(${aligned.mass.centroid[2]})`,
+  );
+}
+
+// Slice 32 (§5 surface depth): sweep with rails, guide-point patch,
+// ruled, trim/extend/split, surface fillet — analytic areas.
+{
+  check(
+    'surface resolution + continuity',
+    resolveSurface({
+      kind: 'surfaceSweep',
+      path: [
+        [0, 0, 0],
+        [0, 0, 30],
+      ],
+      railScale: 2,
+    }).warnings.length === 0 && continuityReport({}).grade === 'G2',
+  );
+  const swept = await volumeOf([
+    lineSketch,
+    {
+      id: 'ss32',
+      kind: 'surfaceSweep',
+      name: 'Surface sweep',
+      sketchId: 'ls',
+      path: [
+        [0, 0, 0],
+        [0, 0, 5],
+      ],
+      operation: 'new',
+    },
+  ]);
+  check('surface sweep area', Math.abs(swept.mass.area - 50) < 1e-6, `(${swept.mass.area})`);
+  const guided = await volumeOf([
+    lineSketch,
+    {
+      id: 'ss32b',
+      kind: 'surfaceSweep',
+      name: 'Guided sweep',
+      sketchId: 'ls',
+      path: [
+        [0, 0, 0],
+        [0, 0, 5],
+      ],
+      railScale: 2,
+      operation: 'new',
+    },
+  ]);
+  check('guide-rail sweep area', Math.abs(guided.mass.area - 75) < 1e-6, `(${guided.mass.area})`);
+  const domed = await volumeOf([
+    rectSketch,
+    {
+      id: 'pa32',
+      kind: 'patch',
+      name: 'Guide patch',
+      sketchId: 'rs',
+      z: 0,
+      edgeCondition: 'tangent',
+      guidePoints: [[0, 0, 10]],
+      operation: 'new',
+    },
+  ]);
+  check('guide-point patch domes', domed.mass.area > 400, `(${domed.mass.area})`);
+  check(
+    'guide-point patch crown height',
+    Math.abs(domed.mass.bbox.max[2] - 10) < 1e-6,
+    `(${domed.mass.bbox.max[2]})`,
+  );
+  const ruled = await volumeOf([
+    lineSketch,
+    {
+      id: 'ru32',
+      kind: 'ruledSurface',
+      name: 'Ruled',
+      sections: [
+        { sketchId: 'ls', z: 0, scale: 1 },
+        { sketchId: 'ls', z: 5, scale: 2 },
+      ],
+      directionType: 'normal',
+      operation: 'new',
+    },
+  ]);
+  check('ruled surface area', Math.abs(ruled.mass.area - 75) < 1e-6, `(${ruled.mass.area})`);
+  const trimmed = await volumeOf([
+    rectSketch,
+    { id: 'pa32b', kind: 'patch', name: 'Patch', sketchId: 'rs', z: 0, operation: 'new' },
+    { id: 'tr32', kind: 'trimSurface', name: 'Trim', plane: 'YZ', offset: 0, keep: 'positive' },
+  ]);
+  check(
+    'trim surface halves patch',
+    Math.abs(trimmed.mass.area - 200) < 1e-6,
+    `(${trimmed.mass.area})`,
+  );
+  const extended = await volumeOf([
+    rectSketch,
+    { id: 'pa32c', kind: 'patch', name: 'Patch', sketchId: 'rs', z: 0, operation: 'new' },
+    { id: 'ex32', kind: 'extendSurface', name: 'Extend', distance: 5, extensionType: 'natural' },
+  ]);
+  // 20x20 patch extended 5 each side -> 30x30.
+  check(
+    'extend surface area',
+    Math.abs(extended.mass.area - 900) < 1e-3,
+    `(${extended.mass.area})`,
+  );
+  const splitSheet = await volumeOf([
+    rectSketch,
+    { id: 'pa32d', kind: 'patch', name: 'Patch', sketchId: 'rs', z: 0, operation: 'new' },
+    { id: 'sp32', kind: 'splitSurface', name: 'Split', plane: 'YZ', offset: 0 },
+  ]);
+  check(
+    'split surface keeps area',
+    Math.abs(splitSheet.mass.area - 400) < 1e-6,
+    `(${splitSheet.mass.area})`,
+  );
+  const filleted = await volumeOf([
+    { ...boxFeature, size: [10, 10, 10], origin: [0, 0, 5] },
+    { id: 'un32', kind: 'unstitch', name: 'Unstitch' },
+    { id: 'st32', kind: 'stitch', name: 'Stitch', tolerance: 0.001 },
+    { id: 'sf32', kind: 'surfaceFillet', name: 'Surface fillet', radius: 1 },
+  ]);
+  check(
+    'surface fillet reduces volume',
+    filleted.mass.volume < 1000 && filleted.mass.volume > 900,
+    `(${filleted.mass.volume})`,
+  );
+}
+
+// Slice 33 (§6 form / T-spline sculpting): primitives finish to
+// solid/surface/thickened wall in the kernel; validation readout.
+{
+  const formBox = formPrimitive('box', 40, 2).body;
+  check('form box net closed', validateForm(formBox).closed);
+  const solid = await volumeOf([
+    {
+      id: 'fo33',
+      kind: 'form',
+      name: 'Form box',
+      body: formBox,
+      finish: 'solid',
+      subdivision: 1,
+      operation: 'new',
+    },
+  ]);
+  check(
+    'form finish solid volume',
+    solid.mass.volume > 40000 && solid.mass.volume < 64000,
+    `(${solid.mass.volume})`,
+  );
+  const sheet = await volumeOf([
+    {
+      id: 'fo33b',
+      kind: 'form',
+      name: 'Form sheet',
+      body: formPrimitive('plane', 40, 2).body,
+      finish: 'surface',
+      subdivision: 1,
+      operation: 'new',
+    },
+  ]);
+  check(
+    'form finish surface area',
+    Math.abs(sheet.mass.area - 1500) < 1e-6,
+    `(${sheet.mass.area})`,
+  );
+  const thick = await volumeOf([
+    {
+      id: 'fo33c',
+      kind: 'form',
+      name: 'Form thick',
+      body: formPrimitive('plane', 40, 2).body,
+      finish: 'solid',
+      thickenMm: 3,
+      thickenDirection: 'both',
+      subdivision: 1,
+      operation: 'new',
+    },
+  ]);
+  check('form thicken volume', Math.abs(thick.mass.volume - 4500) < 1e-6, `(${thick.mass.volume})`);
+}
+
+// Slice 34 (§9 history depth): dependency-checked reorder, delete
+// preview, lost references, conversion, linked-parameter sync.
+{
+  const histDesign = {
+    version: 1,
+    units: 'mm',
+    historyCapture: false,
+    parameters: [{ name: 'width', value: 10, link: { source: 'Sheet1', cell: 'A1' } }],
+    features: [
+      { id: 'sk34', kind: 'sketch', name: 'Sketch34', plane: 'XY', entities: [] },
+      { id: 'ex34', kind: 'extrude', name: 'Extrude34', sketchId: 'sk34', distance: 10 },
+      { id: 'fi34', kind: 'fillet', name: 'Fillet34', radius: 2 },
+    ],
+  } as never;
+  check(
+    'history reorder ok',
+    reorderFeature(histDesign, 'fi34', 0).document.features[0].id === 'fi34',
+  );
+  let blocked = false;
+  try {
+    reorderFeature(histDesign, 'sk34', 2);
+  } catch {
+    blocked = true;
+  }
+  check('history reorder blocked by dependency', blocked);
+  check(
+    'history delete preview dependents',
+    deletePreview(histDesign, 'sk34').dependents.includes('Extrude34'),
+  );
+  check('history no lost references', lostReferences(histDesign).length === 0);
+  const converted = convertDirectToParametric(histDesign);
+  check('history convert base first', timelineEntries(converted.document)[0].kind === 'base');
+  check(
+    'history linked sync',
+    syncLinkedParameters(histDesign, { 'Sheet1!A1': 7 }).updated.includes('width'),
   );
 }
 
@@ -3148,159 +3369,6 @@ for (const name of [
   'dockflow_cad_modify_resolveMove',
   'dockflow_cad_modify_resolveAlign',
   'dockflow_cad_modify_resolveCombine',
-  'dockflow_cad_form_catalogue',
-  'dockflow_cad_form_resolve',
-  'dockflow_cad_form_primitive',
-  'dockflow_cad_form_analyze',
-  'dockflow_cad_form_interpolate',
-]) {
-  check(`mcp tool ${name}`, tools.includes(name));
-}
-
-if (failures > 0) {
-  console.error(`cad smoke: ${failures} failure(s)`);
-  process.exit(1);
-}
-console.log('cad smoke: all ok');
-// The warm kernel worker would otherwise hold the event loop open.
-process.exit(0);
-import { formPrimitive, validateForm } from '../src/lib/cad/form';
-  convertDirectToParametric,
-  deletePreview,
-  lostReferences,
-  reorderFeature,
-  syncLinkedParameters,
-  timelineEntries,
-} from '../src/lib/cad/history-depth';
-import { continuityReport, resolveSurface } from '../src/lib/cad/surface';
-    resolveAlign({ axis: 'z', face: 'min', target: 20 }, { min: [-25, -15, 0], max: [25, 15, 10] })
-      .translation[2] === 20,
-// Slice 32 (§5 surface depth): sweep with rails, guide-point patch,
-// ruled, trim/extend/split, surface fillet — analytic areas.
-    'surface resolution + continuity',
-    resolveSurface({
-      kind: 'surfaceSweep',
-        [0, 0, 30],
-      railScale: 2,
-    }).warnings.length === 0 && continuityReport({}).grade === 'G2',
-  const swept = await volumeOf([
-    lineSketch,
-      id: 'ss32',
-      kind: 'surfaceSweep',
-      name: 'Surface sweep',
-      sketchId: 'ls',
-        [0, 0, 5],
-  check('surface sweep area', Math.abs(swept.mass.area - 50) < 1e-6, `(${swept.mass.area})`);
-  const guided = await volumeOf([
-    lineSketch,
-      id: 'ss32b',
-      kind: 'surfaceSweep',
-      name: 'Guided sweep',
-      sketchId: 'ls',
-        [0, 0, 5],
-      railScale: 2,
-  check('guide-rail sweep area', Math.abs(guided.mass.area - 75) < 1e-6, `(${guided.mass.area})`);
-  const domed = await volumeOf([
-    rectSketch,
-      id: 'pa32',
-      kind: 'patch',
-      name: 'Guide patch',
-      sketchId: 'rs',
-      z: 0,
-      edgeCondition: 'tangent',
-      guidePoints: [[0, 0, 10]],
-  check('guide-point patch domes', domed.mass.area > 400, `(${domed.mass.area})`);
-    'guide-point patch crown height',
-    Math.abs(domed.mass.bbox.max[2] - 10) < 1e-6,
-    `(${domed.mass.bbox.max[2]})`,
-  const ruled = await volumeOf([
-    lineSketch,
-      id: 'ru32',
-      kind: 'ruledSurface',
-      name: 'Ruled',
-      sections: [
-        { sketchId: 'ls', z: 0, scale: 1 },
-        { sketchId: 'ls', z: 5, scale: 2 },
-      directionType: 'normal',
-  check('ruled surface area', Math.abs(ruled.mass.area - 75) < 1e-6, `(${ruled.mass.area})`);
-  const trimmed = await volumeOf([
-    rectSketch,
-    { id: 'pa32b', kind: 'patch', name: 'Patch', sketchId: 'rs', z: 0, operation: 'new' },
-    { id: 'tr32', kind: 'trimSurface', name: 'Trim', plane: 'YZ', offset: 0, keep: 'positive' },
-    'trim surface halves patch',
-    Math.abs(trimmed.mass.area - 200) < 1e-6,
-    `(${trimmed.mass.area})`,
-  const extended = await volumeOf([
-    rectSketch,
-    { id: 'pa32c', kind: 'patch', name: 'Patch', sketchId: 'rs', z: 0, operation: 'new' },
-    { id: 'ex32', kind: 'extendSurface', name: 'Extend', distance: 5, extensionType: 'natural' },
-  // 20x20 patch extended 5 each side -> 30x30.
-    'extend surface area',
-    Math.abs(extended.mass.area - 900) < 1e-3,
-    `(${extended.mass.area})`,
-  const splitSheet = await volumeOf([
-    rectSketch,
-    { id: 'pa32d', kind: 'patch', name: 'Patch', sketchId: 'rs', z: 0, operation: 'new' },
-    { id: 'sp32', kind: 'splitSurface', name: 'Split', plane: 'YZ', offset: 0 },
-    'split surface keeps area',
-    Math.abs(splitSheet.mass.area - 400) < 1e-6,
-    `(${splitSheet.mass.area})`,
-  const filleted = await volumeOf([
-    { ...boxFeature, size: [10, 10, 10], origin: [0, 0, 5] },
-    { id: 'un32', kind: 'unstitch', name: 'Unstitch' },
-    { id: 'st32', kind: 'stitch', name: 'Stitch', tolerance: 0.001 },
-    { id: 'sf32', kind: 'surfaceFillet', name: 'Surface fillet', radius: 1 },
-    'surface fillet reduces volume',
-    filleted.mass.volume < 1000 && filleted.mass.volume > 900,
-    `(${filleted.mass.volume})`,
-// Slice 33 (§6 form / T-spline sculpting): primitives finish to
-// solid/surface/thickened wall in the kernel; validation readout.
-  const formBox = formPrimitive('box', 40, 2).body;
-  check('form box net closed', validateForm(formBox).closed);
-  const solid = await volumeOf([
-      id: 'fo33',
-      body: formBox,
-      finish: 'solid',
-      subdivision: 1,
-    'form finish solid volume',
-    solid.mass.volume > 40000 && solid.mass.volume < 64000,
-    `(${solid.mass.volume})`,
-  const sheet = await volumeOf([
-      id: 'fo33b',
-      name: 'Form sheet',
-      body: formPrimitive('plane', 40, 2).body,
-      finish: 'surface',
-      subdivision: 1,
-    'form finish surface area',
-    Math.abs(sheet.mass.area - 1500) < 1e-6,
-    `(${sheet.mass.area})`,
-  const thick = await volumeOf([
-      id: 'fo33c',
-      name: 'Form thick',
-      body: formPrimitive('plane', 40, 2).body,
-      finish: 'solid',
-      thickenMm: 3,
-      thickenDirection: 'both',
-      subdivision: 1,
-  check('form thicken volume', Math.abs(thick.mass.volume - 4500) < 1e-6, `(${thick.mass.volume})`);
-// Slice 34 (§9 history depth): dependency-checked reorder, delete
-// preview, lost references, conversion, linked-parameter sync.
-  const histDesign = {
-    version: 1, units: 'mm', historyCapture: false,
-    parameters: [{ name: 'width', value: 10, link: { source: 'Sheet1', cell: 'A1' } }],
-      { id: 'sk34', kind: 'sketch', name: 'Sketch34', plane: 'XY', entities: [] },
-      { id: 'ex34', kind: 'extrude', name: 'Extrude34', sketchId: 'sk34', distance: 10 },
-      { id: 'fi34', kind: 'fillet', name: 'Fillet34', radius: 2 },
-  } as never;
-  check('history reorder ok', reorderFeature(histDesign, 'fi34', 0).document.features[0].id === 'fi34');
-  let blocked = false;
-  try { reorderFeature(histDesign, 'sk34', 2); } catch { blocked = true; }
-  check('history reorder blocked by dependency', blocked);
-  check('history delete preview dependents', deletePreview(histDesign, 'sk34').dependents.includes('Extrude34'));
-  check('history no lost references', lostReferences(histDesign).length === 0);
-  const converted = convertDirectToParametric(histDesign);
-  check('history convert base first', timelineEntries(converted.document)[0].kind === 'base');
-  check('history linked sync', syncLinkedParameters(histDesign, { 'Sheet1!A1': 7 }).updated.includes('width'));
   'dockflow_cad_surface_catalogue',
   'dockflow_cad_surface_resolve',
   'dockflow_cad_surface_continuity',
@@ -3309,10 +3377,14 @@ import { continuityReport, resolveSurface } from '../src/lib/cad/surface';
   'dockflow_cad_surface_wrap',
   'dockflow_cad_surface_silhouette',
   'dockflow_cad_surface_browser',
+  'dockflow_cad_form_catalogue',
+  'dockflow_cad_form_primitive',
+  'dockflow_cad_form_resolve',
   'dockflow_cad_form_edit',
   'dockflow_cad_form_topology',
   'dockflow_cad_form_thicken',
   'dockflow_cad_form_pull',
+  'dockflow_cad_form_interpolate',
   'dockflow_cad_form_convertFace',
   'dockflow_cad_form_validate',
   'dockflow_cad_form_browser',
@@ -3329,3 +3401,209 @@ import { continuityReport, resolveSurface } from '../src/lib/cad/surface';
   'dockflow_cad_history_convert',
   'dockflow_cad_history_insertConfigured',
   'dockflow_cad_history_syncLinked',
+  'dockflow_cad_form_analyze',
+]) {
+  check(`mcp tool ${name}`, tools.includes(name));
+}
+
+if (failures > 0) {
+  console.error(`cad smoke: ${failures} failure(s)`);
+  process.exit(1);
+}
+console.log('cad smoke: all ok');
+// The warm kernel worker would otherwise hold the event loop open.
+process.exit(0);
+// Slice 32 (§5 surfaces): sweep rails, patch conditions/guides, ruled
+// direction types, trim keep sides, untrim, extend — analytic areas.
+  const expectArea = (label: string, actual: number, expected: number) =>
+    check(label, Math.abs(actual - expected) < 1e-3, `(${actual} vs ${expected})`);
+  const rectPatch: CadFeature = {
+    id: 'patch32',
+    kind: 'patch',
+    name: 'Patch rect',
+    sketchId: 'none',
+    z: 0,
+    boundary: [
+      [40, 0, 0],
+      [40, 30, 0],
+      [0, 30, 0],
+  const patch = await volumeOf([rectPatch]);
+  expectArea('patch boundary loop area', patch.mass.area, 1200);
+  const guided = await volumeOf([{ ...rectPatch, id: 'patch32g', guidePoints: [[20, 15, 6]] }]);
+  check('patch guide point raises area', guided.mass.area > 1200, `(${guided.mass.area})`);
+  const g0 = await volumeOf([
+      ...rectPatch,
+      id: 'patch32g0',
+      guidePoints: [[20, 15, 6]],
+      edgeConditions: ['g0', 'g0', 'g0', 'g0'],
+  const g2 = await volumeOf([
+      ...rectPatch,
+      id: 'patch32g2',
+      guidePoints: [[20, 15, 6]],
+      edgeConditions: ['g2', 'g2', 'g2', 'g2'],
+    'patch g2 flatter at edges than g0',
+    g2.mass.area < g0.mass.area && g2.mass.area > 1200,
+    `(${g2.mass.area} vs ${g0.mass.area})`,
+  const guideCurve = await volumeOf([
+      ...rectPatch,
+      id: 'patch32gc',
+      guides: [
+        [
+          [0, 15, 0],
+          [20, 15, 6],
+          [40, 15, 0],
+  check('patch guide curve raises area', guideCurve.mass.area > 1200, `(${guideCurve.mass.area})`);
+  const sweep = await volumeOf([
+      id: 'sweep32',
+      kind: 'sweepSurface',
+      name: 'Sweep rails',
+      profile: [
+        [20, 0, 0],
+        [0, 30, 0],
+      rails: [
+        [
+          [20, 0, 0],
+          [20, 30, 0],
+  expectArea('sweep surface with rail rectangle area', sweep.mass.area, 600);
+  const sweepWide = await volumeOf([
+      id: 'sweep32w',
+      kind: 'sweepSurface',
+      name: 'Sweep widening rail',
+      profile: [
+        [20, 0, 0],
+        [0, 30, 0],
+      rails: [
+        [
+          [20, 0, 0],
+          [40, 30, 0],
+  expectArea('sweep widening rail trapezoid area', sweepWide.mass.area, 900);
+      id: 'ruled32',
+      name: 'Ruled normal',
+      edgeA: [
+        [40, 0, 0],
+      edgeB: [
+        [0, 30, 0],
+        [40, 30, 0],
+  expectArea('ruled surface rectangle area', ruled.mass.area, 1200);
+  const ruledSweep = await volumeOf([
+      id: 'ruled32s',
+      name: 'Ruled sweep direction',
+      edgeA: [
+        [40, 0, 0],
+      edgeB: [
+        [0, 30, 0],
+        [40, 30, 0],
+      directionType: 'sweep',
+      direction: [0, 0, 1],
+      distance: 10,
+    'ruled sweep direction lifts edge B',
+    ruledSweep.mass.area > 1200,
+    `(${ruledSweep.mass.area})`,
+  const ruledTangent = await volumeOf([
+      id: 'ruled32t',
+      name: 'Ruled tangent direction',
+      edgeA: [
+        [40, 0, 0],
+      edgeB: [
+        [0, 30, 0],
+        [40, 30, 0],
+      directionType: 'tangent',
+      tangentShift: 0.5,
+    'ruled tangent direction shifts correspondence',
+    ruledTangent.mass.area < 1200 && ruledTangent.mass.area > 0,
+    `(${ruledTangent.mass.area})`,
+  const trimPlane = (keepSide: 'inside' | 'outside' | 'both'): CadFeature => ({
+    id: `trim32-${keepSide}`,
+    kind: 'trimSurface',
+    name: `Trim ${keepSide}`,
+    tool: 'plane',
+    keepSide,
+    planePoint: [20, 0, 0],
+    planeNormal: [1, 0, 0],
+  expectArea(
+    'trim plane keep inside half area',
+    (await volumeOf([rectPatch, trimPlane('inside')])).mass.area,
+    600,
+  expectArea(
+    'trim plane keep outside half area',
+    (await volumeOf([rectPatch, trimPlane('outside')])).mass.area,
+    600,
+  expectArea(
+    'trim plane keep both full area',
+    (await volumeOf([rectPatch, trimPlane('both')])).mass.area,
+    1200,
+  const trimCurve = await volumeOf([
+    rectPatch,
+      id: 'trim32c',
+      kind: 'trimSurface',
+      name: 'Trim curve',
+      tool: 'curve',
+      keepSide: 'inside',
+      curve: [
+        [20, 0, 0],
+        [20, 30, 0],
+        [0, 30, 0],
+  expectArea('trim by curve loop half area', trimCurve.mass.area, 600);
+  const trimSketch = await volumeOf([
+      id: 'sketch32',
+      name: 'Trim sketch',
+        { type: 'line', x1: 0, y1: 0, x2: 20, y2: 0 },
+        { type: 'line', x1: 20, y1: 0, x2: 20, y2: 30 },
+        { type: 'line', x1: 20, y1: 30, x2: 0, y2: 30 },
+        { type: 'line', x1: 0, y1: 30, x2: 0, y2: 0 },
+    rectPatch,
+      id: 'trim32s',
+      kind: 'trimSurface',
+      name: 'Trim sketch tool',
+      tool: 'sketch',
+      keepSide: 'outside',
+      sketchId: 'sketch32',
+  expectArea('trim by sketch keep outside half area', trimSketch.mass.area, 600);
+  const trimFace = await volumeOf([
+    rectPatch,
+      id: 'trim32f',
+      kind: 'trimSurface',
+      name: 'Trim face',
+      tool: 'face',
+      keepSide: 'inside',
+      planePoint: [20, 0, 0],
+  expectArea('trim by face plane half area', trimFace.mass.area, 600);
+  const untrimmed = await volumeOf([
+    rectPatch,
+    trimPlane('inside'),
+      id: 'untrim32',
+      kind: 'untrimSurface',
+      name: 'Untrim',
+      targetFeatureId: 'trim32-inside',
+  expectArea('untrim restores pre-trim area', untrimmed.mass.area, 1200);
+    rectPatch,
+      id: 'extend32',
+      kind: 'extendSurface',
+      name: 'Extend east',
+      edge: 'east',
+      distance: 10,
+      extensionType: 'natural',
+  expectArea('extend natural area delta', extended.mass.area, 1500);
+  const extendedLinear = await volumeOf([
+    rectPatch,
+      id: 'extend32l',
+      kind: 'extendSurface',
+      name: 'Extend east linear',
+      edge: 'east',
+      distance: 10,
+      extensionType: 'linear',
+  expectArea('extend linear area delta', extendedLinear.mass.area, 1500);
+  const extendedTo = await volumeOf([
+    rectPatch,
+      id: 'extend32t',
+      kind: 'extendSurface',
+      name: 'Extend to object',
+      edge: 'east',
+      toPoint: [60, 15, 0],
+      extensionType: 'linear',
+  expectArea('extend to object area', extendedTo.mass.area, 1800);
+  'dockflow_cad_surface_resolveSweep',
+  'dockflow_cad_surface_resolvePatch',
+  'dockflow_cad_surface_resolveRuled',
+  'dockflow_cad_surface_resolveTrim',
+  'dockflow_cad_surface_resolveExtend',

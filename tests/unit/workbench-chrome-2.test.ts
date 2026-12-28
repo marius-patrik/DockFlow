@@ -9,6 +9,8 @@ import { resolveProductIconTheme } from '@/lib/workbench-options/resolve-product
 import { resolveTitleBarStyle } from '@/lib/workbench-options/resolve-title-bar-style';
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
 import schemaJsonYaml from '../../settings.yaml';
+import type { SettingField } from '../../src/lib/settings';
+import { SETTINGS_SCHEMA } from '../../src/lib/settings-schema';
 
 const schemaJson: any = parseYaml(schemaJsonYaml);
 
@@ -55,14 +57,12 @@ describe('workbench chrome 2 resolvers', () => {
 
 describe('workbench chrome 2 settings contract', () => {
   test('schema fields, stock defaults, theme-managed, workspace keys', () => {
-    type SchemaField = {
-      key: string;
-      default?: unknown;
-      options?: { label: string; value: string }[];
-    };
-    const fields = new Map<string, SchemaField>(
-      schemaJson.sections.flatMap((section) =>
-        section.fields.map((f) => [f.key, f as SchemaField] as const),
+    expect(schemaJson.sections.map((section: any) => section.id)).toEqual(
+      SETTINGS_SCHEMA.sections.map((section) => section.id),
+    );
+    const fields = new Map(
+      SETTINGS_SCHEMA.sections.flatMap((section) =>
+        section.fields.map((f): [string, SettingField] => [f.key, f]),
       ),
     );
     const defaults: Record<string, string | boolean> = {
@@ -111,9 +111,3 @@ describe('workbench chrome 2 settings contract', () => {
     }
   });
 });
-import type { SettingField } from '../../src/lib/settings';
-import { SETTINGS_SCHEMA } from '../../src/lib/settings-schema';
-    const fields = new Map(
-      SETTINGS_SCHEMA.sections.flatMap((section) =>
-        section.fields.map((f): [string, SettingField] => [f.key, f]),
-    const defaults: Record<string, unknown> = {

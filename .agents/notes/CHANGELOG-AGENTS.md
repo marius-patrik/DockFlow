@@ -6555,3 +6555,28 @@ Older entries: `docs/maintenance-log-archive.md`.
   form-field protection built + unit-tested, stays open pending
   live-editor verification. No new deps, no schema change.
 - 2026-12-28: Slide slice 20 Review (§10, plan `.agents/notes/plans/slide-review.md`, off dev): spelling ignore/add/change/AutoCorrect, thesaurus, statistics, accessibility checker + alt/reading-order fixes, Smart Lookup glossary/web, glossary translate selection/deck/insert, proofing language + detect, comments new/delete/prev/next/show, compare deck-JSON revisions accept/reject/end review, ink hide/delete, restrict editing blocked authors, proofing options, Editor scores, compatibility/inspect clean; `presentations.reviewCatalogue`/`reviewOp` auto-MCP; 10 parity boxes flipped (232 checked / 364 open). Built-in dictionary/glossary, Insights, PPTX compare, presence locks partial.
+
+- 2026-12-28: Video chapters depth (§14 + §13 chapters list, rebased onto dev after slices 38+39 landed):
+  chapter normalisation with issue report, navigation/menu/hotkey
+  catalogue with conflicts, manual skip-marker editing (manual-wins
+  merge, JSON export/import), combined scene index + thumbnail
+  schedule, MKV edition selection + ordered-chapter virtual timelines
+  (missing-segment gaps, virtual→source mapping), ffmetadata/WebVTT
+  export/import; `src/lib/video-chapters.ts`, `video.chapters*`
+  auto-MCP (13 procedures), Chapters sidebar section, EN/CS/SK;
+  parity 378/96 → 382/92 (4 boxes; ordered segment-linking
+  transport, DVD menu VM, audio fingerprint partial); unit 10/10 new,
+  smoke check added.
+- 2026-12-28: PCB slice 41 (§6 3D viewer models & presentation, plan
+  `docs/plans/kicad-view3d-models.md`): server-side STEP AP203/AP214
+  faceted/edge-loop + VRML97 parsers into triangulated meshes
+  (`src/lib/kicad/step-model.ts`, `vrml-model.ts`, `model-mesh.ts`),
+  model/enclosure scene kinds, paste boxes, presentation settings
+  (lighting/shadows/reflections/background gradient/axes/bboxes,
+  fast vs high-quality shaded — not raytraced), pan/flip/click-measure,
+  cross-probe to footprint+symbol, filtered board STEP export with
+  re-parse round-trip, VRML export corrected to KiCad mm convention,
+  `kicad.view3d.model/resolveModel/enclosure/exportStep/crossProbe/
+  presentation` auto-MCP. 7 parity boxes flipped (407 checked / 124
+  open on dev; 428/103 built incl. merge-pending slices).
+- 2026-12-28: VS Code blame exact key + i18n (plan `docs/plans/vscode-blame-exact-key-i18n.md`, branch `agent/annie2-vscode-blame-i18n` off dev; stacked original on next20 `agent/annie2-vscode-git-blame`): renamed `git.blameEditorDecorationEnabled` to exact `git.blame.editorDecoration.enabled`, Intl relative age + `editorBlameUncommitted` EN/CS/SK, repaired orphaned tail of workspace-setting-keys (union damage) + restored files.hotExit/watcherExclude keys. Parity counts unchanged 405/270. Note: dev union has pre-existing syntax damage (i18n cs/sk/en, resolve-files-encoding) blocking unit tests.

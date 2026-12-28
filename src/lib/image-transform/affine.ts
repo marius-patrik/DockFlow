@@ -141,7 +141,6 @@ export function repeatMatrices(m: AffineMatrix, count: number, step: Point): Aff
 }
 
 export type ResampleKernel = 'nearest' | 'bilinear' | 'bicubic';
-export const RESAMPLE_KERNELS: ResampleKernel[] = ['nearest', 'bilinear', 'bicubic'];
 
 function sampleNearest(src: RgbaImage, x: number, y: number, out: Float32Array, o: number) {
   const sx = Math.round(x);

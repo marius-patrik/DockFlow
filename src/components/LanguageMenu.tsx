@@ -182,13 +182,3 @@ export function ShellLanguageMenu({ region }: { region: ShellRegionId }) {
     </Tip>
   );
 }
-      <Earth className="size-3.5" />
-        <Earth size={16} /> Language
-          <SidebarMenuButton tooltip="Language">
-            <Earth size={16} />
-            <span className="text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
-            <ChevronDown className="ml-auto size-3.5 text-muted-foreground group-data-[collapsible=icon]:hidden" />
-            <SidebarMenuButton tooltip="Language">
-              <Earth size={16} />
-              <span className="text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
-              <ChevronDown className="ml-auto size-3.5 text-muted-foreground group-data-[collapsible=icon]:hidden" />

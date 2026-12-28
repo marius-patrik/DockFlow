@@ -247,7 +247,7 @@ order.
 - [ ] **20** Music 34 (31–33 built stacked: 281/207, free sources
       live-verified)
 - [ ] **21** Video 32 (29+30+31 merged: 306/168, home/storage + menus + effects)
-- [ ] **21** Video 40 (39 built stacked: 378/96, §4 audio codecs & tracks)
+- [ ] **21** Video 40 (39 merged: 378/96, §4 audio codecs & tracks; chapters depth §14 built: 382/92)
 - [ ] **22** Image 31 (30 built stacked, §45 selection & masking,
       368 image tools; compound boxes 0/652 by convention)
 - [ ] **20** Music 43 (42 built stacked: 347/141, radio depth)
@@ -336,7 +336,7 @@ merge.
       residency, catalogue/acquisition, shell-level playback
       surviving panel close
 - [ ] **40** Video 306/168 — §32 and-more, §35 encoding matrix; OpenSubtitles key
-- [ ] **40** Video 378/96 — §1 open sources / §32 remainder (AI subs, clip editor) next, §2 image-sequence/archive + §3 HDR-metadata/MVC/alpha + §4 seamless-switch/external-audio transports; OpenSubtitles key
+- [ ] **40** Video 382/92 — §1 open sources / §32 remainder (AI subs, clip editor) next, §2 image-sequence/archive + §3 HDR-metadata/MVC/alpha + §4 seamless-switch/external-audio transports; OpenSubtitles key
 - [ ] **41** PCB 400/131 — placement/routing
 - [ ] **40** Video 289/185 — §32 and-more, menus, effects; OpenSubtitles key
 - [ ] **41** PCB 438/93 — routing/canvas
