@@ -54,6 +54,13 @@ export default {
     connected: 'Connected to {{name}}',
     disconnect: 'Disconnect (this origin)',
     needsAuth: '{{name}} connected — sign in on that server to continue',
+    needsAuthTitle: 'Sign in to {{name}}',
+    needsAuthHint:
+      'Connected to {{origin}}, but that server has no session for you yet. Sign in there to continue — your password goes to that server only.',
+    needsAuthVerified: 'SSH verified system user {{username}}.',
+    needsAuthSignIn: 'Sign in',
+    needsAuthRecheck: 'Check again',
+    needsAuthStill: 'Still signed out on {{name}}',
     hostKeyHint: 'First connection. Verify this fingerprint out of band before trusting it.',
     hostKeyReject: 'Cancel',
     hostKeyTitle: 'Trust host key for {{name}}?',
