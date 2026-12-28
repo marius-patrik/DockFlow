@@ -146,3 +146,13 @@ Keep current same-change, positive-only.
   Teredo) by the embedded address. Clipboard item combined cap 2 MB,
   list byte budget 8 MB; ACP terminal output limit clamped 1 KB–4 MB
   with byte-counted tail. Checks: `scripts/streaming-caps-smoke.ts`.
+- `/api/watch` socket (`src/lib/watch.ts`): settings read via ref so a
+  `files.watcherExclude` change never reopens the socket; no `onerror`
+  close (onclose owns reconnect); CONNECTING sockets close on open via
+  `closeWatchSocket` (immediate close logs "closed before the
+  connection is established"); backoff (`watchReconnectDelay`, cap
+  30s) resets only after 5s stable open, so proxy 502s and
+  open-then-drop flaps keep backing off. Shell chrome mounts
+  (`PinnedAppsHost` in App) sit inside `PanelErrorBoundary compact` —
+  a dock crash shows a retry strip, never takes the shell down.
+  Gate: `tests/unit/watch-socket.test.ts`.
