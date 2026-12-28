@@ -961,3 +961,94 @@ export function updateSettingsValues(patch: SettingsValues): SettingsValues {
 export function confirmDestructiveEnabled(): boolean {
   return currentValues['general.confirmDestructive'] !== false;
 }
+  hotExitPromptsOnLeave,
+  preferredThemeMode,
+  resolveEditorActionsLocation,
+  resolveHotExit,
+  resolvePanelAlignment,
+  resolvePreferredThemeName,
+  resolveTerminalTabsEnabled,
+} from '@/lib/workbench-options/resolve-settings-batch3';
+  resolveExtensionsAutoUpdate,
+  resolveIgnoreRecommendations,
+  resolveTelemetryLevel,
+  resolveUpdateChannel,
+  resolveWalkthroughsOpenOnInstall,
+} from '@/lib/workbench-options/resolve-settings-batch4';
+import {
+  resolveAutoForwardPorts,
+  resolveDebugOpenDebug,
+  resolveDebugToolBarLocation,
+  resolveInlineChatEnabled,
+  resolveOpenRepositoryInParentFolders,
+  resolveSimpleDialogEnable,
+  resolveWorkspaceTrustEnabled,
+} from '@/lib/workbench-options/resolve-settings-batch5';
+import { resolveShowTabs } from '@/lib/workbench-options/resolve-show-tabs';
+ * Dynamic settings: the form schema lives in `settings.json` at the project
+let hotExitGuardInstalled = false;
+/** files.hotExit=off: prompt before leaving with dirty editors. */
+function ensureHotExitGuard(): void {
+  if (hotExitGuardInstalled || typeof window === 'undefined') return;
+  hotExitGuardInstalled = true;
+  window.addEventListener('beforeunload', (event) => {
+    const dirty = Object.values(useAppStore.getState().dirtyFiles ?? {}).filter(Boolean).length;
+    if (hotExitPromptsOnLeave(currentValues['files.hotExit'], dirty)) {
+      event.preventDefault();
+    // settings.json field, so a stored value is never dropped by the
+  const systemMode = (): 'dark' | 'light' =>
+    window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  const resolveTheme = (): 'dark' | 'light' => {
+    if (theme === 'light') return 'light';
+    if (theme !== 'system') return 'dark';
+    const mode = systemMode();
+    const preferred = resolvePreferredThemeName(
+      merged[
+        mode === 'dark' ? 'workbench.preferredDarkColorTheme' : 'workbench.preferredLightColorTheme'
+      ],
+      mode,
+    document.documentElement.dataset.preferredColorTheme = preferred;
+    return preferredThemeMode(preferred, mode);
+    'workbench.editor.showTabs' in values
+      ? merged['workbench.editor.showTabs']
+      : previousValues['workbench.editor.showTabs'];
+  document.documentElement.dataset.showTabs = resolveShowTabs(showTabsRaw);
+    merged['workbench.panel.alignment'],
+  document.documentElement.dataset.editorActionsLocation = resolveEditorActionsLocation(
+    merged['workbench.editor.editorActionsLocation'],
+  document.documentElement.dataset.terminalTabs = resolveTerminalTabsEnabled(
+    merged['terminal.integrated.tabs.enabled'],
+    ? 'on'
+    : 'off';
+  document.documentElement.dataset.hotExit = resolveHotExit(merged['files.hotExit']);
+  ensureHotExitGuard();
+  document.documentElement.dataset.walkthroughsOpenOnInstall = resolveWalkthroughsOpenOnInstall(
+    merged['workbench.welcomePage.walkthroughs.openOnInstall'],
+  document.documentElement.dataset.telemetryLevel = resolveTelemetryLevel(
+    merged['telemetry.telemetryLevel'],
+  document.documentElement.dataset.updateChannel = resolveUpdateChannel(merged['update.channel']);
+  document.documentElement.dataset.extensionsAutoUpdate = resolveExtensionsAutoUpdate(
+    merged['extensions.autoUpdate'],
+  document.documentElement.dataset.openRepositoryInParentFolders =
+    resolveOpenRepositoryInParentFolders(merged['git.openRepositoryInParentFolders']);
+  document.documentElement.dataset.debugToolBarLocation = resolveDebugToolBarLocation(
+    merged['debug.toolBarLocation'],
+  );
+  document.documentElement.dataset.debugOpenDebug = resolveDebugOpenDebug(
+    merged['debug.openDebug'],
+  document.documentElement.dataset.workspaceTrustEnabled = resolveWorkspaceTrustEnabled(
+    merged['security.workspace.trust.enabled'],
+  )
+  document.documentElement.dataset.autoForwardPorts = resolveAutoForwardPorts(
+    merged['remote.autoForwardPorts'],
+  document.documentElement.dataset.inlineChatEnabled = resolveInlineChatEnabled(
+    merged['inlineChat.enabled'],
+  document.documentElement.dataset.simpleDialogEnable = resolveSimpleDialogEnable(
+    merged['files.simpleDialog.enable'],
+  document.documentElement.dataset.extensionsIgnoreRecommendations = resolveIgnoreRecommendations(
+    merged['extensions.ignoreRecommendations'],
+  // appearance.iconSize (px, 16 = stock) drives --icon-size so every
+  // lucide/animated icon follows the setting (index.css icon rules);
+  // a profile/theme --icon-size override still wins (applied last).
+  // the iconSize-derived --icon-size above; restore it unless the theme
+  // itself overrides --icon-size.

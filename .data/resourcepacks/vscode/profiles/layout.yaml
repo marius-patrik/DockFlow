@@ -68,6 +68,13 @@ settings:
   git.decorationsEnabled: true
   git.autofetch: true
   git.autofetchPeriod: 180
+  git.openRepositoryInParentFolders: never
+  debug.toolBarLocation: floating
+  debug.openDebug: openOnDebugBreak
+  security.workspace.trust.enabled: true
+  remote.autoForwardPorts: true
+  inlineChat.enabled: true
+  files.simpleDialog.enable: false
   editor.renderControlCharacters: true
   editor.scrollBeyondLastLine: true
   editor.minimapRenderCharacters: true

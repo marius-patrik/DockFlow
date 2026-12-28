@@ -65,6 +65,7 @@ import { parseItermColors } from '@/lib/theme-import/parse-iterm-colors';
 import { parseWindowsTerminalScheme } from '@/lib/theme-import/parse-windows-terminal-scheme';
 import { parseWindowsTheme } from '@/lib/theme-import/parse-windows-theme';
 import { parseZedTheme } from '@/lib/theme-import/parse-zed-theme';
+import { VSCODE_COLOR_MAP } from '@/lib/vscode-color-map';
 import chatgptManifestYaml from '../../.data/resourcepacks/chatgpt/profiles/profile.yaml';
 import claudeManifestYaml from '../../.data/resourcepacks/claude/profiles/profile.yaml';
 import dockflowColorYaml from '../../.data/resourcepacks/dockflow/profiles/color.yaml';
@@ -448,7 +449,6 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'appearance.windowMinimizeEffect',
   'general.pinnedDockMinimizeIntoIcon',
   'appearance.tabPlusAlignment',
-  'appearance.tabBarPosition',
   'appearance.titlebarPlacement',
   'appearance.statusbarPlacement',
   'appearance.mainCorners',
@@ -468,11 +468,11 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'general.secondaryPanelEnabled',
   'general.secondaryPanelLocation',
   'general.tilingLayout',
-  'general.windowFocusMode',
-  'general.windowAutoRaiseDelayMs',
   'general.windowGap',
   'general.mainStackRatio',
   'general.windowSnapEnabled',
+  'general.windowFocusMode',
+  'general.windowAutoRaiseDelayMs',
   'general.secondaryPanelToggleLocation',
   'general.secondarySidebarEnabled',
   'general.secondarySidebarSide',
@@ -579,21 +579,6 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'editor.multiCursorModifier',
   'editor.findSeedSearchStringFromSelection',
   'editor.findAutoFindInSelection',
-  'editor.wordWrap',
-  'editor.wordWrapColumn',
-  'editor.wrappingIndent',
-  'editor.lineNumbers',
-  'editor.glyphMargin',
-  'editor.overviewRuler',
-  'editor.renderLineHighlight',
-  'editor.cursorWidth',
-  'editor.minimapSide',
-  'editor.minimapScale',
-  'editor.minimapShowSlider',
-  'editor.unicodeHighlightInvisible',
-  'editor.guidesBracketPairsHorizontal',
-  'editor.scrollBeyondLastColumn',
-  'editor.dragAndDrop',
   // workbench/window/files/explorer/search/git/terminal (VS Code slice 9
   // settings data; the full list is WORKSPACE_SETTING_KEYS in
   // lib/workbench-options)
@@ -660,7 +645,6 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'terminal.profiles',
   'terminal.defaultProfile',
   'terminal.shellIntegration',
-  'terminal.integrated.tabs.enabled',
   'terminal.fontSize',
   // color
   'appearance.theme',
@@ -691,6 +675,32 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   // merged per command)
   'keybindings.overrides',
   'keybindings.whenClauses',
+  // editor/workbench canonical VS Code keys (settings batches 3/4)
+  'editor.wordWrap',
+  'editor.wordWrapColumn',
+  'editor.wrappingIndent',
+  'editor.lineNumbers',
+  'editor.glyphMargin',
+  'editor.overviewRuler',
+  'editor.renderLineHighlight',
+  'editor.cursorWidth',
+  'editor.minimapSide',
+  'editor.minimapScale',
+  'editor.minimapShowSlider',
+  'editor.unicodeHighlightInvisible',
+  'editor.guidesBracketPairsHorizontal',
+  'editor.scrollBeyondLastColumn',
+  'editor.dragAndDrop',
+  'workbench.editor.showTabs',
+  'explorer.fileNesting.expand',
+  'workbench.panel.alignment',
+  'workbench.editor.editorActionsLocation',
+  'terminal.integrated.tabs.enabled',
+  'workbench.welcomePage.walkthroughs.openOnInstall',
+  'telemetry.telemetryLevel',
+  'update.channel',
+  'extensions.autoUpdate',
+  'extensions.ignoreRecommendations',
   // video preferences (video.json layer)
   ...VIDEO_MANAGED_KEYS,
 ];
@@ -1229,8 +1239,8 @@ export function profileFromFiles(files: Record<string, string>): ProfileFolder |
   };
   // Foreign theme files import as colour-only profiles, recognised by
   // content (docs/plans/styling-theme-import.md): VS Code colour theme
-  // JSON, Windows Terminal scheme JSON, Windows `.theme` INI, iTerm2
-  // `.itermcolors` plist, Zed theme family JSON.
+  // JSON, Zed theme family JSON, Windows Terminal scheme JSON, Windows
+  // `.theme` INI, iTerm2 `.itermcolors` plist.
   const manifest = parse('profile');
   if (!manifest) {
     for (const [name, text] of Object.entries(files)) {
@@ -1298,44 +1308,6 @@ export function importedThemeProfile(theme: ImportedTheme): ProfileFolder {
     },
   };
 }
-
-const VSCODE_COLOR_MAP: Record<string, string> = {
-  'editor.background': '--editor-background',
-  'editor.foreground': '--editor-foreground',
-  'editor.lineHighlightBackground': '--editor-line-highlight',
-  'editor.selectionBackground': '--editor-selection',
-  'editorCursor.foreground': '--editor-cursor',
-  'editorLineNumber.foreground': '--editor-line-number',
-  'editorLineNumber.activeForeground': '--editor-line-number-active',
-  'editorIndentGuide.background1': '--editor-indent-guide',
-  'editorWidget.background': '--editor-widget-background',
-  'editorWidget.border': '--editor-widget-border',
-  'sideBar.background': '--sidebar',
-  'sideBar.foreground': '--sidebar-foreground',
-  'list.activeSelectionBackground': '--sidebar-accent',
-  'list.activeSelectionForeground': '--sidebar-accent-foreground',
-  'activityBar.background': '--shell-background',
-  'statusBar.background': '--statusbar-background',
-  'statusBar.foreground': '--statusbar-foreground',
-  'titleBar.activeBackground': '--titlebar-background',
-  'titleBar.activeForeground': '--titlebar-foreground',
-  'tab.activeBackground': '--tab-active-background',
-  'tab.activeForeground': '--tab-active-foreground',
-  'tab.inactiveBackground': '--tab-background',
-  'tab.inactiveForeground': '--tab-foreground',
-  'tab.border': '--tab-border',
-  'panel.background': '--background',
-  'terminal.background': '--terminal-background',
-  'terminal.foreground': '--terminal-foreground',
-  'button.background': '--primary',
-  'button.foreground': '--primary-foreground',
-  'input.background': '--card',
-  'input.border': '--input',
-  focusBorder: '--ring',
-  'badge.background': '--sidebar-primary',
-  'badge.foreground': '--sidebar-primary-foreground',
-  'scrollbarSlider.background': '--scrollbar-thumb',
-};
 
 /** Convert a VS Code theme JSON document into a colour-only profile. */
 export function vscodeThemeProfile(doc: Record<string, unknown>): ProfileFolder | null {
