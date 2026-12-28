@@ -18,6 +18,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Landing is parallel: bun run land --batches 8 pre-merges stack tips into size-balanced batch branches at once (union-resolved), then lands each batch through one PR',
     surface: 'Repository → landing (scripts/land-all.ts)',
+      'PCB schematic clipboard: copy, cut and paste selections at the cursor across sheets and projects, paste special keeps or re-annotates references, and dragging a selection stretches its wires instead of breaking them',
+    surface: 'PCB',
   },
   {
     date: '2026-12-28',
@@ -335,6 +337,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Discussion comments and replies can now be upvoted and reacted to, and your own comments can be edited or deleted in place',
     surface: 'Repository',
+      'PCB schematic canvas: space/middle-drag pan, wheel and pinch zoom to cursor, dot/line grid with mil/mm spacing, Alt snap override, drawn crosshair cursor, rulers with absolute and relative coordinate readout',
+    surface: 'PCB',
   },
   {
     date: '2026-12-27',

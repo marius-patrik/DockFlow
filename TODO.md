@@ -189,6 +189,7 @@ order.
 - [ ] **17** 3D 32 (29 physics + 30 rigging + 31 animation merged; §14 grease pencil next)
 - [ ] **18** CAD 26 (21–25 merged: 481/237)
 - [ ] **19** PCB 37 (36 merged: 400/131, design-rule settings)
+- [ ] **19** PCB 44 (43 built stacked: 438/93, schematic clipboard)
 - [ ] **20** Music 34 (31–33 built stacked: 281/207, free sources
       live-verified)
 - [ ] **21** Video 32 (29+30+31 merged: 306/168, home/storage + menus + effects)
@@ -245,6 +246,8 @@ merge.
       surviving panel close
 - [ ] **40** Video 306/168 — §32 and-more, §35 encoding matrix; OpenSubtitles key
 - [ ] **41** PCB 400/131 — placement/routing
+- [ ] **40** Video 289/185 — §32 and-more, menus, effects; OpenSubtitles key
+- [ ] **41** PCB 438/93 — routing/canvas
       remainder, canvas/navigation
 - [ ] **42** UX 27/185 boxes (`docs/UX-IMPROVEMENTS.md`; phases
       through 52 merged, boxes lag phase work)
