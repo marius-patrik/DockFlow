@@ -87,7 +87,13 @@ export function KeychainSidebar({ records, search, newItem, lock }: KeychainSide
           </DropdownMenuContent>
         </DropdownMenu>
         <Tip content={t('keychain.lockNow', { defaultValue: 'Lock vault' })}>
-          <Button size="icon-sm" variant="ghost" className="size-6" onClick={lock}>
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            className="size-6"
+            onClick={lock}
+            aria-label={t('keychain.lockNow', { defaultValue: 'Lock vault' })}
+          >
             <Lock className="size-3.5" />
           </Button>
         </Tip>

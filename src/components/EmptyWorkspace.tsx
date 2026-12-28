@@ -71,8 +71,6 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
   const sidebarBinding = useBindingLabel('view.toggle-sidebar');
   const terminalBinding = useBindingLabel('view.toggle-secondary-panel');
   const zenBinding = useBindingLabel('view.toggle-zen');
-  const legacyWalkthroughsOpenOnInstall =
-    useSetting('workbench.walkthroughsOpenOnInstall') !== false;
   const location = useAppStore((state) => state.secondaryLocation);
   const sidebarSide = useAppStore((state) => state.secondarySidebarSide);
   const recentFiles = useAppStore((state) => state.recentFiles);
@@ -86,10 +84,8 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
     enabled: Boolean(session),
     ...(mirrorConversations.length > 0 ? { placeholderData: mirrorConversations } : {}),
   });
-  const welcomeWalkthroughsOpenOnInstall =
-    useSetting('workbench.welcomePage.walkthroughs.openOnInstall') !== false;
   const walkthroughsOpenOnInstall =
-    legacyWalkthroughsOpenOnInstall && welcomeWalkthroughsOpenOnInstall;
+    useSetting('workbench.welcomePage.walkthroughs.openOnInstall') !== false;
   const launchpad = buildLaunchpad({
     recentFiles,
     conversations: (conversationsQuery.data ?? mirrorConversations) as Conversation[],

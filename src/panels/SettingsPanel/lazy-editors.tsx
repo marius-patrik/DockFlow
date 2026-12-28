@@ -1,0 +1,35 @@
+import { lazy } from 'react';
+
+/**
+ * Heavy sub-views are code-split out of the Settings chunk so opening the
+ * panel only loads the form: Monaco (via `@/lib/monaco`, which imports the
+ * full monaco-editor) is only needed for the JSON tab, the theme editor
+ * mounts ~128 variable rows, and the colour picker pulls react-colorful.
+ * Nav hover/focus prefetches them so the click still feels instant.
+ */
+export const ThemeEditor = lazy(() =>
+  import('@/components/ThemeEditor').then((module) => ({ default: module.ThemeEditor })),
+);
+export const ProfileStackEditor = lazy(() =>
+  import('@/components/ProfileStackEditor').then((module) => ({
+    default: module.ProfileStackEditor,
+  })),
+);
+export const ContextMenuEditor = lazy(() =>
+  import('@/components/ContextMenuEditor').then((module) => ({
+    default: module.ContextMenuEditor,
+  })),
+);
+export const LanguageServersSettings = lazy(() =>
+  import('@/components/LanguageServersSettings').then((module) => ({
+    default: module.LanguageServersSettings,
+  })),
+);
+export const prefetchLanguageServers = () => void import('@/components/LanguageServersSettings');
+export const prefetchThemeEditor = () => void import('@/components/ThemeEditor');
+export const prefetchContextMenuEditor = () => void import('@/components/ContextMenuEditor');
+export const prefetchProfileEditor = () => void import('@/components/ProfileStackEditor');
+export const prefetchJsonView = () => {
+  void import('@monaco-editor/react');
+  void import('@/lib/monaco');
+};

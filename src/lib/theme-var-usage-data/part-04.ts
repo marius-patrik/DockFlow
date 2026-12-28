@@ -190,7 +190,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--muted': [
     {
       area: 'index.css',
-      count: 11,
+      count: 12,
     },
     {
       area: 'components',
@@ -219,6 +219,18 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     {
       area: 'index.css',
       count: 1,
+    },
+  ],
+  '--omnibar-backdrop': [
+    {
+      area: 'components',
+      count: 1,
+    },
+  ],
+  '--omnibar-backdrop-filter': [
+    {
+      area: 'components',
+      count: 2,
     },
   ],
   '--omnibar-max-width': [
@@ -253,15 +265,15 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   ],
   '--overlay': [
     {
+      area: 'index.css',
+      count: 2,
+    },
+    {
       area: 'lib',
       count: 2,
     },
     {
       area: 'components',
-      count: 1,
-    },
-    {
-      area: 'index.css',
       count: 1,
     },
   ],
@@ -478,18 +490,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     },
   ],
   '--panel-toolbar-foreground': [
-    {
-      area: 'components',
-      count: 1,
-    },
-  ],
-  '--panel-toolbar-height': [
-    {
-      area: 'components',
-      count: 1,
-    },
-  ],
-  '--pinned-hover-gap': [
     {
       area: 'components',
       count: 1,
