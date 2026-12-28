@@ -547,6 +547,10 @@ export default {
     syncTitle: 'Synchronizovať zmeny?',
     syncBody: 'Stiahnuť vzdialené zmeny a potom odoslať miestne commity.',
     sync: 'Synchronizovať',
+    signOutDirtyTitle: 'Odhlásiť sa s {{count}} neuloženými súbormi?',
+    signOutDirtyBody:
+      'Neuložené zmeny v {{files}} sa pri odhlásení stratia. Najprv ich uložte, alebo sa napriek tomu odhláste.',
+    signOutAnyway: 'Napriek tomu odhlásiť',
   },
   authForm: {
     confirmPassword: 'Potvrďte heslo',
