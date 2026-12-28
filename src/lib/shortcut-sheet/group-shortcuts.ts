@@ -1,3 +1,4 @@
+import { compareLocaleText } from '../locale-text/compare-locale-text';
 import { normalizeSearchText } from '../palette/normalize-search-text';
 
 export interface ShortcutEntry {
@@ -23,7 +24,11 @@ export interface ShortcutGroup {
  * and a non-empty query filters diacritics-insensitively over label,
  * category and binding text. Empty groups drop out.
  */
-export function groupShortcuts(entries: ShortcutEntry[], query = ''): ShortcutGroup[] {
+export function groupShortcuts(
+  entries: ShortcutEntry[],
+  query = '',
+  locale = 'en',
+): ShortcutGroup[] {
   const needle = normalizeSearchText(query.trim());
   const byCategory = new Map<string, ShortcutEntry[]>();
   for (const entry of entries) {
@@ -39,9 +44,9 @@ export function groupShortcuts(entries: ShortcutEntry[], query = ''): ShortcutGr
     byCategory.set(entry.category, group);
   }
   return [...byCategory.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
+    .sort(([a], [b]) => compareLocaleText(a, b, locale))
     .map(([category, group]) => ({
       category,
-      entries: group.sort((a, b) => a.label.localeCompare(b.label)),
+      entries: group.sort((a, b) => compareLocaleText(a.label, b.label, locale)),
     }));
 }

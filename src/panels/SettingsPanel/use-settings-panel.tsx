@@ -28,6 +28,7 @@ import {
   saveLocalSettings,
   useSetting,
 } from '@/lib/settings';
+import { recordSettingsChange } from '@/lib/settings-history/settings-history';
 import {
   noteSettingsServerUpdatedAt,
   settingsSaveQueue,
@@ -268,6 +269,13 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
   }, [values, autosave, persist]);
 
   const applyValue = useCallback((key: string, value: unknown) => {
+    recordSettingsChange({
+      key,
+      layer: 'user',
+      at: new Date().toISOString(),
+      previous: valuesRef.current[key],
+      next: value,
+    });
     const next = { ...valuesRef.current, [key]: value };
     valuesRef.current = next;
     setValues(next);
@@ -730,6 +738,13 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
       label: 'Edit shell layout',
       active: false,
       onSelect: () => useAppStore.getState().setShellEditMode(true),
+    },
+    {
+      id: 'view-history',
+      group: 'Advanced',
+      label: 'History',
+      active: tab === 'history',
+      onSelect: () => setTab('history'),
     },
     {
       id: 'view-json',

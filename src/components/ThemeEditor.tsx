@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronRight, Download, RotateCcw, Upload } from '@/components/AnimatedIcon';
+import { ChevronRight, Download, Redo, RotateCcw, Undo, Upload } from '@/components/AnimatedIcon';
 import { ColorPicker } from '@/components/ColorPicker';
 import { ThemeVarStructuredEditor } from '@/components/ThemeVarStructuredEditor';
 import { Tip } from '@/components/Tip';
@@ -29,6 +29,13 @@ import {
 import { THEME_GROUPS, THEME_PRESETS, THEME_VARIABLES } from '@/lib/theme-registry';
 import { classifyThemeVar } from '@/lib/theme-var-editor/classify-theme-var';
 import { referencedBy } from '@/lib/theme-var-editor/referenced-by';
+import {
+  emptyThemeEditHistory,
+  recordThemeEdit,
+  redoThemeEdit,
+  type ThemeEditHistory,
+  undoThemeEdit,
+} from '@/lib/theme-var-editor/theme-edit-history';
 import { THEME_VAR_USAGE } from '@/lib/theme-var-usage-data';
 import { useAppStore } from '@/store/app-store';
 
@@ -81,9 +88,34 @@ export function ThemeEditor() {
     modeRef.current = mode;
   }, [overrides, mode]);
 
+  const [history, setHistory] = useState<ThemeEditHistory<ThemeOverrides>>(emptyThemeEditHistory);
   const save = useCallback((next: ThemeOverrides) => {
+    const previous = overridesRef.current;
+    if (JSON.stringify(previous) !== JSON.stringify(next)) {
+      setHistory((current) =>
+        recordThemeEdit(current, previous, (a, b) => JSON.stringify(a) === JSON.stringify(b)),
+      );
+    }
     overridesRef.current = next;
     updateSettingsValues({ 'appearance.themeVars': next });
+  }, []);
+  const undo = useCallback(() => {
+    setHistory((current) => {
+      const result = undoThemeEdit(current, overridesRef.current);
+      if (!result) return current;
+      overridesRef.current = result.value;
+      updateSettingsValues({ 'appearance.themeVars': result.value });
+      return result.history;
+    });
+  }, []);
+  const redo = useCallback(() => {
+    setHistory((current) => {
+      const result = redoThemeEdit(current, overridesRef.current);
+      if (!result) return current;
+      overridesRef.current = result.value;
+      updateSettingsValues({ 'appearance.themeVars': result.value });
+      return result.history;
+    });
   }, []);
 
   const setVar = useCallback(
@@ -131,6 +163,9 @@ export function ThemeEditor() {
     const preset = THEME_PRESETS.find((entry) => entry.id === presetId);
     if (!preset) return;
     setMode(preset.mode);
+    setHistory((current) =>
+      recordThemeEdit(current, overrides, (a, b) => JSON.stringify(a) === JSON.stringify(b)),
+    );
     updateSettingsValues({
       'appearance.theme': preset.mode,
       'appearance.themeVars': {
@@ -235,6 +270,12 @@ export function ThemeEditor() {
               </button>
             ))}
           </div>
+          <Button size="sm" variant="ghost" onClick={undo} disabled={history.past.length === 0}>
+            <Undo /> Undo
+          </Button>
+          <Button size="sm" variant="ghost" onClick={redo} disabled={history.future.length === 0}>
+            <Redo /> Redo
+          </Button>
           <Button size="sm" variant="ghost" onClick={exportJson}>
             <Download /> Export JSON
           </Button>

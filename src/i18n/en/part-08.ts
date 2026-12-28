@@ -704,6 +704,12 @@ export default {
   formPortRange: 'Enter a port between 1 and 65535.',
   formPrBaseSame: 'Choose a base branch different from the head branch.',
   settingsNumberInvalid: 'Enter a number — the previous value was kept.',
+  settingsNumberAdjusted: 'Adjusted to {{value}} — allowed range {{range}}.',
+  settingsHistoryTitle: 'Settings history',
+  settingsHistoryHint:
+    'What changed in this browser, when, and by which layer. Revert re-applies the previous value.',
+  settingsHistoryEmpty: 'No changes recorded yet — edit a setting and it will appear here.',
+  settingsHistoryRevert: 'Revert',
   smartDefaultHint: 'Suggested from context — type to replace it.',
   rename: 'Rename',
   delete: 'Delete',
