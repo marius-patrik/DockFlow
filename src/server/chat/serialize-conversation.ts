@@ -9,6 +9,9 @@ export function serializeConversation(row: Conversation) {
     // Legacy rows used kind 'percy' before the assistant generalisation.
     kind: (row.kind === 'percy' ? 'assistant' : row.kind) as ConversationKind,
     agentId: row.agentId,
+    lastSeq: row.lastSeq,
+    lastReadSeq: row.lastReadSeq,
+    unreadCount: Math.max(0, row.lastSeq - row.lastReadSeq),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
