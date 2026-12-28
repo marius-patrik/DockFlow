@@ -863,9 +863,6 @@ svg.lucide.size-40,
   --window-control-disc-radius: 999px;
   --window-control-disc-hover-filter: brightness(1.1);
   --window-control-glyph-foreground: var(--foreground);
-  --window-control-foreground: var(--foreground);
-  --window-control-hover-background: var(--shell-accent);
-  --window-control-size: 12px;
   --window-control-glyph-size: calc(var(--window-control-disc-size) * 0.65);
   --window-control-maximize-glyph-size: var(--window-control-glyph-size);
   --window-control-glyph-opacity: 0;
