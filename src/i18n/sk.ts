@@ -8827,7 +8827,7 @@ const recoveredSk: TranslationTree[] = [
   {
   remoteServers: {
     title: "Vzdialené servery",
-    hint: "Servery, ku ktorým sa prihlásite systémovým prihlásením daného počítača alebo SSH kľúčom. Výber sa uloží a otestuje sa dostupnosť; samotné prihlásenie príde s napojením endpointov.",
+    hint: "Servery, ku ktorým sa prihlásite systémovým prihlásením daného počítača alebo SSH kľúčom. Výber pripojí tohto klienta k danému serveru; prihlásite sa priamo na ňom.",
     switch: "Prepnúť server",
     none: "Žiadny server",
     empty: "Zatiaľ žiadne servery — pridajte jeden na prihlásenie",
@@ -8866,6 +8866,30 @@ const recoveredSk: TranslationTree[] = [
   { sheet: { styles: {
       title: 'Štýly buniek',
       range: 'Oblasť (napr. A1:B2)',
+    connected: 'Pripojené k {{name}}',
+    needsAuth: '{{name}} pripojený — pokračujte prihlásením na tomto serveri',
+    disconnect: 'Odpojiť (tento origin)',
+    hostKeyTitle: 'Dôverovať kľúču hostiteľa {{name}}?',
+    hostKeyHint: 'Prvé pripojenie. Pred dôverou overte odtlačok inou cestou.',
+    hostKeyTrust: 'Dôverovať a pripojiť',
+    hostKeyReject: 'Zrušiť',
+    status: {
+      connecting: 'Pripájanie k {{name}}…',
+      connected: 'Pripojené k {{name}}',
+      'needs-auth': '{{name}}: vyžadované prihlásenie',
+      'host-key-prompt': '{{name}}: potrebné potvrdiť kľúč hostiteľa',
+      error: '{{name}}: pripojenie zlyhalo',
+    },
+    failure: {
+      unreachable: '{{name}} nedostupný: {{error}}',
+      'not-dockflow': '{{name}} neodpovedal ako server Dockflow: {{error}}',
+      unhealthy: 'Databáza {{name}} nie je v poriadku',
+      'host-key-mismatch': 'Kľúč hostiteľa {{name}} sa zmenil — pripojenie odmietnuté',
+      'host-key-rejected': 'Kľúču hostiteľa {{name}} nebola vyslovená dôvera',
+      'auth-denied': 'SSH overenie pre {{name}} odmietnuté',
+      'ssh-bootstrap-unavailable': '{{name}} vyžaduje SSH prihlásenie cez desktop shell',
+      'invalid-plan': 'Nastavenie SSH prihlásenia pre {{name}} je neplatné',
+      unknown: 'Pripojenie k {{name}} zlyhalo: {{error}}',
       refresh: 'Obnoviť galériu',
       empty: 'Obnovte galériu štýlov. Kliknutím na štýl ho použijete na oblasť.',
       editTitle: 'Vytvoriť / upraviť štýl',
@@ -9098,7 +9122,7 @@ const recoveredSk: TranslationTree[] = [
       body: 'Písmo textu',
 
     title: 'Vzdialené servery',
-    hint: 'Servery, ku ktorým sa prihlásite systémovým prihlásením daného počítača alebo SSH kľúčom. Výber sa uloží a otestuje sa dostupnosť; samotné prihlásenie príde s napojením endpointov.',
+    hint: 'Servery, ku ktorým sa prihlásite systémovým prihlásením daného počítača alebo SSH kľúčom. Výber pripojí tohto klienta k danému serveru; prihlásite sa priamo na ňom.',
     switch: 'Prepnúť server',
     none: 'Žiadny server',
     empty: 'Zatiaľ žiadne servery — pridajte jeden na prihlásenie',
