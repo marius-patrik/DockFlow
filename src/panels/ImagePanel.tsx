@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
+import { Tip } from '@/components/Tip';
 import { AccessFormatsSection } from '@/components/image/AccessFormatsSection';
 import { AdjustmentsVerifySection } from '@/components/image/AdjustmentsVerifySection';
 import { AiSection } from '@/components/image/AiSection';
@@ -60,7 +61,16 @@ import { Button } from '@/components/ui/button';
 import i18n from '@/i18n';
 import { useSession } from '@/lib/auth-client';
 import { FILTER_CATALOGUE } from '@/lib/image-filter-catalogue';
-import { imageWheelZooms, resolveImageCanvasColour } from '@/lib/image-workspace';
+import {
+  imageCanvasCursor,
+  imageChecker,
+  imageClampPan,
+  imageShowTooltips,
+  imageUiFontScale,
+  imageWheelZooms,
+  imageZoomFactor,
+  resolveImageCanvasColour,
+} from '@/lib/image-workspace';
 import { formatPercentPoints } from '@/lib/number-format/format-percent-points';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
@@ -109,6 +119,7 @@ async function renderWebGpu(
   brush: { size: number; color: string; erase: boolean },
   view: { zoom: number; panX: number; panY: number } = { zoom: 1, panX: 0, panY: 0 },
   compositePngBase64?: string,
+  checkerPrefs: ReturnType<typeof imageChecker> = imageChecker(undefined),
 ) {
   const gpu = (navigator as unknown as { gpu?: GPU }).gpu;
   if (!gpu) throw new Error('WebGPU unavailable in this browser');
@@ -120,7 +131,7 @@ async function renderWebGpu(
   ctx.configure({ device, format, alphaMode: 'opaque' });
   const shader = device.createShaderModule({
     code: `
-    struct U { rect: vec4f, opacity: f32, checker: f32 };
+    struct U { rect: vec4f, opacity: f32, checker: f32, divisions: f32, pad: f32, colour1: vec4f, colour2: vec4f };
     @group(0) @binding(0) var<uniform> u: U;
     @group(0) @binding(1) var tex: texture_2d<f32>;
     @group(0) @binding(2) var samp: sampler;
@@ -133,8 +144,9 @@ async function renderWebGpu(
     }
     @fragment fn fs(v: V) -> @location(0) vec4f {
       if (u.checker > 0.5) {
-        let c = (floor(v.uv.x * 32.0) + floor(v.uv.y * 32.0)) % 2.0;
-        return vec4f(mix(vec3f(0.85), vec3f(0.65), c), 1.0);
+        if (u.divisions < 0.5) { return vec4f(u.colour1.rgb, 1.0); }
+        let c = (floor(v.uv.x * u.divisions) + floor(v.uv.y * u.divisions)) % 2.0;
+        return vec4f(mix(u.colour1.rgb, u.colour2.rgb, c), 1.0);
       }
       let t = textureSample(tex, samp, v.uv);
       return vec4f(t.rgb, t.a * u.opacity);
@@ -202,13 +214,16 @@ async function renderWebGpu(
     mode: Layer['blendMode'],
   ) => {
     const uniform = device.createBuffer({
-      size: 32,
+      size: 64,
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
     });
-    const data = new Float32Array(8);
+    const data = new Float32Array(16);
     data.set(rect);
     data[4] = opacity;
     data[5] = checker ? 1 : 0;
+    data[6] = checkerPrefs.divisions;
+    data.set(checkerPrefs.colour1, 8);
+    data.set(checkerPrefs.colour2, 12);
     device.queue.writeBuffer(uniform, 0, data);
     const pipeline = pipelineFor(mode);
     pass.setPipeline(pipeline);
@@ -546,8 +561,9 @@ export function ImagePanel() {
       { size, color, erase: tool === 'eraser' },
       view,
       composite.data?.dataBase64,
+      imageChecker(imagePrefs),
     ).catch((e: Error) => setError(e.message));
-  }, [doc, size, color, tool, view, composite.data]);
+  }, [doc, size, color, tool, view, composite.data, imagePrefs]);
 
   const newDoc = useCallback(
     () =>
@@ -807,7 +823,7 @@ export function ImagePanel() {
   if (!session) return <SignInRequired />;
   if (list.isLoading) return <PanelLoading label="Loading images…" />;
   return (
-    <div className="flex h-full min-h-0">
+    <div className="flex h-full min-h-0" style={{ fontSize: `${imageUiFontScale(imagePrefs)}rem` }}>
       <input
         ref={fileRef}
         type="file"
@@ -846,15 +862,16 @@ export function ImagePanel() {
             ['hand', Hand, 'Hand / pan (H)'],
           ] as const
         ).map(([id, Icon, label]) => (
-          <Button
-            key={id}
-            size="icon"
-            variant={tool === id ? 'default' : 'ghost'}
-            aria-label={label}
-            onClick={() => setTool(id)}
-          >
-            <Icon className="size-4" />
-          </Button>
+          <Tip key={id} content={imageShowTooltips(imagePrefs) ? label : null} side="right">
+            <Button
+              size="icon"
+              variant={tool === id ? 'default' : 'ghost'}
+              aria-label={label}
+              onClick={() => setTool(id)}
+            >
+              <Icon className="size-4" />
+            </Button>
+          </Tip>
         ))}
         <ColorPicker value={color} onChange={setColor} label="Foreground colour" />
         <ColorPicker value={bgColor} onChange={setBgColor} label="Background colour" />
@@ -914,13 +931,16 @@ export function ImagePanel() {
             <canvas
               ref={overlayRef}
               className="absolute inset-0 size-full touch-none"
-              style={{ cursor: tool === 'hand' ? 'grab' : 'crosshair' }}
+              style={{ cursor: imageCanvasCursor(imagePrefs, tool) }}
               onWheel={(e) => {
                 if (imageWheelZooms(imagePrefs, e)) {
                   e.preventDefault();
                   setView((v) => ({
                     ...v,
-                    zoom: Math.max(0.05, Math.min(32, v.zoom * (e.deltaY < 0 ? 1.1 : 0.9))),
+                    zoom: Math.max(
+                      0.05,
+                      Math.min(32, v.zoom * imageZoomFactor(imagePrefs, e.deltaY)),
+                    ),
                   }));
                 }
               }}
@@ -981,8 +1001,11 @@ export function ImagePanel() {
                   const p0 = dragRef.current.panStart;
                   setView((v) => ({
                     ...v,
-                    panX: p0.panX + e.clientX - p0.x,
-                    panY: p0.panY + e.clientY - p0.y,
+                    ...imageClampPan(
+                      imagePrefs,
+                      { panX: p0.panX + e.clientX - p0.x, panY: p0.panY + e.clientY - p0.y },
+                      Math.max(e.currentTarget.clientWidth, e.currentTarget.clientHeight) / 2,
+                    ),
                   }));
                   return;
                 }
