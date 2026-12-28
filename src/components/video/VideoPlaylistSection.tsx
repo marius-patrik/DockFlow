@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
+import { promptText } from '@/lib/prompt/prompt-text';
 import { useTRPC } from '@/lib/trpc';
 import type { QueueItem } from '@/lib/video-open';
 import {
@@ -729,8 +730,11 @@ export function VideoPlaylistSection(props: {
           <Button
             size="sm"
             variant="ghost"
-            onClick={() => {
-              const name = window.prompt('Bookmark name', bookmark.name);
+            onClick={async () => {
+              const name = await promptText({
+                title: 'Bookmark name',
+                initialValue: bookmark.name,
+              });
               if (name !== null) renameBookmark.mutate({ id: bookmark.id, name });
             }}
           >

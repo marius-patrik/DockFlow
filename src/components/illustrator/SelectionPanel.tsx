@@ -35,6 +35,7 @@ import {
   type TransformSpec,
 } from '@/lib/illustrator/selection-transform';
 import { boundsOf } from '@/lib/illustrator/structure';
+import { promptText } from '@/lib/prompt/prompt-text';
 import { Num, panelHeading } from './panel-controls';
 import { TransformPanel } from './TransformPanel';
 
@@ -267,8 +268,11 @@ export function SelectionPanel(props: {
             Apply
           </PanelButton>
           <PanelButton
-            onClick={() => {
-              const name = window.prompt('Rename selection', saved.name);
+            onClick={async () => {
+              const name = await promptText({
+                title: 'Rename selection',
+                initialValue: saved.name,
+              });
               if (name) props.onDoc(renameSavedSelection(doc, saved.id, name));
             }}
           >

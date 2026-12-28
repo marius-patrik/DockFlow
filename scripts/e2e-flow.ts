@@ -219,10 +219,25 @@ try {
     }
   }
 
+  // Default layout: sidebar collapsed completely (no leftover icons);
+  // expand it so the pinned panel buttons exist, as a user would.
+  const showSidebar = page.getByRole('button', { name: 'Show sidebar', exact: true }).first();
+  if ((await showSidebar.count().catch(() => 0)) > 0) {
+    await showSidebar.evaluate((element: HTMLElement) => element.click()).catch(() => undefined);
+    await page.waitForTimeout(1200);
+  }
   await openPanel('Explorer', async () => (await bodyText()).includes('package.json'));
-  await openPanel('Settings', async () =>
+  await openPanel('Preferences', async () =>
     page
       .locator('[data-setting-key], input[placeholder*="Search" i]')
+      .first()
+      .isVisible()
+      .catch(() => false),
+  );
+  // Density lives in Appearance (Preferences holds everything else).
+  await openPanel('Appearance', async () =>
+    page
+      .locator('[data-setting-key="appearance.density"], input[placeholder*="Search" i]')
       .first()
       .isVisible()
       .catch(() => false),

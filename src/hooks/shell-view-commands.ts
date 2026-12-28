@@ -193,7 +193,7 @@ export function registerShellViewCommands(deps: {
     ),
     registerCommand({
       id: 'general.settings',
-      label: 'Open settings',
+      label: 'Open preferences',
       category: 'General',
       defaultBinding: 'mod+,',
       handler: () => openPanel('settings'),
@@ -264,12 +264,12 @@ export function registerShellViewCommands(deps: {
       [
         ['general.keybindings', 'Open keyboard shortcuts', 'keybindings'],
         ['general.select-theme', 'Select colour theme / profile', 'profiles'],
-        ['general.settings-json', 'Open settings JSON', 'json'],
+        ['general.settings-json', 'Open preferences JSON', 'json'],
         ['general.keybindings-json', 'Open keybindings JSON', 'keybindings'],
         ['general.select-icon-theme', 'Select icon theme / profile', 'profiles'],
         ['general.manage-profiles', 'Manage profiles', 'profiles'],
         ['general.extensions', 'Show extensions (language servers)', 'language-servers'],
-        ['general.sync-configure', 'Configure settings sync', 'form'],
+        ['general.sync-configure', 'Configure preferences sync', 'form'],
       ] as const
     ).map(([id, label, tab]) =>
       registerCommand({
@@ -279,7 +279,7 @@ export function registerShellViewCommands(deps: {
         defaultBinding: '',
         handler: () => {
           requestSettingsTab(tab);
-          openPanel('settings');
+          openPanel(tab === 'profiles' ? 'appearance' : 'settings');
         },
       }),
     ),

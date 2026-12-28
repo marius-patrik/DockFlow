@@ -238,7 +238,7 @@ export function AccountMenu({
       }
       align="end"
       sideOffset={4}
-      className="w-60"
+      className="w-(--account-menu-width)"
     >
       <DropdownMenuGroup>
         <DropdownMenuLabel className="font-normal">
@@ -264,20 +264,21 @@ export function AccountMenu({
           ? `GitHub: ${github.data.login}`
           : 'Connect GitHub'}
       </DropdownMenuItem>
-      {variant !== 'sidebar' ? (
-        <>
-          <DropdownMenuSeparator />
-          <AccountSettingsItem />
-          <AccountLanguageMenu />
-          <DropdownMenuItem onClick={() => setShellEditMode(true)}>
-            <LayoutGrid className="size-4" />
-            Edit shell layout
-            {editLayoutShortcut ? (
-              <DropdownMenuShortcut>{editLayoutShortcut}</DropdownMenuShortcut>
-            ) : null}
-          </DropdownMenuItem>
-        </>
-      ) : null}
+      {/* Settings / Language / Edit shell layout live in the account
+          submenu in every placement (Patrik 2026-12-28) — the sidebar
+          footer shows the account row only, no separate rows above it.
+          Settings/Language still honour their location settings and
+          shell-element placement (render null when placed elsewhere). */}
+      <DropdownMenuSeparator />
+      <AccountSettingsItem />
+      <AccountLanguageMenu />
+      <DropdownMenuItem onClick={() => setShellEditMode(true)}>
+        <LayoutGrid className="size-4" />
+        Edit shell layout
+        {editLayoutShortcut ? (
+          <DropdownMenuShortcut>{editLayoutShortcut}</DropdownMenuShortcut>
+        ) : null}
+      </DropdownMenuItem>
       <DropdownMenuSub>
         <DropdownMenuSubTrigger>
           <LayoutGrid className="size-4" />
@@ -384,27 +385,10 @@ export function AccountMenu({
   return (
     <>
       <SidebarMenu className="gap-0.5">
-        {/* Discoverability (audit UX 1/8): signed-in keeps the same
-            Settings / Language / Edit-layout rows signed-out has, instead
-            of hiding them inside the account dropdown. They respect the
-            location settings (render null when placed elsewhere/hidden)
-            and collapse to icons with tooltips in the rail. */}
-        <SidebarMenuItem>
-          <SignedOutSettingsButton />
-        </SidebarMenuItem>
-        <SidebarMenuItem>
-          <SignedOutLanguageMenu />
-        </SidebarMenuItem>
-        <SidebarMenuItem>
-          <SidebarMenuButton
-            size="sm"
-            tooltip={`Edit shell layout${editLayoutShortcut ? ` (${editLayoutShortcut})` : ''}`}
-            onClick={() => setShellEditMode(true)}
-          >
-            <LayoutGrid className="size-4 text-muted-foreground" />
-            <span>Edit shell layout</span>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
+        {/* Signed in, Settings / Language / Edit shell layout are in
+            the account submenu (menuContent above), not rows above the
+            account row (Patrik 2026-12-28). Signed out keeps the rows
+            beside Sign in — there is no account menu yet. */}
         <SidebarMenuItem>
           <DropdownMenu>
             <DropdownMenuTrigger

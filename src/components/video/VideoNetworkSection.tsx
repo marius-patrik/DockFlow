@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, Globe, Play, Radio, Square } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
@@ -164,18 +165,18 @@ export function VideoNetworkSection({
               : ''}
           </p>
           {result.hls?.variants.map((variant) => (
-            <button
-              key={variant.uri}
-              type="button"
-              className="block w-full text-left tabular-nums hover:bg-accent"
-              title="Play this variant only (manual quality override)"
-              onClick={() => onPlayUrl(variant.uri)}
-            >
-              {variant.height ? `${variant.height}p` : 'variant'}
-              {variant.bandwidth ? ` · ${Math.round(variant.bandwidth / 1000)} kbps` : ''}
-              {variant.codecs ? ` · ${variant.codecs}` : ''}
-              {quality?.chosen?.uri === variant.uri ? ' · capped pick' : ''}
-            </button>
+            <Tip key={variant.uri} content="Play this variant only (manual quality override)">
+              <button
+                type="button"
+                className="block w-full text-left tabular-nums hover:bg-accent"
+                onClick={() => onPlayUrl(variant.uri)}
+              >
+                {variant.height ? `${variant.height}p` : 'variant'}
+                {variant.bandwidth ? ` · ${Math.round(variant.bandwidth / 1000)} kbps` : ''}
+                {variant.codecs ? ` · ${variant.codecs}` : ''}
+                {quality?.chosen?.uri === variant.uri ? ' · capped pick' : ''}
+              </button>
+            </Tip>
           ))}
           {result.hls && result.hls.variants.length > 1 ? (
             <label className="mt-1 flex items-center gap-1">
