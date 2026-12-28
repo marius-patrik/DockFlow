@@ -436,6 +436,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'The todo list is now one table with a shared P0–P3 priority rating, Active yes/no, the branch carrying each item, and its plan/parity artefacts',
+    surface: 'TODO',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Theme editor catalogue cleaned up: duplicate and legacy-alias variables removed, so each variable appears once with the default the app actually uses',
     surface: 'Settings → Appearance',
   },
@@ -510,6 +516,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Sheet gains a much broader function library (financial, engineering, database, regex, working-day and more) plus an Insert Function browser in its sidebar: search by name, filter by category, read the signature, and insert into a cell',
     surface: 'Sheet',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Document Mailings: mail-merge wizard with CSV recipients, address block and greeting line, merge fields, preview navigation, finish-and-merge download, plus envelopes and labels',
+    surface: 'Document',
   },
   {
     date: '2026-12-27',
@@ -656,6 +668,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'More small forms explain themselves: splitting a PDF with no page range, publishing a release with no tag, and creating a CAD branch with no name now show a named error and focus the field instead of a silently disabled button',
+    surface: 'Document / Repository / CAD',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Repository settings and admin in Repository now follow the app language (English, Czech, Slovak), including general settings, collaborators, rulesets, webhooks, Actions secrets, environments, deploy keys, Pages, moderation and the danger zone',
     surface: 'Repository → Settings',
   },
@@ -682,6 +700,18 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Document Layout tab: Page Setup with margins/gutter, orientation and custom paper size, columns (presets, widths, line between), page/column/wrapping breaks, line numbers, hyphenation with manual review, and numeric indent/spacing controls — editor and PDF export follow',
     surface: 'Document → Layout',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Music queue knows its context: queued songs play in order, then your album or playlist resumes where it left off, and the queue shows total time, time remaining and when it ends',
+    surface: 'Music → Queue',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Zed profile: One Dark and One Light with exact Zed colours, project panel, flat tabs and no activity bar — plus import any Zed theme JSON as a colour profile',
+    surface: 'Settings → Profiles',
   },
   {
     date: '2026-12-27',
