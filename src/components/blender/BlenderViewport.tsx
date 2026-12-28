@@ -690,8 +690,7 @@ export function BlenderViewport(props: BlenderViewportProps) {
       if (renderer) {
         const prefs = normalizeWorkspaces(doc).preferences;
         renderer.setPixelRatio(blenderPixelRatio(prefs, window.devicePixelRatio));
-        (renderer as { toneMappingExposure: number }).toneMappingExposure =
-          blenderToneExposure(prefs);
+        Object.assign(renderer, { toneMappingExposure: blenderToneExposure(prefs) });
         if (orbit) {
           orbit.zoomToCursor = blenderZoomToMouse(prefs);
           const style = blenderOrbitStyle(prefs);
