@@ -726,3 +726,34 @@ assert(
   'slice17 thmx round-trip',
 );
 console.log('sheet slice17 smoke: all ok');
+// Home Styles: cell styles core (docs/plans/sheet-cell-styles.md).
+  cellStyleFromSelection,
+  deleteCellStyle,
+} from '../src/lib/sheet-cell-styles';
+let wbStyles = blankWorkbook('CellStyles');
+wbStyles.sheets[wbStyles.sheetOrder[0]].cellData = {
+  '0': { '0': { v: 'x', t: 1 }, '1': { v: 2, t: 2 } },
+  '1': { '0': { v: 'y', t: 1 } },
+  cellStyleCatalogue().styles.some((style) => style.name === 'Check Cell'),
+  'cell styles catalogue has built-ins',
+wbStyles = applyCellStyle(wbStyles, { range: 'A1:B1', styleName: 'Good' }).workbook;
+wbStyles = upsertCellStyle(wbStyles, {
+  format: { bold: true, fillColor: '#123456', fontColor: '#ffffff', numberFormat: '0.00%' },
+  protection: { locked: false, hidden: true },
+wbStyles = applyCellStyle(wbStyles, { range: 'A2', styleName: 'Brand' }).workbook;
+wbStyles = cellStyleFromSelection(wbStyles, { range: 'A1', name: 'Captured Good' }).workbook;
+wbStyles = deleteCellStyle(wbStyles, { name: 'Bad' }).workbook;
+const mergedStyles = mergeCellStyles(blankWorkbook('MergeTarget'), {
+  source: wbStyles,
+  onConflict: 'rename',
+  mergedStyles.outcomes.some((o) => o.name === 'Brand' && o.action === 'added'),
+  'cell styles merge adds custom style',
+const styleBytes = await workbookToXlsx(wbStyles);
+const styleRoundTrip = await xlsxToWorkbook(styleBytes, 'CellStyles');
+  styleRoundTrip.cellStyles.some((style) => style.name === 'Brand'),
+  'cell style definition xlsx round-trips',
+  styleRoundTrip.cellStyleAssignments[styleRoundTrip.sheetOrder[0]]?.['0,0'] === 'Good',
+  'cell style assignment xlsx round-trips',
+  styleRoundTrip.deletedBuiltInCellStyles.includes('Bad'),
+  'deleted built-in cell style xlsx round-trips',
+console.log('sheet cell styles smoke: all ok');

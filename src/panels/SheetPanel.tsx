@@ -883,3 +883,56 @@ export function SheetPanel() {
     </div>
   );
 }
+ * Workbook-level fields Univer does not own (defined names, properties,
+ * custom lists, named cell styles): preserved in a sidecar ref across
+ * Univer save/load so they survive grid edits.
+type WorkbookExtras = Pick<
+  SheetWorkbook,
+  | 'definedNames'
+  | 'properties'
+  | 'customProperties'
+  | 'final'
+  | 'customLists'
+  | 'cellStyles'
+  | 'cellStyleAssignments'
+  | 'deletedBuiltInCellStyles'
+>;
+function workbookExtras(workbook: SheetWorkbook): WorkbookExtras {
+    definedNames: workbook.definedNames,
+    properties: workbook.properties,
+    customProperties: workbook.customProperties,
+    final: workbook.final,
+    customLists: workbook.customLists,
+    cellStyles: workbook.cellStyles,
+    cellStyleAssignments: workbook.cellStyleAssignments,
+    deletedBuiltInCellStyles: workbook.deletedBuiltInCellStyles,
+  const extrasRef = useRef<WorkbookExtras | null>(null);
+  const cellStyleFromSelectionMut = useMutation(
+    trpc.sheet.cellStyleFromSelection.mutationOptions(),
+    extrasRef.current = workbookExtras(initial);
+      return saved ? { ...saved, ...extrasRef.current } : null;
+  const loadWorkbook = useCallback((workbook: SheetWorkbook, id: number | null) => {
+    extrasRef.current = workbookExtras(workbook);
+    univerRef.current?.load(workbook);
+    setWorkbookId(id);
+    setName(workbook.name);
+    setDirty(false);
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(workbook));
+          catalogue={async (workbook) =>
+            queryClient.fetchQuery(
+              trpc.sheet.cellStyleCatalogue.queryOptions(workbook ? { workbook } : undefined),
+            )
+          applyStyle={async (workbook, range, styleName) =>
+          upsert={async (workbook, options) =>
+            upsertCellStyleMut.mutateAsync({ workbook, ...options })
+          deleteStyle={async (workbook, styleName) =>
+            deleteCellStyleMut.mutateAsync({ workbook, name: styleName })
+          fromSelection={async (workbook, range, styleName) =>
+            cellStyleFromSelectionMut.mutateAsync({ workbook, range, name: styleName })
+          mergeSources={(list.data ?? []).filter((row) => row.id !== workbookId)}
+          mergeFrom={async (workbook, sourceId, onConflict) => {
+            const source = await queryClient.fetchQuery(
+              trpc.sheet.get.queryOptions({ id: sourceId }),
+            return mergeCellStylesMut.mutateAsync({
+              source: source.workbook,
+              onConflict,
