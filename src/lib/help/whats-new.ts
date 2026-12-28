@@ -20,6 +20,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     surface: '3D Model sidebar → Performance & large scenes',
       'Image Filters verification: blur/distort/noise/pixelate/render/sharpen/stylize/gallery catalogue with server probes, smart-filter stack and fade, availability matrix and composite preview',
     surface: 'Image panel',
+      'PCB canvas navigation: zoom stays anchored under your cursor, drag to box-select (left-to-right contained, right-to-left intersecting), click repeatedly to cycle overlapping pads/footprints/tracks, PageUp/PageDown switch copper layers, Shift+PageUp swaps the routing layer pair, M flips the board view for bottom-side work, and the ratsnest/zone-fill/footprint-text toggles now change the canvas',
+    surface: 'PCB → Board canvas',
+    target: { kind: 'panel', panelId: 'kicad' },
   },
   {
     date: '2026-12-28',
