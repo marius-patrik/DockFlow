@@ -42,21 +42,6 @@ import type {
 import type { CadTransform } from './part-03';
 
 /**
- * Sweep surface with rails (parity §5, slice 32): open profile swept
- * along `path`; the first rail pins the profile end and the second
- * rail pins the profile start at every path station.
- */
-export interface CadSweepSurfaceFeature extends CadSolidFeatureBase {
-  kind: 'sweepSurface';
-  profile?: Array<[number, number, number]> | undefined;
-  sketchId?: string | undefined;
-  path?: Array<[number, number, number]> | undefined;
-  rails?: Array<Array<[number, number, number]>> | undefined;
-  orientation?: 'tangent' | 'fixed' | undefined;
-  operation: CadBooleanOperation;
-}
-
-/**
  * Patch: face filling a closed sketch profile at height `z`.
  * Patch: planar face filling a closed sketch profile at height `z`.
  * Guide points dome the patch through an internal section;
@@ -86,9 +71,6 @@ export interface CadPatchFeature extends CadSolidFeatureBase {
   /** Per-boundary-segment continuity conditions. */
   /** Internal guide curves the surface passes through. */
   operation: CadBooleanOperation;
-  boundary?: Array<[number, number, number]> | undefined;
-  edgeConditions?: CadPatchEdgeCondition[] | undefined;
-  guides?: Array<Array<[number, number, number]>> | undefined;
 }
 
 /**

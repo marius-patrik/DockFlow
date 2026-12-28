@@ -206,7 +206,7 @@ function CartesianPreview({ data, width, height, label }: PreviewProps) {
     data.categories.forEach((_, i) => {
       let stackPos = 0;
       let stackNeg = 0;
-      data.series.forEach((series) => {
+      data.series.forEach((series, s) => {
         const value = shown(series, i);
         if (value === null || value === undefined) return;
         const base = stacked ? (value >= 0 ? stackPos : stackNeg) : 0;

@@ -104,7 +104,13 @@ export const illustratorWebDepthProcedures = {
         case 'slice-options':
           return {
             document:
-              doc && input.sliceId ? setSliceOptions(doc, input.sliceId, input.patch ?? {}) : doc,
+              doc && input.sliceId
+                ? setSliceOptions(
+                    doc,
+                    input.sliceId,
+                    (input.patch ?? {}) as Partial<Parameters<typeof setSliceOptions>[2]>,
+                  )
+                : doc,
           };
         case 'slice-divide':
           return {

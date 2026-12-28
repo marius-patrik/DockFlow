@@ -15,7 +15,8 @@ export type BlenderObjectKind =
   | 'empty'
   | 'speaker'
   | 'volume'
-  | 'pointCloud';
+  | 'pointCloud'
+  | 'greasePencil';
 
 export interface BlenderTransform {
   position: Vec3;

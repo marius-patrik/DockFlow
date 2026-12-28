@@ -17,6 +17,7 @@ import { loadShare } from './load-share';
 import { publicShare } from './public-share';
 import { shareTracks } from './share-tracks';
 import { snapshotTrack } from './snapshot-track';
+import type { TrackRow } from './social-types';
 import { userNames } from './user-names';
 
 export const musicSocialShareProcedures = {
