@@ -82,7 +82,7 @@ async function git(args: string[]): Promise<string> {
 
 // --- Docs presence + freshness -------------------------------------------
 // Notes live in .agents/notes/ (root symlinks removed 2026-12-28).
-const docFiles = ['.agents/AGENTS.md', '.agents/notes/PRD.md', '.agents/notes/adr/README.md'];
+const docFiles = ['.agents/AGENTS.md', '.agents/PRD.md', '.agents/notes/adr/README.md'];
 for (const f of docFiles) {
   record(`docs present: ${f}`, existsSync(path.join(root, f)) ? 'pass' : 'fail');
 }
@@ -97,7 +97,7 @@ record('ADRs present', adrCount > 0 ? 'pass' : 'fail', `${adrCount} ADRs`);
     '--porcelain',
     '--',
     '.agents/AGENTS.md',
-    '.agents/notes/PRD.md',
+    '.agents/PRD.md',
     '.agents/notes/adr',
   ]);
   if (dirty) {
@@ -109,7 +109,7 @@ record('ADRs present', adrCount > 0 ? 'pass' : 'fail', `${adrCount} ADRs`);
       '--format=%H',
       '--',
       '.agents/AGENTS.md',
-      '.agents/notes/PRD.md',
+      '.agents/PRD.md',
       '.agents/notes/adr',
     ]);
     if (!lastDocs) {

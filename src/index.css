@@ -6125,6 +6125,31 @@ html[data-preview-tab-italic="off"] [data-preview-tab] .italic {
   padding-inline: var(--input-padding-x);
   padding-block: var(--input-padding-y);
 }
+/* Explicit inset utilities (search-icon fields: pl-7/pl-8, trailing
+   controls: pr-20) must win over the density padding above — this
+   unlayered rule otherwise beats the layered Tailwind utilities and
+   the placeholder renders under the icon. */
+[data-slot="input"][class~="pl-7"] {
+  padding-inline-start: calc(var(--spacing) * 7);
+}
+[data-slot="input"][class~="pl-8"] {
+  padding-inline-start: calc(var(--spacing) * 8);
+}
+[data-slot="input"][class~="pl-9"] {
+  padding-inline-start: calc(var(--spacing) * 9);
+}
+[data-slot="input"][class~="pr-8"] {
+  padding-inline-end: calc(var(--spacing) * 8);
+}
+[data-slot="input"][class~="pr-20"] {
+  padding-inline-end: calc(var(--spacing) * 20);
+}
+/* A wrapping tabs list (Repository panel: 13 tabs) needs auto height;
+   the fixed density height + flex-1 nowrap triggers overlapped. */
+[data-slot="tabs"][data-orientation="horizontal"] > [data-slot="tabs-list"].flex-wrap {
+  height: auto;
+  min-height: var(--density-control-height);
+}
 [data-slot="textarea"] {
   padding-inline: var(--textarea-padding-x);
   padding-block: var(--textarea-padding-y);

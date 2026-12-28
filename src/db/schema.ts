@@ -1,5 +1,8 @@
+import { sql } from 'drizzle-orm';
 import {
+  bigint,
   boolean,
+  check,
   index,
   integer,
   jsonb,
@@ -249,7 +252,7 @@ export const musicTracks = pgTable(
     residency: text('residency').notNull().default('remote'),
     location: text('location'),
     format: text('format'),
-    sizeBytes: integer('size_bytes'),
+    sizeBytes: bigint('size_bytes', { mode: 'number' }),
     source: text('source').notNull().default('catalogue'),
     externalRefs: jsonb('external_refs').notNull().default([]),
     favourite: boolean('favourite').notNull().default(false),
@@ -285,6 +288,11 @@ export const musicTracks = pgTable(
     index('music_tracks_user_created_idx').on(table.userId, table.createdAt),
     index('music_tracks_user_title_idx').on(table.userId, table.title),
     index('music_tracks_user_artist_idx').on(table.userId, table.artist),
+    check(
+      'music_tracks_size_bytes_nonneg',
+      sql`${table.sizeBytes} is null or ${table.sizeBytes} >= 0`,
+    ),
+    check('music_tracks_rating_range', sql`${table.rating} between 0 and 5`),
   ],
 );
 export const musicPlaylists = pgTable(
@@ -606,7 +614,7 @@ export const videoLibraryItems = pgTable(
     season: integer('season'),
     episode: integer('episode'),
     durationSec: integer('duration_sec'),
-    sizeBytes: integer('size_bytes'),
+    sizeBytes: bigint('size_bytes', { mode: 'number' }),
     container: text('container'),
     videoCodec: text('video_codec'),
     width: integer('width'),
@@ -622,7 +630,14 @@ export const videoLibraryItems = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index('video_library_items_user_updated_idx').on(table.userId, table.updatedAt)],
+  (table) => [
+    index('video_library_items_user_updated_idx').on(table.userId, table.updatedAt),
+    check(
+      'video_library_items_size_bytes_nonneg',
+      sql`${table.sizeBytes} is null or ${table.sizeBytes} >= 0`,
+    ),
+    check('video_library_items_rating_range', sql`${table.rating} between 0 and 5`),
+  ],
 );
 export const videoPlaylists = pgTable(
   'video_playlists',
@@ -683,7 +698,10 @@ export const sshHosts = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index('ssh_hosts_user_idx').on(table.userId)],
+  (table) => [
+    index('ssh_hosts_user_idx').on(table.userId),
+    check('ssh_hosts_port_range', sql`${table.port} between 1 and 65535`),
+  ],
 );
 export type SshHost = typeof sshHosts.$inferSelect;
 

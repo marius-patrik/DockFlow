@@ -174,7 +174,7 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'chat.composerLayout': 'stacked',
   'chat.sendKey': 'enter',
   'chat.temperature': 0.7,
-  'document.defaultMode': 'source',
+  'document.defaultMode': 'wysiwyg',
   'document.autosave': true,
   'document.autosaveInterval': 2,
   'document.pdfDefaultZoom': 'fit-width',

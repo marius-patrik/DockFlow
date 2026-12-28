@@ -31,6 +31,11 @@ export function getDb(): NodePgDatabase<typeof schema> | null {
       statement_timeout: envInt('DATABASE_STATEMENT_TIMEOUT_MS', 30_000),
       idle_in_transaction_session_timeout: envInt('DATABASE_IDLE_TX_TIMEOUT_MS', 60_000),
     });
+    // Idle-client errors (DB restart, connection terminated) are emitted
+    // on the pool; unhandled they crash the API process.
+    pool.on('error', (error) => {
+      console.error('[db] pool idle client error:', error.message);
+    });
     database = drizzle(pool, { schema });
   }
   return database;

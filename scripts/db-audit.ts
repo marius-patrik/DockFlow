@@ -51,6 +51,10 @@ for (const file of files) {
         errors++;
       }
     }
+    if (/integer\('size_bytes'\)/.test(block)) {
+      console.error(`ERROR ${table}: size_bytes must be bigint (int4 overflows >2GiB)`);
+      errors++;
+    }
     if (!isAuth) {
       for (const m of block.matchAll(/timestamp\('(\w+)'\)/g)) {
         console.error(`ERROR ${table}.${m[1]}: timestamp without withTimezone`);

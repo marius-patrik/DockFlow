@@ -19,8 +19,21 @@ export function McpUiCommandHost() {
   useEffect(() => {
     if (!userId) return;
     let cancelled = false;
+    let failures = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const schedule = () => {
+      if (cancelled) return;
+      // Back off on failure (2s -> 30s cap) instead of hammering a
+      // struggling API/DB every 2s; success resets to the 2s cadence.
+      const delay = Math.min(2000 * 2 ** failures, 30_000);
+      timer = setTimeout(() => void poll(), delay);
+    };
     const poll = async () => {
-      if (running.current) return;
+      if (running.current || cancelled) return;
+      if (document.visibilityState === 'hidden') {
+        schedule();
+        return;
+      }
       running.current = true;
       try {
         const commands = await client.mcp.pendingUiCommands.query();
@@ -41,17 +54,19 @@ export function McpUiCommandHost() {
           }
           await client.mcp.ackUiCommand.mutate({ id: command.id, result });
         }
+        failures = 0;
       } catch {
-        // Offline / session expired: next poll retries.
+        // Offline / session expired / API 500: retry with backoff.
+        failures += 1;
       } finally {
         running.current = false;
+        schedule();
       }
     };
     void poll();
-    const timer = setInterval(() => void poll(), 2000);
     return () => {
       cancelled = true;
-      clearInterval(timer);
+      if (timer) clearTimeout(timer);
     };
   }, [client, userId]);
 

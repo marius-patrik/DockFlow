@@ -2,6 +2,7 @@ kind: layout
 label: Windows layout
 settings:
   appearance.sidebarPosition: left
+  appearance.sidebarCollapsed: true
   appearance.density: comfortable
   appearance.tabStyle: filled
   appearance.highlightStyle: bottom-line
@@ -19,18 +20,14 @@ settings:
   general.activityBarStartButton: true
   general.activityBarLabels: when-full
   general.pinnedHoverPreview: both
+  general.secondarySidebarEnabled: false
+  general.secondarySidebarToggleLocation: hidden
   appearance.windowMinimizeEffect: scale
   general.pinnedDockMinimizeIntoIcon: true
   general.shellLayout:
     version: 6
     regions:
       titlebar:
-        - instanceId: titlebar-sidebar-toggle
-          elementId: sidebar-toggle
-          flexGrow: 0
-          flexShrink: 1
-          flexBasis: auto
-          align: auto
         - instanceId: titlebar-menubar
           elementId: menubar
           flexGrow: 0
@@ -116,4 +113,5 @@ settings:
     hiddenRegions:
       - titlebar
       - statusbar
+      - sidebar
   appearance.material: mica
