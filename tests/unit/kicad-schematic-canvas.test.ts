@@ -85,9 +85,9 @@ describe('kicad schematic canvas (slice 42)', () => {
     const grid = visibleGrid(view, viewport, 1.27);
     expect(grid.stepMm).toBe(1.27);
     expect(grid.xs.length).toBeGreaterThan(100);
-    expect(grid.xs.every((line) => Math.abs(line.at / 1.27 - Math.round(line.at / 1.27)) < 1e-9)).toBe(
-      true,
-    );
+    expect(
+      grid.xs.every((line) => Math.abs(line.at / 1.27 - Math.round(line.at / 1.27)) < 1e-9),
+    ).toBe(true);
     expect(grid.xs.find((line) => line.at === 0)?.major).toBe(true);
     // Zoomed far out the step doubles instead of flooding.
     const far = visibleGrid({ x: 0, y: 0, scale: 0.5 }, viewport, 0.1);

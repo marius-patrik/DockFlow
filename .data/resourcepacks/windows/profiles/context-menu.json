@@ -30,10 +30,7 @@
             "primary",
             "target-groups"
           ],
-          "hidden": [
-            "file.open-in-music",
-            "file.add-to-music-library"
-          ],
+          "hidden": ["file.open-in-music", "file.add-to-music-library"],
           "order": [
             "file.open",
             "file.cut",
@@ -52,11 +49,7 @@
             "file.new-file": "New",
             "file.new-folder": "New"
           },
-          "sections": [
-            "target",
-            "clipboard",
-            "shell-element"
-          ]
+          "sections": ["target", "clipboard", "shell-element"]
         },
         "folder": {
           "hiddenSections": [
@@ -70,10 +63,7 @@
             "primary",
             "target-groups"
           ],
-          "hidden": [
-            "file.open-in-music",
-            "file.add-to-music-library"
-          ],
+          "hidden": ["file.open-in-music", "file.add-to-music-library"],
           "order": [
             "file.cut",
             "file.copy",
@@ -91,11 +81,7 @@
             "file.new-file": "New",
             "file.new-folder": "New"
           },
-          "sections": [
-            "target",
-            "clipboard",
-            "shell-element"
-          ]
+          "sections": ["target", "clipboard", "shell-element"]
         },
         "tab": {
           "hiddenSections": [
@@ -117,23 +103,14 @@
             "tab.reopen-closed",
             "tab.activate"
           ],
-          "hidden": [
-            "tab.float",
-            "tab.split-right",
-            "tab.split-below",
-            "tab.toggle-readonly"
-          ],
+          "hidden": ["tab.float", "tab.split-right", "tab.split-below", "tab.toggle-readonly"],
           "labels": {
             "tab.close": "Close tab",
             "tab.close-others": "Close other tabs",
             "tab.close-right": "Close tabs to the right",
             "tab.pin": "Pin tab"
           },
-          "sections": [
-            "target",
-            "clipboard",
-            "shell-element"
-          ]
+          "sections": ["target", "clipboard", "shell-element"]
         },
         "editor": {
           "hiddenSections": [
@@ -147,11 +124,7 @@
             "primary",
             "target-groups"
           ],
-          "sections": [
-            "provider-extras",
-            "clipboard",
-            "shell-element"
-          ]
+          "sections": ["provider-extras", "clipboard", "shell-element"]
         },
         "input": {
           "hiddenSections": [
@@ -165,11 +138,7 @@
             "primary",
             "target-groups"
           ],
-          "sections": [
-            "provider-extras",
-            "clipboard",
-            "shell-element"
-          ]
+          "sections": ["provider-extras", "clipboard", "shell-element"]
         },
         "link": {
           "hiddenSections": [
@@ -187,10 +156,7 @@
             "link.open": "Open link",
             "link.copy": "Copy link"
           },
-          "sections": [
-            "target",
-            "clipboard"
-          ]
+          "sections": ["target", "clipboard"]
         },
         "image": {
           "hiddenSections": [
@@ -208,10 +174,7 @@
             "image.open": "Open image",
             "image.copy-url": "Copy image"
           },
-          "sections": [
-            "target",
-            "clipboard"
-          ]
+          "sections": ["target", "clipboard"]
         },
         "chrome": {
           "hiddenSections": [
@@ -225,11 +188,7 @@
             "primary",
             "target-groups"
           ],
-          "sections": [
-            "edit-layout",
-            "clipboard",
-            "shell-element"
-          ]
+          "sections": ["edit-layout", "clipboard", "shell-element"]
         },
         "empty": {
           "hiddenSections": [
@@ -243,10 +202,7 @@
             "primary",
             "target-groups"
           ],
-          "sections": [
-            "clipboard",
-            "shell-element"
-          ]
+          "sections": ["clipboard", "shell-element"]
         }
       },
       "customActions": []

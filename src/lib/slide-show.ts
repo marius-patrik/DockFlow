@@ -1,8 +1,4 @@
-import {
-  type SlideDeck,
-  type SlideShowSettings,
-  slideShowSettingsSchema,
-} from './slide-model';
+import { type SlideDeck, type SlideShowSettings, slideShowSettingsSchema } from './slide-model';
 
 /** Slide Show engine (slice 18, §8): setup, custom shows, sequence,
  * navigation, rehearse timings, presenter model, pointer ink. */
@@ -68,7 +64,10 @@ export function copyCustomShow(deck: SlideDeck, name: string): SlideDeck {
   let copy = `${name} copy`;
   let n = 2;
   while (deck.customShows.some((c) => c.name === copy)) copy = `${name} copy ${n++}`;
-  return { ...deck, customShows: [...deck.customShows, { name: copy, slideIds: [...show.slideIds] }] };
+  return {
+    ...deck,
+    customShows: [...deck.customShows, { name: copy, slideIds: [...show.slideIds] }],
+  };
 }
 
 export function removeCustomShow(deck: SlideDeck, name: string): SlideDeck {
@@ -76,8 +75,19 @@ export function removeCustomShow(deck: SlideDeck, name: string): SlideDeck {
 }
 
 export type ShowNavAction =
-  | 'next' | 'previous' | 'first' | 'last' | 'black' | 'white'
-  | 'pause' | 'end' | 'pen' | 'arrow' | 'eraser' | 'hidePointer' | 'none';
+  | 'next'
+  | 'previous'
+  | 'first'
+  | 'last'
+  | 'black'
+  | 'white'
+  | 'pause'
+  | 'end'
+  | 'pen'
+  | 'arrow'
+  | 'eraser'
+  | 'hidePointer'
+  | 'none';
 
 /** Slideshow keyboard map (§8). Kiosk: only Esc ends, nav still works
  * via timings/clicks; keys other than Esc are ignored by caller. */
@@ -151,8 +161,7 @@ export function presenterModel(deck: SlideDeck, slideIndex: number) {
     total: sequence.length,
     nextIndex: nextIndex ?? null,
     notes: slide?.notes ?? '',
-    title:
-      slide?.shapes.find((sh) => sh.role === 'title')?.text ?? `Slide ${slideIndex + 1}`,
+    title: slide?.shapes.find((sh) => sh.role === 'title')?.text ?? `Slide ${slideIndex + 1}`,
     sequence,
   };
 }
