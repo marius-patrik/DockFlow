@@ -38,8 +38,8 @@ describe('window title element (STYLING-ENGINE §L)', () => {
     );
   });
 
-  test('title vars registered with stock defaults in index.css', () => {
-    const css = read('src/index.css');
+  test('title vars registered with stock defaults in generated CSS', () => {
+    const css = read('src/theme-defaults.generated.css') + read('src/index.css');
     const names = [
       '--window-title-align',
       '--window-title-font',

@@ -14,6 +14,7 @@ import { GlobalContextMenuHost } from '@/components/GlobalContextMenuHost';
 import { GroupHeaderActions, GroupHeaderLeftActions } from '@/components/GroupHeaderActions';
 import { McpUiCommandHost } from '@/components/McpUiCommandHost';
 import { MruSwitcher } from '@/components/MruSwitcher';
+import { NativeUpdateCheck } from '@/components/NativeUpdateCheck';
 import { FloatingOmnibar } from '@/components/Omnibar';
 import { PanelErrorBoundary } from '@/components/PanelStates';
 import { PinnedAppsHost } from '@/components/PinnedApps';
@@ -29,6 +30,7 @@ import { WindowOverview } from '@/components/WindowOverview';
 import { registerShellViewCommands, type ShellHelpSection } from '@/hooks/shell-view-commands';
 import { registerShellWindowCommands } from '@/hooks/shell-window-commands';
 import { useLayoutSync } from '@/hooks/use-layout-sync';
+import { useWhatsNewPrompt } from '@/hooks/use-whats-new-prompt';
 import { currentAccountEpoch, isCurrentAccount, setCurrentAccount } from '@/lib/account-epoch';
 import { useSession } from '@/lib/auth-client';
 import { installClipboardCapture, useClipboardManagerOpen } from '@/lib/clipboard';
@@ -168,6 +170,7 @@ function DockflowShell() {
   const notificationsDoNotDisturb =
     useSetting<boolean>('general.notificationsDoNotDisturb') === true;
   const toastDuration = useSetting<number>('appearance.toastDuration');
+  useWhatsNewPrompt();
   const mainCentered = centeredLayout || (zenMode && zenCenterLayout);
   const secondaryPanelEnabled = useSetting<boolean>('general.secondaryPanelEnabled');
   const secondarySidebarEnabled = useSetting<boolean>('general.secondarySidebarEnabled');
@@ -471,6 +474,7 @@ function DockflowShell() {
         section === 'tour' ||
         section === 'setup' ||
         section === 'whats-new' ||
+        section === 'docs' ||
         section === 'about' ||
         section === 'report'
       )
@@ -649,6 +653,7 @@ function DockflowShell() {
           />
         </Suspense>
       ) : null}
+      <NativeUpdateCheck />
       <ConfirmDialogHost />
       {/* Suppressed toasts still record into the notification centre. */}
       {(zenMode && zenSilentNotifications) || notificationsDoNotDisturb ? null : (

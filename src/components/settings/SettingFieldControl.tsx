@@ -26,6 +26,7 @@ import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import type { SettingField } from '@/lib/settings';
+import { FontFamilyControl } from './FontFamilyControl';
 import { NumberSettingControl } from './NumberSettingControl';
 
 // Code-split: the colour picker pulls react-colorful, only needed when a
@@ -124,6 +125,16 @@ export const SettingFieldControl = memo(function SettingFieldControl({
         </div>
         {field.description ? (
           <FieldDescription id={descriptionId}>{field.description}</FieldDescription>
+        ) : null}
+        {field.feedbackUrl ? (
+          <a
+            href={field.feedbackUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="text-xs text-primary underline-offset-4 hover:underline"
+          >
+            {t('settings.feedback', { defaultValue: 'Give feedback on this feature' })}
+          </a>
         ) : null}
       </FieldContent>
       {/* Switch column never shrinks or overflows: fixed 32px switch
@@ -299,6 +310,16 @@ function renderControl(
             onChange={onChange}
           />
         </Suspense>
+      );
+    case 'font':
+      return (
+        <FontFamilyControl
+          id={id}
+          value={value}
+          describedBy={a11y.describedBy}
+          invalid={a11y.invalid}
+          onChange={onChange}
+        />
       );
     case 'textarea':
       return (

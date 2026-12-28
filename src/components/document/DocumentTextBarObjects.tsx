@@ -1,5 +1,7 @@
 /** Extracted from DocumentTextBar (ratchet split); behaviour unchanged. */
 import type { Editor } from '@tiptap/react';
+import { useState } from 'react';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -21,6 +23,8 @@ import {
   WORDART_GALLERY,
   WORDART_TRANSFORMS,
 } from '@/lib/document/insert-text';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import type { DocumentTextTab } from './DocumentTextBar';
 
 interface DocumentTextBarObjectsProps {
@@ -103,6 +107,36 @@ export function DocumentTextBarObjects({
   dropCap,
   applyDropCap,
 }: DocumentTextBarObjectsProps) {
+  const [signSubmitted, setSignSubmitted] = useState(false);
+  const signLabel = t('document.signName', 'Type name to sign');
+  const signErrors = signSubmitted
+    ? validateRequiredText(
+        [{ fieldId: 'document-sign-name', label: signLabel, value: signName }],
+        t('formFieldRequired'),
+      )
+    : [];
+  const signError = signErrors[0]?.message;
+  const submitSign = () => {
+    if (object?.kind !== 'signature') return;
+    setSignSubmitted(true);
+    const errors = validateRequiredText(
+      [{ fieldId: 'document-sign-name', label: signLabel, value: signName }],
+      t('formFieldRequired'),
+    );
+    const first = firstFormErrorFieldId(errors);
+    if (first) {
+      focusFormField(first);
+      return;
+    }
+    setSignSubmitted(false);
+    editor
+      .chain()
+      .focus()
+      .updateAttributes('documentTextBox', {
+        object: signSignatureLine(object, signName),
+      })
+      .run();
+  };
   return (
     <>
       {tab === 'wordart' ? (
@@ -320,29 +354,39 @@ export function DocumentTextBarObjects({
                 object.allowComments,
                 (v) => patch({ allowComments: v }),
               )}
-              <Input
-                aria-label={t('document.signName', 'Type name to sign')}
-                placeholder={t('document.signName', 'Type name to sign')}
-                className="h-7 w-44 text-xs"
-                value={signName}
-                onChange={(e) => setSignName(e.target.value)}
-              />
-              <Button
-                size="sm"
-                className="h-7 text-xs"
-                disabled={!signName.trim()}
-                onClick={() =>
-                  editor
-                    .chain()
-                    .focus()
-                    .updateAttributes('documentTextBox', {
-                      object: signSignatureLine(object, signName),
-                    })
-                    .run()
-                }
-              >
+              <span className="flex items-center gap-1.5">
+                <label
+                  htmlFor="document-sign-name"
+                  className="text-xs whitespace-nowrap text-muted-foreground"
+                >
+                  {signLabel}
+                  <RequiredMark />
+                </label>
+                <Input
+                  id="document-sign-name"
+                  aria-required
+                  aria-invalid={signError ? true : undefined}
+                  aria-describedby={signError ? 'document-sign-name-error' : undefined}
+                  placeholder={signLabel}
+                  className="h-7 w-44 text-xs"
+                  value={signName}
+                  onChange={(e) => setSignName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') submitSign();
+                  }}
+                />
+              </span>
+              <Button size="sm" className="h-7 text-xs" onClick={submitSign}>
                 {t('document.sign', 'Sign')}
               </Button>
+              {signError ? (
+                <span className="grid w-full gap-1">
+                  <FormErrorSummary errors={signErrors} />
+                  <span id="document-sign-name-error" className="text-xs text-destructive">
+                    {signError}
+                  </span>
+                </span>
+              ) : null}
               {object.signedAt ? (
                 <span className="text-xs text-muted-foreground">
                   {t('document.signedOn', 'Signed {{date}}', {

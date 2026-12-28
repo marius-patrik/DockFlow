@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import {
@@ -33,6 +35,8 @@ import {
 import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';
 import type { DocumentStyle } from '@/lib/document/styles';
 import type { tiptapStatistics } from '@/lib/document/templates';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { bytesToBase64 } from '@/lib/pdf';
 import type { PDFDocumentProxy } from '@/lib/pdf-engine';
 import type { useTRPCClient } from '@/lib/trpc';
@@ -101,25 +105,121 @@ export function DocumentWorkspaceDialogs({
   statistics,
   applyPageSetup,
 }: DocumentWorkspaceDialogsProps) {
+  const [saveAsSubmitted, setSaveAsSubmitted] = useState(false);
+  const saveAsLabel = t('document.workspacePath', 'Workspace path');
+  const saveAsErrorMessage = isDocumentPath(saveAsPath.trim())
+    ? null
+    : saveAsPath.trim()
+      ? t('document.saveAsPathInvalid', {
+          defaultValue:
+            'Enter a workspace path ending in .md, .typ, .tex, .docx, .odt, .html, .txt or .pdf.',
+        })
+      : t('formFieldRequired');
+  const saveAsErrors = saveAsSubmitted
+    ? collectFormErrors([
+        { fieldId: 'document-save-as', label: saveAsLabel, message: saveAsErrorMessage },
+      ])
+    : [];
+  const saveAsError = saveAsErrors[0]?.message;
+  const submitSaveAs = () => {
+    const errors = collectFormErrors([
+      { fieldId: 'document-save-as', label: saveAsLabel, message: saveAsErrorMessage },
+    ]);
+    if (errors.length > 0) {
+      setSaveAsSubmitted(true);
+      const first = firstFormErrorFieldId(errors);
+      if (first) focusFormField(first);
+      return;
+    }
+    setSaveAsSubmitted(false);
+    const path = saveAsPath.trim();
+    setSaveAsOpen(false);
+    void (async () => {
+      try {
+        const targetExt = documentExtension(path);
+        if (targetExt === 'pdf') {
+          await client.document.writeFile.mutate({
+            path,
+            dataBase64: bytesToBase64(await compileCurrentToPdf()),
+          });
+        } else {
+          const format = pandocFormatForExtension(targetExt);
+          const current = stateRef.current;
+          const from: PandocInputFormat =
+            current.mode === 'wysiwyg' ? 'html' : current.mode === 'pdf' ? 'typst' : current.mode;
+          const input =
+            current.mode === 'wysiwyg'
+              ? currentHtml()
+              : current.mode === 'pdf'
+                ? (
+                    await client.document.typst.serialize.mutate({
+                      doc: await extractToDoc(),
+                    })
+                  ).source
+                : current.sources[current.mode as SourceMode];
+          if (!format || from === format) {
+            await client.document.writeFile.mutate({ path, text: input });
+          } else {
+            const result = await pandoc(from, format, input, false, format === 'html');
+            await client.document.writeFile.mutate({
+              path,
+              ...(result.dataBase64
+                ? { dataBase64: result.dataBase64 }
+                : { text: result.text ?? '' }),
+            });
+          }
+        }
+        toast.add({ title: t('document.saved', 'Saved'), description: path });
+        if (onOpenSource) onOpenSource({ kind: 'path', path });
+        else {
+          window.dispatchEvent(new CustomEvent(OPEN_DOCUMENT_EVENT, { detail: { path } }));
+        }
+      } catch (error) {
+        toast.add({
+          title: t('document.saveFailed', 'Save failed'),
+          description: error instanceof Error ? error.message : String(error),
+        });
+      }
+    })();
+  };
   return (
     <>
-      <Dialog open={saveAsOpen} onOpenChange={setSaveAsOpen}>
+      <Dialog
+        open={saveAsOpen}
+        onOpenChange={(open) => {
+          if (!open) setSaveAsSubmitted(false);
+          setSaveAsOpen(open);
+        }}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{t('document.saveAs', 'Save as…')}</DialogTitle>
           </DialogHeader>
           <div className="grid gap-1.5">
+            <FormErrorSummary errors={saveAsErrors} />
             <Label htmlFor="document-save-as">
-              {t('document.workspacePath', 'Workspace path')}
+              {saveAsLabel}
+              <RequiredMark />
             </Label>
             <Input
               id="document-save-as"
+              aria-required
+              aria-invalid={saveAsError ? true : undefined}
+              aria-describedby={saveAsError ? 'document-save-as-error' : 'document-save-as-hint'}
               value={saveAsPath}
               autoFocus
               placeholder="documents/report.md"
               onChange={(event) => setSaveAsPath(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') submitSaveAs();
+              }}
             />
-            <p className="text-xs text-muted-foreground">
+            {saveAsError ? (
+              <p id="document-save-as-error" className="text-xs text-destructive">
+                {saveAsError}
+              </p>
+            ) : null}
+            <p id="document-save-as-hint" className="text-xs text-muted-foreground">
               {t(
                 'document.saveAsHint',
                 'Extension decides the format: .md, .typ, .tex, .docx, .odt, .html, .txt, .pdf.',
@@ -130,68 +230,7 @@ export function DocumentWorkspaceDialogs({
             <Button variant="ghost" onClick={() => setSaveAsOpen(false)}>
               {t('document.cancel', 'Cancel')}
             </Button>
-            <Button
-              disabled={!isDocumentPath(saveAsPath.trim())}
-              onClick={() => {
-                const path = saveAsPath.trim();
-                setSaveAsOpen(false);
-                void (async () => {
-                  try {
-                    const targetExt = documentExtension(path);
-                    if (targetExt === 'pdf') {
-                      await client.document.writeFile.mutate({
-                        path,
-                        dataBase64: bytesToBase64(await compileCurrentToPdf()),
-                      });
-                    } else {
-                      const format = pandocFormatForExtension(targetExt);
-                      const current = stateRef.current;
-                      const from: PandocInputFormat =
-                        current.mode === 'wysiwyg'
-                          ? 'html'
-                          : current.mode === 'pdf'
-                            ? 'typst'
-                            : current.mode;
-                      const input =
-                        current.mode === 'wysiwyg'
-                          ? currentHtml()
-                          : current.mode === 'pdf'
-                            ? (
-                                await client.document.typst.serialize.mutate({
-                                  doc: await extractToDoc(),
-                                })
-                              ).source
-                            : current.sources[current.mode as SourceMode];
-                      if (!format || from === format) {
-                        await client.document.writeFile.mutate({ path, text: input });
-                      } else {
-                        const result = await pandoc(from, format, input, false, format === 'html');
-                        await client.document.writeFile.mutate({
-                          path,
-                          ...(result.dataBase64
-                            ? { dataBase64: result.dataBase64 }
-                            : { text: result.text ?? '' }),
-                        });
-                      }
-                    }
-                    toast.add({ title: t('document.saved', 'Saved'), description: path });
-                    if (onOpenSource) onOpenSource({ kind: 'path', path });
-                    else {
-                      window.dispatchEvent(
-                        new CustomEvent(OPEN_DOCUMENT_EVENT, { detail: { path } }),
-                      );
-                    }
-                  } catch (error) {
-                    toast.add({
-                      title: t('document.saveFailed', 'Save failed'),
-                      description: error instanceof Error ? error.message : String(error),
-                    });
-                  }
-                })();
-              }}
-            >
-              {t('document.save', 'Save')}
-            </Button>
+            <Button onClick={submitSaveAs}>{t('document.save', 'Save')}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

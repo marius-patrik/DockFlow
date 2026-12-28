@@ -2,6 +2,7 @@ import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { hexToLinear, linearToHex } from '@/lib/blender/materials';
@@ -152,19 +153,18 @@ export function NodeGroupProperties({ document, material, selectedNode, onGroupO
       </div>
       <div className="flex items-center gap-1">
         {socket.type === 'float' && (
-          <input
+          <NumericInput
             aria-label={`${socket.name} default`}
-            type="number"
             step={0.05}
             className={selectClass}
             value={typeof socket.default === 'number' ? socket.default : 0}
-            onChange={(e) =>
+            onChange={(defaultValue) =>
               onGroupOperator('interface', {
                 groupId: group?.id,
                 side,
                 action: 'update',
                 socket: socket.name,
-                defaultValue: Number(e.target.value) || 0,
+                defaultValue,
               })
             }
           />

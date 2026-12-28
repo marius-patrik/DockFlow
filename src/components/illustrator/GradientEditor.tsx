@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   addFreeformLine,
   addFreeformPoint,
@@ -42,19 +42,15 @@ function Num({
   return (
     <label htmlFor={id} className="flex items-center gap-1 text-xs text-muted-foreground">
       {label}
-      <Input
+      <NumericInput
         id={id}
-        type="number"
         className="h-7 w-16 px-1 text-xs"
-        value={Math.round(value * 100) / 100}
+        value={value}
         min={min}
         max={max}
         step={step}
         aria-label={label}
-        onChange={(e) => {
-          const next = Number.parseFloat(e.target.value);
-          if (Number.isFinite(next)) onChange(next);
-        }}
+        onChange={onChange}
       />
     </label>
   );

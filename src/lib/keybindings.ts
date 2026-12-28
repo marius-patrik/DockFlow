@@ -2,6 +2,7 @@ import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { getContextKeys } from './keybinding-when/context-keys';
 import { whenClauseMatches } from './keybinding-when/evaluate-when-clause';
 import { whenClausesAreDisjoint } from './keybinding-when/when-clauses-are-disjoint';
+import type { CommandArgument } from './palette/command-argument';
 
 /**
  * Central keybinding registry.
@@ -26,7 +27,9 @@ export interface KeyCommand {
   label: string;
   category: string;
   defaultBinding: string;
-  handler?: (() => void) | undefined;
+  handler?: ((argument?: string) => void) | undefined;
+  /** One value the palette collects inline before running (UX §2). */
+  argument?: CommandArgument | undefined;
   /** Allow firing while typing in inputs/Monaco (default: only mod combos). */
   allowInInput?: boolean | undefined;
   /** Set on alias entries: the canonical command id this entry runs. */
@@ -112,7 +115,7 @@ export function useKeyCommand(command: KeyCommand) {
   handlerRef.current = command.handler;
   const whenRef = useRef(command.when);
   whenRef.current = command.when;
-  const { id, label, category, defaultBinding, allowInInput, whenClause } = command;
+  const { id, label, category, defaultBinding, allowInInput, whenClause, argument } = command;
   useEffect(
     () =>
       registerCommand({
@@ -122,10 +125,11 @@ export function useKeyCommand(command: KeyCommand) {
         defaultBinding,
         allowInInput,
         whenClause,
+        argument,
         when: () => whenRef.current?.() ?? true,
-        handler: () => handlerRef.current?.(),
+        handler: (value) => handlerRef.current?.(value),
       }),
-    [id, label, category, defaultBinding, allowInInput, whenClause],
+    [id, label, category, defaultBinding, allowInInput, whenClause, argument],
   );
 }
 
@@ -419,10 +423,10 @@ export function handleBinding(binding: string, typing = false): boolean {
 }
 
 /** Run a registered command by id (custom context-menu actions). */
-export function runCommandById(commandId: string): boolean {
+export function runCommandById(commandId: string, argument?: string): boolean {
   const command = commands.get(resolveCommandId(commandId));
   if (!command?.handler) return false;
-  command.handler();
+  command.handler(argument?.trim() ? argument.trim() : undefined);
   return true;
 }
 
