@@ -33,7 +33,9 @@ function animatedIconSubsetPath(): string {
   const pkg = readFileSync(path.join(root, 'node_modules/lucide-animated/dist/index.js'), 'utf8');
   const exportBlock = pkg.slice(pkg.lastIndexOf('\nexport {'));
   const varForExport = new Map<string, string>();
-  for (const match of exportBlock.matchAll(/^\s*([A-Za-z0-9]+)(?:\s+as\s+([A-Za-z0-9]+))?,?$/gm)) {
+  for (const match of exportBlock.matchAll(
+    /^\s*([A-Za-z0-9_]+)(?:\s+as\s+([A-Za-z0-9_]+))?,?$/gm,
+  )) {
     if (match[1]) varForExport.set(match[2] ?? match[1], match[1]);
   }
   const starts = [...pkg.matchAll(/^\/\/ src\/icons\/[A-Za-z0-9]+\.tsx$/gm)];
