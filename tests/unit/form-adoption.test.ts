@@ -360,3 +360,4 @@ describe('UX phase 53 form-error adoption wave 11 wiring', () => {
     expect(source).not.toContain('disabled={!variableName.trim()');
   });
 });
+const read = (path: string) => Bun.file(new URL(`../../${path}`, import.meta.url)).text();

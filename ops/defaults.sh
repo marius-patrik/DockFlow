@@ -19,6 +19,9 @@ DOCKFLOW_BUN_BIN=${DOCKFLOW_BUN_BIN:-/opt/hatch-image/bin/bun}
 DOCKFLOW_PATH=${DOCKFLOW_PATH:-/opt/hatch-image/bin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin}
 DOCKFLOW_SYSTEMD_DIR=${DOCKFLOW_SYSTEMD_DIR:-/etc/systemd/system}
 DOCKFLOW_SYSTEMCTL_BIN=${DOCKFLOW_SYSTEMCTL_BIN:-systemctl}
+# Dedicated worktree (pinned to origin/dev) the branch-hygiene timer
+# runs from; ensure-stack.sh bootstraps it if missing.
+DOCKFLOW_BRANCH_HYGIENE_RUNNER=${DOCKFLOW_BRANCH_HYGIENE_RUNNER:-$DOCKFLOW_HOME/workspace/projects/dockflow-wt/branch-hygiene-runner}
 # Env file the LiteLLM unit loads (default: $DOCKFLOW_PROJECT_DIR/.env,
 # filled in by ensure-stack.sh once the project dir is known).
 # DOCKFLOW_ENV_FILE=

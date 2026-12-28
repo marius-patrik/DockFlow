@@ -135,4 +135,3 @@ if (failures) {
 console.log('monaco theme smoke: all ok');
 const color = JSON.parse(
   readFileSync(`.data/resourcepacks/${profile}/themes/${profile}.json`, 'utf8'),
-);
