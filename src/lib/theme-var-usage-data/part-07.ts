@@ -419,73 +419,73 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       "count": 1
     }
   ],
-  "--window-overview-background": [
-    {
-      "area": "components",
-      "count": 2
-    }
-  ],
-  "--window-overview-minimap-background": [
-    {
-      "area": "components",
-      "count": 1
-    }
-  ],
-  "--window-overview-minimap-border": [
-    {
-      "area": "components",
-      "count": 1
-    }
-  ],
-  "--window-overview-minimap-floating": [
-    {
-      "area": "components",
-      "count": 1
-    }
-  ],
-  "--window-overview-minimap-window": [
-    {
-      "area": "components",
-      "count": 1
-    }
-  ],
-  "--window-resize-zone": [
-    {
-      "area": "components",
-      "count": 20
-    }
-  ],
-  "--window-snap-background": [
-    {
-      "area": "components",
-      "count": 2
-    }
-  ],
-  "--window-snap-border": [
-    {
-      "area": "components",
-      "count": 3
-    }
-  ],
-  "--window-snap-radius": [
-    {
-      "area": "components",
-      "count": 2
-    }
-  ],
-  "--window-title-align": [
+  "--window-control-active-scale": [
     {
       "area": "index.css",
       "count": 1
     }
   ],
-  "--window-title-color": [
+  "--window-control-button-background": [
     {
       "area": "index.css",
       "count": 1
     }
   ],
-  "--window-title-font": [
+  "--window-control-button-height": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--window-control-button-hover-background": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--window-control-button-margin-inline": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--window-control-button-radius": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--window-control-button-width": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--window-control-close": [
+    {
+      "area": "index.css",
+      "count": 2
+    }
+  ],
+  "--window-control-close-hover-background": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--window-control-close-hover-foreground": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--window-control-cluster-align-self": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--window-control-cluster-gap": [
     {
       "area": "index.css",
       "count": 1
