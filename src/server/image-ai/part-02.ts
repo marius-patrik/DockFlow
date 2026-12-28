@@ -1,6 +1,7 @@
 /** Part 2 of 3 — split from ../image-ai.ts; entry re-exports all parts. */
 import { createHash } from 'node:crypto';
 import sharp from 'sharp';
+import type { GenerativeParams, ProvenanceRecord } from '@/server/image-ai-types';
 import { compositeRaw, type ImageDocument, type ImageLayer, selectionMask } from '../image-core';
 import type { NeuralFilterId } from './part-01';
 import {

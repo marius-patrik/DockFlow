@@ -306,7 +306,20 @@ export function wirePageSetup(setup: DocumentPageSetup): PageSetup {
     setup.paper === 'a3'
       ? setup.paper
       : 'a4';
-  return { ...rest, paper };
+  const design = rest.design
+    ? {
+        ...rest.design,
+        pageBorder: {
+          ...rest.design.pageBorder,
+          art: (['stars', 'diamonds', 'leaves', 'hearts', 'waves', 'checks'] as const).includes(
+            rest.design.pageBorder.art as 'stars',
+          )
+            ? (rest.design.pageBorder.art as 'stars')
+            : ('stars' as const),
+        },
+      }
+    : rest.design;
+  return { ...rest, paper, design };
 }
 
 export interface DocumentComment {

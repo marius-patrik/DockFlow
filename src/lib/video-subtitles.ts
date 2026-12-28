@@ -8,6 +8,7 @@
  * src/server/video-subtitles.ts; rendering in the Video panel.
  */
 
+export type { Cue } from './video-more';
 export type {
   SubtitlePreferences,
   SubtitleStyle,

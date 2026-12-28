@@ -33,6 +33,7 @@ import {
   toggleJunction,
   toggleNoConnect,
 } from '@/lib/kicad/schematic-wiring';
+import type { KicadPanelState } from '@/panels/use-kicad-panel-state';
 
 export function KicadSchematicSection({ state }: { state: KicadPanelState }) {
   const {

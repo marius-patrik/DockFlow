@@ -3279,7 +3279,7 @@ check(
     'component origin planes independent',
     componentOriginPlanes(
       {
-        ...bodiesDesign,
+        ...(bodiesDesign as object),
         componentDefinitions: [
           {
             id: 'def-a',

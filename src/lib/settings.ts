@@ -29,17 +29,12 @@ import {
 
 export {
   defaultValues,
-  type HighlightStyle,
   loadLocalSettings,
   mergeWithDefaults,
   type SettingField,
-  type SettingFieldType,
-  type SettingOption,
   type SettingSection,
   type SettingsValues,
-  type StoredSettings,
   saveLocalSettings,
-  type TabStyle,
 } from '@/lib/settings-values';
 
 import { setNotificationPreferences } from '@/lib/notification-preferences/notification-gate';

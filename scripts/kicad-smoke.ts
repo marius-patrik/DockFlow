@@ -1779,7 +1779,7 @@ const props37 = fp37
     })
   : null;
 const group37 = fp37
-  ? placement37.createGroup(props37.board, 'Smoke', [
+  ? placement37.createGroup(props37!.board, 'Smoke', [
       fp37.uuid,
       ...board.tracks.slice(0, 1).map((t) => t.uuid),
     ])
@@ -1903,7 +1903,7 @@ check(
 // Slice 40: board navigation (filter/find/measure/inspect) + MCP.
 const nav40 = await import('../src/lib/kicad/board-navigation');
 const board40 = await import('../src/lib/kicad/board');
-const b40 = {
+const b40: ReturnType<typeof board40.emptyBoard> = {
   ...board40.emptyBoard(),
   nets: [{ id: 1, name: 'VBUS' }],
   footprints: [
@@ -2090,7 +2090,7 @@ check(
 // snap/optimize, mid-route via, net highlight, skew tuning) + MCP.
 const routing42 = await import('../src/lib/kicad/routing');
 const setup42 = await import('../src/lib/kicad/board-setup');
-const board42 = {
+const board42: ReturnType<typeof board40.emptyBoard> = {
   ...board40.emptyBoard(),
   nets: [
     { id: 1, name: 'SIG' },
