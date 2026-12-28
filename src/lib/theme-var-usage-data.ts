@@ -3239,3 +3239,26 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   '--setup-shadow': [
   '--setup-title-size': [
   '--setup-width': [
+      count: 26,
+      count: 29,
+      count: 24,
+  '--tooltip-arrow-size': [
+  '--tooltip-background': [
+  '--tooltip-border': [
+  '--tooltip-border-width': [
+  '--tooltip-font-weight': [
+  '--tooltip-foreground': [
+  '--tooltip-gap': [
+  '--tooltip-kbd-background': [
+  '--tooltip-kbd-border': [
+  '--tooltip-kbd-font-size': [
+  '--tooltip-kbd-padding-x': [
+  '--tooltip-kbd-padding-y': [
+  '--tooltip-kbd-radius': [
+  '--tooltip-line-height': [
+  '--tooltip-max-width': [
+  '--window-control-active-scale': [
+  '--window-control-cluster-padding-inline': [
+  '--window-control-disc-active-filter': [
+  '--window-control-disc-shadow': [
+  '--window-control-focus-ring': [

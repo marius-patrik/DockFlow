@@ -30,7 +30,8 @@
     "dead-code": "bun run scripts/dead-code.ts",
     "cleanup:branches": "bun run scripts/cleanup-branches.ts",
     "version:print": "bun scripts/app-version.ts",
-    "version:stamp": "bun scripts/app-version.ts --write"
+    "version:stamp": "bun scripts/app-version.ts --write",
+    "github:sync": "bun run scripts/github-sync-branches.ts"
   },
   "type": "module",
   "version": "0.1.2235",
@@ -39,6 +40,7 @@
     "@ai-sdk/openai-compatible": "^3.0.112",
     "@ai-sdk/react": "^4.0.217",
     "@base-ui/react": "^1.10.0",
+    "@better-auth/passkey": "1.7.32",
     "@dagrejs/dagre": "^3.1.5",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",

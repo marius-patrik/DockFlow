@@ -1,6 +1,8 @@
 import { sign } from 'node:crypto';
+import { passkey } from '@better-auth/passkey';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import { twoFactor } from 'better-auth/plugins';
 import { count } from 'drizzle-orm';
 import { getDb } from '../db';
 import * as authSchema from '../db/auth-schema';
@@ -56,6 +58,14 @@ const googleConfigured = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOO
 const appleSecret = appleClientSecret();
 const appleConfigured = Boolean(process.env.APPLE_CLIENT_ID && appleSecret);
 
+// Passkeys bind to one RP ID (registrable domain); env-configured and
+// off until both are set, never hardcoded (docs/plans/passkeys.md D2).
+const passkeyRpId = process.env.PASSKEY_RP_ID?.trim();
+const passkeyOrigins = process.env.PASSKEY_ORIGIN?.split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+export const passkeyConfigured = Boolean(passkeyRpId && passkeyOrigins?.length);
+
 export const configuredProviders = {
   github: githubConfigured,
   google: googleConfigured,
@@ -73,6 +83,36 @@ export const auth = betterAuth({
   }),
   emailAndPassword: {
     enabled: true,
+    minPasswordLength: 8,
+  },
+  // TOTP + backup codes (docs/plans/login-2fa.md). Email OTP stays
+  // off: no mail sender is configured, so it would fake a channel.
+  plugins: [
+    twoFactor({ issuer: 'Dockflow' }),
+    ...(passkeyConfigured
+      ? [
+          passkey({
+            rpID: passkeyRpId as string,
+            rpName: 'Dockflow',
+            origin: passkeyOrigins as string[],
+            registration: { requireSession: true },
+          }),
+        ]
+      : []),
+  ],
+  rateLimit: {
+    enabled: true,
+    window: 60,
+    max: 30,
+    customRules: {
+      '/sign-in/email': { window: 60, max: 10 },
+      '/sign-up/email': { window: 60, max: 10 },
+      '/two-factor/verify-totp': { window: 60, max: 10 },
+      '/two-factor/verify-backup-code': { window: 60, max: 10 },
+      '/passkey/verify-authentication': { window: 60, max: 10 },
+      '/passkey/verify-registration': { window: 60, max: 10 },
+      '/passkey/generate-authenticate-options': { window: 60, max: 20 },
+    },
   },
   databaseHooks: {
     user: {

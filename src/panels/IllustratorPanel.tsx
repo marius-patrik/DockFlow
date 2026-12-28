@@ -1985,7 +1985,7 @@ export function IllustratorPanel() {
             }),
           };
         }
-        const frozen = drag.shapeSpec.frozenBounds;
+        const frozen = drag.shapeSpec.frozenBounds ?? dragShapeBounds(drag.start, point, {});
         drag.shapeSpec = {
           ...drag.shapeSpec,
           starInnerRatio: starCreationRatio(drag.shapeSpec.sides ?? 5, {
@@ -3462,7 +3462,7 @@ export function IllustratorPanel() {
                     strokePreviewState.samples,
                   ).outlines.map((outline, i) => (
                     <polygon
-                      key={`stroke-preview-${outline.anchors[0]?.x ?? 0}-${outline.anchors[0]?.y ?? 0}-${outline.anchors.length}`}
+                      key={`stroke-preview-${outline.anchors[0]?.point.x ?? 0}-${outline.anchors[0]?.point.y ?? 0}-${outline.anchors.length}`}
                       points={outline.anchors
                         .map(
                           (a) =>
@@ -4436,7 +4436,7 @@ export function IllustratorPanel() {
                       dx: edit.dx,
                       dy: edit.dy,
                       scale: edit.scale,
-                      fill: edit.recolour ? solidPaint(paintOptions.fillColor) : undefined,
+                      ...(edit.recolour ? { fill: solidPaint(paintOptions.fillColor) } : {}),
                     })
                     .then((result) => {
                       commit(result.document as VectorDocument);

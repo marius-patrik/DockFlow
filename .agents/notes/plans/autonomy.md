@@ -48,7 +48,7 @@ main stays green — that is what makes max parallel survivable.)
 | Golden eval runner (validate/aggregate/regression/append) | `scripts/golden-eval.ts`, `docs/eval/runs.md` |
 | Visual regression, reviewed baselines only | `scripts/visual-regression.ts`, `tests/visual/` |
 | Import boundaries (client/server/db/lib zones, in verify) | `scripts/import-boundaries.ts`, `import-boundaries-baseline.json` |
-| Nested per-area AGENTS.md (minimal, root-pointer, line-capped by unit test) | `src/{server,components,lib,panels}/AGENTS.md`, `scripts/`, `tests/`, `profiles/` |
+| Nested per-area AGENTS.md (minimal, root-pointer, line-capped by unit test) | `src/{server,components,lib,panels}/AGENTS.md`, `scripts/`, `tests/`, `.data/resourcepacks/` |
 | Secret scan (tracked in verify; `--history` pre-push sweep, redacted findings) | `scripts/secret-scan.ts`, `secret-scan-baseline.json` |
 | Hotspot rank (churn × complexity × coverage gap for debt slots) | `scripts/hotspot-rank.ts` |
 | Flaky-test quarantine (skips only via owner+reason+expiry registry, in verify) | `scripts/flaky-quarantine.ts`, `flaky-quarantine.json` |
@@ -249,6 +249,18 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    chunk 103 diagnostics addressed (CSS side-effect artefacts
    excluded). Baseline stays 347 until a quiet-tree full
    measurement shrinks it — never raised.
+   Slice 9 2026-12-27 (stacked on slice 8): chunk measurement with
+   `tsc --singleThreaded --checkers 1` (full-tree and panels/tests
+   chunks OOM-killed under parallel load). Scripts chunk 12 -> 0
+   diagnostics: shell-layout v8 migration check, illustrator
+   shapeSvgElement null, image runImageScript/runPlugin imported
+   from image-scripting (their owning module), kicad zone-report
+   optional chaining, music smart-playlist fixture completed to
+   LibraryTrackLike, webhook received snapshot through its declared
+   type (closure assignment invisible to control-flow analysis),
+   catalogue explicitness fixtures. tests/acceptance chunk 0.
+   Baseline stays 347 until a quiet-tree full measurement shrinks
+   it — never raised.
    Remaining baselines 2026-12-27: exactOptionalPropertyTypes 347,
    noUncheckedIndexedAccess 13,286.
 4. **Type-aware lint + import boundaries** — boundaries DONE

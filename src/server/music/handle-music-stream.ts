@@ -60,7 +60,7 @@ export async function handleMusicStream(request: Request): Promise<Response | nu
             : (track.location.split('.').pop() ?? 'audio')
         }`.replace(/[\\/:*?"<>|]/g, '_')
       : null;
-  const disposition = downloadName
+  const disposition: Record<string, string> = downloadName
     ? { 'content-disposition': `attachment; filename*=UTF-8''${encodeURIComponent(downloadName)}` }
     : {};
   if (!(await file.exists())) return Response.json({ error: 'missing' }, { status: 404 });

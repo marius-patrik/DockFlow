@@ -150,8 +150,15 @@ function auditProfile(
     if (bg[3] < 1 && bgVar !== '--background') {
       const surfaceRaw = vars.get('--background');
       const surface = surfaceRaw ? parseColor(surfaceRaw, vars) : null;
-      if (surface)
-        bg = bg.map((v, i) => (i < 3 ? v * bg?.[3] + surface[i] * (1 - bg?.[3]) : 1)) as Rgba;
+      if (surface) {
+        const alpha = bg[3];
+        bg = [
+          bg[0] * alpha + surface[0] * (1 - alpha),
+          bg[1] * alpha + surface[1] * (1 - alpha),
+          bg[2] * alpha + surface[2] * (1 - alpha),
+          1,
+        ];
+      }
     }
     const r = ratio(fg, bg);
     if (r < threshold)
@@ -248,3 +255,26 @@ if (fresh.length) {
   process.exit(1);
 }
 console.log(`contrast-audit: ok (${all.length} pinned, 0 new)`);
+ * pinned in contrast-baseline.json (only shrinks); new failures fail
+    const base = fgVar === '--foreground' ? '--background' : fgVar.slice(0, -'-foreground'.length);
+const packsDir = path.join(root, '.data', 'resourcepacks');
+for (const name of readdirSync(packsDir).sort()) {
+  const file = path.join(packsDir, name, 'themes', `${name}.json`);
+  const doc = JSON.parse(readFileSync(file, 'utf8'));
+const baselinePath = path.join(root, 'scripts/contrast-baseline.json');
+    `${JSON.stringify(
+      all.map(({ key, ratio, threshold }) => ({ key, ratio, threshold })),
+      null,
+      2,
+    )}\n`,
+  ? JSON.parse(readFileSync(baselinePath, 'utf8'))
+  const file = path.join(profilesDir, name, 'color.json');
+  // Shrink-only: keep baseline keys that still fail, with current ratios.
+  // Alias failures (same colours as a pinned pair) are not added, so
+  // writing the baseline can never grow it.
+  const pinnedKeys = new Set(baseline.map((f) => f.key));
+  const kept = all.filter((f) => pinnedKeys.has(f.key));
+      kept.map(({ key, ratio, threshold }) => ({ key, ratio, threshold })),
+    `contrast-audit: baseline written (${kept.length} pinned failures, was ${baseline.length})`,
+const aliasCount = all.filter((f) => !pinned.has(f.key)).length;
+console.log(`contrast-audit: ok (${all.length - aliasCount} pinned, ${aliasCount} alias, 0 new)`);
