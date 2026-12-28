@@ -796,6 +796,15 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   category, bursts coalesce with error override — unit tests 7/7.)
 - [ ] **P2** Seasonal/profile Easter eggs that never impede work;
   confetti only for genuine milestones, reduced-motion safe.
+  (Confetti half done: `celebrateMilestone` is the only firing site,
+  behind the once-only milestone claim; deterministic seeded burst in
+  theme tokens, pointer-events-none self-removing overlay, skipped
+  entirely at reduced/off motion — unit tests in panel-states.
+  Seasonal half done: `resolveSeasonalEgg` (lib/delight) resolves
+  new-year/equinox/midsummer/halloween/solstice local-calendar days
+  to one static muted line on the empty workspace, EN/CS/SK, no
+  animation — reduced-motion safe by construction, unit tests 3/3.
+  Remaining: profile-specific eggs, headless screenshot.)
 - [x] **P2** Cursor affordances: resize/grab/text/not-allowed correct on
   every surface; custom cursors only in canvas editors. (TODO row 49:
   systemic base-layer rules in `src/index.css` — actionable controls

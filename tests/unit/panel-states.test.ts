@@ -4,6 +4,11 @@ import { buildSuccessToast } from '@/lib/panel-states/build-success-toast';
 import { claimMilestone } from '@/lib/panel-states/claim-milestone';
 import { loadingExplanation } from '@/lib/panel-states/loading-explanation';
 import { PANEL_STATE_KINDS } from '@/lib/panel-states/panel-state-kinds';
+import {
+  CONFETTI_PARTICLE_COUNT,
+  planConfettiBurst,
+  shouldFireConfetti,
+} from '@/lib/panel-states/plan-confetti-burst';
 import { resolveConflictChoice } from '@/lib/panel-states/resolve-conflict-choice';
 import { runBatch } from '@/lib/panel-states/run-batch';
 import { staleDataInfo } from '@/lib/panel-states/stale-data-info';
@@ -142,5 +147,27 @@ describe('empty-state illustration scene', () => {
     expect(emptyStateScene('offline')).toBe('offline');
     expect(emptyStateScene('no-data')).toBe('chart');
     expect(emptyStateScene(undefined)).toBe('inbox');
+  });
+});
+
+describe('milestone confetti plan', () => {
+  test('burst is deterministic per milestone and spreads across the viewport', () => {
+    const burst = planConfettiBurst('first-commit');
+    expect(burst).toEqual(planConfettiBurst('first-commit'));
+    expect(burst.length).toBe(CONFETTI_PARTICLE_COUNT);
+    expect(burst).not.toEqual(planConfettiBurst('vault-created'));
+    for (const particle of burst) {
+      expect(particle.leftPercent).toBeGreaterThanOrEqual(8);
+      expect(particle.leftPercent).toBeLessThanOrEqual(92);
+      expect(particle.durationMs).toBeGreaterThanOrEqual(1600);
+      expect(particle.color.startsWith('var(--')).toBe(true);
+    }
+    expect(new Set(burst.map((p) => p.color)).size).toBeGreaterThan(3);
+  });
+
+  test('confetti fires at full motion and stays still when reduced or off', () => {
+    expect(shouldFireConfetti('full')).toBe(true);
+    expect(shouldFireConfetti('reduced')).toBe(false);
+    expect(shouldFireConfetti('off')).toBe(false);
   });
 });
