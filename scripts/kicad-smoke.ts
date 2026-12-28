@@ -1245,10 +1245,10 @@ board24.tracks = [
 const refill24 = zones24.refillZones(clipper24, board24);
 check(
   'zone refill thermals + hatch + keepout violations (slice 24)',
-  refill24.reports[0].thermalPads === 1 &&
-    refill24.reports[0].spokes === 4 &&
-    refill24.reports[0].hatchSegments > 20 &&
-    refill24.board.zones[0].filledPolygons.length >= 2 &&
+  refill24.reports[0]?.thermalPads === 1 &&
+    refill24.reports[0]?.spokes === 4 &&
+    (refill24.reports[0]?.hatchSegments ?? 0) > 20 &&
+    (refill24.board.zones[0]?.filledPolygons?.length ?? 0) >= 2 &&
     zones24.keepoutViolations(board24).some((v) => v.kind === 'track') &&
     zones24.zoneManager(board24).length === 2,
 );

@@ -820,3 +820,97 @@ export function UntitledCodeEditor({ panelId = 'document' }: { panelId?: string 
 export function EditorFilePanel(props: { params: { path: string } }) {
   return <RealFileEditor path={props.params.path} />;
 }
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
+ * Omnibar for Code panels ('editor' untitled + 'editor:<path>' per file):
+ * The Code panel with no file opened: an empty untitled buffer, immediately
+ * editable (draft kept in localStorage). Save / Save As prompts for a path,
+ * writes via the files API, and becomes a normal editor:<path> tab.
+ * Opening Code again focuses this same panel (openPanel), never duplicates.
+function UntitledEditor() {
+  const [saveAsSubmitted, setSaveAsSubmitted] = useState(false);
+  const saveAsErrors = saveAsSubmitted
+    ? collectFormErrors([
+          fieldId: 'untitled-path',
+          label: 'Project-relative path',
+          message: saveAsPath.trim() ? null : t('formFieldRequired'),
+      ])
+    : [];
+        setSaveAsSubmitted(false);
+        closePanelById('editor');
+  const submitSaveAs = () => {
+    setSaveAsSubmitted(true);
+    if (!saveAsPath.trim()) {
+      focusFormField('untitled-path');
+    write.mutate({ path: saveAsPath.trim(), content });
+  useEditorOmnibar('editor', null, content, editorRef);
+  useToolbarContributions('editor', {
+      <Dialog
+        open={saveAsOpen}
+        onOpenChange={(open) => {
+          setSaveAsOpen(open);
+          if (!open) setSaveAsSubmitted(false);
+        }}
+      >
+            <FormErrorSummary errors={saveAsErrors} />
+            <Label htmlFor="untitled-path">
+              Project-relative path
+              <RequiredMark />
+            </Label>
+              aria-required
+              aria-invalid={saveAsErrors.length > 0 || undefined}
+              aria-describedby={saveAsErrors.length > 0 ? 'untitled-path-error' : undefined}
+                if (event.key === 'Enter') submitSaveAs();
+            {saveAsErrors[0] ? (
+              <p id="untitled-path-error" className="text-xs text-destructive">
+                {saveAsErrors[0].message}
+              </p>
+            ) : null}
+            <Button disabled={write.isPending} onClick={submitSaveAs}>
+/** Code panel: untitled buffer when no file tab is open. */
+export function EditorPanel() {
+  return <UntitledEditor />;
+import { registerEditorActions } from '@/lib/editor-actions';
+import { parseCodeSnippets, SNIPPETS_PATH } from '@/lib/snippets/parse-code-snippets';
+  registerSnippetCompletions,
+  setUserSnippets,
+} from '@/lib/snippets/register-snippet-completions';
+  associatedLanguage,
+  parseFileAssociations,
+} from '@/lib/workbench-options/match-file-associations';
+type MountedEditor = Parameters<NonNullable<React.ComponentProps<typeof Editor>['onMount']>>[0];
+ * Publish this editor on the editor-action bus under its panel id, so
+ * shell commands run Monaco actions (VS Code ids) on the active
+ * editor. Unknown action ids decline instead of swallowing the key.
+function publishEditorActions(editor: MountedEditor, panelId: string) {
+  const dispose = registerEditorActions(panelId, (actionId) => {
+    const action = editor.getAction(actionId);
+    if (!action) return false;
+    void action.run();
+    return true;
+  editor.onDidDispose(dispose);
+ * User snippets (`.vscode/dockflow.code-snippets`): refresh the
+ * completion-provider cache from the files API; absent file = none.
+function useUserSnippets(enabled: boolean) {
+  const snippets = useQuery({
+    ...trpc.files.read.queryOptions({ path: SNIPPETS_PATH }),
+    enabled,
+    retry: false,
+  const content = snippets.data?.content;
+    setUserSnippets(parseCodeSnippets(content ?? null));
+  }, [content]);
+      // files.encoding: utf8 keeps server detection; anything else is
+      // the default decoding until the picker reopens explicitly.
+      ...(reopenEncoding
+        ? { encoding: reopenEncoding }
+        : defaultEncoding !== 'utf8'
+          ? { encoding: defaultEncoding }
+          : {}),
+  useUserSnippets(Boolean(session));
+          onMount={(editor, monaco) => {
+            registerSnippetCompletions(monaco);
+            publishEditorActions(editor, editorPanelId(path));
+  useUserSnippets(Boolean(session));
+          onMount={(editor, monaco) => {
+            registerSnippetCompletions(monaco);
+            publishEditorActions(editor, 'editor');

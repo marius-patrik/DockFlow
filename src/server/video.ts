@@ -62,6 +62,7 @@ import { hostProcedure, protectedProcedure, t } from './procedure';
 import { videoAccessProcedures } from './video-access';
 import { videoAndMoreProcedures } from './video-and-more';
 import { videoAudioProcedures } from './video-audio';
+import { videoAudioCodecProcedures } from './video-audio-codecs';
 import { handleDlnaRequest, videoCastProcedures } from './video-cast';
 import { videoCodecProcedures } from './video-codecs';
 import { videoContainerProcedures } from './video-containers';
@@ -519,6 +520,16 @@ export function decidePipeline(
         };
   }
   const video = probe.streams.find((s) => s.kind === 'video');
+  if (options.audioStream === -1) {
+    const videoCapDisabled = video ? VIDEO_CODEC_CAP[video.codec] : undefined;
+    const videoOkDisabled = !video || (videoCapDisabled !== undefined && caps[videoCapDisabled]);
+    return videoOkDisabled
+      ? { kind: 'remux', reason: 'Audio disabled; copy video, map no audio stream.' }
+      : {
+          kind: 'transcode',
+          reason: 'Audio disabled + undecodable video; encode H.264 ladder, no audio.',
+        };
+  }
   const audio =
     probe.streams.find((s) => s.kind === 'audio' && s.isDefault) ??
     probe.streams.find((s) => s.kind === 'audio');
@@ -556,6 +567,7 @@ export function decidePipeline(
 }
 
 function selectedAudio(session: VideoSession) {
+  if (session.options.audioStream === -1) return undefined;
   const audios = session.probe.streams.filter((s) => s.kind === 'audio');
   return (
     audios.find((s) => s.index === session.options.audioStream) ??
@@ -1449,6 +1461,7 @@ export const videoRouter = t.router({
   ...videoPlaybackDepthProcedures,
   ...videoContainerProcedures,
   ...videoCodecProcedures,
+  ...videoAudioCodecProcedures,
   ...videoPerformanceProcedures,
   ...videoPipelineProcedures,
   ...videoPrivacyProcedures,
@@ -1499,7 +1512,8 @@ export const videoRouter = t.router({
         capabilities: capabilitiesInput,
         options: z
           .object({
-            audioStream: z.number().int().min(0).nullable().default(null),
+            // -1 disables audio entirely (slice 39, §4 video-only playback).
+            audioStream: z.number().int().min(-1).nullable().default(null),
             burnSubtitle: z.number().int().min(0).nullable().default(null),
             deinterlace: z.enum(DEINTERLACE_MODES).default('off'),
             effects: effectsInput,

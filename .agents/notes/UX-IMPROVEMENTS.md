@@ -567,7 +567,13 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   add field column (visible labels; blank and duplicate explained,
   no silent duplicate variant) and 3D node-group JSON import
   (blank/invalid JSON land on the field with summary + focus);
-  wiring pins in form-adoption tests, fused test file split.)
+  wiring pins in form-adoption tests, fused test file split.
+  Phase 53, docs/plans/ux-phase53.md: adoption wave 11 — GitHub
+  create/edit team (visible label, blank explained, Enter submits)
+  and Actions secret/variable forms (visible labels, blank name/
+  value explained in field order, variable value stays optional);
+  also unfused a leftover pre-NumericInput tag in settings-actions
+  that broke parsing on main; wiring pins in form-adoption tests.)
   Phase 45, docs/plans/ux-phase45.md: adoption wave 3 — general
   `validateRequiredText` engine; rename-conversation,
   branch-from-issue and create-pull-request dialogs gain visible
@@ -907,3 +913,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 4. **P2 delight/depth:** §14, tutorials, labs, collaboration-ready UX.
 
 Boxes flip only with verification evidence named in the same change.
+  Remaining: the long tail of smaller forms. Phase 46,
+  pins in form-adoption tests. Phase 51,
+  docs/plans/ux-phase51.md: adoption wave 9 — Code untitled Save as
+  and Diagram rename (Enter and button share one explained submit;
+  no synthetic click on a disabled button) and Image preset create
+  group (visible label); wiring pins in form-adoption tests, and
+  the fused form-adoption test file split back apart.)

@@ -1433,6 +1433,26 @@ export function activatePanelById(id: string) {
   syncStore();
 }
 
+/** Focus the first editor group: activate its active panel. Edge
+ * groups (secondary panel/sidebar) are not editor groups. */
+export function focusFirstEditorGroup(): boolean {
+  if (!api) return false;
+  const group = api.groups.find((entry) => !areaOfGroup(entry) && entry.activePanel);
+  if (!group?.activePanel) return false;
+  group.activePanel.api.setActive();
+  syncStore();
+  return true;
+}
+
+/** Move the active panel into the secondary sidebar. Only plain
+ * panel ids move; file/browser/document tabs stay where they are. */
+export function moveActivePanelToSecondarySidebar(): boolean {
+  const activeId = api?.activePanel?.id;
+  if (!activeId || !(PANEL_IDS as readonly string[]).includes(activeId)) return false;
+  openPanelInSecondarySidebar(activeId as PanelId);
+  return true;
+}
+
 export function closeOtherPanels(id: string) {
   const panel = api?.getPanel(id);
   if (!panel) return;

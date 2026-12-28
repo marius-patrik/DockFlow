@@ -1644,3 +1644,207 @@ import { isPinnedActivityBarSide } from '@/lib/pinned-placement';
                       contextMenuItem: false,
             {!pinnedSurfaceFirst && !zenMode ? pinnedSurface : null}
       <WindowModeIndicator />
+        const result = await client.layouts.save.mutate({
+          data: { ...blob },
+          baseUpdatedAt: layoutBaseRef.current,
+import i18n from '@/i18n';
+import { EDITOR_ACTION_COMMANDS, runEditorAction } from '@/lib/editor-actions';
+import { APP_VERSION } from '@/lib/help/app-version';
+import { handleKeybindingEvent, registerCommand, runCommandById } from '@/lib/keybindings';
+  activatePanelById,
+  editorPanelId,
+  focusFirstEditorGroup,
+  moveActivePanelToSecondarySidebar,
+import { requestLineReveal } from '@/lib/outline';
+import { PALETTE_OPEN_EVENT, requestPaletteOpen } from '@/lib/palette/palette-open-request';
+import { replaceDynamicCommands } from '@/lib/palette/replace-dynamic-commands';
+import { navigateShellPanelHistory, recordShellPanelActivation } from '@/lib/panel-history';
+import { SNIPPETS_PATH, SNIPPETS_TEMPLATE } from '@/lib/snippets/parse-code-snippets';
+  parseWorkspaceSymbolResults,
+  WORKSPACE_SYMBOL_QUERY,
+} from '@/lib/symbols/parse-workspace-symbol-results';
+import { parseWorkspaceTasks } from '@/lib/tasks/parse-workspace-tasks';
+import { runActiveToolbarAction, runToolbarAction } from '@/lib/toolbar';
+import { resolveUpdateChannel } from '@/lib/workbench-options/resolve-settings-batch4';
+  // Placement to restore when the activity bar is toggled back on.
+  const lastPinnedPlacement = useRef('activity-bar');
+          ['git.branch-command', 'Create branch', 'git.new-branch'],
+          ['git.checkout-command', 'Checkout branch', 'git.branches'],
+          ['git.stash-command', 'Stash changes', 'git.stash'],
+          ['git.merge-command', 'Merge branch', 'git.merge'],
+          ['general.settings-json', 'Open settings JSON', 'json'],
+          ['general.keybindings-json', 'Open keybindings JSON', 'keybindings'],
+          ['general.select-icon-theme', 'Select icon theme / profile', 'profiles'],
+          ['general.manage-profiles', 'Manage profiles', 'profiles'],
+          ['general.extensions', 'Show extensions (language servers)', 'language-servers'],
+          ['general.sync-configure', 'Configure settings sync', 'form'],
+      // Editor actions on the active panel's Monaco editor, via the
+      // editor-action bus. Canonical ids are the Monaco/VS Code action
+      // ids themselves; no default bindings — keymaps are profile data.
+      ...EDITOR_ACTION_COMMANDS.map(([id, label]) =>
+          category: 'Editor',
+            runEditorAction(useAppStore.getState().activePanelId, id);
+        id: 'file.save-all',
+        label: 'Save all',
+          const dirty = useAppStore.getState().dirtyFiles;
+          for (const [path, isDirty] of Object.entries(dirty)) {
+            if (isDirty) runToolbarAction(editorPanelId(path), 'file.save');
+        id: 'view.toggle-fullscreen',
+        label: 'Toggle full screen',
+          if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+          else void document.documentElement.requestFullscreen().catch(() => undefined);
+        id: 'view.toggle-activity-bar',
+        label: 'Toggle activity bar',
+          const current = loadLocalSettings().values['general.pinnedPlacement'];
+          if (current === 'hidden') {
+              'general.pinnedPlacement': lastPinnedPlacement.current,
+          } else {
+            if (typeof current === 'string') lastPinnedPlacement.current = current;
+            updateSettingsValues({ 'general.pinnedPlacement': 'hidden' });
+      // Batch-3 canonicals (docs/plans/vscode-commands-batch3.md):
+      // search reveal, terminal/window, focus/move, panel history.
+          ['search.show', 'Find in files', false],
+          ['search.show-replace', 'Replace in files', true],
+      ).map(([id, label, replace]) =>
+          category: 'Search',
+            runCommandById('view.show-search');
+            if (replace) {
+              requestAnimationFrame(() =>
+                window.dispatchEvent(new CustomEvent('dockflow:search-replace')),
+        id: 'terminal.new',
+        label: 'New terminal',
+        handler: () => openPanel('terminal'),
+        id: 'window.new',
+        label: 'New window',
+        handler: () => window.open(window.location.href, '_blank'),
+        id: 'window.close',
+        label: 'Close window',
+        handler: () => window.close(),
+        id: 'view.focus-first-group',
+        label: 'Focus first editor group',
+        handler: () => focusFirstEditorGroup(),
+        id: 'view.move-panel-to-secondary-sidebar',
+        label: 'Move panel to secondary sidebar',
+        handler: () => moveActivePanelToSecondarySidebar(),
+          ['window.navigate-back', 'Navigate back', -1],
+          ['window.navigate-forward', 'Navigate forward', 1],
+      ).map(([id, label, direction]) =>
+            const panelId = navigateShellPanelHistory(direction);
+            if (panelId) activatePanelById(panelId);
+      // Batch-4 canonicals (docs/plans/vscode-commands-batch4.md):
+      // open folder, updates, snippets, tasks, workspace symbols.
+        id: 'file.open-folder',
+        label: 'Open folder / workspace',
+          openPanel('files');
+          requestAnimationFrame(() =>
+            window.dispatchEvent(new CustomEvent('dockflow:open-folder')),
+        id: 'general.check-for-updates',
+        label: 'Check for updates',
+          const channel = resolveUpdateChannel(loadLocalSettings().values['update.channel']);
+          if (channel === 'none') {
+              title: i18n.t('workbenchCommands.updatesOff'),
+              description: i18n.t('workbenchCommands.updatesOffHint'),
+            return;
+          void fetch('/api/health')
+            .then((response) => {
+              if (!response.ok) throw new Error(String(response.status));
+              toast.add({
+                title: i18n.t('workbenchCommands.upToDate', { version: APP_VERSION }),
+                description: i18n.t('workbenchCommands.upToDateHint', { channel }),
+              });
+            })
+            .catch((error: unknown) =>
+              toast.add({
+                title: i18n.t('workbenchCommands.updateCheckFailed'),
+                description: error instanceof Error ? error.message : String(error),
+              }),
+            );
+        id: 'editor.configure-snippets',
+        label: 'Configure user snippets',
+          void (async () => {
+              await client.files.read.query({ path: SNIPPETS_PATH });
+              await client.files.write.mutate({
+                path: SNIPPETS_PATH,
+                content: SNIPPETS_TEMPLATE,
+              });
+            useAppStore.getState().openFile(SNIPPETS_PATH);
+          })().catch((error: unknown) =>
+              title: i18n.t('workbenchCommands.snippetsFailed'),
+              description: error instanceof Error ? error.message : String(error),
+        id: 'tasks.run',
+        label: 'Run task',
+        category: 'Tasks',
+          void (async () => {
+            const read = async (path: string) => {
+              try {
+                return (await client.files.read.query({ path })).content;
+              } catch {
+                return null;
+              }
+            };
+            const tasks = parseWorkspaceTasks(
+              await read('package.json'),
+              await read('.vscode/tasks.json'),
+            );
+            if (tasks.length === 0) {
+              toast.add({
+                title: i18n.t('workbenchCommands.noTasks'),
+                description: i18n.t('workbenchCommands.noTasksHint'),
+              });
+              return;
+            replaceDynamicCommands(
+              'workspace-tasks',
+              tasks.map((task) => ({
+                id: `tasks.run.${task.id}`,
+                label: i18n.t('workbenchCommands.runTask', { label: task.label }),
+                category: 'Tasks',
+                defaultBinding: '',
+                handler: () => {
+                  openPanel('terminal');
+                  requestAnimationFrame(() =>
+                    window.dispatchEvent(
+                      new CustomEvent('dockflow:terminal-run', {
+                        detail: { command: task.command },
+                      }),
+                    ),
+                  );
+                },
+              })),
+            );
+            requestPaletteOpen(i18n.t('workbenchCommands.runTask', { label: '' }).trim());
+          })();
+        id: 'editor.show-all-symbols',
+        label: 'Go to symbol in workspace',
+          void (async () => {
+            const { results } = await client.files.search.query({
+              query: WORKSPACE_SYMBOL_QUERY,
+              options: { regex: true, caseSensitive: true, maxResults: 1000 },
+            const symbols = parseWorkspaceSymbolResults(results);
+            if (symbols.length === 0) {
+              toast.add({ title: i18n.t('workbenchCommands.noSymbols') });
+              return;
+            replaceDynamicCommands(
+              'workspace-symbols',
+              symbols.map((symbol) => ({
+                id: `symbol.${symbol.path}:${symbol.line}`,
+                label: `${i18n.t('workbenchCommands.symbol', { name: symbol.name })} — ${symbol.kind} · ${symbol.path}:${symbol.line}`,
+                category: 'Symbols',
+                defaultBinding: '',
+                handler: () => {
+                  useAppStore.getState().openFile(symbol.path);
+                  requestLineReveal(symbol.path, symbol.line);
+                },
+              })),
+            );
+            requestPaletteOpen(i18n.t('workbenchCommands.symbol', { name: '' }).trim());
+          })().catch((error: unknown) =>
+              title: i18n.t('workbenchCommands.noSymbols'),
+              description: error instanceof Error ? error.message : String(error),
+    const unsubscribeHistory = useAppStore.subscribe((state, previous) => {
+      if (state.activePanelId !== previous.activePanelId) {
+        recordShellPanelActivation(state.activePanelId);
+    disposers.push(unsubscribeHistory);
+    window.addEventListener(PALETTE_OPEN_EVENT, onOpenPalette);
+      window.removeEventListener(PALETTE_OPEN_EVENT, onOpenPalette);
+  }, [client]);
+      className={`${resolvedTheme === 'dark' ? 'dark' : 'light'} h-dvh bg-(--shell-background) text-(--shell-foreground)`}
