@@ -6,12 +6,7 @@
  * reported in diagnostics, never silently dropped. Corrupt input yields
  * diagnostics + no meshes so the scene keeps its placeholder box.
  */
-import {
-  type ModelMesh,
-  type ParsedModel,
-  triangulatePolygon,
-  type Vec3,
-} from './model-mesh';
+import { type ModelMesh, type ParsedModel, triangulatePolygon, type Vec3 } from './model-mesh';
 
 type StepValue =
   | { kind: 'string'; value: string }
@@ -181,7 +176,11 @@ function unitScaleMm(entities: Map<number, StepEntity[]>): number {
 
 const rgbToHex = (r: number, g: number, b: number): string =>
   `#${[r, g, b]
-    .map((v) => Math.max(0, Math.min(255, Math.round(v * 255))).toString(16).padStart(2, '0'))
+    .map((v) =>
+      Math.max(0, Math.min(255, Math.round(v * 255)))
+        .toString(16)
+        .padStart(2, '0'),
+    )
     .join('')}`;
 
 /** Parse a STEP model file into triangulated meshes (mm, z-up). */
@@ -230,8 +229,7 @@ export function parseStepModel(text: string): ParsedModel {
     for (const orientedId of refsOf(edgeLoop.args[1])) {
       const oriented = first(orientedId, ['ORIENTED_EDGE']);
       const edgeRef = oriented ? refsOf(oriented.args[3])[0] : undefined;
-      const forward =
-        oriented?.args[4]?.kind === 'enum' ? oriented.args[4].value !== 'F' : true;
+      const forward = oriented?.args[4]?.kind === 'enum' ? oriented.args[4].value !== 'F' : true;
       const edge = edgeRef !== undefined ? first(edgeRef, ['EDGE_CURVE']) : undefined;
       if (!edge) continue;
       const startRef = refsOf(edge.args[1])[0];

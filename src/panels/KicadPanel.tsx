@@ -12,7 +12,7 @@ import {
   Upload,
   Waypoints,
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Board3dView } from '@/components/kicad/Board3dView';
 import { BoardEditor } from '@/components/kicad/BoardEditor';
@@ -65,10 +65,13 @@ import {
   formatMeasurement,
   markerAnnouncement,
   mirrorItem,
+  nearestPinSnap,
   normalizePcbPreferences,
   nudgeItem,
   PCB_COMMANDS,
   type PcbPreferences,
+  pcbTouchTargetMinHeightPx,
+  resolvePcbReducedMotion,
   searchPcbOmnibar,
   selectionAnnouncement,
   themeById,
@@ -392,18 +395,23 @@ export function KicadPanel() {
       altKey?: boolean;
     }): [number, number] => {
       const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
-      const snapped = snapSheetPoint(
-        {
-          x: (event.clientX - rect.left - view.x) / view.scale,
-          y: (event.clientY - rect.top - view.y) / view.scale,
-        },
-        grid,
-        preferences.snapToGrid,
-        event.altKey ?? false,
-      );
+      const raw = {
+        x: (event.clientX - rect.left - view.x) / view.scale,
+        y: (event.clientY - rect.top - view.y) / view.scale,
+      };
+      // snapToPins: endpoints land exactly on a nearby pin connection
+      // point (within one grid pitch) instead of only on the grid.
+      if (preferences.snapToPins && !event.altKey) {
+        const pins = schematicRef.current.symbols.flatMap((placed) =>
+          placedPins(schematicRef.current, placed),
+        );
+        const pin = nearestPinSnap(raw, pins, grid);
+        if (pin) return [pin.x, pin.y];
+      }
+      const snapped = snapSheetPoint(raw, grid, preferences.snapToGrid, event.altKey ?? false);
       return [snapped.x, snapped.y];
     },
-    [view, grid, preferences.snapToGrid],
+    [view, grid, preferences.snapToGrid, preferences.snapToPins],
   );
 
   const placeSymbol = useCallback(
@@ -1325,8 +1333,16 @@ export function KicadPanel() {
     setBoard((current) => updateBoardFromSchematic(current, schematic).board);
     setSubEditor('pcb');
   };
+  const pcbReducedMotion = resolvePcbReducedMotion(
+    preferences,
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div
+      className="flex h-full min-h-0 flex-col"
+      data-pcb-reduced-motion={pcbReducedMotion ? 'reduce' : 'full'}
+      style={pcbReducedMotion ? ({ '--pcb-motion-duration': '0ms' } as CSSProperties) : undefined}
+    >
       <div className="flex shrink-0 gap-1 border-b p-1" role="tablist" aria-label="PCB sub-editors">
         {(
           [
@@ -1353,6 +1369,7 @@ export function KicadPanel() {
             role="tab"
             aria-selected={subEditor === mode}
             variant={subEditor === mode ? 'default' : 'ghost'}
+            style={{ minHeight: pcbTouchTargetMinHeightPx(preferences) }}
             onClick={() => setSubEditor(mode)}
           >
             {subEditorLabel(mode)}

@@ -18,6 +18,7 @@ import { CreateTableDialog } from '@/components/database/create-table-dialog';
 import { DatabaseSidebar } from '@/components/database/database-sidebar';
 import type { ConfirmState, Engine, SavedConnection } from '@/components/database/database-types';
 import { mutationToast } from '@/components/database/mutation-toast';
+import { RoleHealthStrip } from '@/components/database/role-health-strip';
 import { RowsTab } from '@/components/database/rows-tab';
 import { SqlTab } from '@/components/database/sql-tab';
 import { StructureTab } from '@/components/database/structure-tab';
@@ -97,6 +98,14 @@ export function DatabasePanel() {
     const stored = Number(localStorage.getItem('dockflow-db-sidebar-width'));
     return stored >= 160 && stored <= 420 ? stored : 220;
   });
+  const [showRoleHealth, setShowRoleHealth] = useState(
+    () => localStorage.getItem('dockflow-db-role-health') !== 'hidden',
+  );
+  const toggleRoleHealth = () =>
+    setShowRoleHealth((open) => {
+      localStorage.setItem('dockflow-db-role-health', open ? 'hidden' : 'shown');
+      return !open;
+    });
   const toggleDbSidebar = () =>
     setSidebarOpen((open) => {
       localStorage.setItem('dockflow-db-sidebar', open ? 'closed' : 'open');
@@ -335,6 +344,13 @@ export function DatabasePanel() {
               label: 'SQL',
               checked: tab === 'sql',
               onSelect: () => setTab('sql'),
+            },
+            {
+              id: 'db.view.role-health',
+              label: t('databasePanel.roleHealthToggle'),
+              checked: showRoleHealth,
+              separatorBefore: true,
+              onSelect: toggleRoleHealth,
             },
           ],
         },
@@ -577,6 +593,7 @@ export function DatabasePanel() {
         </div>
       )}
       <section className="flex min-w-0 flex-1 flex-col">
+        {connectionId === null && showRoleHealth ? <RoleHealthStrip /> : null}
         <Tabs
           value={tab}
           onValueChange={(value) => setTab(String(value))}
