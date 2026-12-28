@@ -1246,6 +1246,15 @@ applyWorldOperator(materialDoc, 'update', {
   strength: 2,
   useNodes: false,
 });
+materialDoc.objects.push({
+  id: 'smoke-light',
+  name: 'Smoke Light',
+  kind: 'light' as const,
+  light: defaultLight('point'),
+  transform: identityTransform(),
+  color: '#ffffff',
+  visible: true,
+});
 const smokeLight = materialDoc.objects.find((o) => o.kind === 'light');
 if (smokeLight) {
   applyLightTreeOperator(materialDoc, smokeLight, 'setUseNodes', { useNodes: true });
@@ -1378,7 +1387,7 @@ check('armature extrude adds bone', (smokeArmature?.bones.length ?? 0) === 2);
 applyArmatureOperator(materialDoc, 'setPose', {
   armatureId: smokeArmature?.id,
   boneId: smokeArmature?.bones[0]?.id,
-  pose: { rotation: [0, 0, Math.PI / 2] },
+  pose: { rotation: [Math.PI / 2, 0, 0] },
 });
 const smokeEvaluation = smokeArmature ? evaluateArmature(smokeArmature) : null;
 check(

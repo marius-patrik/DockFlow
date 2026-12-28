@@ -36,7 +36,6 @@ import {
   profilePolicy,
   proofColor,
   type Rect,
-  type Rgb,
   type ShapeDescriptor,
   scratchReadout,
   serializeAdoPreset,
@@ -463,5 +462,3 @@ export async function detailProbe(id: string) {
   const verified = await verifyDetail();
   return verified.results.find((r) => r.id === id)!;
 }
-
-export type { Rgb };
