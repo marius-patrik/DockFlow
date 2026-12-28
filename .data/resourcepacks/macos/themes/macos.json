@@ -11,7 +11,7 @@
         "--card": "#2c2c2e",
         "--popover": "#2c2c2e",
         "--primary": "#0a84ff",
-        "--primary-foreground": "#ffffff",
+        "--primary-foreground": "#101418",
         "--secondary": "#3a3a3c",
         "--muted": "#2c2c2e",
         "--muted-foreground": "#98989f",
@@ -66,7 +66,8 @@
         "--window-title-align": "center",
         "--sidebar-material-background": "color-mix(in oklch, var(--sidebar) 72%, transparent)",
         "--sidebar-material-blur": "20px",
-        "--sidebar-material-saturation": "1.9"
+        "--sidebar-material-saturation": "1.9",
+        "--sidebar-primary-foreground": "#101418"
       },
       "light": {
         "--background": "#ffffff",
@@ -129,7 +130,8 @@
         "--window-title-align": "center",
         "--sidebar-material-background": "color-mix(in oklch, var(--sidebar) 72%, transparent)",
         "--sidebar-material-blur": "20px",
-        "--sidebar-material-saturation": "1.9"
+        "--sidebar-material-saturation": "1.9",
+        "--sidebar-primary-foreground": "#ffffff"
       }
     }
   }
