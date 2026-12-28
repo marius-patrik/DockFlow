@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
 import { CONTEXTUAL_HELP_TOPICS } from '../../src/lib/help/contextual-help';
 import { buildHelpSearchIndex } from '../../src/lib/help-search/build-help-search-index';
 import { parsePrdHelpCorpus } from '../../src/lib/help-search/parse-prd-help-corpus';
@@ -62,8 +63,12 @@ describe('help search index', () => {
   test('PRD corpus entries land in the docs section', () => {
     const docs = index.filter((entry) => entry.section === 'docs');
     expect(docs.length).toBe(PRD_HELP_CORPUS.length + 1);
-    expect(searchHelpEntries(index, 'non-goals')[0]?.section).toBe('docs');
+    expect(searchHelpEntries(index, 'scope boundaries')[0]?.section).toBe('docs');
     expect(searchHelpEntries(index, 'documentation')[0]?.section).toBe('docs');
+  });
+
+  test('shipped PRD corpus matches the current PRD', () => {
+    expect(PRD_HELP_CORPUS).toEqual(parsePrdHelpCorpus(readFileSync('.agents/PRD.md', 'utf8')));
   });
 
   test('contextual topics carry their panel destination', () => {
