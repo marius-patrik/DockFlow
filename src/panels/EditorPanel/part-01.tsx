@@ -11,8 +11,8 @@ import { buildEditorStatusItems } from '@/components/editor-status-items';
 import { isUnauthorized, PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
-import { registerEditorActions } from '@/lib/editor-actions';
 import { externalChangeState } from '@/lib/editor/external-change-state';
+import { registerEditorActions } from '@/lib/editor-actions';
 import {
   type CursorState,
   type EditorEncoding,

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
@@ -89,19 +90,18 @@ export function HistoryVerifySection({ doc }: { doc: Doc }) {
           </ul>
         )}
         <div className={rowCls}>
-          <label className="flex items-center gap-1">
+          <div className="flex items-center gap-1">
             Steps
-            <input
+            <NumericInput
               aria-label="Preview history steps"
               className={inputCls}
-              type="number"
               min={-10}
               max={10}
               step={1}
               value={steps}
-              onChange={(e) => setSteps(Number(e.target.value))}
+              onChange={setSteps}
             />
-          </label>
+          </div>
           <label className="flex items-center gap-1">
             <input
               aria-label="Preview non-linear history"

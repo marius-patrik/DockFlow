@@ -51,7 +51,7 @@ export function ConnectionBanner() {
     >
       <div
         data-status-banner="warning"
-        className="pointer-events-auto flex max-w-xl items-start gap-3 rounded-(--popover-radius) border bg-popover px-4 py-3 text-popover-foreground shadow-lg"
+        className="pointer-events-auto flex max-w-xl items-start gap-3 rounded-(--popover-radius) border bg-popover px-4 py-3 text-popover-foreground shadow-(--dialog-shadow)"
       >
         <CloudOff aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
         <div className="min-w-0">

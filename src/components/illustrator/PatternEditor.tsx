@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
-import { Input } from '@/components/ui/input';
+import { NumericInput } from '@/components/NumericInput';
 import type { PatternMotif, PatternPaint, PatternTileType } from '@/lib/illustrator/model';
 import {
   builtinPatternLibraries,
@@ -25,18 +25,14 @@ function NumberField({
   return (
     <label htmlFor={id} className="flex items-center gap-1 text-xs text-muted-foreground">
       {label}
-      <Input
+      <NumericInput
         id={id}
-        type="number"
         className="h-7 w-16 px-1 text-xs"
-        value={Math.round(value * 100) / 100}
+        value={value}
         min={min}
         max={max}
         aria-label={label}
-        onChange={(e) => {
-          const next = Number.parseFloat(e.target.value);
-          if (Number.isFinite(next)) onChange(next);
-        }}
+        onChange={onChange}
       />
     </label>
   );

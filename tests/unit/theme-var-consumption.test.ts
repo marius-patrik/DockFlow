@@ -13,6 +13,10 @@ describe('theme var consumption (P0 #26)', () => {
     expect(unconsumed).toEqual([]);
   });
 
+  test('registry defaults and CSS defaults agree (theme-drift zero)', () => {
+    expect(measureThemeDrift()).toEqual([]);
+  });
+
   test('previously dead vars are wired at their surfaces', () => {
     expect(read('src/components/AuthControls/part-01.tsx')).toContain('w-(--account-menu-width)');
     expect(read('src/components/SetupChecklist.tsx')).toContain('var(--setup-checklist-gap)');

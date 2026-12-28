@@ -1,6 +1,10 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "dockview-react/dist/styles/dockview.css";
+/* Registered theme-var defaults, generated from src/lib/theme-registry.ts
+   (bun run theme:css). index.css keeps only derived/unregistered vars and
+   conditional mode bundles on top of these defaults. */
+@import "./theme-defaults.generated.css";
 /* Tailwind scans vendor dirs by default: Hairline/React Bits are excluded,
    with explicit @source lines for the Hairline components actually used
    (chat). Add a line when adopting another; xyflow/xterm CSS is imported
@@ -82,12 +86,7 @@
      or theme-editor override pins either token directly. */
   --icon-size: 1rem;
 }
-:root {
-  --tracking-code: 0.2em;
-  --leading-flat: 1;
-  --icon-size-sm: calc(var(--icon-size) * 0.875);
-  --icon-size-lg: calc(var(--icon-size) * 1.25);
-}
+
 /* Icon size everywhere: every Dockflow UI icon renders at one of the
    three shared tokens. Legacy Tailwind size-* classes bucket into
    small (<= size-3.5), base (size-4) and large (>= size-5); explicit
@@ -174,6 +173,7 @@ svg.lucide.size-4,
   --color-overlay: var(--overlay);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
+  --shadow-xs: var(--shadow-xs);
   --shadow-sm: var(--shadow-sm);
   --shadow-md: var(--shadow-md);
   --shadow-lg: var(--shadow-lg);
@@ -446,82 +446,11 @@ svg.lucide.size-4,
   }
 }
 
+/* Derived geometry only: every registered theme var's default lives in
+   the registry and reaches CSS through theme-defaults.generated.css.
+   The vars below are unregistered derivations (shell spacing chain,
+   chrome heights, badge/inspector geometry) computed from them. */
 :root {
-  --radius: 0.625rem;
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-full: 999px;
-  --menu-radius: var(--radius-lg);
-  --dialog-radius: var(--radius-xl);
-  --popover-radius: var(--radius-lg);
-  --button-radius: var(--radius-lg);
-  --input-radius: var(--radius-lg);
-  --menu-shadow: var(--shadow-md);
-  --dialog-shadow: var(--shadow-lg);
-  --popover-shadow: var(--shadow-md);
-  --border-style: solid;
-  --label-fade-width: 0px;
-  --badge-min-size: 14px;
-  --badge-font-size: var(--text-micro);
-  --badge-offset-x: 4px;
-  --badge-offset-y: 6px;
-  --badge-radius: var(--radius-full);
-  --icon-container-radius: var(--dock-button-radius);
-  --icon-shadow: none;
-  --empty-state-opacity: 0.6;
-  --background: oklch(0 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.12 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.12 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.565 0.21 25);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.85 0 0);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.55 0 0);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.06 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-
-  --destructive-foreground: oklch(0.985 0 0);
-  --success: oklch(0.72 0.17 155);
-  --warning: oklch(0.8 0.16 85);
-  --info: oklch(0.72 0.14 240);
-  --overlay: oklch(0 0 0 / 45%);
-  --selection: oklch(0.55 0 0 / 45%);
-  --scrollbar-thumb: oklch(1 0 0 / 18%);
-  --scrollbar-track: transparent;
-  /* Unified chrome surface: sidebar = titlebar = status bar, no borders
-     between them; the main area is a rounded inset card on top of it. */
-  --shell-background: var(--sidebar);
-  --shell-foreground: var(--sidebar-foreground);
-  --shell-accent: var(--sidebar-accent);
-  --shell-accent-foreground: var(--sidebar-accent-foreground);
-  --main-background: var(--background);
-  --main-foreground: var(--foreground);
-  --main-border: var(--border);
-  --main-radius: 0.75rem;
-  --main-inset: 4px;
   /* The ONE shell gap, snapped to an even px value. Layout must use
      --main-gap, never --main-inset directly: the gap is built from two
      half-gap paddings, and a fractional inset (0.25rem = 3.5px at the
@@ -566,18 +495,7 @@ svg.lucide.size-4,
   --list-row-gap: var(--density-gap);
   --tree-indent: 0.875rem;
   --tree-inset: 0.625rem;
-  --tree-guide-width: var(--border-width);
-  --tree-guide-color: var(--sidebar-border);
-  --form-field-gap: 0.5rem;
-  --form-group-gap: 1.25rem;
   --form-section-gap: 1.25rem;
-  --floating-radius: 0.75rem;
-  --titlebar-background: var(--shell-background);
-  --titlebar-foreground: var(--shell-foreground);
-  --statusbar-background: var(--shell-background);
-  --statusbar-foreground: var(--shell-foreground);
-  --titlebar-height: 2.5rem;
-  --statusbar-height: 2rem;
   /* Chrome bar geometry, derived — never independent heights. Every
      element placed in the titlebar/statusbar is exactly
      --chrome-element-height tall (the small-control height, snapped to
@@ -596,7 +514,7 @@ svg.lucide.size-4,
      the sidebar (inner padding 0, outer 1x) and between chrome regions
      (footer/titlebar inline padding 1x, rail inner padding 0).
      The --titlebar-height /
-     --statusbar-height theme vars above are retained for the theme
+     --statusbar-height theme vars are retained for the theme
      editor's variable list but no longer size the bars; density and
      --main-inset drive the height through this formula. Integer px
      throughout also keeps the main area integer for Dockview (see
@@ -611,40 +529,13 @@ svg.lucide.size-4,
      density cannot shrink the bars. --min-target-size is 24px stock
      (WCAG 2.2 AA), 44px in touch mode. */
   --chrome-control-height: 1.75rem;
-  --min-target-size: 24px;
   --chrome-element-height: max(
     var(--min-target-size),
     round(var(--chrome-control-height, 1.75rem), 1px)
   );
   --chrome-bar-height: calc(var(--chrome-element-height) + var(--shell-spacing));
-  /* Per-bar overrides (theme vars): a profile can pin exact bar/element
-     heights (e.g. VS Code titlebar 35px / status bar 22px) instead of
-     the density-derived chrome height. Defaults keep the derived model. */
-  --titlebar-element-height: var(--chrome-element-height);
-  --statusbar-element-height: var(--chrome-element-height);
-  --chrome-titlebar-height: var(--chrome-bar-height);
-  --chrome-statusbar-height: var(--chrome-bar-height);
   --titlebar-height-px: var(--chrome-titlebar-height);
   --statusbar-height-px: var(--chrome-statusbar-height);
-  --titlebar-border: transparent;
-  /* Per-panel toolbar fallback (general.panelToolbar): defaults chain
-     into the main surface so every profile recolours it. */
-  --panel-toolbar-background: var(--main-background, var(--shell-background));
-  --panel-toolbar-foreground: var(--main-foreground, var(--shell-foreground));
-  --panel-toolbar-border: var(--border);
-  --panel-toolbar-height: 28px;
-  --panel-toolbar-padding: 4px;
-  --statusbar-border: transparent;
-  --sidebar-border-width: 0px;
-  /* Activity bar (pinned placement): geometry + colours are theme vars
-     so a profile can pin e.g. VS Code's 48px bar / 48px buttons /
-     24px icons / zero gap / left active border. Defaults reproduce
-     the previous hardcoded 44px bar with 40px buttons. */
-  --activitybar-background: var(--shell-background);
-  --activitybar-foreground: var(--shell-foreground);
-  --activitybar-inactive-foreground: var(--shell-foreground);
-  --activitybar-active-border: transparent;
-  --activitybar-badge-background: var(--primary);
   --activitybar-badge-offset-x: var(--badge-offset-x);
   --activitybar-badge-offset-y: var(--badge-offset-y);
   --dock-badge-background: var(--primary);
@@ -654,32 +545,6 @@ svg.lucide.size-4,
   --dock-badge-offset-x: var(--badge-offset-x);
   --dock-badge-offset-y: var(--badge-offset-y);
   --dock-badge-radius: var(--badge-radius);
-  --activitybar-badge-foreground: var(--primary-foreground);
-  --activitybar-border: transparent;
-  --activitybar-border-width: 0px;
-  --activitybar-width: calc(40px + var(--shell-spacing));
-  --activitybar-button-size: 40px;
-  --activitybar-gap: var(--shell-spacing);
-  --activitybar-button-radius: 0px;
-  --activitybar-hover-background: transparent;
-  --activitybar-active-background: transparent;
-  /* Start button (general.activityBarStartButton): a profile may give
-     it its own surface/label (e.g. a green labelled pill) with data. */
-  --activitybar-start-background: transparent;
-  --activitybar-start-foreground: var(--activitybar-foreground);
-  --activitybar-start-hover-background: var(--activitybar-hover-background);
-  --activitybar-start-radius: var(--radius);
-  --activitybar-start-width: auto;
-  --activitybar-start-label: "";
-  /* Floating dock (pinned placement): every painted dimension/colour
-     is a theme var so profiles pin e.g. macOS material (translucent
-     blur, hairline border, large radius) with data only. Behaviour
-     (position/align/offset/size/magnification/auto-hide/labels) is
-     general.* settings; see docs/STYLING-ENGINE.md dock section. */
-  /* Panel sidebars: shared PanelSidebar resize handle. */
-  --panel-sidebar-handle-width: 6px;
-  --panel-sidebar-handle-background: transparent;
-  --panel-sidebar-handle-hover-background: var(--ring);
   /* Panel-generic surfaces (§V): sidebar width pins (0 = per-panel
      prop), empty-state geometry, inspector/form section styling. */
   --panel-sidebar-default-width: 0px;
@@ -700,551 +565,13 @@ svg.lucide.size-4,
   --inspector-section-header-color: var(--muted-foreground);
   --inspector-label-font-size: 0.75rem;
   --inspector-control-radius: var(--radius-sm);
-  /* Region geometry (§B/§M): bounds/defaults layout.ts + ui/sidebar
-     read live; footer/rail/section vars consumed centrally below. */
-  --sidebar-min-width: 180px;
-  --sidebar-max-width: 480px;
-  --sidebar-footer-height: var(--chrome-element-height);
-  /* Account control (§M): footer row + avatar geometry, stock =
-     the utility classes AuthControls used before. */
-  --account-control-height: 3rem;
-  --account-control-gap: 0.5rem;
-  --account-avatar-size: 2rem;
-  --account-avatar-radius: var(--radius-lg);
-  --account-avatar-font-size: 0.75rem;
-  --account-name-font-size: 0.875rem;
-  --account-detail-font-size: 0.75rem;
-  --account-bar-avatar-size: 1.5rem;
-  --account-bar-avatar-radius: var(--radius-md);
-  --account-bar-avatar-font-size: 0.625rem;
-  /* Setup checklist: flat list (no outer card); geometry only. */
-  --setup-checklist-max-width: 28rem;
-  --setup-checklist-gap: 0.25rem;
-  --setup-checklist-row-padding-block: 0.375rem;
-  --collapsed-rail-button-size: max(var(--chrome-element-height), var(--min-target-size));
-  --sidebar-section-header-height: var(--density-row-height);
-  --sidebar-section-header-font-size: var(--sidebar-header-font-size, 0.75rem);
-  --sidebar-section-header-font-weight: var(--sidebar-header-font-weight, 500);
-  --sidebar-section-header-transform: var(--sidebar-header-transform, none);
-  --sidebar-section-header-letter-spacing: var(--sidebar-header-letter-spacing, normal);
   /* Sidebar material (§M): chains into the shell material; tint
      transparent = stock (shell background shows through). */
   --sidebar-material-tint: transparent;
-  --sidebar-material-blur: 0px;
-  --sidebar-material-saturation: 1;
-  /* Tree rows (Explorer): height chains to the density row so density
-     presets scale trees too; indent itself is the theme-managed
-     workbench.treeIndent setting. */
-  --tree-row-height: var(--density-row-height);
-  --tree-row-height-compact: calc(var(--density-row-height) * 0.75);
-  --tree-row-font-size: 0.875rem;
-  --tree-row-font-size-compact: 0.8125rem;
-  --tree-row-radius: 0.375rem;
-  --tree-row-gap: 0.375rem;
-  --tree-row-padding-x: 0.5rem;
-  --tree-guide-offset: 8px;
-  --secondary-panel-default-height: 240px;
-  --secondary-panel-default-width: 320px;
-  --secondary-sidebar-default-width: 280px;
-  --secondary-panel-min-size: 96px;
-  --secondary-panel-max-size: 0px;
-  --sash-line-width: 2px;
-  --sash-hit-extent: 12px;
-  --window-resize-zone: 6px;
-  --window-snap-distance: 12px;
-  --sash-color: transparent;
-  --sash-hover-color: var(--primary);
-  --dock-background: var(--popover);
-  --dock-foreground: var(--popover-foreground);
-  --dock-border: var(--border);
-  --dock-border-width: 1px;
-  --dock-radius: 1rem;
-  --dock-padding: var(--shell-spacing);
-  --dock-gap: var(--shell-spacing);
-  --dock-blur: 12px;
-  --dock-shadow: var(--shadow-lg);
-  /* Concentric (§G): inner = outer - inset, floored at 0. */
-  --dock-button-radius: max(0px, calc(var(--dock-radius) - var(--dock-padding)));
-  --dock-button-hover-background: var(--accent);
-  --dock-indicator-background: var(--primary);
-  --dock-indicator-size: 4px;
-  --dock-separator: var(--border);
-  --pinned-hover-width: 224px;
-  --pinned-hover-radius: 0.75rem;
-  --pinned-hover-padding: 8px;
-  --pinned-hover-gap: 8px;
-  --pinned-hover-thumbnail-height: 96px;
-  --pinned-hover-thumbnail-background: var(--muted);
-  --pinned-hover-thumbnail-foreground: var(--muted-foreground);
-  /* Setup checklist card + dialog (docs/plans/setup-panel-redesign.md):
-     every painted dimension/colour is a theme var chaining into the
-     palette, so profiles restyle it with data only. */
-  --setup-width: 36rem;
-  --setup-radius: var(--radius-xl);
-  --setup-padding: 0px;
-  --setup-gap: 1.25rem;
-  --setup-background: transparent;
-  --setup-border: transparent;
-  --setup-shadow: none;
-  --setup-title-size: 1.375rem;
-  --setup-label-size: 1.125rem;
-  --setup-hint-size: 1rem;
-  --setup-hint-foreground: color-mix(in oklch, var(--foreground) 80%, transparent);
-  --setup-progress-height: 0.375rem;
-  --setup-progress-background: var(--muted);
-  --setup-progress-fill: var(--primary);
-  --setup-row-radius: var(--radius-lg);
-  --setup-row-padding-x: 0.875rem;
-  --setup-row-padding-y: 1rem;
-  --setup-row-gap: 0.875rem;
-  --setup-row-hover-background: var(--accent);
-  --setup-row-next-background: transparent;
-  --setup-row-next-border: transparent;
-  --setup-chip-size: 2.25rem;
-  --setup-chip-radius: 999px;
-  --setup-chip-background: var(--muted);
-  --setup-chip-foreground: color-mix(in oklch, var(--foreground) 85%, transparent);
-  --setup-chip-done-background: var(--primary);
-  --setup-chip-done-foreground: var(--primary-foreground);
-  /* Panel menu (pinned-list sidebar rows: Explorer, Source Control, …):
-     compact density-chained rows; active = accent surface + indicator. */
-  --panel-menu-row-height: var(--density-row-height);
-  --panel-menu-row-gap: 2px;
-  --panel-menu-row-radius: var(--radius-md);
-  --panel-menu-row-padding-x: 0.5rem;
-  --panel-menu-font-size: 0.8125rem;
-  --panel-menu-hover-background: var(--sidebar-accent);
-  --panel-menu-active-background: var(--sidebar-accent);
-  --panel-menu-active-foreground: var(--sidebar-accent-foreground);
-  --panel-menu-active-indicator: var(--primary);
-  --panel-menu-badge-background: var(--primary);
-  --panel-menu-badge-foreground: var(--primary-foreground);
-  /* Window controls: ONE parameter set, macOS traffic lights and
-     Windows caption buttons are presets (bundles below keyed off
-     html[data-window-controls]; profiles pin the same vars as data).
-     Model: cluster -> button box (hit area) -> disc (painted shape) ->
-     glyph. Defaults are the custom/disc look and chain into the
-     palette, so every theme recolours them. All vars registered in
-     lib/theme.ts (group "Window controls"). */
-  /* Desktop window manager (docs/plans/desktop-tiling.md): snap
-     preview + overview, registered in lib/theme-registry.ts. */
-  --window-snap-background: color-mix(in srgb, var(--ring) 18%, transparent);
-  --window-snap-border: var(--ring);
-  --window-snap-radius: var(--radius);
-  --window-overview-background: color-mix(in srgb, var(--background) 82%, transparent);
-  --window-overview-minimap-background: var(--muted);
-  --window-overview-minimap-border: var(--border);
-  --window-overview-minimap-window: var(--popover);
-  --window-overview-minimap-floating: var(--accent);
-  --window-control-close: var(--destructive);
-  --window-control-minimize: var(--warning);
-  --window-control-maximize: var(--success);
-  --window-control-disabled: var(--muted);
-  --window-control-gap: calc(var(--shell-spacing) * 2);
-  --window-control-cluster-gap: 0px;
-  --window-control-cluster-align-self: center;
-  --window-control-button-width: var(--chrome-element-height);
-  --window-control-button-height: var(--chrome-element-height);
-  --window-control-button-radius: 999px;
-  --window-control-button-background: transparent;
-  --window-control-button-hover-background: transparent;
-  --window-control-close-hover-background: transparent;
-  --window-control-minimize-hover-background: var(--window-control-button-hover-background);
-  --window-control-maximize-hover-background: var(--window-control-button-hover-background);
-  --window-control-close-hover-foreground: var(--window-control-glyph-foreground);
-  --window-control-button-margin-inline: calc(
-    (
-      var(--window-control-disc-size) +
-      var(--window-control-gap) -
-      var(--window-control-button-width)
-    ) /
-    2
-  );
-  --window-control-disc-size: 12px;
-  --window-control-disc-radius: 999px;
-  --window-control-disc-hover-filter: brightness(1.1);
-  --window-control-glyph-foreground: var(--foreground);
   --window-control-foreground: var(--foreground);
   --window-control-hover-background: var(--shell-accent);
   --window-control-size: 12px;
-  --window-control-glyph-size: calc(var(--window-control-disc-size) * 0.65);
-  --window-control-maximize-glyph-size: var(--window-control-glyph-size);
-  --window-control-glyph-opacity: 0;
-  --window-control-glyph-hover-opacity: 1;
-  --window-control-glyph-stroke-width: 2.5;
-  --window-control-disabled-opacity: 0.6;
-  --window-control-disabled-button-opacity: 1;
-  --window-control-order-close: 1;
-  --window-control-order-minimize: 2;
-  --window-control-order-maximize: 3;
-  --tab-active-border-top: transparent;
-  --tab-active-border-top-width: 0px;
-  --tab-min-width: 0px;
-  --tab-fixed-width: 160px;
-  --tab-max-width: none;
-  --tab-separator-width: 1px;
-  --tab-separator-color: var(--tab-border);
-  --tab-group-header-background: var(--tab-background);
-  --tab-group-header-foreground: var(--tab-foreground);
-  --tab-group-header-border: var(--tab-border);
-  --tab-group-header-border-width: 0px;
-  --tab-preview-font-style: italic;
-  --tab-preview-font-weight: inherit;
-  --tab-preview-foreground: inherit;
-  --tab-preview-opacity: 1;
-  --statusbar-item-padding-x: calc(var(--shell-spacing) * 1.5);
-  --statusbar-item-gap: var(--shell-spacing);
-  --statusbar-item-hover-background: var(--accent);
-  --statusbar-item-active-background: var(--secondary);
-  --statusbar-remote-background: var(--primary);
-  --statusbar-remote-foreground: var(--primary-foreground);
-  --statusbar-attention-background: var(--warning);
-  --statusbar-attention-foreground: oklch(0.205 0 0);
-  --omnibar-backdrop: var(--overlay);
-  --omnibar-backdrop-filter: none;
-  /* Shared corner radius: omnibar is an input surface, so it derives
-     from --input-radius like every other input, not a capsule. */
-  --omnibar-radius: var(--input-radius);
-  --omnibar-chip-radius: max(0px, calc(var(--omnibar-radius) - var(--shell-spacing)));
-  --omnibar-width-header: 24rem;
-  --omnibar-width-statusbar: 18rem;
-  --omnibar-min-width: 0px;
-  --omnibar-max-width: 100%;
-  --palette-width: 24rem;
-  --palette-list-max-height: 18rem;
-  --palette-row-min-height: 0px;
-  --palette-row-padding-x: 0.5rem;
-  --palette-row-padding-y: var(--density-list-pad-y);
-  --palette-radius: var(--dialog-radius, 0.75rem);
-  --palette-shadow: var(
-    --dialog-shadow,
-    0 10px 15px -3px rgb(0 0 0 / 0.1),
-    0 4px 6px -4px rgb(0 0 0 / 0.1)
-  );
-  --palette-group-header-padding-x: 0.5rem;
-  --palette-group-header-padding-y: 0.375rem;
-  --palette-group-header-font-size: var(--text-caption);
-  --palette-group-header-color: var(--muted-foreground);
-  --palette-group-header-font-weight: 500;
-  --palette-group-header-text-transform: none;
-  --palette-shortcut-color: var(--muted-foreground);
-  --palette-shortcut-font-size: var(--text-caption);
-  --palette-shortcut-background: transparent;
-  --palette-shortcut-radius: 0.25rem;
-  --palette-shortcut-padding-x: 0px;
-  --search-clear-size: 1.25rem;
-  --menu-row-min-height: 0px;
-  --menu-row-padding-x: var(--density-menu-item-pad-x);
-  --menu-row-padding-y: var(--density-menu-item-pad-y);
-  --menu-row-gap: var(--density-gap);
-  --menu-row-font-size: var(--text-sm);
-  --menu-separator-spacing: 0.25rem;
-  --menu-separator-height: 1px;
-  --menu-separator-color: var(--border);
-  --dialog-width-scale: 1;
-  --dialog-padding: 1rem;
-  --tooltip-radius: var(--radius-md);
-  --tooltip-padding-x: 0.75rem;
-  --tooltip-padding-y: 0.375rem;
-  --tooltip-font-size: var(--text-caption);
-  --tooltip-shadow: none;
-  --toast-width: 24rem;
-  --toast-radius: 1rem;
-  --toast-shadow: var(--shadow-lg);
-  --toast-padding: 1rem;
-  --toast-gap: 0.75rem;
-  --toast-offset: 1rem;
-  --sheet-width: 24rem;
-  --sheet-shadow: var(--shadow-lg);
-  --sheet-gap: 1rem;
-  --button-padding-x: 0.625rem;
-  --button-gap: 0.375rem;
-  --button-font-size: var(--text-sm);
-  --button-font-weight: 500;
-  --input-height: var(--density-control-height);
-  --input-padding-x: 0.625rem;
-  --input-padding-y: 0.25rem;
-  --textarea-padding-x: var(--input-padding-x);
-  --textarea-padding-y: 0.5rem;
-  --select-padding-x: var(--input-padding-x);
-  --select-padding-y: 0.5rem;
-  --form-set-gap: 1rem;
-  --form-content-gap: 0.125rem;
-  --checkbox-size: 1rem;
-  --checkbox-radius: 4px;
-  --checkbox-checked-background: var(--primary);
-  --checkbox-checked-foreground: var(--primary-foreground);
-  --switch-width: 32px;
-  --switch-height: 18.4px;
-  --switch-thumb-size: 1rem;
-  --switch-checked-background: var(--primary);
-  --slider-track-height: 0.25rem;
-  --slider-track-background: var(--muted);
-  --slider-range-background: var(--primary);
-  --slider-thumb-size: 0.75rem;
-  --slider-thumb-background: oklch(1 0 0);
-  --slider-thumb-border: var(--ring);
-  --segmented-background: var(--muted);
-  --segmented-radius: var(--radius-lg);
-  --segmented-padding: 3px;
-  --segmented-foreground: color-mix(in oklch, var(--foreground) 75%, transparent);
-  --segmented-trigger-radius: var(--radius-md);
-  --segmented-active-background: var(--background);
-  --segmented-active-foreground: var(--foreground);
-  --kbd-height: 1.25rem;
-  --kbd-min-width: 1.25rem;
-  --kbd-padding-x: 0.25rem;
-  --kbd-radius: var(--radius-sm);
-  --kbd-background: var(--muted);
-  --kbd-foreground: var(--muted-foreground);
-  --kbd-font-size: var(--text-caption);
-  --kbd-font-weight: 500;
-  --tab-background: var(--muted);
-  --tab-foreground: var(--muted-foreground);
-  --tab-active-background: var(--background);
-  --tab-active-foreground: var(--foreground);
-  --tab-hover-background: var(--accent);
-  --tab-border: var(--border);
-  --tab-dirty-indicator: var(--warning);
-  /* Pill tab shape colours/radius: parameters so any profile can restyle
-     pills (e.g. VS Code rounded tabs) without a special-case component.
-     Defaults preserve the primary/secondary pill look. */
-  --tab-radius: var(--radius);
-  --tab-pill-background: var(--secondary);
-  --tab-pill-foreground: var(--secondary-foreground);
-  /* Active tab marking is the shared highlight style, not a tab-only
-     solid: defaults derive from the highlight tokens. */
-  --tab-pill-active-background: var(--highlight-color);
-  --tab-pill-active-foreground: var(--highlight-solid-foreground);
-  --tab-pill-border: var(--border);
-  --tab-pill-active-border: var(--highlight-color);
-  --group-control-foreground: var(--muted-foreground);
-  --group-control-hover-background: var(--accent);
-  --group-control-hover-foreground: var(--foreground);
-  --group-control-active-background: var(--secondary);
-  --group-control-close-hover-background: var(--destructive);
-  --group-control-close-hover-foreground: var(--destructive-foreground);
-  --tabbar-height: 2.25rem;
-  /* ONE uniform inline spacing inside every tab, every style/display
-     mode/density: edge→icon = icon→text = text→close = close→edge.
-     Pill subtracts its 1px border from the padding (see pill rule).
-     1.5x --shell-spacing (6px at the default 4px gap): the one
-     documented multiple, shared with sidebar menu/label inline inset. */
-  --tab-spacing: calc(var(--shell-spacing) * 1.5);
-  --tabbar-control-size: 1.75rem;
-  --tabbar-control-gap: 0.25rem;
-  --tabbar-control-radius: 0.375rem;
-  --editor-background: #1e1e1e;
-  --editor-foreground: #d4d4d4;
-  --editor-line-highlight: #ffffff0a;
-  --editor-selection: #264f78;
-  --editor-cursor: #aeafad;
-  --editor-line-number: #858585;
-  --editor-line-number-active: #c6c6c6;
-  --editor-indent-guide: #404040;
-  --editor-widget-background: #252526;
-  --editor-widget-foreground: var(--popover-foreground);
-  --editor-widget-border: #454545;
-  --search-match-background: #ea5c0055;
-  --search-match-border: #ea5c00;
-  --search-match-foreground: var(--foreground);
-  --search-context-foreground: var(--muted-foreground);
-  --search-results-info-foreground: var(--muted-foreground);
-  --editor-find-match-background: #515c6a;
-  --editor-find-match-border: #ea5c00;
-  --editor-find-match-highlight-background: #ea5c0055;
-  --editor-keyword: var(--terminal-magenta);
-  --editor-keyword-control: var(--editor-keyword);
-  --editor-string: var(--terminal-green);
-  --editor-number: var(--terminal-yellow);
-  --editor-comment: var(--muted-foreground);
-  --editor-type: var(--terminal-cyan);
-  --editor-function: var(--terminal-blue);
-  --editor-variable: var(--editor-foreground);
-  --editor-operator: var(--muted-foreground);
-  --editor-tag: var(--terminal-red);
-  --editor-attribute: var(--terminal-yellow);
-  --editor-constant: var(--editor-number);
-  --editor-property: var(--editor-variable);
-  --editor-parameter: var(--editor-variable);
-  --editor-namespace: var(--editor-type);
-  --editor-enum: var(--editor-type);
-  --editor-enum-member: var(--editor-constant);
-  --editor-type-parameter: var(--editor-type);
-  --editor-builtin: var(--editor-type);
-  --editor-decorator: var(--editor-function);
-  --editor-macro: var(--editor-function);
-  --editor-event: var(--editor-property);
-  --editor-readonly: var(--editor-constant);
-  --editor-regexp: var(--editor-tag);
-  --editor-escape: var(--editor-number);
-  --editor-unit: var(--editor-number);
-  --editor-invalid: var(--destructive);
-  --editor-heading: var(--editor-keyword);
-  --editor-link: var(--editor-string);
-  --editor-punctuation: var(--editor-operator);
-  --editor-label: var(--editor-attribute);
-  --editor-selector: var(--editor-attribute);
-  --editor-modifier: var(--editor-keyword);
-  /* Editor geometry (§T): line-height 0 = density preset wins in
-     useMonacoOptions; positive value overrides density. */
-  --editor-line-height: 0;
-  --editor-letter-spacing: 0px;
-  --editor-gutter-width: 10px;
-  --editor-line-number-min-chars: 5;
-  --editor-cursor-width: 2px;
-  --editor-padding-y: var(--main-gap);
-  --editor-minimap-scale: 1;
-  --editor-minimap-max-column: 120;
-  --editor-minimap-opacity: 0.75;
-  --breadcrumb-height: 20px;
-  --breadcrumb-padding-x: 8px;
-  --breadcrumb-gap: 2px;
-  --breadcrumb-font: inherit;
-  --breadcrumb-font-size: var(--text-xs);
-  --breadcrumb-font-weight: 400;
-  --breadcrumb-foreground: var(--muted-foreground);
-  --breadcrumb-active-foreground: var(--foreground);
-  --breadcrumb-separator-color: var(--breadcrumb-foreground);
-  --breadcrumb-hover-background: var(--accent);
-  --breadcrumb-hover-foreground: var(--accent-foreground);
-  --breadcrumb-item-padding-x: 4px;
-  --breadcrumb-item-radius: var(--radius-sm);
-  --terminal-background: #0a0a0a;
-  --terminal-foreground: #e5e5e5;
-  --terminal-cursor: #e5e5e5;
-  --terminal-selection: #ffffff33;
-  --terminal-black: #000000;
-  --terminal-red: #cd3131;
-  --terminal-green: #0dbc79;
-  --terminal-yellow: #e5e510;
-  --terminal-blue: #2472c8;
-  --terminal-magenta: #bc3fbc;
-  --terminal-cyan: #11a8cd;
-  --terminal-white: #e5e5e5;
-  --terminal-bright-black: #666666;
-  --terminal-bright-red: #f14c4c;
-  --terminal-bright-green: #23d18b;
-  --terminal-bright-yellow: #f5f543;
-  --terminal-bright-blue: #3b8eea;
-  --terminal-bright-magenta: #d670d6;
-  --terminal-bright-cyan: #29b8db;
-  --terminal-bright-white: #ffffff;
-  /* Terminal geometry (§T) + menubar/layout-controls (§L). */
-  --terminal-padding-x: 0.5rem;
-  --terminal-padding-y: 0.5rem;
-  --terminal-line-height: 1;
-  --terminal-letter-spacing: 0px;
-  --terminal-cursor-width: 1px;
-  --menubar-item-padding-x: calc(var(--shell-spacing) * 1.5);
-  --menubar-gap: var(--shell-spacing);
-  --menubar-item-font-size: var(--text-sm);
-  --menubar-item-font-weight: 500;
-  --menubar-item-radius: var(--radius-sm);
-  --menubar-item-hover-background: var(--muted);
-  --window-title-align: left;
-  --window-title-font: var(--font-sans);
-  --window-title-font-size: var(--text-sm);
-  --window-title-font-weight: 600;
-  --window-title-color: var(--foreground);
-  --window-title-letter-spacing: 0px;
-  --window-title-transform: none;
-  --window-title-max-width: 32rem;
-  --window-title-opacity: 1;
-  --layout-controls-size: 1.75rem;
-  --layout-controls-radius: var(--button-radius);
-  --mermaid-background: transparent;
-  --mermaid-primary: #1f2020;
-  --mermaid-primary-text: #cccccc;
-  --mermaid-primary-border: #a3a3a3;
-  --mermaid-line: #d3d3d3;
-  --mermaid-secondary: #2a2a2a;
-  --mermaid-tertiary: #1a1a1a;
-  --mermaid-note-background: #fff5ad;
-  --mermaid-note-text: #333333;
-  --mermaid-error-background: #552222;
-  --mermaid-error-text: #ffcccc;
-  /* Shape scale + transient/control surfaces (STYLING-ENGINE §G),
-     registered in lib/theme.ts group "Shape". Menu item radius is
-     concentric: outer radius minus menu padding, computed. */
-  --radius-2xl: calc(var(--radius) + 8px);
-  --menu-padding: calc(var(--density-pad-x) * 0.4);
-  --menu-item-radius: max(0px, calc(var(--menu-radius) - var(--menu-padding)));
-  --transient-border-style: solid;
-  --border-width: 1px;
-  --ring-width: 3px;
-  --spacing: 0.25rem;
-  --font-sans: Inter, ui-sans-system, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --shadow-sm: 0 1px 2px oklch(0 0 0 / 30%);
-  --shadow-md: 0 4px 12px oklch(0 0 0 / 40%);
-  --shadow-lg: 0 12px 32px oklch(0 0 0 / 50%);
-  --overlay-blur: 4px;
-  --disabled-opacity: 0.5;
-  /* Material & interaction states (STYLING-ENGINE §D/§I/§K): registered
-     in lib/theme.ts group "Material". appearance.material presets are
-     bundles of these vars (section at end of file); explicit theme-var
-     values inline on <html> win over a preset. */
-  --material-blur: 0px;
-  --material-saturation: 1;
-  --material-tint: transparent;
-  --window-backdrop-tint: transparent;
-  --window-backdrop-tint-strength: 6;
-  --window-backdrop-image: none;
-  --window-backdrop-size: cover;
-  --window-backdrop-position: center;
-  --sidebar-material-background: transparent;
-  --material-noise-opacity: 0;
-  --material-edge-highlight: transparent;
-  --tooltip-max-width: 20rem;
-  --scrollbar-width: 10px;
-  --scrollbar-hover-width: 12px;
-  --scrollbar-thumb-radius: 999px;
-  --link-color: var(--primary);
-  --link-hover-color: var(--dockflow-accent-hover);
-  --link-underline-offset: 2px;
-  --pressed-scale: 1;
-  --drag-ghost-opacity: 0.6;
-  --drop-indicator-color: var(--ring);
-  --drop-indicator-width: 2px;
-  --drop-indicator-background: var(--accent);
-  --dirty-indicator-size: 0.5rem;
-  --dirty-indicator-radius: 999px;
-  --dirty-indicator-rotation: 0deg;
-  --status-error-background: color-mix(in oklch, var(--destructive) 10%, var(--card));
-  --status-error-foreground: color-mix(in oklch, var(--destructive) 45%, var(--foreground));
-  --status-error-border: color-mix(in oklch, var(--destructive) 40%, var(--border));
-  --status-warning-background: color-mix(in oklch, var(--warning) 12%, var(--card));
-  --status-warning-foreground: color-mix(in oklch, var(--warning) 50%, var(--foreground));
-  --status-warning-border: color-mix(in oklch, var(--warning) 45%, var(--border));
-  --status-info-background: color-mix(in oklch, var(--info) 10%, var(--card));
-  --status-info-foreground: color-mix(in oklch, var(--info) 50%, var(--foreground));
-  --status-info-border: color-mix(in oklch, var(--info) 40%, var(--border));
-  --status-success-background: color-mix(in oklch, var(--success) 10%, var(--card));
-  --status-success-foreground: color-mix(in oklch, var(--success) 50%, var(--foreground));
-  --status-success-border: color-mix(in oklch, var(--success) 40%, var(--border));
-  --font-feature-settings: normal;
-  --font-sidebar: var(--font-sans);
-  --font-tabs: var(--font-sans);
-  --font-statusbar: var(--font-sans);
-  /* Motion tokens: registered theme vars (group "Motion"), so profiles
-     pin custom durations/easings as data. appearance.motion reduced/off
-     and the OS reduced-motion query collapse durations with !important
-     (Motion + focus section), which always wins over these values. */
-  --motion-duration-fast: 120ms;
-  --motion-duration-base: 180ms;
-  --motion-duration-slow: 260ms;
-  --motion-duration-sidebar: var(--motion-duration-base);
-  --motion-duration-dock: var(--motion-duration-base);
-  --motion-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
-  --motion-ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
-  --motion-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --motion-ease-dock: var(--motion-ease-spring);
-  --motion-skeleton-duration: 2s;
   --motion-duration-attention: 600ms;
-  --motion-duration-minimize: 320ms;
-  --window-minimize-scale: 0.08;
-  --window-minimize-genie-skew: 12deg;
   --motion-enter-offset: 8px;
   --motion-enter-scale: 0.95;
   --dock-attention-height: 18px;
@@ -1322,7 +649,7 @@ body {
   --dv-floating-box-shadow: var(--shadow-lg);
   --dv-overlay-z-index: 40;
   --dv-border-radius: var(--radius);
-  --dv-tab-border-radius: calc(var(--radius) - 4px);
+  --dv-tab-border-radius: var(--radius-sm);
   --dv-sash-color: var(--sash-color);
   /* Accent dragline on hover/drag only; Dockview's default 0.5s
      transition-delay made the line feel absent, so no delay. */
@@ -1534,148 +861,6 @@ html[data-tab-style] .tab-plus-after-tabs {
   > .dv-sash:not(.dv-disabled)::before {
   top: calc(-1 * var(--sash-hit-extent));
   bottom: calc(-1 * var(--sash-hit-extent));
-}
-
-/* react-diff-view dark theme (word-level diff in the Git panel) */
-.dark {
-  --diff-text-color: var(--foreground);
-  --diff-selection-background-color: oklch(0.45 0.08 250);
-  --diff-gutter-insert-background-color: oklch(0.32 0.07 150);
-  --diff-gutter-delete-background-color: oklch(0.32 0.08 20);
-  --diff-code-insert-background-color: oklch(0.27 0.05 150);
-  --diff-code-delete-background-color: oklch(0.27 0.05 20);
-  --diff-code-insert-edit-background-color: oklch(0.42 0.1 150);
-  --diff-code-delete-edit-background-color: oklch(0.42 0.11 20);
-}
-
-/* Light theme (appearance.theme) — :root above is the dark palette. */
-.light {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.525 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --diff-text-color: var(--foreground);
-
-  --primary: oklch(0.205 0 0);
-  --ring: oklch(0.6 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-  --destructive-foreground: oklch(0.985 0 0);
-  --success: oklch(0.6 0.17 155);
-  --warning: oklch(0.68 0.16 75);
-  --info: oklch(0.58 0.16 250);
-  --overlay: oklch(0 0 0 / 25%);
-  --selection: oklch(0.75 0 0 / 40%);
-  --scrollbar-thumb: oklch(0 0 0 / 22%);
-  --diff-selection-background-color: oklch(0.85 0.06 250);
-  --diff-gutter-insert-background-color: oklch(0.9 0.06 150);
-  --diff-gutter-delete-background-color: oklch(0.9 0.05 20);
-  --diff-code-insert-background-color: oklch(0.95 0.04 150);
-  --diff-code-delete-background-color: oklch(0.95 0.03 20);
-  --diff-code-insert-edit-background-color: oklch(0.85 0.09 150);
-  --diff-code-delete-edit-background-color: oklch(0.85 0.07 20);
-  --editor-background: #ffffff;
-  --editor-foreground: #000000;
-  --editor-line-highlight: #0000000a;
-  --editor-selection: #add6ff;
-  --editor-cursor: #000000;
-  --editor-line-number: #237893;
-  --editor-line-number-active: #0b216f;
-  --editor-indent-guide: #d3d3d3;
-  --editor-widget-background: #f3f3f3;
-  --editor-widget-foreground: var(--popover-foreground);
-  --editor-widget-border: #c8c8c8;
-  --search-match-background: #f8c9ab;
-  --search-match-border: #ea5c00;
-  --search-match-foreground: var(--foreground);
-  --search-context-foreground: var(--muted-foreground);
-  --search-results-info-foreground: var(--muted-foreground);
-  --editor-find-match-background: #a8ac94;
-  --editor-find-match-border: #ea5c00;
-  --editor-find-match-highlight-background: #ea5c0055;
-  --editor-keyword: var(--terminal-magenta);
-  --editor-keyword-control: var(--editor-keyword);
-  --editor-string: var(--terminal-green);
-  --editor-number: var(--terminal-yellow);
-  --editor-comment: var(--muted-foreground);
-  --editor-type: var(--terminal-cyan);
-  --editor-function: var(--terminal-blue);
-  --editor-variable: var(--editor-foreground);
-  --editor-operator: var(--muted-foreground);
-  --editor-tag: var(--terminal-red);
-  --editor-attribute: var(--terminal-yellow);
-  --editor-constant: var(--editor-number);
-  --editor-property: var(--editor-variable);
-  --editor-parameter: var(--editor-variable);
-  --editor-namespace: var(--editor-type);
-  --editor-enum: var(--editor-type);
-  --editor-enum-member: var(--editor-constant);
-  --editor-type-parameter: var(--editor-type);
-  --editor-builtin: var(--editor-type);
-  --editor-decorator: var(--editor-function);
-  --editor-macro: var(--editor-function);
-  --editor-event: var(--editor-property);
-  --editor-readonly: var(--editor-constant);
-  --editor-regexp: var(--editor-tag);
-  --editor-escape: var(--editor-number);
-  --editor-unit: var(--editor-number);
-  --editor-invalid: var(--destructive);
-  --editor-heading: var(--editor-keyword);
-  --editor-link: var(--editor-string);
-  --editor-punctuation: var(--editor-operator);
-  --editor-label: var(--editor-attribute);
-  --editor-selector: var(--editor-attribute);
-  --editor-modifier: var(--editor-keyword);
-  --terminal-background: #ffffff;
-  --terminal-foreground: #171717;
-  --terminal-cursor: #171717;
-  --terminal-selection: #00000022;
-  --terminal-white: #555555;
-  --terminal-green: #00bc00;
-  --terminal-yellow: #949800;
-  --terminal-blue: #0451a5;
-  --terminal-magenta: #bc05bc;
-  --terminal-cyan: #0598bc;
-  --terminal-bright-red: #cd3131;
-  --terminal-bright-green: #14ce14;
-  --terminal-bright-yellow: #b5ba00;
-  --terminal-bright-blue: #0451a5;
-  --terminal-bright-magenta: #bc05bc;
-  --terminal-bright-cyan: #0598bc;
-  --terminal-bright-white: #a5a5a5;
-  --mermaid-primary: #ececff;
-  --mermaid-primary-text: #333333;
-  --mermaid-line: #333333;
-  --mermaid-secondary: #ffffde;
-  --mermaid-tertiary: #fff5ad;
-  --mermaid-error-background: #ffdddd;
-  --mermaid-error-text: #552222;
-  --shadow-sm: 0 1px 2px oklch(0 0 0 / 8%);
-  --shadow-md: 0 4px 12px oklch(0 0 0 / 12%);
-  --shadow-lg: 0 12px 32px oklch(0 0 0 / 16%);
 }
 
 /* ==========================================================================
@@ -2300,6 +1485,17 @@ html[data-density-region-main="spacious"] .dockflow-main-card {
 html[data-touch-mode="on"] {
   --min-target-size: 44px;
   --touch-spacing-multiplier: 1.5;
+}
+
+/* Auto touch density (UX checklist §6, TODO row 41): a coarse
+   primary pointer gets touch targets without a settings visit;
+   plugging in a mouse/trackpad (fine primary pointer) returns to
+   the chosen density live, no reload. */
+@media (pointer: coarse) {
+  html[data-touch-mode="auto"] {
+    --min-target-size: 44px;
+    --touch-spacing-multiplier: 1.5;
+  }
 }
 
 /* --- Buttons / toggles -----------------------------------------------------
@@ -3239,7 +2435,7 @@ html[data-touch-mode="on"] {
    references --primary (not the raw accent) so a theme preset that
    overrides --primary also drives links, tab indicators and carets.
    ========================================================================== */
-/* biome-ignore lint/style/noDescendingSpecificity: custom properties only, no cascade conflict with the .light block above */
+/* biome-ignore lint/style/noDescendingSpecificity: custom properties only, no cascade conflict with generated theme defaults */
 html {
   --dockflow-accent: var(--primary);
   --dockflow-accent-hover: color-mix(in oklch, var(--primary) 82%, var(--foreground));
@@ -4277,46 +3473,13 @@ html[data-panel-alignment="right"][data-secondary-panel-location="top"]
     var(--main-effective-radius, var(--main-radius));
 }
 
-/* ==========================================================================
-   Highlight style (appearance.highlightStyle: fill | bottom-line |
-   top-line | side-line | border | dot | glow; default fill)
-   --------------------------------------------------------------------------
-   ONE active/selected indication for the whole UI, keyed off
-   html[data-highlight-style] (lib/settings.ts; a missing attribute —
-   before settings apply — behaves as fill, the default). Tab style is
-   shape only; this section owns how the active tab is marked, including
-   neutralising the pill/filled solid active fill for non-fill styles
-   so the chosen indicator is what reads.
-   Surfaces (the :is(...) list repeated below): [data-highlight-active]
-   hook (file tree, git change list, omnibar suggestions, pinned /
-   secondary-toggle bar buttons, shell-layout edit selection), sidebar
-   menu buttons [data-active], settings nav [aria-current], command
-   palette [data-selected="true"], shadcn tabs triggers, menu
-   checkbox/radio items [aria-checked="true"] + highlighted/open menu
-   items, select/combobox highlighted+selected items, and Dockview
-   .dv-active-tab. Destructive menu items keep their red treatment.
-   Indicators are background gradients / inset shadows, never
-   pseudo-elements (Dockview and tabs triggers own theirs) and never
-   geometry: activating an item cannot resize it. Border/glow follow
-   each surface's own border-radius (no --highlight-radius on purpose).
-   Colours/thickness are the Highlight theme vars (lib/theme.ts);
-   --highlight-color defaults to --primary, which the accent setting
-   derives, so accent/preset changes flow through until overridden.
-   ========================================================================== */
-/* biome-ignore lint/style/noDescendingSpecificity: custom properties only, no cascade conflict */
-html {
-  --highlight-color: var(--primary);
-  --highlight-fill: color-mix(in oklch, var(--highlight-color) 26%, transparent);
-  --highlight-foreground: var(--foreground);
-  --highlight-solid-foreground: oklch(
-    from var(--highlight-color) clamp(0.12, calc((0.68 - l) * 100), 0.98) 0 0
-  );
-  --highlight-width: 2px;
-  --highlight-glow-blur: 12px;
-}
-html.light {
-  --highlight-fill: color-mix(in oklch, var(--highlight-color) 20%, transparent);
-}
+/* Highlight system: one active/focus treatment for every selectable
+   surface. Colours/thickness are the Highlight theme vars (registry
+   defaults in theme-defaults.generated.css); --highlight-color chains
+   to --primary, which the accent setting derives, so accent/preset
+   changes flow through until overridden. Indicators are background
+   gradients / inset shadows, never pseudo-elements and never geometry:
+   activating an item cannot resize it. */
 
 /* Shared active text colour (tabs keep their Dockview colour vars;
    the shell-edit wrapper must not recolour the element it wraps). */
@@ -5032,6 +4195,7 @@ html[data-highlight-style] [data-pinned-surface="activity-bar"] button[data-high
   border-style: var(--border-style);
 }
 [data-slot="popover-content"],
+[data-slot="preview-card-content"],
 [data-slot="tooltip-content"] {
   border-radius: var(--popover-radius);
   box-shadow: var(--popover-shadow);
@@ -5606,12 +4770,12 @@ html .monaco-editor .find-widget {
 }
 .monaco-editor .find-widget .monaco-inputbox,
 .monaco-editor .rename-box .rename-input {
-  border-radius: calc(var(--radius) - 4px);
+  border-radius: var(--radius-sm);
   font-family: var(--font-sans);
 }
 .monaco-editor .suggest-widget .monaco-list-row,
 .monaco-editor .monaco-menu .monaco-action-bar .action-item {
-  border-radius: calc(var(--radius) - 4px);
+  border-radius: var(--radius-sm);
 }
 .monaco-editor .monaco-hover .markdown-hover code,
 .monaco-editor .suggest-widget .monaco-list-row .label-name,
@@ -5629,36 +4793,14 @@ html .monaco-editor .find-widget {
 }
 .monaco-editor .editor-widget .monaco-button,
 .monaco-editor .find-widget .button {
-  border-radius: calc(var(--radius) - 4px);
+  border-radius: var(--radius-sm);
 }
 
-/* Chat panel surfaces (theme vars, group Chat in theme.ts): column,
-   message type, user bubble, composer pill, conversations sidebar.
-   Defaults reproduce the previous hardcoded look; profiles pin exact
-   values (e.g. ChatGPT 768px column / 28px composer / 24px bubble).
-   Hooks are data-chat-* attributes — no profile branches anywhere. */
+/* Agent panel surfaces: registered defaults (column, bubble, composer,
+   sidebar) come from the registry via theme-defaults.generated.css;
+   these unregistered derivations stay here. Hooks are data-chat-*
+   attributes — no profile branches anywhere. */
 :root {
-  --chat-column-width: 48rem;
-  --chat-font-size: 0.875rem;
-  --chat-line-height: var(--leading-prose);
-  --chat-user-bubble-background: color-mix(in oklch, var(--primary) 10%, transparent);
-  --chat-user-bubble-radius: 1rem;
-  --chat-user-bubble-padding-x: 0.875rem;
-  --chat-user-bubble-padding-y: 0.625rem;
-  --chat-user-bubble-max-width: 85%;
-  --chat-composer-background: var(--background);
-  --chat-composer-border: var(--border);
-  --chat-composer-radius: 1rem;
-  --chat-composer-shadow: none;
-  --chat-composer-font-size: 0.875rem;
-  --chat-sidebar-width: 240px;
-  --chat-sidebar-background: var(--shell-background);
-  --chat-sidebar-radius: 0px;
-  --chat-sidebar-margin: 0px;
-  --chat-panel-background: var(--main-background);
-  --chat-main-background: transparent;
-  --chat-main-radius: 0px;
-  --chat-main-margin: 0px;
   --chat-message-spacing: 1.25rem;
   --chat-composer-button-size: 2rem;
   --chat-composer-button-gap: 0.375rem;
@@ -5669,13 +4811,8 @@ html .monaco-editor .find-widget {
   --chat-assistant-bubble-background: color-mix(in oklch, var(--muted) 60%, transparent);
   --chat-assistant-bubble-radius: 1rem;
   --chat-assistant-bubble-max-width: 85%;
-  --chat-row-height: 1.75rem;
-  --chat-row-radius: 0.375rem;
-  --chat-row-font-size: 0.875rem;
 }
-.dark {
-  --chat-user-bubble-background: color-mix(in oklch, var(--primary) 20%, transparent);
-}
+
 [data-chat-column] {
   max-width: var(--chat-column-width);
 }
@@ -5972,6 +5109,7 @@ html[data-increase-contrast="on"] {
   border-bottom-right-radius: var(--dialog-radius);
 }
 [data-slot="popover-content"],
+[data-slot="preview-card-content"],
 [data-slot="tooltip-content"] {
   border-radius: var(--popover-radius);
   box-shadow: var(--popover-shadow);
@@ -6277,124 +5415,6 @@ html[data-preview-tab-italic="off"] [data-preview-tab] .italic {
   height: var(--icon-size);
 }
 
-/* Restored by parse-repair: declarations from the union-merge
-   branches that were displaced into the corrupted tail after
-   the last complete rule (icon scale, dedicated colour vars,
-   window controls/tooltip, panel/tab alignment). Grouped by
-   selector; :root vars precede their .light counterparts. */
-:root {
-  --kbd-border: color-mix(in oklch, var(--foreground) 12%, transparent);
-  --kbd-shadow: inset 0 -1px 0 color-mix(in oklch, var(--foreground) 10%, transparent);
-  --kbd-gap: 0.1875rem;
-  --kbd-chord-gap: 0.5rem;
-  --menu-shortcut-gap: 1rem;
-  --menu-border-color: color-mix(in oklch, var(--foreground) 10%, transparent);
-  --account-menu-width: 15rem;
-  --scrollbar-thumb-hover: var(--scrollbar-thumb);
-  --scrollbar-thumb-active: var(--scrollbar-thumb);
-  --editor-group-header-tabs-background: var(--tab-background);
-  --editor-group-header-tabs-border: var(--tab-border);
-  --panel-title-active-foreground: var(--tab-active-foreground);
-  --panel-title-inactive-foreground: var(--tab-foreground);
-  --panel-title-active-border: var(--tab-active-border-top);
-  --sidebar-section-header-background: transparent;
-  --sidebar-section-header-foreground: var(--sidebar-foreground);
-  --sidebar-section-header-border: transparent;
-  --list-active-selection-background: var(--sidebar-accent);
-  --list-active-selection-foreground: var(--sidebar-accent-foreground);
-  --list-inactive-selection-background: var(--sidebar-accent);
-  --list-focus-background: var(--sidebar-accent);
-  --input-background: transparent;
-  --input-placeholder-foreground: var(--muted-foreground);
-  --selection-background: var(--selection);
-  --error-foreground: color-mix(in oklch, var(--destructive) 60%, var(--foreground));
-  --list-highlight-foreground: color-mix(in oklch, var(--ring) 60%, var(--foreground));
-  --button-hover-background: color-mix(in oklch, var(--primary) 80%, transparent);
-  --menu-selection-background: var(--accent);
-  --quick-input-list-focus-background: var(--accent);
-  --notification-center-header-background: var(--card);
-  --breadcrumb-focus-foreground: var(--foreground);
-  --tree-indent-guides-stroke: var(--border);
-  --git-decoration-modified-foreground: color-mix(in oklch, var(--warning) 50%, var(--foreground));
-  --git-decoration-deleted-foreground: color-mix(
-    in oklch,
-    var(--destructive) 60%,
-    var(--foreground)
-  );
-  --git-decoration-untracked-foreground: color-mix(in oklch, var(--success) 50%, var(--foreground));
-  --git-decoration-ignored-foreground: var(--muted-foreground);
-  --git-decoration-conflicting-foreground: color-mix(
-    in oklch,
-    var(--destructive) 60%,
-    var(--foreground)
-  );
-  --git-decoration-added-foreground: color-mix(in oklch, var(--success) 50%, var(--foreground));
-  --editor-inactive-selection-background: color-mix(
-    in oklch,
-    var(--editor-selection) 45%,
-    transparent
-  );
-  --editor-word-highlight-background: color-mix(in oklch, var(--highlight-color) 13%, transparent);
-  --editor-whitespace-foreground: color-mix(
-    in oklch,
-    var(--muted-foreground) 55%,
-    var(--foreground)
-  );
-  --editor-indent-guide-active: color-mix(in oklch, var(--highlight-color) 55%, transparent);
-  --editor-bracket-match-background: color-mix(in oklch, var(--highlight-color) 18%, transparent);
-  --editor-bracket-match-border: color-mix(in oklch, var(--highlight-color) 60%, transparent);
-  --editor-error-foreground: color-mix(in oklch, var(--destructive) 60%, var(--foreground));
-  --editor-warning-foreground: color-mix(in oklch, var(--warning) 50%, var(--foreground));
-  --editor-info-foreground: color-mix(in oklch, var(--info) 50%, var(--foreground));
-  --editor-gutter-background: var(--editor-background);
-  --editor-gutter-modified-background: var(--info);
-  --editor-gutter-added-background: var(--success);
-  --editor-gutter-deleted-background: var(--destructive);
-  --editor-minimap-background: var(--editor-background);
-  --editor-minimap-slider-background: color-mix(in oklch, var(--muted-foreground) 18%, transparent);
-  --editor-hover-widget-background: var(--editor-widget-background);
-  --editor-suggest-widget-background: var(--editor-widget-background);
-  --editor-suggest-widget-selected-background: var(--accent);
-  --input-option-active-background: color-mix(in oklch, var(--highlight-color) 25%, transparent);
-  --peek-view-border: var(--highlight-color);
-  --peek-view-editor-background: var(--editor-background);
-  --peek-view-result-background: color-mix(
-    in oklch,
-    var(--editor-widget-background) 60%,
-    var(--editor-background)
-  );
-  --merge-current-header-background: color-mix(in oklch, var(--success) 35%, transparent);
-  --merge-incoming-header-background: color-mix(in oklch, var(--info) 35%, transparent);
-  --titlebar-inactive-background: var(--titlebar-background);
-  /* Dedicated colour vars (VS Code §29 batch 6). */
-  --statusbar-debugging-background: var(--statusbar-background);
-  --statusbar-no-folder-background: var(--statusbar-background);
-  --debug-toolbar-background: var(--card);
-  --testing-icon-passed: var(--success);
-  --testing-icon-failed: var(--destructive);
-  --chart-line: var(--border);
-  --contrast-border: transparent;
-  --window-control-disc-active-filter: brightness(0.92);
-  --window-control-disc-shadow:
-    inset 0 0 0 1px oklch(0 0 0 / 14%), inset 0 1px 0 oklch(1 0 0 / 28%);
-  --window-control-active-scale: 0.92;
-  --window-control-focus-ring: var(--ring);
-  --window-control-cluster-padding-inline: var(--shell-spacing);
-  --tooltip-background: var(--foreground);
-  --tooltip-foreground: var(--background);
-  --tooltip-border: color-mix(in srgb, var(--background) 16%, transparent);
-  --tooltip-border-width: 1px;
-  --tooltip-line-height: 1.35;
-  --tooltip-font-weight: 500;
-  --tooltip-gap: 0.5rem;
-  --tooltip-arrow-size: 0.625rem;
-  --tooltip-kbd-background: color-mix(in srgb, var(--background) 14%, transparent);
-  --tooltip-kbd-border: color-mix(in srgb, var(--background) 24%, transparent);
-  --tooltip-kbd-radius: 0.25rem;
-  --tooltip-kbd-padding-x: 0.3125rem;
-  --tooltip-kbd-padding-y: 0.0625rem;
-  --tooltip-kbd-font-size: 0.625rem;
-}
 [data-sidebar="menu-button"][data-size="default"],
 [data-slot="sidebar-group-label"],
 [data-slot="sidebar-menu-skeleton"] {
@@ -6406,93 +5426,7 @@ html[data-preview-tab-italic="off"] [data-preview-tab] .italic {
 *::-webkit-scrollbar-thumb:active {
   background: var(--scrollbar-thumb-active);
 }
-.light {
-  --scrollbar-thumb-hover: var(--scrollbar-thumb);
-  --scrollbar-thumb-active: var(--scrollbar-thumb);
-  --editor-group-header-tabs-background: var(--tab-background);
-  --editor-group-header-tabs-border: var(--tab-border);
-  --panel-title-active-foreground: var(--tab-active-foreground);
-  --panel-title-inactive-foreground: var(--tab-foreground);
-  --panel-title-active-border: var(--tab-active-border-top);
-  --sidebar-section-header-background: transparent;
-  --sidebar-section-header-foreground: var(--sidebar-foreground);
-  --sidebar-section-header-border: transparent;
-  --list-active-selection-background: var(--sidebar-accent);
-  --list-active-selection-foreground: var(--sidebar-accent-foreground);
-  --list-inactive-selection-background: var(--sidebar-accent);
-  --list-focus-background: var(--sidebar-accent);
-  --input-background: transparent;
-  --input-placeholder-foreground: var(--muted-foreground);
-  --selection-background: var(--selection);
-  --error-foreground: color-mix(in oklch, var(--destructive) 60%, var(--foreground));
-  --list-highlight-foreground: color-mix(in oklch, var(--ring) 60%, var(--foreground));
-  --button-hover-background: color-mix(in oklch, var(--primary) 80%, transparent);
-  --menu-selection-background: var(--accent);
-  --quick-input-list-focus-background: var(--accent);
-  --notification-center-header-background: var(--card);
-  --breadcrumb-foreground: var(--muted-foreground);
-  --breadcrumb-focus-foreground: var(--foreground);
-  --tree-indent-guides-stroke: var(--border);
-  --git-decoration-modified-foreground: color-mix(in oklch, var(--warning) 50%, var(--foreground));
-  --git-decoration-deleted-foreground: color-mix(
-    in oklch,
-    var(--destructive) 60%,
-    var(--foreground)
-  );
-  --git-decoration-untracked-foreground: color-mix(in oklch, var(--success) 50%, var(--foreground));
-  --git-decoration-ignored-foreground: var(--muted-foreground);
-  --git-decoration-conflicting-foreground: color-mix(
-    in oklch,
-    var(--destructive) 60%,
-    var(--foreground)
-  );
-  --git-decoration-added-foreground: color-mix(in oklch, var(--success) 50%, var(--foreground));
-  --editor-inactive-selection-background: color-mix(
-    in oklch,
-    var(--editor-selection) 45%,
-    transparent
-  );
-  --editor-word-highlight-background: color-mix(in oklch, var(--highlight-color) 13%, transparent);
-  --editor-whitespace-foreground: color-mix(
-    in oklch,
-    var(--muted-foreground) 55%,
-    var(--foreground)
-  );
-  --editor-indent-guide-active: color-mix(in oklch, var(--highlight-color) 55%, transparent);
-  --editor-bracket-match-background: color-mix(in oklch, var(--highlight-color) 18%, transparent);
-  --editor-bracket-match-border: color-mix(in oklch, var(--highlight-color) 60%, transparent);
-  --editor-error-foreground: color-mix(in oklch, var(--destructive) 60%, var(--foreground));
-  --editor-warning-foreground: color-mix(in oklch, var(--warning) 50%, var(--foreground));
-  --editor-info-foreground: color-mix(in oklch, var(--info) 50%, var(--foreground));
-  --editor-gutter-background: var(--editor-background);
-  --editor-gutter-modified-background: var(--info);
-  --editor-gutter-added-background: var(--success);
-  --editor-gutter-deleted-background: var(--destructive);
-  --editor-minimap-background: var(--editor-background);
-  --editor-minimap-slider-background: color-mix(in oklch, var(--muted-foreground) 18%, transparent);
-  --editor-hover-widget-background: var(--editor-widget-background);
-  --editor-suggest-widget-background: var(--editor-widget-background);
-  --editor-suggest-widget-selected-background: var(--accent);
-  --input-option-active-background: color-mix(in oklch, var(--highlight-color) 25%, transparent);
-  --peek-view-border: var(--highlight-color);
-  --peek-view-editor-background: var(--editor-background);
-  --peek-view-result-background: color-mix(
-    in oklch,
-    var(--editor-widget-background) 60%,
-    var(--editor-background)
-  );
-  --merge-current-header-background: color-mix(in oklch, var(--success) 35%, transparent);
-  --merge-incoming-header-background: color-mix(in oklch, var(--info) 35%, transparent);
-  --titlebar-inactive-background: var(--titlebar-background);
-  /* Dedicated colour vars (VS Code §29 batch 6). */
-  --statusbar-debugging-background: var(--statusbar-background);
-  --statusbar-no-folder-background: var(--statusbar-background);
-  --debug-toolbar-background: var(--card);
-  --testing-icon-passed: var(--success);
-  --testing-icon-failed: var(--destructive);
-  --chart-line: var(--border);
-  --contrast-border: transparent;
-}
+
 html[data-window-active="false"] [data-shell-titlebar] {
   background: var(--titlebar-inactive-background);
 }

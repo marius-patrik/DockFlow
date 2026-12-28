@@ -15,6 +15,7 @@ import {
   Save,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Database,
   FolderOpen,
@@ -95,6 +96,7 @@ export function openPalette() {
 }
 
 export function MenubarElement() {
+  const { t } = useTranslation();
   const { toggleSidebar } = useSidebar();
   // window.menuBarVisibility: classic / compact / toggle (Alt) / hidden.
   const menuBarVisibility = resolveMenuBarVisibility(useSetting('window.menuBarVisibility'));
@@ -162,7 +164,9 @@ export function MenubarElement() {
       icon: Save,
       shortcut: bindingLabel('file.save'),
       disabled: true,
-      disabledReason: 'nothing to save in this panel',
+      disabledReason: t('menuDisabled.save', {
+        defaultValue: 'Nothing to save in this panel',
+      }),
       separatorBefore: true,
     },
   ];
@@ -184,7 +188,7 @@ export function MenubarElement() {
     {
       id: 'edit.cut',
       label: 'Cut',
-      shortcut: '⌘X',
+      shortcut: bindingLabel('edit.cut') || '⌘X',
       separatorBefore: true,
       onSelect: () => {
         const editable = getLastEditable();
@@ -202,7 +206,7 @@ export function MenubarElement() {
     {
       id: 'edit.copy',
       label: 'Copy',
-      shortcut: '⌘C',
+      shortcut: bindingLabel('edit.copy') || '⌘C',
       onSelect: () => {
         const text = selectionTextIn(getLastEditable());
         if (text) void writeClipboardText(text, { source: 'Copy' });
@@ -211,7 +215,7 @@ export function MenubarElement() {
     {
       id: 'edit.paste',
       label: 'Paste',
-      shortcut: '⌘V',
+      shortcut: bindingLabel('edit.paste') || '⌘V',
       onSelect: () => {
         const editable = getLastEditable();
         if (!editable || isReadOnlyEditable(editable)) return;
@@ -223,7 +227,7 @@ export function MenubarElement() {
     {
       id: 'edit.select-all',
       label: 'Select all',
-      shortcut: '⌘A',
+      shortcut: bindingLabel('edit.select-all') || '⌘A',
       onSelect: () => selectAllIn(getLastEditable()),
     },
     {
@@ -358,9 +362,9 @@ export function MenubarElement() {
       label: 'Help for this panel',
       icon: CircleHelp,
       disabled: !contextualHelpTopic(activePanelId),
-      disabledReason: contextualHelpTopic(activePanelId)
-        ? undefined
-        : 'no help topic for this panel',
+      disabledReason: t('menuDisabled.helpPanel', {
+        defaultValue: 'No help topic for this panel yet',
+      }),
       onSelect: () => openHelp('context'),
     },
     {

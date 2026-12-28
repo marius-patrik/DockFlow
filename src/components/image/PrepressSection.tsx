@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
@@ -153,26 +154,24 @@ export function PrepressSection({ doc }: { doc: Doc }) {
               ))}
             </select>
           </label>
-          <label>
+          <div className="flex items-center gap-1">
             lpi{' '}
-            <input
+            <NumericInput
               aria-label="Halftone frequency"
               className={`${inputCls} w-16`}
-              type="number"
               value={frequency}
-              onChange={(e) => setFrequency(Number(e.target.value) || 150)}
+              onChange={setFrequency}
             />
-          </label>
-          <label>
+          </div>
+          <div className="flex items-center gap-1">
             angle°{' '}
-            <input
+            <NumericInput
               aria-label="Halftone angle"
               className={`${inputCls} w-16`}
-              type="number"
               value={angle}
-              onChange={(e) => setAngle(Number(e.target.value) || 0)}
+              onChange={setAngle}
             />
-          </label>
+          </div>
           <label>
             shape{' '}
             <select
@@ -203,17 +202,16 @@ export function PrepressSection({ doc }: { doc: Doc }) {
           >
             Screen plate
           </Button>
-          <label>
+          <div className="flex items-center gap-1">
             Trap pt{' '}
-            <input
+            <NumericInput
               aria-label="Trap width points"
               className={`${inputCls} w-16`}
-              type="number"
-              step="0.05"
+              step={0.05}
               value={trapWidth}
-              onChange={(e) => setTrapWidth(Number(e.target.value) || 0)}
+              onChange={setTrapWidth}
             />
-          </label>
+          </div>
           <Button
             size="sm"
             variant="outline"

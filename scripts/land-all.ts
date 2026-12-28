@@ -10,6 +10,8 @@
  *   bun run land --only agent/foo,agent/bar
  *   bun run land --no-cleanup --skip-verify
  *   bun run land --batches 8   # max efficiency (Patrik 2026-12-28)
+ *   bun run land --no-speculative  # serial batch order (opt out)
+ *   bun run land --speculative-threshold 12
  *
  * Batch mode is the DEFAULT (Patrik 2026-12-28 efficiency): serial
  * landing under strict dev invalidates every other PR per merge and
@@ -43,6 +45,24 @@
  *      so stack ancestry survives. Retries the whole
  *      update-merge-push cycle if dev moved underneath;
  *   5. fetch the new origin/dev and continue with the next tip.
+ *
+ * Speculative by default (Patrik 2026-12-28 16:57: "waiting
+ * isnt gonan get it done faster"; 16:58 apply improvements to
+ * the process, not manual mega-batches): above the threshold
+ * (default 8 ready tips) land-all graph-colours tips by changed
+ * files into mega-batches (<=16 tips, zero intra-batch code-file
+ * overlap where the graph allows; .agents/** and lockfiles are
+ * shared append surfaces, excluded from the graph), builds them
+ * in parallel worktrees, publishes and arms ONLY the batch PRs
+ * (constituent PRs are disarmed first, so no duplicate CI or
+ * auto-merge theatre), and polls/lands all batches CONCURRENTLY
+ * — CI runs once per batch in parallel, whichever batch is
+ * green and up to date merges first, the rest re-merge dev and
+ * continue; no manual integrator order. Split-on-fail bisect
+ * halves also land concurrently. After a batch merges, its
+ * constituent PRs are closed superseded if still open, batch
+ * and constituent branches/worktrees are cleaned, and local vs
+ * GitHub branch names are reconciled and reported.
  *
  * Batch landing is fail-fast (2026-12-28): the batch PR gets
  * auto-merge armed, then landBatch polls mergeStateStatus +
@@ -80,6 +100,14 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
 import {
+  batchBranchName,
+  batchCountDecision,
+  planConstituentActions,
+  reconcileTodoFiles,
+  restPrToPr,
+  withRateLimitBackoff,
+} from './landing-automation';
+import {
   blockedBy,
   buildStackGraph,
   renderStackGraph,
@@ -110,24 +138,118 @@ const limit = Number(opt('--limit') ?? '0') || Number.POSITIVE_INFINITY;
 const only = (opt('--only') ?? '').split(',').filter(Boolean);
 const base = opt('--base') ?? 'dev';
 const serial = flag('--serial');
-/** Default batch count when --batches is absent (pure, unit-tested). */
+const speculativeForce = flag('--speculative');
+const speculativeOptOut = flag('--no-speculative');
+const speculativeThreshold =
+  Number(
+    opt('--speculative-threshold') ?? process.env.DOCKFLOW_LAND_SPECULATIVE_THRESHOLD ?? '8',
+  ) || 8;
+let speculative = false; // resolved in main() once tip count is known
+/**
+ * Default batch count (pure, unit-tested): adaptive ~10 tips/batch
+ * capped at 4, but a pile over the mega threshold (24) lands as ONE
+ * mega-batch — split-on-fail bisect bounds the blast radius and one
+ * CI wait drains the pile instead of four serial waits.
+ */
 export function defaultBatches(
   tipCount: number,
   requested: number | null,
   serialFlag: boolean,
 ): number {
-  if (serialFlag || requested === 0 || tipCount <= 1) return 0;
-  if (requested !== null) return Math.min(requested, tipCount);
-  // Adaptive: ~10 tips per batch, 1-4 total. Batches land serially
-  // (strict dev), so each extra batch is another full CI wait;
-  // split-on-fail bisect bounds the blast radius of a big batch.
-  return Math.min(4, Math.ceil(tipCount / 10), tipCount);
+  return batchCountDecision({ tipCount, requested, serial: serialFlag }).batches;
 }
 
 /** Split a failed batch's tips into two halves for bisect retry. */
 export function splitTips<T>(tips: T[]): [T[], T[]] {
   const mid = Math.ceil(tips.length / 2);
   return [tips.slice(0, mid), tips.slice(mid)];
+}
+
+/**
+ * Speculative mode: default above the ready-tip threshold, so a
+ * pile never waits on manual integrator order or serial batch
+ * CI. --speculative forces it, --no-speculative/--serial opt out.
+ */
+export function speculativeEnabled(
+  tipCount: number,
+  threshold: number,
+  force: boolean,
+  optOut: boolean,
+  serialFlag: boolean,
+): boolean {
+  if (optOut || serialFlag || tipCount <= 1) return false;
+  return force || tipCount > threshold;
+}
+
+export interface TipFiles {
+  branch: string;
+  size: number;
+  files: string[];
+}
+
+/** Shared append surfaces: every tip touches them, union-resolved. */
+export function isSharedLandingFile(file: string): boolean {
+  return (
+    file.startsWith('.agents/') ||
+    file === 'bun.lock' ||
+    file === 'package-lock.json' ||
+    /(whats-new|CHANGELOG)/.test(file)
+  );
+}
+
+/**
+ * Graph-colour tips into mega-batches: tips sharing a code file
+ * get different colours (batches) where possible, so each batch
+ * pre-merges clean and parallel batch CI is not wasted on
+ * intra-batch conflicts; cumulative re-merge resolves the rest.
+ * Greedy by overlap degree, then size; batch cap bounds blast
+ * radius, split-on-fail bisect bounds a red batch.
+ */
+export function graphColourBatches(
+  tips: TipFiles[],
+  maxBatchSize = 16,
+  maxBatches = 6,
+): TipFiles[][] {
+  const codeFiles = (t: TipFiles) => t.files.filter((f) => !isSharedLandingFile(f));
+  const degree = new Map<string, number>();
+  for (const t of tips) {
+    const mine = new Set(codeFiles(t));
+    degree.set(
+      t.branch,
+      tips.filter((o) => o !== t && codeFiles(o).some((f) => mine.has(f))).length,
+    );
+  }
+  const ordered = [...tips].sort(
+    (a, b) =>
+      (degree.get(b.branch) ?? 0) - (degree.get(a.branch) ?? 0) ||
+      b.size - a.size ||
+      a.branch.localeCompare(b.branch),
+  );
+  const batches: { items: TipFiles[]; files: Set<string>; total: number }[] = [];
+  for (const tip of ordered) {
+    const mine = codeFiles(tip);
+    const overlap = (b: (typeof batches)[number]) => mine.filter((f) => b.files.has(f)).length;
+    const candidates = batches.filter((b) => b.items.length < maxBatchSize);
+    const clean = candidates
+      .filter((b) => overlap(b) === 0)
+      .sort((a, b) => a.total - b.total || a.items.length - b.items.length)[0];
+    const target =
+      clean ??
+      (batches.length < maxBatches
+        ? undefined
+        : candidates.sort(
+            (a, b) =>
+              overlap(a) - overlap(b) || a.total - b.total || a.items.length - b.items.length,
+          )[0]);
+    if (target) {
+      target.items.push(tip);
+      for (const f of mine) target.files.add(f);
+      target.total += tip.size;
+    } else {
+      batches.push({ items: [tip], files: new Set(mine), total: tip.size });
+    }
+  }
+  return batches.map((b) => b.items).filter((b) => b.length > 0);
 }
 const batchesArg = opt('--batches') ?? opt('--parallel');
 const batchesRequested = batchesArg === undefined ? null : Number(batchesArg) || 0;
@@ -326,7 +448,11 @@ export function partitionBatches<T extends { size: number }>(items: T[], count: 
 
 /** Run a gh command locally if authenticated, else on the Mac. */
 async function gh(ghArgs: string[]): Promise<Result> {
-  const local = await run(['gh', ...ghArgs]);
+  // Rate-limit backoff retries the SAME request in place; REST
+  // (gh api) is preferred by callers over GraphQL where possible.
+  const local = await withRateLimitBackoff(() => run(['gh', ...ghArgs]), {
+    log: (m) => console.log(`  ${m}`),
+  });
   if (local.code === 0 || !/auth|login|credential/i.test(local.out)) return local;
   const quoted = ghArgs.map((a) => `'${a.replaceAll("'", "'\\''")}'`).join(' ');
   return run([
@@ -360,14 +486,12 @@ async function isClean(dir: string): Promise<boolean> {
 async function discover(baseRef: string) {
   const branches = lines(
     (await git(['for-each-ref', 'refs/heads', '--format=%(refname:short)'])).out,
-  ).filter(
-    (b) => b !== base && b !== 'main' && !b.startsWith('df-') && !b.startsWith('agent/land-batch-'),
-  );
+  ).filter((b) => b !== base && b !== 'main' && !b.startsWith('df-'));
   const mergedSet = new Set(
     lines((await git(['branch', '--merged', baseRef, '--format=%(refname:short)'])).out),
   );
   const merged = branches.filter((b) => mergedSet.has(b));
-  const unmerged = branches.filter((b) => !mergedSet.has(b));
+  const unmerged = branches.filter((b) => !mergedSet.has(b) && !b.startsWith('agent/land-batch-'));
   // Stack tips: unmerged branches not contained in any other unmerged branch.
   if (only.length > 0)
     return { branches, unmerged, merged, tips: unmerged.filter((b) => only.includes(b)) };
@@ -565,6 +689,8 @@ type BatchResult = {
   dir: string;
   landed: string[];
   failed: string[];
+  /** Branch whose tree this batch was speculatively pre-merged onto. */
+  predictedFrom?: string;
 };
 
 /** Merge one ref into dir, union-resolving conflicts. True on success. */
@@ -625,22 +751,107 @@ async function mergeUnion(dir: string, ref: string, label: string): Promise<bool
   return true;
 }
 
-async function buildBatch(
-  index: number,
-  stamp: string,
-  tips: string[],
-  baseRef: string,
-): Promise<BatchResult> {
-  const branch = `agent/land-batch-${stamp}-${index + 1}`;
-  const dir = path.join(root, '..', 'dockflow-wt', `.land-batch-${stamp}-${index + 1}`);
+/** Reconcile TODO/BACKLOG/DECISIONS in a batch tree and commit. */
+async function reconcileTodoInDir(dir: string): Promise<void> {
+  const files: Record<string, string> = {};
+  for (const rel of TODO_PATHS) {
+    const full = path.join(dir, rel);
+    if (existsSync(full)) files[rel] = readFileSync(full, 'utf8');
+  }
+  if (Object.keys(files).length < 2) return;
+  const reconciled = reconcileTodoFiles(files);
+  let changed = false;
+  for (const [rel, text] of Object.entries(reconciled)) {
+    if (text !== files[rel]) {
+      writeFileSync(path.join(dir, rel), text);
+      changed = true;
+    }
+  }
+  if (!changed) return;
+  await git(['add', ...Object.keys(files)], dir);
+  const commit = await git(['commit', '-m', 'docs(todo): reconcile PLAN rows (land batch)'], dir);
+  if (commit.code === 0) console.log('  todo reconcile: deduped/re-homed PLAN rows in batch');
+}
+
+/**
+ * Constituent PRs of a batch must not land or burn CI in parallel:
+ * disarm their auto-merge and cancel queued/in-progress runs (REST).
+ * Best-effort: hygiene's cap is the backstop, never block landing.
+ */
+async function disarmConstituents(tips: string[]): Promise<void> {
+  const listed = await gh(['api', `repos/${repoSlug}/pulls?state=open&per_page=100`]);
+  if (listed.code !== 0) return;
+  let prs: ReturnType<typeof restPrToPr>[];
+  try {
+    prs = (JSON.parse(listed.out) as Record<string, unknown>[]).map(restPrToPr);
+  } catch {
+    return;
+  }
+  const plan = planConstituentActions(prs, tips);
+  for (const n of plan.disarm) {
+    const r = await gh(['pr', 'merge', String(n), '--repo', repoSlug, '--disable-auto']);
+    console.log(`  constituent #${n}: auto-merge ${r.code === 0 ? 'disarmed' : 'disarm failed'}`);
+  }
+  for (const branch of plan.cancelCiBranches) {
+    const runs = await gh([
+      'api',
+      `repos/${repoSlug}/actions/runs?branch=${encodeURIComponent(branch)}&per_page=10`,
+    ]);
+    if (runs.code !== 0) continue;
+    try {
+      const parsed = JSON.parse(runs.out) as {
+        workflow_runs?: { id: number; status: string }[];
+      };
+      for (const run of parsed.workflow_runs ?? []) {
+        if (run.status !== 'queued' && run.status !== 'in_progress') continue;
+        const cancelled = await gh([
+          'api',
+          '-X',
+          'POST',
+          `repos/${repoSlug}/actions/runs/${run.id}/cancel`,
+        ]);
+        if (cancelled.code === 0)
+          console.log(`  constituent ${branch}: cancelled duplicate CI run ${run.id}`);
+      }
+    } catch {}
+  }
+}
+
+async function buildBatch(index: number, tips: string[], baseRef: string): Promise<BatchResult> {
+  // Deterministic name: retrying the same constituent set reuses
+  // the same branch/PR — retries never mint a fresh batch branch.
+  const branch = batchBranchName(tips, index);
+  const dir = path.join(root, '..', 'dockflow-wt', `.${branch.replaceAll('/', '-')}`);
+  const existingWt = (await worktreeMap()).get(branch);
+  if (existingWt && existsSync(existingWt) && (await isClean(existingWt))) {
+    // Same batch already built (retry): reuse its tree, merge in
+    // latest base + any tips not yet contained below.
+    const landed: string[] = [];
+    const failed: string[] = [];
+    await mergeUnion(existingWt, baseRef, `${branch} <- ${baseRef} (reuse)`);
+    for (const tip of tips) {
+      const contained = (await git(['merge-base', '--is-ancestor', tip, branch])).code === 0;
+      if (contained || (await mergeUnion(existingWt, tip, `${branch} <- ${tip}`))) landed.push(tip);
+      else failed.push(tip);
+    }
+    await reconcileTodoInDir(existingWt);
+    console.log(`batch ${index + 1}: reused ${branch} (${landed.length}/${tips.length} tip(s))`);
+    return { branch, dir: existingWt, landed, failed };
+  }
   rmSync(dir, { recursive: true, force: true });
-  let added = await git(['worktree', 'add', '--no-track', '-b', branch, dir, baseRef]);
+  const branchExists =
+    (await git(['rev-parse', '--verify', '--quiet', `refs/heads/${branch}`])).code === 0;
+  let added = branchExists
+    ? await git(['worktree', 'add', dir, branch])
+    : await git(['worktree', 'add', '--no-track', '-b', branch, dir, baseRef]);
   for (let retry = 0; added.code !== 0 && retry < 10; retry++) {
-    // Parallel worktree adds race on .git/config lock; back off + retry.
+    // Parallel worktree adds race on .git/config lock; back off + retry
+    // the SAME branch name (never mint a replacement).
     await Bun.sleep(300 * (retry + 1));
-    await git(['branch', '-D', branch]);
     rmSync(dir, { recursive: true, force: true });
-    added = await git(['worktree', 'add', '--no-track', '-b', branch, dir, baseRef]);
+    added = branchExists
+      ? await git(['worktree', 'add', dir, branch])
+      : await git(['worktree', 'add', '--no-track', '-b', branch, dir, baseRef]);
   }
   if (added.code !== 0) throw new Error(`batch ${index + 1} worktree: ${added.out.slice(0, 300)}`);
   const landed: string[] = [];
@@ -649,6 +860,7 @@ async function buildBatch(
     if (await mergeUnion(dir, tip, `${branch} <- ${tip}`)) landed.push(tip);
     else failed.push(tip);
   }
+  if (landed.length > 0) await reconcileTodoInDir(dir);
   if (!skipVerify && landed.length > 0) {
     // Local gate: format/lint-fix changed files in the batch and commit
     // here, so no bot format push / CI format failure cycle follows.
@@ -772,29 +984,39 @@ async function landBatch(batch: BatchResult): Promise<LandBatchOutcome> {
   // checks (runner queue) poll until the deadline without burning
   // an attempt or pushing a re-update that would restart CI.
   const pendingDeadlineMs = 45 * 60_000;
+  await disarmConstituents(batch.landed);
   for (let attempt = 1; attempt <= 4; attempt++) {
     await git(['fetch', 'origin', base]);
     if (!(await mergeUnion(batch.dir, `origin/${base}`, `${batch.branch} <- ${base}`)))
       return 'failed';
+    await reconcileTodoInDir(batch.dir);
     const push = await pushBranch(batch.branch);
     if (push.code !== 0) {
       console.log(`  ${batch.branch}: push failed ${push.out.slice(-300)}`);
       return 'failed';
     }
-    await gh([
-      'pr',
-      'create',
-      '--repo',
-      repoSlug,
-      '--base',
-      base,
-      '--head',
-      batch.branch,
-      '--title',
-      `Land batch: ${batch.landed.length} stack(s)`,
-      '--body',
-      `Parallel union pre-merge batch (scripts/land-all.ts --batches).\n\nStacks:\n${batch.landed.map((t) => `- ${t}`).join('\n')}`,
+    // REST existence check first: a retry reuses the open PR for
+    // this deterministic branch instead of erroring/minting anew.
+    const existing = await gh([
+      'api',
+      `repos/${repoSlug}/pulls?state=open&head=${repoSlug.split('/')[0]}:${batch.branch}`,
     ]);
+    const hasPr = existing.code === 0 && existing.out.trim() !== '[]';
+    if (!hasPr)
+      await gh([
+        'pr',
+        'create',
+        '--repo',
+        repoSlug,
+        '--base',
+        base,
+        '--head',
+        batch.branch,
+        '--title',
+        `Land batch: ${batch.landed.length} stack(s)`,
+        '--body',
+        `Parallel union pre-merge batch (scripts/land-all.ts --batches).\n\nStacks:\n${batch.landed.map((t) => `- ${t}`).join('\n')}`,
+      ]);
     // Arm auto-merge: GitHub lands it the moment required checks
     // pass, even if this process dies while polling.
     const armed = await gh(['pr', 'merge', batch.branch, '--repo', repoSlug, '--auto', '--merge']);
@@ -877,6 +1099,77 @@ async function landBatch(batch: BatchResult): Promise<LandBatchOutcome> {
   return 'failed';
 }
 
+/**
+ * Arm only batch PRs: disarm constituent PR auto-merge before
+ * batch CI starts, so constituents neither burn duplicate CI
+ * nor merge out from under the batch. No PR / not armed is fine.
+ */
+async function disarmConstituents(tips: string[]): Promise<number> {
+  let disarmed = 0;
+  await pool(tips, 8, async (tip) => {
+    const r = await gh(['pr', 'merge', tip, '--repo', repoSlug, '--disable-auto']);
+    if (r.code === 0) disarmed++;
+  });
+  if (disarmed > 0) console.log(`land-all: disarmed auto-merge on ${disarmed} constituent PR(s)`);
+  return disarmed;
+}
+
+/** Close constituent PRs still open after their batch merged. */
+async function closeSuperseded(tips: string[]): Promise<number> {
+  let closed = 0;
+  await pool(tips, 8, async (tip) => {
+    const view = await gh(['pr', 'view', tip, '--repo', repoSlug, '--json', 'state,number']);
+    try {
+      const pr = JSON.parse(view.out) as { state?: string; number?: number };
+      if (pr.state !== 'OPEN' || !pr.number) return;
+      const r = await gh([
+        'pr',
+        'close',
+        String(pr.number),
+        '--repo',
+        repoSlug,
+        '--comment',
+        'Closed by land-all: landed via speculative batch into dev (superseded).',
+      ]);
+      if (r.code === 0) closed++;
+    } catch {}
+  });
+  if (closed > 0) console.log(`land-all: closed ${closed} superseded constituent PR(s)`);
+  return closed;
+}
+
+/** Remove a finished batch worktree + branch (local and remote). */
+async function cleanupBatch(batch: BatchResult, landedOk: boolean) {
+  await git(['worktree', 'remove', '--force', batch.dir]);
+  rmSync(batch.dir, { recursive: true, force: true });
+  if (landedOk) {
+    await git(['branch', '-D', batch.branch]);
+    await git(['push', 'origin', `:refs/heads/${batch.branch}`]);
+  }
+}
+
+/** Local vs GitHub branch names must match; report any mismatch. */
+async function syncReport(): Promise<string[]> {
+  await git(['fetch', '--prune', 'origin']);
+  const local = new Set(
+    lines((await git(['for-each-ref', 'refs/heads', '--format=%(refname:short)'])).out),
+  );
+  const remote = new Set(
+    lines((await git(['for-each-ref', 'refs/remotes/origin', '--format=%(refname:short)'])).out)
+      .filter((b) => b !== 'origin/HEAD')
+      .map((b) => b.replace(/^origin\//, '')),
+  );
+  const mismatch = [
+    ...[...local].filter((b) => !remote.has(b)).map((b) => `local-only ${b}`),
+    ...[...remote].filter((b) => !local.has(b)).map((b) => `github-only ${b}`),
+  ];
+  console.log(
+    `land-all: branches local ${local.size} = github ${remote.size}` +
+      (mismatch.length ? `; mismatch: ${mismatch.join(', ')}` : ' (exact match)'),
+  );
+  return mismatch;
+}
+
 async function landBatches(
   selected: string[],
   baseRef: string,
@@ -885,21 +1178,23 @@ async function landBatches(
   const sized = await pool(selected, 16, async (branch) => ({
     branch,
     size: Number((await git(['rev-list', '--count', `${baseRef}..${branch}`])).out.trim()) || 1,
+    files: lines((await git(['diff', '--name-only', `${baseRef}...${branch}`])).out),
     dirty: wts.has(branch) ? !(await isClean(wts.get(branch) as string)) : false,
   }));
   const clean = sized.filter((t) => !t.dirty);
   for (const t of sized.filter((t) => t.dirty)) console.log(`  skip dirty tip ${t.branch}`);
-  const groups = partitionBatches(clean, batches);
+  const groups = speculative ? graphColourBatches(clean) : partitionBatches(clean, batches);
   const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
   console.log(
-    `land-all: ${clean.length} clean tip(s) in ${groups.length} parallel batch(es): ` +
+    `land-all: ${clean.length} clean tip(s) in ${groups.length} parallel batch(es)` +
+      `${speculative ? ' (speculative graph-coloured mega-batches, CI in parallel, no integrator order)' : ''}: ` +
       groups.map((g) => g.length).join('/'),
   );
+  if (speculative) await disarmConstituents(clean.map((t) => t.branch));
   const built = await Promise.all(
     groups.map((g, i) =>
       buildBatch(
         i,
-        stamp,
         g.map((t) => t.branch),
         baseRef,
       ),
@@ -912,9 +1207,9 @@ async function landBatches(
   // half and land each half recursively (fresh batch off latest
   // base), so one bad tip blocks only itself. Depth-capped; a
   // single-tip check failure names that tip as the failure.
-  const landOrBisect = async (batch: BatchResult, depth: number): Promise<void> => {
+  const landOrBisect = async (batch: BatchResult, depth: number): Promise<boolean> => {
     failures.push(...batch.failed.map((t) => `${t}: union merge failed in ${batch.branch}`));
-    if (batch.landed.length === 0) return;
+    if (batch.landed.length === 0) return false;
     console.log(
       `land-all: landing ${batch.branch} (${batch.landed.length} stack(s)${depth ? `, bisect depth ${depth}` : ''})`,
     );
@@ -922,6 +1217,8 @@ async function landBatches(
     if (outcome === 'landed') {
       for (const t of batch.landed) landed.add(t);
       await git(['fetch', 'origin', base]);
+      if (speculative) await closeSuperseded(batch.landed);
+      await cleanupBatch(batch, true);
       return;
     }
     if (outcome === 'check-failed' && batch.landed.length > 1 && depth < 6) {
@@ -929,16 +1226,21 @@ async function landBatches(
       console.log(
         `land-all: ${batch.branch} failed checks; bisecting ${batch.landed.length} tip(s) into ${halves.map((h) => h.length).join('+')}`,
       );
-      for (const half of halves) {
-        await git(['fetch', 'origin', base]);
-        const child = await buildBatch(
-          splitCounter++,
-          `${stamp}s${depth + 1}`,
-          half,
-          `origin/${base}`,
-        );
-        await landOrBisect(child, depth + 1);
-      }
+      await cleanupBatch(batch, false);
+      // Bisect halves build and land concurrently: a red mega-
+      // batch costs one parallel CI round, not two serial ones.
+      await Promise.all(
+        halves.map(async (half) => {
+          await git(['fetch', 'origin', base]);
+          const child = await buildBatch(
+            splitCounter++,
+            `${stamp}s${depth + 1}`,
+            half,
+            `origin/${base}`,
+          );
+          await landOrBisect(child, depth + 1);
+        }),
+      );
       return;
     }
     failures.push(
@@ -946,20 +1248,32 @@ async function landBatches(
         ? `${batch.landed[0]}: batch PR failed required checks (bisect isolated this tip)`
         : `${batch.branch}: batch PR did not land (${batch.landed.join(', ')})`,
     );
+    return false;
   };
-  for (const batch of built) await landOrBisect(batch, 0);
+  if (speculative) {
+    // All batch PRs publish, arm and poll concurrently; first
+    // green+up-to-date merges, others re-merge dev in landBatch.
+    await Promise.all(built.map((batch) => landOrBisect(batch, 0)));
+  } else {
+    for (const batch of built) await landOrBisect(batch, 0);
+  }
   return { landed, failures };
 }
 
 // ---------- cleanup ----------
 
-async function cleanup(merged: string[], wts: Map<string, string>, landedNow: Set<string>) {
+async function cleanup(
+  merged: string[],
+  wts: Map<string, string>,
+  landedNow: Set<string>,
+  forceLanded = false,
+) {
   const current = (await git(['branch', '--show-current'])).out.trim();
   const remoteDelete: string[] = [];
   let removed = 0;
   for (const b of merged) {
     if (b === current || b === base || b === 'main') continue;
-    if (landedNow.has(b) && !cleanupLanded) continue;
+    if (landedNow.has(b) && !cleanupLanded && !forceLanded && !b.startsWith('agent/land-batch-')) continue;
     const dir = wts.get(b);
     if (dir) {
       if (!(await isClean(dir))) continue;
@@ -1075,7 +1389,21 @@ async function main() {
     `land-all: ${unmerged.length} unmerged branch(es), ${tips.length} stack tip(s), ` +
       `${merged.length} already merged into ${baseRef}; landing ${selected.length}${dryRun ? ' (dry run)' : ''}`,
   );
-  batches = defaultBatches(selected.length, batchesRequested, serial);
+  speculative = speculativeEnabled(
+    selected.length,
+    speculativeThreshold,
+    speculativeForce,
+    speculativeOptOut,
+    serial,
+  );
+  batches = speculative
+    ? Math.min(6, Math.ceil(selected.length / 16))
+    : defaultBatches(selected.length, batchesRequested, serial);
+  if (speculative)
+    console.log(
+      `land-all: speculative default (${selected.length} tips > threshold ${speculativeThreshold}): ` +
+        'graph-coloured mega-batches, parallel CI, arm batch PRs only',
+    );
   const listing = await pool(selected, 16, async (t) => {
     const ahead = (await git(['rev-list', '--count', `${baseRef}..${t}`])).out.trim();
     const dir = wts.get(t);
@@ -1100,7 +1428,10 @@ async function main() {
     if (!noCleanup) {
       await git(['fetch', 'origin', base]);
       const after = await discover(baseRef);
-      await cleanup(after.merged, await worktreeMap(), landed);
+      // Speculative mode cleans landed constituents too (clean
+      // worktrees only): pile branches must not linger as litter.
+      await cleanup(after.merged, await worktreeMap(), landed, speculative);
+      if (speculative) await syncReport();
     }
     console.log(
       `land-all: landed ${landed.size}/${selected.length} stack(s) in ${batches} batch(es), failed ${failures.length}` +

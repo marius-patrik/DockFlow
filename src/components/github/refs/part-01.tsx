@@ -26,6 +26,7 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
+import { requestConfirm } from '@/lib/confirm/request-confirm';
 import type { GitHubRoute } from '@/lib/github-route';
 import { promptText } from '@/lib/prompt/prompt-text';
 import { useTRPC } from '@/lib/trpc';
@@ -199,12 +200,14 @@ export function BranchesTab({
                     variant="ghost"
                     aria-label={t('repository.refs.deleteBranchAria', { branch: branch.name })}
                     onClick={() => {
-                      if (
-                        window.confirm(
-                          t('repository.refs.deleteBranchConfirm', { branch: branch.name }),
-                        )
-                      )
-                        remove.mutate({ ...base, branch: branch.name });
+                      void requestConfirm({
+                        title: t('repository.refs.deleteBranchConfirm', {
+                          branch: branch.name,
+                        }),
+                        destructive: true,
+                      }).then((ok) => {
+                        if (ok) remove.mutate({ ...base, branch: branch.name });
+                      });
                     }}
                   >
                     <Trash2 className="size-3.5" />
