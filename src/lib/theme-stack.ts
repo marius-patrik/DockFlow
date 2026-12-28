@@ -1236,3 +1236,37 @@ export function vscodeThemeProfile(doc: Record<string, unknown>): ProfileFolder 
     },
   };
 }
+import { parseZedTheme } from '@/lib/theme-import/parse-zed-theme';
+import zedManifest from '../../profiles/zed/profile.json';
+  { manifest: zedManifest as ProfileManifest, layers: {}, builtin: true },
+  zed: async () => ({
+    layout: (await import('../../profiles/zed/layout.json')).default as ThemeLayerDoc,
+    color: (await import('../../profiles/zed/color.json')).default as ThemeLayerDoc,
+    'ui-icons': (await import('../../profiles/zed/ui-icons.json')).default as ThemeLayerDoc,
+    'file-icons': (await import('../../profiles/zed/file-icons.json')).default as ThemeLayerDoc,
+    'context-menu': (await import('../../profiles/zed/context-menu.json')).default as ThemeLayerDoc,
+    keybindings: (await import('../../profiles/zed/keybindings.json')).default as ThemeLayerDoc,
+    video: (await import('../../profiles/zed/video.json')).default as ThemeLayerDoc,
+    promise = loader().then((layers) => {
+      const profile = BUILTIN_PROFILES.find((p) => p.manifest.id === id);
+      if (profile) profile.layers = layers;
+      return true;
+    });
+    ? raw.manifest.stack.filter((k): k is ThemeLayerKind =>
+        THEME_LAYER_KINDS.includes(k as ThemeLayerKind),
+      )
+  const userProfiles = Array.isArray(raw.userProfiles)
+  const stack = Array.isArray(raw.stack)
+          merged[mode] = {
+            ...value[mode],
+          };
+  for (const [key, value] of Object.entries(SCHEMA_DEFAULTS)) patch[key] = value;
+  // `.itermcolors` plist, Zed theme family JSON.
+        const doc = JSON.parse(text) as Record<string, unknown>;
+        if (isRecord(doc.colors)) return vscodeThemeProfile(doc);
+        const zed = parseZedTheme(doc);
+        if (zed) return importedThemeProfile(zed);
+        const scheme = parseWindowsTerminalScheme(doc);
+        if (scheme) return importedThemeProfile(scheme);
+  const light = doc.type === 'light' || doc.type === 'hc-light';
+    if (mapped && typeof value === 'string') vars[mapped] = value;
