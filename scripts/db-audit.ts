@@ -58,6 +58,16 @@ export const LEGACY_SERIAL_TABLES: readonly string[] = [
   'video_playlists',
 ];
 
+/**
+ * Tables that are global by design and carry no owner column:
+ * ownership is enforced through the referencing rows. `blobs` is
+ * content-addressed (DB-8) — identical bytes are one object whoever
+ * uploaded them; `file_versions`/`media_derivatives` carry the
+ * workspace scoping. Entries need the same justification; this is
+ * not a way to skip scoping on tenant data.
+ */
+export const GLOBAL_TABLES: readonly string[] = ['blobs'];
+
 export interface DbAuditResult {
   tableCount: number;
   serialCount: number;
@@ -95,7 +105,7 @@ function checkScoping(table: string, block: string, isAuth: boolean, errors: str
     ...block.matchAll(/(\w+): (?:text|integer|uuid)\('(\w+)'\)[^;]*?\.references\(/gs),
   ].map((m) => m[1]);
   const indexedFirst = new Set(
-    [...block.matchAll(/(?:index|uniqueIndex)\('[^']+'\)\.on\(table\.(\w+)/g)].map((m) => m[1]),
+    [...block.matchAll(/(?:index|uniqueIndex)\('[^']+'\)\.on\(\s*table\.(\w+)/g)].map((m) => m[1]),
   );
   const pkCols = new Set(
     [
@@ -104,7 +114,7 @@ function checkScoping(table: string, block: string, isAuth: boolean, errors: str
       ),
     ].map((m) => m[1]),
   );
-  if (!isAuth && ownerCols.length === 0 && fkCols.length === 0) {
+  if (!isAuth && !GLOBAL_TABLES.includes(table) && ownerCols.length === 0 && fkCols.length === 0) {
     errors.push(`${table}: no owner/FK scoping column`);
   }
   for (const col of new Set([...fkCols])) {
