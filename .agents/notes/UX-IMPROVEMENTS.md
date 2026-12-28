@@ -198,7 +198,13 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   preferences import errors. Remaining: migrate the other raw
   `toast.error(error.message)` sites, then flip.
 - [ ] **P0** Placeholder text is an example, never the only label; labels
-  persist above fields.
+  persist above fields. (Row 39 slice: shared `Input`/`Textarea`
+  derive a persistent accessible name from a naming placeholder via
+  `placeholderAriaLabel` — explicit aria names and id-labelled
+  fields keep their own naming, example placeholders name nothing;
+  47 shared placeholder fields measured without an in-tag name.
+  Remaining: visible persistent labels above fields and the raw
+  `<input>`/`<textarea>` sites, then flip.)
 - [ ] **P1** Tooltip copy: action + shortcut + consequence where relevant;
   no tooltip repeats the visible label verbatim. (Row 39 slice:
   `resolveTooltipCopy` drops an action line that repeats the visible
