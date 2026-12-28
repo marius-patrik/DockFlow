@@ -6,10 +6,19 @@
  *
  * Usage: bun scripts/heavy-gate.ts [--timeout <sec>] -- <cmd...>
  * Example: bun scripts/heavy-gate.ts -- bun run typecheck
+ *
+ * Before taking a slot it also waits for system load/memory headroom
+ * (scripts/load-aware.ts, TODO row 112): two allowed heavy commands
+ * must not start on a box already overloaded. The --timeout budget is
+ * shared across the load wait and the slot wait. Load thresholds are
+ * env-adjustable; DOCKFLOW_LOAD_GATE=0 disables the load check.
+ * Overload past the budget exits 75, invalid load env exits 64 —
+ * never run ungated.
  */
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { type LoadThresholds, parseLoadThresholds, waitForLoad } from './load-aware';
 
 const lockRoot = process.env.DOCKFLOW_HEAVY_GATE_DIR ?? path.join(tmpdir(), 'dockflow-heavy-gate');
 const slots = Math.max(1, Number(process.env.DOCKFLOW_HEAVY_SLOTS ?? 2));
@@ -93,7 +102,31 @@ if (cmd.length === 0) {
   process.exit(64);
 }
 
-const lockDir = await acquire(timeoutMs);
+if (!Number.isFinite(timeoutMs) || timeoutMs < 0) {
+  console.error('usage: heavy-gate.ts [--timeout <sec>] -- <cmd...>');
+  process.exit(64);
+}
+const deadline = Date.now() + timeoutMs;
+let loadThresholds: LoadThresholds;
+try {
+  loadThresholds = parseLoadThresholds();
+} catch (error) {
+  console.error(`heavy-gate: ${error instanceof Error ? error.message : String(error)}`);
+  process.exit(64);
+}
+const load = await waitForLoad({
+  timeoutMs: Math.max(0, deadline - Date.now()),
+  thresholds: loadThresholds,
+  onWait: (evaluation) =>
+    console.error(`heavy-gate: waiting for load headroom — ${evaluation.reasons.join('; ')}`),
+});
+if (!load.ok) {
+  console.error(
+    `heavy-gate: still overloaded after ${timeoutMs / 1000}s (${load.evaluation.reasons.join('; ')})`,
+  );
+  process.exit(75); // EX_TEMPFAIL: retry later, do not run ungated
+}
+const lockDir = await acquire(Math.max(0, deadline - Date.now()));
 try {
   const proc = Bun.spawn(cmd, { stdout: 'inherit', stderr: 'inherit', stdin: 'inherit' });
   const code = await proc.exited;
