@@ -2,6 +2,7 @@ kind: layout
 label: macOS layout
 settings:
   appearance.sidebarPosition: left
+  appearance.sidebarCollapsed: true
   appearance.density: comfortable
   appearance.tabStyle: pill
   appearance.highlightStyle: fill
@@ -29,12 +30,6 @@ settings:
           flexShrink: 1
           flexBasis: auto
           align: auto
-        - instanceId: titlebar-sidebar-toggle
-          elementId: sidebar-toggle
-          flexGrow: 0
-          flexShrink: 1
-          flexBasis: auto
-          align: auto
         - instanceId: titlebar-menubar
           elementId: menubar
           flexGrow: 0
@@ -55,6 +50,12 @@ settings:
           align: auto
         - instanceId: titlebar-toolbar-actions
           elementId: toolbar-actions
+          flexGrow: 0
+          flexShrink: 1
+          flexBasis: auto
+          align: auto
+        - instanceId: titlebar-account-menu
+          elementId: account-menu
           flexGrow: 0
           flexShrink: 1
           flexBasis: auto
@@ -107,6 +108,7 @@ settings:
             marginAuto: true
     hiddenRegions:
       - statusbar
+      - sidebar
   general.pinnedPlacement: dock-floating
   general.pinnedDockPosition: bottom
   general.pinnedDockAlign: center

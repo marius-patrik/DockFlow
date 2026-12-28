@@ -1,6 +1,6 @@
 id: macos
 label: macOS
-description: "macOS layout: traffic lights, menu bar, vibrancy sidebar, SF font stack."
+description: "macOS layout: traffic lights, menu bar titlebar, floating dock, no sidebar or status bar, SF font stack."
 stack:
   - layout
   - color
