@@ -274,13 +274,13 @@
 
 ### Charts (all types)
 
-- [ ] Recommended Charts
-- [ ] Column: clustered, stacked, 100% stacked; 3-D variants
-- [ ] Bar: clustered, stacked, 100% stacked; 3-D variants
-- [ ] Line: plain, stacked, 100% stacked, with markers variants; 3-D line
-- [ ] Area: plain, stacked, 100% stacked; 3-D variants
-- [ ] Pie: pie, 3-D pie, pie of pie, bar of pie, doughnut
-- [ ] Scatter: scatter, scatter with smooth lines/markers, straight lines/markers
+- [x] Recommended Charts (slice 18: shape heuristics + sidebar picker)
+- [ ] Column: clustered, stacked, 100% stacked; 3-D variants (slice 18: clustered/stacked/100% done; 3-D + xlsx round-trip open)
+- [ ] Bar: clustered, stacked, 100% stacked; 3-D variants (slice 18: clustered/stacked/100% done; 3-D open)
+- [ ] Line: plain, stacked, 100% stacked, with markers variants; 3-D line (slice 18: plain/markers/stacked/100% done; 3-D open)
+- [ ] Area: plain, stacked, 100% stacked; 3-D variants (slice 18: plain/stacked/100% done; 3-D open)
+- [ ] Pie: pie, 3-D pie, pie of pie, bar of pie, doughnut (slice 18: pie + doughnut done; 3-D/pie-of-pie/bar-of-pie open)
+- [ ] Scatter: scatter, scatter with smooth lines/markers, straight lines/markers (slice 18: scatter/lines/smooth types + markers; true XY axis pairing open)
 - [ ] Bubble, 3-D bubble
 - [ ] Stock: high-low-close, open-high-low-close, volume variants
 - [ ] Surface: 3-D surface, wireframe, contour, wireframe contour
@@ -294,27 +294,27 @@
 - [ ] Map chart (filled map, region/country/state geography)
 - [ ] Combo charts (column+line, secondary axis, custom combination dialog)
 - [ ] PivotChart (see PivotTables/PivotCharts)
-- [ ] Chart styles gallery, change colors (colorful/monochromatic palettes)
-- [ ] Chart elements: title, axis titles, legend, data labels, data table, gridlines (major/minor), error bars, trendline
+- [ ] Chart styles gallery, change colors (colorful/monochromatic palettes) (slice 18: colorful/monochromatic theme palettes + per-series colour; styles gallery open)
+- [ ] Chart elements: title, axis titles, legend, data labels, data table, gridlines (major/minor), error bars, trendline (slice 18: title/axis titles/legend/labels/major gridlines/error bars/trendline; data table + minor gridlines open)
 - [ ] Quick Layout gallery
-- [ ] Add/remove data series, select data dialog (range, series name/values, category labels)
-- [ ] Switch row/column data orientation
-- [ ] Change chart type (whole chart and per-series)
-- [ ] Move chart (to new chart sheet, to object in sheet)
-- [ ] Axis formatting: bounds, units, tick marks/labels, number format, log scale, date axis, text axis, reverse order, crosses
-- [ ] Data labels: value, category, series, percentage, leader lines, custom text, number format, position
-- [ ] Data points individual formatting, vary colors by point/slice
-- [ ] Trendlines: linear, exponential, logarithmic, polynomial, power, moving average; equation + R² display, forecast forward/backward, intercept
-- [ ] Error bars: fixed, percentage, standard deviation/error, custom values, direction/end style
+- [x] Add/remove data series, select data dialog (range, series name/values, category labels) (slice 18: sidebar select-data + sheet.addChartSeries/removeChartSeries/setChartSeries)
+- [x] Switch row/column data orientation (slice 18: sheet.switchChartRowColumn re-derives from source range)
+- [ ] Change chart type (whole chart and per-series) (slice 18: whole-chart type change; per-series/combo open)
+- [ ] Move chart (to new chart sheet, to object in sheet) (slice 18: anchor row/column/width/height adjustable; chart sheet + grid rendering open)
+- [ ] Axis formatting: bounds, units, tick marks/labels, number format, log scale, date axis, text axis, reverse order, crosses (slice 18: bounds/major unit/log/reverse + nice ticks; tick marks/number format/date axis/crosses open)
+- [ ] Data labels: value, category, series, percentage, leader lines, custom text, number format, position (slice 18: value/category/series/percent + position stored; leader-line rendering/custom text/number format open)
+- [ ] Data points individual formatting, vary colors by point/slice (slice 18: pie/doughnut vary by point; per-point formatting open)
+- [ ] Trendlines: linear, exponential, logarithmic, polynomial, power, moving average; equation + R² display, forecast forward/backward, intercept (slice 18: all six types + equation/R²/forecast; set-intercept open)
+- [ ] Error bars: fixed, percentage, standard deviation/error, custom values, direction/end style (slice 18: fixed/percentage/SD/SE computed; custom values/direction/end style open)
 - [ ] Up/down bars, high-low lines, drop lines, series lines
-- [ ] Gap width / series overlap, explosion of pie slices, doughnut hole size/angle
+- [ ] Gap width / series overlap, explosion of pie slices, doughnut hole size/angle (slice 18: gap width/overlap/hole size/first-slice angle; slice explosion open)
 - [ ] Chart area / plot area fill, border, effects
 - [ ] 3-D rotation, perspective, depth, floor/walls formatting
 - [ ] Format pane for every chart element (fill, line, effects, size & properties)
-- [ ] Chart filters (show/hide series/categories from chart)
-- [ ] Hidden/empty cell handling in charts (show hidden data, gaps vs zero vs span)
+- [ ] Chart filters (show/hide series/categories from chart) (slice 18: series hidden flag honoured in computation; filter UI open)
+- [x] Hidden/empty cell handling in charts (show hidden data, gaps vs zero vs span) (slice 18)
 - [ ] Chart templates (.crtx save/apply)
-- [ ] Alt text, chart title linked to cell
+- [ ] Alt text, chart title linked to cell (slice 18: title linked to cell done; alt text open)
 - [ ] Animation on chart data change (where Excel does)
 - [ ] Copy chart as image / paste into other apps preserving fidelity
 

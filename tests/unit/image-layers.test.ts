@@ -28,12 +28,16 @@ describe('image layers & compositing (§46)', () => {
   test('blend mode spot values exact', () => {
     const dst: [number, number, number] = [0.25, 0.5, 0.75];
     const src: [number, number, number] = [0.8, 0.4, 0.2];
-    blendRgb('multiply', dst, src).forEach((v, c) => expect(v).toBeCloseTo([0.2, 0.2, 0.15][c]!));
+    blendRgb('multiply', dst, src).forEach((v, c) => {
+      expect(v).toBeCloseTo([0.2, 0.2, 0.15][c]!);
+    });
     expect(blendRgb('screen', dst, src)[0]).toBeCloseTo(0.85);
-    blendRgb('difference', dst, src).forEach((v, c) =>
-      expect(v).toBeCloseTo([0.55, 0.1, 0.55][c]!),
-    );
-    blendRgb('overlay', [0.5, 0.5, 0.5], src).forEach((v, c) => expect(v).toBeCloseTo(src[c]!));
+    blendRgb('difference', dst, src).forEach((v, c) => {
+      expect(v).toBeCloseTo([0.55, 0.1, 0.55][c]!);
+    });
+    blendRgb('overlay', [0.5, 0.5, 0.5], src).forEach((v, c) => {
+      expect(v).toBeCloseTo(src[c]!);
+    });
     expect(blendRgb('hard-mix', dst, src).every((v) => v === 0 || v === 1)).toBe(true);
     // Component modes: color takes hue/sat of src, lightness of dst.
     const coloured = blendRgb('color', [0.5, 0.5, 0.5], [1, 0, 0]);
@@ -114,7 +118,9 @@ describe('image layers & compositing (§46)', () => {
 
   test('blend-if ramps, channel restrictions, knockout', () => {
     const src = makeRgba(4, 1);
-    [0, 0.33, 0.66, 1].forEach((v, x) => src.data.set([v, v, v, 1], x * 4));
+    [0, 0.33, 0.66, 1].forEach((v, x) => {
+      src.data.set([v, v, v, 1], x * 4);
+    });
     const factor = blendIfFactor(
       src,
       solid(4, 1, [0.5, 0.5, 0.5, 1]),
@@ -139,3 +145,8 @@ describe('image layers & compositing (§46)', () => {
     expect(backdrop.data[(0 * 4 + 3) * 4 + 3]).toBe(1);
   });
 });
+    blendRgb('multiply', dst, src).forEach((v, c) => expect(v).toBeCloseTo([0.2, 0.2, 0.15][c]!));
+    blendRgb('difference', dst, src).forEach((v, c) =>
+      expect(v).toBeCloseTo([0.55, 0.1, 0.55][c]!),
+    blendRgb('overlay', [0.5, 0.5, 0.5], src).forEach((v, c) => expect(v).toBeCloseTo(src[c]!));
+    [0, 0.33, 0.66, 1].forEach((v, x) => src.data.set([v, v, v, 1], x * 4));

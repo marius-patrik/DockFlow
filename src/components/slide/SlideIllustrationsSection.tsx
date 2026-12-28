@@ -172,10 +172,13 @@ export function SlideIllustrationsSection(props: SlideIllustrationsSectionProps)
             defaultValue={selected.smartArtItems.join('\n')}
             onBlur={(e) =>
               shape({
-                smartArtItems: e.target.value
-                  .split('\n')
-                  .map((line) => line.trim())
-                  .filter(Boolean),
+                ...(() => {
+                  const items = e.target.value
+                    .split('\n')
+                    .map((line) => line.trim())
+                    .filter(Boolean);
+                  return { smartArtItems: items, smartArtItemLevels: items.map(() => 0) };
+                })(),
               })
             }
           />

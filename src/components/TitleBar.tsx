@@ -59,3 +59,11 @@ export function TitleBar() {
 }
  * the title bar, the window frame owns it), composing the same way.
  * Edit mode always shows it so it stays configurable.
+ * bar, `windowed` hides it while fullscreen, `auto` is stock; edit
+ * mode always shows it so it stays configurable.
+ * `window.titleBarStyle: native` also hides the custom bar (the
+ * window frame owns it), composing the same way.
+  const titleBarStyle = resolveTitleBarStyle(useSetting('window.titleBarStyle'));
+    titleBarStyle === 'native' ||
+    visibility === 'never' ||
+    (visibility === 'windowed' && fullscreen);
