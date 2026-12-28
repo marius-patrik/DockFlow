@@ -12,6 +12,12 @@ GitHub issues: every open item has an issue, labelled `backlog` + `section/*` + 
 
 | Item | Priority | Active | Branch | Files | Status/counts |
 |---|---|---|---|---|---|
+GitHub issues: every open item has an issue, labelled `backlog` + `section/*` + `priority/*`; issue number linked in each row Status/counts. Reconciled 2026-12-28 batch land (#453/#456/#457/#458/#459/#460/#461/#465): audits supersede #461 row set, #461 rule stands. Split counts: 63 open rows = 44 TODO (all P0) + 13 BACKLOG (frozen parity) + 6 DECISIONS.
+
+| Item | Priority | Active | Branch | Files | Status/counts |
+|---|---|---|---|---|---|
+| 194. GitHub without gh CLI reliance — auth device flow, repo scripts, CI all via API/token Dockflow owns | P0 | yes | `agent/plan-github-no-gh-cli` | `.agents/notes/plans/github-without-gh-cli.md` | Plan written 2026-12-28: product API already Octokit; gh remains in github-auth spawn, land/hygiene/sync/protection scripts, release/up-to-date workflows; D1 OAuth app / D2 token source / D3 CI release pending Patrik · Needs Patrik approval — do not implement until approved · Issue #509 |
+| 88. Shell compact polish + account-menu icons (huge icons screenshot 23:12), layouts.save 409 recovery, animateOnHover DOM leak, icon sizes max three shared tokens | P0 | yes | `agent/annie-layouts-409` | `.agents/notes/plans/icon-size-tokens.md`, `tests/unit/icon-size-tokens.test.ts` | Icon tokens (sm/base/lg) + account-menu compact merged, screenshot-verified; remaining: layouts.save 409 recovery in PR #450 · Issue #200 |
 | 5. UX phase 54 | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | Phases through 53 merged; phase 54 not started; UX checklist 27 checked / 188 open on dev · Issue #206 |
 | 130. Database parity — PostgreSQL/Drizzle checklist vs 2026-12-27 research (workspaces/nodes/RLS, migrations, search, blobs, audit/outbox, backup, DB tests) | P0 | no | — | `.agents/notes/parity/database.md` | Checklist on dev 31 checked / 160 open (191); implementation via DB slices in BACKLOG (#115-#122, #121/#65 here); no active slice · Issue #224 |
 | 131. Layout edit mode: sidebar always editable (hidden/collapsed/zen), tab bar draggable + inspector, generated forms for all settings/theme vars, chevrons placeable, drag everything | P0 | no | — | `.agents/notes/plans/layout-edit-everything.md` | Shell edit mode + generated forms on dev (`ShellEditPanel`, `layout-edit-forms`); drag-everything scope not verified complete; no active branch · Issue #225 |
