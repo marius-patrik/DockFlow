@@ -5672,3 +5672,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   `sheet-router.ts`); migration barrel keeps the public API and MCP
   projection (17 procedures, same names/order). Behaviour identical;
   new helper unit tests 5/5, sheet smoke all ok, Biome clean.
+- 2026-12-27: Setup modal + panel menu redesign
+  (`docs/plans/setup-panel-redesign.md`, Patrik verdict via Annie):
+  SetupChecklist card with per-step icon chips, next-step emphasis,
+  progress header; pinned-list sidebar rows compact with active
+  indicator, badge pill, open dot (icon stays first child for the
+  collapsed-rail contract). All paint is --setup-* / --panel-menu-*
+  theme vars registered in theme-registry (Setup / Panel menu
+  groups), defaults chaining into the palette.
+- 2026-12-27: Setup readability fix (Patrik: unreadable): wider
+  (36rem), measured 19px title / 16px labels / 14px hint in new
+  --setup-hint-foreground (80% foreground) instead of 12px muted,
+  short hints (next step only), no card-in-dialog, bigger padding.

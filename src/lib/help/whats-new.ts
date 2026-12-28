@@ -112,6 +112,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Setup and the panel menu redesigned: the setup card gets step icon chips, a highlighted next step and a proper progress header, and the Explorer / Source Control list gets compact rows with an active indicator and count pills — every dimension and colour is a theme variable (Setup and Panel menu groups in the theme editor)',
+    surface: 'Setup / Sidebar',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Welcome "Pick a look" cards now apply the profile look instantly — the picker preloads the profile layers before activating, and the macOS colour layer loads again',
     surface: 'Welcome',
   },
