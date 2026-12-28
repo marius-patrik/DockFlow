@@ -20,6 +20,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     surface: 'Repository → landing (scripts/land-all.ts)',
       'CAD history depth: drag timeline features with dependency checks, edit feature inputs, preview delete healing, re-pick lost references, per-component timelines, capture positions, direct-to-parametric conversion and linked spreadsheet parameters',
     surface: 'CAD',
+      'Document printing: print preview with page navigation, zoom and margins ruler, printer picker with properties, copies and collate, page ranges including section ranges (p1s2), print-what listings (properties, tracked changes, styles, AutoText, key assignments), duplex, orientation and paper overrides, pages per sheet, scale to paper, markup/hidden/background options, field and linked-data update, paper sources, booklet imposition',
+    surface: 'Document → Print',
   },
   {
     date: '2026-12-28',

@@ -867,20 +867,20 @@
 
 ## 18. Printing
 
-- [ ] Print preview (Backstage) with page navigation, zoom, margins ruler
-- [ ] Printer selection, printer properties dialog
-- [ ] Copies + collate toggle
-- [ ] Page range: all, current page, custom ranges (1,3,5-12), section ranges (p1s2)
-- [ ] Print what: document, document properties, tracked changes list, styles, AutoText entries, key assignments
-- [ ] One-sided / duplex (flip long/short edge)
-- [ ] Orientation, paper size overrides at print
-- [ ] Pages per sheet (1/2/4/6/8/16), scale to paper size
-- [ ] Print markup / comments; print hidden text; print background colours/images options
-- [ ] Print fields update before printing; print linked data update
-- [ ] Manual feed / paper source per section (first page vs rest)
-- [ ] Booklet printing (fold, sheets per booklet) via page setup
-- [ ] Server-side print rendering identical to PDF export pagination
-- [ ] Print to PDF printer parity (§22)
+- [x] Print preview (Backstage) with page navigation, zoom, margins ruler
+- [ ] Printer selection, printer properties dialog — partial: printer catalogue + capability properties (duplex/colour/papers/sources/copies/dpi) and picker built; OS printer enumeration is not exposed to the web client, system printer reached via the browser dialog
+- [x] Copies + collate toggle
+- [x] Page range: all, current page, custom ranges (1,3,5-12), section ranges (p1s2)
+- [x] Print what: document, document properties, tracked changes list, styles, AutoText entries, key assignments — listings engine + server complete; Print bar wires properties/styles/AutoText live, tracked-changes/key-assignment data arrives via the procedure
+- [x] One-sided / duplex (flip long/short edge) — planned side pairing; physical flip is the OS driver dialog
+- [x] Orientation, paper size overrides at print
+- [x] Pages per sheet (1/2/4/6/8/16), scale to paper size
+- [x] Print markup / comments; print hidden text; print background colours/images options
+- [x] Print fields update before printing; print linked data update
+- [ ] Manual feed / paper source per section (first page vs rest) — partial: first-page vs rest sources (incl. manual feed) planned per sheet; per-section sources wait on §12 section page setup in print info
+- [ ] Booklet printing (fold, sheets per booklet) via page setup — partial: saddle-stitch imposition + sheets-per-booklet splitting built; page-setup (gutter/fold) integration remains
+- [ ] Server-side print rendering identical to PDF export pagination — partial: sheet/placement render manifest shares page setup + resolved layout with PDF export; binary imposed-PDF writing is §22
+- [ ] Print to PDF printer parity (§22) — partial: settings→PDF-options mapping + virtual PDF/XPS printers in catalogue; tagged/bookmarked binary output stays §22
 
 ## 19. Keyboard Shortcuts
 

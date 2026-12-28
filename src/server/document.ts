@@ -152,6 +152,18 @@ import {
   validateRecipients,
 } from '../lib/document/mailings';
 import { normalizePictureFormat, PICTURE_FORMATS } from '../lib/document/picture-format';
+import {
+  extractPrintStyles,
+  normalizePrintSettings,
+  parsePageRange,
+  planPrintJob,
+  prepareDocForPrint,
+  previewModel,
+  printingCatalogue,
+  printRenderManifest,
+  printToPdfOptions,
+  printWhatContent,
+} from '../lib/document/printing';
 import { analyzeProofing } from '../lib/document/proofing';
 import {
   applyCommentOp,
@@ -1166,6 +1178,85 @@ export const documentRouter = t.router({
     announce: protectedProcedure.input(z.object({ event: z.unknown() })).mutation(({ input }) => ({
       announcement: announcementFor(input.event as Parameters<typeof announcementFor>[0]),
     })),
+  }),
+  /** Printing §18 (docs/plans/document-printing.md); auto-MCP. */
+  printing: t.router({
+    catalogue: protectedProcedure.query(() => printingCatalogue()),
+    plan: protectedProcedure
+      .input(
+        z.object({
+          settings: z.unknown().optional(),
+          pageCount: z.number().int().min(1).max(100000),
+          currentPage: z.number().int().min(1).max(100000).optional(),
+          sections: z
+            .array(
+              z.object({
+                startPage: z.number().int().min(1).max(100000),
+                pageCount: z.number().int().min(1).max(100000),
+              }),
+            )
+            .max(1000)
+            .optional(),
+          zoomPercent: z.number().min(10).max(400).optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const info = {
+          pageCount: input.pageCount,
+          currentPage: input.currentPage,
+          sections: input.sections,
+        };
+        const plan = planPrintJob(input.settings, info);
+        return {
+          plan,
+          preview: previewModel(plan, input.zoomPercent ?? 100),
+          manifest: printRenderManifest(plan),
+          pdfOptions: printToPdfOptions(input.settings, info),
+          settings: normalizePrintSettings(input.settings),
+        };
+      }),
+    parseRange: protectedProcedure
+      .input(
+        z.object({
+          spec: z.string().max(500),
+          pageCount: z.number().int().min(1).max(100000),
+          sections: z
+            .array(
+              z.object({
+                startPage: z.number().int().min(1).max(100000),
+                pageCount: z.number().int().min(1).max(100000),
+              }),
+            )
+            .max(1000)
+            .optional(),
+        }),
+      )
+      .query(({ input }) => parsePageRange(input.spec, input.pageCount, input.sections ?? [])),
+    prepare: protectedProcedure
+      .input(z.object({ doc: z.unknown(), settings: z.unknown().optional() }))
+      .mutation(({ input }) => prepareDocForPrint(input.doc, input.settings)),
+    printWhat: protectedProcedure
+      .input(
+        z.object({
+          what: z.enum([
+            'document',
+            'properties',
+            'tracked-changes',
+            'styles',
+            'autotext',
+            'key-assignments',
+          ]),
+          doc: z.unknown().optional(),
+          data: z.unknown().optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const data = (input.data ?? {}) as Parameters<typeof printWhatContent>[1];
+        if (input.what === 'styles' && input.doc !== undefined && !data.styles) {
+          data.styles = extractPrintStyles(input.doc);
+        }
+        return printWhatContent(input.what, data);
+      }),
   }),
   /** Insert > Pages cover gallery (docs/plans/document-insert-pages.md). */
   insert: t.router({
