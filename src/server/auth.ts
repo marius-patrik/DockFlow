@@ -183,7 +183,7 @@ function createAuth() {
               clientSecret: process.env.GITHUB_CLIENT_SECRET as string,
               // repo/workflow let Dockflow actually use the GitHub API with
               // the stored token, not just sign the user in.
-              scope: ['read:user', 'user:email', 'repo', 'read:org', 'workflow'],
+              scope: ['read:user', 'user:email', 'repo', 'read:org', 'workflow', 'project'],
             },
           }
         : {}),

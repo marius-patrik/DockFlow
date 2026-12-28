@@ -35,7 +35,8 @@ import { protectedProcedure, requireDb, t } from './procedure';
  * Scopes: gh's OAuth app requests repo, read:org and gist by default.
  * The GitHub panel needs repo (private repos, issues, PRs) and
  * read:user (viewer); we additionally request workflow (Actions /
- * workflow files) and user:email (identity) via --scopes, supported by
+ * workflow files), user:email (identity) and project (ProjectV2
+ * GraphQL) via --scopes, supported by
  * gh >= 2.x (`gh auth login --help`). Granted scopes are read back from
  * the x-oauth-scopes response header and stored on the connection row.
  *
@@ -56,7 +57,9 @@ const GH_HOSTNAME = GITHUB_DOTCOM;
 const CODE_LIFETIME_MS = 15 * 60 * 1000;
 /** How long `start` waits for gh to print the one-time code. */
 const CODE_WAIT_MS = 45 * 1000;
-const GH_EXTRA_SCOPES = ['workflow', 'read:user', 'user:email'];
+// project: ProjectV2 GraphQL (list/read needs read:project, the
+// project mutations need project) refuses tokens without it.
+const GH_EXTRA_SCOPES = ['workflow', 'read:user', 'user:email', 'project'];
 const REQUESTED_SCOPES = ['repo', 'read:org', 'gist', ...GH_EXTRA_SCOPES].join(',');
 
 export interface GithubAuthStatus {
