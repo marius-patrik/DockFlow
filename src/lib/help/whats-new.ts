@@ -96,6 +96,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Layout sync recovers silently when the stored layout changed elsewhere (another tab or device): the save re-reads the current revision and retries instead of reporting a conflict, and the static icon pack no longer leaks animation props into the page',
+    surface: 'Shell',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Windows XP profile: Luna blue gradient taskbar and title bars, green labelled Start button, beige surfaces, Tahoma type, red close button, taskbar labels always on and sound cues enabled — pick it in Settings or the welcome look picker',
     surface: 'Settings → Profiles',
   },
