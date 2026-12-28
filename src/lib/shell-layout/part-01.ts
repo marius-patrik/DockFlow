@@ -171,13 +171,6 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     ],
   },
   {
-    id: 'window-controls',
-    label: 'Window controls',
-    description: 'macOS traffic lights / Windows buttons (appearance.windowControls).',
-    allowedRegions: BARS,
-    settingsKeys: ['appearance.windowControls'],
-  },
-  {
     id: 'window-title',
     label: 'Window title',
     description:
@@ -535,12 +528,6 @@ export function defaultShellLayout(seed: ShellLayoutSeed = {}): ShellLayoutConfi
     version: 8,
     regions: {
       titlebar: [
-        // Same floating-window chrome setup every desktop profile uses
-        // (macOS/Windows place these in their layout layers): window
-        // controls + window title. The controls element renders nothing
-        // while appearance.windowControls is 'none', so profiles opt in
-        // purely as data (Dockflow: custom, macOS: macos, Windows: windows).
-        inst('window-controls', 'titlebar'),
         inst('window-title', 'titlebar'),
         inst('menubar', 'titlebar'),
         inst('window-title', 'titlebar'),

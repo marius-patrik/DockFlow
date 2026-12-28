@@ -18,7 +18,6 @@ settings:
   appearance.statusbarPlacement: full
   appearance.mainCorners: straight
   appearance.floatingCorners: straight
-  appearance.windowControls: none
   appearance.motion: reduced
   appearance.windowMinimizeEffect: none
   appearance.tooltipsEnabled: true

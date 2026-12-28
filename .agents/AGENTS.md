@@ -71,6 +71,7 @@ Binaries in `~/workspace/tools/`.
   phase; unify duplicated implementations; prefer the powerful general
   mechanism over one-off features.
 - **Design principle** (Patrik 2026-12-28): Form follows function.
+- **No decorative window-control buttons** (Patrik 2026-12-28): the titlebar carries no close/minimise/maximise traffic-light or caption buttons in any profile — they do nothing a web app can honour, and rebinding them to panel/sidebar actions is worse. Titlebar contributions come only through the shell-element/toolbar registries; tab-area layout controls are separate and stay. Judgement rule, no string gate.
 - **Dependency choices: discuss first.** Before adding features, propose dependencies with trade-offs and ask. Never pick libraries unilaterally. Inherent deps of an explicit "add all" install are OK; flag them.
 - Panels/apps are content-focused: **no secondary headers/toolbars inside
   panels**. Tools live in the titlebar via hook/contribution systems:

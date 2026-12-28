@@ -68,7 +68,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--shell-accent': [
     {
       area: 'index.css',
-      count: 3,
+      count: 1,
     },
   ],
   '--shell-accent-foreground': [
@@ -474,7 +474,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--success': [
     {
       area: 'index.css',
-      count: 15,
+      count: 14,
     },
     {
       area: 'components',

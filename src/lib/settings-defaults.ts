@@ -127,7 +127,6 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'appearance.tabPlusAlignment': 'right',
   'appearance.mainCorners': 'rounded',
   'appearance.floatingCorners': 'rounded',
-  'appearance.windowControls': 'custom',
   'appearance.motion': 'system',
   'appearance.material': 'liquid-glass',
   'appearance.reduceTransparency': false,

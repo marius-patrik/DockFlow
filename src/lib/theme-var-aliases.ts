@@ -7,8 +7,4 @@
  * that renames the registry entry — never keep both names registered.
  * See docs/STYLING-ENGINE.md §A.
  */
-export const THEME_VAR_ALIASES: Readonly<Record<string, string>> = {
-  '--window-control-foreground': '--window-control-glyph-foreground',
-  '--window-control-hover-background': '--window-control-button-hover-background',
-  '--window-control-size': '--window-control-disc-size',
-};
+export const THEME_VAR_ALIASES: Readonly<Record<string, string>> = {};

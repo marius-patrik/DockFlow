@@ -140,7 +140,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--motion-duration-fast': [
     {
       area: 'index.css',
-      count: 21,
+      count: 15,
     },
     {
       area: 'components',
@@ -178,7 +178,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--motion-ease-standard': [
     {
       area: 'index.css',
-      count: 15,
+      count: 9,
     },
   ],
   '--motion-skeleton-duration': [
@@ -190,7 +190,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--muted': [
     {
       area: 'index.css',
-      count: 11,
+      count: 10,
     },
     {
       area: 'components',
