@@ -1,0 +1,313 @@
+/** Part 3 of 3 — split from ../illustrator-formats.ts; entry re-exports all parts. */
+import { gunzipSync, gzipSync } from 'node:zlib';
+import JSZip from 'jszip';
+import sharp from 'sharp';
+import { z } from 'zod';
+import { exportDxf, exportEps, importDxf, importEps } from '../../lib/illustrator/formats';
+import { createDocument, normalizeDocument } from '../../lib/illustrator/model';
+import {
+  buildXmp,
+  convertColorMode,
+  defaultPrintSettings,
+  detectVectorFormat,
+  documentStatistics,
+  packageReport,
+  planPrintPages,
+  preflight,
+  separations,
+} from '../../lib/illustrator/prepress';
+import { normalizePrintSettings } from '../../lib/illustrator/print-system';
+import { exportSvg, importSvg } from '../../lib/illustrator/svg';
+import { omitUndefined } from '../../lib/omit-undefined';
+import { protectedProcedure } from '../procedure';
+import { documentInput, marksInput, PDF_PRESETS, renderPdf } from './part-01';
+import { importPdf, printSettingsInput } from './part-02';
+
+export const illustratorFormatsProcedures = {
+  /** Export PDF with a preset, marks/bleed, XMP (§26). */
+  exportPdf: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        preset: z.enum(PDF_PRESETS).default('illustrator-default'),
+        marks: marksInput.optional(),
+        markOffset: z.number().min(0).max(200).default(18),
+        preserveEditing: z.boolean().default(false),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const doc = normalizeDocument(input.document);
+      const { bytes, pages, notes } = await renderPdf(doc, {
+        preset: input.preset,
+        marks: input.marks,
+        markOffset: input.markOffset,
+        embedPrivateData: input.preserveEditing,
+      });
+      return {
+        filename: `${doc.name}.pdf`,
+        base64: Buffer.from(bytes).toString('base64'),
+        pages,
+        preset: input.preset,
+        notes,
+      };
+    }),
+  /** Export .ai: PDF-compatible with private editing data (§26). */
+  exportAi: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        pdfCompatible: z.boolean().default(true),
+        template: z.boolean().default(false),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const doc = normalizeDocument(input.document);
+      const { bytes, notes } = await renderPdf(doc, {
+        preset: 'illustrator-default',
+        embedPrivateData: true,
+      });
+      return {
+        filename: `${doc.name}.${input.template ? 'ait' : 'ai'}`,
+        base64: Buffer.from(bytes).toString('base64'),
+        pdfCompatible: input.pdfCompatible,
+        notes: [
+          ...notes,
+          input.pdfCompatible
+            ? 'PDF-compatible content included (standard PDF artwork + private data)'
+            : 'Private data only strategy still ships a PDF container for compatibility',
+        ],
+      };
+    }),
+  /** Open any supported format by content detection (§1/§26). */
+  importFile: protectedProcedure
+    .input(
+      z.object({
+        base64: z.string().max(64 * 1024 * 1024),
+        filename: z.string().max(300).default('artwork'),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const bytes = Buffer.from(input.base64, 'base64');
+      const detected = detectVectorFormat(bytes, input.filename);
+      const name = input.filename.replace(/\.[^.]+$/, '') || 'Imported artwork';
+      switch (detected.format) {
+        case 'svg':
+          return {
+            document: importSvg(bytes.toString('utf8'), name),
+            report: { format: 'svg', objects: 0, conversions: [detected.detail] },
+          };
+        case 'svgz': {
+          const svg = gunzipSync(bytes).toString('utf8');
+          return {
+            document: importSvg(svg, name),
+            report: {
+              format: 'svgz',
+              objects: 0,
+              conversions: ['gzip decompressed, then SVG import'],
+            },
+          };
+        }
+        case 'eps':
+          return importEps(bytes.toString('latin1'), name);
+        case 'dxf':
+          return importDxf(bytes.toString('utf8'), name);
+        case 'ai':
+        case 'pdf':
+          return importPdf(bytes, name);
+        default:
+          return {
+            document: createDocument(name),
+            report: {
+              format: detected.format,
+              objects: 0,
+              conversions: [
+                `${detected.detail}: no vector importer for this format yet (DWG needs a licensed/approved decoder decision; raster files place as images in §15)`,
+              ],
+            },
+          };
+      }
+    }),
+  exportEps: protectedProcedure
+    .input(z.object({ document: documentInput, marks: marksInput.optional() }))
+    .mutation(async ({ input }) => {
+      const doc = normalizeDocument(input.document);
+      return { filename: `${doc.name}.eps`, text: exportEps(doc, { marks: input.marks }) };
+    }),
+  exportDxf: protectedProcedure
+    .input(z.object({ document: documentInput }))
+    .mutation(async ({ input }) => {
+      const doc = normalizeDocument(input.document);
+      return { filename: `${doc.name}.dxf`, text: exportDxf(doc) };
+    }),
+  exportSvgz: protectedProcedure
+    .input(z.object({ document: documentInput }))
+    .mutation(async ({ input }) => {
+      const doc = normalizeDocument(input.document);
+      return {
+        filename: `${doc.name}.svgz`,
+        base64: gzipSync(Buffer.from(exportSvg(doc))).toString('base64'),
+      };
+    }),
+  /** Raster export (§26): PNG/JPEG/TIFF/WebP/GIF at scale or DPI. */
+  exportRaster: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        format: z.enum(['png', 'jpeg', 'tiff', 'webp', 'gif']).default('png'),
+        scale: z.number().min(0.1).max(16).default(2),
+        quality: z.number().int().min(1).max(100).default(90),
+        transparent: z.boolean().default(true),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const doc = normalizeDocument(input.document);
+      const board = doc.artboards[0];
+      const width = Math.round(board.width * input.scale);
+      let pipeline = sharp(Buffer.from(exportSvg(doc)), { density: 72 * input.scale }).resize({
+        width,
+      });
+      if (!input.transparent) pipeline = pipeline.flatten({ background: '#ffffff' });
+      const bytes =
+        input.format === 'png'
+          ? await pipeline.png().toBuffer()
+          : input.format === 'jpeg'
+            ? await pipeline
+                .flatten({ background: '#ffffff' })
+                .jpeg({ quality: input.quality })
+                .toBuffer()
+            : input.format === 'tiff'
+              ? await pipeline.tiff().toBuffer()
+              : input.format === 'webp'
+                ? await pipeline.webp({ quality: input.quality }).toBuffer()
+                : await pipeline.gif().toBuffer();
+      const meta = await sharp(bytes).metadata();
+      return {
+        filename: `${doc.name}.${input.format === 'jpeg' ? 'jpg' : input.format}`,
+        base64: bytes.toString('base64'),
+        width: meta.width ?? width,
+        height: meta.height ?? 0,
+      };
+    }),
+  /** Separations preview data (§21). */
+  separations: protectedProcedure
+    .input(z.object({ document: documentInput }))
+    .mutation(async ({ input }) => separations(normalizeDocument(input.document))),
+  /** Preflight (§21). */
+  preflight: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        inkLimit: z.number().min(0.5).max(4).default(3),
+        availableFonts: z.array(z.string().max(100)).max(2000).optional(),
+      }),
+    )
+    .mutation(async ({ input }) =>
+      preflight(normalizeDocument(input.document), {
+        inkLimit: input.inkLimit,
+        availableFonts: input.availableFonts,
+      }),
+    ),
+  /** Print page plan + rendered print PDF (identical renderer, §21). */
+  printDocument: protectedProcedure
+    .input(z.object({ document: documentInput, settings: printSettingsInput }))
+    .mutation(async ({ input }) => {
+      const doc = normalizeDocument(input.document);
+      const settings = normalizePrintSettings({ ...defaultPrintSettings(), ...input.settings });
+      const plan = planPrintPages(doc, settings);
+      const { bytes, notes } = await renderPdf(doc, {
+        preset: settings.output === 'separations' ? 'press-quality' : 'high-quality-print',
+        marks: settings.marks,
+        markOffset: settings.markOffset,
+        printSettings: settings,
+      });
+      return {
+        filename: `${doc.name}-print.pdf`,
+        base64: Buffer.from(bytes).toString('base64'),
+        plan,
+        copies: settings.copies,
+        collate: settings.collate,
+        notes: [
+          ...notes,
+          settings.output === 'separations'
+            ? 'Separations output: press PDF with plate data in separations preview'
+            : 'Composite output',
+        ],
+      };
+    }),
+  /** Package for print (§1/§21): AI + PDF + report + font notes in a zip. */
+  packageDocument: protectedProcedure
+    .input(z.object({ document: documentInput }))
+    .mutation(async ({ input }) => {
+      const doc = normalizeDocument(input.document);
+      const zip = new JSZip();
+      const ai = await renderPdf(doc, { embedPrivateData: true });
+      const pdf = await renderPdf(doc, { preset: 'press-quality' });
+      const pkg = packageReport(doc);
+      zip.file(`${doc.name}.ai`, ai.bytes);
+      zip.file(`${doc.name}.pdf`, pdf.bytes);
+      zip.file('package-report.txt', pkg.report);
+      if (pkg.links.length) {
+        zip.file(
+          'links/link-report.txt',
+          pkg.links
+            .map(
+              (link) =>
+                `${link.name}\t${link.embedded ? 'embedded' : link.path}\t${link.status}\t${link.effectivePpi} ppi effective`,
+            )
+            .join('\n'),
+        );
+        for (const link of pkg.links)
+          zip.file(
+            `links/${(link.path.split('/').pop() || link.name).replace(/[^\w. -]+/g, '_')}.txt`,
+            `Placed image "${link.name}" is ${link.embedded ? 'embedded in the document' : `linked from ${link.path || '(no path)'}`} (status ${link.status}, ${link.format} ${link.colorSpace}, ${link.naturalWidth}x${link.naturalHeight}px, ${link.effectivePpi} ppi effective). Link files are referenced, not copied, by Dockflow package.`,
+          );
+      }
+      for (const font of pkg.fonts)
+        zip.file(
+          `fonts/${font}.txt`,
+          `Font "${font}" is referenced by ${doc.name}. Font files are not embedded by Dockflow; PDF export subsets standard fonts and outlines are available via Type > Create Outlines.`,
+        );
+      const base64 = await zip.generateAsync({ type: 'base64', compression: 'DEFLATE' });
+      return { filename: `${doc.name}-package.zip`, base64, files: pkg.files, report: pkg.report };
+    }),
+  /** Document Setup + Info (§1): colour mode, bleed, metadata, XMP. */
+  documentSetup: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        colorMode: z.enum(['rgb', 'cmyk']).optional(),
+        bleed: z
+          .object({
+            top: z.number().min(0).max(2000),
+            right: z.number().min(0).max(2000),
+            bottom: z.number().min(0).max(2000),
+            left: z.number().min(0).max(2000),
+          })
+          .optional(),
+        metadata: z
+          .object({
+            title: z.string().max(500).optional(),
+            author: z.string().max(500).optional(),
+            description: z.string().max(4000).optional(),
+            keywords: z.array(z.string().max(100)).max(100).optional(),
+            copyrightStatus: z.enum(['unknown', 'copyrighted', 'public-domain']).optional(),
+            copyrightNotice: z.string().max(1000).optional(),
+            copyrightUrl: z.string().max(1000).optional(),
+          })
+          .optional(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      let doc = normalizeDocument(input.document);
+      let shifts: { from: string; to: string; name: string }[] = [];
+      if (input.colorMode && input.colorMode !== doc.colorMode) {
+        const converted = convertColorMode(doc, input.colorMode);
+        doc = converted.document;
+        shifts = converted.shifts;
+      }
+      if (input.bleed) doc = { ...doc, bleed: input.bleed };
+      if (input.metadata)
+        doc = { ...doc, metadata: { ...doc.metadata, ...omitUndefined(input.metadata) } };
+      return { document: doc, shifts, statistics: documentStatistics(doc), xmp: buildXmp(doc) };
+    }),
+};
