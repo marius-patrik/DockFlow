@@ -8,6 +8,7 @@ import { formatCitation, normalizeSource } from '../../lib/document/references';
 import { normalizeStyleId, typstStyleFunction } from '../../lib/document/styles';
 import { equationTypst, normalizeEquation } from '../../lib/document/symbols';
 import type { TiptapNode } from '../../lib/document-types';
+import { omitUndefined } from '../../lib/omit-undefined';
 import { getActiveCatalogue } from './active-catalogue';
 import { escapeTypst } from './escape-typst';
 import { escapeTypstString } from './escape-typst-string';
@@ -57,11 +58,15 @@ export function inlineToTypst(node: TiptapNode, unsupported: Set<string>): strin
         : 'apa'
     ) as never;
     const marker = encodeURIComponent(JSON.stringify(node.attrs ?? {}));
-    const rendered = formatCitation(source, style, {
-      pages: String(node.attrs?.pages ?? '') || undefined,
-      prefix: String(node.attrs?.prefix ?? '') || undefined,
-      suffix: String(node.attrs?.suffix ?? '') || undefined,
-    });
+    const rendered = formatCitation(
+      source,
+      style,
+      omitUndefined({
+        pages: String(node.attrs?.pages ?? '') || undefined,
+        prefix: String(node.attrs?.prefix ?? '') || undefined,
+        suffix: String(node.attrs?.suffix ?? '') || undefined,
+      }),
+    );
     return `#metadata("dockflow-citation:${marker}");${escapeTypst(rendered)}`;
   }
   if (node.type === 'contentControl') {

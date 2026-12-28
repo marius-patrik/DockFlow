@@ -5,6 +5,7 @@
 import { PANEL_IDS, type PanelId, pathFromPanelId } from '@/lib/layout/panel-registry';
 import { motionAllowsAnimation } from '@/lib/motion-preference/motion-allows-animation';
 import { resolveMotionPreference } from '@/lib/motion-preference/resolve-motion-preference';
+import { omitUndefined } from '@/lib/omit-undefined';
 import { DOCUMENT_APP_MODE_KEY } from '@/lib/resolve-document-app-mode';
 import { getSettingsValues } from '@/lib/settings';
 import {
@@ -261,7 +262,7 @@ export function deleteWorkspace(id: string): boolean {
     workspaces: windowsMeta.workspaces.filter((slot) => slot.id !== id),
     // Rules pointing at the deleted workspace lose it, never retarget.
     rules: windowsMeta.rules.map((rule) =>
-      rule.workspaceId === id ? { ...rule, workspaceId: undefined } : rule,
+      rule.workspaceId === id ? omitUndefined({ ...rule, workspaceId: undefined }) : rule,
     ),
   });
   saveLayout();

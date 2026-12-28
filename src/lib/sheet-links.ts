@@ -22,9 +22,9 @@ export interface ListedHyperlink extends SheetHyperlink {
 
 export type HyperlinkAction =
   | { type: 'openUrl'; url: string }
-  | { type: 'email'; address: string; subject?: string }
+  | { type: 'email'; address: string; subject?: string | undefined }
   | { type: 'place'; sheet: string; ref: string }
-  | { type: 'file'; path: string; location?: string }
+  | { type: 'file'; path: string; location?: string | undefined }
   | { type: 'externalWorkbook'; workbook: string; sheet: string; ref: string }
   | { type: 'newDocument'; name: string };
 
@@ -36,7 +36,7 @@ function clone(workbook: SheetWorkbook): SheetWorkbook {
   return structuredClone(workbook);
 }
 
-function pickSheet(workbook: SheetWorkbook, sheetName?: string): SheetWorksheet {
+function pickSheet(workbook: SheetWorkbook, sheetName?: string | undefined): SheetWorksheet {
   const sheet =
     (sheetName &&
       Object.values(workbook.sheets).find(
@@ -103,7 +103,7 @@ function definedNameOf(workbook: SheetWorkbook, target: string): string | null {
 interface NormalizedTarget {
   kind: SheetHyperlinkKind;
   target: string;
-  location?: string;
+  location?: string | undefined;
 }
 
 function inferKind(
@@ -128,7 +128,7 @@ function inferKind(
 function normalizeTarget(
   workbook: SheetWorkbook,
   sheet: SheetWorksheet,
-  input: { kind?: SheetHyperlinkKind; target: string; subject?: string },
+  input: { kind?: SheetHyperlinkKind | undefined; target: string; subject?: string | undefined },
 ): NormalizedTarget {
   const raw = input.target.trim();
   if (!raw) throw new Error('Hyperlink target is empty');
@@ -203,13 +203,13 @@ function applyLinkStyle(sheet: SheetWorksheet, range: SheetRange, display: strin
 }
 
 export interface SetHyperlinkInput {
-  sheetName?: string;
+  sheetName?: string | undefined;
   range: string;
-  kind?: SheetHyperlinkKind;
+  kind?: SheetHyperlinkKind | undefined;
   target: string;
-  display?: string;
-  tooltip?: string;
-  subject?: string;
+  display?: string | undefined;
+  tooltip?: string | undefined;
+  subject?: string | undefined;
 }
 
 /** Insert or edit a hyperlink; intersecting links are replaced. */
@@ -242,7 +242,7 @@ export function setHyperlink(
 /** Remove hyperlinks intersecting a range (all on the sheet if omitted). */
 export function removeHyperlinks(
   workbook: SheetWorkbook,
-  input: { sheetName?: string; range?: string } = {},
+  input: { sheetName?: string | undefined; range?: string | undefined } = {},
 ): { workbook: SheetWorkbook; removed: number } {
   const next = clone(workbook);
   const sheet = pickSheet(next, input.sheetName);
@@ -257,7 +257,9 @@ export function removeHyperlinks(
 }
 
 /** Parse `=HYPERLINK("target","friendly")` formula links. */
-function formulaLink(cell: { f?: string }): { target: string; display?: string } | null {
+function formulaLink(cell: {
+  f?: string | undefined;
+}): { target: string; display?: string | undefined } | null {
   if (!cell.f) return null;
   const match = /^=\s*HYPERLINK\(\s*"((?:[^"]|"")*)"\s*(?:,\s*"((?:[^"]|"")*)"\s*)?\)\s*$/i.exec(
     cell.f,
@@ -275,7 +277,7 @@ function listedFromFormula(
   row: number,
   column: number,
   target: string,
-  display?: string,
+  display?: string | undefined,
 ): ListedHyperlink | null {
   try {
     const normalized = normalizeTarget(workbook, sheet, { target });
@@ -298,7 +300,7 @@ function listedFromFormula(
 /** Every hyperlink in the workbook (or one sheet), inserted + formula. */
 export function listHyperlinks(
   workbook: SheetWorkbook,
-  input: { sheetName?: string } = {},
+  input: { sheetName?: string | undefined } = {},
 ): { links: ListedHyperlink[] } {
   const sheets = input.sheetName
     ? [pickSheet(workbook, input.sheetName)]
@@ -377,7 +379,7 @@ function actionFor(
 /** Follow the hyperlink covering a cell to its typed action. */
 export function resolveHyperlink(
   workbook: SheetWorkbook,
-  input: { sheetName?: string; cell: string },
+  input: { sheetName?: string | undefined; cell: string },
 ): { action: HyperlinkAction; link: ListedHyperlink } {
   const sheet = pickSheet(workbook, input.sheetName);
   const at = requireRange(input.cell);
@@ -395,7 +397,7 @@ export function resolveHyperlink(
  */
 export function detectHyperlinks(
   workbook: SheetWorkbook,
-  input: { sheetName?: string; range?: string } = {},
+  input: { sheetName?: string | undefined; range?: string | undefined } = {},
 ): { workbook: SheetWorkbook; created: number } {
   let next = clone(workbook);
   const sheetName = pickSheet(next, input.sheetName).name;

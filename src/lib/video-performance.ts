@@ -106,7 +106,7 @@ export interface CacheEntry {
   key: string;
   bytes: number;
   lastUsedAtMs: number;
-  pinned?: boolean;
+  pinned?: boolean | undefined;
 }
 
 /** LRU eviction plan: oldest unpinned entries first until the cache
@@ -269,8 +269,8 @@ export function transcodeCost(input: {
   durationSec: number;
   height: number;
   realtimeFactor: number;
-  cores?: number;
-  wattsPerCore?: number;
+  cores?: number | undefined;
+  wattsPerCore?: number | undefined;
 }): TranscodeCost {
   const cores = Math.max(1, input.cores ?? 2);
   const wattsPerCore = input.wattsPerCore ?? 12;

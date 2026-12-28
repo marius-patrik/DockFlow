@@ -5,6 +5,8 @@
  * buffer, timeline bookmarks, seek strategy. No DOM: unit-tested.
  */
 
+import type { PartialUndefined } from './omit-undefined';
+
 const clamp = (value: number, min: number, max: number, fallback: number) =>
   Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
 
@@ -53,8 +55,8 @@ export function nextQueueItem(input: {
   index: number;
   loop: LoopMode;
   shuffle: boolean;
-  seed?: number;
-  history?: number[];
+  seed?: number | undefined;
+  history?: number[] | undefined;
 }): { index: number | null; reason: string } {
   const length = Math.max(0, Math.floor(clamp(input.length, 0, 100_000, 0)));
   if (length === 0) return { index: null, reason: 'queue empty' };
@@ -81,8 +83,8 @@ export function nextQueueItem(input: {
 export function effectiveVolume(input: {
   panelVolume: number;
   masterVolume: number;
-  panelMuted?: boolean;
-  masterMuted?: boolean;
+  panelMuted?: boolean | undefined;
+  masterMuted?: boolean | undefined;
 }) {
   const panel = clamp(input.panelVolume, 0, 1.5, 1);
   const master = clamp(input.masterVolume, 0, 1.5, 1);
@@ -110,7 +112,7 @@ export interface OsdStyle {
   opacity: number;
 }
 
-export function normalizeOsdStyle(input: Partial<OsdStyle> | null | undefined): OsdStyle {
+export function normalizeOsdStyle(input: PartialUndefined<OsdStyle> | null | undefined): OsdStyle {
   const positions: OsdPosition[] = ['top-left', 'top-center', 'bottom-left', 'bottom-center'];
   return {
     enabled: input?.enabled !== false,
@@ -123,7 +125,7 @@ export function normalizeOsdStyle(input: Partial<OsdStyle> | null | undefined): 
   };
 }
 
-export function osdMessage(kind: string, value: string, style: Partial<OsdStyle> | null) {
+export function osdMessage(kind: string, value: string, style: PartialUndefined<OsdStyle> | null) {
   const normalized = normalizeOsdStyle(style);
   return {
     show: normalized.enabled && value.trim().length > 0,
@@ -137,7 +139,7 @@ export function osdMessage(kind: string, value: string, style: Partial<OsdStyle>
 
 export function rendererStatus(input: {
   surface: 'browser' | 'pip' | 'tauri';
-  hardwareDecode?: boolean | null;
+  hardwareDecode?: boolean | null | undefined;
 }) {
   const labels = {
     browser: 'Browser video surface',
@@ -166,7 +168,7 @@ export function liveDvr(input: {
   windowStartSec: number;
   liveEdgeSec: number;
   positionSec: number;
-  liveThresholdSec?: number;
+  liveThresholdSec?: number | undefined;
 }) {
   const start = clamp(input.windowStartSec, 0, Number.MAX_SAFE_INTEGER, 0);
   const edge = Math.max(start, clamp(input.liveEdgeSec, 0, Number.MAX_SAFE_INTEGER, start));
@@ -188,7 +190,7 @@ export function liveDvr(input: {
 export function timeshiftPlan(input: {
   pausedForSec: number;
   bitrateKbps: number;
-  capMinutes?: number;
+  capMinutes?: number | undefined;
 }) {
   const paused = clamp(input.pausedForSec, 0, 86_400, 0);
   const bitrate = clamp(input.bitrateKbps, 0, 200_000, 0);
@@ -250,7 +252,7 @@ export function seekStrategy(input: {
   targetSec: number;
   buffered: { startSec: number; endSec: number }[];
   transcoded: boolean;
-  gopSec?: number;
+  gopSec?: number | undefined;
 }) {
   const target = clamp(input.targetSec, 0, Number.MAX_SAFE_INTEGER, 0);
   const inBuffer = input.buffered.some((r) => target >= r.startSec && target <= r.endSec);

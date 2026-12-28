@@ -24,7 +24,7 @@ function sheetOrThrow(workbook: SheetWorkbook, sheetId: string) {
   if (!sheet) throw new Error(`Unknown sheet ${sheetId}`);
   return sheet;
 }
-const activeSheetId = (workbook: SheetWorkbook, sheetId?: string) =>
+const activeSheetId = (workbook: SheetWorkbook, sheetId?: string | undefined) =>
   sheetId ?? workbook.view.activeSheetId ?? workbook.sheetOrder[0];
 
 /** Parse A1 or A1:B2 into a 0-based range. */
@@ -48,7 +48,7 @@ const refOf = (row: number, column: number) => `${columnLetters(column)}${row + 
 
 export function setViewMode(
   workbook: SheetWorkbook,
-  input: { mode: SheetViewMode; sheetId?: string; selection?: string },
+  input: { mode: SheetViewMode; sheetId?: string | undefined; selection?: string | undefined },
 ) {
   workbook.view.mode = input.mode;
   if (input.sheetId) {
@@ -64,15 +64,15 @@ export function setViewMode(
 export function setViewToggles(
   workbook: SheetWorkbook,
   input: {
-    sheetId?: string;
-    showRuler?: boolean;
-    showFormulaBar?: boolean;
-    showNavigationPane?: boolean;
-    showGridLines?: boolean;
-    showHeadings?: boolean;
-    fullScreen?: boolean;
-    focusCell?: boolean;
-    focusCellColor?: string;
+    sheetId?: string | undefined;
+    showRuler?: boolean | undefined;
+    showFormulaBar?: boolean | undefined;
+    showNavigationPane?: boolean | undefined;
+    showGridLines?: boolean | undefined;
+    showHeadings?: boolean | undefined;
+    fullScreen?: boolean | undefined;
+    focusCell?: boolean | undefined;
+    focusCellColor?: string | undefined;
   },
 ) {
   const view = workbook.view;
@@ -90,7 +90,10 @@ export function setViewToggles(
   return { workbook, view };
 }
 
-export function setZoom(workbook: SheetWorkbook, input: { sheetId?: string; zoom: number }) {
+export function setZoom(
+  workbook: SheetWorkbook,
+  input: { sheetId?: string | undefined; zoom: number },
+) {
   const sheetId = activeSheetId(workbook, input.sheetId);
   sheetOrThrow(workbook, sheetId);
   const zoom = clampZoom(input.zoom);
@@ -103,7 +106,12 @@ export function setZoom(workbook: SheetWorkbook, input: { sheetId?: string; zoom
 /** Zoom so the selection fills the viewport (column widths/row heights in px). */
 export function zoomToSelection(
   workbook: SheetWorkbook,
-  input: { sheetId?: string; selection: string; viewportWidth: number; viewportHeight: number },
+  input: {
+    sheetId?: string | undefined;
+    selection: string;
+    viewportWidth: number;
+    viewportHeight: number;
+  },
 ) {
   const sheetId = activeSheetId(workbook, input.sheetId);
   const sheet = sheetOrThrow(workbook, sheetId);
@@ -123,7 +131,11 @@ export function zoomToSelection(
 
 export function freezePanes(
   workbook: SheetWorkbook,
-  input: { sheetId?: string; kind: 'topRow' | 'firstColumn' | 'custom' | 'none'; ref?: string },
+  input: {
+    sheetId?: string | undefined;
+    kind: 'topRow' | 'firstColumn' | 'custom' | 'none';
+    ref?: string | undefined;
+  },
 ) {
   const sheet = sheetOrThrow(workbook, activeSheetId(workbook, input.sheetId));
   if (input.kind === 'none') sheet.freeze = undefined;
@@ -141,7 +153,10 @@ export function freezePanes(
   return { workbook, freeze: sheet.freeze ?? null };
 }
 
-export function splitWindow(workbook: SheetWorkbook, input: { sheetId?: string; ref: string }) {
+export function splitWindow(
+  workbook: SheetWorkbook,
+  input: { sheetId?: string | undefined; ref: string },
+) {
   const sheetId = activeSheetId(workbook, input.sheetId);
   sheetOrThrow(workbook, sheetId);
   const { startRow, startColumn } = parseViewRange(input.ref);
@@ -155,13 +170,13 @@ export function splitWindow(workbook: SheetWorkbook, input: { sheetId?: string; 
   return { workbook, sheetId, split };
 }
 
-export function removeSplit(workbook: SheetWorkbook, input: { sheetId?: string }) {
+export function removeSplit(workbook: SheetWorkbook, input: { sheetId?: string | undefined }) {
   const sheetId = activeSheetId(workbook, input.sheetId);
   delete workbook.view.splits[sheetId];
   return { workbook, sheetId };
 }
 
-const hiddenIndexes = (data: Record<string, { hd?: number }>) =>
+const hiddenIndexes = (data: Record<string, { hd?: number | undefined }>) =>
   Object.entries(data)
     .filter(([, v]) => v.hd)
     .map(([k]) => Number(k))
@@ -171,9 +186,9 @@ export function addCustomView(
   workbook: SheetWorkbook,
   input: {
     name: string;
-    sheetId?: string;
-    includePrintSettings?: boolean;
-    includeHiddenRowsColsFilters?: boolean;
+    sheetId?: string | undefined;
+    includePrintSettings?: boolean | undefined;
+    includeHiddenRowsColsFilters?: boolean | undefined;
   },
 ) {
   const sheetId = activeSheetId(workbook, input.sheetId);
@@ -237,7 +252,12 @@ export function deleteCustomView(workbook: SheetWorkbook, input: { id: string })
 
 export function createSheetView(
   workbook: SheetWorkbook,
-  input: { name: string; sheetId?: string; temporary?: boolean; createdBy?: string },
+  input: {
+    name: string;
+    sheetId?: string | undefined;
+    temporary?: boolean | undefined;
+    createdBy?: string | undefined;
+  },
 ) {
   const sheetId = activeSheetId(workbook, input.sheetId);
   const sheet = sheetOrThrow(workbook, sheetId);
@@ -281,7 +301,7 @@ export function applySheetView(workbook: SheetWorkbook, input: { id: string }) {
 }
 
 /** Exit the active sheet view; temporary views drop unless kept. */
-export function exitSheetView(workbook: SheetWorkbook, input: { keep?: boolean } = {}) {
+export function exitSheetView(workbook: SheetWorkbook, input: { keep?: boolean | undefined } = {}) {
   const id = workbook.view.activeSheetViewId;
   workbook.view.activeSheetViewId = undefined;
   if (!id) return { workbook, exited: null };
@@ -305,7 +325,7 @@ export function deleteSheetView(workbook: SheetWorkbook, input: { id: string }) 
   return { workbook };
 }
 
-export function newWindow(workbook: SheetWorkbook, input: { sheetId?: string } = {}) {
+export function newWindow(workbook: SheetWorkbook, input: { sheetId?: string | undefined } = {}) {
   const sheetId = activeSheetId(workbook, input.sheetId);
   sheetOrThrow(workbook, sheetId);
   const win: SheetWorkbookWindow = {
@@ -391,7 +411,7 @@ export function switchWindow(workbook: SheetWorkbook, input: { id: string }) {
 
 export function setSideBySide(
   workbook: SheetWorkbook,
-  input: { enabled: boolean; synchronousScrolling?: boolean },
+  input: { enabled: boolean; synchronousScrolling?: boolean | undefined },
 ) {
   const visible = workbook.windows.filter((w) => !w.hidden);
   for (const win of visible) {
@@ -416,7 +436,10 @@ export function resetWindowPosition(workbook: SheetWorkbook) {
 }
 
 /** Page Break Preview: pages from print area/used range + manual breaks. */
-export function pageBreakPreview(workbook: SheetWorkbook, input: { sheetId?: string } = {}) {
+export function pageBreakPreview(
+  workbook: SheetWorkbook,
+  input: { sheetId?: string | undefined } = {},
+) {
   const sheetId = activeSheetId(workbook, input.sheetId);
   const sheet = sheetOrThrow(workbook, sheetId);
   let bounds = sheet.pageSetup.printArea[0];
@@ -489,7 +512,7 @@ export function navigationPane(workbook: SheetWorkbook) {
 /** Status-bar selection summary: average / count / sum and friends. */
 export function selectionSummary(
   workbook: SheetWorkbook,
-  input: { sheetId?: string; selection: string },
+  input: { sheetId?: string | undefined; selection: string },
 ) {
   const sheet = sheetOrThrow(workbook, activeSheetId(workbook, input.sheetId));
   const range = parseViewRange(input.selection);

@@ -95,12 +95,14 @@ export interface CadCanvas {
   width: number;
   opacity: number;
   visible?: boolean | undefined;
-  calibration?: {
-    /** Two points in image fractions (0–1 across the width). */
-    from: number;
-    to: number;
-    distanceMm: number;
-  };
+  calibration?:
+    | {
+        /** Two points in image fractions (0–1 across the width). */
+        from: number;
+        to: number;
+        distanceMm: number;
+      }
+    | undefined;
   expression?: string | undefined;
   comment?: string | undefined;
 }
@@ -150,7 +152,7 @@ export type CadJointType =
 export interface CadJointLimit {
   min?: number | undefined;
   max?: number | undefined;
-  rest?: number;
+  rest?: number | undefined;
 }
 
 /**
@@ -169,13 +171,13 @@ export interface CadJoint {
   childInstanceId: string;
   origin: [number, number, number];
   axis: [number, number, number];
-  slotDirection?: [number, number, number];
+  slotDirection?: [number, number, number] | undefined;
   offset: CadTransform;
   values: [number, number, number];
-  limits?: CadJointLimit[];
-  stiffness?: number;
+  limits?: CadJointLimit[] | undefined;
+  stiffness?: number | undefined;
   damping?: number | undefined;
-  suppressed?: boolean;
+  suppressed?: boolean | undefined;
 }
 
 /** Ratio coupling: driven channel 0 = driver channel 0 × ratio + offset. */
@@ -184,7 +186,7 @@ export interface CadMotionLink {
   driverJointId: string;
   drivenJointId: string;
   ratio: number;
-  offset?: number;
+  offset?: number | undefined;
 }
 
 /**
@@ -385,10 +387,10 @@ export type CadSimulationStudyType =
 export interface CadSimulationSelector {
   kind: 'face' | 'sphere' | 'all';
   /** Face axis 0=x 1=y 2=z (kind=face). */
-  axis?: number;
-  side?: 'min' | 'max';
-  centre?: [number, number, number];
-  radius?: number;
+  axis?: number | undefined;
+  side?: 'min' | 'max' | undefined;
+  centre?: [number, number, number] | undefined;
+  radius?: number | undefined;
 }
 
 export interface CadSimulationLoad {
@@ -405,7 +407,7 @@ export interface CadSimulationLoad {
     | 'heat-source';
   selector: CadSimulationSelector;
   /** Force N / moment N·mm / gravity m/s² vector. */
-  vector?: [number, number, number];
+  vector?: [number, number, number] | undefined;
   /** Pressure MPa / temperature °C / heat W. */
   magnitude?: number | undefined;
 }
@@ -414,7 +416,7 @@ export interface CadSimulationConstraint {
   id: string;
   kind: 'fixed' | 'pinned' | 'frictionless' | 'prescribed';
   selector: CadSimulationSelector;
-  displacement?: [number, number, number];
+  displacement?: [number, number, number] | undefined;
 }
 
 export interface CadSimulationStudy {
@@ -427,19 +429,23 @@ export interface CadSimulationStudy {
   divisions?: number | undefined;
   loads?: CadSimulationLoad[] | undefined;
   constraints?: CadSimulationConstraint[] | undefined;
-  contacts?: Array<{
-    id: string;
-    kind: 'bonded' | 'separation' | 'sliding' | 'shrink-fit';
-    a: CadSimulationSelector;
-    b: CadSimulationSelector;
-  }>;
-  connectors?: Array<{
-    id: string;
-    kind: 'bolt' | 'pin' | 'spring' | 'rigid-link';
-    a: CadSimulationSelector;
-    b: CadSimulationSelector;
-    stiffness?: number | undefined;
-  }>;
+  contacts?:
+    | Array<{
+        id: string;
+        kind: 'bonded' | 'separation' | 'sliding' | 'shrink-fit';
+        a: CadSimulationSelector;
+        b: CadSimulationSelector;
+      }>
+    | undefined;
+  connectors?:
+    | Array<{
+        id: string;
+        kind: 'bolt' | 'pin' | 'spring' | 'rigid-link';
+        a: CadSimulationSelector;
+        b: CadSimulationSelector;
+        stiffness?: number | undefined;
+      }>
+    | undefined;
   /** Simplification: feature ids suppressed for this study's recompute. */
   suppressFeatureIds?: string[] | undefined;
   ambientC?: number | undefined;

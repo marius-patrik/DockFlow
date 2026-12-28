@@ -1,3 +1,4 @@
+import { omitUndefined } from '../omit-undefined';
 import { getActiveRemoteServer, setActiveRemoteServer } from './active-endpoint';
 import { handshakeRemoteServer, type RemoteServerHandshake } from './handshake-remote-server';
 import { activeRemoteServer } from './remote-server-registry-ops';
@@ -421,7 +422,7 @@ export async function connectRemoteServer(
 
   const handshake = await (deps.handshake
     ? deps.handshake(effective)
-    : handshakeRemoteServer(effective, { timeoutMs: deps.handshakeTimeoutMs }));
+    : handshakeRemoteServer(effective, omitUndefined({ timeoutMs: deps.handshakeTimeoutMs })));
   if (stale()) {
     await abandonCandidate();
     return state;

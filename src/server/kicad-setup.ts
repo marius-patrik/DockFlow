@@ -500,8 +500,8 @@ export const kicadSetupRouter = t.router({
       const board = input.board ? toBoard(input.board) : undefined;
       const resolution = resolveCustomConstraints(
         parsed.rules,
-        emptyRuleItem(input.a),
-        input.b ? emptyRuleItem(input.b) : undefined,
+        emptyRuleItem(omitUndefined(input.a)),
+        input.b ? emptyRuleItem(omitUndefined(input.b)) : undefined,
         board,
       );
       return {

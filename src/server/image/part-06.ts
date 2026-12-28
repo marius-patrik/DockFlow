@@ -27,6 +27,7 @@ import {
   shortcutConflicts,
   toggleWorkspacePanel,
 } from '../../lib/image-workspace';
+import { omitUndefined } from '../../lib/omit-undefined';
 import {
   contactSheet,
   imageProcessor,
@@ -625,7 +626,7 @@ export const imageProceduresPart06 = {
     )
     .mutation(async ({ ctx, input }) => {
       const state = await loadWorkspaceState(ctx.session.user.id);
-      return saveWorkspaceState(ctx.session.user.id, { ...state, ...input });
+      return saveWorkspaceState(ctx.session.user.id, { ...state, ...omitUndefined(input) });
     }),
   saveMenuCustomisation: protectedProcedure
     .input(

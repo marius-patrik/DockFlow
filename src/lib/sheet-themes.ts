@@ -1,3 +1,4 @@
+import { omitUndefined, type PartialUndefined } from './omit-undefined';
 import {
   officeTheme,
   type SheetTheme,
@@ -450,7 +451,7 @@ export function applyThemeToWorkbook(
 
 export function applyTheme(
   workbook: SheetWorkbook,
-  input: { themeId?: string; theme?: SheetTheme },
+  input: { themeId?: string | undefined; theme?: SheetTheme | undefined },
 ) {
   const theme =
     input.theme ??
@@ -460,11 +461,11 @@ export function applyTheme(
   return applyThemeToWorkbook(workbook, theme);
 }
 
-function customised(workbook: SheetWorkbook, patch: Partial<SheetTheme>) {
+function customised(workbook: SheetWorkbook, patch: PartialUndefined<SheetTheme>) {
   const current = workbook.theme ?? officeTheme();
   const next: SheetTheme = {
     ...current,
-    ...patch,
+    ...omitUndefined(patch),
     colors: { ...current.colors, ...(patch.colors ?? {}) },
     name:
       patch.name ??
@@ -475,10 +476,14 @@ function customised(workbook: SheetWorkbook, patch: Partial<SheetTheme>) {
 
 export function setThemeColors(
   workbook: SheetWorkbook,
-  input: { colors: Partial<Record<SheetThemeColorSlot, string>>; name?: string },
+  input: {
+    colors: PartialUndefined<Record<SheetThemeColorSlot, string>>;
+    name?: string | undefined;
+  },
 ) {
   const colors: Partial<Record<SheetThemeColorSlot, string>> = {};
   for (const [slot, value] of Object.entries(input.colors)) {
+    if (value === undefined) continue;
     const normalized = value ? normalizeThemeHex(value) : null;
     if (!normalized) throw new Error(`Invalid colour for ${slot}: ${value}`);
     colors[slot as SheetThemeColorSlot] = normalized;
@@ -488,18 +493,22 @@ export function setThemeColors(
 
 export function setThemeFonts(
   workbook: SheetWorkbook,
-  input: { majorFont?: string; minorFont?: string; name?: string },
+  input: {
+    majorFont?: string | undefined;
+    minorFont?: string | undefined;
+    name?: string | undefined;
+  },
 ) {
   return customised(workbook, {
     majorFont: input.majorFont?.trim() || undefined,
     minorFont: input.minorFont?.trim() || undefined,
     name: input.name,
-  } as Partial<SheetTheme>);
+  });
 }
 
 export function setThemeEffects(
   workbook: SheetWorkbook,
-  input: { effects: SheetTheme['effects']; name?: string },
+  input: { effects: SheetTheme['effects']; name?: string | undefined },
 ) {
   return customised(workbook, { effects: input.effects, name: input.name });
 }

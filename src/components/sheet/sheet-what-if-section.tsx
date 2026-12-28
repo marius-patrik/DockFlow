@@ -19,10 +19,10 @@ interface Props {
     input: {
       resultCell: string;
       destination: string;
-      rowInputCell?: string;
-      columnInputCell?: string;
-      rowValues?: number[];
-      columnValues?: number[];
+      rowInputCell?: string | undefined;
+      columnInputCell?: string | undefined;
+      rowValues?: number[] | undefined;
+      columnValues?: number[] | undefined;
     },
   ) => Promise<{ workbook: SheetWorkbook; cells: number }>;
   upsertScenario: (

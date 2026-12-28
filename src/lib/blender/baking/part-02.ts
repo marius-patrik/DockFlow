@@ -34,7 +34,7 @@ export function bakeObject(
   document: BlenderSceneDocument,
   objectId: string,
   rawSettings: unknown,
-  options: { sourceObjectIds?: string[] } = {},
+  options: { sourceObjectIds?: string[] | undefined } = {},
 ): BakeResult {
   const settings = normalizeBakeSettings(rawSettings);
   normalizeMaterials(document);

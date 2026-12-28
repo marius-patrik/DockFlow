@@ -21,9 +21,9 @@ interface Props {
       range: string;
       kind: SheetHyperlinkKind;
       target: string;
-      display?: string;
-      tooltip?: string;
-      subject?: string;
+      display?: string | undefined;
+      tooltip?: string | undefined;
+      subject?: string | undefined;
     },
   ) => Result;
   removeHyperlinks: (

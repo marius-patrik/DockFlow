@@ -1,15 +1,16 @@
 import { describe, expect, test } from 'bun:test';
 import { absolutePosition } from '@/components/diagram/absolute-position';
 import type { DNode } from '@/components/diagram/diagram-types';
+import { omitUndefined } from '@/lib/omit-undefined';
 
 function node(id: string, x: number, y: number, parentId?: string): DNode {
-  return {
+  return omitUndefined({
     id,
-    type: 'diagram',
+    type: 'diagram' as const,
     position: { x, y },
     parentId,
-    data: { label: id, shape: parentId ? 'rect' : 'group' },
-  };
+    data: { label: id, shape: parentId ? ('rect' as const) : ('group' as const) },
+  });
 }
 
 describe('absolutePosition', () => {

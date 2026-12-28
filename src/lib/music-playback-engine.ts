@@ -8,6 +8,8 @@
  * for MCP callers.
  */
 
+import type { PartialUndefined } from './omit-undefined';
+
 export type ReplayGainMode = 'off' | 'track' | 'album';
 
 export interface PlaybackDspPrefs {
@@ -38,7 +40,7 @@ const clamp = (value: number, min: number, max: number, fallback: number) =>
   Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : fallback;
 
 export function normaliseDspPrefs(
-  raw: Partial<PlaybackDspPrefs> | null | undefined,
+  raw: PartialUndefined<PlaybackDspPrefs> | null | undefined,
 ): PlaybackDspPrefs {
   const input = raw ?? {};
   return {
@@ -57,11 +59,11 @@ export function normaliseDspPrefs(
 }
 
 export interface TrackLoudness {
-  replayGainTrackGainDb?: number | null;
-  replayGainTrackPeak?: number | null;
-  replayGainAlbumGainDb?: number | null;
-  replayGainAlbumPeak?: number | null;
-  loudnessLufs?: number | null;
+  replayGainTrackGainDb?: number | null | undefined;
+  replayGainTrackPeak?: number | null | undefined;
+  replayGainAlbumGainDb?: number | null | undefined;
+  replayGainAlbumPeak?: number | null | undefined;
+  loudnessLufs?: number | null | undefined;
 }
 
 export const LOUDNESS_TARGET_LUFS = -14;

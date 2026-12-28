@@ -136,10 +136,10 @@ export interface DataTableInput {
   resultCell: string;
   /** Top-left destination of the table layout. */
   destination: string;
-  rowInputCell?: string;
-  columnInputCell?: string;
-  rowValues?: number[];
-  columnValues?: number[];
+  rowInputCell?: string | undefined;
+  columnInputCell?: string | undefined;
+  rowValues?: number[] | undefined;
+  columnValues?: number[] | undefined;
 }
 
 /**
@@ -412,9 +412,9 @@ export function consolidate(
     function: ConsolidateFunction;
     references: string[];
     destination: string;
-    topRow?: boolean;
-    leftColumn?: boolean;
-    createLinks?: boolean;
+    topRow?: boolean | undefined;
+    leftColumn?: boolean | undefined;
+    createLinks?: boolean | undefined;
   },
 ): { workbook: SheetWorkbook; rows: number; columns: number } {
   if (input.references.length === 0) throw new Error('Consolidate needs at least one reference');

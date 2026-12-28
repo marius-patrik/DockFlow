@@ -1,4 +1,6 @@
 /** Part 1 of 2 — split from ../armature.ts; entry re-exports all parts. */
+
+import type { PartialUndefined } from '../../omit-undefined';
 import type {
   BlenderArmature,
   BlenderBone,
@@ -522,17 +524,24 @@ export interface ArmatureOperatorOptions {
   mode?: BlenderSkinMode | undefined;
   tool?: string | undefined;
   amount?: number | undefined;
-  bone?: Partial<BlenderBone> | undefined;
-  pose?: Partial<BlenderPoseTransform> | undefined;
-  armature?: Partial<BlenderArmature> | undefined;
-  collection?: { name?: string; solo?: boolean; hidden?: boolean; color?: string } | undefined;
+  bone?: PartialUndefined<BlenderBone> | undefined;
+  pose?: PartialUndefined<BlenderPoseTransform> | undefined;
+  armature?: PartialUndefined<BlenderArmature> | undefined;
+  collection?:
+    | {
+        name?: string | undefined;
+        solo?: boolean | undefined;
+        hidden?: boolean | undefined;
+        color?: string | undefined;
+      }
+    | undefined;
   constraint?:
     | {
-        influence?: number;
-        chainCount?: number;
-        iterations?: number;
-        targetObjectId?: string;
-        targetBone?: string;
+        influence?: number | undefined;
+        chainCount?: number | undefined;
+        iterations?: number | undefined;
+        targetObjectId?: string | undefined;
+        targetBone?: string | undefined;
       }
     | undefined;
 }

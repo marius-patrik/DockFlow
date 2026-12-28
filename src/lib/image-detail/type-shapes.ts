@@ -216,14 +216,14 @@ export interface ShapeDescriptor {
   y: number;
   width: number;
   height: number;
-  cornerRadius?: number;
-  sides?: number;
-  starRatio?: number;
-  fill?: string;
-  stroke?: string;
-  strokeWidth?: number;
-  dash?: number[];
-  pathData?: string;
+  cornerRadius?: number | undefined;
+  sides?: number | undefined;
+  starRatio?: number | undefined;
+  fill?: string | undefined;
+  stroke?: string | undefined;
+  strokeWidth?: number | undefined;
+  dash?: number[] | undefined;
+  pathData?: string | undefined;
 }
 
 export function clampCornerRadius(radius: number, width: number, height: number) {

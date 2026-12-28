@@ -1,6 +1,7 @@
 /** Part 1 of 2 — split from ../colour-system.ts; entry re-exports all parts. */
 import { parseCssColor } from '../../color/parse-css-color';
 import { rgbaToHex } from '../../color/rgba-to-hex';
+import { omitUndefined } from '../../omit-undefined';
 import {
   cmykToHex,
   grayscaleHex,
@@ -237,7 +238,7 @@ export function setSwatchOptions(
     ...doc,
     swatches: doc.swatches.map((s) => {
       if (s.id !== swatchId) return s;
-      const next: Swatch = { ...s, ...patch };
+      const next: Swatch = { ...s, ...omitUndefined({ ...patch }) };
       if (patch.values && (patch.colorMode ?? s.colorMode))
         next.color = defineColor(patch.colorMode ?? (s.colorMode as SwatchColorMode), patch.values);
       if (s.tintOf && patch.tint !== undefined) {

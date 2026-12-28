@@ -14,6 +14,7 @@ import {
   validateGuideColour,
 } from '../lib/illustrator/accessibility';
 import type { Subpath } from '../lib/illustrator/model';
+import { omitUndefined } from '../lib/omit-undefined';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';
 
@@ -113,13 +114,18 @@ export const illustratorAccessibilityProcedures = {
         case 'edit-anchor': {
           const edit =
             input.x !== undefined && input.y !== undefined
-              ? { kind: 'set' as const, x: input.x, y: input.y, handle: input.handle }
-              : {
+              ? omitUndefined({
+                  kind: 'set' as const,
+                  x: input.x,
+                  y: input.y,
+                  handle: input.handle,
+                })
+              : omitUndefined({
                   kind: 'nudge' as const,
                   dx: input.dx ?? 0,
                   dy: input.dy ?? 0,
                   handle: input.handle,
-                };
+                });
           return {
             result: editAnchor(
               (input.subpaths ?? []) as Subpath[],

@@ -180,7 +180,7 @@ export function buildRelayArgs(options: {
   /** Advanced-open proxy (slice 15); http(s) inputs only. */
   proxyUrl?: string | null;
   /** Network cache setting (slice 15) sizing the live HLS window. */
-  cacheMs?: number;
+  cacheMs?: number | undefined;
 }): string[] {
   const args = [FFMPEG, '-hide_banner', '-loglevel', 'warning', '-nostdin'];
   if (options.kind === 'rtsp') args.push('-rtsp_transport', 'tcp', '-timeout', '10000000');

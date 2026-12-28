@@ -352,20 +352,20 @@ export type ShaderNodeOperator =
 export interface ShaderNodeOperatorOptions {
   /** Internal: tree seeded on reset / first edit for world + light
    * holders (materials seed from Principled instead). */
-  defaultTree?: BlenderShaderNodeTree;
-  nodeId?: string;
-  nodeType?: string;
-  groupId?: string;
-  x?: number;
-  y?: number;
-  name?: string;
-  socket?: string;
-  value?: BlenderSocketValue;
-  prop?: string;
-  propValue?: string | number | boolean;
-  stops?: Array<{ position: number; color: Vec3 }>;
-  link?: Omit<BlenderShaderLink, 'id'>;
-  linkId?: string;
+  defaultTree?: BlenderShaderNodeTree | undefined;
+  nodeId?: string | undefined;
+  nodeType?: string | undefined;
+  groupId?: string | undefined;
+  x?: number | undefined;
+  y?: number | undefined;
+  name?: string | undefined;
+  socket?: string | undefined;
+  value?: BlenderSocketValue | undefined;
+  prop?: string | undefined;
+  propValue?: string | number | boolean | undefined;
+  stops?: Array<{ position: number; color: Vec3 }> | undefined;
+  link?: Omit<BlenderShaderLink, 'id'> | undefined;
+  linkId?: string | undefined;
 }
 
 /** Applies one graph edit in place; throws plain errors. */

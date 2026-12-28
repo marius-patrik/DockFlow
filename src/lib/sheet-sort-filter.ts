@@ -15,12 +15,12 @@ export type SheetSortOrder = 'asc' | 'desc';
 export interface SheetSortLevel {
   /** Column offset inside the range (rows) or row offset (left-to-right). */
   index: number;
-  order?: SheetSortOrder;
-  sortBy?: 'values' | 'cellColor' | 'fontColor';
+  order?: SheetSortOrder | undefined;
+  sortBy?: 'values' | 'cellColor' | 'fontColor' | undefined;
   /** Custom order list name ('weekdays' | 'months') or explicit entries. */
-  customList?: string | string[];
+  customList?: string | string[] | undefined;
   /** Colour to bring first when sorting by colour. */
-  color?: string;
+  color?: string | undefined;
 }
 
 export type SheetFilterKind =
@@ -43,9 +43,9 @@ export type SheetFilterKind =
 export interface SheetFilterCriteria {
   column: number;
   kind: SheetFilterKind;
-  values?: (string | number | boolean)[];
-  value?: string | number;
-  value2?: number;
+  values?: (string | number | boolean)[] | undefined;
+  value?: string | number | undefined;
+  value2?: number | undefined;
 }
 
 export const WEEKDAY_LIST = [
@@ -76,7 +76,7 @@ function clone(workbook: SheetWorkbook): SheetWorkbook {
   return structuredClone(workbook);
 }
 
-function pickSheet(workbook: SheetWorkbook, sheetName?: string): SheetWorksheet {
+function pickSheet(workbook: SheetWorkbook, sheetName?: string | undefined): SheetWorksheet {
   const sheet =
     (sheetName && Object.values(workbook.sheets).find((s) => s.name === sheetName)) ||
     workbook.sheets[workbook.sheetOrder[0] as string];
@@ -204,12 +204,12 @@ function levelCompare(
 }
 
 export interface SortOptions {
-  sheetName?: string;
+  sheetName?: string | undefined;
   range: string;
   levels: SheetSortLevel[];
-  hasHeaders?: boolean;
-  caseSensitive?: boolean;
-  orientation?: 'topToBottom' | 'leftToRight';
+  hasHeaders?: boolean | undefined;
+  caseSensitive?: boolean | undefined;
+  orientation?: 'topToBottom' | 'leftToRight' | undefined;
 }
 
 export function sortRange(
@@ -263,7 +263,7 @@ export function sortRange(
 /** Distinct values in a filter column (dropdown list), Excel-ordered. */
 export function filterValues(
   workbook: SheetWorkbook,
-  options: { sheetName?: string; column: number },
+  options: { sheetName?: string | undefined; column: number },
 ): { values: (string | number | boolean)[] } {
   const sheet = pickSheet(workbook, options.sheetName);
   const range = sheet.autoFilter?.range;
@@ -374,7 +374,7 @@ function reapplyFilter(workbook: SheetWorkbook, sheet: SheetWorksheet) {
 
 export function setAutoFilter(
   workbook: SheetWorkbook,
-  options: { sheetName?: string; range: string },
+  options: { sheetName?: string | undefined; range: string },
 ): { workbook: SheetWorkbook } {
   const range = parseA1Range(options.range);
   if (!range) return { workbook };
@@ -387,7 +387,7 @@ export function setAutoFilter(
 
 export function applyFilter(
   workbook: SheetWorkbook,
-  options: { sheetName?: string; criteria: SheetFilterCriteria },
+  options: { sheetName?: string | undefined; criteria: SheetFilterCriteria },
 ): { workbook: SheetWorkbook; visible: number; hidden: number } {
   const next = clone(workbook);
   const sheet = pickSheet(next, options.sheetName);
@@ -401,7 +401,7 @@ export function applyFilter(
 
 export function clearFilter(
   workbook: SheetWorkbook,
-  options: { sheetName?: string; column?: number },
+  options: { sheetName?: string | undefined; column?: number | undefined },
 ): { workbook: SheetWorkbook } {
   const next = clone(workbook);
   const sheet = pickSheet(next, options.sheetName);
@@ -472,11 +472,11 @@ function advancedCellMatches(cell: SheetCell | undefined, criterion: string): bo
 export function advancedFilter(
   workbook: SheetWorkbook,
   options: {
-    sheetName?: string;
+    sheetName?: string | undefined;
     listRange: string;
     criteriaRange: string;
-    copyTo?: string;
-    uniqueOnly?: boolean;
+    copyTo?: string | undefined;
+    uniqueOnly?: boolean | undefined;
   },
 ): { workbook: SheetWorkbook; matched: number } {
   const list = parseA1Range(options.listRange);
@@ -554,7 +554,12 @@ export function advancedFilter(
 
 export function removeDuplicates(
   workbook: SheetWorkbook,
-  options: { sheetName?: string; range: string; columns?: number[]; hasHeaders?: boolean },
+  options: {
+    sheetName?: string | undefined;
+    range: string;
+    columns?: number[] | undefined;
+    hasHeaders?: boolean | undefined;
+  },
 ): { workbook: SheetWorkbook; removed: number; remaining: number } {
   const range = parseA1Range(options.range);
   if (!range) return { workbook, removed: 0, remaining: 0 };
@@ -633,13 +638,13 @@ function coerce(text: string, format: 'general' | 'text' | 'skip'): SheetCell | 
 export function textToColumns(
   workbook: SheetWorkbook,
   options: {
-    sheetName?: string;
+    sheetName?: string | undefined;
     range: string;
-    delimiters?: string[];
-    widths?: number[];
-    qualifier?: string;
-    destination?: string;
-    formats?: ('general' | 'text' | 'skip')[];
+    delimiters?: string[] | undefined;
+    widths?: number[] | undefined;
+    qualifier?: string | undefined;
+    destination?: string | undefined;
+    formats?: ('general' | 'text' | 'skip')[] | undefined;
   },
 ): { workbook: SheetWorkbook; rows: number; columns: number } {
   const range = parseA1Range(options.range);

@@ -25,13 +25,13 @@ export interface ForecastPreviewData {
 export interface ForecastInput {
   timelineRange: string;
   valuesRange: string;
-  horizon?: number;
-  forecastStart?: number;
-  confidenceLevel?: number;
-  seasonality?: number;
-  dataCompletion?: number;
-  aggregation?: number;
-  chartType?: 'line' | 'column';
+  horizon?: number | undefined;
+  forecastStart?: number | undefined;
+  confidenceLevel?: number | undefined;
+  seasonality?: number | undefined;
+  dataCompletion?: number | undefined;
+  aggregation?: number | undefined;
+  chartType?: 'line' | 'column' | undefined;
 }
 
 interface Props {

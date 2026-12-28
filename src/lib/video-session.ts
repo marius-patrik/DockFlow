@@ -215,12 +215,12 @@ export interface SleepPlan {
 
 export function sleepTimerPlan(input: {
   mode: SleepMode;
-  minutes?: number;
-  positionSec?: number;
-  durationSec?: number;
-  rate?: number;
-  chapterEndsSec?: number[];
-  action?: 'pause' | 'stop';
+  minutes?: number | undefined;
+  positionSec?: number | undefined;
+  durationSec?: number | undefined;
+  rate?: number | undefined;
+  chapterEndsSec?: number[] | undefined;
+  action?: 'pause' | 'stop' | undefined;
 }): SleepPlan {
   const action = input.action === 'stop' ? 'stop' : 'pause';
   const rate = num(input.rate, 1, 0.1, 8);
@@ -269,8 +269,8 @@ export interface VideoStateExport {
 
 export function exportVideoState(input: {
   session: unknown;
-  fileStates?: Record<string, unknown>;
-  preferences?: Record<string, unknown>;
+  fileStates?: Record<string, unknown> | undefined;
+  preferences?: Record<string, unknown> | undefined;
   now: number;
 }): VideoStateExport {
   const fileStates: Record<string, FileState> = {};
@@ -287,8 +287,8 @@ export function exportVideoState(input: {
 
 export function importVideoState(json: string): {
   ok: boolean;
-  state?: VideoStateExport;
-  error?: string;
+  state?: VideoStateExport | undefined;
+  error?: string | undefined;
 } {
   let parsed: unknown;
   try {

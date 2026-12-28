@@ -107,6 +107,7 @@ import {
   visibleOutline,
   zoomFitPercent,
 } from '../../lib/document/view';
+import { omitUndefined } from '../../lib/omit-undefined';
 import { protectedProcedure, t } from '../procedure';
 import { pdfProcedures, stylesProcedures, typstProcedures } from './shared';
 
@@ -263,7 +264,7 @@ export const documentProceduresPart01 = {
         }),
       )
       .mutation(({ input }) =>
-        hyphenationCandidates(input.text, { hyphenateCaps: input.hyphenateCaps }),
+        hyphenationCandidates(input.text, omitUndefined({ hyphenateCaps: input.hyphenateCaps })),
       ),
   }),
   /** Layout > Arrange (docs/plans/document-arrange.md); pure computation. */
@@ -365,7 +366,7 @@ export const documentProceduresPart01 = {
           footnoteParagraphs: z.array(z.string().max(100_000)).max(1000).optional(),
         }),
       )
-      .mutation(({ input }) => wordCountStats(input.paragraphs, input)),
+      .mutation(({ input }) => wordCountStats(input.paragraphs, omitUndefined(input))),
     thesaurus: protectedProcedure
       .input(z.object({ word: z.string().max(80) }))
       .query(({ input }) => thesaurusLookup(input.word)),
@@ -403,7 +404,9 @@ export const documentProceduresPart01 = {
           ignoreWhitespace: z.boolean().optional(),
         }),
       )
-      .mutation(({ input }) => compareDocuments(input.original, input.revised, input)),
+      .mutation(({ input }) =>
+        compareDocuments(input.original, input.revised, omitUndefined(input)),
+      ),
     protect: protectedProcedure
       .input(
         z.object({
@@ -414,7 +417,9 @@ export const documentProceduresPart01 = {
           styleId: z.string().max(80).optional(),
         }),
       )
-      .mutation(({ input }) => canEdit(normalizeProtect(input.settings), input.action, input)),
+      .mutation(({ input }) =>
+        canEdit(normalizeProtect(input.settings), input.action, omitUndefined(input)),
+      ),
   }),
   /** View tab (docs/plans/document-view.md); pure computation. */
   view: t.router({
@@ -444,7 +449,7 @@ export const documentProceduresPart01 = {
           percent: z.number().optional(),
         }),
       )
-      .mutation(({ input }) => ({ percent: zoomFitPercent(input) })),
+      .mutation(({ input }) => ({ percent: zoomFitPercent(omitUndefined(input)) })),
     outline: protectedProcedure
       .input(
         z.object({
@@ -500,12 +505,14 @@ export const documentProceduresPart01 = {
         }),
       )
       .mutation(({ input }) => ({
-        status: statusStats({
-          entries: outlineEntries(input.doc),
-          selectionIndex: input.selectionIndex,
-          language: input.language,
-          trackChanges: input.trackChanges,
-        }),
+        status: statusStats(
+          omitUndefined({
+            entries: outlineEntries(input.doc),
+            selectionIndex: input.selectionIndex,
+            language: input.language,
+            trackChanges: input.trackChanges,
+          }),
+        ),
         browseTargets: browseTargets(input.doc, input.browseKind ?? 'page'),
       })),
   }),
@@ -657,7 +664,14 @@ export const documentProceduresPart01 = {
             .optional(),
         }),
       )
-      .mutation(({ input }) => generateAltDescription(input)),
+      .mutation(({ input }) =>
+        generateAltDescription(
+          omitUndefined({
+            ...input,
+            context: input.context ? omitUndefined(input.context) : undefined,
+          }),
+        ),
+      ),
     fixTableHeader: protectedProcedure
       .input(
         z.object({

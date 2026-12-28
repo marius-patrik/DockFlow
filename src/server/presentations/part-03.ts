@@ -1,6 +1,7 @@
 /** presentations router procedures, part 3 of 4 — merged by ../presentations.ts. */
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import { omitUndefined } from '../../lib/omit-undefined';
 import {
   addAnimation,
   animationPane,
@@ -349,7 +350,7 @@ export const presentationsProceduresPart03 = {
           input.effect,
         );
       else if (input.op === 'patch' && input.patch)
-        nextSlide = patchAnimation(slide, input.shapeId, input.entryId, input.patch);
+        nextSlide = patchAnimation(slide, input.shapeId, input.entryId, omitUndefined(input.patch));
       else if (input.op === 'remove')
         nextSlide = removeAnimation(slide, input.shapeId, input.entryId);
       else if (input.op === 'removeAllObject')
@@ -407,7 +408,10 @@ export const presentationsProceduresPart03 = {
       if (input.op === 'settings' && input.settings)
         deck = {
           ...deck,
-          showSettings: normalizeShowSettings({ ...deck.showSettings, ...input.settings }),
+          showSettings: normalizeShowSettings({
+            ...deck.showSettings,
+            ...omitUndefined(input.settings),
+          }),
         };
       else if (input.op === 'customCreate')
         deck = createCustomShow(deck, input.name, input.slideIds);
@@ -472,7 +476,10 @@ export const presentationsProceduresPart03 = {
       if (input.op === 'settings' && input.settings)
         deck = {
           ...deck,
-          recordSettings: normalizeRecordSettings({ ...deck.recordSettings, ...input.settings }),
+          recordSettings: normalizeRecordSettings({
+            ...deck.recordSettings,
+            ...omitUndefined(input.settings),
+          }),
         };
       else if (input.op === 'setNarration')
         deck = setNarration(deck, i, {
@@ -561,7 +568,10 @@ export const presentationsProceduresPart03 = {
       if (input.op === 'settings' && input.settings)
         deck = {
           ...deck,
-          reviewSettings: normalizeReviewSettings({ ...deck.reviewSettings, ...input.settings }),
+          reviewSettings: normalizeReviewSettings({
+            ...deck.reviewSettings,
+            ...omitUndefined(input.settings),
+          }),
         };
       else if (input.op === 'change')
         deck = changeSpelling(deck, input.word, input.replacement, false);

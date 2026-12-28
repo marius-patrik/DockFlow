@@ -309,7 +309,7 @@ export function gridSpacingForDistance(distance: number): number {
 }
 
 export type CadNamedViewOp =
-  | { op: 'save'; id: string; name: string; workspace?: CadNamedView['workspace'] }
+  | { op: 'save'; id: string; name: string; workspace?: CadNamedView['workspace'] | undefined }
   | { op: 'update'; id: string }
   | { op: 'delete'; id: string }
   | { op: 'recall'; id: string }

@@ -14,16 +14,16 @@ import type { BlenderSceneDocument } from './scene-types';
 
 export interface InputOperatorInput {
   operator: (typeof INPUT_CATALOGUE.operators)[number];
-  bindingId?: string;
-  operatorId?: string;
-  label?: string;
-  context?: string;
-  chord?: string;
-  preset?: string;
-  key?: string;
-  value?: string | number | boolean;
-  source?: string;
-  color?: string;
+  bindingId?: string | undefined;
+  operatorId?: string | undefined;
+  label?: string | undefined;
+  context?: string | undefined;
+  chord?: string | undefined;
+  preset?: string | undefined;
+  key?: string | undefined;
+  value?: string | number | boolean | undefined;
+  source?: string | undefined;
+  color?: string | undefined;
 }
 
 export interface InputOperatorResult {

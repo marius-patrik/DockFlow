@@ -12,15 +12,15 @@ import {
 
 export interface TrackingOperatorInput {
   operator: string;
-  trackId?: string;
-  otherTrackId?: string;
-  maskId?: string;
-  layerId?: string;
-  name?: string;
-  frame?: number;
-  x?: number;
-  y?: number;
-  maxError?: number;
+  trackId?: string | undefined;
+  otherTrackId?: string | undefined;
+  maskId?: string | undefined;
+  layerId?: string | undefined;
+  name?: string | undefined;
+  frame?: number | undefined;
+  x?: number | undefined;
+  y?: number | undefined;
+  maxError?: number | undefined;
 }
 
 export function applyTrackingOperator(

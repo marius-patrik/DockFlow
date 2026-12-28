@@ -135,7 +135,7 @@ export function GenerativeSection({
 
   const faceSelect = (
     label: string,
-    value: { axis?: number; side?: string },
+    value: { axis?: number | undefined; side?: string | undefined },
     onPick: (axis: number, side: 'min' | 'max') => void,
   ) => (
     <label className="block text-xs text-muted-foreground">

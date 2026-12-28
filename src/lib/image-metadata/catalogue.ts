@@ -144,39 +144,39 @@ export function metadataSummary() {
 
 /** Normalised File Info record shared by XMP/EXIF/IPTC codecs. */
 export interface FileInfo {
-  title?: string;
-  author?: string;
-  description?: string;
-  headline?: string;
-  credit?: string;
-  source?: string;
-  instructions?: string;
-  jobIdentifier?: string;
+  title?: string | undefined;
+  author?: string | undefined;
+  description?: string | undefined;
+  headline?: string | undefined;
+  credit?: string | undefined;
+  source?: string | undefined;
+  instructions?: string | undefined;
+  jobIdentifier?: string | undefined;
   keywords: string[];
   copyrightStatus: 'unknown' | 'copyrighted' | 'public-domain';
-  copyrightNotice?: string;
-  copyrightUrl?: string;
-  contactEmail?: string;
-  contactPhone?: string;
-  contactAddress?: string;
-  contactCity?: string;
-  contactPostalCode?: string;
-  contactCountry?: string;
+  copyrightNotice?: string | undefined;
+  copyrightUrl?: string | undefined;
+  contactEmail?: string | undefined;
+  contactPhone?: string | undefined;
+  contactAddress?: string | undefined;
+  contactCity?: string | undefined;
+  contactPostalCode?: string | undefined;
+  contactCountry?: string | undefined;
   rating: number;
-  label?: string;
-  createdAt?: string;
-  modifiedAt?: string;
-  cameraMake?: string;
-  cameraModel?: string;
-  lensModel?: string;
-  software?: string;
-  exposureTimeSec?: number;
-  fNumber?: number;
-  iso?: number;
-  focalLengthMm?: number;
-  gpsLatitude?: number;
-  gpsLongitude?: number;
-  gpsAltitudeM?: number;
+  label?: string | undefined;
+  createdAt?: string | undefined;
+  modifiedAt?: string | undefined;
+  cameraMake?: string | undefined;
+  cameraModel?: string | undefined;
+  lensModel?: string | undefined;
+  software?: string | undefined;
+  exposureTimeSec?: number | undefined;
+  fNumber?: number | undefined;
+  iso?: number | undefined;
+  focalLengthMm?: number | undefined;
+  gpsLatitude?: number | undefined;
+  gpsLongitude?: number | undefined;
+  gpsAltitudeM?: number | undefined;
 }
 
 const clean = (value: unknown): string | undefined => {

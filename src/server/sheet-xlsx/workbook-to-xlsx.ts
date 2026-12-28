@@ -167,12 +167,11 @@ export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
         if (data.f) {
           cell.value = {
             formula: data.f.startsWith('=') ? data.f.slice(1) : data.f,
-            result:
-              typeof data.v === 'number' ||
-              typeof data.v === 'string' ||
-              typeof data.v === 'boolean'
-                ? data.v
-                : undefined,
+            ...(typeof data.v === 'number' ||
+            typeof data.v === 'string' ||
+            typeof data.v === 'boolean'
+              ? { result: data.v }
+              : {}),
           };
         } else if (data.v !== undefined && data.v !== null) {
           cell.value = data.v;

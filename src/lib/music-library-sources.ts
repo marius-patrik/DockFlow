@@ -310,7 +310,7 @@ export interface ManifestEntry {
   path: string;
   sizeBytes: number;
   modifiedMs: number;
-  hash?: string;
+  hash?: string | undefined;
 }
 
 function normalizeManifest(entries: readonly ManifestEntry[]): Map<string, ManifestEntry> {
@@ -385,7 +385,7 @@ export function planIncrementalScan(
 export interface WatchEvent {
   path: string;
   type: 'add' | 'change' | 'remove' | 'rename';
-  toPath?: string;
+  toPath?: string | undefined;
   atMs: number;
 }
 
@@ -435,8 +435,8 @@ export function scanProgress(input: {
   done: number;
   total: number;
   startedAtMs: number;
-  nowMs?: number;
-  errors?: number;
+  nowMs?: number | undefined;
+  errors?: number | undefined;
 }): {
   percent: number;
   ratePerSec: number | null;
@@ -466,8 +466,8 @@ export function scanProgress(input: {
 
 export function planChunkedUpload(input: {
   sizeBytes: number;
-  chunkBytes?: number;
-  received?: Array<{ start: number; end: number }>;
+  chunkBytes?: number | undefined;
+  received?: Array<{ start: number; end: number }> | undefined;
 }): {
   sizeBytes: number;
   chunkBytes: number;
@@ -530,13 +530,13 @@ export function planChunkedUpload(input: {
 // --- Remote mirror config ----------------------------------------------------
 
 export interface RemoteSourceConfig {
-  url?: string;
-  username?: string;
-  password?: string;
-  bucket?: string;
-  region?: string;
-  prefix?: string;
-  path?: string;
+  url?: string | undefined;
+  username?: string | undefined;
+  password?: string | undefined;
+  bucket?: string | undefined;
+  region?: string | undefined;
+  prefix?: string | undefined;
+  path?: string | undefined;
 }
 
 export function validateRemoteSource(
@@ -622,7 +622,7 @@ export function validateRemoteSource(
 export function libraryShareAccess(input: {
   ownerId: string;
   viewerId: string;
-  role?: ShareRole | null;
+  role?: ShareRole | null | undefined;
 }): {
   isOwner: boolean;
   canRead: boolean;

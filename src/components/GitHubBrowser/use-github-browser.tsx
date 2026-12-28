@@ -74,7 +74,7 @@ export function useGitHubBrowser({
   tab: GitHubTab;
   onTabChange: (tab: GitHubTab) => void;
   /** Compact only: "open in GitHub tab" affordance. */
-  onOpenPanel?: () => void;
+  onOpenPanel?: (() => void) | undefined;
 }) {
   const { t } = useTranslation();
   const compact = density === 'compact';

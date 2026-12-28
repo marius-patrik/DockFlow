@@ -147,7 +147,11 @@ export function ageInDays(lastCommitAt: string | null, now: Date): number | null
 }
 
 function git(args: string[], cwd?: string): string {
-  const result = Bun.spawnSync(['git', ...args], { cwd, stdout: 'pipe', stderr: 'pipe' });
+  const result = Bun.spawnSync(['git', ...args], {
+    ...(cwd !== undefined ? { cwd } : {}),
+    stdout: 'pipe',
+    stderr: 'pipe',
+  });
   if (result.exitCode !== 0) {
     throw new Error(`git ${args.join(' ')} failed: ${result.stderr.toString().trim()}`);
   }
@@ -155,7 +159,13 @@ function git(args: string[], cwd?: string): string {
 }
 
 function gitOk(args: string[], cwd?: string): boolean {
-  return Bun.spawnSync(['git', ...args], { cwd, stdout: 'pipe', stderr: 'pipe' }).exitCode === 0;
+  return (
+    Bun.spawnSync(['git', ...args], {
+      ...(cwd !== undefined ? { cwd } : {}),
+      stdout: 'pipe',
+      stderr: 'pipe',
+    }).exitCode === 0
+  );
 }
 
 export function collectAudit(options: {

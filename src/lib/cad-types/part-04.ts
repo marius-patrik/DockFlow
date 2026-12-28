@@ -1,32 +1,33 @@
+import type { PartialUndefined } from '../omit-undefined';
 import type { CadGenerativeLoadCase, CadGenerativeMethod, CadSimulationSelector } from './part-03';
 
 export interface CadGenerativeManufacturing {
   id: string;
   method: CadGenerativeMethod;
   /** Additive build direction / casting draw direction (unit-ish). */
-  direction?: [number, number, number];
+  direction?: [number, number, number] | undefined;
   /** Additive: max self-supporting overhang from horizontal, degrees. */
-  overhangAngleDeg?: number;
+  overhangAngleDeg?: number | undefined;
   /** Milling: tool access directions. */
-  toolAccessDirections?: Array<[number, number, number]>;
+  toolAccessDirections?: Array<[number, number, number]> | undefined;
   /** Milling: smallest tool radius, mm (min feature radius). */
-  minToolRadiusMm?: number;
+  minToolRadiusMm?: number | undefined;
 }
 
 export interface CadGenerativeStudy {
   id: string;
   name: string;
-  divisions?: number;
+  divisions?: number | undefined;
   /** Geometry kept solid in every outcome. */
-  preserveSelectors?: CadSimulationSelector[];
+  preserveSelectors?: CadSimulationSelector[] | undefined;
   /** Geometry kept void in every outcome. */
-  obstacleSelectors?: CadSimulationSelector[];
+  obstacleSelectors?: CadSimulationSelector[] | undefined;
   loadCases: CadGenerativeLoadCase[];
   manufacturing: CadGenerativeManufacturing[];
-  materialCandidates: Array<{ materialId: string; costPerKg?: number }>;
+  materialCandidates: Array<{ materialId: string; costPerKg?: number | undefined }>;
   objective: 'minimise-mass' | 'maximise-stiffness';
-  safetyFactorTarget?: number;
-  massTargetFraction?: number;
+  safetyFactorTarget?: number | undefined;
+  massTargetFraction?: number | undefined;
   iterations?: number | undefined;
 }
 
@@ -74,7 +75,7 @@ export interface CadCamTool {
   name: string;
   kind: CadCamToolKind;
   diameterMm: number;
-  cornerRadiusMm?: number;
+  cornerRadiusMm?: number | undefined;
   flutes: number;
   fluteLengthMm: number;
   overallLengthMm: number;
@@ -84,9 +85,9 @@ export interface CadCamTool {
   stickOutMm: number;
   toolNumber: number;
   /** Tap / thread-mill pitch, mm. */
-  threadPitchMm?: number;
+  threadPitchMm?: number | undefined;
   /** Chamfer / V-bit included angle, degrees. */
-  angleDeg?: number;
+  angleDeg?: number | undefined;
 }
 
 export type CadCamPostId = 'fanuc' | 'haas' | 'mazak' | 'grbl' | 'marlin';
@@ -242,7 +243,7 @@ export interface CadCamOperationTemplate {
   id: string;
   name: string;
   kind: CadCamOperationKind;
-  params: Partial<Omit<CadCamOperation, 'id' | 'name' | 'kind' | 'geometry'>>;
+  params: PartialUndefined<Omit<CadCamOperation, 'id' | 'name' | 'kind' | 'geometry'>>;
 }
 
 export interface CadCamSetup {

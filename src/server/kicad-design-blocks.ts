@@ -18,6 +18,7 @@ import {
   serializeDesignBlockLibrary,
   upsertDesignBlock,
 } from '../lib/kicad/schematic-design-blocks';
+import { omitUndefined } from '../lib/omit-undefined';
 import { schematicInput, toSchematic } from './kicad-schematic-input';
 import { protectedProcedure, t } from './procedure';
 
@@ -48,7 +49,7 @@ export const kicadDesignBlocksRouter = t.router({
       }),
     )
     .mutation(({ input }) => ({
-      block: createDesignBlock(toSchematic(input.schematic), input.uuids, input),
+      block: createDesignBlock(toSchematic(input.schematic), input.uuids, omitUndefined(input)),
     })),
   place: protectedProcedure
     .input(
@@ -67,7 +68,7 @@ export const kicadDesignBlocksRouter = t.router({
       const result = placeDesignBlock(
         toSchematic(input.schematic),
         input.block as unknown as DesignBlock,
-        input,
+        omitUndefined(input),
       );
       return {
         schematic: strip(result.schematic),
@@ -97,7 +98,10 @@ export const kicadDesignBlocksRouter = t.router({
   cleanup: protectedProcedure
     .input(z.object({ schematic: schematicInput, dryRun: z.boolean().optional() }))
     .mutation(({ input }) => {
-      const result = cleanupSchematic(toSchematic(input.schematic), { dryRun: input.dryRun });
+      const result = cleanupSchematic(
+        toSchematic(input.schematic),
+        omitUndefined({ dryRun: input.dryRun }),
+      );
       return { schematic: strip(result.schematic), report: result.report };
     }),
   gridAlignment: protectedProcedure

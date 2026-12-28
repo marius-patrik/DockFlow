@@ -192,7 +192,12 @@ export function useKicadPanelState() {
     [commitSchematic],
   );
   const locateMarker = useCallback(
-    (marker: { uuid?: string; x?: number; y?: number; sheetName?: string }) => {
+    (marker: {
+      uuid?: string | undefined;
+      x?: number | undefined;
+      y?: number | undefined;
+      sheetName?: string | undefined;
+    }) => {
       if (
         marker.uuid &&
         schematicRef.current.symbols.some((symbol) => symbol.uuid === marker.uuid)

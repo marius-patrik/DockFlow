@@ -36,8 +36,8 @@ import { daemonInfo, runTailscaleCli, startTailscaleLogin } from './tailscale/ru
 interface RemoteConfig {
   authKeyEncrypted?: string;
   hostname?: string;
-  serveHttpsPort?: number;
-  serveTargetPort?: number;
+  serveHttpsPort?: number | undefined;
+  serveTargetPort?: number | undefined;
 }
 
 async function readConfig(userId: string): Promise<RemoteConfig> {

@@ -51,7 +51,7 @@ export function applySheetStyleToExcelCell(cell: ExcelJS.Cell, style: Record<str
       if (!found?.s) return undefined;
       return {
         style: (BORDER_STYLE_NAME[found.s] ?? 'thin') as ExcelJS.BorderStyle,
-        color: found.cl?.rgb ? { argb: argb(found.cl.rgb) } : undefined,
+        ...(found.cl?.rgb ? { color: { argb: argb(found.cl.rgb) } } : {}),
       };
     };
     const border: Partial<ExcelJS.Borders> = {};

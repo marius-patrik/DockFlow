@@ -301,7 +301,7 @@ export interface ContainerClassification {
 
 export function classifyContainer(input: {
   name: string;
-  probeFormat?: string | null;
+  probeFormat?: string | null | undefined;
 }): ContainerClassification {
   const name = input.name.trim();
   const extension = extensionOf(name);
@@ -370,15 +370,15 @@ export interface ContainerPlan {
 
 export function containerPlan(input: {
   name: string;
-  probeFormat?: string | null;
-  hasVideo?: boolean;
-  hasAudio?: boolean;
+  probeFormat?: string | null | undefined;
+  hasVideo?: boolean | undefined;
+  hasAudio?: boolean | undefined;
   /** Client can decode this container + codecs as-is (capability probe). */
-  clientDirect?: boolean;
-  moovAtEnd?: boolean;
-  fragmented?: boolean;
-  indexBroken?: boolean;
-  encrypted?: boolean;
+  clientDirect?: boolean | undefined;
+  moovAtEnd?: boolean | undefined;
+  fragmented?: boolean | undefined;
+  indexBroken?: boolean | undefined;
+  encrypted?: boolean | undefined;
 }): ContainerPlan {
   const { entry } = classifyContainer(input);
   const repairs: string[] = [];

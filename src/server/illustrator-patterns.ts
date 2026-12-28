@@ -18,6 +18,7 @@ import {
   transformPatternOnly,
   updatePatternSwatch,
 } from '../lib/illustrator/patterns';
+import { omitUndefined } from '../lib/omit-undefined';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';
 
@@ -67,7 +68,7 @@ export const illustratorPatternProcedures = {
           document = applyPatternToSelection(document, input.nodeIds, paint, input.target);
           break;
         case 'transform-only':
-          paint = transformPatternOnly(paint, input.transform ?? {});
+          paint = transformPatternOnly(paint, omitUndefined(input.transform ?? {}));
           if (input.nodeIds.length)
             document = applyPatternToSelection(document, input.nodeIds, paint, input.target);
           break;

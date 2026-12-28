@@ -208,7 +208,11 @@ function toCard(template: ProjectTemplate, source: TemplateCard['source']): Temp
 }
 
 export function templateGallery(
-  options: { query?: string; category?: string; userTemplates?: ProjectTemplate[] } = {},
+  options: {
+    query?: string | undefined;
+    category?: string | undefined;
+    userTemplates?: ProjectTemplate[] | undefined;
+  } = {},
 ): {
   cards: TemplateCard[];
   categories: Array<{ category: string; count: number }>;

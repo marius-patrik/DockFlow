@@ -109,7 +109,7 @@ export interface ContextMenuRequest {
   context: MenuContext;
   target: HTMLElement | null;
   provider?: ClipboardContextProvider | null;
-  targetInfo?: ContextTarget;
+  targetInfo?: ContextTarget | undefined;
 }
 
 export function GlobalContextMenu({

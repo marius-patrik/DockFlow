@@ -12,23 +12,23 @@ import type { BlenderSceneDocument } from './scene-types';
 export interface PerformanceOperatorInput {
   operator: (typeof PERFORMANCE_CATALOGUE.operators)[number];
   /** Dotted setting path for updateSetting, e.g. 'simplify.enabled'. */
-  key?: string;
-  value?: string | number | boolean;
-  jobId?: string;
-  kind?: string;
-  label?: string;
-  priority?: number;
+  key?: string | undefined;
+  value?: string | number | boolean | undefined;
+  jobId?: string | undefined;
+  kind?: string | undefined;
+  label?: string | undefined;
+  priority?: number | undefined;
   /** 0..1 progress delta target for advanceJob. */
-  progress?: number;
-  deltaBytes?: number;
-  snapshotBytes?: number;
-  stepKind?: string;
-  imageId?: string;
-  actorId?: string;
-  name?: string;
-  color?: string;
-  objectIds?: string[];
-  at?: number;
+  progress?: number | undefined;
+  deltaBytes?: number | undefined;
+  snapshotBytes?: number | undefined;
+  stepKind?: string | undefined;
+  imageId?: string | undefined;
+  actorId?: string | undefined;
+  name?: string | undefined;
+  color?: string | undefined;
+  objectIds?: string[] | undefined;
+  at?: number | undefined;
 }
 
 export interface PerformanceOperatorResult {
