@@ -2528,3 +2528,17 @@ export function MusicPanel() {
     setQueue((current) => insertQueuedItems(current, [item], next ? 'next' : 'append', order));
       node.connect(gain).connect(analyser).connect(ctx.destination);
       graphRef.current = { ctx, gain, analyser, filters };
+      musicStreamUrl(
+        trackId,
+        effectiveStreamQuality(
+          musicSettings,
+          (
+            navigator as Navigator & {
+              connection?: {
+                saveData?: boolean | undefined;
+                effectiveType?: string | undefined;
+                type?: string | undefined;
+              };
+          ).connection,
+      url: station.hls ? station.streamUrl : `/api/music/radio/${station.id}`,
+      url: `/api/music/podcast-episode/${episode.episodeId}`,
