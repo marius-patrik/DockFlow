@@ -9,6 +9,7 @@ import { VideoAccessSection } from '@/components/video/VideoAccessSection';
 import { VideoAndMoreSection } from '@/components/video/VideoAndMoreSection';
 import { VideoAudioCodecsSection } from '@/components/video/VideoAudioCodecsSection';
 import { VideoCastSection } from '@/components/video/VideoCastSection';
+import { VideoChaptersSection } from '@/components/video/VideoChaptersSection';
 import { VideoCodecsSection } from '@/components/video/VideoCodecsSection';
 import { VideoContainersSection } from '@/components/video/VideoContainersSection';
 import { VideoConvertSection } from '@/components/video/VideoConvertSection';
@@ -348,6 +349,7 @@ export function VideoLibrarySidebar({
       <VideoContainersSection currentPath={currentPath} />
       <VideoCodecsSection />
       <VideoAudioCodecsSection />
+      <VideoChaptersSection />
       <VideoMoreSection
         currentPath={currentPath}
         positionSec={positionSec}

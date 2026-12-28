@@ -64,6 +64,7 @@ import { videoAndMoreProcedures } from './video-and-more';
 import { videoAudioProcedures } from './video-audio';
 import { videoAudioCodecProcedures } from './video-audio-codecs';
 import { handleDlnaRequest, videoCastProcedures } from './video-cast';
+import { videoChapterProcedures } from './video-chapters';
 import { videoCodecProcedures } from './video-codecs';
 import { videoContainerProcedures } from './video-containers';
 import { handleSoutRequest, videoConvertProcedures } from './video-convert';
@@ -1462,6 +1463,7 @@ export const videoRouter = t.router({
   ...videoContainerProcedures,
   ...videoCodecProcedures,
   ...videoAudioCodecProcedures,
+  ...videoChapterProcedures,
   ...videoPerformanceProcedures,
   ...videoPipelineProcedures,
   ...videoPrivacyProcedures,
