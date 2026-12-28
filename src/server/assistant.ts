@@ -5,9 +5,8 @@ import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { user } from '../db/auth-schema';
 import { effectiveAccountRole } from './account-role';
-import { protectedProcedure, requireDb, t } from './procedure';
 import { isMachineOwner } from './machine-owner';
-import { protectedProcedure, t } from './procedure';
+import { protectedProcedure, protectedProcedure, requireDb, t, t } from './procedure';
 
 /**
  * Assistant bridge: a file-based mailbox between Dockflow's Chat panel and
