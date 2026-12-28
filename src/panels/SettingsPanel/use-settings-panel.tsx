@@ -37,6 +37,7 @@ import {
 import { ALL_FIELDS, SETTINGS_SCHEMA } from '@/lib/settings-schema';
 import { matchesSectionQuery } from '@/lib/settings-search/matches-section-query';
 import { matchesSettingQuery } from '@/lib/settings-search/matches-setting-query';
+import { resolveSettingsFieldSection } from '@/lib/settings-search/resolve-settings-field-section';
 import { scoreSettingMatch } from '@/lib/settings-search/score-setting-match';
 import {
   firstSectionIdForSurface,
@@ -395,7 +396,16 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
 
   // Omnibar: controlled by the panel search state (typing filters the form
   // live); selecting a field/section jumps to it and highlights the field.
-  const jumpToField = (sectionId: string, fieldKey: string) => {
+  const jumpToField = (requestedSectionId: string | undefined, fieldKey: string) => {
+    const sectionId =
+      requestedSectionId ?? resolveSettingsFieldSection(SETTINGS_SCHEMA.sections, fieldKey);
+    if (!sectionId || !sectionBelongsToSurface(sectionId, surface)) {
+      // Key lives on the other surface (or is unknown): searching for it
+      // shows the match/no-match state instead of a dead jump.
+      setSearch(fieldKey);
+      setTab('form');
+      return;
+    }
     setSearch('');
     setSectionId(sectionId);
     setTab('form');
