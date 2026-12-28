@@ -321,7 +321,11 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Split sash width / hover width / colour vars
   (`--sash-line-width` painted line, `--sash-hit-extent` grab area,
   `--sash-color`/`--sash-hover-color` feeding Dockview's sash vars)
-- [ ] Window edge resize zone + snap distance (Tauri shell)
+- [x] Window edge resize zone + snap distance (Tauri shell):
+  `--window-resize-zone` / `--window-snap-distance` theme vars,
+  eight native edge handles start the OS resize drag, moves snap
+  to monitor edges (`WindowEdgeResizeHandles`, pure geometry in
+  `window-resize-direction` / `snap-window-rect`, unit-tested)
 - [x] Zoom level setting scaling all geometry (VS Code
   `window.zoomLevel` equivalent): general theme-managed
   `appearance.uiScale` 50–200% slider, CSS `zoom` on the root

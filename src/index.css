@@ -750,6 +750,8 @@ svg.lucide.size-4,
   --secondary-panel-max-size: 0px;
   --sash-line-width: 2px;
   --sash-hit-extent: 12px;
+  --window-resize-zone: 6px;
+  --window-snap-distance: 12px;
   --sash-color: transparent;
   --sash-hover-color: var(--primary);
   --dock-background: var(--popover);
