@@ -24,7 +24,7 @@ export type ReviewAction =
 interface Props {
   snapshot: () => SheetWorkbook | null;
   apply: (workbook: SheetWorkbook) => void;
-  run: (action: ReviewAction, workbook: SheetWorkbook, input: object) => Promise<never>;
+  run: (action: ReviewAction, workbook: SheetWorkbook, input: object) => Promise<unknown>;
 }
 
 /** Review sidebar: statistics, accessibility, threaded comments, notes (slice 22). */

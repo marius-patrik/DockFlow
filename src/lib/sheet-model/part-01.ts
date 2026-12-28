@@ -711,9 +711,9 @@ export const sheetFormatPatchSchema = z.object({
  * (sheet-cell-styles) writes `format`; writers mirror both fields
  * and readers fall back to the other, so either engine sees the
  * other's styles. `format` defaults to {} so parsed workbooks
- * always carry a definition; `patch` defaults to {} and writers
- * mirror it with `format`, so catalogue literals carrying only
- * `format` still parse with both fields present.
+ * always carry a definition; `patch` is optional (catalogue
+ * literals carry only `format`) and writers mirror it with
+ * `format`, readers fall back to whichever field is present.
  */
 export const sheetCellStyleSchema = z.object({
   name: z.string().trim().min(1).max(255),
@@ -721,7 +721,7 @@ export const sheetCellStyleSchema = z.object({
   category: z.string().max(128).optional(),
   format: sheetFormatPatchSchema.default({}),
   /** Slice-12 shape: SheetFormatPatch kept as a record; mirrored with `format`. */
-  patch: z.record(z.string(), z.unknown()).default({}),
+  patch: z.record(z.string(), z.unknown()).optional(),
   /** Stored on the definition; enforcement is the Protection section. */
   protection: z
     .object({ locked: z.boolean().optional(), hidden: z.boolean().optional() })

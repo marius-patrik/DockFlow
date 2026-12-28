@@ -24,6 +24,6 @@ export const settledValue = <T>(result: PromiseSettledResult<T>, fallback: T): T
 export const compact = <T>(items: Array<T | null | undefined>): T[] =>
   items.filter((item): item is T => item != null);
 
-type GraphqlAuthor = { login: string; avatarUrl: string } | null;
+export type GraphqlAuthor = { login: string; avatarUrl: string } | null;
 export const mapGraphqlAuthor = (author: GraphqlAuthor | undefined) =>
   author ? { login: author.login, avatarUrl: author.avatarUrl } : null;

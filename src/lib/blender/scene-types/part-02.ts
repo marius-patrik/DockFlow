@@ -19,6 +19,7 @@ import type {
   Vec3,
   VolumeDisplay,
 } from './part-01';
+import type { BlenderGreasePencil } from './part-03';
 
 /** Principled Volume shader binding (slice 13): which grid drives
  * density/colour/emission plus the physical parameters a renderer
@@ -556,6 +557,7 @@ export interface BlenderObject {
   speaker?: BlenderSpeaker;
   volume?: BlenderVolume;
   pointCloud?: BlenderPointCloud;
+  greasePencil?: BlenderGreasePencil;
   /** Imported glTF asset id for kind 'mesh'. */
   assetId?: string;
   parentId?: string | null | undefined;

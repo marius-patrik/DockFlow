@@ -4,7 +4,7 @@ import { mapMinimizedState } from '../../lib/github-comment-minimize';
 import { protectedProcedure } from '../procedure';
 import { githubClient } from './github-client';
 import { nodeIdInput, ownerRepoInput } from './github-inputs';
-import { compact, mapGraphqlAuthor } from './github-mappers';
+import { compact, type GraphqlAuthor, mapGraphqlAuthor } from './github-mappers';
 import { runGithub } from './run-github';
 
 export const githubDiscussionProcedures = {
