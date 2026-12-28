@@ -700,6 +700,16 @@ export default {
     diagramDistributed: 'Výběr rozložen.',
     voiceBlocked: 'Povolte mikrofon v nastavení webu v prohlížeči a zkuste to znovu.',
     voiceNotHeard: 'Mluvte o něco blíž k mikrofonu a zkuste to znovu.',
+    permissionTitle: 'Vyžadováno povolení',
+    permissionWants: '{{agent}} chce spustit nástroj.',
+    permissionCancel: 'Zrušit',
+    permissionScopeAllowOnce: 'Pouze tentokrát',
+    permissionScopeAllowAlways: 'Zapamatováno: vždy povolit',
+    permissionScopeRejectOnce: 'Tentokrát odmítnout',
+    permissionScopeRejectAlways: 'Zapamatováno: vždy odmítnout',
+    permissionScopeUnknown: 'Rozsah určuje agent',
+    permissionRememberNote:
+      'Zapamatované volby platí pro další požadavky tohoto agenta, dokud je v agentovi nezměníte.',
     suggestedTitle: 'Navrhované dotazy',
     suggested: {
       explainContext: 'Vysvětli přiložený kontext',
