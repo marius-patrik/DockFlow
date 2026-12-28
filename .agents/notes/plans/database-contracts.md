@@ -609,7 +609,7 @@ media_derivatives(id uuid PK, node_id, workspace_id, kind text,
   table, unused indexes (`pg_stat_user_indexes`), outbox oldest-
   pending age, job depth/age, storage growth per workspace.
 - Backup: PITR (base backup + WAL archiving) is the production
-  contract when Dockflow serves beyond the VM (TODO #65); until
+  contract when Dockflow serves beyond the VM (PLAN row 14); until
   then, scheduled `pg_dump` + blob-directory snapshot with a
   restore drill recorded in ops notes. Restore drills are scheduled
   work, not intentions; replication is never called backup.

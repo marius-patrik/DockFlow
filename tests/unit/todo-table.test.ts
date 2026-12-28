@@ -4,10 +4,13 @@ import path from 'node:path';
 import { scanTodoTable } from '../../scripts/merge-artefacts';
 import {
   mergeTodoTables,
+  NEEDS_PATRIK_APPROVAL_MARKER,
   parseTodoRows,
   todoFileForRow,
   todoItemName,
+  todoRowNeedsPatrikApproval,
   todoRowNumber,
+  todoSectionForRow,
 } from '../../scripts/todo-table';
 
 const header = [
@@ -29,7 +32,7 @@ describe('todo-table merge', () => {
     expect(rows[0].cells[5]).toContain('built');
     expect(rows[0].cells[5]).toContain('merged');
     expect(rows[0].cells[5]).toContain('Issue #10');
-    // Gamma collided on number 2 with Beta: renumbered fresh, link kept.
+    // Numbers are sequential position 1..N in output order, link kept.
     expect(todoRowNumber(rows[2].cells)).toBe('3');
     expect(rows[2].cells[5]).toContain('Issue #11');
     expect(scanTodoTable('.agents/TODO.md', out)).toEqual([]);
@@ -50,18 +53,133 @@ describe('todo-table merge', () => {
     expect(rules).toContain('todo-duplicate-table');
   });
 
-  test('split rule: P2/P3 leave TODO, P0/P1 stay in their file', () => {
+  test('section rule: P2/P3 in BACKLOG, P0/P1 stay in their PLAN section', () => {
     const cells = (priority: string) => ['1. X', priority, 'no', '—', '—', 'open'];
-    expect(todoFileForRow(cells('P2'))).toBe('.agents/BACKLOG.md');
-    expect(todoFileForRow(cells('P3'), '.agents/DECISIONS.md')).toBe('.agents/BACKLOG.md');
-    expect(todoFileForRow(cells('P0'))).toBe('.agents/TODO.md');
-    expect(todoFileForRow(cells('P1'), '.agents/DECISIONS.md')).toBe('.agents/DECISIONS.md');
-    expect(todoFileForRow(cells('P0'), '.agents/BACKLOG.md')).toBe('.agents/BACKLOG.md');
+    expect(todoSectionForRow(cells('P2'))).toBe('BACKLOG');
+    expect(todoSectionForRow(cells('P3'), 'DECISIONS')).toBe('BACKLOG');
+    expect(todoSectionForRow(cells('P0'))).toBe('TODO');
+    expect(todoSectionForRow(cells('P1'), 'DECISIONS')).toBe('DECISIONS');
+    expect(todoSectionForRow(cells('P0'), 'BACKLOG')).toBe('TODO');
+    expect(todoFileForRow(cells('P0'))).toBe('.agents/PLAN.md');
     const misplaced = `${header}\n| 9. Later | P2 | no | — | — | open |\n`;
     expect(scanTodoTable('.agents/TODO.md', misplaced).map((f) => f.rule)).toContain(
       'todo-wrong-file',
     );
     expect(scanTodoTable('.agents/BACKLOG.md', misplaced)).toEqual([]);
+  });
+
+  test('approval-marker rows live in DECISIONS, inactive, whatever the priority', () => {
+    const gated = [
+      '1. Plan',
+      'P0',
+      'yes',
+      '—',
+      '—',
+      `plan written · ${NEEDS_PATRIK_APPROVAL_MARKER}`,
+    ];
+    expect(todoRowNeedsPatrikApproval(gated)).toBe(true);
+    expect(todoSectionForRow(gated, 'TODO')).toBe('DECISIONS');
+    expect(todoSectionForRow(gated, 'BACKLOG')).toBe('DECISIONS');
+    expect(todoFileForRow(gated, '.agents/TODO.md')).toBe('.agents/DECISIONS.md');
+    // Approved direction with implementation remaining: no marker, stays TODO.
+    const approved = ['1. Build', 'P0', 'yes', '—', '—', 'Approved by Patrik · D1-D6 pending'];
+    expect(todoRowNeedsPatrikApproval(approved)).toBe(false);
+    expect(todoSectionForRow(approved, 'TODO')).toBe('TODO');
+    const plan = [
+      '## TODO',
+      '',
+      '| Item | Priority | Active | Branch | Files | Status/counts |',
+      '|---|---|---|---|---|---|',
+      `| 1. Plan | P0 | yes | — | — | plan written · ${NEEDS_PATRIK_APPROVAL_MARKER} · Issue #1 |`,
+      '',
+      '## BACKLOG',
+      '',
+      '| Item | Priority | Active | Branch | Files | Status/counts |',
+      '|---|---|---|---|---|---|',
+      '',
+      '## DECISIONS',
+      '',
+      '| Item | Priority | Active | Branch | Files | Status/counts |',
+      '|---|---|---|---|---|---|',
+      '',
+    ].join('\n');
+    expect(scanTodoTable('.agents/PLAN.md', plan).map((f) => f.rule)).toContain(
+      'todo-approval-not-in-decisions',
+    );
+    // Merge driver placement: the row moves to DECISIONS and deactivates.
+    const merged = parseTodoRows(mergeTodoTables(plan, '', plan));
+    expect(merged).toHaveLength(1);
+    expect(merged[0].section).toBe('DECISIONS');
+    expect(merged[0].cells[2]).toBe('no');
+    expect(scanTodoTable('.agents/PLAN.md', mergeTodoTables(plan, '', plan))).toEqual([]);
+  });
+
+  test('PLAN merge keeps sections, frontmatter first, sections tables only', () => {
+    const plan = [
+      '---',
+      'title: PLAN',
+      '---',
+      '',
+      '# PLAN',
+      '',
+      'Frontmatter rules.',
+      '',
+      '## TODO',
+      '',
+      '| Item | Priority | Active | Branch | Files | Status/counts |',
+      '|---|---|---|---|---|---|',
+      row(1, 'Alpha', 'a · Issue #10'),
+      '',
+      '## BACKLOG',
+      '',
+      '| Item | Priority | Active | Branch | Files | Status/counts |',
+      '|---|---|---|---|---|---|',
+      '| 2. Beta | P2 | no | — | — | open · Issue #11 |',
+      '',
+      '## DECISIONS',
+      '',
+      '| Item | Priority | Active | Branch | Files | Status/counts |',
+      '|---|---|---|---|---|---|',
+      '| 3. Gamma | P1 | no | — | — | open · Issue #12 |',
+      '',
+    ].join('\n');
+    const out = mergeTodoTables(plan, '', plan);
+    expect(parseTodoRows(out).map((r) => r.section)).toEqual(['TODO', 'BACKLOG', 'DECISIONS']);
+    expect(scanTodoTable('.agents/PLAN.md', out)).toEqual([]);
+    const prose = out.replace('## BACKLOG', '## BACKLOG\n\nstray prose');
+    expect(scanTodoTable('.agents/PLAN.md', prose).map((f) => f.rule)).toContain(
+      'plan-section-prose',
+    );
+  });
+
+  test('gate flags non-sequential PLAN numbers; merge output renumbers 1..N', () => {
+    const gapped = [
+      '## TODO',
+      '',
+      '| Item | Priority | Active | Branch | Files | Status/counts |',
+      '|---|---|---|---|---|---|',
+      row(194, 'Alpha', 'a'),
+      row(88, 'Beta', 'b'),
+      '',
+      '## BACKLOG',
+      '',
+      '| Item | Priority | Active | Branch | Files | Status/counts |',
+      '|---|---|---|---|---|---|',
+      '| 27. Gamma | P2 | no | — | — | open |',
+      '',
+      '## DECISIONS',
+      '',
+      '| Item | Priority | Active | Branch | Files | Status/counts |',
+      '|---|---|---|---|---|---|',
+      row(91, 'Delta', 'd'),
+      '',
+    ].join('\n');
+    expect(scanTodoTable('.agents/PLAN.md', gapped).map((f) => f.rule)).toContain(
+      'todo-nonsequential-number',
+    );
+    const out = mergeTodoTables(gapped, '', gapped);
+    expect(parseTodoRows(out).map((r) => todoRowNumber(r.cells))).toEqual(['1', '2', '3', '4']);
+    expect(scanTodoTable('.agents/PLAN.md', out)).toEqual([]);
   });
 
   test('legacy 8-cell rows parse into the 6-cell format', () => {
@@ -75,15 +193,12 @@ describe('todo-table merge', () => {
     expect(out).not.toContain('Related artefacts');
   });
 
-  test('shipped TODO/BACKLOG/DECISIONS are unique tables with issue links', () => {
-    const files = ['.agents/TODO.md', '.agents/BACKLOG.md', '.agents/DECISIONS.md'];
-    const all = files.flatMap((f) => {
-      const text = readFileSync(path.join(import.meta.dir, '../..', f), 'utf8');
-      expect(scanTodoTable(f, text)).toEqual([]);
-      return parseTodoRows(text);
-    });
+  test('shipped PLAN sections are unique tables with issue links', () => {
+    const text = readFileSync(path.join(import.meta.dir, '../..', '.agents/PLAN.md'), 'utf8');
+    expect(scanTodoTable('.agents/PLAN.md', text)).toEqual([]);
+    const all = parseTodoRows(text);
     expect(all.length).toBeGreaterThan(50); // 89 after 2026-12-28 backlog audit (86→31)
-    expect(new Set(all.map((r) => todoRowNumber(r.cells))).size).toBe(all.length);
+    expect(all.map((r) => Number(todoRowNumber(r.cells)))).toEqual(all.map((_, i) => i + 1));
     expect(new Set(all.map((r) => todoItemName(r.cells).toLowerCase())).size).toBe(all.length);
     for (const r of all) expect(r.cells[5]).toContain('Issue #');
   });

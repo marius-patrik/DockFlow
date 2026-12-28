@@ -1,6 +1,6 @@
 # Vector slice 27 — Align panel depth (§13)
 
-Status: built (parity 418 → 420 checked / 294 open) 2026-12-27. Parity: `docs/parity/illustrator.md` §13
+Status: built (parity 418 → 420 checked / 294 open) 2026-12-27. Parity: `.agents/notes/parity/illustrator.md` §13
 (Align panel + pixel-grid boxes). No new dependencies, no profile
 special cases. Stacked on slice 26 (23+24+25+26+27 land together).
 

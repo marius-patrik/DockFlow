@@ -1,6 +1,6 @@
 # UX phase 14 — profile picker during onboarding
 
-Contract for the §1 P1 box in `docs/UX-IMPROVEMENTS.md`: "Profile
+Contract for the §1 P1 box in `.agents/notes/UX-IMPROVEMENTS.md`: "Profile
 picker during onboarding with live preview
 (Dockflow/VS Code/Claude/ChatGPT/macOS/Windows) — accept: preview
 renders real shell, choice applies instantly, changeable later."

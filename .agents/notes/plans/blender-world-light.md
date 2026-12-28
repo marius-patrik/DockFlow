@@ -1,6 +1,6 @@
 # Blender parity slice 26 — world + light shader nodes (§8)
 
-Status: implemented 2026-12-27 (see `docs/plans/blender-editor.md` slice 26). No new
+Status: implemented 2026-12-27 (see `.agents/notes/plans/blender-editor.md` slice 26). No new
 dependencies; no profile special cases. Stacked on slice 25
 (node groups), so merging lands slices 25+26.
 

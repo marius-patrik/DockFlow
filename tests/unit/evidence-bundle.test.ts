@@ -23,7 +23,7 @@ describe('buildBundle', () => {
     files: [
       { path: 'src/lib/x.ts', added: 20, deleted: 1 },
       { path: 'tests/unit/x.test.ts', added: 15, deleted: 0 },
-      { path: '.agents/TODO.md', added: 2, deleted: 2 },
+      { path: '.agents/PLAN.md', added: 2, deleted: 2 },
     ],
     diff: '+export const x = 1;\n',
   });

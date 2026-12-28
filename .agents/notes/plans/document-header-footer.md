@@ -1,6 +1,6 @@
 # Document — Insert > Header & Footer
 
-Contract for the §3 Header & Footer slice of `docs/parity/document.md`
+Contract for the §3 Header & Footer slice of `.agents/notes/parity/document.md`
 (Word parity). No new dependencies, no profile special cases.
 
 ## Model

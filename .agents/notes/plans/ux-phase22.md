@@ -1,6 +1,6 @@
 # UX phase 22 — feature discovery rotation in the empty state
 
-Contract for the §2 P2 box in `docs/UX-IMPROVEMENTS.md`: "Feature
+Contract for the §2 P2 box in `.agents/notes/UX-IMPROVEMENTS.md`: "Feature
 discovery rotation: subtle 'did you know' in empty states, capped
 frequency, never modal." It stacks on `agent/ux-phase21` (merging it
 lands phases 19–22). Phases 1–21 covered launchpad, palette/states,

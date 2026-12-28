@@ -1,6 +1,6 @@
 # Blender Workspaces, Editors & Customisation — slice 37 (§19)
 
-Compound boxes in `docs/parity/blender.md` §19 stay unchecked until
+Compound boxes in `.agents/notes/parity/blender.md` §19 stay unchecked until
 every clause is verified end-to-end (standing convention); §19 lines
 are annotated with what this slice lands. No new dependencies: the
 workspace model, search, theme codec and sync registry are

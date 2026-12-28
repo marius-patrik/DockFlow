@@ -1,7 +1,7 @@
 # Styling slice: window backdrop tint + sidebar material (§D/§M)
 
 Status: implemented 2026-12-27 (branch `agent/styling-material-backdrop`).
-Checklist: `docs/STYLING-ENGINE.md` §D "Window backdrop tint follows
+Checklist: `.agents/notes/STYLING-ENGINE.md` §D "Window backdrop tint follows
 accent/wallpaper (mica)" and §M "Sidebar material var separate from
 shell (vibrancy)". Chat/spacing/dock-rail/motion/contrast/density/
 sidebar-toast/token-aliases/panel-generic/structured-editors/

@@ -1,6 +1,6 @@
 # UX programme phase 4 — Help menu completion
 
-Contract for the phase-4 slice of `docs/UX-IMPROVEMENTS.md` (§16 P0
+Contract for the phase-4 slice of `.agents/notes/UX-IMPROVEMENTS.md` (§16 P0
 help surface, §2 P0 menus complete and honest). Positive statements of
 what the system does. Styling/UX is the priority programme (Patrik
 2026-12-27); every piece works through the shared systems (keybinding
@@ -50,7 +50,7 @@ special cases.
 - `tests/unit/help-diagnostics.test.ts`: bundle shape, redaction of
   email/token/path, what's-new ordering.
 - Biome clean on touched files; scoped typecheck of new files.
-- Boxes in `docs/UX-IMPROVEMENTS.md` flip only for the verified
+- Boxes in `.agents/notes/UX-IMPROVEMENTS.md` flip only for the verified
   sub-items, with the evidence named in the same change.
 
 Status 2026-12-27: built and unit-tested (3/3); Biome clean on new

@@ -1,7 +1,7 @@
 # Document Insert > Illustrations > Shapes & Icons (Word parity §3)
 
 Status: implemented 2026-12-27. Contract for the Shapes and Icons
-rows of `docs/parity/document.md` §3. No new dependencies: shapes
+rows of `.agents/notes/parity/document.md` §3. No new dependencies: shapes
 render as inline SVG from a pure engine; icons are a built-in
 stroke-icon catalogue defined as SVG path data (no icon service).
 

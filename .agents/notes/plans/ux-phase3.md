@@ -1,6 +1,6 @@
 # UX programme phase 3 — help, shortcuts & connection state
 
-Contract for the phase-3 slice of `docs/UX-IMPROVEMENTS.md` (§8 P1
+Contract for the phase-3 slice of `.agents/notes/UX-IMPROVEMENTS.md` (§8 P1
 shortcut cheat sheet, §16 P0 help surface, §3 P0 offline/degraded,
 §13 P0 toast rules). Positive statements of what the system does.
 Styling/UX is the priority programme (Patrik 2026-12-27); every piece
@@ -56,5 +56,5 @@ i18n EN/CS/SK, shell layout) with no profile special cases.
   quieter VM (Chrome launch and heavy-gate both timed out under
   parallel load), so the parent §3/§8/§13 boxes stay open until the
   screenshot evidence lands.
-- Boxes in `docs/UX-IMPROVEMENTS.md` flip only for the verified
+- Boxes in `.agents/notes/UX-IMPROVEMENTS.md` flip only for the verified
   sub-items, with the evidence named in the same change.

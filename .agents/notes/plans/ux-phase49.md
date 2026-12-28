@@ -1,6 +1,6 @@
 # UX phase 49 — form-error adoption wave 7 (brush asset / attribute / add-in manifest)
 
-Contract for the §18 Forms P0 remainder in `docs/UX-IMPROVEMENTS.md`
+Contract for the §18 Forms P0 remainder in `.agents/notes/UX-IMPROVEMENTS.md`
 ("Remaining: the long tail of smaller forms"), after phases 30/31
 built/adopted the shared engine and waves 45–48 covered
 chat/GitHub, Keychain/Document, Database/Music and CAD

@@ -1,6 +1,6 @@
 # UX phase 18 — what's-new deep links + version/build in About
 
-Contract for the §16 P1 box in `docs/UX-IMPROVEMENTS.md`:
+Contract for the §16 P1 box in `.agents/notes/UX-IMPROVEMENTS.md`:
 "Changelog/what's-new on update with deep links to changed surfaces;
 version + build visible in About/status."
 

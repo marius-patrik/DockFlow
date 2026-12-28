@@ -1,6 +1,6 @@
 # Styling §W — layer diff view + profile export completeness
 
-Contract (2026-12-27). Checklist: `docs/STYLING-ENGINE.md` §W.
+Contract (2026-12-27). Checklist: `.agents/notes/STYLING-ENGINE.md` §W.
 
 ## Behaviour
 

@@ -1,6 +1,6 @@
 # UX phase 42 — numeric-input adoption wave 9 (CAD optional + panel fields)
 
-Contract for the §18 Forms P1 remainder in `docs/UX-IMPROVEMENTS.md`
+Contract for the §18 Forms P1 remainder in `.agents/notes/UX-IMPROVEMENTS.md`
 ("the long tail of panel numeric fields"), after phase 38 adopted
 the shared `NumericInput` in the CAD sidebar sections, phase 39
 built `OptionalNumericInput`, phase 40 (branch `agent/ux-phase40`,

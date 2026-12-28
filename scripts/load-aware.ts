@@ -1,5 +1,5 @@
 /**
- * Load-aware gate helper (TODO row 112): is this machine quiet enough
+ * Load-aware gate helper (PLAN row 12): is this machine quiet enough
  * to start a heavy command (typecheck/build/e2e)?
  *
  * Wired into scripts/heavy-gate.ts: it awaits waitForLoad() before

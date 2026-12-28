@@ -1,6 +1,6 @@
 # UX P0 phase 1 — plan + contract
 
-Scope (docs/UX-IMPROVEMENTS.md §1, §5, §8): first-run welcome +
+Scope (.agents/notes/UX-IMPROVEMENTS.md §1, §5, §8): first-run welcome +
 guided setup checklist on the empty workspace, `html lang` following
 i18n, one `<main>` landmark + skip link, integer type scale, ≥24px
 targets in the shell.

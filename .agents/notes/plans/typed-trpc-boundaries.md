@@ -1,6 +1,6 @@
 # Typed tRPC boundaries — plan & contract
 
-Status: implemented 2026-12-27 (CODE-REVIEW High 27 / refactor 7).
+Status: implemented.
 
 ## Contract
 

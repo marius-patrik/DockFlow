@@ -1,6 +1,6 @@
 # UX phase 44 — numeric-input adoption wave 11 (Vector/Image/3D panel fields)
 
-Contract for the §18 Forms P1 remainder in `docs/UX-IMPROVEMENTS.md`
+Contract for the §18 Forms P1 remainder in `.agents/notes/UX-IMPROVEMENTS.md`
 ("the long tail of panel numeric fields"), after phases 32–42 adopted
 the shared `NumericInput` across Settings, Document bars, Slide/Vector
 inspectors, CAD and the optional variant. Phases 37 (3D sidebar),

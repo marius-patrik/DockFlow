@@ -1,7 +1,7 @@
 # Repo selector — plan + contract
 
-Status: implemented 2026-12-27 (status-bar shell element). Positive-only,
-kept current with the code.
+Status: implemented 2026-12-27 (status-bar shell element), kept
+current with the code.
 
 ## What it is
 

@@ -85,10 +85,7 @@ function areaOf(path: string): string {
   if (path.startsWith('src/')) return 'src-other';
   if (path.startsWith('tests/')) return 'tests';
   if (path.startsWith('scripts/')) return 'scripts';
-  if (
-    path.startsWith('.agents/notes/') ||
-    ['.agents/TODO.md', '.agents/BACKLOG.md', '.agents/DECISIONS.md'].includes(path)
-  )
+  if (path.startsWith('.agents/notes/') || ['.agents/PLAN.md', 'PLAN.md'].includes(path))
     return 'docs';
   if (path.startsWith('.data/resourcepacks/')) return 'resourcepacks';
   return 'root-other';
@@ -156,7 +153,7 @@ export function buildBundle(input: BundleInput): EvidenceBundle {
   const docsTouched = paths.some(
     (p) =>
       p.startsWith('.agents/notes/') ||
-      ['.agents/TODO.md', '.agents/BACKLOG.md', '.agents/DECISIONS.md'].includes(p) ||
+      ['.agents/PLAN.md', 'PLAN.md'].includes(p) ||
       p.includes('whats-new'),
   );
   checks.push({

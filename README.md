@@ -231,8 +231,8 @@ bun run lint                                 # Biome
 `bun run verify` is the full gate (docs, format, lint, typecheck,
 build, smokes, budgets). For UI changes, attach a screenshot or say
 plainly that the change is not verified in the live app — headless
-checks alone are not UI acceptance. Update the owning canonical table (`.agents/TODO.md`,
-`.agents/BACKLOG.md`, or `.agents/DECISIONS.md`) in the same change when
+checks alone are not UI acceptance. Update the owning row in the canonical `.agents/PLAN.md`
+(TODO/BACKLOG/DECISIONS sections, root `PLAN.md` symlink) in the same change when
 a slice lands or its status changes. Binding repo rules live in
 `.agents/AGENTS.md` (also symlinked as `CONTRIBUTING.md`); never commit
 secrets or `.env` values.

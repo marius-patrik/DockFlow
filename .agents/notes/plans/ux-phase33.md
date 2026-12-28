@@ -1,6 +1,6 @@
 # UX phase 33 — smart defaults from context
 
-Contract for the §18 Forms P1 remainder in `docs/UX-IMPROVEMENTS.md`
+Contract for the §18 Forms P1 remainder in `.agents/notes/UX-IMPROVEMENTS.md`
 ("smart defaults from context (branch name, file name, table name)"),
 after phase 32 covered format-on-blur + unit-aware numeric inputs.
 

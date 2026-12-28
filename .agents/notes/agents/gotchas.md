@@ -3,7 +3,7 @@
 Do not regress these. Binding cores stay in `.agents/AGENTS.md`; this
 file holds the full mechanisms. Load before touching shell layout,
 settings, floating windows, Scramjet, terminal, or server guards.
-Keep current same-change, positive-only.
+Keep current same-change.
 
 - `<p>` holds phrasing content only: lucide-animated icons render
   `<div><svg/></div>`, so AnimatedIcon/HoverAnimatedIcon (and ui/skeleton)
@@ -147,7 +147,7 @@ Keep current same-change, positive-only.
   separate readonly connection (ATTACH/load_extension refused).
   Regression checks: `scripts/security-smoke.ts`.
 - **Caps before buffering, one upstream fetch** (2026-12-27, plan
-  `docs/plans/streaming-caps.md`): every server body read goes through
+  `.agents/notes/plans/streaming-caps.md`): every server body read goes through
   `readBodyWithCap` (streaming counter, cancels producer at cap);
   `fetchUpstream` (`src/server/fetch-upstream.ts`) is the one upstream
   fetch — manual redirects, per-hop SSRF guard, `Authorization`/`Cookie`/

@@ -1,5 +1,5 @@
 /**
- * Merge-artefact gate (docs/plans/autonomy.md item 17, TODO row 108):
+ * Merge-artefact gate (.agents/notes/plans/autonomy.md item 17, TODO row 108):
  * deterministic, no-dependency check for the failure mode parallel
  * slices keep producing — a merge that "succeeded" but left fused
  * content behind. Recurring examples: conflict markers committed in a
@@ -41,11 +41,16 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { isCodePath, scanDuplicateDeclarations } from './merge-artefacts-code';
 import {
+  isPlanPath,
   isTodoPath,
+  PLAN_SECTIONS,
+  type PlanSection,
   parseTodoRows,
   todoFileForRow,
   todoItemKey,
+  todoRowNeedsPatrikApproval,
   todoRowNumber,
+  todoSectionForRow,
 } from './todo-table';
 
 export { isCodePath, scanDuplicateDeclarations };
@@ -647,32 +652,66 @@ export function whatsNewEntrySignatures(text: string): { signature: string; line
   return out;
 }
 
-// --- Canonical TODO table: duplicate rows ----------------------------------
-// Union merges fused whole older copies of .agents/TODO.md into the file
-// (332 rows, 141 duplicates, 2026-12-28). One table, unique numbers,
-// unique items — anything else is a merge artefact, never intentional.
+// --- Canonical PLAN tables: duplicate rows ---------------------------------
+// Union merges fused whole older copies of the work list into the file
+// (332 rows, 141 duplicates, 2026-12-28). PLAN.md holds TODO, BACKLOG
+// and DECISIONS sections, each section containing only its table, all
+// frontmatter at the top; legacy split files hold one table each.
+// Sequential numbers 1..N in file order, unique items, rows in their
+// section-rule home.
 // Row detection is deliberately looser than parseTodoRows (which only
 // returns well-formed rows): a fused row with a stray pipe or a
-// dropped cell must be a finding, not invisible to the gate. One
-// table per file (TODO/BACKLOG/DECISIONS), unique numbers and items
-// within and across files, rows in their split-rule home file.
+// dropped cell must be a finding, not invisible to the gate.
 export function scanTodoTable(filePath: string, text: string): ArtefactFinding[] {
   const findings: ArtefactFinding[] = [];
   const lines = text.split('\n');
   const headers = lines.filter((l) =>
     /^\|\s*(?:#\s*\|\s*)?Item\s*\|\s*(?:Section|Priority)\s*\|/.test(l),
   ).length;
-  if (headers !== 1)
+  const expectedHeaders = isPlanPath(filePath) ? PLAN_SECTIONS.length : 1;
+  if (headers !== expectedHeaders)
     findings.push({
       rule: 'todo-duplicate-table',
       path: filePath,
       line: 1,
-      detail: `${headers} TODO table headers, expected exactly 1 (union merge fused copies?)`,
+      detail: `${headers} PLAN table headers, expected exactly ${expectedHeaders} (union merge fused copies?)`,
     });
+  if (isPlanPath(filePath)) {
+    for (const section of PLAN_SECTIONS) {
+      const count = lines.filter((l) => l.trim() === `## ${section}`).length;
+      if (count !== 1)
+        findings.push({
+          rule: 'todo-duplicate-table',
+          path: filePath,
+          line: 1,
+          detail: `${count} ## ${section} sections, expected exactly 1`,
+        });
+    }
+    // Sections contain only their table: prose lives in frontmatter.
+    let inSection = false;
+    lines.forEach((raw, index) => {
+      if (/^## (TODO|BACKLOG|DECISIONS)\s*$/.test(raw)) inSection = true;
+      else if (inSection && raw.trim() && !raw.trim().startsWith('|'))
+        findings.push({
+          rule: 'plan-section-prose',
+          path: filePath,
+          line: index + 1,
+          detail: 'PLAN sections contain only their table; prose belongs in the frontmatter',
+        });
+    });
+  }
   const byNumber = new Map<string, number>();
+  let expectedNumber = 1;
   const byItem = new Map<string, number>();
+  let section: PlanSection = filePath.includes('DECISIONS')
+    ? 'DECISIONS'
+    : filePath.includes('BACKLOG')
+      ? 'BACKLOG'
+      : 'TODO';
   lines.forEach((raw, index) => {
     const line = index + 1;
+    const heading = raw.match(/^## (TODO|BACKLOG|DECISIONS)\s*$/);
+    if (heading) section = heading[1] as PlanSection;
     // New rows: `| 88. Name | P0 | …` (6 cells). Legacy rows from
     // older branches: `| 88 | Name | Section | …` (8 cells).
     if (!/^\|\s*\d+(?:\.\s|\s*\|)/.test(raw)) return;
@@ -693,6 +732,14 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
       });
     const num = legacy ? cells[0] : (cells[0].match(/^(\d+)\./)?.[1] ?? '');
     const item = legacy ? (cells[1] ?? '') : cells[0];
+    if (num && isPlanPath(filePath) && Number(num) !== expectedNumber)
+      findings.push({
+        rule: 'todo-nonsequential-number',
+        path: filePath,
+        line,
+        detail: `row number ${num}, expected ${expectedNumber} (PLAN numbers are sequential 1..N; run bun run plan:renumber)`,
+      });
+    if (num) expectedNumber++;
     if (num) {
       const firstNum = byNumber.get(num);
       if (firstNum !== undefined)
@@ -700,7 +747,7 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
           rule: 'todo-duplicate-number',
           path: filePath,
           line,
-          detail: `row number ${num} also used at line ${firstNum} (numbers are globally unique)`,
+          detail: `row number ${num} also used at line ${firstNum} (numbers are sequential 1..N)`,
         });
       else byNumber.set(num, line);
     }
@@ -727,14 +774,29 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
       const normalized = legacy
         ? [`${cells[0]}. ${cells[1]}`, cells[3], cells[4], cells[5], cells[6], cells[7]]
         : cells;
-      const home = todoFileForRow(normalized, filePath);
-      if (home !== filePath.replace(/^\.\//, ''))
-        findings.push({
-          rule: 'todo-wrong-file',
-          path: filePath,
-          line,
-          detail: `row ${num} (${normalized[1]}) belongs in ${home} per the TODO/BACKLOG/DECISIONS split rule`,
-        });
+      if (isPlanPath(filePath)) {
+        const homeSection = todoSectionForRow(normalized, section);
+        if (homeSection !== section)
+          findings.push({
+            // Approval-marker rows awaiting Patrik live in DECISIONS,
+            // never TODO/BACKLOG (Patrik 2026-12-28 16:58 CET).
+            rule: todoRowNeedsPatrikApproval(normalized)
+              ? 'todo-approval-not-in-decisions'
+              : 'todo-wrong-file',
+            path: filePath,
+            line,
+            detail: `row ${num} (${normalized[1]}) belongs in PLAN ## ${homeSection} per the section rule`,
+          });
+      } else {
+        const home = todoFileForRow(normalized, filePath);
+        if (home !== filePath.replace(/^\.\//, ''))
+          findings.push({
+            rule: 'todo-wrong-file',
+            path: filePath,
+            line,
+            detail: `row ${num} (${normalized[1]}) belongs in ${home} per the section rule`,
+          });
+      }
     }
   });
   return findings;
@@ -950,10 +1012,12 @@ export function scanMergeArtefacts(root: string, relPaths: string[]): MergeArtef
       else if (!firstAt) seenSignatures.set(signature, `${relPath}:${line}`);
     }
   }
-  // Cross-file TODO/BACKLOG/DECISIONS duplicates: numbers and items are
-  // globally unique across the three canonical tables.
+  // Cross-file PLAN duplicates: numbers and items are globally unique
+  // across PLAN sections (and legacy split files on old branches).
   const seenRows = new Map<string, string>();
-  for (const relPath of relPaths.filter(isTodoPath)) {
+  // Root PLAN.md symlinks .agents/PLAN.md: one canonical file, scanned once.
+  const planPaths = relPaths.filter(isTodoPath).filter((p) => p !== 'PLAN.md');
+  for (const relPath of planPaths) {
     const absPath = path.join(root, relPath);
     if (!existsSync(absPath)) continue;
     for (const row of parseTodoRows(readFileSync(absPath, 'utf8'))) {
@@ -968,7 +1032,7 @@ export function scanMergeArtefacts(root: string, relPaths: string[]): MergeArtef
             rule: `todo-duplicate-${kind}`,
             path: relPath,
             line: row.line,
-            detail: `row ${kind} also used at ${firstAt} (unique across TODO/BACKLOG/DECISIONS)`,
+            detail: `row ${kind} also used at ${firstAt} (unique across PLAN sections)`,
           });
         else if (!firstAt) seenRows.set(seenKey, `${relPath}:${row.line}`);
       }

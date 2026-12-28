@@ -2,7 +2,7 @@
 
 Contract for §18 Forms P0 "Labels always visible; required/optional
 marked; errors inline at the field + summary on submit; focus moves
-to first error" in `docs/UX-IMPROVEMENTS.md`. Phase 29 fixed the
+to first error" in `.agents/notes/UX-IMPROVEMENTS.md`. Phase 29 fixed the
 keyboard/autofill contract of every shared field; this phase fixes
 what happens when a submit fails validation.
 

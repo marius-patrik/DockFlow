@@ -1,6 +1,6 @@
 # UX phase 12 — Empty-workspace launchpad
 
-Contract for the §1 P0 box in `docs/UX-IMPROVEMENTS.md`: "Empty
+Contract for the §1 P0 box in `.agents/notes/UX-IMPROVEMENTS.md`: "Empty
 workspace becomes a launchpad: recent files, recent conversations,
 pinned apps as cards, 'continue where you left off', new-file/new-chat/
 new-document actions — accept: returning user sees their work, not a

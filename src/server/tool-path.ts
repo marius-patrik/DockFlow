@@ -3,7 +3,7 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 
 /**
- * Managed-tool binary resolution for anyone's install (row 102): no
+ * Managed-tool binary resolution for anyone's install (row 21): no
  * hardcoded user/home. Candidates, in order: $DOCKFLOW_TOOLS_DIR,
  * tools beside the workspace that contains this repo
  * (<workspace>/tools, repo at <workspace>/projects/dockflow — also

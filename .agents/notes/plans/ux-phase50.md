@@ -1,6 +1,6 @@
 # UX phase 50 — form-error adoption wave 8 (new branch / rename table / new playlist)
 
-Contract for the §18 Forms P0 remainder in `docs/UX-IMPROVEMENTS.md`
+Contract for the §18 Forms P0 remainder in `.agents/notes/UX-IMPROVEMENTS.md`
 ("Remaining: the long tail of smaller forms"), after phases 30/31
 built/adopted the shared engine and waves 45–49 covered
 chat/GitHub, Keychain/Document, Database/Music, CAD/PDF/releases and

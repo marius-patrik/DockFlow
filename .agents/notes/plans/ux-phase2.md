@@ -1,6 +1,6 @@
 # UX programme phase 2 — states & discoverability
 
-Contract for the phase-2 slice of `docs/UX-IMPROVEMENTS.md` (§2 P0
+Contract for the phase-2 slice of `.agents/notes/UX-IMPROVEMENTS.md` (§2 P0
 discoverability, §3 P0 states). Positive statements of what the system does.
 
 ## Command palette discoverability

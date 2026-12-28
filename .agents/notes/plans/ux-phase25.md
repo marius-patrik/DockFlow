@@ -1,6 +1,6 @@
 # UX phase 25 — opt-in OS notifications
 
-Contract for the §13 P2 box in `docs/UX-IMPROVEMENTS.md`: "OS
+Contract for the §13 P2 box in `.agents/notes/UX-IMPROVEMENTS.md`: "OS
 notifications (Tauri/browser permission) for long tasks, opt-in, with
 in-app mirror." Phases 1–24 covered launchpad, palette/states,
 cheat-sheet/offline/toast rules, help centre, motion, keybinding

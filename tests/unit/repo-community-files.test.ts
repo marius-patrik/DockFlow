@@ -46,7 +46,7 @@ describe('repo community files', () => {
   test('PR template has sections and points at the work list', () => {
     const template = read('.github/pull_request_template.md');
     expect(template.match(/^## .+/gm)?.length ?? 0).toBeGreaterThanOrEqual(2);
-    expect(template).toMatch(/\.agents\/(TODO|PLAN)\.md/);
+    expect(template).toMatch(/\.agents\/PLAN\.md/);
   });
 
   test('issue forms exist with name, description, and required fields', () => {

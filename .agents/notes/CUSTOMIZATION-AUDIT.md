@@ -191,7 +191,7 @@ defaults (F8); new `text-[<n>px]` count.
 ### Smaller gaps
 
 - Menubar structure is hardcoded in `shell-elements.tsx` (menus as
-  code, not data) — known slice in `docs/plans/vscode-profile.md`.
+  code, not data) — known slice in `.agents/notes/plans/vscode-profile.md`.
 - `general.startPanel` options are stale (old panel names, missing new
   panels) — schema should derive from the panel registry.
 - Shadow scale: `--shadow-sm/md/lg` registered, but `shadow-xl/2xl/xs`
