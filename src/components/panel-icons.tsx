@@ -160,10 +160,14 @@ function panelIconComponent(panelId: PanelId): AnimatedIcon {
         );
       }
     }
+    // Cross-pack fallback: some glyphs exist in only one pack
+    // ('circle-alert' has no lucide-animated equivalent); a missing
+    // entry must render the other pack, never undefined (that crashed
+    // the whole shell when the palette listed the Problems panel).
     const Icon =
       theme.uiPack === 'static'
-        ? (STATIC[iconName] ?? STATIC[DEFAULT_PANEL_ICON[panelId]])
-        : (ANIMATED[iconName] ?? ANIMATED[DEFAULT_PANEL_ICON[panelId]]);
+        ? (STATIC[iconName] ?? ANIMATED[iconName] ?? STATIC[DEFAULT_PANEL_ICON[panelId]])
+        : (ANIMATED[iconName] ?? STATIC[iconName] ?? ANIMATED[DEFAULT_PANEL_ICON[panelId]]);
     return (
       <Icon
         {...props}
