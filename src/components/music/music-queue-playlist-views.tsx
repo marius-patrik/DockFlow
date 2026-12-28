@@ -385,3 +385,15 @@ export function MusicPlaylistView({
     </section>
   );
 }
+  const timing = queueTiming(queue, positionMs);
+    prefs.showEndTime && timing.endsAtMs != null && timing.remainingCount > 0
+          {timing.remainingCount > 0 &&
+            ` · ${t('music.queueRemaining', { duration: formatDuration(timing.remainingMs) })}`}
+              <Clock className="size-4" /> {t('music.queueEndsAt', { time: endsAt })}
+          <p className="w-full text-xs text-muted-foreground">
+        {timing.resumesContextLabel && (
+          <p className="w-full text-xs text-muted-foreground">
+            {t('music.queueResumes', { label: timing.resumesContextLabel })}
+        {timing.unknownDurationCount > 0 && timing.remainingCount > 0 && (
+          <p className="w-full text-xs text-muted-foreground">
+            {t('music.queueUnknownDurations', { count: timing.unknownDurationCount })}

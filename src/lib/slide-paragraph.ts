@@ -1,3 +1,4 @@
+import { smartArtLayout } from '@/lib/slide-illustrations';
 import type { SlideShape } from '@/lib/slide-model';
 
 /** Slide §2.4 Paragraph engine (slice 7): pure paragraph/list formatting
@@ -275,4 +276,178 @@ export function expandTabStops(
       return out;
     })
     .join('\n');
+}
+
+/** Convert to SmartArt (§2.4 remaining item, layout catalogue §3.2/§16):
+ * PowerPoint turns a text placeholder's paragraphs into a SmartArt
+ * graphic in place — first-level paragraphs become nodes, deeper levels
+ * ride inside their node. The shape keeps its box, id and source text,
+ * so converting back (or undo) loses nothing. */
+
+export type SmartArtGrouping = 'grouped' | 'flat' | 'topOnly';
+
+export interface ConvertToSmartArtOptions {
+  /** Layout id from SMARTART_LAYOUTS; unknown ids fall back to the suggestion. */
+  layoutId?: string;
+  /** grouped: sub-levels inside their node (PowerPoint default);
+   * flat: every paragraph its own node; topOnly: shallowest level only. */
+  grouping?: SmartArtGrouping;
+  /** Node cap (the canvas/PPTX node geometry renders at most 12);
+   * overflow paragraphs merge into the last node instead of dropping. */
+  maxItems?: number;
+}
+
+export interface SmartArtConversionPreview {
+  layoutId: string;
+  grouping: SmartArtGrouping;
+  items: string[];
+  levels: number[];
+  /** Non-blank source paragraphs considered. */
+  sourceLines: number;
+  /** Paragraphs merged into the last node by the node cap. */
+  overflowMerged: number;
+  /** Paragraphs skipped by topOnly grouping. */
+  skippedLines: number;
+}
+
+const CONVERTIBLE_KINDS: SlideShape['kind'][] = [
+  'text',
+  'rect',
+  'ellipse',
+  'triangle',
+  'diamond',
+  'arrow',
+  'star',
+];
+
+export function canConvertToSmartArt(shape: SlideShape): boolean {
+  return CONVERTIBLE_KINDS.includes(shape.kind) && shape.text.trim().length > 0;
+}
+
+interface SourceParagraph {
+  text: string;
+  level: number;
+}
+
+/** Non-blank paragraphs with levels. A leading tab run counts as level
+ * when no explicit list levels are stored (pasted outlines); a typed
+ * marker matching the active list type is stripped so it is not doubled. */
+function sourceParagraphs(shape: SlideShape): SourceParagraph[] {
+  const hasLevels = shape.listLevels.some((level) => level > 0);
+  const paragraphs: SourceParagraph[] = [];
+  shape.text.split('\n').forEach((raw, index) => {
+    const tabLevel = raw.match(/^\t+/)?.[0].length ?? 0;
+    let text = raw.trim();
+    if (!text) return;
+    if (shape.listType === 'bullet' && shape.bulletChar && text.startsWith(shape.bulletChar)) {
+      text = text.slice(shape.bulletChar.length).trim();
+    } else if (shape.listType === 'number') {
+      text = text.replace(/^(?:\(\d+\)|\d+[.)]|[a-zA-Z][.)]|[ivxIVX]+[.)])\s+/, '');
+    }
+    if (!text) return;
+    const level = hasLevels ? lineLevel(shape, index) : Math.min(8, tabLevel);
+    paragraphs.push({ text, level });
+  });
+  if (paragraphs.length === 0) return paragraphs;
+  const shallowest = Math.min(...paragraphs.map((p) => p.level));
+  return paragraphs.map((p) => ({ ...p, level: p.level - shallowest }));
+}
+
+/** Layout suggestion from the paragraph structure alone: nested text
+ * reads as a hierarchy, a short flat list as a vertical box list. */
+export function suggestSmartArtLayout(shape: SlideShape): string {
+  const paragraphs = sourceParagraphs(shape);
+  if (paragraphs.some((p) => p.level > 0)) return 'hierarchy-list';
+  if (paragraphs.length <= 5) return 'vertical-list';
+  return 'basic-list';
+}
+
+export function smartArtConversionPreview(
+  shape: SlideShape,
+  options: ConvertToSmartArtOptions = {},
+): SmartArtConversionPreview | null {
+  if (!canConvertToSmartArt(shape)) return null;
+  const grouping = options.grouping ?? 'grouped';
+  const layoutId = smartArtLayout(options.layoutId ?? '')?.id ?? suggestSmartArtLayout(shape);
+  const maxItems = Math.min(12, Math.max(1, Math.round(options.maxItems ?? 12)));
+  const paragraphs = sourceParagraphs(shape);
+  const items: string[] = [];
+  const levels: number[] = [];
+  let skippedLines = 0;
+  for (const paragraph of paragraphs) {
+    if (grouping === 'topOnly' && paragraph.level > 0) {
+      skippedLines += 1;
+    } else if (grouping === 'grouped' && paragraph.level > 0 && items.length > 0) {
+      items[items.length - 1] += `\n${'  '.repeat(paragraph.level)}${paragraph.text}`;
+    } else {
+      items.push(paragraph.text);
+      levels.push(paragraph.level);
+    }
+  }
+  let overflowMerged = 0;
+  while (items.length > maxItems) {
+    const extra = items.pop() ?? '';
+    const extraLevel = levels.pop() ?? 0;
+    items[items.length - 1] += `\n${'  '.repeat(extraLevel)}${extra.replaceAll('\n', '\n  ')}`;
+    overflowMerged += 1;
+  }
+  return {
+    layoutId,
+    grouping,
+    items: items.map((item) => item.slice(0, 2_000)),
+    levels,
+    sourceLines: paragraphs.length,
+    overflowMerged,
+    skippedLines,
+  };
+}
+
+/** In-place patch turning the shape into a SmartArt graphic; null when
+ * the shape carries no convertible text. Geometry, id, animations and
+ * the source text/list format stay on the shape untouched. */
+export function convertParagraphsToSmartArt(
+  shape: SlideShape,
+  options: ConvertToSmartArtOptions = {},
+): Partial<SlideShape> | null {
+  const preview = smartArtConversionPreview(shape, options);
+  if (!preview) return null;
+  const layout = smartArtLayout(preview.layoutId);
+  return {
+    kind: 'smartart',
+    smartArtLayout: preview.layoutId,
+    smartArtItems: preview.items,
+    smartArtItemLevels: preview.levels,
+    name: shape.name || `SmartArt: ${layout?.title ?? preview.layoutId}`,
+    altText: shape.altText || preview.items.join(', ').slice(0, 1_000),
+    fill: 'transparent',
+    lineColor: 'transparent',
+  };
+}
+
+/** Inverse: SmartArt nodes back to paragraphs. Grouped sub-level lines
+ * (indented two spaces per level) expand to their own paragraphs, so a
+ * grouped conversion round-trips text and levels exactly. */
+export function convertSmartArtToParagraphs(shape: SlideShape): Partial<SlideShape> | null {
+  if (shape.kind !== 'smartart' || shape.smartArtItems.length === 0) return null;
+  const lines: string[] = [];
+  const listLevels: number[] = [];
+  shape.smartArtItems.forEach((item, itemIndex) => {
+    const baseLevel = Math.min(8, Math.max(0, shape.smartArtItemLevels[itemIndex] ?? 0));
+    item.split('\n').forEach((raw, lineIndex) => {
+      const indent = raw.match(/^ +/)?.[0].length ?? 0;
+      const text = raw.trim();
+      if (!text) return;
+      lines.push(text);
+      listLevels.push(
+        lineIndex === 0 ? baseLevel : Math.min(8, Math.max(baseLevel + 1, indent / 2)),
+      );
+    });
+  });
+  if (lines.length === 0) return null;
+  return {
+    kind: 'text',
+    text: lines.join('\n'),
+    listLevels,
+    listType: shape.listType === 'none' ? 'bullet' : shape.listType,
+  };
 }

@@ -343,7 +343,7 @@ async function deleteBranches(
       if (!wt || wt.path === root) return;
       // Recheck: an agent may have started new work in this
       // worktree since inventory. Dirty/locked = kept, silently.
-      if (!existsSync(wt.path)) continue;
+      if (!existsSync(wt.path)) return;
       const status = await run(['git', 'status', '--porcelain'], { cwd: wt.path });
       if (wt.dirty || wt.locked || status.code !== 0 || status.out.trim().length > 0) {
         keptForWorktree.add(name);
