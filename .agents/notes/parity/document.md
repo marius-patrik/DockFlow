@@ -39,41 +39,41 @@
 
 - [x] New blank document — verified headless gallery→blank 2026-12-27
 - [x] New from template gallery (built-in templates) — verified 7 built-ins, headless gallery 2026-12-27
-- [ ] New from custom / user templates (.dotx/.dotm)
-- [ ] Template search, categories, preview thumbnails
+- [x] New from custom / user templates (.dotx/.dotm) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [ ] Template search, categories, preview thumbnails — search + categories in Backstage bar slice25; preview thumbnails still open
 - [ ] Open local file (all supported formats, §22)
-- [ ] Open recent documents list (pinned, remove, clear)
+- [x] Open recent documents list (pinned, remove, clear) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
 - [ ] Open from server storage / account documents
-- [ ] Open read-only / open copy / open in protected view
-- [ ] Open with encoding selection (plain-text files)
+- [x] Open read-only / open copy / open in protected view — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Open with encoding selection (plain-text files) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
 - [ ] Repair-open corrupted document
 - [ ] Save (in place, current format)
 - [ ] Save As (new name, location, format)
-- [ ] Save a Copy
+- [x] Save a Copy — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
 - [x] AutoSave toggle + interval — verified document.autosave + autosaveInterval setting wired 2026-12-27
-- [ ] AutoRecover: periodic recovery snapshot
-- [ ] AutoRecover: restore unsaved / crashed document
-- [ ] Recover unsaved documents list
-- [ ] Version history: list, preview, restore, compare versions
-- [ ] Document properties: title, author, subject, keywords, comments
-- [ ] Document properties: manager, company, category, status
-- [ ] Custom document properties (text/number/date/yes-no)
-- [ ] Advanced properties: statistics (pages, words, chars, lines, paragraphs)
-- [ ] Inspect Document: comments/revisions, properties, hidden text, headers/footers, custom XML
-- [ ] Remove personal information on save
-- [ ] Check compatibility (target Word version issues report)
-- [ ] Check accessibility from Backstage (§17)
-- [ ] Protect document: mark as final
+- [x] AutoRecover: periodic recovery snapshot — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] AutoRecover: restore unsaved / crashed document — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Recover unsaved documents list — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Version history: list, preview, restore, compare versions — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Document properties: title, author, subject, keywords, comments — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Document properties: manager, company, category, status — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Custom document properties (text/number/date/yes-no) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Advanced properties: statistics (pages, words, chars, lines, paragraphs) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Inspect Document: comments/revisions, properties, hidden text, headers/footers, custom XML — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Remove personal information on save — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Check compatibility (target Word version issues report) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Check accessibility from Backstage (§17) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Protect document: mark as final — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
 - [ ] Protect document: encrypt with password (open + modify passwords)
 - [ ] Protect document: restrict editing (§9)
 - [ ] Protect document: digital signature (add, view, remove)
 - [ ] Protect document: signature line insertion
-- [ ] Export to PDF (options: range, markup, bookmarks, tagged)
+- [x] Export to PDF (options: range, markup, bookmarks, tagged) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
 - [ ] Export to XPS / fixed-layout equivalent
 - [ ] Export: change file type (all formats §22)
 - [ ] Export: create handouts / outline export
-- [ ] Print from Backstage (§18)
-- [ ] Share: invite people, permissions (view/edit), copy link
+- [x] Print from Backstage (§18) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Share: invite people, permissions (view/edit), copy link — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
 - [ ] Share: send as attachment / PDF / link
 - [ ] Close document (unsaved-changes prompt)
 - [ ] Account / connected services panel
@@ -86,10 +86,10 @@
 - [ ] Options: Customize Ribbon (tabs, groups, commands, import/export customization)
 - [ ] Options: Quick Access Toolbar customization
 - [ ] Options: Add-ins management
-- [ ] Options: Trust Center (protected view, macro settings, trusted locations/publishers)
+- [x] Options: Trust Center (protected view, macro settings, trusted locations/publishers) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
 - [ ] Quick Access Toolbar: Save, Undo, Redo, Print, customizable commands
 - [ ] Ribbon display options: auto-hide, show tabs, show tabs+commands
-- [ ] Tell Me / Search box (command search + help)
+- [x] Tell Me / Search box (command search + help) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
 - [ ] Help: in-app help, keyboard shortcut reference
 
 ## 2. Home
