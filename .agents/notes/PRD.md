@@ -287,8 +287,8 @@ transitions/animations; MCP tools automatic), Postgres + localStorage
 persistence. Contract `docs/plans/slide-app.md`; 596-item checklist
 `docs/parity/slide.md` (19 checked).
 
-### 5.13b Image (Photoshop parity) — slices 1–35 built
-712-item checklist in `docs/parity/photoshop.md` (compound boxes flip only
+### 5.13b Image (Photoshop parity) — slices 1–36 built
+724-item checklist in `docs/parity/photoshop.md` (compound boxes flip only
 when every clause verifies); plan+contract `docs/plans/photoshop-editor.md`
 (panel `image`, WebGPU tile renderer, server document, latency tiers).
 Patrik chose WebGPU + ag-psd + sharp + custom brush. Slices: 1 layers/
@@ -377,7 +377,20 @@ hue/saturation ranges + colourize + vibrance, colour balance,
 black & white/photo filter, channel mixer/selective colour/LUT,
 invert/posterize/threshold/gradient map, shadows/highlights +
 HDR toning, match/replace/equalize/auto/variations, apply image/
-calculations, probes 12/12; 393 image tools).
+calculations, probes 12/12),
+36 retouching & repair verification (spot healing proximity/texture/
+content-aware scoring, healing diffusion + aligned source, patch
+transparent/adaptation, content-aware move/fill candidates, clone
+stamp transform/sample modes/overlay, red eye, blur/sharpen/smudge,
+dodge/burn protect-tones, sponge vibrance, dust/despeckle/reduce
+noise, sampling/output targets, probes 12/12),
+37 history, undo & snapshots verification (state list + clamped
+click-to-revert jump, undo/redo toggle vs step backward/forward,
+states cap eviction, non-linear branch, visibility-undoable,
+snapshot kinds/rename/delete/restore, auto-first + snapshot-on-save,
+new document/duplicate state, history + art-history brush source,
+purge reclaim estimate, edit log session/detailed, persistence +
+legacy normalisation, probes 12/12; 403 image tools).
 All `image.*` tRPC procedures auto-expose as MCP tools; verified by
 `scripts/image-smoke.ts` + unit tests.
 

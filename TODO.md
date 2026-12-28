@@ -198,6 +198,8 @@ order.
 - [ ] **21** Video 29 (25–28 merged: 289/185, privacy/performance/hard-limits/server-pipeline)
 - [ ] **22** Image 28 (27 merged, §42 interactive surfaces,
       351 image tools; compound boxes 0/616 by convention)
+- [ ] **22** Image 38 (37 built stacked, §52 history/undo/snapshots,
+      403 image tools; compound boxes 0/736 by convention)
 - [ ] **23** VS Code next9 (next7+next8 built stacked: 272/379,
       colour keys + commands batch 2)
 - [ ] **24** Sheet 12 (slice 11 built: 112/742, Home formatting)
@@ -233,6 +235,9 @@ merge.
 - [ ] **33** Image 0/652 — compound boxes unchecked by convention,
       slices 1–30 built; deepen partials (live glyph shaping,
       presence transport, learned matting), flip compound clauses
+- [ ] **33** Image 0/736 — compound boxes unchecked by convention,
+      slices 1–37 built; deepen partials (live glyph shaping,
+      presence transport, learned matting, blend-if wiring), flip clauses
 - [ ] **34** 3D Model 0/715 — same convention, slices 1–31 built/merged;
       curve/volume nodes, simulation/repeat zones, image scopes
 - [ ] **35** Document 162/627 merged (192/599 on stack) — §8
