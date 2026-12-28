@@ -11,7 +11,5 @@
     "core:window:allow-outer-position",
     "core:window:allow-outer-size"
   ],
-  "windows": [
-    "main"
-  ]
+  "windows": ["main"]
 }

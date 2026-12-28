@@ -55,8 +55,8 @@ import {
   staleTips,
   wipDecision,
 } from './branch-hygiene-classify';
-import { buildStackGraph, retargetPlan } from './pr-stack';
 import { restPrToPr, withRateLimitBackoff } from './landing-automation';
+import { buildStackGraph, retargetPlan } from './pr-stack';
 
 const root = path.resolve(import.meta.dir, '..');
 const args = process.argv.slice(2);

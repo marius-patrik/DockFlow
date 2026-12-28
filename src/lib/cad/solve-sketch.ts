@@ -543,7 +543,7 @@ export interface CadDragTarget {
   y: number;
 }
 
-const MAX_SOLVE_PARAMS = 400;
+const MaxSolveParams = 400;
 
 export function solveSketch(
   entities: CadSketchEntity[],
@@ -556,7 +556,7 @@ export function solveSketch(
     .filter(isDimension)
     .map((c) => ({ id: c.id, value: measureDimension(entities, c) }));
 
-  if (layout.count === 0 || layout.count > MAX_SOLVE_PARAMS) {
+  if (layout.count === 0 || layout.count > MaxSolveParams) {
     return {
       entities,
       status: 'under-constrained',

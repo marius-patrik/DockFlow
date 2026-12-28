@@ -413,9 +413,7 @@ export async function renderCadScene(
   type ScreenPoint = { x: number; y: number; depth: number };
   interface ScreenTri {
     points: [ScreenPoint, ScreenPoint, ScreenPoint];
-    points: [
-      { x: number; y: number; depth: number },
-    ];
+    points: [{ x: number; y: number; depth: number }];
     colour: Vec3;
     alpha: number;
     uv?: Array<[number | undefined, number]> | undefined;
@@ -668,8 +666,8 @@ export async function renderCadScene(
       rgba[pixel * 4 + 1] = (rgba[pixel * 4 + 1] ?? 0) * factor;
       rgba[pixel * 4 + 2] = (rgba[pixel * 4 + 2] ?? 0) * factor;
       num(shadow, pixel) > 0 &&
-      num(depthBuffer, pixel) === Infinity &&
-      num(rgba, pixel * 4 + 3) > 0
+        num(depthBuffer, pixel) === Infinity &&
+        num(rgba, pixel * 4 + 3) > 0;
       const factor = 1 - num(shadow, pixel);
       rgba[pixel * 4] = num(rgba, pixel * 4) * factor;
       rgba[pixel * 4 + 1] = num(rgba, pixel * 4 + 1) * factor;
