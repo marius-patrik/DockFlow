@@ -120,7 +120,7 @@ describe('sheet themes', () => {
     expect(sheetOf(next).tabColor).toBe(facet.colors.accent1);
     expect(sheetOf(next).conditionalFormats[0]?.style.bg).toBe(facet.colors.accent4);
     expect((next.styles.shared as { bg: { rgb: string } }).bg.rgb).toBe(facet.colors.accent5);
-    expect(next.cellStyles[0]?.patch.fillColor).toBe(facet.colors.accent1);
+    expect(next.cellStyles[0]?.patch?.fillColor).toBe(facet.colors.accent1);
     expect(next.tableStyles[0]?.headerFill).toBe(facet.colors.accent1);
     // Original workbook unchanged (pure).
     expect(workbook().theme.name).toBe('Office');

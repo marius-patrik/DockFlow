@@ -9,6 +9,21 @@ import { applySheetStyleToExcelCell } from './apply-sheet-style-to-excel-cell';
 import { cellRangeRef } from './cell-range-ref';
 import { injectCellStylesIntoXlsx } from './inject-cell-styles-into-xlsx';
 
+type TableStyleTheme = NonNullable<ExcelJS.TableStyleProperties['theme']>;
+
+/** Sheet table styleId (`light|medium|dark-<n>`) -> Excel built-in
+ * table style name, clamped to the styles Excel actually defines
+ * (Light 1-21, Medium 1-28, Dark 1-11). */
+function tableStyleTheme(styleId: string): TableStyleTheme {
+  const match = /^(light|medium|dark)-(\d+)$/.exec(styleId);
+  if (!match) return 'TableStyleMedium2';
+  const limits = { light: 21, medium: 28, dark: 11 } as const;
+  const family = match[1] as keyof typeof limits;
+  const index = Math.min(Math.max(Number(match[2]), 1), limits[family]);
+  const name = family === 'light' ? 'Light' : family === 'dark' ? 'Dark' : 'Medium';
+  return `TableStyle${name}${index}` as TableStyleTheme;
+}
+
 export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
   const computed = withComputedValues(workbook);
   const wb = new ExcelJS.Workbook();
@@ -49,16 +64,13 @@ export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
           }),
         );
       }
-      const themeMatch = /^(light|medium|dark)-(\d+)$/.exec(table.styleId);
       ws.addTable({
         name: table.name,
         ref: `${columnLetters(table.range.startColumn)}${table.range.startRow + 1}`,
         headerRow: table.headerRow,
         totalsRow: table.totalRow,
         style: {
-          theme: themeMatch
-            ? `TableStyle${themeMatch[1] === 'light' ? 'Light' : themeMatch[1] === 'dark' ? 'Dark' : 'Medium'}${themeMatch[2]}`
-            : 'TableStyleMedium2',
+          theme: tableStyleTheme(table.styleId),
           showRowStripes: table.options.bandedRows,
           showColumnStripes: table.options.bandedColumns,
           showFirstColumn: table.options.firstColumn,
