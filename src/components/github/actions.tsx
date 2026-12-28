@@ -293,7 +293,7 @@ export function ActionsTab({
                       </span>
                     </span>
                     <Badge variant="outline">
-                      {actionsStatusLabel(t, item.conclusion ?? item.status)}
+                      {actionsStatusLabel(t, item.conclusion ?? item.status ?? '')}
                     </Badge>
                     <ChevronDown
                       className={`size-4 shrink-0 text-muted-foreground transition-transform ${runId === item.id ? 'rotate-180' : ''}`}
