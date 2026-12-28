@@ -426,7 +426,7 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     'oklch(0.985 0 0)',
     'oklch(0.145 0 0)',
   ),
-  color('Shell', 'sidebar-primary', 'Sidebar primary', 'oklch(0.985 0 0)', 'oklch(0.205 0 0)'),
+  color('Shell', 'sidebar-primary', 'Sidebar primary', 'oklch(0.205 0 0)', 'oklch(0.205 0 0)'),
   color(
     'Shell',
     'sidebar-primary-foreground',
