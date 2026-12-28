@@ -24,19 +24,20 @@ import { CollaborationSection } from '@/components/cad/CollaborationSection';
 import { CustomisationSection } from '@/components/cad/CustomisationSection';
 import { DocumentsSection } from '@/components/cad/DocumentsSection';
 import { DrawingSection } from '@/components/cad/DrawingSection';
+import { DressUpSection } from '@/components/cad/DressUpSection';
 import { ElectronicsSection } from '@/components/cad/ElectronicsSection';
 import { ExportSection } from '@/components/cad/ExportSection';
 import { GenerativeSection } from '@/components/cad/GenerativeSection';
 import { HistorySection } from '@/components/cad/HistorySection';
-import { DressUpSection } from '@/components/cad/DressUpSection';
-import { PatternSection } from '@/components/cad/PatternSection';
 import { HoleThreadSection } from '@/components/cad/HoleThreadSection';
 import { ImportSection } from '@/components/cad/ImportSection';
 import { MaterialsSection } from '@/components/cad/MaterialsSection';
+import { PatternSection } from '@/components/cad/PatternSection';
 import { RenderSection } from '@/components/cad/RenderSection';
 import { SheetMetalSection } from '@/components/cad/SheetMetalSection';
 import { SimulationSection } from '@/components/cad/SimulationSection';
 import { SketchSection } from '@/components/cad/SketchSection';
+import { SurfaceSection } from '@/components/cad/SurfaceSection';
 import { VerificationSection } from '@/components/cad/VerificationSection';
 import { VersionsSection } from '@/components/cad/VersionsSection';
 import { ViewportSection } from '@/components/cad/ViewportSection';
@@ -2345,6 +2346,7 @@ export function CadPanel() {
         <HoleThreadSection design={design} onChange={applyDesign} />
         <DressUpSection design={design} onChange={applyDesign} />
         <PatternSection design={design} onChange={applyDesign} />
+        <SurfaceSection design={design} onChange={applyDesign} />
         <ViewportSection
           design={design}
           result={result}
