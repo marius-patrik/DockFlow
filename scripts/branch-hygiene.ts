@@ -458,13 +458,19 @@ async function main() {
   if (!remoteOnly) writeFileSync(lockPath, String(process.pid));
   try {
     if (!args.includes('--no-fetch')) {
-      const fetch = await run([
+      const fetchArgs = [
         'git',
         'fetch',
         '--prune',
         'origin',
         '+refs/heads/*:refs/remotes/origin/*',
-      ]);
+      ];
+      let fetch = await run(fetchArgs);
+      if (fetch.code !== 0) {
+        // Ref-lock race with a parallel fetch: retry once.
+        await Bun.sleep(5000);
+        fetch = await run(fetchArgs);
+      }
       if (fetch.code !== 0) throw new Error(`fetch failed: ${fetch.out.trim()}`);
     }
     const prs = await openPrs();
