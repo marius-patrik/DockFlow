@@ -225,12 +225,15 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   `TruncatedText` measures clipping and tooltips full text only when
   clipped, adopted on tab labels + MRU rows; prose hyphenates via
   `src/text-flow.css`.)
-- [ ] **P1** Code/mono typography: ligature setting, editor font picker
+- [x] **P1** Code/mono typography: ligature setting, editor font picker
   with preview, terminal font follows editor unless overridden.
-  (Ligatures live: `editor.fontLigatures`; terminal now follows
+  (Ligatures live: `editor.fontLigatures`; terminal follows
   `editor.fontFamily` unless `terminal.fontFamily` overrides —
-  `resolveTerminalFont`, unit-tested. Editor font picker with preview
-  remains: the setting is a plain text field today.)
+  `resolveTerminalFont`, unit-tested. `font` setting type renders a
+  picker for both fields: theme default, curated mono stacks each
+  shown in its own font, custom stack, live preview line with
+  ligature pairs and confusable glyphs — `src/lib/font-picker/`,
+  unit tests `font-picker.test.ts`, EN/CS/SK copy.)
 - [ ] **P1** Heading hierarchy consistent in Document/Chat/Settings;
   measure (line length) capped for prose surfaces. (Chat markdown
   headings use one scale and now opt into the 72ch `data-prose`

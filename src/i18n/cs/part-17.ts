@@ -559,4 +559,10 @@ export default {
     strengthStrong: 'Silné',
     atLeastCharacters: 'Alespoň {{count}} znaků',
   },
+  fontPicker: {
+    themeDefault: 'Výchozí podle motivu',
+    custom: 'Vlastní řada…',
+    customLabel: 'Vlastní řada písem',
+    customPlaceholder: "'Moje Mono', monospace",
+  },
 };

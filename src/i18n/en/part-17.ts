@@ -393,4 +393,10 @@ export default {
     strengthStrong: 'Strong',
     atLeastCharacters: 'At least {{count}} characters',
   },
+  fontPicker: {
+    themeDefault: 'Theme default',
+    custom: 'Custom stack…',
+    customLabel: 'Custom font stack',
+    customPlaceholder: "'My Mono', monospace",
+  },
 };

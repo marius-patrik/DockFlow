@@ -1863,8 +1863,8 @@ sections:
             value: "120"
       - key: editor.fontFamily
         label: Editor font family
-        description: Font stack for code editors. Empty uses the theme monospace font.
-        type: text
+        description: Font for code editors. Theme default uses the theme monospace font.
+        type: font
         default: ""
       - key: editor.fontLigatures
         label: Font ligatures
@@ -2589,8 +2589,8 @@ sections:
         placeholder: /bin/bash
       - key: terminal.fontFamily
         label: Terminal font family
-        description: Font stack for the terminal. Empty uses the theme monospace font.
-        type: text
+        description: Font for the terminal. Theme default follows the editor font.
+        type: font
         default: ""
       - key: terminal.copyOnSelection
         label: Terminal copy on selection

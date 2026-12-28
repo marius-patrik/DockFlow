@@ -18,6 +18,7 @@ export type SettingFieldType =
   | 'multiselect'
   | 'slider'
   | 'color'
+  | 'font'
   | 'date'
   | 'password';
 
