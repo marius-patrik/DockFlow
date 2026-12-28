@@ -66,6 +66,8 @@ describe('merge-artefacts', () => {
   test('invalid JSON (fused merge missing comma) is a finding', () => {
     const findings = scanJson('profiles/macos/color.json', '{\n  "a": "1"\n  "b": "2"\n}');
     expect(findings.map((f) => f.rule)).toEqual(['invalid-json']);
+  });
+});
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -76,16 +78,13 @@ import {
   scanMergeArtefacts,
   WHATS_NEW_PATH,
 } from '../../scripts/merge-artefacts';
-
 // Built by repetition so this file itself carries no marker lines.
 const OPEN = '<'.repeat(7);
 const BASE = '|'.repeat(7);
 const SEP = '='.repeat(7);
 const CLOSE = '>'.repeat(7);
-
 describe('findConflictMarkers', () => {
   test('flags every marker kind with its line', () => {
-    const text = [
       'ok',
       `${OPEN} HEAD`,
       'ours',
@@ -94,14 +93,9 @@ describe('findConflictMarkers', () => {
       SEP,
       'theirs',
       `${CLOSE} branch`,
-    ].join('\n');
     const findings = findConflictMarkers('a.ts', text);
     expect(findings.map((f) => f.line)).toEqual([2, 4, 6, 8]);
-    expect(findings.every((f) => f.rule === 'conflict-marker')).toBe(true);
-  });
-
   test('ignores indented, inline, and wrong-length markers', () => {
-    const text = [
       `  ${OPEN} indented example`,
       `text ${OPEN} inline`,
       '<'.repeat(6),
@@ -109,16 +103,10 @@ describe('findConflictMarkers', () => {
       '='.repeat(6),
       '='.repeat(8),
       `${SEP} not alone`,
-    ].join('\n');
     expect(findConflictMarkers('a.md', text)).toEqual([]);
-  });
-});
-
 describe('checkJsonText', () => {
   test('accepts valid nested JSON', () => {
     expect(checkJsonText('a.json', '{"a":[1,{"b":"x\\"y"},null,true],"c":-1.5e3}')).toEqual([]);
-  });
-
   test('flags duplicate keys at top level, nested, and in arrays', () => {
     const findings = checkJsonText('a.json', '{"a":1,"a":2,"b":{"c":1,"c":2},"d":[{"e":1,"e":2}]}');
     expect(findings.map((f) => f.rule)).toEqual([
@@ -129,90 +117,58 @@ describe('checkJsonText', () => {
     expect(findings[0].detail).toContain('"a" at $');
     expect(findings[1].detail).toContain('$.b');
     expect(findings[2].detail).toContain('$.d[0]');
-  });
-
   test('duplicate detection sees through unicode escapes', () => {
     const findings = checkJsonText('a.json', '{"a":1,"\\u0061":2}');
     expect(findings).toHaveLength(1);
     expect(findings[0].rule).toBe('duplicate-json-key');
-  });
-
   test('flags invalid JSON and trailing content', () => {
     expect(checkJsonText('a.json', '{"a":1,}')[0].rule).toBe('invalid-json');
     expect(checkJsonText('a.json', '{"a":1} {"b":2}')[0].detail).toContain('trailing');
     expect(checkJsonText('a.json', '')[0].rule).toBe('invalid-json');
     expect(checkJsonText('a.json', "{'a':1}")[0].rule).toBe('invalid-json');
-  });
-
   test('reports duplicates found before a later syntax error', () => {
     const rules = checkJsonText('a.json', '{"a":1,"a":2,').map((f) => f.rule);
     expect(rules).toEqual(['duplicate-json-key', 'invalid-json']);
-  });
-});
-
 const entry = (extra = '', title = 'Something') =>
   `  {\n    date: '2026-12-28',\n    title: '${title}',\n    surface: 'Image',${extra}\n  },`;
 const whatsNew = (body: string) => `export const WHATS_NEW: WhatsNewEntry[] = [\n${body}\n];\n`;
-
 describe('checkWhatsNewText', () => {
   test('accepts well-formed entries, with and without target', () => {
     const text = whatsNew(
       `${entry()}\n${entry("\n    target: { kind: 'panel', panelId: 'editor' },", 'Something else')}`,
-    );
     expect(checkWhatsNewText(WHATS_NEW_PATH, text)).toEqual([]);
-  });
-
   test('flags a fused entry: orphan title, duplicate surface', () => {
     // The exact shape a union merge left on dev (fixed in this change):
     // second entry's date/title keys lost, its title orphaned.
     const fused = [
-      '  {',
       "    date: '2026-12-28',",
       "    title: 'Image gains adjustments',",
-      "    surface: 'Image',",
       "      'Pull requests now merge only when up to date',",
       "    surface: 'Repository',",
-      '  },',
-    ].join('\n');
     const findings = checkWhatsNewText(WHATS_NEW_PATH, whatsNew(fused));
     const details = findings.map((f) => f.detail).join('\n');
     expect(details).toContain('orphan string');
     expect(details).toContain("duplicate 'surface'");
     expect(findings.every((f) => f.rule === 'whats-new-fused-entry')).toBe(true);
-  });
-
   test('flags missing, unknown, empty, and bad-date fields', () => {
     const body = [
-      '  {',
       "    date: '28-12-2026',",
       "    title: '',",
       "    bogus: 'x',",
-      '  },',
-    ].join('\n');
     const rules = checkWhatsNewText(WHATS_NEW_PATH, whatsNew(body)).map((f) => f.rule);
     expect(rules).toContain('whats-new-bad-date');
     expect(rules).toContain('whats-new-empty-field');
     expect(rules).toContain('whats-new-unknown-key');
     expect(rules).toContain('whats-new-fused-entry'); // missing surface
-  });
-
   test('flags an entry duplicated verbatim by a union merge', () => {
     const findings = checkWhatsNewText(WHATS_NEW_PATH, whatsNew(`${entry()}\n${entry()}`));
     expect(findings.map((f) => f.rule)).toEqual(['whats-new-duplicate-entry']);
-  });
-
   test('flags a file with no WHATS_NEW array', () => {
     expect(checkWhatsNewText(WHATS_NEW_PATH, 'export const X = [];')[0].rule).toBe(
       'whats-new-missing',
-    );
-  });
-
   test('the shipped whats-new.ts is clean (fused-entry regression)', () => {
     const text = readFileSync(path.join(import.meta.dir, '..', '..', WHATS_NEW_PATH), 'utf8');
     expect(checkWhatsNewText(WHATS_NEW_PATH, text)).toEqual([]);
-  });
-});
-
 describe('scanMergeArtefacts', () => {
   test('scans a tree: markers, JSON, whats-new; skips binary', () => {
     const root = mkdtempSync(path.join(tmpdir(), 'merge-artefacts-'));
@@ -224,7 +180,6 @@ describe('scanMergeArtefacts', () => {
     writeFileSync(
       path.join(root, WHATS_NEW_PATH),
       whatsNew(entry().replace("surface: 'Image',", "surface: 'Image',\n    surface: 'Video',")),
-    );
     const findings = scanMergeArtefacts(root, [
       'clean.ts',
       'bad.ts',

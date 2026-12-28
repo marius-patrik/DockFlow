@@ -140,11 +140,11 @@ const server = Bun.serve<SocketData>({
 
     if (url.pathname.startsWith('/api/auth')) {
       const capped = await capRequestBody(request, 2 * 1024 * 1024);
-      return capped instanceof Response ? capped : getAuth().handler(capped);
+      return capped instanceof Response ? capped : auth.handler(capped);
     }
 
     if (url.pathname === '/api/lsp/ws') {
-      const session = await getAuth().api.getSession({ headers: request.headers });
+      const session = await auth.api.getSession({ headers: request.headers });
       if (!session) return new Response('Sign in required', { status: 401 });
       if (!(await hasHostAccess(session.user.id))) {
         return new Response('Host access required', { status: 403 });
@@ -164,7 +164,7 @@ const server = Bun.serve<SocketData>({
     }
 
     if (url.pathname === '/api/terminal' || url.pathname === '/api/watch') {
-      const session = await getAuth().api.getSession({ headers: request.headers });
+      const session = await auth.api.getSession({ headers: request.headers });
       if (!session) {
         return new Response('Sign in required', { status: 401 });
       }
@@ -215,7 +215,7 @@ const server = Bun.serve<SocketData>({
 
     // Chat (LiteLLM gateway) — AI SDK UI message stream, session required.
     if (url.pathname === '/api/chat' && request.method === 'POST') {
-      const session = await getAuth().api.getSession({ headers: request.headers });
+      const session = await auth.api.getSession({ headers: request.headers });
       if (!session) {
         return Response.json({ error: 'unauthorized' }, { status: 401 });
       }
@@ -228,7 +228,7 @@ const server = Bun.serve<SocketData>({
     // ACP agent events (SSE), session required; 404 for unknown sessions
     // and sessions owned by another user.
     if (url.pathname === '/api/acp/events' && request.method === 'GET') {
-      const session = await getAuth().api.getSession({ headers: request.headers });
+      const session = await auth.api.getSession({ headers: request.headers });
       if (!session) {
         return Response.json({ error: 'unauthorized' }, { status: 401 });
       }
@@ -238,7 +238,7 @@ const server = Bun.serve<SocketData>({
     }
 
     if (url.pathname.startsWith('/api/browser/')) {
-      const session = await getAuth().api.getSession({ headers: request.headers });
+      const session = await auth.api.getSession({ headers: request.headers });
       // 64 MB upstream body, base64-encoded, plus JSON envelope.
       const capped = await capRequestBody(request, 96 * 1024 * 1024);
       if (capped instanceof Response) return capped;
@@ -301,7 +301,7 @@ const server = Bun.serve<SocketData>({
         req: capped,
         router: appRouter,
         createContext: async ({ req }) => ({
-          session: await getAuth().api.getSession({ headers: req.headers }),
+          session: await auth.api.getSession({ headers: req.headers }),
           headers: req.headers,
         }),
       });
@@ -469,3 +469,21 @@ const server = Bun.serve<SocketData>({
 console.log(
   `Dockflow listening on http://${serverConfig.host}:${server.port} (public ${serverConfig.publicUrl}, sign-up ${serverConfig.signupMode})`,
 );
+import { getAuth } from './auth';
+const port = Number(process.env.API_PORT ?? 3001);
+// Fail fast at startup when DATABASE_URL is unconfigured; auth itself is
+// lazy so importing the router (CI smokes, no .env) never throws.
+getAuth();
+  // Localhost by default; HOST=0.0.0.0 exposes a standalone server
+  // release on the network (docs/plans/release-assets.md).
+  hostname: process.env.HOST ?? '127.0.0.1',
+  port,
+      return capped instanceof Response ? capped : getAuth().handler(capped);
+      const session = await getAuth().api.getSession({ headers: request.headers });
+      const session = await getAuth().api.getSession({ headers: request.headers });
+      const session = await getAuth().api.getSession({ headers: request.headers });
+      const session = await getAuth().api.getSession({ headers: request.headers });
+      const session = await getAuth().api.getSession({ headers: request.headers });
+          session: await getAuth().api.getSession({ headers: req.headers }),
+    const webClient = serveWebClient(request, ROOT);
+console.log(`Dockflow API (tRPC + terminal/watch WS) listening on http://127.0.0.1:${server.port}`);

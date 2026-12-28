@@ -712,3 +712,5 @@ export const sheetRouter = t.router({
  * descriptively, workbook/conversion/template/file procedure groups in
  * original order composed by sheet-router.ts).
 export { sheetRouter } from './sheet/sheet-router';
+import { sheetCellStyleProcedures } from './sheet-cell-style-procedures';
+  ...sheetCellStyleProcedures,
