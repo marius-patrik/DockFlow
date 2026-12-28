@@ -808,7 +808,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [x] **P0** Signed-out/connect states with exact next step; rate-limit
   and offline states honest. (Checklist J: offline/rate-limited/error
   banner over the GitHub browser from connectivity + quota + query
-  errors; signed-out/connect flow already shipped.)
+  errors; signed-out/connect flow already shipped. Quota slice:
+  banner names exhausted core/search/GraphQL quotas + reset time
+  via `githubQuotaNotice`; search/GraphQL exhaustion classifies
+  rate-limited too.)
 - [ ] **P1** Issue/PR triage keyboard flow, filters saved, notifications
   inbox, create issue/PR from context.
 - [x] **P2** Actions runs viewer with log search. (Runs/jobs/steps

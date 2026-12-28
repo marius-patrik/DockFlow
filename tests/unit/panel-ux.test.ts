@@ -3,6 +3,7 @@ import { classifyGitHubState } from '../../src/lib/panel-ux/classify-github-stat
 import { countdownSeconds } from '../../src/lib/panel-ux/countdown-seconds';
 import { diagramSnapGuides } from '../../src/lib/panel-ux/diagram-snap-guides';
 import { filterTabsByQuery } from '../../src/lib/panel-ux/filter-tabs-by-query';
+import { githubQuotaNotice } from '../../src/lib/panel-ux/github-quota-notice';
 import { nextDiagramSelection } from '../../src/lib/panel-ux/next-diagram-selection';
 import { tabHoverPreview } from '../../src/lib/panel-ux/tab-hover-preview';
 import { terminalFindMatches } from '../../src/lib/panel-ux/terminal-find-matches';
@@ -42,6 +43,21 @@ describe('panel UX helpers (§20)', () => {
     );
     expect(classifyGitHubState({ online: true, errorMessage: 'Failed to fetch' })).toBe('offline');
     expect(classifyGitHubState({ online: true, coreRemaining: 42 })).toBe('ok');
+  });
+
+  test('GitHub quota notice names exhausted quotas and the last reset', () => {
+    const notice = githubQuotaNotice({
+      core: { limit: 5000, remaining: 120, resetAt: '2026-12-28T23:00:00.000Z' },
+      search: { limit: 30, remaining: 0, resetAt: '2026-12-28T22:45:00.000Z' },
+      graphql: { limit: 5000, remaining: 0, resetAt: '2026-12-28T23:30:00.000Z' },
+    });
+    expect(notice.exhausted).toEqual(['search', 'graphql']);
+    expect(notice.resetsAt).toBe('2026-12-28T23:30:00.000Z');
+    expect(githubQuotaNotice({ core: { limit: 0, remaining: 0, resetAt: '' } })).toEqual({
+      exhausted: [],
+      resetsAt: null,
+    });
+    expect(githubQuotaNotice(undefined)).toEqual({ exhausted: [], resetsAt: null });
   });
 
   test('terminal find reports every match position', () => {

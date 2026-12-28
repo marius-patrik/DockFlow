@@ -55,6 +55,7 @@ import {
 import { useKeyCommand } from '@/lib/keybindings';
 import { openPanel } from '@/lib/layout';
 import { classifyGitHubState } from '@/lib/panel-ux/classify-github-state';
+import { githubQuotaNotice } from '@/lib/panel-ux/github-quota-notice';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
@@ -130,6 +131,7 @@ export function useGitHubBrowser({
       window.removeEventListener('offline', update);
     };
   }, []);
+  const quotaNotice = githubQuotaNotice(rateLimit.data);
   const connectionState = classifyGitHubState({
     online,
     errorMessage:
@@ -138,7 +140,7 @@ export function useGitHubBrowser({
       unread.error?.message ??
       rateLimit.error?.message ??
       null,
-    coreRemaining: rateLimit.data?.core.remaining ?? null,
+    coreRemaining: quotaNotice.exhausted.length > 0 ? 0 : (rateLimit.data?.core.remaining ?? null),
   });
 
   const disconnect = useMutation(
@@ -565,6 +567,7 @@ export function useGitHubBrowser({
     unread,
     unreadCount,
     connectionState,
+    quotaNotice,
     navigate,
     goHistory,
     interceptLinks,
