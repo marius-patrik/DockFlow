@@ -124,7 +124,9 @@ checked — that is the flip condition for these boxes, TODO row 35).
   suggestions, keyboard-shortcut of the day (opt-out).
   (Returning-user launchpad line: account name/avatar, morning/
   afternoon/evening greeting, one bound shortcut per calendar day,
-  Hide opt-out persisted locally; EN/CS/SK copy; pure logic in
+  Hide writes `workbench.personalisedStart.enabled` so Preferences
+  re-enables it (legacy localStorage Hide migrates into the
+  setting); EN/CS/SK copy; pure logic in
   `src/lib/personalised-start/`, unit-tested.)
 - [x] **P2** Onboarding analytics-free self-check: "you've used 6 of 11
   apps" discovery nudges, local only. (Counted on-device from the

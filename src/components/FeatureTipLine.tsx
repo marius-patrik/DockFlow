@@ -14,7 +14,9 @@ import { bindingLabel, listCommands, runCommandById } from '@/lib/keybindings';
 import { openPanel, PANEL_IDS, type PanelId, panelTitle } from '@/lib/layout';
 import { appDiscovery } from '@/lib/personalised-start/app-discovery';
 import { greetingPeriod } from '@/lib/personalised-start/greeting-period';
+import { personalisedStartVisible } from '@/lib/personalised-start/personalised-start-visible';
 import { shortcutOfTheDay } from '@/lib/personalised-start/shortcut-of-the-day';
+import { updateSettingsValues, useSetting } from '@/lib/settings';
 import { useAppStore } from '@/store/app-store';
 
 const STORAGE_KEY = 'dockflow-feature-tips-v1';
@@ -55,7 +57,14 @@ export function FeatureTipLine({ onOpenPalette }: { onOpenPalette: () => void })
   const { t } = useTranslation();
   const [today] = useState(() => localDay(new Date()));
   const [state, setState] = useState(loadState);
-  const [personalisedHidden, setPersonalisedHidden] = useState(loadPersonalisedHidden);
+  const [legacyHidden, setLegacyHidden] = useState(loadPersonalisedHidden);
+  const personalisedSetting = useSetting('workbench.personalisedStart.enabled');
+  const personalisedHidden = !personalisedStartVisible(
+    // An untouched default (true) must not override a legacy Hide
+    // before migration below runs; only an explicit value counts.
+    legacyHidden && personalisedSetting === true ? undefined : personalisedSetting,
+    legacyHidden,
+  );
   const tip = pickFeatureTip(state, today);
   const { data: session } = useSession();
   const panelMru = useAppStore((store) => store.panelMru);
@@ -83,13 +92,21 @@ export function FeatureTipLine({ onOpenPalette }: { onOpenPalette: () => void })
     if (tip) setState((current) => markFeatureTipShown(current, tip.id, today));
   }, [tip, today]);
 
-  const hidePersonalised = () => {
-    setPersonalisedHidden(true);
+  // Migrate a legacy Hide into the setting once, so Preferences is
+  // the single reversible switch from then on.
+  useEffect(() => {
+    if (!legacyHidden) return;
+    updateSettingsValues({ 'workbench.personalisedStart.enabled': false });
+    setLegacyHidden(false);
     try {
-      localStorage.setItem(PERSONALISED_KEY, 'hidden');
+      localStorage.removeItem(PERSONALISED_KEY);
     } catch {
-      // Storage unavailable: hidden for this session.
+      // Storage unavailable: the setting still carries the choice.
     }
+  }, [legacyHidden]);
+
+  const hidePersonalised = () => {
+    updateSettingsValues({ 'workbench.personalisedStart.enabled': false });
   };
 
   const tryIt = () => {

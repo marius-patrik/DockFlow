@@ -1000,6 +1000,11 @@ sections:
         description: Show the first-run welcome extras (profile picker and setup checklist) on the empty workspace.
         type: boolean
         default: true
+      - key: workbench.personalisedStart.enabled
+        label: Personalised start
+        description: Show the greeting, shortcut of the day and app-discovery line on the empty workspace. Hide on the line turns this off; turn it back on here any time.
+        type: boolean
+        default: true
       - key: telemetry.telemetryLevel
         label: Telemetry level
         description: "How much usage telemetry may be sent: off, error, crash, or all. Dockflow sends no telemetry at any level yet; the level is the contract a future sender reads."
