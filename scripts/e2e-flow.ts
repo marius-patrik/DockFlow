@@ -107,9 +107,12 @@ try {
       break;
     }
   }
-  console.log(
-    `e2e diagnostic sign-in-buttons: count=${await signInButtons.count().catch(() => -1)} body=${(await bodyText()).replace(/\s+/g, ' ').slice(0, 300)}`,
-  );
+  // Diagnostics ride on FAIL lines only when sign-in actually fails:
+  // verify surfaces every ^FAIL line, so unconditional diagnostics made
+  // a green run look red. Buffer them; flush below on failure.
+  const authDiagnostics: string[] = [
+    `sign-in-buttons: count=${await signInButtons.count().catch(() => -1)} body=${(await bodyText()).replace(/\s+/g, ' ').slice(0, 300)}`,
+  ];
   if ((await signInButtons.count().catch(() => 0)) > 0) {
     // Click can be lost while the dev server recompiles (HMR churn);
     // retry until the lazy auth dialog mounts.
@@ -135,7 +138,7 @@ try {
         return `email=${email?.value ?? 'missing'} passwordLength=${password?.value.length ?? -1} submit=${submit ? `${submit.textContent?.trim()}/disabled=${submit.disabled}` : 'missing'}`;
       })
       .catch(() => 'evaluate failed');
-    console.log(`e2e diagnostic auth-filled: ${filled}`);
+    authDiagnostics.push(`auth-filled: ${filled}`);
     await page.locator('#auth-password').press('Enter');
     await page
       .locator('#auth-email')
@@ -146,8 +149,8 @@ try {
       .first()
       .innerText()
       .catch(() => '');
-    console.log(
-      `e2e diagnostic auth-after-submit: responses=[${authResponses.join(' | ')}] dialog=[${dialogText.replace(/\s+/g, ' ').slice(0, 300)}]`,
+    authDiagnostics.push(
+      `auth-after-submit: responses=[${authResponses.join(' | ')}] dialog=[${dialogText.replace(/\s+/g, ' ').slice(0, 300)}]`,
     );
     if (
       await page
@@ -181,6 +184,7 @@ try {
   }
   const signedInBody = (await bodyText()).replace(/\s+/g, ' ');
   const signedIn = !visibleSignIn && !signedInBody.includes('Sign in to browse files');
+  if (!signedIn) for (const line of authDiagnostics) console.log(`FAIL diagnostic ${line}`);
   check(
     'sign in with test account',
     signedIn,

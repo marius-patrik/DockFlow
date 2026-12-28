@@ -21,6 +21,7 @@ export interface UpdaterPlatform {
 
 export interface UpdaterManifest {
   version: string;
+  notes: string;
   pub_date: string;
   platforms: Record<string, UpdaterPlatform>;
 }
@@ -46,6 +47,7 @@ export function buildUpdaterManifest(input: {
   tag: string;
   pubDate: string;
   signatures: Record<string, string>;
+  notes?: string;
 }): UpdaterManifest | null {
   const platforms: Record<string, UpdaterPlatform> = {};
   for (const [label, { key, suffix }] of Object.entries(PLATFORMS)) {
@@ -55,7 +57,13 @@ export function buildUpdaterManifest(input: {
     platforms[key] = { signature, url: `${RELEASE_BASE}/${input.tag}/${asset}` };
   }
   if (Object.keys(platforms).length === 0) return null;
-  return { version: input.version, pub_date: input.pubDate, platforms };
+  return {
+    version: input.version,
+    notes:
+      input.notes?.trim() || `Dockflow ${input.tag} — see the GitHub release for the changelog.`,
+    pub_date: input.pubDate,
+    platforms,
+  };
 }
 
 if (import.meta.main) {

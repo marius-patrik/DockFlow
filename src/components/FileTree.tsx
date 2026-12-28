@@ -19,8 +19,12 @@ import {
   useFileClipboard,
   writeClipboardText,
 } from '@/lib/clipboard';
+import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { FileTypeIcon } from '@/lib/file-icons';
+import { canDropFileEntry } from '@/lib/file-tree/can-drop-file-entry';
+import { toggleFileSelection } from '@/lib/file-tree/toggle-file-selection';
+import { validateFileEntryName } from '@/lib/file-tree/validate-file-entry-name';
 import { isMusicAudioPath } from '@/lib/music-shell';
 import { createIntentPrefetch } from '@/lib/perf/create-intent-prefetch';
 import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
@@ -101,6 +105,7 @@ export function FileTree({
   const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [focusedEntry, setFocusedEntry] = useState<FileEntry | null>(null);
+  const [selectedPaths, setSelectedPaths] = useState<ReadonlySet<string>>(new Set());
   const fileClipboard = useFileClipboard();
   const sortOrder = resolveExplorerSortOrder(useSetting('explorer.sortOrder'));
   const confirmDelete = useSetting<boolean>('explorer.confirmDelete') !== false;
@@ -218,8 +223,9 @@ export function FileTree({
     const name = from.split('/').pop() ?? from;
     const to = joinPath(targetDir, name);
     if (to === from) return;
-    if (targetDir === from || targetDir.startsWith(`${from}/`)) {
-      toast.add({ title: 'Cannot move a folder into itself' });
+    const verdict = canDropFileEntry(from, targetDir);
+    if (!verdict.ok) {
+      toast.add({ title: verdict.reason ?? 'Cannot move there' });
       return;
     }
     if (confirmDragAndDrop) {
@@ -237,9 +243,14 @@ export function FileTree({
       event.dataTransfer.effectAllowed = 'move';
     },
     onDragOverFolder: (event, path) => {
-      if (!dragPath || dragPath === path) return;
-      event.preventDefault();
+      if (!dragPath) return;
       event.stopPropagation();
+      if (!canDropFileEntry(dragPath, path).ok) {
+        event.dataTransfer.dropEffect = 'none';
+        setDropTargetPath((current) => (current === path ? null : current));
+        return;
+      }
+      event.preventDefault();
       event.dataTransfer.dropEffect = 'move';
       setDropTargetPath(path);
     },
@@ -304,6 +315,17 @@ export function FileTree({
   const submitDialog = () => {
     if (!dialog) return;
     const value = dialogValue.trim();
+    if (
+      dialog.kind === 'create-file' ||
+      dialog.kind === 'create-folder' ||
+      dialog.kind === 'rename'
+    ) {
+      const nameError = validateFileEntryName(value);
+      if (nameError) {
+        toast.add({ title: 'Invalid name', description: nameError });
+        return;
+      }
+    }
     if (dialog.kind === 'create-file' || dialog.kind === 'create-folder') {
       if (!value) return;
       create.mutate({
@@ -328,7 +350,44 @@ export function FileTree({
   // that entry's actions (registered here, resolved by payload path).
   const entryActions = (entry: FileEntry): ToolbarAction[] => {
     const parentPath = entry.type === 'directory' ? entry.path : parentOf(entry.path);
+    const bulk: ToolbarAction[] =
+      selectedPaths.size > 1 && selectedPaths.has(entry.path)
+        ? [
+            {
+              id: 'file.bulk-copy',
+              label: `Copy ${selectedPaths.size} items`,
+              icon: Copy,
+              onSelect: () => setFileClipboard({ paths: [...selectedPaths], mode: 'copy' }),
+            },
+            {
+              id: 'file.bulk-cut',
+              label: `Cut ${selectedPaths.size} items`,
+              icon: Scissors,
+              onSelect: () => setFileClipboard({ paths: [...selectedPaths], mode: 'cut' }),
+            },
+            {
+              id: 'file.bulk-delete',
+              label: `Delete ${selectedPaths.size} items`,
+              icon: Trash2,
+              destructive: true,
+              onSelect: () => {
+                const paths = [...selectedPaths];
+                void requestConfirm({
+                  title: `Delete ${paths.length} items?`,
+                  description: paths.join(', '),
+                  actionLabel: 'Delete',
+                  destructive: true,
+                }).then((confirmed) => {
+                  if (!confirmed) return;
+                  for (const path of paths) remove.mutate({ path });
+                  setSelectedPaths(new Set());
+                });
+              },
+            },
+          ]
+        : [];
     return [
+      ...bulk,
       ...(entry.type === 'file'
         ? [{ id: 'file.open', label: 'Open', onSelect: () => openFile(entry.path) }]
         : []),
@@ -466,8 +525,15 @@ export function FileTree({
           onMouseLeave={() => intentPrefetch.cancel(`file:${entry.path}`)}
           onFocus={() => prefetchFile(entry)}
           onBlur={() => intentPrefetch.cancel(`file:${entry.path}`)}
-          onClick={() => {
+          aria-pressed={selectedPaths.has(entry.path) || undefined}
+          data-multi-selected={selectedPaths.has(entry.path) || undefined}
+          onClick={(event) => {
             setFocusedEntry(entry);
+            if (event.metaKey || event.ctrlKey) {
+              setSelectedPaths((current) => toggleFileSelection(current, entry.path, true));
+              return;
+            }
+            setSelectedPaths(toggleFileSelection(selectedPaths, entry.path, false));
             openFile(entry.path);
             toggleNested?.();
           }}
@@ -477,6 +543,9 @@ export function FileTree({
             'flex w-full min-w-0 items-center text-left hover:bg-accent',
             (selectedFile === entry.path || revealPath === entry.path) &&
               'bg-accent text-accent-foreground',
+            selectedPaths.size > 1 &&
+              selectedPaths.has(entry.path) &&
+              'outline outline-1 -outline-offset-1 outline-ring',
           )}
           style={{
             paddingLeft: `${depth * workbench.treeIndent + (nested.length > 0 ? 8 : 22)}px`,
@@ -612,7 +681,7 @@ export function FileTree({
         row.scrollIntoView({ block: 'nearest' });
       }}
       onDragOver={(event) => {
-        if (dragPath) event.preventDefault();
+        if (dragPath && canDropFileEntry(dragPath, '').ok) event.preventDefault();
       }}
       onDrop={(event) => {
         const from = event.dataTransfer.getData('application/x-dockflow-file') || dragPath;
