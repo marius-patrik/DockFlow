@@ -280,7 +280,8 @@ export async function renderCadScene(
   for (let i = 0; i + 2 < positions.length; i += 3)
     for (let axis = 0; axis < 3; axis++) {
       min[axis] = Math.min(num(min, axis), num(positions, i + axis));
-      max[axis] = Math.max(num(max, axis), num(positions, i + axis));    }
+      max[axis] = Math.max(num(max, axis), num(positions, i + axis));
+    }
   if (!Number.isFinite(min[0])) {
     min[0] = min[1] = min[2] = -25;
     max[0] = max[1] = max[2] = 25;
@@ -391,15 +392,16 @@ export async function renderCadScene(
       specular * num(environment.keyColor, index) * (1 - metalTint) +
       specular * num(base, index) * metalTint * 2 +
       num(sky, index) * (metalTint > 0.5 ? num(base, index) * 1.6 : 1);
-    return [channel(0), channel(1), channel(2)];  };
+    return [channel(0), channel(1), channel(2)];
+  };
 
-  type ScreenPoint = { x: number; y: number; depth: number };
   interface ScreenTri {
     points: [
       { x: number; y: number; depth: number },
       { x: number; y: number; depth: number },
       { x: number; y: number; depth: number },
-    ];    colour: Vec3;
+    ];
+    colour: Vec3;
     alpha: number;
     uv?: Array<[number | undefined, number]> | undefined;
     texture?: CadRenderTexture | undefined;
@@ -427,7 +429,8 @@ export async function renderCadScene(
     const facing =
       dot(normal, viewDir) >= 0 ? normal : ([-normal[0], -normal[1], -normal[2]] as Vec3);
     triangles.push({
-      points: projected as ScreenTri['points'],      colour: shade(appearance, facing, viewDir),
+      points: projected as ScreenTri['points'],
+      colour: shade(appearance, facing, viewDir),
       alpha: (appearance.opacity ?? 1) * alphaScale * opacityScale,
       uv,
       texture,
@@ -447,7 +450,8 @@ export async function renderCadScene(
     meshTriangles.push([
       vertex(num(indices, i)),
       vertex(num(indices, i + 1)),
-      vertex(num(indices, i + 2)),    ]);
+      vertex(num(indices, i + 2)),
+    ]);
   }
   if (scene.ground.enabled && scene.ground.reflections) {
     for (const tri of meshTriangles) {
@@ -560,7 +564,8 @@ export async function renderCadScene(
       if (projected.some((point) => !point)) continue;
       rasterize(projected as ScreenTri['points'], width, height, (x, y) => {
         shadow[y * width + x] = Math.max(num(shadow, y * width + x), 0.42);
-      });    }
+      });
+    }
   }
 
   // Rasterize with depth test; alpha blends over background/reflection.
@@ -574,14 +579,16 @@ export async function renderCadScene(
   const total = Math.max(1, triangles.length);
   for (let index = 0; index < triangles.length; index++) {
     const tri = triangles[index];
-    if (!tri) continue;    rasterize(tri.points, width, height, (x, y, bary) => {
+    if (!tri) continue;
+    rasterize(tri.points, width, height, (x, y, bary) => {
       const depth =
         tri.points[0].depth * bary[0] +
         tri.points[1].depth * bary[1] +
         tri.points[2].depth * bary[2];
       const pixel = y * width + x;
       if (depth > num(depthBuffer, pixel) + 1e-6 && tri.alpha >= 0.999) return;
-      if (tri.alpha >= 0.999) depthBuffer[pixel] = Math.min(num(depthBuffer, pixel), depth);      let colour = tri.colour;
+      if (tri.alpha >= 0.999) depthBuffer[pixel] = Math.min(num(depthBuffer, pixel), depth);
+      let colour = tri.colour;
       if (tri.texture && tri.uv) {
         const [uv0, uv1, uv2] = tri.uv;
         const u =
@@ -625,7 +632,8 @@ export async function renderCadScene(
       const factor = 1 - num(shadow, pixel);
       rgba[pixel * 4] = num(rgba, pixel * 4) * factor;
       rgba[pixel * 4 + 1] = num(rgba, pixel * 4 + 1) * factor;
-      rgba[pixel * 4 + 2] = num(rgba, pixel * 4 + 2) * factor;    }
+      rgba[pixel * 4 + 2] = num(rgba, pixel * 4 + 2) * factor;
+    }
   }
 
   // Trail lines (animation): bright segments over the render.
@@ -675,7 +683,8 @@ export async function renderCadScene(
           r += num(rgba, offset);
           g += num(rgba, offset + 1);
           b += num(rgba, offset + 2);
-          a += num(rgba, offset + 3);        }
+          a += num(rgba, offset + 3);
+        }
       const count = samples * samples;
       const offset = (y * outWidth + x) * 4;
       const tone = (value: number) => {
@@ -719,7 +728,8 @@ function blendPixel(
   rgba[offset] = colour[0] * clamped + num(rgba, offset) * (1 - clamped);
   rgba[offset + 1] = colour[1] * clamped + num(rgba, offset + 1) * (1 - clamped);
   rgba[offset + 2] = colour[2] * clamped + num(rgba, offset + 2) * (1 - clamped);
-  rgba[offset + 3] = Math.min(1, num(rgba, offset + 3) + clamped);}
+  rgba[offset + 3] = Math.min(1, num(rgba, offset + 3) + clamped);
+}
 
 function rasterize(
   points: [
@@ -761,7 +771,8 @@ function applyDepthOfField(
   for (let y = 0; y < height; y++)
     for (let x = 0; x < width; x++) {
       const pixel = y * width + x;
-      const depth = depthBuffer[pixel] ?? Infinity;      if (!Number.isFinite(depth)) continue;
+      const depth = depthBuffer[pixel] ?? Infinity;
+      if (!Number.isFinite(depth)) continue;
       const coc = Math.min(1, Math.abs(depth - focusDepth) / Math.max(1, focusDepth)) * strength;
       if (coc < 0.04) continue;
       const blurRadius = Math.max(1, Math.round(coc * 6));
@@ -776,13 +787,15 @@ function applyDepthOfField(
           const offset = (sy * width + sx) * 4;
           r += num(source, offset);
           g += num(source, offset + 1);
-          b += num(source, offset + 2);          count++;
+          b += num(source, offset + 2);
+          count++;
         }
       const offset = pixel * 4;
       const mix = Math.min(0.85, coc);
       rgba[offset] = num(source, offset) * (1 - mix) + (r / count) * mix;
       rgba[offset + 1] = num(source, offset + 1) * (1 - mix) + (g / count) * mix;
-      rgba[offset + 2] = num(source, offset + 2) * (1 - mix) + (b / count) * mix;    }
+      rgba[offset + 2] = num(source, offset + 2) * (1 - mix) + (b / count) * mix;
+    }
 }
 
 /** Turntable camera azimuths for a frame count (full 360° loop). */

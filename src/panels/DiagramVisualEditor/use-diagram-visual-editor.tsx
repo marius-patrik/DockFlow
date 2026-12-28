@@ -744,7 +744,8 @@ export function useDiagramVisualEditor({
   };
   const clearSnapGuides = () => setSnapGuides([]);
 
-  const singleNode = selectedNodes.length === 1 ? (selectedNodes[0] ?? null) : null;  const singleEdge =
+  const singleNode = selectedNodes.length === 1 ? (selectedNodes[0] ?? null) : null;
+  const singleEdge =
     selectedEdges.length === 1 && selectedNodes.length === 0 ? (selectedEdges[0] ?? null) : null;
   return {
     nodes,

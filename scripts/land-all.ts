@@ -1100,8 +1100,6 @@ async function landBatch(batch: BatchResult): Promise<LandBatchOutcome> {
   return 'failed';
 }
 
-<<<<<<< HEAD
-=======
 /**
  * Arm only batch PRs: disarm constituent PR auto-merge before
  * batch CI starts, so constituents neither burn duplicate CI
@@ -1117,7 +1115,6 @@ async function disarmTipAutoMerge(tips: string[]): Promise<number> {
   return disarmed;
 }
 
->>>>>>> origin/dev
 /** Close constituent PRs still open after their batch merged. */
 async function closeSuperseded(tips: string[]): Promise<number> {
   let closed = 0;
