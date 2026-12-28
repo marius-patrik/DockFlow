@@ -274,7 +274,11 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   for floating windows, menus, dialogs, dock. (Done 2026-12-28 audit:
   `--border-width` hairline token; `--shadow-sm/md/lg` scale consumed
   by menu/popover/dialog/dock/floating-window vars — gate in
-  `tests/unit/ux-foundations.test.ts`.)
+  `tests/unit/ux-foundations.test.ts`. Completion: preview-card
+  content joins the popover elevation tokens, the generic separator
+  joins the menu-separator hairline tokens, and redundant stock
+  shadow utilities leave popover/select/preview-card/toast/sheet so
+  the token is the sole shadow owner.)
 - [ ] **P1** Corner-radius scale tied to theme; nested radii concentric.
   (Scale is theme-tied — `--radius` steps + menu/dialog/button/input
   radii derive from it; concentric inner tokens

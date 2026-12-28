@@ -101,7 +101,7 @@ describe('UX foundations §§5/6/8/9 (TODO row 42)', () => {
   });
 
   test('§6 hairline + elevation scale consumed by floating surfaces', () => {
-    expect(indexCss).toContain('--border-width: 1px');
+    expect(indexCss).toContain('--border-width: var(--df-hairline)');
     for (const v of ['--shadow-sm:', '--shadow-md:', '--shadow-lg:']) {
       expect(indexCss).toContain(v);
     }
@@ -109,6 +109,31 @@ describe('UX foundations §§5/6/8/9 (TODO row 42)', () => {
     expect(indexCss).toContain('--dialog-shadow: var(--shadow-lg)');
     expect(indexCss).toContain('--dock-shadow: var(--shadow-lg)');
     expect(indexCss).toContain('--dv-floating-box-shadow: var(--shadow-lg)');
+  });
+
+  test('§6 preview card + separator resolve the shared elevation/hairline tokens', () => {
+    expect(css).toMatch(
+      /\[data-slot="preview-card-content"\] \{[^}]*box-shadow: var\(--popover-shadow\)/,
+    );
+    expect(css).toMatch(
+      /\[data-slot="preview-card-content"\] \{[^}]*border-radius: var\(--popover-radius\)/,
+    );
+    expect(css).toMatch(
+      /\[data-slot="separator"\] \{[^}]*background: var\(--menu-separator-color\)/,
+    );
+    expect(css).toMatch(/data-orientation="horizontal"[^}]*height: var\(--menu-separator-height\)/);
+    expect(css).toMatch(/data-orientation="vertical"[^}]*width: var\(--menu-separator-height\)/);
+    // Each floating surface's slot rule names its token shadow.
+    for (const [slot, token] of [
+      ['dropdown-menu-content', '--menu-shadow'],
+      ['dialog-content', '--dialog-shadow'],
+      ['popover-content', '--popover-shadow'],
+      ['toast', '--toast-shadow'],
+      ['sheet-content', '--sheet-shadow'],
+    ] as const) {
+      expect(indexCss).toContain(`[data-slot="${slot}"]`);
+      expect(indexCss).toContain(`box-shadow: var(${token})`);
+    }
   });
 
   test('§7 dirty state carries a name, git status carries a letter', () => {
