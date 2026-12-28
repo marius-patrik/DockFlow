@@ -2,6 +2,9 @@ import type { TranslationTree } from './flatten-translations';
 
 /**
  * Fill-missing deep merge for translation sections recovered from
+ * union-merge fusion (see src/i18n/*): the main tree is the newer
+ * landing and wins every duplicate path; recovered partial trees only
+ * supply paths the main tree lost. Mutates and returns `main`.
  * union-merge fusion (src/i18n/*): the main tree wins every duplicate
  * path; recovered partial trees only supply paths the main tree lost.
  * Mutates and returns `main`. Duplicate top-level sections in one object

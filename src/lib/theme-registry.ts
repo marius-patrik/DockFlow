@@ -1104,6 +1104,13 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     'var(--muted-foreground)',
     'var(--muted-foreground)',
   ),
+  // Setup checklist card + dialog (docs/plans/setup-panel-redesign.md).
+  length('Setup', 'setup-width', 'Card width', '36rem', 16, 48, 1, 'rem'),
+  length('Setup', 'setup-radius', 'Card corner radius', 'var(--radius-xl)', 0, 2, 0.125, 'rem'),
+  length('Setup', 'setup-padding', 'Card padding', '0px', 0, 3, 0.125, 'rem'),
+  length('Setup', 'setup-gap', 'Card section gap', '1.25rem', 0, 2, 0.125, 'rem'),
+  color('Setup', 'setup-background', 'Card background', 'transparent', 'transparent'),
+  color('Setup', 'setup-border', 'Card border', 'transparent', 'transparent'),
   // Setup checklist (flat list) + dialog (docs/plans/setup-panel-redesign.md).
   length('Setup', 'setup-width', 'List width', '30rem', 16, 48, 1, 'rem'),
   length('Setup', 'setup-radius', 'Surface corner radius', 'var(--radius-xl)', 0, 2, 0.125, 'rem'),
@@ -1119,18 +1126,6 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     dark: 'none',
     light: 'none',
   },
-  length('Setup', 'setup-title-size', 'Title font size', '1.125rem', 0.75, 1.5, 0.0625, 'rem'),
-  length(
-    'Setup',
-    'setup-label-size',
-    'Step label font size',
-    '0.9375rem',
-    0.75,
-    1.5,
-    0.0625,
-    'rem',
-  ),
-  length('Setup', 'setup-hint-size', 'Step hint font size', '0.875rem', 0.75, 1.5, 0.0625, 'rem'),
   color(
     'Setup',
     'setup-hint-foreground',
@@ -1151,12 +1146,11 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   color('Setup', 'setup-progress-background', 'Progress track', 'var(--muted)', 'var(--muted)'),
   color('Setup', 'setup-progress-fill', 'Progress fill', 'var(--primary)', 'var(--primary)'),
   length('Setup', 'setup-row-radius', 'Step row radius', 'var(--radius-lg)', 0, 2, 0.125, 'rem'),
-  length('Setup', 'setup-row-padding-x', 'Step row padding X', '0.75rem', 0, 2, 0.125, 'rem'),
-  length('Setup', 'setup-row-padding-y', 'Step row padding Y', '0.8125rem', 0, 2, 0.125, 'rem'),
   length('Setup', 'setup-row-gap', 'Step row gap', '0.875rem', 0, 2, 0.125, 'rem'),
   color('Setup', 'setup-row-hover-background', 'Step row hover', 'var(--accent)', 'var(--accent)'),
   color('Setup', 'setup-row-next-background', 'Next step background', 'transparent', 'transparent'),
   color('Setup', 'setup-row-next-border', 'Next step border', 'transparent', 'transparent'),
+  length('Setup', 'setup-chip-size', 'Step icon chip size', '2.25rem', 1, 3, 0.125, 'rem'),
   length('Setup', 'setup-chip-size', 'Step icon slot size', '1.5rem', 1, 3, 0.125, 'rem'),
   length('Setup', 'setup-chip-radius', 'Step icon chip radius', '999px', 0, 999, 1),
   color('Setup', 'setup-chip-background', 'Step icon background', 'transparent', 'transparent'),
@@ -1202,7 +1196,6 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     'rem',
   ),
   length('Panel menu', 'panel-menu-row-padding-x', 'Row padding X', '0.5rem', 0, 2, 0.125, 'rem'),
-  length('Panel menu', 'panel-menu-icon-size', 'Row icon size', '1rem', 0.75, 2, 0.125, 'rem'),
   length(
     'Panel menu',
     'panel-menu-font-size',
@@ -3928,3 +3921,65 @@ export const THEME_PRESETS: ThemePreset[] = [
     'mermaid-primary-border': '#b07d4f',
   }),
 ];
+
+/**
+ * Entries recovered from land-batch union-merge fusion: this tail sat
+ * after THEME_PRESETS with fragmented entries (missing length()/color()
+ * openers and trailing args, restored from the setup/icon-token
+ * branches) and no longer parsed. These are the newer setup/icon-token
+ * values (matching the live index.css defaults), so they override
+ * same-name entries in THEME_VARIABLES and append the rest. The
+ * surface-specific icon-size entries in the same tail were dropped:
+ * they were deliberately deleted by the three-icon-token collapse
+ * (tests/unit/icon-size-tokens.test.ts). Fold back
+ * into THEME_VARIABLES when touching them; never union-merge this file.
+ */
+const RECOVERED_THEME_VARIABLES: ThemeVariable[] = [
+  // Setup checklist (flat list) + dialog (docs/plans/setup-panel-redesign.md).
+  length('Setup', 'setup-width', 'List width', '30rem', 16, 48, 1, 'rem'),
+  length('Setup', 'setup-radius', 'Surface corner radius', 'var(--radius-xl)', 0, 2, 0.125, 'rem'),
+  length('Setup', 'setup-padding', 'Surface padding', '0px', 0, 3, 0.125, 'rem'),
+  length('Setup', 'setup-gap', 'Section gap', '1.25rem', 0, 2, 0.125, 'rem'),
+  color('Setup', 'setup-background', 'Surface background', 'transparent', 'transparent'),
+  color('Setup', 'setup-border', 'Surface border', 'transparent', 'transparent'),
+  {
+    group: 'Setup',
+    name: '--setup-shadow',
+    label: 'Surface shadow',
+    type: 'text',
+    dark: 'none',
+    light: 'none',
+  },
+  length('Setup', 'setup-title-size', 'Title font size', '1.125rem', 0.75, 1.5, 0.0625, 'rem'),
+  length(
+    'Setup',
+    'setup-label-size',
+    'Step label font size',
+    '0.9375rem',
+    0.75,
+    1.5,
+    0.0625,
+    'rem',
+  ),
+  length('Setup', 'setup-hint-size', 'Step hint font size', '0.875rem', 0.75, 1.5, 0.0625, 'rem'),
+  length('Setup', 'setup-row-padding-x', 'Step row padding X', '0.75rem', 0, 2, 0.125, 'rem'),
+  length('Setup', 'setup-row-padding-y', 'Step row padding Y', '0.8125rem', 0, 2, 0.125, 'rem'),
+  length('Setup', 'setup-chip-size', 'Step icon slot size', '1.5rem', 1, 3, 0.125, 'rem'),
+  color('Setup', 'setup-chip-background', 'Step icon background', 'transparent', 'transparent'),
+  color(
+    'setup-chip-done-background',
+    'Done icon background',
+    'transparent',
+    'setup-chip-done-foreground',
+    'Done icon foreground',
+    'var(--primary)',
+  length('Shape', 'icon-size', 'Icon size', '1rem', 0.75, 1.5, 0.0625, 'rem'),
+  length('Shape', 'icon-size-sm', 'Icon size SM', '0.875rem', 0.5, 1.25, 0.0625, 'rem'),
+  length('Shape', 'icon-size-lg', 'Icon size LG', '1.25rem', 0.75, 2, 0.0625, 'rem'),
+];
+for (const recovered of RECOVERED_THEME_VARIABLES) {
+  const existing = THEME_VARIABLES.findIndex((v) => v.name === recovered.name);
+  if (existing >= 0) THEME_VARIABLES[existing] = recovered;
+  else THEME_VARIABLES.push(recovered);
+  if (!THEME_GROUPS.includes(recovered.group)) THEME_GROUPS.push(recovered.group);
+}

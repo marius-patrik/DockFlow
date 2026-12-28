@@ -120,8 +120,11 @@ import {
 } from '../src/lib/video-streaming';
 import {
   decodeSubtitleBytes,
+  mergeProviderCredentials,
   parseSubtitleText,
+  providerConfigStatus,
   rankAutoLoadCandidates,
+  resolveProviderCredentials,
 } from '../src/lib/video-subtitles';
 import {
   audioDelayFilter,
@@ -892,7 +895,21 @@ check(
     'subtitleExtractCaptions' in videoRouter._def.procedures &&
     'subtitleSave' in videoRouter._def.procedures &&
     'subtitleSearch' in videoRouter._def.procedures &&
-    'subtitleDownload' in videoRouter._def.procedures,
+    'subtitleDownload' in videoRouter._def.procedures &&
+    'subtitleProviderStatus' in videoRouter._def.procedures &&
+    'subtitleProviderSet' in videoRouter._def.procedures &&
+    'subtitleProviderClear' in videoRouter._def.procedures,
+);
+check(
+  'subtitle provider credentials: user setting > env, status secret-free (§7/§28)',
+  providerConfigStatus(null, null).searchConfigured === false &&
+    providerConfigStatus(null, { apiKey: 'env' }).apiKeySource === 'server-env' &&
+    resolveProviderCredentials({ apiKey: 'mine' }, { apiKey: 'env' }).apiKey === 'mine' &&
+    !JSON.stringify(
+      providerConfigStatus({ apiKey: 'smoke-secret', username: 'u', password: 'pw' }, null),
+    ).includes('smoke-secret') &&
+    mergeProviderCredentials({ apiKey: 'k', username: 'u', password: 'p' }, { apiKey: '' })
+      .apiKey === null,
 );
 
 // Slice 11: display & effects — real ffmpeg renders of the effect
