@@ -8,6 +8,7 @@
  */
 export const SETTING_DEFAULTS: Record<string, unknown> = {
   'general.language': 'en',
+  'general.timeZone': '',
   'general.autosave': true,
   'general.startPanel': 'none',
   'general.prefetchStrategy': 'pinned',

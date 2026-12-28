@@ -10,6 +10,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -31,6 +32,7 @@ import {
   queueSummary,
   returnToContextIndex,
 } from '@/lib/music-queue-depth';
+import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
 
 export function formatMusicDuration(ms: number | null | undefined): string {
   if (!ms) return '';
@@ -213,7 +215,7 @@ export function MusicQueueView({
             className={`flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-muted ${index === queue.currentIndex ? 'bg-muted font-medium' : ''}`}
           >
             {item.artworkUrl ? (
-              <img src={item.artworkUrl} alt="" className="size-8 rounded" />
+              <img src={endpointMediaUrl(item.artworkUrl)} alt="" className="size-8 rounded" />
             ) : (
               <Disc3 className="size-8 shrink-0 text-muted-foreground" />
             )}
@@ -362,7 +364,7 @@ export function MusicPlaylistView({
             className="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-muted"
           >
             {track.artworkUrl ? (
-              <img src={track.artworkUrl} alt="" className="size-8 rounded" />
+              <img src={endpointMediaUrl(track.artworkUrl)} alt="" className="size-8 rounded" />
             ) : (
               <Disc3 className="size-8 shrink-0 text-muted-foreground" />
             )}
