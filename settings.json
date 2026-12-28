@@ -992,6 +992,31 @@
           ]
         },
         {
+          "key": "general.appVersionFormat",
+          "label": "App version display",
+          "description": "Format of the app-version shell element (Dockflow title bar and VS Code status bar by default; move or remove it in shell layout edit mode). The version itself always shows in Settings.",
+          "type": "select",
+          "default": "name-version",
+          "options": [
+            {
+              "label": "Dockflow 0.1.0",
+              "value": "name-version"
+            },
+            {
+              "label": "v0.1.0",
+              "value": "version"
+            },
+            {
+              "label": "0.1.0",
+              "value": "plain"
+            },
+            {
+              "label": "Hidden",
+              "value": "hidden"
+            }
+          ]
+        },
+        {
           "key": "general.panelToolbar",
           "label": "Panel toolbars",
           "description": "Auto: panels render their own toolbar (menus + tools) whenever the global toolbar is not visible \u2014 titlebar hidden or the toolbar element not placed. Always: every panel shows its toolbar. Never: tools only in the global toolbar, menus and palette.",

@@ -94,6 +94,7 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'general.omnibarLocation': 'statusbar',
   'general.locationSwitcherIconPosition': 'right',
   'general.toolbarLabels': 'icons',
+  'general.appVersionFormat': 'name-version',
   'general.panelToolbar': 'auto',
   'general.centeredLayout': false,
   'general.centeredLayoutWidth': 900,

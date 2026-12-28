@@ -178,6 +178,20 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Versioning is now commit-count based and never resets: Dockflow 0.1.<total commits>, incrementing by one per commit, shown in Settings and the title/status bar (Commit-count versioning)',
+    surface: 'Settings',
+    target: { kind: 'settings', sectionId: 'layout', fieldKey: 'general.appVersionFormat' },
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'The app version now shows in Settings and as a shell element — Dockflow title bar and VS Code status bar by default, movable/removable in shell layout edit mode, format in Settings (App version display)',
+    surface: 'Settings',
+    target: { kind: 'settings', sectionId: 'layout', fieldKey: 'general.appVersionFormat' },
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Image gains Selection & masking: selection algebra, feather/expand/smooth, refine edge with smart radius, contrast and shift edge over your actual selection, colour and focus range readouts, channel calculations and marching-ants contour — all processed server-side',
     surface: 'Image',
   },

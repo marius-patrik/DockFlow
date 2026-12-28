@@ -84,7 +84,9 @@ import {
   writeClipboardText,
 } from '@/lib/clipboard';
 import { ctxAttrs } from '@/lib/context-target';
+import { APP_VERSION } from '@/lib/help/app-version';
 import { contextualHelpTopic } from '@/lib/help/contextual-help';
+import { formatAppVersion } from '@/lib/help/format-app-version';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import {
   closeActivePanel,
@@ -692,6 +694,30 @@ function EditLayoutButtonElement({ region }: ShellElementProps) {
   );
 }
 
+/** App version readout (docs/plans/app-version-display.md): Dockflow
+ *  title bar + VS Code status bar by default (layer data), format from
+ *  general.appVersionFormat, click opens Settings where the version
+ *  always shows. */
+function AppVersionElement({ region }: ShellElementProps) {
+  const format = useSetting<unknown>('general.appVersionFormat');
+  const text = formatAppVersion(format, APP_VERSION);
+  if (!text) return null;
+  return (
+    <Tip content={`Dockflow ${APP_VERSION} — open Settings`}>
+      <button
+        type="button"
+        data-app-version=""
+        onClick={() => openPanel('settings')}
+        className={`flex items-center gap-(--tab-spacing) text-xs whitespace-nowrap tabular-nums hover:text-foreground ${
+          region === 'sidebar' ? 'w-full px-(--tab-spacing) py-1' : ''
+        }`}
+      >
+        {text}
+      </button>
+    </Tip>
+  );
+}
+
 function ClockElement({ region }: ShellElementProps) {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -987,6 +1013,7 @@ export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementP
   'notifications-status': NotificationsStatusElement,
   'music-status': () => <MusicStatusElement />,
   'active-panel': ActivePanelElement,
+  'app-version': AppVersionElement,
   clock: ClockElement,
   // Separator owns no spacing: region flex gap (1x) is the only separation
   // on both sides; margins here stacked on it (my-1 + gap in the sidebar,

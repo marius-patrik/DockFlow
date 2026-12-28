@@ -1070,3 +1070,20 @@ parity: `docs/parity/sheet.md`. Slice 1 landed 2026-12-27.
 - Audit 2026-12-27 (`docs/AUDIT.md`): browser tab load failure, security
   items, spacing leftovers, perf — fix order proposed there.
 - Audit test accounts in DB — delete or keep as fixtures?
+| App version display: Settings header + `app-version` shell element (Dockflow title bar, VS Code status bar by default, other profiles skip; `general.appVersionFormat`), version single-sourced from package.json (`docs/plans/app-version-display.md`) | done |
+| Omnibar contribution system: active panel drives omnibar (files, settings, chat send, DB tables, code+symbols, diagrams, git, GitHub, terminal, browser address, keychain, document); `Cmd+K` global palette, navigator select sets context (panel vs Workspace, no scope pill in the bar), Escape returns, `mod+l` focus; placement header/statusbar/sidebar/hidden/floating | done |
+tracked in `docs/parity/document.md` (789 items, 304 checked; §6 Layout + Arrange, §9 Review, §10 View, §11 Fields landed). ADR-0016.
+### 5.12 Sheet (Excel parity) — slices 1-11
+Home Font/Alignment/Number formatting + merge slice 11), xlsx/CSV/TSV
+(112 checked / 742 open). Contract `docs/plans/sheet-app.md`.
+### 5.13b Image (Photoshop parity) — slices 1–30 built
+652-item checklist in `docs/parity/photoshop.md` (compound boxes flip only
+mask density + quick mask, probes 12/12; 368 image tools).
+### 5.13c Vector (Illustrator parity) — slices 1–28 built
+714-item checklist in `docs/parity/illustrator.md` (431 checked / 283 open); view system (§18 rulers/grid/guides/zoom/navigator/info/perspective define+presets, `docs/plans/vector-view-system.md`), plan +
+Verified by `scripts/kicad-smoke.ts` + unit tests (400 checked /
+131 open).
+auto-MCP) — 481/718 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
+### 5.16 3D Model (Blender parity) — slices 1–28 live, 29–31 built
+474-item checklist in `docs/parity/video.md` (306 checked); smoke
+`scripts/video-smoke.ts`. Slices 20–26 add UPnP/DLNA cast + media server, declarative extensions/control (manifests, Media Session, omnibar verbs, phone remote), disc navigation depth (MPLS playlist order/angles/chapters playable per angle, DVD IFO titles/chapters/angles/region with per-angle cell assembly), interface customisation (§26 view modes, toolbar/column/docked-section editors, status readout, reduced-motion/high-contrast/colour-blind-safe, EN/CS/SK interface strings), VLC hotkeys (§27 full rebindable catalogue scoped to the Video panel, conflict readout, medium jump tier), and privacy & safety (§28 network-metadata opt-in default off, redacted stream credentials in recents, clearable per-account watch history, parental rating cap + salted-hash PIN, SSRF/host-gating/isolation catalogue, malformed-media containment), and performance & reliability (§29 startup/seek budgets with p95 sample assessment, realtime-factor 4K ladder fallback, cache caps + LRU eviction, fair per-account transcode queue, crash recovery at position, heap-slope session health, transcode CPU/Wh cost estimate), hard limits stated in-app (§30 DRM/EME, Dolby/DTS:X, BD-J/AACS, DVD CSS/region, hardware codecs, bitstream passthrough, codec patents, capture/disc access — each with live client probe verdict + workaround), and server pipeline (§31 probe cache with hash+size+mtime invalidation, decision matrix, remux/ladder/audio-transcode, segment-cache LRU quota, prioritised fair job queue, worker caps, conditional Range serving, HMAC signed expiring URLs, revisioned watch merge, context-bus payload), and home/storage (§32 continue-watching row with progress/remaining/next-up/remove, storage prune policies by age/budget, cache-only), menus (§33 VLC menu tree as data with live disabled reasons), and effects & filters (§34 named catalogue, chain editor with bypass/presets/CPU cost, luma threshold, 2×8 channel remapping matrix, live adjustment preview). Remaining: AI subs/transcript,
