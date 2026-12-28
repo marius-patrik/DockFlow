@@ -63,7 +63,10 @@ export const musicAcquisitionProcedures = {
       z.object({
         link: z.string().max(4096),
         attested: z.boolean().default(false),
-        basis: z.enum(['own-work', 'free-licence', 'purchased', 'public-domain']).nullable().default(null),
+        basis: z
+          .enum(['own-work', 'free-licence', 'purchased', 'public-domain'])
+          .nullable()
+          .default(null),
         target: z.enum(['server', 'client-folder']).default('server'),
         clientDeviceOnline: z.boolean().default(false),
       }),
@@ -86,18 +89,31 @@ export const musicAcquisitionProcedures = {
   acquisitionYoutubeMatch: protectedProcedure
     .input(
       z.object({
-        track: z.object({ artist: z.string(), title: z.string(), durationSec: z.number().nullable() }),
-        candidates: z.array(z.object({
-          videoId: z.string(), title: z.string(), channel: z.string(),
-          durationSec: z.number().nullable(), official: z.boolean(),
-        })).max(50),
+        track: z.object({
+          artist: z.string(),
+          title: z.string(),
+          durationSec: z.number().nullable(),
+        }),
+        candidates: z
+          .array(
+            z.object({
+              videoId: z.string(),
+              title: z.string(),
+              channel: z.string(),
+              durationSec: z.number().nullable(),
+              official: z.boolean(),
+            }),
+          )
+          .max(50),
       }),
     )
     .query(({ input }) => scoreYoutubeCandidates(input.track, input.candidates)),
   acquisitionLicence: protectedProcedure
-    .input(z.object({
-      provider: z.enum(['jamendo', 'internet-archive', 'audius']),
-      licence: z.string().nullable(),
-    }))
+    .input(
+      z.object({
+        provider: z.enum(['jamendo', 'internet-archive', 'audius']),
+        licence: z.string().nullable(),
+      }),
+    )
     .query(({ input }) => freeProviderLicence(input)),
 };

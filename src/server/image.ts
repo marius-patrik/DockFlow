@@ -103,12 +103,12 @@ import {
   validateShortcutSet,
 } from '../lib/image-engine';
 import { searchFilters } from '../lib/image-filter-catalogue';
-import { historySummary, searchHistoryCases } from '../lib/image-history';
 import {
   generatorSummary,
   normalizeGeneratorHook,
   searchGeneratorCases,
 } from '../lib/image-generators';
+import { historySummary, searchHistoryCases } from '../lib/image-history';
 import {
   clipboardProfileDecision,
   ILLUSTRATOR_PASTE_OPTIONS,
@@ -368,7 +368,6 @@ import {
   lutLayerPng,
   saveAccessibilityPrefs,
 } from './image-formats';
-import { historyPreview, historyProbe, historyReport, verifyHistory } from './image-history-verify';
 import {
   documentGeneratorState,
   exportArtboards,
@@ -381,6 +380,7 @@ import {
   runGenerators,
   saveGeneratorState,
 } from './image-generators';
+import { historyPreview, historyProbe, historyReport, verifyHistory } from './image-history-verify';
 import {
   importFromUrl,
   importProbe,

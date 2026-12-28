@@ -87,8 +87,7 @@ async function readSheetXmlExtras(bytes: Buffer): Promise<SheetXmlExtras> {
     ))
       printAreas.set(Number(match[1]), match[2] as string);
     const calcPr = workbookXml.match(/<calcPr\b([^>]*)\/>/)?.[1] ?? '';
-    const calcAttr = (attrName: string) =>
-      new RegExp(`\\b${attrName}="([^"]*)"`).exec(calcPr)?.[1];
+    const calcAttr = (attrName: string) => new RegExp(`\\b${attrName}="([^"]*)"`).exec(calcPr)?.[1];
     const calcMode = calcAttr('calcMode');
     const calculation: SheetWorkbook['calculation'] = {
       ...defaultCalculation(),

@@ -618,7 +618,6 @@ svg.lucide.size-40,
      the chrome surface density — never by the forms surface, so form
      density cannot shrink the bars. --min-target-size is 24px stock
      (WCAG 2.2 AA), 44px in touch mode. */
-  --min-target-size: 24px;
   --chrome-control-height: 1.75rem;
   --min-target-size: 24px;
   --chrome-element-height: max(
@@ -6592,24 +6591,24 @@ html[data-window-controls="windows"] {
 /* VS Code §29 batch 6 consumers: status bar state backgrounds paint
    when a debug session / no-folder state stamps the html data attr;
    stock vars alias the normal status bar, so invisible by default. */
-html[data-debug-session='on'] [data-shell-statusbar] {
+html[data-debug-session="on"] [data-shell-statusbar] {
   background: var(--statusbar-debugging-background);
 }
-html[data-workspace-folder='none'] [data-shell-statusbar] {
+html[data-workspace-folder="none"] [data-shell-statusbar] {
   background: var(--statusbar-no-folder-background);
 }
 [data-debug-toolbar] {
   background: var(--debug-toolbar-background);
 }
-[data-testing-icon='passed'] {
+[data-testing-icon="passed"] {
   color: var(--testing-icon-passed);
 }
-[data-testing-icon='failed'] {
+[data-testing-icon="failed"] {
   color: var(--testing-icon-failed);
 }
 [data-chart-line] {
   stroke: var(--chart-line);
 }
-html[data-high-contrast='on'] :focus-visible {
+html[data-high-contrast="on"] :focus-visible {
   outline-color: var(--contrast-border);
 }

@@ -13,12 +13,7 @@ import { foldCatalogueText } from './music-catalogue-depth';
 // ------------------------------------------------------------ classify
 
 export type AcquisitionKind =
-  | 'magnet'
-  | 'youtube'
-  | 'youtube-playlist'
-  | 'free-provider'
-  | 'direct-http'
-  | 'unknown';
+  'magnet' | 'youtube' | 'youtube-playlist' | 'free-provider' | 'direct-http' | 'unknown';
 
 export interface ClassifiedLink {
   kind: AcquisitionKind;
@@ -38,8 +33,14 @@ const AUDIO_EXT = /\.(mp3|flac|m4a|aac|ogg|opus|wav|aiff?|wma|ape|dsf|dff|webm)(
 export function classifyAcquisitionLink(raw: string): ClassifiedLink {
   const url = typeof raw === 'string' ? raw.trim() : '';
   const base: ClassifiedLink = {
-    kind: 'unknown', url, infoHash: null, displayName: null,
-    videoId: null, playlistId: null, provider: null, reason: null,
+    kind: 'unknown',
+    url,
+    infoHash: null,
+    displayName: null,
+    videoId: null,
+    playlistId: null,
+    provider: null,
+    reason: null,
   };
   if (!url) return { ...base, reason: 'empty link' };
   if (/^magnet:\?/i.test(url)) {
@@ -65,18 +66,22 @@ export function classifyAcquisitionLink(raw: string): ClassifiedLink {
     const videoId =
       host === 'youtu.be'
         ? parsed.pathname.slice(1) || null
-        : parsed.searchParams.get('v') ??
-          (parsed.pathname.startsWith('/shorts/') ? parsed.pathname.split('/')[2] ?? null : null);
+        : (parsed.searchParams.get('v') ??
+          (parsed.pathname.startsWith('/shorts/')
+            ? (parsed.pathname.split('/')[2] ?? null)
+            : null));
     const playlistId = parsed.searchParams.get('list');
     if (playlistId && !videoId) return { ...base, kind: 'youtube-playlist', playlistId };
     if (videoId) return { ...base, kind: 'youtube', videoId, playlistId };
     return { ...base, reason: 'YouTube link without a video or playlist id' };
   }
-  const provider =
-    host.endsWith('jamendo.com') ? 'jamendo'
-    : host.endsWith('archive.org') ? 'internet-archive'
-    : host.endsWith('audius.co') ? 'audius'
-    : null;
+  const provider = host.endsWith('jamendo.com')
+    ? 'jamendo'
+    : host.endsWith('archive.org')
+      ? 'internet-archive'
+      : host.endsWith('audius.co')
+        ? 'audius'
+        : null;
   if (provider) return { ...base, kind: 'free-provider', provider };
   if (AUDIO_EXT.test(parsed.pathname)) return { ...base, kind: 'direct-http' };
   return { ...base, reason: 'link is not audio, a known free provider, YouTube or magnet' };
@@ -101,7 +106,8 @@ export function acquisitionGate(
   if (!attestation.attested || !attestation.basis) {
     return {
       allowed: false,
-      reason: 'rights attestation required: confirm own work, free licence, purchase or public domain',
+      reason:
+        'rights attestation required: confirm own work, free licence, purchase or public domain',
     };
   }
   return { allowed: true, reason: `attested: ${attestation.basis}` };
@@ -184,22 +190,24 @@ export function dedupeDecision(
   const byHash = incoming.contentHash
     ? existing.find((copy) => copy.contentHash === incoming.contentHash)
     : undefined;
-  const byPrint = !byHash && incoming.fingerprint
-    ? existing.find((copy) => copy.fingerprint === incoming.fingerprint)
-    : undefined;
+  const byPrint =
+    !byHash && incoming.fingerprint
+      ? existing.find((copy) => copy.fingerprint === incoming.fingerprint)
+      : undefined;
   const match = byHash ?? byPrint;
   if (!match) return { action: 'import-new', matchedTrackId: null, reason: 'no existing copy' };
   const how = byHash ? 'identical content hash' : 'same audio fingerprint';
   if (choice === 'replace') {
-    const better =
-      (incoming.bitrateKbps ?? 0) > (match.bitrateKbps ?? 0);
+    const better = (incoming.bitrateKbps ?? 0) > (match.bitrateKbps ?? 0);
     return {
-      action: 'replace', matchedTrackId: match.trackId,
+      action: 'replace',
+      matchedTrackId: match.trackId,
       reason: `${how}; replacing${better ? ' with higher bitrate' : ''}`,
     };
   }
   return {
-    action: choice, matchedTrackId: match.trackId,
+    action: choice,
+    matchedTrackId: match.trackId,
     reason: choice === 'skip' ? `${how}; skipped` : `${how}; kept as another copy`,
   };
 }
@@ -213,7 +221,8 @@ export function resolveImportTarget(input: {
 }): { target: ImportTarget; queued: boolean; reason: string } {
   if (input.requested === 'client-folder' && !input.clientDeviceOnline) {
     return {
-      target: 'client-folder', queued: true,
+      target: 'client-folder',
+      queued: true,
       reason: 'client device offline; download held in quarantine until it reconnects',
     };
   }
@@ -223,8 +232,17 @@ export function resolveImportTarget(input: {
 // --------------------------------------------------------- job machine
 
 export type JobState =
-  | 'queued' | 'downloading' | 'quarantine' | 'probing' | 'matching'
-  | 'enriching' | 'importing' | 'done' | 'failed' | 'cancelled' | 'paused';
+  | 'queued'
+  | 'downloading'
+  | 'quarantine'
+  | 'probing'
+  | 'matching'
+  | 'enriching'
+  | 'importing'
+  | 'done'
+  | 'failed'
+  | 'cancelled'
+  | 'paused';
 
 export interface AcquisitionJob {
   id: string;
@@ -237,7 +255,14 @@ export interface AcquisitionJob {
 }
 
 const FLOW: JobState[] = [
-  'queued', 'downloading', 'quarantine', 'probing', 'matching', 'enriching', 'importing', 'done',
+  'queued',
+  'downloading',
+  'quarantine',
+  'probing',
+  'matching',
+  'enriching',
+  'importing',
+  'done',
 ];
 
 export function createJob(id: string, kind: AcquisitionKind): AcquisitionJob {
@@ -280,8 +305,17 @@ export function jobHistorySummary(jobs: AcquisitionJob[]): Record<JobState, numb
 
 // ------------------------------------------------------- album matching
 
-export interface AlbumTrackWanted { title: string; trackNumber: number | null; durationSec: number | null }
-export interface AlbumFileFound { path: string; title: string | null; trackNumber: number | null; durationSec: number | null }
+export interface AlbumTrackWanted {
+  title: string;
+  trackNumber: number | null;
+  durationSec: number | null;
+}
+export interface AlbumFileFound {
+  path: string;
+  title: string | null;
+  trackNumber: number | null;
+  durationSec: number | null;
+}
 
 export function matchAlbumSet(
   wanted: AlbumTrackWanted[],
@@ -298,13 +332,22 @@ export function matchAlbumSet(
       if (fileTitle.includes(foldCatalogueText(track.title))) score += 0.6;
       if (track.trackNumber !== null && file.trackNumber === track.trackNumber) score += 0.25;
       if (
-        track.durationSec !== null && file.durationSec !== null &&
+        track.durationSec !== null &&
+        file.durationSec !== null &&
         Math.abs(track.durationSec - file.durationSec) <= 2
-      ) score += 0.15;
-      if (score > bestScore) { bestScore = score; best = file; }
+      )
+        score += 0.15;
+      if (score > bestScore) {
+        bestScore = score;
+        best = file;
+      }
     }
     if (best && bestScore >= 0.5) used.add(best.path);
-    return { wanted: track.title, file: best && bestScore >= 0.5 ? best.path : null, score: bestScore };
+    return {
+      wanted: track.title,
+      file: best && bestScore >= 0.5 ? best.path : null,
+      score: bestScore,
+    };
   });
   return { matches, unmatchedFiles: files.filter((f) => !used.has(f.path)).map((f) => f.path) };
 }
@@ -333,15 +376,26 @@ export function scoreYoutubeCandidates(
       if (text.includes(title)) score += 0.4;
       if (candidate.official) score += 0.15;
       if (
-        track.durationSec !== null && candidate.durationSec !== null &&
+        track.durationSec !== null &&
+        candidate.durationSec !== null &&
         Math.abs(track.durationSec - candidate.durationSec) <= 3
-      ) score += 0.1;
-      if (/\b(live|cover|remix|sped up|slowed|karaoke|instrumental)\b/.test(text) &&
-          !/\b(live|cover|remix)\b/.test(title)) score -= 0.25;
+      )
+        score += 0.1;
+      if (
+        /\b(live|cover|remix|sped up|slowed|karaoke|instrumental)\b/.test(text) &&
+        !/\b(live|cover|remix)\b/.test(title)
+      )
+        score -= 0.25;
       score = Math.max(0, Math.min(1, score));
       return {
-        candidate, score,
-        confidence: score >= 0.85 ? 'high' as const : score >= 0.55 ? 'confirm' as const : 'low' as const,
+        candidate,
+        score,
+        confidence:
+          score >= 0.85
+            ? ('high' as const)
+            : score >= 0.55
+              ? ('confirm' as const)
+              : ('low' as const),
       };
     })
     .sort((a, b) => b.score - a.score);

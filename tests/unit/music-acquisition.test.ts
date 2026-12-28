@@ -16,16 +16,14 @@ import {
 
 describe('classify', () => {
   test('magnet, youtube, playlist, provider, direct, junk', () => {
-    const magnet = classifyAcquisitionLink(
-      `magnet:?xt=urn:btih:${'a'.repeat(40)}&dn=Album`,
-    );
+    const magnet = classifyAcquisitionLink(`magnet:?xt=urn:btih:${'a'.repeat(40)}&dn=Album`);
     expect(magnet.kind).toBe('magnet');
     expect(magnet.displayName).toBe('Album');
     expect(classifyAcquisitionLink('magnet:?xt=urn:btih:nope').kind).toBe('unknown');
     expect(classifyAcquisitionLink('https://youtu.be/abc123').videoId).toBe('abc123');
-    expect(
-      classifyAcquisitionLink('https://youtube.com/playlist?list=PL1').kind,
-    ).toBe('youtube-playlist');
+    expect(classifyAcquisitionLink('https://youtube.com/playlist?list=PL1').kind).toBe(
+      'youtube-playlist',
+    );
     expect(classifyAcquisitionLink('https://www.jamendo.com/track/1').provider).toBe('jamendo');
     expect(classifyAcquisitionLink('https://x.test/song.flac').kind).toBe('direct-http');
     expect(classifyAcquisitionLink('ftp://x.test/song.flac').kind).toBe('unknown');
@@ -61,15 +59,15 @@ describe('gate + safety', () => {
 
 describe('dedupe + target', () => {
   test('hash, fingerprint, choices, offline queue', () => {
-    const existing = [
-      { trackId: 't1', contentHash: 'h1', fingerprint: 'f1', bitrateKbps: 128 },
-    ];
+    const existing = [{ trackId: 't1', contentHash: 'h1', fingerprint: 'f1', bitrateKbps: 128 }];
     expect(
       dedupeDecision({ contentHash: 'h1', fingerprint: null, bitrateKbps: 320 }, existing).action,
     ).toBe('skip');
     expect(
       dedupeDecision(
-        { contentHash: null, fingerprint: 'f1', bitrateKbps: 320 }, existing, 'replace',
+        { contentHash: null, fingerprint: 'f1', bitrateKbps: 320 },
+        existing,
+        'replace',
       ).reason,
     ).toContain('higher bitrate');
     expect(
@@ -114,8 +112,20 @@ describe('matching', () => {
     const scored = scoreYoutubeCandidates(
       { artist: 'Yzomandias', title: 'Sbohem', durationSec: 180 },
       [
-        { videoId: 'a', title: 'Yzomandias - Sbohem (official audio)', channel: 'Yzomandias', durationSec: 181, official: true },
-        { videoId: 'b', title: 'Sbohem karaoke', channel: 'Karaoke', durationSec: 180, official: false },
+        {
+          videoId: 'a',
+          title: 'Yzomandias - Sbohem (official audio)',
+          channel: 'Yzomandias',
+          durationSec: 181,
+          official: true,
+        },
+        {
+          videoId: 'b',
+          title: 'Sbohem karaoke',
+          channel: 'Karaoke',
+          durationSec: 180,
+          official: false,
+        },
       ],
     );
     expect(scored[0]?.candidate.videoId).toBe('a');
