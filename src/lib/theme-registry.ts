@@ -1129,13 +1129,6 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     'var(--muted-foreground)',
     'var(--muted-foreground)',
   ),
-  // Setup checklist card + dialog (docs/plans/setup-panel-redesign.md).
-  length('Setup', 'setup-width', 'Card width', '36rem', 16, 48, 1, 'rem'),
-  length('Setup', 'setup-radius', 'Card corner radius', 'var(--radius-xl)', 0, 2, 0.125, 'rem'),
-  length('Setup', 'setup-padding', 'Card padding', '0px', 0, 3, 0.125, 'rem'),
-  length('Setup', 'setup-gap', 'Card section gap', '1.25rem', 0, 2, 0.125, 'rem'),
-  color('Setup', 'setup-background', 'Card background', 'transparent', 'transparent'),
-  color('Setup', 'setup-border', 'Card border', 'transparent', 'transparent'),
   // Setup checklist (flat list) + dialog (docs/plans/setup-panel-redesign.md).
   length('Setup', 'setup-width', 'List width', '30rem', 16, 48, 1, 'rem'),
   length('Setup', 'setup-radius', 'Surface corner radius', 'var(--radius-xl)', 0, 2, 0.125, 'rem'),
@@ -1175,7 +1168,6 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   color('Setup', 'setup-row-hover-background', 'Step row hover', 'var(--accent)', 'var(--accent)'),
   color('Setup', 'setup-row-next-background', 'Next step background', 'transparent', 'transparent'),
   color('Setup', 'setup-row-next-border', 'Next step border', 'transparent', 'transparent'),
-  length('Setup', 'setup-chip-size', 'Step icon chip size', '2.25rem', 1, 3, 0.125, 'rem'),
   length('Setup', 'setup-chip-size', 'Step icon slot size', '1.5rem', 1, 3, 0.125, 'rem'),
   length('Setup', 'setup-chip-radius', 'Step icon chip radius', '999px', 0, 999, 1),
   color('Setup', 'setup-chip-background', 'Step icon background', 'transparent', 'transparent'),

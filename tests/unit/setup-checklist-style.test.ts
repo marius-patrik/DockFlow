@@ -6,7 +6,7 @@ const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta
 
 const VARS: Record<string, string> = {
   '--setup-checklist-max-width': '28rem',
-  '--setup-checklist-gap': '0.5rem',
+  // --setup-checklist-gap superseded by --setup-gap in the component.
   '--setup-checklist-row-padding-block': '0.375rem',
 };
 
@@ -15,10 +15,14 @@ describe('setup checklist flat list (row 107)', () => {
     const checklist = read('src/components/SetupChecklist.tsx');
     const outer = checklist.match(/<section[\s\S]*?>/)?.[0] ?? '';
     expect(outer).toContain('data-setup-checklist');
-    for (const cardClass of ['bg-card', 'border-border', 'rounded-xl', 'shadow', 'p-3']) {
+    for (const cardClass of ['bg-card', 'border-border', 'rounded-xl', 'shadow-', 'p-3']) {
       expect(outer).not.toContain(cardClass);
     }
     const css = read('src/index.css');
+    // Flat by default: surface vars exist for profiles but default off.
+    expect(css).toContain('--setup-background: transparent;');
+    expect(css).toContain('--setup-border: transparent;');
+    expect(css).toContain('--setup-shadow: none;');
     for (const [name, value] of Object.entries(VARS)) {
       const variable = THEME_VARIABLES.find((entry) => entry.name === name);
       expect(variable?.group).toBe('Shell');
@@ -37,7 +41,7 @@ describe('setup checklist flat list (row 107)', () => {
       expect(registry).not.toContain(`setup-checklist-${surface}`);
     }
     const checklist = read('src/components/SetupChecklist.tsx');
-    expect(checklist).toContain('embedded ? <span />');
+    expect(checklist).toMatch(/embedded \? \(\s*<span \/>/);
     const dialog = read('src/components/SetupStatusElement.tsx');
     expect(dialog).toContain('<DialogTitle>Setup</DialogTitle>');
     expect(dialog).toContain('<SetupChecklist embedded />');
