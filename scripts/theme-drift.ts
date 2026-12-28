@@ -152,12 +152,12 @@ export function measureThemeDrift(): string[] {
     const text = readFileSync(path.join(root, file), 'utf8')
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .replace(/^\s*\/\/.*$/gm, '');
-    for (const match of text.matchAll(/['"]?(--[\w-]+)['"]?\s*:/g)) defined.add(match[1]);
+    for (const match of text.matchAll(/['"]?(--[\w-]+)['"]?\s*:/g)) defined.add(match[1]!);
     for (const match of text.matchAll(/setProperty\(\s*['"](--[\w-]+)['"]/g)) {
-      defined.add(match[1]);
+      defined.add(match[1]!);
     }
     if (!vendor) {
-      for (const match of text.matchAll(/var\(\s*(--[\w-]+)/g)) consumedVars.add(match[1]);
+      for (const match of text.matchAll(/var\(\s*(--[\w-]+)/g)) consumedVars.add(match[1]!);
     }
   }
   for (const name of consumedVars) {
