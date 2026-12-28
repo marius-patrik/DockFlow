@@ -16,10 +16,11 @@
  * Each run, in order:
  *   1. fetch --prune; inventory local/remote branches, open PRs,
  *      worktrees (dirty = active agent, never touched);
- *   2. sync local <-> remote: push local-only/ahead branches,
- *      create local branches for remote-only ones, fast-forward
- *      clean locals that are behind. Never force; diverged
- *      branches are reported and left alone;
+ *   2. classify, then sync local <-> remote (push local-only/
+ *      ahead, create local for remote-only, fast-forward clean
+ *      locals behind; never force, diverged left alone) —
+ *      deletable branches are excluded from sync so a merged
+ *      local-only branch is never pushed back to GitHub;
  *   3. delete branches whose commits all survive elsewhere:
  *      merged into dev/main, ancestor of a descendant tip, or
  *      duplicate tip — local (clean worktree removed first) and
@@ -49,6 +50,7 @@ import {
   PROTECTED_BRANCHES,
   planAutoMerge,
   staleTips,
+  syncExclusions,
   wipDecision,
 } from './branch-hygiene-classify';
 
@@ -219,16 +221,33 @@ async function batchedRefs(
   }
 }
 
+/** Local/remote pairs where neither tip contains the other. */
+async function divergedBranches(
+  local: Map<string, Ref>,
+  remote: Map<string, Ref>,
+): Promise<Set<string>> {
+  const diverged = new Set<string>();
+  for (const [name, ref] of local) {
+    const r = remote.get(name);
+    if (!r || r.sha === ref.sha) continue;
+    if (!(await isAncestor(r.sha, ref.sha)) && !(await isAncestor(ref.sha, r.sha))) {
+      diverged.add(name);
+    }
+  }
+  return diverged;
+}
+
 /** Push local-only/ahead, create/ff clean locals. Returns diverged names. */
 async function sync(
   local: Map<string, Ref>,
   remote: Map<string, Ref>,
   dirty: Set<string>,
+  exclude: Set<string> = new Set(),
 ): Promise<string[]> {
   const diverged: string[] = [];
   const push: string[] = [];
   for (const [name, ref] of local) {
-    if (PROTECTED_BRANCHES.has(name)) continue;
+    if (PROTECTED_BRANCHES.has(name) || exclude.has(name)) continue;
     const r = remote.get(name);
     if (!r) push.push(name);
     else if (r.sha !== ref.sha) {
@@ -239,6 +258,7 @@ async function sync(
   const create: string[] = [];
   const fastForward: string[] = [];
   for (const [name, ref] of remote) {
+    if (exclude.has(name)) continue;
     const l = local.get(name);
     if (!l) create.push(name);
     else if (l.sha !== ref.sha && !dirty.has(name) && (await isAncestor(l.sha, ref.sha))) {
@@ -531,13 +551,10 @@ async function main() {
     let diverged = new Set<string>();
     if (!remoteOnly) {
       const [local, remote] = await Promise.all([refs('refs/heads'), refs('refs/remotes/origin')]);
-      diverged = new Set(await sync(local, remote, dirty));
-      if (apply && !args.includes('--no-fetch')) {
-        await run(['git', 'fetch', '--prune', 'origin', '+refs/heads/*:refs/remotes/origin/*']);
-      }
+      diverged = await divergedBranches(local, remote);
     }
 
-    const { local, remote, branches } = await inventory(diverged);
+    let { local, remote, branches } = await inventory(diverged);
     const result = classifyBranches({
       branches,
       openPrHeads: new Set(prs.map((p) => p.headRefName)),
@@ -552,6 +569,14 @@ async function main() {
         `ancestor-deletable=${result.deletableAncestor.length} tips=${result.tips.length} kept=${result.kept.length}`,
     );
     reportWip(result.tips, branches, dirty);
+    if (!remoteOnly) {
+      await sync(local, remote, dirty, syncExclusions(result));
+      if (apply) {
+        // Refresh refs so delete/draft-PR steps see what sync pushed.
+        await run(['git', 'fetch', '--prune', 'origin', '+refs/heads/*:refs/remotes/origin/*']);
+        [local, remote] = await Promise.all([refs('refs/heads'), refs('refs/remotes/origin')]);
+      }
+    }
     await deleteBranches(
       [...result.deletableMerged, ...result.deletableAncestor],
       local,

@@ -5,6 +5,7 @@ import {
   mergeableTier,
   planAutoMerge,
   selectAutoMerge,
+  syncExclusions,
 } from '../../scripts/branch-hygiene-classify';
 
 const now = 1_000_000;
@@ -28,6 +29,18 @@ const classify = (branches: BranchInfo[], extra: object = {}) =>
   });
 
 describe('branch-hygiene classify', () => {
+  test('sync excludes deletable merged/ancestor branches, tips sync', () => {
+    const r = classify([
+      branch({ name: 'agent/done', merged: true }),
+      branch({ name: 'agent/slice1', containedBy: ['agent/slice2'] }),
+      branch({ name: 'agent/slice2' }),
+    ]);
+    const excluded = syncExclusions(r);
+    expect([...excluded].sort()).toEqual(['agent/done', 'agent/slice1']);
+    expect(r.tips).toEqual(['agent/slice2']);
+    expect(excluded.has('agent/slice2')).toBe(false);
+  });
+
   test('merged deletable, protected and open-PR kept', () => {
     const r = classify(
       [
