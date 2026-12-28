@@ -15,6 +15,12 @@ sections:
             value: cs
           - label: Slovenčina
             value: sk
+      - key: general.timeZone
+        label: Time zone
+        description: IANA time zone for dates and times (for example Europe/Prague). Blank uses this device's time zone.
+        type: text
+        default: ''
+        placeholder: Europe/Prague
       - key: general.autosave
         label: Autosave settings
         description: Save changes automatically instead of waiting for the Save button.
