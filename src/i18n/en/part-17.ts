@@ -503,6 +503,7 @@ export default {
     editorPreview: {
       title: 'Editor preview',
       label: 'Sample code rendered with the current editor settings',
+    },
     openCodeInEditor: 'Open in editor',
     openCodeFailed: 'Could not open code in editor',
     exportConversation: 'Export conversation as Markdown',
@@ -550,6 +551,7 @@ export default {
       draftText: 'Help me draft a message',
       brainstorm: 'Brainstorm ideas with me',
     },
+  },
   fontPicker: {
     themeDefault: 'Theme default',
     custom: 'Custom stack…',

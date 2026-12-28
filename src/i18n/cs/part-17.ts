@@ -671,6 +671,7 @@ export default {
     editorPreview: {
       title: 'Náhled editoru',
       label: 'Ukázkový kód vykreslený s aktuálním nastavením editoru',
+    },
     openCodeInEditor: 'Otevřít v editoru',
     openCodeFailed: 'Kód se nepodařilo otevřít v editoru',
     exportConversation: 'Exportovat konverzaci jako Markdown',
@@ -718,6 +719,7 @@ export default {
       draftText: 'Pomoz mi napsat zprávu',
       brainstorm: 'Brainstormuj se mnou nápady',
     },
+  },
   fontPicker: {
     themeDefault: 'Výchozí podle motivu',
     custom: 'Vlastní řada…',

@@ -42,7 +42,6 @@ import {
 } from '@/lib/diagram-model';
 import { omitUndefined } from '@/lib/omit-undefined';
 import { type DiagramSnapGuide, diagramSnapGuides } from '@/lib/panel-ux/diagram-snap-guides';
-import { nextDiagramSelection } from '@/lib/panel-ux/next-diagram-selection';
 
 export interface DiagramVisualEditorProps {
   model: VisualModel;

@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { branchTitle } from '../../src/lib/panel-ux/branch-title';
+import { nextDiagramSelection } from '../../src/lib/diagram/next-diagram-selection';
 import { appendDictation } from '../../src/lib/panel-ux/append-dictation';
+import { branchTitle } from '../../src/lib/panel-ux/branch-title';
 import { classifyGitHubState } from '../../src/lib/panel-ux/classify-github-state';
 import { classifySqlRisk } from '../../src/lib/panel-ux/classify-sql-risk';
 import {
@@ -9,21 +10,21 @@ import {
 } from '../../src/lib/panel-ux/conversation-markdown';
 import { countdownSeconds } from '../../src/lib/panel-ux/countdown-seconds';
 import { diagramSnapGuides } from '../../src/lib/panel-ux/diagram-snap-guides';
-import { filterSchemaEntries } from '../../src/lib/panel-ux/filter-schema-entries';
 import { dictationLocale } from '../../src/lib/panel-ux/dictation-locale';
+import { filterSchemaEntries } from '../../src/lib/panel-ux/filter-schema-entries';
 import { filterTabsByQuery } from '../../src/lib/panel-ux/filter-tabs-by-query';
 import { formatRowCopy, ROW_COPY_FORMATS } from '../../src/lib/panel-ux/format-row-copy';
 import { formatRowsExport } from '../../src/lib/panel-ux/format-rows-export';
 import { githubCreatePrefill } from '../../src/lib/panel-ux/github-create-prefill';
 import { githubQuotaNotice } from '../../src/lib/panel-ux/github-quota-notice';
 import { groupConversations } from '../../src/lib/panel-ux/group-conversations';
-import { nextDiagramSelection } from '../../src/lib/panel-ux/next-diagram-selection';
 import { nextTriageIndex } from '../../src/lib/panel-ux/next-triage-index';
 import { parseQueryHistoryStore } from '../../src/lib/panel-ux/parse-query-history-store';
 import {
   parseSavedThreadFilters,
   type SavedThreadFilter,
 } from '../../src/lib/panel-ux/parse-saved-thread-filters';
+import { permissionOptionScope } from '../../src/lib/panel-ux/permission-option-scope';
 import {
   loadQueryHistoryStore,
   saveQueryHistoryStore,
@@ -34,7 +35,6 @@ import { removeSavedThreadFilter } from '../../src/lib/panel-ux/remove-saved-thr
 import { rowsExportFileName } from '../../src/lib/panel-ux/rows-export-file-name';
 import { savedQueryName } from '../../src/lib/panel-ux/saved-query-name';
 import { sqlRowCountPreview } from '../../src/lib/panel-ux/sql-row-count-preview';
-import { permissionOptionScope } from '../../src/lib/panel-ux/permission-option-scope';
 import { suggestedPrompts } from '../../src/lib/panel-ux/suggested-prompts';
 import { tabHoverPreview } from '../../src/lib/panel-ux/tab-hover-preview';
 import { terminalFindMatches } from '../../src/lib/panel-ux/terminal-find-matches';
@@ -382,6 +382,7 @@ describe('panel UX helpers (§20)', () => {
 
   test('suggested prompts fall back to generic starters with no context', () => {
     expect(suggestedPrompts([])).toEqual(['planTask', 'explainTopic', 'draftText', 'brainstorm']);
+  });
 });
 
 describe('saved thread filters (TODO row 59)', () => {

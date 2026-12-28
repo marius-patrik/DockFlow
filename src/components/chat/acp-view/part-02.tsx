@@ -23,8 +23,8 @@ import {
 import { useContextBus } from '@/lib/context-bus';
 import { openPanel } from '@/lib/layout/panels';
 import { formatCount } from '@/lib/number-format/format-count';
-import { quoteMessage } from '@/lib/panel-ux/quote-message';
 import { permissionOptionScope } from '@/lib/panel-ux/permission-option-scope';
+import { quoteMessage } from '@/lib/panel-ux/quote-message';
 import { endpointUrl, getActiveRemoteServer } from '@/lib/remote-servers/active-endpoint';
 import { useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
