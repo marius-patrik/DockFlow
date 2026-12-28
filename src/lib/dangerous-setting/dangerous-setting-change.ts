@@ -3,7 +3,7 @@ import type { SettingDanger } from './setting-danger';
 /**
  * Decide whether a settings change needs a consequence confirmation
  * (docs/plans/ux-phase9.md). A field opts in via `danger: { when,
- * consequence }` in settings.json; only *entering* the dangerous value
+ * consequence }` in settings.yaml; only *entering* the dangerous value
  * prompts — leaving it, re-applying it, or changing a field without a
  * danger block never does.
  */

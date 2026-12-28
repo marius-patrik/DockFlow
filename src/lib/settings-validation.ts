@@ -92,3 +92,14 @@ export function validateSettings(values: SettingsValues): Record<string, string>
   }
   return errors;
 }
+ * Settings form validation (zod schema built from settings.yaml).
+      let schema = z.number();
+        ? z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a valid date')
+        : z.union([z.literal(''), z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a valid date')]);
+    default: {
+      let schema = z.string();
+      if (field.required) schema = schema.min(1, 'Required');
+/** Zod schema for the whole values record, built from settings.yaml (cached:
+ *  validateSettings runs per keystroke in the Settings form). */
+/** Returns {fieldKey: message} for invalid values, empty when valid. */
+    if (key && !errors[key]) errors[key] = issue.message;

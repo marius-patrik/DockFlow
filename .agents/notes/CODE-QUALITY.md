@@ -385,3 +385,11 @@ consider raising to error.
 | `src/lib/theme.ts` | 778 | 10 | Registry exception for variables; split apply/parse/presets functions out. |
    `keychain-otp/`, `keychain-passkey/` done; `document-pdf.ts` no longer exists) —
    `lsp/router.ts`, `repos.ts`, `sheet-xlsx.ts`, `sheet.ts` done; next
+- [x] `src/server/music-social.ts` (776 → 12) split one function per
+  file into `src/server/music-social/` (snapshot/share-tracks/privacy/
+  blocked-pair/load-share/access/user-names/public-share helpers,
+  profile/share/share-interaction procedure groups in original order
+  composed by `music-social-procedures.ts`); original path is a
+  identical (17). Behaviour identical (mechanical extraction; new
+  helper unit tests 3/3, music-social smoke all ok).
+   `lsp/router.ts`, `repos.ts`, `sheet-xlsx.ts`, `music-social.ts` done; next

@@ -139,3 +139,6 @@ export function sendItemsToComposer(
     }),
   );
 }
+  { kind: 'chat' } | { kind: 'percy' } | { kind: 'acp'; agentId?: string };
+    if (parsed && ['chat', 'percy', 'acp'].includes(parsed.kind)) return parsed;
+  return { kind: 'chat' };

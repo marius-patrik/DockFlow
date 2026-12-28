@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-28',
     title:
+      'Landing is parallel: bun run land --batches 8 pre-merges stack tips into size-balanced batch branches at once (union-resolved), then lands each batch through one PR',
+    surface: 'Repository → landing (scripts/land-all.ts)',
+  },
+  {
+    date: '2026-12-28',
+    title:
       'Document accessibility: checker with errors, warnings, tips and fix guidance (alt text, table headers, heading order, contrast, link text, floating objects), alt-text editor with generated descriptions for pictures, shapes, charts, SmartArt, tables, ink, video and 3D models, heading-structure navigation, reading order, document title and language, high contrast, Read Aloud',
     surface: 'Document → Review → Accessibility',
   },
@@ -78,6 +84,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Icon sizes are consistent everywhere: small, base and large are the only three shared sizes, adjustable in the theme editor and by profile',
     surface: 'Settings → Appearance',
+      'Styling guardrail completed: the no-profile-special-cases gate now also catches switch/case and profile lookup tables for every built-in profile including Windows XP, and the styling checklist counts only genuinely open work (239 done, 7 open)',
+      'Dockflow configuration is YAML now: profile folders, the settings schema and project baselines are readable .yaml files, profile export/import uses YAML (older JSON profile folders still import), and only tool-mandated files like package.json stay JSON',
+    surface: 'Settings → Profiles',
   },
   {
     date: '2026-12-27',
@@ -206,6 +215,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Merge-artefact gate: verification now catches unresolved conflict markers, fused whats-new entries and duplicate or invalid JSON left behind by parallel merges — and repaired the macOS profile colour file it caught',
     surface: 'Verification',
+      'Compact shell scale: sidebar and account rows are tighter with matched 16px icons, the sidebar collapses to its icon rail earlier on narrow windows instead of clipping labels, the welcome surface is denser, and the status bar sheds informational items before crowding',
+    surface: 'Shell',
   },
   {
     date: '2026-12-27',
@@ -453,6 +464,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'The todo list is now one table with a shared P0–P3 priority rating, Active yes/no, the branch carrying each item, and its plan/parity artefacts',
+    surface: 'TODO',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Theme editor catalogue cleaned up: duplicate and legacy-alias variables removed, so each variable appears once with the default the app actually uses',
     surface: 'Settings → Appearance',
   },
@@ -527,6 +544,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Sheet gains a much broader function library (financial, engineering, database, regex, working-day and more) plus an Insert Function browser in its sidebar: search by name, filter by category, read the signature, and insert into a cell',
     surface: 'Sheet',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Document Mailings: mail-merge wizard with CSV recipients, address block and greeting line, merge fields, preview navigation, finish-and-merge download, plus envelopes and labels',
+    surface: 'Document',
   },
   {
     date: '2026-12-27',
@@ -675,6 +698,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Rail overflow menu: set Rail overflow to Overflow menu and pinned apps that no longer fit the activity bar, taskbar or dock move behind a more button with a count badge — the active app always stays visible',
     surface: 'Settings → Layout',
+      'More small forms explain themselves: splitting a PDF with no page range, publishing a release with no tag, and creating a CAD branch with no name now show a named error and focus the field instead of a silently disabled button',
+    surface: 'Document / Repository / CAD',
   },
   {
     date: '2026-12-27',
@@ -705,6 +730,18 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Document Layout tab: Page Setup with margins/gutter, orientation and custom paper size, columns (presets, widths, line between), page/column/wrapping breaks, line numbers, hyphenation with manual review, and numeric indent/spacing controls — editor and PDF export follow',
     surface: 'Document → Layout',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Music queue knows its context: queued songs play in order, then your album or playlist resumes where it left off, and the queue shows total time, time remaining and when it ends',
+    surface: 'Music → Queue',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Zed profile: One Dark and One Light with exact Zed colours, project panel, flat tabs and no activity bar — plus import any Zed theme JSON as a colour profile',
+    surface: 'Settings → Profiles',
   },
   {
     date: '2026-12-27',
@@ -1716,7 +1753,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'CAD hole & thread: ISO/UNC/UNF/BSP/NPT fits, concentric placement, cosmetic and modelled threads',
     surface: 'CAD panel',
-    title: 'Vector Verification: fixture corpus, round-trip/visual/colour/type diffs, performance fixtures',
+    title:
+      'Vector Verification: fixture corpus, round-trip/visual/colour/type diffs, performance fixtures',
     surface: 'Vector panel',
   },
   {
