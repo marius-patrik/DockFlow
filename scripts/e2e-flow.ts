@@ -87,6 +87,9 @@ try {
       break;
     }
   }
+  console.log(
+    `FAIL diagnostic sign-in-buttons: count=${await signInButtons.count().catch(() => -1)} body=${(await bodyText()).replace(/\s+/g, ' ').slice(0, 300)}`,
+  );
   if ((await signInButtons.count().catch(() => 0)) > 0) {
     // Click can be lost while the dev server recompiles (HMR churn);
     // retry until the lazy auth dialog mounts.
