@@ -33,9 +33,7 @@ export function parseXml(text: string): XmlNode {
   const stack = [root];
   const token =
     /<!--[\s\S]*?-->|<!\[CDATA\[([\s\S]*?)\]\]>|<\?[\s\S]*?\?>|<![^>]*>|<\/\s*([\w:.-]+)\s*>|<([\w:.-]+)((?:\s+[\w:.-]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>|([^<]+)/g;
-  let match: RegExpExecArray | null;
-  // biome-ignore lint/suspicious/noAssignInExpressions: tokenizer loop
-  while ((match = token.exec(text)) !== null) {
+  for (const match of text.matchAll(token)) {
     const [, cdata, closeTag, openTag, attrText, selfClose, textRun] = match;
     const parent = stack[stack.length - 1] as XmlNode;
     if (cdata !== undefined) parent.text += cdata;

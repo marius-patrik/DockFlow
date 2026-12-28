@@ -261,14 +261,14 @@ export function gutterDecoration(status: TestStatus): {
 } {
   switch (status) {
     case 'passed':
-      return { icon: 'passed', className: 'text-emerald-500' };
+      return { icon: 'passed', className: 'text-success' };
     case 'failed':
-      return { icon: 'failed', className: 'text-red-500' };
+      return { icon: 'failed', className: 'text-destructive' };
     case 'skipped':
       return { icon: 'skipped', className: 'text-muted-foreground' };
     case 'running':
     case 'queued':
-      return { icon: 'running', className: 'text-amber-500' };
+      return { icon: 'running', className: 'text-warning' };
     default:
       return { icon: 'run', className: 'text-muted-foreground' };
   }

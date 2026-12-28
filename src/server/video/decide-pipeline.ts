@@ -66,6 +66,16 @@ export function decidePipeline(
         };
   }
   const video = probe.streams.find((s) => s.kind === 'video');
+  if (options.audioStream === -1) {
+    const videoCapDisabled = video ? VIDEO_CODEC_CAP[video.codec] : undefined;
+    const videoOkDisabled = !video || (videoCapDisabled !== undefined && caps[videoCapDisabled]);
+    return videoOkDisabled
+      ? { kind: 'remux', reason: 'Audio disabled; copy video, map no audio stream.' }
+      : {
+          kind: 'transcode',
+          reason: 'Audio disabled + undecodable video; encode H.264 ladder, no audio.',
+        };
+  }
   const audio =
     probe.streams.find((s) => s.kind === 'audio' && s.isDefault) ??
     probe.streams.find((s) => s.kind === 'audio');

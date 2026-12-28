@@ -55,7 +55,7 @@ export function OnboardingProfilePicker() {
         </h2>
         <p className="text-xs text-muted-foreground">{t('launchpad.profileHint')}</p>
       </div>
-      <div className="grid grid-cols-2 gap-2 min-[720px]:grid-cols-3">
+      <div className="grid grid-cols-2 gap-2 min-shell:grid-cols-3">
         {entries.map((entry) => (
           <button
             key={entry.id}

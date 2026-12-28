@@ -15,7 +15,7 @@ import {
   type ShortcutPlatform,
 } from './keyboard-shortcut-catalogue';
 
-export type { ShortcutCategory, ShortcutLocale, ShortcutPlatform };
+export type { ShortcutCategory, ShortcutPlatform };
 export { SHORTCUT_CATEGORIES };
 
 /** Catalogue entry plus display fields for the assignment API. */

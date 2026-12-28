@@ -14,6 +14,7 @@ import {
   serializeCustomRules,
 } from '@/lib/kicad/custom-rules';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
+import { withContentKeys } from '@/lib/with-content-keys';
 
 const TYPES: RuleItemType[] = [
   'track',
@@ -146,12 +147,13 @@ export function CustomRulesSection({
           aria-hidden
           className="mt-1 max-h-36 overflow-auto rounded-md border bg-muted/40 p-2 font-mono text-xs whitespace-pre-wrap"
         >
-          {highlight(text).map((part, index) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: token stream order is identity
-            <span key={index} className={part.className}>
-              {part.text}
-            </span>
-          ))}
+          {withContentKeys(highlight(text), (part) => `${part.className}:${part.text}`).map(
+            ({ key, item: part }) => (
+              <span key={key} className={part.className}>
+                {part.text}
+              </span>
+            ),
+          )}
         </pre>
       )}
       {parsed.errors.map((error) => (

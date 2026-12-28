@@ -125,8 +125,8 @@ function ToolbarRow({
     return () => observer.disconnect();
   }, [region]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: re-measure when the action set or label mode changes
   useLayoutEffect(() => {
+    void [actions, showLabel, focus]; // trigger only: re-measure when the action set or label mode changes
     const measure = measureRef.current;
     if (!measure) return;
     const next = [...measure.children].map(
