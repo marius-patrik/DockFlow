@@ -907,3 +907,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 4. **P2 delight/depth:** §14, tutorials, labs, collaboration-ready UX.
 
 Boxes flip only with verification evidence named in the same change.
+  Remaining: the long tail of smaller forms. Phase 46,
+  pins in form-adoption tests. Phase 50,
+  docs/plans/ux-phase50.md: adoption wave 8 — Source Control
+  new branch (blank Enter/click explained, one submit path),
+  Database rename table (visible label, blank explained) and
+  Video new playlist (visible label, blank explained); wiring
+  pins in form-adoption tests.)
