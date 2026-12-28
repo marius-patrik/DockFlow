@@ -27,6 +27,7 @@ import { EditModeSidebar } from '@/components/blender/EditModeSidebar';
 import { GeometryNodesProperties } from '@/components/blender/GeometryNodesProperties';
 import { GreasePencilProperties } from '@/components/blender/GreasePencilProperties';
 import { InputProperties } from '@/components/blender/InputProperties';
+import { PerformanceProperties } from '@/components/blender/PerformanceProperties';
 import { LatticeProperties } from '@/components/blender/LatticeProperties';
 import { MaterialProperties } from '@/components/blender/MaterialProperties';
 import { MetaballProperties } from '@/components/blender/MetaballProperties';
@@ -223,6 +224,7 @@ export function BlenderPanel() {
   const scriptingOperator = useMutation(trpc.blender.scriptingOperator.mutationOptions());
   const workspacesOperator = useMutation(trpc.blender.workspacesOperator.mutationOptions());
   const inputOperator = useMutation(trpc.blender.inputOperator.mutationOptions());
+  const performanceOperator = useMutation(trpc.blender.performanceOperator.mutationOptions());
   const [particleFrame, setParticleFrame] = useState(30);
   const materialUpdateTimer = useRef<number | null>(null);
 
@@ -1620,6 +1622,28 @@ export function BlenderPanel() {
                     ...(input.value !== undefined ? { value: input.value } : {}),
                     ...(input.source !== undefined ? { source: input.source } : {}),
                     ...(input.color ? { color: input.color } : {}),
+                  }),
+                )
+              }
+            />
+          </div>
+        )}
+        {sceneId !== null && document && (
+          <div className="max-h-[45%] shrink-0 overflow-y-auto">
+            <PerformanceProperties
+              document={document}
+              onOperator={(input) =>
+                void runOperator(() =>
+                  performanceOperator.mutateAsync({
+                    sceneId,
+                    operator: input.operator,
+                    ...(input.key ? { key: input.key } : {}),
+                    ...(input.value !== undefined ? { value: input.value } : {}),
+                    ...(input.jobId ? { jobId: input.jobId } : {}),
+                    ...(input.kind ? { kind: input.kind } : {}),
+                    ...(input.label ? { label: input.label } : {}),
+                    ...(input.priority !== undefined ? { priority: input.priority } : {}),
+                    ...(input.progress !== undefined ? { progress: input.progress } : {}),
                   }),
                 )
               }
