@@ -125,7 +125,8 @@ function GeneralSettings({ fullName }: { fullName: string }) {
           onChange={setDefaultBranch}
           onEnter={submit}
           error={errors.find((e) => e.fieldId === 'repo-settings-default-branch')?.message}
-        />        <div className="grid gap-1 text-xs text-muted-foreground sm:col-span-2">
+        />{' '}
+        <div className="grid gap-1 text-xs text-muted-foreground sm:col-span-2">
           {t('repository.settingsPage.description')}
           <Input
             aria-label={t('repository.settingsPage.description')}
