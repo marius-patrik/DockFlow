@@ -610,3 +610,150 @@ export function GlobalContextMenu({
     </DropdownMenu>
   );
 }
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+ * The menu stays short by construction: only context-relevant actions are
+ * top-level (clipboard in inputs/editors, the panel's primary contribution,
+ * provider extras, "Edit shell layout" on chrome). Everything else lives in
+ * grouped submenus — Clipboard, Panel (contributions by `group`/`priority`,
+ * see `groupContextActions`), Window, Layout, View, App.
+  // Customization layer (settings / profile context-menu.json): filters,
+  // Scope comes from the click itself (panel content ancestry / tab),
+  // never the active panel: sidebar, shell chrome, dialogs and layout
+  // editing must not inherit the active panel's menu.
+  const targetPanelId = menu?.targetInfo.panelId ?? null;
+  const inPanelContent = Boolean(menu?.targetInfo.inPanelContent);
+  const layoutEditing = shellEditMode && Boolean(menu?.targetInfo.shellElement);
+  const providerExtraActions: ToolbarAction[] = (
+    layoutEditing ? [] : (provider?.extraItems ?? [])
+  ).map((item) => ({
+      items={customizeContextActions(clipboardActionList, 'clipboard', menuConfig)}
+  const clipboardSubmenu = submenu(
+    contextGroupLabel('Clipboard', 'clipboard', menuConfig),
+    <Clipboard />,
+    clipboardItems,
+  const contributions = getToolbarContributions(
+    inPanelContent && !layoutEditing ? targetPanelId : null,
+    layoutEditing
+      ? []
+      : targetInfo
+        ? [...resolveContextActions(targetInfo), ...builtinTargetActions, ...customActions]
+        : customActions,
+    !layoutEditing && targetInfo && hasContextProducer(targetInfo.type)
+                id: 'context.send-percy',
+                label: 'Percy',
+                onSelect: () => void sendTargetToComposer(targetInfo, { kind: 'percy' }),
+  const groupSubmenus = (groups: { name: string; items: ToolbarAction[] }[], scope: string) =>
+    groups.map((group) =>
+        contextGroupLabel(group.name, scope, menuConfig),
+        groupIcons[group.name] ?? <SquareDashed />,
+        <ToolbarDropdownItems items={group.items} />,
+      ),
+  const targetGroupSubmenus = groupSubmenus(targetGrouped.groups, targetScope);
+  const contributionSubmenus = groupSubmenus(grouped.groups, targetScope);
+  const panelMenuSubmenu =
+    panelMenu && panelMenuItems.length > 0
+    inPanelContent &&
+    targetPanelId !== null &&
+    (PANEL_IDS as readonly string[]).includes(targetPanelId)
+  const scopedSubmenu = (
+    return items.length > 0
+          contextGroupLabel(label, scope, menuConfig),
+          icon,
+          <ToolbarDropdownItems items={items} />,
+  const windowSubmenu = scopedSubmenu(
+    'window',
+    'Window',
+    <AppWindow />,
+    inPanelContent && targetPanelId && !layoutEditing
+      ? [
+          ...(pinAction ? [pinAction] : []),
+          ...windowActionList.map((action, index) =>
+            pinAction && index === 0 ? { ...action, separatorBefore: true } : action,
+        ]
+      : [],
+  const layoutSubmenu = scopedSubmenu(
+    'layout',
+    'Layout',
+    <LayoutDashboard />,
+    buildLayoutActions(editLayoutAction),
+  const viewSubmenu = scopedSubmenu('view', 'View', <Eye />, buildViewActions(toggleSidebar));
+  const appSubmenu = scopedSubmenu('app', 'App', <Command />, buildAppActions(onOpenPalette));
+  // Shared tail for non-input contexts: grouped submenus only.
+  const submenuTail = (
+    <>
+      {clipboardSubmenu}
+      {targetGroupSubmenus}
+      {contributionSubmenus}
+      {panelMenuSubmenu}
+      {windowSubmenu}
+      {layoutSubmenu}
+      {viewSubmenu}
+      {appSubmenu}
+    </>
+          {menu.context === 'input' ? (
+            <>
+              {targetHeader}
+              {targetItems}
+              {sendToSubmenu}
+              {targetItems ? <DropdownMenuSeparator /> : null}
+              {providerExtras}
+              {providerExtras ? <DropdownMenuSeparator /> : null}
+              {clipboardItems}
+              {shellElementItems ? <DropdownMenuSeparator /> : null}
+              {shellElementItems}
+              {targetGroupSubmenus}
+            </>
+          ) : menu.context === 'tab' ? (
+            <>
+              {targetHeader}
+              {targetItems}
+              {sendToSubmenu}
+              {providerExtras}
+              {primaryItems}
+              {targetItems || providerExtras || primaryItems ? <DropdownMenuSeparator /> : null}
+              {shellElementItems}
+              {shellElementItems ? <DropdownMenuSeparator /> : null}
+              {submenuTail}
+            </>
+          ) : menu.context === 'editor' ? (
+            <>
+              {targetHeader}
+              {targetItems}
+              {sendToSubmenu}
+              {targetItems ? <DropdownMenuSeparator /> : null}
+              {providerExtras}
+              {providerExtras ? <DropdownMenuSeparator /> : null}
+              {clipboardItems}
+              <DropdownMenuSeparator />
+              {primaryItems}
+              {findInFilesItems.length > 0 ? (
+                <ToolbarDropdownItems items={findInFilesItems} />
+              ) : null}
+              <DropdownMenuSeparator />
+              {targetGroupSubmenus}
+              {contributionSubmenus}
+              {panelMenuSubmenu}
+              {windowSubmenu}
+              {layoutSubmenu}
+              {viewSubmenu}
+              {appSubmenu}
+            </>
+          ) : (
+            <>
+              {menu.context === 'chrome' && menu.targetInfo.type === 'chrome' ? (
+                <>
+                  {editLayoutItem}
+                  <DropdownMenuSeparator />
+                </>
+              ) : null}
+              {targetHeader}
+              {targetItems}
+              {sendToSubmenu}
+              {providerExtras}
+              {primaryItems}
+              {targetItems || providerExtras || primaryItems ? <DropdownMenuSeparator /> : null}
+              {shellElementItems}
+              {shellElementItems ? <DropdownMenuSeparator /> : null}
+              {submenuTail}
+            </>
+          )}
