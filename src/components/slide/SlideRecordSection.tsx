@@ -440,7 +440,6 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
         'microphone',
       )}
       {s.camera && (
-        // biome-ignore lint/a11y/useMediaCaption: live camera preview
         <video ref={videoRef} autoPlay muted playsInline className="w-full rounded-md border" />
       )}
       {check(

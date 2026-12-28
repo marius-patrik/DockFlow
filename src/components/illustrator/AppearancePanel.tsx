@@ -302,11 +302,14 @@ function StrokeEditor({
           onChange={(miterLimit) => patch({ miterLimit })}
         />
       </div>
-      {/* biome-ignore lint/a11y/noLabelWithoutControl: label wraps the Input control */}
-      <label className="flex items-center gap-1 text-xs text-muted-foreground">
+      <label
+        htmlFor="appearance-dash-pattern"
+        className="flex items-center gap-1 text-xs text-muted-foreground"
+      >
         Dash
         <Input
           className="h-7 flex-1 px-1 text-xs"
+          id="appearance-dash-pattern"
           aria-label="Dash pattern"
           placeholder="solid — e.g. 8 4 2 4"
           value={style.dash.join(' ')}
