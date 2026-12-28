@@ -199,6 +199,7 @@ export function StructureTab({
                   <Tip content="Rename column">
                     <Button
                       size="icon"
+                      aria-label="Rename column"
                       variant="ghost"
                       className="size-7"
                       onClick={() => {
@@ -212,6 +213,7 @@ export function StructureTab({
                   <Tip content="Drop column">
                     <Button
                       size="icon"
+                      aria-label="Drop column"
                       variant="ghost"
                       className="size-7"
                       onClick={() =>

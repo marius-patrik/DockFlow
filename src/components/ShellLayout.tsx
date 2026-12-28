@@ -20,19 +20,12 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import {
-  type CSSProperties,
-  lazy,
-  type ReactNode,
-  Suspense,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
 import { GripVertical } from '@/components/AnimatedIcon';
 import { SHELL_ELEMENT_RENDERERS } from '@/components/shell-elements';
 import { useSidebar } from '@/components/ui/sidebar';
 import { applyShellLayout } from '@/lib/apply-shell-layout';
+import { closePanelById, floatPanelById, openPanel } from '@/lib/layout';
 import { TAB_BAR_SELECTION_ID } from '@/lib/layout-edit-forms';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
 import {
@@ -48,12 +41,6 @@ import { isStatusItemVisible, parseHiddenStatusItems } from '@/lib/status-items'
 import { useAppStore } from '@/store/app-store';
 
 export { removeShellElementInstance } from '@/lib/shell-layout-actions';
-
-// Edit panel (palette/inspector/colour picker) loads on entering edit
-// mode, keeping it out of the shell chunk (perf budget).
-const ShellEditPanel = lazy(() =>
-  import('@/components/ShellEditPanel').then((m) => ({ default: m.ShellEditPanel })),
-);
 
 /**
  * Shell layout edit mode runtime: one DndContext spans titlebar, status bar
@@ -305,6 +292,21 @@ export function ShellLayoutProvider({ children }: { children: ReactNode }) {
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
+  // The layout editor is a real tab (`layout` panel): entering edit
+  // mode opens it as a floating window by default (an already-floating
+  // editor stays where it is; a docked one floats), leaving edit mode
+  // closes it. It remains a normal tab while open — dock, split, pin.
+  const wasEditMode = useRef(false);
+  useEffect(() => {
+    if (editMode && !wasEditMode.current) {
+      openPanel('layout');
+      floatPanelById('layout', { width: 400, height: window.innerHeight - 24 });
+    } else if (!editMode && wasEditMode.current) {
+      closePanelById('layout');
+    }
+    wasEditMode.current = editMode;
+  }, [editMode]);
+
   // Esc exits edit mode (the chrome itself is pointer-events-none while
   // editing, so menu/account entry points can't be used to leave).
   // Clicking the Dockview tab bar selects it for the generated tab-bar
@@ -318,6 +320,8 @@ export function ShellLayoutProvider({ children }: { children: ReactNode }) {
       const target = event.target as HTMLElement | null;
       if (!target?.closest('.dv-tabs-and-actions-container')) return;
       if (target.closest('[data-shell-edit-panel]')) return;
+      // The layout editor's own floating tab bar is not the shell tab bar.
+      if (target.closest('.dv-groupview')?.querySelector('[data-panel-id="layout"]')) return;
       event.preventDefault();
       event.stopPropagation();
       useAppStore.getState().setSelectedShellInstance(TAB_BAR_SELECTION_ID);
@@ -329,6 +333,7 @@ export function ShellLayoutProvider({ children }: { children: ReactNode }) {
       const target = event.target as HTMLElement | null;
       if (!target?.closest('.dv-tabs-and-actions-container')) return;
       if (target.closest('[data-shell-edit-panel]')) return;
+      if (target.closest('.dv-groupview')?.querySelector('[data-panel-id="layout"]')) return;
       dragStart = { x: event.clientX, y: event.clientY };
     };
     const onPointerUp = (event: PointerEvent) => {
@@ -458,11 +463,6 @@ export function ShellLayoutProvider({ children }: { children: ReactNode }) {
       onDragCancel={onDragCancel}
     >
       {children}
-      {editMode ? (
-        <Suspense fallback={null}>
-          <ShellEditPanel />
-        </Suspense>
-      ) : null}
       <DragOverlay>
         {activeDrag ? (
           <div className="rounded-md border border-primary bg-popover px-2 py-1 text-xs font-medium text-popover-foreground shadow-lg">

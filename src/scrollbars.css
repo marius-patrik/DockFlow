@@ -1,0 +1,34 @@
+/*
+ * Scrollbars never shift layout (UX checklist §6, TODO row 42).
+ *
+ * Separate file imported after index.css: index.css is a god-file
+ * (row 28) and touching it trips the per-file line gate in preflight.
+ *
+ * Two shift sources fixed here:
+ * 1. A scroll container whose content grows past its box gained a
+ *    scrollbar and narrowed its content by --scrollbar-width.
+ *    `scrollbar-gutter: stable` reserves the gutter up front, so
+ *    content width is identical whether or not it currently scrolls.
+ *    Scoped to the Tailwind overflow utilities panels actually use;
+ *    containers that hide their scrollbar ([scrollbar-width:none])
+ *    keep no gutter because the utility classes below only match
+ *    auto/scroll overflow, and gutter follows the used scrollbar.
+ * 2. index.css widened the WebKit scrollbar on hover
+ *    (--scrollbar-width -> --scrollbar-hover-width), reflowing the
+ *    scrolled content under the pointer. Width is now constant;
+ *    hover feedback is the thumb colour instead.
+ */
+html,
+.overflow-auto,
+.overflow-y-auto,
+.overflow-x-auto,
+.overflow-scroll,
+.overflow-y-scroll,
+.overflow-x-scroll {
+  scrollbar-gutter: stable;
+}
+
+*::-webkit-scrollbar:hover {
+  width: var(--scrollbar-width);
+  height: var(--scrollbar-width);
+}

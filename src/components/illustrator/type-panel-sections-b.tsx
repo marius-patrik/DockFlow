@@ -1,3 +1,4 @@
+import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { nodeSubpaths, type ParagraphAttrs } from '@/lib/illustrator/model';
 import { changeCase, smartPunctuation } from '@/lib/illustrator/text';
@@ -444,15 +445,16 @@ export function TypePanelSectionsB({ ctx }: { ctx: TypePanelReadyCtx }) {
         />
         <div className="grid grid-cols-8 gap-0.5 pt-1">
           {(glyphsQuery.data?.glyphs ?? []).map((glyph) => (
-            <button
-              key={glyph.codepoint}
-              type="button"
-              title={glyph.name}
-              className="rounded border py-1 text-base hover:bg-accent"
-              onClick={() => setText(node.text + glyph.char)}
-            >
-              {glyph.char}
-            </button>
+            <Tip key={glyph.codepoint} content={glyph.name}>
+              <button
+                type="button"
+                aria-label={glyph.name}
+                className="rounded border py-1 text-base hover:bg-accent"
+                onClick={() => setText(node.text + glyph.char)}
+              >
+                {glyph.char}
+              </button>
+            </Tip>
           ))}
         </div>
         {!glyphsQuery.data && (

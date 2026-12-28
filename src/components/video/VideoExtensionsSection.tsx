@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Blocks, Play, Plus, Smartphone, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
@@ -157,13 +158,15 @@ export function VideoExtensionsSection({
       <div className="flex flex-col gap-1">
         {extensions.map((ext) => (
           <div key={ext.id} className="flex items-center gap-2 text-sm">
-            <span className="min-w-0 flex-1 truncate" title={ext.description}>
-              {ext.name}{' '}
-              <span className="text-xs text-muted-foreground">
-                {ext.kind}
-                {ext.builtin ? ' · built-in' : ''}
+            <Tip content={ext.description}>
+              <span className="min-w-0 flex-1 truncate">
+                {ext.name}{' '}
+                <span className="text-xs text-muted-foreground">
+                  {ext.kind}
+                  {ext.builtin ? ' · built-in' : ''}
+                </span>
               </span>
-            </span>
+            </Tip>
             {ext.kind === 'filter' && ext.filter ? (
               <Button
                 size="sm"
