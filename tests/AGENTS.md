@@ -3,6 +3,8 @@
 Root rules: [`../.agents/AGENTS.md`](../.agents/AGENTS.md) (binding).
 This file adds only test-local gotchas; keep it short.
 
+Form follows function.
+
 - `tests/unit/*.test.ts` always run in verify (incl. `--quick`):
   pure libs get a unit test file in the same change; every bug fix
   lands with a regression test; property tests where an invariant

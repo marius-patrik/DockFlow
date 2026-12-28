@@ -6506,3 +6506,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   OOXML styles.xml. Workbook-level assignments survive Univer via
   panel sidecar. 4 parity boxes flipped (116/738 in tree,
   130/724 built incl. slices 12-14).
+- 2026-12-28: theme CI track — registered activitybar-start radius/width/label, stock `--min-target-size`, completed windows-xp foreground palette (contrast green), theme-stack smoke 7 profiles, palette/shell literals routed to theme tokens (ratchet baselines shrunk).

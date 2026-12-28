@@ -3,6 +3,8 @@
 Root rules: [`../.agents/AGENTS.md`](../.agents/AGENTS.md) (binding).
 This file adds only script-local gotchas; keep it short.
 
+Form follows function.
+
 - `scripts/verify.ts` is the single gate (local = CI); add/change
   checks there, never duplicate checks in workflow YAML. Editing
   gates/baselines/frozen tests to pass your own change is tier 3 —
