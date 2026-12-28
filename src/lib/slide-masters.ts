@@ -131,24 +131,7 @@ export function ensureMasters(deck: SlideDeck): SlideDeck {
   return { ...deck, masters: [master], activeMasterId: master.id };
 }
 
-export function masterForSlide(deck: SlideDeck, slide: Slide): SlideMaster {
-  const withMasters = ensureMasters(deck);
-  return (
-    withMasters.masters.find((m) => m.id === slide.masterId) ??
-    withMasters.masters.find((m) => m.id === withMasters.activeMasterId) ??
-    withMasters.masters[0]
-  );
-}
 
-export function layoutDefForSlide(deck: SlideDeck, slide: Slide): SlideLayoutDef {
-  const master = masterForSlide(deck, slide);
-  return (
-    master.layouts.find((l) => l.id === slide.layoutId) ??
-    master.layouts.find((l) => l.builtIn === slide.layout) ??
-    master.layouts[1] ??
-    master.layouts[0]
-  );
-}
 
 function mapMaster(deck: SlideDeck, masterId: string, fn: (m: SlideMaster) => SlideMaster) {
   const withMasters = ensureMasters(deck);
