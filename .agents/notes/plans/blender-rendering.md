@@ -1,7 +1,7 @@
 # Blender Rendering & Compositor — slice 33 (§15)
 
 Contract for the Rendering & Compositor core. Compound parity boxes
-in `docs/parity/blender.md` §15 stay unchecked until every clause is
+in `.agents/notes/parity/blender.md` §15 stay unchecked until every clause is
 verified end-to-end (standing convention, slices 28–32); §15 lines
 are annotated with what this slice lands.
 

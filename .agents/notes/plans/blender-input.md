@@ -1,6 +1,6 @@
 # Blender Keyboard, Mouse & Input — slice 38 (§20)
 
-Compound boxes in `docs/parity/blender.md` §20 stay unchecked until
+Compound boxes in `.agents/notes/parity/blender.md` §20 stay unchecked until
 every clause is verified end-to-end (standing convention); §20 lines
 are annotated with what this slice lands. No new dependencies: the
 keymap model, chord algebra, expression evaluator and colour maths

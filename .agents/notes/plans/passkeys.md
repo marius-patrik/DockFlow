@@ -9,7 +9,7 @@ fail-closed (`src/server/resolve-passkey-config.ts`); the client
 shows passkey UI only on origins the ceremony accepts. Enrol +
 verify ceremony on the desktop origin outstanding.
 2FA (TOTP + backup codes) is implemented on `agent/login-polish`
-(`docs/plans/login-2fa.md`); this plan stacks on that branch
+(`.agents/notes/plans/login-2fa.md`); this plan stacks on that branch
 (`agent/passkey-plan`) and covers passkeys only.
 
 ## Feasibility verdict

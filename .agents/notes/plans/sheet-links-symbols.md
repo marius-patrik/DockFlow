@@ -2,7 +2,7 @@
 
 Status: implemented 2026-12-27. Parity 134 → 144 checked / 710 open (10 boxes; auto-detect-while-typing stays open). Base: slice 14 tip (134 checked / 720
 open, Data Outline & Subtotal, unmerged — this slice stacks on it).
-Parity: `docs/parity/sheet.md` Insert > Links (8 open boxes) and
+Parity: `.agents/notes/parity/sheet.md` Insert > Links (8 open boxes) and
 Insert > Symbols (3 open boxes). No new dependencies, no profile
 special cases.
 

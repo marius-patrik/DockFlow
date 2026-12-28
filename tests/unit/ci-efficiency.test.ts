@@ -41,7 +41,7 @@ describe('verify shard partition', () => {
 
 describe('docs-only classification', () => {
   test('all-Markdown change is docs-only', () => {
-    expect(isDocsOnly(['.agents/TODO.md'])).toBe(true);
+    expect(isDocsOnly(['.agents/PLAN.md'])).toBe(true);
     expect(isDocsOnly(['README.md', '.agents/notes/plans/x.md', 'src/lib/AGENTS.md'])).toBe(true);
   });
 

@@ -1,6 +1,6 @@
 # Blender Motion Tracking & Masking — slice 35 (§17)
 
-Compound boxes in `docs/parity/blender.md` §17 stay unchecked until
+Compound boxes in `.agents/notes/parity/blender.md` §17 stay unchecked until
 every clause is verified end-to-end (standing convention); §17 lines
 are annotated with what this slice lands. No new dependencies.
 

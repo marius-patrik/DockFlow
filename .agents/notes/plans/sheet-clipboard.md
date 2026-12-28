@@ -1,6 +1,6 @@
 # Sheet slice 9 — Home Clipboard, Fill, AutoSum
 
-Status: implemented 2026-12-27. Parity 45 -> 58 checked / 796 open. Parity: `docs/parity/sheet.md` Home >
+Status: implemented 2026-12-27. Parity 45 -> 58 checked / 796 open. Parity: `.agents/notes/parity/sheet.md` Home >
 Clipboard + Editing (fill/AutoSum/series). Stacked on slice 8
 (`agent/sheet-parity-slice8`). No new dependencies, no profile special
 cases.

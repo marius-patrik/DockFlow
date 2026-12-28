@@ -1,6 +1,6 @@
 # Video slice 22 — Disc Navigation Depth (§22 remainder)
 
-Contract, built against `docs/parity/video.md` §22 (DVD menus/titles/
+Contract, built against `.agents/notes/parity/video.md` §22 (DVD menus/titles/
 chapters/angles/region and Blu-ray playlists/angles were the partial
 remainder of slice 6). No new dependencies; no profile special cases.
 All procedures auto-project as MCP tools. CSS/AACS/BD+/BD-J are never

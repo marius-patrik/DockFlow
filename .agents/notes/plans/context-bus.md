@@ -1,8 +1,7 @@
 # Plan + contract: context bus
 
 Status: slices 1–5 implemented 2026-12-27 (contract, producers, Send-to, composer chips + @file/@diff/@selection/@terminal/@page mentions, chat/Assistant/ACP consumers, create-PR branch card/dialog, branch-from-issue, PR checks + send-failing-checks, per-hunk review, omnibar/palette/toolbar actions). ADR-0030. Positive statements
-only; this file is the contract the code is built against. Source:
-`docs/ARCHITECTURE-PRODUCT-REVIEW.md` §7 (context bus + create-PR loop).
+only; this file is the contract the code is built against.
 
 ## Goal
 

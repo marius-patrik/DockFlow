@@ -1,7 +1,7 @@
 # Plan + contract: Blender-parity 3D editor panel
 
 Status: slice 28 implemented 2026-12-27 (§10 particles & hair core.
-Contract: `docs/plans/blender-particles.md` — per-object
+Contract: `.agents/notes/plans/blender-particles.md` — per-object
 emitter/hair particle systems, deterministic seeded emission +
 Newtonian/keyed physics, children/kink, groom brushes, bake cache,
 convert to curves/point cloud, Particles & Hair sidebar section +
@@ -12,7 +12,7 @@ groom painting remain. Verified unit tests 16/16 + blender-smoke
 particle checks incl. MCP projection (world/light smoke check
 pre-existing failure on slice-27 base). Slice 27 implemented
 2026-12-27 (§9 geometry nodes core.
-Contract: `docs/plans/blender-geometry-nodes.md` — geometry node
+Contract: `.agents/notes/plans/blender-geometry-nodes.md` — geometry node
 group data-blocks + geometryNodes modifier with exposed interface
 inputs, 56-node catalogue (input/output/primitives/geometry/
 points/instances/attributes/utilities), point/face/instance field
@@ -26,7 +26,7 @@ groups and raycast/proximity remain. Verified unit tests 11/11 +
 blender-smoke geometry checks incl. MCP projection; the slice-26
 world/light smoke check fails on the slice-26 base too
 (pre-existing). Slice 26 implemented 2026-12-27 (§8 world + light shader
-nodes. Contract: `docs/plans/blender-world-light.md` — scene
+nodes. Contract: `.agents/notes/plans/blender-world-light.md` — scene
 document `worlds` data-blocks + `activeWorldId` (multiple worlds,
 fake user, mist settings), Background/World Output + Light
 Output/Light Falloff/IES catalogue nodes, ray-path shading
@@ -40,7 +40,7 @@ sidebar section with tree editors. IES external file parsing,
 volumetric path tracing and the mist render pass remain.
 Verified unit tests 11/11 + blender-smoke all ok incl. MCP
 projection). Slice 25 implemented 2026-12-27 (§8 shader node groups.
-Contract: `docs/plans/blender-node-groups.md` — scene document
+Contract: `.agents/notes/plans/blender-node-groups.md` — scene document
 `nodeGroups` data-blocks with typed interface (defaults/tooltips/
 panels/min-max), `group` instances resolved dynamically everywhere
 sockets validate/edit, recursive flattening
@@ -366,7 +366,7 @@ edited meshes render in the viewport and export through glTF.
 Remaining slice-2 scope: knife project, modal tools (bevel/loop-cut drag),
 loop-cut falloff type, bevel loop slide + miter types,
 proportional/mirror compose in modal tools, bevel profile/taper
-objects, curve pen/draw tools, multi-object editing. Parity checklist: `docs/parity/blender.md` (715 boxes,
+objects, curve pen/draw tools, multi-object editing. Parity checklist: `.agents/notes/parity/blender.md` (715 boxes,
 slice-1/2 items partial, none flipped until full parity behaviour
 verifies).
 
@@ -570,7 +570,7 @@ Principled parameters for glTF/FBX/USD preview surface).
 ## 6. Sequencing (viewport + modelling first)
 
 Each slice flips its parity boxes only with verification (§8). Slices
-land top-down through `docs/parity/blender.md` sections.
+land top-down through `.agents/notes/parity/blender.md` sections.
 
 0. **Decisions + spikes.** Patrik picks D1–D7 (§7). Spikes: viewport
    orbit/select/transform on a 1M-tri glTF; sculpt stroke T1 prediction

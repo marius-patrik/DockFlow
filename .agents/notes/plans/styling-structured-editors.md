@@ -1,6 +1,6 @@
 # Styling: structured theme-var editors + where-used
 
-Status: done (2026-12-27). Checklist: `docs/STYLING-ENGINE.md` §A
+Status: done (2026-12-27). Checklist: `.agents/notes/STYLING-ENGINE.md` §A
 (text vars get structured editors) + §X (var search + "where used" in
 theme editor; search already ships, where-used lands here).
 

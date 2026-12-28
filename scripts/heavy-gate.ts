@@ -8,7 +8,7 @@
  * Example: bun scripts/heavy-gate.ts -- bun run typecheck
  *
  * Before taking a slot it also waits for system load/memory headroom
- * (scripts/load-aware.ts, TODO row 112): two allowed heavy commands
+ * (scripts/load-aware.ts, PLAN row 12): two allowed heavy commands
  * must not start on a box already overloaded. The --timeout budget is
  * shared across the load wait and the slot wait. Load thresholds are
  * env-adjustable; DOCKFLOW_LOAD_GATE=0 disables the load check.

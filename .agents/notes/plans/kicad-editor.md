@@ -207,16 +207,16 @@ DXF/footprint/graphic sources, dimension value/geometry for aligned/
 orthogonal/leader/radial/angular, QR/Code 39/EAN-13 barcodes,
 stackup/drill tables, board/drill origins; `src/lib/kicad/board-graphics.ts`,
 `kicad.graphics.*` MCP tools (313 kicad tools), Graphics sidebar
-section; contract `docs/plans/kicad-board-graphics.md`) + slice 26
+section; contract `.agents/notes/plans/kicad-board-graphics.md`) + slice 26
 (schematic editor depth §2: item bounds, box selection contain/
 intersect with kind filter, find/replace, block operations,
 align/distribute, inspector, net highlight, zoom presets, named
 history; `src/lib/kicad/schematic-editor.ts`,
 `kicad.schematicEditor.*` MCP tools (322 kicad tools), Schematic
-edit sidebar section; contract `docs/plans/kicad-schematic-editor.md`)
+edit sidebar section; contract `.agents/notes/plans/kicad-schematic-editor.md`)
 implemented
 2026-12-27; tracked in
-`docs/parity/kicad.md`. Positive statements only;
+`.agents/notes/parity/kicad.md`. Positive statements only;
 this file is the contract the code is built against. Every dependency
 choice in §7 waits for Patrik's decision before installation.
 

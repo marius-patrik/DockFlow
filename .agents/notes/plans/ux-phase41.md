@@ -1,6 +1,6 @@
 # UX phase 41 — numeric-input adoption wave 8 (PCB + Image)
 
-Contract for the §18 Forms P1 remainder in `docs/UX-IMPROVEMENTS.md`.
+Contract for the §18 Forms P1 remainder in `.agents/notes/UX-IMPROVEMENTS.md`.
 Phases 32–39 adopted the shared `NumericInput` in Settings, ports,
 Document bars, Keychain OTP, Slide/Vector inspectors, CAD sections
 and the optional-value variant; phase 37 (3D sidebar, branch

@@ -2,9 +2,9 @@
 
 Status: landed 2026-12-27 (panel + engine + server + tests; parity
 311 checked / 220 open, 332 kicad MCP tools). Field text properties
-remain partial in `docs/parity/kicad.md` §2.
+remain partial in `.agents/notes/parity/kicad.md` §2.
 
-Contract for parity §2 "Symbols" (`docs/parity/kicad.md`). No new
+Contract for parity §2 "Symbols" (`.agents/notes/parity/kicad.md`). No new
 dependencies; the pure engine is shared by panel and server so every
 operation auto-projects as MCP tools through tRPC.
 

@@ -1,7 +1,8 @@
 /**
- * Git merge driver for `.agents/TODO.md` / `BACKLOG.md` / `DECISIONS.md` (see `.gitattributes`):
- * `bun scripts/todo-merge-driver.ts %O %A %B` — merges rows by item
- * instead of line union, so parallel TODO edits cannot duplicate rows.
+ * Git merge driver for `.agents/PLAN.md` (see `.gitattributes`):
+ * `bun scripts/todo-merge-driver.ts %O %A %B` — merges TODO/BACKLOG/
+ * DECISIONS section rows by item instead of line union, so parallel
+ * PLAN edits keep every row unique.
  * Installed by scripts/install-hooks.ts (merge.todo.driver config);
  * GitHub-side merges cannot run it, so the merge-artefacts gate is the
  * backstop there. Exit 0 = clean merge written into %A.

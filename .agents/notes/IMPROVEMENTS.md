@@ -1,8 +1,8 @@
 # Improvements
 
-Self-maintaining, positive-only, always current: every proposal states what
+Self-maintaining, always current: every proposal states what
 Dockflow gains, in priority order, with the evidence that motivates it.
-Items move to `docs/plans/` (plan + contract) when work starts, and leave
+Items move to `.agents/notes/plans/` (plan + contract) when work starts, and leave
 this list when verified. Ultracustomizable is the goal; every proposal
 extends an existing system consistently and discoverably. Latency first,
 heavy processing on the server, dependency choices discussed with Patrik.
@@ -19,7 +19,7 @@ paths); counts are as-read and re-verified when each item starts.
    one-click fix per row, and a `setup-status` shell element badges
    anything needing attention. Evidence: blockers live in four panels
    (chat key, Google/Apple credentials, vault state) while first run
-   shows three buttons. Plan first: `docs/plans/setup-state.md`.
+   shows three buttons. Plan first: `.agents/notes/plans/setup-state.md`.
 2. **Visible backup, sync and production state.** Nightly off-VM
    `pg_dump` with rotation and a tested restore in `verify`; a
    `sync-status` shell element (saved / syncing / offline / conflict)
@@ -53,7 +53,7 @@ paths); counts are as-read and re-verified when each item starts.
    shortcuts overlay shows current bindings with click-to-rebind.
    Evidence: palette holds panels + ~11 hardcoded actions + active-panel
    toolbar only; keybindings per panel range from Browser 11 to eight
-   panels at 0. Plan first: `docs/plans/command-registry.md`.
+   panels at 0. Plan first: `.agents/notes/plans/command-registry.md`.
 6. **Toolbar / omnibar / tab-bar customisation parity with the context
    menu.** A `general.toolbar` JSON layer (hide/rename/reorder/regroup
    per panel + custom actions), Settings → Toolbar editor reusing the
@@ -96,7 +96,7 @@ paths); counts are as-read and re-verified when each item starts.
     last, by domain behind a migration barrel. Leaf libs continue the
     one-function-per-file split (`document`, `keybindings`, `pdf`,
     `browser-url`, `omnibar`, `browser-engine`, `keychain-otp`).
-    Refresh `docs/CODE-QUALITY.md` baselines once the tree settles.
+    Refresh `.agents/notes/CODE-QUALITY.md` baselines once the tree settles.
 11. **i18n completeness.** The ~100 literal `t()` keys absent from every
     locale (~96 `document.*`, `browser.loading`, 3 keychain) join
     EN/CS/SK; verify asserts every literal key exists in EN; the 356
@@ -131,9 +131,9 @@ paths); counts are as-read and re-verified when each item starts.
 16. **Single-source docs.** AGENTS.md holds rules + gotchas, PRD holds
     status + roadmap, ADRs hold decisions, README holds run instructions
     + links; stack/panel/auth facts live in one place and link elsewhere.
-    AUDIT / CODE-REVIEW / ARCHITECTURE-PRODUCT-REVIEW / raw audits fold
-    into PRD + plans and archive as dated snapshots with status headers.
-    A `docs/README.md` index lists PRD, ADRs, plans with status, parity
+    Audit findings fold into PRD + plans; the dated report itself is
+    deleted once folded in.
+    A `.agents/notes/README.md` index lists PRD, ADRs, plans with status, parity
     and this file; verify extends freshness to README, TODO, plans and
     `.agents/AGENTS.md`, and checks ADR-index and plan-status truth
     (referenced scripts/files exist). Evidence: the same facts live in
@@ -148,7 +148,7 @@ paths); counts are as-read and re-verified when each item starts.
 
 ## P2 — compounding product
 
-18. **Context bus + create-PR.** The written `docs/plans/context-bus.md`
+18. **Context bus + create-PR.** The written `.agents/notes/plans/context-bus.md`
     lands: send editor selection / git diff / terminal selection / DB
     result / browser page to Percy or an ACP agent, @file mentions,
     merged Git+GitHub source control with create-PR, agent diff-review
@@ -170,7 +170,7 @@ paths); counts are as-read and re-verified when each item starts.
 
 - P0 #1 setup checklist: `setup.status` server query + empty-workspace
   checklist + `setup-status` shell element (contract
-  `docs/plans/setup-state.md`).
+  `.agents/notes/plans/setup-state.md`).
 - P0 #2 (element): `sync-status` shell element
   (saved/syncing/offline/conflict). Backup/restore + production
   serving remain open above.
@@ -182,7 +182,7 @@ paths); counts are as-read and re-verified when each item starts.
 - README rewritten to the current app: twelve panels, global toolbar,
   secondary areas, pinned placements, stacking profiles, device-flow
   GitHub, 33 ui primitives, `bun run verify`, links to canonical docs.
-- TODO.md aligned with ADR-0018: GitHub device flow is live; Google and
+- PLAN.md aligned with ADR-0018: GitHub device flow is live; Google and
   Apple credential steps remain.
 - PRD principle 4 sentence repaired, context-menu customisation stated
   positively, non-active-tab right-click marked done, profile layers

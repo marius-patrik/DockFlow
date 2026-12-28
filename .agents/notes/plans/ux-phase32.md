@@ -1,6 +1,6 @@
 # UX phase 32 — unit-aware numeric inputs, format-on-blur
 
-Contract for the §18 Forms P1 item in `docs/UX-IMPROVEMENTS.md`
+Contract for the §18 Forms P1 item in `.agents/notes/UX-IMPROVEMENTS.md`
 ("smart defaults … format-on-blur with undo; unit-aware numeric
 inputs"), scoped to the one shared settings number control so every
 numeric setting inherits it.

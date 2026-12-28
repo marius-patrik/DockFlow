@@ -1,6 +1,6 @@
 # Styling §Y — parity counter + grep gates
 
-Contract (2026-12-27). Checklist: `docs/STYLING-ENGINE.md` §Y.
+Contract (2026-12-27). Checklist: `.agents/notes/STYLING-ENGINE.md` §Y.
 Skipped as already built on unmerged branches: chat (§U), spacing
 (§C), dock/rail (§N), motion (§H), contrast (§K), density (§J),
 sidebar/toast, token aliases (§A), panel-generic (§V), structured
@@ -9,8 +9,8 @@ editors + where-used (§A/§X).
 ## Behaviour
 
 - `scripts/parity-count.ts` counts checked/open checkboxes in every
-  `docs/parity/*.md` plus `docs/STYLING-ENGINE.md` (and
-  `docs/UX-IMPROVEMENTS.md`, same checkbox convention), discovered by
+  `.agents/notes/parity/*.md` plus `.agents/notes/STYLING-ENGINE.md` (and
+  `.agents/notes/UX-IMPROVEMENTS.md`, same checkbox convention), discovered by
   directory listing — a new parity file is counted with no code change.
   CLI prints one line per file plus a total; `--json` for tooling.
   `scripts/verify.ts` reports every file (previously sheet/slide/

@@ -1,7 +1,7 @@
 # Music library sources & ingestion (slice 39)
 
 Contract for closing the Library — sources & ingestion section of
-`docs/parity/music.md`. Existing foundations stay: library roots with
+`.agents/notes/parity/music.md`. Existing foundations stay: library roots with
 per-root enable/disable in `music.libraryRoots` (slice 27),
 `music.scanHostFolder` chunked recursive scan with progress/ETA/cancel
 (slice 25), `music.importFromHost` recursive folder import,

@@ -1,6 +1,6 @@
 # Document §7 References — plan and contract
 
-Status: implemented 2026-12-27 (192 checked / 599 remain on this base). Parity: `docs/parity/document.md` §7.
+Status: implemented 2026-12-27 (192 checked / 599 remain on this base). Parity: `.agents/notes/parity/document.md` §7.
 §6 Layout is built on `agent/document-layout` (unmerged); this slice is
 disjoint from it and from `agent/document-design`.
 

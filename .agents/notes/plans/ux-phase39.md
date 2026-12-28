@@ -1,6 +1,6 @@
 # UX phase 39 — numeric-input adoption wave 6 (optional variant + Document bars)
 
-Contract for the §18 Forms P1 remainder in `docs/UX-IMPROVEMENTS.md`
+Contract for the §18 Forms P1 remainder in `.agents/notes/UX-IMPROVEMENTS.md`
 ("the long tail of panel numeric fields (per-panel helpers in
 3D/CAD/PCB/Image/Video/Music/Document bars)"), after phase 38
 adopted the shared `NumericInput` in the CAD sections and phase 37

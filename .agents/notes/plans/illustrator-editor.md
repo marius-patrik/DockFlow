@@ -334,7 +334,7 @@ consumers: `nodeBounds`/`boundsOf` accept a bounds mode
 bounds + free-transform handles honour it. Server
 `illustrator.shapeWidgets/shapeWidgetDrag` auto-MCP.
 Slice 18 (§5 Selection canvas completion, parity 323/714,
-contract `docs/plans/vector-selection-canvas.md`): engine
+contract `.agents/notes/plans/vector-selection-canvas.md`): engine
 `src/lib/illustrator/direct-selection.ts` — anchor/handle/segment
 hit testing (anchors win over segments, curved segments hit where
 drawn), hover anchor per preference, Shift anchor toggling,
@@ -351,7 +351,7 @@ named undo/redo steps for commits and drag transactions. Server
 `illustrator.directSelection/directEdit` auto-MCP. §5 remainder:
 Edit Colors/Edit Original entry points, history as document
 versions (§1). Slice 19 (§6 Path Operations, parity 334/714,
-contract `docs/plans/vector-path-operations.md`): engine
+contract `.agents/notes/plans/vector-path-operations.md`): engine
 `src/lib/illustrator/path-operations.ts` — Pathfinder options
 (precision snap, redundant-point removal, divide/outline unpainted
 removal) applied in the server `pathfinder` procedure, ring
@@ -369,7 +369,7 @@ averageReverse/splitIntoGrid/pathGuides/trimMarks/expandGradient`
 auto-MCP. §6 remainder: offset/outline live-effect depth, expand
 toggles, blend/envelope/rasterize/flatten (§14/§16/§17 surfaces).
 Slice 20 (§7 Appearance & Graphic Styles, parity 347/714, contract
-`docs/plans/vector-appearance-styles.md`): unified appearance rows
+`.agents/notes/plans/vector-appearance-styles.md`): unified appearance rows
 (`stackOrder` interleaves items/effects, opacity pinned bottom),
 drag/Alt-drag/keyboard reorder syncing evaluation order,
 object/group/layer targets with contained-artwork painting in
@@ -381,7 +381,7 @@ appearanceCopy/appearanceTarget/graphicStyleOp/graphicStyleLibrary/
 defaultAppearance` auto-MCP. §7 remainder: knockout interplay (§16),
 eyedropper tool (§8).
 Slice 21 (§8 Colour system depth, parity 361/714, contract
-`docs/plans/vector-colour-system.md`): colour definition in
+`.agents/notes/plans/vector-colour-system.md`): colour definition in
 CMYK/RGB/HSB/Web/Lab/Grayscale + gamut warning, spot alternates,
 tint/registration/None swatches, merge/duplicate/options, built-in
 + JSON swatch libraries with persistent pins, harmony-linked colour
@@ -394,7 +394,7 @@ patterns, colour management/soft proof.
 Remaining slices
 per §7 (polish/co-editing). Positive statements only; this file is the
 contract the code is built against. Feature scope is the checklist in
-`docs/parity/illustrator.md` (714 boxes, 28 sections); parity means every
+`.agents/notes/parity/illustrator.md` (714 boxes, 28 sections); parity means every
 box checked + verified. Dependency picks marked **DECISION (Patrik)**
 follow the standing rule: options with trade-offs first, install after
 Patrik picks. This plan installs nothing and implements nothing.

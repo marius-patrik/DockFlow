@@ -164,4 +164,4 @@ in the release notes, not hidden.
    Authenticode (secrets drop in; updater already signed).
 4. Server runtime data layout for anyone (per-user workspace/data
    dirs — anyone-audit programme) and production serving/backup
-   (PLAN #65).
+   (PLAN row 14).

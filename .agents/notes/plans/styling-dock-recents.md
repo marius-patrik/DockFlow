@@ -1,7 +1,7 @@
 # Styling §N — dock recents, separator placement, taskbar labels mode
 
 Status: done 2026-12-27 (branch `agent/styling-dock-recents`).
-Checklist: `docs/STYLING-ENGINE.md` §N.
+Checklist: `.agents/notes/STYLING-ENGINE.md` §N.
 
 ## Contract
 

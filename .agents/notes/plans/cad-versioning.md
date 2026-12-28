@@ -1,6 +1,6 @@
 # CAD §1 Versioning & Branching — slice 20 contract
 
-Parity: `docs/parity/fusion360.md` §1 "Versioning and branching"
+Parity: `.agents/notes/parity/fusion360.md` §1 "Versioning and branching"
 (11 boxes, all open before this slice; §1 documents/projects landed
 in slice 19, so this is the next top-down block).
 

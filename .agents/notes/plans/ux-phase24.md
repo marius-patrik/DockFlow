@@ -1,6 +1,6 @@
 # UX phase 24 — opt-in sound design
 
-Contract for the §14 P1 box in `docs/UX-IMPROVEMENTS.md`: "Sound
+Contract for the §14 P1 box in `.agents/notes/UX-IMPROVEMENTS.md`: "Sound
 design (opt-in, off by default): subtle success/error/message cues
 with volume + per-event toggles." It stacks on `agent/ux-phase23`
 (merging it lands phases 19–24). Phases 1–23 covered launchpad,

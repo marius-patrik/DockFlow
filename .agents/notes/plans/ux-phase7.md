@@ -1,6 +1,6 @@
 # UX programme phase 7 — sign-in / sign-up form
 
-Contract for the phase-7 slice of `docs/UX-IMPROVEMENTS.md` (§17 P0
+Contract for the phase-7 slice of `.agents/notes/UX-IMPROVEMENTS.md` (§17 P0
 auth form, §3 P0 error states, §4 P0 error copy, §8 P0 accessible
 names). Positive statements of what the system does. Styling/UX is the
 priority programme (Patrik 2026-12-27); the form works through the
@@ -61,7 +61,7 @@ new dependencies.
   strength ordering (common < long passphrase), error mapping incl.
   no-account-existence leak.
 - Biome clean on touched files; bun build syntax check.
-- Boxes in `docs/UX-IMPROVEMENTS.md` flip only for the verified
+- Boxes in `.agents/notes/UX-IMPROVEMENTS.md` flip only for the verified
   sub-items, with the evidence named in the same change.
 
 Status 2026-12-27: built and unit-tested; headless screenshot and

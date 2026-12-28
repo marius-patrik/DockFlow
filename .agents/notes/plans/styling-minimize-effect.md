@@ -1,7 +1,7 @@
 # Styling §H/§N — window minimize effect + minimise into icon
 
 Status: done 2026-12-27 (branch `agent/slot-11-styling-minimize-effect`).
-Checklist: `docs/STYLING-ENGINE.md` §H (minimize effect choice) and
+Checklist: `.agents/notes/STYLING-ENGINE.md` §H (minimize effect choice) and
 §N (dock minimise-into-icon + open-app bounce; bounce already landed
 as `general.pinnedDockAttention`).
 

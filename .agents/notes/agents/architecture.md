@@ -2,7 +2,7 @@
 
 Reference, not rules: binding rules stay in `.agents/AGENTS.md`.
 Load this when touching shell/panels/server architecture. Keep
-current same-change, positive-only.
+current same-change.
 
 ## Architecture notes
 
@@ -34,7 +34,7 @@ current same-change, positive-only.
   (`extraLines`) and warned about, never silently dropped.
 - Settings: schema repo-root `settings.json` (sections General/Layout/
   Appearance/per-app; every field described; cleanup contract
-  `docs/plans/settings-cleanup.md`), custom renderer, shadcn field +
+  `.agents/notes/plans/settings-cleanup.md`), custom renderer, shadcn field +
   zod, values localStorage + Postgres, per profile. Renamed keys keep
   permanent read aliases (`src/lib/setting-key-aliases.ts`, migrated at
   every ingress by `migrateSettingKeys`); write current names only. Parametric theming `src/lib/theme.ts`
@@ -95,12 +95,12 @@ current same-change, positive-only.
   the panel-read proxied URL, rpId/autofill host validate against it
   (`src/lib/keychain-bridge-validation.ts`), user confirms every secret
   release, responses are origin-pinned. Contract:
-  `docs/plans/browser-keychain-trust-boundary.md`.
+  `.agents/notes/plans/browser-keychain-trust-boundary.md`.
 - Document: one editor any file type; Tiptap WYSIWYG + Typst source +
   LaTeX/Markdown; pandoc `--sandbox` conversions. Processing is
   server-side (`document.pdf.*` pdf-lib ops + pdf.js text extraction,
   `document.typst.*` Tiptap↔Typst serialization; contract
-  `docs/plans/server-processing-phase-1.md`); client keeps PDF
+  `.agents/notes/plans/server-processing-phase-1.md`); client keeps PDF
   rendering/search, redaction-box drawing + page rasterisation, and
   outline/plain-text UI derivation. Shared contract types:
   `src/lib/document-types.ts` (import-free, server-safe).
@@ -117,7 +117,7 @@ current same-change, positive-only.
   the `user.host_access` flag (default false, read fresh per gated
   call): terminal/watch WS, files, git, database writes, ACP and
   gated MCP tools require it (`hostProcedure`,
-  `src/server/host-access.ts`, contract `docs/plans/host-access.md`).
+  `src/server/host-access.ts`, contract `.agents/notes/plans/host-access.md`).
   Owner grants per account in Settings → Host access.
 - Clipboard: one API `src/lib/clipboard.ts` (migration barrel;
   implementations one function per file in `src/lib/clipboard/`, shared
@@ -132,7 +132,7 @@ current same-change, positive-only.
   clipboard section everywhere; per-surface providers (Monaco, xterm,
   DB grid, file tree, browser iframe via inject bridge).
 
-- Async ownership (ADR-0027, contract `docs/plans/async-ownership.md`):
+- Async ownership (ADR-0027, contract `.agents/notes/plans/async-ownership.md`):
   every save sequences through `createRevisionedSaveQueue`
   (`src/lib/save-queue/`, single-flight + coalescing + revisions +
   generation tombstone) — Document per document, Diagram per diagram
@@ -172,7 +172,7 @@ current same-change, positive-only.
   (`extraLines`) and warned about, never silently dropped.
 - Settings: schema repo-root `settings.json` (sections General/Layout/
   Appearance/per-app; every field described; cleanup contract
-  `docs/plans/settings-cleanup.md`), custom renderer, shadcn field +
+  `.agents/notes/plans/settings-cleanup.md`), custom renderer, shadcn field +
   zod, values localStorage + Postgres, per profile. Renamed keys keep
   permanent read aliases (`src/lib/setting-key-aliases.ts`, migrated at
   every ingress by `migrateSettingKeys`); write current names only. Parametric theming `src/lib/theme.ts`
@@ -238,12 +238,12 @@ current same-change, positive-only.
   the panel-read proxied URL, rpId/autofill host validate against it
   (`src/lib/keychain-bridge-validation.ts`), user confirms every secret
   release, responses are origin-pinned. Contract:
-  `docs/plans/browser-keychain-trust-boundary.md`.
+  `.agents/notes/plans/browser-keychain-trust-boundary.md`.
 - Document: one editor any file type; Tiptap WYSIWYG + Typst source +
   LaTeX/Markdown; pandoc `--sandbox` conversions. Processing is
   server-side (`document.pdf.*` pdf-lib ops + pdf.js text extraction,
   `document.typst.*` Tiptap↔Typst serialization; contract
-  `docs/plans/server-processing-phase-1.md`); client keeps PDF
+  `.agents/notes/plans/server-processing-phase-1.md`); client keeps PDF
   rendering/search, redaction-box drawing + page rasterisation, and
   outline/plain-text UI derivation. Shared contract types:
   `src/lib/document-types.ts` (import-free, server-safe).
@@ -260,7 +260,7 @@ current same-change, positive-only.
   the `user.host_access` flag (default false, read fresh per gated
   call): terminal/watch WS, files, git, database writes, ACP and
   gated MCP tools require it (`hostProcedure`,
-  `src/server/host-access.ts`, contract `docs/plans/host-access.md`).
+  `src/server/host-access.ts`, contract `.agents/notes/plans/host-access.md`).
   Owner grants per account in Settings → Host access.
 - Clipboard: one API `src/lib/clipboard.ts` (migration barrel;
   implementations one function per file in `src/lib/clipboard/`, shared
@@ -275,7 +275,7 @@ current same-change, positive-only.
   clipboard section everywhere; per-surface providers (Monaco, xterm,
   DB grid, file tree, browser iframe via inject bridge).
 
-- Async ownership (ADR-0027, contract `docs/plans/async-ownership.md`):
+- Async ownership (ADR-0027, contract `.agents/notes/plans/async-ownership.md`):
   every save sequences through `createRevisionedSaveQueue`
   (`src/lib/save-queue/`, single-flight + coalescing + revisions +
   generation tombstone) — Document per document, Diagram per diagram
@@ -299,4 +299,4 @@ port; old tunnel retired only after the new server proves out,
 failed candidate torn down. needs-auth + host-key dialogs mount at
 shell level (`RemoteSessionDialogs`). Web client has no runner and
 reports `ssh-bootstrap-unavailable`. Contract:
-`docs/plans/remote-server-login.md`.
+`.agents/notes/plans/remote-server-login.md`.

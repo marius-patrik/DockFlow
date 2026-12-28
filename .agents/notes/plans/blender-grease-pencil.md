@@ -1,7 +1,7 @@
 # Blender Grease Pencil — slice 32 (§14)
 
 Contract for the Grease Pencil 2D core. Compound parity boxes in
-`docs/parity/blender.md` §14 stay unchecked until every clause is
+`.agents/notes/parity/blender.md` §14 stay unchecked until every clause is
 verified end-to-end (standing convention, slices 28–31); §14 lines
 are annotated with what this slice lands.
 

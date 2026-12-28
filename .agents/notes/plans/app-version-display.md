@@ -8,7 +8,7 @@ the title bar for the Dockflow profile; other profiles skip it.
 
 - **Single source:** `APP_VERSION` in `src/lib/help/app-version.ts`,
   commit-count versioned (`0.1.<total commits>`, never resets;
-  `docs/plans/commit-count-versioning.md`). About, diagnostics, Settings
+  `.agents/notes/plans/commit-count-versioning.md`). About, diagnostics, Settings
   and the shell element read that constant; server client identities
   (ACP, LSP, MCP) derive the same count live.
 - **Shell element:** `app-version` in the shell element registry

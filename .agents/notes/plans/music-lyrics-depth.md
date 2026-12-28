@@ -1,6 +1,6 @@
 # Music lyrics depth (slice 40)
 
-Contract for closing the Lyrics section of `docs/parity/music.md`.
+Contract for closing the Lyrics section of `.agents/notes/parity/music.md`.
 Existing foundations stay: LRCLIB synced/plain fetch with manual
 search override, line highlighting/auto-scroll, click-to-seek and
 per-track offset in Now Playing (`parseSyncedLyrics` /

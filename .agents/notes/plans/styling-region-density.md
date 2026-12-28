@@ -1,7 +1,7 @@
 # Styling §B/§J — per-region density override
 
 Status: built 2026-12-27 (branch `agent/styling-region-density`).
-Checklist: `docs/STYLING-ENGINE.md` §B (per-region density override:
+Checklist: `.agents/notes/STYLING-ENGINE.md` §B (per-region density override:
 compact sidebar, comfortable content).
 
 ## Contract

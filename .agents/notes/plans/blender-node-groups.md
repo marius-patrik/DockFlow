@@ -1,6 +1,6 @@
 # Blender parity slice 25 — shader node groups (§8)
 
-Status: implemented 2026-12-27 (see `docs/plans/blender-editor.md`
+Status: implemented 2026-12-27 (see `.agents/notes/plans/blender-editor.md`
 slice 25). No new dependencies; no profile special cases.
 
 ## Contract

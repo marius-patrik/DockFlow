@@ -1,6 +1,6 @@
 # Blender Scripting, Python-API Equivalent & Add-ons — slice 36 (§18)
 
-Compound boxes in `docs/parity/blender.md` §18 stay unchecked until
+Compound boxes in `.agents/notes/parity/blender.md` §18 stay unchecked until
 every clause is verified end-to-end (standing convention); §18 lines
 are annotated with what this slice lands. No new dependencies: the
 interpreter, registry and add-on manager are hand-written pure

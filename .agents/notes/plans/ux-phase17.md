@@ -1,6 +1,6 @@
 # UX phase 17 — first-use coach marks
 
-Contract for the §1 P1 box in `docs/UX-IMPROVEMENTS.md`: "First-use
+Contract for the §1 P1 box in `.agents/notes/UX-IMPROVEMENTS.md`: "First-use
 coach marks for omnibar, context menus, global toolbar, pinned
 placement — one at a time, dismiss forever, respect reduced motion."
 

@@ -1,7 +1,7 @@
 # Styling §A — colour format freedom + alpha in the value
 
 Contract for the slice flipping the two §A boxes in
-`docs/STYLING-ENGINE.md`: "Colour format freedom" and "Alpha is part of
+`.agents/notes/STYLING-ENGINE.md`: "Colour format freedom" and "Alpha is part of
 the colour value".
 
 ## Problem
