@@ -4,7 +4,8 @@ import { toast } from '@/components/ui/toast';
 import type { SheetWorkbook } from '@/lib/sheet-model';
 
 const headCls = 'px-1 pt-3 text-xs font-medium text-muted-foreground';
-const btnCls = 'rounded-md border px-2 py-1 text-xs hover:bg-accent';
+const btnCls =
+  'rounded-md border px-2 py-1 text-xs hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50';
 const inputCls = 'w-full rounded-md border bg-transparent px-2 py-1 text-xs';
 
 export type ReviewAction =
@@ -38,10 +39,23 @@ export function SheetReviewSection({ snapshot, apply, run }: Props) {
   const [findings, setFindings] = useState<
     { severity: string; message: string; location?: string }[] | null
   >(null);
+  const [readingOrder, setReadingOrder] = useState<string[] | null>(null);
   const [currentId, setCurrentId] = useState<string | undefined>();
+  // Target sheet for a new comment/note: defaults to the active sheet
+  // (not always the first sheet) and stays user-adjustable via the picker.
+  const [targetSheetId, setTargetSheetId] = useState<string | undefined>();
   const workbook = snapshot();
-  const sheetId = workbook?.sheetOrder[0] ?? 'sheet-1';
+  const activeSheetId =
+    workbook?.view.activeSheetId && workbook.sheets[workbook.view.activeSheetId]
+      ? workbook.view.activeSheetId
+      : workbook?.sheetOrder[0];
+  const sheetId =
+    targetSheetId && workbook?.sheets[targetSheetId] ? targetSheetId : (activeSheetId ?? 'sheet-1');
   const sheetName = (id: string) => workbook?.sheets[id]?.name ?? id;
+  const refValid = /^[A-Za-z]{1,3}\d{1,7}$/.test(ref.trim());
+  const canAdd = refValid && author.trim().length > 0 && text.trim().length > 0;
+  const hasComments = (workbook?.comments.length ?? 0) > 0;
+  const hasNotes = (workbook?.notes.length ?? 0) > 0;
 
   const act = async (action: ReviewAction, input: object, applyResult = true) => {
     const wb = snapshot();
@@ -76,8 +90,12 @@ export function SheetReviewSection({ snapshot, apply, run }: Props) {
           onClick={async () => {
             const r = (await act('reviewAccessibility', {}, false)) as {
               findings: typeof findings;
+              readingOrder?: string[];
             } | null;
-            if (r) setFindings(r.findings);
+            if (r) {
+              setFindings(r.findings);
+              setReadingOrder(r.readingOrder ?? null);
+            }
           }}
         >
           {t('sheet.review.accessibility')}
@@ -85,6 +103,7 @@ export function SheetReviewSection({ snapshot, apply, run }: Props) {
         <button
           type="button"
           className={btnCls}
+          disabled={!hasComments}
           onClick={async () => {
             const r = (await act(
               'commentNavigation',
@@ -99,6 +118,7 @@ export function SheetReviewSection({ snapshot, apply, run }: Props) {
         <button
           type="button"
           className={btnCls}
+          disabled={!hasComments}
           onClick={async () => {
             const r = (await act('commentNavigation', { currentId, direction: 'next' }, false)) as {
               comment: { id: string } | null;
@@ -110,7 +130,7 @@ export function SheetReviewSection({ snapshot, apply, run }: Props) {
         </button>
       </div>
       {stats && (
-        <dl className="grid grid-cols-2 gap-x-2 px-1 pt-1 text-xs">
+        <dl aria-live="polite" className="grid grid-cols-2 gap-x-2 px-1 pt-1 text-xs">
           {Object.entries(stats).map(([key, value]) => (
             <div key={key} className="flex justify-between gap-2">
               <dt className="text-muted-foreground">{key}</dt>
@@ -120,50 +140,91 @@ export function SheetReviewSection({ snapshot, apply, run }: Props) {
         </dl>
       )}
       {findings && (
-        <ul className="space-y-1 px-1 pt-1 text-xs">
-          {findings.length === 0 && <li>{t('sheet.review.noFindings')}</li>}
-          {findings.map((f) => (
-            <li key={`${f.location ?? ''}-${f.message}`}>
-              <span className="font-medium">{f.severity}</span> {f.message}
-            </li>
-          ))}
-        </ul>
+        <div aria-live="polite">
+          <ul className="space-y-1 px-1 pt-1 text-xs">
+            {findings.length === 0 && <li>{t('sheet.review.noFindings')}</li>}
+            {findings.map((f) => (
+              <li key={`${f.severity}-${f.location ?? ''}-${f.message}`}>
+                <span className="font-medium">{f.severity}</span> {f.message}
+              </li>
+            ))}
+          </ul>
+          {readingOrder && readingOrder.length > 0 && (
+            <ol
+              aria-label={t('sheet.review.accessibility')}
+              className="flex flex-wrap gap-x-1 px-1 pt-1 text-xs text-muted-foreground"
+            >
+              {readingOrder.map((name, i) => (
+                <li key={name}>
+                  {i > 0 ? '→ ' : ''}
+                  {name}
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
       )}
       <div className="space-y-1 px-1 pt-2">
+        <select
+          className={inputCls}
+          value={sheetId}
+          onChange={(e) => setTargetSheetId(e.target.value)}
+          aria-label={t('sheet.review.title')}
+        >
+          {(workbook?.sheetOrder ?? []).map((id) => (
+            <option key={id} value={id}>
+              {sheetName(id)}
+            </option>
+          ))}
+        </select>
         <input
           className={inputCls}
           value={ref}
           onChange={(e) => setRef(e.target.value)}
           aria-label={t('sheet.review.cellRef')}
+          aria-invalid={!refValid}
         />
         <input
           className={inputCls}
           value={author}
           onChange={(e) => setAuthor(e.target.value)}
           placeholder={t('sheet.review.author')}
+          aria-label={t('sheet.review.author')}
         />
         <textarea
           className={inputCls}
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={t('sheet.review.text')}
+          aria-label={t('sheet.review.text')}
         />
         <div className="flex flex-wrap gap-1">
           <button
             type="button"
             className={btnCls}
-            onClick={() => void act('addComment', { sheetId, ref, author, text })}
+            disabled={!canAdd}
+            onClick={async () => {
+              if (await act('addComment', { sheetId, ref: ref.trim(), author, text })) setText('');
+            }}
           >
             {t('sheet.review.newComment')}
           </button>
           <button
             type="button"
             className={btnCls}
-            onClick={() => void act('addNote', { sheetId, ref, author, text })}
+            disabled={!canAdd}
+            onClick={async () => {
+              if (await act('addNote', { sheetId, ref: ref.trim(), author, text })) setText('');
+            }}
           >
             {t('sheet.review.newNote')}
           </button>
-          <button type="button" className={btnCls} onClick={() => void act('convertNotes', {})}>
+          <button
+            type="button"
+            className={btnCls}
+            disabled={!hasNotes}
+            onClick={() => void act('convertNotes', {})}
+          >
             {t('sheet.review.convertNotes')}
           </button>
         </div>
@@ -196,6 +257,7 @@ export function SheetReviewSection({ snapshot, apply, run }: Props) {
         workbook?.comments.map((comment) => (
           <article
             key={comment.id}
+            aria-current={currentId === comment.id || undefined}
             className={`mx-1 mt-2 rounded-md border p-2 text-xs ${currentId === comment.id ? 'border-accent' : ''} ${comment.resolved ? 'opacity-60' : ''}`}
           >
             <header className="font-medium">
@@ -215,18 +277,21 @@ export function SheetReviewSection({ snapshot, apply, run }: Props) {
               value={reply[comment.id] ?? ''}
               onChange={(e) => setReply({ ...reply, [comment.id]: e.target.value })}
               placeholder={t('sheet.review.reply')}
+              aria-label={t('sheet.review.reply')}
             />
             <div className="flex flex-wrap gap-1 pt-1">
               <button
                 type="button"
                 className={btnCls}
-                onClick={() =>
-                  void act('replyComment', {
+                disabled={!author.trim() || !(reply[comment.id] ?? '').trim()}
+                onClick={async () => {
+                  const done = await act('replyComment', {
                     id: comment.id,
                     author,
                     text: reply[comment.id] ?? '',
-                  })
-                }
+                  });
+                  if (done) setReply({ ...reply, [comment.id]: '' });
+                }}
               >
                 {t('sheet.review.reply')}
               </button>

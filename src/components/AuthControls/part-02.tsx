@@ -2,6 +2,7 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Eye, EyeOff } from '@/components/AnimatedIcon';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Tip } from '@/components/Tip';
@@ -33,6 +34,7 @@ import {
 
 /** Global sign-in dialog, mounted once in App and opened via the store. */
 export function AuthDialog() {
+  const { t } = useTranslation();
   const open = useAppStore((state) => state.authDialogOpen);
   const setOpen = useAppStore((state) => state.setAuthDialogOpen);
   const availableProviders = useAvailableProviders();
@@ -55,17 +57,28 @@ export function AuthDialog() {
 
   const emailError = touched.email ? validateAuthEmail(email) : null;
   const passwordError = touched.password ? validateAuthPassword(password, mode) : null;
-  const confirmError =
+  const confirmErrorCode =
     mode === 'sign-up' && touched.confirm
       ? validateAuthConfirmPassword(password, confirmPassword)
       : null;
+  const confirmMessage = (code: ReturnType<typeof validateAuthConfirmPassword>) =>
+    code === 'required'
+      ? t('authForm.repeatPassword')
+      : code === 'mismatch'
+        ? t('authForm.passwordsDoNotMatch')
+        : null;
+  const confirmError = confirmMessage(confirmErrorCode);
   // Summary mirrors the inline errors once a submit has failed
   // (UX phase 30); it clears itself as fields are fixed.
   const formErrors = submitAttempted
     ? collectFormErrors([
         { fieldId: 'auth-email', label: 'Email', message: emailError },
         { fieldId: 'auth-password', label: 'Password', message: passwordError },
-        { fieldId: 'auth-confirm-password', label: 'Confirm password', message: confirmError },
+        {
+          fieldId: 'auth-confirm-password',
+          label: t('authForm.confirmPassword'),
+          message: confirmError,
+        },
       ])
     : [];
 
@@ -144,8 +157,8 @@ export function AuthDialog() {
         ? [
             {
               fieldId: 'auth-confirm-password',
-              label: 'Confirm password',
-              message: validateAuthConfirmPassword(password, confirmPassword),
+              label: t('authForm.confirmPassword'),
+              message: confirmMessage(validateAuthConfirmPassword(password, confirmPassword)),
             },
           ]
         : []),
@@ -326,23 +339,31 @@ export function AuthDialog() {
                   }
                   className="pr-9"
                 />
-                <Tip content={showPassword ? 'Hide password' : 'Show password'}>
+                <Tip
+                  content={showPassword ? t('authForm.hidePassword') : t('authForm.showPassword')}
+                >
                   <Button
                     type="button"
                     variant="ghost"
                     size="icon"
                     className="absolute top-1/2 right-1 size-7 -translate-y-1/2"
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-label={
+                      showPassword ? t('authForm.hidePassword') : t('authForm.showPassword')
+                    }
                     aria-pressed={showPassword}
                     onClick={() => setShowPassword((prev) => !prev)}
                   >
-                    {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                    {showPassword ? (
+                      <EyeOff className="size-(--icon-size)" />
+                    ) : (
+                      <Eye className="size-(--icon-size)" />
+                    )}
                   </Button>
                 </Tip>
               </div>
               {capsLock ? (
                 <p aria-live="polite" className="text-xs text-muted-foreground">
-                  Caps Lock is on.
+                  {t('authForm.capsLockOn')}
                 </p>
               ) : null}
               {passwordError ? (
@@ -357,7 +378,7 @@ export function AuthDialog() {
           {!twoFactorStep && mode === 'sign-up' ? (
             <div className="grid gap-1.5">
               <Label htmlFor="auth-confirm-password">
-                Confirm password
+                {t('authForm.confirmPassword')}
                 <RequiredMark />
               </Label>
               <Input
@@ -369,14 +390,26 @@ export function AuthDialog() {
                 autoComplete="new-password"
                 aria-required="true"
                 aria-invalid={confirmError ? true : undefined}
-                aria-describedby={confirmError ? 'auth-confirm-password-error' : undefined}
+                aria-describedby={
+                  confirmError
+                    ? 'auth-confirm-password-error'
+                    : confirmPassword && confirmPassword === password
+                      ? 'auth-confirm-password-match'
+                      : undefined
+                }
               />
               {confirmError ? (
                 <p id="auth-confirm-password-error" className="text-xs text-destructive">
                   {confirmError}
                 </p>
               ) : confirmPassword && confirmPassword === password ? (
-                <p className="text-xs text-muted-foreground">Passwords match.</p>
+                <p
+                  id="auth-confirm-password-match"
+                  aria-live="polite"
+                  className="text-xs text-muted-foreground"
+                >
+                  {t('authForm.passwordsMatch')}
+                </p>
               ) : null}
             </div>
           ) : null}

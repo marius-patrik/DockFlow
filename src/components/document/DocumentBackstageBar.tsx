@@ -22,6 +22,7 @@ import {
   normalizeDocumentProperties,
   normalizeRecentDocuments,
   normalizeRecoverySnapshots,
+  normalizeTemplatePreviewSize,
   normalizeTextEncoding,
   OPEN_MODES,
   type OpenMode,
@@ -37,9 +38,13 @@ import {
   removeRecentDocument,
   searchCommands,
   searchTemplates,
+  TEMPLATE_PREVIEW_SIZES,
   TEXT_ENCODINGS,
   type TellMeCommand,
+  type TemplatePreviewSize,
   templateCategories,
+  templatePreviewLines,
+  templateStarterContent,
   toggleMarkFinal,
   togglePinRecent,
   upsertCustomProperty,
@@ -57,6 +62,7 @@ const KEYS = {
   recovery: 'dockflow-document-backstage-recovery',
   templates: 'dockflow-document-backstage-templates',
   final: 'dockflow-document-backstage-final',
+  previewSize: 'dockflow-document-backstage-preview-size',
 } as const;
 
 function loadJson<T>(key: string, fallback: T): T {
@@ -135,6 +141,9 @@ export function DocumentBackstageBar({
   });
   const [customError, setCustomError] = useState<string | null>(null);
   const [templateQuery, setTemplateQuery] = useState('');
+  const [previewSize, setPreviewSize] = useState<TemplatePreviewSize>(() =>
+    normalizeTemplatePreviewSize(loadJson(KEYS.previewSize, 'medium')),
+  );
   const [templateCategory, setTemplateCategory] = useState('');
   const [pdfOptions, setPdfOptions] = useState<PdfExportOptions>(DEFAULT_PDF_EXPORT);
   const [tellMeQuery, setTellMeQuery] = useState('');
@@ -232,6 +241,37 @@ export function DocumentBackstageBar({
     });
     setVersions(next);
     saveJson(KEYS.versions, next);
+  };
+
+  // New from template: snapshot the current document into version
+  // history first so creating never destroys unsaved work, then load
+  // the starter as a fresh editable document (final/read-only cleared).
+  const createFromTemplate = (template: DocumentTemplate) => {
+    const starter = templateStarterContent(template);
+    if (starter === null) return;
+    if (editor.getText().trim()) {
+      const next = addDocumentVersion(versions, {
+        id: `v${Date.now()}`,
+        label: `${t('document.backstageBeforeTemplate', 'Before template')}: ${template.title}`,
+        createdAt: Date.now(),
+        content: editor.getHTML(),
+      });
+      setVersions(next);
+      saveJson(KEYS.versions, next);
+    }
+    editor.commands.setContent(starter);
+    setMode('edit');
+    const cleared = { final: false, markedAt: null };
+    setFinalState(cleared);
+    saveJson(KEYS.final, cleared);
+    persistRecent(
+      pushRecentDocument(recent, {
+        id: `template:${template.id}`,
+        title: template.title,
+        path: template.category,
+        openedAt: Date.now(),
+      }),
+    );
   };
 
   const addCustom = () => {
@@ -487,6 +527,22 @@ export function DocumentBackstageBar({
                 </option>
               ))}
             </select>
+            <select
+              aria-label={t('document.backstagePreview', 'Preview')}
+              value={previewSize}
+              onChange={(event) => {
+                const next = normalizeTemplatePreviewSize(event.target.value);
+                setPreviewSize(next);
+                saveJson(KEYS.previewSize, next);
+              }}
+              className={inputClass}
+            >
+              {TEMPLATE_PREVIEW_SIZES.map((size) => (
+                <option key={size} value={size}>
+                  {size[0]?.toUpperCase()}
+                </option>
+              ))}
+            </select>
             <button
               type="button"
               className={buttonClass}
@@ -511,15 +567,40 @@ export function DocumentBackstageBar({
             />
           </span>
           <span className="flex max-w-96 flex-wrap gap-1">
-            {templateResults.map((item) => (
-              <span
-                key={item.id}
-                className="rounded border border-border px-2 py-0.5 text-xs text-muted-foreground"
-              >
-                {item.title} · {item.category}
-                {item.custom ? ` · ${t('document.backstageCustom', 'custom')}` : ''}
-              </span>
-            ))}
+            {templateResults.map((item) => {
+              const starter = templateStarterContent(item);
+              const thumb =
+                previewSize === 'small'
+                  ? 'h-14 w-11'
+                  : previewSize === 'large'
+                    ? 'h-28 w-20'
+                    : 'h-20 w-14';
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  disabled={starter === null}
+                  onClick={() => createFromTemplate(item)}
+                  className="flex cursor-pointer flex-col items-center gap-0.5 rounded border border-border p-1 text-xs hover:bg-accent disabled:cursor-default disabled:opacity-60"
+                >
+                  <span
+                    aria-hidden
+                    style={{
+                      fontSize: previewSize === 'small' ? 4 : previewSize === 'large' ? 7 : 5,
+                    }}
+                    className={`block overflow-hidden rounded-sm border border-border bg-background p-1 text-left text-muted-foreground ${thumb}`}
+                  >
+                    <span className="block whitespace-pre-line">
+                      {templatePreviewLines(item).join('\n')}
+                    </span>
+                  </span>
+                  <span className="max-w-24 truncate">
+                    {item.title} · {item.category}
+                    {item.custom ? ` · ${t('document.backstageCustom', 'custom')}` : ''}
+                  </span>
+                </button>
+              );
+            })}
           </span>
         </div>
 

@@ -400,6 +400,69 @@ export const BACKSTAGE_TEMPLATES: DocumentTemplate[] = [
   { id: 'agenda', title: 'Meeting agenda', category: 'Business', custom: false },
 ];
 
+/**
+ * Starter content a built-in template creates (Word New-from-template).
+ * The preview thumbnail renders these exact first lines, so what the
+ * gallery shows is what clicking creates. Custom .dotx/.dotm templates
+ * store no content here, so they have no starter and cannot be created
+ * from the bar yet.
+ */
+export const TEMPLATE_STARTER_CONTENT: Record<string, string> = {
+  blank: '<p></p>',
+  letter:
+    '<p>Your name</p><p>Your address</p><p>Recipient name</p><p>Dear recipient,</p>' +
+    '<p>Write your letter here.</p><p>Kind regards,</p><p>Your name</p>',
+  report:
+    '<h1>Report title</h1><p>Author</p><h2>Summary</h2><p>Summarise the findings.</p>' +
+    '<h2>Details</h2><p>Present the evidence.</p><h2>Conclusion</h2><p>State the outcome.</p>',
+  resume:
+    '<h1>Your name</h1><p>Role · City · Email</p><h2>Experience</h2>' +
+    '<ul><li>Most recent role — achievements</li><li>Previous role — achievements</li></ul>' +
+    '<h2>Education</h2><p>School, field, years</p><h2>Skills</h2><p>List your skills.</p>',
+  invoice:
+    '<h1>Invoice</h1><p>Invoice number · Date · Due date</p><p>Billed to: Client name</p>' +
+    '<ul><li>Item — quantity × price</li><li>Item — quantity × price</li></ul>' +
+    '<p><strong>Total due</strong></p>',
+  memo:
+    '<h1>Memo</h1><p>To: Recipients</p><p>From: Your name</p><p>Subject: Topic</p>' +
+    '<p>Write the memo here.</p>',
+  newsletter:
+    '<h1>Newsletter title</h1><p>Issue date</p><h2>Headline story</h2>' +
+    '<p>Write the lead story.</p><h2>Updates</h2><ul><li>Update one</li><li>Update two</li></ul>',
+  agenda:
+    '<h1>Meeting agenda</h1><p>Date · Time · Location</p><h2>Attendees</h2><p>Names</p>' +
+    '<h2>Items</h2><ul><li>Item one</li><li>Item two</li><li>Any other business</li></ul>',
+};
+
+/** Starter HTML for a template, or null when it cannot be created here. */
+export function templateStarterContent(template: DocumentTemplate): string | null {
+  if (template.custom) return null;
+  return TEMPLATE_STARTER_CONTENT[template.id] ?? null;
+}
+
+/**
+ * Preview-thumbnail lines: the starter content's first text lines,
+ * capped and truncated. Blank previews as an empty page; custom
+ * templates (no stored content) preview as title + category.
+ */
+export function templatePreviewLines(template: DocumentTemplate, maxLines = 6): string[] {
+  const starter = templateStarterContent(template);
+  const lines = starter === null ? [template.title, template.category] : textLines(starter);
+  return lines
+    .slice(0, Math.max(0, maxLines))
+    .map((line) => (line.length > 48 ? `${line.slice(0, 47)}…` : line));
+}
+
+export type TemplatePreviewSize = 'small' | 'medium' | 'large';
+
+export const TEMPLATE_PREVIEW_SIZES: TemplatePreviewSize[] = ['small', 'medium', 'large'];
+
+export function normalizeTemplatePreviewSize(value: unknown): TemplatePreviewSize {
+  return TEMPLATE_PREVIEW_SIZES.includes(value as TemplatePreviewSize)
+    ? (value as TemplatePreviewSize)
+    : 'medium';
+}
+
 /** User templates are .dotx/.dotm files (Word custom template formats). */
 export function isUserTemplateFile(name: string): boolean {
   return /\.(dotx|dotm)$/i.test(name.trim());
