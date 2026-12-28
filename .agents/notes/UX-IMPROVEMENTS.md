@@ -767,6 +767,63 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   frame no longer commits 0/NaN/a fallback mid-edit. Remaining:
   69 raw number fields in Image/Sheet/Slide/Document/Video/KiCad/
   VS Code/Music/Vector/CAD and the theme-var editor.
+  Adoption wave 13 (TODO row 53): every Video numeric field (MaxCLL
+  nits, sequence fps, master volume %, OSD duration ms, duck level %,
+  sleep minutes and the 16 channel-matrix gains) renders the shared
+  control with its existing bounds and units; clearing a volume, fps
+  or matrix gain no longer commits 0 mid-edit, typed units convert
+  (`2s` in the ms field, `1h` in the minutes field). Remaining:
+  62 raw number fields in Image/Sheet/Slide/Document/KiCad/VS Code/
+  Music/Vector/CAD and the theme-var editor.
+  Adoption wave 14 (TODO row 53): every Document-bar numeric field
+  (print copies/booklet sheets, TOC levels, grid spacing cm, read
+  text size %, many-pages count, outline/nav heading levels) renders
+  the shared control with its existing bounds and units; clearing
+  copies or levels no longer commits 0 or a fallback mid-edit.
+  Remaining: 54 raw number fields in Image/Sheet/Slide/KiCad/
+  Illustrator/VS Code/Music/CAD and the theme-var editor.
+  Adoption wave 15 (TODO row 53): every Sheet numeric field
+  (calculation iterations/change, fit width/height, scale %,
+  first page number, six margins in inches, break row/column,
+  custom zoom %) renders the shared control with its existing
+  bounds; margins accept typed cm/mm and convert to inches
+  (length units join time/data in the parser), clearing no
+  longer commits 0 or a fallback mid-edit.
+  Remaining: 44 raw number fields in Image/Slide/KiCad/
+  Illustrator/VS Code/Music/CAD and the theme-var editor.
+  Adoption wave 16 (TODO row 53): every Slide numeric field
+  (custom deck width/height in inches, background fill scale and
+  offsets %, insert-table columns/rows, master placeholder x/y/w/h
+  in inches, media shape numbers, grid spacing and guide position
+  in inches) renders the shared control with its existing bounds;
+  typed cm converts to inches, clearing no longer commits 0 or a
+  fallback mid-edit. Remaining: 35 raw number fields in
+  Image/KiCad/Illustrator/VS Code/Music/CAD and the theme-var
+  editor.
+  Adoption wave 17 (TODO row 53): every Illustrator gradient/pattern
+  numeric field (angle, aspect, focal/stop/midpoint/tint percent,
+  freeform spread and point percent, mesh rows/cols/highlight,
+  pattern tile size, rotation, offsets, copies and fade) renders
+  the shared control through the editors' existing field helpers
+  with their existing bounds; clearing a stop location or tile
+  size no longer commits mid-edit. Remaining: 33 raw number
+  fields in Image/KiCad/VS Code/Music/CAD and the theme-var
+  editor.
+  Adoption wave 18 (TODO row 53): every Image numeric field
+  (adjustment/filter/retouch amount, LUT size, generator scale
+  and quality, history steps, layer opacity, brush hardness and
+  size, halftone frequency/angle and trap width, selection
+  radius/contrast/shift/feather, warp bend) renders the shared
+  control with its existing bounds; clearing no longer commits
+  0 or a fallback mid-edit. Remaining: 14 raw number fields in
+  KiCad/VS Code/Music/CAD and the theme-var editor.
+  Adoption wave 19 (TODO row 53): Music podcast speech speed and
+  residency file cap, CAD standard-part length (typed cm converts
+  to mm) and VS Code Testing debounce (typed s converts to ms)
+  and indent render the shared control with existing bounds;
+  clearing no longer commits 0 or a fallback mid-edit.
+  Remaining: 9 raw number fields in KiCad and the theme-var
+  editor.
 - [ ] **P1** Multi-step flows show progress, allow back without loss,
   summarise before commit. (TODO row 53: shared
   `src/lib/multi-step-flow/` progress/back/summary engine +

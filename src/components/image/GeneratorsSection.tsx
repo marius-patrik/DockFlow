@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
@@ -163,19 +164,18 @@ export function GeneratorsSection({ doc }: { doc: Doc }) {
               <option value="svg">SVG</option>
             </select>
           </label>
-          <label className="flex items-center gap-1">
+          <div className="flex items-center gap-1">
             {t('imageGenerators.scale')}
-            <input
+            <NumericInput
               aria-label={t('imageGenerators.scale')}
               className={inputCls}
-              type="number"
               min={0.1}
               max={8}
               step={0.25}
               value={scale}
-              onChange={(event) => setScale(Number(event.target.value))}
+              onChange={setScale}
             />
-          </label>
+          </div>
           <label className="flex items-center gap-1">
             {t('imageGenerators.suffix')}
             <input
@@ -185,18 +185,17 @@ export function GeneratorsSection({ doc }: { doc: Doc }) {
               onChange={(event) => setSuffix(event.target.value)}
             />
           </label>
-          <label className="flex items-center gap-1">
+          <div className="flex items-center gap-1">
             {t('imageGenerators.quality')}
-            <input
+            <NumericInput
               aria-label={t('imageGenerators.quality')}
               className={inputCls}
-              type="number"
               min={1}
               max={100}
               value={quality}
-              onChange={(event) => setQuality(Number(event.target.value))}
+              onChange={setQuality}
             />
-          </label>
+          </div>
           <label className="flex items-center gap-1">
             <input
               aria-label={t('imageGenerators.transparency')}

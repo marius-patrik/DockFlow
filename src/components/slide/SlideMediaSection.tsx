@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
 import {
   breakMediaLink,
   classifyMediaSource,
@@ -120,17 +121,17 @@ export function SlideMediaSection(props: SlideMediaSectionProps) {
     if (selected) props.onShape(selected.id, p);
   };
   const num = (label: string, value: number, key: keyof SlideShape, step = 0.5) => (
-    <label className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1">
       <span className="text-xs text-muted-foreground">{label}</span>
-      <input
-        type="number"
+      <NumericInput
         className={inputClass}
         value={value}
         step={step}
         min={0}
-        onChange={(e) => patch({ [key]: Number(e.target.value) } as Partial<SlideShape>)}
+        aria-label={label}
+        onChange={(next) => patch({ [key]: next } as Partial<SlideShape>)}
       />
-    </label>
+    </div>
   );
   const check = (label: string, value: boolean, key: keyof SlideShape) => (
     <label className="flex items-center gap-2 text-sm">

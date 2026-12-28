@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
 import { DESIGN_THEMES, resizeDeck, SLIDE_SIZE_PRESETS } from '@/lib/slide-design';
 import {
   applyLayoutDefToSlide,
@@ -293,22 +294,19 @@ export function SlideMastersSection(props: SlideMastersSectionProps) {
           />
           <div className="grid grid-cols-4 gap-1">
             {(['x', 'y', 'w', 'h'] as const).map((key) => (
-              <label key={key} className="flex flex-col text-xs">
+              <div key={key} className="flex flex-col text-xs">
                 {key} (in)
-                <input
+                <NumericInput
                   className={inputClass}
-                  type="number"
                   step={0.1}
+                  unit="in"
+                  aria-label={`${key} (in)`}
                   value={p[key]}
-                  onChange={(e) =>
-                    apply(
-                      movePlaceholder(deck, master.id, layout.id, p.id, {
-                        [key]: Number(e.target.value) || 0,
-                      }),
-                    )
+                  onChange={(value) =>
+                    apply(movePlaceholder(deck, master.id, layout.id, p.id, { [key]: value }))
                   }
                 />
-              </label>
+              </div>
             ))}
           </div>
         </div>
