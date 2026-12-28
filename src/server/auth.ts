@@ -7,7 +7,10 @@ import { count } from 'drizzle-orm';
 import { getDb } from '../db';
 import * as authSchema from '../db/auth-schema';
 import { decideSignupAllowed } from './decide-signup-allowed';
-import { resolveServerConfig, type ServerConfig } from './resolve-server-config';
+import { resolveServerConfig } from './resolve-server-config';
+
+/** Resolved once at startup; invalid/unsafe env fails fast here. */
+export const serverConfig = resolveServerConfig(process.env);
 
 function base64url(value: string | Buffer): string {
   return Buffer.from(value).toString('base64url');
@@ -15,9 +18,9 @@ function base64url(value: string | Buffer): string {
 
 /**
  * Apple does not issue a static client secret: it is an ES256 JWT signed
- * with the .p8 key from the Apple Developer portal. Generate it in
- * createAuth() from APPLE_TEAM_ID / APPLE_KEY_ID / APPLE_PRIVATE_KEY, or
- * accept a pre-generated APPLE_CLIENT_SECRET.
+ * with the .p8 key from the Apple Developer portal. Generate it at startup
+ * from APPLE_TEAM_ID / APPLE_KEY_ID / APPLE_PRIVATE_KEY, or accept a
+ * pre-generated APPLE_CLIENT_SECRET.
  */
 function appleClientSecret(): string | undefined {
   if (process.env.APPLE_CLIENT_SECRET) return process.env.APPLE_CLIENT_SECRET;
@@ -70,41 +73,17 @@ export const configuredProviders = {
   apple: appleConfigured,
 } as const;
 
-let resolvedServerConfig: ServerConfig | undefined;
-
-function getServerConfig(): ServerConfig {
-  resolvedServerConfig ??= resolveServerConfig(process.env);
-  return resolvedServerConfig;
-}
-
-/**
- * Resolved on first access, then cached; invalid/unsafe env fails fast
- * at that point (the API server reads it at startup). Deferring
- * resolution keeps importing this module side-effect free, matching
- * the lazy auth singleton below.
- */
-export const serverConfig: ServerConfig = new Proxy({} as ServerConfig, {
-  get: (_target, property) => Reflect.get(getServerConfig(), property),
-  has: (_target, property) => Reflect.has(getServerConfig(), property),
-  ownKeys: () => Reflect.ownKeys(getServerConfig()),
-  getOwnPropertyDescriptor: (_target, property) => {
-    const descriptor = Reflect.getOwnPropertyDescriptor(getServerConfig(), property);
-    return descriptor ? { ...descriptor, configurable: true } : undefined;
-  },
-});
-
 function createAuth() {
   const db = getDb();
   if (!db) {
     throw new Error('DATABASE_URL is required for Better Auth');
   }
-  const config = getServerConfig();
   const appleSecret = appleClientSecret();
   return betterAuth({
     appName: 'Dockflow',
-    baseURL: config.publicUrl,
-    secret: config.authSecret,
-    trustedOrigins: config.trustedOrigins,
+    baseURL: serverConfig.publicUrl,
+    secret: serverConfig.authSecret,
+    trustedOrigins: serverConfig.trustedOrigins,
     database: drizzleAdapter(db, {
       provider: 'pg',
       schema: authSchema,
@@ -151,10 +130,10 @@ function createAuth() {
           before: async (newUser) => {
             const [row] = await db.select({ value: count() }).from(authSchema.user);
             const allowed = decideSignupAllowed({
-              mode: config.signupMode,
+              mode: serverConfig.signupMode,
               existingUserCount: row?.value ?? 0,
               email: newUser.email,
-              ownerEmail: config.ownerEmail,
+              ownerEmail: serverConfig.ownerEmail,
             });
             return allowed ? undefined : false;
           },
@@ -219,7 +198,7 @@ function createAuth() {
   });
 }
 
-let authInstance: ReturnType<typeof createAuth> | undefined;
+let auth: ReturnType<typeof createAuth> | undefined;
 
 /**
  * Lazy Better Auth singleton. Importing this module (directly or via the
@@ -229,28 +208,8 @@ let authInstance: ReturnType<typeof createAuth> | undefined;
  * startup so production still fails fast when unconfigured.
  */
 export function getAuth(): ReturnType<typeof createAuth> {
-  authInstance ??= createAuth();
-  return authInstance;
+  auth ??= createAuth();
+  return auth;
 }
-
-/**
- * The same lazy singleton behind a delegating proxy, for callers that
- * import the instance directly: importing it constructs nothing, and
- * the first property access (handler, api, …) builds the singleton
- * exactly as getAuth() would.
- */
-export const auth: ReturnType<typeof createAuth> = new Proxy({} as ReturnType<typeof createAuth>, {
-  get: (_target, property) => {
-    const instance = getAuth();
-    const value: unknown = Reflect.get(instance, property, instance);
-    return typeof value === 'function' ? value.bind(instance) : value;
-  },
-  has: (_target, property) => Reflect.has(getAuth(), property),
-  ownKeys: () => Reflect.ownKeys(getAuth()),
-  getOwnPropertyDescriptor: (_target, property) => {
-    const descriptor = Reflect.getOwnPropertyDescriptor(getAuth(), property);
-    return descriptor ? { ...descriptor, configurable: true } : undefined;
-  },
-});
 
 export type Session = ReturnType<typeof createAuth>['$Infer']['Session'];
