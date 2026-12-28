@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { LAYER_BLEND_MODES, type LayerBlendMode } from '@/lib/image-layers';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
+import { withContentKeys } from '@/lib/with-content-keys';
 
 type Doc = RouterOutputs['image']['get'];
 const inputCls = 'rounded border bg-transparent px-1 py-0.5 text-xs';
@@ -94,16 +95,17 @@ export function LayersSection({ doc }: { doc: Doc }) {
         )}
         {report.data && (
           <ul className="text-xs opacity-80">
-            {report.data.stack.map((layer, index) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: layer stack is positional, names may repeat
-              <li key={`${layer.name}-${index}`}>
-                {layer.name} — {layer.kind}, {layer.blendMode}, opacity {layer.opacity}, fill{' '}
-                {layer.fillOpacity}
-                {layer.clipped ? ', clipped' : ''}
-                {layer.group ? `, group ${layer.group}` : ''}
-                {layer.visible ? '' : ', hidden'}
-              </li>
-            ))}
+            {withContentKeys(report.data.stack, (layer) => `${layer.name}:${layer.kind}`).map(
+              ({ key, item: layer }) => (
+                <li key={key}>
+                  {layer.name} — {layer.kind}, {layer.blendMode}, opacity {layer.opacity}, fill{' '}
+                  {layer.fillOpacity}
+                  {layer.clipped ? ', clipped' : ''}
+                  {layer.group ? `, group ${layer.group}` : ''}
+                  {layer.visible ? '' : ', hidden'}
+                </li>
+              ),
+            )}
           </ul>
         )}
         <div className={rowCls}>

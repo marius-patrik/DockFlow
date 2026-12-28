@@ -18,6 +18,7 @@ import { toast } from '@/components/ui/toast';
 import { activeCueIndex, parseAccessibilityPrefs } from '@/lib/music-accessibility';
 import { episodeResumeSec } from '@/lib/music-podcast';
 import { useTRPC } from '@/lib/trpc';
+import { withContentKeys } from '@/lib/with-content-keys';
 import { MusicPodcastDepthSection } from './music-podcast-depth-view';
 
 export interface PlayableEpisode {
@@ -415,13 +416,15 @@ export function MusicPodcastView({
                 <p className="text-sm text-muted-foreground">{t('music.a11yCaptionsNone')}</p>
               ) : (
                 <ol className="flex flex-col gap-1">
-                  {(captions.data?.cues ?? []).map((cue, index) => {
+                  {withContentKeys(
+                    captions.data?.cues ?? [],
+                    (cue) => `${cue.startSec}:${cue.text}`,
+                  ).map(({ key, item: cue }, index) => {
                     const active =
                       captionsFor === nowPlayingEpisodeId &&
                       index === activeCueIndex(captions.data?.cues ?? [], currentPositionSec);
                     return (
-                      // biome-ignore lint/suspicious/noArrayIndexKey: cue order is the identity; timestamps can repeat
-                      <li key={`${cue.startSec}-${index}`}>
+                      <li key={key}>
                         <button
                           type="button"
                           aria-current={active || undefined}
