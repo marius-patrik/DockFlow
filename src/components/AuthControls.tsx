@@ -168,7 +168,7 @@ export function AccountMenu({
       );
     }
     return (
-      <SidebarMenu className="gap-0.5">
+      <SidebarMenu className="shrink-0 gap-0.5 border-t border-sidebar-border pt-1">
         <SidebarMenuItem>
           <SignedOutSettingsButton />
         </SidebarMenuItem>
@@ -348,7 +348,7 @@ export function AccountMenu({
 
   return (
     <>
-      <SidebarMenu className="gap-0.5">
+      <SidebarMenu className="shrink-0 gap-0.5 border-t border-sidebar-border pt-1">
         {/* Discoverability (audit UX 1/8): signed-in keeps the same
             Settings / Language / Edit-layout rows signed-out has, instead
             of hiding them inside the account dropdown. They respect the

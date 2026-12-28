@@ -2211,7 +2211,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   down), compare tags from a release (previous release default);
   `githubWorkflowFile/SaveWorkflowFile/StarterWorkflows/ActionsUsage`
   auto-MCP, pure `src/lib/github-actions.ts`, 3 parity boxes flipped
-  (159 checked / 17 open), unit tests 8/8 + github-smoke.
+  (158 checked / 17 open), unit tests 8/8 + github-smoke.
 - 2026-12-27 code quality: `SettingsPanel.tsx` 996 → 807 — nav
   (`SettingsNav`), schema form (`SettingsForm`) and search/danger
   dialogs (`SettingsDialogs`) extracted verbatim to
@@ -5782,3 +5782,363 @@ Older entries: `docs/maintenance-log-archive.md`.
 - 2026-12-27 code-quality: `src/server/github-wiki.ts` (547) split one function per file into `src/server/github-wiki/` (17 files, migration barrel, procedure names/order identical 6, helpers renamed descriptively); new unit tests 4/4, github-smoke wiki wiring updated to split files.
 - 2026-12-27: Canonical todo is now a table (#/Item/Section/Priority/Active/Branch/Related/Status, rows 1–100) at `.agents/TODO.md`, symlinked at root as `PLAN.md`; AGENTS rule updated same-change.
 - 2026-12-27: Settings menu + shortcut chips polish: `ShortcutChips` (pure `splitShortcutLabel`, unit-tested) renders per-key chips in dropdown/menubar/context shortcuts, account Settings item, command palette, tooltips and shortcut sheet; new adjustable `--kbd-border/shadow/gap/chord-gap`, `--menu-shortcut-gap/border-color`, `--account-menu-width` theme vars (registry + usage index regenerated), coordinating with shell compact polish (account rows already compact on main).
+- 2026-12-27 VS Code colour keys batch (§29): extracted
+  `VSCODE_COLOR_MAP` to `src/lib/vscode-color-map.ts`, expanded
+  35 -> 107 keys (activity bar/badge, sidebar, editor/find, tabs,
+  panel/status/title bars, list, input/button/badge, scrollbar,
+  terminal + 16 ANSI, diff, menu/notifications/quick-input/
+  breadcrumb, git decorations, global); VS Code profile colour
+  layer gained exact Dark Modern ANSI/diff/menu-separator/link/
+  activity-bar-active values; unit tests 5/5
+  (`tests/unit/vscode-color-keys.test.ts`: every mapped var real in
+  index.css + set by profile, import conversion). 73 §29 boxes
+  flipped where exact; mapped-but-shared and no-var keys annotated
+  open. Parity 170 -> 243 checked / 408 open.
+- 2026-12-27 VS Code commands batch 2 (§30, plan
+  `docs/plans/vscode-commands-batch2.md`): general editor-action bus
+  (`src/lib/editor-actions.ts`, panel-keyed Monaco runners, unknown
+  actions decline), 19 editor commands registered canonically under
+  their Monaco/VS Code ids, `runToolbarAction(panelId, …)` +
+  `file.save-all`, sidebar show-view commands, fullscreen +
+  activity-bar toggles, settings JSON/keybindings/profiles deep
+  links; 10 new workbench aliases + VS Code profile keymap entries
+  (f11, mod+shift+f, shift+alt+f, f2/f12/f8, …). No-handler commands
+  (debug/tasks/extensions/git stash-merge-checkout) stay out.
+  Unit tests 8/8 (editor-actions + command-aliases). 29 §30 boxes
+  flipped. Parity 243 -> 272 checked / 379 open.
+- 2026-12-27 VS Code commands batch 3 (§30, plan
+  `docs/plans/vscode-commands-batch3.md`, stacked on next8): general
+  panel activation history (`src/lib/panel-history.ts`, capped
+  back/forward, shell-recorded), gotoLine/quickOutline editor
+  actions, search show/show-replace canonicals (SearchView replace
+  row reveal+focus), terminal.new/window.new/window.close,
+  focus-first-group + move-panel-to-secondary-sidebar layout
+  commands, git branch/checkout toolbar delegation, openRecent →
+  frecency palette; 15 new aliases + VS Code profile keymap
+  (mod+g, mod+shift+o/h, mod+1, ctrl+-). No-handler commands
+  (debug/tasks/extensions/snippets/sync/updates/open-folder/git
+  stash-merge/workspace symbols) stay out. Unit tests 11/11
+  (panel-history + command-aliases + editor-actions). 15 §30 boxes
+  flipped. Parity 272 -> 287 checked / 364 open.
+- 2026-12-27 VS Code editor options depth (§5, plan
+  `docs/plans/vscode-editor-options.md`, stacked on next9): general
+  `editor.wordWrap` enum (legacy booleans resolve) + wordWrapColumn/
+  wrappingIndent, lineNumbers modes, glyphMargin, overviewRuler,
+  renderLineHighlight, cursorWidth, minimap side/scale/slider +
+  enabled, unicodeHighlightInvisible, guidesBracketPairsHorizontal,
+  scrollBeyondLastColumn, dragAndDrop — pure resolver
+  (`resolveEditorSettingsOptions`) into `useMonacoOptions` for every
+  Monaco surface; EditorPanel bool overrides removed. Settings schema
+  + defaults + theme-managed keys + VS Code profile layout data.
+  Unit tests 7/7 editor-settings-options. 9 §5 boxes flipped.
+  Parity 287 -> 296 checked / 355 open.
+- 2026-12-27 VS Code git stash + merge (§30, plan
+  `docs/plans/vscode-git-stash-merge.md`, stacked on next10):
+  general `git.stashList/Push/Pop/Apply/Drop` + `git.merge`
+  procedures (host-gated, local + SSH host argv, auto-MCP, pure
+  `parse-stash-list`), Source Control stash/merge dialogs +
+  stash-pop menu item (EN/CS/SK), canonical commands delegating to
+  panel toolbar actions, VS Code aliases `git.stash`/`git.merge`.
+  Unit tests parse-stash-list 2/2 + command-aliases + i18n-parity
+  10/10 combined. 2 §30 boxes flipped. Parity 296 -> 298 checked /
+  353 open.
+- 2026-12-27: VS Code next12 Explorer file nesting: general
+  `explorer.fileNesting.enabled/patterns/expand` (theme-managed,
+  VS Code default patterns, profile ships VS Code defaults), pure
+  `nest-explorer-entries.ts` + twistie parent rows in FileTree;
+  parity 298 -> 302 checked / 349 open.
+- 2026-12-27: VS Code next13 settings batch 2 (§28, plan
+  `docs/plans/vscode-settings-batch2.md`, stacked on next12): general
+  `files.associations` (pure `match-file-associations`, editor
+  resolution picker > association > detected), `files.encoding`
+  (utf8 = server detection, else forced default decoding),
+  `window.titleBarStyle` custom/native, `workbench.editor.showTabs`
+  multiple/single/none (`data-show-tabs` CSS), `git.autofetch` +
+  `git.autofetchPeriod` (silent interval fetch while Source Control
+  mounted). All theme-managed, VS Code profile ships VS Code
+  defaults. Unit tests 10/10 vscode-settings-batch2. Parity
+  302 -> 307 checked / 344 open.
+- 2026-12-27: VS Code next14 settings batch 3 (§28, plan
+  `docs/plans/vscode-settings-batch3.md`, stacked on next13): general
+  `workbench.panel.alignment`, `workbench.preferredDark/LightColorTheme`
+  (auto-detect publishes `data-preferred-color-theme`, name implies mode),
+  `workbench.editor.editorActionsLocation`, `terminal.integrated.tabs.enabled`,
+  `files.hotExit` (off prompts on leave with dirty editors). All
+  theme-managed, VS Code profile ships VS Code defaults. Unit tests
+  5/5 vscode-settings-batch3. Parity 307 -> 313 checked / 338 open.
+- 2026-12-27: VS Code next15 colour keys batch 2 (§29, plan
+  `docs/plans/vscode-color-keys-batch2.md`, stacked on next14): 18 keys
+  that only resolved through shared vars get dedicated general theme
+  vars + CSS consumers + registry entries + exact Dark Modern profile
+  values (scrollbar hover/active, editorGroupHeader tabs, panelTitle,
+  sideBarSectionHeader, list selection/focus, input
+  background/placeholder, selection.background, errorForeground);
+  stock defaults alias the replaced vars. Unit tests 6/6
+  vscode-color-keys. Parity 313 -> 331 checked / 321 open.
+- 2026-12-27: VS Code next16 colour keys batch 3 (§29, plan
+  `docs/plans/vscode-color-keys-batch3.md`, stacked on next15): 14 keys
+  that only resolved through shared vars get dedicated general theme
+  vars + consumers + registry entries + exact Dark Modern profile
+  values (list highlight, button hover, menu/quick-input selection,
+  notification centre header, breadcrumbs, tree indent guides, six
+  gitDecoration colours wired into Explorer names/badges, replacing
+  hardcoded emerald/amber utilities); stock defaults alias the replaced
+  vars; also repaired a fused comment fragment in the light CSS block.
+  Unit tests 7/7 vscode-color-keys. Parity 331 -> 345 checked / 306 open.
+- 2026-12-27: VS Code next17 colour keys batch 4 (§29, plan
+  `docs/plans/vscode-color-keys-batch4.md`, stacked on next16): 18
+  editor-surface keys get dedicated general theme vars + Monaco
+  consumers (palette fields replace inline derivations in
+  build-monaco-theme / build-monaco-widget-colors) + registry entries +
+  exact Dark Modern profile values (inactive selection, word highlight,
+  whitespace, active indent guide, bracket match, error/warning/info,
+  gutter + change bars, minimap + slider, hover/suggest widgets);
+  stock defaults alias the replaced derivations. Unit tests 8/8
+  vscode-color-keys. Parity 345 -> 363 checked / 288 open.
+- 2026-12-27: VS Code next18 colour keys batch 5 (§29, plan
+  `docs/plans/vscode-color-keys-batch5.md`, stacked on next17): the
+  seven §29 keys with a live consumer get dedicated general theme vars
+  + registry entries + exact Dark Modern profile values — Monaco
+  find-toggle/peek/merge headers via palette fields replacing inline
+  derivations in build-monaco-widget-colors, and
+  titleBar.inactiveBackground via a general window-activity stamp
+  (html[data-window-active] from TitleBar focus/blur) painting
+  --titlebar-inactive-background; stock defaults alias the replaced
+  derivations. Remaining §29 keys (statusBar debugging/no-folder,
+  debugToolBar, testing icons, chart.line, contrastBorder) stay open
+  until their surfaces exist. Unit tests 9/9 vscode-color-keys,
+  i18n-parity 3/3. Parity 363 -> 370 checked / 281 open.
+- 2026-12-27: VS Code next19 settings batch 4 (§28, plan
+  `docs/plans/vscode-settings-batch4.md`, stacked on next18): six more
+  §28 keys as general theme-managed workspace settings with VS Code
+  defaults in the profile layer — files.watcherExclude (live-watch
+  client drops matching change paths before invalidating Explorer /
+  Source Control), workbench.welcomePage.walkthroughs.openOnInstall
+  (gates first-run welcome extras), telemetry.telemetryLevel
+  (off/error/crash/all + telemetryAllows predicate; no sender yet),
+  update.channel, extensions.autoUpdate and
+  extensions.ignoreRecommendations (resolved + published as data
+  attributes; no updater/extension host yet, annotated in parity).
+  Remaining §28 keys stay open until their surfaces exist (product
+  icon theme, git blame decoration / parent-folder repos, debug,
+  workspace trust, port forwarding, inline chat, simple dialog).
+  Unit tests 5/5 vscode-settings-batch4, i18n-parity + settings
+  defaults green. Parity 370 -> 376 checked / 275 open.
+- 2026-12-28: VS Code next20 commands batch 4 (§30, plan
+  `docs/plans/vscode-commands-batch4.md`, stacked on next19): seven
+  more §30 commands with real handlers — view.extensions (Settings
+  language-servers tab), files.openFolder (Explorer + repo/workspace
+  picker via dockflow:open-folder), tasks.runTask (package.json
+  scripts + .vscode/tasks.json parsed purely, dynamic palette
+  commands running in the terminal), configureSnippets
+  (.vscode/dockflow.code-snippets opened/created, Monaco snippet
+  completions scope-filtered), sync.configure (Settings sync state),
+  checkForUpdates (update.channel + server health + version),
+  showAllSymbols (server definition search, dynamic palette
+  commands, reveal-line). General mechanisms: palette open-with-query
+  and replaceable dynamic command groups. EN/CS/SK strings. The
+  seven debug commands stay open (no debug-adapter surface). Unit
+  tests 6/6 vscode-commands-batch4, command-aliases + i18n-parity
+  green. Parity 376 -> 383 checked / 268 open.
+- 2026-12-27: strict-plus exactOptionalPropertyTypes slice 9
+  (stacked on slice 8): scripts chunk 12 -> 0 diagnostics measured
+  with single-threaded chunked tsc (full-tree/panels/tests chunks
+  OOM under parallel load); tests/acceptance chunk 0. Fixes: shell
+  layout v8 check, image scripting imports from owning module,
+  music fixture completion, webhook closure snapshot. Baseline held
+  at 347 pending a quiet-tree full measurement.
+- 2026-12-27: Dockflow profile floating-window setup unified with macOS/Windows as layer data (rounded corners already shared; added custom window controls, scale minimise, minimise-into-icon, liquid-glass material) and the shared default titlebar now places window-controls + window-title for every profile (controls render only when a profile enables them). Regression tests in theme-stack + shell-layout.
+
+- 2026-12-28 Remote host-shell: per-host authMethod (agent/identity-file/keychain-key/keychain-password) + credentialItemId, in-memory credential session (15m TTL, temp 0600 key/askpass), per-host terminal hostId, Remote UI auth+keychain picker+Shell. db:push additive on merge.
+- 2026-12-27 styling (Annie relay): window controls + shared tooltip
+  production polish — tooltip background/foreground/border/shadow/
+  line-height/gap/arrow/shortcut-chip are registered `--tooltip-*`
+  vars (hardcoded inverted colours + kbd classes removed from
+  `ui/tooltip`/`Tip`); window discs gain inset border/highlight
+  shadow, active press scale/filter, focus ring and shell-spacing
+  cluster padding as registered `--window-control-*` vars (Windows
+  preset stays flush/shadowless as data). Theme-var usage index
+  regenerated (517 vars). Headless screenshot-verified on worktree
+  dev (macOS layout seed, tooltip + shortcut chip, 0 pageerrors).
+
+- Slide parity slice 4 (§1 File/Backstage): properties/final/pin in deck model, PPTX core-properties round-trip, presentations.info/inspect/clean/setPinned/clearRecent/rename/saveAs/exportPdf (auto-MCP), server PDF export, mark-final server enforcement, File section in inspector, AutoRecover snapshots. Parity 23→31 checked / 565 open. slide-smoke + slide-file unit 5/5.
+- Slide parity slice 5 (§2.1 Clipboard + §2.2 thumbnails): clipboard engine (`src/lib/slide-clipboard.ts`), Paste Special modes, paste options + default mode, Format Painter (lock/Esc), clipboard pane (24-item history, paste/clear all), copy as picture (SVG), Ctrl-drag copy, cross-app text/HTML/image paste, thumbnail Ctrl/Shift multi-select + block drag + context entry, slides between presentations with destination-theme remap; server `presentations.paste`/`clipboardProbe` (auto-MCP). Parity 31→39 checked / 557 open. Unit 9/9, slide-smoke ok.
+- Slide parity slice 6 (§2.3 Font): character-format model fields (baseline/highlight/spacing/caps/effects/kerning/ligatures/number forms/stylistic sets), pure `src/lib/slide-font.ts`, Font inspector section + Font dialog, Ctrl+]/[ size ladder, missing-font substitution warning, Format Painter carries character format; server `presentations.fontCatalogue`/`missingFonts`/`applyCharacterFormat`/`changeCase`/`clearFormatting`/`stepFontSize` (auto-MCP); PPTX baseline/spacing/highlight/shadow/glow/outline export + baseline/spc/cap/highlight import. Parity 39→52 checked / 544 open. Unit slide-font 6/6, slide-smoke ok.
+- Slide parity slice 7 (§2.4 Paragraph): paragraph model fields (list type/levels, bullet char/colour/size/indent/picture, number style/start/custom format, spacing, direction, columns, indents, tab stops, AutoFit, wrap, margins, RTL), pure `src/lib/slide-paragraph.ts`, Paragraph inspector section + dialog + ruler, Ctrl+L/E/R/J, Tab/Alt+Shift+arrow levels; server `presentations.paragraphCatalogue`/`listMarkers`/`applyParagraphFormat`/`setListLevel` (auto-MCP); PPTX per-paragraph runs (buChar/buAutoNum/lvl) + XML injection (columns/distributed/tabLst/indents/buClr/buSzPct) and import parsing; decodeXml numeric entities. Parity 52→66 checked / 530 open. Unit slide-paragraph 9/9, slide-smoke ok.
+- 2026-12-27: Slide parity slice 8 (§2.5 Drawing): 100+ shape gallery
+  by category with search + recently used, Quick Styles, fill
+  (solid/gradient/picture/texture/none), outline (dashes/cap/join/
+  arrows), effects (shadow/reflection/glow/soft edges/bevel/3-D),
+  align/distribute/rotate/group/regroup, selection pane, Shift-click
+  multi-select, free-rotate handle; `presentations.shapeGallery`/
+  `insertShape`/`applyShapeStyle`/`arrangeShapes` auto-MCP; PPTX
+  prst/gradFill/dash/cap/join/arrowheads/effectLst/scene3d
+  round-trip in slide-smoke. 11 parity boxes flipped (77/519).
+- 2026-12-27: Slide parity slice 9 (§2.6 Editing): find/replace
+  engine (`src/lib/slide-editing.ts`, shapes/tables/notes, match
+  case/whole word, replace one/all), Editing inspector section with
+  results navigation + canvas highlighting, context-aware Select All /
+  Select Objects, labelled undo history dropdown + Repeat (F4/Ctrl+Y),
+  spellcheck as-you-type toggle, AutoCorrect (capitalisation, two
+  initial capitals, days, replace-as-you-type table + user entries +
+  exceptions, smart quotes/dashes/ellipsis/symbols), AutoFormat
+  (bullets/numbering/fractions/ordinals/hyperlinks), smart cut/paste
+  spacing, drag text move/copy, double/triple-click word/paragraph
+  selection; `presentations.findText`/`replaceText`/`autoCorrect`/
+  `editingCatalogue` auto-MCP. 9 parity boxes flipped (86/510).
+  Unit slide-editing 10/10, slide-smoke ok.
+- 2026-12-27: Slide slice 10 Insert §3.1 (plan `docs/plans/slide-insert.md`):
+  New Slide entry, table grid picker + dialog, Draw Table (drag border,
+  divider clicks, eraser, unequal col/row geometry in model + PPTX),
+  embedded spreadsheet with formula evaluation (PPTX computed table,
+  OLE open), pictures multi-select aspect-fit, built-in licence-safe
+  stock catalogue, Openverse CC online search (Bing needs-key stated),
+  icons-as-pictures (cloud open), screenshot + screen clipping, photo
+  album builder, picture placeholder + replace keeping crop/format
+  (crop/filters/frame in model, canvas + PPTX srcRect round-trip);
+  `presentations.insertCatalogue`/`insertTable`/`insertPicture`/
+  `photoAlbum`/`onlinePictures` auto-MCP. 11 parity boxes flipped
+  (97 checked / 499 open). Unit slide-insert 9/9, slide-smoke ok.
+- 2026-12-27 integration verify 5 (ratchet reduction): ambient
+  declarations for clipper2-wasm + wisp-js (`src/untyped-packages.d.ts`)
+  and boolean `inert` remove 6 of 7 `@ts-expect-error` (only the Bun
+  WS-upgrade fetch remains); palette classes 39→5 via semantic
+  success/warning/destructive vars (remaining 5 are paper/content
+  colours in Document/Slide/PDF previews); AGENTS.md parity enumeration
+  pruned to pointers (468→449 lines). Baselines shrunk to match
+  (tsExpectError 4→1, paletteColorClasses 11→5, agentsMdLines 460→450)
+  — tier-3 gate/baseline edits flagged for Patrik review on merge.
+- 2026-12-27 integration verify 5 results: `verify.ts --quick` 71 pass /
+  6 fail (lint, typecheck OOM 137 under load, ratchets, coverage,
+  knip, image smoke). Fixed fresh: duplicate `useSetting` import in
+  ShellLayout (lint error-level now clean), 6 knip dead exports covered
+  by unit tests (appearance stack ops, search labels, metadata merge —
+  which exposed and fixed genre-patch being ignored), image-smoke
+  document-health assertion used a stale pre-develop layer count
+  (smoke now all-ok, knip 60 baseline / 0 fresh). Remaining:
+  typecheck OOM under parallel load, coverage unit run failing under
+  coverage+load (plain unit step passed; coverage itself 83.62% lines /
+  84.96% functions, above floors), ratchets biomeIgnore 132/93 and
+  god-files (maxFileLines 6402/2236, filesOver800 105/31,
+  filesOver1200 36/12) pre-existing. Full verify (build/bundle/
+  headless) not run — load.
+- 2026-12-27 integration verify 5 (main sync): typecheck on merged main
+  surfaced 59 syntax errors from merge fusions — eaten `import {`
+  openings (App, ShellLayout, SourceControl, github code/refs,
+  FlowPanel, VideoPanel), NumericInput adoption leaving old raw inputs
+  fused into new controls (DocumentHeaderFooterBar, refs,
+  settings-actions, VideoTransport jump fields), fused duplicate
+  describe/test openings in 3 unit files, missing commas in
+  profiles/macos/color.json, duplicate `fail`/object keys, and the
+  dead pre-extraction ShellLayout edit panel (PaletteItem/Inspector/
+  RegionVisibility/EditPanel, superseded by lazy ShellEditPanel)
+  removed. Repaired files biome error-level clean; the 3 unit files
+  pass (38 tests). Full tsc still OOMs under parallel load (137).
+
+- 2026-12-28: Video parity slice 39 audio codecs & tracks (§4):
+  18-family catalogue (AAC/HE-AAC, MP3/MP2, Opus, Vorbis, FLAC, ALAC,
+  AC-3/E-AC-3, DTS/DTS-HD MA/DTS:X status, TrueHD/Atmos status, PCM,
+  ADPCM, WMA, RealAudio status, AMR, GSM, Speex), sample-format
+  bit-depth/float classification, direct-vs-transparent-transcode
+  plan, mono→7.1 layout + ITU downmix coefficients, track labels +
+  language-preference/default selection, audio disable wired
+  (`audioStream: -1`, toolbar None), external-audio delay +
+  ReplayGain plans, passthrough status; `src/lib/video-audio-codecs.ts`,
+  `video.audioCodecsCatalogue/audioCodec*` auto-MCP (7 procedures),
+  Audio codecs sidebar section, EN/CS/SK; parity 367/107 → 378/96
+  (11 boxes; seamless switch + external-audio transport partial);
+  unit 9/9 new + i18n-parity, smoke check added.
+- 2026-12-27: UX phase 53 form-error adoption wave 11
+  (`docs/plans/ux-phase53.md`): GitHub team dialog and Actions
+  secret/variable forms gain visible labels, required markers,
+  inline + summary errors, focus-on-first-error, Enter submit for
+  team; unfused leftover `<Input type="number">` tag in
+  settings-actions (broke parsing on main). Wiring pins in
+  form-adoption tests (16/16).
+
+- 2026-12-28 explorer header fix: stacked section title = workspace label (no duplicate Explorer), files.list/remoteList report symlink + tree link marker, account stack border separator, status-bar elements shrink-0/overflow-visible, tree bottom padding, compact-folder aria-label.
+- 2026-12-28: Patrik's Dockflow messages recorded verbatim in
+  `.agents/requests/` (one file per day, format in its README; skill
+  `record_dockflow_requests`); binding rule added to AGENTS.md,
+  Stack paragraph rewrapped to offset lines (475 -> 467, ratchet 460
+  still pre-existing red).
+
+- 2026-12-27: Slide slice 11 Draw (§4): ink shape kind + points
+  (pressure/tilt/time), pure `src/lib/slide-ink.ts` (simplify, stroke/
+  point erase, lasso, recognise line/rect/ellipse/triangle, replay,
+  ruler snap), canvas draw overlay + Draw inspector section, PPTX
+  custGeom export/import round-trip; verified `scripts/slide-smoke.ts`.
+  12 parity boxes flipped (110 checked / 487 open).
+
+- 2026-12-27: Slide slice 12 Illustrations + Links (§3.2/§3.3):
+  icon shape kind + 36-icon categorised library (search/recolour,
+  PPTX SVG round-trip), SmartArt shape + 16 layouts/8 categories
+  (editable items, PPTX preset-shape export), 18-type chart gallery
+  (15 canvas-rendered; stock/surface/map status §15) + data-grid
+  editor, hyperlink kinds web/email/slide/file/new-document/
+  bookmark/custom-show + ScreenTip (PPTX tooltip), action settings
+  recorded never executed, Slide/Section/Summary Zoom present
+  jump/return; `presentations.illustrationsCatalogue`/
+  `insertIllustration`/`chartData`/`linkResolve` auto-MCP.
+  11 parity boxes flipped (120 checked / 476 open).
+  Unit slide-illustrations 7/7, i18n-parity 3/3, slide-smoke ok.
+- 2026-12-27: Slide slice 13 Comments + Text (§3.4/§3.5, plan
+  `docs/plans/slide-comments-text.md`, stacked on slice 12):
+  comment threads (slide/object/text-range anchors, reply,
+  resolve/reopen, delete, counts), horizontal/vertical text boxes,
+  Header & Footer resolution (fixed/auto date, footer, number,
+  don't-show-on-title, notes/handout variants), 12 WordArt styles,
+  date/time + slide-number fields (calendars/languages), OLE record
+  never executed, equation gallery/structures + linear→professional
+  (ink status-only), symbol subsets/code/recents, emoji search;
+  `presentations.commentsTextCatalogue`/`commentOp`/
+  `insertTextObject`/`fieldRender` auto-MCP.
+  12 parity boxes flipped (132 checked / 464 open).
+  Unit slide-comments-text 6/6, i18n-parity 3/3, slide-smoke ok.
+- 2026-12-27: Slide slice 14 Media (§3.6, plan
+  `docs/plans/slide-media.md`, stacked on slice 13):
+  video/audio/cameo shapes, device + YouTube/Vimeo/direct online
+  insert (unsafe refused), stock catalogue/search status-only,
+  record audio + screen recording, playback controls, trim/fade,
+  poster image/reset, playback options plan, WebVTT captions,
+  alt text, GIF insert, SVG convert to shapes, linked/embedded
+  inventory + break link; `presentations.mediaCatalogue`/
+  `insertMedia`/`mediaOp` auto-MCP; PPTX addMedia.
+  9 parity boxes flipped (141 checked / 455 open).
+  Unit slide-media 4/4, i18n-parity 3/3, slide-smoke ok.
+
+- 2026-12-27 Slide slice 15 Design: 12-theme gallery + custom themes,
+  .thmx/.potx browse (server unzip/theme-XML parse) + save, colour/font/
+  effect/background variants, 12 theme colours, slide-size presets +
+  custom/orientation/maximize-fit, Format Background solid/gradient/
+  picture/texture/pattern, hide background graphics, reset, theme scope
+  selected vs all, rule-based Design Ideas; `presentations.designCatalogue`/
+  `designOp`/`importTheme` auto-MCP. 17 parity boxes flipped
+  (158 checked / 438 open). Unit slide-design 7/7, i18n-parity 3/3.
+
+- 2026-12-28 Slide slice 16 Transitions (§6, plan
+  `docs/plans/slide-transitions.md`, stacked on slice 15):
+  Subtle 12 + Exciting 24 gallery, per-kind Effect Options,
+  preview/auto-preview, sound (synthesised built-ins/custom/loop),
+  apply all/section, remove, Transition Painter + lock, thumbnail
+  star + sorter label, Morph pairing, reduced-motion fallback;
+  `presentations.transitionsCatalogue`/`transitionOp` auto-MCP;
+  PPTX DrawingML all kinds + Morph p14 extension + sound.
+  8 parity boxes flipped (166 checked / 430 open).
+  Unit slide-transitions 4/4, i18n-parity 3/3, slide-smoke ok.
+
+- 2026-12-28 Slide slice 17 Animations (§7, plan
+  `docs/plans/slide-animations.md`, stacked on slice 16):
+  Entrance 47 + Emphasis 26 + Exit 47 + Motion Paths 21 catalogue
+  with tiers/search, multiple effects per object (legacy single
+  mirrored), Animation Pane click groups + numbered tags, effect
+  options/timing/enhancement/triggers, Animation Painter + lock,
+  motion-path point editing/reverse/close/lock, preview,
+  present click-step playback; `presentations.animationsCatalogue`/
+  `animationOp` auto-MCP; PPTX preset timing round-trip.
+  24 parity boxes flipped (190 checked / 406 open).
+  Unit slide-animations 8/8, i18n-parity 3/3, slide-smoke ok.
+
+- 2026-12-28: Slide slice 18 Slide Show (§8): setup/custom shows/sequence/rehearse/presenter/pointer ink/captions; `presentations.showCatalogue`/`showOp` auto-MCP; 212 checked / 385 open.
+
+- 2026-12-28: Slide slice 19 Record (§9, plan `docs/plans/slide-record.md`, stacked on slice 18): studio camera/mic/notes/teleprompter, per-slide narration retake/clear + timings, timed ink, pause/resume/advance, captions from transcript + cue edit, video export quality/format/use-timings/seconds-per-slide with cameo overlay + progress/cancel, screen recording, audio insert; `presentations.recordCatalogue`/`recordOp` auto-MCP; 11 parity boxes flipped (223 checked / 374 open). WMV encode, Stream publish, server transcription partial.

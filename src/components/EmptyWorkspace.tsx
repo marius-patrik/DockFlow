@@ -250,3 +250,13 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
     </div>
   );
 }
+import { welcomeExtrasVisible } from '@/lib/workbench-options/resolve-settings-batch4';
+  const walkthroughsOpenOnInstall = useSetting('workbench.welcomePage.walkthroughs.openOnInstall');
+      className="pointer-events-none absolute z-10 flex flex-col items-center justify-center gap-3 overflow-hidden px-4 text-center text-(--main-foreground)"
+      <div className="flex max-h-full w-full max-w-3xl flex-col items-center gap-3 overflow-y-auto py-4">
+        <p className="text-2xl font-semibold tracking-tight">
+          <p className="max-w-md text-sm text-balance text-muted-foreground">
+                              conversation.kind === 'percy'
+                                ? 'launchpad.percyChat'
+        ) : welcomeExtrasVisible(walkthroughsOpenOnInstall, launchpad.returning) ? (
+        className="grid grid-cols-[auto_auto] items-center gap-x-4 gap-y-1 text-left text-xs text-muted-foreground/70"

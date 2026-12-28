@@ -56,3 +56,4 @@ export function Tip({
 import { ShortcutChips } from '@/components/ShortcutChips';
       <TooltipContent side={side} className="flex items-center gap-2">
         {keys ? <ShortcutChips label={keys} /> : null}
+        {keys ? <kbd data-slot="tooltip-kbd">{keys}</kbd> : null}
