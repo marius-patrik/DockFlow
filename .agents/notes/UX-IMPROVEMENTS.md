@@ -420,8 +420,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   account-scoped with 30-day expiry + "Unsaved changes recovered"
   notice EN/CS/SK, untitled buffer account-scoped, terminal
   scrollback persisted account-scoped — 500 lines/128k chars, 7-day
-  expiry, recovered banner in-terminal. Remaining: generic form
-  inputs.)
+  expiry, recovered banner in-terminal. Generic form inputs:
+  `useFormRecovery` + `src/lib/form-recovery/` persist text fields
+  account-scoped (7-day expiry, caps, secret-named fields never
+  stored), restore with a "recovered" notice + discard, clear on
+  submit; adopted in GitHub create issue/pull and new-file forms.
+  Remaining: adopt in the remaining long forms.)
 - [ ] **P0** Sync conflicts surfaced with diff/choice; local copy always
   kept until resolved; sync status visible (synced/syncing/offline/
   conflict) in statusbar.

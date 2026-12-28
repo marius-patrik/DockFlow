@@ -24,6 +24,7 @@ import {
   renderIssueFormBody,
 } from '@/lib/github-thread-discovery';
 import { useTRPC } from '@/lib/trpc';
+import { useFormRecovery } from '../../use-form-recovery';
 import { selectClassName, splitRepo } from '../shared';
 import { TemplateFormFields } from '../thread-discovery';
 
@@ -53,6 +54,26 @@ export function CreateDialog({
   const [templatePath, setTemplatePath] = useState('');
   const [formValues, setFormValues] = useState<Record<string, string | string[]>>({});
   const [submitted, setSubmitted] = useState(false);
+  const recovery = useFormRecovery(
+    `github-create:${kind ?? 'closed'}:${fullName}`,
+    { title, body, head, baseBranch, templatePath },
+    (recovered) => {
+      if (recovered.title) setTitle(recovered.title);
+      if (recovered.body) setBody(recovered.body);
+      if (recovered.head) setHead(recovered.head);
+      if (recovered.baseBranch) setBaseBranch(recovered.baseBranch);
+      if (recovered.templatePath) setTemplatePath(recovered.templatePath);
+    },
+  );
+  const discardRecovered = () => {
+    recovery.clear();
+    setTitle('');
+    setBody('');
+    setHead('');
+    setBaseBranch(defaultBranch);
+    setTemplatePath('');
+    setFormValues({});
+  };
   const templates = useQuery({
     ...trpc.integrations.githubTemplates.queryOptions({
       owner,
@@ -78,6 +99,7 @@ export function CreateDialog({
   const createIssue = useMutation(
     trpc.integrations.githubCreateIssue.mutationOptions({
       onSuccess: (data) => {
+        recovery.clear();
         toast.add({ title: t('repository.detailPage.issueCreated', { number: data.number }) });
         onCreated({ kind: 'issue', repo: fullName, number: data.number });
       },
@@ -91,6 +113,7 @@ export function CreateDialog({
   const createPull = useMutation(
     trpc.integrations.githubCreatePullRequest.mutationOptions({
       onSuccess: (data) => {
+        recovery.clear();
         toast.add({ title: t('repository.detailPage.pullCreated', { number: data.number }) });
         onCreated({ kind: 'pull', repo: fullName, number: data.number });
       },
@@ -174,6 +197,19 @@ export function CreateDialog({
         </DialogHeader>
         <div className="grid gap-2">
           <FormErrorSummary errors={formErrors} />
+          {recovery.restored ? (
+            <p role="status" className="flex items-center gap-2 text-xs text-muted-foreground">
+              {t('formRecovered')}
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-6 px-1 text-xs"
+                onClick={discardRecovered}
+              >
+                {t('formRecoveredDiscard')}
+              </Button>
+            </p>
+          ) : null}
           {kind === 'pull' ? (
             <div className="flex flex-wrap items-end gap-2 text-xs">
               <span className="grid gap-1">
@@ -367,15 +403,32 @@ export function CreateFileBar({
   const [content, setContent] = useState('');
   const [message, setMessage] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const recovery = useFormRecovery(
+    `github-new-file:${fullName}:${directory}:${branch}`,
+    { name, content, message },
+    (recovered) => {
+      if (recovered.name) setName(recovered.name);
+      if (recovered.content) setContent(recovered.content);
+      if (recovered.message) setMessage(recovered.message);
+    },
+  );
+  const discardRecovered = () => {
+    recovery.clear();
+    setName('');
+    setContent('');
+    setMessage('');
+  };
   const fail = (error: { message: string }) =>
     toast.add({ title: t('repository.detailPage.writeFailed'), description: error.message });
   const write = useMutation(
     trpc.integrations.githubWriteFile.mutationOptions({
       onSuccess: () => {
+        recovery.clear();
         toast.add({ title: t('repository.detailPage.fileCreated') });
         setOpen(false);
         setName('');
         setContent('');
+        setMessage('');
         onDone();
       },
       onError: fail,
@@ -497,6 +550,19 @@ export function CreateFileBar({
           </DialogHeader>
           <div className="grid gap-2">
             <FormErrorSummary errors={formErrors} />
+            {recovery.restored ? (
+              <p role="status" className="flex items-center gap-2 text-xs text-muted-foreground">
+                {t('formRecovered')}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-6 px-1 text-xs"
+                  onClick={discardRecovered}
+                >
+                  {t('formRecoveredDiscard')}
+                </Button>
+              </p>
+            ) : null}
             <span className="grid gap-1">
               <label htmlFor="github-new-file-name" className="text-xs text-muted-foreground">
                 {t('repository.detailPage.filePath')}
