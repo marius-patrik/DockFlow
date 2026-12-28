@@ -283,6 +283,9 @@ export default {
       selected: 'vybrána',
     },
   },
+  layoutEditor: {
+    title: 'Editor rozložení',
+  },
   problems: {
     title: 'Problémy',
     loading: 'Načítání problémů…',
