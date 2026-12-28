@@ -571,5 +571,13 @@ export default {
       draftText: 'Help me draft a message',
       brainstorm: 'Brainstorm ideas with me',
     },
+    sqlConfirmTitle: 'Run destructive SQL?',
+    sqlConfirmBody: '{{reasons}}. This cannot be undone from Dockflow.',
+    sqlConfirmAction: 'Run SQL',
+    dbConnecting: 'Connecting…',
+    dbConnectionFailed: 'Connection failed',
+    dbConnected: 'Connected',
+    dbConnectedBuiltin: 'Connected · built-in',
+    dbSsl: 'SSL',
   },
 };

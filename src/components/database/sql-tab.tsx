@@ -8,7 +8,8 @@ import {
 } from '@tanstack/react-table/legacy';
 import { TriangleAlert } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Play } from '@/components/AnimatedIcon';
+import { useTranslation } from 'react-i18next';
+import { Database, Play } from '@/components/AnimatedIcon';
 import { PanelEmpty, PanelError } from '@/components/PanelStates';
 import { Tip } from '@/components/Tip';
 import {
@@ -24,6 +25,8 @@ import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { classifyDestructiveSql } from '@/lib/database/classify-destructive-sql';
 import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
 import { formatCount } from '@/lib/number-format/format-count';
+import { classifySqlRisk } from '@/lib/panel-ux/classify-sql-risk';
+import { confirmDestructiveEnabled } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import type { Engine, Row } from './database-types';
@@ -39,6 +42,7 @@ interface QueryResult {
 }
 
 export function SqlTab({ connectionId, engine }: { connectionId: number | null; engine: Engine }) {
+  const { t } = useTranslation();
   const monacoTheme = useMonacoTheme();
   const monacoOptions = useMonacoOptions();
   const trpc = useTRPC();
@@ -66,19 +70,32 @@ export function SqlTab({ connectionId, engine }: { connectionId: number | null; 
     }),
   );
 
-  const run = () => {
+  const run = async () => {
     if (!sql.trim()) return;
-    const verdict = readOnly ? null : classifyDestructiveSql(sql);
-    if (verdict?.destructive) {
-      void requestConfirm({
-        title: `Run destructive SQL?`,
-        description: `${verdict.summary} — this cannot be undone. Read-only mode is off.`,
-        actionLabel: 'Run anyway',
+    // Destructive SQL with writes enabled asks first (UX §20 Database):
+    // DROP/TRUNCATE, DELETE/UPDATE without WHERE, ALTER … DROP COLUMN.
+    // Both classifiers run so neither's coverage is lost; read-only
+    // mode is already rejected server-side, so it never prompts.
+    const risk = classifySqlRisk(sql);
+    const verdict = classifyDestructiveSql(sql);
+    const reasons = [
+      ...risk.reasons,
+      ...(verdict.destructive && !risk.reasons.includes(verdict.summary)
+        ? [verdict.summary]
+        : []),
+    ];
+    if (
+      !readOnly &&
+      (risk.level === 'destructive' || verdict.destructive) &&
+      confirmDestructiveEnabled()
+    ) {
+      const confirmed = await requestConfirm({
+        title: t('panelUx.sqlConfirmTitle'),
+        description: t('panelUx.sqlConfirmBody', { reasons: reasons.join('; ') }),
+        actionLabel: t('panelUx.sqlConfirmAction'),
         destructive: true,
-      }).then((confirmed) => {
-        if (confirmed) runQuery.mutate({ connectionId, sql, readOnly });
       });
-      return;
+      if (!confirmed) return;
     }
     runQuery.mutate({ connectionId, sql, readOnly });
   };

@@ -16,6 +16,7 @@ import i18n from '@/i18n';
 import { ctxAttrs } from '@/lib/context-target';
 import { formatCount } from '@/lib/number-format/format-count';
 import { filterSchemaEntries } from '@/lib/panel-ux/filter-schema-entries';
+import { databaseConnectionState } from '@/lib/panel-ux/database-connection-state';
 import type { SavedConnection, TableEntry } from './database-types';
 
 export function DatabaseSidebar({
@@ -132,6 +133,33 @@ export function DatabaseSidebar({
               </Button>
             </Tip>
           </div>
+          {(() => {
+            const state = databaseConnectionState({
+              connection: activeConnection,
+              tablesPending,
+              tablesError,
+            });
+            const label =
+              state.kind === 'connecting'
+                ? i18n.t('panelUx.dbConnecting')
+                : state.kind === 'failed'
+                  ? i18n.t('panelUx.dbConnectionFailed')
+                  : state.builtin
+                    ? i18n.t('panelUx.dbConnectedBuiltin')
+                    : i18n.t('panelUx.dbConnected');
+            return (
+              <p
+                role="status"
+                data-db-connection-state={state.kind}
+                className={`px-0.5 text-[11px] ${
+                  state.kind === 'failed' ? 'text-destructive' : 'text-(--shell-foreground)/60'
+                }`}
+              >
+                {label}
+                {state.ssl ? ` · ${i18n.t('panelUx.dbSsl')}` : ''}
+              </p>
+            );
+          })()}
           <Select value={schema} onValueChange={(value) => onSchemaChange(String(value))}>
             <SelectTrigger className="h-7 w-full text-xs">
               <SelectValue />

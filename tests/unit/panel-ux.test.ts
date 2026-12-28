@@ -5,6 +5,7 @@ import {
   conversationExportFilename,
   conversationMarkdown,
 } from '../../src/lib/panel-ux/conversation-markdown';
+import { classifySqlRisk } from '../../src/lib/panel-ux/classify-sql-risk';
 import { countdownSeconds } from '../../src/lib/panel-ux/countdown-seconds';
 import { diagramSnapGuides } from '../../src/lib/panel-ux/diagram-snap-guides';
 import { filterSchemaEntries } from '../../src/lib/panel-ux/filter-schema-entries';
@@ -177,5 +178,25 @@ describe('panel UX helpers (§20)', () => {
       remembered: false,
       labelKey: 'permissionScopeUnknown',
     });
+  });
+
+  test('destructive SQL is named before it runs (TODO row 61)', () => {
+    expect(classifySqlRisk('drop table users;').level).toBe('destructive');
+    expect(classifySqlRisk('DELETE FROM users').reasons).toEqual([
+      'DELETE without WHERE affects every row',
+    ]);
+    expect(classifySqlRisk('update users set name = name').level).toBe('destructive');
+    expect(classifySqlRisk('select 1; truncate audit_log').level).toBe('destructive');
+    expect(
+      classifySqlRisk('with gone as (delete from t returning id) select * from gone').level,
+    ).toBe('destructive');
+  });
+
+  test('scoped writes and reads run without a prompt', () => {
+    expect(classifySqlRisk('delete from users where id = 1').level).toBe('write');
+    expect(classifySqlRisk("update users set name='x' where id=1").level).toBe('write');
+    expect(classifySqlRisk('insert into t values (1)').level).toBe('write');
+    expect(classifySqlRisk('select update, delete from t').level).toBe('read');
+    expect(classifySqlRisk("select 'drop table users' -- delete").level).toBe('read');
   });
 });

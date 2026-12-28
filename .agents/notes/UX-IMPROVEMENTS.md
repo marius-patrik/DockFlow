@@ -1331,9 +1331,14 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 
 ### Database
 - [ ] **P0** Connection states (connecting/failed/SSL/read-only) explicit;
-  destructive SQL confirmation with row-count preview. (Checklist E:
-  destructive SQL — DROP/TRUNCATE/unscoped DELETE/UPDATE/DROP COLUMN —
-  confirms by name when writes are enabled; row-count preview remains.)
+  destructive SQL confirmation with row-count preview. (TODO row 61:
+  `classifySqlRisk` names DROP/TRUNCATE and DELETE/UPDATE without WHERE;
+  writes-enabled SQL tab confirms via the shared confirm host, EN/CS/SK,
+  honouring general.confirmDestructive; read-only never prompts.
+  Connection state explicit in the sidebar (`databaseConnectionState`:
+  connecting/failed/connected + SSL in every state, built-in named,
+  EN/CS/SK, unit-tested; read-only state lives on the SQL tab).
+  Remaining: row-count preview.)
 - [ ] **P0** Grid: keyboard editing, copy formats, filter builder +
   raw WHERE, export CSV/JSON with progress. (Checklist E: page export
   CSV/JSON + copy-as-CSV added beside TSV/JSON row copy; filter
