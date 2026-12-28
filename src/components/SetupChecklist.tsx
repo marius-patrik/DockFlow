@@ -157,37 +157,20 @@ export function SetupChecklist({
   return (
     <section
       aria-label="Setup checklist"
-      data-setup-checklist=""
-      className="pointer-events-auto w-full text-left"
-      style={{
-        width: 'min(100%, var(--setup-width))',
-        borderRadius: 'var(--setup-radius)',
-        padding: 'var(--setup-padding)',
-        background: 'var(--setup-background)',
-        border: '1px solid var(--setup-border)',
-        boxShadow: 'var(--setup-shadow)',
-      }}
+      data-setup-checklist
+      className="pointer-events-auto flex w-full max-w-[var(--setup-checklist-max-width)] flex-col gap-[var(--setup-checklist-gap)] text-left"
     >
       <div
         className="flex items-baseline justify-between pr-10"
         style={{ gap: 'var(--setup-row-gap)' }}
       >
         {/* Embedded in a dialog: its title is the heading (no duplicate). */}
-        {embedded ? (
-          <span />
-        ) : (
-          <h2
-            className="font-semibold tracking-tight"
-            style={{ fontSize: 'var(--setup-title-size)', lineHeight: 1.25 }}
-          >
-            Get set up
-          </h2>
-        )}
+        {embedded ? <span /> : <h2 className="text-sm font-semibold">Get set up</h2>}
         <span
           className="shrink-0 text-sm tabular-nums"
           style={{ color: 'var(--setup-hint-foreground)' }}
         >
-          {doneCount} of {steps.length}
+          {doneCount} of {steps.length} done
         </span>
       </div>
       <div
@@ -225,7 +208,7 @@ export function SetupChecklist({
                   gap: 'var(--setup-row-gap)',
                   borderRadius: 'var(--setup-row-radius)',
                   paddingInline: 'var(--setup-row-padding-x)',
-                  paddingBlock: 'var(--setup-row-padding-y)',
+                  paddingBlock: 'var(--setup-checklist-row-padding-block)',
                   background: next ? 'var(--setup-row-next-background)' : undefined,
                   boxShadow: next ? 'inset 0 0 0 1px var(--setup-row-next-border)' : undefined,
                 }}

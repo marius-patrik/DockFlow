@@ -55,7 +55,7 @@ export function SetupStatusElement() {
           <DialogHeader className="sr-only">
             <DialogTitle>Setup</DialogTitle>
           </DialogHeader>
-          <SetupChecklist embedded dismissible={false} />
+          <SetupChecklist embedded />
           {extraAttention.length > 0 ? (
             <p className="text-sm" style={{ color: 'var(--setup-hint-foreground)' }}>
               Also needs attention: {extraAttention.join(' · ')}
