@@ -38,7 +38,7 @@ describe('keychain server helpers', () => {
         recoveryWrappedKey: 'cmVjd3JhcA==',
         createdAt: at,
         updatedAt: at,
-      } as never),
+      } as never) as unknown,
     ).toEqual({
       id: 'v1',
       kdfSalt: 'c2FsdA==',
