@@ -283,6 +283,7 @@ export function PagesSettings({ fullName }: { fullName: string }) {
           </label>
           <Input
             id="pages-branch"
+            aria-label={t('repository.settingsPage.branch')}
             value={branch}
             onChange={(event) => setBranch(event.target.value)}
             onKeyDown={(event) => event.key === 'Enter' && submit()}
@@ -300,6 +301,7 @@ export function PagesSettings({ fullName }: { fullName: string }) {
         <div className="grid gap-1 text-xs text-muted-foreground">
           {t('repository.settingsPage.folder')}
           <select
+            aria-label={t('repository.settingsPage.folder')}
             className={selectClassName}
             value={path}
             onChange={(event) => setPath(event.target.value as '/' | '/docs')}

@@ -10,6 +10,7 @@ import { memo, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
+import { handleRovingKeyDown } from '@/lib/accessibility/handle-roving-key-down';
 import { highlightColorCss, type PdfAnnotation } from '@/lib/pdf';
 import type { PDFDocumentProxy, PdfOutlineItem } from '@/lib/pdf-engine';
 
@@ -102,7 +103,8 @@ const Thumbnail = memo(function Thumbnail({
         className="block w-full overflow-hidden rounded-sm bg-white shadow ring-1 ring-black/10"
         style={{ aspectRatio: `1 / ${aspect}` }}
       >
-        <canvas ref={canvasRef} className="h-full w-full" />
+        {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: thumbnail canvas is not focusable; the button name carries the page */}
+        <canvas ref={canvasRef} className="h-full w-full" aria-hidden="true" />
       </span>
       <span className="text-[11px] text-(--shell-foreground)/70">{pageNumber}</span>
     </button>
@@ -203,7 +205,12 @@ export function PdfSidebar({
 
   return (
     <aside className="flex w-52 shrink-0 flex-col bg-(--shell-background) text-(--shell-foreground)">
-      <div className="flex shrink-0 items-center gap-0.5 p-2 pb-1" role="tablist">
+      <div
+        className="flex shrink-0 items-center gap-0.5 p-2 pb-1"
+        role="tablist"
+        aria-label={t('a11y.pdfSidebarTabs')}
+        onKeyDown={(event) => handleRovingKeyDown(event, '[role="tab"]')}
+      >
         {tabs.map(({ id, label, icon }) => (
           <Button
             key={id}
@@ -212,6 +219,7 @@ export function PdfSidebar({
             className="h-7 flex-1 px-1 text-xs"
             role="tab"
             aria-selected={tab === id}
+            tabIndex={tab === id ? 0 : -1}
             onClick={() => onTabChange(id)}
           >
             <HoverAnimatedIcon icon={icon} className="size-3.5" />

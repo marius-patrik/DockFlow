@@ -111,6 +111,7 @@ export function SimulationSection({
     <div className="block text-xs text-muted-foreground">
       {label}
       <select
+        aria-label="Axis and side"
         className={selectClass}
         value={`${value.axis ?? 0}-${value.side ?? 'min'}`}
         onChange={(event) => {

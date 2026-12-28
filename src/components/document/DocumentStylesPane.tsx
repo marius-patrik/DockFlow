@@ -476,6 +476,7 @@ export function DocumentStylesPane({
           <div className="grid gap-1">
             <Label className={labelClass}>{t('document.styleName', 'Style name')}</Label>
             <Input
+              aria-label={t('document.styleName')}
               value={editing.name}
               className="h-7 text-xs"
               onChange={(event) => patch(editing, { name: event.target.value })}
@@ -485,6 +486,7 @@ export function DocumentStylesPane({
             <div className="grid gap-1">
               <Label className={labelClass}>{t('document.styleBasedOn', 'Based on')}</Label>
               <select
+                aria-label={t('document.styleBasedOn')}
                 className={selectClass}
                 value={editing.basedOn ?? ''}
                 onChange={(event) => patch(editing, { basedOn: event.target.value || null })}
@@ -505,6 +507,7 @@ export function DocumentStylesPane({
                   {t('document.styleNext', 'Style for following paragraph')}
                 </Label>
                 <select
+                  aria-label={t('document.styleNext')}
                   className={selectClass}
                   value={editing.next ?? 'normal'}
                   onChange={(event) => patch(editing, { next: event.target.value })}
@@ -560,6 +563,7 @@ export function DocumentStylesPane({
                 <div className="grid gap-1">
                   <Label className={labelClass}>{t('document.alignment', 'Alignment')}</Label>
                   <select
+                    aria-label={t('document.alignment')}
                     className={selectClass}
                     value={editing.textAlign ?? ''}
                     onChange={(event) =>

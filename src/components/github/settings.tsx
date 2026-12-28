@@ -129,6 +129,7 @@ function GeneralSettings({ fullName }: { fullName: string }) {
         <div className="grid gap-1 text-xs text-muted-foreground sm:col-span-2">
           {t('repository.settingsPage.description')}
           <Input
+            aria-label={t('repository.settingsPage.description')}
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             className="h-7"
@@ -137,6 +138,7 @@ function GeneralSettings({ fullName }: { fullName: string }) {
         <div className="grid gap-1 text-xs text-muted-foreground sm:col-span-2">
           {t('repository.settingsPage.homepage')}
           <Input
+            aria-label={t('repository.settingsPage.homepage')}
             value={homepage}
             onChange={(event) => setHomepage(event.target.value)}
             className="h-7"

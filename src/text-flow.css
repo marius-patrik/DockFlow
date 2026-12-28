@@ -21,3 +21,25 @@ h4,
 [data-heading] {
   text-wrap: balance;
 }
+
+/* Zoom / text-spacing tolerance (UX §8, WCAG 1.4.4/1.4.10/1.4.12):
+   browser zoom to 200% must not inflate text on its own, and user
+   text-spacing overrides (line-height, letter/word spacing) must not
+   clip control labels — labels wrap and controls grow instead. */
+html {
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+:is(button, [role="button"], [role="tab"], [role="menuitem"], label) {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 40rem) {
+  /* 200% zoom on a 1280px window lands here: dialogs and popovers
+     already cap at the viewport; long unbreakable strings in chrome
+     wrap rather than forcing horizontal page scroll. */
+  body {
+    overflow-x: hidden;
+  }
+}

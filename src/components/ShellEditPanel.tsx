@@ -30,6 +30,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
+import { handleRovingKeyDown } from '@/lib/accessibility/handle-roving-key-down';
 import { applyShellLayout } from '@/lib/apply-shell-layout';
 import {
   formatProbeValue,
@@ -268,6 +269,7 @@ function Inspector() {
         <div className="grid gap-1">
           <Label className="text-xs">Text</Label>
           <Input
+            aria-label="Text"
             className="h-8"
             value={instance.props?.text ?? ''}
             onChange={(event) =>
@@ -672,6 +674,7 @@ export function ShellEditPanel() {
       <div
         role="tablist"
         aria-label="Layout editor sections"
+        onKeyDown={(event) => handleRovingKeyDown(event, '[role="tab"]')}
         className="flex gap-1 border-b border-border px-3 py-2"
       >
         {EDIT_TABS.map((entry) => (
@@ -680,6 +683,7 @@ export function ShellEditPanel() {
             type="button"
             role="tab"
             aria-selected={activeTab === entry.id}
+            tabIndex={activeTab === entry.id ? 0 : -1}
             className={`rounded-(--segmented-trigger-radius) px-2.5 py-1 text-xs font-medium ${
               activeTab === entry.id
                 ? ''

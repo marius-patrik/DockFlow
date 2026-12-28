@@ -635,6 +635,7 @@ function Environments({ fullName }: { fullName: string }) {
         <div className="grid gap-1 text-xs text-muted-foreground">
           {t('repository.settingsPage.branchPolicy')}
           <select
+            aria-label={t('repository.settingsPage.branchPolicy')}
             className={selectClassName}
             value={branchPolicy}
             onChange={(event) => setBranchPolicy(event.target.value as typeof branchPolicy)}

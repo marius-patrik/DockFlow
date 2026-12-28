@@ -13,6 +13,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { PreviewCard, PreviewCardContent, PreviewCardTrigger } from '@/components/ui/preview-card';
+import { dropIndicatorAttrs } from '@/lib/accessibility/drop-indicator-attrs';
+import { handleRovingKeyDown } from '@/lib/accessibility/handle-roving-key-down';
 import { useSession } from '@/lib/auth-client';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import type { DockSeparatorPlacement } from '@/lib/dock-recents/resolve-dock-separators';
@@ -230,10 +232,12 @@ export function usePinnedContextActions() {
 export function usePinnedDragReorder(pinnedPanels: string[]) {
   const dragging = useRef<string | null>(null);
   const [dragId, setDragId] = useState<string | null>(null);
+  const [overId, setOverId] = useState<string | null>(null);
   return {
     dragId,
     propsFor: (id: PanelId) => ({
       draggable: true,
+      ...dropIndicatorAttrs(id, dragId, overId),
       onDragStart: (event: React.DragEvent) => {
         dragging.current = id;
         setDragId(id);
@@ -244,6 +248,7 @@ export function usePinnedDragReorder(pinnedPanels: string[]) {
         const from = dragging.current;
         if (!from || from === id) return;
         event.preventDefault();
+        setOverId(id);
         const next = pinnedPanels.filter((entry) => entry !== from);
         next.splice(next.indexOf(id), 0, from);
         useAppStore.getState().setPinnedPanels(next);
@@ -252,6 +257,7 @@ export function usePinnedDragReorder(pinnedPanels: string[]) {
       onDragEnd: () => {
         dragging.current = null;
         setDragId(null);
+        setOverId(null);
         setPinnedPanels(useAppStore.getState().pinnedPanels);
       },
     }),
@@ -416,12 +422,20 @@ export function PinnedAppButton({
           <div className="truncate font-medium">{panelTitle(id)}</div>
         )}
         {hover.jumpList ? (
-          <div className="flex flex-col" role="menu" aria-label={`${panelTitle(id)} jump list`}>
-            {card.actions.map((action) => (
+          <div
+            className="flex flex-col"
+            role="menu"
+            aria-label={`${panelTitle(id)} jump list`}
+            onKeyDown={(event) =>
+              handleRovingKeyDown(event, '[role="menuitem"]', 'vertical', false)
+            }
+          >
+            {card.actions.map((action, actionIndex) => (
               <button
                 key={action.id}
                 type="button"
                 role="menuitem"
+                tabIndex={actionIndex === 0 ? 0 : -1}
                 data-pinned-hover-action={action.id}
                 onClick={() => runAction(action.id)}
                 className="rounded-sm px-2 py-1 text-left text-sm hover:bg-accent hover:text-accent-foreground"
