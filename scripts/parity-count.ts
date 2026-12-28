@@ -25,7 +25,10 @@ export function countCheckboxes(text: string): { done: number; open: number } {
 }
 
 /** Checklist files outside .agents/notes/parity/ counted alongside it. */
-export const EXTRA_CHECKLISTS = ['.agents/notes/STYLING-ENGINE.md', '.agents/notes/UX-IMPROVEMENTS.md'];
+export const EXTRA_CHECKLISTS = [
+  '.agents/notes/STYLING-ENGINE.md',
+  '.agents/notes/UX-IMPROVEMENTS.md',
+];
 
 export function collectParityCounts(root: string): ParityCount[] {
   const parityDir = path.join(root, '.agents/notes/parity');
