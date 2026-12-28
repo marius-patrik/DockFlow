@@ -203,10 +203,25 @@ export const conversations = pgTable(
     model: text('model'),
     kind: text('kind').notNull().default('chat'),
     agentId: text('agent_id'),
+    // Per-conversation message sequence counter (DB slice 4, #297): the
+    // last `chat_messages.seq` handed out. Allocated inside the insert
+    // transaction under this row's lock, so seq order is commit order —
+    // a global serial is assigned at insert and can land below an
+    // already-advanced read cursor (cursor-skip).
+    lastSeq: bigint('last_seq', { mode: 'number' }).notNull().default(0),
+    // Owner read cursor: highest seq the owner has read. Unread =
+    // lastSeq - lastReadSeq. Monotonic; clamped to lastSeq on write.
+    lastReadSeq: bigint('last_read_seq', { mode: 'number' }).notNull().default(0),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index('conversations_user_updated_idx').on(table.userId, table.updatedAt)],
+  (table) => [
+    index('conversations_user_updated_idx').on(table.userId, table.updatedAt),
+    check(
+      'conversations_seq_cursor_range',
+      sql`${table.lastSeq} >= 0 and ${table.lastReadSeq} >= 0 and ${table.lastReadSeq} <= ${table.lastSeq}`,
+    ),
+  ],
 );
 
 export type Conversation = typeof conversations.$inferSelect;
@@ -214,6 +229,12 @@ export type Conversation = typeof conversations.$inferSelect;
 /**
  * Chat messages. `parts` is the AI SDK UIMessage parts array stored as
  * opaque jsonb so text/tool/reasoning parts round-trip without migrations.
+ * `seq` is the per-conversation sequence (DB slice 4, #297): gapless from
+ * the `conversations.last_seq` counter, allocated in the insert
+ * transaction. Nullable only for rows predating the column — they are
+ * backfilled in id order on first access (see server/chat/chat-seq.ts),
+ * after which every row carries a seq. History pages by keyset cursor on
+ * (conversation_id, seq), never OFFSET.
  */
 export const chatMessages = pgTable(
   'chat_messages',
@@ -222,12 +243,14 @@ export const chatMessages = pgTable(
     conversationId: integer('conversation_id')
       .notNull()
       .references(() => conversations.id, { onDelete: 'cascade' }),
+    seq: bigint('seq', { mode: 'number' }),
     role: text('role').notNull(),
     parts: jsonb('parts').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
-    index('chat_messages_conversation_created_idx').on(table.conversationId, table.createdAt),
+    uniqueIndex('chat_messages_conversation_seq_idx').on(table.conversationId, table.seq),
+    check('chat_messages_seq_positive', sql`${table.seq} is null or ${table.seq} > 0`),
   ],
 );
 
