@@ -129,3 +129,7 @@ describe('branch-hygiene prevention', () => {
     ).toEqual(['agent/old']);
   });
 });
+
+test('branch-hygiene script parses (import has no side effects)', async () => {
+  await import('../../scripts/branch-hygiene');
+});
