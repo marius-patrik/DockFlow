@@ -1,11 +1,16 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useSession } from '@/lib/auth-client';
+import { closeWatchSocket } from '@/lib/close-watch-socket';
 import { endpointWsUrl } from '@/lib/remote-servers/active-endpoint';
 import { useEndpointEpoch } from '@/lib/remote-servers/use-active-remote-server';
 import { getSettingsValues, useSetting } from '@/lib/settings';
+import { watchReconnectDelay } from '@/lib/watch-reconnect-delay';
 import { watcherChangeSurvives } from '@/lib/workbench-options/resolve-settings-batch4';
 import { watchBroadcastMatters } from '@/lib/workbench-options/watcher-exclude';
+
+/** A socket must stay open this long before the backoff counter resets. */
+const STABLE_OPEN_MS = 5_000;
 
 /**
  * Live file watching: while signed in, keep a WebSocket to /api/watch and
@@ -17,6 +22,11 @@ export function useFileWatch() {
   const queryClient = useQueryClient();
   const signedIn = Boolean(session);
   const watcherExclude = useSetting('files.watcherExclude');
+  // Read through a ref inside the socket handlers: a settings change must
+  // not tear down and reopen the socket (closing a CONNECTING socket logs
+  // "WebSocket is closed before the connection is established" per change).
+  const watcherExcludeRef = useRef(watcherExclude);
+  watcherExcludeRef.current = watcherExclude;
   // Reconnect against the new server on switch; cleanup closes the old socket.
   const endpointEpoch = useEndpointEpoch();
 
@@ -25,6 +35,7 @@ export function useFileWatch() {
     if (!signedIn) return;
     let socket: WebSocket | null = null;
     let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+    let stableTimer: ReturnType<typeof setTimeout> | null = null;
     let attempts = 0;
     let closed = false;
 
@@ -42,11 +53,16 @@ export function useFileWatch() {
 
     const connect = () => {
       if (closed) return;
-      socket = new WebSocket(endpointWsUrl('/api/watch'));
-      socket.onopen = () => {
-        attempts = 0;
+      const current = new WebSocket(endpointWsUrl('/api/watch'));
+      socket = current;
+      current.onopen = () => {
+        // Reset backoff only once the socket proves stable: a proxy 502
+        // or open-then-drop flap must keep backing off, not retry at 1s.
+        stableTimer = setTimeout(() => {
+          attempts = 0;
+        }, STABLE_OPEN_MS);
       };
-      socket.onmessage = (event) => {
+      current.onmessage = (event) => {
         try {
           const message = JSON.parse(String(event.data)) as {
             type?: string | undefined;
@@ -54,11 +70,11 @@ export function useFileWatch() {
           };
           // files.watcherExclude: changes only under excluded globs
           // do not refresh Explorer / Source Control. Both guards agree
-          // on the glob engine; the reactive setting keeps the socket
-          // current while the live values cover frames in flight.
+          // on the glob engine; the reactive setting (via ref) keeps the
+          // socket current while the live values cover frames in flight.
           if (
             message.type === 'change' &&
-            watcherChangeSurvives(watcherExclude, message.paths) &&
+            watcherChangeSurvives(watcherExcludeRef.current, message.paths) &&
             watchBroadcastMatters(message.paths, getSettingsValues()['files.watcherExclude'])
           ) {
             invalidate();
@@ -67,20 +83,24 @@ export function useFileWatch() {
           // Ignore malformed frames.
         }
       };
-      socket.onclose = () => {
+      current.onclose = () => {
+        if (stableTimer) clearTimeout(stableTimer);
+        stableTimer = null;
         if (closed) return;
         attempts += 1;
-        const delay = Math.min(30_000, 1_000 * 2 ** Math.min(attempts, 5));
-        reconnectTimer = setTimeout(connect, delay);
+        reconnectTimer = setTimeout(connect, watchReconnectDelay(attempts));
       };
-      socket.onerror = () => socket?.close();
+      // No onerror handler: the browser logs the failure itself and
+      // onclose always follows, which owns reconnect. Closing here while
+      // CONNECTING only adds "closed before established" console spam.
     };
 
     connect();
     return () => {
       closed = true;
       if (reconnectTimer) clearTimeout(reconnectTimer);
-      socket?.close();
+      if (stableTimer) clearTimeout(stableTimer);
+      closeWatchSocket(socket);
     };
-  }, [signedIn, queryClient, watcherExclude, endpointEpoch]);
+  }, [signedIn, queryClient, endpointEpoch]);
 }
