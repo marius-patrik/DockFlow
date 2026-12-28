@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { normalizeDocument } from '../lib/illustrator/model';
+import { planPrintPages } from '../lib/illustrator/prepress';
 import {
   deletePrintPreset,
   exportPrintPresets,
@@ -15,7 +16,6 @@ import {
   setAttributes,
   upsertPrintPreset,
 } from '../lib/illustrator/print-system';
-import { planPrintPages } from '../lib/illustrator/prepress';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';
 
@@ -120,9 +120,7 @@ export const illustratorPrintProcedures = {
         case 'attributes-set':
           return {
             document:
-              doc && input.nodeId
-                ? setAttributes(doc, input.nodeId, input.attributes ?? {})
-                : doc,
+              doc && input.nodeId ? setAttributes(doc, input.nodeId, input.attributes ?? {}) : doc,
           };
       }
     }),

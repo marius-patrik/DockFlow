@@ -154,8 +154,7 @@ export async function renderPdf(
   if (flattener) notes.push(flattener.report);
   if (printSettings?.overprintBlack && printSettings.overprint !== 'discard')
     notes.push('Overprint black: black fills/strokes/text carry the overprint state');
-  if (printSettings?.convertSpotToProcess)
-    notes.push('Spot colours converted to process CMYK');
+  if (printSettings?.convertSpotToProcess) notes.push('Spot colours converted to process CMYK');
   if (printSettings?.emulsion === 'down')
     notes.push('Emulsion down: separations plates mirrored (report in print summary)');
   if (printSettings?.polarity === 'negative')
@@ -230,8 +229,7 @@ export async function renderPdf(
       return r <= 0.1 && g <= 0.1 && b <= 0.1;
     };
     const overprintFor = (color: string, itemOverprint?: boolean) =>
-      itemOverprint === true ||
-      (settings?.overprintBlack === true && isBlackPaint(color));
+      itemOverprint === true || (settings?.overprintBlack === true && isBlackPaint(color));
     for (const entry of evaluated) {
       const node = entry.node;
       if (!node.visible) continue;
