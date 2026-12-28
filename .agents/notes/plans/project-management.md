@@ -1,11 +1,12 @@
 # Project Management app — plan + contracts
 
 Status: plan only (2026-12-28). Parity checklist:
-`docs/parity/project-management.md` (175 items, 0 checked).
+`.agents/notes/parity/project-management.md` (175 items, 0 checked).
 Reference union Jira/Linear/Asana/ClickUp/MS Project/Monday/Notion.
 Dependency choices to discuss with Patrik before adding any (standing rule);
-default plan adds **zero new deps** (dnd-kit, TanStack Table/Virtual,
-React Flow, Tiptap, date handling already in stack — verify at slice 1).
+default plan adds **zero new deps** — verified in `package.json`
+2026-12-28: `@dnd-kit/core|sortable|utilities`, `@tanstack/react-query|
+react-table|react-virtual`, `@xyflow/react`, `@tiptap/*`, `date-fns`.
 
 ## Principles (binding Dockflow rules applied)
 - Server-side processing; client renders. Scheduling, query language,
@@ -76,7 +77,7 @@ queries always scope by both columns from day one.
 - `pm_portfolios` / `pm_portfolio_projects`
 - `pm_notifications` user_id, kind, task_id, read_at, snoozed_until
 - `pm_task_links` task_id, target_kind CHECK(file|commit|pr|document|
-  sheet|diagram|chat|calendar|db-row|url), target_ref text, label
+  sheet|diagram|agent|calendar|db-row|url), target_ref text, label
 - Indexes: every FK; (project,status,position), (assignee,due),
   (workspace,due) partial deleted_at IS NULL; tsvector title+description.
 
@@ -141,3 +142,44 @@ D4 Gantt build own (server schedule + SVG client) vs library: own, no dep.
 D5 Query language JQL-like text vs filter-AST only: AST first, text later.
 D6 Time tracking in slice 1 fields, timers slice 5. Default yes.
 D7 Importers priority order: CSV, Trello, Jira, Linear, Asana, ClickUp.
+
+## Alignment with foundations landing 2026-12-28 (reuse, do not duplicate)
+DB slices in flight/landed after this plan was written change slice 1:
+- **Workspaces/RLS (row 118):** generic `workspaces` +
+  `workspace_members` + RLS is the tenant model. Do **not** create
+  `pm_workspaces`/`pm_workspace_members`; PM tables carry `workspace_id`
+  FK to generic workspaces, project roles in `pm_project_members` only.
+  D2 is therefore settled by the platform, not a PM choice.
+- **Audit/outbox (row 116):** `pm_activity` is a projection/view over
+  generic `audit_events`; mutations write audit + `outbox_events` in the
+  same transaction (automations/webhooks/notifications consume outbox,
+  never poll). No separate PM activity writer.
+- **Blobs (row 136/DB-8):** attachments reference generic
+  `blobs`/`file_versions`; `pm_attachments` keeps task link + display
+  metadata only, no `object_key` of its own.
+- **Search (row 120):** task title/description/comments index into generic
+  `search_chunks` in the same transaction; no PM tsvector column.
+- **Nodes (row 119):** projects/tasks are node kinds for trash/links/
+  permissions where the generic mechanism fits; PM tables keep domain
+  columns, identity/trash via nodes.
+- **Migrations (row 121):** schema ships as a checked-in Drizzle
+  migration (`db:generate`), never `db:push` in production.
+- **Custom links (row 194 plan):** every `pm.*` action and
+  project/task/view open intent is linkable by generation; no PM-only
+  URL scheme.
+- **Multipackage (row 91, plan only):** if approved before slice 1, PM
+  lands as `plugins/projects/` (components/ + functions/); until then
+  current `src/panels` + `src/components/projects/` layout. Either way
+  persisted ids (`projects` panel, `pm.*` procedures) are frozen now.
+
+## Slice 1 acceptance (gate before parity boxes flip)
+- Migration applies on fresh DB and on dev-shaped DB; RLS cross-tenant
+  test: another workspace member sees zero PM rows (fail-closed).
+- Task create/update/move: revision conflict returns 409, audit+outbox
+  rows exist in same transaction, search chunk updated, idempotency-key
+  replay creates no duplicate.
+- Human key `KEY-seq` unique under concurrent creates (DB constraint,
+  not app check).
+- Panel: list + task detail render headless with zero console errors;
+  keyboard-only create/edit/move path works; EN/CS/SK keys complete.
+- MCP catalogue lists every `pm.*` procedure with correct safety class.
