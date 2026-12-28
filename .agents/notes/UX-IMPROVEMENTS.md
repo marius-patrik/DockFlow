@@ -854,11 +854,27 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 ### Database
 - [ ] **P0** Connection states (connecting/failed/SSL/read-only) explicit;
-  destructive SQL confirmation with row-count preview.
+  destructive SQL confirmation with row-count preview. (TODO row 61:
+  `classifySqlRisk` names DROP/TRUNCATE and DELETE/UPDATE without WHERE;
+  writes-enabled SQL tab confirms via the shared confirm host, EN/CS/SK,
+  honouring general.confirmDestructive; read-only never prompts.
+  Row-count preview: `sqlRowCountPreview` counts each named table
+  read-only before the confirm, EN/CS/SK, failed counts stated.
+  Remaining: connection-state audit.)
 - [ ] **P0** Grid: keyboard editing, copy formats, filter builder +
-  raw WHERE, export CSV/JSON with progress.
+  raw WHERE, export CSV/JSON with progress. (TODO row 61: row copy in
+  TSV/CSV/JSON/Markdown from clipboard menu, context menu and toolbar,
+  EN/CS/SK, `formatRowCopy` unit-tested. Page export CSV/JSON from
+  the Database panel menu downloads the visible page with a row-count
+  toast, EN/CS/SK, `formatRowsExport` unit-tested; remaining:
+  keyboard-editing audit, filter builder + raw WHERE, whole-table
+  export with progress.)
 - [ ] **P1** Schema browser search, ER diagram, query history + saved
-  queries, explain-plan viewer.
+  queries, explain-plan viewer. (Query history + saved queries done:
+  every run recorded account-scoped, deduped, capped at 50, failed
+  runs marked; save/load/remove saved queries and clear history from
+  the Database panel menu, EN/CS/SK — panel-ux unit tests. Remaining:
+  schema search in its own stack, ER diagram, explain-plan viewer.)
 - [ ] **P2** Data diff between environments; scheduled exports.
 
 ### Diagram
