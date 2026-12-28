@@ -15,19 +15,25 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
+import { schemaVersionCheck, schemaVersionColumn } from './schema-version';
 
 /**
  * One saved Dockview layout per user. `data` is the opaque JSON blob the
  * client produces (Dockview `api.toJSON()` wrapped with a version), stored
  * as-is so the layout format can evolve without migrations.
  */
-export const layouts = pgTable('layouts', {
-  userId: text('user_id')
-    .primaryKey()
-    .references(() => user.id, { onDelete: 'cascade' }),
-  data: jsonb('data').notNull(),
-  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
-});
+export const layouts = pgTable(
+  'layouts',
+  {
+    userId: text('user_id')
+      .primaryKey()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    data: jsonb('data').notNull(),
+    schemaVersion: schemaVersionColumn(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [schemaVersionCheck('layouts', table.schemaVersion)],
+);
 
 export type Layout = typeof layouts.$inferSelect;
 export type NewLayout = typeof layouts.$inferInsert;
@@ -37,13 +43,18 @@ export type NewLayout = typeof layouts.$inferInsert;
  * panel from the `settings.yaml` schema at the project root). Stored as
  * opaque jsonb so the schema can evolve without migrations.
  */
-export const userSettings = pgTable('user_settings', {
-  userId: text('user_id')
-    .primaryKey()
-    .references(() => user.id, { onDelete: 'cascade' }),
-  data: jsonb('data').notNull(),
-  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
-});
+export const userSettings = pgTable(
+  'user_settings',
+  {
+    userId: text('user_id')
+      .primaryKey()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    data: jsonb('data').notNull(),
+    schemaVersion: schemaVersionColumn(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [schemaVersionCheck('user_settings', table.schemaVersion)],
+);
 
 export type UserSettings = typeof userSettings.$inferSelect;
 
@@ -76,10 +87,14 @@ export const illustratorDocuments = pgTable(
       .references(() => user.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),
     document: jsonb('document').notNull(),
+    schemaVersion: schemaVersionColumn(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index('illustrator_documents_user_updated_idx').on(table.userId, table.updatedAt)],
+  (table) => [
+    index('illustrator_documents_user_updated_idx').on(table.userId, table.updatedAt),
+    schemaVersionCheck('illustrator_documents', table.schemaVersion),
+  ],
 );
 
 export type IllustratorDocument = typeof illustratorDocuments.$inferSelect;
@@ -94,10 +109,14 @@ export const presentations = pgTable(
       .references(() => user.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),
     deck: jsonb('deck').notNull(),
+    schemaVersion: schemaVersionColumn(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index('presentations_user_updated_idx').on(table.userId, table.updatedAt)],
+  (table) => [
+    index('presentations_user_updated_idx').on(table.userId, table.updatedAt),
+    schemaVersionCheck('presentations', table.schemaVersion),
+  ],
 );
 
 export type Presentation = typeof presentations.$inferSelect;
@@ -113,10 +132,14 @@ export const sheetWorkbooks = pgTable(
       .references(() => user.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),
     workbook: jsonb('workbook').notNull(),
+    schemaVersion: schemaVersionColumn(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index('sheet_workbooks_user_updated_idx').on(table.userId, table.updatedAt)],
+  (table) => [
+    index('sheet_workbooks_user_updated_idx').on(table.userId, table.updatedAt),
+    schemaVersionCheck('sheet_workbooks', table.schemaVersion),
+  ],
 );
 
 export type SheetWorkbookRow = typeof sheetWorkbooks.$inferSelect;
@@ -132,10 +155,14 @@ export const blenderScenes = pgTable(
       .references(() => user.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),
     document: jsonb('document').notNull(),
+    schemaVersion: schemaVersionColumn(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index('blender_scenes_user_updated_idx').on(table.userId, table.updatedAt)],
+  (table) => [
+    index('blender_scenes_user_updated_idx').on(table.userId, table.updatedAt),
+    schemaVersionCheck('blender_scenes', table.schemaVersion),
+  ],
 );
 
 export type BlenderScene = typeof blenderScenes.$inferSelect;
@@ -152,10 +179,14 @@ export const cadDesigns = pgTable(
       .references(() => user.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),
     document: jsonb('document').notNull(),
+    schemaVersion: schemaVersionColumn(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index('cad_designs_user_updated_idx').on(table.userId, table.updatedAt)],
+  (table) => [
+    index('cad_designs_user_updated_idx').on(table.userId, table.updatedAt),
+    schemaVersionCheck('cad_designs', table.schemaVersion),
+  ],
 );
 
 export type CadDesignRow = typeof cadDesigns.$inferSelect;
