@@ -5856,3 +5856,6 @@ Older entries: `docs/maintenance-log-archive.md`.
   `dockflow.localization` manifest block; `package.nls`/`bundle.l10n`
   import/export, per-key layering, live switching, code-free validator,
   EN/CS/SK migration. Planning only.
+- 2026-12-27: TODO.md moved to `.agents/TODO.md`; root `plan.md` is a
+  symlink to it (Patrik 22:54). AGENTS.md reference updated; no script
+  referenced the old path.

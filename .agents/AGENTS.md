@@ -709,3 +709,5 @@ Hairline UI `src/components/hairline/` (319/343), React Bits
   stacks parents first, `keybindings.json` is a layer kind. Icon packs/
   mappings/custom SVGs are settings layers; theme editor has a structured
   control per var shape + where-used index (`scripts/theme-var-usage.ts`).
+- **`.agents/TODO.md` is the canonical todo list** (root `plan.md` symlinks to it; Patrik 21:46, format 22:01, moved 22:54):
+  contributions come from the target's panel; secondary groups stay in
