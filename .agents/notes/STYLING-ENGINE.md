@@ -265,8 +265,8 @@ parameter values. Every row must be a Dockflow parameter:
   `--window-control-{foreground,hover-background,size}` →
   `--window-control-{glyph-foreground,button-hover-background,disc-size}`,
   legacy registry/CSS/profile entries removed
-- [ ] Contrast pairs declared per token pair; editor warns below
-  WCAG AA (see §K)
+- [x] Contrast pairs declared per token pair; editor warns below
+  WCAG AA (`src/lib/contrast/`, §K)
 - [x] Colour format freedom: hex/rgb/hsl/oklch/oklab/lab/lch/color()/
   named colours/color-mix (recursive, 7 mix spaces) accepted everywhere
   a colour var is consumed — `parseCssColor` resolves them for canvas
@@ -361,9 +361,10 @@ parameter values. Every row must be a Dockflow parameter:
   -inset/-guide-width/-guide-color` on sidebar sub-menus)
 - [x] Form gap vars (`--form-field/-group/-section-gap` on field
   slots; control padding vars are §S)
-- [ ] Verify gate: geometry probe asserting equal junction spacing
-  (headless measurement, all profiles; engine landed with the §X live
-  probe, headless rect collection remains)
+- [x] Geometry probe asserting equal junction spacing headlessly
+  (`scripts/geometry-probe-headless.ts`: e2e sign-in, live rect
+  collection, shared §X engine, exit 1 on fail; per-profile runs
+  remain §Y)
 
 ## D. Colour & material
 
@@ -530,9 +531,9 @@ parameter values. Every row must be a Dockflow parameter:
   rewrite only that class's var subset — chrome writes
   `--chrome-control-height`, forms the control vars, so neither leaks
   into the other)
-- [ ] Minimum target size var enforced in verify geometry probe
-  (`--min-target-size` registered and consumed by buttons, chrome
-  elements and rail buttons; the geometry probe itself is §C/§Y)
+- [x] Minimum target size var enforced in geometry probe
+  (`--min-target-size` consumed by buttons/chrome/rail; headless
+  probe above asserts it via the shared engine)
 - [x] Touch mode (`appearance.touchMode`, theme-managed): 44px
   `--min-target-size` + `--touch-spacing-multiplier` 1.5 on the one
   shell gap, so every junction grows equally; explicit var values win
@@ -940,8 +941,8 @@ dock items are the unchecked §N/§H/§F boxes above.
   deduped 2026-12-28 — 239 checked / 7 genuinely open)
 (`src/lib/theme.ts`), 103 settings (`settings.json`), 6 profiles
 (`profiles/{dockflow,macos,windows,vscode,claude,chatgpt,zed}/`, each a
-- [ ] Text vars (shadow, font stack, transform) get structured
-  editors instead of free text
+- [x] Text vars (shadow, font stack, transform) get structured
+  editors instead of free text (`ThemeVarStructuredEditor`, §A)
 - [x] Window backdrop tint follows accent/wallpaper (mica)
 - [ ] Minimize effect choice (genie/scale/none) for floating
   windows (no floating-window minimise exists yet; lands with it)
