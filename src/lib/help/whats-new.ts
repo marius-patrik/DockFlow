@@ -38,6 +38,10 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Git blame annotation now uses the exact VS Code setting git.blame.editorDecoration.enabled and speaks your language: relative age and the uncommitted label in English, Czech and Slovak',
     surface: 'Editor / Source Control',
+  },
+  {
+    date: '2026-12-28',
+    title:
       'Document keyboard shortcuts: full Word shortcut catalogue (file, editing, formatting, paragraph, styles, navigation, selection, insert, fields, tables, outline, review, view, ribbon, symbols) with a Customize Keyboard bar — search, capture-to-assign, remove, reset, conflict resolution, per-template assignments, Windows/macOS labels, ribbon keytips and print key assignments',
     surface: 'Document → View → Keyboard shortcuts',
   },
@@ -185,12 +189,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Document content controls: insert rich/plain text, picture, combo box, drop-down, date picker, checkbox, repeating section, building-block gallery and group controls, edit their properties, toggle design mode, and bind them in the XML mapping pane (Insert → Content controls)',
     surface: 'Document → Insert',
-  },
-  {
-    date: '2026-12-28',
-    title:
-      'Slide Record: narration studio with teleprompter, ink, captions, cameo and video export',
-    surface: 'Slide panel',
   },
   {
     date: '2026-12-27',

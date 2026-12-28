@@ -3591,23 +3591,3 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     },
   ],
 };
-  '--activitybar-horizontal-icon-size': [
-  '--activitybar-icon-size': [
-      count: 19,
-  '--breadcrumb-separator-size': [
-  '--empty-state-icon-size': [
-      count: 27,
-  '--icon-size-xl': [
-  '--icon-size-xs': [
-  '--layout-controls-icon-size': [
-      count: 21,
-      count: 15,
-      count: 28,
-      count: 21,
-      count: 14,
-  '--search-icon-size': [
-  '--activitybar-start-label': [
-  '--activitybar-start-radius': [
-  '--activitybar-start-width': [
-      count: 25,
-      count: 23,

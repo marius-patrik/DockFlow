@@ -37,7 +37,6 @@ import { resolveToastPosition } from '@/lib/toast/resolve-toast-position';
 import { resolveTransientMotion } from '@/lib/transient-motion';
 import { resolveUiScale } from '@/lib/ui-scale/resolve-ui-scale';
 import { formatWindowTitle } from '@/lib/workbench-options/format-window-title';
-import { resolveEditorShowTabs } from '@/lib/workbench-options/resolve-editor-show-tabs';
 import { resolvePanelAlignment } from '@/lib/workbench-options/resolve-panel-alignment';
 import {
   hotExitPromptsOnLeave,
@@ -634,12 +633,8 @@ export function applySettings(unmigratedValues: SettingsValues): void {
       ? merged['editor.previewTabItalic']
       : previousValues['editor.previewTabItalic'];
   document.documentElement.dataset.previewTabItalic = previewTabItalicRaw === false ? 'off' : 'on';
-  const showTabsRaw =
-    'workbench.editorShowTabs' in values
-      ? merged['workbench.editorShowTabs']
-      : previousValues['workbench.editorShowTabs'];
-  document.documentElement.dataset.showTabs = resolveEditorShowTabs(showTabsRaw);
-  // Canonical VS Code key (workbench.editor.showTabs) wins when present.
+  // Legacy workbench.editorShowTabs is migrated into the canonical key
+  // in merged values; canonical workbench.editor.showTabs wins when present.
   if ('workbench.editor.showTabs' in values) {
     document.documentElement.dataset.showTabs = resolveShowTabs(
       merged['workbench.editor.showTabs'],

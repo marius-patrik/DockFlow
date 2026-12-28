@@ -154,7 +154,6 @@ describe('UX phase 46 form-error adoption wave 4 wiring', () => {
 });
 
 const readSource = (path: string) => readFileSync(join(import.meta.dir, '../..', path), 'utf8');
-const read = (path: string) => Bun.file(new URL(`../../${path}`, import.meta.url)).text();
 
 describe('validateRequiredText (phase 45)', () => {
   test('blank and whitespace-only report in field order; valid passes', () => {

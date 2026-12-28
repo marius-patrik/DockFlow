@@ -1216,11 +1216,3 @@ export function PinnedAppsHost({ position = 'bottom' }: { position?: 'top' | 'bo
   if (placement === 'dock-floating') return <PinnedFloatingDock />;
   return null;
 }
- * - activity-bar: VS Code-style vertical icon bar on either edge,
- *   independent of the main sidebar's side, as a section of the one
- *   shell sidebar (docs/plans/one-shell-sidebar.md)
-  const horizontalDock = position === 'bottom' || position === 'top';
-          available: (horizontalDock ? viewport.width : viewport.height) - 2 * offset - 16,
-          reserved: recents.length * 40 + (separators.beforeRecents ? 9 : 0),
-          gap: 'var(--activitybar-gap)',
-          justifyContent: align === 'center' ? 'center' : 'flex-start',

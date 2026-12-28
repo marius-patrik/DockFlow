@@ -3289,6 +3289,3 @@ export function moveActivePanelToAdjacentDisplayZone(delta: -1 | 1): boolean {
   saveLayout();
   return true;
 }
-    const tree = tilingSplitTree(layout, windows.length);
-export function windowRuleForPanel(id: string): WindowRule | null {
-  return matchWindowRule(windowsMeta.rules, id);
