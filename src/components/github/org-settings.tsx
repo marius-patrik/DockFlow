@@ -102,7 +102,7 @@ function OrgSecrets({ org }: { org: string }) {
             {secret.visibility ? (
               <Badge variant="outline">
                 {t(
-                  `repository.orgsPage.vis${secret.visibility[0].toUpperCase() + secret.visibility.slice(1)}Badge`,
+                  `repository.orgsPage.vis${secret.visibility.charAt(0).toUpperCase() + secret.visibility.slice(1)}Badge`,
                 )}
               </Badge>
             ) : null}
@@ -129,7 +129,7 @@ function OrgSecrets({ org }: { org: string }) {
           {variable.visibility ? (
             <Badge variant="outline">
               {t(
-                `repository.orgsPage.vis${variable.visibility[0].toUpperCase() + variable.visibility.slice(1)}Badge`,
+                `repository.orgsPage.vis${variable.visibility.charAt(0).toUpperCase() + variable.visibility.slice(1)}Badge`,
               )}
             </Badge>
           ) : null}
@@ -391,10 +391,10 @@ export function OrgSettings({ org }: { org: string }) {
           const value = data.privileges[field.key];
           const privKey = field.key.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase());
           const privLabel = t(
-            `repository.orgsPage.priv${privKey[0].toUpperCase() + privKey.slice(1)}Label`,
+            `repository.orgsPage.priv${privKey.charAt(0).toUpperCase() + privKey.slice(1)}Label`,
           );
           const privDesc = t(
-            `repository.orgsPage.priv${privKey[0].toUpperCase() + privKey.slice(1)}Desc`,
+            `repository.orgsPage.priv${privKey.charAt(0).toUpperCase() + privKey.slice(1)}Desc`,
           );
           if (value === undefined)
             return (
@@ -432,7 +432,7 @@ export function OrgSettings({ org }: { org: string }) {
                 {options.map((option) => (
                   <option key={option} value={option}>
                     {t(
-                      `repository.orgsPage.${field.kind === 'permission' ? 'base' : 'creation'}${option[0].toUpperCase() + option.slice(1)}`,
+                      `repository.orgsPage.${field.kind === 'permission' ? 'base' : 'creation'}${option.charAt(0).toUpperCase() + option.slice(1)}`,
                     )}
                   </option>
                 ))}

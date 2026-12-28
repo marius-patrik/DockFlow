@@ -255,6 +255,7 @@ function FontStackEditor({
   const move = (index: number, delta: number) => {
     const next = [...families];
     const [moved] = next.splice(index, 1);
+    if (moved === undefined) return;
     next.splice(index + delta, 0, moved);
     update(next);
   };

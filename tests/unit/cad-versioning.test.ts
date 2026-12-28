@@ -116,11 +116,11 @@ describe('cad versioning engine', () => {
     expect(widths.has('c')).toBe(false); // deleted here, changed there -> conflict, ours kept
     expect(widths.get('d')).toBe(40); // added on branch
     expect(merged.conflicts.map((c) => c.id).sort()).toEqual(['c', 'w']);
-    expect(merged.design.parameters?.[0].value).toBe(11);
+    expect(merged.design.parameters![0]!.value).toBe(11);
 
     const resolved = mergeCadDesigns(base, ours, theirs, { c: 'theirs', w: 'theirs' });
     expect(resolved.design.features.some((f) => f.id === 'c')).toBe(true);
-    expect(resolved.design.parameters?.[0].value).toBe(12);
+    expect(resolved.design.parameters![0]!.value).toBe(12);
     expect(resolved.conflicts.every((c) => c.resolution === 'theirs')).toBe(true);
   });
 
@@ -144,11 +144,11 @@ describe('cad versioning engine', () => {
         referencePins: { def1: { designId: 9, version: 2 } },
       },
     });
-    const [status] = cadReferenceStatus(assembly, new Map([[9, 5]]));
+    const status = cadReferenceStatus(assembly, new Map([[9, 5]]))[0]!;
     expect(status.pinnedVersion).toBe(2);
     expect(status.latestVersion).toBe(5);
     expect(status.outOfDate).toBe(true);
-    const [current] = cadReferenceStatus(assembly, new Map([[9, 2]]));
+    const current = cadReferenceStatus(assembly, new Map([[9, 2]]))[0]!;
     expect(current.outOfDate).toBe(false);
   });
 

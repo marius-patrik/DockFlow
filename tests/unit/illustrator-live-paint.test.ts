@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { evaluateDocument } from '../../src/lib/illustrator/evaluate';
 import {
-  closeGaps,
   computeEdges,
   computeFaces,
   editShaperShape,
@@ -18,6 +17,7 @@ import {
   shapeBuilder,
   shaperScribble,
 } from '../../src/lib/illustrator/live-paint';
+import { closeGaps } from '../../src/lib/illustrator/live-paint-geometry';
 import {
   createDocument,
   fillItem,
@@ -91,8 +91,8 @@ describe('illustrator live paint / shape builder / shaper (slice 15, parity §3)
         ],
       },
     ];
-    expect(closeGaps(nearlyClosed, 6)[0].closed).toBe(true);
-    expect(closeGaps(nearlyClosed, 1)[0].closed).toBe(false);
+    expect(closeGaps(nearlyClosed, 6)[0]!.closed).toBe(true);
+    expect(closeGaps(nearlyClosed, 1)[0]!.closed).toBe(false);
   });
 
   test('computeFaces divides overlaps; edges split at crossings', () => {
@@ -112,7 +112,7 @@ describe('illustrator live paint / shape builder / shaper (slice 15, parity §3)
     const doc = overlapDoc();
     const { document: made, groupId } = makeLivePaint(c, doc, ['a', 'b']);
     expect(groupId).toBeTruthy();
-    const group = made.nodes[0];
+    const group = made.nodes[0]!;
     expect(group.kind).toBe('group');
     if (group.kind !== 'group') throw new Error('group');
     expect(group.livePaint?.faces.length).toBe(3);
@@ -150,7 +150,7 @@ describe('illustrator live paint / shape builder / shaper (slice 15, parity §3)
     expect(strokes).toContain('#ff00ff');
     // Round-trip through normalize keeps the spec.
     const restored = normalizeDocument(JSON.parse(JSON.stringify(edgePainted.document)));
-    const restoredGroup = restored.nodes[0];
+    const restoredGroup = restored.nodes[0]!;
     expect(restoredGroup.kind === 'group' && restoredGroup.livePaint?.faces.length).toBe(3);
   });
 
@@ -179,7 +179,7 @@ describe('illustrator live paint / shape builder / shaper (slice 15, parity §3)
     const noGap = makeLivePaint(c, doc, ['g'], { gapSize: 'custom', gap: 0 });
     const withGap = makeLivePaint(c, doc, ['g'], { gapSize: 'large' });
     const facesOf = (d: VectorDocument) => {
-      const g = d.nodes[0];
+      const g = d.nodes[0]!;
       return g.kind === 'group' ? (g.livePaint?.faces.length ?? 0) : 0;
     };
     expect(facesOf(noGap.document)).toBe(0);
@@ -254,7 +254,7 @@ describe('illustrator live paint / shape builder / shaper (slice 15, parity §3)
       { x: 125, y: 125 },
     ]);
     expect(combined.action).toBe('combine');
-    const group = combined.document.nodes[0];
+    const group = combined.document.nodes[0]!;
     expect(group.kind === 'group' && group.children.length).toBe(1);
 
     const single = makeShaperGroup(docWith(rect('a', 0, 0, 200, 100, '#ff0000')), ['a']);
@@ -269,7 +269,7 @@ describe('illustrator live paint / shape builder / shaper (slice 15, parity §3)
       20,
     );
     expect(deleted.action).toBe('delete');
-    const after = deleted.document.nodes[0];
+    const after = deleted.document.nodes[0]!;
     // Ribbon cut splits the rect into two pieces.
     expect(after.kind === 'group' && after.children.length).toBe(2);
   });
@@ -282,13 +282,13 @@ describe('illustrator live paint / shape builder / shaper (slice 15, parity §3)
       scale: 2,
       fill: solidPaint('#123456'),
     });
-    const group = edited.nodes[0];
+    const group = edited.nodes[0]!;
     if (group.kind !== 'group') throw new Error('group');
-    const child = group.children[0];
+    const child = group.children[0]!;
     const fill = child.appearance.items.find((i) => i.kind === 'fill');
     expect(fill?.paint.type === 'solid' && fill.paint.color).toBe('#123456');
     if (child.kind === 'path') {
-      const xs = child.subpaths[0].anchors.map((a) => a.point.x);
+      const xs = child.subpaths[0]!.anchors.map((a) => a.point.x);
       // Centre 50 scaled ×2 then +10: 0→-40, 100→160.
       expect(Math.min(...xs)).toBeCloseTo(-40);
       expect(Math.max(...xs)).toBeCloseTo(160);

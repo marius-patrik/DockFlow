@@ -109,6 +109,7 @@ export function TypeShapeSection({
         <div className="flex flex-col gap-1">
           <span className={labelCls}>Type layer (foreground colour)</span>
           <textarea
+            aria-label="Type layer (foreground colour)"
             className={inputCls}
             rows={2}
             value={textForm.text}
@@ -116,6 +117,7 @@ export function TypeShapeSection({
           />
           <div className="flex gap-1">
             <select
+              aria-label="Font family"
               className={inputCls}
               value={textForm.fontFamily}
               onChange={(e) => setTextForm({ ...textForm, fontFamily: e.target.value })}
@@ -136,6 +138,7 @@ export function TypeShapeSection({
               onChange={(fontSize) => setTextForm({ ...textForm, fontSize })}
             />
             <select
+              aria-label="Text alignment"
               className={inputCls}
               value={textForm.align}
               onChange={(e) =>
@@ -162,6 +165,7 @@ export function TypeShapeSection({
               />
             ))}
             <select
+              aria-label="Warp style"
               className={inputCls}
               value={textForm.warpStyle}
               onChange={(e) =>
@@ -239,6 +243,7 @@ export function TypeShapeSection({
           <span className={labelCls}>Shape / frame layer</span>
           <div className="flex gap-1">
             <select
+              aria-label="Shape"
               className={inputCls}
               value={shapeForm.shape}
               onChange={(e) =>

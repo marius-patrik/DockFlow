@@ -85,7 +85,7 @@ describe('cad assembly', () => {
     const evaluation = evaluateAssembly(design());
     const arm = evaluation.instances.find((entry) => entry.instance.id === 'arm-1');
     expect(arm).toBeDefined();
-    const origin = applyMatrix(arm?.matrix ?? [], [0, 0, 0]);
+    const origin = applyMatrix(arm!.matrix, [0, 0, 0]);
     expect(origin[0]).toBeCloseTo(0, 9);
     expect(origin[1]).toBeCloseTo(20, 9);
     expect(evaluation.instances.map((entry) => entry.instance.id)).not.toContain('hidden');
@@ -154,7 +154,7 @@ describe('cad assembly', () => {
     }
     const evaluation = evaluateAssembly(design());
     const exploded = explodeAssembly(evaluation, 1);
-    const arm2 = applyMatrix(exploded['arm-2'], [0, 0, 0]);
+    const arm2 = applyMatrix(exploded['arm-2']!, [0, 0, 0]);
     expect(Math.abs(arm2[0])).toBeGreaterThan(40);
   });
 });

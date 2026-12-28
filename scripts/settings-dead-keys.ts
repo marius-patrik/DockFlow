@@ -127,7 +127,7 @@ export function findConsumedKeys(keys: string[], files: SourceFile[]): Set<strin
     for (const line of codeLines(content)) {
       for (const match of line.matchAll(literal)) consumed.add(match[0]);
       for (const match of line.matchAll(templatePrefix)) {
-        const prefix = match[1];
+        const prefix = match[1]!;
         for (const key of keys) {
           if (key.startsWith(prefix) && /^[A-Z][a-zA-Z0-9]*$/.test(key.slice(prefix.length))) {
             consumed.add(key);
@@ -202,7 +202,7 @@ export function evaluateDeadKeys(
   }
   const deadByGroup: Record<string, number> = {};
   for (const key of dead) {
-    const group = key.split('.')[0];
+    const group = key.split('.')[0]!;
     deadByGroup[group] = (deadByGroup[group] ?? 0) + 1;
   }
   return {

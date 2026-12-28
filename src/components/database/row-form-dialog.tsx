@@ -22,6 +22,8 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import i18n from '@/i18n';
+import { inverseRowValues } from '@/lib/database/row-undo';
 import { useTRPC } from '@/lib/trpc';
 import type { ColumnMeta, Row } from './database-types';
 import { draftOf } from './draft-of';
@@ -68,14 +70,12 @@ export function RowFormDialog({
       },
     }),
   );
+  const revertRow = useMutation(
+    trpc.db.updateRow.mutationOptions(mutationToast('Row restored', invalidate)),
+  );
   const updateRow = useMutation(
     trpc.db.updateRow.mutationOptions({
-      ...mutationToast('Row updated', invalidate),
-      onSuccess: async () => {
-        onClose();
-        toast.add({ title: 'Row updated' });
-        await invalidate();
-      },
+      onError: (error) => toast.add({ title: 'Row updated failed', description: error.message }),
     }),
   );
 
@@ -83,19 +83,41 @@ export function RowFormDialog({
     const values: Row = {};
     for (const column of columns) {
       if (!initial && omit[column.name]) continue;
-      values[column.name] = parseValue(column, drafts[column.name] ?? '', nulls[column.name]);
+      values[column.name] = parseValue(
+        column,
+        drafts[column.name] ?? '',
+        nulls[column.name] ?? false,
+      );
     }
     if (initial) {
       const pk = Object.fromEntries(
         columns.filter((c) => c.primaryKey).map((c) => [c.name, initial[c.name]]),
       );
-      updateRow.mutate({
-        connectionId,
-        schema,
-        table,
-        pk,
-        values,
-      });
+      const before = initial;
+      updateRow.mutate(
+        { connectionId, schema, table, pk, values },
+        {
+          onSuccess: async () => {
+            onClose();
+            toast.add({
+              type: 'success',
+              title: 'Row updated',
+              actionProps: {
+                children: i18n.t('dataLoss.undo'),
+                onClick: () =>
+                  revertRow.mutate({
+                    connectionId,
+                    schema,
+                    table,
+                    pk,
+                    values: inverseRowValues(before, values),
+                  }),
+              },
+            });
+            await invalidate();
+          },
+        },
+      );
     } else {
       insertRow.mutate({ connectionId, schema, table, values });
     }
@@ -140,6 +162,7 @@ export function RowFormDialog({
                   </Select>
                 ) : column.type.toLowerCase().includes('json') ? (
                   <Textarea
+                    aria-label={column.name}
                     value={drafts[column.name] ?? ''}
                     onChange={(event) =>
                       setDrafts({ ...drafts, [column.name]: event.target.value })
@@ -149,6 +172,7 @@ export function RowFormDialog({
                   />
                 ) : (
                   <Input
+                    aria-label={column.name}
                     value={drafts[column.name] ?? ''}
                     onChange={(event) =>
                       setDrafts({ ...drafts, [column.name]: event.target.value })

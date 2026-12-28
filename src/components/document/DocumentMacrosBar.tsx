@@ -454,6 +454,7 @@ export function DocumentMacrosBar({ editor, onClose }: { editor: Editor; onClose
                     {editing === macro.name ? (
                       <div className="mt-1 flex flex-col gap-1">
                         <textarea
+                          aria-label={t('a11y.macroSteps')}
                           value={editSteps}
                           onChange={(event) => setEditSteps(event.target.value)}
                           rows={6}

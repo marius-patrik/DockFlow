@@ -120,11 +120,19 @@ function DiagramVisualEditorInner({
           // biome-ignore lint/a11y/noNoninteractiveTabindex: canvas keyboard shortcuts (copy/paste/nudge)
           tabIndex={0}
           role="application"
-          aria-label="Diagram canvas"
+          aria-label={t('a11y.diagramCanvas')}
+          aria-describedby="diagram-canvas-summary"
           onKeyDown={onKeyDown}
           onDrop={onDrop}
           onDragOver={(event) => event.preventDefault()}
         >
+          <span id="diagram-canvas-summary" className="sr-only">
+            {t('a11y.diagramSummary', {
+              nodes: nodes.length,
+              edges: edges.length,
+              selected: selectedNodes.length,
+            })}
+          </span>
           <style>{DIAGRAM_VISUAL_CSS}</style>
           <ReactFlow<DNode, DEdge>
             nodes={nodes}
@@ -334,15 +342,15 @@ function DiagramVisualEditorInner({
     const nextParentId = containing?.id;
     if (nextParentId === dragged.parentId) return;
     const parentAbsolute = containing ? absolutePosition(containing, all) : { x: 0, y: 0 };
-    const nextNodes = all.map((node) =>
-      node.id === dragged.id
-        ? {
-            ...node,
-            parentId: nextParentId,
-            position: { x: absolute.x - parentAbsolute.x, y: absolute.y - parentAbsolute.y },
-          }
-        : node,
-    );
+    const nextNodes = all.map((node) => {
+      if (node.id !== dragged.id) return node;
+      const { parentId: _previousParentId, ...rest } = node;
+      return {
+        ...rest,
+        ...(nextParentId ? { parentId: nextParentId } : {}),
+        position: { x: absolute.x - parentAbsolute.x, y: absolute.y - parentAbsolute.y },
+      };
+    });
     // Parent must precede children.
     nextNodes.sort((a, b) => {
       const depthOf = (node: DNode): number => {

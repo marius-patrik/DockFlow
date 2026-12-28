@@ -97,25 +97,25 @@ describe('slide drawing (slice 8)', () => {
     const left = alignShapes([a, b], ['a', 'b'], 'left', 'selection', deck);
     expect(left.map((s) => s.x)).toEqual([1, 1]);
     const slideRight = alignShapes([a], ['a'], 'right', 'slide', deck);
-    expect(slideRight[0].x).toBeCloseTo(11.333);
+    expect(slideRight[0]!.x).toBeCloseTo(11.333);
     const middle = alignShapes([a, b], ['a', 'b'], 'middle', 'selection', deck);
-    expect(middle[0].y).toBe(middle[1].y);
+    expect(middle[0]!.y).toBe(middle[1]!.y);
     const spread = distributeShapes(
       [a, shape({ id: 'b', x: 4, y: 3 }), c],
       ['a', 'b', 'c'],
       'horizontal',
     );
     // a at 1 (w2), c ends at 11; total width 6, gaps (10-6)/2 = 2 → b at 5.
-    expect(spread[1].x).toBe(5);
+    expect(spread[1]!.x).toBe(5);
     expect(distributeShapes([a, b], ['a', 'b'], 'horizontal')).toEqual([a, b]);
   });
 
   test('rotate/flip and group/ungroup/members', () => {
     const a = shape({ id: 'a', rotation: 30 });
     const b = shape({ id: 'b' });
-    expect(rotateShapes([a], ['a'], 'right90')[0].rotation).toBe(120);
-    expect(rotateShapes([a], ['a'], 'left90')[0].rotation).toBe(300);
-    expect(rotateShapes([a], ['a'], 'flipH')[0].flipH).toBe(true);
+    expect(rotateShapes([a], ['a'], 'right90')[0]!.rotation).toBe(120);
+    expect(rotateShapes([a], ['a'], 'left90')[0]!.rotation).toBe(300);
+    expect(rotateShapes([a], ['a'], 'flipH')[0]!.flipH).toBe(true);
     const grouped = groupShapes([a, b], ['a', 'b']);
     expect(grouped.groupId).not.toBe('');
     expect(groupMemberIds(grouped.shapes, 'a').sort()).toEqual(['a', 'b']);
@@ -137,7 +137,7 @@ describe('slide drawing (slice 8)', () => {
     const parsed = slideDeckSchema.parse({
       slides: [{ id: 's1', shapes: [{ id: 'x', kind: 'rect', x: 0, y: 0, w: 1, h: 1 }] }],
     });
-    const s = parsed.slides[0].shapes[0];
+    const s = parsed.slides[0]!.shapes[0]!;
     expect(s.geometry).toBe('');
     expect(s.fillType).toBe('solid');
     expect(s.arrowEnd).toBe('none');

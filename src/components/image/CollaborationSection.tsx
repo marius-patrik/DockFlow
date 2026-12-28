@@ -324,6 +324,7 @@ export function CollaborationSection({
                 placeholder="email@example.com"
               >
                 <select
+                  aria-label="Invite role"
                   className={inputCls}
                   value={inviteRole}
                   onChange={(e) => setInviteRole(e.target.value as typeof inviteRole)}

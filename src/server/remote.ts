@@ -535,6 +535,6 @@ export const remoteRouter = t.router({
           source: 'tailscale',
         })
         .returning();
-      return { id: row.id, created: true };
+      return { id: row!.id, created: true };
     }),
 });

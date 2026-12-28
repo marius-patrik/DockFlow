@@ -113,10 +113,10 @@ describe('perspective + measure + dimensions', () => {
   test('plane quad + grid lines + attach re-projects geometry', () => {
     const doc = createDocument('P');
     const grid = { ...doc.perspective, visible: true };
-    const quad = planeQuad(grid, 'left', doc.artboards[0]);
+    const quad = planeQuad(grid, 'left', doc.artboards[0]!);
     expect(planePoint(quad, 0, 0)).toEqual(quad[0]);
     expect(planePoint(quad, 1, 1)).toEqual(quad[2]);
-    expect(perspectiveGridLines(grid, doc.artboards[0]).length).toBeGreaterThan(20);
+    expect(perspectiveGridLines(grid, doc.artboards[0]!).length).toBeGreaterThan(20);
     const rect: VectorNode = {
       kind: 'shape',
       id: 'r',
@@ -130,9 +130,9 @@ describe('perspective + measure + dimensions', () => {
       visible: true,
       locked: false,
     };
-    const attached = attachToPlane(rect, grid, 'left', doc.artboards[0]);
+    const attached = attachToPlane(rect, grid, 'left', doc.artboards[0]!);
     expect(attached.kind).toBe('path');
-    if (attached.kind === 'path') expect(attached.subpaths[0].anchors.length).toBe(4);
+    if (attached.kind === 'path') expect(attached.subpaths[0]!.anchors.length).toBe(4);
   });
 
   test('measure + dimension artwork labels', () => {
@@ -198,14 +198,14 @@ describe('variables, graphs, actions, script', () => {
       { ...doc, dataSets: [set] },
       { ...set, values: { 'v-text': 'Ahoj', 'v-vis': false } },
     );
-    const node = changed.nodes[0];
+    const node = changed.nodes[0]!;
     expect(node.kind === 'text' && node.text).toBe('Ahoj');
     expect(node.visible).toBe(false);
     const xml = exportVariablesXml({ ...doc, dataSets: [set] });
     const back = importVariablesXml(doc, xml);
     expect(back.variables).toBe(2);
     expect(back.dataSets).toBe(1);
-    expect(back.document.dataSets[0].values['v-text']).toBe('Hello');
+    expect(back.document.dataSets[0]!.values['v-text']).toBe('Hello');
   });
 
   test('graph data parse, create all types, transpose', () => {
@@ -229,7 +229,7 @@ describe('variables, graphs, actions, script', () => {
     ] as const) {
       const result = createGraph(doc, type, parsed.data, parsed.categories, parsed.seriesNames);
       expect(result.document.graphs.length).toBe(1);
-      const group = result.document.nodes[0];
+      const group = result.document.nodes[0]!;
       expect(group.kind === 'group' && group.children.length).toBeGreaterThan(3);
     }
     const transposed = transposeGraphData({
@@ -271,11 +271,11 @@ describe('variables, graphs, actions, script', () => {
     const result = playAction(doc, action);
     expect(result.stopped).toBe('Check');
     expect(result.document.nodes.length).toBe(1);
-    const node = result.document.nodes[0];
+    const node = result.document.nodes[0]!;
     expect(node.kind === 'text' && node.x).toBe(65);
     const imported = importActionSet(exportActionSet([action], 'Default'));
     expect(imported.length).toBe(1);
-    expect(imported[0].steps.length).toBe(4);
+    expect(imported[0]!.steps.length).toBe(4);
   });
 
   test('script API sandbox: add, repeat, errors named', () => {

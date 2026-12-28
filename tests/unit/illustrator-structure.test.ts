@@ -1,4 +1,9 @@
 import { describe, expect, test } from 'bun:test';
+import {
+  artboardGuides,
+  visibleArtboards,
+  zoomToFit,
+} from '../../src/lib/illustrator/artboard-view';
 import { evaluateDocument } from '../../src/lib/illustrator/evaluate';
 import {
   createDocument,
@@ -10,7 +15,6 @@ import {
 import {
   applyLayerComp,
   arrangeNode,
-  artboardGuides,
   captureLayerComp,
   collectInNewLayer,
   convertRectangleToArtboard,
@@ -35,8 +39,6 @@ import {
   ungroupNode,
   updateArtboard,
   updateLayer,
-  visibleArtboards,
-  zoomToFit,
 } from '../../src/lib/illustrator/structure';
 import { exportSvg, importSvg } from '../../src/lib/illustrator/svg';
 
@@ -64,44 +66,44 @@ describe('artboards (§2)', () => {
   test('presets, drag rect, duplicate with artwork, delete choices', () => {
     let doc = createArtboard(base(), { preset: 'A4' });
     expect(doc.artboards).toHaveLength(2);
-    expect(doc.artboards[1].width).toBe(595);
+    expect(doc.artboards[1]!.width).toBe(595);
     doc = createArtboard(doc, { rect: { x: 2000, y: 0, width: -300, height: 200 } });
     expect(doc.artboards[2]).toMatchObject({ x: 1700, width: 300, height: 200 });
-    const dup = duplicateArtboard(base(), base().artboards[0].id, { copyArtwork: true });
+    const dup = duplicateArtboard(base(), base().artboards[0]!.id, { copyArtwork: true });
     expect(dup.artboards).toHaveLength(2);
     expect(dup.nodes).toHaveLength(4);
-    expect(dup.nodes[2].id).not.toBe(dup.nodes[0].id);
-    const kept = deleteArtboard(dup, dup.artboards[0].id);
+    expect(dup.nodes[2]!.id).not.toBe(dup.nodes[0]!.id);
+    const kept = deleteArtboard(dup, dup.artboards[0]!.id);
     expect(kept.nodes).toHaveLength(4);
-    const gone = deleteArtboard(dup, dup.artboards[0].id, { deleteArtwork: true });
+    const gone = deleteArtboard(dup, dup.artboards[0]!.id, { deleteArtwork: true });
     expect(gone.nodes).toHaveLength(2);
-    expect(deleteArtboard(base(), base().artboards[0].id).artboards).toHaveLength(1);
+    expect(deleteArtboard(base(), base().artboards[0]!.id).artboards).toHaveLength(1);
   });
   test('options reference point + constrain, move with/without artwork', () => {
     const doc = base();
-    const resized = updateArtboard(doc, doc.artboards[0].id, {
+    const resized = updateArtboard(doc, doc.artboards[0]!.id, {
       width: 400,
       referencePoint: 4,
       constrainProportions: true,
     });
     expect(resized.artboards[0]).toMatchObject({ x: 200, y: 150, width: 400, height: 300 });
-    const moved = moveArtboard(doc, doc.artboards[0].id, 100, 50, true);
+    const moved = moveArtboard(doc, doc.artboards[0]!.id, 100, 50, true);
     expect(moved.nodes[0]).toMatchObject({ x: 110, y: 60 });
-    const boardOnly = moveArtboard(doc, doc.artboards[0].id, 100, 50, false);
+    const boardOnly = moveArtboard(doc, doc.artboards[0]!.id, 100, 50, false);
     expect(boardOnly.nodes[0]).toMatchObject({ x: 10, y: 10 });
   });
   test('rearrange, fit, convert/release, range, paste on all, snap, zoom', () => {
     let doc = createArtboard(base(), { preset: 'A5' });
     doc = createArtboard(doc, { preset: 'A5' });
     const arranged = rearrangeArtboards(doc, { columns: 2, spacing: 20 });
-    expect(arranged.artboards[1].x).toBe(820);
-    expect(arranged.artboards[2].y).toBe(620);
-    const fitted = fitArtboardToArtwork(base(), base().artboards[0].id);
+    expect(arranged.artboards[1]!.x).toBe(820);
+    expect(arranged.artboards[2]!.y).toBe(620);
+    const fitted = fitArtboardToArtwork(base(), base().artboards[0]!.id);
     expect(fitted.artboards[0]).toMatchObject({ x: 10, y: 10, width: 140, height: 40 });
-    const converted = convertRectangleToArtboard(base(), base().nodes[0].id);
+    const converted = convertRectangleToArtboard(base(), base().nodes[0]!.id);
     // node ids differ per base() call; use same doc instead
     const same = base();
-    const conv = convertRectangleToArtboard(same, same.nodes[0].id);
+    const conv = convertRectangleToArtboard(same, same.nodes[0]!.id);
     expect(conv.artboards).toHaveLength(2);
     expect(conv.nodes).toHaveLength(1);
     expect(converted.artboards.length).toBeGreaterThanOrEqual(1);
@@ -110,7 +112,7 @@ describe('artboards (§2)', () => {
     expect(released.nodes.filter((n) => n.name.startsWith('Artboard'))).toHaveLength(3);
     expect(parseArtboardRange('1, 3-5, 9', 6)).toEqual([0, 2, 3, 4]);
     expect(parseArtboardRange('all', 3)).toEqual([0, 1, 2]);
-    const pasted = pasteOnAllArtboards(doc, [doc.nodes[0].id]);
+    const pasted = pasteOnAllArtboards(doc, [doc.nodes[0]!.id]);
     expect(pasted.nodes).toHaveLength(4);
     expect(
       snapArtboard({ x: 803, y: 0, width: 100, height: 100 }, [
@@ -123,7 +125,7 @@ describe('artboards (§2)', () => {
     expect(visibleArtboards(doc, { x: 0, y: 0, width: 900, height: 700 })).toHaveLength(2);
     const guides = artboardGuides(
       { ...base(), bleed: { top: 9, right: 9, bottom: 9, left: 9 } },
-      base().artboards[0],
+      base().artboards[0]!,
     );
     expect(guides.bleed.width).toBe(818);
     expect(guides.titleSafe.width).toBe(720);
@@ -142,13 +144,13 @@ describe('layers (§13)', () => {
       false,
     );
     const isolated = isolateLayerVisibility(base(), base().activeLayerId);
-    expect(isolated.layers[0].visible).toBe(true);
+    expect(isolated.layers[0]!.visible).toBe(true);
     const merged = mergeLayers(
       doc,
       doc.layers.map((l) => l.id),
     );
     expect(merged.layers).toHaveLength(1);
-    expect(layerNodes(merged, merged.layers[0].id)).toHaveLength(2);
+    expect(layerNodes(merged, merged.layers[0]!.id)).toHaveLength(2);
     const template = createLayer(base(), { template: true });
     expect(effectiveLayerState(template, template.activeLayerId)).toMatchObject({
       locked: true,
@@ -163,19 +165,19 @@ describe('layers (§13)', () => {
     expect(sequence.nodes).toHaveLength(2);
     const build = releaseToLayers(doc, doc.activeLayerId, 'build');
     expect(build.nodes).toHaveLength(3);
-    const collected = collectInNewLayer(doc, [doc.nodes[0].id]);
+    const collected = collectInNewLayer(doc, [doc.nodes[0]!.id]);
     expect(layerNodes(collected, collected.activeLayerId)).toHaveLength(1);
     const grouped = groupNodes(
       doc,
       doc.nodes.map((n) => n.id),
     );
-    expect(grouped.nodes[0].kind).toBe('group');
-    expect(ungroupNode(grouped, grouped.nodes[0].id).nodes).toHaveLength(2);
-    expect(arrangeNode(doc, doc.nodes[0].id, 'front').nodes[1].name).toBe('A');
+    expect(grouped.nodes[0]!.kind).toBe('group');
+    expect(ungroupNode(grouped, grouped.nodes[0]!.id).nodes).toHaveLength(2);
+    expect(arrangeNode(doc, doc.nodes[0]!.id, 'front').nodes[1]!.name).toBe('A');
     let comp = captureLayerComp(doc, 'Shown');
     comp = updateLayer(comp, comp.activeLayerId, { visible: false });
-    comp = applyLayerComp(comp, comp.layerComps[0].id);
-    expect(comp.layers[0].visible).toBe(true);
+    comp = applyLayerComp(comp, comp.layerComps[0]!.id);
+    expect(comp.layers[0]!.visible).toBe(true);
     const source = createLayer(base(), { name: 'Imported' });
     const target = { ...base(), pasteRemembersLayers: true };
     const pasted = pasteNodes(target, source.nodes, source.layers);
@@ -187,12 +189,12 @@ describe('layers (§13)', () => {
     doc = updateLayer(doc, doc.activeLayerId, { visible: false });
     expect(evaluateDocument(doc)).toHaveLength(0);
     doc = updateLayer(base(), base().activeLayerId, { template: true, dimImages: 50 });
-    expect(evaluateDocument(doc)[0].node.appearance.opacity).toBeCloseTo(0.5);
+    expect(evaluateDocument(doc)[0]!.node.appearance.opacity).toBeCloseTo(0.5);
     expect(evaluateDocument(doc, { forPrint: true })).toHaveLength(0);
     const outline = updateLayer(base(), base().activeLayerId, { outline: true, color: '#e03131' });
     const evaluated = evaluateDocument(outline);
-    expect(evaluated[0].node.appearance.items).toHaveLength(1);
-    expect(evaluated[0].node.appearance.items[0].kind).toBe('stroke');
+    expect(evaluated[0]!.node.appearance.items).toHaveLength(1);
+    expect(evaluated[0]!.node.appearance.items[0]!.kind).toBe('stroke');
     let structured = createArtboard(base(), { preset: 'A4' });
     structured = createLayer(structured, { name: 'Ink' });
     const roundTrip = importSvg(exportSvg(structured));

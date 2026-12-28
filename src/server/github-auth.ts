@@ -579,7 +579,7 @@ async function doStart(userId: string, hostname: string): Promise<GithubAuthStat
     if (!flow.code) {
       const match = flow.outputTail.match(/one-time code:\s*([A-Z0-9]{4}-[A-Z0-9]{4})/i);
       if (match) {
-        flow.code = match[1].toUpperCase();
+        flow.code = match[1]!.toUpperCase();
         const url = flow.outputTail.match(/https:\/\/\S+\/login\/device\S*/);
         if (url) flow.url = url[0];
         wakeCodeWaiters(flow);

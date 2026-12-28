@@ -3,6 +3,7 @@ import {
   type BrushArtwork,
   type BrushDef,
   type BrushKind,
+  defaultAppearance,
   defaultBrush,
   fillItem,
   newId,
@@ -97,7 +98,12 @@ export function artworkFromNodes(nodes: VectorNode[]): BrushArtwork | null {
       })),
     })),
   );
-  return { subpaths, appearance: structuredClone(nodes[0].appearance), width, height };
+  return {
+    subpaths,
+    appearance: structuredClone(nodes[0]?.appearance ?? defaultAppearance()),
+    width,
+    height,
+  };
 }
 
 /** Create a brush: from selected artwork, or from scratch (calligraphic/bristle). */

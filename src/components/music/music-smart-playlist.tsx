@@ -106,6 +106,7 @@ export function MusicSmartPlaylistBuilder({
           ) : null}
         </div>
         <select
+          aria-label={t('a11y.matchRules')}
           value={match}
           onChange={(event) => setMatch(event.target.value as 'all' | 'any')}
           className="rounded-md border bg-background px-2 py-1.5 text-sm"
@@ -118,6 +119,7 @@ export function MusicSmartPlaylistBuilder({
         {rules.map((rule, index) => (
           <div key={ruleIds[index]} className="flex flex-wrap items-center gap-2">
             <select
+              aria-label={t('a11y.ruleField')}
               value={rule.field}
               onChange={(event) => {
                 const field = event.target.value as SmartField;
@@ -142,6 +144,7 @@ export function MusicSmartPlaylistBuilder({
               ))}
             </select>
             <select
+              aria-label={t('a11y.ruleField')}
               value={rule.operator}
               onChange={(event) =>
                 patchRule(index, { operator: event.target.value as SmartOperator })
@@ -156,6 +159,7 @@ export function MusicSmartPlaylistBuilder({
             </select>
             {BOOL_FIELDS.has(rule.field) ? (
               <select
+                aria-label={t('a11y.ruleField')}
                 value={String(rule.value)}
                 onChange={(event) => patchRule(index, { value: event.target.value === 'true' })}
                 className="rounded-md border bg-background px-2 py-1.5 text-sm"
@@ -165,6 +169,7 @@ export function MusicSmartPlaylistBuilder({
               </select>
             ) : (
               <input
+                aria-label={t('a11y.ruleField')}
                 value={String(rule.value)}
                 inputMode={TEXT_FIELDS.has(rule.field) ? 'text' : 'numeric'}
                 onChange={(event) =>
@@ -212,6 +217,7 @@ export function MusicSmartPlaylistBuilder({
           />
         </label>
         <select
+          aria-label={t('a11y.playlist')}
           value={limitBy}
           onChange={(event) => setLimitBy(event.target.value as SmartPlaylistRules['limitBy'])}
           className="rounded-md border bg-background px-2 py-1.5 text-sm"

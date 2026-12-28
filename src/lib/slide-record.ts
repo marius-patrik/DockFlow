@@ -133,7 +133,7 @@ export function captionsFromTranscript(transcript: string, durationMs = 0): Slid
   const totalMs = durationMs > 0 ? durationMs : Math.round((totalWords / 150) * 60_000);
   let cursor = 0;
   return sentences.map((text, i) => {
-    const span = Math.max(400, Math.round((words[i] / totalWords) * totalMs));
+    const span = Math.max(400, Math.round(((words[i] ?? 0) / totalWords) * totalMs));
     const cue = {
       startMs: cursor,
       endMs: Math.min(totalMs, cursor + span),
@@ -283,8 +283,8 @@ export function exportVideoPlan(deck: SlideDeck) {
   const cues = deck.slides.flatMap((slide, i) =>
     slide.recording.captions.map((cue) => ({
       ...cue,
-      startMs: cue.startMs + slides[i].captionOffsetMs,
-      endMs: cue.endMs + slides[i].captionOffsetMs,
+      startMs: cue.startMs + (slides[i]?.captionOffsetMs ?? 0),
+      endMs: cue.endMs + (slides[i]?.captionOffsetMs ?? 0),
     })),
   );
   return {

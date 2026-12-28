@@ -162,7 +162,7 @@ export function parseMeasurement(
     .replace(/[  ]/g, ' ')
     .match(/^([+-]?[\d\s.,]+)\s*(pt|mm|cm|in|px)?$/i);
   if (!match) return null;
-  let numeric = match[1].replace(/\s/g, '');
+  let numeric = (match[1] ?? '').replace(/\s/g, '');
   const lastComma = numeric.lastIndexOf(',');
   const lastDot = numeric.lastIndexOf('.');
   if (lastComma >= 0 && lastDot >= 0) {
@@ -238,18 +238,24 @@ const WORDLISTS: Record<VectorLocale, string[]> = {
 };
 
 function editDistance(a: string, b: string): number {
-  const rows = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
-  for (let j = 0; j <= b.length; j += 1) rows[0][j] = j;
+  const rows: number[][] = Array.from({ length: a.length + 1 }, (_, i) => [
+    i,
+    ...Array.from({ length: b.length }, () => 0),
+  ]);
+  const firstRow = rows[0] ?? [];
+  for (let j = 0; j <= b.length; j += 1) firstRow[j] = j;
   for (let i = 1; i <= a.length; i += 1) {
+    const row = rows[i] ?? [];
+    const prevRow = rows[i - 1] ?? [];
     for (let j = 1; j <= b.length; j += 1) {
-      rows[i][j] = Math.min(
-        rows[i - 1][j] + 1,
-        rows[i][j - 1] + 1,
-        rows[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1),
+      row[j] = Math.min(
+        (prevRow[j] ?? 0) + 1,
+        (row[j - 1] ?? 0) + 1,
+        (prevRow[j - 1] ?? 0) + (a[i - 1] === b[j - 1] ? 0 : 1),
       );
     }
   }
-  return rows[a.length][b.length];
+  return rows[a.length]?.[b.length] ?? 0;
 }
 
 export interface SpellFinding {
@@ -292,10 +298,11 @@ export function hyphenationPoints(word: string, locale: VectorLocale): number[] 
   for (let i = 2; i < lower.length - 2; i += 1) {
     const prev = lower[i - 1];
     const here = lower[i];
+    if (prev === undefined || here === undefined) continue;
     if (VOWELS.includes(prev)) seenVowel = true;
     // Break before a consonant that starts the next syllable (V-CV).
     if (seenVowel && !VOWELS.includes(here) && VOWELS.includes(lower[i + 1] ?? '')) {
-      if (points.length === 0 || i - points[points.length - 1] >= 2) points.push(i);
+      if (points.length === 0 || i - (points[points.length - 1] ?? 0) >= 2) points.push(i);
       seenVowel = false;
     }
   }

@@ -1,4 +1,5 @@
 import { paintBaseColor, proxyPaint } from './appearance';
+import type { Rect } from './artboard-view';
 import {
   type Appearance,
   type LayerDef,
@@ -11,13 +12,7 @@ import {
   type VectorNode,
 } from './model';
 import { transformNode, translateMatrix } from './path-ops';
-import {
-  activeArtboard,
-  boundsOf,
-  cloneNodeWithNewIds,
-  effectiveLayerState,
-  type Rect,
-} from './structure';
+import { activeArtboard, boundsOf, cloneNodeWithNewIds, effectiveLayerState } from './structure';
 
 /**
  * Selection & path-editing engine (parity §5). Pure functions shared by
@@ -256,7 +251,7 @@ const rgb = (hex: string | null): [number, number, number] | null => {
   if (!hex) return null;
   const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
   if (!m) return null;
-  const n = Number.parseInt(m[1], 16);
+  const n = Number.parseInt(m[1] ?? '0', 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 };
 const colourDistance = (a: string | null, b: string | null): number => {
@@ -321,6 +316,7 @@ export const pointInPolygon = (p: Vec, polygon: Vec[]): boolean => {
   for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
     const a = polygon[i];
     const b = polygon[j];
+    if (a === undefined || b === undefined) continue;
     if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x)
       inside = !inside;
   }
@@ -406,10 +402,10 @@ export function groupSelectionAscend(
   if (!flat) return null;
   const chain = [...flat.ancestors, hitNodeId];
   if (!currentSelectedId || !chain.includes(currentSelectedId)) {
-    return flat.ancestors.length > 0 ? flat.ancestors[flat.ancestors.length - 1] : hitNodeId;
+    return flat.ancestors[flat.ancestors.length - 1] ?? hitNodeId;
   }
   const index = chain.indexOf(currentSelectedId);
-  return index > 0 ? chain[index - 1] : chain[0];
+  return (index > 0 ? chain[index - 1] : chain[0]) ?? hitNodeId;
 }
 
 // --- Saved selections -----------------------------------------------------
@@ -555,7 +551,10 @@ export function deleteSegment(
       if (s !== subpathIndex) return [sp];
       const n = sp.anchors.length;
       if (sp.closed) {
-        const rotated = Array.from({ length: n }, (_, i) => sp.anchors[(segmentIndex + 1 + i) % n]);
+        const rotated = Array.from(
+          { length: n },
+          (_, i) => sp.anchors[(segmentIndex + 1 + i) % n],
+        ).filter((anchor) => anchor !== undefined);
         return [{ closed: false, anchors: rotated }];
       }
       const left = sp.anchors.slice(0, segmentIndex + 1);

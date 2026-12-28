@@ -317,7 +317,7 @@ function leastSquares(rows: number[][], rhs: number[]): number[] | null {
   rows.forEach((row, i) => {
     for (let a = 0; a < n; a++) {
       atb[a] += (row[a] ?? 0) * (rhs[i] ?? 0);
-      for (let b = 0; b < n; b++) ata[a][b] += (row[a] ?? 0) * (row[b] ?? 0);
+      for (let b = 0; b < n; b++) ata[a]![b] += (row[a] ?? 0) * (row[b] ?? 0);
     }
   });
   return solveLinear(ata, atb);

@@ -50,6 +50,7 @@ import {
   hotExitEnabled,
   hotExitRestore,
   hotExitStorageKey,
+  legacyHotExitStorageKey,
   serializeHotExitDraft,
 } from '@/lib/workbench-options/hot-exit-draft';
 import {
@@ -418,12 +419,17 @@ export function RealFileEditor({ path }: { path: string }) {
   useEffect(() => {
     if (!hotExit || !file.data || hotExitRestoredFor.current === path) return;
     hotExitRestoredFor.current = path;
+    // Legacy unscoped drafts are removed unread (account-switch leak).
+    window.localStorage.removeItem(legacyHotExitStorageKey(path));
     const restored = hotExitRestore(
       window.localStorage.getItem(hotExitStorageKey(path)),
       file.data.content,
     );
-    if (restored !== null) setDraft(restored);
-  }, [hotExit, file.data, path]);
+    if (restored !== null) {
+      setDraft(restored);
+      toast.add({ title: t('dataLoss.bufferRecovered'), description: path });
+    }
+  }, [hotExit, file.data, path, t]);
   useEffect(() => {
     if (!hotExit || !file.data || draft === null) return;
     if (draft === file.data.content) {

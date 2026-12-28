@@ -78,13 +78,13 @@ export const musicPlaylistProcedures = {
         })
         .returning();
       emitMusicAutomationEvent(ctx.session.user.id, 'playlist.created', {
-        playlistId: row.id,
-        name: row.name,
+        playlistId: row!.id,
+        name: row!.name,
         kind: 'smart',
       });
       return {
         ...row,
-        trackIds: await resolvedPlaylistTrackIds(ctx.session.user.id, row),
+        trackIds: await resolvedPlaylistTrackIds(ctx.session.user.id, row!),
       };
     }),
   updateSmartPlaylistRules: protectedProcedure

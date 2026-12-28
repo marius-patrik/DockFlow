@@ -58,7 +58,7 @@ export function colourBatches(tips: TipFiles[], count: number): TipFiles[][] {
       total: bin.total,
     }));
     scored.sort((a, b) => a.conflicts - b.conflicts || a.total - b.total || a.i - b.i);
-    const bin = bins[scored[0].i];
+    const bin = bins[scored[0]?.i ?? 0] ?? { items: [], total: 0, files: new Set<string>() };
     bin.items.push(tip);
     bin.total += tip.size;
     for (const f of files) bin.files.add(f);
@@ -72,8 +72,8 @@ export function batchOverlaps(groups: TipFiles[][]): number {
   for (const group of groups)
     for (let i = 0; i < group.length; i++)
       for (let j = i + 1; j < group.length; j++) {
-        const a = new Set(group[i].files.filter((f) => !OVERLAP_EXEMPT.test(f)));
-        if (group[j].files.some((f) => a.has(f) && !OVERLAP_EXEMPT.test(f))) n++;
+        const a = new Set((group[i]?.files ?? []).filter((f) => !OVERLAP_EXEMPT.test(f)));
+        if ((group[j]?.files ?? []).some((f) => a.has(f) && !OVERLAP_EXEMPT.test(f))) n++;
       }
   return n;
 }
@@ -234,7 +234,7 @@ export function restPrToPr(raw: Record<string, unknown>): {
   isDraft: boolean;
   labels: { name: string }[];
   autoMergeRequest: unknown;
-  mergeStateStatus?: string;
+  mergeStateStatus?: string | undefined;
 } {
   const head = raw.head as { ref?: string } | undefined;
   const base = raw.base as { ref?: string } | undefined;
@@ -273,19 +273,22 @@ export function reconcileTodoFiles(files: Record<string, string>): Record<string
   const paths = Object.keys(files);
   const origin = new Map<string, string>();
   for (const p of paths)
-    for (const row of parseTodoRows(files[p])) {
-      const key = todoItemKey(row.cells[0]);
+    for (const row of parseTodoRows(files[p] ?? '')) {
+      const key = todoItemKey(row.cells[0] ?? '');
       if (!origin.has(key)) origin.set(key, p);
     }
-  const merged = mergeTodoRows(paths.map((p) => files[p]));
+  const merged = mergeTodoRows(paths.map((p) => files[p] ?? ''));
   const byPath = new Map<string, string[][]>(paths.map((p) => [p, []]));
   for (const cells of merged) {
-    const home = todoFileForRow(cells, origin.get(todoItemKey(cells[0])) ?? '.agents/TODO.md');
-    (byPath.get(home) ?? byPath.get(paths[0]))?.push(cells);
+    const home = todoFileForRow(
+      cells,
+      origin.get(todoItemKey(cells[0] ?? '')) ?? '.agents/TODO.md',
+    );
+    (byPath.get(home) ?? byPath.get(paths[0] ?? ''))?.push(cells);
   }
   const out: Record<string, string> = {};
   for (const p of paths) {
-    const lines = files[p].split('\n');
+    const lines = (files[p] ?? '').split('\n');
     const headerEnd = lines.findIndex((l) => /^\| (?:# \| )?Item \|/.test(l));
     const header = (headerEnd >= 0 ? lines.slice(0, headerEnd) : lines).join('\n').trimEnd();
     const rows = (byPath.get(p) ?? []).map((c) => `| ${c.join(' | ')} |`);

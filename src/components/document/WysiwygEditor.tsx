@@ -432,7 +432,7 @@ export function WysiwygEditor({
                 })),
                 ...FONT_FAMILIES.map((font) => ({
                   ...familyItem(font.name, font.kind),
-                  separatorBefore: font.name === FONT_FAMILIES[0].name,
+                  separatorBefore: font.name === FONT_FAMILIES[0]?.name,
                 })),
                 {
                   id: 'document.font-family.custom',

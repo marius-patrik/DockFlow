@@ -1,5 +1,5 @@
 import type { IDockviewHeaderActionsProps } from 'dockview-react';
-import { Columns2, List, PictureInPicture2, Rows2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Columns2, List, PictureInPicture2, Rows2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Maximize, Minimize, Plus, X } from '@/components/AnimatedIcon';
@@ -15,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { toast } from '@/components/ui/toast';
+import { nextTabIndex } from '@/lib/accessibility/next-tab-index';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import {
   closeSecondaryPanel,
@@ -199,6 +200,17 @@ export function GroupHeaderActions(props: IDockviewHeaderActionsProps) {
   const maximized = api.isMaximized();
   const canSplit = panels.length > 1 && Boolean(activePanel);
 
+  // Keyboard path for tab drag-reorder (UX §8): move the active tab
+  // one step within its group; the strip re-renders in place.
+  const activeIndex = activePanel ? panels.findIndex((panel) => panel.id === activePanel.id) : -1;
+  const moveTab = (delta: -1 | 1) => {
+    if (!activePanel || activeIndex < 0) return;
+    const target = nextTabIndex(activeIndex, delta, panels.length);
+    if (target === activeIndex) return;
+    activePanel.api.moveTo({ group, index: target });
+    activePanel.api.setActive();
+  };
+
   const split = (direction: 'right' | 'below') => {
     if (!activePanel) return;
     if (panels.length <= 1) {
@@ -288,6 +300,12 @@ export function GroupHeaderActions(props: IDockviewHeaderActionsProps) {
       data-group-id={group.id}
     >
       {alignment === 'right' ? <NewTabMenu group={group} align="end" /> : null}
+      {button(t('a11y.moveTabLeft'), <ChevronLeft className="size-4" />, () => moveTab(-1), {
+        disabled: activeIndex <= 0,
+      })}
+      {button(t('a11y.moveTabRight'), <ChevronRight className="size-4" />, () => moveTab(1), {
+        disabled: activeIndex < 0 || activeIndex >= panels.length - 1,
+      })}
       <TabOverflowMenu panels={panels} />
       {button('Split right', <Columns2 className="size-4" />, () => split('right'), {
         disabled: !canSplit,

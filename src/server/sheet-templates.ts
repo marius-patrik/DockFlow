@@ -20,7 +20,7 @@ export const SHEET_TEMPLATES: SheetTemplate[] = [
 
 function set(sheet: SheetWorkbook['sheets'][string], row: number, col: number, cell: SheetCell) {
   sheet.cellData[String(row)] ??= {};
-  sheet.cellData[String(row)][String(col)] = cell;
+  sheet.cellData[String(row)]![String(col)] = cell;
 }
 const text = (v: string): SheetCell => ({ v, t: 1 });
 const num = (v: number): SheetCell => ({ v, t: 2 });
@@ -30,7 +30,7 @@ export function workbookFromTemplate(id: string): SheetWorkbook {
   const template = SHEET_TEMPLATES.find((t) => t.id === id);
   if (!template) throw new Error(`Unknown template: ${id}`);
   const workbook = blankWorkbook(template.name);
-  const sheet = workbook.sheets['sheet-1'];
+  const sheet = workbook.sheets['sheet-1']!;
   sheet.columnData = { '0': { w: 220 }, '1': { w: 140 }, '2': { w: 140 }, '3': { w: 160 } };
   if (id === 'budget') {
     sheet.name = 'Budget';

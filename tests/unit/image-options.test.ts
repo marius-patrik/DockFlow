@@ -70,14 +70,14 @@ describe('image options catalogue (§30)', () => {
       Brush: { size: 99999, opacity: -5, symmetry: 'bogus', pressureSize: 'yes', nope: 1 },
       BogusTool: { size: 1 },
     });
-    expect(state.Brush.size).toBe(5000);
-    expect(state.Brush.opacity).toBe(0);
-    expect(state.Brush.symmetry).toBe('none');
-    expect(state.Brush.pressureSize).toBe(false);
+    expect(state.Brush!.size).toBe(5000);
+    expect(state.Brush!.opacity).toBe(0);
+    expect(state.Brush!.symmetry).toBe('none');
+    expect(state.Brush!.pressureSize).toBe(false);
     expect(state.BogusTool).toBeUndefined();
     const diff = diffToolOptions(state);
     expect(diff.Brush).toEqual({ size: 5000, opacity: 0 });
-    expect(resetToolOptions(state, 'Brush').Brush.size).toBe(30);
+    expect(resetToolOptions(state, 'Brush').Brush!.size).toBe(30);
     expect(diffToolOptions(resetToolOptions(state))).toEqual({});
     // persisted diff round-trips back to the same state
     expect(normalizeToolOptionsState(diff)).toEqual(state);
@@ -127,7 +127,7 @@ describe('tool behaviour maths (§30)', () => {
     ];
     expect(smoothStrokePoints(pts, 0)).toEqual(pts);
     const smoothed = smoothStrokePoints(pts, 50);
-    expect(smoothed[1].x).toBe(50);
+    expect(smoothed[1]!.x).toBe(50);
     expect(symmetryPoints({ x: 10, y: 20 }, { width: 100, height: 80 }, 'both')).toHaveLength(4);
     expect(symmetryPoints({ x: 10, y: 20 }, { width: 100, height: 80 }, 'none')).toHaveLength(1);
   });
@@ -137,14 +137,14 @@ describe('tool behaviour maths (§30)', () => {
       { x: 0, y: 0, width: 10, height: 10 },
       { x: 50, y: 30, width: 20, height: 10 },
     ];
-    expect(alignRects(rects, 'left')[1].x).toBe(0);
-    expect(alignRects(rects, 'bottom')[0].y).toBe(30);
+    expect(alignRects(rects, 'left')[1]!.x).toBe(0);
+    expect(alignRects(rects, 'bottom')[0]!.y).toBe(30);
     const three = [
       { x: 0, y: 0, width: 10, height: 10 },
       { x: 20, y: 0, width: 10, height: 10 },
       { x: 100, y: 0, width: 10, height: 10 },
     ];
-    expect(distributeRects(three, 'centre')[1].x).toBe(50);
+    expect(distributeRects(three, 'centre')[1]!.x).toBe(50);
     expect(zoomScale('fit', { width: 1600, height: 900 }, { width: 800, height: 600 })).toBeCloseTo(
       0.5,
     );
@@ -230,7 +230,7 @@ describe('dialogs (§31)', () => {
     });
     expect(lib.brushes.map((i) => i.name)).toEqual(['A', 'B', 'C']);
     lib = presetManagerOp(lib, { type: 'brushes', action: 'rename', name: 'A', newName: 'A2' });
-    expect(lib.brushes[0].name).toBe('A2');
+    expect(lib.brushes[0]!.name).toBe('A2');
     expect(() =>
       presetManagerOp(lib, { type: 'brushes', action: 'rename', name: 'B', newName: 'C' }),
     ).toThrow();

@@ -22,7 +22,7 @@ function schemaTables(): string[] {
   ];
   for (const file of files) {
     const src = readFileSync(file, 'utf8');
-    for (const m of src.matchAll(/pgTable\(\s*'([a-z0-9_]+)'/g)) names.add(m[1]);
+    for (const m of src.matchAll(/pgTable\(\s*'([a-z0-9_]+)'/g)) names.add(m[1]!);
   }
   return [...names].sort();
 }

@@ -85,7 +85,7 @@ export function simplifyInk(points: InkPoint[], epsilonIn = 0.01): InkPoint[] {
     let far = -1;
     let farDist = epsilonIn;
     for (let i = a + 1; i < b; i++) {
-      const d = pointSegmentDistance(points[i], points[a], points[b]);
+      const d = pointSegmentDistance(points[i]!, points[a]!, points[b]!);
       if (d > farDist) {
         farDist = d;
         far = i;
@@ -110,7 +110,10 @@ export function pointSegmentDistance(p: InkPoint, a: InkPoint, b: InkPoint): num
 export function strokeLengthIn(points: InkPoint[]): number {
   let total = 0;
   for (let i = 1; i < points.length; i++)
-    total += Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y);
+    total += Math.hypot(
+      (points[i]?.x ?? 0) - (points[i - 1]?.x ?? 0),
+      (points[i]?.y ?? 0) - (points[i - 1]?.y ?? 0),
+    );
   return total;
 }
 
@@ -147,10 +150,10 @@ export function isInk(shape: SlideShape): boolean {
 export function inkHitDistance(shape: SlideShape, x: number, y: number): number {
   const probe = { x, y, pressure: 0.5, tiltX: 0, tiltY: 0, t: 0 };
   const pts = shape.inkPoints;
-  if (pts.length === 1) return Math.hypot(x - pts[0].x, y - pts[0].y);
+  if (pts.length === 1) return Math.hypot(x - (pts[0]?.x ?? 0), y - (pts[0]?.y ?? 0));
   let best = Number.POSITIVE_INFINITY;
   for (let i = 1; i < pts.length; i++)
-    best = Math.min(best, pointSegmentDistance(probe, pts[i - 1], pts[i]));
+    best = Math.min(best, pointSegmentDistance(probe, pts[i - 1]!, pts[i]!));
   return best;
 }
 
@@ -176,7 +179,7 @@ export function pointErase(shape: SlideShape, x: number, y: number, radiusIn = 0
     } else run.push(p);
   }
   if (run.length > 1) runs.push(run);
-  if (runs.length === 1 && runs[0].length === shape.inkPoints.length) return [shape];
+  if (runs.length === 1 && (runs[0] ?? '').length === shape.inkPoints.length) return [shape];
   return runs.map((pts, i) => ({
     ...shape,
     id: i === 0 ? shape.id : `${shape.id}-${i}-${Math.random().toString(36).slice(2, 7)}`,
@@ -189,8 +192,8 @@ export function pointErase(shape: SlideShape, x: number, y: number, radiusIn = 0
 export function pointInPolygon(x: number, y: number, polygon: InkPoint[]): boolean {
   let inside = false;
   for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
-    const a = polygon[i];
-    const b = polygon[j];
+    const a = polygon[i]!;
+    const b = polygon[j]!;
     if (a.y > y !== b.y > y && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
   }
   return inside;
@@ -230,8 +233,8 @@ export function recogniseInk(points: InkPoint[]): RecognisedShape | null {
   const b = inkBounds(points);
   const diag = Math.hypot(b.w, b.h);
   if (diag < 0.15) return null;
-  const first = points[0];
-  const last = points[points.length - 1];
+  const first = points[0]!;
+  const last = points[points.length - 1]!;
   const closed = Math.hypot(last.x - first.x, last.y - first.y) < diag * 0.25;
   if (!closed) {
     const straightness =
@@ -244,18 +247,18 @@ export function recogniseInk(points: InkPoint[]): RecognisedShape | null {
   if (
     coarse.length > 2 &&
     Math.hypot(
-      coarse[coarse.length - 1].x - coarse[0].x,
-      coarse[coarse.length - 1].y - coarse[0].y,
+      (coarse[coarse.length - 1]?.x ?? 0) - (coarse[0]?.x ?? 0),
+      (coarse[coarse.length - 1]?.y ?? 0) - (coarse[0]?.y ?? 0),
     ) <
       diag * 0.1
   )
     coarse = coarse.slice(0, -1);
   let corners = 0;
   for (let i = 0; i < coarse.length; i++) {
-    const prev = coarse[(i + coarse.length - 1) % coarse.length];
-    const next = coarse[(i + 1) % coarse.length];
-    const v1 = { x: coarse[i].x - prev.x, y: coarse[i].y - prev.y };
-    const v2 = { x: next.x - coarse[i].x, y: next.y - coarse[i].y };
+    const prev = coarse[(i + coarse.length - 1) % coarse.length]!;
+    const next = coarse[(i + 1) % coarse.length]!;
+    const v1 = { x: (coarse[i]?.x ?? 0) - prev.x, y: (coarse[i]?.y ?? 0) - prev.y };
+    const v2 = { x: next.x - (coarse[i]?.x ?? 0), y: next.y - (coarse[i]?.y ?? 0) };
     const m1 = Math.hypot(v1.x, v1.y);
     const m2 = Math.hypot(v2.x, v2.y);
     if (m1 === 0 || m2 === 0) continue;
@@ -279,11 +282,11 @@ export function inkToShape(shape: SlideShape, freeform = false): SlideShape | nu
       name: 'Freeform',
       inkClosed: shape.inkClosed || isClosedStroke(shape.inkPoints),
     };
-  const first = shape.inkPoints[0];
-  const last = shape.inkPoints[shape.inkPoints.length - 1];
+  const first = shape.inkPoints[0]!;
+  const last = shape.inkPoints[shape.inkPoints.length - 1]!;
   return makeSlideShape({
     kind,
-    name: kind === 'line' ? 'Line' : kind[0].toUpperCase() + kind.slice(1),
+    name: kind === 'line' ? 'Line' : (kind[0] ?? '').toUpperCase() + kind.slice(1),
     x: kind === 'line' ? Math.min(first.x, last.x) : b.x,
     y: kind === 'line' ? Math.min(first.y, last.y) : b.y,
     w: kind === 'line' ? Math.max(0.05, Math.abs(last.x - first.x)) : b.w,
@@ -302,8 +305,8 @@ export function inkToShape(shape: SlideShape, freeform = false): SlideShape | nu
 export function isClosedStroke(points: InkPoint[]): boolean {
   if (points.length < 3) return false;
   const b = inkBounds(points);
-  const first = points[0];
-  const last = points[points.length - 1];
+  const first = points[0]!;
+  const last = points[points.length - 1]!;
   return Math.hypot(last.x - first.x, last.y - first.y) < Math.hypot(b.w, b.h) * 0.2;
 }
 

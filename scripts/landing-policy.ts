@@ -1,7 +1,7 @@
 /**
  * Landing/admission policy: the merge-queue decision, encoded so no
  * coordinator judgement call is needed per pile (Patrik 2026-12-28,
- * lever C; ADR-0036). Research conclusion: GitHub native merge queue
+ * lever C; ADR-0037). Research conclusion: GitHub native merge queue
  * is unavailable on a personal-account repo; self-hosted batching
  * queues (MergeLoop, merge-steward) are young and speculative
  * merging re-runs CI per speculation — the exact cost strict dev

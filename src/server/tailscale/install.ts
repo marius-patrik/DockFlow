@@ -27,7 +27,7 @@ export async function installManagedTailscale(): Promise<{ version: string }> {
   const location = latest.headers.get('location') ?? '';
   const match = location.match(/tailscale_([\d.]+)_/);
   if (!match) throw new Error('Could not resolve the latest Tailscale version');
-  const version = match[1];
+  const version = match[1] ?? '';
   const base = `https://pkgs.tailscale.com/stable/tailscale_${version}_${arch}.tgz`;
   const [archiveRes, checksumRes] = await Promise.all([fetch(base), fetch(`${base}.sha256`)]);
   if (!archiveRes.ok || !checksumRes.ok) throw new Error('Tailscale download failed');

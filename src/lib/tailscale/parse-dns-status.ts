@@ -40,8 +40,8 @@ export function parseDnsStatus(text: string): TailscaleDnsStatus {
       const match = trimmed.match(/^([\w.-]+)\s*(?:->|:)\s*(.+)$/);
       if (match) {
         splitDns.push({
-          domain: match[1],
-          resolvers: match[2].split(/[\s,]+/).filter(Boolean),
+          domain: match[1] ?? '',
+          resolvers: (match[2] ?? '').split(/[\s,]+/).filter(Boolean),
         });
       }
     }

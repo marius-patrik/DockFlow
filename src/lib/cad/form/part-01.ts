@@ -211,9 +211,9 @@ export function formPrimitiveNet(
         const row: Vec3[] = [];
         for (let i = 0; i <= n; i++) {
           const p: Vec3 = [0, 0, 0];
-          p[fixed] = sign * half[fixed];
-          p[others[0] as number] = (i / n - 0.5) * 2 * half[others[0] as number];
-          p[others[1] as number] = (j / n - 0.5) * 2 * half[others[1] as number];
+          p[fixed] = sign * (half[fixed] ?? 0);
+          p[others[0] as number] = (i / n - 0.5) * 2 * (half[others[0] as number] ?? 0);
+          p[others[1] as number] = (j / n - 0.5) * 2 * (half[others[1] as number] ?? 0);
           row.push(project(p));
         }
         rows.push(row);
@@ -240,8 +240,8 @@ export function formPrimitiveNet(
       const ct = at([0, 0, size[2] / 2]);
       for (let i = 0; i < u; i++) {
         const next = (i + 1) % u;
-        if (bottom[i] && bottom[next]) b.face([cb, bottom[next], bottom[i]]);
-        if (top[i] && top[next]) b.face([ct, top[i], top[next]]);
+        if (bottom[i] && bottom[next]) b.face([cb, bottom[next], bottom[i]!]);
+        if (top[i] && top[next]) b.face([ct, top[i]!, top[next]]);
       }
     }
   } else if (primitive === 'sphere') {
@@ -269,8 +269,8 @@ export function formPrimitiveNet(
     const last = rows[rows.length - 1] ?? [];
     for (let i = 0; i < u; i++) {
       const next = (i + 1) % u;
-      if (first[i] && first[next]) b.face([topPole, first[i], first[next]]);
-      if (last[i] && last[next]) b.face([bottomPole, last[next], last[i]]);
+      if (first[i] && first[next]) b.face([topPole, first[i]!, first[next]]);
+      if (last[i] && last[next]) b.face([bottomPole, last[next], last[i]!]);
     }
   } else {
     // torus

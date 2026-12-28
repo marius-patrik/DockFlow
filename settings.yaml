@@ -109,6 +109,15 @@ sections:
         danger:
           when: false
           consequence: Closing an editor tab discards unsaved changes immediately, with no confirmation step.
+      - key: general.trashRetentionDays
+        label: Trash retention (days)
+        description: How many days deleted files stay recoverable in the trash before they are permanently removed.
+        type: slider
+        unit: " days"
+        default: 30
+        min: 1
+        max: 365
+        step: 1
       - key: general.notifySuccess
         label: Success notifications
         description: Show toast confirmations when something succeeds, such as a save or an import.

@@ -35,7 +35,7 @@ describe('sheet-xlsx helpers', () => {
 
   test('workbook round-trips values, formula, merge and style through the barrel', async () => {
     const workbook = blankWorkbook('Helpers');
-    const sheet = workbook.sheets[workbook.sheetOrder[0]];
+    const sheet = workbook.sheets[workbook.sheetOrder[0]!]!;
     sheet.cellData = {
       '0': {
         '0': { v: 10, t: 2 },
@@ -48,7 +48,7 @@ describe('sheet-xlsx helpers', () => {
     const bytes = await workbookToXlsx(workbook);
     expect(bytes.subarray(0, 2).toString()).toBe('PK');
     const roundTrip = await xlsxToWorkbook(bytes, 'Helpers');
-    const rtSheet = roundTrip.sheets[roundTrip.sheetOrder[0]];
+    const rtSheet = roundTrip.sheets[roundTrip.sheetOrder[0]!]!;
     expect(rtSheet.cellData['0']?.['0']?.v).toBe(10);
     expect(rtSheet.cellData['0']?.['2']?.f).toBe('=SUM(A1:B1)');
     expect(rtSheet.cellData['0']?.['2']?.v).toBe(42);

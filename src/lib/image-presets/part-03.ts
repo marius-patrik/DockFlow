@@ -220,11 +220,11 @@ export function presetContentOp(
       const at = state.items.findIndex((i) => i.id === op.id);
       if (at < 0) throw new Error(`Unknown preset ${op.id}`);
       const [moved] = state.items.splice(at, 1);
-      if (op.group) moved.group = cleanName(op.group, moved.group);
-      const sameType = state.items.filter((i) => i.type === moved.type);
+      if (op.group) moved!.group = cleanName(op.group, moved!.group);
+      const sameType = state.items.filter((i) => i.type === (moved?.type ?? ''));
       const wanted = Math.max(0, Math.min(op.index ?? sameType.length, sameType.length));
-      if (wanted >= sameType.length) state.items.push(moved);
-      else state.items.splice(state.items.indexOf(sameType[wanted]), 0, moved);
+      if (wanted >= sameType.length) state.items.push(moved!);
+      else state.items.splice(state.items.indexOf(sameType[wanted]!), 0, moved!);
       break;
     }
     case 'load-set': {

@@ -184,7 +184,7 @@ function languageTag(value: unknown): string | null {
   if (!/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(tag)) return null;
   const [primary, ...rest] = tag.split('-');
   return [
-    primary.toLowerCase(),
+    primary!.toLowerCase(),
     ...rest.map((part) => (part.length === 2 ? part.toUpperCase() : part)),
   ].join('-');
 }

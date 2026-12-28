@@ -6,7 +6,7 @@ import {
   SERIAL_MAX_READY,
 } from '../../scripts/landing-policy';
 
-describe('landing policy (ADR-0036 trigger table)', () => {
+describe('landing policy (ADR-0037 trigger table)', () => {
   test('serial at/below threshold, admission open', () => {
     for (const n of [0, 1, SERIAL_MAX_READY]) {
       const d = landingDecision(n);

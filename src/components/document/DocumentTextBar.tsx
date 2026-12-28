@@ -7,6 +7,7 @@ import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
+import { handleRovingKeyDown } from '@/lib/accessibility/handle-roving-key-down';
 import {
   applyTextBoxGallery,
   BUILDING_BLOCKS,
@@ -325,6 +326,7 @@ export function DocumentTextBar({
           className="flex flex-wrap gap-1"
           role="tablist"
           aria-label={t('document.textTab', 'Text')}
+          onKeyDown={(event) => handleRovingKeyDown(event, '[role="tab"]')}
         >
           {tabs.map(([id, label]) => (
             <Button
@@ -332,6 +334,9 @@ export function DocumentTextBar({
               size="sm"
               variant={tab === id ? 'default' : 'ghost'}
               className="h-7 text-xs"
+              role="tab"
+              aria-selected={tab === id}
+              tabIndex={tab === id ? 0 : -1}
               onClick={() => setTab(id)}
             >
               {label}

@@ -281,7 +281,7 @@ export function DataPanel(props: DataPanelProps) {
               selected,
               doc.perspective,
               doc.perspective.activePlane,
-              doc.artboards[0],
+              doc.artboards[0] ?? { x: 0, y: 0, width: 800, height: 600 },
             );
             onDoc({ ...doc, nodes: doc.nodes.map((n) => (n.id === selected.id ? attached : n)) });
             onStatus(`Attached to ${doc.perspective.activePlane} plane`);

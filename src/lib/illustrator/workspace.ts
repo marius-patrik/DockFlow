@@ -19,7 +19,7 @@ export interface WorkspacePreset {
   touch: boolean;
 }
 
-export const WORKSPACE_PRESETS: WorkspacePreset[] = [
+export const WORKSPACE_PRESETS: [WorkspacePreset, ...WorkspacePreset[]] = [
   {
     id: 'essentials',
     label: 'Essentials',
@@ -443,7 +443,8 @@ export function normalizeVectorPreferences(input: unknown): VectorPreferences {
       if (typeof value === 'string' && typeof fallback === 'string' && fallback.startsWith('#')) {
         if (!/^#[0-9a-f]{6}$/i.test(value)) continue;
       }
-      out[section][key] = value;
+      const outSection = out[section];
+      if (outSection) outSection[key] = value;
     }
   }
   return out as unknown as VectorPreferences;

@@ -48,7 +48,7 @@ export function parseViewRange(ref: string) {
     ref.trim(),
   );
   if (!match) throw new Error(`Invalid cell reference ${ref}`);
-  const startColumn = columnIndex(match[1]);
+  const startColumn = columnIndex(match[1] ?? '');
   const startRow = Number(match[2]) - 1;
   const endColumn = match[3] ? columnIndex(match[3]) : startColumn;
   const endRow = match[4] ? Number(match[4]) - 1 : startRow;
@@ -79,7 +79,7 @@ export function setViewMode(
   workbook.view.mode = input.mode;
   if (input.sheetId) workbook.view.activeSheetId = input.sheetId;
   if (input.selection) workbook.view.selection = input.selection.toUpperCase();
-  syncActiveWindow(workbook, activeSheetId(workbook, input.sheetId), { mode: input.mode });
+  syncActiveWindow(workbook, activeSheetId(workbook, input.sheetId) ?? '', { mode: input.mode });
   return { workbook, view: workbook.view };
 }
 
@@ -105,7 +105,7 @@ export function setViewToggles(
   if (input.focusCell !== undefined) view.focusCell = input.focusCell;
   if (input.focusCellColor !== undefined) view.focusCellColor = input.focusCellColor;
   if (input.showGridLines !== undefined || input.showHeadings !== undefined) {
-    const sheet = sheetOrThrow(workbook, activeSheetId(workbook, input.sheetId));
+    const sheet = sheetOrThrow(workbook, activeSheetId(workbook, input.sheetId) ?? '');
     if (input.showGridLines !== undefined) sheet.pageSetup.showGridLines = input.showGridLines;
     if (input.showHeadings !== undefined) sheet.pageSetup.showHeadings = input.showHeadings;
   }
@@ -116,7 +116,7 @@ export function setZoom(
   workbook: SheetWorkbook,
   input: { sheetId?: string | undefined; zoom: number },
 ) {
-  const sheetId = activeSheetId(workbook, input.sheetId);
+  const sheetId = activeSheetId(workbook, input.sheetId) ?? '';
   sheetOrThrow(workbook, sheetId);
   const zoom = clampZoom(input.zoom);
   workbook.view.zooms[sheetId] = zoom;
@@ -134,7 +134,7 @@ export function zoomToSelection(
     viewportHeight: number;
   },
 ) {
-  const sheetId = activeSheetId(workbook, input.sheetId);
+  const sheetId = activeSheetId(workbook, input.sheetId) ?? '';
   const sheet = sheetOrThrow(workbook, sheetId);
   const range = parseViewRange(input.selection);
   // Default size times span, adjusted only by customised/hidden entries:
@@ -165,7 +165,7 @@ export function freezePanes(
     ref?: string | undefined;
   },
 ) {
-  const sheet = sheetOrThrow(workbook, activeSheetId(workbook, input.sheetId));
+  const sheet = sheetOrThrow(workbook, activeSheetId(workbook, input.sheetId) ?? '');
   if (input.kind === 'none') sheet.freeze = undefined;
   else if (input.kind === 'topRow')
     sheet.freeze = { xSplit: 0, ySplit: 1, startRow: 1, startColumn: 0 };
@@ -185,7 +185,7 @@ export function splitWindow(
   workbook: SheetWorkbook,
   input: { sheetId?: string | undefined; ref: string },
 ) {
-  const sheetId = activeSheetId(workbook, input.sheetId);
+  const sheetId = activeSheetId(workbook, input.sheetId) ?? '';
   sheetOrThrow(workbook, sheetId);
   const { startRow, startColumn } = parseViewRange(input.ref);
   if (startRow === 0 && startColumn === 0) throw new Error('Split needs a cell below/right of A1');
@@ -199,7 +199,7 @@ export function splitWindow(
 }
 
 export function removeSplit(workbook: SheetWorkbook, input: { sheetId?: string | undefined }) {
-  const sheetId = activeSheetId(workbook, input.sheetId);
+  const sheetId = activeSheetId(workbook, input.sheetId) ?? '';
   delete workbook.view.splits[sheetId];
   return { workbook, sheetId };
 }
@@ -219,7 +219,7 @@ export function addCustomView(
     includeHiddenRowsColsFilters?: boolean | undefined;
   },
 ) {
-  const sheetId = activeSheetId(workbook, input.sheetId);
+  const sheetId = activeSheetId(workbook, input.sheetId) ?? '';
   const sheet = sheetOrThrow(workbook, sheetId);
   const name = input.name.trim();
   if (!name) throw new Error('Custom view needs a name');
@@ -290,7 +290,7 @@ export function createSheetView(
     createdBy?: string | undefined;
   },
 ) {
-  const sheetId = activeSheetId(workbook, input.sheetId);
+  const sheetId = activeSheetId(workbook, input.sheetId) ?? '';
   const sheet = sheetOrThrow(workbook, sheetId);
   const name = input.name.trim();
   if (!name) throw new Error('Sheet view needs a name');
@@ -366,7 +366,7 @@ export function deleteSheetView(workbook: SheetWorkbook, input: { id: string }) 
 }
 
 export function newWindow(workbook: SheetWorkbook, input: { sheetId?: string | undefined } = {}) {
-  const sheetId = activeSheetId(workbook, input.sheetId);
+  const sheetId = activeSheetId(workbook, input.sheetId) ?? '';
   sheetOrThrow(workbook, sheetId);
   let suffix = workbook.windows.length + 1;
   while (workbook.windows.some((w) => w.title === `${workbook.name}:${suffix}`)) suffix++;
@@ -482,7 +482,7 @@ export function pageBreakPreview(
   workbook: SheetWorkbook,
   input: { sheetId?: string | undefined } = {},
 ) {
-  const sheetId = activeSheetId(workbook, input.sheetId);
+  const sheetId = activeSheetId(workbook, input.sheetId) ?? '';
   const sheet = sheetOrThrow(workbook, sheetId);
   let bounds = sheet.pageSetup.printArea[0];
   if (!bounds) {
@@ -501,7 +501,7 @@ export function pageBreakPreview(
   const rowCuts = cuts(bounds.startRow, bounds.endRow, sheet.outline.rowBreaks);
   const colCuts = cuts(bounds.startColumn, bounds.endColumn, sheet.pageSetup.columnBreaks);
   const bands = (cuts: number[]) =>
-    cuts.slice(0, -1).map((start, i) => ({ start, end: cuts[i + 1] - 1 }));
+    cuts.slice(0, -1).map((start, i) => ({ start, end: (cuts[i + 1] ?? 0) - 1 }));
   const rowBands = bands(rowCuts);
   const colBands = bands(colCuts);
   const pages: {
@@ -552,7 +552,7 @@ export function selectionSummary(
   workbook: SheetWorkbook,
   input: { sheetId?: string | undefined; selection: string },
 ) {
-  const sheet = sheetOrThrow(workbook, activeSheetId(workbook, input.sheetId));
+  const sheet = sheetOrThrow(workbook, activeSheetId(workbook, input.sheetId) ?? '');
   const range = parseViewRange(input.selection);
   let count = 0;
   let numbers = 0;
@@ -613,7 +613,7 @@ export function importWorkspace(workbook: SheetWorkbook, input: { workspace: She
   for (const id of referenced) sheetOrThrow(workbook, id);
   for (const sheetId of Object.keys(workspace.view.zooms)) {
     sheetOrThrow(workbook, sheetId);
-    workspace.view.zooms[sheetId] = clampZoom(workspace.view.zooms[sheetId]);
+    workspace.view.zooms[sheetId] = clampZoom(workspace.view.zooms[sheetId] ?? 0);
   }
   for (const view of [...workspace.customViews, ...workspace.sheetViews])
     view.zoom = clampZoom(view.zoom);

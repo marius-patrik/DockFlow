@@ -7,7 +7,7 @@
  * move, tilde duplicates), Expand Shape and exact SVG elements.
  * Shared client/server; appearance and ids are injected by callers.
  */
-import type { Anchor, Appearance, LiveShape, Subpath, Vec, VectorNode } from './model';
+import type { Anchor, Appearance, CornerType, LiveShape, Subpath, Vec, VectorNode } from './model';
 
 export type ShapeNode = Extract<VectorNode, { kind: 'shape' }>;
 export type PrimitiveKind =
@@ -95,12 +95,12 @@ function roundedRectSubpaths(node: ShapeNode): Subpath[] {
   ];
   const anchors: Anchor[] = [];
   corners.forEach((corner, i) => {
-    const r = radii[i];
+    const r = radii[i] ?? 0;
     const type = types[i];
     const entry = { x: corner.cx, y: corner.cy + corner.dy * r };
     const exit = { x: corner.cx + corner.dx * r, y: corner.cy };
     // Walk clockwise: top-left entry is on the left edge, exit on top…
-    const ordered = i % 2 === 0 ? [entry, exit] : [exit, entry];
+    const ordered: [Vec, Vec] = i % 2 === 0 ? [entry, exit] : [exit, entry];
     if (r === 0 || type === 'chamfer') {
       if (r === 0) anchors.push({ point: { x: corner.cx, y: corner.cy } });
       else anchors.push({ point: ordered[0] }, { point: ordered[1] });
@@ -197,8 +197,8 @@ function polygonSubpaths(node: ShapeNode): Subpath[] {
   // Round each vertex: trim along both edges, Bézier through the vertex.
   const anchors: Anchor[] = [];
   vertices.forEach((v, i) => {
-    const prev = vertices[(i - 1 + count) % count];
-    const next = vertices[(i + 1) % count];
+    const prev = vertices[(i - 1 + count) % count] ?? v;
+    const next = vertices[(i + 1) % count] ?? v;
     const trim = (toward: Vec): Vec => {
       const dx = toward.x - v.x;
       const dy = toward.y - v.y;
@@ -623,7 +623,10 @@ export function updateLiveShape(
   let radii = livePatch.cornerRadii ?? node.live?.cornerRadii;
   if (radii && (livePatch.cornerRadiusLinked ?? node.live?.cornerRadiusLinked)) {
     const changed = radii.findIndex((r, i) => r !== node.live?.cornerRadii?.[i]);
-    if (changed >= 0) radii = [radii[changed], radii[changed], radii[changed], radii[changed]];
+    if (changed >= 0) {
+      const changedRadius = radii[changed] ?? 0;
+      radii = [changedRadius, changedRadius, changedRadius, changedRadius];
+    }
   }
   return {
     ...node,
@@ -647,12 +650,17 @@ export function transformLiveShape(
   const scaleY = transform.scaleY ?? 1;
   const radiusScale = Math.sqrt(Math.abs(scaleX * scaleY)) || 1;
   const radii = node.live?.cornerRadii?.map((r) => r * radiusScale) as LiveShape['cornerRadii'];
-  const types = node.live?.cornerTypes ? [...node.live.cornerTypes] : undefined;
+  const sourceTypes = node.live?.cornerTypes;
+  const types: [CornerType, CornerType, CornerType, CornerType] | undefined = sourceTypes
+    ? [sourceTypes[0], sourceTypes[1], sourceTypes[2], sourceTypes[3]]
+    : undefined;
   if (types && transform.reflectX)
     [types[0], types[1], types[3], types[2]] = [types[1], types[0], types[2], types[3]];
   if (types && transform.reflectY)
     [types[0], types[3], types[1], types[2]] = [types[3], types[0], types[2], types[1]];
-  const reflectedRadii = radii ? [...radii] : undefined;
+  const reflectedRadii: [number, number, number, number] | undefined = radii
+    ? [radii[0] ?? 0, radii[1] ?? 0, radii[2] ?? 0, radii[3] ?? 0]
+    : undefined;
   if (reflectedRadii && transform.reflectX)
     [reflectedRadii[0], reflectedRadii[1], reflectedRadii[3], reflectedRadii[2]] = [
       reflectedRadii[1],
@@ -738,8 +746,8 @@ export function shapeSvgElement(node: ShapeNode): string | null {
   }
   if (node.shape === 'polygon') {
     if (node.live?.cornerRadii?.[0]) return null;
-    const points = liveShapeSubpaths(node)[0]
-      .anchors.map((a) => `${r(a.point.x)},${r(a.point.y)}`)
+    const points = (liveShapeSubpaths(node)[0]?.anchors ?? [])
+      .map((a) => `${r(a.point.x)},${r(a.point.y)}`)
       .join(' ');
     return `<polygon points="${points}"/>`;
   }

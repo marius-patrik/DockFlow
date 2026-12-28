@@ -17,7 +17,7 @@ export function migrateThemeVars(vars: Record<string, string>): Record<string, s
   for (const [alias, current] of Object.entries(THEME_VAR_ALIASES)) {
     if (alias in vars) {
       const target = ensure();
-      if (!(current in target)) target[current] = target[alias];
+      if (!(current in target)) target[current] = target[alias] ?? '';
       delete target[alias];
     }
   }

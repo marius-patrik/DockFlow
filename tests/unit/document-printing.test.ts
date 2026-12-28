@@ -60,14 +60,14 @@ describe('planPrintJob', () => {
   test('collated vs uncollated copies', () => {
     const base = { copies: 2, rangeMode: 'custom', customRange: '1-2' };
     const collated = planPrintJob({ ...base, collate: true }, { pageCount: 4 });
-    expect(collated.sheets.map((s) => [s.copy, s.front.placements[0].page])).toEqual([
+    expect(collated.sheets.map((s) => [s.copy, s.front.placements[0]!.page])).toEqual([
       [1, 1],
       [1, 2],
       [2, 1],
       [2, 2],
     ]);
     const uncollated = planPrintJob({ ...base, collate: false }, { pageCount: 4 });
-    expect(uncollated.sheets.map((s) => [s.copy, s.front.placements[0].page])).toEqual([
+    expect(uncollated.sheets.map((s) => [s.copy, s.front.placements[0]!.page])).toEqual([
       [1, 1],
       [2, 1],
       [1, 2],
@@ -85,15 +85,15 @@ describe('planPrintJob', () => {
     );
     expect(duplex.summary.sheets).toBe(3);
     expect(duplex.summary.sides).toBe(6);
-    expect(duplex.sheets[0].front.source).toBe('manual-feed');
-    expect(duplex.sheets[1].front.source).toBe('tray-2');
-    expect(duplex.sheets[2].back?.placements).toEqual([]);
+    expect(duplex.sheets[0]!.front.source).toBe('manual-feed');
+    expect(duplex.sheets[1]!.front.source).toBe('tray-2');
+    expect(duplex.sheets[2]!.back?.placements).toEqual([]);
   });
   test('pages per sheet imposition and scale to paper', () => {
     const plan = planPrintJob({ pagesPerSheet: 4, scaleToPaper: 'a5' }, { pageCount: 9 });
     expect(plan.summary.sheets).toBe(3);
-    expect(plan.sheets[0].front.placements).toHaveLength(4);
-    expect(plan.sheets[0].front.placements[3]).toMatchObject({ page: 4, x: 0.5, y: 0.5 });
+    expect(plan.sheets[0]!.front.placements).toHaveLength(4);
+    expect(plan.sheets[0]!.front.placements[3]).toMatchObject({ page: 4, x: 0.5, y: 0.5 });
     expect(plan.summary.scalePercent).toBe(scaleToPaperPercent('a4', 'a5'));
     expect(scaleToPaperPercent('a4', 'a4')).toBe(100);
     expect(scaleToPaperPercent('a5', 'a4')).toBeGreaterThan(100);
@@ -128,9 +128,9 @@ describe('booklet', () => {
     const plan = planPrintJob({ booklet: true, sheetsPerBooklet: 1 }, { pageCount: 8 });
     expect(plan.summary.sheets).toBe(2);
     expect(plan.warnings.some((w) => w.includes('duplex'))).toBe(true);
-    expect(plan.sheets[0].front.placements.map((p) => p.page)).toEqual([4, 1]);
-    expect(plan.sheets[0].back?.placements.map((p) => p.page)).toEqual([2, 3]);
-    expect(plan.sheets[1].front.placements.map((p) => p.page)).toEqual([8, 5]);
+    expect(plan.sheets[0]!.front.placements.map((p) => p.page)).toEqual([4, 1]);
+    expect(plan.sheets[0]!.back?.placements.map((p) => p.page)).toEqual([2, 3]);
+    expect(plan.sheets[1]!.front.placements.map((p) => p.page)).toEqual([8, 5]);
   });
 });
 
@@ -226,9 +226,9 @@ describe('manifest, pdf options, preview, catalogue', () => {
     const plan = planPrintJob({ duplex: 'flip-long-edge' }, { pageCount: 3 });
     const preview = previewModel(plan, 50);
     expect(preview.pages).toHaveLength(4);
-    expect(preview.pages[0].side).toBe('front');
-    expect(preview.pages[1].side).toBe('back');
-    expect(preview.pages[0].rulerTicksCm[0]).toBe(0);
+    expect(preview.pages[0]!.side).toBe('front');
+    expect(preview.pages[1]!.side).toBe('back');
+    expect(preview.pages[0]!.rulerTicksCm[0]).toBe(0);
     expect(preview.marginCm).toBe(2.5);
   });
   test('catalogue shape', () => {

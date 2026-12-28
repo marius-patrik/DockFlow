@@ -49,11 +49,11 @@ check(
 );
 check(
   'auto-download',
-  autoDownloadPlan([{ ...episodes[0], downloaded: false, played: false }], {}).length === 1,
+  autoDownloadPlan([{ ...episodes[0]!, downloaded: false, played: false }], {}).length === 1,
 );
 check(
   'queue',
-  episodeQueuePlan([{ ...episodes[0], played: false, durationSec: 600, positionSec: 0 }], {})
+  episodeQueuePlan([{ ...episodes[0]!, played: false, durationSec: 600, positionSec: 0 }], {})
     .totalRemainingSec === 600,
 );
 check('speech', speechPlaybackPlan({ speed: 1.5 }).speed === 1.5);

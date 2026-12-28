@@ -178,7 +178,12 @@ export function ImagePanelCanvasSection({ state }: { state: ImagePanelState }) {
           />
         ) : (
           <>
-            <canvas ref={canvasRef} className="absolute inset-0 size-full" />
+            <canvas
+              ref={canvasRef}
+              className="absolute inset-0 size-full"
+              role="img"
+              aria-label={t('a11y.imageCanvas')}
+            />
             <canvas
               ref={overlayRef}
               className="absolute inset-0 size-full touch-none"

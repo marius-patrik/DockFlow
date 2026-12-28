@@ -297,7 +297,7 @@ export const videoCastProcedures = {
         mediaUrl = url.toString();
         decision = {
           mode: 'direct' as const,
-          profile: RENDERER_PROFILES[0],
+          profile: RENDERER_PROFILES[0]!,
           reason: 'External media URL handed to the renderer as-is.',
         };
         await soapCall(device.avTransportControlUrl, AV_TRANSPORT_SERVICE, 'SetAVTransportURI', {
@@ -430,9 +430,9 @@ export async function handleDlnaRequest(request: Request): Promise<Response | nu
   const url = new URL(request.url);
   const match = /^\/api\/video\/dlna\/([A-Za-z0-9_-]+)\/(.+)$/.exec(url.pathname);
   if (!match) return null;
-  const share = liveShare(match[1]);
+  const share = liveShare(match[1] ?? '');
   if (!share) return Response.json({ error: 'DLNA share expired or unknown' }, { status: 403 });
-  const rest = match[2];
+  const rest = match[2] ?? '';
   const base = `${url.origin}/api/video/dlna/${share.token}`;
 
   if (rest === 'device.xml') {

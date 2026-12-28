@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { handleRovingKeyDown } from '@/lib/accessibility/handle-roving-key-down';
 import type { DocumentComment, PageSetup } from '@/lib/document';
 import { headerFooterConfig, withHeaderFooter } from '@/lib/document/header-footer';
 import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';
@@ -110,7 +111,12 @@ export function DocumentSidebar({
       defaultWidth={224}
       className="flex flex-col bg-(--shell-background) text-(--shell-foreground)"
     >
-      <div className="flex shrink-0 items-center gap-0.5 p-2 pb-1" role="tablist">
+      <div
+        className="flex shrink-0 items-center gap-0.5 p-2 pb-1"
+        role="tablist"
+        aria-label={t('a11y.documentSidebarTabs')}
+        onKeyDown={(event) => handleRovingKeyDown(event, '[role="tab"]')}
+      >
         {tabs.map(({ id, label, icon }) => (
           <Button
             key={id}
@@ -119,6 +125,7 @@ export function DocumentSidebar({
             className="h-7 flex-1 px-1 text-xs"
             role="tab"
             aria-selected={tab === id}
+            tabIndex={tab === id ? 0 : -1}
             onClick={() => onTabChange(id)}
           >
             <HoverAnimatedIcon icon={icon} className="size-3.5" />
@@ -296,6 +303,7 @@ export function DocumentSidebar({
             <div className="grid gap-1">
               <Label className="text-[11px]">{t('document.paper', 'Paper size')}</Label>
               <select
+                aria-label={t('document.paper')}
                 className="h-7 rounded-md border border-input bg-transparent px-1 text-xs"
                 value={pageSetup.paper}
                 onChange={(event) =>
@@ -313,6 +321,7 @@ export function DocumentSidebar({
                 {t('document.margins', 'Margins (cm)')}: {pageSetup.marginCm}
               </Label>
               <input
+                aria-label={t('document.margins')}
                 type="range"
                 min={0.5}
                 max={5}
@@ -326,6 +335,7 @@ export function DocumentSidebar({
             <div className="grid gap-1">
               <Label className="text-[11px]">{t('document.font', 'Font')}</Label>
               <select
+                aria-label={t('document.font')}
                 className="h-7 rounded-md border border-input bg-transparent px-1 text-xs"
                 value={pageSetup.fontFamily}
                 onChange={(event) => onPageSetup({ ...pageSetup, fontFamily: event.target.value })}
@@ -348,6 +358,7 @@ export function DocumentSidebar({
                 {t('document.fontSize', 'Font size (pt)')}: {pageSetup.fontSizePt}
               </Label>
               <input
+                aria-label={t('document.fontSize')}
                 type="range"
                 min={8}
                 max={18}
@@ -361,6 +372,7 @@ export function DocumentSidebar({
             <div className="grid gap-1">
               <Label className="text-[11px]">{t('document.header', 'Header')}</Label>
               <Input
+                aria-label={t('document.header')}
                 value={pageSetup.header}
                 className="h-7 text-xs"
                 onChange={(event) => {
@@ -377,6 +389,7 @@ export function DocumentSidebar({
             <div className="grid gap-1">
               <Label className="text-[11px]">{t('document.footer', 'Footer')}</Label>
               <Input
+                aria-label={t('document.footer')}
                 value={pageSetup.footer}
                 className="h-7 text-xs"
                 onChange={(event) => {

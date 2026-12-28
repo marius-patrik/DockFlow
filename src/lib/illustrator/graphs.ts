@@ -34,7 +34,7 @@ function findNode(doc: VectorDocument, id: string): VectorNode | null {
   return found;
 }
 
-export const GRAPH_COLORS = [
+export const GRAPH_COLORS: [string, ...string[]] = [
   '#1971c2',
   '#e8590c',
   '#2f9e44',
@@ -58,13 +58,13 @@ export function parseGraphData(text: string): {
     .map((l) => l.trim())
     .filter(Boolean);
   if (lines.length === 0) return { data: [], categories: [], seriesNames: [] };
-  const delimiter = lines[0].includes('\t') ? '\t' : lines[0].includes(';') ? ';' : ',';
+  const firstLine = lines[0] ?? '';
+  const delimiter = firstLine.includes('\t') ? '\t' : firstLine.includes(';') ? ';' : ',';
   const rows = lines.map((l) => l.split(delimiter).map((c) => c.trim()));
   const numeric = (v: string) => v !== '' && !Number.isNaN(Number(v.replace(',', '.')));
-  const hasHeader = rows[0].slice(1).some((c) => !numeric(c));
-  const seriesNames = hasHeader
-    ? rows[0].slice(1)
-    : rows[0].slice(1).map((_, i) => `Series ${i + 1}`);
+  const headerCells = (rows[0] ?? []).slice(1);
+  const hasHeader = headerCells.some((c) => !numeric(c));
+  const seriesNames = hasHeader ? headerCells : headerCells.map((_, i) => `Series ${i + 1}`);
   const body = hasHeader ? rows.slice(1) : rows;
   const categories = body.map((r, i) => r[0] || `Category ${i + 1}`);
   const data = body.map((r) =>
@@ -157,7 +157,7 @@ export function graphArtwork(
   const yFor = (value: number) => baseY - (value / scaleMax) * plot.height;
   const categories = Math.max(1, spec.data.length);
   const series = Math.max(1, spec.seriesNames.length);
-  const color = (i: number) => GRAPH_COLORS[i % GRAPH_COLORS.length];
+  const color = (i: number) => GRAPH_COLORS[i % GRAPH_COLORS.length] ?? GRAPH_COLORS[0];
 
   if (spec.type !== 'pie' && spec.type !== 'radar') {
     // Axes + gridlines + value labels.
@@ -287,14 +287,16 @@ export function graphArtwork(
       if (spec.type === 'area')
         children.push(
           polyNode(
-            spec.seriesNames[s],
+            spec.seriesNames[s] ?? `Series ${s + 1}`,
             [...pts, { x: plot.x + plot.width, y: baseY }, { x: plot.x, y: baseY }],
             color(s),
             true,
           ),
         );
       if (spec.type !== 'scatter')
-        children.push(polyNode(spec.seriesNames[s], pts, color(s), false, true));
+        children.push(
+          polyNode(spec.seriesNames[s] ?? `Series ${s + 1}`, pts, color(s), false, true),
+        );
       for (const pt of pts)
         children.push({
           kind: 'shape',
@@ -369,7 +371,7 @@ export function graphArtwork(
         const rr = r * Math.min(1, Math.abs(row[s] ?? 0) / scaleMax);
         return { x: cx + rr * Math.cos(a), y: cy + rr * Math.sin(a) };
       });
-      children.push(polyNode(spec.seriesNames[s], pts, color(s), true, true));
+      children.push(polyNode(spec.seriesNames[s] ?? `Series ${s + 1}`, pts, color(s), true, true));
     }
   }
 

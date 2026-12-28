@@ -24,8 +24,9 @@ export function NodeLabel({
   if (editing) {
     return (
       <textarea
-        // biome-ignore lint/a11y/noAutofocus: inline rename starts on double-click
-        autoFocus
+        ref={(element) => {
+          if (element && document.activeElement !== element) element.focus();
+        }}
         aria-label="Node label"
         className="nodrag nopan w-full resize-none rounded border border-ring bg-background px-1 py-0.5 text-center outline-none"
         style={{ fontSize: fontSize ?? 13 }}

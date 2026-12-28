@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
 import { Button } from '@/components/ui/button';
+import { allArtboardsBounds } from '@/lib/illustrator/artboard-view';
 import type { Vec, VectorDocument } from '@/lib/illustrator/model';
-import { allArtboardsBounds } from '@/lib/illustrator/structure';
 import {
   alignNodeToPixelGrid,
   applyPerspectivePreset,
@@ -540,7 +540,7 @@ export function ViewPanel({
                           n,
                           doc.perspective,
                           doc.perspective.activePlane,
-                          doc.artboards[0],
+                          doc.artboards[0] ?? { x: 0, y: 0, width: 800, height: 600 },
                           0.1,
                           0,
                         )
@@ -567,7 +567,7 @@ export function ViewPanel({
                           n,
                           doc.perspective,
                           doc.perspective.activePlane,
-                          doc.artboards[0],
+                          doc.artboards[0] ?? { x: 0, y: 0, width: 800, height: 600 },
                           0,
                           0,
                           1.1,

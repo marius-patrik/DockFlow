@@ -412,8 +412,9 @@ export default {
     restoreSnapshot: 'Restore snapshot',
     skipSnapshot: 'Skip snapshot',
     typeToConfirm: 'Type {{phrase}} to confirm',
-    signOutDirtyTitle: 'Sign out with unsaved changes?',
-    signOutDirtyBody: '{{count}} file(s) have unsaved changes. Signing out may lose them.',
+    signOutDirtyTitle: 'Sign out with {{count}} unsaved file(s)?',
+    signOutDirtyBody:
+      'Unsaved changes in {{files}} will be lost when you sign out. Save them first, or sign out anyway.',
     signOutAnyway: 'Sign out anyway',
   },
   authForm: {

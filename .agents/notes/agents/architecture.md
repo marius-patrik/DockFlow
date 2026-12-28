@@ -300,3 +300,17 @@ failed candidate torn down. needs-auth + host-key dialogs mount at
 shell level (`RemoteSessionDialogs`). Web client has no runner and
 reports `ssh-bootstrap-unavailable`. Contract:
 `docs/plans/remote-server-login.md`.
+
+## Data-loss safety (UX §12, 2026-12-28)
+
+File delete moves the payload to the per-account trash store
+(`data/file-trash/<userId>/<id>/`, `src/server/file-trash/`, 30-day
+retention purged opportunistically); git discard snapshots first.
+`files.trashList`/`files.trashRestore` (overwrite only for discard
+undo) back the Undo toasts; SSH-host delete/discard stay remote and
+untrashed. Recovery mirrors are account-scoped via
+`accountMirrorKey`: hot-exit buffers (30-day expiry, recovered
+notice), untitled buffer, terminal scrollback (500 lines/128k, 7
+days), layout history ring (20 arrangements, context-menu
+Previous/Next layout). Legacy unscoped buffer keys are removed
+unread, never claimed by the next account.

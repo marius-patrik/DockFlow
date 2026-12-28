@@ -27,7 +27,7 @@ export function parseTypstDocument(source: string): { doc: TiptapNode; unsupport
   const arrangeMarkers: Array<{ index: number; arrange: unknown }> = [];
   const isBlank = (line: string) => line.trim() === '';
   while (i < lines.length) {
-    const line = lines[i];
+    const line = lines[i] ?? '';
     if (isBlank(line)) {
       i += 1;
       continue;
@@ -35,12 +35,12 @@ export function parseTypstDocument(source: string): { doc: TiptapNode; unsupport
     // Styled list wrapper emitted by the serializer:
     // #block[ / #set list|enum(…) / - items / ]
     if (line.trim() === '#block[' && i + 1 < lines.length) {
-      const format = listFormatFromTypstSet(lines[i + 1].trim());
+      const format = listFormatFromTypstSet(lines[i + 1]!.trim());
       if (format) {
         const listLines: string[] = [];
         let j = i + 2;
-        while (j < lines.length && lines[j].trim() !== ']') {
-          listLines.push(lines[j]);
+        while (j < lines.length && lines[j]!.trim() !== ']') {
+          listLines.push(lines[j] ?? '');
           j += 1;
         }
         const attrs: Record<string, unknown> = {};
@@ -58,7 +58,7 @@ export function parseTypstDocument(source: string): { doc: TiptapNode; unsupport
     const arrangeMarker = /^\/\/ dockflow-arrange: (\{.*\})$/.exec(line.trim());
     if (arrangeMarker) {
       try {
-        const arrange = normalizeObjectArrange(JSON.parse(arrangeMarker[1]));
+        const arrange = normalizeObjectArrange(JSON.parse(arrangeMarker[1] ?? ''));
         if (!isDefaultArrange(arrange)) {
           arrangeMarkers.push({ index: blocks.length, arrange });
         }
@@ -84,13 +84,13 @@ export function parseTypstDocument(source: string): { doc: TiptapNode; unsupport
       try {
         blocks.push({
           type: 'documentShape',
-          attrs: { shape: normalizeDocumentShape(JSON.parse(shapeMarker[1])) },
+          attrs: { shape: normalizeDocumentShape(JSON.parse(shapeMarker[1] ?? '')) },
         });
       } catch {
         unsupported.add('dockflow-shape');
       }
       i += 1;
-      if (i < lines.length && /^#(box|float|align|place|rotate|scale)\(/.test(lines[i].trim()))
+      if (i < lines.length && /^#(box|float|align|place|rotate|scale)\(/.test(lines[i]!.trim()))
         i += 1;
       continue;
     }
@@ -101,14 +101,14 @@ export function parseTypstDocument(source: string): { doc: TiptapNode; unsupport
       try {
         blocks.push({
           type: 'documentDrawing',
-          attrs: { drawing: normalizeDocumentDrawing(JSON.parse(drawingMarker[1])) },
+          attrs: { drawing: normalizeDocumentDrawing(JSON.parse(drawingMarker[1] ?? '')) },
         });
       } catch {
         unsupported.add('dockflow-drawing');
       }
       i += 1;
-      if (i < lines.length && /^#(box|float|align|place|rotate|scale)\(/.test(lines[i].trim())) {
-        while (i < lines.length && !/^\]+$/.test(lines[i].trim())) i += 1;
+      if (i < lines.length && /^#(box|float|align|place|rotate|scale)\(/.test(lines[i]!.trim())) {
+        while (i < lines.length && !/^\]+$/.test(lines[i]!.trim())) i += 1;
         i += 1;
       }
       continue;
@@ -120,13 +120,13 @@ export function parseTypstDocument(source: string): { doc: TiptapNode; unsupport
       try {
         blocks.push({
           type: 'documentSmartArt',
-          attrs: { smartart: normalizeSmartArt(JSON.parse(smartArtMarker[1])) },
+          attrs: { smartart: normalizeSmartArt(JSON.parse(smartArtMarker[1] ?? '')) },
         });
       } catch {
         unsupported.add('dockflow-smartart');
       }
       i += 1;
-      if (i < lines.length && /^#(box|float|align|place|rotate|scale)\(/.test(lines[i].trim()))
+      if (i < lines.length && /^#(box|float|align|place|rotate|scale)\(/.test(lines[i]!.trim()))
         i += 1;
       continue;
     }
@@ -137,13 +137,13 @@ export function parseTypstDocument(source: string): { doc: TiptapNode; unsupport
       try {
         blocks.push({
           type: 'documentChart',
-          attrs: { chart: normalizeChart(JSON.parse(chartMarker[1])) },
+          attrs: { chart: normalizeChart(JSON.parse(chartMarker[1] ?? '')) },
         });
       } catch {
         unsupported.add('dockflow-chart');
       }
       i += 1;
-      if (i < lines.length && /^#(box|float|align|place|rotate|scale)\(/.test(lines[i].trim()))
+      if (i < lines.length && /^#(box|float|align|place|rotate|scale)\(/.test(lines[i]!.trim()))
         i += 1;
       continue;
     }
@@ -154,13 +154,13 @@ export function parseTypstDocument(source: string): { doc: TiptapNode; unsupport
       try {
         blocks.push({
           type: 'documentTextBox',
-          attrs: { object: normalizeTextObject(JSON.parse(textObjectMarker[1])) },
+          attrs: { object: normalizeTextObject(JSON.parse(textObjectMarker[1] ?? '')) },
         });
       } catch {
         unsupported.add('dockflow-text-object');
       }
       i += 1;
-      if (i < lines.length && /^#box\(/.test(lines[i].trim())) i += 1;
+      if (i < lines.length && /^#box\(/.test(lines[i]!.trim())) i += 1;
       continue;
     }
     // Style definitions emitted by the serializer: the catalogue in
@@ -210,10 +210,12 @@ export function parseTypstDocument(source: string): { doc: TiptapNode; unsupport
       blocks.push({
         type: 'heading',
         attrs: {
-          level: heading[1].length,
+          level: heading[1]!.length,
           ...(pendingPageBreak ? { pageBreakBefore: true } : {}),
         },
-        content: parseTypstInlines(heading[2].trim().replace(/\s*<[\p{L}_][\p{L}\p{N}_-]*>$/u, '')),
+        content: parseTypstInlines(
+          heading[2]!.trim().replace(/\s*<[\p{L}_][\p{L}\p{N}_-]*>$/u, ''),
+        ),
       });
       pendingPageBreak = false;
       i += 1;
@@ -223,8 +225,8 @@ export function parseTypstDocument(source: string): { doc: TiptapNode; unsupport
       const language = line.slice(3).trim();
       const code: string[] = [];
       i += 1;
-      while (i < lines.length && !/^```/.test(lines[i])) {
-        code.push(lines[i]);
+      while (i < lines.length && !/^```/.test(lines[i] ?? '')) {
+        code.push(lines[i] ?? '');
         i += 1;
       }
       i += 1; // closing fence
@@ -248,7 +250,7 @@ export function parseTypstDocument(source: string): { doc: TiptapNode; unsupport
             spaceBeforePt: 12,
             spaceAfterPt: 12,
             borderPreset: 'bottom',
-            borderColor: stroke?.[2].toLowerCase() ?? '#000000',
+            borderColor: stroke?.[2]?.toLowerCase() ?? '#000000',
             borderWidthPt: stroke ? Number(stroke[1]) : 2.25,
             borderStyle: 'solid',
           },
@@ -262,7 +264,7 @@ export function parseTypstDocument(source: string): { doc: TiptapNode; unsupport
     }
     const quote = /^#quote\(block:\s*true\)\[(.*)\]\s*$/.exec(line.trim());
     if (quote) {
-      blocks.push({ type: 'blockquote', content: [paragraphNode(quote[1])] });
+      blocks.push({ type: 'blockquote', content: [paragraphNode(quote[1] ?? '')] });
       i += 1;
       continue;
     }
@@ -272,9 +274,9 @@ export function parseTypstDocument(source: string): { doc: TiptapNode; unsupport
       const node: TiptapNode = innerHeading
         ? {
             type: 'heading',
-            attrs: { level: innerHeading[1].length },
+            attrs: { level: innerHeading[1]!.length },
             content: parseTypstInlines(
-              innerHeading[2].trim().replace(/\s*<[\p{L}_][\p{L}\p{N}_-]*>$/u, ''),
+              innerHeading[2]!.trim().replace(/\s*<[\p{L}_][\p{L}\p{N}_-]*>$/u, ''),
             ),
           }
         : paragraphNode(unwrapped.text);
@@ -291,14 +293,14 @@ export function parseTypstDocument(source: string): { doc: TiptapNode; unsupport
     const table = /^#table\(columns:\s*(\d+),\s*(.*)\)\s*$/.exec(line.trim());
     if (table) {
       const columns = Number(table[1]);
-      const cells = [...table[2].matchAll(/\[([^\]]*)\]/g)].map((m) => m[1]);
+      const cells = [...table[2]!.matchAll(/\[([^\]]*)\]/g)].map((m) => m[1]);
       const rows: TiptapNode[] = [];
       for (let r = 0; r < cells.length; r += columns) {
         const rowCells = cells.slice(r, r + columns).map((cell, index) => {
-          const header = /^\*(.*)\*$/.exec(cell.trim());
+          const header = /^\*(.*)\*$/.exec(cell!.trim());
           return {
             type: r === 0 && header ? 'tableHeader' : 'tableCell',
-            content: [paragraphNode(header ? header[1] : cell)],
+            content: [paragraphNode(header?.[1] ?? cell ?? '')],
             ...(index === -1 ? {} : {}),
           } as TiptapNode;
         });
@@ -311,8 +313,8 @@ export function parseTypstDocument(source: string): { doc: TiptapNode; unsupport
     // Lists, nested by two-space indent levels.
     if (/^\s*[-+]\s+/.test(line)) {
       const listLines: string[] = [];
-      while (i < lines.length && /^\s*[-+]\s+/.test(lines[i])) {
-        listLines.push(lines[i]);
+      while (i < lines.length && /^\s*[-+]\s+/.test(lines[i] ?? '')) {
+        listLines.push(lines[i] ?? '');
         i += 1;
       }
       const node = listNodeFromLines(listLines);
@@ -324,10 +326,10 @@ export function parseTypstDocument(source: string): { doc: TiptapNode; unsupport
     i += 1;
     while (
       i < lines.length &&
-      !isBlank(lines[i]) &&
-      !/^(={1,6}\s|```|\s*[-+]\s|#)/.test(lines[i])
+      !isBlank(lines[i] ?? '') &&
+      !/^(={1,6}\s|```|\s*[-+]\s|#)/.test(lines[i] ?? '')
     ) {
-      para.push(lines[i].trim());
+      para.push(lines[i]!.trim());
       i += 1;
     }
     const text = para.join(' ');

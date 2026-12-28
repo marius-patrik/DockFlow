@@ -59,7 +59,7 @@ export function parseTestDeclarations(matches: readonly TestDeclarationMatch[]):
   for (const match of sorted) {
     const decl = DECL_RE.exec(match.preview);
     if (!decl) continue;
-    const [, keyword, , modifier, , label] = decl;
+    const [, keyword, , modifier, , label = ''] = decl;
     let file = files.get(match.path);
     if (!file) {
       file = {
@@ -232,25 +232,28 @@ export function assertionDiff(expected: string, actual: string): DiffRow[] {
   );
   for (let i = a.length - 1; i >= 0; i -= 1)
     for (let j = b.length - 1; j >= 0; j -= 1)
-      lcs[i][j] = a[i] === b[j] ? lcs[i + 1][j + 1] + 1 : Math.max(lcs[i + 1][j], lcs[i][j + 1]);
+      lcs[i]![j] =
+        a[i] === b[j]
+          ? ((lcs[i + 1] ?? [])[j + 1] ?? 0) + 1
+          : Math.max((lcs[i + 1] ?? [])[j] ?? 0, (lcs[i] ?? [])[j + 1] ?? 0);
   const rows: DiffRow[] = [];
   let i = 0;
   let j = 0;
   while (i < a.length && j < b.length) {
     if (a[i] === b[j]) {
-      rows.push({ kind: 'same', text: a[i] });
+      rows.push({ kind: 'same', text: a[i] ?? '' });
       i += 1;
       j += 1;
-    } else if (lcs[i + 1][j] >= lcs[i][j + 1]) {
-      rows.push({ kind: 'expected', text: a[i] });
+    } else if (((lcs[i + 1] ?? [])[j] ?? 0) >= ((lcs[i] ?? [])[j + 1] ?? 0)) {
+      rows.push({ kind: 'expected', text: a[i] ?? '' });
       i += 1;
     } else {
-      rows.push({ kind: 'actual', text: b[j] });
+      rows.push({ kind: 'actual', text: b[j] ?? '' });
       j += 1;
     }
   }
-  for (; i < a.length; i += 1) rows.push({ kind: 'expected', text: a[i] });
-  for (; j < b.length; j += 1) rows.push({ kind: 'actual', text: b[j] });
+  for (; i < a.length; i += 1) rows.push({ kind: 'expected', text: a[i] ?? '' });
+  for (; j < b.length; j += 1) rows.push({ kind: 'actual', text: b[j] ?? '' });
   return rows;
 }
 

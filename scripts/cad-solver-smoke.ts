@@ -21,7 +21,7 @@ const near = (a: number, b: number, tolerance = 1e-6) => Math.abs(a - b) < toler
 
 // Fully constrained rectangle; width dimension 50 -> 80 drives geometry.
 const design = defaultCadDesign();
-const sketch = design.features[0];
+const sketch = design.features[0]!;
 if (sketch.kind !== 'sketch') throw new Error('default design sketch missing');
 const widened = (sketch.constraints ?? []).map((c) =>
   c.id === 'c9' && 'value' in c ? { ...c, value: 80 } : c,
@@ -32,7 +32,7 @@ check(
   'rectangle fully constrained',
   rectangle.status === 'fully-constrained' && rectangle.dof === 0,
 );
-const bottom = rectangle.entities[0];
+const bottom = rectangle.entities[0]!;
 check(
   'driving dimension moves geometry',
   bottom.type === 'line' && near(bottom.x1, -25) && near(bottom.x2, 55),
@@ -96,7 +96,7 @@ check(
   vocabulary.solved,
   `(${vocabulary.residualNorm})`,
 );
-const tangentLine = vocabulary.entities[1];
+const tangentLine = vocabulary.entities[1]!;
 check(
   'tangent line rests on circle',
   tangentLine.type === 'line' && near(Math.abs(tangentLine.y1), 10, 1e-5),
@@ -145,7 +145,7 @@ check(
   chained.solved,
   `(${chained.residualNorm})`,
 );
-const chainEnd = chained.entities[1];
+const chainEnd = chained.entities[1]!;
 check(
   'distanceX/Y dimensions land',
   chainEnd.type === 'line' && near(chainEnd.x2, 30, 1e-5) && near(chainEnd.y2, 0, 1e-5),
@@ -180,7 +180,7 @@ const dragged = solveSketch(
   [{ id: 'h', kind: 'horizontal', entity: 0 }],
   { point: { entity: 0, point: 'end' }, x: 25, y: 8 },
 );
-const draggedLine = dragged.entities[0];
+const draggedLine = dragged.entities[0]!;
 check(
   'drag follows cursor, constraint preserved',
   draggedLine.type === 'line' &&

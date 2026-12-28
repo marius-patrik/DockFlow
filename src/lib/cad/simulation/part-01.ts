@@ -401,7 +401,11 @@ export function elementStress(
     for (let n = 0; n < 8; n++)
       for (let a = 0; a < 3; a++) local[n * 3 + a] = num(displacement, num(nodes, n) * 3 + a);
     // Worst Gauss point wins: centre sampling misses bending peaks.
-    let worst: { stress: number[]; strain: number[]; vonMises: number } | null = null;
+    let worst: {
+      stress: [number, number, number, number, number, number];
+      strain: number[];
+      vonMises: number;
+    } | null = null;
     for (const B of matrices) {
       const strain: number[] = new Array(6).fill(0);
       for (let r = 0; r < 6; r++)
@@ -409,7 +413,7 @@ export function elementStress(
           strain[r] = num(strain, r) + num(B, r * 24 + c) * num(local, c);
       const mech = strain.map((v, i) => v - (i < 3 ? thermalStrain : 0));
       const trace = num(mech, 0) + num(mech, 1) + num(mech, 2);
-      const stress = [
+      const stress: [number, number, number, number, number, number] = [
         lambda * trace + 2 * mu * num(mech, 0),
         lambda * trace + 2 * mu * num(mech, 1),
         lambda * trace + 2 * mu * num(mech, 2),
@@ -424,7 +428,11 @@ export function elementStress(
       );
       if (!worst || vonMises > worst.vonMises) worst = { stress, strain, vonMises };
     }
-    const result = worst as { stress: number[]; strain: number[]; vonMises: number };
+    const result = worst as {
+      stress: [number, number, number, number, number, number];
+      strain: number[];
+      vonMises: number;
+    };
     return { ...result, principal: principalStresses(result.stress) };
   });
 }

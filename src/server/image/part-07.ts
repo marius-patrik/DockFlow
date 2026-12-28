@@ -179,7 +179,7 @@ export const imageProceduresPart07 = {
       return {
         recent: homeRecent(
           docs,
-          Number(state.preferences.workspace.recentFileListCount),
+          Number(state.preferences.workspace?.recentFileListCount ?? 20),
           input.query ?? '',
         ),
         tutorials: HOME_TUTORIALS,

@@ -171,10 +171,10 @@ export function useSlidePanel(core: ReturnType<typeof useSlidePanelCore>) {
           presentAdvance(1);
         } else if (action === 'previous') presentAdvance(-1);
         else if (action === 'first') {
-          setSlideIndex(visibleIndexes[0]);
+          setSlideIndex(visibleIndexes[0] ?? slideIndex);
           setPresentStep(0);
         } else if (action === 'last') {
-          setSlideIndex(visibleIndexes[visibleIndexes.length - 1]);
+          setSlideIndex(visibleIndexes[visibleIndexes.length - 1] ?? slideIndex);
           setPresentStep(99);
         } else if (action === 'black') setBlankScreen(blankScreen === 'black' ? null : 'black');
         else if (action === 'white') setBlankScreen(blankScreen === 'white' ? null : 'white');

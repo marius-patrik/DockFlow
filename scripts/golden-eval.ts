@@ -68,7 +68,7 @@ export function parseGoldenTasks(markdown: string): GoldenTask[] {
     const match = line.match(/^(\d+)\.\s+\*\*(.+?)\*\*/);
     if (!match) continue;
     // Tags may sit on continuation lines; scan until the next task.
-    tasks.push({ id: Number(match[1]), title: match[2], mustNot: false, mustAsk: false });
+    tasks.push({ id: Number(match[1]), title: match[2]!, mustNot: false, mustAsk: false });
   }
   // Second pass: tag lines belong to the most recent task.
   let current: GoldenTask | null = null;
@@ -185,7 +185,7 @@ export function parseLastRun(runsMarkdown: string): { total: number } | null {
   const matches = [...runsMarkdown.matchAll(/<!-- golden-eval (\{.*?\}) -->/g)];
   if (!matches.length) return null;
   try {
-    const parsed = JSON.parse(matches[matches.length - 1][1]);
+    const parsed = JSON.parse(matches[matches.length - 1]![1]!);
     return typeof parsed.total === 'number' ? { total: parsed.total } : null;
   } catch {
     return null;

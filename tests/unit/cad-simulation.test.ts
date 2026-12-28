@@ -19,7 +19,7 @@ const v = [
   [100, 10, 10],
   [0, 10, 10],
 ];
-const quads = [
+const quads: [number, number, number, number][] = [
   [0, 1, 2, 3],
   [4, 7, 6, 5],
   [0, 4, 5, 1],

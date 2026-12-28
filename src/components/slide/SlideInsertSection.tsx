@@ -398,6 +398,7 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
           onChange={(e) => setStockQuery(e.target.value)}
         />
         <select
+          aria-label={t('a11y.stockCategory')}
           className={inputClass}
           value={stockCategory}
           onChange={(e) => setStockCategory(e.target.value)}
@@ -526,6 +527,7 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
               <div key={`${image.caption}-${i}`} className="flex items-center gap-1">
                 <img src={image.dataUrl} alt="" className="h-8 w-10 rounded border object-cover" />
                 <input
+                  aria-label="Image caption"
                   className={inputClass}
                   value={image.caption}
                   onChange={(e) =>
@@ -542,7 +544,11 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
                       setAlbumImages((all) => {
                         if (i === 0) return all;
                         const next = [...all];
-                        [next[i - 1], next[i]] = [next[i], next[i - 1]];
+                        const currentItem = next[i];
+                        const previousItem = next[i - 1];
+                        if (currentItem === undefined || previousItem === undefined) return all;
+                        next[i - 1] = currentItem;
+                        next[i] = previousItem;
                         return next;
                       })
                     }
@@ -579,6 +585,7 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <select
+              aria-label="Images per slide"
               className={inputClass}
               value={albumPerSlide}
               onChange={(e) => setAlbumPerSlide(Number(e.target.value) as 1 | 2 | 4)}
@@ -588,6 +595,7 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
               <option value={4}>4 per slide</option>
             </select>
             <select
+              aria-label="Album frame"
               className={inputClass}
               value={albumFrame}
               onChange={(e) => setAlbumFrame(e.target.value as typeof albumFrame)}

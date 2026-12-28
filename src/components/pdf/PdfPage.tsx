@@ -1,5 +1,6 @@
 import { MessageSquareIcon } from 'lucide-animated';
 import { memo, type ReactNode, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { highlightColorCss, type PdfAnnotation, type PdfRect, rotateRect } from '@/lib/pdf';
 import { type PDFDocumentProxy, TextLayer } from '@/lib/pdf-engine';
@@ -63,6 +64,7 @@ export const PdfPage = memo(function PdfPage({
   registerElement,
   overlay,
 }: PdfPageProps) {
+  const { t } = useTranslation();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const textRef = useRef<HTMLDivElement | null>(null);
@@ -155,6 +157,8 @@ export const PdfPage = memo(function PdfPage({
         registerElement(pageNumber, element);
       }}
       data-pdf-page={pageNumber}
+      role="document"
+      aria-label={t('a11y.pdfPage', { page: pageNumber })}
       className={`dockflow-pdf-page relative shrink-0 bg-white shadow-md ring-1 ring-black/10 ${
         invert ? 'dockflow-pdf-invert' : ''
       } ${notePlacement ? 'cursor-crosshair' : ''}`}
@@ -174,7 +178,8 @@ export const PdfPage = memo(function PdfPage({
         });
       }}
     >
-      <canvas ref={canvasRef} className="absolute inset-0" />
+      {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: canvas is not focusable; the text layer is the accessible alternative */}
+      <canvas ref={canvasRef} className="absolute inset-0" aria-hidden="true" />
       {!rendered ? (
         <div className="absolute inset-0 grid place-items-center text-xs text-muted-foreground">
           {pageNumber}

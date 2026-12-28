@@ -1,3 +1,4 @@
+import { allArtboardsBounds } from '@/lib/illustrator/artboard-view';
 import { hoverAnchor, selectionOverlay } from '@/lib/illustrator/direct-selection';
 import { gradientAnnotator } from '@/lib/illustrator/gradients';
 import { livePaintHit } from '@/lib/illustrator/live-paint';
@@ -9,7 +10,6 @@ import {
   vectorGuideColor,
   vectorGuideDash,
 } from '@/lib/illustrator/preferences';
-import { allArtboardsBounds } from '@/lib/illustrator/structure';
 import { gridLines } from '@/lib/illustrator/view-system';
 import type { IllustratorCtx } from './illustrator-toolbar';
 
@@ -280,11 +280,13 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
           {drawingOptions.rubberBand && hoverPoint && (
             <line
               x1={
-                penSession.anchors[penSession.anchors.length - 1].point.x * view.scale +
+                (penSession.anchors[penSession.anchors.length - 1]?.point.x ?? hoverPoint.x) *
+                  view.scale +
                 view.offsetX
               }
               y1={
-                penSession.anchors[penSession.anchors.length - 1].point.y * view.scale +
+                (penSession.anchors[penSession.anchors.length - 1]?.point.y ?? hoverPoint.y) *
+                  view.scale +
                 view.offsetY
               }
               x2={hoverPoint.x * view.scale + view.offsetX}

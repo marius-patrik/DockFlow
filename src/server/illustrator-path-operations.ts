@@ -147,7 +147,7 @@ export const illustratorPathOperationsProcedures = {
           });
         }
         const rings = await computeCompoundRings(selected, input.op, input.options);
-        const front = selected[selected.length - 1];
+        const front = selected[selected.length - 1]!;
         const group: VectorNode = {
           kind: 'group',
           id: newId('group'),

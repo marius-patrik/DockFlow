@@ -95,7 +95,7 @@ export const browserRouter = t.router({
             })
             .where(eq(browserHistory.id, existing.id))
             .returning();
-          return historyRow(updated);
+          return historyRow(updated!);
         }
         const [created] = await db
           .insert(browserHistory)
@@ -124,7 +124,7 @@ export const browserRouter = t.router({
               ),
             );
         }
-        return historyRow(created);
+        return historyRow(created!);
       }),
     remove: protectedProcedure
       .input(z.object({ id: z.number().int() }))
@@ -176,7 +176,7 @@ export const browserRouter = t.router({
           .insert(browserBookmarks)
           .values({ userId, ...input, faviconUrl: input.faviconUrl ?? null })
           .returning();
-        return bookmarkRow(created);
+        return bookmarkRow(created!);
       }),
     update: protectedProcedure
       .input(

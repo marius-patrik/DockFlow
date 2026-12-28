@@ -1,5 +1,5 @@
 import { colorToRgba01, paintBaseColor, rgba01ToHex } from './appearance';
-import { type EffectBounds, subpathsBounds, warpPoint } from './effects';
+import { type EffectBounds, subpathsBounds } from './effects';
 import {
   type Appearance,
   type BlendSpec,
@@ -22,6 +22,7 @@ import {
   rotateMatrix,
   translateMatrix,
 } from './path-ops';
+import { warpPoint } from './warp-effect';
 
 /**
  * Live containers (parity §14): Envelope Distort, Blend and Repeat.
@@ -112,6 +113,7 @@ export function makeEnvelope(
   if (spec.mode === 'top-object') {
     if (selected.length < 2) return doc;
     const top = selected[selected.length - 1];
+    if (!top) return doc;
     contents = selected.slice(0, -1);
     envelope = { ...spec, topSubpaths: nodeSubpaths(top) };
   }
@@ -166,7 +168,7 @@ function meshPoint(spec: EnvelopeSpec, u: number, v: number): Vec {
   const row = Math.min(Math.floor(rowFloat), spec.rows - 1);
   const tu = Math.min(colFloat - col, 1);
   const tv = Math.min(rowFloat - row, 1);
-  const at = (r: number, c: number) => grid[r * (spec.columns + 1) + c];
+  const at = (r: number, c: number) => grid[r * (spec.columns + 1) + c] ?? { x: 0, y: 0 };
   const lerp = (a: Vec, b: Vec, t: number): Vec => ({
     x: a.x + (b.x - a.x) * t,
     y: a.y + (b.y - a.y) * t,
@@ -190,14 +192,15 @@ function topObjectPoint(spec: EnvelopeSpec, bounds: EffectBounds, u: number, v: 
     for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
       const a = poly[i];
       const b = poly[j];
+      if (a === undefined || b === undefined) continue;
       if (a.y > scanY !== b.y > scanY)
         crossings.push(((b.x - a.x) * (scanY - a.y)) / (b.y - a.y) + a.x);
     }
   }
   crossings.sort((a, b) => a - b);
   if (crossings.length >= 2) {
-    const left = crossings[0];
-    const right = crossings[crossings.length - 1];
+    const left = crossings[0] ?? bounds.x;
+    const right = crossings[crossings.length - 1] ?? bounds.x + bounds.width;
     return { x: left + u * (right - left), y };
   }
   return { x: bounds.x + u * bounds.width, y };
@@ -313,15 +316,17 @@ function resamplePolygon(points: Vec[], count: number, closed: boolean): Vec[] {
   for (let i = 0; i < totalSegments; i++) {
     const a = points[i];
     const b = points[(i + 1) % points.length];
+    if (a === undefined || b === undefined) continue;
     const length = Math.hypot(b.x - a.x, b.y - a.y);
     segments.push({ a, b, length });
     total += length;
   }
-  if (total === 0) return Array.from({ length: count }, () => points[0]);
+  if (total === 0) return Array.from({ length: count }, () => points[0] ?? { x: 0, y: 0 });
   const result: Vec[] = [];
   for (let i = 0; i < count; i++) {
     let target = (i / (closed ? count : count - 1)) * total;
     let point = points[points.length - 1];
+    if (point === undefined) continue;
     for (const segment of segments) {
       if (target <= segment.length) {
         const t = segment.length === 0 ? 0 : target / segment.length;
@@ -401,8 +406,8 @@ export function blendIntermediate(
       closed,
       anchors: aPoints.map((point, index) => ({
         point: {
-          x: point.x + (bPoints[index].x - point.x) * t,
-          y: point.y + (bPoints[index].y - point.y) * t,
+          x: point.x + ((bPoints[index]?.x ?? point.x) - point.x) * t,
+          y: point.y + ((bPoints[index]?.y ?? point.y) - point.y) * t,
         },
       })),
     });
@@ -435,9 +440,9 @@ export function spinePointAt(
   const points = spine.length > 1 ? (spec.reverseSpine ? [...spine].reverse() : spine) : [a, b];
   const sampled = resamplePolygon(points, 101, false);
   const index = Math.min(100, Math.max(0, Math.round(t * 100)));
-  const point = sampled[index];
-  const next = sampled[Math.min(100, index + 1)];
-  const prev = sampled[Math.max(0, index - 1)];
+  const point = sampled[index] ?? a;
+  const next = sampled[Math.min(100, index + 1)] ?? point;
+  const prev = sampled[Math.max(0, index - 1)] ?? point;
   return { point, angle: Math.atan2(next.y - prev.y, next.x - prev.x) };
 }
 

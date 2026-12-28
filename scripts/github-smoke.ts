@@ -199,7 +199,7 @@ check(
         'githubCreateRepo',
         'githubUpdateTopics',
         'githubRateLimit',
-      ].every((n) => src.includes(n)) && trpc.includes('...githubSocialProcedures'),
+      ].every((n) => src!.includes(n)) && trpc!.includes('...githubSocialProcedures'),
   ),
 );
 
@@ -221,7 +221,7 @@ check(
         'githubTags',
         'githubCreateTag',
         'githubDeleteTag',
-      ].every((n) => src.includes(n)) && trpc.includes('...githubRefsProcedures'),
+      ].every((n) => src!.includes(n)) && trpc!.includes('...githubRefsProcedures'),
   ),
 );
 
@@ -256,7 +256,7 @@ check(
         'githubUpdatePullRequest',
         'githubSetPullDraft',
         'githubSetPullHeadBranch',
-      ].every((n) => src.includes(n)) && trpc.includes('...githubThreadsProcedures')
+      ].every((n) => src.includes(n)) && trpc!.includes('...githubThreadsProcedures')
     );
   }),
 );
@@ -288,7 +288,7 @@ check(
         'githubInteractionLimits',
         'githubTransferRepo',
         'githubDeleteRepo',
-      ].every((n) => admin.includes(n)) &&
+      ].every((n) => admin!.includes(n)) &&
       [
         'githubActionsPermissions',
         'githubActionsSecrets',
@@ -297,9 +297,9 @@ check(
         'githubEnvironments',
         'githubUpsertEnvironment',
         'githubReviewPendingDeployments',
-      ].every((n) => actions.includes(n)) &&
-      trpc.includes('...githubAdminProcedures') &&
-      trpc.includes('...githubAdminActionsProcedures'),
+      ].every((n) => actions!.includes(n)) &&
+      trpc!.includes('...githubAdminProcedures') &&
+      trpc!.includes('...githubAdminActionsProcedures'),
   ),
 );
 {
@@ -341,9 +341,9 @@ check(
         'githubDeleteFile',
         'githubRenameFile',
         'githubRepoArchive',
-      ].every((name) => code.includes(name)) &&
-      trpc.includes('...githubCodeProcedures') &&
-      ui.includes('GitHubCodeEditor'),
+      ].every((name) => code!.includes(name)) &&
+      trpc!.includes('...githubCodeProcedures') &&
+      ui!.includes('GitHubCodeEditor'),
   ),
 );
 
@@ -362,11 +362,11 @@ check(
         'githubMarkNotificationDone',
         'githubDeleteNotificationSubscription',
         'githubSetRepoSubscription',
-      ].every((name) => server.includes(name)) &&
-      trpc.includes('...githubSearchNotificationsProcedures') &&
-      ui.includes('GlobalSearch') &&
-      ui.includes('RepoWatchSettings') &&
-      pinned.includes('githubUnreadCount'),
+      ].every((name) => server!.includes(name)) &&
+      trpc!.includes('...githubSearchNotificationsProcedures') &&
+      ui!.includes('GlobalSearch') &&
+      ui!.includes('RepoWatchSettings') &&
+      pinned!.includes('githubUnreadCount'),
   ),
 );
 check(
@@ -391,9 +391,9 @@ check(
         'githubBlockedUsers',
         'githubSponsors',
         'githubSocialAccounts',
-      ].every((name) => server.includes(name)) &&
-      trpc.includes('...githubAccountProcedures') &&
-      ui.includes('AccountSettings'),
+      ].every((name) => server!.includes(name)) &&
+      trpc!.includes('...githubAccountProcedures') &&
+      ui!.includes('AccountSettings'),
   ),
 );
 check(
@@ -429,10 +429,10 @@ check(
         'githubLinkProjectRepository',
         'githubDeleteProjectWorkflow',
         'githubCreateProjectStatusUpdate',
-      ].every((name) => server.includes(name)) &&
-      trpc.includes('...githubProjectsProcedures') &&
-      ui.includes('ProjectDetail') &&
-      list.includes('ProjectList'),
+      ].every((name) => server!.includes(name)) &&
+      trpc!.includes('...githubProjectsProcedures') &&
+      ui!.includes('ProjectDetail') &&
+      list!.includes('ProjectList'),
   ),
 );
 check(
@@ -471,11 +471,11 @@ check(
         'githubUpdateCodeqlSetup',
         'githubBypassRequests',
         'githubReviewBypassRequest',
-      ].every((name) => server.includes(name)) &&
-      trpc.includes('...githubSecurityProcedures') &&
-      ui.includes('SecurityTab') &&
-      sections.includes('AdvisoriesSection') &&
-      dependencies.includes('BypassRequestsSection'),
+      ].every((name) => server!.includes(name)) &&
+      trpc!.includes('...githubSecurityProcedures') &&
+      ui!.includes('SecurityTab') &&
+      sections!.includes('AdvisoriesSection') &&
+      dependencies!.includes('BypassRequestsSection'),
   ),
 );
 
@@ -498,12 +498,12 @@ check(
         'githubDeletePackageVersion',
         'githubRestorePackage',
         'githubRestorePackageVersion',
-      ].every((name) => server.includes(name)) &&
-      trpc.includes('...githubInsightsProcedures') &&
-      insights.includes('InsightsTab') &&
-      packages.includes('PackagesTab') &&
-      detail.includes("'insights'") &&
-      detail.includes("'packages'"),
+      ].every((name) => server!.includes(name)) &&
+      trpc!.includes('...githubInsightsProcedures') &&
+      insights!.includes('InsightsTab') &&
+      packages!.includes('PackagesTab') &&
+      detail!.includes("'insights'") &&
+      detail!.includes("'packages'"),
   ),
 );
 check(
@@ -528,14 +528,14 @@ check(
     '../src/lib/github-thread-discovery.ts',
   ]).then(
     ([server, trpc, ui, detail, lib]) =>
-      ['githubThreadSearch', 'githubTemplates'].every((name) => server.includes(name)) &&
-      trpc.includes('...githubThreadDiscoveryProcedures') &&
-      ui.includes('ThreadFilterBar') &&
-      ui.includes('TemplateFormFields') &&
-      detail.includes('githubThreadSearch') &&
-      detail.includes('githubTemplates') &&
-      lib.includes('buildThreadSearchQuery') &&
-      lib.includes('parseIssueForm'),
+      ['githubThreadSearch', 'githubTemplates'].every((name) => server!.includes(name)) &&
+      trpc!.includes('...githubThreadDiscoveryProcedures') &&
+      ui!.includes('ThreadFilterBar') &&
+      ui!.includes('TemplateFormFields') &&
+      detail!.includes('githubThreadSearch') &&
+      detail!.includes('githubTemplates') &&
+      lib!.includes('buildThreadSearchQuery') &&
+      lib!.includes('parseIssueForm'),
   ),
 );
 
@@ -556,14 +556,14 @@ check(
         'githubSetPullRequestMergeQueue',
         'githubCheckDetail',
         'githubRerunCheck',
-      ].every((name) => server.includes(name)) &&
-      trpc.includes('...githubPrReadinessProcedures') &&
-      ui.includes('MergeReadiness') &&
-      ui.includes('CheckRow') &&
-      detail.includes('MergeReadiness') &&
-      detail.includes('CheckRow') &&
-      lib.includes('parseCodeowners') &&
-      lib.includes('mergeGuidance'),
+      ].every((name) => server!.includes(name)) &&
+      trpc!.includes('...githubPrReadinessProcedures') &&
+      ui!.includes('MergeReadiness') &&
+      ui!.includes('CheckRow') &&
+      detail!.includes('MergeReadiness') &&
+      detail!.includes('CheckRow') &&
+      lib!.includes('parseCodeowners') &&
+      lib!.includes('mergeGuidance'),
   ),
 );
 
@@ -587,13 +587,13 @@ check(
         'githubTransferIssue',
         'githubCreateLinkedBranch',
         'githubConvertIssueToDiscussion',
-      ].every((name) => server.includes(name)) &&
-      trpc.includes('...githubIssueRelationsProcedures') &&
-      ui.includes('IssueRelations') &&
-      detail.includes('IssueRelations') &&
-      shared.includes('Saved replies') &&
-      lib.includes('parseIssueReference') &&
-      lib.includes('normaliseLinkedPullRequests'),
+      ].every((name) => server!.includes(name)) &&
+      trpc!.includes('...githubIssueRelationsProcedures') &&
+      ui!.includes('IssueRelations') &&
+      detail!.includes('IssueRelations') &&
+      shared!.includes('Saved replies') &&
+      lib!.includes('parseIssueReference') &&
+      lib!.includes('normaliseLinkedPullRequests'),
   ),
 );
 
@@ -607,18 +607,18 @@ check(
     '../src/panels/GitHubPanel.tsx',
   ]).then(
     ([lib, browser, producers, detail, panel]) =>
-      lib.includes('pushRouteHistory') &&
-      lib.includes('extractGitHubRouteFromText') &&
-      lib.includes('parsePersistedRoute') &&
-      browser.includes('github.back') &&
-      browser.includes('github.new-issue') &&
-      browser.includes('interceptPaste') &&
-      browser.includes('repos.clone') &&
-      browser.includes('persistedRouteKey') &&
-      producers.includes('renderGitHubThreadContext') &&
-      producers.includes('githubPullRequest.query') &&
-      detail.includes('dockflow:github-create') &&
-      panel.includes('extractGitHubRouteFromText'),
+      lib!.includes('pushRouteHistory') &&
+      lib!.includes('extractGitHubRouteFromText') &&
+      lib!.includes('parsePersistedRoute') &&
+      browser!.includes('github.back') &&
+      browser!.includes('github.new-issue') &&
+      browser!.includes('interceptPaste') &&
+      browser!.includes('repos.clone') &&
+      browser!.includes('persistedRouteKey') &&
+      producers!.includes('renderGitHubThreadContext') &&
+      producers!.includes('githubPullRequest.query') &&
+      detail!.includes('dockflow:github-create') &&
+      panel!.includes('extractGitHubRouteFromText'),
   ),
 );
 
@@ -632,19 +632,19 @@ check(
     '../src/lib/github-route.ts',
   ]).then(
     ([lib, server, code, home, route]) =>
-      lib.includes('parseGeoJson') &&
-      lib.includes('parseStl') &&
-      lib.includes('extractSymbols') &&
-      lib.includes('findHighlightLine') &&
-      server.includes('githubUpdateRepoAbout') &&
-      server.includes('githubFilePreviewBytes') &&
-      server.includes('getAllEnvironments') &&
-      code.includes('GeoJsonPreviewView') &&
-      code.includes('StlPreviewView') &&
-      code.includes('revealLine={targetLine}') &&
-      home.includes('AboutEditorDialog') &&
-      home.includes('repository.homePage.environments') &&
-      route.includes('highlight?: string'),
+      lib!.includes('parseGeoJson') &&
+      lib!.includes('parseStl') &&
+      lib!.includes('extractSymbols') &&
+      lib!.includes('findHighlightLine') &&
+      server!.includes('githubUpdateRepoAbout') &&
+      server!.includes('githubFilePreviewBytes') &&
+      server!.includes('getAllEnvironments') &&
+      code!.includes('GeoJsonPreviewView') &&
+      code!.includes('StlPreviewView') &&
+      code!.includes('revealLine={targetLine}') &&
+      home!.includes('AboutEditorDialog') &&
+      home!.includes('repository.homePage.environments') &&
+      route!.includes('highlight?: string'),
   ),
 );
 
@@ -659,20 +659,20 @@ check(
     '../src/components/github/releases.tsx',
   ]).then(
     ([lib, server, trpc, ui, actions, releases]) =>
-      lib.includes('STARTER_WORKFLOWS') &&
-      lib.includes('aggregateActionsUsage') &&
-      lib.includes('validateWorkflowYaml') &&
-      server.includes('githubWorkflowFile') &&
-      server.includes('githubSaveWorkflowFile') &&
-      server.includes('githubStarterWorkflows') &&
-      server.includes('githubActionsUsage') &&
-      trpc.includes('...githubActionsExtraProcedures') &&
-      ui.includes('WorkflowFileDialog') &&
-      ui.includes('StarterWorkflows') &&
-      ui.includes('ActionsUsage') &&
-      actions.includes('repository.actions.viewEdit') &&
-      releases.includes('ReleaseCompare') &&
-      releases.includes('defaultCompareTag'),
+      lib!.includes('STARTER_WORKFLOWS') &&
+      lib!.includes('aggregateActionsUsage') &&
+      lib!.includes('validateWorkflowYaml') &&
+      server!.includes('githubWorkflowFile') &&
+      server!.includes('githubSaveWorkflowFile') &&
+      server!.includes('githubStarterWorkflows') &&
+      server!.includes('githubActionsUsage') &&
+      trpc!.includes('...githubActionsExtraProcedures') &&
+      ui!.includes('WorkflowFileDialog') &&
+      ui!.includes('StarterWorkflows') &&
+      ui!.includes('ActionsUsage') &&
+      actions!.includes('repository.actions.viewEdit') &&
+      releases!.includes('ReleaseCompare') &&
+      releases!.includes('defaultCompareTag'),
   ),
 );
 
@@ -687,20 +687,20 @@ check(
     '../src/components/github/thread-meta.tsx',
   ]).then(
     ([lib, server, trpc, ui, detail, meta]) =>
-      lib.includes('splitRows') &&
-      lib.includes('filterWhitespaceOnly') &&
-      lib.includes('buildDiffTree') &&
-      server.includes('githubPrViewedFiles') &&
-      server.includes('markFileAsViewed') &&
-      server.includes('githubSuggestedActors') &&
-      server.includes('addAssigneesToAssignable') &&
-      server.includes('githubPrProjects') &&
-      trpc.includes('...githubPrFilesProcedures') &&
-      ui.includes('repository.prFiles.ignoreWhitespace') &&
-      ui.includes('repository.prFiles.markViewed') &&
-      detail.includes('<PrFiles') &&
-      meta.includes('repository.thread.assignCopilot') &&
-      meta.includes('repository.thread.addToProject'),
+      lib!.includes('splitRows') &&
+      lib!.includes('filterWhitespaceOnly') &&
+      lib!.includes('buildDiffTree') &&
+      server!.includes('githubPrViewedFiles') &&
+      server!.includes('markFileAsViewed') &&
+      server!.includes('githubSuggestedActors') &&
+      server!.includes('addAssigneesToAssignable') &&
+      server!.includes('githubPrProjects') &&
+      trpc!.includes('...githubPrFilesProcedures') &&
+      ui!.includes('repository.prFiles.ignoreWhitespace') &&
+      ui!.includes('repository.prFiles.markViewed') &&
+      detail!.includes('<PrFiles') &&
+      meta!.includes('repository.thread.assignCopilot') &&
+      meta!.includes('repository.thread.addToProject'),
   ),
 );
 
@@ -714,16 +714,16 @@ check(
     '../src/components/github/orgs.tsx',
   ]).then(
     ([lib, server, trpc, ui, orgs]) =>
-      lib.includes('ORG_PRIVILEGE_FIELDS') &&
-      lib.includes('summariseSamlState') &&
-      server.includes('githubOrgSettings') &&
-      server.includes('githubOrgAuditLog') &&
-      server.includes('samlIdentityProvider') &&
-      trpc.includes('...githubOrgSettingsProcedures') &&
-      ui.includes('repository.orgsPage.privilegesTitle') &&
-      ui.includes('repository.orgsPage.auditTitle') &&
-      ui.includes('repository.orgsPage.samlTitle') &&
-      orgs.includes('<OrgSettings'),
+      lib!.includes('ORG_PRIVILEGE_FIELDS') &&
+      lib!.includes('summariseSamlState') &&
+      server!.includes('githubOrgSettings') &&
+      server!.includes('githubOrgAuditLog') &&
+      server!.includes('samlIdentityProvider') &&
+      trpc!.includes('...githubOrgSettingsProcedures') &&
+      ui!.includes('repository.orgsPage.privilegesTitle') &&
+      ui!.includes('repository.orgsPage.auditTitle') &&
+      ui!.includes('repository.orgsPage.samlTitle') &&
+      orgs!.includes('<OrgSettings'),
   ),
 );
 
@@ -741,16 +741,16 @@ check(
     '../src/lib/github-route.ts',
   ]).then(
     ([lib, server, wikiRead, wikiWrite, wikiGit, trpc, ui, detail, route]) =>
-      lib.includes('rewriteWikiLinks') &&
-      lib.includes('parseWikiHistory') &&
-      (wikiRead + wikiWrite).includes('githubWikiSavePage') &&
-      server.includes('.wiki.git') &&
-      wikiGit.includes('GIT_ASKPASS') &&
-      trpc.includes('...githubWikiProcedures') &&
-      ui.includes('repository.wiki.newPage') &&
-      ui.includes('repository.history') &&
-      detail.includes('<WikiTab') &&
-      route.includes("wiki: 'wiki'"),
+      lib!.includes('rewriteWikiLinks') &&
+      lib!.includes('parseWikiHistory') &&
+      (wikiRead! + wikiWrite!).includes('githubWikiSavePage') &&
+      server!.includes('.wiki.git') &&
+      wikiGit!.includes('GIT_ASKPASS') &&
+      trpc!.includes('...githubWikiProcedures') &&
+      ui!.includes('repository.wiki.newPage') &&
+      ui!.includes('repository.history') &&
+      detail!.includes('<WikiTab') &&
+      route!.includes("wiki: 'wiki'"),
   ),
 );
 
@@ -765,17 +765,17 @@ check(
     '../src/lib/github-route.ts',
   ]).then(
     ([lib, server, trpc, ui, browser, route]) =>
-      lib.includes('trendingQuery') &&
-      lib.includes('parseImportSource') &&
-      server.includes('githubImportRepository') &&
-      server.includes("'clone', '--mirror'") &&
-      server.includes('githubExplore') &&
-      server.includes('githubPinnedItems') &&
-      trpc.includes('...githubDiscoveryProcedures') &&
-      ui.includes('repository.discovery.beginImport') &&
-      ui.includes('repository.discovery.marketplace') &&
-      browser.includes('<ExploreView') &&
-      route.includes("kind: 'explore'"),
+      lib!.includes('trendingQuery') &&
+      lib!.includes('parseImportSource') &&
+      server!.includes('githubImportRepository') &&
+      server!.includes("'clone', '--mirror'") &&
+      server!.includes('githubExplore') &&
+      server!.includes('githubPinnedItems') &&
+      trpc!.includes('...githubDiscoveryProcedures') &&
+      ui!.includes('repository.discovery.beginImport') &&
+      ui!.includes('repository.discovery.marketplace') &&
+      browser!.includes('<ExploreView') &&
+      route!.includes("kind: 'explore'"),
   ),
 );
 
@@ -789,16 +789,16 @@ check(
     '../src/components/github/repo-detail.tsx',
   ]).then(
     ([lib, server, trpc, ui, detail]) =>
-      lib.includes('cherryPickGuidance') &&
-      lib.includes('branchNameForCommitOp') &&
-      server.includes('githubRevertCommit') &&
-      server.includes('githubCherryPickCommit') &&
-      server.includes("'cherry-pick', '-x'") &&
-      server.includes('GIT_ASKPASS') &&
-      trpc.includes('...githubCommitOpsProcedures') &&
-      ui.includes('repository.refs.revertCreatesPr') &&
-      ui.includes('repository.refs.cherryPickCreatesPr') &&
-      detail.includes('defaultBranch={info.defaultBranch}'),
+      lib!.includes('cherryPickGuidance') &&
+      lib!.includes('branchNameForCommitOp') &&
+      server!.includes('githubRevertCommit') &&
+      server!.includes('githubCherryPickCommit') &&
+      server!.includes("'cherry-pick', '-x'") &&
+      server!.includes('GIT_ASKPASS') &&
+      trpc!.includes('...githubCommitOpsProcedures') &&
+      ui!.includes('repository.refs.revertCreatesPr') &&
+      ui!.includes('repository.refs.cherryPickCreatesPr') &&
+      detail!.includes('defaultBranch={info.defaultBranch}'),
   ),
 );
 
@@ -812,13 +812,13 @@ check(
     '../src/db/github-auth-schema.ts',
   ]).then(
     ([lib, auth, server, ui, schema]) =>
-      lib.includes('normalizeGithubHostname') &&
-      lib.includes('/api/v3') &&
-      auth.includes("'--hostname'") &&
-      auth.includes('getStoredGitHubConnection') &&
-      server.includes('githubApiBaseUrl(hostname)') &&
-      ui.includes('repository.connectDialog.hostnameHint') &&
-      schema.includes("text('hostname')"),
+      lib!.includes('normalizeGithubHostname') &&
+      lib!.includes('/api/v3') &&
+      auth!.includes("'--hostname'") &&
+      auth!.includes('getStoredGitHubConnection') &&
+      server!.includes('githubApiBaseUrl(hostname)') &&
+      ui!.includes('repository.connectDialog.hostnameHint') &&
+      schema!.includes("text('hostname')"),
   ),
 );
 
@@ -832,16 +832,16 @@ check(
     '../src/components/github/account.tsx',
   ]).then(
     ([lib, server, trpc, ui, account]) =>
-      lib.includes('validateCreateCodespace') &&
-      lib.includes('summarizeCopilotSeats') &&
-      server.includes('githubCreateCodespace') &&
-      server.includes('sealGitHubSecret') &&
-      server.includes('githubCopilotSeatAction') &&
-      trpc.includes('...githubCodespacesProcedures') &&
-      ui.includes('repository.codespaces.newCodespace') &&
-      ui.includes('repository.copilot.assignSeats') &&
-      account.includes('<CodespacesSection />') &&
-      account.includes('<CopilotSection />'),
+      lib!.includes('validateCreateCodespace') &&
+      lib!.includes('summarizeCopilotSeats') &&
+      server!.includes('githubCreateCodespace') &&
+      server!.includes('sealGitHubSecret') &&
+      server!.includes('githubCopilotSeatAction') &&
+      trpc!.includes('...githubCodespacesProcedures') &&
+      ui!.includes('repository.codespaces.newCodespace') &&
+      ui!.includes('repository.copilot.assignSeats') &&
+      account!.includes('<CodespacesSection />') &&
+      account!.includes('<CopilotSection />'),
   ),
 );
 
@@ -857,13 +857,13 @@ check(
     '../src/i18n/sk.ts',
   ]).then(
     ([explore, wiki, discussions, gists, en, cs, sk]) =>
-      explore.includes('repository.discovery.beginImport') &&
-      wiki.includes('repository.wiki.newPage') &&
-      discussions.includes('repository.discussion.newDiscussion') &&
-      gists.includes('repository.gist.newGist') &&
-      en.includes('discovery: {') &&
-      cs.includes('discovery: {') &&
-      sk.includes('discovery: {'),
+      explore!.includes('repository.discovery.beginImport') &&
+      wiki!.includes('repository.wiki.newPage') &&
+      discussions!.includes('repository.discussion.newDiscussion') &&
+      gists!.includes('repository.gist.newGist') &&
+      en!.includes('discovery: {') &&
+      cs!.includes('discovery: {') &&
+      sk!.includes('discovery: {'),
   ),
 );
 
@@ -877,13 +877,13 @@ check(
     '../src/i18n/sk.ts',
   ]).then(
     ([detail, meta, en, cs, sk]) =>
-      detail.includes('repository.thread.closeIssue') &&
-      detail.includes('repository.thread.submitPending') &&
-      meta.includes('repository.thread.labels') &&
-      meta.includes('repository.thread.timeline') &&
-      en.includes('thread: {') &&
-      cs.includes('thread: {') &&
-      sk.includes('thread: {'),
+      detail!.includes('repository.thread.closeIssue') &&
+      detail!.includes('repository.thread.submitPending') &&
+      meta!.includes('repository.thread.labels') &&
+      meta!.includes('repository.thread.timeline') &&
+      en!.includes('thread: {') &&
+      cs!.includes('thread: {') &&
+      sk!.includes('thread: {'),
   ),
 );
 
@@ -897,13 +897,13 @@ check(
     '../src/i18n/sk.ts',
   ]).then(
     ([actions, workflowFile, en, cs, sk]) =>
-      actions.includes('repository.actions.runWorkflow') &&
-      actions.includes('actionsStatusLabel') &&
-      workflowFile.includes('repository.actions.createWorkflow') &&
-      workflowFile.includes('repository.actions.billableMinutes') &&
-      en.includes('actions: {') &&
-      cs.includes('actions: {') &&
-      sk.includes('actions: {'),
+      actions!.includes('repository.actions.runWorkflow') &&
+      actions!.includes('actionsStatusLabel') &&
+      workflowFile!.includes('repository.actions.createWorkflow') &&
+      workflowFile!.includes('repository.actions.billableMinutes') &&
+      en!.includes('actions: {') &&
+      cs!.includes('actions: {') &&
+      sk!.includes('actions: {'),
   ),
 );
 
@@ -918,15 +918,15 @@ check(
     '../src/i18n/sk.ts',
   ]).then(
     ([security, sections, dependencies, en, cs, sk]) =>
-      security.includes('repository.security.dismissAlert') &&
-      security.includes('securityStateLabel') &&
-      sections.includes('repository.security.privateReporting') &&
-      sections.includes('repository.security.newDraftAdvisory') &&
-      dependencies.includes('repository.security.dependencyGraph') &&
-      dependencies.includes('repository.security.approveBypass') &&
-      en.includes('security: {') &&
-      cs.includes('security: {') &&
-      sk.includes('security: {'),
+      security!.includes('repository.security.dismissAlert') &&
+      security!.includes('securityStateLabel') &&
+      sections!.includes('repository.security.privateReporting') &&
+      sections!.includes('repository.security.newDraftAdvisory') &&
+      dependencies!.includes('repository.security.dependencyGraph') &&
+      dependencies!.includes('repository.security.approveBypass') &&
+      en!.includes('security: {') &&
+      cs!.includes('security: {') &&
+      sk!.includes('security: {'),
   ),
 );
 
@@ -941,15 +941,15 @@ check(
     '../src/i18n/sk.ts',
   ]).then(
     ([insights, packages, releases, en, cs, sk]) =>
-      insights.includes('repository.insights.commitActivitySummary') &&
-      insights.includes('repository.insights.daySunday') &&
-      packages.includes('repository.packages.deleteConfirm') &&
-      packages.includes('repository.packages.noPackagesRepo') &&
-      releases.includes('repository.releases.compareSummary') &&
-      releases.includes('repository.releases.generateNotes') &&
-      en.includes('insights: {') &&
-      cs.includes('packages: {') &&
-      sk.includes('releases: {'),
+      insights!.includes('repository.insights.commitActivitySummary') &&
+      insights!.includes('repository.insights.daySunday') &&
+      packages!.includes('repository.packages.deleteConfirm') &&
+      packages!.includes('repository.packages.noPackagesRepo') &&
+      releases!.includes('repository.releases.compareSummary') &&
+      releases!.includes('repository.releases.generateNotes') &&
+      en!.includes('insights: {') &&
+      cs!.includes('packages: {') &&
+      sk!.includes('releases: {'),
   ),
 );
 
@@ -963,14 +963,14 @@ check(
     '../src/i18n/sk.ts',
   ]).then(
     ([codespaces, connect, en, cs, sk]) =>
-      codespaces.includes('repository.codespaces.newCodespace') &&
-      codespaces.includes('codespaceStateLabel(t,') &&
-      codespaces.includes('repository.copilot.assignSeats') &&
-      connect.includes('repository.connectDialog.stepCopy') &&
-      connect.includes('repository.connectDialog.disconnectNote') &&
-      en.includes('codespaces: {') &&
-      cs.includes('copilot: {') &&
-      sk.includes('connectDialog: {'),
+      codespaces!.includes('repository.codespaces.newCodespace') &&
+      codespaces!.includes('codespaceStateLabel(t,') &&
+      codespaces!.includes('repository.copilot.assignSeats') &&
+      connect!.includes('repository.connectDialog.stepCopy') &&
+      connect!.includes('repository.connectDialog.disconnectNote') &&
+      en!.includes('codespaces: {') &&
+      cs!.includes('copilot: {') &&
+      sk!.includes('connectDialog: {'),
   ),
 );
 
@@ -985,15 +985,15 @@ check(
     '../src/i18n/sk.ts',
   ]).then(
     ([relations, readiness, prFiles, en, cs, sk]) =>
-      relations.includes('repository.relations.convertNote') &&
-      relations.includes('repository.relations.progress') &&
-      readiness.includes('repository.readiness.requiredApprovalsMet') &&
-      readiness.includes('checkStateLabel(t,') &&
-      prFiles.includes('repository.prFiles.viewedProgress') &&
-      prFiles.includes('prFileStatusLabel(t,') &&
-      en.includes('relations: {') &&
-      cs.includes('readiness: {') &&
-      sk.includes('prFiles: {'),
+      relations!.includes('repository.relations.convertNote') &&
+      relations!.includes('repository.relations.progress') &&
+      readiness!.includes('repository.readiness.requiredApprovalsMet') &&
+      readiness!.includes('checkStateLabel(t,') &&
+      prFiles!.includes('repository.prFiles.viewedProgress') &&
+      prFiles!.includes('prFileStatusLabel(t,') &&
+      en!.includes('relations: {') &&
+      cs!.includes('readiness: {') &&
+      sk!.includes('prFiles: {'),
   ),
 );
 
@@ -1007,14 +1007,14 @@ check(
     '../src/i18n/sk.ts',
   ]).then(
     ([code, refs, en, cs, sk]) =>
-      code.includes('repository.code.deleteDescriptionBranch') &&
-      code.includes('repository.code.symbolAria') &&
-      refs.includes('repository.refs.compareSummary') &&
-      refs.includes('compareStatusLabel(t,') &&
-      refs.includes('prFileStatusLabel(t,') &&
-      en.includes('code: {') &&
-      cs.includes('refs: {') &&
-      sk.includes('refs: {'),
+      code!.includes('repository.code.deleteDescriptionBranch') &&
+      code!.includes('repository.code.symbolAria') &&
+      refs!.includes('repository.refs.compareSummary') &&
+      refs!.includes('compareStatusLabel(t,') &&
+      refs!.includes('prFileStatusLabel(t,') &&
+      en!.includes('code: {') &&
+      cs!.includes('refs: {') &&
+      sk!.includes('refs: {'),
   ),
 );
 
@@ -1028,14 +1028,14 @@ check(
     '../src/i18n/sk.ts',
   ]).then(
     ([searchNotifications, account, en, cs, sk]) =>
-      searchNotifications.includes('repository.globalSearch.savedName') &&
-      searchNotifications.includes('repository.inbox.savedCount') &&
-      searchNotifications.includes('reasonLabel(t,') &&
-      account.includes('repository.accountPage.sponsorsSummary') &&
-      account.includes('repository.accountPage.tokensNote') &&
-      en.includes('globalSearch: {') &&
-      cs.includes('inbox: {') &&
-      sk.includes('accountPage: {'),
+      searchNotifications!.includes('repository.globalSearch.savedName') &&
+      searchNotifications!.includes('repository.inbox.savedCount') &&
+      searchNotifications!.includes('reasonLabel(t,') &&
+      account!.includes('repository.accountPage.sponsorsSummary') &&
+      account!.includes('repository.accountPage.tokensNote') &&
+      en!.includes('globalSearch: {') &&
+      cs!.includes('inbox: {') &&
+      sk!.includes('accountPage: {'),
   ),
 );
 
@@ -1050,14 +1050,14 @@ check(
     '../src/i18n/sk.ts',
   ]).then(
     ([projects, list, items, en, cs, sk]) =>
-      projects.includes('repository.projectsPage.progress') &&
-      projects.includes('projectColumnLabel(t,') &&
-      projects.includes('projectStatusLabel(t,') &&
-      list.includes('repository.projectsPage.createdToast') &&
-      items.includes('projectKindLabel(t,') &&
-      en.includes('projectsPage: {') &&
-      cs.includes('projectsPage: {') &&
-      sk.includes('projectsPage: {'),
+      projects!.includes('repository.projectsPage.progress') &&
+      projects!.includes('projectColumnLabel(t,') &&
+      projects!.includes('projectStatusLabel(t,') &&
+      list!.includes('repository.projectsPage.createdToast') &&
+      items!.includes('projectKindLabel(t,') &&
+      en!.includes('projectsPage: {') &&
+      cs!.includes('projectsPage: {') &&
+      sk!.includes('projectsPage: {'),
   ),
 );
 
@@ -1072,15 +1072,15 @@ check(
     '../src/i18n/sk.ts',
   ]).then(
     ([settings, actions, more, en, cs, sk]) =>
-      settings.includes('repository.settingsPage.saveGeneral') &&
-      settings.includes('permissionLabel(t,') &&
-      actions.includes('repository.settingsPage.secretsDesc') &&
-      actions.includes('visibilityLabel(t,') &&
-      more.includes('repository.settingsPage.dangerTitle') &&
-      more.includes('repository.settingsPage.deleteDialogTitle') &&
-      en.includes('settingsPage: {') &&
-      cs.includes('settingsPage: {') &&
-      sk.includes('settingsPage: {'),
+      settings!.includes('repository.settingsPage.saveGeneral') &&
+      settings!.includes('permissionLabel(t,') &&
+      actions!.includes('repository.settingsPage.secretsDesc') &&
+      actions!.includes('visibilityLabel(t,') &&
+      more!.includes('repository.settingsPage.dangerTitle') &&
+      more!.includes('repository.settingsPage.deleteDialogTitle') &&
+      en!.includes('settingsPage: {') &&
+      cs!.includes('settingsPage: {') &&
+      sk!.includes('settingsPage: {'),
   ),
 );
 
@@ -1094,13 +1094,13 @@ check(
     '../src/i18n/sk.ts',
   ]).then(
     ([orgs, settings, en, cs, sk]) =>
-      orgs.includes('repository.orgsPage.newTeam') &&
-      orgs.includes('repository.orgsPage.removeMemberDesc') &&
-      settings.includes('repository.orgsPage.privilegesTitle') &&
-      settings.includes('repository.orgsPage.samlSummaryConfigured') &&
-      en.includes('orgsPage: {') &&
-      cs.includes('orgsPage: {') &&
-      sk.includes('orgsPage: {'),
+      orgs!.includes('repository.orgsPage.newTeam') &&
+      orgs!.includes('repository.orgsPage.removeMemberDesc') &&
+      settings!.includes('repository.orgsPage.privilegesTitle') &&
+      settings!.includes('repository.orgsPage.samlSummaryConfigured') &&
+      en!.includes('orgsPage: {') &&
+      cs!.includes('orgsPage: {') &&
+      sk!.includes('orgsPage: {'),
   ),
 );
 
@@ -1116,13 +1116,13 @@ check(
     '../src/i18n/sk.ts',
   ]).then(
     ([home, social, detail, filter, en, cs, sk]) =>
-      home.includes('repository.homePage.latestCommit') &&
-      social.includes('repository.socialPage.createRepository') &&
-      detail.includes('repository.detailPage.createIssue') &&
-      filter.includes('repository.filterBar.draftOnly') &&
-      en.includes('homePage: {') &&
-      cs.includes('socialPage: {') &&
-      sk.includes('detailPage: {'),
+      home!.includes('repository.homePage.latestCommit') &&
+      social!.includes('repository.socialPage.createRepository') &&
+      detail!.includes('repository.detailPage.createIssue') &&
+      filter!.includes('repository.filterBar.draftOnly') &&
+      en!.includes('homePage: {') &&
+      cs!.includes('socialPage: {') &&
+      sk!.includes('detailPage: {'),
   ),
 );
 
@@ -1141,10 +1141,10 @@ check(
       '../src/components/github/repo-home.tsx',
     ]).then(
       ([browser, panel, code, home]) =>
-        browser.includes('githubAuth.data?.hostname') &&
-        panel.includes('githubAuth.data?.hostname') &&
-        code.includes('hostname') &&
-        home.includes('githubAuth.data?.hostname'),
+        browser!.includes('githubAuth.data?.hostname') &&
+        panel!.includes('githubAuth.data?.hostname') &&
+        code!.includes('hostname') &&
+        home!.includes('githubAuth.data?.hostname'),
     )),
 );
 
@@ -1157,12 +1157,12 @@ check(
     '../src/server/github/discussion-procedures.ts',
   ]).then(
     ([server, trpc, ui, github]) =>
-      server.includes('addDiscussionPollVote') &&
-      server.includes('addLabelsToLabelable') &&
-      trpc.includes('githubDiscussionsProcedures') &&
-      ui.includes('githubDiscussionPollVote') &&
-      ui.includes('normalizeReactionGroups') &&
-      github.includes('reactionGroups'),
+      server!.includes('addDiscussionPollVote') &&
+      server!.includes('addLabelsToLabelable') &&
+      trpc!.includes('githubDiscussionsProcedures') &&
+      ui!.includes('githubDiscussionPollVote') &&
+      ui!.includes('normalizeReactionGroups') &&
+      github!.includes('reactionGroups'),
   ),
 );
 
@@ -1176,14 +1176,14 @@ check(
     '../src/lib/github-review-threads.ts',
   ]).then(
     ([server, trpc, github, ui, lib]) =>
-      server.includes('unresolveReviewThread') &&
-      server.includes('githubApplySuggestion') &&
-      server.includes('COPILOT_REVIEWER_LOGIN') &&
-      trpc.includes('githubReviewThreadsProcedures') &&
-      github.includes('fetchReviewThreadState') &&
-      ui.includes('githubApplySuggestion') &&
-      ui.includes('githubRequestCopilotReview') &&
-      lib.includes('copilot-pull-request-reviewer[bot]'),
+      server!.includes('unresolveReviewThread') &&
+      server!.includes('githubApplySuggestion') &&
+      server!.includes('COPILOT_REVIEWER_LOGIN') &&
+      trpc!.includes('githubReviewThreadsProcedures') &&
+      github!.includes('fetchReviewThreadState') &&
+      ui!.includes('githubApplySuggestion') &&
+      ui!.includes('githubRequestCopilotReview') &&
+      lib!.includes('copilot-pull-request-reviewer[bot]'),
   ),
 );
 
@@ -1195,10 +1195,10 @@ check(
     '../src/lib/github-dependabot-fix.ts',
   ]).then(
     ([server, ui, lib]) =>
-      server.includes('githubDependabotCreateFixPr') &&
-      server.includes('bumpManifestDependency') &&
-      ui.includes('githubDependabotCreateFixPr') &&
-      lib.includes('dependabotFixBranchName'),
+      server!.includes('githubDependabotCreateFixPr') &&
+      server!.includes('bumpManifestDependency') &&
+      ui!.includes('githubDependabotCreateFixPr') &&
+      lib!.includes('dependabotFixBranchName'),
   ),
 );
 
@@ -1210,12 +1210,12 @@ check(
     '../src/components/github/discussions.tsx',
   ]).then(
     ([server, github, ui]) =>
-      server.includes('githubUpdateDiscussionComment') &&
-      server.includes('githubDeleteDiscussionComment') &&
-      server.includes('... on DiscussionComment') &&
-      github.includes('viewerCanUpdate') &&
-      ui.includes('commentActions') &&
-      ui.includes('githubDeleteDiscussionComment'),
+      server!.includes('githubUpdateDiscussionComment') &&
+      server!.includes('githubDeleteDiscussionComment') &&
+      server!.includes('... on DiscussionComment') &&
+      github!.includes('viewerCanUpdate') &&
+      ui!.includes('commentActions') &&
+      ui!.includes('githubDeleteDiscussionComment'),
   ),
 );
 
@@ -1228,15 +1228,15 @@ check(
     '../src/lib/github-review-threads.ts',
   ]).then(
     ([server, github, ui, lib]) =>
-      server.includes('githubUpdateReviewComment') &&
-      server.includes('githubDeleteReviewComment') &&
-      server.includes('createForPullRequestReviewComment') &&
-      server.includes('deleteForPullRequestReviewComment') &&
-      github.includes('normalizeReviewCommentReactions') &&
-      github.includes('viewerLogin') &&
-      ui.includes('githubReviewCommentReaction') &&
-      ui.includes('isOwnReviewComment') &&
-      lib.includes('REVIEW_COMMENT_REACTIONS'),
+      server!.includes('githubUpdateReviewComment') &&
+      server!.includes('githubDeleteReviewComment') &&
+      server!.includes('createForPullRequestReviewComment') &&
+      server!.includes('deleteForPullRequestReviewComment') &&
+      github!.includes('normalizeReviewCommentReactions') &&
+      github!.includes('viewerLogin') &&
+      ui!.includes('githubReviewCommentReaction') &&
+      ui!.includes('isOwnReviewComment') &&
+      lib!.includes('REVIEW_COMMENT_REACTIONS'),
   ),
 );
 
@@ -1251,14 +1251,14 @@ check(
     '../src/lib/github-comment-minimize.ts',
   ]).then(
     ([server, states, github, discussion, ui, lib]) =>
-      server.includes('githubMinimizeComment') &&
-      server.includes('githubUnminimizeComment') &&
-      server.includes('minimizeComment') &&
-      states.includes('on Minimizable') &&
-      github.includes('fetchCommentMinimizedStates') &&
-      discussion.includes('viewerCanMinimize') &&
-      ui.includes('githubMinimizeComment') &&
-      lib.includes('COMMENT_MINIMIZE_CLASSIFIERS'),
+      server!.includes('githubMinimizeComment') &&
+      server!.includes('githubUnminimizeComment') &&
+      server!.includes('minimizeComment') &&
+      states!.includes('on Minimizable') &&
+      github!.includes('fetchCommentMinimizedStates') &&
+      discussion!.includes('viewerCanMinimize') &&
+      ui!.includes('githubMinimizeComment') &&
+      lib!.includes('COMMENT_MINIMIZE_CLASSIFIERS'),
   ),
 );
 

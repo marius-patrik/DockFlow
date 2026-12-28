@@ -34,7 +34,7 @@ export function parseShape(
                 : 'rect';
   const fillMatch = xml.match(/<p:spPr>[\s\S]*?<a:solidFill><a:srgbClr val="([0-9A-Fa-f]{6})"/);
   const lineBlock = xml.match(/<a:ln([^>]*)>([\s\S]*?)<\/a:ln>/);
-  const lineColor = lineBlock?.[2].match(/<a:srgbClr val="([0-9A-Fa-f]{6})"/)?.[1];
+  const lineColor = lineBlock?.[2]?.match(/<a:srgbClr val="([0-9A-Fa-f]{6})"/)?.[1];
   const alpha = xml.match(/<a:alpha val="(\d+)"/)?.[1];
   const cNvPr = xml.match(/<p:cNvPr[^>]*>/)?.[0] ?? '';
   const hlinkId = xml.match(/<a:hlinkClick r:id="(rId\d+)"/)?.[1];
@@ -50,9 +50,9 @@ export function parseShape(
     name: decodeXml(xmlAttr(cNvPr, 'name') ?? ''),
     altText: decodeXml(xmlAttr(cNvPr, 'descr') ?? ''),
     hidden: xmlAttr(cNvPr, 'hidden') === '1',
-    fill: fillMatch ? `#${fillMatch[1].toLowerCase()}` : 'transparent',
+    fill: fillMatch ? `#${fillMatch[1]!.toLowerCase()}` : 'transparent',
     lineColor: lineColor ? `#${lineColor.toLowerCase()}` : 'transparent',
-    lineWidth: lineBlock ? Number(xmlAttr(lineBlock[1], 'w') ?? 12700) / 12700 : 1.5,
+    lineWidth: lineBlock ? Number(xmlAttr(lineBlock[1] ?? '', 'w') ?? 12700) / 12700 : 1.5,
     dash: /prstDash val="dashDot"/.test(xml)
       ? 'dashDot'
       : /prstDash val="lgDash"/.test(xml)
@@ -65,10 +65,10 @@ export function parseShape(
               ? 'dot'
               : 'solid',
     geometry: custPath ? '' : (prst ?? ''),
-    inkClosed: custPath ? /<a:close\/>/.test(custPath[3]) : false,
-    inkWidthPt: lineBlock ? Number(xmlAttr(lineBlock[1], 'w') ?? 28575) / 12700 : 2.25,
+    inkClosed: custPath ? /<a:close\/>/.test(custPath[3] ?? '') : false,
+    inkWidthPt: lineBlock ? Number(xmlAttr(lineBlock[1] ?? '', 'w') ?? 28575) / 12700 : 2.25,
     inkPoints: custPath
-      ? [...custPath[3].matchAll(/<a:pt x="(-?\d+)" y="(-?\d+)"/g)].map((m, i) => ({
+      ? [...custPath[3]!.matchAll(/<a:pt x="(-?\d+)" y="(-?\d+)"/g)].map((m, i) => ({
           x:
             Number(off[1]) / EMU_PER_INCH +
             (Number(m[1]) / Math.max(1, Number(custPath[1]))) * (Number(ext[1]) / EMU_PER_INCH),
@@ -156,7 +156,7 @@ export function parseShape(
   else if (phType === 'body' || phType === 'subTitle') shape.role = 'body';
   const blip = xml.match(/r:embed="(rId\d+)"/);
   if (blip) {
-    const target = rels.get(blip[1]);
+    const target = rels.get(blip[1] ?? '');
     const dataUrl = target ? media.get(target.split('/').pop() ?? '') : undefined;
     if (dataUrl) {
       const srcRect = xml.match(/<a:srcRect([^>]*)\/>/)?.[1] ?? '';
@@ -217,7 +217,7 @@ export function parseShape(
     // Paragraph format (slice 7, §2.4).
     const paragraphs = [...xml.matchAll(/<a:p>([\s\S]*?)<\/a:p>/g)].map((m) => m[1]);
     shape.listLevels = paragraphs.map((p) =>
-      Math.min(8, Math.max(0, Number(p.match(/<a:pPr[^>]*\blvl="(\d+)"/)?.[1] ?? 0))),
+      Math.min(8, Math.max(0, Number(p!.match(/<a:pPr[^>]*\blvl="(\d+)"/)?.[1] ?? 0))),
     );
     const buChar = xml.match(/<a:buChar char="([^"]*)"/)?.[1];
     const buAutoNum = xml.match(/<a:buAutoNum type="([^"]+)"(?: startAt="(\d+)")?/);
@@ -236,7 +236,7 @@ export function parseShape(
         romanLcParenR: 'lowerRomanParen',
         romanUcParenR: 'upperRomanParen',
       };
-      shape.numberStyle = styleByType[buAutoNum[1]] ?? 'decimalPeriod';
+      shape.numberStyle = styleByType[buAutoNum[1] ?? ''] ?? 'decimalPeriod';
       if (buAutoNum[2]) shape.numberStart = Number(buAutoNum[2]);
     } else if (buChar && !/<a:buNone\/>/.test(xml)) {
       shape.listType = 'bullet';

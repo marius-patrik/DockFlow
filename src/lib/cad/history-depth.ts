@@ -71,7 +71,7 @@ export function reorderFeature(
   if (from < 0) throw new Error(`unknown CAD feature ${featureId}`);
   const target = Math.max(0, Math.min(toIndex, design.features.length - 1));
   const features = [...design.features];
-  const [moved] = features.splice(from, 1);
+  const moved = features.splice(from, 1)[0]!;
   features.splice(target, 0, moved);
   const position = new Map(features.map((feature, index) => [feature.id, index]));
   const dependencies = featureDependencies(design);
@@ -243,7 +243,7 @@ export function repairReference(
     }
     cursor = child as Record<string, unknown>;
   }
-  const leaf = parts[parts.length - 1];
+  const leaf = parts[parts.length - 1] ?? '';
   if (typeof cursor[leaf] !== 'string') {
     throw new Error(`${feature.name}: no reference field ${field}`);
   }

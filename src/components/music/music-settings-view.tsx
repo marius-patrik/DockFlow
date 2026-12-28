@@ -211,7 +211,11 @@ export function MusicSettingsView({
             disabled={index === 0}
             onClick={() => {
               const next = [...sources];
-              [next[index - 1], next[index]] = [next[index], next[index - 1]];
+              const currentItem = next[index];
+              const previousItem = next[index - 1];
+              if (currentItem === undefined || previousItem === undefined) return;
+              next[index - 1] = currentItem;
+              next[index] = previousItem;
               patch({ [key]: next.join(', ') });
             }}
             className="rounded border px-1.5 py-1 disabled:opacity-40"

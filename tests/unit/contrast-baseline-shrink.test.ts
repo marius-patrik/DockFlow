@@ -10,7 +10,7 @@ const baseline = readFileSync(
   path.join(import.meta.dir, '../../scripts/contrast-baseline.yaml'),
   'utf8',
 );
-const keys = [...baseline.matchAll(/^- key: (.+)$/gm)].map((m) => m[1]);
+const keys = [...baseline.matchAll(/^- key: (.+)$/gm)].map((m) => m[1]!);
 
 describe('contrast baseline', () => {
   test('pinned failures at or below the 2026-12-28 shrink (18)', () => {

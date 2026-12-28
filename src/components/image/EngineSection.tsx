@@ -70,7 +70,8 @@ export function EngineSection({ doc }: { doc: Doc }) {
   const showMip = async (zoom: number) => {
     const mip = await client.image.renderMip.query({ id: doc.id, zoom });
     setPreview(`data:image/png;base64,${mip.pngBase64}`);
-    setNote(`Mip level ${mip.mip.level} ${mip.mip.width}×${mip.mip.height} · ${mip.checksum}`);
+    if (mip.mip)
+      setNote(`Mip level ${mip.mip.level} ${mip.mip.width}×${mip.mip.height} · ${mip.checksum}`);
   };
   const downloadJob = async (jobId: string) => {
     const found = await client.image.engineJobResult.query({ jobId });
@@ -205,6 +206,7 @@ export function EngineSection({ doc }: { doc: Doc }) {
             onChange={(e) => setShortcutQuery(e.target.value)}
           />
           <select
+            aria-label="Shortcut platform"
             className={inputCls}
             value={platform}
             onChange={(e) => setPlatform(e.target.value as typeof platform)}

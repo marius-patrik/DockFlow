@@ -254,6 +254,7 @@ export function MusicSocialView() {
         <h3 className="text-sm font-medium">{t('music.socialCreateShare')}</h3>
         <div className="flex flex-wrap items-center gap-2">
           <select
+            aria-label={t('a11y.shareKind')}
             value={kind}
             onChange={(event) => setKind(event.target.value as ShareKind)}
             className="rounded-md border bg-background px-2 py-1.5 text-sm"
@@ -264,6 +265,7 @@ export function MusicSocialView() {
           </select>
           {kind === 'track' && (
             <select
+              aria-label={t('a11y.shareTrack')}
               value={trackId}
               onChange={(event) => setTrackId(Number(event.target.value))}
               className="min-w-56 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
@@ -278,6 +280,7 @@ export function MusicSocialView() {
           )}
           {kind === 'album' && (
             <select
+              aria-label={t('a11y.shareTrack')}
               value={albumKey}
               onChange={(event) => setAlbumKey(event.target.value)}
               className="min-w-56 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
@@ -295,6 +298,7 @@ export function MusicSocialView() {
           )}
           {kind === 'playlist' && (
             <select
+              aria-label={t('a11y.playlist')}
               value={playlistId}
               onChange={(event) => setPlaylistId(Number(event.target.value))}
               className="min-w-56 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
@@ -316,6 +320,7 @@ export function MusicSocialView() {
             className="w-36 rounded-md border bg-background px-2 py-1.5 text-sm"
           />
           <select
+            aria-label={t('a11y.visibility')}
             value={visibility}
             onChange={(event) => setVisibility(event.target.value as ShareVisibility)}
             className="rounded-md border bg-background px-2 py-1.5 text-sm"

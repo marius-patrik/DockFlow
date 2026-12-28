@@ -70,9 +70,9 @@ describe('document chart engine', () => {
       gapWidthPercent: 9999,
     });
     expect(chart.typeId).toBe('column');
-    expect(chart.series[0].values).toEqual([0, 2]);
-    expect(chart.series[0].colour).toBe('');
-    expect(chart.series[0].explosion).toBe(100);
+    expect(chart.series[0]!.values).toEqual([0, 2]);
+    expect(chart.series[0]!.colour).toBe('');
+    expect(chart.series[0]!.explosion).toBe(100);
     expect(chart.legend).toBe('bottom');
     expect(chart.gapWidthPercent).toBe(500);
     expect(chart.hiddenCategories).toEqual([false, false]);
@@ -83,17 +83,17 @@ describe('document chart engine', () => {
     const pie = changeChartType(chart, 'pie');
     expect(pie.typeId).toBe('pie');
     expect(pie.title).toBe('Sales');
-    expect(pie.series[0].values).toEqual(chart.series[0].values);
+    expect(pie.series[0]!.values).toEqual(chart.series[0]!.values);
     expect(pie.dataLabels).toBe('value');
   });
 
   test('data sheet operations', () => {
     let chart = defaultChart('column');
     chart = setChartCell(chart, 0, 1, 9);
-    expect(chart.series[0].values[1]).toBe(9);
+    expect(chart.series[0]!.values[1]).toBe(9);
     chart = addChartCategory(chart);
     expect(chart.categories).toHaveLength(5);
-    expect(chart.series[0].values).toHaveLength(5);
+    expect(chart.series[0]!.values).toHaveLength(5);
     chart = removeChartCategory(chart, 4);
     expect(chart.categories).toHaveLength(4);
     chart = addChartSeries(chart);
@@ -106,17 +106,17 @@ describe('document chart engine', () => {
     const parsed = parseChartDataText('\tApples\tPears\nQ1\t1\t2\nQ2\t3\t4');
     expect(parsed?.categories).toEqual(['Q1', 'Q2']);
     expect(parsed?.series.map((series) => series.name)).toEqual(['Apples', 'Pears']);
-    expect(parsed?.series[1].values).toEqual([2, 4]);
+    expect(parsed!.series[1]!.values).toEqual([2, 4]);
     const csv = parseChartDataText(',Apples\nQ1,1.5');
-    expect(csv?.series[0].values).toEqual([1.5]);
+    expect(csv!.series[0]!.values).toEqual([1.5]);
     const json = parseChartDataText('[["","A"],["Q1",7]]');
-    expect(json?.series[0].values).toEqual([7]);
+    expect(json!.series[0]!.values).toEqual([7]);
     expect(parseChartDataText('')).toBeNull();
     expect(parseChartDataText('only one row')).toBeNull();
     const chart = defaultChart('column');
     const reparsed = parseChartDataText(chartDataToText(chart));
     expect(reparsed?.categories).toEqual(chart.categories);
-    expect(reparsed?.series[0].values).toEqual(chart.series[0].values);
+    expect(reparsed!.series[0]!.values).toEqual(chart.series[0]!.values);
   });
 
   test('statistics: regression, moving average, quartiles, histogram', () => {
@@ -181,6 +181,6 @@ describe('document chart engine', () => {
     expect(restored.typeId).toBe('combo');
     expect(restored.title).toBe('Revenue');
     expect(restored.linkSource).toBe('data/sales.csv');
-    expect(restored.series[0].values).toEqual(chart.series[0].values);
+    expect(restored.series[0]!.values).toEqual(chart.series[0]!.values);
   });
 });

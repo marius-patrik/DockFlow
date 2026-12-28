@@ -28,14 +28,14 @@ const doc = importSvg(
   `<svg viewBox="0 0 400 300"><g transform="translate(10 20)"><rect x="0" y="0" width="100" height="50" fill="#ff0000"/><circle cx="200" cy="100" r="40" fill="none" stroke="#0000ff" stroke-width="3"/><path d="M 0 200 C 50 150, 100 250, 150 200 L 200 200 Z" fill="#00ff00"/><text x="20" y="280" font-size="24">Hello</text></g></svg>`,
 );
 check('import nodes', doc.nodes.length === 4);
-check('artboard from viewBox', doc.artboards[0].width === 400 && doc.artboards[0].height === 300);
+check('artboard from viewBox', doc.artboards[0]!.width === 400 && doc.artboards[0]!.height === 300);
 check('transform applied', JSON.stringify(doc.nodes[0]).includes('"x":10'));
 const svg = exportSvg(doc);
 check('export svg', svg.includes('<svg') && svg.includes('<path') && svg.includes('Hello'));
 const roundTrip = importSvg(svg);
 check('round trip nodes', roundTrip.nodes.length >= 3);
-check('path parse cubic', parsePathData('M0 0 C10 0 10 10 20 10 Z')[0].closed);
-check('path parse relative', parsePathData('m10 10 l20 0 v20 h-20 z')[0].anchors.length === 4);
+check('path parse cubic', parsePathData('M0 0 C10 0 10 10 20 10 Z')[0]!.closed);
+check('path parse relative', parsePathData('m10 10 l20 0 v20 h-20 z')[0]!.anchors.length === 4);
 
 // Clipper2 boolean through the same WASM the server router uses.
 // clipper2-wasm ships no types; type the slice this smoke uses (mirrors
@@ -57,7 +57,7 @@ const clipperSpecifier: string = 'clipper2-wasm/dist/es/clipper2z.js';
 const clipperModule = (await import(clipperSpecifier)) as {
   default: () => Promise<ClipperModule>;
 };
-const c = await clipperModule.default();
+const c = (await clipperModule.default())!;
 const mk = (rings: [number, number][][]) => {
   const paths = new c.PathsD();
   for (const ring of rings) {
@@ -129,7 +129,7 @@ if (fontPath) {
   hb.shape(font, buffer);
   const infos = buffer.getGlyphInfos();
   check('harfbuzz shapes glyphs', infos.length > 0 && infos.length <= 6);
-  check('harfbuzz glyph outline', font.glyphToPath(infos[0].codepoint).length > 0);
+  check('harfbuzz glyph outline', font.glyphToPath(infos[0]!.codepoint).length > 0);
 } else {
   console.log('skip harfbuzz (no system font)');
 }
@@ -264,9 +264,9 @@ const legacy = normalizeDocument({
 });
 check(
   'v1 document migrates to v2 stack',
-  legacy.version === 2 && legacy.nodes[0].appearance.items.length === 2,
+  legacy.version === 2 && legacy.nodes[0]!.appearance.items.length === 2,
 );
-check('migrated proxy fill', proxyPaint(legacy.nodes[0].appearance, 'fill').type === 'solid');
+check('migrated proxy fill', proxyPaint(legacy.nodes[0]!.appearance, 'fill').type === 'solid');
 
 const gradientPaint = {
   type: 'gradient' as const,
@@ -311,17 +311,17 @@ check(
 
 const globalDoc = normalizeDocument(structuredClone(legacy));
 globalDoc.swatches = [{ id: 'g1', name: 'Brand', color: '#ff0000', kind: 'process', global: true }];
-globalDoc.nodes[0].appearance = setProxyPaint(globalDoc.nodes[0].appearance, 'fill', {
+globalDoc.nodes[0]!.appearance = setProxyPaint(globalDoc.nodes[0]!.appearance, 'fill', {
   type: 'solid',
   color: '#ff0000',
   swatchId: 'g1',
   tint: 100,
 });
-globalDoc.swatches[0].color = '#00ff00';
+globalDoc.swatches[0]!.color = '#00ff00';
 check(
   'global swatch recolours artwork live',
   paintColorAt(
-    proxyPaint(globalDoc.nodes[0].appearance, 'fill'),
+    proxyPaint(globalDoc.nodes[0]!.appearance, 'fill'),
     { x: 0, y: 0 },
     bounds,
     globalDoc.swatches,
@@ -335,7 +335,7 @@ const tinted = paintColorAt(
 );
 check('tint mixes toward white', tinted.r > 0.4 && tinted.g > 0.9);
 
-let stack = legacy.nodes[0].appearance;
+let stack = legacy.nodes[0]!.appearance;
 stack = addAppearanceItem(stack, 'fill');
 stack = addAppearanceItem(stack, 'stroke');
 check(
@@ -344,7 +344,7 @@ check(
     stack.items.filter((i) => i.kind === 'stroke').length === 2,
 );
 
-const styled = applyGraphicStyle(legacy.nodes[0], BUILTIN_GRAPHIC_STYLES[3], 'replace');
+const styled = applyGraphicStyle(legacy.nodes[0]!, BUILTIN_GRAPHIC_STYLES[3]!, 'replace');
 check(
   'graphic style applies double stroke',
   styled.appearance.items.filter((i) => i.kind === 'stroke').length === 2,
@@ -537,7 +537,7 @@ const distributed = distributeNodes(
   'horizontal',
 );
 const centres = distributed.map((n) => nodeBounds(n).x + 20).sort((x, y) => x - y);
-check('distribute centres even', Math.abs(centres[1] - (centres[0] + centres[2]) / 2) < 0.01);
+check('distribute centres even', Math.abs(centres[1]! - (centres[0]! + centres[2]!) / 2) < 0.01);
 const each = transformEach([rectNode('a', 0, 0), rectNode('b', 100, 0)], { rotate: 45 });
 check(
   'transform each rotates in place',
@@ -553,12 +553,12 @@ const curve = [
   },
 ];
 const subdivided = addAnchorPoints(curve);
-check('add anchors subdivides', subdivided[0].anchors.length === 3);
+check('add anchors subdivides', subdivided[0]!.anchors.length === 3);
 check(
   'subdivision preserves curve midpoint',
-  Math.abs(subdivided[0].anchors[1].point.y - 45) < 0.01,
+  Math.abs(subdivided[0]!.anchors[1]!.point.y - 45) < 0.01,
 );
-check('reverse direction', reverseSubpaths(curve)[0].anchors[0].point.x === 100);
+check('reverse direction', reverseSubpaths(curve)[0]!.anchors[0]!.point.x === 100);
 const openPath = (id: string, pts: [number, number][]) => ({
   kind: 'path' as const,
   id,
@@ -580,7 +580,7 @@ const joined = joinNodes([
 ]);
 check(
   'join connects endpoints',
-  joined?.kind === 'path' && joined.subpaths[0].anchors.length === 4,
+  joined?.kind === 'path' && joined.subpaths[0]!.anchors.length === 4,
 );
 const joinedAvg = joinNodes(
   [
@@ -598,8 +598,8 @@ const joinedAvg = joinNodes(
 check(
   'average+join merges endpoint',
   joinedAvg?.kind === 'path' &&
-    joinedAvg.subpaths[0].anchors.length === 3 &&
-    joinedAvg.subpaths[0].anchors[1].point.x === 55,
+    joinedAvg.subpaths[0]!.anchors.length === 3 &&
+    joinedAvg.subpaths[0]!.anchors[1]!.point.x === 55,
 );
 const compound = makeCompoundPath([
   rectNode('outer', 0, 0, 100, 100),
@@ -627,7 +627,7 @@ const holeTris = triangulateRings(
 let holeArea = 0;
 for (let i = 0; i < holeTris.length; i += 3) {
   const [a, b, c] = [holeTris[i], holeTris[i + 1], holeTris[i + 2]];
-  holeArea += Math.abs((b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y)) / 2;
+  holeArea += Math.abs((b!.x - a!.x) * (c!.y - a!.y) - (c!.x - a!.x) * (b!.y - a!.y)) / 2;
 }
 check('compound hole area 7500', Math.abs(holeArea - 7500) < 1);
 const wiggly = [
@@ -638,7 +638,7 @@ const wiggly = [
     })),
   },
 ];
-check('simplify reduces anchors', simplifySubpaths(wiggly, 50)[0].anchors.length < 21);
+check('simplify reduces anchors', simplifySubpaths(wiggly, 50)[0]!.anchors.length < 21);
 const cut = scissorsCut(
   openPath('line', [
     [0, 0],
@@ -682,7 +682,7 @@ const area = (rings: [number, number][][]) =>
   rings.reduce((sum, ring) => {
     let a = 0;
     ring.forEach(([x, y], i) => {
-      const [nx, ny] = ring[(i + 1) % ring.length];
+      const [nx, ny] = ring[(i + 1) % ring.length]!;
       a += x * ny - nx * y;
     });
     return sum + a / 2;
@@ -690,19 +690,19 @@ const area = (rings: [number, number][][]) =>
 const operands = [sq(0, 0, 40), sq(20, 20, 40)];
 check(
   'pathfinder unite area',
-  Math.abs(area(pathfinder(c as never, 'unite', operands)[0].rings) - 2800) < 1,
+  Math.abs(area(pathfinder(c as never, 'unite', operands)[0]!.rings) - 2800) < 1,
 );
 check(
   'pathfinder intersect area',
-  Math.abs(area(pathfinder(c as never, 'intersect', operands)[0].rings) - 400) < 1,
+  Math.abs(area(pathfinder(c as never, 'intersect', operands)[0]!.rings) - 400) < 1,
 );
 check(
   'pathfinder minusFront area',
-  Math.abs(area(pathfinder(c as never, 'minusFront', operands)[0].rings) - 1200) < 1,
+  Math.abs(area(pathfinder(c as never, 'minusFront', operands)[0]!.rings) - 1200) < 1,
 );
 check(
   'pathfinder exclude area',
-  Math.abs(Math.abs(area(pathfinder(c as never, 'exclude', operands)[0].rings)) - 2400) < 1,
+  Math.abs(Math.abs(area(pathfinder(c as never, 'exclude', operands)[0]!.rings)) - 2400) < 1,
 );
 const divided = pathfinder(c as never, 'divide', operands);
 check('pathfinder divide faces', divided.length === 3);
@@ -713,17 +713,17 @@ check(
 const trimmed = pathfinder(c as never, 'trim', operands);
 check(
   'pathfinder trim keeps visible parts',
-  trimmed.length === 2 && Math.abs(area(trimmed[0].rings) - 1200) < 1,
+  trimmed.length === 2 && Math.abs(area(trimmed[0]!.rings) - 1200) < 1,
 );
 const cropped = pathfinder(c as never, 'crop', operands);
 check(
   'pathfinder crop to front',
-  cropped.length === 1 && Math.abs(area(cropped[0].rings) - 400) < 1,
+  cropped.length === 1 && Math.abs(area(cropped[0]!.rings) - 400) < 1,
 );
 const merged = pathfinder(c as never, 'merge', operands, ['red', 'red']);
 check(
   'pathfinder merge same colour unites',
-  merged.length === 1 && Math.abs(area(merged[0].rings) - 2800) < 1,
+  merged.length === 1 && Math.abs(area(merged[0]!.rings) - 2800) < 1,
 );
 check('pathfinder outline faces', pathfinder(c as never, 'outline', operands).length === 3);
 // --- Slice 4: Type ---------------------------------------------------------
@@ -933,7 +933,7 @@ slice6Doc.nodes = [slice6Rect('s6-a', 0, '#000000'), slice6Rect('s6-b', 300, '#f
 const warpedDoc = applyEffectToSelection(slice6Doc, ['s6-a'], defaultEffect('warp'));
 check(
   'warp live effect bends evaluated geometry',
-  nodeBounds(evaluateDocument(warpedDoc)[0].node).y < 0,
+  nodeBounds(evaluateDocument(warpedDoc)[0]!.node).y < 0,
 );
 const shadowDoc = applyEffectToSelection(slice6Doc, ['s6-a'], defaultEffect('drop-shadow'));
 check('drop shadow adds silhouette layers', evaluateDocument(shadowDoc).length > 2);
@@ -941,14 +941,14 @@ const envelopeDoc = makeEnvelope(slice6Doc, ['s6-a'], defaultEnvelope('mesh'));
 check(
   'mesh envelope evaluates contents',
   evaluateDocument(envelopeDoc).length === 2 &&
-    nodeBounds(evaluateDocument(envelopeDoc)[0].node).width > 90,
+    nodeBounds(evaluateDocument(envelopeDoc)[0]!.node).width > 90,
 );
 const blendDoc = makeBlend(slice6Doc, ['s6-a', 's6-b'], { ...defaultBlend(), steps: 4 });
 check('blend evaluates sources + intermediates', evaluateDocument(blendDoc).length === 6);
 const repeatDoc = makeRepeat(slice6Doc, ['s6-a'], { ...defaultRepeat('radial'), count: 6 });
 check('radial repeat evaluates instances', evaluateDocument(repeatDoc).length === 7);
-const expandedBlend = expandAppearance(blendDoc, [blendDoc.nodes[0].id]);
-const expandedGroup = expandedBlend.nodes[0];
+const expandedBlend = expandAppearance(blendDoc, [blendDoc.nodes[0]!.id]);
+const expandedGroup = expandedBlend.nodes[0]!;
 check(
   'expand blend bakes steps',
   expandedGroup.kind === 'group' && expandedGroup.children.length === 6 && !expandedGroup.blend,
@@ -1062,14 +1062,14 @@ check(
     ...defaultPrintSettings(),
     placement: 'top-left',
     placementOffsetX: 12,
-  })[0].placement.x === 12 &&
+  })[0]!.placement.x === 12 &&
     planPrintPages(slice7Doc, {
       ...defaultPrintSettings(),
       scaleMode: 'tile',
       tileMode: 'imageable',
       mediaWidth: 300,
       mediaHeight: 300,
-    })[0].placement.x === 36,
+    })[0]!.placement.x === 36,
 );
 check('screening table plates', screeningTable(slice7Doc, defaultPrintSettings()).length === 4);
 check(
@@ -1077,7 +1077,7 @@ check(
   printSummary(slice7Doc, defaultPrintSettings()).pages === 1 &&
     importPrintPresets(
       exportPrintPresets(upsertPrintPreset([], 'Press', defaultPrintSettings())),
-    )[0].name === 'Press',
+    )[0]!.name === 'Press',
 );
 check('flattener regions empty without transparency', flattenerRegions(slice7Doc).length === 0);
 check(
@@ -1085,7 +1085,7 @@ check(
   readAttributes(
     setAttributes(slice7Doc, 's7-box', { overprint: true, hyperlink: 'https://example.com' }),
     's7-box',
-  )?.items[0].overprint === true,
+  )?.items[0]?.overprint === true,
 );
 const printPdf = await renderPdf(slice7Doc, {
   preset: 'press-quality',
@@ -1160,13 +1160,13 @@ check('action plays', actionResult.log.length === 2);
 const varDoc = {
   ...slice7Doc,
   variables: [
-    { id: 'v1', name: 'Show', kind: 'visibility' as const, nodeId: slice7Doc.nodes[0].id },
+    { id: 'v1', name: 'Show', kind: 'visibility' as const, nodeId: slice7Doc.nodes[0]!.id },
   ],
 };
 const captured = captureDataSet(varDoc, 'Smoke set');
 check(
   'dataset capture/apply',
-  applyDataSet(varDoc, { ...captured, values: { v1: false } }).nodes[0].visible === false,
+  applyDataSet(varDoc, { ...captured, values: { v1: false } }).nodes[0]!.visible === false,
 );
 
 // Slice 9: 3D effects, web/export, workspaces, accessibility.
@@ -1273,15 +1273,15 @@ check(
 );
 check(
   'magic wand + same shape',
-  selection11.magicWand(slice7Doc, all11[0]).includes(all11[0]) &&
-    selection11.selectSame(slice7Doc, all11[0], 'shape').includes(all11[0]),
+  selection11.magicWand(slice7Doc, all11[0]!).includes(all11[0]!) &&
+    selection11.selectSame(slice7Doc, all11[0]!, 'shape').includes(all11[0]!),
 );
 const saved11 = selection11.saveSelection(slice7Doc, 'Smoke', all11.slice(0, 2));
 check(
   'saved selection apply',
   selection11.applySavedSelection(
     saved11,
-    saved11.savedSelections[saved11.savedSelections.length - 1].id,
+    saved11.savedSelections[saved11.savedSelections.length - 1]!.id,
   ).length === Math.min(2, all11.length),
 );
 const pasted11 = selection11.pasteClipboard(
@@ -1299,7 +1299,7 @@ check('transform again copy', moved11.document.nodes.length === slice7Doc.nodes.
 check(
   'hit test + find',
   selectionTransform11.hitTest(slice7Doc, { x: 10, y: 10 }, { tolerance: 500 }) !== null &&
-    selectionTransform11.findByName(slice7Doc, slice7Doc.nodes[0].name).nodeIds.length >= 1,
+    selectionTransform11.findByName(slice7Doc, slice7Doc.nodes[0]!.name).nodeIds.length >= 1,
 );
 
 // Slice 12: file / home lifecycle.
@@ -1331,8 +1331,8 @@ const grid12 = lifecycle12.createFromSpec({
 check('new document grid + bleed', grid12.artboards.length === 4 && grid12.bleed.top === 9);
 check(
   'template instantiate',
-  lifecycle12.instantiateTemplate(lifecycle12.builtinTemplates()[0], 'From template').nodes.length >
-    0,
+  lifecycle12.instantiateTemplate(lifecycle12.builtinTemplates()[0]!, 'From template').nodes
+    .length > 0,
 );
 const plan12 = lifecycle12.planSave(
   grid12,
@@ -1343,8 +1343,8 @@ const plan12 = lifecycle12.planSave(
 check('save copy plan', plan12.action === 'download' && plan12.filename.endsWith('.ai'));
 check(
   'recents + versions',
-  lifecycle12.recordRecent([], { documentId: 1, name: 'A' })[0].name === 'A' &&
-    lifecycle12.addVersion([], grid12, 'V1')[0].label === 'V1',
+  lifecycle12.recordRecent([], { documentId: 1, name: 'A' })[0]!.name === 'A' &&
+    lifecycle12.addVersion([], grid12, 'V1')[0]!.label === 'V1',
 );
 
 // Slice 13: live shapes + primitives.
@@ -1407,7 +1407,7 @@ const pen14 = drawing14.buildPenSubpath([
 ]);
 check(
   'pen smooth anchor',
-  pen14.anchors[1].smooth === true && pen14.anchors[0].smooth === undefined,
+  pen14.anchors[1]!.smooth === true && pen14.anchors[0]!.smooth === undefined,
 );
 const rectDraw14 = {
   kind: 'path' as const,
@@ -1505,7 +1505,7 @@ const doc15 = {
   nodes: [rect15('a15', 0, 0, '#ff0000'), rect15('b15', 50, 50, '#0000ff')],
 };
 const made15 = livePaint15.makeLivePaint(c as never, doc15 as never, ['a15', 'b15']);
-const group15 = made15.document.nodes[0];
+const group15 = made15.document.nodes[0]!;
 check(
   'live paint faces + edges',
   group15.kind === 'group' &&
@@ -1578,7 +1578,10 @@ const profile16 = finish16.pencilWidthPoints(
   [0, 1],
   4,
 );
-check('slice16 pencil pressure width', profile16[profile16.length - 1].width > profile16[0].width);
+check(
+  'slice16 pencil pressure width',
+  profile16[profile16.length - 1]!.width > profile16[0]!.width,
+);
 const preview16 = finish16.strokePreview(
   'pencil',
   [
@@ -1589,7 +1592,7 @@ const preview16 = finish16.strokePreview(
   { baseWidth: 4 },
   [{ pressure: 0 }, { pressure: 0.5 }, { pressure: 1 }],
 );
-check('slice16 stroke preview outline', preview16.outlines[0].anchors.length > 4);
+check('slice16 stroke preview outline', preview16.outlines[0]!.anchors.length > 4);
 const free16 = finish16.freeTransformNodes(doc15 as never, ['a15'], 'se', { x: 200, y: 200 });
 check(
   'slice16 free transform scale',
@@ -1710,8 +1713,8 @@ const handle18 = direct18.moveDirectionHandle(
   { x: 100, y: 40 },
 );
 const anchor18 = (
-  handle18.nodes[0] as never as { subpaths: { anchors: { inHandle?: { y: number } }[] }[] }
-).subpaths[0].anchors[1];
+  handle18.nodes[0]! as never as { subpaths: { anchors: { inHandle?: { y: number } }[] }[] }
+).subpaths[0]!.anchors[1]!;
 check('slice18 smooth handle mirrors', Math.abs((anchor18.inHandle?.y ?? 0) + 40) < 1e-9);
 const overlay18 = direct18.selectionOverlay(
   doc18,
@@ -1726,7 +1729,7 @@ check(
   overlay18.handles.length === 8 &&
     overlay18.rotateZones.length === 4 &&
     overlay18.anchors.filter((a) => a.selected).length === 2 &&
-    overlay18.segments[0].bothEnds,
+    overlay18.segments[0]!.bothEnds,
 );
 check(
   'slice18 bounding box hit + rotate zone',
@@ -1898,20 +1901,20 @@ doc20.nodes = [node20 as never, { ...node20, id: 'node20b', name: 'node20b' } as
 const rows20 = appearance20.appearanceRows(node20.appearance as never);
 check(
   'slice20 unified rows + opacity last',
-  rows20.length === 4 && rows20[3].type === 'opacity' && rows20[2].type === 'effect',
+  rows20.length === 4 && rows20[3]!.type === 'opacity' && rows20[2]!.type === 'effect',
 );
 const reordered20 = appearance20.reorderAppearanceRow(node20.appearance as never, 'fx20', 0);
 check(
   'slice20 drag reorder interleaves effect',
-  appearance20.appearanceRows(reordered20)[0].id === 'fx20',
+  appearance20.appearanceRows(reordered20)[0]!.id === 'fx20',
 );
 let styled20 = appearance20.createGraphicStyle(doc20, 'node20', 'Smoke style');
-const style20 = styled20.graphicStyles[0];
+const style20 = styled20.graphicStyles[0]!;
 styled20 = appearance20.applyGraphicStyleToNodes(styled20, style20.id, ['node20b']);
 check(
   'slice20 style apply sets link',
-  styled20.nodes[1].appearance.graphicStyleId === style20.id &&
-    styled20.nodes[1].appearance.items.length === 2,
+  styled20.nodes[1]!.appearance.graphicStyleId === style20.id &&
+    styled20.nodes[1]!.appearance.items.length === 2,
 );
 const library20 = appearance20.openGraphicStyleLibrary(doc20, 'Buttons');
 check('slice20 built-in library opens', library20.graphicStyles.length === 3);
@@ -2010,7 +2013,7 @@ check(
       },
     ],
     25,
-  )[0].x1 === 100,
+  )[0]!.x1 === 100,
 );
 
 // Slice 26: transforms (§14).
@@ -2200,7 +2203,7 @@ check(
     .palette[0] === '#0000ff' &&
     web36.applyColourTableEdits(['#ff0000'], { '#fe0000': '#ff0000' }, { '#ff0000': '#0000ff' }, [
       '#ff0000',
-    ]).ignored[0].reason === 'locked',
+    ]).ignored[0]!.reason === 'locked',
 );
 check(
   'slice36 batch progress + hyperlink targets',

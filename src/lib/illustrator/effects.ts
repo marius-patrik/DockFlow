@@ -5,8 +5,10 @@ import {
   type Vec,
   type VectorDocument,
   type VectorNode,
-  type WarpStyle,
 } from './model';
+import { warpPoint } from './warp-effect';
+
+export { warpPoint };
 
 /**
  * Live effects (parity §17) + warp/puppet/reshape brush geometry (§14).
@@ -53,6 +55,7 @@ export function densifySubpaths(subpaths: Subpath[], maxSegment: number): Subpat
     for (let i = 0; i < count; i++) {
       const a = flat[i];
       const b = flat[(i + 1) % flat.length];
+      if (a === undefined || b === undefined) continue;
       points.push(a);
       const dist = Math.hypot(b.x - a.x, b.y - a.y);
       const steps = Math.min(64, Math.floor(dist / Math.max(maxSegment, 0.5)));
@@ -63,7 +66,8 @@ export function densifySubpaths(subpaths: Subpath[], maxSegment: number): Subpat
         });
       }
     }
-    if (!sp.closed && flat.length > 0) points.push(flat[flat.length - 1]);
+    const lastFlat = flat[flat.length - 1];
+    if (!sp.closed && lastFlat) points.push(lastFlat);
     return { closed: sp.closed, anchors: points.map((point) => ({ point })) };
   });
 }
@@ -78,92 +82,6 @@ export function mapSubpathPoints(subpaths: Subpath[], map: (p: Vec) => Vec): Sub
       smooth: a.smooth,
     })),
   }));
-}
-
-/**
- * Warp mapping in normalised bounds coords (u right, v down, 0..1).
- * Bend is percent; horizontal/vertical are the distortion sliders.
- */
-export function warpPoint(
-  u: number,
-  v: number,
-  style: WarpStyle,
-  bend: number,
-  horizontal = 0,
-  vertical = 0,
-): Vec {
-  const b = (bend / 100) * 0.5;
-  const cu = u - 0.5;
-  const cv = v - 0.5;
-  const arch = Math.sin(Math.PI * Math.min(1, Math.max(0, u)));
-  let x = u;
-  let y = v;
-  switch (style) {
-    case 'arc':
-      y = v - b * arch;
-      break;
-    case 'arc-lower':
-      y = v - b * arch * v;
-      break;
-    case 'arc-upper':
-      y = v - b * arch * (1 - v);
-      break;
-    case 'arch':
-      y = v * (1 - b * arch) - b * arch * 0.5;
-      break;
-    case 'bulge':
-      x = 0.5 + cu * (1 + b * (1 - (2 * cv) ** 2));
-      y = 0.5 + cv * (1 + b * (1 - (2 * cu) ** 2));
-      break;
-    case 'flag':
-      y = v + b * 0.6 * Math.sin(2 * Math.PI * u);
-      break;
-    case 'fish':
-      y = 0.5 + cv * (1 + b * cu * 2);
-      x = u + b * 0.3 * (1 - (2 * cv) ** 2);
-      break;
-    case 'fisheye': {
-      const r = Math.hypot(cu, cv);
-      const factor = 1 + b * Math.max(0, 1 - r * 2);
-      x = 0.5 + cu * factor;
-      y = 0.5 + cv * factor;
-      break;
-    }
-    case 'inflate':
-      x = 0.5 + cu * (1 + b * (1 - (2 * cv) ** 2) * 0.7);
-      y = 0.5 + cv * (1 + b * (1 - (2 * cu) ** 2) * 0.7);
-      break;
-    case 'rise':
-      y = v - b * u - b * 0.3 * arch;
-      break;
-    case 'shell-lower':
-      x = 0.5 + cu * (1 + b * v);
-      y = v - b * arch * v * 0.5;
-      break;
-    case 'shell-upper':
-      x = 0.5 + cu * (1 + b * (1 - v));
-      y = v - b * arch * (1 - v) * 0.5;
-      break;
-    case 'squeeze':
-      x = 0.5 + cu * (1 - b * (1 - (2 * cv) ** 2));
-      break;
-    case 'twist': {
-      const r = Math.hypot(cu, cv);
-      const angle = (((bend / 100) * Math.PI) / 2) * Math.max(0, 1 - r);
-      const cos = Math.cos(angle);
-      const sin = Math.sin(angle);
-      x = 0.5 + cu * cos - cv * sin;
-      y = 0.5 + cu * sin + cv * cos;
-      break;
-    }
-    case 'wave':
-      y = v + b * 0.5 * Math.sin(2 * Math.PI * u);
-      x = u + b * 0.2 * Math.sin(2 * Math.PI * v);
-      break;
-  }
-  x += (horizontal / 100) * cv * 0.5;
-  y += (vertical / 100) * cu * 0.5;
-  return { x, y };
 }
 
 const roundedRectSubpaths = (b: EffectBounds, radius: number): Subpath[] => {
@@ -230,12 +148,13 @@ export function offsetPolygon(points: Vec[], offset: number): Vec[] {
   for (let i = 0; i < n; i++) {
     const a = points[i];
     const b = points[(i + 1) % n];
+    if (a === undefined || b === undefined) continue;
     area += a.x * b.y - b.x * a.y;
   }
   const sign = area >= 0 ? 1 : -1;
   return points.map((p, i) => {
-    const prev = points[(i - 1 + n) % n];
-    const next = points[(i + 1) % n];
+    const prev = points[(i - 1 + n) % n] ?? p;
+    const next = points[(i + 1) % n] ?? p;
     const edgeNormal = (a: Vec, b: Vec): Vec => {
       const dx = b.x - a.x;
       const dy = b.y - a.y;
@@ -267,8 +186,8 @@ export function offsetSubpaths(subpaths: Subpath[], offset: number): Subpath[] {
       return {
         closed: false,
         anchors: flat.map((point, i) => {
-          const a = flat[Math.max(0, i - 1)];
-          const b = flat[Math.min(flat.length - 1, i + 1)];
+          const a = flat[Math.max(0, i - 1)] ?? point;
+          const b = flat[Math.min(flat.length - 1, i + 1)] ?? point;
           const dx = b.x - a.x;
           const dy = b.y - a.y;
           const len = Math.hypot(dx, dy) || 1;
@@ -292,8 +211,8 @@ export function outlineStrokeSubpaths(subpaths: Subpath[], weight: number): Subp
     }
     const side = (sign: number): Vec[] =>
       flat.map((point, i) => {
-        const a = flat[Math.max(0, i - 1)];
-        const b = flat[Math.min(flat.length - 1, i + 1)];
+        const a = flat[Math.max(0, i - 1)] ?? point;
+        const b = flat[Math.min(flat.length - 1, i + 1)] ?? point;
         const dx = b.x - a.x;
         const dy = b.y - a.y;
         const len = Math.hypot(dx, dy) || 1;
@@ -316,6 +235,7 @@ function roundCornersSubpaths(subpaths: Subpath[], radius: number): Subpath[] {
       const prev = pts[(i - 1 + n) % n];
       const p = pts[i];
       const next = pts[(i + 1) % n];
+      if (prev === undefined || p === undefined || next === undefined) continue;
       const dPrev = Math.hypot(p.x - prev.x, p.y - prev.y);
       const dNext = Math.hypot(next.x - p.x, next.y - p.y);
       const r = Math.min(radius, dPrev / 2, dNext / 2);
@@ -358,6 +278,7 @@ function scribbleSubpaths(
       for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
         const a = poly[i];
         const b = poly[j];
+        if (a === undefined || b === undefined) continue;
         if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x)
           hit = !hit;
       }
@@ -416,12 +337,14 @@ function arrowheadSubpaths(
     const px = -uy;
     const py = ux;
     if (kind === 'circle')
-      return ellipseSubpaths({
-        x: tip.x - size / 2,
-        y: tip.y - size / 2,
-        width: size,
-        height: size,
-      })[0];
+      return (
+        ellipseSubpaths({
+          x: tip.x - size / 2,
+          y: tip.y - size / 2,
+          width: size,
+          height: size,
+        })[0] ?? null
+      );
     if (kind === 'bar') {
       return {
         closed: false,
@@ -450,10 +373,15 @@ function arrowheadSubpaths(
   };
   for (const sp of subpaths) {
     if (sp.closed || sp.anchors.length < 2) continue;
-    const first = sp.anchors[0].point;
-    const second = sp.anchors[1].point;
-    const last = sp.anchors[sp.anchors.length - 1].point;
-    const beforeLast = sp.anchors[sp.anchors.length - 2].point;
+    const firstAnchor = sp.anchors[0];
+    const secondAnchor = sp.anchors[1];
+    const lastAnchor = sp.anchors[sp.anchors.length - 1];
+    const beforeLastAnchor = sp.anchors[sp.anchors.length - 2];
+    if (!firstAnchor || !secondAnchor || !lastAnchor || !beforeLastAnchor) continue;
+    const first = firstAnchor.point;
+    const second = secondAnchor.point;
+    const last = lastAnchor.point;
+    const beforeLast = beforeLastAnchor.point;
     const startHead = head(first, second, effect.start);
     const endHead = head(last, beforeLast, effect.end);
     if (startHead) extra.push(startHead);
@@ -533,6 +461,7 @@ export function applyGeometryEffect(
         for (let i = 0; i < count; i++) {
           const a = flat[i];
           const b = flat[(i + 1) % flat.length];
+          if (a === undefined || b === undefined) continue;
           const dx = b.x - a.x;
           const dy = b.y - a.y;
           const len = Math.hypot(dx, dy) || 1;
@@ -548,7 +477,8 @@ export function applyGeometryEffect(
             });
           }
         }
-        if (!sp.closed && flat.length) points.push(flat[flat.length - 1]);
+        const lastFlat = flat[flat.length - 1];
+        if (!sp.closed && lastFlat) points.push(lastFlat);
         return { closed: sp.closed, anchors: points.map((point) => ({ point })) };
       });
     }
@@ -780,7 +710,11 @@ export function moveEffect(
       const index = effects.findIndex((effect) => effect.id === effectId);
       const target = index + direction;
       if (index < 0 || target < 0 || target >= effects.length) return node;
-      [effects[index], effects[target]] = [effects[target], effects[index]];
+      const currentEffect = effects[index];
+      const targetEffect = effects[target];
+      if (!currentEffect || !targetEffect) return node;
+      effects[index] = targetEffect;
+      effects[target] = currentEffect;
       return { ...node, appearance: { ...node.appearance, effects } };
     }),
   };

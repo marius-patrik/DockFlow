@@ -219,8 +219,8 @@ export function CadViewport({
       const positions = result.mesh.positions;
       const uvs = new Float32Array((positions.length / 3) * 2);
       for (let vertex = 0; vertex < positions.length / 3; vertex++) {
-        uvs[vertex * 2] = positions[vertex * 3] / 100;
-        uvs[vertex * 2 + 1] = positions[vertex * 3 + 1] / 100;
+        uvs[vertex * 2] = (positions[vertex * 3] ?? 0) / 100;
+        uvs[vertex * 2 + 1] = (positions[vertex * 3 + 1] ?? 0) / 100;
       }
       geometry.setAttribute('uv', new Three.BufferAttribute(uvs, 2));
       const overrides = design.faceAppearanceIds ?? {};
@@ -232,6 +232,7 @@ export function CadViewport({
         const materialIndex = new Map<string, number>();
         for (const face of overrideFaces) {
           const id = overrides[String(face)];
+          if (id === undefined) continue;
           if (!materialIndex.has(id)) {
             materialIndex.set(id, materials.length);
             materials.push(toMaterial(id, face));
@@ -239,7 +240,7 @@ export function CadViewport({
         }
         const triangles = result.mesh.indices.length / 3;
         for (let face = 0; face < triangles; face++) {
-          geometry.addGroup(face * 3, 3, materialIndex.get(overrides[String(face)]) ?? 0);
+          geometry.addGroup(face * 3, 3, materialIndex.get(overrides[String(face)] ?? '') ?? 0);
         }
         group.add(new Three.Mesh(geometry, materials));
       } else {

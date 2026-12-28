@@ -159,7 +159,7 @@ export function resolveAssignments(
     return {
       ...entry,
       effectiveBinding: customized
-        ? overrides[entry.id]
+        ? (overrides[entry.id] ?? null)
         : formatShortcutBinding(defaultBinding(entry, shell), 'windows'),
       customized,
     };
@@ -367,7 +367,7 @@ export function normalizeShortcutBinding(input: string): string | null {
     else keys.push(part);
   }
   if (keys.length !== 1) return null;
-  const key = keys[0];
+  const key = keys[0] ?? '';
   if (
     !/^(f\d{1,2}|[a-z0-9]|arrow(left|right|up|down)|home|end|pageup|pagedown|enter|escape|space|tab|delete|backspace|insert|=|-|>|<|\[|\]|,|\.|\/|'|`|;)$/.test(
       key,
@@ -429,7 +429,8 @@ export function matchShortcut(
   return (
     matches.find((shortcut) => shortcut.category === context) ??
     matches.find((shortcut) => shortcut.category !== 'tables') ??
-    matches[0]
+    matches[0] ??
+    null
   );
 }
 export interface ShortcutBindingConflict {
@@ -673,11 +674,11 @@ export function wordBoundaryOffset(text: string, offset: number, direction: 1 | 
   const isWord = (char: string) => /[\p{L}\p{N}_]/u.test(char);
   let index = Math.min(Math.max(offset, 0), text.length);
   if (direction === 1) {
-    while (index < text.length && !isWord(text[index])) index += 1;
-    while (index < text.length && isWord(text[index])) index += 1;
+    while (index < text.length && !isWord(text[index] ?? '')) index += 1;
+    while (index < text.length && isWord(text[index] ?? '')) index += 1;
   } else {
-    while (index > 0 && !isWord(text[index - 1])) index -= 1;
-    while (index > 0 && isWord(text[index - 1])) index -= 1;
+    while (index > 0 && !isWord(text[index - 1] ?? '')) index -= 1;
+    while (index > 0 && isWord(text[index - 1] ?? '')) index -= 1;
   }
   return index;
 }

@@ -146,7 +146,7 @@ export const gearArea =
 export const trayDeveloped = bendAllowance(90, 2, 2, 0.44) + 20 - 2 - (2 + 2);
 export const trayBlankArea = 100 * (60 + trayDeveloped);
 
-export const CAD_FIXTURES: CadFixture[] = [
+export const CAD_FIXTURES: [CadFixture, ...CadFixture[]] = [
   {
     id: 'bracket',
     name: 'L-bracket 60×40×40',
@@ -276,8 +276,8 @@ export function compareMassProperties(
   ];
   const axes = ['x', 'y', 'z'] as const;
   axes.forEach((axis, index) => {
-    const expected = fixture.reference.centroid[index];
-    const actual = mass.centroid[index];
+    const expected = fixture.reference.centroid[index] ?? 0;
+    const actual = mass.centroid[index] ?? 0;
     checks.push({
       id: `mass.${fixture.id}.centroid-${axis}`,
       harness: 'mass',
@@ -317,7 +317,8 @@ export function compareStepRoundTrip(
       detail: 'surface area preserved (topology proxy with bbox)',
     }),
   ];
-  const span = (mass: CadMassProperties, axis: number) => mass.bbox.max[axis] - mass.bbox.min[axis];
+  const span = (mass: CadMassProperties, axis: number) =>
+    (mass.bbox.max[axis] ?? 0) - (mass.bbox.min[axis] ?? 0);
   (['x', 'y', 'z'] as const).forEach((axis, index) => {
     checks.push(
       numericCheck({
@@ -476,7 +477,7 @@ export const CAD_FEATURE_MATRIX: CadFeatureMatrixEntry[] = [
   },
   {
     kind: 'shell',
-    design: CAD_FIXTURES[1].design,
+    design: CAD_FIXTURES[1]!.design,
     expectedVolume: housingVolume,
     relTol: 0.001,
     derivation: 'outer box minus cavity (housing fixture)',

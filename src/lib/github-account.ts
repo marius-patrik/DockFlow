@@ -28,7 +28,7 @@ export interface ParsedSshKey {
 export function parseSshPublicKey(raw: string): ParsedSshKey | null {
   const parts = raw.trim().split(/\s+/);
   if (parts.length < 2) return null;
-  const [type, blob, ...commentParts] = parts;
+  const [type = '', blob = '', ...commentParts] = parts;
   if (!(SSH_KEY_TYPES as readonly string[]).includes(type)) return null;
   if (!/^[A-Za-z0-9+/]+={0,2}$/.test(blob) || blob.length < 40) return null;
   let bits: number | null = null;

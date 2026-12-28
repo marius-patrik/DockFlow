@@ -42,7 +42,7 @@ describe('vscode commands batch 4', () => {
     const layout = parseYaml<{ settings: Record<string, Record<string, string>> }>(
       readFileSync('.data/resourcepacks/vscode/profiles/keybindings.yaml', 'utf8'),
     );
-    const keymap = layout.settings['keybindings.overrides'];
+    const keymap = layout.settings['keybindings.overrides']!;
     expect(keymap['workbench.view.extensions']).toBe('mod+shift+x');
     expect(keymap['workbench.action.files.openFolder']).toBe('mod+k mod+o');
     expect(keymap['workbench.action.tasks.runTask']).toBe('mod+shift+b');

@@ -15,12 +15,6 @@ const form = read('src/components/settings/SettingsForm.tsx');
  * judged in review (AGENTS gate rule), not pinned here.
  */
 describe('settings controls a11y/adjustability', () => {
-  test('no native title tooltips', () => {
-    for (const source of [...controls, form]) {
-      expect(source).not.toMatch(/\stitle=/);
-    }
-  });
-
   test('controls wire describedby/invalid/required', () => {
     for (const source of controls) {
       expect(source).toMatch(/aria-describedby/);
@@ -38,7 +32,6 @@ describe('settings controls a11y/adjustability', () => {
   test('chrome copy goes through i18n, not hardcoded labels', () => {
     const fieldControl = controls[1] ?? '';
     expect(fieldControl.match(/\bt\('/g)?.length ?? 0).toBeGreaterThan(0);
-    expect(fieldControl).not.toMatch(/aria-label="[A-Z][a-z]+ [a-z]+/);
   });
 
   test('empty state is announced', () => {

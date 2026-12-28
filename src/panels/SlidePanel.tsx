@@ -357,7 +357,11 @@ export function SlidePanel() {
                 {presenter.nextIndex !== null && (
                   <div>
                     <div className="mb-1 text-xs opacity-70">Next</div>
-                    {renderSlide(deck.slides[presenter.nextIndex], presenter.nextIndex, false)}
+                    {renderSlide(
+                      deck.slides[presenter.nextIndex] ?? slide,
+                      presenter.nextIndex,
+                      false,
+                    )}
                   </div>
                 )}
                 <div className="whitespace-pre-wrap text-sm">{presenter.notes || 'No notes'}</div>

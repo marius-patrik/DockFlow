@@ -117,7 +117,11 @@ export function ContextMenuEditor() {
     const index = ids.indexOf(id);
     const nextIndex = index + delta;
     if (index < 0 || nextIndex < 0 || nextIndex >= ids.length) return;
-    [ids[index], ids[nextIndex]] = [ids[nextIndex], ids[index]];
+    const currentItem = ids[index];
+    const nextItem = ids[nextIndex];
+    if (currentItem === undefined || nextItem === undefined) return;
+    ids[index] = nextItem;
+    ids[nextIndex] = currentItem;
     setTarget({ order: ids });
   };
 
@@ -521,6 +525,7 @@ export function ContextMenuEditor() {
           </p>
         </div>
         <Textarea
+          aria-label="Context menu config JSON"
           className="min-h-48 font-mono text-xs"
           value={jsonText ?? JSON.stringify(config, null, 2)}
           onChange={(event) => setJsonText(event.target.value)}

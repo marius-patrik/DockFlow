@@ -58,7 +58,7 @@ describe('slide font', () => {
 
   test('missing fonts reported with substitutes', () => {
     const deck = blankDeck();
-    deck.slides[0].shapes.push(
+    deck.slides[0]!.shapes.push(
       makeSlideShape({ kind: 'text', text: 'x', fontFamily: 'Papyrus' }),
       makeSlideShape({ kind: 'text', text: 'y', fontFamily: 'Papyrus' }),
       makeSlideShape({ kind: 'text', text: 'z', fontFamily: 'Georgia' }),

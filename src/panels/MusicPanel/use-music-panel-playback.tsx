@@ -115,7 +115,11 @@ export function useMusicPanelPlayback(ctx: MusicPanelCore) {
         resumeAudioContext(graphRef.current?.ctx);
         const resumeKey = track.trackId != null ? `track:${track.trackId}` : '';
         const resume = parseResumeMap(localStorage.getItem('dockflow.music.resume'))[resumeKey];
-        if (audioRef.current && shouldResume(resume, track.episodeId ? 'episode' : 'track')) {
+        if (
+          audioRef.current &&
+          resume &&
+          shouldResume(resume, track.episodeId ? 'episode' : 'track')
+        ) {
           audioRef.current.currentTime = resume.positionSec;
         }
         if (track.autoplay === false) return;

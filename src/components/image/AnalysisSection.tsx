@@ -286,6 +286,7 @@ export function AnalysisSection({
             onChange={setScaleLogical}
           />
           <input
+            aria-label="Scale unit"
             className={inputCls}
             value={scaleUnit}
             onChange={(e) => setScaleUnit(e.target.value)}
@@ -359,6 +360,7 @@ export function AnalysisSection({
         <div className={labelCls}>Stack mode (visible layers) + window/level</div>
         <div className="flex flex-wrap gap-1">
           <select
+            aria-label="Stack mode"
             className={inputCls}
             value={stackMode}
             onChange={(e) => setStackMode(e.target.value as (typeof STACK_MODES)[number])}

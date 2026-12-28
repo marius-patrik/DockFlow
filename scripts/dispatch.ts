@@ -17,7 +17,7 @@
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { classifyBranches, wipDecision } from './branch-hygiene-classify';
-import { admissionDecision } from './landing-policy';
+import { admissionDecision, WIP_LIMIT } from './landing-policy';
 
 const root = path.resolve(import.meta.dir, '..');
 const task = process.argv[2];
@@ -69,7 +69,7 @@ if (!process.env.DOCKFLOW_ALLOW_OVER_WIP) {
   // Dirty worktrees count toward WIP (was hardcoded 0: dispatch
   // admitted past the limit while agents held dirty trees).
   // Early-stop once dirty alone reaches the limit.
-  const wipLimit = Number(process.env.DOCKFLOW_WIP_LIMIT ?? 24) || 24;
+  const wipLimit = Number(process.env.DOCKFLOW_WIP_LIMIT ?? WIP_LIMIT) || WIP_LIMIT;
   let dirtyCount = 0;
   const wtPaths = git(['worktree', 'list', '--porcelain'])
     .filter((l) => l.startsWith('worktree '))

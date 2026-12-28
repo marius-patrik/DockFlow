@@ -611,11 +611,14 @@ function resampleCloud(
   let total = 0;
   for (const stroke of strokes) {
     for (let i = 1; i < stroke.length; i++) {
-      const len = dist(stroke[i - 1], stroke[i]);
-      segments.push({ a: stroke[i - 1], b: stroke[i], len });
+      const a = stroke[i - 1];
+      const b = stroke[i];
+      if (!a || !b) continue;
+      const len = dist(a, b);
+      segments.push({ a, b, len });
       total += len;
     }
-    if (stroke.length === 1) segments.push({ a: stroke[0], b: stroke[0], len: 0 });
+    if (stroke.length === 1) segments.push({ a: stroke[0]!, b: stroke[0]!, len: 0 });
   }
   if (total === 0) return strokes.flat().slice(0, count);
   const out: { x: number; y: number }[] = [];

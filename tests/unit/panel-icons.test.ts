@@ -18,14 +18,14 @@ function block(name: string): string {
 
 function keysOf(text: string): Set<string> {
   return new Set(
-    [...text.matchAll(/^\s+(?:'([^']+)'|(\w+)):/gm)].map((match) => match[1] ?? match[2]),
+    [...text.matchAll(/^\s+(?:'([^']+)'|(\w+)):/gm)].map((match) => (match[1] ?? match[2])!),
   );
 }
 
 describe('panel icons', () => {
   test('every default panel icon resolves in both animated and static packs', () => {
     const defaults = [...block('DEFAULT_PANEL_ICON').matchAll(/:\s*'([^']+)'/g)].map(
-      (match) => match[1],
+      (match) => match[1]!,
     );
     expect(defaults.length).toBeGreaterThan(0);
     const animated = keysOf(block('ANIMATED'));

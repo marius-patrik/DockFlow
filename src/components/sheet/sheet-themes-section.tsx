@@ -185,6 +185,7 @@ export function SheetThemesSection(props: Props) {
 
       <p className={headCls}>{t('sheet.themes.effects')}</p>
       <select
+        aria-label={t('sheet.themes.effects')}
         className={inputCls}
         value={theme.effects}
         onChange={(e) =>

@@ -60,15 +60,19 @@ function editDistance(a: string, b: string): number {
   if (Math.abs(a.length - b.length) > 2) return 3;
   const rows = Array.from({ length: a.length + 1 }, (_, i) => i);
   for (let j = 1; j <= b.length; j++) {
-    let prev = rows[0];
+    let prev = rows[0]!;
     rows[0] = j;
     for (let i = 1; i <= a.length; i++) {
-      const next = rows[i];
-      rows[i] = Math.min(rows[i] + 1, rows[i - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      const next = rows[i] ?? 0;
+      rows[i] = Math.min(
+        (rows[i] ?? 0) + 1,
+        (rows[i - 1] ?? 0) + 1,
+        prev + (a[i - 1] === b[j - 1] ? 0 : 1),
+      );
       prev = next;
     }
   }
-  return rows[a.length];
+  return rows[a.length] ?? 0;
 }
 
 /** Score one folded field against folded query tokens; 0 = no match. */
@@ -193,7 +197,7 @@ export function searchMusicLibrary(
       byAlbum.set(key, [...(byAlbum.get(key) ?? []), track]);
     }
     for (const group of byAlbum.values()) {
-      const first = group[0];
+      const first = group[0]!;
       const score = Math.max(
         scoreDiscoveryField(foldDiscoveryText(first.album), tokens),
         scoreDiscoveryField(foldDiscoveryText(first.albumArtist || first.artist), tokens) * 0.9,
@@ -219,10 +223,10 @@ export function searchMusicLibrary(
       byArtist.set(key, [...(byArtist.get(key) ?? []), track]);
     }
     for (const group of byArtist.values()) {
-      const score = scoreDiscoveryField(foldDiscoveryText(group[0].artist), tokens);
+      const score = scoreDiscoveryField(foldDiscoveryText(group[0]?.artist ?? ''), tokens);
       if (score > 0)
         artists.push({
-          artist: group[0].artist,
+          artist: group[0]?.artist ?? '',
           trackCount: group.length,
           albumCount: new Set(group.map((track) => foldDiscoveryText(track.album)).filter(Boolean))
             .size,
@@ -536,7 +540,7 @@ export function similarArtists(
     const score = genreScore * 10 + (featureCount ? (featureFit / featureCount) * 30 : 0);
     if (score > 0)
       results.push({
-        artist: group[0].artist,
+        artist: group[0]?.artist ?? '',
         score: Math.round(score * 10) / 10,
         trackCount: group.length,
         sharedGenres,

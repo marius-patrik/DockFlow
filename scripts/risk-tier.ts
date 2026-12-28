@@ -82,7 +82,7 @@ if (import.meta.main) {
   let maxTier: number | null = null;
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--files') {
-      while (argv[i + 1] && !argv[i + 1].startsWith('--')) files.push(argv[++i]);
+      while (argv[i + 1] && !argv[i + 1]!.startsWith('--')) files.push(argv[++i]!);
     } else if (argv[i] === '--max-tier') maxTier = Number(argv[++i]);
   }
   if (files.length === 0) {

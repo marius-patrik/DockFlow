@@ -97,7 +97,7 @@ export function smartArtGeometry(input: DocumentSmartArt): SmartArtGeometry {
     }
     if (!centreFirst && count > 1) {
       centres.forEach(([x, y], k) => {
-        const [nx, ny] = centres[(k + 1) % count];
+        const [nx, ny] = centres[(k + 1) % count] ?? [x, y];
         link(x, y, nx, ny, true);
       });
     }
@@ -157,25 +157,25 @@ export function smartArtGeometry(input: DocumentSmartArt): SmartArtGeometry {
       const entry: TreeNode = { index, children: [] };
       while (stack.length > item.level) stack.pop();
       if (stack.length === 0) roots.push(entry);
-      else stack[stack.length - 1].children.push(entry);
+      else stack[stack.length - 1]!.children.push(entry);
       stack[item.level] = entry;
       stack.length = item.level + 1;
     });
     let leaf = 0;
     const leaves = Math.max(
       1,
-      items.filter((_, i) => !items[i + 1] || items[i + 1].level <= items[i].level).length,
+      items.filter((_, i) => !items[i + 1] || items[i + 1]!.level <= items[i]!.level).length,
     );
     const maxDepth = Math.max(...items.map((i) => i.level)) + 1;
     const place = (entry: TreeNode): number => {
-      const depth = items[entry.index].level;
+      const depth = items[entry.index]!.level;
       let slot: number;
       if (entry.children.length === 0) {
         slot = leaf;
         leaf += 1;
       } else {
         const slots = entry.children.map(place);
-        slot = (slots[0] + slots[slots.length - 1]) / 2;
+        slot = ((slots[0] ?? 0) + (slots[slots.length - 1] ?? 0)) / 2;
       }
       const along = leaves === 1 ? 0.5 : slot / (leaves - 1 || 1);
       const across = maxDepth === 1 ? 0.5 : depth / (maxDepth - 1);
@@ -354,7 +354,7 @@ export function smartArtSvg(input: DocumentSmartArt): string {
   const geometry = smartArtGeometry(graphic);
   const scheme =
     SMARTART_COLOUR_SCHEMES.find((entry) => entry.id === graphic.colourSchemeId) ??
-    SMARTART_COLOUR_SCHEMES[0];
+    SMARTART_COLOUR_SCHEMES[0]!;
   const polished = graphic.styleId === 'polished' || graphic.styleId === 'intense';
   const outlineOnly = graphic.styleId === 'outline';
   const defs = polished
@@ -375,9 +375,9 @@ export function smartArtSvg(input: DocumentSmartArt): string {
     .join('');
   const nodeSvg = geometry.nodes
     .map((entry) => {
-      const item = graphic.items[entry.itemIndex];
+      const item = graphic.items[entry.itemIndex]!;
       const paletteIndex = entry.itemIndex % scheme.colours.length;
-      const palette = scheme.colours[paletteIndex];
+      const palette = scheme.colours[paletteIndex]!;
       const fill = outlineOnly
         ? '#ffffff'
         : polished
@@ -445,7 +445,7 @@ export function smartArtToShapes(input: DocumentSmartArt): DocumentShape[] {
   const geometry = smartArtGeometry(graphic);
   const scheme =
     SMARTART_COLOUR_SCHEMES.find((entry) => entry.id === graphic.colourSchemeId) ??
-    SMARTART_COLOUR_SCHEMES[0];
+    SMARTART_COLOUR_SCHEMES[0]!;
   const shapeIds: Record<SmartArtNodeShape, string> = {
     rounded: 'rounded-rectangle',
     rect: 'rectangle',
@@ -457,11 +457,11 @@ export function smartArtToShapes(input: DocumentSmartArt): DocumentShape[] {
   return geometry.nodes
     .filter((entry) => !entry.icon)
     .map((entry) => {
-      const palette = scheme.colours[entry.itemIndex % scheme.colours.length];
+      const palette = scheme.colours[entry.itemIndex % scheme.colours.length]!;
       return normalizeDocumentShape({
         kind: 'shape',
         shapeId: shapeIds[entry.shape],
-        text: graphic.items[entry.itemIndex].text,
+        text: graphic.items[entry.itemIndex]!.text,
         widthCm: (entry.w / geometry.width) * graphic.widthCm,
         heightCm: (entry.h / geometry.height) * graphic.heightCm,
         fill: palette.fill,

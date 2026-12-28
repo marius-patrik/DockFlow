@@ -384,7 +384,7 @@ export const videoStreamingProcedures = {
       // DIDL-Lite arrives XML-escaped inside <Result>.
       const resultMatch = body.match(/<Result>([\s\S]*?)<\/Result>/);
       const didl = resultMatch
-        ? resultMatch[1]
+        ? resultMatch[1]!
             .replace(/&lt;/g, '<')
             .replace(/&gt;/g, '>')
             .replace(/&quot;/g, '"')
@@ -442,7 +442,7 @@ export const videoStreamingProcedures = {
       const rate = (value: unknown): number | null => {
         if (typeof value !== 'string') return null;
         const [num, den] = value.split('/').map(Number);
-        return den ? num / den : num || null;
+        return den ? num! / den : num || null;
       };
       const analysis = analyzeCadence({
         fieldOrder: typeof stream?.field_order === 'string' ? stream.field_order : null,

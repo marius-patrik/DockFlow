@@ -197,5 +197,5 @@ export const WORKING_SPACES: WorkingSpace[] = [
 ];
 
 export function workingSpace(id: string): WorkingSpace {
-  return WORKING_SPACES.find((s) => s.id === id) ?? WORKING_SPACES[0];
+  return (WORKING_SPACES.find((s) => s.id === id) ?? WORKING_SPACES[0])!;
 }

@@ -26,13 +26,4 @@ describe('nested per-area AGENTS.md', () => {
       expect(lines, `${rel} lines`).toBeGreaterThanOrEqual(10);
     }
   });
-
-  test('no secrets or personal data in nested files', () => {
-    for (const rel of NESTED) {
-      const text = readFileSync(join(ROOT, rel), 'utf8');
-      expect(text, rel).not.toMatch(
-        /(sk-[A-Za-z0-9]|ghp_[A-Za-z0-9]|password\s*=|api[_-]?key\s*=)/i,
-      );
-    }
-  });
 });

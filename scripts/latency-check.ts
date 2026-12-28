@@ -81,16 +81,6 @@ try {
   // answering input — proxied by the statusbar/titlebar mounting.
   await page.waitForSelector('[data-shell-region]', { timeout: 60_000 }).catch(() => undefined);
   report('shell interactive', [Date.now() - navStart], PERF_BUDGET.latencyMs.shellInteractive);
-  await page.evaluate(() => {
-    const w = window as unknown as { __dockflowCls: { value: number; hadRecentInput: boolean }[] };
-    w.__dockflowCls = [];
-    new PerformanceObserver((list) => {
-      for (const entry of list.getEntries()) {
-        const shift = entry as PerformanceEntry & { value: number; hadRecentInput: boolean };
-        w.__dockflowCls.push({ value: shift.value, hadRecentInput: shift.hadRecentInput });
-      }
-    }).observe({ type: 'layout-shift', buffered: true });
-  });
   await page.waitForTimeout(3000);
 
   // Load: navigation timing + transferred resource bytes, so a load
@@ -207,7 +197,7 @@ try {
   if (gapVerdict === 'fail') failures++;
   const sorted = [...gaps].sort((a, b) => a - b);
   const p95 = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))];
-  const over = gaps.filter((gap) => gap > PERF_BUDGET.frameGapMs).length;
+  const over = gaps.filter((gap: number) => gap > PERF_BUDGET.frameGapMs).length;
   console.log(
     `${gapVerdict === 'fail' ? 'FAIL' : gapVerdict === 'warn' ? 'warn' : 'ok  '} frame gaps — ` +
       (gaps.length
@@ -227,13 +217,13 @@ try {
   const clsVerdict = layoutShiftVerdict(shifts, PERF_BUDGET.cls);
   if (clsVerdict === 'fail') failures++;
   const cls = (shifts ?? [])
-    .filter((shift) => !shift.hadRecentInput)
-    .reduce((sum, shift) => sum + shift.value, 0);
+    .filter((shift: LayoutShiftEntry) => !shift.hadRecentInput)
+    .reduce((sum: number, shift: LayoutShiftEntry) => sum + shift.value, 0);
   console.log(
     `${clsVerdict === 'fail' ? 'FAIL' : clsVerdict === 'warn' ? 'warn' : 'ok  '} layout shift — ` +
       (shifts
         ? `CLS ${cls.toFixed(3)} (budget ${PERF_BUDGET.cls}, ` +
-          `${shifts.filter((shift) => !shift.hadRecentInput).length} counted shifts)`
+          `${shifts.filter((shift: LayoutShiftEntry) => !shift.hadRecentInput).length} counted shifts)`
         : 'observer never ran (client unobserved)'),
   );
 } finally {

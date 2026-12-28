@@ -66,8 +66,8 @@ export function normalizePathfinderOptions(input: unknown): PathfinderOptions {
 const ringArea = (ring: Ring): number => {
   let area = 0;
   for (let i = 0; i < ring.length; i++) {
-    const [x1, y1] = ring[i];
-    const [x2, y2] = ring[(i + 1) % ring.length];
+    const [x1 = 0, y1 = 0] = ring[i] ?? [];
+    const [x2 = 0, y2 = 0] = ring[(i + 1) % ring.length] ?? [];
     area += x1 * y2 - x2 * y1;
   }
   return area / 2;
@@ -80,6 +80,7 @@ function removeCollinear(ring: Ring, epsilon: number): Ring {
     const prev = ring[(i - 1 + ring.length) % ring.length];
     const point = ring[i];
     const next = ring[(i + 1) % ring.length];
+    if (prev === undefined || point === undefined || next === undefined) continue;
     const cross =
       (point[0] - prev[0]) * (next[1] - point[1]) - (point[1] - prev[1]) * (next[0] - point[0]);
     const scale = Math.hypot(next[0] - prev[0], next[1] - prev[1]) || 1;
@@ -224,6 +225,7 @@ export function simplifyWithOptions(
         const prev = original.anchors[(i - 1 + n) % n];
         const anchor = original.anchors[i];
         const next = original.anchors[(i + 1) % n];
+        if (prev === undefined || anchor === undefined || next === undefined) continue;
         if (!sp.closed && (i === 0 || i === n - 1)) continue;
         if (turnAngle(prev.point, anchor.point, next.point) < options.angleThreshold) continue;
         if (
@@ -471,7 +473,7 @@ export function trimMarkSubpaths(
 const hexToRgb = (hex: string): [number, number, number] => {
   const match = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
   if (!match) return [0, 0, 0];
-  const value = Number.parseInt(match[1], 16);
+  const value = Number.parseInt(match[1] ?? '0', 16);
   return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
 };
 
@@ -486,16 +488,20 @@ const rgbToHex = ([r, g, b]: [number, number, number]): string =>
 
 export function gradientColorAt(gradient: GradientPaint, t: number): string {
   const stops = [...gradient.stops].sort((a, b) => a.offset - b.offset);
-  if (stops.length === 0) return '#000000';
-  if (t <= stops[0].offset) return stops[0].color;
+  const firstStop = stops[0];
   const last = stops[stops.length - 1];
+  if (!firstStop || !last) return '#000000';
+  if (t <= firstStop.offset) return firstStop.color;
   if (t >= last.offset) return last.color;
   for (let i = 1; i < stops.length; i++) {
-    if (t <= stops[i].offset) {
-      const span = stops[i].offset - stops[i - 1].offset || 1;
-      const local = (t - stops[i - 1].offset) / span;
-      const a = hexToRgb(stops[i - 1].color);
-      const b = hexToRgb(stops[i].color);
+    const stop = stops[i];
+    const prevStop = stops[i - 1];
+    if (!stop || !prevStop) continue;
+    if (t <= stop.offset) {
+      const span = stop.offset - prevStop.offset || 1;
+      const local = (t - prevStop.offset) / span;
+      const a = hexToRgb(prevStop.color);
+      const b = hexToRgb(stop.color);
       return rgbToHex([
         a[0] + (b[0] - a[0]) * local,
         a[1] + (b[1] - a[1]) * local,

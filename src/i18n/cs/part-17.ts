@@ -578,8 +578,9 @@ export default {
     restoreSnapshot: 'Obnovit snímek',
     skipSnapshot: 'Přeskočit snímek',
     typeToConfirm: 'Pro potvrzení napište {{phrase}}',
-    signOutDirtyTitle: 'Odhlásit se s neuloženými změnami?',
-    signOutDirtyBody: '{{count}} soubor(ů) má neuložené změny. Odhlášením je můžete ztratit.',
-    signOutAnyway: 'Přesto se odhlásit',
+    signOutDirtyTitle: 'Odhlásit se s {{count}} neuloženými soubory?',
+    signOutDirtyBody:
+      'Neuložené změny v {{files}} budou při odhlášení ztraceny. Nejprve je uložte, nebo se přesto odhlaste.',
+    signOutAnyway: 'Přesto odhlásit',
   },
 };

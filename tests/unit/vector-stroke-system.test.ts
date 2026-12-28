@@ -32,9 +32,9 @@ describe('vector stroke system (§9)', () => {
   test('aligned pattern fits integer repeats exactly', () => {
     const fitted = alignedDashPattern([8, 4], 100);
     // n dashes + (n-1) gaps fill the run exactly, dash at both ends
-    const n = Math.round((100 + fitted[1]) / (fitted[0] + fitted[1]));
-    expect(n * fitted[0] + (n - 1) * fitted[1]).toBeCloseTo(100, 6);
-    expect(fitted[0] / fitted[1]).toBeCloseTo(2, 6);
+    const n = Math.round((100 + fitted[1]!) / (fitted[0]! + fitted[1]!));
+    expect(n * fitted[0]! + (n - 1) * fitted[1]!).toBeCloseTo(100, 6);
+    expect(fitted[0]! / fitted[1]!).toBeCloseTo(2, 6);
     expect(alignedDashPattern([], 100)).toEqual([]);
     expect(alignedDashPattern([6], 48)[0]).toBeCloseTo(48 / 9, 6);
   });
@@ -58,13 +58,13 @@ describe('vector stroke system (§9)', () => {
     ];
     const runs = dashRuns(pts, false, style({ dash: [10, 6], dashAlign: 'corners' }));
     const starts = runs.map((r) => r[0]);
-    const ends = runs.map((r) => r[r.length - 1]);
+    const ends = runs.map((r) => r[r.length - 1]!);
     expect(starts[0]).toEqual({ x: 0, y: 0 });
     expect(ends.some((p) => Math.abs(p.x - 97) < 0.01 && Math.abs(p.y) < 0.01)).toBe(true);
     expect(ends[ends.length - 1]).toEqual({ x: 97, y: 61 });
     // plain mode does not adjust: first gap ends at 10, dash resumes 16
     const plain = dashRuns(pts, false, style({ dash: [10, 6] }));
-    expect(plain[0][plain[0].length - 1].x).toBeCloseTo(10, 6);
+    expect(plain[0]![plain[0]!.length - 1]!.x).toBeCloseTo(10, 6);
   });
 
   test('preview bounds include weight, align, caps and arrows', () => {
@@ -134,7 +134,7 @@ describe('vector stroke system (§9)', () => {
         ],
       }),
     );
-    const ys = tapered[0].anchors.map((a) => a.point.y);
+    const ys = tapered[0]!.anchors.map((a) => a.point.y);
     expect(Math.max(...ys) - Math.min(...ys)).toBeCloseTo(20, 6);
   });
 

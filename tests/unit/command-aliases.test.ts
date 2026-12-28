@@ -184,7 +184,7 @@ describe('command aliases', () => {
     const layout = parseYaml<{ settings: Record<string, Record<string, string>> }>(
       readFileSync('.data/resourcepacks/vscode/profiles/keybindings.yaml', 'utf8'),
     );
-    const keymap = layout.settings['keybindings.overrides'];
+    const keymap = layout.settings['keybindings.overrides']!;
     expect(keymap['workbench.action.showCommands']).toBe('mod+shift+p');
     expect(keymap['workbench.action.quickOpen']).toBe('mod+p');
     expect(keymap['workbench.action.toggleSidebarVisibility']).toBe('mod+b');

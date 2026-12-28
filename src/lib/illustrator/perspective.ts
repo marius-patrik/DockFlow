@@ -273,7 +273,9 @@ export function dimensionArtwork(spec: DimensionSpec): VectorNode {
     children.push(lineNode('Angle arm', [center, p1]));
     children.push(lineNode('Angle arm', [center, p2]));
     children.push(lineNode('Angle arc', arc));
-    children.push(arrowNode(arc[arc.length - 1], a2 + (sweep >= 0 ? Math.PI / 2 : -Math.PI / 2)));
+    children.push(
+      arrowNode(arc[arc.length - 1] ?? center, a2 + (sweep >= 0 ? Math.PI / 2 : -Math.PI / 2)),
+    );
     const mid = a1 + sweep / 2;
     const label =
       spec.textOverride ?? `${((Math.abs(sweep) * 180) / Math.PI).toFixed(spec.precision)}°`;

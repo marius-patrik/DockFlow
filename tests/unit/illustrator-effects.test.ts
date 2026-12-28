@@ -22,7 +22,6 @@ import {
   removeEffect,
   subpathsBounds,
   updateEffect,
-  warpPoint,
 } from '../../src/lib/illustrator/effects';
 import { evaluateDocument, expandAppearance } from '../../src/lib/illustrator/evaluate';
 import {
@@ -37,6 +36,7 @@ import {
 } from '../../src/lib/illustrator/model';
 import { exportSvg } from '../../src/lib/illustrator/svg';
 import { applyWarpBrush } from '../../src/lib/illustrator/warp-brush';
+import { warpPoint } from '../../src/lib/illustrator/warp-effect';
 
 const rect = (id: string, x: number, y: number, color = '#e03131'): VectorNode => ({
   kind: 'shape',
@@ -74,23 +74,23 @@ describe('live effects', () => {
   test('warp effect bends evaluated geometry and stays editable', () => {
     const doc = docWith(rect('a', 0, 0));
     const warped = applyEffectToSelection(doc, ['a'], defaultEffect('warp'));
-    const bounds = nodeBounds(evaluateDocument(warped)[0].node);
+    const bounds = nodeBounds(evaluateDocument(warped)[0]!.node);
     expect(bounds.y).toBeLessThan(0);
-    const effectId = warped.nodes[0].appearance.effects?.[0].id ?? '';
+    const effectId = warped.nodes[0]!.appearance.effects![0]!.id ?? '';
     const flattened = updateEffect(warped, 'a', effectId, { bend: 0 });
-    expect(nodeBounds(evaluateDocument(flattened)[0].node).y).toBeCloseTo(0);
+    expect(nodeBounds(evaluateDocument(flattened)[0]!.node).y).toBeCloseTo(0);
     const removed = removeEffect(flattened, 'a', effectId);
-    expect(removed.nodes[0].appearance.effects).toEqual([]);
+    expect(removed.nodes[0]!.appearance.effects).toEqual([]);
   });
 
   test('effect stack order, visibility and move', () => {
     let doc = docWith(rect('a', 0, 0));
     doc = applyEffectToSelection(doc, ['a'], defaultEffect('twist'));
     doc = applyEffectToSelection(doc, ['a'], defaultEffect('zigzag'));
-    const [first, second] = doc.nodes[0].appearance.effects ?? [];
-    const moved = moveEffect(doc, 'a', second.id, -1);
-    expect(moved.nodes[0].appearance.effects?.[0].id).toBe(second.id);
-    const hidden = updateEffect(moved, 'a', first.id, { visible: false });
+    const [first, second] = doc.nodes[0]!.appearance.effects ?? [];
+    const moved = moveEffect(doc, 'a', second!.id, -1);
+    expect(moved.nodes[0]!.appearance.effects![0]!.id).toBe(second!.id);
+    const hidden = updateEffect(moved, 'a', first!.id, { visible: false });
     expect(evaluateDocument(hidden).length).toBe(1);
   });
 
@@ -99,7 +99,7 @@ describe('live effects', () => {
     const effect = { ...defaultEffect('transform'), copies: 3, moveX: 120 };
     const evaluated = evaluateDocument(applyEffectToSelection(doc, ['a'], effect as never));
     expect(evaluated.length).toBe(4);
-    expect(nodeBounds(evaluated[3].node).x).toBeCloseTo(360);
+    expect(nodeBounds(evaluated[3]!.node).x).toBeCloseTo(360);
   });
 
   test('drop shadow and outer glow add silhouette layers behind', () => {
@@ -111,7 +111,7 @@ describe('live effects', () => {
     const glowed = evaluateDocument(
       applyEffectToSelection(doc, ['a'], defaultEffect('outer-glow')),
     );
-    expect(nodeBounds(glowed[0].node).width).toBeGreaterThan(100);
+    expect(nodeBounds(glowed[0]!.node).width).toBeGreaterThan(100);
   });
 
   test('geometry effects: pucker, roughen seeded, zigzag, convert, offset, round', () => {
@@ -127,13 +127,13 @@ describe('live effects', () => {
     const roughB = applyGeometryEffect(subpaths, defaultEffect('roughen'), bounds);
     expect(JSON.stringify(roughA)).toBe(JSON.stringify(roughB));
     const zigzag = applyGeometryEffect(subpaths, defaultEffect('zigzag'), bounds);
-    expect(zigzag?.[0].anchors.length).toBeGreaterThan(subpaths[0].anchors.length);
+    expect(zigzag![0]!.anchors.length).toBeGreaterThan(subpaths[0]!.anchors.length);
     const ellipse = applyGeometryEffect(subpaths, defaultEffect('convert-to-shape'), bounds);
-    expect(ellipse?.[0].anchors.length).toBe(4);
+    expect(ellipse![0]!.anchors.length).toBe(4);
     const offset = applyGeometryEffect(subpaths, defaultEffect('offset-path'), bounds);
     expect(subpathsBounds(offset ?? []).width).toBeGreaterThan(100);
     const rounded = applyGeometryEffect(subpaths, defaultEffect('round-corners'), bounds);
-    expect(rounded?.[0].anchors.length).toBe(8);
+    expect(rounded![0]!.anchors.length).toBe(8);
     const marks = applyGeometryEffect(subpaths, defaultEffect('crop-marks'), bounds);
     expect(marks?.length).toBe(subpaths.length + 8);
     const scribble = applyGeometryEffect(subpaths, defaultEffect('scribble'), bounds);
@@ -148,7 +148,7 @@ describe('live effects', () => {
       showMesh: false,
     };
     const evaluated = evaluateDocument(applyEffectToSelection(doc, ['a'], effect as never));
-    expect(nodeBounds(evaluated[0].node).x + nodeBounds(evaluated[0].node).width).toBeGreaterThan(
+    expect(nodeBounds(evaluated[0]!.node).x + nodeBounds(evaluated[0]!.node).width).toBeGreaterThan(
       105,
     );
   });
@@ -156,8 +156,8 @@ describe('live effects', () => {
   test('expand appearance bakes effects to plain paths', () => {
     const doc = applyEffectToSelection(docWith(rect('a', 0, 0)), ['a'], defaultEffect('warp'));
     const expanded = expandAppearance(doc, ['a']);
-    expect(expanded.nodes[0].kind).toBe('path');
-    expect(expanded.nodes[0].appearance.effects).toBeUndefined();
+    expect(expanded.nodes[0]!.kind).toBe('path');
+    expect(expanded.nodes[0]!.appearance.effects).toBeUndefined();
   });
 });
 
@@ -165,11 +165,11 @@ describe('envelope', () => {
   test('make with warp evaluates bent, release restores contents', () => {
     const doc = docWith(rect('a', 0, 0));
     const enveloped = makeEnvelope(doc, ['a'], defaultEnvelope('warp'));
-    expect(enveloped.nodes[0].kind).toBe('group');
-    expect(nodeBounds(evaluateDocument(enveloped)[0].node).y).toBeLessThan(0);
-    const groupId = enveloped.nodes[0].id;
+    expect(enveloped.nodes[0]!.kind).toBe('group');
+    expect(nodeBounds(evaluateDocument(enveloped)[0]!.node).y).toBeLessThan(0);
+    const groupId = enveloped.nodes[0]!.id;
     const released = releaseEnvelope(enveloped, [groupId]);
-    expect(released.nodes[0].id).toBe('a');
+    expect(released.nodes[0]!.id).toBe('a');
   });
 
   test('mesh envelope maps through control offsets', () => {
@@ -194,7 +194,7 @@ describe('envelope', () => {
     const enveloped = makeEnvelope(doc, ['a', 'top'], defaultEnvelope('top-object'));
     const evaluated = evaluateDocument(enveloped);
     expect(evaluated.length).toBe(1);
-    expect(nodeBounds(evaluated[0].node).x).toBeGreaterThanOrEqual(199);
+    expect(nodeBounds(evaluated[0]!.node).x).toBeGreaterThanOrEqual(199);
   });
 });
 
@@ -204,7 +204,7 @@ describe('blend', () => {
     const blended = makeBlend(doc, ['a', 'b'], { ...defaultBlend(), steps: 3 });
     const evaluated = evaluateDocument(blended);
     expect(evaluated.length).toBe(5);
-    const middle = evaluated[2].node;
+    const middle = evaluated[2]!.node;
     expect(nodeBounds(middle).x).toBeCloseTo(150, 0);
     const fill = middle.appearance.items.find((item) => item.kind === 'fill');
     expect(fill?.paint).toEqual({ type: 'solid', color: '#808080' });
@@ -215,16 +215,16 @@ describe('blend', () => {
     expect(
       blendStepCount(
         { ...defaultBlend(), spacing: 'smooth-color' },
-        doc.nodes[0],
-        doc.nodes[1],
+        doc.nodes[0]!,
+        doc.nodes[1]!,
         doc,
       ),
     ).toBe(255);
     expect(
       blendStepCount(
         { ...defaultBlend(), spacing: 'specified-distance', distance: 100 },
-        doc.nodes[0],
-        doc.nodes[1],
+        doc.nodes[0]!,
+        doc.nodes[1]!,
         doc,
       ),
     ).toBe(2);
@@ -233,12 +233,12 @@ describe('blend', () => {
   test('reverse front to back swaps sources; expand bakes steps', () => {
     const doc = docWith(rect('a', 0, 0), rect('b', 300, 0));
     const blended = makeBlend(doc, ['a', 'b'], defaultBlend());
-    const groupId = blended.nodes[0].id;
+    const groupId = blended.nodes[0]!.id;
     const reversed = reverseBlend(blended, groupId, 'front-to-back');
-    const group = reversed.nodes[0];
-    expect(group.kind === 'group' && group.children[0].id).toBe('b');
+    const group = reversed.nodes[0]!;
+    expect(group.kind === 'group' && group.children[0]!.id).toBe('b');
     const expanded = expandAppearance(blended, [groupId]);
-    const expandedGroup = expanded.nodes[0];
+    const expandedGroup = expanded.nodes[0]!;
     expect(expandedGroup.kind === 'group' && expandedGroup.children.length).toBe(7);
     expect(expandedGroup.kind === 'group' && expandedGroup.blend).toBeUndefined();
   });
@@ -247,7 +247,7 @@ describe('blend', () => {
     const ellipseNode = rect('b', 300, 0);
     if (ellipseNode.kind === 'shape') ellipseNode.shape = 'ellipse';
     const doc = docWith(rect('a', 0, 0), ellipseNode);
-    const middle = blendIntermediate(doc, doc.nodes[0], doc.nodes[1], 0.5);
+    const middle = blendIntermediate(doc, doc.nodes[0]!, doc.nodes[1]!, 0.5);
     expect(middle.kind).toBe('path');
     expect(nodeBounds(middle).x).toBeGreaterThan(100);
   });
@@ -262,7 +262,7 @@ describe('repeat', () => {
     expect(evaluateDocument(radial).length).toBe(8);
     const mirror = makeRepeat(doc, ['a'], defaultRepeat('mirror'));
     expect(evaluateDocument(mirror).length).toBe(2);
-    const groupId = grid.nodes[0].id;
+    const groupId = grid.nodes[0]!.id;
     const updated = updateRepeat(grid, groupId, { columns: 4 });
     expect(evaluateDocument(updated).length).toBe(8);
   });

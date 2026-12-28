@@ -170,7 +170,7 @@ export const illustratorRouter = t.router({
           document: normalizeDocument(input.document),
         })
         .returning();
-      return toClient(row);
+      return toClient(row!);
     }),
   update: protectedProcedure
     .input(

@@ -238,10 +238,9 @@ checked — that is the flip condition for these boxes, TODO row 35).
   screens), progress with stage labels for long work (conversion,
   import, clone), cancel where possible, >10 s explains itself.
   (`PanelSkeleton` list/table/cards/detail layouts and `PanelLoading`
-  take a stage label + cancel and explain themselves after 10 s;
-  KiCad loading no longer renders as an empty state. Long-work
-  callers still to adopt stage/cancel.)
-- [x] **P0** Errors: plain-language cause + exact recovery action +
+  stage label + cancel, >10 s explanation; KiCad loading no longer
+  renders as an empty state. Long-work callers still to adopt
+  stage/cancel.)- [x] **P0** Errors: plain-language cause + exact recovery action +
   "details" disclosure with the technical message + copy-report button;
   never raw stack/compiler output; error boundary per panel with
   retry/reload-panel, shell survives. (`PanelError`/`PanelErrorBoundary`
@@ -531,49 +530,85 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   style, never clipped by overflow — accept: keyboard walk screenshot
   set per panel. (Shell ring covers buttons/links/tabs/[tabindex] in
   `index.css` and fields — input/select/textarea/contenteditable — in
-  `src/focus-ring.css`, gate-tested; box flips after the screenshot set.)
+  `src/focus-ring.css`, gate-tested; box flips after the screenshot set.
+  Role controls — menuitem/option/treeitem/switch/slider/link — and
+  contenteditable variants now share the ring, and focusable elements
+  carry scroll-margin so focus is not clipped/hidden (WCAG 2.4.11);
+  gate `tests/unit/ux-checklist-h-a11y.test.ts`.)
 - [ ] **P0** Logical tab order; roving tabindex in lists/menus/tabs;
   focus trapped in dialogs/menus/palette and restored on close.
-  (Base UI dialog/menu/select primitives trap + restore focus and
-  rove within menus; shell-wide tab-order walk + list roving audit
-  remain.)
+  (Custom tablists — shell-edit, document/PDF sidebars, KiCad, document
+  shapes/text bars — and the pinned jump menu now rove via
+  `src/lib/accessibility/handle-roving-key-down.ts`, one tab stop,
+  arrows/Home/End; no positive tabindex anywhere. Lists and the
+  keyboard-walk evidence remain. Base UI dialog/menu/select primitives
+  trap + restore focus and rove within menus; shell-wide tab-order
+  walk + list roving audit remain.)
 - [x] **P0** Skip links + landmarks: one `<main>`, labelled navs,
   `html lang` follows i18n locale (empty today) — accept: DOM audit.
 - [ ] **P0** Every icon-only control has an accessible name (done
   2026-12-28: 34 labelled, gate `icon-button-accessible-names.test.ts`);
   every input a label; live regions announce toasts, save state, chat
-  streaming completion, terminal bell (opt-in). (Toasts announce via
-  the Base UI viewport `aria-live="polite"`; sync/save state is a
-  `role="status"` region. Terminal bell: visual badge plus opt-in
+  streaming completion, terminal bell (opt-in). (120+ previously
+  unlabelled inputs/selects/textareas labelled from their visible
+  sibling labels — audit: 0 unlabelled select/textarea, remaining
+  inputs are hidden file pickers; toasts announce via the Base UI
+  viewport `aria-live="polite"`, sync/save state is a `role="status"`
+  region, sync/music status and chat completion announce via sr-only
+  live text. Terminal bell: visual badge plus opt-in
   `terminal.bellAnnounce` polite live region that re-announces every
-  ring, TODO row 43. Remaining: chat streaming completion.)
+  ring, TODO row 43.)
 - [ ] **P0** Full keyboard paths for drag operations (tab move, panel
   split/float, pinned reorder, diagram edit, file move) with visible
-  drop indicators.
+  drop indicators. (Tab move left/right buttons in the group header;
+  split/float buttons, pinned move earlier/later context actions,
+  diagram arrow-nudge, file cut/paste and shell-layout KeyboardSensor
+  already existed. Drop indicators now render through the shell
+  `data-drop-indicator` system (profile outline/fill/dashed styles):
+  file-tree folder targets and pinned-app reorder targets carry it via
+  `dropIndicatorAttrs`, unit-tested. Screenshot evidence remains.)
 - [x] **P0** Target size ≥24 px (WCAG 2.2 AA), ≥40 px on touch; the 5
   sub-24 px shell targets fixed or padded.
 - [ ] **P1** Screen-reader passes (VoiceOver/NVDA) for shell + each
   panel; canvas surfaces (diagram, PDF, terminal) expose text
-  alternatives/summaries. (Terminal: xterm screenReaderMode on by
-  default via `terminal.screenReaderMode`, live-applied, rows exposed
-  as text with output announced; resolver gate-tested. VoiceOver/NVDA
+  alternatives/summaries. (Diagram canvas has an sr-only node/edge/
+  selection summary, PDF canvas is aria-hidden beside its text layer
+  with named pages, image/UV canvases are named — UV arrows select
+  islands. Terminal: xterm screenReaderMode on by default via
+  `terminal.screenReaderMode`, live-applied, rows exposed as text
+  with output announced; resolver gate-tested. VoiceOver/NVDA
   passes remain, box stays open.)
 - [ ] **P1** Zoom to 200% without loss; text-spacing overrides tolerated;
   forced-colors (Windows HC) mode respected. (Forced-colors slice:
   `src/forced-colors.css` maps every semantic surface var to a system
   colour, removes shadow/blur depth cues, focus outline + selection +
   GrayText disabled; gate `tests/unit/forced-colors.test.ts`. Zoom/
-  text-spacing part remains, box stays open. 2026-12-28:
+  text-spacing part remains, box stays open. Zoom/text-spacing slice:
+  `text-size-adjust: 100%`, control labels wrap instead of clipping,
+  narrow-viewport horizontal-scroll guard in `src/text-flow.css`;
   prose-bearing elements wrap under text-spacing overrides and
   keyboard focus scrolls clear of sticky chrome —
-  `src/ux-foundations.css`.)
+  `src/ux-foundations.css`; 200% screenshot evidence remains.)
 - [x] **P1** Shortcut conflicts detected on rebind with resolution UI;
   shortcut cheat-sheet overlay (`?`) generated from live bindings.
   (Phase 3 cheat sheet; phase 6 resolution UI — replace/swap/retry/
   cancel plus duplicate markers in the keybindings list,
   `docs/plans/ux-phase6.md`.)
 - [ ] **P2** Voice-control-friendly labels (visible text = accessible
-  name start); switch-access scanning order sanity.
+  name start); switch-access scanning order sanity. (Slide level
+  buttons renamed to start with visible "Level"; input labels reuse
+  their visible sibling text. Audit mechanism: `a11yAudit` voice-label
+  rule (visible text starts the accessible name, diacritics folded) +
+  scan-order rule (unique, DOM-monotonic), positive tests
+  `tests/unit/ux43-voice-labels.test.ts`. Live DOM collection:
+  `collectAuditedElements` walks the rendered surface (name from
+  aria-label/labelledby/label/title/text, visible text, target size,
+  scan order from effective tab order so positive tabindex flags as
+  backwards scanning; contrast stays with the theme audit), run from
+  the palette as "Run accessibility audit on this surface" with a
+  findings report copied to the clipboard, EN/CS/SK; positive tests
+  `tests/unit/collect-audited-elements.test.ts`. Remaining: the full
+  voice/switch pass per panel using that report.)
 
 ## 9. Motion & micro-interactions
 
@@ -725,49 +760,93 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 
 - [ ] **P0** Autosave everywhere with visible saved/saving/unsaved state;
   dirty indicators on tabs, documents, settings, diagrams.
+  (Editor autosave modes + tab dirty dot + statusbar sync element
+  saved/syncing/offline/conflict, now EN/CS/SK; settings/layout save
+  queues report into it. Remaining: per-surface saved state on
+  documents/diagrams/settings themselves.)
 - [ ] **P0** Undo/redo for every mutation class: file delete/rename/move,
   git discard, DB row edit/delete, keychain delete (trash), settings
   change, layout change, profile switch, context-menu edit — accept:
   undo matrix checked; `mod+z` scope is the focused surface.
+  (Matrix now: file delete → trash + Undo toast, rename/move → Undo
+  toast, git discard → trash snapshot + Undo toast, keychain delete →
+  trash, layout change → history step back/forward. DB row edit/delete now Undo-toast
+  (inverse values / snapshot re-insert). Remaining: settings change,
+  profile switch, context-menu edit,
+  `mod+z` scope audit.)
 - [ ] **P0** Destructive confirmations name object + consequence +
   reversibility; typed confirmation only for irreversible vault/account
-  actions. (Typed-confirmation mechanism done: `requireTypedText` on
-  `requestConfirm`, host arms only on exact match EN/CS/SK,
-  unit-tested; GitHub discussion/branch/tag/review-comment deletes
-  migrated off native `window.confirm`. Remaining: adopt typed
-  confirmation at vault/account irreversible actions and audit every
-  destructive call site for consequence + reversibility copy.)
+  actions.
+  (Delete/discard confirmations name the path, consequence and trash
+  reversibility EN/CS/SK. Typed-confirmation mechanism done:
+  `requireTypedText` on `requestConfirm`, host arms only on exact
+  match EN/CS/SK, unit-tested; GitHub discussion/branch/tag/
+  review-comment deletes migrated off native `window.confirm`.
+  Remaining: adopt typed confirmation at vault/account irreversible
+  actions and audit every destructive surface against this copy rule.)
 - [ ] **P0** Crash/reload recovery: unsaved buffers, terminal scrollback,
   chat drafts, form inputs restored with a "recovered" notice.
-  (Phase 27, docs/plans/ux-phase27.md: chat drafts done — per
-  conversation across Chat/ACP/Percy composers, account-scoped
-  localStorage, debounced write + flush on unmount/pagehide,
-  clear-on-send writes through so sent text never resurrects,
-  "Draft restored" notice EN/CS/SK, unit tests 9/9. Remaining:
-  unsaved editor buffers, terminal scrollback, form inputs.)
-  (Phase 8: reload/close confirms while editor files are dirty, so the
-  window-close path no longer loses edits silently; buffer restore
-  itself remains.)
+  (Chat drafts done phase 27; editor hot-exit buffers now
+  account-scoped with 30-day expiry + "Unsaved changes recovered"
+  notice EN/CS/SK, untitled buffer account-scoped, terminal
+  scrollback persisted account-scoped — 500 lines/128k chars, 7-day
+  expiry, recovered banner in-terminal. Generic form inputs:
+  `useFormRecovery` + `src/lib/form-recovery/` persist text fields
+  account-scoped (7-day expiry, caps, secret-named fields never
+  stored), restore with a "recovered" notice + discard, clear on
+  submit; adopted in GitHub create issue/pull and new-file forms.
+  Remaining: adopt in the remaining long forms.)
 - [ ] **P0** Sync conflicts surfaced with diff/choice; local copy always
   kept until resolved; sync status visible (synced/syncing/offline/
   conflict) in statusbar.
+  (Statusbar sync element covers saved/syncing/offline/conflict
+  EN/CS/SK; layout conflict retry keeps the local copy. Settings
+  conflicts now surface a diff/choice dialog from the sync element
+  (TODO row 47): a stale base no longer 409s every later save, an
+  identical server copy adopts its base as already-synced, and a
+  genuine difference lists each disagreeing key with local/server
+  values for Keep mine / Use server — neither side overwritten
+  before the choice, EN/CS/SK, unit tests in
+  `tests/unit/sync-conflict.test.ts`. Remaining: layout diff/choice
+  and screenshot evidence, so the box stays open.)
 - [ ] **P1** Version history for documents/diagrams/settings/profiles
   with restore; trash with retention setting for files/keychain/chats.
+  (File trash: delete/discard payloads kept 30 days with list/restore
+  procedures and opportunistic purge; keychain trash exists.
+  Retention is the `general.trashRetentionDays` setting (1–365,
+  default 30, server purge honours it per account).
+  Remaining: chat trash, version history for
+  documents/diagrams/profiles; settings history in flight in group D.)
 - [ ] **P1** Backup/export: one-click export of workspace data, settings,
   profiles, keychain (encrypted) with restore verification.
+  (Server backup/restore with checksum manifest + drill in
+  `ops/backup.md`; keychain encrypted export/import exists.
+  One-click in-app local export landed (TODO row 47): Help centre
+  Export backup downloads every local Dockflow entry (settings,
+  layout, profiles, panel state) as one dated JSON with a manifest;
+  secret-looking keys are excluded and counted, never exported —
+  unit tests 2/2, EN/CS/SK. Restore verification landed (TODO row
+  47): Help centre Restore backup verifies the manifest before
+  writing anything, refuses secret/foreign keys even in a crafted
+  file (counted), confirms count + date, restores and reloads —
+  round-trip unit tests, EN/CS/SK. Remaining: server workspace
+  data in the same export, so the box stays open.)
 - [ ] **P1** Session safety: sign-out warns about unsynced/unsaved work;
   account switch never leaks the previous account's mirrors.
-  (Sign-out warns on dirty files via
-  `src/lib/session/confirm-sign-out-if-dirty.ts`, EN/CS/SK,
-  unit-tested — command-palette and account-menu paths both wired
-  (TODO row 47). Remaining: mirror-leak audit on account switch.)
+  (TODO row 47 slice: both sign-out paths — account menu and palette —
+  run `requestSignOut`, which names every dirty file in a confirm dialog
+  and keeps the session on cancel; clean buffers sign out directly.
+  Unsynced-work warning and mirror-leak audit remain, box stays open.)
+  (Mirrors account-scoped: settings, layout, chat drafts, clipboard,
+  hot-exit buffers, untitled buffer, terminal scrollback, layout
+  history; legacy unscoped buffer keys removed unread.)
 - [x] **P2** "Time machine" layout history: step back through workspace
   arrangements. (TODO row 47 slice: every distinct arrangement saved
   is recorded in a capped local ring (`src/lib/layout-history/`,
   consecutive duplicates collapse, recording after stepping back
-  truncates the forward branch like undo); View menu Previous/Next
-  arrangement steps through it, toasting the position ("Arrangement
-  2 of 5") or explaining at either end; stepped arrangements persist
+  truncates the forward branch like undo); View menu and Layout
+  context-menu Previous/Next arrangement step through it, toasting the
+  position or explaining at either end; stepped arrangements persist
   as current without re-recording. Unit tests in
   `tests/unit/layout-history.test.ts`.)
 

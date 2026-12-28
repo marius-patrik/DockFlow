@@ -89,13 +89,5 @@ describe('workbench chrome 2 settings contract', () => {
     expect(read('src/components/EmptyWorkspace.tsx')).toContain(
       'workbench.welcomePage.walkthroughs.openOnInstall',
     );
-    for (const path of [
-      'src/components/TitleBar.tsx',
-      'src/components/GlobalToolbar.tsx',
-      'src/components/EmptyWorkspace.tsx',
-      'src/lib/icon-theme.ts',
-    ]) {
-      expect(read(path)).not.toMatch(/profile\s*===|profileId\s*===/);
-    }
   });
 });

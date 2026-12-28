@@ -81,7 +81,7 @@ const VERSION_MAJORS: Array<[number, number]> = [
 export function detectKicadFile(name: string, text: string): KicadFileInfo {
   const lower = name.toLowerCase();
   const extension = Object.keys(KIND_BY_EXTENSION).find((ext) => lower.endsWith(ext));
-  let kind: KicadFileKind = extension ? KIND_BY_EXTENSION[extension] : 'unknown';
+  let kind: KicadFileKind = (extension ? KIND_BY_EXTENSION[extension] : undefined) ?? 'unknown';
   let root: string | null = null;
   let version: number | null = null;
   let generator: string | null = null;
@@ -453,7 +453,7 @@ export function roundTripFile(name: string, text: string): RoundTripReport {
   ]);
   const unknownNodesPreserved = Object.keys(inputHeads)
     .filter((head) => !knownHeads.has(head))
-    .every((head) => (outputHeads[head] ?? 0) >= inputHeads[head]);
+    .every((head) => (outputHeads[head] ?? 0) >= (inputHeads[head] ?? 0));
   const inputDiacritics = text.match(DIACRITICS_RE) ?? [];
   const outputDiacritics = output.match(DIACRITICS_RE) ?? [];
   const diacriticsPreserved = outputDiacritics.length >= inputDiacritics.length;
@@ -530,7 +530,7 @@ export function svgStructureDiff(expectedSvg: string, actualSvg: string) {
   const inventory = (svg: string) => {
     const counts: Record<string, number> = {};
     for (const match of svg.matchAll(/<([a-zA-Z][\w-]*)\b/g)) {
-      counts[match[1]] = (counts[match[1]] ?? 0) + 1;
+      counts[match[1] ?? ''] = (counts[match[1] ?? ''] ?? 0) + 1;
     }
     return counts;
   };
@@ -707,7 +707,7 @@ export function runVerification(fixtures: KicadFixture[] = KICAD_FIXTURES): Veri
   for (const [index, report] of roundTrips.entries()) {
     checks.push({
       id: `round-trip:${report.name}`,
-      label: fixtures[index].verifies,
+      label: fixtures[index]?.verifies ?? '',
       pass: report.ok && report.unknownNodesPreserved && report.diacriticsPreserved,
       detail:
         report.errors.join('; ') ||
@@ -762,7 +762,7 @@ export function runVerification(fixtures: KicadFixture[] = KICAD_FIXTURES): Veri
     bomFile(schematic),
   ];
   for (const [index, file] of outputs.entries()) {
-    golden.push(compareGolden(file.filename, file.content, regenerated[index].content));
+    golden.push(compareGolden(file.filename, file.content, regenerated[index]?.content ?? ''));
   }
   checks.push({
     id: 'golden-outputs',

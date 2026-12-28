@@ -131,6 +131,7 @@ export function DirectoryNode({
       data-explorer-name={entry.name}
       {...ctxAttrs('folder', { path: entry.path, name: entry.name, label })}
       data-tree-row
+      data-drop-indicator={isDropTarget || undefined}
       data-compact={compact || undefined}
       draggable
       onDragStart={(event) => dragAndDrop.onDragStartEntry(event, entry)}
@@ -156,7 +157,7 @@ export function DirectoryNode({
       data-compact-folder={labelPrefix ? '' : undefined}
       className={cn(
         'flex w-full min-w-0 items-center text-left hover:bg-accent',
-        isDropTarget && 'bg-accent text-accent-foreground outline outline-1 outline-ring',
+        isDropTarget && 'text-accent-foreground',
       )}
       style={{
         paddingLeft: `${depth * treeIndent + 8}px`,

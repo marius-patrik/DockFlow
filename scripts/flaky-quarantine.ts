@@ -171,7 +171,9 @@ export function collectSkips(root: string): SkipSite[] {
 if (import.meta.main) {
   const root = path.resolve(import.meta.dir, '..');
   const todayArg = process.argv.indexOf('--today');
-  const today = todayArg >= 0 ? process.argv[todayArg + 1] : new Date().toISOString().slice(0, 10);
+  const today =
+    (todayArg >= 0 ? process.argv[todayArg + 1] : undefined) ??
+    new Date().toISOString().slice(0, 10);
   const verdict = evaluateQuarantine(loadRegistry(root), collectSkips(root), today);
   if (process.argv.includes('--json')) {
     console.log(JSON.stringify(verdict, null, 2));

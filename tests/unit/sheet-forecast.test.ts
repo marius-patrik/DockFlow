@@ -12,7 +12,7 @@ import {
   resolveFit,
 } from '../../src/server/sheet-forecast';
 
-const seasonal = Array.from({ length: 24 }, (_, i) => 100 + i * 2 + [0, 20, -10, 5][i % 4]);
+const seasonal = Array.from({ length: 24 }, (_, i) => 100 + i * 2 + [0, 20, -10, 5][i % 4]!);
 
 function workbook(): SheetWorkbook {
   const wb = blankWorkbook('Forecast');
@@ -20,7 +20,7 @@ function workbook(): SheetWorkbook {
   seasonal.forEach((v, i) => {
     cellData[String(i)] = { '0': { v: i + 1 }, '1': { v } };
   });
-  wb.sheets['sheet-1'].cellData = cellData;
+  wb.sheets['sheet-1']!.cellData = cellData;
   return wb;
 }
 
@@ -64,19 +64,19 @@ describe('sheet forecast (slice 21)', () => {
 
   test('FORECAST.ETS functions evaluate through the calc engine', () => {
     const wb = workbook();
-    wb.sheets['sheet-1'].cellData['0']['3'] = {
+    wb.sheets['sheet-1']!.cellData['0']!['3'] = {
       f: '=FORECAST.ETS(25,B1:B24,A1:A24,4)',
       v: 0,
     };
-    wb.sheets['sheet-1'].cellData['1']['3'] = {
+    wb.sheets['sheet-1']!.cellData['1']!['3'] = {
       f: '=FORECAST.ETS.SEASONALITY(B1:B24,A1:A24)',
       v: 0,
     };
-    wb.sheets['sheet-1'].cellData['2']['3'] = {
+    wb.sheets['sheet-1']!.cellData['2']!['3'] = {
       f: '=FORECAST.ETS.CONFINT(25,B1:B24,A1:A24,0.95,4)',
       v: 0,
     };
-    wb.sheets['sheet-1'].cellData['3']['3'] = {
+    wb.sheets['sheet-1']!.cellData['3']!['3'] = {
       f: '=FORECAST.ETS.STAT(B1:B24,A1:A24,8,4)',
       v: 0,
     };
@@ -102,14 +102,14 @@ describe('sheet forecast (slice 21)', () => {
     expect(preview.timeline).toHaveLength(28);
     expect(preview.seasonality).toBe(4);
     const sheet = Object.values(out.sheets).find((s) => s.name === 'Forecast');
-    expect(sheet?.cellData['0']['2']?.v).toBe('Forecast');
-    expect(sheet?.cellData['28']['2']?.f).toContain('FORECAST.ETS($A29');
-    expect(sheet?.cellData['28']['3']?.f).toContain('FORECAST.ETS.CONFINT');
-    expect(sheet?.cellData['28']['1']).toBeUndefined();
+    expect(sheet!.cellData['0']!['2']?.v).toBe('Forecast');
+    expect(sheet!.cellData['28']!['2']?.f).toContain('FORECAST.ETS($A29');
+    expect(sheet!.cellData['28']!['3']?.f).toContain('FORECAST.ETS.CONFINT');
+    expect(sheet!.cellData['28']!['1']).toBeUndefined();
     expect(sheet?.charts[0]?.type).toBe('column');
     expect(sheet?.charts[0]?.series.map((s) => s.name)).toContain('Upper Confidence Bound');
     // Computed values land in the returned workbook.
-    expect(typeof sheet?.cellData['28']['2']?.v).toBe('number');
+    expect(typeof sheet!.cellData['28']!['2']?.v).toBe('number');
   });
 
   test('forecastPreview honours forecast start and rejects thin data', () => {

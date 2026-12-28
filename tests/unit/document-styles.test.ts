@@ -239,8 +239,8 @@ describe('user styles', () => {
 
   test('normalize keeps user styles + built-in overrides, drops junk', () => {
     expect(custom.map((style) => style.id)).toEqual(['user-callout-x1', 'title']);
-    expect(custom[0].custom).toBe(true);
-    expect(custom[0].character.color).toBe('#ff0000');
+    expect(custom[0]!.custom).toBe(true);
+    expect(custom[0]!.character.color).toBe('#ff0000');
     expect(normalizeCustomStyles('nope')).toEqual([]);
   });
 
@@ -258,9 +258,9 @@ describe('user styles', () => {
   });
 
   test('based-on falls back safely for self/cross-kind references', () => {
-    const [style] = normalizeCustomStyles([
+    const style = normalizeCustomStyles([
       { id: 'user-loop-1', name: 'Loop', kind: 'paragraph', basedOn: 'user-loop-1' },
-    ]);
+    ])[0]!;
     expect(style.basedOn).toBe('normal');
   });
 
@@ -326,6 +326,6 @@ describe('user styles', () => {
     expect(source).toContain('#dockflow-style-user-callout-x1[Watch out]');
     const parsed = typstToTiptap(source);
     expect(parsed.styles.map((style) => style.id)).toEqual(['user-callout-x1', 'title']);
-    expect(parsed.doc.content?.[0].attrs?.styleId).toBe('user-callout-x1');
+    expect(parsed.doc.content![0]!.attrs?.styleId).toBe('user-callout-x1');
   });
 });

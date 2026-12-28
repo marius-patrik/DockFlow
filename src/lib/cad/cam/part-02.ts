@@ -173,6 +173,7 @@ export function generateOperation(ctx: GenContext, op: CadCamOperation): CadCamO
       for (const z of passes) {
         const lead = op.leadInMm ?? 0;
         const start = path[0];
+        if (!start) continue;
         if (lead > 0) {
           builder.enter(start[0] - lead, start[1], z);
           builder.feedTo(start[0], start[1], z);
@@ -212,8 +213,8 @@ export function generateOperation(ctx: GenContext, op: CadCamOperation): CadCamO
       for (const z of passes)
         for (const offset of offsets) {
           const shifted = line.map(([x, y], i) => {
-            const a = line[Math.max(0, i - 1)];
-            const b = line[Math.min(line.length - 1, i + 1)];
+            const a = line[Math.max(0, i - 1)]!;
+            const b = line[Math.min(line.length - 1, i + 1)]!;
             const dx = b[0] - a[0];
             const dy = b[1] - a[1];
             const len = Math.hypot(dx, dy) || 1;
@@ -367,7 +368,7 @@ export function generateOperation(ctx: GenContext, op: CadCamOperation): CadCamO
   const origin = ctx.setup.wcs.originMm;
   const toWcs = (m: CadCamMove): CadCamMove => {
     const model = [m.x - origin[0], m.y - origin[1], m.z - origin[2]];
-    const [x, y, z] = [...axes].map((axis) => model['xyz'.indexOf(axis)]);
+    const [x = 0, y = 0, z = 0] = [...axes].map((axis) => model['xyz'.indexOf(axis)] ?? 0);
     return { ...m, x, y, z };
   };
   const moves = isTurning ? builder.moves : builder.moves.map(toWcs);
@@ -387,8 +388,8 @@ export function generateOperation(ctx: GenContext, op: CadCamOperation): CadCamO
   let rapid = 0;
   let seconds = 0;
   for (let i = 1; i < moves.length; i++) {
-    const a = moves[i - 1];
-    const b = moves[i];
+    const a = moves[i - 1]!;
+    const b = moves[i]!;
     const dist = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
     if (b.type === 'rapid') {
       rapid += dist;

@@ -38,7 +38,7 @@ const material = (
   specificHeat,
 });
 
-export const PHYSICAL_MATERIAL_LIBRARY: CadPhysicalMaterial[] = [
+export const PHYSICAL_MATERIAL_LIBRARY: [CadPhysicalMaterial, ...CadPhysicalMaterial[]] = [
   material(
     'aluminium-6061',
     'Aluminium 6061-T6',

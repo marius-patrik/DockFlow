@@ -79,7 +79,7 @@ describe('cad history depth (slice 34)', () => {
   });
 
   test('edit fields round-trip stored inputs', () => {
-    const fields = featureEditFields(design().features[1]);
+    const fields = featureEditFields(design().features[1]!);
     expect(fields.find((f) => f.field === 'distance')?.value).toBe(10);
     const edited = applyFeatureEdit(design(), 'ext-1', { distance: 25, direction: [0, 1, 0] });
     expect(edited.changed.sort()).toEqual(['direction', 'distance']);
@@ -112,7 +112,7 @@ describe('cad history depth (slice 34)', () => {
     const converted = convertDirectToParametric({ ...design(), historyCapture: false });
     expect(converted.document.historyCapture).toBe(true);
     expect(converted.document.timelineMarker).toBe(3);
-    expect(timelineEntries(converted.document)[0].kind).toBe('base');
+    expect(timelineEntries(converted.document)[0]!.kind).toBe('base');
   });
 
   test('insert configured instance carries variant', () => {
@@ -125,7 +125,7 @@ describe('cad history depth (slice 34)', () => {
   test('linked parameters sync from sheet values', () => {
     const synced = syncLinkedParameters(design(), { 'Sheet1!A1': 42 });
     expect(synced.updated).toEqual(['width']);
-    expect(synced.document.parameters?.[0].value).toBe(42);
+    expect(synced.document.parameters![0]!.value).toBe(42);
     expect(syncLinkedParameters(design(), {}).missing).toEqual(['width (Sheet1!A1)']);
   });
 });

@@ -155,19 +155,19 @@ describe('document accessibility (§17)', () => {
       'video',
       'model3d',
     ]);
-    const updated = applyAltText(doc, targets[0].path, {
+    const updated = applyAltText(doc, targets[0]!.path, {
       title: 'Sales',
       description: 'Sales rose in Q1',
       decorative: false,
     }) as typeof doc;
-    expect(collectAltTextTargets(updated)[0].alt.description).toBe('Sales rose in Q1');
+    expect(collectAltTextTargets(updated)[0]!.alt.description).toBe('Sales rose in Q1');
     // Original doc is untouched.
-    expect(collectAltTextTargets(doc)[0].alt.description).toBe('');
-    const chartUpdated = applyAltText(doc, targets[2].path, {
+    expect(collectAltTextTargets(doc)[0]!.alt.description).toBe('');
+    const chartUpdated = applyAltText(doc, targets[2]!.path, {
       description: 'Chart of sales',
       decorative: true,
     }) as typeof doc;
-    expect(collectAltTextTargets(chartUpdated)[2].alt.decorative).toBe(true);
+    expect(collectAltTextTargets(chartUpdated)[2]!.alt.decorative).toBe(true);
     // Decorative objects are skipped by checker + reading order.
     const report = checkAccessibility(chartUpdated, { title: 'T', language: 'en' });
     expect(
@@ -200,9 +200,9 @@ describe('document accessibility (§17)', () => {
   test('heading tree nests and reading order announces alt text', () => {
     const tree = headingTree(goodDoc);
     expect(tree).toHaveLength(1);
-    expect(tree[0].children[0].text).toBe('Results');
+    expect(tree[0]!.children[0]!.text).toBe('Results');
     const order = readingOrder(goodDoc);
-    expect(order[0].label).toBe('Heading 1: Report');
+    expect(order[0]!.label).toBe('Heading 1: Report');
     expect(order.some((entry) => entry.label.includes('Bar chart of quarterly sales'))).toBe(true);
     expect(order.some((entry) => entry.kind === 'table' && entry.label.includes('2 rows'))).toBe(
       true,
@@ -228,7 +228,7 @@ describe('document accessibility (§17)', () => {
     expect(tags).toContain('Figure');
     expect(tags).toContain('Table');
     const table = (structure.children ?? []).find((child) => child.tag === 'Table');
-    expect(table?.children?.[0].children?.[0].tag).toBe('TH');
+    expect(table!.children![0]!.children![0]!.tag).toBe('TH');
   });
 
   test('contrast ratio matches WCAG reference values', () => {

@@ -12,7 +12,7 @@ export function parseFontFeatures(value: string): Record<string, boolean> | null
   for (const part of splitTopLevel(trimmed)) {
     const match = part.trim().match(/^["']([\w-]{4})["'](?:\s+(on|off|0|1))?$/);
     if (!match) return null;
-    features[match[1]] = match[2] === undefined || match[2] === 'on' || match[2] === '1';
+    features[match[1] ?? ''] = match[2] === undefined || match[2] === 'on' || match[2] === '1';
   }
   return features;
 }

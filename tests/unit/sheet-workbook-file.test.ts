@@ -12,7 +12,7 @@ function fixture() {
   const workbook = blankWorkbook('Budget');
   workbook.properties = { author: 'Ada', company: 'Acme', title: 'Budget 2027' };
   workbook.customProperties = [{ name: 'Department', type: 'text', value: 'Finance' }];
-  const sheet = workbook.sheets['sheet-1'];
+  const sheet = workbook.sheets['sheet-1']!;
   sheet.cellData = {
     '0': { '0': { v: 'Total', t: 1 }, '1': { f: '=XLOOKUP(A1,B:B,C:C)' } },
     '1': { '0': { f: "='[Other.xlsx]Sheet1'!A1" } },
@@ -61,9 +61,9 @@ describe('sheet workbook file checks', () => {
     ]);
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.properties[0].value).toBe(42.5);
-      expect(result.properties[1].value).toBe(true);
-      expect(result.properties[2].value).toBe('2027-01-15');
+      expect(result.properties[0]!.value).toBe(42.5);
+      expect(result.properties[1]!.value).toBe(true);
+      expect(result.properties[2]!.value).toBe('2027-01-15');
     }
   });
 

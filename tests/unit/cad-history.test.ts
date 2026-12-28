@@ -162,10 +162,10 @@ describe('cad parameter and configuration CSV', () => {
     const design = historyDesign();
     const parsed = configurationsFromCsv(configurationsToCsv(design));
     expect(parsed).toHaveLength(1);
-    expect(parsed[0].name).toBe('Big');
-    expect(parsed[0].partNumber).toBe('PN-2');
-    expect(parsed[0].parameterValues).toEqual({ depth: 25 });
-    expect(parsed[0].suppressedFeatureIds).toEqual(['fillet-1']);
+    expect(parsed[0]!.name).toBe('Big');
+    expect(parsed[0]!.partNumber).toBe('PN-2');
+    expect(parsed[0]!.parameterValues).toEqual({ depth: 25 });
+    expect(parsed[0]!.suppressedFeatureIds).toEqual(['fillet-1']);
   });
 
   test('sort puts favourites first and search filters', () => {

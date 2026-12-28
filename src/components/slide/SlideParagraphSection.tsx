@@ -260,7 +260,7 @@ function SmartArtConvertBlock({
           <optgroup
             key={category}
             label={t(
-              `slide.smartArtCategory${category[0].toUpperCase()}${category.slice(1)}`,
+              `slide.smartArtCategory${category.charAt(0).toUpperCase()}${category.slice(1)}`,
               category,
             )}
           >
@@ -519,7 +519,7 @@ export function SlideParagraphSection({
         <button
           type="button"
           className={btnClass}
-          aria-label="Decrease list level"
+          aria-label="Level: decrease list level"
           onClick={() => onShape({ listLevels: shiftListLevels(selected, allLines, -1) })}
         >
           ⇤ Level
@@ -527,7 +527,7 @@ export function SlideParagraphSection({
         <button
           type="button"
           className={btnClass}
-          aria-label="Increase list level"
+          aria-label="Level: increase list level"
           onClick={() => onShape({ listLevels: shiftListLevels(selected, allLines, 1) })}
         >
           Level ⇥

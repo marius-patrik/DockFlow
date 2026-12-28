@@ -10,6 +10,7 @@ import {
 import {
   addRecordStroke,
   captionsFromTranscript,
+  captionsToWebVtt,
   clearNarration,
   clearRecordInk,
   clearRecordTiming,
@@ -252,7 +253,7 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
     recognition.continuous = true;
     recognition.onresult = (e) => {
       const text = Array.from(e.results)
-        .map((r) => r[0].transcript)
+        .map((r) => r[0]?.transcript ?? '')
         .join(' ');
       setTranscript(text);
     };
@@ -289,6 +290,7 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
     for (const part of plan.slides) {
       if (exportCancelRef.current) break;
       const current = deck.slides[part.slideIndex];
+      if (!current) continue;
       const startedAt = performance.now();
       if (s.useRecordedNarrations && current.recording.narrationDataUrl) {
         try {
@@ -525,8 +527,16 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
       </div>
       {slide.recording.narrationDataUrl && (
         <>
-          {/* biome-ignore lint/a11y/useMediaCaption: recorded narration playback */}
-          <audio controls src={slide.recording.narrationDataUrl} className="w-full" />
+          <audio controls src={slide.recording.narrationDataUrl} className="w-full">
+            <track
+              kind="captions"
+              label={t('slide.recordCaptions', { defaultValue: 'Captions from narration' })}
+              src={`data:text/vtt;charset=utf-8,${encodeURIComponent(
+                captionsToWebVtt(slide.recording.captions),
+              )}`}
+              default={slide.recording.captions.length > 0}
+            />
+          </audio>
           <button
             type="button"
             className={buttonClass}

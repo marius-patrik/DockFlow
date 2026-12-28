@@ -93,15 +93,16 @@ describe('direct editing', () => {
     const doc = fixture();
     const ref = { nodeId: 'curve', subpath: 0, anchor: 1 };
     const moved = moveDirectionHandle(doc, ref, 'out', { x: 100, y: 40 });
-    const anchor = (moved.nodes[0] as Extract<VectorNode, { kind: 'path' }>).subpaths[0].anchors[1];
+    const anchor = (moved.nodes[0] as Extract<VectorNode, { kind: 'path' }>).subpaths[0]!
+      .anchors[1]!;
     expect(anchor.outHandle).toEqual({ x: 100, y: 40 });
     // Opposite handle reflects through the anchor, keeping its length 40.
     expect(anchor.inHandle?.x).toBeCloseTo(100);
     expect(anchor.inHandle?.y).toBeCloseTo(-40);
     expect(anchor.smooth).toBe(true);
     const broken = moveDirectionHandle(doc, ref, 'out', { x: 100, y: 40 }, { breakHandles: true });
-    const brokenAnchor = (broken.nodes[0] as Extract<VectorNode, { kind: 'path' }>).subpaths[0]
-      .anchors[1];
+    const brokenAnchor = (broken.nodes[0] as Extract<VectorNode, { kind: 'path' }>).subpaths[0]!
+      .anchors[1]!;
     expect(brokenAnchor.inHandle).toEqual({ x: 60, y: 0 });
     expect(brokenAnchor.smooth).toBe(false);
   });
@@ -109,17 +110,18 @@ describe('direct editing', () => {
   test('segment drag moves both endpoints and handles', () => {
     const doc = fixture();
     const moved = moveSegment(doc, { nodeId: 'curve', subpath: 0, anchor: 0 }, 10, 20);
-    const anchors = (moved.nodes[0] as Extract<VectorNode, { kind: 'path' }>).subpaths[0].anchors;
-    expect(anchors[0].point).toEqual({ x: 10, y: 20 });
-    expect(anchors[0].outHandle).toEqual({ x: 50, y: 20 });
-    expect(anchors[1].point).toEqual({ x: 110, y: 20 });
-    expect(anchors[2].point).toEqual({ x: 200, y: 0 });
+    const anchors = (moved.nodes[0] as Extract<VectorNode, { kind: 'path' }>).subpaths[0]!.anchors;
+    expect(anchors[0]!.point).toEqual({ x: 10, y: 20 });
+    expect(anchors[0]!.outHandle).toEqual({ x: 50, y: 20 });
+    expect(anchors[1]!.point).toEqual({ x: 110, y: 20 });
+    expect(anchors[2]!.point).toEqual({ x: 200, y: 0 });
   });
 
   test('anchor drag via moveAnchors keeps handles attached', () => {
     const doc = fixture();
     const moved = moveAnchors(doc, [{ nodeId: 'curve', subpath: 0, anchor: 1 }], 5, -5);
-    const anchor = (moved.nodes[0] as Extract<VectorNode, { kind: 'path' }>).subpaths[0].anchors[1];
+    const anchor = (moved.nodes[0] as Extract<VectorNode, { kind: 'path' }>).subpaths[0]!
+      .anchors[1]!;
     expect(anchor.point).toEqual({ x: 105, y: -5 });
     expect(anchor.inHandle).toEqual({ x: 65, y: -5 });
     expect(anchor.outHandle).toEqual({ x: 145, y: -5 });

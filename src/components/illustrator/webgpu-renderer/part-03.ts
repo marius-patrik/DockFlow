@@ -107,6 +107,7 @@ export class IllustratorRenderer {
           for (let i = 0; i < polygon.length; i++) {
             const a = polygon[i];
             const b = polygon[(i + 1) % polygon.length];
+            if (a === undefined || b === undefined) continue;
             edgeData.push(a.x, a.y, b.x, b.y);
             metaData.push(0, 0, 0, 0);
           }
@@ -117,6 +118,7 @@ export class IllustratorRenderer {
           for (let i = 0; i < shape.points.length; i++) {
             const a = shape.points[i];
             const b = shape.points[(i + 1) % shape.points.length];
+            if (a === undefined || b === undefined) continue;
             edgeData.push(a.x, a.y, b.x, b.y);
             metaData.push(shapeIndex, shape.luminance, shape.opacity, 0);
           }
@@ -175,10 +177,10 @@ export class IllustratorRenderer {
             view.offsetY * dpr,
             width,
             height,
-            range.clipStart,
-            range.clipCount,
-            range.maskStart,
-            range.maskCount,
+            range?.clipStart ?? 0,
+            range?.clipCount ?? 0,
+            range?.maskStart ?? 0,
+            range?.maskCount ?? 0,
             batch.maskInvert ? 1 : 0,
             batch.maskClip ? 1 : 0,
             0,

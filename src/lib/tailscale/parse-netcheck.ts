@@ -44,7 +44,7 @@ export function parseNetcheck(raw: string): NetcheckReport {
       report.nearestDerp = trimmed.split(':').slice(1).join(':').trim() || null;
     else {
       const derp = trimmed.match(/^-?\s*([a-z]{3})\s*:\s*([\d.]+)\s*ms/i);
-      if (derp) report.derpLatencyMs.push({ region: derp[1], latencyMs: Number(derp[2]) });
+      if (derp) report.derpLatencyMs.push({ region: derp[1] ?? '', latencyMs: Number(derp[2]) });
     }
   }
   report.derpLatencyMs.sort((a, b) => a.latencyMs - b.latencyMs);

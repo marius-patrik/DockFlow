@@ -64,7 +64,7 @@ function cssBlockVars(css: string, selector: string): Map<string, string> {
     }
     const body = css.slice(start, end);
     for (const match of body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
-      vars.set(match[1], normalize(match[2]));
+      vars.set(match[1]!, normalize(match[2]!));
     }
     from = end;
   }
@@ -179,7 +179,7 @@ export function measureThemeDrift(): string[] {
   ]) {
     const text = readFileSync(path.join(root, file), 'utf8');
     for (const match of text.matchAll(/(--[\w-]+)['"]?\s*:/g)) {
-      if (!registered.has(match[1])) drift.push(`unregistered-profile-var ${file} ${match[1]}`);
+      if (!registered.has(match[1]!)) drift.push(`unregistered-profile-var ${file} ${match[1]}`);
     }
   }
   // Consumed-but-unregistered: every var(--*) read in src/ must be
@@ -197,12 +197,12 @@ export function measureThemeDrift(): string[] {
     const text = readFileSync(path.join(root, file), 'utf8')
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .replace(/^\s*\/\/.*$/gm, '');
-    for (const match of text.matchAll(/['"]?(--[\w-]+)['"]?\s*:/g)) defined.add(match[1]);
+    for (const match of text.matchAll(/['"]?(--[\w-]+)['"]?\s*:/g)) defined.add(match[1]!);
     for (const match of text.matchAll(/setProperty\(\s*['"](--[\w-]+)['"]/g)) {
-      defined.add(match[1]);
+      defined.add(match[1]!);
     }
     if (!vendor) {
-      for (const match of text.matchAll(/var\(\s*(--[\w-]+)/g)) consumedVars.add(match[1]);
+      for (const match of text.matchAll(/var\(\s*(--[\w-]+)/g)) consumedVars.add(match[1]!);
     }
   }
   for (const name of consumedVars) {

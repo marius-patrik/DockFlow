@@ -196,7 +196,11 @@ export function PdfTools({
     const order = Array.from({ length: pageCount }, (_, index) => index + 1);
     const target = page - 1 + delta;
     if (target < 0 || target >= order.length) return;
-    [order[page - 1], order[target]] = [order[target], order[page - 1]];
+    const currentItem = order[page - 1];
+    const nextItem = order[target];
+    if (currentItem === undefined || nextItem === undefined) return;
+    order[page - 1] = nextItem;
+    order[target] = currentItem;
     void run(t('document.reordered', 'Pages reordered'), () =>
       pdf.reorder.mutate({ dataBase64: bytesToBase64(bytes), order }),
     );
@@ -500,6 +504,7 @@ export function PdfTools({
                 </label>
               ) : field.options ? (
                 <select
+                  aria-label={field.name}
                   className="h-7 rounded-md border border-input bg-transparent px-1 text-xs"
                   value={values[field.name] ?? ''}
                   disabled={field.readOnly}
@@ -516,6 +521,7 @@ export function PdfTools({
                 </select>
               ) : (
                 <Input
+                  aria-label={field.name}
                   value={values[field.name] ?? ''}
                   disabled={field.readOnly || field.type === 'other'}
                   className="h-7 text-xs"

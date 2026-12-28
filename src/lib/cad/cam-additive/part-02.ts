@@ -100,7 +100,7 @@ export function cuttingToolpath(input: {
       profile.geometry.kind === 'polyline'
         ? polygon
         : offsetPolygon(polygon, (profile.hole ? -1 : 1) * (params.kerfMm / 2));
-    if (!compensated) {
+    if (!compensated || compensated.length === 0) {
       warnings.push('kerf compensation collapsed a profile (smaller than the kerf)');
       continue;
     }
@@ -115,15 +115,15 @@ export function cuttingToolpath(input: {
     let best = 0;
     let bestDist = Number.POSITIVE_INFINITY;
     remaining.forEach((contour, i) => {
-      const d = Math.hypot(contour[0][0] - cursor[0], contour[0][1] - cursor[1]);
+      const d = Math.hypot((contour[0]?.[0] ?? 0) - cursor[0], (contour[0]?.[1] ?? 0) - cursor[1]);
       if (d < bestDist) {
         bestDist = d;
         best = i;
       }
     });
-    const [contour] = remaining.splice(best, 1);
+    const contour = remaining.splice(best, 1)[0]!;
     ordered.push(contour);
-    cursor = contour[0];
+    cursor = contour[0]!;
   }
 
   const moves: CadCamMove[] = [];
@@ -134,7 +134,7 @@ export function cuttingToolpath(input: {
     'G21 G90',
   ];
   for (const contour of ordered) {
-    const [sx, sy] = contour[0];
+    const [sx, sy] = contour[0]!;
     // Lead-in from a pierce point offset toward the centroid.
     const cx = contour.reduce((sum, p) => sum + p[0], 0) / contour.length;
     const cy = contour.reduce((sum, p) => sum + p[1], 0) / contour.length;
@@ -147,14 +147,14 @@ export function cuttingToolpath(input: {
     lines.push(`G0 X${pierce[0].toFixed(3)} Y${pierce[1].toFixed(3)}`);
     lines.push(`M3 S${params.power} ; pierce ${CUTTING_PROCESSES[input.process].pierceSeconds}s`);
     let previous: Pt = pierce;
-    for (const point of [...contour, contour[0]]) {
+    for (const point of [...contour, contour[0]!]) {
       cutLength += Math.hypot(point[0] - previous[0], point[1] - previous[1]);
       moves.push({ type: 'feed', x: point[0], y: point[1], z: 0, feedMmMin: params.speedMmMin });
       lines.push(`G1 X${point[0].toFixed(3)} Y${point[1].toFixed(3)} F${params.speedMmMin}`);
       previous = point;
     }
     lines.push('M5');
-    moves.push({ type: 'rapid', x: contour[0][0], y: contour[0][1], z: 5 });
+    moves.push({ type: 'rapid', x: contour[0]?.[0] ?? 0, y: contour[0]?.[1] ?? 0, z: 5 });
   }
   lines.push('M2');
   const timeSeconds =
@@ -414,8 +414,8 @@ export function stockVerification(input: {
   const report: ReturnType<typeof stockVerification> = [];
   for (const operation of input.result.operations) {
     for (let i = 1; i < operation.moves.length; i++) {
-      const a = operation.moves[i - 1];
-      const b = operation.moves[i];
+      const a = operation.moves[i - 1]!;
+      const b = operation.moves[i]!;
       if (b.type === 'rapid') continue;
       const dist = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
       const steps = Math.max(1, Math.ceil(dist / (cell / 2)));
@@ -434,7 +434,7 @@ export function stockVerification(input: {
             const cy = stock.min[1] + (gy + 0.5) * cell;
             if (Math.hypot(cx - x, cy - y) <= radius) {
               const idx = gy * gridX + gx;
-              if (z < heights[idx]) heights[idx] = z;
+              if (z < (heights[idx] ?? 0)) heights[idx] = z;
             }
           }
       }
@@ -446,7 +446,7 @@ export function stockVerification(input: {
         const x = stock.min[0] + (gx + 0.5) * cell;
         const y = stock.min[1] + (gy + 0.5) * cell;
         const target = model.height(x, y);
-        const height = heights[gy * gridX + gx];
+        const height = heights[gy * gridX + gx] ?? 0;
         remaining += Math.max(0, height - target) * cell * cell;
         gouge += Math.max(0, target - height) * cell * cell;
       }

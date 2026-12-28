@@ -286,12 +286,12 @@ export function canonicalizeXml(xml: string): string {
     const body = inner.replace(/\/\s*$/, '').trim();
     const nameMatch = body.match(/^(\/?[^\s/>]+)/);
     if (!nameMatch) return `<${inner}>`;
-    const name = nameMatch[1];
+    const name = nameMatch[1]!;
     if (name.startsWith('/')) return `<${name}>`;
     const attrSource = body.slice(name.length);
     const attrs: Array<[string, string]> = [];
     for (const attr of attrSource.matchAll(/([^\s=]+)="([^"]*)"/g)) {
-      if (!VOLATILE_ATTRIBUTES.test(attr[1])) attrs.push([attr[1], attr[2]]);
+      if (!VOLATILE_ATTRIBUTES.test(attr[1] ?? '')) attrs.push([attr[1] ?? '', attr[2] ?? '']);
     }
     attrs.sort((a, b) => a[0].localeCompare(b[0]));
     const rendered = attrs.map(([key, value]) => ` ${key}="${value}"`).join('');
@@ -317,7 +317,7 @@ export function extractXmlText(xml: string): string {
 export function countXmlElements(xml: string): Record<string, number> {
   const counts: Record<string, number> = {};
   for (const match of xml.matchAll(/<([A-Za-z_][\w:.-]*)(?:\s[^>]*)?\/?>/g)) {
-    counts[match[1]] = (counts[match[1]] ?? 0) + 1;
+    counts[match[1] ?? ''] = (counts[match[1] ?? ''] ?? 0) + 1;
   }
   return counts;
 }
@@ -507,7 +507,7 @@ export function auditParityChecklist(markdown: string): ChecklistAudit {
       open += 1;
     } else {
       checked += 1;
-      if (!NAMED_VERIFICATION.test(match[2])) unnamed.push(match[2].trim());
+      if (!NAMED_VERIFICATION.test(match[2] ?? '')) unnamed.push(match[2]!.trim());
     }
   }
   return { checked, open, unnamed, pass: unnamed.length === 0 };

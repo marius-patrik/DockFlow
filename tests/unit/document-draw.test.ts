@@ -75,9 +75,9 @@ describe('document draw model', () => {
       opacity: 0.8,
     });
     expect(pens).toHaveLength(BUILTIN_PENS.length + 1);
-    expect(pens[pens.length - 1].id).toBe('my-pen');
+    expect(pens[pens.length - 1]!.id).toBe('my-pen');
     expect(removePen(pens, 'my-pen')).toHaveLength(BUILTIN_PENS.length);
-    expect(removePen([pens[0]], pens[0].id)).toHaveLength(1);
+    expect(removePen([pens[0]!], pens[0]!.id)).toHaveLength(1);
     expect(normalizePenSet('junk')).toHaveLength(BUILTIN_PENS.length);
   });
 
@@ -109,8 +109,8 @@ describe('erasers, lasso, format, ruler, replay', () => {
   test('point eraser splits the stroke', () => {
     const result = eraseInk(drawing([line]), 'point', { x: 20, y: 10 }, 3);
     expect(result.strokes).toHaveLength(2);
-    expect(result.strokes[0].points.map((p) => p.x)).toEqual([0, 10]);
-    expect(result.strokes[1].points.map((p) => p.x)).toEqual([30, 40]);
+    expect(result.strokes[0]!.points.map((p) => p.x)).toEqual([0, 10]);
+    expect(result.strokes[1]!.points.map((p) => p.x)).toEqual([30, 40]);
   });
 
   test('segment eraser removes crossing segments', () => {
@@ -137,9 +137,9 @@ describe('erasers, lasso, format, ruler, replay', () => {
       colour: '#ff0000',
       effect: 'glow',
     });
-    expect(result.strokes[0].colour).toBe('#ff0000');
-    expect(result.strokes[0].effect).toBe('glow');
-    expect(result.strokes[1].colour).toBe('#1a1a2e');
+    expect(result.strokes[0]!.colour).toBe('#ff0000');
+    expect(result.strokes[0]!.effect).toBe('glow');
+    expect(result.strokes[1]!.colour).toBe('#1a1a2e');
   });
 
   test('ruler snap projects onto the ruler line', () => {
@@ -160,7 +160,7 @@ describe('erasers, lasso, format, ruler, replay', () => {
     expect(replayDurationMs(doc)).toBeGreaterThanOrEqual(800);
     const early = replayStrokes(doc, 150);
     expect(early.strokes).toHaveLength(1);
-    expect(early.strokes[0].points.length).toBeLessThan(line.points.length);
+    expect(early.strokes[0]!.points.length).toBeLessThan(line.points.length);
     expect(replayStrokes(doc, 100_000).strokes).toHaveLength(2);
   });
 });
@@ -205,7 +205,7 @@ describe('ink to shape', () => {
     ]);
     const result = applyInkToShape(drawing([rect]), ['r']);
     expect(result.strokes).toHaveLength(1);
-    expect(result.strokes[0].points).toHaveLength(5);
+    expect(result.strokes[0]!.points).toHaveLength(5);
   });
 });
 
@@ -227,7 +227,7 @@ describe('recognition', () => {
         [0.9, 0.5],
       ]),
     ];
-    expect(recognizeMath(plus)[0].text).toBe('+');
+    expect(recognizeMath(plus)[0]!.text).toBe('+');
     const equals = [
       scaled('e1', [
         [0.1, 0.35],
@@ -238,7 +238,7 @@ describe('recognition', () => {
         [0.9, 0.65],
       ]),
     ];
-    expect(recognizeMath(equals)[0].text).toBe('=');
+    expect(recognizeMath(equals)[0]!.text).toBe('=');
   });
 
   test('ink to text recognises printed capitals with segmentation', () => {
@@ -300,9 +300,9 @@ describe('rendering and round-trips', () => {
   test('InkML round-trips strokes and metadata', () => {
     const parsed = parseInkMl(drawingToInkMl(doc));
     expect(parsed.strokes).toHaveLength(2);
-    expect(parsed.strokes[0].pen).toBe('highlighter');
-    expect(parsed.strokes[0].colour).toBe('#ffe600');
-    expect(parsed.strokes[1].effect).toBe('shadow');
+    expect(parsed.strokes[0]!.pen).toBe('highlighter');
+    expect(parsed.strokes[0]!.colour).toBe('#ffe600');
+    expect(parsed.strokes[1]!.effect).toBe('shadow');
     expect(parsed.widthCm).toBe(15);
   });
 
@@ -311,7 +311,7 @@ describe('rendering and round-trips', () => {
       '<ink xmlns="http://www.w3.org/2003/InkML"><trace>0 0, 10 10, 20 5</trace></ink>',
     );
     expect(parsed.strokes).toHaveLength(1);
-    expect(parsed.strokes[0].points).toHaveLength(3);
+    expect(parsed.strokes[0]!.points).toHaveLength(3);
   });
 
   test('typst marker round-trips through serializer and parser', () => {
@@ -328,6 +328,6 @@ describe('rendering and round-trips', () => {
     expect(node).toBeDefined();
     const restored = normalizeDocumentDrawing((node?.attrs as { drawing?: unknown })?.drawing);
     expect(restored.strokes).toHaveLength(2);
-    expect(restored.strokes[0].pen).toBe('highlighter');
+    expect(restored.strokes[0]!.pen).toBe('highlighter');
   });
 });
