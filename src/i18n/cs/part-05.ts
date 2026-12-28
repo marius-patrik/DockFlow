@@ -80,6 +80,7 @@ export default {
     perfScanResume: 'Pokračovat ve skenování ({{offset}}/{{total}})',
     perfScanCancel: 'Zrušit',
     perfScanDone: 'Skenování hotovo: importováno {{count}} z {{total}} souborů',
+    perfScanCounting: 'Počítám soubory…',
     perfScanProgress:
       'Zpracováno {{done}}/{{total}}, importováno {{imported}}, chyb {{errors}}, zbývá {{eta}}',
     formats: 'Formáty',

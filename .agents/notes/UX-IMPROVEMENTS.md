@@ -356,7 +356,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P1** Long lists virtualised with stable scroll anchoring;
   find-in-page/search highlights without jank.
 - [ ] **P1** Progress honesty: determinate where measurable, stage labels
-  otherwise, time-remaining only when reliable.
+  otherwise, time-remaining only when reliable. (TODO row 45:
+  `src/lib/perf/resolve-progress.ts` — unknown total is indeterminate
+  with a stage label and no fabricated percent, ETA only with observed
+  throughput; wired into Music folder scan (counting stage) and Vector
+  batch export (percent from measured completed/total). Remaining:
+  adopt on the other long-task surfaces + screenshot evidence.)
 - [ ] **P2** Perceived-speed details: instant echo, caret never lags,
   streaming text renders per-token without reflow storms.
 
