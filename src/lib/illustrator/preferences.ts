@@ -387,3 +387,34 @@ export function scratchQuotaCheck(
   const used = Math.max(0, Number.isFinite(usedMb) ? usedMb : 0);
   return { quotaMb, usedMb: used, over: used > quotaMb, remainingMb: Math.max(0, quotaMb - used) };
 }
+
+/** localStorage key WorkspacePanel persists preferences under. */
+export const VECTOR_WORKSPACE_STORAGE_KEY = 'dockflow-vector-workspace-v1';
+/** Same-tab event WorkspacePanel dispatches after a preference edit. */
+export const VECTOR_PREFERENCES_EVENT = 'dockflow:vector-preferences';
+
+/** Live preferences for the canvas panel (defaults when unset/corrupt). */
+export function loadVectorPreferences(): VectorPreferences {
+  try {
+    const raw = localStorage.getItem(VECTOR_WORKSPACE_STORAGE_KEY);
+    if (!raw) return defaultVectorPreferences();
+    const parsed = JSON.parse(raw) as { preferences?: unknown };
+    return normalizePreferencesStrict(parsed.preferences);
+  } catch {
+    return defaultVectorPreferences();
+  }
+}
+
+/** Canvas surround colour (stock #2b2b2e). */
+export function vectorCanvasColor(prefs: VectorPreferences): string {
+  const value = prefs.userInterface.canvasColor;
+  return /^#[0-9a-f]{6}$/i.test(value) ? value : '#2b2b2e';
+}
+
+/** Precise-cursors preference forces a crosshair over the canvas. */
+export function vectorCanvasCursor(
+  prefs: VectorPreferences,
+  toolCursor: string | undefined,
+): string | undefined {
+  return prefs.general.preciseCursors ? 'crosshair' : toolCursor;
+}
