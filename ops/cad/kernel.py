@@ -80,7 +80,14 @@ from OCP.XCAFDoc import XCAFDoc_ColorType, XCAFDoc_DocumentTool
 from OCP.IGESControl import IGESControl_Reader, IGESControl_Writer
 from OCP.ShapeFix import ShapeFix_Shape
 from OCP.BRepExtrema import BRepExtrema_DistShapeShape
-from OCP.TopAbs import TopAbs_EDGE, TopAbs_FACE, TopAbs_REVERSED, TopAbs_SHELL, TopAbs_VERTEX
+from OCP.TopAbs import (
+    TopAbs_EDGE,
+    TopAbs_FACE,
+    TopAbs_REVERSED,
+    TopAbs_SHELL,
+    TopAbs_SOLID,
+    TopAbs_VERTEX,
+)
 from OCP.TopoDS import TopoDS_Compound
 from OCP.TopExp import TopExp, TopExp_Explorer
 from OCP.TopoDS import TopoDS
@@ -142,9 +149,19 @@ def rotated(shape, axis, angle_degrees, origin=(0.0, 0.0, 0.0)):
 
 
 def combine(shape, body, operation):
-    """Boolean-combine a feature tool body into the running body."""
-    if shape is None or operation == "new":
+    """Boolean-combine a feature tool body into the running body.
+    "new" is Fusion New Body (parity section 4): the tool becomes an
+    additional body in the same component compound, existing bodies
+    stay separate solids instead of being discarded/fused."""
+    if shape is None:
         return body
+    if operation == "new":
+        builder = BRep_Builder()
+        compound = TopoDS_Compound()
+        builder.MakeCompound(compound)
+        builder.Add(compound, shape)
+        builder.Add(compound, body)
+        return compound
     if operation == "cut":
         return BRepAlgoAPI_Cut(shape, body).Shape()
     if operation == "intersect":
@@ -2860,11 +2877,32 @@ def mass_properties(shape):
     }
 
 
+def body_properties(shape):
+    """Per-body properties (parity section 4): a component compound
+    splits into its solids (many bodies per component stay separate);
+    a sheet body splits into shells, else the whole shape is one
+    sheet. Compound order is the body order the document metadata
+    reconciles against."""
+    solids = subshapes(shape, TopAbs_SOLID)
+    if solids:
+        return [
+            {"index": index, "kind": "solid", "mass": mass_properties(solid)}
+            for index, solid in enumerate(solids)
+        ]
+    shells = subshapes(shape, TopAbs_SHELL)
+    parts = shells if shells else [shape]
+    return [
+        {"index": index, "kind": "sheet", "mass": mass_properties(part)}
+        for index, part in enumerate(parts)
+    ]
+
+
 def shape_result(shape, states=None, reference=None):
     positions, indices = tessellate(shape)
     return {
         "mesh": {"positions": positions, "indices": indices},
         "mass": mass_properties(shape),
+        "bodies": body_properties(shape),
         "featureStates": states or [],
         "referenceGeometry": reference or [],
     }
@@ -3119,6 +3157,7 @@ def assembly_shape(request):
             "phantom": bool(instance.get("phantom")),
             "matrix": instance["matrix"],
             "mass": mass,
+            "bodies": body_properties(shape),
         })
         if not instance.get("phantom"):
             total_volume += mass["volume"]
@@ -3169,6 +3208,7 @@ def handle(request):
         if request.get("massOnly"):
             return {
                 "mass": mass_properties(shape),
+                "bodies": body_properties(shape),
                 "featureStates": states,
                 "referenceGeometry": reference,
             }
@@ -3293,159 +3333,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-    BRepBuilderAPI_MakePolygon,
-            end_wire = TopoDS.Wire(translated(scaled, *end_shift))
-def trim_surface_body(shape, feature, keep):
-    """Trim/split a sheet by an origin plane (§5). split_body's volume
-    check rejects zero-thickness sheets, so this checks area."""
-    corner[normal.index(1.0)] = offset
-        raise ValueError(f"unknown trim keep mode: {keep}")
-    BRepGProp.SurfaceProperties_s(result, props)
-        raise ValueError("trim plane misses the sheet")
-# --- Form / T-spline sculpting (parity section 6, slice 33) -------------
-# Control net {vertices, faces, creases, symmetry} mirrors
-# src/lib/cad/form.ts; finish subdivides (Catmull-Clark, crease-aware),
-# facets to triangular OCCT faces, sews, closed shell -> solid.
-def _form_expand(body):
-    vertices = [tuple(float(c) for c in v) for v in body.get("vertices", [])]
-    faces = [list(face) for face in body.get("faces", []) if len(face) >= 3]
-    creases = [tuple(pair) for pair in body.get("creases", []) or []]
-    symmetry = body.get("symmetry")
-    if not vertices or not faces:
-        raise ValueError("form body needs vertices and faces")
-    if not symmetry:
-        return vertices, faces, creases
-    transforms = []
-    if symmetry.get("kind") == "mirror":
-        axis = {"XY": 2, "XZ": 1, "YZ": 0}[symmetry.get("plane", "XY")]
-        transforms = [lambda p: p, lambda p, a=axis: tuple(-c if i == a else c for i, c in enumerate(p))]
-    elif symmetry.get("kind") == "circular":
-        count = max(2, min(64, int(symmetry.get("count", 4))))
-        axis = symmetry.get("axis", "z")
-        transforms = [
-            (lambda p, angle=360.0 * i / count: vec_rotate(p, AXES[axis], angle))
-            for i in range(count)
-    out_vertices, out_faces, out_creases = [], [], []
-    for copy_index, transform in enumerate(transforms):
-        base = len(out_vertices)
-        out_vertices.extend(transform(v) for v in vertices)
-        for face in faces:
-            mapped = [base + i for i in face]
-            if copy_index and symmetry.get("kind") == "mirror":
-                mapped.reverse()
-            out_faces.append(mapped)
-        out_creases.extend((base + a, base + b) for a, b in creases)
-    # Weld coincident seam vertices.
-    remap, welded = {}, []
-    for index, vertex in enumerate(out_vertices):
-        found = next(
-            (i for i, v in enumerate(welded) if math.dist(v, vertex) <= 1e-6), None
-        if found is None:
-            remap[index] = len(welded)
-            welded.append(vertex)
-            remap[index] = found
-    for face in out_faces:
-        mapped = list(dict.fromkeys(remap[i] for i in face))
-        if len(mapped) >= 3:
-            faces.append(mapped)
-    creases = [(remap[a], remap[b]) for a, b in out_creases if remap[a] != remap[b]]
-    return welded, faces, creases
-def _form_subdivide(vertices, faces, creases, levels):
-    for _ in range(max(0, min(4, int(levels)))):
-        crease_keys = {tuple(sorted(pair)) for pair in creases}
-        edge_faces = {}
-        for face_index, face in enumerate(faces):
-            for i, a in enumerate(face):
-                key = tuple(sorted((a, face[(i + 1) % len(face)])))
-                edge_faces.setdefault(key, []).append(face_index)
-        face_points = [
-            tuple(sum(vertices[i][c] for i in face) / len(face) for c in range(3))
-            for face in faces
-        new_vertices = list(face_points)
-        edge_point = {}
-        for (a, b), owners in edge_faces.items():
-            if (a, b) in crease_keys or len(owners) == 1:
-                point = tuple((vertices[a][c] + vertices[b][c]) / 2 for c in range(3))
-                point = tuple(
-                    (vertices[a][c] + vertices[b][c] + sum(face_points[f][c] for f in owners))
-                    / (2 + len(owners))
-                    for c in range(3)
-            edge_point[(a, b)] = len(new_vertices)
-            new_vertices.append(point)
-        neighbours, vertex_faces, sharp = {}, {}, {}
-        for (a, b), owners in edge_faces.items():
-            neighbours.setdefault(a, []).append(b)
-            neighbours.setdefault(b, []).append(a)
-            if (a, b) in crease_keys or len(owners) == 1:
-                sharp.setdefault(a, []).append(b)
-                sharp.setdefault(b, []).append(a)
-        for face_index, face in enumerate(faces):
-            for v in face:
-                vertex_faces.setdefault(v, []).append(face_index)
-        vertex_point = []
-        for index, vertex in enumerate(vertices):
-            sharp_neighbours = sharp.get(index, [])
-            if len(sharp_neighbours) >= 2:
-                point = tuple(
-                    (6 * vertex[c] + vertices[sharp_neighbours[0]][c] + vertices[sharp_neighbours[1]][c]) / 8
-                    for c in range(3)
-            elif len(sharp_neighbours) == 1:
-                point = vertex
-                owners = vertex_faces.get(index, [])
-                n = max(1, len(owners))
-                face_avg = tuple(sum(face_points[f][c] for f in owners) / n for c in range(3))
-                edge_avg = tuple(
-                    sum((vertex[c] + vertices[i][c]) / 2 for i in neighbours.get(index, []))
-                    / max(1, len(neighbours.get(index, [])))
-                    for c in range(3)
-                point = tuple(
-                    (face_avg[c] + 2 * edge_avg[c] + (n - 3) * vertex[c]) / n for c in range(3)
-            vertex_point.append(len(new_vertices))
-            new_vertices.append(point)
-        new_faces = []
-        for face_index, face in enumerate(faces):
-            for i, corner in enumerate(face):
-                nxt = face[(i + 1) % len(face)]
-                prev = face[(i - 1) % len(face)]
-                new_faces.append(
-                    [
-                        vertex_point[corner],
-                        edge_point[tuple(sorted((corner, nxt)))],
-                        face_index,
-                        edge_point[tuple(sorted((prev, corner)))],
-        creases = []
-        for a, b in crease_keys:
-            mid = edge_point[(a, b)]
-            creases.extend([(vertex_point[a], mid), (mid, vertex_point[b])])
-        vertices, faces = new_vertices, new_faces
-    return vertices, faces, creases
-def form_tool(feature):
-    vertices, faces, creases = _form_expand(feature.get("body") or {})
-    vertices, faces, _ = _form_subdivide(
-        vertices, faces, creases, feature.get("subdivision", 1)
-    made = 0
-        for i in range(1, len(face) - 1):
-            triangle = [face[0], face[i], face[i + 1]]
-            points = [vertices[index] for index in triangle]
-            if math.dist(points[0], points[1]) < 1e-9 or math.dist(points[1], points[2]) < 1e-9:
-            polygon = BRepBuilderAPI_MakePolygon()
-            for point in points:
-                polygon.Add(pnt(*point))
-            polygon.Close()
-            maker = BRepBuilderAPI_MakeFace(polygon.Wire(), True)
-            if maker.IsDone():
-                sewing.Add(maker.Face())
-                made += 1
-    if not made:
-        raise ValueError("form body produced no faces")
-    thicken = abs(float(feature.get("thickenMm") or 0))
-    if thicken:
-        side = {"inside": "inside", "outside": "outside", "both": "both"}.get(
-            feature.get("thickenDirection", "outside"), "outside"
-        return thicken_sheet(shape, thicken, side)
-    if feature.get("finish", "solid") == "solid":
-        for shell in subshapes(shape, TopAbs_SHELL):
-                return solid.Reversed() if props.Mass() < 0 else solid
-        return combine(shape, form_tool(feature), feature.get("operation", "new"))
-        return trim_surface_body(shape, feature, feature.get("keep", "positive"))
-        return trim_surface_body(shape, feature, "both")
