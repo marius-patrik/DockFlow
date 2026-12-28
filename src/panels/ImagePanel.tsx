@@ -21,7 +21,6 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
-import { Tip } from '@/components/Tip';
 import { AccessFormatsSection } from '@/components/image/AccessFormatsSection';
 import { AdjustmentsVerifySection } from '@/components/image/AdjustmentsVerifySection';
 import { AiSection } from '@/components/image/AiSection';
@@ -32,7 +31,9 @@ import { ColourSection } from '@/components/image/ColourSection';
 import { DetailSection } from '@/components/image/DetailSection';
 import { EdgeStatesSection } from '@/components/image/EdgeStatesSection';
 import { EngineSection } from '@/components/image/EngineSection';
+import { ExportExtrasSection } from '@/components/image/ExportExtrasSection';
 import { FilterGallerySection } from '@/components/image/FilterGallerySection';
+import { FiltersVerifySection } from '@/components/image/FiltersVerifySection';
 import { GeneratorsSection } from '@/components/image/GeneratorsSection';
 import { HistoryVerifySection } from '@/components/image/HistoryVerifySection';
 import { ImportSection } from '@/components/image/ImportSection';
@@ -57,6 +58,7 @@ import { VerificationSection } from '@/components/image/VerificationSection';
 import { WorkspaceSection } from '@/components/image/WorkspaceSection';
 import { NumericInput } from '@/components/NumericInput';
 import { PanelEmpty, PanelLoading, SignInRequired } from '@/components/PanelStates';
+import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import i18n from '@/i18n';
 import { useSession } from '@/lib/auth-client';
@@ -1849,6 +1851,8 @@ export function ImagePanel() {
             <PresetsSection doc={doc} onDone={invalidate} />
             <ToolInventorySection doc={doc} />
             <VerificationSection doc={doc} />
+            <ExportExtrasSection doc={doc} />
+            <FiltersVerifySection doc={doc} />
             <FilterGallerySection doc={doc} activeLayer={activeLayer} onDone={invalidate} />
             <RawPanelsSection doc={doc} activeLayer={activeLayer} onDone={invalidate} />
             <ScriptingSection doc={doc} onDone={invalidate} />
