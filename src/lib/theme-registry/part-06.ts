@@ -76,8 +76,8 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     'States',
     'status-error-foreground',
     'Error surface foreground',
-    'var(--destructive)',
-    'var(--destructive)',
+    'color-mix(in oklch, var(--destructive) 60%, var(--foreground))',
+    'color-mix(in oklch, var(--destructive) 60%, var(--foreground))',
   ),
   color(
     'States',
@@ -97,8 +97,8 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     'States',
     'status-warning-foreground',
     'Warning surface foreground',
-    'var(--warning)',
-    'var(--warning)',
+    'color-mix(in oklch, var(--warning) 50%, var(--foreground))',
+    'color-mix(in oklch, var(--warning) 50%, var(--foreground))',
   ),
   color(
     'States',
@@ -118,8 +118,8 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     'States',
     'status-info-foreground',
     'Info surface foreground',
-    'var(--info)',
-    'var(--info)',
+    'color-mix(in oklch, var(--info) 50%, var(--foreground))',
+    'color-mix(in oklch, var(--info) 50%, var(--foreground))',
   ),
   color(
     'States',
@@ -139,8 +139,8 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     'States',
     'status-success-foreground',
     'Success surface foreground',
-    'var(--success)',
-    'var(--success)',
+    'color-mix(in oklch, var(--success) 50%, var(--foreground))',
+    'color-mix(in oklch, var(--success) 50%, var(--foreground))',
   ),
   color(
     'States',

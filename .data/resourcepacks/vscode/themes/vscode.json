@@ -61,14 +61,14 @@
         "--breadcrumb-focus-foreground": "#e8e8e8",
         "--tree-indent-guides-stroke": "#585858",
         "--git-decoration-modified-foreground": "#e2c08d",
-        "--git-decoration-deleted-foreground": "#c74e39",
+        "--git-decoration-deleted-foreground": "#e07a5f",
         "--git-decoration-untracked-foreground": "#73c991",
         "--git-decoration-ignored-foreground": "#8c8c8c",
         "--git-decoration-conflicting-foreground": "#e4676b",
         "--git-decoration-added-foreground": "#81b88b",
         "--editor-inactive-selection-background": "#3a3d41",
         "--editor-word-highlight-background": "#575757b8",
-        "--editor-whitespace-foreground": "#e3e4e229",
+        "--editor-whitespace-foreground": "#9d9d9d",
         "--editor-indent-guide-active": "#707070",
         "--editor-bracket-match-background": "#0064001a",
         "--editor-bracket-match-border": "#888888",
@@ -309,11 +309,11 @@
         "--muted-foreground": "#6e6e6e",
         "--accent": "#e8e8e8",
         "--accent-foreground": "#3b3b3b",
-        "--destructive": "#f85149",
+        "--destructive": "#cf222e",
         "--destructive-foreground": "#ffffff",
-        "--success": "#89d185",
-        "--warning": "#cca700",
-        "--info": "#3794ff",
+        "--success": "#1a7f37",
+        "--warning": "#9a6700",
+        "--info": "#0969da",
         "--border": "#e5e5e5",
         "--input": "#cecece",
         "--input-padding-x": "0.375rem",
@@ -497,7 +497,8 @@
         "--tab-pill-active-background": "#ffffff",
         "--tab-pill-active-foreground": "#3b3b3b",
         "--tab-pill-border": "transparent",
-        "--tab-pill-active-border": "#e5e5e5"
+        "--tab-pill-active-border": "#e5e5e5",
+        "--statusbar-attention-foreground": "#ffffff"
       }
     }
   }
