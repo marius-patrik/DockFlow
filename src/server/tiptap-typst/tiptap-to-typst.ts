@@ -58,3 +58,10 @@ export function tiptapToTypst(
     setActiveCatalogue(DOCUMENT_STYLES);
   }
 }
+import { setActiveDocument } from './active-references';
+setActiveDocument(root);
+const blocks = (root?.content ?? [])
+  .map((node) => blockToTypst(node, unsupported, 0))
+  .filter((block) => block.trim().length > 0);
+[...stylesInUse(doc, getActiveCatalogue())].filter((id) => !id.startsWith('heading-')),
+  setActiveDocument(null);

@@ -388,7 +388,6 @@ check(
     'Normal (paragraph)',
 );
 
-
 // 11. Tables §14 engine -----------------------------------------------------
 const tableGrid = normalizeGrid([
   ['Name', 'Qty'],

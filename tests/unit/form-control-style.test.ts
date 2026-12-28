@@ -65,3 +65,5 @@ describe('form control padding/gap vars (STYLING-ENGINE §C)', () => {
     }
   });
 });
+const json = (path: string) => JSON.parse(read(path));
+const color = json('.data/resourcepacks/vscode/themes/vscode.json');

@@ -102,9 +102,15 @@ export async function retouchPreview(
           if (Math.hypot(x - spot.x, y - spot.y) < spot.radius + 2) {
             const ring: RetouchRgb[] = [];
             for (let angle = 0; angle < 12; angle++) {
-              const rx = Math.round(spot.x + Math.cos((angle / 12) * Math.PI * 2) * (spot.radius + 4));
-              const ry = Math.round(spot.y + Math.sin((angle / 12) * Math.PI * 2) * (spot.radius + 4));
-              ring.push(scene(Math.min(width - 1, Math.max(0, rx)), Math.min(height - 1, Math.max(0, ry))));
+              const rx = Math.round(
+                spot.x + Math.cos((angle / 12) * Math.PI * 2) * (spot.radius + 4),
+              );
+              const ry = Math.round(
+                spot.y + Math.sin((angle / 12) * Math.PI * 2) * (spot.radius + 4),
+              );
+              ring.push(
+                scene(Math.min(width - 1, Math.max(0, rx)), Math.min(height - 1, Math.max(0, ry))),
+              );
             }
             return proximityMatch(ring);
           }
@@ -213,7 +219,12 @@ export function retouchProbe(id: string): ProbeResult {
         { r: 150, g: 115, b: 88 },
         { r: 200, g: 170, b: 140 },
       );
-      const aligned = alignedSourcePoint({ x: 10, y: 10 }, { x: 50, y: 50 }, { x: 70, y: 55 }, true);
+      const aligned = alignedSourcePoint(
+        { x: 10, y: 10 },
+        { x: 50, y: 50 },
+        { x: 70, y: 55 },
+        true,
+      );
       const fixed = alignedSourcePoint({ x: 10, y: 10 }, { x: 50, y: 50 }, { x: 70, y: 55 }, false);
       return result(
         id,
@@ -282,7 +293,11 @@ export function retouchProbe(id: string): ProbeResult {
     }
     case 'content-aware-fill': {
       const all = cafCandidateTransforms({ rotationAdaptation: true, scale: true, mirror: true });
-      const plain = cafCandidateTransforms({ rotationAdaptation: false, scale: false, mirror: false });
+      const plain = cafCandidateTransforms({
+        rotationAdaptation: false,
+        scale: false,
+        mirror: false,
+      });
       return result(
         id,
         all.length === 24 &&
@@ -298,11 +313,23 @@ export function retouchProbe(id: string): ProbeResult {
     case 'clone-stamp': {
       const mapped = cloneSourcePoint(
         { x: 10, y: 0 },
-        { offset: { x: 5, y: 5 }, scale: 2, rotationDeg: 90, flipHorizontal: false, flipVertical: false },
+        {
+          offset: { x: 5, y: 5 },
+          scale: 2,
+          rotationDeg: 90,
+          flipHorizontal: false,
+          flipVertical: false,
+        },
       );
       const flipped = cloneSourcePoint(
         { x: 10, y: 4 },
-        { offset: { x: 0, y: 0 }, scale: 1, rotationDeg: 0, flipHorizontal: true, flipVertical: false },
+        {
+          offset: { x: 0, y: 0 },
+          scale: 1,
+          rotationDeg: 0,
+          flipHorizontal: true,
+          flipVertical: false,
+        },
       );
       const layers = [
         { kind: 'pixel' as const, visible: true, opacity: 1, colour: { r: 100, g: 100, b: 100 } },
@@ -311,7 +338,12 @@ export function retouchProbe(id: string): ProbeResult {
       ];
       const all = sampleLayers(layers, 2, 'all', true);
       const current = sampleLayers(layers, 2, 'current', true);
-      const overlay = cloneOverlay({ r: 100, g: 100, b: 100 }, { r: 200, g: 200, b: 200 }, 0.5, 'normal');
+      const overlay = cloneOverlay(
+        { r: 100, g: 100, b: 100 },
+        { r: 200, g: 200, b: 200 },
+        0.5,
+        'normal',
+      );
       return result(
         id,
         near(mapped.x, 5, 1e-9) &&
@@ -401,7 +433,8 @@ export function retouchProbe(id: string): ProbeResult {
         exposure: 50,
         protectTones: true,
       });
-      const spread = (rgb: RetouchRgb) => Math.max(rgb.r, rgb.g, rgb.b) - Math.min(rgb.r, rgb.g, rgb.b);
+      const spread = (rgb: RetouchRgb) =>
+        Math.max(rgb.r, rgb.g, rgb.b) - Math.min(rgb.r, rgb.g, rgb.b);
       return result(
         id,
         dodged.r > 128 &&
@@ -415,7 +448,8 @@ export function retouchProbe(id: string): ProbeResult {
     case 'sponge': {
       const muted = { r: 150, g: 120, b: 120 };
       const vivid = { r: 230, g: 60, b: 60 };
-      const spread = (rgb: RetouchRgb) => Math.max(rgb.r, rgb.g, rgb.b) - Math.min(rgb.r, rgb.g, rgb.b);
+      const spread = (rgb: RetouchRgb) =>
+        Math.max(rgb.r, rgb.g, rgb.b) - Math.min(rgb.r, rgb.g, rgb.b);
       const saturated = sponge(muted, { mode: 'saturate', flow: 100, vibrance: false });
       const desaturated = sponge(vivid, { mode: 'desaturate', flow: 100, vibrance: false });
       const vibranceMuted = sponge(muted, { mode: 'saturate', flow: 100, vibrance: true });
@@ -440,14 +474,22 @@ export function retouchProbe(id: string): ProbeResult {
         i % 3 === 0 ? { r: 0, g: 0, b: 0 } : { r: 255, g: 255, b: 255 },
       );
       const despeckledEdge = despeckle(edge, 3, 3);
-      const denoised = reduceNoise({ r: 200, g: 200, b: 200 }, { r: 100, g: 100, b: 100 }, {
-        strength: 100,
-        detail: 0,
-      });
-      const detailed = reduceNoise({ r: 200, g: 200, b: 200 }, { r: 100, g: 100, b: 100 }, {
-        strength: 100,
-        detail: 100,
-      });
+      const denoised = reduceNoise(
+        { r: 200, g: 200, b: 200 },
+        { r: 100, g: 100, b: 100 },
+        {
+          strength: 100,
+          detail: 0,
+        },
+      );
+      const detailed = reduceNoise(
+        { r: 200, g: 200, b: 200 },
+        { r: 100, g: 100, b: 100 },
+        {
+          strength: 100,
+          detail: 100,
+        },
+      );
       return result(
         id,
         cleaned[12]!.r === 120 &&
@@ -461,7 +503,12 @@ export function retouchProbe(id: string): ProbeResult {
     case 'sampling-output-targets': {
       const layers = [
         { kind: 'pixel' as const, visible: true, opacity: 1, colour: { r: 80, g: 80, b: 80 } },
-        { kind: 'adjustment' as const, visible: true, opacity: 1, colour: { r: 255, g: 255, b: 255 } },
+        {
+          kind: 'adjustment' as const,
+          visible: true,
+          opacity: 1,
+          colour: { r: 255, g: 255, b: 255 },
+        },
         { kind: 'pixel' as const, visible: false, opacity: 1, colour: { r: 0, g: 0, b: 0 } },
       ];
       const sampled = sampleLayers(layers, 0, 'all', true);

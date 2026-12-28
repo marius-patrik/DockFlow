@@ -895,3 +895,5 @@ export function confirmDestructiveEnabled(): boolean {
   if ('workbench.panel.alignment' in values) {
     document.documentElement.dataset.panelAlignment = resolveCanonicalPanelAlignment(
       merged['workbench.panel.alignment'],
+const editorShowTabsRaw = (document.documentElement.dataset.showTabs =
+  resolveEditorShowTabs(editorShowTabsRaw));
