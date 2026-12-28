@@ -55,8 +55,12 @@ describe('icon size tokens', () => {
         for (const line of text.split('\n')) {
           if (!/calc\([^)]*--icon-size/.test(line)) continue;
           const derivation =
-            file === 'src/index.css' &&
-            /--icon-size-(?:sm|lg): calc\(var\(--icon-size\) \* [\d.]+\)/.test(line);
+            (file === 'src/index.css' &&
+              /--icon-size-(?:sm|lg): calc\(var\(--icon-size\) \* [\d.]+\)/.test(line)) ||
+            // Registry defaults carry the same canonical derivation, so
+            // the editor shows sm/lg deriving from the base token.
+            (file.startsWith('src/lib/theme-registry') &&
+              /^\s*'calc\(var\(--icon-size\) \* [\d.]+\)',?$/.test(line));
           if (!derivation) offenders.push(`${file}: ${line.trim()}`);
         }
       }
