@@ -142,7 +142,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--tab-pill-active-background': [
     {
       area: 'index.css',
-      count: 3,
+      count: 2,
     },
   ],
   '--tab-pill-active-border': [
@@ -154,7 +154,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--tab-pill-active-foreground': [
     {
       area: 'index.css',
-      count: 3,
+      count: 2,
     },
   ],
   '--tab-pill-background': [
