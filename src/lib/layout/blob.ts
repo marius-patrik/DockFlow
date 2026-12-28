@@ -325,8 +325,9 @@ export function initLayout(event: DockviewReadyEvent) {
   setLastOpenTarget(null);
   panelArea.wasOpen = false;
   sidebarArea.wasOpen = false;
-  setApi(event.api);
-  globalSlot.__dockflowApi = event.api;
+  const dockApi = event.api;
+  setApi(dockApi);
+  globalSlot.__dockflowApi = dockApi;
 
   registerEditorOpener((path, options) => openFileInEditor(path, options));
 
@@ -339,7 +340,7 @@ export function initLayout(event: DockviewReadyEvent) {
   if (!loadLayout(stored)) {
     setApplying(true);
     try {
-      api.clear();
+      dockApi.clear();
     } finally {
       setApplying(false);
     }
@@ -348,7 +349,7 @@ export function initLayout(event: DockviewReadyEvent) {
 
   // Start panel: only when nothing was remembered (empty default wins
   // unless a start panel is explicitly set in settings).
-  if (api.panels.length === 0) {
+  if (dockApi.panels.length === 0) {
     const startPanel = loadLocalSettings().values['general.startPanel'];
     if (startPanel === 'editor') {
       // Legacy Code start panel: Document app in code mode.
@@ -372,10 +373,10 @@ export function initLayout(event: DockviewReadyEvent) {
     schedulePersist();
   };
   disposables.push(
-    api.onDidActivePanelChange(onChange),
-    api.onDidAddPanel(onChange),
-    api.onDidRemovePanel(onChange),
-    api.onDidLayoutChange(onChange),
+    dockApi.onDidActivePanelChange(onChange),
+    dockApi.onDidAddPanel(onChange),
+    dockApi.onDidRemovePanel(onChange),
+    dockApi.onDidLayoutChange(onChange),
   );
 
   const onOpenDocument = (event: Event) => {

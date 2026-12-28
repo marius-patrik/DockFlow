@@ -50,6 +50,7 @@ import {
   groupNestedEntries,
   joinPath,
   parentOf,
+  setFileTreeActions,
   type TreeDragAndDrop,
   treeGuideStyle,
 } from './FileTreeShared';
@@ -195,11 +196,11 @@ export function FileTree({
   });
 
   if (!compact) {
-    fileTreeActions = {
+    setFileTreeActions({
       newFile: () => openDialog({ kind: 'create-file', parentPath: '' }),
       newFolder: () => openDialog({ kind: 'create-folder', parentPath: '' }),
       refresh: () => void invalidate(),
-    };
+    });
   }
 
   /** explorer.confirmDragAndDrop: ask first when the setting is on. */
