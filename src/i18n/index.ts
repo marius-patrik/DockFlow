@@ -8797,3 +8797,14 @@ export default i18n;
         remove: 'Remove {{name}}',
         moveUp: 'Move {{name}} up',
         moveDown: 'Move {{name}} down',
+import { resolvePreferredLanguage } from '../lib/resolve-preferred-language';
+// First run (no explicit `general.language` setting yet) follows the
+// browser's language preferences; applySettings overrides this the
+// moment a stored/explicit choice exists. CS/SK bundles are lazy, so a
+// non-English default renders the English fallback until its bundle
+// lands via ensureLanguage below.
+const preferredLanguage = resolvePreferredLanguage(
+  typeof navigator !== 'undefined' ? navigator.languages : undefined,
+);
+  lng: preferredLanguage,
+if (preferredLanguage !== 'en') void ensureLanguage(preferredLanguage);

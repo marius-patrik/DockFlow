@@ -705,3 +705,8 @@ export const musicMetadataDepthProcedures = {
       };
     }),
 };
+  ['user-agent', 'Dockflow/0.1 (music metadata; https://musicbrainz.org)'],
+    ['lyrics', extended.embeddedLyrics],
+        conflicts: metadataConflicts(databaseMetadataMap(track), fileMetadata),
+          extendedPatch.artists = candidate.artists;
+        if (field === 'isrc' && candidate.isrc) corePatch.isrc = candidate.isrc;
