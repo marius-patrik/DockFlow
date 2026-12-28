@@ -82,4 +82,29 @@ describe('commitNumericInput', () => {
     expect(commitNumericInput('nope', { step: 1 })).toBeNull();
     expect(commitNumericInput('', { step: 1 })).toBeNull();
   });
+
+  // Field configs the 3D (blender) sections render (TODO row 53):
+  // bounds match the section normalisers, so a typed value commits
+  // exactly what the engine would keep.
+  test('render output fields clamp to normaliser bounds', () => {
+    const width = { min: 4, max: 65536, step: 1, unit: 'px' };
+    expect(commitNumericInput('1920px', width)).toBe(1920);
+    expect(commitNumericInput('2', width)).toBe(4);
+    expect(commitNumericInput('999999', width)).toBe(65536);
+    expect(commitNumericInput('50%', { min: 1, max: 1000, step: 1, unit: '%' })).toBe(50);
+    expect(commitNumericInput('0', { min: 1, max: 1048576, step: 1 })).toBe(1);
+  });
+
+  test('sequencer fps and workspace preferences snap and clamp', () => {
+    expect(commitNumericInput('24fps', { min: 1, max: 240, step: 1, unit: 'fps' })).toBe(24);
+    expect(commitNumericInput('480', { min: 1, max: 240, step: 1, unit: 'fps' })).toBe(240);
+    expect(commitNumericInput('1,3', { min: 0.5, max: 4, step: 0.25 })).toBe(1.25);
+    expect(commitNumericInput('40px', { min: 8, max: 32, step: 1, unit: 'px' })).toBe(32);
+  });
+
+  test('grease-pencil brush fields keep their floors', () => {
+    expect(commitNumericInput('0', { min: 0.001, step: 0.001 })).toBe(0.001);
+    expect(commitNumericInput('0,05', { min: 0.001, step: 0.001 })).toBe(0.05);
+    expect(commitNumericInput('2', { min: 0, max: 1, step: 0.1 })).toBe(1);
+  });
 });

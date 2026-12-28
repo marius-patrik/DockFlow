@@ -634,7 +634,11 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   inline + summary errors and focus-on-first-error; base-equals-head
   is an explained Base error instead of a disabled button; unit
   tests 9/9 in form-adoption. Remaining: the long tail of smaller
-  forms.)
+  forms. TODO row 53 slice: Remote panel add-host form adopts the
+  shared host-draft validator — visible labels + required marks,
+  inline + summary errors, focus-to-first-error, invalid port and
+  missing keychain credential explained instead of a silently
+  disabled Add / silent port-22 fallback.)
 - [x] **P0** Autocomplete/inputmode/autocapitalize correct per field
   (email, URL, code, search); paste never blocked. (Phase 29,
   docs/plans/ux-phase29.md: pure `src/lib/input-attributes/`
@@ -754,8 +758,26 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   shared control; clearing a stroke width, document width or
   position axis no longer commits mid-edit. Remaining: phases
   37/40/41/43 merging.)
+  Adoption wave 12 (TODO row 53): every 3D-section numeric field
+  (21 raw `type="number"` inputs across the Animation, Armature,
+  Geometry Nodes, Grease Pencil, Node Group, Particle, Performance,
+  Physics, Render, Sequencer, Tracking and Workspaces sections)
+  renders the shared control with normaliser-matching bounds and
+  units (px, %, fps, mm); clearing a render width, brush radius or
+  frame no longer commits 0/NaN/a fallback mid-edit. Remaining:
+  69 raw number fields in Image/Sheet/Slide/Document/Video/KiCad/
+  VS Code/Music/Vector/CAD and the theme-var editor.
 - [ ] **P1** Multi-step flows show progress, allow back without loss,
-  summarise before commit.
+  summarise before commit. (TODO row 53: shared
+  `src/lib/multi-step-flow/` progress/back/summary engine +
+  `MultiStepProgress`/`MultiStepSummary` components, adopted in the
+  two-factor flow — named steps with Step n of m, Back from
+  enrolment keeps password/code/QR and Continue setup resumes
+  without regenerating the secret, summary of sign-in + backup-code
+  consequences before Verify, regenerate warns existing codes stop
+  working, backup codes reachable again after Back; EN/CS/SK;
+  unit tests 5/5. Remaining: adopt in the other multi-step flows
+  and screenshot evidence, so the box stays open.)
 - [ ] **P2** Inline AI assist in long text fields (opt-in) with diff
   accept/reject.
 
