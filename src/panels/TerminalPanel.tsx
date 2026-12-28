@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { Terminal as TerminalAnimated } from '@/components/AnimatedIcon';
 import { PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
+import i18n from '@/i18n';
 import { resolveTerminalScreenReaderMode } from '@/lib/accessibility/resolve-terminal-screen-reader-mode';
 import { terminalBellAnnouncement } from '@/lib/accessibility/terminal-bell-announcement';
 import { useSession } from '@/lib/auth-client';
@@ -29,6 +30,9 @@ import {
   EMPTY_SHELL_INTEGRATION_STATE,
   type ShellIntegrationState,
 } from '@/lib/terminal-profiles/shell-integration-state';
+import { parseScrollback } from '@/lib/terminal-scrollback/parse-scrollback';
+import { scrollbackStorageKey } from '@/lib/terminal-scrollback/scrollback-storage-key';
+import { serializeScrollback } from '@/lib/terminal-scrollback/serialize-scrollback';
 import { computedThemeVar, themeColorHex } from '@/lib/theme';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useAppStore } from '@/store/app-store';
@@ -179,6 +183,39 @@ export function TerminalPanel() {
     if (renderer !== 'dom') loadWebglRenderer(terminal);
     fitAddon.fit();
 
+    // Crash/reload recovery (UX §12): replay the previous session's
+    // plain-text scrollback (account-scoped, capped, expiring), then
+    // keep it updated while output arrives.
+    const scrollbackKey = scrollbackStorageKey(userId);
+    try {
+      const recovered = parseScrollback(window.localStorage.getItem(scrollbackKey), Date.now());
+      if (recovered.length > 0) {
+        for (const line of recovered) terminal.writeln(line);
+        terminal.writeln(i18n.t('dataLoss.scrollbackRecovered'));
+      }
+    } catch {
+      // Recovery is a convenience, never a crash.
+    }
+    let lastScrollbackSignature = '';
+    const persistScrollback = () => {
+      try {
+        const buffer = terminal.buffer.active;
+        const signature = `${buffer.length}:${buffer.cursorY}:${buffer.cursorX}`;
+        if (signature === lastScrollbackSignature) return;
+        lastScrollbackSignature = signature;
+        const lines: string[] = [];
+        for (let i = 0; i < buffer.length; i += 1) {
+          lines.push(buffer.getLine(i)?.translateToString(true) ?? '');
+        }
+        const serialized = serializeScrollback(lines, Date.now());
+        if (serialized) window.localStorage.setItem(scrollbackKey, serialized);
+      } catch {
+        // Quota/private mode: scrollback simply does not persist.
+      }
+    };
+    const scrollbackTimer = window.setInterval(persistScrollback, 5000);
+    window.addEventListener('pagehide', persistScrollback);
+
     const params = new URLSearchParams();
     if (launch.shell) params.set('shell', launch.shell);
     if (launch.args.length > 0) params.set('args', JSON.stringify(launch.args));
@@ -326,6 +363,9 @@ export function TerminalPanel() {
     observer.observe(container);
 
     return () => {
+      persistScrollback();
+      window.clearInterval(scrollbackTimer);
+      window.removeEventListener('pagehide', persistScrollback);
       disposeClipboard();
       if (fitFrame) cancelAnimationFrame(fitFrame);
       observer.disconnect();

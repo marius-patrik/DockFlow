@@ -154,11 +154,31 @@ export function SourceControl({
       await invalidateGit();
     }
   };
+  const restoreTrash = useMutation(
+    trpc.files.trashRestore.mutationOptions({
+      onSuccess: async () => {
+        await invalidateGit();
+        await queryClient.invalidateQueries(trpc.files.list.queryFilter());
+      },
+      onError,
+    }),
+  );
   const discard = useMutation(
     trpc.git.discard.mutationOptions({
-      onSuccess: async () => {
+      onSuccess: async (data) => {
         setDiscardTarget(null);
         await invalidateGit();
+        if (data.trashIds.length === 0) return;
+        const trashIds = data.trashIds;
+        toast.add({
+          title: t('dataLoss.discardSnapshot'),
+          actionProps: {
+            children: t('dataLoss.undo'),
+            onClick: () => {
+              for (const id of trashIds) restoreTrash.mutate({ id, overwrite: true });
+            },
+          },
+        });
       },
       onError,
     }),
@@ -663,10 +683,10 @@ export function SourceControl({
             </DialogTitle>
             <DialogDescription>
               {discardTarget?.kind === 'untracked'
-                ? `${discardTarget.path} will be deleted from disk. This cannot be undone.`
+                ? t('dataLoss.discardUntrackedBody', { path: discardTarget.path })
                 : discardTarget?.kind === 'staged'
-                  ? `Staged and working-tree changes to ${discardTarget.path} will be discarded, restoring the HEAD version. This cannot be undone.`
-                  : `Working-tree changes to ${discardTarget?.path} will be discarded${' '}(any staged copy is kept). This cannot be undone.`}
+                  ? t('dataLoss.discardStagedBody', { path: discardTarget.path })
+                  : t('dataLoss.discardWorktreeBody', { path: discardTarget?.path ?? '' })}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

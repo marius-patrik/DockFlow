@@ -582,9 +582,10 @@ export default {
     restoreSnapshot: 'Obnoviť snímok',
     skipSnapshot: 'Preskočiť snímok',
     typeToConfirm: 'Pre potvrdenie napíšte {{phrase}}',
-    signOutDirtyTitle: 'Odhlásiť sa s neuloženými zmenami?',
-    signOutDirtyBody: '{{count}} súbor(ov) má neuložené zmeny. Odhlásením ich môžete stratiť.',
-    signOutAnyway: 'Napriek tomu sa odhlásiť',
+    signOutDirtyTitle: 'Odhlásiť sa s {{count}} neuloženými súbormi?',
+    signOutDirtyBody:
+      'Neuložené zmeny v {{files}} sa pri odhlásení stratia. Najprv ich uložte, alebo sa napriek tomu odhláste.',
+    signOutAnyway: 'Napriek tomu odhlásiť',
   },
   authForm: {
     confirmPassword: 'Potvrďte heslo',

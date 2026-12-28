@@ -1,4 +1,6 @@
+import path from 'node:path';
 import { z } from 'zod';
+import { snapshotToTrash } from '../file-trash/snapshot-to-trash';
 import { remoteGit } from '../hosts/remote-git';
 import { hostProcedure } from '../procedure';
 import { gitForUser } from './git-for-user';
@@ -37,6 +39,7 @@ export const gitStagingProcedures = {
    * kept), 'staged' drops staged + worktree changes back to HEAD,
    * 'untracked' deletes untracked files (git clean). Destructive — the
    * client confirms first when general.confirmDestructive is on.
+   * Local discards snapshot to the trash first (undoable, UX §12).
    */
   discard: hostProcedure
     .input(
@@ -56,10 +59,24 @@ export const gitStagingProcedures = {
               ? ['restore', '--staged', '--worktree', '--', ...paths]
               : ['restore', '--worktree', '--', ...paths];
         await remoteGit(remote, args);
-        return { ok: true as const };
+        return { ok: true as const, trashIds: [] as string[] };
       }
       const { git, root } = await gitForUser(ctx.session.user.id);
       const paths = input.paths.map((entry) => validateRepoPath(entry, root));
+      // UX §12: snapshot every path into the trash before destroying
+      // its current contents, so discard is undoable. A path that no
+      // longer exists has nothing to lose and is skipped.
+      const trashIds: string[] = [];
+      for (const rel of paths) {
+        const meta = await snapshotToTrash({
+          userId: ctx.session.user.id,
+          absPath: path.join(root, rel),
+          originalPath: rel,
+          repoRoot: root,
+          origin: 'git-discard',
+        }).catch(() => null);
+        if (meta) trashIds.push(meta.id);
+      }
       if (input.mode === 'untracked') {
         await runGit(() => git.raw(['clean', '-f', '--', ...paths]));
       } else if (input.mode === 'staged') {
@@ -67,7 +84,7 @@ export const gitStagingProcedures = {
       } else {
         await runGit(() => git.raw(['restore', '--worktree', '--', ...paths]));
       }
-      return { ok: true as const };
+      return { ok: true as const, trashIds };
     }),
 
   commit: hostProcedure
