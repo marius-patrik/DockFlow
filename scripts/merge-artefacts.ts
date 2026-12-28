@@ -48,6 +48,7 @@ import {
   parseTodoRows,
   todoFileForRow,
   todoItemKey,
+  todoRowIsNewImplementation,
   todoRowNeedsPatrikApproval,
   todoRowNumber,
   todoSectionForRow,
@@ -774,6 +775,23 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
       const normalized = legacy
         ? [`${cells[0]}. ${cells[1]}`, cells[3], cells[4], cells[5], cells[6], cells[7]]
         : cells;
+      // Active: yes needs live evidence (Patrik 2026-12-28 17:05 CET:
+      // Remote sat Active on a deleted branch): an existing branch in
+      // the Branch cell or an open PR linked in Status/counts. The
+      // scan is offline, so it checks the evidence is recorded; the
+      // audit that the branch/PR still exists is same-change upkeep.
+      const branchCell = (normalized[3] ?? '').replace(/`/g, '').trim();
+      if (
+        normalized[2] === 'yes' &&
+        (branchCell === '' || branchCell === '—' || branchCell === '-') &&
+        !/\bPR #\d+/.test(normalized[5] ?? '')
+      )
+        findings.push({
+          rule: 'todo-active-without-branch',
+          path: filePath,
+          line,
+          detail: `row ${num} is Active: yes with no branch and no PR link (stale active flag?)`,
+        });
       if (isPlanPath(filePath)) {
         const homeSection = todoSectionForRow(normalized, section);
         if (homeSection !== section)
@@ -782,7 +800,9 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
             // never TODO/BACKLOG (Patrik 2026-12-28 16:58 CET).
             rule: todoRowNeedsPatrikApproval(normalized)
               ? 'todo-approval-not-in-decisions'
-              : 'todo-wrong-file',
+              : todoRowIsNewImplementation(normalized)
+                ? 'todo-new-implementation-not-in-backlog'
+                : 'todo-wrong-file',
             path: filePath,
             line,
             detail: `row ${num} (${normalized[1]}) belongs in PLAN ## ${homeSection} per the section rule`,

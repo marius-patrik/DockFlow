@@ -54,6 +54,12 @@ export const isPlanPath = (p: string) =>
 export const NEEDS_PATRIK_APPROVAL_MARKER =
   'Needs Patrik approval — do not implement until approved';
 
+export const NEW_IMPLEMENTATION_MARKER = 'New implementation — BACKLOG until TODO fixes clear';
+
+export function todoRowIsNewImplementation(cells: string[]): boolean {
+  return (cells[5] ?? '').includes(NEW_IMPLEMENTATION_MARKER);
+}
+
 export function todoRowNeedsPatrikApproval(cells: string[]): boolean {
   const status = cells[5] ?? '';
   return status.includes(NEEDS_PATRIK_APPROVAL_MARKER) || status.includes('needs-patrik-approval');
@@ -62,7 +68,10 @@ export function todoRowNeedsPatrikApproval(cells: string[]): boolean {
 /**
  * Section rule (Patrik 2026-12-28): DECISIONS holds decisions awaiting
  * Patrik (every approval-marker row, whatever its priority), BACKLOG
- * holds frozen parity plus every P2/P3 row, TODO holds the rest
+ * holds new implementation (marker rows, 17:09 CET: fixes first,
+ * nothing new started until TODO clears and Patrik tests the client),
+ * frozen parity plus every P2/P3 row, TODO holds fixes/audits/infra/
+ * landing/verification/completing implemented surfaces and the rest
  * (P0/P1 active/priority work). With no Section column, a P0/P1 row's
  * home is whichever section it already lives in; only P2/P3 rows are
  * forced to BACKLOG and approval-marker rows to DECISIONS. Numbers
@@ -73,6 +82,7 @@ export function todoRowNeedsPatrikApproval(cells: string[]): boolean {
  */
 export function todoSectionForRow(cells: string[], current: PlanSection = 'TODO'): PlanSection {
   if (todoRowNeedsPatrikApproval(cells)) return 'DECISIONS';
+  if (todoRowIsNewImplementation(cells)) return 'BACKLOG';
   const priority = cells[1];
   if (priority === 'P2' || priority === 'P3') return 'BACKLOG';
   return current === 'BACKLOG' ? 'TODO' : current;
@@ -175,8 +185,8 @@ export function mergeTodoRowsWithSections(
       unionValues(cs.map((c) => c[4])),
       status,
     ];
-    // Approval-marker rows are awaiting Patrik, never active work.
-    if (todoRowNeedsPatrikApproval(cells)) cells[2] = 'no';
+    // Approval/new-implementation marker rows are never active work.
+    if (todoRowNeedsPatrikApproval(cells) || todoRowIsNewImplementation(cells)) cells[2] = 'no';
     return {
       first,
       section: todoSectionForRow(cells, rows[0].section),
