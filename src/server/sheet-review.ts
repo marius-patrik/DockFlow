@@ -37,8 +37,8 @@ function commentOrThrow(workbook: SheetWorkbook, id: string): SheetComment {
 }
 const message = (author: string, text: string) => ({
   id: uid('msg'),
-  author,
-  text,
+  author: author.trim(),
+  text: text.trim(),
   createdAt: now(),
   mentions: parseMentions(text),
 });
@@ -51,7 +51,7 @@ export function addComment(
   const comment: SheetComment = {
     id: uid('comment'),
     sheetId: input.sheetId,
-    ref: input.ref.toUpperCase(),
+    ref: input.ref.trim().toUpperCase(),
     resolved: false,
     createdAt: now(),
     messages: [message(input.author, input.text)],
@@ -77,7 +77,7 @@ export function editCommentMessage(
   const comment = commentOrThrow(workbook, input.id);
   const target = comment.messages.find((m) => m.id === input.messageId);
   if (!target) throw new Error(`Unknown message ${input.messageId}`);
-  target.text = input.text;
+  target.text = input.text.trim();
   target.mentions = parseMentions(input.text);
   return { workbook, comment };
 }
@@ -111,9 +111,9 @@ export function addNote(
   const note: SheetNote = {
     id: uid('note'),
     sheetId: input.sheetId,
-    ref: input.ref.toUpperCase(),
-    author: input.author,
-    text: input.text,
+    ref: input.ref.trim().toUpperCase(),
+    author: input.author.trim(),
+    text: input.text.trim(),
     visible: input.visible ?? false,
     width: 192,
     height: 72,
@@ -134,10 +134,14 @@ export function editNote(
 ) {
   const note = workbook.notes.find((n) => n.id === input.id);
   if (!note) throw new Error(`Unknown note ${input.id}`);
-  if (input.text !== undefined) note.text = input.text;
+  if (input.text !== undefined) note.text = input.text.trim();
   if (input.visible !== undefined) note.visible = input.visible;
-  if (input.width !== undefined) note.width = input.width;
-  if (input.height !== undefined) note.height = input.height;
+  // Same bounds the procedure schema enforces, so direct/MCP callers of the
+  // pure transform cannot persist a degenerate or non-finite note size.
+  if (input.width !== undefined && Number.isFinite(input.width))
+    note.width = Math.min(2000, Math.max(40, input.width));
+  if (input.height !== undefined && Number.isFinite(input.height))
+    note.height = Math.min(2000, Math.max(24, input.height));
   return { workbook, note };
 }
 
@@ -178,11 +182,19 @@ const refOrder = (ref: string) => {
 /** Comments in reading order: sheet order, then row-major ref. */
 export function sortedComments(workbook: SheetWorkbook): SheetComment[] {
   const order = new Map(workbook.sheetOrder.map((id, i) => [id, i]));
-  return [...workbook.comments].sort(
-    (a, b) =>
-      (order.get(a.sheetId) ?? 0) - (order.get(b.sheetId) ?? 0) ||
-      refOrder(a.ref) - refOrder(b.ref),
-  );
+  // Comments on a sheet no longer in sheetOrder sort after known sheets,
+  // not interleaved with the first sheet; same-cell threads keep insertion
+  // order so previous/next navigation is deterministic.
+  return workbook.comments
+    .map((comment, index) => ({ comment, index }))
+    .sort(
+      (a, b) =>
+        (order.get(a.comment.sheetId) ?? workbook.sheetOrder.length) -
+          (order.get(b.comment.sheetId) ?? workbook.sheetOrder.length) ||
+        refOrder(a.comment.ref) - refOrder(b.comment.ref) ||
+        a.index - b.index,
+    )
+    .map(({ comment }) => comment);
 }
 
 /** Previous/next comment navigation, wrapping (Excel Review > Previous/Next). */
@@ -235,7 +247,9 @@ export function workbookStatistics(workbook: SheetWorkbook) {
     stats.conditionalFormats += sheet.conditionalFormats.length;
     for (const cols of Object.values(sheet.cellData))
       for (const cell of Object.values(cols)) {
-        if (cell.v === undefined && !cell.f) continue;
+        // A cleared cell can linger as an empty string; it is not data
+        // (a formula returning "" still counts via cell.f).
+        if ((cell.v === undefined || cell.v === '') && !cell.f) continue;
         stats.cellsWithData++;
         if (cell.f) stats.formulas++;
         if (typeof cell.v === 'number') stats.numbers++;
@@ -263,8 +277,16 @@ export function reviewAccessibility(workbook: SheetWorkbook) {
           message: `Chart “${chart.title || chart.id}” on ${sheet.name} has no alt text`,
           location: sheet.name,
         });
+  // Exact duplicates (same kind/severity/message/location) carry no extra
+  // information and would collide as list keys in the pane.
+  const seen = new Set<string>();
   return {
-    findings,
+    findings: findings.filter((f) => {
+      const key = `${f.kind}|${f.severity}|${f.location ?? ''}|${f.message}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }),
     readingOrder: workbook.sheetOrder.map((id) => workbook.sheets[id]?.name ?? id),
   };
 }
