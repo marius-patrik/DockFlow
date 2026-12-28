@@ -39,6 +39,13 @@ export function useSetupStatus() {
 }
 const STORAGE_KEY = 'dockflow.setup-checklist.v1';
 
+export const SETUP_CHECKLIST_CHANGED_EVENT = 'dockflow:setup-checklist-changed';
+
+/** Visited checklist step ids, for the setup-status badge count. */
+export function loadSetupChecklistDone(): string[] {
+  return loadState().done;
+}
+
 interface ChecklistState {
   done: string[];
   dismissed: boolean;
@@ -63,6 +70,7 @@ function loadState(): ChecklistState {
 function saveState(state: ChecklistState) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    window.dispatchEvent(new Event(SETUP_CHECKLIST_CHANGED_EVENT));
   } catch {
     // Storage full/blocked: checklist still works for the session.
   }
