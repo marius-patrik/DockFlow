@@ -58,7 +58,6 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'appearance.statusbarPlacement',
   'appearance.mainCorners',
   'appearance.floatingCorners',
-  'appearance.windowControls',
   'appearance.tooltipsEnabled',
   'appearance.tooltipDelay',
   'general.omnibarLocation',

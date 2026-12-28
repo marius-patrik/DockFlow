@@ -17,7 +17,6 @@ settings:
   appearance.statusbarPlacement: full
   appearance.mainCorners: straight
   appearance.floatingCorners: rounded
-  appearance.windowControls: macos
   appearance.motion: full
   appearance.tooltipsEnabled: true
   appearance.tooltipDelay: 500
@@ -46,12 +45,6 @@ settings:
       - statusbar
     regions:
       titlebar:
-        - instanceId: window-controls@titlebar
-          elementId: window-controls
-          flexGrow: 0
-          flexShrink: 1
-          flexBasis: auto
-          align: auto
         - instanceId: spacer@titlebar
           elementId: spacer
           flexGrow: 1

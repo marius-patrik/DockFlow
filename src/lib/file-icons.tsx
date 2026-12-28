@@ -30,6 +30,7 @@ import {
   siYaml,
   siYarn,
 } from '@/lib/brand-icons';
+import { legibleIconColour } from '@/lib/icon-pack/legible-icon-colour';
 import { resolveFolderIconMapping } from '@/lib/icon-pack/resolve-folder-icon-mapping';
 import { setiColor, setiSvg } from '@/lib/icon-pack/seti-file-icon';
 import { iconSizeTokenClass } from '@/lib/icon-size-token';
@@ -140,7 +141,7 @@ export function BrandIcon({
         !/(?:^|[\s:])(?:size-|[hw]-)/.test(className ?? '') && iconSizeTokenClass(size),
         className,
       )}
-      style={{ fill: color ?? `#${icon.hex}` }}
+      style={{ fill: color ?? legibleIconColour(icon.hex) }}
       aria-hidden="true"
     >
       <title>{icon.title}</title>

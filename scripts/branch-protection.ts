@@ -84,7 +84,7 @@ async function gh(args: string[], input?: string): Promise<{ code: number; out: 
     stderr: 'pipe',
     stdin: input === undefined ? 'ignore' : 'pipe',
   });
-  if (input !== undefined) {
+  if (input !== undefined && proc.stdin) {
     proc.stdin.write(input);
     await proc.stdin.end();
   }

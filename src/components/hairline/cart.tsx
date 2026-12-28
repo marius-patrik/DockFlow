@@ -584,10 +584,9 @@ export function Cart({
                   </>
                 }
                 aria-required
-                aria-invalid={codeFormErrors.length || codeError ? true : undefined}
-                aria-describedby={
-                  codeFormErrors.length || codeError ? 'cart-code-error' : undefined
-                }
+                {...(codeFormErrors.length || codeError
+                  ? { 'aria-invalid': true, 'aria-describedby': 'cart-code-error' }
+                  : {})}
                 placeholder="Enter code"
                 value={code}
                 autoCapitalize="characters"

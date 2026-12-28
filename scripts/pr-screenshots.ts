@@ -193,7 +193,7 @@ export function screenshotComment(input: {
   sha: string;
   captured: CapturedSurface[];
   omitted: string[];
-  artifactUrl?: string;
+  artifactUrl?: string | undefined;
 }): string {
   const lines = [
     COMMENT_MARKER,
