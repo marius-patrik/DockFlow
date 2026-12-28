@@ -2,7 +2,7 @@
 
 Reference, not rules: binding rules stay in `.agents/AGENTS.md`.
 Load this when touching shell/panels/server architecture. Keep
-current same-change, positive-only.
+current same-change.
 
 ## Architecture notes
 

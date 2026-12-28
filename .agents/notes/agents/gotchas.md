@@ -3,7 +3,7 @@
 Do not regress these. Binding cores stay in `.agents/AGENTS.md`; this
 file holds the full mechanisms. Load before touching shell layout,
 settings, floating windows, Scramjet, terminal, or server guards.
-Keep current same-change, positive-only.
+Keep current same-change.
 
 - `<p>` holds phrasing content only: lucide-animated icons render
   `<div><svg/></div>`, so AnimatedIcon/HoverAnimatedIcon (and ui/skeleton)

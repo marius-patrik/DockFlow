@@ -1,6 +1,6 @@
 # Dockflow — Production-Grade UX Programme
 
-> **Self-maintaining, positive-only, always current** (Patrik 2026-12-27).
+> **Self-maintaining, always current** (Patrik 2026-12-27).
 > This is the exhaustive checklist that takes Dockflow to commercial
 > production grade — the standard of Anthropic/OpenAI shipping products:
 > every surface considered, every state designed, every word deliberate,

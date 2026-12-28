@@ -30,8 +30,6 @@ updated: 2026-12-28
 
 **Counts (2026-12-28):** 63 open rows = 44 TODO + 13 BACKLOG + 6 DECISIONS.
 
-**Positive-only artefacts (Patrik 2026-12-28):** PLAN, PRD, AGENTS, README, notes and plans state what the system is and does, with current facts and next actions.
-
 ## TODO
 
 | Item | Priority | Active | Branch | Files | Status/counts |

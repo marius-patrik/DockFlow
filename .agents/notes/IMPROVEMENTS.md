@@ -1,6 +1,6 @@
 # Improvements
 
-Self-maintaining, positive-only, always current: every proposal states what
+Self-maintaining, always current: every proposal states what
 Dockflow gains, in priority order, with the evidence that motivates it.
 Items move to `docs/plans/` (plan + contract) when work starts, and leave
 this list when verified. Ultracustomizable is the goal; every proposal
