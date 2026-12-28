@@ -827,14 +827,7 @@ export type SlideMaster = z.infer<typeof slideMasterSchema>;
 
 export const slideHandoutMasterSchema = z.object({
   slidesPerPage: z
-    .union([
-      z.literal(1),
-      z.literal(2),
-      z.literal(3),
-      z.literal(4),
-      z.literal(6),
-      z.literal(9),
-    ])
+    .union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(6), z.literal(9)])
     .default(6),
   theme: slideThemeSchema.prefault({}),
   backgroundFill: slideBackgroundFillSchema.prefault({}),

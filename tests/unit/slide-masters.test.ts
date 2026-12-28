@@ -45,7 +45,11 @@ describe('slide masters §12', () => {
 
   test('new built-in layouts create placeholders', () => {
     const deck = blankDeck();
-    for (const layout of ['content-caption', 'title-vertical-text', 'vertical-title-text'] as const) {
+    for (const layout of [
+      'content-caption',
+      'title-vertical-text',
+      'vertical-title-text',
+    ] as const) {
       const slide = createSlideFromLayout(layout, deck);
       expect(slide.shapes.some((s) => s.role === 'title')).toBe(true);
       expect(slide.shapes.length).toBeGreaterThan(1);
@@ -117,10 +121,42 @@ describe('slide masters §12', () => {
         {
           ...deck.slides[0],
           shapes: [
-            makeSlideShape({ kind: 'text', role: 'title', text: 'Keep title', x: 0, y: 0, w: 5, h: 1 }),
-            makeSlideShape({ kind: 'text', role: 'body', text: 'Body one', x: 0, y: 2, w: 5, h: 1 }),
-            makeSlideShape({ kind: 'text', role: 'body', text: 'Surplus body', x: 0, y: 3, w: 5, h: 1 }),
-            makeSlideShape({ kind: 'rect', role: 'none', text: 'Free shape', x: 1, y: 4, w: 2, h: 1 }),
+            makeSlideShape({
+              kind: 'text',
+              role: 'title',
+              text: 'Keep title',
+              x: 0,
+              y: 0,
+              w: 5,
+              h: 1,
+            }),
+            makeSlideShape({
+              kind: 'text',
+              role: 'body',
+              text: 'Body one',
+              x: 0,
+              y: 2,
+              w: 5,
+              h: 1,
+            }),
+            makeSlideShape({
+              kind: 'text',
+              role: 'body',
+              text: 'Surplus body',
+              x: 0,
+              y: 3,
+              w: 5,
+              h: 1,
+            }),
+            makeSlideShape({
+              kind: 'rect',
+              role: 'none',
+              text: 'Free shape',
+              x: 1,
+              y: 4,
+              w: 2,
+              h: 1,
+            }),
           ],
         },
       ],

@@ -199,7 +199,10 @@ export function createSlideFromLayout(
         ];
       case 'vertical-title-text':
         return [
-          { ...title('Click to add title', [0.7, 2.2, 2.5, 3], 40), textDirection: 'rotate270' as const },
+          {
+            ...title('Click to add title', [0.7, 2.2, 2.5, 3], 40),
+            textDirection: 'rotate270' as const,
+          },
           body('Click to add text', [3.6, 1.9, 9, 4.5]),
         ];
       case 'title-only':
