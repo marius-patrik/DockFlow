@@ -563,4 +563,10 @@ export default {
     strengthStrong: 'Silné',
     atLeastCharacters: 'Aspoň {{count}} znakov',
   },
+  fontPicker: {
+    themeDefault: 'Predvolené podľa motívu',
+    custom: 'Vlastná sada…',
+    customLabel: 'Vlastná sada písiem',
+    customPlaceholder: "'Moje Mono', monospace",
+  },
 };
