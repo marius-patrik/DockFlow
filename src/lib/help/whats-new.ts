@@ -13,6 +13,13 @@ export interface WhatsNewEntry {
 
 /** Newest first. Each entry names the surface it changed (§16 P1). */
 export const WHATS_NEW: WhatsNewEntry[] = [
+  {
+    date: '2026-12-28',
+    title:
+      'Video subtitle provider: add your own OpenSubtitles API key and account in the Subtitles section — stored server-side on your account, never shown again; search/download state plainly when unconfigured',
+    surface: 'Video sidebar → Subtitles',
+    target: { kind: 'panel', panelId: 'video' },
+  },
   { date: '2026-12-28', title: 'Sheet Formula Auditing: trace precedents and dependents across sheets and defined names, error checking with circular-reference and inconsistent-formula detection, evaluate-formula steps, a persistent Watch Window and Show Formulas toggle', surface: 'Sheet → Formula Auditing', target: { kind: 'panel', panelId: 'sheet' } },
   { date: '2026-12-28', title: 'Remote host-shell: add any SSH server with agent, identity-file, Keychain SSH-key or Keychain password login, then open a shell on that host', surface: 'Remote', target: { kind: 'panel', panelId: 'remote' } },
   {

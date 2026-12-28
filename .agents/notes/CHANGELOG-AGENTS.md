@@ -6534,3 +6534,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   form-field protection built + unit-tested, stays open pending
   live-editor verification. No new deps, no schema change.
 - 2026-12-28: Slide slice 20 Review (§10, plan `.agents/notes/plans/slide-review.md`, off dev): spelling ignore/add/change/AutoCorrect, thesaurus, statistics, accessibility checker + alt/reading-order fixes, Smart Lookup glossary/web, glossary translate selection/deck/insert, proofing language + detect, comments new/delete/prev/next/show, compare deck-JSON revisions accept/reject/end review, ink hide/delete, restrict editing blocked authors, proofing options, Editor scores, compatibility/inspect clean; `presentations.reviewCatalogue`/`reviewOp` auto-MCP; 10 parity boxes flipped (232 checked / 364 open). Built-in dictionary/glossary, Insights, PPTX compare, presence locks partial.
+
+- 2026-12-28: Video OpenSubtitles user-setting (parity §7/§28 row 40):
+  per-account API key + account saved server-side only
+  (data/video-subtitle-provider, 0600, status booleans only, env
+  fallback, no hardcoded key), Subtitles panel config + honest
+  unconfigured state, EN/CS/SK. Unit 10/10; video-smoke blocked by
+  pre-existing union corruption in src/server/video.ts:1878; live
+  provider search/download not verified (no real key). Boxes stay
+  unchecked.

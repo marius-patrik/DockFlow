@@ -2650,6 +2650,23 @@ export const resources = {
           clearHistory: 'Clear watch history',
           historyCleared: 'Watch history cleared ({{count}} items).',
           redactPreview: 'Paste a stream URL to preview redaction…',
+          providerChecking: 'Checking subtitle provider configuration…',
+          providerNotConfigured:
+            'Subtitle provider not configured — add your own OpenSubtitles API key below (search) plus account username/password (download).',
+          providerReadySearch:
+            'Subtitle provider ready for search ({{source}}); add account login for downloads.',
+          providerReadyDownload: 'Subtitle provider ready for search + download ({{source}}).',
+          providerSourceUser: 'your saved key',
+          providerSourceServer: 'server key',
+          providerApiKey: 'OpenSubtitles API key',
+          providerUsername: 'OpenSubtitles username',
+          providerPassword: 'OpenSubtitles password',
+          providerSave: 'Save provider credentials',
+          providerClear: 'Remove saved credentials',
+          providerSaved: 'Subtitle provider credentials saved on your account.',
+          providerCleared: 'Saved subtitle provider credentials removed.',
+          providerHint:
+            'Stored server-side on your account only, never shown again. Empty fields keep their saved value.',
         },
         performance: {
           title: 'Performance & reliability',
