@@ -109,6 +109,14 @@ function instanceStyle(instance: ShellElementInstance, region: ShellRegionId): C
             : instance.align
         : undefined,
     background: style.background,
+    margin: style.margin !== undefined ? `${style.margin}px` : undefined,
+    border:
+      style.borderWidth !== undefined
+        ? `${style.borderWidth}px solid ${style.borderColor ?? 'var(--border)'}`
+        : undefined,
+    gap: style.gap !== undefined ? `${style.gap}px` : undefined,
+    fontSize: style.fontSize !== undefined ? `${style.fontSize}px` : undefined,
+    fontWeight: style.fontWeight !== undefined ? style.fontWeight : undefined,
     padding: style.padding !== undefined ? `${style.padding}px` : undefined,
     margin: style.margin !== undefined ? `${style.margin}px` : undefined,
     borderRadius: style.radius !== undefined ? `${style.radius}px` : undefined,
@@ -185,6 +193,8 @@ function SortableElement({
             }`
           : ''
       } ${isDragging ? 'opacity-40' : ''}`}
+      {...(editMode ? attributes : {})}
+      {...(editMode ? listeners : {})}
       style={{
         ...instanceStyle(instance, region),
         transform: CSS.Transform.toString(transform),
@@ -308,7 +318,8 @@ export function ShellLayoutProvider({ children }: { children: ReactNode }) {
   // Esc exits edit mode (the chrome itself is pointer-events-none while
   // editing, so menu/account entry points can't be used to leave).
   // Clicking the Dockview tab bar selects it for the generated tab-bar
-  // inspector instead of switching tabs while editing.
+  // inspector instead of switching tabs while editing; dragging it
+  // toward an edge moves it there (appearance.tabBarPosition).
   useEffect(() => {
     if (!editMode) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -322,8 +333,6 @@ export function ShellLayoutProvider({ children }: { children: ReactNode }) {
       event.stopPropagation();
       useAppStore.getState().setSelectedShellInstance(TAB_BAR_SELECTION_ID);
     };
-    // Dragging the tab bar toward an edge moves it there
-    // (appearance.tabBarPosition); a plain click just selects it.
     let dragStart: { x: number; y: number } | null = null;
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target as HTMLElement | null;
@@ -363,13 +372,12 @@ export function ShellLayoutProvider({ children }: { children: ReactNode }) {
     };
   }, [editMode]);
 
+  const normalizeDragId = (id: string) => (id.startsWith('row:') ? id.slice(4) : id);
+
   const regionOfOver = (overId: string): ShellRegionId | null => {
     if (overId.startsWith(REGION_PREFIX))
       return overId.slice(REGION_PREFIX.length) as ShellRegionId;
-    const found = findShellInstance(
-      useAppStore.getState().shellLayout,
-      overId.startsWith('row:') ? overId.slice(4) : overId,
-    );
+    const found = findShellInstance(useAppStore.getState().shellLayout, normalizeDragId(overId));
     return found?.region ?? null;
   };
 
@@ -417,7 +425,10 @@ export function ShellLayoutProvider({ children }: { children: ReactNode }) {
       const elementId = activeId.slice('palette:'.length);
       const targetRegion = regionOfOver(String(over.id));
       if (!targetRegion) return;
-      const overFound = findShellInstance(useAppStore.getState().shellLayout, String(over.id));
+      const overFound = findShellInstance(
+        useAppStore.getState().shellLayout,
+        normalizeDragId(String(over.id)),
+      );
       addShellElement(elementId, targetRegion, overFound?.index);
       return;
     }
@@ -473,10 +484,3 @@ export function ShellLayoutProvider({ children }: { children: ReactNode }) {
     </DndContext>
   );
 }
-// inspector instead of switching tabs while editing; dragging it
-// toward an edge moves it there (appearance.tabBarPosition).
-const found = findShellInstance(useAppStore.getState().shellLayout, normalizeDragId(overId));
-const overFound = findShellInstance(
-  useAppStore.getState().shellLayout,
-  normalizeDragId(String(over.id)),
-);

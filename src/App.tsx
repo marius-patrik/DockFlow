@@ -82,6 +82,7 @@ import { handleKeybindingEvent, registerCommand, runCommandById } from '@/lib/ke
 import {
   activatePanelById,
   applyEditorGroupLayout,
+  applyLayoutPresetByIndex,
   applySecondaryEnabledSettings,
   applyTabBarPosition,
   applyTilingLayout,
@@ -92,6 +93,7 @@ import {
   clearWindowRule,
   closeActivePanel,
   createWorkspace,
+  cycleDisplayZones,
   cycleFloatingWindow,
   toggleWindowMode,
   applyLayoutPresetByIndex,
@@ -101,8 +103,6 @@ import {
   snapActivePanelToDisplayZone,
   cycleTilingLayout,
   cycleWindowFocusModeSetting,
-  navigateFocusHistory,
-  stackWindowById,
   dockviewComponents,
   dockviewDefaultTabComponent,
   dockviewTabComponents,
@@ -119,10 +119,12 @@ import {
   loadLayout,
   maximizeActivePanel,
   minimizePanelById,
+  moveActivePanelToAdjacentDisplayZone,
   moveActivePanelToSecondarySidebar,
   moveActiveWindow,
   movePanelToAdjacentWorkspace,
   movePanelToWorkspace,
+  navigateFocusHistory,
   openPanel,
   openPanelInSecondary,
   openPanelInSecondarySidebar,
@@ -134,6 +136,7 @@ import {
   removePanelFromScratchpad,
   reopenClosedEditor,
   resizeActiveWindow,
+  saveLayoutPreset,
   sendPanelToScratchpad,
   setLayoutSyncHandler,
   setSecondaryPanelLocation,
@@ -142,7 +145,9 @@ import {
   setSecondarySidebarWidth,
   setWindowRule,
   snapActivePanel,
+  snapActivePanelToDisplayZone,
   splitPanel,
+  stackWindowById,
   swapWindowDirection,
   switchAdjacentWorkspace,
   switchWorkspaceByIndex,
@@ -156,8 +161,10 @@ import {
   toggleSecondarySidebar,
   toggleShowDesktop,
   toggleStickyPanelById,
+  toggleWindowMode,
   useDockAreaState,
 } from '@/lib/layout';
+
 import { requestLineReveal } from '@/lib/outline';
 import { PALETTE_OPEN_EVENT, requestPaletteOpen } from '@/lib/palette/palette-open-request';
 import { replaceDynamicCommands } from '@/lib/palette/replace-dynamic-commands';
@@ -177,12 +184,14 @@ import {
   settingsSaveQueue,
   settingsServerUpdatedAt,
 } from '@/lib/settings-save-queue';
+
 import { SNIPPETS_PATH, SNIPPETS_TEMPLATE } from '@/lib/snippets/parse-code-snippets';
 import {
   parseWorkspaceSymbolResults,
   WORKSPACE_SYMBOL_QUERY,
 } from '@/lib/symbols/parse-workspace-symbol-results';
 import { reportSyncFailure, reportSyncStart, reportSyncSuccess } from '@/lib/sync-status';
+import { parseWorkspaceTasks } from '@/lib/tasks/parse-workspace-tasks';
 import {
   ensureBuiltinProfile,
   parseProfileState,
@@ -190,7 +199,6 @@ import {
   profileChain,
 } from '@/lib/theme-stack';
 import { resolveToastDurationMs } from '@/lib/toast/resolve-toast-duration';
-import { parseWorkspaceTasks } from '@/lib/tasks/parse-workspace-tasks';
 import { runActiveToolbarAction, runToolbarAction } from '@/lib/toolbar';
 import { TRPCProvider, useTRPC, useTRPCClient } from '@/lib/trpc';
 import { stepUiScale } from '@/lib/ui-scale/step-ui-scale';
@@ -445,6 +453,8 @@ function DockflowShell() {
   // selectable: zen/hidden/collapsed state shows as badges in the
   // editor, never by removing the surface being edited.
   const chromeHidden = zenMode && !shellEditMode;
+  const secondarySidebarSideSetting = useSetting<string>('general.secondarySidebarSide');
+  const secondarySidebarWidthSetting = useSetting<number>('general.secondarySidebarWidth');
   const centeredLayout = useSetting<boolean>('general.centeredLayout') === true;
   const centeredLayoutWidth = useSetting<number>('general.centeredLayoutWidth');
   const zenCenterLayout = useSetting<boolean>('general.zenCenterLayout') !== false;
@@ -475,7 +485,7 @@ function DockflowShell() {
   useEffect(() => installClipboardCapture(), []);
 
   // Warm panel chunks on idle so first panel opens are instant;
-  // general.prefetchStrategy picks all (default) / pinned / recents / off.
+  // general.prefetchStrategy picks pinned (default) / recents / all / off.
   const prefetchStrategy = useSetting<string>('general.prefetchStrategy');
   // biome-ignore lint/correctness/useExhaustiveDependencies: once per launch, launch strategy value
   useEffect(() => {
@@ -483,9 +493,9 @@ function DockflowShell() {
     const layoutText = state.layoutBlob ? JSON.stringify(state.layoutBlob) : '';
     const recents = PANEL_IDS.filter((id) => layoutText.includes(`"${id}"`));
     const strategy =
-      prefetchStrategy === 'recents' || prefetchStrategy === 'pinned' || prefetchStrategy === 'off'
+      prefetchStrategy === 'recents' || prefetchStrategy === 'all' || prefetchStrategy === 'off'
         ? prefetchStrategy
-        : 'all';
+        : 'pinned';
     prefetchPanelsOnIdle(strategy, state.pinnedPanels, recents);
   }, []);
 
@@ -564,6 +574,47 @@ function DockflowShell() {
       setSecondarySidebarSide(sidebarPosition);
     }
   }, [sidebarPosition]);
+
+  // Tab bar position setting applies live (also set by dragging the
+  // tab bar in layout edit mode).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: layoutReady re-applies once Dockview exists
+  useEffect(() => {
+    if (['top', 'bottom', 'left', 'right'].includes(tabBarPosition)) {
+      applyTabBarPosition(tabBarPosition as TabBarPosition);
+    }
+  }, [tabBarPosition, layoutReady]);
+
+  // Legacy secondary sidebar side/width apply live when the canonical
+  // appearance.sidebar* values are unset (migration fallbacks; the
+  // canonical values win when present). First run is skipped so a
+  // restored layout is not overridden on load.
+  const legacySecondarySeen = useRef(false);
+  useEffect(() => {
+    if (!legacySecondarySeen.current) {
+      legacySecondarySeen.current = true;
+      return;
+    }
+    if (
+      !isSecondarySidebarSide(sidebarPosition) &&
+      isSecondarySidebarSide(secondarySidebarSideSetting) &&
+      secondarySidebarSideSetting !== useAppStore.getState().secondarySidebarSide
+    ) {
+      setSecondarySidebarSide(secondarySidebarSideSetting);
+    }
+  }, [secondarySidebarSideSetting, sidebarPosition]);
+  const legacySecondaryWidthSeen = useRef(false);
+  useEffect(() => {
+    if (!legacySecondaryWidthSeen.current) {
+      legacySecondaryWidthSeen.current = true;
+      return;
+    }
+    if (
+      typeof sidebarWidthSetting !== 'number' &&
+      typeof secondarySidebarWidthSetting === 'number'
+    ) {
+      setSecondarySidebarWidth(secondarySidebarWidthSetting);
+    }
+  }, [secondarySidebarWidthSetting, sidebarWidthSetting]);
 
   // Canonical sidebar width applies live to the tab area when open. First run
   // is skipped: a restored layout's dragged width wins over the
@@ -699,6 +750,9 @@ function DockflowShell() {
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
   }, [zenMode]);
+
+  // Placement to restore when the activity bar is toggled back on.
+  const lastPinnedPlacement = useRef('activity-bar');
 
   // Central keybindings: register shell commands, one global listener.
   useEffect(() => {
@@ -1799,7 +1853,7 @@ function DockflowShell() {
       data-zen-mode={zenMode || undefined}
       data-window-backdrop
       data-centered-layout={mainCentered || undefined}
-      className={`${resolvedTheme === 'dark' ? 'dark' : 'light'} h-dvh text-(--shell-foreground)`}
+      className={`${resolvedTheme === 'dark' ? 'dark' : 'light'} h-dvh bg-(--shell-background) text-(--shell-foreground)`}
       style={
         {
           '--shell-sidebar-top': titlebarFull ? 'var(--titlebar-height-px)' : '0px',
@@ -1884,6 +1938,11 @@ function DockflowShell() {
                     // which index.css pins to the viewport — without that,
                     // boundedWithinViewport meant bounded within this card.
                     floatingGroupBounds="boundedWithinViewport"
+                    pinnedTabs={{
+                      enabled: true,
+                      compact: getSettingsValues()['editor.pinnedTabSizing'] === 'compact',
+                      contextMenuItem: false,
+                    }}
                     onReady={(event) => {
                       initLayout(event);
                       setLayoutReady(true);
@@ -1938,8 +1997,7 @@ function DockflowShell() {
         </Suspense>
       ) : null}
       {/* Suppressed toasts still record into the notification centre. */}
-      {(zenMode && zenSilentNotifications) || notificationsDoNotDisturb ? null : <Toaster />}
-      {zenMode && zenSilentNotifications ? null : (
+      {(zenMode && zenSilentNotifications) || notificationsDoNotDisturb ? null : (
         <Toaster timeout={resolveToastDurationMs(toastDuration)} />
       )}
     </div>

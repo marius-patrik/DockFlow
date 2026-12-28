@@ -14,6 +14,13 @@ export function SetupStatusElement() {
   const [open, setOpen] = useState(false);
   const status = useSetupStatus();
   const attention = status.data?.attention ?? 0;
+  // Attention items the checklist steps already cover are not repeated;
+  // the rest get one quiet line of labels, no detail paragraphs.
+  const extraAttention = (status.data?.items ?? [])
+    .filter(
+      (item) => item.state === 'attention' && !['account', 'github', 'chat'].includes(item.id),
+    )
+    .map((item) => item.label);
   const label =
     attention > 0
       ? `Setup: ${attention} item${attention === 1 ? '' : 's'} need attention`
@@ -42,51 +49,20 @@ export function SetupStatusElement() {
       </Tip>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
-          className="w-[calc(100vw-2rem)] gap-4 p-5 sm:max-w-(--setup-width)"
+          className="w-[calc(100vw-2rem)] gap-5 p-6 sm:max-w-(--setup-width) sm:p-7"
           style={{ borderRadius: 'var(--setup-radius)' }}
         >
           <DialogHeader className="sr-only">
             <DialogTitle>Setup</DialogTitle>
           </DialogHeader>
-          <SetupChecklist embedded />
-          {status.data ? (
-            <ul
-              className="flex flex-col gap-2 text-base leading-relaxed"
-              style={{ color: 'var(--setup-hint-foreground)' }}
-            >
-              {status.data.items
-                .filter((item) => item.state === 'attention')
-                .map((item) => (
-                  <li key={item.id}>
-                    <span className="font-medium text-foreground">{item.label}:</span> {item.detail}
-                  </li>
-                ))}
-            </ul>
+          <SetupChecklist embedded dismissible={false} />
+          {extraAttention.length > 0 ? (
+            <p className="text-sm" style={{ color: 'var(--setup-hint-foreground)' }}>
+              Also needs attention: {extraAttention.join(' · ')}
+            </p>
           ) : null}
         </DialogContent>
       </Dialog>
     </>
   );
 }
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-  // Attention items the checklist steps already cover are not repeated;
-  // the rest get one quiet line of labels, no detail paragraphs.
-  const extraAttention = (status.data?.items ?? [])
-    .filter(
-      (item) => item.state === 'attention' && !['account', 'github', 'chat'].includes(item.id),
-    )
-    .map((item) => item.label);
-          className="w-[calc(100vw-2rem)] gap-5 p-6 sm:max-w-(--setup-width) sm:p-7"
-          <DialogTitle className="sr-only">Setup</DialogTitle>
-          <SetupChecklist dismissible={false} />
-          {extraAttention.length > 0 ? (
-            <p className="text-sm" style={{ color: 'var(--setup-hint-foreground)' }}>
-              Also needs attention: {extraAttention.join(' · ')}
-            </p>
-  const extraAttention = (status.data?.items ?? []).filter(
-    (item) => item.state === 'attention' && !['account', 'github', 'chat'].includes(item.id),
-              {extraAttention.map((item) => (
-                <li key={item.id}>
-                  <span className="font-medium text-foreground">{item.label}:</span> {item.detail}
-                </li>
-              ))}

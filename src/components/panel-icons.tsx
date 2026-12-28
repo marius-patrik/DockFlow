@@ -86,9 +86,11 @@ const STATIC: Record<string, ComponentType<IconProps>> = {
   'folder-tree': FolderTree,
   'git-branch': GitBranch,
   // lucide-react dropped brand glyphs; static GitHub uses Simple Icons.
-  github: ({ size, className, style }: IconProps) => (
+  github: ({ size = 24, className, style }: IconProps) => (
     <svg
       viewBox="0 0 24 24"
+      width={size}
+      height={size}
       data-icon=""
       className={cn(
         !/(?:^|[\s:])(?:size-|[hw]-)/.test(className ?? '') && iconSizeTokenClass(size),
@@ -117,7 +119,8 @@ const STATIC: Record<string, ComponentType<IconProps>> = {
 
 export const PANEL_ICON_NAMES = Object.keys(ANIMATED);
 
-const DEFAULT_PANEL_ICON: Record<PanelId, string> = {
+const DEFAULT_PANEL_ICON: Record<PanelId | 'editor', string> = {
+  editor: 'file-pen-line',
   files: 'folder-tree',
   git: 'git-branch',
   github: 'github',
@@ -142,7 +145,7 @@ const DEFAULT_PANEL_ICON: Record<PanelId, string> = {
   settings: 'settings',
 };
 
-function panelIconComponent(panelId: PanelId): AnimatedIcon {
+function panelIconComponent(panelId: PanelId | 'editor'): AnimatedIcon {
   // biome-ignore lint/correctness/noComponentHookFactories: factory runs once at module load per panel id
   function PanelIcon(props: IconProps) {
     const theme: IconTheme = useIconTheme();
@@ -188,22 +191,6 @@ function panelIconComponent(panelId: PanelId): AnimatedIcon {
   return PanelIcon;
 }
 
-export const PANEL_ICONS: Record<PanelId, AnimatedIcon> = Object.fromEntries(
-  (Object.keys(DEFAULT_PANEL_ICON) as PanelId[]).map((id) => [id, panelIconComponent(id)]),
-) as Record<PanelId, AnimatedIcon>;
-    const isStatic = theme.uiPack === 'static';
-    const Icon = isStatic
-      ? (STATIC[iconName] ?? STATIC[DEFAULT_PANEL_ICON[panelId]])
-      : (ANIMATED[iconName] ?? ANIMATED[DEFAULT_PANEL_ICON[panelId]]);
-    const { animateOnHover, ...iconProps } = props;
-        {...iconProps}
-        {...(isStatic ? {} : { animateOnHover })}
-  github: ({ size = 24, className, style }: IconProps) => (
-      width={size}
-      height={size}
-const DEFAULT_PANEL_ICON: Record<PanelId | 'editor', string> = {
-  editor: 'file-pen-line',
-function panelIconComponent(panelId: PanelId | 'editor'): AnimatedIcon {
 export const PANEL_ICONS: Record<PanelId | 'editor', AnimatedIcon> = Object.fromEntries(
   (Object.keys(DEFAULT_PANEL_ICON) as (PanelId | 'editor')[]).map((id) => [
     id,
