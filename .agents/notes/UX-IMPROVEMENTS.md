@@ -129,9 +129,11 @@ checked — that is the flip condition for these boxes, TODO row 35).
   setting); EN/CS/SK copy; pure logic in
   `src/lib/personalised-start/`, unit-tested.)
 - [x] **P2** Onboarding analytics-free self-check: "you've used 6 of 11
-  apps" discovery nudges, local only. (Counted on-device from the
-  persisted panel MRU, next unopened app offered as the nudge;
-  nothing leaves the device; unit-tested.)
+  apps" discovery nudges, local only. (Counted on-device from a
+  monotonic local used-apps record seeded by the panel MRU — the
+  capped MRU alone evicted apps behind file tabs and dropped the
+  count — next unopened app offered as the nudge; nothing leaves
+  the device; unit-tested.)
 
 ## 2. Information architecture & discoverability
 

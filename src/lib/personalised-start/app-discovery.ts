@@ -1,7 +1,7 @@
 /**
  * Analytics-free discovery self-check (UX §1): how many of the apps
- * this device has opened, counted locally from the persisted panel
- * MRU, plus the first app never opened as the nudge target. Nothing
+ * this device has opened, counted locally from the monotonic
+ * used-apps record, plus the first app never opened as the nudge target. Nothing
  * leaves the device; file/editor tab ids count as their app.
  */
 export interface AppDiscovery {

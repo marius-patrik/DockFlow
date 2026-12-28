@@ -3,6 +3,8 @@ import { checkVoice } from '../../src/lib/microcopy/check-voice';
 import { composeErrorCopy } from '../../src/lib/microcopy/compose-error-copy';
 import { appDiscovery } from '../../src/lib/personalised-start/app-discovery';
 import { greetingPeriod } from '../../src/lib/personalised-start/greeting-period';
+import { parseUsedApps } from '../../src/lib/personalised-start/parse-used-apps';
+import { recordUsedApps } from '../../src/lib/personalised-start/record-used-apps';
 import { shortcutOfTheDay } from '../../src/lib/personalised-start/shortcut-of-the-day';
 
 describe('checkVoice', () => {
@@ -88,5 +90,31 @@ describe('appDiscovery', () => {
 
   test('reports full discovery once every app has opened', () => {
     expect(appDiscovery(apps, apps)).toEqual({ usedCount: 4, totalCount: 4, nextAppId: null });
+  });
+});
+
+describe('used-apps record', () => {
+  const apps = ['files', 'git', 'document', 'terminal'];
+
+  test('count only grows when the MRU evicts an app behind file tabs', () => {
+    const recorded = recordUsedApps([], ['files', 'git'], apps);
+    const afterEviction = recordUsedApps(recorded, ['editor:a.md', 'editor:b.md'], apps);
+    expect(appDiscovery(afterEviction, apps)).toEqual({
+      usedCount: 3,
+      totalCount: 4,
+      nextAppId: 'terminal',
+    });
+  });
+
+  test('unknown ids are dropped and unchanged records keep identity', () => {
+    const recorded = recordUsedApps([], ['files', 'nope', ''], apps);
+    expect(recorded).toEqual(['files']);
+    expect(recordUsedApps(recorded, ['files'], apps)).toBe(recorded);
+  });
+
+  test('persisted record parses defensively', () => {
+    expect(parseUsedApps('["files","files",7,""]')).toEqual(['files']);
+    expect(parseUsedApps('not json')).toEqual([]);
+    expect(parseUsedApps(null)).toEqual([]);
   });
 });

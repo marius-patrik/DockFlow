@@ -14,13 +14,16 @@ import { bindingLabel, listCommands, runCommandById } from '@/lib/keybindings';
 import { openPanel, PANEL_IDS, type PanelId, panelTitle } from '@/lib/layout';
 import { appDiscovery } from '@/lib/personalised-start/app-discovery';
 import { greetingPeriod } from '@/lib/personalised-start/greeting-period';
+import { parseUsedApps } from '@/lib/personalised-start/parse-used-apps';
 import { personalisedStartVisible } from '@/lib/personalised-start/personalised-start-visible';
+import { recordUsedApps } from '@/lib/personalised-start/record-used-apps';
 import { shortcutOfTheDay } from '@/lib/personalised-start/shortcut-of-the-day';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
 import { useAppStore } from '@/store/app-store';
 
 const STORAGE_KEY = 'dockflow-feature-tips-v1';
 const PERSONALISED_KEY = 'dockflow-personalised-start-v1';
+const USED_APPS_KEY = 'dockflow-used-apps-v1';
 
 function localDay(date: Date): string {
   const pad = (value: number) => String(value).padStart(2, '0');
@@ -32,6 +35,14 @@ function loadState() {
     return parseFeatureTipState(localStorage.getItem(STORAGE_KEY));
   } catch {
     return parseFeatureTipState(null);
+  }
+}
+
+function loadUsedApps(): string[] {
+  try {
+    return parseUsedApps(localStorage.getItem(USED_APPS_KEY));
+  } catch {
+    return [];
   }
 }
 
@@ -68,7 +79,21 @@ export function FeatureTipLine({ onOpenPalette }: { onOpenPalette: () => void })
   const tip = pickFeatureTip(state, today);
   const { data: session } = useSession();
   const panelMru = useAppStore((store) => store.panelMru);
-  const discovery = useMemo(() => appDiscovery(panelMru, PANEL_IDS), [panelMru]);
+  // Monotonic local record: the capped panel MRU evicts apps behind
+  // file-tab entries, which would drop the self-check count and
+  // re-suggest apps already used. Seed from the MRU, then only grow.
+  const [usedApps, setUsedApps] = useState(loadUsedApps);
+  useEffect(() => {
+    setUsedApps((current) => recordUsedApps(current, panelMru, PANEL_IDS));
+  }, [panelMru]);
+  useEffect(() => {
+    try {
+      localStorage.setItem(USED_APPS_KEY, JSON.stringify(usedApps));
+    } catch {
+      // Storage unavailable: the count still holds for this session.
+    }
+  }, [usedApps]);
+  const discovery = useMemo(() => appDiscovery(usedApps, PANEL_IDS), [usedApps]);
   const shortcut = useMemo(
     () =>
       shortcutOfTheDay(
