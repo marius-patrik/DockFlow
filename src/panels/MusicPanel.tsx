@@ -131,10 +131,14 @@ import {
   parseQueueDepthPrefs,
 } from '@/lib/music-queue-depth';
 import {
+  crossfadeInFactor,
+  crossfadeOutFactor,
   effectiveStreamQuality,
   filterExplicit,
+  lyricsSourcePlan,
   type MusicSidebarSection,
   musicStreamUrl,
+  pickAutoTagCandidate,
   resolveMusicSettings,
 } from '@/lib/music-settings';
 import { autoplayPlan, parseLibraryRoots, scanDue } from '@/lib/music-settings-depth';
@@ -323,17 +327,43 @@ export function MusicPanel() {
   );
 
   const catalogue = useQuery({
-    ...trpc.music.catalogueSearch.queryOptions({ query: submitted, limit: 25 }),
+    ...trpc.music.catalogueSearch.queryOptions({
+      query: submitted,
+      limit: 25,
+      sourcePriority: musicSettings.metadataSources,
+    }),
     enabled: submitted.length > 0 && Boolean(session),
   });
   const library = useQuery({
     ...trpc.music.library.queryOptions(),
     enabled: Boolean(session),
   });
-  const lyrics = useQuery({
+  const embeddedLyrics = (() => {
+    const track =
+      nowPlaying?.trackId != null
+        ? library.data?.find((entry) => entry.id === nowPlaying.trackId)
+        : undefined;
+    const text = track ? normalizeExtendedMetadata(track.extendedMetadata).lyrics : '';
+    return text.trim() ? text : null;
+  })();
+  const lyricsPlan = lyricsSourcePlan(musicSettings.lyricsSources, embeddedLyrics !== null);
+  const lyricsQuery = useQuery({
     ...trpc.music.lyrics.queryOptions(lyricsFor ?? { artist: '', title: '' }),
-    enabled: Boolean(lyricsFor),
+    enabled: Boolean(lyricsFor) && lyricsPlan === 'lrclib',
   });
+  const lyrics =
+    lyricsPlan === 'embedded' && embeddedLyrics !== null
+      ? {
+          data: {
+            plain: embeddedLyrics,
+            synced: null as string | null,
+            source: 'embedded',
+            trackName: nowPlaying?.title ?? '',
+            artistName: nowPlaying?.artist ?? '',
+          },
+          isFetching: false,
+        }
+      : lyricsQuery;
   const youtube = useQuery({
     ...trpc.music.youtubeMatch.queryOptions(youtubeFor ?? { artist: '', title: '' }),
     enabled: Boolean(youtubeFor),
@@ -549,15 +579,18 @@ export function MusicPanel() {
           ? library.data?.find((track) => track.id === nowPlaying.trackId)
           : undefined;
       const extended = normalizeExtendedMetadata(libraryTrack?.extendedMetadata);
-      graph.gain.gain.value = resolvePlaybackGain(prefs, {
+      graph.gain.gain.value = resolvePlaybackGain(
+        musicSettings.normalise ? prefs : { ...prefs, replayGainMode: 'off' as const },
+        {
         replayGainTrackGainDb: extended.replayGainTrackGainDb,
         replayGainTrackPeak: extended.replayGainTrackPeak,
         replayGainAlbumGainDb: extended.replayGainAlbumGainDb,
         replayGainAlbumPeak: extended.replayGainAlbumPeak,
-        loudnessLufs: libraryTrack?.loudnessLufs ?? null,
-      }).gainLinear;
+          loudnessLufs: libraryTrack?.loudnessLufs ?? null,
+        },
+      ).gainLinear;
     }
-  }, [prefs, nowPlaying, library.data]);
+  }, [prefs, nowPlaying, library.data, musicSettings.normalise]);
 
   useEffect(() => {
     if (sleepTimer?.kind !== 'minutes') return;
@@ -795,7 +828,53 @@ export function MusicPanel() {
   };
 
   const stepQueue = useCallback(
-    (direction: 1 | -1, auto = false) => {
+    (direction: 1 | -1, auto = false, automixTried = false) => {
+      // music.automix: blend auto-advance harmonically — ask the
+      // automix planner for the best next track from the analysed
+      // library and insert it next; any failure falls back to the
+      // plain queue advance below.
+      const currentItem = queue.items[queue.currentIndex];
+      if (
+        auto &&
+        direction === 1 &&
+        !automixTried &&
+        !queue.shuffle &&
+        queue.repeat !== 'one' &&
+        currentItem?.trackId != null &&
+        resolveMusicSettings(getSettingsValues()).automix &&
+        !autoplayBusyRef.current
+      ) {
+        autoplayBusyRef.current = true;
+        const seedTrackId = currentItem.trackId;
+        void trpcClient.music.automixPlan
+          .query({ seedTrackId, length: 8, arc: 'flat', artistSpacing: 3, analysedOnly: false })
+          .then((plan) => {
+            const remaining = new Set(
+              queue.items.slice(queue.currentIndex + 1).map((item) => item.trackId),
+            );
+            const planned = plan.tracks.find(
+              (track) => track.id !== seedTrackId && !remaining.has(track.id),
+            );
+            const libraryTrack = planned ? libraryById.get(planned.id) : undefined;
+            if (!planned || !libraryTrack) {
+              stepQueueRef.current(direction, auto, true);
+              return;
+            }
+            const item = queueItemFor(libraryTrack);
+            const items = [
+              ...queue.items.slice(0, queue.currentIndex + 1),
+              item,
+              ...queue.items.slice(queue.currentIndex + 1),
+            ];
+            setQueue({ ...queue, items, currentIndex: queue.currentIndex + 1 });
+            playQueueItem(item);
+          })
+          .catch(() => stepQueueRef.current(direction, auto, true))
+          .finally(() => {
+            autoplayBusyRef.current = false;
+          });
+        return;
+      }
       const index = direction === 1 ? nextQueueIndex(queue, { auto }) : previousQueueIndex(queue);
       if (index < 0) {
         const settings = resolveMusicSettings(getSettingsValues());
@@ -865,8 +944,30 @@ export function MusicPanel() {
       const item = queue.items[index];
       if (item) playQueueItem(item);
     },
-    [queue, playQueueItem, queueItemFor, trpcClient, t],
+    [queue, playQueueItem, queueItemFor, trpcClient, t, libraryById],
   );
+  const stepQueueRef = useRef(stepQueue);
+  stepQueueRef.current = stepQueue;
+
+  // music.gapless: preload the next queue track so album transitions
+  // start without a network gap. Off = the browser fetches on advance.
+  useEffect(() => {
+    if (!musicSettings.gapless || !nowPlaying) return;
+    const nextIndex = nextQueueIndex(queue, { auto: true });
+    const nextItem = nextIndex >= 0 ? queue.items[nextIndex] : undefined;
+    if (!nextItem || nextIndex === queue.currentIndex) return;
+    const track = nextItem.trackId != null ? libraryById.get(nextItem.trackId) : undefined;
+    const url = track?.residency === 'server' ? streamUrlFor(track.id) : nextItem.url;
+    if (!url) return;
+    const preload = new Audio();
+    preload.preload = 'auto';
+    preload.src = url;
+    preload.load();
+    return () => {
+      preload.removeAttribute('src');
+      preload.load();
+    };
+  }, [musicSettings.gapless, nowPlaying, queue, libraryById, streamUrlFor]);
 
   const enqueue = (item: MusicQueueItem, next: boolean) => {
     // Play-next joins the manual block FIFO (slice 31) unless the
@@ -1396,7 +1497,39 @@ export function MusicPanel() {
         for (let i = 0; i < bytes.length; i += 32768) {
           binary += String.fromCharCode(...bytes.subarray(i, i + 32768));
         }
-        await upload.mutateAsync({ filename: file.name, base64: btoa(binary) });
+        const imported = await upload.mutateAsync({
+          filename: file.name,
+          base64: btoa(binary),
+        });
+        // music.autoTag: fetch + apply metadata for a confident
+        // MusicBrainz match right after import; failures never block it.
+        if (resolveMusicSettings(getSettingsValues()).autoTag) {
+          try {
+            const { candidates } = await trpcClient.music.autoTagCandidates.query({
+              id: imported.trackId,
+            });
+            const best = pickAutoTagCandidate(candidates);
+            if (best) {
+              await trpcClient.music.applyAutoTag.mutate({
+                id: imported.trackId,
+                recordingId: best.recordingId,
+                fields: [
+                  'title',
+                  'artist',
+                  'album',
+                  'year',
+                  'isrc',
+                  'barcode',
+                  'catalogueNumber',
+                  'label',
+                  'musicBrainzIds',
+                ],
+              });
+            }
+          } catch {
+            // Auto-tag is best-effort; the import already succeeded.
+          }
+        }
       }
     }
     await invalidateLibrary();
@@ -1739,6 +1872,19 @@ export function MusicPanel() {
                 }}
                 onTimeUpdate={(event) => {
                   const audio = event.currentTarget;
+                  // music.crossfadeSec: equal-power fade out at the
+                  // end and in at the start of each track.
+                  if (musicSettings.crossfadeSec > 0 && Number.isFinite(audio.duration)) {
+                    audio.volume =
+                      prefs.volume *
+                      Math.min(
+                        crossfadeOutFactor(
+                          audio.duration - audio.currentTime,
+                          musicSettings.crossfadeSec,
+                        ),
+                        crossfadeInFactor(audio.currentTime, musicSettings.crossfadeSec),
+                      );
+                  }
                   setPositionMs(audio.currentTime * 1000);
                   if (Number.isFinite(audio.duration)) setDurationMs(audio.duration * 1000);
                   if (nowPlaying.episodeId && Date.now() - episodeProgressSavedAt.current > 10_000)
@@ -2524,3 +2670,5 @@ export function MusicPanel() {
     </div>
   );
 }
+contextQueueItems, enqueueQueueItem, node.connect(gain).connect(analyser).connect(ctx.destination);
+graphRef.current = { ctx, gain, analyser, filters };

@@ -595,8 +595,8 @@ function PinnedListElement({ region }: ShellElementProps) {
                       active ? '' : 'text-muted-foreground'
                     }`}
                     style={{
-                      width: 'var(--panel-menu-icon-size)',
-                      height: 'var(--panel-menu-icon-size)',
+                      width: 'var(--icon-size)',
+                      height: 'var(--icon-size)',
                     }}
                   >
                     <Icon size={16} animateOnHover />

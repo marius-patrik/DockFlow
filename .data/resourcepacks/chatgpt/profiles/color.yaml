@@ -130,7 +130,7 @@ settings:
       --activitybar-border-width: 0px
       --activitybar-width: 52px
       --activitybar-button-size: 36px
-      --activitybar-icon-size: 20px
+      --icon-size-lg: 20px
       --activitybar-gap: 8px
       --activitybar-padding-top: 12px
       --activitybar-padding-bottom: 12px
@@ -269,7 +269,7 @@ settings:
       --activitybar-border-width: 0px
       --activitybar-width: 52px
       --activitybar-button-size: 36px
-      --activitybar-icon-size: 20px
+      --icon-size-lg: 20px
       --activitybar-gap: 8px
       --activitybar-padding-top: 12px
       --activitybar-padding-bottom: 12px

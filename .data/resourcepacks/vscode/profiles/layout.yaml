@@ -68,6 +68,13 @@ settings:
   git.decorationsEnabled: true
   git.autofetch: true
   git.autofetchPeriod: 180
+  git.openRepositoryInParentFolders: never
+  debug.toolBarLocation: floating
+  debug.openDebug: openOnDebugBreak
+  security.workspace.trust.enabled: true
+  remote.autoForwardPorts: true
+  inlineChat.enabled: true
+  files.simpleDialog.enable: false
   editor.renderControlCharacters: true
   editor.scrollBeyondLastLine: true
   editor.minimapRenderCharacters: true
@@ -154,6 +161,12 @@ settings:
         - instanceId: spacer@statusbar
           elementId: spacer
           flexGrow: 1
+          flexShrink: 1
+          flexBasis: auto
+          align: auto
+        - instanceId: app-version@statusbar
+          elementId: app-version
+          flexGrow: 0
           flexShrink: 1
           flexBasis: auto
           align: auto

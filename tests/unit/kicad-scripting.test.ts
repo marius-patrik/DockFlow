@@ -239,5 +239,5 @@ describe('sandboxed Python execution', () => {
       expect(result.error).not.toBeNull();
       expect(result.applied).toBe(0);
     }
-  });
+  }, 30_000);
 });

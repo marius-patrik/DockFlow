@@ -39,8 +39,15 @@ export function migrateSettingKeys(
   aliases: Readonly<Record<string, string>> = SETTING_KEY_ALIASES,
 ): Record<string, unknown> {
   const present = Object.keys(aliases).filter((alias) => Object.hasOwn(values, alias));
-  if (present.length === 0) return values;
+  // editor.wordWrap was a boolean before it became the VS Code select
+  // (off/on/wordWrapColumn/bounded); stored booleans normalise so the
+  // Settings form, validation and Monaco all see the current shape.
+  const legacyWordWrap = typeof values['editor.wordWrap'] === 'boolean';
+  if (present.length === 0 && !legacyWordWrap) return values;
   const migrated: Record<string, unknown> = { ...values };
+  if (legacyWordWrap) {
+    migrated['editor.wordWrap'] = values['editor.wordWrap'] ? 'on' : 'off';
+  }
   const fills = present
     .map((alias) => ({ alias, value: values[alias], ...resolveCurrentKey(alias, aliases) }))
     .sort((a, b) => a.chainLength - b.chainLength);

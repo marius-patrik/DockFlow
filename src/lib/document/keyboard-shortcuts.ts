@@ -1,49 +1,326 @@
 /**
- * Document keyboard shortcuts (Word parity §19).
- *
- * One canonical catalogue of every Word shortcut the Document editor
- * honours, as data (keyboard-shortcut-catalogue.ts): command id,
- * category, default binding (shell registry format, `mod` = Ctrl on
- * Windows/Linux, Cmd on macOS) and EN/CS/SK labels. The editor
- * registers these in the shell keybinding registry (Settings →
- * Keybindings rebinds them through `keybindings.overrides`) and
- * dispatches them itself from a capture-phase listener, merging
- * settings overrides with the active per-template layer. This module
- * also carries the display-format helpers (Ctrl/Cmd word bindings,
- * code-based event parsing, catalogue search and the sorted print
- * listing) over the same catalogue. Contract:
- * docs/plans/document-keyboard-shortcuts.md.
+ * Document keyboard shortcuts (Word parity §19): one canonical catalogue
+ * (keyboard-shortcut-catalogue.ts, registry-format bindings) with two
+ * API surfaces over it — the registry-format overrides/dispatch API and
+ * the display-format (Ctrl+Shift+W) per-template assignment API the
+ * customize bar uses. Contract: docs/plans/document-keyboard-shortcuts.md.
  * Form follows function.
  */
-
 import {
-  DOCUMENT_SHORTCUTS,
-  type DocumentShortcut,
+  DOCUMENT_SHORTCUTS as CATALOGUE_SHORTCUTS,
+  type DocumentShortcut as CatalogueShortcut,
   SHORTCUT_CATEGORIES,
   type ShortcutCategory,
   type ShortcutLocale,
   type ShortcutPlatform,
 } from './keyboard-shortcut-catalogue';
 
-export {
-  DOCUMENT_SHORTCUTS,
-  type DocumentShortcut,
-  SHORTCUT_CATEGORIES,
-  type ShortcutCategory,
-  type ShortcutLocale,
-  type ShortcutPlatform,
+export type { ShortcutCategory, ShortcutLocale, ShortcutPlatform };
+export { SHORTCUT_CATEGORIES };
+
+/** Catalogue entry plus display fields for the assignment API. */
+export interface DocumentShortcut extends CatalogueShortcut {
+  /** English label. */
+  label: string;
+  /** Registry command id (same as `id`). */
+  command: string;
+  /** Context-scoped bindings may reuse keys outside their context. */
+  context?: string;
+}
+
+export const DOCUMENT_SHORTCUTS: DocumentShortcut[] = CATALOGUE_SHORTCUTS.map((entry) => ({
+  ...entry,
+  label: entry.labels.en,
+  command: entry.id,
+  context:
+    entry.category === 'tables' ? 'table' : entry.category === 'outline' ? 'outline' : undefined,
+}));
+
+const DISPLAY_MODIFIER_ORDER = ['Ctrl', 'Alt', 'Shift'] as const;
+const MODIFIER_ALIASES: Record<string, string> = {
+  ctrl: 'Ctrl',
+  control: 'Ctrl',
+  cmd: 'Ctrl',
+  command: 'Ctrl',
+  meta: 'Ctrl',
+  mod: 'Ctrl',
+  alt: 'Alt',
+  option: 'Alt',
+  opt: 'Alt',
+  shift: 'Shift',
 };
 
-const BY_ID = new Map(DOCUMENT_SHORTCUTS.map((shortcut) => [shortcut.id, shortcut]));
+/** Canonical binding: modifiers Ctrl, Alt, Shift in order, key last. */
+export function normalizeBinding(raw: unknown): string | null {
+  if (typeof raw !== 'string' || !raw.trim()) return null;
+  const parts = raw
+    .split('+')
+    .map((part) => part.trim())
+    .filter(Boolean);
+  if (parts.length === 0) return null;
+  const modifiers = new Set<string>();
+  let key: string | null = null;
+  for (const part of parts) {
+    const modifier = MODIFIER_ALIASES[part.toLowerCase()];
+    if (modifier) modifiers.add(modifier);
+    else if (key === null) key = part.length === 1 ? part.toUpperCase() : part;
+    else return null;
+  }
+  if (key === null) {
+    // Bare Alt is the ribbon-keytips binding; other bare modifiers
+    // are not assignable.
+    return modifiers.size === 1 && modifiers.has('Alt') ? 'Alt' : null;
+  }
+  const ordered = DISPLAY_MODIFIER_ORDER.filter((modifier) => modifiers.has(modifier));
+  return [...ordered, key].join('+');
+}
 
+/** macOS equivalent: Ctrl→Cmd, Alt→Option, F-keys unchanged. */
+export function macBinding(binding: string): string {
+  const normalized = normalizeBinding(binding);
+  if (!normalized) return binding;
+  return normalized
+    .split('+')
+    .map((part) => (part === 'Ctrl' ? 'Cmd' : part === 'Alt' ? 'Option' : part))
+    .join('+');
+}
+
+export interface ShortcutKeyEvent {
+  ctrlKey?: boolean;
+  metaKey?: boolean;
+  altKey?: boolean;
+  shiftKey?: boolean;
+  code?: string;
+  key?: string;
+}
+
+const CODE_KEYS: Record<string, string> = {
+  Space: 'Space',
+  Enter: 'Enter',
+  Tab: 'Tab',
+  Home: 'Home',
+  End: 'End',
+  PageUp: 'PageUp',
+  PageDown: 'PageDown',
+  ArrowLeft: 'ArrowLeft',
+  ArrowRight: 'ArrowRight',
+  ArrowUp: 'ArrowUp',
+  ArrowDown: 'ArrowDown',
+  Equal: '=',
+  Minus: '-',
+  BracketLeft: '[',
+  BracketRight: ']',
+  Period: '>',
+  Comma: '<',
+};
+
+/** DOM keydown shape → canonical binding (layout-independent). */
+export function bindingFromKeyboardEvent(event: ShortcutKeyEvent): string | null {
+  const code = event.code ?? '';
+  let key: string | null = null;
+  if (/^Key[A-Z]$/.test(code)) key = code.slice(3);
+  else if (/^Digit[0-9]$/.test(code)) key = code.slice(5);
+  else if (/^F[0-9]{1,2}$/.test(code)) key = code;
+  else if (CODE_KEYS[code]) key = CODE_KEYS[code];
+  else if (event.key && event.key.length === 1) key = event.key.toUpperCase();
+  if (!key) return null;
+  const parts: string[] = [];
+  if (event.ctrlKey || event.metaKey) parts.push('Ctrl');
+  if (event.altKey) parts.push('Alt');
+  if (event.shiftKey) parts.push('Shift');
+  parts.push(key);
+  return normalizeBinding(parts.join('+'));
+}
+
+/* ---------------- Custom assignments per template ---------------- */
+
+/** template → shortcutId → binding, or null when removed. */
+export type ShortcutAssignments = Record<string, Record<string, string | null>>;
+
+export interface ResolvedShortcut extends DocumentShortcut {
+  /** Effective binding, or null when the user removed it. */
+  effectiveBinding: string | null;
+  customized: boolean;
+}
+
+export function resolveAssignments(
+  assignments: ShortcutAssignments,
+  template: string,
+): ResolvedShortcut[] {
+  const overrides = assignments[template] ?? {};
+  return DOCUMENT_SHORTCUTS.map((entry) => {
+    const customized = entry.id in overrides;
+    return {
+      ...entry,
+      effectiveBinding: customized
+        ? overrides[entry.id]
+        : formatShortcutBinding(entry.binding, 'windows'),
+      customized,
+    };
+  });
+}
+
+export interface ShortcutConflict {
+  binding: string;
+  shortcutIds: string[];
+}
+
+/** Bindings claimed by more than one command in a template. */
+export function shortcutConflicts(
+  assignments: ShortcutAssignments,
+  template: string,
+): ShortcutConflict[] {
+  const byBinding = new Map<string, string[]>();
+  for (const entry of resolveAssignments(assignments, template)) {
+    if (!entry.effectiveBinding) continue;
+    const scope = `${entry.context ?? 'global'}:${entry.effectiveBinding}`;
+    const ids = byBinding.get(scope) ?? [];
+    ids.push(entry.id);
+    byBinding.set(scope, ids);
+  }
+  return [...byBinding.entries()]
+    .filter(([, ids]) => ids.length > 1)
+    .map(([scope, shortcutIds]) => ({ binding: scope.split(':').slice(1).join(':'), shortcutIds }))
+    .sort((a, b) => a.binding.localeCompare(b.binding));
+}
+
+export function assignShortcut(
+  assignments: ShortcutAssignments,
+  template: string,
+  shortcutId: string,
+  binding: string,
+): { assignments: ShortcutAssignments; conflicts: ShortcutConflict[] } {
+  const normalized = normalizeBinding(binding);
+  if (!normalized || !DOCUMENT_SHORTCUTS.some((entry) => entry.id === shortcutId)) {
+    return { assignments, conflicts: shortcutConflicts(assignments, template) };
+  }
+  const next: ShortcutAssignments = {
+    ...assignments,
+    [template]: { ...(assignments[template] ?? {}), [shortcutId]: normalized },
+  };
+  return { assignments: next, conflicts: shortcutConflicts(next, template) };
+}
+
+export function removeShortcut(
+  assignments: ShortcutAssignments,
+  template: string,
+  shortcutId: string,
+): ShortcutAssignments {
+  if (!DOCUMENT_SHORTCUTS.some((entry) => entry.id === shortcutId)) return assignments;
+  return {
+    ...assignments,
+    [template]: { ...(assignments[template] ?? {}), [shortcutId]: null },
+  };
+}
+
+export function resetShortcuts(
+  assignments: ShortcutAssignments,
+  template: string,
+): ShortcutAssignments {
+  const next = { ...assignments };
+  delete next[template];
+  return next;
+}
+
+export function serializeAssignments(assignments: ShortcutAssignments): string {
+  return JSON.stringify(assignments);
+}
+
+export function deserializeAssignments(raw: unknown): ShortcutAssignments {
+  let parsed: unknown = raw;
+  if (typeof raw === 'string') {
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      return {};
+    }
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+  const known = new Set(DOCUMENT_SHORTCUTS.map((entry) => entry.id));
+  const result: ShortcutAssignments = {};
+  for (const [template, overrides] of Object.entries(parsed as Record<string, unknown>)) {
+    if (!overrides || typeof overrides !== 'object' || Array.isArray(overrides)) continue;
+    const clean: Record<string, string | null> = {};
+    for (const [id, binding] of Object.entries(overrides as Record<string, unknown>)) {
+      if (!known.has(id)) continue;
+      if (binding === null) clean[id] = null;
+      else {
+        const normalized = normalizeBinding(binding);
+        if (normalized) clean[id] = normalized;
+      }
+    }
+    if (Object.keys(clean).length > 0) result[template] = clean;
+  }
+  return result;
+}
+
+/** Sorted listing for §18 print-what key assignments. */
+export function printKeyAssignments(
+  assignments: ShortcutAssignments = {},
+  template = 'Normal',
+): Array<{ keys: string; command: string }> {
+  return resolveAssignments(assignments, template)
+    .filter((entry) => entry.effectiveBinding)
+    .map((entry) => ({
+      keys: entry.effectiveBinding as string,
+      command: `${entry.category.charAt(0).toUpperCase()}${entry.category.slice(1)}: ${entry.label}`,
+    }))
+    .sort((a, b) => a.keys.localeCompare(b.keys) || a.command.localeCompare(b.command));
+}
+
+/** Unique Alt keytip letter per label, first free letter wins. */
+export function ribbonKeytips(labels: string[]): Record<string, string> {
+  const used = new Set<string>();
+  const tips: Record<string, string> = {};
+  for (const label of labels) {
+    const letters = label.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    let tip = [...letters].find((letter) => !used.has(letter));
+    if (!tip) {
+      tip = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'].find((letter) => !used.has(letter));
+    }
+    if (tip) {
+      used.add(tip);
+      tips[label] = tip;
+    }
+  }
+  return tips;
+}
+
+export function searchShortcuts(query: string): DocumentShortcut[] {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return [...DOCUMENT_SHORTCUTS];
+  return DOCUMENT_SHORTCUTS.filter(
+    (entry) =>
+      entry.label.toLowerCase().includes(needle) ||
+      entry.category.toLowerCase().includes(needle) ||
+      entry.binding.toLowerCase().includes(needle) ||
+      formatShortcutBinding(entry.binding, 'windows').toLowerCase().includes(needle) ||
+      formatShortcutBinding(entry.binding, 'macos').toLowerCase().includes(needle) ||
+      macBinding(formatShortcutBinding(entry.binding, 'windows')).toLowerCase().includes(needle),
+  );
+}
+
+/** Command id for a canonical binding under a template, if any. */
+export function commandForBinding(
+  assignments: ShortcutAssignments,
+  template: string,
+  binding: string,
+): string | null {
+  const normalized = normalizeBinding(binding);
+  if (!normalized) return null;
+  const hit = resolveAssignments(assignments, template).find(
+    (entry) => entry.effectiveBinding === normalized,
+  );
+  return hit?.command ?? null;
+}
+
+const BY_ID = new Map(DOCUMENT_SHORTCUTS.map((shortcut) => [shortcut.id, shortcut]));
 export function shortcutById(id: string): DocumentShortcut | null {
   return BY_ID.get(id) ?? null;
 }
-
 export function shortcutLabel(shortcut: DocumentShortcut, locale: string): string {
   return shortcut.labels[locale as ShortcutLocale] ?? shortcut.labels.en;
 }
-
 const MODIFIER_ORDER = ['mod', 'alt', 'shift'] as const;
 const KEY_ALIASES: Record<string, string> = {
   ctrl: 'mod',
@@ -66,7 +343,6 @@ const KEY_ALIASES: Record<string, string> = {
   down: 'arrowdown',
   plus: '=',
 };
-
 /** Canonical binding (`Ctrl+Shift+W` → `mod+shift+w`), or null if invalid. */
 export function normalizeShortcutBinding(input: string): string | null {
   const raw = input.trim().toLowerCase();
@@ -74,8 +350,8 @@ export function normalizeShortcutBinding(input: string): string | null {
   if (raw === 'alt') return 'alt';
   const parts = raw.split('+').map((part) => KEY_ALIASES[part.trim()] ?? part.trim());
   if (parts.some((part) => !part)) return null;
-  const modifiers = new Set<string>();
   const keys: string[] = [];
+  const modifiers = new Set<string>();
   for (const part of parts) {
     if ((MODIFIER_ORDER as readonly string[]).includes(part)) modifiers.add(part);
     else keys.push(part);
@@ -91,30 +367,25 @@ export function normalizeShortcutBinding(input: string): string | null {
   }
   return [...MODIFIER_ORDER.filter((modifier) => modifiers.has(modifier)), key].join('+');
 }
-
 export type ShortcutOverrides = Record<string, string>;
-
 /** Effective binding: override wins, empty string = removed. */
 export function effectiveBinding(shortcut: DocumentShortcut, overrides: ShortcutOverrides): string {
   const override = overrides[shortcut.id];
   if (override === undefined) return shortcut.binding;
   return normalizeShortcutBinding(override) ?? '';
 }
-
 export function isShortcutOverridden(
   shortcut: DocumentShortcut,
   overrides: ShortcutOverrides,
 ): boolean {
   return shortcut.id in overrides && effectiveBinding(shortcut, overrides) !== shortcut.binding;
 }
-
 /**
  * Bindings Word shares by context: Alt+Shift+Up/Down moves a table row
  * inside a table and a paragraph in outline context. Both commands
  * keep the binding; dispatch picks by context, conflicts ignore it.
  */
 export const CONTEXT_SHARED_BINDINGS = new Set(['alt+shift+arrowup', 'alt+shift+arrowdown']);
-
 /** Command a pressed binding runs under these overrides, if any. */
 export function matchShortcut(
   binding: string,
@@ -122,7 +393,6 @@ export function matchShortcut(
   context: 'tables' | 'outline' | 'document' = 'document',
 ): DocumentShortcut | null {
   const normalized = normalizeShortcutBinding(binding);
-  if (!normalized) return null;
   const matches = DOCUMENT_SHORTCUTS.filter(
     (shortcut) => effectiveBinding(shortcut, overrides) === normalized,
   );
@@ -133,14 +403,12 @@ export function matchShortcut(
     matches[0]
   );
 }
-
-export interface ShortcutConflict {
+export interface ShortcutBindingConflict {
   binding: string;
   commandIds: string[];
 }
-
 /** Bindings claimed by more than one catalogue command. */
-export function findShortcutConflicts(overrides: ShortcutOverrides): ShortcutConflict[] {
+export function findShortcutConflicts(overrides: ShortcutOverrides): ShortcutBindingConflict[] {
   const byBinding = new Map<string, string[]>();
   for (const shortcut of DOCUMENT_SHORTCUTS) {
     const binding = effectiveBinding(shortcut, overrides);
@@ -149,10 +417,8 @@ export function findShortcutConflicts(overrides: ShortcutOverrides): ShortcutCon
   }
   return [...byBinding.entries()]
     .filter(([binding, ids]) => ids.length > 1 && !CONTEXT_SHARED_BINDINGS.has(binding))
-    .map(([binding, commandIds]) => ({ binding, commandIds }))
-    .sort((a, b) => a.binding.localeCompare(b.binding));
+    .map(([binding, commandIds]) => ({ binding, commandIds }));
 }
-
 /**
  * Assign `binding` to a command. With `steal`, every other command
  * holding the binding is unassigned (empty override); without it the
@@ -176,7 +442,6 @@ export function assignShortcutBinding(
   }
   return next;
 }
-
 export function removeShortcutBinding(
   overrides: ShortcutOverrides,
   commandId: string,
@@ -184,7 +449,6 @@ export function removeShortcutBinding(
   if (!BY_ID.has(commandId)) return overrides;
   return { ...overrides, [commandId]: '' };
 }
-
 export function resetShortcutBinding(
   overrides: ShortcutOverrides,
   commandId: string,
@@ -193,13 +457,11 @@ export function resetShortcutBinding(
   delete next[commandId];
   return next;
 }
-
 export function resetAllShortcutBindings(overrides: ShortcutOverrides): ShortcutOverrides {
   const next = { ...overrides };
   for (const shortcut of DOCUMENT_SHORTCUTS) delete next[shortcut.id];
   return next;
 }
-
 /** Drop unknown ids / invalid bindings from a stored override record. */
 export function normalizeShortcutOverrides(raw: unknown): ShortcutOverrides {
   if (!raw || typeof raw !== 'object') return {};
@@ -214,17 +476,13 @@ export function normalizeShortcutOverrides(raw: unknown): ShortcutOverrides {
   }
   return next;
 }
-
 // ---- Per-template layer -------------------------------------------------
-
 export const SHORTCUT_TEMPLATES_KEY = 'dockflow-document-shortcut-templates';
 export const DEFAULT_TEMPLATE = 'Normal';
-
 export interface ShortcutTemplateStore {
   active: string;
   templates: Record<string, ShortcutOverrides>;
 }
-
 export function normalizeShortcutTemplateStore(raw: unknown): ShortcutTemplateStore {
   const store: ShortcutTemplateStore = { active: DEFAULT_TEMPLATE, templates: {} };
   if (!raw || typeof raw !== 'object') return store;
@@ -242,7 +500,6 @@ export function normalizeShortcutTemplateStore(raw: unknown): ShortcutTemplateSt
   }
   return store;
 }
-
 export function loadShortcutTemplateStore(): ShortcutTemplateStore {
   try {
     return normalizeShortcutTemplateStore(
@@ -252,7 +509,6 @@ export function loadShortcutTemplateStore(): ShortcutTemplateStore {
     return normalizeShortcutTemplateStore(null);
   }
 }
-
 export function saveShortcutTemplateStore(store: ShortcutTemplateStore): void {
   try {
     localStorage.setItem(SHORTCUT_TEMPLATES_KEY, JSON.stringify(store));
@@ -260,16 +516,13 @@ export function saveShortcutTemplateStore(store: ShortcutTemplateStore): void {
     // Storage full/blocked: assignments stay in memory for the session.
   }
 }
-
 /** Settings overrides with the active template layer merged over them. */
 export function mergedShortcutOverrides(settingsOverrides: ShortcutOverrides): ShortcutOverrides {
   const store = loadShortcutTemplateStore();
   const template = store.active === DEFAULT_TEMPLATE ? {} : (store.templates[store.active] ?? {});
   return { ...normalizeShortcutOverrides(settingsOverrides), ...template };
 }
-
 // ---- Labels / printing ----------------------------------------------------
-
 const KEY_LABELS: Record<string, string> = {
   enter: 'Enter',
   escape: 'Esc',
@@ -287,7 +540,6 @@ const KEY_LABELS: Record<string, string> = {
   backspace: 'Backspace',
   insert: 'Insert',
 };
-
 /** Human label: `mod+shift+w` → `Ctrl+Shift+W` / `⇧⌘W`. */
 export function formatShortcutBinding(binding: string, platform: ShortcutPlatform): string {
   if (!binding) return '';
@@ -302,11 +554,10 @@ export function formatShortcutBinding(binding: string, platform: ShortcutPlatfor
       if (part === 'alt') return 'Alt';
       if (part === 'shift') return 'Shift';
     }
-    return KEY_LABELS[part] ?? (part.length === 1 ? part.toUpperCase() : part.toUpperCase());
+    return KEY_LABELS[part] ?? part.toUpperCase();
   });
   return platform === 'macos' ? parts.join('') : parts.join('+');
 }
-
 /** Printable key-assignments listing, grouped by category. */
 export function keyAssignmentsText(
   overrides: ShortcutOverrides,
@@ -329,134 +580,6 @@ export function keyAssignmentsText(
   }
   return lines.join('\n').trimEnd();
 }
-
-// ---- Display-format bindings, event parsing, search -----------------------
-
-const DISPLAY_KEY_LABELS: Record<string, string> = {
-  ...KEY_LABELS,
-  arrowleft: 'ArrowLeft',
-  arrowright: 'ArrowRight',
-  arrowup: 'ArrowUp',
-  arrowdown: 'ArrowDown',
-  escape: 'Escape',
-};
-
-/**
- * Display binding (`mod+shift+w` / `Cmd+Option+P` → `Ctrl+Shift+W` /
- * `Ctrl+Alt+P`), or null if invalid. Unknown-tolerant for stored or
- * imported values; canonical storage stays registry format.
- */
-export function normalizeBinding(raw: unknown): string | null {
-  if (typeof raw !== 'string') return null;
-  const canonical = normalizeShortcutBinding(raw);
-  if (!canonical) return null;
-  if (canonical === 'alt') return 'Alt';
-  return canonical
-    .split('+')
-    .map((part) => {
-      if (part === 'mod') return 'Ctrl';
-      if (part === 'alt') return 'Alt';
-      if (part === 'shift') return 'Shift';
-      return DISPLAY_KEY_LABELS[part] ?? part.toUpperCase();
-    })
-    .join('+');
-}
-
-/** macOS word equivalent: Ctrl→Cmd, Alt→Option, F-keys unchanged. */
-export function macBinding(binding: string): string {
-  const normalized = normalizeBinding(binding);
-  if (!normalized) return binding;
-  return normalized
-    .split('+')
-    .map((part) => (part === 'Ctrl' ? 'Cmd' : part === 'Alt' ? 'Option' : part))
-    .join('+');
-}
-
-export interface ShortcutKeyEvent {
-  ctrlKey?: boolean;
-  metaKey?: boolean;
-  altKey?: boolean;
-  shiftKey?: boolean;
-  code?: string;
-  key?: string;
-}
-
-const CODE_KEYS = new Map<string, string>([
-  ['Space', 'Space'],
-  ['Enter', 'Enter'],
-  ['Tab', 'Tab'],
-  ['Home', 'Home'],
-  ['End', 'End'],
-  ['PageUp', 'PageUp'],
-  ['PageDown', 'PageDown'],
-  ['ArrowLeft', 'ArrowLeft'],
-  ['ArrowRight', 'ArrowRight'],
-  ['ArrowUp', 'ArrowUp'],
-  ['ArrowDown', 'ArrowDown'],
-  ['Equal', '='],
-  ['Minus', '-'],
-  ['BracketLeft', '['],
-  ['BracketRight', ']'],
-  ['Period', '>'],
-  ['Comma', '<'],
-]);
-
-/** DOM keydown shape → display binding (layout-independent, via `code`). */
-export function bindingFromKeyboardEvent(event: ShortcutKeyEvent): string | null {
-  const code = event.code ?? '';
-  let key: string | null = null;
-  if (/^Key[A-Z]$/.test(code)) key = code.slice(3);
-  else if (/^Digit[0-9]$/.test(code)) key = code.slice(5);
-  else if (/^F[0-9]{1,2}$/.test(code)) key = code;
-  else if (CODE_KEYS.has(code)) key = CODE_KEYS.get(code) ?? null;
-  else if (event.key && event.key.length === 1) {
-    key = event.key === ' ' ? 'Space' : event.key === '?' ? '/' : event.key.toUpperCase();
-  }
-  if (!key) return null;
-  const parts: string[] = [];
-  if (event.ctrlKey || event.metaKey) parts.push('Ctrl');
-  if (event.altKey) parts.push('Alt');
-  if (event.shiftKey) parts.push('Shift');
-  parts.push(key);
-  return normalizeBinding(parts.join('+'));
-}
-
-/** Sorted flat listing for §18 print-what key assignments. */
-export function printKeyAssignments(
-  overrides: ShortcutOverrides = {},
-  platform: ShortcutPlatform = 'windows',
-): Array<{ keys: string; command: string }> {
-  return DOCUMENT_SHORTCUTS.map((shortcut) => ({
-    keys:
-      platform === 'macos'
-        ? macBinding(effectiveBinding(shortcut, overrides))
-        : (normalizeBinding(effectiveBinding(shortcut, overrides)) ?? ''),
-    command: `${shortcut.category[0].toUpperCase()}${shortcut.category.slice(1)}: ${shortcut.labels.en}`,
-  }))
-    .filter((entry) => entry.keys)
-    .sort((a, b) => a.keys.localeCompare(b.keys) || a.command.localeCompare(b.command));
-}
-
-/** Catalogue search over labels (EN/CS/SK), category and every binding format. */
-export function searchShortcuts(query: string): DocumentShortcut[] {
-  const needle = query.trim().toLowerCase();
-  if (!needle) return [...DOCUMENT_SHORTCUTS];
-  return DOCUMENT_SHORTCUTS.filter((shortcut) =>
-    [
-      shortcut.labels.en,
-      shortcut.labels.cs,
-      shortcut.labels.sk,
-      shortcut.slug,
-      shortcut.id,
-      shortcut.category,
-      shortcut.binding,
-      formatShortcutBinding(shortcut.binding, 'windows'),
-      formatShortcutBinding(shortcut.binding, 'macos'),
-      macBinding(shortcut.binding),
-    ].some((field) => field.toLowerCase().includes(needle)),
-  );
-}
-
 /**
  * Ribbon keytips: unique 1–2 letter sequences per label, Word style —
  * first free letter of the label, then letter pairs from the label.
@@ -487,9 +610,7 @@ export function keytipsFor(labels: string[]): string[] {
     return tip;
   });
 }
-
 // ---- Pure helpers the editor dispatch shares with tests -------------------
-
 /** Word Ctrl+1/2/5 line-spacing multiples. */
 export function lineSpacingForSlug(slug: string): number | null {
   if (slug === 'line-spacing-single') return 1;
@@ -497,14 +618,12 @@ export function lineSpacingForSlug(slug: string): number | null {
   if (slug === 'line-spacing-15') return 1.5;
   return null;
 }
-
 /** Hanging indent: first-line indent toggles to -1.27cm (0.5"). */
 export const HANGING_INDENT_CM = -1.27;
 export function hangingIndentAfter(currentCm: number | null, remove: boolean): number | null {
   if (remove) return null;
   return currentCm === HANGING_INDENT_CM ? null : HANGING_INDENT_CM;
 }
-
 /** Shift+F5: cycle the last three edit locations, newest first. */
 export function lastEditCycleTarget(
   positions: number[],
@@ -513,9 +632,8 @@ export function lastEditCycleTarget(
   const recent = positions.slice(-3).reverse();
   if (!recent.length) return null;
   const index = (currentIndex + 1) % recent.length;
-  return { position: recent[index], index };
+  return { position: recent[index] as number, index };
 }
-
 /** Word-boundary offset in plain text (rebound Ctrl+arrows dispatch). */
 export function wordBoundaryOffset(text: string, offset: number, direction: 1 | -1): number {
   const isWord = (char: string) => /[\p{L}\p{N}_]/u.test(char);
@@ -529,7 +647,6 @@ export function wordBoundaryOffset(text: string, offset: number, direction: 1 | 
   }
   return index;
 }
-
 export function shortcutCatalogue(): { total: number; byCategory: Record<string, number> } {
   const byCategory: Record<string, number> = {};
   for (const shortcut of DOCUMENT_SHORTCUTS) {

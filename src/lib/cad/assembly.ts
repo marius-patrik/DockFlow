@@ -254,6 +254,15 @@ export function evaluateAssembly(design: CadDesign): CadAssemblyEvaluation {
     let depth = 0;
     let path = [instance.name];
     const jointState = jointByChild.get(instance.id);
+    // Independent component origin (§4): definition origin frame sits
+    // inside the instance placement, so placed geometry and origin
+    // planes need not share the root origin.
+    const originMatrix = transformMatrix(
+      definitions.get(instance.definitionId)?.origin ?? {
+        translation: [0, 0, 0],
+        rotation: [0, 0, 0],
+      },
+    );
     if (instance.suppressed) {
       suppressedSubtree.add(instance.id);
     } else if (jointState && !instance.grounded) {
@@ -267,7 +276,7 @@ export function evaluateAssembly(design: CadDesign): CadAssemblyEvaluation {
           parentMatrix,
           multiplyMatrix(
             jointMotionMatrix(jointState.joint, jointState.values),
-            transformMatrix(jointState.joint.offset),
+            multiplyMatrix(transformMatrix(jointState.joint.offset), originMatrix),
           ),
         );
       } else {
@@ -288,7 +297,7 @@ export function evaluateAssembly(design: CadDesign): CadAssemblyEvaluation {
         path = parent ? [...(parentEntry?.path ?? [parent.name]), instance.name] : path;
         matrix = multiplyMatrix(
           parentMatrix ?? identityMatrix(),
-          transformMatrix(instance.transform),
+          multiplyMatrix(transformMatrix(instance.transform), originMatrix),
         );
       }
     }

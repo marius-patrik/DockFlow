@@ -9,7 +9,7 @@
  * and glTF / VRML export — one evaluated form, no second geometry path.
  */
 import type { Board, FootprintInstance } from './board';
-import { boxMesh, meshBounds, type ModelMesh, transformModelMesh, type Vec3 } from './model-mesh';
+import { boxMesh, type ModelMesh, meshBounds, transformModelMesh, type Vec3 } from './model-mesh';
 import { exportStepMeshes } from './step-model';
 
 export type { Vec3 } from './model-mesh';

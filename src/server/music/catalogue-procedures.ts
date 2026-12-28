@@ -12,9 +12,13 @@ export const musicCatalogueProcedures = {
       z.object({
         query: z.string().min(1).max(200),
         limit: z.number().int().min(1).max(50).default(25),
+        sourcePriority: z
+          .array(z.enum(['musicbrainz', 'deezer', 'itunes', 'discogs']))
+          .max(4)
+          .default([]),
       }),
     )
-    .query(({ input }) => searchCatalogue(input.query, input.limit)),
+    .query(({ input }) => searchCatalogue(input.query, input.limit, input.sourcePriority)),
   lyrics: protectedProcedure
     .input(z.object({ artist: z.string().max(500), title: z.string().max(500) }))
     .query(({ input }) => fetchLyrics(input.artist, input.title)),

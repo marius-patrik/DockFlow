@@ -164,7 +164,6 @@ export const SETTING_SYNONYMS: Record<string, string> = {
   'video.subtitleFontSize': 'subtitles captions titulky velkost velikost pisma',
   'video.subtitleLanguageOrder': 'subtitles captions language titulky jazyk',
   'video.snapshotFormat': 'screenshot snapshot snimka obrazovky snimek obrazovky',
-  'video.hardwareAcceleration': 'gpu hardware decoding akceleracia akcelerace',
   'video.backgroundPlayback': 'background play audio only na pozadi',
   'video.rememberPosition': 'resume continue watching pokracovanie pokracovani',
   'video.fullscreenDefault': 'fullscreen full screen cela obrazovka',

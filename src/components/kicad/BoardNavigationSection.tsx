@@ -6,6 +6,7 @@ import type { Board } from '@/lib/kicad/board';
 import {
   BOARD_ITEM_KINDS,
   type BoardItemKind,
+  type BoardVisibility,
   boardCatalogueBounds,
   boardItems,
   type FindHit,
@@ -33,6 +34,10 @@ export function BoardNavigationSection({
   onSelect,
   onHighlightNet,
   onJump,
+  visibility: visibilityProp,
+  onVisibility,
+  kinds: kindsProp,
+  onKinds,
 }: {
   board: Board;
   selectedUuid: string | null;
@@ -40,13 +45,29 @@ export function BoardNavigationSection({
   onSelect: (uuid: string | null) => void;
   onHighlightNet: (netId: number | null) => void;
   onJump: (view: { x: number; y: number; scale: number }) => void;
+  visibility?: BoardVisibility;
+  onVisibility?: (visibility: BoardVisibility) => void;
+  kinds?: BoardItemKind[];
+  onKinds?: (kinds: BoardItemKind[]) => void;
 }) {
   const { t } = useTranslation();
   const [query, setQuery] = useState('');
   const [lastHit, setLastHit] = useState<FindHit | null>(null);
-  const [kinds, setKinds] = useState<BoardItemKind[]>([]);
+  const [kindsState, setKindsState] = useState<BoardItemKind[]>([]);
+  const kinds = kindsProp ?? kindsState;
+  const setKinds = (next: BoardItemKind[] | ((cur: BoardItemKind[]) => BoardItemKind[])) => {
+    const value = typeof next === 'function' ? next(kinds) : next;
+    setKindsState(value);
+    onKinds?.(value);
+  };
   const [snap, setSnap] = useState(true);
-  const [visibility, setVisibility] = useState(() => normalizeBoardVisibility(null));
+  const [visibilityState, setVisibilityState] = useState(() => normalizeBoardVisibility(null));
+  const visibility = visibilityProp ?? visibilityState;
+  const setVisibility = (next: BoardVisibility | ((cur: BoardVisibility) => BoardVisibility)) => {
+    const value = typeof next === 'function' ? next(visibility) : next;
+    setVisibilityState(value);
+    onVisibility?.(value);
+  };
 
   const items = useMemo(() => boardItems(board), [board]);
   const counts = useMemo(() => itemCounts(items), [items]);

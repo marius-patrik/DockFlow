@@ -17,6 +17,14 @@ import {
 } from '../src/lib/cad/accessibility';
 import { defaultStoryboard, sampleStoryboard } from '../src/lib/cad/animation';
 import { evaluateAssembly } from '../src/lib/cad/assembly';
+import {
+  componentFromBody,
+  componentOriginPlanes,
+  createRigidGroup,
+  groundComponent,
+  moveRigidGroup,
+  reconcileBodies,
+} from '../src/lib/cad/bodies';
 import { generateCamToolpaths } from '../src/lib/cad/cam';
 import {
   additiveBuild,
@@ -3176,6 +3184,423 @@ check(
   );
 }
 
+// Bodies & components (§4): two New Body primitives stay two solids
+// in one component compound; per-body properties analytic; metadata
+// reconcile + conversion/ground/rigid-group/origin engine checks.
+{
+  const twoBodies = await volumeOf([
+    {
+      id: 'bb-a',
+      kind: 'primitive',
+      name: 'Bracket',
+      shape: 'box',
+      size: [10, 10, 10],
+      origin: [0, 0, 5],
+      operation: 'new',
+    },
+    {
+      id: 'bb-b',
+      kind: 'primitive',
+      name: 'Spacer',
+      shape: 'box',
+      size: [20, 10, 5],
+      origin: [50, 0, 2.5],
+      operation: 'new',
+    },
+  ]);
+  check('two bodies in one component', twoBodies.bodies?.length === 2, `(${twoBodies.bodies?.length})`);
+  check(
+    'per-body volumes analytic',
+    Math.abs((twoBodies.bodies?.[0]?.mass.volume ?? 0) - 1000) < 1e-6 &&
+      Math.abs((twoBodies.bodies?.[1]?.mass.volume ?? 0) - 1000) < 1e-6,
+  );
+  check(
+    'per-body area/centroid analytic',
+    Math.abs((twoBodies.bodies?.[0]?.mass.area ?? 0) - 600) < 1e-6 &&
+      Math.abs((twoBodies.bodies?.[1]?.mass.centroid[0] ?? 0) - 50) < 1e-9,
+  );
+  const bodiesDesign = {
+    version: 1,
+    units: 'mm',
+    features: [],
+    bodies: [
+      { id: 'body-a', name: 'Bracket', materialId: 'aluminium-6061', featureIds: ['bb-a'] },
+      { id: 'body-b', name: 'Spacer', materialId: 'steel-mild', featureIds: ['bb-b'] },
+    ],
+    componentDefinitions: [
+      { id: 'def-a', name: 'A', features: [] },
+      { id: 'def-b', name: 'B', features: [] },
+    ],
+    components: [
+      {
+        id: 'comp-a',
+        name: 'A:1',
+        definitionId: 'def-a',
+        transform: { translation: [0, 0, 0], rotation: [0, 0, 0] },
+      },
+      {
+        id: 'comp-b',
+        name: 'B:1',
+        definitionId: 'def-b',
+        transform: { translation: [30, 0, 0], rotation: [0, 0, 0] },
+      },
+    ],
+  } as never;
+  const rows = reconcileBodies(bodiesDesign, twoBodies.bodies ?? []);
+  check(
+    'per-body material mass',
+    Math.abs((rows[0]?.massGrams ?? 0) - 2.7) < 1e-9 &&
+      Math.abs((rows[1]?.massGrams ?? 0) - 7.85) < 1e-9,
+  );
+  const grouped = createRigidGroup(bodiesDesign, {
+    id: 'g-smoke',
+    name: 'Frame',
+    instanceIds: ['comp-a', 'comp-b'],
+  }).document;
+  const moved = moveRigidGroup(grouped, 'g-smoke', {
+    translation: [10, 0, 0],
+    rotation: [0, 0, 0],
+  }).document;
+  check(
+    'rigid group move preserves spacing',
+    moved.components?.[1]?.transform.translation[0] === 40,
+  );
+  const grounded = groundComponent(bodiesDesign, 'comp-b', true, true);
+  check(
+    'ground snaps to origin',
+    grounded.components?.[1]?.transform.translation[0] === 0 &&
+      grounded.components?.[1]?.grounded === true,
+  );
+  check(
+    'component origin planes independent',
+    componentOriginPlanes(
+      {
+        ...bodiesDesign,
+        componentDefinitions: [
+          {
+            id: 'def-a',
+            name: 'A',
+            origin: { translation: [100, 0, 0], rotation: [0, 0, 90] },
+            features: [],
+          },
+        ],
+      } as never,
+      'def-a',
+    ).origin[0] === 100,
+  );
+  check(
+    'component from body records instance',
+    componentFromBody(bodiesDesign, 'body-a', {
+      definitionId: 'def-bracket',
+      instanceId: 'bracket-1',
+      name: 'Bracket',
+    }).document.components?.some((entry) => entry.id === 'bracket-1') === true,
+  );
+}
+
+// Slice 32 (§5 surfaces): sweep rails, patch conditions/guides, ruled
+// direction types, trim keep sides, untrim, extend — analytic areas.
+{
+  const expectArea = (label: string, actual: number, expected: number) =>
+    check(label, Math.abs(actual - expected) < 1e-3, `(${actual} vs ${expected})`);
+  const rectPatch: CadFeature = {
+    id: 'patch32',
+    kind: 'patch',
+    name: 'Patch rect',
+    sketchId: 'none',
+    z: 0,
+    operation: 'new',
+    boundary: [
+      [0, 0, 0],
+      [40, 0, 0],
+      [40, 30, 0],
+      [0, 30, 0],
+    ],
+  };
+  const patch = await volumeOf([rectPatch]);
+  expectArea('patch boundary loop area', patch.mass.area, 1200);
+  const guided = await volumeOf([{ ...rectPatch, id: 'patch32g', guidePoints: [[20, 15, 6]] }]);
+  check('patch guide point raises area', guided.mass.area > 1200, `(${guided.mass.area})`);
+  const g0 = await volumeOf([
+    {
+      ...rectPatch,
+      id: 'patch32g0',
+      guidePoints: [[20, 15, 6]],
+      edgeConditions: ['g0', 'g0', 'g0', 'g0'],
+    },
+  ]);
+  const g2 = await volumeOf([
+    {
+      ...rectPatch,
+      id: 'patch32g2',
+      guidePoints: [[20, 15, 6]],
+      edgeConditions: ['g2', 'g2', 'g2', 'g2'],
+    },
+  ]);
+  check(
+    'patch g2 flatter at edges than g0',
+    g2.mass.area < g0.mass.area && g2.mass.area > 1200,
+    `(${g2.mass.area} vs ${g0.mass.area})`,
+  );
+  const guideCurve = await volumeOf([
+    {
+      ...rectPatch,
+      id: 'patch32gc',
+      guides: [
+        [
+          [0, 15, 0],
+          [20, 15, 6],
+          [40, 15, 0],
+        ],
+      ],
+    },
+  ]);
+  check('patch guide curve raises area', guideCurve.mass.area > 1200, `(${guideCurve.mass.area})`);
+
+  const sweep = await volumeOf([
+    {
+      id: 'sweep32',
+      kind: 'sweepSurface',
+      name: 'Sweep rails',
+      profile: [
+        [0, 0, 0],
+        [20, 0, 0],
+      ],
+      path: [
+        [0, 0, 0],
+        [0, 30, 0],
+      ],
+      rails: [
+        [
+          [20, 0, 0],
+          [20, 30, 0],
+        ],
+      ],
+      operation: 'new',
+    },
+  ]);
+  expectArea('sweep surface with rail rectangle area', sweep.mass.area, 600);
+  const sweepWide = await volumeOf([
+    {
+      id: 'sweep32w',
+      kind: 'sweepSurface',
+      name: 'Sweep widening rail',
+      profile: [
+        [0, 0, 0],
+        [20, 0, 0],
+      ],
+      path: [
+        [0, 0, 0],
+        [0, 30, 0],
+      ],
+      rails: [
+        [
+          [20, 0, 0],
+          [40, 30, 0],
+        ],
+      ],
+      operation: 'new',
+    },
+  ]);
+  expectArea('sweep widening rail trapezoid area', sweepWide.mass.area, 900);
+
+  const ruled = await volumeOf([
+    {
+      id: 'ruled32',
+      kind: 'ruledSurface',
+      name: 'Ruled normal',
+      edgeA: [
+        [0, 0, 0],
+        [40, 0, 0],
+      ],
+      edgeB: [
+        [0, 30, 0],
+        [40, 30, 0],
+      ],
+      directionType: 'normal',
+      operation: 'new',
+    },
+  ]);
+  expectArea('ruled surface rectangle area', ruled.mass.area, 1200);
+  const ruledSweep = await volumeOf([
+    {
+      id: 'ruled32s',
+      kind: 'ruledSurface',
+      name: 'Ruled sweep direction',
+      edgeA: [
+        [0, 0, 0],
+        [40, 0, 0],
+      ],
+      edgeB: [
+        [0, 30, 0],
+        [40, 30, 0],
+      ],
+      directionType: 'sweep',
+      direction: [0, 0, 1],
+      distance: 10,
+      operation: 'new',
+    },
+  ]);
+  check(
+    'ruled sweep direction lifts edge B',
+    ruledSweep.mass.area > 1200,
+    `(${ruledSweep.mass.area})`,
+  );
+  const ruledTangent = await volumeOf([
+    {
+      id: 'ruled32t',
+      kind: 'ruledSurface',
+      name: 'Ruled tangent direction',
+      edgeA: [
+        [0, 0, 0],
+        [40, 0, 0],
+      ],
+      edgeB: [
+        [0, 30, 0],
+        [40, 30, 0],
+      ],
+      directionType: 'tangent',
+      tangentShift: 0.5,
+      operation: 'new',
+    },
+  ]);
+  check(
+    'ruled tangent direction shifts correspondence',
+    ruledTangent.mass.area < 1200 && ruledTangent.mass.area > 0,
+    `(${ruledTangent.mass.area})`,
+  );
+
+  const trimPlane = (keepSide: 'inside' | 'outside' | 'both'): CadFeature => ({
+    id: `trim32-${keepSide}`,
+    kind: 'trimSurface',
+    name: `Trim ${keepSide}`,
+    tool: 'plane',
+    keepSide,
+    planePoint: [20, 0, 0],
+    planeNormal: [1, 0, 0],
+  });
+  expectArea(
+    'trim plane keep inside half area',
+    (await volumeOf([rectPatch, trimPlane('inside')])).mass.area,
+    600,
+  );
+  expectArea(
+    'trim plane keep outside half area',
+    (await volumeOf([rectPatch, trimPlane('outside')])).mass.area,
+    600,
+  );
+  expectArea(
+    'trim plane keep both full area',
+    (await volumeOf([rectPatch, trimPlane('both')])).mass.area,
+    1200,
+  );
+  const trimCurve = await volumeOf([
+    rectPatch,
+    {
+      id: 'trim32c',
+      kind: 'trimSurface',
+      name: 'Trim curve',
+      tool: 'curve',
+      keepSide: 'inside',
+      curve: [
+        [0, 0, 0],
+        [20, 0, 0],
+        [20, 30, 0],
+        [0, 30, 0],
+      ],
+    },
+  ]);
+  expectArea('trim by curve loop half area', trimCurve.mass.area, 600);
+  const trimSketch = await volumeOf([
+    {
+      id: 'sketch32',
+      kind: 'sketch',
+      name: 'Trim sketch',
+      plane: 'XY',
+      entities: [
+        { type: 'line', x1: 0, y1: 0, x2: 20, y2: 0 },
+        { type: 'line', x1: 20, y1: 0, x2: 20, y2: 30 },
+        { type: 'line', x1: 20, y1: 30, x2: 0, y2: 30 },
+        { type: 'line', x1: 0, y1: 30, x2: 0, y2: 0 },
+      ],
+    },
+    rectPatch,
+    {
+      id: 'trim32s',
+      kind: 'trimSurface',
+      name: 'Trim sketch tool',
+      tool: 'sketch',
+      keepSide: 'outside',
+      sketchId: 'sketch32',
+      z: 0,
+    },
+  ]);
+  expectArea('trim by sketch keep outside half area', trimSketch.mass.area, 600);
+  const trimFace = await volumeOf([
+    rectPatch,
+    {
+      id: 'trim32f',
+      kind: 'trimSurface',
+      name: 'Trim face',
+      tool: 'face',
+      keepSide: 'inside',
+      face: 'right',
+      planePoint: [20, 0, 0],
+      planeNormal: [1, 0, 0],
+    },
+  ]);
+  expectArea('trim by face plane half area', trimFace.mass.area, 600);
+
+  const untrimmed = await volumeOf([
+    rectPatch,
+    trimPlane('inside'),
+    {
+      id: 'untrim32',
+      kind: 'untrimSurface',
+      name: 'Untrim',
+      targetFeatureId: 'trim32-inside',
+    },
+  ]);
+  expectArea('untrim restores pre-trim area', untrimmed.mass.area, 1200);
+
+  const extended = await volumeOf([
+    rectPatch,
+    {
+      id: 'extend32',
+      kind: 'extendSurface',
+      name: 'Extend east',
+      edge: 'east',
+      distance: 10,
+      extensionType: 'natural',
+    },
+  ]);
+  expectArea('extend natural area delta', extended.mass.area, 1500);
+  const extendedLinear = await volumeOf([
+    rectPatch,
+    {
+      id: 'extend32l',
+      kind: 'extendSurface',
+      name: 'Extend east linear',
+      edge: 'east',
+      distance: 10,
+      extensionType: 'linear',
+    },
+  ]);
+  expectArea('extend linear area delta', extendedLinear.mass.area, 1500);
+  const extendedTo = await volumeOf([
+    rectPatch,
+    {
+      id: 'extend32t',
+      kind: 'extendSurface',
+      name: 'Extend to object',
+      edge: 'east',
+      toPoint: [60, 15, 0],
+      extensionType: 'linear',
+    },
+  ]);
+  expectArea('extend to object area', extendedTo.mass.area, 1800);
+}
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const name of [
   'dockflow_cad_recompute',
@@ -3369,6 +3794,30 @@ for (const name of [
   'dockflow_cad_modify_resolveMove',
   'dockflow_cad_modify_resolveAlign',
   'dockflow_cad_modify_resolveCombine',
+  'dockflow_cad_form_catalogue',
+  'dockflow_cad_form_resolve',
+  'dockflow_cad_form_primitive',
+  'dockflow_cad_form_analyze',
+  'dockflow_cad_form_interpolate',
+  'dockflow_cad_bodies_catalogue',
+  'dockflow_cad_bodies_list',
+  'dockflow_cad_bodies_validate',
+  'dockflow_cad_bodies_properties',
+  'dockflow_cad_bodies_add',
+  'dockflow_cad_bodies_rename',
+  'dockflow_cad_bodies_assignMaterial',
+  'dockflow_cad_bodies_setVisible',
+  'dockflow_cad_bodies_remove',
+  'dockflow_cad_bodies_componentFromBody',
+  'dockflow_cad_bodies_componentToBody',
+  'dockflow_cad_bodies_activate',
+  'dockflow_cad_bodies_appendFeature',
+  'dockflow_cad_bodies_ground',
+  'dockflow_cad_bodies_rigidGroupCreate',
+  'dockflow_cad_bodies_rigidGroupDelete',
+  'dockflow_cad_bodies_rigidGroupMove',
+  'dockflow_cad_bodies_setOrigin',
+  'dockflow_cad_bodies_originPlanes',
   'dockflow_cad_surface_catalogue',
   'dockflow_cad_surface_resolve',
   'dockflow_cad_surface_continuity',
@@ -3377,6 +3826,11 @@ for (const name of [
   'dockflow_cad_surface_wrap',
   'dockflow_cad_surface_silhouette',
   'dockflow_cad_surface_browser',
+  'dockflow_cad_surface_resolveSweep',
+  'dockflow_cad_surface_resolvePatch',
+  'dockflow_cad_surface_resolveRuled',
+  'dockflow_cad_surface_resolveTrim',
+  'dockflow_cad_surface_resolveExtend',
   'dockflow_cad_form_catalogue',
   'dockflow_cad_form_primitive',
   'dockflow_cad_form_resolve',
@@ -3384,7 +3838,6 @@ for (const name of [
   'dockflow_cad_form_topology',
   'dockflow_cad_form_thicken',
   'dockflow_cad_form_pull',
-  'dockflow_cad_form_interpolate',
   'dockflow_cad_form_convertFace',
   'dockflow_cad_form_validate',
   'dockflow_cad_form_browser',
@@ -3402,6 +3855,11 @@ for (const name of [
   'dockflow_cad_history_insertConfigured',
   'dockflow_cad_history_syncLinked',
   'dockflow_cad_form_analyze',
+  'dockflow_cad_surface_resolveSweep',
+  'dockflow_cad_surface_resolvePatch',
+  'dockflow_cad_surface_resolveRuled',
+  'dockflow_cad_surface_resolveTrim',
+  'dockflow_cad_surface_resolveExtend',
 ]) {
   check(`mcp tool ${name}`, tools.includes(name));
 }

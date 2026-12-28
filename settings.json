@@ -526,9 +526,18 @@
           "type": "select",
           "default": "click",
           "options": [
-            { "value": "click", "label": "Click to focus" },
-            { "value": "sloppy", "label": "Focus follows mouse" },
-            { "value": "strict", "label": "Strict focus follows mouse" }
+            {
+              "value": "click",
+              "label": "Click to focus"
+            },
+            {
+              "value": "sloppy",
+              "label": "Focus follows mouse"
+            },
+            {
+              "value": "strict",
+              "label": "Strict focus follows mouse"
+            }
           ]
         },
         {
@@ -1922,10 +1931,22 @@
           "type": "select",
           "default": "top",
           "options": [
-            { "label": "Top", "value": "top" },
-            { "label": "Bottom", "value": "bottom" },
-            { "label": "Left", "value": "left" },
-            { "label": "Right", "value": "right" }
+            {
+              "label": "Top",
+              "value": "top"
+            },
+            {
+              "label": "Bottom",
+              "value": "bottom"
+            },
+            {
+              "label": "Left",
+              "value": "left"
+            },
+            {
+              "label": "Right",
+              "value": "right"
+            }
           ]
         },
         {
@@ -4071,7 +4092,7 @@
     {
       "id": "music",
       "title": "Music",
-      "description": "Playback quality, library behaviour and Music panel customisation. List-shaped options (sections, EQ presets, scrobble services) are edited in Music → Settings and stored here.",
+      "description": "Playback quality, library behaviour and Music panel customisation. List-shaped options (sections, EQ presets) are edited in Music → Settings and stored here.",
       "fields": [
         {
           "key": "music.streamQuality",
@@ -4332,13 +4353,6 @@
           "key": "music.customEqPresets",
           "label": "Custom EQ presets (JSON)",
           "description": "Your saved equaliser presets, edited in Music → Settings.",
-          "type": "text",
-          "default": ""
-        },
-        {
-          "key": "music.scrobbleServices",
-          "label": "Scrobble services (JSON)",
-          "description": "Last.fm / ListenBrainz / Libre.fm connection state, edited in Music → Settings. Tokens are never stored here.",
           "type": "text",
           "default": ""
         },
@@ -4853,27 +4867,6 @@
           "step": 50
         },
         {
-          "key": "video.clockSync",
-          "label": "Clock synchronisation",
-          "description": "Reference clock for A/V sync.",
-          "type": "select",
-          "default": "audio",
-          "options": [
-            {
-              "value": "audio",
-              "label": "Audio clock"
-            },
-            {
-              "value": "video",
-              "label": "Video clock"
-            },
-            {
-              "value": "system",
-              "label": "System clock"
-            }
-          ]
-        },
-        {
           "key": "video.defaultDirectory",
           "label": "Default media directory",
           "description": "Folder the open dialog starts in. Empty = workspace.",
@@ -4886,39 +4879,6 @@
           "description": "Proxy URL for stream fetching. Empty = direct.",
           "type": "text",
           "default": ""
-        },
-        {
-          "key": "video.hardwareAcceleration",
-          "label": "Hardware acceleration",
-          "description": "Server decode/encode acceleration (status in Capabilities).",
-          "type": "select",
-          "default": "auto",
-          "options": [
-            {
-              "value": "auto",
-              "label": "Auto"
-            },
-            {
-              "value": "off",
-              "label": "Off (software)"
-            },
-            {
-              "value": "vaapi",
-              "label": "VAAPI"
-            },
-            {
-              "value": "nvenc",
-              "label": "NVENC"
-            },
-            {
-              "value": "qsv",
-              "label": "QuickSync"
-            },
-            {
-              "value": "videotoolbox",
-              "label": "VideoToolbox"
-            }
-          ]
         },
         {
           "key": "video.maxHeightDefault",
@@ -4977,13 +4937,6 @@
               "label": "WebM"
             }
           ]
-        },
-        {
-          "key": "video.streamChain",
-          "label": "Default stream chain",
-          "description": "Sout chain applied to new stream outputs. Empty = direct.",
-          "type": "text",
-          "default": ""
         },
         {
           "key": "video.streamTtl",
@@ -5142,23 +5095,6 @@
             {
               "value": "none",
               "label": "Nothing"
-            }
-          ]
-        },
-        {
-          "key": "video.hotkeyProfile",
-          "label": "Hotkey profile",
-          "description": "Keybinding set for the player (rebindable in Settings → Keybindings).",
-          "type": "select",
-          "default": "dockflow",
-          "options": [
-            {
-              "value": "dockflow",
-              "label": "Dockflow"
-            },
-            {
-              "value": "vlc",
-              "label": "VLC defaults"
             }
           ]
         }
@@ -6099,6 +6035,72 @@
           "key": "extensions.ignoreRecommendations",
           "label": "Ignore extension recommendations",
           "description": "Do not show recommended-extension notifications.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "git.openRepositoryInParentFolders",
+          "label": "Open repository in parent folders",
+          "description": "Whether a Git repository in a parent folder of the opened folder is opened: never, always, or prompt.",
+          "type": "select",
+          "default": "never",
+          "options": [
+            { "value": "never", "label": "Never" },
+            { "value": "always", "label": "Always" },
+            { "value": "prompt", "label": "Prompt" }
+          ]
+        },
+        {
+          "key": "debug.toolBarLocation",
+          "label": "Debug toolbar location",
+          "description": "Where the debug toolbar lives: floating, docked in the debug view, in the command center, or hidden.",
+          "type": "select",
+          "default": "floating",
+          "options": [
+            { "value": "floating", "label": "Floating" },
+            { "value": "docked", "label": "Docked" },
+            { "value": "commandCenter", "label": "Command center" },
+            { "value": "hidden", "label": "Hidden" }
+          ]
+        },
+        {
+          "key": "debug.openDebug",
+          "label": "Open debug view",
+          "description": "When the debug view opens automatically: never, on debug break, on first session start, or on every session start.",
+          "type": "select",
+          "default": "openOnDebugBreak",
+          "options": [
+            { "value": "never", "label": "Never" },
+            { "value": "openOnDebugBreak", "label": "On debug break" },
+            { "value": "openOnFirstSessionStart", "label": "On first session start" },
+            { "value": "openOnSessionStart", "label": "On session start" }
+          ]
+        },
+        {
+          "key": "security.workspace.trust.enabled",
+          "label": "Workspace trust",
+          "description": "Require trusting a workspace before workspace-level features run. No trust prompt exists yet; the resolved value is the contract it will read.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "remote.autoForwardPorts",
+          "label": "Auto forward ports",
+          "description": "Automatically forward ports opened by processes in a remote workspace. No port forwarding exists yet; the resolved value is the contract it will read.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "inlineChat.enabled",
+          "label": "Inline chat",
+          "description": "Enable inline chat in the editor. No inline chat surface exists yet; the resolved value is the contract it will read.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "files.simpleDialog.enable",
+          "label": "Simple file dialog",
+          "description": "Use the simple in-app file dialog instead of the native one. No simple dialog exists yet; the resolved value is the contract it will read.",
           "type": "boolean",
           "default": false
         },
@@ -8397,6 +8399,4990 @@
           "description": "Resume files where you left them (privacy).",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "video.volumeStep",
+          "label": "Volume step (%)",
+          "description": "How much one volume key/button press changes volume.",
+          "type": "slider",
+          "default": 5,
+          "min": 1,
+          "max": 25,
+          "step": 1
+        },
+        {
+          "key": "video.normalisationDefault",
+          "label": "Loudness normalisation default",
+          "description": "Normalisation applied to new sessions.",
+          "type": "select",
+          "default": "off",
+          "options": [
+            {
+              "value": "off",
+              "label": "Off"
+            },
+            {
+              "value": "-23",
+              "label": "Broadcast −23 LUFS"
+            },
+            {
+              "value": "-16",
+              "label": "Podcast −16 LUFS"
+            },
+            {
+              "value": "-14",
+              "label": "Streaming −14 LUFS"
+            },
+            {
+              "value": "-11",
+              "label": "Loud −11 LUFS"
+            }
+          ]
+        },
+        {
+          "key": "video.eqPresetDefault",
+          "label": "EQ preset default",
+          "description": "Equaliser preset for new sessions.",
+          "type": "select",
+          "default": "flat",
+          "options": [
+            {
+              "value": "flat",
+              "label": "Flat"
+            },
+            {
+              "value": "bass",
+              "label": "Bass boost"
+            },
+            {
+              "value": "treble",
+              "label": "Treble boost"
+            },
+            {
+              "value": "vocal",
+              "label": "Vocal"
+            },
+            {
+              "value": "night",
+              "label": "Night"
+            }
+          ]
+        },
+        {
+          "key": "video.resampleQuality",
+          "label": "Resampler quality",
+          "description": "Sample-rate conversion quality in the audio chain.",
+          "type": "select",
+          "default": "high",
+          "options": [
+            {
+              "value": "low",
+              "label": "Low"
+            },
+            {
+              "value": "medium",
+              "label": "Medium"
+            },
+            {
+              "value": "high",
+              "label": "High (28-bit + dither)"
+            }
+          ]
+        },
+        {
+          "key": "video.audioLanguageOrder",
+          "label": "Audio language order",
+          "description": "Preferred audio languages, comma-separated (e.g. en, cs, sk).",
+          "type": "text",
+          "default": "en"
+        },
+        {
+          "key": "video.fullscreenDefault",
+          "label": "Fullscreen by default",
+          "description": "Open new media in fullscreen.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "video.windowDecorations",
+          "label": "Window decorations",
+          "description": "Show panel chrome around the video surface.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "video.deinterlaceDefault",
+          "label": "Deinterlace default",
+          "description": "Deinterlacing for new sessions.",
+          "type": "select",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Auto (cadence detection)"
+            },
+            {
+              "value": "off",
+              "label": "Off"
+            },
+            {
+              "value": "bwdif",
+              "label": "BWDIF"
+            },
+            {
+              "value": "yadif",
+              "label": "YADIF"
+            },
+            {
+              "value": "w3fdif",
+              "label": "W3FDIF"
+            }
+          ]
+        },
+        {
+          "key": "video.snapshotFormat",
+          "label": "Snapshot format",
+          "description": "Image format for frame snapshots.",
+          "type": "select",
+          "default": "jpeg",
+          "options": [
+            {
+              "value": "jpeg",
+              "label": "JPEG"
+            },
+            {
+              "value": "png",
+              "label": "PNG"
+            }
+          ]
+        },
+        {
+          "key": "video.snapshotDirectory",
+          "label": "Snapshot directory",
+          "description": "Workspace folder snapshots save into. Empty = download.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "video.snapshotPattern",
+          "label": "Snapshot filename pattern",
+          "description": "Tokens: {title} {time} {date} {seq}.",
+          "type": "text",
+          "default": "{title}-{time}s"
+        },
+        {
+          "key": "video.snapshotWithSubtitles",
+          "label": "Snapshot includes subtitles",
+          "description": "Burn the active subtitle track into snapshots.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "video.snapshotResolution",
+          "label": "Snapshot resolution",
+          "description": "Original frame size or the displayed size.",
+          "type": "select",
+          "default": "original",
+          "options": [
+            {
+              "value": "original",
+              "label": "Original resolution"
+            },
+            {
+              "value": "display",
+              "label": "Display size"
+            }
+          ]
+        },
+        {
+          "key": "video.subtitleAutoLoad",
+          "label": "Auto-load subtitles",
+          "description": "Select a subtitle track automatically on open.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "video.subtitleLanguageOrder",
+          "label": "Subtitle language order",
+          "description": "Preferred subtitle languages, comma-separated.",
+          "type": "text",
+          "default": "en"
+        },
+        {
+          "key": "video.subtitleEncoding",
+          "label": "Subtitle encoding",
+          "description": "Fallback text encoding for external subtitles.",
+          "type": "select",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Auto-detect"
+            },
+            {
+              "value": "utf-8",
+              "label": "UTF-8"
+            },
+            {
+              "value": "windows-1250",
+              "label": "Windows-1250 (Central Europe)"
+            },
+            {
+              "value": "windows-1252",
+              "label": "Windows-1252 (Western)"
+            },
+            {
+              "value": "iso-8859-1",
+              "label": "ISO-8859-1"
+            },
+            {
+              "value": "iso-8859-2",
+              "label": "ISO-8859-2"
+            }
+          ]
+        },
+        {
+          "key": "video.subtitleFontSize",
+          "label": "Subtitle font size (%)",
+          "description": "Subtitle size relative to the video height.",
+          "type": "slider",
+          "default": 100,
+          "min": 50,
+          "max": 300,
+          "step": 5
+        },
+        {
+          "key": "video.subtitlePosition",
+          "label": "Subtitle position (% from bottom)",
+          "description": "Vertical subtitle placement.",
+          "type": "slider",
+          "default": 4,
+          "min": 0,
+          "max": 50,
+          "step": 1
+        },
+        {
+          "key": "video.subtitleEffect",
+          "label": "Subtitle effect",
+          "description": "Text effect behind subtitles.",
+          "type": "select",
+          "default": "outline",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "outline",
+              "label": "Outline"
+            },
+            {
+              "value": "shadow",
+              "label": "Shadow"
+            },
+            {
+              "value": "box",
+              "label": "Background box"
+            }
+          ]
+        },
+        {
+          "key": "video.cacheNetworkMs",
+          "label": "Network cache (ms)",
+          "description": "Buffer for network streams.",
+          "type": "slider",
+          "default": 1000,
+          "min": 0,
+          "max": 60000,
+          "step": 100
+        },
+        {
+          "key": "video.cacheFileMs",
+          "label": "File cache (ms)",
+          "description": "Buffer for local files.",
+          "type": "slider",
+          "default": 300,
+          "min": 0,
+          "max": 10000,
+          "step": 50
+        },
+        {
+          "key": "video.defaultDirectory",
+          "label": "Default media directory",
+          "description": "Folder the open dialog starts in. Empty = workspace.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "video.networkProxy",
+          "label": "Network proxy",
+          "description": "Proxy URL for stream fetching. Empty = direct.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "video.maxHeightDefault",
+          "label": "Maximum quality default",
+          "description": "Cap rendition height for new sessions.",
+          "type": "select",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Auto (source)"
+            },
+            {
+              "value": "2160",
+              "label": "2160p"
+            },
+            {
+              "value": "1440",
+              "label": "1440p"
+            },
+            {
+              "value": "1080",
+              "label": "1080p"
+            },
+            {
+              "value": "720",
+              "label": "720p"
+            },
+            {
+              "value": "480",
+              "label": "480p"
+            }
+          ]
+        },
+        {
+          "key": "video.streamMuxer",
+          "label": "Default stream muxer",
+          "description": "Container for stream output.",
+          "type": "select",
+          "default": "hls",
+          "options": [
+            {
+              "value": "hls",
+              "label": "HLS"
+            },
+            {
+              "value": "mp4",
+              "label": "MP4 (progressive)"
+            },
+            {
+              "value": "mkv",
+              "label": "Matroska"
+            },
+            {
+              "value": "webm",
+              "label": "WebM"
+            }
+          ]
+        },
+        {
+          "key": "video.streamTtl",
+          "label": "Multicast TTL",
+          "description": "Time-to-live for UDP/RTP multicast output.",
+          "type": "slider",
+          "default": 1,
+          "min": 1,
+          "max": 255,
+          "step": 1
+        },
+        {
+          "key": "video.sapAnnounce",
+          "label": "SAP announcements",
+          "description": "Announce stream outputs via SAP/SDP.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "video.recordingDirectory",
+          "label": "Recording directory",
+          "description": "Workspace folder recordings save into.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "video.recordingPattern",
+          "label": "Recording filename pattern",
+          "description": "Tokens: {title} {date} {time} {seq}.",
+          "type": "text",
+          "default": "{title}-{date}-{time}"
+        },
+        {
+          "key": "video.loopDefault",
+          "label": "Loop default",
+          "description": "Repeat mode for new queues.",
+          "type": "select",
+          "default": "off",
+          "options": [
+            {
+              "value": "off",
+              "label": "Off"
+            },
+            {
+              "value": "all",
+              "label": "Repeat all"
+            },
+            {
+              "value": "one",
+              "label": "Repeat one"
+            }
+          ]
+        },
+        {
+          "key": "video.shuffleDefault",
+          "label": "Shuffle by default",
+          "description": "Shuffle new queues.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "video.continuePlayback",
+          "label": "Continue playback",
+          "description": "What happens when reopening media with a saved position.",
+          "type": "select",
+          "default": "ask",
+          "options": [
+            {
+              "value": "never",
+              "label": "Start from beginning"
+            },
+            {
+              "value": "ask",
+              "label": "Ask"
+            },
+            {
+              "value": "always",
+              "label": "Always resume"
+            }
+          ]
+        },
+        {
+          "key": "video.metadataFetch",
+          "label": "Metadata fetch policy",
+          "description": "When artwork/metadata may be fetched from the network.",
+          "type": "select",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Automatic"
+            },
+            {
+              "value": "manual",
+              "label": "Only on request"
+            },
+            {
+              "value": "never",
+              "label": "Never"
+            }
+          ]
+        },
+        {
+          "key": "video.skipWatchedDefault",
+          "label": "Skip watched by default",
+          "description": "Skip finished items when advancing the queue.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "video.mouseWheel",
+          "label": "Mouse wheel action",
+          "description": "What scrolling over the video does.",
+          "type": "select",
+          "default": "seek",
+          "options": [
+            {
+              "value": "seek",
+              "label": "Seek"
+            },
+            {
+              "value": "volume",
+              "label": "Volume"
+            },
+            {
+              "value": "none",
+              "label": "Nothing"
+            }
+          ]
+        },
+        {
+          "key": "video.wheelStepSec",
+          "label": "Wheel seek step (s)",
+          "description": "Seconds one wheel notch seeks.",
+          "type": "slider",
+          "default": 5,
+          "min": 1,
+          "max": 60,
+          "step": 1
+        },
+        {
+          "key": "video.doubleClick",
+          "label": "Double-click action",
+          "description": "What double-clicking the video does.",
+          "type": "select",
+          "default": "fullscreen",
+          "options": [
+            {
+              "value": "fullscreen",
+              "label": "Toggle fullscreen"
+            },
+            {
+              "value": "play-pause",
+              "label": "Play / pause"
+            },
+            {
+              "value": "none",
+              "label": "Nothing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "general",
+      "title": "General",
+      "description": "Language and behaviour that applies across Dockflow.",
+      "fields": [
+        {
+          "key": "general.language",
+          "label": "Language",
+          "description": "Interface language. Applies immediately.",
+          "type": "select",
+          "default": "en",
+          "options": [
+            {
+              "label": "English",
+              "value": "en"
+            },
+            {
+              "label": "Čeština",
+              "value": "cs"
+            },
+            {
+              "label": "Slovenčina",
+              "value": "sk"
+            }
+          ]
+        },
+        {
+          "key": "general.autosave",
+          "label": "Autosave settings",
+          "description": "Save changes automatically instead of waiting for the Save button.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "general.notificationsDoNotDisturb",
+          "label": "Do not disturb",
+          "description": "Suppress toast notifications; they still collect in the notification centre (status-bar bell) with an unread count.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "general.startPanel",
+          "label": "Start panel",
+          "description": "Panel opened on launch when no layout is remembered. None = empty workspace.",
+          "type": "select",
+          "default": "none",
+          "options": [
+            {
+              "value": "none",
+              "label": "None (empty workspace)"
+            },
+            {
+              "value": "files",
+              "label": "Explorer"
+            },
+            {
+              "value": "git",
+              "label": "Source Control"
+            },
+            {
+              "value": "github",
+              "label": "Repository"
+            },
+            {
+              "value": "editor",
+              "label": "Code"
+            },
+            {
+              "value": "flow",
+              "label": "Diagram"
+            },
+            {
+              "value": "data",
+              "label": "Database"
+            },
+            {
+              "value": "chat",
+              "label": "Chat"
+            },
+            {
+              "value": "browser",
+              "label": "Browser"
+            },
+            {
+              "value": "keychain",
+              "label": "Keychain"
+            },
+            {
+              "value": "document",
+              "label": "Document"
+            },
+            {
+              "value": "image",
+              "label": "Image"
+            },
+            {
+              "value": "slide",
+              "label": "Slide"
+            },
+            {
+              "value": "sheet",
+              "label": "Sheet"
+            },
+            {
+              "value": "illustrator",
+              "label": "Vector"
+            },
+            {
+              "value": "terminal",
+              "label": "Terminal"
+            },
+            {
+              "value": "blender",
+              "label": "3D Model"
+            },
+            {
+              "value": "kicad",
+              "label": "PCB"
+            },
+            {
+              "value": "cad",
+              "label": "CAD"
+            },
+            {
+              "value": "video",
+              "label": "Video"
+            },
+            {
+              "value": "settings",
+              "label": "Settings"
+            }
+          ]
+        },
+        {
+          "key": "general.prefetchStrategy",
+          "label": "Panel prefetch",
+          "description": "Which panel chunks warm up on idle so first opens are instant. Pinned warms pinned apps, Recents warms panels in your saved layout, All warms every panel, Off warms none. Hovering a pinned app always warms it.",
+          "type": "select",
+          "default": "pinned",
+          "options": [
+            {
+              "label": "Pinned apps",
+              "value": "pinned"
+            },
+            {
+              "label": "Recent panels",
+              "value": "recents"
+            },
+            {
+              "label": "All panels",
+              "value": "all"
+            },
+            {
+              "label": "Off",
+              "value": "off"
+            }
+          ]
+        },
+        {
+          "key": "general.confirmDestructive",
+          "label": "Confirm destructive actions",
+          "description": "Ask before dropping tables, deleting files and similar irreversible actions.",
+          "type": "boolean",
+          "default": true,
+          "danger": {
+            "when": false,
+            "consequence": "Dropping tables, deleting files and similar irreversible actions happen immediately, with no confirmation step."
+          }
+        },
+        {
+          "key": "general.confirmCloseDirty",
+          "label": "Confirm closing unsaved files",
+          "description": "Ask before closing an editor tab with unsaved changes.",
+          "type": "boolean",
+          "default": true,
+          "danger": {
+            "when": false,
+            "consequence": "Closing an editor tab discards unsaved changes immediately, with no confirmation step."
+          }
+        },
+        {
+          "key": "general.notifySuccess",
+          "label": "Success notifications",
+          "description": "Show toast confirmations when something succeeds, such as a save or an import.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "general.notifyInfo",
+          "label": "Information notifications",
+          "description": "Show plain information and progress toasts.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "general.notifyWarning",
+          "label": "Warning notifications",
+          "description": "Show warning toasts. Warnings always appear during quiet hours.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "general.notifyError",
+          "label": "Error notifications",
+          "description": "Show error toasts. Errors always appear during quiet hours; turning this off hides them entirely.",
+          "type": "boolean",
+          "default": true,
+          "danger": {
+            "when": false,
+            "consequence": "Failures happen silently: saves, imports and background work can fail with no message at all."
+          }
+        },
+        {
+          "key": "general.quietHours",
+          "label": "Quiet hours",
+          "description": "Hide success and information notifications during the quiet window. Warnings and errors still appear.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "general.quietHoursStart",
+          "label": "Quiet hours start (hour)",
+          "description": "Local hour the quiet window starts, 0-23. The window may run past midnight.",
+          "type": "slider",
+          "default": 22,
+          "min": 0,
+          "max": 23,
+          "step": 1
+        },
+        {
+          "key": "general.quietHoursEnd",
+          "label": "Quiet hours end (hour)",
+          "description": "Local hour the quiet window ends, 0-23. The same hour as the start means no quiet window.",
+          "type": "slider",
+          "default": 7,
+          "min": 0,
+          "max": 23,
+          "step": 1
+        },
+        {
+          "key": "general.soundEnabled",
+          "label": "Sound cues",
+          "description": "Play a short sound when a notification appears: success rises, errors fall. Off by default; quiet hours silence cues too.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "general.soundVolume",
+          "label": "Sound cue volume",
+          "description": "How loud sound cues are, 0-100. Even at 100 a cue stays subtle.",
+          "type": "slider",
+          "unit": "%",
+          "default": 50,
+          "min": 0,
+          "max": 100,
+          "step": 1
+        },
+        {
+          "key": "general.soundSuccess",
+          "label": "Success sound",
+          "description": "Sound cue when something succeeds, such as a save or an import.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "general.soundMessage",
+          "label": "Message sound",
+          "description": "Sound cue for plain information notifications.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "general.soundWarning",
+          "label": "Warning sound",
+          "description": "Sound cue for warning notifications.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "general.soundError",
+          "label": "Error sound",
+          "description": "Sound cue when something fails.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "general.osNotificationsEnabled",
+          "label": "OS notifications",
+          "description": "Show a system notification when something finishes or fails while Dockflow is in the background. Off by default; your browser or OS will ask for permission. Quiet hours silence these too, and every notification also stays in the bell history.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "general.osNotificationsOnlyWhenAway",
+          "label": "OS notifications only when away",
+          "description": "Only show system notifications while the Dockflow window is hidden or unfocused, so you never get a banner for a toast already in front of you.",
+          "type": "boolean",
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "layout",
+      "title": "Layout",
+      "description": "Shell layout: sidebar, secondary areas, pinned apps, omnibar and button placement. Profiles set these; your choices override.",
+      "fields": [
+        {
+          "key": "general.sidebarSection",
+          "label": "Sidebar section",
+          "description": "View shown in the sidebar lower section. Switch it from the section header dropdown in the sidebar.",
+          "type": "select",
+          "default": "files",
+          "options": [
+            {
+              "label": "Explorer",
+              "value": "files"
+            },
+            {
+              "label": "Source Control",
+              "value": "source-control"
+            },
+            {
+              "label": "Repository",
+              "value": "github"
+            },
+            {
+              "label": "Outline",
+              "value": "outline"
+            },
+            {
+              "label": "Search",
+              "value": "search"
+            },
+            {
+              "label": "Music",
+              "value": "music"
+            }
+          ]
+        },
+        {
+          "key": "general.explorerOpenEditors",
+          "label": "Explorer: Open Editors section",
+          "description": "Stack an Open Editors section (open files, dirty dots, close buttons) above the Explorer tree in the sidebar.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "general.explorerOutline",
+          "label": "Explorer: Outline section",
+          "description": "Stack an Outline section (symbols of the active file) below the Explorer tree in the sidebar.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "general.explorerTimeline",
+          "label": "Explorer: Timeline section",
+          "description": "Stack a Timeline section (git commits for the active file) below the Explorer tree in the sidebar.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "appearance.sidebarPosition",
+          "label": "Sidebar position",
+          "description": "Which edge the main sidebar sits on.",
+          "type": "select",
+          "default": "right",
+          "options": [
+            {
+              "label": "Left",
+              "value": "left"
+            },
+            {
+              "label": "Right",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "key": "appearance.sidebarCollapsed",
+          "label": "Collapse sidebar by default",
+          "description": "Start with the sidebar collapsed to its rail.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "appearance.sidebarWidth",
+          "label": "Sidebar width (px)",
+          "description": "Expanded sidebar width. Drag the sidebar edge to resize; double-click the edge to reset.",
+          "type": "slider",
+          "unit": "px",
+          "default": 256,
+          "min": 180,
+          "max": 480,
+          "step": 4
+        },
+        {
+          "key": "appearance.titlebarPlacement",
+          "label": "Titlebar placement",
+          "description": "Full width spans over the sidebar; next to sidebar insets it beside the sidebar.",
+          "type": "select",
+          "default": "inset",
+          "options": [
+            {
+              "label": "Full width",
+              "value": "full"
+            },
+            {
+              "label": "Next to sidebar",
+              "value": "inset"
+            }
+          ]
+        },
+        {
+          "key": "appearance.statusbarPlacement",
+          "label": "Status bar placement",
+          "description": "Full width spans under the sidebar; next to sidebar insets it beside the sidebar.",
+          "type": "select",
+          "default": "inset",
+          "options": [
+            {
+              "label": "Full width",
+              "value": "full"
+            },
+            {
+              "label": "Next to sidebar",
+              "value": "inset"
+            }
+          ]
+        },
+        {
+          "key": "general.secondaryPanelEnabled",
+          "label": "Secondary panel",
+          "description": "The secondary panel area exists: its toggle button, keybinding, palette and menu entries work. Off removes the feature completely (profiles can set this, e.g. macOS). Applies immediately.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "general.secondaryPanelLocation",
+          "label": "Secondary panel location",
+          "description": "Where the secondary panel area opens. Applies immediately, moving its tabs. If the secondary sidebar is on the same side, the sidebar flips to the opposite side (only one tab area fits per side). Toggle it with the secondary panel button or its keybinding.",
+          "type": "select",
+          "default": "bottom",
+          "options": [
+            {
+              "label": "Bottom",
+              "value": "bottom"
+            },
+            {
+              "label": "Right",
+              "value": "right"
+            },
+            {
+              "label": "Left",
+              "value": "left"
+            },
+            {
+              "label": "Top",
+              "value": "top"
+            }
+          ]
+        },
+        {
+          "key": "general.tilingLayout",
+          "label": "Tiling layout",
+          "description": "Desktop tiling layout applied to tiled windows (floating windows are peers and stay floating). Apply from the command palette: Tiling layout / Tile all panels / Cycle tiling layout.",
+          "type": "select",
+          "default": "grid",
+          "options": [
+            {
+              "label": "Columns",
+              "value": "columns"
+            },
+            {
+              "label": "Rows",
+              "value": "rows"
+            },
+            {
+              "label": "Grid",
+              "value": "grid"
+            },
+            {
+              "label": "Main + stack",
+              "value": "main-stack"
+            },
+            {
+              "label": "Spiral",
+              "value": "spiral"
+            },
+            {
+              "label": "Monocle",
+              "value": "monocle"
+            }
+          ]
+        },
+        {
+          "key": "general.windowGap",
+          "label": "Window gap",
+          "description": "Gap in pixels between tiled windows and snapped floating windows. 0 keeps the shell spacing token as the only separation.",
+          "type": "number",
+          "unit": "px",
+          "default": 0,
+          "min": 0,
+          "max": 64,
+          "step": 1
+        },
+        {
+          "key": "general.mainStackRatio",
+          "label": "Main window ratio",
+          "description": "Share of the width the main window takes in the Main + stack tiling layout, in percent.",
+          "type": "number",
+          "unit": "%",
+          "default": 55,
+          "min": 20,
+          "max": 80,
+          "step": 1
+        },
+        {
+          "key": "general.windowSnapEnabled",
+          "label": "Snap floating windows to edges",
+          "description": "Dragging a floating window to a screen edge or corner previews and snaps to a half, quarter or full screen. Keyboard snap commands work either way.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "general.secondaryPanelToggleLocation",
+          "label": "Secondary panel toggle location",
+          "description": "Where the secondary panel toggle button lives. Applies immediately. Seeds the shell layout; once you edit the shell layout (View → Edit shell layout) the layout wins and the button can be placed in any region.",
+          "type": "select",
+          "default": "statusbar",
+          "options": [
+            {
+              "label": "Status bar",
+              "value": "statusbar"
+            },
+            {
+              "label": "Titlebar",
+              "value": "header"
+            },
+            {
+              "label": "Sidebar",
+              "value": "sidebar"
+            },
+            {
+              "label": "Hidden",
+              "value": "hidden"
+            }
+          ]
+        },
+        {
+          "key": "general.secondarySidebarEnabled",
+          "label": "Secondary sidebar",
+          "description": "The secondary sidebar tab area exists: its toggle button, keybinding, palette and menu entries work. Off removes the feature completely (profiles can set this, e.g. macOS). Applies immediately.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "general.secondarySidebarSide",
+          "label": "Secondary sidebar side",
+          "description": "Which side the secondary sidebar tab area opens on, independent of the main sidebar. Applies immediately, moving its tabs. If the secondary panel is on the same side, the panel flips to the opposite side (only one tab area fits per side). Toggle it with the secondary sidebar button or its keybinding.",
+          "type": "select",
+          "default": "left",
+          "options": [
+            {
+              "label": "Left",
+              "value": "left"
+            },
+            {
+              "label": "Right",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "key": "general.secondarySidebarWidth",
+          "label": "Secondary sidebar width",
+          "description": "Default width of the secondary sidebar in pixels. Applies immediately when it is open; drag its edge to resize freely afterwards.",
+          "type": "number",
+          "unit": "px",
+          "default": 280,
+          "min": 160,
+          "max": 640,
+          "step": 4
+        },
+        {
+          "key": "general.secondarySidebarToggleLocation",
+          "label": "Secondary sidebar toggle location",
+          "description": "Where the secondary sidebar toggle button lives. Applies immediately. Seeds the shell layout; once you edit the shell layout (View → Edit shell layout) the layout wins and the button can be placed in any region.",
+          "type": "select",
+          "default": "statusbar",
+          "options": [
+            {
+              "label": "Status bar",
+              "value": "statusbar"
+            },
+            {
+              "label": "Titlebar",
+              "value": "header"
+            },
+            {
+              "label": "Sidebar",
+              "value": "sidebar"
+            },
+            {
+              "label": "Hidden",
+              "value": "hidden"
+            }
+          ]
+        },
+        {
+          "key": "general.pinnedPlacement",
+          "label": "Pinned apps placement",
+          "description": "Where pinned apps live: in the sidebar, an activity bar (side/top/bottom; bottom is the Windows taskbar look), or a macOS-style floating dock. Layout themes set this (VS Code activity bar, macOS floating dock, Windows bottom activity bar, Dockflow sidebar); your choice overrides. Applies immediately.",
+          "type": "select",
+          "default": "sidebar",
+          "options": [
+            {
+              "label": "Sidebar",
+              "value": "sidebar"
+            },
+            {
+              "label": "Activity bar (side)",
+              "value": "activity-bar"
+            },
+            {
+              "label": "Activity bar (top)",
+              "value": "activity-bar-top"
+            },
+            {
+              "label": "Activity bar (bottom)",
+              "value": "activity-bar-bottom"
+            },
+            {
+              "label": "Hidden",
+              "value": "hidden"
+            },
+            {
+              "label": "Floating dock",
+              "value": "dock-floating"
+            }
+          ]
+        },
+        {
+          "key": "general.activityBarSide",
+          "label": "Activity bar side",
+          "description": "Which edge the activity bar sits on, independent of the main sidebar position.",
+          "type": "select",
+          "default": "left",
+          "options": [
+            {
+              "label": "Left",
+              "value": "left"
+            },
+            {
+              "label": "Right",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "key": "general.activityBarAlign",
+          "label": "Activity bar alignment",
+          "description": "Horizontal activity bar: pinned apps at the start, or centred (Windows taskbar-style, omnibar/start button stay at the leading edge).",
+          "type": "select",
+          "default": "start",
+          "options": [
+            {
+              "label": "Start",
+              "value": "start"
+            },
+            {
+              "label": "Centre",
+              "value": "center"
+            }
+          ]
+        },
+        {
+          "key": "general.activityBarStartButton",
+          "label": "Activity bar start button",
+          "description": "Show an app-grid button at the leading edge of a horizontal activity bar that opens the command palette (Windows Start-style).",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "general.activityBarLabels",
+          "label": "Activity bar labels",
+          "description": "App names next to icons in a horizontal activity bar, taskbar-style: never, always, or when-full (labels show while they fit and hide once the bar is full, Windows combine behaviour).",
+          "type": "select",
+          "default": "never",
+          "options": [
+            {
+              "label": "Never",
+              "value": "never"
+            },
+            {
+              "label": "Always",
+              "value": "always"
+            },
+            {
+              "label": "When taskbar is full",
+              "value": "when-full"
+            }
+          ]
+        },
+        {
+          "key": "general.pinnedDockPosition",
+          "label": "Dock position",
+          "description": "Which edge the floating dock sits on.",
+          "type": "select",
+          "default": "bottom",
+          "options": [
+            {
+              "label": "Bottom",
+              "value": "bottom"
+            },
+            {
+              "label": "Left",
+              "value": "left"
+            },
+            {
+              "label": "Right",
+              "value": "right"
+            },
+            {
+              "label": "Top",
+              "value": "top"
+            }
+          ]
+        },
+        {
+          "key": "general.pinnedDockAlign",
+          "label": "Dock alignment",
+          "description": "Where the floating dock sits along its edge: start, centre or end (macOS Dock / Windows taskbar alignment).",
+          "type": "select",
+          "default": "center",
+          "options": [
+            {
+              "label": "Start",
+              "value": "start"
+            },
+            {
+              "label": "Centre",
+              "value": "center"
+            },
+            {
+              "label": "End",
+              "value": "end"
+            }
+          ]
+        },
+        {
+          "key": "general.pinnedDockOffset",
+          "label": "Dock edge offset",
+          "description": "Distance in pixels from the window edge to the floating dock. The dock floats over the main area like the macOS Dock; it does not stack on top of the status bar height.",
+          "type": "number",
+          "unit": "px",
+          "default": 4,
+          "min": 0,
+          "max": 64,
+          "step": 1
+        },
+        {
+          "key": "general.pinnedDockSize",
+          "label": "Dock icon size",
+          "description": "Pinned app button size in the dock, in pixels (macOS Dock size slider range).",
+          "type": "number",
+          "unit": "px",
+          "default": 44,
+          "min": 16,
+          "max": 128,
+          "step": 2
+        },
+        {
+          "key": "general.pinnedDockMagnification",
+          "label": "Dock magnification",
+          "description": "Floating dock icons grow as the pointer approaches, macOS-style.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "general.pinnedDockAttention",
+          "label": "Dock attention animation",
+          "description": "Animation a floating-dock icon plays when its app is launched from the dock: none, a macOS-style bounce, or a pulse. Height and duration come from the Motion theme variables.",
+          "type": "select",
+          "default": "none",
+          "options": [
+            {
+              "label": "None",
+              "value": "none"
+            },
+            {
+              "label": "Bounce",
+              "value": "bounce"
+            },
+            {
+              "label": "Pulse",
+              "value": "pulse"
+            }
+          ]
+        },
+        {
+          "key": "general.pinnedDockMinimizeIntoIcon",
+          "label": "Minimise into dock icon",
+          "description": "When a window minimises, animate it into its button on the dock, taskbar, activity bar or pinned list. Off animates in place; panels without a pinned button always animate in place.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "general.pinnedDockMagnificationScale",
+          "label": "Dock magnification scale",
+          "description": "How large the icon under the pointer grows, as a multiple of the dock icon size (macOS magnification slider).",
+          "type": "number",
+          "unit": "×",
+          "default": 1.55,
+          "min": 1,
+          "max": 2.5,
+          "step": 0.05
+        },
+        {
+          "key": "general.pinnedDockMagnificationFalloff",
+          "label": "Dock magnification falloff",
+          "description": "How far magnification spreads from the pointer, as a multiple of the dock icon size. Larger values lift more neighbours.",
+          "type": "number",
+          "default": 2.2,
+          "min": 0.5,
+          "max": 6,
+          "step": 0.1
+        },
+        {
+          "key": "general.pinnedDockAutoHide",
+          "label": "Dock auto-hide",
+          "description": "Slide the floating dock off its edge until the pointer reaches that edge or it gains keyboard focus (macOS / Windows auto-hide).",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "general.pinnedDockAutoHideRevealDelay",
+          "label": "Dock auto-hide reveal delay",
+          "description": "Milliseconds the pointer must rest on the dock edge before an auto-hidden dock slides in. 0 reveals immediately; keyboard focus always reveals immediately.",
+          "type": "number",
+          "default": 0,
+          "min": 0,
+          "max": 2000,
+          "step": 50
+        },
+        {
+          "key": "general.pinnedDockAutoHideHideDelay",
+          "label": "Dock auto-hide hide delay",
+          "description": "Milliseconds after the pointer leaves before an auto-hidden dock slides away. 0 hides immediately.",
+          "type": "number",
+          "default": 0,
+          "min": 0,
+          "max": 2000,
+          "step": 50
+        },
+        {
+          "key": "general.railOverflow",
+          "label": "Rail overflow",
+          "description": "What pinned rails (activity bar, taskbar, floating dock) do when pinned apps exceed the available length: scroll keeps icon size and scrolls, shrink compresses buttons to fit.",
+          "type": "select",
+          "default": "scroll",
+          "options": [
+            {
+              "label": "Scroll",
+              "value": "scroll"
+            },
+            {
+              "label": "Shrink to fit",
+              "value": "shrink"
+            }
+          ]
+        },
+        {
+          "key": "general.pinnedDockShowLabels",
+          "label": "Dock labels",
+          "description": "Show app names next to dock icons instead of icons only (Windows taskbar-style).",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "general.pinnedDockRunningIndicator",
+          "label": "Dock running indicator",
+          "description": "Show a dot under dock icons whose panel is open (macOS show-indicators).",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "general.pinnedDockShowRecents",
+          "label": "Dock recents section",
+          "description": "Show recently used open apps that are not pinned, after the pinned apps on the floating dock and horizontal activity bar (macOS Dock recents).",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "general.pinnedDockRecentsCount",
+          "label": "Dock recents count",
+          "description": "How many recent/open apps the dock recents section shows at most.",
+          "type": "number",
+          "default": 3,
+          "min": 0,
+          "max": 10,
+          "step": 1
+        },
+        {
+          "key": "general.pinnedDockSeparator",
+          "label": "Dock separator placement",
+          "description": "Where dock separators render: before the Settings button, before the recents section, both, or none. A separator only renders where its section renders.",
+          "type": "select",
+          "default": "before-settings",
+          "options": [
+            {
+              "label": "Before Settings",
+              "value": "before-settings"
+            },
+            {
+              "label": "Before recents",
+              "value": "before-recents"
+            },
+            {
+              "label": "Both",
+              "value": "both"
+            },
+            {
+              "label": "None",
+              "value": "none"
+            }
+          ]
+        },
+        {
+          "key": "general.pinnedDockShowSettings",
+          "label": "Dock settings button",
+          "description": "Show the separator and Settings button at the end of the floating dock.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "general.pinnedHoverPreview",
+          "label": "Pinned hover preview",
+          "description": "Hovering a pinned app on the dock, activity bar or sidebar list: plain title tooltip, a preview card (icon, title, open/active state, badge), a jump list (Open/Focus, Close panel, Pin/Unpin), or both (Windows taskbar thumbnail + jump list).",
+          "type": "select",
+          "default": "off",
+          "options": [
+            {
+              "label": "Off (title tooltip)",
+              "value": "off"
+            },
+            {
+              "label": "Preview card",
+              "value": "preview"
+            },
+            {
+              "label": "Jump list",
+              "value": "jump-list"
+            },
+            {
+              "label": "Preview + jump list",
+              "value": "both"
+            }
+          ]
+        },
+        {
+          "key": "general.pinnedHoverDelay",
+          "label": "Pinned hover delay",
+          "description": "How long the pointer rests on a pinned app before its preview card opens, in milliseconds.",
+          "type": "number",
+          "unit": "ms",
+          "default": 600,
+          "min": 0,
+          "max": 3000,
+          "step": 50
+        },
+        {
+          "key": "general.omnibarLocation",
+          "label": "Omnibar location",
+          "description": "Where the omnibar lives. Activity bar puts it in the pinned-apps surface (search field in a horizontal bar, search button in a vertical one, field above the sidebar pinned list). Applies immediately. Seeds the shell layout; once you edit the shell layout (View → Edit shell layout) the layout wins.",
+          "type": "select",
+          "default": "statusbar",
+          "options": [
+            {
+              "label": "Titlebar",
+              "value": "header"
+            },
+            {
+              "label": "Status bar",
+              "value": "statusbar"
+            },
+            {
+              "label": "Activity bar",
+              "value": "activity-bar"
+            },
+            {
+              "label": "Floating (draggable)",
+              "value": "floating"
+            },
+            {
+              "label": "Hidden",
+              "value": "hidden"
+            }
+          ]
+        },
+        {
+          "key": "general.locationSwitcherIconPosition",
+          "label": "Location selector icon position",
+          "description": "Where the location selector shows the icon of the actual selection (current panel, file or workspace): right of its label, or left beside the pin. Applies immediately.",
+          "type": "select",
+          "default": "right",
+          "options": [
+            {
+              "label": "Right of the label",
+              "value": "right"
+            },
+            {
+              "label": "Left of the label",
+              "value": "left"
+            }
+          ]
+        },
+        {
+          "key": "general.toolbarLabels",
+          "label": "Global toolbar labels",
+          "description": "The global toolbar in the titlebar shows the focused target's actions, then the active tab's tools. Icons only, or icons with text labels. Move or remove the toolbar itself in shell layout edit mode.",
+          "type": "select",
+          "default": "icons",
+          "options": [
+            {
+              "label": "Icons only",
+              "value": "icons"
+            },
+            {
+              "label": "Icons and labels",
+              "value": "icons-labels"
+            }
+          ]
+        },
+        {
+          "key": "general.appVersionFormat",
+          "label": "App version display",
+          "description": "Format of the app-version shell element (Dockflow title bar and VS Code status bar by default; move or remove it in shell layout edit mode). The version itself always shows in Settings.",
+          "type": "select",
+          "default": "name-version",
+          "options": [
+            {
+              "label": "Dockflow 0.1.0",
+              "value": "name-version"
+            },
+            {
+              "label": "v0.1.0",
+              "value": "version"
+            },
+            {
+              "label": "0.1.0",
+              "value": "plain"
+            },
+            {
+              "label": "Hidden",
+              "value": "hidden"
+            }
+          ]
+        },
+        {
+          "key": "general.panelToolbar",
+          "label": "Panel toolbars",
+          "description": "Auto: panels render their own toolbar (menus + tools) whenever the global toolbar is not visible — titlebar hidden or the toolbar element not placed. Always: every panel shows its toolbar. Never: tools only in the global toolbar, menus and palette.",
+          "type": "select",
+          "default": "auto",
+          "options": [
+            {
+              "label": "Auto (fallback)",
+              "value": "auto"
+            },
+            {
+              "label": "Always",
+              "value": "always"
+            },
+            {
+              "label": "Never",
+              "value": "never"
+            }
+          ]
+        },
+        {
+          "key": "general.centeredLayout",
+          "label": "Centred editor layout",
+          "description": "Centre the main area at a maximum width with margins on both sides. Zen mode can apply this on its own (general.zenCenterLayout).",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "general.centeredLayoutWidth",
+          "label": "Centred layout width (px)",
+          "description": "Maximum width of the main area in centred layout and in Zen mode.",
+          "type": "slider",
+          "unit": "px",
+          "default": 900,
+          "min": 480,
+          "max": 1600,
+          "step": 20
+        },
+        {
+          "key": "general.zenCenterLayout",
+          "label": "Zen mode: centre layout",
+          "description": "Entering Zen mode also centres the main area at the centred layout width.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "general.zenHideLineNumbers",
+          "label": "Zen mode: hide line numbers",
+          "description": "Hide editor line numbers while Zen mode is active.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "general.zenFullScreen",
+          "label": "Zen mode: full screen",
+          "description": "Entering Zen mode also requests browser full screen; leaving Zen exits it.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "general.zenRestore",
+          "label": "Zen mode: restore on reload",
+          "description": "Re-enter Zen mode on reload if it was active when the window closed.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "general.zenSilentNotifications",
+          "label": "Zen mode: silent notifications",
+          "description": "Hide toast notifications while Zen mode is active.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "general.settingsButtonLocation",
+          "label": "Settings button location",
+          "description": "Where the button that opens Settings lives. Applies immediately. Seeds the shell layout; once you edit the shell layout the layout wins.",
+          "type": "select",
+          "default": "account",
+          "options": [
+            {
+              "label": "Account menu",
+              "value": "account"
+            },
+            {
+              "label": "Titlebar",
+              "value": "header"
+            },
+            {
+              "label": "Status bar",
+              "value": "statusbar"
+            },
+            {
+              "label": "Hidden",
+              "value": "hidden"
+            }
+          ]
+        },
+        {
+          "key": "general.languageMenuLocation",
+          "label": "Language menu location",
+          "description": "Where the language menu lives. Applies immediately. Seeds the shell layout; once you edit the shell layout the layout wins.",
+          "type": "select",
+          "default": "account",
+          "options": [
+            {
+              "label": "Account menu",
+              "value": "account"
+            },
+            {
+              "label": "Titlebar",
+              "value": "header"
+            },
+            {
+              "label": "Status bar",
+              "value": "statusbar"
+            },
+            {
+              "label": "Hidden",
+              "value": "hidden"
+            }
+          ]
+        },
+        {
+          "key": "workbench.treeIndent",
+          "label": "Tree indent (px)",
+          "description": "Indentation per level in Explorer and other trees, in pixels.",
+          "type": "number",
+          "unit": "px",
+          "default": 14,
+          "min": 4,
+          "max": 40,
+          "step": 1
+        },
+        {
+          "key": "workbench.treeRenderIndentGuides",
+          "label": "Tree indent guides",
+          "description": "Show vertical indent guide lines in trees.",
+          "type": "select",
+          "default": "none",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "always",
+              "label": "Always"
+            },
+            {
+              "value": "onHover",
+              "label": "On hover"
+            }
+          ]
+        },
+        {
+          "key": "workbench.fontAliasing",
+          "label": "Font aliasing",
+          "description": "Font smoothing for the workbench UI.",
+          "type": "select",
+          "default": "default",
+          "options": [
+            {
+              "value": "default",
+              "label": "Default"
+            },
+            {
+              "value": "antialiased",
+              "label": "Antialiased"
+            },
+            {
+              "value": "none",
+              "label": "None"
+            }
+          ]
+        },
+        {
+          "key": "workbench.editorLabelFormat",
+          "label": "Editor tab label format",
+          "description": "How much of a file path editor tabs show.",
+          "type": "select",
+          "default": "short",
+          "options": [
+            {
+              "value": "short",
+              "label": "File name"
+            },
+            {
+              "value": "medium",
+              "label": "Folder / file name"
+            },
+            {
+              "value": "long",
+              "label": "Full path"
+            }
+          ]
+        },
+        {
+          "key": "window.title",
+          "label": "Window title",
+          "description": "Browser tab title template. ${activeEditorShort}, ${rootName} and ${appName} are substituted; empty uses the default.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "window.autoDetectColorScheme",
+          "label": "Auto-detect colour scheme",
+          "description": "Follow the operating system light/dark preference, overriding the Theme setting.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "window.menuBarVisibility",
+          "label": "Menu bar visibility",
+          "description": "How the placed menu bar element shows: classic row of menus, one compact menu, toggle with the Alt key, or hidden.",
+          "type": "select",
+          "default": "classic",
+          "options": [
+            {
+              "value": "classic",
+              "label": "Classic"
+            },
+            {
+              "value": "compact",
+              "label": "Compact"
+            },
+            {
+              "value": "toggle",
+              "label": "Toggle (Alt)"
+            },
+            {
+              "value": "hidden",
+              "label": "Hidden"
+            }
+          ]
+        },
+        {
+          "key": "window.commandCenter",
+          "label": "Command centre",
+          "description": "Show the command centre search box where the shell layout places it.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "workbench.statusBarVisible",
+          "label": "Status bar visible",
+          "description": "Show the status bar. Shell layout edit mode still shows it for editing.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "workbench.treeExpandMode",
+          "label": "Tree expand mode",
+          "description": "Expand Explorer folders on single click, or only on double click (the twistie always expands).",
+          "type": "select",
+          "default": "singleClick",
+          "options": [
+            {
+              "value": "singleClick",
+              "label": "Single click"
+            },
+            {
+              "value": "doubleClick",
+              "label": "Double click"
+            }
+          ]
+        },
+        {
+          "key": "workbench.listHorizontalScrolling",
+          "label": "List horizontal scrolling",
+          "description": "Scroll Explorer lists horizontally with full names instead of truncating them.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "workbench.activityBarCompact",
+          "label": "Activity bar compact",
+          "description": "Shrink the activity bar width, buttons and icons to three quarters of their themed size.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "workbench.listKeyboardNavigation",
+          "label": "List keyboard navigation",
+          "description": "Explorer type-ahead: jump to the first matching name, jump and mark it, or filter by the typed text.",
+          "type": "select",
+          "default": "highlight",
+          "options": [
+            {
+              "value": "simple",
+              "label": "Simple (jump)"
+            },
+            {
+              "value": "highlight",
+              "label": "Highlight (jump and mark)"
+            },
+            {
+              "value": "filter",
+              "label": "Filter"
+            }
+          ]
+        },
+        {
+          "key": "workbench.secondarySideBarDefaultVisibility",
+          "label": "Secondary sidebar default visibility",
+          "description": "Whether the secondary sidebar starts shown. Changing this shows or hides it now; a restored layout wins on load.",
+          "type": "select",
+          "default": "hidden",
+          "options": [
+            {
+              "value": "hidden",
+              "label": "Hidden"
+            },
+            {
+              "value": "visible",
+              "label": "Visible"
+            }
+          ]
+        },
+        {
+          "key": "workbench.viewAlwaysShowHeaderActions",
+          "label": "Always show view header actions",
+          "description": "Keep hover-revealed view actions (close, row actions) visible at all times.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "chat.commandCenterEnabled",
+          "label": "Chat in command centre",
+          "description": "Show the chat button beside the command centre search box.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "workbench.panelAlignment",
+          "label": "Panel alignment",
+          "description": "Horizontal extent of the secondary panel at the bottom or top: justify spans the full width, center/left/right inset it to three quarters aligned accordingly.",
+          "type": "select",
+          "default": "justify",
+          "options": [
+            {
+              "value": "justify",
+              "label": "Justify (full width)"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            },
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            }
+          ]
+        },
+        {
+          "key": "workbench.preferredDarkColorTheme",
+          "label": "Preferred dark colour theme",
+          "description": "Profile id (for example vscode, dockflow, macos) activated when auto-detect colour scheme resolves dark. Empty keeps the active profile.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "workbench.preferredLightColorTheme",
+          "label": "Preferred light colour theme",
+          "description": "Profile id (for example vscode, dockflow, macos) activated when auto-detect colour scheme resolves light. Empty keeps the active profile.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "window.customTitleBarVisibility",
+          "label": "Custom title bar visibility",
+          "description": "Show the title bar always, never, or only when not fullscreen. Shell layout edit mode always shows it.",
+          "type": "select",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Auto"
+            },
+            {
+              "value": "never",
+              "label": "Never"
+            },
+            {
+              "value": "windowed",
+              "label": "Windowed only"
+            }
+          ]
+        },
+        {
+          "key": "window.titleBarStyle",
+          "label": "Title bar style",
+          "description": "Custom title bar, or native (no custom bar; the window frame owns it). Shell layout edit mode always shows the custom bar.",
+          "type": "select",
+          "default": "custom",
+          "options": [
+            {
+              "value": "custom",
+              "label": "Custom"
+            },
+            {
+              "value": "native",
+              "label": "Native"
+            }
+          ]
+        },
+        {
+          "key": "workbench.editorShowTabs",
+          "label": "Editor tabs",
+          "description": "Show all tabs, only the active tab (pinned tabs stay), or no tab strip.",
+          "type": "select",
+          "default": "multiple",
+          "options": [
+            {
+              "value": "multiple",
+              "label": "Multiple"
+            },
+            {
+              "value": "single",
+              "label": "Single (active only)"
+            },
+            {
+              "value": "none",
+              "label": "None"
+            }
+          ]
+        },
+        {
+          "key": "workbench.editorActionsLocation",
+          "label": "Editor actions location",
+          "description": "Where panel actions live: default (global toolbar with per-panel fallback), title bar only, or hidden.",
+          "type": "select",
+          "default": "default",
+          "options": [
+            {
+              "value": "default",
+              "label": "Default"
+            },
+            {
+              "value": "titleBar",
+              "label": "Title bar"
+            },
+            {
+              "value": "hidden",
+              "label": "Hidden"
+            }
+          ]
+        },
+        {
+          "key": "workbench.productIconTheme",
+          "label": "Product icon theme",
+          "description": "Product (UI) icon pack. Default follows the appearance UI icon pack; animated/static override it.",
+          "type": "select",
+          "default": "default",
+          "options": [
+            {
+              "value": "default",
+              "label": "Default (follow UI icon pack)"
+            },
+            {
+              "value": "animated",
+              "label": "Animated"
+            },
+            {
+              "value": "static",
+              "label": "Static"
+            }
+          ]
+        },
+        {
+          "key": "workbench.walkthroughsOpenOnInstall",
+          "label": "Walkthroughs on first run",
+          "description": "Show the onboarding profile picker and setup checklist in a fresh empty workspace.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "general.windowFocusMode",
+          "label": "Window focus mode",
+          "description": "Click to focus, focus follows mouse (hovering a window focuses it, empty desktop keeps focus), or strict (hovering empty desktop clears focus). Hover-focused floating windows autoraise after the delay below.",
+          "type": "select",
+          "default": "click",
+          "options": [
+            {
+              "value": "click",
+              "label": "Click to focus"
+            },
+            {
+              "value": "sloppy",
+              "label": "Focus follows mouse"
+            },
+            {
+              "value": "strict",
+              "label": "Strict focus follows mouse"
+            }
+          ]
+        },
+        {
+          "key": "general.windowAutoRaiseDelayMs",
+          "label": "Autoraise delay (ms)",
+          "description": "How long a hover-focused floating window waits before raising above its peers. 0 raises immediately.",
+          "type": "number",
+          "default": 250,
+          "min": 0,
+          "max": 2000,
+          "step": 50
+        },
+        {
+          "key": "workbench.editor.showTabs",
+          "label": "Editor tabs",
+          "description": "Show all editor tabs, only the active tab of each group, or no tab bars.",
+          "type": "select",
+          "default": "multiple",
+          "options": [
+            {
+              "value": "multiple",
+              "label": "Multiple"
+            },
+            {
+              "value": "single",
+              "label": "Single (active only)"
+            },
+            {
+              "value": "none",
+              "label": "None"
+            }
+          ]
+        },
+        {
+          "key": "workbench.panel.alignment",
+          "label": "Panel alignment",
+          "description": "Alignment of the bottom panel tab strip: left, centre, right, or justify (stretch evenly).",
+          "type": "select",
+          "default": "justify",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Centre"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            },
+            {
+              "value": "justify",
+              "label": "Justify"
+            }
+          ]
+        },
+        {
+          "key": "workbench.editor.editorActionsLocation",
+          "label": "Editor actions location",
+          "description": "Where editor group actions live: in the tab bar (default), title bar only, or hidden.",
+          "type": "select",
+          "default": "default",
+          "options": [
+            {
+              "value": "default",
+              "label": "Tab bar"
+            },
+            {
+              "value": "titleBar",
+              "label": "Title bar"
+            },
+            {
+              "value": "hidden",
+              "label": "Hidden"
+            }
+          ]
+        },
+        {
+          "key": "workbench.welcomePage.walkthroughs.openOnInstall",
+          "label": "Welcome walkthroughs on install",
+          "description": "Show the first-run welcome extras (profile picker and setup checklist) on the empty workspace.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "telemetry.telemetryLevel",
+          "label": "Telemetry level",
+          "description": "How much usage telemetry may be sent: off, error, crash, or all. Dockflow sends no telemetry at any level yet; the level is the contract a future sender reads.",
+          "type": "select",
+          "default": "off",
+          "options": [
+            {
+              "value": "off",
+              "label": "Off"
+            },
+            {
+              "value": "error",
+              "label": "Error"
+            },
+            {
+              "value": "crash",
+              "label": "Crash"
+            },
+            {
+              "value": "all",
+              "label": "All"
+            }
+          ]
+        },
+        {
+          "key": "update.channel",
+          "label": "Update channel",
+          "description": "Release channel for app updates: none, stable, or insider.",
+          "type": "select",
+          "default": "stable",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "stable",
+              "label": "Stable"
+            },
+            {
+              "value": "insider",
+              "label": "Insider"
+            }
+          ]
+        },
+        {
+          "key": "extensions.autoUpdate",
+          "label": "Extensions auto update",
+          "description": "Automatically update extensions: all, only enabled extensions, or never.",
+          "type": "select",
+          "default": "true",
+          "options": [
+            {
+              "value": "true",
+              "label": "All extensions"
+            },
+            {
+              "value": "onlyEnabledExtensions",
+              "label": "Only enabled extensions"
+            },
+            {
+              "value": "false",
+              "label": "Never"
+            }
+          ]
+        },
+        {
+          "key": "extensions.ignoreRecommendations",
+          "label": "Ignore extension recommendations",
+          "description": "Do not show recommended-extension notifications.",
+          "type": "boolean",
+          "default": false
+        }
+      ]
+    },
+    {
+      "id": "appearance",
+      "title": "Appearance",
+      "description": "Theme, density, tabs, icons and motion of the shell.",
+      "fields": [
+        {
+          "key": "appearance.theme",
+          "label": "Theme",
+          "description": "Colour mode for the whole shell. System follows your OS.",
+          "type": "select",
+          "default": "dark",
+          "options": [
+            {
+              "label": "Dark",
+              "value": "dark"
+            },
+            {
+              "label": "Light",
+              "value": "light"
+            },
+            {
+              "label": "System",
+              "value": "system"
+            }
+          ]
+        },
+        {
+          "key": "appearance.accentColor",
+          "label": "Accent colour",
+          "description": "Primary accent used for highlights.",
+          "type": "color",
+          "default": "#7c6cf0"
+        },
+        {
+          "key": "appearance.accentPreset",
+          "label": "Colour-blind-safe accent",
+          "description": "Okabe-Ito palette presets that stay distinguishable with colour-vision deficiency. A preset wins over the custom accent colour; choose Custom to use it.",
+          "type": "select",
+          "default": "custom",
+          "options": [
+            {
+              "label": "Custom colour",
+              "value": "custom"
+            },
+            {
+              "label": "Okabe-Ito blue",
+              "value": "okabe-blue"
+            },
+            {
+              "label": "Okabe-Ito sky blue",
+              "value": "okabe-sky"
+            },
+            {
+              "label": "Okabe-Ito bluish green",
+              "value": "okabe-green"
+            },
+            {
+              "label": "Okabe-Ito orange",
+              "value": "okabe-orange"
+            },
+            {
+              "label": "Okabe-Ito vermillion",
+              "value": "okabe-vermillion"
+            },
+            {
+              "label": "Okabe-Ito reddish purple",
+              "value": "okabe-purple"
+            }
+          ]
+        },
+        {
+          "key": "appearance.density",
+          "label": "Density",
+          "description": "Preset bundle over the registered --density-* theme variables (control/row heights, padding, gaps). Explicit theme-variable values win over the preset, so a profile can express a custom density.",
+          "type": "select",
+          "default": "comfortable",
+          "options": [
+            {
+              "label": "Compact",
+              "value": "compact"
+            },
+            {
+              "label": "Comfortable",
+              "value": "comfortable"
+            },
+            {
+              "label": "Spacious",
+              "value": "spacious"
+            }
+          ]
+        },
+        {
+          "key": "appearance.densityChrome",
+          "label": "Chrome density",
+          "description": "Density for the shell chrome only (bars, tabs, menus, sidebar). Inherit follows the global Density; an explicit choice overrides just this surface class.",
+          "type": "select",
+          "default": "inherit",
+          "options": [
+            {
+              "label": "Inherit",
+              "value": "inherit"
+            },
+            {
+              "label": "Compact",
+              "value": "compact"
+            },
+            {
+              "label": "Comfortable",
+              "value": "comfortable"
+            },
+            {
+              "label": "Spacious",
+              "value": "spacious"
+            }
+          ]
+        },
+        {
+          "key": "appearance.densityLists",
+          "label": "Lists density",
+          "description": "Density for lists and tables only (row heights, list/table padding). Inherit follows the global Density.",
+          "type": "select",
+          "default": "inherit",
+          "options": [
+            {
+              "label": "Inherit",
+              "value": "inherit"
+            },
+            {
+              "label": "Compact",
+              "value": "compact"
+            },
+            {
+              "label": "Comfortable",
+              "value": "comfortable"
+            },
+            {
+              "label": "Spacious",
+              "value": "spacious"
+            }
+          ]
+        },
+        {
+          "key": "appearance.densityForms",
+          "label": "Forms density",
+          "description": "Density for form controls only (control heights, padding, gaps, checkboxes). Inherit follows the global Density.",
+          "type": "select",
+          "default": "inherit",
+          "options": [
+            {
+              "label": "Inherit",
+              "value": "inherit"
+            },
+            {
+              "label": "Compact",
+              "value": "compact"
+            },
+            {
+              "label": "Comfortable",
+              "value": "comfortable"
+            },
+            {
+              "label": "Spacious",
+              "value": "spacious"
+            }
+          ]
+        },
+        {
+          "key": "appearance.densityChat",
+          "label": "Chat density",
+          "description": "Density for chat surfaces only (conversation row height, message bubble padding). Inherit follows the global Density.",
+          "type": "select",
+          "default": "inherit",
+          "options": [
+            {
+              "label": "Inherit",
+              "value": "inherit"
+            },
+            {
+              "label": "Compact",
+              "value": "compact"
+            },
+            {
+              "label": "Comfortable",
+              "value": "comfortable"
+            },
+            {
+              "label": "Spacious",
+              "value": "spacious"
+            }
+          ]
+        },
+        {
+          "key": "appearance.densitySidebar",
+          "label": "Sidebar density",
+          "description": "Density for the sidebar region only (rows, controls, padding inside it). Inherit follows the global and per-surface Density; an explicit choice wins inside the sidebar.",
+          "type": "select",
+          "default": "inherit",
+          "options": [
+            {
+              "label": "Inherit",
+              "value": "inherit"
+            },
+            {
+              "label": "Compact",
+              "value": "compact"
+            },
+            {
+              "label": "Comfortable",
+              "value": "comfortable"
+            },
+            {
+              "label": "Spacious",
+              "value": "spacious"
+            }
+          ]
+        },
+        {
+          "key": "appearance.densityTitlebar",
+          "label": "Titlebar density",
+          "description": "Density for the titlebar region only (controls and padding inside it; bar height stays global). Inherit follows the global and per-surface Density.",
+          "type": "select",
+          "default": "inherit",
+          "options": [
+            {
+              "label": "Inherit",
+              "value": "inherit"
+            },
+            {
+              "label": "Compact",
+              "value": "compact"
+            },
+            {
+              "label": "Comfortable",
+              "value": "comfortable"
+            },
+            {
+              "label": "Spacious",
+              "value": "spacious"
+            }
+          ]
+        },
+        {
+          "key": "appearance.densityStatusbar",
+          "label": "Status bar density",
+          "description": "Density for the status bar region only (controls and padding inside it; bar height stays global). Inherit follows the global and per-surface Density.",
+          "type": "select",
+          "default": "inherit",
+          "options": [
+            {
+              "label": "Inherit",
+              "value": "inherit"
+            },
+            {
+              "label": "Compact",
+              "value": "compact"
+            },
+            {
+              "label": "Comfortable",
+              "value": "comfortable"
+            },
+            {
+              "label": "Spacious",
+              "value": "spacious"
+            }
+          ]
+        },
+        {
+          "key": "appearance.densityMain",
+          "label": "Main area density",
+          "description": "Density for the main content area only (panel rows, controls, padding, tabs). Inherit follows the global and per-surface Density; an explicit choice wins inside the main area.",
+          "type": "select",
+          "default": "inherit",
+          "options": [
+            {
+              "label": "Inherit",
+              "value": "inherit"
+            },
+            {
+              "label": "Compact",
+              "value": "compact"
+            },
+            {
+              "label": "Comfortable",
+              "value": "comfortable"
+            },
+            {
+              "label": "Spacious",
+              "value": "spacious"
+            }
+          ]
+        },
+        {
+          "key": "appearance.touchMode",
+          "label": "Touch mode",
+          "description": "Larger touch targets (44px minimum, the --min-target-size theme variable) and wider shell spacing (the --touch-spacing-multiplier theme variable). Applies immediately.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "appearance.fontSize",
+          "label": "UI font size",
+          "description": "Base interface font size in pixels.",
+          "type": "slider",
+          "unit": "px",
+          "default": 14,
+          "min": 11,
+          "max": 20,
+          "step": 1
+        },
+        {
+          "key": "appearance.fontSizeFloor",
+          "label": "Minimum UI font size",
+          "description": "Floor for the UI font size in pixels, independent of UI zoom. The effective size is the larger of the two, so profiles cannot shrink text below this.",
+          "type": "slider",
+          "unit": "px",
+          "default": 11,
+          "min": 11,
+          "max": 20,
+          "step": 1
+        },
+        {
+          "key": "appearance.uiScale",
+          "label": "UI zoom",
+          "description": "Whole-interface scale in percent, independent of browser zoom. Applies immediately; also on the zoom shortcuts in Settings → Keybindings.",
+          "type": "slider",
+          "unit": "%",
+          "default": 100,
+          "min": 50,
+          "max": 200,
+          "step": 5
+        },
+        {
+          "key": "appearance.tabDisplay",
+          "label": "Tab display",
+          "description": "How Dockview panel tabs are labelled. Applies immediately.",
+          "type": "select",
+          "default": "icon-text",
+          "options": [
+            {
+              "label": "Icon + text",
+              "value": "icon-text"
+            },
+            {
+              "label": "Icon only",
+              "value": "icon"
+            },
+            {
+              "label": "Text only",
+              "value": "text"
+            }
+          ]
+        },
+        {
+          "key": "appearance.tabCloseVisibility",
+          "label": "Tab close button",
+          "description": "When panel tab close buttons show. The close slot always keeps its width, so tabs never resize; dirty tabs still show their dot. Applies immediately.",
+          "type": "select",
+          "default": "always",
+          "options": [
+            {
+              "label": "Always",
+              "value": "always"
+            },
+            {
+              "label": "On hover",
+              "value": "hover"
+            },
+            {
+              "label": "Never",
+              "value": "never"
+            }
+          ]
+        },
+        {
+          "key": "appearance.toastPosition",
+          "label": "Toast position",
+          "description": "Where toast notifications stack. Profiles ship their platform convention (macOS top right, Windows bottom right); width, radius and offset come from the Transient theme variables. Applies immediately.",
+          "type": "select",
+          "default": "bottom-right",
+          "options": [
+            {
+              "label": "Bottom right",
+              "value": "bottom-right"
+            },
+            {
+              "label": "Bottom left",
+              "value": "bottom-left"
+            },
+            {
+              "label": "Bottom centre",
+              "value": "bottom-centre"
+            },
+            {
+              "label": "Top right",
+              "value": "top-right"
+            },
+            {
+              "label": "Top left",
+              "value": "top-left"
+            },
+            {
+              "label": "Top centre",
+              "value": "top-centre"
+            }
+          ]
+        },
+        {
+          "key": "appearance.toastDuration",
+          "label": "Toast duration",
+          "description": "Seconds before a toast dismisses itself; hovering or focusing it pauses the timer. Applies to new toasts.",
+          "type": "slider",
+          "default": 6,
+          "min": 2,
+          "max": 30,
+          "step": 1
+        },
+        {
+          "key": "appearance.dropTargetStyle",
+          "label": "Drop target style",
+          "description": "How a drop target is marked while dragging panels, tabs and files: outline, fill, both, or a dashed outline. Colour, width and fill come from the States theme variables. Applies immediately.",
+          "type": "select",
+          "default": "outline-fill",
+          "options": [
+            {
+              "label": "Outline + fill",
+              "value": "outline-fill"
+            },
+            {
+              "label": "Outline",
+              "value": "outline"
+            },
+            {
+              "label": "Fill",
+              "value": "fill"
+            },
+            {
+              "label": "Dashed outline",
+              "value": "dashed"
+            }
+          ]
+        },
+        {
+          "key": "appearance.menuMotion",
+          "label": "Menu motion",
+          "description": "Entrance and exit animation for menus, popovers and selects. Scale and offset come from the Motion theme variables.",
+          "type": "select",
+          "default": "fade-zoom",
+          "options": [
+            {
+              "label": "Fade + zoom",
+              "value": "fade-zoom"
+            },
+            {
+              "label": "Fade",
+              "value": "fade"
+            },
+            {
+              "label": "Slide",
+              "value": "slide"
+            },
+            {
+              "label": "None",
+              "value": "none"
+            }
+          ]
+        },
+        {
+          "key": "appearance.dialogMotion",
+          "label": "Dialog motion",
+          "description": "Entrance and exit animation for dialogs and sheets. Scale and offset come from the Motion theme variables.",
+          "type": "select",
+          "default": "fade-zoom",
+          "options": [
+            {
+              "label": "Fade + zoom",
+              "value": "fade-zoom"
+            },
+            {
+              "label": "Fade",
+              "value": "fade"
+            },
+            {
+              "label": "Slide",
+              "value": "slide"
+            },
+            {
+              "label": "None",
+              "value": "none"
+            }
+          ]
+        },
+        {
+          "key": "appearance.toastMotion",
+          "label": "Toast motion",
+          "description": "Entrance and exit animation for toasts: slide in from the edge (stock), fade, zoom, or none.",
+          "type": "select",
+          "default": "slide",
+          "options": [
+            {
+              "label": "Slide",
+              "value": "slide"
+            },
+            {
+              "label": "Fade",
+              "value": "fade"
+            },
+            {
+              "label": "Fade + zoom",
+              "value": "fade-zoom"
+            },
+            {
+              "label": "None",
+              "value": "none"
+            }
+          ]
+        },
+        {
+          "key": "appearance.windowMinimizeEffect",
+          "label": "Window minimize effect",
+          "description": "Animation when a window minimises and restores: scale shrinks uniformly, genie squeezes into the dock icon macOS-style, none is instant. Duration, final scale and genie skew come from the Motion theme variables; reduced motion always wins.",
+          "type": "select",
+          "default": "scale",
+          "options": [
+            {
+              "label": "Scale",
+              "value": "scale"
+            },
+            {
+              "label": "Genie",
+              "value": "genie"
+            },
+            {
+              "label": "None",
+              "value": "none"
+            }
+          ]
+        },
+        {
+          "key": "appearance.tabStyle",
+          "label": "Tab style",
+          "description": "Shape of panel tabs only — how the active tab is marked is the highlight style below. Applies immediately.",
+          "type": "select",
+          "default": "pill",
+          "options": [
+            {
+              "label": "Pill",
+              "value": "pill"
+            },
+            {
+              "label": "Molded",
+              "value": "molded"
+            },
+            {
+              "label": "Filled",
+              "value": "filled"
+            },
+            {
+              "label": "Flat",
+              "value": "flat"
+            }
+          ]
+        },
+        {
+          "key": "appearance.highlightStyle",
+          "label": "Highlight style",
+          "description": "How the active/selected item is marked everywhere: sidebar, tabs, settings nav, menus, lists, file tree and the command palette. Colour and thickness come from the Highlight theme variables. Applies immediately.",
+          "type": "select",
+          "default": "fill",
+          "options": [
+            {
+              "label": "Fill",
+              "value": "fill"
+            },
+            {
+              "label": "Bottom line",
+              "value": "bottom-line"
+            },
+            {
+              "label": "Top line",
+              "value": "top-line"
+            },
+            {
+              "label": "Side line",
+              "value": "side-line"
+            },
+            {
+              "label": "Border",
+              "value": "border"
+            },
+            {
+              "label": "Dot",
+              "value": "dot"
+            },
+            {
+              "label": "Glow",
+              "value": "glow"
+            }
+          ]
+        },
+        {
+          "key": "appearance.tabPlusAlignment",
+          "label": "New tab button",
+          "description": "Where the + button sits in each tab bar: with the layout controls on the right, or immediately after the last tab. Applies immediately.",
+          "type": "select",
+          "default": "right",
+          "options": [
+            {
+              "label": "Right, with layout controls",
+              "value": "right"
+            },
+            {
+              "label": "After last tab",
+              "value": "after-tabs"
+            }
+          ]
+        },
+        {
+          "key": "appearance.mainCorners",
+          "label": "Main area corners",
+          "description": "Rounded uses the theme main-area radius; straight squares the corners. Applies immediately.",
+          "type": "select",
+          "default": "rounded",
+          "options": [
+            {
+              "label": "Rounded",
+              "value": "rounded"
+            },
+            {
+              "label": "Straight",
+              "value": "straight"
+            }
+          ]
+        },
+        {
+          "key": "appearance.floatingCorners",
+          "label": "Floating window corners",
+          "description": "Rounded uses the theme floating radius; straight squares floating windows. Applies immediately.",
+          "type": "select",
+          "default": "rounded",
+          "options": [
+            {
+              "label": "Rounded",
+              "value": "rounded"
+            },
+            {
+              "label": "Straight",
+              "value": "straight"
+            }
+          ]
+        },
+        {
+          "key": "appearance.windowControls",
+          "label": "Window controls",
+          "description": "Functional window controls in the titlebar: close panel, toggle sidebar, maximise/restore panel. macOS and Windows are parameter presets over one --window-control-* theme-variable set (button box, disc, glyph, order, hover/disabled); Custom uses the variable defaults so every value is yours. Place the Window controls element in shell layout edit mode.",
+          "type": "select",
+          "default": "custom",
+          "options": [
+            {
+              "label": "None",
+              "value": "none"
+            },
+            {
+              "label": "macOS traffic lights",
+              "value": "macos"
+            },
+            {
+              "label": "Windows buttons",
+              "value": "windows"
+            },
+            {
+              "label": "Custom (theme variables)",
+              "value": "custom"
+            }
+          ]
+        },
+        {
+          "key": "appearance.motion",
+          "label": "Motion",
+          "description": "Interface animation: follow your system reduced-motion setting, always full, reduced, or off. Durations/easings are --motion-* theme variables; reduced/off and OS reduced-motion always win over them. Applies immediately.",
+          "type": "select",
+          "default": "system",
+          "options": [
+            {
+              "label": "System",
+              "value": "system"
+            },
+            {
+              "label": "Full",
+              "value": "full"
+            },
+            {
+              "label": "Reduced",
+              "value": "reduced"
+            },
+            {
+              "label": "Off",
+              "value": "off"
+            }
+          ]
+        },
+        {
+          "key": "appearance.material",
+          "label": "Material",
+          "description": "Surface material preset for translucent chrome (dock, overlays, menus): flat, acrylic, mica, vibrancy or liquid glass. A preset is a bundle of --material-* theme variables; explicit theme-variable values win over the preset. Applies immediately.",
+          "type": "select",
+          "default": "liquid-glass",
+          "options": [
+            {
+              "label": "Flat",
+              "value": "flat"
+            },
+            {
+              "label": "Acrylic",
+              "value": "acrylic"
+            },
+            {
+              "label": "Mica",
+              "value": "mica"
+            },
+            {
+              "label": "Vibrancy",
+              "value": "vibrancy"
+            },
+            {
+              "label": "Liquid glass",
+              "value": "liquid-glass"
+            }
+          ]
+        },
+        {
+          "key": "appearance.reduceTransparency",
+          "label": "Reduce transparency",
+          "description": "Collapse translucent materials to opaque surfaces and remove backdrop blur. Your system reduced-transparency setting is also honoured. Applies immediately.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "appearance.increaseContrast",
+          "label": "Increase contrast",
+          "description": "Raise border and muted-text contrast. Your system increased-contrast setting is also honoured. Applies immediately.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "appearance.animateIcons",
+          "label": "Animate icons",
+          "description": "Animate icons on hover. Respects your system reduced-motion setting.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "appearance.tooltipsEnabled",
+          "label": "Tooltips",
+          "description": "Show custom tooltips on icon buttons and tabs.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "appearance.tooltipDelay",
+          "label": "Tooltip delay (ms)",
+          "description": "How long to hover before a tooltip appears.",
+          "type": "slider",
+          "unit": "ms",
+          "default": 400,
+          "min": 0,
+          "max": 1500,
+          "step": 50
+        },
+        {
+          "key": "general.omnibarBackdropStyle",
+          "label": "Omnibar backdrop style",
+          "description": "Backdrop behind the command palette when focused. None disables blur (default).",
+          "type": "select",
+          "default": "none",
+          "options": [
+            {
+              "label": "None (no blur)",
+              "value": "none"
+            },
+            {
+              "label": "Blur",
+              "value": "blur"
+            },
+            {
+              "label": "Frosted glass",
+              "value": "frosted"
+            },
+            {
+              "label": "Colour",
+              "value": "color"
+            }
+          ]
+        },
+        {
+          "key": "general.omnibarBackdropBlur",
+          "label": "Omnibar backdrop blur (px)",
+          "description": "Blur amount for the blur and frosted backdrop styles.",
+          "type": "slider",
+          "unit": "px",
+          "default": 12,
+          "min": 0,
+          "max": 40,
+          "step": 1
+        },
+        {
+          "key": "general.omnibarBackdropColor",
+          "label": "Omnibar backdrop colour",
+          "description": "Colour for the colour backdrop style (also tints frosted glass).",
+          "type": "color",
+          "default": "#000000"
+        },
+        {
+          "key": "general.omnibarBackdropOpacity",
+          "label": "Omnibar backdrop opacity (%)",
+          "description": "Opacity of the backdrop colour/tint.",
+          "type": "slider",
+          "unit": "%",
+          "default": 45,
+          "min": 0,
+          "max": 100,
+          "step": 1
+        },
+        {
+          "key": "appearance.uiIconPack",
+          "label": "UI icon pack",
+          "description": "Icon pack for panel/UI icons. Animated = lucide-animated, Static = lucide-react.",
+          "type": "select",
+          "default": "animated",
+          "options": [
+            {
+              "label": "Lucide animated",
+              "value": "animated"
+            },
+            {
+              "label": "Lucide static",
+              "value": "static"
+            }
+          ]
+        },
+        {
+          "key": "appearance.fileIconPack",
+          "label": "File icon pack",
+          "description": "Icon pack for file tree icons. Brand = Simple Icons logos, Generic = lucide file glyphs.",
+          "type": "select",
+          "default": "brand",
+          "options": [
+            {
+              "label": "Brand (Simple Icons)",
+              "value": "brand"
+            },
+            {
+              "label": "Generic (lucide)",
+              "value": "generic"
+            }
+          ]
+        },
+        {
+          "key": "appearance.uiIconColorMode",
+          "label": "UI icon colour",
+          "description": "Inherit text colour, monochrome, or tint all UI icons.",
+          "type": "select",
+          "default": "inherit",
+          "options": [
+            {
+              "label": "Inherit",
+              "value": "inherit"
+            },
+            {
+              "label": "Monochrome",
+              "value": "monochrome"
+            },
+            {
+              "label": "Tint",
+              "value": "tint"
+            }
+          ]
+        },
+        {
+          "key": "appearance.uiIconTint",
+          "label": "UI icon tint",
+          "description": "Tint colour used when UI icon colour is set to Tint.",
+          "type": "color",
+          "default": "#a3a3a3"
+        },
+        {
+          "key": "appearance.fileIconColorMode",
+          "label": "File icon colour",
+          "description": "Brand colours, monochrome, or tint all file icons.",
+          "type": "select",
+          "default": "brand",
+          "options": [
+            {
+              "label": "Brand colours",
+              "value": "brand"
+            },
+            {
+              "label": "Monochrome",
+              "value": "monochrome"
+            },
+            {
+              "label": "Tint",
+              "value": "tint"
+            }
+          ]
+        },
+        {
+          "key": "appearance.fileIconTint",
+          "label": "File icon tint",
+          "description": "Tint colour used when file icon colour is set to Tint.",
+          "type": "color",
+          "default": "#a3a3a3"
+        },
+        {
+          "key": "appearance.iconSize",
+          "label": "Icon size (px)",
+          "description": "Base size for panel and file icons.",
+          "type": "slider",
+          "unit": "px",
+          "default": 16,
+          "min": 12,
+          "max": 24,
+          "step": 1
+        },
+        {
+          "key": "appearance.iconStrokeWidth",
+          "label": "Icon stroke width",
+          "description": "Stroke width for static lucide icons (animated icons are fixed at 2).",
+          "type": "slider",
+          "default": 2,
+          "min": 1,
+          "max": 3,
+          "step": 0.25
+        },
+        {
+          "key": "appearance.tabBarPosition",
+          "label": "Tab bar position",
+          "description": "Which edge of each panel group the tab bar sits on. Drag the tab bar in layout edit mode to change it. Applies immediately.",
+          "type": "select",
+          "default": "top",
+          "options": [
+            {
+              "label": "Top",
+              "value": "top"
+            },
+            {
+              "label": "Bottom",
+              "value": "bottom"
+            },
+            {
+              "label": "Left",
+              "value": "left"
+            },
+            {
+              "label": "Right",
+              "value": "right"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "editor",
+      "title": "Editor",
+      "description": "Code editor preferences.",
+      "fields": [
+        {
+          "key": "editor.tabSize",
+          "label": "Tab size",
+          "description": "Spaces per indentation level in the code editor.",
+          "type": "number",
+          "default": 2,
+          "min": 1,
+          "max": 8,
+          "step": 1
+        },
+        {
+          "key": "editor.insertSpaces",
+          "label": "Insert spaces",
+          "description": "Indent with spaces instead of tab characters. The status-bar indentation picker switches this and the tab size.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.wordWrap",
+          "label": "Word wrap",
+          "description": "Wrap long lines: off, on, at the wrap column, or bounded by the smaller of viewport and column.",
+          "type": "select",
+          "default": "on",
+          "options": [
+            {
+              "value": "off",
+              "label": "Off"
+            },
+            {
+              "value": "on",
+              "label": "On"
+            },
+            {
+              "value": "wordWrapColumn",
+              "label": "At wrap column"
+            },
+            {
+              "value": "bounded",
+              "label": "Bounded"
+            }
+          ]
+        },
+        {
+          "key": "editor.minimap",
+          "label": "Minimap",
+          "description": "Show the code minimap on the right of the editor.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "editor.previewTabs",
+          "label": "Preview tabs",
+          "description": "Single-click opens a file in a reusable italic preview tab that the next preview replaces; double-click, editing, or Keep Open makes it permanent.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "editor.previewTabItalic",
+          "label": "Preview tab italic",
+          "description": "Render the preview tab's label in italic, the VS Code convention. Turn off for upright preview labels. Applies immediately.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.pinnedTabSizing",
+          "label": "Pinned tab sizing",
+          "description": "Pinned tabs stay first in their tab group and are spared by Close others / Close to the right. Compact renders pinned tabs icon-only.",
+          "type": "select",
+          "default": "normal",
+          "options": [
+            {
+              "value": "normal",
+              "label": "Normal"
+            },
+            {
+              "value": "compact",
+              "label": "Compact (icon only)"
+            }
+          ]
+        },
+        {
+          "key": "editor.tabSizing",
+          "label": "Tab sizing",
+          "description": "Fit sizes tabs to their label, shrink shares the tab strip width equally (labels truncate), fixed makes every tab the fixed tab width from the theme.",
+          "type": "select",
+          "default": "fit",
+          "options": [
+            {
+              "value": "fit",
+              "label": "Fit"
+            },
+            {
+              "value": "shrink",
+              "label": "Shrink"
+            },
+            {
+              "value": "fixed",
+              "label": "Fixed"
+            }
+          ]
+        },
+        {
+          "key": "editor.wrapTabs",
+          "label": "Wrap tabs",
+          "description": "Wrap tabs onto additional rows when the tab strip is full instead of scrolling horizontally.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "editor.tabHeight",
+          "label": "Tab height",
+          "description": "Tab strip height density. Default follows the chrome element height; compact and spacious shift tabs one step while keeping uniform spacing margins.",
+          "type": "select",
+          "default": "default",
+          "options": [
+            {
+              "value": "default",
+              "label": "Default"
+            },
+            {
+              "value": "compact",
+              "label": "Compact"
+            },
+            {
+              "value": "spacious",
+              "label": "Spacious"
+            }
+          ]
+        },
+        {
+          "key": "editor.cursorStyle",
+          "label": "Cursor style",
+          "description": "Shape of the editor text cursor. Width comes from the editor cursor width theme variable.",
+          "type": "select",
+          "default": "line",
+          "options": [
+            {
+              "value": "line",
+              "label": "Line"
+            },
+            {
+              "value": "block",
+              "label": "Block"
+            },
+            {
+              "value": "underline",
+              "label": "Underline"
+            },
+            {
+              "value": "line-thin",
+              "label": "Thin line"
+            },
+            {
+              "value": "block-outline",
+              "label": "Block outline"
+            },
+            {
+              "value": "underline-thin",
+              "label": "Thin underline"
+            }
+          ]
+        },
+        {
+          "key": "editor.cursorBlinking",
+          "label": "Cursor blinking",
+          "description": "How the editor cursor blinks. Reduced motion always keeps it solid.",
+          "type": "select",
+          "default": "smooth",
+          "options": [
+            {
+              "value": "smooth",
+              "label": "Smooth"
+            },
+            {
+              "value": "blink",
+              "label": "Blink"
+            },
+            {
+              "value": "phase",
+              "label": "Phase"
+            },
+            {
+              "value": "expand",
+              "label": "Expand"
+            },
+            {
+              "value": "solid",
+              "label": "Solid"
+            }
+          ]
+        },
+        {
+          "key": "editor.fontSize",
+          "label": "Editor font size",
+          "description": "Code editor font size in pixels.",
+          "type": "slider",
+          "unit": "px",
+          "default": 13,
+          "min": 10,
+          "max": 24,
+          "step": 1
+        },
+        {
+          "key": "editor.formatOnSave",
+          "label": "Format on save",
+          "description": "Run the formatter when saving a file from the editor.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "lsp.enabled",
+          "label": "Language servers (LSP)",
+          "description": "Real language intelligence from server-side language servers (TypeScript first): diagnostics, completion, hover, go-to-definition. Agents use the same servers through MCP.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.rulers",
+          "label": "Rulers",
+          "description": "Column guides to show in the editor.",
+          "type": "multiselect",
+          "default": [
+            "80"
+          ],
+          "options": [
+            {
+              "label": "80",
+              "value": "80"
+            },
+            {
+              "label": "100",
+              "value": "100"
+            },
+            {
+              "label": "120",
+              "value": "120"
+            }
+          ]
+        },
+        {
+          "key": "editor.fontFamily",
+          "label": "Editor font family",
+          "description": "Font stack for code editors. Empty uses the theme monospace font.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "editor.fontLigatures",
+          "label": "Font ligatures",
+          "description": "Render programming ligatures (for example => and !=) when the editor font provides them.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.lineHeight",
+          "label": "Editor line height",
+          "description": "Line height as a multiple of the font size. 0 follows the density preset and theme.",
+          "type": "number",
+          "default": 0,
+          "min": 0,
+          "max": 3,
+          "step": 0.05
+        },
+        {
+          "key": "editor.detectIndentation",
+          "label": "Detect indentation",
+          "description": "Detect tab size and spaces-versus-tabs from each file instead of using the settings below.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "editor.smoothScrolling",
+          "label": "Smooth scrolling",
+          "description": "Animate editor scrolling. Reduced motion always turns this off.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.scrollBeyondLastLine",
+          "label": "Scroll beyond last line",
+          "description": "Allow scrolling past the end of the file so the last line can sit at the top.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "editor.renderWhitespace",
+          "label": "Render whitespace",
+          "description": "Which whitespace characters the editor draws as dots and arrows.",
+          "type": "select",
+          "default": "selection",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "boundary",
+              "label": "Boundary"
+            },
+            {
+              "value": "selection",
+              "label": "Selection"
+            },
+            {
+              "value": "trailing",
+              "label": "Trailing"
+            },
+            {
+              "value": "all",
+              "label": "All"
+            }
+          ]
+        },
+        {
+          "key": "editor.renderControlCharacters",
+          "label": "Render control characters",
+          "description": "Draw control characters as visible glyphs instead of hiding them.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "editor.bracketPairColorization",
+          "label": "Bracket pair colourisation",
+          "description": "Colour matching brackets by nesting level.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.guidesIndentation",
+          "label": "Indentation guides",
+          "description": "Draw vertical guides at each indentation level.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.guidesBracketPairs",
+          "label": "Bracket pair guides",
+          "description": "Draw guides connecting matching bracket pairs.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.stickyScroll",
+          "label": "Sticky scroll",
+          "description": "Pin the enclosing scopes (class, function) at the top of the editor while scrolling.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.inlayHints",
+          "label": "Inlay hints",
+          "description": "Inline type and parameter-name hints from language servers.",
+          "type": "select",
+          "default": "on",
+          "options": [
+            {
+              "value": "on",
+              "label": "On"
+            },
+            {
+              "value": "off",
+              "label": "Off"
+            },
+            {
+              "value": "onUnlessPressed",
+              "label": "On unless Ctrl/Cmd held"
+            },
+            {
+              "value": "offUnlessPressed",
+              "label": "Off unless Ctrl/Cmd held"
+            }
+          ]
+        },
+        {
+          "key": "editor.codeLens",
+          "label": "Code lens",
+          "description": "Show reference counts and other code-lens annotations above symbols.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.hoverDelay",
+          "label": "Hover delay",
+          "description": "Milliseconds before the hover tooltip appears in the editor.",
+          "type": "number",
+          "unit": "ms",
+          "default": 300,
+          "min": 0,
+          "max": 2000,
+          "step": 50
+        },
+        {
+          "key": "editor.parameterHints",
+          "label": "Parameter hints",
+          "description": "Show signature help while typing function arguments.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.quickSuggestions",
+          "label": "Quick suggestions",
+          "description": "Open the suggestion widget automatically while typing.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.suggestShowSnippets",
+          "label": "Snippet suggestions",
+          "description": "Include snippets in the suggestion widget.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.folding",
+          "label": "Code folding",
+          "description": "Allow collapsing regions of code in the editor gutter.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.showFoldingControls",
+          "label": "Folding controls",
+          "description": "When the gutter folding arrows are visible.",
+          "type": "select",
+          "default": "mouseover",
+          "options": [
+            {
+              "value": "mouseover",
+              "label": "On hover"
+            },
+            {
+              "value": "always",
+              "label": "Always"
+            },
+            {
+              "value": "never",
+              "label": "Never"
+            }
+          ]
+        },
+        {
+          "key": "editor.links",
+          "label": "Clickable links",
+          "description": "Detect URLs in code and make them clickable.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.colorDecorators",
+          "label": "Colour decorators",
+          "description": "Show colour swatches next to colour literals; click to open the colour picker.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.occurrencesHighlight",
+          "label": "Occurrences highlight",
+          "description": "Highlight other occurrences of the symbol under the cursor.",
+          "type": "select",
+          "default": "singleFile",
+          "options": [
+            {
+              "value": "off",
+              "label": "Off"
+            },
+            {
+              "value": "singleFile",
+              "label": "Single file"
+            },
+            {
+              "value": "multiFile",
+              "label": "Multiple files"
+            }
+          ]
+        },
+        {
+          "key": "editor.selectionHighlight",
+          "label": "Selection highlight",
+          "description": "Highlight text matching the current selection.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.matchBrackets",
+          "label": "Match brackets",
+          "description": "Highlight the bracket matching the one next to the cursor.",
+          "type": "select",
+          "default": "always",
+          "options": [
+            {
+              "value": "always",
+              "label": "Always"
+            },
+            {
+              "value": "near",
+              "label": "Near"
+            },
+            {
+              "value": "never",
+              "label": "Never"
+            }
+          ]
+        },
+        {
+          "key": "editor.formatOnType",
+          "label": "Format on type",
+          "description": "Format the current line after typing trigger characters such as ; or }.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "editor.formatOnPaste",
+          "label": "Format on paste",
+          "description": "Format pasted code when a formatter is available.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "breadcrumbs.enabled",
+          "label": "Editor breadcrumbs",
+          "description": "Show the file path breadcrumb bar above the code editor.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "editor.cursorSmoothCaretAnimation",
+          "label": "Smooth caret animation",
+          "description": "Animate the text cursor between positions. Reduced motion always turns this off.",
+          "type": "select",
+          "default": "on",
+          "options": [
+            {
+              "value": "on",
+              "label": "On"
+            },
+            {
+              "value": "explicit",
+              "label": "Explicit moves only"
+            },
+            {
+              "value": "off",
+              "label": "Off"
+            }
+          ]
+        },
+        {
+          "key": "editor.unicodeHighlightAmbiguous",
+          "label": "Highlight ambiguous Unicode",
+          "description": "Highlight characters that could be confused with basic ASCII letters.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.minimapRenderCharacters",
+          "label": "Minimap characters",
+          "description": "Render actual characters in the minimap instead of colour blocks.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "editor.minimapMaxColumn",
+          "label": "Minimap max column",
+          "description": "Widest column the minimap renders. 0 follows the theme variable.",
+          "type": "number",
+          "default": 0,
+          "min": 0,
+          "max": 400,
+          "step": 10
+        },
+        {
+          "key": "editor.minimapAutohide",
+          "label": "Minimap auto-hide",
+          "description": "Hide the minimap until the pointer or scrolling reveals it.",
+          "type": "select",
+          "default": "none",
+          "options": [
+            {
+              "value": "none",
+              "label": "Never"
+            },
+            {
+              "value": "mouseover",
+              "label": "On hover"
+            },
+            {
+              "value": "scroll",
+              "label": "On scroll"
+            }
+          ]
+        },
+        {
+          "key": "editor.guidesHighlightActiveIndentation",
+          "label": "Highlight active indentation guide",
+          "description": "Emphasise the indentation guide of the block containing the cursor.",
+          "type": "select",
+          "default": "on",
+          "options": [
+            {
+              "value": "always",
+              "label": "Always"
+            },
+            {
+              "value": "on",
+              "label": "On"
+            },
+            {
+              "value": "off",
+              "label": "Off"
+            }
+          ]
+        },
+        {
+          "key": "editor.accessibilitySupport",
+          "label": "Accessibility support",
+          "description": "Screen-reader optimisations in the editor. Auto detects a screen reader.",
+          "type": "select",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Auto"
+            },
+            {
+              "value": "on",
+              "label": "On"
+            },
+            {
+              "value": "off",
+              "label": "Off"
+            }
+          ]
+        },
+        {
+          "key": "editor.screenReaderAnnounceInlineSuggestion",
+          "label": "Announce inline suggestions",
+          "description": "Announce inline suggestions to screen readers.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.inlineSuggestEnabled",
+          "label": "Inline suggestions",
+          "description": "Show inline (ghost-text) suggestions while typing.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.mouseWheelZoom",
+          "label": "Mouse wheel zoom",
+          "description": "Zoom the editor font with Ctrl/Cmd + mouse wheel.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "editor.fastScrollSensitivity",
+          "label": "Fast scroll sensitivity",
+          "description": "Scroll speed multiplier while holding Alt.",
+          "type": "number",
+          "default": 5,
+          "min": 1,
+          "max": 20,
+          "step": 0.5
+        },
+        {
+          "key": "editor.multiCursorModifier",
+          "label": "Multi-cursor modifier",
+          "description": "Modifier held while clicking to add another cursor.",
+          "type": "select",
+          "default": "alt",
+          "options": [
+            {
+              "value": "alt",
+              "label": "Alt"
+            },
+            {
+              "value": "ctrlCmd",
+              "label": "Ctrl/Cmd"
+            }
+          ]
+        },
+        {
+          "key": "editor.findSeedSearchStringFromSelection",
+          "label": "Find seed from selection",
+          "description": "Seed the find widget search string from the editor selection.",
+          "type": "select",
+          "default": "always",
+          "options": [
+            {
+              "value": "always",
+              "label": "Always"
+            },
+            {
+              "value": "never",
+              "label": "Never"
+            },
+            {
+              "value": "selection",
+              "label": "Selection only"
+            }
+          ]
+        },
+        {
+          "key": "editor.findAutoFindInSelection",
+          "label": "Find in selection automatically",
+          "description": "Turn on Find in Selection automatically for multiline selections.",
+          "type": "select",
+          "default": "multiline",
+          "options": [
+            {
+              "value": "never",
+              "label": "Never"
+            },
+            {
+              "value": "always",
+              "label": "Always"
+            },
+            {
+              "value": "multiline",
+              "label": "Multiline selection"
+            }
+          ]
+        },
+        {
+          "key": "editor.wordWrapColumn",
+          "label": "Word wrap column",
+          "description": "Column used by wordWrapColumn and bounded wrapping.",
+          "type": "number",
+          "default": 80
+        },
+        {
+          "key": "editor.wrappingIndent",
+          "label": "Wrapping indent",
+          "description": "Indentation of wrapped lines.",
+          "type": "select",
+          "default": "same",
+          "options": [
+            {
+              "value": "none",
+              "label": "none"
+            },
+            {
+              "value": "same",
+              "label": "same"
+            },
+            {
+              "value": "indent",
+              "label": "indent"
+            },
+            {
+              "value": "deepIndent",
+              "label": "deepIndent"
+            }
+          ]
+        },
+        {
+          "key": "editor.lineNumbers",
+          "label": "Line numbers",
+          "description": "Line number mode: on, off, relative or interval.",
+          "type": "select",
+          "default": "on",
+          "options": [
+            {
+              "value": "on",
+              "label": "on"
+            },
+            {
+              "value": "off",
+              "label": "off"
+            },
+            {
+              "value": "relative",
+              "label": "relative"
+            },
+            {
+              "value": "interval",
+              "label": "interval"
+            }
+          ]
+        },
+        {
+          "key": "editor.glyphMargin",
+          "label": "Glyph margin",
+          "description": "Show the glyph margin (breakpoints and decorations) left of line numbers.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.overviewRuler",
+          "label": "Overview ruler",
+          "description": "Show error, warning, find and cursor markers on the right edge.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.renderLineHighlight",
+          "label": "Render line highlight",
+          "description": "Highlight the current line in the gutter, the line, both, or neither.",
+          "type": "select",
+          "default": "gutter",
+          "options": [
+            {
+              "value": "none",
+              "label": "none"
+            },
+            {
+              "value": "gutter",
+              "label": "gutter"
+            },
+            {
+              "value": "line",
+              "label": "line"
+            },
+            {
+              "value": "all",
+              "label": "all"
+            }
+          ]
+        },
+        {
+          "key": "editor.cursorWidth",
+          "label": "Cursor width",
+          "description": "Cursor width in pixels; 0 follows the theme variable.",
+          "type": "number",
+          "default": 0
+        },
+        {
+          "key": "editor.minimapSide",
+          "label": "Minimap side",
+          "description": "Side of the editor the minimap renders on.",
+          "type": "select",
+          "default": "right",
+          "options": [
+            {
+              "value": "right",
+              "label": "right"
+            },
+            {
+              "value": "left",
+              "label": "left"
+            }
+          ]
+        },
+        {
+          "key": "editor.minimapScale",
+          "label": "Minimap scale",
+          "description": "Minimap scale factor; 0 follows the theme variable.",
+          "type": "number",
+          "default": 0
+        },
+        {
+          "key": "editor.minimapShowSlider",
+          "label": "Minimap slider",
+          "description": "When the minimap slider is visible.",
+          "type": "select",
+          "default": "mouseover",
+          "options": [
+            {
+              "value": "mouseover",
+              "label": "mouseover"
+            },
+            {
+              "value": "always",
+              "label": "always"
+            }
+          ]
+        },
+        {
+          "key": "editor.unicodeHighlightInvisible",
+          "label": "Highlight invisible unicode",
+          "description": "Highlight invisible unicode characters.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.guidesBracketPairsHorizontal",
+          "label": "Horizontal bracket pair guides",
+          "description": "Show horizontal bracket pair guides.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "editor.scrollBeyondLastColumn",
+          "label": "Scroll beyond last column",
+          "description": "Extra columns to scroll past the longest line.",
+          "type": "number",
+          "default": 5
+        },
+        {
+          "key": "editor.dragAndDrop",
+          "label": "Editor drag and drop",
+          "description": "Drag selected text within the editor to move it.",
+          "type": "boolean",
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "workspace",
+      "title": "Workspace",
+      "description": "Files, Explorer, search and git behaviour.",
+      "fields": [
+        {
+          "key": "files.autoSave",
+          "label": "File auto save",
+          "description": "Automatically save dirty editor files. After delay uses the auto save delay; focus/window change save when the editor loses focus or the window blurs.",
+          "type": "select",
+          "default": "off",
+          "options": [
+            {
+              "value": "off",
+              "label": "Off"
+            },
+            {
+              "value": "afterDelay",
+              "label": "After delay"
+            },
+            {
+              "value": "onFocusChange",
+              "label": "On focus change"
+            },
+            {
+              "value": "onWindowChange",
+              "label": "On window change"
+            }
+          ]
+        },
+        {
+          "key": "files.autoSaveDelay",
+          "label": "File auto save delay (ms)",
+          "description": "Delay before an after-delay auto save, in milliseconds.",
+          "type": "number",
+          "unit": "ms",
+          "default": 1000,
+          "min": 100,
+          "max": 60000,
+          "step": 100
+        },
+        {
+          "key": "files.trimTrailingWhitespace",
+          "label": "Trim trailing whitespace on save",
+          "description": "Remove trailing whitespace from every line when saving a file.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "files.insertFinalNewline",
+          "label": "Insert final newline on save",
+          "description": "Ensure a saved file ends with a newline.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "files.eol",
+          "label": "File end of line",
+          "description": "Line ending written when saving a file. Auto keeps the file’s existing line endings.",
+          "type": "select",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Auto"
+            },
+            {
+              "value": "lf",
+              "label": "LF"
+            },
+            {
+              "value": "crlf",
+              "label": "CRLF"
+            }
+          ]
+        },
+        {
+          "key": "files.exclude",
+          "label": "Files exclude",
+          "description": "Glob patterns hidden in Explorer (comma-separated, e.g. **/node_modules, *.log). A pattern without a slash matches the name at any depth.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "files.associations",
+          "label": "Files associations",
+          "description": "Editor language for matching files: comma-separated pattern=language pairs (e.g. *.tpl=html, Dockerfile*=dockerfile). A per-file language override from the status bar wins.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "files.encoding",
+          "label": "Files encoding",
+          "description": "Default encoding for reading and writing files in the editor. UTF-8 keeps BOM and strict UTF-8 detection; the status-bar encoding picker overrides per file.",
+          "type": "select",
+          "default": "utf8",
+          "options": [
+            {
+              "value": "utf8",
+              "label": "UTF-8"
+            },
+            {
+              "value": "utf8bom",
+              "label": "UTF-8 with BOM"
+            },
+            {
+              "value": "utf16le",
+              "label": "UTF-16 LE"
+            },
+            {
+              "value": "utf16be",
+              "label": "UTF-16 BE"
+            },
+            {
+              "value": "windows1250",
+              "label": "Windows 1250"
+            },
+            {
+              "value": "windows1252",
+              "label": "Windows 1252"
+            },
+            {
+              "value": "iso88591",
+              "label": "ISO 8859-1"
+            },
+            {
+              "value": "iso88592",
+              "label": "ISO 8859-2"
+            }
+          ]
+        },
+        {
+          "key": "files.hotExit",
+          "label": "Files hot exit",
+          "description": "Restore unsaved editor drafts when a file is reopened or the app reloads. Both on-exit modes restore in the web shell.",
+          "type": "select",
+          "default": "onExit",
+          "options": [
+            {
+              "value": "off",
+              "label": "Off"
+            },
+            {
+              "value": "onExit",
+              "label": "On exit"
+            },
+            {
+              "value": "onExitAndWindowClose",
+              "label": "On exit and window close"
+            }
+          ]
+        },
+        {
+          "key": "files.watcherExclude",
+          "label": "Files watcher exclude",
+          "description": "Glob patterns whose file changes do not refresh Explorer or Source Control (comma-separated, same syntax as Files exclude).",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "explorer.sortOrder",
+          "label": "Explorer sort order",
+          "description": "How Explorer orders files and folders.",
+          "type": "select",
+          "default": "default",
+          "options": [
+            {
+              "value": "default",
+              "label": "Folders first, then name"
+            },
+            {
+              "value": "filesFirst",
+              "label": "Files first, then name"
+            },
+            {
+              "value": "type",
+              "label": "By type"
+            },
+            {
+              "value": "modified",
+              "label": "Recently modified"
+            },
+            {
+              "value": "foldersNestsFiles",
+              "label": "Folders first (nested files)"
+            }
+          ]
+        },
+        {
+          "key": "explorer.confirmDelete",
+          "label": "Explorer confirm delete",
+          "description": "Ask before deleting a file or folder in Explorer (also governed by the general destructive-action confirmation).",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "explorer.confirmDragAndDrop",
+          "label": "Explorer confirm drag and drop",
+          "description": "Ask before moving a file or folder by dragging it in Explorer.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "explorer.compactFolders",
+          "label": "Explorer compact folders",
+          "description": "Render a folder that contains only one folder as a single combined row (a/b/c).",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "explorer.fileNesting.enabled",
+          "label": "Explorer file nesting",
+          "description": "Nest related sibling files (compiled output, lockfiles) under their parent file in Explorer.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "explorer.fileNesting.patterns",
+          "label": "Explorer file nesting patterns",
+          "description": "Semicolon-separated parent: child patterns (parent = child also accepted); ${capture} is the text the parent * matched (e.g. *.ts: ${capture}.js).",
+          "type": "text",
+          "default": "*.ts: ${capture}.js, ${capture}.d.ts; *.js: ${capture}.js.map, ${capture}.min.js, ${capture}.d.ts; *.jsx: ${capture}.js; *.tsx: ${capture}.ts; tsconfig.json: tsconfig.*.json; package.json: package-lock.json, yarn.lock, pnpm-lock.yaml, bun.lockb; .env: .env.*; *.md: ${capture}.html"
+        },
+        {
+          "key": "explorer.autoReveal",
+          "label": "Explorer auto reveal",
+          "description": "Reveal and scroll to the active file in Explorer when it changes.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "explorer.openEditorsVisible",
+          "label": "Open editors visible",
+          "description": "Maximum editors listed in the Explorer Open Editors section (0 = all).",
+          "type": "number",
+          "default": 0,
+          "min": 0,
+          "max": 100,
+          "step": 1
+        },
+        {
+          "key": "explorer.decorationsBadges",
+          "label": "Explorer git badges",
+          "description": "Show git status letters (M, A, U…) beside Explorer files.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "explorer.decorationsColors",
+          "label": "Explorer git colours",
+          "description": "Colour Explorer file names by git status.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "explorer.incrementalNaming",
+          "label": "Explorer incremental naming",
+          "description": "Name prefilled for a new file or folder: smart inference from siblings, simple untitled/new-folder, or none.",
+          "type": "select",
+          "default": "smart",
+          "options": [
+            {
+              "value": "simple",
+              "label": "Simple"
+            },
+            {
+              "value": "smart",
+              "label": "Smart"
+            },
+            {
+              "value": "disabled",
+              "label": "Disabled"
+            }
+          ]
+        },
+        {
+          "key": "search.maxResults",
+          "label": "Search max results",
+          "description": "Maximum workspace search results shown.",
+          "type": "number",
+          "default": 200,
+          "min": 10,
+          "max": 20000,
+          "step": 10
+        },
+        {
+          "key": "search.exclude",
+          "label": "Search exclude",
+          "description": "Glob patterns always excluded from workspace search (comma-separated, e.g. **/dist/**). The Search view files-to-exclude input starts from this.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "search.useIgnoreFiles",
+          "label": "Search use ignore files",
+          "description": "Honour .gitignore and .ignore files in workspace search by default.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "search.followSymlinks",
+          "label": "Search follow symlinks",
+          "description": "Follow symlinked files and folders in workspace search by default.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "search.smartCase",
+          "label": "Search smart case",
+          "description": "An uppercase letter in the search query makes the search case-sensitive.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "search.seedOnFocus",
+          "label": "Search seed on focus",
+          "description": "Seed the empty search input with the current text selection when it gains focus.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "search.searchEditor.defaultNumberOfContextLines",
+          "label": "Search editor context lines",
+          "description": "Context lines shown around each match in a new search editor (0-10).",
+          "type": "number",
+          "default": 1,
+          "min": 0,
+          "max": 10,
+          "step": 1
+        },
+        {
+          "key": "git.enableSmartCommit",
+          "label": "Git smart commit",
+          "description": "Allow committing with nothing staged by staging all changes first.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "git.decorationsEnabled",
+          "label": "Git decorations",
+          "description": "Show git status colours and badges in Explorer (master switch for the two Explorer decoration settings).",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "git.confirmSync",
+          "label": "Git confirm sync",
+          "description": "Ask before syncing (pull then push) from Source Control.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "git.autofetch",
+          "label": "Git autofetch",
+          "description": "Silently fetch from the remote when Source Control opens and on the autofetch period while it stays open.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "git.autofetchPeriod",
+          "label": "Git autofetch period",
+          "description": "Minutes between automatic fetches while Source Control is open.",
+          "type": "number",
+          "default": 180,
+          "min": 1,
+          "max": 1440,
+          "step": 1,
+          "unit": "min"
+        },
+        {
+          "key": "git.blame.editorDecoration.enabled",
+          "label": "Git blame editor decoration",
+          "description": "Show author, age and commit summary for the current line at the end of the line in the editor.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "explorer.fileNesting.expand",
+          "label": "Explorer file nesting expanded",
+          "description": "Nested files start expanded under their parent file.",
+          "type": "boolean",
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "music",
+      "title": "Music",
+      "description": "Playback quality, library behaviour and Music panel customisation. List-shaped options (sections, EQ presets, scrobble services) are edited in Music → Settings and stored here.",
+      "fields": [
+        {
+          "key": "music.streamQuality",
+          "label": "Stream quality",
+          "description": "Quality for streaming server-resident tracks on an unmetered connection. Lower tiers are transcoded once on the server and cached.",
+          "type": "select",
+          "default": "original",
+          "options": [
+            {
+              "label": "Original",
+              "value": "original"
+            },
+            {
+              "label": "High (256 kbps AAC)",
+              "value": "high"
+            },
+            {
+              "label": "Normal (128 kbps AAC)",
+              "value": "normal"
+            },
+            {
+              "label": "Low (64 kbps AAC)",
+              "value": "low"
+            }
+          ]
+        },
+        {
+          "key": "music.meteredStreamQuality",
+          "label": "Stream quality on metered connections",
+          "description": "Quality used when the connection reports save-data, cellular, or a slow effective type.",
+          "type": "select",
+          "default": "normal",
+          "options": [
+            {
+              "label": "Original",
+              "value": "original"
+            },
+            {
+              "label": "High (256 kbps AAC)",
+              "value": "high"
+            },
+            {
+              "label": "Normal (128 kbps AAC)",
+              "value": "normal"
+            },
+            {
+              "label": "Low (64 kbps AAC)",
+              "value": "low"
+            }
+          ]
+        },
+        {
+          "key": "music.downloadQuality",
+          "label": "Download quality",
+          "description": "Default quality for offline downloads in the Music panel.",
+          "type": "select",
+          "default": "normal",
+          "options": [
+            {
+              "label": "Original",
+              "value": "original"
+            },
+            {
+              "label": "High (256 kbps AAC)",
+              "value": "high"
+            },
+            {
+              "label": "Normal (128 kbps AAC)",
+              "value": "normal"
+            },
+            {
+              "label": "Low (64 kbps AAC)",
+              "value": "low"
+            }
+          ]
+        },
+        {
+          "key": "music.normalise",
+          "label": "Loudness normalisation",
+          "description": "Normalise playback loudness using analysed LUFS where available.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "music.crossfadeSec",
+          "label": "Crossfade (seconds)",
+          "description": "Equal-power crossfade between queue tracks. 0 disables crossfade.",
+          "type": "slider",
+          "unit": "s",
+          "default": 0,
+          "min": 0,
+          "max": 12,
+          "step": 0.5
+        },
+        {
+          "key": "music.gapless",
+          "label": "Gapless playback",
+          "description": "Preload the next queue track so album transitions have no gap.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "music.automix",
+          "label": "Automix",
+          "description": "Blend queue transitions harmonically (Camelot/BPM/energy) by default.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "music.autoplaySimilar",
+          "label": "Autoplay similar",
+          "description": "Keep playing similar tracks when the queue ends.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "music.explicitFilter",
+          "label": "Hide explicit content",
+          "description": "Hide tracks whose title or album is marked explicit from browse and catalogue results.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "music.notifications",
+          "label": "Track-change notifications",
+          "description": "Show a system notification on track change while Dockflow is in the background (browser permission required).",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "music.visualizerDefault",
+          "label": "Visualizer default",
+          "description": "Visualizer shown by default in Now Playing.",
+          "type": "select",
+          "default": "bars",
+          "options": [
+            {
+              "label": "Off",
+              "value": "off"
+            },
+            {
+              "label": "Bars",
+              "value": "bars"
+            },
+            {
+              "label": "Wave",
+              "value": "wave"
+            },
+            {
+              "label": "Circles",
+              "value": "circles"
+            }
+          ]
+        },
+        {
+          "key": "music.density",
+          "label": "List density",
+          "description": "Row density for Music library lists.",
+          "type": "select",
+          "default": "comfortable",
+          "options": [
+            {
+              "label": "Comfortable",
+              "value": "comfortable"
+            },
+            {
+              "label": "Compact",
+              "value": "compact"
+            }
+          ]
+        },
+        {
+          "key": "music.artworkSize",
+          "label": "Artwork size",
+          "description": "Artwork thumbnail size in Music lists and Now Playing.",
+          "type": "select",
+          "default": "medium",
+          "options": [
+            {
+              "label": "Small",
+              "value": "small"
+            },
+            {
+              "label": "Medium",
+              "value": "medium"
+            },
+            {
+              "label": "Large",
+              "value": "large"
+            }
+          ]
+        },
+        {
+          "key": "music.artworkAccent",
+          "label": "Artwork accent",
+          "description": "Tint Now Playing from the current artwork. Off keeps the profile theme colours untouched.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "music.storageLimitMb",
+          "label": "Offline storage limit (MB)",
+          "description": "Cap for offline downloads on this device. 0 means unlimited; oldest downloads are evicted first.",
+          "type": "slider",
+          "unit": "MB",
+          "default": 0,
+          "min": 0,
+          "max": 100000,
+          "step": 100
+        },
+        {
+          "key": "music.scanIntervalHours",
+          "label": "Library scan interval (hours)",
+          "description": "How often library roots are rescanned for changes. 0 disables scheduled scans.",
+          "type": "slider",
+          "unit": "h",
+          "default": 24,
+          "min": 0,
+          "max": 168,
+          "step": 1
+        },
+        {
+          "key": "music.autoTag",
+          "label": "Auto-tag on import",
+          "description": "Fetch and apply metadata and artwork automatically when tracks are imported.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "music.lyricsSources",
+          "label": "Lyrics source priority",
+          "description": "Comma-separated order: lrclib, embedded, genius.",
+          "type": "text",
+          "default": "lrclib, embedded, genius"
+        },
+        {
+          "key": "music.metadataSources",
+          "label": "Metadata source priority",
+          "description": "Comma-separated order: musicbrainz, deezer, itunes, discogs.",
+          "type": "text",
+          "default": "musicbrainz, deezer, itunes, discogs"
+        },
+        {
+          "key": "music.sidebarSections",
+          "label": "Sidebar sections (JSON)",
+          "description": "Order and visibility of Music sidebar sections, edited in Music → Settings.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "music.homeSections",
+          "label": "Home sections (JSON)",
+          "description": "Order and visibility of Music home sections, edited in Music → Settings.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "music.customEqPresets",
+          "label": "Custom EQ presets (JSON)",
+          "description": "Your saved equaliser presets, edited in Music → Settings.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "music.scrobbleServices",
+          "label": "Scrobble services (JSON)",
+          "description": "Last.fm / ListenBrainz / Libre.fm connection state, edited in Music → Settings. Tokens are never stored here.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "music.libraryRoots",
+          "label": "Library roots (JSON)",
+          "description": "Workspace folders scanned into the library, edited in Music → Settings.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "music.trackColumns",
+          "label": "Track columns (JSON)",
+          "description": "Order and visibility of track-list detail columns, edited in Music → Settings.",
+          "type": "text",
+          "default": ""
+        }
+      ]
+    },
+    {
+      "id": "video",
+      "title": "Video",
+      "description": "Video player preferences (VLC parity areas; a profile video.json layer can set these).",
+      "fields": [
+        {
+          "key": "video.osdEnabled",
+          "label": "On-screen display",
+          "description": "Show title/volume/rate/seek OSD over the video.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "video.osdPosition",
+          "label": "OSD position",
+          "description": "Where OSD messages appear.",
+          "type": "select",
+          "default": "bottom",
+          "options": [
+            {
+              "value": "bottom",
+              "label": "Bottom"
+            },
+            {
+              "value": "top",
+              "label": "Top"
+            },
+            {
+              "value": "centre",
+              "label": "Centre"
+            }
+          ]
+        },
+        {
+          "key": "video.playlistInSidebar",
+          "label": "Playlist in sidebar",
+          "description": "Keep the queue/playlist section in the panel sidebar.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "video.miniPlayerOnHide",
+          "label": "Mini-player when hidden",
+          "description": "Shrink to the mini-player instead of pausing when the panel is hidden.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "video.backgroundPlayback",
+          "label": "Background playback",
+          "description": "Keep playing while the panel is not visible.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "video.rememberRecent",
+          "label": "Remember recent media",
+          "description": "Keep the recent-media list (privacy: off forgets it).",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "video.rememberPosition",
+          "label": "Remember playback position",
+          "description": "Resume files where you left them (privacy).",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "video.networkMetadataFetch",
+          "label": "Network metadata fetching",
+          "description": "Opt-in: allow poster, subtitle-provider and CDDB-class lookups over the network. Off keeps metadata local/embedded only.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "video.parentalRatingCap",
+          "label": "Parental rating cap",
+          "description": "Library items rated above this need the parental PIN (set in Video → Privacy). Off disables the lock.",
+          "type": "select",
+          "default": "off",
+          "options": [
+            {
+              "value": "off",
+              "label": "Off"
+            },
+            {
+              "value": "g",
+              "label": "G"
+            },
+            {
+              "value": "pg",
+              "label": "PG"
+            },
+            {
+              "value": "pg13",
+              "label": "PG-13"
+            },
+            {
+              "value": "r",
+              "label": "R"
+            }
+          ]
+        },
+        {
+          "key": "video.viewMode",
+          "label": "View mode",
+          "description": "Normal, minimal chrome, or fullscreen controller only.",
+          "type": "select",
+          "default": "normal",
+          "options": [
+            {
+              "value": "normal",
+              "label": "Normal"
+            },
+            {
+              "value": "minimal",
+              "label": "Minimal"
+            },
+            {
+              "value": "fullscreen-controller",
+              "label": "Fullscreen controller"
+            }
+          ]
+        },
+        {
+          "key": "video.toolbarControls",
+          "label": "Toolbar controls",
+          "description": "Comma list of control ids in order; prefix - to hide (Interface section edits this).",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "video.playlistColumns",
+          "label": "Playlist columns",
+          "description": "Comma list of column ids with optional :widthPx; prefix - to hide.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "video.dockedSections",
+          "label": "Docked sections",
+          "description": "Comma list of sidebar section ids; prefix - to hide.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "video.statusReadout",
+          "label": "Status readout",
+          "description": "Show codec/bitrate/buffer/dropped-frames/rate line.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "video.reducedMotion",
+          "label": "Reduced motion",
+          "description": "Reduce control/OSD animation; auto follows the system.",
+          "type": "select",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Auto (system)"
+            },
+            {
+              "value": "on",
+              "label": "On"
+            },
+            {
+              "value": "off",
+              "label": "Off"
+            }
+          ]
+        },
+        {
+          "key": "video.highContrast",
+          "label": "High contrast controls",
+          "description": "Stronger control/OSD contrast.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "video.colourBlindSafe",
+          "label": "Colour-blind safe status",
+          "description": "Status always carries icon + label, never colour only.",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "video.volumeStep",

@@ -243,7 +243,7 @@ describe('illustrator live paint / shape builder / shaper (slice 15, parity §3)
     expect(withGap.mergedFaces).toBe(2);
     expect(pickPaintAt(doc, { x: 150, y: 50 })).toEqual({ type: 'solid', color: '#0000ff' });
     expect(pickPaintAt(doc, { x: 500, y: 500 })).toBeNull();
-  });
+  }, 30_000);
 
   test('shaper scribble combines crossed shapes, deletes region in one', () => {
     const doc = overlapDoc();

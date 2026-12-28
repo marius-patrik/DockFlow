@@ -9,6 +9,7 @@ import {
   assignShortcutBinding,
   DEFAULT_TEMPLATE,
   DOCUMENT_SHORTCUTS,
+  deserializeAssignments,
   effectiveBinding,
   findShortcutConflicts,
   formatShortcutBinding,
@@ -24,15 +25,40 @@ import {
   resetAllShortcutBindings,
   resetShortcutBinding,
   SHORTCUT_CATEGORIES,
+  type ShortcutAssignments,
   type ShortcutCategory,
   type ShortcutOverrides,
   type ShortcutPlatform,
   type ShortcutTemplateStore,
   saveShortcutTemplateStore,
+  serializeAssignments,
   shortcutLabel,
 } from '@/lib/document/keyboard-shortcuts';
 import { bindingFromEvent, getBindingOverrides, setKeybindingCapture } from '@/lib/keybindings';
 import { updateSettingsValues } from '@/lib/settings';
+
+/**
+ * Legacy per-template assignment record (display bindings), kept for
+ * readers of the original §19 bar storage. The bar itself now edits
+ * the shell keybindings record plus the template store below.
+ */
+export const SHORTCUTS_SETTINGS_KEY = 'dockflow-document-shortcuts';
+
+export function loadShortcutAssignments(): ShortcutAssignments {
+  try {
+    return deserializeAssignments(localStorage.getItem(SHORTCUTS_SETTINGS_KEY) ?? '{}');
+  } catch {
+    return {};
+  }
+}
+
+export function saveShortcutAssignments(assignments: ShortcutAssignments): void {
+  try {
+    localStorage.setItem(SHORTCUTS_SETTINGS_KEY, serializeAssignments(assignments));
+  } catch {
+    // Storage full/blocked: assignments stay in memory for the session.
+  }
+}
 
 /** Every icon in this bar renders at this one size (icon max-3 rule). */
 const ICON_SIZE = 14;
@@ -328,9 +354,10 @@ export function DocumentShortcutsBar({
       {pendingConflict ? (
         <div className="flex flex-wrap items-center gap-2 text-xs" role="alert">
           <span>
-            {t('document.shortcutsConflict', 'Conflict')}:{' '}
-            {formatShortcutBinding(pendingConflict.binding, platform)} —{' '}
-            {pendingConflict.holders.join(', ')}
+            {t('document.shortcutsConflict', '{{binding}} is already assigned to {{holders}}.', {
+              binding: formatShortcutBinding(pendingConflict.binding, platform),
+              holders: pendingConflict.holders.join(', '),
+            })}
           </span>
           <Button
             type="button"

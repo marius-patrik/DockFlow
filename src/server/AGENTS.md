@@ -2,7 +2,6 @@
 
 Root rules: [`../../.agents/AGENTS.md`](../../.agents/AGENTS.md) (binding).
 This file adds only server-local gotchas; keep it short, prune stale lines.
-
 Form follows function.
 
 - Processing lives here, client renders UI (formula calc, parsing,
@@ -27,10 +26,9 @@ Form follows function.
   router never requires `DATABASE_URL` (CI smokes enumerate procedures
   with no `.env`); construction throws without it, and `index.ts`
   calls `getAuth()` at startup so the server still fails fast.
-- Read-only SQL stays single-statement engine-enforced on every
-  engine; internal tables hidden unless owner reveals them.
-  Regression checks: `scripts/security-smoke.ts`,
-  `scripts/streaming-caps-smoke.ts`.
+- Read-only SQL stays single-statement engine-enforced on every engine;
+  internal tables hidden unless owner reveals them. Regression checks:
+  `scripts/security-smoke.ts`, `scripts/streaming-caps-smoke.ts`.
 - Server origin/config is env-only via `resolve-server-config.ts`
   (HOST/PORT/PUBLIC_URL/TRUSTED_ORIGINS, secret fail-fast, sign-up
   bootstrap guard, built client served from CLIENT_DIST); no

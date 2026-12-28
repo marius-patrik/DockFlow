@@ -2184,5 +2184,32 @@ check(
     ver34.performanceFixture().objects === 10000,
 );
 
+// Slice 36: §22 web/export remainder (slice tool, colour table, PDF
+// link annotations, batch progress). Lib-level: server procedure
+// presence is covered by the same import pattern as earlier slices.
+const web36 = await import('../src/lib/illustrator/web-export');
+const slice36Doc = createDocument('Slice36');
+check(
+  'slice36 slice-tool drag + options',
+  web36.sliceFromDrag(slice36Doc, { x: 10, y: 10 }, { x: 60, y: 50 })?.width === 50 &&
+    web36.sliceFromDrag(slice36Doc, { x: 0, y: 0 }, { x: 1, y: 1 }) === null,
+);
+check(
+  'slice36 colour-table edits respect locks',
+  web36.applyColourTableEdits(['#ff0000'], { '#fe0000': '#ff0000' }, { '#ff0000': '#0000ff' })
+    .palette[0] === '#0000ff' &&
+    web36.applyColourTableEdits(['#ff0000'], { '#fe0000': '#ff0000' }, { '#ff0000': '#0000ff' }, [
+      '#ff0000',
+    ]).ignored[0].reason === 'locked',
+);
+check(
+  'slice36 batch progress + hyperlink targets',
+  web36.advanceBatchProgress(web36.createBatchProgress(2), {
+    type: 'finish-file',
+    filename: 'a.png',
+    bytes: 10,
+  }).percent === 48 && Array.isArray(web36.hyperlinkTargets(slice36Doc)),
+);
+
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');

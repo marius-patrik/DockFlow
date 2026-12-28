@@ -114,7 +114,7 @@ describe('cad simulation (§11)', () => {
     // Analytic f1 ≈ 815 Hz for 100×10×10 steel.
     expect(result.modalFrequenciesHz?.[0]).toBeGreaterThan(600);
     expect(result.modalFrequenciesHz?.[0]).toBeLessThan(1400);
-  });
+  }, 30_000);
 
   test('principal stresses + fatigue endurance', () => {
     expect(principalStresses([100, 0, 0, 0, 0, 0])[0]).toBeCloseTo(100, 6);

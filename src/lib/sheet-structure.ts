@@ -430,6 +430,8 @@ function blankSheet(id: string, name: string): SheetWorksheet {
     hyperlinks: [],
     charts: [],
     pageSetup: blankPageSetup(),
+    showFormulas: false,
+    charts: [],
     dataValidations: [],
   };
 }

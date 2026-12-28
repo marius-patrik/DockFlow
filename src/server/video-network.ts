@@ -269,6 +269,7 @@ export async function startRelay(
   rawUrl: string,
   headers: Record<string, string>,
   classification: StreamClassification,
+  options: { proxyUrl?: string | null; cacheMs?: number } = {},
 ): Promise<RelaySession> {
   const mine = [...relays.values()].filter((r) => r.userId === userId);
   if (mine.length >= MAX_RELAYS_PER_USER) {
@@ -316,6 +317,9 @@ export async function startRelay(
       hasVideo: probe.hasVideo,
       live: classification.liveHint || probe.durationSec === null,
       outDir,
+      // video.networkProxy / video.cacheNetworkMs settings.
+      proxyUrl: options.proxyUrl ?? null,
+      cacheMs: options.cacheMs,
     }),
     { stdout: 'ignore', stderr: 'pipe' },
   );
@@ -485,7 +489,14 @@ export const videoNetworkProcedures = {
 
   /** Open a relay-needing stream; returns the HLS playlist to play. */
   networkOpen: hostProcedure
-    .input(z.object({ url: urlInput, headers: headersInput }))
+    .input(
+      z.object({
+        url: urlInput,
+        headers: headersInput,
+        proxyUrl: z.string().max(2048).nullable().default(null),
+        cacheMs: z.number().int().min(0).max(60_000).default(1000),
+      }),
+    )
     .mutation(async ({ ctx, input }) => {
       const classification = classifyStreamUrl(input.url);
       if (classification.kind === 'unsupported' || classification.kind === 'unknown') {
@@ -506,6 +517,7 @@ export const videoNetworkProcedures = {
         input.url,
         input.headers,
         classification,
+        { proxyUrl: input.proxyUrl, cacheMs: input.cacheMs },
       );
       return { ...publicRelay(session), classification };
     }),

@@ -15,7 +15,8 @@ import { useAppStore } from '@/store/app-store';
  * `window.customTitleBarVisibility` composes on top: `never` hides the
  * bar, `windowed` hides it while fullscreen, `auto` is stock;
  * `window.titleBarStyle: native` hides it too (OS/browser chrome is
- * the title bar). Edit mode always shows it so it stays configurable.
+ * the title bar, the window frame owns it), composing the same way.
+ * Edit mode always shows it so it stays configurable.
  */
 export function TitleBar() {
   const hidden = useAppStore((state) => isShellRegionHidden(state.shellLayout, 'titlebar'));

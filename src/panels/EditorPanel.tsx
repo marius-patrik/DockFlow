@@ -919,3 +919,9 @@ export function UntitledCodeEditor({ panelId = 'document' }: { panelId?: string 
 export function EditorFilePanel(props: { params: { path: string } }) {
   return <RealFileEditor path={props.params.path} />;
 }
+
+/** Code panel: untitled buffer when no file tab is open. Legacy
+ * `editor` panel id; the Document app hosts the same surface. */
+export function EditorPanel() {
+  return <UntitledCodeEditor panelId="editor" />;
+}

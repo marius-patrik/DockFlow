@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { getSettingsValues } from '@/lib/settings';
 import { mediaSessionMetadata, mediaSessionPosition } from '@/lib/video-extensions';
 import {
   type AbLoop,
@@ -91,7 +92,8 @@ export function useVideoPlayback({
       return {
         jumps: normalizeJumps(raw.jumps),
         endBehaviour: raw.endBehaviour ?? ('next' as EndBehaviour),
-        osdEnabled: raw.osdEnabled ?? true,
+        // video.osdEnabled seeds OSD until toggled in the panel.
+        osdEnabled: raw.osdEnabled ?? getSettingsValues()['video.osdEnabled'] !== false,
         showMs: raw.showMs ?? false,
         preservePitch: raw.preservePitch ?? true,
       };

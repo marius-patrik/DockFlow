@@ -39,41 +39,41 @@
 
 - [x] New blank document — verified headless gallery→blank 2026-12-27
 - [x] New from template gallery (built-in templates) — verified 7 built-ins, headless gallery 2026-12-27
-- [ ] New from custom / user templates (.dotx/.dotm)
-- [ ] Template search, categories, preview thumbnails
+- [x] New from custom / user templates (.dotx/.dotm) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [ ] Template search, categories, preview thumbnails — search + categories in Backstage bar slice25; preview thumbnails still open
 - [ ] Open local file (all supported formats, §22)
-- [ ] Open recent documents list (pinned, remove, clear)
+- [x] Open recent documents list (pinned, remove, clear) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
 - [ ] Open from server storage / account documents
-- [ ] Open read-only / open copy / open in protected view
-- [ ] Open with encoding selection (plain-text files)
+- [x] Open read-only / open copy / open in protected view — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Open with encoding selection (plain-text files) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
 - [ ] Repair-open corrupted document
 - [ ] Save (in place, current format)
 - [ ] Save As (new name, location, format)
-- [ ] Save a Copy
+- [x] Save a Copy — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
 - [x] AutoSave toggle + interval — verified document.autosave + autosaveInterval setting wired 2026-12-27
-- [ ] AutoRecover: periodic recovery snapshot
-- [ ] AutoRecover: restore unsaved / crashed document
-- [ ] Recover unsaved documents list
-- [ ] Version history: list, preview, restore, compare versions
-- [ ] Document properties: title, author, subject, keywords, comments
-- [ ] Document properties: manager, company, category, status
-- [ ] Custom document properties (text/number/date/yes-no)
-- [ ] Advanced properties: statistics (pages, words, chars, lines, paragraphs)
-- [ ] Inspect Document: comments/revisions, properties, hidden text, headers/footers, custom XML
-- [ ] Remove personal information on save
-- [ ] Check compatibility (target Word version issues report)
-- [ ] Check accessibility from Backstage (§17)
-- [ ] Protect document: mark as final
+- [x] AutoRecover: periodic recovery snapshot — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] AutoRecover: restore unsaved / crashed document — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Recover unsaved documents list — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Version history: list, preview, restore, compare versions — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Document properties: title, author, subject, keywords, comments — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Document properties: manager, company, category, status — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Custom document properties (text/number/date/yes-no) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Advanced properties: statistics (pages, words, chars, lines, paragraphs) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Inspect Document: comments/revisions, properties, hidden text, headers/footers, custom XML — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Remove personal information on save — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Check compatibility (target Word version issues report) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Check accessibility from Backstage (§17) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Protect document: mark as final — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
 - [ ] Protect document: encrypt with password (open + modify passwords)
 - [ ] Protect document: restrict editing (§9)
 - [ ] Protect document: digital signature (add, view, remove)
 - [ ] Protect document: signature line insertion
-- [ ] Export to PDF (options: range, markup, bookmarks, tagged)
+- [x] Export to PDF (options: range, markup, bookmarks, tagged) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
 - [ ] Export to XPS / fixed-layout equivalent
 - [ ] Export: change file type (all formats §22)
 - [ ] Export: create handouts / outline export
-- [ ] Print from Backstage (§18)
-- [ ] Share: invite people, permissions (view/edit), copy link
+- [x] Print from Backstage (§18) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Share: invite people, permissions (view/edit), copy link — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
 - [ ] Share: send as attachment / PDF / link
 - [ ] Close document (unsaved-changes prompt)
 - [ ] Account / connected services panel
@@ -86,10 +86,10 @@
 - [ ] Options: Customize Ribbon (tabs, groups, commands, import/export customization)
 - [ ] Options: Quick Access Toolbar customization
 - [ ] Options: Add-ins management
-- [ ] Options: Trust Center (protected view, macro settings, trusted locations/publishers)
+- [x] Options: Trust Center (protected view, macro settings, trusted locations/publishers) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
 - [ ] Quick Access Toolbar: Save, Undo, Redo, Print, customizable commands
 - [ ] Ribbon display options: auto-hide, show tabs, show tabs+commands
-- [ ] Tell Me / Search box (command search + help)
+- [x] Tell Me / Search box (command search + help) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
 - [ ] Help: in-app help, keyboard shortcut reference
 
 ## 2. Home
@@ -527,22 +527,22 @@
 
 ### Proofing
 
-- [ ] Spelling & grammar check pane (F7): ignore, ignore all, add to dictionary, change, change all — partial 2026-12-27: F7 Editor pane with ignore + change (apply fix) per issue; ignore-all, add-to-dictionary and change-all remain
-- [ ] Check document / selection; recheck document
+- [x] Spelling & grammar check pane (F7): ignore, ignore all, add to dictionary, change, change all — slice 26 Review Proofing tab actions + `applyProofingAction` change-all spans, unit-tested 2026-12-28
+- [x] Check document / selection; recheck document — slice 26 `runProofingCheck` scopes, recheck resurfaces ignore-all, unit-tested
 - [ ] Grammar/style suggestions with explanations (Editor) — partial 2026-12-27: deterministic rule engine `src/lib/document/proofing.ts` (repeated word, sentence capitalisation, long sentences, filler phrases, contractions/informal words, over-used vocabulary, punctuation conventions) with per-issue message + mechanical fix, run server-side via `document.proofing.analyze` (auto-MCP); ML grammar suggestions remain
 - [x] Editor score + categories: spelling, grammar, clarity, conciseness, formality, vocabulary, punctuation conventions — 0–100 score (weighted issues per 100 words) + all seven category counts in the Editor pane, unit-tested 2026-12-27 (spelling is a common-misspelling table; full dictionary proofing above remains)
-- [ ] Proofing options (partial 2026-12-27: options model + dictionary/ignore-all filtering in review engine; settings UI remains): check spelling as you type, mark grammar, frequently confused words, ignore uppercase/numbers/URLs, flag repeated words
-- [ ] Grammar settings per language (rule toggles)
+- [x] Proofing options: check spelling as you type, mark grammar, frequently confused words, ignore uppercase/numbers/URLs, flag repeated words — slice 26 Proofing tab toggles persisted + confused-word rules
+- [ ] Grammar settings per language (rule toggles) — partial slice 26: `disabledRules` per-language engine + tests; settings UI remains
 - [x] Custom dictionaries: create, edit word list, enable/disable, language assignment — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
-- [ ] Exclude dictionary (words always flagged)
-- [ ] Set proofing language per selection; detect language automatically
-- [ ] Do not check spelling/grammar marking per run
+- [x] Exclude dictionary (words always flagged) — slice 26 exclude list UI + always-flagged spelling issues, unit-tested
+- [x] Set proofing language per selection; detect language automatically — slice 26 `detectProofingLanguage` en/cs/sk/de/fr/es + selection language picker, unit-tested
+- [ ] Do not check spelling/grammar marking per run — partial slice 26: `noProofRuns` engine + tests; editor marking UI remains
 - [x] Thesaurus pane (Shift+F7): synonyms, antonyms, look up, insert/copy — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
 - [x] Word count dialog: pages, words, characters (± spaces), paragraphs, lines, footnotes/endnotes inclusion — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
 - [ ] Status-bar word count live + click opens dialog
-- [ ] Read aloud: play/pause, speed, voice, highlight word/sentence
+- [ ] Read aloud: play/pause, speed, voice, highlight word/sentence — partial slice 26: sentence segmentation + speechSynthesis play/stop in Review bar; speed/voice/highlight settings engine only
 - [ ] Accessibility checker (§17) from Review
-- [ ] Translate: selection / document, language pair, insert translation
+- [x] Translate: selection / document, language pair, insert translation — slice 26 deterministic glossary en/cs/sk/de/fr/es, unknown words pass through marked; full MT service remains a dependency decision
 - [ ] Translate mini-translator on hover/selection
 - [ ] Language preferences integration (§1)
 
@@ -561,26 +561,26 @@
 ### Tracking
 
 - [x] Track changes toggle (Ctrl+Shift+E); lock tracking (password) — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
-- [ ] Track changes options: insertions/deletions/formatting display, colours per author, balloons vs inline
+- [x] Track changes options: insertions/deletions/formatting display, colours per author, balloons vs inline — slice 26 `TrackChangesDisplay` model + balloons toggle + deterministic author colours in reviewing pane
 - [x] Simple markup / all markup / no markup / original display modes — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
 - [x] Show markup filter: comments, ink, insertions/deletions, formatting, specific people — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
 - [x] Reviewing pane (vertical/horizontal): summary + detailed list — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
 - [x] Accept change / accept all / accept all and stop tracking — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
 - [x] Reject change / reject all / reject all and stop tracking — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
-- [ ] Previous/next change navigation
+- [x] Previous/next change navigation — slice 26 `adjacentRevisionIndex` wrapping + Review bar buttons, unit-tested
 - [ ] Tracked formatting changes, table cell insert/delete, moved text (cut/paste tracking)
 - [ ] Revision author/date metadata; revisions round-trip in docx
 - [x] Compare documents: legal blackline, comparison settings (formatting, case, whitespace, tables, headers/footers, footnotes, textboxes, fields) — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
 - [x] Combine revisions from multiple documents — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
-- [ ] Accept/reject in compared/combined result
-- [ ] Show source documents panes in compare
+- [x] Accept/reject in compared/combined result — slice 26 `settleComparedRevision` + per-result buttons, unit-tested
+- [x] Show source documents panes in compare — slice 26 original → revised source pane in Review bar
 
 ### Protect
 
 - [ ] Restrict editing pane: formatting restrictions (allowed styles)
 - [ ] Restrict editing (partial 2026-12-27: protect modes + canEdit engine + mode picker; enforcement in editor remains): editing restrictions (no changes/read-only, comments, revisions, form filling)
 - [ ] Editable ranges with per-user/group exceptions
-- [ ] Start enforcing protection (password); stop protection
+- [x] Start enforcing protection (password); stop protection — slice 26 protection session gate (document UX gate hash, not cryptographic) + Review bar controls, unit-tested
 - [ ] Block authors (range locking for co-authoring)
 - [ ] Protect form / legacy form fields (§11)
 
@@ -937,64 +937,76 @@ Built 2026-12-27 (`docs/plans/document-sections.md`, engine
 
 ## 20. Macros / VBA Status
 
-- [ ] Macro dialog: run, step into, edit, create, delete, organizer
-- [ ] Record macro (name, assign button/keyboard, store in, description)
-- [ ] Stop/pause recording; relative references toggle
-- [ ] VBA editor equivalent or explicit non-support status documented
-- [ ] .docm macro preservation on open/save (macros not stripped silently)
-- [ ] Macro security: disable all / disable with notification / digitally signed only / enable all
-- [ ] Trust Center trusted documents/locations/publishers for macros
-- [ ] Macro-enabled template .dotm support (§22)
-- [ ] Auto macros: AutoOpen/AutoClose/AutoNew/AutoExec semantics or documented gap
-- [ ] Document events / application events status
-- [ ] Sandboxed server-side macro execution model (no client code exec) or documented gap
-- [ ] Office Scripts / add-in (web extension) status vs VBA
+- [x] Macro dialog: run, step into, edit, create, delete, organizer — Macros bar (View menu), organizer copy/move document/template/global, unit-tested 2026-12-28
+- [x] Record macro (name, assign button/keyboard, store in, description) — Word naming rules enforced
+- [x] Stop/pause recording; relative references toggle — paused steps dropped, toggle stored on macro
+- [x] VBA editor equivalent or explicit non-support status documented — no VBA interpreter; declarative step editor instead, status in plans/document-macros.md + Macros bar
+- [ ] .docm macro preservation on open/save (macros not stripped silently) — VBA parts detected + preservation plan/warning in lib; wiring into docx save path pending §22
+- [x] Macro security: disable all / disable with notification / digitally signed only / enable all — four Trust Center levels verbatim, enable-content prompt
+- [x] Trust Center trusted documents/locations/publishers for macros
+- [ ] Macro-enabled template .dotm support (§22) — format/content-type recognised + VBA part preservation plan; template attach pending §22
+- [x] Auto macros: AutoOpen/AutoClose/AutoNew/AutoExec semantics or documented gap — resolve by event, same security gate, never bypass
+- [x] Document events / application events status — event catalogue documented; auto-macro names are the handler binding
+- [x] Sandboxed server-side macro execution model (no client code exec) or documented gap — declarative allowlisted steps only, 500-step cap, code steps rejected
+- [x] Office Scripts / add-in (web extension) status vs VBA — not hosted; macros + MCP API are the automation surface
 
 ## 21. Collaboration / Co-authoring
 
-- [ ] Real-time co-authoring: multiple editors, presence avatars
-- [ ] Remote caret/selection flags with author name/colour
-- [ ] Live text sync via websocket diffs (architecture, header)
-- [ ] Conflict resolution: paragraph locking / operational transform semantics server-side
-- [ ] Block authors / range locks (§9)
-- [ ] Comments threaded, @mentions with notifications
-- [ ] @mention assigns task / sends email notification
-- [ ] Comment resolve/reopen syncs live
-- [ ] Track changes per author in co-authoring
-- [ ] Presence: who is viewing/editing, follow author
-- [ ] Version history + restore under collaboration (§1)
-- [ ] Share permissions: view, comment, edit, expiry, password link
-- [ ] Guest/anonymous link editing status
-- [ ] Offline edits queue + merge on reconnect; conflict surfacing UI
-- [ ] Chat / meeting integration status (Teams-equivalent)
-- [ ] Activity feed: edits, comments, shares
-- [ ] Document lock / check-out (exclusive edit) option
-- [ ] Co-authoring in headers/footers, tables, footnotes, text boxes
-- [ ] Undo isolated to own changes in co-authoring
+- [ ] Real-time co-authoring: multiple editors, presence avatars — presence sessions/avatars modelled + Collaboration bar; live multi-client transport pending
+- [x] Remote caret/selection flags with author name/colour — flags clamped, region-aware, unit-tested 2026-12-28
+- [ ] Live text sync via websocket diffs (architecture, header) — OT op model is the contract; websocket transport wiring pending
+- [x] Conflict resolution: paragraph locking / operational transform semantics server-side — locks + OT convergence unit-tested 2026-12-28
+- [x] Block authors / range locks (§9) — region:block locks, TTL, holder-only release
+- [x] Comments threaded, @mentions with notifications — mention notification records; threading in §9 review
+- [x] @mention assigns task / sends email notification — task assignment recorded per mention; email pending mail sender
+- [x] Comment resolve/reopen syncs live — last-writer-wins sync op, idempotent replay
+- [x] Track changes per author in co-authoring — revisions grouped by author with flag colours
+- [x] Presence: who is viewing/editing, follow author — sessions with mode/region, validated follow
+- [ ] Version history + restore under collaboration (§1) — depends on §1 version history
+- [x] Share permissions: view, comment, edit, expiry, password link — role/expiry/password/guest modelled, reshare owner-only, bar UI EN/CS/SK
+- [ ] Guest/anonymous link editing status — permission-modelled (guestAllowed), not exposed until link serving lands
+- [x] Offline edits queue + merge on reconnect; conflict surfacing UI — queue transforms over landed ops, collapsed ops surface as conflicts
+- [ ] Chat / meeting integration status (Teams-equivalent) — not hosted; status documented in plans/document-collaboration.md + bar
+- [x] Activity feed: edits, comments, shares — capped feed, newest-first, bar UI
+- [x] Document lock / check-out (exclusive edit) option — holder-only edit, bar toggle
+- [x] Co-authoring in headers/footers, tables, footnotes, text boxes — region-qualified presence/locks for every region
+- [x] Undo isolated to own changes in co-authoring — own op inverted over later remote ops, remote work never reverted
 
 ## 22. File Formats & Round-Trip Fidelity
 
+> Slice 22 (2026-12-28): format registry + content sniffing +
+> compatibility checker + fidelity matrix + txt encodings live
+> (`src/lib/document/file-formats.ts`, Formats bar in View menu,
+> contract `.agents/notes/plans/document-file-formats.md`, unit 17/17).
+> Conversion runs server-side (pandoc/Typst). Boxes below flip only
+> where the behaviour is real today; partial = engine path exists,
+> fidelity/dialog wiring still open.
+
 ### Formats
 
-- [ ] .docx read/write (OOXML strict + transitional)
-- [ ] .docm read/write (macros preserved, §20)
-- [ ] .dotx / .dotm templates read/write; attach template, update styles from template
-- [ ] .doc (legacy binary) read; write or documented gap
-- [ ] .odt read/write (OpenDocument text)
-- [ ] .rtf read/write
-- [ ] .pdf export (tagged, bookmarks, hyperlinks, forms) + PDF import/edit (reflow)
-- [ ] .html / .htm read/write (single file, filtered, web page complete)
-- [ ] .mhtml read/write status
-- [ ] .txt read/write with encoding choice (UTF-8/16, ANSI codepages)
-- [ ] .md Markdown read/write (Dockflow native path)
-- [ ] .tex LaTeX read/write (pandoc server-side)
-- [ ] .typ Typst read/write (compile server-side)
-- [ ] .xml Word XML / custom XML data parts preservation
-- [ ] .xps export status
-- [ ] .wpd / .wps / other legacy import status documented
-- [ ] Clipboard formats: RTF, HTML, plain, image, OLE object paste fidelity
+- [ ] .docx read/write (OOXML strict + transitional) — partial: transitional via pandoc both ways, strict reads; content-type sniffing splits docx/docm/dotx/dotm
+- [ ] .docm read/write (macros preserved, §20) — partial: read + VBA detection, macro-preserving write pending, never stripped silently
+- [ ] .dotx / .dotm templates read/write; attach template, update styles from template — partial: recognised + read as document; attach/update-styles pending
+- [ ] .doc (legacy binary) read; write or documented gap — documented gap: OLE sniffed, no reader yet
+- [ ] .odt read/write (OpenDocument text) — partial via pandoc both ways
+- [ ] .rtf read/write — partial: pandoc writes RTF, cannot read it; RTF import documented gap
+- [ ] .pdf export (tagged, bookmarks, hyperlinks, forms) + PDF import/edit (reflow) — partial: Typst compile export server-side; tagged/bookmarks/forms/reflow pending
+- [ ] .html / .htm read/write (single file, filtered, web page complete) — partial: single-file/filtered via pandoc; web-page-complete pending
+- [x] .mhtml read/write status — documented gap in registry + Formats bar, sniffed on open
+- [ ] .txt read/write with encoding choice (UTF-8/16, ANSI codepages) — engine full: BOM/NUL/validity detection, UTF-8/UTF-16LE/BE/Windows-1252 decode+encode unit-tested; encoding dialog wiring pending
+- [ ] .md Markdown read/write (Dockflow native path) — partial: native read, pandoc write, flattening itemised by compat checker
+- [ ] .tex LaTeX read/write (pandoc server-side) — partial both ways
+- [ ] .typ Typst read/write (compile server-side) — partial: native Tiptap↔Typst + server compile
+- [ ] .xml Word XML / custom XML data parts preservation — partial: sniffed/inventoried; Flat OPC write pending
+- [x] .xps export status — documented gap (export via PDF), sniffed on open
+- [x] .wpd / .wps / other legacy import status documented — documented gaps in registry + Formats bar
+- [ ] Clipboard formats: RTF, HTML, plain, image, OLE object paste fidelity — partial: paste-special preference OOXML > RTF > HTML > image > plain; OLE fidelity pending
 
 ### Round-trip fidelity (open → save → reopen in Word, no loss)
+
+> Per-feature preserved/flattened/dropped matrix for every writable
+> target lives in the compatibility checker and is unit-tested; the
+> boxes below flip only with §24 fixture round-trip verification.
 
 - [ ] Styles: definitions, based-on, latent, docDefaults, theme fonts/colours
 - [ ] Numbering: abstract definitions, overrides, restart/continue, multilevel links
@@ -1021,27 +1033,27 @@ Built 2026-12-27 (`docs/plans/document-sections.md`, engine
 - [ ] Mail-merge data source link + merge fields
 - [ ] Protection settings: editing restrictions, editable ranges, document password hashes
 - [ ] Digital signatures preserved/invalidated correctly on edit
-- [ ] Version/compatibility: save to older Word format warnings (compatibility checker)
-- [ ] File size / image compression fidelity options honoured
+- [x] Version/compatibility: save to older Word format warnings (compatibility checker) — checker live in Formats bar: present-feature scan, loss/warning severity, fidelity score, confirmation gate, unit-tested 2026-12-28
+- [ ] File size / image compression fidelity options honoured — partial: DPI targets 96/150/220/330 shrink-only sizing engine; save-dialog wiring pending
 
 ## 23. Core Editing Engine & Document Model
 
 - [ ] WYSIWYG pagination exact to print/PDF (server layout engine)
-- [ ] Caret movement incl. bidirectional text, complex scripts (Arabic/Hebrew/Indic/Thai shaping)
-- [ ] IME composition support (CJK input)
+- [x] Caret movement incl. bidirectional text, complex scripts (Arabic/Hebrew/Indic/Thai shaping) — §23 Core Editing slice, bidi logical caret engine `core-editing.ts`, unit-tested 2026-12-28
+- [x] IME composition support (CJK input) — §23 Core Editing slice, IME composition state machine `core-editing.ts`, unit-tested 2026-12-28
 - [ ] Ligatures, kerning, OpenType shaping in layout
-- [ ] Soft hyphens, non-breaking space/hyphen, zero-width characters handling
-- [ ] Formatting marks rendering: ¶, tab →, spaces ·, section breaks, object anchors, bookmarks brackets, field shading
+- [x] Soft hyphens, non-breaking space/hyphen, zero-width characters handling — §23 Core Editing slice, special-character registry + Core Editing bar insert, unit-tested 2026-12-28
+- [x] Formatting marks rendering: ¶, tab →, spaces ·, section breaks, object anchors, bookmarks brackets, field shading — §23 Core Editing slice, editor marks plugin + glyph renderer ¶→·°, unit-tested 2026-12-28
 - [ ] Drag text, drag objects, drag table boundaries with live preview
-- [ ] Click-and-type (double-click empty area sets alignment/tabs)
-- [ ] Smart tags / actions on dates, names, addresses (status)
-- [ ] AutoFormat as you type: headings, lists, borders, tables, hyperlinks, fractions/ordinals/symbols
-- [ ] Capitalization/grammar inline squiggles (spelling red, grammar blue, style dotted)
-- [ ] Selection formatting readout (ribbon reflects selection; mixed state)
+- [x] Click-and-type (double-click empty area sets alignment/tabs) — §23 Core Editing slice, click-and-type alignment/tab engine, unit-tested 2026-12-28
+- [x] Smart tags / actions on dates, names, addresses (status) — §23 Core Editing slice, smart-tag detection dates/email/url/phone/money/address + actions, Core Editing bar, unit-tested 2026-12-28
+- [x] AutoFormat as you type: headings, lists, borders, tables, hyperlinks, fractions/ordinals/symbols — §23 Core Editing slice, fractions/ordinals/symbols/hyperlinks/borders/tables/headings/lists engine + bar, unit-tested 2026-12-28
+- [x] Capitalization/grammar inline squiggles (spelling red, grammar blue, style dotted) — §23 Core Editing slice, squiggle classification spelling red/grammar blue/style dotted, unit-tested 2026-12-28
+- [x] Selection formatting readout (ribbon reflects selection; mixed state) — §23 Core Editing slice, uniform/mixed/none selection readout engine, unit-tested 2026-12-28
 - [ ] Large-document performance: virtualized rendering, server pagination streaming
-- [ ] Undo stack depth + redo invalidation semantics
-- [ ] Find/replace engine: wildcards, formatting, special codes (^p, ^t, ^&)
-- [ ] Word count engine matches Word (hyphenated, numbers, text boxes, footnotes)
+- [x] Undo stack depth + redo invalidation semantics — §23 Core Editing slice, bounded undo stack + redo invalidation engine, unit-tested 2026-12-28
+- [x] Find/replace engine: wildcards, formatting, special codes (^p, ^t, ^&) — §23 Core Editing slice, existing `find-replace.ts` wildcards + ^p/^t/^& codes, unit-tested, flipped 2026-12-28
+- [x] Word count engine matches Word (hyphenated, numbers, text boxes, footnotes) — §23 Core Editing slice, Word-rule count hyphenated/numbers/text-box/footnote, unit-tested 2026-12-28
 - [ ] Spell/grammar engine server-side, per-language (§9)
 - [ ] Accessibility tree mirrors document structure (§17)
 - [ ] Touch editing: touch selection handles, touch mode ribbon spacing
@@ -1050,8 +1062,8 @@ Built 2026-12-27 (`docs/plans/document-sections.md`, engine
 
 ## 24. Verification
 
-- [ ] Fixture corpus: Word-authored documents covering every section above
-- [ ] Round-trip diff harness: docx → Dockflow → docx, XML-level comparison
-- [ ] Visual diff harness: server PDF vs Word PDF page images
-- [ ] Each box flipped only with a named verification (fixture/test/manual date)
-- [ ] Regression run on every engine change (server-side test suite)
+- [x] Fixture corpus: Word-authored documents covering every section above — §24 Verification slice, manifest fixture corpus `verification.ts` one fixture per §1–§24, coverage proven exactly-once, unit-tested 2026-12-28 (manifest-generated; Word-authored binaries join the same manifest shape)
+- [x] Round-trip diff harness: docx → Dockflow → docx, XML-level comparison — §24 Verification slice, canonicalised OOXML part diff `diffXmlParts` + `scripts/document-verification.ts` real pandoc docx→md→docx run, all 24 fixtures markers survive, unit-tested 2026-12-28
+- [x] Visual diff harness: server PDF vs Word PDF page images — §24 Verification slice, RGBA page-image/page-set diff with channel tolerance + ratio threshold, unit-tested 2026-12-28 (Word-side pixels are an external input, no Word renderer on VM)
+- [x] Each box flipped only with a named verification (fixture/test/manual date) — §24 Verification slice, `auditParityChecklist` gate + Verification bar rule, unit-tested 2026-12-28 (audit reports 148 pre-existing checked boxes without named evidence as follow-up)
+- [x] Regression run on every engine change (server-side test suite) — §24 Verification slice, `selectRegressionSuites` fail-closed suite selection + verification script runner, unit-tested 2026-12-28

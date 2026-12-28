@@ -234,7 +234,7 @@ order.
       built merge-pending: 192/599 on stack)
 - [ ] **16** Vector 28 (27+28 merged/built: 431/283, §18 view)
 - [ ] **17** 3D 32 (29 physics + 30 rigging + 31 animation merged; §14 grease pencil next)
-- [ ] **17** 3D 39 (29 physics + 30 rigging + 31 animation merged; 32 grease pencil + 33 rendering/compositor + 34 video sequencer + 35 motion tracking/masking + 36 scripting/add-ons + 37 workspaces/editors + 38 keyboard/mouse/input built stacked; §21 performance/large scenes next)
+- [ ] **17** 3D 40 (29 physics + 30 rigging + 31 animation merged; 32 grease pencil + 33 rendering/compositor + 34 video sequencer + 35 motion tracking/masking + 36 scripting/add-ons + 37 workspaces/editors + 38 keyboard/mouse/input + 39 performance/large scenes built stacked; §22 accessibility next)
 - [ ] **18** CAD 26 (21–25 merged: 481/237)
 - [ ] **16** Vector 31 (28 merged, 29+30+31 built merge-pending: 458/256, §23 preferences + §24 accessibility + §25 i18n)
 - [ ] **16** Vector 33 (28 merged, 29+30+31+32+33 built merge-pending: 468/246, §23 preferences + §24 accessibility + §25 i18n + §26 formats + §27 core engine)
@@ -319,7 +319,7 @@ merge.
 - [ ] **33** Image 0/616 — compound boxes unchecked by convention,
       slices 1–27 landed; deepen partials (live glyph shaping,
       presence transport), flip compound clauses
-- [ ] **34** 3D Model 0/715 — same convention, slices 1–38 built/merged;
+- [ ] **34** 3D Model 0/715 — same convention, slices 1–39 built/merged;
       curve/volume nodes, simulation/repeat zones, image scopes
 - [ ] **35** Document 319/470 on §13 branch (304/485 on main) — §14
       Tables next after merge queue

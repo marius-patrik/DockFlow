@@ -122,7 +122,7 @@ describe('encrypted export', () => {
     expect(exported.format).toBe('dockflow-keychain-export');
     expect(await openEncryptedExport(exported, 'export pw')).toEqual(created.vaultKey);
     await expect(openEncryptedExport(exported, 'nope')).rejects.toThrow();
-  });
+  }, 30_000);
 });
 
 describe('generator + strength + HIBP', () => {

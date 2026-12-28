@@ -64,7 +64,7 @@ describe('token-colour vars (STYLING-ENGINE §T)', () => {
   });
 
   test('VS Code profile ships Dark/Light Modern hex as data, both modes', () => {
-    const profile = parseYaml(read('profiles/vscode/color.yaml'));
+    const profile = parseYaml(read('.data/resourcepacks/vscode/profiles/color.yaml'));
     const vars = profile.settings['appearance.themeVars'];
     for (const [name, [, dark, light]] of Object.entries(VARS)) {
       expect(vars.dark[`--${name}`]).toBe(dark);

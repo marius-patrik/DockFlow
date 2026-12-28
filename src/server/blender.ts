@@ -65,6 +65,7 @@ import { nodeGroupProcedures } from './blender-node-groups';
 import { paintProcedures } from './blender-paint';
 import { paintBrushInput } from './blender-paint-input';
 import { particleProcedures, particleSystemInput } from './blender-particles';
+import { performanceInput, performanceProcedures } from './blender-performance';
 import { physicsProcedures, physicsWorldInput } from './blender-physics';
 import { renderInput, renderProcedures } from './blender-rendering';
 import { sceneObjectProcedures } from './blender-scene-objects';
@@ -307,6 +308,7 @@ const documentInput = z
     scripting: scriptingInput.optional(),
     workspaces: workspacesInput.optional(),
     input: inputInput.optional(),
+    performance: performanceInput.optional(),
   })
   .refine((doc) => Buffer.byteLength(JSON.stringify(doc), 'utf8') <= MAX_DOCUMENT_BYTES, {
     message: 'Scene document exceeds 16 MB',
@@ -1000,6 +1002,7 @@ export const blenderRouter = t.router({
   ...scriptingProcedures,
   ...workspacesProcedures,
   ...inputProcedures,
+  ...performanceProcedures,
   exportGltf: protectedProcedure
     .input(z.object({ sceneId: z.number().int() }))
     .query(async ({ ctx, input }) => {

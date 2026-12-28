@@ -602,6 +602,11 @@ function RailOverflowMenu({
   );
 }
 
+function useEditOutline() {
+  const editMode = useAppStore((state) => state.shellEditMode);
+  return editMode ? 'outline-1 outline-dashed outline-offset-1 outline-muted-foreground/40' : '';
+}
+
 /** VS Code-style activity rail: a section of the one shell sidebar,
  * rendered inside AppSidebar (never a separate surface). Geometry/
  * colours come from --activitybar-* theme vars (defaults: 44px bar,

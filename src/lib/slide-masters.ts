@@ -131,6 +131,8 @@ export function ensureMasters(deck: SlideDeck): SlideDeck {
   return { ...deck, masters: [master], activeMasterId: master.id };
 }
 
+
+
 function mapMaster(deck: SlideDeck, masterId: string, fn: (m: SlideMaster) => SlideMaster) {
   const withMasters = ensureMasters(deck);
   return {
