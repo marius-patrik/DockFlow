@@ -885,7 +885,7 @@ check(
       '../src/components/github/wiki.tsx',
       '../src/components/github/discussions.tsx',
       '../src/components/github/gists.tsx',
-      '../src/i18n/index.ts',
+      '../src/i18n/en.ts',
       '../src/i18n/cs.ts',
       '../src/i18n/sk.ts',
     ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
@@ -907,7 +907,7 @@ check(
     [
       '../src/components/github/thread-detail.tsx',
       '../src/components/github/thread-meta.tsx',
-      '../src/i18n/index.ts',
+      '../src/i18n/en.ts',
       '../src/i18n/cs.ts',
       '../src/i18n/sk.ts',
     ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
@@ -929,7 +929,7 @@ check(
     [
       '../src/components/github/actions.tsx',
       '../src/components/github/workflow-file.tsx',
-      '../src/i18n/index.ts',
+      '../src/i18n/en.ts',
       '../src/i18n/cs.ts',
       '../src/i18n/sk.ts',
     ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
@@ -952,7 +952,7 @@ check(
       '../src/components/github/security.tsx',
       '../src/components/github/security-sections.tsx',
       '../src/components/github/security-dependencies.tsx',
-      '../src/i18n/index.ts',
+      '../src/i18n/en.ts',
       '../src/i18n/cs.ts',
       '../src/i18n/sk.ts',
     ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
@@ -977,7 +977,7 @@ check(
       '../src/components/github/insights.tsx',
       '../src/components/github/packages.tsx',
       '../src/components/github/releases.tsx',
-      '../src/i18n/index.ts',
+      '../src/i18n/en.ts',
       '../src/i18n/cs.ts',
       '../src/i18n/sk.ts',
     ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
@@ -1001,7 +1001,7 @@ check(
     [
       '../src/components/github/codespaces-copilot.tsx',
       '../src/components/GitHubConnectDialog.tsx',
-      '../src/i18n/index.ts',
+      '../src/i18n/en.ts',
       '../src/i18n/cs.ts',
       '../src/i18n/sk.ts',
     ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
@@ -1025,7 +1025,7 @@ check(
       '../src/components/github/issue-relations.tsx',
       '../src/components/github/pr-readiness.tsx',
       '../src/components/github/pr-files.tsx',
-      '../src/i18n/index.ts',
+      '../src/i18n/en.ts',
       '../src/i18n/cs.ts',
       '../src/i18n/sk.ts',
     ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
@@ -1049,7 +1049,7 @@ check(
     [
       '../src/components/github/code.tsx',
       '../src/components/github/refs.tsx',
-      '../src/i18n/index.ts',
+      '../src/i18n/en.ts',
       '../src/i18n/cs.ts',
       '../src/i18n/sk.ts',
     ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
@@ -1072,7 +1072,7 @@ check(
     [
       '../src/components/github/search-notifications.tsx',
       '../src/components/github/account.tsx',
-      '../src/i18n/index.ts',
+      '../src/i18n/en.ts',
       '../src/i18n/cs.ts',
       '../src/i18n/sk.ts',
     ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
@@ -1096,7 +1096,7 @@ check(
       '../src/components/github/projects.tsx',
       '../src/components/github/project-list.tsx',
       '../src/components/github/project-items.tsx',
-      '../src/i18n/index.ts',
+      '../src/i18n/en.ts',
       '../src/i18n/cs.ts',
       '../src/i18n/sk.ts',
     ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
@@ -1120,7 +1120,7 @@ check(
       '../src/components/github/settings.tsx',
       '../src/components/github/settings-actions.tsx',
       '../src/components/github/settings-more.tsx',
-      '../src/i18n/index.ts',
+      '../src/i18n/en.ts',
       '../src/i18n/cs.ts',
       '../src/i18n/sk.ts',
     ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
@@ -1144,7 +1144,7 @@ check(
     [
       '../src/components/github/orgs.tsx',
       '../src/components/github/org-settings.tsx',
-      '../src/i18n/index.ts',
+      '../src/i18n/en.ts',
       '../src/i18n/cs.ts',
       '../src/i18n/sk.ts',
     ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
@@ -1168,7 +1168,7 @@ check(
       '../src/components/github/social.tsx',
       '../src/components/github/repo-detail.tsx',
       '../src/components/github/thread-discovery.tsx',
-      '../src/i18n/index.ts',
+      '../src/i18n/en.ts',
       '../src/i18n/cs.ts',
       '../src/i18n/sk.ts',
     ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
@@ -1215,7 +1215,7 @@ check(
       '../src/server/github-discussions.ts',
       '../src/server/trpc.ts',
       '../src/components/github/discussions.tsx',
-      '../src/server/github.ts',
+      '../src/server/github/discussion-procedures.ts',
     ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
   ).then(
     ([server, trpc, ui, github]) =>
@@ -1234,7 +1234,7 @@ check(
     [
       '../src/server/github-review-threads.ts',
       '../src/server/trpc.ts',
-      '../src/server/github.ts',
+      '../src/server/github/review-procedures.ts',
       '../src/components/github/thread-detail.tsx',
       '../src/lib/github-review-threads.ts',
     ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
@@ -1273,7 +1273,7 @@ check(
   await Promise.all(
     [
       '../src/server/github-discussions.ts',
-      '../src/server/github.ts',
+      '../src/server/github/discussion-procedures.ts',
       '../src/components/github/discussions.tsx',
     ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
   ).then(
@@ -1292,7 +1292,7 @@ check(
   await Promise.all(
     [
       '../src/server/github-review-threads.ts',
-      '../src/server/github.ts',
+      '../src/server/github/review-procedures.ts',
       '../src/components/github/thread-detail.tsx',
       '../src/lib/github-review-threads.ts',
     ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
@@ -1316,18 +1316,19 @@ check(
     [
       '../src/server/github-comment-minimize.ts',
       '../src/server/github-minimized-states.ts',
-      '../src/server/github.ts',
+      '../src/server/github/review-procedures.ts',
+      '../src/server/github/discussion-procedures.ts',
       '../src/components/github/comment-minimize.tsx',
       '../src/lib/github-comment-minimize.ts',
     ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
   ).then(
-    ([server, states, github, ui, lib]) =>
+    ([server, states, github, discussion, ui, lib]) =>
       server.includes('githubMinimizeComment') &&
       server.includes('githubUnminimizeComment') &&
       server.includes('minimizeComment') &&
       states.includes('on Minimizable') &&
       github.includes('fetchCommentMinimizedStates') &&
-      github.includes('viewerCanMinimize') &&
+      discussion.includes('viewerCanMinimize') &&
       ui.includes('githubMinimizeComment') &&
       lib.includes('COMMENT_MINIMIZE_CLASSIFIERS'),
   ),
