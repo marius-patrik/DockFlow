@@ -240,8 +240,7 @@ checked — that is the flip condition for these boxes, TODO row 35).
   (`PanelSkeleton` list/table/cards/detail layouts and `PanelLoading`
   stage label + cancel, >10 s explanation; KiCad loading no longer
   renders as an empty state. Long-work callers still to adopt
-  stage/cancel.)
-- [x] **P0** Errors: plain-language cause + exact recovery action +
+  stage/cancel.)- [x] **P0** Errors: plain-language cause + exact recovery action +
   "details" disclosure with the technical message + copy-report button;
   never raw stack/compiler output; error boundary per panel with
   retry/reload-panel, shell survives. (`PanelError`/`PanelErrorBoundary`
@@ -655,9 +654,17 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 - [ ] **P0** Breakpoint behaviour designed per width (wide/standard/
   narrow/480 px): sidebar collapses to rail then overlay, omnibar keeps
   a usable minimum, statusbar sheds items by priority into overflow —
-  accept: screenshot set 320→2560 px, no clipped controls.
-- [ ] **P0** Empty-state and hint copy adapts to actual chrome ("pick a
-  panel from the sidebar" only when a sidebar is visible).
+  accept: screenshot set 320→2560 px, no clipped controls. (Group K:
+  one resolver `src/lib/responsive/` — breakpoint + chrome plan +
+  priority shedding, statusbar carries `data-breakpoint`/shed level,
+  contributed status labels shed icon-only below standard; screenshot
+  set remains, box stays open.)
+- [x] **P0** Empty-state and hint copy adapts to actual chrome ("pick a
+  panel from the sidebar" only when a sidebar is visible). (Group K:
+  `emptyHintVariant` — workspace hint names the sidebar only while the
+  sidebar region is visible, else the command palette; edge-area hint
+  offers drag only at ≥300 px, else add-tab, localised EN/CS/SK;
+  positive tests `tests/unit/responsive-chrome.test.ts`.)
 - [ ] **P0** Narrow windows: panels stack/scroll internally, dialogs fit
   with margin, menus flip/shift on-screen, tooltips reposition.
   (Transient caps slice: sheet/popover/preview-card/tooltip cap to
@@ -766,9 +773,13 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 ## 14. Delight & craft details
 
 - [x] **P1** Empty-state illustrations in the profile's visual language,
-  consistent stroke/colour system. (`PanelEmpty` renders concentric
-  theme-token rings behind the panel icon — profile colours/radius
-  drive it, one 1.5px stroke system on every panel empty state.)
+  consistent stroke/colour system. (TODO row 49: shared `PanelEmpty`
+  renders the hairline scene illustration — inbox/search/done/offline/
+  chart by empty kind via `emptyStateScene` — drawn from theme tokens
+  (`--foreground`/`--primary`/`--background` mixes, one stroke system),
+  so every profile's colours carry the art; wired into GitHub, Source
+  Control, SQL, PCB, schematic, Git and Video empty states; unit test
+  in panel-states.)
 - [ ] **P1** Icon craft: optical sizes, consistent stroke width per pack,
   animated icons animate meaningfully (not wiggle), file icons legible
   at 14 px.
@@ -842,6 +853,9 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   matching with diacritics folding, Help group in the command
   palette deep-linking via the existing `dockflow:help` event;
   offline and signed-out by construction, unit tests 6/6.
+  What's-new + docs lists filter in place by keyword/surface/date
+  (diacritics-folded, empty state offers clear) — unit tests
+  filter-help-list.
   PRD corpus now indexed too (TODO row 51): generated headings +
   lead paragraphs (`scripts/generate-prd-help-corpus.ts`, operator
   sections excluded) ship offline, palette Help group + Help centre
@@ -1201,8 +1215,13 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   palette catalogue; toolbar gained find, find/replace, go-to-line,
   go-to-symbol, minimap + word-wrap toggles persisting settings;
   breadcrumbs via `breadcrumbs.enabled`; Monaco shortcuts native.)
-- [ ] **P0** Unsaved/dirty/conflict states unmistakable; external-change
+- [x] **P0** Unsaved/dirty/conflict states unmistakable; external-change
   banner with reload/compare.
+  (TODO row 57: disk polled every 5s; clean buffer reloads with toast,
+  dirty buffer gets conflict banner — reload / keep mine / side-by-side
+  compare — and manual + autosave pause until resolved, so an external
+  change is never silently overwritten; unsaved/conflict status item
+  beside the tab dirty dot; pure `externalChangeState` verdict tested.)
 - [ ] **P1** Problems panel, formatting on save option, editor settings
   preview; split-editor sync scroll option.
 - [ ] **P2** Inline blame/hover docs when language services land.

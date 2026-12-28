@@ -1,0 +1,178 @@
+/**
+ * Typecheck without the local OOM (Patrik 2026-12-28, lever C).
+ *
+ * Full `tsc --noEmit` over src+scripts+tests (4,561 TS files at
+ * adoption) peaks past the VM's free RAM under parallel agent load
+ * and gets OOM-killed, so agents skipped it and CI found the type
+ * errors instead. Locally this runs the SAME compiler options
+ * (extends tsconfig.json, nothing relaxed) over a partition of the
+ * root files, one shard at a time, each incremental
+ * (.cache/typecheck/<shard>.tsbuildinfo): peak memory is one shard's
+ * program, repeat runs only recheck what changed. Coverage is the
+ * union of the shards = tsconfig.json's include, unit-tested
+ * (tests/unit/typecheck.test.ts) so a new src/ area cannot silently
+ * fall out of typechecking.
+ *
+ *   bun run typecheck              # local: sharded + incremental
+ *   bun run typecheck -- --full    # one tsc over everything
+ *   bun run typecheck -- --shard server
+ *   bun run typecheck -- --list
+ *
+ * CI (CI=true) runs --full: runners have the RAM, cold caches make
+ * shards pure overhead, and the required Typecheck check stays the
+ * exact single-program gate it always was.
+ */
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { parseLoadThresholds, waitForLoad } from './load-aware';
+
+const root = path.resolve(import.meta.dir, '..');
+
+/** Root-file partition of tsconfig.json's include (pure, tested). */
+export const SHARDS: Record<string, string[]> = {
+  components: ['src/components'],
+  lib: ['src/lib'],
+  server: ['src/server', 'src/db'],
+  app: [
+    'src/panels',
+    'src/i18n',
+    'src/hooks',
+    'src/store',
+    'src/App.tsx',
+    'src/index.tsx',
+    'src/rsbuild-env.d.ts',
+    'src/untyped-packages.d.ts',
+  ],
+  scripts: ['scripts'],
+  tests: ['tests', 'rsbuild.config.ts', 'drizzle.config.ts'],
+};
+
+/** tsconfig.json include roots the shards must jointly cover. */
+export const FULL_INCLUDE = ['src', 'scripts', 'tests', 'rsbuild.config.ts', 'drizzle.config.ts'];
+
+/** Ambient declarations every shard program needs (full include
+ * pulls them in as roots; a shard that imports the untyped packages
+ * without them fails TS7016 — measured). */
+export const AMBIENT = ['src/rsbuild-env.d.ts', 'src/untyped-packages.d.ts'];
+
+/** Generated per-shard tsconfig body (pure, tested). */
+export function shardConfig(name: string): object {
+  return {
+    extends: '../../tsconfig.json',
+    compilerOptions: {
+      noEmit: true,
+      incremental: true,
+      tsBuildInfoFile: `./${name}.tsbuildinfo`,
+    },
+    include: [...new Set([...(SHARDS[name] ?? []), ...AMBIENT])].map((p) => `../../${p}`),
+  };
+}
+
+/** Dedupe identical diagnostic lines across shards (a lib error is
+ * reported by every shard that imports it); order preserved. */
+export function dedupeDiagnostics(lines: string[]): string[] {
+  const seen = new Set<string>();
+  return lines.filter((l) => {
+    if (!/error TS\d+/.test(l)) return true;
+    if (seen.has(l)) return false;
+    seen.add(l);
+    return true;
+  });
+}
+
+function tscBin(): string {
+  const local = path.join(root, 'node_modules', '.bin', 'tsc');
+  return existsSync(local) ? local : 'tsc';
+}
+
+async function runTsc(args: string[]): Promise<{ code: number; out: string }> {
+  const proc = Bun.spawn([tscBin(), ...args], { cwd: root, stdout: 'pipe', stderr: 'pipe' });
+  const [out, err, code] = await Promise.all([
+    new Response(proc.stdout).text(),
+    new Response(proc.stderr).text(),
+    proc.exited,
+  ]);
+  return { code, out: `${out}${err}` };
+}
+
+async function main() {
+  const argv = process.argv.slice(2);
+  if (argv.includes('--list')) {
+    for (const [name, roots] of Object.entries(SHARDS)) console.log(`${name}: ${roots.join(', ')}`);
+    return;
+  }
+  const shardIdx = argv.indexOf('--shard');
+  const only = shardIdx >= 0 ? argv[shardIdx + 1] : undefined;
+  if (only && !SHARDS[only]) {
+    console.error(`typecheck: unknown shard "${only}" (have: ${Object.keys(SHARDS).join(', ')})`);
+    process.exit(2);
+  }
+  const full = argv.includes('--full') || (!only && process.env.CI === 'true');
+  const started = Date.now();
+  if (full) {
+    const r = await runTsc(['--noEmit']);
+    process.stdout.write(r.out);
+    console.log(
+      `typecheck ${r.code === 0 ? 'PASS' : 'FAIL'} (full, ${((Date.now() - started) / 1000).toFixed(1)}s)`,
+    );
+    process.exit(r.code === 0 ? 0 : 1);
+  }
+  const cacheDir = path.join(root, '.cache', 'typecheck');
+  mkdirSync(cacheDir, { recursive: true });
+  const names = only ? [only] : Object.keys(SHARDS);
+  const failures: string[] = [];
+  const diagnostics: string[] = [];
+  for (const name of names) {
+    // Headroom gate: a shard started at <20% available RAM is the
+    // measured OOM path; wait (bounded) instead of dying. Env
+    // thresholds still apply; DOCKFLOW_LOAD_GATE=0 disables.
+    if (!argv.includes('--no-load-gate')) {
+      const thresholds = parseLoadThresholds();
+      thresholds.minAvailableMemPct = Math.max(thresholds.minAvailableMemPct, 20);
+      // Memory is the OOM mechanism; load1 8 on 4 cpus is normal
+      // parallel-agent operation here, so only extreme load waits.
+      if (!process.env.DOCKFLOW_LOAD_MAX_LOAD1_PER_CPU && !process.env.DOCKFLOW_LOAD_MAX_LOAD1) {
+        thresholds.maxLoad1PerCpu = 4;
+      }
+      const waited = await waitForLoad({
+        thresholds,
+        timeoutMs: 600_000,
+        onWait: (ev) => console.log(`typecheck: waiting for headroom (${ev.reasons.join('; ')})`),
+      });
+      if (!waited.ok) {
+        console.error(
+          'typecheck: no memory/load headroom after 600s — run via bun scripts/heavy-gate.ts or retry when quiet',
+        );
+        process.exit(75);
+      }
+    }
+    const cfg = path.join(cacheDir, `tsconfig.${name}.json`);
+    writeFileSync(cfg, `${JSON.stringify(shardConfig(name), null, 2)}\n`);
+    const t0 = Date.now();
+    const r = await runTsc(['-p', cfg]);
+    const secs = ((Date.now() - t0) / 1000).toFixed(1);
+    console.log(`typecheck shard ${name}: ${r.code === 0 ? 'PASS' : 'FAIL'} (${secs}s)`);
+    if (r.code !== 0) {
+      failures.push(name);
+      const lines = r.out.split('\n').filter(Boolean);
+      if (lines.length === 0) {
+        lines.push(
+          `shard ${name}: tsc exited ${r.code} with no diagnostics (killed/OOM?) — retry via bun scripts/heavy-gate.ts -- bun run typecheck`,
+        );
+      }
+      diagnostics.push(...lines);
+    }
+  }
+  if (failures.length > 0) {
+    console.error(dedupeDiagnostics(diagnostics).join('\n'));
+    console.error(
+      `typecheck FAIL (shards: ${failures.join(', ')}; same options/coverage as --full)`,
+    );
+    process.exit(1);
+  }
+  console.log(
+    `typecheck PASS (${names.length} shard(s), incremental, ${((Date.now() - started) / 1000).toFixed(1)}s)`,
+  );
+}
+
+if (import.meta.main) await main();

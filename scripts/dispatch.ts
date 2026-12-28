@@ -17,6 +17,7 @@
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { classifyBranches, wipDecision } from './branch-hygiene-classify';
+import { admissionDecision } from './landing-policy';
 
 const root = path.resolve(import.meta.dir, '..');
 const task = process.argv[2];
@@ -91,6 +92,25 @@ if (!process.env.DOCKFLOW_ALLOW_OVER_WIP) {
     console.error(`dispatch: ${decision.reason} (tips: ${tips.join(', ')})`);
     console.error('dispatch: run bun run branches:hygiene --apply, land ready PRs, retry');
     process.exit(1);
+  }
+  // Admission freeze (lever C, ADR-0036): at mega pile size new
+  // production slices only grow the invalidation blast radius.
+  // gh failure fails open with a warning (offline Mac dispatch);
+  // the WIP limit above still applies.
+  const gh = Bun.spawnSync(
+    ['gh', 'pr', 'list', '--base', 'dev', '--state', 'open', '--json', 'isDraft', '--limit', '200'],
+    { cwd: root, stdout: 'pipe', stderr: 'pipe' },
+  );
+  if (gh.exitCode === 0) {
+    const prs = JSON.parse(gh.stdout.toString()) as { isDraft: boolean }[];
+    const ready = prs.filter((pr) => !pr.isDraft).length;
+    const admission = admissionDecision({ readyPrs: ready, slug: task });
+    if (!admission.allowed) {
+      console.error(`dispatch: ${admission.reason}`);
+      process.exit(1);
+    }
+  } else {
+    console.error('dispatch: WARNING ready-PR count unavailable (gh), admission gate skipped');
   }
 }
 

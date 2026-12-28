@@ -22,6 +22,7 @@ import { resolveMusicSettings } from '@/lib/music-settings';
 import { autoplayPlan } from '@/lib/music-settings-depth';
 import { nextRepeatMode } from '@/lib/music-shell';
 import { endpointUrl } from '@/lib/remote-servers/active-endpoint';
+import { resumeAudioContext } from '@/lib/resume-audio-context';
 import { getSettingsValues } from '@/lib/settings';
 import type { Playable } from './shared';
 import type { MusicPanelCore } from './use-music-panel-core';
@@ -109,7 +110,9 @@ export function useMusicPanelPlayback(ctx: MusicPanelCore) {
       setBufferedRanges([]);
       requestAnimationFrame(() => {
         ensureGraph();
-        void graphRef.current?.ctx.resume();
+        // Guarded: resuming a closed context (unmount raced this play)
+        // rejects with InvalidStateError and spams the console.
+        resumeAudioContext(graphRef.current?.ctx);
         const resumeKey = track.trackId != null ? `track:${track.trackId}` : '';
         const resume = parseResumeMap(localStorage.getItem('dockflow.music.resume'))[resumeKey];
         if (audioRef.current && shouldResume(resume, track.episodeId ? 'episode' : 'track')) {
@@ -125,7 +128,7 @@ export function useMusicPanelPlayback(ctx: MusicPanelCore) {
       ensureGraph,
       setLyricsFor,
       recoveryAttemptRef,
-      graphRef.current?.ctx.resume,
+      graphRef.current?.ctx,
       setAbLoop,
       setNowPlaying,
       setDurationMs,

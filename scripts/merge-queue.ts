@@ -17,6 +17,9 @@
  *
  * Usage:
  *   bun scripts/merge-queue.ts <branch> [--dry-run] [--skip-gates]
+ * Landing policy (lever C, ADR-0036, scripts/landing-policy.ts):
+ * serial only at <=4 ready PRs; 5-12 warns to batch, >=13 refuses
+ * serial and names the mega-batch command. No coordinator call.
  * Gates: ratchets + docs-drift + autonomy-smoke (fast, deterministic).
  * Full verify stays on the quiet tree / CI; typecheck via heavy-gate
  * is the caller's call when the slice touched types broadly.
@@ -25,6 +28,7 @@ import { mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { withRateLimitBackoff } from './landing-automation';
+import { landingDecision } from './landing-policy';
 
 const root = path.resolve(import.meta.dir, '..');
 const branch = process.argv[2];
@@ -73,6 +77,42 @@ try {
   if (exists.code !== 0) {
     console.error(`merge-queue: branch ${branch} not found`);
     process.exit(1);
+  }
+  // Policy gate: pile size decides serial vs batch vs mega.
+  if (!process.argv.includes('--force-serial')) {
+    const ghList = Bun.spawnSync(
+      [
+        'gh',
+        'pr',
+        'list',
+        '--base',
+        'dev',
+        '--state',
+        'open',
+        '--json',
+        'isDraft',
+        '--limit',
+        '200',
+      ],
+      { cwd: root, stdout: 'pipe', stderr: 'pipe' },
+    );
+    if (ghList.exitCode === 0) {
+      const ready = (JSON.parse(ghList.stdout.toString()) as { isDraft: boolean }[]).filter(
+        (pr) => !pr.isDraft,
+      ).length;
+      const policy = landingDecision(ready);
+      console.log(`merge-queue: landing policy ${policy.mode} — ${policy.reason}`);
+      if (policy.mode === 'mega') {
+        console.error(`merge-queue: refusing serial merge; run: ${policy.command}`);
+        console.error('merge-queue: --force-serial overrides (record why in TODO)');
+        process.exit(1);
+      }
+      if (policy.mode === 'batch') {
+        console.log(`merge-queue: batch train preferred (${policy.command}); continuing serial`);
+      }
+    } else {
+      console.log('merge-queue: WARNING ready-PR count unavailable (gh), policy gate skipped');
+    }
   }
   const ahead = (await git(['rev-list', '--count', `dev..${branch}`], true)).out.trim();
   console.log(`merge-queue: ${branch} is ${ahead} commit(s) ahead of dev`);
@@ -185,7 +225,9 @@ try {
   );
   await git(['fetch', 'origin', 'dev']);
   await git(['reset', '--hard', 'origin/dev']);
-  console.log(`merge-queue: ${branch} gates green, local dev synced to origin/dev`);
+  console.log(
+    `merge-queue: ${branch} PR auto-merge armed (gates green); local dev synced to origin/dev`,
+  );
   console.log(
     'merge-queue: release the slot (bun scripts/agent-slot.ts release <n>) and remove its worktree',
   );

@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { Plus, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField } from '@/components/FormErrorSummary';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -9,9 +10,11 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { useTRPC } from '@/lib/trpc';
 import { ActionsAdminSections } from './settings-actions';
 import { DangerZone, DeployKeysSettings, ModerationSettings, PagesSettings } from './settings-more';
+import { SettingsRequiredField } from './settings-required-field';
 import {
   githubErrorToast,
   relativeTime,
@@ -52,6 +55,34 @@ function GeneralSettings({ fullName }: { fullName: string }) {
   const [description, setDescription] = useState('');
   const [homepage, setHomepage] = useState('');
   const [defaultBranch, setDefaultBranch] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+  const errors = submitted
+    ? collectFormErrors([
+        {
+          fieldId: 'repo-settings-name',
+          label: t('repository.settingsPage.repoName'),
+          message: name.trim() ? null : t('formFieldRequired'),
+        },
+        {
+          fieldId: 'repo-settings-default-branch',
+          label: t('repository.settingsPage.defaultBranch'),
+          message: defaultBranch.trim() ? null : t('formFieldRequired'),
+        },
+      ])
+    : [];
+  const submit = () => {
+    setSubmitted(true);
+    if (!name.trim()) return focusFormField('repo-settings-name');
+    if (!defaultBranch.trim()) return focusFormField('repo-settings-default-branch');
+    setSubmitted(false);
+    update.mutate({
+      ...base,
+      name: name.trim(),
+      description: description.trim() || null,
+      homepage: homepage.trim() || null,
+      defaultBranch: defaultBranch.trim(),
+    });
+  };
   useEffect(() => {
     if (!settings.data) return;
     setName(settings.data.name);
@@ -77,26 +108,24 @@ function GeneralSettings({ fullName }: { fullName: string }) {
           : t('repository.settingsPage.adminNeeded')
       }
     >
+      <FormErrorSummary errors={errors} />
       <div className="grid gap-2 sm:grid-cols-2">
-        <div className="grid gap-1 text-xs text-muted-foreground">
-          {t('repository.settingsPage.repoName')}
-          <Input
-            aria-label={t('repository.settingsPage.repoName')}
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            className="h-7"
-          />
-        </div>
-        <div className="grid gap-1 text-xs text-muted-foreground">
-          {t('repository.settingsPage.defaultBranch')}
-          <Input
-            aria-label={t('repository.settingsPage.defaultBranch')}
-            value={defaultBranch}
-            onChange={(event) => setDefaultBranch(event.target.value)}
-            className="h-7"
-          />
-        </div>
-        <div className="grid gap-1 text-xs text-muted-foreground sm:col-span-2">
+        <SettingsRequiredField
+          id="repo-settings-name"
+          label={t('repository.settingsPage.repoName')}
+          value={name}
+          onChange={setName}
+          onEnter={submit}
+          error={errors.find((e) => e.fieldId === 'repo-settings-name')?.message}
+        />
+        <SettingsRequiredField
+          id="repo-settings-default-branch"
+          label={t('repository.settingsPage.defaultBranch')}
+          value={defaultBranch}
+          onChange={setDefaultBranch}
+          onEnter={submit}
+          error={errors.find((e) => e.fieldId === 'repo-settings-default-branch')?.message}
+        />        <div className="grid gap-1 text-xs text-muted-foreground sm:col-span-2">
           {t('repository.settingsPage.description')}
           <Input
             aria-label={t('repository.settingsPage.description')}
@@ -116,19 +145,7 @@ function GeneralSettings({ fullName }: { fullName: string }) {
         </div>
       </div>
       <div className="flex justify-end">
-        <Button
-          size="sm"
-          disabled={update.isPending || !name.trim() || !defaultBranch.trim()}
-          onClick={() =>
-            update.mutate({
-              ...base,
-              name: name.trim(),
-              description: description.trim() || null,
-              homepage: homepage.trim() || null,
-              defaultBranch: defaultBranch.trim(),
-            })
-          }
-        >
+        <Button size="sm" disabled={update.isPending} onClick={submit}>
           {t('repository.settingsPage.saveGeneral')}
         </Button>
       </div>
@@ -216,6 +233,16 @@ function AccessSettings({ fullName }: { fullName: string }) {
   const base = splitRepo(fullName);
   const access = useQuery(trpc.integrations.githubCollaborators.queryOptions(base));
   const [username, setUsername] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+  const errors = submitted
+    ? collectFormErrors([
+        {
+          fieldId: 'repo-settings-username',
+          label: t('repository.settingsPage.usernamePlaceholder'),
+          message: username.trim() ? null : t('formFieldRequired'),
+        },
+      ])
+    : [];
   const [permission, setPermission] = useState<(typeof PERMISSIONS)[number]>('push');
   const add = useMutation(
     trpc.integrations.githubAddCollaborator.mutationOptions({
@@ -231,6 +258,12 @@ function AccessSettings({ fullName }: { fullName: string }) {
       onError: githubErrorToast(t('repository.settingsPage.addCollaboratorFailed')),
     }),
   );
+  const submit = () => {
+    setSubmitted(true);
+    if (!username.trim()) return focusFormField('repo-settings-username');
+    setSubmitted(false);
+    add.mutate({ ...base, username: username.trim(), permission });
+  };
   const remove = useMutation(
     trpc.integrations.githubRemoveCollaborator.mutationOptions({
       onSuccess: invalidate,
@@ -330,11 +363,15 @@ function AccessSettings({ fullName }: { fullName: string }) {
           <Badge variant="outline">{permissionLabel(t, team.permission)}</Badge>
         </div>
       ))}
-      <div className="flex flex-wrap gap-2">
-        <Input
+      <FormErrorSummary errors={errors} />
+      <div className="flex flex-wrap items-end gap-2">
+        <SettingsRequiredField
+          id="repo-settings-username"
+          label={t('repository.settingsPage.usernamePlaceholder')}
           value={username}
-          onChange={(event) => setUsername(event.target.value)}
-          placeholder={t('repository.settingsPage.usernamePlaceholder')}
+          onChange={setUsername}
+          onEnter={submit}
+          error={errors[0]?.message}
           className="h-7 w-48"
         />
         <select
@@ -349,11 +386,7 @@ function AccessSettings({ fullName }: { fullName: string }) {
             </option>
           ))}
         </select>
-        <Button
-          size="sm"
-          disabled={!username.trim() || add.isPending}
-          onClick={() => add.mutate({ ...base, username: username.trim(), permission })}
-        >
+        <Button size="sm" disabled={add.isPending} onClick={submit}>
           <Plus className="size-4" /> {t('repository.settingsPage.addCollaborator')}
         </Button>
       </div>
@@ -380,6 +413,21 @@ function RulesetsSettings({ fullName }: { fullName: string }) {
   const [name, setName] = useState('');
   const [include, setInclude] = useState('~DEFAULT_BRANCH');
   const [selected, setSelected] = useState<string[]>(['deletion', 'non_fast_forward']);
+  const [submitted, setSubmitted] = useState(false);
+  const errors = submitted
+    ? collectFormErrors([
+        {
+          fieldId: 'repo-settings-ruleset-name',
+          label: t('repository.settingsPage.rulesetNamePlaceholder'),
+          message: name.trim() ? null : t('formFieldRequired'),
+        },
+        {
+          fieldId: 'repo-settings-ruleset-rules',
+          label: t('repository.settingsPage.rulesetsTitle'),
+          message: selected.length ? null : t('repository.settingsPage.rulesetRulesRequired'),
+        },
+      ])
+    : [];
   const create = useMutation(
     trpc.integrations.githubCreateRuleset.mutationOptions({
       onSuccess: () => {
@@ -390,6 +438,20 @@ function RulesetsSettings({ fullName }: { fullName: string }) {
       onError: githubErrorToast(t('repository.settingsPage.createRulesetFailed')),
     }),
   );
+  const submit = () => {
+    setSubmitted(true);
+    if (!name.trim() || selected.length === 0) return focusFormField('repo-settings-ruleset-name');
+    setSubmitted(false);
+    create.mutate({
+      ...base,
+      name: name.trim(),
+      include: include
+        .split(',')
+        .map((part) => part.trim())
+        .filter(Boolean),
+      rules: selected as Array<(typeof RULESET_RULES)[number][0]>,
+    });
+  };
   const setEnforcement = useMutation(
     trpc.integrations.githubUpdateRulesetEnforcement.mutationOptions({
       onSuccess: invalidate,
@@ -454,16 +516,24 @@ function RulesetsSettings({ fullName }: { fullName: string }) {
           </Button>
         </div>
       ))}
-      <div className="flex flex-wrap gap-2">
-        <Input
+      <FormErrorSummary errors={errors} />
+      <div className="flex flex-wrap items-end gap-2">
+        <SettingsRequiredField
+          id="repo-settings-ruleset-name"
+          label={t('repository.settingsPage.rulesetNamePlaceholder')}
           value={name}
-          onChange={(event) => setName(event.target.value)}
-          placeholder={t('repository.settingsPage.rulesetNamePlaceholder')}
+          onChange={setName}
+          onEnter={submit}
+          error={errors.find((e) => e.fieldId === 'repo-settings-ruleset-name')?.message}
           className="h-7 w-44"
         />
         <Input
           value={include}
           onChange={(event) => setInclude(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') submit();
+          }}
+          aria-label={t('repository.settingsPage.rulesetsTitle')}
           placeholder="~DEFAULT_BRANCH or refs/heads/main"
           className="h-7 min-w-48 flex-1"
         />
@@ -492,21 +562,7 @@ function RulesetsSettings({ fullName }: { fullName: string }) {
         ))}
       </div>
       <div className="flex justify-end">
-        <Button
-          size="sm"
-          disabled={!name.trim() || selected.length === 0 || create.isPending}
-          onClick={() =>
-            create.mutate({
-              ...base,
-              name: name.trim(),
-              include: include
-                .split(',')
-                .map((part) => part.trim())
-                .filter(Boolean),
-              rules: selected as Array<(typeof RULESET_RULES)[number][0]>,
-            })
-          }
-        >
+        <Button size="sm" disabled={create.isPending} onClick={submit}>
           <Plus className="size-4" /> {t('repository.settingsPage.createRuleset')}
         </Button>
       </div>
@@ -524,6 +580,16 @@ function WebhooksSettings({ fullName }: { fullName: string }) {
   const [events, setEvents] = useState('push');
   const [secret, setSecret] = useState('');
   const [deliveriesFor, setDeliveriesFor] = useState<number | null>(null);
+  const [submitted, setSubmitted] = useState(false);
+  const errors = submitted
+    ? collectFormErrors([
+        {
+          fieldId: 'repo-settings-webhook-url',
+          label: t('repository.settingsPage.webhooksTitle'),
+          message: url.trim() ? null : t('formFieldRequired'),
+        },
+      ])
+    : [];
   const deliveries = useQuery({
     ...trpc.integrations.githubWebhookDeliveries.queryOptions({
       ...base,
@@ -542,6 +608,20 @@ function WebhooksSettings({ fullName }: { fullName: string }) {
       onError: githubErrorToast(t('repository.settingsPage.createWebhookFailed')),
     }),
   );
+  const submit = () => {
+    setSubmitted(true);
+    if (!url.trim()) return focusFormField('repo-settings-webhook-url');
+    setSubmitted(false);
+    create.mutate({
+      ...base,
+      url: url.trim(),
+      events: events
+        .split(',')
+        .map((part) => part.trim())
+        .filter(Boolean),
+      secret: secret || undefined,
+    });
+  };
   const update = useMutation(
     trpc.integrations.githubUpdateWebhook.mutationOptions({
       onSuccess: invalidate,
@@ -649,16 +729,25 @@ function WebhooksSettings({ fullName }: { fullName: string }) {
           ) : null}
         </div>
       ))}
-      <div className="flex flex-wrap gap-2">
-        <Input
+      <FormErrorSummary errors={errors} />
+      <div className="flex flex-wrap items-end gap-2">
+        <SettingsRequiredField
+          id="repo-settings-webhook-url"
+          label={t('repository.settingsPage.webhooksTitle')}
           value={url}
-          onChange={(event) => setUrl(event.target.value)}
+          onChange={setUrl}
+          onEnter={submit}
           placeholder="https://example.com/hook"
+          error={errors[0]?.message}
           className="h-7 min-w-56 flex-1"
         />
         <Input
           value={events}
           onChange={(event) => setEvents(event.target.value)}
+          aria-label={t('repository.settingsPage.webhookEvents')}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') submit();
+          }}
           placeholder="push, pull_request"
           className="h-7 w-48"
         />
@@ -666,24 +755,14 @@ function WebhooksSettings({ fullName }: { fullName: string }) {
           type="password"
           value={secret}
           onChange={(event) => setSecret(event.target.value)}
+          aria-label={t('repository.settingsPage.secretPlaceholder')}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') submit();
+          }}
           placeholder={t('repository.settingsPage.secretPlaceholder')}
           className="h-7 w-44"
         />
-        <Button
-          size="sm"
-          disabled={!url.trim() || create.isPending}
-          onClick={() =>
-            create.mutate({
-              ...base,
-              url: url.trim(),
-              events: events
-                .split(',')
-                .map((part) => part.trim())
-                .filter(Boolean),
-              secret: secret || undefined,
-            })
-          }
-        >
+        <Button size="sm" disabled={create.isPending} onClick={submit}>
           <Plus className="size-4" /> {t('repository.settingsPage.addWebhook')}
         </Button>
       </div>

@@ -17,7 +17,7 @@ import { Label } from '@/components/ui/label';
 import { passkey, twoFactor, useSession } from '@/lib/auth-client';
 import { passkeyCeremonyOutcome } from '@/lib/auth-form/passkey-ceremony-outcome';
 import { passkeyDeleteWarning } from '@/lib/auth-form/passkey-delete-warning';
-import { passkeySupport } from '@/lib/auth-form/passkey-support';
+import { passkeyEnrolReadiness } from '@/lib/auth-form/passkey-enrol-readiness';
 import { flowProgress } from '@/lib/multi-step-flow/flow-progress';
 import { previousStepId } from '@/lib/multi-step-flow/previous-step-id';
 import { useTRPC } from '@/lib/trpc';
@@ -54,14 +54,15 @@ export function TwoFactorDialog({
   const [flowOrigin, setFlowOrigin] = useState<'enroll' | 'regenerate' | null>(null);
   const trpc = useTRPC();
   const { data: configured } = useQuery(trpc.authProviders.queryOptions());
-  const passkeyUi =
-    Boolean(configured?.passkey) &&
-    (configured?.passkeyOrigins ?? []).includes(window.location.origin) &&
-    passkeySupport({
-      isSecureContext: window.isSecureContext,
-      hasPublicKeyCredential: typeof PublicKeyCredential !== 'undefined',
-      conditionalMediationAvailable: false,
-    }).supported;
+  const passkeyReadiness = passkeyEnrolReadiness({
+    configLoaded: configured !== undefined,
+    serverConfigured: Boolean(configured?.passkey),
+    ceremonyOrigins: configured?.passkeyOrigins ?? [],
+    currentOrigin: window.location.origin,
+    isSecureContext: window.isSecureContext,
+    hasPublicKeyCredential: typeof PublicKeyCredential !== 'undefined',
+  });
+  const passkeyUi = passkeyReadiness.kind === 'ready';
   const [passkeys, setPasskeys] = useState<Array<{ id: string; name?: string | undefined }>>([]);
   const [passkeyName, setPasskeyName] = useState('');
   const [passkeyNotice, setPasskeyNotice] = useState<string | null>(null);
@@ -267,7 +268,14 @@ export function TwoFactorDialog({
             <p className="text-sm">
               Status: <span className="font-medium">{enabled ? 'On' : 'Off'}</span>
             </p>
-            {passkeyUi ? (
+            {passkeyReadiness.kind !== 'ready' ? (
+              <div className="grid gap-2 rounded-md border p-3">
+                <p className="text-sm font-medium">Passkeys</p>
+                <p role="status" className="text-sm text-muted-foreground">
+                  {passkeyReadiness.message}
+                </p>
+              </div>
+            ) : (
               <div className="grid gap-2 rounded-md border p-3">
                 <p className="text-sm font-medium">Passkeys</p>
                 {passkeys.length === 0 ? (
@@ -343,7 +351,7 @@ export function TwoFactorDialog({
                   </Button>
                 </div>
               </div>
-            ) : null}
+            )}
             {passwordField}
             {enabled ? (
               <MultiStepSummary

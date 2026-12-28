@@ -1,15 +1,17 @@
 /** Part 1 of 2 — split from ../EditorPanel.tsx; entry re-exports all parts. */
-import Editor from '@monaco-editor/react';
+import Editor, { DiffEditor } from '@monaco-editor/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Save } from 'lucide-react';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FilePenLine, FileText, Lock, Redo, Undo } from '@/components/AnimatedIcon';
 import { EditorBreadcrumbs } from '@/components/EditorBreadcrumbs';
+import { EditorExternalChangeBanner } from '@/components/editor-external-change-banner';
 import { buildEditorStatusItems } from '@/components/editor-status-items';
 import { isUnauthorized, PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
+import { externalChangeState } from '@/lib/editor/external-change-state';
 import { registerEditorActions } from '@/lib/editor-actions';
 import {
   type CursorState,
@@ -314,6 +316,7 @@ export function RealFileEditor({ path }: { path: string }) {
           : {}),
     }),
     enabled: Boolean(session),
+    refetchInterval: 5000,
   });
   const fileEncoding = saveEncoding ?? file.data?.encoding ?? 'utf8';
   const editorLanguage = file.data
@@ -363,6 +366,50 @@ export function RealFileEditor({ path }: { path: string }) {
     ((draft !== null && draft !== file.data.content) ||
       (saveEncoding !== null && saveEncoding !== file.data.encoding));
 
+  // External-change guard (TODO row 57): baseline is the disk content
+  // last agreed with. Disk moving under a clean buffer reloads with a
+  // toast; disk moving under a dirty buffer is a conflict — saving
+  // (manual + autosave) pauses until reload / keep mine / compare.
+  const [baseline, setBaseline] = useState<string | null>(null);
+  const [comparing, setComparing] = useState(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: path is the reset trigger when the editor switches files
+  useEffect(() => {
+    setBaseline(null);
+    setComparing(false);
+  }, [path]);
+  const changeState =
+    file.data && baseline !== null
+      ? externalChangeState({ baseline, disk: file.data.content, draft })
+      : 'clean';
+  const conflict = changeState === 'conflict';
+  useEffect(() => {
+    if (!file.data) return;
+    if (baseline === null) {
+      setBaseline(file.data.content);
+    } else if (changeState === 'external') {
+      setBaseline(file.data.content);
+      setDraft(null);
+      toast.add({ title: t('editorExternal.reloaded'), description: path });
+    } else if (changeState === 'converged') {
+      setBaseline(file.data.content);
+      setDraft(null);
+    }
+  }, [file.data, baseline, changeState, path, t]);
+  const resolveReload = () => {
+    if (!file.data) return;
+    setBaseline(file.data.content);
+    setDraft(null);
+    setComparing(false);
+    window.localStorage.removeItem(hotExitStorageKey(path));
+  };
+  const resolveKeepMine = () => {
+    if (!file.data) return;
+    // Agree with the new disk content; the buffer stays dirty against
+    // it, so the next save overwrites knowingly, never silently.
+    setBaseline(file.data.content);
+    setComparing(false);
+  };
+
   // files.hotExit: restore a persisted dirty draft once per file, then
   // keep it updated while dirty and clear it when clean/saved.
   const hotExitRestoredFor = useRef<string | null>(null);
@@ -399,7 +446,7 @@ export function RealFileEditor({ path }: { path: string }) {
   );
   const saveRef = useRef(() => {});
   saveRef.current = () => {
-    if (readonly || !dirty || save.isPending) return;
+    if (readonly || !dirty || save.isPending || conflict) return;
     if (formatOnSave && editorRef.current) {
       void editorRef.current
         .getAction('editor.action.formatDocument')
@@ -504,7 +551,7 @@ export function RealFileEditor({ path }: { path: string }) {
           label: 'Save',
           icon: Save,
           shortcut: '⌘S',
-          disabled: readonly || !dirty || save.isPending,
+          disabled: readonly || !dirty || save.isPending || conflict,
           separatorBefore: true,
           onSelect: () => saveRef.current(),
         },
@@ -544,10 +591,10 @@ export function RealFileEditor({ path }: { path: string }) {
     actions: [
       {
         id: 'file.save',
-        label: dirty ? 'Save (unsaved changes)' : 'Save',
+        label: conflict ? t('editorExternal.conflict') : dirty ? 'Save (unsaved changes)' : 'Save',
         icon: Save,
         shortcut: '⌘S',
-        disabled: readonly || !dirty || save.isPending,
+        disabled: readonly || !dirty || save.isPending || conflict,
         onSelect: () => saveRef.current(),
       },
       {
@@ -595,7 +642,7 @@ export function RealFileEditor({ path }: { path: string }) {
         label: 'Save file',
         icon: Save,
         shortcut: '⌘S',
-        disabled: readonly || !dirty || save.isPending,
+        disabled: readonly || !dirty || save.isPending || conflict,
         onSelect: () => saveRef.current(),
       },
       {
@@ -614,6 +661,11 @@ export function RealFileEditor({ path }: { path: string }) {
       },
     ],
     status: [
+      ...(conflict
+        ? [{ id: 'editor.conflict', label: t('editorExternal.conflict') }]
+        : dirty
+          ? [{ id: 'editor.unsaved', label: t('editorExternal.unsaved') }]
+          : []),
       ...(readonly ? [{ id: 'editor.readonly', label: 'Readonly' }] : []),
       {
         id: 'editor.cursor',
@@ -656,32 +708,51 @@ export function RealFileEditor({ path }: { path: string }) {
   return (
     <div data-context="editor" className="flex h-full flex-col bg-background">
       {breadcrumbsEnabled ? <EditorBreadcrumbs path={path} /> : null}
-      <div className="min-h-0 flex-1">
-        <Editor
-          path={lspActive && workspaceRoot ? workspaceFileUri(workspaceRoot, path) : path}
-          language={editorLanguage}
-          theme={monacoTheme}
-          value={content}
-          onChange={(value) => setDraft(value ?? '')}
-          onMount={(editor, monaco) => {
-            editorRef.current = editor;
-            registerSnippetCompletions(monaco);
-            publishEditorActions(editor, editorPanelId(path));
-            const dispose = registerMonacoClipboard(editor);
-            editor.onDidDispose(dispose);
-            publishEditorActions(editor, editorPanelId(path));
-            const cursorSub = editor.onDidChangeCursorSelection((event) => {
-              const model = editor.getModel();
-              setCursor({
-                line: event.selection.positionLineNumber,
-                column: event.selection.positionColumn,
-                selected: model ? model.getValueLengthInRange(event.selection) : 0,
-              });
-            });
-            editor.onDidDispose(() => cursorSub.dispose());
-          }}
-          options={monacoOptions}
+      {conflict ? (
+        <EditorExternalChangeBanner
+          path={path}
+          comparing={comparing}
+          onReload={resolveReload}
+          onKeepMine={resolveKeepMine}
+          onToggleCompare={() => setComparing((value) => !value)}
         />
+      ) : null}
+      <div className="min-h-0 flex-1">
+        {conflict && comparing ? (
+          <DiffEditor
+            language={editorLanguage}
+            theme={monacoTheme}
+            original={file.data.content}
+            modified={content}
+            options={{ ...monacoOptions, readOnly: true, renderSideBySide: true }}
+          />
+        ) : (
+          <Editor
+            path={lspActive && workspaceRoot ? workspaceFileUri(workspaceRoot, path) : path}
+            language={editorLanguage}
+            theme={monacoTheme}
+            value={content}
+            onChange={(value) => setDraft(value ?? '')}
+            onMount={(editor, monaco) => {
+              editorRef.current = editor;
+              registerSnippetCompletions(monaco);
+              publishEditorActions(editor, editorPanelId(path));
+              const dispose = registerMonacoClipboard(editor);
+              editor.onDidDispose(dispose);
+              publishEditorActions(editor, editorPanelId(path));
+              const cursorSub = editor.onDidChangeCursorSelection((event) => {
+                const model = editor.getModel();
+                setCursor({
+                  line: event.selection.positionLineNumber,
+                  column: event.selection.positionColumn,
+                  selected: model ? model.getValueLengthInRange(event.selection) : 0,
+                });
+              });
+              editor.onDidDispose(() => cursorSub.dispose());
+            }}
+            options={monacoOptions}
+          />
+        )}
       </div>
     </div>
   );

@@ -158,7 +158,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--highlight-solid-foreground': [
     {
       area: 'index.css',
-      count: 4,
+      count: 6,
     },
   ],
   '--highlight-width': [
@@ -250,7 +250,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--input-radius': [
     {
       area: 'index.css',
-      count: 2,
+      count: 3,
     },
   ],
   '--label-fade-width': [

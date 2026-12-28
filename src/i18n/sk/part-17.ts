@@ -36,6 +36,17 @@ export default {
     aria: '3D pohľad PCB — ťahaním otáčajte, shift+ťahanie posúva, koliesko zoomuje, kliknutím na súčiastku krížovo sonduje',
   },
   editorBlameUncommitted: 'Zatiaľ nepotvrdené',
+  editorExternal: {
+    title: 'Súbor sa zmenil na disku.',
+    body: '{{path}} bol upravený mimo editor a vy máte neuložené zmeny. Ukladanie je pozastavené, kým si nevyberiete.',
+    compare: 'Porovnať',
+    hideCompare: 'Skryť porovnanie',
+    keepMine: 'Ponechať moje',
+    reload: 'Načítať z disku',
+    reloaded: 'Znovu načítané — súbor sa zmenil na disku',
+    unsaved: 'Neuložené zmeny',
+    conflict: 'Konflikt: zmenené na disku',
+  },
   testingView: {
     title: 'Testovanie',
     run: 'Spustiť test',
@@ -567,6 +578,52 @@ export default {
     strengthStrong: 'Silné',
     atLeastCharacters: 'Aspoň {{count}} znakov',
   },
+<<<<<<< HEAD
+=======
+  panelStates: {
+    loadingStage: 'Načítanie…',
+    loadingLong:
+      '{{stage}} Stále pracujem po {{seconds}} s — ostatné panely môžete používať ďalej.',
+    cancelLoading: 'Zrušiť',
+    staleOffline: 'Offline — zobrazujem dáta z {{time}}',
+    staleUnknownTime: 'skoršieho času',
+    staleMinutes: 'Aktualizované pred {{count}} min',
+    staleHours: 'Aktualizované pred {{count}} h',
+    conflictMine: 'Vaša verzia',
+    conflictTheirs: 'Druhá verzia',
+    conflictKeepMine: 'Ponechať moju',
+    conflictUseTheirs: 'Použiť druhú verziu',
+    conflictKeepBoth: 'Ponechať obe ako kópiu',
+    undo: 'Vrátiť späť',
+    retryFailed: 'Skúsiť neúspešné znova',
+    pastedFiles: 'Vložených {{count}} súborov',
+    pastePartial: 'Vložených {{succeeded}} z {{total}} — {{failed}} zlyhalo',
+    copiedFiles: 'Skopírovaných {{count}} súborov',
+    copyPartial: 'Skopírovaných {{succeeded}} z {{total}} — {{failed}} zlyhalo',
+    movedFiles: 'Presunutých {{count}} súborov',
+    movePartial: 'Presunutých {{succeeded}} z {{total}} — {{failed}} zlyhalo',
+    firstCommitTitle: 'Prvý commit hotový',
+    firstCommitBody: 'Vaša práca je teraz v histórii — každý ďalší commit na ňu nadväzuje.',
+    vaultCreatedTitle: 'Trezor vytvorený',
+    vaultCreatedBody: 'Vaše heslá sú šifrované na tomto zariadení. Uschovajte si obnovovací kľúč.',
+    profileSavedTitle: 'Profil uložený',
+    profileSavedBody: 'Váš vzhľad je uložený ako profil, ku ktorému sa môžete kedykoľvek vrátiť.',
+    profileDeleted: 'Profil {{label}} zmazaný',
+    committed: 'Commitnuté',
+    noTableTitle: 'Nie je vybraná tabuľka',
+    noTablePurpose: 'Vyberte tabuľku v bočnom paneli, alebo spustite SQL v záložke SQL.',
+    openSqlTab: 'Otvoriť záložku SQL',
+    showTables: 'Zobraziť tabuľky',
+    emptyProjectTitle: 'Prázdny projekt',
+    emptyProjectPurpose: 'Vytvorte súbor alebo priečinok a začnite.',
+    newFile: 'Nový súbor',
+    newFolder: 'Nový priečinok',
+    noImageTitle: 'Nie je otvorený obrázok',
+    noImagePurpose: 'Vytvorte nový obrázok alebo otvorte súbor PSD / obrázok.',
+    newImage: 'Nový obrázok',
+    openImage: 'Otvoriť…',
+  },
+>>>>>>> origin/dev
   fontPicker: {
     themeDefault: 'Predvolené podľa motívu',
     custom: 'Vlastná sada…',
@@ -617,6 +674,7 @@ export default {
     summaryBackupCodesValue: '{{count}} vygenerovaných, zobrazia sa ďalej',
     summaryRegenerate: 'Existujúce záložné kódy',
     summaryRegenerateValue: 'Prestávajú fungovať',
+<<<<<<< HEAD
   },
   panelStates: {
     loadingStage: 'Načítanie…',
@@ -660,5 +718,7 @@ export default {
     noImagePurpose: 'Vytvorte nový obrázok alebo otvorte súbor PSD / obrázok.',
     newImage: 'Nový obrázok',
     openImage: 'Otvoriť…',
+=======
+>>>>>>> origin/dev
   },
 };

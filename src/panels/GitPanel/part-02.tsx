@@ -580,11 +580,7 @@ export function GitPanel() {
   if (status.isPending) return <PanelLoading label="Loading source control…" />;
   if (status.isError) {
     return (
-      <PanelEmpty
-        icon={<GitBranch />}
-        title="No git repository"
-        description={status.error.message}
-      />
+      <PanelEmpty kind="offline" title="No git repository" description={status.error.message} />
     );
   }
 
@@ -616,7 +612,7 @@ export function GitPanel() {
               <DiffView selected={selected} view={diffView} />
             ) : (
               <PanelEmpty
-                icon={<GitCommitHorizontal />}
+                kind="no-results"
                 title="No file selected"
                 description="Pick a staged, changed or untracked file on the left."
               />
