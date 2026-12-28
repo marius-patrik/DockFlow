@@ -7,6 +7,7 @@ import { assertWorkspacePathAllowed, isEnvFile } from '../workspace-path';
 import { LspConnection } from './connection';
 import { documentKey, fileUriToPath, pathToFileUri, relativeToRoot } from './file-uri';
 import { languageIdForPath } from './language-id-for-path';
+import { normalizeDiagnosticResult } from './normalize-diagnostic-result';
 import type { LanguageServerDefinition } from './registry';
 import {
   remoteCreateDocument,
@@ -386,16 +387,23 @@ export class LspSession {
       return this.diagnostics.get(key) ?? [];
     }
     try {
-      const report = await this.connection.request<{
+      const previousResultId = this.diagnosticResultIds.get(documentKey(doc.uri));
+      // Servers may answer null; normalise to an unchanged report so
+      // the cache and push diagnostics keep the last known items.
+      const report = normalizeDiagnosticResult(
+        'textDocument/diagnostic',
+        await this.connection.request('textDocument/diagnostic', {
+          textDocument: { uri: doc.uri },
+          identifier: provider.identifier,
+          previousResultId,
+        }),
+        previousResultId,
+      ) as {
         kind: string;
         resultId?: string;
         items?: Diagnostic[] | undefined;
         relatedDocuments?: Record<string, { kind: string; items?: Diagnostic[] | undefined }>;
-      }>('textDocument/diagnostic', {
-        textDocument: { uri: doc.uri },
-        identifier: provider.identifier,
-        previousResultId: this.diagnosticResultIds.get(documentKey(doc.uri)),
-      });
+      };
       if (report.kind === 'full') {
         this.diagnostics.set(documentKey(doc.uri), report.items ?? []);
         this.broadcast({
