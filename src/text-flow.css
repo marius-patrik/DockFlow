@@ -1,0 +1,23 @@
+/*
+ * Text flow base (UX checklist §5): prose hyphenates and wraps
+ * instead of overflowing or leaving ragged gaps; headings balance.
+ * Separate file for the same reason as tabular-numbers.css —
+ * index.css is a god-file (TODO row 28) and touching it trips the
+ * per-file line lint. Hyphenation follows the document language
+ * (html lang is kept in sync with the UI locale), so EN/CS/SK all
+ * hyphenate with their own dictionaries.
+ */
+p,
+[data-prose] {
+  hyphens: auto;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+
+h1,
+h2,
+h3,
+h4,
+[data-heading] {
+  text-wrap: balance;
+}

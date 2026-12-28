@@ -509,6 +509,7 @@ export default {
     symRecent: 'Recently used',
     symGridLimit: 'Showing the first {{limit}} — search or pick a subset to narrow down.',
     symPick: 'Pick a symbol, then Insert (or double-click).',
+    symPickFirst: 'Pick a symbol first.',
     symInsert: 'Insert',
     symAutoCorrect: 'AutoCorrect:',
     symAssign: 'Assign',

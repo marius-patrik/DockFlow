@@ -1,17 +1,21 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
-import { useCallback, useState } from 'react';
+import { useCallback, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Markdown } from '@/components/chat/markdown';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
 import { formatFileSize } from '@/lib/date-time/format-file-size';
 import { formatRelativeTime } from '@/lib/date-time/format-relative-time';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import {
   parseSavedReplies,
   removeSavedReply,
@@ -146,7 +150,9 @@ export function CommentComposer({
   placeholder?: string;
 }) {
   const { t } = useTranslation();
+  const bodyId = useId();
   const [body, setBody] = useState('');
+  const [submitted, setSubmitted] = useState(false);
   const [savedReplies, setSavedReplies] = useState<SavedReply[]>(() =>
     parseSavedReplies(localStorage.getItem(SAVED_REPLIES_KEY)),
   );
@@ -155,15 +161,60 @@ export function CommentComposer({
     setSavedReplies(next);
     localStorage.setItem(SAVED_REPLIES_KEY, JSON.stringify(next));
   };
+  const errors = submitted
+    ? validateRequiredText(
+        [{ fieldId: bodyId, label: t('repository.comment'), value: body }],
+        t('formFieldRequired'),
+      )
+    : [];
+  const requireBody = (): boolean => {
+    setSubmitted(true);
+    const first = firstFormErrorFieldId(
+      validateRequiredText(
+        [{ fieldId: bodyId, label: t('repository.comment'), value: body }],
+        t('formFieldRequired'),
+      ),
+    );
+    if (first) {
+      focusFormField(first);
+      return false;
+    }
+    return true;
+  };
+  const submitComment = () => {
+    if (!requireBody()) return;
+    onSubmit(body.trim());
+    setBody('');
+    setSubmitted(false);
+  };
   return (
     <div className="grid gap-2">
-      <Textarea
-        value={body}
-        onChange={(event) => setBody(event.target.value)}
-        placeholder={placeholder ?? t('repository.commentPlaceholder')}
-        rows={4}
-        className="min-w-0"
-      />
+      <FormErrorSummary errors={errors} />
+      <div className="grid gap-1">
+        <Label htmlFor={bodyId} className="text-xs">
+          {t('repository.comment')}
+          <RequiredMark />
+        </Label>
+        <Textarea
+          id={bodyId}
+          aria-required
+          aria-invalid={errors[0] ? true : undefined}
+          aria-describedby={errors[0] ? `${bodyId}-error` : undefined}
+          value={body}
+          onChange={(event) => setBody(event.target.value)}
+          onKeyDown={(event) => {
+            if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') submitComment();
+          }}
+          placeholder={placeholder ?? t('repository.commentPlaceholder')}
+          rows={4}
+          className="min-w-0"
+        />
+        {errors[0] ? (
+          <p id={`${bodyId}-error`} className="text-xs text-destructive">
+            {errors[0].message}
+          </p>
+        ) : null}
+      </div>
       <div className="flex flex-wrap items-center gap-2">
         <select
           className={selectClassName}
@@ -195,8 +246,8 @@ export function CommentComposer({
           size="sm"
           variant="ghost"
           className="h-7"
-          disabled={!body.trim()}
           onClick={() => {
+            if (!requireBody()) return;
             const name = body.trim().split('\n')[0].slice(0, 60);
             persistReplies(
               upsertSavedReply(savedReplies, {
@@ -227,14 +278,7 @@ export function CommentComposer({
         </span>
       </div>
       <div className="flex justify-end">
-        <Button
-          size="sm"
-          disabled={pending || !body.trim()}
-          onClick={() => {
-            onSubmit(body.trim());
-            setBody('');
-          }}
-        >
+        <Button size="sm" disabled={pending} onClick={submitComment}>
           {pending ? t('repository.posting') : t('repository.comment')}
         </Button>
       </div>

@@ -65,18 +65,28 @@ switch ($Command) {
     }
   }
   'update' {
+    # Restart only what changed (scripts/classify-update.ts): client-only
+    # merges ff under the running Rsbuild dev server and apply via HMR —
+    # page and session untouched. API restarts only for server/db/deps,
+    # batched to at most one per 10 min; db:push only for schema.
     $before = git rev-parse HEAD
     git fetch origin $Branch
+    $after = git rev-parse "origin/$Branch"
+    if ($before -eq $after) { Log 'already at latest'; break }
+    $changed = git diff --name-only "$before..$after"
+    $class = ($changed | & $Bun run scripts/classify-update.ts) | ConvertFrom-Json
+    $stamp = Join-Path $LogDir 'last-api-restart'
+    if ($class.apiRestart -and (Test-Path $stamp) -and ((Get-Date) - (Get-Item $stamp).LastWriteTime).TotalMinutes -lt 10) {
+      Log "update pending (api restart batched, <10m since last): $before -> $after"; break
+    }
     git checkout $Branch
     git merge --ff-only "origin/$Branch"
-    $after = git rev-parse HEAD
-    if ($before -ne $after) {
-      Log "updated $before -> $after"
-      & $Bun install
-      Start-One 'db' @('run','scripts/db-embedded.ts'); Start-Sleep 5
-      & $Bun run db:push
-      Stop-Stack; Start-Sleep 2; Start-Stack
-    } else { Log 'already at latest' }
+    Log "updated $before -> $after clientOnly=$($class.clientOnly) api=$($class.apiRestart) db=$($class.dbPush) install=$($class.install) dev=$($class.devRestart)"
+    if ($class.install) { & $Bun install }
+    if ($class.dbPush) { Start-One 'db' @('run','scripts/db-embedded.ts'); Start-Sleep 5; & $Bun run db:push }
+    if ($class.devRestart) { Stop-One 'dev' }
+    if ($class.apiRestart) { Stop-One 'api'; Set-Content $stamp (Get-Date -Format o) }
+    Start-Stack
   }
   'autostart' {
     $ps = 'powershell.exe'

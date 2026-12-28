@@ -73,11 +73,11 @@ export function SettingsForm({
             className="min-w-0"
             aria-describedby={section.description ? `setting-section-${section.id}` : undefined}
           >
-            <FieldLegend className="mb-0">{section.title}</FieldLegend>
+            <FieldLegend className="mb-0 leading-ui">{section.title}</FieldLegend>
             {section.description ? (
               <p
                 id={`setting-section-${section.id}`}
-                className="-mt-3 text-sm text-muted-foreground"
+                className="mt-1 text-sm leading-ui text-muted-foreground"
               >
                 {section.description}
               </p>
@@ -85,7 +85,7 @@ export function SettingsForm({
             {/* Two columns once the viewport is wide enough for
                 ~26rem columns; minmax(0,1fr) so a long label or
                 control can never widen a column past the panel. */}
-            <FieldGroup className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-x-10 gap-y-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+            <FieldGroup className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start items-start gap-x-10 gap-y-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
               {section.fields.map((field) => (
                 <SettingFieldControl
                   key={field.key}

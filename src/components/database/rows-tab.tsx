@@ -213,6 +213,7 @@ export function RowsTab({
             <Tip content={hasPk ? 'Edit row' : 'No primary key — edit via SQL'}>
               <Button
                 size="icon"
+                aria-label="Edit row"
                 variant="ghost"
                 className="size-7"
                 disabled={!hasPk}
@@ -224,6 +225,7 @@ export function RowsTab({
             <Tip content={hasPk ? 'Delete row' : 'No primary key — delete via SQL'}>
               <Button
                 size="icon"
+                aria-label="Delete row"
                 variant="ghost"
                 className="size-7"
                 disabled={!hasPk}
@@ -583,6 +585,7 @@ export function RowsTab({
         <span className="ml-auto flex gap-1">
           <Button
             size="icon"
+            aria-label="Previous page"
             variant="ghost"
             className="size-8"
             disabled={page === 0}
@@ -592,6 +595,7 @@ export function RowsTab({
           </Button>
           <Button
             size="icon"
+            aria-label="Next page"
             variant="ghost"
             className="size-8"
             disabled={page + 1 >= pageCount}

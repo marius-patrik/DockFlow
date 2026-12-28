@@ -1,4 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField } from '@/components/FormErrorSummary';
+import { HierarchyRequiredField } from '@/components/kicad/hierarchy-required-field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { parseSchematic, type Schematic } from '@/lib/kicad/schematic';
@@ -19,6 +22,7 @@ import {
   syncSheetPins,
   updateSheet,
 } from '@/lib/kicad/schematic-hierarchy';
+import { schematicHierarchyFormErrors } from '@/lib/kicad/schematic-hierarchy-form-errors';
 
 interface Props {
   /** Sheet currently being edited. */
@@ -88,6 +92,10 @@ export function SchematicHierarchySection(props: Props) {
   const [sheetName, setSheetName] = useState('');
   const [selectedSheetUuid, setSelectedSheetUuid] = useState<string | null>(null);
   const [pinName, setPinName] = useState('');
+  const [sheetSubmitted, setSheetSubmitted] = useState(false);
+  const [selectionSubmitted, setSelectionSubmitted] = useState(false);
+  const [pinSubmitted, setPinSubmitted] = useState(false);
+  const { t } = useTranslation();
   const [message, setMessage] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
   const tree = useMemo(() => sheetTree(root, search), [root, search]);
@@ -103,6 +111,70 @@ export function SchematicHierarchySection(props: Props) {
     } catch (error) {
       setMessage(error instanceof Error ? error.message : String(error));
     }
+  };
+
+  const formValues = {
+    sheetName,
+    selectedSymbolCount: props.selectedSymbolUuids.length,
+    pinName,
+  };
+  const formMessages = {
+    required: t('formFieldRequired'),
+    sheetName: 'New sheet name',
+    sheetFromSelection: 'Sheet from selection',
+    selectSymbolsFirst: t('kicadSheetSelectSymbolsFirst'),
+    pinName: 'New sheet pin name',
+  };
+  const sheetErrors = sheetSubmitted
+    ? schematicHierarchyFormErrors('sheet', formValues, formMessages)
+    : [];
+  const selectionErrors = selectionSubmitted
+    ? schematicHierarchyFormErrors('sheetFromSelection', formValues, formMessages)
+    : [];
+  const pinErrors = pinSubmitted
+    ? schematicHierarchyFormErrors('pin', formValues, formMessages)
+    : [];
+
+  const addSheetSubmit = () => {
+    setSheetSubmitted(true);
+    if (!sheetName.trim()) {
+      focusFormField('kicad-sheet-name');
+      return;
+    }
+    run(`Add sheet ${sheetName.trim()}`, () => addSheet(schematic, { name: sheetName }).schematic);
+    setSheetName('');
+    setSheetSubmitted(false);
+    setSelectionSubmitted(false);
+  };
+
+  const sheetFromSelectionSubmit = () => {
+    setSelectionSubmitted(true);
+    if (!sheetName.trim() || props.selectedSymbolUuids.length === 0) {
+      focusFormField('kicad-sheet-name');
+      return;
+    }
+    run(
+      `Create sheet ${sheetName.trim()} from selection`,
+      () => createSheetFromSelection(schematic, props.selectedSymbolUuids, sheetName).schematic,
+    );
+    setSheetName('');
+    setSheetSubmitted(false);
+    setSelectionSubmitted(false);
+  };
+
+  const addPinSubmit = () => {
+    if (!selectedSheet) return;
+    setPinSubmitted(true);
+    if (!pinName.trim()) {
+      focusFormField('kicad-sheet-pin-name');
+      return;
+    }
+    run(
+      `Add pin ${pinName.trim()}`,
+      () => addSheetPin(schematic, selectedSheet.uuid, { name: pinName }).schematic,
+    );
+    setPinName('');
+    setPinSubmitted(false);
   };
 
   return (
@@ -139,39 +211,22 @@ export function SchematicHierarchySection(props: Props) {
           onEnter={props.onEnter}
         />
       </div>
-      <Input
+      <HierarchyRequiredField
+        id="kicad-sheet-name"
+        label="New sheet name"
         value={sheetName}
-        onChange={(event) => setSheetName(event.target.value)}
-        placeholder="New sheet name, e.g. Power"
-        aria-label="New sheet name"
-        className="h-7"
+        placeholder="e.g. Power"
+        errors={sheetErrors.length > 0 ? sheetErrors : selectionErrors}
+        onChange={setSheetName}
+        onEnter={addSheetSubmit}
       />
+      <FormErrorSummary errors={sheetErrors} />
+      <FormErrorSummary errors={selectionErrors} />
       <div className="flex flex-wrap gap-1">
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={!sheetName.trim()}
-          onClick={() =>
-            run(
-              `Add sheet ${sheetName.trim()}`,
-              () => addSheet(schematic, { name: sheetName }).schematic,
-            )
-          }
-        >
+        <Button size="sm" variant="outline" onClick={addSheetSubmit}>
           Add sheet
         </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={!sheetName.trim() || props.selectedSymbolUuids.length === 0}
-          onClick={() =>
-            run(
-              `Create sheet ${sheetName.trim()} from selection`,
-              () =>
-                createSheetFromSelection(schematic, props.selectedSymbolUuids, sheetName).schematic,
-            )
-          }
-        >
+        <Button size="sm" variant="outline" onClick={sheetFromSelectionSubmit}>
           Sheet from selection
         </Button>
         <Button size="sm" variant="outline" onClick={() => fileRef.current?.click()}>
@@ -337,28 +392,21 @@ export function SchematicHierarchySection(props: Props) {
               </Button>
             </div>
           ))}
-          <div className="flex gap-1">
-            <Input
+          <div className="flex items-end gap-1">
+            <HierarchyRequiredField
+              id="kicad-sheet-pin-name"
+              label="New sheet pin name"
               value={pinName}
-              onChange={(event) => setPinName(event.target.value)}
-              placeholder="Pin name, e.g. VCC"
-              aria-label="New sheet pin name"
-              className="h-7 flex-1"
+              placeholder="e.g. VCC"
+              errors={pinErrors}
+              onChange={setPinName}
+              onEnter={addPinSubmit}
             />
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={!pinName.trim()}
-              onClick={() =>
-                run(
-                  `Add pin ${pinName.trim()}`,
-                  () => addSheetPin(schematic, selectedSheet.uuid, { name: pinName }).schematic,
-                )
-              }
-            >
+            <Button size="sm" variant="outline" onClick={addPinSubmit}>
               Add pin
             </Button>
           </div>
+          <FormErrorSummary errors={pinErrors} />
         </>
       )}
       {refs.length > 0 && (
