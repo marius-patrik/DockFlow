@@ -789,6 +789,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 ### Code editor
 - [ ] **P0** Find/replace, go-to-line/symbol, breadcrumbs, minimap
   toggle, word-wrap toggle — all in palette + toolbar + shortcuts.
+  (Breadcrumb segments reveal their own folder/file in Explorer via
+  `requestExplorerReveal` instead of opening it wherever it was;
+  pure `editorBreadcrumbSegments`, unit tests 4/4. Remaining:
+  go-to-symbol and palette/toolbar parity audit.)
 - [ ] **P0** Unsaved/dirty/conflict states unmistakable; external-change
   banner with reload/compare.
 - [ ] **P1** Problems panel, formatting on save option, editor settings
