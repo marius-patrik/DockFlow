@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { monaco, registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
-import { useSetting } from '@/lib/settings';
 
 /**
  * Monaco source editor for Typst / LaTeX / Markdown modes. Typst gets a
@@ -74,8 +73,7 @@ type MonacoEditor = Parameters<NonNullable<React.ComponentProps<typeof Editor>['
 export function SourceEditor({ mode, value, path, onChange, onReady, compileTypst }: Props) {
   const { t } = useTranslation();
   const monacoTheme = useMonacoTheme();
-  const wordWrap = useSetting<boolean>('editor.wordWrap');
-  const monacoOptions = useMonacoOptions({ wordWrap: wordWrap === false ? 'off' : 'on' });
+  const monacoOptions = useMonacoOptions();
   const editorRef = useRef<MonacoEditor | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [compileError, setCompileError] = useState<string | null>(null);
