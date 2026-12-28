@@ -202,7 +202,13 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P1** Tooltip copy: action + shortcut + consequence where relevant;
   no tooltip repeats the visible label verbatim.
 - [ ] **P1** Confirmation dialogs: title is the question, body is the
-  consequence, buttons are the outcomes (never Yes/No).
+  consequence, buttons are the outcomes (never Yes/No). (Row 39 slice:
+  every `window.confirm` call site migrated to the themed
+  `requestConfirm` host — GitHub deletes, custom actions, illustrator
+  artboard/layer/recovery/open, slide timings/ink, video resume — with
+  outcome-labelled buttons both ways via `cancelLabel` ("Keep artwork",
+  "Discard timings", "Start over"), EN/CS/SK copy; remaining bespoke
+  AlertDialogs still to audit before flipping.)
 - [ ] **P1** Toast copy: past tense, specific ("Copied password — clears
   in 30 s"), action where useful.
 - [ ] **P1** Empty-state copy per panel written to the guide; no

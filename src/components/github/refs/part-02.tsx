@@ -13,6 +13,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import {
   type CommitOpTarget,
@@ -460,8 +461,14 @@ export function TagsTab({ fullName }: { fullName: string }) {
                 variant="ghost"
                 className="ml-auto"
                 aria-label={t('repository.refs.deleteTagAria', { tag: tag.name })}
-                onClick={() => {
-                  if (window.confirm(t('repository.refs.deleteTagConfirm', { tag: tag.name })))
+                onClick={async () => {
+                  if (
+                    await requestConfirm({
+                      title: t('repository.refs.deleteTagConfirm', { tag: tag.name }),
+                      actionLabel: t('repository.refs.deleteTagAria', { tag: tag.name }),
+                      destructive: true,
+                    })
+                  )
                     remove.mutate({ ...base, tag: tag.name });
                 }}
               >

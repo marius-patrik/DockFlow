@@ -40,7 +40,7 @@ export function ConfirmDialogHost() {
           ) : null}
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>{t('confirmDialog.cancel')}</AlertDialogCancel>
+          <AlertDialogCancel>{pending?.cancelLabel ?? t('confirmDialog.cancel')}</AlertDialogCancel>
           <AlertDialogAction
             variant={pending?.destructive ? 'destructive' : 'default'}
             onClick={() => pending && resolveConfirm(pending.id, true)}
