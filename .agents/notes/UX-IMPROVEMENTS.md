@@ -971,3 +971,26 @@ Boxes flip only with verification evidence named in the same change.
   no synthetic click on a disabled button) and Image preset create
   group (visible label); wiring pins in form-adoption tests, and
   the fused form-adoption test file split back apart.)
+- [ ] **P1** First-use coach marks for omnibar, context menus, global
+  open with a one-line purpose + link to help.
+- [ ] **P2** Feature discovery rotation: subtle "did you know" in empty
+  states, capped frequency, never modal.
+- [ ] **P1** Tabular numbers in tables/status/clocks; proper ellipsis,
+  hyphenation and truncation with full-text tooltip.
+  layout; scroll shadows/fades indicate more content.
+  (`scripts/contrast-audit.ts`, shrink-only baseline); 35 exact-match
+  profile failures pinned 2026-12-27, box flips at zero.
+  (deuteranopia/protanopia/tritanopia presets).
+  set per panel.
+- [ ] **P0** Every icon-only control has an accessible name; every input
+  a label; live regions announce toasts, save state, chat streaming
+  completion, terminal bell (opt-in).
+  forced-colors (Windows HC) mode respected.
+- [ ] **P1** Progressive disclosure: advanced surfaces (shell-layout edit,
+  reduced motion.
+- [ ] **P1** Settings discoverability: every setting searchable by synonym
+- [ ] **P2** Window title/favicon reflect active panel + dirty state.
+  Phase 57, .agents/notes/plans/ux-phase57.md: adoption wave 15 —
+  image collaboration invite/redeem/comment/reply/library forms
+  (visible labels, blank explained, Enter submits); silent-disabled
+  submits 107 → 102 measured, ratchet baseline 108 → 103.
