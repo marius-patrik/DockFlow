@@ -7,12 +7,14 @@ import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Separator } from '@/components/ui/separator';
 import { contextualHelpTopic } from '@/lib/help/contextual-help';
 import { partitionToolbarOverflow } from '@/lib/partition-toolbar-overflow';
-import { useSetting } from '@/lib/settings';
+import { updateSettingsValues, useSetting } from '@/lib/settings';
 import { isShellElementVisible } from '@/lib/shell-layout';
 import {
   type MergedContributions,
@@ -20,6 +22,10 @@ import {
   useActiveToolbarContributions,
   useToolbarContributionsFor,
 } from '@/lib/toolbar';
+import { applyToolbarCustomisation } from '@/lib/toolbar-customisation/apply-toolbar-customisation';
+import { moveToolbarAction } from '@/lib/toolbar-customisation/move-toolbar-action';
+import { resolveToolbarCustomisation } from '@/lib/toolbar-customisation/resolve-toolbar-customisation';
+import { toggleToolbarActionHidden } from '@/lib/toolbar-customisation/toggle-toolbar-action-hidden';
 import { resolveEditorActionsLocation } from '@/lib/workbench-options/resolve-settings-batch3';
 import { useAppStore } from '@/store/app-store';
 
@@ -102,10 +108,59 @@ function ToolbarRow({
   const labels = useSetting<string>('general.toolbarLabels');
   const editMode = useAppStore((state) => state.shellEditMode);
   const showLabel = labels === 'icons-labels' && region !== 'sidebar';
-  const actions = useMemo(
-    () => [...extraActions, ...contributions.actions],
-    [extraActions, contributions.actions],
+  // User customisation (UX §20 Shell): hidden actions drop out and the
+  // stored order leads; extra actions (panel menus) are never hidden.
+  const customisationRaw = useSetting('general.toolbarActionCustomisation');
+  const customisation = useMemo(
+    () => resolveToolbarCustomisation(customisationRaw),
+    [customisationRaw],
   );
+  const customisedActions = useMemo(
+    () => applyToolbarCustomisation(contributions.actions, customisation),
+    [contributions.actions, customisation],
+  );
+  const actions = useMemo(
+    () => [...extraActions, ...customisedActions],
+    [extraActions, customisedActions],
+  );
+  const hiddenCount = contributions.actions.length - customisedActions.length;
+  const writeCustomisation = (next: typeof customisation) =>
+    updateSettingsValues({ 'general.toolbarActionCustomisation': next });
+  const customiseItems: ToolbarAction[] = [
+    ...customisedActions,
+    ...contributions.actions.filter((action) => customisation.hidden.includes(action.id)),
+  ].map((action) => {
+    const visibleIds = customisedActions.map((entry) => entry.id);
+    const index = visibleIds.indexOf(action.id);
+    return {
+      id: `customise-${action.id}`,
+      label: action.label,
+      ...(action.icon ? { icon: action.icon } : {}),
+      submenu: [
+        {
+          id: `customise-${action.id}-show`,
+          label: t('panelUx.toolbarShow'),
+          checked: index >= 0,
+          onSelect: () =>
+            writeCustomisation(toggleToolbarActionHidden(customisationRaw, action.id)),
+        },
+        {
+          id: `customise-${action.id}-earlier`,
+          label: t('panelUx.toolbarMoveEarlier'),
+          disabled: index <= 0,
+          onSelect: () =>
+            writeCustomisation(moveToolbarAction(customisationRaw, visibleIds, action.id, -1)),
+        },
+        {
+          id: `customise-${action.id}-later`,
+          label: t('panelUx.toolbarMoveLater'),
+          disabled: index < 0 || index >= visibleIds.length - 1,
+          onSelect: () =>
+            writeCustomisation(moveToolbarAction(customisationRaw, visibleIds, action.id, 1)),
+        },
+      ],
+    };
+  });
   const focus = contributions.focus;
 
   // Overflow: measure a hidden clone row once per action set, then fit
@@ -198,16 +253,16 @@ function ToolbarRow({
           <ToolbarButton action={action} showLabel={showLabel} />
         </Fragment>
       ))}
-      {overflow.length > 0 ? (
+      {overflow.length > 0 || hiddenCount > 0 || editMode ? (
         <DropdownMenu>
-          <Tip content="More actions">
+          <Tip content={t('panelUx.toolbarMoreActions')}>
             <DropdownMenuTrigger
               render={
                 <Button
                   variant="ghost"
                   size="icon"
                   className="size-7 shrink-0"
-                  aria-label="More actions"
+                  aria-label={t('panelUx.toolbarMoreActions')}
                 />
               }
             >
@@ -216,6 +271,25 @@ function ToolbarRow({
           </Tip>
           <DropdownMenuContent align="end" className="max-h-[70vh] overflow-y-auto">
             <ToolbarDropdownItems items={overflow} />
+            {customiseItems.length > 0 ? (
+              <>
+                {overflow.length > 0 ? <DropdownMenuSeparator /> : null}
+                <DropdownMenuLabel>{t('panelUx.toolbarCustomise')}</DropdownMenuLabel>
+                <ToolbarDropdownItems items={customiseItems} />
+                {customisation.order.length > 0 || customisation.hidden.length > 0 ? (
+                  <ToolbarDropdownItems
+                    items={[
+                      {
+                        id: 'customise-reset',
+                        label: t('panelUx.toolbarResetCustomisation'),
+                        separatorBefore: true,
+                        onSelect: () => writeCustomisation({ order: [], hidden: [] }),
+                      },
+                    ]}
+                  />
+                ) : null}
+              </>
+            ) : null}
           </DropdownMenuContent>
         </DropdownMenu>
       ) : null}
