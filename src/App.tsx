@@ -25,6 +25,7 @@ import { TitleBar } from '@/components/TitleBar';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { Toaster } from '@/components/ui/toast';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { WindowEdgeResizeHandles } from '@/components/WindowEdgeResizeHandles';
 import { WindowModeIndicator } from '@/components/WindowModeIndicator';
 import { WindowOverview } from '@/components/WindowOverview';
 import { registerShellViewCommands, type ShellHelpSection } from '@/hooks/shell-view-commands';
@@ -619,6 +620,7 @@ function DockflowShell() {
       {chromeHidden ? null : <FloatingOmnibar />}
       {chromeHidden ? null : <ConnectionBanner />}
       <CoachMarks />
+      <WindowEdgeResizeHandles />
       <Suspense fallback={null}>
         <RemoteServerStartupGate />
         <RemoteSessionDialogs />
