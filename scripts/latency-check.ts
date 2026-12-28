@@ -1,8 +1,10 @@
 /**
  * Interaction latency + load check (IMPROVEMENTS P0 #3): headless
  * medians for palette keystroke→paint, tab switch and panel open
- * against PERF_BUDGET.latencyMs, plus shell load timing against
- * PERF_BUDGET.shellInteractiveMs. Run by `bun run verify` headless
+ * against PERF_BUDGET.latencyMs, shell load timing against
+ * PERF_BUDGET.shellInteractiveMs, and rAF frame gaps recorded across
+ * the whole sequence against PERF_BUDGET.frameGapMs (client load
+ * under normal use, TODO row 11). Run by `bun run verify` headless
  * section. Dev server + shared VM inflate timings, so the gate fails
  * only past 4x budget (regression), while every run reports the real
  * numbers. A missing measurement target is a failure, never a fast
@@ -12,6 +14,7 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { frameGapVerdict } from '../src/lib/perf/frame-gap-verdict';
 import { latencyMedian } from '../src/lib/perf/latency-median';
 import { latencyVerdict } from '../src/lib/perf/latency-verdict';
 import { pwtestDir, resolveChromeBin } from './chrome-bin';
@@ -79,6 +82,21 @@ try {
   );
   report('shell load', [load.domContentLoadedMs], PERF_BUDGET.shellInteractiveMs);
 
+  // Frame-gap recorder for the whole interaction sequence below:
+  // load under normal use is the gaps between paints while panels
+  // open, tabs switch and the palette filters, not shell timing.
+  await page.evaluate(() => {
+    const gaps: number[] = [];
+    let last = performance.now();
+    const tick = (now: number) => {
+      gaps.push(now - last);
+      last = now;
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    Object.assign(window, { __dockflowFrameGaps: gaps });
+  });
+
   // Measure click → second animation frame (paint) in-page. A missing
   // target yields NaN, which the verdict fails — never a no-op paint.
   const measureClick = (label: string) =>
@@ -142,6 +160,25 @@ try {
     await page.waitForTimeout(200);
   }
   report('palette keystroke', keySamples, PERF_BUDGET.latencyMs.paletteKeystroke);
+
+  const gaps = await page
+    .evaluate(
+      () => (window as unknown as { __dockflowFrameGaps?: number[] }).__dockflowFrameGaps ?? [],
+    )
+    .catch(() => [] as number[]);
+  const gapVerdict = frameGapVerdict(gaps, PERF_BUDGET.frameGapMs);
+  if (gapVerdict === 'fail') failures++;
+  const sorted = [...gaps].sort((a, b) => a - b);
+  const p95 = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))];
+  const over = gaps.filter((gap) => gap > PERF_BUDGET.frameGapMs).length;
+  console.log(
+    `${gapVerdict === 'fail' ? 'FAIL' : gapVerdict === 'warn' ? 'warn' : 'ok  '} frame gaps — ` +
+      (gaps.length
+        ? `${gaps.length} frames, median ${latencyMedian(gaps).toFixed(1)}ms, ` +
+          `p95 ${p95?.toFixed(0)}ms, max ${Math.max(...gaps).toFixed(0)}ms, ` +
+          `${over} over ${PERF_BUDGET.frameGapMs}ms budget`
+        : 'no frames recorded (client unobserved)'),
+  );
 } finally {
   await browser.close();
 }
