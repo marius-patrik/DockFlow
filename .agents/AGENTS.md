@@ -304,7 +304,9 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   only, no direct/force push/deletion, admins incl.; `main` requires
   green CI `Verify`; strict: PR head contains current base tip (`Up to date with base`, manual `/rebase` only). Every commit pushed at once (`bun scripts/github-push.ts`). Hygiene is automatic (Patrik 2026-12-28, never pile up again): `scripts/branch-hygiene.ts` runs every 30 min (GitHub workflow remote half + VM systemd timer local half, runner worktree pinned to `origin/dev`) — syncs
   local<->remote, deletes merged/ancestor/duplicate branches +
-  clean worktrees, draft-PRs orphan tips, keeps auto-merge capped
+  clean worktrees (merged-PR heads on any base, stack parents
+  included, at the merged oid; sync never resurrects them),
+  draft-PRs orphan tips, keeps auto-merge capped
   (batch PRs + oldest landable PR into `dev`, excess disarmed;
   `hold`/`no-auto-merge` opts out). Ready = ready-for-review;
   draft = WIP, never lands, runs no CI; behind-base PRs skip all CI shards incl. docs (Up-to-date blocks merge; update = new head = full CI). Dev/main push CI cancels superseded runs. WIP limit 24 tips+dirty in `scripts/dispatch.ts` (integration exempt). **PR stacks are the default for dependent work** (Patrik 2026-12-28, native GitHub feature): a task needing unlanded work stacks on it — `bun scripts/dispatch.ts <task> --stack-on <parent-branch>` branches off the parent tip and the PR bases on the parent, not dev; stacks on stacks and branches off stack branches are normal, several independent streams run at once. Landing is bottom-up (`scripts/pr-stack.ts` graph is the one mechanism dispatch/land-all/hygiene read): only roots (base dev) land or arm auto-merge, children wait behind their open parent and are retargeted to dev when it merges (land-all + hygiene do this; `bun scripts/pr-stack.ts` prints the graph, `--retarget <branch> --apply` by hand). Never land a child straight into dev over its open parent, never arm a child (auto-merge would merge it into the parent branch). Independent work still bases on dev.
