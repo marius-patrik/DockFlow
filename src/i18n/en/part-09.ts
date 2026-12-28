@@ -525,6 +525,8 @@ export default {
       couldNotLoadLogs: 'Could not load logs',
       logTruncated: 'Log truncated in view ({{count}} characters total).',
       noMatchingLogLines: 'No matching log lines.',
+      logMatchCount: '{{count}} matching lines of {{total}}',
+      clearLogSearch: 'Clear search',
       couldNotLoadInputs: 'Could not load workflow inputs',
       notDispatchable:
         'This workflow has no workflow_dispatch trigger, so it cannot be run manually.',

@@ -508,6 +508,9 @@ export default {
     noTabsMatch: 'No tabs match',
     githubOffline: 'You appear to be offline. GitHub data may be stale; reconnect and refresh.',
     githubRateLimited: 'GitHub rate limit reached. Data may be incomplete until the limit resets.',
+    githubRateLimitedUntil:
+      'GitHub {{quotas}} quota exhausted — resets at {{time}}. Data may be incomplete until then.',
+    githubQuota: { core: 'core', search: 'search', graphql: 'GraphQL' },
     githubError: 'GitHub could not be reached. Refresh to try again.',
     terminalFind: 'Find in terminal',
     terminalFindPlaceholder: 'Find…',

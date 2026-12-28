@@ -1285,10 +1285,18 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 - [x] **P0** Signed-out/connect states with exact next step; rate-limit
   and offline states honest. (Checklist J: offline/rate-limited/error
   banner over the GitHub browser from connectivity + quota + query
-  errors; signed-out/connect flow already shipped.)
+  errors; signed-out/connect flow already shipped. Quota slice:
+  banner names exhausted core/search/GraphQL quotas + reset time
+  via `githubQuotaNotice`; search/GraphQL exhaustion classifies
+  rate-limited too.)
 - [ ] **P1** Issue/PR triage keyboard flow, filters saved, notifications
   inbox, create issue/PR from context.
-- [ ] **P2** Actions runs viewer with log search.
+- [x] **P2** Actions runs viewer with log search. (Runs/jobs/steps
+  viewer with per-job logs, annotations and download; search filters
+  case-insensitively keeping two context lines and the log's own line
+  numbers, with a matching-line count and clear action —
+  `src/lib/panel-ux/filter-log-lines.ts`, unit tests
+  filter-log-lines; EN/CS/SK copy.)
 
 ### Terminal
 - [x] **P0** Copy/paste/selection/clear/find; link detection; bell
