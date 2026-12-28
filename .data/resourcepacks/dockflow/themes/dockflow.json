@@ -3,7 +3,7 @@
   "label": "Dockflow colour",
   "settings": {
     "appearance.theme": "dark",
-    "appearance.accentColor": "#7c6cf0",
+    "appearance.accentColor": "#a3a3a3",
     "appearance.themeVars": {
       "dark": {},
       "light": {}

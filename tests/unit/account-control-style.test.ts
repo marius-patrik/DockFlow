@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
+import { readSourceWithParts } from './read-source-with-parts';
 import { parseYaml } from '@/lib/parse-yaml';
 import { THEME_VARIABLES } from '@/lib/theme-registry';
 
-const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+const read = readSourceWithParts;
 const yamlDoc = (path: string) => parseYaml(read(path));
 
 const VARS: Record<string, string> = {

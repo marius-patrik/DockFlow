@@ -2,6 +2,25 @@ import { generateKeyPairSync } from 'node:crypto';
 import { gitHubRouteUrl, parseGitHubUrl } from '../src/lib/github-route';
 import { openSealedGitHubSecret, sealGitHubSecret } from '../src/server/github-sealed-box';
 
+
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+
+/** Read a module plus its god-file split parts (foo.tsx + foo/part-*). */
+async function readSourceText(rel: string): Promise<string> {
+  const file = path.join(import.meta.dir, rel);
+  let text = readFileSync(file, 'utf8');
+  const stemDir = file.replace(/\.[^.]+$/, '');
+  if (existsSync(stemDir)) {
+    const parts = readdirSync(stemDir, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile() && /\.(ts|tsx)$/.test(entry.name))
+      .map((entry) => path.join(entry.parentPath, entry.name))
+      .sort();
+    for (const part of parts) text += `\n${readFileSync(part, 'utf8')}`;
+  }
+  return text;
+}
+
 let passed = 0;
 let failed = 0;
 function check(name: string, condition: boolean) {
@@ -59,8 +78,7 @@ check(
 );
 check(
   'pagination contract: repos procedure paginates',
-  await Bun.file(new URL('../src/server/github/repo-procedures.ts', import.meta.url))
-    .text()
+  await readSourceText('../src/server/github/repo-procedures.ts')
     .then((source) =>
       source.includes('octokit.paginate(octokit.rest.repos.listForAuthenticatedUser'),
     ),
@@ -69,7 +87,7 @@ check(
   'no external window.open in GitHub surfaces',
   await Promise.all(
     ['../src/components/GitHubBrowser.tsx', '../src/panels/GitHubPanel.tsx'].map((path) =>
-      Bun.file(new URL(path, import.meta.url)).text(),
+      readSourceText(path),
     ),
   ).then((sources) => sources.every((source) => !source.includes('window.open'))),
 );
@@ -102,7 +120,7 @@ check(
       '../src/server/github/org-procedures.ts',
       '../src/server/github/discussion-procedures.ts',
       '../src/server/github/security-procedures.ts',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   )
     .then((parts) => parts.join('\n'))
     .then((src) =>
@@ -122,8 +140,7 @@ check(
 
 check(
   'slice3 procedures present',
-  await Bun.file(new URL('../src/server/github-actions.ts', import.meta.url))
-    .text()
+  await readSourceText('../src/server/github-actions.ts')
     .then((src) =>
       [
         'githubWorkflows',
@@ -149,8 +166,7 @@ check(
 );
 check(
   'slice3 procedures wired into integrations router',
-  await Bun.file(new URL('../src/server/trpc.ts', import.meta.url))
-    .text()
+  await readSourceText('../src/server/trpc.ts')
     .then((src) => src.includes('...githubActionsProcedures')),
 );
 
@@ -168,7 +184,7 @@ check(
   'slice4 procedures present and wired',
   await Promise.all(
     ['../src/server/github-social.ts', '../src/server/trpc.ts'].map((path) =>
-      Bun.file(new URL(path, import.meta.url)).text(),
+      readSourceText(path),
     ),
   ).then(
     ([src, trpc]) =>
@@ -193,7 +209,7 @@ check(
   'slice5 procedures present and wired',
   await Promise.all(
     ['../src/server/github-refs.ts', '../src/server/trpc.ts'].map((path) =>
-      Bun.file(new URL(path, import.meta.url)).text(),
+      readSourceText(path),
     ),
   ).then(
     ([src, trpc]) =>
@@ -226,7 +242,7 @@ check(
       '../src/server/github-threads/thread-state-procedures.ts',
       '../src/server/github-threads/pull-request-procedures.ts',
       '../src/server/trpc.ts',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(([labels, assignees, milestones, comments, state, pulls, trpc]) => {
     const src = [labels, assignees, milestones, comments, state, pulls].join('\n');
     return (
@@ -265,7 +281,7 @@ check(
       '../src/server/github-admin.ts',
       '../src/server/github-admin-actions.ts',
       '../src/server/trpc.ts',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([admin, actions, trpc]) =>
       [
@@ -325,7 +341,7 @@ check(
       '../src/server/github-code.ts',
       '../src/server/trpc.ts',
       '../src/components/github/code.tsx',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([code, trpc, ui]) =>
       [
@@ -351,7 +367,7 @@ check(
       '../src/server/trpc.ts',
       '../src/components/github/search-notifications.tsx',
       '../src/components/PinnedApps.tsx',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([server, trpc, ui, pinned]) =>
       [
@@ -380,7 +396,7 @@ check(
       '../src/server/github-account.ts',
       '../src/server/trpc.ts',
       '../src/components/github/account.tsx',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([server, trpc, ui]) =>
       [
@@ -409,7 +425,7 @@ check(
       '../src/server/trpc.ts',
       '../src/components/github/projects.tsx',
       '../src/components/github/project-list.tsx',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([server, trpc, ui, list]) =>
       [
@@ -456,7 +472,7 @@ check(
       '../src/components/github/security.tsx',
       '../src/components/github/security-sections.tsx',
       '../src/components/github/security-dependencies.tsx',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([server, trpc, ui, sections, dependencies]) =>
       [
@@ -492,7 +508,7 @@ check(
       '../src/components/github/insights.tsx',
       '../src/components/github/packages.tsx',
       '../src/components/github/repo-detail.tsx',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([server, trpc, insights, packages, detail]) =>
       [
@@ -533,7 +549,7 @@ check(
       '../src/components/github/thread-discovery.tsx',
       '../src/components/github/repo-detail.tsx',
       '../src/lib/github-thread-discovery.ts',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([server, trpc, ui, detail, lib]) =>
       ['githubThreadSearch', 'githubTemplates'].every((name) => server.includes(name)) &&
@@ -556,7 +572,7 @@ check(
       '../src/components/github/pr-readiness.tsx',
       '../src/components/github/thread-detail.tsx',
       '../src/lib/github-pr-readiness.ts',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([server, trpc, ui, detail, lib]) =>
       [
@@ -587,7 +603,7 @@ check(
       '../src/components/github/thread-detail.tsx',
       '../src/components/github/shared.tsx',
       '../src/lib/github-issue-relations.ts',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([server, trpc, ui, detail, shared, lib]) =>
       [
@@ -618,7 +634,7 @@ check(
       '../src/components/ContextProducers.tsx',
       '../src/components/github/repo-detail.tsx',
       '../src/panels/GitHubPanel.tsx',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([lib, browser, producers, detail, panel]) =>
       lib.includes('pushRouteHistory') &&
@@ -645,7 +661,7 @@ check(
       '../src/components/github/code.tsx',
       '../src/components/github/repo-home.tsx',
       '../src/lib/github-route.ts',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([lib, server, code, home, route]) =>
       lib.includes('parseGeoJson') &&
@@ -674,7 +690,7 @@ check(
       '../src/components/github/workflow-file.tsx',
       '../src/components/github/actions.tsx',
       '../src/components/github/releases.tsx',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([lib, server, trpc, ui, actions, releases]) =>
       lib.includes('STARTER_WORKFLOWS') &&
@@ -704,7 +720,7 @@ check(
       '../src/components/github/pr-files.tsx',
       '../src/components/github/thread-detail.tsx',
       '../src/components/github/thread-meta.tsx',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([lib, server, trpc, ui, detail, meta]) =>
       lib.includes('splitRows') &&
@@ -733,7 +749,7 @@ check(
       '../src/server/trpc.ts',
       '../src/components/github/org-settings.tsx',
       '../src/components/github/orgs.tsx',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([lib, server, trpc, ui, orgs]) =>
       lib.includes('ORG_PRIVILEGE_FIELDS') &&
@@ -762,7 +778,7 @@ check(
       '../src/components/github/wiki.tsx',
       '../src/components/github/repo-detail.tsx',
       '../src/lib/github-route.ts',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([lib, server, wikiRead, wikiWrite, wikiGit, trpc, ui, detail, route]) =>
       lib.includes('rewriteWikiLinks') &&
@@ -788,7 +804,7 @@ check(
       '../src/components/github/explore.tsx',
       '../src/components/GitHubBrowser.tsx',
       '../src/lib/github-route.ts',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([lib, server, trpc, ui, browser, route]) =>
       lib.includes('trendingQuery') &&
@@ -814,7 +830,7 @@ check(
       '../src/server/trpc.ts',
       '../src/components/github/refs.tsx',
       '../src/components/github/repo-detail.tsx',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([lib, server, trpc, ui, detail]) =>
       lib.includes('cherryPickGuidance') &&
@@ -839,7 +855,7 @@ check(
       '../src/server/github/github-client.ts',
       '../src/components/GitHubConnectDialog.tsx',
       '../src/db/github-auth-schema.ts',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([lib, auth, server, ui, schema]) =>
       lib.includes('normalizeGithubHostname') &&
@@ -861,7 +877,7 @@ check(
       '../src/server/trpc.ts',
       '../src/components/github/codespaces-copilot.tsx',
       '../src/components/github/account.tsx',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([lib, server, trpc, ui, account]) =>
       lib.includes('validateCreateCodespace') &&
@@ -888,7 +904,7 @@ check(
       '../src/i18n/en.ts',
       '../src/i18n/cs.ts',
       '../src/i18n/sk.ts',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([explore, wiki, discussions, gists, en, cs, sk]) =>
       explore.includes('repository.discovery.beginImport') &&
@@ -910,7 +926,7 @@ check(
       '../src/i18n/en.ts',
       '../src/i18n/cs.ts',
       '../src/i18n/sk.ts',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([detail, meta, en, cs, sk]) =>
       detail.includes('repository.thread.closeIssue') &&
@@ -932,7 +948,7 @@ check(
       '../src/i18n/en.ts',
       '../src/i18n/cs.ts',
       '../src/i18n/sk.ts',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([actions, workflowFile, en, cs, sk]) =>
       actions.includes('repository.actions.runWorkflow') &&
@@ -955,7 +971,7 @@ check(
       '../src/i18n/en.ts',
       '../src/i18n/cs.ts',
       '../src/i18n/sk.ts',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([security, sections, dependencies, en, cs, sk]) =>
       security.includes('repository.security.dismissAlert') &&
@@ -980,7 +996,7 @@ check(
       '../src/i18n/en.ts',
       '../src/i18n/cs.ts',
       '../src/i18n/sk.ts',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([insights, packages, releases, en, cs, sk]) =>
       insights.includes('repository.insights.commitActivitySummary') &&
@@ -1004,7 +1020,7 @@ check(
       '../src/i18n/en.ts',
       '../src/i18n/cs.ts',
       '../src/i18n/sk.ts',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([codespaces, connect, en, cs, sk]) =>
       codespaces.includes('repository.codespaces.newCodespace') &&
@@ -1028,7 +1044,7 @@ check(
       '../src/i18n/en.ts',
       '../src/i18n/cs.ts',
       '../src/i18n/sk.ts',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([relations, readiness, prFiles, en, cs, sk]) =>
       relations.includes('repository.relations.convertNote') &&
@@ -1052,7 +1068,7 @@ check(
       '../src/i18n/en.ts',
       '../src/i18n/cs.ts',
       '../src/i18n/sk.ts',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([code, refs, en, cs, sk]) =>
       code.includes('repository.code.deleteDescriptionBranch') &&
@@ -1075,7 +1091,7 @@ check(
       '../src/i18n/en.ts',
       '../src/i18n/cs.ts',
       '../src/i18n/sk.ts',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([searchNotifications, account, en, cs, sk]) =>
       searchNotifications.includes('repository.globalSearch.savedName') &&
@@ -1099,7 +1115,7 @@ check(
       '../src/i18n/en.ts',
       '../src/i18n/cs.ts',
       '../src/i18n/sk.ts',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([projects, list, items, en, cs, sk]) =>
       projects.includes('repository.projectsPage.progress') &&
@@ -1123,7 +1139,7 @@ check(
       '../src/i18n/en.ts',
       '../src/i18n/cs.ts',
       '../src/i18n/sk.ts',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([settings, actions, more, en, cs, sk]) =>
       settings.includes('repository.settingsPage.saveGeneral') &&
@@ -1147,7 +1163,7 @@ check(
       '../src/i18n/en.ts',
       '../src/i18n/cs.ts',
       '../src/i18n/sk.ts',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([orgs, settings, en, cs, sk]) =>
       orgs.includes('repository.orgsPage.newTeam') &&
@@ -1171,7 +1187,7 @@ check(
       '../src/i18n/en.ts',
       '../src/i18n/cs.ts',
       '../src/i18n/sk.ts',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([home, social, detail, filter, en, cs, sk]) =>
       home.includes('repository.homePage.latestCommit') &&
@@ -1198,7 +1214,7 @@ check(
         '../src/panels/GitHubPanel.tsx',
         '../src/components/github/code.tsx',
         '../src/components/github/repo-home.tsx',
-      ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+      ].map((path) => readSourceText(path)),
     ).then(
       ([browser, panel, code, home]) =>
         browser.includes('githubAuth.data?.hostname') &&
@@ -1216,7 +1232,7 @@ check(
       '../src/server/trpc.ts',
       '../src/components/github/discussions.tsx',
       '../src/server/github/discussion-procedures.ts',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([server, trpc, ui, github]) =>
       server.includes('addDiscussionPollVote') &&
@@ -1237,7 +1253,7 @@ check(
       '../src/server/github/review-procedures.ts',
       '../src/components/github/thread-detail.tsx',
       '../src/lib/github-review-threads.ts',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([server, trpc, github, ui, lib]) =>
       server.includes('unresolveReviewThread') &&
@@ -1258,7 +1274,7 @@ check(
       '../src/server/github-security.ts',
       '../src/components/github/security.tsx',
       '../src/lib/github-dependabot-fix.ts',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([server, ui, lib]) =>
       server.includes('githubDependabotCreateFixPr') &&
@@ -1275,7 +1291,7 @@ check(
       '../src/server/github-discussions.ts',
       '../src/server/github/discussion-procedures.ts',
       '../src/components/github/discussions.tsx',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([server, github, ui]) =>
       server.includes('githubUpdateDiscussionComment') &&
@@ -1295,7 +1311,7 @@ check(
       '../src/server/github/review-procedures.ts',
       '../src/components/github/thread-detail.tsx',
       '../src/lib/github-review-threads.ts',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([server, github, ui, lib]) =>
       server.includes('githubUpdateReviewComment') &&
@@ -1320,7 +1336,7 @@ check(
       '../src/server/github/discussion-procedures.ts',
       '../src/components/github/comment-minimize.tsx',
       '../src/lib/github-comment-minimize.ts',
-    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ].map((path) => readSourceText(path)),
   ).then(
     ([server, states, github, discussion, ui, lib]) =>
       server.includes('githubMinimizeComment') &&
