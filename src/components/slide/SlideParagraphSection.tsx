@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { List, Workflow } from '@/components/AnimatedIcon';
 import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
+import { detectShellKind } from '@/lib/detect-shell-kind';
 import { SMARTART_LAYOUTS } from '@/lib/slide-illustrations';
 import type { SlideShape } from '@/lib/slide-model';
 import {
@@ -645,10 +646,17 @@ export function SlideParagraphSection({
       <fieldset className="flex flex-wrap gap-1" aria-label="Paragraph alignment">
         {(
           [
-            ['left', 'Left (Ctrl+L)'],
-            ['center', 'Centre (Ctrl+E)'],
-            ['right', 'Right (Ctrl+R)'],
-            ['justify', 'Justify (Ctrl+J)'],
+            // Shell-aware align shortcut labels (TODO 55).
+            ['left', `Left (${detectShellKind() === 'native' ? 'Ctrl+L' : 'Ctrl+Alt+Shift+L'})`],
+            [
+              'center',
+              `Centre (${detectShellKind() === 'native' ? 'Ctrl+E' : 'Ctrl+Alt+Shift+E'})`,
+            ],
+            ['right', `Right (${detectShellKind() === 'native' ? 'Ctrl+R' : 'Ctrl+Alt+Shift+R'})`],
+            [
+              'justify',
+              `Justify (${detectShellKind() === 'native' ? 'Ctrl+J' : 'Ctrl+Alt+Shift+J'})`,
+            ],
             ['distributed', 'Distributed'],
           ] as [SlideShape['align'], string][]
         ).map(([align, label]) => (
