@@ -197,6 +197,28 @@ sections:
         description: Only show system notifications while the Dockflow window is hidden or unfocused, so you never get a banner for a toast already in front of you.
         type: boolean
         default: true
+  - id: labs
+    title: Labs
+    description: Experimental features. Each toggle is a feature flag with its own feedback link; turning one off restores the stable behaviour.
+    fields:
+      - key: labs.paletteFrecency
+        label: Command palette frecency ranking
+        description: "Experimental: recent and frequent command-palette entries rank higher. Turn off for pure fuzzy-match ranking."
+        type: boolean
+        default: true
+        feedbackUrl: "https://github.com/marius-patrik/DockFlow/issues/new?title=%5BLabs%5D%20Command%20palette%20frecency%20ranking&labels=labs&body=Labs%20feature%3A%20palette-frecency%0A%0AWhat%20happened%3A%0A%0AWhat%20I%20expected%3A%0A"
+      - key: inlineChat.enabled
+        label: Inline chat
+        description: "Experimental: enable inline chat in the editor. No inline chat surface exists yet; the resolved value is the contract it will read."
+        type: boolean
+        default: true
+        feedbackUrl: "https://github.com/marius-patrik/DockFlow/issues/new?title=%5BLabs%5D%20Inline%20chat&labels=labs&body=Labs%20feature%3A%20inline-chat%0A%0AWhat%20happened%3A%0A%0AWhat%20I%20expected%3A%0A"
+      - key: files.simpleDialog.enable
+        label: Simple file dialog
+        description: "Experimental: use the simple in-app file dialog instead of the native one. No simple dialog exists yet; the resolved value is the contract it will read."
+        type: boolean
+        default: false
+        feedbackUrl: "https://github.com/marius-patrik/DockFlow/issues/new?title=%5BLabs%5D%20Simple%20file%20dialog&labels=labs&body=Labs%20feature%3A%20simple-file-dialog%0A%0AWhat%20happened%3A%0A%0AWhat%20I%20expected%3A%0A"
   - id: layout
     title: Layout
     description: "Shell layout: sidebar, secondary areas, pinned apps, omnibar and button placement. Profiles set these; your choices override."
@@ -1093,16 +1115,6 @@ sections:
         description: Automatically forward ports opened by processes in a remote workspace. No port forwarding exists yet; the resolved value is the contract it will read.
         type: boolean
         default: true
-      - key: inlineChat.enabled
-        label: Inline chat
-        description: Enable inline chat in the editor. No inline chat surface exists yet; the resolved value is the contract it will read.
-        type: boolean
-        default: true
-      - key: files.simpleDialog.enable
-        label: Simple file dialog
-        description: Use the simple in-app file dialog instead of the native one. No simple dialog exists yet; the resolved value is the contract it will read.
-        type: boolean
-        default: false
   - id: appearance
     title: Appearance
     description: Theme, density, tabs, icons and motion of the shell.
