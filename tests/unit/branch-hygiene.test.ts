@@ -188,11 +188,41 @@ describe('branch-hygiene classify', () => {
 });
 
 describe('branch-hygiene prevention', () => {
-  test('WIP limit refuses new dispatch, allows integration', async () => {
-    const { wipDecision, staleTips } = await import('../../scripts/branch-hygiene-classify');
-    expect(wipDecision({ tips: 20, dirty: 4, limit: 24, slug: 'new-slice' }).allowed).toBe(false);
-    expect(wipDecision({ tips: 20, dirty: 4, limit: 24, slug: 'land-backlog' }).allowed).toBe(true);
-    expect(wipDecision({ tips: 3, dirty: 1, limit: 24, slug: 'new-slice' }).allowed).toBe(true);
+  test('admission parallel: pile never blocks, load/CI cap, refill immediate', async () => {
+    const { admissionDecision, refillDecision, staleTips } = await import(
+      '../../scripts/branch-hygiene-classify'
+    );
+    const base = {
+      slug: 'new-slice',
+      loadOk: true,
+      ciQueued: 0,
+      ciQueueLimit: 12,
+      tips: 90,
+      dirty: 9,
+    };
+    // Pile of 99 does not block production while batches land.
+    expect(admissionDecision(base).allowed).toBe(true);
+    expect(admissionDecision(base).batch).toBe('next-land-batch');
+    expect(admissionDecision({ ...base, loadOk: false, loadReasons: ['load1 high'] }).allowed).toBe(
+      false,
+    );
+    expect(admissionDecision({ ...base, ciQueued: 12 }).allowed).toBe(false);
+    expect(admissionDecision({ ...base, ciQueued: null }).allowed).toBe(true);
+    expect(
+      admissionDecision({ ...base, slug: 'land-backlog', loadOk: false, ciQueued: 99 }).allowed,
+    ).toBe(true);
+    expect(
+      refillDecision({ freeSlots: 3, queuedTasks: 5, loadOk: true, ciQueued: 0, ciQueueLimit: 12 })
+        .refill,
+    ).toBe(3);
+    expect(
+      refillDecision({ freeSlots: 3, queuedTasks: 5, loadOk: false, ciQueued: 0, ciQueueLimit: 12 })
+        .refill,
+    ).toBe(0);
+    expect(
+      refillDecision({ freeSlots: 3, queuedTasks: 5, loadOk: true, ciQueued: 12, ciQueueLimit: 12 })
+        .refill,
+    ).toBe(0);
     expect(
       staleTips(
         [branch({ name: 'agent/old', committerUnix: now - 48 * 3600 })],

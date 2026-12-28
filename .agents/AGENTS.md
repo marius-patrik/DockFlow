@@ -307,7 +307,7 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   clean worktrees, draft-PRs orphan tips, keeps auto-merge capped
   (batch PRs + oldest landable PR into `dev`, excess disarmed;
   `hold`/`no-auto-merge` opts out). Ready = ready-for-review;
-  draft = WIP, never lands, runs no CI; behind-base PRs skip all CI shards incl. docs (Up-to-date blocks merge; update = new head = full CI). Dev/main push CI cancels superseded runs. WIP limit 24 tips+dirty in `scripts/dispatch.ts` (integration exempt); one tip per stack — extending a stack deletes its ancestor branch/worktree, hygiene enforces within 30 min.
+  draft = WIP, never lands, runs no CI; behind-base PRs skip all CI shards incl. docs (Up-to-date blocks merge; update = new head = full CI). Dev/main push CI cancels superseded runs. Admission parallel (Patrik 2026-12-28 16:57): new P0 slices start while batches land, auto-assigned next land batch; pile size never blocks dispatch — cap by load headroom + CI queue only (`scripts/dispatch.ts`, `--check` refill decision for hygiene/cron, integration exempt); one tip per stack — extending a stack deletes its ancestor branch/worktree, hygiene enforces within 30 min.
 - Worktree-by-default (enforced): dispatch via
   `bun scripts/dispatch.ts <task>` (slot + worktree/branch off `dev` +
   `.slot.env`; no shared checkout). One agent = one slot/worktree/
