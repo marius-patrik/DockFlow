@@ -159,16 +159,19 @@ interface Worktree {
   path: string;
   branch: string | null;
   dirty: boolean;
+  locked: boolean;
 }
 
 async function worktrees(): Promise<Worktree[]> {
   const lines = await gitLines(['worktree', 'list', '--porcelain']);
   const out: Worktree[] = [];
-  let current: { path: string; branch: string | null } | null = null;
+  let current: { path: string; branch: string | null; locked: boolean } | null = null;
   for (const line of lines) {
     if (line.startsWith('worktree ')) {
       if (current) out.push({ ...current, dirty: false });
-      current = { path: line.slice(9), branch: null };
+      current = { path: line.slice(9), branch: null, locked: false };
+    } else if (current && line.startsWith('locked')) {
+      current.locked = true;
     } else if (current && line.startsWith('branch ')) {
       current.branch = line.slice(7).replace(/^refs\/heads\//, '');
     }
@@ -197,7 +200,9 @@ async function batchedRefs(
     if (r.code === 0) continue;
     for (const b of group) {
       const one = await run(makeArgs([b]));
-      if (one.code !== 0) errors.push(`${label} ${b}: ${one.out.trim().slice(0, 200)}`);
+      // 'not found' = a batched delete already removed it: success.
+      if (one.code !== 0 && !one.out.includes('not found'))
+        errors.push(`${label} ${b}: ${one.out.trim().slice(0, 200)}`);
     }
   }
 }
@@ -322,16 +327,27 @@ async function deleteBranches(
   }
   if (!remoteOnly) {
     const wtByBranch = new Map(wts.filter((w) => w.branch).map((w) => [w.branch as string, w]));
+    const keptForWorktree = new Set<string>();
     await pool(names, 16, async (name) => {
       const wt = wtByBranch.get(name);
-      if (wt && wt.path !== root && !wt.dirty) {
-        const r = await run(['git', 'worktree', 'remove', wt.path]);
-        if (r.code !== 0) errors.push(`remove worktree ${wt.path}: ${r.out.trim().slice(0, 200)}`);
+      if (!wt || wt.path === root) return;
+      // Recheck: an agent may have started new work in this
+      // worktree since inventory. Dirty/locked = kept, silently.
+      const status = await run(['git', 'status', '--porcelain'], { cwd: wt.path });
+      if (wt.dirty || wt.locked || status.code !== 0 || status.out.trim().length > 0) {
+        keptForWorktree.add(name);
+        return;
+      }
+      const r = await run(['git', 'worktree', 'remove', wt.path]);
+      if (r.code !== 0) {
+        keptForWorktree.add(name);
+        if (!r.out.includes('modified or untracked') && !r.out.includes('Directory not empty'))
+          errors.push(`remove worktree ${wt.path}: ${r.out.trim().slice(0, 200)}`);
       }
     });
     await run(['git', 'worktree', 'prune']);
     await batchedRefs(
-      names.filter((n) => local.has(n)),
+      names.filter((n) => local.has(n) && !keptForWorktree.has(n)),
       (g) => ['git', 'branch', '-D', ...g],
       'delete local',
     );
@@ -350,6 +366,7 @@ async function ensureDraftPrs(
   const orphans = tips.filter(
     (name) =>
       remote.has(name) &&
+      !name.startsWith('df-main/') &&
       !prHeads.has(name) &&
       now - (byName.get(name)?.committerUnix ?? 0) >= minAgeMinutes * 60,
   );
@@ -452,7 +469,9 @@ async function main() {
     }
     const prs = await openPrs();
     const wts = remoteOnly ? [] : await worktrees();
-    const dirty = new Set(wts.filter((w) => w.dirty && w.branch).map((w) => w.branch as string));
+    const dirty = new Set(
+      wts.filter((w) => (w.dirty || w.locked) && w.branch).map((w) => w.branch as string),
+    );
     const current = (await gitLines(['branch', '--show-current']).catch(() => []))[0] ?? '';
     console.log(
       `branch-hygiene: mode=${apply ? 'APPLY' : 'dry-run'}${remoteOnly ? ' remote-only' : ''}` +
