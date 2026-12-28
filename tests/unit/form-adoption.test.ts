@@ -357,3 +357,19 @@ describe('UX phase 53 form-error adoption wave 11 wiring', () => {
   });
 });
 const read = async (path: string) => readSourceWithParts(path);
+describe('UX phase 56 form-error adoption wave 14 wiring', () => {
+  test('CAD viewport named view, selection set and rename explain blank and missing selection', () => {
+    const source = readSource('src/components/cad/ViewportSection.tsx');
+    expect(source).toContain('htmlFor="cad-viewport-view-name"');
+    expect(source).toContain('htmlFor="cad-viewport-set-name"');
+    expect(source).toContain('htmlFor="cad-viewport-rename-node"');
+    expect(source).toContain('<FormErrorSummary errors={viewErrors} />');
+    expect(source).toContain('<FormErrorSummary errors={setErrors} />');
+    expect(source).toContain('<FormErrorSummary errors={renameErrors} />');
+    expect(source).toContain("t('cadViewport.selectFeatureFirst')");
+    expect(source).toContain("focusFormField('cad-viewport-view-name')");
+    expect(source).not.toContain('disabled={!viewName.trim()}');
+    expect(source).not.toContain('disabled={!setName.trim()');
+    expect(source).not.toContain('disabled={!renameDraft.trim()');
+  });
+});
