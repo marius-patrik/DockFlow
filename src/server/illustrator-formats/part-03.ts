@@ -19,6 +19,7 @@ import {
 import { normalizePrintSettings } from '../../lib/illustrator/print-system';
 import { exportSvg, importSvg } from '../../lib/illustrator/svg';
 import { omitUndefined } from '../../lib/omit-undefined';
+import { convertDwgToDxf } from '../dwg-convert';
 import { protectedProcedure } from '../procedure';
 import { documentInput, marksInput, PDF_PRESETS, renderPdf } from './part-01';
 import { importPdf, printSettingsInput } from './part-02';
@@ -111,6 +112,23 @@ export const illustratorFormatsProcedures = {
           return importEps(bytes.toString('latin1'), name);
         case 'dxf':
           return importDxf(bytes.toString('utf8'), name);
+        case 'dwg': {
+          // LibreDWG server-side (row 57): DWG -> DXF -> pure importer.
+          // Missing dwg2dxf fails closed with an actionable error.
+          const dxf = await convertDwgToDxf(bytes);
+          const imported = importDxf(dxf, name);
+          return {
+            document: imported.document,
+            report: {
+              format: 'dwg',
+              objects: imported.report.objects,
+              conversions: [
+                'DWG converted to DXF by LibreDWG dwg2dxf, then DXF import',
+                ...imported.report.conversions,
+              ],
+            },
+          };
+        }
         case 'ai':
         case 'pdf':
           return importPdf(bytes, name);
@@ -121,7 +139,7 @@ export const illustratorFormatsProcedures = {
               format: detected.format,
               objects: 0,
               conversions: [
-                `${detected.detail}: no vector importer for this format yet (DWG needs a licensed/approved decoder decision; raster files place as images in §15)`,
+                `${detected.detail}: no vector importer for this format yet (raster files place as images in §15)`,
               ],
             },
           };

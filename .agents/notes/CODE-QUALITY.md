@@ -12,12 +12,10 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
 
 ## Done
 
-- [x] `src/App.tsx` split (1046 → 776): layout persistence hook extracted
-  verbatim to `src/hooks/use-layout-sync.ts`, edge-area empty hints to
-  `src/components/EdgeAreaEmptyHint.tsx` + `SecondaryEmptyHints.tsx`
-  (one component per file). Behaviour identical (mechanical extraction,
-  bodies byte-identical); `filesOver800Lines` ratchet 5 → 4.
-
+- [x] `src/lib/blender/geometry-nodes/part-03.ts` 813 → 760: primitive
+  node cases (cube/grid/sphere/cylinder/cone/circle/points) extracted
+  verbatim to `evaluate-primitive-node.ts` (null fall-through for
+  non-primitives), unit-tested; `filesOver800Lines` baseline 5 → 4.
 - [x] `src/lib/utils.ts` deleted — it only wrapped `cn`; all 15 importers now
   import `cn` from the `cn` package, same as shadcn ui components.
   `components.json` utils alias points at `cn`. No generic utils file remains
@@ -428,3 +426,8 @@ consider raising to error.
   original order composed by `github-wiki-procedures.ts`); original
   tests 4/4).
    `lsp/router.ts`, `repos.ts`, `sheet-xlsx.ts`, `github-wiki.ts` done; next
+- [x] `src/App.tsx` split (1046 → 776): layout persistence hook extracted
+  verbatim to `src/hooks/use-layout-sync.ts`, edge-area empty hints to
+  `src/components/EdgeAreaEmptyHint.tsx` + `SecondaryEmptyHints.tsx`
+  (one component per file). Behaviour identical (mechanical extraction,
+  bodies byte-identical); `filesOver800Lines` ratchet 5 → 4.

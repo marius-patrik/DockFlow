@@ -449,6 +449,10 @@ export default {
     sharedNode: 'shared',
     bugReport: 'Bug report ID',
     bugReportCopied: 'Bug report ID copied',
+    checkForUpdates: 'Check for updates',
+    updateAvailable: 'Tailscale update available',
+    upToDate: 'Tailscale is up to date',
+    updateUnknown: 'Could not determine Tailscale update state',
   },
   mruSwitcher: {
     label: 'Switch editor',

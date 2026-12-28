@@ -83,11 +83,10 @@ export const FORMAT_MATRIX: FormatEntry[] = [
     id: 'dwg',
     label: 'AutoCAD DWG',
     extensions: ['dwg'],
-    read: 'status-only',
+    read: 'partial',
     write: 'status-only',
     notes:
-      'Version matrix: R12–R2018 all unsupported until a decoder is chosen; DXF is the interchange path today.',
-    gate: 'DWG decoder decision pending (Patrik).',
+      'Read via LibreDWG dwg2dxf server-side (DWG -> DXF -> DXF importer; needs dwg2dxf installed or DWG2DXF_BIN set, fails closed otherwise); no DWG writer, DXF is the write path.',
   },
   {
     id: 'png',
