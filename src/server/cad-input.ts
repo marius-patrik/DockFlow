@@ -143,6 +143,7 @@ const vec3 = z.tuple([num, num, num]);
 const solidBase = {
   id: featureId,
   name: featureName,
+  componentId: featureId.optional(),
   suppressed: z.boolean().optional(),
   expressions: z.record(z.string().max(50), z.string().max(500)).optional(),
 };
@@ -1744,6 +1745,7 @@ export const designInput = z
         z.object({
           id: featureId,
           name: featureName,
+          origin: transformInput.optional(),
           features: z.array(featureInput).max(1000).optional(),
           externalDesignId: z.number().int().positive().optional(),
           deriveFeatureIds: z.array(featureId).max(1000).optional(),
@@ -1766,6 +1768,31 @@ export const designInput = z
       )
       .max(200)
       .optional(),
+    bodies: z
+      .array(
+        z.object({
+          id: featureId,
+          name: featureName,
+          componentId: featureId.optional(),
+          materialId: featureId.optional(),
+          appearanceId: featureId.optional(),
+          visible: z.boolean().optional(),
+          featureIds: z.array(featureId).max(1000).optional(),
+        }),
+      )
+      .max(1000)
+      .optional(),
+    rigidGroups: z
+      .array(
+        z.object({
+          id: featureId,
+          name: featureName,
+          instanceIds: z.array(featureId).min(2).max(200),
+        }),
+      )
+      .max(200)
+      .optional(),
+    activeComponentId: featureId.optional(),
     joints: z
       .array(
         z.object({
