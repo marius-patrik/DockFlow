@@ -42,7 +42,6 @@ describe('vscode commands batch 4', () => {
     const layout = parseYaml(
       readFileSync('.data/resourcepacks/vscode/profiles/keybindings.yaml', 'utf8'),
     ) as {
-    const layout = JSON.parse(readFileSync('.data/resourcepacks/vscode/profiles/vscode-keybindings.json', 'utf8')) as {
       settings: Record<string, Record<string, string>>;
     };
     const keymap = layout.settings['keybindings.overrides'];
