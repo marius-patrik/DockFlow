@@ -1668,7 +1668,7 @@ function evaluateNode(
           return (
             (existing?.domain === domain ? existing.values[i] : undefined) ??
             (dataType === 'vector' || dataType === 'color'
-              ? [0, 0, 0]
+              ? ([0, 0, 0] as Vec3)
               : dataType === 'bool'
                 ? false
                 : 0)

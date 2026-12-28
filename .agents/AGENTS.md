@@ -32,14 +32,14 @@ Binaries in `~/workspace/tools/`.
 
 ## Rules from Patrik (binding)
 
-- **This codebase is entirely Percy's** (Patrik 2026-12-27): do anything to
+- **This codebase is entirely Assistant's** (Patrik 2026-12-27): do anything to
   make it better; never be scared to delete or rewrite anything. No legacy
   preservation for its own sake — if a rewrite is cleaner, rewrite.
 - **Ultracustomizable is the goal** (Patrik 2026-12-27): customisation depth
   (theme vars, shell layout, keybindings, highlight/tab styles, placements)
   is a feature, not over-engineering. Never cut customisation for simplicity;
   make it consistent and discoverable instead.
-- **No profile special cases** (Patrik 2026-12-27, hard rule): everything
+- **No profile or person special cases** (Patrik 2026-12-27, hard rule; app is for anyone, no hardcoded assistant/owner identity — per-install config e.g. `DOCKFLOW_ASSISTANT_NAME`): everything
   goes through the customisation system; no profile gets special-case
   components or `if (profile === …)` branches. If a profile look (e.g.
   VS Code exact match, `docs/plans/vscode-profile.md`) needs something,
@@ -113,7 +113,7 @@ Binaries in `~/workspace/tools/`.
   non-active tab acts on that tab (by-id ops in `src/lib/layout.ts`).
 - **Context menu fully customizable** (`src/lib/context-menu-config.ts`,
   Settings → Context menu): `general.contextMenu` JSON layer (profile
-  folders ship it as `context-menu.yaml`, a stackable theme layer) filters/
+  folders ship it as `context-menu.json`, a stackable theme layer) filters/
   renames/reorders/regroups hook actions per target type (`*` = everywhere;
   group name = submenu, `primary` = top-level; submenu order/renames too)
   and adds custom actions (command/panel/file/url/shell-in-terminal, with
@@ -122,12 +122,7 @@ Binaries in `~/workspace/tools/`.
   Built-in sections are ToolbarAction lists with stable ids
   (`clipboard.*`, `window.*`, `layout.*`, `view.*`, `app.*`, `tab.*`).
 - Apps may have their own sidebars, consistent with the main sidebar.
-- Everything persists localStorage + Postgres per account ("data everywhere").
-  Database target contracts (workspaces as tenant boundary, `nodes`
-  identity + subtypes, RLS, JSONB versioning, generated migrations,
-  outbox/jobs/audit, search projection, content-addressed blobs;
-  slices DB-1…DB-12, decisions D1–D11): `docs/plans/database-contracts.md`
-  (2026-12-28).
+- Everything persists localStorage + Postgres per account ("data everywhere"); DB contract `docs/plans/database-design.md` (owner-scoped + FK-indexed tables enforced by `scripts/db-audit.ts`, UUIDv7 for new tables, jsonb payloads + promoted columns).
 - Save via File menu / Cmd+S. One account control only (sidebar footer).
 - No pop-out windows (removed; saved popouts restore as floating).
 - Unified chrome: sidebar/titlebar/statusbar one shell surface, no borders
@@ -177,13 +172,17 @@ Binaries in `~/workspace/tools/`.
   design: keychain vault crypto (client-side, zero-knowledge) and UI state.
 - Office parity: Sheet (Excel), Slide (PowerPoint), Document (Word) feature
   checklists in `docs/parity/` — parity means every box checked + verified.
+- Database parity likewise: `docs/parity/database.md` (191 items, 31 checked /
+  160 open at 2026-12-28 audit vs the 2026-12-27 DB design research;
+  46 tables, owner-scoped single-user foundation checked, workspaces/
+  nodes/RLS/migrations/search/blobs/audit/backup/DB-tests open).
   KiCad PCB designer parity likewise: `docs/parity/kicad.md` (531 items),
   contract `docs/plans/kicad-editor.md`; approved stack Clipper2, custom
   router, ngspice, three.js/OCCT. Schematic + PCB sub-editors live
   (`src/lib/kicad/`, s-expression round-trip, ERC/DRC, manufacturing
   outputs, calculators, board setup/stackup/net classes + expanded DRC,
   placement align/distribute/arrange/arrays + properties/swap/groups/halos, 3D viewer scene/collision/
-glTF/VRML, symbol + footprint editors: wizards/checkers/pad arrays, SPICE simulation via ngspice 42 in ~/workspace/tools/ngspice, manufacturing outputs: fab presets/IPC-2581/ODB++/plots/drawings/job sets, import/export: Eagle/EasyEDA/gEDA/PADS/netlist + DXF/STEP/IDF/SVG with conversion reports, libraries/content manager, sandboxed Python scripting + plugins + headless CLI, customisation/keymaps/themes/accessibility, round-trip/verification harness, project lifecycle wizard/save/autosave/legacy/snapshots, schematic fields/variants/preset BOM, zones/keepouts/copper fill, board graphics/outline/dimensions/barcodes/tables/origins, schematic selection/find/block/inspector/history, schematic symbols chooser/multi-unit/De Morgan/properties/pin-table, schematic wiring routes/buses/labels/net colours, schematic hierarchy sheets/pins/project nets/intersheet refs, board sync forward/back annotation + cross-probing), `kicad.*` auto-MCP;
+glTF/VRML, symbol + footprint editors: wizards/checkers/pad arrays, SPICE simulation via ngspice 42 in ~/workspace/tools/ngspice, manufacturing outputs: fab presets/IPC-2581/ODB++/plots/drawings/job sets, import/export: Eagle/EasyEDA/gEDA/PADS/netlist + DXF/STEP/IDF/SVG with conversion reports, libraries/content manager, sandboxed Python scripting + plugins + headless CLI, customisation/keymaps/themes/accessibility, round-trip/verification harness, project lifecycle wizard/save/autosave/legacy/snapshots, schematic fields/variants/preset BOM, zones/keepouts/copper fill, board graphics/outline/dimensions/barcodes/tables/origins, schematic selection/find/block/inspector/history, schematic symbols chooser/multi-unit/De Morgan/properties/pin-table, schematic wiring routes/buses/labels/net colours, schematic hierarchy sheets/pins/project nets/intersheet refs, board sync forward/back annotation + cross-probing, project home recent/tree/gallery/title-block, schematic canvas pan/zoom-to-cursor/grid/snap-override/cursor/rulers, schematic clipboard copy/cut/paste-special + drag-keep-connections), `kicad.*` auto-MCP;
   `scripts/kicad-smoke.ts`.
   Blender 3D parity likewise: `docs/parity/blender.md` (715 items),
   contract `docs/plans/blender-editor.md`; slices 1–28 live 2026-12-27:
@@ -365,7 +364,7 @@ reference/history load just-in-time). Update it same-change.
   (requested and symlink-resolved; nested `src/data/` stays ordinary),
   hidden in listings/search/watcher/git, and `data/` is gitignored.
   Built-in DB internal tables are hidden/blocked unless the owner
-  account (Percy-bridge rule) enables `database.showInternalTables`
+  account (Assistant-bridge rule) enables `database.showInternalTables`
   (server-protected key, stripped for non-owners on settings save);
   raw SQL on the built-in connection runs single-statement under the
   restricted `dockflow_panel` role (internal tables revoked, COPY to
@@ -398,7 +397,7 @@ reference/history load just-in-time). Update it same-change.
   `bun run test`; pure libs — theme-stack, context-menu config, colour,
   spacing tokens, diagram parser, keychain crypto; always run incl.
   `--quick`), build, dead-code check (knip, config
-  `knip.json`, baseline `knip-baseline.yaml` for intentional exports —
+  `knip.json`, baseline `knip-baseline.json` for intentional exports —
   new dead files/deps/exports fail, shrink baseline when items are deleted),
   smoke tests (`scripts/*-smoke.ts`),
   headless screenshot/DOM + flow tests (`scripts/e2e-flow.ts`,
@@ -452,25 +451,24 @@ reference/history load just-in-time). Update it same-change.
   gotchas only; architecture `docs/agents/architecture.md`, history
   `docs/CHANGELOG-AGENTS.md`.
 - Strict-plus TS (`scripts/strict-plus.ts`, baseline
-  `strict-plus-baseline.yaml`): error counts per flag
+  `strict-plus-baseline.json`): error counts per flag
   (exactOptionalPropertyTypes / noUncheckedIndexedAccess) only shrink;
   a flag at zero gets enabled in `tsconfig.json` and leaves the
   baseline. `verbatimModuleSyntax` adopted 2026-12-27 (type imports).
 - Nested per-area `AGENTS.md` (server/components/lib/panels/scripts/
-  tests/profiles) add local gotchas only; this file stays binding.
+  tests/.data/resourcepacks) add local gotchas only; this file stays binding.
 - Task briefs use `docs/templates/task-brief.md` (owned/forbidden
   globs, done-command, risk tier, budget, stop rule). Evidence bundle
   on completion: diff stat, tests run, screenshots where visual.
 
 ## Themes / profiles
 
-- Stacking themes (ADR-0024): profile = folder of YAMLs in repo
-  `profiles/<id>/` (built-ins) or settings record + `data/profiles/` mirror
+- Stacking themes (ADR-0024): profile = folder of JSONs in repo
+  `.data/resourcepacks/<pack>/` (built-ins: languages/layouts/profiles/icons/{file,ui}/themes, files named per pack, multiple options each) or settings record + `.data/user-profiles/` mirror
   (user). Resolution defaults -> stack layers -> user overrides
   (diff vs stack base); only `THEME_MANAGED_KEYS` may be set by a layer.
   Settings per profile: snapshots, switch captures/restores, no leakage;
-  manifest `extends` stacks parents first, `keybindings.yaml` is a layer kind.
-  Dockflow-owned repo config/data is YAML; tool-mandated JSON stays (yaml-swap.md).
+  manifest `extends` stacks parents first, `keybindings.json` is a layer kind.
   Icon packs/mappings/custom SVGs are settings layers (`icon-theme.ts`,
   `src/lib/icon-pack/` native + VS Code themes); dock/rail previews in Settings.
   Theme editor: structured control per var shape (shadow/font/enum/easing/
@@ -480,13 +478,17 @@ reference/history load just-in-time). Update it same-change.
 ## Maintenance log
 
 Moved to `docs/CHANGELOG-AGENTS.md`; append there, not here.
-no GitHub push without Patrik's instruction.
+`https://mac.taildbbf82.ts.net:8443` (Tailscale Serve). Public repo
+`marius-patrik/DockFlow`; every commit pushes straight to GitHub (below).
 Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
-- **TODO.md is the canonical todo list** (Patrik 2026-12-27 21:46, table format 22:07–22:09):
-  one table, columns # | Item | Section | Priority | Active | Branch | Related artefacts | Status/counts. Priority is a shared rating across sections (P0 critical, P1 high, P2 normal, P3 later, — done); Active yes/no (Priority-track items are active); Branch names the carrying branch/worktree/agent slice or —; Related artefacts links plan/ADR/parity doc/branch per row. Numbers stable globally-unique (moves keep number, never reused), section emojis in the Section column. Backlog order: Styling, Repository, God-files, Autonomy, Strict-plus, then rest. Every completion/merge/request/decision updates it same-change; todo answers read from it complete, no sample.
-- **Commit per atomic change** (Patrik 2026-12-27): every completed atomic
-  change gets its own commit immediately; working tree stays clean between
-  changes; commit messages state the change plainly.
+- **TODO.md is the canonical todo list** (Patrik 2026-12-27 21:46, format 22:01):
+  unnumbered sections (Urgent, Priority, Active, Backlog, Integration, Decisions, Infra, Done), numbered entries with stable globally-unique numbers (moves keep number, never reused), emojis on section headers only. Backlog order: Styling, Repository, God-files, Autonomy, Strict-plus, then rest. Every completion/merge/request/decision updates it same-change; todo answers read from it complete, no sample.
+  immediately, then `bun scripts/github-push.ts` pushes the branch (the
+  VM has no GitHub credentials; the script routes via the Mac mirror).
+  Merges push too: merge-queue pushes `dev` + the merged branch;
+  `main` is PR-protected, so it updates via promotion PR from `dev`.
+  A failed push means not done — report it,
+  never leave commits local-only silently. Never force-push.
   `appearance.animateIcons` toggle; respect reduced motion.
   placement align/distribute/arrange/arrays, 3D viewer scene/collision/
   simulation/posts, drawings, render/animation, electronics, customisation, accessibility/i18n, verification harness, documents/projects templates/library/properties/settings/recovery, versioning/branching/merge/reference-pins, collaboration, import STEP/IGES/DXF/SVG/STL/OBJ/PLY/3MF base features + standard parts, export STEP AP203/214/242 XCAF names/colours + IGES/STL/3MF/OBJ/glTF/USD/PLY, selection/batch, BOM/parameters/reports, viewport, sketch geometry (481). Custom LM solver pending.
@@ -513,6 +515,27 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
   `coverage-baseline.json`). This file
   holds binding rules + gotchas only; architecture reference is
   `docs/agents/architecture.md`, history `docs/CHANGELOG-AGENTS.md`.
+no GitHub push without Patrik's instruction.
+- **This codebase is entirely Percy's** (Patrik 2026-12-27): do anything to
+- **No profile special cases** (Patrik 2026-12-27, hard rule): everything
+- **`.agents/TODO.md` is the canonical todo list, symlinked at the repo root as `PLAN.md`** (Patrik 2026-12-27 21:46, format 22:01, moved 22:54):
+- **Commit per atomic change** (Patrik 2026-12-27): every completed atomic
+  change gets its own commit immediately; working tree stays clean between
+  changes; commit messages state the change plainly.
+  account (Percy-bridge rule) enables `database.showInternalTables`
+  folders ship it as `context-menu.yaml`, a stackable theme layer) filters/
+  Database target contracts (workspaces as tenant boundary, `nodes`
+  identity + subtypes, RLS, JSONB versioning, generated migrations,
+  outbox/jobs/audit, search projection, content-addressed blobs;
+  slices DB-1…DB-12, decisions D1–D11): `docs/plans/database-contracts.md`
+  (2026-12-28).
+  `knip.json`, baseline `knip-baseline.yaml` for intentional exports —
+  `strict-plus-baseline.yaml`): error counts per flag
+- Stacking themes (ADR-0024): profile = folder of YAMLs in repo
+  manifest `extends` stacks parents first, `keybindings.yaml` is a layer kind.
+  Dockflow-owned repo config/data is YAML; tool-mandated JSON stays (yaml-swap.md).
+- **TODO.md is the canonical todo list** (Patrik 2026-12-27 21:46, table format 22:07–22:09):
+  one table, columns # | Item | Section | Priority | Active | Branch | Related artefacts | Status/counts. Priority is a shared rating across sections (P0 critical, P1 high, P2 normal, P3 later, — done); Active yes/no (Priority-track items are active); Branch names the carrying branch/worktree/agent slice or —; Related artefacts links plan/ADR/parity doc/branch per row. Numbers stable globally-unique (moves keep number, never reused), section emojis in the Section column. Backlog order: Styling, Repository, God-files, Autonomy, Strict-plus, then rest. Every completion/merge/request/decision updates it same-change; todo answers read from it complete, no sample.
 Bun, React 19, TypeScript, Rsbuild, Tauri (scaffold; builds on Mac, no Rust
 on VM), Dockview, i18next (EN/CS/SK), Zustand, PostgreSQL (plain, never
 Supabase; embedded cluster, data `.postgres-data/`) + Drizzle, tRPC +
@@ -680,3 +703,46 @@ Hairline UI `src/components/hairline/` (319/343), React Bits
   stacks parents first, `keybindings.json` is a layer kind. Icon packs/
   mappings/custom SVGs are settings layers; theme editor has a structured
   control per var shape + where-used index (`scripts/theme-var-usage.ts`).
+  A failed push means not done — report it, never leave commits
+  local-only silently. Never force-push `main`/`dev`.
+- Branch model (Patrik 2026-12-27 23:03): `dev` = integration,
+  `main` = release/promotion only. Worktrees branch off `dev`. ALL
+  merges go through GitHub PRs: slice branch -> PR -> `dev`, promotion
+  PR `dev` -> `main`; no local merge into `dev`/`main` is final, no
+  direct push to either. GitHub `main` + `dev` branch-protected:
+  PR required, no force push, no deletion, admins included.
+  merge-queue verifies the merged tree locally, pushes the branch,
+  opens + merges the PR, then fast-forwards local `dev` to GitHub.
+  contributions come only from a click inside that panel's content
+  (`data-panel-id` ancestry, stamped by panel-registry) or its tab —
+  never the active panel, so sidebar/chrome/dialog/layout-edit clicks
+  show no panel menu; secondary groups stay in
+  Per-scope `sections`/`hiddenSections`/`rootSections` order, hide and
+  flatten menu sections (`resolveContextMenuSections`); clipboard always
+  renders at root in every profile and cannot be hidden or demoted to a
+  submenu (Patrik 2026-12-28) — a target's own cut/copy/paste replace the
+  generic duplicates. Windows/macOS/VS Code `context-menu.json` layers
+  replicate their native menus as data (contract
+  `.agents/notes/plans/context-menu-profiles.md`).
+  tests/profiles) add local gotchas only; this file stays binding.
+  `profiles/<id>/` (built-ins) or settings record + `data/profiles/` mirror
+- **`.agents/TODO.md` is the canonical todo list** (root `plan.md` symlinks to it; Patrik 21:46, format 22:01, moved 22:54):
+  checklists in `docs/parity/` — parity means every box checked + verified. Document app includes code mode (former Code panel merged 2026-12-28; legacy `editor` tab/pin/start migrate, `editor:<path>` file tabs stay; contract `.agents/notes/plans/document-code-merge.md`).
+- **TODO.md is the canonical todo list** (Patrik 2026-12-27 21:46/21:56): numbered sections, lettered entries, stable IDs (1a, 2b…; moves keep ID, never reused), emojis on section headers only, one Active + Decisions section. Every completion/merge/request/decision updates it same-change; todo answers read from it complete, no sample.
+- Tab style = shape only; highlight style = active indication, consistent across the whole UI (enum setting); preview-tab label = `--tab-preview-*` vars.
+- Office parity: Sheet (Excel), Slide (PowerPoint), Document (Word)
+  KiCad PCB (`docs/parity/kicad.md`, contract `docs/plans/kicad-editor.md`;
+  Clipper2, custom router, ngspice, three.js/OCCT), Blender 3D
+  (`docs/parity/blender.md`, `docs/plans/blender-editor.md`, server-side
+  `src/lib/blender/`) and Fusion 360 CAD (`docs/parity/fusion360.md`,
+  `docs/plans/fusion360-editor.md`, OCCT worker; custom LM solver pending)
+  likewise; slice detail lives in those docs, not here. All auto-MCP.
+- Nested per-area `AGENTS.md` (server/components/lib/panels/scripts/tests/profiles) add local gotchas only; this file stays binding.
+  Icon packs/mappings/custom SVGs are settings layers (`icon-theme.ts`, `src/lib/icon-pack/` native + VS Code themes); dock/rail previews in Settings. Theme editor: structured control per var shape (shadow/font/enum/easing/filter/features/length-expression, raw escape) + where-used index (`scripts/theme-var-usage.ts`).
+Bun, React 19, TypeScript, Rsbuild, Tauri (scaffold; builds on Mac, no Rust on VM), Dockview, i18next (EN/CS/SK), Zustand, PostgreSQL (plain, never Supabase; embedded cluster, data `.postgres-data/`) + Drizzle, tRPC + TanStack Query, Better Auth, Tailwind 4 + shadcn Base UI Nova (33 ui primitives in use; toast/field are the Base UI forms), Biome, Monaco, xterm.js (Bun PTY), Motion, Lucide Animated (UI icons), Simple Icons (file/product icons), TanStack Virtual/Table, React Flow + Dagre, simple-git + dugite, Octokit, @vscode/ripgrep, @parcel/watcher, react-diff-view, mermaid, mysql2, react-colorful, @dnd-kit, Vercel AI SDK + LiteLLM gateway, ACP SDK, Scramjet (browser tab), Tiptap + Typst + pandoc (document tab), @noble/ciphers+hashes + otpauth + cbor-x (keychain). Hairline UI in `src/components/hairline/` (319/343; 24 Pro missing), React Bits in `src/components/react-bits/` (242). Vendor dirs lint-exempt. Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
+- **Record Patrik's Dockflow messages verbatim** (Patrik 2026-12-28):
+  every Dockflow-related message appended same-turn to
+  `.agents/requests/YYYY-MM-DD.md` (format + redaction rules in its
+  README; skill `record_dockflow_requests`). Source of truth for asks.
+  only, no direct/force push/deletion, admins incl.). Every commit
+  pushed at once (`bun scripts/github-push.ts`); queue prepares PR.

@@ -13,6 +13,7 @@ import {
   sendPanelToScratchpad,
   setWindowRule,
   snapPanelById,
+  stackWindowById,
   toggleAlwaysOnTopById,
   toggleFloatPanelById,
 } from '@/lib/layout';
@@ -74,6 +75,30 @@ export function buildWindowActions(
       id: 'window.always-on-top',
       label: 'Toggle always on top',
       onSelect: () => targetPanelId && toggleAlwaysOnTopById(targetPanelId),
+    },
+    {
+      id: 'window.raise',
+      label: 'Raise window',
+      shortcut: shortcutLabel('window.raise'),
+      onSelect: () => targetPanelId && stackWindowById(targetPanelId, 'raise'),
+    },
+    {
+      id: 'window.lower',
+      label: 'Lower window',
+      shortcut: shortcutLabel('window.lower'),
+      onSelect: () => targetPanelId && stackWindowById(targetPanelId, 'lower'),
+    },
+    {
+      id: 'window.bring-to-front',
+      label: 'Bring window to front',
+      shortcut: shortcutLabel('window.bring-to-front'),
+      onSelect: () => targetPanelId && stackWindowById(targetPanelId, 'front'),
+    },
+    {
+      id: 'window.send-to-back',
+      label: 'Send window to back',
+      shortcut: shortcutLabel('window.send-to-back'),
+      onSelect: () => targetPanelId && stackWindowById(targetPanelId, 'back'),
     },
     {
       id: 'window.picture-in-picture',

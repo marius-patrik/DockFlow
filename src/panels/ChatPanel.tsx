@@ -9,11 +9,11 @@ import {
   loadMirror,
   saveMirror,
 } from '@/components/chat/api';
+import { AssistantView } from '@/components/chat/assistant-view';
 import { ChatEmptyState } from '@/components/chat/chat-empty-state';
 import { ChatView } from '@/components/chat/chat-view';
 import { ConversationDialogs } from '@/components/chat/conversation-dialogs';
 import { ConversationSidebar } from '@/components/chat/conversation-sidebar';
-import { PercyView } from '@/components/chat/percy-view';
 import { useChatContributions } from '@/components/chat/use-chat-contributions';
 import { isUnauthorized, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { toast } from '@/components/ui/toast';
@@ -23,7 +23,7 @@ import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 /**
  * Chat panel: model chats (LiteLLM gateway via /api/chat), ACP coding
- * agents, and the pinned Percy conversation. Conversation sidebar mirrors
+ * agents, and the pinned Assistant conversation. Conversation sidebar mirrors
  * the Database panel's shell-surface sidebar; tools live in the titlebar
  * via toolbar contributions, the model/agent picker in the composer.
  */
@@ -78,15 +78,15 @@ export function ChatPanel() {
   });
   const modelsQuery = useQuery({ ...trpc.chat.models.queryOptions(), enabled });
   const agentsQuery = useQuery({ ...trpc.acp.agents.queryOptions(), enabled });
-  const percyQuery = useQuery({ ...trpc.percy.status.queryOptions(), enabled });
+  const assistantQuery = useQuery({ ...trpc.assistant.status.queryOptions(), enabled });
 
   const conversations = useMemo(
     () => (conversationsQuery.data ?? mirror.conversations) as Conversation[],
     [conversationsQuery.data, mirror.conversations],
   );
   const agents = (agentsQuery.data ?? []) as AcpAgent[];
-  const percyAvailable = percyQuery.data?.available ?? false;
-  const percyConversation = conversations.find((entry) => entry.kind === 'percy') ?? null;
+  const assistantAvailable = assistantQuery.data?.available ?? false;
+  const assistantConversation = conversations.find((entry) => entry.kind === 'assistant') ?? null;
   const selected = conversations.find((entry) => entry.id === selectedId) ?? null;
 
   useEffect(() => {
@@ -110,7 +110,7 @@ export function ChatPanel() {
     }
   }, []);
 
-  // Keep the selection valid once the server list lands: Percy first,
+  // Keep the selection valid once the server list lands: Assistant first,
   // then the most recently updated conversation. Only re-validate when a
   // fresh list arrives, so selecting a just-created conversation (not in
   // the cached list yet) is not reverted before the refetch lands.
@@ -121,7 +121,7 @@ export function ChatPanel() {
     validatedListRef.current = conversationsQuery.data;
     if (selectedId !== null && conversations.some((entry) => entry.id === selectedId)) return;
     const fallback =
-      conversations.find((entry) => entry.kind === 'percy') ?? conversations[0] ?? null;
+      conversations.find((entry) => entry.kind === 'assistant') ?? conversations[0] ?? null;
     if (fallback) select(fallback);
     else if (selectedId !== null) setSelectedId(null);
   }, [conversationsQuery.data, conversations, selectedId, select]);
@@ -134,7 +134,12 @@ export function ChatPanel() {
       const created = (await client.chat.conversations.create.mutate({
         kind,
         // Chat titles auto-generate from the first message when empty.
-        title: kind === 'percy' ? 'Percy' : kind === 'acp' ? (agent?.label ?? 'Agent') : undefined,
+        title:
+          kind === 'assistant'
+            ? 'Assistant'
+            : kind === 'acp'
+              ? (agent?.label ?? 'Agent')
+              : undefined,
         model: kind === 'chat' && model ? model : null,
         agentId: kind === 'acp' ? (agent?.id ?? null) : null,
       })) as Conversation;
@@ -150,23 +155,29 @@ export function ChatPanel() {
     }
   };
 
-  // Pinned Percy conversation: created on first open when the bridge is
+  // Pinned Assistant conversation: created on first open when the bridge is
   // available for this account.
-  const percyCreateAttempted = useRef(false);
+  const assistantCreateAttempted = useRef(false);
   useEffect(() => {
-    if (!percyAvailable || !conversationsQuery.data || percyConversation) return;
-    if (percyCreateAttempted.current) return;
-    percyCreateAttempted.current = true;
+    if (!assistantAvailable || !conversationsQuery.data || assistantConversation) return;
+    if (assistantCreateAttempted.current) return;
+    assistantCreateAttempted.current = true;
     void (async () => {
       try {
-        await client.chat.conversations.create.mutate({ kind: 'percy', title: 'Percy' });
+        await client.chat.conversations.create.mutate({ kind: 'assistant', title: 'Assistant' });
         invalidateConversations();
       } catch {
         // Sidebar keeps showing the unavailable note; next open retries.
-        percyCreateAttempted.current = false;
+        assistantCreateAttempted.current = false;
       }
     })();
-  }, [percyAvailable, conversationsQuery.data, percyConversation, client, invalidateConversations]);
+  }, [
+    assistantAvailable,
+    conversationsQuery.data,
+    assistantConversation,
+    client,
+    invalidateConversations,
+  ]);
 
   // Context bus "Send to": select the destination conversation kind.
   useEffect(() => {
@@ -176,7 +187,7 @@ export function ChatPanel() {
       if (!kind) return;
       const target =
         conversations.find((entry) => entry.kind === kind) ??
-        conversations.find((entry) => entry.kind === 'percy') ??
+        conversations.find((entry) => entry.kind === 'assistant') ??
         conversations[0];
       if (target) select(target);
     };
@@ -206,7 +217,9 @@ export function ChatPanel() {
       await client.chat.conversations.delete.mutate({ id: conversation.id });
       if (selectedId === conversation.id) {
         const next =
-          conversations.find((entry) => entry.id !== conversation.id && entry.kind === 'percy') ??
+          conversations.find(
+            (entry) => entry.id !== conversation.id && entry.kind === 'assistant',
+          ) ??
           conversations.find((entry) => entry.id !== conversation.id) ??
           null;
         select(next);
@@ -230,13 +243,16 @@ export function ChatPanel() {
     void conversationsQuery.refetch();
     void modelsQuery.refetch();
     void agentsQuery.refetch();
-    void percyQuery.refetch();
+    void assistantQuery.refetch();
   };
 
   const requestRename = (conversation: Conversation) => {
     setRenameTarget(conversation);
     setRenameValue(
-      conversationTitle(conversation, conversation.kind === 'percy' ? 'Percy' : t('newChat')),
+      conversationTitle(
+        conversation,
+        conversation.kind === 'assistant' ? 'Assistant' : t('newChat'),
+      ),
     );
   };
 
@@ -244,8 +260,8 @@ export function ChatPanel() {
     agents,
     conversations,
     selected,
-    percyConversation,
-    percyAvailable,
+    assistantConversation,
+    assistantAvailable,
     signedIn: Boolean(session),
     model,
     modelTouched,
@@ -282,8 +298,8 @@ export function ChatPanel() {
       {sidebarOpen ? (
         <ConversationSidebar
           agents={agents}
-          percyConversation={percyConversation}
-          percyPending={percyQuery.isPending}
+          assistantConversation={assistantConversation}
+          assistantPending={assistantQuery.isPending}
           chatConversations={chatConversations}
           agentConversations={agentConversations}
           selectedId={selectedId}
@@ -328,19 +344,20 @@ export function ChatPanel() {
             agent={agents.find((agent) => agent.id === selected.agentId)}
             onPersisted={invalidateConversations}
           />
-        ) : selected?.kind === 'percy' ? (
-          <PercyView
+        ) : selected?.kind === 'assistant' ? (
+          <AssistantView
             key={selected.id}
             conversation={selected}
-            available={percyAvailable}
+            available={assistantAvailable}
+            name={assistantQuery.data?.name ?? 'Assistant'}
             onPersisted={invalidateConversations}
           />
         ) : (
           <ChatEmptyState
             agents={agents}
-            percyConversation={percyConversation}
-            percyAvailable={percyAvailable}
-            percyPending={percyQuery.isPending}
+            assistantConversation={assistantConversation}
+            assistantAvailable={assistantAvailable}
+            assistantPending={assistantQuery.isPending}
             sidebarOpen={sidebarOpen}
             gateway={modelsQuery.data}
             onCreate={(kind, agent) => void createConversation(kind, agent)}

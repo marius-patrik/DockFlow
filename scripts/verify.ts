@@ -60,13 +60,12 @@ async function run(
       return true;
     }
     record(name, 'fail', `exit ${code}, ${secs}s`);
-    const tail = `${out}\n${err}`.trim().split('\n').slice(-25).join('\n');
-    console.log(
-      tail
-        .split('\n')
-        .map((l) => `    ${l}`)
-        .join('\n'),
-    );
+    const lines = `${out}\n${err}`.trim().split('\n');
+    // Failure lines first (smoke FAILs / tsc errors sit far above the
+    // tail), then the tail for context.
+    const failures = lines.filter((l) => /^(FAIL|.*\(fail\))|error TS\d+/.test(l)).slice(0, 40);
+    const shown = [...failures, ...lines.slice(-15)];
+    console.log(shown.map((l) => `    ${l}`).join('\n'));
     return false;
   } catch (e) {
     record(name, 'fail', String(e));
@@ -181,10 +180,6 @@ await run('unit tests (bun test)', ['bun', 'test', 'tests/unit'], { timeoutMs: 3
 
 // --- Quality ratchets + docs drift (docs/plans/autonomy.md) --------------
 await run('quality ratchets', ['bun', 'scripts/ratchets.ts']);
-// Styling DRY ratchet: hardcoded typography/spacing/icon values that
-// bypass the shared tokens may only shrink; baseline never raises
-// (docs/plans/styling-ratchet-gate.md).
-await run('styling ratchet', ['bun', 'scripts/styling-ratchet.ts']);
 // Coverage floor (autonomy phase 2 item 7): weighted unit-test coverage
 // of the files tests import may only rise; baseline coverage-baseline.json.
 await run('coverage ratchet', ['bun', 'scripts/coverage-ratchet.ts'], {
@@ -360,24 +355,25 @@ process.exit(fails.length ? 1 : 0);
  * Dockflow verification system: `bun run verify [--quick] [--no-headless]`
  * --quick skips build + headless. Nothing here writes to the repo except
  * build output (dist/) and a temp screenshot. See docs/plans/test-floor.md.
-import { parseYaml } from '../src/lib/parse-yaml';
-// hash-pinned in tests/acceptance/manifest.yaml; editing them or the
-  const manifestPath = path.join(root, 'tests/acceptance/manifest.yaml');
-    record('frozen acceptance hashes', 'fail', 'manifest.yaml missing');
-    const manifest = parseYaml<Record<string, string>>(readFileSync(manifestPath, 'utf8'));
-// of the files tests import may only rise; baseline coverage-baseline.yaml.
-// --- Dead code (knip vs knip-baseline.yaml) -------------------------------
+  const dirty = await git(['status', '--porcelain', '--', 'AGENTS.md', 'docs/PRD.md', 'docs/adr']);
+      'docs/PRD.md',
+      'docs/adr',
+// Merge-artefact gate (autonomy item 17): no conflict markers, fused
+// whats-new entries, or duplicate/invalid JSON from parallel merges.
+await run('merge artefacts', ['bun', 'scripts/merge-artefacts.ts']);
 // Baseline holds intentional exports (shadcn/ui primitives etc.). New dead
 // files/deps/exports beyond baseline fail; fewer warn (shrink the baseline).
   const knip = path.join(root, 'node_modules/.bin/knip');
-  const baselinePath = path.join(root, 'knip-baseline.yaml');
+  const baselinePath = path.join(root, 'knip-baseline.json');
   if (!existsSync(knip) || !existsSync(baselinePath)) {
-    record('dead code (knip)', 'fail', 'knip or knip-baseline.yaml missing');
+    record('dead code (knip)', 'fail', 'knip or knip-baseline.json missing');
     const proc = Bun.spawn([knip, '--no-progress', '--reporter', 'json'], {
       cwd: root,
     const [out] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
     try {
-      const baseline = parseYaml<{ items: string[] }>(readFileSync(baselinePath, 'utf8'));
+      const baseline = JSON.parse(readFileSync(baselinePath, 'utf8')) as {
+        items: string[];
+      };
       const known = new Set(baseline.items);
       const current: string[] = [];
       for (const issue of JSON.parse(out).issues ?? []) {
@@ -394,7 +390,7 @@ import { parseYaml } from '../src/lib/parse-yaml';
         record(
           'dead code (knip)',
           'warn',
-          `${gone.length} baseline items gone — shrink knip-baseline.yaml`,
+          `${gone.length} baseline items gone — shrink knip-baseline.json`,
         );
       } else {
         record('dead code (knip)', 'pass', `${current.length} baseline items, no new dead code`);
@@ -409,3 +405,18 @@ import { parseYaml } from '../src/lib/parse-yaml';
     record('headless', 'skip', 'chrome-headless-shell not found in ~/workspace/tools/pwtest');
   else if (!serverUp) record('headless', 'skip', `dev server not reachable at ${url}`);
     const exe = path.join(process.env.HOME ?? '', 'workspace/tools/pwtest', chrome);
+// Styling DRY ratchet: hardcoded typography/spacing/icon values that
+// bypass the shared tokens may only shrink; baseline never raises
+// (docs/plans/styling-ratchet-gate.md).
+await run('styling ratchet', ['bun', 'scripts/styling-ratchet.ts']);
+import { parseYaml } from '../src/lib/parse-yaml';
+// hash-pinned in tests/acceptance/manifest.yaml; editing them or the
+  const manifestPath = path.join(root, 'tests/acceptance/manifest.yaml');
+    record('frozen acceptance hashes', 'fail', 'manifest.yaml missing');
+    const manifest = parseYaml<Record<string, string>>(readFileSync(manifestPath, 'utf8'));
+// of the files tests import may only rise; baseline coverage-baseline.yaml.
+// --- Dead code (knip vs knip-baseline.yaml) -------------------------------
+  const baselinePath = path.join(root, 'knip-baseline.yaml');
+    record('dead code (knip)', 'fail', 'knip or knip-baseline.yaml missing');
+      const baseline = parseYaml<{ items: string[] }>(readFileSync(baselinePath, 'utf8'));
+          `${gone.length} baseline items gone — shrink knip-baseline.yaml`,

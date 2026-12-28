@@ -29,6 +29,7 @@ export const VIDEO_TOOLBAR_CONTROLS = [
   'shuffle',
   'bookmark',
 ] as const;
+
 export const VIDEO_PLAYLIST_COLUMNS = [
   'title',
   'duration',
@@ -58,6 +59,7 @@ export const VIDEO_DOCKED_SECTIONS = [
   'preferences',
   'interface',
 ] as const;
+
 export const VIDEO_VIEW_MODES = ['normal', 'minimal', 'fullscreen-controller'] as const;
 export type VideoViewMode = (typeof VIDEO_VIEW_MODES)[number];
 

@@ -37,7 +37,10 @@
       "terminal",
       "chat",
       "browser",
-      "document"
+      "document",
+      "data",
+      "image",
+      "keychain"
     ],
     "editor.fontSize": 15,
     "editor.tabSize": 4,
@@ -148,6 +151,14 @@
             "align": "auto"
           },
           {
+            "instanceId": "app-version@statusbar",
+            "elementId": "app-version",
+            "flexGrow": 0,
+            "flexShrink": 1,
+            "flexBasis": "auto",
+            "align": "auto"
+          },
+          {
             "instanceId": "panel-status@statusbar",
             "elementId": "panel-status",
             "flexGrow": 0,
@@ -188,9 +199,38 @@
     "general.explorerOutline": false,
     "general.explorerTimeline": false,
     "general.centeredLayout": false,
-    "window.title": "${rootName} \u2014 ${activeEditorShort}",
+    "window.title": "${rootName} — ${activeEditorShort}",
     "workbench.treeIndent": 12,
     "workbench.treeRenderIndentGuides": "onHover",
-    "workbench.fontAliasing": "antialiased"
+    "workbench.fontAliasing": "antialiased",
+    "explorer.fileNesting.enabled": false,
+    "explorer.fileNesting.expand": true,
+    "git.autofetch": true,
+    "git.autofetchPeriod": 180,
+    "workbench.editor.showTabs": "multiple",
+    "window.titleBarStyle": "custom",
+    "files.encoding": "utf8",
+    "workbench.panel.alignment": "center",
+    "workbench.editor.editorActionsLocation": "default",
+    "workbench.preferredDarkColorTheme": "Default Dark Modern",
+    "workbench.preferredLightColorTheme": "Default Light Modern",
+    "files.hotExit": "onExit",
+    "terminal.integrated.tabs.enabled": true,
+    "files.watcherExclude": "**/.git/objects/**,**/.git/subtree-cache/**,**/node_modules/*/**",
+    "workbench.welcomePage.walkthroughs.openOnInstall": true,
+    "telemetry.telemetryLevel": "all",
+    "update.channel": "stable",
+    "extensions.autoUpdate": "true",
+    "extensions.ignoreRecommendations": false,
+    "editor.wordWrap": "off",
+    "editor.wordWrapColumn": 80,
+    "editor.wrappingIndent": "same",
+    "editor.lineNumbers": "on",
+    "editor.glyphMargin": true,
+    "editor.overviewRuler": true,
+    "editor.renderLineHighlight": "line",
+    "editor.minimapSide": "right",
+    "editor.minimapShowSlider": "mouseover",
+    "editor.unicodeHighlightInvisible": true
   }
 }

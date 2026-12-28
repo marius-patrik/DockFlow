@@ -52,6 +52,7 @@ import { HexColorPicker } from 'react-colorful';
 import { useTranslation } from 'react-i18next';
 import { BookmarkNode } from '@/components/document/bookmark-extension';
 import { DocumentChartNode } from '@/components/document/chart-extension';
+import { DocumentAccessibilityBar } from '@/components/document/DocumentAccessibilityBar';
 import { DocumentChartBar } from '@/components/document/DocumentChartBar';
 import { DocumentDictateBar } from '@/components/document/DocumentDictateBar';
 import { DocumentDrawBar } from '@/components/document/DocumentDrawBar';
@@ -89,8 +90,8 @@ import {
   type DocumentLinksTab,
   followDocumentLink,
 } from '@/components/document/DocumentLinksBar';
-import { DocumentAccessibilityBar } from '@/components/document/DocumentAccessibilityBar';
 import { DocumentPictureBar, preparePictureNode } from '@/components/document/DocumentPictureBar';
+import { DocumentPrintBar } from '@/components/document/DocumentPrintBar';
 import {
   DocumentReviewBar,
   REVIEW_AUTHOR_KEY,
@@ -123,6 +124,7 @@ import { FieldNode } from '@/components/document/field-extension';
 import { DocumentLink } from '@/components/document/link-extension';
 import { PictureImage } from '@/components/document/picture-extension';
 import { CommentMark, RevisionMark } from '@/components/document/review-extension';
+import { SectionBreakNode } from '@/components/document/section-break-extension';
 import { DocumentShapeNode } from '@/components/document/shape-extension';
 import { DocumentSmartArtNode } from '@/components/document/smartart-extension';
 import { ArrangeTable } from '@/components/document/table-extension';
@@ -174,6 +176,7 @@ import {
   NUMBER_FORMATS,
   normalizeListFormat,
 } from '@/lib/document/list-format';
+import { MULTILEVEL_GALLERY, levelMarker } from '@/lib/document/lists';
 import {
   ADD_SPACE_AFTER_PT,
   ADD_SPACE_BEFORE_PT,
@@ -202,6 +205,9 @@ import {
   type SortKeyType,
   sortIndices,
 } from '@/lib/document/sort-paragraphs';
+import { linkedStyleForSelection } from '@/lib/document/style-sets/linked-style-for-selection';
+import { nextStyleId } from '@/lib/document/style-sets/next-style-id';
+import { visibleStyles } from '@/lib/document/style-sets/visible-styles';
 import {
   type CapturedFormatting,
   characterStyleCss,
@@ -214,6 +220,7 @@ import {
   paragraphStyleCss,
   styleCatalogue,
   styleShortcutMatches,
+  stylesInUse,
 } from '@/lib/document/styles';
 import {
   immersiveTransform,
@@ -244,6 +251,12 @@ export interface WysiwygApi {
   editor: Editor;
   applyParagraphStyle: (styleId: string) => void;
   applyCharacterStyle: (styleId: string | null) => void;
+  /** Clear direct formatting, keep styles (§13). */
+  clearDirectFormatting: () => void;
+  /** Clear style to Normal, keep direct formatting (§13). */
+  clearStyleKeepingDirect: () => void;
+  /** Insert a style separator at the cursor (Ctrl+Alt+Enter). */
+  insertStyleSeparator: () => void;
   currentParagraphStyleId: () => string;
   /** Selection formatting for create/update style + inspector. */
   captureFormatting: () => CapturedFormatting;
@@ -622,6 +635,7 @@ const PARAGRAPH_FORMAT_ATTRS = [
   'dropCapLines',
   'dropCapDistanceCm',
   'dropCapFont',
+  'styleSeparator',
 ] as const;
 const STRING_FORMAT_ATTRS = new Set([
   'styleId',
@@ -646,6 +660,7 @@ const BOOLEAN_FORMAT_ATTRS = new Set([
   'dontHyphenate',
   'suppressLineNumbers',
   'distributedAlign',
+  'styleSeparator',
   'hangingPunctuation',
   'allowLatinWrap',
 ]);
@@ -946,6 +961,7 @@ export function WysiwygEditor({
   fieldsSettingsRef.current = fieldsSettings;
   const [viewOpen, setViewOpen] = useState(false);
   const [accessibilityOpen, setAccessibilityOpen] = useState(false);
+  const [printOpen, setPrintOpen] = useState(false);
   const [viewSettings, setViewSettings] = useState<ViewSettings>(() => {
     try {
       return normalizeViewSettings(JSON.parse(localStorage.getItem(VIEW_SETTINGS_KEY) ?? '{}'));
@@ -1036,6 +1052,9 @@ export function WysiwygEditor({
   const styleActionsRef = useRef<{
     applyParagraphStyle: (styleId: string) => void;
     applyCharacterStyle: (styleId: string | null) => void;
+    clearDirectFormatting: () => void;
+    clearStyleKeepingDirect: () => void;
+    insertStyleSeparator: () => void;
     currentParagraphStyleId: () => string;
     captureFormatting: () => CapturedFormatting;
   } | null>(null);
@@ -1054,6 +1073,7 @@ export function WysiwygEditor({
       BookmarkNode,
       EquationNode,
       FieldNode,
+      SectionBreakNode,
       CommentMark,
       RevisionMark,
       Highlight.configure({ multicolor: true }),
@@ -1312,6 +1332,9 @@ export function WysiwygEditor({
       editor,
       applyParagraphStyle: (styleId) => styleActionsRef.current?.applyParagraphStyle(styleId),
       applyCharacterStyle: (styleId) => styleActionsRef.current?.applyCharacterStyle(styleId),
+      clearDirectFormatting: () => styleActionsRef.current?.clearDirectFormatting(),
+      clearStyleKeepingDirect: () => styleActionsRef.current?.clearStyleKeepingDirect(),
+      insertStyleSeparator: () => styleActionsRef.current?.insertStyleSeparator(),
       currentParagraphStyleId: () => styleActionsRef.current?.currentParagraphStyleId() ?? 'normal',
       captureFormatting: () =>
         styleActionsRef.current?.captureFormatting() ?? {
@@ -1622,12 +1645,24 @@ export function WysiwygEditor({
       if (!editor) return;
       const style = documentStyle(styleId, catalogueRef.current);
       if (!style || style.kind !== 'paragraph') return;
+      // Linked styles: a partial selection takes the character twin.
+      const { selection } = editor.state;
+      const parentText = selection.$from.parent.textContent;
+      const coversParagraph = selection.empty || selection.to - selection.from >= parentText.length;
+      const effective = linkedStyleForSelection(style, coversParagraph, catalogueRef.current);
+      if (effective.kind === 'character') {
+        editor.chain().focus().setMark('characterStyle', { styleId: effective.id }).run();
+        return;
+      }
       const chain = editor.chain().focus();
       if (editor.isActive('blockquote')) chain.lift('blockquote');
-      if (styleId.startsWith('heading-')) {
-        const level = Number(styleId.slice('heading-'.length)) as 1;
+      const headingLevel = /^heading-([1-9])$/.exec(styleId);
+      if (headingLevel && Number(headingLevel[1]) <= 6) {
+        const level = Number(headingLevel[1]) as 1;
         chain.setHeading({ level }).updateAttributes('heading', { styleId });
       } else {
+        // Heading 7-9 (and every other paragraph style) live on a
+        // paragraph node carrying the style id + outline level.
         chain.setParagraph().updateAttributes('paragraph', { styleId });
       }
       chain.run();
@@ -1691,9 +1726,74 @@ export function WysiwygEditor({
     };
   }, [editor, currentParagraphStyleId]);
 
+  // Clear direct formatting keeps the style; clear style keeps the
+  // direct formatting (§13 semantics, pure-engine equivalents in
+  // lib/document/style-sets).
+  const clearDirectFormatting = useCallback(() => {
+    if (!editor) return;
+    const type = editor.isActive('heading') ? 'heading' : 'paragraph';
+    const cleared = Object.fromEntries(
+      PARAGRAPH_FORMAT_ATTRS.filter((attr) => attr !== 'styleId' && attr !== 'styleSeparator').map(
+        (attr) => [attr, null],
+      ),
+    );
+    const chain = editor
+      .chain()
+      .focus()
+      .updateAttributes(type, { ...cleared, textAlign: null });
+    for (const mark of [
+      'bold',
+      'italic',
+      'underline',
+      'strike',
+      'characterFormat',
+      'textColour',
+      'highlight',
+      'allCaps',
+      'smallCaps',
+    ]) {
+      chain.unsetMark(mark);
+    }
+    chain.run();
+  }, [editor]);
+
+  const clearStyleKeepingDirect = useCallback(() => {
+    if (!editor) return;
+    editor
+      .chain()
+      .focus()
+      .setParagraph()
+      .updateAttributes('paragraph', { styleId: 'normal' })
+      .unsetMark('characterStyle')
+      .run();
+  }, [editor]);
+
+  // Style separator: split at the cursor, hide the paragraph mark so
+  // both styles share one visual line (Ctrl+Alt+Enter).
+  const insertStyleSeparator = useCallback(() => {
+    if (!editor) return;
+    const { selection } = editor.state;
+    if (!selection.empty) return;
+    const parentPos = selection.$from.before(selection.$from.depth);
+    editor.chain().focus().splitBlock().run();
+    const previous = editor.state.doc.nodeAt(parentPos);
+    if (previous) {
+      editor.view.dispatch(
+        editor.state.tr.setNodeMarkup(parentPos, undefined, {
+          ...previous.attrs,
+          styleSeparator: true,
+        }),
+      );
+    }
+    editor.commands.focus();
+  }, [editor]);
+
   styleActionsRef.current = {
     applyParagraphStyle,
     applyCharacterStyle,
+    clearDirectFormatting,
+    clearStyleKeepingDirect,
+    insertStyleSeparator,
     currentParagraphStyleId,
     captureFormatting,
   };
@@ -1782,6 +1882,11 @@ export function WysiwygEditor({
         applyParagraphStyle(headingStyleId(Number(event.code.slice(-1))));
         return;
       }
+      if (mod && event.altKey && event.key === 'Enter') {
+        event.preventDefault();
+        insertStyleSeparator();
+        return;
+      }
       if (mod && event.shiftKey && event.code === 'KeyN') {
         event.preventDefault();
         applyParagraphStyle('normal');
@@ -1800,17 +1905,24 @@ export function WysiwygEditor({
         !editor.isActive('codeBlock') &&
         !editor.isActive('blockquote')
       ) {
-        const current = documentStyle(currentParagraphStyleId(), catalogueRef.current);
-        if (current?.next && current.next !== current.id) {
+        const currentId = currentParagraphStyleId();
+        const next = nextStyleId(currentId, catalogueRef.current);
+        if (next !== currentId) {
           event.preventDefault();
           editor.chain().focus().splitBlock().run();
-          applyParagraphStyle(current.next);
+          applyParagraphStyle(next);
         }
       }
     };
     dom.addEventListener('keydown', onKeyDown);
     return () => dom.removeEventListener('keydown', onKeyDown);
-  }, [editor, applyParagraphStyle, applyCharacterStyle, currentParagraphStyleId]);
+  }, [
+    editor,
+    applyParagraphStyle,
+    applyCharacterStyle,
+    currentParagraphStyleId,
+    insertStyleSeparator,
+  ]);
 
   // Sort selected paragraphs (or the contiguous paragraph run at the
   // cursor), or table rows by their first cell when inside a table.
@@ -1894,6 +2006,7 @@ export function WysiwygEditor({
     ? (() => {
         const chain = () => editor.chain().focus();
         const currentStyleId = currentParagraphStyleId();
+        const stylesInUseSet = stylesInUse(editor.getJSON(), catalogue);
         const currentCharacterStyleId = normalizeStyleId(
           editor.getAttributes('characterStyle').styleId,
           'character',
@@ -1916,8 +2029,8 @@ export function WysiwygEditor({
             submenu: [
               // Quick Styles gallery: paragraph styles first, then
               // character styles, then style commands.
-              ...catalogue
-                .filter((style) => style.kind === 'paragraph' && style.quickStyle && !style.hidden)
+              ...visibleStyles(catalogue, 'gallery', stylesInUseSet)
+                .filter((style) => style.kind === 'paragraph')
                 .map((style) => ({
                   id: `document.style.${style.id}`,
                   label: style.name,
@@ -1941,8 +2054,8 @@ export function WysiwygEditor({
                 checked: editor.isActive('codeBlock'),
                 onSelect: () => chain().toggleCodeBlock().run(),
               },
-              ...catalogue
-                .filter((style) => style.kind === 'character' && style.quickStyle && !style.hidden)
+              ...visibleStyles(catalogue, 'gallery', stylesInUseSet)
+                .filter((style) => style.kind === 'character')
                 .map((style, index) => ({
                   id: `document.character-style.${style.id}`,
                   label: `${t('document.characterStyle', 'Character')}: ${style.name}`,
@@ -1961,6 +2074,22 @@ export function WysiwygEditor({
                 label: t('document.clearStyle', 'Clear style (Normal reset)'),
                 separatorBefore: true,
                 onSelect: () => clearStyle(),
+              },
+              {
+                id: 'document.style.clear-direct',
+                label: t('document.clearDirectFormatting', 'Clear direct formatting (keep style)'),
+                onSelect: () => clearDirectFormatting(),
+              },
+              {
+                id: 'document.style.clear-keep-direct',
+                label: t('document.clearStyleKeepDirect', 'Clear style (keep direct formatting)'),
+                onSelect: () => clearStyleKeepingDirect(),
+              },
+              {
+                id: 'document.style.separator',
+                label: t('document.styleSeparator', 'Style separator'),
+                shortcut: '⌃⌥⏎',
+                onSelect: () => insertStyleSeparator(),
               },
               {
                 id: 'document.style.select-instances',
@@ -2798,6 +2927,33 @@ export function WysiwygEditor({
                   onSelect: () =>
                     applyNumber({ multilevel: !numberFormat.multilevel, listStyle: null }),
                 },
+                ...MULTILEVEL_GALLERY.map((preset) => ({
+                  id: `document.multilevel-gallery.${preset.id}`,
+                  label: `${t(`document.listGallery.${preset.id}`, preset.name)} ${levelMarker(preset, [1, 1])}`,
+                  separatorBefore: preset.id === 'legal',
+                  checked: editor.isActive('orderedList') && numberFormat.multilevel,
+                  onSelect: () =>
+                    applyNumber({
+                      multilevel: preset.id !== 'bullets',
+                      listStyle: preset.id === 'legal' ? 'padded' : null,
+                    }),
+                })),
+                {
+                  id: 'document.list-promote',
+                  label: t('document.promoteListLevel', 'Promote list level'),
+                  separatorBefore: true,
+                  onSelect: () => chain().liftListItem('listItem').run(),
+                },
+                {
+                  id: 'document.list-demote',
+                  label: t('document.demoteListLevel', 'Demote list level'),
+                  onSelect: () => chain().sinkListItem('listItem').run(),
+                },
+                {
+                  id: 'document.list-resume',
+                  label: t('document.resumeNumbering', 'Resume numbering'),
+                  onSelect: () => applyNumber({ start: null }),
+                },
                 ...[1, 2, 5, 10].map((start) => ({
                   id: `document.number-start.${start}`,
                   label:
@@ -3283,6 +3439,14 @@ export function WysiwygEditor({
             })),
           },
           {
+            id: 'document.print',
+            label: t('document.printTitle', 'Print'),
+            icon: FilePlus2,
+            shortcut: 'Ctrl+P',
+            checked: printOpen,
+            onSelect: () => setPrintOpen((open) => !open),
+          },
+          {
             id: 'document.review',
             label: t('document.review', 'Review'),
             icon: FilePlus2,
@@ -3293,19 +3457,21 @@ export function WysiwygEditor({
                 ['thesaurus', t('document.reviewThesaurus', 'Thesaurus')],
                 ['word-count', t('document.wordCountTitle', 'Word count')],
               ] as Array<['comments' | 'tracking' | 'thesaurus' | 'word-count', string]>
-            ).map(([id, label]) => ({
-              id: `document.review.${id}`,
-              label,
-              checked: reviewTab === id,
-              onSelect: () => setReviewTab(id),
-            })).concat([
-              {
-                id: 'document.review.accessibility',
-                label: t('document.a11yTitle', 'Accessibility'),
-                checked: accessibilityOpen,
-                onSelect: () => setAccessibilityOpen((open) => !open),
-              },
-            ]),
+            )
+              .map(([id, label]) => ({
+                id: `document.review.${id}`,
+                label,
+                checked: reviewTab === id,
+                onSelect: () => setReviewTab(id),
+              }))
+              .concat([
+                {
+                  id: 'document.review.accessibility',
+                  label: t('document.a11yTitle', 'Accessibility'),
+                  checked: accessibilityOpen,
+                  onSelect: () => setAccessibilityOpen((open) => !open),
+                },
+              ]),
           },
           {
             id: 'document.insert',
@@ -3783,6 +3949,15 @@ export function WysiwygEditor({
       ) : null}
       {accessibilityOpen && editor ? (
         <DocumentAccessibilityBar editor={editor} onClose={() => setAccessibilityOpen(false)} />
+      ) : null}
+      {printOpen && editor ? (
+        <DocumentPrintBar
+          editor={editor}
+          pageSetup={pageSetup}
+          pageCount={viewStatus.pages}
+          currentPage={viewStatus.page}
+          onClose={() => setPrintOpen(false)}
+        />
       ) : null}
       {insertOpen && editor ? (
         <DocumentInsertBar editor={editor} onClose={() => setInsertOpen(false)} />
@@ -4311,6 +4486,9 @@ export function WysiwygEditor({
         <button type="button" onClick={() => setAccessibilityOpen((open) => !open)}>
           {t('document.a11yTitle', 'Accessibility')}
         </button>
+        <button type="button" onClick={() => setPrintOpen((open) => !open)}>
+          {t('document.printTitle', 'Print')}
+        </button>
         {viewSettings.statusItems.includes('language') ? <span>{viewStatus.language}</span> : null}
         {viewSettings.statusItems.includes('track-changes') ? (
           <span>
@@ -4348,3 +4526,208 @@ export function WysiwygEditor({
     </div>
   );
 }
+            author: localStorage.getItem(REVIEW_AUTHOR_KEY) ?? 'Patrik',
+            <HoverAnimatedIcon icon={XIcon} size={15} />
+            <HoverAnimatedIcon icon={XIcon} size={15} />
+            <HoverAnimatedIcon icon={XIcon} size={15} />
+            <HoverAnimatedIcon icon={XIcon} size={15} />
+            <HoverAnimatedIcon icon={XIcon} size={15} />
+      <section
+            <section
+            </section>
+      </section>
+import { TableKit } from '@tiptap/extension-table';
+  type DocumentReferencesTab,
+  DocumentReferencesBar,
+} from '@/components/document/DocumentReferencesBar';
+import { REFERENCE_NODES } from '@/components/document/references-extension';
+  const [referencesTab, setReferencesTab] = useState<DocumentReferencesTab | null>(null);
+      ...REFERENCE_NODES,
+      TableKit.configure({ table: { resizable: true } }),
+                id: 'document.references.contents',
+                label: t('document.refContents', 'Contents'),
+                checked: referencesTab === 'contents',
+                onSelect: () => setReferencesTab('contents'),
+                id: 'document.references.footnote',
+                label: t('document.refFootnote', 'Footnote'),
+                shortcut: 'Ctrl+Alt+F',
+                checked: referencesTab === 'footnotes',
+                onSelect: () => setReferencesTab('footnotes'),
+                id: 'document.references.citations',
+                label: t('document.refCitations', 'Citations'),
+                checked: referencesTab === 'citations',
+                onSelect: () => setReferencesTab('citations'),
+                id: 'document.references.caption',
+                label: t('document.refCaptions', 'Captions'),
+                checked: referencesTab === 'captions',
+                onSelect: () => setReferencesTab('captions'),
+                id: 'document.references.index',
+                label: t('document.refIndex', 'Index'),
+                shortcut: 'Alt+Shift+X',
+                checked: referencesTab === 'index',
+                onSelect: () => setReferencesTab('index'),
+                id: 'document.references.authorities',
+                label: t('document.refAuthorities', 'Authorities'),
+                shortcut: 'Alt+Shift+I',
+                checked: referencesTab === 'authorities',
+                onSelect: () => setReferencesTab('authorities'),
+      {referencesTab && editor ? (
+        <DocumentReferencesBar
+          key={referencesTab}
+          initialTab={referencesTab}
+          onClose={() => setReferencesTab(null)}
+      <div className="min-h-0 flex-1 overflow-auto bg-muted/40 px-6 py-6">
+        <div
+          className={`dockflow-doc-page dockflow-doc-editor mx-auto rounded-sm${showMarks ? ' dockflow-doc-show-marks' : ''}`}
+          style={{
+            width: `min(100%, ${PAPER_WIDTH_CM[pageSetup.paper]}cm)`,
+            padding: `${pageSetup.marginCm}cm`,
+            fontFamily: pageSetup.fontFamily,
+            fontSize: `${pageSetup.fontSizePt}pt`,
+            zoom: zoom / 100,
+        >
+          {(() => {
+            const resolved = resolveHeaderFooter(headerFooterConfig(pageSetup), {
+              page: 1,
+              title: documentTitle ?? '',
+            const zoneRow = (zones: typeof resolved.header, className: string) =>
+              zones.left || zones.center || zones.right ? (
+                <div
+                  className={`grid grid-cols-[1fr_auto_1fr] text-[0.85em] opacity-60 ${className}`}
+                  <span>{zones.left}</span>
+                  <span className="text-center">{zones.center}</span>
+                  <span className="text-right">{zones.right}</span>
+                </div>
+              ) : null;
+            return (
+              <>
+                {resolved.marginPageNumber ? (
+                    className={`text-[0.85em] opacity-60 ${resolved.marginSide === 'right' ? 'text-right' : ''}`}
+                    {resolved.marginPageNumber}
+                ) : null}
+                {zoneRow(resolved.header, 'mb-6')}
+                <EditorContent editor={editor} />
+                {zoneRow(resolved.footer, 'mt-6')}
+              </>
+          })()}
+              id: `document.review.${id}`,
+              checked: reviewTab === id,
+              onSelect: () => setReviewTab(id),
+            })).concat([
+                id: 'document.review.accessibility',
+                label: t('document.a11yTitle', 'Accessibility'),
+                checked: accessibilityOpen,
+                onSelect: () => setAccessibilityOpen((open) => !open),
+            ]),
+import { type DesignTab, DocumentDesignBar } from '@/components/document/DocumentDesignBar';
+  borderArtGlyph,
+  designCssVariables,
+  designStyleOverrides,
+  normalizeDocumentDesign,
+  pageBackgroundCss,
+  pageBorderCss,
+} from '@/lib/document/design';
+  const design = pageSetup.design ? normalizeDocumentDesign(pageSetup.design) : null;
+  const effectiveStyles = design
+    ? [...designStyleOverrides(design), ...customStyles]
+    : customStyles;
+  const catalogue = styleCatalogue(effectiveStyles);
+  const [designTab, setDesignTab] = useState<DesignTab | null>(null);
+            id: 'document.design',
+            label: t('document.design', 'Design'),
+                'themes',
+                'colours',
+                'fonts',
+                'effects',
+                'styles',
+                'spacing',
+                'watermark',
+                'background',
+                'borders',
+              ] as DesignTab[]
+            ).map((designTabId) => ({
+              id: `document.design.${designTabId}`,
+              label: t(`document.designTab.${designTabId}`, designTabId),
+              checked: designTab === designTabId,
+              onSelect: () => setDesignTab(designTabId),
+      {effectiveStyles.length ? <style>{customStyleCssRules(effectiveStyles)}</style> : null}
+            value={customSize}
+            type="number"
+            step="0.5"
+            placeholder="pt"
+            onChange={(event) => setCustomSize(event.target.value)}
+            value={fitDraft}
+            type="number"
+            step="0.1"
+            placeholder="cm"
+            onChange={(event) => setFitDraft(event.target.value)}
+      {designTab && onPageSetup ? (
+        <DocumentDesignBar
+          key={designTab}
+          initialTab={designTab}
+          onOpenHeaderFooter={() => {
+            setDesignTab(null);
+            setHeaderFooterTab('header');
+          onClose={() => setDesignTab(null)}
+              key={zoom}
+              type="number"
+              defaultValue={zoom}
+              onBlur={(event) => setZoom(clampZoom(Number(event.target.value)))}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') event.currentTarget.blur();
+            <span className="text-xs text-muted-foreground">%</span>
+          className={`dockflow-doc-page dockflow-doc-editor relative mx-auto rounded-sm${showMarks ? ' dockflow-doc-show-marks' : ''}`}
+          style={
+              width: `min(100%, ${PAPER_WIDTH_CM[pageSetup.paper]}cm)`,
+              padding: `${pageSetup.marginCm}cm`,
+              fontFamily: pageSetup.fontFamily,
+              fontSize: `${pageSetup.fontSizePt}pt`,
+              ...(design
+                ? {
+                    ...designCssVariables(design),
+                    color: design.colours.text,
+                    background:
+                      pageBackgroundCss(design.pageBackground) || design.colours.background,
+                : {}),
+            } as React.CSSProperties
+          {design && design.watermark.kind === 'text' ? (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+                style={{
+                  fontFamily: design.watermark.fontFamily,
+                  fontSize: `${design.watermark.sizePt}pt`,
+                  color: design.watermark.colour,
+                  opacity: design.watermark.opacity,
+                  transform: design.watermark.layout === 'diagonal' ? 'rotate(-45deg)' : undefined,
+                  whiteSpace: 'nowrap',
+              >
+                {design.watermark.text}
+          {design && design.watermark.kind === 'picture' && design.watermark.picture ? (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+              <img
+                src={design.watermark.picture}
+                alt=""
+                style={{
+                  width: `${design.watermark.scale * 100}%`,
+                  opacity: design.watermark.opacity,
+                  filter: design.watermark.washout ? 'grayscale(1) brightness(1.6)' : undefined,
+          {design && pageBorderCss(design.pageBorder) ? (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute"
+              style={{
+                inset: `${pageBorderCss(design.pageBorder)?.insetPt}pt`,
+                border: pageBorderCss(design.pageBorder)?.border,
+                outline: pageBorderCss(design.pageBorder)?.outline,
+              {design.pageBorder.style === 'art' ? (
+                <span
+                  className="absolute inset-x-0 -top-3 overflow-hidden text-center text-xs tracking-[0.5em]"
+                  style={{ color: design.pageBorder.colour }}
+                  {borderArtGlyph(design.pageBorder.art).repeat(40)}
+                </span>
+              ) : null}
+          <div className="relative">
+                  <EditorContent editor={editor} />

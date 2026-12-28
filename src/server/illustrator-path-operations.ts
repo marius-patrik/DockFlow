@@ -54,10 +54,9 @@ const optionsInput = z
 
 let clipperPromise: Promise<ClipperLike> | null = null;
 function loadClipper(): Promise<ClipperLike> {
-  clipperPromise ??= import(
-    // @ts-expect-error clipper2-wasm ships no types; shape is ClipperLike
-    'clipper2-wasm/dist/es/clipper2z.js'
-  ).then((m) => (m.default as () => Promise<ClipperLike>)());
+  clipperPromise ??= import('clipper2-wasm/dist/es/clipper2z.js').then((m) =>
+    (m.default as () => Promise<ClipperLike>)(),
+  );
   return clipperPromise;
 }
 

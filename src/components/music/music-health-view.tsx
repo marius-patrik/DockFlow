@@ -54,7 +54,8 @@ export function MusicHealthView() {
     void queryClient.invalidateQueries({ queryKey: trpc.music.library.queryKey() });
     void queryClient.invalidateQueries({ queryKey: trpc.music.playlists.queryKey() });
   };
-  const onError = (error: Error) => toast.add({ type: 'error', title: error.message });
+  const onError = (error: { message: string }) =>
+    toast.add({ type: 'error', title: error.message });
   const data = health.data;
 
   const downloadBackup = async () => {
