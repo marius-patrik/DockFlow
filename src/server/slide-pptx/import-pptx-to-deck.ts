@@ -1,5 +1,11 @@
 import JSZip from 'jszip';
-import { newSlideId, type Slide, type SlideDeck, type SlideShape } from '../../lib/slide-model';
+import {
+  newSlideId,
+  type Slide,
+  type SlideDeck,
+  type SlideShape,
+  slideDeckSchema,
+} from '../../lib/slide-model';
 import { decodeXml } from './decode-xml';
 import { EMU_PER_INCH } from './emu-per-inch';
 import { parseAnimations } from './parse-animations';
@@ -93,7 +99,7 @@ export async function importPptxToDeck(bytes: Buffer, fallbackTitle: string): Pr
     return value ? decodeXml(value) : '';
   };
   const title = coreField('dc:title');
-  return {
+  return slideDeckSchema.parse({
     title: title || fallbackTitle.replace(/\.pptx$/i, ''),
     properties: {
       author: coreField('dc:creator'),
@@ -124,5 +130,5 @@ export async function importPptxToDeck(bytes: Buffer, fallbackTitle: string): Pr
     showFooter: false,
     showDate: false,
     slides,
-  };
+  });
 }

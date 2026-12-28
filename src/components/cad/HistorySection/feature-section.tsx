@@ -11,7 +11,16 @@ import { downloadCsv, uid } from './use-history-section';
 export function HistoryFeatureSection(
   props: Pick<
     ReturnType<typeof useHistorySection>,
-    't' | 'run' | 'configurationFileRef' | 'parameters' | 'configurations' | 'activeConfiguration' | 'importCsv' | 'design' | 'onChange'>,
+    | 't'
+    | 'run'
+    | 'configurationFileRef'
+    | 'parameters'
+    | 'configurations'
+    | 'activeConfiguration'
+    | 'importCsv'
+    | 'design'
+    | 'onChange'
+  >,
 ) {
   const {
     t,

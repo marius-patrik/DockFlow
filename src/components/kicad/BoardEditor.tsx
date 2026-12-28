@@ -1,4 +1,5 @@
 import { CircuitBoard } from 'lucide-react';
+import { useState } from 'react';
 import { BoardNavigationSection } from '@/components/kicad/BoardNavigationSection';
 import { BoardSetupSection } from '@/components/kicad/BoardSetupSection';
 import { BoardSidebarLists } from '@/components/kicad/BoardSidebarLists';
@@ -34,6 +35,13 @@ import { type BoardEditorProps, useBoardEditorState } from './use-board-editor-s
  */
 export function BoardEditor(props: BoardEditorProps) {
   const state = useBoardEditorState(props);
+  const [viaSize, setViaSize] = useState({ diameter: 0.8, drill: 0.4 });
+  const [diffPairSize, setDiffPairSize] = useState({ width: 0.25, gap: 0.25 });
+  const [snapToPads, setSnapToPads] = useState(true);
+  const [optimize, setOptimize] = useState(true);
+  const [removeRedundant, setRemoveRedundant] = useState(true);
+  const [netColour, setNetColour] = useState<string | null>(null);
+  const [isolatedNet, setIsolatedNet] = useState(false);
   useBoardEditorCommands(state);
   const { toBoard, padAt, footprintAt, finishZone } = useBoardEditorCanvas(state);
   const {
@@ -156,6 +164,20 @@ export function BoardEditor(props: BoardEditorProps) {
           onViaType={setViaType}
           routeWidth={routeWidth}
           onRouteWidth={setRouteWidth}
+          viaSize={viaSize}
+          onViaSize={setViaSize}
+          diffPairSize={diffPairSize}
+          onDiffPairSize={setDiffPairSize}
+          snapToPads={snapToPads}
+          onSnapToPads={setSnapToPads}
+          optimize={optimize}
+          onOptimize={setOptimize}
+          removeRedundant={removeRedundant}
+          onRemoveRedundant={setRemoveRedundant}
+          netColour={netColour}
+          onNetColour={setNetColour}
+          isolatedNet={isolatedNet}
+          onIsolatedNet={setIsolatedNet}
           onChange={onChange}
         />
         <ZonesSection board={board} setup={setup} onChange={onChange} />

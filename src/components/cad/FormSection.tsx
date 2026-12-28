@@ -101,7 +101,7 @@ export function FormSection({
     subdivision: 1,
     operation: 'new',
   };
-  const resolved = resolveForm(feature);
+  const resolved = resolveForm(feature as Partial<CadFormFeature> & Record<string, unknown>);
   const { analysis } = resolved;
   const lastForm = [...design.features]
     .reverse()
@@ -134,7 +134,7 @@ export function FormSection({
   const [thickenMm, setThickenMm] = useState(0);
   const [notice, setNotice] = useState('');
   const validation = validateForm(draft);
-  const browser = formBrowser(design.features as Array<Record<string, unknown>>);
+  const browser = formBrowser(design.features as unknown as Array<Record<string, unknown>>);
   const commitDraft = (body: CadFormBody, warnings: string[] = []) => {
     setDraft(body);
     setNotice(warnings.join('; '));

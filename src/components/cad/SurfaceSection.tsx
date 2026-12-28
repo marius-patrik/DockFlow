@@ -86,7 +86,7 @@ function SurfaceModellingSection({ design, onChange }: SurfaceSectionProps) {
   const secondSketchId = sketches[1]?.id ?? sketchId;
   const continuity = continuityReport({ angleDeg: angle, curvatureDelta: 0.005 });
   const zebra = zebraPlan({});
-  const browser = surfaceBrowser(design.features as Array<Record<string, unknown>>);
+  const browser = surfaceBrowser(design.features as unknown as Array<Record<string, unknown>>);
   const sweep = resolveSurface({
     kind: 'surfaceSweep',
     path: [
