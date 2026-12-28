@@ -1,6 +1,7 @@
 import { Box, Circle, Download, Plus, Square, Upload } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { CAD_COMMANDS, formatCadLength, normalizeCustomisation } from '@/lib/cad/customisation';
+import type { CadPointRef } from '@/lib/cad-types';
 import { registerCommand } from '@/lib/keybindings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useAppStore } from '@/store/app-store';
