@@ -91,7 +91,7 @@
 - [x] Create issue (title/body) — slice 1
 - [x] Issue templates / forms support — slice 14 (.github/ISSUE_TEMPLATE markdown + YAML forms with fields/required/dropdown/checkboxes, config.yml blank-issues + contact links, labels/assignees applied, GitHub-style ### body rendering)
 - [x] Comment on issue — slice 1
-- [x] Edit/delete own comments, edit issue title/body — slice 6
+- [x] Edit/delete own comments, edit issue title/body — slice 6; slice 47 minimize/hide comments with reason (spam/abuse/off-topic/outdated/duplicate/resolved) + unhide across issue/PR, inline review and discussion comments/replies, minimized state via GraphQL Minimizable, collapsed rendering with peek (`docs/plans/github-comment-minimize.md`)
 - [x] Close/reopen issue — slice 1
 - [x] Close as completed/not planned, reopen reasons — slice 6
 - [x] Labels: apply/remove, create/edit/delete labels — slice 6
