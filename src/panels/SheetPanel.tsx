@@ -19,6 +19,7 @@ import { SheetFunctionsSection } from '@/components/sheet/sheet-functions-sectio
 import { SheetLinksSection } from '@/components/sheet/sheet-links-section';
 import { SheetOutlineSection } from '@/components/sheet/sheet-outline-section';
 import { SheetPageSetupSection } from '@/components/sheet/sheet-page-setup-section';
+import { SheetReviewSection } from '@/components/sheet/sheet-review-section';
 import { SheetRulesSection } from '@/components/sheet/sheet-rules-section';
 import {
   type SheetStructureOp,
@@ -116,6 +117,9 @@ export function SheetPanel() {
       watches: workbook.watches,
       calculation: workbook.calculation,
       scenarios: workbook.scenarios,
+      comments: workbook.comments,
+      notes: workbook.notes,
+      review: workbook.review,
     };
     tablesRef.current = Object.fromEntries(
       Object.values(workbook.sheets).map((sheet) => [sheet.id, sheet.tables ?? []]),
@@ -249,6 +253,20 @@ export function SheetPanel() {
   const flashFillMut = useMutation(trpc.sheet.flashFill.mutationOptions());
   const forecastPreviewMut = useMutation(trpc.sheet.forecastPreview.mutationOptions());
   const createForecastSheetMut = useMutation(trpc.sheet.createForecastSheet.mutationOptions());
+  const reviewMutations = {
+    addComment: useMutation(trpc.sheet.addComment.mutationOptions()),
+    replyComment: useMutation(trpc.sheet.replyComment.mutationOptions()),
+    deleteComment: useMutation(trpc.sheet.deleteComment.mutationOptions()),
+    setCommentResolved: useMutation(trpc.sheet.setCommentResolved.mutationOptions()),
+    addNote: useMutation(trpc.sheet.addNote.mutationOptions()),
+    editNote: useMutation(trpc.sheet.editNote.mutationOptions()),
+    deleteNote: useMutation(trpc.sheet.deleteNote.mutationOptions()),
+    convertNotes: useMutation(trpc.sheet.convertNotesToComments.mutationOptions()),
+    commentNavigation: useMutation(trpc.sheet.commentNavigation.mutationOptions()),
+    workbookStatistics: useMutation(trpc.sheet.workbookStatistics.mutationOptions()),
+    reviewAccessibility: useMutation(trpc.sheet.reviewAccessibility.mutationOptions()),
+    setReviewSettings: useMutation(trpc.sheet.setReviewSettings.mutationOptions()),
+  };
   const unmergeCellsMut = useMutation(trpc.sheet.unmergeCells.mutationOptions());
   const structureMutations: Record<
     SheetStructureOp,
@@ -943,6 +961,16 @@ export function SheetPanel() {
           }
           createSheet={async (workbook, input) =>
             createForecastSheetMut.mutateAsync({ workbook, ...input })
+          }
+        />
+        <SheetReviewSection
+          snapshot={snapshot}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          run={async (action, workbook, input) =>
+            reviewMutations[action].mutateAsync({ workbook, ...input } as never)
           }
         />
         <SheetStructureSection

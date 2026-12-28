@@ -656,17 +656,17 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 
 - [ ] Proofing: Spelling check (F7) dialog, suggestions, ignore/add to dictionary, options (ignore uppercase, numbers, URLs)
 - [ ] Thesaurus pane
-- [ ] Workbook Statistics (sheets, cells with data, tables, pivots, formulas, etc.)
-- [ ] Check Accessibility pane (errors/warnings/tips, fix actions, alt text, reading order)
+- [x] Workbook Statistics (sheets, cells with data, tables, pivots, formulas, etc.) (slice 22: sheet.workbookStatistics — sheets/hidden, cells, formulas, numbers/text/booleans/errors, words, merged, tables, charts, hyperlinks, validations, conditional formats, defined names, comments/notes; sidebar grid)
+- [x] Check Accessibility pane (errors/warnings/tips, fix actions, alt text, reading order) (slice 22: sheet.reviewAccessibility — existing checker + chart-missing-alt-text + reading order, sidebar findings by severity, setChartAltText fix; grid fix actions open)
 - [ ] Smart Lookup / Insights pane (definitions, web search) concept
 - [ ] Translate pane (selection/sheet translation, languages)
 - [ ] Language settings (proofing languages, display language)
-- [ ] New Comment (threaded comments): add, reply, resolve/reopen, edit, delete, @mention
-- [ ] Notes (legacy comments): add/edit/delete, show/hide, author display, formatting
-- [ ] Show Comments pane (all threads, navigate)
-- [ ] Previous/Next comment navigation
-- [ ] Show/hide comments/notes on sheet, comment indicators
-- [ ] Convert notes to threaded comments
+- [x] New Comment (threaded comments): add, reply, resolve/reopen, edit, delete, @mention (slice 22: threaded comments model + add/reply/edit/delete/resolve/reopen, @mentions parsed, sidebar pane; grid popups open — Univer surface)
+- [x] Notes (legacy comments): add/edit/delete, show/hide, author display, formatting (slice 22: notes model + add/edit/delete, show/hide, author, size; sidebar pane, grid rendering open)
+- [x] Show Comments pane (all threads, navigate) (slice 22: sidebar comments pane listing all threads with sheet!ref, resolved state)
+- [x] Previous/Next comment navigation (slice 22: sheet.commentNavigation wraps in sheet/row-major order, sidebar Previous/Next highlights current; grid jump open)
+- [x] Show/hide comments/notes on sheet, comment indicators (slice 22: review settings showComments/showNotes/showIndicators persisted + sidebar toggles; grid indicator rendering open)
+- [x] Convert notes to threaded comments (slice 22: sheet.convertNotesToComments one or all)
 - [ ] Ink annotations review (see Draw)
 - [ ] Protect Sheet / Protect Workbook entry points (see Protection)
 - [ ] Allow Edit Ranges (see Protection)
