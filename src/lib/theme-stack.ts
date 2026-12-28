@@ -1540,6 +1540,13 @@ import windowsManifest from '../../profiles/windows/profile.json';
   'update.channel',
   'extensions.autoUpdate',
   'extensions.ignoreRecommendations',
+  'git.openRepositoryInParentFolders',
+  'debug.toolBarLocation',
+  'debug.openDebug',
+  'security.workspace.trust.enabled',
+  'remote.autoForwardPorts',
+  'inlineChat.enabled',
+  'files.simpleDialog.enable',
   // VS Code colour theme JSON (single file, `colors` map) imports as a
   // colour-only profile.
     for (const text of byBase.values()) {
