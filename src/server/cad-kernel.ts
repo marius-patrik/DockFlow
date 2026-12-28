@@ -1,7 +1,7 @@
 import { type ChildProcessWithoutNullStreams, spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { resolveTool } from './tool-path';
 
 /**
  * OCCT kernel worker pool (slice 1: one warm worker, crash-isolated).
@@ -14,12 +14,7 @@ const MAX_RESPONSE_BYTES = 128 * 1024 * 1024;
 const REQUEST_TIMEOUT_MS = 60_000;
 
 function kernelPython(): string {
-  const candidates = [
-    process.env.CAD_KERNEL_PYTHON,
-    join(homedir(), 'workspace/tools/cad-venv/bin/python'),
-    '/home/hatch/workspace/tools/cad-venv/bin/python',
-  ].filter((value): value is string => Boolean(value));
-  return candidates.find((candidate) => existsSync(candidate)) ?? candidates[0] ?? 'python3';
+  return resolveTool(['cad-venv', 'bin', 'python'], process.env.CAD_KERNEL_PYTHON);
 }
 
 function kernelScript(): string {

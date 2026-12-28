@@ -1,6 +1,7 @@
 /** Part 2 of 2 — split from ../VideoDisplaySection.tsx; entry re-exports all parts. */
 import { Monitor, PictureInPicture2, RotateCw, SlidersHorizontal } from 'lucide-react';
 import { useState } from 'react';
+import { ColorPicker } from '@/components/ColorPicker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -488,15 +489,15 @@ export function VideoDisplaySection({
       </div>
       {fx.chromaKeyEnabled ? (
         <>
-          <label className={labelClass}>
+          <div className={labelClass}>
             <span className="w-24 shrink-0">Key colour</span>
-            <input
-              type="color"
+            <ColorPicker
+              compact
               value={fx.chromaKeyColour}
-              aria-label="Chroma key colour"
-              onChange={(event) => setFx({ chromaKeyColour: event.target.value })}
+              label="Chroma key colour"
+              onChange={(chromaKeyColour) => setFx({ chromaKeyColour })}
             />
-          </label>
+          </div>
           <Slider
             label="Tolerance"
             value={fx.chromaKeyTolerance}
