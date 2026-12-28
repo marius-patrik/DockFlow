@@ -1,8 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import { EDITOR_SETTING_KEYS } from '@/lib/editor-options/editor-setting-keys';
 import { resolveEditorSettingsOptions } from '@/lib/editor-options/resolve-editor-settings-options';
+import { parseYaml } from '@/lib/parse-yaml';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
-import schemaJson from '../../settings.json';
+import schemaJsonYaml from '../../settings.yaml';
+
+const schemaJson: any = parseYaml(schemaJsonYaml);
 
 describe('resolveEditorSettingsOptions', () => {
   test('empty values reproduce stock Dockflow editor options', () => {

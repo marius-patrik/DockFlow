@@ -1,9 +1,9 @@
 /**
- * Editor settings (settings.json `editor.*`) -> Monaco options.
+ * Editor settings (settings.yaml `editor.*`) -> Monaco options.
  *
  * Pure mapping so the settings contract is unit-testable without Monaco:
  * junk/missing values resolve to the stock Dockflow defaults, which are
- * also the schema defaults in settings.json. Profiles ship their own
+ * also the schema defaults in settings.yaml. Profiles ship their own
  * values as layout-layer data (theme-managed keys), so e.g. the VS Code
  * profile carries VS Code's editor defaults with no profile branches.
  *
