@@ -4073,7 +4073,7 @@
     {
       "id": "music",
       "title": "Music",
-      "description": "Playback quality, library behaviour and Music panel customisation. List-shaped options (sections, EQ presets, scrobble services) are edited in Music → Settings and stored here.",
+      "description": "Playback quality, library behaviour and Music panel customisation. List-shaped options (sections, EQ presets) are edited in Music → Settings and stored here.",
       "fields": [
         {
           "key": "music.streamQuality",
@@ -4334,13 +4334,6 @@
           "key": "music.customEqPresets",
           "label": "Custom EQ presets (JSON)",
           "description": "Your saved equaliser presets, edited in Music → Settings.",
-          "type": "text",
-          "default": ""
-        },
-        {
-          "key": "music.scrobbleServices",
-          "label": "Scrobble services (JSON)",
-          "description": "Last.fm / ListenBrainz / Libre.fm connection state, edited in Music → Settings. Tokens are never stored here.",
           "type": "text",
           "default": ""
         },
@@ -4855,27 +4848,6 @@
           "step": 50
         },
         {
-          "key": "video.clockSync",
-          "label": "Clock synchronisation",
-          "description": "Reference clock for A/V sync.",
-          "type": "select",
-          "default": "audio",
-          "options": [
-            {
-              "value": "audio",
-              "label": "Audio clock"
-            },
-            {
-              "value": "video",
-              "label": "Video clock"
-            },
-            {
-              "value": "system",
-              "label": "System clock"
-            }
-          ]
-        },
-        {
           "key": "video.defaultDirectory",
           "label": "Default media directory",
           "description": "Folder the open dialog starts in. Empty = workspace.",
@@ -4888,39 +4860,6 @@
           "description": "Proxy URL for stream fetching. Empty = direct.",
           "type": "text",
           "default": ""
-        },
-        {
-          "key": "video.hardwareAcceleration",
-          "label": "Hardware acceleration",
-          "description": "Server decode/encode acceleration (status in Capabilities).",
-          "type": "select",
-          "default": "auto",
-          "options": [
-            {
-              "value": "auto",
-              "label": "Auto"
-            },
-            {
-              "value": "off",
-              "label": "Off (software)"
-            },
-            {
-              "value": "vaapi",
-              "label": "VAAPI"
-            },
-            {
-              "value": "nvenc",
-              "label": "NVENC"
-            },
-            {
-              "value": "qsv",
-              "label": "QuickSync"
-            },
-            {
-              "value": "videotoolbox",
-              "label": "VideoToolbox"
-            }
-          ]
         },
         {
           "key": "video.maxHeightDefault",
@@ -4979,13 +4918,6 @@
               "label": "WebM"
             }
           ]
-        },
-        {
-          "key": "video.streamChain",
-          "label": "Default stream chain",
-          "description": "Sout chain applied to new stream outputs. Empty = direct.",
-          "type": "text",
-          "default": ""
         },
         {
           "key": "video.streamTtl",
@@ -5144,23 +5076,6 @@
             {
               "value": "none",
               "label": "Nothing"
-            }
-          ]
-        },
-        {
-          "key": "video.hotkeyProfile",
-          "label": "Hotkey profile",
-          "description": "Keybinding set for the player (rebindable in Settings → Keybindings).",
-          "type": "select",
-          "default": "dockflow",
-          "options": [
-            {
-              "value": "dockflow",
-              "label": "Dockflow"
-            },
-            {
-              "value": "vlc",
-              "label": "VLC defaults"
             }
           ]
         }
@@ -7026,9 +6941,7 @@
           "label": "Rulers",
           "description": "Column guides to show in the editor.",
           "type": "multiselect",
-          "default": [
-            "80"
-          ],
+          "default": ["80"],
           "options": [
             {
               "label": "80",
@@ -8709,27 +8622,6 @@
           "step": 50
         },
         {
-          "key": "video.clockSync",
-          "label": "Clock synchronisation",
-          "description": "Reference clock for A/V sync.",
-          "type": "select",
-          "default": "audio",
-          "options": [
-            {
-              "value": "audio",
-              "label": "Audio clock"
-            },
-            {
-              "value": "video",
-              "label": "Video clock"
-            },
-            {
-              "value": "system",
-              "label": "System clock"
-            }
-          ]
-        },
-        {
           "key": "video.defaultDirectory",
           "label": "Default media directory",
           "description": "Folder the open dialog starts in. Empty = workspace.",
@@ -8742,39 +8634,6 @@
           "description": "Proxy URL for stream fetching. Empty = direct.",
           "type": "text",
           "default": ""
-        },
-        {
-          "key": "video.hardwareAcceleration",
-          "label": "Hardware acceleration",
-          "description": "Server decode/encode acceleration (status in Capabilities).",
-          "type": "select",
-          "default": "auto",
-          "options": [
-            {
-              "value": "auto",
-              "label": "Auto"
-            },
-            {
-              "value": "off",
-              "label": "Off (software)"
-            },
-            {
-              "value": "vaapi",
-              "label": "VAAPI"
-            },
-            {
-              "value": "nvenc",
-              "label": "NVENC"
-            },
-            {
-              "value": "qsv",
-              "label": "QuickSync"
-            },
-            {
-              "value": "videotoolbox",
-              "label": "VideoToolbox"
-            }
-          ]
         },
         {
           "key": "video.maxHeightDefault",
@@ -8833,13 +8692,6 @@
               "label": "WebM"
             }
           ]
-        },
-        {
-          "key": "video.streamChain",
-          "label": "Default stream chain",
-          "description": "Sout chain applied to new stream outputs. Empty = direct.",
-          "type": "text",
-          "default": ""
         },
         {
           "key": "video.streamTtl",
@@ -8998,23 +8850,6 @@
             {
               "value": "none",
               "label": "Nothing"
-            }
-          ]
-        },
-        {
-          "key": "video.hotkeyProfile",
-          "label": "Hotkey profile",
-          "description": "Keybinding set for the player (rebindable in Settings → Keybindings).",
-          "type": "select",
-          "default": "dockflow",
-          "options": [
-            {
-              "value": "dockflow",
-              "label": "Dockflow"
-            },
-            {
-              "value": "vlc",
-              "label": "VLC defaults"
             }
           ]
         }
