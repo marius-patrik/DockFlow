@@ -8463,3 +8463,8 @@ export default i18n;
           conflictOverwrite: 'Overwrite',
           conflictRename: 'Rename',
           mergeResult: 'Added {{added}}, skipped {{skipped}}, overwritten {{overwritten}}, renamed {{renamed}}',
+          'next-page': 'Next Page',
+          'even-page': 'Even Page',
+          'odd-page': 'Odd Page',
+          'bottom-right': 'Bottom right',
+          'top-right': 'Top right',
