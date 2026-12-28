@@ -3,8 +3,8 @@ import {
   assignShortcut,
   bindingFromKeyboardEvent,
   commandForBinding,
-  deserializeAssignments,
   DOCUMENT_SHORTCUTS,
+  deserializeAssignments,
   macBinding,
   normalizeBinding,
   printKeyAssignments,
@@ -12,9 +12,9 @@ import {
   resetShortcuts,
   resolveAssignments,
   ribbonKeytips,
+  SHORTCUT_CATEGORIES,
   searchShortcuts,
   serializeAssignments,
-  SHORTCUT_CATEGORIES,
   shortcutConflicts,
 } from '../../src/lib/document/keyboard-shortcuts';
 
