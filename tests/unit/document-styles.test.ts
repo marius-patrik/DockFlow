@@ -50,7 +50,8 @@ describe('document styles catalogue', () => {
     expect(normalizeStyleId('title', 'character')).toBeNull();
     expect(normalizeStyleId('nope', 'paragraph')).toBeNull();
     expect(normalizeStyleId(42, 'paragraph')).toBeNull();
-    expect(headingStyleId(9)).toBe('heading-6');
+    expect(headingStyleId(9)).toBe('heading-9');
+    expect(headingStyleId(12)).toBe('heading-9');
   });
 });
 

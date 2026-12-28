@@ -55,8 +55,11 @@ export function blockToTypst(node: TiptapNode, unsupported: Set<string>, depth: 
         return '';
       }
       const styleId = normalizeStyleId(node.attrs?.styleId, 'paragraph', getActiveCatalogue());
+      const normalOverridden = getActiveCatalogue().some(
+        (style) => style.id === 'normal' && style.custom,
+      );
       const styled =
-        styleId && styleId !== 'normal' && !styleId.startsWith('heading-')
+        styleId && (styleId !== 'normal' || normalOverridden) && !/^heading-[1-6]$/.test(styleId)
           ? `#${typstStyleFunction(styleId)}[${body}]`
           : body;
       const formatted = paragraphFormatted(node, styled);
