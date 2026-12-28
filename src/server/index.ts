@@ -7,6 +7,7 @@ import { acpEventsResponse } from './acp';
 import { activeRepoRoot } from './active-repo';
 import { getAuth } from './auth';
 import { auth, serverConfig } from './auth';
+import { getAuth, serverConfig } from './auth';
 import { type BrowserSocketData, browserWebSocketHandlers, handleBrowserRequest } from './browser';
 import { capRequestBody } from './cap-request-body';
 import { handleChatRequest } from './chat';

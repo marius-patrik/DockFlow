@@ -261,16 +261,9 @@ function createAuth() {
   const appleSecret = appleClientSecret();
   return betterAuth({
     appName: 'Dockflow',
-    baseURL: process.env.BETTER_AUTH_URL ?? 'http://127.0.0.1:5173',
-    secret: process.env.BETTER_AUTH_SECRET,
-    trustedOrigins: [
-      'http://127.0.0.1:5173',
-      'http://127.0.0.1:3001',
-      // Extra origins (e.g. Tailscale Serve HTTPS) via comma-separated env.
-      ...(process.env.BETTER_AUTH_TRUSTED_ORIGINS?.split(',')
-        .map((o) => o.trim())
-        .filter(Boolean) ?? []),
-    ],
+    baseURL: serverConfig.publicUrl,
+    secret: serverConfig.authSecret,
+    trustedOrigins: serverConfig.trustedOrigins,
     database: drizzleAdapter(db, {
       provider: 'pg',
       schema: authSchema,
@@ -302,6 +295,26 @@ function createAuth() {
         '/passkey/verify-authentication': { window: 60, max: 10 },
         '/passkey/verify-registration': { window: 60, max: 10 },
         '/passkey/generate-authenticate-options': { window: 60, max: 20 },
+    databaseHooks: {
+      user: {
+        create: {
+          // Sign-up guard (slice 2B): covers email and social sign-up.
+          before: async (newUser) => {
+            const [row] = await db.select({ value: count() }).from(authSchema.user);
+            const allowed = decideSignupAllowed({
+              mode: serverConfig.signupMode,
+              existingUserCount: row?.value ?? 0,
+              email: newUser.email,
+              ownerEmail: serverConfig.ownerEmail,
+            });
+            return allowed ? undefined : false;
+          },
+        },
+      },
+    },
+      },
+    },
+    user: {
       additionalFields: {
         // Read-only on the session user; clients cannot set it at
         // sign-up or profile update (docs/plans/host-access.md).

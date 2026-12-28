@@ -1349,6 +1349,7 @@ export const documentRouter = t.router({
     announce: protectedProcedure.input(z.object({ event: z.unknown() })).mutation(({ input }) => ({
       announcement: announcementFor(input.event as Parameters<typeof announcementFor>[0]),
     })),
+  }),
   /** Content controls (docs/plans/document-content-controls.md); pure. */
   contentControls: t.router({
     catalogue: protectedProcedure.query(() => contentControlCatalogue()),

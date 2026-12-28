@@ -15,7 +15,7 @@ function argb(hex: string): string {
 }
 
 function fontXml(style: SheetCellStyle): string {
-  const format = style.format;
+  const format = style.format ?? style.patch ?? {};
   // OOXML font child sequence: name, b, i, strike, color, sz, u, vertAlign.
   const parts: string[] = [`<name val="${escapeXml(format.fontFamily ?? 'Calibri')}"/>`];
   if (format.bold) parts.push('<b/>');
@@ -33,12 +33,13 @@ function fontXml(style: SheetCellStyle): string {
 }
 
 function fillXml(style: SheetCellStyle): string {
-  if (!style.format.fillColor) return '<fill><patternFill patternType="none"/></fill>';
-  return `<fill><patternFill patternType="solid"><fgColor rgb="${argb(style.format.fillColor)}"/><bgColor rgb="${argb(style.format.fillColor)}"/></patternFill></fill>`;
+  if (!(style.format ?? style.patch)?.fillColor)
+    return '<fill><patternFill patternType="none"/></fill>';
+  return `<fill><patternFill patternType="solid"><fgColor rgb="${argb((style.format ?? style.patch)?.fillColor as string)}"/><bgColor rgb="${argb((style.format ?? style.patch)?.fillColor as string)}"/></patternFill></fill>`;
 }
 
 function borderXml(style: SheetCellStyle): string {
-  const border = style.format.border;
+  const border = (style.format ?? style.patch)?.border;
   const edges = new Set<string>();
   if (border?.preset && border.preset !== 'none') {
     const presetEdges: Record<string, string[]> = {
@@ -77,7 +78,7 @@ function borderXml(style: SheetCellStyle): string {
 }
 
 function alignmentXml(style: SheetCellStyle): string {
-  const format = style.format;
+  const format = style.format ?? style.patch ?? {};
   const attrs: string[] = [];
   if (format.horizontal) attrs.push(`horizontal="${format.horizontal}"`);
   if (format.vertical) attrs.push(`vertical="${format.vertical}"`);
@@ -151,7 +152,7 @@ export async function injectCellStylesIntoXlsx(
   const cellStyles: string[] = [];
   const styleIndexByName = new Map<string, number>();
   for (const style of styles) {
-    const format = style.format;
+    const format = style.format ?? style.patch ?? {};
     const fontId = indexOf(fonts, fontXml(style));
     const fillId = indexOf(fills, fillXml(style));
     const borderId = indexOf(borders, borderXml(style));

@@ -276,7 +276,7 @@ export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
     if (!defined.scopeSheetId) wb.definedNames.add(defined.refersTo, defined.name);
   }
   const buffer = Buffer.from((await wb.xlsx.writeBuffer()) as ArrayBuffer);
-  return postProcessPageSetup(computed, buffer);
+  return injectCellStylesIntoXlsx(await postProcessPageSetup(computed, buffer), workbook);
 }
 
 /**

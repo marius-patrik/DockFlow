@@ -293,6 +293,7 @@ function materialise(workbook: SheetWorkbook, name: string): SheetCellStyle {
     throw new Error(`Cell style not found: ${name}`);
   }
   const copy = structuredClone(builtIn);
+  copy.patch = structuredClone(copy.format ?? {});
   workbook.cellStyles.push(copy);
   return copy;
 }
@@ -313,7 +314,7 @@ function reapplyStyle(workbook: SheetWorkbook, style: SheetCellStyle): SheetWork
     const result = applyCellFormatToCells(next, {
       sheetName: sheet.name,
       cells: targets,
-      format: style.format as SheetFormatPatch,
+      format: (style.format ?? style.patch ?? {}) as SheetFormatPatch,
     });
     next = result.workbook;
     reapplied += result.formatted;
@@ -389,7 +390,7 @@ export function applyCellStyle(
   const result = applyCellFormatToCells(next, {
     sheetName: sheet.name,
     cells,
-    format: style.format as SheetFormatPatch,
+    format: (style.format ?? style.patch ?? {}) as SheetFormatPatch,
   });
   next = result.workbook;
   // Normal clears the assignment (Excel: cells return to Normal).
@@ -457,8 +458,9 @@ export function upsertCellStyle(
     const copy: SheetCellStyle = {
       name,
       category: 'custom',
-      format: structuredClone(options.format ?? source.format),
+      format: structuredClone(options.format ?? source.format ?? source.patch ?? {}),
     };
+    copy.patch = structuredClone(copy.format ?? {});
     const protection = options.protection ?? source.protection;
     if (protection) copy.protection = structuredClone(protection);
     next.cellStyles.push(copy);
@@ -477,6 +479,7 @@ export function upsertCellStyle(
       category: 'custom',
       format: structuredClone(options.format ?? {}),
     };
+    created.patch = structuredClone(created.format ?? {});
     if (options.protection) created.protection = structuredClone(options.protection);
     next.cellStyles.push(created);
     next.deletedBuiltInCellStyles = next.deletedBuiltInCellStyles.filter(
@@ -484,7 +487,10 @@ export function upsertCellStyle(
     );
     return { workbook: next, style: structuredClone(created), reapplied: 0 };
   }
-  if (options.format) style.format = structuredClone(options.format);
+  if (options.format) {
+    style.format = structuredClone(options.format);
+    style.patch = structuredClone(options.format);
+  }
   if (options.protection) style.protection = structuredClone(options.protection);
   const before = assignedCount(next, style.name);
   next = reapplyStyle(next, style);
@@ -646,7 +652,10 @@ export function cellStyleFormatFromCellStyle(style: Record<string, unknown>): Sh
   if (bg?.rgb) format.fillColor = bg.rgb;
   const bd = style.bd as Record<string, { s?: number; cl?: { rgb?: string } }> | undefined;
   if (bd && Object.keys(bd).length) {
-    const edgeNames = new Map<string, 'top' | 'right' | 'bottom' | 'left' | 'diagonalDown' | 'diagonalUp'>([
+    const edgeNames = new Map<
+      string,
+      'top' | 'right' | 'bottom' | 'left' | 'diagonalDown' | 'diagonalUp'
+    >([
       ['t', 'top'],
       ['r', 'right'],
       ['b', 'bottom'],
@@ -793,6 +802,7 @@ export function cellStyleFromSelection(
     format: cellStyleFormatFromCellStyle(raw ?? {}),
     protection: options.protection ?? { locked: true },
   };
+  style.patch = structuredClone(style.format ?? {});
   const next = structuredClone(workbook);
   next.cellStyles.push(structuredClone(style));
   next.deletedBuiltInCellStyles = next.deletedBuiltInCellStyles.filter(
@@ -851,11 +861,15 @@ export function mergeCellStyles(
     if (onConflict === 'overwrite') {
       const existing = next.cellStyles.find((s) => sameName(s.name, style.name));
       if (existing) {
-        existing.format = structuredClone(style.format);
+        existing.format = structuredClone(style.format ?? style.patch ?? {});
+        existing.patch = structuredClone(existing.format);
         if (style.protection) existing.protection = structuredClone(style.protection);
         else delete existing.protection;
       } else {
-        next.cellStyles.push(structuredClone(style));
+        const copy = structuredClone(style);
+        copy.format ??= structuredClone(copy.patch ?? {});
+        copy.patch ??= structuredClone(copy.format);
+        next.cellStyles.push(copy);
       }
       const saved = next.cellStyles.find((s) => sameName(s.name, style.name)) as SheetCellStyle;
       next = reapplyStyle(next, saved);

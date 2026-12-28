@@ -72,6 +72,18 @@ interface Props {
     style: { name: string; headerFill: string; headerColor: string; bandFill: string },
   ) => Promise<{ workbook: SheetWorkbook }>;
   deleteTableStyle: (workbook: SheetWorkbook, name: string) => Promise<{ workbook: SheetWorkbook }>;
+  /** Modify the selected style's colours/bold (named-style engine). */
+  modifyCellStyle: (
+    workbook: SheetWorkbook,
+    styleName: string,
+    patch: { fontColor: string; fillColor: string; bold: boolean },
+  ) => Promise<{ workbook: SheetWorkbook }>;
+  mergeSources: { id: number; name: string }[];
+  mergeFromWorkbook: (
+    workbook: SheetWorkbook,
+    sourceId: number,
+    onConflict: 'skip' | 'overwrite' | 'rename',
+  ) => Promise<{ workbook: SheetWorkbook; outcomes: { name: string; action: string }[] }>;
 }
 
 /**
@@ -87,6 +99,11 @@ export function SheetStylesSection(props: Props) {
   const [mergeJson, setMergeJson] = useState('');
   const [tableStyleId, setTableStyleId] = useState('medium-2');
   const [customName, setCustomName] = useState('');
+  const [fontColor, setFontColor] = useState('#000000');
+  const [fillColor, setFillColor] = useState('#ffff00');
+  const [bold, setBold] = useState(false);
+  const [sourceId, setSourceId] = useState('');
+  const [onConflict, setOnConflict] = useState<'skip' | 'overwrite' | 'rename'>('skip');
   const [headerFill, setHeaderFill] = useState('#4472c4');
   const [bandFill, setBandFill] = useState('#d9e2f3');
   const [options, setOptions] = useState<Required<TableStyleOptions>>({
@@ -389,6 +406,69 @@ export function SheetStylesSection({
       >
         {t('sheet.styles.mergeStyles')}
       </button>
+      <div className="flex gap-1.5">
+        <input
+          className={inputCls}
+          value={fontColor}
+          onChange={(e) => setFontColor(e.target.value)}
+          aria-label={t('sheet.format.fontColor')}
+          placeholder={t('sheet.format.fontColor')}
+        />
+        <input
+          className={inputCls}
+          value={fillColor}
+          onChange={(e) => setFillColor(e.target.value)}
+          aria-label={t('sheet.format.fillColor')}
+          placeholder={t('sheet.format.fillColor')}
+        />
+        <button type="button" className={btnCls} aria-pressed={bold} onClick={() => setBold(!bold)}>
+          {t('sheet.format.bold')}
+        </button>
+        <button
+          type="button"
+          className={btnCls}
+          onClick={() =>
+            run((wb) => props.modifyCellStyle(wb, styleName, { fontColor, fillColor, bold }))
+          }
+        >
+          {t('sheet.styles.modify')}
+        </button>
+      </div>
+      <p className={headCls}>{t('sheet.styles.mergeTitle')}</p>
+      <div className="flex gap-1.5">
+        <select
+          className={inputCls}
+          value={sourceId}
+          onChange={(e) => setSourceId(e.target.value)}
+          aria-label={t('sheet.styles.mergeSource')}
+        >
+          <option value="">{t('sheet.styles.mergeSource')}</option>
+          {props.mergeSources.map((source) => (
+            <option key={source.id} value={source.id}>
+              {source.name}
+            </option>
+          ))}
+        </select>
+        <select
+          className={inputCls}
+          value={onConflict}
+          onChange={(e) => setOnConflict(e.target.value as typeof onConflict)}
+          aria-label={t('sheet.styles.onConflict')}
+        >
+          <option value="skip">{t('sheet.styles.skip')}</option>
+          <option value="overwrite">{t('sheet.styles.overwrite')}</option>
+          <option value="rename">{t('sheet.styles.rename')}</option>
+        </select>
+        <button
+          type="button"
+          className={btnCls}
+          onClick={() =>
+            sourceId && run((wb) => props.mergeFromWorkbook(wb, Number(sourceId), onConflict))
+          }
+        >
+          {t('sheet.styles.merge')}
+        </button>
+      </div>
       <p className={headCls}>{t('sheet.styles.tableTitle')}</p>
       <select
         className={inputCls}
