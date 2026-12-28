@@ -116,7 +116,9 @@ import {
   sleepStopOnTrackEnd,
 } from '@/lib/music-playback-engine';
 import {
+  contextQueueItems,
   emptyQueue,
+  enqueueQueueItem,
   type MusicQueueContextKind,
   type MusicQueueItem,
   type MusicQueueState,
@@ -769,14 +771,15 @@ export function MusicPanel() {
   );
 
   /** Replace the queue with a context (album/playlist/artist/radio/…)
-   * and play from index; kind + label ride along (slice 43). */
+   * and play from index; kind + label ride along (slice 43). Items are
+   * tagged as context origin (slice 31) so queued items stay distinct. */
   const playContext = (
     items: MusicQueueItem[],
     index: number,
     contextLabel: string,
     contextKind: MusicQueueContextKind = 'other',
   ) => {
-    const next = buildContextQueue(items, {
+    const next = buildContextQueue(contextQueueItems(items), {
       kind: contextKind,
       label: contextLabel,
       startIndex: index,
@@ -823,7 +826,13 @@ export function MusicPanel() {
                 setPlaying(false);
                 return;
               }
-              const items = [...queue.items, ...similar.map(({ track }) => queueItemFor(track))];
+              const items = [
+                ...queue.items,
+                ...similar.map(({ track }) => ({
+                  ...queueItemFor(track),
+                  origin: 'autoplay' as const,
+                })),
+              ];
               const nextIndex = queue.items.length;
               setQueue({
                 ...queue,
@@ -857,10 +866,17 @@ export function MusicPanel() {
   );
 
   const enqueue = (item: MusicQueueItem, next: boolean) => {
+    // Play-next joins the manual block FIFO (slice 31) unless the
+    // queue-depth prefs ask for LIFO; add-to-queue appends. Either
+    // way the context resumes after the manual block.
     const order = parseQueueDepthPrefs(
       localStorage.getItem('dockflow.music.queueDepth'),
     ).playNextOrder;
-    setQueue((current) => insertQueuedItems(current, [item], next ? 'next' : 'append', order));
+    setQueue((current) =>
+      next && order === 'fifo'
+        ? enqueueQueueItem(current, item)
+        : insertQueuedItems(current, [item], next ? 'next' : 'append', order),
+    );
     toast.add({ type: 'success', title: next ? t('music.playNext') : t('music.addedToQueue') });
   };
 
@@ -2504,24 +2520,3 @@ export function MusicPanel() {
     </div>
   );
 }
-  contextQueueItems,
-  enqueueQueueItem,
-      node.connect(gain).connect(analyser).connect(ctx.destination);
-      graphRef.current = { ctx, gain, analyser, filters };
-  }, [prefs, nowPlaying]);
-  const playContext = (rawItems: MusicQueueItem[], index: number, contextLabel: string) => {
-    const items = contextQueueItems(rawItems);
-              const items = [
-                ...queue.items,
-                ...similar.map(({ track }) => ({
-                  ...queueItemFor(track),
-                  origin: 'autoplay' as const,
-                })),
-              ];
-    // Slice 31: play-next and add-to-queue both join the manual block
-    // FIFO; the context resumes after it (see music-queue-context plan).
-    setQueue((current) => enqueueQueueItem(current, item));
-                onError={() => {
-                  if (sleepTimer?.kind === 'end-of-track') {
-                { ids, patch },
-            positionMs={positionMs}
