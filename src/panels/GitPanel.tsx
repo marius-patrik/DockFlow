@@ -14,6 +14,7 @@ import {
   RefreshCw,
 } from '@/components/AnimatedIcon';
 import 'react-diff-view/style/index.css';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import {
   isUnauthorized,
   PanelEmpty,
@@ -44,6 +45,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { sendItemsToComposer } from '@/lib/context-bus';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { useKeyCommand } from '@/lib/keybindings';
 import { useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
 import { useOmnibarContribution } from '@/lib/omnibar';
@@ -88,6 +90,16 @@ export function GitPanel() {
   const [commitMessage, setCommitMessage] = useState('');
   const [newBranch, setNewBranch] = useState('');
   const [showNewBranch, setShowNewBranch] = useState(false);
+  const [branchSubmitted, setBranchSubmitted] = useState(false);
+  const branchErrors = branchSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: 'git-new-branch',
+          label: 'Branch name',
+          message: newBranch.trim() ? null : t('formFieldRequired'),
+        },
+      ])
+    : [];
 
   const enabled = Boolean(session);
   const status = useQuery({ ...trpc.git.status.queryOptions(), enabled });
@@ -125,12 +137,21 @@ export function GitPanel() {
     trpc.git.createBranch.mutationOptions({
       onSuccess: async () => {
         setNewBranch('');
+        setBranchSubmitted(false);
         setShowNewBranch(false);
         await invalidateGit();
       },
       onError,
     }),
   );
+  const submitNewBranch = () => {
+    setBranchSubmitted(true);
+    if (!newBranch.trim()) {
+      focusFormField('git-new-branch');
+      return;
+    }
+    createBranch.mutate({ name: newBranch.trim() });
+  };
   const remoteAction = (label: string) => ({
     onSuccess: async (data: { output: string }) => {
       toast.add({ title: label, description: data.output.trim() || 'Done' });
@@ -563,13 +584,23 @@ export function GitPanel() {
           </div>
         </div>
       </div>
-      <Dialog open={showNewBranch} onOpenChange={setShowNewBranch}>
+      <Dialog
+        open={showNewBranch}
+        onOpenChange={(open) => {
+          setShowNewBranch(open);
+          if (!open) setBranchSubmitted(false);
+        }}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>New branch</DialogTitle>
           </DialogHeader>
           <div className="grid gap-1.5">
-            <Label htmlFor="git-new-branch">Branch name</Label>
+            <FormErrorSummary errors={branchErrors} />
+            <Label htmlFor="git-new-branch">
+              Branch name
+              <RequiredMark />
+            </Label>
             <Input
               id="git-new-branch"
               value={newBranch}
@@ -577,22 +608,25 @@ export function GitPanel() {
               onFocus={(event) => event.target.select()}
               placeholder="new-branch-name"
               autoFocus
+              aria-required
+              aria-invalid={branchErrors.length > 0 || undefined}
+              aria-describedby={branchErrors.length > 0 ? 'git-new-branch-error' : undefined}
               onKeyDown={(event) => {
-                if (event.key === 'Enter' && newBranch.trim()) {
-                  createBranch.mutate({ name: newBranch.trim() });
-                }
+                if (event.key === 'Enter') submitNewBranch();
               }}
             />
+            {branchErrors[0] ? (
+              <p id="git-new-branch-error" className="text-xs text-destructive">
+                {branchErrors[0].message}
+              </p>
+            ) : null}
             <p className="text-xs text-muted-foreground">{t('smartDefaultHint')}</p>
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setShowNewBranch(false)}>
               Cancel
             </Button>
-            <Button
-              disabled={!newBranch.trim() || createBranch.isPending}
-              onClick={() => createBranch.mutate({ name: newBranch.trim() })}
-            >
+            <Button disabled={createBranch.isPending} onClick={submitNewBranch}>
               Create &amp; checkout
             </Button>
           </DialogFooter>

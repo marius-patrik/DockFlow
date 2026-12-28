@@ -5,6 +5,7 @@ import {
   type Rgba01,
 } from '@/lib/illustrator/appearance';
 import { type EvaluatedNode, evaluateDocument, type MaskShape } from '@/lib/illustrator/evaluate';
+import { gradientStopColor, gradientVector, sampleGradientAt } from '@/lib/illustrator/gradients';
 import {
   type AppearanceItem,
   BLEND_MODES,

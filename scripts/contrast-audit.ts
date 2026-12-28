@@ -150,8 +150,15 @@ function auditProfile(
     if (bg[3] < 1 && bgVar !== '--background') {
       const surfaceRaw = vars.get('--background');
       const surface = surfaceRaw ? parseColor(surfaceRaw, vars) : null;
-      if (surface)
-        bg = bg.map((v, i) => (i < 3 ? v * bg?.[3] + surface[i] * (1 - bg?.[3]) : 1)) as Rgba;
+      if (surface) {
+        const alpha = bg[3];
+        bg = [
+          bg[0] * alpha + surface[0] * (1 - alpha),
+          bg[1] * alpha + surface[1] * (1 - alpha),
+          bg[2] * alpha + surface[2] * (1 - alpha),
+          1,
+        ];
+      }
     }
     const r = ratio(fg, bg);
     if (r < threshold)

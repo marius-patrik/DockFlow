@@ -434,3 +434,4 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
     final: false,
   };
 }
+import type { SheetWorkbook, SheetWorksheet } from '../../lib/sheet-model';

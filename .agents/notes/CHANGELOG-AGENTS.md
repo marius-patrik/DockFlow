@@ -5746,6 +5746,50 @@ Older entries: `docs/maintenance-log-archive.md`.
   on dev, D1-D8 decisions pending); TODO 88. No migration yet.
 
 - 2026-12-27 shell compact polish: sidebar auto-collapse threshold sidebarWidth+780 (was +640) so narrow windows get the icon rail instead of clipped labels/cramped welcome; sidebar menu rows 28px/13px with explicit 16px account-stack icons; welcome/profile/checklist denser, shortcut watermark hidden on short windows; status bar overflow-hidden and sheds clock/health/active-panel/git segments at narrow widths.
+
+- 2026-12-28: PCB parity slice 42 schematic canvas
+  (`.agents/notes/plans/kicad-schematic-canvas.md`, stacked on
+  slice 41): pan/zoom-to-cursor/pinch/wheel view transforms,
+  viewport-clipped dot/line grid (mil/mm/inch spacing, density
+  doubling), Alt snap override, drawn cursor geometry, rulers +
+  absolute/relative readout; grid style/visibility/ruler prefs;
+  9 new `kicad.schematicCanvas.*` procedures (444 kicad tools),
+  Canvas section EN/CS/SK. Parity 435/96.
+
+- 2026-12-28: PCB parity slice 43 schematic clipboard
+  (`.agents/notes/plans/kicad-schematic-clipboard.md`, stacked on
+  slice 42): versioned clipboard payload (items + embedded symbol
+  defs) as system-clipboard text + per-account slot fallback,
+  copy/cut/paste at cursor, paste special keep/re-annotate
+  (multi-unit packages together, collision warnings), selection drag
+  stretching attached wires with orthogonal elbows; 5 new
+  `kicad.schematicClipboard.*` procedures (449 kicad tools),
+  Clipboard block EN/CS/SK. Parity 438/93.
+- 2026-12-27: Document §13 Styles & style sets slice (branch
+  `agent/document-stylesets`): 83-style built-in catalogue (Heading/
+  TOC/Index 1–9, latent until used), linked paragraph↔character
+  twins, 12 style sets with apply/reset/save-as persisted per
+  document, precedence + clear-direct/clear-style semantics, style
+  separator, `document.styles.*` auto-MCP, styles.xml emit/parse
+  round-trip. Parity 304→319 checked (table/list galleries stay
+  with §14/§15).
+
+- 2026-12-27: UX phase 50 form-error adoption wave 8
+  (docs/plans/ux-phase50.md): Source Control new branch,
+  Database rename table and Video new playlist get visible
+  labels + required markers, submit explains a blank name
+  (summary + inline + focus) instead of disabling; wiring
+  pins in form-adoption tests (11/11).
+- 2026-12-27: UX phase 49 form-error adoption wave 7
+  (`docs/plans/ux-phase49.md`): 3D brush-asset save name labelled
+  + blank explained, point-cloud attribute blank/duplicate
+  explained, CAD add-in manifest labelled with blank + server
+  parse errors on the field; shared summary/inline/focus pattern,
+  no new deps/keys. Wiring pins form-adoption 11/11. Also removed
+  a pre-existing duplicate `NumberField` import in
+  PointCloudProperties (local component already existed).
+
+- 2026-12-28 database design research integrated (`docs/plans/database-design.md`): 46-table audit vs research (shared schema/user_id tenancy aligned; gaps: no workspace/RLS, 33 serial PKs, unindexed FKs, no schema_version/audit/outbox/search projection). Slice 1: FK/owner + (user_id, updated_at) indexes on 23 tables, bounded pool with statement/idle-in-tx timeouts (env-tunable), `scripts/db-audit.ts` gate green (0 errors). PLAN rows 114-122. db:push + API restart on merge.
 - 2026-12-28: 3D parity slice 37 workspaces/editors/customisation
   (`docs/plans/blender-workspaces.md`): engine `workspaces.ts` /
   `workspaces-operators.ts` (15 built-in workspace layouts, 23

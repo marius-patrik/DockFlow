@@ -593,8 +593,21 @@ gallery with outline previews, user-templates directory scan,
 title-block/page-settings editor applied to sheet + board with
 `.kicad_pcb` paper/title_block round-trip; Project home section
 EN/CS/SK, 435 kicad MCP tools).
-Verified by `scripts/kicad-smoke.ts` + unit tests (430 checked /
-101 open).
+Slice 42: schematic canvas §2 remainder (middle/space-drag + scroll
+pan, wheel/pinch zoom anchored at cursor/midpoint, viewport-clipped
+dot/line grid with mil/mm spacing + show/hide, Alt snap override for
+placement/wires/dragging, drawn small-cross/full-sheet/dot cursor,
+rulers + absolute/relative-origin readout; Canvas section EN/CS/SK,
+444 kicad MCP tools).
+Slice 43: schematic clipboard §2 remainder (versioned clipboard
+payload with embedded symbol definitions as system-clipboard text +
+per-account slot fallback, copy/cut/paste at cursor across sheets and
+projects, paste special keep/re-annotate with multi-unit packages kept
+together and collision warnings, selection drag stretching attached
+wires with orthogonal elbows; Clipboard block EN/CS/SK, 449 kicad MCP
+tools).
+Verified by `scripts/kicad-smoke.ts` + unit tests (438 checked /
+93 open).
 
 ### 5.15 CAD (Fusion 360 parity) — slices 1-11 done
 718-item checklist in `docs/parity/fusion360.md`; plan + contract in
@@ -699,11 +712,7 @@ XY/XZ/YZ, planar-face, construction-plane and tangent-cylinder
 hosts with orientation, lifecycle/visibility/auto-hide, entity
 roles excluded from profiles, sketch points, stroke-font text
 straight/on-path/exploded, project + mesh-section intersect,
-DXF/SVG curve import into the active sketch), hole/thread depth, fillet/chamfer dress-up depth (variable/chord/face/full-round/setback, chamfer modes, tangent chains) and patterns/mirror depth (face/arbitrary mirror, rectangular extent, path pattern, target/compute types, nested) and draft/combine/move/align depth (pull axis/parting/split-face draft, combine keep-tool, point-to-point move, face/centre align) and form/T-spline
-sculpting depth (primitive control nets, edit triad + soft
-falloff, insert/subdivide/bridge/fill/crease/weld, mirror +
-circular symmetry, thicken, finish-form solid/surface,
-star/T-junction/self-intersection analysis) — 553/718 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
+DXF/SVG curve import into the active sketch), hole/thread depth, fillet/chamfer dress-up depth (variable/chord/face/full-round/setback, chamfer modes, tangent chains) and patterns/mirror depth (face/arbitrary mirror, rectangular extent, path pattern, target/compute types, nested) — 528/718 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
 
 ### 5.16 3D Model (Blender parity) — slices 1–28 live, 29–34 built
 Slice 34 (§16 video sequencer core, stacked on 33):
@@ -717,31 +726,6 @@ scopes (histogram/waveform/vectorscope/luma), channel-overlap
 conflicts, magnetic snapping, multicam select, copy/paste,
 render/mixdown plan tied to §15, Video Sequencer sidebar section;
 `blender.sequencer/sequencerEvaluate/sequencerOperator` auto-MCP.
-Slice 38 (§20 keyboard, mouse & input, stacked on 37):
-blender + industry-compatible keymap presets with an 87-binding
-catalogue across §2–§19, keymap editor (search, rebind, add/
-remove/toggle, JSON import/export, restore defaults), modal
-keymaps, numpad/3-button-mouse emulation, select-mouse, drag/
-tweak/continuous-grab, tablet pressure/tilt and touch gesture
-preferences, spacebar action, pie-on-drag, OS-aware shortcut
-display, duplicate + Dockflow-shell conflict detection, panel-
-focus scoping, numeric field expressions (units, functions,
-driver `#`), drag-scrub with shift precision/ctrl step/reset,
-colour fields (RGB/HSV/HSL/hex, palette, eyedropper, gamma),
-Input sidebar section (EN/CS/SK); `blender.input/inputEvaluate/
-inputOperator` auto-MCP.
-Slice 37 (§19 workspaces, editors & customisation, stacked on 36):
-15 built-in workspaces with editor-area layouts (23 editor types,
-split/join/swap/duplicate, regions collapse/flip), workspace
-add/duplicate/delete/rename/reorder + scene pin + add-on filter,
-context-sensitive properties tabs, full preferences model, theme
-presets + JSON/XML import/export, studio-light/matcap library,
-quick favourites per mode, 7 pie menus, fuzzy operator/menu/node
-search, tooltips with Python calls, status bar readout,
-save/autosave + layout undo/redo, layout persistence in the scene
-document and multi-panel revision sync, Workspaces sidebar section
-(EN/CS/SK); `blender.workspaces/workspacesEvaluate/
-workspacesOperator` auto-MCP.
 Slice 36 (§18 scripting & add-ons, stacked on 35):
 text data-blocks + highlight/find-replace/templates, sandboxed
 Python-subset interpreter server-side (import allowlist bpy/math,
@@ -1153,6 +1137,39 @@ Panel `music`; 488-item checklist in `docs/parity/music.md` (262 checked / 226 o
 backup/restore. Every `music.*` procedure is an MCP tool. Acceptance verified:
 474-item checklist in `docs/parity/video.md` (235 checked); smoke
 `scripts/video-smoke.ts`. Slices 20–22 add UPnP/DLNA cast + media server, declarative extensions/control (manifests, Media Session, omnibar verbs, phone remote), and disc navigation depth (MPLS playlist order/angles/chapters playable per angle, DVD IFO titles/chapters/angles/region with per-angle cell assembly). Remaining: AI subs/transcript,
+tracked in `docs/parity/document.md` (789 items, 319 checked; §6 Layout + Arrange, §9 Review, §10 View, §11 Fields, §13 Styles & style sets landed). ADR-0016.
+Verified by `scripts/kicad-smoke.ts` + unit tests (430 checked /
+101 open).
+DXF/SVG curve import into the active sketch), hole/thread depth, fillet/chamfer dress-up depth (variable/chord/face/full-round/setback, chamfer modes, tangent chains) and patterns/mirror depth (face/arbitrary mirror, rectangular extent, path pattern, target/compute types, nested) and draft/combine/move/align depth (pull axis/parting/split-face draft, combine keep-tool, point-to-point move, face/centre align) and form/T-spline
+sculpting depth (primitive control nets, edit triad + soft
+falloff, insert/subdivide/bridge/fill/crease/weld, mirror +
+circular symmetry, thicken, finish-form solid/surface,
+star/T-junction/self-intersection analysis) — 553/718 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
+Slice 38 (§20 keyboard, mouse & input, stacked on 37):
+blender + industry-compatible keymap presets with an 87-binding
+catalogue across §2–§19, keymap editor (search, rebind, add/
+remove/toggle, JSON import/export, restore defaults), modal
+keymaps, numpad/3-button-mouse emulation, select-mouse, drag/
+tweak/continuous-grab, tablet pressure/tilt and touch gesture
+preferences, spacebar action, pie-on-drag, OS-aware shortcut
+display, duplicate + Dockflow-shell conflict detection, panel-
+focus scoping, numeric field expressions (units, functions,
+driver `#`), drag-scrub with shift precision/ctrl step/reset,
+colour fields (RGB/HSV/HSL/hex, palette, eyedropper, gamma),
+Input sidebar section (EN/CS/SK); `blender.input/inputEvaluate/
+inputOperator` auto-MCP.
+Slice 37 (§19 workspaces, editors & customisation, stacked on 36):
+15 built-in workspaces with editor-area layouts (23 editor types,
+split/join/swap/duplicate, regions collapse/flip), workspace
+add/duplicate/delete/rename/reorder + scene pin + add-on filter,
+context-sensitive properties tabs, full preferences model, theme
+presets + JSON/XML import/export, studio-light/matcap library,
+quick favourites per mode, 7 pie menus, fuzzy operator/menu/node
+search, tooltips with Python calls, status bar readout,
+save/autosave + layout undo/redo, layout persistence in the scene
+document and multi-panel revision sync, Workspaces sidebar section
+(EN/CS/SK); `blender.workspaces/workspacesEvaluate/
+workspacesOperator` auto-MCP.
 tracked in `docs/parity/document.md` (791 items, 330 checked; §6 Layout + Arrange, §9 Review, §10 View, §11 Fields, §14 Tables, §15 Lists landed). ADR-0016.
 tracked in `docs/parity/document.md` (789 items, 317 checked; §6 Layout + Arrange, §9 Review, §10 View, §11 Fields, §12 Sections landed). ADR-0016.
 474-item checklist in `docs/parity/video.md` (289 checked); smoke

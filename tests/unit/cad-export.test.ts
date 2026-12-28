@@ -314,7 +314,7 @@ describe('BOM + parameters + tools', () => {
       {
         id: 't1',
         name: 'Flat 6mm',
-        kind: 'flat-end-mill',
+        kind: 'flat-endmill',
         diameterMm: 6,
         flutes: 2,
         fluteLengthMm: 15,
