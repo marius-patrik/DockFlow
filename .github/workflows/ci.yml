@@ -490,9 +490,11 @@ jobs:
           bun --version; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           bun run typecheck; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           bunx biome --version; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          # .gitattributes forces eol=lf; any CRLF in the working
+          # .gitattributes forces eol=lf except declared eol=crlf
+          # files (ops/host/*.ps1); any other CRLF in the working
           # tree means the checkout did not honour it.
-          $crlf = git ls-files --eol | Select-String 'w/crlf' | Select-Object -First 20
+          $crlf = git ls-files --eol | Select-String 'w/crlf' |
+            Where-Object { $_.Line -notmatch 'eol=crlf' } | Select-Object -First 20
           if ($crlf) {
             Write-Output "::error::CRLF files in working tree:"
             $crlf | ForEach-Object { Write-Output $_.Line }
