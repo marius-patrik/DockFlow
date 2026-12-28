@@ -4,14 +4,16 @@ export type DocumentAppMode = 'rich' | 'code';
 export const DOCUMENT_APP_MODE_KEY = 'dockflow-document-app-mode';
 
 /**
- * Resolve the Document app mode for a panel instance. The legacy Code
- * panel id (`editor`, restored from saved layouts) opens in code mode;
- * otherwise the persisted choice wins, junk resolving to rich.
+ * Resolve the Document app mode for a panel instance. Document always
+ * opens rich (WYSIWYG); Monaco is code mode only, entered explicitly
+ * in-session via the titlebar toggle. The legacy Code panel id
+ * (`editor`, restored from saved layouts) is the one exception: it
+ * restores in code mode. A persisted choice never turns Document
+ * into a bare Monaco editor on open.
  */
 export function resolveDocumentAppMode(
   panelId: string | null | undefined,
-  stored: unknown,
+  _stored?: unknown,
 ): DocumentAppMode {
-  if (panelId === 'editor') return 'code';
-  return stored === 'code' ? 'code' : 'rich';
+  return panelId === 'editor' ? 'code' : 'rich';
 }
