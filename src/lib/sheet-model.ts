@@ -770,3 +770,9 @@ export function columnLetters(index: number): string {
 // Named cell style schema (slices 12/15) is defined above with the
 // format-patch schema; `patch` there is the slice-12 record shape.
   /** Custom/named cell styles + built-in overrides (slices 12/15). */
+ * Named cell style (slice 12): custom styles and built-in overrides.
+ * `patch` is a SheetFormatPatch (src/lib/sheet-format.ts), kept as a
+ * record here to avoid a model/format import cycle; procedures
+ * validate its shape at the boundary.
+  format: sheetCellStyleFormatSchema.default({}),
+  /** Materialised named cell styles (slice 15); built-ins live in the lib catalogue. */

@@ -216,7 +216,7 @@ order.
 - [ ] **13** Zed theme/profile (`agent/zed-profile` built,
       merge-pending) — Zed One Dark/Light exact hex as layer data,
       Zed theme JSON import
-- [ ] **14** Repository 46 built merge-pending (41 enterprise
+- [ ] **14** Repository 47 built merge-pending (41 enterprise
       routing, 42 discussion depth, 43 review threads, 44 Dependabot
       fix PR, 45 discussion comment actions, 46 review comment
       edit/delete/reactions: 171/5; remaining 5 boxes have no
@@ -228,6 +228,10 @@ order.
       §5/§7/§8/§12/§13 stacks merge-pending)
 - [ ] **15** Document next (§12 Sections built merge-pending:
       317/472; §13 Styles & Style Sets next)
+      edit/delete/reactions, 47 comment minimize/hide: 171/5;
+      remaining 5 boxes have no GitHub API)
+- [ ] **15** Document next (§5 Design, §6 Layout, §7 References
+      built merge-pending: 192/599 on stack)
 - [ ] **16** Vector 28 (27+28 merged/built: 431/283, §18 view)
 - [ ] **17** 3D 32 (29 physics + 30 rigging + 31 animation merged; §14 grease pencil next)
 - [ ] **17** 3D 39 (29 physics + 30 rigging + 31 animation merged; 32 grease pencil + 33 rendering/compositor + 34 video sequencer + 35 motion tracking/masking + 36 scripting/add-ons + 37 workspaces/editors + 38 keyboard/mouse/input built stacked; §21 performance/large scenes next)
