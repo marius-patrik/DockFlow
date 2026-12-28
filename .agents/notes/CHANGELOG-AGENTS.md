@@ -6608,3 +6608,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   exportPaths` auto-MCP, panel section EN/CS/SK; unit 14/14 new,
   smoke block added; compound parity boxes stay unchecked.
   Slices 32–37 (§47–§52) already on dev; generators also numbered 35.
+- 2026-12-28: Video OpenSubtitles user-setting (parity §7/§28 row 40):
+  per-account API key + account saved server-side only
+  (data/video-subtitle-provider, 0600, status booleans only, env
+  fallback, no hardcoded key), Subtitles panel config + honest
+  unconfigured state, EN/CS/SK. Unit 10/10; video-smoke blocked by
+  pre-existing union corruption in src/server/video.ts:1878; live
+  provider search/download not verified (no real key). Boxes stay
+  unchecked.
