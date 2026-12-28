@@ -47,6 +47,12 @@ import {
   rawNum,
   rawSettingsInput,
   rawMaskInput,
+  requireAccess,
+  load,
+  loadHistory,
+  mutate,
+  store,
+  storeHistory,
 } from './shared';
 
 export const imageProceduresPart03 = {

@@ -87,7 +87,7 @@ import {
 } from '../image-formats';
 import { listFonts } from '../image-type-shape';
 import { protectedProcedure } from '../procedure';
-import { idInput } from './shared';
+import { idInput, load, mutate, collabFor, store } from './shared';
 
 export const imageProceduresPart08 = {
   shareLibrary: protectedProcedure

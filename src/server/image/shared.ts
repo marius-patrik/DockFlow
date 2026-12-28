@@ -22,7 +22,7 @@ export const root = join(process.cwd(), 'data', 'image-docs');
 export const dirFor = (userId: string) => join(root, userId.replace(/[^\w-]/g, ''));
 export const fileFor = (userId: string, id: string) =>
   join(dirFor(userId), `${id.replace(/[^\w-]/g, '')}.json`);
-async function readDocFile(ownerId: string, id: string): Promise<ImageDocument | null> {
+export async function readDocFile(ownerId: string, id: string): Promise<ImageDocument | null> {
   try {
     return JSON.parse(await readFile(fileFor(ownerId, id), 'utf8')) as ImageDocument;
   } catch {
@@ -32,7 +32,7 @@ async function readDocFile(ownerId: string, id: string): Promise<ImageDocument |
 /** Slice 13 access resolution: own documents first, then documents shared
  * with this account (accepted invite). The document always lives in the
  * owner's directory; collaborators read/write through it by role. */
-async function resolveAccess(userId: string, id: string) {
+export async function resolveAccess(userId: string, id: string) {
   const own = await readDocFile(userId, id);
   if (own) return { ownerId: userId, role: 'owner' as const, doc: own, state: null };
   const state = await loadCollaborationState(id);
@@ -43,7 +43,7 @@ async function resolveAccess(userId: string, id: string) {
   }
   return null;
 }
-async function requireAccess(userId: string, id: string, edit = false) {
+export async function requireAccess(userId: string, id: string, edit = false) {
   const access = await resolveAccess(userId, id);
   if (!access) throw new TRPCError({ code: 'NOT_FOUND', message: 'Image document not found' });
   if (edit && !rolePermissions(access.role).edit) {
@@ -54,12 +54,12 @@ async function requireAccess(userId: string, id: string, edit = false) {
   }
   return access;
 }
-async function load(userId: string, id: string): Promise<ImageDocument> {
+export async function load(userId: string, id: string): Promise<ImageDocument> {
   const access = await resolveAccess(userId, id);
   if (!access) throw new TRPCError({ code: 'NOT_FOUND', message: 'Image document not found' });
   return access.doc;
 }
-async function store(userId: string, doc: ImageDocument): Promise<ImageDocument> {
+export async function store(userId: string, doc: ImageDocument): Promise<ImageDocument> {
   const state = await loadCollaborationState(doc.id);
   let ownerId = userId;
   if (state) {
@@ -88,7 +88,7 @@ export interface History {
   undo: HistoryState[];
   redo: HistoryState[];
 }
-async function loadHistory(userId: string, id: string): Promise<History> {
+export async function loadHistory(userId: string, id: string): Promise<History> {
   try {
     const raw = JSON.parse(await readFile(historyFileFor(userId, id), 'utf8')) as {
       undo: (HistoryState | ImageDocument)[];
@@ -106,7 +106,7 @@ async function loadHistory(userId: string, id: string): Promise<History> {
     return { undo: [], redo: [] };
   }
 }
-async function storeHistory(userId: string, id: string, history: History) {
+export async function storeHistory(userId: string, id: string, history: History) {
   await mkdir(dirFor(userId), { recursive: true });
   await writeFile(historyFileFor(userId, id), JSON.stringify(history));
 }
@@ -116,7 +116,7 @@ export const historyOptionsOf = (doc: ImageDocument) =>
  * state (cap from history options), appends to the edit log, and creates
  * the opening snapshot on first edit when that option is on. Non-linear
  * history keeps the redo branch instead of clearing it. */
-async function mutate(
+export async function mutate(
   userId: string,
   id: string,
   fn: (doc: ImageDocument) => Promise<ImageDocument> | ImageDocument,
@@ -646,7 +646,7 @@ export const publicCollaborationState = (state: CollaborationState) => ({
   ...state,
   links: state.links.map(({ tokenHash: _tokenHash, ...link }) => link),
 });
-async function collabFor(
+export async function collabFor(
   user: { id: string; email?: string | null | undefined },
   id: string,
   edit = false,

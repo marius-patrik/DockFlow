@@ -46,7 +46,7 @@ import {
 import { listFonts } from '../image-type-shape';
 import { loadWorkspaceState, saveWorkspaceState } from '../image-workspace';
 import { protectedProcedure } from '../procedure';
-import { layerOf, idInput, layerInput } from './shared';
+import { layerOf, idInput, layerInput, load, mutate } from './shared';
 
 export const imageProceduresPart06 = {
   setAudioTrack: protectedProcedure

@@ -19,7 +19,7 @@ import {
 import { windowLevelLayer } from '../image-analysis';
 import { docAtFrame, extractVideoFrame, probeVideo, renderFramePng } from '../image-timeline';
 import { protectedProcedure } from '../procedure';
-import { layerOf, idInput, b64 } from './shared';
+import { layerOf, idInput, b64, load, mutate } from './shared';
 
 export const imageProceduresPart05 = {
   windowLevel: protectedProcedure

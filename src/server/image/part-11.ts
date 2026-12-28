@@ -29,7 +29,7 @@ import { renderSamplePng } from '../image-presets';
 import { type PreviewRetouchTool, retouchPreview } from '../image-retouch-verify';
 import { verifyMatrices } from '../image-verification';
 import { protectedProcedure } from '../procedure';
-import { dirFor, idInput, exportSettingsInput } from './shared';
+import { dirFor, idInput, exportSettingsInput, load, store } from './shared';
 
 export const imageProceduresPart11 = {
   retouchPreview: protectedProcedure
