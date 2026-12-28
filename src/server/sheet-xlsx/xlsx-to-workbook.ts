@@ -469,3 +469,9 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
     final: false,
   };
 }
+  for (const [index, assignments] of Object.entries(namedStyles.assignmentsBySheetIndex)) {
+    const sheetId = sheetOrder[Number(index)];
+    if (sheetId) cellStyleAssignments[sheetId] = assignments;
+    cellStyles: [],
+    cellStyles: namedStyles.cellStyles,
+    deletedBuiltInCellStyles: [],
