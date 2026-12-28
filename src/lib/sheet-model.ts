@@ -447,18 +447,6 @@ export const sheetCellStyleFormatSchema = z.object({
 });
 export type SheetCellStyleFormat = z.infer<typeof sheetCellStyleFormatSchema>;
 
-export const sheetCellStyleSchema = z.object({
-  name: z.string().trim().min(1).max(255),
-  builtIn: z.boolean().optional(),
-  category: z.string().max(64).optional(),
-  format: sheetCellStyleFormatSchema.default({}),
-  /** Stored on the definition; enforcement is the Protection section. */
-  protection: z
-    .object({ locked: z.boolean().optional(), hidden: z.boolean().optional() })
-    .optional(),
-});
-export type SheetCellStyle = z.infer<typeof sheetCellStyleSchema>;
-
 export const sheetWorkbookPropertiesSchema = z.object({
   title: z.string().max(512).optional(),
   author: z.string().max(512).optional(),
@@ -482,15 +470,20 @@ export const sheetCustomPropertySchema = z.object({
 export type SheetCustomProperty = z.infer<typeof sheetCustomPropertySchema>;
 
 /**
- * Named cell style (slice 12): custom styles and built-in overrides.
- * `patch` is a SheetFormatPatch (src/lib/sheet-format.ts), kept as a
- * record here to avoid a model/format import cycle; procedures
- * validate its shape at the boundary.
+ * Named cell style: custom styles and built-in overrides. Two engines
+ * share this definition: slice 12 (sheet-styles) writes `patch` (a
+ * SheetFormatPatch, kept as a record to avoid a model/format import
+ * cycle) and the named-style engine (sheet-cell-styles) writes
+ * `format`; writers mirror both fields and readers fall back to the
+ * other, so either engine sees the other's styles.
  */
 export const sheetCellStyleSchema = z.object({
   name: z.string().trim().min(1).max(255),
+  builtIn: z.boolean().optional(),
   category: z.string().max(128).optional(),
-  patch: z.record(z.string(), z.unknown()).default({}),
+  format: sheetCellStyleFormatSchema.optional(),
+  patch: z.record(z.string(), z.unknown()).optional(),
+  /** Stored on the definition; enforcement is the Protection section. */
   protection: z
     .object({ locked: z.boolean().optional(), hidden: z.boolean().optional() })
     .optional(),

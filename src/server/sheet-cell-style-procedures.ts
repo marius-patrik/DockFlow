@@ -11,9 +11,12 @@ import { sheetCellStyleFormatSchema, sheetWorkbookSchema } from '../lib/sheet-mo
 import { protectedProcedure } from './procedure';
 
 /**
- * Home Styles cell-style procedures (docs/plans/sheet-cell-styles.md),
- * spread into the sheet router; auto-project as MCP tools. All
- * processing runs here on the server; the panel renders the gallery.
+ * Home Styles named cell-style procedures (docs/plans/sheet-cell-styles.md),
+ * spread into the sheet router; auto-project as MCP tools. Slice 12
+ * (sheet-styles-procedures) owns the plain apply/upsert/delete/merge
+ * names; these named-style variants additionally record cell->style
+ * assignments, re-apply on modify, track deleted built-ins and merge
+ * with skip/overwrite/rename conflict modes.
  */
 const protectionSchema = z.object({
   locked: z.boolean().optional(),
@@ -49,6 +52,7 @@ export const sheetCellStyleProcedures = {
         : { styles: builtinCellStyles() },
     ),
   applyCellStyle: protectedProcedure
+  applyNamedCellStyle: protectedProcedure
     .input(
       z.object({
         workbook: sheetWorkbookSchema,
@@ -58,7 +62,7 @@ export const sheetCellStyleProcedures = {
       }),
     )
     .mutation(({ input }) => applyCellStyle(input.workbook, input)),
-  upsertCellStyle: protectedProcedure
+  upsertNamedCellStyle: protectedProcedure
     .input(
       z.object({
         workbook: sheetWorkbookSchema,
@@ -69,7 +73,7 @@ export const sheetCellStyleProcedures = {
       }),
     )
     .mutation(({ input }) => upsertCellStyle(input.workbook, input)),
-  deleteCellStyle: protectedProcedure
+  deleteNamedCellStyle: protectedProcedure
     .input(z.object({ workbook: sheetWorkbookSchema, name: z.string().min(1).max(255) }))
         format: sheetFormatPatchSchema,
         protection: protectionSchema,
@@ -106,7 +110,7 @@ export const sheetCellStyleProcedures = {
       }),
     )
     .mutation(({ input }) => cellStyleFromSelection(input.workbook, input)),
-  mergeCellStyles: protectedProcedure
+  mergeNamedCellStyles: protectedProcedure
     .input(
       z.object({
         workbook: sheetWorkbookSchema,

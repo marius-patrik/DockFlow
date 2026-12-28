@@ -6506,6 +6506,19 @@ Older entries: `docs/maintenance-log-archive.md`.
   OOXML styles.xml. Workbook-level assignments survive Univer via
   panel sidecar. 4 parity boxes flipped (116/738 in tree,
   130/724 built incl. slices 12-14).
+- 2026-12-28: Document §11 content controls (plan
+  `docs/plans/document-content-controls.md`): pure engine
+  `src/lib/document/content-controls.ts` (10 kinds, properties,
+  repeating section, group lock propagation, in-model XML mapping
+  both ways, protection interplay via `review.ts` canEdit, Typst
+  marker round-trip), inline atom node view + Content Controls bar
+  (insert gallery, properties, design mode, XML mapping pane,
+  EN/CS/SK), protection `filterTransaction` plugin (form-filling:
+  only control values + legacy form field results change),
+  `document.contentControls.*` auto-MCP. 3 parity boxes flipped
+  (307 checked / 482 open on dev; 320/469 built); box 720 legacy
+  form-field protection built + unit-tested, stays open pending
+  live-editor verification. No new deps, no schema change.
 - 2026-12-28: theme CI track — registered activitybar-start radius/width/label, stock `--min-target-size`, completed windows-xp foreground palette (contrast green), theme-stack smoke 7 profiles, palette/shell literals routed to theme tokens (ratchet baselines shrunk).
 - 2026-12-28: Document §11 content controls (plan
   `docs/plans/document-content-controls.md`): pure engine

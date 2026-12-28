@@ -734,6 +734,15 @@ import {
   deleteCellStyle,
   mergeCellStyles,
   upsertCellStyle,
+
+// Home Styles: cell styles core (docs/plans/sheet-cell-styles.md).
+import {
+  applyCellStyle as applyNamedCellStyle,
+  cellStyleCatalogue as namedCellStyleCatalogue,
+  cellStyleFromSelection,
+  deleteCellStyle as deleteNamedCellStyle,
+  mergeCellStyles as mergeNamedCellStyles,
+  upsertCellStyle as upsertNamedCellStyle,
 } from '../src/lib/sheet-cell-styles';
 
 let wbStyles = blankWorkbook('CellStyles');
@@ -747,6 +756,11 @@ assert(
 );
 wbStyles = applyCellStyle(wbStyles, { range: 'A1:B1', styleName: 'Good' }).workbook;
 wbStyles = upsertCellStyle(wbStyles, {
+  namedCellStyleCatalogue().styles.some((style) => style.name === 'Check Cell'),
+  'cell styles catalogue has built-ins',
+);
+wbStyles = applyNamedCellStyle(wbStyles, { range: 'A1:B1', styleName: 'Good' }).workbook;
+wbStyles = upsertNamedCellStyle(wbStyles, {
   name: 'Brand',
   format: { bold: true, fillColor: '#123456', fontColor: '#ffffff', numberFormat: '0.00%' },
   protection: { locked: false, hidden: true },
@@ -755,6 +769,10 @@ wbStyles = applyCellStyle(wbStyles, { range: 'A2', styleName: 'Brand' }).workboo
 wbStyles = cellStyleFromSelection(wbStyles, { range: 'A1', name: 'Captured Good' }).workbook;
 wbStyles = deleteCellStyle(wbStyles, { name: 'Bad' }).workbook;
 const mergedStyles = mergeCellStyles(blankWorkbook('MergeTarget'), {
+wbStyles = applyNamedCellStyle(wbStyles, { range: 'A2', styleName: 'Brand' }).workbook;
+wbStyles = cellStyleFromSelection(wbStyles, { range: 'A1', name: 'Captured Good' }).workbook;
+wbStyles = deleteNamedCellStyle(wbStyles, { name: 'Bad' }).workbook;
+const mergedStyles = mergeNamedCellStyles(blankWorkbook('MergeTarget'), {
   source: wbStyles,
   onConflict: 'rename',
 });
@@ -812,3 +830,18 @@ const styleRoundTrip = await xlsxToWorkbook(styleBytes, 'Slice15');
   'slice15 assignment xlsx round-trips',
   styleRoundTrip.cellStyleAssignments[styleRoundTrip.sheetOrder[0]]?.['0,0'] === 'Good',
   'slice15 built-in assignment xlsx round-trips',
+const cellStyleBytes = await workbookToXlsx(wbStyles);
+const cellStyleRoundTrip = await xlsxToWorkbook(cellStyleBytes, 'CellStyles');
+assert(
+  cellStyleRoundTrip.cellStyles.some((style) => style.name === 'Brand'),
+  'cell style definition xlsx round-trips',
+);
+assert(
+  cellStyleRoundTrip.cellStyleAssignments[cellStyleRoundTrip.sheetOrder[0]]?.['0,0'] === 'Good',
+  'cell style assignment xlsx round-trips',
+);
+assert(
+  cellStyleRoundTrip.deletedBuiltInCellStyles.includes('Bad'),
+  'deleted built-in cell style xlsx round-trips',
+);
+console.log('sheet cell styles smoke: all ok');

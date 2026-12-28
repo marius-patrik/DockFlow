@@ -427,8 +427,6 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
       language: clean((wb as { language?: string }).language),
     },
     customProperties: [],
-    customLists: [],
-    cellStyles: [],
     tableStyles: [],
     recentSymbols: [],
     theme: xmlExtras.theme ?? officeTheme(),

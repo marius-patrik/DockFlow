@@ -200,6 +200,7 @@ export async function parseCellStylesFromXlsx(bytes: Buffer): Promise<ParsedCell
       name,
       ...(builtIn ? { builtIn: true, category: builtIn.category } : { category: 'custom' }),
       format,
+      patch: structuredClone(format),
     };
     if (protectionMatch) {
       style.protection = {
@@ -235,8 +236,15 @@ export async function parseCellStylesFromXlsx(bytes: Buffer): Promise<ParsedCell
   }
 
   const present = new Set(cellStyles.map((style) => style.name.toLowerCase()));
-  const deletedBuiltInCellStyles = SHEET_BUILT_IN_CELL_STYLES.filter(
-    (style) => !present.has(style.name.toLowerCase()),
-  ).map((style) => style.name);
+  // A file carrying only Normal (e.g. ExcelJS output) has no gallery;
+  // absent built-ins are deletions only when a real gallery is present.
+  const hasGallery = SHEET_BUILT_IN_CELL_STYLES.some(
+    (style) => style.name !== 'Normal' && present.has(style.name.toLowerCase()),
+  );
+  const deletedBuiltInCellStyles = hasGallery
+    ? SHEET_BUILT_IN_CELL_STYLES.filter((style) => !present.has(style.name.toLowerCase())).map(
+        (style) => style.name,
+      )
+    : [];
   return { cellStyles, assignmentsBySheetIndex, deletedBuiltInCellStyles };
 }
