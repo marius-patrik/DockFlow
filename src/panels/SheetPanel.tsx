@@ -104,6 +104,8 @@ export function SheetPanel() {
       customLists: workbook.customLists,
       final: workbook.final,
       cellStyles: workbook.cellStyles,
+      deletedBuiltInCellStyles: workbook.deletedBuiltInCellStyles,
+      cellStyleAssignments: workbook.cellStyleAssignments,
       tableStyles: workbook.tableStyles,
       recentSymbols: workbook.recentSymbols,
       theme: workbook.theme,
@@ -883,52 +885,3 @@ export function SheetPanel() {
     </div>
   );
 }
-  // Named cell styles live outside Univer's snapshot shape (slice 15):
-  // preserve them across Univer save/load as a sidecar.
-  const cellStylesRef = useRef<{
-    cellStyles: SheetWorkbook['cellStyles'];
-    deletedBuiltInCellStyles: SheetWorkbook['deletedBuiltInCellStyles'];
-    cellStyleAssignments: SheetWorkbook['cellStyleAssignments'];
-  }>({ cellStyles: [], deletedBuiltInCellStyles: [], cellStyleAssignments: {} });
-  const cellStyleFromSelectionMut = useMutation(
-    trpc.sheet.cellStyleFromSelection.mutationOptions(),
-    cellStylesRef.current = {
-      cellStyles: initial.cellStyles,
-      deletedBuiltInCellStyles: initial.deletedBuiltInCellStyles,
-      cellStyleAssignments: initial.cellStyleAssignments,
-        localStorage.setItem(
-          LOCAL_KEY,
-          JSON.stringify({ ...handle.save(), ...cellStylesRef.current }),
-        );
-      return saved ? { ...saved, ...cellStylesRef.current } : null;
-  const loadWorkbook = useCallback((workbook: SheetWorkbook, id: number | null) => {
-    cellStylesRef.current = {
-      cellStyles: workbook.cellStyles ?? [],
-      deletedBuiltInCellStyles: workbook.deletedBuiltInCellStyles ?? [],
-      cellStyleAssignments: workbook.cellStyleAssignments ?? {},
-    univerRef.current?.load(workbook);
-    setWorkbookId(id);
-    setName(workbook.name);
-    setDirty(false);
-    localStorage.setItem(LOCAL_KEY, JSON.stringify(workbook));
-          savedWorkbooks={(list.data ?? []).map((row) => ({ id: row.id, name: row.name }))}
-          loadSaved={async (id) => {
-            const row = await queryClient.fetchQuery(trpc.sheet.get.queryOptions({ id }));
-          actions={{
-            applyStyle: async (workbook, range, styleName) =>
-              applyCellStyleMut.mutateAsync({ workbook, range, styleName }),
-            upsert: async (workbook, styleName, format, protection) =>
-              upsertCellStyleMut.mutateAsync({ workbook, name: styleName, format, protection }),
-            duplicate: async (workbook, sourceName, styleName) =>
-              duplicateCellStyleMut.mutateAsync({ workbook, sourceName, name: styleName }),
-            remove: async (workbook, styleName) =>
-              deleteCellStyleMut.mutateAsync({ workbook, name: styleName }),
-            fromSelection: async (workbook, range, styleName, protection) =>
-              cellStyleFromSelectionMut.mutateAsync({
-                workbook,
-                range,
-                name: styleName,
-                protection,
-              }),
-            merge: async (workbook, sourceWorkbook, onConflict) =>
-              mergeCellStylesMut.mutateAsync({ workbook, sourceWorkbook, onConflict }),

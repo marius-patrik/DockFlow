@@ -2384,11 +2384,3 @@ export const githubProcedures = {
       return { ok: true, state: data.state };
     }),
 };
- * Migration barrel: implementation split one function/group per file
- * into src/server/github/ (client, inputs, mappers, procedure groups
- * in original order); public API unchanged for importers.
-export { githubClient } from './github/github-client';
-export { bodyInput, ownerRepoInput, pageInput } from './github/github-inputs';
-export { mapUser } from './github/github-mappers';
-export { githubProcedures } from './github/github-procedures';
-export { runGithub } from './github/run-github';
