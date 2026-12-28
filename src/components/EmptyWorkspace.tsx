@@ -118,16 +118,16 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
 
   return (
     <div
-      className="pointer-events-none absolute z-10 flex flex-col items-center justify-center gap-3 overflow-hidden px-4 text-center text-(--main-foreground)"
+      className="pointer-events-none absolute z-10 flex flex-col items-center justify-center gap-2 overflow-hidden px-4 text-center text-(--main-foreground)"
       style={style}
       data-empty-workspace={launchpad.returning ? 'launchpad' : 'welcome'}
     >
-      <div className="flex max-h-full w-full max-w-3xl flex-col items-center gap-3 overflow-y-auto py-4">
-        <p className="text-2xl font-semibold tracking-tight">
+      <div className="flex max-h-full min-h-0 w-full max-w-2xl flex-col items-center gap-2.5 overflow-y-auto py-3">
+        <p className="text-xl font-semibold tracking-tight sm:text-2xl">
           {launchpad.returning ? t('launchpad.continueTitle') : t('launchpad.welcomeTitle')}
         </p>
         {!launchpad.returning && (
-          <p className="max-w-md text-sm text-balance text-muted-foreground">
+          <p className="max-w-md text-[13px] leading-snug text-balance text-muted-foreground">
             {t('launchpad.welcomePitch')}
           </p>
         )}
@@ -234,7 +234,7 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
       </div>
       <div
         data-empty-watermark
-        className="grid grid-cols-[auto_auto] items-center gap-x-4 gap-y-1 text-left text-xs text-muted-foreground/70"
+        className="grid shrink-0 grid-cols-[auto_auto] items-center gap-x-4 gap-y-1 text-left text-xs text-muted-foreground/70 [@media(max-height:900px)]:hidden"
       >
         <span>{t('launchpad.watermarkCommands')}</span>
         <kbd>{paletteBinding}</kbd>

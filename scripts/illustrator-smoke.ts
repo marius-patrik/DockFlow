@@ -2099,6 +2099,23 @@ check(
       { name: 'Move', coalesceKey: 'd' },
     ]).stepCount === 1 &&
     core33.performanceBudget(createDocument()).budgetMs === 16,
+// Slice 34: verification harness (§28).
+const ver34 = await import('../src/lib/illustrator/verification');
+const { illustratorVerificationProcedures: verProcs34 } = await import(
+  '../src/server/illustrator-verification'
+);
+check(
+  'slice34 procedures present (auto-MCP)',
+  'verificationCatalogue' in verProcs34 && 'verificationOp' in verProcs34,
+);
+check(
+  'slice34 corpus/diffs/ledger/performance',
+  ver34.corpusCoverage().complete &&
+    ver34.visualDiff([0, 0, 0, 255], [0, 0, 0, 255]).identical &&
+    ver34.plateDiff({ C: [10] }, { C: [10] }).identical &&
+    ver34.typeDiff([{ char: 'A', x: 0, y: 0 }], [{ char: 'A', x: 0, y: 0 }]).identical &&
+    ver34.validateLedger([{ box: 'x', method: 'unit', date: '2026-12-27' }]).ok &&
+    ver34.performanceFixture().objects === 10000,
 );
 
 if (failures) process.exit(1);

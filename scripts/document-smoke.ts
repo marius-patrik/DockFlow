@@ -13,6 +13,20 @@
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { DEFAULT_PAGE_SETUP } from '../src/lib/document';
 import {
+  checkAccessibility,
+  collectAltTextTargets,
+  structureTree,
+  validateCaptions,
+} from '../src/lib/document/accessibility';
+import {
+  applyMathAutoCorrect,
+  equationToMathMl,
+  equationToOmml,
+  latexToEquation,
+  mathMlToEquation,
+  ommlToEquation,
+} from '../src/lib/document/equations';
+import {
   convertToPdf,
   pandocConvert,
   toolVersions,
@@ -302,6 +316,43 @@ const extractedDoc = extractedTextToTiptap(extractedPages) as {
 check(
   'extraction: flows into tiptap doc',
   extractedDoc.content?.some((node) => node.type === 'paragraph') === true,
+);
+
+// 8. Equations §16 ----------------------------------------------------------
+check('equations: autocorrect', applyMathAutoCorrect('\\alpha -> \\infty') === 'α → ∞');
+check(
+  'equations: OMML round-trip',
+  ommlToEquation(equationToOmml('\\frac{a}{b}')).includes('\\frac{a}{b}'),
+);
+check(
+  'equations: MathML round-trip',
+  mathMlToEquation(equationToMathMl('x^{2}')).includes('x^{2}'),
+);
+check('equations: LaTeX input', latexToEquation('$\\dfrac{a}{b}$') === '\\frac{a}{b}');
+
+// 9. Accessibility §17 ------------------------------------------------------
+const a11yDoc = {
+  type: 'doc',
+  content: [
+    { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Report' }] },
+    { type: 'image', attrs: { src: 'team-photo.png' } },
+  ],
+};
+const a11yReport = checkAccessibility(a11yDoc, {});
+check(
+  'accessibility: checker flags missing alt/title/language',
+  ['missing-alt-text', 'missing-title', 'missing-language'].every((rule) =>
+    a11yReport.issues.some((issue) => issue.rule === rule),
+  ),
+);
+check(
+  'accessibility: alt targets + structure manifest',
+  collectAltTextTargets(a11yDoc).length === 1 &&
+    structureTree(a11yDoc, { title: 'Report', language: 'en' }).children?.[0].tag === 'H1',
+);
+check(
+  'accessibility: WebVTT captions validate',
+  validateCaptions('WEBVTT\n\n00:00.000 --> 00:01.000\nHello\n').valid,
 );
 
 console.log(failures === 0 ? '\nAll document smoke checks passed.' : `\n${failures} FAILURES`);

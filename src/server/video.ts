@@ -59,8 +59,12 @@ import { hasHostAccess } from './host-access';
 import { effectiveHost } from './hosts/effective-host';
 import { fetchRemoteToCache } from './hosts/remote-source';
 import { hostProcedure, protectedProcedure, t } from './procedure';
+import { videoAccessProcedures } from './video-access';
+import { videoAndMoreProcedures } from './video-and-more';
 import { videoAudioProcedures } from './video-audio';
 import { handleDlnaRequest, videoCastProcedures } from './video-cast';
+import { videoCodecProcedures } from './video-codecs';
+import { videoContainerProcedures } from './video-containers';
 import { handleSoutRequest, videoConvertProcedures } from './video-convert';
 import { handleCaptureRequest, videoDiscProcedures } from './video-disc';
 import { videoEffectProcedures } from './video-effects';
@@ -77,10 +81,12 @@ import { handleNetworkRequest, videoNetworkProcedures } from './video-network';
 import { videoOpenProcedures } from './video-open';
 import { videoPerformanceProcedures } from './video-performance';
 import { videoPipelineProcedures } from './video-pipeline';
+import { videoPlaybackDepthProcedures } from './video-playback-depth';
 import { videoPlaylistProcedures } from './video-playlist';
 import { videoPreferenceProcedures } from './video-preferences';
 import { videoPrivacyProcedures } from './video-privacy';
 import { videoRecordingProcedures } from './video-recording';
+import { videoSessionProcedures } from './video-session';
 import { videoSoutProcedures } from './video-sout';
 import { videoStreamingProcedures } from './video-streaming';
 import { videoSubtitleProcedures } from './video-subtitles';
@@ -1437,6 +1443,12 @@ export const videoRouter = t.router({
   ...videoHomeProcedures,
   ...videoEffectProcedures,
   ...videoMenuProcedures,
+  ...videoAccessProcedures,
+  ...videoSessionProcedures,
+  ...videoAndMoreProcedures,
+  ...videoPlaybackDepthProcedures,
+  ...videoContainerProcedures,
+  ...videoCodecProcedures,
   ...videoPerformanceProcedures,
   ...videoPipelineProcedures,
   ...videoPrivacyProcedures,

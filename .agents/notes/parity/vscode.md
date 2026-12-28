@@ -99,7 +99,7 @@
 - [ ] NPM Scripts / other contributed sections framework
 - [ ] New File / New Folder inline input with validation, rename inline (F2), delete to trash with confirm option
 - [ ] Cut/copy/paste files, duplicate via copy-paste, drag-move with modifier copy
-- [ ] Reveal in OS file manager, copy path / relative path
+- [ ] Reveal in OS file manager, copy path / relative path — tab-menu copy path/relative + reveal in Explorer landed 2026-12-28 (see §6); OS file-manager reveal and Explorer-menu copy-relative remain
 - [ ] File nesting (explorer.fileNesting): patterns, expandable parent files
 - [ ] Exclude patterns (files.exclude, search.exclude respected separately), hide/show excluded toggle
 - [ ] Auto-reveal active file (explorer.autoReveal), follow symlinks option
@@ -152,7 +152,7 @@
 - [x] Tab sizing options: fit/shrink/fixed, wrap tabs option, tab height density option — 2026-12-27 general theme-managed `editor.tabSizing`/`editor.wrapTabs`/`editor.tabHeight` (default/compact/spacious, html data attributes drive CSS, bar = pill + 2x spacing so margins stay uniform; VS Code profile ships fit/off/default as layout data)
 - [ ] Editor groups: split right/down/left/up (Ctrl+\), drag tab to split/move between groups, group focus navigation
 - [x] Group layout presets (2 columns, 3 columns, grid 2x2, etc.) via View > Editor Layout — 2026-12-27 general: 8 presets (single, two/three columns, two/three rows, grid 2x2, two rows right, two columns bottom) as slot data in `src/lib/editor-group-layout.ts`, applied to main-grid groups by `applyEditorGroupLayout` (panels redistributed in tab order, edge/floating untouched), `view.editor-layout-*` commands (palette + rebindable); pure distribution unit-tested
-- [ ] Tab context menu: close, close others/right/saved, pin, split, copy path, reveal, reopen closed — close/others/right/pin/split/reopen-closed landed 2026-12-27; close-saved, copy path, reveal remain
+- [x] Tab context menu: close, close others/right/saved, pin, split, copy path, reveal, reopen closed — close/others/right/pin/split/reopen-closed landed 2026-12-27; close-saved (`tab.close-saved`, spares dirty/pinned/non-editor, closed editors join reopen stack), copy path + copy relative path (editor tabs; client paths are workspace-relative, same stored path as Explorer `file.copy-path`, no faked absolute), reveal in Explorer (`tab.reveal-in-explorer`, one-shot expand/scroll even with `explorer.autoReveal` off) landed 2026-12-28 as general customisation (context-menu catalog entries, no profile branches), unit-tested (`savedClosableTabIds`, catalog, menu gating); live/headless client check still pending
 - [x] Recently closed editors reopen (Ctrl+Shift+T) — 2026-12-27 general: explicit editor closes (tab X, Close, Close others/right, mod+w) push onto a persisted recently-closed stack (cap 20, preview auto-close excluded); `window.reopen-closed` (mod+shift+t, rebindable) + tab context-menu entry reopen the newest not-already-open path as a permanent tab; pure `src/lib/pinned-tabs.ts` unit-tested
 - [x] Working files MRU quick open (Ctrl+Tab switcher with preview) — 2026-12-27 general: `window.next-editor`/`window.previous-editor` (mod+tab / mod+shift+tab, rebindable) open an MRU switcher over open panels (activation order mirrored in store `panelMru`, pure `src/lib/mru-tabs.ts` unit-tested); hold modifier + tap Tab or arrows to cycle, release/Enter/click activates, Esc cancels; rows show title, path, dirty dot
 - [ ] Tab bar actions right: split editor, more actions (ellipsis), layout controls

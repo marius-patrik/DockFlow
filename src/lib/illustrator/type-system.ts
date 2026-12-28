@@ -625,7 +625,7 @@ export function redefineCharacterStyle(
   fromNodeId: string,
 ): VectorDocument {
   const node = doc.nodes.find((n) => n.id === fromNodeId && n.kind === 'text');
-  if (!node || node.kind !== 'text') return doc;
+  if (node?.kind !== 'text') return doc;
   return {
     ...doc,
     characterStyles: doc.characterStyles.map((s) =>
@@ -644,7 +644,7 @@ export function redefineParagraphStyle(
   fromNodeId: string,
 ): VectorDocument {
   const node = doc.nodes.find((n) => n.id === fromNodeId && n.kind === 'text');
-  if (!node || node.kind !== 'text') return doc;
+  if (node?.kind !== 'text') return doc;
   return {
     ...doc,
     paragraphStyles: doc.paragraphStyles.map((s) =>

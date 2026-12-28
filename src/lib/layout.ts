@@ -28,7 +28,12 @@ import {
 import { motionAllowsAnimation } from '@/lib/motion-preference/motion-allows-animation';
 import { resolveMotionPreference } from '@/lib/motion-preference/resolve-motion-preference';
 import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
-import { closableTabIds, popClosedFile, pushClosedFile } from '@/lib/pinned-tabs';
+import {
+  closableTabIds,
+  popClosedFile,
+  pushClosedFile,
+  savedClosableTabIds,
+} from '@/lib/pinned-tabs';
 import { decidePreviewOpen, keepPreviewOpen } from '@/lib/preview-tabs';
 import { getSettingsValues, loadLocalSettings, updateSettingsValues } from '@/lib/settings';
 import { computedThemeVar } from '@/lib/theme';
@@ -126,9 +131,12 @@ let applying = false;
 // Two Dockview edge groups (built-in EdgeGroup module in dockview-core
 // 8.11, not enterprise: AutoHide/AutoEdgeGroup are, and are not used):
 // the secondary PANEL (bottom/right/left/top, `general.
-// secondaryPanelLocation`) and the secondary SIDEBAR (left/right only,
-// `general.secondarySidebarSide`, independent of the main sidebar's
-// side). Same Dockview instance as the main grid, so tab drag between
+// secondaryPanelLocation`) and the sidebar TAB AREA (left/right only;
+// the one shell sidebar's content swapped for tabs, at the canonical
+// `appearance.sidebarPosition`/`appearance.sidebarWidth` — legacy
+// `general.secondarySidebarSide/Width` are fallbacks only, see
+// docs/plans/one-shell-sidebar.md). Same Dockview instance as the
+// main grid, so tab drag between
 // either area and main (and between the two areas), the group header
 // actions (+ / layout controls) and sash resizing are all native.
 // Toggle-off is setEdgeGroupVisible(false): hidden, tabs retained.
@@ -253,7 +261,8 @@ const sidebarArea: EdgeArea = {
   moving: false,
   wasOpen: false,
   defaultSize: () => {
-    const width = loadLocalSettings().values['general.secondarySidebarWidth'];
+    const values = loadLocalSettings().values;
+    const width = values['appearance.sidebarWidth'] ?? values['general.secondarySidebarWidth'];
     return clampEdgeSize(
       typeof width === 'number' && width >= edgeMinSize()
         ? width
@@ -265,8 +274,11 @@ const sidebarArea: EdgeArea = {
           ),
     );
   },
-  settingLocation: () =>
-    loadLocalSettings().values['general.secondarySidebarSide'] === 'right' ? 'right' : 'left',
+  settingLocation: () => {
+    const values = loadLocalSettings().values;
+    const side = values['appearance.sidebarPosition'] ?? values['general.secondarySidebarSide'];
+    return side === 'right' ? 'right' : 'left';
+  },
   storeLocation: () => useAppStore.getState().secondarySidebarSide,
   storeOpen: () => useAppStore.getState().secondarySidebarOpen,
   storeEmpty: () => useAppStore.getState().secondarySidebarEmpty,
@@ -280,7 +292,7 @@ const sidebarArea: EdgeArea = {
     }),
   persistLocation: (location) => {
     if (location === 'left' || location === 'right') {
-      persistSetting('general.secondarySidebarSide', location);
+      persistSetting('appearance.sidebarPosition', location);
     }
   },
 };
@@ -968,7 +980,7 @@ export function setSecondarySidebarSide(side: SecondarySidebarSide) {
   setAreaLocation(sidebarArea, side);
 }
 
-/** Apply the configured secondary-sidebar width live (setting change):
+/** Apply the canonical sidebar width live to the tab area (setting change):
  * resizes the group when it exists and is open; otherwise the width
  * is the initial size on first open (see sidebarArea.defaultSize). */
 export function setSecondarySidebarWidth(width: number) {
@@ -1447,6 +1459,33 @@ export function closePanelsToRight(id: string) {
     ),
   );
   for (const other of panels.slice(index + 1)) {
+    if (closable.has(other.id)) {
+      recordClosedEditor(other);
+      other.api.close();
+    }
+  }
+  syncStore();
+}
+
+/** Close every saved (clean, unpinned) editor tab in the group of the
+ * tab `id` was invoked on. Dirty editors, pinned tabs and non-editor
+ * panels stay; each closed editor joins the recently-closed stack. */
+export function closeSavedPanels(id: string) {
+  const panel = api?.getPanel(id);
+  if (!panel) return;
+  const dirtyPaths = new Set(
+    Object.entries(useAppStore.getState().dirtyFiles)
+      .filter(([, dirty]) => dirty)
+      .map(([path]) => path),
+  );
+  const closable = new Set(
+    savedClosableTabIds(
+      panel.group.panels.map((p) => p.id),
+      loadPinnedPanelIds(),
+      dirtyPaths,
+    ),
+  );
+  for (const other of [...panel.group.panels]) {
     if (closable.has(other.id)) {
       recordClosedEditor(other);
       other.api.close();
@@ -1997,7 +2036,7 @@ export function equalizeSplits(): boolean {
 function activeWindowIndex(windows: WindowInfo[]): number {
   const activeId = api?.activePanel?.id;
   const index = windows.findIndex((entry) => entry.panelIds.includes(activeId ?? ''));
-  return index >= 0 ? index : 0;
+  return Math.max(index, 0);
 }
 
 /** Directional focus across tiled, floating and edge windows alike. */
@@ -2106,7 +2145,7 @@ export function swapWindowsByPanelId(sourcePanelId: string, targetPanelId: strin
 
 function rememberFloatGeometry(panelId: string) {
   const panel = api?.getPanel(panelId);
-  if (!panel || panel.api.location.type !== 'floating') return;
+  if (panel?.api.location.type !== 'floating') return;
   const rect = groupRect(panel.group);
   if (rect) {
     setWindowsMeta({
@@ -2224,7 +2263,7 @@ let floatingZCounter = 41;
 /** Raise a floating window above its floating peers. */
 export function raiseFloatingWindow(panelId: string) {
   const panel = api?.getPanel(panelId);
-  if (!panel || panel.api.location.type !== 'floating') return;
+  if (panel?.api.location.type !== 'floating') return;
   const floating = (api?.groups ?? []).filter((group) => group.api.location.type === 'floating');
   const index = floating.findIndex((group) => group.id === panel.group.id);
   const element = floatingElements()[index];

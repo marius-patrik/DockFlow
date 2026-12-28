@@ -52,6 +52,7 @@ import {
 } from '../src/lib/cad/documents';
 import { drawingSheetToSvg, drawingToDxf, drawingToPdf } from '../src/lib/cad/drawing-export';
 import { createDefaultDrawing, generateDrawing, verifyPrintScale } from '../src/lib/cad/drawings';
+import { resolveChamfer, resolveFillet } from '../src/lib/cad/dress-up';
 import {
   coolingStudy,
   ecadExchange,
@@ -71,6 +72,7 @@ import {
   parametersFromCsv,
   parametersToCsv,
 } from '../src/lib/cad/history';
+import { resolveHolePlan, resolveThread, threadCallout } from '../src/lib/cad/hole-thread';
 import {
   analyseMesh,
   encodeMeshForFeature,
@@ -86,10 +88,19 @@ import {
   massAnalysis,
   resolveAppearance,
 } from '../src/lib/cad/materials';
+import { resolvePattern } from '../src/lib/cad/patterns';
 import { defaultRenderScene } from '../src/lib/cad/render';
 import { resolveDesignParameters } from '../src/lib/cad/resolve-design-parameters';
 import { bendAllowance, sheetMetalFlatPattern } from '../src/lib/cad/sheet-metal';
 import { solveSimulation } from '../src/lib/cad/simulation';
+import {
+  autoDimension,
+  constraintGlyphs,
+  dimensionFromExpression,
+  inferConstraints,
+  measureDimensions,
+  ordinateDimensions,
+} from '../src/lib/cad/sketch-dimensions';
 import {
   buildPolygon,
   buildRectangle,
@@ -97,6 +108,14 @@ import {
   circularPattern,
   sketchHealth,
 } from '../src/lib/cad/sketch-geometry';
+import {
+  explodeSketchText,
+  importCurvesIntoSketch,
+  intersectMeshWithSketch,
+  projectToSketch,
+  resolveSketchFrame,
+  setEntityRole,
+} from '../src/lib/cad/sketch-planes';
 import {
   CAD_FEATURE_MATRIX,
   CAD_FIXTURES,
@@ -2280,6 +2299,509 @@ check(
   );
 }
 
+// Slice 26 (§3 sketch planes/roles/text/projection): engine + kernel
+// recompute on an XZ-hosted sketch with a centreline entity that
+// must not break the profile, extruded along the XZ normal (+Y).
+{
+  const frame = resolveSketchFrame({ plane: 'XZ' });
+  check('sketch XZ frame normal', frame.normal[1] === 1);
+  const roled = setEntityRole(buildRectangle('corner', [0, 0], [10, 4]), 'construction');
+  check('sketch role profile empty', sketchHealth(roled).profiles.length === 0);
+  check(
+    'sketch text explode',
+    explodeSketchText({
+      id: 't',
+      text: 'A1',
+      x: 0,
+      y: 0,
+      height: 6,
+      font: 'stroke',
+      align: 'left',
+    }).length > 4,
+  );
+  check(
+    'sketch project reference',
+    projectToSketch(frame, [{ id: 'p', kind: 'point', points: [[1, 2, 3]] }]).points[0]?.x === 1,
+  );
+  check(
+    'sketch intersect section',
+    intersectMeshWithSketch(
+      resolveSketchFrame({ plane: 'XY', host: { kind: 'planar-face', face: 'top', offset: 5 } }),
+      [0, 0, 0, 10, 0, 0, 0, 10, 10],
+      [0, 1, 2],
+    ).length === 1,
+  );
+  check(
+    'sketch svg import curves',
+    importCurvesIntoSketch(
+      'svg',
+      '<svg viewBox="0 0 10 10"><rect x="1" y="1" width="4" height="4"/></svg>',
+    ).entities.length >= 4,
+  );
+  const xzDesign: CadDesign = {
+    version: 1,
+    units: 'mm',
+    features: [
+      {
+        id: 'xz-sketch',
+        kind: 'sketch',
+        name: 'SideSketch',
+        plane: 'XZ',
+        host: { kind: 'origin', plane: 'XZ' },
+        entities: [
+          ...buildRectangle('corner', [-10, 0], [10, 10]),
+          { type: 'line', x1: -15, y1: 5, x2: 15, y2: 5, role: 'centreline' },
+        ],
+        points: [{ id: 'pt-1', x: 0, y: 5, role: 'construction' }],
+      },
+      {
+        id: 'xz-extrude',
+        kind: 'extrude',
+        name: 'SideExtrude',
+        sketchId: 'xz-sketch',
+        depth: 6,
+        operation: 'new',
+      },
+    ],
+  };
+  const xz = await callCadKernel<CadRecomputeResult>({ op: 'recompute', design: xzDesign });
+  check('sketch XZ extrude volume', Math.abs(xz.mass.volume - 1200) < 1e-6, `(${xz.mass.volume})`);
+  check(
+    'sketch XZ extrude along +Y',
+    Math.abs(xz.mass.bbox.max[1] - 6) < 1e-6 && Math.abs(xz.mass.bbox.min[1]) < 1e-6,
+    `(${xz.mass.bbox.min}..${xz.mass.bbox.max})`,
+  );
+}
+
+// Slice 27 (§3 dimensions/glyphs/inference): measure/format, ordinate,
+// auto-dimension, glyphs, inference, expression entry.
+{
+  const entities = [
+    ...buildRectangle('corner', [0, 0], [40, 20]),
+    { type: 'circle' as const, cx: 20, cy: 10, r: 5 },
+  ];
+  const measured = measureDimensions(entities, [
+    { id: 'd1', kind: 'diameter', entity: 4, value: 10 },
+  ]);
+  check('sketch dimension diameter', measured[0]?.formatted === '⌀10' && measured[0].satisfied);
+  check(
+    'sketch ordinate dimensions',
+    ordinateDimensions(entities, [0, 0], 'x').some((o) => o.value === 40),
+  );
+  check(
+    'sketch auto-dimension',
+    autoDimension(entities).some((c) => c.kind === 'fix') &&
+      autoDimension(entities).some((c) => c.kind === 'diameter'),
+  );
+  check(
+    'sketch constraint glyphs',
+    constraintGlyphs(entities, [{ id: 'g1', kind: 'horizontal', entity: 0 }])[0]?.glyph === '—',
+  );
+  check(
+    'sketch infer constraints',
+    inferConstraints(entities).some((i) => i.constraint.kind === 'coincident'),
+  );
+  check(
+    'sketch dimension expression',
+    Math.abs(dimensionFromExpression('width / 2', { width: 40 }).value - 20) < 1e-9,
+  );
+}
+
+// Slice 28 (§4 hole + thread): catalogue resolution, multi-centre
+// tapped hole, to-object depth, cosmetic vs modelled thread.
+{
+  const m6 = resolveThread({ standard: 'iso-metric', size: 'M6', class: '6H' });
+  check('thread M6 tap drill', m6.tapDrill === 5 && m6.pitch === 1);
+  check(
+    'thread callout',
+    threadCallout({ standard: 'iso-metric', size: 'M6' }, { depth: 10 }) === 'M6×1.0-6H ↧10',
+  );
+  const plan = resolveHolePlan({
+    position: [0, 0],
+    diameter: 6,
+    depth: 10,
+    fit: 'tapped',
+    thread: { standard: 'iso-metric', size: 'M6' },
+    concentric: { centre: [0, 0], radius: 12, count: 4 },
+  });
+  check('hole plan concentric tapped', plan.diameter === 5 && plan.centres.length === 4);
+  const tapped = await volumeOf([
+    boxFeature,
+    {
+      id: 'h28',
+      kind: 'hole',
+      name: 'Tapped M6 x4',
+      position: [0, 0],
+      diameter: 6,
+      depth: 10,
+      holeType: 'simple',
+      fit: 'tapped',
+      thread: { standard: 'iso-metric', size: 'M6' },
+      depthType: 'through-all',
+      resolvedDiameter: plan.diameter,
+      resolvedCentres: plan.centres,
+      resolvedDepthType: 'through-all',
+    },
+  ]);
+  expectVolume('concentric tapped holes', tapped.mass.volume, 15000 - 4 * Math.PI * 6.25 * 10);
+  const toObject = await volumeOf([
+    boxFeature,
+    {
+      id: 'h28b',
+      kind: 'hole',
+      name: 'To object',
+      position: [0, 0],
+      diameter: 6,
+      depth: 10,
+      holeType: 'simple',
+      depthType: 'to-object',
+      targetZ: 4,
+      resolvedDiameter: 6,
+      resolvedCentres: [[0, 0]],
+      resolvedDepthType: 'to-object',
+    },
+  ]);
+  expectVolume('hole to-object depth', toObject.mass.volume, 15000 - Math.PI * 9 * 6);
+  const threadBase: CadFeature[] = [
+    boxFeature,
+    {
+      id: 'h28c',
+      kind: 'hole',
+      name: 'Minor hole',
+      position: [0, 0],
+      diameter: m6.minor,
+      depth: 10,
+      holeType: 'simple',
+      resolvedDiameter: m6.minor,
+      resolvedCentres: [[0, 0]],
+      resolvedDepthType: 'through-all',
+    },
+  ];
+  const cosmetic = await volumeOf([
+    ...threadBase,
+    {
+      id: 't28',
+      kind: 'thread',
+      name: 'Cosmetic M6',
+      position: [0, 0],
+      mode: 'cosmetic',
+      internal: true,
+      thread: { standard: 'iso-metric', size: 'M6' },
+      lengthType: 'full',
+      resolvedNominal: m6.nominal,
+      resolvedPitch: m6.pitch,
+      resolvedMinor: m6.minor,
+    },
+  ]);
+  const modelled = await volumeOf([
+    ...threadBase,
+    {
+      id: 't28',
+      kind: 'thread',
+      name: 'Modelled M6',
+      position: [0, 0],
+      mode: 'modelled',
+      internal: true,
+      thread: { standard: 'iso-metric', size: 'M6' },
+      lengthType: 'partial',
+      length: 8,
+      offset: 1,
+      resolvedNominal: m6.nominal,
+      resolvedPitch: m6.pitch,
+      resolvedMinor: m6.minor,
+    },
+  ]);
+  check(
+    'modelled internal thread cuts groove',
+    modelled.mass.volume < cosmetic.mass.volume - 1,
+    `(${modelled.mass.volume} vs cosmetic ${cosmetic.mass.volume})`,
+  );
+  check(
+    'cosmetic thread keeps geometry',
+    Math.abs(cosmetic.mass.volume - (15000 - Math.PI * (m6.minor / 2) ** 2 * 10)) < 1e-3,
+  );
+}
+
+// Slice 29 (§4 dress-up depth): variable/chord/face/full-round fillet,
+// corner setback, chamfer modes, tangent chain — analytic where exact.
+{
+  const resolved = resolveFillet({
+    radius: 1,
+    edges: 'vertical',
+    mode: 'variable',
+    radiusEnd: 3,
+  });
+  check('variable fillet law', resolved.radiusAtMiddle === 2 && resolved.law.length === 2);
+  const variable = await volumeOf([
+    boxFeature,
+    {
+      id: 'f29',
+      kind: 'fillet',
+      name: 'Variable R1-3',
+      radius: 1,
+      edges: 'vertical',
+      mode: 'variable',
+      radiusEnd: 3,
+    },
+  ]);
+  // Per corner: (1-π/4)·∫r²dz, r linear 1→3 over 10mm: ∫r²dz = 130/3.
+  // OCCT interpolates the radius law, so allow law-interpolation slack.
+  check(
+    'variable fillet vertical edges',
+    Math.abs(variable.mass.volume - (15000 - 4 * (1 - Math.PI / 4) * (130 / 3))) < 2,
+    `(${variable.mass.volume})`,
+  );
+  const stations = await volumeOf([
+    boxFeature,
+    {
+      id: 'f29b',
+      kind: 'fillet',
+      name: 'Station fillet',
+      radius: 1,
+      edges: 'vertical',
+      mode: 'variable',
+      stations: [
+        { at: 0, radius: 1 },
+        { at: 0.5, radius: 3 },
+        { at: 1, radius: 1 },
+      ],
+    },
+  ]);
+  check(
+    'station fillet between constant bounds',
+    stations.mass.volume < 15000 - 4 * (1 - Math.PI) * 10 &&
+      stations.mass.volume > 15000 - 4 * (9 - (Math.PI * 9) / 4) * 10,
+    `(${stations.mass.volume})`,
+  );
+  const chord = await volumeOf([
+    boxFeature,
+    {
+      id: 'f29c',
+      kind: 'fillet',
+      name: 'Chord fillet',
+      radius: 9,
+      edges: 'vertical',
+      mode: 'chord',
+      chordLength: 2 * Math.SQRT2,
+    },
+  ]);
+  expectVolume('chord fillet resolves R2', chord.mass.volume, 15000 - 4 * (4 - Math.PI) * 10);
+  const face = await volumeOf([
+    boxFeature,
+    {
+      id: 'f29d',
+      kind: 'fillet',
+      name: 'Face fillet',
+      radius: 2,
+      edges: 'all',
+      mode: 'face',
+      faceSet: 'top',
+    },
+  ]);
+  const fullRound = await volumeOf([
+    boxFeature,
+    {
+      id: 'f29e',
+      kind: 'fillet',
+      name: 'Full round',
+      radius: 2,
+      edges: 'all',
+      mode: 'full-round',
+      faceSet: 'top',
+    },
+  ]);
+  check(
+    'face fillet rounds top rim only',
+    face.mass.volume < 15000 && face.mass.volume > 14000,
+    `(${face.mass.volume})`,
+  );
+  check(
+    'full-round rounds both rims',
+    fullRound.mass.volume < face.mass.volume - 50,
+    `(${fullRound.mass.volume} vs face ${face.mass.volume})`,
+  );
+  const setback = await volumeOf([
+    boxFeature,
+    {
+      id: 'f29f',
+      kind: 'fillet',
+      name: 'Setback fillet',
+      radius: 3,
+      edges: 'vertical',
+      cornerSetback: 0.3,
+      setbackRadius: 0.5,
+    },
+  ]);
+  check(
+    'corner setback removes less than constant R3',
+    setback.mass.volume > 15000 - 4 * (9 - (Math.PI * 9) / 4) * 10 && setback.mass.volume < 15000,
+    `(${setback.mass.volume})`,
+  );
+  const chained = await volumeOf([
+    boxFeature,
+    {
+      id: 'f29g',
+      kind: 'fillet',
+      name: 'Tangent chain fillet',
+      radius: 2,
+      edges: 'vertical',
+      tangentChain: true,
+      continuity: 'curvature',
+    },
+  ]);
+  check(
+    'tangent-chain curvature fillet applies',
+    chained.mass.volume < 15000 &&
+      !chained.featureStates.some((f) => f.featureId === 'f29g' && f.status === 'error'),
+    `(${chained.mass.volume})`,
+  );
+  const twoDistance = await volumeOf([
+    boxFeature,
+    {
+      id: 'c29',
+      kind: 'chamfer',
+      name: 'Two-distance chamfer',
+      distance: 2,
+      distance2: 4,
+      edges: 'vertical',
+      mode: 'two-distance',
+    },
+  ]);
+  expectVolume('two-distance chamfer', twoDistance.mass.volume, 15000 - 160);
+  const angled = resolveChamfer({
+    distance: 2,
+    edges: 'vertical',
+    mode: 'distance-angle',
+    angleDeg: 30,
+  });
+  const distanceAngle = await volumeOf([
+    boxFeature,
+    {
+      id: 'c29b',
+      kind: 'chamfer',
+      name: 'Distance-angle chamfer',
+      distance: 2,
+      edges: 'vertical',
+      mode: 'distance-angle',
+      angleDeg: 30,
+      tangentChain: true,
+    },
+  ]);
+  expectVolume(
+    'distance-angle chamfer',
+    distanceAngle.mass.volume,
+    15000 - (4 * 10 * (2 * angled.distance2)) / 2,
+  );
+  const flipped = await volumeOf([
+    boxFeature,
+    {
+      id: 'c29c',
+      kind: 'chamfer',
+      name: 'Flipped chamfer',
+      distance: 2,
+      distance2: 4,
+      edges: 'vertical',
+      mode: 'two-distance',
+      flip: true,
+    },
+  ]);
+  expectVolume('flipped chamfer same corner area', flipped.mass.volume, 15000 - 160);
+}
+
+// Slice 30 (§4 patterns & mirror): face/arbitrary mirror, rectangular
+// extent, path pattern, nested pattern — analytic volumes.
+{
+  const resolved = resolvePattern({
+    patternType: 'rectangular',
+    spacingType: 'extent',
+    counts: [3, 2, 1],
+    extent: [40, 30, 10],
+  });
+  check('rectangular extent instances', resolved.placedCount === 6);
+  const faceMirror = await volumeOf([
+    boxFeature,
+    {
+      id: 'm30',
+      kind: 'mirror',
+      name: 'Mirror right face',
+      plane: 'YZ',
+      offset: 0,
+      operation: 'join',
+      face: 'right',
+      targetType: 'body',
+    },
+  ]);
+  expectVolume('mirror about right face doubles', faceMirror.mass.volume, 30000);
+  const arbitrary = await volumeOf([
+    boxFeature,
+    {
+      id: 'm30b',
+      kind: 'mirror',
+      name: 'Mirror x=60',
+      plane: 'YZ',
+      offset: 0,
+      operation: 'join',
+      planePoint: [60, 0, 0],
+      planeNormal: [1, 0, 0],
+    },
+  ]);
+  expectVolume('arbitrary plane mirror doubles', arbitrary.mass.volume, 30000);
+  const extent = await volumeOf([
+    boxFeature,
+    {
+      id: 'p30',
+      kind: 'pattern',
+      name: 'Extent x3',
+      patternType: 'rectangular',
+      spacingType: 'extent',
+      counts: [3, 1, 1],
+      extent: [120, 10, 10],
+      computeType: 'identical',
+      targetType: 'feature',
+    },
+  ]);
+  expectVolume('rectangular extent triples', extent.mass.volume, 45000);
+  const path = await volumeOf([
+    boxFeature,
+    {
+      id: 'p30b',
+      kind: 'pattern',
+      name: 'Path x3',
+      patternType: 'path',
+      count: 3,
+      pathSpacing: 60,
+      orientation: 'tangent',
+      path: [
+        [0, 0, 0],
+        [120, 0, 0],
+        [120, 60, 0],
+      ],
+    },
+  ]);
+  expectVolume('path pattern triples', path.mass.volume, 45000);
+  const nested = await volumeOf([
+    boxFeature,
+    {
+      id: 'p30c',
+      kind: 'pattern',
+      name: 'Nested inner',
+      patternType: 'rectangular',
+      counts: [2, 1, 1],
+      spacing: [60, 10, 10],
+    },
+    {
+      id: 'p30d',
+      kind: 'pattern',
+      name: 'Nested outer',
+      patternType: 'rectangular',
+      counts: [1, 2, 1],
+      spacing: [10, 40, 10],
+      computeType: 'adjust',
+    },
+  ]);
+  expectVolume('pattern of pattern quadruples', nested.mass.volume, 60000);
+}
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const name of [
   'dockflow_cad_recompute',
@@ -2448,6 +2970,26 @@ for (const name of [
   'dockflow_cad_sketch_transform',
   'dockflow_cad_sketch_health',
   'dockflow_cad_sketch_snap',
+  'dockflow_cad_sketch_frame',
+  'dockflow_cad_sketch_lifecycle',
+  'dockflow_cad_sketch_roles',
+  'dockflow_cad_sketch_text',
+  'dockflow_cad_sketch_project',
+  'dockflow_cad_sketch_intersect',
+  'dockflow_cad_sketch_importCurves',
+  'dockflow_cad_sketch_dimensions',
+  'dockflow_cad_sketch_autoDimension',
+  'dockflow_cad_sketch_inferConstraints',
+  'dockflow_cad_sketch_glyphs',
+  'dockflow_cad_holeThread_catalogue',
+  'dockflow_cad_holeThread_resolve',
+  'dockflow_cad_holeThread_holePlan',
+  'dockflow_cad_dressUp_catalogue',
+  'dockflow_cad_dressUp_resolveFillet',
+  'dockflow_cad_dressUp_resolveChamfer',
+  'dockflow_cad_pattern_catalogue',
+  'dockflow_cad_pattern_resolveMirror',
+  'dockflow_cad_pattern_resolvePattern',
 ]) {
   check(`mcp tool ${name}`, tools.includes(name));
 }

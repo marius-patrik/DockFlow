@@ -83,14 +83,15 @@ function SidebarProvider({
   const manualOpen = openProp ?? _open;
 
   // Responsive auto-collapse: below sidebarWidth + a usable main area
-  // (640px) the expanded sidebar squeezes the workspace (labels clipped
-  // to single letters at narrow widths), so collapse to the icon rail.
+  // (780px) the expanded sidebar squeezes the workspace (welcome cards
+  // cramped, labels clipped at the window edge), so collapse to the
+  // icon rail and give the main card the width.
   // This is an override only — the manual/persisted state is untouched
   // and restored when the window widens again. Toggling while narrow
   // sets a per-episode override (expand/collapse now) without rewriting
   // the manual state; crossing the threshold either way clears it.
   // Below the mobile breakpoint the sheet branch ignores this entirely.
-  const narrowThreshold = widthPx + 640;
+  const narrowThreshold = widthPx + 780;
   const [isNarrow, setIsNarrow] = React.useState(
     () => typeof window !== 'undefined' && window.innerWidth < narrowThreshold,
   );
@@ -182,11 +183,15 @@ function Sidebar({
   className,
   children,
   dir,
+  widthOverride,
   ...props
 }: React.ComponentProps<'div'> & {
   side?: 'left' | 'right';
   variant?: 'sidebar' | 'floating' | 'inset' | undefined;
   collapsible?: 'offcanvas' | 'icon' | 'none';
+  /** Total width (CSS length) when the sidebar hosts extra sections
+   * (the pinned rail) beyond the content column `--sidebar-width`. */
+  widthOverride?: string | undefined;
 }) {
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
 
@@ -246,6 +251,7 @@ function Sidebar({
       {/* This is what handles the sidebar gap on desktop */}
       <div
         data-slot="sidebar-gap"
+        style={widthOverride ? { width: widthOverride } : undefined}
         className={cn(
           'relative w-(--sidebar-width) shrink-0 bg-transparent transition-[width] duration-(--motion-duration-sidebar) ease-(--motion-ease-standard)',
           'group-data-[collapsible=offcanvas]:w-0',
@@ -267,6 +273,7 @@ function Sidebar({
           className,
         )}
         {...props}
+        style={{ ...props.style, ...(widthOverride ? { width: widthOverride } : {}) }}
       >
         <div
           data-sidebar="sidebar"

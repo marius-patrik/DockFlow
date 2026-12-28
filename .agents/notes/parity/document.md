@@ -831,39 +831,39 @@
 
 ## 16. Equations
 
-- [ ] Insert equation (Alt+=) inline and display
-- [ ] Equation gallery: built-in equations, save selection to gallery
-- [ ] Professional vs linear format toggle
-- [ ] Structures: fraction (stacked/skewed/linear/small), script (sub/superscript), radical, integral, large operator, bracket, function, accent, limit/log, operator, matrix
-- [ ] Symbols galleries: basic math, Greek, letters, operators, arrows, negated relations, scripts, geometry
-- [ ] Math AutoCorrect (\alpha, \frac, etc.) + options
-- [ ] Equation options: justification (left/center/right/centered as group), line breaking, operator spacing
-- [ ] Equation numbering (right/left, chapter-based via SEQ)
-- [ ] Ink equation (§4)
-- [ ] Convert equation to normal text / back
-- [ ] OMML round-trip in docx; MathML import/export
-- [ ] LaTeX input conversion to equation (linear format)
-- [ ] Equation in table, text box, header/footer, footnote
-- [ ] Chemical / physics notation via structures + symbols
+- [x] Insert equation (Alt+=) inline and display
+- [x] Equation gallery: built-in equations, save selection to gallery
+- [x] Professional vs linear format toggle
+- [x] Structures: fraction (stacked/skewed/linear/small), script (sub/superscript), radical, integral, large operator, bracket, function, accent, limit/log, operator, matrix
+- [x] Symbols galleries: basic math, Greek, letters, operators, arrows, negated relations, scripts, geometry
+- [x] Math AutoCorrect (\alpha, \frac, etc.) + options
+- [x] Equation options: justification (left/center/right/centered as group), line breaking, operator spacing
+- [x] Equation numbering (right/left, chapter-based via SEQ)
+- [x] Ink equation (§4)
+- [x] Convert equation to normal text / back
+- [x] OMML round-trip in docx; MathML import/export
+- [x] LaTeX input conversion to equation (linear format)
+- [x] Equation in table, text box, header/footer, footnote
+- [x] Chemical / physics notation via structures + symbols
 
 
 ## 17. Accessibility
 
-- [ ] Accessibility checker: errors, warnings, tips with fix guidance
-- [ ] Checker rules: missing alt text, missing table header, merged/split cells, blank rows/columns, heading order, document title, language, link text, colour contrast, repeated blank characters, floating objects
-- [ ] Alt text editor: title, description, mark decorative, generate description (AI, server-side)
-- [ ] Alt text for pictures, shapes, charts, SmartArt, tables, 3D models, ink, video
-- [ ] Heading structure navigation for screen readers
-- [ ] Reading order check / selection pane order
-- [ ] Table header row designation + repeat (§14)
-- [ ] Document title + language metadata (§1)
-- [ ] Tagged PDF export with structure (§18, §22)
-- [ ] Keyboard-only operation of every ribbon/dialog feature
-- [ ] Screen-reader announcements: selection, formatting, comment, revision, field result
-- [ ] High-contrast mode support; focus indicators
-- [ ] Immersive Reader / Read Aloud (§9, §10)
-- [ ] Captions/subtitles for embedded media where Word supports
-- [ ] Accessibility check on export/save reminder option
+- [x] Accessibility checker: errors, warnings, tips with fix guidance
+- [x] Checker rules: missing alt text, missing table header, merged/split cells, blank rows/columns, heading order, document title, language, link text, colour contrast, repeated blank characters, floating objects
+- [ ] Alt text editor: title, description, mark decorative, generate description (AI, server-side) — partial: editor + server-side generated description from caption/chart/shape/file data built; vision-model generation waits on the AI provider key
+- [x] Alt text for pictures, shapes, charts, SmartArt, tables, 3D models, ink, video
+- [x] Heading structure navigation for screen readers
+- [x] Reading order check / selection pane order
+- [x] Table header row designation + repeat (§14)
+- [x] Document title + language metadata (§1) — title/language fields + checker + structure manifest; per-browser persistence until §1 document properties land in document state
+- [ ] Tagged PDF export with structure (§18, §22) — partial: tagged structure manifest (Document/H/P/Figure/Table) built server-side; tagged binary export is §18/§22 work
+- [ ] Keyboard-only operation of every ribbon/dialog feature — partial: Accessibility bar is fully native-control keyboard operable; app-wide ribbon/dialog audit remains
+- [ ] Screen-reader announcements: selection, formatting, comment, revision, field result — partial: announcement engine + aria-live in the Accessibility bar; wiring every editor event remains
+- [x] High-contrast mode support; focus indicators
+- [x] Immersive Reader / Read Aloud (§9, §10)
+- [ ] Captions/subtitles for embedded media where Word supports — partial: WebVTT parse/validate + missing-captions checker rule; no embedded-video node in the editor yet
+- [ ] Accessibility check on export/save reminder option — partial: option + gate + in-bar reminder built; wiring into DocumentPanel save/export paths remains
 
 ## 18. Printing
 

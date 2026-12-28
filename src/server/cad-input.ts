@@ -6,8 +6,9 @@ import { z } from 'zod';
 const MAX_DOCUMENT_BYTES = 16 * 1024 * 1024;
 
 export const num = z.number().finite().min(-1e6).max(1e6);
+const entityRole = z.enum(['normal', 'construction', 'centreline', 'reference']).optional();
 export const entityInput = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('line'), x1: num, y1: num, x2: num, y2: num }),
+  z.object({ type: z.literal('line'), x1: num, y1: num, x2: num, y2: num, role: entityRole }),
   z.object({
     type: z.literal('arc'),
     x1: num,
@@ -16,8 +17,24 @@ export const entityInput = z.discriminatedUnion('type', [
     ym: num,
     x2: num,
     y2: num,
+    role: entityRole,
   }),
-  z.object({ type: z.literal('circle'), cx: num, cy: num, r: num.positive() }),
+  z.object({ type: z.literal('circle'), cx: num, cy: num, r: num.positive(), role: entityRole }),
+]);
+export const sketchHostInput = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('origin'), plane: z.enum(['XY', 'XZ', 'YZ']) }),
+  z.object({ kind: z.literal('construction'), planeId: z.string().min(1).max(100) }),
+  z.object({
+    kind: z.literal('planar-face'),
+    face: z.enum(['top', 'bottom']),
+    offset: num,
+  }),
+  z.object({
+    kind: z.literal('tangent-cylinder'),
+    centre: z.tuple([num, num]),
+    radius: num.positive(),
+    angleDeg: num,
+  }),
 ]);
 export const pointRefInput = z.object({
   entity: z.number().int().min(0).max(9999),
@@ -130,15 +147,66 @@ const solidBase = {
   expressions: z.record(z.string().max(50), z.string().max(500)).optional(),
 };
 const sheetEdge = z.enum(['north', 'south', 'east', 'west']);
+export const threadSpecInput = z.object({
+  standard: z.enum(['iso-metric', 'unc', 'unf', 'bsp', 'npt']),
+  size: z.string().min(1).max(30),
+  class: z.string().min(1).max(10).optional(),
+  handedness: z.enum(['right', 'left']).optional(),
+  modelled: z.boolean().optional(),
+});
 const featureInput = z.discriminatedUnion('kind', [
   z.object({
     id: featureId,
     kind: z.literal('sketch'),
     name: featureName,
-    plane: z.literal('XY'),
+    plane: z.enum(['XY', 'XZ', 'YZ']),
     planeId: featureId.optional(),
+    host: sketchHostInput.optional(),
+    orientation: z
+      .object({ flipNormal: z.boolean().optional(), swapAxes: z.boolean().optional() })
+      .optional(),
+    visible: z.boolean().optional(),
+    componentId: featureId.optional(),
     entities: z.array(entityInput).max(10000),
     constraints: z.array(constraintInput).max(10000).optional(),
+    points: z
+      .array(
+        z.object({
+          id: featureId,
+          x: num,
+          y: num,
+          role: z.enum(['construction', 'reference']),
+        }),
+      )
+      .max(10000)
+      .optional(),
+    texts: z
+      .array(
+        z.object({
+          id: featureId,
+          text: z.string().max(200),
+          x: num,
+          y: num,
+          height: num.positive(),
+          font: z.string().max(100),
+          bold: z.boolean().optional(),
+          italic: z.boolean().optional(),
+          align: z.enum(['left', 'centre', 'right']),
+          pathEntityIndex: z.number().int().min(0).max(9999).optional(),
+        }),
+      )
+      .max(1000)
+      .optional(),
+    reference3d: z
+      .array(
+        z.object({
+          id: featureId,
+          kind: z.enum(['point', 'line', 'polyline']),
+          points: z.array(z.tuple([num, num, num])).max(10000),
+        }),
+      )
+      .max(1000)
+      .optional(),
   }),
   z.object({
     ...solidBase,
@@ -170,13 +238,35 @@ const featureInput = z.discriminatedUnion('kind', [
     origin: vec3,
     operation,
   }),
-  z.object({ ...solidBase, kind: z.literal('fillet'), radius: num, edges: edgeSelector }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('fillet'),
+    radius: num,
+    edges: edgeSelector,
+    mode: z.enum(['constant', 'variable', 'chord', 'face', 'full-round']).optional(),
+    radiusEnd: num.optional(),
+    stations: z
+      .array(z.object({ at: num, radius: num }))
+      .max(16)
+      .optional(),
+    chordLength: num.optional(),
+    dihedralDeg: num.optional(),
+    faceSet: z.enum(['top', 'bottom', 'side']).optional(),
+    cornerSetback: num.optional(),
+    setbackRadius: num.optional(),
+    tangentChain: z.boolean().optional(),
+    continuity: z.enum(['tangent', 'curvature']).optional(),
+  }),
   z.object({
     ...solidBase,
     kind: z.literal('chamfer'),
     distance: num,
     distance2: num.optional(),
     edges: edgeSelector,
+    mode: z.enum(['equal', 'two-distance', 'distance-angle']).optional(),
+    angleDeg: num.optional(),
+    flip: z.boolean().optional(),
+    tangentChain: z.boolean().optional(),
   }),
   z.object({
     ...solidBase,
@@ -199,6 +289,33 @@ const featureInput = z.discriminatedUnion('kind', [
     countersinkDiameter: num.optional(),
     countersinkAngle: num.optional(),
     drillPointAngle: num.optional(),
+    fit: z.enum(['none', 'clearance', 'tapped', 'threaded']).optional(),
+    clearanceGrade: z.enum(['close', 'normal', 'free']).optional(),
+    thread: threadSpecInput.optional(),
+    depthType: z.enum(['distance', 'through-all', 'to-object']).optional(),
+    targetZ: num.optional(),
+    placements: z
+      .array(z.tuple([num, num]))
+      .max(512)
+      .optional(),
+    concentric: z
+      .object({
+        centre: z.tuple([num, num]),
+        radius: num.positive(),
+        count: z.number().int().min(1).max(64),
+      })
+      .optional(),
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('thread'),
+    position: z.tuple([num, num]),
+    mode: z.enum(['cosmetic', 'modelled']),
+    internal: z.boolean(),
+    thread: threadSpecInput,
+    lengthType: z.enum(['full', 'partial']),
+    length: num.optional(),
+    offset: num.optional(),
   }),
   z.object({
     ...solidBase,
@@ -206,17 +323,30 @@ const featureInput = z.discriminatedUnion('kind', [
     plane: z.enum(['XY', 'XZ', 'YZ']),
     offset: num,
     operation,
+    planePoint: vec3.optional(),
+    planeNormal: vec3.optional(),
+    face: z.enum(['top', 'bottom', 'front', 'back', 'left', 'right']).optional(),
+    targetType: z.enum(['feature', 'body', 'component']).optional(),
   }),
   z.object({
     ...solidBase,
     kind: z.literal('pattern'),
-    patternType: z.enum(['rectangular', 'circular']),
+    patternType: z.enum(['rectangular', 'circular', 'path']),
     counts: z.tuple([z.number().int(), z.number().int(), z.number().int()]).optional(),
     spacing: vec3.optional(),
     count: z.number().int().optional(),
     totalAngle: num.optional(),
     axis: z.enum(['x', 'y', 'z']).optional(),
     suppressedInstances: z.array(z.number().int().min(0).max(100000)).max(10000).optional(),
+    spacingType: z.enum(['spacing', 'extent']).optional(),
+    extent: vec3.optional(),
+    directions: z.tuple([vec3, vec3]).optional(),
+    path: z.array(vec3).max(1000).optional(),
+    pathSpacing: num.optional(),
+    pathExtent: num.optional(),
+    orientation: z.enum(['tangent', 'fixed']).optional(),
+    targetType: z.enum(['feature', 'body', 'component']).optional(),
+    computeType: z.enum(['optimised', 'identical', 'adjust']).optional(),
   }),
   z.object({ ...solidBase, kind: z.literal('scale'), factors: vec3, origin: vec3 }),
   z.object({
