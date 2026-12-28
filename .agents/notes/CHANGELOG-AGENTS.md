@@ -6495,3 +6495,16 @@ Older entries: `docs/maintenance-log-archive.md`.
 - 2026-12-28: Slide slice 18 Slide Show (§8): setup/custom shows/sequence/rehearse/presenter/pointer ink/captions; `presentations.showCatalogue`/`showOp` auto-MCP; 212 checked / 385 open.
 
 - 2026-12-28: Slide slice 19 Record (§9, plan `docs/plans/slide-record.md`, stacked on slice 18): studio camera/mic/notes/teleprompter, per-slide narration retake/clear + timings, timed ink, pause/resume/advance, captions from transcript + cue edit, video export quality/format/use-timings/seconds-per-slide with cameo overlay + progress/cancel, screen recording, audio insert; `presentations.recordCatalogue`/`recordOp` auto-MCP; 11 parity boxes flipped (223 checked / 374 open). WMV encode, Stream publish, server transcription partial.
+- 2026-12-28: Sheet slice 15 Home Styles cell styles core
+  (`docs/plans/sheet-cell-styles.md`): built-in gallery catalogue
+  (Good/Bad/Neutral, Data and Model, Headings/Title/Total,
+  Currency/Percent/Comma, Accent1-6 + tints), apply/modify/
+  duplicate/delete, new style from selection, merge styles from
+  another workbook (skip/overwrite/rename), sidebar gallery
+  section, `sheet.cellStyle*`/`applyCellStyle`/`mergeCellStyles`
+  auto-MCP, named-style definitions + assignments round-trip via
+  OOXML styles.xml. Workbook-level assignments survive Univer via
+  panel sidecar. 4 parity boxes flipped (116/738 in tree,
+  130/724 built incl. slices 12-14).
+- 2026-12-28: theme CI track — registered activitybar-start radius/width/label, stock `--min-target-size`, completed windows-xp foreground palette (contrast green), theme-stack smoke 7 profiles, palette/shell literals routed to theme tokens (ratchet baselines shrunk).
+- 2026-12-28: Slide slice 20 Review (§10, plan `.agents/notes/plans/slide-review.md`, off dev): spelling ignore/add/change/AutoCorrect, thesaurus, statistics, accessibility checker + alt/reading-order fixes, Smart Lookup glossary/web, glossary translate selection/deck/insert, proofing language + detect, comments new/delete/prev/next/show, compare deck-JSON revisions accept/reject/end review, ink hide/delete, restrict editing blocked authors, proofing options, Editor scores, compatibility/inspect clean; `presentations.reviewCatalogue`/`reviewOp` auto-MCP; 10 parity boxes flipped (232 checked / 364 open). Built-in dictionary/glossary, Insights, PPTX compare, presence locks partial.

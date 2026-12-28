@@ -159,6 +159,13 @@
 - [x] Conditional Formatting entry point (see dedicated section) (slice 3 Names & rules section; checked slice 12)
 - [x] Format as Table gallery (light/medium/dark table styles) (slice 12: Light 1-21/Medium 1-28/Dark 1-11, header/total/banded rows+columns/first+last column/filter buttons; bound Table object with structured references is the Insert > Tables slice)
 - [x] Custom table styles (create/modify/delete, banded row/col definitions) (slice 12: workbook tableStyles, applied by name with the same options)
+- [x] Cell Styles gallery (Good/Bad/Neutral, input, calculation, check cell, linked cell, headings, titles, totals, accent styles, etc.) (slice 15: built-in catalogue + sidebar gallery with preview swatches; theme-driven recolouring open in Themes & Styles)
+- [x] Apply/modify/duplicate/delete cell styles (slice 15: sheet.applyCellStyle/upsertCellStyle/duplicateCellStyle/deleteCellStyle; modify re-materialises onto assigned cells, delete keeps direct formatting, Normal delete-proof)
+- [x] New cell style from selection (font, fill, border, number format, alignment, protection) (slice 15: sheet.cellStyleFromSelection captures slice-11 attributes; protection flags stored on the definition, enforcement in Protection section)
+- [x] Merge styles from another workbook (slice 15: sheet.mergeCellStyles, explicit skip/overwrite/rename conflict policy with per-style report)
+- [ ] Conditional Formatting entry point (see dedicated section)
+- [ ] Format as Table gallery (light/medium/dark table styles)
+- [ ] Custom table styles (create/modify/delete, banded row/col definitions)
 - [ ] PivotTable styles gallery + custom pivot styles
 - [ ] Slicer styles, timeline styles, chart styles (see respective sections)
 
@@ -500,19 +507,19 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 
 ### Formula Auditing
 
-- [ ] Trace Precedents (arrows, levels, external references icon)
-- [ ] Trace Dependents
-- [ ] Remove arrows (all / precedents / dependents)
-- [ ] Show Formulas toggle (Ctrl+`)
-- [ ] Error Checking dialog (step through, help, show calculation steps, ignore, edit)
+- [x] Trace Precedents (arrows, levels, external references icon) (slice 18: server trace with levels, cross-sheet + defined-name resolution, range expansion capped; sidebar list, grid arrows open)
+- [x] Trace Dependents (slice 18: reverse dependency graph, levels, sidebar list)
+- [x] Remove arrows (all / precedents / dependents) (slice 18: clears sidebar trace/evaluate state)
+- [x] Show Formulas toggle (Ctrl+`) (slice 18: per-sheet showFormulas persisted + sidebar toggle; Univer grid honouring it open)
+- [x] Error Checking dialog (step through, help, show calculation steps, ignore, edit) (slice 18: sidebar findings list, click sets audit ref, Evaluate shows steps; ignore/edit-in-place open)
 - [ ] Error checking rules options (inconsistent formula, unlock cells containing formulas, empty cell refs, number as text, etc.)
 - [ ] Trace Error (precedent arrows to error source)
-- [ ] Circular reference detection, status bar indicator, iteration settings
-- [ ] Evaluate Formula dialog (step in/out, restart, evaluate subexpressions)
-- [ ] Watch Window (add watches, value/formula/address live update, dockable)
+- [x] Circular reference detection, status bar indicator, iteration settings (slice 18: cycle detection with path in error check; status-bar indicator + iteration settings open in Calculation)
+- [x] Evaluate Formula dialog (step in/out, restart, evaluate subexpressions) (slice 18: subexpression steps with live values in sidebar)
+- [x] Watch Window (add watches, value/formula/address live update, dockable) (slice 18: workbook watches persisted, sidebar list with sheet/ref/formula/value; dockable window open)
 - [ ] Formula view column width auto-adjust behaviour
 - [ ] In-cell error indicator (green triangle) + smart tag options
-- [ ] Formula consistency / inconsistent formula in region detection
+- [x] Formula consistency / inconsistent formula in region detection (slice 18: relative-pattern majority per column in error check, plus number-as-text and empty-reference findings)
 
 ### Calculation
 

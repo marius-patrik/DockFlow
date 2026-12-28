@@ -12,7 +12,7 @@ Dockflow: desktop-style web app (Tauri for desktop build, never Electron).
 Owner: Patrik. Dev runs on Muse's VM; live client on Patrik's Mac at
 `http://127.0.0.1:5173` (reverse SSH tunnel) and tailnet-only
 `https://mac.taildbbf82.ts.net:8443` (Tailscale Serve). No public exposure,
-every commit pushed straight to GitHub (Patrik 2026-12-27).
+every commit pushed straight to GitHub, local branches always match remote — enforced by `.githooks/post-commit` + `bun run github:sync` exit-failure on mismatch (Patrik 2026-12-27/28).
 
 ## Stack
 
@@ -74,7 +74,8 @@ Binaries in `~/workspace/tools/`.
   context targets, omnibar contributions); polish is a requirement, not a
   phase; unify duplicated implementations; prefer the powerful general
   mechanism over one-off features.
-
+- **Design principle** (Patrik 2026-12-28):
+Form follows function.
 - **Dependency choices: discuss first.** Before adding features, propose
   dependencies with trade-offs and ask. Never pick libraries unilaterally.
   Inherent deps of an explicit "add all" install are OK; flag them.
@@ -187,7 +188,7 @@ glTF/VRML, symbol + footprint editors: wizards/checkers/pad arrays, SPICE simula
   Blender 3D parity likewise: `docs/parity/blender.md` (715 items),
   contract `docs/plans/blender-editor.md`; slices 1–28 live 2026-12-27:
   mesh operators (bevel/loop-cut/bisect/knife), modifier + constraint
-  stacks, curve/metaball/text/surface/lattice/empty/light/camera/speaker/volume/point-cloud objects, sculpt mode (30 brushes, stroke methods/jitter/lazy mouse, mask/face-sets/paint/hide/trim incl. lasso, filters, voxel remesh, dyntopo split/collapse, multires, radial/tile symmetry + lock), vertex/weight paint (blend modes, vertex groups, palettes), brush assets + texture-masked brushes + falloff/pressure curve editors + F modal sizing, UV unwrapping/editing (seam unfold, smart/projections/lightmap/follow-quads, island pack/edit, multiple maps, glTF TEXCOORD_0), materials (data-blocks/slots/face assignment, full Principled BSDF, library, preview, glTF KHR extensions), shader nodes (60+ catalogue, graph operators, deterministic evaluation driving Principled/viewport/glTF), image data-blocks + texture paint slots (generated/uploaded/packed images, channel layer stack, UV painting, glTF baseColorTexture), baking (14 types UV-space, BVH shadow/AO, selected-to-active/cage/UDIM, bake-all), shader node groups (typed interface, create-from-selection, nested flattening, JSON append/link), world + light shader nodes (world data-blocks/active world/mist, Background/Sky/volume, Light Path ray split, Emission/Light Falloff/IES node lights, viewport + bake environment), geometry nodes core (node-group data-blocks + geometryNodes modifier with exposed inputs, 56-node catalogue, point/face/instance fields, distribute/instance/realize, named attributes + spreadsheet + warnings), particles & hair core (per-object emitter/hair systems, seeded emission, Newtonian/keyed physics, children/kink, groom brushes, bake, convert curves/point-cloud)
+  stacks, curve/metaball/text/surface/lattice/empty/light/camera/speaker/volume/point-cloud objects, sculpt mode (30 brushes, stroke methods/jitter/lazy mouse, mask/face-sets/paint/hide/trim incl. lasso, filters, voxel remesh, dyntopo split/collapse, multires, radial/tile symmetry + lock), vertex/weight paint (blend modes, vertex groups, palettes), brush assets + texture-masked brushes + falloff/pressure curve editors + F modal sizing, UV unwrapping/editing (seam unfold, smart/projections/lightmap/follow-quads, island pack/edit, multiple maps, glTF TEXCOORD_0), materials (data-blocks/slots/face assignment, full Principled BSDF, library, preview, glTF KHR extensions), shader nodes (60+ catalogue, graph operators, deterministic evaluation driving Principled/viewport/glTF), image data-blocks + texture paint slots (generated/uploaded/packed images, channel layer stack, UV painting, glTF baseColorTexture), baking (14 types UV-space, BVH shadow/AO, selected-to-active/cage/UDIM, bake-all), shader node groups (typed interface, create-from-selection, nested flattening, JSON append/link), world + light shader nodes (world data-blocks/active world/mist, Background/Sky/volume, Light Path ray split, Emission/Light Falloff/IES node lights, viewport + bake environment), geometry nodes core (node-group data-blocks + geometryNodes modifier with exposed inputs, 56-node catalogue, point/face/instance fields, distribute/instance/realize, named attributes + spreadsheet + warnings), particles & hair core (per-object emitter/hair systems, seeded emission, Newtonian/keyed physics, children/kink, groom brushes, bake, convert curves/point-cloud), grease pencil core (slice 36 §14: layered keyframed strokes, draw/fill/erase/edit operators, materials, onion skinning, interpolation, convert curve/mesh, glTF ribbon fallback; sculpt/modifiers/FX/line-art/SVG-PDF slice 37)
   — all server-side (`src/lib/blender/`), viewport echo + glTF
   export applied, auto-MCP.
   Fusion 360 CAD parity likewise: `docs/parity/fusion360.md` (720 items),
@@ -418,7 +419,6 @@ reference/history load just-in-time). Update it same-change.
   `curl -s http://127.0.0.1:5173/api/health`.
 
 ## Autonomy & gates (research applied 2026-12-27; plan: `docs/plans/autonomy.md`)
-
 - Bottleneck is verification/integration: deterministic gates first, LLM review second, human only for irreversible risk.
 - Risk tiers (`bun scripts/risk-tier.ts` on your change): 0 docs-only
   auto-merge, 1 ordinary (agent review + skim), 2 schema/auth/deps/
@@ -432,8 +432,18 @@ reference/history load just-in-time). Update it same-change.
   merges/commits to `main`. Worktrees branch off `dev`, merge into
   `dev`. ALL merges via GitHub PRs; `dev`+`main` protected (PR-merge
   only, no direct/force push/deletion, admins incl.; `main` requires
-  green CI `Verify`; strict required checks: PR head contains current base tip (`Up to date with base` dev+main, auto-update/rebase workflows, `docs/plans/ci-up-to-date-branches.md`)). Every commit pushed at once
-  (`bun scripts/github-push.ts`); queue prepares PR.
+  green CI `Verify`; strict required checks: PR head contains current base tip (`Up to date with base` dev+main, CI auto-rebases conflict-free dev/main PRs + bot-pushes Biome formatting, `.agents/notes/plans/ci-up-to-date-branches.md`)). Every commit pushed at once
+  (`bun scripts/github-push.ts`). Branch hygiene is automatic
+  (Patrik 2026-12-28, never pile up again): `scripts/branch-hygiene.ts`
+  runs every 30 min (GitHub workflow remote half + VM systemd timer
+  local half, runner worktree pinned to `origin/dev`) — syncs
+  local<->remote, deletes merged/ancestor/duplicate branches +
+  clean worktrees, draft-PRs orphan tips, auto-merges ready PRs
+  into `dev` (`hold`/`no-auto-merge` label opts out). Ready signal
+  = PR ready-for-review; draft = WIP, never lands itself. WIP limit
+  24 tips+dirty enforced in `scripts/dispatch.ts` (integration tasks
+  exempt); one tip per stack — extending a stack deletes its ancestor
+  branch/worktree, hygiene enforces within 30 min.
 - Worktree-by-default (enforced): dispatch via
   `bun scripts/dispatch.ts <task>` (slot + worktree/branch off `dev` +
   `.slot.env`; no shared checkout). One agent = one slot/worktree/
@@ -474,6 +484,11 @@ reference/history load just-in-time). Update it same-change.
   Theme editor: structured control per var shape (shadow/font/enum/easing/
   filter/features/length-expression, raw escape) + where-used index
   (`scripts/theme-var-usage.ts`).
+- A profile painting a light palette in both modes must pin the
+  foreground vars too (`--card-foreground`, `--dock-foreground`, …),
+  or dark-mode defaults render near-white on beige (windows-xp, fixed
+  2026-12-28); every `--*` a profile sets is registered + has a CSS
+  default (theme-drift gate), incl. stock `--min-target-size: 24px`.
 
 ## Maintenance log
 
