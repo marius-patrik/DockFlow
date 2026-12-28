@@ -357,3 +357,34 @@ describe('UX phase 53 form-error adoption wave 11 wiring', () => {
   });
 });
 const read = async (path: string) => readSourceWithParts(path);
+
+describe('UX phase 54 form-error adoption wave 12 wiring', () => {
+  test('thread new label/milestone explain blank, Enter submits', () => {
+    const source = readSource('src/components/github/thread-meta/part-01.tsx');
+    expect(source).toContain('htmlFor="github-new-label-name"');
+    expect(source).toContain('htmlFor="github-new-milestone-title"');
+    expect(source).toContain('<FormErrorSummary errors={labelErrors} />');
+    expect(source).toContain('<FormErrorSummary errors={milestoneErrors} />');
+    expect(source).toContain("focusFormField('github-new-label-name')");
+    expect(source).toContain("focusFormField('github-new-milestone-title')");
+    expect(source).not.toContain('disabled={!newLabel.trim()');
+    expect(source).not.toContain('disabled={!newMilestone.trim()');
+  });
+  test('sheet custom theme name explains blank, Enter submits', () => {
+    const source = readSource('src/components/sheet/sheet-themes-section.tsx');
+    expect(source).toContain('htmlFor="sheet-custom-theme-name"');
+    expect(source).toContain('<FormErrorSummary errors={customErrors} />');
+    expect(source).toContain("focusFormField('sheet-custom-theme-name')");
+    expect(source).not.toContain('disabled={!customName.trim()}');
+  });
+  test('music artwork URL and genre rename explain blank fields', () => {
+    const source = readSource('src/components/music/music-metadata-view.tsx');
+    expect(source).toContain('htmlFor="music-artwork-url"');
+    expect(source).toContain('htmlFor="music-genre-from"');
+    expect(source).toContain('htmlFor="music-genre-to"');
+    expect(source).toContain('<FormErrorSummary errors={artworkErrors} />');
+    expect(source).toContain('<FormErrorSummary errors={genreErrors} />');
+    expect(source).not.toContain('disabled={!artworkUrl.trim()');
+    expect(source).not.toContain('disabled={!genreFrom.trim()');
+  });
+});
