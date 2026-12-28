@@ -1,24 +1,32 @@
-import { relations } from 'drizzle-orm';
-import { boolean, index, integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { relations, sql } from 'drizzle-orm';
+import { boolean, check, index, integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 
-export const user = pgTable('user', {
-  id: text('id').primaryKey(),
-  name: text('name').notNull(),
-  email: text('email').notNull().unique(),
-  emailVerified: boolean('email_verified').default(false).notNull(),
-  image: text('image'),
-  // Host access: permission to touch the machine (terminal, files,
-  // git, database writes, ACP, destructive MCP). Open registration
-  // starts every account without it; owner grants in Settings.
-  hostAccess: boolean('host_access').default(false).notNull(),
-  // Better Auth two-factor plugin (docs/plans/login-2fa.md).
-  twoFactorEnabled: boolean('two_factor_enabled').default(false).notNull(),
-  createdAt: timestamp('created_at').defaultNow().notNull(),
-  updatedAt: timestamp('updated_at')
-    .defaultNow()
-    .$onUpdate(() => /* @__PURE__ */ new Date())
-    .notNull(),
-});
+export const user = pgTable(
+  'user',
+  {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    email: text('email').notNull().unique(),
+    emailVerified: boolean('email_verified').default(false).notNull(),
+    image: text('image'),
+    // Host access: permission to touch the machine (terminal, files,
+    // git, database writes, ACP, destructive MCP). Open registration
+    // starts every account without it; owner grants in Settings.
+    hostAccess: boolean('host_access').default(false).notNull(),
+    // Account role (anyone programme): owner administers roles/host
+    // access, admin administers host access, member uses the app.
+    // Bootstrap fallback lives in src/server/account-role.ts.
+    role: text('role').default('member').notNull(),
+    // Better Auth two-factor plugin (docs/plans/login-2fa.md).
+    twoFactorEnabled: boolean('two_factor_enabled').default(false).notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at')
+      .defaultNow()
+      .$onUpdate(() => /* @__PURE__ */ new Date())
+      .notNull(),
+  },
+  (table) => [check('user_role_valid', sql`${table.role} in ('owner', 'admin', 'member')`)],
+);
 
 export const session = pgTable(
   'session',

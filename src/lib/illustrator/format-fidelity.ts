@@ -87,7 +87,7 @@ export const FORMAT_MATRIX: FormatEntry[] = [
     write: 'status-only',
     notes:
       'Version matrix: R12–R2018 all unsupported until a decoder is chosen; DXF is the interchange path today.',
-    gate: 'DWG decoder decision pending (Patrik).',
+    gate: 'DWG decoder decision: LibreDWG server-side (approved, backlog).',
   },
   {
     id: 'png',

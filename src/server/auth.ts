@@ -180,6 +180,12 @@ function createAuth() {
           defaultValue: false,
           input: false,
         },
+        role: {
+          type: 'string',
+          required: false,
+          defaultValue: 'member',
+          input: false,
+        },
       },
     },
     account: {

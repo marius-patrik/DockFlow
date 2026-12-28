@@ -4300,7 +4300,7 @@
     {
       "id": "chat",
       "title": "Chat",
-      "description": "AI chat, ACP agents and Percy. Model requests go through the server-side LiteLLM gateway; provider keys live in the server .env, never in the browser.",
+      "description": "AI chat, ACP agents and the assistant. Model requests go through the server-side LiteLLM gateway; provider keys live in the server .env, never in the browser.",
       "fields": [
         {
           "key": "chat.defaultModel",
@@ -4338,7 +4338,7 @@
         {
           "key": "chat.sendKey",
           "label": "Send key",
-          "description": "Enter sends and Shift+Enter adds a line, or Enter adds a line and only Cmd/Ctrl+Enter sends — safer for long prompts. Applies to Chat, agent and Percy composers; the send button always sends.",
+          "description": "Enter sends and Shift+Enter adds a line, or Enter adds a line and only Cmd/Ctrl+Enter sends — safer for long prompts. Applies to Chat, agent and assistant composers; the send button always sends.",
           "type": "select",
           "default": "enter",
           "options": [
