@@ -79,9 +79,8 @@ describe('customize layout', () => {
     expect(windows.hiddenRegions).toEqual(['titlebar', 'statusbar', 'sidebar']);
   });
 
-  test('default titlebar carries window controls + title like macOS/Windows', () => {
+  test('default titlebar carries the window title', () => {
     const config = defaultShellLayout();
-    expect(findShellElementInstance(config, 'window-controls')?.region).toBe('titlebar');
     expect(findShellElementInstance(config, 'window-title')?.region).toBe('titlebar');
   });
 

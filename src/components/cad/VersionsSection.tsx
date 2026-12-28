@@ -4,10 +4,12 @@ import { GitBranch, History, Star } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { ConflictChooser } from '@/components/panel-states/ConflictChooser';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { CadDesign } from '@/lib/cad-types';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
+import { resolveConflictChoice } from '@/lib/panel-states/resolve-conflict-choice';
 import { useTRPC } from '@/lib/trpc';
 
 interface OpenedDesign {
@@ -394,29 +396,31 @@ export function VersionsSection({
                   conflicts: mergePreview.data.conflicts.length,
                 })}
               </p>
-              <ul className="space-y-1">
+              <div className="space-y-1">
                 {mergePreview.data.conflicts.map((conflict) => (
-                  <li key={`${conflict.kind}-${conflict.id}`} className="flex items-center gap-1">
-                    <span className="min-w-0 flex-1">
-                      {conflict.kind} {conflict.id}: {conflict.detail}
-                    </span>
-                    {(['ours', 'theirs'] as const).map((choice) => (
-                      <Button
-                        key={choice}
-                        type="button"
-                        size="sm"
-                        variant="ghost"
-                        className={cn(resolutions[conflict.id] === choice && 'bg-muted')}
-                        onClick={() =>
-                          setResolutions((current) => ({ ...current, [conflict.id]: choice }))
-                        }
-                      >
-                        {t(`cadVersions.${choice}`)}
-                      </Button>
-                    ))}
-                  </li>
+                  <div
+                    key={`${conflict.kind}-${conflict.id}`}
+                    className={cn('rounded-md', resolutions[conflict.id] && 'bg-muted/60')}
+                  >
+                    <ConflictChooser
+                      title={`${conflict.kind} ${conflict.id}: ${conflict.detail}`}
+                      mineHeading={t('cadVersions.ours')}
+                      theirsHeading={t('cadVersions.theirs')}
+                      allowKeepBoth={false}
+                      onChoose={(choice) =>
+                        setResolutions((current) => ({
+                          ...current,
+                          [conflict.id]: resolveConflictChoice(
+                            'ours' as const,
+                            'theirs' as const,
+                            choice,
+                          ).current,
+                        }))
+                      }
+                    />
+                  </div>
                 ))}
-              </ul>
+              </div>
             </div>
           )}
         </div>

@@ -43,6 +43,10 @@
  *      never squash; hold/no-auto-merge opts out) — arming the
  *      whole pile under strict protection only churns, land-all
  *      batches drain the rest.
+ *      During the client-working freeze (.agents/freeze.json
+ *      active) only batch + fix/process/client PRs arm;
+ *      feature/held PRs are disarmed if re-armed
+ *      (scripts/client-freeze.ts).
  *
  * Ready signal = PR marked ready-for-review. That is the one
  * human/agent action left; everything else is automatic.
@@ -59,6 +63,7 @@ import {
   syncExclusions,
   wipDecision,
 } from './branch-hygiene-classify';
+import { loadClientFreeze } from './client-freeze';
 import { restPrToPr, withRateLimitBackoff } from './landing-automation';
 import { buildStackGraph, retargetPlan } from './pr-stack';
 
@@ -136,6 +141,7 @@ interface Pr {
   labels: { name: string }[];
   autoMergeRequest: unknown;
   mergeStateStatus?: string | undefined;
+  title?: string;
 }
 
 async function openPrs(): Promise<Pr[]> {
@@ -543,7 +549,13 @@ async function retargetOrphans(prs: Pr[]) {
 }
 
 async function enableAutoMerge(prs: Pr[]) {
-  const { arm, disarm } = planAutoMerge({ prs });
+  const freeze = loadClientFreeze(root);
+  if (freeze.active)
+    console.log(
+      `client-working freeze ACTIVE (.agents/freeze.json): arming only batch + fix/process/client PRs; ` +
+        `held ${freeze.heldPrNumbers.map((n) => `#${n}`).join(', ') || 'none'} disarmed if re-armed`,
+    );
+  const { arm, disarm } = planAutoMerge({ prs, freeze });
   console.log(
     `auto-merge: arm ${arm.length}${arm.length ? ` (${arm.map((n) => `#${n}`).join(', ')})` : ''}` +
       ` (batch PRs + oldest landable), disarm excess ${disarm.length}` +

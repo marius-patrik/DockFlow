@@ -269,6 +269,8 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   // box stays centred on the boundary, these govern paint + grab area.
   length('Shell', 'sash-line-width', 'Split sash line width', '2px', 1, 8, 1),
   length('Shell', 'sash-hit-extent', 'Split sash hit extent', '12px', 0, 32, 1),
+  length('Shell', 'window-resize-zone', 'Native window edge resize zone', '6px', 0, 32, 1),
+  length('Shell', 'window-snap-distance', 'Native window snap distance', '12px', 0, 64, 1),
   color('Shell', 'sash-color', 'Split sash colour', 'transparent', 'transparent'),
   color('Shell', 'sash-hover-color', 'Split sash hover colour', 'var(--primary)', 'var(--primary)'),
   // Registered by the customisation audit: profiles/CSS already consumed
@@ -586,7 +588,7 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     light: 'calc(var(--shell-spacing) * 1.5)',
   },
   length('Shell', 'statusbar-font-size', 'Status bar font size', '12px', 9, 18, 1),
-  length('Shell', 'omnibar-radius', 'Omnibar radius', '999px', 0, 999, 1),
+  length('Shell', 'omnibar-radius', 'Omnibar radius', 'var(--input-radius)', 0, 999, 1),
   // Concentric by construction (§G): pill radius minus the one-spacing
   // inset the badge/submit disc sits at inside the omnibar.
   length(

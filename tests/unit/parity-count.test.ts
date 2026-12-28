@@ -77,9 +77,9 @@ describe('profile identity gate', () => {
     expect(count("return { 'windows-xp': 1 }[activeProfileId];")).toBe(1);
   });
 
-  test('window-controls style enum is not profile identity', () => {
+  test('style enum is not profile identity', () => {
     expect(count("if (style !== 'macos' && style !== 'windows') return null;")).toBe(0);
-    expect(count("values['appearance.windowControls'] === 'macos'")).toBe(0);
+    expect(count("values['appearance.someStyle'] === 'macos'")).toBe(0);
     expect(count("const profile = profiles.find((p) => p.id === 'vscode');")).toBe(0);
   });
 });

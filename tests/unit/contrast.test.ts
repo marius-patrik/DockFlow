@@ -55,7 +55,6 @@ describe('contrastPairs', () => {
       '--muted-foreground',
       '--tab-inactive-foreground',
       '--ring',
-      '--window-control-close-glyph-foreground',
     ]);
     expect(pairs).toContainEqual({
       foreground: '--foreground',

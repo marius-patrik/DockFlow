@@ -110,6 +110,9 @@ export default {
     contextEmpty:
       'Open Keychain, Database, Diagram or Settings, then choose Help for this panel to see its explanation here.',
     whatsNewOpen: 'Open',
+    filterPlaceholder: 'Filter by keyword, surface or date',
+    filterEmpty: 'Nothing matches that filter. Try fewer words.',
+    clearFilter: 'Clear filter',
     tutorialTitle: 'Panel tutorials',
     tutorialHint:
       'Open the panel, try each step there, then tick it off. Progress is saved on this device.',

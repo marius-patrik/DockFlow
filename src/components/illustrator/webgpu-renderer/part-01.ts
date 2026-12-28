@@ -12,6 +12,12 @@ import {
 } from '@/lib/illustrator/model';
 import { dashRuns } from '@/lib/illustrator/stroke-system';
 
+/** Index read with fallback: loop bounds guarantee presence, so this
+ * file is clean under noUncheckedIndexedAccess. */
+const at = <T>(values: readonly T[], index: number, fallback: T): T => values[index] ?? fallback;
+const vecAt = (values: readonly Vec[], index: number): Vec => at(values, index, { x: 0, y: 0 });
+const numAt = (values: readonly number[], index: number): number => at(values, index, 0);
+
 export interface Vertex {
   x: number;
   y: number;
@@ -31,10 +37,8 @@ export interface VertexBatch {
 export function signedArea(pts: Vec[]): number {
   let area = 0;
   for (let i = 0; i < pts.length; i++) {
-    const a = pts[i];
-    const b = pts[(i + 1) % pts.length];
-    if (a === undefined || b === undefined) continue;
-    area += a.x * b.y - b.x * a.y;
+    const a = vecAt(pts, i);
+    const b = vecAt(pts, (i + 1) % pts.length);    area += a.x * b.y - b.x * a.y;
   }
   return area / 2;
 }
@@ -48,11 +52,9 @@ export function earClip(input: Vec[]): Vec[] {
   while (pts.length > 3 && guard-- > 0) {
     let clipped = false;
     for (let i = 0; i < pts.length; i++) {
-      const a = pts[(i + pts.length - 1) % pts.length];
-      const b = pts[i];
-      const c = pts[(i + 1) % pts.length];
-      if (a === undefined || b === undefined || c === undefined) continue;
-      if (cross(a, b, c) <= 0) continue;
+      const a = vecAt(pts, (i + pts.length - 1) % pts.length);
+      const b = vecAt(pts, i);
+      const c = vecAt(pts, (i + 1) % pts.length);      if (cross(a, b, c) <= 0) continue;
       if (pts.some((p) => p !== a && p !== b && p !== c && inside(p, a, b, c))) continue;
       triangles.push(a, b, c);
       pts.splice(i, 1);
@@ -68,10 +70,8 @@ export const midpoint = (a: Vec, b: Vec): Vec => ({ x: (a.x + b.x) / 2, y: (a.y 
 export function pointInRing(p: Vec, ring: Vec[]): boolean {
   let inside = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const a = ring[i];
-    const b = ring[j];
-    if (a === undefined || b === undefined) continue;
-    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) {
+    const a = vecAt(ring, i);
+    const b = vecAt(ring, j);    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) {
       inside = !inside;
     }
   }
@@ -93,67 +93,50 @@ export function segmentsCross(a: Vec, b: Vec, c: Vec, d: Vec): boolean {
 export function triangulateRings(rings: Vec[][], fillRule: 'nonzero' | 'evenodd'): Vec[] {
   const valid = rings.filter((r) => r.length >= 3);
   if (valid.length <= 1) return valid.flatMap((r) => earClip(r));
-  const depth = valid.map((ring, i) => {
-    const ringFirst = ring[0];
-    return ringFirst
-      ? valid.filter((other, j) => j !== i && pointInRing(ringFirst, other)).length
-      : 0;
-  });
+  const depth = valid.map(
+    (ring, i) => valid.filter((other, j) => j !== i && pointInRing(vecAt(ring, 0), other)).length,
+  );
   const isHole = valid.map((ring, i) => {
-    if (depth[i] === 0) return false;
-    if (fillRule === 'evenodd') return (depth[i] ?? 0) % 2 === 1;
-    // Nonzero: hole when its winding opposes the innermost containing ring.
+    if (numAt(depth, i) === 0) return false;
+    if (fillRule === 'evenodd') return numAt(depth, i) % 2 === 1;    // Nonzero: hole when its winding opposes the innermost containing ring.
     const ringFirst = ring[0];
     if (!ringFirst) return false;
     let parent = -1;
     valid.forEach((other, j) => {
       if (
         j !== i &&
-        pointInRing(ringFirst, other) &&
-        (parent < 0 || (depth[j] ?? 0) > (depth[parent] ?? 0))
-      ) {
+        pointInRing(vecAt(ring, 0), other) &&
+        (parent < 0 || numAt(depth, j) > numAt(depth, parent))      ) {
         parent = j;
       }
     });
-    const parentRing = valid[parent];
     return (
-      parentRing !== undefined && Math.sign(signedArea(ring)) !== Math.sign(signedArea(parentRing))
-    );
+      parent >= 0 && Math.sign(signedArea(ring)) !== Math.sign(signedArea(at(valid, parent, [])))    );
   });
   const triangles: Vec[] = [];
   valid.forEach((ring, i) => {
-    if (isHole[i]) return;
+    if (at(isHole, i, false)) return;
     // Direct holes: contained by this ring, one depth deeper, no other
     // filled ring between.
-    const holes = valid.filter((other, j) => {
-      const otherFirst = other[0];
-      return (
-        isHole[j] &&
-        depth[j] === (depth[i] ?? 0) + 1 &&
-        otherFirst !== undefined &&
-        pointInRing(otherFirst, ring)
-      );
-    });
+    const holes = valid.filter(
+      (other, j) =>
+        at(isHole, j, false) &&
+        numAt(depth, j) === numAt(depth, i) + 1 &&
+        pointInRing(vecAt(other, 0), ring),
+    );
     let merged = signedArea(ring) < 0 ? [...ring].reverse() : [...ring];
     for (const hole of holes) {
       const oriented = signedArea(hole) > 0 ? [...hole].reverse() : [...hole];
-      const start = oriented.reduce(
-        (best, p, k) => (p.x > (oriented[best]?.x ?? Number.NEGATIVE_INFINITY) ? k : best),
-        0,
-      );
-      const holePt = oriented[start];
-      if (holePt === undefined) continue;
-      // Nearest visible merged vertex (bridge must not cross any edge).
+      const start = oriented.reduce((best, p, k) => (p.x > vecAt(oriented, best).x ? k : best), 0);
+      const holePt = vecAt(oriented, start);      // Nearest visible merged vertex (bridge must not cross any edge).
       let bridge = -1;
       let bridgeDist = Infinity;
       merged.forEach((p, k) => {
         const d = Math.hypot(p.x - holePt.x, p.y - holePt.y);
         if (d >= bridgeDist) return;
-        const crosses = merged.some((q, m) => {
-          const nextMerged = merged[(m + 1) % merged.length];
-          return nextMerged !== undefined && segmentsCross(holePt, p, q, nextMerged);
-        });
-        if (!crosses) {
+        const crosses = merged.some((q, m) =>
+          segmentsCross(holePt, p, q, vecAt(merged, (m + 1) % merged.length)),
+        );        if (!crosses) {
           bridge = k;
           bridgeDist = d;
         }
@@ -163,9 +146,8 @@ export function triangulateRings(rings: Vec[][], fillRule: 'nonzero' | 'evenodd'
       merged = [
         ...merged.slice(0, bridge + 1),
         ...rotated,
-        rotated[0] ?? holePt,
-        merged[bridge] ?? holePt,
-        ...merged.slice(bridge + 1),
+        vecAt(rotated, 0),
+        vecAt(merged, bridge),        ...merged.slice(bridge + 1),
       ];
     }
     triangles.push(...earClip(merged));
@@ -178,9 +160,9 @@ export function subdivide(triangles: Vec[], maxEdge: number): Vec[] {
     const next: Vec[] = [];
     let split = false;
     for (let i = 0; i < current.length; i += 3) {
-      const [a, b, c] = [current[i], current[i + 1], current[i + 2]];
-      if (a === undefined || b === undefined || c === undefined) continue;
-      const longest = Math.max(
+      const a = vecAt(current, i);
+      const b = vecAt(current, i + 1);
+      const c = vecAt(current, i + 2);      const longest = Math.max(
         Math.hypot(a.x - b.x, a.y - b.y),
         Math.hypot(b.x - c.x, b.y - c.y),
         Math.hypot(c.x - a.x, c.y - a.y),
@@ -208,26 +190,21 @@ export function dashPolyline(pts: Vec[], closed: boolean, dash: number[], offset
   const total = pattern.reduce((sum, v) => sum + Math.max(v, 0), 0);
   if (total <= 0) return [pts];
   let patternIndex = 0;
-  let remaining = pattern[0] ?? 0;
-  let skip = ((offset % total) + total) % total;
+  let remaining = numAt(pattern, 0);  let skip = ((offset % total) + total) % total;
   while (skip > 0) {
     const step = Math.min(skip, remaining);
     remaining -= step;
     skip -= step;
     if (remaining <= 0) {
       patternIndex = (patternIndex + 1) % pattern.length;
-      remaining = pattern[patternIndex] ?? 0;
-    }
+      remaining = numAt(pattern, patternIndex);    }
   }
   const segments = closed ? pts.length : pts.length - 1;
   const runs: Vec[][] = [];
-  const firstPt = pts[0];
-  let run: Vec[] | null = patternIndex % 2 === 0 && firstPt ? [{ ...firstPt }] : null;
+  let run: Vec[] | null = patternIndex % 2 === 0 ? [{ ...vecAt(pts, 0) }] : null;
   for (let i = 0; i < segments; i++) {
-    let a: Vec | undefined = pts[i];
-    const b = pts[(i + 1) % pts.length];
-    if (a === undefined || b === undefined) continue;
-    let length = Math.hypot(b.x - a.x, b.y - a.y);
+    let a = vecAt(pts, i);
+    const b = vecAt(pts, (i + 1) % pts.length);    let length = Math.hypot(b.x - a.x, b.y - a.y);
     while (length > 0) {
       const step = Math.min(length, remaining);
       const t = step / length;
@@ -239,8 +216,7 @@ export function dashPolyline(pts: Vec[], closed: boolean, dash: number[], offset
       if (remaining <= 0) {
         if (run && run.length > 1) runs.push(run);
         patternIndex = (patternIndex + 1) % pattern.length;
-        remaining = pattern[patternIndex] ?? 0;
-        run = patternIndex % 2 === 0 ? [{ ...a }] : null;
+        remaining = numAt(pattern, patternIndex);        run = patternIndex % 2 === 0 ? [{ ...a }] : null;
       }
     }
   }
@@ -277,10 +253,8 @@ export function strokePolygons(pts: Vec[], closed: boolean, style: StrokeStyle):
   for (const run of runs) {
     const count = effectiveClosed ? run.length : run.length - 1;
     for (let i = 0; i < count; i++) {
-      const a = run[i];
-      const b = run[(i + 1) % run.length];
-      if (a === undefined || b === undefined) continue;
-      const dir = unit(b.x - a.x, b.y - a.y);
+      const a = vecAt(run, i);
+      const b = vecAt(run, (i + 1) % run.length);      const dir = unit(b.x - a.x, b.y - a.y);
       const normal = { x: -dir.y, y: dir.x };
       polygons.push([
         { x: a.x + normal.x * band[0], y: a.y + normal.y * band[0] },
@@ -293,11 +267,9 @@ export function strokePolygons(pts: Vec[], closed: boolean, style: StrokeStyle):
     const joinCount = effectiveClosed ? run.length : run.length - 2;
     for (let j = 0; j < joinCount; j++) {
       const i = effectiveClosed ? j : j + 1;
-      const prev = run[(i + run.length - 1) % run.length];
-      const vertex = run[i];
-      const next = run[(i + 1) % run.length];
-      if (prev === undefined || vertex === undefined || next === undefined) continue;
-      const d1 = unit(vertex.x - prev.x, vertex.y - prev.y);
+      const prev = vecAt(run, (i + run.length - 1) % run.length);
+      const vertex = vecAt(run, i);
+      const next = vecAt(run, (i + 1) % run.length);      const d1 = unit(vertex.x - prev.x, vertex.y - prev.y);
       const d2 = unit(next.x - vertex.x, next.y - vertex.y);
       const n1 = { x: -d1.y, y: d1.x };
       const n2 = { x: -d2.y, y: d2.x };
@@ -349,9 +321,14 @@ export function strokePolygons(pts: Vec[], closed: boolean, style: StrokeStyle):
     const runBeforeLast = run[run.length - 2];
     if (!effectiveClosed && runFirst && runSecond && runLast && runBeforeLast) {
       const ends: [Vec, Vec][] = [
-        [runFirst, unit(runFirst.x - runSecond.x, runFirst.y - runSecond.y)],
-        [runLast, unit(runLast.x - runBeforeLast.x, runLast.y - runBeforeLast.y)],
-      ];
+        [vecAt(run, 0), unit(vecAt(run, 0).x - vecAt(run, 1).x, vecAt(run, 0).y - vecAt(run, 1).y)],
+        [
+          vecAt(run, run.length - 1),
+          unit(
+            vecAt(run, run.length - 1).x - vecAt(run, run.length - 2).x,
+            vecAt(run, run.length - 1).y - vecAt(run, run.length - 2).y,
+          ),
+        ],      ];
       for (const [end, outward] of ends) {
         const normal = { x: -outward.y, y: outward.x };
         if (style.cap === 'projecting') {
@@ -389,9 +366,19 @@ export function strokePolygons(pts: Vec[], closed: boolean, style: StrokeStyle):
   if (!closed && ptsFirst && ptsSecond && ptsLast && ptsBeforeLast) {
     const size = weight * 4 * Math.max(style.arrowScale, 0.1);
     const heads: [Vec, Vec, StrokeStyle['arrowStart']][] = [
-      [ptsFirst, unit(ptsFirst.x - ptsSecond.x, ptsFirst.y - ptsSecond.y), style.arrowStart],
-      [ptsLast, unit(ptsLast.x - ptsBeforeLast.x, ptsLast.y - ptsBeforeLast.y), style.arrowEnd],
-    ];
+      [
+        vecAt(pts, 0),
+        unit(vecAt(pts, 0).x - vecAt(pts, 1).x, vecAt(pts, 0).y - vecAt(pts, 1).y),
+        style.arrowStart,
+      ],
+      [
+        vecAt(pts, pts.length - 1),
+        unit(
+          vecAt(pts, pts.length - 1).x - vecAt(pts, pts.length - 2).x,
+          vecAt(pts, pts.length - 1).y - vecAt(pts, pts.length - 2).y,
+        ),
+        style.arrowEnd,
+      ],    ];
     for (const [tip, outward, kind] of heads) {
       if (kind === 'none') continue;
       const normal = { x: -outward.y, y: outward.x };
@@ -542,17 +529,16 @@ export function buildVertexBatches(doc: VectorDocument, selectedId: string | nul
                 let best = { d: Number.POSITIVE_INFINITY, u: 0, side: 0 };
                 let travelled = 0;
                 const total =
-                  pts.reduce((sum, q, i) => {
-                    const prevPt = pts[i - 1];
-                    return i === 0 || !prevPt
-                      ? sum
-                      : sum + Math.hypot(q.x - prevPt.x, q.y - prevPt.y);
-                  }, 0) || 1;
+                  pts.reduce(
+                    (sum, q, i) =>
+                      i === 0
+                        ? sum
+                        : sum + Math.hypot(q.x - vecAt(pts, i - 1).x, q.y - vecAt(pts, i - 1).y),
+                    0,
+                  ) || 1;
                 for (let i = 0; i < pts.length - 1; i++) {
-                  const a = pts[i];
-                  const b = pts[i + 1];
-                  if (a === undefined || b === undefined) continue;
-                  const dx = b.x - a.x;
+                  const a = vecAt(pts, i);
+                  const b = vecAt(pts, i + 1);                  const dx = b.x - a.x;
                   const dy = b.y - a.y;
                   const len = Math.hypot(dx, dy) || 1e-9;
                   const t = Math.min(

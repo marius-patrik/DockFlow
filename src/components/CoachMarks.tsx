@@ -154,7 +154,7 @@ export function CoachMarks() {
         role="note"
         aria-label={t(mark.titleKey)}
         data-coach-mark={mark.id}
-        className={`fixed z-40 rounded-xl border border-border bg-popover p-4 text-popover-foreground shadow-(--popover-shadow) ${
+        className={`fixed z-40 rounded-(--popover-radius) border border-border bg-popover p-4 text-popover-foreground shadow-(--popover-shadow) ${
           reducedMotion ? '' : 'transition-opacity duration-(--motion-duration-base)'
         }`}
         style={{ left: placement.left, top: placement.top, width: CARD_WIDTH }}

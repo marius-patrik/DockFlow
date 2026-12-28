@@ -680,9 +680,9 @@ export function ShellEditPanel() {
             type="button"
             role="tab"
             aria-selected={activeTab === entry.id}
-            className={`rounded-full px-2.5 py-1 text-xs font-medium ${
+            className={`rounded-(--segmented-trigger-radius) px-2.5 py-1 text-xs font-medium ${
               activeTab === entry.id
-                ? 'bg-primary text-primary-foreground'
+                ? ''
                 : 'text-muted-foreground hover:bg-muted hover:text-foreground'
             }`}
             onClick={() => {

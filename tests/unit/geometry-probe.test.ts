@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { measureGeometry } from '../../src/lib/geometry-probe/measure-geometry';
 import type { ProbeInput, ProbeRect } from '../../src/lib/geometry-probe/probe-types';
+import { resolveTokenPx } from '../../src/lib/geometry-probe/resolve-token-px';
 import {
   formatProbeValue,
   summariseMeasurements,
@@ -116,6 +117,42 @@ describe('geometry probe engine', () => {
     expect(floated?.status).toBe('fail');
   });
 
+  test('rail pitch uses the surface gap token, not shell spacing', () => {
+    const input = stockInput();
+    // macOS-style dock: 48px buttons, --dock-gap 6px, shell spacing 4.
+    input.pinned = {
+      kind: 'dock-floating',
+      rect: rect('dock', 400, 740, 800, 796),
+      buttons: [rect('one', 408, 748, 456, 796), rect('two', 462, 748, 510, 796)],
+      gap: 6,
+    };
+    const pitch = measureGeometry(input).find((m) => m.kind === 'rail-pitch');
+    expect(pitch?.value).toBe(54);
+    expect(pitch?.expected).toBe(54);
+    expect(pitch?.status).toBe('pass');
+  });
+
+  test('labelled taskbar pitch uses mean button width; separator is info, tight fails', () => {
+    const input = stockInput();
+    input.pinned = {
+      kind: 'activity-bar-horizontal',
+      rect: rect('taskbar', 0, 766, 1200, 800),
+      buttons: [
+        rect('wide', 4, 768, 84, 798), // 80 wide
+        rect('narrow', 87, 768, 147, 798), // 60 wide, 3px gap: pitch 73 = 70 + 3
+        rect('after-separator', 160, 768, 220, 798), // separator between: pitch 73
+        rect('tight', 221, 768, 281, 798), // 1px gap: pitch 61 < 63
+      ],
+      gap: 3,
+    };
+    const pitches = measureGeometry(input).filter((m) => m.kind === 'rail-pitch');
+    expect(pitches.map((m) => [m.value, m.expected, m.status])).toEqual([
+      [73, 73, 'pass'],
+      [73, 63, 'info'],
+      [61, 63, 'fail'],
+    ]);
+  });
+
   test('summary orders fails before warns by error size; values format cleanly', () => {
     const input = stockInput();
     input.regions[0]!.elements = [rect('a', 6, 4, 104, 31), rect('b', 105, 4, 205, 31)];
@@ -125,6 +162,36 @@ describe('geometry probe engine', () => {
     expect(formatProbeValue(4.5)).toBe('4.5px');
     expect(formatProbeValue(-0.04)).toBe('0px');
     expect(formatProbeValue(-2)).toBe('-2px');
+  });
+
+  test('derived tokens resolve through layout; 0 is a real value', () => {
+    const declared: Record<string, string> = {
+      '--main-gap': 'round(calc(0px * 1), 2px)',
+      '--shell-spacing': 'max(var(--main-gap), 4px)',
+    };
+    const widths: Record<string, number> = { '--main-gap': 0, '--shell-spacing': 4 };
+    const doc = {
+      documentElement: {},
+      defaultView: {
+        getComputedStyle: () => ({
+          getPropertyValue: (name: string) => declared[name] ?? '',
+        }),
+      },
+      createElement: () => {
+        const el = {
+          style: { cssText: '' },
+          getBoundingClientRect: () => ({
+            width: widths[el.style.cssText.match(/var\((--[\w-]+)\)/)?.[1] ?? ''] ?? 0,
+          }),
+          remove: () => undefined,
+        };
+        return el;
+      },
+      body: { appendChild: () => undefined },
+    } as unknown as Document;
+    expect(resolveTokenPx('--main-gap', 4, doc)).toBe(0);
+    expect(resolveTokenPx('--shell-spacing', 99, doc)).toBe(4);
+    expect(resolveTokenPx('--undeclared', 7, doc)).toBe(7);
   });
 
   test('empty regions and zero-size elements are skipped', () => {

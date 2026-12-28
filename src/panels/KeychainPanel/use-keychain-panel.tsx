@@ -27,6 +27,7 @@ import {
   type VaultItemRecord,
 } from '@/lib/keychain-types';
 import { type ImportedItem, useKeychainSearch, useVaultStore } from '@/lib/keychain-vault';
+import { celebrateMilestone } from '@/lib/panel-states/celebrate-milestone';
 import { getSettingsValues, useSetting } from '@/lib/settings';
 import { useTRPCClient } from '@/lib/trpc';
 
@@ -173,6 +174,11 @@ export function useKeychainPanel() {
       store.setRecords([]);
       finishUnlock(created.vaultKey);
       setRecoveryKeyToSave(created.recoveryKeyDisplay);
+      celebrateMilestone({
+        id: 'vault-created',
+        title: t('panelStates.vaultCreatedTitle'),
+        description: t('panelStates.vaultCreatedBody'),
+      });
     } catch (error) {
       setLockError(error instanceof Error ? error.message : 'Could not create vault');
     } finally {

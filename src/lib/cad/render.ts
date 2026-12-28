@@ -187,6 +187,10 @@ export function focalLengthToFovDeg(focalLengthMm: number): number {
 }
 
 type Vec3 = [number, number, number];
+
+/** Numeric index read: out-of-range reads as 0, so this renderer is
+ * clean under noUncheckedIndexedAccess. */
+const num = (values: ArrayLike<number>, index: number): number => values[index] ?? 0;
 const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a: Vec3, b: Vec3): Vec3 => [
@@ -275,9 +279,8 @@ export async function renderCadScene(
   const max: Vec3 = [-Infinity, -Infinity, -Infinity];
   for (let i = 0; i + 2 < positions.length; i += 3)
     for (let axis = 0; axis < 3; axis++) {
-      min[axis] = Math.min(min[axis] ?? 0, positions[i + axis] ?? 0);
-      max[axis] = Math.max(max[axis] ?? 0, positions[i + axis] ?? 0);
-    }
+      min[axis] = Math.min(num(min, axis), num(positions, i + axis));
+      max[axis] = Math.max(num(max, axis), num(positions, i + axis));    }
   if (!Number.isFinite(min[0])) {
     min[0] = min[1] = min[2] = -25;
     max[0] = max[1] = max[2] = 25;
@@ -378,25 +381,25 @@ export async function renderCadScene(
       environment.skyHorizon[2] * envReflect,
     ];
     const metalTint = appearance.metalness;
-    return [0, 1, 2].map((channel) => {
-      const lit =
-        (base[channel] ?? 0) *
-          (environment.ambient * (0.55 + 0.45 * Math.max(0, normal[2])) +
-            diffuse *
-              environment.keyIntensity *
-              (environment.keyColor[channel] ?? 0) *
-              (1 - metalTint * 0.55)) +
-        specular * (environment.keyColor[channel] ?? 0) * (1 - metalTint) +
-        specular * (base[channel] ?? 0) * metalTint * 2 +
-        (sky[channel] ?? 0) * (metalTint > 0.5 ? (base[channel] ?? 0) * 1.6 : 1);
-      return lit;
-    }) as Vec3;
-  };
+    const channel = (index: number) =>
+      num(base, index) *
+        (environment.ambient * (0.55 + 0.45 * Math.max(0, normal[2])) +
+          diffuse *
+            environment.keyIntensity *
+            num(environment.keyColor, index) *
+            (1 - metalTint * 0.55)) +
+      specular * num(environment.keyColor, index) * (1 - metalTint) +
+      specular * num(base, index) * metalTint * 2 +
+      num(sky, index) * (metalTint > 0.5 ? num(base, index) * 1.6 : 1);
+    return [channel(0), channel(1), channel(2)];  };
 
   type ScreenPoint = { x: number; y: number; depth: number };
   interface ScreenTri {
-    points: [ScreenPoint, ScreenPoint, ScreenPoint];
-    colour: Vec3;
+    points: [
+      { x: number; y: number; depth: number },
+      { x: number; y: number; depth: number },
+      { x: number; y: number; depth: number },
+    ];    colour: Vec3;
     alpha: number;
     uv?: Array<[number | undefined, number]> | undefined;
     texture?: CadRenderTexture | undefined;
@@ -424,8 +427,7 @@ export async function renderCadScene(
     const facing =
       dot(normal, viewDir) >= 0 ? normal : ([-normal[0], -normal[1], -normal[2]] as Vec3);
     triangles.push({
-      points: projected as [ScreenPoint, ScreenPoint, ScreenPoint],
-      colour: shade(appearance, facing, viewDir),
+      points: projected as ScreenTri['points'],      colour: shade(appearance, facing, viewDir),
       alpha: (appearance.opacity ?? 1) * alphaScale * opacityScale,
       uv,
       texture,
@@ -443,10 +445,9 @@ export async function renderCadScene(
   const meshTriangles: Array<[Vec3, Vec3, Vec3]> = [];
   for (let i = 0; i + 2 < indices.length; i += 3) {
     meshTriangles.push([
-      vertex(indices[i] ?? 0),
-      vertex(indices[i + 1] ?? 0),
-      vertex(indices[i + 2] ?? 0),
-    ]);
+      vertex(num(indices, i)),
+      vertex(num(indices, i + 1)),
+      vertex(num(indices, i + 2)),    ]);
   }
   if (scene.ground.enabled && scene.ground.reflections) {
     for (const tri of meshTriangles) {
@@ -557,19 +558,9 @@ export async function renderCadScene(
         return project([point[0] - keyDir[0] * t, point[1] - keyDir[1] * t, groundZ]);
       });
       if (projected.some((point) => !point)) continue;
-      rasterize(
-        projected as [
-          { x: number; y: number; depth: number },
-          { x: number; y: number; depth: number },
-          { x: number; y: number; depth: number },
-        ],
-        width,
-        height,
-        (x, y) => {
-          shadow[y * width + x] = Math.max(shadow[y * width + x] ?? 0, 0.42);
-        },
-      );
-    }
+      rasterize(projected as ScreenTri['points'], width, height, (x, y) => {
+        shadow[y * width + x] = Math.max(num(shadow, y * width + x), 0.42);
+      });    }
   }
 
   // Rasterize with depth test; alpha blends over background/reflection.
@@ -582,16 +573,15 @@ export async function renderCadScene(
   );
   const total = Math.max(1, triangles.length);
   for (let index = 0; index < triangles.length; index++) {
-    const tri = triangles[index]!;
-    rasterize(tri.points, width, height, (x, y, bary) => {
+    const tri = triangles[index];
+    if (!tri) continue;    rasterize(tri.points, width, height, (x, y, bary) => {
       const depth =
         tri.points[0].depth * bary[0] +
         tri.points[1].depth * bary[1] +
         tri.points[2].depth * bary[2];
       const pixel = y * width + x;
-      if (depth > (depthBuffer[pixel] ?? 0) + 1e-6 && tri.alpha >= 0.999) return;
-      if (tri.alpha >= 0.999) depthBuffer[pixel] = Math.min(depthBuffer[pixel] ?? 0, depth);
-      let colour = tri.colour;
+      if (depth > num(depthBuffer, pixel) + 1e-6 && tri.alpha >= 0.999) return;
+      if (tri.alpha >= 0.999) depthBuffer[pixel] = Math.min(num(depthBuffer, pixel), depth);      let colour = tri.colour;
       if (tri.texture && tri.uv) {
         const [uv0, uv1, uv2] = tri.uv;
         const u =
@@ -628,15 +618,14 @@ export async function renderCadScene(
   // Apply ground shadow where no model pixel covers it.
   for (let pixel = 0; pixel < width * height; pixel++) {
     if (
-      (shadow[pixel] ?? 0) > 0 &&
-      depthBuffer[pixel] === Infinity &&
-      (rgba[pixel * 4 + 3] ?? 0) > 0
+      num(shadow, pixel) > 0 &&
+      num(depthBuffer, pixel) === Infinity &&
+      num(rgba, pixel * 4 + 3) > 0
     ) {
-      const factor = 1 - (shadow[pixel] ?? 0);
-      rgba[pixel * 4] = (rgba[pixel * 4] ?? 0) * factor;
-      rgba[pixel * 4 + 1] = (rgba[pixel * 4 + 1] ?? 0) * factor;
-      rgba[pixel * 4 + 2] = (rgba[pixel * 4 + 2] ?? 0) * factor;
-    }
+      const factor = 1 - num(shadow, pixel);
+      rgba[pixel * 4] = num(rgba, pixel * 4) * factor;
+      rgba[pixel * 4 + 1] = num(rgba, pixel * 4 + 1) * factor;
+      rgba[pixel * 4 + 2] = num(rgba, pixel * 4 + 2) * factor;    }
   }
 
   // Trail lines (animation): bright segments over the render.
@@ -683,11 +672,10 @@ export async function renderCadScene(
       for (let sy = 0; sy < samples; sy++)
         for (let sx = 0; sx < samples; sx++) {
           const offset = ((y * samples + sy) * width + x * samples + sx) * 4;
-          r += rgba[offset] ?? 0;
-          g += rgba[offset + 1] ?? 0;
-          b += rgba[offset + 2] ?? 0;
-          a += rgba[offset + 3] ?? 0;
-        }
+          r += num(rgba, offset);
+          g += num(rgba, offset + 1);
+          b += num(rgba, offset + 2);
+          a += num(rgba, offset + 3);        }
       const count = samples * samples;
       const offset = (y * outWidth + x) * 4;
       const tone = (value: number) => {
@@ -727,12 +715,11 @@ function blendPixel(
     rgba[offset + 3] = 1;
     return;
   }
-  if (depth > (depthBuffer[pixel] ?? 0) + 1e-6) return;
-  rgba[offset] = colour[0] * clamped + (rgba[offset] ?? 0) * (1 - clamped);
-  rgba[offset + 1] = colour[1] * clamped + (rgba[offset + 1] ?? 0) * (1 - clamped);
-  rgba[offset + 2] = colour[2] * clamped + (rgba[offset + 2] ?? 0) * (1 - clamped);
-  rgba[offset + 3] = Math.min(1, (rgba[offset + 3] ?? 0) + clamped);
-}
+  if (depth > num(depthBuffer, pixel) + 1e-6) return;
+  rgba[offset] = colour[0] * clamped + num(rgba, offset) * (1 - clamped);
+  rgba[offset + 1] = colour[1] * clamped + num(rgba, offset + 1) * (1 - clamped);
+  rgba[offset + 2] = colour[2] * clamped + num(rgba, offset + 2) * (1 - clamped);
+  rgba[offset + 3] = Math.min(1, num(rgba, offset + 3) + clamped);}
 
 function rasterize(
   points: [
@@ -774,8 +761,7 @@ function applyDepthOfField(
   for (let y = 0; y < height; y++)
     for (let x = 0; x < width; x++) {
       const pixel = y * width + x;
-      const depth = depthBuffer[pixel] ?? 0;
-      if (!Number.isFinite(depth)) continue;
+      const depth = depthBuffer[pixel] ?? Infinity;      if (!Number.isFinite(depth)) continue;
       const coc = Math.min(1, Math.abs(depth - focusDepth) / Math.max(1, focusDepth)) * strength;
       if (coc < 0.04) continue;
       const blurRadius = Math.max(1, Math.round(coc * 6));
@@ -788,17 +774,15 @@ function applyDepthOfField(
           const sx = Math.min(width - 1, Math.max(0, x + dx));
           const sy = Math.min(height - 1, Math.max(0, y + dy));
           const offset = (sy * width + sx) * 4;
-          r += source[offset] ?? 0;
-          g += source[offset + 1] ?? 0;
-          b += source[offset + 2] ?? 0;
-          count++;
+          r += num(source, offset);
+          g += num(source, offset + 1);
+          b += num(source, offset + 2);          count++;
         }
       const offset = pixel * 4;
       const mix = Math.min(0.85, coc);
-      rgba[offset] = (source[offset] ?? 0) * (1 - mix) + (r / count) * mix;
-      rgba[offset + 1] = (source[offset + 1] ?? 0) * (1 - mix) + (g / count) * mix;
-      rgba[offset + 2] = (source[offset + 2] ?? 0) * (1 - mix) + (b / count) * mix;
-    }
+      rgba[offset] = num(source, offset) * (1 - mix) + (r / count) * mix;
+      rgba[offset + 1] = num(source, offset + 1) * (1 - mix) + (g / count) * mix;
+      rgba[offset + 2] = num(source, offset + 2) * (1 - mix) + (b / count) * mix;    }
 }
 
 /** Turntable camera azimuths for a frame count (full 360° loop). */

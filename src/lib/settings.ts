@@ -512,12 +512,6 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   // omitted these keys must not leave schema defaults in currentValues).
   currentValues['appearance.tabStyle'] = tabStyle;
   currentValues['appearance.highlightStyle'] = highlightStyle;
-  document.documentElement.dataset.windowControls =
-    values['appearance.windowControls'] === 'macos' ||
-    values['appearance.windowControls'] === 'windows' ||
-    values['appearance.windowControls'] === 'custom'
-      ? (values['appearance.windowControls'] as string)
-      : 'none';
 
   // Text scaling independent of zoom: fontSize, raised to the
   // fontSizeFloor minimum. A patch omitting either key keeps the live

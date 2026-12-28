@@ -1,31 +1,118 @@
 import { describe, expect, test } from 'bun:test';
-import { profileProbePlan, summariseProfileProbes } from '../../scripts/geometry-probe-profiles';
-import { VISUAL_PROFILE_IDS } from '../../scripts/visual-regression';
+import { readdirSync } from 'node:fs';
+import path from 'node:path';
+import {
+  evaluateProfileGeometry,
+  GEOMETRY_PROFILE_IDS,
+  parseGeometryArgs,
+} from '../../scripts/geometry-probe-headless';
+import type { ProbeInput, ProbeRect } from '../../src/lib/geometry-probe/probe-types';
 
-describe('geometry probe per-profile plan (TODO row 75)', () => {
-  test('default plan probes every built-in profile', () => {
-    expect(profileProbePlan([])).toEqual([...VISUAL_PROFILE_IDS]);
-    expect(profileProbePlan(['http://127.0.0.1:5173/'])).toEqual([...VISUAL_PROFILE_IDS]);
+const rect = (id: string, left: number, top: number, right: number, bottom: number): ProbeRect => ({
+  id,
+  label: id,
+  left,
+  top,
+  right,
+  bottom,
+});
+
+/** A profile shell whose junctions all sit exactly on the token. */
+function profileInput(): ProbeInput {
+  return {
+    spacing: 4,
+    mainGap: 4,
+    viewport: { width: 1600, height: 1000 },
+    regions: [
+      {
+        id: 'titlebar',
+        label: 'titlebar',
+        axis: 'x',
+        rect: rect('titlebar', 0, 0, 1600, 35),
+        elements: [rect('menubar', 4, 4, 104, 31), rect('omnibar', 108, 4, 408, 31)],
+      },
+    ],
+    mainCard: rect('main', 302, 37, 1598, 998),
+    pinned: {
+      kind: 'dock-floating',
+      rect: rect('dock', 600, 940, 1000, 995),
+      buttons: [rect('one', 608, 947, 656, 995), rect('two', 662, 947, 710, 995)],
+      gap: 6,
+    },
+    dockOffset: 5,
+    minTargetSize: 24,
+  };
+}
+
+describe('geometry assertions per profile', () => {
+  test('profile list covers every built-in resourcepack', () => {
+    const packsDir = path.join(import.meta.dir, '../../.data/resourcepacks');
+    const packIds = readdirSync(packsDir, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort();
+    expect([...GEOMETRY_PROFILE_IDS].sort() as string[]).toEqual(packIds);
   });
 
-  test('--profile narrows the plan to that profile', () => {
-    expect(profileProbePlan(['--profile', 'macos'])).toEqual(['macos']);
+  test('a conforming profile passes with every named assertion present', () => {
+    const result = evaluateProfileGeometry('macos', profileInput());
+    expect(result.ok).toBe(true);
+    expect(result.problems).toEqual([]);
+    const kinds = new Set(result.measurements.map((m) => m.kind));
+    expect(kinds.has('sibling-gap')).toBe(true);
+    expect(kinds.has('dock-offset')).toBe(true);
+    expect(kinds.has('rail-pitch')).toBe(true);
+    expect(result.measurements.find((m) => m.kind === 'dock-offset')?.value).toBe(5);
   });
 
-  test('aggregate sums counts and passes when every profile measured clean', () => {
-    const total = summariseProfileProbes([
-      { profileId: 'dockflow', pass: 10, warn: 1, fail: 0, info: 2, measurements: 13 },
-      { profileId: 'macos', pass: 8, warn: 0, fail: 0, info: 1, measurements: 9 },
+  test('a floating dock without its offset setting fails coverage', () => {
+    const input = profileInput();
+    input.dockOffset = undefined;
+    const result = evaluateProfileGeometry('macos', input);
+    expect(result.ok).toBe(false);
+    expect(result.problems.join(' ')).toContain('dock-offset');
+  });
+
+  test('a profile with no junction measurement fails coverage', () => {
+    const input = profileInput();
+    input.regions = [];
+    input.pinned = undefined;
+    input.mainCard = undefined;
+    const result = evaluateProfileGeometry('windows', input);
+    expect(result.ok).toBe(false);
+    expect(result.problems.length).toBeGreaterThan(0);
+  });
+
+  test('a rail-only profile (no shell regions) passes on pitch alone', () => {
+    const input = profileInput();
+    input.regions = [];
+    input.pinned = {
+      kind: 'activity-bar-horizontal',
+      rect: rect('taskbar', 0, 952, 1600, 1000),
+      buttons: [rect('one', 4, 956, 44, 996), rect('two', 48, 956, 88, 996)],
+      gap: 4,
+    };
+    input.dockOffset = undefined;
+    const result = evaluateProfileGeometry('windows', input);
+    expect(result.ok).toBe(true);
+  });
+
+  test('arguments select profiles, screenshots and the signed-in pass', () => {
+    const all = parseGeometryArgs([]);
+    expect(all.profiles).toEqual([...GEOMETRY_PROFILE_IDS]);
+    expect(all.signedIn).toBe(true);
+    const some = parseGeometryArgs([
+      'http://127.0.0.1:5199/',
+      '--profile',
+      'macos,zed',
+      '--screenshot-dir',
+      '/tmp/shots',
+      '--no-signed-in',
     ]);
-    expect(total).toEqual({ pass: 18, warn: 1, fail: 0, info: 3, measurements: 22, ok: true });
-  });
-
-  test('aggregate reports the failing profile counts in the total', () => {
-    const total = summariseProfileProbes([
-      { profileId: 'dockflow', pass: 10, warn: 0, fail: 0, info: 0, measurements: 10 },
-      { profileId: 'windows-xp', pass: 7, warn: 0, fail: 2, info: 0, measurements: 9 },
-    ]);
-    expect(total.fail).toBe(2);
-    expect(total.ok).toBe(false);
+    expect(some.url).toBe('http://127.0.0.1:5199/');
+    expect(some.profiles).toEqual(['macos', 'zed']);
+    expect(some.screenshotDir).toBe('/tmp/shots');
+    expect(some.signedIn).toBe(false);
+    expect(() => parseGeometryArgs(['--profile', 'nope'])).toThrow('unknown profile');
   });
 });

@@ -226,14 +226,21 @@ checked — that is the flip condition for these boxes, TODO row 35).
 - [ ] **P0** State matrix: every panel × {empty, loading, error, success,
   offline, signed-out, no-permission, too-large, corrupt} designed and
   screenshotted — accept: matrix table in this doc fully checked.
+  (Matrix below maps every state to its shared surface, total in code
+  via `stateSurfaceFor` + unit test; per-panel screenshots remain.)
 - [ ] **P0** Empty states teach: icon/art, one-line purpose, primary
   action, secondary action, shortcut hint — same component everywhere
-  (shadcn `empty` pattern), copy per panel.
+  (shadcn `empty` pattern), copy per panel. (`TeachEmptyState` enforces
+  purpose + primary + secondary + shortcut on the shadcn `empty`
+  surface, adopted in Files, Database and Image with EN/CS/SK copy;
+  remaining action-less `PanelEmpty` sites still to migrate.)
 - [ ] **P0** Loading: skeletons matching final layout (no spinner-only
   screens), progress with stage labels for long work (conversion,
   import, clone), cancel where possible, >10 s explains itself.
-  (`PanelLoading` now takes a stage label + cancel action and explains
-  itself after 10 s; long-work callers still to adopt stage/cancel.)
+  (`PanelSkeleton` list/table/cards/detail layouts and `PanelLoading`
+  take a stage label + cancel and explain themselves after 10 s;
+  KiCad loading no longer renders as an empty state. Long-work
+  callers still to adopt stage/cancel.)
 - [x] **P0** Errors: plain-language cause + exact recovery action +
   "details" disclosure with the technical message + copy-report button;
   never raw stack/compiler output; error boundary per panel with
@@ -241,23 +248,56 @@ checked — that is the flip condition for these boxes, TODO row 35).
   in `PanelStates.tsx`; the panel registry wraps every panel in the
   boundary; technical message lives only behind Details; copy-report
   and Retry on both surfaces.)
-- [ ] **P0** Offline/degraded: connection banner with what still works,
+- [x] **P0** Offline/degraded: connection banner with what still works,
   queued actions sync on reconnect, per-panel stale-data badges with
-  timestamps.
+  timestamps. (`ConnectionBanner` states local work keeps working and
+  sync resumes; layout/settings save queues retry on reconnect;
+  `StaleDataBadge` shows the data timestamp when offline or stale,
+  wired in the GitHub panel; EN/CS/SK, unit-tested.)
 - [x] **P0** Signed-out states explain the benefit and offer sign-in
   inline; local-only work remains possible where safe.
   (`SignInRequired` states the sync benefit and that local panels keep
   working signed out, with inline sign-in; adopted across panels;
   EN/CS/SK copy.)
-- [ ] **P1** Success feedback: quiet confirmation (toast or inline check)
+- [x] **P1** Success feedback: quiet confirmation (toast or inline check)
   for save/copy/connect/import; destructive success offers Undo.
-- [ ] **P1** Partial-failure states: multi-item operations report
-  per-item results with retry-failed.
+  (`buildSuccessToast` is the shared quiet confirmation, wired for
+  commit and profile save; deleting a profile offers Undo restoring
+  the previous profile state; EN/CS/SK, unit-tested.)
+- [x] **P1** Partial-failure states: multi-item operations report
+  per-item results with retry-failed. (`runBatch` + `reportBatchOutcome`
+  report every item by name with its error and a Retry-failed action
+  that re-runs only the failures; wired into file paste/copy/move and
+  OS-file paste, which previously dropped failures silently; EN/CS/SK,
+  unit-tested.)
 - [ ] **P1** Conflict states (sync, file changed on disk, settings
   overwritten) show both versions and let the user choose — never
-  silent last-writer-wins on visible content.
-- [ ] **P2** Celebratory success moments for milestones (first commit,
+  silent last-writer-wins on visible content. (`ConflictChooser` shows
+  both versions with timestamps and keep-mine/use-theirs/keep-both,
+  adopted for CAD merge conflicts; sync/file-on-disk wiring remains.)
+- [x] **P2** Celebratory success moments for milestones (first commit,
   vault created, profile saved) — small, skippable, once.
+  (`celebrateMilestone` claims each milestone once in local storage
+  and shows one small success toast; wired for first commit in both
+  git surfaces, vault creation and first profile save, after which the
+  quiet confirmation takes over; EN/CS/SK, unit-tested.)
+
+State matrix — shared surface per state (total in
+`src/lib/panel-states/state-surface-for.ts`, unit-tested):
+
+| State | Shared surface | Recovery |
+| --- | --- | --- |
+| empty | `TeachEmptyState` | primary + secondary action, shortcut hint |
+| loading | `PanelSkeleton` | stage label, cancel, >10 s explanation |
+| error | `PanelError` + `PanelErrorBoundary` | retry, details, copy report |
+| success | success toast (`buildSuccessToast`) | Undo when reversible |
+| offline | `ConnectionBanner` + `StaleDataBadge` | queued sync on reconnect |
+| signed-out | `SignInRequired` | inline sign-in, local work continues |
+| no-permission | `PanelError` | plain cause + exact recovery action |
+| too-large | `PanelError` | size limit named + smaller-file action |
+| corrupt | `PanelErrorBoundary` | retry panel, copy report, shell survives |
+| partial-failure | `reportBatchOutcome` | per-item results + retry failed only |
+| conflict | `ConflictChooser` | both versions shown, user chooses |
 
 ## 4. Microcopy & voice
 
@@ -543,7 +583,14 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   over budget warns, past 4x regression multiple fails; unit tests
   `tests/unit/ux-checklist-c.test.ts`.)
 - [ ] **P0** Optimistic UI with reconciliation for save/stage/pin/reorder/
-  send; rollback with explanation on failure.
+  send; rollback with explanation on failure. (Stage/unstage done:
+  Source Control lists move on click via pure
+  `src/lib/git-status/apply-optimistic-stage.ts`, reconcile against
+  the refetched status on settle, roll back to the pre-click
+  snapshot with a named explanation toast when git refuses; unit
+  tests `optimistic-stage.test.ts`. Save rides the revisioned
+  save queue; pin/reorder are local-state instant. Remaining:
+  send-path optimistic echo + rollback audit.)
 - [ ] **P0** No layout shift: reserved space for async content, images,
   badges, scrollbars — CLS measured on panel opens. (CLS now measured
   in verify's latency sequence, shell load through panel opens:
@@ -576,7 +623,12 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   `src/components/ui/progress.tsx`, unit-tested. Remaining: adopt it at
   every long-task call site.)
 - [ ] **P2** Perceived-speed details: instant echo, caret never lags,
-  streaming text renders per-token without reflow storms.
+  streaming text renders per-token without reflow storms. (TODO row
+  45: streaming Markdown splits into memoised blocks —
+  `src/lib/markdown/split-markdown-blocks.ts` — so appended tokens
+  re-render only the tail block, earlier blocks byte-identical;
+  loose lists/blockquotes/fences stay whole; unit tests 7/7 incl.
+  append-stability invariant. Remaining: instant-echo/caret audit.)
 
 ## 11. Responsive & window behaviour
 
@@ -594,9 +646,17 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 - [ ] **P0** Breakpoint behaviour designed per width (wide/standard/
   narrow/480 px): sidebar collapses to rail then overlay, omnibar keeps
   a usable minimum, statusbar sheds items by priority into overflow —
-  accept: screenshot set 320→2560 px, no clipped controls.
-- [ ] **P0** Empty-state and hint copy adapts to actual chrome ("pick a
-  panel from the sidebar" only when a sidebar is visible).
+  accept: screenshot set 320→2560 px, no clipped controls. (Group K:
+  one resolver `src/lib/responsive/` — breakpoint + chrome plan +
+  priority shedding, statusbar carries `data-breakpoint`/shed level,
+  contributed status labels shed icon-only below standard; screenshot
+  set remains, box stays open.)
+- [x] **P0** Empty-state and hint copy adapts to actual chrome ("pick a
+  panel from the sidebar" only when a sidebar is visible). (Group K:
+  `emptyHintVariant` — workspace hint names the sidebar only while the
+  sidebar region is visible, else the command palette; edge-area hint
+  offers drag only at ≥300 px, else add-tab, localised EN/CS/SK;
+  positive tests `tests/unit/responsive-chrome.test.ts`.)
 - [ ] **P0** Narrow windows: panels stack/scroll internally, dialogs fit
   with margin, menus flip/shift on-screen, tooltips reposition.
   (Transient caps slice: sheet/popover/preview-card/tooltip cap to
@@ -705,12 +765,27 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 ## 14. Delight & craft details
 
 - [x] **P1** Empty-state illustrations in the profile's visual language,
-  consistent stroke/colour system. (`PanelEmpty` renders concentric
-  theme-token rings behind the panel icon — profile colours/radius
-  drive it, one 1.5px stroke system on every panel empty state.)
+  consistent stroke/colour system. (TODO row 49: shared `PanelEmpty`
+  renders the hairline scene illustration — inbox/search/done/offline/
+  chart by empty kind via `emptyStateScene` — drawn from theme tokens
+  (`--foreground`/`--primary`/`--background` mixes, one stroke system),
+  so every profile's colours carry the art; wired into GitHub, Source
+  Control, SQL, PCB, schematic, Git and Video empty states; unit test
+  in panel-states.)
 - [ ] **P1** Icon craft: optical sizes, consistent stroke width per pack,
   animated icons animate meaningfully (not wiggle), file icons legible
-  at 14 px.
+  at 14 px. (TODO row 49: animated glyph now honours the caller's
+  strokeWidth via `--icon-stroke-width` instead of lucide-animated's
+  hard-coded 2, so weight no longer jumps when the animated set swaps
+  in for the static glyph — `src/lib/icon-stroke-style.ts`, unit tests
+  `tests/unit/icon-stroke-style.test.ts`. File icons at 14px: brand
+  colours now clamp into a luminance band holding ≥3:1 against both
+  white and near-black surfaces, so near-black marks (Bun, Rust) stay
+  visible on dark and pale marks (JavaScript, Drizzle) on light, hue
+  preserved, explicit tints untouched —
+  `src/lib/icon-pack/legible-icon-colour.ts`, unit tests
+  `tests/unit/legible-icon-colour.test.ts`. Remaining: optical-size
+  screenshot evidence, animation-meaning audit.)
 - [x] **P1** Sound design (opt-in, off by default): subtle success/error/
   message cues with volume + per-event toggles. (Phase 24,
   docs/plans/ux-phase24.md: `general.soundEnabled` off by default,
@@ -721,8 +796,15 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   category, bursts coalesce with error override — unit tests 7/7.)
 - [ ] **P2** Seasonal/profile Easter eggs that never impede work;
   confetti only for genuine milestones, reduced-motion safe.
-- [ ] **P2** Cursor affordances: resize/grab/text/not-allowed correct on
-  every surface; custom cursors only in canvas editors.
+- [x] **P2** Cursor affordances: resize/grab/text/not-allowed correct on
+  every surface; custom cursors only in canvas editors. (TODO row 49:
+  systemic base-layer rules in `src/index.css` — actionable controls
+  point, text fields/contenteditable take the I-beam, draggables grab/
+  grabbing, resize handles + separators show their axis, disabled and
+  aria-disabled controls say not-allowed; shared Button/Input no longer
+  hide the disabled cursor behind pointer-events-none. Utilities still
+  win for menus/handles; canvas editors keep custom cursors. Unit tests
+  `tests/unit/cursor-affordances.test.ts`.)
 
 ## 15. Settings UX
 
@@ -781,6 +863,9 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   matching with diacritics folding, Help group in the command
   palette deep-linking via the existing `dockflow:help` event;
   offline and signed-out by construction, unit tests 6/6.
+  What's-new + docs lists filter in place by keyword/surface/date
+  (diacritics-folded, empty state offers clear) — unit tests
+  filter-help-list.
   PRD corpus now indexed too (TODO row 51): generated headings +
   lead paragraphs (`scripts/generate-prd-help-corpus.ts`, operator
   sections excluded) ship offline, palette Help group + Help centre
@@ -1140,8 +1225,13 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   palette catalogue; toolbar gained find, find/replace, go-to-line,
   go-to-symbol, minimap + word-wrap toggles persisting settings;
   breadcrumbs via `breadcrumbs.enabled`; Monaco shortcuts native.)
-- [ ] **P0** Unsaved/dirty/conflict states unmistakable; external-change
+- [x] **P0** Unsaved/dirty/conflict states unmistakable; external-change
   banner with reload/compare.
+  (TODO row 57: disk polled every 5s; clean buffer reloads with toast,
+  dirty buffer gets conflict banner — reload / keep mine / side-by-side
+  compare — and manual + autosave pause until resolved, so an external
+  change is never silently overwritten; unsaved/conflict status item
+  beside the tab dirty dot; pure `externalChangeState` verdict tested.)
 - [ ] **P1** Problems panel, formatting on save option, editor settings
   preview; split-editor sync scroll option.
 - [ ] **P2** Inline blame/hover docs when language services land.
@@ -1346,7 +1436,11 @@ Boxes flip only with verification evidence named in the same change.
   Phase 55, .agents/notes/plans/ux-phase55.md: adoption wave 13 —
   Document open-by-path/URL and new style-set name (visible labels,
   blank explained, Enter submits); silent-disabled submits 102 → 99
-  measured; wiring pins in form-adoption tests.
+  measured; wiring pins in form-adoption tests.)
+  Phase 57, .agents/notes/plans/ux-phase57.md: adoption wave 15 —
+  image collaboration invite/redeem/comment/reply/library forms
+  (visible labels, blank explained, Enter submits); silent-disabled
+  submits 107 → 102 measured, ratchet baseline 108 → 103.
   Phase 59, .agents/notes/plans/ux-phase59.md: adoption wave 17 —
   Document symbols AutoCorrect assign + equation actions (visible
   labels, blank/no-symbol explained, Enter submits).

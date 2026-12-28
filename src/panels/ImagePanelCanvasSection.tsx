@@ -14,8 +14,9 @@ import {
   Sun,
   Waves,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
-import { PanelEmpty } from '@/components/PanelStates';
+import { TeachEmptyState } from '@/components/panel-states/TeachEmptyState';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import {
@@ -30,6 +31,7 @@ import type { ImagePanelState } from '@/panels/use-image-panel';
 import { fileToBase64, hexToRgb } from './image-panel-webgpu';
 
 export function ImagePanelCanvasSection({ state }: { state: ImagePanelState }) {
+  const { t } = useTranslation();
   const {
     trpc,
     queryClient,
@@ -164,18 +166,16 @@ export function ImagePanelCanvasSection({ state }: { state: ImagePanelState }) {
         style={{ background: resolveImageCanvasColour(imagePrefs) }}
       >
         {!doc ? (
-          <PanelEmpty
+          <TeachEmptyState
             icon={<Brush className="size-6" />}
-            title="No image open"
-            description="Create a new image or open a PSD / image file."
-          >
-            <div className="flex gap-2">
-              <Button onClick={newDoc}>New image</Button>
-              <Button variant="outline" onClick={() => fileRef.current?.click()}>
-                Open…
-              </Button>
-            </div>
-          </PanelEmpty>
+            title={t('panelStates.noImageTitle')}
+            purpose={t('panelStates.noImagePurpose')}
+            primary={{ label: t('panelStates.newImage'), onAction: newDoc }}
+            secondary={{
+              label: t('panelStates.openImage'),
+              onAction: () => fileRef.current?.click(),
+            }}
+          />
         ) : (
           <>
             <canvas ref={canvasRef} className="absolute inset-0 size-full" />

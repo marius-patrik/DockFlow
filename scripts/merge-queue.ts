@@ -225,8 +225,9 @@ try {
   );
   await git(['fetch', 'origin', 'dev']);
   await git(['reset', '--hard', 'origin/dev']);
-  console.log(`merge-queue: ${branch} gates green, local dev synced to origin/dev`);
   console.log(
+    `merge-queue: ${branch} PR auto-merge armed (gates green); local dev synced to origin/dev`,
+  );  console.log(
     'merge-queue: release the slot (bun scripts/agent-slot.ts release <n>) and remove its worktree',
   );
 } finally {
