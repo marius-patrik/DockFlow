@@ -4,7 +4,7 @@ canonical: .agents/PLAN.md
 symlink: PLAN.md
 sections: [TODO, BACKLOG, DECISIONS]
 self-maintaining: true
-rows: 62
+rows: 63
 updated: 2026-12-28
 ---
 
@@ -28,7 +28,7 @@ updated: 2026-12-28
 
 **Updates:** every slice/agent completion, merge, new request and decision updates the owning PLAN row in the same change. The merge driver (`scripts/todo-merge-driver.ts`, `.gitattributes`) merges rows by item, and the merge-artefacts gate enforces section placement and global uniqueness.
 
-**Counts (2026-12-28):** 62 open rows = 43 TODO + 13 BACKLOG + 6 DECISIONS.
+**Counts (2026-12-28):** 63 open rows = 44 TODO + 13 BACKLOG + 6 DECISIONS.
 
 **Positive-only artefacts (Patrik 2026-12-28):** PLAN, PRD, AGENTS, README, notes and plans state what the system is and does, with current facts and next actions.
 
@@ -36,6 +36,7 @@ updated: 2026-12-28
 
 | Item | Priority | Active | Branch | Files | Status/counts |
 |---|---|---|---|---|---|
+| 194. GitHub without gh CLI reliance — auth device flow, repo scripts, CI all via API/token Dockflow owns | P0 | yes | `agent/plan-github-no-gh-cli` | `.agents/notes/plans/github-without-gh-cli.md` | Plan written 2026-12-28: product API already Octokit; gh remains in github-auth spawn, land/hygiene/sync/protection scripts, release/up-to-date workflows; D1 OAuth app / D2 token source / D3 CI release pending Patrik · Needs Patrik approval — do not implement until approved · Issue #509 |
 | 88. Shell compact polish + account-menu icons (huge icons screenshot 23:12), layouts.save 409 recovery, animateOnHover DOM leak, icon sizes max three shared tokens | P0 | yes | `agent/annie-layouts-409` | `.agents/notes/plans/icon-size-tokens.md`, `tests/unit/icon-size-tokens.test.ts` | Icon tokens (sm/base/lg) + account-menu compact merged, screenshot-verified; remaining: layouts.save 409 recovery in PR #450 · Issue #200 |
 | 5. UX phase 54 | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | Phases through 53 merged; phase 54 not started; UX checklist 27 checked / 188 open on dev · Issue #206 |
 | 130. Database parity — PostgreSQL/Drizzle checklist vs 2026-12-27 research (workspaces/nodes/RLS, migrations, search, blobs, audit/outbox, backup, DB tests) | P0 | no | — | `.agents/notes/parity/database.md` | Checklist on dev 31 checked / 160 open (191); implementation via DB slices in BACKLOG (#115-#122, #121/#65 here); no active slice · Issue #224 |
