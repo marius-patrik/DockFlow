@@ -4,7 +4,8 @@
  *   [--shard=docs|static-tests|build|headless]`
  *
  * Runs, in order: docs presence, parity checkbox counts,
- * format check, lint, typecheck, unit tests (tests/unit, bun test),
+ * format check, lint, type-aware lint (noFloatingPromises),
+ * typecheck, unit tests (tests/unit, bun test),
  * build, smoke tests (scripts/*-smoke.ts), and headless screenshot/DOM
  * + flow checks (scripts/e2e-flow.ts) when Chrome + the dev server are
  * available. Prints a pass/fail/skip summary; exit 1 if anything failed.
@@ -120,6 +121,10 @@ const biome = path.join(root, 'node_modules/.bin/biome');
 if (inSection('code')) {
   await run('format check', [biome, 'format', '.']);
   await run('lint', [biome, 'check', '.']);
+  // Type-aware lint (PLAN TODO row 47): noFloatingPromises over
+  // src/scripts/tests. CI runs the identical script as a step in
+  // the named Lint job, so local verify and CI stay the same union.
+  await run('type-aware lint', ['bun', 'run', 'lint:type-aware']);
   await run('typecheck', ['bun', 'run', 'typecheck']);
 }
 
