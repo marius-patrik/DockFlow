@@ -287,3 +287,16 @@ current same-change, positive-only.
   Vault epoch: lock/unlock/vault-change bump it, key+plaintext exist
   only in one epoch of one vault. Shell-layout instance ids are
   deterministic; applySettings reuses an unchanged layout object.
+
+## Remote server host shell (2026-12-28)
+
+Client-owned registry (`src/lib/remote-servers/`), no hardcoded
+server. ssh-forward entries: Tauri runner (`src-tauri/src/ssh_runner.rs`,
+probe/tunnel/stop, native argv allowlist, stdin closed, no passwords)
+→ probe `id -un` → TOFU fingerprint persisted per server
+(`known-host-keys.ts`) → `ssh -N -L` on a per-server derived local
+port; old tunnel retired only after the new server proves out,
+failed candidate torn down. needs-auth + host-key dialogs mount at
+shell level (`RemoteSessionDialogs`). Web client has no runner and
+reports `ssh-bootstrap-unavailable`. Contract:
+`docs/plans/remote-server-login.md`.

@@ -27,6 +27,7 @@ import {
   connectRemoteServer,
   disconnectRemoteServer,
   type RemoteSessionState,
+  recheckRemoteSession,
   restorePersistedRemoteServer,
 } from '@/lib/remote-servers/connect-remote-server';
 import { probeRemoteServer } from '@/lib/remote-servers/probe-remote-server';
@@ -46,10 +47,12 @@ import type {
   RemoteServerEntry,
   RemoteServerRegistry,
 } from '@/lib/remote-servers/remote-server-types';
+import { forgetKnownHostKey } from '@/lib/remote-servers/ssh-login/known-host-keys';
 import {
   useActiveRemoteServer,
   useRemoteSessionState,
 } from '@/lib/remote-servers/use-active-remote-server';
+import { useAppStore } from '@/store/app-store';
 
 /**
  * Remote server picker/login UI (docs/plans/remote-server-login.md):
@@ -59,9 +62,11 @@ import {
  * Selecting an entry runs the session wiring (handshake ->
  * setActiveRemoteServer -> auth refetch -> epoch teardown); the
  * selection is persisted only once the endpoint actually moved, and
- * failure states say exactly why it did not. Executing the SSH
- * bootstrap needs the desktop shell runner (later slice) and reports
- * `ssh-bootstrap-unavailable` here instead of faking a tunnel.
+ * failure states say exactly why it did not. SSH-forward entries run
+ * through the desktop shell runner (probe + TOFU + tunnel); the web
+ * client reports `ssh-bootstrap-unavailable` instead of faking one.
+ * `needs-auth` gets its own dialog: the endpoint already moved, so
+ * signing in happens against that server — never a password here.
  */
 const REGISTRY_CHANGED_EVENT = 'dockflow:remote-servers-changed';
 const STARTUP_DISMISSED_KEY = 'dockflow.remote-servers.startup-dismissed.v1';
@@ -500,6 +505,7 @@ function ManageRemoteServers({
                     setForm(EMPTY_FORM);
                   }
                   if (server.id === registry.activeServerId) disconnectRemoteServer();
+                  forgetKnownHostKey(server.id);
                   onCommit(removeRemoteServer(registry, server.id));
                 }}
               >
@@ -577,5 +583,77 @@ export function RemoteHostKeyPromptDialog() {
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/**
+ * Needs-auth dialog: the switch succeeded (tunnel/endpoint moved,
+ * selection persisted) but that server has no session for us yet.
+ * Sign-in opens the normal account dialog, which now talks to that
+ * server's origin; "check again" re-asks the server after sign-in.
+ * Dismissing keeps the server active — the switcher status and the
+ * account control remain the way back in.
+ */
+export function RemoteNeedsAuthDialog() {
+  const { t } = useTranslation();
+  const session = useRemoteSessionState();
+  const setAuthDialogOpen = useAppStore((state) => state.setAuthDialogOpen);
+  const [dismissedFor, setDismissedFor] = useState<string | null>(null);
+  if (session.status !== 'needs-auth' || dismissedFor === session.serverId) return null;
+  const disconnect = () => {
+    disconnectRemoteServer();
+    saveRemoteServerRegistry(selectRemoteServer(loadRemoteServerRegistry(), null));
+    window.dispatchEvent(new Event(REGISTRY_CHANGED_EVENT));
+  };
+  const recheck = async () => {
+    const next = await recheckRemoteSession();
+    if (next.status === 'needs-auth') {
+      toast.add({ title: t('remoteServers.needsAuthStill', { name: session.name }) });
+    } else if (next.status === 'connected') {
+      toast.add({ title: t('remoteServers.connected', { name: session.name }) });
+    }
+  };
+  return (
+    <Dialog open onOpenChange={(open) => !open && setDismissedFor(session.serverId)}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{t('remoteServers.needsAuthTitle', { name: session.name })}</DialogTitle>
+          <DialogDescription>
+            {t('remoteServers.needsAuthHint', { origin: session.origin })}
+          </DialogDescription>
+        </DialogHeader>
+        {session.verifiedUsername ? (
+          <p className="text-xs text-muted-foreground">
+            {t('remoteServers.needsAuthVerified', { username: session.verifiedUsername })}
+          </p>
+        ) : null}
+        <DialogFooter>
+          <Button variant="ghost" onClick={disconnect}>
+            {t('remoteServers.disconnect')}
+          </Button>
+          <Button variant="ghost" onClick={() => void recheck()}>
+            {t('remoteServers.needsAuthRecheck')}
+          </Button>
+          <Button
+            onClick={() => {
+              setDismissedFor(session.serverId);
+              setAuthDialogOpen(true);
+            }}
+          >
+            {t('remoteServers.needsAuthSignIn')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Session dialogs that must be mounted once at shell level. */
+export function RemoteSessionDialogs() {
+  return (
+    <>
+      <RemoteHostKeyPromptDialog />
+      <RemoteNeedsAuthDialog />
+    </>
   );
 }

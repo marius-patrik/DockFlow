@@ -11,11 +11,18 @@ import {
   connectRemoteServer,
   disconnectRemoteServer,
   getRemoteSessionState,
+  recheckRemoteSession,
   resetRemoteSessionForTests,
   restorePersistedRemoteServer,
 } from '../../src/lib/remote-servers/connect-remote-server';
 import type { RemoteServerHandshake } from '../../src/lib/remote-servers/handshake-remote-server';
 import type { RemoteServerEntry } from '../../src/lib/remote-servers/remote-server-types';
+import type { SshBootstrapPlan } from '../../src/lib/remote-servers/ssh-login/build-ssh-bootstrap-plan';
+import { DEFAULT_SSH_LOGIN_SETTINGS } from '../../src/lib/remote-servers/ssh-login/ssh-login-settings';
+import {
+  deriveLocalForwardPort,
+  type SshRunner,
+} from '../../src/lib/remote-servers/ssh-login/ssh-runner';
 
 const mac: RemoteServerEntry = {
   id: 'mac',
@@ -42,6 +49,41 @@ const sshBox: RemoteServerEntry = {
     alias: null,
   },
 };
+
+const sshBox2: RemoteServerEntry = {
+  ...sshBox,
+  id: 'box2',
+  name: 'Box 2',
+  ssh: {
+    hostname: 'box2.example',
+    username: 'patrik',
+    port: 22,
+    identityFile: null,
+    proxyJump: null,
+    alias: null,
+  },
+};
+
+/** Recording fake runner: probe succeeds unless overridden. */
+function fakeRunner(
+  probe?: (plan: SshBootstrapPlan) => { exitCode: number; stdout: string; stderr: string },
+) {
+  const events: string[] = [];
+  const runner: SshRunner = {
+    probe: async (plan) => {
+      events.push(`probe:${plan.serverId}`);
+      return probe?.(plan) ?? { exitCode: 0, stdout: 'patrik\n', stderr: '' };
+    },
+    startTunnel: async (plan) => {
+      events.push(`tunnel-start:${plan.serverId}:${plan.localForwardPort}`);
+      return { serverId: plan.serverId, localForwardPort: plan.localForwardPort ?? 0 };
+    },
+    stopTunnel: async (serverId) => {
+      events.push(`tunnel-stop:${serverId}`);
+    },
+  };
+  return { runner, events };
+}
 
 const okHandshake: RemoteServerHandshake = {
   ok: true,
@@ -152,68 +194,123 @@ describe('session wiring', () => {
     expect(endpointUrl('/api/trpc')).toBe('/api/trpc');
     expect(currentEndpointEpoch()).toBe(epoch + 1);
   });
+});
 
+describe('ssh host shell', () => {
   test('ssh-forward without a runner is honest, never fakes a tunnel', async () => {
     const state = await connectRemoteServer(sshBox, {
       handshake: async () => okHandshake,
       fetchSession: signedIn,
+      sshRunner: null,
     });
     expect(state).toMatchObject({ status: 'error', kind: 'ssh-bootstrap-unavailable' });
     expect(getActiveRemoteServer()).toBeNull();
   });
 
-  test('ssh-forward with runner: TOFU prompt, confirm, forwarded origin active', async () => {
+  test('ssh-forward with runner: TOFU prompt, confirm, trust persisted, tunnel active', async () => {
     const fingerprint = 'SHA256:abcdefghijklmnopqrstuvwxyz0123456789ABCD';
-    let runs = 0;
+    const trusted: string[] = [];
+    const { runner, events } = fakeRunner((plan) =>
+      plan.argv.includes('StrictHostKeyChecking=accept-new')
+        ? { exitCode: 0, stdout: 'patrik\n', stderr: '' }
+        : {
+            exitCode: 255,
+            stdout: '',
+            stderr: `The authenticity of host 'box.example' can't be established.\nED25519 key fingerprint is ${fingerprint}.`,
+          },
+    );
     const deps = {
       handshake: async () => okHandshake,
       fetchSession: signedIn,
-      runSshBootstrap: async (
-        _plan: unknown,
-        _entry: unknown,
-        options: { userConfirmedFingerprint: string | null },
-      ) => {
-        runs += 1;
-        return options.userConfirmedFingerprint === fingerprint
-          ? { exitCode: 0, stdout: 'patrik\n', stderr: '' }
-          : {
-              exitCode: 255,
-              stdout: '',
-              stderr: `The authenticity of host 'box.example' can't be established.\nED25519 key fingerprint is ${fingerprint}.`,
-            };
-      },
+      sshRunner: runner,
+      knownHostKeyFingerprint: () => null,
+      trustHostKey: (_entry: RemoteServerEntry, fp: string) => trusted.push(fp),
     };
     const prompted = await connectRemoteServer(sshBox, deps);
     expect(prompted).toMatchObject({ status: 'host-key-prompt', fingerprint });
     expect(getActiveRemoteServer()).toBeNull();
+    expect(events).toEqual(['probe:box']);
     const connected = await confirmPendingHostKey();
     expect(connected).toMatchObject({ status: 'connected', verifiedUsername: 'patrik' });
-    expect(runs).toBe(2);
-    expect(getActiveRemoteServer()?.origin).toBe('http://127.0.0.1:15173');
+    expect(trusted).toEqual([fingerprint]);
+    expect(getActiveRemoteServer()?.origin).toBe(
+      `http://127.0.0.1:${deriveLocalForwardPort('box', 15173)}`,
+    );
+    expect(events).toEqual([
+      'probe:box',
+      'probe:box',
+      `tunnel-start:box:${deriveLocalForwardPort('box', 15173)}`,
+    ]);
+  });
+
+  test('persisted fingerprint mismatch is a hard stop, never a prompt', async () => {
+    const fingerprint = 'SHA256:abcdefghijklmnopqrstuvwxyz0123456789ABCD';
+    const { runner, events } = fakeRunner(() => ({
+      exitCode: 255,
+      stdout: '',
+      stderr: `The authenticity of host 'box.example' can't be established.\nED25519 key fingerprint is ${fingerprint}.`,
+    }));
+    const state = await connectRemoteServer(sshBox, {
+      handshake: async () => okHandshake,
+      fetchSession: signedIn,
+      sshRunner: runner,
+      knownHostKeyFingerprint: () => 'SHA256:ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcd',
+      trustHostKey: () => {
+        throw new Error('must not trust a mismatched key');
+      },
+    });
+    expect(state).toMatchObject({ status: 'error', kind: 'host-key-mismatch', retryable: false });
+    expect(events).toEqual(['probe:box']);
+    expect(getActiveRemoteServer()).toBeNull();
+  });
+
+  test('accept-new policy trusts first-seen key without a prompt and persists it', async () => {
+    const fingerprint = 'SHA256:abcdefghijklmnopqrstuvwxyz0123456789ABCD';
+    const trusted: string[] = [];
+    const { runner } = fakeRunner((plan) =>
+      plan.argv.includes('StrictHostKeyChecking=accept-new')
+        ? { exitCode: 0, stdout: 'patrik\n', stderr: '' }
+        : {
+            exitCode: 255,
+            stdout: '',
+            stderr: `The authenticity of host 'box.example' can't be established.\nED25519 key fingerprint is ${fingerprint}.`,
+          },
+    );
+    const state = await connectRemoteServer(sshBox, {
+      handshake: async () => okHandshake,
+      fetchSession: signedIn,
+      sshRunner: runner,
+      sshSettings: { ...DEFAULT_SSH_LOGIN_SETTINGS, strictHostKeyChecking: 'accept-new' },
+      knownHostKeyFingerprint: () => null,
+      trustHostKey: (_entry: RemoteServerEntry, fp: string) => trusted.push(fp),
+    });
+    expect(state.status).toBe('connected');
+    expect(trusted).toEqual([fingerprint]);
   });
 
   test('TOFU cancel and host-key mismatch are hard stops', async () => {
     const fingerprint = 'SHA256:abcdefghijklmnopqrstuvwxyz0123456789ABCD';
+    const unknown = fakeRunner(() => ({
+      exitCode: 255,
+      stdout: '',
+      stderr: `The authenticity of host 'box.example' can't be established.\nED25519 key fingerprint is ${fingerprint}.`,
+    }));
     const deps = {
       handshake: async () => okHandshake,
       fetchSession: signedIn,
-      runSshBootstrap: async () => ({
-        exitCode: 255,
-        stdout: '',
-        stderr: `The authenticity of host 'box.example' can't be established.\nED25519 key fingerprint is ${fingerprint}.`,
-      }),
+      sshRunner: unknown.runner,
+      knownHostKeyFingerprint: () => null,
     };
     await connectRemoteServer(sshBox, deps);
     expect(cancelPendingHostKey()).toMatchObject({ status: 'error', kind: 'host-key-rejected' });
+    expect(unknown.events).toEqual(['probe:box']);
 
-    const mismatch = await connectRemoteServer(sshBox, {
-      ...deps,
-      runSshBootstrap: async () => ({
-        exitCode: 255,
-        stdout: '',
-        stderr: '@@@ REMOTE HOST IDENTIFICATION HAS CHANGED! @@@',
-      }),
-    });
+    const changed = fakeRunner(() => ({
+      exitCode: 255,
+      stdout: '',
+      stderr: '@@@ REMOTE HOST IDENTIFICATION HAS CHANGED! @@@',
+    }));
+    const mismatch = await connectRemoteServer(sshBox, { ...deps, sshRunner: changed.runner });
     expect(mismatch).toMatchObject({
       status: 'error',
       kind: 'host-key-mismatch',
@@ -222,6 +319,83 @@ describe('session wiring', () => {
     expect(getActiveRemoteServer()).toBeNull();
   });
 
+  test('two servers: switch retires old tunnel only after new one proves out', async () => {
+    const { runner, events } = fakeRunner();
+    const deps = { handshake: async () => okHandshake, fetchSession: signedIn, sshRunner: runner };
+    expect((await connectRemoteServer(sshBox, deps)).status).toBe('connected');
+    expect((await connectRemoteServer(sshBox2, deps)).status).toBe('connected');
+    expect(getActiveRemoteServer()?.id).toBe('box2');
+    // Distinct local ports let both tunnels coexist during the switch.
+    expect(deriveLocalForwardPort('box', 15173)).not.toBe(deriveLocalForwardPort('box2', 15173));
+    expect(events).toEqual([
+      'probe:box',
+      `tunnel-start:box:${deriveLocalForwardPort('box', 15173)}`,
+      'probe:box2',
+      `tunnel-start:box2:${deriveLocalForwardPort('box2', 15173)}`,
+      'tunnel-stop:box',
+    ]);
+
+    // Failed switch back: candidate tunnel torn down, box2 stays live.
+    const failed = await connectRemoteServer(sshBox, {
+      ...deps,
+      handshake: async () => ({ ...okHandshake, ok: false, status: null, error: 'down' }),
+    });
+    expect(failed).toMatchObject({ status: 'error', kind: 'unreachable' });
+    expect(getActiveRemoteServer()?.id).toBe('box2');
+    expect(events.slice(-3)).toEqual([
+      'probe:box',
+      `tunnel-start:box:${deriveLocalForwardPort('box', 15173)}`,
+      'tunnel-stop:box',
+    ]);
+
+    disconnectRemoteServer();
+    await Promise.resolve();
+    expect(events.at(-1)).toBe('tunnel-stop:box2');
+    expect(getActiveRemoteServer()).toBeNull();
+  });
+
+  test('needs-auth keeps the tunnel; recheck flips to connected after sign-in', async () => {
+    const { runner, events } = fakeRunner();
+    let session: { userId: string; username: string } | null = null;
+    const state = await connectRemoteServer(sshBox, {
+      handshake: async () => okHandshake,
+      fetchSession: async () => session,
+      sshRunner: runner,
+    });
+    expect(state).toMatchObject({
+      status: 'needs-auth',
+      serverId: 'box',
+      verifiedUsername: 'patrik',
+      origin: `http://127.0.0.1:${deriveLocalForwardPort('box', 15173)}`,
+    });
+    expect(events).not.toContain('tunnel-stop:box');
+    expect((await recheckRemoteSession()).status).toBe('needs-auth');
+    session = { userId: 'u1', username: 'Patrik' };
+    expect(await recheckRemoteSession()).toMatchObject({
+      status: 'connected',
+      verifiedUsername: 'patrik',
+    });
+    expect(events).not.toContain('tunnel-stop:box');
+  });
+
+  test('auth-denied probe never starts a tunnel and never asks for a password', async () => {
+    const { runner, events } = fakeRunner(() => ({
+      exitCode: 255,
+      stdout: '',
+      stderr: 'patrik@box.example: Permission denied (publickey).',
+    }));
+    const state = await connectRemoteServer(sshBox, {
+      handshake: async () => okHandshake,
+      fetchSession: signedIn,
+      sshRunner: runner,
+    });
+    expect(state).toMatchObject({ status: 'error', kind: 'auth-denied', retryable: false });
+    expect(events).toEqual(['probe:box']);
+    expect(getActiveRemoteServer()).toBeNull();
+  });
+});
+
+describe('session restore', () => {
   test('restore reconnects persisted selection once; failure keeps same-origin', async () => {
     const registry = { servers: [mac], activeServerId: 'mac' };
     const state = await restorePersistedRemoteServer(
