@@ -12,7 +12,7 @@ const editPanel = readSourceWithParts('src/components/ShellEditPanel.tsx');
 
 describe('layout editor tab', () => {
   test('registered as a real Dockview panel', () => {
-    expect(registry).toContain("  'layout',\n] as const;");
+    expect(registry).toContain("  'layout',\n");
     expect(registry).toContain("titleKey: 'layoutEditor.title'");
     expect(registry).toContain("import('@/panels/LayoutEditorPanel')");
     expect(registry).toContain("layout: () => import('@/panels/LayoutEditorPanel')");

@@ -6636,3 +6636,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   and new style-set name gain visible labels, required markers,
   inline + summary errors and focus-on-first-error; silent-disabled
   submits 102 → 99 measured; form-adoption unit tests 35/35.
+- 2026-12-28 styling/UX land wave: 28 P0 slices batch-landed via
+  `agent/p0-ux-wave-land` (prompt/confirm dialogs, DatePicker,
+  native-title→Tip, a11y names, focus ring, forced colours,
+  colour-vision palette, contrast AA, scrollbars, truncation,
+  tabular numbers, transient viewport caps, SearchView names,
+  UX phase 56 forms, appearance/preferences, default layout,
+  layout-editor tab, decorative chevrons, secondary sidebar,
+  account submenu, theme-var gates, screenshot diff, geometry
+  probe, shell compact, omnibar stacking, UX checklist audit).
+  Union artefacts reconciled (TODO dedupe 72→44 rows, rows 88/196
+  removed done, UX 28/182, styling 262/3); merge-artefacts clean,
+  preflight PASS, changed unit tests 127/127, theme-drift ok.
+  Excluded PR #546 (competing secondary-sidebar implementation,
+  superseded by #551).
