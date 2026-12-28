@@ -58,7 +58,10 @@
 .dockflow-doc-editor .tiptap h6 {
   font-size: 0.9em;
   font-weight: 600;
-  text-transform: uppercase;
+  /* Small caps come from the heading scale's last step (§5), not an
+     ad-hoc uppercase transform. */
+  font-variant-caps: small-caps;
+  letter-spacing: 0.04em;
 }
 .dockflow-doc-editor .tiptap a {
   color: var(--doc-hyperlink, var(--primary));

@@ -196,15 +196,6 @@ function splitTableRow(line: string): string[] {
     .map((cell) => cell.trim());
 }
 
-const HEADING_CLASSES = [
-  'text-xl font-semibold tracking-tight',
-  'text-lg font-semibold tracking-tight',
-  'text-base font-semibold',
-  'text-sm font-semibold',
-  'text-sm font-semibold',
-  'text-xs font-semibold uppercase tracking-wide text-muted-foreground',
-];
-
 export function Markdown({
   text,
   streaming = false,
@@ -255,7 +246,7 @@ export function Markdown({
       const level = (heading[1] ?? '#').length;
       const Tag = `h${level}` as 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
       blocks.push(
-        <Tag key={key()} className={`${HEADING_CLASSES[level - 1]} mt-2 first:mt-0`}>
+        <Tag key={key()} data-heading={level} className="mt-2 first:mt-0">
           {renderInline(heading[2] ?? '', key())}
         </Tag>,
       );

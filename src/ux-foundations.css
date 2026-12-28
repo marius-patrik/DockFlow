@@ -34,6 +34,54 @@ h6,
 [data-heading="4"] {
   letter-spacing: 0;
 }
+/* §5: one heading scale (TODO row 41) — Chat markdown, Settings
+   section legends and Document headings read the same steps via
+   [data-heading] / [data-prose] instead of ad-hoc size classes.
+   Values mirror src/lib/typography/heading-scale-step.ts. */
+html {
+  --heading-1-size: 1.25rem;
+  --heading-2-size: 1.125rem;
+  --heading-3-size: 1rem;
+  --heading-4-size: 0.875rem;
+  --heading-5-size: 0.875rem;
+  --heading-6-size: 0.75rem;
+  --heading-weight: 600;
+}
+[data-heading="1"],
+[data-prose] h1 {
+  font-size: var(--heading-1-size);
+  font-weight: var(--heading-weight);
+  line-height: 1.3;
+}
+[data-heading="2"],
+[data-prose] h2 {
+  font-size: var(--heading-2-size);
+  font-weight: var(--heading-weight);
+  line-height: 1.35;
+}
+[data-heading="3"],
+[data-prose] h3 {
+  font-size: var(--heading-3-size);
+  font-weight: var(--heading-weight);
+  line-height: 1.4;
+}
+[data-heading="4"],
+[data-prose] h4,
+[data-heading="5"],
+[data-prose] h5 {
+  font-size: var(--heading-4-size);
+  font-weight: var(--heading-weight);
+  line-height: 1.45;
+}
+[data-heading="6"],
+[data-prose] h6 {
+  font-size: var(--heading-6-size);
+  font-weight: var(--heading-weight);
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  font-variant-caps: small-caps;
+  color: var(--muted-foreground);
+}
 /* Small caps are a scale-defined label style, opted into explicitly —
    never an ad-hoc uppercase transform on arbitrary text. */
 [data-caps="small"] {

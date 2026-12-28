@@ -73,10 +73,13 @@ export function SettingsForm({
             className="min-w-0"
             aria-describedby={section.description ? `setting-section-${section.id}` : undefined}
           >
-            <FieldLegend className="mb-0 leading-ui">{section.title}</FieldLegend>
+            <FieldLegend data-heading="3" className="mb-0">
+              {section.title}
+            </FieldLegend>
             {section.description ? (
               <p
                 id={`setting-section-${section.id}`}
+                data-prose
                 className="mt-1 text-sm leading-ui text-muted-foreground"
               >
                 {section.description}
