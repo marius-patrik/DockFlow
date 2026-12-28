@@ -97,9 +97,7 @@ export const SettingFieldControl = memo(function SettingFieldControl({
                   defaultValue: 'Modified from default',
                 })}
               />
-              <Tip
-                content={t('settings.resetToDefault', { defaultValue: 'Reset to default' })}
-              >
+              <Tip content={t('settings.resetToDefault', { defaultValue: 'Reset to default' })}>
                 <Button
                   type="button"
                   variant="ghost"
@@ -178,7 +176,9 @@ function renderControl(
           <SelectTrigger id={id} className="w-full" {...aria}>
             <SelectValue
               placeholder={
-                options.length === 0 ? a11y.noOptions : (field.placeholder ?? a11y.selectPlaceholder)
+                options.length === 0
+                  ? a11y.noOptions
+                  : (field.placeholder ?? a11y.selectPlaceholder)
               }
             />
           </SelectTrigger>

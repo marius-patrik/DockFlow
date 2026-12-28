@@ -2616,3 +2616,4 @@ export const cadRouter = t.router({
 import { cadSurfaceRouter } from './cad-surfaces';
   /** Surfaces (§5): creation + boundary editing catalogue/resolution. */
   /** Form / T-spline sculpting (§6): primitives, edit, topology, validate. */
+/** Surfaces (§5): creation + boundary editing catalogue/resolution. */

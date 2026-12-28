@@ -47,8 +47,8 @@ export function ChatEmptyState(props: ChatEmptyStateProps) {
             </EmptyMedia>
             <EmptyTitle>{t('chat')}</EmptyTitle>
             <EmptyDescription>
-              Model chats through the gateway, ACP coding agents in the project root, and Assistant —
-              pick where to start.
+              Model chats through the gateway, ACP coding agents in the project root, and Assistant
+              — pick where to start.
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
