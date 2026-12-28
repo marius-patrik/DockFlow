@@ -51,6 +51,7 @@ import {
   staleTips,
   wipDecision,
 } from './branch-hygiene-classify';
+import { restPrToPr, withRateLimitBackoff } from './landing-automation';
 
 const root = path.resolve(import.meta.dir, '..');
 const args = process.argv.slice(2);
@@ -91,6 +92,9 @@ async function run(
   return { code, out: out + err };
 }
 
+const ghRun = (ghArgs: string[]) =>
+  withRateLimitBackoff(() => run(['gh', ...ghArgs]), { log: (m) => console.log(m) });
+
 async function gitLines(gitArgs: string[]): Promise<string[]> {
   const r = await run(['git', ...gitArgs]);
   if (r.code !== 0) throw new Error(`git ${gitArgs.join(' ')}: ${r.out.trim()}`);
@@ -126,22 +130,21 @@ interface Pr {
 }
 
 async function openPrs(): Promise<Pr[]> {
-  const r = await run([
-    'gh',
-    'pr',
-    'list',
-    '--repo',
-    repoSlug,
-    '--state',
-    'open',
-    '--limit',
-    '500',
-    '--json',
-    'number,headRefName,baseRefName,isDraft,labels,autoMergeRequest,mergeStateStatus',
-  ]);
-  if (r.code !== 0)
-    throw new Error(`cannot list open PRs (refusing to act blind): ${r.out.trim()}`);
-  return JSON.parse(r.out) as Pr[];
+  // REST preferred over GraphQL (gh pr list): cheaper rate budget,
+  // paginated explicitly. Rate-limit backoff retries in place.
+  const prs: Pr[] = [];
+  for (let page = 1; page <= 5; page++) {
+    const r = await withRateLimitBackoff(
+      () => run(['gh', 'api', `repos/${repoSlug}/pulls?state=open&per_page=100&page=${page}`]),
+      { log: (m) => console.log(m) },
+    );
+    if (r.code !== 0)
+      throw new Error(`cannot list open PRs (refusing to act blind): ${r.out.trim()}`);
+    const batch = (JSON.parse(r.out) as Record<string, unknown>[]).map(restPrToPr);
+    prs.push(...batch);
+    if (batch.length < 100) break;
+  }
+  return prs;
 }
 
 interface Ref {
@@ -423,8 +426,7 @@ async function ensureDraftPrs(
     }
     const subject =
       (await gitLines(['log', '-1', '--format=%s', `origin/${name}`]).catch(() => []))[0] ?? name;
-    const r = await run([
-      'gh',
+    const r = await ghRun([
       'pr',
       'create',
       '--repo',
@@ -464,12 +466,12 @@ async function enableAutoMerge(prs: Pr[]) {
   // Pooled: disarming the pre-cap pile (87 armed) serially would
   // take minutes of gh round-trips every hygiene run.
   await pool(disarm, 8, async (n) => {
-    const r = await run(['gh', 'pr', 'merge', String(n), '--repo', repoSlug, '--disable-auto']);
+    const r = await ghRun(['pr', 'merge', String(n), '--repo', repoSlug, '--disable-auto']);
     // A PR that merged/closed mid-run is the goal state, not an error.
     if (r.code !== 0) warnings.push(`disarm auto-merge #${n}: ${r.out.trim().slice(0, 200)}`);
   });
   await pool(arm, 8, async (n) => {
-    const r = await run(['gh', 'pr', 'merge', String(n), '--repo', repoSlug, '--auto', '--merge']);
+    const r = await ghRun(['pr', 'merge', String(n), '--repo', repoSlug, '--auto', '--merge']);
     if (r.code !== 0) errors.push(`auto-merge #${n}: ${r.out.trim().slice(0, 200)}`);
   });
 }
