@@ -903,15 +903,24 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 ### Files
 - [ ] **P0** Create/rename/delete/move with inline editing, validation,
   undo; drag-drop with validity feedback; multi-select + bulk actions.
-- [ ] **P0** Search results: grouped, highlighted matches, keyboard
-  navigation, replace with preview.
+  (Checklist E: name validation, drag validity feedback — invalid
+  targets refuse the drop — and Ctrl/Cmd multi-select with bulk
+  copy/cut/delete done; inline editing + undo remain.)
+- [x] **P0** Search results: grouped, highlighted matches, keyboard
+  navigation, replace with preview. (Checklist E: grouped/highlighted/
+  replace-preview already in SearchView/WorkspaceSearch; ArrowUp/Down
+  result navigation added — unit tests in ux-checklist-e.test.ts.)
 - [ ] **P1** Git decorations, file-type previews on hover, breadcrumb
   path with copy; hidden-file toggle visible state.
 - [ ] **P2** Column/gallery views; tags/favourites.
 
 ### Code editor
-- [ ] **P0** Find/replace, go-to-line/symbol, breadcrumbs, minimap
+- [x] **P0** Find/replace, go-to-line/symbol, breadcrumbs, minimap
   toggle, word-wrap toggle — all in palette + toolbar + shortcuts.
+  (Checklist E: find/replace/word-wrap added to the editor-action
+  palette catalogue; toolbar gained find, find/replace, go-to-line,
+  go-to-symbol, minimap + word-wrap toggles persisting settings;
+  breadcrumbs via `breadcrumbs.enabled`; Monaco shortcuts native.)
 - [ ] **P0** Unsaved/dirty/conflict states unmistakable; external-change
   banner with reload/compare.
 - [ ] **P1** Problems panel, formatting on save option, editor settings
@@ -920,7 +929,9 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 ### Git / Source Control
 - [ ] **P0** Stage/unstage/discard per hunk + file; commit message
-  validation + templates; amend/undo-commit.
+  validation + templates; amend/undo-commit. (Checklist E: commit
+  validation warnings + subject counter + template insert done;
+  amend/undo-commit remain.)
 - [ ] **P0** Branch switch/create/delete with dirty-tree handling;
   fetch/pull/push progress + conflict guidance.
 - [ ] **P1** History graph, blame, stash UI, PR creation + checks
@@ -944,9 +955,13 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 ### Database
 - [ ] **P0** Connection states (connecting/failed/SSL/read-only) explicit;
-  destructive SQL confirmation with row-count preview.
+  destructive SQL confirmation with row-count preview. (Checklist E:
+  destructive SQL — DROP/TRUNCATE/unscoped DELETE/UPDATE/DROP COLUMN —
+  confirms by name when writes are enabled; row-count preview remains.)
 - [ ] **P0** Grid: keyboard editing, copy formats, filter builder +
-  raw WHERE, export CSV/JSON with progress.
+  raw WHERE, export CSV/JSON with progress. (Checklist E: page export
+  CSV/JSON + copy-as-CSV added beside TSV/JSON row copy; filter
+  builder + raw WHERE remain.)
 - [ ] **P1** Schema browser search, ER diagram, query history + saved
   queries, explain-plan viewer.
 - [ ] **P2** Data diff between environments; scheduled exports.
@@ -954,6 +969,8 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 ### Diagram
 - [ ] **P0** Canvas keyboard model (select/move/connect/label), zoom
   controls + fit, snap guides, alignment/distribute feedback.
+  (Checklist E: Tab/Shift+Tab select cycling + Enter/F2 label edit
+  added to arrow-move; keyboard connect remains.)
 - [ ] **P1** Template gallery with previews, style presets, export
   options (scale/background), comments.
 - [ ] **P2** Real-time cursors when collaboration lands.
@@ -986,7 +1003,9 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 ### Keychain
 - [ ] **P0** Lock/unlock states unmistakable; auto-lock countdown;
-  clipboard-clear countdown; reveal timers.
+  clipboard-clear countdown; reveal timers. (Checklist E: clipboard-
+  clear countdown + 30s reveal auto-hide countdown done; auto-lock
+  countdown display remains.)
 - [ ] **P0** Item creation guidance per type; strength + breach warnings
   actionable; TOTP enrolment with test code.
 - [ ] **P1** Autofill prompt clarity (which item, which site), passkey
