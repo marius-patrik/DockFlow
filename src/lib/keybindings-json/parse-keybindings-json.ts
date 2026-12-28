@@ -33,18 +33,21 @@ export function parseKeybindingsJson(
   if (parsed.length > MAX_ENTRIES) {
     return { entries, errors: [`Too many entries (max ${MAX_ENTRIES})`], warnings };
   }
-  const seen = new Set<string>();
+  const seenBound = new Set<string>();
   parsed.forEach((raw, index) => {
     const result = validateKeybindingEntry(raw, index, knownCommandIds);
     errors.push(...result.errors);
     warnings.push(...result.warnings);
     if (!result.entry) return;
-    if (seen.has(result.entry.commandId)) {
+    // Only bind-after-bind is a duplicate: the VS Code idiom of a
+    // removal entry followed by a rebind of the same command applies
+    // both entries in order and must not warn.
+    if (!result.entry.remove && seenBound.has(result.entry.commandId)) {
       warnings.push(
         `[${index}].command: duplicate entry for "${result.entry.commandId}", last one wins`,
       );
     }
-    seen.add(result.entry.commandId);
+    if (!result.entry.remove) seenBound.add(result.entry.commandId);
     entries.push(result.entry);
   });
   return { entries, errors, warnings };

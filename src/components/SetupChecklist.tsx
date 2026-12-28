@@ -129,7 +129,7 @@ export function SetupChecklist() {
   return (
     <section
       aria-label="Setup checklist"
-      className="pointer-events-auto w-full max-w-md rounded-xl border border-border bg-card/60 p-4 text-left"
+      className="pointer-events-auto w-full max-w-md rounded-xl border border-border bg-card/60 p-3 text-left"
     >
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-sm font-semibold">Get set up</h2>
@@ -150,7 +150,7 @@ export function SetupChecklist() {
           style={{ width: `${(doneCount / steps.length) * 100}%` }}
         />
       </div>
-      <ol className="mt-3 flex flex-col">
+      <ol className="mt-2 flex flex-col">
         {steps.map((step) => {
           const done = isDone(step.id);
           return (
@@ -158,11 +158,11 @@ export function SetupChecklist() {
               <button
                 type="button"
                 onClick={() => visit(step.id, step.action)}
-                className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+                className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
               >
                 <span
                   aria-hidden
-                  className={`flex size-6 shrink-0 items-center justify-center rounded-full border ${
+                  className={`flex size-5 shrink-0 items-center justify-center rounded-full border ${
                     done
                       ? 'border-primary bg-primary text-primary-foreground'
                       : 'border-border text-transparent'
@@ -176,7 +176,9 @@ export function SetupChecklist() {
                   >
                     {step.label}
                   </span>
-                  <span className="block text-xs text-muted-foreground">{step.hint}</span>
+                  <span className="block text-xs leading-snug text-muted-foreground">
+                    {step.hint}
+                  </span>
                 </span>
                 <ChevronRight size={16} className="shrink-0 text-muted-foreground" />
               </button>
@@ -192,3 +194,160 @@ export function SetupChecklist() {
     </section>
   );
 }
+import {
+  Check,
+  ChevronRight,
+  FolderOpen,
+  Github,
+  LayoutGrid,
+  Lock,
+  Sparkles,
+} from '@/components/AnimatedIcon';
+ * the server cannot observe (profile, first open). Painted surface is
+ * the --setup-* theme vars (docs/plans/setup-panel-redesign.md):
+ * profiles restyle it with data only.
+  const steps: {
+    id: string;
+    label: string;
+    hint: string;
+    icon: typeof Lock;
+    action: () => void;
+  }[] = [
+      icon: Lock,
+      hint: 'Sync across devices.',
+      icon: LayoutGrid,
+      hint: 'Switch any time.',
+      icon: Github,
+      hint: serverItem('github')?.detail ?? 'Repos, issues and pull requests.',
+      icon: Sparkles,
+      hint: serverItem('chat')?.detail ?? 'Chat with any model.',
+      icon: FolderOpen,
+      label: 'Open something',
+      hint: 'A file, chat or document.',
+        className="pointer-events-auto text-sm"
+  const nextId = steps.find((step) => !isDone(step.id))?.id;
+  const percent = Math.round((doneCount / steps.length) * 100);
+      data-setup-checklist=""
+      className="pointer-events-auto w-full text-left"
+      style={{
+        width: 'min(100%, var(--setup-width))',
+        borderRadius: 'var(--setup-radius)',
+        padding: 'var(--setup-padding)',
+        background: 'var(--setup-background)',
+        border: '1px solid var(--setup-border)',
+        boxShadow: 'var(--setup-shadow)',
+      }}
+      <div className="flex items-baseline justify-between pr-10">
+        <h2
+          className="font-semibold tracking-tight"
+          style={{ fontSize: 'var(--setup-title-size)', lineHeight: 1.25 }}
+        >
+          Get set up
+        </h2>
+        <span className="text-base tabular-nums" style={{ color: 'var(--setup-hint-foreground)' }}>
+          {doneCount}/{steps.length}
+        className="overflow-hidden rounded-full"
+        style={{
+          height: 'var(--setup-progress-height)',
+          marginTop: 'var(--setup-gap)',
+          background: 'var(--setup-progress-background)',
+        }}
+          className="h-full rounded-full transition-[width] duration-(--motion-duration-base)"
+          style={{ width: `${percent}%`, background: 'var(--setup-progress-fill)' }}
+      <ol className="flex flex-col" style={{ marginTop: 'var(--setup-gap)', gap: '0.25rem' }}>
+          const next = step.id === nextId;
+          const Icon = step.icon;
+                data-setup-step={step.id}
+                data-setup-state={done ? 'done' : next ? 'next' : 'todo'}
+                className="flex w-full min-w-0 items-center text-left transition-colors focus-visible:outline-2 focus-visible:outline-ring"
+                style={{
+                  gap: 'var(--setup-row-gap)',
+                  borderRadius: 'var(--setup-row-radius)',
+                  paddingInline: 'var(--setup-row-padding-x)',
+                  paddingBlock: 'var(--setup-row-padding-y)',
+                  background: next ? 'var(--setup-row-next-background)' : undefined,
+                  boxShadow: next ? 'inset 0 0 0 1px var(--setup-row-next-border)' : undefined,
+                }}
+                onMouseEnter={(event) => {
+                  if (!next)
+                    event.currentTarget.style.background = 'var(--setup-row-hover-background)';
+                }}
+                onMouseLeave={(event) => {
+                  if (!next) event.currentTarget.style.background = '';
+                }}
+                  className="flex shrink-0 items-center justify-center"
+                  style={{
+                    width: 'var(--setup-chip-size)',
+                    height: 'var(--setup-chip-size)',
+                    borderRadius: 'var(--setup-chip-radius)',
+                    background: done
+                      ? 'var(--setup-chip-done-background)'
+                      : 'var(--setup-chip-background)',
+                    color: done
+                      ? 'var(--setup-chip-done-foreground)'
+                      : 'var(--setup-chip-foreground)',
+                  }}
+                  {done ? <Check size={18} /> : <Icon size={18} animateOnHover />}
+                    className="block truncate font-medium"
+                    style={{
+                      fontSize: 'var(--setup-label-size)',
+                      lineHeight: 1.4,
+                      color: done ? 'var(--setup-hint-foreground)' : undefined,
+                    }}
+                  {next ? (
+                    <span
+                      className="block text-pretty"
+                      style={{
+                        fontSize: 'var(--setup-hint-size)',
+                        lineHeight: 1.5,
+                        color: 'var(--setup-hint-foreground)',
+                      }}
+                    >
+                      {step.hint}
+                    </span>
+                  ) : null}
+                {next ? (
+                  <span className="shrink-0 rounded-full bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground">
+                    Next
+                ) : null}
+                <ChevronRight
+                  size={18}
+                  className="shrink-0"
+                  style={{ color: 'var(--setup-hint-foreground)' }}
+                />
+      <div className="flex justify-end" style={{ marginTop: 'var(--setup-gap)' }}>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-9 px-3 text-base"
+          onClick={() => update({ ...state, dismissed: true })}
+        >
+export function SetupChecklist({ dismissible = true }: { dismissible?: boolean }) {
+      label: session ? `Signed in as ${session.user.email}` : 'Create account',
+      hint: 'Sync across your devices.',
+      label: 'Pick a look',
+      hint: 'Change it any time.',
+      hint: 'Repos, issues and pull requests.',
+      hint: 'Chat with any model.',
+      className="pointer-events-auto w-full text-left text-card-foreground"
+      <div className="flex items-baseline justify-between" style={{ gap: 'var(--setup-row-gap)' }}>
+        <span
+          className="shrink-0 text-sm tabular-nums"
+          style={{ color: 'var(--setup-hint-foreground)' }}
+          {doneCount} of {steps.length}
+      <ol className="flex flex-col" style={{ marginTop: 'var(--setup-gap)', gap: '0.125rem' }}>
+                    className={`block truncate ${next ? 'font-semibold' : 'font-medium'}`}
+                      className="block"
+                        lineHeight: 1.45,
+      {dismissible ? (
+        <div className="flex justify-end" style={{ marginTop: 'var(--setup-gap)' }}>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-8 px-2.5 text-sm"
+            onClick={() => update({ ...state, dismissed: true })}
+          >
+            Dismiss
+          </Button>
+        </div>
+      ) : null}

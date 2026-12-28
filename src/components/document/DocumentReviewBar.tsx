@@ -92,7 +92,7 @@ export function DocumentReviewBar({
   const { t } = useTranslation();
   const [tab, setTab] = useState(initialTab);
   const [version, setVersion] = useState(0);
-  const [author, setAuthor] = useState(() => localStorage.getItem(REVIEW_AUTHOR_KEY) ?? 'Patrik');
+  const [author, setAuthor] = useState(() => localStorage.getItem(REVIEW_AUTHOR_KEY) ?? '');
   const [tracking, setTracking] = useState(() => localStorage.getItem(TRACK_CHANGES_KEY) === '1');
   const [draft, setDraft] = useState('');
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
@@ -425,8 +425,8 @@ export function DocumentReviewBar({
                   “{comment.quote}” — {comment.body}
                 </p>
                 {mentions.length ? <p>@{mentions.join(' @')}</p> : null}
-                {comment.replies.map((reply, i) => (
-                  <p key={`${reply.createdAt}-${i}`} className="pl-3">
+                {comment.replies.map((reply) => (
+                  <p key={`${reply.createdAt}-${reply.author}-${reply.body}`} className="pl-3">
                     <strong>{reply.author}</strong>: {reply.body}
                   </p>
                 ))}

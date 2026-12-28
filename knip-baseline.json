@@ -61,7 +61,6 @@
     "exports:src/components/ui/toast.tsx:createToastManager",
     "exports:src/components/ui/toast.tsx:useToastManager",
     "exports:src/lib/layout.ts:getDockviewApi",
-    "exports:src/lib/theme.ts:EMPTY_THEME_OVERRIDES",
     "types:src/lib/browser-bridge.ts:AutofillField",
     "types:src/lib/pdf-engine.ts:PDFPageProxy"
   ]

@@ -102,11 +102,11 @@ import {
   stepVolume,
 } from '@/lib/video-playback';
 import { insertPlayNext, nextPlayIndex, shufflePlaylistOrder } from '@/lib/video-playlist';
-import { redactStreamUrl } from '@/lib/video-privacy';
 import {
   deriveVideoPreferenceEffects,
   videoPreferencesFromSettings,
 } from '@/lib/video-preferences';
+import { redactStreamUrl } from '@/lib/video-privacy';
 import { describeSnapshot, type FrameExtractionMode } from '@/lib/video-snapshot';
 import {
   chooseSubtitleTrack,
@@ -267,8 +267,15 @@ export function VideoPanel() {
   } | null>(null);
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [queueIndex, setQueueIndex] = useState(-1);
-  const [loop, setLoop] = useState<'off' | 'one' | 'all'>('off');
-  const [shuffle, setShuffle] = useState(false);
+  const [loop, setLoop] = useState<'off' | 'one' | 'all'>(
+    () =>
+      deriveVideoPreferenceEffects(videoPreferencesFromSettings(getSettingsValues())).loopDefault,
+  );
+  const [shuffle, setShuffle] = useState(
+    () =>
+      deriveVideoPreferenceEffects(videoPreferencesFromSettings(getSettingsValues()))
+        .shuffleDefault,
+  );
   const [skipWatched, setSkipWatched] = useState(
     () => localStorage.getItem('dockflow.video.skipWatched') === '1',
   );
@@ -1503,6 +1510,7 @@ export function VideoPanel() {
   const reducedMotionSetting = useSetting<string>('video.reducedMotion');
   const highContrastSetting = useSetting<boolean>('video.highContrast');
   const colourBlindSafeSetting = useSetting<boolean>('video.colourBlindSafe');
+  const doubleClickSetting = useSetting<string>('video.doubleClick');
   const canVisualise = Boolean(
     opened &&
       ((opened.manifestUrl?.startsWith('/') ?? false) ||
@@ -1775,7 +1783,10 @@ export function VideoPanel() {
                   .join(' ') || undefined,
             }}
             onClick={toggle}
-            onDoubleClick={toggleFullscreen}
+            onDoubleClick={() => {
+              if (doubleClickSetting === 'play-pause') toggle();
+              else if (doubleClickSetting !== 'none') toggleFullscreen();
+            }}
             {...touchHandlers}
             onEnded={handleEnded}
             onWaiting={() => setBuffering(true)}
@@ -2078,3 +2089,5 @@ export function VideoPanel() {
     </div>
   );
 }
+      const next = addRecentMedia(prior, { target, kind, title, lastOpenedAt: Date.now() });
+              filter: touchBrightness !== 1 ? `brightness(${touchBrightness})` : undefined,

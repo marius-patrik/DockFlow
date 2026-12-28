@@ -1,9 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { parseYaml } from '@/lib/parse-yaml';
 import { THEME_VARIABLES } from '@/lib/theme-registry';
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
-const json = (path: string) => JSON.parse(read(path));
+const yamlDoc = (path: string) => parseYaml(read(path));
 
 const DOCK = 'max(0px, calc(var(--dock-radius) - var(--dock-padding)))';
 const CHIP = 'max(0px, calc(var(--omnibar-radius) - var(--shell-spacing)))';
@@ -37,7 +38,7 @@ describe('concentric radius (STYLING-ENGINE §G)', () => {
     expect(Math.max(0, 999 - 4)).toBeGreaterThan(100);
     expect(Math.max(0, 16 - 4)).toBe(12);
     // VS Code ships a 6px omnibar radius as data: chip derives to 2px.
-    const vscode = json('profiles/vscode/color.json');
+    const vscode = yamlDoc('profiles/vscode/color.yaml');
     const vars = vscode.settings?.['appearance.themeVars']?.dark ?? {};
     expect(vars['--omnibar-radius']).toBe('6px');
     expect(Math.max(0, 6 - 4)).toBe(2);
@@ -46,8 +47,11 @@ describe('concentric radius (STYLING-ENGINE §G)', () => {
   });
 
   test('explicit profile values still win as data (macOS dock)', () => {
-    const macos = json('profiles/macos/color.json');
+    const macos = yamlDoc('profiles/macos/color.yaml');
     const text = JSON.stringify(macos);
     expect(text).toContain('"--dock-button-radius":"0.75rem"');
   });
 });
+const json = (path: string) => JSON.parse(read(path));
+    const vscode = json('.data/resourcepacks/vscode/themes/vscode.json');
+    const macos = json('.data/resourcepacks/macos/themes/macos.json');

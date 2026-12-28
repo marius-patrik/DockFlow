@@ -25,6 +25,8 @@ import {
 import { CurveProperties } from '@/components/blender/CurveProperties';
 import { EditModeSidebar } from '@/components/blender/EditModeSidebar';
 import { GeometryNodesProperties } from '@/components/blender/GeometryNodesProperties';
+import { GreasePencilProperties } from '@/components/blender/GreasePencilProperties';
+import { InputProperties } from '@/components/blender/InputProperties';
 import { LatticeProperties } from '@/components/blender/LatticeProperties';
 import { MaterialProperties } from '@/components/blender/MaterialProperties';
 import { MetaballProperties } from '@/components/blender/MetaballProperties';
@@ -33,12 +35,17 @@ import { PaintProperties } from '@/components/blender/PaintProperties';
 import { ParticleProperties } from '@/components/blender/ParticleProperties';
 import { PhysicsProperties } from '@/components/blender/PhysicsProperties';
 import { PointCloudProperties } from '@/components/blender/PointCloudProperties';
+import { RenderProperties } from '@/components/blender/RenderProperties';
 import { SceneObjectProperties } from '@/components/blender/SceneObjectProperties';
+import { ScriptingProperties } from '@/components/blender/ScriptingProperties';
 import { SculptProperties } from '@/components/blender/SculptProperties';
+import { SequencerProperties } from '@/components/blender/SequencerProperties';
 import { SurfaceProperties } from '@/components/blender/SurfaceProperties';
 import { TextProperties } from '@/components/blender/TextProperties';
+import { TrackingProperties } from '@/components/blender/TrackingProperties';
 import { UvProperties } from '@/components/blender/UvProperties';
 import { VolumeProperties } from '@/components/blender/VolumeProperties';
+import { WorkspacesProperties } from '@/components/blender/WorkspacesProperties';
 import { WorldLightProperties } from '@/components/blender/WorldLightProperties';
 import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
@@ -209,6 +216,13 @@ export function BlenderPanel() {
   const physicsOperator = useMutation(trpc.blender.physicsOperator.mutationOptions());
   const armatureOperator = useMutation(trpc.blender.armatureOperator.mutationOptions());
   const animationOperator = useMutation(trpc.blender.animationOperator.mutationOptions());
+  const greasePencilOperator = useMutation(trpc.blender.greasePencilOperator.mutationOptions());
+  const renderOperator = useMutation(trpc.blender.renderOperator.mutationOptions());
+  const sequencerOperator = useMutation(trpc.blender.sequencerOperator.mutationOptions());
+  const trackingOperator = useMutation(trpc.blender.trackingOperator.mutationOptions());
+  const scriptingOperator = useMutation(trpc.blender.scriptingOperator.mutationOptions());
+  const workspacesOperator = useMutation(trpc.blender.workspacesOperator.mutationOptions());
+  const inputOperator = useMutation(trpc.blender.inputOperator.mutationOptions());
   const [particleFrame, setParticleFrame] = useState(30);
   const materialUpdateTimer = useRef<number | null>(null);
 
@@ -1388,6 +1402,224 @@ export function BlenderPanel() {
                     ...(options?.settings ? { settings: options.settings as never } : {}),
                     ...(options?.driver ? { driver: options.driver as never } : {}),
                     ...(options?.shapeKey ? { shapeKey: options.shapeKey } : {}),
+                  }),
+                )
+              }
+            />
+          </div>
+        )}
+        {sceneId !== null && document && (
+          <div className="max-h-[45%] shrink-0 overflow-y-auto">
+            <GreasePencilProperties
+              document={document}
+              onOperator={(operator, options) =>
+                void runOperator(() =>
+                  greasePencilOperator.mutateAsync({
+                    sceneId,
+                    operator,
+                    ...(options?.greasePencilId ? { greasePencilId: options.greasePencilId } : {}),
+                    ...(options?.layerId ? { layerId: options.layerId } : {}),
+                    ...(options?.materialId ? { materialId: options.materialId } : {}),
+                    ...(options?.modifierId ? { modifierId: options.modifierId } : {}),
+                    ...(options?.effectId ? { effectId: options.effectId } : {}),
+                    ...(options?.name ? { name: options.name } : {}),
+                    ...(options?.preset ? { preset: options.preset } : {}),
+                    ...(options?.frame !== undefined ? { frame: options.frame } : {}),
+                    ...(options?.amount !== undefined ? { amount: options.amount } : {}),
+                    ...(options?.brush ? { brush: options.brush } : {}),
+                    ...(options?.sculptBrush ? { sculptBrush: options.sculptBrush } : {}),
+                    ...(options?.positions ? { positions: options.positions } : {}),
+                    ...(options?.pressures ? { pressures: options.pressures } : {}),
+                    ...(options?.position ? { position: options.position } : {}),
+                    ...(options?.radius !== undefined ? { radius: options.radius } : {}),
+                    ...(options?.strength !== undefined ? { strength: options.strength } : {}),
+                    ...(options?.color ? { color: options.color } : {}),
+                    ...(options?.blank !== undefined ? { blank: options.blank } : {}),
+                    ...(options?.keyframeType ? { keyframeType: options.keyframeType } : {}),
+                    ...(options?.modifierType ? { modifierType: options.modifierType } : {}),
+                    ...(options?.effectType ? { effectType: options.effectType } : {}),
+                    ...(options?.params ? { params: options.params } : {}),
+                    ...(options?.svg ? { svg: options.svg } : {}),
+                    ...(options?.layer ? { layer: options.layer as never } : {}),
+                    ...(options?.material ? { material: options.material as never } : {}),
+                    ...(options?.settings ? { settings: options.settings } : {}),
+                    ...(options?.onionSkinning
+                      ? { onionSkinning: options.onionSkinning as never }
+                      : {}),
+                    ...(options?.brushSettings ? { brushSettings: options.brushSettings } : {}),
+                  }),
+                )
+              }
+            />
+          </div>
+        )}
+        {sceneId !== null && document && (
+          <div className="max-h-[45%] shrink-0 overflow-y-auto">
+            <RenderProperties
+              document={document}
+              onOperator={(operator, options) =>
+                void runOperator(() =>
+                  renderOperator.mutateAsync({
+                    sceneId,
+                    operator,
+                    ...(options?.name ? { name: options.name } : {}),
+                    ...(options?.frame !== undefined ? { frame: options.frame } : {}),
+                    ...(options?.viewLayerId ? { viewLayerId: options.viewLayerId } : {}),
+                    ...(options?.pass ? { pass: options.pass } : {}),
+                    ...(options?.nodeId ? { nodeId: options.nodeId } : {}),
+                    ...(options?.nodeType ? { nodeType: options.nodeType } : {}),
+                    ...(options?.amount !== undefined ? { amount: options.amount } : {}),
+                    ...(options?.settings ? { settings: options.settings } : {}),
+                  }),
+                )
+              }
+            />
+          </div>
+        )}
+        {sceneId !== null && document && (
+          <div className="max-h-[45%] shrink-0 overflow-y-auto">
+            <SequencerProperties
+              document={document}
+              onOperator={(operator, options) =>
+                void runOperator(() =>
+                  sequencerOperator.mutateAsync({
+                    sceneId,
+                    operator,
+                    ...(options?.stripId ? { stripId: options.stripId } : {}),
+                    ...(options?.stripType ? { stripType: options.stripType } : {}),
+                    ...(options?.effectType ? { effectType: options.effectType } : {}),
+                    ...(options?.modifierType ? { modifierType: options.modifierType } : {}),
+                    ...(options?.name ? { name: options.name } : {}),
+                    ...(options?.frame !== undefined ? { frame: options.frame } : {}),
+                    ...(options?.amount !== undefined ? { amount: options.amount } : {}),
+                    ...(options?.channel !== undefined ? { channel: options.channel } : {}),
+                    ...(options?.settings ? { settings: options.settings } : {}),
+                    ...(options?.strip ? { strip: options.strip } : {}),
+                  }),
+                )
+              }
+            />
+          </div>
+        )}
+        {sceneId !== null && document && (
+          <div className="max-h-[45%] shrink-0 overflow-y-auto">
+            <TrackingProperties
+              document={document}
+              onOperator={(input) =>
+                void runOperator(() =>
+                  trackingOperator.mutateAsync({
+                    sceneId,
+                    operator: input.operator as
+                      | 'addTrack'
+                      | 'deleteTrack'
+                      | 'addMarker'
+                      | 'clearTrackPath'
+                      | 'copyTrack'
+                      | 'joinTracks'
+                      | 'averageTracks'
+                      | 'filterTracks'
+                      | 'refineTrack'
+                      | 'solveCamera'
+                      | 'setupScene'
+                      | 'addMask'
+                      | 'addMaskLayer'
+                      | 'addMaskPoint'
+                      | 'exportTracking',
+                    ...(input.trackId ? { trackId: input.trackId } : {}),
+                    ...(input.otherTrackId ? { otherTrackId: input.otherTrackId } : {}),
+                    ...(input.maskId ? { maskId: input.maskId } : {}),
+                    ...(input.layerId ? { layerId: input.layerId } : {}),
+                    ...(input.name ? { name: input.name } : {}),
+                    ...(input.frame !== undefined ? { frame: input.frame } : {}),
+                    ...(input.x !== undefined ? { x: input.x } : {}),
+                    ...(input.y !== undefined ? { y: input.y } : {}),
+                    ...(input.maxError !== undefined ? { maxError: input.maxError } : {}),
+                  }),
+                )
+              }
+            />
+          </div>
+        )}
+        {sceneId !== null && document && (
+          <div className="max-h-[45%] shrink-0 overflow-y-auto">
+            <ScriptingProperties
+              document={document}
+              onOperator={(input) =>
+                void runOperator(() =>
+                  scriptingOperator.mutateAsync({
+                    sceneId,
+                    operator: input.operator,
+                    ...(input.textId ? { textId: input.textId } : {}),
+                    ...(input.name ? { name: input.name } : {}),
+                    ...(input.source !== undefined ? { source: input.source } : {}),
+                    ...(input.template ? { template: input.template } : {}),
+                    ...(input.find !== undefined ? { find: input.find } : {}),
+                    ...(input.replace !== undefined ? { replace: input.replace } : {}),
+                    ...(input.addonId ? { addonId: input.addonId } : {}),
+                    ...(input.manifest ? { manifest: input.manifest } : {}),
+                    ...(input.event ? { event: input.event } : {}),
+                    ...(input.nodeOp ? { nodeOp: input.nodeOp } : {}),
+                    ...(input.nodeId ? { nodeId: input.nodeId } : {}),
+                    ...(input.expression ? { expression: input.expression } : {}),
+                    ...(input.value !== undefined ? { value: input.value } : {}),
+                  }),
+                )
+              }
+            />
+          </div>
+        )}
+        {sceneId !== null && document && (
+          <div className="max-h-[45%] shrink-0 overflow-y-auto">
+            <WorkspacesProperties
+              document={document}
+              onOperator={(input) =>
+                void runOperator(() =>
+                  workspacesOperator.mutateAsync({
+                    sceneId,
+                    operator: input.operator,
+                    ...(input.workspaceId ? { workspaceId: input.workspaceId } : {}),
+                    ...(input.areaId ? { areaId: input.areaId } : {}),
+                    ...(input.otherAreaId ? { otherAreaId: input.otherAreaId } : {}),
+                    ...(input.name ? { name: input.name } : {}),
+                    ...(input.editorType ? { editorType: input.editorType } : {}),
+                    ...(input.region ? { region: input.region } : {}),
+                    ...(input.direction ? { direction: input.direction } : {}),
+                    ...(input.tab ? { tab: input.tab } : {}),
+                    ...(input.key ? { key: input.key } : {}),
+                    ...(input.value !== undefined ? { value: input.value } : {}),
+                    ...(input.source !== undefined ? { source: input.source } : {}),
+                    ...(input.format ? { format: input.format } : {}),
+                    ...(input.mode ? { mode: input.mode } : {}),
+                    ...(input.pie ? { pie: input.pie } : {}),
+                    ...(input.item ? { item: input.item } : {}),
+                    ...(input.panelId ? { panelId: input.panelId } : {}),
+                    ...(input.query ? { query: input.query } : {}),
+                    ...(input.index !== undefined ? { index: input.index } : {}),
+                  }),
+                )
+              }
+            />
+          </div>
+        )}
+        {sceneId !== null && document && (
+          <div className="max-h-[45%] shrink-0 overflow-y-auto">
+            <InputProperties
+              document={document}
+              onOperator={(input) =>
+                void runOperator(() =>
+                  inputOperator.mutateAsync({
+                    sceneId,
+                    operator: input.operator,
+                    ...(input.bindingId ? { bindingId: input.bindingId } : {}),
+                    ...(input.operatorId ? { operatorId: input.operatorId } : {}),
+                    ...(input.label ? { label: input.label } : {}),
+                    ...(input.context ? { context: input.context } : {}),
+                    ...(input.chord ? { chord: input.chord } : {}),
+                    ...(input.preset ? { preset: input.preset } : {}),
+                    ...(input.key ? { key: input.key } : {}),
+                    ...(input.value !== undefined ? { value: input.value } : {}),
+                    ...(input.source !== undefined ? { source: input.source } : {}),
+                    ...(input.color ? { color: input.color } : {}),
                   }),
                 )
               }

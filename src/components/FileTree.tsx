@@ -72,6 +72,7 @@ interface FileEntry {
   name: string;
   path: string;
   type: 'file' | 'directory';
+  symlink?: boolean;
   size: number;
   modifiedAt: string;
 }
@@ -138,6 +139,12 @@ export function FileTree({
   const { data: session } = useSession();
   const openFile = useAppStore((state) => state.openFile);
   const selectedFile = useActiveFilePath();
+  // One-shot tab-menu reveal: expands/scrolls even with autoReveal
+  // off, and wins over autoReveal until another editor activates.
+  const explorerRevealRequest = useAppStore((state) => state.explorerRevealRequest);
+  const revealPath = explorerRevealRequest?.path ?? null;
+  const revealNonce = explorerRevealRequest?.nonce;
+  const treeRef = useRef<HTMLDivElement>(null);
   const [dialog, setDialog] = useState<DialogState>(null);
   const [dialogValue, setDialogValue] = useState('');
   const dialogToken = useRef(0);
@@ -148,6 +155,7 @@ export function FileTree({
   const sortOrder = resolveExplorerSortOrder(useSetting('explorer.sortOrder'));
   const confirmDelete = useSetting<boolean>('explorer.confirmDelete') !== false;
   const autoReveal = useSetting<boolean>('explorer.autoReveal') !== false;
+  const autoRevealPath = revealPath ?? (autoReveal ? selectedFile : null);
   const gitDecorationsEnabled = useSetting<boolean>('git.decorationsEnabled') !== false;
   const badgesSetting = useSetting<boolean>('explorer.decorationsBadges') !== false;
   const colorsSetting = useSetting<boolean>('explorer.decorationsColors') !== false;
@@ -207,14 +215,28 @@ export function FileTree({
   }, [searchInput]);
 
   useEffect(() => {
-    if (!autoReveal || !selectedFile) return;
-    const timer = setTimeout(() => {
-      document
-        .querySelector(`[data-explorer-path="${CSS.escape(selectedFile)}"]`)
-        ?.scrollIntoView({ block: 'nearest' });
-    }, 150);
+    const targetPath = revealPath ?? (autoReveal ? selectedFile : null);
+    if (!targetPath) return;
+    // Ancestor folders load async, so a one-shot reveal retries until
+    // the row exists; plain autoReveal keeps its single delayed scroll.
+    // Scoped to this tree instance (sidebar + Files tab both mount one).
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let attempts = 0;
+    const scrollToRow = () => {
+      const row = treeRef.current?.querySelector(
+        `[data-explorer-path="${CSS.escape(targetPath)}"]`,
+      );
+      if (row) {
+        row.scrollIntoView({ block: 'nearest' });
+        return;
+      }
+      attempts += 1;
+      if (revealNonce !== undefined && attempts < 20) timer = setTimeout(scrollToRow, 100);
+    };
+    timer = setTimeout(scrollToRow, 150);
     return () => clearTimeout(timer);
-  }, [autoReveal, selectedFile]);
+    // revealNonce re-runs the scroll when the same file is revealed again.
+  }, [autoReveal, selectedFile, revealPath, revealNonce]);
 
   const invalidate = async () => {
     await queryClient.invalidateQueries(trpc.files.list.queryFilter());
@@ -586,7 +608,9 @@ export function FileTree({
           data-explorer-name={entry.name}
           {...ctxAttrs('file', { path: entry.path, name: entry.name, label: entry.name })}
           data-tree-row
-          data-highlight-active={selectedFile === entry.path || undefined}
+          data-highlight-active={
+            selectedFile === entry.path || revealPath === entry.path || undefined
+          }
           draggable
           onDragStart={(event) => treeDragAndDrop.onDragStartEntry(event, entry)}
           onDragEnd={() => {
@@ -603,7 +627,8 @@ export function FileTree({
           data-compact={compact || undefined}
           className={cn(
             'flex w-full min-w-0 items-center text-left hover:bg-accent',
-            selectedFile === entry.path && 'bg-accent text-accent-foreground',
+            (selectedFile === entry.path || revealPath === entry.path) &&
+              'bg-accent text-accent-foreground',
           )}
           style={{
             paddingLeft: `${depth * workbench.treeIndent + (nested.length > 0 ? 8 : 22)}px`,
@@ -622,14 +647,22 @@ export function FileTree({
               decorationsColors &&
                 decorationFor(entry.path) &&
                 (decorationFor(entry.path) === 'U'
-                  ? 'text-emerald-600 dark:text-emerald-400'
+                  ? 'text-success'
                   : decorationFor(entry.path) === 'D'
                     ? 'text-destructive line-through'
-                    : 'text-amber-600 dark:text-amber-400'),
+                    : 'text-warning'),
             )}
           >
             {entry.name}
           </span>
+          {entry.symlink ? (
+            <span
+              className="ml-auto shrink-0 text-[10px] text-muted-foreground"
+              aria-label="Symbolic link"
+            >
+              ↗
+            </span>
+          ) : null}
           {decorationsBadges && decorationFor(entry.path) ? (
             <span className="ml-auto shrink-0 font-mono text-[10px] text-muted-foreground">
               {decorationFor(entry.path)}
@@ -644,7 +677,7 @@ export function FileTree({
           nested={nested}
           depth={depth}
           renderEntry={renderEntry}
-          autoRevealPath={autoReveal ? selectedFile : null}
+          autoRevealPath={autoRevealPath}
         >
           {(nestedOpen, toggleNested) => row(nestedOpen, toggleNested)}
         </NestedFileNode>
@@ -661,7 +694,7 @@ export function FileTree({
         sortOrder={sortOrder}
         treeIndent={workbench.treeIndent}
         treeGuides={workbench.treeRenderIndentGuides}
-        autoRevealPath={autoReveal ? selectedFile : null}
+        autoRevealPath={autoRevealPath}
         decorationForPath={decorationsBadges ? decorationFor : undefined}
         excludePatterns={excludePatterns}
         compactFolders={compactFolders}
@@ -676,6 +709,7 @@ export function FileTree({
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: tree-wide drop/paste target; rows are the keyboard path
     <div
+      ref={treeRef}
       className={cn('flex h-full min-h-0 w-full min-w-0 flex-col', !compact && 'bg-background')}
       onKeyDown={(event) => {
         // workbench.listKeyboardNavigation: Explorer type-ahead.
@@ -762,7 +796,7 @@ export function FileTree({
           listHorizontalScrolling && '[&_[data-slot=scroll-area-viewport]]:overflow-x-auto',
         )}
       >
-        <div className={cn('p-1.5', listHorizontalScrolling ? 'min-w-max' : 'min-w-0')}>
+        <div className={cn('p-1.5 pb-3', listHorizontalScrolling ? 'min-w-max' : 'min-w-0')}>
           {searchQuery.length >= 2 ? (
             <WorkspaceSearchResults query={searchQuery} density={density} />
           ) : root.isPending ? (
@@ -991,6 +1025,8 @@ function DirectoryNode({
       onClick={() => onFocusEntry(entry)}
       onDoubleClick={doubleClickExpand ? () => setOpen((value) => !value) : undefined}
       aria-expanded={open}
+      aria-label={label}
+      data-compact-folder={labelPrefix ? '' : undefined}
       className={cn(
         'flex w-full min-w-0 items-center text-left hover:bg-accent',
         isDropTarget && 'bg-accent text-accent-foreground outline outline-1 outline-ring',
@@ -1022,6 +1058,14 @@ function DirectoryNode({
       <span className={horizontalScrolling ? 'whitespace-nowrap' : 'min-w-0 truncate'}>
         {label}
       </span>
+      {entry.symlink ? (
+        <span
+          className="ml-auto shrink-0 text-[10px] text-muted-foreground"
+          aria-label="Symbolic link"
+        >
+          ↗
+        </span>
+      ) : null}
       {decoration ? (
         <span className="ml-auto shrink-0 font-mono text-[10px] text-muted-foreground">
           {decoration}
@@ -1109,3 +1153,84 @@ function NestedFileNode({
     </div>
   );
 }
+  nestExplorerEntries,
+} from '@/lib/workbench-options/nest-explorer-entries';
+/** Git decoration letter → dedicated theme var (§29 batch 3). */
+const GIT_DECORATION_COLORS: Record<string, string> = {
+  M: 'var(--git-decoration-modified-foreground)',
+  R: 'var(--git-decoration-modified-foreground)',
+  T: 'var(--git-decoration-modified-foreground)',
+  A: 'var(--git-decoration-added-foreground)',
+  D: 'var(--git-decoration-deleted-foreground)',
+  U: 'var(--git-decoration-untracked-foreground)',
+  C: 'var(--git-decoration-conflicting-foreground)',
+  '!': 'var(--git-decoration-ignored-foreground)',
+};
+  const fileNestingPatternsSetting = useSetting('explorer.fileNesting.patterns');
+  const fileNestingPatterns = fileNestingEnabled
+    ? parseFileNestingPatterns(fileNestingPatternsSetting)
+    : [];
+  const fileNestingExpand = useSetting<boolean>('explorer.fileNesting.expand') !== false;
+  const [nestingToggles, setNestingToggles] = useState<ReadonlyMap<string, boolean>>(new Map());
+    if (!autoReveal || !selectedFile) return;
+    const timer = setTimeout(() => {
+      document
+        .querySelector(`[data-explorer-path="${CSS.escape(selectedFile)}"]`)
+        ?.scrollIntoView({ block: 'nearest' });
+    }, 150);
+  }, [autoReveal, selectedFile]);
+    nestedChildren: FileEntry[] = [],
+      const nestingOpen = nestingToggles.get(entry.path) ?? fileNestingExpand;
+      const row = (
+          data-highlight-active={selectedFile === entry.path || undefined}
+            'flex w-full min-w-0 items-center gap-1.5 rounded-md px-2 text-left hover:bg-accent',
+            compact ? 'py-0.5 text-[13px]' : 'py-1.5 text-sm',
+            selectedFile === entry.path && 'bg-accent text-accent-foreground',
+            paddingLeft: `${depth * workbench.treeIndent + (nestedChildren.length > 0 ? 8 : 22)}px`,
+            ...(workbench.treeRenderIndentGuides !== 'none' && depth > 0
+              ? {
+                  backgroundImage: `repeating-linear-gradient(to right, transparent 0, transparent ${workbench.treeIndent - 1}px, var(--tree-indent-guides-stroke) ${workbench.treeIndent - 1}px, var(--tree-indent-guides-stroke) ${workbench.treeIndent}px)`,
+                  backgroundSize: `${depth * workbench.treeIndent}px 100%`,
+                  backgroundRepeat: 'no-repeat',
+                  backgroundPosition: '8px 0',
+                }
+              : {}),
+          {nestedChildren.length > 0 ? (
+            <span
+              aria-hidden
+              onClick={(event) => {
+                setNestingToggles((prev) => new Map(prev).set(entry.path, !nestingOpen));
+              }}
+              className="shrink-0"
+              <ChevronRight
+                className={cn('size-3.5 shrink-0 transition-transform', nestingOpen && 'rotate-90')}
+              decorationsColors && decorationFor(entry.path) === 'D' && 'line-through',
+            style={
+              decorationsColors && decorationFor(entry.path)
+                ? { color: GIT_DECORATION_COLORS[decorationFor(entry.path) ?? 'M'] }
+                : undefined
+            }
+            <span
+              className="ml-auto shrink-0 font-mono text-[10px]"
+              style={{ color: GIT_DECORATION_COLORS[decorationFor(entry.path) ?? 'M'] }}
+      if (nestedChildren.length === 0) return row;
+        <div key={entry.path} className="min-w-0">
+          {row}
+          {nestingOpen ? nestedChildren.map((child) => renderEntry(child, depth + 1)) : null}
+        autoRevealPath={autoReveal ? selectedFile : null}
+        fileNestingPatterns={fileNestingPatterns}
+            nestExplorerEntries(
+              fileNestingPatterns,
+            ).map((row) => renderEntry(row.entry, 0, row.children))
+  fileNestingPatterns,
+  renderEntry: (entry: FileEntry, depth: number, nestedChildren?: FileEntry[]) => React.ReactNode;
+  fileNestingPatterns: ReturnType<typeof parseFileNestingPatterns>;
+          fileNestingPatterns={fileNestingPatterns}
+        'flex w-full min-w-0 items-center gap-1.5 rounded-md px-2 text-left hover:bg-accent',
+        compact ? 'py-0.5 text-[13px]' : 'py-1.5 text-sm',
+      style={{ paddingLeft: `${depth * treeIndent + 8}px` }}
+        <span
+          className="ml-auto shrink-0 font-mono text-[10px]"
+          style={{ color: GIT_DECORATION_COLORS[decoration] }}
+    nestExplorerEntries(sortExplorerEntries(visibleChildren, sortOrder), fileNestingPatterns).map(
+      (row) => renderEntry(row.entry, depth + 1, row.children),

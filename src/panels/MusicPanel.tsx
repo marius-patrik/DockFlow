@@ -59,6 +59,8 @@ const MusicPerformanceView = lazy(() =>
 );
 
 import { MusicCatalogueView } from '@/components/music/music-catalogue-view';
+import { MusicLyricsView } from '@/components/music/music-lyrics-view';
+import { MusicMixesView } from '@/components/music/music-mixes-view';
 import { MusicPagesView } from '@/components/music/music-pages-view';
 import { MusicPlaybackControls } from '@/components/music/music-playback-controls';
 import { MusicPlaylistIoView } from '@/components/music/music-playlist-io-view';
@@ -74,6 +76,7 @@ import {
   MusicSmartPlaylistTemplates,
 } from '@/components/music/music-smart-playlist';
 import { MusicSocialView } from '@/components/music/music-social-view';
+import { MusicSourcesView } from '@/components/music/music-sources-view';
 import { MusicStatsView } from '@/components/music/music-stats-view';
 import { useMusicDevices } from '@/components/music/use-music-devices';
 import { PanelSidebar } from '@/components/PanelSidebar';
@@ -114,11 +117,17 @@ import {
 } from '@/lib/music-playback-engine';
 import {
   emptyQueue,
+  type MusicQueueContextKind,
   type MusicQueueItem,
   type MusicQueueState,
   nextQueueIndex,
   previousQueueIndex,
 } from '@/lib/music-queue';
+import {
+  buildContextQueue,
+  insertQueuedItems,
+  parseQueueDepthPrefs,
+} from '@/lib/music-queue-depth';
 import {
   effectiveStreamQuality,
   filterExplicit,
@@ -238,6 +247,9 @@ export function MusicPanel() {
     | 'creation'
     | 'playlistTools'
     | 'playlistPages'
+    | 'mixes'
+    | 'sources'
+    | 'lyrics'
     | 'discover'
     | 'enrichment'
     | 'social'
@@ -756,11 +768,23 @@ export function MusicPanel() {
     [nowPlaying, queryClient, trpc, updateEpisodeProgress],
   );
 
-  /** Replace the queue with a context (library/playlist) and play from index. */
-  const playContext = (items: MusicQueueItem[], index: number, contextLabel: string) => {
-    const next = { ...queue, items, currentIndex: index, contextLabel };
+  /** Replace the queue with a context (album/playlist/artist/radio/…)
+   * and play from index; kind + label ride along (slice 43). */
+  const playContext = (
+    items: MusicQueueItem[],
+    index: number,
+    contextLabel: string,
+    contextKind: MusicQueueContextKind = 'other',
+  ) => {
+    const next = buildContextQueue(items, {
+      kind: contextKind,
+      label: contextLabel,
+      startIndex: index,
+      shuffle: queue.shuffle,
+      repeat: queue.repeat,
+    });
     setQueue(next);
-    const item = items[index];
+    const item = next.items[next.currentIndex];
     if (item) playQueueItem(item);
   };
 
@@ -806,6 +830,7 @@ export function MusicPanel() {
                 items,
                 currentIndex: nextIndex,
                 contextLabel: t('music.autoplaySimilar'),
+                contextKind: 'radio',
               });
               const item = items[nextIndex];
               if (item) playQueueItem(item);
@@ -832,11 +857,10 @@ export function MusicPanel() {
   );
 
   const enqueue = (item: MusicQueueItem, next: boolean) => {
-    setQueue((current) => {
-      const items = [...current.items];
-      items.splice(next ? current.currentIndex + 1 : items.length, 0, item);
-      return { ...current, items };
-    });
+    const order = parseQueueDepthPrefs(
+      localStorage.getItem('dockflow.music.queueDepth'),
+    ).playNextOrder;
+    setQueue((current) => insertQueuedItems(current, [item], next ? 'next' : 'append', order));
     toast.add({ type: 'success', title: next ? t('music.playNext') : t('music.addedToQueue') });
   };
 
@@ -1071,7 +1095,7 @@ export function MusicPanel() {
                 if (suggestion.command) runShellCommand(suggestion.command);
                 else if (suggestion.trackId != null) {
                   const track = libraryById.get(suggestion.trackId);
-                  if (track) playContext([queueItemFor(track)], 0, t('music.library'));
+                  if (track) playContext([queueItemFor(track)], 0, t('music.library'), 'library');
                 }
               },
             })),
@@ -1184,7 +1208,13 @@ export function MusicPanel() {
         icon: Play,
         group: 'primary',
         priority: 110,
-        onSelect: () => playContext(tracks.map(queueItemFor), 0, target.label),
+        onSelect: () =>
+          playContext(
+            tracks.map(queueItemFor),
+            0,
+            target.label,
+            target.kind === 'track' ? 'other' : target.kind,
+          ),
       },
       'music.target.play-next': {
         label: t('music.playNext'),
@@ -1923,7 +1953,12 @@ export function MusicPanel() {
             tracks={library.data ?? []}
             history={history.data ?? []}
             onPlayContext={(tracks, index, label) =>
-              playContext(tracks.map(queueItemFor), index, label)
+              playContext(
+                tracks.map(queueItemFor),
+                index,
+                label,
+                view === 'albums' ? 'album' : view === 'artists' ? 'artist' : 'library',
+              )
             }
             onEnqueue={(track, next) => enqueue(queueItemFor(track), next)}
             onFavourite={(track) =>
@@ -1943,6 +1978,13 @@ export function MusicPanel() {
         {view === 'radio' && (
           <MusicRadioView
             onPlayStation={playStation}
+            onPlayLocalIds={(ids) => {
+              const items = ids
+                .map((id) => libraryById.get(id))
+                .filter(Boolean)
+                .map((track) => queueItemFor(track!));
+              if (items.length) playContext(items, 0, t('music.radioSeeded'), 'radio');
+            }}
             nowPlayingStationId={nowPlaying?.live ? (nowPlaying.stationId ?? null) : null}
           />
         )}
@@ -1986,6 +2028,7 @@ export function MusicPanel() {
                   .map(queueItemFor),
                 0,
                 label,
+                'mix',
               )
             }
           />
@@ -1993,6 +2036,9 @@ export function MusicPanel() {
         {view === 'creation' && <MusicCreationView />}
         {view === 'playlistTools' && <MusicPlaylistIoView />}
         {view === 'playlistPages' && <MusicPlaylistPagesView />}
+        {view === 'mixes' && <MusicMixesView />}
+        {view === 'sources' && <MusicSourcesView />}
+        {view === 'lyrics' && <MusicLyricsView />}
         {view === 'discover' && (
           <MusicDiscoveryView
             onPlaySet={(trackIds, label) =>
@@ -2003,6 +2049,7 @@ export function MusicPanel() {
                   .map(queueItemFor),
                 0,
                 label,
+                'mix',
               )
             }
           />
@@ -2017,6 +2064,7 @@ export function MusicPanel() {
                   .map(queueItemFor),
                 0,
                 label,
+                'mix',
               )
             }
           />
@@ -2120,6 +2168,7 @@ export function MusicPanel() {
         {view === 'queue' && (
           <MusicQueueView
             queue={queue}
+            positionMs={positionMs}
             onQueueChange={setQueue}
             onPlayItem={(index, item) => {
               setQueue({ ...queue, currentIndex: index });
@@ -2215,7 +2264,12 @@ export function MusicPanel() {
             trackIds={activePlaylistIds}
             tracks={activePlaylistTracks}
             onPlay={(index) =>
-              playContext(activePlaylistTracks.map(queueItemFor), index, activePlaylist.name)
+              playContext(
+                activePlaylistTracks.map(queueItemFor),
+                index,
+                activePlaylist.name,
+                'playlist',
+              )
             }
             onRename={() => {
               const name = window.prompt(t('music.renamePlaylist'), activePlaylist.name);
@@ -2450,3 +2504,24 @@ export function MusicPanel() {
     </div>
   );
 }
+  contextQueueItems,
+  enqueueQueueItem,
+      node.connect(gain).connect(analyser).connect(ctx.destination);
+      graphRef.current = { ctx, gain, analyser, filters };
+  }, [prefs, nowPlaying]);
+  const playContext = (rawItems: MusicQueueItem[], index: number, contextLabel: string) => {
+    const items = contextQueueItems(rawItems);
+              const items = [
+                ...queue.items,
+                ...similar.map(({ track }) => ({
+                  ...queueItemFor(track),
+                  origin: 'autoplay' as const,
+                })),
+              ];
+    // Slice 31: play-next and add-to-queue both join the manual block
+    // FIFO; the context resumes after it (see music-queue-context plan).
+    setQueue((current) => enqueueQueueItem(current, item));
+                onError={() => {
+                  if (sleepTimer?.kind === 'end-of-track') {
+                { ids, patch },
+            positionMs={positionMs}

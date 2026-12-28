@@ -22,28 +22,35 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
 import { AccessFormatsSection } from '@/components/image/AccessFormatsSection';
+import { AdjustmentsVerifySection } from '@/components/image/AdjustmentsVerifySection';
 import { AiSection } from '@/components/image/AiSection';
 import { AnalysisSection } from '@/components/image/AnalysisSection';
 import { AutomationSection } from '@/components/image/AutomationSection';
 import { CollaborationSection } from '@/components/image/CollaborationSection';
+import { ColourSection } from '@/components/image/ColourSection';
 import { DetailSection } from '@/components/image/DetailSection';
 import { EdgeStatesSection } from '@/components/image/EdgeStatesSection';
 import { EngineSection } from '@/components/image/EngineSection';
 import { FilterGallerySection } from '@/components/image/FilterGallerySection';
+import { HistoryVerifySection } from '@/components/image/HistoryVerifySection';
 import { ImportSection } from '@/components/image/ImportSection';
 import { InteractiveSection } from '@/components/image/InteractiveSection';
+import { LayersSection } from '@/components/image/LayersSection';
 import { MetadataSection } from '@/components/image/MetadataSection';
-import { ColourSection } from '@/components/image/ColourSection';
-import { SelectionSection } from '@/components/image/SelectionSection';
 import { OptionsSection } from '@/components/image/OptionsSection';
+import { PaintingVerifySection } from '@/components/image/PaintingVerifySection';
 import { PrepressSection } from '@/components/image/PrepressSection';
 import { PresetsSection } from '@/components/image/PresetsSection';
 import { RawPanelsSection } from '@/components/image/RawPanelsSection';
 import { RawSection } from '@/components/image/RawSection';
+import { RetouchVerifySection } from '@/components/image/RetouchVerifySection';
 import { ScriptingSection } from '@/components/image/ScriptingSection';
+import { SelectionSection } from '@/components/image/SelectionSection';
 import { TimelineSection } from '@/components/image/TimelineSection';
 import { ToolInventorySection } from '@/components/image/ToolInventorySection';
+import { TransformSection } from '@/components/image/TransformSection';
 import { TypeShapeSection } from '@/components/image/TypeShapeSection';
+import { TypeShapeVerifySection } from '@/components/image/TypeShapeVerifySection';
 import { VerificationSection } from '@/components/image/VerificationSection';
 import { WorkspaceSection } from '@/components/image/WorkspaceSection';
 import { NumericInput } from '@/components/NumericInput';
@@ -1789,6 +1796,13 @@ export function ImagePanel() {
             <MetadataSection doc={doc} />
             <ColourSection doc={doc} />
             <SelectionSection doc={doc} />
+            <LayersSection doc={doc} />
+            <TransformSection doc={doc} />
+            <TypeShapeVerifySection doc={doc} />
+            <PaintingVerifySection doc={doc} />
+            <AdjustmentsVerifySection doc={doc} />
+            <RetouchVerifySection doc={doc} />
+            <HistoryVerifySection doc={doc} />
           </>
         )}
         {doc && (

@@ -1,6 +1,6 @@
 # Plan + contract: context bus
 
-Status: slices 1–5 implemented 2026-12-27 (contract, producers, Send-to, composer chips + @file/@diff/@selection/@terminal/@page mentions, chat/Percy/ACP consumers, create-PR branch card/dialog, branch-from-issue, PR checks + send-failing-checks, per-hunk review, omnibar/palette/toolbar actions). ADR-0030. Positive statements
+Status: slices 1–5 implemented 2026-12-27 (contract, producers, Send-to, composer chips + @file/@diff/@selection/@terminal/@page mentions, chat/Assistant/ACP consumers, create-PR branch card/dialog, branch-from-issue, PR checks + send-failing-checks, per-hunk review, omnibar/palette/toolbar actions). ADR-0030. Positive statements
 only; this file is the contract the code is built against. Source:
 `docs/ARCHITECTURE-PRODUCT-REVIEW.md` §7 (context bus + create-PR loop).
 
@@ -9,7 +9,7 @@ only; this file is the contract the code is built against. Source:
 Anything Patrik is looking at in Dockflow reaches an agent in one action:
 editor selection, file, git diff, terminal output, DB result, browser page,
 diagram, document selection. One "Send to …" surface routes context to the
-Chat tab (LiteLLM models), the Percy bridge conversation, or an ACP agent
+Chat tab (LiteLLM models), the Assistant bridge conversation, or an ACP agent
 session. The same loop closes on the way out: Source Control creates pull
 requests, shows PR status/checks, and branches from issues, so work an
 agent produces lands as a reviewable PR without leaving Dockflow.
@@ -17,8 +17,8 @@ agent produces lands as a reviewable PR without leaving Dockflow.
 ## Current state (2026-12-27)
 
 - Chat tab: `chat` conversations (LiteLLM via AI SDK), `acp` conversations
-  (ACP stdio agents, SSE events, permission queue), pinned `percy`
-  conversation (file bridge `ops/percy-bridge.md`, owner-only). Messages
+  (ACP stdio agents, SSE events, permission queue), pinned `assistant`
+  conversation (file bridge `ops/assistant-bridge.md`, owner-only). Messages
   persist as AI SDK UIMessage `parts` jsonb (`conversations`,
   `chat_messages`); attachments are upload-only.
 - Context targets exist for right-click (`src/lib/context-target.ts`) and
@@ -93,7 +93,7 @@ Rules:
   explains why in its tooltip.
 - Items render to one canonical markdown block per item (header line with
   label + ref, fenced body) in `renderContextItems()` on the server; the
-  Chat UI chip preview, Percy bridge text, and ACP prompt all use that
+  Chat UI chip preview, Assistant bridge text, and ACP prompt all use that
   exact rendering, so every consumer sees identical context.
 
 ### 2. Producers — capture hooks
@@ -144,9 +144,9 @@ export function captureContext(target: ContextTarget): Promise<ContextItem[]>;
 - "Send to" opens the Chat tab composer with context chips attached
   (label, kind icon, remove, expand-to-preview with the exact rendered
   markdown). Patrik types the instruction and picks the destination:
-  current conversation, new Chat conversation (model picker), Percy, or
+  current conversation, new Chat conversation (model picker), Assistant, or
   an ACP agent (existing session or new). Destination defaults to the
-  last used; Percy is first when the bridge is available.
+  last used; Assistant is first when the bridge is available.
 - `@` in the composer opens file mention search (ripgrep-backed file
   list, same source as omnibar Code mode); selecting inserts a `file`
   item chip. `@selection`, `@diff`, `@terminal`, `@page` insert the
@@ -163,7 +163,7 @@ export function captureContext(target: ContextTarget): Promise<ContextItem[]>;
 context.send({
   destination:
     | { kind: 'chat'; conversationId?: number; model?: string }
-    | { kind: 'percy' }
+    | { kind: 'assistant' }
     | { kind: 'acp'; conversationId?: number; agentId?: string },
   message: string,
   items: ContextItem[],
@@ -176,13 +176,13 @@ context.send({
   `data-context` part) to the conversation, then dispatches per kind:
   - `chat`: existing `POST /api/chat` streaming path with the rendered
     context prepended to the user turn.
-  - `percy`: existing bridge inbox file; `text` = instruction + rendered
+  - `assistant`: existing bridge inbox file; `text` = instruction + rendered
     context; bridge protocol gains an optional `context` array field
-    (additive; Percy reads items structurally when present).
+    (additive; Assistant reads items structurally when present).
   - `acp`: existing `acp.prompt` with rendered context as the prompt
     prefix; ACP resource-link content blocks carry `ref.path` files
     natively when the agent advertises support, markdown otherwise.
-- Ownership: conversations stay owner-scoped exactly as today; Percy
+- Ownership: conversations stay owner-scoped exactly as today; Assistant
   destination keeps the owner-only bridge gate; ACP sessions keep their
   workspace-root fs/terminal restrictions.
 - Failures surface as typed errors (`context-too-large`,
@@ -201,7 +201,7 @@ sidebar; GitHub panel remains the browsing surface):
 - "Create pull request" action (toolbar, context menu on branch,
   palette): dialog with base branch picker (default: repo default
   branch), title (prefilled from branch name / last commit), body
-  (prefilled with commit list; "Draft with Percy/agent" fills it through
+  (prefilled with commit list; "Draft with Assistant/agent" fills it through
   the context bus with the branch diff as a `diff` item), draft toggle,
   labels/reviewers pickers when the token scopes allow. Submit pushes
   the branch first when it has no upstream (explicit checkbox, default
@@ -210,10 +210,10 @@ sidebar; GitHub panel remains the browsing surface):
 - Branch from issue: issue rows (GitHub panel + omnibar) gain "Create
   branch" — name prefilled `issue-<n>-<slug>`, created from the default
   branch via `git.createBranch` + checkout; the issue becomes a context
-  item offered to Percy/ACP in the same dialog ("Send issue to agent").
+  item offered to Assistant/ACP in the same dialog ("Send issue to agent").
 - PR checks in Source Control: failing check names link out; "Send
   failing checks to agent" captures PR + check output as context items.
-- Agent diff review ties in: ACP/Percy edits appear in Source Control as
+- Agent diff review ties in: ACP/Assistant edits appear in Source Control as
   ordinary changes; per-hunk accept/reject is the follow-up slice (§7),
   and commit → push → create-PR completes the loop from the same panel.
 
@@ -249,11 +249,11 @@ GitHub section and the create-PR action explains itself in its tooltip.
 ### 7. Slices (each shippable, verified before the next)
 
 1. Types + registry + capture for editor selection/file/diff/terminal;
-   "Send to" submenu + composer chips; `context.send` to chat + Percy.
+   "Send to" submenu + composer chips; `context.send` to chat + Assistant.
 2. ACP destination + `@` mentions + DB/page/diagram/document producers.
 3. Create-PR: branch card, dialog, `github.*` additions, branch-from-issue.
 4. PR checks + send-failing-checks; agent per-hunk diff review surface.
-5. Polish: omnibar "Send … to Percy" actions, palette entries, profile
+5. Polish: omnibar "Send … to Assistant" actions, palette entries, profile
    defaults, docs (PRD row, ADR, AGENTS.md) updated per slice.
 
 ### 8. Verification
@@ -261,7 +261,7 @@ GitHub section and the create-PR action explains itself in its tooltip.
 - `scripts/context-bus-smoke.ts`: item validation, caps/truncation,
   sensitive exclusion, canonical rendering, @mention hydration, send to
   each destination against mock ACP + bridge tmp dirs.
-- Headless flows: select code → Send to Percy → chip + message in Chat;
+- Headless flows: select code → Send to Assistant → chip + message in Chat;
   staged diff → Send to chat; create-PR dialog against a scratch repo
   (dry-run mode flag stops before `pulls.create`).
 - `bun run verify` green; bundle budgets unchanged (producers lazy with

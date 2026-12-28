@@ -6,7 +6,14 @@
  */
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { classifyAccess, mapAccessError } from '../src/lib/video-access';
+import { evaluateProfileDefaults, multiViewLayout } from '../src/lib/video-and-more';
 import { audioFilterChain, normalizeAudioEffects, parseReplayGain } from '../src/lib/video-audio';
+import {
+  audioCodecPlan,
+  audioCodecsCatalogue,
+  selectAudioTrack,
+} from '../src/lib/video-audio-codecs';
 import {
   buildRendererTranscodeArgs,
   buildSsdpSearch,
@@ -14,6 +21,8 @@ import {
   parseSinkProtocolInfo,
   rendererProfileById,
 } from '../src/lib/video-cast';
+import { classifyVideoCodec, codecsCatalogue, videoCodecPlan } from '../src/lib/video-codecs';
+import { classifyContainer, containerPlan, containersCatalogue } from '../src/lib/video-containers';
 import {
   buildConvertArgs,
   buildExtractArgs,
@@ -21,6 +30,8 @@ import {
   validateSoutUrl,
 } from '../src/lib/video-convert';
 import { DEFAULT_EFFECTS, normalizeEffects } from '../src/lib/video-display';
+import { chainCost, VIDEO_EFFECTS } from '../src/lib/video-effects';
+import { MUXERS, VIDEO_ENCODERS } from '../src/lib/video-encoding';
 import {
   BUILTIN_EXTENSIONS,
   matchExtensions,
@@ -30,9 +41,8 @@ import {
 } from '../src/lib/video-extensions';
 import { assessHardLimits, VIDEO_HARD_LIMITS } from '../src/lib/video-hard-limits';
 import { continueWatchingRow, storagePolicyPlan } from '../src/lib/video-home';
-import { chainCost, VIDEO_EFFECTS } from '../src/lib/video-effects';
-import { evaluateMenus, VIDEO_MENUS } from '../src/lib/video-menus';
 import { hotkeyConflicts, VIDEO_HOTKEYS } from '../src/lib/video-hotkeys';
+import { evaluateMenus, VIDEO_MENUS } from '../src/lib/video-menus';
 import {
   classifyLibraryView,
   describeStream,
@@ -64,6 +74,7 @@ import {
   resolveRangeRequest,
   VIDEO_PIPELINE_CATALOGUE,
 } from '../src/lib/video-pipeline';
+import { liveDvr, nextQueueItem, stopPlan } from '../src/lib/video-playback-depth';
 import {
   nextPlayIndex,
   parseBookmarks,
@@ -85,6 +96,7 @@ import {
   timeshiftExportSegments,
   validateCustomProfile,
 } from '../src/lib/video-recording';
+import { recoverSession, sleepTimerPlan, stateKeyFor } from '../src/lib/video-session';
 import {
   applySoutUrlOptions,
   buildSapPacket,
@@ -1902,6 +1914,79 @@ check(
       'effectsCatalogue' in videoRouter._def.procedures &&
       'effectsChainEvaluate' in videoRouter._def.procedures,
   );
+  check(
+    'access modules + classify + error actions (§36)',
+    classifyAccess('rtsp://cam.local/s').module?.id === 'rtsp' &&
+      classifyAccess('https://u:p@x.test/v.mp4').displayUrl.includes('p@') === false &&
+      mapAccessError('401 Unauthorized').actions.includes('credentials') &&
+      'accessCatalogue' in videoRouter._def.procedures &&
+      'accessClassify' in videoRouter._def.procedures &&
+      'accessError' in videoRouter._def.procedures,
+  );
+  check(
+    'session recovery + sleep timer + state key (§37)',
+    recoverSession({ savedAt: 0, players: [{ source: '/a.mkv', playing: true }] }, 1000).players[0]
+      .playing === false &&
+      sleepTimerPlan({ mode: 'minutes', minutes: 10 }).fireInSec === 600 &&
+      stateKeyFor('https://u:p@h/a') === stateKeyFor('https://h/a') &&
+      'sessionRecover' in videoRouter._def.procedures &&
+      'sessionSleepTimer' in videoRouter._def.procedures &&
+      'sessionExport' in videoRouter._def.procedures,
+  );
+  check(
+    'and-more multi-view + profile defaults (§32)',
+    multiViewLayout(['a', 'b'], 0).ok &&
+      !evaluateProfileDefaults({ name: 'kids', ratingsCap: 'PG' }, { kind: 'play', rating: 'R' })
+        .allowed &&
+      'moreMultiView' in videoRouter._def.procedures &&
+      'moreHdr' in videoRouter._def.procedures,
+  );
+  check(
+    'playback depth stop/queue/live-DVR (§5/§6)',
+    stopPlan(42, 'keep-position').resumeSec === 42 &&
+      nextQueueItem({ length: 3, index: 2, loop: 'all', shuffle: false }).index === 0 &&
+      liveDvr({ windowStartSec: 0, liveEdgeSec: 3600, positionSec: 3500 }).behindLiveSec === 100 &&
+      'playbackStopPlan' in videoRouter._def.procedures &&
+      'playbackLiveDvr' in videoRouter._def.procedures,
+  );
+  check(
+    'containers catalogue + sniff-wins + plan (§2)',
+    containersCatalogue().total === 23 &&
+      classifyContainer({ name: 'movie.mp4', probeFormat: 'matroska,webm' }).sniffWins &&
+      containerPlan({ name: 'movie.swf' }).action === 'status' &&
+      containerPlan({ name: 'a.mp4', moovAtEnd: true }).repairs.length === 1 &&
+      'containersCatalogue' in videoRouter._def.procedures &&
+      'containerPlan' in videoRouter._def.procedures &&
+      'containerImageSequence' in videoRouter._def.procedures,
+  );
+  check(
+    'codecs catalogue + Hi10P/HDR plan (§3)',
+    codecsCatalogue().total === 22 &&
+      classifyVideoCodec({ codecName: 'h264', pixFmt: 'yuv420p10le' }).hi10p &&
+      videoCodecPlan({ codecName: 'prores', pixFmt: 'yuv422p10le' }).action === 'transcode' &&
+      videoCodecPlan({ codecName: 'hevc', dolbyVisionProfile: 5 }).action === 'status' &&
+      'codecsCatalogue' in videoRouter._def.procedures &&
+      'codecPlan' in videoRouter._def.procedures &&
+      'codecHdr' in videoRouter._def.procedures &&
+      'codecGeometry' in videoRouter._def.procedures,
+  );
+  check(
+    'audio codecs catalogue + DTS plan + track select (§4)',
+    audioCodecsCatalogue().total === 18 &&
+      audioCodecPlan({ codecName: 'dts', channels: 6, clientDirect: true }).action ===
+        'transcode' &&
+      audioCodecPlan({ codecName: 'aac', disabled: true }).action === 'disabled' &&
+      selectAudioTrack(
+        [
+          { index: 1, codec: 'eac3', language: 'en', isDefault: true },
+          { index: 2, codec: 'aac', language: 'cs' },
+        ],
+        { languages: ['cs'] },
+      ).index === 2 &&
+      'audioCodecsCatalogue' in videoRouter._def.procedures &&
+      'audioCodecPlan' in videoRouter._def.procedures &&
+      'audioTrackSelect' in videoRouter._def.procedures,
+  );
   await rm(path.join(process.cwd(), 'video-output', 'disc'), { recursive: true, force: true });
 
   // DVD folder with IFO tables: region 2, one title, 2 chapters,
@@ -2037,7 +2122,59 @@ check(
       'hotkeyCatalogue' in videoRouter._def.procedures &&
       'hotkeyConflicts' in videoRouter._def.procedures,
   );
+  check(
+    'and-more multi-view + profile defaults (§32)',
+    multiViewLayout(['a', 'b'], 0).ok &&
+      !evaluateProfileDefaults({ name: 'kids', ratingsCap: 'PG' }, { kind: 'play', rating: 'R' })
+        .allowed &&
+      'moreMultiView' in videoRouter._def.procedures &&
+      'moreHdr' in videoRouter._def.procedures,
+  );
   await rm(path.join(process.cwd(), 'video-output', 'disc'), { recursive: true, force: true });
+}
+
+{
+  const fragOut = path.join(dir, 'frag.mp4');
+  const fragCode = await runArgs(
+    buildConvertArgs({
+      inputPath: mkvPath,
+      outputPath: fragOut,
+      profile: { ...profileById('mp4-h264')!, crf: null, videoBitrateKbps: 2000 },
+      options: {
+        rateControl: 'cbr',
+        gopFrames: 60,
+        bFrames: 2,
+        tune: 'film',
+        encoderProfile: 'high',
+        encoderLevel: '4.1',
+        fragmentedMp4: true,
+      },
+    }),
+  );
+  const fragProbe = fragCode === 0 ? await probeFile(fragOut) : null;
+  const fragBytes = fragCode === 0 ? await Bun.file(fragOut).arrayBuffer() : new ArrayBuffer(0);
+  const fragText = new TextDecoder('latin1').decode(fragBytes);
+  const rawOut = path.join(dir, 'raw.h264');
+  const rawCode = await runArgs(
+    buildConvertArgs({
+      inputPath: mkvPath,
+      outputPath: rawOut,
+      profile: profileById('raw-h264')!,
+    }),
+  );
+  const rawProbe = rawCode === 0 ? await probeFile(rawOut).catch(() => null) : null;
+  check(
+    'encoding matrix CBR/fragmented/raw + catalogue/procedures (§35)',
+    fragCode === 0 &&
+      (fragProbe?.streams.some((x) => x.codec === 'h264') ?? false) &&
+      fragText.includes('moof') &&
+      rawCode === 0 &&
+      (rawProbe?.streams.every((x) => x.kind === 'video') ?? false) &&
+      MUXERS.length === 10 &&
+      VIDEO_ENCODERS.length === 9 &&
+      'encodingCatalogue' in videoRouter._def.procedures &&
+      'jobRetry' in videoRouter._def.procedures,
+  );
 }
 
 await rm(openDir, { recursive: true, force: true });

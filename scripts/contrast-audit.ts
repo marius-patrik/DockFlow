@@ -3,12 +3,14 @@
  * STYLING-ENGINE §A/§K). Checks every built-in profile, light + dark,
  * over the declared contrast pairs in src/lib/contrast/ — the same
  * engine behind the theme-editor warnings. Pre-existing failures are
- * pinned in contrast-baseline.json (only shrinks); new failures fail
+ * pinned in contrast-baseline.yaml (only shrinks); new failures fail
  * verify.
  * Usage: bun scripts/contrast-audit.ts [--write-baseline]
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { parseYaml } from '../src/lib/parse-yaml';
+import { stringifyYaml } from '../src/lib/stringify-yaml';
 
 const root = path.join(import.meta.dir, '..');
 type Rgba = [number, number, number, number];
@@ -162,7 +164,11 @@ function auditProfile(
   };
   for (const fgVar of vars.keys()) {
     if (!fgVar.endsWith('-foreground') && fgVar !== '--foreground') continue;
-    const base = fgVar === '--foreground' ? '--background' : fgVar.slice(0, -'-foreground'.length);
+    const rawBase =
+      fgVar === '--foreground' ? '--background' : fgVar.slice(0, -'-foreground'.length);
+    // An inactive foreground sits on its surface's background
+    // (--activitybar-inactive-foreground on --activitybar-background).
+    const base = rawBase.replace(/-inactive$/, '');
     if (fgVar.includes('-glyph-')) continue; // glyph sits on coloured disc, close-hover pair covers it
     const bgVar = vars.has(`${base}-background`)
       ? `${base}-background`
@@ -184,9 +190,11 @@ const all: Failure[] = [];
 for (const mode of ['dark', 'light'] as const) all.push(...auditProfile('defaults', mode, {}));
 const profilesDir = path.join(root, 'profiles');
 for (const name of readdirSync(profilesDir).sort()) {
-  const file = path.join(profilesDir, name, 'color.json');
+  const file = path.join(profilesDir, name, 'color.yaml');
   if (!existsSync(file)) continue;
-  const doc = JSON.parse(readFileSync(file, 'utf8'));
+  const doc = parseYaml<{ settings?: Record<string, Record<string, Record<string, string>>> }>(
+    readFileSync(file, 'utf8'),
+  );
   const themeVars = doc?.settings?.['appearance.themeVars'] ?? {};
   for (const mode of ['dark', 'light'] as const) {
     if (themeVars[mode]) all.push(...auditProfile(name, mode, themeVars[mode]));
@@ -194,21 +202,17 @@ for (const name of readdirSync(profilesDir).sort()) {
 }
 all.sort((a, b) => a.key.localeCompare(b.key));
 
-const baselinePath = path.join(root, 'scripts/contrast-baseline.json');
+const baselinePath = path.join(root, 'scripts/contrast-baseline.yaml');
 if (process.argv.includes('--write-baseline')) {
   writeFileSync(
     baselinePath,
-    `${JSON.stringify(
-      all.map(({ key, ratio, threshold }) => ({ key, ratio, threshold })),
-      null,
-      2,
-    )}\n`,
+    stringifyYaml(all.map(({ key, ratio, threshold }) => ({ key, ratio, threshold }))),
   );
   console.log(`contrast-audit: baseline written (${all.length} pinned failures)`);
   process.exit(0);
 }
 const baseline: Failure[] = existsSync(baselinePath)
-  ? JSON.parse(readFileSync(baselinePath, 'utf8'))
+  ? parseYaml<Failure[]>(readFileSync(baselinePath, 'utf8'))
   : [];
 const pinned = new Map(baseline.map((f) => [f.key, f.ratio]));
 // A new var that merely aliases a pinned pair's exact colours in the same
@@ -244,3 +248,26 @@ if (fresh.length) {
   process.exit(1);
 }
 console.log(`contrast-audit: ok (${all.length} pinned, 0 new)`);
+ * pinned in contrast-baseline.json (only shrinks); new failures fail
+    const base = fgVar === '--foreground' ? '--background' : fgVar.slice(0, -'-foreground'.length);
+const packsDir = path.join(root, '.data', 'resourcepacks');
+for (const name of readdirSync(packsDir).sort()) {
+  const file = path.join(packsDir, name, 'themes', `${name}.json`);
+  const doc = JSON.parse(readFileSync(file, 'utf8'));
+const baselinePath = path.join(root, 'scripts/contrast-baseline.json');
+    `${JSON.stringify(
+      all.map(({ key, ratio, threshold }) => ({ key, ratio, threshold })),
+      null,
+      2,
+    )}\n`,
+  ? JSON.parse(readFileSync(baselinePath, 'utf8'))
+  const file = path.join(profilesDir, name, 'color.json');
+  // Shrink-only: keep baseline keys that still fail, with current ratios.
+  // Alias failures (same colours as a pinned pair) are not added, so
+  // writing the baseline can never grow it.
+  const pinnedKeys = new Set(baseline.map((f) => f.key));
+  const kept = all.filter((f) => pinnedKeys.has(f.key));
+      kept.map(({ key, ratio, threshold }) => ({ key, ratio, threshold })),
+    `contrast-audit: baseline written (${kept.length} pinned failures, was ${baseline.length})`,
+const aliasCount = all.filter((f) => !pinned.has(f.key)).length;
+console.log(`contrast-audit: ok (${all.length - aliasCount} pinned, ${aliasCount} alias, 0 new)`);
