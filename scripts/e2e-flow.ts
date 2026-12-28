@@ -52,6 +52,15 @@ try {
   const domClick = (locator: ReturnType<typeof page.locator>) =>
     locator.evaluate((element: HTMLElement) => element.click()).catch(() => undefined);
   const bodyText = () => page.evaluate(() => document.body?.textContent ?? '').catch(() => '');
+  // Fresh profiles get the remote-server startup dialog (no servers
+  // configured); it modal-blocks panel probes until dismissed.
+  const dismissServerDialog = async () => {
+    const button = page.locator('button', { hasText: 'Continue without a server' }).first();
+    if ((await button.count().catch(() => 0)) > 0) {
+      await domClick(button);
+      await page.waitForTimeout(500);
+    }
+  };
   const pageErrors: string[] = [];
   page.on('pageerror', (error: Error) => pageErrors.push(String(error).slice(0, 200)));
   const authResponses: string[] = [];
@@ -67,6 +76,7 @@ try {
     .waitFor({ state: 'attached', timeout: 90_000 })
     .catch(() => undefined);
   check('shell renders', (await bodyText()).includes('Dockflow'));
+  await dismissServerDialog();
 
   // --- Sign in (create the fixed test account on first run) --------------
   // Several account-control variants mount at once (sidebar/bar/activity)
@@ -171,13 +181,17 @@ try {
     signedIn ? '' : `auth=[${authResponses.join(' | ')}] body=${signedInBody.slice(0, 300)}`,
   );
 
+  await dismissServerDialog();
+
   // --- Open panels ---------------------------------------------------------
   async function openPanel(name: string, probe: () => Promise<boolean>) {
     // DOM click: real clicks can hang while the dev server recompiles
     // lazy panel chunks; the handler exercised is the same.
     let opened = false;
     for (let attempt = 0; attempt < 4 && !opened; attempt++) {
-      const button = page.getByRole('button', { name, exact: true }).first();
+      let button = page.getByRole('button', { name, exact: true }).first();
+      if ((await button.count().catch(() => 0)) === 0)
+        button = page.locator(`button[aria-label="${name}"]`).first();
       // count() does not wait: a missing button fails the probe in
       // seconds instead of burning the 60s default timeout per attempt.
       if ((await button.count().catch(() => 0)) > 0)
