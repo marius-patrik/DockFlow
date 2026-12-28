@@ -70,6 +70,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
+import { freezeAllowsBranch, loadClientFreeze } from './client-freeze';
 import {
   isTodoPath,
   mergeTodoTables,
@@ -1010,7 +1011,17 @@ async function main() {
       : base;
   const { unmerged, merged, tips } = await discover(baseRef);
   const wts = await worktreeMap();
-  const selected = tips.filter((t) => only.length === 0 || only.includes(t)).slice(0, limit);
+  const freeze = loadClientFreeze(root);
+  const requested = tips.filter((t) => only.length === 0 || only.includes(t));
+  // Client-working freeze: land only batch/fix/process/client
+  // tips; feature tips stay held (explicit --only does not
+  // override; DOCKFLOW_FREEZE=0 lifts for one run).
+  const heldTips = freeze.active ? requested.filter((t) => !freezeAllowsBranch(t, freeze)) : [];
+  if (heldTips.length)
+    console.log(
+      `client-working freeze ACTIVE: holding ${heldTips.length} feature tip(s): ${heldTips.join(', ')}`,
+    );
+  const selected = requested.filter((t) => freezeAllowsBranch(t, freeze)).slice(0, limit);
   console.log(
     `land-all: ${unmerged.length} unmerged branch(es), ${tips.length} stack tip(s), ` +
       `${merged.length} already merged into ${baseRef}; landing ${selected.length}${dryRun ? ' (dry run)' : ''}`,

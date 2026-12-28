@@ -306,7 +306,12 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   local<->remote, deletes merged/ancestor/duplicate branches +
   clean worktrees, draft-PRs orphan tips, keeps auto-merge capped
   (batch PRs + oldest landable PR into `dev`, excess disarmed;
-  `hold`/`no-auto-merge` opts out). Ready = ready-for-review;
+  `hold`/`no-auto-merge` opts out). Client-working freeze
+  (`.agents/freeze.json`, Patrik 2026-12-28 17:06): while active,
+  hygiene/land-all arm/land only batch + fix/process/client PRs,
+  feature constituents stay held and are disarmed if re-armed
+  (`scripts/client-freeze.ts`); lift only when Patrik can use the
+  client. Ready = ready-for-review;
   draft = WIP, never lands, runs no CI; behind-base PRs skip all CI shards incl. docs (Up-to-date blocks merge; update = new head = full CI). Dev/main push CI cancels superseded runs. WIP limit 24 tips+dirty in `scripts/dispatch.ts` (integration exempt); one tip per stack — extending a stack deletes its ancestor branch/worktree, hygiene enforces within 30 min.
 - Worktree-by-default (enforced): dispatch via
   `bun scripts/dispatch.ts <task>` (slot + worktree/branch off `dev` +
