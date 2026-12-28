@@ -182,7 +182,7 @@ describe('gradient mesh', () => {
       width: 100,
       height: 100,
       appearance: { opacity: 1, items: [fillItem(paint)] },
-    };
+    } as unknown as VectorNode;
     doc.nodes = [node];
     const expanded = expandMesh(doc, 'rect-1');
     expect(expanded.nodes).toHaveLength(4);
@@ -207,7 +207,7 @@ describe('document ops + normalisation + SVG', () => {
         width: 10,
         height: 10,
         appearance: defaultAppearance(),
-      },
+      } as unknown as VectorNode,
     ];
     const next = applyGradientToSelection(doc, ['a'], bw, 'fill');
     expect(next.nodes[0].appearance.items.some((i) => i.paint.type === 'gradient')).toBe(true);
@@ -248,7 +248,7 @@ describe('document ops + normalisation + SVG', () => {
         width: 100,
         height: 100,
         appearance: { opacity: 1, items: [fillItem(mesh)] },
-      },
+      } as unknown as VectorNode,
     ];
     const svg = exportSvg(doc);
     expect(svg).toContain('data-dockflow-gradient');
@@ -275,15 +275,3 @@ describe('document ops + normalisation + SVG', () => {
     expect(linear).toContain('offset="0.25"');
   });
 });
-      opacity: 1,
-      blendMode: 'normal',
-      shape: 'rectangle',
-    } as unknown as VectorNode;
-        opacity: 1,
-        blendMode: 'normal',
-        shape: 'rectangle',
-      } as unknown as VectorNode,
-        opacity: 1,
-        blendMode: 'normal',
-        shape: 'rectangle',
-      } as unknown as VectorNode,

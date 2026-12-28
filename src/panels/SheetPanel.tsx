@@ -1033,3 +1033,11 @@ export function SheetPanel() {
               }),
             merge: async (workbook, sourceWorkbook, onConflict) =>
               mergeCellStylesMut.mutateAsync({ workbook, sourceWorkbook, onConflict }),
+          JSON.stringify({ ...handle.save(), ...extrasRef.current, ...cellStylesRef.current }),
+      return saved ? withTables({ ...saved, ...extrasRef.current, ...cellStylesRef.current }) : null;
+      return saved ? withTables({ ...saved, ...extrasRef.current, ...cellStylesRef.current }) : null;
+      cellStylesRef.current = {
+        cellStyles: workbook.cellStyles ?? [],
+        deletedBuiltInCellStyles: workbook.deletedBuiltInCellStyles ?? [],
+        cellStyleAssignments: workbook.cellStyleAssignments ?? {},
+      };

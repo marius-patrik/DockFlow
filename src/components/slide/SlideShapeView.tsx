@@ -925,3 +925,42 @@ export function SlideShapeView(props: SlideShapeViewProps) {
     </div>
   );
 }
+        {rings.flatMap((series, ring) => {
+        ? (type === 'combo' ? [chart.series[0]] : chart.series).flatMap((series, si) => {
+            const seriesCount = type === 'combo' ? 1 : chart.series.length;
+            const slot = 90 / count;
+            return series.values.map((value, i) => (
+              <rect
+                key={`${series.name}-${chart.categories[i] ?? series.name}`}
+                x={7 + i * slot + (si * slot * 0.7) / seriesCount}
+                y={y(value)}
+                width={(slot * 0.7) / seriesCount}
+                height={54 - y(value)}
+                fill={series.color}
+            ));
+            key={r}
+        shape.kind !== 'smartart' &&
+        shape.kind !== 'video' &&
+        shape.kind !== 'audio' &&
+        shape.kind !== 'cameo' ? (
+    shape.kind === 'video' ||
+    shape.kind === 'audio' ||
+    shape.kind === 'cameo' ||
+    shape.kind === 'ink' ||
+  if (!interactive && shape.hyperlink && !props.onFollowLink) {
+      <a
+        href={shape.hyperlink}
+        target="_blank"
+        rel="noreferrer"
+        className="absolute block"
+        style={style}
+        aria-label={shape.screenTip || shape.altText || shape.text || shape.name}
+        data-screen-tip={shape.screenTip || undefined}
+        onClick={(e) => e.stopPropagation()}
+        onMouseEnter={() => {
+          if (shape.actionOn === 'hover' && shape.actionKind !== 'none')
+            props.onFollowLink?.(shape);
+        }}
+      >
+        {content}
+      </a>

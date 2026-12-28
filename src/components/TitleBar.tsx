@@ -57,3 +57,5 @@ export function TitleBar() {
     </header>
   );
 }
+ * the title bar, the window frame owns it), composing the same way.
+ * Edit mode always shows it so it stays configurable.

@@ -2014,3 +2014,33 @@ export default function App() {
     </QueryClientProvider>
   );
 }
+  const secondarySidebarSideSetting = useSetting<string>('general.secondarySidebarSide');
+  const secondarySidebarWidthSetting = useSetting<number>('general.secondarySidebarWidth');
+  // general.prefetchStrategy picks pinned (default) / recents / all / off.
+      prefetchStrategy === 'recents' || prefetchStrategy === 'all' || prefetchStrategy === 'off'
+        : 'pinned';
+  // Legacy secondary sidebar side/width apply live when the canonical
+  // appearance.sidebar* values are unset (migration fallbacks; the
+  // canonical values win when present). First run is skipped so a
+  // restored layout is not overridden on load.
+  const legacySecondarySeen = useRef(false);
+    if (!legacySecondarySeen.current) {
+      legacySecondarySeen.current = true;
+      !isSecondarySidebarSide(sidebarPosition) &&
+      isSecondarySidebarSide(secondarySidebarSideSetting) &&
+      secondarySidebarSideSetting !== useAppStore.getState().secondarySidebarSide
+      setSecondarySidebarSide(secondarySidebarSideSetting);
+  }, [secondarySidebarSideSetting, sidebarPosition]);
+  const legacySecondaryWidthSeen = useRef(false);
+    if (!legacySecondaryWidthSeen.current) {
+      legacySecondaryWidthSeen.current = true;
+      typeof sidebarWidthSetting !== 'number' &&
+      typeof secondarySidebarWidthSetting === 'number'
+      setSecondarySidebarWidth(secondarySidebarWidthSetting);
+  }, [secondarySidebarWidthSetting, sidebarWidthSetting]);
+      className={`${resolvedTheme === 'dark' ? 'dark' : 'light'} h-dvh bg-(--shell-background) text-(--shell-foreground)`}
+                    pinnedTabs={{
+                      enabled: true,
+                      compact: getSettingsValues()['editor.pinnedTabSizing'] === 'compact',
+                      contextMenuItem: false,
+      {(zenMode && zenSilentNotifications) || notificationsDoNotDisturb ? null : (

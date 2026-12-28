@@ -95,6 +95,11 @@ import { videoSubtitleProcedures } from './video-subtitles';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
 
 /**
+ * Video server (docs/plans/video-player.md): ffprobe probing, pipeline
+ * decision, ffmpeg HLS segment cache, snapshots/storyboard, tRPC router
+ * and the plain-HTTP streaming surface. Implementation is split one
+ * function per file under ./video/; this barrel keeps the public API.
+ *
  * Video slice 1 (docs/plans/video-player.md): server probes with ffprobe,
  * decides direct / remux / audio-transcode / transcode from the client's
  * decode capabilities, and prepares every byte the client decodes —

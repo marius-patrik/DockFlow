@@ -909,3 +909,12 @@ export function UntitledCodeEditor({ panelId = 'document' }: { panelId?: string 
 export function EditorFilePanel(props: { params: { path: string } }) {
   return <RealFileEditor path={props.params.path} />;
 }
+import { associatedLanguage } from '@/lib/workbench-options/associated-language';
+  const fileAssociations = parseFileAssociations(useSetting<unknown>('files.associations'));
+  const wordWrap = useSetting<boolean>('editor.wordWrap');
+  const minimap = useSetting<boolean>('editor.minimap');
+        associatedLanguage(path, fileAssociations) ?? file.data.language,
+/** Code panel: untitled buffer when no file tab is open. Legacy
+ * `editor` panel id; the Document app hosts the same surface. */
+export function EditorPanel() {
+  return <UntitledCodeEditor panelId="editor" />;

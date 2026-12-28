@@ -2258,3 +2258,15 @@ export function SlidePanel() {
     </div>
   );
 }
+const LOCAL_KEY = 'dockflow-slide-deck';
+function loadLocal(): SlideDeck {
+  try {
+    const raw = localStorage.getItem(LOCAL_KEY);
+    if (raw) return slideDeckSchema.parse(JSON.parse(raw));
+  } catch {
+    /* fresh deck */
+  return blankDeck();
+  const [deck, setDeck] = useState<SlideDeck>(loadLocal);
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(next));
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(next));
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(next));

@@ -894,3 +894,11 @@ function DiffView({ selected, view }: { selected: SelectedDiff; view: 'side' | '
     />
   );
 }
+  // git.autofetch: silent interval fetch while this panel is mounted;
+  // errors stay silent so an offline remote cannot spam toasts. Fetch
+  // once on mount too, then on the configured period.
+      onError: () => {},
+  const silentFetchRef = silentFetch.mutate;
+    silentFetchRef();
+    const timer = setInterval(() => silentFetchRef(), autofetchPeriodMs);
+  }, [autofetch, autofetchPeriodMs, enabled, silentFetchRef]);
