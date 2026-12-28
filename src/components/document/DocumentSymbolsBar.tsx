@@ -2,6 +2,8 @@ import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { SymbolsRequiredField } from '@/components/document/symbols-required-field';
+import { FormErrorSummary, focusFormField } from '@/components/FormErrorSummary';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -33,6 +35,7 @@ import {
   searchEmoji,
   searchSymbols,
 } from '@/lib/document/symbols';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { omitUndefined } from '@/lib/omit-undefined';
 
 /**
@@ -82,6 +85,8 @@ export function DocumentSymbolsBar({
   const [selected, setSelected] = useState<string>('');
   const [autoCorrectText, setAutoCorrectText] = useState('');
   const [message, setMessage] = useState('');
+  const [assignSubmitted, setAssignSubmitted] = useState(false);
+  const [equationSubmitted, setEquationSubmitted] = useState(false);
   const [equationSource, setEquationSource] = useState('');
   const [equationDisplay, setEquationDisplay] = useState(false);
   const [structureKind, setStructureKind] = useState('fraction');
@@ -122,6 +127,30 @@ export function DocumentSymbolsBar({
     return (category?.emoji ?? []).map((entry) => ({ ...entry, category: category?.id ?? '' }));
   }, [emojiQuery, emojiCategory]);
 
+  const assignErrors = assignSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: 'document-symbol-search',
+          label: t('document.symSymbols', 'Symbols'),
+          message: selected ? null : t('document.symPickFirst', 'Pick a symbol first.'),
+        },
+        {
+          fieldId: 'document-symbol-autocorrect',
+          label: t('document.symAutoCorrect', 'AutoCorrect:'),
+          message: autoCorrectText.trim() ? null : t('formFieldRequired'),
+        },
+      ])
+    : [];
+  const equationErrors = equationSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: 'document-equation-source',
+          label: t('document.symEquationSource', 'New equation (Alt+=) — linear source'),
+          message: equationSource.trim() ? null : t('formFieldRequired'),
+        },
+      ])
+    : [];
+
   const remember = (char: string) => {
     const next = pushRecentSymbol(recent, char);
     setRecent(next);
@@ -156,6 +185,11 @@ export function DocumentSymbolsBar({
   };
 
   const assignAutoCorrect = () => {
+    setAssignSubmitted(true);
+    if (!selected || !autoCorrectText.trim()) {
+      focusFormField(selected ? 'document-symbol-autocorrect' : 'document-symbol-search');
+      return;
+    }
     const result = assignSymbolAutoCorrect(autoCorrectOptions, autoCorrectText, selected);
     if (!result.ok) {
       setMessage(result.error);
@@ -169,11 +203,24 @@ export function DocumentSymbolsBar({
       }),
     );
     setAutoCorrectText('');
+    setAssignSubmitted(false);
+  };
+
+  const requireEquationSource = () => {
+    setEquationSubmitted(true);
+    if (equationSource.trim()) return true;
+    focusFormField('document-equation-source');
+    return false;
   };
 
   const insertEquation = (source: string) => {
     const trimmed = applyMathAutoCorrect(source.trim());
-    if (!trimmed) return;
+    if (!trimmed) {
+      setEquationSubmitted(true);
+      focusFormField('document-equation-source');
+      return;
+    }
+    setEquationSubmitted(false);
     editor
       .chain()
       .focus()
@@ -332,32 +379,38 @@ export function DocumentSymbolsBar({
             <Button
               size="sm"
               className="h-7 px-2 text-xs"
-              disabled={!selected}
-              onClick={() => insertText(selected, true)}
+              onClick={() => {
+                if (!selected) {
+                  setAssignSubmitted(true);
+                  focusFormField('document-symbol-search');
+                  return;
+                }
+                insertText(selected, true);
+              }}
             >
               {t('document.symInsert', 'Insert')}
             </Button>
-            <label className={LABEL_CLASS} htmlFor="document-symbol-autocorrect">
-              {t('document.symAutoCorrect', 'AutoCorrect:')}
-              <Input
-                id="document-symbol-autocorrect"
-                className="h-7 w-36 text-xs"
-                value={autoCorrectText}
-                placeholder="(c)"
-                onChange={(event) => setAutoCorrectText(event.target.value)}
-              />
-            </label>
+            <SymbolsRequiredField
+              id="document-symbol-autocorrect"
+              label={t('document.symAutoCorrect', 'AutoCorrect:')}
+              value={autoCorrectText}
+              placeholder="(c)"
+              errors={assignErrors}
+              className="h-7 w-36 text-xs"
+              onChange={setAutoCorrectText}
+              onEnter={assignAutoCorrect}
+            />
             <Button
               variant="secondary"
               size="sm"
               className="h-7 px-2 text-xs"
-              disabled={!selected || !autoCorrectText.trim()}
               onClick={assignAutoCorrect}
             >
               {t('document.symAssign', 'Assign')}
             </Button>
             {message ? <span className="text-xs text-muted-foreground">{message}</span> : null}
           </div>
+          <FormErrorSummary errors={assignErrors} />
         </>
       ) : null}
 
@@ -521,8 +574,8 @@ export function DocumentSymbolsBar({
               variant="ghost"
               size="sm"
               className="h-7 px-2 text-xs"
-              disabled={!equationSource.trim()}
               onClick={() => {
+                if (!requireEquationSource()) return;
                 const next = saveEquationToGallery(userGallery, '', equationSource);
                 setUserGallery(next);
                 try {
@@ -538,10 +591,10 @@ export function DocumentSymbolsBar({
               variant="ghost"
               size="sm"
               className="h-7 px-2 text-xs"
-              disabled={!equationSource.trim()}
-              onClick={() =>
-                editor.chain().focus().insertContent(equationToNormalText(equationSource)).run()
-              }
+              onClick={() => {
+                if (!requireEquationSource()) return;
+                editor.chain().focus().insertContent(equationToNormalText(equationSource)).run();
+              }}
             >
               {t('document.eqToNormalText', 'Convert to normal text')}
             </Button>
@@ -559,19 +612,17 @@ export function DocumentSymbolsBar({
             ))}
           </div>
           <div className="flex flex-wrap items-end gap-2">
-            <label className={`${LABEL_CLASS} flex-1`} htmlFor="document-equation-source">
-              {t('document.symEquationSource', 'New equation (Alt+=) — linear source')}
-              <Input
+            <div className="flex-1">
+              <SymbolsRequiredField
                 id="document-equation-source"
-                className="h-7 text-xs"
+                label={t('document.symEquationSource', 'New equation (Alt+=) — linear source')}
                 value={equationSource}
                 placeholder="\frac{-b \pm \sqrt{b^2 - 4ac}}{2a}"
-                onChange={(event) => setEquationSource(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter') insertEquation(equationSource);
-                }}
+                errors={equationErrors}
+                onChange={setEquationSource}
+                onEnter={() => insertEquation(equationSource)}
               />
-            </label>
+            </div>
             <span className="min-w-24 text-base italic">
               {equationSource ? equationPreview(equationSource) : ''}
             </span>
@@ -586,12 +637,12 @@ export function DocumentSymbolsBar({
             <Button
               size="sm"
               className="h-7 px-2 text-xs"
-              disabled={!equationSource.trim()}
               onClick={() => insertEquation(equationSource)}
             >
               {t('document.symInsert', 'Insert')}
             </Button>
           </div>
+          <FormErrorSummary errors={equationErrors} />
           <div className="flex flex-wrap items-start gap-2">
             <div>
               <p className="mb-1 text-xs text-muted-foreground">

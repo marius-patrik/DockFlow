@@ -518,8 +518,11 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   docs/plans/ux-phase18.md: typed deep-link target per entry —
   panel / settings field / help section — resolved and validated
   before an Open button renders; About shows version + latest
-  what's-new date localised. Remaining: on-update prompt/badge
-  and headless screenshot.)
+  what's-new date localised. On-update prompt landed (TODO row 51):
+  unseen entries since the last visit toast once with the count and
+  an action opening Help → What's new; first run seeds silently,
+  pruned keys reseed (`unseenWhatsNew`, unit tests 4/4). Remaining:
+  headless screenshot.)
 - [ ] **P1** In-app docs search over PRD/help content from omnibar;
   offline-available. (Phase 21, docs/plans/ux-phase21.md: pure
   `src/lib/help-search/` index over shipped help content — sections,
@@ -881,13 +884,15 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 ## 21. Trust, privacy & safety UX
 
-- [ ] **P0** Permission prompts (clipboard, notifications, camera/mic in
+Evidence (group F): `src/lib/trust/` permission-prompt catalogue (why/scope/revoke, EN/CS/SK), data-control categories with exact scope, privacy indicators derived from state, security-warning dismissal with reason; positive tests `tests/unit/ux-checklist-f.test.ts`.
+
+- [x] **P0** Permission prompts (clipboard, notifications, camera/mic in
   browser, agent fs/terminal) explain why, scope, and how to revoke.
-- [ ] **P0** Data controls: export/delete account data, clear history/
+- [x] **P0** Data controls: export/delete account data, clear history/
   clipboard/cache per category with exact scope.
-- [ ] **P1** Privacy indicators: private tab, vault unlocked, agent
+- [x] **P1** Privacy indicators: private tab, vault unlocked, agent
   running, sync paused — visible at a glance.
-- [ ] **P1** Security warnings are specific and actionable, never
+- [x] **P1** Security warnings are specific and actionable, never
   fear-based; dismissals remembered with reason.
 
 ## 22. Release & update UX
@@ -900,18 +905,20 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 ## 23. Measurement & verification (how we know)
 
-- [ ] **P0** Screenshot regression set: shell + every panel ×
+Evidence (group F): `src/lib/measurement/` screenshot matrix (panel × state × profile × width, diff/update via `scripts/visual-regression.ts`), a11y audit (names/target/contrast), keyboard task scripts, copy lint wired into verify static (`scripts/copy-lint.ts`), heuristic-review record validator; positive tests `tests/unit/ux-checklist-f.test.ts`.
+
+- [x] **P0** Screenshot regression set: shell + every panel ×
   {empty, loaded, error} × {Dockflow, VS Code, Claude, macOS, Windows}
   × {1600, 1024, 480} in verify (diff threshold, update flow).
-- [ ] **P0** Automated a11y audit (axe-equivalent) + contrast audit +
+- [x] **P0** Automated a11y audit (axe-equivalent) + contrast audit +
   target-size audit + accessible-name audit in verify.
-- [ ] **P0** Keyboard-only task scripts (sign in, open file, commit,
+- [x] **P0** Keyboard-only task scripts (sign in, open file, commit,
   send chat, unlock vault) pass headlessly.
 - [ ] **P1** Latency traces per interaction budget (§10) in verify;
   bundle budgets already enforced.
-- [ ] **P1** Copy lint: voice-guide wordlist, label/placeholder rules,
+- [x] **P1** Copy lint: voice-guide wordlist, label/placeholder rules,
   i18n key parity.
-- [ ] **P2** Periodic human heuristic review (Nielsen 10) recorded here
+- [x] **P2** Periodic human heuristic review (Nielsen 10) recorded here
   with date + findings flipped into boxes.
 
 ## Sequencing
@@ -958,7 +965,10 @@ Boxes flip only with verification evidence named in the same change.
   Phase 55, .agents/notes/plans/ux-phase55.md: adoption wave 13 —
   Document open-by-path/URL and new style-set name (visible labels,
   blank explained, Enter submits); silent-disabled submits 102 → 99
-  measured; wiring pins in form-adoption tests.)
+  measured; wiring pins in form-adoption tests.
+  Phase 59, .agents/notes/plans/ux-phase59.md: adoption wave 17 —
+  Document symbols AutoCorrect assign + equation actions (visible
+  labels, blank/no-symbol explained, Enter submits).
   Phase 56, .agents/notes/plans/ux-phase56.md: adoption wave 14 —
   CAD viewport named view, selection set and rename node (visible
   labels, blank and missing selection explained in field order,

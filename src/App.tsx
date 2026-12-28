@@ -29,6 +29,7 @@ import { WindowOverview } from '@/components/WindowOverview';
 import { registerShellViewCommands, type ShellHelpSection } from '@/hooks/shell-view-commands';
 import { registerShellWindowCommands } from '@/hooks/shell-window-commands';
 import { useLayoutSync } from '@/hooks/use-layout-sync';
+import { useWhatsNewPrompt } from '@/hooks/use-whats-new-prompt';
 import { currentAccountEpoch, isCurrentAccount, setCurrentAccount } from '@/lib/account-epoch';
 import { useSession } from '@/lib/auth-client';
 import { installClipboardCapture, useClipboardManagerOpen } from '@/lib/clipboard';
@@ -168,6 +169,7 @@ function DockflowShell() {
   const notificationsDoNotDisturb =
     useSetting<boolean>('general.notificationsDoNotDisturb') === true;
   const toastDuration = useSetting<number>('appearance.toastDuration');
+  useWhatsNewPrompt();
   const mainCentered = centeredLayout || (zenMode && zenCenterLayout);
   const secondaryPanelEnabled = useSetting<boolean>('general.secondaryPanelEnabled');
   const secondarySidebarEnabled = useSetting<boolean>('general.secondarySidebarEnabled');
