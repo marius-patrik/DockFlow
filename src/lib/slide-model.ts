@@ -721,7 +721,9 @@ export const slideViewSettingsSchema = z.object({
   collapsedSections: z.array(z.string().max(100)).max(100).default([]),
   statusBarNotes: z.boolean().default(true),
   statusBarComments: z.boolean().default(true),
-  ribbonDisplay: z.enum(['autoHide', 'showTabs', 'showTabsAndCommands']).default('showTabsAndCommands'),
+  ribbonDisplay: z
+    .enum(['autoHide', 'showTabs', 'showTabsAndCommands'])
+    .default('showTabsAndCommands'),
   quickAccessPosition: z.enum(['above', 'below', 'hidden']).default('above'),
   taskPaneDock: z.enum(['right', 'left', 'floating', 'hidden']).default('right'),
   officeTheme: z.enum(['colorful', 'darkGray', 'black', 'white', 'system']).default('system'),

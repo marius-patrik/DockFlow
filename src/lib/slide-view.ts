@@ -1,10 +1,10 @@
 import {
   newSlideId,
-  slideViewSettingsSchema,
   type SlideDeck,
   type SlideGuide,
   type SlideShape,
   type SlideViewSettings,
+  slideViewSettingsSchema,
 } from './slide-model';
 
 /** View engine (slice 21, §11): presentation/master views, outline,
@@ -120,9 +120,7 @@ function patchBodyLevel(
             ...slide,
             shapes: slide.shapes.map((shape) => {
               if (shape.id !== shapeId || shape.role !== 'body') return shape;
-              const levels = shape.text
-                .split('\n')
-                .map((_, li) => shape.listLevels[li] ?? 0);
+              const levels = shape.text.split('\n').map((_, li) => shape.listLevels[li] ?? 0);
               levels[lineIndex] = Math.min(8, Math.max(0, (levels[lineIndex] ?? 0) + delta));
               return { ...shape, listLevels: levels };
             }),
