@@ -617,7 +617,7 @@ function FileActionDialog({
         ? t('repository.code.renameMessage', { path })
         : t('repository.code.deleteMessage', { path }),
   );
-  const fail = (error: Error) =>
+  const fail = (error: { message: string }) =>
     toast.add({ title: t('repository.code.writeFailed'), description: error.message });
   const write = useMutation(
     trpc.integrations.githubWriteFile.mutationOptions({

@@ -32,6 +32,7 @@ import {
   CommandItem,
   CommandList,
   CommandSeparator,
+  CommandShortcut,
 } from '@/components/ui/command';
 import { toast } from '@/components/ui/toast';
 import { signOut, useSession } from '@/lib/auth-client';
@@ -61,6 +62,7 @@ import {
 } from '@/lib/layout';
 import { setOmnibarPaletteOpen, useActiveOmnibarContribution } from '@/lib/omnibar';
 import { fuzzyScore } from '@/lib/palette/fuzzy-score';
+import { consumePendingPaletteQuery } from '@/lib/palette/palette-open-request';
 import { frecencyBoost, loadPaletteUsage, recordPaletteUse } from '@/lib/palette/palette-usage';
 import { requestSettingsField } from '@/lib/palette/settings-field-request';
 import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
@@ -103,6 +105,11 @@ export function CommandPalette({
 
   useEffect(() => {
     if (!open) setInput('');
+    else {
+      // Palette open-with-query (tasks.run / show-all-symbols).
+      const pending = consumePendingPaletteQuery();
+      if (pending !== null) setInput(pending);
+    }
   }, [open]);
 
   // The palette stays mounted after first open, so autoFocus alone is
@@ -337,9 +344,7 @@ export function CommandPalette({
                     {action.label}
                   </span>
                   {bindingLabel(action.id) || action.shortcut ? (
-                    <span className="text-xs text-muted-foreground">
-                      {bindingLabel(action.id) || action.shortcut}
-                    </span>
+                    <CommandShortcut>{bindingLabel(action.id) || action.shortcut}</CommandShortcut>
                   ) : null}
                 </CommandItem>
               ))}
@@ -358,9 +363,7 @@ export function CommandPalette({
                     {command.category}: {command.label}
                   </span>
                   {bindingLabel(command.id) ? (
-                    <span className="text-xs text-muted-foreground">
-                      {bindingLabel(command.id)}
-                    </span>
+                    <CommandShortcut>{bindingLabel(command.id)}</CommandShortcut>
                   ) : null}
                 </CommandItem>
               ))}
@@ -552,3 +555,7 @@ export function CommandPalette({
     </CommandDialog>
   );
 }
+import { ShortcutChips } from '@/components/ShortcutChips';
+              <Search size={12} />
+                    <ShortcutChips label={bindingLabel(action.id) || action.shortcut || ''} />
+                    <ShortcutChips label={bindingLabel(command.id)} />

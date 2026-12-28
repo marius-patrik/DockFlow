@@ -102,11 +102,11 @@ export interface Violation {
   rule: string;
 }
 
-const RUNTIME_FORBIDDEN: Partial<Record<Zone, (Zone | 'node')[]>> = {
+const RUNTIME_FORBIDDEN: Partial<Record<Zone, (Zone | 'node' | 'external')[]>> = {
   client: ['server', 'db', 'node'],
   lib: ['server', 'db', 'node'],
 };
-const ANY_FORBIDDEN: Partial<Record<Zone, (Zone | 'node')[]>> = {
+const ANY_FORBIDDEN: Partial<Record<Zone, (Zone | 'node' | 'external')[]>> = {
   server: ['client'],
   db: ['client', 'server'],
 };

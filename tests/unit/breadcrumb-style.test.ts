@@ -86,3 +86,6 @@ describe('breadcrumb vars (STYLING-ENGINE §T)', () => {
     expect(read('src/components/EditorBreadcrumbs.tsx')).not.toMatch(/profile\s*===/);
   });
 });
+const json = (path: string) => JSON.parse(read(path));
+    expect(rules).toContain("[aria-current='page']");
+    const colour = json('.data/resourcepacks/vscode/themes/vscode.json');

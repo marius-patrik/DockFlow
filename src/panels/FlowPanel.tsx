@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ComponentType, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { DiagramLoading } from '@/components/flow/DiagramLoading';
 import type { DiagramItem } from '@/components/flow/diagram-item';
 import {
@@ -29,6 +30,7 @@ import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/componen
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { generateMermaid, parseMermaid, type VisualModel } from '@/lib/diagram-model';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
 import type { RevisionedSaveQueue } from '@/lib/save-queue/save-queue-types';
 import { useSetting } from '@/lib/settings';
@@ -111,6 +113,16 @@ export function FlowPanel() {
   const [renameTarget, setRenameTarget] = useState<DiagramItem | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<DiagramItem | null>(null);
   const [renameValue, setRenameValue] = useState('');
+  const [renameSubmitted, setRenameSubmitted] = useState(false);
+  const renameErrors = renameSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: 'diagram-name',
+          label: 'Name',
+          message: renameValue.trim() ? null : t('formFieldRequired'),
+        },
+      ])
+    : [];
   const [view, setView] = useState({ x: 0, y: 0, scale: 1 });
   const dragRef = useRef<{ startX: number; startY: number; x: number; y: number } | null>(null);
   const renderSeq = useRef(0);
@@ -536,6 +548,26 @@ export function FlowPanel() {
     exportSvg,
     exportPng,
   });
+  const submitRename = () => {
+    setRenameSubmitted(true);
+    if (!renameTarget) return;
+    if (!renameValue.trim()) {
+      focusFormField('diagram-name');
+      return;
+    }
+    const latest = diagramsRef.current.find((d) => d.key === renameTarget.key) ?? renameTarget;
+    const updated = {
+      ...latest,
+      name: renameValue.trim(),
+      updatedAt: new Date().toISOString(),
+    };
+    const next = diagramsRef.current.map((d) => (d.key === updated.key ? updated : d));
+    setDiagrams(next);
+    persistLocal(next, currentKeyRef.current);
+    syncToServer(updated);
+    setRenameSubmitted(false);
+    setRenameTarget(null);
+  };
 
   const showVisualNotice =
     mode === 'visual' &&
@@ -711,48 +743,56 @@ export function FlowPanel() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={renameTarget !== null} onOpenChange={(open) => !open && setRenameTarget(null)}>
+      <Dialog
+        open={renameTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setRenameTarget(null);
+            setRenameSubmitted(false);
+          }
+        }}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Rename diagram</DialogTitle>
           </DialogHeader>
           <div className="grid gap-1.5">
-            <Label htmlFor="diagram-name">Name</Label>
+            <FormErrorSummary errors={renameErrors} />
+            <Label htmlFor="diagram-name">
+              Name
+              <RequiredMark />
+            </Label>
             <Input
               id="diagram-name"
               value={renameValue}
               onChange={(event) => setRenameValue(event.target.value)}
+              aria-required
+              aria-invalid={renameErrors.length > 0 || undefined}
+              aria-describedby={renameErrors.length > 0 ? 'diagram-name-error' : undefined}
               onKeyDown={(event) => {
                 if (event.key === 'Enter') {
                   event.preventDefault();
-                  document.getElementById('diagram-rename-save')?.click();
+                  submitRename();
                 }
               }}
             />
+            {renameErrors[0] ? (
+              <p id="diagram-name-error" className="text-xs text-destructive">
+                {renameErrors[0].message}
+              </p>
+            ) : null}
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setRenameTarget(null)}>
-              Cancel
-            </Button>
             <Button
-              id="diagram-rename-save"
-              disabled={!renameValue.trim()}
+              variant="ghost"
               onClick={() => {
-                if (!renameTarget) return;
-                const latest =
-                  diagramsRef.current.find((d) => d.key === renameTarget.key) ?? renameTarget;
-                const updated = {
-                  ...latest,
-                  name: renameValue.trim(),
-                  updatedAt: new Date().toISOString(),
-                };
-                const next = diagramsRef.current.map((d) => (d.key === updated.key ? updated : d));
-                setDiagrams(next);
-                persistLocal(next, currentKeyRef.current);
-                syncToServer(updated);
                 setRenameTarget(null);
+                setRenameSubmitted(false);
               }}
             >
+              Cancel
+            </Button>
+            <Button id="diagram-rename-save" onClick={submitRename}>
               Rename
             </Button>
           </DialogFooter>

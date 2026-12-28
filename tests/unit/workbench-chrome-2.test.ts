@@ -111,3 +111,9 @@ describe('workbench chrome 2 settings contract', () => {
     }
   });
 });
+import type { SettingField } from '../../src/lib/settings';
+import { SETTINGS_SCHEMA } from '../../src/lib/settings-schema';
+    const fields = new Map(
+      SETTINGS_SCHEMA.sections.flatMap((section) =>
+        section.fields.map((f): [string, SettingField] => [f.key, f]),
+    const defaults: Record<string, unknown> = {

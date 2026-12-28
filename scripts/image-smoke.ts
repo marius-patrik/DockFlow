@@ -1673,6 +1673,8 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
     height: 72,
     background: 'color',
     backgroundColor: { r: 100, g: 150, b: 210 },
+    // Print resolution so the slice-25 PDF/X export validates (>=200 ppi).
+    resolution: 300,
   });
   const rawLayer = rawDoc.layers[0]!.id;
   const hist = await caller.rawHistogram({ id: rawDoc.id, layerId: rawLayer });
@@ -2125,6 +2127,54 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
     adjustmentsPreview.meanAfter > adjustmentsPreview.meanBefore,
     'curves lift mean luminance',
   );
+  // Slice 36: retouching & repair verification (§51)
+  const retouchCatalogue = await caller.retouchCatalogue();
+  assert(retouchCatalogue.summary.total >= 12, 'retouch catalogue');
+  const retouchSearch = await caller.retouchCatalogue({ query: 'clone' });
+  assert(
+    retouchSearch.cases.some((item) => item.id === 'clone-stamp'),
+    'retouch catalogue search',
+  );
+  const retouchResults = await caller.verifyRetouch();
+  assert(retouchResults.passed === retouchResults.total, 'every retouch check passes');
+  const retouchProbe = await caller.retouchProbe({ id: 'clone-stamp' });
+  assert(retouchProbe.pass, 'single retouch probe evidence');
+  const retouchReport = await caller.retouchReport({ id: rawDoc.id });
+  assert(retouchReport.width > 0, 'retouch report over real document');
+  const retouchPreview = await caller.retouchPreview({
+    id: rawDoc.id,
+    tool: 'dodge',
+    amount: 50,
+  });
+  assert(retouchPreview.previewPngBase64.length > 100, 'retouch preview PNG');
+  assert(retouchPreview.meanAfter > retouchPreview.meanBefore, 'dodge lifts mean luminance');
+  // Slice 37: history, undo & snapshots verification (§52)
+  const historyCatalogue = await caller.historyCatalogue();
+  assert(historyCatalogue.summary.total >= 12, 'history catalogue');
+  const historySearch = await caller.historyCatalogue({ query: 'snapshot' });
+  assert(
+    historySearch.cases.some((item) => item.id === 'snapshot-kinds'),
+    'history catalogue search',
+  );
+  const historyResults = await caller.verifyHistory();
+  assert(historyResults.passed === historyResults.total, 'every history check passes');
+  const historyProbe = await caller.historyProbe({ id: 'non-linear-branch' });
+  assert(historyProbe.pass, 'single history probe evidence');
+  const historyReport = await caller.historyReport({ id: rawDoc.id });
+  assert(historyReport.width > 0, 'history report over real document');
+  const historyPreview = await caller.historyPreview({
+    id: rawDoc.id,
+    steps: -2,
+    nonLinear: true,
+  });
+  assert(historyPreview.previewPngBase64.length > 100, 'history preview PNG');
+  assert(historyPreview.futureStates === 2, 'non-linear branch keeps redo states');
+  const historyLinear = await caller.historyPreview({
+    id: rawDoc.id,
+    steps: -2,
+    nonLinear: false,
+  });
+  assert(historyLinear.futureStates === 0, 'linear branch clears redo states');
 }
 
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.
@@ -2380,3 +2430,14 @@ for (const name of [
     `MCP tool ${name} projected`,
   );
 console.log('image-smoke: all ok');
+    health.layersChecked >= developed.layers.length && Array.isArray(health.findings),
+    'document health report',
+    playAction,
+    imageProcessor,
+    contactSheet,
+    picturePackage,
+    pdfPresentation,
+  } = await import('../src/server/image-automation');
+    developed.layers.length === 2 &&
+      developed.layers[1]!.rawSettings?.crop?.width === 0.5 &&
+      developed.layers[1]!.pngBase64 !== rawDoc.layers[0]!.pngBase64,

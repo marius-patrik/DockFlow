@@ -109,7 +109,9 @@ import { kicadProjectHomeRouter } from './kicad-project-home';
 import { kicadProjectLifecycleRouter } from './kicad-project-lifecycle';
 import { kicadProjectSettingsRouter } from './kicad-project-settings';
 import { kicadRoutingRouter } from './kicad-routing';
+import { kicadSchematicCanvasRouter } from './kicad-schematic-canvas';
 import { kicadSchematicChecksRouter } from './kicad-schematic-checks';
+import { kicadSchematicClipboardRouter } from './kicad-schematic-clipboard';
 import { kicadSchematicDirectivesRouter } from './kicad-schematic-directives';
 import { kicadSchematicEditorRouter } from './kicad-schematic-editor';
 import { kicadSchematicFieldsRouter } from './kicad-schematic-fields';
@@ -153,6 +155,8 @@ export const kicadRouter = t.router({
   zones: kicadZonesRouter,
   graphics: kicadGraphicsRouter,
   schematicEditor: kicadSchematicEditorRouter,
+  schematicCanvas: kicadSchematicCanvasRouter,
+  schematicClipboard: kicadSchematicClipboardRouter,
   schematicSymbols: kicadSchematicSymbolsRouter,
   schematicWiring: kicadSchematicWiringRouter,
   schematicHierarchy: kicadSchematicHierarchyRouter,
