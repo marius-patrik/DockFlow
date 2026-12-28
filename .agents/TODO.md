@@ -177,7 +177,7 @@ Last reorganised: 2026-12-27 22:09 CET.
 | 38 | CAD backlog — sketch remainder, solid modelling; native-format decoders are licence decisions | 📦 Backlog | P2 | no | — | `docs/parity/fusion360.md` | 535 checked / 183 open (slice 32 branch) |
 | 39 | Music backlog — library residency, catalogue/acquisition, shell-level playback surviving panel close | 📦 Backlog | P2 | no | — | `docs/parity/music.md`, `docs/plans/music-app.md` | 343 checked / 145 open built |
 | 40 | Video backlog — privacy & safety, OpenSubtitles key | 📦 Backlog | P3 | no | — | `docs/parity/video.md`, `docs/plans/video-player.md` | 315 checked / 159 open built |
-| 41 | PCB backlog — custom design rules, placement/routing remainder | 📦 Backlog | P2 | no | — | `docs/parity/kicad.md` | 428 checked / 103 open built (slice 41 §6 3D models in PR) |
+| 41 | PCB backlog — custom design rules, placement/routing remainder | 📦 Backlog | P2 | yes | `agent/annie-pcb-42-routing-remainder` | `docs/parity/kicad.md`, `docs/plans/kicad-routing-remainder.md` | 451 checked / 80 open built (slice 41 merged, slice 42 routing remainder PR pending) |
 | 42 | UX checklist boxes (lag phase work) | 📦 Backlog | P2 | no | — | `docs/UX-IMPROVEMENTS.md` | 27 checked / 185 open; phases through 52 merged |
 | 111 | Tauri desktop build/signing/distribution (Mac build, native app in multipackage plan) | 📦 Backlog | P2 | no | — | `src-tauri/`, #91 | Scaffold only; no Rust on VM, builds on Mac |
 | 115 | DB slice 2: schema_version on jsonb document tables + inside-JSONB query test | 📦 Backlog | P2 | no | — | `docs/plans/database-design.md` | After #114 lands |
