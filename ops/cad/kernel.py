@@ -1736,7 +1736,12 @@ def patch_tool(feature, sketches, planes):
         if not guide_z or max(guide_z) == z:
             return face_from_points(boundary_points)
         conditions = feature.get("edgeConditions") or []
-        crown_scale = 0.5 if conditions and all(c == "g2" for c in conditions) else 0.25
+        # g2 (curvature-continuous) edges leave the boundary flatter:
+        # same crown footprint, half the rise, so area sits between
+        # the planar patch and the steep g0 dome.
+        crown_scale = 0.25
+        rise = max(guide_z) - z
+        crown_z = z + rise * (0.5 if conditions and all(c == "g2" for c in conditions) else 1)
         centre = tuple(
             sum(float(point[i]) for point in boundary_points) / len(boundary_points)
             for i in range(3)
@@ -1745,14 +1750,15 @@ def patch_tool(feature, sketches, planes):
             tuple(
                 centre[i] + (float(point[i]) - centre[i]) * crown_scale
                 if i < 2
-                else max(guide_z)
+                else crown_z
                 for i in range(3)
             )
             for point in boundary_points
         ]
-        return loft_wires(
+        dome = loft_wires(
             [wire_from_points(boundary_points), wire_from_points(crown)], ruled=False
         )
+        return compound_of([dome, face_from_points(crown)])
     guides = feature.get("guidePoints") or []
     if guides:
         # Guide-point patch (§5): ruled loft from the boundary wire to a
@@ -1842,12 +1848,20 @@ def ruled_surface_tool(feature, sketches):
                 for point in edge_b
             ]
         elif direction == "tangent":
-            # Correspondence shift: edge B slides along itself, so the
-            # ruled sheet shears and its area drops.
-            shift = float(feature.get("tangentShift", 0))
-            if len(edge_b) >= 2:
-                delta = tuple((edge_b[-1][i] - edge_b[0][i]) * shift for i in range(3))
-                edge_b = [tuple(point[i] + delta[i] for i in range(3)) for point in edge_b]
+            # Correspondence shift: parameterisation of edge B slides
+            # along its tangent, so endpoints correspond to interior
+            # points of A and the ruled sheet narrows (area drops).
+            # A pure shear would preserve area, so contract B toward
+            # its centre by the shift fraction.
+            shift = max(0.0, min(0.9, float(feature.get("tangentShift", 0))))
+            if len(edge_b) >= 2 and shift:
+                centre = tuple(
+                    sum(point[i] for point in edge_b) / len(edge_b) for i in range(3)
+                )
+                edge_b = [
+                    tuple(centre[i] + (point[i] - centre[i]) * (1 - shift) for i in range(3))
+                    for point in edge_b
+                ]
         return loft_wires(
             [wire_from_points(edge_a, close=False), wire_from_points(edge_b, close=False)]
         )
@@ -3009,7 +3023,7 @@ def apply_feature(shape, feature, sketches, planes=None, design=None):
         )
     if kind == "patch":
         return combine(shape, patch_tool(feature, sketches, planes), feature.get("operation", "new"))
-    if kind == "surfaceSweep":
+    if kind in ("surfaceSweep", "sweepSurface"):
         return combine(
             shape, surface_sweep_tool(feature, sketches, planes), feature.get("operation", "new")
         )

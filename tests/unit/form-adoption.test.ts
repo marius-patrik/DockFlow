@@ -224,7 +224,7 @@ describe('UX phase 52 form-error adoption wave 10 wiring', () => {
   });
 });
 describe('UX phase 48 form-error adoption wave 6 wiring', () => {
-  const read = (path: string) => Bun.file(new URL(`../../${path}`, import.meta.url)).text();
+  const read = async (path: string) => readSourceWithParts(path);
 
   test('pdf split labels the range and explains blank', async () => {
     const source = await read('src/components/document/PdfTools.tsx');
@@ -249,7 +249,7 @@ describe('UX phase 48 form-error adoption wave 6 wiring', () => {
   });
 });
 describe('UX phase 50 form-error adoption wave 8 wiring', () => {
-  const read = (path: string) => Bun.file(new URL(`../../${path}`, import.meta.url)).text();
+  const read = async (path: string) => readSourceWithParts(path);
 
   test('git new branch explains blank on Enter and click alike', async () => {
     const source = await read('src/panels/GitPanel.tsx');
@@ -271,7 +271,7 @@ describe('UX phase 50 form-error adoption wave 8 wiring', () => {
   });
 });
 describe('UX phase 49 form-error adoption wave 7 wiring', () => {
-  const read = (path: string) => Bun.file(new URL(`../../${path}`, import.meta.url)).text();
+  const read = async (path: string) => readSourceWithParts(path);
 
   test('brush asset save labels the name and explains blank', async () => {
     const source = await read('src/components/blender/BrushAssetShelf.tsx');
@@ -296,7 +296,7 @@ describe('UX phase 49 form-error adoption wave 7 wiring', () => {
   });
 });
 describe('UX phase 47 form-error adoption wave 5 wiring', () => {
-  const read = (path: string) => Bun.file(new URL(`../../${path}`, import.meta.url)).text();
+  const read = async (path: string) => readSourceWithParts(path);
 
   test('database add/rename column explain blank names', async () => {
     const source = await read('src/components/database/structure-tab.tsx');
@@ -356,4 +356,4 @@ describe('UX phase 53 form-error adoption wave 11 wiring', () => {
     expect(source).not.toContain('disabled={!variableName.trim()');
   });
 });
-const read = (path: string) => Bun.file(new URL(`../../${path}`, import.meta.url)).text();
+const read = async (path: string) => readSourceWithParts(path);
