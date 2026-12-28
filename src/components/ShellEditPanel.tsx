@@ -642,6 +642,7 @@ export function ShellEditPanel() {
       aria-label="Edit shell layout"
       data-shell-edit-panel=""
       className="flex h-full min-h-0 flex-col overflow-hidden bg-popover text-popover-foreground"
+      className={`fixed top-3 bottom-3 z-[100] flex w-96 ${sidebarPosition === 'right' ? 'left-3' : 'right-3'} max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-(--popover-radius) border border-border bg-popover text-popover-foreground shadow-xl`}
     >
       <div className="flex items-center gap-2 border-b border-border px-3 py-2">
         <p className="flex-1 text-sm font-semibold">Edit layout</p>
@@ -680,9 +681,9 @@ export function ShellEditPanel() {
             type="button"
             role="tab"
             aria-selected={activeTab === entry.id}
-            className={`rounded-full px-2.5 py-1 text-xs font-medium ${
+            className={`rounded-(--segmented-trigger-radius) px-2.5 py-1 text-xs font-medium ${
               activeTab === entry.id
-                ? 'bg-primary text-primary-foreground'
+                ? ''
                 : 'text-muted-foreground hover:bg-muted hover:text-foreground'
             }`}
             onClick={() => {

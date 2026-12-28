@@ -901,6 +901,9 @@ svg.lucide.size-4,
   --omnibar-backdrop: var(--overlay);
   --omnibar-backdrop-filter: none;
   --omnibar-radius: 999px;
+  /* Shared corner radius: omnibar is an input surface, so it derives
+     from --input-radius like every other input, not a capsule. */
+  --omnibar-radius: var(--input-radius);
   --omnibar-chip-radius: max(0px, calc(var(--omnibar-radius) - var(--shell-spacing)));
   --omnibar-width-header: 24rem;
   --omnibar-width-statusbar: 18rem;
@@ -1008,10 +1011,12 @@ svg.lucide.size-4,
   --tab-radius: var(--radius);
   --tab-pill-background: var(--secondary);
   --tab-pill-foreground: var(--secondary-foreground);
-  --tab-pill-active-background: var(--primary);
-  --tab-pill-active-foreground: var(--primary-foreground);
+  /* Active tab marking is the shared highlight style, not a tab-only
+     solid: defaults derive from the highlight tokens. */
+  --tab-pill-active-background: var(--highlight-color);
+  --tab-pill-active-foreground: var(--highlight-solid-foreground);
   --tab-pill-border: var(--border);
-  --tab-pill-active-border: var(--primary);
+  --tab-pill-active-border: var(--highlight-color);
   --group-control-foreground: var(--muted-foreground);
   --group-control-hover-background: var(--accent);
   --group-control-hover-foreground: var(--foreground);
@@ -3628,11 +3633,11 @@ html[data-tab-style="molded"] .dv-tab {
    of dividers. */
 html[data-tab-style="filled"] .dockview-theme-dark,
 html[data-tab-style="filled"] .dockview-theme-light {
-  --dv-activegroup-visiblepanel-tab-background-color: var(--primary);
-  --dv-activegroup-visiblepanel-tab-color: var(--primary-foreground);
+  --dv-activegroup-visiblepanel-tab-background-color: var(--highlight-color);
+  --dv-activegroup-visiblepanel-tab-color: var(--highlight-solid-foreground);
   --dv-inactivegroup-visiblepanel-tab-background-color: color-mix(
     in oklch,
-    var(--primary) 55%,
+    var(--highlight-color) 55%,
     var(--tab-active-background)
   );
   --dv-inactivegroup-visiblepanel-tab-color: var(--tab-active-foreground);
@@ -3853,19 +3858,10 @@ html[data-tab-style="pill"] .dv-tab.dv-tab-dragging {
 html[data-tab-style="pill"] .dv-groupview:not(.dv-active-group) .dv-tab.dv-active-tab {
   border-color: var(--tab-pill-active-border);
 }
-/* Pill shape owns its active fill: highlight styles mark other surfaces,
-   they must not repaint the pill (specificity beats the highlight :is()). */
-html[data-tab-style="pill"]
-  :is(.dockview-theme-dark, .dockview-theme-light)
-  .dv-groupview
-  > .dv-tabs-and-actions-container
-  .dv-tabs-container
-  > .dv-tab.dv-active-tab {
-  background-color: var(--tab-pill-active-background);
-  background-image: none;
-  box-shadow: none;
-  color: var(--tab-pill-active-foreground);
-}
+/* Pill active marking is the shared highlight style (Highlight style
+   section): fill paints via the --dv-* tab vars it sets there, other
+   styles paint their indicator over the neutral pill. No direct
+   background here — a tab-only solid fill bypassed highlightStyle. */
 /* "+" and layout controls: identical box to a pill — same height,
    radius, 1px border (transparent until hover, then the pill hover
    colours), zero padding, same gap (via --tabbar-control-gap) and
@@ -4330,6 +4326,7 @@ html.light {
   nav[aria-label="Settings sections"] button[aria-current],
   [data-slot="command-item"][data-selected="true"],
   [data-slot="tabs-trigger"][data-active],
+  [role="tab"][aria-selected="true"]:not(.dockflow-tab-content),
   :is(
     [data-slot="dropdown-menu-checkbox-item"],
     [data-slot="dropdown-menu-radio-item"],
@@ -4395,6 +4392,7 @@ html.light {
   nav[aria-label="Settings sections"] button[aria-current],
   [data-slot="command-item"][data-selected="true"],
   [data-slot="tabs-trigger"][data-active],
+  [role="tab"][aria-selected="true"]:not(.dockflow-tab-content),
   :is(
     [data-slot="dropdown-menu-checkbox-item"],
     [data-slot="dropdown-menu-radio-item"],
@@ -4453,6 +4451,7 @@ html:is([data-highlight-style="fill"], :not([data-highlight-style]))
     nav[aria-label="Settings sections"] button[aria-current],
     [data-slot="command-item"][data-selected="true"],
     [data-slot="tabs-trigger"][data-active],
+    [role="tab"][aria-selected="true"]:not(.dockflow-tab-content),
     :is(
       [data-slot="dropdown-menu-checkbox-item"],
       [data-slot="dropdown-menu-radio-item"],
@@ -4503,6 +4502,7 @@ html[data-highlight-style="bottom-line"]
     nav[aria-label="Settings sections"] button[aria-current],
     [data-slot="command-item"][data-selected="true"],
     [data-slot="tabs-trigger"][data-active],
+    [role="tab"][aria-selected="true"]:not(.dockflow-tab-content),
     :is(
       [data-slot="dropdown-menu-checkbox-item"],
       [data-slot="dropdown-menu-radio-item"],
@@ -4552,6 +4552,7 @@ html[data-highlight-style="top-line"]
     nav[aria-label="Settings sections"] button[aria-current],
     [data-slot="command-item"][data-selected="true"],
     [data-slot="tabs-trigger"][data-active],
+    [role="tab"][aria-selected="true"]:not(.dockflow-tab-content),
     :is(
       [data-slot="dropdown-menu-checkbox-item"],
       [data-slot="dropdown-menu-radio-item"],
@@ -4601,6 +4602,7 @@ html[data-highlight-style="side-line"]
     nav[aria-label="Settings sections"] button[aria-current],
     [data-slot="command-item"][data-selected="true"],
     [data-slot="tabs-trigger"][data-active],
+    [role="tab"][aria-selected="true"]:not(.dockflow-tab-content),
     :is(
       [data-slot="dropdown-menu-checkbox-item"],
       [data-slot="dropdown-menu-radio-item"],
@@ -4660,6 +4662,7 @@ html[data-highlight-style="dot"]
     nav[aria-label="Settings sections"] button[aria-current],
     [data-slot="command-item"][data-selected="true"],
     [data-slot="tabs-trigger"][data-active],
+    [role="tab"][aria-selected="true"]:not(.dockflow-tab-content),
     :is(
       [data-slot="dropdown-menu-checkbox-item"],
       [data-slot="dropdown-menu-radio-item"],
@@ -4723,6 +4726,7 @@ html[data-highlight-style="border"]
     nav[aria-label="Settings sections"] button[aria-current],
     [data-slot="command-item"][data-selected="true"],
     [data-slot="tabs-trigger"][data-active],
+    [role="tab"][aria-selected="true"]:not(.dockflow-tab-content),
     :is(
       [data-slot="dropdown-menu-checkbox-item"],
       [data-slot="dropdown-menu-radio-item"],
@@ -4773,6 +4777,7 @@ html[data-highlight-style="glow"]
     nav[aria-label="Settings sections"] button[aria-current],
     [data-slot="command-item"][data-selected="true"],
     [data-slot="tabs-trigger"][data-active],
+    [role="tab"][aria-selected="true"]:not(.dockflow-tab-content),
     :is(
       [data-slot="dropdown-menu-checkbox-item"],
       [data-slot="dropdown-menu-radio-item"],

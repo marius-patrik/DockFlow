@@ -89,18 +89,18 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   ],
   '--primary': [
     {
-      area: 'index.css',
-      count: 28,
-    },
-    {
       area: 'components',
       count: 26,
+    },
+    {
+      area: 'index.css',
+      count: 24,
     },
   ],
   '--primary-foreground': [
     {
       area: 'index.css',
-      count: 12,
+      count: 10,
     },
     {
       area: 'components',
