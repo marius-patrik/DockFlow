@@ -326,8 +326,19 @@ export interface CadShellFeature extends CadSolidFeatureBase {
 
 export interface CadDraftFeature extends CadSolidFeatureBase {
   kind: 'draft';
-  /** Degrees; positive tapers vertical faces inward going up. */
+  /** Degrees; positive tapers side faces inward along the pull. */
   angle: number;
+  /** Pull direction axis (slice 31; default z). */
+  pullAxis?: CadAxis | undefined;
+  /** Reverse the pull direction. */
+  flip?: boolean | undefined;
+  /** Parting/neutral plane coordinate along the pull axis
+   * (default: bbox minimum on that axis). */
+  partingOffset?: number | undefined;
+  /** Split-face draft: both sides drafted from the parting plane. */
+  split?: boolean | undefined;
+  /** Second-side angle for split draft (default = angle). */
+  angle2?: number | undefined;
 }
 
 /** Thread specification (parity §4): standard + catalogue size. */
@@ -443,6 +454,36 @@ export interface CadMoveFeature extends CadSolidFeatureBase {
   rotationAngle?: number;
   /** Keep the original body and fuse the moved copy. */
   copy?: boolean;
+  /** Point-to-point move (slice 31): translation = to − from. */
+  fromPoint?: [number, number, number] | undefined;
+  toPoint?: [number, number, number] | undefined;
+  /** Centre of rotation (default origin). */
+  rotationPoint?: [number, number, number] | undefined;
+}
+
+export type CadCombineOperation = 'join' | 'cut' | 'intersect';
+export type CadToolShape = 'box' | 'cylinder' | 'sphere' | 'cone' | 'torus';
+
+/** Boolean combine against a primitive tool body (slice 31). */
+export interface CadCombineFeature extends CadSolidFeatureBase {
+  kind: 'combine';
+  operation: CadCombineOperation;
+  toolShape: CadToolShape;
+  /** Same size semantics as CadPrimitiveFeature. */
+  toolSize: [number, number, number];
+  toolOrigin: [number, number, number];
+  /** Keep the tool as a separate solid in a compound. */
+  keepTool?: boolean | undefined;
+}
+
+export type CadAlignFace = 'min' | 'max' | 'centre';
+
+/** Align a bbox face/centre onto a target coordinate (slice 31). */
+export interface CadAlignFeature extends CadSolidFeatureBase {
+  kind: 'align';
+  axis: CadAxis;
+  face: CadAlignFace;
+  target: number;
 }
 
 /** Sweep: closed sketch profile swept along a 3D polyline path. The
@@ -558,12 +599,75 @@ export interface CadSurfaceLoftFeature extends CadSolidFeatureBase {
   operation: CadBooleanOperation;
 }
 
-/** Patch: planar face filling a closed sketch profile at height `z`. */
+export type CadPatchEdgeCondition = 'free' | 'tangent' | 'curvature';
+export type CadRuledDirectionType = 'normal' | 'tangent' | 'sweep';
+export type CadSurfaceKeep = 'positive' | 'negative' | 'both';
+export type CadSurfaceExtensionType = 'natural' | 'linear';
+
+/** Surface sweep: profile sketch swept along a 3D path as a sheet. */
+export interface CadSurfaceSweepFeature extends CadSolidFeatureBase {
+  kind: 'surfaceSweep';
+  sketchId: string;
+  path: Array<[number, number, number]>;
+  /** Guide rails: profile scale at path end relative to start. */
+  railScale?: number | undefined;
+  operation: CadBooleanOperation;
+}
+
+/**
+ * Patch: face filling a closed sketch profile at height `z`.
+ * Guide points dome the patch through an internal section;
+ * edgeCondition records the boundary continuity intent (§5).
+ */
 export interface CadPatchFeature extends CadSolidFeatureBase {
   kind: 'patch';
   sketchId: string;
   z: number;
+  edgeCondition?: CadPatchEdgeCondition | undefined;
+  guidePoints?: Array<[number, number, number]> | undefined;
   operation: CadBooleanOperation;
+}
+
+/** Ruled surface between two section sketches (§5). */
+export interface CadRuledSurfaceFeature extends CadSolidFeatureBase {
+  kind: 'ruledSurface';
+  sections: Array<{ sketchId: string; z: number; scale?: number | undefined }>;
+  directionType?: CadRuledDirectionType | undefined;
+  operation: CadBooleanOperation;
+}
+
+/** Trim the sheet body by an origin plane, keeping one/both sides. */
+export interface CadTrimSurfaceFeature extends CadSolidFeatureBase {
+  kind: 'trimSurface';
+  plane: 'XY' | 'XZ' | 'YZ';
+  offset: number;
+  keep?: CadSurfaceKeep | undefined;
+}
+
+/** Extend the sheet boundary by `distance` (§5). */
+export interface CadExtendSurfaceFeature extends CadSolidFeatureBase {
+  kind: 'extendSurface';
+  distance: number;
+  extensionType?: CadSurfaceExtensionType | undefined;
+}
+
+/** Fillet shared edges of a stitched sheet body (§5). */
+export interface CadSurfaceFilletFeature extends CadSolidFeatureBase {
+  kind: 'surfaceFillet';
+  radius: number;
+}
+
+/** Chamfer shared edges of a stitched sheet body (§5). */
+export interface CadSurfaceChamferFeature extends CadSolidFeatureBase {
+  kind: 'surfaceChamfer';
+  distance: number;
+}
+
+/** Split the sheet body by an origin plane, both sides kept. */
+export interface CadSplitSurfaceFeature extends CadSolidFeatureBase {
+  kind: 'splitSurface';
+  plane: 'XY' | 'XZ' | 'YZ';
+  offset: number;
 }
 
 export interface CadOffsetSurfaceFeature extends CadSolidFeatureBase {
@@ -590,6 +694,42 @@ export interface CadThickenFeature extends CadSolidFeatureBase {
   kind: 'thicken';
   thickness: number;
   side?: 'inside' | 'outside' | 'both';
+}
+
+export type CadFormPrimitive =
+  'box' | 'cylinder' | 'sphere' | 'torus' | 'quadball' | 'plane' | 'pipe';
+export type CadFormDisplayMode = 'smooth' | 'box' | 'smoothBox';
+export type CadFormSelectionMode = 'face' | 'edge' | 'vertex';
+export type CadFormSymmetry =
+  | { kind: 'mirror'; plane: 'XY' | 'XZ' | 'YZ' }
+  | { kind: 'circular'; axis: CadAxis; count: number };
+
+/**
+ * Form (T-spline) body (parity §6): quad-dominant control net.
+ * `creases` are vertex-index pairs kept sharp under subdivision;
+ * `symmetry` copies are expanded at resolve/kernel time, so the
+ * stored net is the editable sector only.
+ */
+export interface CadFormBody {
+  vertices: Array<[number, number, number]>;
+  faces: number[][];
+  creases?: Array<[number, number]> | undefined;
+  symmetry?: CadFormSymmetry | null | undefined;
+  displayMode?: CadFormDisplayMode | undefined;
+}
+
+/**
+ * Form feature: one timeline entry per sculpt session; editing it
+ * reopens the control net, finish converts to solid/surface B-rep.
+ */
+export interface CadFormFeature extends CadSolidFeatureBase {
+  kind: 'form';
+  body: CadFormBody;
+  finish?: 'solid' | 'surface' | undefined;
+  thickenMm?: number | undefined;
+  thickenDirection?: 'inside' | 'outside' | 'both' | undefined;
+  subdivision?: number | undefined;
+  operation: CadBooleanOperation;
 }
 
 /** Rib/web: sketch profile(s) given wall thickness, extruded `depth`. */
@@ -775,6 +915,8 @@ export type CadSolidFeature =
   | CadPatternFeature
   | CadScaleFeature
   | CadMoveFeature
+  | CadCombineFeature
+  | CadAlignFeature
   | CadSweepFeature
   | CadLoftFeature
   | CadCoilFeature
@@ -786,12 +928,20 @@ export type CadSolidFeature =
   | CadSurfaceExtrudeFeature
   | CadSurfaceRevolveFeature
   | CadSurfaceLoftFeature
+  | CadSurfaceSweepFeature
   | CadPatchFeature
+  | CadRuledSurfaceFeature
+  | CadTrimSurfaceFeature
+  | CadExtendSurfaceFeature
+  | CadSurfaceFilletFeature
+  | CadSurfaceChamferFeature
+  | CadSplitSurfaceFeature
   | CadOffsetSurfaceFeature
   | CadReverseNormalFeature
   | CadStitchFeature
   | CadUnstitchFeature
   | CadThickenFeature
+  | CadFormFeature
   | CadRibFeature
   | CadOffsetFaceFeature
   | CadReplaceFaceFeature
@@ -835,6 +985,28 @@ export interface CadParameter {
   comment?: string | undefined;
   unit?: CadParameterUnit | undefined;
   favourite?: boolean | undefined;
+  /** Owning component instance id; absent = root (parity §9 filter). */
+  componentId?: string | undefined;
+  /** Linked spreadsheet cell, synced server-side (parity §9). */
+  link?: { source: string; cell: string } | undefined;
+}
+
+/** Capture-position timeline entry (parity §9). */
+export interface CadCapturedPosition {
+  id: string;
+  name: string;
+  instanceId: string;
+  transform: CadTransform;
+  /** Timeline index the capture sits at (features before it). */
+  atIndex: number;
+}
+
+/** Base feature from imported geometry (parity §9). */
+export interface CadBaseFeature {
+  id: string;
+  name: string;
+  source: string;
+  format: string;
 }
 
 /** Named, collapsible timeline group (parity §9). */
@@ -979,6 +1151,8 @@ export interface CadComponentInstance {
   suppressed?: boolean | undefined;
   /** Reference/phantom: shown, excluded from BOM and assembly mass. */
   phantom?: boolean | undefined;
+  /** Variant chosen at insert-configured time (parity §9). */
+  configurationId?: string | undefined;
 }
 
 export type CadJointType =
@@ -1116,6 +1290,10 @@ export interface CadDesign {
   versioning?: CadVersioning | undefined;
   /** Timeline marker: only the first N features recompute (parity §9). */
   timelineMarker?: number | undefined;
+  /** Design-history capture; false = direct modelling (parity §9). */
+  historyCapture?: boolean | undefined;
+  capturedPositions?: CadCapturedPosition[] | undefined;
+  baseFeature?: CadBaseFeature | undefined;
   featureGroups?: CadFeatureGroup[] | undefined;
   configurations?: CadConfiguration[] | undefined;
   activeConfigurationId?: string | undefined;

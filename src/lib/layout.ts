@@ -2834,10 +2834,6 @@ export function clearWindowRule(match: string): void {
   saveLayout();
 }
 
-function _windowRuleForPanel(id: string): WindowRule | null {
-  return matchWindowRule(windowsMeta.rules, id);
-}
-
 /** Apply the matching rule to a just-opened panel. Returns applied. */
 export function applyWindowRuleForPanel(id: string): boolean {
   const panel = api?.getPanel(id);

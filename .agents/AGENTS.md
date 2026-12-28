@@ -106,7 +106,10 @@ Binaries in `~/workspace/tools/`.
   `{...ctxAttrs('file', { path, name, label })}` (`data-ctx-type` + payload);
   the owning component registers `useContextActions(['file'], target => …)`
   (return null to decline). Target actions render top-level; panel
-  contributions come from the target's panel; secondary groups stay in
+  contributions come only from a click inside that panel's content
+  (`data-panel-id` ancestry, stamped by panel-registry) or its tab —
+  never the active panel, so sidebar/chrome/dialog/layout-edit clicks
+  show no panel menu; secondary groups stay in
   submenus. Built-in resolution: tab/link/image/db-cell/terminal/editor/
   input/diagram node+edge/chrome/empty. No per-component `ContextMenu`
   wrappers for app targets — register a provider instead. Right-clicking a
@@ -121,6 +124,13 @@ Binaries in `~/workspace/tools/`.
   contributions remain the source; customization only transforms them.
   Built-in sections are ToolbarAction lists with stable ids
   (`clipboard.*`, `window.*`, `layout.*`, `view.*`, `app.*`, `tab.*`).
+  Per-scope `sections`/`hiddenSections`/`rootSections` order, hide and
+  flatten menu sections (`resolveContextMenuSections`); clipboard always
+  renders at root in every profile and cannot be hidden or demoted to a
+  submenu (Patrik 2026-12-28) — a target's own cut/copy/paste replace the
+  generic duplicates. Windows/macOS/VS Code `context-menu.json` layers
+  replicate their native menus as data (contract
+  `.agents/notes/plans/context-menu-profiles.md`).
 - Apps may have their own sidebars, consistent with the main sidebar.
 - Everything persists localStorage + Postgres per account ("data everywhere").
 - Save via File menu / Cmd+S. One account control only (sidebar footer).
@@ -171,7 +181,7 @@ Binaries in `~/workspace/tools/`.
   client renders UI, sends edits, receives results/diffs. Exceptions by
   design: keychain vault crypto (client-side, zero-knowledge) and UI state.
 - Office parity: Sheet (Excel), Slide (PowerPoint), Document (Word) feature
-  checklists in `docs/parity/` — parity means every box checked + verified. Document app includes code mode (former Code panel merged 2026-12-28; legacy `editor` tab/pin/start migrate, `editor:<path>` file tabs stay; contract `.agents/notes/plans/document-code-merge.md`).
+  checklists in `docs/parity/` — parity means every box checked + verified.
   KiCad PCB designer parity likewise: `docs/parity/kicad.md` (531 items),
   contract `docs/plans/kicad-editor.md`; approved stack Clipper2, custom
   router, ngspice, three.js/OCCT. Schematic + PCB sub-editors live
@@ -699,6 +709,9 @@ Hairline UI `src/components/hairline/` (319/343), React Bits
   stacks parents first, `keybindings.json` is a layer kind. Icon packs/
   mappings/custom SVGs are settings layers; theme editor has a structured
   control per var shape + where-used index (`scripts/theme-var-usage.ts`).
+- **`.agents/TODO.md` is the canonical todo list** (root `plan.md` symlinks to it; Patrik 21:46, format 22:01, moved 22:54):
+  contributions come from the target's panel; secondary groups stay in
+  checklists in `docs/parity/` — parity means every box checked + verified. Document app includes code mode (former Code panel merged 2026-12-28; legacy `editor` tab/pin/start migrate, `editor:<path>` file tabs stay; contract `.agents/notes/plans/document-code-merge.md`).
 - **TODO.md is the canonical todo list** (Patrik 2026-12-27 21:46/21:56): numbered sections, lettered entries, stable IDs (1a, 2b…; moves keep ID, never reused), emojis on section headers only, one Active + Decisions section. Every completion/merge/request/decision updates it same-change; todo answers read from it complete, no sample.
 - Tab style = shape only; highlight style = active indication, consistent across the whole UI (enum setting); preview-tab label = `--tab-preview-*` vars.
 - Office parity: Sheet (Excel), Slide (PowerPoint), Document (Word)

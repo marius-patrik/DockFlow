@@ -6,6 +6,11 @@ list, the answer is this file, complete — absolutely everything, no
 Patrik's rules (2026-12-27 21:46; format updated 22:01; moved under
 `.agents/` 22:54, symlinked at the repo root as `PLAN.md`): this file
 is the single canonical todo list. When Patrik asks for the todo list,
+Lives at `.agents/TODO.md`; root `plan.md` is a symlink to it
+(Patrik 2026-12-27 22:54).
+
+Patrik's rules (2026-12-27 21:46; format updated 22:01): this file is
+the single canonical todo list. When Patrik asks for the todo list,
 the answer is this file, complete — absolutely everything, no
 abbreviated sample. Every slice/agent completion, merge, new request
 and decision updates this file in the same change (see
@@ -48,7 +53,7 @@ Last reorganised: 2026-12-27 23:14 CET. Canonical file `.agents/TODO.md`, symlin
 | 12 | Desktop tiling + floating windows, both first-class | ✨ Active | P1 | yes | tiling stack agent | `docs/plans/desktop-tiling.md` | Slices 1–6 merged; 7–12 built merge-pending; slice 13 next |
 | 13 | Zed theme/profile — Zed One Dark/Light exact hex as layer data, Zed theme JSON import | ✨ Active | P2 | yes | `agent/zed-profile` | `agent/zed-profile` (plan + `profiles/zed/` on branch) | Built, merge-pending |
 | 14 | Repository 48 | ✨ Active | P3 | yes | Repository slice agent | `docs/parity/github.md`, `docs/plans/github-client.md`, `docs/plans/github-i18n.md` | 171 checked / 5 open; 47 built merge-pending, 48 respawn needed |
-| 15 | Document next | ✨ Active | P2 | yes | Document slice agent | `docs/parity/document.md`, `agent/document-parity-slice17`, `agent/document-equations`, `agent/document-lists` | §17 Accessibility built on agent/document-parity-slice17 stacked on §16 Equations (327/462 on branch); §15 Lists (330) parallel merge-pending; next §18 Printing |
+| 15 | Document next | ✨ Active | P2 | yes | Document slice agent | `docs/parity/document.md`, `agent/document-parity-slice18`, `agent/document-equations`, `agent/document-lists` | §18 Printing built on agent/document-parity-slice18 stacked on §17 Accessibility (336/453 on branch); §15 Lists (330) parallel merge-pending; next §19 Keyboard Shortcuts |
 | 16 | Vector 34 | ✨ Active | P2 | yes | Vector slice agent | `docs/parity/illustrator.md`, `docs/plans/vector-patterns.md`, `docs/plans/vector-transforms.md`, `docs/plans/vector-type.md` | 468 checked / 246 open (slice 33 merged); 34 running |
 | 17 | 3D 35 | ✨ Active | P3 | yes | 3D slice agent | `docs/parity/blender.md`, `docs/plans/blender-geometry-nodes.md`, `docs/plans/blender-particles.md` | Compound 0/715; slices 32–34 built merge-pending, 35 running |
 | 18 | CAD 31 | ✨ Active | P2 | yes | CAD slice agent | `docs/parity/fusion360.md`, `docs/plans/cad-viewport.md`, `docs/plans/cad-sketch-geometry.md`, `docs/plans/cad-export.md` | 528 checked / 190 open; slice 30 merged, 31 next |
@@ -64,6 +69,37 @@ Last reorganised: 2026-12-27 23:14 CET. Canonical file `.agents/TODO.md`, symlin
 | 24 | Sheet 14 | ✨ Active | P2 | yes | Sheet slice agent | `docs/parity/sheet.md`, `docs/plans/sheet-app.md` | 126 checked / 728 open built; 12–13 merge-pending, 14 running |
 | 25 | Slide 12 | ✨ Active | P2 | yes | Slide slice agent | `docs/parity/slide.md`, `docs/plans/slide-app.md` | 110 checked / 487 open built; 4–11 need port onto split SlidePanel, 12 running |
 | 26 | Styling engine — rail overflow, zoom, region density, remaining customisation depth | 📦 Backlog | P1 | no | — | `docs/STYLING-ENGINE.md` | 239 checked / 7 open |
+Parity merged main measured 2,298 checked / 5,012 open.
+Last reorganised: 2026-12-27 22:09 CET.
+
+| # | Item | Section | Priority | Active | Branch | Related artefacts | Status/counts |
+|---|---|---|---|---|---|---|---|
+| 1 | Client blank-screen fix — fused imports/JSX on main (PinnedApps, ShellLayout, App, i18n) + API crash-loop (duplicate exports in `src/server/chat.ts`) | 🚨 Urgent | P0 | yes | urgent fix agent | `src/components/PinnedApps.tsx`, `src/server/chat.ts` | i18n root cause fixed, health green 21:58; verify headless root non-empty after current merge settles, hard-reload |
+| 2 | Push to new public GitHub repo `DockFlow` on Patrik's account (secret scan first, CI activates on push) | 🚨 Urgent | P0 | yes | urgent fix/push agent | `.github/workflows/ci.yml`, `scripts/secret-scan.ts` | Secret-scan history sweep clean (0 findings); push instructed 21:43, running |
+| 3 | This TODO list canonicalisation + table format | 🚨 Urgent | P1 | yes | `agent/todo-table-priority` | `TODO.md`, `.agents/AGENTS.md` | Table + shared Priority/Active/Branch/Artefacts columns, 22:07–22:09 |
+| 4 | Styling next slice | 🎯 Priority | P1 | yes | styling slice agent | `docs/STYLING-ENGINE.md`, `agent/styling-rail-overflow-menu` | Minimize/genie merged 21:57, 238 checked / 37 open; rail-overflow-menu + region-density built merge-pending |
+| 5 | UX phase 54 | 🎯 Priority | P1 | yes | UX slice agent | `docs/UX-IMPROVEMENTS.md`, `docs/plans/ux-phase52.md` | 52 merged; 47–51 + 53 built merge-pending |
+| 6 | Code-quality next split | 🎯 Priority | P1 | yes | code-quality slice agent | `docs/CODE-QUALITY.md`, `agent/code-quality-github`, `agent/code-quality-video` | GitHub + video splits built merge-pending; browser-engine + theme splits merged |
+| 7 | Autonomy next slice | 🎯 Priority | P2 | yes | autonomy slice agent | `docs/plans/autonomy.md`, `scripts/secret-scan.ts` | Visual regression, import boundaries, nested AGENTS, secret-scan gate merged; remaining items are Patrik dependency picks |
+| 8 | Integration verify 6 | 🎯 Priority | P1 | yes | `agent/integration-verify-5` stack | `scripts/verify.ts`, `docs/plans/autonomy.md` | Verify 5 built: 71 pass / 6 fail, 59 syntax fusions repaired, ratchets shrunk; merge priority |
+| 9 | Merge-backlog lander — land remaining branches serially | 🎯 Priority | P0 | yes | merge-queue / lander agent | `scripts/merge-queue.ts` | 49 branches landed 21:56; rest land tip-first once main clean |
+| 10 | Strict exact-optional slice 8 | 🎯 Priority | P2 | yes | strict slice agent | `docs/plans/autonomy.md` | Slice 7 landed: 347 diagnostics, zero TS2375/TS2379, baseline 395 → 347 |
+| 11 | Remote tab: full in-app Tailscale client managed in Dockflow, merged with SSH host management | ✨ Active | P1 | yes | Remote slice agent | `docs/plans/remote-tailscale.md`, ADR-0032 `docs/adr/0032-managed-tailscaled-remote-tab.md`, `src/panels/RemotePanel.tsx` | Slices 1–5 merged (managed per-account tailscaled, login/auth-key, Serve/Funnel, peers/ping/exit node/routes/DNS, taildrop, netcheck/whois, account switching, tailnet lock, health/certs); live login/serve verification needs Patrik's auth |
+| 12 | Desktop tiling + floating windows, both first-class | ✨ Active | P1 | yes | `agent/desktop-tiling-slice4` stack | `docs/plans/desktop-tiling.md` | Slice 1 merged; 2–4 built (per-workspace tiling memory, overview mini-maps, drag-swap/snap, window rules + editor, workspace management), merge-pending |
+| 13 | Zed theme/profile — Zed One Dark/Light exact hex as layer data, Zed theme JSON import | ✨ Active | P2 | yes | `agent/zed-profile` | `agent/zed-profile` (plan + `profiles/zed/` on branch) | Built, merge-pending |
+| 14 | Repository 42 | ✨ Active | P3 | yes | Repository slice agent | `docs/parity/github.md`, `docs/plans/github-client.md`, `docs/plans/github-i18n.md` | 39+40 merged: 171 checked / 5 open, i18n box checked, 2,165 `repository.*` keys EN/CS/SK; 41 built (Enterprise routing); remaining 5 boxes have no GitHub API |
+| 15 | Document next | ✨ Active | P2 | yes | Document slice agent | `docs/parity/document.md`, `agent/document-design`, `agent/document-layout`, `agent/document-references`, `agent/document-arrange` | §5 Design, §6 Layout + Arrange, §7 References built merge-pending: 192 checked / 599 open on stack |
+| 16 | Vector 27 | ✨ Active | P2 | yes | Vector slice agent | `docs/parity/illustrator.md`, `docs/plans/vector-patterns.md`, `docs/plans/vector-transforms.md`, `docs/plans/vector-type.md` | 23–26 built stacked: 418 checked / 296 open |
+| 17 | 3D 29 | ✨ Active | P3 | yes | 3D slice agent | `docs/parity/blender.md`, `docs/plans/blender-geometry-nodes.md`, `docs/plans/blender-particles.md` | 25–28 merged (node groups, world/light, geometry nodes, particles); compound boxes 0 checked / 715 open by convention |
+| 18 | CAD 26 | ✨ Active | P2 | yes | CAD slice agent | `docs/parity/fusion360.md`, `docs/plans/cad-viewport.md`, `docs/plans/cad-sketch-geometry.md`, `docs/plans/cad-export.md` | 21–25 merged: 481 checked / 237 open |
+| 19 | PCB 35 | ✨ Active | P2 | yes | PCB slice agent | `docs/parity/kicad.md`, `docs/plans/kicad-board-setup.md`, `docs/plans/kicad-annotation-erc.md` | 33+34 merged: 388 checked / 143 open, 391 kicad tools |
+| 20 | Music 35 | ✨ Active | P2 | yes | Music slice agent | `docs/parity/music.md`, `docs/plans/music-app.md`, `docs/plans/music-library-health.md` | 31–34 built stacked: 284 checked / 204 open, free sources live-verified |
+| 21 | Video 26 | ✨ Active | P2 | yes | Video slice agent | `docs/parity/video.md`, `docs/plans/video-hotkeys.md`, `docs/plans/video-player.md` | 24 merged, 25 built: 262 checked / 212 open |
+| 22 | Image 27 | ✨ Active | P3 | yes | Image slice agent | `docs/parity/photoshop.md`, `docs/plans/image-prepress.md`, `docs/plans/image-detail-verification.md` | 25+26 merged (§40 prepress, §41 detail, 346 image tools); compound boxes 0 checked / 602 open by convention |
+| 23 | VS Code next | ✨ Active | P2 | yes | VS Code slice agent | `docs/parity/vscode.md`, `docs/plans/vscode-profile.md`, `agent/vscode-next10` | next7–next10 built stacked: 296 checked / 355 open (colour keys, commands, editor options) |
+| 24 | Sheet 9 | ✨ Active | P2 | yes | Sheet slice agent | `docs/parity/sheet.md`, `docs/plans/sheet-app.md` | 4–8 built stacked: 45 checked / 809 open |
+| 25 | Slide 8 | ✨ Active | P2 | yes | Slide slice agent | `docs/parity/slide.md`, `docs/plans/slide-app.md` | 4–7 built stacked: 66 checked / 530 open |
+| 26 | Styling engine — rail overflow, zoom, region density, remaining customisation depth | 📦 Backlog | P1 | no | — | `docs/STYLING-ENGINE.md` | 238 checked / 37 open |
 | 23 | VS Code next17 | ✨ Active | P2 | yes | VS Code slice agent | `docs/parity/vscode.md`, `docs/plans/vscode-profile.md`, `agent/vscode-next10` | 345 checked / 306 open built; next7–16 merge-pending, next17 running |
 | 24 | Sheet 14 | ✨ Active | P2 | yes | Sheet slice agent | `docs/parity/sheet.md`, `docs/plans/sheet-app.md` | 126 checked / 728 open built; 12–13 merge-pending, 14 running |
 | 25 | Slide 12 | ✨ Active | P2 | yes | Slide slice agent | `docs/parity/slide.md`, `docs/plans/slide-app.md` | 110 checked / 487 open built; 4–11 need port onto split SlidePanel, 12 running |
@@ -76,7 +112,7 @@ Last reorganised: 2026-12-27 23:14 CET. Canonical file `.agents/TODO.md`, symlin
 | 32 | Slide backlog — Paragraph and remaining sections | 📦 Backlog | P2 | no | — | `docs/parity/slide.md`, `docs/plans/slide-app.md` | 110 checked / 487 open built; port needed |
 | 33 | Image backlog — deepen partials (canvas surfaces, co-edit), flip compound clauses | 📦 Backlog | P3 | no | — | `docs/parity/photoshop.md` | 0 checked / 688 open compound; slices 1–33 built |
 | 34 | 3D Model backlog — curve/volume nodes, simulation/repeat zones, image scopes | 📦 Backlog | P3 | no | — | `docs/parity/blender.md` | 0 checked / 715 open, same convention; slices 1–28 merged |
-| 35 | Document backlog — §8 Mailings, §9 Review, sections | 📦 Backlog | P2 | no | — | `docs/parity/document.md` | §17 Accessibility merge-pending (327/462 on branch); next §18 Printing |
+| 35 | Document backlog — §8 Mailings, §9 Review, sections | 📦 Backlog | P2 | no | — | `docs/parity/document.md` | §18 Printing merge-pending (336/453 on branch); next §19 Keyboard Shortcuts |
 | 36 | VS Code backlog — long-tail keys, debug/testing/extensions, Light Modern + visual suite, Codicons/Seti decision | 📦 Backlog | P2 | no | — | `docs/parity/vscode.md`, `docs/plans/vscode-profile.md` | 345 checked / 306 open built |
 | 37 | Vector backlog — Transforms/envelopes, file formats, customisation | 📦 Backlog | P2 | no | — | `docs/parity/illustrator.md`, `docs/plans/vector-transforms.md` | 468 checked / 246 open |
 | 38 | CAD backlog — sketch remainder, solid modelling; native-format decoders are licence decisions | 📦 Backlog | P2 | no | — | `docs/parity/fusion360.md` | 528 checked / 190 open |
@@ -90,6 +126,20 @@ Last reorganised: 2026-12-27 23:14 CET. Canonical file `.agents/TODO.md`, symlin
 | 42 | UX checklist boxes (lag phase work) | 📦 Backlog | P2 | no | — | `docs/UX-IMPROVEMENTS.md` | 27 checked / 185 open; phases through 52 merged |
 | 43 | Land parity stacks serially (tip-first, union-resolve changelog/what's-new, re-home i18n keys) | 🔀 Integration | P1 | no | — | `scripts/merge-queue.ts`, `agent/document-references`, `agent/music-parity-slice34`, `agent/sheet-parity-slice8`, `agent/slide-parity-slice7`, `agent/vector-parity-slice26`, `agent/video-parity-slice25`, `agent/vscode-next10` | Land stacks via PRs into dev, tip-first (see Active rows for current stacks) |
 | 44 | Land feature branches | 🔀 Integration | P1 | no | — | `scripts/merge-queue.ts`, `agent/desktop-tiling-slice4`, `agent/zed-profile` | Tiling 7–12, Zed, version, floating, location-icon, chips, setup redesign |
+| 31 | Sheet backlog — Sort & Filter / Data Tools, Charts (largest backlog) | 📦 Backlog | P2 | no | — | `docs/parity/sheet.md`, `docs/plans/sheet-app.md` | 19 checked / 835 open merged; 45/809 on stack |
+| 32 | Slide backlog — Paragraph and remaining sections | 📦 Backlog | P2 | no | — | `docs/parity/slide.md`, `docs/plans/slide-app.md` | 23 checked / 573 open merged; 66/530 on stack |
+| 33 | Image backlog — deepen partials (canvas surfaces, co-edit), flip compound clauses | 📦 Backlog | P3 | no | — | `docs/parity/photoshop.md` | 0 checked / 602 open, compound boxes unchecked by convention; slices 1–26 landed |
+| 34 | 3D Model backlog — curve/volume nodes, simulation/repeat zones, image scopes | 📦 Backlog | P3 | no | — | `docs/parity/blender.md` | 0 checked / 715 open, same convention; slices 1–28 merged |
+| 35 | Document backlog — §8 Mailings, §9 Review, sections | 📦 Backlog | P2 | no | — | `docs/parity/document.md` | 162 checked / 627 open merged; 192/599 on stack |
+| 36 | VS Code backlog — long-tail keys, debug/testing/extensions, Light Modern + visual suite, Codicons/Seti decision | 📦 Backlog | P2 | no | — | `docs/parity/vscode.md`, `docs/plans/vscode-profile.md` | 186 checked / 467 open merged; 296/355 on stack |
+| 37 | Vector backlog — Transforms/envelopes, file formats, customisation | 📦 Backlog | P2 | no | — | `docs/parity/illustrator.md`, `docs/plans/vector-transforms.md` | 372 checked / 342 open merged; 418/296 on stack |
+| 38 | CAD backlog — sketch remainder, solid modelling; native-format decoders are licence decisions | 📦 Backlog | P2 | no | — | `docs/parity/fusion360.md` | 481 checked / 237 open |
+| 39 | Music backlog — library residency, catalogue/acquisition, shell-level playback surviving panel close | 📦 Backlog | P2 | no | — | `docs/parity/music.md`, `docs/plans/music-app.md` | 259 checked / 229 open merged; 284/204 on stack |
+| 40 | Video backlog — privacy & safety, OpenSubtitles key | 📦 Backlog | P3 | no | — | `docs/parity/video.md`, `docs/plans/video-player.md` | 254 checked / 220 open merged; 262/212 on stack |
+| 41 | PCB backlog — custom design rules, placement/routing remainder | 📦 Backlog | P2 | no | — | `docs/parity/kicad.md` | 388 checked / 143 open |
+| 42 | UX checklist boxes (lag phase work) | 📦 Backlog | P2 | no | — | `docs/UX-IMPROVEMENTS.md` | 27 checked / 185 open; phases through 52 merged |
+| 43 | Land parity stacks serially (tip-first, union-resolve changelog/what's-new, re-home i18n keys) | 🔀 Integration | P1 | no | — | `scripts/merge-queue.ts`, `agent/document-references`, `agent/music-parity-slice34`, `agent/sheet-parity-slice8`, `agent/slide-parity-slice7`, `agent/vector-parity-slice26`, `agent/video-parity-slice25`, `agent/vscode-next10` | Document design/layout/references/arrange, music 31–34, sheet 4–8, slide 4–7, vector 23–26, video 25, vscode next7–next10, image 27 |
+| 44 | Land feature branches | 🔀 Integration | P1 | no | — | `scripts/merge-queue.ts`, `agent/desktop-tiling-slice4`, `agent/zed-profile` | Desktop-tiling 2–4, zed-profile (remote-tailscale 1–5 merged) |
 | 45 | Land styling branches | 🔀 Integration | P1 | no | — | `scripts/merge-queue.ts`, `agent/styling-rail-overflow-menu`, `docs/STYLING-ENGINE.md` | Rail-overflow-menu (region-density + older styling stack landed) |
 | 46 | Land UX phases | 🔀 Integration | P2 | no | — | `scripts/merge-queue.ts`, `docs/UX-IMPROVEMENTS.md` | Phases 47/48/49/50/51/53 (52 merged) |
 | 47 | Land code-quality splits | 🔀 Integration | P2 | no | — | `scripts/merge-queue.ts`, `agent/code-quality-github`, `agent/code-quality-video`, `docs/CODE-QUALITY.md` | GitHub, github-wiki, video, music-social, sheet (+ older splits landed 21:56) |
@@ -113,6 +163,11 @@ Last reorganised: 2026-12-27 23:14 CET. Canonical file `.agents/TODO.md`, symlin
 | 65 | Backup/restore + production serving | 🛠️ Infra | P2 | no | — | `ops/ensure-stack.sh` | Backup previously declined; public GitHub push now instructed |
 | 66 | Pre-commit hook inactive (`core.hooksPath=/dev/null` runtime-set; enforcement is dispatch/merge-queue/guard — do not retry) | 🛠️ Infra | P3 | no | — | `scripts/merge-queue.ts`, `scripts/worktree-guard.ts` | Known, accepted |
 | 67 | Live client: Mac 127.0.0.1:5173 + tailnet Serve :8443 + Space; stack self-recovers (systemd + watchdog) | 🛠️ Infra | P1 | no | — | `ops/tunnel.sh`, `ops/systemd/`, Dockflow Live Client Space | Health green after i18n fix 23:12; load from parallel agents is the risk |
+| 63 | Annie connection: how Dockflow connects to the other target, merge/publish/delete hard gates here, timezone Bratislava vs Prague, comms style; relationship to Patrik Marius still unstated | 🙋 Decisions | P1 | no | — | Annie connection (ongoing-exchange rule saved 21:48) | No workflow changes until Patrik decides |
+| 64 | ensure-stack reinstalls after VM replacement: CAD kernel venv, aria2, yt-dlp (ngspice done) | 🛠️ Infra | P2 | no | — | `ops/ensure-stack.sh`, `ops/systemd/` | Manual recovery: `ops/ensure-stack.sh` |
+| 65 | Backup/restore + production serving | 🛠️ Infra | P2 | no | — | `ops/ensure-stack.sh` | Backup previously declined; public GitHub push now instructed |
+| 66 | Pre-commit hook inactive (`core.hooksPath=/dev/null` runtime-set; enforcement is dispatch/merge-queue/guard — do not retry) | 🛠️ Infra | P3 | no | — | `scripts/merge-queue.ts`, `scripts/worktree-guard.ts` | Known, accepted |
+| 67 | Live client: Mac 127.0.0.1:5173 + tailnet Serve :8443 + Space; stack self-recovers (systemd + watchdog) | 🛠️ Infra | P1 | no | — | `ops/tunnel.sh`, `ops/systemd/`, Dockflow Live Client Space | Health flapping from parallel API restarts is known |
 | 68 | Repository 37–40 merged — i18n complete | ✅ Done | — | no | — | `docs/parity/github.md`, `docs/plans/github-i18n.md` | 171 checked / 5 open, 2,165 `repository.*` keys EN/CS/SK |
 | 69 | Music 30 merged — library health | ✅ Done | — | no | — | `docs/parity/music.md`, `docs/plans/music-library-health.md` | 259 checked / 229 open |
 | 70 | PCB 29–32 merged — hierarchy, annotation + live ERC, board sync, schematic graphics | ✅ Done | — | no | — | `docs/parity/kicad.md` | 371 checked / 160 open at merge |
@@ -181,6 +236,7 @@ Priority tracks, ahead of Active.
 
 - [ ] **4** Styling next slice (setup + panel-menu redesign built
       `agent/setup-panel-redesign` merge-pending; minimize/genie merged 21:57,
+- [ ] **4** Styling next slice (minimize/genie merged 21:57,
       238/37; rail-overflow-menu + region-density built
       merge-pending)
 - [ ] **5** UX phase 53 (52 merged; 47–51 built merge-pending)
@@ -197,10 +253,52 @@ Priority tracks, ahead of Active.
       merge-artefacts gate (item 17, `agent/autonomy-merge-artefacts`)
       built merge-pending; `docs/plans/autonomy.md`)
 - [ ] **8** Integration verify 5 (`agent/integration-verify-5`)
+- [ ] **8** Integration verify 8 built (`agent/integration-verify-8` stacked on 7:
+      format+lint gates green, theme drift + 6 unit fails fixed;
+      contrast baseline shrink-only + shrunk 35→34; typecheck OOM, ratchets/knip/smoke debt remains); slice 5
+      branch also unmerged
 - [ ] **9** Merge-backlog lander (49 branches landed 21:56;
       land the rest serially)
 - [ ] **10** Strict exact-optional slice 8 (slice 7 landed:
       347 diagnostics, zero TS2375/TS2379, baseline 395 → 347)
+- [ ] **2a** Remote tab slices 1–5 merged: full in-app Tailscale client
+      + SSH hosts — per-account node, login/auth-key, Serve HTTPS,
+      peers/ping/exit node/routes/DNS/accounts/lock/health, Taildrop,
+      share link + QR. Next: live login/serve verification (Patrik
+      auth), macOS/Windows managed install, daemon autostart,
+      Settings → Remote deep link
+- [ ] **2b** Desktop tiling + floating windows, both first-class
+      (`agent/desktop-tiling`) — layouts, snap, keyboard move/resize/
+      swap, minimize/maximize/fullscreen, alt-tab, overview,
+      workspaces, tile↔float preserving geometry
+- [ ] **2c** Zed theme/profile (`agent/zed-profile`) — Zed One Dark/Light
+      exact hex as layer data, Zed theme JSON import
+- [ ] **2d** Styling next slice (`agent/styling-region-density` built
+      merge-pending; rail-overflow-menu + zoom-level also pending)
+- [ ] **2e** UX phase 53 (phases 49–51 built merge-pending, 52 merged)
+- [ ] **2f** Code-quality next split (github-wiki built merge-pending)
+- [ ] **2g** Autonomy next slice (`docs/plans/autonomy.md`;
+      secret-scan + hotspot-rank done; remaining items need
+      Patrik dependency picks or GitHub push)
+- [ ] **2h** Integration verify 5 (`agent/integration-verify-5`)
+- [ ] **2i** Merge-backlog lander (land unmerged branches serially)
+- [ ] **2j** Strict exact-optional slice 8 (slice 7 built: 347 diagnostics,
+      zero TS2375/TS2379, baseline 395 → 347)
+- [ ] **2k** Repository 39 — orgs i18n, last deep surface (170/6)
+- [ ] **2l** Document §6 Layout (`agent/document-layout`; §5 Design built)
+- [ ] **2m** Vector 24 (slice 23 built: 377/337, stroke completion)
+- [ ] **2n** 3D 27 (`agent/blender-parity-slice27`; 25+26 built stacked)
+- [ ] **2p** PCB 34 built (`agent/pcb-parity-slice34` stacked on 33: 388/143, design blocks + cleanup)
+- [ ] **2o** CAD 31 built (`agent/cad-parity-slice31` off main tip:
+      draft/combine/move/align depth: 533/185); next §3 solver or
+      §4 bodies/components
+- [ ] **2p** PCB 32 (slice 31 built: 361/170, board sync)
+- [ ] **2q** Music 32 (slice 31 built: 262/226, queue context)
+- [ ] **2r** Video 24 (`agent/video-parity-slice24`; 23 built: 242/232)
+- [ ] **2s** Image 25 — §40 Print & Prepress (merging)
+- [ ] **2t** VS Code next7 (`agent/vscode-next7`; next5/next6 built)
+- [ ] **2u** Sheet 5 (slice 4 built: 23/831, rules UI)
+- [ ] **2v** Slide 5 (slice 4 built: 31/565, File/backstage)
 
 ## ✨ Active
 
@@ -231,6 +329,10 @@ order.
 - [ ] **16** Vector 28 (27+28 merged/built: 431/283, §18 view)
 - [ ] **17** 3D 32 (29 physics + 30 rigging + 31 animation merged; §14 grease pencil next)
 - [ ] **18** CAD 26 (21–25 merged: 481/237)
+- [ ] **16** Vector 31 (28 merged, 29+30+31 built merge-pending: 458/256, §23 preferences + §24 accessibility + §25 i18n)
+- [ ] **16** Vector 33 (28 merged, 29+30+31+32+33 built merge-pending: 468/246, §23 preferences + §24 accessibility + §25 i18n + §26 formats + §27 core engine)
+- [ ] **17** 3D 29 (25–28 merged, geometry nodes + particles/world)
+- [ ] **18** CAD 34 built merge-pending (578/140, history depth; stack 31+32+33+34)
 - [ ] **19** PCB 37 (36 merged: 400/131, design-rule settings)
 - [ ] **20** Music 34 (31–33 built stacked: 281/207, free sources
       live-verified)
@@ -261,6 +363,25 @@ merge.
       rail overflow, zoom, region density and the remaining
       customisation depth
 - [ ] **27** Repository 171/5 — remaining 5 boxes have no GitHub
+- [ ] **3a** Sheet 19/835 — largest backlog; Home clipboard/font/alignment,
+      File backstage remainder
+- [ ] **3b** Slide 23/573 — Clipboard, Font/Paragraph depth
+- [ ] **3c** Image 0/602 — compound boxes unchecked by convention, slices
+      1–25 landed; §40 prepress, then remaining sections
+- [ ] **3d** 3D Model 0/715 — same convention, slices 1–26 landed; image
+      editor scopes, geometry nodes
+- [ ] **3e** Document 162/627 — §6 Layout active, §3 Text/Symbols merging,
+      §9 Comments, sections
+- [ ] **3f** VS Code 178/475 — long-tail keys, debug/testing/extensions,
+      Light Modern + visual suite, Codicons/Seti decision
+- [ ] **3g** Vector 372/342 — Type remainder, Transforms/envelopes, Patterns
+- [ ] **3h** CAD 578/140 — export landed on stack; native-format decoders
+      are licence decisions
+- [ ] **3i** Music 259/229 — playback engine depth, library residency,
+      mini player, shell-level playback surviving panel close
+- [ ] **3j** Video 235/239 — hotkeys, privacy & safety, OpenSubtitles key
+- [ ] **3k** PCB 354/177 — graphics/text + page setup, canvas/navigation
+- [ ] **3l** Repository 170/6 — orgs i18n active; 5 boxes have no GitHub
       API (PATs, sessions, pin/unpin, social-preview upload, native
       convert-to-discussion)
 - [ ] **28** God-files / code quality: splits remaining —
@@ -360,6 +481,11 @@ Waiting on Patrik.
       Bratislava vs Prague, comms style; relationship to Patrik
       Marius still unstated. Ongoing project-exchange rule saved
       21:48; no workflow changes until Patrik decides
+- [ ] **88** Multipackage workspace: plan prep done
+      (`docs/plans/multipackage-workspace.md` — Bun workspaces +
+      catalogs, coarse apps/engines, source-first, strangler
+      migration on dev); decisions D1–D8 pending Patrik, no
+      migration implemented yet
 
 ## 🛠️ Infra
 
@@ -369,9 +495,24 @@ Waiting on Patrik.
       declined; public GitHub push now instructed)
 - [ ] **66** Pre-commit hook inactive (`core.hooksPath=/dev/null` runtime-set;
       enforcement is dispatch/merge-queue/guard — do not retry)
+- [x] **88** Dev branch + protection (Patrik 22:43): `dev` created
+      from `main`, GitHub-protected (PR-merge only, no direct/force
+      push, no deletion, admins included); worktrees branch off `dev`
+      and merge into `dev`; `main` is release/promotion only
+      (PR dev -> main). CI `Verify` not a required check yet (red)
 - [ ] **67** Live client: Mac 127.0.0.1:5173 + tailnet Serve :8443 +
       Space; stack self-recovers (systemd + watchdog); health
       flapping from parallel API restarts is known
+
+- [ ] **89** Anyone audit (`docs/ANYONE-AUDIT.md`, 2026-12-27):
+      generalise Percy bridge to configurable assistant + real
+      owner/admin/member roles (first-registered-user rule today);
+      per-user workspace roots/data dirs/SSH identity/MCP tokens
+      (shared cwd + `data/` today); parameterise ops/systemd/
+      tunnel/tool paths (no `/home/hatch`, no `patrik-mac`);
+      deployment origin setup (auth defaults assume 127.0.0.1:5173);
+      account locale/region/timezone settings; generic fixtures.
+      Obvious defaults fixed in the audit slice.
 
 ## ✅ Done recently (2026-12-27)
 
@@ -431,6 +572,12 @@ Waiting on Patrik.
 | 101 | Database design binding rules + contract (workspace tenant/RLS, nodes, JSONB split, migrations, outbox) | ✅ Done | — | no | `agent/db-design-rules` | `.agents/AGENTS.md` § Database design, `docs/plans/database-design.md` | Research applied 2026-12-27; AGENTS 475→451 lines, ratchet baseline shrunk |
 | 101 | Database contracts: workspaces/nodes/RLS/JSONB/migrations/outbox/search/blobs, slices DB-1…DB-12 | 🙋 Decisions | P1 | no | `agent/db-contracts-plan` | `docs/plans/database-contracts.md` | Contract written 2026-12-28; decisions D1–D11 (blob backend, pgvector/embeddings, human chat, link shares, filename case, trash retention, workspace UI, Yjs, quota, audit retention, kind registry) await Patrik; proposed defaults let DB-1 start |
 | 101 | Swap all JSON files to YAML (repo config/data) | ✨ Active | P1 | yes | `agent/yaml-swap` | `.agents/notes/plans/yaml-swap.md`, `profiles/*.yaml`, `settings.yaml` | 67/75 converted round-trip verified; 8 tool-mandated JSON remain (package/tsconfig/biome/components/renovate/knip/Tauri×2); merge-pending PR into dev |
+| 124 | Context menu: clipboard at root all profiles; Windows/macOS/VS Code native menu replication | ✨ Active | P1 | yes | `agent/context-menu-profiles` | `.agents/notes/plans/context-menu-profiles.md`, `profiles/{windows,macos,vscode}/context-menu.json` | Built merge-pending via PR into dev; unit 16/16; hard-reload after merge |
+| 113 | Language packs swappable in VS Code format extended — `contributes.localizations` pack container, `translations/*.i18n.json` contents, `package.nls`/`bundle.l10n` import/export, per-key layering + user overrides, live switching, validator, EN/CS/SK migration | 📦 Backlog | P2 | yes | `agent/language-pack-format-plan` | `docs/plans/language-pack-format.md` | Plan only 23:32; decisions §8 (canonical payload, layering, distribution, RTL, ICU) pending Patrik |
+
+- [x] **89** Login polish + 2FA (Patrik 23:07): confirm password,
+      zxcvbn strength, TOTP + backup codes via Better Auth plugin,
+      passkey plan (`docs/plans/login-2fa.md`, `agent/login-polish`)
 | 113 | One shell sidebar — merge activity rail + shell sidebar + secondary tab sidebar into one slot, adjustable width/position/visibility layers | ✨ Active | P1 | yes | `agent/slot-11-one-shell-sidebar` | `docs/plans/one-shell-sidebar.md`, `src/lib/shell-sidebar/resolve-shell-sidebar.ts` | Built; verifying headless/live |
 | 114 | Merge Document and Code tabs into one Document app | ✨ Active | P1 | yes | `agent/document-code-merge` | `.agents/notes/plans/document-code-merge.md` | Built merge-pending: code mode in Document, legacy editor tab/pin/start migrate, per-file code tabs unchanged |
 | 97 | Login flow production polish — confirm password, strength meter, 2FA (TOTP/passkey) plan | ✨ Active | P1 | yes | login agent | Better Auth, zxcvbn | Built `agent/login-polish` `f521fd38`: confirm password, zxcvbn meter, TOTP sign-in + enrollment; passkey plan/merge pending |

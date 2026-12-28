@@ -63,6 +63,15 @@ import {
 } from '../src/lib/cad/electronics';
 import { evaluateCadExpression } from '../src/lib/cad/evaluate-cad-expression';
 import { bodiesToStlBinary, bomRows, bomToCsv, type CadExportBody } from '../src/lib/cad/export';
+import { formPrimitive, validateForm } from '../src/lib/cad/form';
+import {
+  convertDirectToParametric,
+  deletePreview,
+  lostReferences,
+  reorderFeature,
+  syncLinkedParameters,
+  timelineEntries,
+} from '../src/lib/cad/history-depth';
 import { outcomeToFeatures, solveGenerative } from '../src/lib/cad/generative';
 import {
   applyCadHistory,
@@ -88,6 +97,7 @@ import {
   massAnalysis,
   resolveAppearance,
 } from '../src/lib/cad/materials';
+import { resolveAlign, resolveDraft } from '../src/lib/cad/modify';
 import { resolvePattern } from '../src/lib/cad/patterns';
 import { defaultRenderScene } from '../src/lib/cad/render';
 import { resolveDesignParameters } from '../src/lib/cad/resolve-design-parameters';
@@ -116,6 +126,7 @@ import {
   resolveSketchFrame,
   setEntityRole,
 } from '../src/lib/cad/sketch-planes';
+import { continuityReport, resolveSurface } from '../src/lib/cad/surface';
 import {
   CAD_FEATURE_MATRIX,
   CAD_FIXTURES,
@@ -2802,6 +2813,293 @@ check(
   expectVolume('pattern of pattern quadruples', nested.mass.volume, 60000);
 }
 
+// Slice 31 (§4 draft/combine/move/align): parting-plane + split-face
+// draft, combine keep-tool, point-to-point move copy, align —
+// analytic volumes (box 50x30x10, draft tan = 0.1).
+{
+  const angle = (Math.atan(0.1) * 180) / Math.PI;
+  check(
+    'draft resolution pull/parting',
+    resolveDraft({ angle, pullAxis: 'z', partingOffset: 5, split: true }).split,
+  );
+  check(
+    'align resolution translation',
+    resolveAlign({ axis: 'z', face: 'min', target: 20 }, { min: [-25, -15, 0], max: [25, 15, 10] })
+      .translation[2] === 20,
+  );
+  const drafted = await volumeOf([
+    boxFeature,
+    { id: 'd31', kind: 'draft', name: 'Draft', angle, pullAxis: 'z', partingOffset: 0 },
+  ]);
+  expectVolume('draft about base parting plane', drafted.mass.volume, 15000 - 800 + 40 / 3);
+  const split = await volumeOf([
+    boxFeature,
+    {
+      id: 'd31b',
+      kind: 'draft',
+      name: 'Split draft',
+      angle,
+      pullAxis: 'z',
+      partingOffset: 5,
+      split: true,
+    },
+  ]);
+  expectVolume('split-face draft both ways', split.mass.volume, 2 * (7500 - 200 + 5 / 3));
+  const cut = await volumeOf([
+    boxFeature,
+    {
+      id: 'c31',
+      kind: 'combine',
+      name: 'Combine cut',
+      operation: 'cut',
+      toolShape: 'cylinder',
+      toolSize: [5, 20, 0],
+      toolOrigin: [0, 0, 5],
+    },
+  ]);
+  expectVolume('combine cut cylinder', cut.mass.volume, 15000 - Math.PI * 250);
+  const kept = await volumeOf([
+    boxFeature,
+    {
+      id: 'c31b',
+      kind: 'combine',
+      name: 'Combine cut keep tool',
+      operation: 'cut',
+      toolShape: 'cylinder',
+      toolSize: [5, 20, 0],
+      toolOrigin: [0, 0, 5],
+      keepTool: true,
+    },
+  ]);
+  expectVolume(
+    'combine keep-tool compound',
+    kept.mass.volume,
+    15000 - Math.PI * 250 + Math.PI * 500,
+  );
+  const moved = await volumeOf([
+    boxFeature,
+    {
+      id: 'mv31',
+      kind: 'move',
+      name: 'Move point-to-point copy',
+      translation: [0, 0, 0],
+      fromPoint: [0, 0, 0],
+      toPoint: [100, 0, 0],
+      copy: true,
+    },
+  ]);
+  expectVolume('point-to-point move copy doubles', moved.mass.volume, 30000);
+  const aligned = await volumeOf([
+    boxFeature,
+    { id: 'al31', kind: 'align', name: 'Align min z', axis: 'z', face: 'min', target: 20 },
+  ]);
+  expectVolume('align keeps volume', aligned.mass.volume, 15000);
+  check(
+    'align centroid z at 25',
+    Math.abs(aligned.mass.centroid[2] - 25) < 1e-6,
+    `(${aligned.mass.centroid[2]})`,
+  );
+}
+
+// Slice 32 (§5 surface depth): sweep with rails, guide-point patch,
+// ruled, trim/extend/split, surface fillet — analytic areas.
+{
+  check(
+    'surface resolution + continuity',
+    resolveSurface({
+      kind: 'surfaceSweep',
+      path: [
+        [0, 0, 0],
+        [0, 0, 30],
+      ],
+      railScale: 2,
+    }).warnings.length === 0 && continuityReport({}).grade === 'G2',
+  );
+  const swept = await volumeOf([
+    lineSketch,
+    {
+      id: 'ss32',
+      kind: 'surfaceSweep',
+      name: 'Surface sweep',
+      sketchId: 'ls',
+      path: [
+        [0, 0, 0],
+        [0, 0, 5],
+      ],
+      operation: 'new',
+    },
+  ]);
+  check('surface sweep area', Math.abs(swept.mass.area - 50) < 1e-6, `(${swept.mass.area})`);
+  const guided = await volumeOf([
+    lineSketch,
+    {
+      id: 'ss32b',
+      kind: 'surfaceSweep',
+      name: 'Guided sweep',
+      sketchId: 'ls',
+      path: [
+        [0, 0, 0],
+        [0, 0, 5],
+      ],
+      railScale: 2,
+      operation: 'new',
+    },
+  ]);
+  check('guide-rail sweep area', Math.abs(guided.mass.area - 75) < 1e-6, `(${guided.mass.area})`);
+  const domed = await volumeOf([
+    rectSketch,
+    {
+      id: 'pa32',
+      kind: 'patch',
+      name: 'Guide patch',
+      sketchId: 'rs',
+      z: 0,
+      edgeCondition: 'tangent',
+      guidePoints: [[0, 0, 10]],
+      operation: 'new',
+    },
+  ]);
+  check('guide-point patch domes', domed.mass.area > 400, `(${domed.mass.area})`);
+  check(
+    'guide-point patch crown height',
+    Math.abs(domed.mass.bbox.max[2] - 10) < 1e-6,
+    `(${domed.mass.bbox.max[2]})`,
+  );
+  const ruled = await volumeOf([
+    lineSketch,
+    {
+      id: 'ru32',
+      kind: 'ruledSurface',
+      name: 'Ruled',
+      sections: [
+        { sketchId: 'ls', z: 0, scale: 1 },
+        { sketchId: 'ls', z: 5, scale: 2 },
+      ],
+      directionType: 'normal',
+      operation: 'new',
+    },
+  ]);
+  check('ruled surface area', Math.abs(ruled.mass.area - 75) < 1e-6, `(${ruled.mass.area})`);
+  const trimmed = await volumeOf([
+    rectSketch,
+    { id: 'pa32b', kind: 'patch', name: 'Patch', sketchId: 'rs', z: 0, operation: 'new' },
+    { id: 'tr32', kind: 'trimSurface', name: 'Trim', plane: 'YZ', offset: 0, keep: 'positive' },
+  ]);
+  check(
+    'trim surface halves patch',
+    Math.abs(trimmed.mass.area - 200) < 1e-6,
+    `(${trimmed.mass.area})`,
+  );
+  const extended = await volumeOf([
+    rectSketch,
+    { id: 'pa32c', kind: 'patch', name: 'Patch', sketchId: 'rs', z: 0, operation: 'new' },
+    { id: 'ex32', kind: 'extendSurface', name: 'Extend', distance: 5, extensionType: 'natural' },
+  ]);
+  // 20x20 patch extended 5 each side -> 30x30.
+  check(
+    'extend surface area',
+    Math.abs(extended.mass.area - 900) < 1e-3,
+    `(${extended.mass.area})`,
+  );
+  const splitSheet = await volumeOf([
+    rectSketch,
+    { id: 'pa32d', kind: 'patch', name: 'Patch', sketchId: 'rs', z: 0, operation: 'new' },
+    { id: 'sp32', kind: 'splitSurface', name: 'Split', plane: 'YZ', offset: 0 },
+  ]);
+  check(
+    'split surface keeps area',
+    Math.abs(splitSheet.mass.area - 400) < 1e-6,
+    `(${splitSheet.mass.area})`,
+  );
+  const filleted = await volumeOf([
+    { ...boxFeature, size: [10, 10, 10], origin: [0, 0, 5] },
+    { id: 'un32', kind: 'unstitch', name: 'Unstitch' },
+    { id: 'st32', kind: 'stitch', name: 'Stitch', tolerance: 0.001 },
+    { id: 'sf32', kind: 'surfaceFillet', name: 'Surface fillet', radius: 1 },
+  ]);
+  check(
+    'surface fillet reduces volume',
+    filleted.mass.volume < 1000 && filleted.mass.volume > 900,
+    `(${filleted.mass.volume})`,
+  );
+}
+
+// Slice 33 (§6 form / T-spline sculpting): primitives finish to
+// solid/surface/thickened wall in the kernel; validation readout.
+{
+  const formBox = formPrimitive('box', 40, 2).body;
+  check('form box net closed', validateForm(formBox).closed);
+  const solid = await volumeOf([
+    {
+      id: 'fo33',
+      kind: 'form',
+      name: 'Form box',
+      body: formBox,
+      finish: 'solid',
+      subdivision: 1,
+      operation: 'new',
+    },
+  ]);
+  check(
+    'form finish solid volume',
+    solid.mass.volume > 40000 && solid.mass.volume < 64000,
+    `(${solid.mass.volume})`,
+  );
+  const sheet = await volumeOf([
+    {
+      id: 'fo33b',
+      kind: 'form',
+      name: 'Form sheet',
+      body: formPrimitive('plane', 40, 2).body,
+      finish: 'surface',
+      subdivision: 1,
+      operation: 'new',
+    },
+  ]);
+  check(
+    'form finish surface area',
+    Math.abs(sheet.mass.area - 1500) < 1e-6,
+    `(${sheet.mass.area})`,
+  );
+  const thick = await volumeOf([
+    {
+      id: 'fo33c',
+      kind: 'form',
+      name: 'Form thick',
+      body: formPrimitive('plane', 40, 2).body,
+      finish: 'solid',
+      thickenMm: 3,
+      thickenDirection: 'both',
+      subdivision: 1,
+      operation: 'new',
+    },
+  ]);
+  check('form thicken volume', Math.abs(thick.mass.volume - 4500) < 1e-6, `(${thick.mass.volume})`);
+}
+
+// Slice 34 (§9 history depth): dependency-checked reorder, delete
+// preview, lost references, conversion, linked-parameter sync.
+{
+  const histDesign = {
+    version: 1, units: 'mm', historyCapture: false,
+    parameters: [{ name: 'width', value: 10, link: { source: 'Sheet1', cell: 'A1' } }],
+    features: [
+      { id: 'sk34', kind: 'sketch', name: 'Sketch34', plane: 'XY', entities: [] },
+      { id: 'ex34', kind: 'extrude', name: 'Extrude34', sketchId: 'sk34', distance: 10 },
+      { id: 'fi34', kind: 'fillet', name: 'Fillet34', radius: 2 },
+    ],
+  } as never;
+  check('history reorder ok', reorderFeature(histDesign, 'fi34', 0).document.features[0].id === 'fi34');
+  let blocked = false;
+  try { reorderFeature(histDesign, 'sk34', 2); } catch { blocked = true; }
+  check('history reorder blocked by dependency', blocked);
+  check('history delete preview dependents', deletePreview(histDesign, 'sk34').dependents.includes('Extrude34'));
+  check('history no lost references', lostReferences(histDesign).length === 0);
+  const converted = convertDirectToParametric(histDesign);
+  check('history convert base first', timelineEntries(converted.document)[0].kind === 'base');
+  check('history linked sync', syncLinkedParameters(histDesign, { 'Sheet1!A1': 7 }).updated.includes('width'));
+}
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const name of [
   'dockflow_cad_recompute',
@@ -2990,6 +3288,43 @@ for (const name of [
   'dockflow_cad_pattern_catalogue',
   'dockflow_cad_pattern_resolveMirror',
   'dockflow_cad_pattern_resolvePattern',
+  'dockflow_cad_modify_catalogue',
+  'dockflow_cad_modify_resolveDraft',
+  'dockflow_cad_modify_resolveMove',
+  'dockflow_cad_modify_resolveAlign',
+  'dockflow_cad_modify_resolveCombine',
+  'dockflow_cad_surface_catalogue',
+  'dockflow_cad_surface_resolve',
+  'dockflow_cad_surface_continuity',
+  'dockflow_cad_surface_zebra',
+  'dockflow_cad_surface_project',
+  'dockflow_cad_surface_wrap',
+  'dockflow_cad_surface_silhouette',
+  'dockflow_cad_surface_browser',
+  'dockflow_cad_form_catalogue',
+  'dockflow_cad_form_primitive',
+  'dockflow_cad_form_resolve',
+  'dockflow_cad_form_edit',
+  'dockflow_cad_form_topology',
+  'dockflow_cad_form_thicken',
+  'dockflow_cad_form_pull',
+  'dockflow_cad_form_interpolate',
+  'dockflow_cad_form_convertFace',
+  'dockflow_cad_form_validate',
+  'dockflow_cad_form_browser',
+  'dockflow_cad_history_catalogue',
+  'dockflow_cad_history_dependencies',
+  'dockflow_cad_history_reorder',
+  'dockflow_cad_history_deletePreview',
+  'dockflow_cad_history_editFields',
+  'dockflow_cad_history_applyEdit',
+  'dockflow_cad_history_lostReferences',
+  'dockflow_cad_history_repair',
+  'dockflow_cad_history_timeline',
+  'dockflow_cad_history_capturePosition',
+  'dockflow_cad_history_convert',
+  'dockflow_cad_history_insertConfigured',
+  'dockflow_cad_history_syncLinked',
 ]) {
   check(`mcp tool ${name}`, tools.includes(name));
 }

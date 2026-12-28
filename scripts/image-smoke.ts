@@ -1673,6 +1673,8 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
     height: 72,
     background: 'color',
     backgroundColor: { r: 100, g: 150, b: 210 },
+    // Print resolution so the slice-25 PDF/X export validates (>=200 ppi).
+    resolution: 300,
   });
   const rawLayer = rawDoc.layers[0]!.id;
   const hist = await caller.rawHistogram({ id: rawDoc.id, layerId: rawLayer });
