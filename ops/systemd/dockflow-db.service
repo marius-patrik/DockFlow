@@ -1,14 +1,18 @@
+# Template: placeholders are rendered by ops/ensure-stack.sh from
+# ops/defaults.sh env vars (current deployment = defaults). Do not copy
+# this file into /etc/systemd/system unrendered; see ops/README.md.
 [Unit]
 StartLimitIntervalSec=0
 Description=Dockflow embedded PostgreSQL
 After=network.target
 
 [Service]
-Environment=PATH=/opt/hatch-image/bin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=PATH=@DOCKFLOW_PATH@
+Environment=HOME=@DOCKFLOW_HOME@
 Type=simple
-WorkingDirectory=/home/hatch/workspace/projects/dockflow
+WorkingDirectory=@DOCKFLOW_PROJECT_DIR@
 UMask=0022
-ExecStart=/opt/hatch-image/bin/bun run db:embedded
+ExecStart=@DOCKFLOW_BUN_BIN@ run db:embedded
 Restart=always
 RestartSec=3
 TimeoutStopSec=20

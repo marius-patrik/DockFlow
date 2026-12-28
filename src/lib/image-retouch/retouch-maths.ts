@@ -192,7 +192,6 @@ export function contentAwareMove(
 }
 
 export const SAMPLING_AREA_MODES = ['rectangular', 'custom', 'object'] as const;
-export type SamplingAreaMode = (typeof SAMPLING_AREA_MODES)[number];
 export const OUTPUT_TARGETS = ['current-layer', 'new-layer', 'duplicate-layer'] as const;
 export type OutputTarget = (typeof OUTPUT_TARGETS)[number];
 

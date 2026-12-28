@@ -616,6 +616,7 @@ export const sheetRouter = t.router({
   ...sheetThemesProcedures,
   ...sheetCellStyleProcedures,
   ...sheetAuditProcedures,
+  ...sheetCellStyleProcedures,
   /** Inspect Document report (docs/plans/sheet-workbook-file.md). */
   inspect: protectedProcedure
     .input(z.object({ workbook: sheetWorkbookSchema }))
@@ -707,14 +708,3 @@ export const sheetRouter = t.router({
       return { path: rel, bytes: bytes.length };
     }),
 });
- *
- * Migration barrel: the implementation lives one function per file in
- * ./sheet/ (inputs, workbook serialiser/ownership/resolution renamed
- * descriptively, workbook/conversion/template/file procedure groups in
- * original order composed by sheet-router.ts).
-
-export { sheetRouter } from './sheet/sheet-router';
-
-import { sheetCellStyleProcedures } from './sheet-cell-style-procedures';
-
-  ...sheetCellStyleProcedures,

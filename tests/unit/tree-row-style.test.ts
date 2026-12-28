@@ -56,7 +56,7 @@ describe('tree row style vars', () => {
   });
 
   test('VS Code ships 22px square rows + guide stroke in both modes', () => {
-    const color = parseYaml(read('profiles/vscode/color.yaml'));
+    const color = parseYaml(read('.data/resourcepacks/vscode/profiles/color.yaml'));
     const themeVars = color.settings['appearance.themeVars'] as Record<
       string,
       Record<string, string>
@@ -73,6 +73,3 @@ describe('tree row style vars', () => {
     expect(light?.['--tree-guide-color']).toBe('#a9a9a9');
   });
 });
-  '--tree-guide-color': 'var(--border)',
-  '--tree-guide-width': '1px',
-    const color = JSON.parse(read('.data/resourcepacks/vscode/themes/vscode.json'));

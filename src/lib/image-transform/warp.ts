@@ -176,16 +176,6 @@ export function puppetSourcePoint(pins: PuppetPin[], p: Point): Point {
   return { x: p.x + dx / weightSum, y: p.y + dy / weightSum };
 }
 
-export function puppetWarpImage(src: RgbaImage, pins: PuppetPin[]): RgbaImage {
-  const out = makeRgba(src.width, src.height);
-  for (let y = 0; y < src.height; y++)
-    for (let x = 0; x < src.width; x++) {
-      const p = puppetSourcePoint(pins, { x, y });
-      sampleImage(src, p.x, p.y, 'bilinear', out.data, (y * src.width + x) * 4);
-    }
-  return out;
-}
-
 /** Gradient-magnitude energy; protected mask adds a large penalty. */
 export function seamEnergy(src: RgbaImage, protect?: Float32Array): Float32Array {
   const { width, height, data } = src;
