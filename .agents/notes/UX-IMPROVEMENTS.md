@@ -274,8 +274,11 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P1** Corner-radius scale tied to theme; nested radii concentric.
   (Scale is theme-tied — `--radius` steps + menu/dialog/button/input
   radii derive from it; concentric inner tokens
-  `--radius-inner-{sm,md,lg,xl}` added 2026-12-28. Adoption across
-  nested surfaces remains, box stays open.)
+  `--radius-inner-{sm,md,lg,xl}` added 2026-12-28. Adoption: scale
+  steps floor at square (Mono `--radius: 0rem`), segmented trigger and
+  pinned-hover thumbnail derive outer-minus-padding, Dockview/Monaco
+  inner surfaces ride `--radius-sm` (TODO row 41). Remaining nested
+  surfaces keep the box open.)
 - [ ] **P2** Pixel-snapping audit at fractional device-pixel ratios
   (125%/150% scaling) — no blurry hairlines or 1 px seams.
 

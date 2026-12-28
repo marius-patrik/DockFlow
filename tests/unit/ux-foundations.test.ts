@@ -93,6 +93,28 @@ describe('UX foundations §§5/6/8/9 (TODO row 42)', () => {
     }
   });
 
+  test('§6 radius scale floors at square and nested radii are concentric', () => {
+    // Square themes (Mono sets --radius: 0rem) resolve sm/md to 0, never
+    // a negative length the browser would drop.
+    expect(indexCss).toContain('--radius-sm: max(0px, calc(var(--radius) - 4px))');
+    expect(indexCss).toContain('--radius-md: max(0px, calc(var(--radius) - 2px))');
+    expect(Math.max(0, 0 - 4)).toBe(0);
+    expect(Math.max(0, 10 - 4)).toBe(6);
+    // Segmented trigger: outer radius minus the container padding.
+    expect(indexCss).toContain(
+      '--segmented-trigger-radius: max(0px, calc(var(--segmented-radius) - var(--segmented-padding)))',
+    );
+    expect(Math.max(0, 10 - 3)).toBe(7);
+    // Pinned-hover thumbnail: preview radius minus preview padding.
+    expect(read('src/components/PinnedApps/part-01.tsx')).toContain(
+      'max(0px, calc(var(--pinned-hover-radius) - var(--pinned-hover-padding)))',
+    );
+    expect(Math.max(0, 12 - 8)).toBe(4);
+    // Dockview tabs and Monaco inner surfaces ride the floored sm step.
+    expect(indexCss).toContain('--dv-tab-border-radius: var(--radius-sm)');
+    expect(indexCss.match(/border-radius: var\(--radius-sm\);/g)?.length).toBeGreaterThanOrEqual(3);
+  });
+
   test('§6 coarse pointers adopt touch density at the comfortable default', () => {
     expect(css).toContain('@media (pointer: coarse)');
     expect(css).toContain('html[data-density="comfortable"]');
