@@ -430,9 +430,15 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   kept until resolved; sync status visible (synced/syncing/offline/
   conflict) in statusbar.
   (Statusbar sync element covers saved/syncing/offline/conflict
-  EN/CS/SK; layout/settings conflict retry keeps the local copy.
-  Remaining: diff/choice UI — today the local copy wins silently and
-  the server copy is overwritten.)
+  EN/CS/SK; layout conflict retry keeps the local copy. Settings
+  conflicts now surface a diff/choice dialog from the sync element
+  (TODO row 47): a stale base no longer 409s every later save, an
+  identical server copy adopts its base as already-synced, and a
+  genuine difference lists each disagreeing key with local/server
+  values for Keep mine / Use server — neither side overwritten
+  before the choice, EN/CS/SK, unit tests in
+  `tests/unit/sync-conflict.test.ts`. Remaining: layout diff/choice
+  and screenshot evidence, so the box stays open.)
 - [ ] **P1** Version history for documents/diagrams/settings/profiles
   with restore; trash with retention setting for files/keychain/chats.
   (File trash: delete/discard payloads kept 30 days with list/restore
