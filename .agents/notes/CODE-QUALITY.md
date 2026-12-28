@@ -403,3 +403,11 @@ consider raising to error.
   4/4; `scripts/github-smoke.ts` 64/64, wiring checks repointed).
    `github.ts` done; next `image-core.ts` — touched by unmerged
    parity/strict branches, split once those land) — server-processing rule makes
+- [x] `src/server/github-wiki.ts` (547 → 15) split one function per
+  file into `src/server/github-wiki/` (constants/inputs, token
+  resolution renamed `resolveWikiToken`, git runner renamed
+  `runWikiGit`, per-clone lock, clone sync, page paths/read, context,
+  commit-and-push, viewer identity, read/write procedure groups in
+  original order composed by `github-wiki-procedures.ts`); original
+  tests 4/4).
+   `lsp/router.ts`, `repos.ts`, `sheet-xlsx.ts`, `github-wiki.ts` done; next

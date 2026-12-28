@@ -755,18 +755,21 @@ check(
     [
       '../src/lib/github-wiki.ts',
       '../src/server/github-wiki.ts',
+      '../src/server/github-wiki/wiki-read-procedures.ts',
+      '../src/server/github-wiki/wiki-write-procedures.ts',
+      '../src/server/github-wiki/run-wiki-git.ts',
       '../src/server/trpc.ts',
       '../src/components/github/wiki.tsx',
       '../src/components/github/repo-detail.tsx',
       '../src/lib/github-route.ts',
     ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
   ).then(
-    ([lib, server, trpc, ui, detail, route]) =>
+    ([lib, server, wikiRead, wikiWrite, wikiGit, trpc, ui, detail, route]) =>
       lib.includes('rewriteWikiLinks') &&
       lib.includes('parseWikiHistory') &&
-      server.includes('githubWikiSavePage') &&
+      (wikiRead + wikiWrite).includes('githubWikiSavePage') &&
       server.includes('.wiki.git') &&
-      server.includes('GIT_ASKPASS') &&
+      wikiGit.includes('GIT_ASKPASS') &&
       trpc.includes('...githubWikiProcedures') &&
       ui.includes('repository.wiki.newPage') &&
       ui.includes('repository.history') &&
