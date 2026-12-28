@@ -2,12 +2,80 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { presentations } from '../db/schema';
-import { type SlideDeck, slideDeckSchema } from '../lib/slide-model';
+import {
+  clipboardPreview,
+  PASTE_MODES,
+  parseClipboardPayload,
+  pastePayload,
+  slideClipboardPayloadSchema,
+} from '../lib/slide-clipboard';
+import {
+  alignShapes,
+  distributeShapes,
+  groupShapes,
+  makeGalleryShape,
+  QUICK_STYLES,
+  quickStylePatch,
+  rotateShapes,
+  SHAPE_CATEGORIES,
+  SHAPE_GALLERY,
+  ungroupShapes,
+} from '../lib/slide-drawing';
+import {
+  autoCorrectText,
+  DEFAULT_AUTOCORRECT,
+  EDITING_CATALOGUE,
+  findSlideText,
+  replaceSlideMatches,
+} from '../lib/slide-editing';
+import {
+  cleanSlideDeck,
+  inspectSlideDeck,
+  slideDeckInfo,
+  sortRecentPresentations,
+} from '../lib/slide-file';
+import {
+  changeCase,
+  clearFormatting,
+  deckFonts,
+  FONT_CATALOGUE,
+  FONT_SIZES,
+  missingFonts,
+  stepFontSize,
+} from '../lib/slide-font';
+import {
+  buildPhotoAlbumDeck,
+  drawnTableShape,
+  evaluateSheetCells,
+  ICON_PICTURES,
+  makeEmbeddedSheetShape,
+  makeIconPicture,
+  makeInsertTable,
+  makePicturePlaceholder,
+  makePictureShape,
+  ONLINE_PICTURE_PROVIDERS,
+  parseOnlinePictureResults,
+  replacePicture,
+  STOCK_CATEGORIES,
+  searchStockImages,
+  TABLE_GRID_COLS,
+  TABLE_GRID_ROWS,
+} from '../lib/slide-insert';
+import { type SlideDeck, slideDeckSchema, slideShapeSchema } from '../lib/slide-model';
 import { slideStatistics } from '../lib/slide-operations';
+import {
+  BULLET_GALLERY,
+  LINE_SPACING_PRESETS,
+  NUMBER_STYLES,
+  paragraphLines,
+  shiftListLevels,
+} from '../lib/slide-paragraph';
 import { createDeckFromTemplate, searchSlideTemplates } from '../lib/slide-templates';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
+import { fetchUpstream } from './fetch-upstream';
 import { protectedProcedure, requireDb, t } from './procedure';
+import { exportDeckToPdf } from './slide-pdf';
 import { exportDeckToPptx, importPptxToDeck } from './slide-pptx';
 
 const MAX_PPTX_BYTES = 64 * 1024 * 1024;
@@ -28,20 +96,26 @@ export const presentationsRouter = t.router({
   list: protectedProcedure.query(async ({ ctx }) => {
     const db = requireDb();
     const rows = await db
-      .select({
-        id: presentations.id,
-        name: presentations.name,
-        createdAt: presentations.createdAt,
-        updatedAt: presentations.updatedAt,
-      })
+      .select()
       .from(presentations)
       .where(eq(presentations.userId, ctx.session.user.id))
       .orderBy(desc(presentations.updatedAt));
-    return rows.map((r) => ({
-      ...r,
-      createdAt: r.createdAt.toISOString(),
-      updatedAt: r.updatedAt.toISOString(),
-    }));
+    return sortRecentPresentations(
+      rows.map((r) => {
+        const deck = slideDeckSchema.parse(r.deck);
+        const info = slideDeckInfo(deck);
+        return {
+          id: r.id,
+          name: r.name,
+          createdAt: r.createdAt.toISOString(),
+          updatedAt: r.updatedAt.toISOString(),
+          pinned: deck.pinned,
+          final: deck.final,
+          slideCount: info.slideCount,
+          sizeBytes: info.sizeBytes,
+        };
+      }),
+    );
   }),
   get: protectedProcedure
     .input(z.object({ id: z.number().int() }))
@@ -83,6 +157,23 @@ export const presentationsRouter = t.router({
           .where(and(eq(presentations.id, input.id), eq(presentations.userId, ctx.session.user.id)))
           .limit(1);
         assertWriteBaseCurrent(input.baseUpdatedAt, current?.updatedAt);
+      }
+      if (input.deck !== undefined) {
+        const [existing] = await db
+          .select({ deck: presentations.deck })
+          .from(presentations)
+          .where(and(eq(presentations.id, input.id), eq(presentations.userId, ctx.session.user.id)))
+          .limit(1);
+        if (!existing)
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Presentation not found' });
+        const existingDeck = slideDeckSchema.parse(existing.deck);
+        // Mark-as-final is read-only: only unmarking (final -> false with no
+        // other content change is not required; unmark then edit) passes.
+        if (existingDeck.final && input.deck.final)
+          throw new TRPCError({
+            code: 'FORBIDDEN',
+            message: 'Presentation is marked as final; unmark it to edit',
+          });
       }
       const [row] = await db
         .update(presentations)
@@ -208,5 +299,675 @@ export const presentationsRouter = t.router({
         .values({ userId: ctx.session.user.id, name: deck.title, deck })
         .returning();
       return { deck, presentation: toClient(row) };
+    }),
+  info: protectedProcedure
+    .input(z.object({ id: z.number().int().optional(), deck: slideDeckSchema.optional() }))
+    .query(async ({ ctx, input }) => {
+      if (input.deck) return { ...slideDeckInfo(input.deck), createdAt: null, updatedAt: null };
+      if (input.id === undefined)
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'id or deck required' });
+      const db = requireDb();
+      const [row] = await db
+        .select()
+        .from(presentations)
+        .where(and(eq(presentations.id, input.id), eq(presentations.userId, ctx.session.user.id)))
+        .limit(1);
+      if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'Presentation not found' });
+      return {
+        ...slideDeckInfo(slideDeckSchema.parse(row.deck)),
+        createdAt: row.createdAt.toISOString(),
+        updatedAt: row.updatedAt.toISOString(),
+      };
+    }),
+  inspect: protectedProcedure
+    .input(z.object({ deck: slideDeckSchema }))
+    .query(({ input }) => inspectSlideDeck(input.deck)),
+  clean: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        kind: z.enum([
+          'notes',
+          'hidden-slide',
+          'hidden-shape',
+          'off-slide',
+          'hyperlink',
+          'missing-alt-text',
+          'embedded-image',
+          'property',
+        ]),
+      }),
+    )
+    .mutation(({ input }) => {
+      const deck = cleanSlideDeck(input.deck, input.kind);
+      return { deck, findings: inspectSlideDeck(deck) };
+    }),
+  setPinned: protectedProcedure
+    .input(z.object({ id: z.number().int(), pinned: z.boolean() }))
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const [existing] = await db
+        .select()
+        .from(presentations)
+        .where(and(eq(presentations.id, input.id), eq(presentations.userId, ctx.session.user.id)))
+        .limit(1);
+      if (!existing) throw new TRPCError({ code: 'NOT_FOUND', message: 'Presentation not found' });
+      const deck = { ...slideDeckSchema.parse(existing.deck), pinned: input.pinned };
+      // Pinning is list metadata: keep updatedAt so recency order is honest.
+      const [row] = await db
+        .update(presentations)
+        .set({ deck, updatedAt: existing.updatedAt })
+        .where(and(eq(presentations.id, input.id), eq(presentations.userId, ctx.session.user.id)))
+        .returning();
+      return toClient(row);
+    }),
+  clearRecent: protectedProcedure.mutation(async ({ ctx }) => {
+    const db = requireDb();
+    const rows = await db
+      .select()
+      .from(presentations)
+      .where(eq(presentations.userId, ctx.session.user.id));
+    const unpinned = rows.filter((r) => !slideDeckSchema.parse(r.deck).pinned);
+    for (const row of unpinned) {
+      await db
+        .delete(presentations)
+        .where(and(eq(presentations.id, row.id), eq(presentations.userId, ctx.session.user.id)));
+    }
+    return { removed: unpinned.length, keptPinned: rows.length - unpinned.length };
+  }),
+  rename: protectedProcedure
+    .input(z.object({ id: z.number().int(), name: nameInput }))
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const [existing] = await db
+        .select()
+        .from(presentations)
+        .where(and(eq(presentations.id, input.id), eq(presentations.userId, ctx.session.user.id)))
+        .limit(1);
+      if (!existing) throw new TRPCError({ code: 'NOT_FOUND', message: 'Presentation not found' });
+      const deck = { ...slideDeckSchema.parse(existing.deck), title: input.name };
+      const [row] = await db
+        .update(presentations)
+        .set({ name: input.name, deck, updatedAt: new Date() })
+        .where(and(eq(presentations.id, input.id), eq(presentations.userId, ctx.session.user.id)))
+        .returning();
+      return toClient(row);
+    }),
+  saveAs: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        name: nameInput,
+        format: z.enum(['dockflow', 'pptx', 'pdf']).default('dockflow'),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const deck = { ...input.deck, title: input.name };
+      const safe = input.name.replace(/[^\w -]+/g, '').trim() || 'presentation';
+      if (input.format === 'pptx') {
+        const bytes = await exportDeckToPptx(deck);
+        return {
+          format: input.format,
+          filename: `${safe}.pptx`,
+          dataBase64: bytes.toString('base64'),
+          bytes: bytes.length,
+          presentation: null,
+        };
+      }
+      if (input.format === 'pdf') {
+        const bytes = await exportDeckToPdf(deck);
+        return {
+          format: input.format,
+          filename: `${safe}.pdf`,
+          dataBase64: bytes.toString('base64'),
+          bytes: bytes.length,
+          presentation: null,
+        };
+      }
+      const db = requireDb();
+      const [row] = await db
+        .insert(presentations)
+        .values({ userId: ctx.session.user.id, name: input.name, deck })
+        .returning();
+      return {
+        format: input.format,
+        filename: input.name,
+        dataBase64: null,
+        bytes: 0,
+        presentation: toClient(row),
+      };
+    }),
+  /** Validate a clipboard payload string (slice 5). */
+  clipboardProbe: protectedProcedure
+    .input(z.object({ text: z.string().max(20_000_000) }))
+    .query(({ input }) => {
+      const payload = parseClipboardPayload(input.text);
+      return payload
+        ? { valid: true, kind: payload.kind, preview: clipboardPreview(payload) }
+        : { valid: false, kind: null, preview: null };
+    }),
+  /** Paste Special server-side: apply a payload to a deck (slice 5). */
+  paste: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        slideIndex: z.number().int().min(0).default(0),
+        payload: slideClipboardPayloadSchema,
+        mode: z.enum(PASTE_MODES as [string, ...string[]]).default('keep-source'),
+      }),
+    )
+    .mutation(({ input }) =>
+      pastePayload(
+        input.deck,
+        input.slideIndex,
+        input.payload,
+        input.mode as (typeof PASTE_MODES)[number],
+      ),
+    ),
+  /** Font catalogue + size ladder (slice 6, §2.3). */
+  fontCatalogue: protectedProcedure.query(() => ({
+    fonts: [...FONT_CATALOGUE],
+    sizes: [...FONT_SIZES],
+  })),
+  /** Deck fonts + missing-font substitution report (slice 6). */
+  missingFonts: protectedProcedure
+    .input(z.object({ deck: slideDeckSchema }))
+    .query(({ input }) => ({ fonts: deckFonts(input.deck), missing: missingFonts(input.deck) })),
+  /** Apply a character-format patch to one shape, server-side (slice 6). */
+  applyCharacterFormat: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        slideId: z.string().max(64),
+        shapeId: z.string().max(64),
+        patch: slideShapeSchema.partial(),
+      }),
+    )
+    .mutation(({ input }) => ({
+      deck: {
+        ...input.deck,
+        slides: input.deck.slides.map((slide) =>
+          slide.id === input.slideId
+            ? {
+                ...slide,
+                shapes: slide.shapes.map((shape) =>
+                  shape.id === input.shapeId ? { ...shape, ...input.patch, id: shape.id } : shape,
+                ),
+              }
+            : slide,
+        ),
+      },
+    })),
+  changeCase: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        slideId: z.string().max(64),
+        shapeId: z.string().max(64),
+        mode: z.enum(['sentence', 'lower', 'upper', 'capitalize', 'toggle']),
+      }),
+    )
+    .mutation(({ input }) => ({
+      deck: {
+        ...input.deck,
+        slides: input.deck.slides.map((slide) =>
+          slide.id === input.slideId
+            ? {
+                ...slide,
+                shapes: slide.shapes.map((shape) =>
+                  shape.id === input.shapeId
+                    ? { ...shape, text: changeCase(shape.text, input.mode) }
+                    : shape,
+                ),
+              }
+            : slide,
+        ),
+      },
+    })),
+  clearFormatting: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        slideId: z.string().max(64),
+        shapeId: z.string().max(64),
+      }),
+    )
+    .mutation(({ input }) => ({
+      deck: {
+        ...input.deck,
+        slides: input.deck.slides.map((slide) =>
+          slide.id === input.slideId
+            ? {
+                ...slide,
+                shapes: slide.shapes.map((shape) =>
+                  shape.id === input.shapeId ? clearFormatting(shape, input.deck.theme) : shape,
+                ),
+              }
+            : slide,
+        ),
+      },
+    })),
+  /** Bullet gallery, numbering styles, spacing presets (slice 7, §2.4). */
+  paragraphCatalogue: protectedProcedure.query(() => ({
+    bullets: BULLET_GALLERY.map((b) => ({ ...b })),
+    numberStyles: NUMBER_STYLES,
+    lineSpacingPresets: LINE_SPACING_PRESETS.map((p) => ({ ...p })),
+  })),
+  /** Computed list markers + levels for one shape (slice 7). */
+  listMarkers: protectedProcedure
+    .input(z.object({ shape: slideShapeSchema }))
+    .query(({ input }) => ({ lines: paragraphLines(input.shape) })),
+  /** Apply a paragraph-format patch to one shape, server-side (slice 7). */
+  applyParagraphFormat: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        slideId: z.string().max(64),
+        shapeId: z.string().max(64),
+        patch: slideShapeSchema.partial(),
+      }),
+    )
+    .mutation(({ input }) => ({
+      deck: {
+        ...input.deck,
+        slides: input.deck.slides.map((slide) =>
+          slide.id === input.slideId
+            ? {
+                ...slide,
+                shapes: slide.shapes.map((shape) =>
+                  shape.id === input.shapeId ? { ...shape, ...input.patch, id: shape.id } : shape,
+                ),
+              }
+            : slide,
+        ),
+      },
+    })),
+  /** Promote/demote list lines server-side (slice 7). */
+  setListLevel: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        slideId: z.string().max(64),
+        shapeId: z.string().max(64),
+        lineIndexes: z.array(z.number().int().min(0)).max(500),
+        delta: z.union([z.literal(1), z.literal(-1)]),
+      }),
+    )
+    .mutation(({ input }) => ({
+      deck: {
+        ...input.deck,
+        slides: input.deck.slides.map((slide) =>
+          slide.id === input.slideId
+            ? {
+                ...slide,
+                shapes: slide.shapes.map((shape) =>
+                  shape.id === input.shapeId
+                    ? {
+                        ...shape,
+                        listLevels: shiftListLevels(shape, input.lineIndexes, input.delta),
+                      }
+                    : shape,
+                ),
+              }
+            : slide,
+        ),
+      },
+    })),
+  /** Shape gallery + categories + Quick Styles (slice 8, §2.5). */
+  shapeGallery: protectedProcedure.query(() => ({
+    categories: SHAPE_CATEGORIES,
+    shapes: SHAPE_GALLERY.map((s) => ({
+      preset: s.preset,
+      label: s.label,
+      category: s.category,
+      kind: s.kind,
+    })),
+    quickStyles: QUICK_STYLES,
+  })),
+  /** Insert a gallery shape onto a slide, server-side (slice 8). */
+  insertShape: protectedProcedure
+    .input(
+      z.object({ deck: slideDeckSchema, slideId: z.string().max(64), preset: z.string().max(40) }),
+    )
+    .mutation(({ input }) => {
+      const shape = makeGalleryShape(input.preset, input.deck.theme);
+      return {
+        shape,
+        deck: {
+          ...input.deck,
+          slides: input.deck.slides.map((slide) =>
+            slide.id === input.slideId ? { ...slide, shapes: [...slide.shapes, shape] } : slide,
+          ),
+        },
+      };
+    }),
+  /** Apply a Quick Style (or explicit style patch) to shapes (slice 8). */
+  applyShapeStyle: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        slideId: z.string().max(64),
+        shapeIds: z.array(z.string().max(64)).max(500),
+        quickStyle: z.string().max(40).optional(),
+        patch: slideShapeSchema.partial().optional(),
+      }),
+    )
+    .mutation(({ input }) => {
+      const patch = {
+        ...(input.quickStyle ? quickStylePatch(input.quickStyle, input.deck.theme) : {}),
+        ...(input.patch ?? {}),
+      };
+      return {
+        deck: {
+          ...input.deck,
+          slides: input.deck.slides.map((slide) =>
+            slide.id === input.slideId
+              ? {
+                  ...slide,
+                  shapes: slide.shapes.map((shape) =>
+                    input.shapeIds.includes(shape.id)
+                      ? { ...shape, ...patch, id: shape.id }
+                      : shape,
+                  ),
+                }
+              : slide,
+          ),
+        },
+      };
+    }),
+  /** Align / distribute / rotate / flip / group shapes (slice 8). */
+  arrangeShapes: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        slideId: z.string().max(64),
+        shapeIds: z.array(z.string().max(64)).max(500),
+        op: z.enum([
+          'align-left',
+          'align-center',
+          'align-right',
+          'align-top',
+          'align-middle',
+          'align-bottom',
+          'distribute-horizontal',
+          'distribute-vertical',
+          'rotate-right90',
+          'rotate-left90',
+          'flip-horizontal',
+          'flip-vertical',
+          'group',
+          'ungroup',
+        ]),
+        relativeTo: z.enum(['slide', 'selection']).default('selection'),
+      }),
+    )
+    .mutation(({ input }) => ({
+      deck: {
+        ...input.deck,
+        slides: input.deck.slides.map((slide) => {
+          if (slide.id !== input.slideId) return slide;
+          const ids = input.shapeIds;
+          const shapes = input.op.startsWith('align-')
+            ? alignShapes(
+                slide.shapes,
+                ids,
+                input.op.slice(6) as 'left',
+                input.relativeTo,
+                input.deck,
+              )
+            : input.op === 'distribute-horizontal'
+              ? distributeShapes(slide.shapes, ids, 'horizontal')
+              : input.op === 'distribute-vertical'
+                ? distributeShapes(slide.shapes, ids, 'vertical')
+                : input.op === 'group'
+                  ? groupShapes(slide.shapes, ids).shapes
+                  : input.op === 'ungroup'
+                    ? ungroupShapes(slide.shapes, ids)
+                    : rotateShapes(
+                        slide.shapes,
+                        ids,
+                        input.op === 'rotate-right90'
+                          ? 'right90'
+                          : input.op === 'rotate-left90'
+                            ? 'left90'
+                            : input.op === 'flip-horizontal'
+                              ? 'flipH'
+                              : 'flipV',
+                      );
+          return { ...slide, shapes };
+        }),
+      },
+    })),
+  /** Find text across shapes, tables and notes (slice 9, §2.6). */
+  findText: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        query: z.string().max(500),
+        matchCase: z.boolean().default(false),
+        wholeWord: z.boolean().default(false),
+      }),
+    )
+    .query(({ input }) => ({
+      matches: findSlideText(input.deck, input.query, {
+        matchCase: input.matchCase,
+        wholeWord: input.wholeWord,
+      }),
+    })),
+  /** Replace one or all matches (slice 9). */
+  replaceText: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        query: z.string().min(1).max(500),
+        replacement: z.string().max(2_000),
+        matchCase: z.boolean().default(false),
+        wholeWord: z.boolean().default(false),
+        only: z
+          .object({
+            slideIndex: z.number().int().min(0),
+            slideId: z.string().max(64),
+            shapeId: z.string().max(64),
+            field: z.enum(['text', 'notes', 'table']),
+            row: z.number().int().min(0).optional(),
+            col: z.number().int().min(0).optional(),
+            start: z.number().int().min(0),
+            end: z.number().int().min(0),
+            snippet: z.string().max(500),
+          })
+          .optional(),
+      }),
+    )
+    .mutation(({ input }) =>
+      replaceSlideMatches(
+        input.deck,
+        input.query,
+        input.replacement,
+        { matchCase: input.matchCase, wholeWord: input.wholeWord },
+        input.only,
+      ),
+    ),
+  /** AutoCorrect a text run server-side (slice 9). */
+  autoCorrect: protectedProcedure
+    .input(
+      z.object({
+        text: z.string().max(20_000),
+        replacements: z.record(z.string().max(100), z.string().max(200)).optional(),
+        exceptions: z.array(z.string().max(100)).max(200).optional(),
+      }),
+    )
+    .query(({ input }) =>
+      autoCorrectText(input.text, {
+        ...DEFAULT_AUTOCORRECT,
+        replacements: input.replacements ?? {},
+        exceptions: input.exceptions ?? [],
+      }),
+    ),
+  /** Editing command catalogue (slice 9). */
+  editingCatalogue: protectedProcedure.query(() => ({
+    commands: EDITING_CATALOGUE.map((command) => ({ ...command })),
+  })),
+  stepFontSize: protectedProcedure
+    .input(
+      z.object({
+        size: z.number().min(6).max(200),
+        direction: z.union([z.literal(1), z.literal(-1)]),
+      }),
+    )
+    .query(({ input }) => ({ size: stepFontSize(input.size, input.direction) })),
+  /** Insert catalogue (slice 10): stock, icons, online providers. */
+  insertCatalogue: protectedProcedure
+    .input(
+      z
+        .object({
+          query: z.string().max(200).default(''),
+          category: z.string().max(50).default('All'),
+        })
+        .default({ query: '', category: 'All' }),
+    )
+    .query(({ input }) => ({
+      tableGrid: { cols: TABLE_GRID_COLS, rows: TABLE_GRID_ROWS },
+      stockCategories: [...STOCK_CATEGORIES],
+      stock: searchStockImages(input.query, input.category).map((img) => ({
+        id: img.id,
+        title: img.title,
+        category: img.category,
+        dataUrl: img.dataUrl,
+      })),
+      icons: ICON_PICTURES.map((icon) => ({ ...icon })),
+      onlineProviders: ONLINE_PICTURE_PROVIDERS.map((p) => ({ ...p })),
+    })),
+  /** Insert table (slice 10): grid/dialog size, drawn geometry, or sheet. */
+  insertTable: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        mode: z.enum(['grid', 'drawn', 'embedded-sheet']).default('grid'),
+        rows: z.number().int().min(1).max(50).default(3),
+        cols: z.number().int().min(1).max(20).default(3),
+        rect: z
+          .object({
+            x: z.number().min(-20).max(40),
+            y: z.number().min(-20).max(40),
+            w: z.number().min(0.2).max(40),
+            h: z.number().min(0.2).max(40),
+          })
+          .optional(),
+        colDividers: z.array(z.number().min(0).max(1)).max(19).default([]),
+        rowDividers: z.array(z.number().min(0).max(1)).max(49).default([]),
+      }),
+    )
+    .mutation(({ input }) => {
+      const shape =
+        input.mode === 'embedded-sheet'
+          ? makeEmbeddedSheetShape(input.deck)
+          : input.mode === 'drawn' && input.rect
+            ? drawnTableShape(input.rect, input.colDividers, input.rowDividers)
+            : makeInsertTable(input.rows, input.cols, input.deck);
+      return {
+        shape,
+        displayRows: shape.table?.embeddedSheet
+          ? evaluateSheetCells(shape.table.rows)
+          : (shape.table?.rows ?? []),
+      };
+    }),
+  /** Insert picture (slice 10): fit, icon, placeholder, replace. */
+  insertPicture: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        mode: z.enum(['picture', 'icon', 'placeholder', 'replace']).default('picture'),
+        dataUrl: z.string().max(8_000_000).default(''),
+        name: z.string().max(200).default(''),
+        naturalWidth: z.number().min(1).max(100_000).default(800),
+        naturalHeight: z.number().min(1).max(100_000).default(600),
+        index: z.number().int().min(0).max(100).default(0),
+        iconId: z.string().max(50).default(''),
+        shape: slideShapeSchema.optional(),
+      }),
+    )
+    .mutation(({ input }) => {
+      if (input.mode === 'placeholder') return { shape: makePicturePlaceholder(input.deck) };
+      if (input.mode === 'icon') {
+        const shape = makeIconPicture(input.iconId, input.deck);
+        if (!shape) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Unknown icon' });
+        return { shape };
+      }
+      if (!input.dataUrl.startsWith('data:image/')) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Picture data URL required' });
+      }
+      if (input.mode === 'replace' && input.shape) {
+        return { shape: replacePicture(input.shape, input.dataUrl, input.name) };
+      }
+      return {
+        shape: makePictureShape(
+          input.dataUrl,
+          input.name,
+          { w: input.naturalWidth, h: input.naturalHeight },
+          input.deck,
+          input.index,
+        ),
+      };
+    }),
+  /** Photo album (slice 10): new deck from images. */
+  photoAlbum: protectedProcedure
+    .input(
+      z.object({
+        title: z.string().max(300).default('Photo album'),
+        perSlide: z.union([z.literal(1), z.literal(2), z.literal(4)]).default(1),
+        frameShape: z.enum(['rect', 'rounded', 'oval']).default('rect'),
+        captions: z.boolean().default(true),
+        images: z
+          .array(
+            z.object({
+              dataUrl: z.string().max(8_000_000),
+              caption: z.string().max(300).default(''),
+              rotation: z.number().min(-360).max(360).default(0),
+              brightness: z.number().min(-100).max(100).default(0),
+              contrast: z.number().min(-100).max(100).default(0),
+              grayscale: z.boolean().default(false),
+            }),
+          )
+          .min(1)
+          .max(100),
+      }),
+    )
+    .mutation(({ input }) => ({
+      deck: buildPhotoAlbumDeck(input.images, {
+        title: input.title,
+        perSlide: input.perSlide,
+        frameShape: input.frameShape,
+        captions: input.captions,
+      }),
+    })),
+  /** Online pictures (slice 10): Openverse Creative Commons search. */
+  onlinePictures: protectedProcedure
+    .input(z.object({ query: z.string().trim().min(1).max(200) }))
+    .query(async ({ input }) => {
+      const url = `https://api.openverse.org/v1/images/?q=${encodeURIComponent(input.query)}&license_type=all&size=large&page_size=20`;
+      try {
+        const result = await fetchUpstream(url, {
+          maxBytes: 2 * 1024 * 1024,
+          timeoutMs: 15_000,
+          headers: [['accept', 'application/json']],
+        });
+        if (result.status !== 200) {
+          return { provider: 'openverse', status: `http-${result.status}`, results: [] };
+        }
+        const json: unknown = JSON.parse(new TextDecoder().decode(result.body));
+        return { provider: 'openverse', status: 'ok', results: parseOnlinePictureResults(json) };
+      } catch {
+        return { provider: 'openverse', status: 'unreachable', results: [] };
+      }
+    }),
+  exportPdf: protectedProcedure
+    .input(z.object({ deck: slideDeckSchema }))
+    .mutation(async ({ input }) => {
+      const bytes = await exportDeckToPdf(input.deck);
+      return {
+        filename: `${input.deck.title.replace(/[^\w -]+/g, '').trim() || 'presentation'}.pdf`,
+        dataBase64: bytes.toString('base64'),
+        bytes: bytes.length,
+      };
     }),
 });

@@ -1,5 +1,41 @@
 import JSZip from 'jszip';
 import {
+  applyFormat,
+  captureFormat,
+  moveSlides,
+  parseClipboardPayload,
+  pastePayload,
+  serializeClipboardPayload,
+  shapesPayload,
+  slidesPayload,
+} from '../src/lib/slide-clipboard';
+import {
+  alignShapes,
+  distributeShapes,
+  groupShapes,
+  makeGalleryShape,
+  quickStylePatch,
+  SHAPE_GALLERY,
+} from '../src/lib/slide-drawing';
+import {
+  autoCorrectText,
+  autoFormatLine,
+  findSlideText,
+  replaceSlideMatches,
+} from '../src/lib/slide-editing';
+import { inspectSlideDeck, slideDeckInfo } from '../src/lib/slide-file';
+import { changeCase, clearFormatting, missingFonts, stepFontSize } from '../src/lib/slide-font';
+import {
+  buildPhotoAlbumDeck,
+  drawnTableShape,
+  evaluateSheetCells,
+  makeEmbeddedSheetShape,
+  makeInsertTable,
+  makePicturePlaceholder,
+  replacePicture,
+  searchStockImages,
+} from '../src/lib/slide-insert';
+import {
   applyLayoutToSlide,
   applyThemeToDeck,
   createSlideFromLayout,
@@ -18,7 +54,9 @@ import {
   slideStatistics,
   visibleSlideIndexes,
 } from '../src/lib/slide-operations';
+import { formatListNumber, paragraphLines } from '../src/lib/slide-paragraph';
 import { createDeckFromTemplate, searchSlideTemplates } from '../src/lib/slide-templates';
+import { exportDeckToPdf } from '../src/server/slide-pdf';
 import { exportDeckToPptx, importPptxToDeck } from '../src/server/slide-pptx';
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -248,6 +286,243 @@ assert(
 );
 const stats = slideStatistics(pitch);
 assert(stats.slides === 6 && stats.words > 10 && stats.shapes > 6, 'statistics');
+
+// --- Slice 4: properties / info / inspector / PDF --------------------------
+const propsDeck = {
+  ...pitch,
+  properties: {
+    author: 'Ada Lovelace',
+    subject: 'Engines',
+    keywords: 'math;engines',
+    comments: 'Draft for review',
+    category: 'Talk',
+    status: 'Final draft',
+    company: 'Analytical Engines Ltd',
+  },
+};
+const propsBytes = await exportDeckToPptx(propsDeck);
+const propsBack = await importPptxToDeck(propsBytes, 'props.pptx');
+assert(propsBack.properties.author === 'Ada Lovelace', 'pptx author round-trip');
+assert(propsBack.properties.subject === 'Engines', 'pptx subject round-trip');
+assert(propsBack.properties.keywords === 'math;engines', 'pptx keywords round-trip');
+assert(propsBack.properties.comments === 'Draft for review', 'pptx comments round-trip');
+assert(propsBack.properties.category === 'Talk', 'pptx category round-trip');
+assert(propsBack.properties.status === 'Final draft', 'pptx status round-trip');
+assert(propsBack.properties.company === 'Analytical Engines Ltd', 'pptx company round-trip');
+assert(slideDeckInfo(propsDeck).slideCount === 6, 'deck info');
+assert(
+  inspectSlideDeck(propsDeck).some((f) => f.kind === 'property' && f.count === 7),
+  'inspector properties',
+);
+const pdfBytes = await exportDeckToPdf(propsDeck);
+assert(pdfBytes.subarray(0, 4).toString() === '%PDF' && pdfBytes.length > 1000, 'pdf export');
+
+// --- Slice 5: clipboard -----------------------------------------------------
+const clipShape = makeSlideShape({ kind: 'rect', text: 'Clip', fill: pitch.theme.accent });
+const clipPayload = shapesPayload([clipShape], pitch.theme);
+assert(
+  parseClipboardPayload(serializeClipboardPayload(clipPayload))?.kind === 'shapes',
+  'clipboard payload round-trip',
+);
+const pastedShapes = pastePayload(pitch, 0, clipPayload);
+assert(pastedShapes.deck.slides[0].shapes.at(-1)?.text === 'Clip', 'paste shapes');
+const pastedSlides = pastePayload(
+  pitch,
+  0,
+  slidesPayload(pitch.slides.slice(0, 2), pitch.theme),
+  'destination-theme',
+);
+assert(
+  pastedSlides.deck.slides.length === pitch.slides.length + 2,
+  'paste slides between presentations',
+);
+const picturePaste = pastePayload(pitch, 0, clipPayload, 'picture');
+assert(picturePaste.deck.slides[0].shapes.at(-1)?.kind === 'image', 'paste as picture');
+assert(applyFormat(clipShape, captureFormat({ ...clipShape, bold: true })).bold, 'format painter');
+assert(
+  moveSlides(pitch, [0, 1], pitch.slides.length).slides.at(-1)?.id === pitch.slides[1].id,
+  'thumbnail block move',
+);
+
+// --- Slice 6: font ----------------------------------------------------------
+assert(stepFontSize(24, 1) === 28 && stepFontSize(24, -1) === 20, 'font size ladder');
+assert(changeCase('hello brave world', 'capitalize') === 'Hello Brave World', 'change case');
+const fontShape = makeSlideShape({
+  kind: 'text',
+  text: 'Formatted',
+  baseline: 'super',
+  charSpacingPt: 1.5,
+  highlight: '#ffff00',
+  caps: 'small',
+  textShadow: true,
+  fontFamily: 'Papyrus',
+});
+assert(clearFormatting(fontShape, pitch.theme).baseline === 'none', 'clear formatting');
+const fontDeck = {
+  ...pitch,
+  slides: [{ ...pitch.slides[0], shapes: [fontShape] }, ...pitch.slides.slice(1)],
+};
+assert(missingFonts(fontDeck)[0]?.family === 'Papyrus', 'missing font report');
+const fontBack = await importPptxToDeck(await exportDeckToPptx(fontDeck));
+const fontRoundTrip = fontBack.slides[0].shapes.find((sh) => sh.text === 'Formatted');
+assert(fontRoundTrip?.baseline === 'super', 'pptx superscript round-trip');
+assert(fontRoundTrip?.charSpacingPt === 1.5, 'pptx char spacing round-trip');
+assert(fontRoundTrip?.highlight === '#ffff00', 'pptx highlight round-trip');
+assert(fontRoundTrip?.textShadow === true, 'pptx shadow round-trip');
+
+// --- Slice 7: paragraph -----------------------------------------------------
+assert(formatListNumber(4, 'upperRomanPeriod') === 'IV.', 'roman numbering');
+const paraShape = makeSlideShape({
+  kind: 'text',
+  text: 'First\nNested\nSecond',
+  listType: 'number',
+  numberStyle: 'lowerAlphaParen',
+  numberStart: 3,
+  listLevels: [0, 1, 0],
+  align: 'distributed',
+  spaceBeforePt: 6,
+  spaceAfterPt: 12,
+  lineSpacingMode: 'exact',
+  lineSpacingPt: 30,
+  columns: 2,
+  columnSpacingIn: 0.25,
+  textDirection: 'rotate90',
+  tabStops: [{ posIn: 2.5, align: 'decimal', leader: 'dot' }],
+  indentLeftIn: 0.2,
+  bulletColor: '#ff0000',
+  bulletSizePct: 150,
+});
+assert(
+  paragraphLines(paraShape)
+    .map((l) => l.marker)
+    .join(' ') === 'c) c) d)',
+  'multilevel markers',
+);
+const paraDeck = {
+  ...pitch,
+  slides: [{ ...pitch.slides[0], shapes: [paraShape] }, ...pitch.slides.slice(1)],
+};
+const paraBack = await importPptxToDeck(await exportDeckToPptx(paraDeck));
+const paraRoundTrip = paraBack.slides[0].shapes.find((sh) => sh.text.startsWith('First'));
+assert(paraRoundTrip?.listType === 'number', 'pptx numbering round-trip');
+assert(paraRoundTrip?.numberStyle === 'lowerAlphaParen', 'pptx number style round-trip');
+assert(paraRoundTrip?.listLevels[1] === 1, 'pptx list level round-trip');
+assert(paraRoundTrip?.align === 'distributed', 'pptx distributed round-trip');
+assert(paraRoundTrip?.columns === 2, 'pptx columns round-trip');
+assert(paraRoundTrip?.textDirection === 'rotate90', 'pptx text direction round-trip');
+assert(paraRoundTrip?.tabStops[0]?.posIn === 2.5, 'pptx tab stop round-trip');
+assert(paraRoundTrip?.spaceAfterPt === 12, 'pptx space after round-trip');
+const bulletShape = makeSlideShape({
+  kind: 'text',
+  text: 'Alpha\nBeta',
+  listType: 'bullet',
+  bulletChar: '➢',
+  bulletColor: '#00b050',
+  bulletSizePct: 150,
+});
+const bulletDeck = {
+  ...pitch,
+  slides: [{ ...pitch.slides[0], shapes: [bulletShape] }, ...pitch.slides.slice(1)],
+};
+const bulletBack = await importPptxToDeck(await exportDeckToPptx(bulletDeck));
+const bulletRoundTrip = bulletBack.slides[0].shapes.find((sh) => sh.text.startsWith('Alpha'));
+assert(bulletRoundTrip?.listType === 'bullet', 'pptx bullet round-trip');
+assert(bulletRoundTrip?.bulletChar === '➢', 'pptx bullet char round-trip');
+assert(bulletRoundTrip?.bulletColor === '#00b050', 'pptx bullet colour round-trip');
+assert(bulletRoundTrip?.bulletSizePct === 150, 'pptx bullet size round-trip');
+
+// --- Slice 8: drawing -------------------------------------------------------
+assert(SHAPE_GALLERY.length > 90, 'shape gallery breadth');
+const chevron = {
+  ...makeGalleryShape('chevron', pitch.theme),
+  text: 'Go',
+  ...quickStylePatch('gradient', pitch.theme),
+  dash: 'dashDot' as const,
+  lineColor: '#111111',
+  lineCap: 'round' as const,
+  lineJoin: 'bevel' as const,
+  arrowEnd: 'stealth' as const,
+  shapeShadow: true,
+  shapeGlow: true,
+  shapeBevel: true,
+  shapeRotation3d: 12,
+  shapeRotation3dY: -18,
+};
+const drawAligned = alignShapes(
+  [chevron, makeGalleryShape('star5', pitch.theme)],
+  [chevron.id],
+  'left',
+  'slide',
+  pitch,
+);
+assert(drawAligned[0].x === 0, 'align to slide');
+const spread = distributeShapes(
+  [0, 3, 9].map((x, i) => ({ ...makeGalleryShape('rect', pitch.theme), id: `d${i}`, x, w: 2 })),
+  ['d0', 'd1', 'd2'],
+  'horizontal',
+);
+assert(spread[1].x === 4.5, 'distribute equal gaps');
+assert(groupShapes(spread, ['d0', 'd1']).groupId !== '', 'group shapes');
+const drawDeck = {
+  ...pitch,
+  slides: [{ ...pitch.slides[0], shapes: [chevron] }, ...pitch.slides.slice(1)],
+};
+const drawBack = await importPptxToDeck(await exportDeckToPptx(drawDeck));
+const drawRoundTrip = drawBack.slides[0].shapes.find((sh) => sh.text === 'Go');
+assert(drawRoundTrip?.geometry === 'chevron', 'pptx geometry round-trip');
+assert(drawRoundTrip?.fillType === 'gradient', 'pptx gradient round-trip');
+assert(drawRoundTrip?.gradientFrom === chevron.gradientFrom, 'pptx gradient stop round-trip');
+assert(drawRoundTrip?.dash === 'dashDot', 'pptx dash round-trip');
+assert(drawRoundTrip?.lineCap === 'round', 'pptx line cap round-trip');
+assert(drawRoundTrip?.lineJoin === 'bevel', 'pptx line join round-trip');
+assert(drawRoundTrip?.arrowEnd === 'stealth', 'pptx arrowhead round-trip');
+assert(drawRoundTrip?.shapeShadow === true, 'pptx shadow round-trip');
+assert(drawRoundTrip?.shapeGlow === true, 'pptx glow round-trip');
+assert(drawRoundTrip?.shapeBevel === true, 'pptx bevel round-trip');
+assert(drawRoundTrip?.shapeRotation3d === 12, 'pptx 3d rotation round-trip');
+
+// --- Slice 9: editing -------------------------------------------------------
+assert(findSlideText(pitch, 'the').length >= 0, 'find runs');
+const replaced = replaceSlideMatches(drawDeck, 'Go', 'Stop', { wholeWord: true });
+assert(replaced.count === 1, 'replace one/all count');
+assert(replaced.deck.slides[0].shapes[0].text === 'Stop', 'replace applied');
+assert(autoCorrectText('teh monday').text === 'The Monday', 'autocorrect');
+assert(autoFormatLine('- item').listType === 'bullet', 'autoformat bullet');
+
+// --- Slice 10: insert slides/tables/images ----------------------------------
+const insertTable = makeInsertTable(3, 4, pitch);
+assert(insertTable.table?.rows[0].length === 4, 'insert table grid size');
+const drawn = drawnTableShape({ x: 1, y: 1, w: 6, h: 3 }, [0.25], [0.5]);
+assert(drawn.table?.colWidthsIn[0] === 1.5, 'drawn table geometry');
+const sheet = makeEmbeddedSheetShape(pitch);
+assert(evaluateSheetCells(sheet.table?.rows ?? [])[4][3] === '49', 'embedded sheet formulas');
+assert(searchStockImages('ocean')[0]?.category === 'Nature', 'stock search');
+const placeholder = { ...makePicturePlaceholder(pitch), cropLeftPct: 25 };
+const replacedPic = replacePicture(placeholder, searchStockImages('ocean')[0].dataUrl, 'Ocean');
+assert(replacedPic.cropLeftPct === 25 && !replacedPic.picturePlaceholder, 'replace keeps crop');
+const album = buildPhotoAlbumDeck(
+  [
+    {
+      dataUrl: replacedPic.imageDataUrl ?? '',
+      caption: 'Ocean',
+      rotation: 0,
+      brightness: 0,
+      contrast: 0,
+      grayscale: false,
+    },
+  ],
+  { title: 'Album', perSlide: 1, frameShape: 'rounded', captions: true },
+);
+assert(album.slides.length === 2, 'photo album slides');
+const insertDeck = {
+  ...pitch,
+  slides: [{ ...pitch.slides[0], shapes: [drawn, sheet, replacedPic] }, ...pitch.slides.slice(1)],
+};
+const insertBack = await importPptxToDeck(await exportDeckToPptx(insertDeck));
+const insertBackTable = insertBack.slides[0].shapes.find((sh) => sh.kind === 'table');
+assert(insertBackTable?.table?.colWidthsIn.length === 2, 'pptx drawn table col widths round-trip');
+const backImage = insertBack.slides[0].shapes.find((sh) => sh.kind === 'image');
+assert(Math.round(backImage?.cropLeftPct ?? 0) === 25, 'pptx picture crop round-trip');
 
 console.log(
   `slide-smoke ok: ${bytes.length} bytes, ${back.slides.length} slides, shapes=${back.slides[0].shapes.length}, table+chart+transition+animation+notes round-trip`,
