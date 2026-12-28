@@ -18,7 +18,7 @@ export function resolveVarColor(
   const text = raw.trim();
   const varMatch = text.match(/^var\(\s*(--[a-z0-9-]+)\s*(?:,\s*(.+))?\)$/i);
   if (varMatch) {
-    const target = vars.get(varMatch[1]);
+    const target = varMatch[1] ? vars.get(varMatch[1]) : undefined;
     if (target !== undefined) return resolveVarColor(target, vars, depth + 1);
     return varMatch[2] ? resolveVarColor(varMatch[2], vars, depth + 1) : null;
   }
@@ -26,6 +26,7 @@ export function resolveVarColor(
     /^color-mix\(\s*in\s+[\w-]+\s*,\s*(.+?)\s+([\d.]+)%\s*,\s*(.+?)(?:\s+([\d.]+)%)?\s*\)$/i,
   );
   if (mix) {
+    if (!mix[1] || !mix[2] || !mix[3]) return null;
     const first = resolveVarColor(mix[1], vars, depth + 1);
     const second = resolveVarColor(mix[3], vars, depth + 1);
     if (!first || !second) return null;
