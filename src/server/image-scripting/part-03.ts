@@ -141,10 +141,10 @@ export const PROBES: {
     run: async (doc) => {
       const r = await runImageScript(
         doc,
-        `app.activeDocument.setMetadata({ copyright: '© Patrik', description: 'probe' });
+        `app.activeDocument.setMetadata({ copyright: '© Ada Example', description: 'probe' });
          console.log(JSON.stringify(app.activeDocument.metadata));`,
       );
-      if (r.doc.metadata?.copyright !== '© Patrik') throw new Error('metadata write failed');
+      if (r.doc.metadata?.copyright !== '© Ada Example') throw new Error('metadata write failed');
       return 'metadata merge-write persisted';
     },
   },
