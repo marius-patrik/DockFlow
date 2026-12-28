@@ -12,7 +12,7 @@ import {
   Plus,
   Star,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { type KeyboardEvent, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
@@ -23,6 +23,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ctxAttrs } from '@/lib/context-target';
 import type { GitHubRepoTab, GitHubRoute } from '@/lib/github-route';
 import { hasThreadFilters } from '@/lib/github-thread-discovery';
+import { nextTriageIndex } from '@/lib/panel-ux/next-triage-index';
 import { useTRPC } from '@/lib/trpc';
 import { ActionsTab } from '../actions';
 import { BranchFromIssueHost } from '../branch-from-issue';
@@ -110,6 +111,21 @@ export function RepoDetail({
   }, [fullName]);
   const [issueFilters, setIssueFilters] = useState<ThreadFilterValue>(EMPTY_THREAD_FILTERS);
   const [pullFilters, setPullFilters] = useState<ThreadFilterValue>(EMPTY_THREAD_FILTERS);
+  const [issueFocus, setIssueFocus] = useState(0);
+  const [pullFocus, setPullFocus] = useState(0);
+  // Triage keys (j/k, arrows, Home/End) move row focus; Enter opens
+  // the focused row natively. Roving tabindex keeps one Tab stop.
+  const triageKeyDown =
+    (count: number, setFocus: (index: number) => void) =>
+    (event: KeyboardEvent<HTMLButtonElement>) => {
+      const row = (event.target as HTMLElement).closest<HTMLElement>('[data-triage-row]');
+      if (!row) return;
+      const next = nextTriageIndex(Number(row.dataset.triageRow ?? 0), count, event.key);
+      if (next === null) return;
+      event.preventDefault();
+      setFocus(next);
+      event.currentTarget.querySelectorAll<HTMLElement>('[data-triage-row]')[next]?.focus();
+    };
 
   const detail = useQuery(trpc.integrations.githubRepo.queryOptions(base));
   const contents = useQuery({
@@ -385,6 +401,9 @@ export function RepoDetail({
             </Button>
           </div>
           <ThreadFilterBar kind="issue" value={issueFilters} onApply={setIssueFilters} />
+          <p className="px-3 pt-1 text-[11px] text-muted-foreground">
+            {t('repository.filterBar.triageHint')}
+          </p>
           {issuesFiltered && issueSearch.data ? (
             <p className="px-3 pt-1 text-[11px] text-muted-foreground">
               {t('repository.detailPage.matching', {
@@ -411,7 +430,7 @@ export function RepoDetail({
                   })}
                 </p>
               ) : (
-                issueList.data.items.map((issue) => (
+                issueList.data.items.map((issue, index) => (
                   <button
                     key={issue.id}
                     type="button"
@@ -420,7 +439,13 @@ export function RepoDetail({
                       number: String(issue.number),
                       label: `#${issue.number} ${issue.title}`,
                     })}
-                    className="flex min-w-0 items-start gap-2 rounded-md px-2 py-2 text-left hover:bg-accent"
+                    data-triage-row={index}
+                    tabIndex={
+                      index === Math.min(issueFocus, issueList.data.items.length - 1) ? 0 : -1
+                    }
+                    onFocus={() => setIssueFocus(index)}
+                    onKeyDown={triageKeyDown(issueList.data.items.length, setIssueFocus)}
+                    className="flex min-w-0 items-start gap-2 rounded-md px-2 py-2 text-left hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
                     onClick={() =>
                       navigate({ kind: 'issue', repo: fullName, number: issue.number })
                     }
@@ -466,6 +491,9 @@ export function RepoDetail({
             </Button>
           </div>
           <ThreadFilterBar kind="pull" value={pullFilters} onApply={setPullFilters} />
+          <p className="px-3 pt-1 text-[11px] text-muted-foreground">
+            {t('repository.filterBar.triageHint')}
+          </p>
           {pullsFiltered && pullSearch.data ? (
             <p className="px-3 pt-1 text-[11px] text-muted-foreground">
               {t('repository.detailPage.matching', {
@@ -489,7 +517,7 @@ export function RepoDetail({
                   })}
                 </p>
               ) : (
-                pullList.data.items.map((pull) => (
+                pullList.data.items.map((pull, index) => (
                   <button
                     key={pull.id}
                     type="button"
@@ -498,7 +526,13 @@ export function RepoDetail({
                       number: String(pull.number),
                       label: `#${pull.number} ${pull.title}`,
                     })}
-                    className="flex min-w-0 items-start gap-2 rounded-md px-2 py-2 text-left hover:bg-accent"
+                    data-triage-row={index}
+                    tabIndex={
+                      index === Math.min(pullFocus, pullList.data.items.length - 1) ? 0 : -1
+                    }
+                    onFocus={() => setPullFocus(index)}
+                    onKeyDown={triageKeyDown(pullList.data.items.length, setPullFocus)}
+                    className="flex min-w-0 items-start gap-2 rounded-md px-2 py-2 text-left hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
                     onClick={() => navigate({ kind: 'pull', repo: fullName, number: pull.number })}
                   >
                     <GitPullRequest

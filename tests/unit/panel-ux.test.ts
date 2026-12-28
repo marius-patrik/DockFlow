@@ -4,6 +4,7 @@ import { countdownSeconds } from '../../src/lib/panel-ux/countdown-seconds';
 import { diagramSnapGuides } from '../../src/lib/panel-ux/diagram-snap-guides';
 import { filterTabsByQuery } from '../../src/lib/panel-ux/filter-tabs-by-query';
 import { nextDiagramSelection } from '../../src/lib/panel-ux/next-diagram-selection';
+import { nextTriageIndex } from '../../src/lib/panel-ux/next-triage-index';
 import {
   parseSavedThreadFilters,
   type SavedThreadFilter,
@@ -15,6 +16,18 @@ import { terminalLinkRanges } from '../../src/lib/panel-ux/terminal-link-ranges'
 import { upsertSavedThreadFilter } from '../../src/lib/panel-ux/upsert-saved-thread-filter';
 
 describe('panel UX helpers (§20)', () => {
+  test('triage keys move, clamp at ends, jump Home/End', () => {
+    expect(nextTriageIndex(0, 5, 'j')).toBe(1);
+    expect(nextTriageIndex(4, 5, 'ArrowDown')).toBe(4);
+    expect(nextTriageIndex(2, 5, 'k')).toBe(1);
+    expect(nextTriageIndex(0, 5, 'ArrowUp')).toBe(0);
+    expect(nextTriageIndex(3, 5, 'Home')).toBe(0);
+    expect(nextTriageIndex(1, 5, 'End')).toBe(4);
+    expect(nextTriageIndex(9, 5, 'k')).toBe(3);
+    expect(nextTriageIndex(0, 0, 'j')).toBeNull();
+    expect(nextTriageIndex(0, 5, 'x')).toBeNull();
+  });
+
   test('tab hover preview carries title, path and dirty state', () => {
     expect(
       tabHoverPreview({

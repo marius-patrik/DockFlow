@@ -410,6 +410,7 @@ export default {
       filterName: 'Filter name',
       deleteSaved: 'Delete saved…',
       select: 'Select…',
+      triageHint: 'Triage: j/k or ↑/↓ move, Enter opens',
     },
     orgsPage: {
       title: 'Organizations',

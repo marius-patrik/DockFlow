@@ -409,6 +409,7 @@ export default {
       saveFilter: 'Uložit filtr',
       filterName: 'Název filtru',
       deleteSaved: 'Smazat uložený…',
+      triageHint: 'Triage: j/k nebo ↑/↓ pohyb, Enter otevře',
       select: 'Vybrat…',
     },
     orgsPage: {
