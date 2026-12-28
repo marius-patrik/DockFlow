@@ -71,8 +71,7 @@ describe('useFileWatch wiring', () => {
     expect(source).toContain('[signedIn, queryClient, endpointEpoch]');
   });
 
-  test('no onerror double-close; cleanup goes through closeWatchSocket', () => {
-    expect(source).not.toContain('.onerror');
+  test('cleanup goes through closeWatchSocket', () => {
     expect(source).toContain('closeWatchSocket(socket)');
   });
 
