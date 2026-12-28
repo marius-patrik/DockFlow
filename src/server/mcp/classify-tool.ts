@@ -8,6 +8,8 @@ const SECRET_PREFIXES = ['keychain.', 'githubAuth.'];
  *  management (server calls a user-chosen URL). */
 const GATED_PATHS = new Set([
   'mcp.createToken',
+  'workspaces.createInvite',
+  'workspaces.acceptInvite',
   'music.updateTrackMetadata',
   'music.setPlaylistTracks',
   'music.mergePlaylists',

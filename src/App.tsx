@@ -149,7 +149,7 @@ function DockflowShell() {
   const secondarySidebarDefaultVisibility = useSetting<string>(
     'workbench.secondarySideBarDefaultVisibility',
   );
-  const autoDetectColorScheme = useSetting<boolean>('window.autoDetectColorScheme');
+  const themeSetting = useSetting<string>('appearance.theme');
   const preferredDarkColorTheme = useSetting<string>('workbench.preferredDarkColorTheme');
   const preferredLightColorTheme = useSetting<string>('workbench.preferredLightColorTheme');
   const profileStateSetting = useSetting<unknown>('appearance.profileState');
@@ -230,7 +230,7 @@ function DockflowShell() {
     }
   }, [secondaryLocationSetting]);
 
-  // Preferred colour themes: while auto-detect colour scheme is on,
+  // Preferred colour themes: while Theme is System,
   // the profile named for the resolved OS scheme is activated through
   // the same path as the profile picker (docs/plans/
   // vscode-panel-preferred-themes.md). Guarded so a manual profile
@@ -239,7 +239,7 @@ function DockflowShell() {
   useEffect(() => {
     const state = parseProfileState(profileStateSetting);
     const target = preferredProfileForScheme({
-      autoDetectColorScheme,
+      theme: themeSetting,
       scheme: resolvedTheme,
       preferredDarkColorTheme,
       preferredLightColorTheme,
@@ -257,7 +257,7 @@ function DockflowShell() {
       else preferredSwitchRef.current = null;
     })();
   }, [
-    autoDetectColorScheme,
+    themeSetting,
     preferredDarkColorTheme,
     preferredLightColorTheme,
     profileStateSetting,

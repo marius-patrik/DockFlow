@@ -10,13 +10,13 @@ import { useAppStore } from '@/store/app-store';
  * height/element centring are derived in index.css — no element margins.
  * A region listed in the config's hiddenRegions renders no bar at all
  * (general customisation, e.g. the macOS profile; edit mode still
- * shows it for editing). `workbench.statusBarVisible` off hides it
- * the same way (VS Code slice 9 long tail 5).
+ * shows it for editing). `appearance.statusbarVisible` off hides it
+ * the same way.
  */
 export function AppFooter() {
   const hidden = useAppStore((state) => isShellRegionHidden(state.shellLayout, 'statusbar'));
   const editMode = useAppStore((state) => state.shellEditMode);
-  const statusBarVisible = useSetting<boolean>('workbench.statusBarVisible') !== false;
+  const statusBarVisible = useSetting<boolean>('appearance.statusbarVisible') !== false;
   if ((hidden || !statusBarVisible) && !editMode) return null;
   return (
     <footer

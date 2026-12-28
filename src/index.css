@@ -3463,7 +3463,7 @@ html[data-wrap-tabs="on"] .dv-tabs-container {
 html[data-wrap-tabs="on"] .dv-tabs-container .dv-tab {
   height: var(--tabbar-height);
 }
-/* Show tabs (workbench.editorShowTabs): single keeps the active tab
+/* Show tabs (workbench.editor.showTabs): single keeps the active tab
    (and pinned tabs) per group; none collapses the strip entirely.
    The group/header model is untouched, so multiple restores it. */
 html[data-show-tabs="single"]
@@ -4109,7 +4109,7 @@ html[data-tab-style="flat"]
   overflow: visible;
   filter: none;
 }
-/* workbench.panelAlignment: bottom/top secondary panel insets to
+/* workbench.panel.alignment: bottom/top secondary panel insets to
    75% aligned center/left/right; justify (stock) is full width.
    Only the tagged panel edge group moves, never the sidebar. */
 html[data-panel-alignment="center"][data-secondary-panel-location="bottom"]
