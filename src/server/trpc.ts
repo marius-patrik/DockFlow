@@ -5,7 +5,7 @@ import { layouts } from '../db/schema';
 import { acpRouter } from './acp';
 import { adminRouter } from './admin';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
-import { auth, configuredProviders, passkeyConfigured } from './auth';
+import { configuredProviders, getAuth, passkeyConfigured } from './auth';
 import { blenderRouter } from './blender';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { browserRouter } from './browser';
@@ -151,7 +151,7 @@ export const appRouter = t.router({
   }),
   integrations: t.router({
     status: protectedProcedure.query(async ({ ctx }) => {
-      const accounts = await auth.api.listUserAccounts({ headers: ctx.headers });
+      const accounts = await getAuth().api.listUserAccounts({ headers: ctx.headers });
       return accounts.map((account) => ({
         providerId: account.providerId,
         accountId: account.accountId,

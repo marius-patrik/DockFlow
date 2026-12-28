@@ -16,7 +16,7 @@ import {
   type StreamClassification,
 } from '../lib/video-network';
 import { relayWindowSegments } from '../lib/video-streaming';
-import { auth } from './auth';
+import { getAuth } from './auth';
 import { hasHostAccess } from './host-access';
 import { hostProcedure, protectedProcedure } from './procedure';
 import { assertUpstreamUrlAllowed, isAlwaysBlockedIp, isLoopbackIp } from './upstream-url';
@@ -381,7 +381,7 @@ function publicRelay(session: RelaySession) {
 export async function handleNetworkRequest(request: Request): Promise<Response | null> {
   const url = new URL(request.url);
   if (!url.pathname.startsWith('/api/video/network/')) return null;
-  const session = await auth.api.getSession({ headers: request.headers });
+  const session = await getAuth().api.getSession({ headers: request.headers });
   if (!session) return Response.json({ error: 'unauthorized' }, { status: 401 });
   if (!(await hasHostAccess(session.user.id)))
     return Response.json({ error: 'host access required' }, { status: 403 });

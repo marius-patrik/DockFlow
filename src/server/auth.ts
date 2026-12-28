@@ -6,8 +6,6 @@ import { twoFactor } from 'better-auth/plugins';
 import { getDb } from '../db';
 import * as authSchema from '../db/auth-schema';
 
-const db = getDb();
-if (!db) {
   throw new Error('DATABASE_URL is required for Better Auth');
 }
 
@@ -66,7 +64,11 @@ export const configuredProviders = {
   apple: appleConfigured,
 } as const;
 
-export const auth = betterAuth({
+function createAuth() {
+  const db = getDb();
+  if (!db) throw new Error('DATABASE_URL is required for Better Auth');
+  const appleSecret = appleClientSecret();
+  return betterAuth({
   appName: 'Dockflow',
   baseURL: process.env.BETTER_AUTH_URL ?? 'http://127.0.0.1:5173',
   secret: process.env.BETTER_AUTH_SECRET,
@@ -172,4 +174,7 @@ export const auth = betterAuth({
   },
 });
 
-export type Session = typeof auth.$Infer.Session;
+}
+let auth: ReturnType<typeof createAuth> | undefined;
+export function getAuth(): ReturnType<typeof createAuth> { auth ??= createAuth(); return auth; }
+export type Session = ReturnType<typeof createAuth>['$Infer']['Session'];
