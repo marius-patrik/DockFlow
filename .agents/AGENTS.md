@@ -474,6 +474,11 @@ reference/history load just-in-time). Update it same-change.
   Theme editor: structured control per var shape (shadow/font/enum/easing/
   filter/features/length-expression, raw escape) + where-used index
   (`scripts/theme-var-usage.ts`).
+- A profile painting a light palette in both modes must pin the
+  foreground vars too (`--card-foreground`, `--dock-foreground`, …),
+  or dark-mode defaults render near-white on beige (windows-xp, fixed
+  2026-12-28); every `--*` a profile sets is registered + has a CSS
+  default (theme-drift gate), incl. stock `--min-target-size: 24px`.
 
 ## Maintenance log
 
