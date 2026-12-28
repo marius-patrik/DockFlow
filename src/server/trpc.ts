@@ -65,8 +65,6 @@ import { setupRouter } from './setup';
 import { sheetRouter } from './sheet';
 import { videoRouter } from './video';
 
-export type { Context } from './procedure';
-
 const MAX_LAYOUT_BYTES = 512 * 1024;
 
 export const appRouter = t.router({
