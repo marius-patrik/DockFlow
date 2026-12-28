@@ -173,7 +173,11 @@ import {
 import { cadDocumentsRouter } from './cad-documents';
 import { cadDressUpRouter } from './cad-dress-up';
 import { createCadExportRouter } from './cad-export';
+import { cadFormRouter } from './cad-form';
+import { cadHistoryRouter } from './cad-history';
 import { cadHoleThreadRouter } from './cad-hole-thread';
+import { cadModifyRouter } from './cad-modify';
+import { cadSurfaceRouter } from './cad-surface';
 import { cadImportRouter } from './cad-import';
 import {
   accessibilityInput,
@@ -2585,6 +2589,14 @@ export const cadRouter = t.router({
   dressUp: cadDressUpRouter,
   /** Patterns & mirror depth (§4): catalogue, resolution. */
   pattern: cadPatternRouter,
+  modify: cadModifyRouter,
+  /** Surface depth (§5): catalogue, resolution, continuity analysis. */
+  surface: cadSurfaceRouter,
+  /** Form / T-spline sculpting (§6): catalogue, resolution, analysis,
+   * primitives, edit, topology, validate. */
+  form: cadFormRouter,
+  /** History depth (§9): reorder/edit/repair/timeline/capture/sync. */
+  history: cadHistoryRouter,
   /** Export breadth (§1): STEP/IGES/meshes, selection, batch, BOM,
    * parameters, sketch/flat DXF, CAM/simulation/drawing reports. */
   export: createCadExportRouter({
@@ -2601,15 +2613,3 @@ export const cadRouter = t.router({
       ),
   }),
 });
-import { cadModifyRouter } from './cad-modify';
-import { cadSurfaceRouter } from './cad-surface';
-import { cadFormRouter } from './cad-form';
-  modify: cadModifyRouter,
-  /** Surface depth (§5): catalogue, resolution, continuity analysis. */
-  surface: cadSurfaceRouter,
-  /** Form sculpting (§6): catalogue, resolution, analysis. */
-  form: cadFormRouter,
-import { cadHistoryRouter } from './cad-history';
-  /** Form / T-spline sculpting (§6): primitives, edit, topology, validate. */
-  /** History depth (§9): reorder/edit/repair/timeline/capture/sync. */
-  history: cadHistoryRouter,
