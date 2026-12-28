@@ -2664,7 +2664,7 @@
         {
           "key": "appearance.uiIconPack",
           "label": "UI icon pack",
-          "description": "Icon pack for panel/UI icons. Animated = lucide-animated, Static = lucide-react.",
+          "description": "Icon pack for panel/UI icons. Animated = lucide-animated, Static = lucide-react, Codicons = VS Code Codicons.",
           "type": "select",
           "default": "animated",
           "options": [
@@ -2675,13 +2675,17 @@
             {
               "label": "Lucide static",
               "value": "static"
+            },
+            {
+              "label": "Codicons (VS Code)",
+              "value": "codicons"
             }
           ]
         },
         {
           "key": "appearance.fileIconPack",
           "label": "File icon pack",
-          "description": "Icon pack for file tree icons. Brand = Simple Icons logos, Generic = lucide file glyphs.",
+          "description": "Icon pack for file tree icons. Brand = Simple Icons logos, Generic = lucide file glyphs, Seti = VS Code Seti file icons.",
           "type": "select",
           "default": "brand",
           "options": [
@@ -2692,6 +2696,10 @@
             {
               "label": "Generic (lucide)",
               "value": "generic"
+            },
+            {
+              "label": "Seti (VS Code)",
+              "value": "seti"
             }
           ]
         },
