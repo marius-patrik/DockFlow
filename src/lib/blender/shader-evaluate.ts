@@ -32,7 +32,6 @@ import { normalizeShaderTree, shaderNodeDef } from './shader-nodes';
 export type {
   ShaderClosure,
   ShaderEvaluation,
-  ShaderRayType,
   ShaderSample,
 } from './shader-evaluate-shared';
 /** Shader graph evaluation (slice 22, §8), server-side.

@@ -20,8 +20,8 @@ const id = z.string().max(100);
 export const workspacesInput = z.object({
   workspaces: z.array(z.unknown()).max(64),
   activeWorkspaceId: z.string().max(100),
-  preferences: z.record(z.string().max(64), z.unknown()),
-  theme: z.record(z.string().max(64), z.unknown()),
+  preferences: z.unknown(),
+  theme: z.unknown(),
   studioLights: z.array(z.unknown()).max(128),
   quickFavourites: z.record(z.string().max(40), z.array(z.string().max(100)).max(64)),
   favouritesMode: z.string().max(40),

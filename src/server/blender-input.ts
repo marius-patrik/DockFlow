@@ -17,7 +17,7 @@ export const inputInput = z.object({
   preset: z.string().max(40),
   bindings: z.array(z.unknown()).max(512),
   modalKeymaps: z.array(z.unknown()).max(64),
-  preferences: z.record(z.string().max(64), z.unknown()),
+  preferences: z.unknown(),
   palette: z.array(z.string().max(20)).max(64),
   gammaAwareDisplay: z.boolean(),
   eyedropperSample: z.string().max(20),

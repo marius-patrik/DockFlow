@@ -105,7 +105,7 @@ check(
 for (const profile of ['vscode', 'claude', 'chatgpt', 'macos', 'windows']) {
   const color = parseYaml(
     readFileSync(`.data/resourcepacks/${profile}/profiles/color.yaml`, 'utf8'),
-  );
+  ) as unknown as { settings: Record<string, { dark: Record<string, string> }> };
   const darkVars = color.settings['appearance.themeVars'].dark;
   check(
     `${profile} profile editor+syntax+mono vars`,

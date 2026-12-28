@@ -33,6 +33,7 @@ import { annotateSchematic, ercReport, exportNetlist } from '@/lib/kicad/schemat
 import { BUILTIN_SYMBOLS, searchSymbols } from '@/lib/kicad/symbol-library';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { useToolbarContributions } from '@/lib/toolbar';
+import type { KicadPanelState } from '@/panels/use-kicad-panel-state';
 import { useAppStore } from '@/store/app-store';
 import { DEFAULT_GRID } from './use-kicad-panel-state';
 

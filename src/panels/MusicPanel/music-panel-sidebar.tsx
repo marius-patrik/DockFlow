@@ -3,6 +3,7 @@ import { Download, Link2, ListMusic, Plus, Search, Sparkles, Upload } from 'luci
 import { MusicSmartPlaylistTemplates } from '@/components/music/music-smart-playlist';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { toast } from '@/components/ui/toast';
+import { ctxAttrs } from '@/lib/context-target';
 import type { MusicSidebarSection } from '@/lib/music-settings';
 import { musicContextType, musicTargetPayload } from '@/lib/music-shell';
 import type { MusicPanelContext } from './use-music-panel';

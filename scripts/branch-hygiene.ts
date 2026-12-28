@@ -83,8 +83,8 @@ async function run(
     return { code: 127, out: String(e) };
   }
   const [out, err, code] = await Promise.all([
-    new Response(proc.stdout).text(),
-    new Response(proc.stderr).text(),
+    new Response(proc.stdout as ReadableStream).text(),
+    new Response(proc.stderr as ReadableStream).text(),
     proc.exited,
   ]);
   return { code, out: out + err };

@@ -402,7 +402,7 @@ export function audiobookPlan(input: {
         title: title.trim().slice(0, 300),
         imageUrl: '',
         linkUrl: '',
-        toc: true,
+        toc: true as boolean,
       } satisfies PodcastChapter;
     })
     .filter((chapter): chapter is PodcastChapter => chapter !== null)
