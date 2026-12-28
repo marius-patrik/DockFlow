@@ -5817,3 +5817,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   subdocument ops), sectionBreak block node, Layout → Breaks section
   controls, document.sections.* auto-MCP, EN/CS/SK; unit tests 9/9
   new. Parity 304 → 317 checked / 472 open.
+- 2026-12-27 UX phase 47: form-error adoption wave 5 — Database add/rename column + Music smart playlist name (visible labels, required marks, summary + inline error + focus on blank submit, submit no longer disabled for invalid input); contract docs/plans/ux-phase47.md, wiring pins in form-adoption tests. Client-only.

@@ -907,3 +907,13 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 4. **P2 delight/depth:** §14, tutorials, labs, collaboration-ready UX.
 
 Boxes flip only with verification evidence named in the same change.
+- [ ] **P1** Progressive disclosure: advanced surfaces (shell-layout edit,
+  reduced motion.
+- [ ] **P1** Settings discoverability: every setting searchable by synonym
+  surfaces; version + build visible in About/status.
+  Remaining: the long tail of smaller forms. Phase 46,
+  pins in form-adoption tests. Phase 47,
+  docs/plans/ux-phase47.md: adoption wave 5 — Database add column
+  and rename column (visible labels, blank explained) and Music
+  smart playlist (visible label, blank explained); wiring pins.)
+- [ ] **P2** Window title/favicon reflect active panel + dirty state.
