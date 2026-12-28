@@ -3,6 +3,7 @@ import { cn } from 'cn';
 import { ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -10,6 +11,8 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { defaultDependabotConfig, validateDependabotConfig } from '@/lib/github-security';
 import { useTRPC } from '@/lib/trpc';
 import {
@@ -44,6 +47,7 @@ export function DependenciesSection({ fullName }: { fullName: string }) {
   const [base, setBase] = useState('');
   const [head, setHead] = useState('');
   const [reviewRange, setReviewRange] = useState<string | null>(null);
+  const [reviewSubmitted, setReviewSubmitted] = useState(false);
   const graph = useQuery(trpc.integrations.githubDependencyGraph.queryOptions({ owner, repo }));
   const config = useQuery(trpc.integrations.githubDependabotConfig.queryOptions({ owner, repo }));
   const review = useQuery({
@@ -71,6 +75,39 @@ export function DependenciesSection({ fullName }: { fullName: string }) {
       onError: githubErrorToast(t('repository.security.couldNotSaveDependabotConfig')),
     }),
   );
+  const reviewErrors = reviewSubmitted
+    ? validateRequiredText(
+        [
+          {
+            fieldId: 'dependency-review-base',
+            label: t('repository.security.baseRef'),
+            value: base,
+          },
+          {
+            fieldId: 'dependency-review-head',
+            label: t('repository.security.headRef'),
+            value: head,
+          },
+        ],
+        t('formFieldRequired'),
+      )
+    : [];
+  const submitReview = () => {
+    setReviewSubmitted(true);
+    const errors = validateRequiredText(
+      [
+        { fieldId: 'dependency-review-base', label: t('repository.security.baseRef'), value: base },
+        { fieldId: 'dependency-review-head', label: t('repository.security.headRef'), value: head },
+      ],
+      t('formFieldRequired'),
+    );
+    const first = firstFormErrorFieldId(errors);
+    if (first) {
+      focusFormField(first);
+      return;
+    }
+    setReviewRange(`${base.trim()}...${head.trim()}`);
+  };
   const problems = validateDependabotConfig(configDraft);
   const packages = (graph.data?.graph?.packages ?? []).filter(
     (pkg) =>
@@ -143,27 +180,78 @@ export function DependenciesSection({ fullName }: { fullName: string }) {
         title={t('repository.security.dependencyReview')}
         description={t('repository.security.dependencyReviewDescription')}
       >
-        <div className="flex flex-wrap items-center gap-2">
-          <Input
-            aria-label={t('repository.security.baseRef')}
-            placeholder={t('repository.security.baseRef')}
-            className="w-40"
-            value={base}
-            onChange={(event) => setBase(event.target.value)}
-          />
-          <span className="text-xs text-muted-foreground">…</span>
-          <Input
-            aria-label={t('repository.security.headRef')}
-            placeholder={t('repository.security.headRef')}
-            className="w-40"
-            value={head}
-            onChange={(event) => setHead(event.target.value)}
-          />
-          <Button
-            size="sm"
-            disabled={!base.trim() || !head.trim() || review.isFetching}
-            onClick={() => setReviewRange(`${base.trim()}...${head.trim()}`)}
-          >
+        <FormErrorSummary errors={reviewErrors} />
+        <div className="flex flex-wrap items-end gap-2">
+          <div className="grid gap-1">
+            <label htmlFor="dependency-review-base" className="text-xs text-muted-foreground">
+              {t('repository.security.baseRef')}
+              <RequiredMark />
+            </label>
+            <Input
+              id="dependency-review-base"
+              aria-required
+              aria-invalid={
+                reviewErrors.some((e) => e.fieldId === 'dependency-review-base') || undefined
+              }
+              aria-describedby={
+                reviewErrors.some((e) => e.fieldId === 'dependency-review-base')
+                  ? 'dependency-review-base-error'
+                  : undefined
+              }
+              placeholder={t('repository.security.baseRef')}
+              className="w-40"
+              value={base}
+              onChange={(event) => setBase(event.target.value)}
+              onKeyDown={(event) => event.key === 'Enter' && submitReview()}
+            />
+            {reviewErrors
+              .filter((e) => e.fieldId === 'dependency-review-base')
+              .map((e) => (
+                <p
+                  key={e.fieldId}
+                  id="dependency-review-base-error"
+                  className="text-xs text-destructive"
+                >
+                  {e.message}
+                </p>
+              ))}
+          </div>
+          <span className="pb-2 text-xs text-muted-foreground">…</span>
+          <div className="grid gap-1">
+            <label htmlFor="dependency-review-head" className="text-xs text-muted-foreground">
+              {t('repository.security.headRef')}
+              <RequiredMark />
+            </label>
+            <Input
+              id="dependency-review-head"
+              aria-required
+              aria-invalid={
+                reviewErrors.some((e) => e.fieldId === 'dependency-review-head') || undefined
+              }
+              aria-describedby={
+                reviewErrors.some((e) => e.fieldId === 'dependency-review-head')
+                  ? 'dependency-review-head-error'
+                  : undefined
+              }
+              placeholder={t('repository.security.headRef')}
+              className="w-40"
+              value={head}
+              onChange={(event) => setHead(event.target.value)}
+              onKeyDown={(event) => event.key === 'Enter' && submitReview()}
+            />
+            {reviewErrors
+              .filter((e) => e.fieldId === 'dependency-review-head')
+              .map((e) => (
+                <p
+                  key={e.fieldId}
+                  id="dependency-review-head-error"
+                  className="text-xs text-destructive"
+                >
+                  {e.message}
+                </p>
+              ))}
+          </div>
+          <Button size="sm" disabled={review.isFetching} onClick={submitReview}>
             {review.isFetching
               ? t('repository.security.reviewing')
               : t('repository.security.review')}
@@ -440,6 +528,7 @@ export function BypassRequestsSection({ fullName }: { fullName: string }) {
   const [status, setStatus] = useState<BypassStatusFilter>('open');
   const [reviewing, setReviewing] = useState<number | null>(null);
   const [message, setMessage] = useState('');
+  const [messageSubmitted, setMessageSubmitted] = useState(false);
   const query = useQuery(
     trpc.integrations.githubBypassRequests.queryOptions({
       owner,
@@ -458,11 +547,44 @@ export function BypassRequestsSection({ fullName }: { fullName: string }) {
         });
         setReviewing(null);
         setMessage('');
+        setMessageSubmitted(false);
         invalidate();
       },
       onError: githubErrorToast(t('repository.security.couldNotReviewBypass')),
     }),
   );
+
+  const messageErrors = messageSubmitted
+    ? validateRequiredText(
+        [
+          {
+            fieldId: 'bypass-review-message',
+            label: t('repository.security.reviewMessage'),
+            value: message,
+          },
+        ],
+        t('formFieldRequired'),
+      )
+    : [];
+  const submitBypassReview = (number: number, decision: 'approve' | 'reject') => {
+    setMessageSubmitted(true);
+    const errors = validateRequiredText(
+      [
+        {
+          fieldId: 'bypass-review-message',
+          label: t('repository.security.reviewMessage'),
+          value: message,
+        },
+      ],
+      t('formFieldRequired'),
+    );
+    const first = firstFormErrorFieldId(errors);
+    if (first) {
+      focusFormField(first);
+      return;
+    }
+    review.mutate({ owner, repo, number, decision, message: message.trim() });
+  };
 
   return (
     <SectionScroll>
@@ -549,13 +671,35 @@ export function BypassRequestsSection({ fullName }: { fullName: string }) {
               {request.status === 'open' ? (
                 reviewing === request.number ? (
                   <div className="grid gap-2">
+                    <FormErrorSummary errors={messageErrors} />
+                    <label
+                      htmlFor="bypass-review-message"
+                      className="text-xs text-muted-foreground"
+                    >
+                      {t('repository.security.reviewMessage')}
+                      <RequiredMark />
+                    </label>
                     <Textarea
-                      aria-label={t('repository.security.reviewMessage')}
+                      id="bypass-review-message"
+                      aria-required
+                      aria-invalid={messageErrors.length > 0 || undefined}
+                      aria-describedby={
+                        messageErrors.length > 0 ? 'bypass-review-message-error' : undefined
+                      }
                       placeholder={t('repository.security.reviewMessagePlaceholder')}
                       value={message}
                       onChange={(event) => setMessage(event.target.value)}
                       rows={2}
                     />
+                    {messageErrors.map((e) => (
+                      <p
+                        key={e.fieldId}
+                        id="bypass-review-message-error"
+                        className="text-xs text-destructive"
+                      >
+                        {e.message}
+                      </p>
+                    ))}
                     <div className="flex justify-end gap-2">
                       <Button size="sm" variant="outline" onClick={() => setReviewing(null)}>
                         {t('repository.cancel')}
@@ -563,31 +707,15 @@ export function BypassRequestsSection({ fullName }: { fullName: string }) {
                       <Button
                         size="sm"
                         variant="destructive"
-                        disabled={!message.trim() || review.isPending}
-                        onClick={() =>
-                          review.mutate({
-                            owner,
-                            repo,
-                            number: request.number,
-                            decision: 'reject',
-                            message: message.trim(),
-                          })
-                        }
+                        disabled={review.isPending}
+                        onClick={() => submitBypassReview(request.number, 'reject')}
                       >
                         {t('repository.security.deny')}
                       </Button>
                       <Button
                         size="sm"
-                        disabled={!message.trim() || review.isPending}
-                        onClick={() =>
-                          review.mutate({
-                            owner,
-                            repo,
-                            number: request.number,
-                            decision: 'approve',
-                            message: message.trim(),
-                          })
-                        }
+                        disabled={review.isPending}
+                        onClick={() => submitBypassReview(request.number, 'approve')}
                       >
                         {t('repository.security.approveBypass')}
                       </Button>
@@ -602,6 +730,7 @@ export function BypassRequestsSection({ fullName }: { fullName: string }) {
                       onClick={() => {
                         setReviewing(request.number);
                         setMessage('');
+                        setMessageSubmitted(false);
                       }}
                     >
                       {t('repository.security.reviewEllipsis')}
