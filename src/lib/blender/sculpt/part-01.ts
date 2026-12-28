@@ -1,5 +1,7 @@
 /** Part 1 of 3 — split from ../sculpt.ts; entry re-exports all parts. */
 import { faceNormal, meshEdges } from '../mesh-geometry';
+import { multiresOf } from '../sculpt-multires';
+import { defaultBrushTexture } from '../sculpt-texture';
 
 export type SculptBrushType =
   | 'draw'

@@ -15,6 +15,7 @@ import type { BitDepth, ColorMode, DuotoneInk, ProofSetup, WorkingProfile } from
 import type { SmartFilter } from '../image-filters';
 import type { RawMask, RawPreset, RawSettings } from '../image-raw';
 import type { FrameParams, ShapeParams, TextParams, WorkPath } from '../image-type-shape';
+import { ensureAgPsdCanvas } from '../ensure-ag-psd-canvas';
 import { selectionAlpha } from './part-03';
 
 export type BlendMode =
@@ -552,6 +553,7 @@ export const toBlend = (m?: string): BlendMode =>
   BLEND_MODES.includes(m as BlendMode) ? (m as BlendMode) : 'normal';
 
 export async function openPsd(name: string, buffer: Buffer): Promise<ImageDocument> {
+  ensureAgPsdCanvas();
   const psd = readPsd(buffer, { skipThumbnail: true, useImageData: true });
   const layers: ImageLayer[] = [];
   const walk = async (children: PsdLayer[] | undefined) => {

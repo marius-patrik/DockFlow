@@ -526,7 +526,9 @@ export function checkWhatsNewText(filePath: string, text: string): MergeArtefact
   const add: AddFinding = (rule, line, detail) =>
     findings.push({ rule, path: filePath, line, detail });
   const tokens = tokenizeWhatsNew(text);
-  let i = tokens.findIndex((t) => t.kind === 'ident' && t.value === 'WHATS_NEW');
+  let i = tokens.findIndex(
+    (t) => t.kind === 'ident' && (t.value === 'WHATS_NEW' || t.value === 'WHATS_NEW_PART'),
+  );
   // Skip the type annotation (`: WhatsNewEntry[]`) up to the `= [`.
   while (i >= 0 && i < tokens.length && !(tokens[i].value === '=' && tokens[i + 1]?.value === '['))
     i++;
@@ -539,6 +541,12 @@ export function checkWhatsNewText(filePath: string, text: string): MergeArtefact
   const entrySignatures = new Map<string, number>();
   while (i < tokens.length && tokens[i].value !== ']') {
     if (tokens[i].value === ',') {
+      i++;
+      continue;
+    }
+    // Barrel spread of split parts (`[...part01, ...part02]`): entries
+    // live in whats-new/part-*.ts and are checked there.
+    if (tokens[i].value === '.' || /^part\d+$/.test(tokens[i].value)) {
       i++;
       continue;
     }
@@ -647,7 +655,11 @@ export function scanMergeArtefacts(root: string, relPaths: string[]): MergeArtef
     findings.push(...findConflictMarkers(relPath, text));
     if (relPath.toLowerCase().endsWith('.json')) findings.push(...checkJsonText(relPath, text));
     if (isTodoPath(relPath)) findings.push(...scanTodoTable(relPath, text));
-    if (relPath === WHATS_NEW_PATH || relPath.endsWith(`/${WHATS_NEW_PATH}`))
+    if (
+      relPath === WHATS_NEW_PATH ||
+      relPath.endsWith(`/${WHATS_NEW_PATH}`) ||
+      /src\/lib\/help\/whats-new\/part-\d+\.ts$/.test(relPath)
+    )
       findings.push(...checkWhatsNewText(relPath, text));
   }
   return findings;
