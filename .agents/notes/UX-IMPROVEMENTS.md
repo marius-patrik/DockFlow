@@ -913,3 +913,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 4. **P2 delight/depth:** §14, tutorials, labs, collaboration-ready UX.
 
 Boxes flip only with verification evidence named in the same change.
+  Remaining: the long tail of smaller forms. Phase 46,
+  pins in form-adoption tests. Phase 51,
+  docs/plans/ux-phase51.md: adoption wave 9 — Code untitled Save as
+  and Diagram rename (Enter and button share one explained submit;
+  no synthetic click on a disabled button) and Image preset create
+  group (visible label); wiring pins in form-adoption tests, and
+  the fused form-adoption test file split back apart.)

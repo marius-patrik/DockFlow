@@ -287,8 +287,8 @@ transitions/animations; MCP tools automatic), Postgres + localStorage
 persistence. Contract `.agents/notes/plans/slide-app.md`; 596-item checklist
 `.agents/notes/parity/slide.md` (97 checked). Slice 3: template gallery, Save a Copy, reset/delete slides, statistics. Slice 4: File/Backstage — properties with PPTX core-props round-trip, Info, Save As (Dockflow/.pptx/PDF), mark as final, Document Inspector, pinned recents, AutoRecover. Slice 5: Clipboard — cut/copy/paste shapes/slides/text, Paste Special (keep source/destination theme/picture/unformatted), paste options + default mode, Format Painter, clipboard pane history, copy as picture, thumbnail multi-select/block drag, cross-app text/HTML/image paste; server `presentations.paste`/`clipboardProbe`. Slice 6: Font — family picker (recent/theme/search/preview), size ladder + Ctrl+]/[, strike/sub/superscript, text effects (shadow/outline/glow/reflection/3-D rotation), character spacing, kerning/ligatures/number forms/stylistic sets, change case, clear formatting, font colour (theme/standard/custom/recent/eyedropper), highlight, Font dialog, caps/baseline offset, missing-font substitution warning; server `presentations.fontCatalogue`/`missingFonts`/`applyCharacterFormat`/`changeCase`/`clearFormatting`/`stepFontSize`; PPTX baseline/spacing/highlight/shadow round-trip. Slice 7: Paragraph — bullets (gallery/custom char/picture/colour/size/indent), numbering (11 styles, start at, custom %1 format), multilevel per-line levels (Tab/Shift+Tab, Alt+Shift+arrows), line spacing (single/1.5/double/multiple/exact/at-least, space before/after), alignment incl. distributed (Ctrl+L/E/R/J), text direction (90°/270°/stacked), columns, Paragraph dialog, ruler with tab stops (align/leader), AutoFit shrink/resize, word wrap, internal margins, RTL; server `presentations.paragraphCatalogue`/`listMarkers`/`applyParagraphFormat`/`setListLevel`; PPTX buChar/buAutoNum/lvl/algn=dist/columns/vert/tabLst round-trip. Slice 8: Drawing — 100+ shape gallery (lines/rectangles/basic/block arrows/equation/flowchart/stars-banners/callouts, search, recently used), Quick Styles (12 theme-derived), Shape Fill (theme/standard/custom/picture/gradient/texture/none), Shape Outline (colour/weight/dashes/cap/join/arrows/none), Shape Effects (preset/shadow/reflection/glow/soft edges/bevel/3-D rotation), arrange align (slide/selection)/distribute/rotate/flip/group/ungroup/regroup, selection pane, Shift-click multi-select, free-rotate handle; server `presentations.shapeGallery`/`insertShape`/`applyShapeStyle`/`arrangeShapes`; PPTX prst/gradFill/dash/cap/join/arrowheads/effectLst/scene3d round-trip (picture/texture fill PPTX solid fallback). Slice 9: Editing — Find (Ctrl+F, results navigation, canvas highlighting across shapes/tables/notes), Replace (Ctrl+H, one/all, match case/whole word), Select All (context-aware)/Select Objects, labelled undo history dropdown + Repeat (F4), spellcheck as-you-type, AutoCorrect (capitalisation/two capitals/days/replace-as-you-type/user entries/exceptions/smart quotes/dashes/symbols), AutoFormat (bullets/numbering/fractions/ordinals/hyperlinks), smart cut/paste spacing, drag text move/copy, double/triple-click word/paragraph selection; server `presentations.findText`/`replaceText`/`autoCorrect`/`editingCatalogue`. Slice 10: Insert — New Slide entry, table grid picker (10×8) + Insert Table dialog, Draw Table (drag border, divider clicks, eraser, unequal geometry), embedded Excel spreadsheet (formula evaluation, PPTX computed table), pictures from device (multi-select, aspect fit), built-in licence-safe stock catalogue (search/categories), online Creative Commons search (Openverse server-side; Bing needs-key stated), icons-as-pictures, screenshot + screen clipping, photo album (layout/frame/captions/order/rotate/corrections), picture placeholder + replace keeping crop/format (PPTX srcRect round-trip); server `presentations.insertCatalogue`/`insertTable`/`insertPicture`/`photoAlbum`/`onlinePictures`.
 
-### 5.13b Image (Photoshop parity) — slices 1–35 built
-712-item checklist in `docs/parity/photoshop.md` (compound boxes flip only
+### 5.13b Image (Photoshop parity) — slices 1–36 built
+724-item checklist in `docs/parity/photoshop.md` (compound boxes flip only
 when every clause verifies); plan+contract `docs/plans/photoshop-editor.md`
 (panel `image`, WebGPU tile renderer, server document, latency tiers).
 Patrik chose WebGPU + ag-psd + sharp + custom brush. Slices: 1 layers/
@@ -377,7 +377,20 @@ hue/saturation ranges + colourize + vibrance, colour balance,
 black & white/photo filter, channel mixer/selective colour/LUT,
 invert/posterize/threshold/gradient map, shadows/highlights +
 HDR toning, match/replace/equalize/auto/variations, apply image/
-calculations, probes 12/12; 393 image tools).
+calculations, probes 12/12),
+36 retouching & repair verification (spot healing proximity/texture/
+content-aware scoring, healing diffusion + aligned source, patch
+transparent/adaptation, content-aware move/fill candidates, clone
+stamp transform/sample modes/overlay, red eye, blur/sharpen/smudge,
+dodge/burn protect-tones, sponge vibrance, dust/despeckle/reduce
+noise, sampling/output targets, probes 12/12),
+37 history, undo & snapshots verification (state list + clamped
+click-to-revert jump, undo/redo toggle vs step backward/forward,
+states cap eviction, non-linear branch, visibility-undoable,
+snapshot kinds/rename/delete/restore, auto-first + snapshot-on-save,
+new document/duplicate state, history + art-history brush source,
+purge reclaim estimate, edit log session/detailed, persistence +
+legacy normalisation, probes 12/12; 403 image tools).
 All `image.*` tRPC procedures auto-expose as MCP tools; verified by
 `scripts/image-smoke.ts` + unit tests.
 
@@ -862,11 +875,11 @@ Remaining: knife project/modal tools,
 image editor scopes, geometry-node breadth/zones, rigging/animation,
 soft body/cloth/fluid, IK solving/animation, rendering, quadriflow/retopology.
 
-### 5.16b Music (Spotify + Apple Music parity) — slices 1-33 in code
-Panel `music`; 488-item checklist in `docs/parity/music.md` (314 checked / 174 open); plan + contract in `docs/plans/music-app.md`. Catalogue
+### 5.16b Music (Spotify + Apple Music parity) — slices 1-40 in code
+Panel `music`; 488-item checklist in `docs/parity/music.md` (343 checked / 145 open); plan + contract in `docs/plans/music-app.md`. Catalogue
 search (MusicBrainz/Deezer/iTunes), LRCLIB lyrics, YouTube matching,
 magnet/YouTube/HTTP acquisition with rights attestation, client-device
-or server-DB residency, queue/playlists/smart playlists, library
+or server-DB residency, queue/playlists/smart playlists + dynamic mixes (daily/weekly/on-repeat/discover/release-radar/blend/time-capsule/mood/smart-shuffle, slice 38), library sources & ingestion (source catalogue, drag-and-drop classification/import, incremental scan diff, watch coalescing, chunked-upload plan, Subsonic/Jellyfin/WebDAV/S3 config validation, share access model, slice 39), lyrics depth (enhanced word-synced karaoke, embedded/sidecar lyrics, translation alignment, romanisation, snippet sharing, save planning, slice 40), podcast depth (Podcasting 2.0 chapters, SRT/VTT/JSON transcripts with search + click-to-seek, retention/auto-download plans, episode queue, speech parameters, audiobook progress, slice 41), radio depth (song/artist/genre/mood seeded radio with artist spacing + endless refill, ICY artwork lookup, recording plan, slice 42), library
 browsing/history/statistics/export, WebAudio EQ/speed/A-B loop/sleep
 timer, and metadata power (album artist/composer/genre/year/track/disc/
 rating/BPM/key tags, single + batch editor, genre/composer/year views),
