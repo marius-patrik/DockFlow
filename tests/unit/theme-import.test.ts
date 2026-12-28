@@ -1,7 +1,9 @@
 import { describe, expect, test } from 'bun:test';
+import { isLightHex } from '../../src/lib/theme-import/is-light-hex';
 import { parseItermColors } from '../../src/lib/theme-import/parse-iterm-colors';
 import { parseWindowsTerminalScheme } from '../../src/lib/theme-import/parse-windows-terminal-scheme';
 import { parseWindowsTheme } from '../../src/lib/theme-import/parse-windows-theme';
+import { rgbToHex } from '../../src/lib/theme-import/rgb-to-hex';
 import { THEME_VARIABLES } from '../../src/lib/theme-registry';
 import { profileFromFiles } from '../../src/lib/theme-stack';
 
@@ -69,6 +71,7 @@ ${Array.from({ length: 16 }, (_, i) => `<key>Ansi ${i} Color</key>${itermColour(
 <key>Cursor Color</key>${itermColour(1, 0.5, 0)}
 <key>Selection Color</key>${itermColour(0.2, 0.3, 0.6)}
 <key>Selected Text Color</key>${itermColour(1, 1, 1)}
+<key>Link Color</key>${itermColour(0, 0.5, 1)}
 </dict></plist>`;
 
 describe('theme file import (§X)', () => {
@@ -131,5 +134,36 @@ describe('theme file import (§X)', () => {
     expect(vars.dark['--terminal-red']).toBe('#103366');
 
     expect(profileFromFiles({ 'x.txt': 'hello' })).toBeNull();
+  });
+});
+
+describe('theme import hardening', () => {
+  test('iTerm2 link colour lands in registered link vars', () => {
+    const theme = parseItermColors(ITERM, 'Linked');
+    expect(theme?.vars['--link-color']).toBe('#0080ff');
+    expect(theme?.vars['--editor-link']).toBe('#0080ff');
+    expectRegistered(theme?.vars ?? {});
+  });
+
+  test('iTerm2 integer components parse like reals', () => {
+    const theme = parseItermColors(ITERM.replace('<real>1</real>', '<integer>1</integer>'));
+    expect(theme?.vars['--terminal-cursor']).toBe('#ff8000');
+  });
+
+  test('Windows Terminal schemes array / settings document import', () => {
+    const fromSettings = profileFromFiles({
+      'settings.json': JSON.stringify({ schemes: [{ name: 'bad' }, WT_SCHEME] }),
+    });
+    expect(fromSettings?.manifest.label).toBe('Campbell');
+    const fromArray = profileFromFiles({ 'schemes.json': JSON.stringify([WT_SCHEME]) });
+    expect(fromArray?.manifest.label).toBe('Campbell');
+  });
+
+  test('colour helpers refuse junk instead of emitting invalid hex', () => {
+    expect(rgbToHex(Number.NaN, 300, -5, 2)).toBe('#00ff00');
+    expect(rgbToHex(0, 0, 0, Number.NaN)).toBe('#000000');
+    expect(isLightHex('#ffffff')).toBe(true);
+    expect(isLightHex('#ffffffjunk')).toBe(false);
+    expect(isLightHex('#fff')).toBe(false);
   });
 });
