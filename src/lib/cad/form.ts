@@ -1,18 +1,15 @@
 /**
- * Form / T-spline sculpting engine (Fusion parity §6, slice 33).
- * Two control-net models share this module, both live in the panel
- * and the cad.form.* procedures (auto-MCP):
- *  - the feature/operation model: a primitive control net
- *    (FormNet, string crease keys) plus replayed CadFormOperations
- *    (formPrimitiveNet / applyFormOperations / analyzeForm);
- *  - the stored-body model: an editable quad net (CadFormBody,
- *    crease index pairs, symmetry sector) edited in place
- *    (formPrimitive / editForm / insertFormEdge / ...).
- * The shared entry points (subdivideForm / interpolateForm /
- * resolveForm) dispatch on the model shape; see the overloads at
- * the end of the file. Units mm/degrees. Junk-tolerant: resolvers
- * warn, never throw. The OCCT kernel re-derives the finished body
- * from the same feature fields.
+ * Form / T-spline sculpting engine (Fusion parity §6, slice 33;
+ * contracts .agents/notes/plans/cad-form-sculpting.md and
+ * docs/plans/cad-form.md). Two pure quad control-net models share
+ * this module: the primitive-net model (formPrimitiveNet +
+ * operation replay + analysis) and the editable-body model
+ * (formPrimitive + direct body operations on CadFormBody), both
+ * used by the panel, the cad.form.* procedures (auto-MCP) and
+ * tests; the OCCT kernel re-derives the finished B-rep from the
+ * same net/body. Units mm/degrees. Junk-tolerant: resolvers warn,
+ * never throw. subdivideForm/interpolateForm dispatch on the
+ * net-vs-body shape; resolveForm returns both resolutions.
  */
 
 import type {
@@ -77,6 +74,7 @@ export const FORM_OPERATIONS = [
   'finishSurface',
 ] as const;
 
+
 export function formCatalogue() {
   return {
     primitives: [...FORM_PRIMITIVES],
@@ -84,7 +82,31 @@ export function formCatalogue() {
     selectionModes: [...FORM_SELECTION_MODES],
     convertTargets: [...FORM_CONVERT_TARGETS],
     symmetryPlanes: [...FORM_SYMMETRY_PLANES],
-    operations: [...FORM_OPERATIONS],
+    operations: [
+      'edit',
+      'insertEdge',
+      'insertPoint',
+      'subdivide',
+      'bridge',
+      'fillHole',
+      'crease',
+      'weld',
+      'mergeEdges',
+      'symmetry',
+      'circularSymmetry',
+      'thicken',
+      'pull',
+      'convert',
+      // Body-model operations (FORM_OPERATIONS) not listed above.
+      'create',
+      'uncrease',
+      'mirrorSymmetry',
+      'clearSymmetry',
+      'interpolate',
+      'convertFace',
+      'finishSolid',
+      'finishSurface',
+    ],
     maxSegments: 64,
   };
 }
@@ -132,6 +154,8 @@ const unit = (a: Vec3): Vec3 => {
   const len = length(a);
   return len < 1e-12 ? [0, 0, 1] : scale(a, 1 / len);
 };
+/** Body-model edge key (crease pairs); net model uses edgeKey above. */
+const bodyEdgeKey = (a: number, b: number): string => (a < b ? `${a}:${b}` : `${b}:${a}`);
 
 function rotate(point: Vec3, axis: CadAxis, angleDeg: number, pivot: Vec3): Vec3 {
   const t = (angleDeg * Math.PI) / 180;
@@ -350,7 +374,7 @@ function edgeFaceCounts(net: FormNet): Map<string, number> {
   return counts;
 }
 
-function selectionVerticesNet(
+function netSelectionVertices(
   net: FormNet,
   selection: number[],
   mode: CadFormSelectionMode,
@@ -390,7 +414,7 @@ function applyEdit(
   const mode = FORM_SELECTION_MODES.includes(op.selectionMode as CadFormSelectionMode)
     ? (op.selectionMode as CadFormSelectionMode)
     : 'vertex';
-  const selected = selectionVerticesNet(net, op.selection ?? [], mode);
+  const selected = netSelectionVertices(net, op.selection ?? [], mode);
   if (selected.length === 0) {
     warnings.push('edit operation has an empty selection');
     return;
@@ -1030,10 +1054,19 @@ export interface ResolvedForm {
   analysis: FormAnalysis;
   state: FormState;
   warnings: string[];
+  /** Body-model resolution (present for body features; derived otherwise). */
+  body: CadFormBody;
+  finish: 'solid' | 'surface';
+  thickenMm: number;
+  subdivision: number;
+  symmetry: CadFormSymmetry | null;
+  validation: ReturnType<typeof validateForm>;
 }
 
 /** Resolve a form feature: primitive net + operation replay + analysis. */
-function resolveFormNet(feature: Partial<CadFormFeature>): ResolvedForm {
+function resolveFormNet(
+  feature: Partial<CadFormFeature>,
+): Omit<ResolvedForm, 'body' | 'finish' | 'thickenMm' | 'subdivision' | 'symmetry' | 'validation'> {
   const warnings: string[] = [];
   const primitive = FORM_PRIMITIVES.includes(feature.primitive as CadFormPrimitive)
     ? (feature.primitive as CadFormPrimitive)
@@ -1065,6 +1098,8 @@ function resolveFormNet(feature: Partial<CadFormFeature>): ResolvedForm {
     warnings: [...warnings, ...opWarnings, ...analysis.warnings],
   };
 }
+
+// --- Body model (CadFormBody) ------------------------------------------------
 
 export function normalizeFormBody(input: unknown): { body: CadFormBody; warnings: string[] } {
   const warnings: string[] = [];
@@ -1304,12 +1339,12 @@ export interface FormEdge {
 }
 
 export function formEdges(body: CadFormBody): FormEdge[] {
-  const creaseKeys = new Set((body.creases ?? []).map(([a, b]) => edgeKey(a, b)));
+  const creaseKeys = new Set((body.creases ?? []).map(([a, b]) => bodyEdgeKey(a, b)));
   const map = new Map<string, FormEdge>();
   body.faces.forEach((face, faceIndex) => {
     face.forEach((a, i) => {
       const b = face[(i + 1) % face.length] as number;
-      const key = edgeKey(a, b);
+      const key = bodyEdgeKey(a, b);
       const edge = map.get(key) ?? {
         a: Math.min(a, b),
         b: Math.max(a, b),
@@ -1472,7 +1507,7 @@ function subdivideFormBody(body: CadFormBody, levels = 1): CadFormBody {
               ),
               1 / (2 + edge.faces.length),
             );
-      edgePointIndex.set(edgeKey(edge.a, edge.b), pushVertex(point));
+      edgePointIndex.set(bodyEdgeKey(edge.a, edge.b), pushVertex(point));
     }
     const vertexNeighbours = new Map<number, number[]>();
     const vertexFaces = new Map<number, number[]>();
@@ -1513,16 +1548,16 @@ function subdivideFormBody(body: CadFormBody, levels = 1): CadFormBody {
         const prev = face[(i - 1 + face.length) % face.length] as number;
         faces.push([
           vertexPointIds[corner] as number,
-          edgePointIndex.get(edgeKey(corner, next)) as number,
+          edgePointIndex.get(bodyEdgeKey(corner, next)) as number,
           facePointIds[faceIndex] as number,
-          edgePointIndex.get(edgeKey(prev, corner)) as number,
+          edgePointIndex.get(bodyEdgeKey(prev, corner)) as number,
         ]);
       });
     });
     const creases: Array<[number, number]> = [];
     for (const edge of edges) {
       if (!edge.crease) continue;
-      const mid = edgePointIndex.get(edgeKey(edge.a, edge.b)) as number;
+      const mid = edgePointIndex.get(bodyEdgeKey(edge.a, edge.b)) as number;
       creases.push([vertexPointIds[edge.a] as number, mid]);
       creases.push([mid, vertexPointIds[edge.b] as number]);
     }
@@ -1565,10 +1600,11 @@ export function fillFormHole(body: CadFormBody): { body: CadFormBody; warnings: 
   let current = boundary[0]?.a as number;
   for (let guard = 0; guard <= boundary.length; guard++) {
     const next = boundary.find(
-      (edge) => !used.has(edgeKey(edge.a, edge.b)) && (edge.a === current || edge.b === current),
+      (edge) =>
+        !used.has(bodyEdgeKey(edge.a, edge.b)) && (edge.a === current || edge.b === current),
     );
     if (!next) break;
-    used.add(edgeKey(next.a, next.b));
+    used.add(bodyEdgeKey(next.a, next.b));
     current = next.a === current ? next.b : next.a;
     if (current === loop[0]) break;
     loop.push(current);
@@ -1590,8 +1626,8 @@ export function setFormCrease(
 ): { body: CadFormBody; warnings: string[] } {
   const edge = formEdges(body)[edgeIndex];
   if (!edge) return { body: cloneBody(body), warnings: ['crease needs an edge'] };
-  const key = edgeKey(edge.a, edge.b);
-  const creases = (body.creases ?? []).filter(([a, b]) => edgeKey(a, b) !== key);
+  const key = bodyEdgeKey(edge.a, edge.b);
+  const creases = (body.creases ?? []).filter(([a, b]) => bodyEdgeKey(a, b) !== key);
   if (crease) creases.push([edge.a, edge.b]);
   return { body: { ...cloneBody(body), creases }, warnings: [] };
 }
@@ -1903,28 +1939,23 @@ export function formBrowser(features: Array<Record<string, unknown>>) {
     });
 }
 
-/**
- * Shared entry points for the two form models. A FormNet always
- * carries a creases array of "a-b" string keys; a CadFormBody
- * carries crease index pairs and/or symmetry/displayMode. An
- * explicit levels argument only exists on the body model.
- */
-function isFormNet(value: FormNet | CadFormBody): value is FormNet {
-  const body = value as CadFormBody;
-  if (body.symmetry !== undefined || body.displayMode !== undefined) return false;
-  const creases = (value as FormNet).creases;
-  return Array.isArray(creases) && creases.every((crease) => typeof crease === 'string');
+// --- Net/body dispatch -------------------------------------------------------
+// The net model (FormNet, creases as "a-b" strings) and the body model
+// (CadFormBody, creases as index pairs plus symmetry/displayMode) share
+// operation names; dispatch on the shape so both call sites keep working.
+
+function isFormBody(input: FormNet | CadFormBody): input is CadFormBody {
+  return (
+    'symmetry' in input ||
+    'displayMode' in input ||
+    (Array.isArray(input.creases) && input.creases.some((crease) => Array.isArray(crease)))
+  );
 }
 
 export function subdivideForm(net: FormNet): FormNet;
 export function subdivideForm(body: CadFormBody, levels?: number): CadFormBody;
-export function subdivideForm(
-  value: FormNet | CadFormBody,
-  levels?: number,
-): FormNet | CadFormBody {
-  return levels === undefined && isFormNet(value)
-    ? subdivideFormNet(value)
-    : subdivideFormBody(value as CadFormBody, levels);
+export function subdivideForm(input: FormNet | CadFormBody, levels = 1): FormNet | CadFormBody {
+  return isFormBody(input) ? subdivideFormBody(input, levels) : subdivideFormNet(input);
 }
 
 export function interpolateForm(net: FormNet, levels?: number): FormNet;
@@ -1933,21 +1964,98 @@ export function interpolateForm(
   levels?: number,
 ): ReturnType<typeof interpolateFormBody>;
 export function interpolateForm(
-  value: FormNet | CadFormBody,
+  input: FormNet | CadFormBody,
   levels?: number,
 ): FormNet | ReturnType<typeof interpolateFormBody> {
-  return isFormNet(value) ? interpolateFormNet(value, levels) : interpolateFormBody(value, levels);
+  return isFormBody(input)
+    ? interpolateFormBody(input, levels ?? 2)
+    : interpolateFormNet(input, levels ?? 1);
 }
 
-export function resolveForm(feature: Partial<CadFormFeature>): ResolvedForm;
-export function resolveForm(feature: Record<string, unknown>): ReturnType<typeof resolveFormBody>;
+const netFromBody = (body: CadFormBody): FormNet => ({
+  vertices: body.vertices,
+  faces: body.faces,
+  creases: (body.creases ?? []).map(([a, b]) => edgeKey(a, b)),
+});
+
+const bodyFromNet = (net: FormNet): CadFormBody => ({
+  vertices: net.vertices,
+  faces: net.faces,
+  creases: net.creases.map((key) => key.split('-').map(Number) as [number, number]),
+  symmetry: null,
+  displayMode: 'smoothBox',
+});
+
+/**
+ * Resolve a form feature in both models: primitive-net features
+ * (primitive/size/operations) resolve through the net engine,
+ * body features (body/finish) through the body engine, and the
+ * result carries both shapes so either consumer can read it.
+ */
 export function resolveForm(
-  feature: Partial<CadFormFeature> | Record<string, unknown>,
-): ResolvedForm | ReturnType<typeof resolveFormBody> {
-  const record = feature as Record<string, unknown>;
-  return 'body' in record || 'finish' in record || 'thickenMm' in record || 'subdivision' in record
-    ? resolveFormBody(record)
-    : resolveFormNet(feature as Partial<CadFormFeature>);
+  feature: Partial<CadFormFeature> & Record<string, unknown>,
+): ResolvedForm {
+  const hasBody =
+    typeof feature.body === 'object' && feature.body !== null && !Array.isArray(feature.body);
+  const hasNetInput =
+    feature.primitive !== undefined ||
+    feature.operations !== undefined ||
+    feature.size !== undefined ||
+    feature.segments !== undefined ||
+    feature.origin !== undefined ||
+    feature.selectionMode !== undefined;
+  if (hasBody && !hasNetInput) {
+    const resolved = resolveFormBody(feature);
+    const { body } = normalizeFormBody(feature.body);
+    const net = netFromBody(expandFormSymmetry(body));
+    const smooth = interpolateFormNet(net, 1);
+    return {
+      primitive: 'box',
+      displayMode: resolved.displayMode,
+      selectionMode: 'vertex',
+      net,
+      smooth: { vertexCount: smooth.vertices.length, faceCount: smooth.faces.length },
+      analysis: analyzeForm(net),
+      state: {
+        symmetry:
+          body.symmetry?.kind === 'mirror' ? { plane: body.symmetry.plane, offset: 0 } : null,
+        thicken: resolved.thickenMm ? { thickness: resolved.thickenMm, direction: 'both' } : null,
+        convert: resolved.finish,
+      },
+      warnings: resolved.warnings,
+      body,
+      finish: resolved.finish,
+      thickenMm: resolved.thickenMm,
+      subdivision: resolved.subdivision,
+      symmetry: resolved.symmetry,
+      validation: resolved.validation,
+    };
+  }
+  const netResolved = resolveFormNet(feature);
+  if (hasBody) {
+    const resolved = resolveFormBody(feature);
+    const { body } = normalizeFormBody(feature.body);
+    return {
+      ...netResolved,
+      warnings: [...netResolved.warnings, ...resolved.warnings],
+      body,
+      finish: resolved.finish,
+      thickenMm: resolved.thickenMm,
+      subdivision: resolved.subdivision,
+      symmetry: resolved.symmetry,
+      validation: resolved.validation,
+    };
+  }
+  const body = bodyFromNet(netResolved.net);
+  return {
+    ...netResolved,
+    body,
+    finish: netResolved.state.convert ?? 'solid',
+    thickenMm: netResolved.state.thicken?.thickness ?? 0,
+    subdivision: 1,
+    symmetry: null,
+    validation: validateForm(body),
+  };
 }
  * Form / T-spline sculpting engine (Fusion parity §6, slice 33;
  * contracts .agents/notes/plans/cad-form-sculpting.md and
