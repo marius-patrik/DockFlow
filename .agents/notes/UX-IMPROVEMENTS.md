@@ -351,9 +351,18 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P0** Optimistic UI with reconciliation for save/stage/pin/reorder/
   send; rollback with explanation on failure.
 - [ ] **P0** No layout shift: reserved space for async content, images,
-  badges, scrollbars — CLS measured on panel opens.
-- [ ] **P1** Prefetch on hover/intent (panel chunks, file contents, table
-  schema); idle prefetch never competes with input.
+  badges, scrollbars — CLS measured on panel opens. (CLS now measured
+  in verify's latency sequence, shell load through panel opens:
+  `PERF_BUDGET.cls` 0.1, input-caused shifts excluded, unobserved
+  fails; reserved-space audit per surface remains.)
+- [x] **P1** Prefetch on hover/intent (panel chunks, file contents, table
+  schema); idle prefetch never competes with input. (Panel chunks:
+  pinned-app hover/focus + sequential idle scheduler, one chunk per
+  idle period, heavy chunks deferred. File contents/folder listings/
+  table schema+first rows: dwell intent scheduler
+  `src/lib/perf/create-intent-prefetch.ts` — 80 ms dwell, leave
+  cancels, each key loads once, failure retries next dwell; unit
+  tests `intent-prefetch.test.ts`.)
 - [ ] **P1** Long lists virtualised with stable scroll anchoring;
   find-in-page/search highlights without jank.
 - [ ] **P1** Progress honesty: determinate where measurable, stage labels
