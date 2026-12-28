@@ -5,6 +5,8 @@ import { checkDatabase } from '../db';
 import type { HostInfo } from '../lib/host-types';
 import { acpEventsResponse } from './acp';
 import { activeRepoRoot } from './active-repo';
+import { getAuth } from './auth';
+import { auth, serverConfig } from './auth';
 import { getAuth, serverConfig } from './auth';
 import { type BrowserSocketData, browserWebSocketHandlers, handleBrowserRequest } from './browser';
 import { capRequestBody } from './cap-request-body';
@@ -27,6 +29,7 @@ import { buildTerminalEnv } from './terminal-env';
 import { appRouter } from './trpc';
 import { handleVideoRequest } from './video';
 
+const port = Number(process.env.API_PORT ?? 3001);
 // Fail fast at startup when DATABASE_URL is unconfigured; auth itself is
 // lazy so importing the router (CI smokes, no .env) never throws.
 getAuth();
@@ -180,7 +183,8 @@ const server = Bun.serve<SocketData>({
       const requestedHostId = Number(url.searchParams.get('hostId'));
       const host =
         kind === 'terminal' && Number.isInteger(requestedHostId) && requestedHostId > 0
-          ? ((await ownedHostById(session.user.id, requestedHostId)) ?? (await effectiveHost(session.user.id)))
+          ? ((await ownedHostById(session.user.id, requestedHostId)) ??
+            (await effectiveHost(session.user.id)))
           : await effectiveHost(session.user.id);
       const credential =
         host.kind === 'ssh' && typeof host.id === 'number'
