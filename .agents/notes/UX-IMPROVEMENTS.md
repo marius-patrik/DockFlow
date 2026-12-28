@@ -278,6 +278,11 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   nested surfaces remains, box stays open.)
 - [ ] **P2** Pixel-snapping audit at fractional device-pixel ratios
   (125%/150% scaling) — no blurry hairlines or 1 px seams.
+  (Mechanism landed TODO row 41: `src/lib/pixel-snap/` publishes
+  `--df-hairline` = one device pixel, re-snapped on display/zoom
+  change via resolution media query; `--border-width` consumes it.
+  Remaining: audit surfaces still hardcoding 1px borders/seams and
+  screenshot evidence at 125%/150%, box stays open.)
 
 ## 7. Colour, contrast & theming
 

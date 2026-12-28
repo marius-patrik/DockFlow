@@ -1165,7 +1165,10 @@ svg.lucide.size-4,
   --menu-padding: calc(var(--density-pad-x) * 0.4);
   --menu-item-radius: max(0px, calc(var(--menu-radius) - var(--menu-padding)));
   --transient-border-style: solid;
-  --border-width: 1px;
+  /* One device pixel (installPixelSnapVars keeps --df-hairline on the
+     physical grid at 125%/150% scaling); explicit theme values win. */
+  --df-hairline: 1px;
+  --border-width: var(--df-hairline);
   --ring-width: 3px;
   --spacing: 0.25rem;
   --font-sans: Inter, ui-sans-system, system-ui, -apple-system, "Segoe UI", sans-serif;
