@@ -1,11 +1,15 @@
 /**
- * Visual regression (docs/plans/autonomy.md phase 2 item 8): scoped to
- * shell/design-system surfaces. Captures the signed-out shell at a fixed
- * viewport with chrome-headless-shell and pixel-diffs it against the
- * reviewed baseline in tests/visual/. Baselines change only through an
+ * Visual regression (docs/plans/autonomy.md phase 2 item 8;
+ * STYLING-ENGINE §Y headless screenshot diff per profile): scoped to
+ * shell/design-system surfaces. Captures the signed-out shell plus the
+ * shell under every built-in profile (profileState seeded into the
+ * anonymous settings mirror before load) at a fixed viewport with
+ * chrome-headless-shell and pixel-diffs each against its reviewed
+ * baseline in tests/visual/. Baselines change only through an
  * explicit reviewed update — never auto-accepted:
  *
  *   bun scripts/visual-regression.ts              compare (exit 1 on drift)
+ *   bun scripts/visual-regression.ts --surface shell-macos
  *   bun scripts/visual-regression.ts --update --reviewed
  *
  * No new dependency: PNG decode/encode is implemented here for the
@@ -281,7 +285,64 @@ export function dominantColourRatio(image: PngImage): number {
   return total ? best / total : 1;
 }
 
-export const VISUAL_SURFACES = [
+/**
+ * Built-in profile ids, pinned to `.data/resourcepacks/<id>/profiles/
+ * profile.yaml` by tests/unit/visual-regression.test.ts (scripts cannot
+ * import the yaml-backed theme-stack registry under bun).
+ */
+export const VISUAL_PROFILE_IDS = [
+  'dockflow',
+  'vscode',
+  'macos',
+  'windows',
+  'windows-xp',
+  'claude',
+  'chatgpt',
+  'zed',
+] as const;
+
+/** Theme layer kinds in manifest stack order (THEME_LAYER_KINDS). */
+export const VISUAL_LAYER_KINDS = [
+  'layout',
+  'color',
+  'ui-icons',
+  'file-icons',
+  'context-menu',
+  'keybindings',
+  'video',
+] as const;
+
+/**
+ * Anonymous settings mirror seeding one built-in profile as the active
+ * stack, so the shell renders that profile signed-out. Written to both
+ * the account-scoped anonymous key and the legacy unkeyed copy the
+ * loader still reads signed-out.
+ */
+export function profileSeedSettings(profileId: string): string {
+  return JSON.stringify({
+    values: {
+      'appearance.profileState': {
+        activeProfileId: profileId,
+        stack: VISUAL_LAYER_KINDS.map((kind) => ({ profileId, kind, enabled: true })),
+        userProfiles: [],
+        base: {},
+        settingsByProfile: {},
+      },
+    },
+    updatedAt: null,
+  });
+}
+
+export interface VisualSurface {
+  id: string;
+  urlPath: string;
+  width: number;
+  height: number;
+  baseline: string;
+  profileId?: string;
+}
+
+export const VISUAL_SURFACES: VisualSurface[] = [
   {
     id: 'shell-signed-out',
     urlPath: '/',
@@ -289,41 +350,61 @@ export const VISUAL_SURFACES = [
     height: 1000,
     baseline: 'tests/visual/shell-signed-out.png',
   },
-] as const;
+  ...VISUAL_PROFILE_IDS.map((profileId) => ({
+    id: `shell-${profileId}`,
+    urlPath: '/',
+    width: 1600,
+    height: 1000,
+    baseline: `tests/visual/shell-${profileId}.png`,
+    profileId,
+  })),
+];
 
-async function capture(surface: (typeof VISUAL_SURFACES)[number], out: string): Promise<void> {
-  const { globSync } = await import('node:fs');
-  const chrome = globSync(
-    'chrome-headless-shell/*/chrome-headless-shell-linux64/chrome-headless-shell',
-    { cwd: path.join(process.env.HOME ?? '', 'workspace/tools/pwtest') },
-  )[0];
-  if (!chrome) throw new Error('chrome-headless-shell not found in ~/workspace/tools/pwtest');
+async function capture(surface: VisualSurface, out: string): Promise<void> {
+  const { pwtestDir, resolveChromeBin } = await import('./chrome-bin');
+  const { pathToFileURL } = await import('node:url');
+  const chrome = resolveChromeBin();
+  const playwrightEntry = path.join(pwtestDir(), 'node_modules/playwright-core/index.mjs');
+  if (!chrome || !existsSync(playwrightEntry))
+    throw new Error(`playwright-core/chrome not found under ${pwtestDir()}`);
+  // biome-ignore lint/suspicious/noExplicitAny: external tool, no repo types
+  const { chromium } = (await import(pathToFileURL(playwrightEntry).href)) as any;
   const base = process.env.DOCKFLOW_URL ?? 'http://127.0.0.1:5173';
-  const proc = Bun.spawn(
-    [
-      path.join(process.env.HOME ?? '', 'workspace/tools/pwtest', chrome),
-      '--headless',
-      '--no-sandbox',
-      '--disable-gpu',
-      '--hide-scrollbars',
-      '--force-prefers-reduced-motion',
-      `--window-size=${surface.width},${surface.height}`,
-      '--virtual-time-budget=15000',
-      `--screenshot=${out}`,
-      new URL(surface.urlPath, base).toString(),
-    ],
-    { stdout: 'pipe', stderr: 'pipe' },
-  );
-  const code = await Promise.race([
-    proc.exited,
-    Bun.sleep(90_000).then(() => {
-      proc.kill();
-      return -1;
-    }),
-  ]);
-  if (code === -1) throw new Error('screenshot timed out after 90s (dev server busy?)');
-  if (code !== 0 || !existsSync(out))
-    throw new Error(`screenshot failed (exit ${code}): ${await new Response(proc.stderr).text()}`);
+  const browser = await chromium.launch({ executablePath: chrome, args: ['--no-sandbox'] });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: surface.width, height: surface.height },
+      reducedMotion: 'reduce',
+    });
+    page.setDefaultTimeout(60_000);
+    const seed = surface.profileId ? profileSeedSettings(surface.profileId) : null;
+    await page.addInitScript((value: string | null) => {
+      // The shell is the surface under test, not the server picker.
+      localStorage.setItem('dockflow.remote-servers.startup-dismissed.v1', '1');
+      if (value) {
+        localStorage.setItem('dockflow-settings:anonymous', value);
+        localStorage.setItem('dockflow-settings', value);
+      }
+    }, seed);
+    await page.goto(new URL(surface.urlPath, base).toString(), {
+      waitUntil: 'domcontentloaded',
+      timeout: 180_000,
+    });
+    const dismiss = page.locator('button', { hasText: 'Continue without a server' }).first();
+    if ((await dismiss.count().catch(() => 0)) > 0)
+      await dismiss.evaluate((el: HTMLElement) => el.click()).catch(() => undefined);
+    await page
+      .locator('[data-shell-region]')
+      .first()
+      .waitFor({ state: 'attached', timeout: 60_000 });
+    // Lazy built-in profile layers re-resolve after load; settle before capture.
+    await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => undefined);
+    await page.waitForTimeout(2000);
+    await page.screenshot({ path: out });
+  } finally {
+    await browser.close();
+  }
+  if (!existsSync(out)) throw new Error(`screenshot failed: ${out} not written`);
 }
 
 if (import.meta.main) {
@@ -335,8 +416,19 @@ if (import.meta.main) {
     );
     process.exit(2);
   }
+  const surfaceArg = process.argv.indexOf('--surface');
+  const only = surfaceArg >= 0 ? process.argv[surfaceArg + 1] : undefined;
+  const surfaces = only
+    ? VISUAL_SURFACES.filter((surface) => surface.id === only)
+    : VISUAL_SURFACES;
+  if (surfaces.length === 0) {
+    console.error(
+      `visual-regression: unknown surface ${only}; known: ${VISUAL_SURFACES.map((s) => s.id).join(', ')}`,
+    );
+    process.exit(2);
+  }
   let failures = 0;
-  for (const surface of VISUAL_SURFACES) {
+  for (const surface of surfaces) {
     const currentPath = path.join('tests/visual', `${surface.id}.current.png`);
     mkdirSync(path.dirname(currentPath), { recursive: true });
     await capture(surface, currentPath);

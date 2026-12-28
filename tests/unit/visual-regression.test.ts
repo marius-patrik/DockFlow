@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import {
   decodePng,
   diffImage,
@@ -7,6 +9,10 @@ import {
   encodePng,
   evaluateVisual,
   type PngImage,
+  profileSeedSettings,
+  VISUAL_LAYER_KINDS,
+  VISUAL_PROFILE_IDS,
+  VISUAL_SURFACES,
 } from '../../scripts/visual-regression';
 
 function image(width: number, height: number, fill: [number, number, number, number]): PngImage {
@@ -76,5 +82,43 @@ describe('visual regression diff', () => {
     b.data.set([255, 255, 255, 255], 0);
     const out = diffImage(a, b);
     expect([...out.data.subarray(0, 4)]).toEqual([255, 0, 0, 255]);
+  });
+});
+
+describe('visual regression per-profile surfaces', () => {
+  test('profile ids and layer kinds match the resourcepack manifests', () => {
+    const packsDir = path.join(import.meta.dir, '../../.data/resourcepacks');
+    const packIds = readdirSync(packsDir, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort();
+    expect([...VISUAL_PROFILE_IDS].sort()).toEqual(packIds);
+    for (const id of VISUAL_PROFILE_IDS) {
+      const manifest = readFileSync(path.join(packsDir, id, 'profiles/profile.yaml'), 'utf8');
+      expect(manifest).toContain(`id: ${id}`);
+      for (const kind of VISUAL_LAYER_KINDS) expect(manifest).toContain(`- ${kind}`);
+    }
+  });
+
+  test('every profile has one surface with its own baseline', () => {
+    const profileSurfaces = VISUAL_SURFACES.filter((surface) => surface.profileId);
+    expect(profileSurfaces.map((surface) => surface.profileId).sort()).toEqual(
+      [...VISUAL_PROFILE_IDS].sort(),
+    );
+    const baselines = VISUAL_SURFACES.map((surface) => surface.baseline);
+    expect(new Set(baselines).size).toBe(baselines.length);
+    for (const surface of profileSurfaces)
+      expect(surface.baseline).toBe(`tests/visual/shell-${surface.profileId}.png`);
+  });
+
+  test('seed activates the profile with every layer enabled', () => {
+    const seed = JSON.parse(profileSeedSettings('macos')) as {
+      values: Record<string, { activeProfileId: string; stack: unknown[] }>;
+    };
+    const state = seed.values['appearance.profileState'];
+    expect(state?.activeProfileId).toBe('macos');
+    expect(state?.stack).toEqual(
+      VISUAL_LAYER_KINDS.map((kind) => ({ profileId: 'macos', kind, enabled: true })),
+    );
   });
 });
