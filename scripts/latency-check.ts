@@ -10,8 +10,9 @@
  * section. Dev server + shared VM inflate timings, so the gate fails
  * only past 4x budget (regression), while every run reports the real
  * numbers. A missing measurement target is a failure, never a fast
- * sample: targets are the default pinned panels by their current
- * user-visible titles (Explorer, Appearance).
+ * sample: targets are default pinned panels by panel id
+ * (`data-ctx-panel-id`, present in every pinned placement; the
+ * sidebar rows carry no aria-label, only visible title text).
  */
 import { existsSync } from 'node:fs';
 import path from 'node:path';
@@ -120,33 +121,33 @@ try {
 
   // Measure click → second animation frame (paint) in-page. A missing
   // target yields NaN, which the verdict fails — never a no-op paint.
-  const measureClick = (label: string) =>
+  const measureClick = (panelId: string) =>
     page
-      .evaluate(async (ariaLabel: string) => {
-        const target = document.querySelector<HTMLButtonElement>(
-          `button[aria-label="${ariaLabel}"]`,
+      .evaluate(async (id: string) => {
+        const target = document.querySelector<HTMLElement>(
+          `[data-ctx-type="pinned-app"][data-ctx-panel-id="${id}"]`,
         );
         if (!target) return Number.NaN;
         const start = performance.now();
         target.click();
         await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         return performance.now() - start;
-      }, label)
+      }, panelId)
       .catch(() => Number.NaN);
 
   // Panel open: pinned Explorer button (first open may compile in dev).
   const panelSamples: number[] = [];
   for (let i = 0; i < 3; i++) {
-    panelSamples.push(await measureClick('Explorer'));
+    panelSamples.push(await measureClick('files'));
     await page.waitForTimeout(600);
   }
   report('panel open', panelSamples, PERF_BUDGET.latencyMs.panelOpen);
 
   // Tab switch: Explorer <-> Appearance, both default-pinned.
-  await measureClick('Appearance');
+  await measureClick('appearance');
   await page.waitForTimeout(800);
   const tabSamples: number[] = [];
-  for (const label of ['Explorer', 'Appearance', 'Explorer', 'Appearance', 'Explorer']) {
+  for (const label of ['files', 'appearance', 'files', 'appearance', 'files']) {
     tabSamples.push(await measureClick(label));
     await page.waitForTimeout(300);
   }
