@@ -1153,7 +1153,7 @@ export function PinnedActivityBar() {
           iconSize={compact ? 18 : 24}
           horizontal={false}
           menuSide={side === 'left' ? 'right' : 'left'}
-        className={`flex shrink-0 items-center justify-center [&_button]:size-(--activitybar-button-size) ${compact ? '[&_button]:size-[calc(var(--activitybar-button-size)*0.75)] [&_svg]:size-[calc(var(--activitybar-icon-size)*0.75)]' : '[&_svg]:size-(--activitybar-icon-size)'}`}
+        className={`flex shrink-0 items-center justify-center [&_button]:size-(--activitybar-button-size) ${compact ? '[&_button]:size-[calc(var(--activitybar-button-size)*0.75)] [&_svg]:size-[var(--icon-size)]' : '[&_svg]:size-(--icon-size-lg)'}`}
         tooltipSide={side === 'left' ? 'right' : 'left'}
         <SettingsIcon size={compact ? 18 : 24} />
   const [viewport, setViewport] = useState(() => ({
