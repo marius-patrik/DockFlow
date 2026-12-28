@@ -674,6 +674,7 @@ export default {
   formErrorSummary: 'Please fix the following:',
   formRequired: 'required',
   formFieldRequired: 'Enter a value.',
+  kicadSheetSelectSymbolsFirst: 'Select symbols in the schematic first.',
   formPortRange: 'Enter a port between 1 and 65535.',
   formPrBaseSame: 'Choose a base branch different from the head branch.',
   settingsNumberInvalid: 'Enter a number — the previous value was kept.',

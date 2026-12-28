@@ -673,6 +673,7 @@ export default {
   formErrorSummary: 'Opravte prosím nasledujúce:',
   formRequired: 'povinné',
   formFieldRequired: 'Zadajte hodnotu.',
+  kicadSheetSelectSymbolsFirst: 'Najprv vyberte symboly v schéme.',
   formPortRange: 'Zadajte port medzi 1 a 65535.',
   formPrBaseSame: 'Vyberte cieľovú vetvu odlišnú od zdrojovej vetvy.',
   settingsNumberInvalid: 'Zadajte číslo — predchádzajúca hodnota zostala zachovaná.',
