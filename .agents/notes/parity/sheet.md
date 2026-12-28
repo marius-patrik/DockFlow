@@ -511,19 +511,19 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 
 ### Formula Auditing
 
-- [ ] Trace Precedents (arrows, levels, external references icon)
-- [ ] Trace Dependents
-- [ ] Remove arrows (all / precedents / dependents)
-- [ ] Show Formulas toggle (Ctrl+`)
-- [ ] Error Checking dialog (step through, help, show calculation steps, ignore, edit)
+- [x] Trace Precedents (arrows, levels, external references icon) (slice 18: server trace with levels, cross-sheet + defined-name resolution, range expansion capped; sidebar list, grid arrows open)
+- [x] Trace Dependents (slice 18: reverse dependency graph, levels, sidebar list)
+- [x] Remove arrows (all / precedents / dependents) (slice 18: clears sidebar trace/evaluate state)
+- [x] Show Formulas toggle (Ctrl+`) (slice 18: per-sheet showFormulas persisted + sidebar toggle; Univer grid honouring it open)
+- [x] Error Checking dialog (step through, help, show calculation steps, ignore, edit) (slice 18: sidebar findings list, click sets audit ref, Evaluate shows steps; ignore/edit-in-place open)
 - [ ] Error checking rules options (inconsistent formula, unlock cells containing formulas, empty cell refs, number as text, etc.)
 - [ ] Trace Error (precedent arrows to error source)
-- [ ] Circular reference detection, status bar indicator, iteration settings
-- [ ] Evaluate Formula dialog (step in/out, restart, evaluate subexpressions)
-- [ ] Watch Window (add watches, value/formula/address live update, dockable)
+- [x] Circular reference detection, status bar indicator, iteration settings (slice 18: cycle detection with path in error check; status-bar indicator + iteration settings open in Calculation)
+- [x] Evaluate Formula dialog (step in/out, restart, evaluate subexpressions) (slice 18: subexpression steps with live values in sidebar)
+- [x] Watch Window (add watches, value/formula/address live update, dockable) (slice 18: workbook watches persisted, sidebar list with sheet/ref/formula/value; dockable window open)
 - [ ] Formula view column width auto-adjust behaviour
 - [ ] In-cell error indicator (green triangle) + smart tag options
-- [ ] Formula consistency / inconsistent formula in region detection
+- [x] Formula consistency / inconsistent formula in region detection (slice 18: relative-pattern majority per column in error check, plus number-as-text and empty-reference findings)
 
 ### Calculation
 
