@@ -26,14 +26,18 @@ export interface NestedExplorerEntry<T extends NestableEntry> {
   children: T[];
 }
 
-/** VS Code's shipped `explorer.fileNesting.patterns`, flattened. */
+/** VS Code's shipped `explorer.fileNesting.patterns`, flattened; the
+ * schema/defaults value (superset of the colon and equals spellings'
+ * pattern sets, both of which the parsers accept). */
 export const DEFAULT_FILE_NESTING_PATTERNS =
-  '*.ts: ${capture}.js, ${capture}.d.ts; ' +
-  '*.js: ${capture}.js.map, ${capture}.min.js, ${capture}.d.ts; ' +
-  '*.jsx: ${capture}.js; *.tsx: ${capture}.ts; ' +
-  'tsconfig.json: tsconfig.*.json; ' +
-  'package.json: package-lock.json, yarn.lock, pnpm-lock.yaml, bun.lockb; ' +
-  '.env: .env.*; *.md: ${capture}.html';
+  '*.ts = ${capture}.js, ${capture}.d.ts, ${capture}.js.map; ' +
+  '*.js = ${capture}.js.map, ${capture}.min.js, ${capture}.d.ts; ' +
+  '*.jsx = ${capture}.js; *.tsx = ${capture}.ts; ' +
+  'tsconfig.json = tsconfig.*.json; ' +
+  'package.json = package-lock.json, yarn.lock, pnpm-lock.yaml, bun.lockb; ' +
+  '*.css = ${capture}.css.map; *.scss = ${capture}.css; ' +
+  '*.sass = ${capture}.css; *.less = ${capture}.css; ' +
+  '.env = .env.*; *.md = ${capture}.html';
 
 function cleanPatterns(raw: Iterable<readonly [unknown, unknown]>): FileNestingPattern[] {
   const patterns: FileNestingPattern[] = [];
