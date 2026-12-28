@@ -354,10 +354,6 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   2026-12-28); every `--*` a profile sets is registered + has a CSS
   default (theme-drift gate), incl. stock `--min-target-size: 24px`.
 
-## Maintenance log
-
-Moved to `.agents/notes/CHANGELOG-AGENTS.md`; append there, not here.
-
 ## Database design (binding, research 2026-12-27; contract `.agents/notes/plans/database-design.md`)
 Target contracts (workspaces as tenant boundary, `nodes` identity +
 subtypes, RLS, JSONB versioning, generated migrations, outbox/jobs/
