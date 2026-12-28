@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import type * as React from 'react';
 import { Button } from '@/components/ui/button';
+import { type ErrorCopyParts, errorCopy } from '@/lib/microcopy/error-copy';
 import { notificationAllowed } from '@/lib/notification-preferences/notification-gate';
 import { recordNotification } from '@/lib/notifications';
 import { announceOsNotification } from '@/lib/os-notifications/os-notification-gate';
@@ -73,9 +74,11 @@ function recordToast(
 const toast: typeof toastManager & {
   success: (title: string) => string;
   error: (title: string) => string;
+  errorCopy: (parts: ErrorCopyParts) => string;
 } = {
   success: (title) => toast.add({ type: 'success', title }),
   error: (title) => toast.add({ type: 'error', title }),
+  errorCopy: (parts) => toast.add({ type: 'error', ...errorCopy(parts) }),
   ' subscribe': (listener) => toastManager[' subscribe'](listener),
   add: (options) => {
     if (!notificationAllowed(options.type)) {
