@@ -789,6 +789,9 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 ### Code editor
 - [ ] **P0** Find/replace, go-to-line/symbol, breadcrumbs, minimap
   toggle, word-wrap toggle — all in palette + toolbar + shortcuts.
+  (Minimap/word-wrap toggles are palette commands flipping the real
+  `editor.minimap`/`editor.wordWrap` settings, bindable by command id;
+  toolbar buttons remain.)
 - [ ] **P0** Unsaved/dirty/conflict states unmistakable; external-change
   banner with reload/compare.
 - [ ] **P1** Problems panel, formatting on save option, editor settings
