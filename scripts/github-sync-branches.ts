@@ -34,7 +34,7 @@ const dryRun = args.has('--dry-run');
 const pruneMerged = args.has('--prune-merged');
 const strict = args.has('--strict');
 const sshConfig = path.join(homedir(), '.ssh/config');
-const macHost = process.env.DOCKFLOW_PUSH_HOST ?? 'patrik-mac';
+const macHost = process.env.DOCKFLOW_PUSH_HOST ?? 'dockflow-host';
 const remoteUrl = 'https://github.com/marius-patrik/DockFlow.git';
 const PROTECTED = new Set(['main', 'dev']);
 const isExternal = (b: string) => b.startsWith('df-');

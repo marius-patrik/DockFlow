@@ -604,8 +604,8 @@ export default {
     working: 'Pracuji…',
   },
   none: 'žádný',
-  percy: 'Percy',
-  percyUnavailable: 'Percy není pro tento účet dostupný.',
+  percy: 'Assistant',
+  percyUnavailable: 'Asistent není pro tento účet dostupný.',
   workbenchCommands: {
     runTask: 'Spustit úlohu: {{label}}',
     symbol: 'Symbol: {{name}}',

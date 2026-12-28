@@ -94,7 +94,7 @@ export const SETTING_SYNONYMS: Record<string, string> = {
   'browser.restoreSession': 'restore tabs reopen session obnovenie obnoveni',
   'browser.keychainAutofill': 'passwords autofill login hesla vyplnanie vyplnovani',
   'browser.defaultZoom': 'zoom page scale priblizenie priblizeni',
-  'chat.defaultModel': 'ai model llm gpt claude gateway litellm acp percy',
+  'chat.defaultModel': 'ai model llm gpt claude gateway litellm acp assistant',
   'chat.systemPrompt': 'system prompt instructions pokyny',
   'document.autosave': 'auto save automatically ukladanie ukladani',
   'document.pdfDefaultZoom': 'pdf zoom scale priblizenie priblizeni',
