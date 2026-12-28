@@ -27,6 +27,14 @@
           ]
         },
         {
+          "key": "general.timeZone",
+          "label": "Time zone",
+          "description": "IANA time zone for dates and times (for example Europe/Prague). Blank uses this device's time zone.",
+          "type": "text",
+          "default": "",
+          "placeholder": "Europe/Prague"
+        },
+        {
           "key": "general.autosave",
           "label": "Autosave settings",
           "description": "Save changes automatically instead of waiting for the Save button.",
@@ -2656,7 +2664,7 @@
         {
           "key": "appearance.uiIconPack",
           "label": "UI icon pack",
-          "description": "Icon pack for panel/UI icons. Animated = lucide-animated, Static = lucide-react.",
+          "description": "Icon pack for panel/UI icons. Animated = lucide-animated, Static = lucide-react, Codicons = VS Code Codicons.",
           "type": "select",
           "default": "animated",
           "options": [
@@ -2667,13 +2675,17 @@
             {
               "label": "Lucide static",
               "value": "static"
+            },
+            {
+              "label": "Codicons (VS Code)",
+              "value": "codicons"
             }
           ]
         },
         {
           "key": "appearance.fileIconPack",
           "label": "File icon pack",
-          "description": "Icon pack for file tree icons. Brand = Simple Icons logos, Generic = lucide file glyphs.",
+          "description": "Icon pack for file tree icons. Brand = Simple Icons logos, Generic = lucide file glyphs, Seti = VS Code Seti file icons.",
           "type": "select",
           "default": "brand",
           "options": [
@@ -2684,6 +2696,10 @@
             {
               "label": "Generic (lucide)",
               "value": "generic"
+            },
+            {
+              "label": "Seti (VS Code)",
+              "value": "seti"
             }
           ]
         },
@@ -4300,7 +4316,7 @@
     {
       "id": "chat",
       "title": "Chat",
-      "description": "AI chat, ACP agents and Percy. Model requests go through the server-side LiteLLM gateway; provider keys live in the server .env, never in the browser.",
+      "description": "AI chat, ACP agents and the assistant. Model requests go through the server-side LiteLLM gateway; provider keys live in the server .env, never in the browser.",
       "fields": [
         {
           "key": "chat.defaultModel",
@@ -4338,7 +4354,7 @@
         {
           "key": "chat.sendKey",
           "label": "Send key",
-          "description": "Enter sends and Shift+Enter adds a line, or Enter adds a line and only Cmd/Ctrl+Enter sends — safer for long prompts. Applies to Chat, agent and Percy composers; the send button always sends.",
+          "description": "Enter sends and Shift+Enter adds a line, or Enter adds a line and only Cmd/Ctrl+Enter sends — safer for long prompts. Applies to Chat, agent and assistant composers; the send button always sends.",
           "type": "select",
           "default": "enter",
           "options": [

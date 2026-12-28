@@ -1,0 +1,29 @@
+import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+
+/**
+ * Row 193 (Patrik 2026-12-28): chat editor/tab renamed to Agent.
+ * User-visible labels say Agent; persisted ids (`chat` panel id,
+ * conversation kind, theme var ids) stay stable so layouts, saved
+ * state and profiles keep working.
+ */
+const read = (path: string) => readFileSync(path, 'utf8');
+
+describe('agent panel rename', () => {
+  test('i18n panel title is Agent in every locale', () => {
+    for (const lang of ['en', 'cs', 'sk']) {
+      expect(read(`src/i18n/${lang}/part-08.ts`)).toContain("chat: 'Agent',");
+    }
+  });
+
+  test('MCP panel catalogue titles it Agent, id unchanged', () => {
+    expect(read('src/server/mcp/panel-catalogue.ts')).toContain("{ id: 'chat', title: 'Agent' }");
+  });
+
+  test('panel registry keeps persisted id and title key', () => {
+    const registry = read('src/lib/layout/panel-registry.ts');
+    expect(registry).toContain("id: 'chat',");
+    expect(registry).toContain("titleKey: 'chat',");
+    expect(registry).toContain("'Loading agent…'");
+  });
+});
