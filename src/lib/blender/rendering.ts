@@ -1654,7 +1654,7 @@ export function applyRenderOperator(
   options: RenderOperatorOptions = {},
 ): RenderOperatorResult {
   const settings = normalizeRender(document);
-  let message = operator;
+  let message: string = operator;
   let svg: string | null = null;
   let stamp: string | null = null;
   const layer = () =>
