@@ -8,15 +8,19 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { SheetAuditSection } from '@/components/sheet/sheet-audit-section';
+import { SheetCalculationSection } from '@/components/sheet/sheet-calculation-section';
+import { SheetChartsSection } from '@/components/sheet/sheet-charts-section';
 import { SheetClipboardSection } from '@/components/sheet/sheet-clipboard-section';
 import { SheetDataSection } from '@/components/sheet/sheet-data-section';
 import { SheetFileSection } from '@/components/sheet/sheet-file-section';
 import { SheetFindSection } from '@/components/sheet/sheet-find-section';
+import { SheetForecastSection } from '@/components/sheet/sheet-forecast-section';
 import { SheetFormatSection } from '@/components/sheet/sheet-format-section';
 import { SheetFunctionsSection } from '@/components/sheet/sheet-functions-section';
 import { SheetLinksSection } from '@/components/sheet/sheet-links-section';
 import { SheetOutlineSection } from '@/components/sheet/sheet-outline-section';
 import { SheetPageSetupSection } from '@/components/sheet/sheet-page-setup-section';
+import { type ReviewAction, SheetReviewSection } from '@/components/sheet/sheet-review-section';
 import { SheetRulesSection } from '@/components/sheet/sheet-rules-section';
 import {
   type SheetStructureOp,
@@ -25,6 +29,8 @@ import {
 import { SheetStylesSection } from '@/components/sheet/sheet-styles-section';
 import { SheetTablesSection } from '@/components/sheet/sheet-tables-section';
 import { SheetThemesSection } from '@/components/sheet/sheet-themes-section';
+import { SheetViewSection, type ViewAction } from '@/components/sheet/sheet-view-section';
+import { SheetWhatIfSection } from '@/components/sheet/sheet-what-if-section';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import type { HyperlinkAction } from '@/lib/sheet-links';
@@ -99,6 +105,7 @@ export function SheetPanel() {
   const hyperlinksRef = useRef<Record<string, SheetWorkbook['sheets'][string]['hyperlinks']>>({});
   const pageSetupRef = useRef<Record<string, SheetWorkbook['sheets'][string]['pageSetup']>>({});
   const showFormulasRef = useRef<Record<string, boolean>>({});
+  const chartsRef = useRef<Record<string, SheetWorkbook['sheets'][string]['charts']>>({});
   const rememberExtras = useCallback((workbook: SheetWorkbook) => {
     extrasRef.current = {
       properties: workbook.properties,
@@ -113,6 +120,15 @@ export function SheetPanel() {
       theme: workbook.theme,
       customThemes: workbook.customThemes,
       watches: workbook.watches,
+      calculation: workbook.calculation,
+      scenarios: workbook.scenarios,
+      comments: workbook.comments,
+      notes: workbook.notes,
+      review: workbook.review,
+      view: workbook.view,
+      customViews: workbook.customViews,
+      sheetViews: workbook.sheetViews,
+      windows: workbook.windows,
     };
     tablesRef.current = Object.fromEntries(
       Object.values(workbook.sheets).map((sheet) => [sheet.id, sheet.tables ?? []]),
@@ -129,6 +145,9 @@ export function SheetPanel() {
     showFormulasRef.current = Object.fromEntries(
       Object.values(workbook.sheets).map((sheet) => [sheet.id, sheet.showFormulas ?? false]),
     );
+    chartsRef.current = Object.fromEntries(
+      Object.values(workbook.sheets).map((sheet) => [sheet.id, sheet.charts ?? []]),
+    );
   }, []);
   const withTables = useCallback((workbook: SheetWorkbook): SheetWorkbook => {
     for (const sheet of Object.values(workbook.sheets)) {
@@ -137,6 +156,7 @@ export function SheetPanel() {
       sheet.hyperlinks = hyperlinksRef.current[sheet.id] ?? sheet.hyperlinks ?? [];
       sheet.pageSetup = pageSetupRef.current[sheet.id] ?? sheet.pageSetup;
       sheet.showFormulas = showFormulasRef.current[sheet.id] ?? sheet.showFormulas ?? false;
+      sheet.charts = chartsRef.current[sheet.id] ?? sheet.charts ?? [];
     }
     return workbook;
   }, []);
@@ -237,6 +257,71 @@ export function SheetPanel() {
   const cellStyleFromSelectionMut = useMutation(
     trpc.sheet.cellStyleFromSelection.mutationOptions(),
   );
+  const setCalculationSettingsMut = useMutation(
+    trpc.sheet.setCalculationSettings.mutationOptions(),
+  );
+  const calculationStatusMut = useMutation(trpc.sheet.calculationStatus.mutationOptions());
+  const calculateNowMut = useMutation(trpc.sheet.calculateNow.mutationOptions());
+  const calculateSheetMut = useMutation(trpc.sheet.calculateSheet.mutationOptions());
+  const calculateFullMut = useMutation(trpc.sheet.calculateFull.mutationOptions());
+  const createChartMut = useMutation(trpc.sheet.createChart.mutationOptions());
+  const recommendedChartsMut = useMutation(trpc.sheet.recommendedCharts.mutationOptions());
+  const updateChartMut = useMutation(trpc.sheet.updateChart.mutationOptions());
+  const deleteChartMut = useMutation(trpc.sheet.deleteChart.mutationOptions());
+  const switchChartRowColumnMut = useMutation(trpc.sheet.switchChartRowColumn.mutationOptions());
+  const addChartSeriesMut = useMutation(trpc.sheet.addChartSeries.mutationOptions());
+  const removeChartSeriesMut = useMutation(trpc.sheet.removeChartSeries.mutationOptions());
+  const chartDataMut = useMutation(trpc.sheet.chartData.mutationOptions());
+  const goalSeekMut = useMutation(trpc.sheet.goalSeek.mutationOptions());
+  const dataTableMut = useMutation(trpc.sheet.dataTable.mutationOptions());
+  const upsertScenarioMut = useMutation(trpc.sheet.upsertScenario.mutationOptions());
+  const showScenarioMut = useMutation(trpc.sheet.showScenario.mutationOptions());
+  const deleteScenarioMut = useMutation(trpc.sheet.deleteScenario.mutationOptions());
+  const scenarioSummaryMut = useMutation(trpc.sheet.scenarioSummary.mutationOptions());
+  const consolidateMut = useMutation(trpc.sheet.consolidate.mutationOptions());
+  const flashFillMut = useMutation(trpc.sheet.flashFill.mutationOptions());
+  const forecastPreviewMut = useMutation(trpc.sheet.forecastPreview.mutationOptions());
+  const createForecastSheetMut = useMutation(trpc.sheet.createForecastSheet.mutationOptions());
+  const reviewMutations: Record<ReviewAction, { mutateAsync: (input: never) => Promise<never> }> = {
+    addComment: useMutation(trpc.sheet.addComment.mutationOptions()),
+    replyComment: useMutation(trpc.sheet.replyComment.mutationOptions()),
+    deleteComment: useMutation(trpc.sheet.deleteComment.mutationOptions()),
+    setCommentResolved: useMutation(trpc.sheet.setCommentResolved.mutationOptions()),
+    addNote: useMutation(trpc.sheet.addNote.mutationOptions()),
+    editNote: useMutation(trpc.sheet.editNote.mutationOptions()),
+    deleteNote: useMutation(trpc.sheet.deleteNote.mutationOptions()),
+    convertNotes: useMutation(trpc.sheet.convertNotesToComments.mutationOptions()),
+    commentNavigation: useMutation(trpc.sheet.commentNavigation.mutationOptions()),
+    workbookStatistics: useMutation(trpc.sheet.workbookStatistics.mutationOptions()),
+    reviewAccessibility: useMutation(trpc.sheet.reviewAccessibility.mutationOptions()),
+    setReviewSettings: useMutation(trpc.sheet.setReviewSettings.mutationOptions()),
+  };
+  const viewMutations: Record<ViewAction, { mutateAsync: (input: never) => Promise<never> }> = {
+    setViewMode: useMutation(trpc.sheet.setViewMode.mutationOptions()),
+    setViewToggles: useMutation(trpc.sheet.setViewToggles.mutationOptions()),
+    setZoom: useMutation(trpc.sheet.setZoom.mutationOptions()),
+    zoomToSelection: useMutation(trpc.sheet.zoomToSelection.mutationOptions()),
+    freezePanes: useMutation(trpc.sheet.freezePanes.mutationOptions()),
+    splitWindow: useMutation(trpc.sheet.splitWindow.mutationOptions()),
+    removeSplit: useMutation(trpc.sheet.removeSplit.mutationOptions()),
+    addCustomView: useMutation(trpc.sheet.addCustomView.mutationOptions()),
+    showCustomView: useMutation(trpc.sheet.showCustomView.mutationOptions()),
+    deleteCustomView: useMutation(trpc.sheet.deleteCustomView.mutationOptions()),
+    createSheetView: useMutation(trpc.sheet.createSheetView.mutationOptions()),
+    applySheetView: useMutation(trpc.sheet.applySheetView.mutationOptions()),
+    exitSheetView: useMutation(trpc.sheet.exitSheetView.mutationOptions()),
+    keepSheetView: useMutation(trpc.sheet.keepSheetView.mutationOptions()),
+    deleteSheetView: useMutation(trpc.sheet.deleteSheetView.mutationOptions()),
+    newWindow: useMutation(trpc.sheet.newWindow.mutationOptions()),
+    arrangeWindows: useMutation(trpc.sheet.arrangeWindows.mutationOptions()),
+    setWindowHidden: useMutation(trpc.sheet.setWindowHidden.mutationOptions()),
+    switchWindow: useMutation(trpc.sheet.switchWindow.mutationOptions()),
+    setSideBySide: useMutation(trpc.sheet.setSideBySide.mutationOptions()),
+    resetWindowPosition: useMutation(trpc.sheet.resetWindowPosition.mutationOptions()),
+    pageBreakPreview: useMutation(trpc.sheet.pageBreakPreview.mutationOptions()),
+    navigationPane: useMutation(trpc.sheet.navigationPane.mutationOptions()),
+    selectionSummary: useMutation(trpc.sheet.selectionSummary.mutationOptions()),
+  };
   const structureMutations: Record<
     SheetStructureOp,
     { mutateAsync: (input: never) => Promise<{ workbook: SheetWorkbook }> }
@@ -969,6 +1054,108 @@ export function SheetPanel() {
             loadWorkbook({ ...workbook, name }, workbookId);
             setDirty(true);
           }}
+        />
+        <SheetCalculationSection
+          snapshot={snapshot}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          setSettings={async (workbook, patch) =>
+            setCalculationSettingsMut.mutateAsync({ workbook, patch })
+          }
+          status={async (workbook) => calculationStatusMut.mutateAsync({ workbook })}
+          calculate={async (workbook, scope) =>
+            scope === 'sheet'
+              ? calculateSheetMut.mutateAsync({ workbook })
+              : scope === 'full'
+                ? calculateFullMut.mutateAsync({ workbook })
+                : calculateNowMut.mutateAsync({ workbook })
+          }
+        />
+        <SheetChartsSection
+          snapshot={snapshot}
+          peek={peek}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          createChart={async (workbook, input) =>
+            createChartMut.mutateAsync({ workbook, ...input })
+          }
+          recommendedCharts={async (workbook, range) =>
+            recommendedChartsMut.mutateAsync({ workbook, range })
+          }
+          updateChart={async (workbook, chartId, patch) =>
+            updateChartMut.mutateAsync({ workbook, chartId, patch })
+          }
+          deleteChart={async (workbook, chartId) =>
+            deleteChartMut.mutateAsync({ workbook, chartId })
+          }
+          switchChartRowColumn={async (workbook, chartId) =>
+            switchChartRowColumnMut.mutateAsync({ workbook, chartId })
+          }
+          addChartSeries={async (workbook, chartId, input) =>
+            addChartSeriesMut.mutateAsync({ workbook, chartId, ...input })
+          }
+          removeChartSeries={async (workbook, chartId, index) =>
+            removeChartSeriesMut.mutateAsync({ workbook, chartId, index })
+          }
+          chartData={async (workbook, chartId) => chartDataMut.mutateAsync({ workbook, chartId })}
+        />
+        <SheetWhatIfSection
+          snapshot={snapshot}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          goalSeek={async (workbook, input) => goalSeekMut.mutateAsync({ workbook, ...input })}
+          dataTable={async (workbook, input) => dataTableMut.mutateAsync({ workbook, ...input })}
+          upsertScenario={async (workbook, scenario) =>
+            upsertScenarioMut.mutateAsync({ workbook, scenario })
+          }
+          showScenario={async (workbook, id) => showScenarioMut.mutateAsync({ workbook, id })}
+          deleteScenario={async (workbook, id) => deleteScenarioMut.mutateAsync({ workbook, id })}
+          scenarioSummary={async (workbook, resultCells) =>
+            scenarioSummaryMut.mutateAsync({ workbook, resultCells })
+          }
+          consolidate={async (workbook, input) =>
+            consolidateMut.mutateAsync({ workbook, ...input })
+          }
+          flashFill={async (input) => flashFillMut.mutateAsync(input)}
+        />
+        <SheetForecastSection
+          snapshot={snapshot}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          preview={async (workbook, input) =>
+            forecastPreviewMut.mutateAsync({ workbook, ...input })
+          }
+          createSheet={async (workbook, input) =>
+            createForecastSheetMut.mutateAsync({ workbook, ...input })
+          }
+        />
+        <SheetReviewSection
+          snapshot={snapshot}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          run={async (action, workbook, input) =>
+            reviewMutations[action].mutateAsync({ workbook, ...input } as never)
+          }
+        />
+        <SheetViewSection
+          snapshot={snapshot}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          run={async (action, workbook, input) =>
+            viewMutations[action].mutateAsync({ workbook, ...input } as never)
+          }
         />
         <SheetRulesSection
           snapshot={snapshot}

@@ -31,7 +31,9 @@ import { ColourSection } from '@/components/image/ColourSection';
 import { DetailSection } from '@/components/image/DetailSection';
 import { EdgeStatesSection } from '@/components/image/EdgeStatesSection';
 import { EngineSection } from '@/components/image/EngineSection';
+import { ExportExtrasSection } from '@/components/image/ExportExtrasSection';
 import { FilterGallerySection } from '@/components/image/FilterGallerySection';
+import { FiltersVerifySection } from '@/components/image/FiltersVerifySection';
 import { GeneratorsSection } from '@/components/image/GeneratorsSection';
 import { HistoryVerifySection } from '@/components/image/HistoryVerifySection';
 import { ImportSection } from '@/components/image/ImportSection';
@@ -1849,6 +1851,8 @@ export function ImagePanel() {
             <PresetsSection doc={doc} onDone={invalidate} />
             <ToolInventorySection doc={doc} />
             <VerificationSection doc={doc} />
+            <ExportExtrasSection doc={doc} />
+            <FiltersVerifySection doc={doc} />
             <FilterGallerySection doc={doc} activeLayer={activeLayer} onDone={invalidate} />
             <RawPanelsSection doc={doc} activeLayer={activeLayer} onDone={invalidate} />
             <ScriptingSection doc={doc} onDone={invalidate} />
