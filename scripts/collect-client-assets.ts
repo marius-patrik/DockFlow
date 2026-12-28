@@ -10,6 +10,12 @@ import path from 'node:path';
 /** Map a Tauri bundle file to its release asset name, or null to skip. */
 export function clientAssetName(fileName: string, namePrefix: string): string | null {
   const lower = fileName.toLowerCase();
+  // Updater signatures ride beside their bundle (TODO 111):
+  // `Dockflow.app.tar.gz.sig` -> `<prefix>.app.tar.gz.sig`.
+  if (lower.endsWith('.sig')) {
+    const bundle = clientAssetName(fileName.slice(0, -'.sig'.length), namePrefix);
+    return bundle ? `${bundle}.sig` : null;
+  }
   if (lower.endsWith('.app.tar.gz')) return `${namePrefix}.app.tar.gz`;
   if (lower.endsWith('.dmg')) return `${namePrefix}.dmg`;
   if (lower.endsWith('.msi')) return `${namePrefix}.msi`;

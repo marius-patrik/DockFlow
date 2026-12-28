@@ -9,11 +9,15 @@ import path from 'node:path';
  * the uniform-gap geometry (fractional gap => Dockview eats 0.5px from
  * right/bottom only).
  */
-const css = readFileSync(path.join(import.meta.dir, '../../src/index.css'), 'utf8');
+// Derived tokens live in index.css; registered defaults (e.g.
+// --tab-spacing) are generated from the registry.
+const css =
+  readFileSync(path.join(import.meta.dir, '../../src/index.css'), 'utf8') +
+  readFileSync(path.join(import.meta.dir, '../../src/theme-defaults.generated.css'), 'utf8');
 
 function tokenValue(name: string): string {
   const match = css.match(new RegExp(`^\\s*${name}:\\s*([^;]+);`, 'm'));
-  if (!match) throw new Error(`token ${name} not defined in index.css`);
+  if (!match) throw new Error(`token ${name} not defined in theme CSS`);
   return match[1].trim();
 }
 

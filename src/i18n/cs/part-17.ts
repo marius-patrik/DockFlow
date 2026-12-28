@@ -1,5 +1,9 @@
 /** Czech translations, part 17 of 17 — merged by ../cs.ts. */
 export default {
+  promptDialog: {
+    cancel: 'Zrušit',
+    confirm: 'Potvrdit',
+  },
   kicadView3d: {
     explode: 'Rozložit',
     paste: 'pasta',
@@ -528,6 +532,22 @@ export default {
     visibility: 'Viditelnost',
     visible: 'Viditelný',
   },
+  confirmDialog: {
+    cancel: 'Zrušit',
+    confirm: 'Potvrdit',
+    closeDirtyTitle: 'Zavřít {{label}} s neuloženými změnami?',
+    closeDirtyBody: 'Neuložené změny v {{label}} budou ztraceny.',
+    closeAnyway: 'Přesto zavřít',
+    closeGroupTitle: 'Zavřít skupinu s neuloženými změnami?',
+    closeGroupBody: 'Neuložené změny v {{files}} budou ztraceny.',
+    syncTitle: 'Synchronizovat změny?',
+    syncBody: 'Stáhnout vzdálené změny a poté odeslat místní commity.',
+    sync: 'Synchronizovat',
+    typeToConfirm: 'Pro potvrzení napište {{phrase}}',
+    signOutDirtyTitle: 'Odhlásit se s neuloženými změnami?',
+    signOutDirtyBody: '{{count}} soubor(ů) má neuložené změny. Odhlášením je můžete ztratit.',
+    signOutAnyway: 'Přesto se odhlásit',
+  },
   authForm: {
     confirmPassword: 'Potvrďte heslo',
     repeatPassword: 'Zopakujte své heslo.',
@@ -542,5 +562,21 @@ export default {
     strengthGood: 'Dobré',
     strengthStrong: 'Silné',
     atLeastCharacters: 'Alespoň {{count}} znaků',
+  },
+  multiStepFlow: {
+    stepOf: 'Krok {{current}} z {{total}}',
+    back: 'Zpět',
+    summaryTitle: 'Než budete pokračovat',
+    passwordStep: 'Heslo',
+    authenticatorStep: 'Autentizátor',
+    backupCodesStep: 'Záložní kódy',
+    continueSetup: 'Pokračovat v nastavení',
+    viewBackupCodes: 'Zobrazit záložní kódy',
+    summarySignIn: 'Přihlášení bude vyžadovat',
+    summarySignInValue: 'Kód z autentizátoru',
+    summaryBackupCodes: 'Záložní kódy',
+    summaryBackupCodesValue: '{{count}} vygenerovaných, zobrazí se dále',
+    summaryRegenerate: 'Stávající záložní kódy',
+    summaryRegenerateValue: 'Přestanou fungovat',
   },
 };

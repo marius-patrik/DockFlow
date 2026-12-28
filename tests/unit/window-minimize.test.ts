@@ -149,7 +149,7 @@ describe('window minimize effect (§H/§N)', () => {
   });
 
   test('theme vars registered with CSS defaults', () => {
-    const css = read('src/index.css');
+    const css = read('src/theme-defaults.generated.css');
     for (const [name, value] of [
       ['--motion-duration-minimize', '320ms'],
       ['--window-minimize-scale', '0.08'],

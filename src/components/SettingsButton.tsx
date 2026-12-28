@@ -1,4 +1,4 @@
-import { Settings } from '@/components/AnimatedIcon';
+import { Settings, Sparkles } from '@/components/AnimatedIcon';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { DropdownMenuItem, DropdownMenuShortcut } from '@/components/ui/dropdown-menu';
@@ -34,10 +34,26 @@ export function AccountSettingsItem() {
   return (
     <DropdownMenuItem onClick={() => openPanel('settings')}>
       <Settings className="size-4 text-muted-foreground" />
-      <span className="min-w-0 flex-1 truncate">Settings</span>
+      <span className="min-w-0 flex-1 truncate">Preferences</span>
       {bindingLabel('general.settings') ? (
         <DropdownMenuShortcut>{bindingLabel('general.settings')}</DropdownMenuShortcut>
       ) : null}
+    </DropdownMenuItem>
+  );
+}
+
+/**
+ * Appearance item inside the account dropdown. Appearance owns every
+ * appearance setting; without this entry (and the default pin) the
+ * panel was reachable only by deep link / omnibar search — with the
+ * default layout's sidebar collapsed completely there was no visible
+ * way in.
+ */
+export function AccountAppearanceItem() {
+  return (
+    <DropdownMenuItem onClick={() => openPanel('appearance')}>
+      <Sparkles className="size-4 text-muted-foreground" />
+      <span className="min-w-0 flex-1 truncate">Appearance</span>
     </DropdownMenuItem>
   );
 }
@@ -49,9 +65,9 @@ export function SignedOutSettingsButton() {
   if (placed) return null;
   if (location !== 'account') return null;
   return (
-    <SidebarMenuButton size="sm" tooltip="Settings" onClick={() => openPanel('settings')}>
+    <SidebarMenuButton size="sm" tooltip="Preferences" onClick={() => openPanel('settings')}>
       <Settings className="size-4 text-muted-foreground" />
-      <span>Settings</span>
+      <span>Preferences</span>
     </SidebarMenuButton>
   );
 }
@@ -61,15 +77,15 @@ export function ShellSettingsButton({ region }: { region: ShellRegionId }) {
   useKeybindingsVersion();
   if (region === 'sidebar') {
     return (
-      <SidebarMenuButton size="sm" tooltip="Settings" onClick={() => openPanel('settings')}>
+      <SidebarMenuButton size="sm" tooltip="Preferences" onClick={() => openPanel('settings')}>
         <Settings className="size-4" />
-        <span>Settings</span>
+        <span>Preferences</span>
       </SidebarMenuButton>
     );
   }
   return (
     <Tip
-      content="Settings"
+      content="Preferences"
       shortcut={bindingLabel('general.settings')}
       side={region === 'statusbar' ? 'top' : 'bottom'}
     >
@@ -77,7 +93,7 @@ export function ShellSettingsButton({ region }: { region: ShellRegionId }) {
         variant="ghost"
         size="icon"
         className="size-7"
-        aria-label="Settings"
+        aria-label="Preferences"
         onClick={() => openPanel('settings')}
       >
         <Settings className="size-4" />

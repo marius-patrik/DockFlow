@@ -51,6 +51,7 @@ export default {
       renameTitle: 'Rename {{path}}',
       deleteTitle: 'Delete {{path}}?',
       newPath: 'New path',
+      newPathDifferent: 'Enter a different path.',
       deleteDescription: 'This commits a deletion of {{path}}. The file stays in git history.',
       deleteDescriptionBranch:
         'This commits a deletion of {{path}} on {{branch}}. The file stays in git history.',

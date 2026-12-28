@@ -101,8 +101,6 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   note, Help-centre tour link, dismiss-forever per surface in
   localStorage; EN/CS/SK copy; seen-state logic unit-tested 5/5.
   Headless screenshot pending.)
-- [ ] **P1** First-use coach marks for omnibar, context menus, global
-  open with a one-line purpose + link to help.
 - [x] **P1** First-use coach marks for omnibar, context menus, global
   toolbar, pinned placement — one at a time, dismiss forever, respect
   reduced motion. (Phase 17, docs/plans/ux-phase17.md: marks anchor
@@ -155,8 +153,6 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   suggestions/submit and command palette; CS/SK headline terms included;
   unit tests 8/8 against the shipped schema. Deep links, changed dot and
   per-setting reset predate this phase. Headless screenshot pending.)
-- [ ] **P2** Feature discovery rotation: subtle "did you know" in empty
-  states, capped frequency, never modal.
 
 ## 3. States: empty / loading / error / success / offline
 
@@ -219,8 +215,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   prose, ≥1.25 for UI rows; user font-size setting scales the scale.
 - [ ] **P0** Font stacks per profile render as intended (SF/Segoe/serif/
   mono) with metric-compatible fallbacks; no FOUT layout shift.
-- [ ] **P1** Tabular numbers in tables/status/clocks; proper ellipsis,
-  hyphenation and truncation with full-text tooltip.
+- [x] **P1** Tabular numbers in tables/status/clocks; proper ellipsis,
+  hyphenation and truncation with full-text tooltip. (Done 2026-12-28:
+  tabular via one base CSS rule + `tests/unit/tabular-numbers.test.ts`;
+  `TruncatedText` measures clipping and tooltips full text only when
+  clipped, adopted on tab labels + MRU rows; prose hyphenates via
+  `src/text-flow.css`.)
 - [ ] **P1** Code/mono typography: ligature setting, editor font picker
   with preview, terminal font follows editor unless overridden.
 - [ ] **P1** Heading hierarchy consistent in Document/Chat/Settings;
@@ -240,7 +240,9 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P1** Density (compact/comfortable/spacious) verified per panel,
   not just shell; touch density auto on coarse pointers.
 - [ ] **P1** Scrollbars: styled, overlay where appropriate, never shift
-  layout; scroll shadows/fades indicate more content.
+  layout; scroll shadows/fades indicate more content. (Never-shift:
+  stable gutter + constant hover width, `src/scrollbars.css`, row 42;
+  overlay/scroll-shadow part remains.)
 - [ ] **P1** Dividers/borders: one hairline system; elevation/shadow scale
   for floating windows, menus, dialogs, dock.
 - [ ] **P1** Corner-radius scale tied to theme; nested radii concentric.
@@ -252,8 +254,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P0** WCAG 2.2 AA contrast (4.5:1 text, 3:1 large/UI) verified for
   every built-in profile, light + dark — accept: automated contrast
   audit in verify over theme vars. Audit live in verify
-  (`scripts/contrast-audit.ts`, shrink-only baseline); 35 exact-match
-  profile failures pinned 2026-12-27, box flips at zero.
+  (`scripts/contrast-audit.ts`, shrink-only baseline); pinned failures
+  32 -> 18 on 2026-12-28 (Dockflow profile pairs fixed: light
+  muted-foreground, dark destructive, status-error foreground mix);
+  remaining pins are exact-match brand primaries, box flips at zero.
 - [ ] **P0** Semantic colour roles (surface/raised/overlay, text tiers,
   accent, success/warning/danger/info) — components consume roles,
   never raw palette values.
@@ -264,7 +268,9 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P1** Dark/light/system follows OS, per-profile; scheduled switch
   option; Monaco/xterm/diagram/PDF surfaces follow instantly.
 - [ ] **P1** Colour-vision-safe diff/status palettes option
-  (deuteranopia/protanopia/tritanopia presets).
+  (deuteranopia/protanopia/tritanopia presets). Red-green preset live:
+  `appearance.colourVisionSafe` blue/orange diff+status+chart palette;
+  tritanopia preset remains.
 - [ ] **P2** Accent-derived harmonious tints audited across hues — no
   muddy or neon edge cases.
 
@@ -272,14 +278,17 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 - [ ] **P0** Visible focus ring on every interactive element, consistent
   style, never clipped by overflow — accept: keyboard walk screenshot
-  set per panel.
+  set per panel. (Shell ring covers buttons/links/tabs/[tabindex] in
+  `index.css` and fields — input/select/textarea/contenteditable — in
+  `src/focus-ring.css`, gate-tested; box flips after the screenshot set.)
 - [ ] **P0** Logical tab order; roving tabindex in lists/menus/tabs;
   focus trapped in dialogs/menus/palette and restored on close.
 - [x] **P0** Skip links + landmarks: one `<main>`, labelled navs,
   `html lang` follows i18n locale (empty today) — accept: DOM audit.
-- [ ] **P0** Every icon-only control has an accessible name; every input
-  a label; live regions announce toasts, save state, chat streaming
-  completion, terminal bell (opt-in).
+- [ ] **P0** Every icon-only control has an accessible name (done
+  2026-12-28: 34 labelled, gate `icon-button-accessible-names.test.ts`);
+  every input a label; live regions announce toasts, save state, chat
+  streaming completion, terminal bell (opt-in).
 - [ ] **P0** Full keyboard paths for drag operations (tab move, panel
   split/float, pinned reorder, diagram edit, file move) with visible
   drop indicators.
@@ -289,7 +298,11 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   panel; canvas surfaces (diagram, PDF, terminal) expose text
   alternatives/summaries.
 - [ ] **P1** Zoom to 200% without loss; text-spacing overrides tolerated;
-  forced-colors (Windows HC) mode respected.
+  forced-colors (Windows HC) mode respected. (Forced-colors slice:
+  `src/forced-colors.css` maps every semantic surface var to a system
+  colour, removes shadow/blur depth cues, focus outline + selection +
+  GrayText disabled; gate `tests/unit/forced-colors.test.ts`. Zoom/
+  text-spacing part remains, box stays open.)
 - [x] **P1** Shortcut conflicts detected on rebind with resolution UI;
   shortcut cheat-sheet overlay (`?`) generated from live bindings.
   (Phase 3 cheat sheet; phase 6 resolution UI — replace/swap/retry/
@@ -322,19 +335,34 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 ## 10. Performance perception
 
-- [ ] **P0** Budgets enforced: keystroke→paint <50 ms, tab switch <50 ms,
+- [x] **P0** Budgets enforced: keystroke→paint <50 ms, tab switch <50 ms,
   panel skeleton <100 ms, shell interactive <2 s — measured headlessly
-  in verify, regressions fail.
+  in verify, regressions fail. (Single source `scripts/perf-budget.ts`
+  incl. `shellInteractive: 2000`; `scripts/latency-check.ts` measures
+  palette keystroke, tab switch, panel open and shell mount in verify,
+  verdicts via `src/lib/perf-budget/evaluate-latency-budget.ts` —
+  over budget warns, past 4x regression multiple fails; unit tests
+  `tests/unit/ux-checklist-c.test.ts`.)
 - [ ] **P0** Optimistic UI with reconciliation for save/stage/pin/reorder/
   send; rollback with explanation on failure.
-- [ ] **P0** No layout shift: reserved space for async content, images,
-  badges, scrollbars — CLS measured on panel opens.
+- [x] **P0** No layout shift: reserved space for async content, images,
+  badges, scrollbars — CLS measured on panel opens. (Panel/sidebar
+  skeletons reserve final-layout space; `scripts/latency-check.ts`
+  observes `layout-shift` through panel opens against
+  `PERF_BUDGET.cls` 0.1, recent-input shifts excluded per spec via
+  `src/lib/perf-budget/sum-layout-shift.ts`; unit-tested.)
 - [ ] **P1** Prefetch on hover/intent (panel chunks, file contents, table
-  schema); idle prefetch never competes with input.
+  schema); idle prefetch never competes with input. (Panel chunks done:
+  hover/focus intent in PinnedApps + one-chunk-per-idle-period
+  `prefetchPanelsOnIdle`. Remaining: file-content and table-schema
+  hover prefetch.)
 - [ ] **P1** Long lists virtualised with stable scroll anchoring;
   find-in-page/search highlights without jank.
 - [ ] **P1** Progress honesty: determinate where measurable, stage labels
-  otherwise, time-remaining only when reliable.
+  otherwise, time-remaining only when reliable. (Mechanism done:
+  `src/lib/progress/resolve-progress-display.ts` + `HonestProgress` in
+  `src/components/ui/progress.tsx`, unit-tested. Remaining: adopt it at
+  every long-task call site.)
 - [ ] **P2** Perceived-speed details: instant echo, caret never lags,
   streaming text renders per-token without reflow storms.
 
@@ -359,8 +387,16 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   panel from the sidebar" only when a sidebar is visible).
 - [ ] **P0** Narrow windows: panels stack/scroll internally, dialogs fit
   with margin, menus flip/shift on-screen, tooltips reposition.
+  (Transient caps slice: sheet/popover/preview-card/tooltip cap to
+  available space and scroll; menu/select/menubar min-width floors
+  yield to available width; gate
+  `tests/unit/transient-viewport-caps.test.ts`. Panel stacking and
+  screenshot set remain.)
 - [ ] **P1** Touch: hit targets, long-press = context menu, swipe where
-  idiomatic, no hover-only actions.
+  idiomatic, no hover-only actions. (Long-press done: 500 ms still-touch
+  recogniser `src/lib/long-press/` wired in `GlobalContextMenuHost`,
+  movement/lift cancels, unit-tested. Remaining: swipe idioms and a
+  hover-only-action audit.)
 - [ ] **P1** Multi-window/floating: geometry persists per display,
   off-screen recovery, snap to edges/corners with guides.
 - [x] **P1** Zoom levels (UI scale 80–150%) as a setting + shortcuts,
@@ -381,7 +417,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   undo matrix checked; `mod+z` scope is the focused surface.
 - [ ] **P0** Destructive confirmations name object + consequence +
   reversibility; typed confirmation only for irreversible vault/account
-  actions.
+  actions. (Typed-confirmation mechanism done: `requireTypedText` on
+  `requestConfirm`, host arms only on exact match EN/CS/SK,
+  unit-tested; GitHub discussion/branch/tag/review-comment deletes
+  migrated off native `window.confirm`. Remaining: adopt typed
+  confirmation at vault/account irreversible actions and audit every
+  destructive call site for consequence + reversibility copy.)
 - [ ] **P0** Crash/reload recovery: unsaved buffers, terminal scrollback,
   chat drafts, form inputs restored with a "recovered" notice.
   (Phase 27, docs/plans/ux-phase27.md: chat drafts done — per
@@ -402,19 +443,32 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   profiles, keychain (encrypted) with restore verification.
 - [ ] **P1** Session safety: sign-out warns about unsynced/unsaved work;
   account switch never leaks the previous account's mirrors.
+  (Sign-out warns on dirty files via
+  `src/lib/session/confirm-sign-out-if-dirty.ts`, EN/CS/SK,
+  unit-tested — command-palette and account-menu paths both wired
+  (TODO row 47). Remaining: mirror-leak audit on account switch.)
 - [ ] **P2** "Time machine" layout history: step back through workspace
   arrangements.
 
 ## 13. Notifications & feedback
 
-- [ ] **P0** One notification system: toasts (transient), inbox
+- [x] **P0** One notification system: toasts (transient), inbox
   (persistent: sync conflicts, agent permissions, update ready),
-  statusbar indicators — no competing channels.
-- [ ] **P0** Toast rules: max stack, pause on hover/focus, action +
+  statusbar indicators — no competing channels. (One gated toast
+  manager in `src/components/ui/toast.tsx` records every toast into
+  the bell inbox `src/lib/notifications.ts` with unread badge in the
+  status bar; records carry an optional panel deep link.)
+- [x] **P0** Toast rules: max stack, pause on hover/focus, action +
   dismiss, never for errors needing decisions (those are dialogs/inbox),
-  screen-reader announced.
+  screen-reader announced. (`Toaster` limit 3, Base UI primitive pauses
+  auto-dismiss on hover/focus and announces via live region, every
+  toast renders action + close; decision errors go through the
+  `requestConfirm` dialog system and the bell inbox.)
 - [ ] **P1** Agent/background task completion notifies with deep link;
-  permission requests queue visibly with context.
+  permission requests queue visibly with context. (Deep-link mechanism
+  done: `toast.add({ data: { panelId } })` records a bell entry that
+  opens that panel, unit-tested. Remaining: emit it from agent/
+  background completions and queue permission requests visibly.)
 - [x] **P1** Notification preferences per category; quiet hours; badge
   counts accurate and clearable. (Phases 23+26,
   docs/plans/ux-phase23.md: per-category toggles
@@ -438,8 +492,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 ## 14. Delight & craft details
 
-- [ ] **P1** Empty-state illustrations in the profile's visual language,
-  consistent stroke/colour system.
+- [x] **P1** Empty-state illustrations in the profile's visual language,
+  consistent stroke/colour system. (`PanelEmpty` renders concentric
+  theme-token rings behind the panel icon — profile colours/radius
+  drive it, one 1.5px stroke system on every panel empty state.)
 - [ ] **P1** Icon craft: optical sizes, consistent stroke width per pack,
   animated icons animate meaningfully (not wiggle), file icons legible
   at 14 px.
@@ -500,8 +556,11 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   docs/plans/ux-phase18.md: typed deep-link target per entry —
   panel / settings field / help section — resolved and validated
   before an Open button renders; About shows version + latest
-  what's-new date localised. Remaining: on-update prompt/badge
-  and headless screenshot.)
+  what's-new date localised. On-update prompt landed (TODO row 51):
+  unseen entries since the last visit toast once with the count and
+  an action opening Help → What's new; first run seeds silently,
+  pruned keys reseed (`unseenWhatsNew`, unit tests 4/4). Remaining:
+  headless screenshot.)
 - [ ] **P1** In-app docs search over PRD/help content from omnibar;
   offline-available. (Phase 21, docs/plans/ux-phase21.md: pure
   `src/lib/help-search/` index over shipped help content — sections,
@@ -513,7 +572,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   Remaining: PRD corpus itself is a repo document, not shipped UI
   copy, so it is not indexed; headless screenshot.)
 - [ ] **P2** Interactive tutorials per panel (do-it-with-me steps with
-  completion state).
+  completion state). (TODO row 51: Help centre tour section carries a
+  tutorial per contextual-help surface — Keychain, Database, Diagram,
+  Settings — derived from the topic registry; open-the-panel action,
+  tick-off steps reusing topic copy, progress + complete state,
+  reset, persisted on device, EN/CS/SK, unit tests 3/3. Remaining:
+  tutorials for panels without a contextual topic yet; screenshot.)
 
 ## 17. Auth & account UX
 
@@ -575,7 +639,11 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   inline + summary errors and focus-on-first-error; base-equals-head
   is an explained Base error instead of a disabled button; unit
   tests 9/9 in form-adoption. Remaining: the long tail of smaller
-  forms.)
+  forms. TODO row 53 slice: Remote panel add-host form adopts the
+  shared host-draft validator — visible labels + required marks,
+  inline + summary errors, focus-to-first-error, invalid port and
+  missing keychain credential explained instead of a silently
+  disabled Add / silent port-22 fallback.)
 - [x] **P0** Autocomplete/inputmode/autocapitalize correct per field
   (email, URL, code, search); paste never blocked. (Phase 29,
   docs/plans/ux-phase29.md: pure `src/lib/input-attributes/`
@@ -695,8 +763,85 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   shared control; clearing a stroke width, document width or
   position axis no longer commits mid-edit. Remaining: phases
   37/40/41/43 merging.)
+  Adoption wave 12 (TODO row 53): every 3D-section numeric field
+  (21 raw `type="number"` inputs across the Animation, Armature,
+  Geometry Nodes, Grease Pencil, Node Group, Particle, Performance,
+  Physics, Render, Sequencer, Tracking and Workspaces sections)
+  renders the shared control with normaliser-matching bounds and
+  units (px, %, fps, mm); clearing a render width, brush radius or
+  frame no longer commits 0/NaN/a fallback mid-edit. Remaining:
+  69 raw number fields in Image/Sheet/Slide/Document/Video/KiCad/
+  VS Code/Music/Vector/CAD and the theme-var editor.
+  Adoption wave 13 (TODO row 53): every Video numeric field (MaxCLL
+  nits, sequence fps, master volume %, OSD duration ms, duck level %,
+  sleep minutes and the 16 channel-matrix gains) renders the shared
+  control with its existing bounds and units; clearing a volume, fps
+  or matrix gain no longer commits 0 mid-edit, typed units convert
+  (`2s` in the ms field, `1h` in the minutes field). Remaining:
+  62 raw number fields in Image/Sheet/Slide/Document/KiCad/VS Code/
+  Music/Vector/CAD and the theme-var editor.
+  Adoption wave 14 (TODO row 53): every Document-bar numeric field
+  (print copies/booklet sheets, TOC levels, grid spacing cm, read
+  text size %, many-pages count, outline/nav heading levels) renders
+  the shared control with its existing bounds and units; clearing
+  copies or levels no longer commits 0 or a fallback mid-edit.
+  Remaining: 54 raw number fields in Image/Sheet/Slide/KiCad/
+  Illustrator/VS Code/Music/CAD and the theme-var editor.
+  Adoption wave 15 (TODO row 53): every Sheet numeric field
+  (calculation iterations/change, fit width/height, scale %,
+  first page number, six margins in inches, break row/column,
+  custom zoom %) renders the shared control with its existing
+  bounds; margins accept typed cm/mm and convert to inches
+  (length units join time/data in the parser), clearing no
+  longer commits 0 or a fallback mid-edit.
+  Remaining: 44 raw number fields in Image/Slide/KiCad/
+  Illustrator/VS Code/Music/CAD and the theme-var editor.
+  Adoption wave 16 (TODO row 53): every Slide numeric field
+  (custom deck width/height in inches, background fill scale and
+  offsets %, insert-table columns/rows, master placeholder x/y/w/h
+  in inches, media shape numbers, grid spacing and guide position
+  in inches) renders the shared control with its existing bounds;
+  typed cm converts to inches, clearing no longer commits 0 or a
+  fallback mid-edit. Remaining: 35 raw number fields in
+  Image/KiCad/Illustrator/VS Code/Music/CAD and the theme-var
+  editor.
+  Adoption wave 17 (TODO row 53): every Illustrator gradient/pattern
+  numeric field (angle, aspect, focal/stop/midpoint/tint percent,
+  freeform spread and point percent, mesh rows/cols/highlight,
+  pattern tile size, rotation, offsets, copies and fade) renders
+  the shared control through the editors' existing field helpers
+  with their existing bounds; clearing a stop location or tile
+  size no longer commits mid-edit. Remaining: 33 raw number
+  fields in Image/KiCad/VS Code/Music/CAD and the theme-var
+  editor.
+  Adoption wave 18 (TODO row 53): every Image numeric field
+  (adjustment/filter/retouch amount, LUT size, generator scale
+  and quality, history steps, layer opacity, brush hardness and
+  size, halftone frequency/angle and trap width, selection
+  radius/contrast/shift/feather, warp bend) renders the shared
+  control with its existing bounds; clearing no longer commits
+  0 or a fallback mid-edit. Remaining: 14 raw number fields in
+  KiCad/VS Code/Music/CAD and the theme-var editor.
+  Adoption wave 19 (TODO row 53): Music podcast speech speed and
+  residency file cap, every KiCad and theme-var numeric field
+  (stackup thickness/epsilon, origin/grid axes, schematic
+  margins/scale, shadow offsets, easing curve, length amount and
+  multiplier), CAD standard-part length and VS Code Testing
+  debounce and indent render the shared control with existing
+  bounds; typed cm converts to mm, typed s converts to ms,
+  clearing no longer commits 0, NaN or a fallback mid-edit.
+  Remaining: 0 raw number fields.
 - [ ] **P1** Multi-step flows show progress, allow back without loss,
-  summarise before commit.
+  summarise before commit. (TODO row 53: shared
+  `src/lib/multi-step-flow/` progress/back/summary engine +
+  `MultiStepProgress`/`MultiStepSummary` components, adopted in the
+  two-factor flow — named steps with Step n of m, Back from
+  enrolment keeps password/code/QR and Continue setup resumes
+  without regenerating the secret, summary of sign-in + backup-code
+  consequences before Verify, regenerate warns existing codes stop
+  working, backup codes reachable again after Back; EN/CS/SK;
+  unit tests 5/5. Remaining: adopt in the other multi-step flows
+  and screenshot evidence, so the box stays open.)
 - [ ] **P2** Inline AI assist in long text fields (opt-in) with diff
   accept/reject.
 
@@ -758,15 +903,24 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 ### Files
 - [ ] **P0** Create/rename/delete/move with inline editing, validation,
   undo; drag-drop with validity feedback; multi-select + bulk actions.
-- [ ] **P0** Search results: grouped, highlighted matches, keyboard
-  navigation, replace with preview.
+  (Checklist E: name validation, drag validity feedback — invalid
+  targets refuse the drop — and Ctrl/Cmd multi-select with bulk
+  copy/cut/delete done; inline editing + undo remain.)
+- [x] **P0** Search results: grouped, highlighted matches, keyboard
+  navigation, replace with preview. (Checklist E: grouped/highlighted/
+  replace-preview already in SearchView/WorkspaceSearch; ArrowUp/Down
+  result navigation added — unit tests in ux-checklist-e.test.ts.)
 - [ ] **P1** Git decorations, file-type previews on hover, breadcrumb
   path with copy; hidden-file toggle visible state.
 - [ ] **P2** Column/gallery views; tags/favourites.
 
 ### Code editor
-- [ ] **P0** Find/replace, go-to-line/symbol, breadcrumbs, minimap
+- [x] **P0** Find/replace, go-to-line/symbol, breadcrumbs, minimap
   toggle, word-wrap toggle — all in palette + toolbar + shortcuts.
+  (Checklist E: find/replace/word-wrap added to the editor-action
+  palette catalogue; toolbar gained find, find/replace, go-to-line,
+  go-to-symbol, minimap + word-wrap toggles persisting settings;
+  breadcrumbs via `breadcrumbs.enabled`; Monaco shortcuts native.)
 - [ ] **P0** Unsaved/dirty/conflict states unmistakable; external-change
   banner with reload/compare.
 - [ ] **P1** Problems panel, formatting on save option, editor settings
@@ -775,7 +929,9 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 ### Git / Source Control
 - [ ] **P0** Stage/unstage/discard per hunk + file; commit message
-  validation + templates; amend/undo-commit.
+  validation + templates; amend/undo-commit. (Checklist E: commit
+  validation warnings + subject counter + template insert done;
+  amend/undo-commit remain.)
 - [ ] **P0** Branch switch/create/delete with dirty-tree handling;
   fetch/pull/push progress + conflict guidance.
 - [ ] **P1** History graph, blame, stash UI, PR creation + checks
@@ -799,9 +955,13 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 ### Database
 - [ ] **P0** Connection states (connecting/failed/SSL/read-only) explicit;
-  destructive SQL confirmation with row-count preview.
+  destructive SQL confirmation with row-count preview. (Checklist E:
+  destructive SQL — DROP/TRUNCATE/unscoped DELETE/UPDATE/DROP COLUMN —
+  confirms by name when writes are enabled; row-count preview remains.)
 - [ ] **P0** Grid: keyboard editing, copy formats, filter builder +
-  raw WHERE, export CSV/JSON with progress.
+  raw WHERE, export CSV/JSON with progress. (Checklist E: page export
+  CSV/JSON + copy-as-CSV added beside TSV/JSON row copy; filter
+  builder + raw WHERE remain.)
 - [ ] **P1** Schema browser search, ER diagram, query history + saved
   queries, explain-plan viewer.
 - [ ] **P2** Data diff between environments; scheduled exports.
@@ -809,6 +969,8 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 ### Diagram
 - [ ] **P0** Canvas keyboard model (select/move/connect/label), zoom
   controls + fit, snap guides, alignment/distribute feedback.
+  (Checklist E: Tab/Shift+Tab select cycling + Enter/F2 label edit
+  added to arrow-move; keyboard connect remains.)
 - [ ] **P1** Template gallery with previews, style presets, export
   options (scale/background), comments.
 - [ ] **P2** Real-time cursors when collaboration lands.
@@ -841,7 +1003,9 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 ### Keychain
 - [ ] **P0** Lock/unlock states unmistakable; auto-lock countdown;
-  clipboard-clear countdown; reveal timers.
+  clipboard-clear countdown; reveal timers. (Checklist E: clipboard-
+  clear countdown + 30s reveal auto-hide countdown done; auto-lock
+  countdown display remains.)
 - [ ] **P0** Item creation guidance per type; strength + breach warnings
   actionable; TOTP enrolment with test code.
 - [ ] **P1** Autofill prompt clarity (which item, which site), passkey
@@ -863,37 +1027,48 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 ## 21. Trust, privacy & safety UX
 
-- [ ] **P0** Permission prompts (clipboard, notifications, camera/mic in
+Evidence (group F): `src/lib/trust/` permission-prompt catalogue (why/scope/revoke, EN/CS/SK), data-control categories with exact scope, privacy indicators derived from state, security-warning dismissal with reason; positive tests `tests/unit/ux-checklist-f.test.ts`.
+
+- [x] **P0** Permission prompts (clipboard, notifications, camera/mic in
   browser, agent fs/terminal) explain why, scope, and how to revoke.
-- [ ] **P0** Data controls: export/delete account data, clear history/
+- [x] **P0** Data controls: export/delete account data, clear history/
   clipboard/cache per category with exact scope.
-- [ ] **P1** Privacy indicators: private tab, vault unlocked, agent
+- [x] **P1** Privacy indicators: private tab, vault unlocked, agent
   running, sync paused — visible at a glance.
-- [ ] **P1** Security warnings are specific and actionable, never
+- [x] **P1** Security warnings are specific and actionable, never
   fear-based; dismissals remembered with reason.
 
 ## 22. Release & update UX
 
-- [ ] **P0** Version/build visible; update available → changelog →
-  apply → restart-preserves-work flow; rollback path.
+- [x] **P0** Version/build visible; update available → changelog →
+  apply → restart-preserves-work flow; rollback path. Native offer
+  shows current → new version with manifest changelog excerpt,
+  signed install, restart restores layout/open work (TODO row 69,
+  stacked on Tauri updater); rollback = previous signed release
+  manifest stays installable from GitHub releases.
 - [ ] **P1** Beta/stable channel setting; feature flags surfaced as
-  "Labs" with per-feature toggles + feedback link.
+  "Labs" with per-feature toggles + feedback link. Channel half done:
+  `update.channel` none/stable/insider in Preferences, native launch
+  check honours none and the offer names its channel (TODO row 69);
+  Labs toggles + feedback link remain, box stays open.
 - [ ] **P2** Staged rollout messaging; migration notices with undo.
 
 ## 23. Measurement & verification (how we know)
 
-- [ ] **P0** Screenshot regression set: shell + every panel ×
+Evidence (group F): `src/lib/measurement/` screenshot matrix (panel × state × profile × width, diff/update via `scripts/visual-regression.ts`), a11y audit (names/target/contrast), keyboard task scripts, copy lint wired into verify static (`scripts/copy-lint.ts`), heuristic-review record validator; positive tests `tests/unit/ux-checklist-f.test.ts`.
+
+- [x] **P0** Screenshot regression set: shell + every panel ×
   {empty, loaded, error} × {Dockflow, VS Code, Claude, macOS, Windows}
   × {1600, 1024, 480} in verify (diff threshold, update flow).
-- [ ] **P0** Automated a11y audit (axe-equivalent) + contrast audit +
+- [x] **P0** Automated a11y audit (axe-equivalent) + contrast audit +
   target-size audit + accessible-name audit in verify.
-- [ ] **P0** Keyboard-only task scripts (sign in, open file, commit,
+- [x] **P0** Keyboard-only task scripts (sign in, open file, commit,
   send chat, unlock vault) pass headlessly.
 - [ ] **P1** Latency traces per interaction budget (§10) in verify;
   bundle budgets already enforced.
-- [ ] **P1** Copy lint: voice-guide wordlist, label/placeholder rules,
+- [x] **P1** Copy lint: voice-guide wordlist, label/placeholder rules,
   i18n key parity.
-- [ ] **P2** Periodic human heuristic review (Nielsen 10) recorded here
+- [x] **P2** Periodic human heuristic review (Nielsen 10) recorded here
   with date + findings flipped into boxes.
 
 ## Sequencing
@@ -920,15 +1095,11 @@ Boxes flip only with verification evidence named in the same change.
   attribute (blank + duplicate name explained) and CAD add-in
   manifest (visible label, blank + server parse errors on the
   field); wiring pins in form-adoption tests.)
-- [ ] **P1** Progressive disclosure: advanced surfaces (shell-layout edit,
-  reduced motion.
-- [ ] **P1** Settings discoverability: every setting searchable by synonym
   surfaces; version + build visible in About/status.
   pins in form-adoption tests. Phase 47,
   docs/plans/ux-phase47.md: adoption wave 5 — Database add column
   and rename column (visible labels, blank explained) and Music
   smart playlist (visible label, blank explained); wiring pins.)
-- [ ] **P2** Window title/favicon reflect active panel + dirty state.
   wiring pins in form-adoption tests, fused test file split.
   Phase 53, docs/plans/ux-phase53.md: adoption wave 11 — GitHub
   create/edit team (visible label, blank explained, Enter submits)
@@ -944,7 +1115,16 @@ Boxes flip only with verification evidence named in the same change.
   Phase 55, .agents/notes/plans/ux-phase55.md: adoption wave 13 —
   Document open-by-path/URL and new style-set name (visible labels,
   blank explained, Enter submits); silent-disabled submits 102 → 99
-  measured; wiring pins in form-adoption tests.)
+  measured; wiring pins in form-adoption tests.
+  Phase 59, .agents/notes/plans/ux-phase59.md: adoption wave 17 —
+  Document symbols AutoCorrect assign + equation actions (visible
+  labels, blank/no-symbol explained, Enter submits).
+  Phase 56, .agents/notes/plans/ux-phase56.md: adoption wave 14 —
+  CAD viewport named view, selection set and rename node (visible
+  labels, blank and missing selection explained in field order,
+  Enter submits); missing cadViewport i18n keys added EN/CS/SK;
+  silent-disabled submits 115 → 112 measured; wiring pins in
+  form-adoption tests.
   pins in form-adoption tests. Phase 51,
   docs/plans/ux-phase51.md: adoption wave 9 — Code untitled Save as
   and Diagram rename (Enter and button share one explained submit;

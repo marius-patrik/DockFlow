@@ -51,6 +51,7 @@ import {
 } from '@/lib/layout';
 import { useSetting } from '@/lib/settings';
 import type { ShellRegionId } from '@/lib/shell-layout';
+import { resolveChevronAction } from '@/lib/shell-sidebar/resolve-chevron-action';
 import { useAppStore } from '@/store/app-store';
 import type { ShellElementProps } from './part-01';
 import {
@@ -395,12 +396,24 @@ export const CHEVRON_ICONS = {
 } as const;
 
 /** Placeable chevron: direction from the element id, action from props
- *  (inspector-editable); decorative when action is none. */
+ *  (inspector-editable). Decorative by default (Patrik 2026-12-28) — a
+ *  chevron never collapses the sidebar unless its action is explicitly set. */
 export function ChevronElement({ instance, region }: ShellElementProps) {
   const { toggleSidebar } = useSidebar();
   const Icon = CHEVRON_ICONS[instance.elementId as keyof typeof CHEVRON_ICONS] ?? ChevronRight;
-  const action = instance.props?.action ?? 'toggle-sidebar';
+  const action = resolveChevronAction(instance.props?.action);
   const label = instance.props?.text;
+  if (action === 'none') {
+    return (
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none flex h-7 items-center gap-1 px-1.5 text-xs text-muted-foreground ${region === 'sidebar' ? 'w-full justify-start' : ''}`}
+      >
+        <Icon className="size-4 shrink-0" />
+        {label ? <span>{label}</span> : null}
+      </span>
+    );
+  }
   const onClick =
     action === 'toggle-sidebar'
       ? toggleSidebar

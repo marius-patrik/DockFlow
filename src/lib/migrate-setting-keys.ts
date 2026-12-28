@@ -43,10 +43,29 @@ export function migrateSettingKeys(
   // (off/on/wordWrapColumn/bounded); stored booleans normalise so the
   // Settings form, validation and Monaco all see the current shape.
   const legacyWordWrap = typeof values['editor.wordWrap'] === 'boolean';
-  if (present.length === 0 && !legacyWordWrap) return values;
+  // Removed duplicates: window.autoDetectColorScheme was Theme=System;
+  // workbench.productIconTheme animated/static overrode the UI icon pack.
+  const legacyAutoDetect = Object.hasOwn(values, 'window.autoDetectColorScheme');
+  const legacyProductIcon = Object.hasOwn(values, 'workbench.productIconTheme');
+  if (present.length === 0 && !legacyWordWrap && !legacyAutoDetect && !legacyProductIcon) {
+    return values;
+  }
   const migrated: Record<string, unknown> = { ...values };
   if (legacyWordWrap) {
     migrated['editor.wordWrap'] = values['editor.wordWrap'] ? 'on' : 'off';
+  }
+  if (legacyAutoDetect) {
+    if (values['window.autoDetectColorScheme'] === true) {
+      migrated['appearance.theme'] = 'system';
+    }
+    delete migrated['window.autoDetectColorScheme'];
+  }
+  if (legacyProductIcon) {
+    const product = values['workbench.productIconTheme'];
+    if (product === 'animated' || product === 'static' || product === 'codicons') {
+      migrated['appearance.uiIconPack'] = product;
+    }
+    delete migrated['workbench.productIconTheme'];
   }
   const fills = present
     .map((alias) => ({ alias, value: values[alias], ...resolveCurrentKey(alias, aliases) }))

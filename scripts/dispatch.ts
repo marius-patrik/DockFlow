@@ -6,7 +6,13 @@
  * worktree, and prints the task brief skeleton with the slot facts
  * filled in. Integration is the mirror: scripts/merge-queue.ts.
  *
- * Usage: bun scripts/dispatch.ts <task-slug>
+ * Usage: bun scripts/dispatch.ts <task-slug> [--stack-on <branch>]
+ *
+ * Dependent work stacks (Patrik 2026-12-28, native GitHub PR stacks):
+ * --stack-on <parent-branch> branches off the parent tip and the PR
+ * bases on the parent, not dev — stacks on stacks, branches off stack
+ * branches, independent streams landing bottom-up. Default for any
+ * task that needs unlanded work; dev is only for independent work.
  */
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -15,10 +21,13 @@ import { evaluateLoad, parseLoadThresholds, readLoadSample } from './load-aware'
 
 const root = path.resolve(import.meta.dir, '..');
 const task = process.argv[2];
-if (!task || (task.startsWith('-') && task !== '--check')) {
-  console.error('usage: bun scripts/dispatch.ts <task-slug>');
+const stackAt = process.argv.indexOf('--stack-on');
+const stackOn = stackAt >= 0 ? process.argv[stackAt + 1] : undefined;
+if (!task || (task.startsWith('-') && task !== '--check') || (stackAt >= 0 && !stackOn)) {
+  console.error('usage: bun scripts/dispatch.ts <task-slug> [--stack-on <parent-branch>]');
   process.exit(2);
 }
+const prBase = stackOn ?? 'dev';
 
 // Admission (Patrik 2026-12-28 16:57): production starts while
 // batches land; waiting for drain is not a mechanism. Pile size is
@@ -97,12 +106,15 @@ let admission: ReturnType<typeof admissionDecision>;
 // Slot claim always creates the worktree (agent-slot claim defaults
 // to --worktree since phase 2; --no-worktree is the explicit opt-out
 // for read-only/docs slots and is not offered here).
-const proc = Bun.spawn(['bun', 'scripts/agent-slot.ts', 'claim', task], {
-  cwd: root,
-  env: { ...process.env, DOCKFLOW_MAX_SLOTS: process.env.DOCKFLOW_MAX_SLOTS ?? '16' },
-  stdout: 'pipe',
-  stderr: 'inherit',
-});
+const proc = Bun.spawn(
+  ['bun', 'scripts/agent-slot.ts', 'claim', task, ...(stackOn ? ['--base', stackOn] : [])],
+  {
+    cwd: root,
+    env: { ...process.env, DOCKFLOW_MAX_SLOTS: process.env.DOCKFLOW_MAX_SLOTS ?? '16' },
+    stdout: 'pipe',
+    stderr: 'inherit',
+  },
+);
 const out = await new Response(proc.stdout).text();
 if ((await proc.exited) !== 0) {
   console.error('dispatch: slot claim failed — queue the task, do not share a checkout');
@@ -148,6 +160,7 @@ writeFileSync(
     `DOCKFLOW_SCRATCH=${slot.scratchDir}`,
     'DOCKFLOW_REQUIRE_WORKTREE=1',
     `DOCKFLOW_BATCH=${admission.batch}`,
+    `DOCKFLOW_PR_BASE=${prBase}`,
     '',
   ].join('\n'),
 );
@@ -165,8 +178,14 @@ console.log(
   `  integrate: auto-assigned ${admission.batch} (bun run land picks up the tip); merge-queue: bun scripts/merge-queue.ts ${slot.branch}`,
 );
 console.log(
+  `  pr base:  ${prBase}${stackOn ? ' (stacked: lands after its parent, retargeted to dev on parent merge)' : ''}`,
+);
+console.log(
+  `  open PR:  gh pr create --base ${prBase} --head ${slot.branch} (ready, auto-merge armed when root)`,
+);
+console.log(
   '  rules:    commit atomically in the worktree; heavy commands via scripts/heavy-gate.ts;',
 );
 console.log(
-  '            branch off dev, merge into dev; never commit on dev/main (guard enforces).',
+  '            never commit on dev/main (guard enforces); dependent follow-ups stack on this branch.',
 );
