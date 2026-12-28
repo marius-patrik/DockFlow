@@ -381,8 +381,6 @@ export function ShellLayoutProvider({ children }: { children: ReactNode }) {
     return found?.region ?? null;
   };
 
-  const normalizeDragId = (id: string) => (id.startsWith('row:') ? id.slice(4) : id);
-
   const onDragStart = (event: DragStartEvent) => {
     dragOrigin.current = useAppStore.getState().shellLayout;
     const data = event.active.data.current as { elementId?: string } | undefined;
