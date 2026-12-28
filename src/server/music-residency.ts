@@ -68,7 +68,7 @@ export const musicResidencyProcedures = {
     capabilities: SOURCE_CAPABILITIES,
     resolverOrder: ['same-device client', 'server', 'remote', 'relay', 'youtube'],
     status: {
-      fileSystemAccessPicker: 'pending',
+      fileSystemAccessPicker: 'live',
       tauriNativeSource: 'pending',
       resumableChunkedUpload: 'pending',
       relayTransport: 'pending',
