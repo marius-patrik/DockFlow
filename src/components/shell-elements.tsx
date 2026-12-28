@@ -39,7 +39,7 @@ import {
   X,
 } from '@/components/AnimatedIcon';
 import { AccountMenu } from '@/components/AuthControls';
-import { ClipboardButton } from '@/components/ClipboardManager';
+import { ClipboardButton } from '@/components/ClipboardButton';
 import { getFileTreeActions } from '@/components/FileTree';
 import { GlobalToolbar } from '@/components/GlobalToolbar';
 import { HostSwitcher } from '@/components/HostSwitcher';
