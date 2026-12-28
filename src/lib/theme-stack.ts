@@ -2,11 +2,9 @@
  * Stacking themes + profiles.
  *
  * A profile is a FOLDER of YAML documents. Built-ins ship as resource
- * packs under .data/resourcepacks/<pack>/profiles/ (the zed pack still
- * ships as profiles/zed/*.json); user profiles use the same names:
+ * packs under .data/resourcepacks/<pack>/profiles/; user profiles use the same names:
  * A built-in profile is a RESOURCE PACK: YAML documents under
- * .data/resourcepacks/<pack>/profiles/ (the zed pack still ships as
- * profiles/zed/*.json). A user profile folder is YAML documents:
+ * .data/resourcepacks/<pack>/profiles/. A user profile folder is YAML documents:
  *   profile.yaml    manifest {id,label,description,stack}
  *   layout.yaml     {kind:'layout',  label, settings:{…}}
  *   color.yaml      {kind:'color',   label, settings:{…}}
@@ -16,8 +14,7 @@
  *   keybindings.yaml  {kind:'keybindings',label,settings:{'keybindings.overrides':{…}}}
  *   video.yaml      {kind:'video', label, settings:{'video.*':…}}
  * A built-in profile is a RESOURCE PACK: a folder of YAML documents
- * under .data/resourcepacks/<pack>/profiles/ (the zed pack still
- * ships as profiles/zed/*.json); a user profile folder is the same
+ * under .data/resourcepacks/<pack>/profiles/; a user profile folder is the same
  * YAML document shape:
  *   profile.yaml      manifest {id,label,description,stack}
  *   layout.yaml       {kind:'layout',  label, settings:{…}}
@@ -29,8 +26,7 @@
  *   video.yaml        {kind:'video', label, settings:{'video.*':…}}
  * A built-in profile is a RESOURCE PACK: a folder of documents under
  * .data/resourcepacks/<pack>/ (manifest in profiles/, layers in
- * layouts/ themes/ icons/ profiles/; the zed pack still ships as
- * profiles/zed/*.json). The profile documents are YAML:
+ * layouts/ themes/ icons/ profiles/). The profile documents are YAML:
  *   profiles/profile.yaml    manifest {id,label,description,stack}
  *   profiles/layout.yaml     {kind:'layout',  label, settings:{…}}
  *   profiles/color.yaml      {kind:'color',   label, settings:{…}}
