@@ -500,34 +500,25 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   gate `tests/unit/ux-checklist-h-a11y.test.ts`.)
 - [ ] **P0** Logical tab order; roving tabindex in lists/menus/tabs;
   focus trapped in dialogs/menus/palette and restored on close.
-<<<<<<< HEAD
   (Custom tablists — shell-edit, document/PDF sidebars, KiCad, document
   shapes/text bars — and the pinned jump menu now rove via
   `src/lib/accessibility/handle-roving-key-down.ts`, one tab stop,
   arrows/Home/End; no positive tabindex anywhere. Lists and the
-  keyboard-walk evidence remain.)
-=======
-  (Base UI dialog/menu/select primitives trap + restore focus and
-  rove within menus; shell-wide tab-order walk + list roving audit
-  remain.)
->>>>>>> origin/dev
+  keyboard-walk evidence remain. Base UI dialog/menu/select primitives
+  trap + restore focus and rove within menus; shell-wide tab-order
+  walk + list roving audit remain.)
 - [x] **P0** Skip links + landmarks: one `<main>`, labelled navs,
   `html lang` follows i18n locale (empty today) — accept: DOM audit.
 - [ ] **P0** Every icon-only control has an accessible name (done
   2026-12-28: 34 labelled, gate `icon-button-accessible-names.test.ts`);
   every input a label; live regions announce toasts, save state, chat
-<<<<<<< HEAD
   streaming completion, terminal bell (opt-in). (120+ previously
   unlabelled inputs/selects/textareas labelled from their visible
   sibling labels — audit: 0 unlabelled select/textarea, remaining
-  inputs are hidden file pickers; sync/music status and chat
-  completion announce via sr-only live text. Terminal bell remains.)
-=======
-  streaming completion, terminal bell (opt-in). (Toasts announce via
-  the Base UI viewport `aria-live="polite"`; sync/save state is a
-  `role="status"` region. Chat streaming completion + opt-in terminal
-  bell announcements remain.)
->>>>>>> origin/dev
+  inputs are hidden file pickers; toasts announce via the Base UI
+  viewport `aria-live="polite"`, sync/save state is a `role="status"`
+  region, sync/music status and chat completion announce via sr-only
+  live text. Terminal bell remains.)
 - [ ] **P0** Full keyboard paths for drag operations (tab move, panel
   split/float, pinned reorder, diagram edit, file move) with visible
   drop indicators. (Tab move left/right buttons in the group header;
@@ -547,17 +538,12 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   `src/forced-colors.css` maps every semantic surface var to a system
   colour, removes shadow/blur depth cues, focus outline + selection +
   GrayText disabled; gate `tests/unit/forced-colors.test.ts`. Zoom/
-<<<<<<< HEAD
   text-spacing part remains, box stays open. Zoom/text-spacing slice:
   `text-size-adjust: 100%`, control labels wrap instead of clipping,
   narrow-viewport horizontal-scroll guard in `src/text-flow.css`;
-  200% screenshot evidence remains.)
-=======
-  text-spacing part remains, box stays open. 2026-12-28:
   prose-bearing elements wrap under text-spacing overrides and
   keyboard focus scrolls clear of sticky chrome —
-  `src/ux-foundations.css`.)
->>>>>>> origin/dev
+  `src/ux-foundations.css`; 200% screenshot evidence remains.)
 - [x] **P1** Shortcut conflicts detected on rebind with resolution UI;
   shortcut cheat-sheet overlay (`?`) generated from live bindings.
   (Phase 3 cheat sheet; phase 6 resolution UI — replace/swap/retry/
