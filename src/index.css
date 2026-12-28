@@ -726,6 +726,10 @@ svg.lucide.size-40,
   --account-bar-avatar-size: 1.5rem;
   --account-bar-avatar-radius: var(--radius-md);
   --account-bar-avatar-font-size: 0.625rem;
+  /* Setup checklist: flat list (no outer card); geometry only. */
+  --setup-checklist-max-width: 28rem;
+  --setup-checklist-gap: 0.5rem;
+  --setup-checklist-row-padding-block: 0.375rem;
   --collapsed-rail-button-size: max(var(--chrome-element-height), var(--min-target-size));
   --sidebar-section-header-height: var(--density-row-height);
   --sidebar-section-header-font-size: var(--sidebar-header-font-size, 0.75rem);
