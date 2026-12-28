@@ -116,7 +116,7 @@ function GeneralSettings({ fullName }: { fullName: string }) {
           value={name}
           onChange={setName}
           onEnter={submit}
-          error={errors.find((e) => e.fieldId === 'repo-settings-name')?.message}
+          error={errors.find((e) => e.fieldId === 'repo-settings-name')?.message ?? ''}
         />
         <SettingsRequiredField
           id="repo-settings-default-branch"
@@ -124,7 +124,7 @@ function GeneralSettings({ fullName }: { fullName: string }) {
           value={defaultBranch}
           onChange={setDefaultBranch}
           onEnter={submit}
-          error={errors.find((e) => e.fieldId === 'repo-settings-default-branch')?.message}
+          error={errors.find((e) => e.fieldId === 'repo-settings-default-branch')?.message ?? ''}
         />
         <div className="grid gap-1 text-xs text-muted-foreground sm:col-span-2">
           {t('repository.settingsPage.description')}
@@ -523,7 +523,7 @@ function RulesetsSettings({ fullName }: { fullName: string }) {
           value={name}
           onChange={setName}
           onEnter={submit}
-          error={errors.find((e) => e.fieldId === 'repo-settings-ruleset-name')?.message}
+          error={errors.find((e) => e.fieldId === 'repo-settings-ruleset-name')?.message ?? ''}
           className="h-7 w-44"
         />
         <Input

@@ -1185,7 +1185,6 @@ async function landBatches(
   const clean = sized.filter((t) => !t.dirty);
   for (const t of sized.filter((t) => t.dirty)) console.log(`  skip dirty tip ${t.branch}`);
   const groups = speculative ? graphColourBatches(clean) : partitionBatches(clean, batches);
-  const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
   console.log(
     `land-all: ${clean.length} clean tip(s) in ${groups.length} parallel batch(es)` +
       `${speculative ? ' (speculative graph-coloured mega-batches, CI in parallel, no integrator order)' : ''}: ` +
@@ -1220,7 +1219,7 @@ async function landBatches(
       await git(['fetch', 'origin', base]);
       if (speculative) await closeSuperseded(batch.landed);
       await cleanupBatch(batch, true);
-      return;
+      return true;
     }
     if (outcome === 'check-failed' && batch.landed.length > 1 && depth < 6) {
       const halves = splitTips(batch.landed);
@@ -1230,19 +1229,14 @@ async function landBatches(
       await cleanupBatch(batch, false);
       // Bisect halves build and land concurrently: a red mega-
       // batch costs one parallel CI round, not two serial ones.
-      await Promise.all(
+      const results = await Promise.all(
         halves.map(async (half) => {
           await git(['fetch', 'origin', base]);
-          const child = await buildBatch(
-            splitCounter++,
-            `${stamp}s${depth + 1}`,
-            half,
-            `origin/${base}`,
-          );
-          await landOrBisect(child, depth + 1);
+          const child = await buildBatch(splitCounter++, half, `origin/${base}`);
+          return landOrBisect(child, depth + 1);
         }),
       );
-      return;
+      return results.some(Boolean);
     }
     failures.push(
       outcome === 'check-failed' && batch.landed.length === 1

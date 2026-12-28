@@ -15,6 +15,7 @@ import { omitUndefined } from '../lib/omit-undefined';
 import { decryptPassword, encryptPassword } from './db-drivers';
 import { fetchUpstream } from './fetch-upstream';
 import { protectedProcedure, requireDb, t } from './procedure';
+import { stripAnsiEscapes } from './strip-ansi-escapes';
 
 /**
  * GitHub login via the GitHub CLI device flow (`gh auth login --web`).
@@ -573,8 +574,7 @@ async function doStart(userId: string, hostname: string): Promise<GithubAuthStat
   let enterSent = false;
   const onData = (chunk: Buffer) => {
     // Strip ANSI escapes defensively (NO_COLOR/TERM=dumb should suffice).
-    // biome-ignore lint/suspicious/noControlCharactersInRegex: stripping ANSI escapes
-    const text = chunk.toString('utf8').replace(/\u001b\[[0-9;]*m/g, '');
+    const text = stripAnsiEscapes(chunk.toString('utf8'));
     flow.outputTail = (flow.outputTail + text).slice(-8_000);
     if (!flow.code) {
       const match = flow.outputTail.match(/one-time code:\s*([A-Z0-9]{4}-[A-Z0-9]{4})/i);

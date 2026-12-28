@@ -25,6 +25,9 @@ import { mutationToast } from './mutation-toast';
 import { useInvalidateDb } from './use-invalidate-db';
 import { validateCreateTableDraft } from './validate-create-table-draft';
 
+/** A draft column row; draftId is its stable React identity while editing. */
+type DraftColumn = NewColumn & { draftId: string };
+
 export function CreateTableDialog({
   open,
   onOpenChange,
@@ -46,15 +49,23 @@ export function CreateTableDialog({
   const trpc = useTRPC();
   const invalidate = useInvalidateDb();
   const [name, setName] = useState('');
-  const [columns, setColumns] = useState<NewColumn[]>([
+  const [columns, setColumns] = useState<DraftColumn[]>(() => [
     {
+      draftId: crypto.randomUUID(),
       name: 'id',
       type: engine === 'sqlite' ? 'serial' : 'bigserial',
       nullable: false,
       primaryKey: true,
       default: '',
     },
-    { name: '', type: 'text', nullable: true, primaryKey: false, default: '' },
+    {
+      draftId: crypto.randomUUID(),
+      name: '',
+      type: 'text',
+      nullable: true,
+      primaryKey: false,
+      default: '',
+    },
   ]);
 
   const [submitted, setSubmitted] = useState(false);
@@ -124,8 +135,7 @@ export function CreateTableDialog({
         </div>
         <div className="grid gap-4">
           {columns.map((column, index) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: editable draft rows have no stable id yet
-            <div key={index} className="rounded-md border border-border p-3">
+            <div key={column.draftId} className="rounded-md border border-border p-3">
               <div className="mb-2 flex items-center">
                 <span className="text-xs font-medium text-muted-foreground">
                   Column {index + 1}
@@ -147,7 +157,11 @@ export function CreateTableDialog({
                 engine={engine}
                 value={column}
                 onChange={(next) =>
-                  setColumns(columns.map((entry, i) => (i === index ? next : entry)))
+                  setColumns(
+                    columns.map((entry, i) =>
+                      i === index ? { ...next, draftId: entry.draftId } : entry,
+                    ),
+                  )
                 }
               />
             </div>
@@ -158,7 +172,14 @@ export function CreateTableDialog({
             onClick={() =>
               setColumns([
                 ...columns,
-                { name: '', type: 'text', nullable: true, primaryKey: false, default: '' },
+                {
+                  draftId: crypto.randomUUID(),
+                  name: '',
+                  type: 'text',
+                  nullable: true,
+                  primaryKey: false,
+                  default: '',
+                },
               ])
             }
           >
@@ -186,7 +207,13 @@ export function CreateTableDialog({
                 connectionId,
                 schema,
                 name: name.trim(),
-                columns: columns.map((column) => ({ ...column, name: column.name.trim() })),
+                columns: columns.map((column) => ({
+                  name: column.name.trim(),
+                  type: column.type,
+                  nullable: column.nullable,
+                  primaryKey: column.primaryKey,
+                  default: column.default,
+                })),
               });
             }}
           >

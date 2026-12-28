@@ -60,8 +60,7 @@ console.log(
 // Preflight gate (see header): checked-out branch only.
 {
   const current = (await run(['git', 'branch', '--show-current'], { capture: true })).out.trim();
-  const skip =
-    args.includes('--skip-preflight') || process.env.DOCKFLOW_SKIP_PREFLIGHT === '1';
+  const skip = args.includes('--skip-preflight') || process.env.DOCKFLOW_SKIP_PREFLIGHT === '1';
   if (skip) console.log('github-push: WARNING preflight skipped explicitly');
   if (shouldPreflight({ branches, current, skip })) {
     const pf = await run(['bun', 'run', 'scripts/preflight.ts']);

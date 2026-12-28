@@ -6,11 +6,30 @@ import { loadingExplanation } from '@/lib/panel-states/loading-explanation';
 
 export type PanelSkeletonLayout = 'list' | 'table' | 'cards' | 'detail';
 
-const ROWS: Record<PanelSkeletonLayout, string[]> = {
-  list: ['h-8 w-full', 'h-8 w-11/12', 'h-8 w-full', 'h-8 w-2/3'],
-  table: ['h-8 w-full', 'h-6 w-full', 'h-6 w-full', 'h-6 w-full', 'h-6 w-3/4'],
-  cards: ['h-24 w-full', 'h-24 w-full', 'h-24 w-2/3'],
-  detail: ['h-8 w-56 max-w-full', 'min-h-24 flex-1 w-full', 'h-4 w-1/2'],
+const ROWS: Record<PanelSkeletonLayout, { id: string; className: string }[]> = {
+  list: [
+    { id: 'list-1', className: 'h-8 w-full' },
+    { id: 'list-2', className: 'h-8 w-11/12' },
+    { id: 'list-3', className: 'h-8 w-full' },
+    { id: 'list-4', className: 'h-8 w-2/3' },
+  ],
+  table: [
+    { id: 'table-1', className: 'h-8 w-full' },
+    { id: 'table-2', className: 'h-6 w-full' },
+    { id: 'table-3', className: 'h-6 w-full' },
+    { id: 'table-4', className: 'h-6 w-full' },
+    { id: 'table-5', className: 'h-6 w-3/4' },
+  ],
+  cards: [
+    { id: 'cards-1', className: 'h-24 w-full' },
+    { id: 'cards-2', className: 'h-24 w-full' },
+    { id: 'cards-3', className: 'h-24 w-2/3' },
+  ],
+  detail: [
+    { id: 'detail-1', className: 'h-8 w-56 max-w-full' },
+    { id: 'detail-2', className: 'min-h-24 flex-1 w-full' },
+    { id: 'detail-3', className: 'h-4 w-1/2' },
+  ],
 };
 
 /**
@@ -39,9 +58,8 @@ export function PanelSkeleton(props: {
       data-panel-state="loading"
       className="box-border flex h-full min-h-0 flex-col gap-3 overflow-hidden p-4"
     >
-      {ROWS[props.layout ?? 'detail'].map((row, index) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: fixed skeleton rows
-        <Skeleton key={index} className={row} />
+      {ROWS[props.layout ?? 'detail'].map((row) => (
+        <Skeleton key={row.id} className={row.className} />
       ))}
       <div className="flex shrink-0 flex-wrap items-center gap-2">
         <p className="text-sm text-muted-foreground">

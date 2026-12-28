@@ -80,10 +80,10 @@ export async function solveSketchPlanegcs(
       entities: out,
       solved: String(status) !== 'Failed' && diagnostics.solved,
       conflictingConstraintIds: conflicting.length
-        ? conflicting.map((id) => id.replace(/^c-/, ''))
+        ? conflicting.map((id: string) => id.replace(/^c-/, ''))
         : diagnostics.conflictingConstraintIds,
       redundantConstraintIds: redundant.length
-        ? redundant.map((id) => id.replace(/^c-/, ''))
+        ? redundant.map((id: string) => id.replace(/^c-/, ''))
         : diagnostics.redundantConstraintIds,
     };
   } catch {

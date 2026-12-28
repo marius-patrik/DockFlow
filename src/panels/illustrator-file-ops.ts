@@ -147,8 +147,9 @@ export function useIllustratorFileOps(prev: ReturnType<typeof useIllustratorPoin
           decision === 'prompt-read-only'
             ? i18n.t('confirmDialog.discardReadOnlyTitle')
             : i18n.t('confirmDialog.openAnywayTitle'),
-        description:
-          decision === 'prompt-read-only' ? undefined : i18n.t('confirmDialog.openAnywayBody'),
+        ...(decision === 'prompt-read-only'
+          ? {}
+          : { description: i18n.t('confirmDialog.openAnywayBody') }),
         actionLabel: i18n.t('confirmDialog.openAnyway'),
         cancelLabel: i18n.t('confirmDialog.keepEditing'),
         destructive: true,

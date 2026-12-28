@@ -1,18 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  CircleHelp,
-  ClipboardList,
-  Columns2,
-  Database,
-  History,
-  Keyboard,
-  MessageSquare,
-  PanelBottom,
-  PanelLeft,
-  PictureInPicture2,
-  Rows2,
-  Save,
-} from 'lucide-react';
+import { CircleHelp, Database, History, MessageSquare } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -21,11 +8,10 @@ import {
   LogOut,
   Maximize2,
   RefreshCw,
-  RotateCcw,
   Search,
-  X,
 } from '@/components/AnimatedIcon';
 import { saveMirror } from '@/components/chat/api';
+import { paletteLayoutActions } from '@/components/command-palette/layout-actions';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { ShortcutChips } from '@/components/ShortcutChips';
 import {
@@ -41,7 +27,6 @@ import {
 import { toast } from '@/components/ui/toast';
 import { signOut, useSession } from '@/lib/auth-client';
 import { openBrowserTab } from '@/lib/browser-engine';
-import { openClipboardManager } from '@/lib/clipboard';
 import { FileTypeIcon } from '@/lib/file-icons';
 import { buildHelpSearchIndex } from '@/lib/help-search/build-help-search-index';
 import { searchHelpEntries } from '@/lib/help-search/search-help-entries';
@@ -53,19 +38,7 @@ import {
   useKeybindingsVersion,
 } from '@/lib/keybindings';
 import { labsFlagEnabled } from '@/lib/labs/labs-flag-enabled';
-import {
-  closeActivePanel,
-  floatActivePanel,
-  maximizeActivePanel,
-  openPanel,
-  PANEL_IDS,
-  panelTitle,
-  resetLayout,
-  saveLayout,
-  splitPanel,
-  toggleSecondaryPanel,
-  toggleSecondarySidebar,
-} from '@/lib/layout';
+import { openPanel, PANEL_IDS, panelTitle } from '@/lib/layout';
 import { setOmnibarPaletteOpen, useActiveOmnibarContribution } from '@/lib/omnibar';
 import type { CommandArgument } from '@/lib/palette/command-argument';
 import { commandArgumentError } from '@/lib/palette/command-argument-error';
@@ -233,42 +206,7 @@ export function CommandPalette({
     (id) => `panel-${id}`,
     (id) => `Open ${panelTitle(id)} ${panelSearchAliases(id)}`,
   );
-  const layoutActions = [
-    {
-      label: 'Edit shell layout',
-      icon: Maximize2,
-      action: () => useAppStore.getState().setShellEditMode(true),
-    },
-    { label: 'Split right', icon: Columns2, action: () => splitPanel('right') },
-    { label: 'Split below', icon: Rows2, action: () => splitPanel('below') },
-    { label: 'Float panel', icon: PictureInPicture2, action: floatActivePanel },
-    { label: 'Maximize / restore panel', icon: Maximize2, action: maximizeActivePanel },
-    { label: 'Close active panel', icon: X, action: closeActivePanel },
-    { label: 'Toggle secondary panel', icon: PanelBottom, action: toggleSecondaryPanel },
-    { label: 'Toggle secondary sidebar', icon: PanelLeft, action: toggleSecondarySidebar },
-    { label: 'Clipboard history', icon: ClipboardList, action: openClipboardManager },
-    {
-      label: 'Keyboard shortcuts',
-      icon: Keyboard,
-      action: () => runCommandById('help.shortcuts'),
-    },
-    {
-      label: 'Save layout',
-      icon: Save,
-      action: () => {
-        saveLayout();
-        toast.successCopy({ done: 'Layout saved', detail: 'Synced to your account' });
-      },
-    },
-    {
-      label: 'Reset layout (close all)',
-      icon: RotateCcw,
-      action: () => {
-        resetLayout();
-        toast.add({ title: 'Layout reset — workspace empty' });
-      },
-    },
-  ];
+  const layoutActions = paletteLayoutActions();
   const layoutItems = byScore(
     layoutActions,
     (item) => `layout-${item.label}`,

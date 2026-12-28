@@ -54,10 +54,6 @@ settings:
           flexShrink: 1
           flexBasis: auto
           align: auto
-          flexGrow: 0
-          flexShrink: 1
-          flexBasis: auto
-          align: auto
       statusbar:
         - instanceId: statusbar-location-switcher
           elementId: location-switcher

@@ -1,3 +1,4 @@
+import { isControlCharacter } from './is-control-character';
 import { parseA1Range } from './sheet-a1-range';
 import { SHEET_BUILT_IN_CELL_STYLES } from './sheet-cell-style-catalogue';
 import {
@@ -45,8 +46,7 @@ export function isValidCellStyleName(name: string): boolean {
     trimmed.length <= 255 &&
     trimmed === name &&
     !/[[\]:*?/\\]/.test(name) &&
-    // biome-ignore lint/suspicious/noControlCharactersInRegex: rejecting controls is the point
-    !/[\u0000-\u001f\u007f]/.test(name)
+    ![...name].some(isControlCharacter)
   );
 }
 

@@ -102,7 +102,7 @@ export async function handleBrowserRequest(
       // header-heavy sites (YouTube) overflow Node's 16 KB header
       // limit in the dev proxy and fail as 500/502. See
       // frame-fetch-result.ts.
-      return new Response(frameFetchResult(result), {
+      return new Response(frameFetchResult(result) as Uint8Array<ArrayBuffer>, {
         status: 200,
         headers: {
           'content-type': 'application/octet-stream',

@@ -196,3 +196,17 @@ Keep current same-change, positive-only.
   diagrams; adopt current base when retries exhaust so the next save
   never re-sends the same stale base). User-initiated actions keep
   real errors. Gate: `tests/unit/console-errors-desktop.test.ts`.
+- `layouts.save` is idempotent for an identical blob; the client
+  re-pushes only on a strictly newer timestamp with canonical-JSON
+  dedupe (no 409 save loop). Sheet View validates refs/zoom
+  fail-closed, syncs zoom/mode only to the window showing that sheet,
+  and offers custom zoom percent. Backup/restore (`ops/backup.md`,
+  pg_dump + sha256 manifest, fail-closed guards, drill) probes pg
+  binaries honouring the passed env; `db:push` refuses production
+  (`scripts/db-push.ts`) and ensure-stack renders/installs/enables
+  the daily backup timer.
+- Sheet review mentions ignore plain emails/trailing punctuation (one
+  canonical `parseMentions`); note conversion is atomic; blank alt
+  text flags. Agent-slot claim is refused with exit 75 under overload
+  (`DOCKFLOW_ALLOW_OVER_LOAD` overrides). `user_email_lower_idx` is a
+  unique `lower(email)` index.

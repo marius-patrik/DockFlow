@@ -75,6 +75,7 @@ try {
       // No layout-shift support: leave the marker unset (verdict fails).
     }
   });
+  const navStart = Date.now();
   await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 180_000 });
   // Shell interactive (UX §10): first shell region painted and
   // answering input — proxied by the statusbar/titlebar mounting.
@@ -197,7 +198,7 @@ try {
   }
   report('palette keystroke', keySamples, PERF_BUDGET.latencyMs.paletteKeystroke);
 
-  const gaps = await page
+  const gaps: number[] = await page
     .evaluate(
       () => (window as unknown as { __dockflowFrameGaps?: number[] }).__dockflowFrameGaps ?? [],
     )
@@ -216,7 +217,7 @@ try {
         : 'no frames recorded (client unobserved)'),
   );
 
-  const shifts = await page
+  const shifts: LayoutShiftEntry[] | null = await page
     .evaluate(
       () =>
         (window as unknown as { __dockflowLayoutShifts?: LayoutShiftEntry[] })

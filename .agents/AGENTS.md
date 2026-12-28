@@ -1,32 +1,25 @@
 # AGENTS.md — Dockflow
 
-Self-maintaining: **every agent that changes this repo updates this file in the
-same change** when it adds a panel/feature, changes architecture/conventions,
-discovers a gotcha, or fixes a bug class worth not repeating. Keep it short and
-accurate; delete stale lines instead of appending contradictions. Date entries
-that may age. Do not record secrets, tokens, or personal data here.
+Self-maintaining: **every agent that changes this repo updates this file in the same change**
+when it adds a panel/feature, changes architecture/conventions, discovers a gotcha, or fixes a
+bug class worth not repeating. Keep it short and accurate; delete stale lines instead of
+appending contradictions. Date entries that may age. No secrets/tokens/personal data here.
 
 ## What this is
 
-Dockflow: desktop-style web app for anyone (Tauri native shell in `apps/native/`, never Electron), AGPL-3.0-only (`LICENSE`), ratified target product. Owner: Patrik (Europe/Prague). Dev runs on Muse's VM; live client on Patrik's Mac at
-`http://127.0.0.1:5173` (reverse SSH tunnel) and tailnet-only
-`https://mac.taildbbf82.ts.net:8443` (Tailscale Serve). No public exposure,
-every commit pushed straight to GitHub, local branches always match remote — enforced by `.githooks/post-commit` + `bun run github:sync` exit-failure on mismatch (Patrik 2026-12-27/28).
+Dockflow: desktop-style web app for anyone (Tauri native shell in `apps/native/`, never Electron), AGPL-3.0-only (`LICENSE`), ratified target product. Owner: Patrik (Europe/Prague). Agents/dev run on Muse's VM; live client served from Patrik's Windows desktop,
+tailnet-only `https://desktop.taildbbf82.ts.net:8443` (Tailscale Serve), auto-updating to
+`origin/dev`. No public exposure, every commit pushed straight to GitHub, local branches always match remote — enforced by `.githooks/post-commit` + `bun run github:sync` exit-failure on mismatch (Patrik 2026-12-27/28).
 
 ## Stack
 
-Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM;
-signed auto-update via tauri-plugin-updater, TODO 111), Dockview, i18next (EN/CS/SK), Zustand, PostgreSQL (plain, never Supabase;
-embedded cluster, data `.postgres-data/`) + Drizzle, tRPC + TanStack Query,
-Better Auth, Tailwind 4 + shadcn Base UI Nova (33 ui primitives in use; toast/field are the Base UI forms),
-Biome, Monaco, xterm.js (Bun PTY), Motion, Lucide Animated (UI icons),
-Simple Icons (file/product icons), TanStack Virtual/Table, React Flow + Dagre,
-simple-git + dugite, Octokit, @vscode/ripgrep, @parcel/watcher,
-react-diff-view, mermaid, mysql2, react-colorful, @dnd-kit, Vercel AI SDK +
-LiteLLM gateway, ACP SDK, Scramjet (browser tab), Tiptap + Typst + pandoc
-(document tab), @noble/ciphers+hashes + otpauth + cbor-x (keychain).
-Hairline UI in `src/components/hairline/` (319/343; 24 Pro missing),
-React Bits in `src/components/react-bits/` (242). Vendor dirs lint-exempt.
+Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockview,
+i18next (EN/CS/SK), Zustand, PostgreSQL (plain, never Supabase; embedded cluster, data
+`.postgres-data/`) + Drizzle, tRPC + TanStack Query, Better Auth, Tailwind 4 + shadcn
+Base UI Nova (toast/field are the Base UI forms), Biome, Monaco, xterm.js (Bun PTY).
+Feature libraries (icons, virtual/table, React Flow, git, mermaid, AI/ACP, Scramjet,
+document, keychain) are in `package.json`. Vendor UI: Hairline
+`src/components/hairline/`, React Bits `src/components/react-bits/` (both lint-exempt).
 Binaries in `~/workspace/tools/`.
 
 ## Rules from Patrik (binding)
@@ -106,23 +99,19 @@ Binaries in `~/workspace/tools/`.
   input/diagram node+edge/chrome/empty. No per-component `ContextMenu`
   wrappers for app targets — register a provider instead. Right-clicking a
   non-active tab acts on that tab (by-id ops in `src/lib/layout.ts`).
-- **Context menu fully customizable** (`src/lib/context-menu-config.ts`,
-  Settings → Context menu): `general.contextMenu` JSON layer (profile
-  folders ship it as `context-menu.yaml`, a stackable theme layer) filters/
-  renames/reorders/regroups hook actions per target type (`*` = everywhere;
-  group name = submenu, `primary` = top-level; submenu order/renames too)
-  and adds custom actions (command/panel/file/url/shell-in-terminal, with
-  `{path}`/`{name}`/`{label}`/`{href}`/`{src}` templates). Hook
-  contributions remain the source; customization only transforms them.
-  Built-in sections are ToolbarAction lists with stable ids
-  (`clipboard.*`, `window.*`, `layout.*`, `view.*`, `app.*`, `tab.*`).
-  Per-scope `sections`/`hiddenSections`/`rootSections` order, hide and
-  flatten menu sections (`resolveContextMenuSections`); clipboard always
-  renders at root in every profile and cannot be hidden or demoted to a
-  submenu (Patrik 2026-12-28) — a target's own cut/copy/paste replace
-  the generic duplicates. Panel contributions come only from a click
-  inside that panel's content (`data-panel-id` ancestry, stamped by
-  panel-registry) or its tab, never the active panel.
+- **Context menu fully customizable** (`src/lib/context-menu-config.ts`):
+  `general.contextMenu` JSON layer (profiles ship `context-menu.yaml`, a stackable theme
+  layer) filters/renames/reorders/regroups hook actions per target type (`*` =
+  everywhere; group = submenu, `primary` = top-level; submenu order/renames too) and adds
+  custom actions (command/panel/file/url/shell-in-terminal, `{path}`/`{name}`/`{label}`/
+  `{href}`/`{src}` templates). Hook contributions are the source; customization only
+  transforms them. Built-in sections have stable ids (`clipboard.*`, `window.*`,
+  `layout.*`, `view.*`, `app.*`, `tab.*`); per-scope `sections`/`hiddenSections`/
+  `rootSections` order, hide and flatten them (`resolveContextMenuSections`). Clipboard
+  always renders at root in every profile, never hidden/demoted (Patrik 2026-12-28) — a
+  target's own cut/copy/paste replace the generic duplicates. Panel contributions come
+  only from a click inside that panel's content (`data-panel-id` ancestry) or its tab,
+  never the active panel.
 - Apps may have their own sidebars, consistent with the main sidebar.
 - Everything persists localStorage + Postgres per account ("data everywhere"); DB contract `.agents/notes/plans/database-design.md` (owner-scoped + FK-indexed tables enforced by `scripts/db-audit.ts`, UUIDv7 for new user-visible tables via `uuidv7PrimaryKey()` (`src/db/uuidv7.ts`; 33 legacy serial PKs are a db-audit allowlist ratchet that only shrinks, issue #305), jsonb payloads + promoted columns). App tables live one-per-file in `src/db/tables/` (re-exported by `src/db/schema.ts`); db-audit, db-migrations and db-uuidv7 scanners all include `src/db/tables/*.ts` — a scanner that only reads `*-schema.ts` silently drops tables. Workspace invites (`workspace_invites`, migration `drizzle/0003_workspace_invites.sql`): hashed single-use expiring tokens, owner/admin issue, admin invites member-only, never grants owner.
 - Save via File menu / Cmd+S. One account control only (sidebar footer).
@@ -174,21 +163,14 @@ Binaries in `~/workspace/tools/`.
   search, git, DB, AI, browser proxy, rendering heavy work on the server;
   client renders UI, sends edits, receives results/diffs. Exceptions by
   design: keychain vault crypto (client-side, zero-knowledge) and UI state.
-- Parity: Sheet/Slide/Document (Office), Database, KiCad PCB (531 items,
-  `.agents/notes/parity/kicad.md`, contract `.agents/notes/plans/kicad-editor.md`, stack
-  Clipper2/custom router/ngspice/three.js/OCCT, `kicad.*` auto-MCP,
-  `scripts/kicad-smoke.ts`), Blender 3D (715, `.agents/notes/parity/blender.md`,
-  `.agents/notes/plans/blender-editor.md`, server-side `src/lib/blender/`) and
-  Fusion 360 CAD (720, `.agents/notes/parity/fusion360.md`,
-  `.agents/notes/plans/fusion360-editor.md`, OCCT worker; custom LM solver pending)
-  — parity means every checklist box checked + verified; slice
-  inventories live in `.agents/notes/agents/parity-status.md` and the parity
-  docs, not here. Document content controls (§11) live 2026-12-28:
-  10 kinds, properties, design mode, XML mapping pane, protection
-  plugin (`.agents/notes/plans/document-content-controls.md`). Document app
-  includes code mode (former Code panel merged 2026-12-28; legacy
-  `editor` tab/pin/start migrate, `editor:<path>` file tabs stay;
-  contract `.agents/notes/plans/document-code-merge.md`).
+- Parity: Sheet/Slide/Document (Office), Database, KiCad PCB (531), Blender 3D (715),
+  Fusion 360 CAD (720) — checklists in `.agents/notes/parity/`, contracts in
+  `.agents/notes/plans/` (`kicad-editor`, `blender-editor`, `fusion360-editor`),
+  inventories in `.agents/notes/agents/parity-status.md`. Parity means every checklist
+  box checked + verified. KiCad stack Clipper2/custom router/ngspice/three.js/OCCT,
+  `kicad.*` auto-MCP, `scripts/kicad-smoke.ts`; Blender server-side `src/lib/blender/`;
+  Fusion OCCT worker, custom LM solver pending. Document includes code mode + content
+  controls (contracts `document-code-merge.md`, `document-content-controls.md` in plans/).
 - **Record Patrik's Dockflow messages verbatim** (Patrik 2026-12-28):
   every Dockflow-related message appended same-turn to
   `.agents/requests/YYYY-MM-DD.md` (format + redaction rules in its
@@ -199,12 +181,11 @@ Binaries in `~/workspace/tools/`.
 
 ## Performance (Patrik 2026-12-27: lag/input latency first, load second)
 
-Budgets (dev live client, the one Patrik uses): typing/omnibar/tab switch
-< 50 ms to paint; panel open instant from idle-prefetched chunk (< 100 ms,
-skeleton immediately otherwise); shell interactive < 2 s; initial JS ≤ 2.6 MB raw / 700 kB gzip, CSS ≤ 550 kB raw / 80 kB gzip
-(single source `scripts/perf-budget.ts`; AGENTS/PRD/verify all point
-there). `bun run verify` enforces bundle budgets + headless latency
-medians (`scripts/latency-check.ts`, 4x regression gate).
+Budgets (live client Patrik uses): typing/omnibar/tab switch < 50 ms to paint; panel open
+instant from idle-prefetched chunk (< 100 ms, skeleton immediately otherwise); shell
+interactive < 2 s; initial JS ≤ 2.6 MB raw / 700 kB gzip, CSS ≤ 550 kB raw / 80 kB gzip
+(single source `scripts/perf-budget.ts`). `bun run verify` enforces bundle budgets +
+headless latency medians (`scripts/latency-check.ts`, 4x regression gate).
 
 - **Interaction latency beats load time.** Never re-render the shell on a
   keystroke: subscriptions are per-key/per-slice (`useSetting` snapshots
@@ -231,9 +212,8 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
 
 ## Architecture notes
 
-Moved to [`.agents/notes/agents/architecture.md`](notes/agents/architecture.md)
-(autonomy phase 2 split: this file holds binding rules + gotchas;
-reference/history load just-in-time). Update it same-change.
+Reference detail: [`.agents/notes/agents/architecture.md`](notes/agents/architecture.md)
+(update same-change); this file holds binding rules + gotchas.
 
 ## Gotchas (do not regress)
 
@@ -263,38 +243,30 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
 
 ## Verification
 
-- `bun run verify` before reporting done (`scripts/verify.ts`; `--quick`
-  skips build + headless): docs presence/freshness, parity checkbox counts,
-  format check, lint, typecheck, unit tests (`tests/unit/*.test.ts`,
-  `bun run test`; pure libs — theme-stack, context-menu config, colour,
-  spacing tokens, diagram parser, keychain crypto; always run incl.
-  `--quick`), build, dead-code check (knip, config
-  `knip.json`, baseline `knip-baseline.json` for intentional exports —
-  new dead files/deps/exports fail, shrink baseline when items are deleted),
-  smoke tests (`scripts/*-smoke.ts`),
-  headless screenshot/DOM + flow tests (`scripts/e2e-flow.ts`,
-  `bun run test:e2e`: sign in as `e2e-test@example.com`, open panels,
-  settings change persists, terminal echo) when Chrome + dev server are
-  available. Contract: `.agents/notes/plans/test-floor.md`; new pure lib gets a
-  unit test file in the same change.
-  Exit 1 on any failure; report failures honestly, never silently skip.
+- `bun run verify` before reporting done (`scripts/verify.ts`; `--quick` skips build +
+  headless): docs presence/freshness, parity checkbox counts, format, lint, typecheck,
+  unit tests (`tests/unit/*.test.ts`, `bun run test`; always run incl. `--quick`), build,
+  dead-code (knip + `knip-baseline.json` for intentional exports — new dead
+  files/deps/exports fail, shrink baseline on deletion), smoke tests (`scripts/*-smoke.ts`),
+  headless screenshot/DOM + flow tests (`scripts/e2e-flow.ts`, `bun run test:e2e`: sign in
+  as `e2e-test@example.com`, open panels, settings persist, terminal echo) when Chrome +
+  dev server are available. Contract `.agents/notes/plans/test-floor.md`; new pure lib
+  gets a unit test same-change. Exit 1 on any failure; report failures honestly.
 - CI (`.github/workflows/ci.yml`) shards `scripts/verify.ts` sections (`scripts/verify-shards.ts` partition, unit-tested: every section exactly once) across parallel docs/static-tests/build/headless jobs (`--shard=…`, headless `--require-headless`, Postgres/API/dev-server/Chrome only there) plus named Typecheck/Lint/Format/Dead code jobs running the identical package scripts for the code/dead-code sections; the `Verify` aggregator needs all of them, and Verify + those four + Up-to-date are required on `main` (promotion PR); `dev` runs the same CI on push with no required-check gate (direct integrator push, below). Full CI runs on dev/main push, dispatch, promotion PRs to main and batch PRs (`agent/land-*`/`agent/batch-*` heads) only; per-slice PRs skip every job (local preflight + targeted tests prove the slice, its batch/dev push proves the tree) and Up-to-date likewise gates batch/promotion PRs only — per-slice CI + strict up-to-date measured 59% cancelled runs and was the landing bottleneck (2026-12-28). Docs-only (all-Markdown, `scripts/ci-changes.ts`, fail-safe to full CI) runs only the dependency-free docs shard + aggregator; named checks are explicit jobs, never a matrix (a skipped matrix never expands, so required names would not report). PR runs cancel superseded pushes; dev/main pushes queue. Add/change checks in `scripts/verify.ts`, not YAML; never edit gates/baselines to pass. Releases (`.github/workflows/release.yml`): version = commit count, never resets; dispatch/tag builds Tauri client + Bun server macOS/Windows/Linux x64+arm64, checksums/notes/provenance, unsigned until signing secrets exist (empty signing env must be unset, or Tauri codesigns with identity ""); macOS arm64 client cross-compiles on the Intel runner because arm64 macOS runners queue-starve.
 - Product requirements: `.agents/PRD.md` (symlinked as root `PRD.md`) — notes live in `.agents/notes/`; self-maintaining, update in the
   same change as feature work). Decisions: `.agents/notes/adr/` (new numbered ADR
   per decision, supersede don't rewrite).
-- PR screenshots (Patrik 2026-12-28): `.github/workflows/pr-screenshots.yml`
-  (non-required) plans changed client surfaces from the PR diff
-  (`scripts/pr-screenshots.ts --plan`, pure mapping, capped, omitted named),
-  captures them signed in as the e2e test account, uploads an artifact, and
-  upserts an inline-image PR comment for same-repo heads (images on the
-  dedicated `screenshots` branch; forks artifact-only). Drafts, behind-base
-  heads and non-UI PRs skip client setup. Patrik reviews judgement, not
-  click-throughs: error hunting is automated (e2e/visual/headless gates).
+- PR screenshots (Patrik 2026-12-28): `.github/workflows/pr-screenshots.yml` (non-required)
+  plans changed surfaces from the PR diff (`scripts/pr-screenshots.ts --plan`, capped,
+  omitted named), captures them as the e2e test account, uploads an artifact, and upserts
+  an inline-image PR comment for same-repo heads (`screenshots` branch; forks
+  artifact-only). Drafts/behind-base/non-UI PRs skip client setup. Patrik reviews
+  judgement, not click-throughs: error hunting is automated (e2e/visual/headless gates).
 - Headless browser testing: `~/workspace/tools/pwtest/` (playwright-core +
   chrome-headless-shell) against `http://127.0.0.1:5173`; screenshot and
   measure geometry for visual fixes instead of guessing. Signed-out session;
   never use Patrik's credentials — test account only.
-- Verify health local and from Mac before reporting recovery:
+- Verify health locally and on the serving host before reporting recovery:
   `curl -s http://127.0.0.1:5173/api/health`.
 
 ## Autonomy & gates (research applied 2026-12-27; plan: `.agents/notes/plans/autonomy.md`)
@@ -328,14 +300,13 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   `scripts/dispatch.ts`; max load means max landed, not max
   started. Hygiene stays automatic: merged/ancestor/duplicate
   branches + clean worktrees deleted, local branches match GitHub. Client-working freeze (`.agents/freeze.json`, `scripts/client-freeze.ts`): while active, hygiene/land-all arm/land only batch + fix/process/client PRs, feature constituents held/disarmed; lift only when Patrik can use the client.
-- Worktree-by-default (enforced): dispatch via
-  `bun scripts/dispatch.ts <task>` (slot + worktree/branch off `dev`, or off the stack parent with `--stack-on <branch>`, +
-  `.slot.env`; no shared checkout). One agent = one slot/worktree/
-  branch/port/schema. Direct `dev`/`main` commits blocked by
-  `scripts/worktree-guard.ts` + `.githooks/pre-commit` (escape
-  `DOCKFLOW_ALLOW_MAIN_COMMIT=1`). Integrator merges serially into `dev` locally
-  (`bun scripts/merge-queue.ts <branch>`), verifies the batch,
-  pushes `dev`; release slot after merge.
+- Worktree-by-default (enforced): dispatch via `bun scripts/dispatch.ts <task>` (slot +
+  worktree/branch off `dev`, or off the stack parent with `--stack-on <branch>`, +
+  `.slot.env`; no shared checkout). One agent = one slot/worktree/branch/port/schema.
+  Direct `dev`/`main` commits blocked by `scripts/worktree-guard.ts` +
+  `.githooks/pre-commit` (escape `DOCKFLOW_ALLOW_MAIN_COMMIT=1`). Integrator merges
+  serially into `dev`, verifies, pushes; release slot after merge
+  (`bun scripts/merge-queue.ts <branch>`).
 - Never weaken tests to pass: no added skip/retry/timeout inflation
   (`bun scripts/ci-classify.ts <log> --diff <patch>` detects it).
   Every bug fix lands with a regression test; new pure lib gets unit +
@@ -425,4 +396,5 @@ decisions D1–D11): `.agents/notes/plans/database-contracts.md` (2026-12-28).
   (contract § Current state); new tables follow it immediately.
 - **God-file split pattern (2026-12-28):** declaration-chunk parts under a sibling dir (`foo/part-01.ts`…), entry re-exports exactly the original names (type vs value, incl. export-from/alias lines); routers split as procedure-record parts merged in the entry, shared helpers in `shared.ts`. Mutable module `let` state written across parts breaks (read-only import bindings) — those files (layout, settings) need a state-object refactor first. Verify runtime export set identical + no `noImportAssign` before committing a split. Batch-land PR piles (strict dev invalidates serial PRs); cherry-pick pre-rewrite branches.
 - **Gates: mechanism where mechanical, judgement where semantic** (Patrik 2026-12-28): a gate/test may check parse/types, counts/ratchets, duplicates, links, registry↔CSS sync, structural attributes, and behaviour through the real API. It must never hardcode semantic strings — banned phrases/values, exact wording, headings, theme values, or source-snippet pins (`toContain` on implementation text) — that catches only yesterday's exact strings, breaks legitimate mentions, and gives false confidence. Semantic rules (positive-only artefacts, quality, design intent) live here with a proper definition + examples, are briefed to every agent, applied by judgement in the same change, reviewed on the diff, and audited periodically by reading. Replace a pin with a behavioural/property test or a general scanner/ratchet, or delete it and let the rule + review carry it. Never add a string-matching gate for a judgement rule.
-- **Efficiency (2026-12-28, measured: median CI 5.7m, 45/100 runs push-duplicates, 22 cancelled, 14 parked bot runs):** `bun run land` batches by default (4, `--serial` opts out) and is speculative by default above 8 ready tips (Patrik 2026-12-28 16:57-16:58: waiting does not get it done faster; apply improvements to the process): graph-coloured mega-batches (<=16, zero intra-batch code overlap where possible) built in parallel worktrees, constituent PRs disarmed, only batch PRs armed, batch CI/poll/land concurrent with split-on-fail bisect, superseded constituents closed and branches/worktrees cleaned, local=GitHub reconciled; no manual integrator order (`--no-speculative` opts out); auto-rebase on dev push DISABLED (manual `/rebase` only) — it re-ran full CI on every open PR per merge; CI push trigger is dev/main only (PR branches run via pull_request); preflight (changed-files format/lint gate, seconds) runs automatically on staged files via `.githooks/pre-commit` (`DOCKFLOW_NO_PREFLIGHT=1` opts out; VM hooks cannot enforce, CI/land gate there) and `bun run preflight` checks vs origin/dev before every push so CI never finds format/lint failures; land batches format locally before push; a batch that flips a format/status from status-only to implemented must update the stale status assertions (unit + smoke) and dedupe TODO rows the union merge duplicated, in the batch branch before CI; land-all canonicalises TODO tables after every batch merge (clean textual merges duplicate rows too). Fewer, bigger PRs; partition by files; batch PRs reconcile ratchets in-batch, never raise baselines. **Batch #449/#450/#454/#466 (2026-12-28):** merge-artefacts gate also catches fused duplicate TS declarations/imports/exports/object keys/methods/cases, duplicate YAML/TOML keys, malformed TODO rows and repeated adjacent blocks (`scripts/merge-artefacts-code.ts`); `layouts.save` is idempotent for an identical blob and the client re-pushes only on a strictly newer timestamp with canonical-JSON dedupe (no 409 save loop); sheet View validates refs/zoom fail-closed, syncs zoom/mode only to the window showing that sheet, and offers custom zoom percent; backup/restore (`ops/backup.md`, pg_dump + sha256 manifest, fail-closed guards, drill) probes pg binaries honouring the passed env. **Even tranche 2 #476/#478/#486/#490/#494/#532 (2026-12-28):** sheet review mentions ignore plain emails/trailing punctuation (one canonical `parseMentions`), note conversion atomic, blank alt text flags; `db:push` refuses production (`scripts/db-push.ts`) and ensure-stack renders/installs/enables the daily backup timer; agent-slot claim refused exit 75 under overload (`DOCKFLOW_ALLOW_OVER_LOAD` overrides); language-pack plan: translations inside each resourcepack, no separate en/cs/sk packs; `user_email_lower_idx` unique `lower(email)` index + DB checklist 33/158. Lever B (2026-12-28, `scripts/landing-automation.ts`): batches graph-coloured by file overlap, pile >24 = one mega-batch, next batch speculatively pre-merged on the predicted tree while CI runs (local only; rebuilds off dev if prediction fails), deterministic batch branch names (retries reuse branch/PR, never mint), constituent PRs disarmed + duplicate CI cancelled (REST), gh rate-limit backoff retries the same request, dispatch WIP counts dirty worktrees, batch TODO/BACKLOG/DECISIONS reconciled in-tree. Track-B seed picker-only. **Landing policy (ADR-0036, `scripts/landing-policy.ts`, no coordinator call):** ready PRs into dev <=4 serial oldest-first, 5-12 batch train (`bun run land`), >=13 mega (`bun run land --batches 8`) + production admission frozen in dispatch (integration exempt) until pile <13; merge-queue refuses serial in mega; native merge queue unavailable on personal repo, DIY batch train is the queue. `bun run typecheck` locally = sharded+incremental same coverage/options (`scripts/typecheck.ts`, CI/full single-program); preflight enforced on push (`.githooks/pre-push` + github-push gate, explicit skip only).
+- **Efficiency:** `bun run land` batches by default (4, `--serial` opts out), speculative above 8 ready tips: graph-coloured mega-batches (<=16, zero intra-batch code overlap where possible) in parallel worktrees, constituent PRs disarmed, only batch PRs armed, batch CI/poll/land concurrent with split-on-fail bisect, superseded constituents closed and branches/worktrees cleaned, local=GitHub reconciled (`--no-speculative` opts out); auto-rebase on dev push is off (manual `/rebase` only); CI push trigger is dev/main only (PR branches run via pull_request); preflight (changed-files format/lint) runs on staged files via `.githooks/pre-commit` (`DOCKFLOW_NO_PREFLIGHT=1` opts out) and `bun run preflight` checks vs origin/dev before push; land batches format locally, update stale status assertions + dedupe TODO rows in-batch, land-all canonicalises TODO tables after every batch merge. Fewer, bigger PRs; partition by files; batch PRs reconcile ratchets in-batch, never raise baselines. Merge-artefacts gate catches fused duplicate declarations/imports/exports/keys/methods/cases, duplicate YAML/TOML keys, malformed TODO rows and repeated adjacent blocks (`scripts/merge-artefacts-code.ts`).
+  **Landing policy (ADR-0036, `scripts/landing-policy.ts`, no coordinator call):** ready PRs into dev <=4 serial oldest-first, 5-12 batch train (`bun run land`), >=13 mega (`bun run land --batches 8`) + production admission frozen in dispatch (integration exempt) until pile <13; merge-queue refuses serial in mega; native merge queue unavailable on personal repo, DIY batch train is the queue. Landing automation (`scripts/landing-automation.ts`): pile >24 = one mega-batch, next batch speculatively pre-merged on the predicted tree while CI runs (local only; rebuilds off dev if prediction fails), deterministic batch branch names (retries reuse branch/PR, never mint), constituent PRs disarmed + duplicate CI cancelled (REST), gh rate-limit backoff retries the same request, dispatch WIP counts dirty worktrees, batch TODO/BACKLOG/DECISIONS reconciled in-tree. `bun run typecheck` locally = sharded+incremental, same coverage/options (`scripts/typecheck.ts`, CI/full single-program); preflight enforced on push (`.githooks/pre-push` + github-push gate, explicit skip only).
