@@ -382,7 +382,7 @@
   --tabbar-height: 2.25rem;
   --tabbar-control-size: 1.75rem;
   --tabbar-control-gap: 0.25rem;
-  --tabbar-control-radius: 0.375rem;
+  --tabbar-control-radius: var(--button-radius);
   --tab-active-border-top: transparent;
   --tab-active-border-top-width: 0px;
   --tab-min-width: 0px;
@@ -575,8 +575,8 @@
   --menu-item-radius: max(0px, calc(var(--menu-radius) - var(--menu-padding)));
   --dialog-radius: var(--radius-xl);
   --popover-radius: var(--radius-lg);
-  --button-radius: var(--radius-lg);
-  --input-radius: var(--radius-lg);
+  --button-radius: var(--radius);
+  --input-radius: var(--radius);
   --menu-shadow: var(--shadow-md);
   --dialog-shadow: var(--shadow-lg);
   --popover-shadow: var(--shadow-md);

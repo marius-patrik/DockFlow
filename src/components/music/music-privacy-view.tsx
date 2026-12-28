@@ -112,7 +112,7 @@ export function MusicPrivacyView(props: { privateMode: boolean }) {
         )}
         <button
           type="button"
-          className="flex items-center gap-1 rounded-md border px-2 py-1 text-sm disabled:opacity-50"
+          className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm disabled:opacity-50"
           disabled={exportData.isFetching}
           onClick={() => void downloadExport()}
         >
@@ -129,7 +129,7 @@ export function MusicPrivacyView(props: { privateMode: boolean }) {
           />
           <button
             type="button"
-            className="flex items-center gap-1 rounded-md border px-2 py-1 text-sm text-destructive disabled:opacity-50"
+            className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm text-destructive disabled:opacity-50"
             disabled={confirm !== 'DELETE' || deleteData.isPending}
             onClick={() =>
               deleteData.mutate(

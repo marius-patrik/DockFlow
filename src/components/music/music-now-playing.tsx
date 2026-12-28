@@ -523,7 +523,7 @@ export function MusicNowPlayingView(props: Props) {
               key={preset.id}
               type="button"
               aria-pressed={prefs.mode === preset.mode && prefs.palette === preset.palette}
-              className={`rounded-md border px-2 py-1 ${prefs.mode === preset.mode ? 'bg-muted font-medium' : ''}`}
+              className={`inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 ${prefs.mode === preset.mode ? 'bg-muted font-medium' : ''}`}
               onClick={() => {
                 setVisualizerOff(false);
                 setPrefs((current) => ({

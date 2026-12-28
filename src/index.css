@@ -2978,7 +2978,7 @@ html[data-tab-style="pill"] {
      6px. */
   --tab-pill-pad: calc((var(--tab-pill-height) - 2 * var(--border-width) - 1rem) / 2);
   --tabbar-control-size: var(--tab-pill-height);
-  --tabbar-control-radius: var(--radius);
+  --tabbar-control-radius: var(--button-radius);
   --tabbar-control-gap: var(--shell-spacing);
 }
 /* Tab height density (editor.tabHeight): shift the pill/control one
@@ -4260,7 +4260,7 @@ html[data-highlight-style] [data-pinned-surface="activity-bar"] button[data-high
   box-shadow: var(--popover-shadow);
   border-style: var(--border-style);
 }
-[data-slot="button"] {
+[data-slot="button"]:not([data-shape="pill"]) {
   border-radius: var(--button-radius);
   border-style: var(--border-style);
 }
@@ -5174,7 +5174,7 @@ html[data-increase-contrast="on"] {
   box-shadow: var(--popover-shadow);
   border-style: var(--transient-border-style);
 }
-[data-slot="button"] {
+[data-slot="button"]:not([data-shape="pill"]) {
   border-radius: var(--button-radius);
   border-style: var(--border-style);
 }

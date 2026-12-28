@@ -47,8 +47,8 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   ),
   length('Shape', 'dialog-radius', 'Dialog radius', 'var(--radius-xl)', 0, 3, 0.0625, 'rem'),
   length('Shape', 'popover-radius', 'Popover radius', 'var(--radius-lg)', 0, 2, 0.0625, 'rem'),
-  length('Shape', 'button-radius', 'Button radius', 'var(--radius-lg)', 0, 999, 0.0625, 'rem'),
-  length('Shape', 'input-radius', 'Input radius', 'var(--radius-lg)', 0, 999, 0.0625, 'rem'),
+  length('Shape', 'button-radius', 'Button radius', 'var(--radius)', 0, 999, 0.0625, 'rem'),
+  length('Shape', 'input-radius', 'Input radius', 'var(--radius)', 0, 999, 0.0625, 'rem'),
   {
     group: 'Shape',
     name: '--menu-shadow',

@@ -471,7 +471,7 @@ export function MusicResidencyView({
                   type="button"
                   disabled={busyFolder === folder.id}
                   onClick={() => void rescanFolder(folder, folder.permission !== 'granted')}
-                  className="shrink-0 rounded-md border px-2 py-1 text-sm disabled:opacity-40"
+                  className="shrink-0 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm disabled:opacity-40"
                 >
                   <RefreshCw className="mr-1 inline size-3" />
                   {folder.permission === 'granted'
@@ -500,7 +500,7 @@ export function MusicResidencyView({
           <button
             type="button"
             onClick={() => void addFolder()}
-            className="rounded-md border px-2 py-1 text-sm"
+            className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
           >
             <FolderOpen className="mr-1 inline size-3" />
             {t('music.residencyAddFolder')}
@@ -509,7 +509,7 @@ export function MusicResidencyView({
             <button
               type="button"
               onClick={() => void uploadFallbackFiles()}
-              className="rounded-md border px-2 py-1 text-sm"
+              className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
             >
               <Upload className="mr-1 inline size-3" />
               {t('music.residencyUploadInstead')}
@@ -603,7 +603,7 @@ export function MusicResidencyView({
             key={value}
             type="button"
             onClick={() => setFilter(value)}
-            className={`rounded-md border px-2 py-1 text-sm ${filter === value ? 'bg-muted font-medium' : ''}`}
+            className={`inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm ${filter === value ? 'bg-muted font-medium' : ''}`}
           >
             {t(`music.residencyFilter_${value.replace(/-/g, '_')}`)}
           </button>
@@ -752,7 +752,10 @@ export function MusicResidencyView({
                     placeholder={t('music.residencyUriPlaceholder')}
                     className="min-w-0 flex-1 rounded-md border bg-background px-2 py-1 text-sm"
                   />
-                  <button type="submit" className="rounded-md border px-2 py-1 text-sm">
+                  <button
+                    type="submit"
+                    className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
+                  >
                     {t('music.residencyAddCopy')}
                   </button>
                 </form>

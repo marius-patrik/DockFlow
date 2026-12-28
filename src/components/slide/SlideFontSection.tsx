@@ -22,7 +22,8 @@ import {
 import type { SlideDeck, SlideShape } from '@/lib/slide-model';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
-const btnClass = 'rounded-md border px-2 py-1 text-xs disabled:opacity-50';
+const btnClass =
+  'inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 text-xs font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50';
 
 function loadRecent(key: string): string[] {
   try {

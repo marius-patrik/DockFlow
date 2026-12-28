@@ -114,7 +114,7 @@ export function MusicAnalysisView() {
             {job?.state === 'running' ? (
               <button
                 type="button"
-                className="flex items-center gap-1 rounded-md border px-2 py-1 text-sm"
+                className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
                 onClick={() => control.mutate({ action: 'pause' })}
               >
                 <Pause className="size-4" /> {t('music.analysisPause')}
@@ -122,7 +122,7 @@ export function MusicAnalysisView() {
             ) : (
               <button
                 type="button"
-                className="flex items-center gap-1 rounded-md border px-2 py-1 text-sm"
+                className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
                 onClick={() => control.mutate({ action: 'resume' })}
               >
                 <Play className="size-4" /> {t('music.analysisResume')}
@@ -130,7 +130,7 @@ export function MusicAnalysisView() {
             )}
             <button
               type="button"
-              className="flex items-center gap-1 rounded-md border px-2 py-1 text-sm"
+              className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
               onClick={() => control.mutate({ action: 'cancel' })}
             >
               <Square className="size-4" /> {t('music.analysisCancel')}
@@ -140,7 +140,7 @@ export function MusicAnalysisView() {
           <>
             <button
               type="button"
-              className="rounded-md border px-2 py-1 text-sm"
+              className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
               disabled={analyzeLibrary.isPending}
               onClick={() => analyzeLibrary.mutate({ onlyMissing: true, limit: 500 })}
             >
@@ -148,7 +148,7 @@ export function MusicAnalysisView() {
             </button>
             <button
               type="button"
-              className="rounded-md border px-2 py-1 text-sm"
+              className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
               disabled={analyzeLibrary.isPending}
               onClick={() => analyzeLibrary.mutate({ onlyMissing: false, limit: 500 })}
             >

@@ -7,7 +7,8 @@ import type { SlideDeck } from '@/lib/slide-model';
 import { useTRPC } from '@/lib/trpc';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
-const buttonClass = 'rounded-md border px-2 py-1 text-left disabled:opacity-50';
+const buttonClass =
+  'inline-flex h-7 w-full items-center justify-start gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 text-left text-xs font-medium whitespace-normal transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50';
 
 function download(filename: string, dataBase64: string) {
   const bytes = Uint8Array.from(atob(dataBase64), (c) => c.charCodeAt(0));
@@ -67,7 +68,7 @@ export function SlideFileSection(props: SlideFileSectionProps) {
     <section className="flex flex-col gap-2 border-t pt-3">
       <h3 className="font-medium">{t('slide.file', { defaultValue: 'File' })}</h3>
       {deck.final && (
-        <p className="rounded-md border px-2 py-1 text-xs">
+        <p className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs">
           {t('slide.markedFinal', {
             defaultValue: 'Marked as final — read-only. Unmark to edit.',
           })}

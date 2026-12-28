@@ -341,7 +341,7 @@ export function MusicOfflineView() {
         <div className="mt-2 flex gap-2">
           <button
             type="button"
-            className="rounded-md border px-2 py-1 text-sm"
+            className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
             onClick={() => {
               void clearOfflineCache().then(() => setDownloads([]));
             }}
@@ -350,7 +350,7 @@ export function MusicOfflineView() {
           </button>
           <button
             type="button"
-            className="rounded-md border px-2 py-1 text-sm"
+            className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
             onClick={() =>
               clearTranscode.mutate(undefined, {
                 onSuccess: () => {
@@ -366,7 +366,7 @@ export function MusicOfflineView() {
           </button>
           <button
             type="button"
-            className="flex items-center gap-1 rounded-md border px-2 py-1 text-sm"
+            className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
             onClick={() => void showSyncQr()}
           >
             <QrCode className="size-4" /> {t('music.offlineSyncPhone')}
@@ -402,7 +402,7 @@ export function MusicOfflineView() {
               </div>
               <button
                 type="button"
-                className="flex items-center gap-1 rounded-md border px-2 py-1"
+                className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
                 disabled={busyRef !== null || collection.downloadableIds.length === 0}
                 onClick={() => void downloadCollection(collection.kind, collection.key)}
               >
@@ -411,7 +411,7 @@ export function MusicOfflineView() {
               </button>
               <button
                 type="button"
-                className="rounded-md border px-2 py-1"
+                className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
                 disabled={busyRef !== null || collection.downloadableIds.length === 0}
                 onClick={() => void exportPortable(collection.kind, collection.key)}
               >
@@ -444,7 +444,7 @@ export function MusicOfflineView() {
               <button
                 type="button"
                 aria-label={t('music.offlineRemove')}
-                className="rounded-md border px-2 py-1"
+                className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
                 onClick={() => {
                   void removeFromOfflineCache(download).then(setDownloads);
                 }}

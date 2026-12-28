@@ -179,7 +179,7 @@ export function MusicRemoteSourcesView({
         </span>
         <button
           type="button"
-          className="rounded-md border px-2 py-1"
+          className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
           aria-label={`${t('music.play')}: ${track.title}`}
           onClick={() => void playTrack(track)}
         >
@@ -187,7 +187,7 @@ export function MusicRemoteSourcesView({
         </button>
         <button
           type="button"
-          className="rounded-md border px-2 py-1 disabled:opacity-40"
+          className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 disabled:opacity-40"
           aria-label={t('music.remoteDownload')}
           disabled={!eligibility.allowed && !track.needsResolve}
           onClick={() => downloadTrack(track)}
@@ -195,7 +195,7 @@ export function MusicRemoteSourcesView({
           <Download className="size-4" />
         </button>
         <a
-          className="rounded-md border px-2 py-1"
+          className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
           aria-label={t('music.remoteOpenSource')}
           href={track.pageUrl}
           target="_blank"
@@ -216,7 +216,10 @@ export function MusicRemoteSourcesView({
       <section aria-label={t('music.remoteSources')}>
         <ul className="flex flex-col gap-1">
           {(catalogue.data?.sources ?? []).map((source) => (
-            <li key={source.id} className="flex items-start gap-2 rounded-md border px-2 py-1.5">
+            <li
+              key={source.id}
+              className="flex items-start gap-2 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+            >
               <input
                 type="checkbox"
                 className="mt-1"
@@ -239,7 +242,7 @@ export function MusicRemoteSourcesView({
               </span>
               {source.kind === 'link-out' && prefs[source.id] && (
                 <a
-                  className="rounded-md border px-2 py-1 text-xs"
+                  className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs"
                   href={linkOutSearchUrl(source.id, submitted || query) ?? source.homepage}
                   target="_blank"
                   rel="noreferrer"
@@ -298,7 +301,7 @@ export function MusicRemoteSourcesView({
                   </span>
                   <button
                     type="button"
-                    className="rounded-md border px-2 py-1"
+                    className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
                     aria-label={`${t('music.play')}: ${track.title}`}
                     onClick={() => onPlayLocal(track.id)}
                   >
@@ -325,7 +328,7 @@ export function MusicRemoteSourcesView({
             <button
               key={id}
               type="button"
-              className={`rounded-md border px-2 py-1 text-xs ${browseSource === id ? 'bg-muted font-medium' : ''}`}
+              className={`inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs ${browseSource === id ? 'bg-muted font-medium' : ''}`}
               onClick={() => setBrowseSource(id)}
             >
               {REMOTE_SOURCES.find((source) => source.id === id)?.name}

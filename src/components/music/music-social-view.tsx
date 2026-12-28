@@ -366,7 +366,7 @@ export function MusicSocialView() {
             </span>
             <button
               type="button"
-              className="flex items-center gap-1 rounded-md border px-2 py-1 text-xs"
+              className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs"
               onClick={async () => {
                 await navigator.clipboard.writeText(`${window.location.origin}${entry.link}`);
                 toast.add({ type: 'success', title: t('music.socialLinkCopied') });
@@ -376,7 +376,7 @@ export function MusicSocialView() {
             </button>
             <button
               type="button"
-              className="flex items-center gap-1 rounded-md border px-2 py-1 text-xs"
+              className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs"
               onClick={() => shareCard.mutate({ token: entry.token })}
             >
               <ImageDown className="size-3.5" /> {t('music.socialCard')}
@@ -384,7 +384,7 @@ export function MusicSocialView() {
             {!entry.revoked && (
               <button
                 type="button"
-                className="rounded-md border px-2 py-1 text-xs"
+                className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs"
                 onClick={() => revokeShare.mutate({ token: entry.token })}
               >
                 {t('music.socialRevoke')}
@@ -441,7 +441,7 @@ export function MusicSocialView() {
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
-                className="flex items-center gap-1 rounded-md border px-2 py-1 text-xs"
+                className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs"
                 onClick={() => likeShare.mutate({ token: share.token, like: !share.likedByMe })}
               >
                 <Heart className={`size-3.5 ${share.likedByMe ? 'fill-current' : ''}`} />
@@ -449,14 +449,14 @@ export function MusicSocialView() {
               </button>
               <button
                 type="button"
-                className="rounded-md border px-2 py-1 text-xs"
+                className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs"
                 onClick={() => saveShared.mutate({ token: share.token })}
               >
                 {t('music.socialSaveToLibrary')}
               </button>
               <button
                 type="button"
-                className="rounded-md border px-2 py-1 text-xs"
+                className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs"
                 onClick={() => shareCard.mutate({ token: share.token })}
               >
                 {t('music.socialCard')}
@@ -464,7 +464,7 @@ export function MusicSocialView() {
               {!share.isOwner && (
                 <button
                   type="button"
-                  className="rounded-md border px-2 py-1 text-xs"
+                  className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs"
                   onClick={() =>
                     reportShare.mutate({ token: share.token, commentId: null, reason: '' })
                   }
@@ -542,14 +542,14 @@ export function MusicSocialView() {
             <span className="min-w-0 flex-1 truncate text-sm">{account.name}</span>
             <button
               type="button"
-              className="rounded-md border px-2 py-1 text-xs"
+              className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs"
               onClick={() => setProfileUserId(account.id)}
             >
               {t('music.socialViewProfile')}
             </button>
             <button
               type="button"
-              className="flex items-center gap-1 rounded-md border px-2 py-1 text-xs"
+              className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs"
               disabled={account.blocked}
               onClick={() =>
                 followAccount.mutate({ userId: account.id, follow: !account.following })
@@ -560,7 +560,7 @@ export function MusicSocialView() {
             </button>
             <button
               type="button"
-              className="flex items-center gap-1 rounded-md border px-2 py-1 text-xs"
+              className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs"
               onClick={() => blockAccount.mutate({ userId: account.id, block: !account.blocked })}
             >
               <Ban className="size-3.5" />

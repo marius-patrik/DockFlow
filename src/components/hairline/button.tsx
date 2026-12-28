@@ -31,9 +31,9 @@ const FOCUS =
 const variantStyles: Record<ButtonVariant, string> = {
   primary: 'bg-primary text-primary-foreground hover:bg-primary/90',
   brand: 'bg-primary text-primary-foreground hover:bg-primary/90',
-  secondary: 'bg-card text-foreground shadow-[inset_0_0_0_1px_var(--border)] hover:bg-accent',
-  outline: 'bg-transparent text-foreground shadow-[inset_0_0_0_1px_var(--border)] hover:bg-accent',
-  ghost: 'bg-transparent text-muted-foreground hover:bg-accent hover:text-foreground',
+  secondary: 'border-border bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]',
+  outline: 'border-border bg-transparent text-foreground hover:bg-secondary',
+  ghost: 'bg-transparent text-muted-foreground hover:bg-secondary hover:text-foreground',
   destructive:
     'bg-red-500/10 text-red-600 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-red-500)_30%,transparent)] dark:text-red-400 hover:bg-red-500/15',
   link: 'bg-transparent text-primary underline-offset-4 hover:underline p-0 h-auto font-normal',
@@ -57,27 +57,27 @@ const sizeConfigs: Record<ButtonSize, SizeConfig> = {
   },
   sm: {
     height: 'h-7',
-    padding: 'px-3',
+    padding: 'px-2.5',
     fontSize: 'text-[12px]',
     iconSize: 13,
     iconGap: 6,
   },
   md: {
-    height: 'h-9',
-    padding: 'px-4',
+    height: 'h-8',
+    padding: 'px-2.5',
     fontSize: 'text-[13px]',
     iconSize: 14,
     iconGap: 7,
   },
   lg: {
-    height: 'h-10',
-    padding: 'px-5',
+    height: 'h-9',
+    padding: 'px-2.5',
     fontSize: 'text-[14px]',
     iconSize: 16,
     iconGap: 8,
   },
   icon: {
-    height: 'size-9 p-0 justify-center items-center shrink-0',
+    height: 'size-8 p-0 justify-center items-center shrink-0',
     padding: 'p-0',
     fontSize: 'text-[13px]',
     iconSize: 15,
@@ -144,7 +144,7 @@ const DEFAULT_LABELS: Record<ActionStatus, string> = {
 };
 
 /**
- * Hairline Button: high-craft tactile action primitive with rounded-full pill geometry,
+ * Hairline Button: high-craft tactile action primitive with canonical --button-radius geometry,
  * StatusButton visual parity, self-drawing checkmark morphs, TextMorph label transitions,
  * and error shake physics.
  */
@@ -269,7 +269,7 @@ export function Button({
         aria-disabled={isInert ? true : undefined}
         aria-busy={isBusy ? true : undefined}
         onClick={handleClick}
-        className={`relative inline-flex items-center justify-center font-medium select-none whitespace-nowrap cursor-pointer rounded-full disabled:cursor-default disabled:opacity-45 ${variant === 'link' ? 'transition-colors' : INTERACTION_PRESS} ${FOCUS} ${
+        className={`relative inline-flex items-center justify-center font-medium select-none whitespace-nowrap cursor-pointer rounded-(--button-radius) border border-transparent disabled:cursor-default disabled:opacity-45 ${variant === 'link' ? 'transition-colors' : INTERACTION_PRESS} ${FOCUS} ${
           toneClass
         } ${cfg.height} ${cfg.padding} ${cfg.fontSize} ${className}`}
         {...props}

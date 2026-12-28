@@ -124,7 +124,7 @@ export function MusicHealthView() {
           </label>
           <button
             type="button"
-            className="rounded-md border px-2 py-1 text-sm"
+            className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
             onClick={() => void health.refetch()}
           >
             {t('music.healthRescan')}
@@ -220,7 +220,7 @@ export function MusicHealthView() {
                   </p>
                   <button
                     type="button"
-                    className="rounded-md border px-2 py-1 text-sm"
+                    className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
                     disabled={resolveDuplicates.isPending}
                     onClick={() =>
                       resolveDuplicates.mutate(
@@ -281,7 +281,7 @@ export function MusicHealthView() {
                         <button
                           key={suggestion.objectName}
                           type="button"
-                          className="rounded-md border px-2 py-1 text-xs"
+                          className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs"
                           disabled={relink.isPending}
                           onClick={() =>
                             relink.mutate(
@@ -320,7 +320,7 @@ export function MusicHealthView() {
             <p className="text-sm font-medium">{t('music.healthQuarantine')}</p>
             <button
               type="button"
-              className="rounded-md border px-2 py-1 text-sm"
+              className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
               disabled={removeQuarantined.isPending}
               onClick={() =>
                 removeQuarantined.mutate(
@@ -363,7 +363,7 @@ export function MusicHealthView() {
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            className="rounded-md border px-2 py-1 text-sm"
+            className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
             disabled={backup.isFetching}
             onClick={() => void downloadBackup()}
           >
@@ -371,7 +371,7 @@ export function MusicHealthView() {
           </button>
           <button
             type="button"
-            className="rounded-md border px-2 py-1 text-sm"
+            className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
             disabled={restore.isPending}
             onClick={() => restoreRef.current?.click()}
           >

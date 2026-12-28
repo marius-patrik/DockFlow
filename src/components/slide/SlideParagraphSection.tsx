@@ -24,8 +24,10 @@ import {
 } from '@/lib/slide-paragraph';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
-const btnClass = 'rounded-md border px-2 py-1 text-xs disabled:opacity-50';
-const activeBtn = 'rounded-md border px-2 py-1 text-xs bg-accent font-medium';
+const btnClass =
+  'inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 text-xs font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50';
+const activeBtn =
+  'inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs bg-accent font-medium';
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   const id = useId();

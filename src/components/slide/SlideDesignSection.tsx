@@ -35,7 +35,8 @@ import type { Slide, SlideBackgroundFill, SlideDeck, SlideShape } from '@/lib/sl
 import { useTRPC } from '@/lib/trpc';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
-const buttonClass = 'rounded-md border px-2 py-1 text-left hover:bg-accent';
+const buttonClass =
+  'inline-flex h-7 w-full items-center justify-start gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 text-left text-xs font-medium whitespace-normal transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50';
 
 export interface SlideDesignSectionProps {
   deck: SlideDeck;
@@ -613,7 +614,10 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
         {t('slide.designIdeas', { defaultValue: 'Design ideas' })}
       </h4>
       {ideas.slice(0, 5).map((idea) => (
-        <div key={idea.id} className="rounded-md border px-2 py-1">
+        <div
+          key={idea.id}
+          className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+        >
           <p className="text-sm font-medium">{idea.title}</p>
           <p className="text-xs text-muted-foreground">{idea.detail}</p>
           <div className="mt-1 flex gap-1">
