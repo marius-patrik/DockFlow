@@ -84,7 +84,7 @@ export function VideoSessionSection({ positionSec }: { positionSec: number }) {
         {t('video.session.duckLevel')}
         <Input
           id="video-session-duck-level"
-        htmlFor={`${fieldId}-duck-level`}
+          htmlFor={`${fieldId}-duck-level`}
           id={`${fieldId}-duck-level`}
           className="w-20"
           type="number"
@@ -114,7 +114,7 @@ export function VideoSessionSection({ positionSec }: { positionSec: number }) {
           {t('video.session.minutes')}
           <Input
             id="video-session-sleep-minutes"
-          htmlFor={`${fieldId}-sleep-minutes`}
+            htmlFor={`${fieldId}-sleep-minutes`}
             id={`${fieldId}-sleep-minutes`}
             className="w-20"
             type="number"

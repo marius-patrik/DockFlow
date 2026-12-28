@@ -3208,7 +3208,11 @@ check(
       operation: 'new',
     },
   ]);
-  check('two bodies in one component', twoBodies.bodies?.length === 2, `(${twoBodies.bodies?.length})`);
+  check(
+    'two bodies in one component',
+    twoBodies.bodies?.length === 2,
+    `(${twoBodies.bodies?.length})`,
+  );
   check(
     'per-body volumes analytic',
     Math.abs((twoBodies.bodies?.[0]?.mass.volume ?? 0) - 1000) < 1e-6 &&

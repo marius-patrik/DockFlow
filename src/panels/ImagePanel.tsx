@@ -21,7 +21,6 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
-import { Tip } from '@/components/Tip';
 import { AccessFormatsSection } from '@/components/image/AccessFormatsSection';
 import { AdjustmentsVerifySection } from '@/components/image/AdjustmentsVerifySection';
 import { AiSection } from '@/components/image/AiSection';
@@ -57,6 +56,7 @@ import { VerificationSection } from '@/components/image/VerificationSection';
 import { WorkspaceSection } from '@/components/image/WorkspaceSection';
 import { NumericInput } from '@/components/NumericInput';
 import { PanelEmpty, PanelLoading, SignInRequired } from '@/components/PanelStates';
+import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import i18n from '@/i18n';
 import { useSession } from '@/lib/auth-client';

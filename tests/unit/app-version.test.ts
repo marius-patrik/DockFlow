@@ -4,13 +4,13 @@ import { APP_COMMIT_COUNT, APP_VERSION } from '@/lib/help/app-version';
 import { commitCountFromVersion } from '@/lib/help/commit-count-from-version';
 import { formatAppVersion } from '@/lib/help/format-app-version';
 import { versionForCommitCount } from '@/lib/help/version-for-commit-count';
+import { parseYaml } from '@/lib/parse-yaml';
 import {
   defaultShellLayout,
   findShellElementInstance,
   isShellRegionHidden,
   parseShellLayout,
 } from '@/lib/shell-layout';
-import { parseYaml } from '@/lib/parse-yaml';
 import packageJson from '../../package.json';
 import tauriConf from '../../src-tauri/tauri.conf.json';
 

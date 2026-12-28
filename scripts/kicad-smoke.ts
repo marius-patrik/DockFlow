@@ -2108,9 +2108,24 @@ const board42 = {
   ],
 };
 const sizes42 = routing42.predefinedSizeChoices(setup42.defaultBoardDesignSetup(), 'SIG');
-const shoved42 = routing42.shoveTracks(board42, [[0, 0], [10, 0]], 0.25, 'F.Cu', 1, 0.2);
+const shoved42 = routing42.shoveTracks(
+  board42,
+  [
+    [0, 0],
+    [10, 0],
+  ],
+  0.25,
+  'F.Cu',
+  1,
+  0.2,
+);
 const midVia42 = routing42.midRouteVia(
-  board42, [8, 8], 1, 'through', 'F.Cu', setup42.defaultBoardDesignSetup(),
+  board42,
+  [8, 8],
+  1,
+  'through',
+  'F.Cu',
+  setup42.defaultBoardDesignSetup(),
   { diameter: 0.8, drill: 0.4 },
 );
 const skew42 = routing42.tuneDiffPairSkew(board42, 'USB');
@@ -2121,14 +2136,22 @@ check(
       sizes42.diffPairs[0]?.source === 'net-class' &&
       shoved42.moved.includes('via42') &&
       (shoved42.board.vias[0]?.y ?? 0) > 0.3 &&
-      routing42.optimizeRoutePoints([[0, 0], [5, 0], [10, 0]], {
-        optimize: false,
-        removeRedundant: true,
-      }).length === 2 &&
+      routing42.optimizeRoutePoints(
+        [
+          [0, 0],
+          [5, 0],
+          [10, 0],
+        ],
+        {
+          optimize: false,
+          removeRedundant: true,
+        },
+      ).length === 2 &&
       midVia42.valid &&
       midVia42.continueLayer === 'B.Cu' &&
       midVia42.via.size === 0.8 &&
-      routing42.netHighlightView(board42, 1, { 1: '#12ab34' }, true)
+      routing42
+        .netHighlightView(board42, 1, { 1: '#12ab34' }, true)
         .find((entry) => entry.netId === 2)?.visible === false &&
       skew42.ok &&
       skew42.skewAfterMm < skew42.skewBeforeMm,

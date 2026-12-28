@@ -2,9 +2,9 @@ import { describe, expect, test } from 'bun:test';
 import {
   checkCompatibility,
   compressedImageSize,
+  DOCUMENT_FORMATS,
   decodeText,
   detectTextEncoding,
-  DOCUMENT_FORMATS,
   encodeText,
   FIDELITY_FEATURES,
   fidelityOutcome,
@@ -25,7 +25,26 @@ describe('format registry (§22)', () => {
   test('covers every Word format family exactly once', () => {
     const ids = DOCUMENT_FORMATS.map((format) => format.id);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const id of ['docx', 'docm', 'dotx', 'dotm', 'doc', 'odt', 'rtf', 'pdf', 'html', 'mhtml', 'txt', 'md', 'tex', 'typ', 'xml', 'xps', 'wpd', 'wps']) {
+    for (const id of [
+      'docx',
+      'docm',
+      'dotx',
+      'dotm',
+      'doc',
+      'odt',
+      'rtf',
+      'pdf',
+      'html',
+      'mhtml',
+      'txt',
+      'md',
+      'tex',
+      'typ',
+      'xml',
+      'xps',
+      'wpd',
+      'wps',
+    ]) {
       expect(ids).toContain(id);
     }
   });
@@ -133,11 +152,21 @@ describe('document feature scan', () => {
         { type: 'image', attrs: { src: 'x.png' } },
         { type: 'field', attrs: { instruction: 'PAGE' } },
         { type: 'bulletList', content: [{ type: 'listItem', content: [] }] },
-        { type: 'paragraph', content: [{ type: 'text', text: 'a', marks: [{ type: 'insertion' }] }] },
+        {
+          type: 'paragraph',
+          content: [{ type: 'text', text: 'a', marks: [{ type: 'insertion' }] }],
+        },
       ],
     };
     const features = scanDocumentFeatures(doc);
-    for (const feature of ['styles', 'tables', 'pictures', 'fields', 'numbering', 'trackChanges'] as const) {
+    for (const feature of [
+      'styles',
+      'tables',
+      'pictures',
+      'fields',
+      'numbering',
+      'trackChanges',
+    ] as const) {
       expect(features).toContain(feature);
     }
     expect(scanDocumentFeatures(null)).toEqual([]);

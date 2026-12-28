@@ -59,7 +59,9 @@ describe('dangerousSettingChange', () => {
     }
   });
 });
+
 import { ALL_FIELDS } from '../../src/lib/settings-schema';
+
 const dangerous = ALL_FIELDS.filter((f) => f.danger);
 expect(f.danger?.consequence.length ?? 0).toBeGreaterThan(40);
 if (f.key !== 'clipboard.persist') expect(f.default).not.toBe(f.danger?.when);

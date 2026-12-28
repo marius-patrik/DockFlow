@@ -1,4 +1,15 @@
-import { ChevronDown, ChevronUp, Clock, Copy, Disc3, ListMusic, Pencil, Play, Trash2, X } from 'lucide-react';
+import {
+  ChevronDown,
+  ChevronUp,
+  Clock,
+  Copy,
+  Disc3,
+  ListMusic,
+  Pencil,
+  Play,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {

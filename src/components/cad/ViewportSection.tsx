@@ -18,7 +18,6 @@ import {
   standardViewPose,
   viewCubePose,
 } from '@/lib/cad/viewport';
-import type { CadDesign, CadRecomputeResult } from '@/lib/cad-types';
 import {
   applyBrowserOp,
   browserTree,
@@ -27,6 +26,7 @@ import {
   searchCadCommands,
   undercutAnalysis,
 } from '@/lib/cad/viewport-interaction';
+import type { CadDesign, CadRecomputeResult } from '@/lib/cad-types';
 
 /**
  * Viewport sidebar section (Fusion parity §2): standard views +
