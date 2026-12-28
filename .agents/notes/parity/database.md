@@ -1,6 +1,6 @@
-# Database — PostgreSQL + Drizzle Parity Checklist
+# DB programme — PostgreSQL + Drizzle checklist
 
-> **Parity = every box below checked + verified.** Each item is implemented
+> **Done = every box below checked + verified.** Each item is implemented
 > in the schema/server/ops code and verified against a real PostgreSQL
 > database (integration test, migration run, or live query), not merely
 > present as a type or a comment.

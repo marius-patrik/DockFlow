@@ -80,6 +80,7 @@ export function RemotePanel() {
     switchAccount,
     lockStatus,
     bugReport,
+    updateCheck,
     whois,
     setActive,
     createHost,
@@ -317,6 +318,14 @@ export function RemotePanel() {
                         onClick={() => bugReport.mutate()}
                       >
                         {t('remote.bugReport')}
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={updateCheck.isPending}
+                        onClick={() => updateCheck.mutate()}
+                      >
+                        {t('remote.checkForUpdates')}
                       </Button>
                     </div>
                     <h3 className="text-sm font-semibold">{t('remote.taildrop')}</h3>

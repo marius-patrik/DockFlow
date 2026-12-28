@@ -173,6 +173,40 @@ describe('libraries and groups', () => {
     expect(pinned.persistentSwatchLibraries).toContain('Nature');
     expect(setPersistentLibrary(pinned, 'Nature', false).persistentSwatchLibraries).toEqual([]);
   });
+  test('licensed books import-only: no licensed data bundled, user book values preserved', () => {
+    const licensed = /pantone|hks|dic|toyo|trumatch|focoltone|anpa/i;
+    for (const library of SWATCH_LIBRARIES) {
+      expect(library.name).not.toMatch(licensed);
+      for (const swatch of library.swatches) expect(swatch.name).not.toMatch(licensed);
+    }
+    const book = JSON.stringify({
+      format: 'dockflow-swatch-library',
+      version: 1,
+      name: 'My licensed book',
+      swatches: [
+        {
+          name: 'Spot 1',
+          color: '#da291c',
+          kind: 'spot',
+          global: true,
+          colorMode: 'lab',
+          values: [48, 68, 54],
+          alternate: { mode: 'cmyk', values: [0, 95, 100, 0] },
+        },
+        { name: 'Junk', color: '#00ff00', colorMode: 'bogus', values: ['x'], alternate: 42 },
+      ],
+    });
+    const imported = importSwatchLibrary(createDocument('y'), book);
+    const spot = imported.swatches.find((s) => s.name === 'Spot 1');
+    expect(spot?.kind).toBe('spot');
+    expect(spot?.colorMode).toBe('lab');
+    expect(spot?.values).toEqual([48, 68, 54]);
+    expect(spot?.alternate).toEqual({ mode: 'cmyk', values: [0, 95, 100, 0] });
+    const junk = imported.swatches.find((s) => s.name === 'Junk');
+    expect(junk?.colorMode).toBeUndefined();
+    expect(junk?.values).toBeUndefined();
+    expect(junk?.alternate).toBeUndefined();
+  });
   test('harmony-linked group regenerates from base', () => {
     const doc = createDocument('x');
     const ids = doc.swatches.slice(0, 3).map((s) => s.id);

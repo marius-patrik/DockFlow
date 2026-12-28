@@ -698,6 +698,7 @@ export * from './clipboard-schema';
 export * from './document-schema';
 export * from './github-auth-schema';
 export * from './keychain-schema';
+export * from './mcp-token-schema';
 export * from './pdf-schema';
 
 /** SSH host registry (docs/plans/ssh-hosts.md). Key/agent auth only. */
