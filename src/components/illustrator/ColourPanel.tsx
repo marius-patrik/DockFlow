@@ -1,8 +1,12 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import {
   paintBaseColor,
   proxyPaint,
@@ -50,47 +54,10 @@ import {
   type VectorDocument,
   type VectorNode,
 } from '@/lib/illustrator/model';
+import { MODE_CHANNELS, MODE_LABELS } from './colour-panel-modes';
 import { Num, panelHeading, panelSection, Sel } from './panel-controls';
 
 const btn = 'h-7 text-xs';
-const MODE_LABELS: Record<SwatchColorMode, string> = {
-  cmyk: 'CMYK',
-  rgb: 'RGB',
-  hsb: 'HSB',
-  web: 'Web-safe RGB',
-  lab: 'Lab',
-  grayscale: 'Grayscale',
-};
-const MODE_CHANNELS: Record<SwatchColorMode, [string, number, number][]> = {
-  cmyk: [
-    ['C', 0, 100],
-    ['M', 0, 100],
-    ['Y', 0, 100],
-    ['K', 0, 100],
-  ],
-  rgb: [
-    ['R', 0, 255],
-    ['G', 0, 255],
-    ['B', 0, 255],
-  ],
-  web: [
-    ['R', 0, 255],
-    ['G', 0, 255],
-    ['B', 0, 255],
-  ],
-  hsb: [
-    ['H', 0, 360],
-    ['S', 0, 100],
-    ['B', 0, 100],
-  ],
-  lab: [
-    ['L', 0, 100],
-    ['a', -128, 127],
-    ['b', -128, 127],
-  ],
-  grayscale: [['K', 0, 100]],
-};
-
 /**
  * Colour sidebar (parity §8): swatch browser views, colour definition
  * in every mode with spectrum + gamut warning, tint slider, swatch
@@ -121,7 +88,9 @@ export function ColourPanel({
   const defined = defineColor(mode, shownValues);
   const [spot, setSpot] = useState(false);
   const [globalSwatch, setGlobalSwatch] = useState(true);
+  const { t } = useTranslation();
   const [libraryJson, setLibraryJson] = useState('');
+  const [librarySubmitted, setLibrarySubmitted] = useState(false);
   const [groupName, setGroupName] = useState('');
   const [variation, setVariation] = useState<VariationKind>('tints-shades');
   const [limitGuide, setLimitGuide] = useState(false);
@@ -132,6 +101,44 @@ export function ColourPanel({
   const [preserveSpot, setPreserveSpot] = useState(true);
   const [tint, setTint] = useState(100);
 
+  const libraryErrors = librarySubmitted
+    ? validateRequiredText(
+        [
+          {
+            fieldId: 'illustrator-swatch-library-json',
+            label: 'Swatch library JSON',
+            value: libraryJson,
+          },
+        ],
+        t('formFieldRequired'),
+      )
+    : [];
+  const libraryJsonError = libraryErrors[0]?.message;
+  const submitImportLibrary = () => {
+    setLibrarySubmitted(true);
+    const errors = validateRequiredText(
+      [
+        {
+          fieldId: 'illustrator-swatch-library-json',
+          label: 'Swatch library JSON',
+          value: libraryJson,
+        },
+      ],
+      t('formFieldRequired'),
+    );
+    const first = firstFormErrorFieldId(errors);
+    if (first) {
+      focusFormField(first);
+      return;
+    }
+    try {
+      onDoc(importSwatchLibrary(doc, libraryJson));
+      onStatus('Swatch library imported');
+      setLibrarySubmitted(false);
+    } catch (error) {
+      onStatus(error instanceof Error ? error.message : 'Import failed');
+    }
+  };
   const swatches = sortSwatches(doc.swatches, sort);
   const selectedSwatch = doc.swatches.find((s) => s.id === selectedSwatchId) ?? null;
   const applyPaint = (paint: Paint, target: 'fill' | 'stroke') => {
@@ -501,6 +508,7 @@ export function ColourPanel({
           );
         })}
       </ul>
+      <FormErrorSummary errors={libraryErrors} />
       <div className="flex gap-1">
         <Button
           size="sm"
@@ -510,30 +518,29 @@ export function ColourPanel({
         >
           Export library
         </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          className={btn}
-          disabled={!libraryJson.trim()}
-          onClick={() => {
-            try {
-              onDoc(importSwatchLibrary(doc, libraryJson));
-              onStatus('Swatch library imported');
-            } catch (error) {
-              onStatus(error instanceof Error ? error.message : 'Import failed');
-            }
-          }}
-        >
+        <Button size="sm" variant="ghost" className={btn} onClick={submitImportLibrary}>
           Import library
         </Button>
       </div>
+      <label htmlFor="illustrator-swatch-library-json" className="text-xs">
+        Swatch library JSON
+        <RequiredMark />
+      </label>
       <textarea
+        id="illustrator-swatch-library-json"
         value={libraryJson}
-        aria-label="Swatch library JSON"
+        aria-required
+        aria-invalid={libraryJsonError ? true : undefined}
+        aria-describedby={libraryJsonError ? 'illustrator-swatch-library-json-error' : undefined}
         placeholder="dockflow-swatch-library JSON"
         className="h-16 w-full rounded border bg-transparent p-1 text-xs"
         onChange={(event) => setLibraryJson(event.target.value)}
       />
+      {libraryJsonError ? (
+        <p id="illustrator-swatch-library-json-error" className="text-xs text-destructive">
+          {libraryJsonError}
+        </p>
+      ) : null}
 
       <h3 className={panelHeading}>Colour groups</h3>
       <div className="flex gap-1">
