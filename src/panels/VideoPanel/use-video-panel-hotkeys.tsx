@@ -1,9 +1,11 @@
 /** Video panel hotkeys, omnibar, window and ambient effects (split from ../VideoPanel.tsx). */
 import { Clapperboard } from 'lucide-react';
 import { useCallback, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/ui/toast';
 import { useVideoWindow } from '@/components/video/use-video-window';
 import { useKeyCommand } from '@/lib/keybindings';
+import { errorReason } from '@/lib/microcopy/error-reason';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { getSettingsValues, useSetting } from '@/lib/settings';
 import { cycleAspect, cycleCrop, DEINTERLACE_MODES, FIT_MODES } from '@/lib/video-display';
@@ -28,6 +30,7 @@ import type { VideoPanelCore } from './use-video-panel-core';
 import type { VideoPanelOpen } from './use-video-panel-open';
 
 export function useVideoPanelHotkeys(ctx: VideoPanelCore & VideoPanelOpen & VideoPanelControls) {
+  const { t } = useTranslation();
   const {
     videoRef,
     containerRef,
@@ -222,7 +225,13 @@ export function useVideoPanelHotkeys(ctx: VideoPanelCore & VideoPanelOpen & Vide
               { path: currentPath, positionSec: videoRef.current?.currentTime ?? position },
               {
                 onSuccess: () => showOsd('Bookmark added'),
-                onError: (bookmarkError) => toast.error(bookmarkError.message),
+                onError: (bookmarkError) =>
+                  toast.errorCopy({
+                    what: t('errorCopy.bookmarkWhat'),
+                    why: errorReason(bookmarkError),
+                    action: t('errorCopy.bookmarkAction'),
+                    preserved: t('errorCopy.bookmarkPreserved'),
+                  }),
               },
             );
           } else showOsd('Open a file to bookmark it');
@@ -261,6 +270,7 @@ export function useVideoPanelHotkeys(ctx: VideoPanelCore & VideoPanelOpen & Vide
       subtitleFps.from,
       subtitleFps.to,
       subtitleIndex,
+      t,
       updateDisplay,
       volume,
       videoRef.current?.currentTime,

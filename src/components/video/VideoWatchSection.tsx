@@ -1,9 +1,11 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Pause, Play, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { errorReason } from '@/lib/microcopy/error-reason';
 import { useTRPC } from '@/lib/trpc';
 import { watchDriftAction } from '@/lib/video-sout';
 
@@ -30,6 +32,7 @@ export function VideoWatchSection({
   currentPath: string;
   lastSoutUrl: string | null;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const [code, setCode] = useState('');
   const [joinCode, setJoinCode] = useState('');
@@ -44,7 +47,12 @@ export function VideoWatchSection({
     ),
   );
   const onError = (error: unknown) =>
-    toast.error(error instanceof Error ? error.message : 'Watch room failed');
+    toast.errorCopy({
+      what: t('errorCopy.watchRoomWhat'),
+      why: errorReason(error),
+      action: t('errorCopy.watchRoomAction'),
+      preserved: t('errorCopy.watchRoomPreserved'),
+    });
   const create = useMutation(
     trpc.video.watchRoomCreate.mutationOptions({
       onSuccess: (data) => {

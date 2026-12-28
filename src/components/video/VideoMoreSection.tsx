@@ -1,9 +1,11 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Captions, Clapperboard, Gauge, Scissors, Sparkles } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { errorReason } from '@/lib/microcopy/error-reason';
 import { useTRPC } from '@/lib/trpc';
 import { formatTimestamp } from '@/lib/video-more';
 
@@ -31,12 +33,18 @@ export function VideoMoreSection({
   onToggleAmbient: () => void;
   onToggleTheatre: () => void;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const [query, setQuery] = useState('');
   const [caption, setCaption] = useState('');
   const [clipFormat, setClipFormat] = useState<'gif' | 'webp' | 'mp4'>('gif');
   const onError = (error: unknown) =>
-    toast.error(error instanceof Error ? error.message : 'Video action failed');
+    toast.errorCopy({
+      what: t('errorCopy.videoActionWhat'),
+      why: errorReason(error),
+      action: t('errorCopy.videoActionAction'),
+      preserved: t('errorCopy.videoActionPreserved'),
+    });
   const transcript = useMutation(trpc.video.transcript.mutationOptions({ onError }));
   const scenes = useMutation(trpc.video.sceneChapters.mutationOptions({ onError }));
   const loudness = useMutation(trpc.video.loudnessScan.mutationOptions({ onError }));

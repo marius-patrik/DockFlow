@@ -2,8 +2,10 @@
 import { useMutation } from '@tanstack/react-query';
 import { AudioLines, Volume2 } from 'lucide-react';
 import { type RefObject, useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { errorReason } from '@/lib/microcopy/error-reason';
 import { useTRPC } from '@/lib/trpc';
 import {
   AUDIO_STAGE_LABELS,
@@ -58,6 +60,7 @@ export function VideoAudioSection({
   onApply: (audio: AudioEffectsState) => void;
   onClientPrefs: (prefs: AudioClientPrefs) => void;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const [draft, setDraft] = useState<AudioEffectsState | null>(null);
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
@@ -99,14 +102,26 @@ export function VideoAudioSection({
     trpc.video.replayGainScan.mutationOptions({
       onSuccess: (result) => {
         const first = result.results[0];
-        if (first?.error) toast.error(first.error);
+        if (first?.error)
+          toast.errorCopy({
+            what: t('errorCopy.replayGainWhat'),
+            why: errorReason(first.error),
+            action: t('errorCopy.replayGainAction'),
+            preserved: t('errorCopy.replayGainPreserved'),
+          });
         else if (first)
           toast.success(
             `ReplayGain ${first.gainDb !== null && first.gainDb >= 0 ? '+' : ''}${first.gainDb} dB` +
               ` (${first.integratedLufs} LUFS)${first.written ? ' — tags written' : ''}`,
           );
       },
-      onError: (error) => toast.error(error.message),
+      onError: (error) =>
+        toast.errorCopy({
+          what: t('errorCopy.replayGainWhat'),
+          why: errorReason(error),
+          action: t('errorCopy.replayGainAction'),
+          preserved: t('errorCopy.replayGainPreserved'),
+        }),
     }),
   );
   const bands = effectiveEqBands(state);

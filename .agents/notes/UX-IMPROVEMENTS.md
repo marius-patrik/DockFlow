@@ -199,8 +199,13 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   was preserved ("Your draft is saved"). Mechanism landed:
   `errorCopy` (`src/lib/microcopy/error-copy.ts`) + `toast.errorCopy`
   compose the four parts in order; wired at video job and video
-  preferences import errors. Remaining: migrate the other raw
-  `toast.error(error.message)` sites, then flip.
+  preferences import errors. Row 39 slice: every remaining raw
+  `toast.error(...)` call site migrated (music analysis, ReplayGain
+  scan, record-with-no-file, storage policy, video/subtitle/watch
+  actions, subtitle provider gate, bookmark) with EN/CS/SK
+  `errorCopy.*` fragments and `errorReason` carrying the server
+  message as the why; zero raw sites remain outside the toast
+  definition itself. Screenshot evidence remains before flipping.
 - [ ] **P0** Placeholder text is an example, never the only label; labels
   persist above fields.
 - [ ] **P1** Tooltip copy: action + shortcut + consequence where relevant;
