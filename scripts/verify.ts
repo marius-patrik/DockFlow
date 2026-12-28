@@ -60,13 +60,12 @@ async function run(
       return true;
     }
     record(name, 'fail', `exit ${code}, ${secs}s`);
-    const tail = `${out}\n${err}`.trim().split('\n').slice(-25).join('\n');
-    console.log(
-      tail
-        .split('\n')
-        .map((l) => `    ${l}`)
-        .join('\n'),
-    );
+    const lines = `${out}\n${err}`.trim().split('\n');
+    // Failure lines first (smoke FAILs / tsc errors sit far above the
+    // tail), then the tail for context.
+    const failures = lines.filter((l) => /^(FAIL|.*\(fail\))|error TS\d+/.test(l)).slice(0, 40);
+    const shown = [...failures, ...lines.slice(-15)];
+    console.log(shown.map((l) => `    ${l}`).join('\n'));
     return false;
   } catch (e) {
     record(name, 'fail', String(e));
