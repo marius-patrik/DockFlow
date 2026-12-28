@@ -7,6 +7,7 @@ import {
   documentPathFromPanelId,
   LEGACY_PDF_FILE_COMPONENT,
 } from '@/lib/document';
+import { type EditorGroupFocusTarget, editorGroupFocusIndex } from '@/lib/editor-group-focus';
 import {
   distributePanels,
   type EditorGroupLayoutId,
@@ -91,7 +92,6 @@ import {
   setScratchpadShown,
 } from '@/lib/window-manager/scratchpad';
 import { clampWindowRect, snapRect } from '@/lib/window-manager/snap-rect';
-import { tilingLayoutToApply } from '@/lib/window-manager/tiling-setting';
 import {
   applyStackingOp,
   normalizeStackingOrder,
@@ -99,6 +99,7 @@ import {
   stackingPosition,
   stackingZIndex,
 } from '@/lib/window-manager/stacking-order';
+import { tilingLayoutToApply } from '@/lib/window-manager/tiling-setting';
 import {
   interpretWindowModeKey,
   nextWindowModeState,
@@ -132,7 +133,6 @@ import {
   moveWorkspaceSlot,
   renameWorkspaceSlot,
 } from '@/lib/window-manager/workspace-ops';
-import { type EditorGroupFocusTarget, editorGroupFocusIndex } from '@/lib/editor-group-focus';
 import { animateWindowMinimize } from '@/lib/window-minimize/animate-window-minimize';
 import { resolveWindowMinimizeEffect } from '@/lib/window-minimize/resolve-window-minimize-effect';
 import { normalizeSearchEditorSpec } from '@/lib/workspace-search/normalize-search-editor-spec';
@@ -151,10 +151,11 @@ export { DISPLAY_ZONE_LAYOUTS, type DisplayZoneLayoutId } from '@/lib/window-man
 export type {
   WindowModeKind,
   WindowModeKind,
+  WindowModeKind,
+  WindowModeState,
   WindowModeState,
   WindowModeState,
 } from '@/lib/window-manager/window-mode';
-export type { WindowModeKind, WindowModeState } from '@/lib/window-manager/window-mode';
 export type { WindowRule } from '@/lib/window-manager/window-rules';
 export type {
   Direction,
@@ -3175,7 +3176,7 @@ export function windowRuleForPanel(id: string): WindowRule | null {
 /** Apply the matching rule to a just-opened panel. Returns applied. */
 export function applyWindowRuleForPanel(id: string): boolean {
   const panel = api?.getPanel(id);
-  const rule = matchWindowRule(windowsMeta.rules, id);
+  const rule = windowRuleForPanel(id);
   if (!api || !panel || !rule) return false;
   if (rule.workspaceId && rule.workspaceId !== windowsMeta.activeWorkspaceId) {
     return movePanelToWorkspace(id, rule.workspaceId);

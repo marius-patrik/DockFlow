@@ -704,7 +704,6 @@ export const sheetFormatPatchSchema = z.object({
   decimalsDelta: z.number().int().min(-30).max(30).optional(),
   clearFormats: z.boolean().optional(),
 });
-export type SheetFormatPatchInput = z.infer<typeof sheetFormatPatchSchema>;
 
 /**
  * Named cell style definition (slices 12 + 15,
@@ -808,7 +807,6 @@ export const sheetWatchSchema = z.object({
   sheetId: z.string().min(1).max(128),
   ref: z.string().min(1).max(16),
 });
-export type SheetWatch = z.infer<typeof sheetWatchSchema>;
 
 /** AutoFilter state: range plus per-column criteria (slice 8). */
 export const sheetAutoFilterSchema = z.object({
@@ -845,7 +843,6 @@ export const sheetAutoFilterSchema = z.object({
     .max(256)
     .default([]),
 });
-export type SheetAutoFilter = z.infer<typeof sheetAutoFilterSchema>;
 
 /** Calculation options (slice 19, docs/plans/sheet-calculation.md). */
 export const sheetCalculationSchema = z.object({
@@ -896,7 +893,6 @@ export const sheetCommentMessageSchema = z.object({
   createdAt: z.string().max(64),
   mentions: z.array(z.string().max(255)).max(64).default([]),
 });
-export type SheetCommentMessage = z.infer<typeof sheetCommentMessageSchema>;
 export const sheetCommentSchema = z.object({
   id: z.string().min(1).max(128),
   sheetId: z.string().min(1).max(128),
@@ -935,7 +931,6 @@ export const sheetSplitSchema = z.object({
   ySplit: z.number().int().min(0).max(1_048_575),
   topLeftRef: z.string().min(1).max(16),
 });
-export type SheetSplit = z.infer<typeof sheetSplitSchema>;
 /** View > Show / Zoom / Focus Cell settings (slice 23). */
 export const sheetViewSettingsSchema = z.object({
   mode: sheetViewModeSchema.default('normal'),

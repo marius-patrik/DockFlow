@@ -339,5 +339,3 @@ export function verifyLayers() {
     results,
   };
 }
-
-export { alphaMaskOf };

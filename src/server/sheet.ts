@@ -40,6 +40,7 @@ import {
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
 import { hostProcedure, protectedProcedure, requireDb, t } from './procedure';
+import { MAX_XLSX_BYTES } from './sheet/sheet-inputs';
 import { sheetAuditProcedures } from './sheet-audit-procedures';
 import { calculateWorkbook, withComputedValues } from './sheet-calc';
 import { sheetCalculationProcedures } from './sheet-calculation-procedures';
@@ -63,7 +64,6 @@ import { sheetWhatIfProcedures } from './sheet-what-if-procedures';
 import { workbookToXlsx, xlsxToWorkbook } from './sheet-xlsx';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
 
-const MAX_XLSX_BYTES = 64 * 1024 * 1024;
 const nameInput = z.string().trim().min(1).max(300);
 
 function toClient(row: typeof sheetWorkbooks.$inferSelect) {
