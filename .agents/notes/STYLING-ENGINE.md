@@ -910,8 +910,11 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Parity counter covers every `docs/parity/*.md` + this file
   (`scripts/parity-count.ts` discovers parity files by listing, adds
   this file + UX-IMPROVEMENTS; verify reports each + total)
-- [ ] Headless screenshot diff per profile vs reference set
-  (VS Code exact-match test is the template)
+- [x] Headless screenshot diff per profile vs reference set
+  (`scripts/visual-regression.ts`: signed-out shell + every built-in
+  profile seeded via profileState, reviewed baselines in
+  `tests/visual/shell-<profile>.png`, `--surface` filter; profile ids
+  pinned to resourcepack manifests by unit test)
 - [ ] Geometry assertions: junction spacing equal, dock offset =
   setting, rail pitch = button + spacing, all profiles (assertions
   implemented in the §X probe engine + unit tests; headless per-profile

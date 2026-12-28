@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { resolveShellSidebar } from '@/lib/shell-sidebar/resolve-shell-sidebar';
 
 describe('resolveShellSidebar', () => {
-  test('stock: one right sidebar, shell content, no rail', () => {
+  test('stock: primary right, secondary left, shell content, no rail', () => {
     expect(resolveShellSidebar({})).toEqual({
       side: 'right',
       contentWidth: 256,
@@ -11,10 +11,13 @@ describe('resolveShellSidebar', () => {
       content: 'shell',
       expanded: true,
       collapsedHidden: false,
+      secondarySide: 'left',
+      secondaryContentWidth: 280,
+      secondaryOpen: false,
     });
   });
 
-  test('activity-bar placement is the rail section of the same sidebar', () => {
+  test('activity-bar placement is the rail section of the primary sidebar', () => {
     const resolved = resolveShellSidebar({
       sidebarPosition: 'left',
       sidebarWidth: 300,
@@ -29,7 +32,7 @@ describe('resolveShellSidebar', () => {
     });
   });
 
-  test('rail order follows the legacy activity side within the one sidebar', () => {
+  test('rail order follows the activity side within the primary sidebar', () => {
     expect(
       resolveShellSidebar({
         sidebarPosition: 'right',
@@ -39,33 +42,52 @@ describe('resolveShellSidebar', () => {
     ).toBe(false);
   });
 
-  test('secondary tabs swap into the same slot at the canonical side/width', () => {
+  // Regression (Patrik 2026-12-28): secondary set to left, primary to
+  // right — opening the secondary opened it on the right and closed
+  // the primary. The secondary is independent: own side/width, and
+  // the primary stays open with its shell content.
+  test('secondary left + primary right: both show, primary stays open', () => {
     const resolved = resolveShellSidebar({
       sidebarPosition: 'right',
       sidebarWidth: 320,
-      sidebarCollapsed: true,
       secondarySidebarOpen: true,
-      legacySecondarySide: 'left',
-      legacySecondaryWidth: 280,
+      secondarySidebarSide: 'left',
+      secondarySidebarWidth: 280,
     });
     expect(resolved).toMatchObject({
       side: 'right',
       contentWidth: 320,
-      content: 'tabs',
+      content: 'shell',
       expanded: true,
+      secondarySide: 'left',
+      secondaryContentWidth: 280,
+      secondaryOpen: true,
     });
   });
 
-  test('legacy secondary side/width are fallbacks only', () => {
-    expect(
-      resolveShellSidebar({ legacySecondarySide: 'left', legacySecondaryWidth: 280 }),
-    ).toMatchObject({ side: 'left', contentWidth: 280 });
-    expect(
-      resolveShellSidebar({ sidebarWidth: 'wide', legacySecondaryWidth: -1 }).contentWidth,
-    ).toBe(256);
+  test('secondary side/width never move or resize the primary', () => {
+    for (const secondarySidebarSide of ['left', 'right'] as const) {
+      const resolved = resolveShellSidebar({
+        sidebarPosition: 'right',
+        sidebarWidth: 256,
+        secondarySidebarOpen: true,
+        secondarySidebarSide,
+        secondarySidebarWidth: 400,
+      });
+      expect(resolved.side).toBe('right');
+      expect(resolved.contentWidth).toBe(256);
+      expect(resolved.content).toBe('shell');
+      expect(resolved.expanded).toBe(true);
+      expect(resolved.secondarySide).toBe(secondarySidebarSide);
+      expect(resolved.secondaryContentWidth).toBe(400);
+    }
+    expect(resolveShellSidebar({ sidebarWidth: 'wide', secondarySidebarWidth: -1 })).toMatchObject({
+      contentWidth: 256,
+      secondaryContentWidth: 280,
+    });
   });
 
-  test('collapsed hides completely by default; icons mode keeps icon column', () => {
+  test('collapsed hides completely by default; icons mode keeps icon column; disabled secondary stays closed', () => {
     expect(resolveShellSidebar({ sidebarCollapsed: true })).toMatchObject({
       content: 'shell',
       expanded: false,
@@ -77,7 +99,7 @@ describe('resolveShellSidebar', () => {
     expect(resolveShellSidebar({ sidebarCollapseMode: 'hidden' }).collapsedHidden).toBe(false);
     expect(resolveShellSidebar({ sidebarRegionHidden: true }).content).toBe('hidden');
     expect(
-      resolveShellSidebar({ secondarySidebarOpen: true, secondarySidebarEnabled: false }).content,
-    ).toBe('shell');
+      resolveShellSidebar({ secondarySidebarOpen: true, secondarySidebarEnabled: false }),
+    ).toMatchObject({ content: 'shell', secondaryOpen: false });
   });
 });

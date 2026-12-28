@@ -570,7 +570,7 @@ export function PinnedActivityBarHorizontal({ position }: { position: 'top' | 'b
             : undefined,
       }}
     >
-      <ActivityBarOmnibar />
+      {/* Command (start) button left of the omnibar (Patrik 2026-12-28). */}
       {startButton ? (
         <ExtraButton
           label="Apps / command palette"
@@ -582,11 +582,22 @@ export function PinnedActivityBarHorizontal({ position }: { position: 'top' | 'b
           <LayoutGrid className="size-5" animateOnHover />
         </ExtraButton>
       ) : null}
+      <ActivityBarOmnibar />
       <div
         ref={(element) => {
           rail.ref.current = element;
         }}
-        className="flex min-w-0 flex-1 items-center"
+        // Rail overflow clips/scrolls on the rail itself, never the bar:
+        // the bar also hosts the omnibar, whose suggestions dropdown
+        // opens out of the bar (up from the bottom bar) at menu-layer
+        // z-50 and must not be clipped by the rail's overflow mode.
+        className={`flex min-w-0 flex-1 items-center ${
+          railOverflow === 'scroll'
+            ? 'overflow-x-auto overflow-y-hidden'
+            : railOverflow === 'menu'
+              ? 'overflow-hidden'
+              : ''
+        }`}
         style={{
           gap: 'var(--activitybar-gap)',
           justifyContent: align === 'center' ? 'center' : 'flex-start',

@@ -1,14 +1,15 @@
 /**
- * One shell sidebar (docs/plans/one-shell-sidebar.md): the activity
- * rail, the shell-layout sidebar region and the secondary tab sidebar
- * are sections/states of a single sidebar slot with one position, one
- * content width and one visibility — all layer-adjustable through the
- * canonical `appearance.sidebar*` settings. Legacy secondary-sidebar
- * side/width values are migration fallbacks only.
+ * Shell sidebars (.agents/notes/plans/one-shell-sidebar.md): one
+ * primary shell sidebar — the activity rail is a section of it, not a
+ * separate surface — plus the secondary tab sidebar, which is
+ * independent: its own side (`general.secondarySidebarSide`) and width
+ * (`general.secondarySidebarWidth`). Opening the secondary sidebar
+ * never closes, moves or swaps the primary; with the primary on the
+ * right and the secondary on the left, both show at once.
  */
 
 export type ShellSidebarSide = 'left' | 'right';
-export type ShellSidebarContent = 'shell' | 'tabs' | 'hidden';
+export type ShellSidebarContent = 'shell' | 'hidden';
 
 export interface ShellSidebarInput {
   sidebarPosition?: unknown;
@@ -22,24 +23,30 @@ export interface ShellSidebarInput {
   activityBarSide?: unknown;
   secondarySidebarOpen?: boolean | undefined;
   secondarySidebarEnabled?: unknown;
-  legacySecondarySide?: unknown;
-  legacySecondaryWidth?: unknown;
+  secondarySidebarSide?: unknown;
+  secondarySidebarWidth?: unknown;
 }
 
 export interface ShellSidebar {
   side: ShellSidebarSide;
-  /** Content-column width in px (shell region or tab area). */
+  /** Primary content-column width in px. */
   contentWidth: number;
-  /** Pinned apps render as the sidebar's rail section. */
+  /** Pinned apps render as the primary sidebar's rail section. */
   rail: boolean;
   /** Rail sits on the window edge (true) or the content edge (false). */
   railOnWindowEdge: boolean;
-  /** Which content the one sidebar shows right now. */
+  /** Which content the primary sidebar shows right now. */
   content: ShellSidebarContent;
-  /** Expanded content column is visible (shell or tabs). */
+  /** Expanded primary content column is visible. */
   expanded: boolean;
   /** Collapsed in hidden mode: render nothing, no leftover icons. */
   collapsedHidden: boolean;
+  /** Secondary tab sidebar side, independent of the primary. */
+  secondarySide: ShellSidebarSide;
+  /** Secondary tab sidebar width in px. */
+  secondaryContentWidth: number;
+  /** Secondary tab sidebar is open (and enabled). */
+  secondaryOpen: boolean;
 }
 
 const side = (value: unknown): ShellSidebarSide | null =>
@@ -51,28 +58,26 @@ const width = (value: unknown): number | null =>
     : null;
 
 export function resolveShellSidebar(input: ShellSidebarInput): ShellSidebar {
-  const resolvedSide = side(input.sidebarPosition) ?? side(input.legacySecondarySide) ?? 'right';
-  const contentWidth = width(input.sidebarWidth) ?? width(input.legacySecondaryWidth) ?? 256;
+  const resolvedSide = side(input.sidebarPosition) ?? 'right';
+  const contentWidth = width(input.sidebarWidth) ?? 256;
   const rail = input.pinnedPlacement === 'activity-bar';
   const activitySide = side(input.activityBarSide);
-  const tabsOpen = input.secondarySidebarOpen === true && input.secondarySidebarEnabled !== false;
-  const content: ShellSidebarContent = tabsOpen
-    ? 'tabs'
-    : input.sidebarRegionHidden
-      ? 'hidden'
-      : 'shell';
+  const content: ShellSidebarContent = input.sidebarRegionHidden ? 'hidden' : 'shell';
   return {
     side: resolvedSide,
     contentWidth,
     rail,
     railOnWindowEdge: activitySide === null || activitySide === resolvedSide,
     content,
-    // Tabs expand. Collapsed shell content shows the icon column only
-    // in 'icons' collapse mode; 'hidden' (default) shows nothing.
-    expanded: content === 'tabs' || (content === 'shell' && input.sidebarCollapsed !== true),
+    // Collapsed shell content shows the icon column only in 'icons'
+    // collapse mode; 'hidden' (default) shows nothing.
+    expanded: content === 'shell' && input.sidebarCollapsed !== true,
     collapsedHidden:
       content === 'shell' &&
       input.sidebarCollapsed === true &&
       input.sidebarCollapseMode !== 'icons',
+    secondarySide: side(input.secondarySidebarSide) ?? 'left',
+    secondaryContentWidth: width(input.secondarySidebarWidth) ?? 280,
+    secondaryOpen: input.secondarySidebarOpen === true && input.secondarySidebarEnabled !== false,
   };
 }

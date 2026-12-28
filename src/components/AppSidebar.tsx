@@ -8,10 +8,11 @@ import { resolveShellSidebar } from '@/lib/shell-sidebar/resolve-shell-sidebar';
 import { useAppStore } from '@/store/app-store';
 
 /**
- * The one shell sidebar (docs/plans/one-shell-sidebar.md): pinned rail
- * section (activity-bar placement) + shell-layout content column, or
- * the secondary tab area swapped into the same slot. One position,
- * width and visibility, all layer-adjustable via appearance.sidebar*.
+ * The primary shell sidebar (.agents/notes/plans/one-shell-sidebar.md):
+ * pinned rail section (activity-bar placement) + shell-layout content
+ * column, positioned/sized via appearance.sidebar*. The secondary tab
+ * sidebar is independent (own side/width) and opening it never closes
+ * or swaps this sidebar.
  */
 export function AppSidebar() {
   const { toggleSidebar, state: sidebarState, setOpen } = useSidebar();
@@ -37,8 +38,8 @@ export function AppSidebar() {
     activityBarSide: useSetting<string>('general.activityBarSide'),
     secondarySidebarOpen: secondarySidebarOpen && !shellEditMode,
     secondarySidebarEnabled: useSetting<boolean>('general.secondarySidebarEnabled'),
-    legacySecondarySide: useSetting<string>('general.secondarySidebarSide'),
-    legacySecondaryWidth: useSetting<number>('general.secondarySidebarWidth'),
+    secondarySidebarSide: useSetting<string>('general.secondarySidebarSide'),
+    secondarySidebarWidth: useSetting<number>('general.secondarySidebarWidth'),
   });
   const titlebarHidden = useAppStore((state) => isShellRegionHidden(state.shellLayout, 'titlebar'));
   const statusbarHidden = useAppStore((state) =>
@@ -80,8 +81,8 @@ export function AppSidebar() {
   // Collapsed in hidden mode: no sidebar, no rail, no leftover icons
   // (edit mode already forced expanded above, so it stays editable).
   if (sidebar.collapsedHidden) return null;
-  // Nothing to show: content hidden/tabs-swapped and no rail section.
-  // (Tabs render in the Dockview edge group at this same side/width.)
+  // Nothing to show: content hidden and no rail section. (Secondary
+  // tabs render in their own Dockview edge group, at their own side.)
   if (!sidebar.rail && sidebar.content !== 'shell') return null;
 
   const railWidth = compactRail
