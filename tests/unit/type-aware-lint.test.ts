@@ -13,4 +13,9 @@ describe('type-aware lint gate (P0 row 29 spike)', () => {
     expect(pkg.scripts['lint:type-aware']).toContain('biome.type-aware.json');
     expect(pkg.scripts['lint:type-aware']).toContain('noFloatingPromises');
   });
+
+  test('the lint gate CI and verify run includes the type-aware rule', () => {
+    const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+    expect(pkg.scripts.lint).toContain('lint:type-aware');
+  });
 });
