@@ -405,7 +405,7 @@ export function useMusicPanelCore() {
       graph.treble.gain.value = spec.treble.gainDb;
       graph.panner.pan.value = spec.pan;
       graph.panner.channelCount = spec.mono ? 1 : 2;
-      graph.panner.channelCountMode = spec.mono ? 'explicit' : 'max';
+      graph.panner.channelCountMode = spec.mono ? 'explicit' : 'clamped-max';
       graph.compressor.threshold.value = spec.compressor.thresholdDb;
       graph.compressor.ratio.value = spec.compressor.ratio;
       graph.compressor.attack.value = spec.compressor.attackSec;

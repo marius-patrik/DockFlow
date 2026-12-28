@@ -184,3 +184,15 @@ Keep current same-change, positive-only.
   Transport asset bumps (`transport.js?v=N`, SW + inject in sync)
   ship parser changes; fetch failures map via `fetchErrorStatus`
   (abort 499, timeout 504, cap 413, else 502) to the SW error page.
+- **Expected unavailable/conflict is not an HTTP error** (2026-12-28):
+  ambient/polling/auto paths answer typed results instead of tRPC
+  errors the browser logs per mount/poll/edit — GitHub not connected
+  via `tryGithubClient` (`githubBranchPullRequest`/`githubRepoMeta`/
+  unread badge; card stops polling while unavailable), missing
+  pandoc/typst via `missingToolMessage` (`document.convert`/
+  `compileTypst` return `unavailable`, client throws locally once
+  through its existing error path), stale-base autosave 409 via
+  `saveWithConflictRetry` + monotonic `advanceSaveBase` (layout,
+  diagrams; adopt current base when retries exhaust so the next save
+  never re-sends the same stale base). User-initiated actions keep
+  real errors. Gate: `tests/unit/console-errors-desktop.test.ts`.

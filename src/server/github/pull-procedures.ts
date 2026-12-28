@@ -4,7 +4,7 @@ import { summariseChecks } from '../../lib/github-remote';
 import { omitUndefined } from '../../lib/omit-undefined';
 import { fetchCommentMinimizedStates } from '../github-minimized-states';
 import { protectedProcedure } from '../procedure';
-import { githubClient } from './github-client';
+import { githubClient, tryGithubClient } from './github-client';
 import { bodyInput, ownerRepoInput, pageInput } from './github-inputs';
 import { mapLabels, mapUser } from './github-mappers';
 import { runGithub } from './run-github';
@@ -211,7 +211,10 @@ export const githubPullProcedures = {
   githubBranchPullRequest: protectedProcedure
     .input(ownerRepoInput.extend({ branch: z.string().trim().min(1).max(255) }))
     .query(async ({ ctx, input }) => {
-      const octokit = await githubClient(ctx.headers, ctx.session.user.id);
+      // Ambient card + 60s poll: not-connected answers typed
+      // unavailable, never a 412 per poll (tryGithubClient).
+      const { octokit, unavailable } = await tryGithubClient(ctx.headers, ctx.session.user.id);
+      if (!octokit) return { unavailable, pullRequest: null };
       const base = { owner: input.owner, repo: input.repo };
       const { data: pulls } = await runGithub(() =>
         octokit.rest.pulls.list({
@@ -222,7 +225,7 @@ export const githubPullProcedures = {
         }),
       );
       const pull = pulls[0];
-      if (!pull) return null;
+      if (!pull) return { unavailable: null, pullRequest: null };
       const [checks, reviews] = await Promise.all([
         runGithub(() =>
           octokit.rest.checks.listForRef({ ...base, ref: pull.head.sha, per_page: 100 }),
@@ -249,22 +252,30 @@ export const githubPullProcedures = {
           ? 'approved'
           : 'pending';
       return {
-        number: pull.number,
-        title: pull.title,
-        state: pull.state,
-        draft: pull.draft ?? false,
-        url: pull.html_url,
-        baseRef: pull.base.ref,
-        checks: summariseChecks(checkRuns),
-        checkRuns,
-        reviewDecision,
+        unavailable: null,
+        pullRequest: {
+          number: pull.number,
+          title: pull.title,
+          state: pull.state,
+          draft: pull.draft ?? false,
+          url: pull.html_url,
+          baseRef: pull.base.ref,
+          checks: summariseChecks(checkRuns),
+          checkRuns,
+          reviewDecision,
+        },
       };
     }),
 
   /** Create-PR dialog metadata: default branch, labels, collaborators. */
 
   githubRepoMeta: protectedProcedure.input(ownerRepoInput).query(async ({ ctx, input }) => {
-    const octokit = await githubClient(ctx.headers, ctx.session.user.id);
+    // Mounts with the Source Control card: same typed-unavailable
+    // contract as githubBranchPullRequest above.
+    const { octokit, unavailable } = await tryGithubClient(ctx.headers, ctx.session.user.id);
+    if (!octokit) {
+      return { unavailable, defaultBranch: null, labels: [], collaborators: [] };
+    }
     const base = { owner: input.owner, repo: input.repo };
     const [{ data: repo }, labels, collaborators] = await Promise.all([
       runGithub(() => octokit.rest.repos.get(base)),
@@ -276,6 +287,7 @@ export const githubPullProcedures = {
       ),
     ]);
     return {
+      unavailable: null,
       defaultBranch: repo.default_branch,
       labels: (labels?.data ?? []).map((label) => ({ name: label.name, color: label.color })),
       collaborators: (collaborators?.data ?? []).map((user) => ({
