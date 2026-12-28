@@ -457,9 +457,13 @@ export default {
   nativeUpdate: {
     available: 'Je dostupná verze Dockflow {{version}}',
     availableHint: 'Podepsaná aktualizace, před instalací ověřená.',
+    restartPreservesWork: 'Restart obnoví vaše rozložení a otevřenou práci.',
+    availableFrom: 'Je dostupná verze Dockflow {{current}} → {{version}}',
     install: 'Nainstalovat aktualizaci',
     installed: 'Aktualizace nainstalována',
     restart: 'Restartovat nyní',
+    channelStable: 'Stabilní kanál',
+    channelInsider: 'Insider kanál',
     failed: 'Aktualizace se nezdařila — zkuste to při dalším spuštění',
   },
   mruSwitcher: {

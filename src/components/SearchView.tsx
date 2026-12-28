@@ -14,6 +14,7 @@ import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
 import { effectiveCaseSensitive } from '@/lib/workspace-search/effective-case-sensitive';
 import { filterOpenEditors } from '@/lib/workspace-search/filter-open-editors';
+import { nextSearchResultIndex } from '@/lib/workspace-search/next-search-result-index';
 import { resolveSearchSettings } from '@/lib/workspace-search/resolve-search-settings';
 import type { WorkspaceSearchOptions } from '@/lib/workspace-search/search-options';
 import { useAppStore } from '@/store/app-store';
@@ -234,7 +235,24 @@ export function SearchView() {
     return <p className="px-2 py-1 text-xs text-muted-foreground">Sign in to search.</p>;
   }
   return (
-    <div className="flex h-full min-h-0 w-full min-w-0 flex-col">
+    // biome-ignore lint/a11y/noStaticElementInteractions: ArrowUp/Down move between search results; rows stay Tab-reachable
+    <div
+      className="flex h-full min-h-0 w-full min-w-0 flex-col"
+      onKeyDown={(event) => {
+        if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+        const rows = [...event.currentTarget.querySelectorAll<HTMLElement>('[data-search-result]')];
+        if (rows.length === 0) return;
+        event.preventDefault();
+        const current = rows.indexOf(document.activeElement as HTMLElement);
+        const next = nextSearchResultIndex(
+          current,
+          rows.length,
+          event.key === 'ArrowDown' ? 1 : -1,
+        );
+        rows[next]?.focus();
+        rows[next]?.scrollIntoView({ block: 'nearest' });
+      }}
+    >
       <div className="min-w-0 shrink-0 space-y-1 p-1.5 pb-1">
         <div className="relative min-w-0">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
