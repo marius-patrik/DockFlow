@@ -254,8 +254,13 @@ parameter values. Every row must be a Dockflow parameter:
   profile-layer vars must be registered; pre-existing drift pinned in
   `theme-drift-baseline.json`, may only shrink
 - [ ] CSS defaults generated from the registry (gate above is the
-  check; generation removes the duplicate), no unregistered `--*`
-  consumed in shell CSS, no registered var unconsumed
+  check; generation removes the duplicate), no registered var
+  unconsumed. Done 2026-12-28: no unregistered `--*` consumed in
+  src/ — theme-drift gate fails on consumed-but-unregistered-and-
+  undefined vars (runtime/vendor `--available-*`/`--toast-*` exempt);
+  `--omnibar-backdrop(-filter)` + `--window-overview-minimap-*`
+  registered with CSS defaults; `--tree-depth` now actually set
+  per tree row (guide layer was width 0)
 - [x] Token aliases/deprecation path for renamed vars in saved
   profiles: `THEME_VAR_ALIASES` (`src/lib/theme-var-aliases.ts`) +
   `migrateThemeVars` on read (saved overrides in
@@ -941,8 +946,10 @@ dock items are the unchecked §N/§H/§F boxes above.
 - [x] Text vars (shadow, font stack, transform) get structured
   editors instead of free text (`ThemeVarStructuredEditor`, §A)
 - [x] Window backdrop tint follows accent/wallpaper (mica)
-- [ ] Minimize effect choice (genie/scale/none) for floating
-  windows (no floating-window minimise exists yet; lands with it)
+- [x] Minimize effect choice (genie/scale/none) for floating
+  windows (`appearance.windowMinimizeEffect`, theme-managed;
+  macOS genie / Windows scale / VS Code none as profile data;
+  `src/lib/window-minimize/`, gate `tests/unit/window-minimize.test.ts`)
 - [x] Preview-tab italic toggle (no preview/ephemeral tabs yet)
 - [x] Breadcrumb height/font vars (no breadcrumb UI exists yet;
   lands with that element)
