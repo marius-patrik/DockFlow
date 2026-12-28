@@ -18,28 +18,21 @@ import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
 import {
   defaultValues,
   HIGHLIGHT_STYLES,
-  type HighlightStyle,
   LEGACY_TAB_HIGHLIGHT,
   mergeWithDefaults,
   type SettingsValues,
   saveLocalSettings,
   TAB_STYLES,
-  type TabStyle,
 } from '@/lib/settings-values';
 
 export {
   defaultValues,
-  type HighlightStyle,
   loadLocalSettings,
   mergeWithDefaults,
   type SettingField,
-  type SettingFieldType,
-  type SettingOption,
   type SettingSection,
   type SettingsValues,
-  type StoredSettings,
   saveLocalSettings,
-  type TabStyle,
 } from '@/lib/settings-values';
 
 import { setNotificationPreferences } from '@/lib/notification-preferences/notification-gate';
