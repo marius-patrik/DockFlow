@@ -152,12 +152,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-28',
     title:
-      'Pull requests now merge only when up to date with their base branch, and branches update themselves: pushes to dev/main auto-update open PRs, with /update-branch and /rebase commands for on-demand fixes',
-    surface: 'Repository',
-  },
-  {
-    date: '2026-12-28',
-    title:
       'CAD form sculpting: T-spline form bodies from box/cylinder/sphere/torus/quadball/plane/pipe control nets, edit with soft falloff, insert edge/point, subdivide, bridge, fill hole, crease, weld, mirror and circular symmetry, thicken, and finish-form conversion to solid or surface',
     surface: 'CAD',
   },
@@ -457,12 +451,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Merge-artefact gate: verification now catches unresolved conflict markers, fused whats-new entries and duplicate or invalid JSON left behind by parallel merges — and repaired the macOS profile colour file it caught',
     surface: 'Verification',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'Compact shell scale: sidebar and account rows are tighter with matched 16px icons, the sidebar collapses to its icon rail earlier on narrow windows instead of clipping labels, the welcome surface is denser, and the status bar sheds informational items before crowding',
-    surface: 'Shell',
   },
   {
     date: '2026-12-27',
@@ -884,7 +872,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Density can now differ per region: make the sidebar compact while the main area stays comfortable, or set titlebar and status bar independently — each region inherits the global density until you choose otherwise',
     surface: 'Settings → Appearance',
-    target: { kind: 'settings', sectionId: 'appearance', fieldKey: 'appearance.densitySidebar', },
     target: { kind: 'settings', sectionId: 'appearance', fieldKey: 'appearance.densitySidebar' },
   },
   {
@@ -1175,12 +1162,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Git stash and merge: stash changes (with optional message and untracked files), pop the latest stash, and merge another branch into the current one from Source Control — also in the command palette as git.stash and git.merge',
     surface: 'Source Control / Command palette',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'Slide Drawing: a searchable shape gallery (lines, rectangles, basic shapes, block arrows, equation, flowchart, stars and banners, callouts) with recently used shapes, Quick Styles, gradient/picture/texture fill, outline dashes and arrowheads, shape effects, align/distribute/group, and a selection pane — Shift-click to select several shapes',
-    surface: 'Slide',
   },
   {
     date: '2026-12-27',
@@ -2202,12 +2183,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
-      'Slide clipboard: Paste Special, Format Painter, clipboard pane, thumbnail multi-select',
-    surface: 'Slide panel',
-  },
-  {
-    date: '2026-12-27',
-    title:
       'CAD sketch dimensions: ordinate, auto-dimension, expression entry, constraint glyphs and inference',
     surface: 'CAD panel',
   },
@@ -2222,12 +2197,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Sheet: workbook properties, custom properties, Mark as Final, Inspect, accessibility + compatibility checks, Save As',
     surface: 'Sheet panel',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'Slide Paragraph: bullets, numbering, multilevel lists, line spacing, columns, ruler tab stops, AutoFit',
-    surface: 'Slide panel',
   },
   {
     date: '2026-12-27',
@@ -2274,32 +2243,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
-      'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
-    surface: 'Autonomy scripts',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
-    surface: 'Autonomy scripts',
-  },
-  {
-    date: '2026-12-27',
-    title:
       'Slide Insert: table grid/dialog/draw/embedded spreadsheet, pictures, stock + online search, screenshot, photo album, placeholder',
     surface: 'Slide panel',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'Slide Editing: Find/Replace with highlighting, undo history, Repeat, AutoCorrect and AutoFormat as you type',
-    surface: 'Slide panel',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
-    surface: 'Autonomy scripts',
   },
   {
     date: '2026-12-27',
@@ -2312,13 +2257,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Autonomy metrics: merge/revert/fix/conflict-repair rates + integration backlog from git history',
     surface: 'Autonomy scripts',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
-    surface: 'Autonomy scripts',
-    surface: 'Repository',
   },
   {
     date: '2026-12-27',
@@ -2343,12 +2281,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Sheet Styles: Excel cell-style gallery, custom styles from selection, merge styles, Format as Table light/medium/dark with banding options',
     surface: 'Sheet panel',
-  },
-  {
-    date: '2026-12-27',
-    title:
-      'Slide Insert: table grid/dialog/draw/embedded spreadsheet, pictures, stock + online search, screenshot, photo album, placeholder',
-    surface: 'Slide panel',
   },
   {
     date: '2026-12-27',
@@ -2396,7 +2328,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title:
       'Music Radio: song/artist/genre/mood seeded radio, ICY artwork lookup',
-    title: 'Music Radio: song/artist/genre/mood seeded radio, ICY artwork lookup',
     surface: 'Music panel',
   },
   {
