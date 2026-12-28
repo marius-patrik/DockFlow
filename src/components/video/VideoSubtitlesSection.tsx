@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
+import { errorReason } from '@/lib/microcopy/error-reason';
 import { useSetting } from '@/lib/settings';
 import { subtitleProviderErrors } from '@/lib/subtitle-provider-errors';
 import { subtitleSearchErrors } from '@/lib/subtitle-search-errors';
@@ -65,7 +66,12 @@ export function VideoSubtitlesSection({
   const [providerSubmitted, setProviderSubmitted] = useState(false);
   const [searchSubmitted, setSearchSubmitted] = useState(false);
   const onError = (error: unknown) =>
-    toast.error(error instanceof Error ? error.message : 'Subtitle action failed');
+    toast.errorCopy({
+      what: t('errorCopy.subtitleActionWhat'),
+      why: errorReason(error),
+      action: t('errorCopy.subtitleActionAction'),
+      preserved: t('errorCopy.subtitleActionPreserved'),
+    });
   const disabled = !currentPath;
 
   const applyCues = (next: Cue[], label: string) => {
@@ -142,9 +148,11 @@ export function VideoSubtitlesSection({
   const providerAllowed = metadataFetchAllowed('subtitle', networkFetchOptIn === true);
   const providerGate = () => {
     if (providerAllowed) return true;
-    toast.error(
-      'Network metadata fetching is off. Enable it in Video → Privacy & safety to use the subtitle provider.',
-    );
+    toast.errorCopy({
+      what: t('errorCopy.subtitleProviderWhat'),
+      why: t('errorCopy.subtitleProviderWhy'),
+      action: t('errorCopy.subtitleProviderAction'),
+    });
     return false;
   };
   const providerStatus = useQuery(trpc.video.subtitleProviderStatus.queryOptions());

@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toast';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
+import { errorReason } from '@/lib/microcopy/error-reason';
 import { useTRPC } from '@/lib/trpc';
 import { validateWatchJoinCode } from '@/lib/validate-watch-join-code';
 import { watchDriftAction } from '@/lib/video-sout';
@@ -52,7 +53,12 @@ export function VideoWatchSection({
     ),
   );
   const onError = (error: unknown) =>
-    toast.error(error instanceof Error ? error.message : 'Watch room failed');
+    toast.errorCopy({
+      what: t('errorCopy.watchRoomWhat'),
+      why: errorReason(error),
+      action: t('errorCopy.watchRoomAction'),
+      preserved: t('errorCopy.watchRoomPreserved'),
+    });
   const create = useMutation(
     trpc.video.watchRoomCreate.mutationOptions({
       onSuccess: (data) => {

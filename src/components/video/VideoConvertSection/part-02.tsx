@@ -2,6 +2,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Circle, Download, History, Radio, RefreshCw, Square, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import {
@@ -25,6 +26,7 @@ import { VideoWatchSection } from '../VideoWatchSection';
 import { AUDIO_CODECS, CONTAINERS, VIDEO_CODECS } from './part-01';
 
 export function VideoConvertSection({ currentPath }: { currentPath: string }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [initial] = useState(() =>
@@ -180,7 +182,10 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
         pattern: recordingPattern.trim() || null,
       });
     } else {
-      toast.error('Open a file to record it');
+      toast.errorCopy({
+        what: t('errorCopy.recordNoFileWhat'),
+        action: t('errorCopy.recordNoFileAction'),
+      });
     }
   };
   useEffect(() => {

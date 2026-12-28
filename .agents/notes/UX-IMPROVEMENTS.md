@@ -328,10 +328,16 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 - [ ] **P0** Error copy template: what happened, why, what to do, what
   was preserved ("Your draft is saved"). Mechanisms landed:
   `errorCopy` (`src/lib/microcopy/error-copy.ts`) + `toast.errorCopy`
-  compose the four parts in order, wired at video job and video
-  preferences import errors; `composeErrorCopy` in `src/lib/microcopy/`
-  rendered by the shared `PanelError` surface, unit-tested. Remaining:
-  migrate the other raw `toast.error(error.message)` sites, then flip.
+  compose the four parts in order; wired at video job and video
+  preferences import errors. Row 39 slice: every remaining raw
+  `toast.error(...)` call site migrated (music analysis, ReplayGain
+  scan, record-with-no-file, storage policy, video/subtitle/watch
+  actions, subtitle provider gate, bookmark) with EN/CS/SK
+  `errorCopy.*` fragments and `errorReason` carrying the server
+  message as the why; zero raw sites remain outside the toast
+  definition itself; `composeErrorCopy` in `src/lib/microcopy/`
+  rendered by the shared `PanelError` surface, unit-tested.
+  Screenshot evidence remains before flipping.
 - [ ] **P0** Placeholder text is an example, never the only label; labels
   persist above fields. (Row 39 slice: shared `Input`/`Textarea`
   derive a persistent accessible name from a naming placeholder via
