@@ -26,21 +26,22 @@ import { AiSection } from '@/components/image/AiSection';
 import { AnalysisSection } from '@/components/image/AnalysisSection';
 import { AutomationSection } from '@/components/image/AutomationSection';
 import { CollaborationSection } from '@/components/image/CollaborationSection';
+import { ColourSection } from '@/components/image/ColourSection';
 import { DetailSection } from '@/components/image/DetailSection';
 import { EdgeStatesSection } from '@/components/image/EdgeStatesSection';
 import { EngineSection } from '@/components/image/EngineSection';
 import { FilterGallerySection } from '@/components/image/FilterGallerySection';
+import { GeneratorsSection } from '@/components/image/GeneratorsSection';
 import { ImportSection } from '@/components/image/ImportSection';
 import { InteractiveSection } from '@/components/image/InteractiveSection';
 import { MetadataSection } from '@/components/image/MetadataSection';
-import { ColourSection } from '@/components/image/ColourSection';
-import { SelectionSection } from '@/components/image/SelectionSection';
 import { OptionsSection } from '@/components/image/OptionsSection';
 import { PrepressSection } from '@/components/image/PrepressSection';
 import { PresetsSection } from '@/components/image/PresetsSection';
 import { RawPanelsSection } from '@/components/image/RawPanelsSection';
 import { RawSection } from '@/components/image/RawSection';
 import { ScriptingSection } from '@/components/image/ScriptingSection';
+import { SelectionSection } from '@/components/image/SelectionSection';
 import { TimelineSection } from '@/components/image/TimelineSection';
 import { ToolInventorySection } from '@/components/image/ToolInventorySection';
 import { TypeShapeSection } from '@/components/image/TypeShapeSection';
@@ -1789,6 +1790,7 @@ export function ImagePanel() {
             <MetadataSection doc={doc} />
             <ColourSection doc={doc} />
             <SelectionSection doc={doc} />
+            <GeneratorsSection doc={doc} />
           </>
         )}
         {doc && (
