@@ -393,4 +393,33 @@ export default {
     strengthStrong: 'Strong',
     atLeastCharacters: 'At least {{count}} characters',
   },
+  panelState: {
+    signInBenefit:
+      'Sign in to load this panel and sync your workspace, settings and keychain. Local panels keep working signed out.',
+    errorTitle: 'This panel could not load',
+    errorFallback: 'The panel did not finish loading.',
+    errorWhat: 'Loading stopped before this panel was ready.',
+    errorActionRetry: 'Retry this panel, or copy the report.',
+    errorActionCopy: 'Copy the report.',
+    errorPreserved: 'Your work elsewhere in Dockflow is unaffected.',
+    slowLoading:
+      'This is taking longer than usual. Your work elsewhere in Dockflow stays available while it finishes.',
+    cancelLoading: 'Cancel loading',
+  },
+  menuDisabled: {
+    save: 'Nothing to save in this panel',
+    helpPanel: 'No help topic for this panel yet',
+  },
+  personalisedStart: {
+    morning: 'Good morning',
+    morningNamed: 'Good morning, {{name}}',
+    afternoon: 'Good afternoon',
+    afternoonNamed: 'Good afternoon, {{name}}',
+    evening: 'Good evening',
+    eveningNamed: 'Good evening, {{name}}',
+    discovery: "You've used {{used}} of {{total}} apps.",
+    tryApp: 'Try {{app}}',
+    shortcutOfDay: 'Shortcut of the day: {{label}}',
+    hide: 'Hide',
+  },
 };

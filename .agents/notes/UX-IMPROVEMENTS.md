@@ -45,9 +45,17 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 ## Definition of production grade (the bar)
 
+Measured by `bun scripts/production-bar.ts` (verify static report;
+`--strict` exits 1 until every criterion's sections are fully
+checked — that is the flip condition for these boxes, TODO row 35).
+
 - [ ] **P0** A first-time user reaches a first success (open a file, run
   a command, ask the chat, save a password) within 60 seconds, guided,
   without reading documentation — accept: timed headless + human run.
+  (TODO row 35: headless half wired — `scripts/e2e-flow.ts` times
+  navigation start to Explorer showing real file content and checks
+  the 60s budget via `firstSuccessVerdict`; guided human run remains,
+  so the box stays open.)
 - [ ] **P0** Every surface has designed empty, loading, error, success,
   offline, signed-out and permission-denied states — accept: state
   matrix (§3) fully checked, screenshot per state.
@@ -85,7 +93,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   unit-tested 4/4; EN/CS/SK copy. Headless screenshot pending.)
 - [ ] **P0** Sample workspace content (demo document, diagram, database
   table, chat) clearly labelled, one-click delete — accept: every panel
-  can be tried without setup.
+  can be tried without setup. (Slice: welcome-screen card creates a
+  labelled `Sample workspace/` folder — README, Welcome.md document,
+  Flow.mmd diagram, Tasks.csv table — via files.write, opens README,
+  marker survives reload, one-click delete removes the folder;
+  EN/CS/SK. Seeded demo chat + real database table + screenshot
+  remain, box stays open.)
 - [x] **P1** Profile picker during onboarding with live preview
   (Dockflow/VS Code/Claude/ChatGPT/macOS/Windows) — accept: preview
   renders real shell, choice applies instantly, changeable later.
@@ -112,10 +125,20 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P1** Import/migrate flows: VS Code settings/theme, browser
   bookmarks/passwords, Bitwarden export, existing git repos — with
   preview + undo.
-- [ ] **P2** Personalised start: name/avatar greeting, time-aware
+- [x] **P2** Personalised start: name/avatar greeting, time-aware
   suggestions, keyboard-shortcut of the day (opt-out).
-- [ ] **P2** Onboarding analytics-free self-check: "you've used 6 of 11
-  apps" discovery nudges, local only.
+  (Returning-user launchpad line: account name/avatar, morning/
+  afternoon/evening greeting, one bound shortcut per calendar day,
+  Hide writes `workbench.personalisedStart.enabled` so Preferences
+  re-enables it (legacy localStorage Hide migrates into the
+  setting); EN/CS/SK copy; pure logic in
+  `src/lib/personalised-start/`, unit-tested.)
+- [x] **P2** Onboarding analytics-free self-check: "you've used 6 of 11
+  apps" discovery nudges, local only. (Counted on-device from a
+  monotonic local used-apps record seeded by the panel MRU — the
+  capped MRU alone evicted apps behind file tabs and dropped the
+  count — next unopened app offered as the nudge; nothing leaves
+  the device; unit-tested.)
 
 ## 2. Information architecture & discoverability
 
@@ -125,10 +148,19 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P0** Command palette: fuzzy ranking by recency/frequency, grouped
   results (commands/files/panels/settings), argument prompts, shortcut
   hints, empty-query suggestions — accept: top result correct for the
-  50 most common intents (test list in verify).
-- [ ] **P0** Menus (File/Edit/View/Window/Help) complete and honest: every
+  50 most common intents (test list in verify). (Ranking extracted to
+  `rankPaletteItems`, panel synonyms added — files/settings/chat/
+  passwords — and the 50-intent list passes in
+  `tests/unit/palette-intents.test.ts`; empty query suggests by
+  frecency. Argument prompts remain.)
+- [x] **P0** Menus (File/Edit/View/Window/Help) complete and honest: every
   item works, disabled items explain why in tooltip, shortcuts shown are
-  the live bindings.
+  the live bindings. (`ToolbarAction.disabledReason` renders beside the
+  label in menubar + dropdown — a disabled item cannot show a tooltip —
+  wired for Save and Help-for-this-panel; panel contributions replace
+  globals by id so Save enables where saving works; Cut/Copy/Paste/
+  Select-all now read the live binding. Verified by typecheck + unit
+  suite; headless screenshot pending.)
 - [ ] **P1** Search everything from omnibar with scoped chips
   (files/commands/settings/history/tables/conversations) and result
   previews.
@@ -165,15 +197,23 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P0** Loading: skeletons matching final layout (no spinner-only
   screens), progress with stage labels for long work (conversion,
   import, clone), cancel where possible, >10 s explains itself.
-- [ ] **P0** Errors: plain-language cause + exact recovery action +
+  (`PanelLoading` now takes a stage label + cancel action and explains
+  itself after 10 s; long-work callers still to adopt stage/cancel.)
+- [x] **P0** Errors: plain-language cause + exact recovery action +
   "details" disclosure with the technical message + copy-report button;
   never raw stack/compiler output; error boundary per panel with
-  retry/reload-panel, shell survives.
+  retry/reload-panel, shell survives. (`PanelError`/`PanelErrorBoundary`
+  in `PanelStates.tsx`; the panel registry wraps every panel in the
+  boundary; technical message lives only behind Details; copy-report
+  and Retry on both surfaces.)
 - [ ] **P0** Offline/degraded: connection banner with what still works,
   queued actions sync on reconnect, per-panel stale-data badges with
   timestamps.
-- [ ] **P0** Signed-out states explain the benefit and offer sign-in
+- [x] **P0** Signed-out states explain the benefit and offer sign-in
   inline; local-only work remains possible where safe.
+  (`SignInRequired` states the sync benefit and that local panels keep
+  working signed out, with inline sign-in; adopted across panels;
+  EN/CS/SK copy.)
 - [ ] **P1** Success feedback: quiet confirmation (toast or inline check)
   for save/copy/connect/import; destructive success offers Undo.
 - [ ] **P1** Partial-failure states: multi-item operations report
@@ -186,19 +226,39 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 ## 4. Microcopy & voice
 
-- [ ] **P0** Voice guide: sentence case, verbs first, no blame, no jargon
+Voice guide: sentence case everywhere except proper nouns; verbs first
+("Delete file", "Retry this panel"); no blame — state what happened and
+the next step, never what the user did wrong; no jargon without a plain
+explanation beside it, technical detail behind a Details disclosure;
+consistent nouns — a panel is a surface, a tab is its handle, an app is
+a panel kind, the workspace is the whole arrangement; numbers, dates
+and times localised through `Intl` in the active locale; errors answer
+what happened, why, what to do and what was preserved; confirmations
+ask the question in the title, state the consequence in the body and
+label buttons with their outcomes; toasts are past tense and specific;
+personality only in low-stakes copy, never in errors or security. The
+mechanical half is the lint wordlist in
+`src/lib/microcopy/check-voice.ts` (blame, jargon, Yes/No outcomes),
+unit-tested in `tests/unit/microcopy.test.ts`.
+
+- [x] **P0** Voice guide: sentence case, verbs first, no blame, no jargon
   without explanation, consistent nouns (panel/tab/app/workspace),
   numbers/dates localised — accept: guide in this doc, lint wordlist.
 - [ ] **P0** Every button label is a verb + object where ambiguous
   ("Delete file", not "Delete"); destructive labels name the object.
-- [ ] **P0** Error copy template: what happened, why, what to do, what
-  was preserved ("Your draft is saved").
+- [x] **P0** Error copy template: what happened, why, what to do, what
+  was preserved ("Your draft is saved"). (`composeErrorCopy` in
+  `src/lib/microcopy/`, rendered by the shared `PanelError` surface;
+  unit-tested.)
 - [ ] **P0** Placeholder text is an example, never the only label; labels
   persist above fields.
 - [ ] **P1** Tooltip copy: action + shortcut + consequence where relevant;
   no tooltip repeats the visible label verbatim.
-- [ ] **P1** Confirmation dialogs: title is the question, body is the
-  consequence, buttons are the outcomes (never Yes/No).
+- [x] **P1** Confirmation dialogs: title is the question, body is the
+  consequence, buttons are the outcomes (never Yes/No). (Shared
+  `requestConfirm` host plus the keychain/chat/browser dialogs audited:
+  question titles, consequence bodies, outcome labels — "Close anyway",
+  "Delete forever", "Fill"; the voice wordlist flags Yes/No.)
 - [ ] **P1** Toast copy: past tense, specific ("Copied password — clears
   in 30 s"), action where useful.
 - [ ] **P1** Empty-state copy per panel written to the guide; no

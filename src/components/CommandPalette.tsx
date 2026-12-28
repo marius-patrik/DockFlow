@@ -63,7 +63,9 @@ import {
 import { setOmnibarPaletteOpen, useActiveOmnibarContribution } from '@/lib/omnibar';
 import { fuzzyScore } from '@/lib/palette/fuzzy-score';
 import { consumePendingPaletteQuery } from '@/lib/palette/palette-open-request';
-import { frecencyBoost, loadPaletteUsage, recordPaletteUse } from '@/lib/palette/palette-usage';
+import { loadPaletteUsage, recordPaletteUse } from '@/lib/palette/palette-usage';
+import { panelSearchAliases } from '@/lib/palette/panel-search-aliases';
+import { rankPaletteItems } from '@/lib/palette/rank-palette-items';
 import { requestSettingsField } from '@/lib/palette/settings-field-request';
 import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
 import { SETTINGS_SCHEMA } from '@/lib/settings-schema';
@@ -163,17 +165,9 @@ export function CommandPalette({
   // Fuzzy subsequence matching + frecency (UX phase 2): exact/prefix first,
   // word-boundary next; recent/frequent entries rise within their group.
   // Commands and panels still outrank file results (files render last).
-  const scoreOf = (id: string, label: string) => {
-    const fuzzy = fuzzyScore(query, label);
-    return fuzzy === null ? null : fuzzy + frecencyBoost(usage[id]);
-  };
   const matches = (label: string) => fuzzyScore(query, label) !== null;
   const byScore = <T,>(items: T[], idOf: (item: T) => string, labelOf: (item: T) => string) =>
-    items
-      .map((item) => ({ item, score: scoreOf(idOf(item), labelOf(item)) }))
-      .filter((entry): entry is { item: T; score: number } => entry.score !== null)
-      .sort((a, b) => b.score - a.score)
-      .map((entry) => entry.item);
+    rankPaletteItems(items, query, usage, idOf, labelOf);
   const profileItems = byScore(
     allProfiles(profileState),
     (profile) => `profile-${profile.manifest.id}`,
@@ -182,7 +176,7 @@ export function CommandPalette({
   const panelItems = byScore(
     [...PANEL_IDS],
     (id) => `panel-${id}`,
-    (id) => `Open ${panelTitle(id)}`,
+    (id) => `Open ${panelTitle(id)} ${panelSearchAliases(id)}`,
   );
   const layoutActions = [
     {
