@@ -585,6 +585,10 @@ export default {
     diagramConnectArmed: 'Propojení: Tab na cílový tvar, Enter propojí, Esc zruší.',
     diagramConnected: 'Tvary propojeny.',
     diagramAligned: 'Výběr zarovnán.',
+    searchTables: 'Hledat tabulky…',
+    noTablesMatch: 'Žádná tabulka neodpovídá „{{query}}“.',
+    noTablesInSchema: 'V tomto schématu zatím nejsou žádné tabulky.',
+    clearSearch: 'Vymazat hledání',
     diagramDistributed: 'Výběr rozložen.',
   },
 };

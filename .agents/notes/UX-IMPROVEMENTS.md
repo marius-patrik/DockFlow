@@ -830,7 +830,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P0** Grid: keyboard editing, copy formats, filter builder +
   raw WHERE, export CSV/JSON with progress.
 - [ ] **P1** Schema browser search, ER diagram, query history + saved
-  queries, explain-plan viewer.
+  queries, explain-plan viewer. (TODO row 61: schema search is
+  tokenised, diacritics-folded, `_`/`-`/space-equivalent and matches
+  entry type, EN/CS/SK copy, empty state only when tables loaded;
+  ER diagram, query history/saved queries and explain-plan remain.)
 - [ ] **P2** Data diff between environments; scheduled exports.
 
 ### Diagram

@@ -417,6 +417,10 @@ export default {
     diagramConnectArmed: 'Connect: Tab to the target shape, Enter to connect, Esc to cancel.',
     diagramConnected: 'Shapes connected.',
     diagramAligned: 'Selection aligned.',
+    searchTables: 'Search tables…',
+    noTablesMatch: 'No tables match “{{query}}”.',
+    noTablesInSchema: 'No tables in this schema yet.',
+    clearSearch: 'Clear search',
     diagramDistributed: 'Selection distributed.',
   },
 };

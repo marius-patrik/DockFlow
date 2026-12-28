@@ -15,6 +15,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import i18n from '@/i18n';
 import { ctxAttrs } from '@/lib/context-target';
 import { formatCount } from '@/lib/number-format/format-count';
+import { filterSchemaEntries } from '@/lib/panel-ux/filter-schema-entries';
 import type { SavedConnection, TableEntry } from './database-types';
 
 export function DatabaseSidebar({
@@ -66,6 +67,7 @@ export function DatabaseSidebar({
   onSelectTable: (table: string) => void;
   hiddenInternal: number;
 }) {
+  const visibleEntries = filterSchemaEntries(entries, tableSearch);
   return (
     <>
       <aside
@@ -142,7 +144,7 @@ export function DatabaseSidebar({
             <Input
               value={tableSearch}
               onChange={(event) => onTableSearchChange(event.target.value)}
-              placeholder="Search tables…"
+              placeholder={i18n.t('panelUx.searchTables')}
               className="h-7 pl-7 text-xs"
             />
           </div>
@@ -190,46 +192,38 @@ export function DatabaseSidebar({
               />
             </div>
           ) : (
-            entries
-              .filter((entry) =>
-                entry.name.toLowerCase().includes(tableSearch.trim().toLowerCase()),
-              )
-              .map((entry) => (
-                <button
-                  key={entry.name}
-                  type="button"
-                  {...ctxAttrs('db-table', { name: entry.name, label: entry.name })}
-                  onClick={() => onSelectTable(entry.name)}
-                  className={`flex h-7 w-full items-center gap-2 rounded-md px-2 text-left text-sm hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground) ${
-                    selectedTable === entry.name
-                      ? 'bg-(--shell-accent) font-medium text-(--shell-accent-foreground)'
-                      : ''
-                  }`}
-                >
-                  {entry.type === 'view' ? (
-                    <Eye className="size-4 shrink-0" />
-                  ) : (
-                    <Table2 className="size-4 shrink-0" />
-                  )}
-                  <span className="min-w-0 flex-1 truncate">{entry.name}</span>
-                  {entry.rowEstimate >= 0 ? (
-                    <span className="shrink-0 text-xs text-(--shell-foreground)/50">
-                      ~{formatCount(entry.rowEstimate, i18n.language)}
-                    </span>
-                  ) : null}
-                </button>
-              ))
+            visibleEntries.map((entry) => (
+              <button
+                key={entry.name}
+                type="button"
+                {...ctxAttrs('db-table', { name: entry.name, label: entry.name })}
+                onClick={() => onSelectTable(entry.name)}
+                className={`flex h-7 w-full items-center gap-2 rounded-md px-2 text-left text-sm hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground) ${
+                  selectedTable === entry.name
+                    ? 'bg-(--shell-accent) font-medium text-(--shell-accent-foreground)'
+                    : ''
+                }`}
+              >
+                {entry.type === 'view' ? (
+                  <Eye className="size-4 shrink-0" />
+                ) : (
+                  <Table2 className="size-4 shrink-0" />
+                )}
+                <span className="min-w-0 flex-1 truncate">{entry.name}</span>
+                {entry.rowEstimate >= 0 ? (
+                  <span className="shrink-0 text-xs text-(--shell-foreground)/50">
+                    ~{formatCount(entry.rowEstimate, i18n.language)}
+                  </span>
+                ) : null}
+              </button>
+            ))
           )}
-          {!tablesPending &&
-          !tablesError !== null &&
-          entries.filter((entry) =>
-            entry.name.toLowerCase().includes(tableSearch.trim().toLowerCase()),
-          ).length === 0 ? (
+          {!tablesPending && tablesError === null && visibleEntries.length === 0 ? (
             <div className="grid gap-1.5 px-2 py-1">
               <p className="text-xs text-(--shell-foreground)/50">
                 {tableSearch.trim()
-                  ? `No tables match “${tableSearch.trim()}”.`
-                  : 'No tables in this schema yet.'}
+                  ? i18n.t('panelUx.noTablesMatch', { query: tableSearch.trim() })
+                  : i18n.t('panelUx.noTablesInSchema')}
               </p>
               {tableSearch.trim() ? (
                 <Button
@@ -238,7 +232,7 @@ export function DatabaseSidebar({
                   className="h-6 justify-self-start px-1.5 text-xs"
                   onClick={() => onTableSearchChange('')}
                 >
-                  Clear search
+                  {i18n.t('panelUx.clearSearch')}
                 </Button>
               ) : (
                 <Button
