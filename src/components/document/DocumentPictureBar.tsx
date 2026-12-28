@@ -503,7 +503,7 @@ export function DocumentPictureBar({ editor, onClose }: { editor: Editor; onClos
         aria-label={t('document.close', 'Close')}
         onClick={onClose}
       >
-        <HoverAnimatedIcon icon={XIcon} size={16} />
+        <HoverAnimatedIcon icon={XIcon} className="size-4" />
       </Button>
     </div>
   );

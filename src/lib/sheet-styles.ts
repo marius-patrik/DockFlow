@@ -22,6 +22,10 @@ export interface CellStyleEntry {
 
 const ACCENTS = ['#4472c4', '#ed7d31', '#a5a5a5', '#ffc000', '#5b9bd5', '#70ad47'];
 
+/** Built-in cell-style type scale (pt), shared by this catalogue and
+ * sheet-cell-style-catalogue.ts so Title/Heading sizes cannot drift. */
+export const SHEET_STYLE_FONT_SIZE = { title: 18, heading1: 15, heading2: 13 } as const;
+
 /** Mix a hex colour toward white by `amount` (0..1). */
 export function tint(hex: string, amount: number): string {
   const n = Number.parseInt(hex.replace('#', ''), 16);
@@ -115,13 +119,13 @@ function builtinStyles(): { name: string; category: string; patch: SheetFormatPa
     {
       name: 'Title',
       category: 'Titles and Headings',
-      patch: { fontSize: 18, fontColor: '#44546a' },
+      patch: { fontSize: SHEET_STYLE_FONT_SIZE.title, fontColor: '#44546a' },
     },
     {
       name: 'Heading 1',
       category: 'Titles and Headings',
       patch: {
-        fontSize: 15,
+        fontSize: SHEET_STYLE_FONT_SIZE.heading1,
         bold: true,
         fontColor: '#44546a',
         border: { preset: 'bottom', color: '#44546a' },
@@ -131,7 +135,7 @@ function builtinStyles(): { name: string; category: string; patch: SheetFormatPa
       name: 'Heading 2',
       category: 'Titles and Headings',
       patch: {
-        fontSize: 13,
+        fontSize: SHEET_STYLE_FONT_SIZE.heading2,
         bold: true,
         fontColor: '#44546a',
         border: { preset: 'bottom', color: '#d0d7e3' },

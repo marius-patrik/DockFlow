@@ -1,4 +1,5 @@
 import type { SheetCellStyle } from './sheet-model';
+import { SHEET_STYLE_FONT_SIZE } from './sheet-styles';
 
 /**
  * Built-in Excel cell-style catalogue (docs/plans/sheet-cell-styles.md).
@@ -118,7 +119,7 @@ export const SHEET_BUILT_IN_CELL_STYLES: SheetCellStyle[] = [
     category: 'titlesHeadings',
     format: {
       bold: true,
-      fontSize: 15,
+      fontSize: SHEET_STYLE_FONT_SIZE.heading1,
       fontColor: '#44546a',
       border: { preset: 'bottom', style: 'medium', color: '#4472c4' },
     },
@@ -129,7 +130,7 @@ export const SHEET_BUILT_IN_CELL_STYLES: SheetCellStyle[] = [
     category: 'titlesHeadings',
     format: {
       bold: true,
-      fontSize: 13,
+      fontSize: SHEET_STYLE_FONT_SIZE.heading2,
       fontColor: '#44546a',
       border: { preset: 'bottom', style: 'thin', color: '#a5a5a5' },
     },
@@ -150,7 +151,7 @@ export const SHEET_BUILT_IN_CELL_STYLES: SheetCellStyle[] = [
     name: 'Title',
     builtIn: true,
     category: 'titlesHeadings',
-    format: { fontSize: 18, fontColor: '#44546a' },
+    format: { fontSize: SHEET_STYLE_FONT_SIZE.title, fontColor: '#44546a' },
   },
   {
     name: 'Total',

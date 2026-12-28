@@ -301,7 +301,7 @@ function EdgeAreaEmptyHint({
               const Icon = PANEL_ICONS[id];
               return (
                 <DropdownMenuItem key={id} onClick={() => onOpenPanel(id)}>
-                  <Icon size={16} animateOnHover />
+                  <Icon className="size-4" animateOnHover />
                   {panelTitle(id)}
                 </DropdownMenuItem>
               );

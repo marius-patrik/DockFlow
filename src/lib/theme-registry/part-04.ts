@@ -448,7 +448,7 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     dark: 'inherit',
     light: 'inherit',
   },
-  length('Editor', 'breadcrumb-font-size', 'Breadcrumb font size', '12px', 9, 20, 0.5),
+  length('Editor', 'breadcrumb-font-size', 'Breadcrumb font size', 'var(--text-xs)', 9, 20, 0.5),
   num('Editor', 'breadcrumb-font-weight', 'Breadcrumb font weight', '400', 100, 900, 100),
   color(
     'Editor',

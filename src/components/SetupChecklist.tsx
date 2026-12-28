@@ -258,7 +258,7 @@ export function SetupChecklist({
                       : 'var(--setup-chip-foreground)',
                   }}
                 >
-                  {done ? <Check size={20} /> : <Icon size={20} animateOnHover />}
+                  {done ? <Check className="size-5" /> : <Icon className="size-5" animateOnHover />}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span
@@ -290,8 +290,7 @@ export function SetupChecklist({
                   </span>
                 ) : null}
                 <ChevronRight
-                  size={20}
-                  className="shrink-0"
+                  className="size-5 shrink-0"
                   style={{ color: 'var(--setup-hint-foreground)' }}
                 />
               </button>

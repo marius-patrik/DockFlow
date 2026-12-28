@@ -1,3 +1,4 @@
+import { SLIDE_FONT_SIZE } from '../slide-font';
 import { SLIDE_LAYOUTS } from '../slide-layouts';
 import {
   type SlideDeck,
@@ -107,7 +108,7 @@ export function masterPlaceholders(types: SlidePlaceholderType[]): SlidePlacehol
       y: type === 'date' || type === 'footer' || type === 'slideNumber' ? 6.9 : 0.6 + i * 1.2,
       w: type === 'slideNumber' ? 1.2 : 5,
       h: 0.5,
-      fontSize: 14,
+      fontSize: SLIDE_FONT_SIZE.caption,
     }),
   );
 }
@@ -140,7 +141,7 @@ export function ensureNotesMaster(deck: SlideDeck): SlideDeck {
           y: 0.6,
           w: 8,
           h: 4.5,
-          fontSize: 18,
+          fontSize: SLIDE_FONT_SIZE.body,
         }),
         slidePlaceholderSchema.parse({
           id: 'notes-body',
@@ -150,7 +151,7 @@ export function ensureNotesMaster(deck: SlideDeck): SlideDeck {
           y: 5.4,
           w: 10,
           h: 1.4,
-          fontSize: 18,
+          fontSize: SLIDE_FONT_SIZE.body,
         }),
         ...masterPlaceholders(['date', 'footer', 'slideNumber']),
       ],

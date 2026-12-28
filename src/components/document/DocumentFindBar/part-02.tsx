@@ -239,7 +239,7 @@ export function DocumentFindBar({ editor, mode, onModeChange, onClose, customSty
               disabled={!results.length}
               onClick={() => jump(current - 1)}
             >
-              <ChevronUp size={16} />
+              <ChevronUp className="size-4" />
             </Button>
             <Button
               size="sm"
@@ -249,7 +249,7 @@ export function DocumentFindBar({ editor, mode, onModeChange, onClose, customSty
               disabled={!results.length}
               onClick={() => jump(current + 1)}
             >
-              <HoverAnimatedIcon icon={ChevronDownIcon} size={16} />
+              <HoverAnimatedIcon icon={ChevronDownIcon} className="size-4" />
             </Button>
             {mode === 'replace' ? (
               <>
@@ -293,7 +293,7 @@ export function DocumentFindBar({ editor, mode, onModeChange, onClose, customSty
           aria-label={t('document.close', 'Close')}
           onClick={close}
         >
-          <HoverAnimatedIcon icon={XIcon} size={16} />
+          <HoverAnimatedIcon icon={XIcon} className="size-4" />
         </Button>
       </div>
       {advanced && mode !== 'goto' ? (
