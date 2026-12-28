@@ -24,13 +24,8 @@ import { SqlTab } from '@/components/database/sql-tab';
 import { StructureTab } from '@/components/database/structure-tab';
 import { useInvalidateDb } from '@/components/database/use-invalidate-db';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
-import {
-  isUnauthorized,
-  PanelEmpty,
-  PanelError,
-  PanelLoading,
-  SignInRequired,
-} from '@/components/PanelStates';
+import { isUnauthorized, PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
+import { TeachEmptyState } from '@/components/panel-states/TeachEmptyState';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import {
@@ -613,10 +608,18 @@ export function DatabasePanel() {
                 table={table}
               />
             ) : (
-              <PanelEmpty
+              <TeachEmptyState
                 icon={<Database className="size-6" />}
-                title="No table selected"
-                description="Pick a table from the tables sidebar, or run SQL in the SQL tab."
+                title={t('panelStates.noTableTitle')}
+                purpose={t('panelStates.noTablePurpose')}
+                primary={{
+                  label: t('panelStates.openSqlTab'),
+                  onAction: () => setTab('sql'),
+                }}
+                secondary={{
+                  label: t('panelStates.showTables'),
+                  onAction: toggleDbSidebar,
+                }}
               />
             )}
           </TabsContent>
@@ -630,10 +633,18 @@ export function DatabasePanel() {
                 table={table}
               />
             ) : (
-              <PanelEmpty
+              <TeachEmptyState
                 icon={<Database className="size-6" />}
-                title="No table selected"
-                description="Pick a table from the tables sidebar."
+                title={t('panelStates.noTableTitle')}
+                purpose={t('panelStates.noTablePurpose')}
+                primary={{
+                  label: t('panelStates.showTables'),
+                  onAction: toggleDbSidebar,
+                }}
+                secondary={{
+                  label: t('panelStates.openSqlTab'),
+                  onAction: () => setTab('sql'),
+                }}
               />
             )}
           </TabsContent>

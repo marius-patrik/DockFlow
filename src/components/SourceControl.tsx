@@ -51,6 +51,8 @@ export {
 
 import { FileTypeIcon } from '@/lib/file-icons';
 import { useKeyCommand } from '@/lib/keybindings';
+import { buildSuccessToast } from '@/lib/panel-states/build-success-toast';
+import { celebrateMilestone } from '@/lib/panel-states/celebrate-milestone';
 import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
 import type { ToolbarAction } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
@@ -142,7 +144,15 @@ export function SourceControl({
         setMessage('');
         setCommitSubmitted(false);
         onCommitted?.();
-        toast.add({ title: 'Committed' });
+        if (
+          !celebrateMilestone({
+            id: 'first-commit',
+            title: t('panelStates.firstCommitTitle'),
+            description: t('panelStates.firstCommitBody'),
+          })
+        ) {
+          toast.add(buildSuccessToast({ title: t('panelStates.committed') }));
+        }
         await invalidateGit();
       },
       onError,
