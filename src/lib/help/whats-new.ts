@@ -19,6 +19,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Landing is parallel: bun run land --batches 8 pre-merges stack tips into size-balanced batch branches at once (union-resolved), then lands each batch through one PR',
     surface: 'Repository → landing (scripts/land-all.ts)',
+      'Image gains History, undo & snapshots verification: labelled state list with click-to-revert jump, undo/redo toggle versus step backward/forward, states cap, non-linear history branch, visibility-undoable toggle, snapshot kinds with restore, history and art-history brush sources, purge and edit log — with a server-rendered state-timeline preview',
+    surface: 'Image',
       'Slide Show: Set Up Slide Show (speaker/individual/kiosk, loop, range or custom show, manual or timings advance, presenter view, captions), custom shows create/copy/remove/show, hide slide, rehearse timings with keep/discard, presenter view with next slide, notes and timer, pen/highlighter/laser/eraser with ink keep-or-discard, black/white screen, pause, type-a-number jump, wheel and swipe navigation',
     surface: 'Slide',
   },
@@ -35,6 +37,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Document equations: structure palette (fractions, scripts, radicals, integrals, matrices), math symbol galleries, Math AutoCorrect, professional/linear formats, justification and numbering, save-to-gallery, normal-text conversion, OMML/MathML and LaTeX interchange, chemical/physics notation',
     surface: 'Document → Insert → Equation',
+      'Video gains Audio codecs & tracks: every audio codec family with direct-vs-transcode route, mono-to-7.1 downmix, language-preference track choice, video-only audio disable, and honest Atmos/DTS:X and passthrough status',
+    surface: 'Video sidebar → Audio codecs & tracks',
   },
   {
     date: '2026-12-28',
@@ -47,6 +51,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Video gains Containers & formats: every container family with its playback route, ffprobe sniffing that wins over file extension, moov-at-end and broken-AVI repair plans, and honest SWF/Smooth Streaming/torrent status',
     surface: 'Video sidebar → Containers & formats',
+      'Image gains Retouching & repair verification: spot healing proximity/texture/content-aware scoring, healing diffusion, patch adaptation, content-aware move and fill candidates, clone stamp transforms and sample modes, red eye, blur/sharpen/smudge, dodge/burn with protect tones, sponge, dust and despeckle — with a server-rendered synthetic-scene preview',
+    surface: 'Image',
   },
   {
     date: '2026-12-28',
@@ -92,6 +98,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Styling guardrail completed: the no-profile-special-cases gate now also catches switch/case and profile lookup tables for every built-in profile including Windows XP, and the styling checklist counts only genuinely open work (239 done, 7 open)',
       'Dockflow configuration is YAML now: profile folders, the settings schema and project baselines are readable .yaml files, profile export/import uses YAML (older JSON profile folders still import), and only tool-mandated files like package.json stay JSON',
     surface: 'Settings → Profiles',
+      'Explorer sidebar: the stacked tree section now shows the workspace name instead of a second Explorer header, symlinked files and folders (PLAN.md, docs) carry a link marker, and the account stack is separated from the tree',
+    surface: 'Explorer',
   },
   {
     date: '2026-12-27',
@@ -144,6 +152,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Shortcuts are proper key chips everywhere — menus, the account/Settings menu, command palette, tooltips and the shortcut sheet render each key as its own chip, restylable through the Kbd theme variables',
+    surface: 'Menus',
       "The Dockflow look now uses the same floating-window setup as the macOS and Windows looks: rounded floating windows, window controls and title in the titlebar, minimise into the dock icon, and a translucent material — with Dockflow's own custom controls and liquid-glass finish",
     surface: 'Profiles',
   },
@@ -158,6 +168,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Compact shell scale: sidebar and account rows are tighter with matched 16px icons, the sidebar collapses to its icon rail earlier on narrow windows instead of clipping labels, the welcome surface is denser, and the status bar sheds informational items before crowding',
     surface: 'Shell',
+      'Slide Drawing: a searchable shape gallery (lines, rectangles, basic shapes, block arrows, equation, flowchart, stars and banners, callouts) with recently used shapes, Quick Styles, gradient/picture/texture fill, outline dashes and arrowheads, shape effects, align/distribute/group, and a selection pane — Shift-click to select several shapes',
+    surface: 'Slide',
   },
   {
     date: '2026-12-27',
@@ -382,6 +394,30 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'PCB placement depth: footprint properties with custom fields, DNP and exclude flags, change or update footprints from the library keeping position and nets, edit a board footprint in the footprint editor, lock tracks and graphics, group items to move/rotate/copy as one, footprint-local ratsnest coloured by net class, and courtyard clearance halos',
     surface: 'PCB',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Music → Podcasts: chapter lists and transcript search with click-to-seek, retention and auto-download plans, episode queue with remaining time, and speech speed, silence-trim and voice-boost controls',
+    surface: 'Music → Podcasts',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Music → Lyrics: word-by-word karaoke highlighting from enhanced LRC, embedded-tag and sidecar .lrc lyrics, side-by-side translation, romanisation toggle, lyric snippet sharing and checked tag/sidecar save planning',
+    surface: 'Music → Lyrics',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Music → Sources: every library source in one catalogue with your per-source counts, drag-and-drop audio import with classification, and Subsonic/Jellyfin/WebDAV/S3 remote-source configuration validation',
+    surface: 'Music → Sources',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Music → Mixes: daily and weekly mixes from your listening, On Repeat, Repeat Rewind, Discover Weekly, Release Radar, Blend with a second taste, decade Time Capsule, focus/workout/chill mood mixes and seed-based Smart Shuffle — play any mix or save it as a playlist',
+    surface: 'Music → Mixes',
   },
   {
     date: '2026-12-27',
@@ -612,6 +648,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'GitHub team, Actions secret and variable forms now explain blank fields inline with a summary and focus, instead of sitting on a silently disabled button',
+    surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Windows now minimise with an effect: scale shrinks into the dock or taskbar icon, genie squeezes in macOS-style, or none for instant — restore plays it in reverse, and reduced motion always wins',
     surface: 'Settings → Appearance',
     target: {
@@ -655,6 +697,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'PCB board setup: rename layers and set their type, toggle technical layers, set per-layer opacity, solo a layer, save layer presets, pick or import a board colour theme, edit the physical stackup entry by entry with finish and mask/silk colours, place board/aux/grid origins, and snap magnetically to pads, track ends, graphics and origins',
     surface: 'PCB',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Blank forms explain themselves in more places: Code Save as, Diagram rename and Image preset groups now show a required marker, inline + summary errors and focus the field instead of a silently disabled button',
+    surface: 'Forms',
   },
   {
     date: '2026-12-27',
@@ -1733,6 +1781,11 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
+    title: 'Slide clipboard: Paste Special, Format Painter, clipboard pane, thumbnail multi-select',
+    surface: 'Slide panel',
+  },
+  {
+    date: '2026-12-27',
     title:
       'CAD sketch dimensions: ordinate, auto-dimension, expression entry, constraint glyphs and inference',
     surface: 'CAD panel',
@@ -1745,6 +1798,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Sheet: workbook properties, custom properties, Mark as Final, Inspect, accessibility + compatibility checks, Save As',
     surface: 'Sheet panel',
       'Slide Paragraph: bullets, numbering, multilevel lists, line spacing, columns, ruler tab stops, AutoFit',
+    surface: 'Slide panel',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Slide Font: family/size pickers, text effects, change case, highlight, Font dialog, missing-font warning',
     surface: 'Slide panel',
   },
   {
@@ -1773,9 +1832,23 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Slide Paragraph: bullets, numbering, multilevel lists, line spacing, columns, ruler tab stops, AutoFit',
+    surface: 'Slide panel',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
+    surface: 'Autonomy scripts',
       'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
     surface: 'Autonomy scripts',
       'Slide Insert: table grid/dialog/draw/embedded spreadsheet, pictures, stock + online search, screenshot, photo album, placeholder',
+    surface: 'Slide panel',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Slide Editing: Find/Replace with highlighting, undo history, Repeat, AutoCorrect and AutoFormat as you type',
     surface: 'Slide panel',
   },
   {
@@ -1816,6 +1889,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Sheet Styles: Excel cell-style gallery, custom styles from selection, merge styles, Format as Table light/medium/dark with banding options',
     surface: 'Sheet panel',
+      'Slide Insert: table grid/dialog/draw/embedded spreadsheet, pictures, stock + online search, screenshot, photo album, placeholder',
+    surface: 'Slide panel',
   },
   {
     date: '2026-12-27',
@@ -1843,6 +1918,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Video Session & state: restore/recovery plans, per-file state, audio-focus and ducking policy, sleep timer, wake status, state export/import',
     surface: 'Video panel',
+    title: 'Music Radio: song/artist/genre/mood seeded radio, ICY artwork lookup',
+    surface: 'Music panel',
       'Slide Illustrations & Links: icon library, SmartArt, chart gallery + data editor, hyperlinks, actions, Zoom links',
     surface: 'Slide panel',
   },

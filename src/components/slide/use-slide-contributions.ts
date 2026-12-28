@@ -2,6 +2,7 @@ import {
   BarChart3,
   Bold,
   Circle,
+  ClipboardPaste,
   Copy,
   Diamond,
   Download,
@@ -9,12 +10,15 @@ import {
   Italic,
   LayoutGrid,
   Minus,
+  Paintbrush,
   Play,
   Plus,
   Presentation,
   Redo2,
   Save,
+  Scissors,
   Square,
+  Star,
   Table,
   Trash2,
   Triangle,
@@ -24,7 +28,19 @@ import {
   Upload,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { pasteModeLabel } from '@/components/slide/SlideClipboardPane';
+import { toast } from '@/components/ui/toast';
 import { useOmnibarContribution } from '@/lib/omnibar';
+import {
+  captureFormat,
+  PASTE_MODES,
+  type PasteMode,
+  type SlideClipboardPayload,
+  type SlideFormatPaint,
+  shapesPayload,
+  shapeToSvgPicture,
+} from '@/lib/slide-clipboard';
+import { selectAllShapeIds, selectObjectIds } from '@/lib/slide-editing';
 import { resetSlideToLayout, SLIDE_LAYOUTS } from '@/lib/slide-layouts';
 import type { Slide, SlideDeck, SlideLayout, SlideShape } from '@/lib/slide-model';
 import {
@@ -66,6 +82,18 @@ export interface SlideContributionsParams {
   newFromTemplate: (templateId: string) => void;
   saveCopy: () => void;
   importPptx: () => void;
+  repeatLabel: string;
+  repeatLast: () => void;
+  selectShapes: (ids: string[]) => void;
+  copySelection: () => void;
+  cutSelection: () => void;
+  pasteFromHistory: () => void;
+  pasteSpecial: (mode: PasteMode) => void;
+  copyPayload: (payload: SlideClipboardPayload) => void;
+  clipboardOpen: boolean;
+  setClipboardOpen: (open: boolean) => void;
+  painter: { paint: SlideFormatPaint; locked: boolean } | null;
+  setPainter: (painter: { paint: SlideFormatPaint; locked: boolean } | null) => void;
 }
 
 /**
@@ -103,6 +131,18 @@ export function useSlideContributions(params: SlideContributionsParams) {
     newFromTemplate,
     saveCopy,
     importPptx,
+    repeatLabel,
+    repeatLast,
+    selectShapes,
+    copySelection,
+    cutSelection,
+    pasteFromHistory,
+    pasteSpecial,
+    copyPayload,
+    clipboardOpen,
+    setClipboardOpen,
+    painter,
+    setPainter,
   } = params;
   useOmnibarContribution('slide', {
     placeholder: t('slide.search', { defaultValue: 'Search presentations…' }),
@@ -158,6 +198,38 @@ export function useSlideContributions(params: SlideContributionsParams) {
                 mutateSlide((s) => ({ ...s, shapes: [...s.shapes, copy] }));
                 setSelectedId(copy.id);
               },
+            },
+            {
+              id: 'slide.shape.copy',
+              label: 'Copy shape',
+              icon: Copy,
+              shortcut: '⌘C',
+              onSelect: copySelection,
+            },
+            {
+              id: 'slide.shape.cut',
+              label: 'Cut shape',
+              icon: Scissors,
+              shortcut: '⌘X',
+              onSelect: cutSelection,
+            },
+            {
+              id: 'slide.shape.copy-picture',
+              label: 'Copy as picture',
+              icon: ClipboardPaste,
+              onSelect: () => {
+                const picture = shapeToSvgPicture(selected);
+                copyPayload(shapesPayload([picture], deck.theme));
+                toast.add({ title: 'Picture copied — paste it anywhere in the deck' });
+              },
+            },
+            {
+              id: 'slide.shape.format-painter',
+              label: painter?.locked ? 'Format Painter (locked)' : 'Format Painter',
+              icon: Paintbrush,
+              checked: Boolean(painter),
+              onSelect: () =>
+                setPainter(painter ? null : { paint: captureFormat(selected), locked: false }),
             },
             {
               id: 'slide.shape.delete',
@@ -225,6 +297,86 @@ export function useSlideContributions(params: SlideContributionsParams) {
       edit: [
         { id: 'edit.undo', label: 'Undo', icon: Undo2, shortcut: '⌘Z', onSelect: undo },
         { id: 'edit.redo', label: 'Redo', icon: Redo2, shortcut: '⌘⇧Z', onSelect: redo },
+        {
+          id: 'edit.repeat',
+          label: repeatLabel ? `Repeat ${repeatLabel}` : 'Repeat',
+          shortcut: 'F4',
+          onSelect: repeatLast,
+        },
+        {
+          id: 'edit.find',
+          label: 'Find…',
+          shortcut: '⌘F',
+          separatorBefore: true,
+          onSelect: () => document.getElementById('slide-find-input')?.focus(),
+        },
+        {
+          id: 'edit.replace',
+          label: 'Replace…',
+          shortcut: '⌘H',
+          onSelect: () => document.getElementById('slide-replace-input')?.focus(),
+        },
+        {
+          id: 'edit.select-all',
+          label: 'Select All',
+          shortcut: '⌘A',
+          onSelect: () => selectShapes(selectAllShapeIds(slide)),
+        },
+        {
+          id: 'edit.select-objects',
+          label: 'Select Objects',
+          onSelect: () => selectShapes(selectObjectIds(slide)),
+        },
+        {
+          id: 'slide.cut',
+          label: selected ? 'Cut shape' : 'Cut slide(s)',
+          icon: Scissors,
+          shortcut: '⌘X',
+          separatorBefore: true,
+          onSelect: cutSelection,
+        },
+        {
+          id: 'slide.copy',
+          label: selected ? 'Copy shape' : 'Copy slide(s)',
+          icon: Copy,
+          shortcut: '⌘C',
+          onSelect: copySelection,
+        },
+        {
+          id: 'slide.paste',
+          label: 'Paste',
+          icon: ClipboardPaste,
+          shortcut: '⌘V',
+          onSelect: pasteFromHistory,
+        },
+        {
+          id: 'slide.paste-special',
+          label: 'Paste Special',
+          icon: ClipboardPaste,
+          submenu: PASTE_MODES.map((mode) => ({
+            id: `slide.paste-special.${mode}`,
+            label: pasteModeLabel(mode),
+            onSelect: () => pasteSpecial(mode),
+          })),
+        },
+        {
+          id: 'slide.clipboard-pane',
+          label: 'Clipboard pane',
+          icon: ClipboardPaste,
+          checked: clipboardOpen,
+          onSelect: () => setClipboardOpen(!clipboardOpen),
+        },
+        {
+          id: 'slide.format-painter',
+          label: 'Format Painter',
+          icon: Paintbrush,
+          checked: Boolean(painter),
+          onSelect: () => {
+            if (painter) setPainter(null);
+            else if (selected) setPainter({ paint: captureFormat(selected), locked: false });
+            else toast.add({ title: 'Select a shape to copy its formatting' });
+          },
+        },
       ],
       view: [
         {
