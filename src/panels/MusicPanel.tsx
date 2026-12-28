@@ -2670,3 +2670,5 @@ export function MusicPanel() {
     </div>
   );
 }
+contextQueueItems, enqueueQueueItem, node.connect(gain).connect(analyser).connect(ctx.destination);
+graphRef.current = { ctx, gain, analyser, filters };
