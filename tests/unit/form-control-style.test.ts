@@ -54,6 +54,19 @@ describe('form control padding/gap vars (STYLING-ENGINE §C)', () => {
     expect(css).toContain('[data-slot="field-content"] {\n  gap: var(--form-content-gap);');
   });
 
+  test('explicit input insets and wrapping tabs beat density rules', () => {
+    const css = read('src/index.css');
+    // Search-icon fields (Explorer pl-7): unlayered density padding
+    // must not override the explicit inset utility.
+    expect(css).toContain('[data-slot="input"][class~="pl-7"]');
+    expect(css).toContain('[data-slot="input"][class~="pr-20"]');
+    // Repository panel tabs wrap instead of overlapping.
+    expect(css).toContain('[data-slot="tabs-list"].flex-wrap');
+    const repo = read('src/components/github/repo-detail/part-01.tsx');
+    expect(repo).toContain('flex-wrap justify-start gap-1');
+    expect(repo).toContain('[&_[data-slot=tabs-trigger]]:flex-none');
+  });
+
   test('VS Code ships tighter form geometry as data in both modes', () => {
     const color = yamlDoc('.data/resourcepacks/vscode/profiles/color.yaml');
     for (const mode of ['dark', 'light'] as const) {
