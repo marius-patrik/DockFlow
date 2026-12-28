@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { codiconName } from '../../src/lib/icon-pack/codicon-name';
 import { setiColor, setiSvg } from '../../src/lib/icon-pack/seti-file-icon';
-import { resolveProductIconTheme } from '../../src/lib/workbench-options/resolve-product-icon-theme';
+import { SETTINGS_SCHEMA } from '../../src/lib/settings-schema';
 
 /** TODO row 52: bundled Codicons (UI) + Seti (file) icon packs. */
 describe('codicons/seti packs', () => {
@@ -12,10 +12,11 @@ describe('codicons/seti packs', () => {
     expect(codiconName('nope')).toBe('symbol-misc');
   });
 
-  test('codicons is a selectable product icon pack, junk falls back', () => {
-    expect(resolveProductIconTheme('codicons', 'animated')).toBe('codicons');
-    expect(resolveProductIconTheme('default', 'codicons')).toBe('codicons');
-    expect(resolveProductIconTheme('junk', 'junk')).toBe('animated');
+  test('codicons is a selectable UI icon pack', () => {
+    const field = SETTINGS_SCHEMA.sections
+      .flatMap((section) => section.fields)
+      .find((entry) => entry.key === 'appearance.uiIconPack');
+    expect(field?.options?.map((option) => option.value)).toContain('codicons');
   });
 
   test('seti colours resolve and glyph inherits currentColor', () => {

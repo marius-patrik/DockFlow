@@ -185,6 +185,34 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     'color-mix(in srgb, var(--background) 82%, transparent)',
     'color-mix(in srgb, var(--background) 82%, transparent)',
   ),
+  color(
+    'Window manager',
+    'window-overview-minimap-background',
+    'Overview minimap background',
+    'var(--muted)',
+    'var(--muted)',
+  ),
+  color(
+    'Window manager',
+    'window-overview-minimap-border',
+    'Overview minimap border',
+    'var(--border)',
+    'var(--border)',
+  ),
+  color(
+    'Window manager',
+    'window-overview-minimap-window',
+    'Overview minimap window',
+    'var(--popover)',
+    'var(--popover)',
+  ),
+  color(
+    'Window manager',
+    'window-overview-minimap-floating',
+    'Overview minimap floating window',
+    'var(--accent)',
+    'var(--accent)',
+  ),
   // Window controls: one parameter set; macos/windows are presets
   // (index.css bundles + profile colour layers pinning these vars).
   color(

@@ -8,7 +8,11 @@ import { COACH_MARKS, type CoachMark } from './coach-mark-registry';
 export function nextCoachMark(
   seen: string[],
   availableElementIds: ReadonlySet<string>,
+  options: { suppressed?: boolean } = {},
 ): CoachMark | null {
+  // First-run/setup surface owns the screen: the tour waits unseen
+  // instead of overlaying the setup checklist.
+  if (options.suppressed) return null;
   const seenSet = new Set(seen);
   for (const mark of COACH_MARKS) {
     if (seenSet.has(mark.id)) continue;

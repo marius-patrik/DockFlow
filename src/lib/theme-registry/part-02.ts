@@ -55,7 +55,7 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     1,
     'rem',
   ),
-  length('Shell', 'setup-checklist-gap', 'Setup checklist gap', '0.5rem', 0, 2, 0.125, 'rem'),
+  length('Shell', 'setup-checklist-gap', 'Setup checklist gap', '0.25rem', 0, 2, 0.125, 'rem'),
   length(
     'Shell',
     'setup-checklist-row-padding-block',
@@ -603,6 +603,15 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     'var(--background)',
   ),
   color('Shell', 'omnibar-border', 'Omnibar border', 'var(--border)', 'var(--border)'),
+  color('Shell', 'omnibar-backdrop', 'Omnibar backdrop', 'var(--overlay)', 'var(--overlay)'),
+  {
+    group: 'Shell',
+    name: '--omnibar-backdrop-filter',
+    label: 'Omnibar backdrop filter',
+    type: 'text',
+    dark: 'none',
+    light: 'none',
+  },
   // Omnibar/palette geometry (§Q): defaults reproduce stock widths
   // (header w-96, statusbar w-72, palette sm:max-w-sm, list max-h-72).
   length(
