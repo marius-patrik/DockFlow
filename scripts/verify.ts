@@ -205,6 +205,7 @@ if (inSection('tests'))
   });
 if (inSection('static')) await run('theme registry/CSS drift', ['bun', 'scripts/theme-drift.ts']);
 if (inSection('static')) await run('WCAG contrast audit', ['bun', 'scripts/contrast-audit.ts']);
+if (inSection('static')) await run('copy lint', ['bun', 'scripts/copy-lint.ts']);
 // DB design audit: owner scoping, FK indexes, timestamptz, and the
 // UUIDv7 ratchet — 33 legacy serial PKs allowlisted in db-audit.ts,
 // new user-visible tables must use uuidv7PrimaryKey() (issue #305).
