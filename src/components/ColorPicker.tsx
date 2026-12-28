@@ -1,6 +1,6 @@
 import { cn } from 'cn';
 import { useState } from 'react';
-import { HexAlphaColorPicker } from 'react-colorful';
+import { HexAlphaColorPicker, HexColorPicker } from 'react-colorful';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cssColorToHex } from '@/lib/color/css-color-to-hex';
@@ -25,6 +25,7 @@ export function ColorPicker({
   label,
   className,
   inputClassName,
+  compact,
 }: {
   id?: string | undefined;
   value: string;
@@ -32,6 +33,9 @@ export function ColorPicker({
   label?: string | undefined;
   className?: string;
   inputClassName?: string;
+  /** Swatch-only popover emitting #rrggbb — drop-in for native colour
+   * inputs in dense bars/sections (styling rule: no native pickers). */
+  compact?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const hex = cssColorToHex(value) ?? themeColorHex('--foreground', 'black');
@@ -41,9 +45,13 @@ export function ColorPicker({
         <PopoverTrigger
           render={
             <button
+              id={compact ? id : undefined}
               type="button"
               aria-label={label ? `${label} colour picker` : 'Colour picker'}
-              className="size-8 shrink-0 cursor-pointer rounded-md border border-border shadow-inner"
+              className={cn(
+                'size-8 shrink-0 cursor-pointer rounded-md border border-border shadow-inner',
+                compact && 'h-7 w-9',
+              )}
               style={{
                 background:
                   'repeating-conic-gradient(color-mix(in oklch, var(--muted-foreground) 35%, transparent) 0% 25%, transparent 0% 50%) 0 0 / 12px 12px',
@@ -57,7 +65,11 @@ export function ColorPicker({
           }
         />
         <PopoverContent className="w-auto p-3" align="end">
-          <HexAlphaColorPicker color={hex} onChange={onChange} />
+          {compact ? (
+            <HexColorPicker color={hex.slice(0, 7)} onChange={onChange} />
+          ) : (
+            <HexAlphaColorPicker color={hex} onChange={onChange} />
+          )}
           <div className="mt-2 flex items-center gap-2">
             <span
               className="size-6 shrink-0 rounded border border-border"
@@ -72,13 +84,15 @@ export function ColorPicker({
           </div>
         </PopoverContent>
       </Popover>
-      <Input
-        id={id}
-        value={value}
-        placeholder="#rrggbb / hsl() / oklch() / color-mix()"
-        className={cn('font-mono text-xs', inputClassName)}
-        onChange={(event) => onChange(event.target.value)}
-      />
+      {!compact && (
+        <Input
+          id={id}
+          value={value}
+          placeholder="#rrggbb / hsl() / oklch() / color-mix()"
+          className={cn('font-mono text-xs', inputClassName)}
+          onChange={(event) => onChange(event.target.value)}
+        />
+      )}
     </div>
   );
 }
