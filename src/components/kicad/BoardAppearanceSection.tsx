@@ -1,7 +1,11 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import {
   addStackupCopperLayer,
   applyBoardTheme,
@@ -47,15 +51,67 @@ export function BoardAppearanceSection({
   hidden: ReadonlySet<string>;
   onHidden: (hidden: Set<string>) => void;
 }) {
+  const { t } = useTranslation();
   const [presetName, setPresetName] = useState('');
   const [themeText, setThemeText] = useState('');
   const [themeError, setThemeError] = useState('');
+  const [themeSubmitted, setThemeSubmitted] = useState(false);
+  const [presetSubmitted, setPresetSubmitted] = useState(false);
   const appearance = normalizeAppearance(setup.appearance);
   const grid = normalizeGrid(setup.grid);
   const colours = themeColours(setup);
   const patchAppearance = (patch: Partial<typeof appearance>) =>
     onSetup({ ...setup, appearance: { ...appearance, ...patch } });
   const selectClass = 'h-7 rounded-md border bg-transparent px-1 text-xs';
+  const themeErrors = themeSubmitted
+    ? validateRequiredText(
+        [{ fieldId: 'kicad-theme-json', label: 'Theme JSON', value: themeText }],
+        t('formFieldRequired'),
+      )
+    : [];
+  const themeTextError = themeErrors[0]?.message;
+  const presetErrors = presetSubmitted
+    ? validateRequiredText(
+        [{ fieldId: 'kicad-preset-name', label: 'Preset name', value: presetName }],
+        t('formFieldRequired'),
+      )
+    : [];
+  const presetNameError = presetErrors[0]?.message;
+  const submitImportTheme = () => {
+    setThemeSubmitted(true);
+    const errors = validateRequiredText(
+      [{ fieldId: 'kicad-theme-json', label: 'Theme JSON', value: themeText }],
+      t('formFieldRequired'),
+    );
+    const first = firstFormErrorFieldId(errors);
+    if (first) {
+      focusFormField(first);
+      return;
+    }
+    try {
+      onSetup(applyBoardTheme(setup, parseBoardTheme(themeText)));
+      setThemeText('');
+      setThemeError('');
+      setThemeSubmitted(false);
+    } catch (error) {
+      setThemeError(error instanceof Error ? error.message : 'Invalid theme');
+    }
+  };
+  const submitSavePreset = () => {
+    setPresetSubmitted(true);
+    const errors = validateRequiredText(
+      [{ fieldId: 'kicad-preset-name', label: 'Preset name', value: presetName }],
+      t('formFieldRequired'),
+    );
+    const first = firstFormErrorFieldId(errors);
+    if (first) {
+      focusFormField(first);
+      return;
+    }
+    onSetup(saveLayerPreset(setup, presetName.trim(), [...hidden]));
+    setPresetName('');
+    setPresetSubmitted(false);
+  };
 
   return (
     <div className="mt-2 flex flex-col gap-1">
@@ -96,30 +152,32 @@ export function BoardAppearanceSection({
           Export theme
         </Button>
       </div>
+      <FormErrorSummary errors={themeErrors} />
+      <label htmlFor="kicad-theme-json" className="text-xs">
+        Theme JSON
+        <RequiredMark />
+      </label>
       <div className="flex gap-1">
         <Input
+          id="kicad-theme-json"
           className="h-7"
           placeholder="Paste theme JSON to import"
+          aria-required
+          aria-invalid={themeTextError ? true : undefined}
+          aria-describedby={themeTextError ? 'kicad-theme-json-error' : undefined}
           value={themeText}
           onChange={(event) => setThemeText(event.target.value)}
+          onKeyDown={(event) => event.key === 'Enter' && submitImportTheme()}
         />
-        <Button
-          type="button"
-          size="sm"
-          disabled={!themeText.trim()}
-          onClick={() => {
-            try {
-              onSetup(applyBoardTheme(setup, parseBoardTheme(themeText)));
-              setThemeText('');
-              setThemeError('');
-            } catch (error) {
-              setThemeError(error instanceof Error ? error.message : 'Invalid theme');
-            }
-          }}
-        >
+        <Button type="button" size="sm" onClick={submitImportTheme}>
           Import
         </Button>
       </div>
+      {themeTextError ? (
+        <p id="kicad-theme-json-error" className="text-xs text-destructive">
+          {themeTextError}
+        </p>
+      ) : null}
       {themeError && <p className="text-xs text-destructive">{themeError}</p>}
 
       <div className="flex flex-wrap gap-1">
@@ -135,25 +193,32 @@ export function BoardAppearanceSection({
           </Button>
         ))}
       </div>
+      <FormErrorSummary errors={presetErrors} />
+      <label htmlFor="kicad-preset-name" className="text-xs">
+        Preset name
+        <RequiredMark />
+      </label>
       <div className="flex gap-1">
         <Input
+          id="kicad-preset-name"
           className="h-7"
           placeholder="Preset name"
+          aria-required
+          aria-invalid={presetNameError ? true : undefined}
+          aria-describedby={presetNameError ? 'kicad-preset-name-error' : undefined}
           value={presetName}
           onChange={(event) => setPresetName(event.target.value)}
+          onKeyDown={(event) => event.key === 'Enter' && submitSavePreset()}
         />
-        <Button
-          type="button"
-          size="sm"
-          disabled={!presetName.trim()}
-          onClick={() => {
-            onSetup(saveLayerPreset(setup, presetName.trim(), [...hidden]));
-            setPresetName('');
-          }}
-        >
+        <Button type="button" size="sm" onClick={submitSavePreset}>
           Save preset
         </Button>
       </div>
+      {presetNameError ? (
+        <p id="kicad-preset-name-error" className="text-xs text-destructive">
+          {presetNameError}
+        </p>
+      ) : null}
 
       {boardLayersForSetup(setup).map((layer) => {
         const isCopper = copperLayerNames(setup.copperLayers).includes(layer.name);

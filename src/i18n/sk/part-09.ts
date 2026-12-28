@@ -304,6 +304,7 @@ export default {
       addInlineComment: 'Pridať riadkový komentár k recenzii',
       line: 'Riadok',
       lineNumberIn: 'Číslo riadka v {{path}}',
+      lineNumberPositive: 'Zadajte kladné číslo riadka.',
       diffSide: 'Strana diffu',
       newRight: 'Nová (vpravo)',
       oldLeft: 'Stará (vľavo)',
