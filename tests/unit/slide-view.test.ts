@@ -1,10 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  blankDeck,
-  blankSlide,
-  makeSlideShape,
-  slideDeckSchema,
-} from '../../src/lib/slide-model';
+import { blankDeck, blankSlide, makeSlideShape, slideDeckSchema } from '../../src/lib/slide-model';
 import {
   addGuide,
   addSection,
@@ -79,9 +74,11 @@ describe('slide view engine', () => {
     const demoted = outlineDemote(d, 0, bodyId, 0);
     expect(outlineLines(demoted).find((l) => l.text === 'First')?.level).toBe(2);
     const collapsed = collapseAllOutline(d, true);
-    expect(outlineLines(collapsed).filter((l) => l.level > 0).every((l) => l.collapsed)).toBe(
-      true,
-    );
+    expect(
+      outlineLines(collapsed)
+        .filter((l) => l.level > 0)
+        .every((l) => l.collapsed),
+    ).toBe(true);
     expect(collapseAllOutline(collapsed, false).viewSettings.outlineCollapsedLevels).toEqual([]);
   });
 
