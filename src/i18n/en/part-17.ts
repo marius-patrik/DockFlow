@@ -376,6 +376,7 @@ export default {
     syncTitle: 'Sync changes?',
     syncBody: 'Pull remote changes, then push your local commits.',
     sync: 'Sync',
+  },
   authForm: {
     confirmPassword: 'Confirm password',
     repeatPassword: 'Repeat your password.',

@@ -547,6 +547,7 @@ export default {
     syncTitle: 'Synchronizovať zmeny?',
     syncBody: 'Stiahnuť vzdialené zmeny a potom odoslať miestne commity.',
     sync: 'Synchronizovať',
+  },
   authForm: {
     confirmPassword: 'Potvrďte heslo',
     repeatPassword: 'Zopakujte svoje heslo.',
