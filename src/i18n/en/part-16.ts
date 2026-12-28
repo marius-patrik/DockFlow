@@ -589,6 +589,13 @@ export default {
       settings: 'One-time password (TOTP/HOTP)',
       showQr: 'Show QR',
       stopCamera: 'Stop camera',
+      testCode: 'Test code from your authenticator',
+      testCodeCheck: 'Check code',
+      testCodeHint:
+        'Type the code your authenticator shows to prove enrolment works before saving.',
+      testCodeMatch: 'Code matches — enrolment works.',
+      testCodeMismatch:
+        'That code does not match. Check the secret, digits and period, then try the current code.',
     },
     passkey: {
       create: 'Create passkey',

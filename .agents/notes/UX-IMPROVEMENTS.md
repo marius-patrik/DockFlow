@@ -879,9 +879,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [x] **P0** Item creation guidance per type; strength + breach warnings
   actionable; TOTP enrolment with test code. (TODO row 65: per-type
   creation guidance for all 7 item types in the new-item editor,
-  EN/CS/SK; strength meter and live TOTP test code shipped; breach
-  warning now runs debounced inside the editor as the password is
-  typed — count shown with a Generate action, hash prefix only leaves
+  EN/CS/SK; strength meter and live TOTP code shipped, plus enrolment
+  proof in the editor: type the authenticator's code and
+  `verifyOtpCode` checks it (TOTP neighbouring steps for clock skew,
+  HOTP counter without advancing) with an explained mismatch, EN/CS/SK,
+  unit-tested; breach warning runs debounced inside the editor as the
+  password is typed — count shown with a Generate action, hash prefix only leaves
   the device, stale results never attach to a newer password;
   `tests/unit/keychain-breach-warning.test.ts`.)
 - [ ] **P1** Autofill prompt clarity (which item, which site), passkey

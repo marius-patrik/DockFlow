@@ -593,6 +593,12 @@ export default {
       settings: 'Jednorazové heslo (TOTP/HOTP)',
       showQr: 'Zobraziť QR',
       stopCamera: 'Zastaviť kameru',
+      testCode: 'Testovací kód z autentifikátora',
+      testCodeCheck: 'Overiť kód',
+      testCodeHint: 'Zadajte kód z autentifikátora a overte registráciu pred uložením.',
+      testCodeMatch: 'Kód súhlasí — registrácia funguje.',
+      testCodeMismatch:
+        'Tento kód nesúhlasí. Skontrolujte secret, počet číslic a periódu a skúste aktuálny kód.',
     },
     passkey: {
       create: 'Vytvoriť passkey',

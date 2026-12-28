@@ -32,6 +32,7 @@ import { BreachWarning } from './breach-warning';
 import { CreationGuidance } from './creation-guidance';
 import { EditField, EditTextArea, SecretField, StrengthMeter } from './fields';
 import { OtpCodeView, OtpQrTools } from './otp-code';
+import { OtpTestCode } from './otp-test-code';
 import { PasswordGeneratorDialog } from './password-generator';
 
 /** Editable draft of an item (metadata + decrypted payload). */
@@ -242,6 +243,7 @@ function OtpConfigEditor({
       </div>
       <OtpQrTools config={config} onScanned={onChange} />
       {config.secret ? <OtpCodeView config={config} clipboardClearSeconds={30} /> : null}
+      {config.secret ? <OtpTestCode config={config} /> : null}
     </div>
   );
 }

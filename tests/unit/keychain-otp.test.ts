@@ -9,6 +9,7 @@ import {
   otpRemainingMs,
   parseOtpAuthUri,
   parseOtpInput,
+  verifyOtpCode,
 } from '../../src/lib/keychain-otp';
 
 const SECRET = 'JBSWY3DPEHPK3PXP';
@@ -78,5 +79,52 @@ describe('otpauth URIs', () => {
     expect(parseOtpInput('')).toBeNull();
     expect(parseOtpInput('otpauth://totp/X?secret=!!!')).toBeNull();
     expect(parseOtpInput('hello')).toBeNull();
+  });
+});
+
+describe('verifyOtpCode (enrolment test code)', () => {
+  const at = 1_700_000_000_000;
+
+  test('current TOTP code matches, grouped spaces ignored', () => {
+    const config = defaultOtpConfig({ secret: SECRET });
+    const code = otpCode(config, at);
+    expect(verifyOtpCode(config, code, at)).toEqual({ status: 'match', offset: 0 });
+    expect(verifyOtpCode(config, formatOtpCode(code), at)).toEqual({
+      status: 'match',
+      offset: 0,
+    });
+  });
+
+  test('neighbouring TOTP steps match for clock skew, older codes mismatch', () => {
+    const config = defaultOtpConfig({ secret: SECRET });
+    const step = config.period * 1000;
+    expect(verifyOtpCode(config, otpCode(config, at - step), at)).toEqual({
+      status: 'match',
+      offset: -1,
+    });
+    expect(verifyOtpCode(config, otpCode(config, at + step), at)).toEqual({
+      status: 'match',
+      offset: 1,
+    });
+    expect(verifyOtpCode(config, otpCode(config, at - 5 * step), at)).toEqual({
+      status: 'mismatch',
+    });
+  });
+
+  test('HOTP checks the current counter without advancing it', () => {
+    const config = defaultOtpConfig({ kind: 'hotp', secret: SECRET, counter: 3 });
+    expect(verifyOtpCode(config, otpCode(config), at)).toEqual({ status: 'match', offset: 0 });
+    expect(verifyOtpCode(config, otpCode({ ...config, counter: 4 }), at)).toEqual({
+      status: 'mismatch',
+    });
+    expect(config.counter).toBe(3);
+  });
+
+  test('blank entry mismatches and an undecodable secret is named', () => {
+    const config = defaultOtpConfig({ secret: SECRET });
+    expect(verifyOtpCode(config, '  ', at)).toEqual({ status: 'mismatch' });
+    expect(verifyOtpCode({ ...config, secret: '!!!' }, '123456', at)).toEqual({
+      status: 'invalid-secret',
+    });
   });
 });
