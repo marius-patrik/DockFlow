@@ -601,27 +601,14 @@ export interface CadSurfaceLoftFeature extends CadSolidFeatureBase {
   operation: CadBooleanOperation;
 }
 
-/**
- * Patch edge continuity: slice-32 per-segment conditions use
- * g0/g1/g2; the earlier sketch patch records a single
- * free/tangent/curvature intent. Both vocabularies are stored.
- */
-export type CadPatchEdgeCondition = 'g0' | 'g1' | 'g2' | 'free' | 'tangent' | 'curvature';
-/** Patch edge continuity condition: legacy names + slice-32 G-continuity. */
+/** Patch edge continuity: named (free/tangent/curvature) and G-continuity spellings. */
 export type CadPatchEdgeCondition = 'free' | 'tangent' | 'curvature' | 'g0' | 'g1' | 'g2';
-export type CadTrimTool = 'curve' | 'sketch' | 'face' | 'plane';
-export type CadTrimKeepSide = 'inside' | 'outside' | 'both';
-export type CadExtendType = 'natural' | 'linear';
-export type CadExtendEdge = 'north' | 'south' | 'east' | 'west';
 export type CadRuledDirectionType = 'normal' | 'tangent' | 'sweep';
 export type CadSurfaceKeep = 'positive' | 'negative' | 'both';
 export type CadSurfaceExtensionType = 'natural' | 'linear';
-export type CadExtendType = CadSurfaceExtensionType;
 export type CadTrimTool = 'curve' | 'sketch' | 'face' | 'plane';
 export type CadTrimKeepSide = 'inside' | 'outside' | 'both';
-/** Patch edge continuity: depth vocabulary (free/tangent/curvature)
- * and creation vocabulary (g0/g1/g2) from the parallel slice-32
- * implementations; both are live in the engines and panel. */
+export type CadExtendType = CadSurfaceExtensionType;
 export type CadExtendEdge = 'north' | 'south' | 'east' | 'west';
 
 /** Surface sweep: profile sketch swept along a 3D path as a sheet. */
@@ -679,21 +666,6 @@ export interface CadPatchFeature extends CadSolidFeatureBase {
   /** Per-boundary-segment continuity conditions. */
   /** Internal guide curves the surface passes through. */
   operation: CadBooleanOperation;
-}
-
-/**
- * Sweep surface with rails (parity §5, slice 32): open profile swept
- * along `path`; the first rail pins the profile end and the second
- * rail pins the profile start at every path station.
- */
-export interface CadSweepSurfaceFeature extends CadSolidFeatureBase {
-  kind: 'sweepSurface';
-  profile?: Array<[number, number, number]> | undefined;
-  sketchId?: string | undefined;
-  path: Array<[number, number, number]>;
-  rails?: Array<Array<[number, number, number]>> | undefined;
-  orientation?: 'tangent' | 'fixed' | undefined;
-  operation: CadBooleanOperation;
   boundary?: Array<[number, number, number]> | undefined;
   edgeConditions?: CadPatchEdgeCondition[] | undefined;
   guides?: Array<Array<[number, number, number]>> | undefined;
@@ -714,18 +686,16 @@ export interface CadSweepSurfaceFeature extends CadSolidFeatureBase {
   operation: CadBooleanOperation;
 }
 
-/** Ruled surface between two section sketches (§5), or between two
- * edge polylines (slice 32 creation model: edgeA/edgeB). */
+/**
+ * Ruled surface (§5): between two section sketches (`sections`) or
+ * between two edge polylines (`edgeA`/`edgeB`, slice 32).
+ */
 export interface CadRuledSurfaceFeature extends CadSolidFeatureBase {
   kind: 'ruledSurface';
-  /** Section-sketch form. */
   sections?: Array<{ sketchId: string; z: number; scale?: number | undefined }> | undefined;
-  /** Slice-32 edge-polyline form. */
   edgeA?: Array<[number, number, number]> | undefined;
   edgeB?: Array<[number, number, number]> | undefined;
   directionType?: CadRuledDirectionType | undefined;
-  /** Slice 32: ruled surface between two edge polylines. */
-  /** Ruled surface between two edge polylines (parity §5, slice 32). */
   /** Sweep direction / tangent correspondence shift (0..1). */
   direction?: [number, number, number] | undefined;
   distance?: number | undefined;
@@ -733,25 +703,22 @@ export interface CadRuledSurfaceFeature extends CadSolidFeatureBase {
   operation: CadBooleanOperation;
 }
 
-/** Trim the sheet body by an origin plane, keeping one/both sides
- * (depth model), or by curve/sketch/face/plane tool (slice 32
- * creation model: tool/keepSide/...). */
+/**
+ * Trim the sheet body (§5): by an origin plane (`plane`/`offset`,
+ * keeping one/both sides) or by curve/sketch/face/plane tool
+ * (`tool`, slice 32).
+ */
 export interface CadTrimSurfaceFeature extends CadSolidFeatureBase {
   kind: 'trimSurface';
-  /** Origin-plane form. */
   plane?: 'XY' | 'XZ' | 'YZ' | undefined;
   offset?: number | undefined;
   keep?: CadSurfaceKeep | undefined;
-  /** Slice-32 tool form: trim by curve/sketch/face/plane. */
-  /** Slice 32: trim the current sheet by curve/sketch/face/plane. */
-  /** Trim the current sheet by curve/sketch/face/plane (parity §5). */
   tool?: CadTrimTool | undefined;
   keepSide?: CadTrimKeepSide | undefined;
   /** Closed loop for the curve tool. */
   curve?: Array<[number, number, number]> | undefined;
   sketchId?: string | undefined;
   z?: number | undefined;
-  face?: 'top' | 'bottom' | 'front' | 'back' | 'left' | 'right' | undefined;
   face?: CadMirrorFace | undefined;
   planePoint?: [number, number, number] | undefined;
   planeNormal?: [number, number, number] | undefined;
@@ -763,28 +730,19 @@ export interface CadUntrimSurfaceFeature extends CadSolidFeatureBase {
   targetFeatureId: string;
 }
 
-/** Extend the sheet boundary by `distance` (§5), or from a named
- * boundary edge / edge polyline, optionally to a target point
- * (slice 32 creation model). */
+/**
+ * Extend the sheet boundary by `distance` (§5), optionally from a
+ * named boundary edge / edge polyline (slice 32).
+ */
 export interface CadExtendSurfaceFeature extends CadSolidFeatureBase {
   kind: 'extendSurface';
   distance?: number | undefined;
   extensionType?: CadSurfaceExtensionType | undefined;
-  /** Slice-32 edge form: extend from a named boundary edge. */
   edge?: CadExtendEdge | undefined;
   edgePoints?: Array<[number, number, number]> | undefined;
-  direction?: [number, number, number] | undefined;
   /** Extend until the edge reaches this point's projection. */
   toPoint?: [number, number, number] | undefined;
-}
-
-/** Untrim: restore the boundary before the named trim (parity §5). */
-export interface CadUntrimSurfaceFeature extends CadSolidFeatureBase {
-  kind: 'untrimSurface';
-  targetFeatureId: string;
-  extensionType?: CadExtendType | undefined;
-  /** Slice 32: extend the current sheet from a boundary edge. */
-  /** Extend the current sheet from a boundary edge (parity §5). */
+  direction?: [number, number, number] | undefined;
 }
 
 /** Fillet shared edges of a stitched sheet body (§5). */
@@ -864,8 +822,6 @@ export type CadFormOperation =
  */
 export interface CadFormFeature extends CadSolidFeatureBase {
   kind: 'form';
-  /** Primitive control-net model. */
-  /** Operations model: primitive control net + replayed operations. */
   primitive?: CadFormPrimitive | undefined;
   size?: [number, number, number] | undefined;
   origin?: [number, number, number] | undefined;
@@ -874,14 +830,7 @@ export interface CadFormFeature extends CadSolidFeatureBase {
   displayMode?: CadFormDisplayMode | undefined;
   selectionMode?: CadFormSelectionMode | undefined;
   operations?: CadFormOperation[] | undefined;
-  /**
-   * Stored-body model: one timeline entry per sculpt session;
-   * editing it reopens the control net, finish converts to
-   * solid/surface B-rep.
-   */
-  /** Stored control net (sculpt-session form); finish converts to B-rep. */
-  /** Body model: stored editable control net; editing it reopens
-   * the sculpt session, finish converts to solid/surface B-rep. */
+  /** Sculpted control net; editing it reopens the feature (§6). */
   body?: CadFormBody | undefined;
   finish?: 'solid' | 'surface' | undefined;
   thickenMm?: number | undefined;

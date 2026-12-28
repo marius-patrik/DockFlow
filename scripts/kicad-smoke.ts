@@ -2103,8 +2103,10 @@ const board42 = {
     { uuid: 'stub42', start: [5, 0.3], end: [5, 4], width: 0.25, layer: 'F.Cu', netId: 2 },
     { uuid: 'p42', start: [0, 10], end: [20, 10], width: 0.2, layer: 'F.Cu', netId: 3 },
     { uuid: 'n42', start: [0, 12], end: [14, 12], width: 0.2, layer: 'F.Cu', netId: 4 },
+  ],
   vias: [
     { uuid: 'via42', x: 5, y: 0.3, size: 0.6, drill: 0.3, layers: ['F.Cu', 'B.Cu'], netId: 2 },
+  ],
 };
 const sizes42 = routing42.predefinedSizeChoices(setup42.defaultBoardDesignSetup(), 'SIG');
 const shoved42 = routing42.shoveTracks(board42, [[0, 0], [10, 0]], 0.25, 'F.Cu', 1, 0.2);
@@ -2132,9 +2134,13 @@ check(
       skew42.ok &&
       skew42.skewAfterMm < skew42.skewBeforeMm,
   ),
+);
+check(
   'MCP routing remainder tools projected (PCB slice 42)',
   ['predefinedSizes', 'optimizePath', 'midRouteVia', 'netHighlight', 'tuneSkew'].every((name) =>
     kicadTools.some((tool) => tool.name === `dockflow_kicad_routing_${name}`),
+  ),
+);
 console.log(`  kicad tools total: ${kicadTools.length}`);
 
 console.log(`  tools: ${kicadTools.map((tool) => tool.name).join(', ')}`);

@@ -64,6 +64,11 @@ export function inlineToTypst(node: TiptapNode, unsupported: Set<string>): strin
     });
     return `#metadata("dockflow-citation:${marker}");${escapeTypst(rendered)}`;
   }
+  if (node.type === 'contentControl') {
+    // Structured document tag: metadata marker carries the full
+    // model, the box renders the value (never the placeholder).
+    return contentControlTypst(node.attrs?.control);
+  }
   if (node.type === 'tocEntryMark' || node.type === 'indexMark' || node.type === 'authorityMark') {
     const marker = encodeURIComponent(JSON.stringify(node.attrs ?? {}));
     return `#metadata("dockflow-${node.type}:${marker}");`;

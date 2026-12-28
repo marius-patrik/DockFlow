@@ -7,9 +7,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
   assignShortcutBinding,
-  deserializeAssignments,
   DEFAULT_TEMPLATE,
   DOCUMENT_SHORTCUTS,
+  deserializeAssignments,
   effectiveBinding,
   findShortcutConflicts,
   formatShortcutBinding,
@@ -17,18 +17,21 @@ import {
   keyAssignmentsText,
   keytipsFor,
   loadShortcutTemplateStore,
+  macBinding,
   mergedShortcutOverrides,
+  normalizeBinding,
+  printKeyAssignments,
   removeShortcutBinding,
   resetAllShortcutBindings,
   resetShortcutBinding,
   SHORTCUT_CATEGORIES,
+  type ShortcutAssignments,
   type ShortcutCategory,
   type ShortcutOverrides,
   type ShortcutPlatform,
   type ShortcutTemplateStore,
   saveShortcutTemplateStore,
   serializeAssignments,
-  type ShortcutAssignments,
   shortcutLabel,
 } from '@/lib/document/keyboard-shortcuts';
 import { bindingFromEvent, getBindingOverrides, setKeybindingCapture } from '@/lib/keybindings';
@@ -63,11 +66,14 @@ const ICON_SIZE = 14;
 /**
  * Shortcuts bar (Word §19): the Customize Keyboard dialog equivalent —
  * searchable catalogue of every Word shortcut, capture-to-assign,
- * remove/reset, conflict warning with steal-or-keep, per-template
- * assignment layers, Windows/macOS labels, ribbon keytip preview and
- * print key assignments. Default-template edits write the shell
- * `keybindings.overrides` settings record; named templates layer over
- * it in localStorage. Contract: docs/plans/document-keyboard-shortcuts.md.
+ * remove/reset, conflict badges with steal-or-keep, per-template
+ * assignment layers, Windows/macOS labels with the other platform's
+ * equivalent alongside, ribbon keytip preview and print key
+ * assignments (inline preview + print). Default-template edits write
+ * the shell `keybindings.overrides` settings record; named templates
+ * layer over it in localStorage. Contract:
+ * docs/plans/document-keyboard-shortcuts.md.
+ * Form follows function.
  */
 export function DocumentShortcutsBar({
   onRun,
@@ -91,6 +97,7 @@ export function DocumentShortcutsBar({
     holders: string[];
   } | null>(null);
   const [showKeytips, setShowKeytips] = useState(false);
+  const [showPrintPreview, setShowPrintPreview] = useState(false);
   const [status, setStatus] = useState('');
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: status bump re-reads settings overrides
@@ -101,6 +108,10 @@ export function DocumentShortcutsBar({
     [store, status],
   );
   const conflicts = useMemo(() => findShortcutConflicts(overrides), [overrides]);
+  const conflictIds = useMemo(
+    () => new Set(conflicts.flatMap((conflict) => conflict.commandIds)),
+    [conflicts],
+  );
   const categoryLabel = (value: ShortcutCategory) => t(`document.shortcutCategory.${value}`, value);
   // biome-ignore lint/correctness/useExhaustiveDependencies: category labels follow locale
   const keytips = useMemo(
@@ -288,6 +299,14 @@ export function DocumentShortcutsBar({
           {t('document.shortcutsKeytips', 'Ribbon keytips')}
         </label>
         <span className="flex-1" />
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          onClick={() => setShowPrintPreview((open) => !open)}
+        >
+          {t('document.shortcutsPrintTitle', 'Key assignments')}
+        </Button>
         <Button type="button" size="sm" variant="ghost" onClick={printAssignments}>
           <Printer size={ICON_SIZE} aria-hidden />
           {t('document.shortcutsPrint', 'Print assignments')}
@@ -322,6 +341,14 @@ export function DocumentShortcutsBar({
             </span>
           ))}
         </fieldset>
+      ) : null}
+
+      {showPrintPreview ? (
+        <pre className="max-h-40 overflow-auto rounded border border-border p-2 text-xs">
+          {printKeyAssignments(overrides, platform)
+            .map((entry) => `${entry.keys}\t${entry.command}`)
+            .join('\n')}
+        </pre>
       ) : null}
 
       {pendingConflict ? (
@@ -384,20 +411,32 @@ export function DocumentShortcutsBar({
                     <button
                       type="button"
                       className="rounded border border-border px-1 py-0.5 font-mono"
-                      aria-label={t('document.shortcutsAssign', 'Assign shortcut for {{command}}', {
-                        command: shortcutLabel(shortcut, i18n.language),
-                      })}
+                      aria-label={`${t('document.shortcutsAssign', 'Assign')}: ${shortcutLabel(shortcut, i18n.language)}`}
                       onClick={() => setCapturing(shortcut.id)}
                     >
                       {capturing === shortcut.id
-                        ? '…'
+                        ? t('document.shortcutsPressKeys', 'Press keys…')
                         : binding
                           ? formatShortcutBinding(binding, platform)
                           : t('document.shortcutsUnassigned', 'Unassigned')}
                     </button>
+                    {binding ? (
+                      <span className="ml-1 text-muted-foreground">
+                        (
+                        {platform === 'windows'
+                          ? `${t('document.shortcutsMac', 'macOS')}: ${macBinding(binding)}`
+                          : `Windows: ${normalizeBinding(binding) ?? binding}`}
+                        )
+                      </span>
+                    ) : null}
                     {overridden ? (
                       <span className="ml-1 text-muted-foreground">
                         ({t('document.shortcutsCustom', 'custom')})
+                      </span>
+                    ) : null}
+                    {conflictIds.has(shortcut.id) ? (
+                      <span className="ml-1 text-destructive">
+                        {t('document.shortcutsConflict', 'Conflict')}
                       </span>
                     ) : null}
                   </td>
@@ -416,13 +455,7 @@ export function DocumentShortcutsBar({
                       <button
                         type="button"
                         className="rounded p-1 hover:bg-muted"
-                        aria-label={t(
-                          'document.shortcutsRemove',
-                          'Remove shortcut for {{command}}',
-                          {
-                            command: shortcutLabel(shortcut, i18n.language),
-                          },
-                        )}
+                        aria-label={`${t('document.shortcutsRemove', 'Remove')}: ${shortcutLabel(shortcut, i18n.language)}`}
                         onClick={() =>
                           persist(removeShortcutBinding(layerOverrides(), shortcut.id))
                         }
@@ -432,9 +465,7 @@ export function DocumentShortcutsBar({
                       <button
                         type="button"
                         className="rounded p-1 hover:bg-muted"
-                        aria-label={t('document.shortcutsReset', 'Reset shortcut for {{command}}', {
-                          command: shortcutLabel(shortcut, i18n.language),
-                        })}
+                        aria-label={`${t('reset', 'Reset')}: ${shortcutLabel(shortcut, i18n.language)}`}
                         onClick={() => persist(resetShortcutBinding(layerOverrides(), shortcut.id))}
                       >
                         <RotateCcw size={ICON_SIZE} aria-hidden />
