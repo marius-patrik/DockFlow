@@ -77,6 +77,25 @@ function downloadBase64(name: string, dataBase64: string) {
  * persistence run on the server (docs/plans/sheet-app.md). Tools live in
  * the global toolbar, per shell rules.
  */
+// Workbook-level extras Univer's snapshot does not carry: preserved
+// across grid snapshots so they survive edits and saves.
+function workbookExtras(workbook: SheetWorkbook): Partial<SheetWorkbook> {
+  return {
+    properties: workbook.properties,
+    customProperties: workbook.customProperties,
+    customLists: workbook.customLists,
+    final: workbook.final,
+    cellStyles: workbook.cellStyles,
+    deletedBuiltInCellStyles: workbook.deletedBuiltInCellStyles,
+    cellStyleAssignments: workbook.cellStyleAssignments,
+    tableStyles: workbook.tableStyles,
+    recentSymbols: workbook.recentSymbols,
+    theme: workbook.theme,
+    customThemes: workbook.customThemes,
+    watches: workbook.watches,
+  };
+}
+
 export function SheetPanel() {
   const { t } = useTranslation();
   const { data: session, isPending } = useSession();
@@ -100,20 +119,7 @@ export function SheetPanel() {
   const pageSetupRef = useRef<Record<string, SheetWorkbook['sheets'][string]['pageSetup']>>({});
   const showFormulasRef = useRef<Record<string, boolean>>({});
   const rememberExtras = useCallback((workbook: SheetWorkbook) => {
-    extrasRef.current = {
-      properties: workbook.properties,
-      customProperties: workbook.customProperties,
-      customLists: workbook.customLists,
-      final: workbook.final,
-      cellStyles: workbook.cellStyles,
-      deletedBuiltInCellStyles: workbook.deletedBuiltInCellStyles,
-      cellStyleAssignments: workbook.cellStyleAssignments,
-      tableStyles: workbook.tableStyles,
-      recentSymbols: workbook.recentSymbols,
-      theme: workbook.theme,
-      customThemes: workbook.customThemes,
-      watches: workbook.watches,
-    };
+    extrasRef.current = workbookExtras(workbook);
     tablesRef.current = Object.fromEntries(
       Object.values(workbook.sheets).map((sheet) => [sheet.id, sheet.tables ?? []]),
     );
@@ -178,11 +184,17 @@ export function SheetPanel() {
   const autoSumCells = useMutation(trpc.sheet.autoSum.mutationOptions());
   const formatCells = useMutation(trpc.sheet.format.mutationOptions());
   const mergeCellsMut = useMutation(trpc.sheet.mergeCells.mutationOptions());
+  const upsertNamedCellStyleMut = useMutation(trpc.sheet.upsertNamedCellStyle.mutationOptions());
+  const mergeNamedCellStylesMut = useMutation(trpc.sheet.mergeNamedCellStyles.mutationOptions());
   const applyCellStyleMut = useMutation(trpc.sheet.applyCellStyle.mutationOptions());
   const upsertCellStyleMut = useMutation(trpc.sheet.upsertCellStyle.mutationOptions());
   const duplicateCellStyleMut = useMutation(trpc.sheet.duplicateCellStyle.mutationOptions());
   const deleteCellStyleMut = useMutation(trpc.sheet.deleteCellStyle.mutationOptions());
   const mergeCellStylesMut = useMutation(trpc.sheet.mergeCellStyles.mutationOptions());
+  const cellStyleFromSelectionMut = useMutation(
+    trpc.sheet.cellStyleFromSelection.mutationOptions(),
+  );
+  const deleteNamedCellStyleMut = useMutation(trpc.sheet.deleteNamedCellStyle.mutationOptions());
   const applyTableStyleMut = useMutation(trpc.sheet.applyTableStyle.mutationOptions());
   const upsertTableStyleMut = useMutation(trpc.sheet.upsertTableStyle.mutationOptions());
   const deleteTableStyleMut = useMutation(trpc.sheet.deleteTableStyle.mutationOptions());
@@ -312,7 +324,6 @@ export function SheetPanel() {
     },
     [rememberExtras],
   );
-
   const save = useCallback(async () => {
     const workbook = snapshot();
     if (!workbook) return;
@@ -688,6 +699,111 @@ export function SheetPanel() {
           deleteTableStyle={async (workbook, styleName) =>
             deleteTableStyleMut.mutateAsync({ workbook, name: styleName })
           }
+          modifyCellStyle={async (workbook, styleName, patch) => {
+            const catalogue = await queryClient.fetchQuery(
+              trpc.sheet.cellStyleCatalogue.queryOptions({ workbook }),
+            );
+            const existing = catalogue.styles.find((style) => style.name === styleName);
+            return upsertNamedCellStyleMut.mutateAsync({
+              workbook,
+              name: styleName,
+              format: { ...(existing?.format ?? existing?.patch), ...patch },
+            });
+          }}
+          mergeSources={(list.data ?? []).filter((row) => row.id !== workbookId)}
+          mergeFromWorkbook={async (workbook, sourceId, onConflict) => {
+            const source = await queryClient.fetchQuery(
+              trpc.sheet.get.queryOptions({ id: sourceId }),
+            );
+            return mergeNamedCellStylesMut.mutateAsync({
+              workbook,
+              source: source.workbook,
+              onConflict,
+            });
+          }}
+          catalogue={async (workbook) =>
+            queryClient.fetchQuery(
+              trpc.sheet.cellStyleCatalogue.queryOptions(workbook ? { workbook } : undefined),
+            )
+          }
+          applyStyle={async (workbook, range, styleName) =>
+            applyCellStyleMut.mutateAsync({ workbook, range, styleName })
+          }
+          upsert={async (workbook, options) =>
+            upsertNamedCellStyleMut.mutateAsync({ workbook, ...options })
+          }
+          deleteStyle={async (workbook, styleName) =>
+            deleteNamedCellStyleMut.mutateAsync({ workbook, name: styleName })
+          }
+          fromSelection={async (workbook, range, styleName) =>
+            cellStyleFromSelectionMut.mutateAsync({ workbook, range, name: styleName })
+          }
+          mergeFrom={async (workbook, sourceId, onConflict) => {
+            const source = await queryClient.fetchQuery(
+              trpc.sheet.get.queryOptions({ id: sourceId }),
+            );
+            return mergeNamedCellStylesMut.mutateAsync({
+              workbook,
+              source: source.workbook,
+              onConflict,
+            });
+          }}
+          savedWorkbooks={(list.data ?? []).map((row) => ({ id: row.id, name: row.name }))}
+          loadSaved={async (id) => {
+            const row = await queryClient.fetchQuery(trpc.sheet.get.queryOptions({ id }));
+            return row.workbook;
+          }}
+          actions={{
+            applyStyle: async (workbook, range, styleName) =>
+              applyCellStyleMut.mutateAsync({ workbook, range, styleName }),
+            upsert: async (workbook, styleName, format, protection) =>
+              upsertCellStyleMut.mutateAsync({
+                workbook,
+                name: styleName,
+                patch: format,
+                protection,
+              }),
+            duplicate: async (workbook, sourceName, styleName) => {
+              const result = await duplicateCellStyleMut.mutateAsync({
+                workbook,
+                styleName: sourceName,
+                newName: styleName,
+              });
+              return { workbook: result.workbook, name: result.style.name };
+            },
+            remove: async (workbook, styleName) =>
+              deleteCellStyleMut.mutateAsync({ workbook, styleName }),
+            fromSelection: async (workbook, range, styleName, protection) =>
+              cellStyleFromSelectionMut.mutateAsync({
+                workbook,
+                range,
+                name: styleName,
+                protection,
+              }),
+            merge: async (workbook, sourceWorkbook, onConflict) => {
+              const result = await mergeNamedCellStylesMut.mutateAsync({
+                workbook,
+                source: sourceWorkbook,
+                onConflict,
+              });
+              const names = (action: string) =>
+                result.outcomes
+                  .filter((outcome) => outcome.action === action)
+                  .map((outcome) => outcome.name);
+              return {
+                workbook: result.workbook,
+                added: names('added'),
+                skipped: names('skipped'),
+                overwritten: names('overwritten'),
+                renamed: result.outcomes
+                  .filter((outcome) => outcome.action === 'renamed')
+                  .map((outcome) => ({
+                    from: outcome.name,
+                    to: outcome.finalName ?? outcome.name,
+                  })),
+              };
+            },
+          }}
         />
         <SheetTablesSection
           snapshot={snapshot}
