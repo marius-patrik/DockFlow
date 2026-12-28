@@ -136,9 +136,13 @@ import { buildToolRegistry } from '../src/server/mcp/build-tool-registry';
 import { appRouter } from '../src/server/trpc';
 
 let failures = 0;
+const failedLabels: string[] = [];
 const check = (label: string, ok: boolean) => {
   console.log(`${ok ? 'ok' : 'FAIL'} ${label}`);
-  if (!ok) failures++;
+  if (!ok) {
+    failures++;
+    failedLabels.push(label);
+  }
 };
 
 const document = defaultSceneDocument();
@@ -1545,5 +1549,8 @@ for (const expected of [
   check(`MCP tool ${expected}`, tools.includes(expected));
 }
 
-if (failures > 0) process.exit(1);
+if (failures > 0) {
+  console.log(`blender smoke failures: ${failedLabels.join(' | ')}`);
+  process.exit(1);
+}
 console.log('blender smoke: all ok');
