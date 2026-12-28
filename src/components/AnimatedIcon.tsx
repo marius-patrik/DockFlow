@@ -1,70 +1,71 @@
 import { cn } from 'cn';
 import {
-  ArrowDownIcon,
-  ArrowUpIcon,
-  BotIcon,
-  BrainIcon,
-  CheckIcon,
-  ChevronDownIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  ChevronsUpDownIcon,
-  ChevronUpIcon,
-  ClockIcon,
-  CopyIcon,
-  CornerDownLeftIcon,
-  DatabaseIcon,
-  DownloadIcon,
-  EarthIcon,
-  EyeIcon,
-  EyeOffIcon,
-  FilePenLineIcon,
-  FileTextIcon,
-  FolderOpenIcon,
-  FolderPlusIcon,
-  FolderTreeIcon,
-  GitBranchIcon,
-  GitCommitHorizontalIcon,
-  GithubIcon,
-  GitPullRequestIcon,
-  GripVerticalIcon,
-  KeyboardIcon,
-  LayoutGridIcon,
-  ListIcon,
-  LockIcon,
-  LogoutIcon,
-  MapPinIcon,
-  Maximize2Icon,
-  MaximizeIcon,
-  MessageSquareIcon,
-  MinimizeIcon,
-  PanelLeftCloseIcon,
-  PanelLeftOpenIcon,
-  PanelRightOpenIcon,
-  PlayIcon,
-  PlusIcon,
-  RedoIcon,
-  RefreshCwIcon,
-  RotateCcwIcon,
-  SearchIcon,
-  SendIcon,
-  SettingsIcon,
-  SparklesIcon,
-  SquarePenIcon,
-  TerminalIcon,
-  UndoIcon,
-  UploadIcon,
-  WorkflowIcon,
-  XIcon,
-} from 'lucide-animated';
+  ArrowDown as StaticArrowDown,
+  ArrowUp as StaticArrowUp,
+  Bot as StaticBot,
+  Brain as StaticBrain,
+  Check as StaticCheck,
+  ChevronDown as StaticChevronDown,
+  ChevronLeft as StaticChevronLeft,
+  ChevronRight as StaticChevronRight,
+  ChevronsUpDown as StaticChevronsUpDown,
+  ChevronUp as StaticChevronUp,
+  Clock as StaticClock,
+  Copy as StaticCopy,
+  CornerDownLeft as StaticCornerDownLeft,
+  Database as StaticDatabase,
+  Download as StaticDownload,
+  Earth as StaticEarth,
+  Eye as StaticEye,
+  EyeOff as StaticEyeOff,
+  FilePenLine as StaticFilePenLine,
+  FileText as StaticFileText,
+  FolderOpen as StaticFolderOpen,
+  FolderPlus as StaticFolderPlus,
+  FolderTree as StaticFolderTree,
+  GitBranch as StaticGitBranch,
+  GitCommitHorizontal as StaticGitCommitHorizontal,
+  GitPullRequest as StaticGitPullRequest,
+  GripVertical as StaticGripVertical,
+  Keyboard as StaticKeyboard,
+  LayoutGrid as StaticLayoutGrid,
+  List as StaticList,
+  Lock as StaticLock,
+  LogOut as StaticLogOut,
+  MapPin as StaticMapPin,
+  Maximize as StaticMaximize,
+  Maximize2 as StaticMaximize2,
+  MessageSquare as StaticMessageSquare,
+  Minimize as StaticMinimize,
+  PanelLeftClose as StaticPanelLeftClose,
+  PanelLeftOpen as StaticPanelLeftOpen,
+  PanelRightOpen as StaticPanelRightOpen,
+  Play as StaticPlay,
+  Plus as StaticPlus,
+  Redo as StaticRedo,
+  RefreshCw as StaticRefreshCw,
+  RotateCcw as StaticRotateCcw,
+  Search as StaticSearch,
+  Send as StaticSend,
+  Settings as StaticSettings,
+  Sparkles as StaticSparkles,
+  SquarePen as StaticSquarePen,
+  Terminal as StaticTerminal,
+  Undo as StaticUndo,
+  Upload as StaticUpload,
+  Workflow as StaticWorkflow,
+  X as StaticX,
+} from 'lucide-react';
 import {
   type ComponentType,
   type CSSProperties,
   type ForwardRefExoticComponent,
   type RefAttributes,
   useEffect,
+  useReducer,
   useRef,
 } from 'react';
+import { siGithub } from '@/lib/brand-icons';
 import { iconSizeTokenClass } from '@/lib/icon-size-token';
 import { useReducedMotion } from '@/lib/motion-preference';
 import { useSetting } from '@/lib/settings';
@@ -110,7 +111,7 @@ export interface IconProps {
   style?: CSSProperties;
 }
 
-type RawAnimatedIcon = ForwardRefExoticComponent<
+export type RawAnimatedIcon = ForwardRefExoticComponent<
   {
     size?: number;
     animateOnHover?: boolean;
@@ -193,6 +194,95 @@ export function animatedIcon(Icon: RawAnimatedIcon, displayName: string): Compon
   return AnimatedIcon;
 }
 
+// --- lazy animated set --------------------------------------------------------
+// lucide-animated is an async chunk (animated-icon-set.ts): every icon
+// renders its static lucide glyph at first paint, then swaps to the
+// animated glyph once the set loads (triggered on first icon mount, so
+// it lands before first hover in practice). Animation disabled
+// (setting/reduced motion) keeps the static glyph and never loads it.
+
+let loadedIconSet: ReadonlyMap<string, RawAnimatedIcon> | null = null;
+let iconSetPromise: Promise<void> | null = null;
+const iconSetListeners = new Set<() => void>();
+const wrappedIconCache = new Map<string, ComponentType<IconProps>>();
+
+function ensureAnimatedIconSet(): void {
+  if (loadedIconSet || iconSetPromise) return;
+  iconSetPromise = import('./animated-icon-set')
+    .then((mod) => {
+      loadedIconSet = mod.ANIMATED_ICON_SET;
+      for (const listener of iconSetListeners) listener();
+    })
+    .catch(() => {
+      // Static glyphs remain; a later mount may retry.
+      iconSetPromise = null;
+    });
+}
+
+export function lazyAnimatedIcon(
+  name: string,
+  StaticIcon: ComponentType<IconProps>,
+  displayName: string,
+): ComponentType<IconProps> {
+  function LazyAnimatedIcon(props: IconProps) {
+    const enabled = useIconAnimationEnabled() && props.animateOnHover !== false;
+    const [, forceRender] = useReducer((n: number) => n + 1, 0);
+    useEffect(() => {
+      if (!enabled || loadedIconSet) return;
+      ensureAnimatedIconSet();
+      iconSetListeners.add(forceRender);
+      return () => {
+        iconSetListeners.delete(forceRender);
+      };
+    }, [enabled]);
+    const RawIcon = enabled ? loadedIconSet?.get(name) : undefined;
+    if (RawIcon) {
+      let Wrapped = wrappedIconCache.get(name);
+      if (!Wrapped) {
+        Wrapped = animatedIcon(RawIcon, displayName);
+        wrappedIconCache.set(name, Wrapped);
+      }
+      return <Wrapped {...props} />;
+    }
+    const { size, className, strokeWidth, style } = props;
+    const sizedByClass = className !== undefined && SIZE_CLASS.test(className);
+    return (
+      <span
+        data-icon=""
+        aria-hidden={props['aria-hidden'] ?? true}
+        style={style}
+        className={cn(
+          'inline-flex shrink-0 items-center justify-center [&_svg]:size-full!',
+          !sizedByClass && iconSizeTokenClass(size),
+          className,
+        )}
+      >
+        <StaticIcon size={size ?? 24} strokeWidth={strokeWidth} />
+      </span>
+    );
+  }
+  LazyAnimatedIcon.displayName = displayName;
+  return LazyAnimatedIcon;
+}
+
+/** lucide-react dropped brand glyphs; static GitHub uses Simple Icons. */
+function StaticGithub({ size, className, style }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      data-icon=""
+      className={cn(
+        !/(?:^|[\s:])(?:size-|[hw]-)/.test(className ?? '') && iconSizeTokenClass(size),
+        className,
+      )}
+      style={{ fill: 'currentColor', ...style }}
+      aria-hidden="true"
+    >
+      <path d={siGithub.path} />
+    </svg>
+  );
+}
+
 // --- icons used by the shell chrome -------------------------------------------
 // Exported under their lucide-react names so call sites only change the
 // import source. Substitutions (no exact lucide-animated equivalent) keep
@@ -200,63 +290,95 @@ export function animatedIcon(Icon: RawAnimatedIcon, displayName: string): Compon
 // SquarePen (was Pencil), Undo/Redo (were Undo2/Redo2), Maximize/Minimize
 // (were the Maximize2/Minimize2 toggle pair in GroupHeaderActions).
 
-export const ArrowDown = animatedIcon(ArrowDownIcon, 'ArrowDown');
-export const ArrowUp = animatedIcon(ArrowUpIcon, 'ArrowUp');
-export const Bot = animatedIcon(BotIcon, 'Bot');
-export const Brain = animatedIcon(BrainIcon, 'Brain');
-export const Check = animatedIcon(CheckIcon, 'Check');
-export const ChevronRight = animatedIcon(ChevronRightIcon, 'ChevronRight');
-export const ChevronsUpDown = animatedIcon(ChevronsUpDownIcon, 'ChevronsUpDown');
-export const Clock = animatedIcon(ClockIcon, 'Clock');
-export const Copy = animatedIcon(CopyIcon, 'Copy');
-export const Database = animatedIcon(DatabaseIcon, 'Database');
-export const Download = animatedIcon(DownloadIcon, 'Download');
-export const Earth = animatedIcon(EarthIcon, 'Earth');
-export const FolderOpen = animatedIcon(FolderOpenIcon, 'FolderOpen');
-export const FolderPlus = animatedIcon(FolderPlusIcon, 'FolderPlus');
-export const GitBranch = animatedIcon(GitBranchIcon, 'GitBranch');
-export const GripVertical = animatedIcon(GripVerticalIcon, 'GripVertical');
-export const Keyboard = animatedIcon(KeyboardIcon, 'Keyboard');
-export const LayoutGrid = animatedIcon(LayoutGridIcon, 'LayoutGrid');
-export const Lock = animatedIcon(LockIcon, 'Lock');
+export const ArrowDown = lazyAnimatedIcon('ArrowDown', StaticArrowDown, 'ArrowDown');
+export const ArrowUp = lazyAnimatedIcon('ArrowUp', StaticArrowUp, 'ArrowUp');
+export const Bot = lazyAnimatedIcon('Bot', StaticBot, 'Bot');
+export const Brain = lazyAnimatedIcon('Brain', StaticBrain, 'Brain');
+export const Check = lazyAnimatedIcon('Check', StaticCheck, 'Check');
+export const ChevronRight = lazyAnimatedIcon('ChevronRight', StaticChevronRight, 'ChevronRight');
+export const ChevronsUpDown = lazyAnimatedIcon(
+  'ChevronsUpDown',
+  StaticChevronsUpDown,
+  'ChevronsUpDown',
+);
+export const Clock = lazyAnimatedIcon('Clock', StaticClock, 'Clock');
+export const Copy = lazyAnimatedIcon('Copy', StaticCopy, 'Copy');
+export const Database = lazyAnimatedIcon('Database', StaticDatabase, 'Database');
+export const Download = lazyAnimatedIcon('Download', StaticDownload, 'Download');
+export const Earth = lazyAnimatedIcon('Earth', StaticEarth, 'Earth');
+export const FolderOpen = lazyAnimatedIcon('FolderOpen', StaticFolderOpen, 'FolderOpen');
+export const FolderPlus = lazyAnimatedIcon('FolderPlus', StaticFolderPlus, 'FolderPlus');
+export const GitBranch = lazyAnimatedIcon('GitBranch', StaticGitBranch, 'GitBranch');
+export const GripVertical = lazyAnimatedIcon('GripVertical', StaticGripVertical, 'GripVertical');
+export const Keyboard = lazyAnimatedIcon('Keyboard', StaticKeyboard, 'Keyboard');
+export const LayoutGrid = lazyAnimatedIcon('LayoutGrid', StaticLayoutGrid, 'LayoutGrid');
+export const Lock = lazyAnimatedIcon('Lock', StaticLock, 'Lock');
 /** Exact glyph; lucide-animated names it LogoutIcon. */
-export const LogOut = animatedIcon(LogoutIcon, 'LogOut');
-export const MapPin = animatedIcon(MapPinIcon, 'MapPin');
-export const Maximize = animatedIcon(MaximizeIcon, 'Maximize');
-export const Maximize2 = animatedIcon(Maximize2Icon, 'Maximize2');
-export const MessageSquare = animatedIcon(MessageSquareIcon, 'MessageSquare');
-export const Minimize = animatedIcon(MinimizeIcon, 'Minimize');
+export const LogOut = lazyAnimatedIcon('LogOut', StaticLogOut, 'LogOut');
+export const MapPin = lazyAnimatedIcon('MapPin', StaticMapPin, 'MapPin');
+export const Maximize = lazyAnimatedIcon('Maximize', StaticMaximize, 'Maximize');
+export const Maximize2 = lazyAnimatedIcon('Maximize2', StaticMaximize2, 'Maximize2');
+export const MessageSquare = lazyAnimatedIcon(
+  'MessageSquare',
+  StaticMessageSquare,
+  'MessageSquare',
+);
+export const Minimize = lazyAnimatedIcon('Minimize', StaticMinimize, 'Minimize');
 /** lucide-animated has no plain PanelLeft/PanelRight; the Open pair is
  *  the animated sidebar-toggle glyph for each side. */
-export const PanelLeftOpen = animatedIcon(PanelLeftOpenIcon, 'PanelLeftOpen');
-export const PanelRightOpen = animatedIcon(PanelRightOpenIcon, 'PanelRightOpen');
-export const Play = animatedIcon(PlayIcon, 'Play');
-export const Plus = animatedIcon(PlusIcon, 'Plus');
-export const Redo = animatedIcon(RedoIcon, 'Redo');
+export const PanelLeftOpen = lazyAnimatedIcon(
+  'PanelLeftOpen',
+  StaticPanelLeftOpen,
+  'PanelLeftOpen',
+);
+export const PanelRightOpen = lazyAnimatedIcon(
+  'PanelRightOpen',
+  StaticPanelRightOpen,
+  'PanelRightOpen',
+);
+export const Play = lazyAnimatedIcon('Play', StaticPlay, 'Play');
+export const Plus = lazyAnimatedIcon('Plus', StaticPlus, 'Plus');
+export const Redo = lazyAnimatedIcon('Redo', StaticRedo, 'Redo');
 /** Exact glyph; lucide-animated names it RotateCcwIcon. */
-export const RotateCcw = animatedIcon(RotateCcwIcon, 'RotateCcw');
-export const Search = animatedIcon(SearchIcon, 'Search');
-export const Settings = animatedIcon(SettingsIcon, 'Settings');
-export const Sparkles = animatedIcon(SparklesIcon, 'Sparkles');
-export const SquarePen = animatedIcon(SquarePenIcon, 'SquarePen');
-export const Undo = animatedIcon(UndoIcon, 'Undo');
-export const Upload = animatedIcon(UploadIcon, 'Upload');
-export const Workflow = animatedIcon(WorkflowIcon, 'Workflow');
-export const X = animatedIcon(XIcon, 'X');
-export const CornerDownLeft = animatedIcon(CornerDownLeftIcon, 'CornerDownLeft');
-export const FilePenLine = animatedIcon(FilePenLineIcon, 'FilePenLine');
-export const FileText = animatedIcon(FileTextIcon, 'FileText');
-export const FolderTree = animatedIcon(FolderTreeIcon, 'FolderTree');
-export const Github = animatedIcon(GithubIcon, 'Github');
-export const GitPullRequest = animatedIcon(GitPullRequestIcon, 'GitPullRequest');
-export const List = animatedIcon(ListIcon, 'List');
-export const Send = animatedIcon(SendIcon, 'Send');
-export const Terminal = animatedIcon(TerminalIcon, 'Terminal');
-export const ChevronDown = animatedIcon(ChevronDownIcon, 'ChevronDown');
-export const ChevronLeft = animatedIcon(ChevronLeftIcon, 'ChevronLeft');
-export const ChevronUp = animatedIcon(ChevronUpIcon, 'ChevronUp');
-export const Eye = animatedIcon(EyeIcon, 'Eye');
-export const EyeOff = animatedIcon(EyeOffIcon, 'EyeOff');
-export const GitCommitHorizontal = animatedIcon(GitCommitHorizontalIcon, 'GitCommitHorizontal');
-export const PanelLeftClose = animatedIcon(PanelLeftCloseIcon, 'PanelLeftClose');
-export const RefreshCw = animatedIcon(RefreshCwIcon, 'RefreshCw');
+export const RotateCcw = lazyAnimatedIcon('RotateCcw', StaticRotateCcw, 'RotateCcw');
+export const Search = lazyAnimatedIcon('Search', StaticSearch, 'Search');
+export const Settings = lazyAnimatedIcon('Settings', StaticSettings, 'Settings');
+export const Sparkles = lazyAnimatedIcon('Sparkles', StaticSparkles, 'Sparkles');
+export const SquarePen = lazyAnimatedIcon('SquarePen', StaticSquarePen, 'SquarePen');
+export const Undo = lazyAnimatedIcon('Undo', StaticUndo, 'Undo');
+export const Upload = lazyAnimatedIcon('Upload', StaticUpload, 'Upload');
+export const Workflow = lazyAnimatedIcon('Workflow', StaticWorkflow, 'Workflow');
+export const X = lazyAnimatedIcon('X', StaticX, 'X');
+export const CornerDownLeft = lazyAnimatedIcon(
+  'CornerDownLeft',
+  StaticCornerDownLeft,
+  'CornerDownLeft',
+);
+export const FilePenLine = lazyAnimatedIcon('FilePenLine', StaticFilePenLine, 'FilePenLine');
+export const FileText = lazyAnimatedIcon('FileText', StaticFileText, 'FileText');
+export const FolderTree = lazyAnimatedIcon('FolderTree', StaticFolderTree, 'FolderTree');
+export const Github = lazyAnimatedIcon('Github', StaticGithub, 'Github');
+export const GitPullRequest = lazyAnimatedIcon(
+  'GitPullRequest',
+  StaticGitPullRequest,
+  'GitPullRequest',
+);
+export const List = lazyAnimatedIcon('List', StaticList, 'List');
+export const Send = lazyAnimatedIcon('Send', StaticSend, 'Send');
+export const Terminal = lazyAnimatedIcon('Terminal', StaticTerminal, 'Terminal');
+export const ChevronDown = lazyAnimatedIcon('ChevronDown', StaticChevronDown, 'ChevronDown');
+export const ChevronLeft = lazyAnimatedIcon('ChevronLeft', StaticChevronLeft, 'ChevronLeft');
+export const ChevronUp = lazyAnimatedIcon('ChevronUp', StaticChevronUp, 'ChevronUp');
+export const Eye = lazyAnimatedIcon('Eye', StaticEye, 'Eye');
+export const EyeOff = lazyAnimatedIcon('EyeOff', StaticEyeOff, 'EyeOff');
+export const GitCommitHorizontal = lazyAnimatedIcon(
+  'GitCommitHorizontal',
+  StaticGitCommitHorizontal,
+  'GitCommitHorizontal',
+);
+export const PanelLeftClose = lazyAnimatedIcon(
+  'PanelLeftClose',
+  StaticPanelLeftClose,
+  'PanelLeftClose',
+);
+export const RefreshCw = lazyAnimatedIcon('RefreshCw', StaticRefreshCw, 'RefreshCw');
