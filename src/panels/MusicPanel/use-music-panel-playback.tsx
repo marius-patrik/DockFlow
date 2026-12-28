@@ -140,7 +140,7 @@ export function useMusicPanelPlayback(ctx: MusicPanelCore) {
     if (!audioRef.current) return;
     if (playing) audioRef.current.pause();
     else void audioRef.current.play();
-  }, [playing, audioRef.current.play, audioRef.current.pause, audioRef.current]);
+  }, [playing, audioRef.current?.play, audioRef.current?.pause, audioRef.current]);
 
   const libraryById = useMemo(
     () => new Map((library.data ?? []).map((track) => [track.id, track])),
@@ -428,7 +428,7 @@ export function useMusicPanelPlayback(ctx: MusicPanelCore) {
       setPlaying,
       autoplayBusyRef.current,
       setQueue,
-      audioRef.current.play,
+      audioRef.current?.play,
       audioRef.current,
       autoplayBusyRef,
     ],
