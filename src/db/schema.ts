@@ -698,6 +698,7 @@ export * from './document-schema';
 export * from './github-auth-schema';
 export * from './keychain-schema';
 export * from './pdf-schema';
+export * from './workspace-schema';
 
 /** SSH host registry (docs/plans/ssh-hosts.md). Key/agent auth only. */
 export const sshHosts = pgTable(
