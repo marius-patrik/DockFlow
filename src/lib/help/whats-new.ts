@@ -19,6 +19,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Landing is parallel: bun run land --batches 8 pre-merges stack tips into size-balanced batch branches at once (union-resolved), then lands each batch through one PR',
     surface: 'Repository → landing (scripts/land-all.ts)',
+      'PCB schematic clipboard: copy, cut and paste selections at the cursor across sheets and projects, paste special keeps or re-annotates references, and dragging a selection stretches its wires instead of breaking them',
+    surface: 'PCB',
       '3D Model Input: Blender and industry-compatible keymap presets, searchable/rebindable bindings with conflict warnings, input preferences, numeric expressions with units, and colour palette fields',
     surface: '3D Model sidebar → Keyboard & input',
       'CAD history depth: drag timeline features with dependency checks, edit feature inputs, preview delete healing, re-pick lost references, per-component timelines, capture positions, direct-to-parametric conversion and linked spreadsheet parameters',
@@ -115,6 +117,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Styling guardrail completed: the no-profile-special-cases gate now also catches switch/case and profile lookup tables for every built-in profile including Windows XP, and the styling checklist counts only genuinely open work (239 done, 7 open)',
       'Dockflow configuration is YAML now: profile folders, the settings schema and project baselines are readable .yaml files, profile export/import uses YAML (older JSON profile folders still import), and only tool-mandated files like package.json stay JSON',
     surface: 'Settings → Profiles',
+      'Database hardening: every per-account table is indexed for owner lookups and recent-first lists, the connection pool is bounded with query timeouts, and a database audit gate keeps new tables owner-scoped and indexed',
+    surface: 'Database',
       'CAD draft and modify completed: draft about a parting plane with pull direction and split-face both-ways draft, boolean combine with keep-tool, point-to-point move/copy, and face/centre alignment',
     surface: 'CAD',
       'Profiles are now resource packs in .data/resourcepacks: each pack holds languages, layouts, profiles, file and UI icons, and themes, with files named per pack and room for multiple options in each; your own profile files mirror to .data/user-profiles',
@@ -413,6 +417,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Discussion comments and replies can now be upvoted and reacted to, and your own comments can be edited or deleted in place',
     surface: 'Repository',
+      'PCB schematic canvas: space/middle-drag pan, wheel and pinch zoom to cursor, dot/line grid with mil/mm spacing, Alt snap override, drawn crosshair cursor, rulers with absolute and relative coordinate readout',
+    surface: 'PCB',
   },
   {
     date: '2026-12-27',
@@ -810,6 +816,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'More small forms explain themselves: creating a branch with no name, renaming a database table to nothing, and adding a video playlist with no name now show a named error and focus the field instead of a greyed-out button',
+    surface: 'Source Control / Database / Video',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Proper desktop windows: tiling layouts (columns, rows, grid, main + stack, spiral, monocle), floating windows with snap-to-edge preview, always-on-top, picture-in-picture and minimize, workspaces you can move windows between, and a window overview — all from the command palette or keyboard',
     surface: 'Window manager',
   },
@@ -864,6 +876,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Document References: table of contents from headings, footnotes and endnotes, captions with chapter numbering, citations and bibliography in APA/MLA/Chicago/Harvard/IEEE/Turabian, index marks with concordance, and table of authorities — all derived from the document and exported to PDF',
     surface: 'Document → References',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Small forms explain themselves: saving a 3D brush asset with no name, adding a point-cloud attribute with a blank or duplicate name, and registering a CAD add-in with an empty or invalid manifest now show a named error and focus the field instead of a silently disabled button',
+    surface: '3D Model / CAD',
   },
   {
     date: '2026-12-27',
@@ -2021,6 +2039,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Video Session & state: restore/recovery plans, per-file state, audio-focus and ducking policy, sleep timer, wake status, state export/import',
     surface: 'Video panel',
+      'Document Styles: full Word catalogue, style-set gallery (Default to Word 2013), latent/linked styles, clear-direct vs clear-style, style separator',
+    surface: 'Document panel',
       'Document gains Sections: next/continuous/even/odd section breaks with per-section page setup, header/footer link-to-previous, page-number restart and master-document subdocuments',
     surface: 'Document panel',
     title: 'Music Radio: song/artist/genre/mood seeded radio, ICY artwork lookup',

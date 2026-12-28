@@ -221,6 +221,8 @@ order.
       fix PR, 45 discussion comment actions, 46 review comment
       edit/delete/reactions: 171/5; remaining 5 boxes have no
       GitHub API)
+- [ ] **15** Document next (§5 Design, §7 References, §8 Mailings,
+      §12 Sections, §13 Styles & style sets built merge-pending)
 - [ ] **15** Document next (§15 Lists built on
       `agent/document-lists` stacked on tables: 330/461; §16 Equations next;
       §5/§7/§8/§12/§13 stacks merge-pending)
@@ -237,6 +239,7 @@ order.
       stacked on slice 32 §5 surface, slice 31 draft/combine below)
 - [ ] **18** CAD 26 (21–25 merged: 481/237)
 - [ ] **19** PCB 37 (36 merged: 400/131, design-rule settings)
+- [ ] **19** PCB 44 (43 built stacked: 438/93, schematic clipboard)
 - [ ] **20** Music 34 (31–33 built stacked: 281/207, free sources
       live-verified)
 - [ ] **21** Video 32 (29+30+31 merged: 306/168, home/storage + menus + effects)
@@ -314,6 +317,8 @@ merge.
       presence transport), flip compound clauses
 - [ ] **34** 3D Model 0/715 — same convention, slices 1–38 built/merged;
       curve/volume nodes, simulation/repeat zones, image scopes
+- [ ] **35** Document 319/470 on §13 branch (304/485 on main) — §14
+      Tables next after merge queue
 - [ ] **35** Document 304/485 merged (317/472 on stack) — §13
       Styles, §14 Tables, §15 Lists
 - [ ] **36** VS Code 186/467 merged (272/379 on stack) — long-tail
@@ -329,6 +334,8 @@ merge.
 - [ ] **40** Video 306/168 — §32 and-more, §35 encoding matrix; OpenSubtitles key
 - [ ] **40** Video 378/96 — §1 open sources / §32 remainder (AI subs, clip editor) next, §2 image-sequence/archive + §3 HDR-metadata/MVC/alpha + §4 seamless-switch/external-audio transports; OpenSubtitles key
 - [ ] **41** PCB 400/131 — placement/routing
+- [ ] **40** Video 289/185 — §32 and-more, menus, effects; OpenSubtitles key
+- [ ] **41** PCB 438/93 — routing/canvas
       remainder, canvas/navigation
 - [ ] **42** UX 27/185 boxes (`docs/UX-IMPROVEMENTS.md`; phases
       through 52 merged, boxes lag phase work)
