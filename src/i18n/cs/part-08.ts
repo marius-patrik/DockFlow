@@ -10,7 +10,6 @@ export default {
       previous: 'Předchozí komentář',
       next: 'Další komentář',
       noFindings: 'Žádné nálezy přístupnosti',
-      targetSheet: 'List',
       cellRef: 'Odkaz na buňku',
       author: 'Autor',
       text: 'Text komentáře nebo poznámky',
@@ -28,7 +27,6 @@ export default {
       hideNote: 'Skrýt poznámku',
       showNote: 'Zobrazit poznámku',
       convertNote: 'Převést na komentář',
-      invalidRef: 'Zadejte odkaz na buňku, například A1.',
     },
     rules: {
       title: 'Názvy a pravidla',
@@ -701,6 +699,7 @@ export default {
   formErrorSummary: 'Opravte prosím následující:',
   formRequired: 'povinné',
   formFieldRequired: 'Zadejte hodnotu.',
+  kicadSheetSelectSymbolsFirst: 'Nejprve vyberte symboly ve schématu.',
   formPortRange: 'Zadejte port mezi 1 a 65535.',
   formPrBaseSame: 'Vyberte cílovou větev odlišnou od zdrojové větve.',
   settingsNumberInvalid: 'Zadejte číslo — předchozí hodnota zůstala zachována.',
