@@ -27,6 +27,7 @@ import {
   sampleStoryboard,
 } from '../lib/cad/animation';
 import { explodeAssembly } from '../lib/cad/assembly';
+import { enrichBodyResults } from '../lib/cad/bodies';
 import {
   CAM_CUTTING_PRESETS,
   CAM_MACHINES,
@@ -164,6 +165,7 @@ import type {
 import { parseBoard } from '../lib/kicad/board';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { assemblyRequest, hasAssembly } from './cad-assembly';
+import { cadBodiesRouter } from './cad-bodies';
 import {
   assertCadCanSave,
   cadCollaborationRouter,
@@ -790,14 +792,20 @@ export const cadRouter = t.router({
           prepared.document,
           prepareDesign,
         );
-        return withHistoryStates(
-          await kernel<CadRecomputeResult>({ op: 'assembly', instances }),
-          prepared,
+        return enrichBodyResults(
+          document,
+          withHistoryStates(
+            await kernel<CadRecomputeResult>({ op: 'assembly', instances }),
+            prepared,
+          ),
         );
       }
-      return withHistoryStates(
-        await kernel<CadRecomputeResult>({ op: 'recompute', design: prepared.document }),
-        prepared,
+      return enrichBodyResults(
+        document,
+        withHistoryStates(
+          await kernel<CadRecomputeResult>({ op: 'recompute', design: prepared.document }),
+          prepared,
+        ),
       );
     }),
   /** Force a full rebuild (§9): every feature replays through the
@@ -814,14 +822,20 @@ export const cadRouter = t.router({
           prepared.document,
           prepareDesign,
         );
-        return withHistoryStates(
-          await kernel<CadRecomputeResult>({ op: 'assembly', instances }),
-          prepared,
+        return enrichBodyResults(
+          document,
+          withHistoryStates(
+            await kernel<CadRecomputeResult>({ op: 'assembly', instances }),
+            prepared,
+          ),
         );
       }
-      return withHistoryStates(
-        await kernel<CadRecomputeResult>({ op: 'recompute', design: prepared.document }),
-        prepared,
+      return enrichBodyResults(
+        document,
+        withHistoryStates(
+          await kernel<CadRecomputeResult>({ op: 'recompute', design: prepared.document }),
+          prepared,
+        ),
       );
     }),
   /** Delete a feature, healing references to it (§9); returns the new
@@ -2585,6 +2599,9 @@ export const cadRouter = t.router({
   dressUp: cadDressUpRouter,
   /** Patterns & mirror depth (§4): catalogue, resolution. */
   pattern: cadPatternRouter,
+  /** Bodies & components in modelling (§4): records, conversion,
+   * active/ground/rigid groups, origins, per-body properties. */
+  bodies: cadBodiesRouter,
   /** Export breadth (§1): STEP/IGES/meshes, selection, batch, BOM,
    * parameters, sketch/flat DXF, CAM/simulation/drawing reports. */
   export: createCadExportRouter({

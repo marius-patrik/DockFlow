@@ -293,7 +293,7 @@ export function timelineEntries(design: CadDesign, componentId?: string): CadTim
     });
   }
   design.features.forEach((feature, index) => {
-    const owned = feature.kind === 'sketch' ? feature.componentId : undefined;
+    const owned = feature.componentId;
     const inScope = componentId
       ? owned === componentId || derived.has(feature.id)
       : owned === undefined;
