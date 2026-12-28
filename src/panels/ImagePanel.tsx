@@ -823,10 +823,7 @@ export function ImagePanel() {
   if (!session) return <SignInRequired />;
   if (list.isLoading) return <PanelLoading label="Loading images…" />;
   return (
-    <div
-      className="flex h-full min-h-0"
-      style={{ fontSize: `${imageUiFontScale(imagePrefs)}rem` }}
-    >
+    <div className="flex h-full min-h-0" style={{ fontSize: `${imageUiFontScale(imagePrefs)}rem` }}>
       <input
         ref={fileRef}
         type="file"
@@ -940,7 +937,10 @@ export function ImagePanel() {
                   e.preventDefault();
                   setView((v) => ({
                     ...v,
-                    zoom: Math.max(0.05, Math.min(32, v.zoom * imageZoomFactor(imagePrefs, e.deltaY))),
+                    zoom: Math.max(
+                      0.05,
+                      Math.min(32, v.zoom * imageZoomFactor(imagePrefs, e.deltaY)),
+                    ),
                   }));
                 }
               }}
