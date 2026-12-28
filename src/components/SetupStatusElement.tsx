@@ -48,7 +48,7 @@ export function SetupStatusElement() {
           <DialogHeader className="sr-only">
             <DialogTitle>Setup</DialogTitle>
           </DialogHeader>
-          <SetupChecklist />
+          <SetupChecklist embedded />
           {status.data ? (
             <ul
               className="flex flex-col gap-2 text-base leading-relaxed"
