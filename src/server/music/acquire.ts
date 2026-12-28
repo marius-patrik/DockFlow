@@ -12,6 +12,7 @@ import { findAudioFiles } from './find-audio-files';
 import { importAudioFile } from './import-audio-file';
 import { MAX_AUDIO_BYTES, STAGING_DIR } from './music-store-constants';
 import { runCommand } from './run-command';
+import { aria2Path } from './aria2-path';
 import { ytDlpPath } from './yt-dlp-path';
 
 export async function acquire(
@@ -47,7 +48,7 @@ export async function acquire(
     } else if (kind === 'magnet') {
       const result = await runCommand(
         [
-          'aria2c',
+          aria2Path(),
           '--seed-time=0',
           '--bt-stop-timeout=600',
           '--max-connection-per-server=8',
