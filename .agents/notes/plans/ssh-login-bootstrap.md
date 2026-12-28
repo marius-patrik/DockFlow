@@ -25,7 +25,7 @@ runner consumes, in `src/lib/remote-servers/ssh-login/`:
   always rejected until removed out of band.
 
 Runner landed 2026-12-28: Tauri commands in
-`src-tauri/src/ssh_runner.rs` (probe/tunnel start/stop, native argv
+`apps/native/src/ssh_runner.rs` (probe/tunnel start/stop, native argv
 re-validation, stdin closed), client adapter + tunnel lifecycle in
 `ssh-runner.ts` / `connect-remote-server.ts`, TOFU persistence in
 `known-host-keys.ts`, host-key + needs-auth dialogs mounted at shell

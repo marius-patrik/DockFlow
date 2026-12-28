@@ -3,7 +3,7 @@ import type { SshBootstrapPlan } from './build-ssh-bootstrap-plan';
 /**
  * SSH runner contract: the only component allowed to spawn system
  * OpenSSH for a registry server. The desktop (Tauri) shell implements
- * it with native commands (src-tauri/src/ssh_runner.rs); the plain
+ * it with native commands (apps/native/src/ssh_runner.rs); the plain
  * web client has no runner and says so instead of faking a tunnel.
  *
  * Lifecycle: `probe` is a short `id -un` run proving the system

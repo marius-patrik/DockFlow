@@ -291,7 +291,7 @@ current same-change, positive-only.
 ## Remote server host shell (2026-12-28)
 
 Client-owned registry (`src/lib/remote-servers/`), no hardcoded
-server. ssh-forward entries: Tauri runner (`src-tauri/src/ssh_runner.rs`,
+server. ssh-forward entries: Tauri runner (`apps/native/src/ssh_runner.rs`,
 probe/tunnel/stop, native argv allowlist, stdin closed, no passwords)
 → probe `id -un` → TOFU fingerprint persisted per server
 (`known-host-keys.ts`) → `ssh -N -L` on a per-server derived local

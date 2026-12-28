@@ -44,7 +44,7 @@ everything including browser code), one Rsbuild config with the same
 | `tests` | 379 | 57k | unit + acceptance + visual |
 | `profiles` | 49 | — | JSON theme layers (data, loaded by both sides) |
 | `docs` | 284 | — | 222 plans, 33 ADRs, parity checklists |
-| `src-tauri` | 58 | — | Rust scaffold, builds on Mac |
+| `apps/native` | 58 | — | Rust scaffold, builds on Mac |
 
 Import graph (static scan of `src`, 8,492 internal imports):
 4,883 relative, 3,609 via `@/`. Cross-area edges that define the
@@ -100,7 +100,7 @@ apps/
                         components, store, index.css, public/, rsbuild config
   server/               @dockflow/server — Bun API: tRPC router, MCP
                         projection, auth, host access, all procedures
-  desktop/              @dockflow/desktop — Tauri (src-tauri moves here last)
+  native/               @dockflow/native — Tauri (moved from src-tauri 2026-12-28)
 packages/
   contracts/            @dockflow/contracts — zod schemas + shared types
                         both sides import (procedure inputs/outputs,
@@ -296,7 +296,7 @@ previous state is always a working app.
    MCP registry and tRPC router verified unchanged (tool count
    before = after).
 9. **`tooling` + `desktop`.** Scripts become a package with bins;
-   `src-tauri` moves to `apps/desktop` last (Mac build verify).
+   Tauri already at `apps/native` (moved 2026-12-28; Mac build verify).
    Root is then: manifests, catalog, docs, ops, acceptance tests.
 10. **Phase 2 (separate approval).** Task-runner spike
     (Turborepo vs moon), declaration emit/project references if
@@ -362,8 +362,8 @@ except short windows for steps 1 and 8.
   phase 1) vs declaration emit + project references from the
   start (faster downstream typecheck, build ordering + stale-dist
   risk)?
-- **D6 — Desktop:** move `src-tauri` to `apps/desktop` in this
-  programme (recommended, last step) or leave at root?
+- **D6 — Desktop:** done — Tauri moved `src-tauri` → `apps/native`
+  2026-12-28 (Patrik).
 - **D7 — Cadence:** strangler riding feature work on `dev`
   (recommended) vs a dedicated migration push with a short parity
   freeze? And confirm `dev` is the integration branch for this

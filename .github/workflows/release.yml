@@ -195,8 +195,8 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            src-tauri/target
-          key: ${{ runner.os }}-${{ matrix.target }}-cargo-${{ hashFiles('src-tauri/Cargo.toml') }}
+            apps/native/target
+          key: ${{ runner.os }}-${{ matrix.target }}-cargo-${{ hashFiles('apps/native/Cargo.toml') }}
           restore-keys: |
             ${{ runner.os }}-${{ matrix.target }}-cargo-
       - run: bun install --frozen-lockfile
@@ -265,7 +265,7 @@ jobs:
         shell: bash
         run: |
           bun scripts/collect-client-assets.ts \
-            --bundle-dir "src-tauri/target/${{ matrix.target }}/release/bundle" \
+            --bundle-dir "apps/native/target/${{ matrix.target }}/release/bundle" \
             --name-prefix "dockflow-client-${{ needs.version.outputs.tag }}-${{ matrix.label }}" \
             --out-dir release-assets
       - uses: actions/upload-artifact@v4
