@@ -5,4 +5,9 @@
 # pre-commit). Integration/human escape is explicit:
 #   DOCKFLOW_ALLOW_MAIN_COMMIT=1 git commit ...
 # Install: bun scripts/install-hooks.ts
-exec bun scripts/worktree-guard.ts --hook
+# Then preflight on staged files only (format/lint/conflict/JSON,
+# seconds) so CI never finds what a local gate could: automatic,
+# not remembered. Opt out per commit: DOCKFLOW_NO_PREFLIGHT=1.
+bun scripts/worktree-guard.ts --hook || exit $?
+[ -n "$DOCKFLOW_NO_PREFLIGHT" ] && exit 0
+exec bun scripts/preflight.ts --staged

@@ -397,7 +397,8 @@ export function PinnedAppButton({
               className="flex items-center justify-center"
               style={{
                 height: 'var(--pinned-hover-thumbnail-height)',
-                borderRadius: 'calc(var(--pinned-hover-radius) - var(--pinned-hover-padding) / 2)',
+                borderRadius:
+                  'max(0px, calc(var(--pinned-hover-radius) - var(--pinned-hover-padding)))',
                 background: 'var(--pinned-hover-thumbnail-background)',
                 color: 'var(--pinned-hover-thumbnail-foreground)',
               }}

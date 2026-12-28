@@ -64,6 +64,7 @@ export default {
   },
   searchReplaceSingle: 'Nahradit',
   editorBreadcrumbs: 'Cesta k souboru',
+  location: { label: 'Aktuální umístění' },
   sidebarSection: {
     label: 'Zobrazení postranního panelu',
     switch: 'Přepnout zobrazení postranního panelu',

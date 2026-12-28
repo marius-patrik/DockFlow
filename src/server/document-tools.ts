@@ -27,11 +27,20 @@ function toolsBin(envValue: string | undefined, relative: string[]): string {
 }
 
 export function pandocBin(): string {
-  return toolsBin(process.env.PANDOC_BIN, [`pandoc-${PANDOC_VERSION}`, 'bin', 'pandoc']);
+  // Windows zip lays out pandoc-<version>/pandoc.exe (no bin/).
+  const parts =
+    process.platform === 'win32'
+      ? [`pandoc-${PANDOC_VERSION}`, 'pandoc']
+      : [`pandoc-${PANDOC_VERSION}`, 'bin', 'pandoc'];
+  return toolsBin(process.env.PANDOC_BIN, parts);
 }
 
 export function typstBin(): string {
-  return toolsBin(process.env.TYPST_BIN, ['typst-x86_64-unknown-linux-musl', 'typst']);
+  const target =
+    process.platform === 'win32'
+      ? 'typst-x86_64-pc-windows-msvc'
+      : 'typst-x86_64-unknown-linux-musl';
+  return toolsBin(process.env.TYPST_BIN, [target, 'typst']);
 }
 
 const MAX_INPUT_BYTES = 20 * 1024 * 1024;
@@ -98,7 +107,7 @@ function runBinary(
         new DocumentToolError(
           error.code === 'ENOENT' ? 'missing' : 'failed',
           error.code === 'ENOENT'
-            ? `${path.basename(bin)} binary not found at ${bin} (set ${bin.includes('pandoc') ? 'PANDOC_BIN' : 'TYPST_BIN'} or run ops/ensure-stack.sh)`
+            ? `${path.basename(bin)} binary not found at ${bin} (set ${bin.includes('pandoc') ? 'PANDOC_BIN' : 'TYPST_BIN'} or run ops/ensure-stack.sh / ops/host/dockflow-host.ps1 install)`
             : error.message,
         ),
       );

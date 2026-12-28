@@ -64,6 +64,7 @@ export default {
   },
   searchReplaceSingle: 'Replace',
   editorBreadcrumbs: 'File path',
+  location: { label: 'Current location' },
   sidebarSection: {
     label: 'Sidebar view',
     switch: 'Switch sidebar view',
