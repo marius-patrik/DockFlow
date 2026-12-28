@@ -616,6 +616,7 @@ export default {
     agentPermissionWaiting: '{{agent}} čaká na povolenie',
     agentPermissionQueue: 'Čaká {{count}} žiadostí o povolenie — agent je pozastavený.',
     agentNotificationOpen: 'Otvoriť konverzáciu',
+    notificationNeedsDecision: 'Vyžaduje vaše rozhodnutie',
     diagramDistributed: 'Výber rozložený.',
   },
 };

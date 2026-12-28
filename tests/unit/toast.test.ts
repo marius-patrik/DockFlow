@@ -71,3 +71,49 @@ describe('applyToastRules', () => {
     expect(input).toEqual({ type: 'info', title: 'Saved' });
   });
 });
+
+describe('decision toasts route to the inbox (§13)', () => {
+  test('error/warning with an action is a decision; the rest is not', async () => {
+    const { isDecisionToast } = await import('@/lib/toast/is-decision-toast');
+    expect(isDecisionToast({ type: 'error', actionProps: { children: 'Retry' } })).toBe(true);
+    expect(isDecisionToast({ type: 'warning', actionProps: { children: 'Open' } })).toBe(true);
+    expect(isDecisionToast({ type: 'success', actionProps: { children: 'Undo' } })).toBe(false);
+    expect(isDecisionToast({ type: 'error' })).toBe(false);
+  });
+
+  test('a decision survives read-all, clear-all and the cap until its action runs', async () => {
+    const {
+      appendNotification,
+      clearNotifications,
+      getNotifications,
+      markAllNotificationsRead,
+      markNotificationsRead,
+      recordNotification,
+      runNotificationAction,
+    } = await import('@/lib/notifications');
+    let ran = 0;
+    recordNotification({
+      toastId: 'decision-test-1',
+      title: 'Agent is waiting for permission',
+      type: 'warning',
+      decision: true,
+      action: { label: 'Open conversation', onClick: () => ran++ },
+    });
+    recordNotification({ toastId: 'history-test-1', title: 'Saved', type: 'success' });
+    markNotificationsRead();
+    clearNotifications();
+    const kept = getNotifications().filter((entry) => entry.toastId?.includes('-test-1'));
+    expect(kept.map((entry) => entry.title)).toEqual(['Agent is waiting for permission']);
+    expect(kept[0]?.read).toBe(false);
+    expect(kept[0]?.actionLabel).toBe('Open conversation');
+    // Cap trims history, never the pending decision.
+    const capped = appendNotification(kept, { id: 999, title: 'Newer', at: 1, read: false }, 0);
+    expect(capped.map((entry) => entry.title)).toEqual(['Agent is waiting for permission']);
+    expect(markAllNotificationsRead(kept)[0]?.read).toBe(false);
+    // Running the action from the inbox resolves the entry.
+    const id = kept[0]?.id ?? -1;
+    expect(runNotificationAction(id)).toBe(true);
+    expect(ran).toBe(1);
+    expect(getNotifications().some((entry) => entry.toastId === 'decision-test-1')).toBe(false);
+  });
+});

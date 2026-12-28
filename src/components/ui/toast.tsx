@@ -15,10 +15,13 @@ import { Button } from '@/components/ui/button';
 import { type ErrorCopyParts, errorCopy } from '@/lib/microcopy/error-copy';
 import { type SuccessCopyParts, successCopy } from '@/lib/microcopy/success-copy';
 import { notificationAllowed } from '@/lib/notification-preferences/notification-gate';
-import { recordNotification } from '@/lib/notifications';
+import { recordNotification, resolveNotification } from '@/lib/notifications';
 import { announceOsNotification } from '@/lib/os-notifications/os-notification-gate';
 import { announceToast } from '@/lib/sound-cues/sound-gate';
 import { applyToastRules } from '@/lib/toast/apply-toast-rules';
+import { decisionActionHandler } from '@/lib/toast/decision-action-handler';
+import { decisionActionLabel } from '@/lib/toast/decision-action-label';
+import { isDecisionToast } from '@/lib/toast/is-decision-toast';
 
 const toastManager = ToastPrimitive.createToastManager();
 
@@ -44,6 +47,7 @@ const suppressedToasts = new Map<
     type?: string | undefined;
     title?: React.ReactNode | undefined;
     description?: React.ReactNode | undefined;
+    actionProps?: unknown;
   }
 >();
 /** Live toast id → last type, so a cue sounds on type change only. */
@@ -62,15 +66,48 @@ function recordToast(
     title?: React.ReactNode | undefined;
     description?: React.ReactNode | undefined;
     type?: string | undefined;
+    actionProps?: unknown;
   },
 ): void {
   if (typeof options.title !== 'string') return;
+  // Decision toasts (§13) also land in the inbox half of the centre,
+  // action included, until the action runs.
+  const decision = isDecisionToast(options);
+  const handler = decision ? decisionActionHandler(options.actionProps) : undefined;
   recordNotification({
     toastId: id,
     title: options.title,
     ...(typeof options.description === 'string' ? { description: options.description } : {}),
     ...(options.type ? { type: options.type } : {}),
+    ...(decision ? { decision: true } : {}),
+    ...(handler
+      ? { action: { label: decisionActionLabel(options.actionProps), onClick: handler } }
+      : {}),
   });
+}
+
+/**
+ * Wrap a decision toast's action so taking it also resolves its
+ * inbox entry; dismissing the toast leaves the decision owed.
+ */
+function resolveOnAction<T extends { type?: string | undefined; actionProps?: unknown }>(
+  id: () => string | undefined,
+  options: T,
+): T {
+  if (!isDecisionToast(options)) return options;
+  const handler = decisionActionHandler(options.actionProps);
+  if (!handler) return options;
+  return {
+    ...options,
+    actionProps: {
+      ...(options.actionProps as Record<string, unknown>),
+      onClick: () => {
+        const toastId = id();
+        if (toastId) resolveNotification(toastId);
+        handler();
+      },
+    },
+  };
 }
 
 const toast: typeof toastManager & {
@@ -100,8 +137,10 @@ const toast: typeof toastManager & {
     announceToast(options.type);
     const ruled = applyToastRules(options);
     const callerOnRemove = ruled.onRemove;
-    const id = toastManager.add({
-      ...ruled,
+    let id = '';
+    const wrapped = resolveOnAction(() => id || options.id, ruled);
+    id = toastManager.add({
+      ...wrapped,
       onRemove: () => {
         // Auto-expired toasts never pass through close(); drop the
         // live mirrors here so they cannot leak or go stale.
@@ -146,7 +185,7 @@ const toast: typeof toastManager & {
           title: merged.title,
           description: merged.description,
         });
-        toastManager.add(applyToastRules({ ...merged, id }));
+        toastManager.add(resolveOnAction(() => id, applyToastRules({ ...merged, id })));
       } else {
         suppressedToasts.set(id, merged);
       }
@@ -162,6 +201,7 @@ const toast: typeof toastManager & {
         title: updates.title !== undefined ? updates.title : previous.title,
         description: updates.description !== undefined ? updates.description : previous.description,
         type: updates.type,
+        actionProps: updates.actionProps,
       });
       liveToastTypes.delete(id);
       liveToastContent.delete(id);
@@ -178,6 +218,7 @@ const toast: typeof toastManager & {
       recordToast(id, {
         ...content,
         type: updates.type !== undefined ? updates.type : liveToastTypes.get(id),
+        actionProps: updates.actionProps,
       });
       if (updates.type !== undefined) {
         if (liveToastTypes.get(id) !== updates.type) {
@@ -187,7 +228,10 @@ const toast: typeof toastManager & {
         liveToastTypes.set(id, updates.type);
       }
     }
-    toastManager.update(id, updates);
+    toastManager.update(
+      id,
+      typeof updates === 'function' ? updates : resolveOnAction(() => id, updates),
+    );
   },
   promise: async (promiseValue, options) => {
     const loading =

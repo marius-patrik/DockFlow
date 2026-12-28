@@ -462,8 +462,13 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   urgently, action toasts (Undo/Retry) never auto-expire, explicit
   caller priority/timeout wins, auto-expired toasts clean their live
   mirrors via onRemove; unit tests in `tests/unit/toast.test.ts`.
-  Remaining: decision errors routed to dialogs/inbox, screenshot
-  evidence.)
+  Decision slice: error/warning toasts carrying an action are
+  decisions (`isDecisionToast`) and also land in the notification
+  centre inbox with their action — unread through read-all,
+  retained through clear-all and the history cap, labelled
+  "Needs your decision" in the bell, and resolved only when the
+  action runs from toast or bell; dismissing the toast leaves the
+  decision owed. Remaining: screenshot evidence.)
 - [ ] **P1** Agent/background task completion notifies with deep link;
   permission requests queue visibly with context. (TODO row 49 slice:
   ACP turn completion and each new permission request toast only when

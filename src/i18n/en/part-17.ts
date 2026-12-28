@@ -444,6 +444,7 @@ export default {
     agentPermissionWaiting: '{{agent}} is waiting for permission',
     agentPermissionQueue: '{{count}} permission requests waiting — the agent is paused.',
     agentNotificationOpen: 'Open conversation',
+    notificationNeedsDecision: 'Needs your decision',
     diagramDistributed: 'Selection distributed.',
   },
 };
