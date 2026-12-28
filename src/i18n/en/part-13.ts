@@ -162,6 +162,43 @@ export default {
         point3:
           'Right-click any shell element to remove it or configure it in place; Edit shell layout rearranges everything by dragging.',
       },
+      git: {
+        title: 'Source Control',
+        summary: 'Stage, commit and sync the workspace repository without leaving Dockflow.',
+        point1:
+          'Stage files or single hunks, then commit; the list moves as you click and explains itself if git refuses.',
+        point2:
+          'Branches, history and stashes live in the same panel, and conflicts open in the merge editor.',
+        point3:
+          'Sync pulls and pushes in one action; a diverged branch explains the choice instead of failing silently.',
+      },
+      terminal: {
+        title: 'Terminal',
+        summary: 'A real shell in a panel, on this machine or on the connected SSH host.',
+        point1:
+          'Each tab is its own session; splitting keeps long-running commands visible beside your work.',
+        point2: 'Find searches the scrollback, and links in output open in the Browser panel.',
+        point3:
+          'Switching host re-points new terminals at that machine; running sessions keep their original host.',
+      },
+      browser: {
+        title: 'Browser',
+        summary: 'Web pages in tabs beside your work, with history, bookmarks and downloads.',
+        point1:
+          'The address bar searches history and bookmarks as you type; selecting a result reopens that page.',
+        point2: 'Keychain offers the login for the site you are on and fills it only there.',
+        point3: 'Private tabs keep no history, and per-site zoom is remembered for each site.',
+      },
+      appearance: {
+        title: 'Appearance',
+        summary: 'Theme, density, fonts and shell layout — every visual choice in one place.',
+        point1:
+          'Profiles bundle a whole look; switching never loses the tweaks each profile remembers.',
+        point2:
+          'Colour, icon and layout layers stack, so a small override never means forking a whole theme.',
+        point3:
+          'Changes preview live on the real shell, and contrast warnings name unreadable combinations.',
+      },
     },
   },
   keyboardShortcutsHint:

@@ -163,6 +163,46 @@ export default {
         point3:
           'Klikněte pravým tlačítkem na prvek prostředí a odeberte ho nebo nastavte na místě; Úprava rozložení přeskládá vše tažením.',
       },
+      git: {
+        title: 'Správa zdrojů',
+        summary:
+          'Připravujte, commitujte a synchronizujte repozitář pracovního prostoru bez opuštění Dockflow.',
+        point1:
+          'Připravte soubory nebo jednotlivé části a commitujte; seznam se pohybuje při kliknutí a vysvětlí, když git odmítne.',
+        point2:
+          'Větve, historie a stash žijí ve stejném panelu a konflikty se otevírají v editoru slučování.',
+        point3:
+          'Synchronizace stáhne a odešle v jedné akci; rozcházející se větev vysvětlí volbu místo tichého selhání.',
+      },
+      terminal: {
+        title: 'Terminál',
+        summary: 'Skutečný shell v panelu, na tomto počítači nebo na připojeném SSH hostiteli.',
+        point1:
+          'Každá karta je vlastní relace; rozdělení nechá dlouho běžící příkazy viditelné vedle práce.',
+        point2:
+          'Hledání prohledá historii výstupu a odkazy ve výstupu se otevírají v panelu Prohlížeč.',
+        point3:
+          'Přepnutí hostitele přesměruje nové terminály na ten počítač; běžící relace si nechají původního hostitele.',
+      },
+      browser: {
+        title: 'Prohlížeč',
+        summary: 'Webové stránky v kartách vedle vaší práce, s historií, záložkami a stahováním.',
+        point1:
+          'Adresní řádek při psaní hledá v historii a záložkách; výběr výsledku stránku znovu otevře.',
+        point2: 'Klíčenka nabídne přihlášení pro web, na kterém jste, a vyplní ho jen tam.',
+        point3: 'Soukromé karty neukládají historii a přiblížení se pamatuje pro každý web zvlášť.',
+      },
+      appearance: {
+        title: 'Vzhled',
+        summary:
+          'Motiv, hustota, písma a rozložení prostředí — každá vizuální volba na jednom místě.',
+        point1:
+          'Profily sdružují celý vzhled; přepnutí nikdy neztratí úpravy, které si každý profil pamatuje.',
+        point2:
+          'Vrstvy barev, ikon a rozložení se skládají, takže malá úprava neznamená kopírovat celý motiv.',
+        point3:
+          'Změny se živě náhledují na skutečném prostředí a varování kontrastu pojmenují nečitelné kombinace.',
+      },
     },
   },
   keyboardShortcutsHint:

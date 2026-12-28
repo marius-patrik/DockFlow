@@ -3,14 +3,23 @@ import { CONTEXTUAL_HELP_TOPICS, contextualHelpTopic } from '../../src/lib/help/
 
 describe('contextual help topics', () => {
   test('the complex surfaces resolve to a topic', () => {
-    for (const panelId of ['keychain', 'data', 'flow', 'settings'] as const) {
+    for (const panelId of [
+      'keychain',
+      'data',
+      'flow',
+      'settings',
+      'git',
+      'terminal',
+      'browser',
+      'appearance',
+    ] as const) {
       expect(contextualHelpTopic(panelId)?.panelId ?? '').toBe(panelId);
     }
   });
 
   test('topic-less and per-instance panels resolve to null', () => {
     expect(contextualHelpTopic('files')).toBeNull();
-    expect(contextualHelpTopic('terminal')).toBeNull();
+    expect(contextualHelpTopic('music')).toBeNull();
     expect(contextualHelpTopic('editor:src/App.tsx')).toBeNull();
     expect(contextualHelpTopic('browser:abc')).toBeNull();
     expect(contextualHelpTopic('document:notes.md')).toBeNull();

@@ -163,6 +163,46 @@ export default {
         point3:
           'Kliknite pravým tlačidlom na prvok prostredia a odstráňte ho alebo nastavte na mieste; Úprava rozloženia preskladá všetko ťahaním.',
       },
+      git: {
+        title: 'Správa zdrojov',
+        summary:
+          'Pripravujte, commitujte a synchronizujte repozitár pracovného priestoru bez opustenia Dockflow.',
+        point1:
+          'Pripravte súbory alebo jednotlivé časti a commitujte; zoznam sa pohybuje pri kliknutí a vysvetlí, keď git odmietne.',
+        point2:
+          'Vetvy, história a stash žijú v tom istom paneli a konflikty sa otvárajú v editore zlučovania.',
+        point3:
+          'Synchronizácia stiahne a odošle v jednej akcii; rozchádzajúca sa vetva vysvetlí voľbu namiesto tichého zlyhania.',
+      },
+      terminal: {
+        title: 'Terminál',
+        summary: 'Skutočný shell v paneli, na tomto počítači alebo na pripojenom SSH hostiteľovi.',
+        point1:
+          'Každá karta je vlastná relácia; rozdelenie nechá dlho bežiace príkazy viditeľné vedľa práce.',
+        point2:
+          'Hľadanie prehľadá históriu výstupu a odkazy vo výstupe sa otvárajú v paneli Prehliadač.',
+        point3:
+          'Prepnutie hostiteľa presmeruje nové terminály na ten počítač; bežiace relácie si nechajú pôvodného hostiteľa.',
+      },
+      browser: {
+        title: 'Prehliadač',
+        summary: 'Webové stránky v kartách vedľa vašej práce, s históriou, záložkami a sťahovaním.',
+        point1:
+          'Adresný riadok pri písaní hľadá v histórii a záložkách; výber výsledku stránku znova otvorí.',
+        point2: 'Kľúčenka ponúkne prihlásenie pre web, na ktorom ste, a vyplní ho len tam.',
+        point3: 'Súkromné karty neukladajú históriu a priblíženie sa pamätá pre každý web zvlášť.',
+      },
+      appearance: {
+        title: 'Vzhľad',
+        summary:
+          'Téma, hustota, písma a rozloženie prostredia — každá vizuálna voľba na jednom mieste.',
+        point1:
+          'Profily združujú celý vzhľad; prepnutie nikdy nestratí úpravy, ktoré si každý profil pamätá.',
+        point2:
+          'Vrstvy farieb, ikon a rozloženia sa skladajú, takže malá úprava neznamená kopírovať celú tému.',
+        point3:
+          'Zmeny sa živo náhľadujú na skutočnom prostredí a varovania kontrastu pomenujú nečitateľné kombinácie.',
+      },
     },
   },
   keyboardShortcutsHint:
