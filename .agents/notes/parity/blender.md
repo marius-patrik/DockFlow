@@ -702,6 +702,22 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 - [ ] Line Art modifier: source collection/object/scene, crease angle, material, occlusion levels, intersection, shadow, chaining, silhouette filtering, camera clip (slice 32: scene bounds line-art generation; crease/occlusion open; compound box stays open)
 - [ ] Stroke geometry: cyclic, caps (round/flat), point radius/opacity/rotation/UV editing, simplify adaptive (slice 32: cyclic/caps/point radius/opacity/rotation/UV, simplify modifier; compound box stays open)
 - [ ] Convert: curve/mesh to grease pencil, grease pencil to curve/mesh, SVG import/export, PDF export of frames (slice 32: GP to curve/mesh summary, SVG import/export; PDF open; compound box stays open)
+- [ ] Grease Pencil object add: blank, stroke, monkey, scene line art (slice 36: blank/stroke/monkey presets live; scene line art deferred to slice 37 Line Art modifier)
+- [ ] Draw mode: brushes (slice 36: pencil/pen/ink/marker/airbrush/chalk/fill + eraser point/stroke/soft, radius/strength/hardness/aspect/angle/seeded jitter/stabilizer/pressure curve, canvas capture + server dab interpolation) — brushes (pencil, pen, ink, marker, airbrush, chalk, fill, eraser point/stroke/soft), radius, strength, hardness, aspect, angle, jitter, stabilizer, pressure curves
+- [ ] Draw settings (slice 36: placement/depth order/align-to-view/add-caps/auto-merge/material pinning as data + operator behaviour): placement (view, cursor, surface, origin), stroke depth order, align to view, add caps, auto-merge, material pinning
+- [ ] Fill tool (slice 36: enclosed-region flood, threshold gap closing, extend, dilate/erode, invert, unoccluded, transparent areas, leakage report + boundary synthesis): threshold, extend, dilate/erode, invert, unoccluded, transparent areas, leakage fix
+- [ ] Edit mode strokes (slice 36: select/transform/extrude/subdivide/dissolve/separate/copy/paste/convert to curve/mesh operators): select points/strokes, transform, extrude, subdivide, dissolve, separate, copy/paste, convert to curve/mesh
+- [ ] Sculpt strokes mode: smooth, thickness, strength, grab, push, twist, pinch, randomize, clone brushes with falloff
+- [ ] Weight paint strokes; vertex paint strokes with colour/alpha brushes
+- [ ] Layers (slice 36: add/reorder/hide/lock/opacity/blend/mask+invert/parent object+bone/view-layer/line change/onion per layer): add, reorder, hide, lock, opacity, blend mode, mask layers (invert), parent to object/bone, view-layer use, line change, onion skinning per layer
+- [ ] Materials for strokes/fills (slice 36: stroke solid/texture/dots/dashes, fill solid/gradient/texture/hatch, holdout, self-overlap): stroke colour/style (solid, texture, dots/dashes), fill colour/style (solid, gradient, texture, hatch), holdout, self-overlap
+- [ ] Keyframes (slice 36: insert/delete/blank/duplicate/breakdown, arc-length resample interpolation, multiframe falloff over selected keys): insert/delete keyframe, blank keyframe, duplicate, breakdown, interpolation between strokes, multiframe editing (falloff, selected keys)
+- [ ] Onion skinning (slice 36: before/after counts, colours, opacity falloff, ghost keyframe types): before/after frames, colours, opacity, ghost keyframe types
+- [ ] Modifiers: Array, Build, Colour, Dash, Envelope, Hook, Lattice, Length, Line Art, Mirror, Multiply, Noise, Offset, Opacity, Outline, Simplify, Smooth, Subdivision, Texture Mapping, Thickness, Time Offset, Tint, Weight Angle, Weight Proximity
+- [ ] Effects (shader FX): Blur, Flip, Glow, Pixelate, Rim, Shadow, Swirl, Wave
+- [ ] Line Art modifier: source collection/object/scene, crease angle, material, occlusion levels, intersection, shadow, chaining, silhouette filtering, camera clip
+- [ ] Stroke geometry (slice 36: cyclic, round/flat caps, point radius/opacity/rotation/UV editing, adaptive simplify): cyclic, caps (round/flat), point radius/opacity/rotation/UV editing, simplify adaptive
+- [ ] Convert (slice 36: curve/mesh→grease pencil, grease pencil→curve/mesh ribbons + glTF ribbon fallback; SVG/PDF deferred slice 37): curve/mesh to grease pencil, grease pencil to curve/mesh, SVG import/export, PDF export of frames
 - [ ] 2D animation template workspace with dopesheet + timeline layout (§19)
 - [ ] Grease pencil in geometry nodes and compositor (§9, §15)
 

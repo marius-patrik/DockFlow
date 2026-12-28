@@ -13,6 +13,7 @@ export interface WhatsNewEntry {
 
 /** Newest first. Each entry names the surface it changed (§16 P1). */
 export const WHATS_NEW: WhatsNewEntry[] = [
+  { date: '2026-12-28', title: 'Sheet Formula Auditing: trace precedents and dependents across sheets and defined names, error checking with circular-reference and inconsistent-formula detection, evaluate-formula steps, a persistent Watch Window and Show Formulas toggle', surface: 'Sheet → Formula Auditing', target: { kind: 'panel', panelId: 'sheet' } },
   { date: '2026-12-28', title: 'Remote host-shell: add any SSH server with agent, identity-file, Keychain SSH-key or Keychain password login, then open a shell on that host', surface: 'Remote', target: { kind: 'panel', panelId: 'remote' } },
   {
     date: '2026-12-28',
@@ -90,6 +91,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Document and Code are one app: the Document panel now switches between rich document and code buffer from the titlebar, code files still open as their own tabs, and saved Code tabs/pins migrate to Document automatically',
     surface: 'Document app',
     target: { kind: 'panel', panelId: 'document' },
+  },
+  {
+    date: '2026-12-28',
+    title:
+      'Document content controls: insert rich/plain text, picture, combo box, drop-down, date picker, checkbox, repeating section, building-block gallery and group controls, edit their properties, toggle design mode, and bind them in the XML mapping pane (Insert → Content controls)',
+    surface: 'Document → Insert',
   },
   {
     date: '2026-12-27',

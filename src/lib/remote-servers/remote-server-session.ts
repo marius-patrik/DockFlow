@@ -136,7 +136,3 @@ export function planRemoteServerLogin(
     interactive: entry.authMethod === 'system-login',
   };
 }
-  const remotePort = options.remotePort ?? new URL(entry.origin).port;
-  const remote = typeof remotePort === 'string' && remotePort ? Number(remotePort) : remotePort;
-  if (!Number.isInteger(remote) || (remote as number) < 1 || (remote as number) > 65535) {
-    return null;

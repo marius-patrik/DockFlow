@@ -144,11 +144,13 @@ import {
   slideDeckSchema,
   slideRecordSettingsSchema,
   slideRecordStrokeSchema,
+  slideReviewSettingsSchema,
   slideSchema,
   slideShapeSchema,
   slideShowSettingsSchema,
   slideThemeSchema,
   slideTransitionSchema,
+  slideViewSettingsSchema,
 } from '../lib/slide-model';
 import { slideStatistics } from '../lib/slide-operations';
 import {
@@ -172,6 +174,34 @@ import {
   setCaptions,
   setNarration,
 } from '../lib/slide-record';
+import {
+  accessibilityCheck,
+  addAutoCorrect,
+  addToDictionary,
+  applyAutoCorrect,
+  changeSpelling,
+  checkSpelling,
+  cleanDocument,
+  deleteReviewComment,
+  deleteReviewInk,
+  editorCheck,
+  endReview,
+  fixReadingOrder,
+  ignoreWord,
+  newReviewComment,
+  nextComment,
+  normalizeReviewSettings,
+  resolveAllRevisions,
+  resolveRevision,
+  reviewCatalogue,
+  reviewStatistics,
+  reviewSummary,
+  setAltText,
+  startCompare,
+  thesaurusLookup,
+  translateDeck,
+  translateText,
+} from '../lib/slide-review';
 import {
   clearTimings,
   copyCustomShow,
@@ -198,6 +228,30 @@ import {
   transitionSummary,
   transitionsCatalogue,
 } from '../lib/slide-transitions';
+import {
+  addGuide,
+  addSection,
+  deleteGuide,
+  GRAYSCALE_SETTINGS,
+  moveGuide,
+  moveSection,
+  moveSlide,
+  normalizeViewSettings,
+  outlineDemote,
+  outlineLines,
+  outlinePromote,
+  recolourGuide,
+  removeSection,
+  renameSection,
+  sectionList,
+  setSectionCollapsed,
+  setShapeGrayscale,
+  sorterCells,
+  statusBarModel,
+  viewCatalogue,
+  viewSummary,
+  zoomLinks,
+} from '../lib/slide-view';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
 import { fetchUpstream } from './fetch-upstream';
@@ -1640,6 +1694,191 @@ export const presentationsRouter = t.router({
       else if (input.op === 'editCaption')
         deck = editCaption(deck, i, input.cueIndex, input.cueText);
       return { deck, plan: exportVideoPlan(deck), summary: recordSummary(deck) };
+    }),
+  /** Review catalogue (slice 20): languages, revision kinds, checks. */
+  reviewCatalogue: protectedProcedure
+    .input(z.object({}).default({}))
+    .query(() => reviewCatalogue()),
+  /** Review operation (slice 20): proofing/accessibility/translate/
+   * comments/compare/ink/restrict/editor/inspect on a deck. */
+  reviewOp: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        otherDeck: slideDeckSchema.optional(),
+        op: z
+          .enum([
+            'settings',
+            'spell',
+            'change',
+            'changeAll',
+            'ignoreAll',
+            'dictionary',
+            'autocorrect',
+            'applyAutoCorrect',
+            'thesaurus',
+            'stats',
+            'accessibility',
+            'altText',
+            'readingOrder',
+            'translate',
+            'translateDeck',
+            'newComment',
+            'deleteComment',
+            'nextComment',
+            'compare',
+            'accept',
+            'reject',
+            'acceptAll',
+            'rejectAll',
+            'endReview',
+            'deleteInk',
+            'deleteAllInk',
+            'editor',
+            'clean',
+            'summary',
+          ])
+          .default('summary'),
+        slideIndex: z.number().int().min(0).max(500).default(0),
+        settings: slideReviewSettingsSchema.partial().optional(),
+        word: z.string().max(200).default(''),
+        replacement: z.string().max(500).default(''),
+        text: z.string().max(20_000).default(''),
+        author: z.string().max(200).default('Reviewer'),
+        body: z.string().max(4_000).default(''),
+        commentId: z.string().max(64).default(''),
+        revisionId: z.string().max(64).default(''),
+        shapeId: z.string().max(64).default(''),
+        from: z.string().max(35).default('en'),
+        to: z.string().max(35).default('cs'),
+      }),
+    )
+    .mutation(({ input }) => {
+      let deck = input.deck;
+      const i = Math.min(input.slideIndex, deck.slides.length - 1);
+      if (input.op === 'settings' && input.settings)
+        deck = {
+          ...deck,
+          reviewSettings: normalizeReviewSettings({ ...deck.reviewSettings, ...input.settings }),
+        };
+      else if (input.op === 'change')
+        deck = changeSpelling(deck, input.word, input.replacement, false);
+      else if (input.op === 'changeAll')
+        deck = changeSpelling(deck, input.word, input.replacement, true);
+      else if (input.op === 'ignoreAll') deck = ignoreWord(deck, input.word, true);
+      else if (input.op === 'dictionary') deck = addToDictionary(deck, input.word);
+      else if (input.op === 'autocorrect')
+        deck = addAutoCorrect(deck, input.word, input.replacement);
+      else if (input.op === 'applyAutoCorrect') deck = applyAutoCorrect(deck);
+      else if (input.op === 'altText') deck = setAltText(deck, i, input.shapeId, input.text);
+      else if (input.op === 'readingOrder') deck = fixReadingOrder(deck, i);
+      else if (input.op === 'translateDeck') deck = translateDeck(deck, input.from, input.to);
+      else if (input.op === 'newComment')
+        deck = newReviewComment(deck, i, input.author, input.body, input.shapeId);
+      else if (input.op === 'deleteComment') deck = deleteReviewComment(deck, i, input.commentId);
+      else if (input.op === 'compare' && input.otherDeck)
+        deck = startCompare(deck, input.otherDeck, input.author);
+      else if (input.op === 'accept') deck = resolveRevision(deck, input.revisionId, true);
+      else if (input.op === 'reject') deck = resolveRevision(deck, input.revisionId, false);
+      else if (input.op === 'acceptAll') deck = resolveAllRevisions(deck, true);
+      else if (input.op === 'rejectAll') deck = resolveAllRevisions(deck, false);
+      else if (input.op === 'endReview') deck = endReview(deck);
+      else if (input.op === 'deleteInk') deck = deleteReviewInk(deck, i);
+      else if (input.op === 'deleteAllInk') deck = deleteReviewInk(deck);
+      else if (input.op === 'clean') deck = cleanDocument(deck);
+      return {
+        deck,
+        summary: reviewSummary(deck),
+        spelling: checkSpelling(deck),
+        accessibility: accessibilityCheck(deck),
+        statistics: reviewStatistics(deck),
+        editor: editorCheck(deck),
+        thesaurus: input.word ? thesaurusLookup(input.word) : null,
+        translated: input.text ? translateText(input.text, input.from, input.to) : '',
+        nextComment: nextComment(deck, i, 1),
+      };
+    }),
+  /** View catalogue (slice 21): modes, zoom presets, grayscale settings. */
+  viewCatalogue: protectedProcedure.input(z.object({}).default({})).query(() => viewCatalogue()),
+  /** View operation (slice 21): modes/outline/guides/sections/zoom/
+   * colour on a deck. */
+  viewOp: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        op: z
+          .enum([
+            'settings',
+            'outlinePromote',
+            'outlineDemote',
+            'moveSlide',
+            'guideAdd',
+            'guideMove',
+            'guideDelete',
+            'guideColour',
+            'sectionAdd',
+            'sectionRename',
+            'sectionRemove',
+            'sectionRemoveSlides',
+            'sectionMove',
+            'sectionCollapse',
+            'grayscale',
+            'summary',
+          ])
+          .default('summary'),
+        slideIndex: z.number().int().min(0).max(500).default(0),
+        settings: slideViewSettingsSchema.partial().optional(),
+        shapeId: z.string().max(64).default(''),
+        lineIndex: z.number().int().min(0).max(500).default(0),
+        toIndex: z.number().int().min(0).max(500).default(0),
+        guideId: z.string().max(64).default(''),
+        orientation: z.enum(['horizontal', 'vertical']).default('vertical'),
+        positionIn: z.number().min(-20).max(40).default(0),
+        color: z.string().max(32).default('#ff0000'),
+        section: z.string().max(100).default(''),
+        sectionTo: z.string().max(100).default(''),
+        direction: z.union([z.literal(1), z.literal(-1)]).default(1),
+        collapse: z.boolean().default(true),
+        grayscale: z.enum(GRAYSCALE_SETTINGS).default('automatic'),
+      }),
+    )
+    .mutation(({ input }) => {
+      let deck = input.deck;
+      const i = Math.min(input.slideIndex, deck.slides.length - 1);
+      if (input.op === 'settings' && input.settings)
+        deck = {
+          ...deck,
+          viewSettings: normalizeViewSettings({ ...deck.viewSettings, ...input.settings }),
+        };
+      else if (input.op === 'outlinePromote')
+        deck = outlinePromote(deck, i, input.shapeId, input.lineIndex);
+      else if (input.op === 'outlineDemote')
+        deck = outlineDemote(deck, i, input.shapeId, input.lineIndex);
+      else if (input.op === 'moveSlide') deck = moveSlide(deck, i, input.toIndex);
+      else if (input.op === 'guideAdd')
+        deck = addGuide(deck, input.orientation, input.positionIn, input.color);
+      else if (input.op === 'guideMove') deck = moveGuide(deck, input.guideId, input.positionIn);
+      else if (input.op === 'guideDelete') deck = deleteGuide(deck, input.guideId);
+      else if (input.op === 'guideColour') deck = recolourGuide(deck, input.guideId, input.color);
+      else if (input.op === 'sectionAdd') deck = addSection(deck, i, input.section);
+      else if (input.op === 'sectionRename')
+        deck = renameSection(deck, input.section, input.sectionTo);
+      else if (input.op === 'sectionRemove') deck = removeSection(deck, input.section, false);
+      else if (input.op === 'sectionRemoveSlides') deck = removeSection(deck, input.section, true);
+      else if (input.op === 'sectionMove') deck = moveSection(deck, input.section, input.direction);
+      else if (input.op === 'sectionCollapse')
+        deck = setSectionCollapsed(deck, input.section, input.collapse);
+      else if (input.op === 'grayscale')
+        deck = setShapeGrayscale(deck, i, input.shapeId, input.grayscale);
+      return {
+        deck,
+        summary: viewSummary(deck),
+        outline: outlineLines(deck),
+        sorter: sorterCells(deck),
+        sections: sectionList(deck),
+        zoomLinks: zoomLinks(deck),
+        statusBar: statusBarModel(deck, i),
+      };
     }),
   exportPdf: protectedProcedure
     .input(z.object({ deck: slideDeckSchema }))
