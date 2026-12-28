@@ -2613,3 +2613,5 @@ export const cadRouter = t.router({
       ),
   }),
 });
+import { cadSurfaceRouter } from './cad-surfaces';
+  /** Surfaces (§5): creation + boundary editing catalogue/resolution. */
