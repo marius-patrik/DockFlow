@@ -11,6 +11,7 @@ import { disambiguatedTabLabel } from '@/lib/disambiguated-tab-label';
 import { FileTypeIcon } from '@/lib/file-icons';
 import type { PanelId } from '@/lib/layout';
 import { closePanelById, keepEditorTabOpen } from '@/lib/layout';
+import { tabHoverPreview } from '@/lib/panel-ux/tab-hover-preview';
 import { getSettingsValues, useSetting } from '@/lib/settings';
 import { shouldCloseOnMiddleClick } from '@/lib/tab-sizing';
 import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';
@@ -71,8 +72,43 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
     .filter((path): path is string => path !== null);
   const label = filePath ? disambiguatedTabLabel(filePath, openPaths, labelFormat) : title;
 
+  const closeTab = async () => {
+    if (
+      dirty &&
+      getSettingsValues()['general.confirmCloseDirty'] !== false &&
+      !(await requestConfirm({
+        title: t('confirmDialog.closeDirtyTitle', { label }),
+        description: t('confirmDialog.closeDirtyBody', { label }),
+        actionLabel: t('confirmDialog.closeAnyway'),
+        destructive: true,
+      }))
+    ) {
+      return;
+    }
+    // Terminal sessions do not survive panel close: warn first (§20).
+    if (
+      props.api.id === 'terminal' &&
+      !(await requestConfirm({
+        title: t('panelUx.terminalCloseTitle'),
+        description: t('panelUx.terminalCloseBody'),
+        actionLabel: t('panelUx.terminalCloseAction'),
+        destructive: true,
+      }))
+    ) {
+      return;
+    }
+    closePanelById(props.api.id);
+  };
+
   return (
-    <Tip content={filePath ?? label}>
+    <Tip
+      content={tabHoverPreview({
+        label,
+        path: filePath,
+        dirty,
+        unsavedLabel: t('panelUx.unsavedChanges'),
+      })}
+    >
       {/* gap-1.5 (6px) is set on the flex container itself: Dockview-
           React wraps this in .dv-react-part, so index.css must target
           .dockflow-tab-content (not .dv-tab > div, which is the
@@ -99,21 +135,7 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
           if (!shouldCloseOnMiddleClick(event.button, pinned)) return;
           event.preventDefault();
           event.stopPropagation();
-          void (async () => {
-            if (
-              dirty &&
-              getSettingsValues()['general.confirmCloseDirty'] !== false &&
-              !(await requestConfirm({
-                title: t('confirmDialog.closeDirtyTitle', { label }),
-                description: t('confirmDialog.closeDirtyBody', { label }),
-                actionLabel: t('confirmDialog.closeAnyway'),
-                destructive: true,
-              }))
-            ) {
-              return;
-            }
-            closePanelById(props.api.id);
-          })();
+          void closeTab();
         }}
       >
         {showIcon ? (
@@ -158,21 +180,7 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
               onPointerDown={(event) => event.stopPropagation()}
               onClick={(event) => {
                 event.stopPropagation();
-                void (async () => {
-                  if (
-                    dirty &&
-                    getSettingsValues()['general.confirmCloseDirty'] !== false &&
-                    !(await requestConfirm({
-                      title: t('confirmDialog.closeDirtyTitle', { label }),
-                      description: t('confirmDialog.closeDirtyBody', { label }),
-                      actionLabel: t('confirmDialog.closeAnyway'),
-                      destructive: true,
-                    }))
-                  ) {
-                    return;
-                  }
-                  closePanelById(props.api.id);
-                })();
+                void closeTab();
               }}
             >
               <X className="size-3" />

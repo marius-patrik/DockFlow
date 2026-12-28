@@ -104,8 +104,23 @@ export function SqlTab({ connectionId, engine }: { connectionId: number | null; 
     status: [
       {
         id: 'db.sql-mode',
-        label: readOnly ? 'SQL read-only' : 'SQL writes enabled',
+        label: i18n.t(readOnly ? 'panelUx.sqlModeReadOnly' : 'panelUx.sqlModeWrites'),
         icon: readOnly ? undefined : TriangleAlert,
+        detail: {
+          description: i18n.t('panelUx.sqlModeHint'),
+          rows: [
+            {
+              label: i18n.t('panelUx.sqlModeRow'),
+              value: i18n.t(readOnly ? 'panelUx.sqlModeReadOnly' : 'panelUx.sqlModeWrites'),
+            },
+            {
+              label: i18n.t('panelUx.sqlModeEffectRow'),
+              value: i18n.t(
+                readOnly ? 'panelUx.sqlModeReadOnlyEffect' : 'panelUx.sqlModeWritesEffect',
+              ),
+            },
+          ],
+        },
       },
     ],
   });
