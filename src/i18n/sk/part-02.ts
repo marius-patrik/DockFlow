@@ -584,7 +584,17 @@ export default {
     profileTitle: 'Vyberte vzhľad',
     profileHint: 'Platí okamžite — kedykoľvek zmeňte v Nastaveniach → Profily.',
     profileActive: 'Aktívny',
+    hintSidebar: 'Vyberte panel z bočného panela, alebo hľadajte vo všetkom.',
+    hintPalette: 'Hľadajte vo všetkom z palety príkazov.',
     percyChat: 'Assistant',
+  },
+  edgeArea: {
+    secondaryPanel: 'Sekundárny panel',
+    secondarySidebar: 'Sekundárny bočný panel',
+    emptyDrag: '{{name}} je prázdny. Presuňte sem kartu, alebo pridajte novú:',
+    emptyAdd: '{{name}} je prázdny. Pridajte kartu:',
+    addTab: 'Pridať kartu',
+    openIn: 'Otvoriť v: {{name}}',
   },
   featureTip: {
     heading: 'Vedeli ste, že…?',
