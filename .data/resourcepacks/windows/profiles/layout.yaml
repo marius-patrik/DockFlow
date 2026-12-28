@@ -10,6 +10,9 @@ settings:
   appearance.fontSize: 14
   appearance.sidebarWidth: 248
   appearance.titlebarPlacement: full
+  appearance.titlebarVisible: false
+  appearance.statusbarVisible: false
+  appearance.sidebarVisible: false
   appearance.statusbarPlacement: full
   appearance.mainCorners: rounded
   appearance.floatingCorners: rounded

@@ -37,6 +37,11 @@ import { matchesSectionQuery } from '@/lib/settings-search/matches-section-query
 import { matchesSettingQuery } from '@/lib/settings-search/matches-setting-query';
 import { scoreSettingMatch } from '@/lib/settings-search/score-setting-match';
 import { validateSettings } from '@/lib/settings-validation';
+import {
+  isShellRegionHidden,
+  SHELL_REGION_VISIBILITY_KEYS,
+  SHELL_REGIONS,
+} from '@/lib/shell-layout';
 import { findProfile, parseProfileState } from '@/lib/theme-stack';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
@@ -331,10 +336,13 @@ export function useSettingsPanel() {
           ...section,
           // Synonym-aware, diacritics-insensitive, multi-token (phase 16):
           // "dark", "taskbar", "tmavý" find their setting.
-          fields:
-            query && !matchesSectionQuery(section, query)
-              ? section.fields.filter((field) => matchesSettingQuery(field, section, query))
-              : section.fields,
+          // Every field is filtered on every query: a section-name
+          // match no longer dumps the whole section (the section
+          // title/synonyms are in each field's haystack, so searching
+          // a section still finds all of its fields — and only them).
+          fields: query
+            ? section.fields.filter((field) => matchesSettingQuery(field, section, query))
+            : section.fields,
         }))
         .filter((section) => section.fields.length > 0),
     [query],
@@ -343,6 +351,52 @@ export function useSettingsPanel() {
     ? null
     : (visibleSections.find((section) => section.id === sectionId) ?? visibleSections[0]);
   const sectionsToRender = query ? visibleSections : activeSection ? [activeSection] : [];
+
+  // Search result navigation: ordered keys of every filtered field,
+  // Enter/Shift+Enter (or the prev/next buttons) move the highlight
+  // between them and scroll the current one into view.
+  const searchResultKeys = useMemo(
+    () => (query ? visibleSections.flatMap((s) => s.fields.map((f) => f.key)) : []),
+    [query, visibleSections],
+  );
+  const [activeResultIndex, setActiveResultIndex] = useState(0);
+  const [resultQuery, setResultQuery] = useState(query);
+  if (resultQuery !== query) {
+    setResultQuery(query);
+    setActiveResultIndex(0);
+  }
+  const activeResultKey =
+    searchResultKeys[Math.min(activeResultIndex, Math.max(searchResultKeys.length - 1, 0))] ?? null;
+  const moveSearchResult = useCallback(
+    (delta: number) => {
+      if (searchResultKeys.length === 0) return;
+      const next =
+        (Math.min(activeResultIndex, searchResultKeys.length - 1) +
+          delta +
+          searchResultKeys.length) %
+        searchResultKeys.length;
+      setActiveResultIndex(next);
+      const key = searchResultKeys[next];
+      requestAnimationFrame(() => {
+        document
+          .querySelector(`[data-setting-key="${key}"]`)
+          ?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      });
+    },
+    [activeResultIndex, searchResultKeys],
+  );
+
+  // Visibility switches reflect the live shell layout, not a stale
+  // form value: a stored layout that hides the titlebar shows the
+  // switch off even before the key was ever written.
+  const shellLayout = useAppStore((state) => state.shellLayout);
+  const displayValues = useMemo(() => {
+    const next = { ...values };
+    for (const { id } of SHELL_REGIONS) {
+      next[SHELL_REGION_VISIBILITY_KEYS[id]] = !isShellRegionHidden(shellLayout, id);
+    }
+    return next;
+  }, [values, shellLayout]);
 
   // Omnibar: controlled by the panel search state (typing filters the form
   // live); selecting a field/section jumps to it and highlights the field.
@@ -431,7 +485,7 @@ export function useSettingsPanel() {
         .filter((entry) => entry.score > 0)
         .sort((a, b) => b.score - a.score)
         .map((entry) => entry.suggestion);
-      return [...fields.slice(0, 10), ...sections, ...views].slice(0, 14);
+      return [...fields, ...sections, ...views];
     },
     onSubmit: (value) => {
       const needle = value.trim().toLowerCase();
@@ -709,5 +763,12 @@ export function useSettingsPanel() {
     resetField,
     sectionsToRender,
     navItems,
+    displayValues,
+    searchResultCount: searchResultKeys.length,
+    activeResultIndex: searchResultKeys.length
+      ? Math.min(activeResultIndex, searchResultKeys.length - 1)
+      : 0,
+    activeResultKey: query ? activeResultKey : null,
+    moveSearchResult,
   };
 }

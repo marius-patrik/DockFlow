@@ -7,6 +7,7 @@ import {
   parseShellLayout,
   removeShellInstance,
   SHELL_ELEMENTS,
+  withShellRegionVisibility,
   withShellRegionVisible,
 } from '@/lib/shell-layout';
 import schemaJsonYaml from '../../settings.yaml';
@@ -44,7 +45,7 @@ describe('shell element context actions', () => {
 describe('customize layout', () => {
   test('withShellRegionVisible hides/shows a bar, pure and idempotent', () => {
     const config = defaultShellLayout();
-    expect(isShellRegionHidden(config, 'titlebar')).toBe(true);
+    expect(isShellRegionHidden(config, 'titlebar')).toBe(false);
     const shown = withShellRegionVisible(config, 'titlebar', true);
     expect(isShellRegionHidden(shown, 'titlebar')).toBe(false);
     expect(shown.hiddenRegions).toBeUndefined();
@@ -53,6 +54,29 @@ describe('customize layout', () => {
     expect(hiddenAgain.hiddenRegions).toEqual(['statusbar']);
     // Original config untouched (pure).
     expect(isShellRegionHidden(config, 'statusbar')).toBe(false);
+  });
+
+  test('Dockflow default shows titlebar, status bar and sidebar', () => {
+    const config = defaultShellLayout();
+    expect(config.hiddenRegions).toBeUndefined();
+    for (const region of ['titlebar', 'statusbar', 'sidebar'] as const) {
+      expect(isShellRegionHidden(config, region)).toBe(false);
+    }
+  });
+
+  test('withShellRegionVisibility applies explicit choices only', () => {
+    const config = withShellRegionVisible(defaultShellLayout(), 'titlebar', false);
+    // Absent choice keeps stored state; explicit true unhides.
+    expect(isShellRegionHidden(withShellRegionVisibility(config, {}), 'titlebar')).toBe(true);
+    expect(
+      isShellRegionHidden(withShellRegionVisibility(config, { titlebar: true }), 'titlebar'),
+    ).toBe(false);
+    const windows = withShellRegionVisibility(defaultShellLayout(), {
+      titlebar: false,
+      statusbar: false,
+      sidebar: false,
+    });
+    expect(windows.hiddenRegions).toEqual(['titlebar', 'statusbar', 'sidebar']);
   });
 
   test('default titlebar carries window controls + title like macOS/Windows', () => {

@@ -144,6 +144,9 @@
     "appearance.material": "mica",
     "appearance.sidebarCollapsed": true,
     "general.secondarySidebarEnabled": false,
-    "general.secondarySidebarToggleLocation": "hidden"
+    "general.secondarySidebarToggleLocation": "hidden",
+    "appearance.titlebarVisible": false,
+    "appearance.statusbarVisible": false,
+    "appearance.sidebarVisible": false
   }
 }
