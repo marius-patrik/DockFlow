@@ -635,3 +635,94 @@ assert(
   'slice15 hyperlink tooltip xlsx round-trips',
 );
 console.log('sheet slice15 smoke: all ok');
+
+// Slice 16: Page Layout > Page Setup & Scale to Fit.
+import {
+  applyMarginPreset,
+  copyPageSetup,
+  pageSetupInfo,
+  renderHeaderFooter,
+  setHeaderFooter,
+  setPageBreak,
+  setPageSetup,
+  setPrintArea,
+  setPrintTitles,
+} from '../src/lib/sheet-page-setup';
+
+const wb16 = blankWorkbook('Slice16');
+const sheet16 = wb16.sheets[wb16.sheetOrder[0]];
+if (sheet16) sheet16.cellData = { '0': { '0': { v: 'x', t: 1 } } };
+let setup16 = setPageSetup(wb16, {
+  patch: {
+    orientation: 'landscape',
+    paperSize: 'a4',
+    fitToPage: true,
+    fitToWidth: 1,
+    fitToHeight: 0,
+  },
+}).workbook;
+setup16 = applyMarginPreset(setup16, { preset: 'narrow' }).workbook;
+setup16 = setPrintArea(setup16, { ranges: ['A1:B2', 'D1:E2'] }).workbook;
+setup16 = setPrintTitles(setup16, { rows: '1:1', columns: 'A:A' }).workbook;
+setup16 = setPageBreak(setup16, { axis: 'rows', index: 10 }).workbook;
+setup16 = setPageBreak(setup16, { axis: 'columns', index: 3 }).workbook;
+setup16 = setHeaderFooter(setup16, {
+  patch: { oddHeader: '&CPage &P of &N', oddFooter: '&L&A' },
+}).workbook;
+assert(pageSetupInfo(setup16).summary === 'A4 landscape, fit 1×∞', 'slice16 summary');
+assert(
+  renderHeaderFooter(setup16, { page: 2, pages: 5 }).header.center === 'Page 2 of 5',
+  'slice16 header codes render',
+);
+const setupBytes = await workbookToXlsx(setup16);
+const setupRoundTrip = await xlsxToWorkbook(setupBytes, 'Slice16');
+const rtSetup = pageSetupInfo(setupRoundTrip);
+assert(rtSetup.setup.orientation === 'landscape', 'slice16 orientation xlsx round-trip');
+assert(rtSetup.setup.paperSize === 'a4', 'slice16 paper xlsx round-trip');
+assert(rtSetup.setup.margins.left === 0.25, 'slice16 narrow margins xlsx round-trip');
+assert(rtSetup.printAreaRefs.join(',') === 'A1:B2,D1:E2', 'slice16 print area xlsx round-trip');
+assert(rtSetup.setup.printTitles.rows?.end === 0, 'slice16 print titles xlsx round-trip');
+assert(rtSetup.rowBreaks[0] === 10, 'slice16 row break xlsx round-trip');
+assert(rtSetup.setup.columnBreaks[0] === 3, 'slice16 column break xlsx round-trip');
+assert(
+  rtSetup.setup.headerFooter.oddHeader === '&CPage &P of &N',
+  'slice16 header xlsx round-trip',
+);
+assert(copyPageSetup(setup16, {}).copiedTo.length === 0, 'slice16 copy with one sheet');
+console.log('sheet slice16 smoke: all ok');
+
+// Slice 17: Page Layout > Themes.
+import { applyTheme, saveCustomTheme, setThemeColors, themeInfo } from '../src/lib/sheet-themes';
+import { buildThemeFile, parseThemeFile } from '../src/server/sheet-theme-file';
+
+const wb17 = blankWorkbook('Slice17');
+const sheet17 = wb17.sheets[wb17.sheetOrder[0]];
+if (sheet17) {
+  sheet17.tabColor = '#4472c4';
+  sheet17.cellData = {
+    '0': { '0': { v: 'head', t: 1, s: { ff: 'Calibri Light', bg: { rgb: '#4472c4' } } } },
+  };
+}
+let themed17 = applyTheme(wb17, { themeId: 'Facet' });
+assert(themed17.workbook.theme.name === 'Facet', 'slice17 gallery apply');
+assert(themed17.recoloured >= 2 && themed17.refonted >= 1, 'slice17 recolour/refont counts');
+themed17 = setThemeColors(themed17.workbook, { colors: { accent1: '#123abc' } });
+assert(themed17.workbook.theme.colors.accent1 === '#123abc', 'slice17 custom colour');
+const saved17 = saveCustomTheme(themed17.workbook, { name: 'Smoke Theme' }).workbook;
+assert(themeInfo(saved17).customThemes.length === 1, 'slice17 custom theme saved');
+const themeBytes = await workbookToXlsx(saved17);
+const themeRoundTrip = await xlsxToWorkbook(themeBytes, 'Slice17');
+assert(themeRoundTrip.theme.name === 'Smoke Theme', 'slice17 theme name xlsx round-trip');
+assert(themeRoundTrip.theme.colors.accent1 === '#123abc', 'slice17 theme colour xlsx round-trip');
+assert(
+  themeRoundTrip.theme.majorFont === saved17.theme.majorFont,
+  'slice17 theme font xlsx round-trip',
+);
+const thmx = await buildThemeFile(saved17);
+assert(thmx.fileName === 'Smoke Theme.thmx', 'slice17 thmx file name');
+const parsedThmx = await parseThemeFile(Buffer.from(thmx.dataBase64, 'base64'));
+assert(
+  parsedThmx.name === 'Smoke Theme' && parsedThmx.colors.accent1 === '#123abc',
+  'slice17 thmx round-trip',
+);
+console.log('sheet slice17 smoke: all ok');

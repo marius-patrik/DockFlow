@@ -5740,6 +5740,105 @@ Older entries: `docs/maintenance-log-archive.md`.
   on dev, D1-D8 decisions pending); TODO 88. No migration yet.
 
 - 2026-12-27 shell compact polish: sidebar auto-collapse threshold sidebarWidth+780 (was +640) so narrow windows get the icon rail instead of clipped labels/cramped welcome; sidebar menu rows 28px/13px with explicit 16px account-stack icons; welcome/profile/checklist denser, shortcut watermark hidden on short windows; status bar overflow-hidden and sheds clock/health/active-panel/git segments at narrow widths.
+- 2026-12-27 desktop tiling slice 7: named layout presets
+  (`layout-presets.ts` engine + meta, save/apply/rename/delete,
+  overview mini-map cards, `window.save-layout-preset` /
+  `apply-layout-preset-1..9` commands, EN/CS/SK); unit
+  window-manager 4 new tests (44/44). Client-only.
+- 2026-12-27 desktop tiling slice 8: display zones
+  (`display-zones.ts` engine + meta, single/halves/thirds/quadrants/
+  main+side virtual monitors, snap-to-display-1..4 +
+  move-to-next/previous-display mod+alt+shift+[/] preserving
+  relative geometry, overview picker, EN/CS/SK); unit
+  window-manager 4 new tests (48/48). Client-only.
+
+- 2026-12-27: Desktop tiling slice 9 focus policy + history (`focus-policy.ts`): `general.windowFocusMode` click|sloppy|strict + `general.windowAutoRaiseDelayMs`, hover wiring in layout.ts (drag never steals, strict clears, autoraise cancellable), focus history cap 50 with back/forward commands mod+alt+,/. , overview picker EN/CS/SK, settings.json + defaults + theme-managed keys; unit tests 4 new.
+
+- 2026-12-27: Desktop tiling slice 10 modal move/resize modes
+  (`window-mode.ts`): `window.move-mode` mod+alt+shift+m /
+  `window.resize-mode` mod+alt+shift+r, arrows/hjkl fine 16px /
+  Shift coarse 64px, Tab switches kind, Enter/Escape exits, junk
+  swallowed, badge indicator EN/CS/SK; move swaps tiled / translates
+  floating, mode follows its window; unit tests 3 new (55/55).
+  Client-only.
+
+- 2026-12-27: Desktop tiling slice 11 stacking order
+  (`stacking-order.ts`): persisted `stackingOrder` in windows meta
+  replaces the unbounded z-counter; raise/lower/front/back commands
+  (mod+alt+PageUp/PageDown, +Shift for ends) + context-menu actions,
+  always-on-top as a band above normal windows, overview stack
+  position EN/CS/SK; unit tests 5 new (60/60). Client-only.
+
+- 2026-12-27: Desktop tiling slice 12 layouts: `bsp` (balanced
+  binary-space partition, axis alternates by depth from the longer
+  side, split tree mirrors rects), `center-main` (centred main,
+  alternating left/right stacks, 2 windows degrade to main-stack),
+  `main-bottom` (main + bottom row) in `compute-tiling-rects.ts` +
+  `TILING_LAYOUTS`; cycle/overview/presets/rules pick them up via
+  the registry. Unit tests 3 new (63/63). Client-only.
+- 2026-12-28: Sheet slice 16 Page Layout > Page Setup & Scale to
+  Fit (docs/plans/sheet-page-setup.md): per-worksheet pageSetup model
+  (orientation, 14 paper sizes, margins presets/custom, fit/scale,
+  page order, first page number, multi-range print area, print
+  titles, column breaks, odd/even/first header-footer with server
+  code renderer, sheet print properties, view toggles), pure engine
+  src/lib/sheet-page-setup.ts, 10 sheet.* procedures auto-MCP, Page
+  setup sidebar section (Page/Margins/Header & Footer/Sheet groups)
+  EN/CS/SK, pageSetup preserved across Univer snapshots, xlsx
+  round-trip via ExcelJS pageSetup/headerFooter plus zip
+  post-processing for colBreaks (no ExcelJS writer) and multi-range
+  Print_Area (ExcelJS mangles it); print area read back from
+  workbook.xml defined names. Stacks on slice 15 (unmerged).
+  17 parity boxes flipped (161 checked / 693 open).
+- 2026-12-28: Sheet slice 17 Page Layout > Themes
+  (docs/plans/sheet-themes.md): workbook theme model (12 colour
+  slots, major/minor fonts, effects) + saved custom themes, pure
+  engine src/lib/sheet-themes.ts (24-theme gallery, Excel tint math,
+  slot/tint colour + major/minor font remap across cells/styles/
+  rules/table styles/tab colours), theme XML build/parse
+  src/lib/sheet-theme-xml.ts, 9 sheet.* procedures auto-MCP incl.
+  .thmx export/import (src/server/sheet-theme-file.ts), Themes
+  sidebar section EN/CS/SK, theme preserved across Univer snapshots,
+  xlsx round-trip via xl/theme/theme1.xml zip overwrite on export +
+  JSZip read on import. Stacks on slice 16 (unmerged).
+  6 parity boxes flipped (167 checked / 687 open).
+- 2026-12-27: Document parity §5 Design complete (20 boxes, 163 checked /
+  626 remain): `PageSetup.design` model + pure engine
+  `src/lib/document/design.ts` (8 themes, 10 colour sets, 6 font pairs,
+  effects/style/spacing sets, watermark + page background/border,
+  derived style overrides, .thmx OOXML XML round-trip, saved-theme
+  library, CSS variables, Typst clauses with print-background gating
+  and first-page border counter gate), Design bar with galleries/live
+  previews/custom colours+fonts/.thmx browse+export (jszip), editor
+  page background/watermark/border overlay + `--doc-*` variables,
+  set-as-default seeding new untitled documents, server
+  `document.design.*` auto-MCP, EN/CS/SK strings. Verified unit
+  14/14 + i18n parity, real Typst compile (gradient + diagonal
+  watermark + double first-page border). Partials: picture
+  watermark/background and texture/pattern export as fill colour
+  (image bytes stay in document state), art border exports dotted.
+
+- 2026-12-27: Code-quality split `src/server/video.ts` (1788 → 29-line
+  barrel) one function per file into `src/server/video/` (31 files:
+  probe/pipeline/segments/snapshots/storyboard/session/router/HTTP
+  handler; `run` renamed `runVideoCommand`). Public API and 157
+  procedure names/order identical to main (diffed live); new helper
+  unit tests 4/4; Biome error-level clean on touched files.
+
+- 2026-12-27: console fixes — `animateOnHover` is an AnimatedIcon
+  wrapper prop; PanelIcon must not spread it into the static
+  lucide-react pack (unknown DOM prop warning). Layout save 409
+  (stale `baseUpdatedAt`) recovers silently via
+  `saveWithConflictRetry` (re-read base, bounded retry) instead of
+  surfacing a sync conflict.
+- 2026-12-27: Setup readability fix (Patrik: unreadable): card
+  28rem -> 34rem, title 18px, labels 15px, hints 14px/1.5 in new
+  --setup-hint-foreground (80% foreground) instead of 12px muted;
+  bigger chips/padding, dialog type bumped to match.
+- 2026-12-27: Setup simplified (Patrik: ugly nested card, too much
+  text): checklist is a flat list (transparent --setup-* defaults),
+  dialog header/description and duplicate attention details removed,
+  single-line steps, hint only on the next step, short labels.
 - 2026-12-27: Music slice 38 dynamic mixes: pure engine
   (`music-dynamic-mixes.ts`) — daily/weekly day/week-seeded affinity,
   on-repeat, repeat-rewind, discover (unplayed + external candidates),

@@ -19,6 +19,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Landing is parallel: bun run land --batches 8 pre-merges stack tips into size-balanced batch branches at once (union-resolved), then lands each batch through one PR',
     surface: 'Repository → landing (scripts/land-all.ts)',
+      'Sheet gains workbook Themes: a 24-theme gallery with swatch previews that recolours and refonts the whole workbook, custom theme colours (all 12 slots), heading/body theme fonts, Office/Subtle/Moderate/Intense theme effects, saved custom themes, and saving or browsing .thmx theme files — round-tripping through xlsx',
+    surface: 'Sheet sidebar → Themes',
       'Image gains History, undo & snapshots verification: labelled state list with click-to-revert jump, undo/redo toggle versus step backward/forward, states cap, non-linear history branch, visibility-undoable toggle, snapshot kinds with restore, history and art-history brush sources, purge and edit log — with a server-rendered state-timeline preview',
     surface: 'Image',
       'Slide Show: Set Up Slide Show (speaker/individual/kiosk, loop, range or custom show, manual or timings advance, presenter view, captions), custom shows create/copy/remove/show, hide slide, rehearse timings with keep/discard, presenter view with next slide, notes and timer, pen/highlighter/laser/eraser with ink keep-or-discard, black/white screen, pause, type-a-number jump, wheel and swipe navigation',
@@ -65,6 +67,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Pull requests now merge only when up to date with their base branch, and branches update themselves: pushes to dev/main auto-update open PRs, with /update-branch and /rebase commands for on-demand fixes',
     surface: 'Repository',
+      'Document and Code are one app: the Document panel now switches between rich document and code buffer from the titlebar, code files still open as their own tabs, and saved Code tabs/pins migrate to Document automatically',
+    surface: 'Document app',
+    target: { kind: 'panel', panelId: 'document' },
   },
   {
     date: '2026-12-27',
@@ -105,6 +110,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title:
       'Window controls and tooltips polished: traffic-light discs get an inset border, press feedback and a focus ring, and tooltips gain a proper shadow, border and shortcut chip — every colour and dimension is adjustable in the theme editor',
+    surface: 'Shell',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Layout sync recovers silently when the stored layout changed elsewhere (another tab or device): the save re-reads the current revision and retries instead of reporting a conflict, and the static icon pack no longer leaks animation props into the page',
     surface: 'Shell',
   },
   {
@@ -269,6 +280,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Merge-conflict forecast for parallel agent work: every unmerged branch is rated clean/low/medium/high against main before integration, with pairwise branch collisions and a cleanest-first landing order',
     surface: 'Autonomy tooling (scripts/merge-forecast.ts)',
+      'Sheet gains Page Setup & Scale to Fit: orientation, paper size, margin presets and custom margins, fit-to-pages or scale %, print area and repeating print titles, manual row/column page breaks, headers and footers with page/date/file codes and different first or odd/even pages, print gridlines/headings, black-and-white and draft options, and copying the setup to every sheet — all round-tripping through xlsx',
+    surface: 'Sheet sidebar → Page setup',
   },
   {
     date: '2026-12-27',
@@ -519,6 +532,42 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'The todo list is now one table with a shared P0–P3 priority rating, Active yes/no, the branch carrying each item, and its plan/parity artefacts',
     surface: 'TODO',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Three new tiling layouts: BSP (balanced splits), Centre main (main window centred with side stacks) and Main + bottom stack — pick them in the window overview or cycle layouts as usual',
+    surface: 'Window manager',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Floating window stacking: raise/lower a window (mod+alt+PageUp/PageDown) or bring it to front / send it to back (add Shift) — stacking order now persists, and always-on-top windows stay in their own band above the rest',
+    surface: 'Window manager',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Move/resize window modes: mod+alt+shift+m / +r, then arrows or hjkl nudge the window (Shift for coarse steps, Tab switches move/resize, Enter exits) — tiled windows swap, floating windows move',
+    surface: 'Window manager',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Window focus modes: pick click-to-focus, focus-follows-mouse or strict focus in the window overview (hover-focused floating windows autoraise after a short delay), and walk back/forward through your focus history with mod+alt+, / .',
+    surface: 'Window manager',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Display zones: split the viewport into virtual monitors (halves, thirds, quadrants, main + side) from the window overview, snap windows to a zone, and move them between zones with mod+alt+shift+[ / ] keeping their relative position and size',
+    surface: 'Window manager',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Layout presets: save the current window arrangement from the window overview (or the command palette), then re-apply, rename or delete it any time — each preset card shows a mini-map of the saved layout',
+    surface: 'Window manager',
   },
   {
     date: '2026-12-27',
@@ -895,6 +944,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'New Remote tab: connect Dockflow to your Tailscale tailnet (managed client, login or auth key), share it over HTTPS to open on any tailnet device by link or QR, manage peers/exit node/Funnel, and manage SSH hosts in the same place — peers become SSH hosts in one click',
     surface: 'Remote',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Document Design tab: theme, colour, font, effects, style-set and spacing galleries with live previews, custom theme colours/fonts, save and browse .thmx themes, watermark gallery and custom text/picture watermarks, page colour (fill/gradient/texture/pattern/picture) and page borders, set-as-default for new documents and reset',
+    surface: 'Document → Design',
   },
   {
     date: '2026-12-27',
@@ -1720,8 +1775,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title: 'Language servers in the editor and for agents',
-    surface: 'Code panel',
-    target: { kind: 'panel', panelId: 'editor' },
+    surface: 'Document app (code mode)',
+    target: { kind: 'panel', panelId: 'document' },
   },
   {
     date: '2026-12-27',
