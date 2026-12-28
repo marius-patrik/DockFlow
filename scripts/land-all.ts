@@ -356,9 +356,32 @@ async function landOne(branch: string, baseRef: string, wts: Map<string, string>
         '--body',
         'Landed by scripts/land-all.ts (union merge, verified).',
       ]);
-      const merged = await gh(['pr', 'merge', branch, '--repo', repoSlug, '--merge']);
+      let merged = await gh(['pr', 'merge', branch, '--repo', repoSlug, '--merge']);
+      // Required "Up to date with base" check must report first; wait for it.
+      for (
+        let wait = 0;
+        merged.code !== 0 && /Required status check/.test(merged.out) && wait < 20;
+        wait++
+      ) {
+        console.log('  waiting for required up-to-date check…');
+        await Bun.sleep(30_000);
+        const view = await gh([
+          'pr',
+          'view',
+          branch,
+          '--repo',
+          repoSlug,
+          '--json',
+          'mergeStateStatus',
+        ]);
+        if (view.out.includes('BEHIND') && wait > 2) break; // dev moved: outer loop re-updates
+        merged = await gh(['pr', 'merge', branch, '--repo', repoSlug, '--merge']);
+      }
       if (merged.code === 0) return 'landed';
-      if (/not mergeable|conflict|out of date|behind/i.test(merged.out) && attempt < 3) {
+      if (
+        /not mergeable|conflict|out of date|behind|Required status check/i.test(merged.out) &&
+        attempt < 3
+      ) {
         console.log(`  pr merge said: ${merged.out.trim().slice(-300)}`);
         await git(['fetch', 'origin', base]);
         console.log(`  ${base} moved; re-updating branch (attempt ${attempt + 1})`);
