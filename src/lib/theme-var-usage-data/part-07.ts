@@ -341,12 +341,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 1,
     },
   ],
-  '--titlebar-foreground': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
   '--titlebar-inactive-background': [
     {
       area: 'index.css',
@@ -489,4 +483,13 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 1,
     },
   ],
+  '--transient-border-style': [
+    {
+      area: 'index.css',
+      count: 3,
+    },
+  ],
+  '--tree-guide-color': [
+      area: 'components',
+      count: 2,
 };

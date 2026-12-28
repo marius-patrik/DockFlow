@@ -1,6 +1,6 @@
 /** Theme variable catalogue, part 3 of 6 — merged by ../theme-registry.ts. */
 import type { ThemeVariable } from '@/lib/theme';
-import { color, length, num } from './helpers';
+import { color, length } from './helpers';
 
 export const THEME_VARIABLES_PART: ThemeVariable[] = [
   length(

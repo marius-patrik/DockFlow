@@ -96,7 +96,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--warning': [
     {
       area: 'index.css',
-      count: 11,
+      count: 10,
     },
     {
       area: 'components',

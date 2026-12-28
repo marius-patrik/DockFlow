@@ -170,7 +170,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     },
     {
       area: 'index.css',
-      count: 14,
+      count: 13,
     },
     {
       area: 'focus-ring.css',

@@ -817,13 +817,6 @@ svg.lucide.size-4,
   --panel-menu-active-indicator: var(--primary);
   --panel-menu-badge-background: var(--primary);
   --panel-menu-badge-foreground: var(--primary-foreground);
-  /* Window controls: ONE parameter set, macOS traffic lights and
-     Windows caption buttons are presets (bundles below keyed off
-     html[data-window-controls]; profiles pin the same vars as data).
-     Model: cluster -> button box (hit area) -> disc (painted shape) ->
-     glyph. Defaults are the custom/disc look and chain into the
-     palette, so every theme recolours them. All vars registered in
-     lib/theme.ts (group "Window controls"). */
   /* Desktop window manager (docs/plans/desktop-tiling.md): snap
      preview + overview, registered in lib/theme-registry.ts. */
   --window-snap-background: color-mix(in srgb, var(--ring) 18%, transparent);
@@ -5112,64 +5105,6 @@ html[data-highlight-style]
   animation-duration: var(--motion-skeleton-duration);
 }
 
-/* --- Window controls: presets + the one renderer -------------------------
-   appearance.windowControls stamps html[data-window-controls]. macos and
-   windows are variable bundles over the shared parameter set (the macos/
-   windows profiles also pin these values in their colour layers, so the
-   look is data a user can edit per profile); custom keeps the :root
-   defaults. Inline theme-var overrides beat these bundles. */
-html[data-window-controls="macos"] {
-  --window-control-cluster-align-self: center;
-  --window-control-button-width: var(--chrome-element-height);
-  --window-control-button-height: var(--chrome-element-height);
-  --window-control-button-radius: 999px;
-  --window-control-button-background: transparent;
-  --window-control-button-hover-background: transparent;
-  --window-control-close-hover-background: transparent;
-  --window-control-disc-size: 12px;
-  --window-control-disc-radius: 999px;
-  --window-control-disc-hover-filter: brightness(1.1);
-  --window-control-glyph-foreground: var(--foreground);
-  --window-control-glyph-size: calc(var(--window-control-disc-size) * 0.65);
-  --window-control-maximize-glyph-size: var(--window-control-glyph-size);
-  --window-control-glyph-opacity: 0;
-  --window-control-glyph-hover-opacity: 1;
-  --window-control-glyph-stroke-width: 2.5;
-  --window-control-disabled-opacity: 0.6;
-  --window-control-disabled-button-opacity: 1;
-  --window-control-order-close: 1;
-  --window-control-order-minimize: 2;
-  --window-control-order-maximize: 3;
-}
-html[data-window-controls="windows"] {
-  --window-control-cluster-align-self: stretch;
-  --window-control-button-width: 46px;
-  --window-control-button-height: 100%;
-  --window-control-button-radius: 0px;
-  --window-control-button-background: transparent;
-  --window-control-button-hover-background: var(--shell-accent);
-  --window-control-close-hover-background: var(--window-control-close);
-  --window-control-close-hover-foreground: oklch(1 0 0);
-  --window-control-button-margin-inline: 0px;
-  --window-control-disc-size: 16px;
-  --window-control-disc-radius: 0px;
-  --window-control-disc-hover-filter: none;
-  --window-control-close: var(--destructive);
-  --window-control-minimize: transparent;
-  --window-control-maximize: transparent;
-  --window-control-disabled: transparent;
-  --window-control-glyph-foreground: var(--titlebar-foreground);
-  --window-control-glyph-size: 16px;
-  --window-control-maximize-glyph-size: 14px;
-  --window-control-glyph-opacity: 1;
-  --window-control-glyph-hover-opacity: 1;
-  --window-control-glyph-stroke-width: 2;
-  --window-control-disabled-opacity: 1;
-  --window-control-disabled-button-opacity: 0.4;
-  --window-control-order-close: 3;
-  --window-control-order-minimize: 1;
-  --window-control-order-maximize: 2;
-}
 /* Windows disc is transparent: the close colour paints the button hover,
    not a disc. The close disc itself stays transparent in that preset. */
 html[data-window-controls="windows"] [data-window-control="close"] [data-window-control-disc] {
@@ -6368,12 +6303,6 @@ html[data-preview-tab-italic="off"] [data-preview-tab] .italic {
   --testing-icon-failed: var(--destructive);
   --chart-line: var(--border);
   --contrast-border: transparent;
-  --window-control-disc-active-filter: brightness(0.92);
-  --window-control-disc-shadow:
-    inset 0 0 0 1px oklch(0 0 0 / 14%), inset 0 1px 0 oklch(1 0 0 / 28%);
-  --window-control-active-scale: 0.92;
-  --window-control-focus-ring: var(--ring);
-  --window-control-cluster-padding-inline: var(--shell-spacing);
   --tooltip-background: var(--foreground);
   --tooltip-foreground: var(--background);
   --tooltip-border: color-mix(in srgb, var(--background) 16%, transparent);
@@ -6585,31 +6514,6 @@ html[data-terminal-tabs="off"] .dv-tab:has([data-ctx-panel-id="terminal"]) {
 [data-pinned-surface="activity-bar"] [data-activity-badge] {
   background-color: var(--activitybar-badge-background);
   color: var(--activitybar-badge-foreground);
-}
-html[data-window-controls="macos"] {
-  --window-control-disc-active-filter: brightness(0.92);
-  --window-control-disc-shadow:
-    inset 0 0 0 1px oklch(0 0 0 / 14%), inset 0 1px 0 oklch(1 0 0 / 28%);
-  --window-control-active-scale: 0.92;
-}
-html[data-window-controls="windows"] {
-  --window-control-cluster-padding-inline: 0px;
-  --window-control-disc-active-filter: brightness(0.94);
-  --window-control-disc-shadow: none;
-  --window-control-active-scale: 1;
-}
-.window-controls-cluster [data-window-control-disc] {
-  box-shadow: var(--window-control-disc-shadow);
-}
-.window-controls-cluster
-  [data-window-control]:active:not([aria-disabled="true"])
-  [data-window-control-disc] {
-  filter: var(--window-control-disc-active-filter);
-  transform: scale(var(--window-control-active-scale));
-}
-.window-controls-cluster [data-window-control]:focus-visible {
-  outline: 2px solid var(--window-control-focus-ring);
-  outline-offset: -2px;
 }
 [data-slot="tooltip-content"] {
   gap: var(--tooltip-gap);

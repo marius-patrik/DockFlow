@@ -268,7 +268,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--destructive': [
     {
       area: 'index.css',
-      count: 21,
+      count: 19,
     },
     {
       area: 'components',

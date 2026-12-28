@@ -130,7 +130,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--foreground': [
     {
       area: 'index.css',
-      count: 59,
+      count: 56,
     },
     {
       area: 'components',
