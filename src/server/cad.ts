@@ -171,10 +171,9 @@ import {
   resolveCadDesignAccess,
 } from './cad-collaboration';
 import { cadDocumentsRouter } from './cad-documents';
-import { createCadExportRouter } from './cad-export';
 import { cadDressUpRouter } from './cad-dress-up';
+import { createCadExportRouter } from './cad-export';
 import { cadHoleThreadRouter } from './cad-hole-thread';
-import { cadPatternRouter } from './cad-pattern';
 import { cadImportRouter } from './cad-import';
 import {
   accessibilityInput,
@@ -195,6 +194,7 @@ import {
   storyboardInput,
 } from './cad-input';
 import { cadKernelInstalled, callCadKernel } from './cad-kernel';
+import { cadPatternRouter } from './cad-pattern';
 import {
   cadRenderJobs,
   instanceCentres,
@@ -205,6 +205,7 @@ import {
   storyboardRenderOptions,
 } from './cad-render';
 import { cadSketchRouter } from './cad-sketch';
+import { cadSurfaceRouter } from './cad-surfaces';
 import { cadVersioningRouter, snapshotCadVersion } from './cad-versioning';
 import { cadViewportRouter } from './cad-viewport';
 import { protectedProcedure, requireDb, t } from './procedure';
@@ -2585,6 +2586,8 @@ export const cadRouter = t.router({
   dressUp: cadDressUpRouter,
   /** Patterns & mirror depth (§4): catalogue, resolution. */
   pattern: cadPatternRouter,
+  /** Surfaces (§5): creation + boundary editing catalogue/resolution. */
+  surface: cadSurfaceRouter,
   /** Export breadth (§1): STEP/IGES/meshes, selection, batch, BOM,
    * parameters, sketch/flat DXF, CAM/simulation/drawing reports. */
   export: createCadExportRouter({

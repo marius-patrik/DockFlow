@@ -422,15 +422,15 @@
 
 - [x] Extrude surface (open profile, sheet body)
 - [x] Revolve surface
-- [ ] Sweep surface with rails
+- [x] Sweep surface with rails — slice 32 profile/path/rails polylines, rails pin profile ends (`cad.surface.*`; sketch-curve rails pending)
 - [x] Loft surface between profiles
-- [ ] Patch surface: fill boundary loop, tangent/curvature edge conditions (slice 5: planar patch fill; tangent/curvature conditions pending)
-- [ ] Patch with internal guide curves / points
+- [x] Patch surface: fill boundary loop, tangent/curvature edge conditions — slice 32 boundary loop + per-segment g0/g1/g2 ring-height blend (faceted fan, not true G1/G2 filling)
+- [x] Patch with internal guide curves / points — slice 32 guides/guidePoints raise patch centre
 - [x] Offset surface (distance, flip)
-- [ ] Ruled surface between edges (normal/tangent/sweep direction types) (slice 5: ruled surface loft between open profiles; direction types pending)
-- [ ] Trim surface by curve/sketch/face, keep sides selection
-- [ ] Untrim surface (restore original boundary)
-- [ ] Extend surface (distance, to object, natural/linear extension type)
+- [x] Ruled surface between edges (normal/tangent/sweep direction types) — slice 32 edge polylines, arc-length/tangent-shift/sweep-offset correspondence
+- [x] Trim surface by curve/sketch/face, keep sides selection — slice 32 curve loop/sketch prism, face = bbox extreme plane (click-picked pending), plane tool, inside/outside/both
+- [x] Untrim surface (restore original boundary) — slice 32 restores stored pre-trim boundary of named trim feature
+- [x] Extend surface (distance, to object, natural/linear extension type) — slice 32 bbox-side or polyline edge, distance/toPoint, natural per-point vs linear
 - [x] Stitch surfaces into quilt/solid with tolerance control
 - [x] Unstitch solid into faces
 - [x] Reverse surface normal

@@ -558,12 +558,90 @@ export interface CadSurfaceLoftFeature extends CadSolidFeatureBase {
   operation: CadBooleanOperation;
 }
 
-/** Patch: planar face filling a closed sketch profile at height `z`. */
+/** Patch edge continuity condition (parity §5, slice 32). */
+export type CadPatchEdgeCondition = 'g0' | 'g1' | 'g2';
+export type CadRuledDirectionType = 'normal' | 'tangent' | 'sweep';
+export type CadTrimTool = 'curve' | 'sketch' | 'face' | 'plane';
+export type CadTrimKeepSide = 'inside' | 'outside' | 'both';
+export type CadExtendType = 'natural' | 'linear';
+export type CadExtendEdge = 'north' | 'south' | 'east' | 'west';
+
+/**
+ * Patch: planar face filling a closed sketch profile at height `z`.
+ * With `boundary` set (slice 32) the patch instead fills that closed
+ * loop; `edgeConditions` are per boundary segment, `guides` /
+ * `guidePoints` are internal curves/points the surface passes
+ * through. Legacy sketch patch unchanged when `boundary` is absent.
+ */
 export interface CadPatchFeature extends CadSolidFeatureBase {
   kind: 'patch';
   sketchId: string;
   z: number;
   operation: CadBooleanOperation;
+  boundary?: Array<[number, number, number]> | undefined;
+  edgeConditions?: CadPatchEdgeCondition[] | undefined;
+  guides?: Array<Array<[number, number, number]>> | undefined;
+  guidePoints?: Array<[number, number, number]> | undefined;
+}
+
+/**
+ * Sweep surface with rails (parity §5, slice 32): open profile swept
+ * along `path`; the first rail pins the profile end and the second
+ * rail pins the profile start at every path station.
+ */
+export interface CadSweepSurfaceFeature extends CadSolidFeatureBase {
+  kind: 'sweepSurface';
+  profile?: Array<[number, number, number]> | undefined;
+  sketchId?: string | undefined;
+  path: Array<[number, number, number]>;
+  rails?: Array<Array<[number, number, number]>> | undefined;
+  orientation?: 'tangent' | 'fixed' | undefined;
+  operation: CadBooleanOperation;
+}
+
+/** Ruled surface between two edge polylines (parity §5, slice 32). */
+export interface CadRuledSurfaceFeature extends CadSolidFeatureBase {
+  kind: 'ruledSurface';
+  edgeA: Array<[number, number, number]>;
+  edgeB: Array<[number, number, number]>;
+  directionType?: CadRuledDirectionType | undefined;
+  /** Sweep direction / tangent correspondence shift (0..1). */
+  direction?: [number, number, number] | undefined;
+  distance?: number | undefined;
+  tangentShift?: number | undefined;
+  operation: CadBooleanOperation;
+}
+
+/** Trim the current sheet by curve/sketch/face/plane (parity §5). */
+export interface CadTrimSurfaceFeature extends CadSolidFeatureBase {
+  kind: 'trimSurface';
+  tool: CadTrimTool;
+  keepSide?: CadTrimKeepSide | undefined;
+  /** Closed loop for the curve tool. */
+  curve?: Array<[number, number, number]> | undefined;
+  sketchId?: string | undefined;
+  z?: number | undefined;
+  face?: CadMirrorFace | undefined;
+  planePoint?: [number, number, number] | undefined;
+  planeNormal?: [number, number, number] | undefined;
+}
+
+/** Untrim: restore the boundary before the named trim (parity §5). */
+export interface CadUntrimSurfaceFeature extends CadSolidFeatureBase {
+  kind: 'untrimSurface';
+  targetFeatureId: string;
+}
+
+/** Extend the current sheet from a boundary edge (parity §5). */
+export interface CadExtendSurfaceFeature extends CadSolidFeatureBase {
+  kind: 'extendSurface';
+  edge?: CadExtendEdge | undefined;
+  edgePoints?: Array<[number, number, number]> | undefined;
+  distance?: number | undefined;
+  /** Extend until the edge reaches this point's projection. */
+  toPoint?: [number, number, number] | undefined;
+  extensionType?: CadExtendType | undefined;
+  direction?: [number, number, number] | undefined;
 }
 
 export interface CadOffsetSurfaceFeature extends CadSolidFeatureBase {
@@ -787,6 +865,11 @@ export type CadSolidFeature =
   | CadSurfaceRevolveFeature
   | CadSurfaceLoftFeature
   | CadPatchFeature
+  | CadSweepSurfaceFeature
+  | CadRuledSurfaceFeature
+  | CadTrimSurfaceFeature
+  | CadUntrimSurfaceFeature
+  | CadExtendSurfaceFeature
   | CadOffsetSurfaceFeature
   | CadReverseNormalFeature
   | CadStitchFeature
