@@ -5,7 +5,7 @@ import { layouts } from '../db/schema';
 import { acpRouter } from './acp';
 import { adminRouter } from './admin';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
-import { auth, configuredProviders } from './auth';
+import { configuredProviders, getAuth } from './auth';
 import { blenderRouter } from './blender';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { browserRouter } from './browser';
@@ -29,6 +29,7 @@ import { githubCodeProcedures } from './github-code';
 import { githubCodespacesProcedures } from './github-codespaces';
 import { githubCommitOpsProcedures } from './github-commit-ops';
 import { githubDiscoveryProcedures } from './github-discovery';
+import { githubDiscussionsProcedures } from './github-discussions';
 import { githubInsightsProcedures } from './github-insights';
 import { githubIssueRelationsProcedures } from './github-issue-relations';
 import { githubOrgSettingsProcedures } from './github-org-settings';
@@ -43,7 +44,6 @@ import { githubSocialProcedures } from './github-social';
 import { githubThreadDiscoveryProcedures } from './github-thread-discovery';
 import { githubThreadsProcedures } from './github-threads';
 import { githubWikiProcedures } from './github-wiki';
-import { githubDiscussionsProcedures } from './github-discussions';
 import { hostsRouter } from './hosts';
 import { illustratorRouter } from './illustrator';
 import { imageRouter } from './image';
@@ -151,7 +151,7 @@ export const appRouter = t.router({
   }),
   integrations: t.router({
     status: protectedProcedure.query(async ({ ctx }) => {
-      const accounts = await auth.api.listUserAccounts({ headers: ctx.headers });
+      const accounts = await getAuth().api.listUserAccounts({ headers: ctx.headers });
       return accounts.map((account) => ({
         providerId: account.providerId,
         accountId: account.accountId,

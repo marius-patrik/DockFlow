@@ -5,7 +5,7 @@ import { checkDatabase } from '../db';
 import type { HostInfo } from '../lib/host-types';
 import { acpEventsResponse } from './acp';
 import { activeRepoRoot } from './active-repo';
-import { auth } from './auth';
+import { getAuth } from './auth';
 import { type BrowserSocketData, browserWebSocketHandlers, handleBrowserRequest } from './browser';
 import { capRequestBody } from './cap-request-body';
 import { handleChatRequest } from './chat';
@@ -25,6 +25,9 @@ import { appRouter } from './trpc';
 import { handleVideoRequest } from './video';
 
 const port = Number(process.env.API_PORT ?? 3001);
+// Fail fast at startup when DATABASE_URL is unconfigured; auth itself is
+// lazy so importing the router (CI smokes, no .env) never throws.
+getAuth();
 const ROOT = process.cwd();
 const WATCH_IGNORED = new Set(['node_modules', '.git', '.postgres-data', 'dist', '.venv-litellm']);
 
@@ -129,11 +132,11 @@ const server = Bun.serve<SocketData>({
 
     if (url.pathname.startsWith('/api/auth')) {
       const capped = await capRequestBody(request, 2 * 1024 * 1024);
-      return capped instanceof Response ? capped : auth.handler(capped);
+      return capped instanceof Response ? capped : getAuth().handler(capped);
     }
 
     if (url.pathname === '/api/lsp/ws') {
-      const session = await auth.api.getSession({ headers: request.headers });
+      const session = await getAuth().api.getSession({ headers: request.headers });
       if (!session) return new Response('Sign in required', { status: 401 });
       if (!(await hasHostAccess(session.user.id))) {
         return new Response('Host access required', { status: 403 });
@@ -153,7 +156,7 @@ const server = Bun.serve<SocketData>({
     }
 
     if (url.pathname === '/api/terminal' || url.pathname === '/api/watch') {
-      const session = await auth.api.getSession({ headers: request.headers });
+      const session = await getAuth().api.getSession({ headers: request.headers });
       if (!session) {
         return new Response('Sign in required', { status: 401 });
       }
@@ -193,7 +196,7 @@ const server = Bun.serve<SocketData>({
 
     // Chat (LiteLLM gateway) — AI SDK UI message stream, session required.
     if (url.pathname === '/api/chat' && request.method === 'POST') {
-      const session = await auth.api.getSession({ headers: request.headers });
+      const session = await getAuth().api.getSession({ headers: request.headers });
       if (!session) {
         return Response.json({ error: 'unauthorized' }, { status: 401 });
       }
@@ -206,7 +209,7 @@ const server = Bun.serve<SocketData>({
     // ACP agent events (SSE), session required; 404 for unknown sessions
     // and sessions owned by another user.
     if (url.pathname === '/api/acp/events' && request.method === 'GET') {
-      const session = await auth.api.getSession({ headers: request.headers });
+      const session = await getAuth().api.getSession({ headers: request.headers });
       if (!session) {
         return Response.json({ error: 'unauthorized' }, { status: 401 });
       }
@@ -216,7 +219,7 @@ const server = Bun.serve<SocketData>({
     }
 
     if (url.pathname.startsWith('/api/browser/')) {
-      const session = await auth.api.getSession({ headers: request.headers });
+      const session = await getAuth().api.getSession({ headers: request.headers });
       // 64 MB upstream body, base64-encoded, plus JSON envelope.
       const capped = await capRequestBody(request, 96 * 1024 * 1024);
       if (capped instanceof Response) return capped;
@@ -279,7 +282,7 @@ const server = Bun.serve<SocketData>({
         req: capped,
         router: appRouter,
         createContext: async ({ req }) => ({
-          session: await auth.api.getSession({ headers: req.headers }),
+          session: await getAuth().api.getSession({ headers: req.headers }),
           headers: req.headers,
         }),
       });
