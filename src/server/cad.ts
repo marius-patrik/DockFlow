@@ -164,6 +164,7 @@ import type {
 import { parseBoard } from '../lib/kicad/board';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { assemblyRequest, hasAssembly } from './cad-assembly';
+import { cadBodiesRouter } from './cad-bodies';
 import {
   assertCadCanSave,
   cadCollaborationRouter,
@@ -2609,6 +2610,9 @@ export const cadRouter = t.router({
 
   /** Surface depth (§5): catalogue, resolution, continuity analysis. */
   surface: cadSurfaceRouter,
+  /** Bodies & components (§4): many bodies per component, conversion,
+   * ground/rigid groups, component origins. */
+  bodies: cadBodiesRouter,
   /** Form / T-spline sculpting (§6): catalogue, resolution, analysis,
    * primitives, edit, topology, validate. */
 
