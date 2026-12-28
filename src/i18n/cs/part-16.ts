@@ -357,6 +357,11 @@ export default {
   },
   keychain: {
     autofill: {
+      confirmAction: 'Vyplnit přihlášení',
+      confirmDescription: 'Vyplnit {{title}} ({{username}}) na {{host}}?',
+      confirmDescriptionMore:
+        'Vyplnit {{title}} ({{username}}) na {{host}}? Pro tento web odpovídá ještě {{count}} přihlášení.',
+      confirmTitle: 'Vyplnit přihlášení?',
       notNow: 'Teď ne',
       save: 'Uložit přihlášení',
       saveDescription: 'Uložit přihlášení pro {{username}} na {{host}} do trezoru?',
@@ -470,12 +475,65 @@ export default {
       use: 'Použít heslo',
       words: 'Slova',
     },
+    guidance: {
+      card: {
+        details:
+          'Číslo, platnost a CVC zadejte přesně podle karty, aby fungovalo automatické vyplňování.',
+        pin: 'PIN je volitelný — přidejte ho, jen pokud kartu používáte v bankomatech.',
+        purpose: 'Uložte platební kartu pro automatické vyplňování při platbě.',
+      },
+      identity: {
+        autofill: 'Jméno, e-mail, telefon a adresa vyplní formuláře při platbě a registraci.',
+        onlyNeeded:
+          'Přidejte jen to, na co se formuláře skutečně ptají; každé pole zůstává šifrované.',
+        purpose: 'Uložte osobní údaje pro automatické vyplňování formulářů.',
+      },
+      key: {
+        purpose: 'Uložte API token nebo SSH klíč i s poznámkou o jeho rozsahu.',
+        rotate: 'Poznamenejte, kde se klíč používá, aby jeho obměna byla jedno hledání.',
+        scope: 'Zaznamenejte službu a oprávnění, která tento klíč má.',
+      },
+      login: {
+        generate: 'Vygenerujte jedinečné heslo místo opakovaného použití.',
+        purpose: 'Uložte uživatelské jméno a heslo pro jeden web nebo aplikaci.',
+        totp: 'Pokud web nabízí dvoufázové kódy, přidejte tajemství jednorázového hesla.',
+        website:
+          'Přidejte web, aby automatické vyplňování nabídlo toto přihlášení na správné stránce.',
+      },
+      note: {
+        purpose: 'Uložte volná tajemství, která se nevejdou do jiného typu položky.',
+        recovery: 'Sem patří záložní kódy a odpovědi na bezpečnostní otázky.',
+        title: 'Dejte jí název, podle kterého ji později najdete.',
+      },
+      otp: {
+        backupCodes: 'Záložní kódy služby si uložte i do zabezpečené poznámky.',
+        purpose: 'Uložte samostatné tajemství jednorázového kódu.',
+        secret: 'Vložte otpauth:// URI nebo naskenujte QR kód ze služby.',
+        verify: 'Před dokončením registrace ověřte, že živý kód níže souhlasí.',
+      },
+      passkey: {
+        account: 'Pojmenujte účet, aby byl potvrzovací dialog rozpoznatelný.',
+        backup: 'Dokud není přístupový klíč ověřený, ponechte si heslo nebo záložní metodu.',
+        purpose: 'Uložte přístupový klíč pro jeden web.',
+        site: 'Doména spoléhající strany musí přesně odpovídat webu.',
+      },
+    },
+    health: {
+      allGood: 'Všechna hesla silná a jedinečná',
+      breached: '{{count}} prolomených',
+      reused: '{{count}} opakovaných',
+      score: 'Zdraví {{score}}',
+      weak: '{{count}} slabých',
+      withoutTotp: '{{count}} bez jednorázového kódu',
+    },
     hibp: {
       badge: 'Prolomeno',
       breached: '{{count}} hesel nalezeno v únicích',
       breachedCount: 'V únicích {{count}}×',
       check: 'Zkontrolovat únik',
       checkAll: 'Zkontrolovat hesla na úniky',
+      checking: 'Kontroluji úniky…',
+      warning: 'Toto heslo se objevuje v únicích {{count}}× — vygenerujte místo něj jedinečné.',
       clean: 'Žádná prolomená hesla',
       notBreached: 'Není v únicích',
     },
@@ -489,6 +547,12 @@ export default {
       failed: 'Import selhal',
       title: 'Import',
       wrongPassword: 'Špatné heslo exportu nebo poškozený soubor',
+      report: '{{fresh}} nových · {{duplicates}} duplicit · {{conflicts}} konfliktů',
+      reportHint:
+        'Duplicity přesně odpovídají položce v trezoru. Konflikty sdílejí účet, ale liší se — import všeho zachová obě kopie.',
+      importNewOnly: 'Importovat jen nové',
+      importEverything: 'Importovat vše',
+      doneSkipped: 'Importováno {{count}} položek, přeskočeno {{skipped}}',
     },
     importExport: {
       description:
@@ -534,6 +598,12 @@ export default {
       settings: 'Jednorázové heslo (TOTP/HOTP)',
       showQr: 'Zobrazit QR',
       stopCamera: 'Zastavit kameru',
+      testCode: 'Testovací kód z autentikátoru',
+      testCodeCheck: 'Ověřit kód',
+      testCodeHint: 'Zadejte kód z autentikátoru a ověřte registraci před uložením.',
+      testCodeMatch: 'Kód souhlasí — registrace funguje.',
+      testCodeMismatch:
+        'Tento kód nesouhlasí. Zkontrolujte secret, počet číslic a periodu a zkuste aktuální kód.',
     },
     passkey: {
       create: 'Vytvořit passkey',

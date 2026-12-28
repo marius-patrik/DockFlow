@@ -16,3 +16,4 @@ export { otpRemainingMs } from './keychain-otp/otp-remaining-ms';
 export { parseOtpAuthUri } from './keychain-otp/parse-otp-auth-uri';
 export { parseOtpInput } from './keychain-otp/parse-otp-input';
 export { startQrCameraScan } from './keychain-otp/start-qr-camera-scan';
+export { type OtpCodeVerdict, verifyOtpCode } from './keychain-otp/verify-otp-code';
