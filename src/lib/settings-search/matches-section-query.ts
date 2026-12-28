@@ -1,6 +1,7 @@
 import { normalizeSettingSearchText, queryTokens } from './query-tokens';
 import type { SearchableSettingSection } from './setting-search-types';
 import { SECTION_SYNONYMS } from './setting-synonyms';
+import { tokenMatchesHaystack } from './token-matches-haystack';
 
 /**
  * True when every query token appears in the section's identity
@@ -17,5 +18,5 @@ export function matchesSectionQuery(section: SearchableSettingSection, query: st
   const haystack = normalizeSettingSearchText(
     [section.id, section.title, SECTION_SYNONYMS[section.id] ?? ''].join(' '),
   );
-  return tokens.every((token) => haystack.includes(token));
+  return tokens.every((token) => tokenMatchesHaystack(token, haystack));
 }

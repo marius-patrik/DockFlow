@@ -22,4 +22,14 @@ onEndpointTeardown(() => {
   authClient.$store.notify('$sessionSignal');
 });
 
-export const { useSession, signIn, signUp, signOut, linkSocial, twoFactor, passkey } = authClient;
+export const {
+  useSession,
+  signIn,
+  signUp,
+  signOut,
+  linkSocial,
+  twoFactor,
+  passkey,
+  listSessions,
+  revokeSession,
+} = authClient;

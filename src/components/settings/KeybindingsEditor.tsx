@@ -6,6 +6,10 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { writeClipboardText } from '@/lib/clipboard/write-clipboard-text';
+import {
+  advanceChordCapture,
+  type ChordCaptureState,
+} from '@/lib/keybinding-conflict/advance-chord-capture';
 import { findDuplicateBindings } from '@/lib/keybinding-conflict/find-duplicate-bindings';
 import {
   type BindingConflictResolution,
@@ -35,7 +39,10 @@ import {
 export const KeybindingsEditor = memo(function KeybindingsEditor() {
   const version = useKeybindingsVersion();
   const [view, setView] = useState<'list' | 'json'>('list');
-  const [capturing, setCapturing] = useState<string | null>(null);
+  const [capturing, setCapturing] = useState<{
+    commandId: string;
+    state: ChordCaptureState;
+  } | null>(null);
   const [search, setSearch] = useState('');
   const [editingWhen, setEditingWhen] = useState<string | null>(null);
   const [whenDraft, setWhenDraft] = useState('');
@@ -77,27 +84,37 @@ export const KeybindingsEditor = memo(function KeybindingsEditor() {
     const onKeyDown = (event: KeyboardEvent) => {
       event.preventDefault();
       event.stopPropagation();
-      if (event.key === 'Escape') {
+      const result =
+        event.key === 'Escape' || event.key === 'Enter'
+          ? advanceChordCapture(capturing.state, { key: event.key })
+          : advanceChordCapture(capturing.state, { stroke: bindingFromEvent(event) ?? '' });
+      if (result.kind === 'cancel') {
         setCapturing(null);
         return;
       }
-      const binding = bindingFromEvent(event);
-      if (!binding) return;
-      const conflicts = conflictsFor(binding, capturing);
+      if (result.kind === 'pending') {
+        if (result.state !== capturing.state) {
+          setCapturing({ commandId: capturing.commandId, state: result.state });
+        }
+        return;
+      }
+      const binding = result.binding;
+      const commandId = capturing.commandId;
+      const conflicts = conflictsFor(binding, commandId);
       if (conflicts.length > 0) {
         setPendingConflict({
-          commandId: capturing,
+          commandId,
           commandLabel:
-            listCommands().find((command) => command.id === capturing)?.label ?? capturing,
+            listCommands().find((command) => command.id === commandId)?.label ?? commandId,
           binding,
-          previousBinding: bindingFor(capturing),
+          previousBinding: bindingFor(commandId),
           conflicts: conflicts.map((command) => ({ id: command.id, label: command.label })),
         });
         setCapturing(null);
         return;
       }
       updateSettingsValues({
-        'keybindings.overrides': { ...getBindingOverrides(), [capturing]: binding },
+        'keybindings.overrides': { ...getBindingOverrides(), [commandId]: binding },
       });
       setCapturing(null);
     };
@@ -194,7 +211,8 @@ export const KeybindingsEditor = memo(function KeybindingsEditor() {
         <div>
           <h3 className="text-sm font-medium">Keybindings</h3>
           <p className="text-sm text-muted-foreground">
-            Click a binding, then press the new key combination. Esc cancels. A when clause limits a
+            Click a binding, then press the new key combination — a second combination makes a
+            two-stroke chord, Enter commits a single stroke. Esc cancels. A when clause limits a
             binding to a context (e.g. <code>editorTextFocus</code>,{' '}
             <code>activePanelId == 'terminal'</code>); the same key can then mean different things
             in different contexts.
@@ -255,7 +273,10 @@ export const KeybindingsEditor = memo(function KeybindingsEditor() {
               size="sm"
               variant="outline"
               onClick={() => {
-                setCapturing(pendingConflict.commandId);
+                setCapturing({
+                  commandId: pendingConflict.commandId,
+                  state: { phase: 'awaiting-first' },
+                });
                 setPendingConflict(null);
               }}
             >
@@ -325,16 +346,21 @@ export const KeybindingsEditor = memo(function KeybindingsEditor() {
                         When…
                       </Button>
                       <Button
-                        variant={capturing === command.id ? 'default' : 'outline'}
+                        variant={capturing?.commandId === command.id ? 'default' : 'outline'}
                         size="sm"
                         className="min-w-24 font-mono"
                         onClick={() => {
                           setPendingConflict(null);
-                          setCapturing(command.id);
+                          setCapturing({
+                            commandId: command.id,
+                            state: { phase: 'awaiting-first' },
+                          });
                         }}
                       >
-                        {capturing === command.id
-                          ? 'Press keys…'
+                        {capturing?.commandId === command.id
+                          ? capturing.state.phase === 'awaiting-second'
+                            ? `${formatBinding(capturing.state.firstStroke)} then… (Enter = single)`
+                            : 'Press keys…'
                           : binding
                             ? formatBinding(binding)
                             : 'Unbound'}

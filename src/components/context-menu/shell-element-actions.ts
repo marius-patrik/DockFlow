@@ -3,7 +3,10 @@ import { Settings } from '@/components/AnimatedIcon';
 import { removeShellElementInstance } from '@/components/ShellLayout';
 import { toast } from '@/components/ui/toast';
 import type { ContextTarget } from '@/lib/context-target';
+import { openPanel } from '@/lib/layout';
+import { requestSettingsField } from '@/lib/palette/settings-field-request';
 import { updateSettingsValues } from '@/lib/settings';
+import { humaniseSettingKey } from '@/lib/settings-search/humanise-setting-key';
 import { findShellElementInstance, SHELL_ELEMENT_MAP } from '@/lib/shell-layout';
 import { isStatusItemVisible, toggleHiddenStatusItem } from '@/lib/status-items';
 import { getToolbarContributions, type ToolbarAction } from '@/lib/toolbar';
@@ -72,9 +75,29 @@ export function buildShellElementActions(
           },
         ]
       : [];
+  // Deep link from the surface a setting affects (UX §15): each key the
+  // element owns opens Preferences jumped to that exact field.
+  const editInPreferencesActions: ToolbarAction[] = shellElementDef?.settingsKeys?.length
+    ? [
+        {
+          id: 'shell.edit-in-preferences',
+          label: 'Edit in Preferences',
+          icon: Settings,
+          submenu: shellElementDef.settingsKeys.map((fieldKey) => ({
+            id: `shell.edit-in-preferences.${fieldKey}`,
+            label: humaniseSettingKey(fieldKey),
+            onSelect: () => {
+              openPanel('settings');
+              requestSettingsField({ fieldKey });
+            },
+          })),
+        },
+      ]
+    : [];
   return shellElementInfo
     ? [
         ...statusItemToggleActions,
+        ...editInPreferencesActions,
         {
           id: 'shell.configure-element',
           label: `Configure ${shellElementDef?.label ?? shellElementInfo.elementId}…`,

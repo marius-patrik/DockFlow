@@ -185,9 +185,15 @@ describe('context-menu action builders', () => {
       ...target,
       shellElement: { elementId: 'omnibar', region: 'titlebar' },
     };
-    expect(buildShellElementActions(shellTarget, [], () => {}).map((a) => a.id)).toEqual([
+    const shellActions = buildShellElementActions(shellTarget, [], () => {});
+    expect(shellActions.map((a) => a.id)).toEqual([
+      'shell.edit-in-preferences',
       'shell.configure-element',
       'shell.remove-element',
     ]);
+    // The omnibar's owned keys deep-link into Preferences (UX §15).
+    expect(shellActions[0]?.submenu?.map((a) => a.id)).toContain(
+      'shell.edit-in-preferences.general.omnibarLocation',
+    );
   });
 });

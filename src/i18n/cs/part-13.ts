@@ -73,6 +73,19 @@ export default {
   search: 'Hledat soubory a příkazy…',
   signInRequired: 'Pro použití tohoto panelu se přihlaste.',
   keyboardShortcuts: 'Klávesové zkratky',
+  printShortcuts: 'Tisk',
+  sessions: {
+    title: 'Zařízení a relace',
+    description:
+      'Všude, kde je tento účet přihlášen. Zrušení relace zařízení odhlásí; jeho místní práce zůstane zachována.',
+    loading: 'Načítání relací…',
+    empty: 'Žádné aktivní relace.',
+    current: 'Toto zařízení',
+    since: 'Přihlášeno {{date}}',
+    revoke: 'Zrušit',
+    revoking: 'Rušení…',
+    revoked: '{{device}} odhlášeno.',
+  },
   help: {
     whatsNewOpen: 'Otevřít',
     filterPlaceholder: 'Filtrovat podle slova, povrchu nebo data',
@@ -87,6 +100,7 @@ export default {
     tutorialStepDone: 'Označit krok jako hotový',
     whatsNewPromptTitle: 'Novinky: {{count}} změn od vaší poslední návštěvy',
     whatsNewPromptAction: 'Zobrazit novinky',
+    whatsNewNew: 'Nové',
     aboutVersionUpdated: 'Verze {{version}} · Aktualizováno {{date}}',
     title: 'Nápověda',
     subtitle: 'Prohlídka, nastavení, novinky a hlášení problému.',

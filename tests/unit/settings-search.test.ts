@@ -169,4 +169,26 @@ describe('settings search tokenisation and section identity', () => {
     expect(keysFor('status bar')).toContain('appearance.statusbarVisible');
     expect(keysFor('sidebar')).toContain('appearance.sidebarVisible');
   });
+
+  test('one typo still finds the setting, exact matches rank above', () => {
+    // Insertion, substitution and adjacent transposition, 5+ letters.
+    expect(keysFor('themme')).toContain('appearance.theme');
+    expect(keysFor('appearence')).toContain('appearance.theme');
+    expect(keysFor('notifcations')).toContain('general.notifySuccess');
+    expect(keysFor('keychian')).toContain('browser.keychainAutofill');
+    // Multi-token: the typo token narrows with the exact one.
+    expect(keysFor('themme dark')).toContain('appearance.theme');
+    // Section identity tolerates the same typo.
+    const appearance = sections.find((section) => section.id === 'appearance');
+    expect(appearance && matchesSectionQuery(appearance, 'appearence')).toBe(true);
+    // Ranking: an exact label match outranks a typo-only match.
+    const theme = all.find(({ field }) => field.key === 'appearance.theme');
+    expect(theme).toBeDefined();
+    if (theme) {
+      const exact = scoreSettingMatch(theme.field, theme.section, 'theme');
+      const typo = scoreSettingMatch(theme.field, theme.section, 'themme');
+      expect(typo).toBeGreaterThan(0);
+      expect(exact).toBeGreaterThan(typo);
+    }
+  });
 });
