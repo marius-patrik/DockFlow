@@ -3,6 +3,8 @@
 Root rules: [`../../.agents/AGENTS.md`](../../.agents/AGENTS.md) (binding).
 This file adds only lib-local gotchas; keep it short.
 
+Form follows function.
+
 - Pure engines live here (one function per file, kebab-case filename
   = function name; no `utils/helpers/misc/common`). New pure lib
   gets a unit test in `tests/unit/` in the same change, property
