@@ -11,6 +11,7 @@ import { diagramSnapGuides } from '../../src/lib/panel-ux/diagram-snap-guides';
 import { filterSchemaEntries } from '../../src/lib/panel-ux/filter-schema-entries';
 import { dictationLocale } from '../../src/lib/panel-ux/dictation-locale';
 import { filterTabsByQuery } from '../../src/lib/panel-ux/filter-tabs-by-query';
+import { groupConversations } from '../../src/lib/panel-ux/group-conversations';
 import { nextDiagramSelection } from '../../src/lib/panel-ux/next-diagram-selection';
 import { permissionOptionScope } from '../../src/lib/panel-ux/permission-option-scope';
 import { suggestedPrompts } from '../../src/lib/panel-ux/suggested-prompts';
@@ -198,5 +199,28 @@ describe('panel UX helpers (§20)', () => {
     expect(classifySqlRisk('insert into t values (1)').level).toBe('write');
     expect(classifySqlRisk('select update, delete from t').level).toBe('read');
     expect(classifySqlRisk("select 'drop table users' -- delete").level).toBe('read');
+  });
+
+  test('archived conversations collect under Archived, active groups stay clean', () => {
+    const grouped = groupConversations([
+      { id: 1, kind: 'chat', archivedAt: null },
+      { id: 2, kind: 'acp', archivedAt: '2026-12-28T21:00:00.000Z' },
+      { id: 3, kind: 'acp' },
+      { id: 4, kind: 'chat', archivedAt: '2026-12-28T20:00:00.000Z' },
+      { id: 5, kind: 'assistant', archivedAt: null },
+    ]);
+    expect(grouped.chats.map((entry) => entry.id)).toEqual([1]);
+    expect(grouped.agents.map((entry) => entry.id)).toEqual([3]);
+    expect(grouped.archived.map((entry) => entry.id)).toEqual([2, 4]);
+  });
+
+  test('unarchiving returns a conversation to its active group', () => {
+    const archived = groupConversations([
+      { id: 7, kind: 'chat', archivedAt: '2026-12-28T21:00:00.000Z' },
+    ]);
+    expect(archived.archived).toHaveLength(1);
+    const restored = groupConversations([{ id: 7, kind: 'chat', archivedAt: null }]);
+    expect(restored.chats.map((entry) => entry.id)).toEqual([7]);
+    expect(restored.archived).toEqual([]);
   });
 });

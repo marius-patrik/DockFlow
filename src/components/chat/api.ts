@@ -30,6 +30,8 @@ export interface Conversation {
   lastSeq: number;
   lastReadSeq: number;
   unreadCount: number;
+  /** Archive timestamp; null/absent = active (mirror rows predate it). */
+  archivedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }

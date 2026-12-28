@@ -547,6 +547,12 @@ export default {
     exportConversation: 'Export conversation as Markdown',
     exportedConversation: 'Exported “{{title}}” as Markdown',
     exportConversationFailed: 'Could not export conversation',
+    archiveConversation: 'Archive conversation',
+    unarchiveConversation: 'Unarchive conversation',
+    archivedConversations: 'Archived',
+    conversationArchived: 'Conversation archived',
+    conversationUnarchived: 'Conversation restored from archive',
+    archiveFailed: 'Archive failed',
     suggestedTitle: 'Suggested prompts',
     suggested: {
       explainContext: 'Explain the attached context',

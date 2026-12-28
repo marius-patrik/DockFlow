@@ -39,6 +39,7 @@ export interface ConversationSidebarProps {
   assistantPending: boolean;
   chatConversations: Conversation[];
   agentConversations: Conversation[];
+  archivedConversations: Conversation[];
   selectedId: number | null;
   search: string;
   onSearchChange: (search: string) => void;
@@ -66,6 +67,7 @@ export function ConversationSidebar(props: ConversationSidebarProps) {
     assistantPending,
     chatConversations,
     agentConversations,
+    archivedConversations,
     selectedId,
     search,
     hasQuery,
@@ -244,7 +246,10 @@ export function ConversationSidebar(props: ConversationSidebarProps) {
             <>
               {group(t('chats'), chatConversations)}
               {group(t('agents'), agentConversations)}
-              {chatConversations.length === 0 && agentConversations.length === 0 ? (
+              {group(t('panelUx.archivedConversations'), archivedConversations)}
+              {chatConversations.length === 0 &&
+              agentConversations.length === 0 &&
+              archivedConversations.length === 0 ? (
                 <p className="px-2.5 pt-2 text-xs text-(--shell-foreground)/50">
                   {hasQuery ? t('noMatches', { defaultValue: 'No matches' }) : t('noConversations')}
                 </p>

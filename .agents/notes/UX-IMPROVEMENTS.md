@@ -1387,12 +1387,15 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   (Code blocks: Copy + Open in editor — writes a uniquified scratch
   snippet under `.dockflow/snippets/` with the fence language's
   extension, reuses an identical snippet, never overwrites; EN/CS/SK;
-  unit tests 3/3. Remaining: run, conversation search/archive/export.)
+  unit tests 3/3. Remaining: run.)
   (Message copy + quote-in-reply shipped: hover action and context menu
   on user/assistant messages in chat/assistant/ACP, quote appends a
   blockquote to the live draft without destroying it —
   `src/lib/panel-ux/quote-message.ts`, unit tests 4/4. Search/rename/
-  archive/export, branch, and code-block run/open remain.)
+  export shipped; archive shipped 2026-12-28: `archived_at` +
+  `chat.conversations.setArchived`, Archived sidebar group,
+  toolbar/context Archive/Unarchive, EN/CS/SK, grouping unit tests.
+  Branch and code-block run remain.)
 - [ ] **P1** Agent permission requests: exact action, scope, remember
   choice, audit trail. (TODO row 63: ACP requests show the exact tool
   title + raw input, every option carries its scope — this once vs

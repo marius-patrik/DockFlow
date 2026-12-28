@@ -720,6 +720,12 @@ export default {
     exportConversation: 'Exportovať konverzáciu ako Markdown',
     exportedConversation: 'Konverzácia „{{title}}“ exportovaná ako Markdown',
     exportConversationFailed: 'Konverzáciu sa nepodarilo exportovať',
+    archiveConversation: 'Archivovať konverzáciu',
+    unarchiveConversation: 'Obnoviť z archívu',
+    archivedConversations: 'Archivované',
+    conversationArchived: 'Konverzácia archivovaná',
+    conversationUnarchived: 'Konverzácia obnovená z archívu',
+    archiveFailed: 'Archivácia sa nepodarila',
     suggestedTitle: 'Navrhované dotazy',
     suggested: {
       explainContext: 'Vysvetli priložený kontext',
