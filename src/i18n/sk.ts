@@ -2949,6 +2949,67 @@ export default {
         var: "Rozptyl",
       },
     },
+    charts: {
+      title: "Grafy",
+      range: "Oblasť údajov (napr. A1:C5)",
+      type: "Typ grafu",
+      chartTitle: "Názov grafu (voliteľný)",
+      seriesInRows: "Rady v riadkoch",
+      create: "Vložiť graf",
+      recommended: "Odporúčané",
+      select: "Graf",
+      labelsValue: "Popisky hodnôt",
+      labelsCategory: "Popisky kategórií",
+      labelsSeries: "Popisky radov",
+      labelsPercent: "Popisky percent",
+      labelsLeaderLines: "Vodiace čiary",
+      gridlines: "Mriežka",
+      showHidden: "Zobraziť skryté údaje",
+      monochromatic: "Jednofarebné",
+      gapWidth: "Šírka medzery",
+      overlap: "Prekrytie",
+      width: "Šírka",
+      height: "Výška",
+      switchRowColumn: "Prepnúť riadok/stĺpec",
+      seriesValues: "Hodnoty radu (napr. B2:B5)",
+      addSeries: "Pridať rad",
+      removeSeries: "Odobrať {{ref}}",
+      delete: "Zmazať graf",
+      empty: "Zatiaľ žiadne grafy — vložte graf z oblasti.",
+      done: "Hotovo",
+      legend: {
+        none: "Bez legendy",
+        right: "Legenda vpravo",
+        bottom: "Legenda dole",
+        top: "Legenda hore",
+        left: "Legenda vľavo",
+      },
+      emptyMode: {
+        gap: "Prázdne: medzera",
+        zero: "Prázdne: nula",
+        span: "Prázdne: spojiť",
+      },
+      types: {
+        column: "Zoskupený stĺpcový",
+        columnStacked: "Skladaný stĺpcový",
+        columnPercentStacked: "100% skladaný stĺpcový",
+        bar: "Zoskupený pruhový",
+        barStacked: "Skladaný pruhový",
+        barPercentStacked: "100% skladaný pruhový",
+        line: "Spojnicový",
+        lineMarkers: "Spojnicový so značkami",
+        lineStacked: "Skladaný spojnicový",
+        linePercentStacked: "100% skladaný spojnicový",
+        area: "Plošný",
+        areaStacked: "Skladaný plošný",
+        areaPercentStacked: "100% skladaný plošný",
+        pie: "Výsečový",
+        doughnut: "Prstencový",
+        scatter: "Bodový",
+        scatterLines: "Bodový s rovnými čiarami",
+        scatterSmooth: "Bodový s hladkými čiarami",
+      },
+    },
     outline: {
       title: "Osnova a medzisúčty",
       range: "Oblasť (napr. A2:A6)",
@@ -7421,7 +7482,7 @@ export default {
       errorsDash: "Chyby: --",
       errorsNa: "Chyby: #N/A",
       copyToAllSheets: "Kopírovať vzhľad na všetky hárky",
-    themes: {
+    themes: 
       title: 'Motívy',
       gallery: 'Galéria motívov',
       colors: 'Farby motívu',
@@ -7465,7 +7526,7 @@ export default {
     appModeRich: 'Dokument',
     appModeCode: 'Kód',
     design: 'Dizajn',
-    designTab: {
+    designTab: 
       themes: 'Témy',
       colours: 'Farby',
       fonts: 'Písma',
@@ -7487,7 +7548,7 @@ export default {
     designThemeSaved: 'Téma uložená.',
     designThemeLoaded: 'Téma načítaná.',
     designThemeInvalid: 'Tento súbor nie je čitateľná téma .thmx.',
-    designColour: {
+    designColour: 
       background: 'Pozadie',
       accent1: 'Zvýraznenie 1',
       accent2: 'Zvýraznenie 2',
@@ -7497,7 +7558,7 @@ export default {
       accent6: 'Zvýraznenie 6',
       hyperlink: 'Hypertextový odkaz',
       followedHyperlink: 'Navštívený odkaz',
-    designFont: { heading: 'Písmo nadpisov', body: 'Písmo textu' },
+    designFont: heading: 'Písmo nadpisov', body: 'Písmo textu' ,
     designDefaultSize: 'Predvolená veľkosť pt',
     designWatermarkRemove: 'Odstrániť vodoznak',
     designWatermarkText: 'Text',
@@ -7511,7 +7572,7 @@ export default {
     designWatermarkScale: 'Mierka %',
     designWashout: 'Zosvetlenie',
     designPageColour: 'Farba strany',
-    designBackgroundKind: {
+    designBackgroundKind: 
       fill: 'Výplň',
       texture: 'Textura',
       pattern: 'Vzorka',
@@ -7523,7 +7584,7 @@ export default {
     designColourA: 'Farba',
     designColourB: 'Druhá farba',
     designBorderStyle: 'Štýl',
-    designBorderKind: {
+    designBorderKind: 
       art: 'Ozdobná',
     designBorderArt: 'Ozdoba',
     designBorderWidth: 'Šírka pt',
@@ -7541,7 +7602,7 @@ export default {
     radioGenerate: 'Generovať',
     radioPlay: 'Prehrať rádio',
     radioSeedEmpty: 'Žiadne skladby v knižnici zatiaľ nezodpovedajú.',
-    queueContext: {
+    queueContext: 
       album: 'Album',
       playlist: 'Playlist',
       artist: 'Interpret',
@@ -7642,7 +7703,7 @@ export default {
     lyricsTrackFile: 'Názov súboru skladby',
     lyricsSaveReady: 'Plán uloženia pripravený',
     lyricsSaveProblems: 'Problémy plánu uloženia',
-    audioCodecs: {
+    audioCodecs: 
       title: "Audio kodeky a stopy",
       intro: "Každá rodina audio kodekov, či ju klient dekóduje priamo, alebo server transparentne transkóduje, pravidlá downmixu a výberu stopy a poctivý stav Atmos/DTS:X a passthrough.",
       codecPlaceholder: "dts",
@@ -7653,7 +7714,7 @@ export default {
       disabled: "Zvuk vypnutý (len video)",
       verdict: "{{label}} → {{action}} · {{layout}} · {{bitDepth}} bitov",
       selection: "Výber stopy: {{reason}}",
-  slide: {
+  slide: 
     title: 'Slide',
     search: 'Hľadať prezentácie…',
     saved: 'Prezentácia uložená',
@@ -7718,7 +7779,7 @@ export default {
     stashPop: 'Obnoviť stash (najnovší)',
     mergeBranch: 'Zlúčiť vetvu…',
     mergeIntoCurrent: 'Zlúčiť do {{branch}}',
-  workbenchCommands: {
+  workbenchCommands: 
     runTask: 'Spustiť úlohu: {{label}}',
     symbol: 'Symbol: {{name}}',
     noTasks: 'Nenašli sa žiadne úlohy pracovného priestoru',
@@ -7731,7 +7792,7 @@ export default {
     updateCheckFailed: 'Aktualizácie sa nepodarilo skontrolovať',
     snippetsFailed: 'Používateľské úryvky sa nepodarilo otvoriť',
       'Celé rozhranie možno priblížiť od 80 % do 150 %, nezávisle od priblíženia prehliadača.',
-  video: { title: 'Video' },
+  video: title: 'Video' ,
     illustrations: 'Ilustrácie a odkazy',
     shapesGallery: 'Tvary',
     iconsLibrary: 'Ikony',
@@ -7963,7 +8024,7 @@ export default {
     recordNoDevice: 'Kamera/mikrofón nie je k dispozícii alebo bolo zamietnuté povolenie',
     recordNoSpeech:
       'Rozpoznávanie reči nie je v tomto prehliadači k dispozícii — prepis napíšte alebo vložte',
-  sheet: { title: 'Sheet', saved: 'Zošit uložený' },
+  sheet: title: 'Sheet', saved: 'Zošit uložený' ,
     title: "Nastavenia návrhových pravidiel",
     teardrops: "Slzy (teardrops)",
     teardropsEnabled: "Slzy zapnuté",
@@ -7991,7 +8052,7 @@ export default {
     filling: "Vyplnenie (filling)",
     viaFillingClass: "Vyplnené prekovenia pre {{name}}",
     viaCounts: "Prekovenia: {{tented}} zakrytých, {{covered}} prekrytých, {{plugged}} upchatých, {{filled}} vyplnených",
-  vectorPrint: {
+  vectorPrint: 
     title: 'Tlač a predtlačová príprava',
     summary: 'Súhrn',
     presets: 'Predvoľby tlače',
@@ -8059,9 +8120,7 @@ export default {
         inside: "Vnútorné",
         none: "Bez orámovania",
     layoutSectionBreaksNote:
-      'Zlomy oddielov prídu s viacerými oddielmi; zlomy strany/stĺpca platia teraz.',
-};;
-  remoteServers: {
+      'Zlomy oddielov prídu s viacerými oddielmi; zlomy strany/stĺpca platia teraz.',;;
     title: "Vzdialené servery",
     hint: "Servery, ku ktorým sa prihlásite systémovým prihlásením daného počítača alebo SSH kľúčom. Výber sa uloží a otestuje sa dostupnosť; samotné prihlásenie príde s napojením endpointov.",
     switch: "Prepnúť server",
@@ -8078,9 +8137,9 @@ export default {
     name: "Názov",
     origin: "Origin servera",
     authLabel: "Prihlásenie",
-    auth: { "ssh-key": "SSH kľúč", "system-login": "Systémové prihlásenie" },
+    auth: "ssh-key": "SSH kľúč", "system-login": "Systémové prihlásenie" ,
     transportLabel: "Transport",
-    transport: { "direct": "Priamy", "tailscale": "Tailscale", "ssh-forward": "SSH forward" },
+    transport: "direct": "Priamy", "tailscale": "Tailscale", "ssh-forward": "SSH forward" ,
     sshHostname: "SSH hostname (voliteľné)",
     sshUsername: "Systémový používateľ (voliteľné)",
     sshPort: "SSH port",

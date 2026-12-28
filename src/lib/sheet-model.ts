@@ -283,6 +283,148 @@ export const sheetPageSetupSchema = z.object({
 export type SheetPageSetup = z.infer<typeof sheetPageSetupSchema>;
 export const blankPageSetup = (): SheetPageSetup => sheetPageSetupSchema.parse({});
 
+/** Chart types (slice 18, docs/plans/sheet-charts.md). */
+export const sheetChartTypeSchema = z.enum([
+  'column',
+  'columnStacked',
+  'columnPercentStacked',
+  'bar',
+  'barStacked',
+  'barPercentStacked',
+  'line',
+  'lineMarkers',
+  'lineStacked',
+  'linePercentStacked',
+  'area',
+  'areaStacked',
+  'areaPercentStacked',
+  'pie',
+  'doughnut',
+  'scatter',
+  'scatterLines',
+  'scatterSmooth',
+]);
+export type SheetChartType = z.infer<typeof sheetChartTypeSchema>;
+
+export const sheetChartSeriesSchema = z.object({
+  /** Literal series name; nameRef (A1 cell) wins when set. */
+  name: z.string().max(255).optional(),
+  nameRef: z.string().max(64).optional(),
+  /** A1 range of values on the chart's sheet. */
+  valuesRef: z.string().min(1).max(64),
+  /** A1 range of category labels (defaults to the chart's). */
+  categoriesRef: z.string().max(64).optional(),
+  color: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .optional(),
+  hidden: z.boolean().default(false),
+});
+export type SheetChartSeries = z.infer<typeof sheetChartSeriesSchema>;
+
+/** Embedded chart object (slice 18). Computation is server-side. */
+export const sheetChartSchema = z.object({
+  id: z.string().min(1).max(128),
+  name: z.string().min(1).max(255),
+  type: sheetChartTypeSchema.default('column'),
+  title: z.string().max(512).optional(),
+  /** A1 cell the title is linked to (Excel linked chart title). */
+  titleRef: z.string().max(64).optional(),
+  categoryAxisTitle: z.string().max(512).optional(),
+  valueAxisTitle: z.string().max(512).optional(),
+  /** Source range the chart was created from (switch row/column). */
+  dataRange: sheetRangeSchema.optional(),
+  seriesIn: z.enum(['columns', 'rows']).default('columns'),
+  categoriesRef: z.string().max(64).optional(),
+  series: z.array(sheetChartSeriesSchema).min(1).max(255),
+  legend: z.enum(['none', 'right', 'bottom', 'top', 'left']).default('bottom'),
+  dataLabels: z
+    .object({
+      showValue: z.boolean().default(false),
+      showCategory: z.boolean().default(false),
+      showSeries: z.boolean().default(false),
+      showPercent: z.boolean().default(false),
+      showLeaderLines: z.boolean().default(false),
+      position: z
+        .enum(['outsideEnd', 'insideEnd', 'insideBase', 'center', 'bestFit'])
+        .default('outsideEnd'),
+    })
+    .default({
+      showValue: false,
+      showCategory: false,
+      showSeries: false,
+      showPercent: false,
+      showLeaderLines: false,
+      position: 'outsideEnd',
+    }),
+  /** Excel gap width: 0-500 (% of bar width). */
+  gapWidth: z.number().int().min(0).max(500).default(150),
+  /** Excel series overlap: -100..100. */
+  overlap: z.number().int().min(-100).max(100).default(-27),
+  doughnutHoleSize: z.number().int().min(0).max(90).default(50),
+  firstSliceAngle: z.number().int().min(0).max(360).default(0),
+  palette: z.enum(['colorful', 'monochromatic']).default('colorful'),
+  majorGridlines: z.boolean().default(true),
+  showHiddenData: z.boolean().default(false),
+  emptyCells: z.enum(['gap', 'zero', 'span']).default('gap'),
+  valueAxis: z
+    .object({
+      min: z.number().optional(),
+      max: z.number().optional(),
+      majorUnit: z.number().positive().optional(),
+      logScale: z.boolean().default(false),
+      reverse: z.boolean().default(false),
+    })
+    .default({ logScale: false, reverse: false }),
+  trendline: z
+    .object({
+      type: z
+        .enum([
+          'none',
+          'linear',
+          'exponential',
+          'logarithmic',
+          'power',
+          'polynomial',
+          'movingAverage',
+        ])
+        .default('none'),
+      order: z.number().int().min(2).max(6).default(2),
+      period: z.number().int().min(2).max(100).default(2),
+      forecastForward: z.number().min(0).max(1000).default(0),
+      forecastBackward: z.number().min(0).max(1000).default(0),
+      displayEquation: z.boolean().default(false),
+      displayRSquared: z.boolean().default(false),
+    })
+    .default({
+      type: 'none',
+      order: 2,
+      period: 2,
+      forecastForward: 0,
+      forecastBackward: 0,
+      displayEquation: false,
+      displayRSquared: false,
+    }),
+  errorBars: z
+    .object({
+      kind: z
+        .enum(['none', 'fixed', 'percentage', 'standardDeviation', 'standardError'])
+        .default('none'),
+      value: z.number().min(0).max(1_000_000).default(0),
+    })
+    .default({ kind: 'none', value: 0 }),
+  /** Anchor cell + size in px; fully adjustable. */
+  anchor: z
+    .object({
+      row: z.number().int().min(0).default(0),
+      column: z.number().int().min(0).default(0),
+      width: z.number().int().min(80).max(4000).default(480),
+      height: z.number().int().min(60).max(4000).default(288),
+    })
+    .default({ row: 0, column: 0, width: 480, height: 288 }),
+});
+export type SheetChart = z.infer<typeof sheetChartSchema>;
+
 export const sheetWorksheetSchema = z.object({
   id: z.string().min(1).max(128),
   name: z.string().min(1).max(255),
@@ -314,6 +456,8 @@ export const sheetWorksheetSchema = z.object({
   outline: sheetOutlineSchema.default(blankOutline),
   /** Inserted hyperlinks on this sheet (slice 15). */
   hyperlinks: z.array(sheetHyperlinkSchema).max(65_530).default([]),
+  /** Embedded charts on this sheet (slice 18). */
+  charts: z.array(sheetChartSchema).max(1024).default([]),
   /** Page setup + scale to fit (slice 16). */
   pageSetup: sheetPageSetupSchema.default(blankPageSetup),
   dataValidations: z.array(sheetDataValidationSchema).max(512).default([]),
@@ -388,6 +532,91 @@ export const sheetCustomPropertySchema = z.object({
 export type SheetCustomProperty = z.infer<typeof sheetCustomPropertySchema>;
 
 /**
+ * Serialisable Home Font/Alignment/Number format patch (slice 11);
+ * the engine type is SheetFormatPatch in sheet-format.ts. Shared by
+ * the format procedures and cell-style definitions (slice 15).
+ */
+export const sheetFormatPatchSchema = z.object({
+  fontFamily: z.string().max(128).nullable().optional(),
+  fontSize: z.number().min(1).max(409).nullable().optional(),
+  fontSizeDelta: z.number().int().min(-100).max(100).optional(),
+  bold: z.boolean().optional(),
+  italic: z.boolean().optional(),
+  underline: z
+    .enum(['none', 'single', 'double', 'singleAccounting', 'doubleAccounting'])
+    .optional(),
+  strikethrough: z.boolean().optional(),
+  baseline: z.enum(['normal', 'superscript', 'subscript']).optional(),
+  fontColor: z.string().max(16).nullable().optional(),
+  fillColor: z.string().max(16).nullable().optional(),
+  border: z
+    .object({
+      preset: z
+        .enum([
+          'none',
+          'bottom',
+          'top',
+          'left',
+          'right',
+          'all',
+          'outside',
+          'thickBox',
+          'doubleBottom',
+          'inside',
+          'insideHorizontal',
+          'insideVertical',
+        ])
+        .optional(),
+      style: z
+        .enum([
+          'thin',
+          'hair',
+          'dotted',
+          'dashed',
+          'dashDot',
+          'dashDotDot',
+          'double',
+          'medium',
+          'mediumDashed',
+          'mediumDashDot',
+          'mediumDashDotDot',
+          'slantDashDot',
+          'thick',
+        ])
+        .optional(),
+      color: z.string().max(16).optional(),
+      edges: z
+        .object({
+          top: z.boolean().optional(),
+          right: z.boolean().optional(),
+          bottom: z.boolean().optional(),
+          left: z.boolean().optional(),
+          diagonalDown: z.boolean().optional(),
+          diagonalUp: z.boolean().optional(),
+        })
+        .optional(),
+    })
+    .optional(),
+  horizontal: z
+    .enum(['left', 'center', 'right', 'justify', 'distributed', 'fill', 'centerContinuous'])
+    .nullable()
+    .optional(),
+  vertical: z.enum(['top', 'middle', 'bottom', 'justify', 'distributed']).nullable().optional(),
+  wrap: z.boolean().optional(),
+  shrinkToFit: z.boolean().optional(),
+  indent: z.number().int().min(0).max(250).optional(),
+  indentDelta: z.number().int().min(-250).max(250).optional(),
+  orientation: z
+    .union([z.number().min(-90).max(90), z.literal('vertical')])
+    .nullable()
+    .optional(),
+  textDirection: z.enum(['ltr', 'rtl']).nullable().optional(),
+  numberFormat: z.string().max(512).nullable().optional(),
+  decimalsDelta: z.number().int().min(-30).max(30).optional(),
+  clearFormats: z.boolean().optional(),
+});
+
+/**
  * Named cell style (slice 12): custom styles and built-in overrides.
  * `patch` is a SheetFormatPatch (src/lib/sheet-format.ts), kept as a
  * record here to avoid a model/format import cycle; procedures
@@ -397,6 +626,9 @@ export const sheetCellStyleSchema = z.object({
   name: z.string().trim().min(1).max(255),
   category: z.string().max(128).optional(),
   patch: z.record(z.string(), z.unknown()).default({}),
+  /** Materialised built-in flag + format patch (slice 15 cell styles). */
+  builtIn: z.boolean().optional(),
+  format: sheetFormatPatchSchema.default({}),
   protection: z
     .object({ locked: z.boolean().optional(), hidden: z.boolean().optional() })
     .optional(),
@@ -500,6 +732,12 @@ export const sheetWorkbookSchema = z.object({
   theme: sheetThemeSchema.default(officeTheme),
   /** Saved custom themes (slice 17); .thmx export covers files. */
   customThemes: z.array(sheetThemeSchema).max(64).default([]),
+  /** Built-in cell styles deleted from the gallery (slice 15). */
+  deletedBuiltInCellStyles: z.array(z.string().max(255)).max(512).default([]),
+  /** Cell -> named style, keyed sheetId then "row,col" (slice 15). */
+  cellStyleAssignments: z
+    .record(z.string(), z.record(z.string().max(32), z.string().max(255)))
+    .default({}),
 });
 export type SheetWorkbook = z.infer<typeof sheetWorkbookSchema>;
 
@@ -522,6 +760,8 @@ export function blankWorkbook(name = 'Untitled workbook'): SheetWorkbook {
     recentSymbols: [],
     theme: officeTheme(),
     customThemes: [],
+    deletedBuiltInCellStyles: [],
+    cellStyleAssignments: {},
     sheets: {
       [sheetId]: {
         id: sheetId,
@@ -536,6 +776,7 @@ export function blankWorkbook(name = 'Untitled workbook'): SheetWorkbook {
         tables: [],
         outline: blankOutline(),
         hyperlinks: [],
+        charts: [],
         pageSetup: blankPageSetup(),
         dataValidations: [],
       },
@@ -560,85 +801,3 @@ export function columnLetters(index: number): string {
   }
   return out;
 }
- * Serialisable Home Font/Alignment/Number format patch (slice 11);
- * the engine type is SheetFormatPatch in sheet-format.ts. Shared by
- * the format procedures and cell-style definitions (slice 15).
-export const sheetFormatPatchSchema = z.object({
-  fontFamily: z.string().max(128).nullable().optional(),
-  fontSize: z.number().min(1).max(409).nullable().optional(),
-  fontSizeDelta: z.number().int().min(-100).max(100).optional(),
-  bold: z.boolean().optional(),
-  italic: z.boolean().optional(),
-  underline: z
-    .enum(['none', 'single', 'double', 'singleAccounting', 'doubleAccounting'])
-  strikethrough: z.boolean().optional(),
-  baseline: z.enum(['normal', 'superscript', 'subscript']).optional(),
-  fontColor: z.string().max(16).nullable().optional(),
-  fillColor: z.string().max(16).nullable().optional(),
-  border: z
-      preset: z
-        .enum([
-          'none',
-          'bottom',
-          'top',
-          'left',
-          'right',
-          'all',
-          'outside',
-          'thickBox',
-          'doubleBottom',
-          'inside',
-          'insideHorizontal',
-          'insideVertical',
-        ])
-      style: z
-        .enum([
-          'thin',
-          'hair',
-          'dotted',
-          'dashed',
-          'dashDot',
-          'dashDotDot',
-          'double',
-          'medium',
-          'mediumDashed',
-          'mediumDashDot',
-          'mediumDashDotDot',
-          'slantDashDot',
-          'thick',
-        ])
-      color: z.string().max(16).optional(),
-      edges: z
-          top: z.boolean().optional(),
-          right: z.boolean().optional(),
-          bottom: z.boolean().optional(),
-          left: z.boolean().optional(),
-          diagonalDown: z.boolean().optional(),
-          diagonalUp: z.boolean().optional(),
-  horizontal: z
-    .enum(['left', 'center', 'right', 'justify', 'distributed', 'fill', 'centerContinuous'])
-    .nullable()
-  vertical: z.enum(['top', 'middle', 'bottom', 'justify', 'distributed']).nullable().optional(),
-  wrap: z.boolean().optional(),
-  shrinkToFit: z.boolean().optional(),
-  indent: z.number().int().min(0).max(250).optional(),
-  indentDelta: z.number().int().min(-250).max(250).optional(),
-  orientation: z
-    .union([z.number().min(-90).max(90), z.literal('vertical')])
-    .nullable()
-  textDirection: z.enum(['ltr', 'rtl']).nullable().optional(),
-  numberFormat: z.string().max(512).nullable().optional(),
-  decimalsDelta: z.number().int().min(-30).max(30).optional(),
-  clearFormats: z.boolean().optional(),
-/** Named cell style definition (slice 15, docs/plans/sheet-cell-styles.md). */
-  builtIn: z.boolean().optional(),
-  category: z.string().max(64).optional(),
-  format: sheetFormatPatchSchema.default({}),
-  /** Materialised named cell styles (slice 15); built-ins live in the lib catalogue. */
-  /** Built-in cell styles deleted from the gallery (slice 15). */
-  deletedBuiltInCellStyles: z.array(z.string().max(255)).max(512).default([]),
-  /** Cell -> named style, keyed sheetId then "row,col" (slice 15). */
-  cellStyleAssignments: z
-    .record(z.string(), z.record(z.string().max(32), z.string().max(255)))
-    deletedBuiltInCellStyles: [],
-    cellStyleAssignments: {},

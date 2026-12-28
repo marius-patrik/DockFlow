@@ -2933,6 +2933,67 @@ export const resources = {
             var: "Var",
           },
         },
+        charts: {
+          title: "Charts",
+          range: "Data range (e.g. A1:C5)",
+          type: "Chart type",
+          chartTitle: "Chart title (optional)",
+          seriesInRows: "Series in rows",
+          create: "Insert chart",
+          recommended: "Recommended",
+          select: "Chart",
+          labelsValue: "Value labels",
+          labelsCategory: "Category labels",
+          labelsSeries: "Series labels",
+          labelsPercent: "Percent labels",
+          labelsLeaderLines: "Leader lines",
+          gridlines: "Gridlines",
+          showHidden: "Show hidden data",
+          monochromatic: "Monochromatic",
+          gapWidth: "Gap width",
+          overlap: "Overlap",
+          width: "Width",
+          height: "Height",
+          switchRowColumn: "Switch row/column",
+          seriesValues: "Series values (e.g. B2:B5)",
+          addSeries: "Add series",
+          removeSeries: "Remove {{ref}}",
+          delete: "Delete chart",
+          empty: "No charts yet — insert one from a range.",
+          done: "Done",
+          legend: {
+            none: "No legend",
+            right: "Legend right",
+            bottom: "Legend bottom",
+            top: "Legend top",
+            left: "Legend left",
+          },
+          emptyMode: {
+            gap: "Empty: gap",
+            zero: "Empty: zero",
+            span: "Empty: span",
+          },
+          types: {
+            column: "Clustered column",
+            columnStacked: "Stacked column",
+            columnPercentStacked: "100% stacked column",
+            bar: "Clustered bar",
+            barStacked: "Stacked bar",
+            barPercentStacked: "100% stacked bar",
+            line: "Line",
+            lineMarkers: "Line with markers",
+            lineStacked: "Stacked line",
+            linePercentStacked: "100% stacked line",
+            area: "Area",
+            areaStacked: "Stacked area",
+            areaPercentStacked: "100% stacked area",
+            pie: "Pie",
+            doughnut: "Doughnut",
+            scatter: "Scatter",
+            scatterLines: "Scatter with straight lines",
+            scatterSmooth: "Scatter with smooth lines",
+          },
+        },
         outline: {
           title: "Outline & subtotals",
           range: "Range (e.g. A2:A6)",
@@ -7502,7 +7563,7 @@ export default i18n;
           errorsDash: "Errors: --",
           errorsNa: "Errors: #N/A",
           copyToAllSheets: "Copy page setup to all sheets",
-        themes: {
+        themes: 
           title: "Themes",
           gallery: "Theme gallery",
           colors: "Theme colours",
@@ -7546,7 +7607,7 @@ export default i18n;
         appModeRich: 'Document',
         appModeCode: 'Code',
         design: 'Design',
-        designTab: {
+        designTab: 
           themes: 'Themes',
           colours: 'Colours',
           fonts: 'Fonts',
@@ -7568,7 +7629,7 @@ export default i18n;
         designThemeSaved: 'Theme saved.',
         designThemeLoaded: 'Theme loaded.',
         designThemeInvalid: 'That file is not a readable .thmx theme.',
-        designColour: {
+        designColour: 
           background: 'Background',
           accent1: 'Accent 1',
           accent2: 'Accent 2',
@@ -7578,7 +7639,7 @@ export default i18n;
           accent6: 'Accent 6',
           hyperlink: 'Hyperlink',
           followedHyperlink: 'Followed hyperlink',
-        designFont: { heading: 'Heading font', body: 'Body font' },
+        designFont: heading: 'Heading font', body: 'Body font' ,
         designDefaultSize: 'Default size pt',
         designWatermarkRemove: 'Remove watermark',
         designWatermarkText: 'Text',
@@ -7592,7 +7653,7 @@ export default i18n;
         designWatermarkScale: 'Scale %',
         designWashout: 'Washout',
         designPageColour: 'Page colour',
-        designBackgroundKind: {
+        designBackgroundKind: 
           fill: 'Fill',
           texture: 'Texture',
           pattern: 'Pattern',
@@ -7603,7 +7664,7 @@ export default i18n;
         designColourA: 'Colour',
         designColourB: 'Second colour',
         designBorderStyle: 'Style',
-        designBorderKind: {
+        designBorderKind: 
           art: 'Art',
         designBorderArt: 'Art',
         designBorderWidth: 'Width pt',
@@ -7621,7 +7682,7 @@ export default i18n;
         radioGenerate: 'Generate',
         radioPlay: 'Play radio',
         radioSeedEmpty: 'No library tracks match this seed yet.',
-        queueContext: {
+        queueContext: 
           album: 'Album',
           playlist: 'Playlist',
           artist: 'Artist',
@@ -7721,7 +7782,7 @@ export default i18n;
         lyricsTrackFile: 'Track file name',
         lyricsSaveReady: 'Save plan ready',
         lyricsSaveProblems: 'Save plan problems',
-        audioCodecs: {
+        audioCodecs: 
           title: "Audio codecs & tracks",
           intro: "Every audio codec family, whether the client decodes it direct or the server transcodes transparently, downmix and track-selection rules, and honest Atmos/DTS:X and passthrough status.",
           codecPlaceholder: "dts",
@@ -7732,7 +7793,7 @@ export default i18n;
           disabled: "Audio disabled (video only)",
           verdict: "{{label}} → {{action}} · {{layout}} · {{bitDepth}}-bit",
           selection: "Track choice: {{reason}}",
-      slide: {
+      slide: 
         title: 'Slide',
         search: 'Search presentations…',
         saved: 'Presentation saved',
@@ -7801,7 +7862,7 @@ export default i18n;
         stashPop: 'Stash pop (latest)',
         mergeBranch: 'Merge branch…',
         mergeIntoCurrent: 'Merge into {{branch}}',
-      workbenchCommands: {
+      workbenchCommands: 
         runTask: 'Run Task: {{label}}',
         symbol: 'Symbol: {{name}}',
         noTasks: 'No workspace tasks found',
@@ -7814,7 +7875,7 @@ export default i18n;
         updateCheckFailed: 'Could not check for updates',
         snippetsFailed: 'Could not open user snippets',
         uiZoom: 'The whole interface zooms from 80% to 150%, independent of browser zoom.',
-      video: { title: 'Video' },
+      video: title: 'Video' ,
         illustrations: 'Illustrations & Links',
         shapesGallery: 'Shapes',
         iconsLibrary: 'Icons',
@@ -8047,7 +8108,7 @@ export default i18n;
         recordNoDevice: 'Camera/microphone unavailable or permission denied',
         recordNoSpeech:
           'Speech recognition is not available in this browser — type or paste the transcript',
-      sheet: { title: 'Sheet', saved: 'Workbook saved' },
+      sheet: title: 'Sheet', saved: 'Workbook saved' ,
         title: "Design rule settings",
         teardrops: "Teardrops",
         teardropsEnabled: "Teardrops enabled",
@@ -8075,7 +8136,7 @@ export default i18n;
         filling: "Filling",
         viaFillingClass: "Filled vias for {{name}}",
         viaCounts: "Vias: {{tented}} tented, {{covered}} covered, {{plugged}} plugged, {{filled}} filled",
-      vectorPrint: {
+      vectorPrint: 
         title: 'Print & prepress',
         summary: 'Summary',
         presets: 'Print presets',
@@ -8194,7 +8255,7 @@ export default i18n;
             none: "No border",
         layoutSectionBreaksNote:
           'Section breaks arrive with multiple sections; page/column breaks apply now.',
-      remoteServers: {
+      remoteServers: 
         title: "Remote servers",
         hint: "Servers you can log in to with that machine's system login or an SSH key. Selecting one records the choice and tests reachability; signing in to it lands with the endpoint plumbing slice.",
         switch: "Switch server",
@@ -8211,9 +8272,9 @@ export default i18n;
         name: "Name",
         origin: "Server origin",
         authLabel: "Login",
-        auth: { "ssh-key": "SSH key", "system-login": "System login" },
+        auth: "ssh-key": "SSH key", "system-login": "System login" ,
         transportLabel: "Transport",
-        transport: { "direct": "Direct", "tailscale": "Tailscale", "ssh-forward": "SSH forward" },
+        transport: "direct": "Direct", "tailscale": "Tailscale", "ssh-forward": "SSH forward" ,
         sshHostname: "SSH hostname (optional)",
         sshUsername: "System username (optional)",
         sshPort: "SSH port",

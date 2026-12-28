@@ -7,6 +7,7 @@ import { Calculator, Download, FilePlus2, Save, Table2, Trash2, Upload } from 'l
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PanelLoading, SignInRequired } from '@/components/PanelStates';
+import { SheetChartsSection } from '@/components/sheet/sheet-charts-section';
 import { SheetClipboardSection } from '@/components/sheet/sheet-clipboard-section';
 import { SheetDataSection } from '@/components/sheet/sheet-data-section';
 import { SheetFileSection } from '@/components/sheet/sheet-file-section';
@@ -97,6 +98,7 @@ export function SheetPanel() {
   const outlineRef = useRef<Record<string, SheetWorkbook['sheets'][string]['outline']>>({});
   const hyperlinksRef = useRef<Record<string, SheetWorkbook['sheets'][string]['hyperlinks']>>({});
   const pageSetupRef = useRef<Record<string, SheetWorkbook['sheets'][string]['pageSetup']>>({});
+  const chartsRef = useRef<Record<string, SheetWorkbook['sheets'][string]['charts']>>({});
   const rememberExtras = useCallback((workbook: SheetWorkbook) => {
     extrasRef.current = {
       properties: workbook.properties,
@@ -104,6 +106,8 @@ export function SheetPanel() {
       customLists: workbook.customLists,
       final: workbook.final,
       cellStyles: workbook.cellStyles,
+      deletedBuiltInCellStyles: workbook.deletedBuiltInCellStyles,
+      cellStyleAssignments: workbook.cellStyleAssignments,
       tableStyles: workbook.tableStyles,
       recentSymbols: workbook.recentSymbols,
       theme: workbook.theme,
@@ -121,6 +125,9 @@ export function SheetPanel() {
     pageSetupRef.current = Object.fromEntries(
       Object.values(workbook.sheets).map((sheet) => [sheet.id, sheet.pageSetup]),
     );
+    chartsRef.current = Object.fromEntries(
+      Object.values(workbook.sheets).map((sheet) => [sheet.id, sheet.charts ?? []]),
+    );
   }, []);
   const withTables = useCallback((workbook: SheetWorkbook): SheetWorkbook => {
     for (const sheet of Object.values(workbook.sheets)) {
@@ -128,6 +135,7 @@ export function SheetPanel() {
       sheet.outline = outlineRef.current[sheet.id] ?? sheet.outline;
       sheet.hyperlinks = hyperlinksRef.current[sheet.id] ?? sheet.hyperlinks ?? [];
       sheet.pageSetup = pageSetupRef.current[sheet.id] ?? sheet.pageSetup;
+      sheet.charts = chartsRef.current[sheet.id] ?? sheet.charts ?? [];
     }
     return workbook;
   }, []);
@@ -208,6 +216,14 @@ export function SheetPanel() {
   const setHeaderFooterMut = useMutation(trpc.sheet.setHeaderFooter.mutationOptions());
   const copyPageSetupMut = useMutation(trpc.sheet.copyPageSetup.mutationOptions());
   const applyThemeMut = useMutation(trpc.sheet.applyTheme.mutationOptions());
+  const createChartMut = useMutation(trpc.sheet.createChart.mutationOptions());
+  const recommendedChartsMut = useMutation(trpc.sheet.recommendedCharts.mutationOptions());
+  const updateChartMut = useMutation(trpc.sheet.updateChart.mutationOptions());
+  const deleteChartMut = useMutation(trpc.sheet.deleteChart.mutationOptions());
+  const switchChartMut = useMutation(trpc.sheet.switchChartRowColumn.mutationOptions());
+  const addChartSeriesMut = useMutation(trpc.sheet.addChartSeries.mutationOptions());
+  const removeChartSeriesMut = useMutation(trpc.sheet.removeChartSeries.mutationOptions());
+  const chartDataMut = useMutation(trpc.sheet.chartData.mutationOptions());
   const setThemeColorsMut = useMutation(trpc.sheet.setThemeColors.mutationOptions());
   const setThemeFontsMut = useMutation(trpc.sheet.setThemeFonts.mutationOptions());
   const setThemeEffectsMut = useMutation(trpc.sheet.setThemeEffects.mutationOptions());
@@ -705,6 +721,36 @@ export function SheetPanel() {
             removeTableDuplicatesMut.mutateAsync({ workbook, tableName })
           }
         />
+        <SheetChartsSection
+          snapshot={snapshot}
+          peek={peek}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          createChart={async (workbook, input) =>
+            createChartMut.mutateAsync({ workbook, ...input })
+          }
+          recommendedCharts={async (workbook, range) =>
+            recommendedChartsMut.mutateAsync({ workbook, range })
+          }
+          updateChart={async (workbook, chartId, patch) =>
+            updateChartMut.mutateAsync({ workbook, chartId, patch })
+          }
+          deleteChart={async (workbook, chartId) =>
+            deleteChartMut.mutateAsync({ workbook, chartId })
+          }
+          switchChartRowColumn={async (workbook, chartId) =>
+            switchChartMut.mutateAsync({ workbook, chartId })
+          }
+          addChartSeries={async (workbook, chartId, input) =>
+            addChartSeriesMut.mutateAsync({ workbook, chartId, ...input })
+          }
+          removeChartSeries={async (workbook, chartId, index) =>
+            removeChartSeriesMut.mutateAsync({ workbook, chartId, index })
+          }
+          chartData={async (workbook, chartId) => chartDataMut.mutateAsync({ workbook, chartId })}
+        />
         <SheetOutlineSection
           snapshot={snapshot}
           peek={peek}
@@ -883,52 +929,3 @@ export function SheetPanel() {
     </div>
   );
 }
-  // Named cell styles live outside Univer's snapshot shape (slice 15):
-  // preserve them across Univer save/load as a sidecar.
-  const cellStylesRef = useRef<{
-    cellStyles: SheetWorkbook['cellStyles'];
-    deletedBuiltInCellStyles: SheetWorkbook['deletedBuiltInCellStyles'];
-    cellStyleAssignments: SheetWorkbook['cellStyleAssignments'];
-  }>({ cellStyles: [], deletedBuiltInCellStyles: [], cellStyleAssignments: {} });
-  const cellStyleFromSelectionMut = useMutation(
-    trpc.sheet.cellStyleFromSelection.mutationOptions(),
-    cellStylesRef.current = {
-      cellStyles: initial.cellStyles,
-      deletedBuiltInCellStyles: initial.deletedBuiltInCellStyles,
-      cellStyleAssignments: initial.cellStyleAssignments,
-        localStorage.setItem(
-          LOCAL_KEY,
-          JSON.stringify({ ...handle.save(), ...cellStylesRef.current }),
-        );
-      return saved ? { ...saved, ...cellStylesRef.current } : null;
-  const loadWorkbook = useCallback((workbook: SheetWorkbook, id: number | null) => {
-    cellStylesRef.current = {
-      cellStyles: workbook.cellStyles ?? [],
-      deletedBuiltInCellStyles: workbook.deletedBuiltInCellStyles ?? [],
-      cellStyleAssignments: workbook.cellStyleAssignments ?? {},
-    univerRef.current?.load(workbook);
-    setWorkbookId(id);
-    setName(workbook.name);
-    setDirty(false);
-    localStorage.setItem(LOCAL_KEY, JSON.stringify(workbook));
-          savedWorkbooks={(list.data ?? []).map((row) => ({ id: row.id, name: row.name }))}
-          loadSaved={async (id) => {
-            const row = await queryClient.fetchQuery(trpc.sheet.get.queryOptions({ id }));
-          actions={{
-            applyStyle: async (workbook, range, styleName) =>
-              applyCellStyleMut.mutateAsync({ workbook, range, styleName }),
-            upsert: async (workbook, styleName, format, protection) =>
-              upsertCellStyleMut.mutateAsync({ workbook, name: styleName, format, protection }),
-            duplicate: async (workbook, sourceName, styleName) =>
-              duplicateCellStyleMut.mutateAsync({ workbook, sourceName, name: styleName }),
-            remove: async (workbook, styleName) =>
-              deleteCellStyleMut.mutateAsync({ workbook, name: styleName }),
-            fromSelection: async (workbook, range, styleName, protection) =>
-              cellStyleFromSelectionMut.mutateAsync({
-                workbook,
-                range,
-                name: styleName,
-                protection,
-              }),
-            merge: async (workbook, sourceWorkbook, onConflict) =>
-              mergeCellStylesMut.mutateAsync({ workbook, sourceWorkbook, onConflict }),
