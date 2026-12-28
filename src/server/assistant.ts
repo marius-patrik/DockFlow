@@ -2,11 +2,12 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { TRPCError } from '@trpc/server';
-import { asc } from 'drizzle-orm';
 import { z } from 'zod';
 import { user } from '../db/auth-schema';
 import { effectiveAccountRole } from './account-role';
 import { protectedProcedure, requireDb, t } from './procedure';
+import { isMachineOwner } from './machine-owner';
+import { protectedProcedure, t } from './procedure';
 
 /**
  * Assistant bridge: a file-based mailbox between Dockflow's Chat panel and
@@ -103,6 +104,8 @@ export async function isAssistantOwner(candidate: { id: string; email: string })
 
 /** General machine-owner rule (admin/host gates share it). */
 export const isMachineOwner = isAssistantOwner;
+export const isAssistantOwner = isMachineOwner;
+export { isMachineOwner };
 
 async function requireOwner(candidate: BridgeUser): Promise<void> {
   if (!(await isAssistantOwner(candidate))) {
