@@ -1441,8 +1441,17 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 - [ ] **P2** Collaboration presence; citation/reference manager.
 
 ### Settings / profiles / themes
-- [ ] Covered in §7/§15; **P0** profile switch is instant, reversible,
+- [x] Covered in §7/§15; **P0** profile switch is instant, reversible,
   and never loses user tweaks — accept: switch-tour screenshot set.
+  (Switch-tour unit test over all eight built-ins: one atomic
+  activation patch carries the target profile and its resolved look;
+  per-profile tweaks — editor font size, density, theme-var
+  background — made on lap one are restored exactly on the reverse
+  lap, `tests/unit/theme-stack.test.ts`. Live switch-tour screenshot
+  set automated: `bun run visual:switch-tour` clicks every profile
+  card forward + reverse in one signed-out session, screenshots each
+  stop to `tests/visual/switch-tour/` and fails unless each stop is
+  active with its seeded per-profile tweak restored.)
 
 ## 21. Trust, privacy & safety UX
 

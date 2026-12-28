@@ -361,6 +361,58 @@ describe('settings per profile', () => {
     values = activate(values, 'vscode');
     expect(values['appearance.density']).toBe('spacious');
   });
+
+  test('switch tour: every built-in restores its own tweaks on return', () => {
+    // UX §20 Settings/profiles/themes (TODO row 67): profile switch
+    // is instant (one atomic patch carries the new active id and its
+    // resolved look), reversible, and never loses user tweaks.
+    const densities = ['compact', 'comfortable', 'spacious'];
+    const tweaks = new Map<string, { fontSize: number; density: string; background: string }>();
+    let values: Record<string, unknown> = {};
+    for (const [index, profile] of BUILTIN_PROFILES.entries()) {
+      const id = profile.manifest.id;
+      const patch =
+        profileActivationPatch(values, parseProfileState(values['appearance.profileState']), id) ??
+        {};
+      // Instant: the single patch already names the target profile
+      // and carries its resolved base, so applying it is the switch.
+      const patchState = parseProfileState(patch['appearance.profileState']);
+      expect(patchState.activeProfileId).toBe(id);
+      expect(Object.keys(patchState.base).length).toBeGreaterThan(0);
+      values = { ...values, ...patch };
+      const tweak = {
+        fontSize: 13 + index,
+        density: densities[index % densities.length] ?? 'comfortable',
+        background: `#10000${index}`,
+      };
+      tweaks.set(id, tweak);
+      const themeVars = values['appearance.themeVars'] as
+        | { dark?: Record<string, string>; light?: Record<string, string> }
+        | undefined;
+      values = {
+        ...values,
+        'editor.fontSize': tweak.fontSize,
+        'appearance.density': tweak.density,
+        'appearance.themeVars': {
+          dark: { ...themeVars?.dark, '--background': tweak.background },
+          light: { ...themeVars?.light },
+        },
+      };
+    }
+    // Second lap in reverse: each profile gives back exactly the
+    // tweaks made while it was active, none of its neighbours'.
+    for (const profile of [...BUILTIN_PROFILES].reverse()) {
+      const id = profile.manifest.id;
+      values = activate(values, id);
+      const tweak = tweaks.get(id);
+      expect(values['editor.fontSize']).toBe(tweak?.fontSize);
+      expect(values['appearance.density']).toBe(tweak?.density);
+      const themeVars = values['appearance.themeVars'] as
+        | { dark?: Record<string, string> }
+        | undefined;
+      expect(themeVars?.dark?.['--background']).toBe(tweak?.background);
+    }
+  });
 });
 
 describe('folder import/export + VS Code themes', () => {

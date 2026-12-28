@@ -10,6 +10,9 @@ import {
   evaluateVisual,
   type PngImage,
   profileSeedSettings,
+  switchTourSeedSettings,
+  switchTourSteps,
+  switchTourVerdict,
   VISUAL_LAYER_KINDS,
   VISUAL_PROFILE_IDS,
   VISUAL_SURFACES,
@@ -120,5 +123,70 @@ describe('visual regression per-profile surfaces', () => {
     expect(state?.stack).toEqual(
       VISUAL_LAYER_KINDS.map((kind) => ({ profileId: 'macos', kind, enabled: true })),
     );
+  });
+});
+
+describe('profile switch tour (TODO row 67)', () => {
+  test('tour visits every profile forward then reverse, ending home', () => {
+    const steps = switchTourSteps();
+    expect(steps).toHaveLength(VISUAL_PROFILE_IDS.length * 2);
+    expect(steps.slice(0, VISUAL_PROFILE_IDS.length).map((s) => s.profileId)).toEqual([
+      ...VISUAL_PROFILE_IDS,
+    ]);
+    expect(steps.slice(VISUAL_PROFILE_IDS.length).map((s) => s.profileId)).toEqual(
+      [...VISUAL_PROFILE_IDS].reverse(),
+    );
+    expect(steps.at(-1)?.profileId).toBe(VISUAL_PROFILE_IDS[0]);
+    expect(new Set(steps.map((s) => s.screenshot)).size).toBe(steps.length);
+  });
+
+  test('seed gives every profile bucket its own tweak, first profile active', () => {
+    const seed = JSON.parse(switchTourSeedSettings()) as {
+      values: Record<
+        string,
+        {
+          activeProfileId?: string;
+          settingsByProfile?: Record<string, Record<string, unknown>>;
+        } & Record<string, unknown>
+      >;
+    };
+    const state = seed.values['appearance.profileState'];
+    expect(state?.activeProfileId).toBe(VISUAL_PROFILE_IDS[0]);
+    for (const [index, id] of VISUAL_PROFILE_IDS.entries())
+      expect(state?.settingsByProfile?.[id]?.['editor.fontSize']).toBe(13 + index);
+    expect(seed.values['editor.fontSize']).toBe(13);
+  });
+
+  test('verdict passes when each stop is active with its tweak restored', () => {
+    const steps = switchTourSteps(['dockflow', 'macos']);
+    const verdict = switchTourVerdict(
+      steps,
+      steps.map((step) => ({
+        profileId: step.profileId,
+        lap: step.lap,
+        activeProfileId: step.profileId,
+        editorFontSize: step.editorFontSize,
+        dominantRatio: 0.4,
+      })),
+    );
+    expect(verdict.ok).toBe(true);
+    expect(verdict.detail).toContain('4 stops');
+  });
+
+  test('verdict names the stop whose tweak was not restored', () => {
+    const steps = switchTourSteps(['dockflow', 'macos']);
+    const verdict = switchTourVerdict(
+      steps,
+      steps.map((step) => ({
+        profileId: step.profileId,
+        lap: step.lap,
+        activeProfileId: step.profileId,
+        editorFontSize:
+          step.lap === 'reverse' && step.profileId === 'dockflow' ? 14 : step.editorFontSize,
+        dominantRatio: 0.4,
+      })),
+    );
+    expect(verdict.ok).toBe(false);
+    expect(verdict.detail).toContain('reverse dockflow');
   });
 });
