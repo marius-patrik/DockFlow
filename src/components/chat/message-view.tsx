@@ -1,4 +1,4 @@
-import { Circle, File as FileIcon, ListTodo, LoaderCircle } from 'lucide-react';
+import { Circle, File as FileIcon, ListTodo, LoaderCircle, Quote } from 'lucide-react';
 import { memo, useMemo, useState } from 'react';
 import { Diff, Hunk, parseDiff } from 'react-diff-view';
 import { Brain, Check, ChevronRight, Copy, RotateCcw, SquarePen } from '@/components/AnimatedIcon';
@@ -347,6 +347,7 @@ export interface MessageViewProps {
   streaming?: boolean | undefined;
   onEdit?: (() => void) | undefined;
   onRegenerate?: (() => void) | undefined;
+  onQuote?: ((text: string) => void) | undefined;
 }
 
 function MessageViewInner({
@@ -355,6 +356,7 @@ function MessageViewInner({
   streaming = false,
   onEdit,
   onRegenerate,
+  onQuote,
 }: MessageViewProps) {
   const [copied, setCopied] = useState(false);
   const parts = partsArray(message.parts);
@@ -377,6 +379,9 @@ function MessageViewInner({
     if (target.payload.id !== message.id) return null;
     return [
       { id: 'chat.message.copy', label: 'Copy message', onSelect: () => void copy() },
+      ...(onQuote && copyText
+        ? [{ id: 'chat.message.quote', label: 'Quote in reply', onSelect: () => onQuote(copyText) }]
+        : []),
       ...(onEdit ? [{ id: 'chat.message.edit', label: 'Edit message', onSelect: onEdit }] : []),
       ...(onRegenerate
         ? [
@@ -494,7 +499,7 @@ function MessageViewInner({
   });
   flushText('part-end');
 
-  const actions = !streaming && (copyText || onEdit || onRegenerate);
+  const actions = !streaming && (copyText || onEdit || onRegenerate || onQuote);
 
   if (isUser) {
     return (
@@ -518,6 +523,17 @@ function MessageViewInner({
                 aria-label="Copy message"
               >
                 {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+              </Button>
+            ) : null}
+            {onQuote && copyText ? (
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                className="size-6"
+                onClick={() => onQuote(copyText)}
+                aria-label="Quote in reply"
+              >
+                <Quote className="size-3.5" />
               </Button>
             ) : null}
             {onEdit ? (
@@ -561,6 +577,17 @@ function MessageViewInner({
               aria-label="Copy answer"
             >
               {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+            </Button>
+          ) : null}
+          {onQuote && copyText && !streaming ? (
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              className="size-6 opacity-0 transition-opacity group-hover/message:opacity-100"
+              onClick={() => onQuote(copyText)}
+              aria-label="Quote in reply"
+            >
+              <Quote className="size-3.5" />
             </Button>
           ) : null}
           {onRegenerate && !streaming ? (
@@ -615,5 +642,6 @@ export const MessageView = memo(
     prev.authorLabel === next.authorLabel &&
     prev.streaming === next.streaming &&
     Boolean(prev.onEdit) === Boolean(next.onEdit) &&
-    Boolean(prev.onRegenerate) === Boolean(next.onRegenerate),
+    Boolean(prev.onRegenerate) === Boolean(next.onRegenerate) &&
+    Boolean(prev.onQuote) === Boolean(next.onQuote),
 );

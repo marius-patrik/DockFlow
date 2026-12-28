@@ -857,6 +857,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   Attachments/chips are not persisted.)
 - [ ] **P1** Conversation search/rename/archive/export; message actions
   (copy, branch, quote); code blocks with copy/run/open-in-editor.
+  (Quote shipped: hover + context-menu action on every message in
+  chat/assistant/ACP views appends a capped markdown blockquote to
+  the composer draft, preserving existing draft text; copy already
+  shipped. Branch and code-block run/open remain.)
 - [ ] **P1** Agent permission requests: exact action, scope, remember
   choice, audit trail.
 - [ ] **P2** Suggested prompts per context; voice input. (TODO row 63:

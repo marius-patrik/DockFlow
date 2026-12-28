@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/empty';
 import { toast } from '@/components/ui/toast';
 import { useContextBus } from '@/lib/context-bus';
+import { quoteMessage } from '@/lib/panel-ux/quote-message';
 import { useTRPCClient } from '@/lib/trpc';
 import { type Conversation, useConversationHistory } from './api';
 import { ChatComposer, ContextDestinationPicker, MessageScroll } from './composer';
@@ -260,6 +261,7 @@ export function AssistantView({
               key={String(message.id)}
               message={message}
               authorLabel={message.role === 'assistant' ? name : undefined}
+              onQuote={(text) => setDraft(quoteMessage(draft, text))}
             />
           ))
         )}

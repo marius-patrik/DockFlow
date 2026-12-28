@@ -18,6 +18,7 @@ import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
 import { useContextBus } from '@/lib/context-bus';
 import { formatCount } from '@/lib/number-format/format-count';
+import { quoteMessage } from '@/lib/panel-ux/quote-message';
 import { endpointUrl, getActiveRemoteServer } from '@/lib/remote-servers/active-endpoint';
 import { useTRPCClient } from '@/lib/trpc';
 import { type StoredMessage, useConversationHistory } from '../api';
@@ -459,6 +460,7 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
               key={String(message.id)}
               message={message}
               authorLabel={message.role === 'assistant' ? agentLabel : undefined}
+              onQuote={(text) => setDraft(quoteMessage(draft, text))}
             />
           ))
         )}

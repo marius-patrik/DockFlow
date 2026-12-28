@@ -4,6 +4,7 @@ import { countdownSeconds } from '../../src/lib/panel-ux/countdown-seconds';
 import { diagramSnapGuides } from '../../src/lib/panel-ux/diagram-snap-guides';
 import { filterTabsByQuery } from '../../src/lib/panel-ux/filter-tabs-by-query';
 import { nextDiagramSelection } from '../../src/lib/panel-ux/next-diagram-selection';
+import { quoteMessage } from '../../src/lib/panel-ux/quote-message';
 import { suggestedPrompts } from '../../src/lib/panel-ux/suggested-prompts';
 import { tabHoverPreview } from '../../src/lib/panel-ux/tab-hover-preview';
 import { terminalFindMatches } from '../../src/lib/panel-ux/terminal-find-matches';
@@ -98,5 +99,19 @@ describe('panel UX helpers (§20)', () => {
 
   test('suggested prompts fall back to generic starters with no context', () => {
     expect(suggestedPrompts([])).toEqual(['planTask', 'explainTopic', 'draftText', 'brainstorm']);
+  });
+
+  test('quote message blockquotes into an empty draft ready for a reply', () => {
+    expect(quoteMessage('', 'first line\n\nsecond')).toBe('> first line\n>\n> second\n\n');
+  });
+
+  test('quote message preserves an existing draft above the quote', () => {
+    expect(quoteMessage('my reply draft', 'quoted')).toBe('my reply draft\n\n> quoted\n\n');
+    expect(quoteMessage('keep me', '   ')).toBe('keep me');
+  });
+
+  test('quote message caps long messages with an ellipsis line', () => {
+    const quoted = quoteMessage('', 'x'.repeat(50), 10);
+    expect(quoted).toBe(`> ${'x'.repeat(10)}\n> …\n\n`);
   });
 });

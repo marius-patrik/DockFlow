@@ -26,6 +26,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import { useContextBus } from '@/lib/context-bus';
+import { quoteMessage } from '@/lib/panel-ux/quote-message';
 import { endpointCredentials, endpointUrl } from '@/lib/remote-servers/active-endpoint';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import {
@@ -416,6 +417,7 @@ function ChatConversation({
               streaming={busy && index === chat.messages.length - 1 && message.role === 'assistant'}
               onEdit={!busy && index === lastUserIndex ? () => startEdit(message) : undefined}
               onRegenerate={!busy && index === lastAssistantIndex ? regenerate : undefined}
+              onQuote={(text) => setDraft(quoteMessage(draft, text))}
             />
           ))
         )}
