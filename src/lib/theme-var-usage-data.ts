@@ -126,26 +126,10 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
       count: 8,
     },
   ],
-  '--activitybar-horizontal-icon-size': [
-    {
-      area: 'index.css',
-      count: 2,
-    },
-  ],
   '--activitybar-hover-background': [
     {
       area: 'index.css',
       count: 3,
-    },
-  ],
-  '--activitybar-icon-size': [
-    {
-      area: 'index.css',
-      count: 2,
-    },
-    {
-      area: 'components',
-      count: 1,
     },
   ],
   '--activitybar-inactive-foreground': [
@@ -222,15 +206,7 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
       count: 2,
     },
     {
-      area: 'lib',
-      count: 2,
-    },
-    {
       area: 'panels',
-      count: 2,
-    },
-    {
-      area: 'lib',
       count: 2,
     },
   ],
@@ -267,7 +243,7 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   '--border': [
     {
       area: 'index.css',
-      count: 20,
+      count: 22,
     },
     {
       area: 'components',
@@ -374,12 +350,6 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
       count: 1,
     },
   ],
-  '--breadcrumb-separator-size': [
-    {
-      area: 'index.css',
-      count: 2,
-    },
-  ],
   '--button-font-size': [
     {
       area: 'index.css',
@@ -419,7 +389,7 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   '--card': [
     {
       area: 'index.css',
-      count: 7,
+      count: 9,
     },
     {
       area: 'components',
@@ -461,6 +431,12 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     },
   ],
   '--chart-5': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--chart-line': [
     {
       area: 'index.css',
       count: 1,
@@ -652,6 +628,18 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
       count: 1,
     },
   ],
+  '--contrast-border': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--debug-toolbar-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
   '--density-card-spacing': [
     {
       area: 'index.css',
@@ -781,7 +769,7 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   '--destructive': [
     {
       area: 'index.css',
-      count: 19,
+      count: 21,
     },
     {
       area: 'components',
@@ -1064,12 +1052,6 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
       count: 1,
     },
   ],
-  '--empty-state-icon-size': [
-    {
-      area: 'index.css',
-      count: 3,
-    },
-  ],
   '--empty-state-opacity': [
     {
       area: 'index.css',
@@ -1275,7 +1257,7 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   '--icon-size': [
     {
       area: 'index.css',
-      count: 29,
+      count: 12,
     },
     {
       area: 'components',
@@ -1285,25 +1267,13 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   '--icon-size-lg': [
     {
       area: 'index.css',
-      count: 11,
+      count: 8,
     },
   ],
   '--icon-size-sm': [
     {
       area: 'index.css',
-      count: 8,
-    },
-  ],
-  '--icon-size-xl': [
-    {
-      area: 'index.css',
-      count: 2,
-    },
-  ],
-  '--icon-size-xs': [
-    {
-      area: 'index.css',
-      count: 2,
+      count: 6,
     },
   ],
   '--info': [
@@ -1362,12 +1332,6 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       area: 'index.css',
       count: 1,
-    },
-  ],
-  '--layout-controls-icon-size': [
-    {
-      area: 'index.css',
-      count: 2,
     },
   ],
   '--layout-controls-radius': [
@@ -2138,15 +2102,10 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       area: 'components',
       count: 17,
-      count: 21,
     },
     {
       area: 'index.css',
       count: 14,
-    },
-    {
-      area: 'panels',
-      count: 5,
     },
   ],
   '--sash-color': [
@@ -2225,16 +2184,6 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       area: 'components',
       count: 1,
-    },
-  ],
-  '--search-icon-size': [
-    {
-      area: 'components',
-      count: 2,
-    },
-    {
-      area: 'index.css',
-      count: 2,
     },
   ],
   '--search-match-background': [
@@ -2373,24 +2322,6 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
       count: 1,
     },
   ],
-  '--setup-checklist-gap': [
-    {
-      area: 'components',
-      count: 1,
-    },
-  ],
-  '--setup-checklist-max-width': [
-    {
-      area: 'components',
-      count: 1,
-    },
-  ],
-  '--setup-checklist-row-padding-block': [
-    {
-      area: 'components',
-      count: 1,
-    },
-  ],
   '--setup-chip-background': [
     {
       area: 'components',
@@ -2430,14 +2361,13 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   '--setup-gap': [
     {
       area: 'components',
-      count: 5,
+      count: 3,
     },
   ],
   '--setup-hint-foreground': [
     {
       area: 'components',
       count: 5,
-      count: 7,
     },
   ],
   '--setup-hint-size': [
@@ -2485,8 +2415,7 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   '--setup-row-gap': [
     {
       area: 'components',
-      count: 3,
-      count: 1,
+      count: 2,
     },
   ],
   '--setup-row-hover-background': [
@@ -2917,6 +2846,18 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
       count: 1,
     },
   ],
+  '--statusbar-background': [
+    {
+      area: 'index.css',
+      count: 4,
+    },
+  ],
+  '--statusbar-debugging-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
   '--statusbar-element-height': [
     {
       area: 'index.css',
@@ -2947,6 +2888,12 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
       count: 2,
     },
   ],
+  '--statusbar-no-folder-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
   '--statusbar-remote-background': [
     {
       area: 'index.css',
@@ -2962,7 +2909,7 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   '--success': [
     {
       area: 'index.css',
-      count: 13,
+      count: 15,
     },
     {
       area: 'components',
@@ -3251,6 +3198,18 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       area: 'index.css',
       count: 4,
+    },
+  ],
+  '--testing-icon-failed': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--testing-icon-passed': [
+    {
+      area: 'index.css',
+      count: 1,
     },
   ],
   '--text-sm': [
