@@ -4,6 +4,7 @@ import { classifySqlRisk } from '../../src/lib/panel-ux/classify-sql-risk';
 import { countdownSeconds } from '../../src/lib/panel-ux/countdown-seconds';
 import { diagramSnapGuides } from '../../src/lib/panel-ux/diagram-snap-guides';
 import { filterTabsByQuery } from '../../src/lib/panel-ux/filter-tabs-by-query';
+import { formatRowCopy, ROW_COPY_FORMATS } from '../../src/lib/panel-ux/format-row-copy';
 import { nextDiagramSelection } from '../../src/lib/panel-ux/next-diagram-selection';
 import { parseQueryHistoryStore } from '../../src/lib/panel-ux/parse-query-history-store';
 import {
@@ -190,5 +191,25 @@ describe('panel UX helpers (§20)', () => {
     expect(loadQueryHistoryStore(storage)).toEqual(store);
     saveQueryHistoryStore({ history: [], saved: [] }, storage);
     expect(loadQueryHistoryStore(storage)).toEqual({ history: [], saved: [] });
+  });
+
+  test('row copy formats carry the grid columns in order', () => {
+    const columns = ['id', 'name', 'note', 'meta'];
+    const row = { id: 7, name: 'a, "b"', note: null, meta: { ok: true }, hidden: 'x' };
+    expect(ROW_COPY_FORMATS).toEqual(['tsv', 'csv', 'json', 'markdown']);
+    expect(formatRowCopy(columns, row, 'tsv')).toBe('7\ta, "b"\tNULL\t{"ok":true}');
+    expect(formatRowCopy(columns, row, 'csv')).toBe(
+      'id,name,note,meta\r\n7,"a, ""b""",,"{""ok"":true}"',
+    );
+    expect(formatRowCopy(columns, row, 'markdown')).toBe(
+      '| id | name | note | meta |\n| --- | --- | --- | --- |\n| 7 | a, "b" | NULL | {"ok":true} |',
+    );
+    expect(JSON.parse(formatRowCopy(columns, row, 'json'))).toEqual(row);
+  });
+
+  test('markdown row copy escapes pipes and line breaks', () => {
+    expect(formatRowCopy(['a|b'], { 'a|b': 'x|y\nz' }, 'markdown')).toBe(
+      '| a\\|b |\n| --- |\n| x\\|y<br>z |',
+    );
   });
 });

@@ -596,5 +596,9 @@ export default {
     sqlRemoveSavedQuery: 'Odebrat uložený dotaz',
     sqlQueryHistory: 'Historie dotazů',
     sqlClearHistory: 'Vymazat historii dotazů',
+    copyRowTsv: 'Kopírovat řádek (TSV)',
+    copyRowCsv: 'Kopírovat řádek (CSV)',
+    copyRowJson: 'Kopírovat řádek (JSON)',
+    copyRowMarkdown: 'Kopírovat řádek (Markdown)',
   },
 };

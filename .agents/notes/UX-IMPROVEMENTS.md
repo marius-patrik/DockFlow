@@ -834,7 +834,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   read-only before the confirm, EN/CS/SK, failed counts stated.
   Remaining: connection-state audit.)
 - [ ] **P0** Grid: keyboard editing, copy formats, filter builder +
-  raw WHERE, export CSV/JSON with progress.
+  raw WHERE, export CSV/JSON with progress. (TODO row 61: row copy in
+  TSV/CSV/JSON/Markdown from clipboard menu, context menu and toolbar,
+  EN/CS/SK, `formatRowCopy` unit-tested; remaining: keyboard-editing
+  audit, filter builder + raw WHERE, export with progress.)
 - [ ] **P1** Schema browser search, ER diagram, query history + saved
   queries, explain-plan viewer. (Query history + saved queries done:
   every run recorded account-scoped, deduped, capped at 50, failed

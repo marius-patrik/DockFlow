@@ -428,5 +428,9 @@ export default {
     sqlRemoveSavedQuery: 'Remove saved query',
     sqlQueryHistory: 'Query history',
     sqlClearHistory: 'Clear query history',
+    copyRowTsv: 'Copy row (TSV)',
+    copyRowCsv: 'Copy row (CSV)',
+    copyRowJson: 'Copy row (JSON)',
+    copyRowMarkdown: 'Copy row (Markdown)',
   },
 };
