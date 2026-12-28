@@ -30,7 +30,8 @@
     "dead-code": "bun run scripts/dead-code.ts",
     "cleanup:branches": "bun run scripts/cleanup-branches.ts",
     "version:print": "bun scripts/app-version.ts",
-    "version:stamp": "bun scripts/app-version.ts --write"
+    "version:stamp": "bun scripts/app-version.ts --write",
+    "github:sync": "bun run scripts/github-sync-branches.ts"
   },
   "type": "module",
   "version": "0.1.2235",
