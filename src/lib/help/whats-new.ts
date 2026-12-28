@@ -470,6 +470,42 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Three new tiling layouts: BSP (balanced splits), Centre main (main window centred with side stacks) and Main + bottom stack — pick them in the window overview or cycle layouts as usual',
+    surface: 'Window manager',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Floating window stacking: raise/lower a window (mod+alt+PageUp/PageDown) or bring it to front / send it to back (add Shift) — stacking order now persists, and always-on-top windows stay in their own band above the rest',
+    surface: 'Window manager',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Move/resize window modes: mod+alt+shift+m / +r, then arrows or hjkl nudge the window (Shift for coarse steps, Tab switches move/resize, Enter exits) — tiled windows swap, floating windows move',
+    surface: 'Window manager',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Window focus modes: pick click-to-focus, focus-follows-mouse or strict focus in the window overview (hover-focused floating windows autoraise after a short delay), and walk back/forward through your focus history with mod+alt+, / .',
+    surface: 'Window manager',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Display zones: split the viewport into virtual monitors (halves, thirds, quadrants, main + side) from the window overview, snap windows to a zone, and move them between zones with mod+alt+shift+[ / ] keeping their relative position and size',
+    surface: 'Window manager',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Layout presets: save the current window arrangement from the window overview (or the command palette), then re-apply, rename or delete it any time — each preset card shows a mini-map of the saved layout',
+    surface: 'Window manager',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Theme editor catalogue cleaned up: duplicate and legacy-alias variables removed, so each variable appears once with the default the app actually uses',
     surface: 'Settings → Appearance',
   },

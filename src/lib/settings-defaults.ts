@@ -43,6 +43,8 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'general.windowGap': 0,
   'general.mainStackRatio': 55,
   'general.windowSnapEnabled': true,
+  'general.windowFocusMode': 'click',
+  'general.windowAutoRaiseDelayMs': 250,
   'general.secondaryPanelToggleLocation': 'statusbar',
   'general.secondarySidebarEnabled': true,
   'general.secondarySidebarSide': 'left',
