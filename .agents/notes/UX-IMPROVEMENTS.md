@@ -277,9 +277,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   focus trapped in dialogs/menus/palette and restored on close.
 - [x] **P0** Skip links + landmarks: one `<main>`, labelled navs,
   `html lang` follows i18n locale (empty today) — accept: DOM audit.
-- [ ] **P0** Every icon-only control has an accessible name; every input
-  a label; live regions announce toasts, save state, chat streaming
-  completion, terminal bell (opt-in).
+- [ ] **P0** Every icon-only control has an accessible name (done
+  2026-12-28: 34 labelled, gate `icon-button-accessible-names.test.ts`);
+  every input a label; live regions announce toasts, save state, chat
+  streaming completion, terminal bell (opt-in).
 - [ ] **P0** Full keyboard paths for drag operations (tab move, panel
   split/float, pinned reorder, diagram edit, file move) with visible
   drop indicators.
