@@ -65,8 +65,8 @@ import { nodeGroupProcedures } from './blender-node-groups';
 import { paintProcedures } from './blender-paint';
 import { paintBrushInput } from './blender-paint-input';
 import { particleProcedures, particleSystemInput } from './blender-particles';
-import { physicsProcedures, physicsWorldInput } from './blender-physics';
 import { performanceInput, performanceProcedures } from './blender-performance';
+import { physicsProcedures, physicsWorldInput } from './blender-physics';
 import { renderInput, renderProcedures } from './blender-rendering';
 import { sceneObjectProcedures } from './blender-scene-objects';
 import {

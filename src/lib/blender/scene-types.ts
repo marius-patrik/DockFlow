@@ -2274,13 +2274,32 @@ export interface BlenderPerformance {
     proxyRatio: number;
   };
   depsgraph: { parallelEvaluation: boolean; workerCount: number };
-  undo: { stepLimit: number; memoryBudgetMb: number; deltaUndo: boolean; steps: BlenderPerfUndoStep[] };
+  undo: {
+    stepLimit: number;
+    memoryBudgetMb: number;
+    deltaUndo: boolean;
+    steps: BlenderPerfUndoStep[];
+  };
   jobs: { maxConcurrent: number; queue: BlenderPerfJob[] };
   save: { backgroundSave: boolean; autosaveMinutes: number };
   load: { progressive: boolean; placeholderBounds: boolean; objectsPerBatch: number };
-  textureCache: { budgetMb: number; eviction: 'lru' | 'lfu'; lastUsed: Record<string, number>; useCounts: Record<string, number> };
-  renderer: { path: 'auto' | 'webgpu' | 'webgl2'; panelLazyLoad: boolean; panelChunkBudgetKb: number };
-  collaboration: { presenceEnabled: boolean; remoteSelection: boolean; conflictStrategy: 'lastWriter' | 'actorTiebreak'; presence: BlenderPerfPresence[] };
+  textureCache: {
+    budgetMb: number;
+    eviction: 'lru' | 'lfu';
+    lastUsed: Record<string, number>;
+    useCounts: Record<string, number>;
+  };
+  renderer: {
+    path: 'auto' | 'webgpu' | 'webgl2';
+    panelLazyLoad: boolean;
+    panelChunkBudgetKb: number;
+  };
+  collaboration: {
+    presenceEnabled: boolean;
+    remoteSelection: boolean;
+    conflictStrategy: 'lastWriter' | 'actorTiebreak';
+    presence: BlenderPerfPresence[];
+  };
 }
 
 export interface BlenderSceneDocument {

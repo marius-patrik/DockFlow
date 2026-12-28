@@ -5817,6 +5817,22 @@ Older entries: `docs/maintenance-log-archive.md`.
   + MCP checks. Compound parity boxes stay unchecked (715 open),
   §20 annotated. No OS hotkey capture/tablet hardware events yet
   — model, resolution and field maths are real over scene data.
+- 2026-12-28: 3D parity slice 39 performance & large scenes
+  (`docs/plans/blender-performance.md`): engine `performance.ts` /
+  `performance-operators.ts` (scene statistics + instancing
+  draw-call analysis, frame-budget cost model, simplify plan,
+  streaming chunks/compression/LOD bands, progressive load,
+  depsgraph tagged updates + parallel batches, delta-undo
+  budgeting/eviction, job queue scheduling, texture-cache
+  LRU/LFU eviction, deterministic hash, WebGPU/WebGL2 matrix,
+  presence + conflict resolution),
+  `blender.performance/performanceEvaluate/performanceOperator`
+  auto-MCP, Performance sidebar section EN/CS/SK. Unit tests
+  12/12; blender-smoke performance + MCP checks. Compound parity
+  boxes stay unchecked (715 open), §21 annotated. No live fps
+  measurement/GPU instancing/socket streaming yet — statistics,
+  plans, tagging, budgeting and scheduling are real over scene
+  data.
 - 2026-12-27: CAD parity slice 31 draft/combine/move/align depth
   (§4, off main tip 416524ff since dev lags 105 commits): draft pull
   axis/flip + parting plane + split-face both-ways (halve, opposite

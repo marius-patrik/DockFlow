@@ -52,8 +52,8 @@ export function PerformanceProperties({ document, onOperator }: Props) {
         {stats.instancedDrawCalls}/{stats.naiveDrawCalls} {t('blenderPerformance.drawCalls')}
       </p>
       <p className="text-xs text-muted-foreground">
-        {t('blenderPerformance.frameBudget')}: {budget.estimatedFrameMs} ms / {budget.budgetMs} ms
-        ({budget.targetFps} fps) ·{' '}
+        {t('blenderPerformance.frameBudget')}: {budget.estimatedFrameMs} ms / {budget.budgetMs} ms (
+        {budget.targetFps} fps) ·{' '}
         {budget.withinBudget
           ? t('blenderPerformance.withinBudget')
           : t('blenderPerformance.overBudget')}{' '}
@@ -72,7 +72,11 @@ export function PerformanceProperties({ document, onOperator }: Props) {
             ['load.placeholderBounds', state.load.placeholderBounds, 'placeholderBounds'],
             ['renderer.panelLazyLoad', state.renderer.panelLazyLoad, 'panelLazyLoad'],
             ['collaboration.presenceEnabled', state.collaboration.presenceEnabled, 'presence'],
-            ['collaboration.remoteSelection', state.collaboration.remoteSelection, 'remoteSelection'],
+            [
+              'collaboration.remoteSelection',
+              state.collaboration.remoteSelection,
+              'remoteSelection',
+            ],
           ] as const
         ).map(([key, value, label]) => (
           <Button
@@ -86,7 +90,11 @@ export function PerformanceProperties({ document, onOperator }: Props) {
         ))}
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        {numberField('frameBudget.targetFps', state.frameBudget.targetFps, t('blenderPerformance.targetFps'))}
+        {numberField(
+          'frameBudget.targetFps',
+          state.frameBudget.targetFps,
+          t('blenderPerformance.targetFps'),
+        )}
         {numberField(
           'simplify.subdivLevelsViewport',
           state.simplify.subdivLevelsViewport,
@@ -97,10 +105,26 @@ export function PerformanceProperties({ document, onOperator }: Props) {
           state.simplify.textureSizeLimit,
           t('blenderPerformance.textureLimit'),
         )}
-        {numberField('depsgraph.workerCount', state.depsgraph.workerCount, t('blenderPerformance.workers'))}
-        {numberField('undo.memoryBudgetMb', state.undo.memoryBudgetMb, t('blenderPerformance.undoBudgetMb'))}
-        {numberField('jobs.maxConcurrent', state.jobs.maxConcurrent, t('blenderPerformance.maxConcurrent'))}
-        {numberField('streaming.chunkSizeKb', state.streaming.chunkSizeKb, t('blenderPerformance.chunkKb'))}
+        {numberField(
+          'depsgraph.workerCount',
+          state.depsgraph.workerCount,
+          t('blenderPerformance.workers'),
+        )}
+        {numberField(
+          'undo.memoryBudgetMb',
+          state.undo.memoryBudgetMb,
+          t('blenderPerformance.undoBudgetMb'),
+        )}
+        {numberField(
+          'jobs.maxConcurrent',
+          state.jobs.maxConcurrent,
+          t('blenderPerformance.maxConcurrent'),
+        )}
+        {numberField(
+          'streaming.chunkSizeKb',
+          state.streaming.chunkSizeKb,
+          t('blenderPerformance.chunkKb'),
+        )}
         {numberField(
           'textureCache.budgetMb',
           state.textureCache.budgetMb,

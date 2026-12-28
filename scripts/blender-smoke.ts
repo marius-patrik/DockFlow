@@ -57,8 +57,6 @@ import {
 import { importGltfObjects, parseGltfJson } from '../src/lib/blender/import-gltf';
 import { evaluateNumericExpression, inputReadout, normalizeInput } from '../src/lib/blender/input';
 import { applyInputOperator } from '../src/lib/blender/input-operators';
-import { performanceReadout } from '../src/lib/blender/performance';
-import { applyPerformanceOperator } from '../src/lib/blender/performance-operators';
 import {
   applySlotOperator,
   assignFacesToSlot,
@@ -82,6 +80,8 @@ import {
   samplePaint,
 } from '../src/lib/blender/paint';
 import { applyParticleOperator, evaluateParticleSystem } from '../src/lib/blender/particles';
+import { performanceReadout } from '../src/lib/blender/performance';
+import { applyPerformanceOperator } from '../src/lib/blender/performance-operators';
 import { applyPhysicsOperator, evaluatePhysics } from '../src/lib/blender/physics';
 import { primitiveMesh } from '../src/lib/blender/primitive-mesh';
 import { applyRenderOperator, evaluateCompositor, renderPlan } from '../src/lib/blender/rendering';
