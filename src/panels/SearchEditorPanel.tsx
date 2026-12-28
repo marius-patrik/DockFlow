@@ -187,7 +187,7 @@ export function SearchEditorPanel(props: SearchEditorPanelProps) {
         <FormErrorSummary errors={formErrors} />
         <label
           htmlFor={queryFieldId}
-          className="block text-[11px] font-medium text-muted-foreground"
+          className="block text-xs font-medium text-muted-foreground"
         >
           {t('searchEditor.query')}
           <RequiredMark />
