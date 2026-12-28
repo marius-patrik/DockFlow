@@ -401,7 +401,7 @@ export function ColourPanel({
           onChange={(color) => setValues(colorValues(color, mode))}
         />
       </div>
-      {warning && <p className="text-xs text-amber-600 dark:text-amber-400">⚠ {warning}</p>}
+      {warning && <p className="text-xs text-warning">⚠ {warning}</p>}
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <label className="flex items-center gap-1">
           <input type="checkbox" checked={spot} onChange={(e) => setSpot(e.target.checked)} />

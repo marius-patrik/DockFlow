@@ -3,6 +3,8 @@ import { Play, Search, Sparkles, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { parseRecentSearches, pushRecentSearch } from '@/lib/music-discovery';
+import { MUSIC_HOME_SECTIONS, normaliseSections, orderHomeSections } from '@/lib/music-settings';
+import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
 
 /**
@@ -112,6 +114,12 @@ export function MusicDiscoveryView({
   };
 
   const facets = search.data?.facets;
+  // music.homeSections: user order/visibility for the home sections.
+  const homeOrder = orderHomeSections(
+    normaliseSections(useSetting<string>('music.homeSections'), MUSIC_HOME_SECTIONS),
+  );
+  const homeSectionStyle = (id: (typeof homeOrder)[number]) =>
+    homeOrder.includes(id) ? { order: homeOrder.indexOf(id) } : { display: 'none' as const };
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -283,7 +291,7 @@ export function MusicDiscoveryView({
             <p className="text-sm text-muted-foreground">{t('music.discoverEmpty')}</p>
           )}
           {home.data && home.data.quickPicks.length > 0 && (
-            <section>
+            <section style={homeSectionStyle('quickPicks')}>
               <h3 className="mb-1 flex items-center gap-1 text-sm font-medium">
                 <Sparkles className="size-4" /> {t('music.discoverQuickPicks')}
               </h3>
@@ -293,7 +301,7 @@ export function MusicDiscoveryView({
             </section>
           )}
           {home.data && home.data.jumpBackIn.length > 0 && (
-            <section>
+            <section style={homeSectionStyle('jumpBackIn')}>
               <h3 className="mb-1 text-sm font-medium">{t('music.discoverJumpBackIn')}</h3>
               {home.data.jumpBackIn.map((track) => (
                 <TrackRow key={track.id} track={track} onPlay={onPlaySet} />
@@ -301,7 +309,7 @@ export function MusicDiscoveryView({
             </section>
           )}
           {home.data && home.data.madeForYou.length > 0 && (
-            <section>
+            <section style={homeSectionStyle('madeForYou')}>
               <h3 className="mb-1 text-sm font-medium">{t('music.discoverMadeForYou')}</h3>
               {home.data.madeForYou.map((rec) => (
                 <TrackRow
@@ -314,7 +322,7 @@ export function MusicDiscoveryView({
             </section>
           )}
           {home.data?.becauseYouListened.map((row) => (
-            <section key={row.artist}>
+            <section key={row.artist} style={homeSectionStyle('becauseYouListened')}>
               <h3 className="mb-1 text-sm font-medium">
                 {t('music.discoverBecause', { artist: row.artist })}
               </h3>
@@ -329,7 +337,7 @@ export function MusicDiscoveryView({
             </section>
           ))}
           {home.data && home.data.newInLibrary.length > 0 && (
-            <section>
+            <section style={homeSectionStyle('newInLibrary')}>
               <h3 className="mb-1 text-sm font-medium">{t('music.discoverNewInLibrary')}</h3>
               {home.data.newInLibrary.map((track) => (
                 <TrackRow key={track.id} track={track} onPlay={onPlaySet} />

@@ -1,3 +1,5 @@
+export type HostAuthMethod = 'agent' | 'identity-file' | 'keychain-key' | 'keychain-password';
+
 /** SSH host contract (docs/plans/ssh-hosts.md). Local is the built-in host. */
 export interface HostInfo {
   id: 'local' | number;
@@ -11,6 +13,8 @@ export interface HostInfo {
   defaultPath: string | null;
   sshAlias: string | null;
   source: 'builtin' | 'manual' | 'ssh-config';
+  authMethod: HostAuthMethod;
+  credentialItemId: string | null;
 }
 
 export const LOCAL_HOST: HostInfo = {
@@ -25,4 +29,6 @@ export const LOCAL_HOST: HostInfo = {
   defaultPath: null,
   sshAlias: null,
   source: 'builtin',
+  authMethod: 'agent',
+  credentialItemId: null,
 };

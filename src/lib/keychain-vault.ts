@@ -12,8 +12,6 @@ export { parseImport } from './keychain-vault/parse-import';
 export { toPlaintextCsv } from './keychain-vault/to-plaintext-csv';
 export {
   type KeychainCategory,
-  type KeychainSearch,
   useKeychainSearch,
 } from './keychain-vault/use-keychain-search';
 export { useVaultStore } from './keychain-vault/use-vault-store';
-export type { VaultStatus } from './keychain-vault/vault-state';

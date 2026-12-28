@@ -1,0 +1,11 @@
+id: windows-xp
+label: Windows XP
+description: "Windows XP Luna: blue gradient taskbar and title bars, green Start button, beige surfaces, Tahoma, red close button."
+stack:
+  - layout
+  - color
+  - ui-icons
+  - file-icons
+  - context-menu
+  - keybindings
+  - video

@@ -20,16 +20,94 @@ const doc = {
   name: 'Poster',
   artboards: [{ id: 'ab1', name: 'Main', x: 0, y: 0, width: 100, height: 100 }],
   layers: [
-    { id: 'top', name: 'Top', color: '#f00', visible: true, locked: false, template: false, print: true, dimImages: 50, preview: true, outline: false },
-    { id: 'bottom', name: 'Bottom', color: '#00f', visible: true, locked: false, template: false, print: true, dimImages: 50, preview: true, outline: false },
+    {
+      id: 'top',
+      name: 'Top',
+      color: '#f00',
+      visible: true,
+      locked: false,
+      template: false,
+      print: true,
+      dimImages: 50,
+      preview: true,
+      outline: false,
+    },
+    {
+      id: 'bottom',
+      name: 'Bottom',
+      color: '#00f',
+      visible: true,
+      locked: false,
+      template: false,
+      print: true,
+      dimImages: 50,
+      preview: true,
+      outline: false,
+    },
   ],
   nodes: [
-    { kind: 'image', id: 'img1', name: 'Photo', appearance, visible: true, locked: false, layerId: 'bottom' },
-    { kind: 'shape', id: 'sh1', name: 'Čtverec', shape: 'rect', x: 0, y: 0, width: 10, height: 10, appearance, visible: true, locked: false, layerId: 'top', altText: 'Red square logo' },
-    { kind: 'shape', id: 'sh2', name: 'Hidden', shape: 'rect', x: 0, y: 0, width: 5, height: 5, appearance, visible: false, locked: false, layerId: 'top' },
-    { kind: 'group', id: 'g1', name: 'Group', appearance, visible: true, locked: false, layerId: 'top', altText: 'image of chart.png', children: [
-      { kind: 'text', id: 't1', name: 'Label', text: 'Hello', x: 0, y: 0, fontSize: 12, appearance, visible: true, locked: false },
-    ] },
+    {
+      kind: 'image',
+      id: 'img1',
+      name: 'Photo',
+      appearance,
+      visible: true,
+      locked: false,
+      layerId: 'bottom',
+    },
+    {
+      kind: 'shape',
+      id: 'sh1',
+      name: 'Čtverec',
+      shape: 'rect',
+      x: 0,
+      y: 0,
+      width: 10,
+      height: 10,
+      appearance,
+      visible: true,
+      locked: false,
+      layerId: 'top',
+      altText: 'Red square logo',
+    },
+    {
+      kind: 'shape',
+      id: 'sh2',
+      name: 'Hidden',
+      shape: 'rect',
+      x: 0,
+      y: 0,
+      width: 5,
+      height: 5,
+      appearance,
+      visible: false,
+      locked: false,
+      layerId: 'top',
+    },
+    {
+      kind: 'group',
+      id: 'g1',
+      name: 'Group',
+      appearance,
+      visible: true,
+      locked: false,
+      layerId: 'top',
+      altText: 'image of chart.png',
+      children: [
+        {
+          kind: 'text',
+          id: 't1',
+          name: 'Label',
+          text: 'Hello',
+          x: 0,
+          y: 0,
+          fontSize: 12,
+          appearance,
+          visible: true,
+          locked: false,
+        },
+      ],
+    },
   ] as VectorNode[],
 };
 
@@ -54,10 +132,18 @@ describe('vector accessibility §24', () => {
   });
 
   test('announcements localise EN/CS/SK and never colour alone', () => {
-    expect(announce({ type: 'selection', name: 'Logo', kind: 'shape', position: 2, total: 5 })).toBe('Logo, shape, selected, 2 of 5');
-    expect(announce({ type: 'selection', name: 'Logo', kind: 'shape', position: 2, total: 5 }, 'cs')).toContain('vybráno');
-    expect(announce({ type: 'message', severity: 'error', message: 'Missing font' }, 'sk')).toBe('Chyba: Missing font');
-    expect(announce({ type: 'comment', position: 1, total: 2, resolved: false, text: 'Fix' })).toContain('unresolved');
+    expect(
+      announce({ type: 'selection', name: 'Logo', kind: 'shape', position: 2, total: 5 }),
+    ).toBe('Logo, shape, selected, 2 of 5');
+    expect(
+      announce({ type: 'selection', name: 'Logo', kind: 'shape', position: 2, total: 5 }, 'cs'),
+    ).toContain('vybráno');
+    expect(announce({ type: 'message', severity: 'error', message: 'Missing font' }, 'sk')).toBe(
+      'Chyba: Missing font',
+    );
+    expect(
+      announce({ type: 'comment', position: 1, total: 2, resolved: false, text: 'Fix' }),
+    ).toContain('unresolved');
   });
 
   test('alt audit flags missing, redundant, filename, artboard', () => {
@@ -82,12 +168,20 @@ describe('vector accessibility §24', () => {
   });
 
   test('keyboard anchor editing moves handles with point', () => {
-    const subpaths = [{ closed: false, anchors: [
-      { point: { x: 10, y: 10 }, inHandle: { x: 5, y: 10 }, outHandle: { x: 15, y: 10 } },
-      { point: { x: 20, y: 20 } },
-    ] }];
+    const subpaths = [
+      {
+        closed: false,
+        anchors: [
+          { point: { x: 10, y: 10 }, inHandle: { x: 5, y: 10 }, outHandle: { x: 15, y: 10 } },
+          { point: { x: 20, y: 20 } },
+        ],
+      },
+    ];
     const nudged = editAnchor(subpaths, 0, 0, { kind: 'nudge', dx: 1, dy: -2 });
-    expect(nudged?.subpaths[0]?.anchors[0]).toMatchObject({ point: { x: 11, y: 8 }, inHandle: { x: 6, y: 8 } });
+    expect(nudged?.subpaths[0]?.anchors[0]).toMatchObject({
+      point: { x: 11, y: 8 },
+      inHandle: { x: 6, y: 8 },
+    });
     expect(nudged?.announcement).toContain('Anchor 1 of 2');
     const handle = editAnchor(subpaths, 0, 0, { kind: 'set', x: 3, y: 4, handle: 'in' });
     expect(handle?.subpaths[0]?.anchors[0]?.inHandle).toEqual({ x: 3, y: 4 });
@@ -101,6 +195,11 @@ describe('vector accessibility §24', () => {
     ];
     expect(commentPinList(pins)[1]).toMatchObject({ position: 2, total: 2 });
     expect(nextUnresolvedPin(pins, 'b')?.id).toBe('b');
-    expect(nextUnresolvedPin(pins.map((p) => ({ ...p, resolved: true })), null)).toBeNull();
+    expect(
+      nextUnresolvedPin(
+        pins.map((p) => ({ ...p, resolved: true })),
+        null,
+      ),
+    ).toBeNull();
   });
 });

@@ -1,11 +1,11 @@
 import { eq } from 'drizzle-orm';
 import { userSettings } from '../../db/schema';
-import { isPercyOwner } from '../percy';
+import { isMachineOwner } from '../assistant';
 import { requireDb } from '../procedure';
 import type { SessionUser } from './session-user';
 
 export async function internalTablesRevealed(user: SessionUser): Promise<boolean> {
-  if (!(await isPercyOwner(user))) return false;
+  if (!(await isMachineOwner(user))) return false;
   const db = requireDb();
   const [row] = await db
     .select()

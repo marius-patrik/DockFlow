@@ -20,7 +20,7 @@ export interface ContextProducer {
 }
 
 export type ContextDestination =
-  { kind: 'chat' } | { kind: 'percy' } | { kind: 'acp'; agentId?: string };
+  { kind: 'chat' } | { kind: 'assistant' } | { kind: 'acp'; agentId?: string };
 
 const producers = new Map<string, ContextProducer>();
 
@@ -65,11 +65,14 @@ function loadDestination(): ContextDestination {
     const parsed = JSON.parse(
       localStorage.getItem(DESTINATION_KEY) ?? 'null',
     ) as ContextDestination | null;
-    if (parsed && ['chat', 'percy', 'acp'].includes(parsed.kind)) return parsed;
+    // Legacy stored destinations used kind 'percy' before the assistant
+    // generalisation; migrate them instead of dropping the preference.
+    if (parsed && (parsed.kind as string) === 'percy') return { kind: 'assistant' };
+    if (parsed && ['chat', 'assistant', 'acp'].includes(parsed.kind)) return parsed;
   } catch {
     // fall through
   }
-  return { kind: 'percy' };
+  return { kind: 'chat' };
 }
 
 interface ContextBusState {

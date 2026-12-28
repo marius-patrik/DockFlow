@@ -16,7 +16,7 @@ import {
   parsePodcastDirectoryResult,
   parsePodcastFeed,
 } from '../lib/music-podcast';
-import { auth } from './auth';
+import { getAuth } from './auth';
 import { fetchUpstream } from './fetch-upstream';
 import { protectedProcedure, requireDb } from './procedure';
 import { assertUpstreamUrlAllowed } from './upstream-url';
@@ -466,7 +466,7 @@ export async function handleMusicPodcastEpisode(request: Request): Promise<Respo
   const url = new URL(request.url);
   const match = url.pathname.match(/^\/api\/music\/podcast-episode\/(\d+)$/);
   if (!match) return null;
-  const session = await auth.api.getSession({ headers: request.headers });
+  const session = await getAuth().api.getSession({ headers: request.headers });
   if (!session) return Response.json({ error: 'unauthorized' }, { status: 401 });
   const db = requireDb();
   const [episode] = await db

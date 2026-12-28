@@ -3,6 +3,14 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { musicAcquisitions, musicTracks } from '../../db/schema';
+import {
+  acquisitionGate,
+  classifyAcquisitionLink,
+  freeProviderLicence,
+  resolveImportTarget,
+  scoreYoutubeCandidates,
+  youtubeEmbedLocation,
+} from '../../lib/music-acquisition';
 import { trackWaveformPeaks } from '../music-waveform';
 import { hostProcedure, protectedProcedure, requireDb } from '../procedure';
 import { acquire } from './acquire';
@@ -47,4 +55,65 @@ export const musicAcquisitionProcedures = {
       .orderBy(desc(musicAcquisitions.createdAt))
       .limit(50);
   }),
+
+  // Slice 45 acquisition depth: classify + rights gate + import target
+  // before any download; YouTube auto-match scoring; licence display.
+  acquisitionPlan: protectedProcedure
+    .input(
+      z.object({
+        link: z.string().max(4096),
+        attested: z.boolean().default(false),
+        basis: z
+          .enum(['own-work', 'free-licence', 'purchased', 'public-domain'])
+          .nullable()
+          .default(null),
+        target: z.enum(['server', 'client-folder']).default('server'),
+        clientDeviceOnline: z.boolean().default(false),
+      }),
+    )
+    .query(({ input }) => {
+      const classified = classifyAcquisitionLink(input.link);
+      return {
+        classified,
+        gate: acquisitionGate(classified, { attested: input.attested, basis: input.basis }),
+        importTarget: resolveImportTarget({
+          requested: input.target,
+          clientDeviceOnline: input.clientDeviceOnline,
+        }),
+        embed:
+          classified.kind === 'youtube' && classified.videoId
+            ? youtubeEmbedLocation(classified.videoId)
+            : null,
+      };
+    }),
+  acquisitionYoutubeMatch: protectedProcedure
+    .input(
+      z.object({
+        track: z.object({
+          artist: z.string(),
+          title: z.string(),
+          durationSec: z.number().nullable(),
+        }),
+        candidates: z
+          .array(
+            z.object({
+              videoId: z.string(),
+              title: z.string(),
+              channel: z.string(),
+              durationSec: z.number().nullable(),
+              official: z.boolean(),
+            }),
+          )
+          .max(50),
+      }),
+    )
+    .query(({ input }) => scoreYoutubeCandidates(input.track, input.candidates)),
+  acquisitionLicence: protectedProcedure
+    .input(
+      z.object({
+        provider: z.enum(['jamendo', 'internet-archive', 'audius']),
+        licence: z.string().nullable(),
+      }),
+    )
+    .query(({ input }) => freeProviderLicence(input)),
 };

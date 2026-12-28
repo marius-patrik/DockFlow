@@ -1,0 +1,7 @@
+kind: context-menu
+label: Dockflow context menu
+settings:
+  general.contextMenu:
+    version: 1
+    targets: {}
+    customActions: []

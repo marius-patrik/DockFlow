@@ -138,7 +138,7 @@ describe('eagle import', () => {
     expect(board.tracks).toHaveLength(1);
     expect(board.vias[0]).toMatchObject({ x: 15, y: 20, drill: 0.3 });
     const mid = board.nets.find((net) => net.name === 'MID');
-    expect(board.footprints[0]?.pads[1]?.netId).toBe(mid?.id);
+    expect(board.footprints[0]?.pads[1]?.netId ?? -1).toBe(mid?.id ?? -2);
   });
   test('library import', () => {
     const libraryXml = EAGLE_SCH.slice(
@@ -158,7 +158,7 @@ describe('other foreign formats', () => {
     const pcb = importEasyEda(
       JSON.stringify({ docType: '3', shape: ['TRACK~1~1~NET1~0 0 100 0', 'VIA~50~50~2~1~NET1'] }),
     );
-    expect(pcb.board?.tracks[0]?.end[0]).toBeCloseTo(25.4);
+    expect(pcb.board?.tracks[0]?.end[0] ?? 0).toBeCloseTo(25.4);
     expect(pcb.board?.vias).toHaveLength(1);
     const sch = importEasyEda(
       JSON.stringify({ docType: '1', shape: ['W~0 0 100 0', 'N~50~0~0~VCC', 'J~50~0'] }),
@@ -178,7 +178,7 @@ describe('other foreign formats', () => {
       '*PADS-PCB*\n*PART*\nR1 0603\nR2 0603\n*NET*\n*SIGNAL* MID\nR1.2 R2.1\n*END*\n',
     );
     expect(board.footprints).toHaveLength(2);
-    expect(board.footprints[0]?.pads[0]?.netId).toBeGreaterThan(0);
+    expect(board.footprints[0]?.pads[0]?.netId ?? 0).toBeGreaterThan(0);
     const project = importAltiumProject(
       '[Document1]\nDocumentPath=Main.SchDoc\n[Document2]\nDocumentPath=Board.PcbDoc\n',
     );
@@ -205,7 +205,7 @@ describe('netlist import', () => {
     );
     const { board } = applyNetlistToBoard(emptyBoard(), parsed);
     const vcc = board.nets.find((net) => net.name === 'VCC');
-    expect(board.footprints[0]?.pads[0]?.netId).toBe(vcc?.id);
+    expect(board.footprints[0]?.pads[0]?.netId ?? -1).toBe(vcc?.id ?? -2);
   });
 });
 

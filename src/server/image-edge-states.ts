@@ -22,6 +22,7 @@ import {
   offlineQueuePlan,
   saveFailurePlan,
 } from '../lib/image-edge-states';
+import { ensureAgPsdCanvas } from './ensure-ag-psd-canvas';
 import {
   createDocument,
   type ImageDocument,
@@ -129,6 +130,7 @@ export async function recoverOpen(name: string, buffer: Buffer): Promise<Recover
   const header = diagnosis.psd;
   if (!header) return { diagnosis, doc: null, salvaged: 'none' };
   try {
+    ensureAgPsdCanvas();
     const psd = readPsd(buffer, {
       skipThumbnail: true,
       useImageData: true,
@@ -147,7 +149,7 @@ export async function recoverOpen(name: string, buffer: Buffer): Promise<Recover
               child.name ?? 'Layer',
               child.imageData.width,
               child.imageData.height,
-              child.imageData.data,
+              new Uint8ClampedArray(child.imageData.data),
               child.left ?? 0,
               child.top ?? 0,
               psd.width,
@@ -175,6 +177,7 @@ export async function recoverOpen(name: string, buffer: Buffer): Promise<Recover
     /* fall through */
   }
   try {
+    ensureAgPsdCanvas();
     const psd = readPsd(buffer, {
       skipThumbnail: true,
       useImageData: true,
@@ -194,7 +197,7 @@ export async function recoverOpen(name: string, buffer: Buffer): Promise<Recover
               'Background (recovered composite)',
               psd.imageData.width,
               psd.imageData.height,
-              psd.imageData.data,
+              new Uint8ClampedArray(psd.imageData.data),
             ),
           ],
           updatedAt: new Date().toISOString(),

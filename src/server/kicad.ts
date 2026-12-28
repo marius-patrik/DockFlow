@@ -19,29 +19,6 @@ import {
   updateBoardFromSchematic,
 } from '../lib/kicad/board';
 import {
-  attenuator,
-  boardProperties,
-  calculatorSummary,
-  chipLandPattern,
-  coax,
-  coplanarWaveguide,
-  electricalSpacing,
-  eSeriesFinder,
-  fixedRegulator,
-  microstrip,
-  rectangularWaveguide,
-  reflection,
-  regulatorDivider,
-  resistorColourDecode,
-  resistorColourEncode,
-  rfConversions,
-  stripline,
-  trackCurrentCapacity,
-  trackWidth,
-  twistedPair,
-  viaProperties,
-} from '../lib/kicad/calculators';
-import {
   archiveManifest,
   defaultProject,
   expandPathVariables,
@@ -96,17 +73,24 @@ import {
 } from '../lib/kicad/symbol-library';
 import { boardInput, pointInput as point, toBoard } from './kicad-board-input';
 import { kicadBoardSyncRouter } from './kicad-board-sync';
+import { kicadCalculatorRouter } from './kicad-calculator';
 import { kicadCustomisationRouter } from './kicad-customisation';
 import { kicadDesignBlocksRouter } from './kicad-design-blocks';
 import { kicadFootprintRouter } from './kicad-footprint';
 import { kicadGraphicsRouter } from './kicad-graphics';
 import { kicadLibrariesRouter } from './kicad-libraries';
 import { kicadLibraryRouter } from './kicad-library';
+import { kicadNavigationRouter } from './kicad-navigation';
 import { kicadOutputRouter } from './kicad-output';
 import { kicadPlacementRouter } from './kicad-placement';
+import { kicadProjectHomeRouter } from './kicad-project-home';
 import { kicadProjectLifecycleRouter } from './kicad-project-lifecycle';
+import { kicadProjectSettingsRouter } from './kicad-project-settings';
 import { kicadRoutingRouter } from './kicad-routing';
+import { kicadSchematicCanvasRouter } from './kicad-schematic-canvas';
 import { kicadSchematicChecksRouter } from './kicad-schematic-checks';
+import { kicadSchematicClipboardRouter } from './kicad-schematic-clipboard';
+import { kicadSchematicDirectivesRouter } from './kicad-schematic-directives';
 import { kicadSchematicEditorRouter } from './kicad-schematic-editor';
 import { kicadSchematicFieldsRouter } from './kicad-schematic-fields';
 import { kicadSchematicGraphicsRouter } from './kicad-schematic-graphics';
@@ -149,10 +133,16 @@ export const kicadRouter = t.router({
   zones: kicadZonesRouter,
   graphics: kicadGraphicsRouter,
   schematicEditor: kicadSchematicEditorRouter,
+  schematicCanvas: kicadSchematicCanvasRouter,
+  schematicClipboard: kicadSchematicClipboardRouter,
   schematicSymbols: kicadSchematicSymbolsRouter,
   schematicWiring: kicadSchematicWiringRouter,
   schematicHierarchy: kicadSchematicHierarchyRouter,
   schematicChecks: kicadSchematicChecksRouter,
+  schematicDirectives: kicadSchematicDirectivesRouter,
+  projectSettings: kicadProjectSettingsRouter,
+  navigation: kicadNavigationRouter,
+  projectHome: kicadProjectHomeRouter,
   boardSync: kicadBoardSyncRouter,
   schematicGraphics: kicadSchematicGraphicsRouter,
   designBlocks: kicadDesignBlocksRouter,
@@ -465,181 +455,7 @@ export const kicadRouter = t.router({
   scripting: kicadScriptingRouter,
   customisation: kicadCustomisationRouter,
   verify: kicadVerifyRouter,
-  calculator: t.router({
-    trackWidth: protectedProcedure
-      .input(
-        z.object({
-          currentA: z.number(),
-          temperatureRiseC: z.number(),
-          copperThicknessUm: z.number(),
-          layer: z.enum(['external', 'internal']),
-          lengthMm: z.number().optional(),
-          ambientC: z.number().optional(),
-        }),
-      )
-      .mutation(({ input }) => {
-        const result = trackWidth(input);
-        return { ...result, summary: calculatorSummary('Track width', result) };
-      }),
-    trackCurrentCapacity: protectedProcedure
-      .input(
-        z.object({
-          widthMm: z.number(),
-          copperThicknessUm: z.number(),
-          temperatureRiseC: z.number(),
-          layer: z.enum(['external', 'internal']),
-        }),
-      )
-      .mutation(({ input }) => trackCurrentCapacity(input)),
-    via: protectedProcedure
-      .input(
-        z.object({
-          drillMm: z.number(),
-          platingThicknessUm: z.number(),
-          boardThicknessMm: z.number(),
-          temperatureRiseC: z.number().optional(),
-        }),
-      )
-      .mutation(({ input }) => viaProperties(input)),
-    electricalSpacing: protectedProcedure
-      .input(
-        z.object({
-          voltageV: z.number(),
-          location: z.enum(['internal', 'externalUncoated', 'externalCoated']),
-        }),
-      )
-      .mutation(({ input }) => electricalSpacing(input)),
-    microstrip: protectedProcedure
-      .input(
-        z.object({
-          widthMm: z.number(),
-          heightMm: z.number(),
-          thicknessUm: z.number().optional(),
-          dielectricConstant: z.number(),
-          frequencyGhz: z.number().optional(),
-        }),
-      )
-      .mutation(({ input }) => microstrip(input)),
-    stripline: protectedProcedure
-      .input(
-        z.object({
-          widthMm: z.number(),
-          planeSpacingMm: z.number(),
-          thicknessUm: z.number().optional(),
-          dielectricConstant: z.number(),
-        }),
-      )
-      .mutation(({ input }) => stripline(input)),
-    coplanarWaveguide: protectedProcedure
-      .input(
-        z.object({
-          widthMm: z.number(),
-          gapMm: z.number(),
-          heightMm: z.number(),
-          dielectricConstant: z.number(),
-          grounded: z.boolean(),
-        }),
-      )
-      .mutation(({ input }) => coplanarWaveguide(input)),
-    twistedPair: protectedProcedure
-      .input(
-        z.object({
-          wireDiameterMm: z.number(),
-          separationMm: z.number(),
-          dielectricConstant: z.number(),
-        }),
-      )
-      .mutation(({ input }) => twistedPair(input)),
-    coax: protectedProcedure
-      .input(
-        z.object({
-          innerDiameterMm: z.number(),
-          outerDiameterMm: z.number(),
-          dielectricConstant: z.number(),
-        }),
-      )
-      .mutation(({ input }) => coax(input)),
-    rectangularWaveguide: protectedProcedure
-      .input(
-        z.object({ broadWallMm: z.number(), narrowWallMm: z.number(), frequencyGhz: z.number() }),
-      )
-      .mutation(({ input }) => rectangularWaveguide(input)),
-    attenuator: protectedProcedure
-      .input(
-        z.object({
-          topology: z.enum(['pi', 't', 'bridged-t']),
-          attenuationDb: z.number(),
-          impedanceOhm: z.number(),
-        }),
-      )
-      .mutation(({ input }) => attenuator(input)),
-    reflection: protectedProcedure
-      .input(z.object({ vswr: z.number().optional(), returnLossDb: z.number().optional() }))
-      .mutation(({ input }) => reflection(input)),
-    regulatorDivider: protectedProcedure
-      .input(
-        z.object({
-          referenceV: z.number(),
-          targetOutputV: z.number(),
-          r1Ohm: z.number(),
-          adjustCurrentUa: z.number().optional(),
-        }),
-      )
-      .mutation(({ input }) => regulatorDivider(input)),
-    fixedRegulator: protectedProcedure
-      .input(z.object({ part: z.string().max(20), inputV: z.number(), loadCurrentA: z.number() }))
-      .mutation(({ input }) => fixedRegulator(input)),
-    eSeriesFinder: protectedProcedure
-      .input(
-        z.object({ targetOhm: z.number(), series: z.enum(['E6', 'E12', 'E24', 'E96']).optional() }),
-      )
-      .mutation(({ input }) => eSeriesFinder(input)),
-    resistorColourDecode: protectedProcedure
-      .input(z.object({ bands: z.array(z.string().max(20)).min(4).max(5) }))
-      .mutation(({ input }) => resistorColourDecode(input.bands)),
-    resistorColourEncode: protectedProcedure
-      .input(
-        z.object({
-          resistanceOhm: z.number(),
-          tolerancePercent: z.number(),
-          bands: z.union([z.literal(4), z.literal(5)]).optional(),
-        }),
-      )
-      .mutation(({ input }) => resistorColourEncode(input)),
-    rfConversions: protectedProcedure
-      .input(
-        z.object({
-          frequencyMhz: z.number(),
-          powerDbm: z.number().optional(),
-          dielectricConstant: z.number().optional(),
-        }),
-      )
-      .mutation(({ input }) => rfConversions(input)),
-    boardProperties: protectedProcedure
-      .input(
-        z.object({
-          widthMm: z.number(),
-          heightMm: z.number(),
-          copperThicknessUm: z.number(),
-          coveragePercent: z.number().optional(),
-          padDiameterMm: z.number().optional(),
-          drillMm: z.number().optional(),
-          etchDepthUm: z.number().optional(),
-          etchUndercutUm: z.number().optional(),
-        }),
-      )
-      .mutation(({ input }) => boardProperties(input)),
-    chipLandPattern: protectedProcedure
-      .input(
-        z.object({
-          bodyLengthMm: z.number(),
-          bodyWidthMm: z.number(),
-          terminalLengthMm: z.number(),
-          density: z.enum(['A', 'B', 'C']),
-        }),
-      )
-      .mutation(({ input }) => chipLandPattern(input)),
-  }),
+  calculator: kicadCalculatorRouter,
   project: t.router({
     create: protectedProcedure
       .input(z.object({ name: z.string().min(1).max(100) }))

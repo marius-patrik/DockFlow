@@ -121,7 +121,7 @@ export const githubRefsProcedures = {
         branch: input.branch,
       });
       return {
-        protected: true,
+        protected: true as const,
         requiredStatusChecks: data.required_status_checks
           ? {
               strict: data.required_status_checks.strict,
@@ -143,7 +143,7 @@ export const githubRefsProcedures = {
         requiredConversationResolution: data.required_conversation_resolution?.enabled ?? false,
       };
     } catch (error) {
-      if ((error as { status?: number })?.status === 404) return { protected: false };
+      if ((error as { status?: number })?.status === 404) return { protected: false as const };
       return runGithub(() => Promise.reject(error));
     }
   }),

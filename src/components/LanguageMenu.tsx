@@ -94,7 +94,7 @@ export function AccountLanguageMenu() {
   return (
     <DropdownMenuSub>
       <DropdownMenuSubTrigger>
-        <Earth className="text-muted-foreground" /> Language
+        <Earth className="size-4 text-muted-foreground" /> Language
         <span className="ml-auto text-xs text-muted-foreground">{current?.label}</span>
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent className="w-44">
@@ -122,7 +122,7 @@ export function SignedOutLanguageMenu() {
       <DropdownMenuTrigger
         render={
           <SidebarMenuButton size="sm" tooltip="Language">
-            <Earth className="text-muted-foreground" />
+            <Earth className="size-4 text-muted-foreground" />
             <span>Language</span>
             <span className="ml-auto text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
               {current?.label}
@@ -154,7 +154,7 @@ export function ShellLanguageMenu({ region }: { region: ShellRegionId }) {
         <DropdownMenuTrigger
           render={
             <SidebarMenuButton size="sm" tooltip="Language">
-              <Earth className="text-muted-foreground" />
+              <Earth className="size-4 text-muted-foreground" />
               <span>Language</span>
               <span className="ml-auto text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
                 {current?.label}

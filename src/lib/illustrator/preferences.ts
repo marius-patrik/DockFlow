@@ -387,3 +387,95 @@ export function scratchQuotaCheck(
   const used = Math.max(0, Number.isFinite(usedMb) ? usedMb : 0);
   return { quotaMb, usedMb: used, over: used > quotaMb, remainingMb: Math.max(0, quotaMb - used) };
 }
+
+/** localStorage key WorkspacePanel persists preferences under. */
+export const VECTOR_WORKSPACE_STORAGE_KEY = 'dockflow-vector-workspace-v1';
+/** Same-tab event WorkspacePanel dispatches after a preference edit. */
+export const VECTOR_PREFERENCES_EVENT = 'dockflow:vector-preferences';
+
+/** Live preferences for the canvas panel (defaults when unset/corrupt). */
+export function loadVectorPreferences(): VectorPreferences {
+  try {
+    const raw = localStorage.getItem(VECTOR_WORKSPACE_STORAGE_KEY);
+    if (!raw) return defaultVectorPreferences();
+    const parsed = JSON.parse(raw) as { preferences?: unknown };
+    return normalizePreferencesStrict(parsed.preferences);
+  } catch {
+    return defaultVectorPreferences();
+  }
+}
+
+/** Canvas surround colour (stock #2b2b2e). */
+export function vectorCanvasColor(prefs: VectorPreferences): string {
+  const value = prefs.userInterface.canvasColor;
+  return /^#[0-9a-f]{6}$/i.test(value) ? value : '#2b2b2e';
+}
+
+/** Precise-cursors preference forces a crosshair over the canvas. */
+export function vectorCanvasCursor(
+  prefs: VectorPreferences,
+  toolCursor: string | undefined,
+): string | undefined {
+  return prefs.general.preciseCursors ? 'crosshair' : toolCursor;
+}
+
+/* settings-dead-b2: guides/grid, smart guides, UI prefs wired.
+ * Catalogue defaults equal the document viewPrefs defaults, so a
+ * non-default preference wins and stock behaviour is unchanged. */
+
+export function vectorGuideColor(prefs: VectorPreferences, docColor: string): string {
+  const value = prefs.guidesGrid.guideColor;
+  return value !== '#4dabf7' && /^#[0-9a-f]{6}$/i.test(value) ? value : docColor;
+}
+
+/** Guide dash pattern: dots preference wins, else the document style. */
+export function vectorGuideDash(prefs: VectorPreferences, docStyle: string): string | undefined {
+  if (prefs.guidesGrid.guideStyle === 'dots') return '0.1 4';
+  return docStyle === 'dashed' ? '6 4' : undefined;
+}
+
+export function vectorGridSpacing(prefs: VectorPreferences, docSpacing: number): number {
+  const value = prefs.guidesGrid.gridlineEvery;
+  return value !== 36 && value > 0 ? value : docSpacing;
+}
+
+export function vectorGridSubdivisions(prefs: VectorPreferences, docValue: number): number {
+  const value = Math.round(prefs.guidesGrid.subdivisions);
+  return value !== 4 && value >= 1 ? Math.min(100, value) : docValue;
+}
+
+/** Grid behind artwork unless preference or document puts it in front. */
+export function vectorGridInFront(prefs: VectorPreferences, docInFront: boolean): boolean {
+  return !prefs.guidesGrid.gridsInBack || docInFront;
+}
+
+export function vectorSmartGuidesEnabled(
+  prefs: VectorPreferences,
+  drawingEnabled: boolean,
+): boolean {
+  return prefs.guidesGrid.smartGuides && drawingEnabled;
+}
+
+export function vectorSmartGuideColor(prefs: VectorPreferences): string {
+  const value = prefs.guidesGrid.smartGuideColor;
+  return /^#[0-9a-f]{6}$/i.test(value) ? value : '#e8590c';
+}
+
+/** Constrain angle: non-zero preference wins over drawing options. */
+export function vectorConstrainAngle(prefs: VectorPreferences, drawingAngle: number): number {
+  return prefs.general.constrainAngle !== 0 ? prefs.general.constrainAngle : drawingAngle;
+}
+
+/** UI brightness filter for the canvas surround (stock dark = none). */
+export function vectorBrightnessFilter(prefs: VectorPreferences): string | undefined {
+  switch (prefs.userInterface.brightness) {
+    case 'medium-dark':
+      return 'brightness(1.15)';
+    case 'medium-light':
+      return 'brightness(1.35)';
+    case 'light':
+      return 'brightness(1.6)';
+    default:
+      return undefined;
+  }
+}

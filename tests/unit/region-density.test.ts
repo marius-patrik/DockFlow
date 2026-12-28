@@ -9,7 +9,7 @@ import { SETTING_DEFAULTS } from '../../src/lib/settings-defaults';
 import { THEME_MANAGED_KEYS } from '../../src/lib/theme-stack';
 
 const css = readFileSync(new URL('../../src/index.css', import.meta.url), 'utf8');
-const settings = readFileSync(new URL('../../settings.json', import.meta.url), 'utf8');
+const settings = readFileSync(new URL('../../settings.yaml', import.meta.url), 'utf8');
 
 describe('per-region density (§B)', () => {
   test('regions and keys', () => {
@@ -34,7 +34,7 @@ describe('per-region density (§B)', () => {
   test('schema, defaults and theme-managed membership', () => {
     for (const region of DENSITY_REGIONS) {
       const key = regionDensityKey(region);
-      expect(settings).toContain(`"key": "${key}"`);
+      expect(settings).toContain(`key: ${key}`);
       expect(SETTING_DEFAULTS[key]).toBe('inherit');
       expect(THEME_MANAGED_KEYS).toContain(key);
     }

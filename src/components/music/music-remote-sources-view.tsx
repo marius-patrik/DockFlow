@@ -11,7 +11,7 @@ import {
   type RemoteSourceId,
   type RemoteTrack,
 } from '@/lib/music-remote-sources';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 export interface PlayableRemoteTrack {
   title: string;
@@ -71,7 +71,7 @@ export function MusicRemoteSourcesView({
     ...trpc.music.remoteBrowse.queryOptions({ source: browseSource, collection, limit: 24 }),
     enabled: prefs[browseSource],
   });
-  const resolve = useMutation(trpc.music.remoteResolve.mutationOptions());
+  const client = useTRPCClient();
   const download = useMutation(trpc.music.remoteDownload.mutationOptions());
 
   const toggleSource = (id: RemoteSourceId) => {
@@ -86,7 +86,7 @@ export function MusicRemoteSourcesView({
     let playable = track;
     if (track.needsResolve || !track.streamUrl) {
       try {
-        const resolved = await resolve.mutateAsync({
+        const resolved = await client.music.remoteResolve.query({
           source: track.source,
           externalId: track.externalId,
         });

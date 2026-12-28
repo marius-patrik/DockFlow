@@ -114,7 +114,7 @@ export function DocumentEditorBar({ editor, onClose }: { editor: Editor; onClose
         </Button>
         <span className="flex-1" />
         <Button size="sm" variant="ghost" className="h-7 px-1" onClick={onClose}>
-          <HoverAnimatedIcon icon={XIcon} size={14} />
+          <HoverAnimatedIcon icon={XIcon} className="size-3.5" />
         </Button>
       </div>
       {failed ? (

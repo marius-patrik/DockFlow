@@ -2,13 +2,13 @@
  * Pure settings & customisation logic for the Music panel (slice 20).
  *
  * The canonical store is the shell settings system: `music.*` fields in
- * settings.json, synced per account (localStorage + Postgres) and
+ * settings.yaml, synced per account (localStorage + Postgres) and
  * editable in Settings → Music as well as the panel's Settings view.
  * This module resolves a raw settings-values record into typed,
  * clamped preferences and owns the list-shaped customisation that a
  * flat settings field cannot express well (custom EQ presets,
  * sidebar/home section order + visibility, source priorities,
- * scrobble service configs) as validated JSON-string settings.
+ * configs) as validated JSON-string settings.
  */
 import { explicitBadge } from '@/lib/music-enrichment';
 import { isOfflineQuality, type OfflineQuality } from '@/lib/music-offline';
@@ -37,7 +37,7 @@ export interface MusicSettings {
   scanIntervalHours: number;
   autoTag: boolean;
   lyricsSources: string[];
-  metadataSources: string[];
+  metadataSources: Array<(typeof METADATA_SOURCES)[number]>;
   sidebarSections: SectionCustomisation[];
   homeSections: SectionCustomisation[];
 }
@@ -68,6 +68,9 @@ export const MUSIC_SIDEBAR_SECTIONS = [
   'creation',
   'playlistTools',
   'playlistPages',
+  'mixes',
+  'sources',
+  'lyrics',
   'discover',
   'enrichment',
   'social',
@@ -113,15 +116,18 @@ function bool(value: unknown, fallback: boolean): boolean {
 }
 
 /** Ordered source priority: known sources only, deduped, missing appended. */
-export function normaliseSourcePriority(value: unknown, known: readonly string[]): string[] {
+export function normaliseSourcePriority<T extends string>(
+  value: unknown,
+  known: readonly T[],
+): T[] {
   const wanted = Array.isArray(value)
     ? value
     : typeof value === 'string'
       ? value.split(/[,\s]+/)
       : [];
-  const out: string[] = [];
+  const out: T[] = [];
   for (const item of wanted) {
-    const id = String(item).trim().toLowerCase();
+    const id = String(item).trim().toLowerCase() as T;
     if (known.includes(id) && !out.includes(id)) out.push(id);
   }
   for (const id of known) if (!out.includes(id)) out.push(id);
@@ -326,38 +332,76 @@ export function deleteCustomEqPreset(
   return presets.filter((p) => p.name.toLowerCase() !== name.trim().toLowerCase());
 }
 
-// --- Scrobble services -----------------------------------------------------
-
-export interface ScrobbleService {
-  id: 'lastfm' | 'listenbrainz' | 'librefm';
-  username: string;
-  /** Presence only — the token itself never round-trips through settings UI state. */
-  hasToken: boolean;
-  enabled: boolean;
+/** Equal-power fade-out factor for music.crossfadeSec (1 = full). */
+export function crossfadeOutFactor(remainingSec: number, crossfadeSec: number): number {
+  if (crossfadeSec <= 0 || !Number.isFinite(remainingSec)) return 1;
+  if (remainingSec >= crossfadeSec) return 1;
+  if (remainingSec <= 0) return 0;
+  return Math.sin((Math.PI / 2) * (remainingSec / crossfadeSec));
 }
 
-export const SCROBBLE_SERVICES = ['lastfm', 'listenbrainz', 'librefm'] as const;
-
-export function parseScrobbleServices(value: unknown): ScrobbleService[] {
-  const raw = typeof value === 'string' ? safeParse(value) : value;
-  const list = Array.isArray(raw) ? raw : [];
-  return SCROBBLE_SERVICES.map((id) => {
-    const entry = list.find(
-      (item) =>
-        item && typeof item === 'object' && (item as { id?: unknown | undefined }).id === id,
-    ) as Record<string, unknown> | undefined;
-    return {
-      id,
-      username: String(entry?.username ?? '')
-        .trim()
-        .slice(0, 80),
-      hasToken: entry?.hasToken === true,
-      enabled: entry?.enabled === true,
-    };
-  });
+/** Equal-power fade-in factor for music.crossfadeSec (1 = full). */
+export function crossfadeInFactor(elapsedSec: number, crossfadeSec: number): number {
+  if (crossfadeSec <= 0 || !Number.isFinite(elapsedSec)) return 1;
+  if (elapsedSec >= crossfadeSec) return 1;
+  if (elapsedSec <= 0) return 0;
+  return Math.sin((Math.PI / 2) * (elapsedSec / crossfadeSec));
 }
 
-/** A service scrobbles only when enabled, named, and credentialed. */
-export function activeScrobbleServices(services: readonly ScrobbleService[]): ScrobbleService[] {
-  return services.filter((s) => s.enabled && s.username.length > 0 && s.hasToken);
+/** Auto-tag on import applies only a confident top candidate. */
+export function pickAutoTagCandidate<T extends { score: number }>(
+  candidates: readonly T[],
+  minScore = 80,
+): T | null {
+  const best = candidates.reduce<T | null>(
+    (top, candidate) => (top === null || candidate.score > top.score ? candidate : top),
+    null,
+  );
+  return best !== null && best.score >= minScore ? best : null;
+}
+
+/**
+ * Lyrics source plan from music.lyricsSources priority: embedded
+ * lyrics (already in the library record) and LRCLIB are the sources
+ * with a real fetcher; unimplemented sources are skipped in order,
+ * never silently substituted ahead of a higher-priority real source.
+ */
+export function lyricsSourcePlan(
+  sources: readonly string[],
+  hasEmbedded: boolean,
+): 'embedded' | 'lrclib' | null {
+  for (const source of sources) {
+    if (source === 'embedded' && hasEmbedded) return 'embedded';
+    if (source === 'lrclib') return 'lrclib';
+  }
+  return hasEmbedded ? 'embedded' : null;
+}
+
+/** music.visualizerDefault -> Now Playing visualizer mode (null = off). */
+export function visualizerModeForDefault(value: string): 'spectrum' | 'waveform' | 'aurora' | null {
+  if (value === 'off') return null;
+  if (value === 'wave') return 'waveform';
+  if (value === 'circles') return 'aurora';
+  return 'spectrum';
+}
+
+/**
+ * music.homeSections -> Discover home section ids, in the user's
+ * order and visibility. Home ids without a Discover section
+ * (favourites/topArtists/playlists) are skipped; unmapped Discover
+ * sections (quickPicks/becauseYouListened) keep their stock place
+ * after the mapped ones.
+ */
+export function orderHomeSections(
+  sections: readonly SectionCustomisation[],
+): Array<'jumpBackIn' | 'madeForYou' | 'newInLibrary' | 'quickPicks' | 'becauseYouListened'> {
+  const mapped: Record<string, 'jumpBackIn' | 'madeForYou' | 'newInLibrary'> = {
+    recentlyPlayed: 'jumpBackIn',
+    madeForYou: 'madeForYou',
+    newReleases: 'newInLibrary',
+  };
+  const ordered = sections
+    .filter((section) => section.visible && mapped[section.id])
+    .map((section) => mapped[section.id] as 'jumpBackIn' | 'madeForYou' | 'newInLibrary');
+  return [...ordered, 'quickPicks', 'becauseYouListened'];
 }

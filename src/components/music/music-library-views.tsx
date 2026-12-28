@@ -63,6 +63,8 @@ function TrackRows({
 }: Omit<Props, 'section' | 'history'> & { label: string }) {
   const { t } = useTranslation();
   const trackColumns = parseTrackColumns(useSetting<string>('music.trackColumns'));
+  const density = useSetting<string>('music.density') === 'compact' ? 'compact' : 'comfortable';
+  const artworkSize = useSetting<string>('music.artworkSize');
   const [selected, setSelected] = useState<Set<number>>(new Set());
   // Slice 24: roving-tabindex keyboard navigation over the play
   // buttons (arrows/Home/End/PageUp/PageDown + typeahead); the shell
@@ -77,7 +79,7 @@ function TrackRows({
   const virtualised = tracks.length > MUSIC_PERFORMANCE_BUDGETS.virtualiseAboveRows;
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [scrollTop, setScrollTop] = useState(0);
-  const RowPitch = 56;
+  const RowPitch = density === 'compact' ? 44 : 56;
   const ViewportHeight = 520;
   const window_ = virtualised
     ? virtualWindow({
@@ -182,7 +184,7 @@ function TrackRows({
                   trackIds: [track.id],
                 })
               }
-              className="flex h-[52px] items-center gap-3 rounded-md px-2 py-1.5 hover:bg-muted"
+              className={`flex items-center gap-3 rounded-md px-2 hover:bg-muted ${density === 'compact' ? 'h-[40px] py-1' : 'h-[52px] py-1.5'}`}
             >
               <input
                 type="checkbox"
@@ -198,9 +200,16 @@ function TrackRows({
                 }
               />
               {track.artworkUrl ? (
-                <img src={track.artworkUrl} alt="" className="size-10 rounded" loading="lazy" />
+                <img
+                  src={track.artworkUrl}
+                  alt=""
+                  className={`${artworkSize === 'small' ? 'size-8' : artworkSize === 'large' ? 'size-12' : 'size-10'} rounded`}
+                  loading="lazy"
+                />
               ) : (
-                <Disc3 className="size-10 shrink-0 text-muted-foreground" />
+                <Disc3
+                  className={`${artworkSize === 'small' ? 'size-8' : artworkSize === 'large' ? 'size-12' : 'size-10'} shrink-0 text-muted-foreground`}
+                />
               )}
               <button
                 type="button"

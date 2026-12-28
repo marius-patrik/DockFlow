@@ -1,7 +1,9 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { KeyRound, Link2, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Plus, SquarePen } from '@/components/AnimatedIcon';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { PanelError, PanelLoading } from '@/components/PanelStates';
 import { Tip } from '@/components/Tip';
 import { Badge } from '@/components/ui/badge';
@@ -15,6 +17,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
   Table,
   TableBody,
@@ -24,6 +27,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { toast } from '@/components/ui/toast';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { confirmDestructiveEnabled } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
@@ -44,6 +48,7 @@ export function StructureTab({
   schema: string;
   table: string;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateDb();
   const meta = useQuery(trpc.db.table.queryOptions({ connectionId, schema, table }));
@@ -57,6 +62,8 @@ export function StructureTab({
   });
   const [renameTarget, setRenameTarget] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
+  const [addSubmitted, setAddSubmitted] = useState(false);
+  const [renameSubmitted, setRenameSubmitted] = useState(false);
   const [confirm, setConfirmState] = useState<ConfirmState | null>(null);
   const setConfirm = (next: ConfirmState | null) => {
     if (next && !confirmDestructiveEnabled()) next.run();
@@ -68,6 +75,7 @@ export function StructureTab({
       ...mutationToast('Column added', invalidate),
       onSuccess: async () => {
         setAddOpen(false);
+        setAddSubmitted(false);
         toast.add({ title: 'Column added' });
         await invalidate();
       },
@@ -81,11 +89,31 @@ export function StructureTab({
       ...mutationToast('Column renamed', invalidate),
       onSuccess: async () => {
         setRenameTarget(null);
+        setRenameSubmitted(false);
         toast.add({ title: 'Column renamed' });
         await invalidate();
       },
     }),
   );
+
+  const addErrors = addSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: 'database-add-column-name',
+          label: 'Name',
+          message: newColumn.name.trim() ? null : t('formFieldRequired'),
+        },
+      ])
+    : [];
+  const renameErrors = renameSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: 'database-rename-column-name',
+          label: 'Column name',
+          message: renameValue.trim() ? null : t('formFieldRequired'),
+        },
+      ])
+    : [];
 
   useToolbarContributions('data', {
     menus: {
@@ -222,7 +250,13 @@ export function StructureTab({
         </div>
       )}
 
-      <Dialog open={addOpen} onOpenChange={setAddOpen}>
+      <Dialog
+        open={addOpen}
+        onOpenChange={(open) => {
+          setAddOpen(open);
+          if (!open) setAddSubmitted(false);
+        }}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Add column</DialogTitle>
@@ -230,21 +264,33 @@ export function StructureTab({
               To {schema}.{table}
             </DialogDescription>
           </DialogHeader>
-          <ColumnFields engine={engine} value={newColumn} onChange={setNewColumn} />
+          <FormErrorSummary errors={addErrors} />
+          <ColumnFields
+            engine={engine}
+            value={newColumn}
+            onChange={setNewColumn}
+            nameId="database-add-column-name"
+            nameError={addErrors[0]?.message}
+          />
           <DialogFooter>
             <Button variant="ghost" onClick={() => setAddOpen(false)}>
               Cancel
             </Button>
             <Button
-              disabled={!newColumn.name.trim() || addColumn.isPending}
-              onClick={() =>
+              disabled={addColumn.isPending}
+              onClick={() => {
+                setAddSubmitted(true);
+                if (!newColumn.name.trim()) {
+                  focusFormField('database-add-column-name');
+                  return;
+                }
                 addColumn.mutate({
                   connectionId,
                   schema,
                   table,
                   column: { ...newColumn, name: newColumn.name.trim() },
-                })
-              }
+                });
+              }}
             >
               Add column
             </Button>
@@ -252,29 +298,63 @@ export function StructureTab({
         </DialogContent>
       </Dialog>
 
-      <Dialog open={renameTarget !== null} onOpenChange={(open) => !open && setRenameTarget(null)}>
+      <Dialog
+        open={renameTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setRenameTarget(null);
+            setRenameSubmitted(false);
+          }
+        }}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Rename column</DialogTitle>
             <DialogDescription>Rename {renameTarget}.</DialogDescription>
           </DialogHeader>
-          <Input value={renameValue} onChange={(event) => setRenameValue(event.target.value)} />
+          <FormErrorSummary errors={renameErrors} />
+          <div className="grid gap-1">
+            <Label htmlFor="database-rename-column-name">
+              Column name
+              <RequiredMark />
+            </Label>
+            <Input
+              id="database-rename-column-name"
+              value={renameValue}
+              aria-required
+              aria-invalid={renameErrors.length > 0 || undefined}
+              aria-describedby={
+                renameErrors.length > 0 ? 'database-rename-column-name-error' : undefined
+              }
+              onChange={(event) => setRenameValue(event.target.value)}
+            />
+            {renameErrors[0] ? (
+              <p id="database-rename-column-name-error" className="text-xs text-destructive">
+                {renameErrors[0].message}
+              </p>
+            ) : null}
+          </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setRenameTarget(null)}>
               Cancel
             </Button>
             <Button
-              disabled={!renameValue.trim() || renameColumn.isPending}
-              onClick={() =>
-                renameTarget &&
-                renameColumn.mutate({
-                  connectionId,
-                  schema,
-                  table,
-                  column: renameTarget,
-                  newName: renameValue.trim(),
-                })
-              }
+              disabled={renameColumn.isPending}
+              onClick={() => {
+                setRenameSubmitted(true);
+                if (!renameValue.trim()) {
+                  focusFormField('database-rename-column-name');
+                  return;
+                }
+                if (renameTarget)
+                  renameColumn.mutate({
+                    connectionId,
+                    schema,
+                    table,
+                    column: renameTarget,
+                    newName: renameValue.trim(),
+                  });
+              }}
             >
               Rename
             </Button>

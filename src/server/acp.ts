@@ -24,13 +24,7 @@
 // Split one-function-per-file into src/server/acp/ (code-quality slice,
 // docs/CODE-QUALITY.md); this path remains the migration barrel
 // re-exporting the same public API, so importers are untouched.
-export { acpAgentPresets } from './acp/acp-agent-presets';
 export { acpEventsResponse } from './acp/acp-events-response';
 export { acpRouter } from './acp/acp-router';
-export type { AcpAgentPreset, AcpEvent } from './acp/acp-types';
-export { listAcpSessions } from './acp/list-acp-sessions';
 export { promptAcpSession } from './acp/prompt-acp-session';
-export { resolveAcpPermission } from './acp/resolve-acp-permission';
 export { startAcpSession } from './acp/start-acp-session';
-export { stopAcpSession } from './acp/stop-acp-session';
-export { subscribeAcpEvents } from './acp/subscribe-acp-events';

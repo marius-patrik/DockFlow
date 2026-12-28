@@ -1,0 +1,445 @@
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { DESIGN_THEMES, resizeDeck, SLIDE_SIZE_PRESETS } from '@/lib/slide-design';
+import {
+  applyLayoutDefToSlide,
+  applyMaster,
+  applyMasterBackgroundStyle,
+  applyMasterTheme,
+  createSlideFromLayoutDef,
+  deleteLayout,
+  deleteMaster,
+  deleteUnusedMasters,
+  duplicateLayout,
+  duplicateMaster,
+  ensureHandoutMaster,
+  ensureMasters,
+  ensureNotesMaster,
+  insertLayout,
+  insertMaster,
+  insertPlaceholder,
+  mastersSummary,
+  movePlaceholder,
+  PLACEHOLDER_TYPES,
+  propagateMaster,
+  removePlaceholder,
+  renameLayout,
+  renameMaster,
+  setDefaultStyle,
+  setLayoutGallery,
+  setMasterPreserve,
+  setPlaceholderPrompt,
+  updateHandoutMaster,
+  updateNotesMaster,
+} from '@/lib/slide-masters';
+import type { Slide, SlideDeck, SlidePlaceholderType, SlideShape } from '@/lib/slide-model';
+
+const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
+const buttonClass =
+  'rounded-md border px-2 py-1 text-left text-sm hover:bg-accent disabled:opacity-50';
+
+export interface SlideMastersSectionProps {
+  deck: SlideDeck;
+  slide: Slide;
+  slideIndex: number;
+  selected: SlideShape | null;
+  onReplaceDeck: (deck: SlideDeck) => void;
+  onJumpToSlide: (index: number) => void;
+}
+
+/** Layouts/Masters/Themes (slice 22, §12): master view in the inspector —
+ * masters, layout thumbnails, placeholders, themes, handout/notes. */
+export function SlideMastersSection(props: SlideMastersSectionProps) {
+  const { t } = useTranslation();
+  const deck = useMemo(
+    () => ensureNotesMaster(ensureHandoutMaster(ensureMasters(props.deck))),
+    [props.deck],
+  );
+  const [masterId, setMasterId] = useState('');
+  const [layoutId, setLayoutId] = useState('');
+  const [placeholderType, setPlaceholderType] = useState<SlidePlaceholderType>('content');
+  const master = deck.masters.find((m) => m.id === masterId) ?? deck.masters[0];
+  const layout =
+    master.layouts.find((l) => l.id === layoutId) ??
+    master.layouts.find((l) => l.id === props.slide.layoutId) ??
+    master.layouts[0];
+  const summary = mastersSummary(deck);
+  const apply = (next: SlideDeck) => props.onReplaceDeck(next);
+
+  return (
+    <section className="flex flex-col gap-2 border-t pt-3">
+      <h3 className="font-medium">{t('slide.masters')}</h3>
+      <p className="text-xs text-muted-foreground">
+        {summary.masters.length} {t('slide.mastersCount')} · {master.layouts.length}{' '}
+        {t('slide.mastersLayouts')}
+      </p>
+
+      <label className="flex flex-col gap-1 text-sm">
+        {t('slide.mastersMaster')}
+        <select
+          className={inputClass}
+          value={master.id}
+          onChange={(e) => {
+            setMasterId(e.target.value);
+            setLayoutId('');
+          }}
+        >
+          {deck.masters.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.name} ({m.theme.name}){m.preserve ? ' · preserved' : ''}
+            </option>
+          ))}
+        </select>
+      </label>
+      <input
+        className={inputClass}
+        aria-label={t('slide.mastersRenameMaster')}
+        value={master.name}
+        onChange={(e) => apply(renameMaster(deck, master.id, e.target.value))}
+      />
+      <div className="flex flex-wrap gap-1">
+        <button type="button" className={buttonClass} onClick={() => apply(insertMaster(deck))}>
+          {t('slide.mastersInsertMaster')}
+        </button>
+        <button
+          type="button"
+          className={buttonClass}
+          onClick={() => apply(duplicateMaster(deck, master.id))}
+        >
+          {t('slide.mastersDuplicate')}
+        </button>
+        <button
+          type="button"
+          className={buttonClass}
+          disabled={master.preserve || deck.masters.length <= 1}
+          onClick={() => apply(deleteMaster(deck, master.id))}
+        >
+          {t('slide.mastersDelete')}
+        </button>
+        <button
+          type="button"
+          className={buttonClass}
+          onClick={() => apply(deleteUnusedMasters(deck))}
+        >
+          {t('slide.mastersDeleteUnused')}
+        </button>
+      </div>
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={master.preserve}
+          onChange={(e) => apply(setMasterPreserve(deck, master.id, e.target.checked))}
+        />
+        {t('slide.mastersPreserve')}
+      </label>
+      <div className="flex flex-wrap gap-1">
+        <button
+          type="button"
+          className={buttonClass}
+          onClick={() => apply(applyMaster(deck, master.id, [props.slide.id]))}
+        >
+          {t('slide.mastersApplySlide')}
+        </button>
+        <button
+          type="button"
+          className={buttonClass}
+          onClick={() => apply(applyMaster(deck, master.id, null))}
+        >
+          {t('slide.mastersApplyAll')}
+        </button>
+        <button
+          type="button"
+          className={buttonClass}
+          onClick={() => apply(propagateMaster(deck, master.id))}
+        >
+          {t('slide.mastersPropagate')}
+        </button>
+      </div>
+
+      <h4 className="text-sm font-medium">{t('slide.mastersLayouts')}</h4>
+      <div className="grid grid-cols-3 gap-1">
+        {master.layouts.map((l) => (
+          <button
+            key={l.id}
+            type="button"
+            className={`${buttonClass} ${l.id === layout.id ? 'bg-accent' : ''}`}
+            aria-label={l.name}
+            onClick={() => setLayoutId(l.id)}
+          >
+            <span className="relative block h-10 w-full rounded-sm border bg-background">
+              {l.placeholders.map((p) => (
+                <span
+                  key={p.id}
+                  className="absolute rounded-[2px] border border-muted-foreground/50 bg-muted/60"
+                  style={{
+                    left: `${(p.x / 13.333) * 100}%`,
+                    top: `${(p.y / 7.5) * 100}%`,
+                    width: `${Math.max(4, (p.w / 13.333) * 100)}%`,
+                    height: `${Math.max(6, (p.h / 7.5) * 100)}%`,
+                  }}
+                />
+              ))}
+            </span>
+            <span className="mt-1 block truncate text-xs">
+              {l.name}
+              {l.showInGallery ? '' : ' · hidden'}
+            </span>
+          </button>
+        ))}
+      </div>
+      <input
+        className={inputClass}
+        aria-label={t('slide.mastersRenameLayout')}
+        value={layout.name}
+        onChange={(e) => apply(renameLayout(deck, master.id, layout.id, e.target.value))}
+      />
+      <div className="flex flex-wrap gap-1">
+        <button
+          type="button"
+          className={buttonClass}
+          onClick={() => apply(insertLayout(deck, master.id))}
+        >
+          {t('slide.mastersInsertLayout')}
+        </button>
+        <button
+          type="button"
+          className={buttonClass}
+          onClick={() => apply(duplicateLayout(deck, master.id, layout.id))}
+        >
+          {t('slide.mastersDuplicateLayout')}
+        </button>
+        <button
+          type="button"
+          className={buttonClass}
+          disabled={master.layouts.length <= 1}
+          onClick={() => apply(deleteLayout(deck, master.id, layout.id))}
+        >
+          {t('slide.mastersDeleteLayout')}
+        </button>
+        <button
+          type="button"
+          className={buttonClass}
+          onClick={() => apply(applyLayoutDefToSlide(deck, props.slideIndex, master.id, layout.id))}
+        >
+          {t('slide.mastersApplyLayout')}
+        </button>
+        <button
+          type="button"
+          className={buttonClass}
+          onClick={() => {
+            const fresh = createSlideFromLayoutDef(deck, master.id, layout.id);
+            const slides = [
+              ...deck.slides.slice(0, props.slideIndex + 1),
+              fresh,
+              ...deck.slides.slice(props.slideIndex + 1),
+            ];
+            apply({ ...deck, slides });
+            props.onJumpToSlide(props.slideIndex + 1);
+          }}
+        >
+          {t('slide.mastersNewSlideLayout')}
+        </button>
+      </div>
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={layout.showInGallery}
+          onChange={(e) => apply(setLayoutGallery(deck, master.id, layout.id, e.target.checked))}
+        />
+        {t('slide.mastersShowGallery')}
+      </label>
+
+      <h4 className="text-sm font-medium">{t('slide.mastersPlaceholders')}</h4>
+      <div className="flex gap-1">
+        <select
+          className={inputClass}
+          aria-label={t('slide.mastersPlaceholderType')}
+          value={placeholderType}
+          onChange={(e) => setPlaceholderType(e.target.value as SlidePlaceholderType)}
+        >
+          {PLACEHOLDER_TYPES.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.label}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          className={buttonClass}
+          onClick={() => apply(insertPlaceholder(deck, master.id, layout.id, placeholderType))}
+        >
+          {t('slide.mastersInsertPlaceholder')}
+        </button>
+      </div>
+      {layout.placeholders.map((p) => (
+        <div key={p.id} className="flex flex-col gap-1 rounded-md border p-2">
+          <div className="flex items-center justify-between text-sm">
+            <span>{p.type}</span>
+            <button
+              type="button"
+              className={buttonClass}
+              onClick={() => apply(removePlaceholder(deck, master.id, layout.id, p.id))}
+            >
+              {t('slide.mastersRemove')}
+            </button>
+          </div>
+          <input
+            className={inputClass}
+            aria-label={t('slide.mastersPrompt')}
+            value={p.prompt}
+            onChange={(e) =>
+              apply(setPlaceholderPrompt(deck, master.id, layout.id, p.id, e.target.value))
+            }
+          />
+          <div className="grid grid-cols-4 gap-1">
+            {(['x', 'y', 'w', 'h'] as const).map((key) => (
+              <label key={key} className="flex flex-col text-xs">
+                {key} (in)
+                <input
+                  className={inputClass}
+                  type="number"
+                  step={0.1}
+                  value={p[key]}
+                  onChange={(e) =>
+                    apply(
+                      movePlaceholder(deck, master.id, layout.id, p.id, {
+                        [key]: Number(e.target.value) || 0,
+                      }),
+                    )
+                  }
+                />
+              </label>
+            ))}
+          </div>
+        </div>
+      ))}
+
+      <h4 className="text-sm font-medium">{t('slide.mastersTheme')}</h4>
+      <select
+        className={inputClass}
+        aria-label={t('slide.mastersTheme')}
+        value={master.theme.name}
+        onChange={(e) => {
+          const theme = DESIGN_THEMES.find((candidate) => candidate.name === e.target.value);
+          if (theme) apply(applyMasterTheme(deck, master.id, theme));
+        }}
+      >
+        {[...DESIGN_THEMES, ...deck.customThemes].map((theme) => (
+          <option key={theme.name} value={theme.name}>
+            {theme.name}
+          </option>
+        ))}
+      </select>
+      <div className="grid grid-cols-6 gap-1">
+        {Array.from({ length: 12 }, (_, i) => i + 1).map((style) => (
+          <button
+            key={style}
+            type="button"
+            className={buttonClass}
+            aria-label={`${t('slide.mastersBackgroundStyle')} ${style}`}
+            onClick={() => apply(applyMasterBackgroundStyle(deck, master.id, style))}
+          >
+            {style}
+          </button>
+        ))}
+      </div>
+      <label className="flex flex-col gap-1 text-sm">
+        {t('slide.mastersSlideSize')}
+        <select
+          className={inputClass}
+          value=""
+          onChange={(e) => {
+            const preset = SLIDE_SIZE_PRESETS.find((p) => p.id === e.target.value);
+            if (preset) apply(resizeDeck(deck, preset.widthIn, preset.heightIn, 'fit'));
+          }}
+        >
+          <option value="">
+            {deck.widthIn} × {deck.heightIn} in
+          </option>
+          {SLIDE_SIZE_PRESETS.map((preset) => (
+            <option key={preset.id} value={preset.id}>
+              {preset.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      {(
+        [
+          ['headingFontEa', 'Heading East Asian font'],
+          ['bodyFontEa', 'Body East Asian font'],
+          ['headingFontCs', 'Heading complex-script font'],
+          ['bodyFontCs', 'Body complex-script font'],
+        ] as const
+      ).map(([key, label]) => (
+        <label key={key} className="flex flex-col gap-1 text-sm">
+          {label}
+          <input
+            className={inputClass}
+            value={master.theme[key]}
+            onChange={(e) =>
+              apply(applyMasterTheme(deck, master.id, { ...master.theme, [key]: e.target.value }))
+            }
+          />
+        </label>
+      ))}
+      <div className="flex flex-wrap gap-1">
+        {(['text', 'shape', 'line'] as const).map((kind) => (
+          <button
+            key={kind}
+            type="button"
+            className={buttonClass}
+            disabled={!props.selected}
+            onClick={() => {
+              if (props.selected) apply(setDefaultStyle(deck, master.id, kind, props.selected));
+            }}
+          >
+            {t('slide.mastersSetDefault')} {kind}
+          </button>
+        ))}
+      </div>
+
+      <h4 className="text-sm font-medium">{t('slide.mastersHandout')}</h4>
+      <label className="flex flex-col gap-1 text-sm">
+        {t('slide.mastersSlidesPerPage')}
+        <select
+          className={inputClass}
+          value={deck.handoutMaster.slidesPerPage}
+          onChange={(e) =>
+            apply(
+              updateHandoutMaster(deck, {
+                slidesPerPage: Number(e.target.value) as 1 | 2 | 3 | 4 | 6 | 9,
+              }),
+            )
+          }
+        >
+          {[1, 2, 3, 4, 6, 9].map((n) => (
+            <option key={n} value={n}>
+              {n}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p className="text-xs text-muted-foreground">
+        {deck.handoutMaster.placeholders.map((p) => p.type).join(' · ')}
+      </p>
+      <h4 className="text-sm font-medium">{t('slide.mastersNotes')}</h4>
+      <p className="text-xs text-muted-foreground">
+        {deck.notesMaster.placeholders.map((p) => p.prompt).join(' · ')}
+      </p>
+      <button
+        type="button"
+        className={buttonClass}
+        onClick={() =>
+          apply(
+            updateNotesMaster(deck, {
+              theme: master.theme,
+              backgroundFill: master.backgroundFill,
+            }),
+          )
+        }
+      >
+        {t('slide.mastersNotesTheme')}
+      </button>
+    </section>
+  );
+}

@@ -21,6 +21,24 @@ import {
   standardViewPose,
   viewCubePose,
 } from '../lib/cad/viewport';
+import {
+  applyBrowserOp,
+  applyCloseChoice,
+  browserTree,
+  closeDesignDecision,
+  curvatureComb,
+  explodedOffsets,
+  hoverTooltip,
+  lassoSelect,
+  markingMenu,
+  paintSelect,
+  searchCadCommands,
+  shortcutBarCommands,
+  spaceMouseStatus,
+  undercutAnalysis,
+  vertexCurvature,
+  zebraBands,
+} from '../lib/cad/viewport-interaction';
 import type { CadDesign } from '../lib/cad-types';
 import { designInput, num, viewportInput } from './cad-input';
 import { protectedProcedure, t } from './procedure';
@@ -46,20 +64,7 @@ export const cadViewportRouter = t.router({
     displayStyles: CAD_DISPLAY_STYLES,
     selectionFilters: CAD_SELECTION_FILTERS,
     cycleColours: Array.from({ length: 10 }, (_, i) => cycleColour(i)),
-    status: [
-      {
-        feature: 'SpaceMouse (3Dconnexion)',
-        note: 'No WebHID 3Dconnexion driver in the stack; dependency decision for Patrik.',
-      },
-      {
-        feature: 'Lasso / paint selection',
-        note: 'Window + crossing box select today; lasso is a follow-up.',
-      },
-      {
-        feature: 'Marking menu',
-        note: 'Context-menu contributions + shortcut bar cover commands today.',
-      },
-    ],
+    status: [spaceMouseStatus(false)],
   })),
 
   resolve: protectedProcedure
@@ -265,4 +270,145 @@ export const cadViewportRouter = t.router({
       }
       return { ids };
     }),
+
+  /** Slice 35 interaction depth: browser tree, selection, inspect, commands. */
+  browserTree: protectedProcedure
+    .input(z.object({ document: designInput }))
+    .query(({ input }) => browserTree(input.document as unknown as CadDesign)),
+
+  browserOp: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        op: z.discriminatedUnion('op', [
+          z.object({
+            op: z.literal('rename'),
+            id: z.string().max(200),
+            name: z.string().max(120),
+          }),
+          z.object({
+            op: z.literal('reorder'),
+            id: z.string().max(200),
+            direction: z.enum(['earlier', 'later']),
+          }),
+          z.object({
+            op: z.literal('suppress'),
+            id: z.string().max(200),
+            suppressed: z.boolean(),
+          }),
+          z.object({ op: z.literal('isolate'), id: z.string().max(200) }),
+        ]),
+      }),
+    )
+    .mutation(({ input }) => applyBrowserOp(input.document as unknown as CadDesign, input.op)),
+
+  lassoPaint: protectedProcedure
+    .input(
+      z.object({
+        entities: z.array(z.object({ id: z.string().max(200), x: num, y: num })).max(10000),
+        polygon: z
+          .array(z.object({ x: num, y: num }))
+          .max(1000)
+          .optional(),
+        stroke: z
+          .array(z.object({ x: num, y: num }))
+          .max(1000)
+          .optional(),
+        radius: num.min(0).max(10000).optional(),
+        current: z.array(z.string().max(200)).max(10000).optional(),
+        mode: z.enum(['replace', 'add', 'remove']).optional(),
+      }),
+    )
+    .query(({ input }) => ({
+      ids: input.polygon
+        ? lassoSelect(input.entities, input.polygon, input.current ?? [], input.mode ?? 'replace')
+        : paintSelect(
+            input.entities,
+            input.stroke ?? [],
+            input.radius ?? 0,
+            input.current ?? [],
+            input.mode ?? 'add',
+          ),
+    })),
+
+  hover: protectedProcedure
+    .input(
+      z.object({
+        entity: z.object({
+          id: z.string().max(200),
+          kind: z.enum(['body', 'face', 'edge', 'vertex', 'sketch', 'component', 'joint']),
+          name: z.string().max(200).optional(),
+          featureId: z.string().max(200).optional(),
+          featureName: z.string().max(200).optional(),
+        }),
+      }),
+    )
+    .query(({ input }) => hoverTooltip(input.entity)),
+
+  explode: protectedProcedure
+    .input(
+      z.object({
+        components: z.array(z.object({ id: z.string().max(200), centre: vec3 })).max(1000),
+        factor: num.min(-10).max(10),
+        manual: z.record(z.string().max(200), vec3).optional(),
+      }),
+    )
+    .query(({ input }) => ({
+      offsets: explodedOffsets(input.components, input.factor, input.manual ?? {}),
+    })),
+
+  inspectSurface: protectedProcedure
+    .input(
+      z.object({
+        mesh: meshInput,
+        viewDirection: vec3.optional(),
+        pullDirection: vec3.optional(),
+        minDraftDegrees: num.min(0).max(45).optional(),
+        combPoints: z.array(vec3).max(1000).optional(),
+      }),
+    )
+    .query(({ input }) => ({
+      curvature: vertexCurvature(input.mesh.positions, input.mesh.indices),
+      zebra: zebraBands(input.mesh.positions, input.mesh.indices, input.viewDirection ?? [0, 0, 1]),
+      undercut: undercutAnalysis(
+        input.mesh.positions,
+        input.mesh.indices,
+        input.pullDirection ?? [0, 0, 1],
+        input.minDraftDegrees ?? 1,
+      ),
+      comb: input.combPoints ? curvatureComb(input.combPoints) : [],
+    })),
+
+  commands: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        query: z.string().max(200).optional(),
+        context: z.string().max(60).optional(),
+      }),
+    )
+    .query(({ input }) => {
+      const design = input.document as unknown as CadDesign;
+      return {
+        markingMenu: markingMenu(design, input.context ?? 'body'),
+        shortcutBar: shortcutBarCommands(design),
+        results: searchCadCommands(input.query ?? ''),
+      };
+    }),
+
+  closeDesign: protectedProcedure
+    .input(
+      z.object({
+        dirty: z.boolean(),
+        autosaveEnabled: z.boolean().optional(),
+        choice: z.enum(['save', 'discard', 'cancel']).optional(),
+      }),
+    )
+    .query(({ input }) => ({
+      decision: closeDesignDecision({
+        dirty: input.dirty,
+        autosaveEnabled: input.autosaveEnabled ?? false,
+      }),
+      outcome: input.choice ? applyCloseChoice(input.choice, input.dirty) : null,
+    })),
 });

@@ -2,10 +2,11 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { measureGeometry } from '@/lib/geometry-probe/measure-geometry';
 import type { ProbeInput, ProbeRect } from '@/lib/geometry-probe/probe-types';
+import { parseYaml } from '@/lib/parse-yaml';
 import { THEME_VARIABLES } from '@/lib/theme-registry';
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
-const json = (path: string) => JSON.parse(read(path));
+const yamlDoc = (path: string) => parseYaml(read(path)) as any;
 
 const rect = (id: string, left: number, top: number, right: number, bottom: number): ProbeRect => ({
   id,
@@ -59,7 +60,7 @@ describe('minimum target size var (STYLING-ENGINE §J)', () => {
 
   test('every former hard-coded 24px floor consumes the token', () => {
     const css = read('src/index.css');
-    expect(css).toContain('var(--min-target-size),\n    round(var(--density-control-height-sm');
+    expect(css).toContain('var(--min-target-size),\n    round(var(--chrome-control-height');
     expect(css).toContain(
       '--collapsed-rail-button-size: max(var(--chrome-element-height), var(--min-target-size));',
     );
@@ -71,7 +72,7 @@ describe('minimum target size var (STYLING-ENGINE §J)', () => {
   });
 
   test('VS Code ships its 22px floor as data in both modes', () => {
-    const color = json('profiles/vscode/color.json');
+    const color = yamlDoc('.data/resourcepacks/vscode/profiles/color.yaml');
     for (const mode of ['dark', 'light'] as const) {
       expect(color.settings['appearance.themeVars'][mode]['--min-target-size']).toBe('22px');
     }

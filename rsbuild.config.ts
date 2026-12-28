@@ -1,9 +1,48 @@
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 
+/**
+ * Commit-count version (docs/plans/commit-count-versioning.md): third
+ * number = total git commit count, never resets. Injected at dev/build
+ * start so the displayed version equals the commit built from; merges
+ * restart the dev server, which recomputes it. No .git (packaged
+ * source) falls back to the stamped package.json version.
+ */
+function appVersion(): string {
+  const pkg = JSON.parse(readFileSync(path.resolve(process.cwd(), 'package.json'), 'utf8')) as {
+    version: string;
+  };
+  const override = Number(process.env.DOCKFLOW_COMMIT_COUNT);
+  let count = Number.isFinite(override) && override > 0 ? Math.floor(override) : null;
+  if (count === null) {
+    try {
+      const parsed = Number(
+        execFileSync('git', ['rev-list', '--count', 'HEAD'], {
+          cwd: process.cwd(),
+          encoding: 'utf8',
+          timeout: 10000,
+        }).trim(),
+      );
+      count = Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+    } catch {
+      count = null;
+    }
+  }
+  if (count === null) return pkg.version;
+  const match = /^(\d+)\.(\d+)\.\d+$/.exec(pkg.version);
+  return `${match ? match[1] : '0'}.${match ? match[2] : '1'}.${count}`;
+}
+
 export default defineConfig({
   plugins: [pluginReact()],
+  source: {
+    define: {
+      __DOCKFLOW_APP_VERSION__: JSON.stringify(appVersion()),
+    },
+  },
   resolve: {
     alias: {
       '@': path.resolve(process.cwd(), 'src'),
@@ -13,9 +52,11 @@ export default defineConfig({
     title: 'Dockflow',
   },
   dev: {
-    // Compile lazy panel chunks on first request instead of bundling the
-    // whole app (Monaco/mermaid/pdf/tiptap/…) before first paint in dev.
-    lazyCompilation: true,
+    // Eager-compile every panel chunk at dev start: lazy compilation made
+    // each tab's first open wait on a full chunk compile (minutes under
+    // parallel-agent load). Tabs must open instantly; pay once at start,
+    // buildCache makes restarts cheap.
+    lazyCompilation: false,
   },
   performance: {
     buildCache: true,
@@ -31,6 +72,20 @@ export default defineConfig({
             // side-effect-free so unused icons tree-shake away.
             test: /node_modules[\\/]lucide-animated[\\/]/,
             sideEffects: false,
+          },
+          {
+            // jassub's worker loads its WASM glue via a runtime URL
+            // (import(data.wasmWorkerUrl), already webpackIgnore'd);
+            // rspack cannot bundle an unknown path and warns on every
+            // compile. Leave dynamic import() native in this package.
+            test: /node_modules[\\/]jassub[\\/]/,
+            parser: { importDynamic: false },
+          },
+          {
+            // Dockflow config/data documents are YAML, imported as raw
+            // text and parsed by src/lib/parse-yaml.ts.
+            test: /\.ya?ml$/,
+            type: 'asset/source',
           },
         ],
       },

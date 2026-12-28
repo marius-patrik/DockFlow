@@ -1,5 +1,5 @@
 import { createMcpHandler } from '@modelcontextprotocol/server';
-import { auth } from '../auth';
+import { getAuth } from '../auth';
 import type { Context } from '../procedure';
 import { createDockflowMcpServer } from './create-mcp-server';
 import { ownerSessionForBearer } from './owner-session';
@@ -11,7 +11,7 @@ import { ownerSessionForBearer } from './owner-session';
  */
 export async function handleMcpRequest(request: Request): Promise<Response> {
   const session =
-    (await auth.api.getSession({ headers: request.headers })) ??
+    (await getAuth().api.getSession({ headers: request.headers })) ??
     (await ownerSessionForBearer(request));
   if (!session) {
     return Response.json(

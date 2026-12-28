@@ -11,6 +11,7 @@ import i18n from '@/i18n';
 import { writeClipboardText } from '@/lib/clipboard';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { formatCount } from '@/lib/number-format/format-count';
+import { withContentKeys } from '@/lib/with-content-keys';
 import { partsArray, type StoredMessage, textOfParts } from './api';
 import { Markdown } from './markdown';
 
@@ -38,7 +39,7 @@ export function JsonDetails({ label, value }: { label: string; value: unknown })
         <ChevronRight className="size-3.5 transition-transform group-open:rotate-90" />
         {label}
       </summary>
-      <pre className="mt-1.5 max-h-72 overflow-auto font-mono text-[11px] leading-relaxed whitespace-pre-wrap break-words">
+      <pre className="mt-1.5 max-h-72 overflow-auto font-mono text-[11px] leading-prose whitespace-pre-wrap break-words">
         {JSON.stringify(value, null, 2)}
       </pre>
     </details>
@@ -192,20 +193,20 @@ function AcpToolPart({ tool }: { tool: Record<string, unknown> }) {
         content.length > 0 || locations.length > 0
           ? () => (
               <div className="flex flex-col gap-2">
-                {locations.map((location, index) => (
-                  <span
-                    // biome-ignore lint/suspicious/noArrayIndexKey: static transcript
-                    key={index}
-                    className="font-mono text-[11px] text-muted-foreground"
-                  >
+                {withContentKeys(
+                  locations,
+                  (location) => `${asString(location.path) ?? ''}:${String(location.line ?? '')}`,
+                ).map(({ key, item: location }) => (
+                  <span key={key} className="font-mono text-[11px] text-muted-foreground">
                     {asString(location.path) ?? ''}
                     {typeof location.line === 'number' ? `:${location.line}` : ''}
                   </span>
                 ))}
-                {content.map((block, index) => (
-                  // biome-ignore lint/suspicious/noArrayIndexKey: static transcript
-                  <AcpContentBlock key={index} block={block} />
-                ))}
+                {withContentKeys(content, (block) => JSON.stringify(block)).map(
+                  ({ key, item: block }) => (
+                    <AcpContentBlock key={key} block={block} />
+                  ),
+                )}
               </div>
             )
           : undefined
@@ -224,28 +225,29 @@ function AcpPlanPart({ entries }: { entries: unknown }) {
         <ListTodo className="size-3.5" /> Plan
       </p>
       <ul className="flex flex-col gap-1 text-sm">
-        {list.map((entry, index) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: static transcript
-          <li key={index} className="flex items-start gap-2">
-            {entry.status === 'completed' ? (
-              <Check className="mt-0.5 size-4 shrink-0 text-success" />
-            ) : entry.status === 'in_progress' ? (
-              <LoaderCircle className="mt-0.5 size-4 shrink-0 animate-spin text-muted-foreground" />
-            ) : (
-              <Circle className="mt-0.5 size-4 shrink-0 text-muted-foreground/60" />
-            )}
-            <span
-              className={entry.status === 'completed' ? 'text-muted-foreground line-through' : ''}
-            >
-              {asString(entry.content) ?? ''}
-              {asString(entry.priority) && entry.priority !== 'medium' ? (
-                <span className="ml-1.5 text-xs text-muted-foreground">
-                  ({String(entry.priority)})
-                </span>
-              ) : null}
-            </span>
-          </li>
-        ))}
+        {withContentKeys(list, (entry) => asString(entry.content) ?? '').map(
+          ({ key, item: entry }) => (
+            <li key={key} className="flex items-start gap-2">
+              {entry.status === 'completed' ? (
+                <Check className="mt-0.5 size-4 shrink-0 text-success" />
+              ) : entry.status === 'in_progress' ? (
+                <LoaderCircle className="mt-0.5 size-4 shrink-0 animate-spin text-muted-foreground" />
+              ) : (
+                <Circle className="mt-0.5 size-4 shrink-0 text-muted-foreground/60" />
+              )}
+              <span
+                className={entry.status === 'completed' ? 'text-muted-foreground line-through' : ''}
+              >
+                {asString(entry.content) ?? ''}
+                {asString(entry.priority) && entry.priority !== 'medium' ? (
+                  <span className="ml-1.5 text-xs text-muted-foreground">
+                    ({String(entry.priority)})
+                  </span>
+                ) : null}
+              </span>
+            </li>
+          ),
+        )}
       </ul>
     </div>
   );
@@ -579,7 +581,7 @@ function MessageViewInner({
   );
 }
 
-/** Three-dot typing indicator (Percy waiting/working, submitted chat). */
+/** Three-dot typing indicator (Assistant waiting/working, submitted chat). */
 export function TypingIndicator({ label }: { label: string }) {
   return (
     <div className="flex items-center gap-2 text-sm text-muted-foreground" role="status">

@@ -1,0 +1,96 @@
+- key: chatgpt/dark --destructive-foreground on --destructive
+  ratio: 4.2
+  threshold: 4.5
+- key: chatgpt/dark --group-control-close-hover-foreground on --group-control-close-hover-background
+  ratio: 4.2
+  threshold: 4.5
+- key: claude/dark --activitybar-badge-foreground on --activitybar-badge-background
+  ratio: 3.12
+  threshold: 4.5
+- key: claude/dark --destructive-foreground on --destructive
+  ratio: 4.2
+  threshold: 4.5
+- key: claude/dark --group-control-close-hover-foreground on --group-control-close-hover-background
+  ratio: 4.2
+  threshold: 4.5
+- key: claude/dark --primary-foreground on --primary
+  ratio: 3.12
+  threshold: 4.5
+- key: claude/dark --sidebar-primary-foreground on --sidebar-primary
+  ratio: 2.99
+  threshold: 4.5
+- key: claude/dark --tab-pill-active-foreground on --tab-pill-active-background
+  ratio: 3.12
+  threshold: 4.5
+- key: claude/light --activitybar-badge-foreground on --activitybar-badge-background
+  ratio: 4.23
+  threshold: 4.5
+- key: claude/light --primary-foreground on --primary
+  ratio: 4.23
+  threshold: 4.5
+- key: claude/light --ring on --background
+  ratio: 2.96
+  threshold: 3
+- key: claude/light --sidebar-primary-foreground on --sidebar-primary
+  ratio: 4.05
+  threshold: 4.5
+- key: claude/light --tab-foreground on --tab-background
+  ratio: 4.15
+  threshold: 4.5
+- key: claude/light --tab-pill-active-foreground on --tab-pill-active-background
+  ratio: 4.23
+  threshold: 4.5
+- key: defaults/dark --destructive-foreground on --destructive
+  ratio: 4.2
+  threshold: 4.5
+- key: defaults/dark --group-control-close-hover-foreground on --group-control-close-hover-background
+  ratio: 4.2
+  threshold: 4.5
+- key: defaults/light --tab-foreground on --tab-background
+  ratio: 4.34
+  threshold: 4.5
+- key: dockflow/dark --destructive-foreground on --destructive
+  ratio: 4.2
+  threshold: 4.5
+- key: dockflow/dark --group-control-close-hover-foreground on --group-control-close-hover-background
+  ratio: 4.2
+  threshold: 4.5
+- key: dockflow/light --tab-foreground on --tab-background
+  ratio: 4.34
+  threshold: 4.5
+- key: macos/dark --activitybar-badge-foreground on --activitybar-badge-background
+  ratio: 3.65
+  threshold: 4.5
+- key: macos/dark --destructive-foreground on --destructive
+  ratio: 4.2
+  threshold: 4.5
+- key: macos/dark --group-control-close-hover-foreground on --group-control-close-hover-background
+  ratio: 4.2
+  threshold: 4.5
+- key: macos/dark --primary-foreground on --primary
+  ratio: 3.65
+  threshold: 4.5
+- key: macos/dark --sidebar-primary-foreground on --sidebar-primary
+  ratio: 3.49
+  threshold: 4.5
+- key: macos/dark --tab-pill-active-foreground on --tab-pill-active-background
+  ratio: 3.65
+  threshold: 4.5
+- key: macos/light --sidebar-primary-foreground on --sidebar-primary
+  ratio: 4.5
+  threshold: 4.5
+- key: vscode/dark --destructive-foreground on --destructive
+  ratio: 3.35
+  threshold: 4.5
+- key: vscode/dark --group-control-close-hover-foreground on --group-control-close-hover-background
+  ratio: 3.35
+  threshold: 4.5
+- key: windows/dark --destructive-foreground on --destructive
+  ratio: 4.2
+  threshold: 4.5
+- key: windows/dark --group-control-close-hover-foreground on --group-control-close-hover-background
+  ratio: 4.2
+  threshold: 4.5
+- key: windows/dark --sidebar-primary-foreground on --sidebar-primary
+  ratio: 1.92
+  threshold: 4.5

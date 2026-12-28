@@ -3,7 +3,7 @@
  * coverage is a floor that may only rise, never a target to chase.
  * Runs `bun test tests/unit --coverage` (no new dependency), parses the
  * lcov report, and compares weighted line/function coverage against
- * coverage-baseline.json. A drop beyond the slack fails verify; a rise
+ * coverage-baseline.yaml. A drop beyond the slack fails verify; a rise
  * beyond the slack warns to raise the baseline (`--write-baseline`,
  * tier 3 like every baseline). Scope is honest: only files the unit
  * tests actually import appear in lcov, so this guards tested code
@@ -13,9 +13,11 @@
  */
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { parseYaml } from '../src/lib/parse-yaml';
+import { stringifyYaml } from '../src/lib/stringify-yaml';
 
 const root = path.resolve(import.meta.dir, '..');
-const baselinePath = path.join(root, 'coverage-baseline.json');
+const baselinePath = path.join(root, 'coverage-baseline.yaml');
 /** Percentage points of movement tolerated before fail/warn. */
 export const COVERAGE_SLACK_PP = 0.25;
 
@@ -131,11 +133,11 @@ if (import.meta.main) {
         `${current.functionsPct.toFixed(2)}% (${totals.functionsHit}/${totals.functionsFound})`,
     );
     if (process.argv.includes('--write-baseline')) {
-      writeFileSync(baselinePath, `${JSON.stringify(current, null, 2)}\n`);
+      writeFileSync(baselinePath, stringifyYaml(current));
       console.log(`coverage baseline written: ${JSON.stringify(current)}`);
       result = 0;
     } else {
-      const baseline = JSON.parse(readFileSync(baselinePath, 'utf8')) as CoverageFloors;
+      const baseline = parseYaml<CoverageFloors>(readFileSync(baselinePath, 'utf8'));
       const { failures, warnings } = compareCoverage(current, baseline);
       for (const w of warnings) console.log(`warn ${w}`);
       for (const f of failures) console.log(`FAIL ${f}`);

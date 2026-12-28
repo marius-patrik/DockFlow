@@ -5,6 +5,12 @@ import { OptionalNumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { applyStyleSet } from '@/lib/document/style-sets/apply-style-set';
+import { BUILTIN_STYLE_SETS } from '@/lib/document/style-sets/builtin-style-sets';
+import { resetToStyleSet } from '@/lib/document/style-sets/reset-to-style-set';
+import { saveAsStyleSet } from '@/lib/document/style-sets/save-as-style-set';
+import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';
+import { visibleStyles } from '@/lib/document/style-sets/visible-styles';
 import {
   type CapturedFormatting,
   characterStyleCss,
@@ -41,6 +47,13 @@ interface Props {
   currentStyleId: string;
   onApplyStyle: (styleId: string, kind: DocumentStyleKind) => void;
   captured: CapturedFormatting | null;
+  /** User-saved style sets + active set (§13), persisted with the document. */
+  savedStyleSets: DocumentStyleSet[];
+  activeStyleSetId: string | null;
+  onStyleSetStateChange: (sets: DocumentStyleSet[], activeId: string | null) => void;
+  onClearDirectFormatting: () => void;
+  onClearStyleKeepingDirect: () => void;
+  onInsertStyleSeparator: () => void;
 }
 
 function cssTextToStyleObject(css: string): Record<string, string> {
@@ -66,12 +79,19 @@ export function DocumentStylesPane({
   currentStyleId,
   onApplyStyle,
   captured,
+  savedStyleSets,
+  activeStyleSetId,
+  onStyleSetStateChange,
+  onClearDirectFormatting,
+  onClearStyleKeepingDirect,
+  onInsertStyleSeparator,
 }: Props) {
   const { t } = useTranslation();
   const [styleFilter, setStyleFilter] = useState<'recommended' | 'all' | 'in-use'>('recommended');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [newName, setNewName] = useState('');
   const [newKind, setNewKind] = useState<DocumentStyleKind>('paragraph');
+  const [newSetName, setNewSetName] = useState('');
   const [createSubmitted, setCreateSubmitted] = useState(false);
   const createErrors = createSubmitted
     ? collectFormErrors([
@@ -106,13 +126,8 @@ export function DocumentStylesPane({
   const remove = (styleId: string) =>
     onCustomStylesChange(customStyles.filter((entry) => entry.id !== styleId));
 
-  const visible = catalogue
-    .filter((style) => {
-      if (styleFilter === 'all') return true;
-      if (style.hidden) return false;
-      return styleFilter === 'recommended' ? style.recommended : stylesInUse.has(style.id);
-    })
-    .sort((a, b) => (styleFilter === 'recommended' ? a.priority - b.priority : 0));
+  const visible = visibleStyles(catalogue, styleFilter, stylesInUse);
+  const allSets = [...BUILTIN_STYLE_SETS, ...savedStyleSets];
 
   const directLines: string[] = [];
   if (captured) {
@@ -170,6 +185,119 @@ export function DocumentStylesPane({
         ) : null}
       </div>
 
+      {/* Style sets gallery (Word Design > Style Set). */}
+      <div className="grid gap-1.5 rounded-md border border-border p-2">
+        <span className="text-[11px] font-medium">{t('document.styleSets', 'Style sets')}</span>
+        <div className="grid grid-cols-2 gap-1">
+          {allSets.map((set) => {
+            const previewCatalogue = styleCatalogue(applyStyleSet([], set));
+            const headingCss = paragraphStyleCss('heading-1', previewCatalogue);
+            const normalCss = paragraphStyleCss('normal', previewCatalogue);
+            return (
+              <div
+                key={set.id}
+                className={`grid gap-0.5 rounded-md border p-1.5 ${
+                  activeStyleSetId === set.id ? 'border-(--shell-accent)' : 'border-border'
+                }`}
+              >
+                <span
+                  className="truncate text-[13px] leading-tight"
+                  style={cssTextToStyleObject(
+                    [headingCss, 'font-size: 13pt', 'margin: 0'].join('; '),
+                  )}
+                >
+                  {set.name}
+                </span>
+                <span
+                  className="truncate text-[10px] leading-tight opacity-70"
+                  style={cssTextToStyleObject(
+                    [normalCss, 'font-size: 9pt', 'margin: 0'].join('; '),
+                  )}
+                >
+                  {set.description || t('document.styleSetCustom', 'Saved style set')}
+                </span>
+                <span className="flex gap-1">
+                  <Button
+                    size="sm"
+                    variant={activeStyleSetId === set.id ? 'secondary' : 'ghost'}
+                    className="h-6 flex-1 px-1 text-[10px]"
+                    onClick={() => {
+                      onCustomStylesChange(applyStyleSet(customStyles, set));
+                      onStyleSetStateChange(savedStyleSets, set.id);
+                    }}
+                  >
+                    {t('document.applyStyleSet', 'Apply')}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="h-6 flex-1 px-1 text-[10px]"
+                    onClick={() => {
+                      onCustomStylesChange(resetToStyleSet(set));
+                      onStyleSetStateChange(savedStyleSets, set.id);
+                    }}
+                  >
+                    {t('document.resetToStyleSet', 'Reset')}
+                  </Button>
+                </span>
+              </div>
+            );
+          })}
+        </div>
+        <div className="flex gap-1">
+          <Input
+            value={newSetName}
+            className="h-7 min-w-0 flex-1 text-xs"
+            placeholder={t('document.newStyleSetName', 'New style set name')}
+            aria-label={t('document.newStyleSetName', 'New style set name')}
+            onChange={(event) => setNewSetName(event.target.value)}
+          />
+          <Button
+            size="sm"
+            variant="secondary"
+            className="h-7 shrink-0 text-xs"
+            disabled={!newSetName.trim()}
+            onClick={() => {
+              const set = saveAsStyleSet(
+                newSetName,
+                customStyles,
+                Math.random().toString(36).slice(2, 8),
+              );
+              onStyleSetStateChange([...savedStyleSets, set], set.id);
+              setNewSetName('');
+            }}
+          >
+            {t('document.saveAsStyleSet', 'Save as set')}
+          </Button>
+        </div>
+        <div className="flex flex-wrap gap-1">
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-6 px-1 text-[10px]"
+            onClick={onClearDirectFormatting}
+          >
+            {t('document.clearDirectFormatting', 'Clear direct formatting')}
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-6 px-1 text-[10px]"
+            onClick={onClearStyleKeepingDirect}
+          >
+            {t('document.clearStyleKeepDirect', 'Clear style, keep direct')}
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-6 px-1 text-[10px]"
+            onClick={onInsertStyleSeparator}
+          >
+            {t('document.styleSeparator', 'Style separator')}
+          </Button>
+        </div>
+      </div>
+
       <select
         className={selectClass}
         value={styleFilter}
@@ -212,6 +340,8 @@ export function DocumentStylesPane({
                 </span>
                 <span className="shrink-0 text-[10px] opacity-50">
                   {style.kind === 'paragraph' ? '¶' : 'a'}
+                  {style.linkedId ? ' ⛓' : ''}
+                  {style.latent ? ` · ${t('document.styleLatent', 'latent')}` : ''}
                 </span>
               </button>
               <Button
@@ -464,12 +594,14 @@ export function DocumentStylesPane({
                 ['quickStyle', t('document.styleInGallery', 'In gallery')],
                 ['recommended', t('document.stylesRecommended', 'Recommended')],
                 ['hidden', t('document.styleRestricted', 'Restricted (hidden)')],
+                ['latent', t('document.styleLatentToggle', 'Latent (hide until used)')],
+                ['unhideWhenUsed', t('document.styleUnhideWhenUsed', 'Show after first use')],
               ] as const
             ).map(([key, label]) => (
               <label key={key} className="flex items-center gap-1">
                 <input
                   type="checkbox"
-                  checked={editing[key]}
+                  checked={editing[key] === true}
                   onChange={(event) => patch(editing, { [key]: event.target.checked })}
                 />
                 {label}

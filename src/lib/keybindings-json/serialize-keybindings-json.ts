@@ -25,10 +25,14 @@ export function serializeKeybindingsJson(
     const binding = commandId in layer.overrides ? layer.overrides[commandId] : fallback;
     if (!binding) {
       if (fallback) {
-        entries.push({
+        const removal: Record<string, string> = {
           key: denormalizeVscodeKey(fallback, isMac),
           command: `-${commandId}`,
-        });
+        };
+        // Retain a clause override (including a cleared '') while
+        // unbound, so export -> parse -> apply reproduces the layer.
+        if (commandId in layer.whenClauses) removal.when = layer.whenClauses[commandId];
+        entries.push(removal);
       }
       continue;
     }

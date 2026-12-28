@@ -1,25 +1,11 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  Copy,
-  Globe,
-  Monitor,
-  Network,
-  Plus,
-  RefreshCw,
-  Server,
-  Share2,
-  Trash2,
-} from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Copy, Globe, Monitor, Network, Plus, Server, Share2, Trash2 } from 'lucide-react';
 import { SignInRequired } from '@/components/PanelStates';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
-import { useSession } from '@/lib/auth-client';
-import { useToolbarContributions } from '@/lib/toolbar';
-import { useTRPC } from '@/lib/trpc';
+import type { HostAuthMethod } from '@/lib/host-types';
+import { useRemotePanel } from './RemotePanel/use-remote-panel';
 
 /**
  * Remote panel (docs/plans/remote-tailscale.md): managed Tailscale
@@ -33,262 +19,76 @@ function formatBytes(bytes: number): string {
   const i = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
   return `${(bytes / 1024 ** i).toFixed(i ? 1 : 0)} ${units[i]}`;
 }
-
 export function RemotePanel() {
-  const { t } = useTranslation();
-  const trpc = useTRPC();
-  const queryClient = useQueryClient();
-  const { data: session } = useSession();
-  const [authKey, setAuthKey] = useState('');
-  const [hostname, setHostname] = useState('dockflow');
-  const [qr, setQr] = useState<string | null>(null);
-  const [hostName, setHostName] = useState('');
-  const [hostAddress, setHostAddress] = useState('');
-  const [hostUser, setHostUser] = useState('');
-  const [netcheck, setNetcheck] = useState<string | null>(null);
-  const [taildropTarget, setTaildropTarget] = useState('');
-  const [routesText, setRoutesText] = useState<string | null>(null);
-  const [dnsText, setDnsText] = useState<string | null>(null);
-  const [serveHttpsPort, setServeHttpsPort] = useState('8443');
-  const [serveTargetPort, setServeTargetPort] = useState('3000');
-  const [servePath, setServePath] = useState('/');
-  const [lockText, setLockText] = useState<string | null>(null);
-
-  const status = useQuery({
-    ...trpc.remote.tailscaleStatus.queryOptions(),
-    enabled: Boolean(session),
-    refetchInterval: 10_000,
-  });
-  const hosts = useQuery({ ...trpc.hosts.list.queryOptions(), enabled: Boolean(session) });
-  const invalidate = () => {
-    queryClient.invalidateQueries(trpc.remote.pathFilter());
-    queryClient.invalidateQueries(trpc.hosts.pathFilter());
-  };
-  const onError = (error: Error) => toast.add({ title: error.message });
-  const install = useMutation(
-    trpc.remote.tailscaleInstall.mutationOptions({ onSuccess: invalidate, onError }),
-  );
-  const login = useMutation(
-    trpc.remote.tailscaleLoginUrl.mutationOptions({
-      onSuccess: (data) => {
-        invalidate();
-        if (data.authUrl) window.open(data.authUrl, '_blank', 'noopener');
-      },
-      onError,
-    }),
-  );
-  const up = useMutation(
-    trpc.remote.tailscaleUp.mutationOptions({
-      onSuccess: () => {
-        setAuthKey('');
-        invalidate();
-      },
-      onError,
-    }),
-  );
-  const down = useMutation(
-    trpc.remote.tailscaleDown.mutationOptions({ onSuccess: invalidate, onError }),
-  );
-  const logout = useMutation(
-    trpc.remote.tailscaleLogout.mutationOptions({ onSuccess: invalidate, onError }),
-  );
-  const serve = useMutation(
-    trpc.remote.tailscaleServe.mutationOptions({ onSuccess: invalidate, onError }),
-  );
-  const funnel = useMutation(
-    trpc.remote.tailscaleFunnel.mutationOptions({ onSuccess: invalidate, onError }),
-  );
-  const ping = useMutation(
-    trpc.remote.tailscalePing.mutationOptions({
-      onSuccess: (data) => toast.add({ title: data.output.split('\n')[0] || t('remote.pingDone') }),
-      onError,
-    }),
-  );
-  const exitNode = useMutation(
-    trpc.remote.tailscaleSetExitNode.mutationOptions({ onSuccess: invalidate, onError }),
-  );
-  const prefs = useMutation(
-    trpc.remote.tailscalePrefs.mutationOptions({ onSuccess: invalidate, onError }),
-  );
-  const peerHost = useMutation(
-    trpc.remote.peerToSshHost.mutationOptions({
-      onSuccess: () => {
-        invalidate();
-        toast.add({ title: t('remote.peerAdded') });
-      },
-      onError,
-    }),
-  );
-  const netcheckMut = useMutation(
-    trpc.remote.tailscaleNetcheck.mutationOptions({
-      onSuccess: (d) =>
-        setNetcheck(
-          [
-            d.report.nearestDerp ? `DERP ${d.report.nearestDerp}` : '',
-            d.report.udp === null ? '' : `UDP ${d.report.udp}`,
-            d.report.derpLatencyMs
-              .slice(0, 3)
-              .map((r) => `${r.region} ${r.latencyMs}ms`)
-              .join(' · '),
-          ]
-            .filter(Boolean)
-            .join(' — ') || d.report.raw.split('\n')[0],
-        ),
-      onError,
-    }),
-  );
-  const taildropReceive = useMutation(
-    trpc.remote.taildropReceive.mutationOptions({
-      onSuccess: (d) =>
-        toast.add({
-          title: d.received.length
-            ? d.received.map((f) => f.name).join(', ')
-            : t('remote.taildropNone'),
-        }),
-      onError,
-    }),
-  );
-  const taildropSend = useMutation(
-    trpc.remote.taildropSend.mutationOptions({
-      onSuccess: () => toast.add({ title: t('remote.taildropSent') }),
-      onError,
-    }),
-  );
-  const setRoutes = useMutation(
-    trpc.remote.tailscaleSetRoutes.mutationOptions({ onSuccess: invalidate, onError }),
-  );
-  const advertiseExit = useMutation(
-    trpc.remote.tailscaleAdvertiseExitNode.mutationOptions({ onSuccess: invalidate, onError }),
-  );
-  const dnsStatus = useMutation(
-    trpc.remote.tailscaleDnsStatus.mutationOptions({
-      onSuccess: (d) =>
-        setDnsText(
-          [
-            d.dns.magicDns === null ? '' : `MagicDNS ${d.dns.magicDns}`,
-            d.dns.resolvers.length ? d.dns.resolvers.join(', ') : '',
-            ...d.dns.splitDns.map((r) => `${r.domain} -> ${r.resolvers.join(', ')}`),
-          ]
-            .filter(Boolean)
-            .join(' · ') || d.dns.raw.split('\n')[0],
-        ),
-      onError,
-    }),
-  );
-  const serveMapping = useMutation(
-    trpc.remote.tailscaleServeMapping.mutationOptions({ onSuccess: invalidate, onError }),
-  );
-  const accounts = useQuery({
-    ...trpc.remote.tailscaleAccounts.queryOptions(),
-    enabled: Boolean(session) && Boolean(status.data?.loggedIn),
-  });
-  const switchAccount = useMutation(
-    trpc.remote.tailscaleSwitchAccount.mutationOptions({ onSuccess: invalidate, onError }),
-  );
-  const lockStatus = useMutation(
-    trpc.remote.tailscaleLockStatus.mutationOptions({
-      onSuccess: (d) =>
-        setLockText(
-          [
-            d.lock.enabled === null
-              ? t('remote.lockUnknown')
-              : d.lock.enabled
-                ? t('remote.lockEnabled')
-                : t('remote.lockDisabled'),
-            d.lock.needsSignature ? t('remote.lockNeedsSignature') : '',
-          ]
-            .filter(Boolean)
-            .join(' · '),
-        ),
-      onError,
-    }),
-  );
-  const bugReport = useMutation(
-    trpc.remote.tailscaleBugReport.mutationOptions({
-      onSuccess: (d) => {
-        if (d.id) navigator.clipboard.writeText(d.id);
-        toast.add({ title: d.id ? `${t('remote.bugReportCopied')}: ${d.id}` : d.output });
-      },
-      onError,
-    }),
-  );
-  const whois = useMutation(
-    trpc.remote.tailscaleWhois.mutationOptions({
-      onSuccess: (d) =>
-        toast.add({
-          title: [d.nodeName, d.user, d.os, d.addresses.join(', ')].filter(Boolean).join(' · '),
-        }),
-      onError,
-    }),
-  );
-  const setActive = useMutation(
-    trpc.hosts.setActive.mutationOptions({
-      onSuccess: () => {
-        invalidate();
-        queryClient.invalidateQueries();
-      },
-      onError,
-    }),
-  );
-  const createHost = useMutation(
-    trpc.hosts.create.mutationOptions({
-      onSuccess: () => {
-        setHostName('');
-        setHostAddress('');
-        setHostUser('');
-        invalidate();
-      },
-      onError,
-    }),
-  );
-  const deleteHost = useMutation(
-    trpc.hosts.delete.mutationOptions({ onSuccess: invalidate, onError }),
-  );
-  const importConfig = useMutation(
-    trpc.hosts.importSshConfig.mutationOptions({ onSuccess: invalidate, onError }),
-  );
-  const testHost = useMutation(
-    trpc.hosts.test.mutationOptions({
-      onSuccess: (data) =>
-        toast.add({
-          title: data.ok ? `${data.latencyMs} ms — ${data.output}` : (data.error ?? 'Failed'),
-        }),
-      onError,
-    }),
-  );
-
-  const shareUrl = status.data?.shareUrl ?? null;
-  useEffect(() => {
-    if (!shareUrl) {
-      setQr(null);
-      return;
-    }
-    let cancelled = false;
-    import('qrcode')
-      .then(({ default: QRCode }) => QRCode.toDataURL(shareUrl, { width: 180, margin: 1 }))
-      .then((url) => {
-        if (!cancelled) setQr(url);
-      })
-      .catch(() => setQr(null));
-    return () => {
-      cancelled = true;
-    };
-  }, [shareUrl]);
-
-  useToolbarContributions('remote', {
-    actions: [
-      {
-        id: 'remote.refresh',
-        label: t('remote.refresh'),
-        icon: RefreshCw,
-        onSelect: () => invalidate(),
-      },
-    ],
-    status: status.data?.loggedIn
-      ? [{ id: 'remote.state', label: status.data.self?.dnsName ?? status.data.backendState }]
-      : [],
-  });
-
+  const core = useRemotePanel();
+  const {
+    t,
+    session,
+    authKey,
+    setAuthKey,
+    hostname,
+    setHostname,
+    qr,
+    hostName,
+    setHostName,
+    hostAddress,
+    setHostAddress,
+    hostUser,
+    setHostUser,
+    hostPort,
+    setHostPort,
+    hostAuth,
+    setHostAuth,
+    hostCredentialItem,
+    setHostCredentialItem,
+    vaultItems,
+    vaultStatus,
+    netcheck,
+    taildropTarget,
+    setTaildropTarget,
+    routesText,
+    setRoutesText,
+    dnsText,
+    serveHttpsPort,
+    setServeHttpsPort,
+    serveTargetPort,
+    setServeTargetPort,
+    servePath,
+    setServePath,
+    lockText,
+    status,
+    hosts,
+    install,
+    login,
+    up,
+    down,
+    logout,
+    serve,
+    funnel,
+    ping,
+    exitNode,
+    prefs,
+    peerHost,
+    netcheckMut,
+    taildropReceive,
+    taildropSend,
+    setRoutes,
+    advertiseExit,
+    dnsStatus,
+    serveMapping,
+    accounts,
+    switchAccount,
+    lockStatus,
+    bugReport,
+    whois,
+    setActive,
+    createHost,
+    deleteHost,
+    importConfig,
+    testHost,
+    connectShell,
+    shareUrl,
+  } = core;
   if (!session) return <SignInRequired />;
   const ts = status.data;
 
@@ -308,7 +108,7 @@ export function RemotePanel() {
             <div className="flex flex-col gap-3">
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <span
-                  className={`inline-block size-2 rounded-full ${ts.loggedIn ? 'bg-emerald-500' : 'bg-muted-foreground'}`}
+                  className={`inline-block size-2 rounded-full ${ts.loggedIn ? 'bg-success' : 'bg-muted-foreground'}`}
                 />
                 <span className="font-medium">
                   {ts.loggedIn
@@ -732,7 +532,7 @@ export function RemotePanel() {
                           className="flex flex-wrap items-center gap-2 px-3 py-2 text-sm"
                         >
                           <span
-                            className={`inline-block size-2 rounded-full ${peer.online ? 'bg-emerald-500' : 'bg-muted-foreground'}`}
+                            className={`inline-block size-2 rounded-full ${peer.online ? 'bg-success' : 'bg-muted-foreground'}`}
                           />
                           <span className="font-medium">{peer.hostname}</span>
                           <span className="text-muted-foreground">{peer.dnsName}</span>
@@ -860,6 +660,9 @@ export function RemotePanel() {
                   )}
                   {host.kind === 'ssh' ? (
                     <>
+                      <Button variant="ghost" size="sm" onClick={() => void connectShell(host)}>
+                        {t('hosts.shell')}
+                      </Button>
                       <Button
                         variant="ghost"
                         size="sm"
@@ -903,6 +706,46 @@ export function RemotePanel() {
               aria-label={t('hosts.username')}
               className="w-32"
             />
+            <Input
+              value={hostPort}
+              onChange={(e) => setHostPort(e.target.value)}
+              placeholder={t('hosts.port')}
+              aria-label={t('hosts.port')}
+              className="w-20"
+              inputMode="numeric"
+            />
+            <select
+              value={hostAuth}
+              onChange={(e) => setHostAuth(e.target.value as HostAuthMethod)}
+              aria-label={t('hosts.authMethod')}
+              className="h-9 rounded-md border bg-transparent px-2 text-sm"
+            >
+              <option value="agent">{t('hosts.authAgent')}</option>
+              <option value="identity-file">{t('hosts.authIdentityFile')}</option>
+              <option value="keychain-key">{t('hosts.authKeychainKey')}</option>
+              <option value="keychain-password">{t('hosts.authKeychainPassword')}</option>
+            </select>
+            {hostAuth.startsWith('keychain') ? (
+              <select
+                value={hostCredentialItem}
+                onChange={(e) => setHostCredentialItem(e.target.value)}
+                aria-label={t('hosts.credentialItem')}
+                className="h-9 rounded-md border bg-transparent px-2 text-sm"
+              >
+                <option value="">
+                  {vaultStatus === 'unlocked'
+                    ? t('hosts.credentialItem')
+                    : t('hosts.unlockKeychain')}
+                </option>
+                {vaultItems
+                  .filter((i) => i.record.type === (hostAuth === 'keychain-key' ? 'key' : 'login'))
+                  .map((i) => (
+                    <option key={i.record.id} value={i.record.id}>
+                      {i.record.title}
+                    </option>
+                  ))}
+              </select>
+            ) : null}
             <Button
               disabled={!hostName || !hostAddress || createHost.isPending}
               onClick={() =>
@@ -910,7 +753,9 @@ export function RemotePanel() {
                   name: hostName,
                   hostname: hostAddress,
                   username: hostUser || null,
-                  port: 22,
+                  port: Number(hostPort) || 22,
+                  authMethod: hostAuth,
+                  credentialItemId: hostCredentialItem || null,
                 })
               }
             >

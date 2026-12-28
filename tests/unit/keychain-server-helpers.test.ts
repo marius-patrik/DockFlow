@@ -26,7 +26,14 @@ describe('keychain server helpers', () => {
 
   test('vaultToClient and itemToClient serialise dates and defaults', () => {
     const at = new Date('2026-12-27T00:00:00Z');
-    const kdfParams = { algorithm: 'argon2id', t: 3, m: 65536, p: 1, dkLen: 32, version: 1 };
+    const kdfParams = {
+      algorithm: 'argon2id' as const,
+      t: 3,
+      m: 65536,
+      p: 1,
+      dkLen: 32 as const,
+      version: 1 as const,
+    };
     expect(
       vaultToClient({
         id: 'v1',
@@ -38,7 +45,7 @@ describe('keychain server helpers', () => {
         recoveryWrappedKey: 'cmVjd3JhcA==',
         createdAt: at,
         updatedAt: at,
-      } as never),
+      } as never) as unknown,
     ).toEqual({
       id: 'v1',
       kdfSalt: 'c2FsdA==',
@@ -65,8 +72,8 @@ describe('keychain server helpers', () => {
       createdAt: at,
       updatedAt: at,
     } as never);
-    expect(item.urls).toEqual([]);
-    expect(item.tags).toEqual([]);
+    expect(item.urls.length).toBe(0);
+    expect(item.tags.length).toBe(0);
     expect(item.trashedAt).toBeNull();
     expect(item.createdAt).toBe('2026-12-27T00:00:00.000Z');
   });
@@ -81,8 +88,8 @@ describe('keychain server helpers', () => {
         t: 3,
         m: 65536,
         p: 1,
-        dkLen: 32,
-        version: 1,
+        dkLen: 32 as const,
+        version: 1 as const,
       }).success,
     ).toBe(true);
     expect(
@@ -91,8 +98,8 @@ describe('keychain server helpers', () => {
         t: 0,
         m: 65536,
         p: 1,
-        dkLen: 32,
-        version: 1,
+        dkLen: 32 as const,
+        version: 1 as const,
       }).success,
     ).toBe(false);
     expect(itemFields.type.safeParse('passkey').success).toBe(true);

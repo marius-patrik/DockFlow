@@ -38,9 +38,11 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import { Skeleton } from '@/components/ui/skeleton';
+import { TestingView } from '@/components/vscode/TestingView';
 import { useSession } from '@/lib/auth-client';
 import { FileTypeIcon } from '@/lib/file-icons';
 import { type GitDiffSelection, requestGitDiff } from '@/lib/git-diff-request';
+import { useKeyCommand } from '@/lib/keybindings';
 import { closePanelById, openPanel } from '@/lib/layout';
 import { requestLineReveal, scanSymbols } from '@/lib/outline';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
@@ -75,7 +77,7 @@ const MusicSidebarSection = lazy(() =>
  */
 
 export type SidebarSectionView =
-  'files' | 'source-control' | 'github' | 'outline' | 'search' | 'music';
+  'files' | 'source-control' | 'github' | 'outline' | 'search' | 'music' | 'testing';
 
 const VIEWS: Array<{
   id: SidebarSectionView;
@@ -89,6 +91,7 @@ const VIEWS: Array<{
   { id: 'outline', labelKey: 'outline', label: 'Outline', icon: List },
   { id: 'search', labelKey: 'workspaceSearch', label: 'Search', icon: Search },
   { id: 'music', labelKey: 'music.title', label: 'Music', icon: Music2 },
+  { id: 'testing', labelKey: 'testingView.title', label: 'Testing', icon: List },
 ];
 
 function isView(value: unknown): value is SidebarSectionView {
@@ -111,6 +114,48 @@ export function SidebarSection() {
   const selectView = (next: SidebarSectionView) =>
     updateSettingsValues({ 'general.sidebarSection': next });
   const { state: sidebarState, setOpen } = useSidebar();
+
+  // Show-view commands (palette/keybindings; VS Code workbench.view.*
+  // aliases target these): switch the section and expand the sidebar.
+  const showView = (next: SidebarSectionView) => () => {
+    selectView(next);
+    setOpen(true);
+  };
+  useKeyCommand({
+    id: 'view.show-files',
+    label: 'Show Explorer',
+    category: 'View',
+    defaultBinding: '',
+    handler: showView('files'),
+  });
+  useKeyCommand({
+    id: 'view.show-source-control',
+    label: 'Show Source Control',
+    category: 'View',
+    defaultBinding: '',
+    handler: showView('source-control'),
+  });
+  useKeyCommand({
+    id: 'view.show-search',
+    label: 'Show Search',
+    category: 'View',
+    defaultBinding: '',
+    handler: showView('search'),
+  });
+  useKeyCommand({
+    id: 'view.show-testing',
+    label: 'Show Testing',
+    category: 'View',
+    defaultBinding: '',
+    handler: showView('testing'),
+  });
+  useKeyCommand({
+    id: 'view.show-github',
+    label: 'Show Repository',
+    category: 'View',
+    defaultBinding: '',
+    handler: showView('github'),
+  });
   const activePanelId = useAppStore((state) => state.activePanelId);
   const explorerSections = {
     openEditors: useSetting<boolean>('general.explorerOpenEditors') === true,
@@ -237,6 +282,8 @@ export function SidebarSection() {
           </Suspense>
         ) : view === 'outline' ? (
           <OutlineView />
+        ) : view === 'testing' ? (
+          <TestingView />
         ) : view === 'music' ? (
           <Suspense fallback={<Skeleton className="m-2 h-24" />}>
             <MusicSidebarSection />
@@ -308,7 +355,7 @@ function OpenEditorsView() {
             key={path}
             data-highlight-active={path === activeFile || undefined}
             className={cn(
-              'group flex w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 text-[13px] hover:bg-accent',
+              'group flex w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 text-sm hover:bg-accent',
               path === activeFile && 'bg-accent text-accent-foreground',
             )}
           >
@@ -319,7 +366,7 @@ function OpenEditorsView() {
             >
               <FileTypeIcon name={path.split('/').pop() ?? path} />
               <span className="min-w-0 truncate">{path.split('/').pop()}</span>
-              <span className="min-w-0 truncate text-[11px] text-muted-foreground">{path}</span>
+              <span className="min-w-0 truncate text-caption text-muted-foreground">{path}</span>
             </button>
             {dirtyFiles[path] ? (
               <span className="size-2 shrink-0 rounded-full bg-current">
@@ -375,11 +422,11 @@ function TimelineView() {
         {log.data.commits.map((commit) => (
           <div
             key={commit.hash}
-            className="flex min-w-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 text-[13px] hover:bg-accent"
+            className="flex min-w-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 text-sm hover:bg-accent"
           >
             <Clock className="size-3.5 shrink-0 text-muted-foreground" />
             <span className="min-w-0 flex-1 truncate">{commit.message}</span>
-            <span className="shrink-0 text-[10px] text-muted-foreground">
+            <span className="shrink-0 text-mini text-muted-foreground">
               {commit.shortHash} · {new Date(commit.date).toLocaleDateString()}
             </span>
           </div>
@@ -403,6 +450,10 @@ function ExplorerSections({
   timeline: boolean;
 }) {
   const { t } = useTranslation();
+  // The sidebar view header above already says Explorer; the stacked
+  // tree section is the workspace folder (VS Code shows the folder
+  // name here), never a second Explorer header.
+  const workspaceLabel = useAppStore((state) => state.activeRepo.label);
   return (
     <div className="flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden">
       {openEditors ? (
@@ -410,7 +461,7 @@ function ExplorerSections({
           <OpenEditorsView />
         </StackedSection>
       ) : null}
-      <StackedSection title={t('files', { defaultValue: 'Explorer' })} grow>
+      <StackedSection title={workspaceLabel} grow>
         <FileTree density="compact" />
       </StackedSection>
       {outline ? (
@@ -494,13 +545,13 @@ function OutlineView() {
                   openFile(activeFile);
                   requestLineReveal(activeFile, symbol.line);
                 }}
-                className="flex w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 text-left text-[13px] hover:bg-accent"
+                className="flex w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 text-left text-sm hover:bg-accent"
                 style={{
                   paddingLeft: `${symbol.depth > 0 ? (symbol.depth - 1) * 12 + 6 : 6}px`,
                 }}
               >
                 <span className="min-w-0 flex-1 truncate">{symbol.name}</span>
-                <span className="shrink-0 text-[10px] text-muted-foreground">
+                <span className="shrink-0 text-mini text-muted-foreground">
                   {symbol.kind} · {symbol.line}
                 </span>
               </button>

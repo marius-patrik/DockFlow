@@ -1,0 +1,402 @@
+/**
+ * Layout blob load/reset + Dockview init wiring. Split from layout.ts.
+ */
+
+import type { DockviewApi, DockviewReadyEvent, SerializedDockview } from 'dockview-react';
+import {
+  DOCUMENT_FILE_COMPONENT,
+  documentPathFromPanelId,
+  LEGACY_PDF_FILE_COMPONENT,
+} from '@/lib/document';
+import {
+  BROWSER_PAGE_COMPONENT,
+  BROWSER_PAGE_PREFIX,
+  EDITOR_FILE_COMPONENT,
+  PANEL_IDS,
+  type PanelId,
+  panelTitle,
+  pathFromPanelId,
+  SEARCH_EDITOR_PREFIX,
+} from '@/lib/layout/panel-registry';
+import { DOCUMENT_APP_MODE_KEY } from '@/lib/resolve-document-app-mode';
+import { loadLocalSettings } from '@/lib/settings';
+import { parseWindowsMeta } from '@/lib/window-manager/workspace-model';
+import { type LayoutBlob, registerEditorOpener, useAppStore } from '@/store/app-store';
+import {
+  api,
+  disposables,
+  globalSlot,
+  preservingWindowsMeta,
+  setApi,
+  setApplying,
+  setDisposables,
+  setLastOpenTarget,
+  setWindowsMeta,
+} from './core';
+import { ensureAreaGroup } from './edge-actions';
+import { areaGroup, type EdgeArea, groupPosition, panelArea, sidebarArea } from './edge-areas';
+import { openDocumentFile, openFileInEditor, openPanel } from './panels';
+import { saveLayout, schedulePersist, syncStore } from './sync';
+
+export function isValidBlob(value: unknown): value is LayoutBlob {
+  if (!value || typeof value !== 'object') return false;
+  const blob = value as Partial<LayoutBlob>;
+  return blob.version === 1 && Boolean(blob.layout) && typeof blob.layout === 'object';
+}
+
+const KNOWN_COMPONENTS = new Set<string>([
+  ...PANEL_IDS,
+  EDITOR_FILE_COMPONENT,
+  BROWSER_PAGE_COMPONENT,
+  DOCUMENT_FILE_COMPONENT,
+  LEGACY_PDF_FILE_COMPONENT,
+  'pdf',
+]);
+
+type SerializedNode = {
+  type?: string | undefined;
+  data?: unknown | undefined;
+  [key: string]: unknown;
+};
+
+/**
+ * Drop panels whose component no longer exists (e.g. removed Overview /
+ * Components panels in old saved layouts) from a serialized Dockview layout.
+ * Returns a pruned copy, or null when nothing recognisable remains.
+ */
+export function pruneSerializedLayout(layout: unknown): SerializedDockview | null {
+  if (!layout || typeof layout !== 'object') return null;
+  const source = structuredClone(layout) as {
+    grid?: { root?: SerializedNode } | undefined;
+    panels?: Record<string, { contentComponent?: string }>;
+    floatingGroups?: Array<{
+      data?: SerializedNode | undefined;
+      grid?: unknown | undefined;
+      position?: unknown | undefined;
+    }>;
+    popoutGroups?: Array<{ data?: SerializedNode | undefined; grid?: unknown | undefined }>;
+    /** Secondary area: serialized edge group(s), group.views = panel ids. */
+    edgeGroups?: Record<
+      string,
+      { group?: { views?: string[]; activeView?: string }; [key: string]: unknown } | undefined
+    >;
+    activeGroup?: string;
+  };
+  if (!source.panels || typeof source.panels !== 'object') return null;
+
+  const kept = new Set<string>();
+  for (const [id, panel] of Object.entries(source.panels)) {
+    if (panel?.contentComponent && KNOWN_COMPONENTS.has(panel.contentComponent)) {
+      kept.add(id);
+    } else {
+      delete source.panels[id];
+    }
+  }
+  const hasEdgeGroups = Boolean(
+    source.edgeGroups && Object.values(source.edgeGroups).some(Boolean),
+  );
+  // An empty secondary (no panels anywhere) is still a real layout: its
+  // size/visibility must survive, so don't bail on zero kept panels.
+  if (kept.size === 0 && !hasEdgeGroups) return null;
+
+  // Grid leaves / floating groups hold `views: panelId[]`.
+  const pruneNode = (node: SerializedNode | undefined): boolean => {
+    if (!node || typeof node !== 'object') return false;
+    if (Array.isArray(node.data)) {
+      node.data = (node.data as SerializedNode[]).filter((child) => pruneNode(child));
+      return (node.data as SerializedNode[]).length > 0;
+    }
+    const leaf = node.data as { views?: string[]; activeView?: string } | undefined;
+    if (leaf && Array.isArray(leaf.views)) {
+      leaf.views = leaf.views.filter((id) => kept.has(id));
+      if (leaf.activeView && !leaf.views.includes(leaf.activeView)) {
+        leaf.activeView = leaf.views[0];
+      }
+      return leaf.views.length > 0;
+    }
+    return false;
+  };
+
+  const rootOk = pruneNode(source.grid?.root);
+  if (source.floatingGroups) {
+    source.floatingGroups = source.floatingGroups.filter((group) => pruneNode(group.data));
+  }
+  // Pop-out windows were removed: convert saved popout groups to floating
+  // groups so their panels come back in-app instead of a browser window.
+  if (source.popoutGroups) {
+    const converted = source.popoutGroups
+      .filter((group) => pruneNode(group.data))
+      .map((group, index) => ({
+        data: group.data,
+        grid: group.grid,
+        position: { left: 120 + index * 32, top: 80 + index * 32, width: 720, height: 480 },
+      }));
+    source.floatingGroups = [...(source.floatingGroups ?? []), ...converted];
+    delete source.popoutGroups;
+  }
+  // Panels only referenced by pruned-away groups would break fromJSON.
+  const referenced = new Set<string>();
+  const collect = (node: SerializedNode | undefined) => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node.data)) {
+      for (const child of node.data as SerializedNode[]) collect(child);
+      return;
+    }
+    const leaf = node.data as { views?: string[] } | undefined;
+    for (const id of leaf?.views ?? []) referenced.add(id);
+  };
+  collect(source.grid?.root);
+  for (const group of source.floatingGroups ?? []) collect(group.data);
+  // Edge groups reference panels the same way; prune unknown views but
+  // keep the entry itself (empty secondary retains size/visibility).
+  for (const entry of Object.values(source.edgeGroups ?? {})) {
+    const group = entry?.group;
+    if (!group || !Array.isArray(group.views)) continue;
+    group.views = group.views.filter((id) => kept.has(id));
+    if (group.activeView && !group.views.includes(group.activeView)) {
+      group.activeView = group.views[0];
+    }
+    for (const id of group.views) referenced.add(id);
+  }
+  for (const id of Object.keys(source.panels)) {
+    if (!referenced.has(id)) delete source.panels[id];
+  }
+  if (!rootOk && referenced.size === 0 && !hasEdgeGroups) return null;
+  return source as unknown as SerializedDockview;
+}
+
+/**
+ * Reconcile an edge area after a layout load: the location setting
+ * wins over wherever the blob's edge group was saved (move tabs there),
+ * open intent comes from blob meta (old blobs: derived from the restored
+ * edge group's visibility), and an open-but-empty area expands to its
+ * hint instead of Dockview's collapsed strip.
+ */
+function reconcileArea(area: EdgeArea, meta: { open: boolean; size?: number } | undefined) {
+  if (!api) return;
+  const location = area.settingLocation();
+  area.setStore({
+    location,
+    ...(typeof meta?.size === 'number' && meta.size > 0 ? { size: meta.size } : {}),
+  });
+  const group = areaGroup(area);
+  const position = group ? groupPosition(group) : null;
+  const derivedOpen = Boolean(
+    group && position && api.isEdgeGroupVisible(position) && !group.api.isCollapsed(),
+  );
+  area.wantedOpen = meta ? meta.open === true : derivedOpen;
+  if (!group && !area.wantedOpen) return;
+  const ensured = ensureAreaGroup(area, location);
+  if (!ensured) return;
+  ensured.api.setHeaderPosition('top');
+  api.setEdgeGroupVisible(location, area.wantedOpen);
+  if (area.wantedOpen) ensured.api.expand();
+}
+
+function reconcileSecondary(blob: LayoutBlob) {
+  // Panel first, then sidebar: if the blob/settings put both on the
+  // same side, ensureAreaGroup's conflict rule flips the panel.
+  reconcileArea(
+    panelArea,
+    blob.secondary && typeof blob.secondary === 'object' ? blob.secondary : undefined,
+  );
+  reconcileArea(
+    sidebarArea,
+    blob.secondarySidebar && typeof blob.secondarySidebar === 'object'
+      ? blob.secondarySidebar
+      : undefined,
+  );
+}
+
+/**
+ * Pre-fix blobs stored floating positions relative to the main area
+ * (Dockview's overlay host was synced to the grid rect); the host is now
+ * viewport-fixed (index.css), so positions are viewport coords. Offset
+ * legacy positions by the main card's current rect so windows restore
+ * where they were. Right/bottom anchors convert against the viewport.
+ */
+function migrateFloatingCoords(layout: SerializedDockview) {
+  const card = document.querySelector('.dockflow-main-card')?.getBoundingClientRect();
+  if (!card) return;
+  const groups = (
+    layout as unknown as {
+      floatingGroups?: Array<{ position?: Record<string, unknown> | undefined }>;
+    }
+  ).floatingGroups;
+  for (const group of groups ?? []) {
+    const position = group.position;
+    if (!position) continue;
+    if (typeof position.left === 'number') position.left += card.left;
+    if (typeof position.top === 'number') position.top += card.top;
+    if (typeof position.right === 'number') {
+      position.right += window.innerWidth - card.right;
+    }
+    if (typeof position.bottom === 'number') {
+      position.bottom += window.innerHeight - card.bottom;
+    }
+  }
+}
+
+/** Apply a layout blob; empty/corrupt blobs recover to an empty workspace. */
+export function loadLayout(blob: unknown): boolean {
+  if (!api || !isValidBlob(blob)) return false;
+  if (!preservingWindowsMeta) setWindowsMeta(parseWindowsMeta(blob.windows));
+  const pruned = pruneSerializedLayout(blob.layout);
+  if (pruned && blob.floatingCoords !== 'viewport') migrateFloatingCoords(pruned);
+  setApplying(true);
+  try {
+    if (!pruned) {
+      // Nothing recognisable left (fresh/corrupt/removed panels only):
+      // recover to the empty workspace instead of crashing.
+      api.clear();
+    } else {
+      api.fromJSON(pruned);
+    }
+    reconcileSecondary(blob);
+    retitlePanels();
+    syncStore();
+    return true;
+  } catch {
+    try {
+      api.clear();
+      syncStore();
+    } catch {
+      // Dockview itself is broken; leave whatever is on screen.
+    }
+    return false;
+  } finally {
+    setApplying(false);
+  }
+}
+
+/** Reset = back to the empty workspace (the default layout). */
+export function resetLayout() {
+  if (!api) return;
+  panelArea.wantedOpen = false;
+  sidebarArea.wantedOpen = false;
+  setLastOpenTarget(null);
+  setApplying(true);
+  try {
+    api.clear();
+    // clear() keeps the edge groups registered (empty); hide them too.
+    for (const area of [panelArea, sidebarArea]) {
+      const group = areaGroup(area);
+      const position = group ? groupPosition(group) : null;
+      if (position) api.setEdgeGroupVisible(position, false);
+    }
+  } finally {
+    setApplying(false);
+  }
+  syncStore();
+  saveLayout();
+}
+
+/** Re-apply localised titles to open panels (after a language switch). */
+export function retitlePanels() {
+  if (!api) return;
+  for (const panel of api.panels) {
+    if (
+      !pathFromPanelId(panel.id) &&
+      !documentPathFromPanelId(panel.id) &&
+      !panel.id.startsWith(BROWSER_PAGE_PREFIX) &&
+      !panel.id.startsWith(SEARCH_EDITOR_PREFIX)
+    )
+      panel.api.setTitle(panelTitle(panel.id));
+  }
+}
+
+export function addPanel(
+  id: PanelId,
+  position?: Parameters<DockviewApi['addPanel']>[0]['position'] | undefined,
+) {
+  if (!api) return undefined;
+  return api.addPanel({
+    id,
+    component: id,
+    title: panelTitle(id),
+    ...(position ? { position } : {}),
+  });
+}
+
+/** Wire a ready Dockview instance: restore layout, mirror state, persist changes. */
+export function initLayout(event: DockviewReadyEvent) {
+  for (const disposable of disposables) disposable.dispose();
+  setDisposables([]);
+  setLastOpenTarget(null);
+  panelArea.wasOpen = false;
+  sidebarArea.wasOpen = false;
+  const dockApi = event.api;
+  setApi(dockApi);
+  globalSlot.__dockflowApi = dockApi;
+
+  registerEditorOpener((path, options) => openFileInEditor(path, options));
+
+  // Edge area locations come from settings (live changes via App effect).
+  panelArea.setStore({ location: panelArea.settingLocation() });
+  sidebarArea.setStore({ location: sidebarArea.settingLocation() });
+
+  // Restore the remembered layout; with none/corrupt, start empty.
+  const stored = useAppStore.getState().layoutBlob;
+  if (!loadLayout(stored)) {
+    setApplying(true);
+    try {
+      dockApi.clear();
+    } finally {
+      setApplying(false);
+    }
+  }
+  syncStore();
+
+  // Start panel: only when nothing was remembered (empty default wins
+  // unless a start panel is explicitly set in settings).
+  if (dockApi.panels.length === 0) {
+    const startPanel = loadLocalSettings().values['general.startPanel'];
+    if (startPanel === 'editor') {
+      // Legacy Code start panel: Document app in code mode.
+      try {
+        localStorage.setItem(DOCUMENT_APP_MODE_KEY, 'code');
+      } catch {
+        // ignore
+      }
+      openPanel('document');
+    } else if (
+      typeof startPanel === 'string' &&
+      startPanel !== 'none' &&
+      (PANEL_IDS as readonly string[]).includes(startPanel)
+    ) {
+      openPanel(startPanel as PanelId);
+    }
+  }
+
+  const onChange = () => {
+    syncStore();
+    schedulePersist();
+  };
+  disposables.push(
+    dockApi.onDidActivePanelChange(onChange),
+    dockApi.onDidAddPanel(onChange),
+    dockApi.onDidRemovePanel(onChange),
+    dockApi.onDidLayoutChange(onChange),
+  );
+
+  const onOpenDocument = (event: Event) => {
+    const detail = (event as CustomEvent<{ path?: string; url?: string }>).detail;
+    if (detail?.path) openDocumentFile(detail.path);
+    else openPanel('document');
+  };
+  window.addEventListener('dockflow:open-document', onOpenDocument);
+  window.addEventListener('dockflow:open-pdf', onOpenDocument);
+  disposables.push({
+    dispose: () => {
+      window.removeEventListener('dockflow:open-document', onOpenDocument);
+      window.removeEventListener('dockflow:open-pdf', onOpenDocument);
+    },
+  });
+
+  // Flush the local copy synchronously before the tab goes away.
+  const flush = () => saveLayout();
+  window.addEventListener('beforeunload', flush);
+  disposables.push({
+    dispose: () => window.removeEventListener('beforeunload', flush),
+  });
+}

@@ -357,7 +357,7 @@ export function NodeGroupProperties({ document, material, selectedNode, onGroupO
                   type: 'application/json',
                 });
                 const url = URL.createObjectURL(blob);
-                const anchor = document.createElement('a');
+                const anchor = globalThis.document.createElement('a');
                 anchor.href = url;
                 anchor.download = `${group.name.replace(/[^\w-]+/g, '_')}.node-group.json`;
                 anchor.click();

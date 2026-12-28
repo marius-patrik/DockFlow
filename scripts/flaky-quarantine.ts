@@ -1,7 +1,7 @@
 /**
  * Flaky-test quarantine (docs/plans/autonomy.md item 13): the only
  * legal way to skip a test. A `.skip`/`.todo`/`xit`/`xdescribe` in
- * tests/ must be registered in flaky-quarantine.json with an owner, a
+ * tests/ must be registered in flaky-quarantine.yaml with an owner, a
  * reason and an expiry at most 30 days out; expired entries, stale
  * entries (no matching skip left) and unregistered skips all fail.
  * Quarantine count trends to zero — verify warns while any entry is
@@ -11,6 +11,7 @@
  */
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { parseYaml } from '../src/lib/parse-yaml';
 
 export interface QuarantineEntry {
   /** Repo-relative test file, e.g. tests/unit/foo.test.ts */
@@ -35,10 +36,35 @@ export const MAX_QUARANTINE_DAYS = 30;
 
 const SKIP_PATTERN = /\b(?:test|it|describe)\.(?:skip|todo)\s*\(|\b(?:xit|xdescribe|xtest)\s*\(/;
 
+/** Blank string literals and line comments so a skip mentioned inside
+ * fixture data or prose (e.g. a test-discovery preview string) is not
+ * mistaken for a real skipped test. A real `test.skip('name', …)` keeps
+ * its `test.skip(` code outside the string, so it still matches. */
+function stripStringsAndComments(line: string): string {
+  let out = '';
+  let quote: string | null = null;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (quote) {
+      if (ch === '\\') i++;
+      else if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '/' && line[i + 1] === '/') break;
+    if (ch === "'" || ch === '"' || ch === '`') {
+      quote = ch;
+      continue;
+    }
+    out += ch;
+  }
+  return out;
+}
+
 export function findSkips(file: string, content: string): SkipSite[] {
   const sites: SkipSite[] = [];
   content.split('\n').forEach((text, index) => {
-    if (SKIP_PATTERN.test(text)) sites.push({ file, line: index + 1, text: text.trim() });
+    if (SKIP_PATTERN.test(stripStringsAndComments(text)))
+      sites.push({ file, line: index + 1, text: text.trim() });
   });
   return sites;
 }
@@ -116,7 +142,7 @@ export function evaluateQuarantine(
   for (const skip of skips) {
     if (!matchedSkips.has(skip)) {
       violations.push(
-        `unregistered skip at ${skip.file}:${skip.line} — register it in flaky-quarantine.json with owner/reason/expiry or unskip: ${skip.text}`,
+        `unregistered skip at ${skip.file}:${skip.line} — register it in flaky-quarantine.yaml with owner/reason/expiry or unskip: ${skip.text}`,
       );
     }
   }
@@ -129,11 +155,11 @@ export function evaluateQuarantine(
 }
 
 export function loadRegistry(root: string): QuarantineEntry[] {
-  const file = path.join(root, 'flaky-quarantine.json');
+  const file = path.join(root, 'flaky-quarantine.yaml');
   if (!existsSync(file)) return [];
-  const parsed: unknown = JSON.parse(readFileSync(file, 'utf8'));
+  const parsed: unknown = parseYaml(readFileSync(file, 'utf8'));
   const entries = (parsed as { entries?: unknown }).entries;
-  if (!Array.isArray(entries)) throw new Error('flaky-quarantine.json: entries must be an array');
+  if (!Array.isArray(entries)) throw new Error('flaky-quarantine.yaml: entries must be an array');
   return entries as QuarantineEntry[];
 }
 

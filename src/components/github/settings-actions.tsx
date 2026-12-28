@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { NumericInput } from '@/components/NumericInput';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
@@ -9,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { useTRPC } from '@/lib/trpc';
 import {
   githubErrorToast,
@@ -25,7 +27,7 @@ import {
 
 type Scope = 'repo' | 'org' | 'environment';
 
-type Translate = (key: string, options?: Record<string, unknown>) => string;
+type Translate = ReturnType<typeof useTranslation>['t'];
 
 /** Secret/variable visibility label localised; unknown values pass through. */
 function visibilityLabel(t: Translate, visibility: string): string {
@@ -164,11 +166,14 @@ function SecretsAndVariables({ fullName }: { fullName: string }) {
   const [secretValue, setSecretValue] = useState('');
   const [variableName, setVariableName] = useState('');
   const [variableValue, setVariableValue] = useState('');
+  const [secretSubmitted, setSecretSubmitted] = useState(false);
+  const [variableSubmitted, setVariableSubmitted] = useState(false);
   const setSecret = useMutation(
     trpc.integrations.githubSetActionsSecret.mutationOptions({
       onSuccess: () => {
         setSecretName('');
         setSecretValue('');
+        setSecretSubmitted(false);
         invalidate();
         toast.add({ title: t('repository.settingsPage.secretSaved') });
       },
@@ -186,6 +191,7 @@ function SecretsAndVariables({ fullName }: { fullName: string }) {
       onSuccess: () => {
         setVariableName('');
         setVariableValue('');
+        setVariableSubmitted(false);
         invalidate();
         toast.add({ title: t('repository.settingsPage.variableSaved') });
       },
@@ -198,6 +204,66 @@ function SecretsAndVariables({ fullName }: { fullName: string }) {
       onError: githubErrorToast(t('repository.settingsPage.deleteVariableFailed')),
     }),
   );
+
+  const secretErrors = secretSubmitted
+    ? validateRequiredText(
+        [
+          {
+            fieldId: 'github-secret-name',
+            label: t('repository.settingsPage.secretNameAria'),
+            value: secretName,
+          },
+          {
+            fieldId: 'github-secret-value',
+            label: t('repository.settingsPage.valuePlaceholder'),
+            value: secretValue,
+          },
+        ],
+        t('formFieldRequired'),
+      )
+    : [];
+  const submitSecret = () => {
+    setSecretSubmitted(true);
+    const first = validateRequiredText(
+      [
+        { fieldId: 'github-secret-name', label: '', value: secretName },
+        { fieldId: 'github-secret-value', label: '', value: secretValue },
+      ],
+      t('formFieldRequired'),
+    )[0];
+    if (first) {
+      focusFormField(first.fieldId);
+      return;
+    }
+    setSecret.mutate({ ...scoped, name: secretName.trim(), value: secretValue });
+  };
+  const variableErrors = variableSubmitted
+    ? validateRequiredText(
+        [
+          {
+            fieldId: 'github-variable-name',
+            label: t('repository.settingsPage.secretNameAria'),
+            value: variableName,
+          },
+        ],
+        t('formFieldRequired'),
+      )
+    : [];
+  const submitVariable = () => {
+    setVariableSubmitted(true);
+    if (!variableName.trim()) {
+      focusFormField('github-variable-name');
+      return;
+    }
+    setVariable.mutate({
+      ...scoped,
+      name: variableName.trim(),
+      value: variableValue,
+      create: !variables.data?.items.some((item) => item.name === variableName.trim()),
+    });
+  };
+  const secretNameError = secretErrors.find((e) => e.fieldId === 'github-secret-name');
+  const secretValueError = secretErrors.find((e) => e.fieldId === 'github-secret-value');
 
   return (
     <SettingsSection
@@ -264,27 +330,52 @@ function SecretsAndVariables({ fullName }: { fullName: string }) {
               </Button>
             </div>
           ))}
-          <div className="flex flex-wrap gap-2">
-            <Input
-              value={secretName}
-              onChange={(event) => setSecretName(event.target.value.toUpperCase())}
-              placeholder="SECRET_NAME"
-              className="h-7 w-48"
-            />
-            <Input
-              type="password"
-              value={secretValue}
-              onChange={(event) => setSecretValue(event.target.value)}
-              placeholder={t('repository.settingsPage.valuePlaceholder')}
-              className="h-7 min-w-40 flex-1"
-            />
-            <Button
-              size="sm"
-              disabled={!secretName.trim() || !secretValue || setSecret.isPending}
-              onClick={() =>
-                setSecret.mutate({ ...scoped, name: secretName.trim(), value: secretValue })
-              }
-            >
+          <FormErrorSummary errors={secretErrors} />
+          <div className="flex flex-wrap items-end gap-2">
+            <span className="grid gap-1">
+              <label htmlFor="github-secret-name" className="text-xs text-muted-foreground">
+                {t('repository.settingsPage.secretNameAria')}
+                <RequiredMark />
+              </label>
+              <Input
+                id="github-secret-name"
+                value={secretName}
+                onChange={(event) => setSecretName(event.target.value.toUpperCase())}
+                placeholder="SECRET_NAME"
+                className="h-7 w-48"
+                aria-required="true"
+                aria-invalid={!!secretNameError}
+                aria-describedby={secretNameError ? 'github-secret-name-error' : undefined}
+              />
+              {secretNameError && (
+                <span id="github-secret-name-error" className="text-xs text-destructive">
+                  {secretNameError.message}
+                </span>
+              )}
+            </span>
+            <span className="grid min-w-40 flex-1 gap-1">
+              <label htmlFor="github-secret-value" className="text-xs text-muted-foreground">
+                {t('repository.settingsPage.valuePlaceholder')}
+                <RequiredMark />
+              </label>
+              <Input
+                id="github-secret-value"
+                type="password"
+                value={secretValue}
+                onChange={(event) => setSecretValue(event.target.value)}
+                placeholder={t('repository.settingsPage.valuePlaceholder')}
+                className="h-7"
+                aria-required="true"
+                aria-invalid={!!secretValueError}
+                aria-describedby={secretValueError ? 'github-secret-value-error' : undefined}
+              />
+              {secretValueError && (
+                <span id="github-secret-value-error" className="text-xs text-destructive">
+                  {secretValueError.message}
+                </span>
+              )}
+            </span>
+            <Button size="sm" disabled={setSecret.isPending} onClick={submitSecret}>
               <Plus className="size-4" /> {t('repository.settingsPage.saveSecret')}
             </Button>
           </div>
@@ -324,31 +415,37 @@ function SecretsAndVariables({ fullName }: { fullName: string }) {
               </Button>
             </div>
           ))}
-          <div className="flex flex-wrap gap-2">
-            <Input
-              value={variableName}
-              onChange={(event) => setVariableName(event.target.value.toUpperCase())}
-              placeholder="VARIABLE_NAME"
-              className="h-7 w-48"
-            />
+          <FormErrorSummary errors={variableErrors} />
+          <div className="flex flex-wrap items-end gap-2">
+            <span className="grid gap-1">
+              <label htmlFor="github-variable-name" className="text-xs text-muted-foreground">
+                {t('repository.settingsPage.secretNameAria')}
+                <RequiredMark />
+              </label>
+              <Input
+                id="github-variable-name"
+                value={variableName}
+                onChange={(event) => setVariableName(event.target.value.toUpperCase())}
+                placeholder="VARIABLE_NAME"
+                className="h-7 w-48"
+                aria-required="true"
+                aria-invalid={variableErrors.length > 0}
+                aria-describedby={variableErrors.length ? 'github-variable-name-error' : undefined}
+              />
+              {variableErrors.length > 0 && (
+                <span id="github-variable-name-error" className="text-xs text-destructive">
+                  {variableErrors[0]?.message}
+                </span>
+              )}
+            </span>
             <Input
               value={variableValue}
               onChange={(event) => setVariableValue(event.target.value)}
               placeholder={t('repository.settingsPage.valuePlaceholder')}
+              aria-label={t('repository.settingsPage.secretValueAria')}
               className="h-7 min-w-40 flex-1"
             />
-            <Button
-              size="sm"
-              disabled={!variableName.trim() || setVariable.isPending}
-              onClick={() =>
-                setVariable.mutate({
-                  ...scoped,
-                  name: variableName.trim(),
-                  value: variableValue,
-                  create: !variables.data?.items.some((item) => item.name === variableName.trim()),
-                })
-              }
-            >
+            <Button size="sm" disabled={setVariable.isPending} onClick={submitVariable}>
               <Plus className="size-4" /> {t('repository.settingsPage.saveVariable')}
             </Button>
           </div>
@@ -454,7 +551,8 @@ function Environments({ fullName }: { fullName: string }) {
           />
         </div>
         <div className="grid gap-1 text-xs text-muted-foreground">
-          <label htmlFor="environment-wait-timer">{t('repository.settingsPage.waitTimer')}</label>
+          {t('repository.settingsPage.waitTimer')}
+          <label htmlFor="environment-wait-timer">Wait timer (minutes)</label>
           <NumericInput
             id="environment-wait-timer"
             min={0}

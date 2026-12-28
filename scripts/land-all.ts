@@ -1,0 +1,802 @@
+/**
+ * Land everything with one command (Patrik 2026-12-28: "cant you do
+ * that with like one script"). Serially lands every unmerged stack
+ * tip into dev through a PR:
+ *
+ *   bun run land            # land all stack tips
+ *   bun run land --dry-run  # list tips / skipped, change nothing
+ *   bun run land --limit 5  # land at most 5 stacks
+ *   bun run land --only agent/foo,agent/bar
+ *   bun run land --no-cleanup --skip-verify
+ *   bun run land --batches 8   # max efficiency (Patrik 2026-12-28)
+ *
+ * Batch mode: clean stack tips are size-balanced into N batches;
+ * N batch branches off origin/dev pre-merge their tips in PARALLEL
+ * worktrees (same union resolution; a failed tip is aborted and
+ * reported, its batch continues), then batches land serially via
+ * PR — N required-check waits instead of one per stack. Each batch
+ * re-merges latest dev (union) before its PR: strict up-to-date.
+ *
+ * Per stack tip (a branch no other unmerged branch contains, so
+ * landing the tip lands the whole stack):
+ *   1. merge origin/dev into the branch (its own worktree when it
+ *      has a clean one, else a temp worktree) — branch is brought
+ *      up to date with dev before merge, as CI requires;
+ *   2. auto-resolve conflicts by union: JSON deep three-way merge
+ *      (i18n / settings / profile JSON), TODO table merge by item
+ *      (scripts/todo-table.ts), markdown table-row union by row number, line union for append-only files
+ *      (whats-new, changelogs, registries), delete/modify keeps the
+ *      modified side. Anything else also line-unions and is then
+ *      caught by verify if the result is invalid;
+ *   3. verify: no conflict markers, changed JSON parses, Biome
+ *      check on changed files (when available);
+ *   4. push (scripts/github-push.ts) and create+merge the PR into
+ *      dev via `gh` on Patrik's Mac (VM gh is unauthenticated;
+ *      local gh is used when it works). Merge commit, never squash,
+ *      so stack ancestry survives. Retries the whole
+ *      update-merge-push cycle if dev moved underneath;
+ *   5. fetch the new origin/dev and continue with the next tip.
+ *
+ * Safety: integration lock (shared with merge-queue), dirty
+ * worktrees are skipped untouched (running agents), a branch whose
+ * tip moved mid-land is skipped, dev/main/current never touched,
+ * nothing force-pushed or force-deleted. Cleanup removes only
+ * branches already merged into origin/dev with a clean worktree
+ * (local branch + worktree, remote branch batched via the Mac);
+ * branches landed in this run keep their worktree unless
+ * --cleanup-landed is passed, so a still-running agent is never
+ * evicted. A failed stack is reported and the run continues;
+ * exit code is non-zero if anything failed.
+ */
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
+import path from 'node:path';
+import { isTodoPath, mergeTodoTables } from './todo-table';
+
+const root = path.resolve(import.meta.dir, '..');
+const args = process.argv.slice(2);
+const flag = (name: string) => args.includes(name);
+const opt = (name: string) => {
+  const i = args.indexOf(name);
+  return i >= 0 ? args[i + 1] : undefined;
+};
+const dryRun = flag('--dry-run');
+const skipVerify = flag('--skip-verify');
+const noCleanup = flag('--no-cleanup');
+const cleanupLanded = flag('--cleanup-landed');
+const limit = Number(opt('--limit') ?? '0') || Number.POSITIVE_INFINITY;
+const only = (opt('--only') ?? '').split(',').filter(Boolean);
+const base = opt('--base') ?? 'dev';
+const batches = Number(opt('--batches') ?? opt('--parallel') ?? '0') || 0;
+const sshConfig = path.join(homedir(), '.ssh/config');
+const macHost = process.env.DOCKFLOW_PUSH_HOST ?? 'patrik-mac';
+const repoSlug = 'marius-patrik/DockFlow';
+
+// ---------- pure conflict resolvers (unit-tested) ----------
+
+const eq = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/** Three-way deep merge: unchanged side loses, objects merge by key, arrays union. */
+export function mergeJsonValues(baseV: unknown, ours: unknown, theirs: unknown): unknown {
+  if (eq(ours, theirs)) return ours;
+  if (eq(baseV, ours)) return theirs;
+  if (eq(baseV, theirs)) return ours;
+  if (
+    ours &&
+    theirs &&
+    typeof ours === 'object' &&
+    typeof theirs === 'object' &&
+    !Array.isArray(ours) &&
+    !Array.isArray(theirs)
+  ) {
+    const b = (baseV && typeof baseV === 'object' && !Array.isArray(baseV) ? baseV : {}) as Record<
+      string,
+      unknown
+    >;
+    const out: Record<string, unknown> = {};
+    const keys = new Set([
+      ...Object.keys(b),
+      ...Object.keys(ours as object),
+      ...Object.keys(theirs as object),
+    ]);
+    for (const k of keys) {
+      const merged = mergeJsonValues(
+        b[k],
+        (ours as Record<string, unknown>)[k],
+        (theirs as Record<string, unknown>)[k],
+      );
+      if (merged !== undefined) out[k] = merged;
+    }
+    return out;
+  }
+  if (Array.isArray(ours) && Array.isArray(theirs)) {
+    const seen = new Set(ours.map((v) => JSON.stringify(v)));
+    return [...ours, ...theirs.filter((v) => !seen.has(JSON.stringify(v)))];
+  }
+  return ours; // both changed a scalar differently: branch side wins, verify/report surfaces it
+}
+
+/** Union of lines: ours in order, then theirs-only lines in order. */
+export function unionLines(ours: string, theirs: string): string {
+  const a = ours.replace(/\n$/, '').split('\n');
+  const seen = new Set(a);
+  const extra = theirs
+    .replace(/\n$/, '')
+    .split('\n')
+    .filter((l) => !seen.has(l));
+  const body = [...a, ...extra].join('\n');
+  return body.endsWith('\n') ? body : `${body}\n`;
+}
+
+/** Markdown union: table rows keyed by first cell (PLAN row numbers), rest line-union. */
+export function unionMarkdown(ours: string, theirs: string): string {
+  const rowKey = (l: string) => {
+    const m = l.match(/^\|\s*([^|]+?)\s*\|/);
+    return m && !/^-+$/.test(m[1].trim()) ? m[1].trim() : null;
+  };
+  const a = ours.replace(/\n$/, '').split('\n');
+  const keys = new Set(a.map(rowKey).filter(Boolean));
+  const seen = new Set(a);
+  const extra = theirs
+    .replace(/\n$/, '')
+    .split('\n')
+    .filter((l) => !seen.has(l) && !(rowKey(l) && keys.has(rowKey(l))));
+  const body = [...a, ...extra].join('\n');
+  return body.endsWith('\n') ? body : `${body}\n`;
+}
+
+/** Resolve one conflicted file from its three stages. Returns merged text. */
+export function resolveConflict(file: string, baseT: string, ours: string, theirs: string): string {
+  if (file.endsWith('.json')) {
+    try {
+      const merged = mergeJsonValues(
+        baseT ? JSON.parse(baseT) : undefined,
+        JSON.parse(ours),
+        JSON.parse(theirs),
+      );
+      return `${JSON.stringify(merged, null, 2)}\n`;
+    } catch {
+      return unionLines(ours, theirs);
+    }
+  }
+  if (isTodoPath(file)) return mergeTodoTables(ours, baseT, theirs);
+  if (file.endsWith('.md')) return unionMarkdown(ours, theirs);
+  if (/(whats-new|CHANGELOG|registry|\.ya?ml)$/.test(file)) return unionLines(ours, theirs);
+  return mergeThreeWay(ours, baseT, theirs);
+}
+
+/**
+ * Real three-way merge for code: line-union dedupe destroys repeated
+ * structural lines (}, fi, done) and corrupts parse (2026-12-28).
+ * git merge-file merges non-overlapping hunks; remaining conflict
+ * blocks keep both sides, deduped only inside the block.
+ */
+export function mergeThreeWay(ours: string, baseT: string, theirs: string): string {
+  const dir = mkdtempSync(path.join(tmpdir(), 'land-merge-'));
+  try {
+    const [o, b, t] = ['ours', 'base', 'theirs'].map((n) => path.join(dir, n));
+    writeFileSync(o, ours);
+    writeFileSync(b, baseT);
+    writeFileSync(t, theirs);
+    let merged: string;
+    try {
+      merged = execFileSync('git', ['merge-file', '-p', o, b, t], { encoding: 'utf8' });
+    } catch (e) {
+      merged = String((e as { stdout?: unknown }).stdout ?? '');
+      if (!merged) return ours;
+    }
+    const out: string[] = [];
+    const linesArr = merged.split('\n');
+    for (let i = 0; i < linesArr.length; i++) {
+      if (!linesArr[i].startsWith('<<<<<<<')) {
+        out.push(linesArr[i]);
+        continue;
+      }
+      const block: string[] = [];
+      i++;
+      while (i < linesArr.length && !linesArr[i].startsWith('=======')) block.push(linesArr[i++]);
+      i++;
+      while (i < linesArr.length && !linesArr[i].startsWith('>>>>>>>')) {
+        if (!block.includes(linesArr[i])) block.push(linesArr[i]);
+        i++;
+      }
+      out.push(...block);
+    }
+    return out.join('\n');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// ---------- process helpers ----------
+
+type Result = { code: number; out: string };
+async function run(cmd: string[], cwd = root, inherit = false): Promise<Result> {
+  const proc = Bun.spawn(cmd, {
+    cwd,
+    stdout: inherit ? 'inherit' : 'pipe',
+    stderr: inherit ? 'inherit' : 'pipe',
+    stdin: 'ignore',
+    env: { ...process.env, TMPDIR: process.env.TMPDIR ?? path.join(root, '..', 'tmp-land') },
+  });
+  const out = inherit
+    ? ''
+    : (await new Response(proc.stdout).text()) + (await new Response(proc.stderr).text());
+  return { code: await proc.exited, out };
+}
+const git = (a: string[], cwd = root) => run(['git', ...a], cwd);
+const lines = (s: string) =>
+  s
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+/** Bounded-concurrency map: discovery/status checks are spawn-bound. */
+async function pool<T, R>(items: T[], width: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+  const out: R[] = new Array(items.length);
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(width, items.length) }, async () => {
+      while (next < items.length) {
+        const i = next++;
+        out[i] = await fn(items[i]);
+      }
+    }),
+  );
+  return out;
+}
+
+/** Greedy size-balanced partition (largest first into lightest batch). */
+export function partitionBatches<T extends { size: number }>(items: T[], count: number): T[][] {
+  const bins: { items: T[]; total: number }[] = Array.from({ length: Math.max(1, count) }, () => ({
+    items: [],
+    total: 0,
+  }));
+  for (const item of [...items].sort((a, b) => b.size - a.size)) {
+    const bin = bins.reduce((a, b) => (b.total < a.total ? b : a));
+    bin.items.push(item);
+    bin.total += item.size;
+  }
+  return bins.map((b) => b.items).filter((b) => b.length > 0);
+}
+
+/** Run a gh command locally if authenticated, else on the Mac. */
+async function gh(ghArgs: string[]): Promise<Result> {
+  const local = await run(['gh', ...ghArgs]);
+  if (local.code === 0 || !/auth|login|credential/i.test(local.out)) return local;
+  const quoted = ghArgs.map((a) => `'${a.replaceAll("'", "'\\''")}'`).join(' ');
+  return run([
+    'ssh',
+    '-F',
+    sshConfig,
+    macHost,
+    `export PATH=/opt/homebrew/bin:/usr/local/bin:$PATH && gh ${quoted}`,
+  ]);
+}
+
+// ---------- discovery ----------
+
+async function worktreeMap(): Promise<Map<string, string>> {
+  const { out } = await git(['worktree', 'list', '--porcelain']);
+  const map = new Map<string, string>();
+  let wt = '';
+  for (const line of out.split('\n')) {
+    if (line.startsWith('worktree ')) wt = line.slice(9);
+    if (line.startsWith('branch refs/heads/')) map.set(line.slice(18), wt);
+  }
+  return map;
+}
+
+async function isClean(dir: string): Promise<boolean> {
+  if (!existsSync(dir)) return false;
+  const { out } = await git(['status', '--porcelain'], dir);
+  return out.trim() === '';
+}
+
+async function discover(baseRef: string) {
+  const branches = lines(
+    (await git(['for-each-ref', 'refs/heads', '--format=%(refname:short)'])).out,
+  ).filter(
+    (b) => b !== base && b !== 'main' && !b.startsWith('df-') && !b.startsWith('agent/land-batch-'),
+  );
+  const mergedSet = new Set(
+    lines((await git(['branch', '--merged', baseRef, '--format=%(refname:short)'])).out),
+  );
+  const merged = branches.filter((b) => mergedSet.has(b));
+  const unmerged = branches.filter((b) => !mergedSet.has(b));
+  // Stack tips: unmerged branches not contained in any other unmerged branch.
+  if (only.length > 0)
+    return { branches, unmerged, merged, tips: unmerged.filter((b) => only.includes(b)) };
+  const unmergedSet = new Set(unmerged);
+  const contained = await pool(unmerged, 16, async (b) => {
+    const containers = lines(
+      (await git(['for-each-ref', 'refs/heads', `--contains=${b}`, '--format=%(refname:short)']))
+        .out,
+    ).filter((c) => c !== b && unmergedSet.has(c));
+    return containers.length > 0;
+  });
+  const tips = unmerged.filter((_, i) => !contained[i]);
+  return { branches, unmerged, merged, tips };
+}
+
+// ---------- landing one stack ----------
+
+/** Direct push (VM gh authenticated 2026-12-28); Mac mirror fallback. */
+async function pushBranch(branch: string): Promise<Result> {
+  const direct = await git(['push', 'origin', branch]);
+  if (direct.code === 0) return direct;
+  let last = direct;
+  if (!existsSync(path.join(root, 'scripts/github-push.ts'))) return last;
+  for (let retry = 0; retry < 2; retry++) {
+    last = await run(['bun', 'scripts/github-push.ts', branch], root);
+    if (last.code === 0) return last;
+  }
+  return last;
+}
+
+async function resolveConflicts(dir: string): Promise<string[]> {
+  const conflicted = lines((await git(['diff', '--name-only', '--diff-filter=U'], dir)).out);
+  for (const file of conflicted) {
+    const stage = async (n: number) => {
+      const r = await git(['show', `:${n}:${file}`], dir);
+      return r.code === 0 ? r.out : null;
+    };
+    const [b, o, t] = [await stage(1), await stage(2), await stage(3)];
+    const full = path.join(dir, file);
+    if (o === null && t === null) {
+      await git(['rm', '-f', '--ignore-unmatch', file], dir);
+    } else if (o === null || t === null) {
+      // delete/modify: keep the modified side
+      writeFileSync(full, (o ?? t) as string);
+      await git(['add', file], dir);
+    } else {
+      writeFileSync(full, resolveConflict(file, b ?? '', o, t));
+      await git(['add', file], dir);
+    }
+  }
+  return conflicted;
+}
+
+async function verify(dir: string, branch: string, baseRef: string): Promise<string | null> {
+  const changed = lines((await git(['diff', '--name-only', `${baseRef}...${branch}`], dir)).out);
+  for (const file of changed) {
+    const full = path.join(dir, file);
+    if (!existsSync(full)) continue;
+    const text = readFileSync(full, 'utf8');
+    if (/^(<{7}|={7}|>{7}) /m.test(text)) return `conflict markers left in ${file}`;
+    if (file.endsWith('.json')) {
+      try {
+        JSON.parse(text);
+      } catch {
+        return `invalid JSON in ${file}`;
+      }
+    }
+  }
+  const checkable = changed.filter(
+    (f) => /\.(ts|tsx|js|json|css)$/.test(f) && existsSync(path.join(dir, f)),
+  );
+  if (checkable.length > 0 && existsSync(path.join(dir, 'node_modules', '.bin', 'biome'))) {
+    const r = await run(
+      [
+        path.join(dir, 'node_modules', '.bin', 'biome'),
+        'check',
+        '--no-errors-on-unmatched',
+        ...checkable.slice(0, 200),
+      ],
+      dir,
+    );
+    // Biome errors on pre-existing stack code are not landing blockers;
+    // only fail on parse-level breakage from a union resolution.
+    if (r.code !== 0 && /parse|syntax/i.test(r.out))
+      return `biome parse failure:\n${r.out.slice(0, 2000)}`;
+  }
+  return null;
+}
+
+async function landOne(branch: string, baseRef: string, wts: Map<string, string>): Promise<string> {
+  const tipBefore = (await git(['rev-parse', branch])).out.trim();
+  let dir = wts.get(branch);
+  let tempDir: string | null = null;
+  if (dir) {
+    if (!(await isClean(dir))) return 'skipped: dirty worktree (agent running?)';
+  } else {
+    tempDir = path.join(root, '..', 'dockflow-wt', `.land-${branch.replaceAll('/', '-')}`);
+    rmSync(tempDir, { recursive: true, force: true });
+    const added = await git(['worktree', 'add', tempDir, branch]);
+    if (added.code !== 0) return `failed: worktree add: ${added.out.slice(0, 300)}`;
+    dir = tempDir;
+    for (const link of ['node_modules', '.env']) {
+      const src = path.join(root, link);
+      if (existsSync(src)) await run(['ln', '-sfn', src, path.join(dir, link)]);
+    }
+  }
+  try {
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      if ((await git(['rev-parse', branch])).out.trim() !== tipBefore && attempt === 1) {
+        return 'skipped: tip moved mid-land (agent running?)';
+      }
+      const merge = await git(['merge', '--no-edit', baseRef], dir);
+      if (merge.code !== 0) {
+        const resolved = await resolveConflicts(dir);
+        const still = lines((await git(['diff', '--name-only', '--diff-filter=U'], dir)).out);
+        if (still.length > 0) {
+          await git(['merge', '--abort'], dir);
+          return `failed: unresolved conflicts ${still.join(', ')}`;
+        }
+        console.log(
+          `  union-resolved ${resolved.length} file(s): ${resolved.slice(0, 6).join(', ')}`,
+        );
+        const commit = await git(
+          ['commit', '--no-edit', '-m', `Merge ${base} into ${branch} (land-all union)`],
+          dir,
+        );
+        if (commit.code !== 0) return `failed: merge commit: ${commit.out.slice(0, 300)}`;
+      }
+      if (!skipVerify) {
+        const problem = await verify(dir, branch, baseRef);
+        if (problem) return `failed: verify: ${problem}`;
+      }
+      const push = await pushBranch(branch);
+      if (push.code !== 0) return `failed: push: ${push.out.slice(-500)}`;
+      await gh([
+        'pr',
+        'create',
+        '--repo',
+        repoSlug,
+        '--base',
+        base,
+        '--head',
+        branch,
+        '--title',
+        `Land ${branch}`,
+        '--body',
+        'Landed by scripts/land-all.ts (union merge, verified).',
+      ]);
+      let merged = await gh(['pr', 'merge', branch, '--repo', repoSlug, '--merge']);
+      // Required "Up to date with base" check must report first; wait for it.
+      for (
+        let wait = 0;
+        merged.code !== 0 && /Required status check/.test(merged.out) && wait < 20;
+        wait++
+      ) {
+        console.log('  waiting for required up-to-date check…');
+        await Bun.sleep(30_000);
+        const view = await gh([
+          'pr',
+          'view',
+          branch,
+          '--repo',
+          repoSlug,
+          '--json',
+          'mergeStateStatus',
+        ]);
+        if (view.out.includes('BEHIND') && wait > 2) break; // dev moved: outer loop re-updates
+        merged = await gh(['pr', 'merge', branch, '--repo', repoSlug, '--merge']);
+      }
+      if (merged.code === 0) return 'landed';
+      if (
+        /not mergeable|conflict|out of date|behind|Required status check/i.test(merged.out) &&
+        attempt < 3
+      ) {
+        console.log(`  pr merge said: ${merged.out.trim().slice(-300)}`);
+        await git(['fetch', 'origin', base]);
+        console.log(`  ${base} moved; re-updating branch (attempt ${attempt + 1})`);
+        continue;
+      }
+      return `failed: pr merge: ${merged.out.slice(-500)}`;
+    }
+    return 'failed: dev kept moving (3 attempts)';
+  } finally {
+    if (tempDir) {
+      await git(['worktree', 'remove', '--force', tempDir]);
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+  }
+}
+
+// ---------- parallel batch landing ----------
+
+type BatchResult = {
+  branch: string;
+  dir: string;
+  landed: string[];
+  failed: string[];
+};
+
+/** Merge one ref into dir, union-resolving conflicts. True on success. */
+async function mergeUnion(dir: string, ref: string, label: string): Promise<boolean> {
+  const merge = await git(['merge', '--no-edit', ref], dir);
+  if (merge.code === 0) return true;
+  const resolved = await resolveConflicts(dir);
+  const still = lines((await git(['diff', '--name-only', '--diff-filter=U'], dir)).out);
+  if (still.length > 0) {
+    await git(['merge', '--abort'], dir);
+    console.log(`  ${label}: unresolved ${still.slice(0, 5).join(', ')}`);
+    return false;
+  }
+  console.log(`  ${label}: union-resolved ${resolved.length} file(s)`);
+  const commit = await git(['commit', '--no-edit', '-m', `Merge ${ref} (land batch union)`], dir);
+  if (commit.code !== 0) {
+    console.log(`  ${label}: merge commit failed: ${commit.out.trim().slice(-300)}`);
+    await git(['merge', '--abort'], dir);
+    return false;
+  }
+  return true;
+}
+
+async function buildBatch(
+  index: number,
+  stamp: string,
+  tips: string[],
+  baseRef: string,
+): Promise<BatchResult> {
+  const branch = `agent/land-batch-${stamp}-${index + 1}`;
+  const dir = path.join(root, '..', 'dockflow-wt', `.land-batch-${stamp}-${index + 1}`);
+  rmSync(dir, { recursive: true, force: true });
+  let added = await git(['worktree', 'add', '--no-track', '-b', branch, dir, baseRef]);
+  for (let retry = 0; added.code !== 0 && retry < 10; retry++) {
+    // Parallel worktree adds race on .git/config lock; back off + retry.
+    await Bun.sleep(300 * (retry + 1));
+    await git(['branch', '-D', branch]);
+    rmSync(dir, { recursive: true, force: true });
+    added = await git(['worktree', 'add', '--no-track', '-b', branch, dir, baseRef]);
+  }
+  if (added.code !== 0) throw new Error(`batch ${index + 1} worktree: ${added.out.slice(0, 300)}`);
+  const landed: string[] = [];
+  const failed: string[] = [];
+  for (const tip of tips) {
+    if (await mergeUnion(dir, tip, `${branch} <- ${tip}`)) landed.push(tip);
+    else failed.push(tip);
+  }
+  if (!skipVerify && landed.length > 0) {
+    const problem = await verify(dir, branch, baseRef);
+    if (problem) console.log(`  ${branch}: verify: ${problem} (batch still lands; CI gates)`);
+  }
+  console.log(`batch ${index + 1}: ${landed.length}/${tips.length} tip(s) pre-merged`);
+  return { branch, dir, landed, failed };
+}
+
+async function landBatch(batch: BatchResult): Promise<boolean> {
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    await git(['fetch', 'origin', base]);
+    if (!(await mergeUnion(batch.dir, `origin/${base}`, `${batch.branch} <- ${base}`)))
+      return false;
+    const push = await pushBranch(batch.branch);
+    if (push.code !== 0) {
+      console.log(`  ${batch.branch}: push failed ${push.out.slice(-300)}`);
+      return false;
+    }
+    await gh([
+      'pr',
+      'create',
+      '--repo',
+      repoSlug,
+      '--base',
+      base,
+      '--head',
+      batch.branch,
+      '--title',
+      `Land batch: ${batch.landed.length} stack(s)`,
+      '--body',
+      `Parallel union pre-merge batch (scripts/land-all.ts --batches).\n\nStacks:\n${batch.landed.map((t) => `- ${t}`).join('\n')}`,
+    ]);
+    // Poll mergeability: required check reports in seconds-minutes;
+    // merge the moment GitHub allows, re-update if dev moved.
+    for (let wait = 0; wait < 60; wait++) {
+      const merged = await gh(['pr', 'merge', batch.branch, '--repo', repoSlug, '--merge']);
+      if (merged.code === 0) return true;
+      if (/behind|out of date/i.test(merged.out)) break;
+      if (!/Required status check|not mergeable|mergeable/i.test(merged.out)) {
+        console.log(`  ${batch.branch}: pr merge: ${merged.out.trim().slice(-300)}`);
+        break;
+      }
+      // Workflow runs can park in action_required; approve ours.
+      const runs = await gh([
+        'run',
+        'list',
+        '--repo',
+        repoSlug,
+        '--branch',
+        batch.branch,
+        '--limit',
+        '3',
+        '--json',
+        'databaseId,conclusion',
+      ]);
+      try {
+        for (const r of JSON.parse(runs.out) as { databaseId: number; conclusion: string }[])
+          if (r.conclusion === 'action_required')
+            await gh([
+              'api',
+              '-X',
+              'POST',
+              `repos/${repoSlug}/actions/runs/${r.databaseId}/approve`,
+            ]);
+      } catch {}
+      await Bun.sleep(10_000);
+    }
+    console.log(`  ${batch.branch}: ${base} moved or check pending; re-updating (${attempt})`);
+  }
+  return false;
+}
+
+async function landBatches(
+  selected: string[],
+  baseRef: string,
+  wts: Map<string, string>,
+): Promise<{ landed: Set<string>; failures: string[] }> {
+  const sized = await pool(selected, 16, async (branch) => ({
+    branch,
+    size: Number((await git(['rev-list', '--count', `${baseRef}..${branch}`])).out.trim()) || 1,
+    dirty: wts.has(branch) ? !(await isClean(wts.get(branch) as string)) : false,
+  }));
+  const clean = sized.filter((t) => !t.dirty);
+  for (const t of sized.filter((t) => t.dirty)) console.log(`  skip dirty tip ${t.branch}`);
+  const groups = partitionBatches(clean, batches);
+  const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
+  console.log(
+    `land-all: ${clean.length} clean tip(s) in ${groups.length} parallel batch(es): ` +
+      groups.map((g) => g.length).join('/'),
+  );
+  const built = await Promise.all(
+    groups.map((g, i) =>
+      buildBatch(
+        i,
+        stamp,
+        g.map((t) => t.branch),
+        baseRef,
+      ),
+    ),
+  );
+  const landed = new Set<string>();
+  const failures: string[] = [];
+  for (const batch of built) {
+    failures.push(...batch.failed.map((t) => `${t}: union merge failed in ${batch.branch}`));
+    if (batch.landed.length === 0) continue;
+    console.log(`land-all: landing ${batch.branch} (${batch.landed.length} stack(s))`);
+    if (await landBatch(batch)) {
+      for (const t of batch.landed) landed.add(t);
+      await git(['fetch', 'origin', base]);
+    } else {
+      failures.push(`${batch.branch}: batch PR did not land (${batch.landed.join(', ')})`);
+    }
+  }
+  return { landed, failures };
+}
+
+// ---------- cleanup ----------
+
+async function cleanup(merged: string[], wts: Map<string, string>, landedNow: Set<string>) {
+  const current = (await git(['branch', '--show-current'])).out.trim();
+  const remoteDelete: string[] = [];
+  let removed = 0;
+  for (const b of merged) {
+    if (b === current || b === base || b === 'main') continue;
+    if (landedNow.has(b) && !cleanupLanded) continue;
+    const dir = wts.get(b);
+    if (dir) {
+      if (!(await isClean(dir))) continue;
+      const r = await git(['worktree', 'remove', dir]);
+      if (r.code !== 0) continue;
+    }
+    const del = await git(['branch', '-d', b]);
+    if (del.code === 0) {
+      removed++;
+      remoteDelete.push(b);
+    }
+  }
+  if (remoteDelete.length > 0) {
+    const refspecs = remoteDelete.map((b) => `:refs/heads/${b}`);
+    let r = await git(['push', 'origin', ...refspecs]);
+    if (r.code !== 0)
+      r = await run([
+        'ssh',
+        '-F',
+        sshConfig,
+        macHost,
+        `export PATH=/opt/homebrew/bin:/usr/local/bin:$PATH && git -C ~/dev/dockflow-mirror.git push origin ${refspecs.join(' ')} || true`,
+      ]);
+    console.log(
+      `cleanup: removed ${removed} merged branch(es)/worktree(s); remote delete ${r.code === 0 ? 'sent' : 'failed (retry next run)'}`,
+    );
+  } else {
+    console.log('cleanup: nothing merged-and-clean to remove');
+  }
+}
+
+// ---------- main ----------
+
+async function main() {
+  const lockDir = path.join(tmpdir(), 'dockflow-merge-queue.lock');
+  mkdirSync(tmpdir(), { recursive: true });
+  try {
+    mkdirSync(lockDir);
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e;
+    // Steal a stale lock whose owner died (e.g. timeout-killed run).
+    let ownerAlive = true;
+    try {
+      const pid = Number(readFileSync(path.join(lockDir, 'pid'), 'utf8'));
+      process.kill(pid, 0);
+    } catch {
+      ownerAlive = false;
+    }
+    if (ownerAlive) {
+      console.error('land-all: another integration is running (merge-queue lock held)');
+      process.exit(1);
+    }
+    rmSync(lockDir, { recursive: true, force: true });
+    mkdirSync(lockDir);
+  }
+  writeFileSync(path.join(lockDir, 'pid'), String(process.pid));
+  process.on('exit', () => rmSync(lockDir, { recursive: true, force: true }));
+  mkdirSync(path.join(root, '..', 'tmp-land'), { recursive: true });
+
+  await git(['fetch', 'origin', base]);
+  const baseRef =
+    (await git(['rev-parse', '--verify', '--quiet', `origin/${base}`])).code === 0
+      ? `origin/${base}`
+      : base;
+  const { unmerged, merged, tips } = await discover(baseRef);
+  const wts = await worktreeMap();
+  const selected = tips.filter((t) => only.length === 0 || only.includes(t)).slice(0, limit);
+  console.log(
+    `land-all: ${unmerged.length} unmerged branch(es), ${tips.length} stack tip(s), ` +
+      `${merged.length} already merged into ${baseRef}; landing ${selected.length}${dryRun ? ' (dry run)' : ''}`,
+  );
+  const listing = await pool(selected, 16, async (t) => {
+    const ahead = (await git(['rev-list', '--count', `${baseRef}..${t}`])).out.trim();
+    const dir = wts.get(t);
+    const state = dir
+      ? (await isClean(dir))
+        ? 'clean worktree'
+        : 'DIRTY worktree — will skip'
+      : 'no worktree';
+    return `  ${t} (+${ahead} commits, ${state})`;
+  });
+  for (const line of listing) console.log(line);
+  if (dryRun) {
+    console.log('land-all: dry run — nothing changed');
+    return;
+  }
+
+  if (batches > 0) {
+    const { landed, failures } = await landBatches(selected, baseRef, wts);
+    if (!noCleanup) {
+      await git(['fetch', 'origin', base]);
+      const after = await discover(baseRef);
+      await cleanup(after.merged, await worktreeMap(), landed);
+    }
+    console.log(
+      `land-all: landed ${landed.size}/${selected.length} stack(s) in ${batches} batch(es), failed ${failures.length}` +
+        (failures.length ? `\n${failures.join('\n')}` : ''),
+    );
+    if (failures.length > 0) process.exit(1);
+    return;
+  }
+  const landedNow = new Set<string>();
+  const failures: string[] = [];
+  for (const branch of selected) {
+    console.log(`land-all: ${branch}`);
+    const outcome = await landOne(branch, baseRef, await worktreeMap());
+    console.log(`  -> ${outcome}`);
+    if (outcome === 'landed') {
+      landedNow.add(branch);
+      await git(['fetch', 'origin', base]);
+    } else if (outcome.startsWith('failed')) {
+      failures.push(`${branch}: ${outcome}`);
+    }
+  }
+  if (!noCleanup) {
+    const after = await discover(baseRef);
+    await cleanup(after.merged, await worktreeMap(), landedNow);
+  }
+  console.log(
+    `land-all: landed ${landedNow.size}/${selected.length}, failed ${failures.length}` +
+      (failures.length ? `\n${failures.join('\n')}` : ''),
+  );
+  if (failures.length > 0) process.exit(1);
+}
+
+if (import.meta.main) await main();

@@ -29,7 +29,11 @@ export function foldText(value: string): string {
     .trim();
 }
 
-export function mergeCatalogueTracks(tracks: CatalogueTrack[], query: string): CatalogueTrack[] {
+export function mergeCatalogueTracks(
+  tracks: CatalogueTrack[],
+  query: string,
+  sourcePriority: readonly string[] = [],
+): CatalogueTrack[] {
   const foldedQuery = foldText(query);
   const byKey = new Map<string, CatalogueTrack>();
   for (const track of tracks) {
@@ -65,7 +69,15 @@ export function mergeCatalogueTracks(tracks: CatalogueTrack[], query: string): C
         (foldText(track.artist) === foldedQuery ? 50 : 0) +
         (foldText(track.artist).includes(foldedQuery) ? 20 : 0) +
         track.providers.length * 5 +
-        (track.previewUrl ? 3 : 0),
+        (track.previewUrl ? 3 : 0) +
+        // music.metadataSources: earlier sources rank higher.
+        Math.max(
+          0,
+          ...track.providers.map((provider) => {
+            const rank = sourcePriority.indexOf(provider);
+            return rank === -1 ? 0 : (sourcePriority.length - rank) * 2;
+          }),
+        ),
     }))
     .sort((a, b) => b.score - a.score);
 }
@@ -113,7 +125,11 @@ interface ItunesTrack {
   trackExplicitness?: string;
 }
 
-export async function searchCatalogue(query: string, limit = 25): Promise<CatalogueTrack[]> {
+export async function searchCatalogue(
+  query: string,
+  limit = 25,
+  sourcePriority: readonly string[] = [],
+): Promise<CatalogueTrack[]> {
   const q = encodeURIComponent(query);
   const token = discogsToken();
   const [mb, deezer, itunes, discogs] = await Promise.all([
@@ -209,7 +225,7 @@ export async function searchCatalogue(query: string, limit = 25): Promise<Catalo
       score: 35,
     });
   }
-  return mergeCatalogueTracks(tracks, query).slice(0, limit);
+  return mergeCatalogueTracks(tracks, query, sourcePriority).slice(0, limit);
 }
 
 export interface LyricsResult {

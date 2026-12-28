@@ -12,13 +12,27 @@ export function NumberSettingControl({
   id,
   value,
   onChange,
+  ariaLabel,
+  describedBy,
+  invalid,
 }: {
   field: SettingField;
   id: string;
   value: unknown;
   onChange: (value: unknown) => void;
+  ariaLabel?: string | undefined;
+  describedBy?: string | undefined;
+  invalid?: boolean | undefined;
 }) {
-  const numeric = typeof value === 'number' ? value : Number(field.default ?? 0);
+  // A stored string number ("12") or a junk default must never reach
+  // NumericInput as NaN, which would render an uneditable "NaN" draft.
+  const parsed = typeof value === 'number' || typeof value === 'string' ? Number(value) : NaN;
+  const fallback = Number(field.default ?? field.min ?? 0);
+  const numeric = Number.isFinite(parsed)
+    ? parsed
+    : Number.isFinite(fallback)
+      ? fallback
+      : (field.min ?? 0);
   return (
     <NumericInput
       id={id}
@@ -29,6 +43,10 @@ export function NumberSettingControl({
       step={field.step}
       unit={field.unit}
       placeholder={field.placeholder}
+      aria-label={ariaLabel}
+      aria-required={field.required || undefined}
+      aria-invalid={invalid || undefined}
+      aria-describedby={describedBy}
     />
   );
 }

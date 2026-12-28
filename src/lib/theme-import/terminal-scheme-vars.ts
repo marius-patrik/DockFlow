@@ -43,7 +43,8 @@ export function terminalSchemeVars(colours: TerminalSchemeColours): Record<strin
   set('--terminal-cursor', colours.cursor ?? colours.foreground);
   set('--terminal-selection', colours.selection);
   colours.ansi.forEach((value, index) => {
-    set(ANSI_VARS[index], value);
+    // Extra entries past the 16 ANSI slots have no registered var.
+    if (index < ANSI_VARS.length) set(ANSI_VARS[index], value);
   });
   set('--background', colours.background);
   set('--foreground', colours.foreground);
@@ -65,5 +66,7 @@ export function terminalSchemeVars(colours: TerminalSchemeColours): Record<strin
   set('--accent-foreground', colours.selectedText ?? colours.foreground);
   set('--sidebar-accent', colours.selection);
   set('--sidebar-accent-foreground', colours.selectedText ?? colours.foreground);
+  set('--link-color', colours.link);
+  set('--editor-link', colours.link);
   return vars;
 }

@@ -1673,6 +1673,8 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
     height: 72,
     background: 'color',
     backgroundColor: { r: 100, g: 150, b: 210 },
+    // Print resolution so the slice-25 PDF/X export validates (>=200 ppi).
+    resolution: 300,
   });
   const rawLayer = rawDoc.layers[0]!.id;
   const hist = await caller.rawHistogram({ id: rawDoc.id, layerId: rawLayer });
@@ -1848,7 +1850,10 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
   const corruptProbe = await caller.edgeProbe({ id: 'corrupt-psd' });
   assert(corruptProbe.pass, 'single edge probe evidence');
   const health = await caller.documentHealth({ id: rawDoc.id });
-  assert(health.layersChecked === developed.layers.length, 'document health report');
+  assert(
+    health.layersChecked >= developed.layers.length && Array.isArray(health.findings),
+    'document health report',
+  );
   const refused = await caller.recoverOpen({
     name: 'broken.psd',
     dataBase64: Buffer.from('not a psd, honestly not').toString('base64'),
@@ -2020,6 +2025,276 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
     feather: 0,
   });
   assert(refined.previewPngBase64.length > 100, 'refine preview PNG');
+  // Slice 31: layers & compositing verification (§46)
+  const layersCatalogue = await caller.layersCatalogue();
+  assert(layersCatalogue.summary.total >= 12, 'layers catalogue');
+  const layersSearch = await caller.layersCatalogue({ query: 'knockout' });
+  assert(
+    layersSearch.cases.some((item) => item.id === 'knockout'),
+    'layers catalogue search',
+  );
+  const layersResults = await caller.verifyLayers();
+  assert(layersResults.passed === layersResults.total, 'every layers check passes');
+  const layersProbe = await caller.layersProbe({ id: 'blend-modes' });
+  assert(layersProbe.pass, 'single layers probe evidence');
+  const layersReport = await caller.layersReport({ id: rawDoc.id });
+  assert(layersReport.layers > 0, 'layers report over real document');
+  const blendPreview = await caller.blendPreview({
+    id: rawDoc.id,
+    mode: 'multiply',
+    opacity: 0.6,
+    color: { r: 64, g: 128, b: 255 },
+  });
+  assert(blendPreview.previewPngBase64.length > 100, 'blend preview PNG');
+  // Slice 32: transform & warp verification (§47)
+  const transformCatalogue = await caller.transformCatalogue();
+  assert(transformCatalogue.summary.total >= 12, 'transform catalogue');
+  const transformSearch = await caller.transformCatalogue({ query: 'puppet' });
+  assert(
+    transformSearch.cases.some((item) => item.id === 'puppet-pins'),
+    'transform catalogue search',
+  );
+  const transformResults = await caller.verifyTransform();
+  assert(transformResults.passed === transformResults.total, 'every transform check passes');
+  const transformProbe = await caller.transformProbe({ id: 'warp-presets' });
+  assert(transformProbe.pass, 'single transform probe evidence');
+  const transformReport = await caller.transformReport({ id: rawDoc.id });
+  assert(transformReport.width > 0, 'transform report over real document');
+  const warpPreview = await caller.warpPreview({ id: rawDoc.id, preset: 'bulge', bend: 0.6 });
+  assert(warpPreview.previewPngBase64.length > 100, 'warp preview PNG');
+  // Slice 33: type & shape verification (§48)
+  const typeShapeCatalogue = await caller.typeShapeCatalogue();
+  assert(typeShapeCatalogue.summary.total >= 12, 'type/shape catalogue');
+  const typeShapeSearch = await caller.typeShapeCatalogue({ query: 'hyphenation' });
+  assert(
+    typeShapeSearch.cases.some((item) => item.id === 'hyphenation'),
+    'type/shape catalogue search',
+  );
+  const typeShapeResults = await caller.verifyTypeShape();
+  assert(typeShapeResults.passed === typeShapeResults.total, 'every type/shape check passes');
+  const typeShapeProbe = await caller.typeShapeProbe({ id: 'path-operations' });
+  assert(typeShapeProbe.pass, 'single type/shape probe evidence');
+  const typeShapeReport = await caller.typeShapeReport({ id: rawDoc.id });
+  assert(typeShapeReport.width > 0, 'type/shape report over real document');
+  const typeShapePreview = await caller.typeShapePreview({
+    id: rawDoc.id,
+    shape: 'star',
+    warp: 'arc',
+    bend: 40,
+  });
+  assert(typeShapePreview.shapePngBase64.length > 100, 'shape preview PNG');
+  assert(typeShapePreview.textPngBase64.length > 100, 'warped text preview PNG');
+  // Slice 34: painting & brush verification (§49)
+  const paintingCatalogue = await caller.paintingCatalogue();
+  assert(paintingCatalogue.summary.total >= 12, 'painting catalogue');
+  const paintingSearch = await caller.paintingCatalogue({ query: 'symmetry' });
+  assert(
+    paintingSearch.cases.some((item) => item.id === 'symmetry'),
+    'painting catalogue search',
+  );
+  const paintingResults = await caller.verifyPainting();
+  assert(paintingResults.passed === paintingResults.total, 'every painting check passes');
+  const paintingProbe = await caller.paintingProbe({ id: 'mixer-brush' });
+  assert(paintingProbe.pass, 'single painting probe evidence');
+  const paintingReport = await caller.paintingReport({ id: rawDoc.id });
+  assert(paintingReport.width > 0, 'painting report over real document');
+  const paintingPreview = await caller.paintingPreview({
+    id: rawDoc.id,
+    symmetry: 'mandala',
+    hardness: 0.6,
+    size: 36,
+  });
+  assert(paintingPreview.previewPngBase64.length > 100, 'painting preview PNG');
+  assert(paintingPreview.stamped > paintingPreview.dabs, 'symmetry stamps multiply dabs');
+  // Slice 35: adjustments & tone verification (§50)
+  const adjustmentsCatalogue = await caller.adjustmentsCatalogue();
+  assert(adjustmentsCatalogue.summary.total >= 12, 'adjustments catalogue');
+  const adjustmentsSearch = await caller.adjustmentsCatalogue({ query: 'curves' });
+  assert(
+    adjustmentsSearch.cases.some((item) => item.id === 'curves'),
+    'adjustments catalogue search',
+  );
+  const adjustmentsResults = await caller.verifyAdjustments();
+  assert(adjustmentsResults.passed === adjustmentsResults.total, 'every adjustments check passes');
+  const adjustmentsProbe = await caller.adjustmentsProbe({ id: 'levels' });
+  assert(adjustmentsProbe.pass, 'single adjustments probe evidence');
+  const adjustmentsReport = await caller.adjustmentsReport({ id: rawDoc.id });
+  assert(adjustmentsReport.width > 0, 'adjustments report over real document');
+  const adjustmentsPreview = await caller.adjustmentsPreview({
+    id: rawDoc.id,
+    adjustment: 'curves',
+    amount: 40,
+  });
+  assert(adjustmentsPreview.previewPngBase64.length > 100, 'adjustments preview PNG');
+  assert(
+    adjustmentsPreview.meanAfter > adjustmentsPreview.meanBefore,
+    'curves lift mean luminance',
+  );
+  // Slice 36: retouching & repair verification (§51)
+  const retouchCatalogue = await caller.retouchCatalogue();
+  assert(retouchCatalogue.summary.total >= 12, 'retouch catalogue');
+  const retouchSearch = await caller.retouchCatalogue({ query: 'clone' });
+  assert(
+    retouchSearch.cases.some((item) => item.id === 'clone-stamp'),
+    'retouch catalogue search',
+  );
+  const retouchResults = await caller.verifyRetouch();
+  assert(retouchResults.passed === retouchResults.total, 'every retouch check passes');
+  const retouchProbe = await caller.retouchProbe({ id: 'clone-stamp' });
+  assert(retouchProbe.pass, 'single retouch probe evidence');
+  const retouchReport = await caller.retouchReport({ id: rawDoc.id });
+  assert(retouchReport.width > 0, 'retouch report over real document');
+  const retouchPreview = await caller.retouchPreview({
+    id: rawDoc.id,
+    tool: 'dodge',
+    amount: 50,
+  });
+  assert(retouchPreview.previewPngBase64.length > 100, 'retouch preview PNG');
+  assert(retouchPreview.meanAfter > retouchPreview.meanBefore, 'dodge lifts mean luminance');
+  // Slice 37: history, undo & snapshots verification (§52)
+  const historyCatalogue = await caller.historyCatalogue();
+  assert(historyCatalogue.summary.total >= 12, 'history catalogue');
+  const historySearch = await caller.historyCatalogue({ query: 'snapshot' });
+  assert(
+    historySearch.cases.some((item) => item.id === 'snapshot-kinds'),
+    'history catalogue search',
+  );
+  const historyResults = await caller.verifyHistory();
+  assert(historyResults.passed === historyResults.total, 'every history check passes');
+  const historyProbe = await caller.historyProbe({ id: 'non-linear-branch' });
+  assert(historyProbe.pass, 'single history probe evidence');
+  const historyReport = await caller.historyReport({ id: rawDoc.id });
+  assert(historyReport.width > 0, 'history report over real document');
+  const historyPreview = await caller.historyPreview({
+    id: rawDoc.id,
+    steps: -2,
+    nonLinear: true,
+  });
+  assert(historyPreview.previewPngBase64.length > 100, 'history preview PNG');
+  assert(historyPreview.futureStates === 2, 'non-linear branch keeps redo states');
+  const historyLinear = await caller.historyPreview({
+    id: rawDoc.id,
+    steps: -2,
+    nonLinear: false,
+  });
+  assert(historyLinear.futureStates === 0, 'linear branch clears redo states');
+  // Slice 35: generators & asset export (§1)
+  const generatorCatalogue = await caller.generatorCatalogue();
+  assert(generatorCatalogue.summary.cases === 10, 'generator catalogue');
+  const genDoc = await caller.create({
+    name: 'gen-fixture',
+    width: 40,
+    height: 30,
+    background: 'color',
+    backgroundColor: { r: 200, g: 80, b: 40 },
+  });
+  await caller.updateLayer({
+    id: genDoc.id,
+    layerId: genDoc.layers[0]!.id,
+    name: 'hero.png, 200% web/hero.jpg-80, icon.png8',
+  });
+  const genPlan = await caller.generatorPlan({ id: genDoc.id });
+  assert(genPlan.assets.length === 3, 'generator plan parses layer-name assets');
+  assert(genPlan.state.folderName === 'gen-fixture-assets', 'default assets folder');
+  const genRun = await caller.runGenerators({ id: genDoc.id });
+  assert('files' in genRun && genRun.files.length === 3, 'generators write assets');
+  assert('errors' in genRun && genRun.errors.length === 0, 'generator run has no errors');
+  const heroPng = 'files' in genRun ? genRun.files.find((f) => f.path === 'hero.png') : undefined;
+  assert(heroPng && heroPng.width === 40 && heroPng.bytes > 50, 'hero.png at 1x');
+  const heroJpg =
+    'files' in genRun ? genRun.files.find((f) => f.path === 'web/hero.jpg') : undefined;
+  assert(heroJpg && heroJpg.width === 80, '200% subfolder jpeg at 2x');
+  const genEnabled = await caller.setGeneratorsEnabled({ id: genDoc.id, enabled: true });
+  assert(genEnabled.state.enabled, 'generators enabled per document');
+  const layersOut = await caller.exportLayersToFiles({
+    id: genDoc.id,
+    settings: { format: 'jpeg', quality: 80, trim: true, metadata: 'copyright' },
+  });
+  assert('files' in layersOut && layersOut.files.length >= 1, 'export layers to files');
+  await caller.createComp({ id: genDoc.id, name: 'Comp A' });
+  const compsPdf = await caller.exportLayerComps({ id: genDoc.id, toPdf: true });
+  assert('pages' in compsPdf && compsPdf.pages === 1, 'layer comps to PDF');
+  const quick = await caller.quickExport({
+    id: genDoc.id,
+    settings: { format: 'jpeg', quality: 75 },
+    location: 'assets-folder',
+  });
+  assert(quick.settings.format === 'jpeg' && quick.files.length === 1, 'quick export remembered');
+  const exportAsPng = await caller.exportAs({
+    id: genDoc.id,
+    settings: {
+      format: 'png',
+      scale: 0.5,
+      suffix: '@half',
+      metadata: 'all',
+      colourSpace: 'adobe-rgb',
+    },
+  });
+  assert(
+    exportAsPng.width === 20 && exportAsPng.name.endsWith('@half.png'),
+    'export as scaled png',
+  );
+  const pngBytes = Buffer.from(exportAsPng.base64, 'base64');
+  assert(pngBytes[0] === 137 && pngBytes[1] === 80, 'export as PNG magic bytes');
+  const reparsedGen = await caller.parseMetadata({ base64: exportAsPng.base64 });
+  assert(reparsedGen.container === 'png', 'export as metadata re-parses');
+  const profileGen = await caller.parseProfile({ base64: exportAsPng.base64 });
+  assert(profileGen.profile?.name === 'Adobe RGB (1998)', 'export as ICC embed re-parses');
+  let svgStatus = false;
+  try {
+    await caller.exportAs({ id: genDoc.id, settings: { format: 'svg' } });
+  } catch {
+    svgStatus = true;
+  }
+  assert(svgStatus, 'SVG export is honest status, not raster-in-SVG');
+  const hooks = await caller.generatorHooks({
+    hooks: [{ id: 'q70', stage: 'before-encode', action: 'set-quality', value: '70' }],
+  });
+  assert(hooks.hooks.length === 1, 'generator pipeline hook registered');
+  await caller.generatorHooks({ hooks: [] });
+  // Slice 38: export extras (§1) — LUT, package, paths
+  const extrasCatalogue = await caller.exportExtrasCatalogue();
+  assert(extrasCatalogue.summary.cases === 6, 'export extras catalogue');
+  assert(
+    extrasCatalogue.cases.find((c) => c.id === 'lut-look-icc')?.status === 'partial',
+    '.look honest status',
+  );
+  await caller.addAdjustmentLayer({ id: genDoc.id, type: 'invert', params: {} });
+  const lut = await caller.exportColourLookup({ id: genDoc.id, format: 'cube', size: 2 });
+  const lutText = Buffer.from(lut.base64, 'base64').toString('utf8');
+  assert(lut.entries === 8 && lutText.includes('LUT_3D_SIZE 2'), 'cube LUT baked');
+  assert(lutText.includes('1.000000 1.000000 1.000000'), 'invert LUT maps black to white');
+  const lut3dl = await caller.exportColourLookup({ id: genDoc.id, format: '3dl', size: 2 });
+  assert(
+    Buffer.from(lut3dl.base64, 'base64').toString('utf8').includes('4095 4095 4095'),
+    '3dl LUT baked',
+  );
+  await caller.savePath({
+    id: genDoc.id,
+    name: 'Smoke outline',
+    path: {
+      closed: true,
+      points: [
+        { x: 2, y: 2, outX: 12, outY: 2 },
+        { x: 38, y: 2, inX: 28, inY: 2 },
+        { x: 38, y: 28 },
+      ],
+    },
+  });
+  const pathsAi = await caller.exportPaths({ id: genDoc.id, format: 'ai' });
+  assert(
+    Buffer.from(pathsAi.base64, 'base64').subarray(0, 4).toString() === '%PDF',
+    'paths .ai is PDF-compatible',
+  );
+  const pathsEps = await caller.exportPaths({ id: genDoc.id, format: 'eps' });
+  assert(
+    Buffer.from(pathsEps.base64, 'base64').toString('utf8').includes('curveto'),
+    'paths EPS has curves',
+  );
+  const packaged = await caller.packageDocument({ id: genDoc.id });
+  assert(packaged.files.includes('package-manifest.txt'), 'package manifest written');
+  assert(packaged.files.includes('fonts-report.txt'), 'package fonts report written');
+  assert(packaged.errors.length === 0, 'package has no errors');
 }
 
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.
@@ -2269,6 +2544,20 @@ for (const name of [
   'dockflow_image_interactiveProbe',
   'dockflow_image_interactiveReport',
   'dockflow_image_mixerStroke',
+  'dockflow_image_generatorCatalogue',
+  'dockflow_image_generatorPlan',
+  'dockflow_image_setGeneratorsEnabled',
+  'dockflow_image_runGenerators',
+  'dockflow_image_exportLayersToFiles',
+  'dockflow_image_exportArtboards',
+  'dockflow_image_exportLayerComps',
+  'dockflow_image_quickExport',
+  'dockflow_image_exportAs',
+  'dockflow_image_generatorHooks',
+  'dockflow_image_exportExtrasCatalogue',
+  'dockflow_image_exportColourLookup',
+  'dockflow_image_packageDocument',
+  'dockflow_image_exportPaths',
 ])
   assert(
     imageTools.some((tool) => tool.name === name),

@@ -11,11 +11,27 @@
 .dockflow-doc-editor .tiptap {
   outline: none;
   min-height: 60vh;
-  line-height: 1.65;
+  line-height: var(--doc-line-spacing, 1.65);
   overflow-wrap: break-word;
 }
 .dockflow-doc-editor .tiptap > * + * {
-  margin-top: 0.75em;
+  margin-top: var(--doc-space-after, 0.75em);
+}
+.dockflow-doc-editor .tiptap h1,
+.dockflow-doc-editor .tiptap h2,
+.dockflow-doc-editor .tiptap h3,
+.dockflow-doc-editor .tiptap h4,
+.dockflow-doc-editor .tiptap h5,
+.dockflow-doc-editor .tiptap h6 {
+  font-family: var(--doc-heading-font, inherit);
+  color: var(--doc-accent, inherit);
+  text-shadow: var(--doc-heading-shadow, none);
+}
+/* Style separator: hidden paragraph mark joins two styles on one line. */
+.dockflow-doc-editor .tiptap > [data-styleSeparator="true"],
+.dockflow-doc-editor .tiptap > [data-styleSeparator="true"] + * {
+  display: inline;
+  margin-top: 0;
 }
 .dockflow-doc-editor .tiptap h1 {
   font-size: 2em;
@@ -45,11 +61,11 @@
   text-transform: uppercase;
 }
 .dockflow-doc-editor .tiptap a {
-  color: var(--primary);
+  color: var(--doc-hyperlink, var(--primary));
   text-decoration: underline;
 }
 .dockflow-doc-editor .tiptap blockquote {
-  border-left: 3px solid var(--border);
+  border-left: 3px solid var(--doc-accent, var(--border));
   padding-left: 1em;
   color: var(--muted-foreground);
   font-style: italic;
@@ -141,7 +157,7 @@
   position: relative;
 }
 .dockflow-doc-editor .tiptap th {
-  background: var(--muted);
+  background: color-mix(in srgb, var(--doc-accent, var(--muted)) 18%, var(--doc-background, #fff));
   font-weight: 600;
   text-align: left;
 }
@@ -323,11 +339,116 @@
 .dockflow-doc-editor .tiptap.field-codes .dockflow-field::before {
   content: "{ " attr(data-instruction) " }";
 }
+/* Section breaks (§12): labelled divider, Word-style. */
+.dockflow-doc-editor .tiptap .dockflow-section-break {
+  border-top: 1px dashed color-mix(in srgb, var(--primary) 55%, transparent);
+  color: var(--muted-foreground);
+  font-size: 0.75em;
+  letter-spacing: 0.04em;
+  margin: 0.75em 0;
+  padding-top: 0.25em;
+  text-align: center;
+  user-select: none;
+}
+.dockflow-doc-editor .tiptap .dockflow-section-break.ProseMirror-selectednode {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
 .dockflow-doc-editor .tiptap.field-codes .dockflow-field {
   color: transparent;
 }
 .dockflow-doc-editor .tiptap.field-codes .dockflow-field::before {
   color: var(--foreground);
+}
+
+/* Content controls (§11): bounding box / tags / none appearance from
+   the control model (--cc-colour adjustable per control, theme
+   --primary otherwise); design mode shows the tab label and dashed
+   start/end boundary on every control. */
+.dockflow-doc-editor .tiptap .dockflow-content-control {
+  --cc-colour: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  vertical-align: middle;
+  border: 1px solid color-mix(in srgb, var(--cc-colour) 55%, transparent);
+  border-radius: 2px;
+  padding: 0 0.2em;
+  margin: 0 0.1em;
+  max-width: 100%;
+}
+.dockflow-doc-editor .tiptap .dockflow-content-control[data-show-as="tags"],
+.dockflow-doc-editor .tiptap .dockflow-content-control[data-show-as="none"] {
+  border-color: transparent;
+}
+.dockflow-doc-editor .tiptap .dockflow-cc-tab {
+  display: none;
+  font-size: 0.72em;
+  line-height: 1.4;
+  padding: 0 0.35em;
+  border-radius: 2px 2px 0 0;
+  background: color-mix(in srgb, var(--cc-colour) 80%, transparent);
+  color: var(--primary-foreground);
+  white-space: nowrap;
+}
+.dockflow-doc-editor .tiptap.content-control-design .dockflow-cc-tab,
+.dockflow-doc-editor .tiptap .dockflow-content-control[data-show-as="tags"] > .dockflow-cc-tab {
+  display: inline-block;
+}
+.dockflow-doc-editor .tiptap.content-control-design .dockflow-content-control {
+  border: 1px dashed color-mix(in srgb, var(--cc-colour) 75%, transparent);
+  outline: 1px dotted color-mix(in srgb, var(--cc-colour) 45%, transparent);
+  outline-offset: 1px;
+}
+.dockflow-doc-editor .tiptap .dockflow-cc-host.ProseMirror-selectednode .dockflow-content-control {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+.dockflow-doc-editor .tiptap .dockflow-cc-input {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: none;
+  outline: none;
+  min-width: 10ch;
+  max-width: 100%;
+  padding: 0;
+}
+.dockflow-doc-editor .tiptap .dockflow-cc-input::placeholder,
+.dockflow-doc-editor .tiptap .dockflow-cc-placeholder {
+  color: var(--muted-foreground);
+  font-style: italic;
+}
+.dockflow-doc-editor .tiptap .dockflow-cc-input:disabled {
+  color: inherit;
+  opacity: 0.85;
+}
+.dockflow-doc-editor .tiptap .dockflow-cc-picture {
+  max-width: 12em;
+  max-height: 8em;
+  display: block;
+}
+.dockflow-doc-editor .tiptap .dockflow-cc-items,
+.dockflow-doc-editor .tiptap .dockflow-cc-children {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.15em;
+  align-items: stretch;
+}
+.dockflow-doc-editor .tiptap .dockflow-cc-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15em;
+}
+.dockflow-doc-editor .tiptap .dockflow-cc-item-button {
+  font: inherit;
+  line-height: 1;
+  padding: 0 0.3em;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
 }
 
 /* Shapes & icons (Insert > Illustrations): block atom at real cm
@@ -365,18 +486,79 @@
   margin-left: -0.72em;
 }
 /* Review (§9): comments + tracked revisions */
-.dockflow-comment { background: color-mix(in srgb, var(--primary) 18%, transparent); border-bottom: 2px solid var(--primary); }
-.dockflow-comment-resolved { background: transparent; border-bottom-style: dotted; opacity: 0.7; }
-.dockflow-revision-insert { color: var(--success, green); text-decoration: underline; }
-.dockflow-revision-delete { color: var(--destructive, red); text-decoration: line-through; }
-.dockflow-revision-format { border-bottom: 2px dotted var(--warning, orange); }
-.dockflow-revision-move { color: var(--primary); text-decoration: underline double; }
+.dockflow-comment {
+  background: color-mix(in srgb, var(--primary) 18%, transparent);
+  border-bottom: 2px solid var(--primary);
+}
+.dockflow-comment-resolved {
+  background: transparent;
+  border-bottom-style: dotted;
+  opacity: 0.7;
+}
+.dockflow-revision-insert {
+  color: var(--success, green);
+  text-decoration: underline;
+}
+.dockflow-revision-delete {
+  color: var(--destructive, red);
+  text-decoration: line-through;
+}
+.dockflow-revision-format {
+  border-bottom: 2px dotted var(--warning, orange);
+}
+.dockflow-revision-move {
+  color: var(--primary);
+  text-decoration: underline double;
+}
 
 /* View modes (§10) */
-.dockflow-doc-view-read .tiptap { line-height: 1.8; }
-.dockflow-doc-view-web, .dockflow-doc-view-draft { box-shadow: none; }
-.dockflow-doc-view-outline .tiptap > * { margin-top: 0.25em; }
-.dockflow-doc-outline-plain .tiptap * { font-weight: 400 !important; font-style: normal !important; }
-.dockflow-doc-outline-first-line .tiptap > * { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
-.dockflow-doc-view-focus { box-shadow: 0 0 0 9999px rgb(0 0 0 / 0.85); }
-.dockflow-doc-view-immersive .tiptap { line-height: inherit; }
+.dockflow-doc-view-read .tiptap {
+  line-height: 1.8;
+}
+.dockflow-doc-view-web,
+.dockflow-doc-view-draft {
+  box-shadow: none;
+}
+.dockflow-doc-view-outline .tiptap > * {
+  margin-top: 0.25em;
+}
+.dockflow-doc-outline-plain .tiptap * {
+  font-weight: 400 !important;
+  font-style: normal !important;
+}
+.dockflow-doc-outline-first-line .tiptap > * {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.dockflow-doc-view-focus {
+  box-shadow: 0 0 0 9999px rgb(0 0 0 / 0.85);
+}
+.dockflow-doc-view-immersive .tiptap {
+  line-height: inherit;
+}
+
+/* Accessibility (§17): high contrast + visible focus indicators */
+.dockflow-doc-a11y-contrast .tiptap {
+  background: #000;
+  color: #fff;
+}
+.dockflow-doc-a11y-contrast .tiptap a {
+  color: #ffff00;
+  text-decoration: underline;
+}
+.dockflow-doc-a11y-contrast .tiptap :focus-visible,
+.dockflow-doc-editor .tiptap :focus-visible {
+  outline: 3px solid var(--ring, #facc15);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .dockflow-doc-editor .tiptap a {
+    forced-color-adjust: none;
+    color: LinkText;
+  }
+  .dockflow-doc-editor .tiptap :focus-visible {
+    outline: 3px solid Highlight;
+  }
+}

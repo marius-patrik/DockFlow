@@ -1,192 +1,61 @@
-import { z } from 'zod';
-
 /** Slide deck model shared by client editor and server PPTX conversion.
  * Coordinates are inches, origin top-left (the PPTX unit).
  * Every field added after slice 1 carries a zod default, so decks saved
  * by older builds (Postgres JSON / localStorage) parse unchanged. */
 
-export const slideAnimationSchema = z.object({
-  effect: z.enum(['none', 'appear', 'fade', 'fly-in', 'zoom', 'wipe']).default('none'),
-  start: z.enum(['on-click', 'with-previous', 'after-previous']).default('on-click'),
-  durationMs: z.number().min(0).max(60_000).default(500),
-  delayMs: z.number().min(0).max(60_000).default(0),
-});
-
-export const slideTableSchema = z.object({
-  rows: z
-    .array(z.array(z.string().max(2_000)).max(20))
-    .max(50)
-    .default([]),
-  headerRow: z.boolean().default(true),
-  bandedRows: z.boolean().default(true),
-});
-
-export const slideChartSchema = z.object({
-  chartType: z.enum(['bar', 'line', 'pie']).default('bar'),
-  categories: z.array(z.string().max(200)).max(50).default([]),
-  series: z
-    .array(
-      z.object({
-        name: z.string().max(200).default('Series'),
-        values: z.array(z.number()).max(50).default([]),
-        color: z.string().max(32).default('#2563eb'),
-      }),
-    )
-    .max(10)
-    .default([]),
-});
-
-export const slideShapeSchema = z.object({
-  id: z.string().min(1).max(64),
-  kind: z.enum([
-    'text',
-    'rect',
-    'ellipse',
-    'line',
-    'image',
-    'triangle',
-    'diamond',
-    'arrow',
-    'star',
-    'table',
-    'chart',
-  ]),
-  x: z.number().min(-20).max(40),
-  y: z.number().min(-20).max(40),
-  w: z.number().min(0.05).max(40),
-  h: z.number().min(0.02).max(40),
-  rotation: z.number().min(-360).max(360).default(0),
-  flipH: z.boolean().default(false),
-  flipV: z.boolean().default(false),
-  name: z.string().max(200).default(''),
-  role: z.enum(['none', 'title', 'body', 'content']).default('none'),
-  text: z.string().max(20_000).default(''),
-  fontFamily: z.string().max(100).default('Calibri'),
-  fontSize: z.number().min(6).max(200).default(24),
-  bold: z.boolean().default(false),
-  italic: z.boolean().default(false),
-  underline: z.boolean().default(false),
-  strike: z.boolean().default(false),
-  lineHeight: z.number().min(0.5).max(4).default(1.2),
-  color: z.string().max(32).default('#111111'),
-  fill: z.string().max(32).default('transparent'),
-  lineColor: z.string().max(32).default('transparent'),
-  lineWidth: z.number().min(0).max(24).default(1.5),
-  dash: z.enum(['solid', 'dash', 'dot']).default('solid'),
-  opacity: z.number().min(0).max(1).default(1),
-  align: z.enum(['left', 'center', 'right', 'justify']).default('left'),
-  valign: z.enum(['top', 'middle', 'bottom']).default('top'),
-  hyperlink: z.string().max(2_000).default(''),
-  altText: z.string().max(1_000).default(''),
-  locked: z.boolean().default(false),
-  hidden: z.boolean().default(false),
-  animation: slideAnimationSchema.prefault({}),
-  table: slideTableSchema.optional(),
-  chart: slideChartSchema.optional(),
-  imageDataUrl: z.string().max(8_000_000).optional(),
-});
-export type SlideShape = z.infer<typeof slideShapeSchema>;
-
-export const slideTransitionSchema = z.object({
-  kind: z.enum(['none', 'fade', 'push', 'wipe', 'zoom', 'dissolve', 'split']).default('none'),
-  durationMs: z.number().min(0).max(60_000).default(700),
-  advanceOnClick: z.boolean().default(true),
-  advanceAfterMs: z.number().min(0).max(3_600_000).default(0),
-});
-export type SlideTransition = z.infer<typeof slideTransitionSchema>;
-
-export const slideLayoutSchema = z.enum([
-  'title',
-  'title-content',
-  'two-content',
-  'section',
-  'title-only',
-  'blank',
-  'comparison',
-  'picture-caption',
-]);
-export type SlideLayout = z.infer<typeof slideLayoutSchema>;
-
-export const slideSchema = z.object({
-  id: z.string().min(1).max(64),
-  background: z.string().max(32).default('#ffffff'),
-  notes: z.string().max(20_000).default(''),
-  layout: slideLayoutSchema.default('title-content'),
-  hidden: z.boolean().default(false),
-  transition: slideTransitionSchema.prefault({}),
-  shapes: z.array(slideShapeSchema).max(500),
-});
-export type Slide = z.infer<typeof slideSchema>;
-
-export const slideThemeSchema = z.object({
-  name: z.string().max(100).default('Dockflow'),
-  background: z.string().max(32).default('#ffffff'),
-  text: z.string().max(32).default('#111111'),
-  accent: z.string().max(32).default('#2563eb'),
-  headingFont: z.string().max(100).default('Calibri'),
-  bodyFont: z.string().max(100).default('Calibri'),
-});
-export type SlideTheme = z.infer<typeof slideThemeSchema>;
-
-export const slideDeckSchema = z.object({
-  title: z.string().max(300).default('Untitled presentation'),
-  widthIn: z.number().min(4).max(30).default(13.333),
-  heightIn: z.number().min(3).max(30).default(7.5),
-  theme: slideThemeSchema.prefault({}),
-  footerText: z.string().max(300).default(''),
-  showSlideNumber: z.boolean().default(false),
-  showFooter: z.boolean().default(false),
-  showDate: z.boolean().default(false),
-  slides: z.array(slideSchema).min(1).max(500),
-});
-export type SlideDeck = z.infer<typeof slideDeckSchema>;
-
-export function newSlideId(): string {
-  return Math.random().toString(36).slice(2, 10);
-}
-
-/** A shape with every model default filled in; callers override what differs. */
-export function makeSlideShape(
-  partial: Partial<SlideShape> & Pick<SlideShape, 'kind'>,
-): SlideShape {
-  return slideShapeSchema.parse({ id: newSlideId(), x: 1, y: 1, w: 4, h: 1, ...partial });
-}
-
-export function blankSlide(title = 'Click to add title'): Slide {
-  return slideSchema.parse({
-    id: newSlideId(),
-    shapes: [
-      makeSlideShape({
-        kind: 'text',
-        role: 'title',
-        name: 'Title',
-        x: 0.7,
-        y: 0.5,
-        w: 11.9,
-        h: 1.1,
-        text: title,
-        fontSize: 40,
-        bold: true,
-      }),
-      makeSlideShape({
-        kind: 'text',
-        role: 'body',
-        name: 'Body',
-        x: 0.7,
-        y: 1.9,
-        w: 11.9,
-        h: 4.5,
-        text: 'Click to add text',
-        fontSize: 24,
-        color: '#333333',
-      }),
-    ],
-  });
-}
-
-export function blankDeck(): SlideDeck {
-  return slideDeckSchema.parse({
-    title: 'Untitled presentation',
-    slides: [blankSlide('Untitled presentation')],
-  });
-}
+export type {
+  SlideAnimationEntry,
+  SlideBackgroundFill,
+  SlideCaptionCue,
+  SlideComment,
+  SlideLayout,
+  SlideRecordStroke,
+  SlideShape,
+  SlideTheme,
+  SlideTransition,
+  TransitionKind,
+} from './slide-model/part-01';
+/** Split into declaration parts under ./slide-model/ so no single file is a god-file. */
+export {
+  slideAnimationEntrySchema,
+  slideBackgroundFillSchema,
+  slideCaptionCueSchema,
+  slideRecordStrokeSchema,
+  slideShapeSchema,
+  slideThemeSchema,
+  slideTransitionSchema,
+} from './slide-model/part-01';
+export type {
+  Slide,
+  SlideDeck,
+  SlideGuide,
+  SlideLayoutDef,
+  SlideMaster,
+  SlidePlaceholder,
+  SlidePlaceholderType,
+  SlideRecordSettings,
+  SlideReviewRevision,
+  SlideReviewSettings,
+  SlideShowSettings,
+  SlideViewSettings,
+} from './slide-model/part-02';
+export {
+  blankDeck,
+  blankSlide,
+  makeSlide,
+  makeSlideShape,
+  makeSlideTransition,
+  newSlideId,
+  slideDeckSchema,
+  slideHandoutMasterSchema,
+  slideLayoutDefSchema,
+  slideMasterSchema,
+  slideNotesMasterSchema,
+  slidePlaceholderSchema,
+  slideRecordingSchema,
+  slideRecordSettingsSchema,
+  slideReviewSettingsSchema,
+  slideSchema,
+  slideShowSettingsSchema,
+  slideViewSettingsSchema,
+} from './slide-model/part-02';

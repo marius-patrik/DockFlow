@@ -15,7 +15,7 @@ import { GroupHeaderActions, GroupHeaderLeftActions } from '@/components/GroupHe
 import { McpUiCommandHost } from '@/components/McpUiCommandHost';
 import { MruSwitcher } from '@/components/MruSwitcher';
 import { FloatingOmnibar } from '@/components/Omnibar';
-import { PinnedActivityBar, PinnedAppsHost, usePinnedPlacement } from '@/components/PinnedApps';
+import { PinnedAppsHost } from '@/components/PinnedApps';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { ShellLayoutProvider } from '@/components/ShellLayout';
 import { TitleBar } from '@/components/TitleBar';
@@ -29,19 +29,30 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
-import { Toaster, toast } from '@/components/ui/toast';
+import { Toaster } from '@/components/ui/toast';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { WindowModeIndicator } from '@/components/WindowModeIndicator';
 import { WindowOverview } from '@/components/WindowOverview';
+import { registerShellViewCommands, type ShellHelpSection } from '@/hooks/shell-view-commands';
+import { registerShellWindowCommands } from '@/hooks/shell-window-commands';
 import { currentAccountEpoch, isCurrentAccount, setCurrentAccount } from '@/lib/account-epoch';
 import { useSession } from '@/lib/auth-client';
-import {
-  installClipboardCapture,
-  openClipboardManager,
-  useClipboardManagerOpen,
-} from '@/lib/clipboard';
+import { installClipboardCapture, useClipboardManagerOpen } from '@/lib/clipboard';
+import { endpointFetch, endpointUrl } from '@/lib/remote-servers/active-endpoint';
+import { useEndpointEpoch } from '@/lib/remote-servers/use-active-remote-server';
 
 // Dialogs/palette lazy-load on first open (perf budget: nothing heavy in
 // the shell chunk that is not visible at first paint).
+const RemoteServerStartupGate = lazy(() =>
+  import('@/components/RemoteServerSwitcher').then((m) => ({
+    default: m.RemoteServerStartupGate,
+  })),
+);
+const RemoteHostKeyPromptDialog = lazy(() =>
+  import('@/components/RemoteServerSwitcher').then((m) => ({
+    default: m.RemoteHostKeyPromptDialog,
+  })),
+);
 const AuthDialog = lazy(() =>
   import('@/components/AuthControls').then((m) => ({ default: m.AuthDialog })),
 );
@@ -65,76 +76,39 @@ const KeychainBridgeHost = lazy(() =>
   })),
 );
 
-import { EDITOR_GROUP_LAYOUTS } from '@/lib/editor-group-layout';
 import { publishShellContextKeys } from '@/lib/keybinding-when/publish-shell-context-keys';
-import { handleKeybindingEvent, registerCommand } from '@/lib/keybindings';
+import { handleKeybindingEvent } from '@/lib/keybindings';
 import {
-  applyEditorGroupLayout,
   applySecondaryEnabledSettings,
-  applyTilingLayout,
+  applyTabBarPosition,
   applyZenModeAreas,
-  arrangeFloatingGrid,
-  cascadeFloatingWindows,
-  centreActiveFloatingWindow,
-  clearWindowRule,
-  closeActivePanel,
-  createWorkspace,
-  cycleFloatingWindow,
-  cycleTilingLayout,
   dockviewComponents,
   dockviewDefaultTabComponent,
   dockviewTabComponents,
-  duplicateActiveWorkspace,
   ensureLayoutWiring,
-  equalizeSplits,
-  focusWindowDirection,
-  getWindowsMeta,
   initLayout,
   isSecondaryLocation,
   isSecondarySidebarSide,
   loadLayout,
-  maximizeActivePanel,
-  minimizePanelById,
-  moveActiveWindow,
-  movePanelToAdjacentWorkspace,
-  movePanelToWorkspace,
-  openPanel,
   openPanelInSecondary,
   openPanelInSecondarySidebar,
-  openSearchEditor,
   PANEL_IDS,
   panelTitle,
-  pictureInPicturePanelById,
   prefetchPanelsOnIdle,
-  removePanelFromScratchpad,
-  reopenClosedEditor,
-  resizeActiveWindow,
-  sendPanelToScratchpad,
   setLayoutSyncHandler,
   setSecondaryPanelLocation,
   setSecondarySidebarSide,
   setSecondarySidebarVisible,
   setSecondarySidebarWidth,
-  setWindowRule,
-  snapActivePanel,
-  splitPanel,
-  swapWindowDirection,
-  switchAdjacentWorkspace,
-  switchWorkspaceByIndex,
-  TILING_LAYOUTS,
-  toggleAlwaysOnTopById,
-  toggleFloatActivePanel,
-  togglePinPanelById,
-  toggleScratchpad,
-  toggleSecondaryPanel,
-  toggleSecondarySidebar,
-  toggleShowDesktop,
-  toggleStickyPanelById,
+  type TabBarPosition,
   useDockAreaState,
 } from '@/lib/layout';
 
-import { isPinnedActivityBarSide } from '@/lib/pinned-placement';
+import { PALETTE_OPEN_EVENT } from '@/lib/palette/palette-open-request';
+import { recordShellPanelActivation } from '@/lib/panel-history';
+import { advanceSaveBase } from '@/lib/save-queue/advance-save-base';
 import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
+import { saveWithConflictRetry } from '@/lib/save-queue/save-with-conflict-retry';
 import {
   applySettings,
   getSettingsValues,
@@ -157,10 +131,7 @@ import {
   profileChain,
 } from '@/lib/theme-stack';
 import { resolveToastDurationMs } from '@/lib/toast/resolve-toast-duration';
-import { runActiveToolbarAction } from '@/lib/toolbar';
 import { TRPCProvider, useTRPC, useTRPCClient } from '@/lib/trpc';
-import { stepUiScale } from '@/lib/ui-scale/step-ui-scale';
-import { registerVscodeCommandAliases } from '@/lib/vscode-command-aliases';
 import { useFileWatch } from '@/lib/watch';
 import { useWindowTitle } from '@/lib/window-title/use-window-title';
 import { preferredProfileForScheme } from '@/lib/workbench-options/preferred-profile-for-scheme';
@@ -190,12 +161,17 @@ function useLayoutSync() {
       queue.enqueue(async () => {
         if (!isCurrentAccount(epoch)) return;
         reportSyncStart();
-        const result = await client.layouts.save.mutate({
-          data: { ...blob },
-          baseUpdatedAt: layoutBaseRef.current,
-        });
+        // A 409 means the stored layout moved past our base (another
+        // tab/device, or our own earlier save): re-read the current
+        // base and retry this blob against it silently instead of
+        // surfacing a conflict for a layout the user is looking at.
+        const result = await saveWithConflictRetry(
+          (baseUpdatedAt) => client.layouts.save.mutate({ data: { ...blob }, baseUpdatedAt }),
+          async () => (await client.layouts.get.query()).updatedAt ?? undefined,
+          layoutBaseRef.current,
+        );
         reportSyncSuccess();
-        layoutBaseRef.current = result.updatedAt;
+        layoutBaseRef.current = advanceSaveBase(layoutBaseRef.current, result.updatedAt);
         if (isCurrentAccount(epoch)) {
           useAppStore.setState({ layoutUpdatedAt: result.updatedAt });
         }
@@ -244,7 +220,7 @@ function useLayoutSync() {
     const key = `${userId}:${serverLayout.data.updatedAt}`;
     if (appliedFor.current === key) return;
     appliedFor.current = key;
-    layoutBaseRef.current = serverLayout.data.updatedAt;
+    layoutBaseRef.current = advanceSaveBase(layoutBaseRef.current, serverLayout.data.updatedAt);
     const localUpdatedAt = useAppStore.getState().layoutUpdatedAt;
     const serverNewer =
       !localUpdatedAt ||
@@ -325,7 +301,7 @@ function EdgeAreaEmptyHint({
               const Icon = PANEL_ICONS[id];
               return (
                 <DropdownMenuItem key={id} onClick={() => onOpenPanel(id)}>
-                  <Icon size={16} animateOnHover />
+                  <Icon className="size-4" animateOnHover />
                   {panelTitle(id)}
                 </DropdownMenuItem>
               );
@@ -371,9 +347,7 @@ function SecondaryEmptyHints() {
 function DockflowShell() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
-  const [helpSection, setHelpSection] = useState<
-    'context' | 'tour' | 'setup' | 'whats-new' | 'about' | 'report' | null
-  >(null);
+  const [helpSection, setHelpSection] = useState<ShellHelpSection>(null);
   const [helpContextPanelId, setHelpContextPanelId] = useState<string | null>(null);
   const [layoutReady, setLayoutReady] = useState(false);
   // Main-area emptiness keys on grid panels only (lib/layout), never on
@@ -391,8 +365,7 @@ function DockflowShell() {
   const secondaryLocationSetting = useSetting<string>('general.secondaryPanelLocation');
   const secondarySidebarOpen = useAppStore((state) => state.secondarySidebarOpen);
   const secondarySidebarSide = useAppStore((state) => state.secondarySidebarSide);
-  const secondarySidebarSideSetting = useSetting<string>('general.secondarySidebarSide');
-  const secondarySidebarWidthSetting = useSetting<number>('general.secondarySidebarWidth');
+  const sidebarWidthSetting = useSetting<number>('appearance.sidebarWidth');
   const secondarySidebarDefaultVisibility = useSetting<string>(
     'workbench.secondarySideBarDefaultVisibility',
   );
@@ -401,6 +374,13 @@ function DockflowShell() {
   const preferredLightColorTheme = useSetting<string>('workbench.preferredLightColorTheme');
   const profileStateSetting = useSetting<unknown>('appearance.profileState');
   const zenMode = useAppStore((state) => state.zenMode);
+  const shellEditMode = useAppStore((state) => state.shellEditMode);
+  // Layout edit mode guarantees every chrome surface is present and
+  // selectable: zen/hidden/collapsed state shows as badges in the
+  // editor, never by removing the surface being edited.
+  const chromeHidden = zenMode && !shellEditMode;
+  const secondarySidebarSideSetting = useSetting<string>('general.secondarySidebarSide');
+  const secondarySidebarWidthSetting = useSetting<number>('general.secondarySidebarWidth');
   const centeredLayout = useSetting<boolean>('general.centeredLayout') === true;
   const centeredLayoutWidth = useSetting<number>('general.centeredLayoutWidth');
   const zenCenterLayout = useSetting<boolean>('general.zenCenterLayout') !== false;
@@ -411,20 +391,8 @@ function DockflowShell() {
   const mainCentered = centeredLayout || (zenMode && zenCenterLayout);
   const secondaryPanelEnabled = useSetting<boolean>('general.secondaryPanelEnabled');
   const secondarySidebarEnabled = useSetting<boolean>('general.secondarySidebarEnabled');
-  const pinnedPlacement = usePinnedPlacement();
-  const pinnedActivityBarSideSetting = useSetting<string>('general.activityBarSide');
-  // Vertical pinned surfaces (activity bar / side edge dock) sit in the
-  // shell row at their own edge, independent of the main sidebar side:
-  // DOM-first is the left edge in a row, the right edge in row-reverse.
-  const pinnedSurfaceSide =
-    pinnedPlacement === 'activity-bar'
-      ? isPinnedActivityBarSide(pinnedActivityBarSideSetting)
-        ? pinnedActivityBarSideSetting
-        : 'left'
-      : null;
-  const pinnedSurface = pinnedPlacement === 'activity-bar' ? <PinnedActivityBar /> : null;
-  const pinnedSurfaceFirst =
-    pinnedSurfaceSide !== null && (pinnedSurfaceSide === 'left') !== (sidebarPosition === 'right');
+  // The pinned rail is a section of the one shell sidebar (AppSidebar),
+  // never a separate surface beside it.
   const [sidebarOpen, setSidebarOpen] = useState(
     () => loadLocalSettings().values['appearance.sidebarCollapsed'] !== true,
   );
@@ -456,6 +424,16 @@ function DockflowShell() {
         : 'pinned';
     prefetchPanelsOnIdle(strategy, state.pinnedPanels, recents);
   }, []);
+
+  // Tab bar position setting applies live (also set by dragging the
+  // tab bar in layout edit mode).
+  const tabBarPosition = useSetting<string>('appearance.tabBarPosition');
+  useEffect(() => {
+    void [layoutReady]; // trigger only: layoutReady re-applies once Dockview exists
+    if (['top', 'bottom', 'left', 'right'].includes(tabBarPosition)) {
+      applyTabBarPosition(tabBarPosition as TabBarPosition);
+    }
+  }, [tabBarPosition, layoutReady]);
 
   // Sidebar collapsed setting applies live.
   useEffect(() => {
@@ -507,23 +485,55 @@ function DockflowShell() {
   ]);
 
   // Secondary areas disabled (setting/profile) hide immediately.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: settings are the trigger; the helper re-reads them
   useEffect(() => {
+    void [secondaryPanelEnabled, secondarySidebarEnabled]; // trigger only: settings are the trigger; the helper re-reads them
     applySecondaryEnabledSettings();
   }, [secondaryPanelEnabled, secondarySidebarEnabled]);
 
-  // Secondary sidebar side setting applies live (moves its tabs;
-  // independent of the main sidebar's side).
+  // One sidebar slot: the tab area follows the canonical sidebar
+  // position live (legacy secondary side is a fallback in layout.ts).
   useEffect(() => {
     if (
+      isSecondarySidebarSide(sidebarPosition) &&
+      sidebarPosition !== useAppStore.getState().secondarySidebarSide
+    ) {
+      setSecondarySidebarSide(sidebarPosition);
+    }
+  }, [sidebarPosition]);
+
+  // Legacy secondary sidebar side/width apply live when the canonical
+  // appearance.sidebar* values are unset (migration fallbacks; the
+  // canonical values win when present). First run is skipped so a
+  // restored layout is not overridden on load.
+  const legacySecondarySeen = useRef(false);
+  useEffect(() => {
+    if (!legacySecondarySeen.current) {
+      legacySecondarySeen.current = true;
+      return;
+    }
+    if (
+      !isSecondarySidebarSide(sidebarPosition) &&
       isSecondarySidebarSide(secondarySidebarSideSetting) &&
       secondarySidebarSideSetting !== useAppStore.getState().secondarySidebarSide
     ) {
       setSecondarySidebarSide(secondarySidebarSideSetting);
     }
-  }, [secondarySidebarSideSetting]);
+  }, [secondarySidebarSideSetting, sidebarPosition]);
+  const legacySecondaryWidthSeen = useRef(false);
+  useEffect(() => {
+    if (!legacySecondaryWidthSeen.current) {
+      legacySecondaryWidthSeen.current = true;
+      return;
+    }
+    if (
+      typeof sidebarWidthSetting !== 'number' &&
+      typeof secondarySidebarWidthSetting === 'number'
+    ) {
+      setSecondarySidebarWidth(secondarySidebarWidthSetting);
+    }
+  }, [secondarySidebarWidthSetting, sidebarWidthSetting]);
 
-  // Secondary sidebar width setting applies live when open. First run
+  // Canonical sidebar width applies live to the tab area when open. First run
   // is skipped: a restored layout's dragged width wins over the
   // default until the user actually changes the setting.
   // workbench.secondarySideBarDefaultVisibility: a default, not a
@@ -546,10 +556,10 @@ function DockflowShell() {
       widthSettingSeen.current = true;
       return;
     }
-    if (typeof secondarySidebarWidthSetting === 'number') {
-      setSecondarySidebarWidth(secondarySidebarWidthSetting);
+    if (typeof sidebarWidthSetting === 'number') {
+      setSecondarySidebarWidth(sidebarWidthSetting);
     }
-  }, [secondarySidebarWidthSetting]);
+  }, [sidebarWidthSetting]);
 
   // Account identity for async work + mirrors: on sign-in/out/switch,
   // apply that account's own local settings before any sync write, so
@@ -632,6 +642,8 @@ function DockflowShell() {
   }, []);
   const toggleZenRef = useRef(toggleZen);
   toggleZenRef.current = toggleZen;
+  // Placement to restore when the activity bar is toggled back on.
+  const lastPinnedPlacement = useRef('activity-bar');
   useEffect(() => {
     if (loadLocalSettings().values['general.zenRestore'] !== true) return;
     try {
@@ -659,628 +671,22 @@ function DockflowShell() {
   // Central keybindings: register shell commands, one global listener.
   useEffect(() => {
     const disposers = [
-      registerCommand({
-        id: 'palette.open',
-        label: 'Command palette / open file',
-        category: 'General',
-        defaultBinding: 'mod+k',
-        handler: () => setPaletteOpen((open) => !open),
+      ...registerShellWindowCommands({ setPaletteOpen }),
+      ...registerShellViewCommands({
+        client,
+        toggleZenRef,
+        lastPinnedPlacement,
+        setShortcutsOpen,
+        setHelpSection,
+        setHelpContextPanelId,
       }),
-      registerCommand({
-        id: 'file.save',
-        label: 'Save file',
-        category: 'File',
-        defaultBinding: 'mod+s',
-        handler: () => runActiveToolbarAction('file.save'),
-      }),
-      registerCommand({
-        id: 'edit.undo',
-        label: 'Undo',
-        category: 'Edit',
-        defaultBinding: 'mod+z',
-        handler: () => {
-          if (!runActiveToolbarAction('edit.undo')) document.execCommand('undo');
-        },
-      }),
-      registerCommand({
-        id: 'edit.redo',
-        label: 'Redo',
-        category: 'Edit',
-        defaultBinding: 'mod+shift+z',
-        handler: () => {
-          if (!runActiveToolbarAction('edit.redo')) document.execCommand('redo');
-        },
-      }),
-      registerCommand({
-        id: 'edit.clipboard-history',
-        label: 'Clipboard history',
-        category: 'Edit',
-        defaultBinding: 'mod+shift+v',
-        handler: openClipboardManager,
-      }),
-      registerCommand({
-        id: 'db.run-sql',
-        label: 'Run SQL',
-        category: 'Database',
-        defaultBinding: 'mod+enter',
-        handler: () => runActiveToolbarAction('db.run-sql'),
-      }),
-      registerCommand({
-        id: 'window.close-panel',
-        label: 'Close active panel',
-        category: 'Window',
-        defaultBinding: 'mod+w',
-        handler: closeActivePanel,
-      }),
-      registerCommand({
-        id: 'window.reopen-closed',
-        label: 'Reopen closed editor',
-        category: 'Window',
-        defaultBinding: 'mod+shift+t',
-        handler: reopenClosedEditor,
-      }),
-      registerCommand({
-        id: 'editor.toggle-readonly',
-        label: 'Toggle active editor readonly',
-        category: 'Editor',
-        defaultBinding: '',
-        handler: () => {
-          const state = useAppStore.getState();
-          const activeId = state.activePanelId;
-          if (!activeId?.startsWith('editor:')) return;
-          const path = activeId.slice('editor:'.length);
-          if (state.toggleReadonlyFile(path) === 'dirty') {
-            toast.add({
-              title: 'Save first',
-              description: 'A file with unsaved changes cannot become readonly.',
-            });
-          }
-        },
-      }),
-      registerCommand({
-        id: 'window.toggle-pin-tab',
-        label: 'Pin / unpin active tab',
-        category: 'Window',
-        defaultBinding: '',
-        handler: () => {
-          const activeId = useAppStore.getState().activePanelId;
-          if (activeId) togglePinPanelById(activeId);
-        },
-      }),
-      registerCommand({
-        id: 'window.maximize',
-        label: 'Maximize / restore panel',
-        category: 'Window',
-        defaultBinding: 'mod+shift+m',
-        handler: maximizeActivePanel,
-      }),
-      // Desktop window manager (docs/plans/desktop-tiling.md): tiled and
-      // floating windows are peers; all commands rebindable.
-      ...TILING_LAYOUTS.map((layout) =>
-        registerCommand({
-          id: `window.tiling-${layout.id}`,
-          label: `Tiling layout: ${layout.label}`,
-          category: 'Window',
-          defaultBinding: '',
-          handler: () => applyTilingLayout(layout.id),
-        }),
-      ),
-      registerCommand({
-        id: 'window.tile-all-panels',
-        label: 'Tile all panels (one window each)',
-        category: 'Window',
-        defaultBinding: '',
-        handler: () => applyTilingLayout(getWindowsMeta().tilingLayout, true),
-      }),
-      registerCommand({
-        id: 'window.cycle-tiling-layout',
-        label: 'Cycle tiling layout',
-        category: 'Window',
-        defaultBinding: 'mod+alt+t',
-        handler: () => cycleTilingLayout(),
-      }),
-      registerCommand({
-        id: 'window.equalize-splits',
-        label: 'Equalize splits',
-        category: 'Window',
-        defaultBinding: 'mod+alt+e',
-        handler: () => equalizeSplits(),
-      }),
-      registerCommand({
-        id: 'window.toggle-float',
-        label: 'Float / tile window',
-        category: 'Window',
-        defaultBinding: 'mod+alt+f',
-        handler: () => toggleFloatActivePanel(),
-      }),
-      registerCommand({
-        id: 'window.minimize',
-        label: 'Minimize window',
-        category: 'Window',
-        defaultBinding: 'mod+alt+m',
-        handler: () => {
-          const id = useAppStore.getState().activePanelId;
-          if (id) minimizePanelById(id);
-        },
-      }),
-      registerCommand({
-        id: 'window.always-on-top',
-        label: 'Toggle always on top',
-        category: 'Window',
-        defaultBinding: '',
-        handler: () => {
-          const id = useAppStore.getState().activePanelId;
-          if (id) toggleAlwaysOnTopById(id);
-        },
-      }),
-      registerCommand({
-        id: 'window.picture-in-picture',
-        label: 'Picture in picture',
-        category: 'Window',
-        defaultBinding: '',
-        handler: () => {
-          const id = useAppStore.getState().activePanelId;
-          if (id) pictureInPicturePanelById(id);
-        },
-      }),
-      registerCommand({
-        id: 'window.rule-float-active',
-        label: 'Window rule: always open this panel floating',
-        category: 'Window',
-        defaultBinding: '',
-        handler: () => {
-          const id = useAppStore.getState().activePanelId;
-          if (id) setWindowRule({ match: id, mode: 'floating' });
-        },
-      }),
-      registerCommand({
-        id: 'window.rule-tile-active',
-        label: 'Window rule: always open this panel tiled',
-        category: 'Window',
-        defaultBinding: '',
-        handler: () => {
-          const id = useAppStore.getState().activePanelId;
-          if (id) setWindowRule({ match: id, mode: 'tiled' });
-        },
-      }),
-      registerCommand({
-        id: 'window.rule-clear-active',
-        label: 'Window rule: clear rule for this panel',
-        category: 'Window',
-        defaultBinding: '',
-        handler: () => {
-          const id = useAppStore.getState().activePanelId;
-          if (id) clearWindowRule(id);
-        },
-      }),
-      registerCommand({
-        id: 'window.overview',
-        label: 'Window overview',
-        category: 'Window',
-        defaultBinding: 'mod+alt+o',
-        handler: () => window.dispatchEvent(new CustomEvent('dockflow:window-overview')),
-      }),
-      ...(
-        [
-          ['left', 'mod+alt+left'],
-          ['right', 'mod+alt+right'],
-          ['up', 'mod+alt+up'],
-          ['down', 'mod+alt+down'],
-        ] as const
-      ).flatMap(([direction, binding]) => [
-        registerCommand({
-          id: `window.focus-${direction}`,
-          label: `Focus window ${direction}`,
-          category: 'Window',
-          defaultBinding: binding,
-          handler: () => focusWindowDirection(direction),
-        }),
-        registerCommand({
-          id: `window.swap-${direction}`,
-          label: `Swap window ${direction}`,
-          category: 'Window',
-          defaultBinding: binding.replace('mod+alt+', 'mod+alt+shift+'),
-          handler: () => swapWindowDirection(direction),
-        }),
-        registerCommand({
-          id: `window.resize-${direction}`,
-          label: `Resize window ${direction}`,
-          category: 'Window',
-          defaultBinding: binding.replace('mod+alt+', 'mod+alt+ctrl+'),
-          handler: () => resizeActiveWindow(direction),
-        }),
-        registerCommand({
-          id: `window.move-${direction}`,
-          label: `Move floating window ${direction}`,
-          category: 'Window',
-          defaultBinding: '',
-          handler: () => moveActiveWindow(direction),
-        }),
-      ]),
-      ...(
-        [
-          ['left-half', 'Snap left half', 'mod+alt+1'],
-          ['right-half', 'Snap right half', 'mod+alt+2'],
-          ['top-half', 'Snap top half', ''],
-          ['bottom-half', 'Snap bottom half', ''],
-          ['top-left', 'Snap top-left quarter', ''],
-          ['top-right', 'Snap top-right quarter', ''],
-          ['bottom-left', 'Snap bottom-left quarter', ''],
-          ['bottom-right', 'Snap bottom-right quarter', ''],
-          ['full', 'Snap full screen', 'mod+alt+enter'],
-        ] as const
-      ).map(([zone, label, defaultBinding]) =>
-        registerCommand({
-          id: `window.snap-${zone}`,
-          label,
-          category: 'Window',
-          defaultBinding,
-          handler: () => snapActivePanel(zone),
-        }),
-      ),
-      registerCommand({
-        id: 'workspace.create',
-        label: 'New workspace',
-        category: 'Window',
-        defaultBinding: 'mod+alt+n',
-        handler: () => createWorkspace(),
-      }),
-      ...[1, 2, 3, 4, 5, 6, 7, 8, 9].flatMap((n) => [
-        registerCommand({
-          id: `workspace.switch-${n}`,
-          label: `Switch to workspace ${n}`,
-          category: 'Window',
-          defaultBinding: `mod+ctrl+${n}`,
-          handler: () => switchWorkspaceByIndex(n - 1),
-        }),
-        registerCommand({
-          id: `workspace.move-window-${n}`,
-          label: `Move window to workspace ${n}`,
-          category: 'Window',
-          defaultBinding: `mod+ctrl+shift+${n}`,
-          handler: () => {
-            const id = useAppStore.getState().activePanelId;
-            const slot = getWindowsMeta().workspaces[n - 1];
-            if (id && slot) movePanelToWorkspace(id, slot.id);
-          },
-        }),
-      ]),
-      registerCommand({
-        id: 'window.cascade-floating',
-        label: 'Cascade floating windows',
-        category: 'Window',
-        defaultBinding: '',
-        handler: () => cascadeFloatingWindows(),
-      }),
-      registerCommand({
-        id: 'window.centre-floating',
-        label: 'Centre floating window',
-        category: 'Window',
-        defaultBinding: '',
-        handler: () => centreActiveFloatingWindow(),
-      }),
-      registerCommand({
-        id: 'window.cycle-floating',
-        label: 'Cycle floating windows',
-        category: 'Window',
-        defaultBinding: '',
-        handler: () => cycleFloatingWindow(1),
-      }),
-      registerCommand({
-        id: 'window.cycle-floating-reverse',
-        label: 'Cycle floating windows (reverse)',
-        category: 'Window',
-        defaultBinding: '',
-        handler: () => cycleFloatingWindow(-1),
-      }),
-      registerCommand({
-        id: 'window.toggle-sticky',
-        label: 'Toggle sticky window (all workspaces)',
-        category: 'Window',
-        defaultBinding: 'mod+alt+s',
-        handler: () => {
-          const id = useAppStore.getState().activePanelId;
-          if (id) toggleStickyPanelById(id);
-        },
-      }),
-      registerCommand({
-        id: 'window.show-desktop',
-        label: 'Show desktop (minimize/restore all)',
-        category: 'Window',
-        defaultBinding: 'mod+alt+d',
-        handler: () => toggleShowDesktop(),
-      }),
-      registerCommand({
-        id: 'window.scratchpad-send',
-        label: 'Send window to scratchpad',
-        category: 'Window',
-        defaultBinding: 'mod+alt+shift+s',
-        handler: () => {
-          const id = useAppStore.getState().activePanelId;
-          if (id) sendPanelToScratchpad(id);
-        },
-      }),
-      registerCommand({
-        id: 'window.scratchpad-toggle',
-        label: 'Toggle scratchpad window',
-        category: 'Window',
-        defaultBinding: 'mod+alt+`',
-        handler: () => toggleScratchpad(),
-      }),
-      registerCommand({
-        id: 'window.scratchpad-remove',
-        label: 'Remove window from scratchpad',
-        category: 'Window',
-        defaultBinding: '',
-        handler: () => {
-          const id = useAppStore.getState().activePanelId;
-          if (id) removePanelFromScratchpad(id);
-        },
-      }),
-      registerCommand({
-        id: 'window.arrange-floating-grid',
-        label: 'Arrange floating windows in grid',
-        category: 'Window',
-        defaultBinding: '',
-        handler: () => arrangeFloatingGrid(),
-      }),
-      registerCommand({
-        id: 'workspace.duplicate',
-        label: 'Duplicate workspace',
-        category: 'Window',
-        defaultBinding: '',
-        handler: () => duplicateActiveWorkspace(),
-      }),
-      registerCommand({
-        id: 'workspace.next',
-        label: 'Next workspace',
-        category: 'Window',
-        defaultBinding: 'mod+ctrl+right',
-        handler: () => switchAdjacentWorkspace(1),
-      }),
-      registerCommand({
-        id: 'workspace.previous',
-        label: 'Previous workspace',
-        category: 'Window',
-        defaultBinding: 'mod+ctrl+left',
-        handler: () => switchAdjacentWorkspace(-1),
-      }),
-      registerCommand({
-        id: 'workspace.move-window-next',
-        label: 'Move window to next workspace and follow',
-        category: 'Window',
-        defaultBinding: 'mod+ctrl+shift+right',
-        handler: () => {
-          const id = useAppStore.getState().activePanelId;
-          if (id) movePanelToAdjacentWorkspace(id, 1);
-        },
-      }),
-      registerCommand({
-        id: 'workspace.move-window-previous',
-        label: 'Move window to previous workspace and follow',
-        category: 'Window',
-        defaultBinding: 'mod+ctrl+shift+left',
-        handler: () => {
-          const id = useAppStore.getState().activePanelId;
-          if (id) movePanelToAdjacentWorkspace(id, -1);
-        },
-      }),
-      registerCommand({
-        id: 'view.split-right',
-        label: 'Split right',
-        category: 'View',
-        defaultBinding: 'mod+\\',
-        handler: () => splitPanel('right'),
-      }),
-      registerCommand({
-        id: 'view.split-below',
-        label: 'Split below',
-        category: 'View',
-        defaultBinding: 'mod+shift+\\',
-        handler: () => splitPanel('below'),
-      }),
-      ...EDITOR_GROUP_LAYOUTS.map((preset) =>
-        registerCommand({
-          id: `view.editor-layout-${preset.id}`,
-          label: `Editor Layout: ${preset.label}`,
-          category: 'View',
-          defaultBinding: '',
-          handler: () => applyEditorGroupLayout(preset.id),
-        }),
-      ),
-      registerCommand({
-        id: 'view.toggle-secondary-panel',
-        label: 'Toggle secondary panel',
-        category: 'View',
-        defaultBinding: 'mod+j',
-        handler: toggleSecondaryPanel,
-      }),
-      registerCommand({
-        id: 'view.toggle-secondary-sidebar',
-        label: 'Toggle secondary sidebar',
-        category: 'View',
-        defaultBinding: 'mod+alt+b',
-        handler: toggleSecondarySidebar,
-      }),
-      registerCommand({
-        id: 'view.toggle-zen',
-        label: 'Toggle Zen Mode',
-        category: 'View',
-        defaultBinding: 'mod+k z',
-        handler: () => toggleZenRef.current(),
-      }),
-      registerCommand({
-        id: 'view.toggle-centered-layout',
-        label: 'Toggle Centred Layout',
-        category: 'View',
-        defaultBinding: '',
-        handler: () =>
-          updateSettingsValues({
-            'general.centeredLayout': loadLocalSettings().values['general.centeredLayout'] !== true,
-          }),
-      }),
-      // UI zoom keeps mod+=/-/0 free for the Browser/PDF panels' own
-      // zoom, so the whole-interface scale lives on mod+alt+=/-/0.
-      ...(
-        [
-          ['view.zoom-in', 'Zoom in (UI)', 'mod+alt+=', 1],
-          ['view.zoom-out', 'Zoom out (UI)', 'mod+alt+-', -1],
-        ] as const
-      ).map(([id, label, defaultBinding, direction]) =>
-        registerCommand({
-          id,
-          label,
-          category: 'View',
-          defaultBinding,
-          handler: () =>
-            updateSettingsValues({
-              'appearance.uiScale': stepUiScale(
-                loadLocalSettings().values['appearance.uiScale'],
-                direction,
-              ),
-            }),
-        }),
-      ),
-      registerCommand({
-        id: 'view.zoom-reset',
-        label: 'Reset zoom (UI)',
-        category: 'View',
-        defaultBinding: 'mod+alt+0',
-        handler: () => updateSettingsValues({ 'appearance.uiScale': 100 }),
-      }),
-      registerCommand({
-        id: 'view.edit-shell-layout',
-        label: 'Edit shell layout',
-        category: 'View',
-        defaultBinding: 'mod+shift+l',
-        handler: () => {
-          const store = useAppStore.getState();
-          store.setShellEditMode(!store.shellEditMode);
-        },
-      }),
-      registerCommand({
-        id: 'help.contextual',
-        label: 'Help for this panel',
-        category: 'Help',
-        defaultBinding: '',
-        handler: () => {
-          setHelpContextPanelId(useAppStore.getState().activePanelId);
-          setHelpSection('context');
-        },
-      }),
-      registerCommand({
-        id: 'help.shortcuts',
-        label: 'Keyboard shortcuts',
-        category: 'Help',
-        defaultBinding: 'shift+/',
-        handler: () => setShortcutsOpen((open) => !open),
-      }),
-      ...(
-        [
-          ['help.tour', 'Guided tour', 'tour'],
-          ['help.setup', 'Setup checklist', 'setup'],
-          ['help.whats-new', "What's new", 'whats-new'],
-          ['help.about', 'About Dockflow', 'about'],
-          ['help.report-problem', 'Report a problem', 'report'],
-        ] as const
-      ).map(([id, label, section]) =>
-        registerCommand({
-          id,
-          label,
-          category: 'Help',
-          defaultBinding: '',
-          handler: () => setHelpSection(section),
-        }),
-      ),
-      registerCommand({
-        id: 'general.settings',
-        label: 'Open settings',
-        category: 'General',
-        defaultBinding: 'mod+,',
-        handler: () => openPanel('settings'),
-      }),
-      ...PANEL_IDS.map((id) =>
-        registerCommand({
-          id: `panel.open.${id}`,
-          label: `Open ${panelTitle(id)}`,
-          category: 'Panels',
-          defaultBinding: '',
-          handler: () => openPanel(id),
-        }),
-      ),
-      // Canonical targets for command aliases (VS Code catalogue in
-      // lib/vscode-command-aliases.ts): toolbar-delegating like file.save,
-      // plus settings-tab and terminal toggles.
-      registerCommand({
-        id: 'file.save-as',
-        label: 'Save as',
-        category: 'File',
-        defaultBinding: '',
-        handler: () => runActiveToolbarAction('file.save-as'),
-      }),
-      ...(
-        [
-          ['git.stage-all-command', 'Stage all changes', 'git.stage-all'],
-          ['git.unstage-all-command', 'Unstage all changes', 'git.unstage-all'],
-          ['git.commit-command', 'Commit', 'git.commit'],
-          ['git.pull-command', 'Pull', 'git.pull'],
-          ['git.push-command', 'Push', 'git.push'],
-        ] as const
-      ).map(([id, label, actionId]) =>
-        registerCommand({
-          id,
-          label,
-          category: 'Source Control',
-          defaultBinding: '',
-          handler: () => runActiveToolbarAction(actionId),
-        }),
-      ),
-      registerCommand({
-        id: 'search.open-editor',
-        label: 'Open new search editor',
-        category: 'Search',
-        defaultBinding: '',
-        handler: () => {
-          const selected = window.getSelection()?.toString().trim() ?? '';
-          openSearchEditor(
-            selected && !selected.includes('\n') ? { query: selected.slice(0, 200) } : undefined,
-          );
-        },
-      }),
-      registerCommand({
-        id: 'terminal.toggle',
-        label: 'Toggle terminal',
-        category: 'Terminal',
-        defaultBinding: '',
-        handler: () => {
-          if (useAppStore.getState().activePanelId === 'terminal') closeActivePanel();
-          else openPanel('terminal');
-        },
-      }),
-      ...(
-        [
-          ['general.keybindings', 'Open keyboard shortcuts', 'keybindings'],
-          ['general.select-theme', 'Select colour theme / profile', 'profiles'],
-        ] as const
-      ).map(([id, label, tab]) =>
-        registerCommand({
-          id,
-          label,
-          category: 'General',
-          defaultBinding: '',
-          handler: () => {
-            try {
-              sessionStorage.setItem('dockflow.pendingSettingsTab', tab);
-            } catch {
-              // Event below still covers the already-open case.
-            }
-            openPanel('settings');
-            window.dispatchEvent(new CustomEvent('dockflow:settings-tab', { detail: tab }));
-          },
-        }),
-      ),
-      registerVscodeCommandAliases(),
     ];
+    const unsubscribeHistory = useAppStore.subscribe((state, previous) => {
+      if (state.activePanelId !== previous.activePanelId) {
+        recordShellPanelActivation(state.activePanelId);
+      }
+    });
+    disposers.push(unsubscribeHistory);
     const onKeyDown = (event: KeyboardEvent) => {
       const state = useAppStore.getState();
       publishShellContextKeys(
@@ -1320,21 +726,23 @@ function DockflowShell() {
     };
     window.addEventListener('keydown', onKeyDown, true);
     window.addEventListener('dockflow:open-palette', onOpenPalette);
+    window.addEventListener(PALETTE_OPEN_EVENT, onOpenPalette);
     window.addEventListener('dockflow:help', onHelp);
     return () => {
       for (const dispose of disposers) dispose();
       window.removeEventListener('keydown', onKeyDown, true);
       window.removeEventListener('dockflow:open-palette', onOpenPalette);
+      window.removeEventListener(PALETTE_OPEN_EVENT, onOpenPalette);
       window.removeEventListener('dockflow:help', onHelp);
     };
-  }, []);
+  }, [client]);
 
   return (
     <div
       data-zen-mode={zenMode || undefined}
       data-window-backdrop
       data-centered-layout={mainCentered || undefined}
-      className={`${resolvedTheme === 'dark' ? 'dark' : 'light'} h-dvh text-(--shell-foreground)`}
+      className={`${resolvedTheme === 'dark' ? 'dark' : 'light'} h-dvh bg-(--shell-background) text-(--shell-foreground)`}
       style={
         {
           '--shell-sidebar-top': titlebarFull ? 'var(--titlebar-height-px)' : '0px',
@@ -1346,21 +754,20 @@ function DockflowShell() {
         Skip to workspace
       </a>
       <SidebarProvider
-        open={sidebarOpen}
+        open={shellEditMode || sidebarOpen}
         onOpenChange={setSidebarOpen}
         className="h-full min-h-0 flex-col"
       >
         <ShellLayoutProvider>
-          {titlebarFull && !zenMode ? <TitleBar /> : null}
-          {zenMode ? null : <PinnedAppsHost position="top" />}
+          {titlebarFull && !chromeHidden ? <TitleBar /> : null}
+          {chromeHidden ? null : <PinnedAppsHost position="top" />}
           <GlobalContextMenuHost onOpenPalette={() => setPaletteOpen(true)} />
           <div
             className={`flex min-h-0 w-full flex-1 ${sidebarPosition === 'right' ? 'flex-row-reverse' : ''}`}
           >
-            {pinnedSurfaceFirst && !zenMode ? pinnedSurface : null}
-            {zenMode ? null : <AppSidebar />}
+            {chromeHidden ? null : <AppSidebar />}
             <SidebarInset className="min-h-0 min-w-0">
-              {!titlebarFull && !zenMode ? <TitleBar /> : null}
+              {!titlebarFull && !chromeHidden ? <TitleBar /> : null}
               {/* Uniform --main-inset gap on all sides (main↔titlebar/
                   sidebar/statusbar/window edge, main↔secondary, split
                   groups): <main> pads half the inset, each group card is
@@ -1420,6 +827,14 @@ function DockflowShell() {
                     // which index.css pins to the viewport — without that,
                     // boundedWithinViewport meant bounded within this card.
                     floatingGroupBounds="boundedWithinViewport"
+                    // dockview-enterprise (PinnedTabs module) is not
+                    // bundled; enabling logs a missing-module error.
+                    // editor.pinnedTabSizing stays for when it lands.
+                    pinnedTabs={{
+                      enabled: false,
+                      compact: getSettingsValues()['editor.pinnedTabSizing'] === 'compact',
+                      contextMenuItem: false,
+                    }}
                     onReady={(event) => {
                       initLayout(event);
                       setLayoutReady(true);
@@ -1431,22 +846,26 @@ function DockflowShell() {
                   {layoutReady ? <SecondaryEmptyHints /> : null}
                 </div>
               </main>
-              {!statusbarFull && !zenMode ? <AppFooter /> : null}
+              {!statusbarFull && !chromeHidden ? <AppFooter /> : null}
             </SidebarInset>
-            {!pinnedSurfaceFirst && !zenMode ? pinnedSurface : null}
           </div>
           {/* Floating dock overlays; bottom activity bar takes flow
               space between the shell row and the status bar. */}
-          {zenMode ? null : <PinnedAppsHost />}
-          {statusbarFull && !zenMode ? <AppFooter /> : null}
+          {chromeHidden ? null : <PinnedAppsHost />}
+          {statusbarFull && !chromeHidden ? <AppFooter /> : null}
         </ShellLayoutProvider>
       </SidebarProvider>
-      {zenMode ? null : <FloatingOmnibar />}
-      {zenMode ? null : <ConnectionBanner />}
+      {chromeHidden ? null : <FloatingOmnibar />}
+      {chromeHidden ? null : <ConnectionBanner />}
       <CoachMarks />
+      <Suspense fallback={null}>
+        <RemoteServerStartupGate />
+        <RemoteHostKeyPromptDialog />
+      </Suspense>
       <ClipboardSync />
       <MruSwitcher />
       <WindowOverview />
+      <WindowModeIndicator />
       <McpUiCommandHost />
       <ContextProducers />
       <Suspense fallback={null}>
@@ -1471,8 +890,7 @@ function DockflowShell() {
         </Suspense>
       ) : null}
       {/* Suppressed toasts still record into the notification centre. */}
-      {(zenMode && zenSilentNotifications) || notificationsDoNotDisturb ? null : <Toaster />}
-      {zenMode && zenSilentNotifications ? null : (
+      {(zenMode && zenSilentNotifications) || notificationsDoNotDisturb ? null : (
         <Toaster timeout={resolveToastDurationMs(toastDuration)} />
       )}
     </div>
@@ -1517,6 +935,15 @@ function DelayedTooltipProvider({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+  // Endpoint plumbing (remote-server-login slice 2A): a server switch
+  // remounts the provider tree below, so the query cache and tRPC
+  // client are rebuilt against the new server and nothing cached
+  // from the old server can render under the new one.
+  const endpointEpoch = useEndpointEpoch();
+  return <AppProviders key={endpointEpoch} />;
+}
+
+function AppProviders() {
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -1535,7 +962,7 @@ export default function App() {
   );
   const [trpcClient] = useState(() =>
     createTRPCClient<AppRouter>({
-      links: [httpBatchLink({ url: '/api/trpc' })],
+      links: [httpBatchLink({ url: endpointUrl('/api/trpc'), fetch: endpointFetch })],
     }),
   );
 

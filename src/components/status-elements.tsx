@@ -111,7 +111,7 @@ export function GitStatusElement({ region }: StatusElementProps) {
           render={
             <button
               type="button"
-              className={`${statusButtonClass(region)} max-[720px]:[&>span]:hidden`}
+              className={`${statusButtonClass(region)} max-shell:[&>span]:hidden`}
             />
           }
         >
@@ -307,7 +307,7 @@ export function NotificationsStatusElement({ region }: StatusElementProps) {
           {unread > 0 ? (
             <span
               data-notification-unread={unread}
-              className="absolute top-0.5 right-0.5 flex min-w-3.5 items-center justify-center rounded-full bg-primary px-0.5 text-[9px] leading-3.5 font-medium text-primary-foreground"
+              className="absolute top-0.5 right-0.5 flex min-w-3.5 items-center justify-center rounded-full bg-primary px-0.5 text-micro leading-3.5 font-medium text-primary-foreground"
             >
               {unread > 99 ? '99+' : unread}
             </span>
@@ -319,7 +319,7 @@ export function NotificationsStatusElement({ region }: StatusElementProps) {
         align="end"
         className="max-h-[70vh] w-80 overflow-y-auto"
       >
-        <DropdownMenuLabel>Notifications</DropdownMenuLabel>
+        <DropdownMenuLabel data-notification-center-header>Notifications</DropdownMenuLabel>
         {notifications.length === 0 ? (
           <DropdownMenuItem disabled>No notifications</DropdownMenuItem>
         ) : (
@@ -330,7 +330,7 @@ export function NotificationsStatusElement({ region }: StatusElementProps) {
                 {entry.description ? (
                   <span className="text-xs text-muted-foreground">{entry.description}</span>
                 ) : null}
-                <span className="text-[11px] text-muted-foreground">
+                <span className="text-caption text-muted-foreground">
                   {new Date(entry.at).toLocaleTimeString([], {
                     hour: '2-digit',
                     minute: '2-digit',

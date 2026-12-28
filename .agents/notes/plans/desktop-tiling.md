@@ -1,6 +1,6 @@
 # Desktop tiling + floating windows — plan & contract
 
-Status: slices 1–4 built (2026-12-27). Patrik: "make the tiling work like
+Status: slices 1–11 built (2026-12-27). Patrik: "make the tiling work like
 a proper desktop" + clarification: **first-class tiling AND first-class
 floating — both peers, neither a fallback.**
 
@@ -44,7 +44,9 @@ interface WindowRect { x: number; y: number; width: number; height: number }
 Pure geometry engine (`src/lib/window-manager/`): given window count,
 area rect, gap and main ratio, compute rects + a split tree Dockview can
 realise. Layouts: `columns`, `rows`, `grid`, `main-stack` (master +
-stack, ratio adjustable), `monocle` (all windows tabbed/full),
+stack, ratio adjustable), `main-bottom` (master + bottom row),
+`center-main` (centred master, side stacks), `bsp` (balanced
+binary-space partition), `monocle` (all windows tabbed/full),
 `spiral` (dwindle: alternating splits, each new window halves the last).
 Applying a layout rearranges grid windows into the split tree and sets
 sizes from computed rects; floating/edge windows are untouched (peers,
@@ -171,5 +173,63 @@ groups/floating/serialisation compatibility; a WM library for floating
    it, `window.scratchpad-remove` returns it to normal. Entries
    (panel, geometry, shown) persist in windows meta; overview lists
    hidden scratchpad windows with a badge and click-to-show.
-7. Next: multi-monitor/Tauri native window parity when desktop
-   build lands.
+7. **This slice**: named layout presets (`layout-presets.ts`) —
+   save the current arrangement as a named snapshot (auto-named
+   "Layout N", same name overwrites, cap 24, persisted in windows
+   meta), apply it to the active workspace (arrangement + tiling
+   layout restored), rename/delete; overview preset cards with
+   mini-maps + save button, `window.save-layout-preset` /
+   `window.apply-layout-preset-1..9` commands (rebindable).
+8. **This slice**: display zones (`display-zones.ts`) — virtual
+   monitors inside the viewport (single/halves/thirds/quadrants/
+   main+side, persisted in windows meta, overview picker). Floating
+   windows snap to a zone (`window.snap-to-display-1..4`) and move
+   between zones preserving relative position/size
+   (`window.move-to-next/previous-display`, mod+alt+shift+[/]);
+   tiled windows snap-float into the adjacent zone. This is the
+   multi-monitor move semantic ahead of native displays.
+9. **This slice**: focus policy + history (`focus-policy.ts`) —
+   `general.windowFocusMode` click|sloppy|strict (theme-managed,
+   overview picker + Settings, `window.cycle-focus-mode`): sloppy
+   focus-follows-mouse keeps focus over empty desktop, strict clears
+   it; dragging never steals focus; hover-focused floating windows
+   autoraise after `general.windowAutoRaiseDelayMs` (default 250,
+   cancelled on pointer leave). Focus history (cap 50, recorded on
+   activation, forward branch truncates, closed panels skipped/
+   pruned) navigable with `window.focus-back`/`-forward`
+   (mod+alt+, / .).
+10. **This slice**: modal move/resize modes (`window-mode.ts`) —
+    i3-style keyboard modes (`window.move-mode` mod+alt+shift+m,
+    `window.resize-mode` mod+alt+shift+r, rebindable): arrows/hjkl
+    nudge repeatedly (fine 16px, Shift coarse 64px), Tab switches
+    move<->resize, Enter/Escape exits, other keys swallowed while
+    the mode owns the keyboard; move translates floating windows
+    and swaps tiled windows with the directional neighbour (peers,
+    same gesture), resize grows floating rect / tiled split. Mode
+    follows its window if focus drifts, exits if it closes; badge
+    indicator while active, EN/CS/SK. Transient state, not persisted.
+11. **This slice**: floating stacking order (`stacking-order.ts`) —
+    z-order as persisted data (windows meta `stackingOrder`,
+    bottom -> top) instead of an unbounded counter: raise/lower
+    swap with the neighbour (`window.raise`/`lower`
+    mod+alt+PageUp/PageDown), bring-to-front/send-to-back
+    (`window.bring-to-front`/`send-to-back` mod+alt+shift+PageUp/
+    PageDown), context-menu window actions, overview stack
+    position readout EN/CS/SK. Always-on-top windows form a band
+    above every normal window, ordered among themselves; raising a
+    normal window never crosses into that band. Activation brings
+    a window to the front of its band; new windows join on top,
+    stale keys prune on normalisation.
+12. **This slice**: three more tiling layouts in the same engine —
+    `bsp` (balanced binary-space partition: halve the window set,
+    axis starts on the area's longer side and alternates by depth,
+    split tree mirrors rects exactly), `center-main` (main centred
+    at `mainStackRatio`, remaining windows alternate left/right
+    stacks outward; two windows degrade to main-stack), and
+    `main-bottom` (main on top, stack as a bottom row). All flow
+    through `TILING_LAYOUTS`, so cycle command, overview picker,
+    per-workspace memory, presets and window rules pick them up
+    with no new surface; persisted ids validate via
+    `isTilingLayoutId` as before.
+13. Next: multi-monitor/Tauri native window parity when desktop
+    build lands.

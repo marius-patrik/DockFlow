@@ -282,10 +282,10 @@ export function ShaderNodeProperties({
               <div key={socket.name} className="space-y-1">
                 <span className="flex items-center justify-between text-xs text-muted-foreground">
                   {socket.name}
-                  {'panel' in socket && socket.panel ? ` (${socket.panel})` : ''}
+                  {socket.panel ? ` (${socket.panel})` : ''}
                   <span>{socket.type}</span>
                 </span>
-                {'tooltip' in socket && socket.tooltip && (
+                {socket.tooltip && (
                   <span className="block text-xs text-muted-foreground">{socket.tooltip}</span>
                 )}
                 <select

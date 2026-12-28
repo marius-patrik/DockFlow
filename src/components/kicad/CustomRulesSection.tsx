@@ -14,6 +14,7 @@ import {
   serializeCustomRules,
 } from '@/lib/kicad/custom-rules';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
+import { withContentKeys } from '@/lib/with-content-keys';
 
 const TYPES: RuleItemType[] = [
   'track',
@@ -38,10 +39,10 @@ function highlight(text: string) {
     const className = match[1]
       ? 'text-muted-foreground italic'
       : match[2]
-        ? 'text-emerald-600 dark:text-emerald-400'
+        ? 'text-success'
         : match[3]
-          ? 'font-semibold text-sky-600 dark:text-sky-400'
-          : 'text-amber-600 dark:text-amber-400';
+          ? 'font-semibold text-info'
+          : 'text-warning';
     parts.push({ text: match[0], className });
     last = index + match[0].length;
   }
@@ -146,12 +147,13 @@ export function CustomRulesSection({
           aria-hidden
           className="mt-1 max-h-36 overflow-auto rounded-md border bg-muted/40 p-2 font-mono text-xs whitespace-pre-wrap"
         >
-          {highlight(text).map((part, index) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: token stream order is identity
-            <span key={index} className={part.className}>
-              {part.text}
-            </span>
-          ))}
+          {withContentKeys(highlight(text), (part) => `${part.className}:${part.text}`).map(
+            ({ key, item: part }) => (
+              <span key={key} className={part.className}>
+                {part.text}
+              </span>
+            ),
+          )}
         </pre>
       )}
       {parsed.errors.map((error) => (

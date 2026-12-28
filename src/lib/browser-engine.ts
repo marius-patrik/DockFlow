@@ -5,10 +5,7 @@
  * migration barrel re-exporting the same public API.
  */
 
-export {
-  type BrowserEngineConfig,
-  DEFAULT_BROWSER_CONFIG,
-} from './browser-engine/browser-engine-config';
+export { DEFAULT_BROWSER_CONFIG } from './browser-engine/browser-engine-config';
 export { BrowserEngineError } from './browser-engine/browser-engine-error';
 export { browserPanelId } from './browser-engine/browser-panel-id';
 export type { BrowserTabState } from './browser-engine/browser-tab-state';
@@ -19,7 +16,5 @@ export { frameUrlFor } from './browser-engine/frame-url-for';
 export { loadLocalBrowserSession } from './browser-engine/load-local-browser-session';
 export { newBrowserTabId } from './browser-engine/new-browser-tab-id';
 export { openBrowserTab } from './browser-engine/open-browser-tab';
-export type { OpenBrowserTabOptions } from './browser-engine/open-browser-tab-options';
 export { recordLocalBrowserTab } from './browser-engine/record-local-browser-tab';
 export { saveLocalBrowserSession } from './browser-engine/save-local-browser-session';
-export { sendBrowserConfig } from './browser-engine/send-browser-config';

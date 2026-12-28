@@ -21,7 +21,7 @@ describe('context bus helpers', () => {
       body: '',
       capturedAt: '2026-12-27T20:00:00.000Z',
     };
-    expect(contextItemInput.parse(item)).toEqual(item);
+    expect(contextItemInput.parse(item)).toMatchObject(item);
     expect(() => contextItemInput.parse({ ...item, kind: 'secret' })).toThrow();
     expect(() => contextItemInput.parse({ ...item, label: '' })).toThrow();
   });

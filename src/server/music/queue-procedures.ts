@@ -36,6 +36,8 @@ export const musicQueueProcedures = {
               artworkUrl: z.string().max(2000).nullable(),
               url: z.string().max(4000).nullable(),
               durationMs: z.number().int().nullable(),
+              // Slice 43: context vs explicitly queued (context-aware next).
+              origin: z.enum(['context', 'queued', 'autoplay']).optional(),
             }),
           )
           .max(1000),

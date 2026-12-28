@@ -1,3 +1,6 @@
+import { cn } from 'cn';
+import { iconSizeTokenClass } from '@/lib/icon-size-token';
+
 export function CustomSvgIcon({
   svg,
   size,
@@ -12,8 +15,13 @@ export function CustomSvgIcon({
   return (
     <span
       aria-hidden="true"
-      className={className}
-      style={{ display: 'inline-flex', width: size, height: size, color, flexShrink: 0 }}
+      data-icon=""
+      className={cn(
+        'inline-flex shrink-0 [&_svg]:size-full!',
+        !/(?:^|[\s:])(?:size-|[hw]-)/.test(className ?? '') && iconSizeTokenClass(size),
+        className,
+      )}
+      style={{ color }}
       // biome-ignore lint/security/noDangerouslySetInnerHtml: sanitized on upload/parse (sanitizeSvg)
       dangerouslySetInnerHTML={{ __html: svg }}
     />

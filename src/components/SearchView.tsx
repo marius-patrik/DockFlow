@@ -43,13 +43,13 @@ function Toggle({
   onClick: () => void;
 }) {
   return (
-    <Tip label={title}>
+    <Tip content={title}>
       <button
         type="button"
         aria-pressed={active}
         onClick={onClick}
         className={cn(
-          'rounded px-1 font-mono text-[11px] leading-5 text-muted-foreground hover:bg-accent',
+          'rounded px-1 font-mono text-caption leading-5 text-muted-foreground hover:bg-accent',
           active && 'bg-accent text-accent-foreground outline outline-1 outline-ring',
         )}
       >
@@ -103,8 +103,20 @@ export function SearchView() {
     const timer = setTimeout(() => setQuery(input.trim()), 300);
     return () => clearTimeout(timer);
   }, [input]);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reset dismissals per query
+  // Replace-in-files command (search.show-replace): open the replace
+  // row and focus it.
   useEffect(() => {
+    const onShowReplace = () => {
+      setShowReplace(true);
+      requestAnimationFrame(() => {
+        document.querySelector<HTMLInputElement>('[data-search-replace-input]')?.focus();
+      });
+    };
+    window.addEventListener('dockflow:search-replace', onShowReplace);
+    return () => window.removeEventListener('dockflow:search-replace', onShowReplace);
+  }, []);
+  useEffect(() => {
+    void [query]; // trigger only: reset dismissals per query
     setDismissed(new Set());
     setCollapsed(new Set());
   }, [query]);
@@ -237,7 +249,7 @@ export function SearchView() {
               if (event.key === 'Enter') remember(input.trim());
             }}
             placeholder={t('searchInWorkspace', { defaultValue: 'Search in workspace…' })}
-            className="h-8 pr-20 pl-7 text-[13px]"
+            className="h-8 pr-20 pl-7 text-sm"
             list="dockflow-search-history"
           />
           <datalist id="dockflow-search-history">
@@ -266,7 +278,7 @@ export function SearchView() {
             />
           </div>
         </div>
-        <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+        <div className="flex items-center gap-1 text-caption text-muted-foreground">
           <button
             type="button"
             className="rounded px-1 py-0.5 hover:bg-accent"
@@ -343,10 +355,11 @@ export function SearchView() {
         {showReplace ? (
           <div className="flex min-w-0 items-center gap-1">
             <Input
+              data-search-replace-input
               value={replacement}
               onChange={(event) => setReplacement(event.target.value)}
               placeholder={t('searchView.replacePlaceholder', { defaultValue: 'Replace…' })}
-              className="h-8 min-w-0 flex-1 text-[13px]"
+              className="h-8 min-w-0 flex-1 text-sm"
             />
             <button
               type="button"
@@ -384,7 +397,7 @@ export function SearchView() {
               })}
               className="h-7 text-xs"
             />
-            <label className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+            <label className="flex items-center gap-1.5 text-caption text-muted-foreground">
               <input
                 type="checkbox"
                 checked={useIgnoreFiles}
@@ -392,7 +405,7 @@ export function SearchView() {
               />
               {t('searchView.useIgnore', { defaultValue: 'Use .gitignore / exclude settings' })}
             </label>
-            <label className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+            <label className="flex items-center gap-1.5 text-caption text-muted-foreground">
               <input
                 type="checkbox"
                 checked={openEditorsOnly}
@@ -400,7 +413,7 @@ export function SearchView() {
               />
               {t('searchOpenEditorsOnly', { defaultValue: 'Search in open editors only' })}
             </label>
-            <label className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+            <label className="flex items-center gap-1.5 text-caption text-muted-foreground">
               <input
                 type="checkbox"
                 checked={followSymlinks}

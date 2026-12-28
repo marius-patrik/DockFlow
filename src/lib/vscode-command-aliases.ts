@@ -3,11 +3,13 @@ import { type CommandAlias, registerCommandAlias } from '@/lib/keybindings';
 /**
  * VS Code command catalogue (parity §30): VS Code id/title/category as
  * alias data over existing Dockflow commands. Only commands with a real
- * Dockflow handler are listed — debug/tasks/extensions/editor-action
- * commands stay out until their handlers exist, never faked.
+ * Dockflow handler are listed — the debug commands stay out until a
+ * debug-adapter surface exists, never faked. Editor actions need no
+ * alias: the shell registers them canonically under their Monaco /
+ * VS Code ids (`EDITOR_ACTION_COMMANDS` in lib/editor-actions.ts).
  *
  * Aliases carry no default binding: the VS Code keymap ships as profile
- * data (`keybindings.overrides` in profiles/vscode/keybindings.json), so
+ * data (`keybindings.overrides` in .data/resourcepacks/vscode/profiles/vscode-keybindings.json), so
  * other profiles keep Dockflow bindings and any profile can ship its
  * own keymap the same way.
  */
@@ -162,6 +164,255 @@ export const VSCODE_COMMAND_ALIASES: readonly CommandAlias[] = [
     label: 'Open New Search Editor',
     category: 'Search',
     targetId: 'search.open-editor',
+  },
+  {
+    id: 'workbench.action.toggleFullScreen',
+    label: 'Toggle Full Screen',
+    category: 'View',
+    targetId: 'view.toggle-fullscreen',
+  },
+  {
+    id: 'workbench.view.search',
+    label: 'Show Search',
+    category: 'View',
+    targetId: 'view.show-search',
+  },
+  {
+    id: 'workbench.action.files.openFile',
+    label: 'Open File...',
+    category: 'File',
+    targetId: 'palette.open',
+  },
+  {
+    id: 'workbench.action.files.saveAll',
+    label: 'Save All',
+    category: 'File',
+    targetId: 'file.save-all',
+  },
+  {
+    id: 'workbench.action.openSettingsJson',
+    label: 'Open User Settings (JSON)',
+    category: 'Preferences',
+    targetId: 'general.settings-json',
+  },
+  {
+    id: 'workbench.action.openKeybindingsJson',
+    label: 'Open Keyboard Shortcuts (JSON)',
+    category: 'Preferences',
+    targetId: 'general.keybindings-json',
+  },
+  {
+    id: 'workbench.action.selectIconTheme',
+    label: 'File Icon Theme',
+    category: 'Preferences',
+    targetId: 'general.select-icon-theme',
+  },
+  {
+    id: 'workbench.action.manageProfiles',
+    label: 'Profiles',
+    category: 'Preferences',
+    targetId: 'general.manage-profiles',
+  },
+  {
+    id: 'workbench.profiles.switchProfile',
+    label: 'Switch Profile...',
+    category: 'Preferences',
+    targetId: 'general.manage-profiles',
+  },
+  {
+    id: 'workbench.action.toggleActivityBarVisibility',
+    label: 'Toggle Activity Bar Visibility',
+    category: 'View',
+    targetId: 'view.toggle-activity-bar',
+  },
+  {
+    id: 'workbench.action.gotoLine',
+    label: 'Go to Line/Column...',
+    category: 'Go',
+    targetId: 'editor.action.gotoLine',
+  },
+  {
+    id: 'workbench.action.gotoSymbol',
+    label: 'Go to Symbol in Editor...',
+    category: 'Go',
+    targetId: 'editor.action.quickOutline',
+  },
+  {
+    id: 'workbench.action.findInFiles',
+    label: 'Find in Files',
+    category: 'Search',
+    targetId: 'search.show',
+  },
+  {
+    id: 'workbench.action.replaceInFiles',
+    label: 'Replace in Files',
+    category: 'Search',
+    targetId: 'search.show-replace',
+  },
+  {
+    id: 'workbench.action.terminal.new',
+    label: 'Create New Terminal',
+    category: 'Terminal',
+    targetId: 'terminal.new',
+  },
+  {
+    id: 'workbench.action.createTerminalEditor',
+    label: 'Create New Terminal (Editor Area)',
+    category: 'Terminal',
+    targetId: 'terminal.new',
+  },
+  {
+    id: 'workbench.action.focusFirstEditorGroup',
+    label: 'Focus First Editor Group',
+    category: 'View',
+    targetId: 'view.focus-first-group',
+  },
+  {
+    id: 'workbench.action.focusSecondEditorGroup',
+    label: 'Focus Second Editor Group',
+    category: 'View',
+    targetId: 'view.focus-group-2',
+  },
+  {
+    id: 'workbench.action.focusThirdEditorGroup',
+    label: 'Focus Third Editor Group',
+    category: 'View',
+    targetId: 'view.focus-group-3',
+  },
+  {
+    id: 'workbench.action.focusFourthEditorGroup',
+    label: 'Focus Fourth Editor Group',
+    category: 'View',
+    targetId: 'view.focus-group-4',
+  },
+  {
+    id: 'workbench.action.focusFifthEditorGroup',
+    label: 'Focus Fifth Editor Group',
+    category: 'View',
+    targetId: 'view.focus-group-5',
+  },
+  {
+    id: 'workbench.action.focusSixthEditorGroup',
+    label: 'Focus Sixth Editor Group',
+    category: 'View',
+    targetId: 'view.focus-group-6',
+  },
+  {
+    id: 'workbench.action.focusSeventhEditorGroup',
+    label: 'Focus Seventh Editor Group',
+    category: 'View',
+    targetId: 'view.focus-group-7',
+  },
+  {
+    id: 'workbench.action.focusEighthEditorGroup',
+    label: 'Focus Eighth Editor Group',
+    category: 'View',
+    targetId: 'view.focus-group-8',
+  },
+  {
+    id: 'workbench.action.focusLastEditorGroup',
+    label: 'Focus Last Editor Group',
+    category: 'View',
+    targetId: 'view.focus-last-group',
+  },
+  {
+    id: 'workbench.action.nextEditor',
+    label: 'Open Next Editor',
+    category: 'View',
+    targetId: 'window.next-editor-in-tab-order',
+  },
+  {
+    id: 'workbench.action.previousEditor',
+    label: 'Open Previous Editor',
+    category: 'View',
+    targetId: 'window.previous-editor-in-tab-order',
+  },
+  {
+    id: 'workbench.action.navigateBack',
+    label: 'Go Back',
+    category: 'Go',
+    targetId: 'window.navigate-back',
+  },
+  {
+    id: 'workbench.action.navigateForward',
+    label: 'Go Forward',
+    category: 'Go',
+    targetId: 'window.navigate-forward',
+  },
+  {
+    id: 'workbench.action.openRecent',
+    label: 'Open Recent...',
+    category: 'File',
+    targetId: 'palette.open',
+  },
+  {
+    id: 'workbench.action.newWindow',
+    label: 'New Window',
+    category: 'File',
+    targetId: 'window.new',
+  },
+  {
+    id: 'workbench.action.closeWindow',
+    label: 'Close Window',
+    category: 'File',
+    targetId: 'window.close',
+  },
+  {
+    id: 'workbench.action.movePanelToSecondarySideBar',
+    label: 'Move Panel to Secondary Side Bar',
+    category: 'View',
+    targetId: 'view.move-panel-to-secondary-sidebar',
+  },
+  { id: 'git.branch', label: 'Create Branch...', category: 'Git', targetId: 'git.branch-command' },
+  {
+    id: 'git.checkout',
+    label: 'Checkout to...',
+    category: 'Git',
+    targetId: 'git.checkout-command',
+  },
+  { id: 'git.stash', label: 'Stash', category: 'Git', targetId: 'git.stash-command' },
+  { id: 'git.merge', label: 'Merge Branch...', category: 'Git', targetId: 'git.merge-command' },
+  {
+    id: 'workbench.view.extensions',
+    label: 'Show Extensions',
+    category: 'View',
+    targetId: 'general.extensions',
+  },
+  {
+    id: 'workbench.action.files.openFolder',
+    label: 'Open Folder...',
+    category: 'File',
+    targetId: 'file.open-folder',
+  },
+  {
+    id: 'workbench.action.tasks.runTask',
+    label: 'Run Task',
+    category: 'Tasks',
+    targetId: 'tasks.run',
+  },
+  {
+    id: 'workbench.action.configureSnippets',
+    label: 'Configure Snippets',
+    category: 'Preferences',
+    targetId: 'editor.configure-snippets',
+  },
+  {
+    id: 'workbench.action.sync.configure',
+    label: 'Settings Sync: Configure...',
+    category: 'Preferences',
+    targetId: 'general.sync-configure',
+  },
+  {
+    id: 'workbench.action.checkForUpdates',
+    label: 'Check for Updates...',
+    category: 'Help',
+    targetId: 'general.check-for-updates',
+  },
+  {
+    id: 'workbench.action.showAllSymbols',
+    label: 'Go to Symbol in Workspace...',
+    category: 'Go',
+    targetId: 'editor.show-all-symbols',
   },
 ];
 

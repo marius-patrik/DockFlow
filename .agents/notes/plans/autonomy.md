@@ -41,14 +41,14 @@ main stays green — that is what makes max parallel survivable.)
 | Merge-conflict forecast (clean/low/medium/high + landing order) | `scripts/merge-forecast.ts` |
 | Smoke for all of the above | `scripts/autonomy-smoke.ts` (verify glob) |
 | Rules in agent instructions | `.agents/AGENTS.md` § Autonomy & gates |
-| Worktree-by-default dispatch + serial merge queue + main-commit guard/hook | `scripts/dispatch.ts`, `scripts/merge-queue.ts`, `scripts/worktree-guard.ts`, `.githooks/pre-commit` |
+| Worktree-by-default dispatch (branch off `dev`) + serial merge queue into `dev` + dev/main-commit guard/hook; `main` = release/promotion via PR dev -> main; GitHub `dev` protected (PR-merge only, no direct/force push, no deletion, admins included) | `scripts/dispatch.ts`, `scripts/merge-queue.ts`, `scripts/worktree-guard.ts`, `.githooks/pre-commit` |
 | AGENTS.md split (rules+gotchas stay; reference/history just-in-time) | `docs/agents/architecture.md`, `docs/CHANGELOG-AGENTS.md` |
 | Strict-plus TS per-flag error ratchet | `scripts/strict-plus.ts`, `strict-plus-baseline.json` |
 | Coverage floor ratchet (bun test --coverage, lcov weighted) | `scripts/coverage-ratchet.ts`, `coverage-baseline.json`, in verify |
 | Golden eval runner (validate/aggregate/regression/append) | `scripts/golden-eval.ts`, `docs/eval/runs.md` |
 | Visual regression, reviewed baselines only | `scripts/visual-regression.ts`, `tests/visual/` |
 | Import boundaries (client/server/db/lib zones, in verify) | `scripts/import-boundaries.ts`, `import-boundaries-baseline.json` |
-| Nested per-area AGENTS.md (minimal, root-pointer, line-capped by unit test) | `src/{server,components,lib,panels}/AGENTS.md`, `scripts/`, `tests/`, `profiles/` |
+| Nested per-area AGENTS.md (minimal, root-pointer, line-capped by unit test) | `src/{server,components,lib,panels}/AGENTS.md`, `scripts/`, `tests/`, `.data/resourcepacks/` |
 | Secret scan (tracked in verify; `--history` pre-push sweep, redacted findings) | `scripts/secret-scan.ts`, `secret-scan-baseline.json` |
 | Hotspot rank (churn × complexity × coverage gap for debt slots) | `scripts/hotspot-rank.ts` |
 | Flaky-test quarantine (skips only via owner+reason+expiry registry, in verify) | `scripts/flaky-quarantine.ts`, `flaky-quarantine.json` |
@@ -249,6 +249,18 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    chunk 103 diagnostics addressed (CSS side-effect artefacts
    excluded). Baseline stays 347 until a quiet-tree full
    measurement shrinks it — never raised.
+   Slice 9 2026-12-27 (stacked on slice 8): chunk measurement with
+   `tsc --singleThreaded --checkers 1` (full-tree and panels/tests
+   chunks OOM-killed under parallel load). Scripts chunk 12 -> 0
+   diagnostics: shell-layout v8 migration check, illustrator
+   shapeSvgElement null, image runImageScript/runPlugin imported
+   from image-scripting (their owning module), kicad zone-report
+   optional chaining, music smart-playlist fixture completed to
+   LibraryTrackLike, webhook received snapshot through its declared
+   type (closure assignment invisible to control-flow analysis),
+   catalogue explicitness fixtures. tests/acceptance chunk 0.
+   Baseline stays 347 until a quiet-tree full measurement shrinks
+   it — never raised.
    Remaining baselines 2026-12-27: exactOptionalPropertyTypes 347,
    noUncheckedIndexedAccess 13,286.
 4. **Type-aware lint + import boundaries** — boundaries DONE
@@ -418,3 +430,21 @@ never edit gates/eval/frozen tests/CI to pass own change; never
 weaken tests; never hand-edit lockfile/generated; no new dependency
 without Patrik's discussion; stop and ask on spec/code conflict or
 budget exhaustion.
+| Worktree-by-default dispatch + serial merge queue + main-commit guard/hook | `scripts/dispatch.ts`, `scripts/merge-queue.ts`, `scripts/worktree-guard.ts`, `.githooks/pre-commit` |
+| Merge-artefact gate (conflict markers, fused whats-new, duplicate/invalid JSON; in verify, no baseline) | `scripts/merge-artefacts.ts` |
+17. **Merge-artefact gate** — DONE 2026-12-27:
+    `scripts/merge-artefacts.ts`, no dependency, in verify. Parallel
+    slices keep producing merges that succeed but leave fused content:
+    conflict markers committed in a panel, two whats-new entries fused
+    into one object (second date/title silently overwrites the first),
+    profile JSON fused into invalid JSON or duplicate keys (later
+    value wins, loss invisible). The gate scans tracked text files for
+    all three; `--staged` for pre-commit/merge-queue use, named paths
+    and `--json` supported. Deliberately no baseline/allowlist — a
+    merge artefact is never intentional; split/union it properly.
+    First run caught a live artefact on main: `profiles/macos/color.json`
+    was invalid JSON (missing comma from a fused merge), repaired in
+    the same change. (Items 12-16 — hotspot-rank, flaky-quarantine,
+    evidence-bundle, autonomy-metrics, failure-recovery,
+    merge-forecast — are built on unmerged branches; numbering
+    reconciles at merge, this slice takes 17 to stay clear of them.)

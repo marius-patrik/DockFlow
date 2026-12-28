@@ -15,19 +15,26 @@ import { musicCatalogueDepthProcedures } from './music-catalogue-depth';
 import { musicCreationProcedures } from './music-creation';
 import { musicDeviceProcedures } from './music-devices';
 import { musicDiscoveryProcedures } from './music-discovery';
+import { musicDynamicMixProcedures } from './music-dynamic-mixes';
 import { musicEnrichmentProcedures } from './music-enrichment';
 import { musicFormatProcedures } from './music-formats';
 import { musicLibraryHealthProcedures } from './music-library-health';
+import { musicLibrarySourceProcedures } from './music-library-sources';
+import { musicLyricsDepthProcedures } from './music-lyrics-depth';
 import { musicOfflineProcedures } from './music-offline';
 import { musicPerformanceProcedures } from './music-performance';
 import { musicPlaybackProcedures } from './music-playback';
 import { musicPlaylistDepthProcedures } from './music-playlist-depth';
 import { musicPlaylistIoProcedures } from './music-playlist-io';
 import { musicPodcastProcedures } from './music-podcast';
+import { musicPodcastDepthProcedures } from './music-podcast-depth';
 import { musicPrivacyProcedures } from './music-privacy';
+import { musicQueueDepthProcedures } from './music-queue-depth';
 import { musicRadioProcedures } from './music-radio';
+import { musicRadioDepthProcedures } from './music-radio-depth';
 import { musicRemoteSourceProcedures } from './music-remote-sources';
 import { musicResidencyProcedures } from './music-residency';
+import { musicResidencyDepthProcedures } from './music-residency-depth';
 import { musicSettingsDepthProcedures } from './music-settings-depth';
 import { musicSocialProcedures } from './music-social';
 import { t } from './procedure';
@@ -51,15 +58,19 @@ export const musicRouter = t.router({
   ...musicAccessibilityProcedures,
   ...musicAutomationProcedures,
   ...musicRadioProcedures,
+  ...musicRadioDepthProcedures,
   ...musicRemoteSourceProcedures,
   ...musicResidencyProcedures,
+  ...musicResidencyDepthProcedures,
   ...musicPodcastProcedures,
+  ...musicPodcastDepthProcedures,
   ...musicAnalysisProcedures,
   ...musicAutomixProcedures,
   ...musicCreationProcedures,
   ...musicPlaylistIoProcedures,
   ...musicPlaylistDepthProcedures,
   ...musicDiscoveryProcedures,
+  ...musicDynamicMixProcedures,
   ...musicEnrichmentProcedures,
   ...musicSocialProcedures,
   ...musicDeviceProcedures,
@@ -69,6 +80,8 @@ export const musicRouter = t.router({
   ...musicSettingsDepthProcedures,
   ...musicFormatProcedures,
   ...musicLibraryHealthProcedures,
+  ...musicLibrarySourceProcedures,
+  ...musicLyricsDepthProcedures,
   ...musicPlaybackProcedures,
   ...musicCatalogueProcedures,
   ...musicCatalogueDepthProcedures,
@@ -77,6 +90,7 @@ export const musicRouter = t.router({
   ...musicMetadataDepthProcedures,
   ...musicPlaylistProcedures,
   ...musicQueueProcedures,
+  ...musicQueueDepthProcedures,
   ...musicHistoryProcedures,
   ...musicStatisticsProcedures,
   ...musicAcquisitionProcedures,

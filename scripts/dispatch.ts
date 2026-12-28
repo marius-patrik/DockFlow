@@ -10,12 +10,63 @@
  */
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { classifyBranches, wipDecision } from './branch-hygiene-classify';
 
 const root = path.resolve(import.meta.dir, '..');
 const task = process.argv[2];
 if (!task || task.startsWith('-')) {
   console.error('usage: bun scripts/dispatch.ts <task-slug>');
   process.exit(2);
+}
+
+// WIP limit (Patrik 2026-12-28: prevent recurrence, not periodic
+// cleanup): refuse new work while unlanded tips + dirty worktrees
+// are at the limit. Integration tasks always dispatch. Escape:
+// DOCKFLOW_ALLOW_OVER_WIP=1 (record why in PLAN).
+if (!process.env.DOCKFLOW_ALLOW_OVER_WIP) {
+  const git = (gitArgs: string[]) =>
+    Bun.spawnSync(['git', ...gitArgs], { cwd: root, stdout: 'pipe', stderr: 'pipe' })
+      .stdout.toString()
+      .split('\n')
+      .map((s) => s.trim())
+      .filter(Boolean);
+  const merged = new Set(git(['branch', '--merged', 'origin/dev', '--format=%(refname:short)']));
+  const branches = git([
+    'for-each-ref',
+    'refs/heads',
+    '--format=%(refname:short)%09%(objectname)%09%(committerdate:unix)',
+  ]).map((line) => {
+    const [name, sha, unix] = line.split('\t');
+    return {
+      name: name ?? '',
+      sha: sha ?? '',
+      committerUnix: Number(unix) || 0,
+      merged: merged.has(name ?? ''),
+      containedBy: git(['branch', '--contains', sha ?? '', '--format=%(refname:short)']).filter(
+        (s) => s !== name,
+      ),
+    };
+  });
+  const { tips } = classifyBranches({
+    branches,
+    openPrHeads: new Set(),
+    openPrBases: new Set(),
+    dirty: new Set(),
+    current: '',
+    nowUnix: Math.floor(Date.now() / 1000),
+    minAgeMinutes: 0,
+  });
+  const decision = wipDecision({
+    tips: tips.length,
+    dirty: 0,
+    limit: Number(process.env.DOCKFLOW_WIP_LIMIT ?? 24) || 24,
+    slug: task,
+  });
+  if (!decision.allowed) {
+    console.error(`dispatch: ${decision.reason} (tips: ${tips.join(', ')})`);
+    console.error('dispatch: run bun run branches:hygiene --apply, land ready PRs, retry');
+    process.exit(1);
+  }
 }
 
 // Slot claim always creates the worktree (agent-slot claim defaults
@@ -88,4 +139,6 @@ console.log(`  integrate: bun scripts/merge-queue.ts ${slot.branch}`);
 console.log(
   '  rules:    commit atomically in the worktree; heavy commands via scripts/heavy-gate.ts;',
 );
-console.log('            never commit on main (scripts/worktree-guard.ts enforces).');
+console.log(
+  '            branch off dev, merge into dev; never commit on dev/main (guard enforces).',
+);

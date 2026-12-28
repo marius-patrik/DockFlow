@@ -99,8 +99,8 @@ export function LocationSwitcher() {
         ? PANEL_ICONS[activePanelId as keyof typeof PANEL_ICONS]
         : LayoutGrid;
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `open` refreshes localStorage diagrams on each open
   const diagrams = useMemo(() => {
+    void [open]; // trigger only: `open` refreshes localStorage diagrams on each open
     const merged = new Map<string, LocalDiagram>();
     for (const d of localDiagrams()) merged.set(d.name, d);
     for (const d of serverDiagrams.data ?? []) {

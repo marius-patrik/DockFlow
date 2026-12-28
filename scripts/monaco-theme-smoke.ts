@@ -5,6 +5,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { buildMonacoTheme } from '../src/lib/build-monaco-theme';
+import { parseYaml } from '../src/lib/parse-yaml';
 import { THEME_VARIABLES } from '../src/lib/theme-registry';
 
 let vars: Record<string, string> = {};
@@ -102,7 +103,9 @@ check(
 
 // Every built-in profile (except Dockflow, which derives) pins editor vars.
 for (const profile of ['vscode', 'claude', 'chatgpt', 'macos', 'windows']) {
-  const color = JSON.parse(readFileSync(`profiles/${profile}/color.json`, 'utf8'));
+  const color = parseYaml<{
+    settings: { 'appearance.themeVars': { dark: Record<string, string> } };
+  }>(readFileSync(`.data/resourcepacks/${profile}/profiles/color.yaml`, 'utf8'));
   const darkVars = color.settings['appearance.themeVars'].dark;
   check(
     `${profile} profile editor+syntax+mono vars`,

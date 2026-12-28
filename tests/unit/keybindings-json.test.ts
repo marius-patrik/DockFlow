@@ -23,6 +23,17 @@ describe('normalizeVscodeKey', () => {
     expect(normalizeVscodeKey('ctrl+shift')).toBeNull();
     expect(normalizeVscodeKey('ctrl+a+b')).toBeNull();
     expect(normalizeVscodeKey('a b c')).toBeNull();
+    expect(normalizeVscodeKey('ctrl+++')).toBeNull();
+    expect(normalizeVscodeKey('ctrl++p')).toBeNull();
+    expect(normalizeVscodeKey('+p')).toBeNull();
+  });
+  test('the + key parses in every stroke position and round-trips', () => {
+    expect(normalizeVscodeKey('ctrl++')).toBe('mod++');
+    expect(normalizeVscodeKey('ctrl+numpad_add')).toBe('mod++');
+    expect(normalizeVscodeKey('+')).toBe('+');
+    expect(normalizeVscodeKey('ctrl+k ctrl++')).toBe('mod+k mod++');
+    expect(denormalizeVscodeKey('mod++', false)).toBe('ctrl++');
+    expect(normalizeVscodeKey(denormalizeVscodeKey('mod+shift++', true))).toBe('mod+shift++');
   });
   test('denormalize is platform aware and round-trips', () => {
     expect(denormalizeVscodeKey('mod+shift+p', true)).toBe('cmd+shift+p');
@@ -44,6 +55,17 @@ describe('stripJsonc', () => {
     expect(parsed).toHaveLength(2);
     expect(parsed[0].when).toBe("a == '//x'");
   });
+  test('trailing comma before a comment and closing bracket; BOM dropped', () => {
+    const source =
+      '\uFEFF[\n  { "key": "ctrl+p", "command": "palette.open", /* keep */ },\n' +
+      '  { "key": "ctrl+b", "command": "sidebar.toggle" }, // last\n]';
+    const parsed = JSON.parse(stripJsonc(source));
+    expect(parsed).toHaveLength(2);
+    expect(parsed[1].command).toBe('sidebar.toggle');
+    // A comma before a comment and another entry is not trailing.
+    const kept = JSON.parse(stripJsonc('[1, /* x */ 2]'));
+    expect(kept).toEqual([1, 2]);
+  });
 });
 
 describe('parseKeybindingsJson', () => {
@@ -58,9 +80,27 @@ describe('parseKeybindingsJson', () => {
     );
     expect(result.errors).toEqual([]);
     expect(result.entries).toEqual([
-      { binding: 'mod+shift+p', commandId: 'palette.open', remove: false, whenClause: '' },
-      { binding: 'mod+b', commandId: 'sidebar.toggle', remove: true, whenClause: '' },
-      { binding: 'mod+enter', commandId: 'chat.send', remove: false, whenClause: 'inputFocus' },
+      {
+        binding: 'mod+shift+p',
+        commandId: 'palette.open',
+        remove: false,
+        whenClause: '',
+        hasWhenClause: false,
+      },
+      {
+        binding: 'mod+b',
+        commandId: 'sidebar.toggle',
+        remove: true,
+        whenClause: '',
+        hasWhenClause: false,
+      },
+      {
+        binding: 'mod+enter',
+        commandId: 'chat.send',
+        remove: false,
+        whenClause: 'inputFocus',
+        hasWhenClause: true,
+      },
     ]);
   });
   test('errors carry entry paths', () => {
@@ -95,6 +135,18 @@ describe('parseKeybindingsJson', () => {
     expect(result.warnings.join(' ')).toContain('duplicate');
     expect(result.warnings.join(' ')).toContain('unknown field');
   });
+  test('removal followed by rebind of the same command does not warn', () => {
+    const result = parseKeybindingsJson(
+      `[
+        { "key": "ctrl+b", "command": "-sidebar.toggle" },
+        { "key": "ctrl+alt+b", "command": "sidebar.toggle" }
+      ]`,
+      known,
+    );
+    expect(result.errors).toEqual([]);
+    expect(result.warnings).toEqual([]);
+    expect(result.entries).toHaveLength(2);
+  });
   test('non-array and invalid JSON are errors', () => {
     expect(parseKeybindingsJson('{}', known).errors).toHaveLength(1);
     expect(parseKeybindingsJson('[{', known).errors[0]).toContain('Invalid JSON');
@@ -122,7 +174,9 @@ describe('apply + serialize round-trip', () => {
       'sidebar.toggle': '',
       'chat.send': 'mod+enter',
     });
-    expect(layer.whenClauses).toEqual({ 'chat.send': 'inputFocus' });
+    // No `when` on a bind entry is unconditional: the explicit ''
+    // stops a stack/default clause resurrecting for palette.open.
+    expect(layer.whenClauses).toEqual({ 'palette.open': '', 'chat.send': 'inputFocus' });
     expect(layer.notes).toHaveLength(1);
   });
   test('export -> parse -> apply reproduces the layer', () => {
@@ -139,8 +193,62 @@ describe('apply + serialize round-trip', () => {
     const { entries, errors } = parseKeybindingsJson(text, known);
     expect(errors).toEqual([]);
     const applied = applyKeybindingsEntries(entries, base);
-    // The when-only override exports its effective binding explicitly.
+    // The when-only override exports its effective binding explicitly,
+    // and palette.open's unconditional entry records an explicit ''.
     expect(applied.overrides).toEqual({ ...layer.overrides, 'chat.send': 'mod+enter' });
+    expect(applied.whenClauses).toEqual({ ...layer.whenClauses, 'palette.open': '' });
+  });
+  test('cleared clause and unbound clause override round-trip exactly', () => {
+    const cleared = {
+      overrides: { 'palette.open': 'mod+shift+p' },
+      whenClauses: { 'palette.open': '' },
+    };
+    const clearedText = serializeKeybindingsJson(
+      cleared,
+      { ...base, effectiveWhenClauses: { 'palette.open': '' } },
+      false,
+    );
+    expect(clearedText).not.toContain('"when"');
+    const clearedApplied = applyKeybindingsEntries(
+      parseKeybindingsJson(clearedText, known).entries,
+      base,
+    );
+    expect(clearedApplied.overrides).toEqual(cleared.overrides);
+    expect(clearedApplied.whenClauses).toEqual(cleared.whenClauses);
+
+    const unbound = {
+      overrides: { 'sidebar.toggle': '' },
+      whenClauses: { 'sidebar.toggle': 'editorTextFocus' },
+    };
+    const unboundText = serializeKeybindingsJson(
+      unbound,
+      { ...base, effectiveWhenClauses: { 'sidebar.toggle': 'editorTextFocus' } },
+      true,
+    );
+    expect(unboundText).toContain('"-sidebar.toggle"');
+    expect(unboundText).toContain('"when": "editorTextFocus"');
+    const unboundApplied = applyKeybindingsEntries(
+      parseKeybindingsJson(unboundText, known).entries,
+      base,
+    );
+    expect(unboundApplied.overrides).toEqual(unbound.overrides);
+    expect(unboundApplied.whenClauses).toEqual(unbound.whenClauses);
+  });
+  test('chord with a + key round-trips through export, parse and apply', () => {
+    const layer = {
+      overrides: { 'palette.open': 'mod+k mod++' },
+      whenClauses: { 'palette.open': '' },
+    };
+    const text = serializeKeybindingsJson(
+      layer,
+      { ...base, effectiveWhenClauses: { 'palette.open': '' } },
+      false,
+    );
+    expect(text).toContain('"key": "ctrl+k ctrl++"');
+    const { entries, errors } = parseKeybindingsJson(text, known);
+    expect(errors).toEqual([]);
+    const applied = applyKeybindingsEntries(entries, base);
+    expect(applied.overrides).toEqual(layer.overrides);
     expect(applied.whenClauses).toEqual(layer.whenClauses);
   });
   test('schema describes the document', () => {

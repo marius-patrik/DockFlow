@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import type { PlaceableItem } from '../../src/lib/kicad/customisation';
 import {
   assignLayerColours,
   COLOURBLIND_PALETTE,
@@ -183,7 +184,7 @@ describe('kicad customisation (slice 19)', () => {
   });
 
   test('keyboard-only selection operations', () => {
-    const items = [
+    const items: PlaceableItem[] = [
       { uuid: 'b', x: 10, y: 10, angle: 0 },
       { uuid: 'a', x: 0, y: 0, angle: 270 },
     ];

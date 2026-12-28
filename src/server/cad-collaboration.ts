@@ -20,7 +20,6 @@ import {
   cadMentionNotifications,
   cadRoleAtLeast,
   cadRolePermissions,
-  emptyCadCollaboration,
   extractCadMentions,
   isCadCollabRowName,
   normalizeCadCollaboration,
@@ -758,5 +757,3 @@ export const cadCollaborationRouter = t.router({
       };
     }),
 });
-
-export { emptyCadCollaboration };

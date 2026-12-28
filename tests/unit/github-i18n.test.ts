@@ -1,13 +1,16 @@
 import { describe, expect, test } from 'bun:test';
 import cs from '../../src/i18n/cs';
-import { resources } from '../../src/i18n/index';
+import en from '../../src/i18n/en';
 import sk from '../../src/i18n/sk';
-import { flattenTranslations } from '../../src/lib/i18n-parity/flatten-translations';
+import {
+  flattenTranslations,
+  type TranslationTree,
+} from '../../src/lib/i18n-parity/flatten-translations';
 
 const locales = {
-  en: flattenTranslations(resources.en.translation),
-  cs: flattenTranslations(cs),
-  sk: flattenTranslations(sk),
+  en: flattenTranslations(en as TranslationTree),
+  cs: flattenTranslations(cs as TranslationTree),
+  sk: flattenTranslations(sk as TranslationTree),
 };
 
 describe('github i18n (Repository slices 27-40)', () => {

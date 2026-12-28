@@ -12,16 +12,18 @@
  *    like calc(40px + var(--shell-spacing)) vs 44px are baseline entries),
  *  - a registered var with no CSS default at all,
  *  - a profile layer setting a `--*` var absent from the registry.
- * Known pre-existing drift is pinned in theme-drift-baseline.json and may
+ * Known pre-existing drift is pinned in theme-drift-baseline.yaml and may
  * only shrink: fixing an entry warns until the baseline is regenerated
  * (`bun scripts/theme-drift.ts --write-baseline`).
  */
 import { globSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { parseYaml } from '../src/lib/parse-yaml';
+import { stringifyYaml } from '../src/lib/stringify-yaml';
 import { THEME_VARIABLES } from '../src/lib/theme-registry';
 
 const root = path.resolve(import.meta.dir, '..');
-const baselinePath = path.join(root, 'theme-drift-baseline.json');
+const baselinePath = path.join(root, 'theme-drift-baseline.yaml');
 
 const normalize = (value: string) =>
   value.trim().toLowerCase().replace(/\s+/g, ' ').replace(/\(\s+/g, '(').replace(/\s+\)/g, ')');
@@ -80,9 +82,13 @@ export function measureThemeDrift(): string[] {
   }
 
   const registered = new Set(THEME_VARIABLES.map((v) => v.name));
-  for (const file of globSync('profiles/**/*.json', { cwd: root })) {
+  for (const file of [
+    ...globSync('profiles/**/*.yaml', { cwd: root }),
+    ...globSync('.data/resourcepacks/**/*.json', { cwd: root }),
+    ...globSync('.data/resourcepacks/**/*.yaml', { cwd: root }),
+  ]) {
     const text = readFileSync(path.join(root, file), 'utf8');
-    for (const match of text.matchAll(/"(--[\w-]+)"\s*:/g)) {
+    for (const match of text.matchAll(/(--[\w-]+)['"]?\s*:/g)) {
       if (!registered.has(match[1])) drift.push(`unregistered-profile-var ${file} ${match[1]}`);
     }
   }
@@ -92,15 +98,15 @@ export function measureThemeDrift(): string[] {
 if (import.meta.main) {
   const current = measureThemeDrift();
   if (process.argv.includes('--write-baseline')) {
-    writeFileSync(baselinePath, `${JSON.stringify(current, null, 2)}\n`);
+    writeFileSync(baselinePath, stringifyYaml(current));
     console.log(`theme-drift baseline written: ${current.length} entries`);
     process.exit(0);
   }
   let baseline: string[] = [];
   try {
-    baseline = JSON.parse(readFileSync(baselinePath, 'utf8')) as string[];
+    baseline = parseYaml<string[]>(readFileSync(baselinePath, 'utf8'));
   } catch {
-    console.log('FAIL theme drift: theme-drift-baseline.json missing');
+    console.log('FAIL theme drift: theme-drift-baseline.yaml missing');
     process.exit(1);
   }
   const known = new Set(baseline);

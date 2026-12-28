@@ -1,21 +1,24 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { parseYaml } from '@/lib/parse-yaml';
 import { THEME_VARIABLES } from '@/lib/theme-registry';
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
-const json = (path: string) => JSON.parse(read(path));
+type ProfileColorDoc = {
+  settings: { 'appearance.themeVars': Record<'dark' | 'light', Record<string, string>> };
+};
+const yamlDoc = (path: string) => parseYaml<ProfileColorDoc>(read(path));
 
 const VARS: Record<string, string> = {
   '--breadcrumb-height': '20px',
   '--breadcrumb-padding-x': '8px',
   '--breadcrumb-gap': '2px',
   '--breadcrumb-font': 'inherit',
-  '--breadcrumb-font-size': '12px',
+  '--breadcrumb-font-size': 'var(--text-xs)',
   '--breadcrumb-font-weight': '400',
   '--breadcrumb-foreground': 'var(--muted-foreground)',
   '--breadcrumb-active-foreground': 'var(--foreground)',
   '--breadcrumb-separator-color': 'var(--breadcrumb-foreground)',
-  '--breadcrumb-separator-size': '12px',
   '--breadcrumb-hover-background': 'var(--accent)',
   '--breadcrumb-hover-foreground': 'var(--accent-foreground)',
   '--breadcrumb-item-padding-x': '4px',
@@ -45,14 +48,15 @@ describe('breadcrumb vars (STYLING-ENGINE §T)', () => {
     for (const name of Object.keys(VARS)) {
       expect(rules).toContain(`var(${name})`);
     }
+    expect(rules).toContain('width: var(--icon-size-sm);');
     expect(rules).toContain('button[data-breadcrumb-item]:hover');
-    expect(rules).toContain("[aria-current='page']");
+    expect(rules).toContain('[aria-current="page"]');
   });
 
   test('component carries no hard-coded size/colour classes', () => {
     const component = read('src/components/EditorBreadcrumbs.tsx');
     expect(component).toContain('data-editor-breadcrumbs');
-    expect(component).toContain('size-(--breadcrumb-separator-size)');
+    expect(component).toContain('size-3.5'); // small icon token bucket
     for (const hard of [
       'px-2',
       'py-0.5',
@@ -61,7 +65,6 @@ describe('breadcrumb vars (STYLING-ENGINE §T)', () => {
       'gap-0.5',
       'rounded-sm',
       'hover:bg-accent',
-      'size-3',
     ]) {
       expect(component).not.toContain(hard);
     }
@@ -71,7 +74,7 @@ describe('breadcrumb vars (STYLING-ENGINE §T)', () => {
   });
 
   test('VS Code values are profile data in both modes, no branch', () => {
-    const colour = json('profiles/vscode/color.json');
+    const colour = yamlDoc('.data/resourcepacks/vscode/profiles/color.yaml');
     for (const mode of ['dark', 'light'] as const) {
       const vars = colour.settings['appearance.themeVars'][mode];
       expect(vars['--breadcrumb-height']).toBe('22px');

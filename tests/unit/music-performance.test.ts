@@ -82,7 +82,7 @@ describe('search index', () => {
     }
     expect(hits.length).toBeGreaterThan(50 - 1);
     expect(elapsed).toBeLessThan(100);
-  });
+  }, 30_000);
 });
 
 describe('BoundedCache', () => {

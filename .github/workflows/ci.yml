@@ -1,6 +1,18 @@
-# Dockflow is not on GitHub yet; this workflow activates on the first push.
-# CI intentionally runs the same verification entry point used locally.
-# Add or change checks in scripts/verify.ts, not by duplicating steps here.
+# CI runs the same verification entry point used locally
+# (scripts/verify.ts): format, lint, typecheck, unit tests, dead code,
+# build/bundle budgets, smoke tests, and headless e2e flow tests.
+# Add or change checks in scripts/verify.ts, not by duplicating steps
+# here — this workflow only provisions what verify needs (Postgres,
+# API + dev server, Chrome) and passes --require-headless so the e2e
+# tests can never silently skip. The Verify job is a required status
+# check on main: no green Verify (unit + e2e included), no merge.
+# CI runs the same verification entry point used locally (Verify job), and
+# surfaces typecheck, lint, format and dead-code (knip) as their own named
+# jobs so they can be required status checks on main (Patrik 2026-12-27:
+# only merge to main with green CI; CI runs those four checks).
+# The four jobs run the identical package scripts scripts/verify.ts runs
+# (dead-code logic lives in scripts/dead-code.ts, shared by both), so
+# local and CI results match. Add or change checks in scripts/verify.ts.
 name: CI
 
 "on":
@@ -19,11 +31,30 @@ jobs:
   verify:
     name: Verify
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: dockflow
+          POSTGRES_PASSWORD: dockflow # test-only CI service credential
+          POSTGRES_DB: dockflow
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U dockflow -d dockflow"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
     env:
       # Pinned to the versions Dockflow's document smoke test expects.
       PANDOC_VERSION: 3.8.2.1
       TYPST_VERSION: 0.15.1
+      # CI-only throwaway database + auth secret (service above).
+      DATABASE_URL: postgres://dockflow:dockflow@127.0.0.1:5432/dockflow # test-only CI service
+      BETTER_AUTH_SECRET: test-only-ci-throwaway-secret-not-used-anywhere-else
+      BETTER_AUTH_URL: http://127.0.0.1:5173
+      API_PORT: "3001"
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -68,8 +99,187 @@ jobs:
             echo "TYPST_BIN=$tools_dir/typst-x86_64-unknown-linux-musl/typst"
           } >> "$GITHUB_ENV"
 
-      # Single source of truth: format, lint, typecheck, build, bundle
-      # budgets, smoke tests, docs/parity checks, and any future checks
-      # (including dead-code analysis) belong in scripts/verify.ts.
-      - name: Verify
-        run: bun run verify
+      # Headless e2e tooling lives outside the repo (no repo dependency,
+      # same layout as ~/workspace/tools/pwtest locally). Pinned to the
+      # playwright-core version the local pwtest uses.
+      - name: Install headless browser for e2e tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          pwtest_dir="$RUNNER_TEMP/pwtest"
+          mkdir -p "$pwtest_dir"
+          cd "$pwtest_dir"
+          bun add playwright-core@1.66.1
+          ./node_modules/.bin/playwright-core install --with-deps chromium-headless-shell
+          chrome_bin="$(find "$HOME/.cache/ms-playwright" -name chrome-headless-shell -type f | head -n 1)"
+          test -n "$chrome_bin"
+          {
+            echo "DOCKFLOW_PWTEST=$pwtest_dir"
+            echo "DOCKFLOW_CHROME_BIN=$chrome_bin"
+          } >> "$GITHUB_ENV"
+
+      - name: Install media smoke-test tools and fonts
+        run: |
+          sudo apt-get update -qq
+          # fonts-noto-core: the server type engine's default family is
+          # Noto Sans (src/server/illustrator-text.ts); without it CI
+          # falls back to DejaVu, whose diacritic contours extrude to a
+          # non-manifold mesh in blender-smoke.
+          sudo apt-get install -y -qq ffmpeg ripgrep ngspice fonts-noto-core
+
+      - name: Create database schema
+        run: bun run db:push
+        timeout-minutes: 5
+
+      # verify's headless section drives the real app: API on 3001,
+      # Rsbuild dev server (proxying /api) on 5173, same as local.
+      - name: Start API and dev server
+        shell: bash
+        run: |
+          set -euo pipefail
+          nohup bun run server > "$RUNNER_TEMP/api.log" 2>&1 &
+          nohup bun run dev > "$RUNNER_TEMP/dev.log" 2>&1 &
+          for i in $(seq 1 90); do
+            if curl --fail --silent http://127.0.0.1:3001/api/health > /dev/null \
+              && curl --fail --silent http://127.0.0.1:5173/ > /dev/null; then
+              echo "API + dev server up after ${i} tries"
+              curl --silent http://127.0.0.1:3001/api/health
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "servers did not come up; api.log:"; tail -n 50 "$RUNNER_TEMP/api.log"
+          echo "dev.log:"; tail -n 50 "$RUNNER_TEMP/dev.log"
+          exit 1
+
+      - name: Seed e2e test account
+        run: bun run scripts/ci-seed-e2e.ts
+
+      # Single source of truth: format, lint, typecheck, unit tests,
+      # dead code, build, bundle budgets, smoke tests, docs/parity
+      # checks, and headless e2e flow tests all run inside verify.
+      # --require-headless makes missing Chrome/server a failure, so
+      # green always means unit + e2e actually ran.
+      - name: Verify (unit + e2e included)
+        run: bun run verify -- --require-headless
+
+      - name: Upload server logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-server-logs
+          path: |
+            ${{ runner.temp }}/api.log
+            ${{ runner.temp }}/dev.log
+          if-no-files-found: ignore
+  typecheck:
+    name: Typecheck
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          # Keep in sync with package.json "packageManager".
+          bun-version: 1.4.4
+
+      - name: Cache Bun dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-${{ runner.arch }}-bun-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-bun-
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Typecheck
+        run: bun run typecheck
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          # Keep in sync with package.json "packageManager".
+          bun-version: 1.4.4
+
+      - name: Cache Bun dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-${{ runner.arch }}-bun-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-bun-
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Lint
+        run: bun run lint
+
+  format:
+    name: Format
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          # Keep in sync with package.json "packageManager".
+          bun-version: 1.4.4
+
+      - name: Cache Bun dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-${{ runner.arch }}-bun-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-bun-
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Format
+        run: bun run format:check
+
+  dead-code:
+    name: Dead code
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          # Keep in sync with package.json "packageManager".
+          bun-version: 1.4.4
+
+      - name: Cache Bun dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-${{ runner.arch }}-bun-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-bun-
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Dead code
+        run: bun run dead-code

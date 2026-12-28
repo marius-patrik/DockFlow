@@ -1,21 +1,9 @@
-import { useMutation } from '@tanstack/react-query';
-import {
-  Cable,
-  CircuitBoard,
-  Download,
-  FlipHorizontal2,
-  MousePointer2,
-  Octagon,
-  RotateCw,
-  Square,
-  Trash2,
-  Upload,
-  Waypoints,
-} from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { CircuitBoard } from 'lucide-react';
+import { BoardNavigationSection } from '@/components/kicad/BoardNavigationSection';
 import { BoardSetupSection } from '@/components/kicad/BoardSetupSection';
 import { BoardSidebarLists } from '@/components/kicad/BoardSidebarLists';
 import { GraphicsSection } from '@/components/kicad/GraphicsSection';
+import { PlacementDepthSection } from '@/components/kicad/PlacementDepthSection';
 import { PlacementSection } from '@/components/kicad/PlacementSection';
 import { RoutingSection } from '@/components/kicad/RoutingSection';
 import { ZonesSection } from '@/components/kicad/ZonesSection';
@@ -23,904 +11,99 @@ import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelEmpty } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ctxAttrs, useContextActions } from '@/lib/context-target';
+import { ctxAttrs } from '@/lib/context-target';
+import { instantiateFootprint, netName, parseBoard } from '@/lib/kicad/board';
+import { cycleSelection } from '@/lib/kicad/customisation';
 import {
-  type Board,
-  instantiateFootprint,
-  LAYER_COLOURS,
-  netName,
-  padLayer,
-  padPosition,
-  parseBoard,
-  ratsnest,
-  serializeBoard,
-} from '@/lib/kicad/board';
-import {
-  magneticSnap,
-  normalizeGrid,
-  resolveLayerDisplay,
-  themeColours,
-} from '@/lib/kicad/board-appearance';
-import { drcReport, runDrcFull } from '@/lib/kicad/board-drc';
-import { expandGraphicForPlot, originMarkers } from '@/lib/kicad/board-graphics';
-import {
-  type BoardDesignSetup,
-  boardLayersForSetup,
-  copperLayerNames,
-  defaultBoardDesignSetup,
-  serializeStackup,
-  stackupThicknessMm,
-} from '@/lib/kicad/board-setup';
-import {
-  assignLayerColours,
-  contextCommandIdsFor,
-  cycleSelection,
-  DEFAULT_PCB_PREFERENCES,
-  formatMeasurement,
-  markerAnnouncement,
-  normalizePcbPreferences,
-  PCB_COMMANDS,
-  type PcbPreferences,
-  selectionAnnouncement,
-  snapValue,
-  themeById,
-} from '@/lib/kicad/customisation';
-import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
-import { fabricationBundle, plotDrill, positionFile, preflight } from '@/lib/kicad/manufacturing';
-import {
-  type CornerMode,
   placeVia,
-  type RouterMode,
   routePath,
   routingCollisions,
   shoveTracks,
   tracksFromPath,
-  type ViaType,
   walkAroundPath,
 } from '@/lib/kicad/routing';
 import { newUuid } from '@/lib/kicad/schematic';
-import { hatchLines, isKeepoutZone, normalizeZoneSettings, zoneLayers } from '@/lib/kicad/zones';
-import { useToolbarContributions } from '@/lib/toolbar';
-import { useTRPC } from '@/lib/trpc';
-import { useAppStore } from '@/store/app-store';
-
-type Tool = 'select' | 'route' | 'via' | 'zone' | 'outline' | 'delete';
-const DEFAULT_GRID = 0.25;
+import { useBoardEditorCanvas } from './use-board-editor-canvas';
+import { useBoardEditorCommands } from './use-board-editor-commands';
+import { type BoardEditorProps, useBoardEditorState } from './use-board-editor-state';
 
 /**
  * PCB layout editor (slice 2): placement, 45° routing with vias, zones,
  * Edge.Cuts outline, layer appearance, ratsnest and DRC — over the native
  * .kicad_pcb model. Tools live in the global toolbar.
  */
-export function BoardEditor({
-  board,
-  onChange,
-  onUpdateFromSchematic,
-  preferences: preferencesInput,
-  probeFootprintUuid,
-  onCrossProbeSchematic,
-}: {
-  board: Board;
-  onChange: (board: Board) => void;
-  onUpdateFromSchematic: () => void;
-  preferences?: PcbPreferences;
-  probeFootprintUuid?: string | null;
-  onCrossProbeSchematic?: (reference: string) => void;
-}) {
-  const preferences = useMemo(
-    () => normalizePcbPreferences(preferencesInput ?? DEFAULT_PCB_PREFERENCES),
-    [preferencesInput],
-  );
-  const boardTheme = useMemo(
-    () => themeById(preferences.boardTheme).board,
-    [preferences.boardTheme],
-  );
-  const layerNamesKey = board.layers.map((layer) => layer.name).join(',');
-  const layerColours = useMemo(
-    () =>
-      assignLayerColours(
-        [...new Set([...Object.keys(LAYER_COLOURS), ...layerNamesKey.split(',')])],
-        themeById(preferences.boardTheme),
-      ),
-    [layerNamesKey, preferences.boardTheme],
-  );
-  const grid = preferences.gridMm.pcb ?? DEFAULT_GRID;
-  const snap = (value: number) => snapValue(value, grid, preferences.snapToGrid);
-  const [announcement, setAnnouncement] = useState('');
-  const [tool, setTool] = useState<Tool>('select');
-  const [activeLayer, setActiveLayer] = useState('F.Cu');
-  const [hidden, setHidden] = useState<Set<string>>(new Set());
-  const [selected, setSelected] = useState<string | null>(null);
-  const [selectedSet, setSelectedSet] = useState<string[]>([]);
-  const [highlightNet, setHighlightNet] = useState<number | null>(null);
-  const [routeStart, setRouteStart] = useState<[number, number] | null>(null);
-  const [routeNet, setRouteNet] = useState('');
-  const [cornerMode, setCornerMode] = useState<CornerMode>('45');
-  const [routerMode, setRouterMode] = useState<RouterMode>('highlight');
-  const [viaType, setViaType] = useState<ViaType>('through');
-  const [routeWidth, setRouteWidth] = useState(0.25);
-  const [zonePoints, setZonePoints] = useState<Array<[number, number]>>([]);
-  const trpc = useTRPC();
-  const refillZonesMutation = useMutation(trpc.kicad.zones.refill.mutationOptions());
-  const [placing, setPlacing] = useState<string | null>(null);
-  const [cursor, setCursor] = useState<[number, number]>([0, 0]);
-  const [view, setView] = useState({ x: 30, y: 30, scale: 6 });
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
-  const dragRef = useRef<{ uuid: string; dx: number; dy: number } | null>(null);
-  const panRef = useRef<{ x: number; y: number; viewX: number; viewY: number } | null>(null);
-  const imageCacheRef = useRef(new Map<string, HTMLImageElement>());
-  const [imageTick, setImageTick] = useState(0);
-
-  const [setup, setSetup] = useState<BoardDesignSetup>(() => defaultBoardDesignSetup());
-  const copper = useMemo(() => copperLayerNames(setup.copperLayers), [setup.copperLayers]);
-  const nest = useMemo(() => ratsnest(board), [board]);
-  const drc = useMemo(() => runDrcFull(board, setup), [board, setup]);
-  const selectedFootprint = board.footprints.find((fp) => fp.uuid === selected);
-  useEffect(() => {
-    if (!probeFootprintUuid) return;
-    const target = board.footprints.find((fp) => fp.uuid === probeFootprintUuid);
-    if (!target) return;
-    setSelected(target.uuid);
-    setSelectedSet([target.uuid]);
-    setAnnouncement(`Cross-probe: ${target.reference} highlighted on board`);
-    setView((current) => ({
-      ...current,
-      x: 400 - target.x * current.scale,
-      y: 300 - target.y * current.scale,
-    }));
-  }, [probeFootprintUuid, board.footprints]);
-  const visible = useCallback(
-    (layer: string) => resolveLayerDisplay(setup, layer, { hidden, activeLayer }).visible,
-    [hidden, setup, activeLayer],
-  );
-  const displayColours = useMemo(() => {
-    const merged = { ...layerColours, ...themeColours(setup) };
-    for (const layer of Object.keys(merged))
-      merged[layer] = resolveLayerDisplay(setup, layer, { hidden, activeLayer }).colour;
-    return merged;
-  }, [layerColours, setup, hidden, activeLayer]);
-
-  const patch = useCallback(
-    (fn: (board: Board) => Board) => onChange(fn(board)),
-    [board, onChange],
-  );
-
-  const applySetup = useCallback(
-    (next: BoardDesignSetup) => {
-      setSetup(next);
-      const fallback = next.netClasses.find((entry) => entry.name === 'Default');
-      patch((b) => ({
-        ...b,
-        layers: boardLayersForSetup(next),
-        thickness: Math.round(stackupThicknessMm(next.stackup) * 1000) / 1000,
-        setup: {
-          clearance: fallback?.clearance ?? b.setup.clearance,
-          trackWidth: fallback?.trackWidth ?? b.setup.trackWidth,
-          viaSize: fallback?.viaDiameter ?? b.setup.viaSize,
-          viaDrill: fallback?.viaDrill ?? b.setup.viaDrill,
-        },
-      }));
-    },
-    [patch],
-  );
-
-  const rotateSelected = useCallback(() => {
-    if (!selected) return;
-    patch((b) => ({
-      ...b,
-      footprints: b.footprints.map((fp) =>
-        fp.uuid === selected && !fp.locked ? { ...fp, angle: (fp.angle + 90) % 360 } : fp,
-      ),
-    }));
-  }, [patch, selected]);
-
-  const flipSelected = useCallback(() => {
-    if (!selected) return;
-    patch((b) => ({
-      ...b,
-      footprints: b.footprints.map((fp) =>
-        fp.uuid === selected && !fp.locked
-          ? { ...fp, layer: fp.layer === 'F.Cu' ? 'B.Cu' : 'F.Cu' }
-          : fp,
-      ),
-    }));
-  }, [patch, selected]);
-
-  const deleteSelected = useCallback(() => {
-    if (!selected) return;
-    patch((b) => ({
-      ...b,
-      footprints: b.footprints.filter((fp) => fp.uuid !== selected || fp.locked),
-      tracks: b.tracks.filter((t) => t.uuid !== selected),
-      vias: b.vias.filter((v) => v.uuid !== selected),
-      zones: b.zones.filter((z) => z.uuid !== selected),
-      graphics: b.graphics.filter((g) => g.uuid !== selected),
-    }));
-    setSelected(null);
-  }, [patch, selected]);
-
-  const exportFile = useCallback(
-    () => downloadBoardFiles([{ filename: 'board.kicad_pcb', content: serializeBoard(board) }]),
-    [board],
-  );
-  const downloadFiles = downloadBoardFiles;
-  const runBoardCommand = useCallback(
-    (id: string) => {
-      switch (id) {
-        case 'kicad.pcb.select':
-          setTool('select');
-          break;
-        case 'kicad.pcb.route':
-          setTool('route');
-          break;
-        case 'kicad.pcb.via':
-          setTool('via');
-          break;
-        case 'kicad.pcb.zone':
-          setTool('zone');
-          break;
-        case 'kicad.pcb.outline':
-          setTool('outline');
-          break;
-        case 'kicad.pcb.rotate':
-          rotateSelected();
-          break;
-        case 'kicad.pcb.flip':
-          flipSelected();
-          break;
-        case 'kicad.pcb.delete':
-          deleteSelected();
-          break;
-        case 'kicad.pcb.fillZones':
-          void refillZonesMutation
-            .mutateAsync({ board: board as never })
-            .then((result) => {
-              patch((b) => ({ ...b, zones: result.board.zones as Board['zones'] }));
-              setAnnouncement(`${result.reports.length} zone layer(s) refilled`);
-            })
-            .catch((error: unknown) =>
-              setAnnouncement(error instanceof Error ? error.message : 'Zone refill failed'),
-            );
-          break;
-        case 'kicad.pcb.import':
-          fileRef.current?.click();
-          break;
-        case 'kicad.pcb.export':
-          exportFile();
-          break;
-        case 'kicad.pcb.drc':
-          downloadFiles([{ filename: 'drc-report.html', content: drcReport(drc, 'html') }]);
-          break;
-        case 'kicad.pcb.fabrication':
-          downloadFiles(fabricationBundle(board));
-          break;
-        default:
-          break;
-      }
-    },
-    [
-      board,
-      deleteSelected,
-      drc,
-      exportFile,
-      flipSelected,
-      patch,
-      refillZonesMutation,
-      rotateSelected,
-    ],
-  );
-  useEffect(() => {
-    const listener = (event: Event) => {
-      const id = (event as CustomEvent<{ id?: string | undefined }>).detail?.id;
-      if (id?.startsWith('kicad.pcb.')) runBoardCommand(id);
-    };
-    window.addEventListener('dockflow:kicad-command', listener);
-    return () => window.removeEventListener('dockflow:kicad-command', listener);
-  }, [runBoardCommand]);
-  useContextActions(
-    [
-      'kicad-footprint',
-      'kicad-pad',
-      'kicad-track',
-      'kicad-via',
-      'kicad-zone',
-      'kicad-board-canvas',
-    ],
-    (target) => {
-      if (useAppStore.getState().activePanelId !== 'kicad') return null;
-      const uuid = target.payload.uuid;
-      if (uuid && uuid !== selected) setSelected(uuid);
-      return contextCommandIdsFor(target.type).map((id) => ({
-        id: `kicad.ctx.${id}`,
-        label: PCB_COMMANDS.find((command) => command.id === id)?.label ?? id,
-        onSelect: () => runBoardCommand(id),
-      }));
-    },
-  );
-  useEffect(() => {
-    if (!preferences.announceSelection) return;
-    const fp = board.footprints.find((entry) => entry.uuid === selected);
-    setAnnouncement(
-      selectionAnnouncement(
-        fp ? { label: `${fp.reference} ${fp.value}`, x: fp.x, y: fp.y } : null,
-        navigator.language,
-        preferences.unit,
-        preferences.decimals,
-      ),
-    );
-  }, [
-    board.footprints,
-    preferences.announceSelection,
-    preferences.decimals,
-    preferences.unit,
-    selected,
-  ]);
-  useEffect(() => {
-    if (!preferences.announceMarkers || drc.length === 0) return;
-    setAnnouncement(markerAnnouncement(drc, 'DRC', navigator.language));
-  }, [drc, preferences.announceMarkers]);
-
-  useToolbarContributions('kicad', {
-    actions: [
-      {
-        id: 'kicad.board-select',
-        label: 'Select',
-        icon: MousePointer2,
-        checked: tool === 'select',
-        onSelect: () => setTool('select'),
-      },
-      {
-        id: 'kicad.board-route',
-        label: 'Route track',
-        icon: Cable,
-        checked: tool === 'route',
-        onSelect: () => setTool('route'),
-      },
-      {
-        id: 'kicad.board-via',
-        label: 'Place via',
-        icon: Octagon,
-        checked: tool === 'via',
-        onSelect: () => setTool('via'),
-      },
-      {
-        id: 'kicad.board-zone',
-        label: 'Copper zone',
-        icon: Square,
-        checked: tool === 'zone',
-        onSelect: () => setTool('zone'),
-      },
-      {
-        id: 'kicad.board-rotate',
-        label: 'Rotate',
-        icon: RotateCw,
-        disabled: !selectedFootprint,
-        onSelect: rotateSelected,
-      },
-      {
-        id: 'kicad.board-flip',
-        label: 'Flip side',
-        icon: FlipHorizontal2,
-        disabled: !selectedFootprint,
-        onSelect: flipSelected,
-      },
-      {
-        id: 'kicad.board-delete',
-        label: 'Delete',
-        icon: Trash2,
-        disabled: !selected,
-        onSelect: deleteSelected,
-      },
-    ],
-    menus: {
-      file: [
-        {
-          id: 'kicad.board-update',
-          label: 'Update PCB from schematic (F8)',
-          icon: Waypoints,
-          onSelect: onUpdateFromSchematic,
-        },
-        {
-          id: 'kicad.board-import',
-          label: 'Import .kicad_pcb…',
-          icon: Upload,
-          onSelect: () => fileRef.current?.click(),
-        },
-        {
-          id: 'kicad.board-export',
-          label: 'Export .kicad_pcb',
-          icon: Download,
-          onSelect: exportFile,
-        },
-        {
-          id: 'kicad.output-fabrication',
-          label: 'Fabrication outputs (Gerber + drill + position)',
-          icon: Download,
-          onSelect: () => downloadFiles(fabricationBundle(board)),
-        },
-        {
-          id: 'kicad.output-drill',
-          label: 'Drill files (Excellon)',
-          icon: Download,
-          onSelect: () => downloadFiles(plotDrill(board)),
-        },
-        {
-          id: 'kicad.output-drc-report',
-          label: 'DRC report (HTML)',
-          icon: Download,
-          onSelect: () =>
-            downloadFiles([{ filename: 'drc-report.html', content: drcReport(drc, 'html') }]),
-        },
-        {
-          id: 'kicad.output-stackup',
-          label: 'Export stackup (.kicad_pcb setup)',
-          icon: Download,
-          onSelect: () =>
-            downloadFiles([{ filename: 'stackup.txt', content: serializeStackup(setup.stackup) }]),
-        },
-        {
-          id: 'kicad.output-position',
-          label: 'Pick-and-place position file',
-          icon: Download,
-          onSelect: () => downloadFiles([positionFile(board)]),
-        },
-      ],
-      panel: {
-        label: 'PCB',
-        items: [
-          {
-            id: 'kicad.board-outline',
-            label: 'Draw board outline',
-            icon: Square,
-            onSelect: () => setTool('outline'),
-          },
-          ...copper.map((layer) => ({
-            id: `kicad.board-layer-${layer}`,
-            label: `Active layer ${layer}`,
-            checked: activeLayer === layer,
-            onSelect: () => setActiveLayer(layer),
-          })),
-        ],
-      },
-    },
-    status: [
-      { id: 'kicad.board-layer', label: activeLayer },
-      {
-        id: 'kicad.board-nest',
-        label: nest.length === 0 ? 'Fully routed' : `${nest.length} unrouted`,
-        icon: Waypoints,
-      },
-      { id: 'kicad.board-drc', label: drc.length === 0 ? 'DRC clean' : `DRC ${drc.length}` },
-      {
-        id: 'kicad.board-preflight',
-        label: preflight(board).ok ? 'Fab ready' : 'Fab preflight issues',
-      },
-      {
-        id: 'kicad.board-cursor',
-        label: `${formatMeasurement(cursor[0], preferences.unit, navigator.language, preferences.decimals)}, ${formatMeasurement(cursor[1], preferences.unit, navigator.language, preferences.decimals)}`,
-      },
-    ],
-  });
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: imageTick redraws when a reference image finishes loading
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const parent = canvas?.parentElement;
-    if (!canvas || !parent) return;
-    const ratio = window.devicePixelRatio || 1;
-    canvas.width = parent.clientWidth * ratio;
-    canvas.height = parent.clientHeight * ratio;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.scale(ratio, ratio);
-    const pxX = (x: number) => view.x + x * view.scale;
-    const pxY = (y: number) => view.y + y * view.scale;
-    ctx.clearRect(0, 0, parent.clientWidth, parent.clientHeight);
-    ctx.fillStyle = boardTheme.background;
-    ctx.fillRect(0, 0, parent.clientWidth, parent.clientHeight);
-    ctx.fillStyle = boardTheme.grid;
-    for (let gx = 0; gx <= 160; gx += grid * 10)
-      for (let gy = 0; gy <= 120; gy += grid * 10) ctx.fillRect(pxX(gx), pxY(gy), 1, 1);
-    const dim = (netId: number) => highlightNet !== null && highlightNet !== netId;
-    // Zones: computed fill rings (even-odd), hatched lines, keepout hatch
-    for (const zone of board.zones) {
-      const settings = normalizeZoneSettings(zone);
-      for (const layer of zoneLayers(zone)) {
-        if (!visible(layer) || zone.polygon.length < 3) continue;
-        const colour = displayColours[layer] ?? '#888';
-        const filled = (zone.filledPolygons ?? []).filter((entry) => entry.layer === layer);
-        const trace = (polygon: Array<[number, number]>) => {
-          polygon.forEach(([x, y], i) => {
-            if (i === 0) ctx.moveTo(pxX(x), pxY(y));
-            else ctx.lineTo(pxX(x), pxY(y));
-          });
-          ctx.closePath();
-        };
-        if (isKeepoutZone(zone)) {
-          ctx.beginPath();
-          trace(zone.polygon);
-          ctx.globalAlpha = 0.12;
-          ctx.fillStyle = colour;
-          ctx.fill();
-          ctx.globalAlpha = 0.8;
-          ctx.strokeStyle = colour;
-          ctx.setLineDash([6, 4]);
-          ctx.stroke();
-          ctx.setLineDash([]);
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          for (const [a, b] of hatchLines([zone.polygon], 2, 45)) {
-            ctx.moveTo(pxX(a[0]), pxY(a[1]));
-            ctx.lineTo(pxX(b[0]), pxY(b[1]));
-          }
-          ctx.globalAlpha = 0.35;
-          ctx.stroke();
-          ctx.globalAlpha = 1;
-          continue;
-        }
-        if (filled.length) {
-          if (settings.fillMode === 'hatched') {
-            ctx.strokeStyle = colour;
-            ctx.globalAlpha = dim(zone.netId) ? 0.1 : 0.75;
-            ctx.lineWidth = Math.max(1, settings.hatchThickness * view.scale);
-            ctx.beginPath();
-            for (const [a, b] of hatchLines(
-              filled.map((entry) => entry.polygon),
-              settings.hatchThickness + settings.hatchGap,
-              settings.hatchOrientation,
-            )) {
-              ctx.moveTo(pxX(a[0]), pxY(a[1]));
-              ctx.lineTo(pxX(b[0]), pxY(b[1]));
-            }
-            ctx.stroke();
-          } else {
-            ctx.beginPath();
-            for (const entry of filled) trace(entry.polygon);
-            ctx.globalAlpha = dim(zone.netId) ? 0.05 : 0.45;
-            ctx.fillStyle = colour;
-            ctx.fill('evenodd');
-          }
-          ctx.globalAlpha = 1;
-        } else {
-          ctx.beginPath();
-          trace(zone.polygon);
-          ctx.globalAlpha = dim(zone.netId) ? 0.05 : 0.18;
-          ctx.fillStyle = colour;
-          ctx.fill();
-          ctx.globalAlpha = 1;
-        }
-        ctx.beginPath();
-        trace(zone.polygon);
-        ctx.strokeStyle = colour;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-      }
-    }
-    // Graphics + outline (slice 25: arcs/textboxes/dimensions/barcodes/
-    // tables expand to primitives; reference images draw as guides)
-    for (const source of board.graphics) {
-      if (!visible(source.layer)) continue;
-      if (source.kind === 'image' && source.image?.dataUrl) {
-        let img = imageCacheRef.current.get(source.uuid);
-        if (!img) {
-          img = new Image();
-          img.onload = () => setImageTick((tick) => tick + 1);
-          img.src = source.image.dataUrl;
-          imageCacheRef.current.set(source.uuid, img);
-        }
-        if (img.complete && img.naturalWidth > 0) {
-          ctx.globalAlpha = source.image.opacity;
-          ctx.drawImage(
-            img,
-            pxX(source.start[0]),
-            pxY(source.start[1]),
-            (source.end[0] - source.start[0]) * view.scale,
-            (source.end[1] - source.start[1]) * view.scale,
-          );
-          ctx.globalAlpha = 1;
-        }
-        continue;
-      }
-      for (const graphic of expandGraphicForPlot(source)) {
-        ctx.strokeStyle = displayColours[graphic.layer] ?? '#aaa';
-        ctx.lineWidth = Math.max(1, graphic.width * view.scale);
-        ctx.setLineDash(
-          graphic.strokeType === 'dash'
-            ? [6, 4]
-            : graphic.strokeType === 'dot'
-              ? [2, 3]
-              : graphic.strokeType?.startsWith('dash_dot')
-                ? [8, 3, 2, 3]
-                : [],
-        );
-        ctx.beginPath();
-        if (graphic.kind === 'polygon' && graphic.polygon?.length) {
-          graphic.polygon.forEach(([x, y], i) => {
-            if (i === 0) ctx.moveTo(pxX(x), pxY(y));
-            else ctx.lineTo(pxX(x), pxY(y));
-          });
-          ctx.closePath();
-          if (graphic.filled) {
-            ctx.fillStyle = ctx.strokeStyle;
-            ctx.globalAlpha = 0.85;
-            ctx.fill();
-            ctx.globalAlpha = 1;
-          }
-        } else if (graphic.kind === 'rect') {
-          ctx.rect(
-            pxX(graphic.start[0]),
-            pxY(graphic.start[1]),
-            (graphic.end[0] - graphic.start[0]) * view.scale,
-            (graphic.end[1] - graphic.start[1]) * view.scale,
-          );
-          if (graphic.filled) {
-            ctx.fillStyle = ctx.strokeStyle;
-            ctx.fill();
-          }
-        } else if (graphic.kind === 'circle') {
-          const radius = Math.hypot(
-            graphic.end[0] - graphic.start[0],
-            graphic.end[1] - graphic.start[1],
-          );
-          ctx.arc(
-            pxX(graphic.start[0]),
-            pxY(graphic.start[1]),
-            radius * view.scale,
-            0,
-            Math.PI * 2,
-          );
-          if (graphic.filled) {
-            ctx.fillStyle = ctx.strokeStyle;
-            ctx.fill();
-          }
-        } else if (graphic.kind === 'text') {
-          ctx.save();
-          ctx.translate(pxX(graphic.start[0]), pxY(graphic.start[1]));
-          ctx.rotate(((graphic.angle ?? 0) * Math.PI) / 180);
-          if (graphic.mirrored) ctx.scale(-1, 1);
-          ctx.fillStyle = ctx.strokeStyle;
-          ctx.textAlign = graphic.justify ?? 'left';
-          ctx.font = `${graphic.italic ? 'italic ' : ''}${graphic.bold ? 'bold ' : ''}${Math.max(8, (graphic.fontSize ?? 1) * view.scale)}px ${preferences.textFont}`;
-          ctx.fillText(graphic.text ?? '', 0, 0);
-          ctx.restore();
-          ctx.setLineDash([]);
-          continue;
-        } else {
-          ctx.moveTo(pxX(graphic.start[0]), pxY(graphic.start[1]));
-          ctx.lineTo(pxX(graphic.end[0]), pxY(graphic.end[1]));
-        }
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-    }
-    // Origin markers (board + drill/place)
-    if (board.origins) {
-      const markers = originMarkers(board);
-      for (const [marker, colour] of [
-        [markers.board, '#f2c14e'],
-        [markers.drill, '#4dd1a5'],
-      ] as const) {
-        ctx.strokeStyle = colour;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        for (const [a, b] of marker.lines) {
-          ctx.moveTo(pxX(a[0]), pxY(a[1]));
-          ctx.lineTo(pxX(b[0]), pxY(b[1]));
-        }
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(
-          pxX(marker.centre[0]),
-          pxY(marker.centre[1]),
-          marker.radius * view.scale,
-          0,
-          Math.PI * 2,
-        );
-        ctx.stroke();
-      }
-    }
-    // Tracks
-    ctx.lineCap = 'round';
-    for (const track of board.tracks) {
-      if (!visible(track.layer)) continue;
-      ctx.globalAlpha = dim(track.netId) ? 0.2 : 1;
-      ctx.strokeStyle =
-        track.uuid === selected ? boardTheme.selection : (displayColours[track.layer] ?? '#c83434');
-      ctx.lineWidth = Math.max(1.5, track.width * view.scale);
-      ctx.beginPath();
-      ctx.moveTo(pxX(track.start[0]), pxY(track.start[1]));
-      ctx.lineTo(pxX(track.end[0]), pxY(track.end[1]));
-      ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
-    // Ratsnest
-    ctx.strokeStyle = boardTheme.ratsnest;
-    ctx.lineWidth = 1;
-    ctx.setLineDash([3, 3]);
-    for (const line of nest) {
-      if (dim(line.netId)) continue;
-      ctx.beginPath();
-      ctx.moveTo(pxX(line.from[0]), pxY(line.from[1]));
-      ctx.lineTo(pxX(line.to[0]), pxY(line.to[1]));
-      ctx.stroke();
-    }
-    ctx.setLineDash([]);
-    // Footprints: courtyard, pads, reference
-    for (const fp of board.footprints) {
-      if (!visible(fp.layer)) continue;
-      const isSelected = fp.uuid === selected || selectedSet.includes(fp.uuid);
-      ctx.save();
-      ctx.translate(pxX(fp.x), pxY(fp.y));
-      ctx.rotate((fp.angle * Math.PI) / 180);
-      if (fp.layer === 'B.Cu') ctx.scale(-1, 1);
-      ctx.strokeStyle = isSelected
-        ? boardTheme.selection
-        : displayColours[fp.layer === 'B.Cu' ? 'B.CrtYd' : 'F.CrtYd'];
-      ctx.lineWidth = isSelected ? 2 * preferences.selectionWidth : 1;
-      ctx.strokeRect(
-        (-fp.courtyardWidth / 2) * view.scale,
-        (-fp.courtyardHeight / 2) * view.scale,
-        fp.courtyardWidth * view.scale,
-        fp.courtyardHeight * view.scale,
-      );
-      for (const pad of fp.pads) {
-        ctx.globalAlpha = dim(pad.netId) ? 0.25 : 1;
-        ctx.fillStyle = displayColours[padLayer(fp, pad)] ?? '#c83434';
-        const w = pad.width * view.scale;
-        const h = pad.height * view.scale;
-        if (pad.shape === 'circle' || pad.shape === 'oval') {
-          ctx.beginPath();
-          ctx.ellipse(pad.x * view.scale, pad.y * view.scale, w / 2, h / 2, 0, 0, Math.PI * 2);
-          ctx.fill();
-        } else ctx.fillRect(pad.x * view.scale - w / 2, pad.y * view.scale - h / 2, w, h);
-        if (pad.drill) {
-          ctx.fillStyle = '#111';
-          ctx.beginPath();
-          ctx.arc(
-            pad.x * view.scale,
-            pad.y * view.scale,
-            (pad.drill / 2) * view.scale,
-            0,
-            Math.PI * 2,
-          );
-          ctx.fill();
-        }
-      }
-      ctx.restore();
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = boardTheme.text;
-      ctx.font = `${Math.round(11 * preferences.fontScale)}px ${preferences.textFont}`;
-      ctx.fillText(
-        fp.reference,
-        pxX(fp.x) - 8,
-        pxY(fp.y) - (fp.courtyardHeight / 2) * view.scale - 3,
-      );
-    }
-    // Vias
-    for (const via of board.vias) {
-      ctx.globalAlpha = dim(via.netId) ? 0.25 : 1;
-      ctx.fillStyle = '#d8b13a';
-      ctx.beginPath();
-      ctx.arc(pxX(via.x), pxY(via.y), Math.max(2, (via.size / 2) * view.scale), 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#111';
-      ctx.beginPath();
-      ctx.arc(pxX(via.x), pxY(via.y), Math.max(1, (via.drill / 2) * view.scale), 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-    // In-progress route / zone
-    if (routeStart) {
-      ctx.strokeStyle = '#ffd24d';
-      ctx.setLineDash([4, 3]);
-      ctx.beginPath();
-      routePath(routeStart, cursor, cornerMode, false).forEach(([x, y], i) => {
-        if (i === 0) ctx.moveTo(pxX(x), pxY(y));
-        else ctx.lineTo(pxX(x), pxY(y));
-      });
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
-    if (zonePoints.length > 0) {
-      ctx.strokeStyle = '#ffd24d';
-      ctx.beginPath();
-      [...zonePoints, cursor].forEach(([x, y], i) => {
-        if (i === 0) ctx.moveTo(pxX(x), pxY(y));
-        else ctx.lineTo(pxX(x), pxY(y));
-      });
-      ctx.stroke();
-    }
-    // DRC markers
-    ctx.strokeStyle = '#ff5252';
-    ctx.lineWidth = 1.5;
-    for (const marker of drc) {
-      if (marker.x === undefined || marker.y === undefined) continue;
-      ctx.beginPath();
-      ctx.moveTo(pxX(marker.x) - 5, pxY(marker.y) - 5);
-      ctx.lineTo(pxX(marker.x) + 5, pxY(marker.y) + 5);
-      ctx.moveTo(pxX(marker.x) + 5, pxY(marker.y) - 5);
-      ctx.lineTo(pxX(marker.x) - 5, pxY(marker.y) + 5);
-      ctx.stroke();
-    }
-  }, [
+export function BoardEditor(props: BoardEditorProps) {
+  const state = useBoardEditorState(props);
+  useBoardEditorCommands(state);
+  const { toBoard, padAt, footprintAt, finishZone } = useBoardEditorCanvas(state);
+  const {
     board,
-    view,
+    onChange,
+    onUpdateFromSchematic,
+    onCrossProbeSchematic,
+    onEditFootprint,
+    preferences,
+    announcement,
+    setAnnouncement,
+    tool,
+    setTool,
+    activeLayer,
+    setActiveLayer,
+    hidden,
+    setHidden,
     selected,
+    setSelected,
     selectedSet,
+    setSelectedSet,
     highlightNet,
+    setHighlightNet,
+    routeStart,
+    setRouteStart,
+    routeNet,
+    setRouteNet,
+    cornerMode,
+    setCornerMode,
+    routerMode,
+    setRouterMode,
+    viaType,
+    setViaType,
+    routeWidth,
+    setRouteWidth,
+    viaSize,
+    setViaSize,
+    diffPairSize,
+    setDiffPairSize,
+    snapToPads,
+    setSnapToPads,
+    optimize,
+    setOptimize,
+    removeRedundant,
+    setRemoveRedundant,
+    netColour,
+    setNetColour,
+    isolatedNet,
+    setIsolatedNet,
+    setZonePoints,
+    placing,
+    setPlacing,
+    setCursor,
+    view,
+    setView,
+    canvasRef,
+    fileRef,
+    dragRef,
+    panRef,
+    setup,
+    showHalos,
+    setShowHalos,
+    copper,
     nest,
     drc,
-    routeStart,
-    zonePoints,
-    cursor,
-    visible,
-    boardTheme,
-    displayColours,
-    grid,
-    preferences.fontScale,
-    preferences.selectionWidth,
-    preferences.textFont,
-    cornerMode,
-    imageTick,
-  ]);
-
-  const toBoard = (event: React.PointerEvent): [number, number] => {
-    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
-    const raw: [number, number] = [
-      (event.clientX - rect.left - view.x) / view.scale,
-      (event.clientY - rect.top - view.y) / view.scale,
-    ];
-    if (!preferences.snapToGrid) return raw;
-    const snapped = magneticSnap(
-      board,
-      { ...setup, grid: normalizeGrid(setup.grid) },
-      raw,
-      8 / view.scale,
-    );
-    return snapped.kind === 'grid' ? [snap(raw[0]), snap(raw[1])] : snapped.point;
-  };
-
-  const padAt = (x: number, y: number) => {
-    for (const fp of board.footprints) {
-      for (const pad of fp.pads) {
-        const [px, py] = padPosition(fp, pad);
-        if (Math.hypot(px - x, py - y) <= Math.max(pad.width, pad.height) / 2 + 0.3) {
-          return { fp, pad, x: px, y: py };
-        }
-      }
-    }
-    return null;
-  };
-  const footprintAt = (x: number, y: number) =>
-    [...board.footprints]
-      .reverse()
-      .find(
-        (fp) =>
-          Math.abs(fp.x - x) <= fp.courtyardWidth / 2 + 0.5 &&
-          Math.abs(fp.y - y) <= fp.courtyardHeight / 2 + 0.5,
-      );
-
-  const finishZone = () => {
-    if (zonePoints.length < 3) return;
-    const netId = highlightNet ?? board.nets.find((n) => n.name === routeNet)?.id ?? 0;
-    patch((b) => ({
-      ...b,
-      zones: [
-        ...b.zones,
-        {
-          uuid: newUuid(),
-          netId,
-          layer: activeLayer,
-          priority: 0,
-          clearance: 0.5,
-          polygon: zonePoints,
-        },
-      ],
-    }));
-    setZonePoints([]);
-  };
-
+    selectedFootprint,
+    patch,
+    applySetup,
+    exportFile,
+  } = state;
   return (
     <div className="flex h-full min-h-0">
       <PanelSidebar
@@ -961,6 +144,19 @@ export function BoardEditor({
             setSelected(uuids[0] ?? null);
           }}
         />
+        <PlacementDepthSection
+          board={board}
+          setup={setup}
+          selectedUuids={selectedSet.length > 0 ? selectedSet : selected ? [selected] : []}
+          showHalos={showHalos}
+          onShowHalos={setShowHalos}
+          onChange={onChange}
+          onSelect={(uuids) => {
+            setSelectedSet(uuids);
+            setSelected(uuids[0] ?? null);
+          }}
+          onEditFootprint={onEditFootprint}
+        />
         <RoutingSection
           board={board}
           setup={setup}
@@ -974,10 +170,32 @@ export function BoardEditor({
           onViaType={setViaType}
           routeWidth={routeWidth}
           onRouteWidth={setRouteWidth}
+          viaSize={viaSize}
+          onViaSize={setViaSize}
+          diffPairSize={diffPairSize}
+          onDiffPairSize={setDiffPairSize}
+          snapToPads={snapToPads}
+          onSnapToPads={setSnapToPads}
+          optimize={optimize}
+          onOptimize={setOptimize}
+          removeRedundant={removeRedundant}
+          onRemoveRedundant={setRemoveRedundant}
+          netColour={netColour}
+          onNetColour={setNetColour}
+          isolatedNet={isolatedNet}
+          onIsolatedNet={setIsolatedNet}
           onChange={onChange}
         />
         <ZonesSection board={board} setup={setup} onChange={onChange} />
         <GraphicsSection board={board} onChange={onChange} />
+        <BoardNavigationSection
+          board={board}
+          selectedUuid={selected}
+          highlightNet={highlightNet}
+          onSelect={setSelected}
+          onHighlightNet={setHighlightNet}
+          onJump={setView}
+        />
         <BoardSetupSection
           board={board}
           setup={setup}

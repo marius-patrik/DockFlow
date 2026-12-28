@@ -23,13 +23,14 @@ import { databaseMetadataMap, fileMetadataSnapshot } from './metadata-snapshot';
 import { metadataUndoEntry, metadataUndoEntrySchema } from './metadata-undo';
 import { OBJECTS_DIR, STAGING_DIR } from './music-store-constants';
 import { ownedTrackIds } from './owned-track-ids';
+import { parseMetadataFieldMap } from './parse-metadata-field-map';
 import { probeAudio } from './probe-audio';
 import { runCommand } from './run-command';
 
 type TrackRow = typeof musicTracks.$inferSelect;
 
 const MB_UA: [string, string][] = [
-  ['user-agent', 'Dockflow/0.1 (https://github.com/marius-patrik)'],
+  ['user-agent', 'Dockflow/0.1 (music metadata; https://musicbrainz.org)'],
   ['accept', 'application/json'],
 ];
 
@@ -106,7 +107,7 @@ function tagArguments(track: TrackRow, extended: ExtendedMusicMetadata): string[
     ['musicbrainz_recordingid', extended.musicBrainzRecordingId],
     ['musicbrainz_albumid', extended.musicBrainzReleaseId],
     ['musicbrainz_artistid', extended.musicBrainzArtistId],
-    ['lyrics', extended.embeddedLyrics],
+    ['lyrics', extended.lyrics],
     [
       'replaygain_track_gain',
       extended.replayGainTrackGainDb == null ? '' : `${extended.replayGainTrackGainDb} dB`,
@@ -255,7 +256,10 @@ export const musicMetadataDepthProcedures = {
         track,
         extended,
         fileMetadata,
-        conflicts: metadataConflicts(databaseMetadataMap(track), fileMetadata),
+        conflicts: metadataConflicts(
+          parseMetadataFieldMap(fileMetadata),
+          databaseMetadataMap(track),
+        ),
         pictures: probe?.pictures ?? [],
         splitArtists: splitArtists(track.artist),
         genre: normalizeGenre(track.genre),
@@ -596,11 +600,11 @@ export const musicMetadataDepthProcedures = {
         if (field === 'title' && candidate.title) corePatch.title = candidate.title;
         if (field === 'artist' && candidate.artist) {
           corePatch.artist = candidate.artist;
-          extendedPatch.artists = candidate.artists;
+          extendedPatch.artists = [candidate.artist];
         }
         if (field === 'album' && candidate.album) corePatch.album = candidate.album;
         if (field === 'year' && candidate.year) corePatch.year = candidate.year;
-        if (field === 'isrc' && candidate.isrc) corePatch.isrc = candidate.isrc;
+        if (field === 'isrc' && candidate.isrcs[0]) corePatch.isrc = candidate.isrcs[0];
         if (field === 'barcode' && candidate.barcode) extendedPatch.barcode = candidate.barcode;
         if (field === 'catalogueNumber' && candidate.catalogueNumber)
           extendedPatch.catalogueNumber = candidate.catalogueNumber;
