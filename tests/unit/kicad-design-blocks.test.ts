@@ -140,4 +140,4 @@ describe('cleanup + grid alignment', () => {
     expect(gridAlignmentReport(aligned, 1.27)).toEqual([]);
   });
 });
-    if (schematic.symbols[0]) schematic.symbols[0] = { ...schematic.symbols[0], x: 51.3, y: 50.9 };
+if (schematic.symbols[0]) schematic.symbols[0] = { ...schematic.symbols[0], x: 51.3, y: 50.9 };

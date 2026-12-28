@@ -875,5 +875,5 @@ export function updateSettingsValues(patch: SettingsValues): SettingsValues {
 export function confirmDestructiveEnabled(): boolean {
   return currentValues['general.confirmDestructive'] !== false;
 }
-  const editorShowTabsRaw =
-  document.documentElement.dataset.showTabs = resolveEditorShowTabs(editorShowTabsRaw);
+const editorShowTabsRaw = (document.documentElement.dataset.showTabs =
+  resolveEditorShowTabs(editorShowTabsRaw));

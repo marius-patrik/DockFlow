@@ -225,25 +225,23 @@ describe('buildProfileDiff merged-key defaults', () => {
         'general.contextMenu': { customActions: [{ id: 'x' }] },
       }).map((entry) => entry.key),
     ).toEqual(['general.contextMenu.customActions']);
-    expect(
-      buildProfileDiff([clearing], { 'general.contextMenu': { customActions: [] } }),
-    ).toEqual([]);
+    expect(buildProfileDiff([clearing], { 'general.contextMenu': { customActions: [] } })).toEqual(
+      [],
+    );
   });
 
   test('object values compare key-order-insensitively', () => {
     expect(
-      buildProfileDiff(
-        [layer('a', 'layout', { 'general.shellLayout': { a: 1, b: 2 } })],
-        { 'general.shellLayout': { b: 2, a: 1 } },
-      ),
+      buildProfileDiff([layer('a', 'layout', { 'general.shellLayout': { a: 1, b: 2 } })], {
+        'general.shellLayout': { b: 2, a: 1 },
+      }),
     ).toEqual([]);
   });
 
   test('a non-record merged value diffs as the whole key', () => {
-    const diff = buildProfileDiff(
-      [layer('a', 'color', { 'appearance.themeVars': 'oled' })],
-      { 'appearance.themeVars': {} },
-    );
+    const diff = buildProfileDiff([layer('a', 'color', { 'appearance.themeVars': 'oled' })], {
+      'appearance.themeVars': {},
+    });
     expect(diff.map((entry) => [entry.key, entry.value])).toEqual([
       ['appearance.themeVars', 'oled'],
     ]);
