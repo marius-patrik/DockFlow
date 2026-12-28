@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
 import { parseYaml } from '@/lib/parse-yaml';
 import { THEME_VARIABLES } from '@/lib/theme-registry';
+import { readSourceWithParts } from './read-source-with-parts';
 
-const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+const read = readSourceWithParts;
 type ProfileColorDoc = {
   settings: { 'appearance.themeVars': Record<'dark' | 'light', Record<string, string>> };
 };

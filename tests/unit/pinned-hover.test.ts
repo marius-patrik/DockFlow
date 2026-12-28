@@ -7,6 +7,7 @@ import { resolvePinnedHoverMode } from '@/lib/pinned-hover/resolve-pinned-hover-
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { THEME_VARIABLES } from '@/lib/theme-registry';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
+import { readSourceWithParts } from './read-source-with-parts';
 
 describe('resolvePinnedHoverMode', () => {
   test('modes map to preview/jump-list parts', () => {
@@ -77,7 +78,7 @@ describe('settings, profile data, theme vars', () => {
     expect(SETTING_DEFAULTS['general.pinnedHoverDelay']).toBe(600);
     expect(THEME_MANAGED_KEYS).toContain('general.pinnedHoverPreview');
     expect(THEME_MANAGED_KEYS).toContain('general.pinnedHoverDelay');
-    const shellLayout = readFileSync('src/lib/shell-layout.ts', 'utf8');
+    const shellLayout = readSourceWithParts('src/lib/shell-layout.ts');
     expect(shellLayout).toContain("'general.pinnedHoverPreview'");
     expect(shellLayout).toContain("'general.pinnedHoverDelay'");
   });
@@ -108,7 +109,7 @@ describe('settings, profile data, theme vars', () => {
     }
   });
   test('button consumes vars and has no profile branch', () => {
-    const source = readFileSync('src/components/PinnedApps.tsx', 'utf8');
+    const source = readSourceWithParts('src/components/PinnedApps.tsx');
     expect(source).toContain('var(--pinned-hover-width)');
     expect(source).toContain('data-pinned-hover-card');
     expect(source).not.toMatch(/profile\s*===|===\s*['"](windows|macos|vscode)['"]/);

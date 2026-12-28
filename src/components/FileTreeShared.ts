@@ -28,7 +28,6 @@ let fileTreeActions: FileTreeActions | null = null;
 export function getFileTreeActions() {
   return fileTreeActions;
 }
-
 export function setFileTreeActions(actions: FileTreeActions | null) {
   fileTreeActions = actions;
 }

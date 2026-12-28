@@ -10,6 +10,7 @@ import type {
 } from '../../lib/image-analysis';
 import type { AutomationState } from '../../lib/image-automation';
 import type { DataSet, ImageTimeline, ImageVariable } from '../../lib/image-timeline';
+import { ensureAgPsdCanvas } from '../ensure-ag-psd-canvas';
 import type { GenerativeParams, ProvenanceRecord } from '../image-ai-types';
 import type { BitDepth, ColorMode, DuotoneInk, ProofSetup, WorkingProfile } from '../image-color';
 import type { SmartFilter } from '../image-filters';
@@ -552,6 +553,7 @@ export const toBlend = (m?: string): BlendMode =>
   BLEND_MODES.includes(m as BlendMode) ? (m as BlendMode) : 'normal';
 
 export async function openPsd(name: string, buffer: Buffer): Promise<ImageDocument> {
+  ensureAgPsdCanvas();
   const psd = readPsd(buffer, { skipThumbnail: true, useImageData: true });
   const layers: ImageLayer[] = [];
   const walk = async (children: PsdLayer[] | undefined) => {

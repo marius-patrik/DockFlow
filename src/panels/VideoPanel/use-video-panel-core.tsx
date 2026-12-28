@@ -238,12 +238,10 @@ export function useVideoPanelCore() {
   const preloadedRef = useRef<string>('');
 
   const playNextRef = useRef<() => void>(() => undefined);
-  const playPreviousRef = useRef<() => void>(() => undefined);
-  // Filled by the controls hook; the open hook (composed before it)
-  // auto-selects a subtitle track through this ref.
   const selectSubtitleRef = useRef<(track: SubtitleTrack | null) => Promise<void>>(
     async () => undefined,
   );
+  const playPreviousRef = useRef<() => void>(() => undefined);
   const {
     volume,
     setVolume,
@@ -461,6 +459,7 @@ export function useVideoPanelCore() {
     subtitlePrefs,
     setSubtitlePrefs,
     subtitlePrefsRef,
+    selectSubtitleRef,
     subtitleFontsRef,
     error,
     setError,
@@ -503,7 +502,6 @@ export function useVideoPanelCore() {
     preloadedRef,
     playNextRef,
     playPreviousRef,
-    selectSubtitleRef,
     volume,
     setVolume,
     muted,

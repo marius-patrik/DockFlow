@@ -71,7 +71,7 @@ export function resolveSpec(
   const dataEnd = table.range.endRow - (table.totalRow ? 1 : 0);
   let startRow: number;
   let endRow: number;
-  switch (item) {
+  switch (item as TableItem) {
     case 'all':
       startRow = table.range.startRow;
       endRow = table.range.endRow;

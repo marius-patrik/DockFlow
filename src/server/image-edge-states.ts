@@ -22,6 +22,7 @@ import {
   offlineQueuePlan,
   saveFailurePlan,
 } from '../lib/image-edge-states';
+import { ensureAgPsdCanvas } from './ensure-ag-psd-canvas';
 import {
   createDocument,
   type ImageDocument,
@@ -129,6 +130,7 @@ export async function recoverOpen(name: string, buffer: Buffer): Promise<Recover
   const header = diagnosis.psd;
   if (!header) return { diagnosis, doc: null, salvaged: 'none' };
   try {
+    ensureAgPsdCanvas();
     const psd = readPsd(buffer, {
       skipThumbnail: true,
       useImageData: true,
@@ -175,6 +177,7 @@ export async function recoverOpen(name: string, buffer: Buffer): Promise<Recover
     /* fall through */
   }
   try {
+    ensureAgPsdCanvas();
     const psd = readPsd(buffer, {
       skipThumbnail: true,
       useImageData: true,

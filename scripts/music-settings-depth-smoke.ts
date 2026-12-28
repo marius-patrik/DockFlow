@@ -70,7 +70,7 @@ check('autoplaySimilar procedure present', server.includes('autoplaySimilar: pro
 const settings = await readFile(join(process.cwd(), 'settings.yaml'), 'utf8');
 check(
   'settings fields present',
-  settings.includes('"music.libraryRoots"') && settings.includes('"music.trackColumns"'),
+  settings.includes('key: music.libraryRoots') && settings.includes('key: music.trackColumns'),
 );
 
 if (failures > 0) {

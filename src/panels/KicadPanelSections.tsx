@@ -16,8 +16,8 @@ import { Button } from '@/components/ui/button';
 import { pcbTouchTargetMinHeightPx } from '@/lib/kicad/customisation';
 import { editableFromBoardFootprint } from '@/lib/kicad/footprint-editor';
 import { newUuid } from '@/lib/kicad/schematic';
+import type { KicadPanelState } from '@/panels/use-kicad-panel-state';
 import { KicadSchematicSection } from './KicadSchematicSection';
-import type { KicadPanelState } from './use-kicad-panel-state';
 
 const subEditorLabel = (mode: string) =>
   mode === 'pcb' ? 'PCB' : mode === '3d' ? '3D' : mode[0]?.toUpperCase() + mode.slice(1);

@@ -110,6 +110,7 @@ export function PdfViewer({
     highlightsByPage,
     annotationsByPage,
   } = core;
+  if (core.gate) return core.gate;
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: focusable viewer root handles page-nav keys and file drop
     <div
