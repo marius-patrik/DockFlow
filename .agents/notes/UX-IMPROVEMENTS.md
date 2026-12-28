@@ -768,6 +768,13 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   (`2s` in the ms field, `1h` in the minutes field). Remaining:
   62 raw number fields in Image/Sheet/Slide/Document/KiCad/VS Code/
   Music/Vector/CAD and the theme-var editor.
+  Adoption wave 14 (TODO row 53): every Document-bar numeric field
+  (print copies/booklet sheets, TOC levels, grid spacing cm, read
+  text size %, many-pages count, outline/nav heading levels) renders
+  the shared control with its existing bounds and units; clearing
+  copies or levels no longer commits 0 or a fallback mid-edit.
+  Remaining: 54 raw number fields in Image/Sheet/Slide/KiCad/
+  Illustrator/VS Code/Music/CAD and the theme-var editor.
 - [ ] **P1** Multi-step flows show progress, allow back without loss,
   summarise before commit.
 - [ ] **P2** Inline AI assist in long text fields (opt-in) with diff

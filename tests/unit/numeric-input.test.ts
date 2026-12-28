@@ -128,4 +128,16 @@ describe('commitNumericInput', () => {
     expect(commitNumericInput('-3', gain)).toBe(-2);
     expect(commitNumericInput('1.26', gain)).toBe(1.3);
   });
+
+  // Field configs the Document bars render (TODO row 53): bounds
+  // match the old markup, typed units convert, clearing commits
+  // nothing instead of the old 0/fallback.
+  test('document bar fields clamp, convert units and keep value on clear', () => {
+    expect(commitNumericInput('0', { min: 1, max: 99, step: 1 })).toBe(1);
+    expect(commitNumericInput('', { min: 1, max: 9, step: 1 })).toBeNull();
+    expect(commitNumericInput('2cm', { min: 0.1, max: 5, step: 0.1, unit: 'cm' })).toBe(2);
+    expect(commitNumericInput('0,53', { min: 0.1, max: 5, step: 0.1, unit: 'cm' })).toBe(0.5);
+    expect(commitNumericInput('400%', { min: 50, max: 300, step: 10, unit: '%' })).toBe(300);
+    expect(commitNumericInput('1', { min: 2, max: 16, step: 1 })).toBe(2);
+  });
 });
