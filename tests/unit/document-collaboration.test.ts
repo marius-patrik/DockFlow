@@ -7,11 +7,12 @@ import {
   applyOps,
   authorColour,
   blockAuthor,
+  COLLABORATION_STATUS,
   canEditBlock,
   canEditDocument,
   canPerform,
-  COLLABORATION_STATUS,
   defaultShareLink,
+  type EditOp,
   enqueueOffline,
   followAuthor,
   heartbeat,
@@ -28,7 +29,6 @@ import {
   revisionsByAuthor,
   shareLinkStatus,
   transformOp,
-  type EditOp,
 } from '../../src/lib/document/collaboration';
 
 const ada = makeAuthor('ada', 'Ada');
@@ -74,9 +74,7 @@ describe('document collaboration §21', () => {
     const a: EditOp = { kind: 'insert', authorId: 'ada', seq: 1, pos: 5, text: 'A' };
     const b: EditOp = { kind: 'insert', authorId: 'ben', seq: 1, pos: 5, text: 'B' };
     const base = 'hello world';
-    expect(applyOps(base, [a, transformOp(b, a)])).toBe(
-      applyOps(base, [b, transformOp(a, b)]),
-    );
+    expect(applyOps(base, [a, transformOp(b, a)])).toBe(applyOps(base, [b, transformOp(a, b)]));
   });
 
   test('OT insert vs delete and delete vs delete', () => {
@@ -133,10 +131,25 @@ describe('document collaboration §21', () => {
     const notes = mentionNotifications('c1', 'hi @ada and @ben.smith, @ada again', 5);
     expect(notes.map((n) => n.mentioned)).toEqual(['ada', 'ben.smith']);
     expect(notes.every((n) => n.assignedTask)).toBe(true);
-    let states = applyCommentSync([], { id: 'c1', resolved: true, resolvedBy: 'ada', updatedAt: 10 });
-    states = applyCommentSync(states, { id: 'c1', resolved: false, resolvedBy: null, updatedAt: 9 });
+    let states = applyCommentSync([], {
+      id: 'c1',
+      resolved: true,
+      resolvedBy: 'ada',
+      updatedAt: 10,
+    });
+    states = applyCommentSync(states, {
+      id: 'c1',
+      resolved: false,
+      resolvedBy: null,
+      updatedAt: 9,
+    });
     expect(states[0]?.resolved).toBe(true);
-    states = applyCommentSync(states, { id: 'c1', resolved: true, resolvedBy: 'ada', updatedAt: 10 });
+    states = applyCommentSync(states, {
+      id: 'c1',
+      resolved: true,
+      resolvedBy: 'ada',
+      updatedAt: 10,
+    });
     expect(states).toHaveLength(1);
   });
 
@@ -151,7 +164,10 @@ describe('document collaboration §21', () => {
   });
 
   test('offline queue merges over landed ops, conflicts surface', () => {
-    let queue = enqueueOffline({ ops: [] }, { kind: 'insert', authorId: 'ada', seq: 1, pos: 5, text: 'A' });
+    let queue = enqueueOffline(
+      { ops: [] },
+      { kind: 'insert', authorId: 'ada', seq: 1, pos: 5, text: 'A' },
+    );
     queue = enqueueOffline(queue, { kind: 'delete', authorId: 'ada', seq: 2, pos: 0, length: 2 });
     const landed: EditOp[] = [{ kind: 'delete', authorId: 'ben', seq: 1, pos: 0, length: 2 }];
     const { merged, conflicts } = mergeOfflineQueue(queue, landed);
@@ -171,8 +187,20 @@ describe('document collaboration §21', () => {
   });
 
   test('activity feed capped and filtered newest-first', () => {
-    let feed = appendActivity([], { kind: 'join', authorId: 'ada', authorName: 'Ada', detail: '', at: 1 });
-    feed = appendActivity(feed, { kind: 'share', authorId: 'ada', authorName: 'Ada', detail: 'edit link', at: 2 });
+    let feed = appendActivity([], {
+      kind: 'join',
+      authorId: 'ada',
+      authorName: 'Ada',
+      detail: '',
+      at: 1,
+    });
+    feed = appendActivity(feed, {
+      kind: 'share',
+      authorId: 'ada',
+      authorName: 'Ada',
+      detail: 'edit link',
+      at: 2,
+    });
     expect(activityFor(feed)[0]?.kind).toBe('share');
     expect(activityFor(feed, 'join')).toHaveLength(1);
   });

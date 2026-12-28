@@ -84,9 +84,7 @@ export function heartbeat(
   patch: Partial<Omit<PresenceSession, 'author'>>,
   now: number,
 ): PresenceSession[] {
-  return sessions.map((s) =>
-    s.author.id === authorId ? { ...s, ...patch, lastSeenAt: now } : s,
-  );
+  return sessions.map((s) => (s.author.id === authorId ? { ...s, ...patch, lastSeenAt: now } : s));
 }
 
 export function leavePresence(sessions: PresenceSession[], authorId: string): PresenceSession[] {
@@ -136,7 +134,10 @@ export function followAuthor(
   authorId: string,
   targetId: string | null,
 ): PresenceSession[] {
-  if (targetId !== null && (targetId === authorId || !sessions.some((s) => s.author.id === targetId))) {
+  if (
+    targetId !== null &&
+    (targetId === authorId || !sessions.some((s) => s.author.id === targetId))
+  ) {
     return sessions;
   }
   return sessions.map((s) => (s.author.id === authorId ? { ...s, following: targetId } : s));
@@ -168,8 +169,7 @@ export function transformOp(op: EditOp, other: EditOp): EditOp {
     const shift =
       other.pos < op.pos ||
       (other.pos === op.pos &&
-        (other.authorId < op.authorId ||
-          (other.authorId === op.authorId && other.seq < op.seq)));
+        (other.authorId < op.authorId || (other.authorId === op.authorId && other.seq < op.seq)));
     return shift ? { ...op, pos: op.pos + other.text.length } : op;
   }
   // other is a delete of [pos, pos+length)
@@ -197,7 +197,13 @@ export function transformAgainst(op: EditOp, others: EditOp[]): EditOp {
 /** Inverse op for undo; insert inverse needs the inserted text length. */
 export function invertOp(op: EditOp, deletedText = ''): EditOp {
   if (op.kind === 'insert') {
-    return { kind: 'delete', authorId: op.authorId, seq: op.seq, pos: op.pos, length: op.text.length };
+    return {
+      kind: 'delete',
+      authorId: op.authorId,
+      seq: op.seq,
+      pos: op.pos,
+      length: op.text.length,
+    };
   }
   return { kind: 'insert', authorId: op.authorId, seq: op.seq, pos: op.pos, text: deletedText };
 }
@@ -434,7 +440,8 @@ export function mergeOfflineQueue(
 
 /* -------------------------------------------------------------- activity */
 
-export type ActivityKind = 'edit' | 'comment' | 'share' | 'lock' | 'checkout' | 'resolve' | 'join' | 'leave';
+export type ActivityKind =
+  'edit' | 'comment' | 'share' | 'lock' | 'checkout' | 'resolve' | 'join' | 'leave';
 
 export interface ActivityEvent {
   kind: ActivityKind;
@@ -446,10 +453,7 @@ export interface ActivityEvent {
 
 export const ACTIVITY_CAP = 200;
 
-export function appendActivity(
-  feed: ActivityEvent[],
-  event: ActivityEvent,
-): ActivityEvent[] {
+export function appendActivity(feed: ActivityEvent[], event: ActivityEvent): ActivityEvent[] {
   return [...feed, event].slice(-ACTIVITY_CAP);
 }
 
@@ -468,6 +472,5 @@ export const COLLABORATION_STATUS = {
     'Guest/anonymous link editing is permission-modelled (guestAllowed) but not exposed until link serving lands.',
   chatMeeting:
     'No Teams-equivalent chat/meeting integration; comments + @mention task assignment are the collaboration surface.',
-  versionHistory:
-    'Version history list/restore under collaboration depends on §1 version history.',
+  versionHistory: 'Version history list/restore under collaboration depends on §1 version history.',
 } as const;

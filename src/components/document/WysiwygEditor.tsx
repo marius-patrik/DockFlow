@@ -54,6 +54,7 @@ import { BookmarkNode } from '@/components/document/bookmark-extension';
 import { DocumentChartNode } from '@/components/document/chart-extension';
 import { DocumentAccessibilityBar } from '@/components/document/DocumentAccessibilityBar';
 import { DocumentChartBar } from '@/components/document/DocumentChartBar';
+import { DocumentCollaborationBar } from '@/components/document/DocumentCollaborationBar';
 import { DocumentDictateBar } from '@/components/document/DocumentDictateBar';
 import { DocumentDrawBar } from '@/components/document/DocumentDrawBar';
 import { DocumentEditingBar } from '@/components/document/DocumentEditingBar';
@@ -90,16 +91,16 @@ import {
   type DocumentLinksTab,
   followDocumentLink,
 } from '@/components/document/DocumentLinksBar';
+import { DocumentMacrosBar } from '@/components/document/DocumentMacrosBar';
 import { DocumentPictureBar, preparePictureNode } from '@/components/document/DocumentPictureBar';
 import { DocumentPrintBar } from '@/components/document/DocumentPrintBar';
-import { DocumentMacrosBar } from '@/components/document/DocumentMacrosBar';
-import { DocumentShortcutsBar } from '@/components/document/DocumentShortcutsBar';
 import {
   DocumentReviewBar,
   REVIEW_AUTHOR_KEY,
   TRACK_CHANGES_KEY,
 } from '@/components/document/DocumentReviewBar';
 import { DocumentShapesBar } from '@/components/document/DocumentShapesBar';
+import { DocumentShortcutsBar } from '@/components/document/DocumentShortcutsBar';
 import { DocumentSmartArtBar } from '@/components/document/DocumentSmartArtBar';
 import {
   DocumentSymbolsBar,
@@ -178,7 +179,7 @@ import {
   NUMBER_FORMATS,
   normalizeListFormat,
 } from '@/lib/document/list-format';
-import { MULTILEVEL_GALLERY, levelMarker } from '@/lib/document/lists';
+import { levelMarker, MULTILEVEL_GALLERY } from '@/lib/document/lists';
 import {
   ADD_SPACE_AFTER_PT,
   ADD_SPACE_BEFORE_PT,
@@ -966,6 +967,7 @@ export function WysiwygEditor({
   const [printOpen, setPrintOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [macrosOpen, setMacrosOpen] = useState(false);
+  const [collaborationOpen, setCollaborationOpen] = useState(false);
   const [viewSettings, setViewSettings] = useState<ViewSettings>(() => {
     try {
       return normalizeViewSettings(JSON.parse(localStorage.getItem(VIEW_SETTINGS_KEY) ?? '{}'));
@@ -4003,6 +4005,12 @@ export function WysiwygEditor({
                 onSelect: () => setMacrosOpen((open) => !open),
               },
               {
+                id: 'document.view.collaboration',
+                label: t('document.collaboration', 'Collaboration'),
+                checked: collaborationOpen,
+                onSelect: () => setCollaborationOpen((open) => !open),
+              },
+              {
                 id: 'document.view.split',
                 label: t('document.viewSplit', 'Split window'),
                 checked: viewSettings.split,
@@ -4141,6 +4149,9 @@ export function WysiwygEditor({
       {shortcutsOpen ? <DocumentShortcutsBar onClose={() => setShortcutsOpen(false)} /> : null}
       {macrosOpen && editor ? (
         <DocumentMacrosBar editor={editor} onClose={() => setMacrosOpen(false)} />
+      ) : null}
+      {collaborationOpen && editor ? (
+        <DocumentCollaborationBar editor={editor} onClose={() => setCollaborationOpen(false)} />
       ) : null}
       {insertOpen && editor ? (
         <DocumentInsertBar editor={editor} onClose={() => setInsertOpen(false)} />
@@ -4719,14 +4730,18 @@ export function WysiwygEditor({
             <section
             </section>
       </section>
+
 import { TableKit } from '@tiptap/extension-table';
+
   type DocumentReferencesTab,
   DocumentReferencesBar,
 } from '@/components/document/DocumentReferencesBar';
+
 import { REFERENCE_NODES } from '@/components/document/references-extension';
+
   const [referencesTab, setReferencesTab] = useState<DocumentReferencesTab | null>(null);
       ...REFERENCE_NODES,
-      TableKit.configure({ table: { resizable: true } }),
+      TableKit.configure({ resizable: true }),
                 id: 'document.references.contents',
                 label: t('document.refContents', 'Contents'),
                 checked: referencesTab === 'contents',
@@ -4862,9 +4877,9 @@ import { type DesignTab, DocumentDesignBar } from '@/components/document/Documen
           className={`dockflow-doc-page dockflow-doc-editor relative mx-auto rounded-sm${showMarks ? ' dockflow-doc-show-marks' : ''}`}
           style={
               width: `min(100%, ${PAPER_WIDTH_CM[pageSetup.paper]}cm)`,
-              padding: `${pageSetup.marginCm}cm`,
+              padding: `$pageSetup.marginCmcm`,
               fontFamily: pageSetup.fontFamily,
-              fontSize: `${pageSetup.fontSizePt}pt`,
+              fontSize: `$pageSetup.fontSizePtpt`,
               ...(design
                 ? {
                     ...designCssVariables(design),
@@ -4879,7 +4894,7 @@ import { type DesignTab, DocumentDesignBar } from '@/components/document/Documen
               className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
                 style={{
                   fontFamily: design.watermark.fontFamily,
-                  fontSize: `${design.watermark.sizePt}pt`,
+                  fontSize: `$design.watermark.sizePtpt`,
                   color: design.watermark.colour,
                   opacity: design.watermark.opacity,
                   transform: design.watermark.layout === 'diagonal' ? 'rotate(-45deg)' : undefined,
@@ -4894,10 +4909,9 @@ import { type DesignTab, DocumentDesignBar } from '@/components/document/Documen
                 src={design.watermark.picture}
                 alt=""
                 style={{
-                  width: `${design.watermark.scale * 100}%`,
+                  width: `$design.watermark.scale * 100%`,
                   opacity: design.watermark.opacity,
-                  filter: design.watermark.washout ? 'grayscale(1) brightness(1.6)' : undefined,
-          {design && pageBorderCss(design.pageBorder) ? (
+                  filter: design.watermark.washout ? 'grayscale(1) brightness(1.6)' : undefined,design && pageBorderCss(design.pageBorder) ? (
             <div
               aria-hidden
               className="pointer-events-none absolute"
