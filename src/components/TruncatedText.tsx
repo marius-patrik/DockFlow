@@ -23,8 +23,10 @@ export function TruncatedText({
   const ref = useRef<HTMLSpanElement>(null);
   const [clipped, setClipped] = useState(false);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: re-measure when text/lines change the rendered box
   useEffect(() => {
+    // text/lines are re-measure triggers: they change the rendered box.
+    void text;
+    void lines;
     const el = ref.current;
     if (!el) return;
     const measure = () => {

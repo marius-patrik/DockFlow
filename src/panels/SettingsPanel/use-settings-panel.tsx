@@ -1,7 +1,7 @@
 /** Extracted from ../SettingsPanel.tsx (ratchet split): settings navigation, values and contributions hook. Behavior preserved verbatim. */
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Save } from 'lucide-react';
-import { lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RotateCcw, Search, Settings } from '@/components/AnimatedIcon';
 import type { PendingDangerousSetting } from '@/components/settings/SettingsDialogs';
@@ -37,8 +37,9 @@ import { matchesSectionQuery } from '@/lib/settings-search/matches-section-query
 import { matchesSettingQuery } from '@/lib/settings-search/matches-setting-query';
 import { scoreSettingMatch } from '@/lib/settings-search/score-setting-match';
 import {
+  firstSectionIdForSurface,
+  initialSettingsTab,
   type SettingsSurface,
-  sectionBelongsToSurface,
   surfaceTitle,
   viewBelongsToSurface,
 } from '@/lib/settings-surface';
@@ -53,39 +54,19 @@ import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
-/**
- * Heavy sub-views are code-split out of the Settings chunk so opening the
- * panel only loads the form: Monaco (via `@/lib/monaco`, which imports the
- * full monaco-editor) is only needed for the JSON tab, the theme editor
- * mounts ~128 variable rows, and the colour picker pulls react-colorful.
- * Nav hover/focus prefetches them so the click still feels instant.
- */
-export const ThemeEditor = lazy(() =>
-  import('@/components/ThemeEditor').then((module) => ({ default: module.ThemeEditor })),
-);
-export const ProfileStackEditor = lazy(() =>
-  import('@/components/ProfileStackEditor').then((module) => ({
-    default: module.ProfileStackEditor,
-  })),
-);
-export const ContextMenuEditor = lazy(() =>
-  import('@/components/ContextMenuEditor').then((module) => ({
-    default: module.ContextMenuEditor,
-  })),
-);
-export const LanguageServersSettings = lazy(() =>
-  import('@/components/LanguageServersSettings').then((module) => ({
-    default: module.LanguageServersSettings,
-  })),
-);
-export const prefetchLanguageServers = () => void import('@/components/LanguageServersSettings');
-export const prefetchThemeEditor = () => void import('@/components/ThemeEditor');
-export const prefetchContextMenuEditor = () => void import('@/components/ContextMenuEditor');
-export const prefetchProfileEditor = () => void import('@/components/ProfileStackEditor');
-export const prefetchJsonView = () => {
-  void import('@monaco-editor/react');
-  void import('@/lib/monaco');
-};
+export {
+  ContextMenuEditor,
+  LanguageServersSettings,
+  ProfileStackEditor,
+  prefetchContextMenuEditor,
+  prefetchJsonView,
+  prefetchLanguageServers,
+  prefetchProfileEditor,
+  prefetchThemeEditor,
+  ThemeEditor,
+} from './lazy-editors';
+
+import { prefetchJsonView } from './lazy-editors';
 
 export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
   const title = surfaceTitle(surface);
@@ -101,15 +82,14 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
   const [savedValues, setSavedValues] = useState<SettingsValues>(initial.values);
   const [localUpdatedAt, setLocalUpdatedAt] = useState<string | null>(initial.updatedAt);
   const [sectionId, setSectionId] = useState(
-    SETTINGS_SCHEMA.sections.find((section) => sectionBelongsToSurface(section.id, surface))?.id ??
-      '',
+    firstSectionIdForSurface(SETTINGS_SCHEMA.sections, surface),
   );
   const [search, setSearch] = useState('');
   const [tab, setTab] = useState(() => {
     try {
       const pending = sessionStorage.getItem('dockflow.pendingSettingsTab');
       if (pending) sessionStorage.removeItem('dockflow.pendingSettingsTab');
-      return pending && viewBelongsToSurface(pending, surface) ? pending : 'form';
+      return initialSettingsTab(surface, pending);
     } catch {
       return 'form';
     }

@@ -40,3 +40,16 @@ export function viewBelongsToSurface(viewId: string, surface: SettingsSurface): 
 export function surfaceTitle(surface: SettingsSurface): string {
   return surface === 'appearance' ? 'Appearance' : 'Preferences';
 }
+
+/** First form section belonging to a surface (panel initial section). */
+export function firstSectionIdForSurface(
+  sections: readonly { id: string }[],
+  surface: SettingsSurface,
+): string {
+  return sections.find((section) => sectionBelongsToSurface(section.id, surface))?.id ?? '';
+}
+
+/** Deep-linked tab if it belongs to this surface, else the form view. */
+export function initialSettingsTab(surface: SettingsSurface, pending: string | null): string {
+  return pending && viewBelongsToSurface(pending, surface) ? pending : 'form';
+}

@@ -7,7 +7,6 @@ import {
   GitFork,
   Link2,
   Lock,
-  MapPin,
   Pencil,
   Plus,
   Star,
@@ -16,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { MapPin } from '@/components/AnimatedIcon';
 import { PanelError } from '@/components/PanelStates';
 import { Tip } from '@/components/Tip';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';

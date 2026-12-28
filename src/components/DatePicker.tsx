@@ -49,7 +49,7 @@ export function DatePicker({
     const base = selected ?? new Date();
     return { year: base.getFullYear(), month: base.getMonth() };
   });
-  const gridRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLFieldSetElement>(null);
 
   const firstDay = localeFirstDay(locale);
   const days = calendarGrid(view.year, view.month, firstDay);
@@ -129,7 +129,7 @@ export function DatePicker({
             aria-describedby={ariaDescribedBy}
             aria-invalid={ariaInvalid || undefined}
             className={cn(
-              'flex h-9 w-full cursor-pointer items-center gap-2 rounded-md border border-input bg-transparent px-3 text-left text-sm shadow-xs outline-hidden transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20',
+              'flex h-9 w-full cursor-pointer items-center gap-2 rounded-md border border-input bg-transparent px-3 text-left text-sm shadow-xs outline-hidden transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20',
               !selected && 'text-muted-foreground',
               className,
             )}
@@ -171,20 +171,18 @@ export function DatePicker({
           {weekdayLabels.map((weekday) => (
             <span
               key={weekday}
-              className="flex h-6 items-center justify-center text-[11px] font-medium text-muted-foreground capitalize"
+              className="flex h-6 items-center justify-center text-[0.6875rem] font-medium text-muted-foreground capitalize"
             >
               {weekday}
             </span>
           ))}
         </div>
-        {/* biome-ignore lint/a11y/useSemanticElements: day grid is a button group, arrow-key roving handled here */}
-        <div
+        <fieldset
           ref={gridRef}
-          role="group"
-          aria-label={monthLabel}
-          className="grid grid-cols-7 gap-0.5"
+          className="m-0 grid min-w-0 grid-cols-7 gap-0.5 border-0 p-0"
           onKeyDown={onGridKeyDown}
         >
+          <legend className="sr-only">{monthLabel}</legend>
           {days.map((day) => {
             const isSelected = day.iso === value;
             const isToday = day.iso === todayIso;
@@ -210,7 +208,7 @@ export function DatePicker({
               </button>
             );
           })}
-        </div>
+        </fieldset>
         <div className="flex items-center justify-between">
           <Button
             type="button"
