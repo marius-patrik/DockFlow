@@ -39,9 +39,15 @@ name: CI
   push:
     branches: [dev, main]
   pull_request:
-    # Default types + ready_for_review: drafts skip every job, so
-    # marking ready must trigger the first full run.
-    types: [opened, synchronize, reopened, ready_for_review]
+    # Base dev/main only: stack children (base = parent branch)
+    # queueing full CI saturated the queue (measured 2026-12-28
+    # 22:25 CET: 93/100 queued runs were stack children, roots
+    # starved). A child cannot merge to dev until retargeted;
+    # retarget fires `edited`, which runs full CI on the exact
+    # tree that would land. Drafts skip every job, so
+    # ready_for_review triggers the first full run.
+    branches: [dev, main]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
   workflow_dispatch:
     inputs:
       desktop_trial:

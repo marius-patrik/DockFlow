@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import {
@@ -116,5 +116,15 @@ describe('desktop runner pool routing (named jobs)', () => {
 describe('desktopRunner alias', () => {
   test('typecheckRunner is the same route function', () => {
     expect(typecheckRunner).toBe(desktopRunner);
+  });
+});
+
+describe('stack-child queue guard', () => {
+  test('CI and Up-to-date trigger only for base dev/main, retarget re-runs', () => {
+    for (const wf of ['ci.yml', 'up-to-date.yml']) {
+      const yml = readFileSync(path.join(import.meta.dir, '../../.github/workflows', wf), 'utf8');
+      expect(yml).toContain('branches: [dev, main]');
+      expect(yml).toContain('edited');
+    }
   });
 });
