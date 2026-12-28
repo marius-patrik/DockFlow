@@ -103,6 +103,7 @@ import {
   validateShortcutSet,
 } from '../lib/image-engine';
 import { searchFilters } from '../lib/image-filter-catalogue';
+import { filtersSummary, searchFiltersCases } from '../lib/image-filters';
 import { historySummary, searchHistoryCases } from '../lib/image-history';
 import {
   generatorSummary,
@@ -454,6 +455,13 @@ import {
   retouchReport,
   verifyRetouch,
 } from './image-retouch-verify';
+import {
+  filtersPreview,
+  filtersProbe,
+  filtersReport,
+  type PreviewFilter,
+  verifyFilters,
+} from './image-filters-verify';
 import { runImageScript, runPlugin, scriptApiProbe, verifyScriptApi } from './image-scripting';
 import {
   rangeReport,
@@ -7032,6 +7040,51 @@ export const imageRouter = t.router({
       historyPreview(await load(ctx.session.user.id, input.id), {
         steps: input.steps,
         nonLinear: input.nonLinear,
+      }),
+    ),
+
+  // --- Slice 38: filters verification (§53) ---
+  filtersCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => ({
+      cases: searchFiltersCases(input?.query ?? ''),
+      summary: filtersSummary(),
+    })),
+  verifyFilters: protectedProcedure.query(() => verifyFilters()),
+  filtersProbe: protectedProcedure
+    .input(z.object({ id: z.string().max(100) }))
+    .query(({ input }) => {
+      try {
+        return filtersProbe(input.id);
+      } catch (e) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
+      }
+    }),
+  filtersReport: protectedProcedure
+    .input(idInput)
+    .query(async ({ ctx, input }) => filtersReport(await load(ctx.session.user.id, input.id))),
+  filtersPreview: protectedProcedure
+    .input(
+      idInput.extend({
+        filter: z.enum([
+          'gaussian-blur',
+          'motion-blur',
+          'sharpen',
+          'emboss',
+          'find-edges',
+          'mosaic',
+          'add-noise',
+          'clouds',
+          'solarize',
+          'twirl',
+        ]),
+        amount: z.number().min(0).max(100),
+      }),
+    )
+    .query(async ({ ctx, input }) =>
+      filtersPreview(await load(ctx.session.user.id, input.id), {
+        filter: input.filter as PreviewFilter,
+        amount: input.amount,
       }),
     ),
 
