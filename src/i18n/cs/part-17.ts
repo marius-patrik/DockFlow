@@ -1,5 +1,9 @@
 /** Czech translations, part 17 of 17 — merged by ../cs.ts. */
 export default {
+  promptDialog: {
+    cancel: 'Zrušit',
+    confirm: 'Potvrdit',
+  },
   kicadView3d: {
     explode: 'Rozložit',
     paste: 'pasta',

@@ -17,6 +17,7 @@ import { MruSwitcher } from '@/components/MruSwitcher';
 import { FloatingOmnibar } from '@/components/Omnibar';
 import { PanelErrorBoundary } from '@/components/PanelStates';
 import { PinnedAppsHost } from '@/components/PinnedApps';
+import { PromptDialogHost } from '@/components/PromptDialogHost';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { ShellLayoutProvider } from '@/components/ShellLayout';
 import { TitleBar } from '@/components/TitleBar';
@@ -950,6 +951,7 @@ function DockflowShell() {
       {(zenMode && zenSilentNotifications) || notificationsDoNotDisturb ? null : (
         <Toaster timeout={resolveToastDurationMs(toastDuration)} />
       )}
+      <PromptDialogHost />
     </div>
   );
 }
