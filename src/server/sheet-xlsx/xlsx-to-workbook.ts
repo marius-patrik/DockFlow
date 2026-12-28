@@ -435,3 +435,12 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
   };
 }
 import type { SheetWorkbook, SheetWorksheet } from '../../lib/sheet-model';
+import { readCellStylesFromXlsx } from './cell-styles-xml';
+  const namedStyles = await readCellStylesFromXlsx(bytes);
+  const cellStyleAssignments: SheetWorkbook['cellStyleAssignments'] = {};
+  for (const [index, assignments] of Object.entries(namedStyles.assignmentsBySheetIndex)) {
+    const sheetId = sheetOrder[Number(index)];
+    if (sheetId) cellStyleAssignments[sheetId] = assignments;
+    cellStyles: namedStyles.cellStyles,
+    deletedBuiltInCellStyles: [],
+    cellStyleAssignments,
