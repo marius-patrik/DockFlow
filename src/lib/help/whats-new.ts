@@ -153,6 +153,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'The canonical todo list moved to .agents/TODO.md, with plan.md at the repo root symlinking to it',
+    surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Welcome "Pick a look" cards now apply the profile look instantly — the picker preloads the profile layers before activating, and the macOS colour layer loads again',
     surface: 'Welcome',
   },
