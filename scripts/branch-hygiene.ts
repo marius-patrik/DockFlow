@@ -31,7 +31,11 @@
  *      no open PR gets a DRAFT PR into dev (or onto its stacked
  *      parent PR) — orphan branches cannot be forgotten, and
  *      draft means unfinished work never lands itself;
- *   5. auto-merge arming is capped (landing efficiency): every
+ *   5. superseded constituent PRs of merged batches close
+ *      automatically (recorded head sha / ancestor / patch-
+ *      equivalent proof, planSupersededClose) and their clean
+ *      branch/worktree is deleted in the same run;
+ *   6. auto-merge arming is capped (landing efficiency): every
  *      eligible land-all batch PR plus at most the oldest ready
  *      PR into dev (merge commit, never squash; hold/no-auto-merge
  *      opts out) — arming the whole pile under strict protection
@@ -46,8 +50,11 @@ import path from 'node:path';
 import {
   type BranchInfo,
   classifyBranches,
+  isBatchPr,
   PROTECTED_BRANCHES,
+  parseBatchStacks,
   planAutoMerge,
+  planSupersededClose,
   staleTips,
   wipDecision,
 } from './branch-hygiene-classify';
@@ -118,6 +125,7 @@ const chunk = <T>(items: T[], size: number): T[][] => {
 interface Pr {
   number: number;
   headRefName: string;
+  headRefOid: string;
   baseRefName: string;
   isDraft: boolean;
   labels: { name: string }[];
@@ -137,7 +145,7 @@ async function openPrs(): Promise<Pr[]> {
     '--limit',
     '500',
     '--json',
-    'number,headRefName,baseRefName,isDraft,labels,autoMergeRequest,mergeStateStatus',
+    'number,headRefName,headRefOid,baseRefName,isDraft,labels,autoMergeRequest,mergeStateStatus',
   ]);
   if (r.code !== 0)
     throw new Error(`cannot list open PRs (refusing to act blind): ${r.out.trim()}`);
@@ -382,6 +390,84 @@ async function deleteBranches(
   }
 }
 
+/**
+ * Close open PRs whose content already landed via a merged batch.
+ * Evidence is mechanical (planSupersededClose); a constituent that
+ * advanced after its batch merged stays open. Returns the PRs
+ * still open; closed heads are deleted (clean worktree only) so
+ * sync/classify cannot resurrect them as orphan tips.
+ */
+async function closeSuperseded(prs: Pr[], dirty: Set<string>, wts: Worktree[]): Promise<Pr[]> {
+  const merged = await run([
+    'gh',
+    'pr',
+    'list',
+    '--repo',
+    repoSlug,
+    '--state',
+    'merged',
+    '--limit',
+    '100',
+    '--json',
+    'number,headRefName,body',
+  ]);
+  if (merged.code !== 0) {
+    warnings.push(
+      `superseded-close: cannot list merged batches: ${merged.out.trim().slice(0, 200)}`,
+    );
+    return prs;
+  }
+  const batches = (
+    JSON.parse(merged.out) as { number: number; headRefName: string; body: string }[]
+  )
+    .filter((b) => isBatchPr(b.headRefName))
+    .map((b) => ({ number: b.number, stacks: parseBatchStacks(b.body ?? '') }));
+  const ancestorOfBase = new Set<number>();
+  const patchEquivalent = new Set<number>();
+  await pool(prs, 16, async (pr) => {
+    const head = `origin/${pr.headRefName}`;
+    if ((await run(['git', 'rev-parse', '--verify', '--quiet', head])).code !== 0) return;
+    if (await isAncestor(head, 'origin/dev')) ancestorOfBase.add(pr.number);
+    const cherry = await run(['git', 'cherry', 'origin/dev', head]);
+    if (cherry.code === 0 && !cherry.out.split('\n').some((l) => l.startsWith('+')))
+      patchEquivalent.add(pr.number);
+  });
+  const plan = planSupersededClose({
+    openPrs: prs.map((p) => ({ ...p, headSha: p.headRefOid })),
+    mergedBatches: batches,
+    ancestorOfBase,
+    patchEquivalent,
+    dirty,
+  });
+  console.log(
+    `superseded-close ${apply ? '' : '(dry-run) '}${plan.length}` +
+      (plan.length ? `: ${plan.map((c) => `#${c.number} (${c.reason})`).join(', ')}` : ''),
+  );
+  if (!apply || plan.length === 0) return prs;
+  const closed = new Set<number>();
+  for (const c of plan) {
+    const r = await run([
+      'gh',
+      'pr',
+      'close',
+      String(c.number),
+      '--repo',
+      repoSlug,
+      '--delete-branch',
+      '--comment',
+      `Closed automatically by branch hygiene: superseded — ${c.reason}.`,
+    ]);
+    if (r.code === 0) closed.add(c.number);
+    else warnings.push(`superseded-close #${c.number}: ${r.out.trim().slice(0, 200)}`);
+  }
+  const heads = plan.filter((c) => closed.has(c.number)).map((c) => c.headRefName);
+  if (heads.length) {
+    const [local, remote] = await Promise.all([refs('refs/heads'), refs('refs/remotes/origin')]);
+    await deleteBranches(heads, local, remote, wts);
+  }
+  return prs.filter((p) => !closed.has(p.number));
+}
+
 async function ensureDraftPrs(
   tips: string[],
   branches: BranchInfo[],
@@ -517,7 +603,7 @@ async function main() {
       }
       if (fetch.code !== 0) throw new Error(`fetch failed: ${fetch.out.trim()}`);
     }
-    const prs = await openPrs();
+    let prs = await openPrs();
     const wts = remoteOnly ? [] : await worktrees();
     const dirty = new Set(
       wts.filter((w) => (w.dirty || w.locked) && w.branch).map((w) => w.branch as string),
@@ -528,6 +614,7 @@ async function main() {
         `${localOnly ? ' local-only' : ''} open PRs=${prs.length} dirty=${dirty.size} min-age=${minAgeMinutes}m`,
     );
 
+    if (!noPrs && !localOnly) prs = await closeSuperseded(prs, dirty, wts);
     let diverged = new Set<string>();
     if (!remoteOnly) {
       const [local, remote] = await Promise.all([refs('refs/heads'), refs('refs/remotes/origin')]);

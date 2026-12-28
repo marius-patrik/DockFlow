@@ -307,7 +307,7 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   clean worktrees, draft-PRs orphan tips, keeps auto-merge capped
   (batch PRs + oldest landable PR into `dev`, excess disarmed;
   `hold`/`no-auto-merge` opts out). Ready = ready-for-review;
-  draft = WIP, never lands, runs no CI; behind-base PRs skip all CI shards incl. docs (Up-to-date blocks merge; update = new head = full CI). Dev/main push CI cancels superseded runs. WIP limit 24 tips+dirty in `scripts/dispatch.ts` (integration exempt); one tip per stack — extending a stack deletes its ancestor branch/worktree, hygiene enforces within 30 min.
+  superseded constituent PRs of merged batches close automatically (land-all on merge + hygiene sweep, exact recorded head/patch-equivalent proof; advanced constituents stay open) with clean branch/worktree deleted same run; draft = WIP, never lands, runs no CI; behind-base PRs skip all CI shards incl. docs (Up-to-date blocks merge; update = new head = full CI). Dev/main push CI cancels superseded runs. WIP limit 24 tips+dirty in `scripts/dispatch.ts` (integration exempt); one tip per stack — extending a stack deletes its ancestor branch/worktree, hygiene enforces within 30 min.
 - Worktree-by-default (enforced): dispatch via
   `bun scripts/dispatch.ts <task>` (slot + worktree/branch off `dev` +
   `.slot.env`; no shared checkout). One agent = one slot/worktree/

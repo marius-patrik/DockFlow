@@ -55,6 +55,10 @@
  * re-lands recursively (bisect), so one bad tip cannot block the
  * whole batch; the failed parent PR is closed first.
  *
+ * A merged batch closes its constituent PRs automatically
+ * (exact recorded head sha; advanced constituents stay open),
+ * and branch hygiene repeats the sweep every 30 min.
+ *
  * Safety: integration lock (shared with merge-queue), dirty
  * worktrees are skipped untouched (running agents), a branch whose
  * tip moved mid-land is skipped, dev/main/current never touched,
@@ -549,6 +553,8 @@ type BatchResult = {
   dir: string;
   landed: string[];
   failed: string[];
+  /** Constituent head shas at pre-merge: superseded-close proof. */
+  stacks: { branch: string; sha: string }[];
 };
 
 /** Merge one ref into dir, union-resolving conflicts. True on success. */
@@ -629,9 +635,13 @@ async function buildBatch(
   if (added.code !== 0) throw new Error(`batch ${index + 1} worktree: ${added.out.slice(0, 300)}`);
   const landed: string[] = [];
   const failed: string[] = [];
+  const stacks: { branch: string; sha: string }[] = [];
   for (const tip of tips) {
-    if (await mergeUnion(dir, tip, `${branch} <- ${tip}`)) landed.push(tip);
-    else failed.push(tip);
+    const sha = (await git(['rev-parse', tip])).out.trim();
+    if (await mergeUnion(dir, tip, `${branch} <- ${tip}`)) {
+      landed.push(tip);
+      stacks.push({ branch: tip, sha });
+    } else failed.push(tip);
   }
   if (!skipVerify && landed.length > 0) {
     // Local gate: format/lint-fix changed files in the batch and commit
@@ -659,7 +669,7 @@ async function buildBatch(
     if (problem) console.log(`  ${branch}: verify: ${problem} (batch still lands; CI gates)`);
   }
   console.log(`batch ${index + 1}: ${landed.length}/${tips.length} tip(s) pre-merged`);
-  return { branch, dir, landed, failed };
+  return { branch, dir, landed, failed, stacks };
 }
 
 /** Required checks on dev (strict protection); names are contract. */
@@ -751,6 +761,52 @@ async function closeBatchPr(batch: BatchResult, reason: string) {
     console.log(`  ${batch.branch}: close failed: ${closed.out.trim().slice(-200)}`);
 }
 
+/** Constituent branches whose PR land-all closed as superseded. */
+const supersededClosed = new Set<string>();
+
+/**
+ * A merged batch supersedes its constituent PRs (Patrik
+ * 2026-12-28: automatic). Close each constituent PR still open at
+ * the exact head sha the batch pre-merged; one that advanced since
+ * has new work and stays open. Branch hygiene repeats this every
+ * 30 min from the batch PR body, so a dead land-all still drains.
+ */
+async function closeSupersededConstituents(batch: BatchResult) {
+  for (const stack of batch.stacks) {
+    const view = await gh([
+      'pr',
+      'view',
+      stack.branch,
+      '--repo',
+      repoSlug,
+      '--json',
+      'number,state,headRefOid',
+    ]);
+    if (view.code !== 0) continue;
+    let pr: { number: number; state: string; headRefOid: string };
+    try {
+      pr = JSON.parse(view.out);
+    } catch {
+      continue;
+    }
+    if (pr.state !== 'OPEN' || pr.headRefOid !== stack.sha) continue;
+    const closed = await gh([
+      'pr',
+      'close',
+      String(pr.number),
+      '--repo',
+      repoSlug,
+      '--delete-branch',
+      '--comment',
+      `Closed automatically by land-all: superseded by merged batch ${batch.branch} at recorded head.`,
+    ]);
+    if (closed.code === 0) {
+      supersededClosed.add(stack.branch);
+      console.log(`  superseded-close #${pr.number} (${stack.branch})`);
+    } else console.log(`  superseded-close #${pr.number} failed: ${closed.out.trim().slice(-200)}`);
+  }
+}
+
 async function landBatch(batch: BatchResult): Promise<LandBatchOutcome> {
   // Attempts are consumed ONLY by BEHIND/DIRTY re-updates. Pending
   // checks (runner queue) poll until the deadline without burning
@@ -777,7 +833,7 @@ async function landBatch(batch: BatchResult): Promise<LandBatchOutcome> {
       '--title',
       `Land batch: ${batch.landed.length} stack(s)`,
       '--body',
-      `Parallel union pre-merge batch (scripts/land-all.ts --batches).\n\nStacks:\n${batch.landed.map((t) => `- ${t}`).join('\n')}`,
+      `Parallel union pre-merge batch (scripts/land-all.ts --batches).\n\nStacks:\n${batch.stacks.map((t) => `- ${t.branch} @ ${t.sha}`).join('\n')}`,
     ]);
     // Arm auto-merge: GitHub lands it the moment required checks
     // pass, even if this process dies while polling.
@@ -905,6 +961,7 @@ async function landBatches(
     const outcome = await landBatch(batch);
     if (outcome === 'landed') {
       for (const t of batch.landed) landed.add(t);
+      await closeSupersededConstituents(batch);
       await git(['fetch', 'origin', base]);
       return;
     }
@@ -943,7 +1000,7 @@ async function cleanup(merged: string[], wts: Map<string, string>, landedNow: Se
   let removed = 0;
   for (const b of merged) {
     if (b === current || b === base || b === 'main') continue;
-    if (landedNow.has(b) && !cleanupLanded) continue;
+    if (landedNow.has(b) && !cleanupLanded && !supersededClosed.has(b)) continue;
     const dir = wts.get(b);
     if (dir) {
       if (!(await isClean(dir))) continue;
