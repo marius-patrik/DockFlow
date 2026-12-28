@@ -26,12 +26,18 @@ export interface Conversation {
   model: string | null;
   kind: ConversationKind;
   agentId: string | null;
+  /** Per-conversation message seq counter + owner read cursor (#297). */
+  lastSeq: number;
+  lastReadSeq: number;
+  unreadCount: number;
   createdAt: string;
   updatedAt: string;
 }
 
 export interface StoredMessage {
   id: number | string;
+  /** Per-conversation sequence (#297); absent on pre-slice mirror rows. */
+  seq?: number | null;
   role: string;
   /** UIMessage parts for chat/Assistant; chat parts + acp-* parts for agents. */
   parts: unknown;
@@ -104,7 +110,15 @@ export function loadMirror(): ChatMirror {
     if (!raw) return EMPTY_MIRROR;
     const parsed = JSON.parse(raw) as Partial<ChatMirror>;
     return {
-      conversations: Array.isArray(parsed.conversations) ? parsed.conversations : [],
+      // Mirrors written before #297 lack the seq/cursor fields.
+      conversations: Array.isArray(parsed.conversations)
+        ? parsed.conversations.map((conversation) => ({
+            ...conversation,
+            lastSeq: conversation.lastSeq ?? 0,
+            lastReadSeq: conversation.lastReadSeq ?? 0,
+            unreadCount: conversation.unreadCount ?? 0,
+          }))
+        : [],
       selectedId: typeof parsed.selectedId === 'number' ? parsed.selectedId : null,
       model: typeof parsed.model === 'string' ? parsed.model : '',
       messages: parsed.messages && typeof parsed.messages === 'object' ? parsed.messages : {},
