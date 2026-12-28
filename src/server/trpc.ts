@@ -7,7 +7,7 @@ import { acpRouter } from './acp';
 import { adminRouter } from './admin';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { assistantRouter } from './assistant';
-import { configuredProviders, getAuth, passkeyConfigured } from './auth';
+import { configuredProviders, getAuth, getPasskeyConfig } from './auth';
 import { blenderRouter } from './blender';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { browserRouter } from './browser';
@@ -75,7 +75,15 @@ export const appRouter = t.router({
     time: new Date().toISOString(),
   })),
   me: t.procedure.query(({ ctx }) => ctx.session?.user ?? null),
-  authProviders: t.procedure.query(() => ({ ...configuredProviders, passkey: passkeyConfigured })),
+  authProviders: t.procedure.query(() => {
+    const passkey = getPasskeyConfig();
+    return {
+      ...configuredProviders,
+      passkey: Boolean(passkey),
+      // Client shows passkey UI only on an origin the ceremony accepts.
+      passkeyOrigins: passkey?.origins ?? [],
+    };
+  }),
   admin: adminRouter,
   db: databaseRouter,
   settings: settingsRouter,

@@ -429,16 +429,6 @@ export function useWysiwygEditorEffects({
             .focus()
             .setMark('characterFormat', { ...current, fontSizePt: size })
             .run();
-        } else if (
-          mod &&
-          !event.shiftKey &&
-          !event.altKey &&
-          ['KeyL', 'KeyE', 'KeyR', 'KeyJ'].includes(event.code)
-        ) {
-          const align = { KeyL: 'left', KeyE: 'center', KeyR: 'right', KeyJ: 'justify' }[
-            event.code
-          ] as 'left' | 'center' | 'right' | 'justify';
-          editor.chain().focus().setTextAlign(align).run();
         } else if (mod && event.code === 'KeyT') {
           setPara({ firstLineIndentCm: event.shiftKey ? null : -1.27 });
         } else if (mod && !event.shiftKey && ['Digit1', 'Digit2', 'Digit5'].includes(event.code)) {

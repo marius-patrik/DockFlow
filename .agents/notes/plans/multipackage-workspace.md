@@ -4,7 +4,10 @@ Status: **plan only, awaiting Patrik's approval to implement**
 (rewritten 2026-12-28 to Patrik's shape, replacing the
 2026-12-27 coarse apps+engines draft). Nothing has migrated
 except `apps/native` (Tauri, moved 2026-12-28). Issue #319,
-DECISIONS row 91. Form follows function.
+DECISIONS row 91. Plugin runtime/lifecycle/cooperation contract:
+`cordis-plugin-system.md` (TODO row 197, issue #570) — core boots
+with any plugin absent, manifest projection, typed services.
+Form follows function.
 
 ## Decided shape (Patrik, 2026-12-28)
 
@@ -80,16 +83,16 @@ Hard edges, each a manifest fact plus a boundary-gate rule:
   or keychain crypto. Keychain is client-only zero-knowledge;
   its `functions/` are pure crypto the client runs, and the
   server manifest simply cannot see them.
-- Plugins never depend on each other. Shared need between two
-  plugins means the shared part moves to `lib` first, in its
-  own merge, before either plugin uses it. This is the rule
-  that keeps 24 plugins from becoming a second monolith.
+- Plugins never import each other. Cooperation is typed
+  Cordis services/events/contribution points (`inject`,
+  optional = degrade when absent); shared contracts live in
+  `lib`. This keeps 24 plugins from becoming a second
+  monolith while letting them cooperate (row 197).
 - `lib` never depends on plugins/client/server. The registry
-  types live in `lib`; composition (the explicit plugin list)
-  lives in `client` and `server`. No dynamic discovery in
-  phase 1: explicit lists keep lazy chunking and tree-shaking
-  deterministic. Third-party plugin loading is a later,
-  separate decision.
+  types live in `lib`; composition is the generated plugin
+  index (manifest projection, row 197) plus persisted enable
+  state — core imports no plugin, any plugin can be absent.
+  Third-party runtime install is decision D2 there.
 - Resourcepacks are data + translations only. No code imports
   from a pack except through the pack's exports map (profile,
   layout, theme, icons, keybindings, context-menu, language

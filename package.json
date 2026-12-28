@@ -7,7 +7,7 @@
     "build": "rsbuild build",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:push": "drizzle-kit push",
+    "db:push": "bun run scripts/db-push.ts",
     "db:studio": "drizzle-kit studio",
     "dev": "rsbuild dev",
     "format": "biome check --write .",
@@ -37,7 +37,8 @@
     "github:sync": "bun run scripts/github-sync-branches.ts",
     "github:protection": "bun run scripts/branch-protection.ts",
     "prepare": "bun scripts/install-hooks.ts",
-    "preflight": "bun run scripts/preflight.ts"
+    "preflight": "bun run scripts/preflight.ts",
+    "lint:type-aware": "biome lint --config-path biome.type-aware.json --only=lint/nursery/noFloatingPromises src scripts tests"
   },
   "type": "module",
   "version": "0.1.2235",

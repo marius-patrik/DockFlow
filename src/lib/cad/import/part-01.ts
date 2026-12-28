@@ -88,7 +88,8 @@ export const CAD_IMPORT_FORMATS: CadImportFormat[] = [
     extensions: ['sat'],
     kind: 'status',
     decoder: 'No ACIS kernel in the stack',
-    statusNote: 'Needs an ACIS-compatible kernel decision; STEP is the interchange path today.',
+    statusNote:
+      'Proprietary format, status-only by decision (Patrik 2026-12-28: open formats STEP/IGES/STL + LibreDWG); STEP is the interchange path.',
   },
   {
     id: 'parasolid',
@@ -96,7 +97,8 @@ export const CAD_IMPORT_FORMATS: CadImportFormat[] = [
     extensions: ['x_t', 'x_b'],
     kind: 'status',
     decoder: 'No Parasolid kernel in the stack',
-    statusNote: 'Needs a Parasolid kernel decision; STEP is the interchange path today.',
+    statusNote:
+      'Proprietary format, status-only by decision (Patrik 2026-12-28); STEP is the interchange path.',
   },
   {
     id: 'fusion-archive',
@@ -104,7 +106,8 @@ export const CAD_IMPORT_FORMATS: CadImportFormat[] = [
     extensions: ['f3d', 'f3z'],
     kind: 'status',
     decoder: 'Proprietary Fusion container',
-    statusNote: 'No public decoder; export STEP from Fusion and import that.',
+    statusNote:
+      'Proprietary container, status-only by decision (Patrik 2026-12-28); export STEP from Fusion and import that.',
   },
   {
     id: 'native-cad',
@@ -112,7 +115,8 @@ export const CAD_IMPORT_FORMATS: CadImportFormat[] = [
     extensions: ['ipt', 'iam', 'sldprt', 'sldasm', 'catpart', 'catproduct', 'prt', 'asm'],
     kind: 'status',
     decoder: 'Proprietary native formats',
-    statusNote: 'Needs a commercial translator decision (e.g. HOOPS Exchange); STEP works today.',
+    statusNote:
+      'Proprietary native formats, status-only by decision (Patrik 2026-12-28, no licensed SDKs); STEP works today.',
   },
   {
     id: 'dwg',
@@ -120,7 +124,8 @@ export const CAD_IMPORT_FORMATS: CadImportFormat[] = [
     extensions: ['dwg'],
     kind: 'status',
     decoder: 'Binary DWG needs a decoder library',
-    statusNote: 'Dependency decision (libredwg is GPL); DXF import covers the same geometry today.',
+    statusNote:
+      'LibreDWG server-side decided (Patrik 2026-12-28, GPLv3/AGPL-compatible, row 57); DXF import covers the same geometry today.',
   },
   {
     id: 'rhino',
@@ -128,7 +133,8 @@ export const CAD_IMPORT_FORMATS: CadImportFormat[] = [
     extensions: ['3dm'],
     kind: 'status',
     decoder: 'openNURBS not in the stack',
-    statusNote: 'Dependency decision (rhino3dm WASM); STEP/IGES from Rhino import today.',
+    statusNote:
+      'Status-only under the open-formats decision (Patrik 2026-12-28); STEP/IGES from Rhino import today.',
   },
   {
     id: 'sketchup',
@@ -136,7 +142,8 @@ export const CAD_IMPORT_FORMATS: CadImportFormat[] = [
     extensions: ['skp'],
     kind: 'status',
     decoder: 'Proprietary SketchUp container',
-    statusNote: 'No public decoder; export STL/OBJ/3MF from SketchUp and import that.',
+    statusNote:
+      'Proprietary container, status-only by decision (Patrik 2026-12-28); export STL/OBJ/3MF from SketchUp and import that.',
   },
 ];
 

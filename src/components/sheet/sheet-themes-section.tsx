@@ -1,7 +1,9 @@
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { toast } from '@/components/ui/toast';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { SHEET_FONTS } from '@/lib/sheet-format';
 import type { SheetTheme, SheetThemeColorSlot, SheetWorkbook } from '@/lib/sheet-model';
 import { THEME_COLOR_SLOTS, themeInfo } from '@/lib/sheet-themes';
@@ -45,6 +47,16 @@ export function SheetThemesSection(props: Props) {
     {},
   );
   const [customName, setCustomName] = useState('');
+  const [customSubmitted, setCustomSubmitted] = useState(false);
+  const customErrors = customSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: 'sheet-custom-theme-name',
+          label: t('sheet.themes.customName'),
+          message: customName.trim() ? null : t('formFieldRequired'),
+        },
+      ])
+    : [];
   const fileRef = useRef<HTMLInputElement>(null);
   const info = useMemo(() => {
     void refresh;
@@ -66,6 +78,19 @@ export function SheetThemesSection(props: Props) {
         toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Failed' });
       }
     })();
+  };
+  const submitCustomTheme = () => {
+    setCustomSubmitted(true);
+    if (!customName.trim()) {
+      focusFormField('sheet-custom-theme-name');
+      return;
+    }
+    run(async (wb) => {
+      const result = await props.saveCustomTheme(wb, customName.trim());
+      setCustomName('');
+      setCustomSubmitted(false);
+      return result;
+    });
   };
 
   if (!info) return null;
@@ -174,25 +199,35 @@ export function SheetThemesSection(props: Props) {
       </select>
 
       <p className={headCls}>{t('sheet.themes.custom')}</p>
-      <div className="flex gap-1 px-1">
-        <input
-          className={inputCls}
-          value={customName}
-          placeholder={t('sheet.themes.customName')}
-          onChange={(e) => setCustomName(e.target.value)}
-        />
-        <button
-          type="button"
-          className={`${btnCls} shrink-0`}
-          disabled={!customName.trim()}
-          onClick={() =>
-            run(async (wb) => {
-              const result = await props.saveCustomTheme(wb, customName.trim());
-              setCustomName('');
-              return result;
-            })
-          }
-        >
+      <div className="px-1">
+        <FormErrorSummary errors={customErrors} />
+      </div>
+      <div className="flex items-end gap-1 px-1">
+        <div className="grid min-w-0 flex-1 gap-1">
+          <label htmlFor="sheet-custom-theme-name" className="text-xs font-medium">
+            {t('sheet.themes.customName')}
+            <RequiredMark />
+          </label>
+          <input
+            id="sheet-custom-theme-name"
+            className={inputCls}
+            value={customName}
+            aria-required
+            aria-invalid={customErrors.length > 0 || undefined}
+            aria-describedby={customErrors.length > 0 ? 'sheet-custom-theme-name-error' : undefined}
+            placeholder={t('sheet.themes.customName')}
+            onChange={(e) => setCustomName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') submitCustomTheme();
+            }}
+          />
+          {customErrors[0] ? (
+            <p id="sheet-custom-theme-name-error" className="text-xs text-destructive">
+              {customErrors[0].message}
+            </p>
+          ) : null}
+        </div>
+        <button type="button" className={`${btnCls} shrink-0`} onClick={submitCustomTheme}>
           {t('sheet.themes.saveCustom')}
         </button>
       </div>

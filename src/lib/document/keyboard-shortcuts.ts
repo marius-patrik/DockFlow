@@ -7,6 +7,7 @@
  * Form follows function.
  */
 
+import { detectShellKind, type ShellKind } from '../detect-shell-kind';
 import { omitUndefined } from '../omit-undefined';
 import {
   DOCUMENT_SHORTCUTS as CATALOGUE_SHORTCUTS,
@@ -150,6 +151,7 @@ export interface ResolvedShortcut extends DocumentShortcut {
 export function resolveAssignments(
   assignments: ShortcutAssignments,
   template: string,
+  shell: ShellKind = detectShellKind(),
 ): ResolvedShortcut[] {
   const overrides = assignments[template] ?? {};
   return DOCUMENT_SHORTCUTS.map((entry) => {
@@ -158,7 +160,7 @@ export function resolveAssignments(
       ...entry,
       effectiveBinding: customized
         ? overrides[entry.id]
-        : formatShortcutBinding(entry.binding, 'windows'),
+        : formatShortcutBinding(defaultBinding(entry, shell), 'windows'),
       customized,
     };
   });
@@ -173,9 +175,10 @@ export interface ShortcutConflict {
 export function shortcutConflicts(
   assignments: ShortcutAssignments,
   template: string,
+  shell: ShellKind = detectShellKind(),
 ): ShortcutConflict[] {
   const byBinding = new Map<string, string[]>();
-  for (const entry of resolveAssignments(assignments, template)) {
+  for (const entry of resolveAssignments(assignments, template, shell)) {
     if (!entry.effectiveBinding) continue;
     const scope = `${entry.context ?? 'global'}:${entry.effectiveBinding}`;
     const ids = byBinding.get(scope) ?? [];
@@ -262,8 +265,9 @@ export function deserializeAssignments(raw: unknown): ShortcutAssignments {
 export function printKeyAssignments(
   assignments: ShortcutAssignments = {},
   template = 'Normal',
+  shell: ShellKind = detectShellKind(),
 ): Array<{ keys: string; command: string }> {
-  return resolveAssignments(assignments, template)
+  return resolveAssignments(assignments, template, shell)
     .filter((entry) => entry.effectiveBinding)
     .map((entry) => ({
       keys: entry.effectiveBinding as string,
@@ -298,6 +302,7 @@ export function searchShortcuts(query: string): DocumentShortcut[] {
       entry.label.toLowerCase().includes(needle) ||
       entry.category.toLowerCase().includes(needle) ||
       entry.binding.toLowerCase().includes(needle) ||
+      (entry.webBinding?.toLowerCase().includes(needle) ?? false) ||
       formatShortcutBinding(entry.binding, 'windows').toLowerCase().includes(needle) ||
       formatShortcutBinding(entry.binding, 'macos').toLowerCase().includes(needle) ||
       macBinding(formatShortcutBinding(entry.binding, 'windows')).toLowerCase().includes(needle),
@@ -309,10 +314,11 @@ export function commandForBinding(
   assignments: ShortcutAssignments,
   template: string,
   binding: string,
+  shell: ShellKind = detectShellKind(),
 ): string | null {
   const normalized = normalizeBinding(binding);
   if (!normalized) return null;
-  const hit = resolveAssignments(assignments, template).find(
+  const hit = resolveAssignments(assignments, template, shell).find(
     (entry) => entry.effectiveBinding === normalized,
   );
   return hit?.command ?? null;
@@ -372,17 +378,35 @@ export function normalizeShortcutBinding(input: string): string | null {
   return [...MODIFIER_ORDER.filter((modifier) => modifiers.has(modifier)), key].join('+');
 }
 export type ShortcutOverrides = Record<string, string>;
+/**
+ * Default binding for this shell: the web remap when the Word
+ * binding is browser-reserved (TODO 55), else the catalogue binding.
+ */
+export function defaultBinding(
+  shortcut: DocumentShortcut,
+  shell: ShellKind = detectShellKind(),
+): string {
+  return shell === 'web' && shortcut.webBinding ? shortcut.webBinding : shortcut.binding;
+}
 /** Effective binding: override wins, empty string = removed. */
-export function effectiveBinding(shortcut: DocumentShortcut, overrides: ShortcutOverrides): string {
+export function effectiveBinding(
+  shortcut: DocumentShortcut,
+  overrides: ShortcutOverrides,
+  shell: ShellKind = detectShellKind(),
+): string {
   const override = overrides[shortcut.id];
-  if (override === undefined) return shortcut.binding;
+  if (override === undefined) return defaultBinding(shortcut, shell);
   return normalizeShortcutBinding(override) ?? '';
 }
 export function isShortcutOverridden(
   shortcut: DocumentShortcut,
   overrides: ShortcutOverrides,
+  shell: ShellKind = detectShellKind(),
 ): boolean {
-  return shortcut.id in overrides && effectiveBinding(shortcut, overrides) !== shortcut.binding;
+  return (
+    shortcut.id in overrides &&
+    effectiveBinding(shortcut, overrides, shell) !== defaultBinding(shortcut, shell)
+  );
 }
 /**
  * Bindings Word shares by context: Alt+Shift+Up/Down moves a table row
@@ -395,10 +419,11 @@ export function matchShortcut(
   binding: string,
   overrides: ShortcutOverrides,
   context: 'tables' | 'outline' | 'document' = 'document',
+  shell: ShellKind = detectShellKind(),
 ): DocumentShortcut | null {
   const normalized = normalizeShortcutBinding(binding);
   const matches = DOCUMENT_SHORTCUTS.filter(
-    (shortcut) => effectiveBinding(shortcut, overrides) === normalized,
+    (shortcut) => effectiveBinding(shortcut, overrides, shell) === normalized,
   );
   if (matches.length <= 1) return matches[0] ?? null;
   return (
@@ -412,10 +437,13 @@ export interface ShortcutBindingConflict {
   commandIds: string[];
 }
 /** Bindings claimed by more than one catalogue command. */
-export function findShortcutConflicts(overrides: ShortcutOverrides): ShortcutBindingConflict[] {
+export function findShortcutConflicts(
+  overrides: ShortcutOverrides,
+  shell: ShellKind = detectShellKind(),
+): ShortcutBindingConflict[] {
   const byBinding = new Map<string, string[]>();
   for (const shortcut of DOCUMENT_SHORTCUTS) {
-    const binding = effectiveBinding(shortcut, overrides);
+    const binding = effectiveBinding(shortcut, overrides, shell);
     if (!binding) continue;
     byBinding.set(binding, [...(byBinding.get(binding) ?? []), shortcut.id]);
   }
@@ -433,13 +461,14 @@ export function assignShortcutBinding(
   commandId: string,
   binding: string,
   steal = false,
+  shell: ShellKind = detectShellKind(),
 ): ShortcutOverrides {
   const normalized = normalizeShortcutBinding(binding);
   if (!BY_ID.has(commandId) || !normalized) return overrides;
   const next = { ...overrides, [commandId]: normalized };
   if (steal) {
     for (const shortcut of DOCUMENT_SHORTCUTS) {
-      if (shortcut.id !== commandId && effectiveBinding(shortcut, next) === normalized) {
+      if (shortcut.id !== commandId && effectiveBinding(shortcut, next, shell) === normalized) {
         next[shortcut.id] = '';
       }
     }
@@ -568,13 +597,14 @@ export function keyAssignmentsText(
   platform: ShortcutPlatform,
   locale: string,
   categoryLabel: (category: ShortcutCategory) => string,
+  shell: ShellKind = detectShellKind(),
 ): string {
   const lines: string[] = [];
   for (const category of SHORTCUT_CATEGORIES) {
     const rows = DOCUMENT_SHORTCUTS.filter((shortcut) => shortcut.category === category)
       .map((shortcut) => ({
         label: shortcutLabel(shortcut, locale),
-        binding: formatShortcutBinding(effectiveBinding(shortcut, overrides), platform),
+        binding: formatShortcutBinding(effectiveBinding(shortcut, overrides, shell), platform),
       }))
       .filter((row) => row.binding);
     if (!rows.length) continue;

@@ -745,6 +745,7 @@ export const videoPlaylistItems = pgTable(
 );
 
 export * from './keychain-schema';
+export * from './mcp-token-schema';
 export * from './nodes-schema';
 export * from './pdf-schema';
 
