@@ -1,0 +1,12 @@
+id: zed
+label: Zed
+description: "Zed exactly: One Dark / One Light colours, project panel, flat
+  tabs, no activity bar, Zed Sans/Mono type."
+stack:
+  - layout
+  - color
+  - ui-icons
+  - file-icons
+  - context-menu
+  - keybindings
+  - video
