@@ -4358,3 +4358,77 @@ export function WysiwygEditor({
             <section
             </section>
       </section>
+import { TableKit } from '@tiptap/extension-table';
+  type DocumentReferencesTab,
+  DocumentReferencesBar,
+} from '@/components/document/DocumentReferencesBar';
+import { REFERENCE_NODES } from '@/components/document/references-extension';
+  const [referencesTab, setReferencesTab] = useState<DocumentReferencesTab | null>(null);
+      ...REFERENCE_NODES,
+      TableKit.configure({ table: { resizable: true } }),
+                id: 'document.references.contents',
+                label: t('document.refContents', 'Contents'),
+                checked: referencesTab === 'contents',
+                onSelect: () => setReferencesTab('contents'),
+                id: 'document.references.footnote',
+                label: t('document.refFootnote', 'Footnote'),
+                shortcut: 'Ctrl+Alt+F',
+                checked: referencesTab === 'footnotes',
+                onSelect: () => setReferencesTab('footnotes'),
+                id: 'document.references.citations',
+                label: t('document.refCitations', 'Citations'),
+                checked: referencesTab === 'citations',
+                onSelect: () => setReferencesTab('citations'),
+                id: 'document.references.caption',
+                label: t('document.refCaptions', 'Captions'),
+                checked: referencesTab === 'captions',
+                onSelect: () => setReferencesTab('captions'),
+                id: 'document.references.index',
+                label: t('document.refIndex', 'Index'),
+                shortcut: 'Alt+Shift+X',
+                checked: referencesTab === 'index',
+                onSelect: () => setReferencesTab('index'),
+                id: 'document.references.authorities',
+                label: t('document.refAuthorities', 'Authorities'),
+                shortcut: 'Alt+Shift+I',
+                checked: referencesTab === 'authorities',
+                onSelect: () => setReferencesTab('authorities'),
+      {referencesTab && editor ? (
+        <DocumentReferencesBar
+          key={referencesTab}
+          initialTab={referencesTab}
+          onClose={() => setReferencesTab(null)}
+      <div className="min-h-0 flex-1 overflow-auto bg-muted/40 px-6 py-6">
+        <div
+          className={`dockflow-doc-page dockflow-doc-editor mx-auto rounded-sm${showMarks ? ' dockflow-doc-show-marks' : ''}`}
+          style={{
+            width: `min(100%, ${PAPER_WIDTH_CM[pageSetup.paper]}cm)`,
+            padding: `${pageSetup.marginCm}cm`,
+            fontFamily: pageSetup.fontFamily,
+            fontSize: `${pageSetup.fontSizePt}pt`,
+            zoom: zoom / 100,
+        >
+          {(() => {
+            const resolved = resolveHeaderFooter(headerFooterConfig(pageSetup), {
+              page: 1,
+              title: documentTitle ?? '',
+            const zoneRow = (zones: typeof resolved.header, className: string) =>
+              zones.left || zones.center || zones.right ? (
+                <div
+                  className={`grid grid-cols-[1fr_auto_1fr] text-[0.85em] opacity-60 ${className}`}
+                  <span>{zones.left}</span>
+                  <span className="text-center">{zones.center}</span>
+                  <span className="text-right">{zones.right}</span>
+                </div>
+              ) : null;
+            return (
+              <>
+                {resolved.marginPageNumber ? (
+                    className={`text-[0.85em] opacity-60 ${resolved.marginSide === 'right' ? 'text-right' : ''}`}
+                    {resolved.marginPageNumber}
+                ) : null}
+                {zoneRow(resolved.header, 'mb-6')}
+                <EditorContent editor={editor} />
+                {zoneRow(resolved.footer, 'mt-6')}
+              </>
+          })()}

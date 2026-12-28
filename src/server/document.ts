@@ -1907,3 +1907,44 @@ export const documentRouter = t.router({
       throw new TRPCError({ code: 'CONFLICT', message: 'Could not find a free upload name' });
     }),
 });
+  analyseReferences,
+  AUTHORITY_CATEGORIES,
+  bibliographyEntries,
+  CAPTION_LABELS,
+  CITATION_STYLES,
+  concordanceMarks,
+  convertNotes,
+  formatCitation,
+  normalizeNoteOptions,
+  normalizeSource,
+  normalizeTocOptions,
+  SOURCE_TYPES,
+  TOC_GALLERY,
+  TOC_STYLES,
+} from '../lib/document/references';
+  /** References §7 (docs/plans/document-references.md). */
+  references: t.router({
+      tocStyles: TOC_STYLES,
+      tocGallery: TOC_GALLERY,
+      citationStyles: CITATION_STYLES,
+      sourceTypes: SOURCE_TYPES,
+      captionLabels: CAPTION_LABELS,
+      authorityCategories: AUTHORITY_CATEGORIES,
+    analyse: protectedProcedure
+      .input(z.object({ doc: z.unknown(), tocOptions: z.unknown().optional(), noteOptions: z.unknown().optional() }))
+        analyseReferences(
+          input.doc as never,
+          normalizeTocOptions(input.tocOptions),
+          normalizeNoteOptions(input.noteOptions),
+    formatCitation: protectedProcedure
+      .input(z.object({ source: z.unknown(), style: z.enum(CITATION_STYLES), pages: z.string().max(100).optional() }))
+        citation: formatCitation(normalizeSource(input.source), input.style, { pages: input.pages }),
+    bibliography: protectedProcedure
+      .input(z.object({ doc: z.unknown(), style: z.enum(CITATION_STYLES) }))
+      .mutation(({ input }) => ({ entries: bibliographyEntries(input.doc as never, input.style) })),
+    convertNotes: protectedProcedure
+      .input(z.object({ doc: z.unknown(), to: z.enum(['footnote', 'endnote']), ids: z.array(z.string().max(100)).max(1000).optional() }))
+      .mutation(({ input }) => convertNotes(input.doc as never, input.to, input.ids)),
+    concordance: protectedProcedure
+      .input(z.object({ doc: z.unknown(), concordance: z.string().max(100000) }))
+      .mutation(({ input }) => ({ marks: concordanceMarks(input.doc as never, input.concordance) })),
