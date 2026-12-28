@@ -563,6 +563,8 @@ export const sshHosts = pgTable('ssh_hosts', {
   proxyJump: text('proxy_jump'),
   defaultPath: text('default_path'),
   sshAlias: text('ssh_alias'),
+  authMethod: text('auth_method').notNull().default('agent'),
+  credentialItemId: text('credential_item_id'),
   source: text('source').notNull().default('manual'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
