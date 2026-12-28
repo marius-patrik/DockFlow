@@ -1,9 +1,10 @@
 /**
- * Setup state (docs/plans/setup-state.md): one public query reporting
- * every first-run blocker with a one-click fix, so the empty workspace
- * and the setup-status shell element share a single source of truth.
- * Checks degrade to 'unknown' on error and never expose secret values —
- * provider keys report presence only.
+ * Setup state (docs/plans/setup-state.md): one query reporting every
+ * first-run blocker with a one-click fix, so the empty workspace and
+ * the setup-status shell element share a single source of truth.
+ * Signed-out callers receive only the account item (slice 2B): gateway,
+ * provider, backup and vault state stay behind sign-in. Checks degrade
+ * to 'unknown' on error and never expose secret values.
  */
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -37,15 +38,15 @@ export interface SetupFacts {
   providers: { github: boolean; google: boolean; apple: boolean };
 }
 
-function accountItem(facts: SetupFacts): SetupItem {
+function accountItem(signedIn: boolean): SetupItem {
   return {
     id: 'account',
     label: 'Account',
-    state: facts.signedIn ? 'ok' : 'attention',
-    detail: facts.signedIn
+    state: signedIn ? 'ok' : 'attention',
+    detail: signedIn
       ? 'Signed in; settings, layout and data sync to your account.'
       : 'Sign in so settings, layout and data persist per account.',
-    action: facts.signedIn ? null : { kind: 'sign-in' },
+    action: signedIn ? null : { kind: 'sign-in' },
   };
 }
 
@@ -106,7 +107,7 @@ function vaultItem(facts: SetupFacts): SetupItem {
 /** Pure item builder (smoke-tested); the router only gathers facts. */
 export function buildSetupItems(facts: SetupFacts): SetupItem[] {
   const items: SetupItem[] = [
-    accountItem(facts),
+    accountItem(facts.signedIn),
     githubItem(facts),
     chatItem(facts),
     {
@@ -211,7 +212,11 @@ async function gatherFacts(userId: string | null): Promise<SetupFacts> {
 
 export const setupRouter = t.router({
   status: t.procedure.query(async ({ ctx }) => {
-    const items = buildSetupItems(await gatherFacts(ctx.session?.user.id ?? null));
+    if (!ctx.session) {
+      const items = [accountItem(false)];
+      return { items, attention: 1 };
+    }
+    const items = buildSetupItems(await gatherFacts(ctx.session.user.id));
     return {
       items,
       attention: items.filter((item) => item.state === 'attention').length,
