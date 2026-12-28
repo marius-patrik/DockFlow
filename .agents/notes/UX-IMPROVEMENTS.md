@@ -1081,7 +1081,15 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   PRD corpus now indexed too (TODO row 51): generated headings +
   lead paragraphs (`scripts/generate-prd-help-corpus.ts`, operator
   sections excluded) ship offline, palette Help group + Help centre
-  Docs section, unit tests 8/8. Headless screenshot verified 2026-12-29: command palette query 'keyboard shortcuts' signed out shows Help scope with 6 results incl. docs entry; workspace/screenshots/help-docs-search-2-palette.png.)
+  Docs section, unit tests 9/9 incl. shipped-corpus freshness pin
+  against the current PRD (corpus regenerated 2026-12-29, 30 entries).
+  Screenshot: workspace/screenshots/todo31-help-docs/omnibar-help-docs-search.png
+  — headless specimen with real EN locale, real search index/results
+  (461 entries; "database" → Database topic + 5.6 Database Docs) and
+  real theme tokens. Live app capture verified 2026-12-29: command
+  palette query 'keyboard shortcuts' signed out shows Help scope with
+  6 results incl. docs entry;
+  workspace/screenshots/help-docs-search-2-palette.png.)
 - [x] **P2** Interactive tutorials per panel (do-it-with-me steps with
   completion state). (TODO row 51: Help centre tour section carries a
   tutorial per contextual-help surface — Keychain, Database, Diagram,
