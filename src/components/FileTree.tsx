@@ -138,6 +138,12 @@ export function FileTree({
   const { data: session } = useSession();
   const openFile = useAppStore((state) => state.openFile);
   const selectedFile = useActiveFilePath();
+  // One-shot tab-menu reveal: expands/scrolls even with autoReveal
+  // off, and wins over autoReveal until another editor activates.
+  const explorerRevealRequest = useAppStore((state) => state.explorerRevealRequest);
+  const revealPath = explorerRevealRequest?.path ?? null;
+  const revealNonce = explorerRevealRequest?.nonce;
+  const treeRef = useRef<HTMLDivElement>(null);
   const [dialog, setDialog] = useState<DialogState>(null);
   const [dialogValue, setDialogValue] = useState('');
   const dialogToken = useRef(0);
@@ -148,6 +154,7 @@ export function FileTree({
   const sortOrder = resolveExplorerSortOrder(useSetting('explorer.sortOrder'));
   const confirmDelete = useSetting<boolean>('explorer.confirmDelete') !== false;
   const autoReveal = useSetting<boolean>('explorer.autoReveal') !== false;
+  const autoRevealPath = revealPath ?? (autoReveal ? selectedFile : null);
   const gitDecorationsEnabled = useSetting<boolean>('git.decorationsEnabled') !== false;
   const badgesSetting = useSetting<boolean>('explorer.decorationsBadges') !== false;
   const colorsSetting = useSetting<boolean>('explorer.decorationsColors') !== false;
@@ -207,14 +214,28 @@ export function FileTree({
   }, [searchInput]);
 
   useEffect(() => {
-    if (!autoReveal || !selectedFile) return;
-    const timer = setTimeout(() => {
-      document
-        .querySelector(`[data-explorer-path="${CSS.escape(selectedFile)}"]`)
-        ?.scrollIntoView({ block: 'nearest' });
-    }, 150);
+    const targetPath = revealPath ?? (autoReveal ? selectedFile : null);
+    if (!targetPath) return;
+    // Ancestor folders load async, so a one-shot reveal retries until
+    // the row exists; plain autoReveal keeps its single delayed scroll.
+    // Scoped to this tree instance (sidebar + Files tab both mount one).
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let attempts = 0;
+    const scrollToRow = () => {
+      const row = treeRef.current?.querySelector(
+        `[data-explorer-path="${CSS.escape(targetPath)}"]`,
+      );
+      if (row) {
+        row.scrollIntoView({ block: 'nearest' });
+        return;
+      }
+      attempts += 1;
+      if (revealNonce !== undefined && attempts < 20) timer = setTimeout(scrollToRow, 100);
+    };
+    timer = setTimeout(scrollToRow, 150);
     return () => clearTimeout(timer);
-  }, [autoReveal, selectedFile]);
+    // revealNonce re-runs the scroll when the same file is revealed again.
+  }, [autoReveal, selectedFile, revealPath, revealNonce]);
 
   const invalidate = async () => {
     await queryClient.invalidateQueries(trpc.files.list.queryFilter());
@@ -586,7 +607,9 @@ export function FileTree({
           data-explorer-name={entry.name}
           {...ctxAttrs('file', { path: entry.path, name: entry.name, label: entry.name })}
           data-tree-row
-          data-highlight-active={selectedFile === entry.path || undefined}
+          data-highlight-active={
+            selectedFile === entry.path || revealPath === entry.path || undefined
+          }
           draggable
           onDragStart={(event) => treeDragAndDrop.onDragStartEntry(event, entry)}
           onDragEnd={() => {
@@ -603,7 +626,8 @@ export function FileTree({
           data-compact={compact || undefined}
           className={cn(
             'flex w-full min-w-0 items-center text-left hover:bg-accent',
-            selectedFile === entry.path && 'bg-accent text-accent-foreground',
+            (selectedFile === entry.path || revealPath === entry.path) &&
+              'bg-accent text-accent-foreground',
           )}
           style={{
             paddingLeft: `${depth * workbench.treeIndent + (nested.length > 0 ? 8 : 22)}px`,
@@ -644,7 +668,7 @@ export function FileTree({
           nested={nested}
           depth={depth}
           renderEntry={renderEntry}
-          autoRevealPath={autoReveal ? selectedFile : null}
+          autoRevealPath={autoRevealPath}
         >
           {(nestedOpen, toggleNested) => row(nestedOpen, toggleNested)}
         </NestedFileNode>
@@ -661,7 +685,7 @@ export function FileTree({
         sortOrder={sortOrder}
         treeIndent={workbench.treeIndent}
         treeGuides={workbench.treeRenderIndentGuides}
-        autoRevealPath={autoReveal ? selectedFile : null}
+        autoRevealPath={autoRevealPath}
         decorationForPath={decorationsBadges ? decorationFor : undefined}
         excludePatterns={excludePatterns}
         compactFolders={compactFolders}
@@ -676,6 +700,7 @@ export function FileTree({
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: tree-wide drop/paste target; rows are the keyboard path
     <div
+      ref={treeRef}
       className={cn('flex h-full min-h-0 w-full min-w-0 flex-col', !compact && 'bg-background')}
       onKeyDown={(event) => {
         // workbench.listKeyboardNavigation: Explorer type-ahead.
