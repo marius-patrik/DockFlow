@@ -318,7 +318,8 @@ export default {
       blender: {
         title: '3D',
         summary: 'Modelujte, tvarujte a vykresľujte 3D scény v pracovnom priestore.',
-        point1: 'Režimy zdieľajú jednu scénu: editácia, tvarovanie aj maľovanie vidia rovnaké objekty.',
+        point1:
+          'Režimy zdieľajú jednu scénu: editácia, tvarovanie aj maľovanie vidia rovnaké objekty.',
         point2: 'Modifikátory a materiály sú nedeštruktívne do ich použitia.',
         point3: 'Predvoľby vykreslenia si pamätajú rozlíšenie, vzorky a formát výstupu.',
       },
