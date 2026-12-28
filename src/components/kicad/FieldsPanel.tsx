@@ -247,7 +247,10 @@ export function FieldsPanel({
             Delete variant
           </Button>
         )}
-        <span className="mx-1 h-5 border-l" />
+        <span
+          className="mx-1 h-5 w-(--menu-separator-height) shrink-0 self-center bg-(--menu-separator-color)"
+          aria-hidden
+        />
         <select
           aria-label="BOM preset"
           className="h-8 rounded-md border bg-background px-2"

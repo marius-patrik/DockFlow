@@ -5222,9 +5222,13 @@ html[data-increase-contrast="on"] {
   [data-slot="dropdown-menu-separator"],
   [data-slot="context-menu-separator"],
   [data-slot="menubar-separator"],
-  [data-slot="select-separator"]
+  [data-slot="select-separator"],
+  [data-slot="command-separator"]
 ) {
+  /* Equal block margins centre the hairline between rows; inline
+     negative margin bleeds it to the menu edge at any menu padding. */
   margin-block: var(--menu-separator-spacing);
+  margin-inline: calc(-1 * var(--menu-padding));
   height: var(--menu-separator-height);
   background: var(--menu-separator-color);
 }
