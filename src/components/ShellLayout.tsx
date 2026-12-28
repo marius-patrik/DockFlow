@@ -109,14 +109,6 @@ function instanceStyle(instance: ShellElementInstance, region: ShellRegionId): C
             : instance.align
         : undefined,
     background: style.background,
-    margin: style.margin !== undefined ? `${style.margin}px` : undefined,
-    border:
-      style.borderWidth !== undefined
-        ? `${style.borderWidth}px solid ${style.borderColor ?? 'var(--border)'}`
-        : undefined,
-    gap: style.gap !== undefined ? `${style.gap}px` : undefined,
-    fontSize: style.fontSize !== undefined ? `${style.fontSize}px` : undefined,
-    fontWeight: style.fontWeight !== undefined ? style.fontWeight : undefined,
     padding: style.padding !== undefined ? `${style.padding}px` : undefined,
     margin: style.margin !== undefined ? `${style.margin}px` : undefined,
     borderRadius: style.radius !== undefined ? `${style.radius}px` : undefined,

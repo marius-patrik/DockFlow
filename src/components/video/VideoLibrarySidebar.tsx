@@ -34,7 +34,6 @@ import { VideoPrivacySection } from '@/components/video/VideoPrivacySection';
 import { VideoSessionSection } from '@/components/video/VideoSessionSection';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { useSetting } from '@/lib/settings';
-import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { useTRPC } from '@/lib/trpc';
 import type { RemoteCommand } from '@/lib/video-extensions';
 import { parseIdList, VIDEO_DOCKED_SECTIONS, type VideoStatusInput } from '@/lib/video-interface';
@@ -272,9 +271,6 @@ export function VideoLibrarySidebar({
             aria-invalid={playlistErrors.length > 0 || undefined}
             aria-describedby={playlistErrors.length > 0 ? 'video-playlist-name-error' : undefined}
             placeholder="New playlist"
-            aria-required
-            aria-invalid={playlistErrors.length > 0 || undefined}
-            aria-describedby={playlistErrors.length > 0 ? 'video-playlist-name-error' : undefined}
           />
           <Button
             size="sm"

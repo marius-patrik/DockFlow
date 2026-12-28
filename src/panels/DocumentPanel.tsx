@@ -88,13 +88,6 @@ import {
   withPageMargins,
 } from '@/lib/document';
 import { applyPageSetupToTypstSource, normalizePageSetup } from '@/lib/document/page-setup';
-import {
-  DOCUMENT_TEMPLATES,
-  type DocumentTemplateId,
-  sourceStatistics,
-  templatePreviewBlocks,
-  tiptapStatistics,
-} from '@/lib/document/templates';
 import { normalizeStyleSets } from '@/lib/document/style-sets/normalize-style-sets';
 import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';
 import {
@@ -104,6 +97,13 @@ import {
   styleCatalogue,
   stylesInUse,
 } from '@/lib/document/styles';
+import {
+  DOCUMENT_TEMPLATES,
+  type DocumentTemplateId,
+  sourceStatistics,
+  templatePreviewBlocks,
+  tiptapStatistics,
+} from '@/lib/document/templates';
 import { loadDocumentMirror, saveDocumentMirror } from '@/lib/document-mirror';
 import { nodePlainText, outlineFromDoc, outlineFromSource } from '@/lib/document-outline';
 import type { TiptapNode } from '@/lib/document-types';

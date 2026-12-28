@@ -74,7 +74,6 @@ export const FORM_OPERATIONS = [
   'finishSurface',
 ] as const;
 
-
 export function formCatalogue() {
   return {
     primitives: [...FORM_PRIMITIVES],

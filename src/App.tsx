@@ -95,12 +95,6 @@ import {
   createWorkspace,
   cycleDisplayZones,
   cycleFloatingWindow,
-  toggleWindowMode,
-  applyLayoutPresetByIndex,
-  cycleDisplayZones,
-  moveActivePanelToAdjacentDisplayZone,
-  saveLayoutPreset,
-  snapActivePanelToDisplayZone,
   cycleTilingLayout,
   cycleWindowFocusModeSetting,
   dockviewComponents,
@@ -750,9 +744,6 @@ function DockflowShell() {
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
   }, [zenMode]);
-
-  // Placement to restore when the activity bar is toggled back on.
-  const lastPinnedPlacement = useRef('activity-bar');
 
   // Central keybindings: register shell commands, one global listener.
   useEffect(() => {

@@ -33,14 +33,6 @@ import {
   printWhatContent,
 } from '../src/lib/document/printing';
 import {
-  evaluateTableFormula,
-  mergeCells,
-  normalizeGrid,
-  normalizeTableProperties,
-  resolveTableStyle,
-  sortTable,
-} from '../src/lib/document/tables';
-import {
   convertToPdf,
   pandocConvert,
   toolVersions,
