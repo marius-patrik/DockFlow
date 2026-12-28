@@ -93,7 +93,7 @@ describe('settings, profile data, theme vars', () => {
     expect(macos.settings['general.pinnedHoverPreview']).toBe('preview');
   });
   test('hover vars registered in Dock group with CSS defaults', () => {
-    const css = readFileSync('src/index.css', 'utf8');
+    const css = readFileSync('src/theme-defaults.generated.css', 'utf8');
     for (const name of [
       '--pinned-hover-width',
       '--pinned-hover-radius',
