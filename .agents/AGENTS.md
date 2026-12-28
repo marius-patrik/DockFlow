@@ -710,3 +710,10 @@ Hairline UI `src/components/hairline/` (319/343), React Bits
   likewise; slice detail lives in those docs, not here. All auto-MCP.
 - Nested per-area `AGENTS.md` (server/components/lib/panels/scripts/tests/profiles) add local gotchas only; this file stays binding.
   Icon packs/mappings/custom SVGs are settings layers (`icon-theme.ts`, `src/lib/icon-pack/` native + VS Code themes); dock/rail previews in Settings. Theme editor: structured control per var shape (shadow/font/enum/easing/filter/features/length-expression, raw escape) + where-used index (`scripts/theme-var-usage.ts`).
+Bun, React 19, TypeScript, Rsbuild, Tauri (scaffold; builds on Mac, no Rust on VM), Dockview, i18next (EN/CS/SK), Zustand, PostgreSQL (plain, never Supabase; embedded cluster, data `.postgres-data/`) + Drizzle, tRPC + TanStack Query, Better Auth, Tailwind 4 + shadcn Base UI Nova (33 ui primitives in use; toast/field are the Base UI forms), Biome, Monaco, xterm.js (Bun PTY), Motion, Lucide Animated (UI icons), Simple Icons (file/product icons), TanStack Virtual/Table, React Flow + Dagre, simple-git + dugite, Octokit, @vscode/ripgrep, @parcel/watcher, react-diff-view, mermaid, mysql2, react-colorful, @dnd-kit, Vercel AI SDK + LiteLLM gateway, ACP SDK, Scramjet (browser tab), Tiptap + Typst + pandoc (document tab), @noble/ciphers+hashes + otpauth + cbor-x (keychain). Hairline UI in `src/components/hairline/` (319/343; 24 Pro missing), React Bits in `src/components/react-bits/` (242). Vendor dirs lint-exempt. Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
+- **Record Patrik's Dockflow messages verbatim** (Patrik 2026-12-28):
+  every Dockflow-related message appended same-turn to
+  `.agents/requests/YYYY-MM-DD.md` (format + redaction rules in its
+  README; skill `record_dockflow_requests`). Source of truth for asks.
+  only, no direct/force push/deletion, admins incl.). Every commit
+  pushed at once (`bun scripts/github-push.ts`); queue prepares PR.

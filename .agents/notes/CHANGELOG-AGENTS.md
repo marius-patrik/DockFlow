@@ -5837,3 +5837,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   form-adoption tests (16/16).
 
 - 2026-12-28 explorer header fix: stacked section title = workspace label (no duplicate Explorer), files.list/remoteList report symlink + tree link marker, account stack border separator, status-bar elements shrink-0/overflow-visible, tree bottom padding, compact-folder aria-label.
+- 2026-12-28: Patrik's Dockflow messages recorded verbatim in
+  `.agents/requests/` (one file per day, format in its README; skill
+  `record_dockflow_requests`); binding rule added to AGENTS.md,
+  Stack paragraph rewrapped to offset lines (475 -> 467, ratchet 460
+  still pre-existing red).
