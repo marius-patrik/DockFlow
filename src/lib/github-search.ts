@@ -17,6 +17,17 @@ export const GITHUB_SEARCH_TYPES = [
 ] as const;
 export type GitHubSearchType = (typeof GITHUB_SEARCH_TYPES)[number];
 
+export const GITHUB_SEARCH_TYPE_LABELS: Record<GitHubSearchType, string> = {
+  code: 'Code',
+  repositories: 'Repositories',
+  issues: 'Issues',
+  pulls: 'Pull requests',
+  users: 'Users',
+  orgs: 'Organisations',
+  commits: 'Commits',
+  discussions: 'Discussions',
+};
+
 /**
  * Append the type qualifier GitHub search needs to split a shared
  * endpoint (issues/PRs share one, users/orgs share one). An explicit
