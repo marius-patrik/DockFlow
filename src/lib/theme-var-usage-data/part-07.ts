@@ -215,16 +215,12 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   ],
   '--tabbar-height': [
     {
-      area: 'index.css',
+      area: 'components',
       count: 3,
     },
     {
-      area: 'App.tsx',
-      count: 2,
-    },
-    {
-      area: 'components',
-      count: 1,
+      area: 'index.css',
+      count: 3,
     },
   ],
   '--terminal-blue': [
