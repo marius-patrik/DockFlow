@@ -907,6 +907,18 @@ export const resources = {
         decorative: 'decorative',
       },
       blender: '3D Model',
+      greasePencil: {
+        title: 'Grease Pencil',
+        add_blank: 'Add blank',
+        add_stroke: 'Add stroke',
+        add_monkey: 'Add monkey',
+        empty: 'No grease pencil object yet.',
+        canvas: 'Grease pencil drawing canvas',
+        brush: 'Brush',
+        frame: 'Frame',
+        layers: 'Layers',
+        materials: 'Materials',
+      },
       kicad: 'PCB',
       cad: 'CAD',
       music: {

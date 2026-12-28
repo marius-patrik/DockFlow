@@ -25,6 +25,7 @@ import {
 import { CurveProperties } from '@/components/blender/CurveProperties';
 import { EditModeSidebar } from '@/components/blender/EditModeSidebar';
 import { GeometryNodesProperties } from '@/components/blender/GeometryNodesProperties';
+import { GreasePencilProperties } from '@/components/blender/GreasePencilProperties';
 import { LatticeProperties } from '@/components/blender/LatticeProperties';
 import { MaterialProperties } from '@/components/blender/MaterialProperties';
 import { MetaballProperties } from '@/components/blender/MetaballProperties';
@@ -209,6 +210,15 @@ export function BlenderPanel() {
   const physicsOperator = useMutation(trpc.blender.physicsOperator.mutationOptions());
   const armatureOperator = useMutation(trpc.blender.armatureOperator.mutationOptions());
   const animationOperator = useMutation(trpc.blender.animationOperator.mutationOptions());
+  const greasePencilAdd = useMutation(trpc.blender.greasePencilAdd.mutationOptions());
+  const greasePencilDraw = useMutation(trpc.blender.greasePencilDraw.mutationOptions());
+  const greasePencilFill = useMutation(trpc.blender.greasePencilFill.mutationOptions());
+  const greasePencilEdit = useMutation(trpc.blender.greasePencilEdit.mutationOptions());
+  const greasePencilLayer = useMutation(trpc.blender.greasePencilLayer.mutationOptions());
+  const greasePencilMaterial = useMutation(trpc.blender.greasePencilMaterial.mutationOptions());
+  const greasePencilKeyframe = useMutation(trpc.blender.greasePencilKeyframe.mutationOptions());
+  const greasePencilConvert = useMutation(trpc.blender.greasePencilConvert.mutationOptions());
+  const [greasePencilFrame, setGreasePencilFrame] = useState(1);
   const [particleFrame, setParticleFrame] = useState(30);
   const materialUpdateTimer = useRef<number | null>(null);
 
@@ -1354,6 +1364,32 @@ export function BlenderPanel() {
                     ...(options?.constraint ? { constraint: options.constraint } : {}),
                   }),
                 )
+              }
+            />
+          </div>
+        )}
+        {sceneId !== null && document && (
+          <div className="max-h-[45%] shrink-0 overflow-y-auto">
+            <GreasePencilProperties
+              document={document}
+              selected={selected}
+              frame={greasePencilFrame}
+              onFrameChange={setGreasePencilFrame}
+              onOperator={(operator, options) =>
+                void runOperator(() => {
+                  const input = { sceneId, operator, ...(options ?? {}) } as never;
+                  if (operator === 'add') return greasePencilAdd.mutateAsync(input);
+                  if (operator === 'draw' || operator === 'erase')
+                    return greasePencilDraw.mutateAsync(input);
+                  if (operator === 'fill') return greasePencilFill.mutateAsync(input);
+                  if (operator.startsWith('layer')) return greasePencilLayer.mutateAsync(input);
+                  if (operator.startsWith('material'))
+                    return greasePencilMaterial.mutateAsync(input);
+                  if (operator.startsWith('keyframe') || operator === 'multiframeTransform')
+                    return greasePencilKeyframe.mutateAsync(input);
+                  if (operator.startsWith('convert')) return greasePencilConvert.mutateAsync(input);
+                  return greasePencilEdit.mutateAsync(input);
+                })
               }
             />
           </div>
