@@ -2768,6 +2768,7 @@ export const resources = {
         'Settings for the {{profile}} profile — each profile keeps its own settings.',
       settingsNoProfileScope:
         'Settings for the custom stack (no profile) — each profile keeps its own settings.',
+      settingsAppVersion: 'Dockflow version {{version}}',
       data: 'Data',
       database: 'Database',
       chat: 'Chat',

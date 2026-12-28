@@ -2778,6 +2778,7 @@ export default {
   settingsProfileScope: 'Nastavení pro profil {{profile}} — každý profil má vlastní nastavení.',
   settingsNoProfileScope:
     'Nastavení pro vlastní stack (bez profilu) — každý profil má vlastní nastavení.',
+  settingsAppVersion: 'Verze Dockflow {{version}}',
   data: 'Data',
   database: 'Databáze',
   chat: 'Chat',

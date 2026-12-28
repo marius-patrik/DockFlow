@@ -1,9 +1,48 @@
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 
+/**
+ * Commit-count version (docs/plans/commit-count-versioning.md): third
+ * number = total git commit count, never resets. Injected at dev/build
+ * start so the displayed version equals the commit built from; merges
+ * restart the dev server, which recomputes it. No .git (packaged
+ * source) falls back to the stamped package.json version.
+ */
+function appVersion(): string {
+  const pkg = JSON.parse(readFileSync(path.resolve(process.cwd(), 'package.json'), 'utf8')) as {
+    version: string;
+  };
+  const override = Number(process.env.DOCKFLOW_COMMIT_COUNT);
+  let count = Number.isFinite(override) && override > 0 ? Math.floor(override) : null;
+  if (count === null) {
+    try {
+      const parsed = Number(
+        execFileSync('git', ['rev-list', '--count', 'HEAD'], {
+          cwd: process.cwd(),
+          encoding: 'utf8',
+          timeout: 10000,
+        }).trim(),
+      );
+      count = Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+    } catch {
+      count = null;
+    }
+  }
+  if (count === null) return pkg.version;
+  const match = /^(\d+)\.(\d+)\.\d+$/.exec(pkg.version);
+  return `${match ? match[1] : '0'}.${match ? match[2] : '1'}.${count}`;
+}
+
 export default defineConfig({
   plugins: [pluginReact()],
+  source: {
+    define: {
+      __DOCKFLOW_APP_VERSION__: JSON.stringify(appVersion()),
+    },
+  },
   resolve: {
     alias: {
       '@': path.resolve(process.cwd(), 'src'),
