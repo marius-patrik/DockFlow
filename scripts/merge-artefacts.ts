@@ -1000,7 +1000,9 @@ export function scanMergeArtefacts(root: string, relPaths: string[]): MergeArtef
   // Cross-file PLAN duplicates: numbers and items are globally unique
   // across PLAN sections (and legacy split files on old branches).
   const seenRows = new Map<string, string>();
-  for (const relPath of relPaths.filter(isTodoPath)) {
+  // Root PLAN.md symlinks .agents/PLAN.md: one canonical file, scanned once.
+  const planPaths = relPaths.filter(isTodoPath).filter((p) => p !== 'PLAN.md');
+  for (const relPath of planPaths) {
     const absPath = path.join(root, relPath);
     if (!existsSync(absPath)) continue;
     for (const row of parseTodoRows(readFileSync(absPath, 'utf8'))) {
