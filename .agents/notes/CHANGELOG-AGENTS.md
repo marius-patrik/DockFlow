@@ -5641,3 +5641,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   sections (— done), Active yes/no with Priority-track items active,
   Branch and plan/ADR/parity artefacts per row; stable numbers
   1–87 kept. AGENTS rule updated.
+- 2026-12-27: Database design rules landed (research 2026-12-27):
+  binding § Database design in `.agents/AGENTS.md` + full contract
+  `docs/plans/database-design.md` — shared schema, workspace tenant +
+  composite FKs + RLS defense-in-depth, `nodes` identity + subtypes,
+  normalized columns vs versioned JSONB, CRUD + selective append logs,
+  UUIDv7/identity ids, timestamptz, constraints, object-storage blobs,
+  trash-only soft delete, Drizzle generate/migrate expand–contract,
+  outbox+NOTIFY, PG-first search, measured scaling ladder, PITR +
+  restore drills, real-Postgres integration tests; existing per-user
+  JSONB tables migrate when touched/planned slice. AGENTS.md pruned
+  475 -> 451 lines (parity/toolbar/autonomy detail to contract docs),
+  ratchet baseline agentsMdLines 460 -> 452.
