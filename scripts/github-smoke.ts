@@ -19,6 +19,15 @@ async function readSourceText(rel: string): Promise<string> {
   return text;
 }
 
+/** Read several sources, preserving tuple arity for destructuring. */
+async function readSources<const T extends readonly string[]>(
+  paths: T,
+): Promise<{ [K in keyof T]: string }> {
+  return Promise.all(paths.map((rel) => readSourceText(rel))) as Promise<{
+    [K in keyof T]: string;
+  }>;
+}
+
 let passed = 0;
 let failed = 0;
 function check(name: string, condition: boolean) {
@@ -82,11 +91,9 @@ check(
 );
 check(
   'no external window.open in GitHub surfaces',
-  await Promise.all(
-    ['../src/components/GitHubBrowser.tsx', '../src/panels/GitHubPanel.tsx'].map((path) =>
-      readSourceText(path),
-    ),
-  ).then((sources) => sources.every((source) => !source.includes('window.open'))),
+  await readSources(['../src/components/GitHubBrowser.tsx', '../src/panels/GitHubPanel.tsx']).then(
+    (sources) => sources.every((source) => !source.includes('window.open')),
+  ),
 );
 
 check(
@@ -110,15 +117,13 @@ check(
 );
 check(
   'slice2 procedures present',
-  await Promise.all(
-    [
-      '../src/server/github/review-procedures.ts',
-      '../src/server/github/gist-procedures.ts',
-      '../src/server/github/org-procedures.ts',
-      '../src/server/github/discussion-procedures.ts',
-      '../src/server/github/security-procedures.ts',
-    ].map((path) => readSourceText(path)),
-  )
+  await readSources([
+    '../src/server/github/review-procedures.ts',
+    '../src/server/github/gist-procedures.ts',
+    '../src/server/github/org-procedures.ts',
+    '../src/server/github/discussion-procedures.ts',
+    '../src/server/github/security-procedures.ts',
+  ])
     .then((parts) => parts.join('\n'))
     .then((src) =>
       [
@@ -179,9 +184,7 @@ check(
 check('reserved path is not a profile', parseGitHubUrl('https://github.com/pricing') === null);
 check(
   'slice4 procedures present and wired',
-  await Promise.all(
-    ['../src/server/github-social.ts', '../src/server/trpc.ts'].map((path) => readSourceText(path)),
-  ).then(
+  await readSources(['../src/server/github-social.ts', '../src/server/trpc.ts']).then(
     ([src, trpc]) =>
       [
         'githubProfile',
@@ -202,9 +205,7 @@ check(
 
 check(
   'slice5 procedures present and wired',
-  await Promise.all(
-    ['../src/server/github-refs.ts', '../src/server/trpc.ts'].map((path) => readSourceText(path)),
-  ).then(
+  await readSources(['../src/server/github-refs.ts', '../src/server/trpc.ts']).then(
     ([src, trpc]) =>
       [
         'githubCreateBranch',
@@ -226,17 +227,15 @@ check(
 
 check(
   'slice6 procedures present and wired',
-  await Promise.all(
-    [
-      '../src/server/github-threads/label-procedures.ts',
-      '../src/server/github-threads/assignee-procedures.ts',
-      '../src/server/github-threads/milestone-procedures.ts',
-      '../src/server/github-threads/comment-reaction-procedures.ts',
-      '../src/server/github-threads/thread-state-procedures.ts',
-      '../src/server/github-threads/pull-request-procedures.ts',
-      '../src/server/trpc.ts',
-    ].map((path) => readSourceText(path)),
-  ).then(([labels, assignees, milestones, comments, state, pulls, trpc]) => {
+  await readSources([
+    '../src/server/github-threads/label-procedures.ts',
+    '../src/server/github-threads/assignee-procedures.ts',
+    '../src/server/github-threads/milestone-procedures.ts',
+    '../src/server/github-threads/comment-reaction-procedures.ts',
+    '../src/server/github-threads/thread-state-procedures.ts',
+    '../src/server/github-threads/pull-request-procedures.ts',
+    '../src/server/trpc.ts',
+  ]).then(([labels, assignees, milestones, comments, state, pulls, trpc]) => {
     const src = [labels, assignees, milestones, comments, state, pulls].join('\n');
     return (
       [
@@ -269,13 +268,11 @@ check(
 );
 check(
   'slice7 procedures present and wired',
-  await Promise.all(
-    [
-      '../src/server/github-admin.ts',
-      '../src/server/github-admin-actions.ts',
-      '../src/server/trpc.ts',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/server/github-admin.ts',
+    '../src/server/github-admin-actions.ts',
+    '../src/server/trpc.ts',
+  ]).then(
     ([admin, actions, trpc]) =>
       [
         'githubRepoSettings',
@@ -329,13 +326,11 @@ check(
 
 check(
   'slice 8 code procedures wired (repo home/blame/search/write/upload/rename/archive)',
-  await Promise.all(
-    [
-      '../src/server/github-code.ts',
-      '../src/server/trpc.ts',
-      '../src/components/github/code.tsx',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/server/github-code.ts',
+    '../src/server/trpc.ts',
+    '../src/components/github/code.tsx',
+  ]).then(
     ([code, trpc, ui]) =>
       [
         'githubRepoHome',
@@ -354,14 +349,12 @@ check(
 
 check(
   'slice 9 search/notifications procedures wired',
-  await Promise.all(
-    [
-      '../src/server/github-search-notifications.ts',
-      '../src/server/trpc.ts',
-      '../src/components/github/search-notifications.tsx',
-      '../src/components/PinnedApps.tsx',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/server/github-search-notifications.ts',
+    '../src/server/trpc.ts',
+    '../src/components/github/search-notifications.tsx',
+    '../src/components/PinnedApps.tsx',
+  ]).then(
     ([server, trpc, ui, pinned]) =>
       [
         'githubGlobalSearch',
@@ -384,13 +377,11 @@ check(
 
 check(
   'slice 10 account procedures wired',
-  await Promise.all(
-    [
-      '../src/server/github-account.ts',
-      '../src/server/trpc.ts',
-      '../src/components/github/account.tsx',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/server/github-account.ts',
+    '../src/server/trpc.ts',
+    '../src/components/github/account.tsx',
+  ]).then(
     ([server, trpc, ui]) =>
       [
         'githubSshKeys',
@@ -412,14 +403,12 @@ check(
 
 check(
   'slice 11 projects procedures wired',
-  await Promise.all(
-    [
-      '../src/server/github-projects.ts',
-      '../src/server/trpc.ts',
-      '../src/components/github/projects.tsx',
-      '../src/components/github/project-list.tsx',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/server/github-projects.ts',
+    '../src/server/trpc.ts',
+    '../src/components/github/projects.tsx',
+    '../src/components/github/project-list.tsx',
+  ]).then(
     ([server, trpc, ui, list]) =>
       [
         'githubProjects',
@@ -458,15 +447,13 @@ check(
 
 check(
   'slice 12 security procedures wired',
-  await Promise.all(
-    [
-      '../src/server/github-security.ts',
-      '../src/server/trpc.ts',
-      '../src/components/github/security.tsx',
-      '../src/components/github/security-sections.tsx',
-      '../src/components/github/security-dependencies.tsx',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/server/github-security.ts',
+    '../src/server/trpc.ts',
+    '../src/components/github/security.tsx',
+    '../src/components/github/security-sections.tsx',
+    '../src/components/github/security-dependencies.tsx',
+  ]).then(
     ([server, trpc, ui, sections, dependencies]) =>
       [
         'githubSecurityPolicy',
@@ -494,15 +481,13 @@ check(
 
 check(
   'slice 13 insights + packages procedures wired',
-  await Promise.all(
-    [
-      '../src/server/github-insights.ts',
-      '../src/server/trpc.ts',
-      '../src/components/github/insights.tsx',
-      '../src/components/github/packages.tsx',
-      '../src/components/github/repo-detail.tsx',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/server/github-insights.ts',
+    '../src/server/trpc.ts',
+    '../src/components/github/insights.tsx',
+    '../src/components/github/packages.tsx',
+    '../src/components/github/repo-detail.tsx',
+  ]).then(
     ([server, trpc, insights, packages, detail]) =>
       [
         'githubInsights',
@@ -535,15 +520,13 @@ check(
 
 check(
   'slice 14 thread filters + templates wired',
-  await Promise.all(
-    [
-      '../src/server/github-thread-discovery.ts',
-      '../src/server/trpc.ts',
-      '../src/components/github/thread-discovery.tsx',
-      '../src/components/github/repo-detail.tsx',
-      '../src/lib/github-thread-discovery.ts',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/server/github-thread-discovery.ts',
+    '../src/server/trpc.ts',
+    '../src/components/github/thread-discovery.tsx',
+    '../src/components/github/repo-detail.tsx',
+    '../src/lib/github-thread-discovery.ts',
+  ]).then(
     ([server, trpc, ui, detail, lib]) =>
       ['githubThreadSearch', 'githubTemplates'].every((name) => server.includes(name)) &&
       trpc.includes('...githubThreadDiscoveryProcedures') &&
@@ -558,15 +541,13 @@ check(
 
 check(
   'slice 15 PR merge readiness wired',
-  await Promise.all(
-    [
-      '../src/server/github-pr-readiness.ts',
-      '../src/server/trpc.ts',
-      '../src/components/github/pr-readiness.tsx',
-      '../src/components/github/thread-detail.tsx',
-      '../src/lib/github-pr-readiness.ts',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/server/github-pr-readiness.ts',
+    '../src/server/trpc.ts',
+    '../src/components/github/pr-readiness.tsx',
+    '../src/components/github/thread-detail.tsx',
+    '../src/lib/github-pr-readiness.ts',
+  ]).then(
     ([server, trpc, ui, detail, lib]) =>
       [
         'githubPullRequestReadiness',
@@ -588,16 +569,14 @@ check(
 
 check(
   'slice 16 issue relationships wired',
-  await Promise.all(
-    [
-      '../src/server/github-issue-relations.ts',
-      '../src/server/trpc.ts',
-      '../src/components/github/issue-relations.tsx',
-      '../src/components/github/thread-detail.tsx',
-      '../src/components/github/shared.tsx',
-      '../src/lib/github-issue-relations.ts',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/server/github-issue-relations.ts',
+    '../src/server/trpc.ts',
+    '../src/components/github/issue-relations.tsx',
+    '../src/components/github/thread-detail.tsx',
+    '../src/components/github/shared.tsx',
+    '../src/lib/github-issue-relations.ts',
+  ]).then(
     ([server, trpc, ui, detail, shared, lib]) =>
       [
         'githubIssueRelations',
@@ -620,15 +599,13 @@ check(
 
 check(
   'slice 17 shell integration wired',
-  await Promise.all(
-    [
-      '../src/lib/github-shell.ts',
-      '../src/components/GitHubBrowser.tsx',
-      '../src/components/ContextProducers.tsx',
-      '../src/components/github/repo-detail.tsx',
-      '../src/panels/GitHubPanel.tsx',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/lib/github-shell.ts',
+    '../src/components/GitHubBrowser.tsx',
+    '../src/components/ContextProducers.tsx',
+    '../src/components/github/repo-detail.tsx',
+    '../src/panels/GitHubPanel.tsx',
+  ]).then(
     ([lib, browser, producers, detail, panel]) =>
       lib.includes('pushRouteHistory') &&
       lib.includes('extractGitHubRouteFromText') &&
@@ -647,15 +624,13 @@ check(
 
 check(
   'slice 18 repo-home completion wired',
-  await Promise.all(
-    [
-      '../src/lib/github-repo-home.ts',
-      '../src/server/github-code.ts',
-      '../src/components/github/code.tsx',
-      '../src/components/github/repo-home.tsx',
-      '../src/lib/github-route.ts',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/lib/github-repo-home.ts',
+    '../src/server/github-code.ts',
+    '../src/components/github/code.tsx',
+    '../src/components/github/repo-home.tsx',
+    '../src/lib/github-route.ts',
+  ]).then(
     ([lib, server, code, home, route]) =>
       lib.includes('parseGeoJson') &&
       lib.includes('parseStl') &&
@@ -675,16 +650,14 @@ check(
 
 check(
   'slice 19 actions completion wired',
-  await Promise.all(
-    [
-      '../src/lib/github-actions.ts',
-      '../src/server/github-actions-extra.ts',
-      '../src/server/trpc.ts',
-      '../src/components/github/workflow-file.tsx',
-      '../src/components/github/actions.tsx',
-      '../src/components/github/releases.tsx',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/lib/github-actions.ts',
+    '../src/server/github-actions-extra.ts',
+    '../src/server/trpc.ts',
+    '../src/components/github/workflow-file.tsx',
+    '../src/components/github/actions.tsx',
+    '../src/components/github/releases.tsx',
+  ]).then(
     ([lib, server, trpc, ui, actions, releases]) =>
       lib.includes('STARTER_WORKFLOWS') &&
       lib.includes('aggregateActionsUsage') &&
@@ -705,16 +678,14 @@ check(
 
 check(
   'slice 20 PR diff completion wired',
-  await Promise.all(
-    [
-      '../src/lib/github-diff.ts',
-      '../src/server/github-pr-files.ts',
-      '../src/server/trpc.ts',
-      '../src/components/github/pr-files.tsx',
-      '../src/components/github/thread-detail.tsx',
-      '../src/components/github/thread-meta.tsx',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/lib/github-diff.ts',
+    '../src/server/github-pr-files.ts',
+    '../src/server/trpc.ts',
+    '../src/components/github/pr-files.tsx',
+    '../src/components/github/thread-detail.tsx',
+    '../src/components/github/thread-meta.tsx',
+  ]).then(
     ([lib, server, trpc, ui, detail, meta]) =>
       lib.includes('splitRows') &&
       lib.includes('filterWhitespaceOnly') &&
@@ -735,15 +706,13 @@ check(
 
 check(
   'slice 21 org settings wired',
-  await Promise.all(
-    [
-      '../src/lib/github-org-settings.ts',
-      '../src/server/github-org-settings.ts',
-      '../src/server/trpc.ts',
-      '../src/components/github/org-settings.tsx',
-      '../src/components/github/orgs.tsx',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/lib/github-org-settings.ts',
+    '../src/server/github-org-settings.ts',
+    '../src/server/trpc.ts',
+    '../src/components/github/org-settings.tsx',
+    '../src/components/github/orgs.tsx',
+  ]).then(
     ([lib, server, trpc, ui, orgs]) =>
       lib.includes('ORG_PRIVILEGE_FIELDS') &&
       lib.includes('summariseSamlState') &&
@@ -760,19 +729,17 @@ check(
 
 check(
   'slice 22 wiki wired',
-  await Promise.all(
-    [
-      '../src/lib/github-wiki.ts',
-      '../src/server/github-wiki.ts',
-      '../src/server/github-wiki/wiki-read-procedures.ts',
-      '../src/server/github-wiki/wiki-write-procedures.ts',
-      '../src/server/github-wiki/run-wiki-git.ts',
-      '../src/server/trpc.ts',
-      '../src/components/github/wiki.tsx',
-      '../src/components/github/repo-detail.tsx',
-      '../src/lib/github-route.ts',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/lib/github-wiki.ts',
+    '../src/server/github-wiki.ts',
+    '../src/server/github-wiki/wiki-read-procedures.ts',
+    '../src/server/github-wiki/wiki-write-procedures.ts',
+    '../src/server/github-wiki/run-wiki-git.ts',
+    '../src/server/trpc.ts',
+    '../src/components/github/wiki.tsx',
+    '../src/components/github/repo-detail.tsx',
+    '../src/lib/github-route.ts',
+  ]).then(
     ([lib, server, wikiRead, wikiWrite, wikiGit, trpc, ui, detail, route]) =>
       lib.includes('rewriteWikiLinks') &&
       lib.includes('parseWikiHistory') &&
@@ -789,16 +756,14 @@ check(
 
 check(
   'slice 23 discovery wired',
-  await Promise.all(
-    [
-      '../src/lib/github-discovery.ts',
-      '../src/server/github-discovery.ts',
-      '../src/server/trpc.ts',
-      '../src/components/github/explore.tsx',
-      '../src/components/GitHubBrowser.tsx',
-      '../src/lib/github-route.ts',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/lib/github-discovery.ts',
+    '../src/server/github-discovery.ts',
+    '../src/server/trpc.ts',
+    '../src/components/github/explore.tsx',
+    '../src/components/GitHubBrowser.tsx',
+    '../src/lib/github-route.ts',
+  ]).then(
     ([lib, server, trpc, ui, browser, route]) =>
       lib.includes('trendingQuery') &&
       lib.includes('parseImportSource') &&
@@ -816,15 +781,13 @@ check(
 
 check(
   'slice 24 commit ops wired',
-  await Promise.all(
-    [
-      '../src/lib/github-commit-ops.ts',
-      '../src/server/github-commit-ops.ts',
-      '../src/server/trpc.ts',
-      '../src/components/github/refs.tsx',
-      '../src/components/github/repo-detail.tsx',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/lib/github-commit-ops.ts',
+    '../src/server/github-commit-ops.ts',
+    '../src/server/trpc.ts',
+    '../src/components/github/refs.tsx',
+    '../src/components/github/repo-detail.tsx',
+  ]).then(
     ([lib, server, trpc, ui, detail]) =>
       lib.includes('cherryPickGuidance') &&
       lib.includes('branchNameForCommitOp') &&
@@ -841,15 +804,13 @@ check(
 
 check(
   'slice 25 enterprise hostname wired',
-  await Promise.all(
-    [
-      '../src/lib/github-enterprise.ts',
-      '../src/server/github-auth.ts',
-      '../src/server/github/github-client.ts',
-      '../src/components/GitHubConnectDialog.tsx',
-      '../src/db/github-auth-schema.ts',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/lib/github-enterprise.ts',
+    '../src/server/github-auth.ts',
+    '../src/server/github/github-client.ts',
+    '../src/components/GitHubConnectDialog.tsx',
+    '../src/db/github-auth-schema.ts',
+  ]).then(
     ([lib, auth, server, ui, schema]) =>
       lib.includes('normalizeGithubHostname') &&
       lib.includes('/api/v3') &&
@@ -863,15 +824,13 @@ check(
 
 check(
   'slice 26 codespaces + copilot wired',
-  await Promise.all(
-    [
-      '../src/lib/github-codespaces-copilot.ts',
-      '../src/server/github-codespaces.ts',
-      '../src/server/trpc.ts',
-      '../src/components/github/codespaces-copilot.tsx',
-      '../src/components/github/account.tsx',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/lib/github-codespaces-copilot.ts',
+    '../src/server/github-codespaces.ts',
+    '../src/server/trpc.ts',
+    '../src/components/github/codespaces-copilot.tsx',
+    '../src/components/github/account.tsx',
+  ]).then(
     ([lib, server, trpc, ui, account]) =>
       lib.includes('validateCreateCodespace') &&
       lib.includes('summarizeCopilotSeats') &&
@@ -888,17 +847,15 @@ check(
 
 check(
   'slice 28 i18n deep surfaces wired',
-  await Promise.all(
-    [
-      '../src/components/github/explore.tsx',
-      '../src/components/github/wiki.tsx',
-      '../src/components/github/discussions.tsx',
-      '../src/components/github/gists.tsx',
-      '../src/i18n/en.ts',
-      '../src/i18n/cs.ts',
-      '../src/i18n/sk.ts',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/components/github/explore.tsx',
+    '../src/components/github/wiki.tsx',
+    '../src/components/github/discussions.tsx',
+    '../src/components/github/gists.tsx',
+    '../src/i18n/en.ts',
+    '../src/i18n/cs.ts',
+    '../src/i18n/sk.ts',
+  ]).then(
     ([explore, wiki, discussions, gists, en, cs, sk]) =>
       explore.includes('repository.discovery.beginImport') &&
       wiki.includes('repository.wiki.newPage') &&
@@ -912,15 +869,13 @@ check(
 
 check(
   'slice 29 i18n thread surfaces wired',
-  await Promise.all(
-    [
-      '../src/components/github/thread-detail.tsx',
-      '../src/components/github/thread-meta.tsx',
-      '../src/i18n/en.ts',
-      '../src/i18n/cs.ts',
-      '../src/i18n/sk.ts',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/components/github/thread-detail.tsx',
+    '../src/components/github/thread-meta.tsx',
+    '../src/i18n/en.ts',
+    '../src/i18n/cs.ts',
+    '../src/i18n/sk.ts',
+  ]).then(
     ([detail, meta, en, cs, sk]) =>
       detail.includes('repository.thread.closeIssue') &&
       detail.includes('repository.thread.submitPending') &&
@@ -934,15 +889,13 @@ check(
 
 check(
   'slice 30 i18n actions surfaces wired',
-  await Promise.all(
-    [
-      '../src/components/github/actions.tsx',
-      '../src/components/github/workflow-file.tsx',
-      '../src/i18n/en.ts',
-      '../src/i18n/cs.ts',
-      '../src/i18n/sk.ts',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/components/github/actions.tsx',
+    '../src/components/github/workflow-file.tsx',
+    '../src/i18n/en.ts',
+    '../src/i18n/cs.ts',
+    '../src/i18n/sk.ts',
+  ]).then(
     ([actions, workflowFile, en, cs, sk]) =>
       actions.includes('repository.actions.runWorkflow') &&
       actions.includes('actionsStatusLabel') &&
@@ -956,16 +909,14 @@ check(
 
 check(
   'slice 31 i18n security surfaces wired',
-  await Promise.all(
-    [
-      '../src/components/github/security.tsx',
-      '../src/components/github/security-sections.tsx',
-      '../src/components/github/security-dependencies.tsx',
-      '../src/i18n/en.ts',
-      '../src/i18n/cs.ts',
-      '../src/i18n/sk.ts',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/components/github/security.tsx',
+    '../src/components/github/security-sections.tsx',
+    '../src/components/github/security-dependencies.tsx',
+    '../src/i18n/en.ts',
+    '../src/i18n/cs.ts',
+    '../src/i18n/sk.ts',
+  ]).then(
     ([security, sections, dependencies, en, cs, sk]) =>
       security.includes('repository.security.dismissAlert') &&
       security.includes('securityStateLabel') &&
@@ -981,16 +932,14 @@ check(
 
 check(
   'slice 32 i18n insights/packages/releases surfaces wired',
-  await Promise.all(
-    [
-      '../src/components/github/insights.tsx',
-      '../src/components/github/packages.tsx',
-      '../src/components/github/releases.tsx',
-      '../src/i18n/en.ts',
-      '../src/i18n/cs.ts',
-      '../src/i18n/sk.ts',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/components/github/insights.tsx',
+    '../src/components/github/packages.tsx',
+    '../src/components/github/releases.tsx',
+    '../src/i18n/en.ts',
+    '../src/i18n/cs.ts',
+    '../src/i18n/sk.ts',
+  ]).then(
     ([insights, packages, releases, en, cs, sk]) =>
       insights.includes('repository.insights.commitActivitySummary') &&
       insights.includes('repository.insights.daySunday') &&
@@ -1006,15 +955,13 @@ check(
 
 check(
   'slice 33 i18n codespaces/copilot/connect surfaces wired',
-  await Promise.all(
-    [
-      '../src/components/github/codespaces-copilot.tsx',
-      '../src/components/GitHubConnectDialog.tsx',
-      '../src/i18n/en.ts',
-      '../src/i18n/cs.ts',
-      '../src/i18n/sk.ts',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/components/github/codespaces-copilot.tsx',
+    '../src/components/GitHubConnectDialog.tsx',
+    '../src/i18n/en.ts',
+    '../src/i18n/cs.ts',
+    '../src/i18n/sk.ts',
+  ]).then(
     ([codespaces, connect, en, cs, sk]) =>
       codespaces.includes('repository.codespaces.newCodespace') &&
       codespaces.includes('codespaceStateLabel(t,') &&
@@ -1029,16 +976,14 @@ check(
 
 check(
   'slice 34 i18n relations/readiness/prFiles surfaces wired',
-  await Promise.all(
-    [
-      '../src/components/github/issue-relations.tsx',
-      '../src/components/github/pr-readiness.tsx',
-      '../src/components/github/pr-files.tsx',
-      '../src/i18n/en.ts',
-      '../src/i18n/cs.ts',
-      '../src/i18n/sk.ts',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/components/github/issue-relations.tsx',
+    '../src/components/github/pr-readiness.tsx',
+    '../src/components/github/pr-files.tsx',
+    '../src/i18n/en.ts',
+    '../src/i18n/cs.ts',
+    '../src/i18n/sk.ts',
+  ]).then(
     ([relations, readiness, prFiles, en, cs, sk]) =>
       relations.includes('repository.relations.convertNote') &&
       relations.includes('repository.relations.progress') &&
@@ -1054,15 +999,13 @@ check(
 
 check(
   'slice 35 i18n code/refs surfaces wired',
-  await Promise.all(
-    [
-      '../src/components/github/code.tsx',
-      '../src/components/github/refs.tsx',
-      '../src/i18n/en.ts',
-      '../src/i18n/cs.ts',
-      '../src/i18n/sk.ts',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/components/github/code.tsx',
+    '../src/components/github/refs.tsx',
+    '../src/i18n/en.ts',
+    '../src/i18n/cs.ts',
+    '../src/i18n/sk.ts',
+  ]).then(
     ([code, refs, en, cs, sk]) =>
       code.includes('repository.code.deleteDescriptionBranch') &&
       code.includes('repository.code.symbolAria') &&
@@ -1077,15 +1020,13 @@ check(
 
 check(
   'slice 36 i18n search/inbox/account surfaces wired',
-  await Promise.all(
-    [
-      '../src/components/github/search-notifications.tsx',
-      '../src/components/github/account.tsx',
-      '../src/i18n/en.ts',
-      '../src/i18n/cs.ts',
-      '../src/i18n/sk.ts',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/components/github/search-notifications.tsx',
+    '../src/components/github/account.tsx',
+    '../src/i18n/en.ts',
+    '../src/i18n/cs.ts',
+    '../src/i18n/sk.ts',
+  ]).then(
     ([searchNotifications, account, en, cs, sk]) =>
       searchNotifications.includes('repository.globalSearch.savedName') &&
       searchNotifications.includes('repository.inbox.savedCount') &&
@@ -1100,16 +1041,14 @@ check(
 
 check(
   'slice 37 i18n projects surfaces wired',
-  await Promise.all(
-    [
-      '../src/components/github/projects.tsx',
-      '../src/components/github/project-list.tsx',
-      '../src/components/github/project-items.tsx',
-      '../src/i18n/en.ts',
-      '../src/i18n/cs.ts',
-      '../src/i18n/sk.ts',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/components/github/projects.tsx',
+    '../src/components/github/project-list.tsx',
+    '../src/components/github/project-items.tsx',
+    '../src/i18n/en.ts',
+    '../src/i18n/cs.ts',
+    '../src/i18n/sk.ts',
+  ]).then(
     ([projects, list, items, en, cs, sk]) =>
       projects.includes('repository.projectsPage.progress') &&
       projects.includes('projectColumnLabel(t,') &&
@@ -1124,16 +1063,14 @@ check(
 
 check(
   'slice 38 i18n settings/admin surfaces wired',
-  await Promise.all(
-    [
-      '../src/components/github/settings.tsx',
-      '../src/components/github/settings-actions.tsx',
-      '../src/components/github/settings-more.tsx',
-      '../src/i18n/en.ts',
-      '../src/i18n/cs.ts',
-      '../src/i18n/sk.ts',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/components/github/settings.tsx',
+    '../src/components/github/settings-actions.tsx',
+    '../src/components/github/settings-more.tsx',
+    '../src/i18n/en.ts',
+    '../src/i18n/cs.ts',
+    '../src/i18n/sk.ts',
+  ]).then(
     ([settings, actions, more, en, cs, sk]) =>
       settings.includes('repository.settingsPage.saveGeneral') &&
       settings.includes('permissionLabel(t,') &&
@@ -1149,15 +1086,13 @@ check(
 
 check(
   'slice 39 i18n orgs surfaces wired',
-  await Promise.all(
-    [
-      '../src/components/github/orgs.tsx',
-      '../src/components/github/org-settings.tsx',
-      '../src/i18n/en.ts',
-      '../src/i18n/cs.ts',
-      '../src/i18n/sk.ts',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/components/github/orgs.tsx',
+    '../src/components/github/org-settings.tsx',
+    '../src/i18n/en.ts',
+    '../src/i18n/cs.ts',
+    '../src/i18n/sk.ts',
+  ]).then(
     ([orgs, settings, en, cs, sk]) =>
       orgs.includes('repository.orgsPage.newTeam') &&
       orgs.includes('repository.orgsPage.removeMemberDesc') &&
@@ -1171,17 +1106,15 @@ check(
 
 check(
   'slice 40 i18n remaining chrome surfaces wired',
-  await Promise.all(
-    [
-      '../src/components/github/repo-home.tsx',
-      '../src/components/github/social.tsx',
-      '../src/components/github/repo-detail.tsx',
-      '../src/components/github/thread-discovery.tsx',
-      '../src/i18n/en.ts',
-      '../src/i18n/cs.ts',
-      '../src/i18n/sk.ts',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/components/github/repo-home.tsx',
+    '../src/components/github/social.tsx',
+    '../src/components/github/repo-detail.tsx',
+    '../src/components/github/thread-discovery.tsx',
+    '../src/i18n/en.ts',
+    '../src/i18n/cs.ts',
+    '../src/i18n/sk.ts',
+  ]).then(
     ([home, social, detail, filter, en, cs, sk]) =>
       home.includes('repository.homePage.latestCommit') &&
       social.includes('repository.socialPage.createRepository') &&
@@ -1201,14 +1134,12 @@ check(
     parseGitHubUrl('https://github.com/a/b/issues/42', 'github.example.com') === null &&
     gitHubRouteUrl({ kind: 'issue', repo: 'a/b', number: 42 }, 'github.example.com') ===
       'https://github.example.com/a/b/issues/42' &&
-    (await Promise.all(
-      [
-        '../src/components/GitHubBrowser.tsx',
-        '../src/panels/GitHubPanel.tsx',
-        '../src/components/github/code.tsx',
-        '../src/components/github/repo-home.tsx',
-      ].map((path) => readSourceText(path)),
-    ).then(
+    (await readSources([
+      '../src/components/GitHubBrowser.tsx',
+      '../src/panels/GitHubPanel.tsx',
+      '../src/components/github/code.tsx',
+      '../src/components/github/repo-home.tsx',
+    ]).then(
       ([browser, panel, code, home]) =>
         browser.includes('githubAuth.data?.hostname') &&
         panel.includes('githubAuth.data?.hostname') &&
@@ -1219,14 +1150,12 @@ check(
 
 check(
   'slice 42 discussion labels/reactions/poll wired',
-  await Promise.all(
-    [
-      '../src/server/github-discussions.ts',
-      '../src/server/trpc.ts',
-      '../src/components/github/discussions.tsx',
-      '../src/server/github/discussion-procedures.ts',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/server/github-discussions.ts',
+    '../src/server/trpc.ts',
+    '../src/components/github/discussions.tsx',
+    '../src/server/github/discussion-procedures.ts',
+  ]).then(
     ([server, trpc, ui, github]) =>
       server.includes('addDiscussionPollVote') &&
       server.includes('addLabelsToLabelable') &&
@@ -1239,15 +1168,13 @@ check(
 
 check(
   'slice 43 review threads resolve/suggestions/Copilot wired',
-  await Promise.all(
-    [
-      '../src/server/github-review-threads.ts',
-      '../src/server/trpc.ts',
-      '../src/server/github/review-procedures.ts',
-      '../src/components/github/thread-detail.tsx',
-      '../src/lib/github-review-threads.ts',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/server/github-review-threads.ts',
+    '../src/server/trpc.ts',
+    '../src/server/github/review-procedures.ts',
+    '../src/components/github/thread-detail.tsx',
+    '../src/lib/github-review-threads.ts',
+  ]).then(
     ([server, trpc, github, ui, lib]) =>
       server.includes('unresolveReviewThread') &&
       server.includes('githubApplySuggestion') &&
@@ -1262,13 +1189,11 @@ check(
 
 check(
   'slice 44 dependabot fix PR wired',
-  await Promise.all(
-    [
-      '../src/server/github-security.ts',
-      '../src/components/github/security.tsx',
-      '../src/lib/github-dependabot-fix.ts',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/server/github-security.ts',
+    '../src/components/github/security.tsx',
+    '../src/lib/github-dependabot-fix.ts',
+  ]).then(
     ([server, ui, lib]) =>
       server.includes('githubDependabotCreateFixPr') &&
       server.includes('bumpManifestDependency') &&
@@ -1279,13 +1204,11 @@ check(
 
 check(
   'slice 45 discussion comment actions wired',
-  await Promise.all(
-    [
-      '../src/server/github-discussions.ts',
-      '../src/server/github/discussion-procedures.ts',
-      '../src/components/github/discussions.tsx',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/server/github-discussions.ts',
+    '../src/server/github/discussion-procedures.ts',
+    '../src/components/github/discussions.tsx',
+  ]).then(
     ([server, github, ui]) =>
       server.includes('githubUpdateDiscussionComment') &&
       server.includes('githubDeleteDiscussionComment') &&
@@ -1298,14 +1221,12 @@ check(
 
 check(
   'slice 46 review comment actions wired',
-  await Promise.all(
-    [
-      '../src/server/github-review-threads.ts',
-      '../src/server/github/review-procedures.ts',
-      '../src/components/github/thread-detail.tsx',
-      '../src/lib/github-review-threads.ts',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/server/github-review-threads.ts',
+    '../src/server/github/review-procedures.ts',
+    '../src/components/github/thread-detail.tsx',
+    '../src/lib/github-review-threads.ts',
+  ]).then(
     ([server, github, ui, lib]) =>
       server.includes('githubUpdateReviewComment') &&
       server.includes('githubDeleteReviewComment') &&
@@ -1321,16 +1242,14 @@ check(
 
 check(
   'slice 47 comment minimize wired',
-  await Promise.all(
-    [
-      '../src/server/github-comment-minimize.ts',
-      '../src/server/github-minimized-states.ts',
-      '../src/server/github/review-procedures.ts',
-      '../src/server/github/discussion-procedures.ts',
-      '../src/components/github/comment-minimize.tsx',
-      '../src/lib/github-comment-minimize.ts',
-    ].map((path) => readSourceText(path)),
-  ).then(
+  await readSources([
+    '../src/server/github-comment-minimize.ts',
+    '../src/server/github-minimized-states.ts',
+    '../src/server/github/review-procedures.ts',
+    '../src/server/github/discussion-procedures.ts',
+    '../src/components/github/comment-minimize.tsx',
+    '../src/lib/github-comment-minimize.ts',
+  ]).then(
     ([server, states, github, discussion, ui, lib]) =>
       server.includes('githubMinimizeComment') &&
       server.includes('githubUnminimizeComment') &&
