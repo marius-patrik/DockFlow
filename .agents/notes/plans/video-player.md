@@ -1,5 +1,23 @@
 # Video Player (VLC Parity) — Plan + Contract
 
+Status: **chapters depth implemented** (parity §14 + §13 chapters list, 382/474 parity,
+built on slice 38 tip, rebased onto dev after slices 38+39 landed): pure
+`src/lib/video-chapters.ts` owns chapter normalisation (sort, clamp,
+dedupe, end-filling, overlap/gap/untitled issue report), navigation
+(current/previous-restart/next, in-chapter progress, menu entries with
+formatted times), the dedicated chapter hotkey catalogue with conflict
+readout, manual skip-marker editing (upsert/remove, manual-wins merge
+over chapter/heuristic markers, JSON export/import), the combined
+scene index (authored chapters + scene cuts + thumbnail schedule), MKV
+edition selection and ordered-chapter virtual timelines (segment-UID
+resolution, missing-segment gaps, virtual→source position mapping),
+and ffmetadata/WebVTT chapter export + ffmetadata import + search.
+Server `video.chapters*` procedures auto-project to MCP; a Chapters
+sidebar section renders the menu, navigation, skip-marker editor,
+scene index and edition readout with EN/CS/SK strings. Honest
+partials stay partial: ordered-chapter segment-linking playback
+transport, DVD menu program execution, audio-fingerprint skip
+detection. No new dependencies; no profile special cases.
 Status: **slice 39 implemented** (audio codecs & tracks §4, stacked on
 slice 38; 378/474 parity): pure `src/lib/video-audio-codecs.ts`
 is the single catalogue of every §4 audio codec family (AAC LC/HE-AAC

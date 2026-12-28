@@ -28,16 +28,19 @@ import { DrawingSection } from '@/components/cad/DrawingSection';
 import { DressUpSection } from '@/components/cad/DressUpSection';
 import { ElectronicsSection } from '@/components/cad/ElectronicsSection';
 import { ExportSection } from '@/components/cad/ExportSection';
+import { FormSection } from '@/components/cad/FormSection';
 import { GenerativeSection } from '@/components/cad/GenerativeSection';
 import { HistorySection } from '@/components/cad/HistorySection';
 import { HoleThreadSection } from '@/components/cad/HoleThreadSection';
 import { ImportSection } from '@/components/cad/ImportSection';
 import { MaterialsSection } from '@/components/cad/MaterialsSection';
+import { ModifySection } from '@/components/cad/ModifySection';
 import { PatternSection } from '@/components/cad/PatternSection';
 import { RenderSection } from '@/components/cad/RenderSection';
 import { SheetMetalSection } from '@/components/cad/SheetMetalSection';
 import { SimulationSection } from '@/components/cad/SimulationSection';
 import { SketchSection } from '@/components/cad/SketchSection';
+import { SurfaceSection } from '@/components/cad/SurfaceSection';
 import { VerificationSection } from '@/components/cad/VerificationSection';
 import { VersionsSection } from '@/components/cad/VersionsSection';
 import { ViewportSection } from '@/components/cad/ViewportSection';
@@ -55,6 +58,11 @@ import {
 } from '@/lib/cad/accessibility';
 import { CAD_COMMANDS, normalizeCustomisation } from '@/lib/cad/customisation';
 import { stampNewFeatures } from '@/lib/cad/bodies';
+import {
+  CAD_COMMANDS,
+  cadRecoveryIntervalMs,
+  normalizeCustomisation,
+  snapSketchPoint,
 import { normalizeCadDocumentMeta } from '@/lib/cad/documents';
 import { deleteFeatureWithHealing } from '@/lib/cad/history';
 import { findAppearance, resolveAppearance } from '@/lib/cad/materials';
@@ -538,19 +546,23 @@ export function CadPanel() {
   const designRef = useRef(design);
   designRef.current = design;
   const docMeta = normalizeCadDocumentMeta(design.documentMeta);
-  // Crash-recovery snapshot on the autosave interval (§1).
+  const cadPrefs = normalizeCustomisation(design.customisation).preferences;
+  // Crash-recovery snapshot on the autosave interval (§1): the
+  // preferences interval (stock 300 s) wins, document meta is fallback.
+  const recoveryIntervalMs =
+    cadRecoveryIntervalMs(cadPrefs) ?? docMeta.autosave.intervalMinutes * 60_000;
   useEffect(() => {
     if (designId === null || !docMeta.autosave.enabled || docMeta.readOnly) return;
     const timer = window.setInterval(() => {
       void recoverySave
         .mutateAsync({ id: designId, document: designRef.current })
         .catch(() => undefined);
-    }, docMeta.autosave.intervalMinutes * 60_000);
+    }, recoveryIntervalMs);
     return () => window.clearInterval(timer);
   }, [
     designId,
     docMeta.autosave.enabled,
-    docMeta.autosave.intervalMinutes,
+    recoveryIntervalMs,
     docMeta.readOnly,
     recoverySave.mutateAsync,
   ]);
@@ -643,7 +655,7 @@ export function CadPanel() {
           b: { entity: (i + 1) % entities.length, point: 'start' },
         },
       ];
-      if (entity.type === 'line') {
+      if (entity.type === 'line' && cadPrefs.sketchInference) {
         if (Math.abs(entity.y2 - entity.y1) <= 1 && Math.abs(entity.x2 - entity.x1) > 5) {
           list.push({ id: nextConstraintId(), kind: 'horizontal', entity: i });
         } else if (Math.abs(entity.x2 - entity.x1) <= 1 && Math.abs(entity.y2 - entity.y1) > 5) {
@@ -1947,7 +1959,10 @@ export function CadPanel() {
               const rect = event.currentTarget.getBoundingClientRect();
               const x = ((event.clientX - rect.left) / rect.width) * 120 - 60;
               const y = -(((event.clientY - rect.top) / rect.height) * 90 - 45);
-              setDraftPoints((points) => [...points, [Math.round(x), Math.round(y)]]);
+              setDraftPoints((points) => [
+                ...points,
+                snapSketchPoint(cadPrefs, [x, y], points[points.length - 1]),
+              ]);
             }}
             onPointerUp={(event) => {
               const drag = dragRef.current;
@@ -2355,6 +2370,9 @@ export function CadPanel() {
         <HoleThreadSection design={design} onChange={applyDesign} />
         <DressUpSection design={design} onChange={applyDesign} />
         <PatternSection design={design} onChange={applyDesign} />
+        <ModifySection design={design} onChange={applyDesign} />
+        <SurfaceSection design={design} onChange={applyDesign} />
+        <FormSection design={design} onChange={applyDesign} />
         <ViewportSection
           design={design}
           result={result}
@@ -2415,10 +2433,3 @@ export function CadPanel() {
     </div>
   );
 }
-import { ModifySection } from '@/components/cad/ModifySection';
-import { FormSection } from '@/components/cad/FormSection';
-        <ModifySection design={design} onChange={applyDesign} />
-      <FormSection design={design} onChange={applyDesign} />
-import { SurfaceSection } from '@/components/cad/SurfaceSection';
-        <SurfaceSection design={design} onChange={applyDesign} />
-        <FormSection design={design} onChange={applyDesign} />

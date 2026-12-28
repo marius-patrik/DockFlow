@@ -121,3 +121,8 @@ export const sheetCellStyleProcedures = {
     )
     .mutation(({ input }) => mergeCellStyles(input.workbook, input)),
 };
+  upsertCellStyle: protectedProcedure
+  mergeCellStyles: protectedProcedure
+ * Home Styles cell-style procedures (docs/plans/sheet-cell-styles.md),
+ * spread into the sheet router; auto-project as MCP tools. All
+ * processing runs here on the server; the panel renders the gallery.

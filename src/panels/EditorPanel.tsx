@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { FilePenLine, FileText, FolderOpen, Lock, Redo, Undo } from '@/components/AnimatedIcon';
 import { EditorBreadcrumbs } from '@/components/EditorBreadcrumbs';
 import { buildEditorStatusItems } from '@/components/editor-status-items';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { isUnauthorized, PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import {
@@ -27,6 +28,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
+import { registerEditorActions } from '@/lib/editor-actions';
 import {
   type CursorState,
   type EditorEncoding,
@@ -34,6 +36,7 @@ import {
   parseLanguageOverrides,
   resolveEditorLanguage,
 } from '@/lib/editor-status';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { formatBlameDecoration } from '@/lib/git-blame/format-blame-decoration';
 import { closePanelById, editorPanelId, openFileInEditor } from '@/lib/layout';
 import { ensureLspClient, lspServerForLanguage, workspaceFileUri } from '@/lib/lsp-client';
@@ -46,19 +49,28 @@ import {
   scanSymbols,
 } from '@/lib/outline';
 import { getSettingsValues, useSetting } from '@/lib/settings';
+import { parseCodeSnippets, SNIPPETS_PATH } from '@/lib/snippets/parse-code-snippets';
+import {
+  registerSnippetCompletions,
+  setUserSnippets,
+} from '@/lib/snippets/register-snippet-completions';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import {
   applyFileSaveOptions,
   resolveFileSaveOptions,
 } from '@/lib/workbench-options/apply-file-save-options';
-import { associatedLanguage } from '@/lib/workbench-options/associated-language';
+import { associatedLanguage as associatedLanguageGlob } from '@/lib/workbench-options/associated-language';
 import {
   hotExitEnabled,
   hotExitRestore,
   hotExitStorageKey,
   serializeHotExitDraft,
 } from '@/lib/workbench-options/hot-exit-draft';
+import {
+  associatedLanguage,
+  parseFileAssociations as parseFileAssociationsText,
+} from '@/lib/workbench-options/match-file-associations';
 import { parseFileAssociations } from '@/lib/workbench-options/parse-file-associations';
 import { resolveFilesEncoding } from '@/lib/workbench-options/resolve-files-encoding';
 import { findMatchRanges } from '@/lib/workspace-search/find-match-ranges';
@@ -87,6 +99,42 @@ type RevealableEditor = {
   ) => { clear: () => void };
   focus: () => void;
 };
+
+type MountedEditor = Parameters<NonNullable<React.ComponentProps<typeof Editor>['onMount']>>[0];
+
+/**
+ * Publish this editor on the editor-action bus under its panel id, so
+ * shell commands run Monaco actions (VS Code ids) on the active
+ * editor. Unknown action ids decline instead of swallowing the key.
+ */
+function publishEditorActions(editor: MountedEditor, panelId: string) {
+  const dispose = registerEditorActions(panelId, (actionId) => {
+    const action = editor.getAction(actionId);
+    if (!action) return false;
+    editor.focus();
+    void action.run();
+    return true;
+  });
+  editor.onDidDispose(dispose);
+}
+
+/**
+ * User snippets (`.vscode/dockflow.code-snippets`): refresh the
+ * completion-provider cache from the files API; absent file = none.
+ */
+function useUserSnippets(enabled: boolean) {
+  const trpc = useTRPC();
+  const snippets = useQuery({
+    ...trpc.files.read.queryOptions({ path: SNIPPETS_PATH }),
+    enabled,
+    retry: false,
+    staleTime: 30_000,
+  });
+  const content = snippets.data?.content;
+  useEffect(() => {
+    setUserSnippets(parseCodeSnippets(content ?? null));
+  }, [content]);
+}
 
 /**
  * Omnibar for code surfaces (Document code mode + 'editor:<path>' per file):
@@ -229,13 +277,18 @@ function useEditorOmnibar(
 }
 
 function RealFileEditor({ path }: { path: string }) {
+  const { t, i18n } = useTranslation();
   const monacoTheme = useMonacoTheme();
   const tabSize = useSetting<number>('editor.tabSize');
   const insertSpaces = useSetting<boolean>('editor.insertSpaces') !== false;
   const languageOverrides = parseLanguageOverrides(useSetting<unknown>('editor.languageOverrides'));
-  const fileAssociations = parseFileAssociations(useSetting<unknown>('files.associations'));
-  const wordWrap = useSetting<boolean>('editor.wordWrap');
-  const minimap = useSetting<boolean>('editor.minimap');
+  const fileAssociationsSetting = useSetting<unknown>('files.associations');
+  // Both association syntaxes: `pattern=language` pairs and
+  // `pattern: language` / JSON object; each parser drops the other's.
+  const fileAssociations = [
+    ...parseFileAssociations(fileAssociationsSetting),
+    ...parseFileAssociationsText(fileAssociationsSetting),
+  ];
   const detectIndentation = useSetting<boolean>('editor.detectIndentation') === true;
   const formatOnSave = useSetting<boolean>('editor.formatOnSave');
   const autoSave = useSetting<string>('files.autoSave');
@@ -249,15 +302,13 @@ function RealFileEditor({ path }: { path: string }) {
   const breadcrumbsEnabled = useSetting<boolean>('breadcrumbs.enabled') === true;
   const defaultEncoding = resolveFilesEncoding(useSetting<unknown>('files.encoding'));
   const hotExit = hotExitEnabled(useSetting<unknown>('files.hotExit'));
-  const blameEnabled = useSetting<boolean>('git.blameEditorDecorationEnabled') === true;
+  const blameEnabled = useSetting<boolean>('git.blame.editorDecoration.enabled') === true;
   const toggleReadonlyFile = useAppStore((state) => state.toggleReadonlyFile);
   const monacoOptions = useMonacoOptions({
     readOnly: readonly,
-    minimap: { enabled: minimap === true },
     tabSize: typeof tabSize === 'number' ? tabSize : 2,
     insertSpaces,
     detectIndentation,
-    wordWrap: wordWrap === false ? 'off' : 'on',
     rulers: Array.isArray(rulers) ? rulers.map(Number) : [80],
   });
   const trpc = useTRPC();
@@ -266,11 +317,13 @@ function RealFileEditor({ path }: { path: string }) {
   const file = useQuery({
     ...trpc.files.read.queryOptions({
       path,
-      // files.encoding: non-UTF-8 default reads with that encoding
-      // until the status-bar picker overrides it per file.
-      ...((reopenEncoding ?? (defaultEncoding !== 'utf8' ? defaultEncoding : null))
-        ? { encoding: reopenEncoding ?? defaultEncoding }
-        : {}),
+      // files.encoding: utf8 keeps server detection; anything else is
+      // the default decoding until the picker reopens explicitly.
+      ...(reopenEncoding
+        ? { encoding: reopenEncoding }
+        : defaultEncoding !== 'utf8'
+          ? { encoding: defaultEncoding }
+          : {}),
     }),
     enabled: Boolean(session),
   });
@@ -279,7 +332,9 @@ function RealFileEditor({ path }: { path: string }) {
     ? resolveEditorLanguage(
         languageOverrides,
         path,
-        associatedLanguage(path, fileAssociations) ?? file.data.language,
+        (associatedLanguage(path, fileAssociations) ??
+          associatedLanguageGlob(path, fileAssociations)) ??
+          file.data.language,
       )
     : 'plaintext';
   const lspEnabled = useSetting<boolean>('lsp.enabled');
@@ -294,6 +349,7 @@ function RealFileEditor({ path }: { path: string }) {
   useEffect(() => {
     if (lspActive && lspServer) void ensureLspClient(lspServer, workspaceRoot);
   }, [lspActive, lspServer, workspaceRoot]);
+  useUserSnippets(Boolean(session));
   const [draft, setDraft] = useState<string | null>(null);
   const [cursor, setCursor] = useState<CursorState>({ line: 1, column: 1, selected: 0 });
   const loadedPath = useRef<string | null>(null);
@@ -403,7 +459,7 @@ function RealFileEditor({ path }: { path: string }) {
     }
   }, [autoSave, autoSaveDelay, dirty, readonly, content]);
 
-  // git.blameEditorDecorationEnabled: current-line blame annotation.
+  // git.blame.editorDecoration.enabled: current-line blame annotation.
   const blame = useQuery({
     ...trpc.git.blame.queryOptions({ path }),
     enabled: Boolean(session) && blameEnabled,
@@ -417,7 +473,12 @@ function RealFileEditor({ path }: { path: string }) {
     blameDecorations.current = null;
     if (!blameEnabled || !editor || !blame.data) return;
     const entry = blame.data.lines.find((line) => line.line === cursor.line);
-    const text = formatBlameDecoration(entry, Math.floor(Date.now() / 1000));
+    const text = formatBlameDecoration(
+      entry,
+      Math.floor(Date.now() / 1000),
+      i18n.language,
+      t('editorBlameUncommitted'),
+    );
     const model = editor.getModel();
     if (!text || !model || cursor.line > model.getLineCount()) return;
     const column = model.getLineMaxColumn(cursor.line);
@@ -434,7 +495,7 @@ function RealFileEditor({ path }: { path: string }) {
         },
       },
     ]);
-  }, [blameEnabled, blame.data, cursor.line, content]);
+  }, [blameEnabled, blame.data, cursor.line, content, i18n.language, t]);
 
   // Tools live in the toolbar: Save/Undo/Redo register as contributions
   // for this file's tab (and the legacy 'editor' panel serving it).
@@ -569,10 +630,12 @@ function RealFileEditor({ path }: { path: string }) {
           theme={monacoTheme}
           value={content}
           onChange={(value) => setDraft(value ?? '')}
-          onMount={(editor) => {
+          onMount={(editor, monaco) => {
             editorRef.current = editor;
+            registerSnippetCompletions(monaco);
             const dispose = registerMonacoClipboard(editor);
             editor.onDidDispose(dispose);
+            publishEditorActions(editor, editorPanelId(path));
             const cursorSub = editor.onDidChangeCursorSelection((event) => {
               const model = editor.getModel();
               setCursor({
@@ -605,16 +668,13 @@ export function UntitledCodeEditor({ panelId = 'document' }: { panelId?: string 
   const openFile = useAppStore((state) => state.openFile);
   const monacoTheme = useMonacoTheme();
   const tabSize = useSetting<number>('editor.tabSize');
-  const wordWrap = useSetting<boolean>('editor.wordWrap');
-  const minimap = useSetting<boolean>('editor.minimap');
   const monacoOptions = useMonacoOptions({
-    minimap: { enabled: minimap === true },
     tabSize: typeof tabSize === 'number' ? tabSize : 2,
-    wordWrap: wordWrap === false ? 'off' : 'on',
   });
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { data: session, isPending: isSessionPending } = useSession();
+  useUserSnippets(Boolean(session));
   const [content, setContent] = useState(() => {
     try {
       return localStorage.getItem(UNTITLED_KEY) ?? '';
@@ -624,6 +684,16 @@ export function UntitledCodeEditor({ panelId = 'document' }: { panelId?: string 
   });
   const [saveAsOpen, setSaveAsOpen] = useState(false);
   const [saveAsPath, setSaveAsPath] = useState('untitled.txt');
+  const [saveAsSubmitted, setSaveAsSubmitted] = useState(false);
+  const saveAsErrors = saveAsSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: 'untitled-path',
+          label: 'Project-relative path',
+          message: saveAsPath.trim() ? null : t('formFieldRequired'),
+        },
+      ])
+    : [];
   const editorRef = useRef<
     Parameters<NonNullable<React.ComponentProps<typeof Editor>['onMount']>>[0] | null
   >(null);
@@ -639,6 +709,7 @@ export function UntitledCodeEditor({ panelId = 'document' }: { panelId?: string 
         }
         setContent('');
         setSaveAsOpen(false);
+        setSaveAsSubmitted(false);
         await queryClient.invalidateQueries(trpc.files.list.queryFilter());
         await queryClient.invalidateQueries(trpc.git.status.queryFilter());
         openFileInEditor(variables.path);
@@ -648,6 +719,15 @@ export function UntitledCodeEditor({ panelId = 'document' }: { panelId?: string 
       onError: (error) => toast.add({ title: 'Save failed', description: error.message }),
     }),
   );
+
+  const submitSaveAs = () => {
+    setSaveAsSubmitted(true);
+    if (!saveAsPath.trim()) {
+      focusFormField('untitled-path');
+      return;
+    }
+    write.mutate({ path: saveAsPath.trim(), content });
+  };
 
   useEditorOmnibar(panelId, null, content, editorRef);
 
@@ -727,10 +807,12 @@ export function UntitledCodeEditor({ panelId = 'document' }: { panelId?: string 
               // ignore
             }
           }}
-          onMount={(editor) => {
+          onMount={(editor, monaco) => {
             editorRef.current = editor;
+            registerSnippetCompletions(monaco);
             const dispose = registerMonacoClipboard(editor);
             editor.onDidDispose(dispose);
+            publishEditorActions(editor, 'editor');
             editor.focus();
           }}
           options={monacoOptions}
@@ -781,32 +863,45 @@ export function UntitledCodeEditor({ panelId = 'document' }: { panelId?: string 
           </Empty>
         </div>
       ) : null}
-      <Dialog open={saveAsOpen} onOpenChange={setSaveAsOpen}>
+      <Dialog
+        open={saveAsOpen}
+        onOpenChange={(open) => {
+          setSaveAsOpen(open);
+          if (!open) setSaveAsSubmitted(false);
+        }}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Save untitled file as</DialogTitle>
           </DialogHeader>
           <div className="grid gap-1.5">
-            <Label htmlFor="untitled-path">Project-relative path</Label>
+            <FormErrorSummary errors={saveAsErrors} />
+            <Label htmlFor="untitled-path">
+              Project-relative path
+              <RequiredMark />
+            </Label>
             <Input
               id="untitled-path"
               value={saveAsPath}
               onChange={(event) => setSaveAsPath(event.target.value)}
+              aria-required
+              aria-invalid={saveAsErrors.length > 0 || undefined}
+              aria-describedby={saveAsErrors.length > 0 ? 'untitled-path-error' : undefined}
               onKeyDown={(event) => {
-                if (event.key === 'Enter' && saveAsPath.trim()) {
-                  write.mutate({ path: saveAsPath.trim(), content });
-                }
+                if (event.key === 'Enter') submitSaveAs();
               }}
             />
+            {saveAsErrors[0] ? (
+              <p id="untitled-path-error" className="text-xs text-destructive">
+                {saveAsErrors[0].message}
+              </p>
+            ) : null}
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setSaveAsOpen(false)}>
               Cancel
             </Button>
-            <Button
-              disabled={!saveAsPath.trim() || write.isPending}
-              onClick={() => write.mutate({ path: saveAsPath.trim(), content })}
-            >
+            <Button disabled={write.isPending} onClick={submitSaveAs}>
               Save
             </Button>
           </DialogFooter>
@@ -820,97 +915,16 @@ export function UntitledCodeEditor({ panelId = 'document' }: { panelId?: string 
 export function EditorFilePanel(props: { params: { path: string } }) {
   return <RealFileEditor path={props.params.path} />;
 }
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
-import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
- * Omnibar for Code panels ('editor' untitled + 'editor:<path>' per file):
- * The Code panel with no file opened: an empty untitled buffer, immediately
- * editable (draft kept in localStorage). Save / Save As prompts for a path,
- * writes via the files API, and becomes a normal editor:<path> tab.
- * Opening Code again focuses this same panel (openPanel), never duplicates.
-function UntitledEditor() {
-  const [saveAsSubmitted, setSaveAsSubmitted] = useState(false);
-  const saveAsErrors = saveAsSubmitted
-    ? collectFormErrors([
-          fieldId: 'untitled-path',
-          label: 'Project-relative path',
-          message: saveAsPath.trim() ? null : t('formFieldRequired'),
-      ])
-    : [];
-        setSaveAsSubmitted(false);
-        closePanelById('editor');
-  const submitSaveAs = () => {
-    setSaveAsSubmitted(true);
-    if (!saveAsPath.trim()) {
-      focusFormField('untitled-path');
-    write.mutate({ path: saveAsPath.trim(), content });
-  useEditorOmnibar('editor', null, content, editorRef);
-  useToolbarContributions('editor', {
-      <Dialog
-        open={saveAsOpen}
-        onOpenChange={(open) => {
-          setSaveAsOpen(open);
-          if (!open) setSaveAsSubmitted(false);
-        }}
-      >
-            <FormErrorSummary errors={saveAsErrors} />
-            <Label htmlFor="untitled-path">
-              Project-relative path
-              <RequiredMark />
-            </Label>
-              aria-required
-              aria-invalid={saveAsErrors.length > 0 || undefined}
-              aria-describedby={saveAsErrors.length > 0 ? 'untitled-path-error' : undefined}
-                if (event.key === 'Enter') submitSaveAs();
-            {saveAsErrors[0] ? (
-              <p id="untitled-path-error" className="text-xs text-destructive">
-                {saveAsErrors[0].message}
-              </p>
-            ) : null}
-            <Button disabled={write.isPending} onClick={submitSaveAs}>
-/** Code panel: untitled buffer when no file tab is open. */
+import { associatedLanguage } from '@/lib/workbench-options/associated-language';
+  const fileAssociations = parseFileAssociations(useSetting<unknown>('files.associations'));
+  const wordWrap = useSetting<boolean>('editor.wordWrap');
+  const minimap = useSetting<boolean>('editor.minimap');
+        associatedLanguage(path, fileAssociations) ?? file.data.language,
+/** Code panel: untitled buffer when no file tab is open. Legacy
+ * `editor` panel id; the Document app hosts the same surface. */
 export function EditorPanel() {
-  return <UntitledEditor />;
-import { registerEditorActions } from '@/lib/editor-actions';
-import { parseCodeSnippets, SNIPPETS_PATH } from '@/lib/snippets/parse-code-snippets';
-  registerSnippetCompletions,
-  setUserSnippets,
-} from '@/lib/snippets/register-snippet-completions';
-  associatedLanguage,
-  parseFileAssociations,
-} from '@/lib/workbench-options/match-file-associations';
-type MountedEditor = Parameters<NonNullable<React.ComponentProps<typeof Editor>['onMount']>>[0];
- * Publish this editor on the editor-action bus under its panel id, so
- * shell commands run Monaco actions (VS Code ids) on the active
- * editor. Unknown action ids decline instead of swallowing the key.
-function publishEditorActions(editor: MountedEditor, panelId: string) {
-  const dispose = registerEditorActions(panelId, (actionId) => {
-    const action = editor.getAction(actionId);
-    if (!action) return false;
-    void action.run();
-    return true;
-  editor.onDidDispose(dispose);
- * User snippets (`.vscode/dockflow.code-snippets`): refresh the
- * completion-provider cache from the files API; absent file = none.
-function useUserSnippets(enabled: boolean) {
-  const snippets = useQuery({
-    ...trpc.files.read.queryOptions({ path: SNIPPETS_PATH }),
-    enabled,
-    retry: false,
-  const content = snippets.data?.content;
-    setUserSnippets(parseCodeSnippets(content ?? null));
-  }, [content]);
-      // files.encoding: utf8 keeps server detection; anything else is
-      // the default decoding until the picker reopens explicitly.
-      ...(reopenEncoding
-        ? { encoding: reopenEncoding }
-        : defaultEncoding !== 'utf8'
-          ? { encoding: defaultEncoding }
-          : {}),
-  useUserSnippets(Boolean(session));
-          onMount={(editor, monaco) => {
-            registerSnippetCompletions(monaco);
-            publishEditorActions(editor, editorPanelId(path));
-  useUserSnippets(Boolean(session));
-          onMount={(editor, monaco) => {
-            registerSnippetCompletions(monaco);
-            publishEditorActions(editor, 'editor');
+  return <UntitledCodeEditor panelId="editor" />;
+  const blameEnabled = useSetting<boolean>('git.blameEditorDecorationEnabled') === true;
+  // git.blameEditorDecorationEnabled: current-line blame annotation.
+    const text = formatBlameDecoration(entry, Math.floor(Date.now() / 1000));
+  }, [blameEnabled, blame.data, cursor.line, content]);

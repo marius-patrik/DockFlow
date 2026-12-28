@@ -30,6 +30,11 @@ import type {
 } from '@/lib/blender/scene-types';
 import type { SculptDab } from '@/lib/blender/sculpt';
 import { effectiveMaterial } from '@/lib/blender/shader-evaluate';
+import {
+  blenderResolutionScale,
+  blenderShowGizmos,
+  normalizeWorkspaces,
+} from '@/lib/blender/workspaces';
 import { activeWorld, evaluateWorld } from '@/lib/blender/worlds';
 import { themeColorHex } from '@/lib/theme';
 import { sceneObjectHelper } from './scene-object-helpers';
@@ -958,10 +963,20 @@ export function BlenderViewport(props: Props) {
       }
       if (gizmo) {
         gizmo.setMode(mode);
+        // viewport.showGizmos preference hides the transform gizmo.
+        const showGizmos = blenderShowGizmos(normalizeWorkspaces(doc).preferences);
+        gizmo.getHelper().visible = showGizmos;
         const target =
-          !editing && !stateRef.current.sculptActive && selected ? nodes.get(selected) : undefined;
+          showGizmos && !editing && !stateRef.current.sculptActive && selected
+            ? nodes.get(selected)
+            : undefined;
         if (target) gizmo.attach(target);
         else gizmo.detach();
+      }
+      // resolutionScale preference scales the render pixel ratio.
+      if (renderer) {
+        const scale = blenderResolutionScale(normalizeWorkspaces(doc).preferences);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2) * scale);
       }
     };
     syncRef.current = sync;

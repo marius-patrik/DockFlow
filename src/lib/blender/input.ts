@@ -781,8 +781,6 @@ export function rgbToHex(rgb: [number, number, number]): string {
 
 const srgbToLinear = (value: number) =>
   value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-const linearToSrgb = (value: number) =>
-  value <= 0.0031308 ? value * 12.92 : 1.055 * value ** (1 / 2.4) - 0.055;
 
 export function colorReadout(hex: string, gammaAware: boolean): ColorReadout {
   const rgb = hexToRgb(hex);
@@ -829,9 +827,6 @@ export function hsvToHex(hue: number, saturation: number, value: number): string
               : [c, 0, x];
   return rgbToHex([sector[0] + m, sector[1] + m, sector[2] + m]);
 }
-
-export const gammaEncodeHex = (hex: string): string =>
-  rgbToHex(hexToRgb(hex).map(linearToSrgb) as [number, number, number]);
 
 /** Readout for panel + inputEvaluate. */
 export function inputReadout(

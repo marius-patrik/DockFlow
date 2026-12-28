@@ -48,7 +48,7 @@ export function SetupStatusElement() {
           <DialogHeader className="sr-only">
             <DialogTitle>Setup</DialogTitle>
           </DialogHeader>
-          <SetupChecklist />
+          <SetupChecklist embedded />
           {status.data ? (
             <ul
               className="flex flex-col gap-2 text-base leading-relaxed"
@@ -83,3 +83,10 @@ import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
             <p className="text-sm" style={{ color: 'var(--setup-hint-foreground)' }}>
               Also needs attention: {extraAttention.join(' · ')}
             </p>
+  const extraAttention = (status.data?.items ?? []).filter(
+    (item) => item.state === 'attention' && !['account', 'github', 'chat'].includes(item.id),
+              {extraAttention.map((item) => (
+                <li key={item.id}>
+                  <span className="font-medium text-foreground">{item.label}:</span> {item.detail}
+                </li>
+              ))}

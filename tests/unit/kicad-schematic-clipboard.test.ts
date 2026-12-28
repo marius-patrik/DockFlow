@@ -174,7 +174,15 @@ describe('paste special', () => {
       keywords: '',
       footprint: '',
       pins: [
-        { number: '1', name: 'A', x: 0, y: 2.54, angle: 90, length: 2.54, electricalType: 'passive' },
+        {
+          number: '1',
+          name: 'A',
+          x: 0,
+          y: 2.54,
+          angle: 90,
+          length: 2.54,
+          electricalType: 'passive',
+        },
       ],
       graphics: [],
     };

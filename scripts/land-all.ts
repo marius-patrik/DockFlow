@@ -48,7 +48,8 @@
  * evicted. A failed stack is reported and the run continues;
  * exit code is non-zero if anything failed.
  */
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -159,7 +160,51 @@ export function resolveConflict(file: string, baseT: string, ours: string, their
     }
   }
   if (file.endsWith('.md')) return unionMarkdown(ours, theirs);
-  return unionLines(ours, theirs);
+  if (/(whats-new|CHANGELOG|registry|\.ya?ml)$/.test(file)) return unionLines(ours, theirs);
+  return mergeThreeWay(ours, baseT, theirs);
+}
+
+/**
+ * Real three-way merge for code: line-union dedupe destroys repeated
+ * structural lines (}, fi, done) and corrupts parse (2026-12-28).
+ * git merge-file merges non-overlapping hunks; remaining conflict
+ * blocks keep both sides, deduped only inside the block.
+ */
+export function mergeThreeWay(ours: string, baseT: string, theirs: string): string {
+  const dir = mkdtempSync(path.join(tmpdir(), 'land-merge-'));
+  try {
+    const [o, b, t] = ['ours', 'base', 'theirs'].map((n) => path.join(dir, n));
+    writeFileSync(o, ours);
+    writeFileSync(b, baseT);
+    writeFileSync(t, theirs);
+    let merged: string;
+    try {
+      merged = execFileSync('git', ['merge-file', '-p', o, b, t], { encoding: 'utf8' });
+    } catch (e) {
+      merged = String((e as { stdout?: unknown }).stdout ?? '');
+      if (!merged) return ours;
+    }
+    const out: string[] = [];
+    const linesArr = merged.split('\n');
+    for (let i = 0; i < linesArr.length; i++) {
+      if (!linesArr[i].startsWith('<<<<<<<')) {
+        out.push(linesArr[i]);
+        continue;
+      }
+      const block: string[] = [];
+      i++;
+      while (i < linesArr.length && !linesArr[i].startsWith('=======')) block.push(linesArr[i++]);
+      i++;
+      while (i < linesArr.length && !linesArr[i].startsWith('>>>>>>>')) {
+        if (!block.includes(linesArr[i])) block.push(linesArr[i]);
+        i++;
+      }
+      out.push(...block);
+    }
+    return out.join('\n');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 // ---------- process helpers ----------

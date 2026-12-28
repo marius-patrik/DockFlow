@@ -1,16 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { parseYaml } from '@/lib/parse-yaml';
+import type { SettingField } from '@/lib/settings';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
+import { SETTINGS_SCHEMA } from '@/lib/settings-schema';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import { incrementalName } from '@/lib/workbench-options/incremental-name';
 import { resolveIncrementalNaming } from '@/lib/workbench-options/resolve-incremental-naming';
 import { resolveMenuBarVisibility } from '@/lib/workbench-options/resolve-menu-bar-visibility';
 import { resolveTreeExpandMode } from '@/lib/workbench-options/resolve-tree-expand-mode';
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
-import schemaJsonYaml from '../../settings.yaml';
-
-const schemaJson: any = parseYaml(schemaJsonYaml);
 
 const KEYS = [
   'window.menuBarVisibility',
@@ -59,14 +57,9 @@ describe('workbench chrome resolvers', () => {
 
 describe('workbench chrome settings contract', () => {
   test('schema fields, stock defaults, theme-managed, workspace keys', () => {
-    type SchemaField = {
-      key: string;
-      default?: unknown;
-      options?: { label: string; value: string }[];
-    };
-    const fields = new Map<string, SchemaField>(
-      schemaJson.sections.flatMap((section) =>
-        section.fields.map((f) => [f.key, f as SchemaField] as const),
+    const fields = new Map(
+      SETTINGS_SCHEMA.sections.flatMap((section) =>
+        section.fields.map((f): [string, SettingField] => [f.key, f]),
       ),
     );
     const defaults: Record<string, string | boolean> = {
@@ -92,7 +85,9 @@ describe('workbench chrome settings contract', () => {
   });
 
   test('VS Code profile ships simple incremental naming as layout data', () => {
-    const layout = parseYaml(readFileSync('profiles/vscode/layout.yaml', 'utf8')) as {
+    const layout = JSON.parse(
+      readFileSync('.data/resourcepacks/vscode/layouts/vscode.json', 'utf8'),
+    ) as {
       settings: Record<string, unknown>;
     };
     expect(layout.settings['explorer.incrementalNaming']).toBe('simple');
@@ -117,13 +112,3 @@ describe('workbench chrome settings contract', () => {
     }
   });
 });
-import type { SettingField } from '../../src/lib/settings';
-import { SETTINGS_SCHEMA } from '../../src/lib/settings-schema';
-    const fields = new Map(
-      SETTINGS_SCHEMA.sections.flatMap((section) =>
-        section.fields.map((f): [string, SettingField] => [f.key, f]),
-    const defaults: Record<string, unknown> = {
-    const layout = JSON.parse(readFileSync('profiles/vscode/layout.json', 'utf8')) as {
-import schemaJson from '../../settings.json';
-      schemaJson.sections.flatMap((section) => section.fields.map((f) => [f.key, f])),
-    const layout = JSON.parse(readFileSync('.data/resourcepacks/vscode/layouts/vscode.json', 'utf8')) as {
