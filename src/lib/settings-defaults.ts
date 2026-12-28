@@ -115,6 +115,7 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'appearance.fontSizeFloor': 11,
   'appearance.uiScale': 100,
   'appearance.tabDisplay': 'icon-text',
+  'appearance.tabBarPosition': 'top',
   'appearance.tabCloseVisibility': 'always',
   'appearance.dropTargetStyle': 'outline-fill',
   'appearance.tabStyle': 'pill',

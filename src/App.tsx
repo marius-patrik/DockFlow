@@ -134,7 +134,6 @@ import {
 } from '@/lib/layout';
 
 import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
-import { saveWithConflictRetry } from '@/lib/save-queue/save-with-conflict-retry';
 import {
   applySettings,
   getSettingsValues,
@@ -190,15 +189,10 @@ function useLayoutSync() {
       queue.enqueue(async () => {
         if (!isCurrentAccount(epoch)) return;
         reportSyncStart();
-        // A 409 means the stored layout moved past our base (another
-        // tab/device, or our own earlier save): re-read the current
-        // base and retry this blob against it silently instead of
-        // surfacing a conflict for a layout the user is looking at.
-        const result = await saveWithConflictRetry(
-          (baseUpdatedAt) => client.layouts.save.mutate({ data: { ...blob }, baseUpdatedAt }),
-          async () => (await client.layouts.get.query()).updatedAt ?? undefined,
-          layoutBaseRef.current,
-        );
+        const result = await client.layouts.save.mutate({
+          data: { ...blob },
+          baseUpdatedAt: layoutBaseRef.current,
+        });
         reportSyncSuccess();
         layoutBaseRef.current = result.updatedAt;
         if (isCurrentAccount(epoch)) {
@@ -1540,19 +1534,16 @@ export default function App() {
   );
 }
 import { PinnedActivityBar, PinnedAppsHost, usePinnedPlacement } from '@/components/PinnedApps';
-import { WindowModeIndicator } from '@/components/WindowModeIndicator';
-  toggleWindowMode,
-  applyLayoutPresetByIndex,
-  cycleDisplayZones,
-  moveActivePanelToAdjacentDisplayZone,
-  saveLayoutPreset,
-  snapActivePanelToDisplayZone,
-  cycleWindowFocusModeSetting,
-  navigateFocusHistory,
-  stackWindowById,
+  applyTabBarPosition,
+  type TabBarPosition,
 import { isPinnedActivityBarSide } from '@/lib/pinned-placement';
   const secondarySidebarSideSetting = useSetting<string>('general.secondarySidebarSide');
   const secondarySidebarWidthSetting = useSetting<number>('general.secondarySidebarWidth');
+  const shellEditMode = useAppStore((state) => state.shellEditMode);
+  // Layout edit mode guarantees every chrome surface is present and
+  // selectable: zen/hidden/collapsed state shows as badges in the
+  // editor, never by removing the surface being edited.
+  const chromeHidden = zenMode && !shellEditMode;
   const pinnedPlacement = usePinnedPlacement();
   const pinnedActivityBarSideSetting = useSetting<string>('general.activityBarSide');
   // Vertical pinned surfaces (activity bar / side edge dock) sit in the
@@ -1570,6 +1561,13 @@ import { isPinnedActivityBarSide } from '@/lib/pinned-placement';
   // general.prefetchStrategy picks pinned (default) / recents / all / off.
       prefetchStrategy === 'recents' || prefetchStrategy === 'all' || prefetchStrategy === 'off'
         : 'pinned';
+  // Tab bar position setting applies live (also set by dragging the
+  // tab bar in layout edit mode).
+  const tabBarPosition = useSetting<string>('appearance.tabBarPosition');
+  // biome-ignore lint/correctness/useExhaustiveDependencies: layoutReady re-applies once Dockview exists
+    if (['top', 'bottom', 'left', 'right'].includes(tabBarPosition)) {
+      applyTabBarPosition(tabBarPosition as TabBarPosition);
+  }, [tabBarPosition, layoutReady]);
   // Secondary sidebar side setting applies live (moves its tabs;
   // independent of the main sidebar's side).
       isSecondarySidebarSide(secondarySidebarSideSetting) &&
@@ -1580,6 +1578,37 @@ import { isPinnedActivityBarSide } from '@/lib/pinned-placement';
     if (typeof secondarySidebarWidthSetting === 'number') {
       setSecondarySidebarWidth(secondarySidebarWidthSetting);
   }, [secondarySidebarWidthSetting]);
+        open={shellEditMode || sidebarOpen}
+          {titlebarFull && !chromeHidden ? <TitleBar /> : null}
+          {chromeHidden ? null : <PinnedAppsHost position="top" />}
+            {pinnedSurfaceFirst && !chromeHidden ? pinnedSurface : null}
+            {chromeHidden ? null : <AppSidebar />}
+              {!titlebarFull && !chromeHidden ? <TitleBar /> : null}
+              {!statusbarFull && !chromeHidden ? <AppFooter /> : null}
+            {!pinnedSurfaceFirst && !chromeHidden ? pinnedSurface : null}
+          {chromeHidden ? null : <PinnedAppsHost />}
+          {statusbarFull && !chromeHidden ? <AppFooter /> : null}
+      {chromeHidden ? null : <FloatingOmnibar />}
+      {chromeHidden ? null : <ConnectionBanner />}
+import { saveWithConflictRetry } from '@/lib/save-queue/save-with-conflict-retry';
+        // A 409 means the stored layout moved past our base (another
+        // tab/device, or our own earlier save): re-read the current
+        // base and retry this blob against it silently instead of
+        // surfacing a conflict for a layout the user is looking at.
+        const result = await saveWithConflictRetry(
+          (baseUpdatedAt) => client.layouts.save.mutate({ data: { ...blob }, baseUpdatedAt }),
+          async () => (await client.layouts.get.query()).updatedAt ?? undefined,
+          layoutBaseRef.current,
+import { WindowModeIndicator } from '@/components/WindowModeIndicator';
+  toggleWindowMode,
+  applyLayoutPresetByIndex,
+  cycleDisplayZones,
+  moveActivePanelToAdjacentDisplayZone,
+  saveLayoutPreset,
+  snapActivePanelToDisplayZone,
+  cycleWindowFocusModeSetting,
+  navigateFocusHistory,
+  stackWindowById,
         id: 'window.raise',
         label: 'Raise window',
         defaultBinding: 'mod+alt+pageup',
@@ -1644,9 +1673,6 @@ import { isPinnedActivityBarSide } from '@/lib/pinned-placement';
                       contextMenuItem: false,
             {!pinnedSurfaceFirst && !zenMode ? pinnedSurface : null}
       <WindowModeIndicator />
-        const result = await client.layouts.save.mutate({
-          data: { ...blob },
-          baseUpdatedAt: layoutBaseRef.current,
 import i18n from '@/i18n';
 import { EDITOR_ACTION_COMMANDS, runEditorAction } from '@/lib/editor-actions';
 import { APP_VERSION } from '@/lib/help/app-version';

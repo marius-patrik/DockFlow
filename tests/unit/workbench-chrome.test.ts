@@ -117,3 +117,8 @@ describe('workbench chrome settings contract', () => {
     }
   });
 });
+import schemaJson from '../../settings.json';
+    const fields = new Map(
+      schemaJson.sections.flatMap((section) => section.fields.map((f) => [f.key, f])),
+    const defaults: Record<string, unknown> = {
+    const layout = JSON.parse(readFileSync('.data/resourcepacks/vscode/layouts/vscode.json', 'utf8')) as {

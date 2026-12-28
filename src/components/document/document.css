@@ -333,6 +333,21 @@
 .dockflow-doc-editor .tiptap.field-codes .dockflow-field::before {
   content: "{ " attr(data-instruction) " }";
 }
+/* Section breaks (§12): labelled divider, Word-style. */
+.dockflow-doc-editor .tiptap .dockflow-section-break {
+  border-top: 1px dashed color-mix(in srgb, var(--primary) 55%, transparent);
+  color: var(--muted-foreground);
+  font-size: 0.75em;
+  letter-spacing: 0.04em;
+  margin: 0.75em 0;
+  padding-top: 0.25em;
+  text-align: center;
+  user-select: none;
+}
+.dockflow-doc-editor .tiptap .dockflow-section-break.ProseMirror-selectednode {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
 .dockflow-doc-editor .tiptap.field-codes .dockflow-field {
   color: transparent;
 }

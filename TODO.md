@@ -134,8 +134,9 @@ Last reorganised: 2026-12-27 22:01 CET.
       (duplicate exports in `src/server/chat.ts`); root cause in i18n
       fixed and health verified green 21:58, verify headless root
       non-empty after the current merge settles, hard-reload
-- [ ] **2** Push to new public GitHub repo `DockFlow` on Patrik's
-      account (secret scan first, CI activates on push) — running
+- [x] **2** Public GitHub repo `DockFlow` pushed; every commit
+      pushes straight to GitHub, all merges via PRs into `dev`,
+      `main`/`dev` protected (Patrik 22:55/23:03)
 - [ ] **3** This TODO list canonicalisation + format
       (`agent/todo-format-priority`)
 
@@ -220,10 +221,20 @@ order.
       fix PR, 45 discussion comment actions, 46 review comment
       edit/delete/reactions: 171/5; remaining 5 boxes have no
       GitHub API)
-- [ ] **15** Document next (§5 Design, §6 Layout, §7 References
-      built merge-pending: 192/599 on stack)
+- [ ] **15** Document next (§15 Lists built on
+      `agent/document-lists` stacked on tables: 330/461; §16 Equations next;
+      §5/§7/§8/§12/§13 stacks merge-pending)
+- [ ] **15** Document next (§12 Sections built merge-pending:
+      317/472; §13 Styles & Style Sets next)
 - [ ] **16** Vector 28 (27+28 merged/built: 431/283, §18 view)
 - [ ] **17** 3D 32 (29 physics + 30 rigging + 31 animation merged; §14 grease pencil next)
+- [ ] **17** 3D 39 (29 physics + 30 rigging + 31 animation merged; 32 grease pencil + 33 rendering/compositor + 34 video sequencer + 35 motion tracking/masking + 36 scripting/add-ons + 37 workspaces/editors + 38 keyboard/mouse/input built stacked; §21 performance/large scenes next)
+- [ ] **18** CAD 26 (21–25 merged: 481/237)
+- [ ] **16** Vector 31 (28 merged, 29+30+31 built merge-pending: 458/256, §23 preferences + §24 accessibility + §25 i18n)
+- [ ] **16** Vector 33 (28 merged, 29+30+31+32+33 built merge-pending: 468/246, §23 preferences + §24 accessibility + §25 i18n + §26 formats + §27 core engine)
+- [ ] **17** 3D 29 (25–28 merged, geometry nodes + particles/world)
+- [ ] **18** CAD 33 built merge-pending (553/165, §6 form sculpting;
+      stacked on slice 32 §5 surface, slice 31 draft/combine below)
 - [ ] **18** CAD 26 (21–25 merged: 481/237)
 - [ ] **19** PCB 37 (36 merged: 400/131, design-rule settings)
 - [ ] **20** Music 34 (31–33 built stacked: 281/207, free sources
@@ -255,6 +266,25 @@ merge.
       rail overflow, zoom, region density and the remaining
       customisation depth
 - [ ] **27** Repository 171/5 — remaining 5 boxes have no GitHub
+- [ ] **3a** Sheet 19/835 — largest backlog; Home clipboard/font/alignment,
+      File backstage remainder
+- [ ] **3b** Slide 23/573 — Clipboard, Font/Paragraph depth
+- [ ] **3c** Image 0/602 — compound boxes unchecked by convention, slices
+      1–25 landed; §40 prepress, then remaining sections
+- [ ] **3d** 3D Model 0/715 — same convention, slices 1–26 landed; image
+      editor scopes, geometry nodes
+- [ ] **3e** Document 162/627 — §6 Layout active, §3 Text/Symbols merging,
+      §9 Comments, sections
+- [ ] **3f** VS Code 178/475 — long-tail keys, debug/testing/extensions,
+      Light Modern + visual suite, Codicons/Seti decision
+- [ ] **3g** Vector 372/342 — Type remainder, Transforms/envelopes, Patterns
+- [ ] **3h** CAD 553/165 — export landed on stack; native-format decoders
+      are licence decisions
+- [ ] **3i** Music 259/229 — playback engine depth, library residency,
+      mini player, shell-level playback surviving panel close
+- [ ] **3j** Video 235/239 — hotkeys, privacy & safety, OpenSubtitles key
+- [ ] **3k** PCB 354/177 — graphics/text + page setup, canvas/navigation
+- [ ] **3l** Repository 170/6 — orgs i18n active; 5 boxes have no GitHub
       API (PATs, sessions, pin/unpin, social-preview upload, native
       convert-to-discussion)
 - [ ] **28** God-files / code quality: splits remaining —
@@ -279,9 +309,13 @@ merge.
       slices 1–37 built; deepen partials (live glyph shaping,
       presence transport, learned matting, blend-if wiring), flip clauses
 - [ ] **34** 3D Model 0/715 — same convention, slices 1–31 built/merged;
+- [ ] **33** Image 0/616 — compound boxes unchecked by convention,
+      slices 1–27 landed; deepen partials (live glyph shaping,
+      presence transport), flip compound clauses
+- [ ] **34** 3D Model 0/715 — same convention, slices 1–38 built/merged;
       curve/volume nodes, simulation/repeat zones, image scopes
-- [ ] **35** Document 162/627 merged (192/599 on stack) — §8
-      Mailings, §9 Review, sections
+- [ ] **35** Document 304/485 merged (317/472 on stack) — §13
+      Styles, §14 Tables, §15 Lists
 - [ ] **36** VS Code 186/467 merged (272/379 on stack) — long-tail
       keys, debug/testing/extensions, Light Modern + visual suite,
       Codicons/Seti decision

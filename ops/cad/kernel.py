@@ -37,7 +37,6 @@ from OCP.BRepBuilderAPI import (
     BRepBuilderAPI_GTransform,
     BRepBuilderAPI_MakeEdge,
     BRepBuilderAPI_MakeFace,
-    BRepBuilderAPI_MakePolygon,
     BRepBuilderAPI_MakeSolid,
     BRepBuilderAPI_MakeWire,
     BRepBuilderAPI_Sewing,
@@ -1644,7 +1643,7 @@ def surface_sweep_tool(feature, sketches, planes):
                 wire,
                 {"factors": [rail_scale] * 3, "origin": list(origin)},
             )
-            end_wire = TopoDS.Wire(translated(scaled, *end_shift))
+            end_wire = translated(scaled, *end_shift)
             maker = BRepOffsetAPI_ThruSections(False, True, 1e-6)
             maker.AddWire(placed)
             maker.AddWire(end_wire)
@@ -1664,48 +1663,6 @@ def ruled_surface_tool(feature, sketches):
     if direction == "tangent":
         adjusted[1]["scale"] = float(adjusted[1].get("scale", 1)) * 1.0
     return surface_loft_tool({**feature, "sections": adjusted, "ruled": True}, sketches)
-
-
-def trim_surface_body(shape, feature, keep):
-    """Trim/split a sheet by an origin plane (§5). split_body's volume
-    check rejects zero-thickness sheets, so this checks area."""
-    plane = feature.get("plane", "XY")
-    offset = float(feature.get("offset", 0))
-    normal = PLANES[plane]
-    (xmin, ymin, zmin), (xmax, ymax, zmax) = bbox(shape)
-    span = max(xmax - xmin, ymax - ymin, zmax - zmin, 1.0) * 2 + 10
-    centre = ((xmin + xmax) / 2, (ymin + ymax) / 2, (zmin + zmax) / 2)
-    corner = [centre[i] - span / 2 for i in range(3)]
-    corner[normal.index(1.0)] = offset
-    tool = BRepPrimAPI_MakeBox(pnt(*corner), span, span, span).Shape()
-    if keep == "positive":
-        result = BRepAlgoAPI_Common(shape, tool).Shape()
-    elif keep == "negative":
-        result = BRepAlgoAPI_Cut(shape, tool).Shape()
-    elif keep == "both":
-        face = BRepBuilderAPI_MakeFace(
-            gp_Pln(pnt(*(offset * c for c in normal)), gp_Dir(*normal)),
-            -span,
-            span,
-            -span,
-            span,
-        ).Face()
-        splitter = BRepAlgoAPI_Splitter()
-        arguments = List_TopoDS_Shape()
-        arguments.Append(shape)
-        tools = List_TopoDS_Shape()
-        tools.Append(face)
-        splitter.SetArguments(arguments)
-        splitter.SetTools(tools)
-        splitter.Build()
-        result = splitter.Shape()
-    else:
-        raise ValueError(f"unknown trim keep mode: {keep}")
-    props = GProp_GProps()
-    BRepGProp.SurfaceProperties_s(result, props)
-    if props.Mass() <= 1e-9:
-        raise ValueError("trim plane misses the sheet")
-    return result
 
 
 def extend_surface_body(shape, feature):
@@ -1794,186 +1751,6 @@ def thicken_sheet(sheet, thickness, side):
     if abs(props.Mass()) < 1e-12:
         raise ValueError("thicken produced no volume (body is already solid?)")
     return solid.Reversed() if props.Mass() < 0 else solid
-
-
-# --- Form / T-spline sculpting (parity section 6, slice 33) -------------
-# Control net {vertices, faces, creases, symmetry} mirrors
-# src/lib/cad/form.ts; finish subdivides (Catmull-Clark, crease-aware),
-# facets to triangular OCCT faces, sews, closed shell -> solid.
-
-def _form_expand(body):
-    vertices = [tuple(float(c) for c in v) for v in body.get("vertices", [])]
-    faces = [list(face) for face in body.get("faces", []) if len(face) >= 3]
-    creases = [tuple(pair) for pair in body.get("creases", []) or []]
-    symmetry = body.get("symmetry")
-    if not vertices or not faces:
-        raise ValueError("form body needs vertices and faces")
-    if not symmetry:
-        return vertices, faces, creases
-    transforms = []
-    if symmetry.get("kind") == "mirror":
-        axis = {"XY": 2, "XZ": 1, "YZ": 0}[symmetry.get("plane", "XY")]
-        transforms = [lambda p: p, lambda p, a=axis: tuple(-c if i == a else c for i, c in enumerate(p))]
-    elif symmetry.get("kind") == "circular":
-        count = max(2, min(64, int(symmetry.get("count", 4))))
-        axis = symmetry.get("axis", "z")
-        transforms = [
-            (lambda p, angle=360.0 * i / count: vec_rotate(p, AXES[axis], angle))
-            for i in range(count)
-        ]
-    out_vertices, out_faces, out_creases = [], [], []
-    for copy_index, transform in enumerate(transforms):
-        base = len(out_vertices)
-        out_vertices.extend(transform(v) for v in vertices)
-        for face in faces:
-            mapped = [base + i for i in face]
-            if copy_index and symmetry.get("kind") == "mirror":
-                mapped.reverse()
-            out_faces.append(mapped)
-        out_creases.extend((base + a, base + b) for a, b in creases)
-    # Weld coincident seam vertices.
-    remap, welded = {}, []
-    for index, vertex in enumerate(out_vertices):
-        found = next(
-            (i for i, v in enumerate(welded) if math.dist(v, vertex) <= 1e-6), None
-        )
-        if found is None:
-            remap[index] = len(welded)
-            welded.append(vertex)
-        else:
-            remap[index] = found
-    faces = []
-    for face in out_faces:
-        mapped = list(dict.fromkeys(remap[i] for i in face))
-        if len(mapped) >= 3:
-            faces.append(mapped)
-    creases = [(remap[a], remap[b]) for a, b in out_creases if remap[a] != remap[b]]
-    return welded, faces, creases
-
-
-def _form_subdivide(vertices, faces, creases, levels):
-    for _ in range(max(0, min(4, int(levels)))):
-        crease_keys = {tuple(sorted(pair)) for pair in creases}
-        edge_faces = {}
-        for face_index, face in enumerate(faces):
-            for i, a in enumerate(face):
-                key = tuple(sorted((a, face[(i + 1) % len(face)])))
-                edge_faces.setdefault(key, []).append(face_index)
-        face_points = [
-            tuple(sum(vertices[i][c] for i in face) / len(face) for c in range(3))
-            for face in faces
-        ]
-        new_vertices = list(face_points)
-        edge_point = {}
-        for (a, b), owners in edge_faces.items():
-            if (a, b) in crease_keys or len(owners) == 1:
-                point = tuple((vertices[a][c] + vertices[b][c]) / 2 for c in range(3))
-            else:
-                point = tuple(
-                    (vertices[a][c] + vertices[b][c] + sum(face_points[f][c] for f in owners))
-                    / (2 + len(owners))
-                    for c in range(3)
-                )
-            edge_point[(a, b)] = len(new_vertices)
-            new_vertices.append(point)
-        neighbours, vertex_faces, sharp = {}, {}, {}
-        for (a, b), owners in edge_faces.items():
-            neighbours.setdefault(a, []).append(b)
-            neighbours.setdefault(b, []).append(a)
-            if (a, b) in crease_keys or len(owners) == 1:
-                sharp.setdefault(a, []).append(b)
-                sharp.setdefault(b, []).append(a)
-        for face_index, face in enumerate(faces):
-            for v in face:
-                vertex_faces.setdefault(v, []).append(face_index)
-        vertex_point = []
-        for index, vertex in enumerate(vertices):
-            sharp_neighbours = sharp.get(index, [])
-            if len(sharp_neighbours) >= 2:
-                point = tuple(
-                    (6 * vertex[c] + vertices[sharp_neighbours[0]][c] + vertices[sharp_neighbours[1]][c]) / 8
-                    for c in range(3)
-                )
-            elif len(sharp_neighbours) == 1:
-                point = vertex
-            else:
-                owners = vertex_faces.get(index, [])
-                n = max(1, len(owners))
-                face_avg = tuple(sum(face_points[f][c] for f in owners) / n for c in range(3))
-                edge_avg = tuple(
-                    sum((vertex[c] + vertices[i][c]) / 2 for i in neighbours.get(index, []))
-                    / max(1, len(neighbours.get(index, [])))
-                    for c in range(3)
-                )
-                point = tuple(
-                    (face_avg[c] + 2 * edge_avg[c] + (n - 3) * vertex[c]) / n for c in range(3)
-                )
-            vertex_point.append(len(new_vertices))
-            new_vertices.append(point)
-        new_faces = []
-        for face_index, face in enumerate(faces):
-            for i, corner in enumerate(face):
-                nxt = face[(i + 1) % len(face)]
-                prev = face[(i - 1) % len(face)]
-                new_faces.append(
-                    [
-                        vertex_point[corner],
-                        edge_point[tuple(sorted((corner, nxt)))],
-                        face_index,
-                        edge_point[tuple(sorted((prev, corner)))],
-                    ]
-                )
-        creases = []
-        for a, b in crease_keys:
-            mid = edge_point[(a, b)]
-            creases.extend([(vertex_point[a], mid), (mid, vertex_point[b])])
-        vertices, faces = new_vertices, new_faces
-    return vertices, faces, creases
-
-
-def form_tool(feature):
-    vertices, faces, creases = _form_expand(feature.get("body") or {})
-    vertices, faces, _ = _form_subdivide(
-        vertices, faces, creases, feature.get("subdivision", 1)
-    )
-    sewing = BRepBuilderAPI_Sewing(1e-6)
-    made = 0
-    for face in faces:
-        for i in range(1, len(face) - 1):
-            triangle = [face[0], face[i], face[i + 1]]
-            points = [vertices[index] for index in triangle]
-            if math.dist(points[0], points[1]) < 1e-9 or math.dist(points[1], points[2]) < 1e-9:
-                continue
-            polygon = BRepBuilderAPI_MakePolygon()
-            for point in points:
-                polygon.Add(pnt(*point))
-            polygon.Close()
-            maker = BRepBuilderAPI_MakeFace(polygon.Wire(), True)
-            if maker.IsDone():
-                sewing.Add(maker.Face())
-                made += 1
-    if not made:
-        raise ValueError("form body produced no faces")
-    sewing.Perform()
-    shape = sewing.SewedShape()
-    thicken = abs(float(feature.get("thickenMm") or 0))
-    if thicken:
-        side = {"inside": "inside", "outside": "outside", "both": "both"}.get(
-            feature.get("thickenDirection", "outside"), "outside"
-        )
-        return thicken_sheet(shape, thicken, side)
-    if feature.get("finish", "solid") == "solid":
-        for shell in subshapes(shape, TopAbs_SHELL):
-            try:
-                solid = BRepBuilderAPI_MakeSolid(TopoDS.Shell(shell)).Solid()
-            except Exception:
-                continue
-            props = GProp_GProps()
-            BRepGProp.VolumeProperties_s(solid, props)
-            if abs(props.Mass()) > 1e-9:
-                return solid.Reversed() if props.Mass() < 0 else solid
-    return shape
-
 
 
 def rib_tool(feature, sketches, planes):
@@ -2392,6 +2169,486 @@ def unfold_body(design, upto_index, sketches):
     ).Shape()
 
 
+
+# --- Form / T-spline sculpting (parity §6, slice 33) -------------------
+# Mirror of src/lib/cad/form.ts: primitive control net + operation
+# replay, sewn into a shell; closed nets become solids on
+# finish-form (convert=solid, the default), open nets stay sheets
+# unless a thicken operation walls them. Creases shape the TS smooth
+# surface; the kernel converts the control net itself.
+
+
+def _form_net_builder():
+    vertices, faces, index = [], [], {}
+
+    def vertex(p):
+        key = tuple(round(v * 1e6) for v in p)
+        if key not in index:
+            index[key] = len(vertices)
+            vertices.append(tuple(float(v) for v in p))
+        return index[key]
+
+    def face(points):
+        ids = [vertex(p) for p in points]
+        if len(set(ids)) >= 3:
+            faces.append(ids)
+
+    def grid(rows, wrap_u=False, wrap_v=False, flip=False):
+        nv = len(rows)
+        nu = len(rows[0]) if rows else 0
+        for j in range(nv if wrap_v else nv - 1):
+            for i in range(nu if wrap_u else nu - 1):
+                quad = [
+                    rows[j][i],
+                    rows[j][(i + 1) % nu],
+                    rows[(j + 1) % nv][(i + 1) % nu],
+                    rows[(j + 1) % nv][i],
+                ]
+                face([quad[0], quad[3], quad[2], quad[1]] if flip else quad)
+
+    return vertices, faces, face, grid
+
+
+def form_primitive_net(primitive, size, segments, origin):
+    size = [max(0.1, abs(float(v))) for v in (list(size) + [40, 40, 40])[:3]]
+    origin = [float(v) for v in (list(origin or [0, 0, 0]) + [0, 0, 0])[:3]]
+    u = max(1, min(64, int(round(float((segments or [4, 4])[0])))))
+    v = max(1, min(64, int(round(float((segments or [4, 4])[1])))))
+    vertices, faces, face, grid = _form_net_builder()
+
+    def at(p):
+        return tuple(p[i] + origin[i] for i in range(3))
+
+    if primitive == "plane":
+        grid(
+            [
+                [at(((i / u - 0.5) * size[0], (j / v - 0.5) * size[1], 0)) for i in range(u + 1)]
+                for j in range(v + 1)
+            ]
+        )
+    elif primitive in ("box", "quadball"):
+        half = [s / 2 for s in size]
+        n = max(u, v)
+
+        def project(p):
+            if primitive == "box":
+                return at(p)
+            d = math.sqrt(sum((p[i] / half[i]) ** 2 for i in range(3))) or 1
+            return at(tuple(p[i] / d for i in range(3)))
+
+        for fixed, sign in [(2, 1), (2, -1), (1, 1), (1, -1), (0, 1), (0, -1)]:
+            others = [axis for axis in range(3) if axis != fixed]
+            rows = []
+            for j in range(n + 1):
+                row = []
+                for i in range(n + 1):
+                    p = [0.0, 0.0, 0.0]
+                    p[fixed] = sign * half[fixed]
+                    p[others[0]] = (i / n - 0.5) * 2 * half[others[0]]
+                    p[others[1]] = (j / n - 0.5) * 2 * half[others[1]]
+                    row.append(project(p))
+                rows.append(row)
+            grid(rows, flip=(fixed == 1) == (sign > 0))
+    elif primitive in ("cylinder", "pipe"):
+        r = size[0] / 2
+        rows = [
+            [
+                at(
+                    (
+                        r * math.cos(i / u * 2 * math.pi),
+                        r * math.sin(i / u * 2 * math.pi),
+                        (j / v - 0.5) * size[2],
+                    )
+                )
+                for i in range(u)
+            ]
+            for j in range(v + 1)
+        ]
+        grid(rows, wrap_u=True)
+        if primitive == "cylinder":
+            for i in range(u):
+                nxt = (i + 1) % u
+                face([at((0, 0, -size[2] / 2)), rows[0][nxt], rows[0][i]])
+                face([at((0, 0, size[2] / 2)), rows[v][i], rows[v][nxt]])
+    elif primitive == "sphere":
+        radii = [s / 2 for s in size]
+        rows = []
+        for j in range(1, v):
+            phi = j / v * math.pi
+            rows.append(
+                [
+                    at(
+                        (
+                            radii[0] * math.sin(phi) * math.cos(i / u * 2 * math.pi),
+                            radii[1] * math.sin(phi) * math.sin(i / u * 2 * math.pi),
+                            radii[2] * math.cos(phi),
+                        )
+                    )
+                    for i in range(u)
+                ]
+            )
+        grid(rows, wrap_u=True, flip=True)
+        for i in range(u):
+            nxt = (i + 1) % u
+            face([at((0, 0, radii[2])), rows[0][i], rows[0][nxt]])
+            face([at((0, 0, -radii[2])), rows[-1][nxt], rows[-1][i]])
+    elif primitive == "torus":
+        major, minor = size[0] / 2, max(0.05, size[1] / 2)
+        rows = []
+        for j in range(v):
+            phi = j / v * 2 * math.pi
+            row = []
+            for i in range(u):
+                t = i / u * 2 * math.pi
+                ring = major + minor * math.cos(phi)
+                row.append(at((ring * math.cos(t), ring * math.sin(t), minor * math.sin(phi))))
+            rows.append(row)
+        grid(rows, wrap_u=True, wrap_v=True)
+    else:
+        raise ValueError(f"unknown form primitive: {primitive}")
+    return vertices, faces
+
+
+def _form_centroid(points):
+    return tuple(sum(p[i] for p in points) / len(points) for i in range(3))
+
+
+def _form_rotate(point, axis, angle_degrees, pivot):
+    t = math.radians(angle_degrees)
+    c, s = math.cos(t), math.sin(t)
+    x, y, z = (point[i] - pivot[i] for i in range(3))
+    if axis == "x":
+        rotated = (x, y * c - z * s, y * s + z * c)
+    elif axis == "y":
+        rotated = (x * c + z * s, y, -x * s + z * c)
+    else:
+        rotated = (x * c - y * s, x * s + y * c, z)
+    return tuple(rotated[i] + pivot[i] for i in range(3))
+
+
+def form_apply_operations(vertices, faces, operations):
+    vertices = [tuple(p) for p in vertices]
+    faces = [list(f) for f in faces]
+    state = {"symmetry": None, "thicken": None, "convert": None}
+    plane_axis = {"XY": 2, "XZ": 1, "YZ": 0}
+
+    def weld(groups):
+        nonlocal faces
+        remap = {}
+        for group in groups:
+            valid = [i for i in group if 0 <= i < len(vertices)]
+            if len(valid) < 2:
+                continue
+            vertices[valid[0]] = _form_centroid([vertices[i] for i in valid])
+            for i in valid[1:]:
+                remap[i] = valid[0]
+        if remap:
+            faces = [
+                [value for k, value in enumerate(mapped) if value != mapped[(k + 1) % len(mapped)]]
+                for mapped in ([remap.get(i, i) for i in f] for f in faces)
+            ]
+            faces = [f for f in faces if len(set(f)) >= 3]
+
+    for op in operations or []:
+        kind = op.get("op")
+        if kind == "edit":
+            mode = op.get("selectionMode", "vertex")
+            selected = set()
+            if mode == "face":
+                for index in op.get("selection") or []:
+                    if 0 <= index < len(faces):
+                        selected.update(faces[index])
+            elif mode == "edge":
+                edges = sorted(
+                    {
+                        tuple(sorted((f[i], f[(i + 1) % len(f)])))
+                        for f in faces
+                        for i in range(len(f))
+                    },
+                    key=lambda e: f"{e[0]}-{e[1]}",
+                )
+                for index in op.get("selection") or []:
+                    if 0 <= index < len(edges):
+                        selected.update(edges[index])
+            else:
+                selected = {i for i in (op.get("selection") or []) if 0 <= i < len(vertices)}
+            if not selected:
+                continue
+            pivot = _form_centroid([vertices[i] for i in selected])
+            translation = op.get("translation") or [0, 0, 0]
+            factors = op.get("scale") or [1, 1, 1]
+            falloff = max(0.0, float(op.get("falloffRadius") or 0))
+
+            def transform(p):
+                scaled = tuple(pivot[i] + (p[i] - pivot[i]) * float(factors[i]) for i in range(3))
+                rotated = _form_rotate(
+                    scaled, op.get("rotationAxis", "z"), float(op.get("rotationAngle") or 0), pivot
+                )
+                return tuple(rotated[i] + float(translation[i]) for i in range(3))
+
+            moved = {}
+            for i, p in enumerate(vertices):
+                weight = 1.0 if i in selected else 0.0
+                if weight == 0 and falloff > 0:
+                    nearest = min(
+                        math.dist(p, vertices[s]) for s in selected
+                    )
+                    if nearest < falloff:
+                        t = 1 - nearest / falloff
+                        weight = t * t * (3 - 2 * t)
+                if weight > 0:
+                    target = transform(p)
+                    moved[i] = tuple(p[k] + (target[k] - p[k]) * weight for k in range(3))
+            for i, p in moved.items():
+                vertices[i] = p
+            if state["symmetry"]:
+                axis = plane_axis[state["symmetry"][0]]
+                offset = state["symmetry"][1]
+                for i, p in moved.items():
+                    target = list(p)
+                    target[axis] = 2 * offset - target[axis]
+                    candidates = [
+                        (math.dist(q, target), j)
+                        for j, q in enumerate(vertices)
+                        if j != i and j not in moved
+                    ]
+                    if candidates:
+                        distance, j = min(candidates)
+                        if distance < 1e-6 + falloff:
+                            vertices[j] = tuple(target)
+        elif kind == "insertEdge":
+            a, b = (op.get("edge") or [None, None])[:2]
+            if a is None or b is None or not (0 <= a < len(vertices) and 0 <= b < len(vertices)):
+                continue
+            mid = len(vertices)
+            vertices.append(tuple((vertices[a][k] + vertices[b][k]) / 2 for k in range(3)))
+            new_faces = []
+            for f in faces:
+                expanded = []
+                for i, value in enumerate(f):
+                    expanded.append(value)
+                    nxt = f[(i + 1) % len(f)]
+                    if (value, nxt) in ((a, b), (b, a)):
+                        expanded.append(mid)
+                new_faces.append(expanded)
+            faces = new_faces
+        elif kind == "insertPoint":
+            index = op.get("face")
+            if index is None or not (0 <= index < len(faces)):
+                continue
+            f = faces[index]
+            centre = len(vertices)
+            vertices.append(_form_centroid([vertices[i] for i in f]))
+            faces = (
+                faces[:index]
+                + [[f[i], f[(i + 1) % len(f)], centre] for i in range(len(f))]
+                + faces[index + 1 :]
+            )
+        elif kind == "subdivide":
+            selected = {i for i in (op.get("faces") or []) if 0 <= i < len(faces)}
+            midpoints = {}
+
+            def midpoint(a, b):
+                key = tuple(sorted((a, b)))
+                if key not in midpoints:
+                    midpoints[key] = len(vertices)
+                    vertices.append(
+                        tuple((vertices[a][k] + vertices[b][k]) / 2 for k in range(3))
+                    )
+                return midpoints[key]
+
+            new_faces = []
+            for index, f in enumerate(faces):
+                if selected and index not in selected:
+                    new_faces.append(f)
+                    continue
+                centre = len(vertices)
+                vertices.append(_form_centroid([vertices[i] for i in f]))
+                for i, value in enumerate(f):
+                    new_faces.append(
+                        [
+                            value,
+                            midpoint(value, f[(i + 1) % len(f)]),
+                            centre,
+                            midpoint(f[i - 1], value),
+                        ]
+                    )
+            faces = new_faces
+        elif kind == "bridge":
+            a = [i for i in (op.get("a") or []) if 0 <= i < len(vertices)]
+            b = [i for i in (op.get("b") or []) if 0 <= i < len(vertices)]
+            if len(a) >= 2 and len(a) == len(b):
+                for i in range(len(a)):
+                    nxt = (i + 1) % len(a)
+                    faces.append([a[i], a[nxt], b[nxt], b[i]])
+        elif kind == "fillHole":
+            loop = op.get("loop") or []
+            if len(loop) < 3:
+                counts = {}
+                directed = {}
+                for f in faces:
+                    for i in range(len(f)):
+                        a, b = f[i], f[(i + 1) % len(f)]
+                        counts[tuple(sorted((a, b)))] = counts.get(tuple(sorted((a, b))), 0) + 1
+                        directed[(a, b)] = True
+                nxt_map = {
+                    a: b
+                    for (a, b) in directed
+                    if counts.get(tuple(sorted((a, b))), 0) == 1
+                }
+                if nxt_map:
+                    start = next(iter(nxt_map))
+                    loop = [start]
+                    current = nxt_map.get(start)
+                    while current is not None and current != start and len(loop) <= len(nxt_map):
+                        loop.append(current)
+                        current = nxt_map.get(current)
+            if len(loop) >= 3:
+                centre = len(vertices)
+                vertices.append(_form_centroid([vertices[i] for i in loop]))
+                for i in range(len(loop)):
+                    faces.append([loop[(i + 1) % len(loop)], loop[i], centre])
+        elif kind == "crease":
+            pass  # smooth-surface data; kernel converts the control net
+        elif kind == "weld":
+            weld([op.get("vertices") or []])
+        elif kind == "mergeEdges":
+            a, b = op.get("a") or [], op.get("b") or []
+            if len(a) == 2 and len(b) == 2:
+                direct = math.dist(vertices[a[0]], vertices[b[0]]) + math.dist(
+                    vertices[a[1]], vertices[b[1]]
+                )
+                crossed = math.dist(vertices[a[0]], vertices[b[1]]) + math.dist(
+                    vertices[a[1]], vertices[b[0]]
+                )
+                weld(
+                    [[a[0], b[0]], [a[1], b[1]]]
+                    if direct <= crossed
+                    else [[a[0], b[1]], [a[1], b[0]]]
+                )
+        elif kind == "symmetry":
+            if op.get("clear"):
+                state["symmetry"] = None
+            else:
+                plane = op.get("plane") if op.get("plane") in plane_axis else "YZ"
+                offset = float(op.get("offset") or 0)
+                state["symmetry"] = (plane, offset)
+                axis = plane_axis[plane]
+                snapshot = list(vertices)
+                snapped = []
+                for p in snapshot:
+                    mirrored = list(p)
+                    mirrored[axis] = 2 * offset - mirrored[axis]
+                    nearest = min(math.dist(q, mirrored) for q in snapshot)
+                    snapped.append(
+                        p
+                        if nearest < 1e-6
+                        else tuple((p[k] + mirrored[k]) / 2 for k in range(3))
+                    )
+                vertices = snapped
+        elif kind == "circularSymmetry":
+            count = max(2, min(64, int(op.get("count") or 2)))
+            pivot = _form_centroid(vertices)
+            base_vertices, base_faces = len(vertices), [list(f) for f in faces]
+            for copy in range(1, count):
+                for p in vertices[:base_vertices]:
+                    vertices.append(
+                        _form_rotate(p, op.get("axis", "z"), 360 / count * copy, pivot)
+                    )
+                for f in base_faces:
+                    faces.append([i + copy * base_vertices for i in f])
+        elif kind == "thicken":
+            state["thicken"] = (
+                float(op.get("thickness") or 0),
+                op.get("direction") or "outside",
+            )
+        elif kind == "pull":
+            reference = [tuple(float(v) for v in p) for p in (op.get("referencePoints") or [])]
+            strength = max(0.0, min(1.0, float(op.get("strength", 1))))
+            if reference:
+                vertices = [
+                    tuple(
+                        p[k] + (min(reference, key=lambda q: math.dist(q, p))[k] - p[k]) * strength
+                        for k in range(3)
+                    )
+                    for p in vertices
+                ]
+        elif kind == "convert":
+            state["convert"] = "surface" if op.get("target") == "surface" else "solid"
+    return vertices, faces, state
+
+
+def form_body(shape, feature):
+    """Form feature -> B-rep body (finish-form conversion)."""
+    if feature.get("sourceFace") and shape is not None:
+        (xmin, ymin, zmin), (xmax, ymax, zmax) = bbox(shape)
+        z = zmax if feature["sourceFace"] == "top" else zmin
+        segments = feature.get("segments") or [4, 4]
+        u = max(1, min(64, int(segments[0])))
+        v = max(1, min(64, int(segments[1])))
+        vertices, faces, _face, grid = _form_net_builder()
+        grid(
+            [
+                [
+                    (xmin + (xmax - xmin) * i / u, ymin + (ymax - ymin) * j / v, z)
+                    for i in range(u + 1)
+                ]
+                for j in range(v + 1)
+            ]
+        )
+    else:
+        vertices, faces = form_primitive_net(
+            feature.get("primitive", "box"),
+            feature.get("size") or [40, 40, 40],
+            feature.get("segments"),
+            feature.get("origin"),
+        )
+    vertices, faces, state = form_apply_operations(
+        vertices, faces, feature.get("operations") or []
+    )
+    sewing = BRepBuilderAPI_Sewing(1e-6)
+    for f in faces:
+        points = [vertices[i] for i in f]
+        # Split non-planar quads into triangles.
+        chunks = [points]
+        if len(points) == 4:
+            normal = vec_cross(vec_sub(points[1], points[0]), vec_sub(points[3], points[0]))
+            if abs(sum(normal[k] * (points[2][k] - points[0][k]) for k in range(3))) > 1e-9:
+                chunks = [
+                    [points[0], points[1], points[2]],
+                    [points[0], points[2], points[3]],
+                ]
+        for chunk in chunks:
+            wire = BRepBuilderAPI_MakeWire()
+            for i in range(len(chunk)):
+                a, b = chunk[i], chunk[(i + 1) % len(chunk)]
+                if math.dist(a, b) > 1e-12:
+                    wire.Add(BRepBuilderAPI_MakeEdge(pnt(*a), pnt(*b)).Edge())
+            sewing.Add(BRepBuilderAPI_MakeFace(wire.Wire(), True).Face())
+    sewing.Perform()
+    body = sewing.SewedShape()
+    counts = {}
+    for f in faces:
+        for i in range(len(f)):
+            key = tuple(sorted((f[i], f[(i + 1) % len(f)])))
+            counts[key] = counts.get(key, 0) + 1
+    closed = bool(faces) and all(count == 2 for count in counts.values())
+    if closed and state["convert"] != "surface":
+        for shell in subshapes(body, TopAbs_SHELL):
+            try:
+                solid = BRepBuilderAPI_MakeSolid(TopoDS.Shell(shell)).Solid()
+            except Exception:
+                continue
+            props = GProp_GProps()
+            BRepGProp.VolumeProperties_s(solid, props)
+            if abs(props.Mass()) > 1e-9:
+                body = solid.Reversed() if props.Mass() < 0 else solid
+                break
+    if state["thicken"] and state["thicken"][0] > 0 and not closed:
+        body = thicken_sheet(body, state["thicken"][0], state["thicken"][1])
+    return body
+
+
 def apply_feature(shape, feature, sketches, planes=None, design=None):
     kind = feature.get("kind")
     planes = planes or {}
@@ -2430,7 +2687,9 @@ def apply_feature(shape, feature, sketches, planes=None, design=None):
             shape, ruled_surface_tool(feature, sketches), feature.get("operation", "new")
         )
     if kind == "form":
-        return combine(shape, form_tool(feature), feature.get("operation", "new"))
+        return combine(
+            shape, form_body(shape, feature), feature.get("operation", "new")
+        )
     if kind == "rib":
         return combine(shape, rib_tool(feature, sketches, planes), feature.get("operation", "join"))
     if kind == "flange":
@@ -2480,9 +2739,9 @@ def apply_feature(shape, feature, sketches, planes=None, design=None):
     if kind == "split":
         return split_body(shape, feature)
     if kind == "trimSurface":
-        return trim_surface_body(shape, feature, feature.get("keep", "positive"))
+        return split_body(shape, {**feature, "keep": feature.get("keep", "positive")})
     if kind == "splitSurface":
-        return trim_surface_body(shape, feature, "both")
+        return split_body(shape, {**feature, "keep": "both"})
     if kind == "extendSurface":
         return extend_surface_body(shape, feature)
     if kind == "surfaceFillet":
@@ -3034,3 +3293,159 @@ def main():
 
 if __name__ == "__main__":
     main()
+    BRepBuilderAPI_MakePolygon,
+            end_wire = TopoDS.Wire(translated(scaled, *end_shift))
+def trim_surface_body(shape, feature, keep):
+    """Trim/split a sheet by an origin plane (§5). split_body's volume
+    check rejects zero-thickness sheets, so this checks area."""
+    corner[normal.index(1.0)] = offset
+        raise ValueError(f"unknown trim keep mode: {keep}")
+    BRepGProp.SurfaceProperties_s(result, props)
+        raise ValueError("trim plane misses the sheet")
+# --- Form / T-spline sculpting (parity section 6, slice 33) -------------
+# Control net {vertices, faces, creases, symmetry} mirrors
+# src/lib/cad/form.ts; finish subdivides (Catmull-Clark, crease-aware),
+# facets to triangular OCCT faces, sews, closed shell -> solid.
+def _form_expand(body):
+    vertices = [tuple(float(c) for c in v) for v in body.get("vertices", [])]
+    faces = [list(face) for face in body.get("faces", []) if len(face) >= 3]
+    creases = [tuple(pair) for pair in body.get("creases", []) or []]
+    symmetry = body.get("symmetry")
+    if not vertices or not faces:
+        raise ValueError("form body needs vertices and faces")
+    if not symmetry:
+        return vertices, faces, creases
+    transforms = []
+    if symmetry.get("kind") == "mirror":
+        axis = {"XY": 2, "XZ": 1, "YZ": 0}[symmetry.get("plane", "XY")]
+        transforms = [lambda p: p, lambda p, a=axis: tuple(-c if i == a else c for i, c in enumerate(p))]
+    elif symmetry.get("kind") == "circular":
+        count = max(2, min(64, int(symmetry.get("count", 4))))
+        axis = symmetry.get("axis", "z")
+        transforms = [
+            (lambda p, angle=360.0 * i / count: vec_rotate(p, AXES[axis], angle))
+            for i in range(count)
+    out_vertices, out_faces, out_creases = [], [], []
+    for copy_index, transform in enumerate(transforms):
+        base = len(out_vertices)
+        out_vertices.extend(transform(v) for v in vertices)
+        for face in faces:
+            mapped = [base + i for i in face]
+            if copy_index and symmetry.get("kind") == "mirror":
+                mapped.reverse()
+            out_faces.append(mapped)
+        out_creases.extend((base + a, base + b) for a, b in creases)
+    # Weld coincident seam vertices.
+    remap, welded = {}, []
+    for index, vertex in enumerate(out_vertices):
+        found = next(
+            (i for i, v in enumerate(welded) if math.dist(v, vertex) <= 1e-6), None
+        if found is None:
+            remap[index] = len(welded)
+            welded.append(vertex)
+            remap[index] = found
+    for face in out_faces:
+        mapped = list(dict.fromkeys(remap[i] for i in face))
+        if len(mapped) >= 3:
+            faces.append(mapped)
+    creases = [(remap[a], remap[b]) for a, b in out_creases if remap[a] != remap[b]]
+    return welded, faces, creases
+def _form_subdivide(vertices, faces, creases, levels):
+    for _ in range(max(0, min(4, int(levels)))):
+        crease_keys = {tuple(sorted(pair)) for pair in creases}
+        edge_faces = {}
+        for face_index, face in enumerate(faces):
+            for i, a in enumerate(face):
+                key = tuple(sorted((a, face[(i + 1) % len(face)])))
+                edge_faces.setdefault(key, []).append(face_index)
+        face_points = [
+            tuple(sum(vertices[i][c] for i in face) / len(face) for c in range(3))
+            for face in faces
+        new_vertices = list(face_points)
+        edge_point = {}
+        for (a, b), owners in edge_faces.items():
+            if (a, b) in crease_keys or len(owners) == 1:
+                point = tuple((vertices[a][c] + vertices[b][c]) / 2 for c in range(3))
+                point = tuple(
+                    (vertices[a][c] + vertices[b][c] + sum(face_points[f][c] for f in owners))
+                    / (2 + len(owners))
+                    for c in range(3)
+            edge_point[(a, b)] = len(new_vertices)
+            new_vertices.append(point)
+        neighbours, vertex_faces, sharp = {}, {}, {}
+        for (a, b), owners in edge_faces.items():
+            neighbours.setdefault(a, []).append(b)
+            neighbours.setdefault(b, []).append(a)
+            if (a, b) in crease_keys or len(owners) == 1:
+                sharp.setdefault(a, []).append(b)
+                sharp.setdefault(b, []).append(a)
+        for face_index, face in enumerate(faces):
+            for v in face:
+                vertex_faces.setdefault(v, []).append(face_index)
+        vertex_point = []
+        for index, vertex in enumerate(vertices):
+            sharp_neighbours = sharp.get(index, [])
+            if len(sharp_neighbours) >= 2:
+                point = tuple(
+                    (6 * vertex[c] + vertices[sharp_neighbours[0]][c] + vertices[sharp_neighbours[1]][c]) / 8
+                    for c in range(3)
+            elif len(sharp_neighbours) == 1:
+                point = vertex
+                owners = vertex_faces.get(index, [])
+                n = max(1, len(owners))
+                face_avg = tuple(sum(face_points[f][c] for f in owners) / n for c in range(3))
+                edge_avg = tuple(
+                    sum((vertex[c] + vertices[i][c]) / 2 for i in neighbours.get(index, []))
+                    / max(1, len(neighbours.get(index, [])))
+                    for c in range(3)
+                point = tuple(
+                    (face_avg[c] + 2 * edge_avg[c] + (n - 3) * vertex[c]) / n for c in range(3)
+            vertex_point.append(len(new_vertices))
+            new_vertices.append(point)
+        new_faces = []
+        for face_index, face in enumerate(faces):
+            for i, corner in enumerate(face):
+                nxt = face[(i + 1) % len(face)]
+                prev = face[(i - 1) % len(face)]
+                new_faces.append(
+                    [
+                        vertex_point[corner],
+                        edge_point[tuple(sorted((corner, nxt)))],
+                        face_index,
+                        edge_point[tuple(sorted((prev, corner)))],
+        creases = []
+        for a, b in crease_keys:
+            mid = edge_point[(a, b)]
+            creases.extend([(vertex_point[a], mid), (mid, vertex_point[b])])
+        vertices, faces = new_vertices, new_faces
+    return vertices, faces, creases
+def form_tool(feature):
+    vertices, faces, creases = _form_expand(feature.get("body") or {})
+    vertices, faces, _ = _form_subdivide(
+        vertices, faces, creases, feature.get("subdivision", 1)
+    made = 0
+        for i in range(1, len(face) - 1):
+            triangle = [face[0], face[i], face[i + 1]]
+            points = [vertices[index] for index in triangle]
+            if math.dist(points[0], points[1]) < 1e-9 or math.dist(points[1], points[2]) < 1e-9:
+            polygon = BRepBuilderAPI_MakePolygon()
+            for point in points:
+                polygon.Add(pnt(*point))
+            polygon.Close()
+            maker = BRepBuilderAPI_MakeFace(polygon.Wire(), True)
+            if maker.IsDone():
+                sewing.Add(maker.Face())
+                made += 1
+    if not made:
+        raise ValueError("form body produced no faces")
+    thicken = abs(float(feature.get("thickenMm") or 0))
+    if thicken:
+        side = {"inside": "inside", "outside": "outside", "both": "both"}.get(
+            feature.get("thickenDirection", "outside"), "outside"
+        return thicken_sheet(shape, thicken, side)
+    if feature.get("finish", "solid") == "solid":
+        for shell in subshapes(shape, TopAbs_SHELL):
+                return solid.Reversed() if props.Mass() < 0 else solid
+        return combine(shape, form_tool(feature), feature.get("operation", "new"))
+        return trim_surface_body(shape, feature, feature.get("keep", "positive"))
+        return trim_surface_body(shape, feature, "both")

@@ -5746,6 +5746,33 @@ Older entries: `docs/maintenance-log-archive.md`.
   on dev, D1-D8 decisions pending); TODO 88. No migration yet.
 
 - 2026-12-27 shell compact polish: sidebar auto-collapse threshold sidebarWidth+780 (was +640) so narrow windows get the icon rail instead of clipped labels/cramped welcome; sidebar menu rows 28px/13px with explicit 16px account-stack icons; welcome/profile/checklist denser, shortcut watermark hidden on short windows; status bar overflow-hidden and sheds clock/health/active-panel/git segments at narrow widths.
+- 2026-12-28: 3D parity slice 37 workspaces/editors/customisation
+  (`docs/plans/blender-workspaces.md`): engine `workspaces.ts` /
+  `workspaces-operators.ts` (15 built-in workspace layouts, 23
+  editor types, area split/join/swap/duplicate + regions,
+  context-sensitive properties tabs, preferences model, theme
+  presets + JSON/XML codec, studio-light library, quick
+  favourites, 7 pie menus, fuzzy search, tooltips, status bar,
+  layout undo/redo + persistence, multi-panel revision sync),
+  `blender.workspaces/workspacesEvaluate/workspacesOperator`
+  auto-MCP, Workspaces sidebar section EN/CS/SK.
+  Unit tests 6/6; blender-smoke workspaces + MCP checks.
+  Compound parity boxes stay unchecked (715 open), §19 annotated.
+  No drag splitters/full editor surfaces yet — model, codec,
+  search and sync are real over scene data.
+- 2026-12-28: 3D parity slice 38 keyboard/mouse/input
+  (`docs/plans/blender-input.md`): engine `input.ts` /
+  `input-operators.ts` (blender + industry-compatible keymap
+  presets, 87-binding catalogue §2–§19, chord algebra, context
+  resolution + panel-focus scoping, duplicate/shell conflict
+  detection, modal keymaps, input preferences, numeric field
+  expressions with units + driver prefix, drag-scrub maths,
+  RGB/HSV/HSL/hex + gamma colour fields, palette/eyedropper),
+  `blender.input/inputEvaluate/inputOperator` auto-MCP, Input
+  sidebar section EN/CS/SK. Unit tests 9/9; blender-smoke input
+  + MCP checks. Compound parity boxes stay unchecked (715 open),
+  §20 annotated. No OS hotkey capture/tablet hardware events yet
+  — model, resolution and field maths are real over scene data.
 - 2026-12-27: CAD parity slice 31 draft/combine/move/align depth
   (§4, off main tip 416524ff since dev lags 105 commits): draft pull
   axis/flip + parting plane + split-face both-ways (halve, opposite
@@ -5757,6 +5784,70 @@ Older entries: `docs/maintenance-log-archive.md`.
   `src/lib/cad/modify.ts`. Unit 5/5 new + i18n parity, cad-smoke
   analytic volumes. 5 parity boxes flipped (533 checked / 185 open
   of 718).
+- 2026-12-28: CAD parity slice 33 form / T-spline sculpting (§6,
+  stacked on slice 32 surface depth): `form` timeline feature
+  (primitive control nets box/cylinder/sphere/torus/quadball/plane/
+  pipe, sourceFace B-rep seed, replayed operations edit/insertEdge/
+  insertPoint/subdivide/bridge/fillHole/crease/weld/mergeEdges/
+  symmetry/circularSymmetry/thicken/pull/convert), pure engine
+  `src/lib/cad/form.ts` (Catmull-Clark smooth surface, star-point/
+  T-junction/self-intersection analysis), kernel net sewing +
+  finish-form solid/surface, `cad.form.catalogue/resolve/primitive/
+  analyze/interpolate` auto-MCP (verified in tool registry), Form
+  sidebar section EN/CS/SK. Unit 7/7 new + i18n parity; cad-smoke
+  form checks added but kernel smoke skipped on desktop (no OCCT
+  venv), kernel net logic stub-verified against the TS engine.
+  20 parity boxes flipped (553 checked / 165 open of 718); pull-to-
+  scan-mesh and viewport display modes stay open.
+- 2026-12-27 Document §14 Tables (`agent/document-tables` off dev):
+  properties/style-options model, 7-style gallery with resolved
+  shading, grid ops (insert/delete rows/columns/cells with shift,
+  merge/split, split table, multi-key sort, distribute/AutoFit),
+  Word formulas (positional/range/bookmark, formats, error results);
+  `document.tables.*` auto-MCP, table-bar UI, EN/CS/SK. Parity
+  304 -> 318 checked / 471 open. Nested tables, border painter,
+  custom style authoring stay open.
+- 2026-12-27 Document §15 Lists (`agent/document-lists` stacked on
+  tables): 9-level multilevel definitions + gallery (legal/headings/
+  outline/bullets/decimal), bullet font/size/colour/picture, numbering
+  value new/continue/set, promote/demote, list styles CRUD, heading
+  outline numbering, abstractNum/num XML round-trip with overrides;
+  `document.lists.*` auto-MCP, gallery submenu, EN/CS/SK. Parity
+  318 -> 330 checked / 461 open. In-table/caption numbering wiring
+  stays open.
+- 2026-12-27: Document §12 Sections (docs/plans/document-sections.md):
+  pure engine src/lib/document/sections.ts (Word sectPr semantics,
+  insert/delete/start-type/link-to-previous with unlink-copies,
+  per-section page numbering with even/odd filler, Typst clauses,
+  docx sectPr generate/parse round-trip, master-document
+  subdocument ops), sectionBreak block node, Layout → Breaks section
+  controls, document.sections.* auto-MCP, EN/CS/SK; unit tests 9/9
+  new. Parity 304 → 317 checked / 472 open.
+- 2026-12-27 UX phase 47: form-error adoption wave 5 — Database add/rename column + Music smart playlist name (visible labels, required marks, summary + inline error + focus on blank submit, submit no longer disabled for invalid input); contract docs/plans/ux-phase47.md, wiring pins in form-adoption tests. Client-only.
+
+- 2026-12-27 workflow (Patrik 22:43/22:55/23:03): protected `dev`
+  integration branch from `main`, worktrees branch off `dev`, every
+  commit pushed straight to GitHub (`scripts/github-push.ts` via Mac
+  mirror), ALL merges through PRs (slice -> `dev`, promotion
+  `dev` -> `main`), `main` + `dev` branch-protected PR-only.
+  merge-queue now verifies locally, pushes, PR-merges, syncs `dev`.
+- 2026-12-28: `.data/` folder + resource packs (Patrik): built-in
+  profiles renamed to resource packs under
+  `.data/resourcepacks/<pack>/` with subfolders languages/layouts/
+  profiles/icons/{file,ui}/themes, files named per pack
+  (`<pack>.json` default, `<pack>-<option>.json` further options,
+  multiple options each; languages empty `.gitkeep` today);
+  user-profile mirror `data/profiles/` -> `.data/user-profiles/`
+  (gitignored, apart from shipped packs so a user id cannot collide
+  with a pack). All imports, scripts, tests and current docs updated;
+  contract `docs/plans/data-folder.md`, PLAN row 124.
+
+- 2026-12-28 layout-edit-everything: edit mode forces chrome visible
+  (zen/hidden/collapsed sidebar editable, region list with draggable
+  rows, sidebar visibility toggle restored), tab bar click-select +
+  drag-to-edge (`appearance.tabBarPosition`), generated forms for all
+  settings fields and theme variables, descriptor-driven element
+  styles, placeable chevrons. Plan `docs/plans/layout-edit-everything.md`.
 - 2026-12-28: CAD parity slice 32 surface depth (§5, stacked on
   slice 31): surfaceSweep with guide-rail scale, patch edgeCondition
   + guidePoints dome, ruledSurface direction types, trimSurface

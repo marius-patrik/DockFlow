@@ -73,3 +73,6 @@ describe('account control size vars (STYLING-ENGINE §M)', () => {
     expect(auth).not.toMatch(/profile\s*===/);
   });
 });
+const json = (path: string) => JSON.parse(read(path));
+      const color = json(`.data/resourcepacks/${profile}/themes/${profile}.json`);
+    const vscode = json('.data/resourcepacks/vscode/themes/vscode.json');

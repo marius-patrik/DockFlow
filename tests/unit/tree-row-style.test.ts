@@ -73,3 +73,6 @@ describe('tree row style vars', () => {
     expect(light?.['--tree-guide-color']).toBe('#a9a9a9');
   });
 });
+  '--tree-guide-color': 'var(--border)',
+  '--tree-guide-width': '1px',
+    const color = JSON.parse(read('.data/resourcepacks/vscode/themes/vscode.json'));
