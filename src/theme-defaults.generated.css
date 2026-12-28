@@ -401,6 +401,7 @@
   /* Shell */
   --statusbar-item-padding-x: calc(var(--shell-spacing) * 1.5);
   --statusbar-item-gap: var(--shell-spacing);
+  --statusbar-item-radius: var(--button-radius);
   --statusbar-item-hover-background: color-mix(in oklch, var(--highlight-color) 10%, transparent);
   --statusbar-item-active-background: var(--highlight-fill);
   --statusbar-remote-background: var(--primary);
