@@ -511,3 +511,11 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
   `coverage-baseline.json`). This file
   holds binding rules + gotchas only; architecture reference is
   `docs/agents/architecture.md`, history `docs/CHANGELOG-AGENTS.md`.
+no GitHub push without Patrik's instruction.
+- **This codebase is entirely Percy's** (Patrik 2026-12-27): do anything to
+- **No profile special cases** (Patrik 2026-12-27, hard rule): everything
+- **`.agents/TODO.md` is the canonical todo list, symlinked at the repo root as `PLAN.md`** (Patrik 2026-12-27 21:46, format 22:01, moved 22:54):
+- **Commit per atomic change** (Patrik 2026-12-27): every completed atomic
+  change gets its own commit immediately; working tree stays clean between
+  changes; commit messages state the change plainly.
+  account (Percy-bridge rule) enables `database.showInternalTables`
