@@ -715,7 +715,8 @@ export type SheetFormatPatchInput = z.infer<typeof sheetFormatPatchSchema>;
  * validate its shape at the boundary) and the named-style engine
  * (sheet-cell-styles) writes `format`; writers mirror both fields
  * and readers fall back to the other, so either engine sees the
- * other's styles. `format` and `patch` are both optional and writers
+ * other's styles. `format` defaults to {} so parsed workbooks
+ * always carry a definition; `patch` is optional and writers
  * mirror it with `format`, so catalogue literals carrying only
  * `format` are valid definitions.
  */
@@ -723,7 +724,7 @@ export const sheetCellStyleSchema = z.object({
   name: z.string().trim().min(1).max(255),
   builtIn: z.boolean().optional(),
   category: z.string().max(128).optional(),
-  format: sheetFormatPatchSchema.optional(),
+  format: sheetFormatPatchSchema.default({}),
   /** Slice-12 shape: SheetFormatPatch kept as a record; mirrored with `format`. */
   patch: z.record(z.string(), z.unknown()).optional(),
   /** Stored on the definition; enforcement is the Protection section. */
