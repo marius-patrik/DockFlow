@@ -333,6 +333,7 @@ export function useVideoPanelOpen(ctx: VideoPanelCore) {
       setExternalLabel,
       setExternalVttUrl,
       videoRef.current,
+      selectSubtitleRef.current,
     ],
   );
 
