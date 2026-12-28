@@ -92,6 +92,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Window controls and tooltips polished: traffic-light discs get an inset border, press feedback and a focus ring, and tooltips gain a proper shadow, border and shortcut chip — every colour and dimension is adjustable in the theme editor',
+    surface: 'Shell',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Windows XP profile: Luna blue gradient taskbar and title bars, green labelled Start button, beige surfaces, Tahoma type, red close button, taskbar labels always on and sound cues enabled — pick it in Settings or the welcome look picker',
     surface: 'Settings → Profiles',
   },

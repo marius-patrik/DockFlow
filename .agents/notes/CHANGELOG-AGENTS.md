@@ -5908,3 +5908,13 @@ Older entries: `docs/maintenance-log-archive.md`.
 - 2026-12-27: Dockflow profile floating-window setup unified with macOS/Windows as layer data (rounded corners already shared; added custom window controls, scale minimise, minimise-into-icon, liquid-glass material) and the shared default titlebar now places window-controls + window-title for every profile (controls render only when a profile enables them). Regression tests in theme-stack + shell-layout.
 
 - 2026-12-28 Remote host-shell: per-host authMethod (agent/identity-file/keychain-key/keychain-password) + credentialItemId, in-memory credential session (15m TTL, temp 0600 key/askpass), per-host terminal hostId, Remote UI auth+keychain picker+Shell. db:push additive on merge.
+- 2026-12-27 styling (Annie relay): window controls + shared tooltip
+  production polish — tooltip background/foreground/border/shadow/
+  line-height/gap/arrow/shortcut-chip are registered `--tooltip-*`
+  vars (hardcoded inverted colours + kbd classes removed from
+  `ui/tooltip`/`Tip`); window discs gain inset border/highlight
+  shadow, active press scale/filter, focus ring and shell-spacing
+  cluster padding as registered `--window-control-*` vars (Windows
+  preset stays flush/shadowless as data). Theme-var usage index
+  regenerated (517 vars). Headless screenshot-verified on worktree
+  dev (macOS layout seed, tooltip + shortcut chip, 0 pageerrors).
