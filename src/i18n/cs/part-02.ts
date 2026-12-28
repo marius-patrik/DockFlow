@@ -151,13 +151,6 @@ export default {
     readOnly: 'Jen pro čtení',
     direct: 'Přímé modelování (bez časové osy)',
     failed: 'Akce dokumentu selhala',
-    stagedTitle: 'Dockflow {{version}} se zavádí postupně',
-    stagedBody:
-      'Tato aktualizace nejprve dorazí k {{percent}} % instalací, aby se problémy projevily brzy. Vaše instalace přijde na řadu v další fázi — nebo nainstalujte hned.',
-    installAnyway: 'Nainstalovat hned',
-    migrationNotice: 'Migrace: {{notice}}',
-    undoMigration: 'Vrátit migraci',
-    migrationUndone: 'Nastavení obnoveno do stavu před aktualizací',
   },
   cadCollab: {
     title: 'Spolupráce',
@@ -472,6 +465,17 @@ export default {
     channelStable: 'Stabilní kanál',
     channelInsider: 'Insider kanál',
     failed: 'Aktualizace se nezdařila — zkuste to při dalším spuštění',
+    stagedTitle: 'Dockflow {{version}} se zavádí postupně',
+    stagedBody:
+      'Tato aktualizace nejprve dorazí k {{percent}} % instalací, aby se problémy projevily brzy. Vaše instalace přijde na řadu v další fázi — nebo nainstalujte hned.',
+    installAnyway: 'Nainstalovat hned',
+    migrationNotice: 'Migrace: {{notice}}',
+    undoMigration: 'Vrátit migraci',
+    migrationUndone: 'Nastavení obnoveno do stavu před aktualizací',
+    rollbackTitle: 'Dockflow {{version}} je nainstalovaný',
+    rollbackBody:
+      'Něco nefunguje? Můžete se vrátit na {{previous}} — otevře se stránka přesně této předchozí podepsané verze.',
+    rollbackAction: 'Vrátit na {{previous}}',
   },
   mruSwitcher: {
     label: 'Přepnout editor',

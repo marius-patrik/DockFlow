@@ -151,13 +151,6 @@ export default {
     readOnly: 'Read-only',
     direct: 'Direct modelling (timeline off)',
     failed: 'Document action failed',
-    stagedTitle: 'Dockflow {{version}} is rolling out gradually',
-    stagedBody:
-      'This update reaches {{percent}}% of installs first so problems surface early. Your install joins a later stage — or install now anyway.',
-    installAnyway: 'Install now anyway',
-    migrationNotice: 'Migration: {{notice}}',
-    undoMigration: 'Undo migration',
-    migrationUndone: 'Settings restored to before the update',
   },
   cadCollab: {
     title: 'Collaboration',
@@ -472,6 +465,17 @@ export default {
     channelStable: 'Stable channel',
     channelInsider: 'Insider channel',
     failed: 'Update failed — try again next launch',
+    stagedTitle: 'Dockflow {{version}} is rolling out gradually',
+    stagedBody:
+      'This update reaches {{percent}}% of installs first so problems surface early. Your install joins a later stage — or install now anyway.',
+    installAnyway: 'Install now anyway',
+    migrationNotice: 'Migration: {{notice}}',
+    undoMigration: 'Undo migration',
+    migrationUndone: 'Settings restored to before the update',
+    rollbackTitle: 'Dockflow {{version}} is installed',
+    rollbackBody:
+      'Something broken? You can go back to {{previous}} — this opens that exact previous signed release.',
+    rollbackAction: 'Roll back to {{previous}}',
   },
   mruSwitcher: {
     label: 'Switch editor',
