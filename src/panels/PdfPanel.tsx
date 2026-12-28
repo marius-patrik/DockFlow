@@ -184,7 +184,7 @@ export function PdfViewer({
       />
       {searchOpen ? (
         <div className="flex h-9 shrink-0 items-center gap-1 border-b border-border bg-(--shell-background) px-2 text-(--shell-foreground)">
-          <HoverAnimatedIcon icon={SearchIcon} size={14} />
+          <HoverAnimatedIcon icon={SearchIcon} className="size-3.5" />
           <Input
             ref={searchInputRef}
             value={searchQuery}
@@ -213,7 +213,7 @@ export function PdfViewer({
             onClick={() => stepMatch(-1)}
             aria-label={t('pdf.prevMatch', 'Previous match')}
           >
-            <HoverAnimatedIcon icon={ChevronUpIcon} size={16} />
+            <HoverAnimatedIcon icon={ChevronUpIcon} className="size-4" />
           </Button>
           <Button
             size="icon-sm"
@@ -223,7 +223,7 @@ export function PdfViewer({
             onClick={() => stepMatch(1)}
             aria-label={t('pdf.nextMatch', 'Next match')}
           >
-            <HoverAnimatedIcon icon={ChevronDownIcon} size={16} />
+            <HoverAnimatedIcon icon={ChevronDownIcon} className="size-4" />
           </Button>
           <Button
             size="icon-sm"
@@ -232,7 +232,7 @@ export function PdfViewer({
             onClick={() => setSearchOpen(false)}
             aria-label={t('close', 'Close')}
           >
-            <HoverAnimatedIcon icon={XIcon} size={16} />
+            <HoverAnimatedIcon icon={XIcon} className="size-4" />
           </Button>
           {searchMatches[activeMatch] ? (
             <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
@@ -267,7 +267,7 @@ export function PdfViewer({
             <div className="grid gap-3 p-6">
               <Skeleton className="mx-auto h-[70vh] w-full max-w-2xl" />
               <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-                <HoverAnimatedIcon icon={LoaderCircleIcon} size={16} />
+                <HoverAnimatedIcon icon={LoaderCircleIcon} className="size-4" />
                 {t('pdf.loading', { title, defaultValue: `Loading ${title}…` })}
               </div>
             </div>
@@ -349,7 +349,7 @@ export function PdfViewer({
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <HoverAnimatedIcon icon={LockIcon} size={16} />
+              <HoverAnimatedIcon icon={LockIcon} className="size-4" />
               {t('pdf.passwordTitle', 'Password required')}
             </DialogTitle>
           </DialogHeader>

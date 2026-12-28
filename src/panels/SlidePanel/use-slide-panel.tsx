@@ -6,7 +6,7 @@ import { applyFormat, parseClipboardPayload, pushClipboardHistory } from '@/lib/
 import { groupMemberIds, makeGalleryShape } from '@/lib/slide-drawing';
 import { selectAllShapeIds, smartPasteSpacing } from '@/lib/slide-editing';
 import { shouldOfferRecovery } from '@/lib/slide-file';
-import { stepFontSize } from '@/lib/slide-font';
+import { SLIDE_FONT_SIZE, stepFontSize } from '@/lib/slide-font';
 import { isInk, moveInk, resizeInk } from '@/lib/slide-ink';
 import { blankDeck, makeSlideShape, type SlideShape, slideDeckSchema } from '@/lib/slide-model';
 import { duplicateShape, duplicateSlide } from '@/lib/slide-operations';
@@ -397,7 +397,7 @@ export function useSlidePanel(core: ReturnType<typeof useSlidePanelCore>) {
         w: kind === 'text' ? 4.5 : 2.5,
         h: kind === 'text' ? 0.8 : kind === 'line' ? 0.05 : 1.6,
         text: kind === 'text' ? 'Text' : '',
-        fontSize: 28,
+        fontSize: SLIDE_FONT_SIZE.subtitle,
         color: deck.theme.text,
         fontFamily: deck.theme.bodyFont,
         fill: kind === 'text' || kind === 'line' ? 'transparent' : deck.theme.accent,

@@ -567,7 +567,7 @@ export function GistDetail({
                       empty={t('repository.gist.emptyFile')}
                     />
                   ) : (
-                    <pre className="overflow-auto font-mono text-xs leading-relaxed">
+                    <pre className="overflow-auto font-mono text-xs leading-prose">
                       {file.content}
                     </pre>
                   )}

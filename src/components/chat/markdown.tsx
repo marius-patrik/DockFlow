@@ -158,7 +158,7 @@ function renderList(items: ListItem[], keyPrefix: string): ReactNode {
       {withContentKeys(items, (item) => `${item.indent}:${item.text}`).map(({ key, item }) => {
         const task = item.text.match(/^\[([ xX])\]\s+(.*)$/);
         return (
-          <li key={`${keyPrefix}-${key}`} className="leading-relaxed">
+          <li key={`${keyPrefix}-${key}`} className="leading-prose">
             {task ? (
               <span className="flex items-start gap-2">
                 <input
@@ -383,7 +383,7 @@ export function Markdown({
       index++;
     }
     blocks.push(
-      <p key={key()} className="leading-relaxed">
+      <p key={key()} className="leading-prose">
         {renderLines(paragraph.join('\n'), key())}
       </p>,
     );

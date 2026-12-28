@@ -139,7 +139,7 @@ export const WindowRulesEditor = memo(function WindowRulesEditor() {
                   disabled={index === 0}
                   onClick={() => reorderWindowRule(entry.match, -1)}
                 >
-                  <ArrowUp size={14} />
+                  <ArrowUp className="size-3.5" />
                 </Button>
               </Tip>
               <Tip content={t('windowManager.rules.moveDown', { defaultValue: 'Move down' })}>
@@ -150,7 +150,7 @@ export const WindowRulesEditor = memo(function WindowRulesEditor() {
                   disabled={index === meta.rules.length - 1}
                   onClick={() => reorderWindowRule(entry.match, 1)}
                 >
-                  <ArrowDown size={14} />
+                  <ArrowDown className="size-3.5" />
                 </Button>
               </Tip>
               <Button

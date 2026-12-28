@@ -460,7 +460,7 @@ export function WysiwygEditorBars({
             aria-label={t('document.close', 'Close')}
             onClick={() => setToolBar(null)}
           >
-            <HoverAnimatedIcon icon={XIcon} size={16} />
+            <HoverAnimatedIcon icon={XIcon} className="size-4" />
           </Button>
         </div>
       ) : null}
@@ -498,7 +498,7 @@ export function WysiwygEditorBars({
             aria-label={t('document.close', 'Close')}
             onClick={() => setToolBar(null)}
           >
-            <HoverAnimatedIcon icon={XIcon} size={16} />
+            <HoverAnimatedIcon icon={XIcon} className="size-4" />
           </Button>
         </div>
       ) : null}
@@ -548,7 +548,7 @@ export function WysiwygEditorBars({
             aria-label={t('document.close', 'Close')}
             onClick={() => setToolBar(null)}
           >
-            <HoverAnimatedIcon icon={XIcon} size={16} />
+            <HoverAnimatedIcon icon={XIcon} className="size-4" />
           </Button>
         </div>
       ) : null}
@@ -602,7 +602,7 @@ export function WysiwygEditorBars({
             aria-label={t('document.close', 'Close')}
             onClick={() => setToolBar(null)}
           >
-            <HoverAnimatedIcon icon={XIcon} size={16} />
+            <HoverAnimatedIcon icon={XIcon} className="size-4" />
           </Button>
         </div>
       ) : null}
@@ -733,7 +733,7 @@ export function WysiwygEditorBars({
             aria-label={t('document.close', 'Close')}
             onClick={() => setToolBar(null)}
           >
-            <HoverAnimatedIcon icon={XIcon} size={16} />
+            <HoverAnimatedIcon icon={XIcon} className="size-4" />
           </Button>
         </div>
       ) : null}

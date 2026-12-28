@@ -168,7 +168,7 @@ export function DocumentEmptyState({
       <Empty className="min-h-full min-w-0">
         <EmptyHeader className="min-w-0">
           <EmptyMedia variant="icon">
-            <HoverAnimatedIcon icon={FileTextIcon} size={20} />
+            <HoverAnimatedIcon icon={FileTextIcon} className="size-5" />
           </EmptyMedia>
           <EmptyTitle>{t('document.title', 'Document')}</EmptyTitle>
           <EmptyDescription>
@@ -245,7 +245,7 @@ export function DocumentEmptyState({
               className="mx-auto h-auto min-h-8 w-full max-w-md min-w-0 shrink whitespace-normal [overflow-wrap:anywhere]"
               onClick={() => fileInputRef.current?.click()}
             >
-              <HoverAnimatedIcon icon={UploadIcon} size={16} />
+              <HoverAnimatedIcon icon={UploadIcon} className="size-4" />
               {t('document.upload', 'Upload document')}
             </Button>
             <div className="mx-auto flex w-full max-w-md min-w-0 gap-2">
@@ -266,7 +266,7 @@ export function DocumentEmptyState({
                 disabled={!path.trim()}
                 onClick={() => onOpenSource({ kind: 'path', path: path.trim() })}
               >
-                <HoverAnimatedIcon icon={FolderOpenIcon} size={16} />
+                <HoverAnimatedIcon icon={FolderOpenIcon} className="size-4" />
                 {t('document.openAction', 'Open')}
               </Button>
             </div>
@@ -288,7 +288,7 @@ export function DocumentEmptyState({
                 disabled={!url.trim()}
                 onClick={() => onOpenSource({ kind: 'url', url: url.trim() })}
               >
-                <HoverAnimatedIcon icon={LinkIcon} size={16} />
+                <HoverAnimatedIcon icon={LinkIcon} className="size-4" />
                 {t('document.openAction', 'Open')}
               </Button>
             </div>

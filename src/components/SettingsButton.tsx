@@ -33,7 +33,7 @@ export function AccountSettingsItem() {
   if (placed || location !== 'account') return null;
   return (
     <DropdownMenuItem onClick={() => openPanel('settings')}>
-      <Settings size={16} className="text-muted-foreground" />
+      <Settings className="size-4 text-muted-foreground" />
       <span className="min-w-0 flex-1 truncate">Settings</span>
       {bindingLabel('general.settings') ? (
         <DropdownMenuShortcut>{bindingLabel('general.settings')}</DropdownMenuShortcut>
@@ -50,7 +50,7 @@ export function SignedOutSettingsButton() {
   if (location !== 'account') return null;
   return (
     <SidebarMenuButton size="sm" tooltip="Settings" onClick={() => openPanel('settings')}>
-      <Settings size={16} className="text-muted-foreground" />
+      <Settings className="size-4 text-muted-foreground" />
       <span>Settings</span>
     </SidebarMenuButton>
   );
@@ -62,7 +62,7 @@ export function ShellSettingsButton({ region }: { region: ShellRegionId }) {
   if (region === 'sidebar') {
     return (
       <SidebarMenuButton size="sm" tooltip="Settings" onClick={() => openPanel('settings')}>
-        <Settings size={16} />
+        <Settings className="size-4" />
         <span>Settings</span>
       </SidebarMenuButton>
     );
@@ -80,7 +80,7 @@ export function ShellSettingsButton({ region }: { region: ShellRegionId }) {
         aria-label="Settings"
         onClick={() => openPanel('settings')}
       >
-        <Settings size={16} className="size-4" />
+        <Settings className="size-4" />
       </Button>
     </Tip>
   );

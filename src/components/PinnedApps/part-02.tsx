@@ -569,7 +569,7 @@ export function PinnedActivityBarHorizontal({ position }: { position: 'top' | 'b
           className="activitybar-start-button"
           onClick={() => window.dispatchEvent(new Event('dockflow:open-palette'))}
         >
-          <LayoutGrid size={20} animateOnHover />
+          <LayoutGrid className="size-5" animateOnHover />
         </ExtraButton>
       ) : null}
       <div

@@ -177,7 +177,7 @@ export function SourceEditor({ mode, value, path, onChange, onReady, compileTyps
               <span className="font-medium">{t('document.preview', 'PDF preview')}</span>
               {compiling ? (
                 <span className="flex items-center gap-1 text-muted-foreground">
-                  <HoverAnimatedIcon icon={LoaderCircleIcon} size={14} className="animate-spin" />
+                  <HoverAnimatedIcon icon={LoaderCircleIcon} className="size-3.5 animate-spin" />
                   {t('document.compiling', 'Compiling…')}
                 </span>
               ) : null}
@@ -226,7 +226,7 @@ export function SourceEditor({ mode, value, path, onChange, onReady, compileTyps
               className="m-1 h-7 px-2 text-xs"
               onClick={() => setPreviewOpen(true)}
             >
-              <HoverAnimatedIcon icon={ExpandIcon} size={14} />
+              <HoverAnimatedIcon icon={ExpandIcon} className="size-3.5" />
               {t('document.showPreview', 'Preview')}
             </Button>
           </div>

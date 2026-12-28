@@ -238,7 +238,7 @@ export function DocumentShapesBar({
         </label>
         <span className="flex-1" />
         <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={onClose}>
-          <HoverAnimatedIcon icon={XIcon} size={14} />
+          <HoverAnimatedIcon icon={XIcon} className="size-3.5" />
         </Button>
       </div>
 

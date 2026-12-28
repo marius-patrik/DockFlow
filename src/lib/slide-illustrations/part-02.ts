@@ -1,4 +1,5 @@
 /** Part 2 of 2 — split from ../slide-illustrations.ts; entry re-exports all parts. */
+import { SLIDE_FONT_SIZE } from '../slide-font';
 import { makeSlideShape, type SlideDeck, type SlideShape } from '../slide-model';
 import type { ChartTypeId, ChartTypeInfo } from './part-01';
 import {
@@ -394,7 +395,7 @@ export function makeZoomShape(
     geometry: 'roundRect',
     name: `Zoom: ${label}`,
     text: label,
-    fontSize: 18,
+    fontSize: SLIDE_FONT_SIZE.body,
     bold: true,
     color: '#ffffff',
     fill: deck.theme.accent,

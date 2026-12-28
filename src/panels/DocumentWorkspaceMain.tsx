@@ -220,7 +220,7 @@ export function DocumentWorkspaceMain({
         <div className="grid flex-1 gap-3 p-6">
           <Skeleton className="mx-auto h-[70vh] w-full max-w-2xl" />
           <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-            <HoverAnimatedIcon icon={LoaderCircleIcon} size={16} className="animate-spin" />
+            <HoverAnimatedIcon icon={LoaderCircleIcon} className="size-4 animate-spin" />
             {t('document.loading', { title, defaultValue: `Loading ${title}…` })}
           </div>
         </div>

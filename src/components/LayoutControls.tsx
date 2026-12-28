@@ -182,7 +182,7 @@ export function LayoutControls({ region }: { region: ShellRegionId }) {
                 />
               }
             >
-              <LayoutGrid size={16} animateOnHover />
+              <LayoutGrid className="size-4" animateOnHover />
               <span>{t('layoutControls.customize')}</span>
             </DropdownMenuTrigger>
           </SidebarMenuItem>

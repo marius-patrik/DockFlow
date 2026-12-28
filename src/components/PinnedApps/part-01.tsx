@@ -401,7 +401,7 @@ export function PinnedAppButton({
                 color: 'var(--pinned-hover-thumbnail-foreground)',
               }}
             >
-              <Icon size={20} />
+              <Icon className="size-5" />
             </div>
             <div className="flex min-w-0 items-baseline justify-between gap-2">
               <span className="truncate font-medium">{panelTitle(id)}</span>
@@ -553,7 +553,7 @@ export function RailOverflowMenu({
               onClick={() => openPanel(id)}
               onMouseEnter={() => prefetchPanel(id)}
             >
-              <Icon size={16} />
+              <Icon className="size-4" />
               <span className="flex-1">{panelTitle(id)}</span>
               {badge > 0 ? <span className="text-xs text-muted-foreground">{badge}</span> : null}
               {panelIds.includes(id) ? (
