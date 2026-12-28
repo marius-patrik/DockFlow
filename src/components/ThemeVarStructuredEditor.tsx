@@ -83,7 +83,7 @@ export function ThemeVarStructuredEditor({
         <Button
           variant="ghost"
           size="sm"
-          className="h-7 shrink-0 px-1.5 font-mono text-[11px]"
+          className="h-7 shrink-0 px-1.5 font-mono text-caption"
           aria-pressed={raw}
           onClick={() => setRaw((previous) => !previous)}
         >
@@ -321,7 +321,7 @@ function FontStackEditor({
             key={generic}
             size="sm"
             variant="ghost"
-            className="h-7 font-mono text-[11px]"
+            className="h-7 font-mono text-caption"
             onClick={() => update([...families, generic])}
           >
             + {generic}

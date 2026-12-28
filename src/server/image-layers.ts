@@ -6,7 +6,6 @@
  */
 import sharp from 'sharp';
 import {
-  alphaMaskOf,
   applyKnockout,
   blendIfFactor,
   blendRgb,
@@ -339,5 +338,3 @@ export function verifyLayers() {
     results,
   };
 }
-
-export { alphaMaskOf };

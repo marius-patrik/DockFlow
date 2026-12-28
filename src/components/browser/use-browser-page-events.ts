@@ -71,8 +71,8 @@ export function useBrowserPageEvents(options: BrowserPageEventsOptions) {
   const lastRecordedRef = useRef('');
   // Bridge events from the proxied document. frameNonce re-registers the
   // listener against the remounted iframe after reload.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: frameNonce is intentional (see above)
   useEffect(() => {
+    void [frameNonce]; // trigger only: frameNonce re-registers against the remounted iframe
     return onBrowserPageEvent(iframeRef.current, (event) => {
       switch (event.event) {
         case 'navigate':
@@ -264,5 +264,10 @@ export function useBrowserPageEvents(options: BrowserPageEventsOptions) {
     tabId,
     zoom,
     frameNonce,
+    setLoading,
+    setUrl,
+    setExtensionPresent,
+    setTitle,
+    iframeRef.current,
   ]);
 }

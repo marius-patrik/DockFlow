@@ -10,6 +10,7 @@ import {
   selectObjectIds,
 } from '@/lib/slide-editing';
 import type { Slide, SlideDeck } from '@/lib/slide-model';
+import { withContentKeys } from '@/lib/with-content-keys';
 
 export interface SlideEditingPrefs extends AutoCorrectOptions {
   spellcheck: boolean;
@@ -184,10 +185,12 @@ export function SlideEditingSection(props: SlideEditingSectionProps) {
       </div>
       {matches.length > 0 && (
         <div className="flex max-h-36 flex-col gap-0.5 overflow-y-auto">
-          {matches.slice(0, 50).map((match, i) => (
+          {withContentKeys(
+            matches.slice(0, 50),
+            (match) => `${match.slideId}-${match.shapeId}-${match.field}-${match.start}`,
+          ).map(({ key, item: match }, i) => (
             <button
-              // biome-ignore lint/suspicious/noArrayIndexKey: matches are positional
-              key={`${match.slideId}-${match.shapeId}-${match.field}-${match.start}-${i}`}
+              key={key}
               type="button"
               className={`rounded px-1.5 py-0.5 text-left text-xs ${i === activeMatch ? 'bg-accent' : ''}`}
               onClick={() => jump(i)}
@@ -242,31 +245,33 @@ export function SlideEditingSection(props: SlideEditingSectionProps) {
       </button>
       {historyOpen && (
         <div className="flex max-h-40 flex-col gap-0.5 overflow-y-auto">
-          {[...props.historyLabels.future].reverse().map((label, i) => (
-            <button
-              // biome-ignore lint/suspicious/noArrayIndexKey: history steps are positional
-              key={`future-${i}-${label}`}
-              type="button"
-              className="rounded px-1.5 py-0.5 text-left text-xs text-muted-foreground"
-              onClick={() => props.onHistoryJump(props.historyLabels.future.length - i)}
-            >
-              ↷ {label}
-            </button>
-          ))}
+          {withContentKeys([...props.historyLabels.future].reverse(), (label) => label).map(
+            ({ key, item: label }, i) => (
+              <button
+                key={`future-${key}`}
+                type="button"
+                className="rounded px-1.5 py-0.5 text-left text-xs text-muted-foreground"
+                onClick={() => props.onHistoryJump(props.historyLabels.future.length - i)}
+              >
+                ↷ {label}
+              </button>
+            ),
+          )}
           <div className="px-1.5 py-0.5 text-xs font-medium">
             ● {t('slide.currentState', { defaultValue: 'Current state' })}
           </div>
-          {[...props.historyLabels.past].reverse().map((label, i) => (
-            <button
-              // biome-ignore lint/suspicious/noArrayIndexKey: history steps are positional
-              key={`past-${i}-${label}`}
-              type="button"
-              className="rounded px-1.5 py-0.5 text-left text-xs"
-              onClick={() => props.onHistoryJump(-(i + 1))}
-            >
-              ↶ {label}
-            </button>
-          ))}
+          {withContentKeys([...props.historyLabels.past].reverse(), (label) => label).map(
+            ({ key, item: label }, i) => (
+              <button
+                key={`past-${key}`}
+                type="button"
+                className="rounded px-1.5 py-0.5 text-left text-xs"
+                onClick={() => props.onHistoryJump(-(i + 1))}
+              >
+                ↶ {label}
+              </button>
+            ),
+          )}
           {props.historyLabels.past.length === 0 && props.historyLabels.future.length === 0 && (
             <p className="px-1.5 text-xs text-muted-foreground">
               {t('slide.noHistory', { defaultValue: 'No edits yet' })}

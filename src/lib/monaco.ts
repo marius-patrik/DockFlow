@@ -54,8 +54,8 @@ export function useMonacoTheme(): string {
   const accentColor = useSetting<unknown>('appearance.accentColor');
   const density = useSetting<unknown>('appearance.density');
   const highlightStyle = useSetting<unknown>('appearance.highlightStyle');
-  // biome-ignore lint/correctness/useExhaustiveDependencies: settings re-apply theme from CSS vars
   useEffect(() => {
+    void [themeVars, accentColor, density, highlightStyle]; // trigger only: settings re-apply theme from CSS vars
     const dark = resolvedTheme === 'dark';
     const apply = () => {
       try {

@@ -80,8 +80,10 @@ export function DocumentArrangeBar({
   const [lastGroupId, setLastGroupId] = useState<string | null>(null);
   const [wrapPointText, setWrapPointText] = useState('');
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: revision bumps after every write so the pane re-reads the doc
-  const objects = useMemo(() => collectDocumentObjects(editor.getJSON()), [editor, revision]);
+  const objects = useMemo(() => {
+    void [revision]; // trigger only: revision bumps after every write so the pane re-reads the doc
+    return collectDocumentObjects(editor.getJSON());
+  }, [editor, revision]);
   const located = locateObjects(editor);
   const { from } = editor.state.selection;
   const selected =

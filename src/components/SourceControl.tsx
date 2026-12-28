@@ -289,12 +289,15 @@ export function SourceControl({
             flex-1/min-w-0 so it truncates first and the filename stays
             visible (it only truncates when it alone exceeds the row).
             Full path in the tooltip, never native title=. */}
-        <Tip content={<span className="font-mono text-[11px] break-all">{path}</span>} side="right">
+        <Tip
+          content={<span className="font-mono text-caption break-all">{path}</span>}
+          side="right"
+        >
           <button
             type="button"
             className={cn(
               'flex min-w-0 flex-1 items-center gap-1.5 text-left',
-              compact ? 'text-[13px]' : 'text-sm',
+              compact ? 'text-sm' : 'text-sm',
             )}
             onClick={() =>
               onSelect({ path, staged: kind === 'staged', untracked: kind === 'untracked' })
@@ -304,11 +307,11 @@ export function SourceControl({
             <FileTypeIcon name={name} />
             <span className="min-w-0 shrink truncate">{name}</span>
             {dir ? (
-              <span className="min-w-0 flex-1 truncate text-[11px] text-muted-foreground">
+              <span className="min-w-0 flex-1 truncate text-caption text-muted-foreground">
                 {dir}
               </span>
             ) : null}
-            <Badge variant="outline" className="ml-auto shrink-0 px-1 font-mono text-[10px]">
+            <Badge variant="outline" className="ml-auto shrink-0 px-1 font-mono text-mini">
               {statusLabel}
             </Badge>
           </button>
@@ -342,7 +345,7 @@ export function SourceControl({
   ) => (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-0.5">
       <div className="flex min-w-0 items-center gap-2 px-1.5 pt-2">
-        <p className="min-w-0 truncate text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+        <p className="min-w-0 truncate text-caption font-medium tracking-wide text-muted-foreground uppercase">
           {title} ({count})
         </p>
         <div className="ml-auto shrink-0">{action}</div>
@@ -384,7 +387,7 @@ export function SourceControl({
             {behind}
           </span>
         ) : null}
-        <Badge variant="secondary" className="shrink-0 px-1.5 text-[10px]">
+        <Badge variant="secondary" className="shrink-0 px-1.5 text-mini">
           {changedCount > 0 ? `${changedCount} changed` : 'clean'}
         </Badge>
         <Tip content="Refresh source control">
@@ -459,7 +462,7 @@ export function SourceControl({
               onChange={(event) => setMessage(event.target.value)}
               placeholder="Commit message…"
               rows={compact ? 2 : 3}
-              className={compact ? 'text-[13px]' : undefined}
+              className={compact ? 'text-sm' : undefined}
               onKeyDown={(event) => {
                 if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
                   if (message.trim() && (staged.length > 0 || smartCommit)) {
@@ -499,7 +502,7 @@ export function SourceControl({
           {!compact ? (
             <>
               <Separator className="my-2" />
-              <p className="px-1.5 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+              <p className="px-1.5 text-caption font-medium tracking-wide text-muted-foreground uppercase">
                 Recent commits
               </p>
               <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-0.5 p-1">

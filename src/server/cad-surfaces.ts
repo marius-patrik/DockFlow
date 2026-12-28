@@ -8,7 +8,7 @@ import {
   surfaceCatalogue,
 } from '../lib/cad/surfaces';
 import { num } from './cad-input';
-import { protectedProcedure, t } from './procedure';
+import { protectedProcedure } from './procedure';
 
 /**
  * Surface creation + boundary editing procedures (Fusion parity §5,
@@ -20,8 +20,10 @@ const vec3 = z.tuple([num, num, num]);
 const polyline = z.array(vec3).max(1000);
 const featureId = z.string().min(1).max(100);
 
-export const cadSurfaceRouter = t.router({
-  catalogue: protectedProcedure.query(() => surfaceCatalogue()),
+/** Spread into cad.surface (creation half; analysis lives in
+ * cad-surface.ts, whose catalogue keeps the plain name). */
+export const cadSurfaceCreationProcedures = {
+  creationCatalogue: protectedProcedure.query(() => surfaceCatalogue()),
   resolveSweep: protectedProcedure
     .input(
       z.object({
@@ -84,4 +86,4 @@ export const cadSurfaceRouter = t.router({
       }),
     )
     .query(({ input }) => resolveExtend(input)),
-});
+};

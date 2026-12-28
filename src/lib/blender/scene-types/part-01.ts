@@ -1,0 +1,618 @@
+export type Vec3 = [number, number, number];
+export type Vec2 = [number, number];
+
+export type PrimitiveKind = 'cube' | 'sphere' | 'cylinder' | 'cone' | 'plane' | 'torus';
+export type BlenderObjectKind =
+  | 'primitive'
+  | 'mesh'
+  | 'curve'
+  | 'surface'
+  | 'metaball'
+  | 'text'
+  | 'lattice'
+  | 'camera'
+  | 'light'
+  | 'empty'
+  | 'speaker'
+  | 'volume'
+  | 'pointCloud'
+  | 'greasePencil';
+
+export interface BlenderTransform {
+  position: Vec3;
+  /** Euler XYZ radians. */
+  rotation: Vec3;
+  scale: Vec3;
+}
+
+/** Editable mesh data (slice 2): shared vertices + polygon faces
+ * (ngons allowed). Edges are derived. Operators in mesh-operators.ts
+ * are the mutation path, executed server-side. */
+export interface BlenderMesh {
+  vertices: Vec3[];
+  faces: number[][];
+  shadeSmooth?: boolean | undefined;
+  /** Sculpt data (slice 14): per-vertex mask (0 = free, 1 = fully
+   * protected), per-face face-set id (0 = none), per-vertex paint
+   * colour (linear RGB 0..1). Arrays stay aligned with
+   * vertices/faces; sculpt.ts normalises lengths on every operator. */
+  sculpt?: {
+    mask: number[];
+    faceSets: number[];
+    colors: Vec3[];
+    /** Hidden faces (slice 16 hide operators); viewport skips them. */
+    hiddenFaces?: boolean[] | undefined;
+    /** Multiresolution stack (slice 15): every subdivision level's
+     * geometry + sculpt arrays; the mesh itself mirrors the sculpt
+     * level. sculpt-multires.ts owns the operators. */
+    multires?: BlenderMultires | undefined;
+  };
+  /** Paint data (slice 17): vertex groups with per-vertex weights
+   * (weight paint; rigging §12 consumes them) plus colour palettes.
+   * Vertex colours themselves live in sculpt.colors — one colour
+   * attribute serves sculpt paint and vertex paint, as in Blender.
+   * Weight arrays stay aligned with vertices; paint.ts normalises
+   * lengths on every operator. */
+  paint?: BlenderPaintData | undefined;
+  /** UV data (slice 20): named UV maps with per-face-corner UVs
+   * (uvs[face][corner], aligned with faces), pinned corners, and
+   * mesh-level seam edges shared by every map, as in Blender.
+   * uv-unwrap.ts owns the operators and normalises alignment. */
+  uv?: BlenderUvData | undefined;
+  /** Material assignment (slice 21): per-face material slot index,
+   * aligned with faces; slots live on the object. materials.ts owns
+   * the operators and normalises alignment. */
+  faceMaterialIndices?: number[] | undefined;
+}
+
+export interface BlenderUvMap {
+  name: string;
+  /** Per face, per corner UV coordinates. */
+  uvs: Vec2[][];
+  /** Pinned corners (minimize stretch / unwrap keep them fixed). */
+  pinned?: boolean[][] | undefined;
+}
+
+export interface BlenderUvData {
+  maps: BlenderUvMap[];
+  /** Map being edited in the UV editor. */
+  activeIndex: number;
+  /** Map used for rendering/export (glTF TEXCOORD_0). */
+  renderIndex: number;
+  /** Seam edges as sorted vertex pairs. */
+  seams: Array<[number, number]>;
+}
+
+/** Principled BSDF inputs (slice 21, §8): the full Blender 4.x
+ * input set as data. Colours are linear RGB 0..1 (emission may
+ * exceed via emissionStrength). The shader-node graph that drives
+ * these inputs is the next §8 slice; values here are the defaults
+ * every unconnected socket carries, exactly as in Blender. */
+export interface BlenderPrincipledBsdf {
+  baseColor: Vec3;
+  metallic: number;
+  roughness: number;
+  ior: number;
+  alpha: number;
+  /** Tangent-space normal input; [0.5,0.5,1] is flat. */
+  normal: Vec3;
+  weight: number;
+  diffuseRoughness: number;
+  subsurfaceWeight: number;
+  subsurfaceRadius: Vec3;
+  subsurfaceScale: number;
+  subsurfaceAnisotropy: number;
+  subsurfaceIor: number;
+  specularIorLevel: number;
+  specularTint: Vec3;
+  anisotropic: number;
+  anisotropicRotation: number;
+  transmissionWeight: number;
+  coatWeight: number;
+  coatRoughness: number;
+  coatIor: number;
+  coatTint: Vec3;
+  coatNormal: Vec3;
+  sheenWeight: number;
+  sheenRoughness: number;
+  sheenTint: Vec3;
+  emissionColor: Vec3;
+  emissionStrength: number;
+  thinFilmThickness: number;
+  thinFilmIor: number;
+}
+
+export type BlenderMaterialBlendMode = 'opaque' | 'alphaClip' | 'alphaBlend' | 'alphaHashed';
+export type BlenderMaterialShadowMode = 'opaque' | 'alphaClip' | 'alphaBlend' | 'none';
+export type BlenderDisplacementMethod = 'bump' | 'displacement' | 'both';
+export type BlenderMaterialPreview = 'sphere' | 'cube' | 'hair' | 'cloth';
+
+/** Shader node graph (slice 22, §8): nodes + links driving the
+ * Principled inputs. Socket values are float, linear colour or
+ * vector; `props` carries enum/string node properties (math
+ * operation, blend type, image name…); colour-ramp stops ride on
+ * the node. Engine + catalogue: shader-nodes.ts, evaluation:
+ * shader-evaluate.ts (server-side). */
+export type BlenderSocketType = 'shader' | 'color' | 'float' | 'vector';
+export type BlenderSocketValue = number | Vec3;
+
+export interface BlenderShaderNode {
+  id: string;
+  type: string;
+  name: string;
+  x: number;
+  y: number;
+  muted?: boolean | undefined;
+  inputs: Record<string, BlenderSocketValue>;
+  props: Record<string, string | number | boolean>;
+  stops?: Array<{ position: number; color: Vec3 }> | undefined;
+}
+
+export interface BlenderShaderLink {
+  id: string;
+  fromNode: string;
+  fromSocket: string;
+  toNode: string;
+  toSocket: string;
+}
+
+export interface BlenderShaderNodeTree {
+  nodes: BlenderShaderNode[];
+  links: BlenderShaderLink[];
+}
+
+/** Node group interface socket (slice 25, §8): typed, with a
+ * default value, tooltip and optional panel grouping, as in
+ * Blender's group interface. Shader sockets carry no default. */
+export interface BlenderNodeGroupSocket {
+  name: string;
+  type: BlenderSocketType;
+  default?: BlenderSocketValue | undefined;
+  tooltip?: string | undefined;
+  panel?: string | undefined;
+  min?: number | undefined;
+  max?: number | undefined;
+}
+
+/** Shader node group data-block (slice 25, §8): a reusable tree
+ * with a typed interface, instantiated by `group` nodes
+ * (`props.groupId`) in material or group trees. The tree holds one
+ * `groupInput` and one `groupOutput` node mirroring the interface.
+ * Linked groups record their source and refuse edits until made
+ * local. Engine: node-groups.ts. */
+export interface BlenderNodeGroup {
+  id: string;
+  name: string;
+  description?: string | undefined;
+  fakeUser: boolean;
+  linked?: { source: string } | undefined;
+  interface: { inputs: BlenderNodeGroupSocket[]; outputs: BlenderNodeGroupSocket[] };
+  tree: BlenderShaderNodeTree;
+}
+
+/** Image data-block (slice 23, §8): generated images compute
+ * pixels deterministically from generatedType until painted or
+ * uploaded, then materialise as packed RGBA (base64, row-major,
+ * top row first, sRGB bytes). External images keep a filepath;
+ * packed pixels are the reloadable copy. Engine: images.ts. */
+export type BlenderImageSource = 'generated' | 'packed' | 'external';
+export type BlenderGeneratedImageType = 'blank' | 'uvGrid' | 'colorGrid';
+export type BlenderImageColorSpace = 'sRGB' | 'linear' | 'nonColor' | 'acescg';
+export type BlenderImageAlphaMode = 'straight' | 'premultiplied' | 'none';
+export type BlenderImageInterpolation = 'linear' | 'closest' | 'cubic' | 'smart';
+export type BlenderImageExtension = 'repeat' | 'clip' | 'extend' | 'mirror';
+
+export interface BlenderImage {
+  id: string;
+  name: string;
+  width: number;
+  height: number;
+  source: BlenderImageSource;
+  generatedType: BlenderGeneratedImageType;
+  /** Blank generated fill, linear RGBA. */
+  generatedColor: [number, number, number, number];
+  colorSpace: BlenderImageColorSpace;
+  alphaMode: BlenderImageAlphaMode;
+  interpolation: BlenderImageInterpolation;
+  extension: BlenderImageExtension;
+  fakeUser: boolean;
+  filepath?: string | undefined;
+  /** Packed RGBA bytes, base64; absent while purely generated. */
+  pixelsBase64?: string | undefined;
+}
+
+/** Texture paint slot (slice 23): one image layer feeding a
+ * Principled channel; slots composite in stack order. */
+export type BlenderPaintChannel = 'baseColor' | 'roughness' | 'metallic' | 'normal' | 'emission';
+export type BlenderPaintBlendMode =
+  'mix' | 'multiply' | 'add' | 'subtract' | 'overlay' | 'screen' | 'darken' | 'lighten';
+
+export interface BlenderPaintSlot {
+  id: string;
+  name: string;
+  channel: BlenderPaintChannel;
+  imageId: string | null;
+  blendMode: BlenderPaintBlendMode;
+  opacity: number;
+  uvMap: string;
+}
+
+/** Material data-block (slice 21): shared by every slot that links
+ * it, fake-user keeps it alive with zero users, as in Blender. */
+export interface BlenderMaterial {
+  id: string;
+  name: string;
+  useNodes: boolean;
+  principled: BlenderPrincipledBsdf;
+  blendMode: BlenderMaterialBlendMode;
+  shadowMode: BlenderMaterialShadowMode;
+  backfaceCulling: boolean;
+  transparentShadow: boolean;
+  passIndex: number;
+  lineArtAlpha: number;
+  displacementMethod: BlenderDisplacementMethod;
+  displacementMidlevel: number;
+  displacementScale: number;
+  /** Viewport display colour, #rrggbb (solid shading). */
+  viewportColor: string;
+  preview: BlenderMaterialPreview;
+  fakeUser: boolean;
+  /** Shader graph (slice 22); absent = Principled defaults only. */
+  nodeTree?: BlenderShaderNodeTree | undefined;
+  /** Texture paint layer stack (slice 23). */
+  paintSlots?: BlenderPaintSlot[] | undefined;
+  activePaintSlot?: number | undefined;
+}
+
+/** One material slot on an object; link 'data' shares the slot list
+ * semantics of mesh data, 'object' is per-object (Blender link). */
+export interface BlenderMaterialSlot {
+  materialId: string | null;
+  link: 'data' | 'object';
+}
+
+export interface BlenderVertexGroup {
+  name: string;
+  /** Per-vertex weight 0..1, aligned with mesh vertices. */
+  weights: number[];
+  /** Locked groups refuse weight paint + normalisation changes. */
+  locked?: boolean;
+}
+
+export interface BlenderPaintPalette {
+  name: string;
+  colors: Vec3[];
+}
+
+export interface BlenderPaintData {
+  vertexGroups: BlenderVertexGroup[];
+  activeGroup?: string;
+  palettes: BlenderPaintPalette[];
+}
+
+/** One multires level: full geometry + sculpt arrays at that
+ * subdivision depth. Level 0 is the base mesh. */
+export interface BlenderMultiresLevel {
+  vertices: Vec3[];
+  faces: number[][];
+  mask: number[];
+  faceSets: number[];
+  colors: Vec3[];
+}
+
+export interface BlenderMultires {
+  levels: BlenderMultiresLevel[];
+  /** Level the editable mesh mirrors (sculpting happens here). */
+  sculptLevel: number;
+  /** Viewport preview level (stored; viewport renders sculpt level). */
+  previewLevel: number;
+  /** Render/export level (stored for the render pipeline). */
+  renderLevel: number;
+  subdivisionType: 'catmullClark' | 'simple';
+}
+
+/** Curve data (slice 7): splines evaluated server-side by
+ * evaluate-curve.ts into a tube (bevel depth), an extruded filled
+ * profile (extrude depth on a cyclic spline), or a viewport line. */
+export type CurveHandleType = 'free' | 'aligned' | 'vector' | 'auto';
+export type CurveSplineType = 'bezier' | 'nurbs' | 'poly';
+
+export interface BlenderCurvePoint {
+  id?: string | undefined;
+  co: Vec3;
+  handleLeft?: Vec3 | undefined;
+  handleRight?: Vec3 | undefined;
+  handleType: CurveHandleType;
+  /** Bevel radius multiplier at this point (Alt+S in Blender). */
+  radius: number;
+  /** Twist of the bevel profile at this point, radians (Ctrl+T). */
+  tilt: number;
+  /** NURBS weight. */
+  weight: number;
+}
+
+export interface BlenderSpline {
+  id?: string | undefined;
+  type: CurveSplineType;
+  cyclic: boolean;
+  /** NURBS order (degree + 1), 2..6. */
+  order: number;
+  /** NURBS endpoint interpolation (clamped knots). */
+  useEndpoint: boolean;
+  points: BlenderCurvePoint[];
+}
+
+export interface BlenderCurve {
+  splines: BlenderSpline[];
+  /** Samples per segment when evaluating. */
+  resolutionU: number;
+  /** Tube radius; 0 = no bevel. */
+  bevelDepth: number;
+  /** Bevel profile resolution; ring segments = 4 * (bevelResolution + 1). */
+  bevelResolution: number;
+  /** Extrusion depth for cyclic filled splines (along local Y). */
+  extrudeDepth: number;
+  fillCaps: boolean;
+  twistMethod: 'minimum' | 'zUp';
+}
+
+/** Metaball data (slice 8): implicit-field elements polygonised
+ * server-side by evaluate-metaball.ts (marching tetrahedra). Objects
+ * whose names share the prefix before the first dot form one family:
+ * the basis object (shortest name) owns threshold/resolution/display
+ * and renders the combined surface, as in Blender. */
+/** NURBS surface data (slice 10): a tensor-product rational B-spline
+ * control net evaluated server-side by evaluate-surface.ts. Points are
+ * row-major: index = v * pointsU + u. */
+export interface BlenderSurfacePoint {
+  id?: string | undefined;
+  co: Vec3;
+  /** Rational weight; higher pulls the surface toward the point. */
+  weight: number;
+}
+
+export interface BlenderSurface {
+  points: BlenderSurfacePoint[];
+  pointsU: number;
+  pointsV: number;
+  /** Order (degree + 1) per direction, 2..6, clamped to the net size. */
+  orderU: number;
+  orderV: number;
+  cyclicU: boolean;
+  cyclicV: boolean;
+  /** Endpoint interpolation (clamped knots) per direction. */
+  endpointU: boolean;
+  endpointV: boolean;
+  /** Samples per segment when evaluating, per direction. */
+  resolutionU: number;
+  resolutionV: number;
+}
+
+export type LatticeInterpolation = 'linear' | 'cardinal' | 'bspline';
+
+/** Lattice data (slice 11): a U x V x W control-point grid spanning
+ * the unit box [-0.5, 0.5]^3 in lattice-object local space, evaluated
+ * by evaluate-lattice.ts. Points are row-major:
+ * index = (w * resolutionV + v) * resolutionU + u. The rest grid is
+ * the identity deformation for linear interpolation. */
+export interface BlenderLattice {
+  points: Vec3[];
+  /** Control points per axis (Blender Resolution U/V/W), 2..64. */
+  resolutionU: number;
+  resolutionV: number;
+  resolutionW: number;
+  interpolationU: LatticeInterpolation;
+  interpolationV: LatticeInterpolation;
+  interpolationW: LatticeInterpolation;
+  /** Deform vertices outside the lattice box too (extrapolated). */
+  useOutside: boolean;
+}
+
+export type MetaballElementType = 'ball' | 'capsule' | 'plane' | 'ellipsoid' | 'cube';
+
+export interface BlenderMetaballElement {
+  id?: string | undefined;
+  type: MetaballElementType;
+  co: Vec3;
+  /** Element orientation, Euler XYZ radians. */
+  rotation: Vec3;
+  /** Influence radius: the field reaches zero at this distance from
+   * the element core shape. */
+  radius: number;
+  /** Falloff exponent: higher is a sharper, fuller surface. */
+  stiffness: number;
+  /** Core half-extents per type: capsule half-length (Z), plane
+   * half-size (X/Y), ellipsoid axis multipliers, cube half-size. */
+  size: Vec3;
+  /** Negative elements subtract from the field. */
+  negative: boolean;
+}
+
+export type TextAlignX = 'left' | 'center' | 'right' | 'justify';
+export type TextAlignY = 'top' | 'topBaseline' | 'middle' | 'bottomBaseline' | 'bottom';
+export type TextFillMode = 'both' | 'front' | 'back' | 'none';
+
+/** Text data (slice 9): body shaped server-side with HarfBuzz
+ * (illustrator-text shapeRun) into glyph outlines, laid out and
+ * extruded by evaluate-text.ts. The evaluated mesh is cached on
+ * object.mesh by the server on every text mutation, so the viewport,
+ * modifiers, convert-to-mesh and glTF export consume it like any
+ * other evaluated mesh; the text data stays the source of truth. */
+export interface BlenderText {
+  body: string;
+  fontFamily: string;
+  bold: boolean;
+  italic: boolean;
+  /** Cap-to-baseline scale: 1 em = size world units. */
+  size: number;
+  alignX: TextAlignX;
+  alignY: TextAlignY;
+  /** Advance multipliers (Blender spacing factors), 1 = font default. */
+  characterSpacing: number;
+  wordSpacing: number;
+  lineSpacing: number;
+  /** Italic shear: x += shear * y. */
+  shear: number;
+  /** Extrusion depth along local Z, centred. */
+  extrudeDepth: number;
+  bevelDepth: number;
+  bevelResolution: number;
+  /** Contour offset: positive fattens glyphs, negative thins them. */
+  offset: number;
+  /** Bezier flattening segments per curve segment. */
+  resolution: number;
+  fillMode: TextFillMode;
+  /** Wrap width in world units; 0 = no text box. */
+  textBoxWidth: number;
+  /** Curve object the text follows (text on curve), or null. */
+  followCurveId: string | null;
+}
+
+export type EmptyDisplayType =
+  'plainAxes' | 'arrows' | 'singleArrow' | 'circle' | 'cube' | 'sphere' | 'cone' | 'image';
+
+/** Empty data (slice 12): a non-rendering reference object. The image
+ * display shows a scene asset (imageAssetId) as a billboard plane in
+ * the viewport; depth/visibility flags mirror Blender's empty-image
+ * settings (front = always on top, back = behind geometry). */
+export interface BlenderEmpty {
+  displayType: EmptyDisplayType;
+  /** Helper size in world units (Blender Empty Display Size). */
+  displaySize: number;
+  imageAssetId: string | null;
+  /** Image opacity 0..1 (Blender transparency, stored as opacity). */
+  imageOpacity: number;
+  /** Image anchor offset, fractions of the image size (-1..1). */
+  imageOffset: [number, number];
+  imageDepth: 'default' | 'front' | 'back';
+  showInOrthographic: boolean;
+  showInPerspective: boolean;
+  showInSideViews: boolean;
+}
+
+export type LightType = 'point' | 'sun' | 'spot' | 'area';
+export type AreaLightShape = 'square' | 'rectangle' | 'disk' | 'ellipse';
+
+/** Light data (slice 12). Energy is watts for point/spot/area and
+ * irradiance strength for sun, as in Blender. Colour is the light
+ * colour, separate from the object's viewport colour. */
+export interface BlenderLight {
+  type: LightType;
+  energy: number;
+  color: string;
+  /** Point/spot soft-shadow radius; area size for square/disk. */
+  radius: number;
+  /** Area shape and second size for rectangle/ellipse. */
+  shape: AreaLightShape;
+  sizeY: number;
+  /** Spot cone full angle, radians. */
+  spotSize: number;
+  /** Spot edge softness 0..1. */
+  spotBlend: number;
+  shadow: boolean;
+  /** Shadow softness radius multiplier. */
+  shadowRadius: number;
+  useCustomDistance: boolean;
+  cutoffDistance: number;
+  specularFactor: number;
+  /** Node shading (slice 26, §8): Emission/Light Falloff/IES graph
+   * into Light Output; absent/false = colour + energy. */
+  useNodes?: boolean | undefined;
+  nodeTree?: BlenderShaderNodeTree | undefined;
+}
+
+/** World mist pass settings (slice 26, §8). */
+export type BlenderMistFalloff = 'quadratic' | 'linear' | 'inverseQuadratic';
+export interface BlenderWorldMist {
+  use: boolean;
+  start: number;
+  depth: number;
+  height: number;
+  falloff: BlenderMistFalloff;
+}
+
+/** World data-block (slice 26, §8): background colour/strength or a
+ * shader graph (Background/Sky/Environment/volume into World
+ * Output), mist settings, fake user. Multiple worlds per scene;
+ * the document's activeWorldId picks the live one. Engine:
+ * worlds.ts. */
+export interface BlenderWorld {
+  id: string;
+  name: string;
+  fakeUser: boolean;
+  useNodes: boolean;
+  /** Background colour, linear RGB. */
+  color: Vec3;
+  strength: number;
+  nodeTree?: BlenderShaderNodeTree | undefined;
+  mist: BlenderWorldMist;
+}
+
+export interface CameraBackgroundImage {
+  assetId: string;
+  opacity: number;
+  depth: 'back' | 'front';
+}
+
+/** Camera data (slice 12): lens/sensor/clip/shift, depth of field and
+ * passepartout, background reference images. FOV derives from focal
+ * length + sensor (scene-objects.ts cameraFieldOfView). */
+export interface BlenderCamera {
+  type: 'perspective' | 'orthographic';
+  focalLength: number;
+  sensorWidth: number;
+  sensorHeight: number;
+  sensorFit: 'horizontal' | 'vertical' | 'auto';
+  shiftX: number;
+  shiftY: number;
+  clipStart: number;
+  clipEnd: number;
+  orthoScale: number;
+  useDepthOfField: boolean;
+  focusDistance: number;
+  fStop: number;
+  apertureBlades: number;
+  apertureRotation: number;
+  apertureRatio: number;
+  /** Passepartout darkness outside the frame, 0..1. */
+  passepartoutAlpha: number;
+  showSafeAreas: boolean;
+  backgroundImages: CameraBackgroundImage[];
+}
+
+export type SpeakerDistanceModel = 'inverse' | 'linear' | 'exponential';
+
+/** Speaker data (slice 12): positional-audio source settings. Gain at
+ * a listener position derives from volume, the distance attenuation
+ * model and the cone (scene-objects.ts speakerGainAt). */
+export interface BlenderSpeaker {
+  soundAssetId: string | null;
+  volume: number;
+  pitch: number;
+  muted: boolean;
+  distanceModel: SpeakerDistanceModel;
+  /** Attenuation exponent/factor for the distance model. */
+  attenuation: number;
+  distanceReference: number;
+  distanceMaximum: number;
+  /** Cone inner/outer full angles, radians. */
+  coneInnerAngle: number;
+  coneOuterAngle: number;
+  coneOuterVolume: number;
+}
+
+export type VolumeGridType = 'float' | 'vector' | 'color';
+export type VolumeDisplay = 'mesh' | 'wire' | 'bounds' | 'slice';
+
+/** One named scalar/vector/colour grid of a volume (slice 13), the
+ * OpenVDB grid equivalent: values are row-major over the volume
+ * resolution (index = (z * resY + y) * resX + x), interleaved by
+ * component for vector (3) and colour (3) grids. `background` is the
+ * value outside the stored domain (OpenVDB background value). */
+export interface BlenderVolumeGrid {
+  id?: string | undefined;
+  name: string;
+  type: VolumeGridType;
+  background: number;
+  values: number[];
+}
