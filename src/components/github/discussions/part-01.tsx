@@ -4,6 +4,7 @@ import { cn } from 'cn';
 import { ArrowUp, CheckCircle2, MessageSquare, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -19,6 +20,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import type { GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
 import {
@@ -57,6 +59,7 @@ export function DiscussionsTab({
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [createCategoryId, setCreateCategoryId] = useState('');
+  const [createSubmitted, setCreateSubmitted] = useState(false);
   const discussions = useQuery(
     trpc.integrations.githubDiscussions.queryOptions({ owner, repo, categoryId }),
   );
@@ -85,6 +88,42 @@ export function DiscussionsTab({
     );
   const data = discussions.data;
   const effectiveCreateCategory = createCategoryId || data.categories[0]?.id || '';
+  const validateCreate = () =>
+    collectFormErrors([
+      {
+        fieldId: 'github-discussion-category',
+        label: t('repository.discussion.category'),
+        message: effectiveCreateCategory ? null : t('formFieldRequired'),
+      },
+      {
+        fieldId: 'github-discussion-title',
+        label: t('repository.discussion.discussionTitle'),
+        message: title.trim() ? null : t('formFieldRequired'),
+      },
+      {
+        fieldId: 'github-discussion-body',
+        label: t('repository.discussion.body'),
+        message: body.trim() ? null : t('formFieldRequired'),
+      },
+    ]);
+  const createErrors = createSubmitted ? validateCreate() : [];
+  const categoryError = createErrors.find((e) => e.fieldId === 'github-discussion-category');
+  const titleError = createErrors.find((e) => e.fieldId === 'github-discussion-title');
+  const bodyError = createErrors.find((e) => e.fieldId === 'github-discussion-body');
+  const submitCreate = () => {
+    setCreateSubmitted(true);
+    const first = validateCreate()[0];
+    if (first) {
+      focusFormField(first.fieldId);
+      return;
+    }
+    create.mutate({
+      repositoryId: data.repositoryId,
+      categoryId: effectiveCreateCategory,
+      title: title.trim(),
+      body: body.trim(),
+    });
+  };
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -123,7 +162,10 @@ export function DiscussionsTab({
           size="sm"
           className="ml-auto h-7"
           disabled={data.categories.length === 0}
-          onClick={() => setCreateOpen(true)}
+          onClick={() => {
+            setCreateSubmitted(false);
+            setCreateOpen(true);
+          }}
         >
           <Plus className="size-3.5" /> {t('repository.discussion.newDiscussion')}
         </Button>
@@ -190,51 +232,94 @@ export function DiscussionsTab({
             <DialogTitle>{t('repository.discussion.newDiscussion')}</DialogTitle>
           </DialogHeader>
           <div className="grid gap-2">
-            <select
-              aria-label={t('repository.discussion.category')}
-              className={cn(selectClassName, 'h-8 w-fit')}
-              value={effectiveCreateCategory}
-              onChange={(event) => setCreateCategoryId(event.target.value)}
-            >
-              {data.categories.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.emoji ? `${category.emoji} ` : ''}
-                  {category.name}
-                  {category.isAnswerable ? ' (Q&A)' : ''}
-                </option>
-              ))}
-            </select>
-            <Input
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-              placeholder={t('repository.discussion.title')}
-              aria-label={t('repository.discussion.discussionTitle')}
-            />
-            <Textarea
-              value={body}
-              onChange={(event) => setBody(event.target.value)}
-              placeholder={t('repository.discussion.startPlaceholder')}
-              aria-label={t('repository.discussion.body')}
-              rows={6}
-            />
+            <FormErrorSummary errors={createErrors} />
+            <span className="grid gap-1">
+              <label htmlFor="github-discussion-category" className="text-xs text-muted-foreground">
+                {t('repository.discussion.category')}
+                <RequiredMark />
+              </label>
+              <select
+                id="github-discussion-category"
+                className={cn(selectClassName, 'h-8 w-fit')}
+                value={effectiveCreateCategory}
+                onChange={(event) => setCreateCategoryId(event.target.value)}
+                aria-required="true"
+                aria-invalid={!!categoryError}
+                aria-describedby={categoryError ? 'github-discussion-category-error' : undefined}
+              >
+                {data.categories.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.emoji ? `${category.emoji} ` : ''}
+                    {category.name}
+                    {category.isAnswerable ? ' (Q&A)' : ''}
+                  </option>
+                ))}
+              </select>
+              {categoryError ? (
+                <span id="github-discussion-category-error" className="text-xs text-destructive">
+                  {categoryError.message}
+                </span>
+              ) : null}
+            </span>
+            <span className="grid gap-1">
+              <label htmlFor="github-discussion-title" className="text-xs text-muted-foreground">
+                {t('repository.discussion.discussionTitle')}
+                <RequiredMark />
+              </label>
+              <Input
+                id="github-discussion-title"
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') {
+                    event.preventDefault();
+                    submitCreate();
+                  }
+                }}
+                placeholder={t('repository.discussion.title')}
+                aria-required="true"
+                aria-invalid={!!titleError}
+                aria-describedby={titleError ? 'github-discussion-title-error' : undefined}
+              />
+              {titleError ? (
+                <span id="github-discussion-title-error" className="text-xs text-destructive">
+                  {titleError.message}
+                </span>
+              ) : null}
+            </span>
+            <span className="grid gap-1">
+              <label htmlFor="github-discussion-body" className="text-xs text-muted-foreground">
+                {t('repository.discussion.body')}
+                <RequiredMark />
+              </label>
+              <Textarea
+                id="github-discussion-body"
+                value={body}
+                onChange={(event) => setBody(event.target.value)}
+                onKeyDown={(event) => {
+                  if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+                    event.preventDefault();
+                    submitCreate();
+                  }
+                }}
+                placeholder={t('repository.discussion.startPlaceholder')}
+                rows={6}
+                aria-required="true"
+                aria-invalid={!!bodyError}
+                aria-describedby={bodyError ? 'github-discussion-body-error' : undefined}
+              />
+              {bodyError ? (
+                <span id="github-discussion-body-error" className="text-xs text-destructive">
+                  {bodyError.message}
+                </span>
+              ) : null}
+            </span>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setCreateOpen(false)}>
               {t('repository.cancel')}
             </Button>
-            <Button
-              disabled={
-                !title.trim() || !body.trim() || !effectiveCreateCategory || create.isPending
-              }
-              onClick={() =>
-                create.mutate({
-                  repositoryId: data.repositoryId,
-                  categoryId: effectiveCreateCategory,
-                  title: title.trim(),
-                  body: body.trim(),
-                })
-              }
-            >
+            <Button disabled={create.isPending} onClick={submitCreate}>
               {create.isPending
                 ? t('repository.creating')
                 : t('repository.discussion.startDiscussion')}

@@ -3,6 +3,7 @@ import { cn } from 'cn';
 import { BookOpen, History, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -18,6 +19,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { rewriteWikiLinks } from '@/lib/github-wiki';
 import { useTRPC } from '@/lib/trpc';
 import { githubErrorToast, MarkdownBody, relativeTime, splitRepo } from './shared';
@@ -44,6 +46,7 @@ export function WikiTab({ fullName }: { fullName: string }) {
     content: string;
   } | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [editorSubmitted, setEditorSubmitted] = useState(false);
 
   const wiki = useQuery(trpc.integrations.githubWiki.queryOptions({ owner, repo }));
   const pages = wiki.data?.pages ?? [];
@@ -146,10 +149,56 @@ export function WikiTab({ fullName }: { fullName: string }) {
   };
 
   const newPageButton = data.canPush ? (
-    <Button size="sm" onClick={() => setEditor({ path: null, title: '', content: '' })}>
+    <Button
+      size="sm"
+      onClick={() => {
+        setEditorSubmitted(false);
+        setEditor({ path: null, title: '', content: '' });
+      }}
+    >
       <Plus className="size-4" /> {t('repository.wiki.newPage')}
     </Button>
   ) : null;
+
+  const editorErrors = editorSubmitted
+    ? validateRequiredText(
+        [
+          {
+            fieldId: 'github-wiki-title',
+            label: t('repository.wiki.pageTitle'),
+            value: editor?.title ?? '',
+          },
+        ],
+        t('formFieldRequired'),
+      )
+    : [];
+  const editorTitleError = editorErrors[0];
+  const submitEditor = () => {
+    setEditorSubmitted(true);
+    const errors = validateRequiredText(
+      [
+        {
+          fieldId: 'github-wiki-title',
+          label: t('repository.wiki.pageTitle'),
+          value: editor?.title ?? '',
+        },
+      ],
+      t('formFieldRequired'),
+    );
+    const first = errors[0];
+    if (first) {
+      focusFormField(first.fieldId);
+      return;
+    }
+    if (editor)
+      save.mutate({
+        owner,
+        repo,
+        ...(editor.path ? { path: editor.path } : {}),
+        title: editor.title.trim(),
+        content: editor.content,
+      });
+  };
 
   const editorDialog = (
     <Dialog open={editor !== null} onOpenChange={(open) => !open && setEditor(null)}>
@@ -161,12 +210,33 @@ export function WikiTab({ fullName }: { fullName: string }) {
         </DialogHeader>
         {editor ? (
           <div className="grid gap-2">
-            <Input
-              aria-label={t('repository.wiki.pageTitle')}
-              placeholder={t('repository.wiki.pageTitle')}
-              value={editor.title}
-              onChange={(event) => setEditor({ ...editor, title: event.target.value })}
-            />
+            <FormErrorSummary errors={editorErrors} />
+            <span className="grid gap-1">
+              <label htmlFor="github-wiki-title" className="text-xs text-muted-foreground">
+                {t('repository.wiki.pageTitle')}
+                <RequiredMark />
+              </label>
+              <Input
+                id="github-wiki-title"
+                placeholder={t('repository.wiki.pageTitle')}
+                value={editor.title}
+                onChange={(event) => setEditor({ ...editor, title: event.target.value })}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') {
+                    event.preventDefault();
+                    submitEditor();
+                  }
+                }}
+                aria-required="true"
+                aria-invalid={!!editorTitleError}
+                aria-describedby={editorTitleError ? 'github-wiki-title-error' : undefined}
+              />
+              {editorTitleError ? (
+                <span id="github-wiki-title-error" className="text-xs text-destructive">
+                  {editorTitleError.message}
+                </span>
+              ) : null}
+            </span>
             <Textarea
               aria-label={t('repository.wiki.pageContent')}
               placeholder={t('repository.wiki.markdownContent')}
@@ -174,6 +244,12 @@ export function WikiTab({ fullName }: { fullName: string }) {
               className="font-mono text-sm"
               value={editor.content}
               onChange={(event) => setEditor({ ...editor, content: event.target.value })}
+              onKeyDown={(event) => {
+                if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+                  event.preventDefault();
+                  submitEditor();
+                }
+              }}
             />
             <p className="text-xs text-muted-foreground">
               {t('repository.wiki.savedAsCommit', { repo: fullName })}
@@ -185,19 +261,7 @@ export function WikiTab({ fullName }: { fullName: string }) {
           <Button variant="ghost" onClick={() => setEditor(null)}>
             Cancel
           </Button>
-          <Button
-            disabled={!editor?.title.trim() || save.isPending}
-            onClick={() =>
-              editor &&
-              save.mutate({
-                owner,
-                repo,
-                ...(editor.path ? { path: editor.path } : {}),
-                title: editor.title.trim(),
-                content: editor.content,
-              })
-            }
-          >
+          <Button disabled={save.isPending} onClick={submitEditor}>
             {save.isPending ? t('repository.saving') : t('repository.wiki.savePage')}
           </Button>
         </DialogFooter>
@@ -330,13 +394,14 @@ export function WikiTab({ fullName }: { fullName: string }) {
               <Button
                 size="sm"
                 variant="ghost"
-                onClick={() =>
+                onClick={() => {
+                  setEditorSubmitted(false);
                   setEditor({
                     path: page.data.path,
                     title: page.data.title,
                     content: page.data.content,
-                  })
-                }
+                  });
+                }}
               >
                 <Pencil className="size-4" /> {t('repository.edit')}
               </Button>
