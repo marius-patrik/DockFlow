@@ -5618,6 +5618,77 @@ Older entries: `docs/maintenance-log-archive.md`.
   captions node, save/export gate wiring).
 
 - 2026-12-27: Icon sizes consolidated to exactly three shared tokens (`--icon-size-sm`/`--icon-size`/`--icon-size-lg`, small/large derive from base unless pinned); surface-specific icon-size vars removed, numeric/class sizes bucket, gate `tests/unit/icon-size-tokens.test.ts`, contract `docs/plans/icon-size-tokens.md`.
+- 2026-12-27: App version display (Patrik 22:47,
+  `docs/plans/app-version-display.md`): version single-sourced from
+  package.json via `APP_VERSION` (About/diagnostics/Settings/shell
+  element/ACP/LSP/MCP identities; Tauri config sync unit-tested);
+  `app-version` shell element (placeable anywhere, click opens
+  Settings, `general.appVersionFormat` name-version|version|plain|
+  hidden, theme-managed) placed by default in the Dockflow title bar
+  (profile layout now explicit, title bar visible) and VS Code status
+  bar, other profiles skip; Settings header shows the version
+  EN/CS/SK. Unit tests `tests/unit/app-version.test.ts`.
+- 2026-12-27: Commit-count versioning (Patrik 23:24,
+  `docs/plans/commit-count-versioning.md`): version is
+  `MAJOR.MINOR.<total git commit count>` and never resets on
+  major/minor bump. Client count injected by rsbuild at dev/build
+  start, server derives live for ACP/LSP/MCP identities, stamped
+  package.json/Tauri version is the no-.git fallback;
+  `bun run version:print|version:stamp` (stamp on dev->main
+  promotion). Stacked on `agent/app-version-display`.
+- 2026-12-27: Styling §N rail overflow menu
+  (`docs/plans/styling-rail-overflow-menu.md`): `general.railOverflow`
+  gains `menu`; pure partition engine
+  (`src/lib/dock-rail/partition-rail-overflow.ts`, active panel swaps
+  into the visible set, menu slot reserved only on overflow) wired
+  into vertical activity bar, horizontal bar/taskbar and floating
+  dock with a count-badged more button + dropdown (icon/title/badge/
+  open dot), EN/CS/SK label. Also unfused a duplicated
+  PinnedAppButton merge artefact (file did not parse), a fused
+  `chat.sendKey`/`chat.messageAlignment` settings.json entry, and
+  regenerated settings-defaults (9 missing keys). Unit tests 11/11
+  (dock-rail + i18n-parity + settings-defaults); Biome error-level
+  clean on touched code. STYLING-ENGINE §N box flipped (stale
+  duplicate block flipped with it).
+- 2026-12-27 22:55 Patrik: every commit goes straight to GitHub.
+  `scripts/github-push.ts` pushes branches (direct, else via Mac
+  bare mirror + gh credentials); merge-queue pushes main + merged
+  branch after gates. AGENTS rule updated.
+- 2026-12-27 autonomy item 17: merge-artefact gate
+  (`scripts/merge-artefacts.ts`, in verify, no baseline) — conflict
+  markers, fused whats-new entries (duplicate/missing
+  date/title/surface), duplicate JSON keys + invalid JSON in tracked
+  files; `--staged`/paths/`--json`. First run caught
+  `profiles/macos/color.json` invalid on main (fused merge, missing
+  comma), repaired same-change. Unit tests
+  `tests/unit/merge-artefacts.test.ts` + autonomy-smoke checks.
+  Tier 3 (verify gate) — flag for Patrik review at merge.
+- 2026-12-27: Code quality: `src/server/sheet.ts` (298 → 11) split
+  one function per file into `src/server/sheet/` (inputs, workbook
+  serialiser renamed `workbookToClient`, owned-workbook lookup, xlsx
+  path assertion, workbook-or-id resolution deduplicated from three
+  copies into `resolveWorkbookInput`, workbook/conversion/template/
+  file procedure groups composed in original order by
+  `sheet-router.ts`); migration barrel keeps the public API and MCP
+  projection (17 procedures, same names/order). Behaviour identical;
+  new helper unit tests 5/5, sheet smoke all ok, Biome clean.
+- 2026-12-27: Setup modal + panel menu redesign
+  (`docs/plans/setup-panel-redesign.md`, Patrik verdict via Annie):
+  SetupChecklist card with per-step icon chips, next-step emphasis,
+  progress header; pinned-list sidebar rows compact with active
+  indicator, badge pill, open dot (icon stays first child for the
+  collapsed-rail contract). All paint is --setup-* / --panel-menu-*
+  theme vars registered in theme-registry (Setup / Panel menu
+  groups), defaults chaining into the palette.
+- 2026-12-27: Setup readability fix (Patrik: unreadable): wider
+  (36rem), measured 19px title / 16px labels / 14px hint in new
+  --setup-hint-foreground (80% foreground) instead of 12px muted,
+  short hints (next step only), no card-in-dialog, bigger padding.
+
+- 2026-12-27 assistant generalisation: Percy special case removed — kind/router/files renamed to assistant, display name via DOCKFLOW_ASSISTANT_NAME, owner rule DOCKFLOW_OWNER_EMAIL/isMachineOwner, legacy kind/env fallbacks kept.
+- 2026-12-27: Canonical todo list moved from repo-root `TODO.md` to
+  `.agents/TODO.md`, symlinked at the root as `PLAN.md` (exact case,
+  Patrik 22:54). AGENTS rule and todo header updated same-change.
 - 2026-12-27: Music parity slice 31 queue context & timing
   (docs/plans/music-queue-context.md): queue item origins
   (context/queued/autoplay, persisted via setQueue zod, legacy =

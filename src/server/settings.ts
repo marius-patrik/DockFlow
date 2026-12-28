@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { userSettings } from '../db/schema';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { jsonObjectWithinBytes } from './bounded-json';
-import { isPercyOwner } from './percy';
+import { isMachineOwner } from './assistant';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 const MAX_SETTINGS_BYTES = 256 * 1024;
@@ -52,7 +52,7 @@ export const settingsRouter = t.router({
       // owner-only capability (see database.ts). Non-owner saves have
       // the key stripped so the stored value can never claim otherwise.
       const data = Object.fromEntries(Object.entries(input.data));
-      if (data['database.showInternalTables'] === true && !(await isPercyOwner(ctx.session.user))) {
+      if (data['database.showInternalTables'] === true && !(await isMachineOwner(ctx.session.user))) {
         delete data['database.showInternalTables'];
       }
       const updatedAt = new Date();

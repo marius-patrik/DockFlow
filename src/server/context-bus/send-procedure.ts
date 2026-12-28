@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { conversations } from '../../db/schema';
 import type { ContextItem } from '../../lib/context-bus-core';
 import { promptAcpSession, startAcpSession } from '../acp';
-import { isPercyOwner, sendPercyMessage } from '../percy';
+import { isAssistantOwner, sendAssistantMessage } from '../assistant';
 import { protectedProcedure, requireDb } from '../procedure';
 import { appendContextUserMessage } from './append-context-user-message';
 import { contextItemsInput } from './context-item-input';
@@ -14,7 +14,7 @@ export const sendContextProcedure = protectedProcedure
   .input(
     z.object({
       destination: z.discriminatedUnion('kind', [
-        z.object({ kind: z.literal('percy'), conversationId: z.number().int().optional() }),
+        z.object({ kind: z.literal('assistant'), conversationId: z.number().int().optional() }),
         z.object({
           kind: z.literal('acp'),
           conversationId: z.number().int().optional(),
@@ -46,7 +46,7 @@ export const sendContextProcedure = protectedProcedure
         .insert(conversations)
         .values({
           userId: user.id,
-          title: kind === 'percy' ? 'Percy' : '',
+          title: kind === 'assistant' ? 'Assistant' : '',
           kind,
           agentId: kind === 'acp' ? (input.destination.agentId ?? null) : null,
           model: kind === 'chat' ? (input.destination.model ?? null) : null,
@@ -56,11 +56,11 @@ export const sendContextProcedure = protectedProcedure
       conversationId = row.id;
     }
 
-    if (input.destination.kind === 'percy') {
-      if (!(await isPercyOwner(user))) {
+    if (input.destination.kind === 'assistant') {
+      if (!(await isAssistantOwner(user))) {
         throw new TRPCError({
           code: 'FORBIDDEN',
-          message: 'destination-unavailable: Percy bridge is owner-only',
+          message: 'destination-unavailable: Assistant bridge is owner-only',
         });
       }
       const messageId = await appendContextUserMessage(
@@ -69,7 +69,7 @@ export const sendContextProcedure = protectedProcedure
         rendered,
         items,
       );
-      const bridge = await sendPercyMessage(user, text, items);
+      const bridge = await sendAssistantMessage(user, text, items);
       return { conversationId, messageId, bridgeId: bridge.id, rendered };
     }
 

@@ -8,13 +8,7 @@ import { SetupChecklist, useSetupStatus } from '@/components/SetupChecklist';
 import { Tip } from '@/components/Tip';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 export function SetupStatusElement() {
   const [open, setOpen] = useState(false);
@@ -47,16 +41,19 @@ export function SetupStatusElement() {
         </Button>
       </Tip>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
+        <DialogContent
+          className="w-[calc(100vw-2rem)] gap-4 p-5 sm:max-w-(--setup-width)"
+          style={{ borderRadius: 'var(--setup-radius)' }}
+        >
+          <DialogHeader className="sr-only">
             <DialogTitle>Setup</DialogTitle>
-            <DialogDescription>
-              Everything Dockflow needs, checked live. Each step opens its surface.
-            </DialogDescription>
           </DialogHeader>
           <SetupChecklist />
           {status.data ? (
-            <ul className="flex flex-col gap-1 text-xs text-muted-foreground">
+            <ul
+              className="flex flex-col gap-2 text-base leading-relaxed"
+              style={{ color: 'var(--setup-hint-foreground)' }}
+            >
               {status.data.items
                 .filter((item) => item.state === 'attention')
                 .map((item) => (

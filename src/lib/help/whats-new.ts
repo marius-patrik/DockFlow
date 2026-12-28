@@ -121,6 +121,18 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Setup and the panel menu redesigned: the setup card gets step icon chips, a highlighted next step and a proper progress header, and the Explorer / Source Control list gets compact rows with an active indicator and count pills — every dimension and colour is a theme variable (Setup and Panel menu groups in the theme editor)',
+    surface: 'Setup / Sidebar',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Chat assistant is now for anyone: the pinned conversation bridges to your own assistant agent, with a per-install display name (DOCKFLOW_ASSISTANT_NAME) instead of a hardcoded one',
+    surface: 'Chat',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Welcome "Pick a look" cards now apply the profile look instantly — the picker preloads the profile layers before activating, and the macOS colour layer loads again',
     surface: 'Welcome',
   },
@@ -187,6 +199,22 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Versioning is now commit-count based and never resets: Dockflow 0.1.<total commits>, incrementing by one per commit, shown in Settings and the title/status bar (Commit-count versioning)',
+    surface: 'Settings',
+    target: { kind: 'settings', sectionId: 'layout', fieldKey: 'general.appVersionFormat' },
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'The app version now shows in Settings and as a shell element — Dockflow title bar and VS Code status bar by default, movable/removable in shell layout edit mode, format in Settings (App version display)',
+    surface: 'Settings',
+    target: { kind: 'settings', sectionId: 'layout', fieldKey: 'general.appVersionFormat' },
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Merge-artefact gate: verification now catches unresolved conflict markers, fused whats-new entries and duplicate or invalid JSON left behind by parallel merges — and repaired the macOS profile colour file it caught',
+    surface: 'Verification',
       'Compact shell scale: sidebar and account rows are tighter with matched 16px icons, the sidebar collapses to its icon rail earlier on narrow windows instead of clipping labels, the welcome surface is denser, and the status bar sheds informational items before crowding',
     surface: 'Shell',
   },
@@ -668,6 +696,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Rail overflow menu: set Rail overflow to Overflow menu and pinned apps that no longer fit the activity bar, taskbar or dock move behind a more button with a count badge — the active app always stays visible',
+    surface: 'Settings → Layout',
       'More small forms explain themselves: splitting a PDF with no page range, publishing a release with no tag, and creating a CAD branch with no name now show a named error and focus the field instead of a silently disabled button',
     surface: 'Document / Repository / CAD',
   },

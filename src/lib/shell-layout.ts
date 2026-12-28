@@ -378,6 +378,14 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     allowedRegions: ALL,
   },
   {
+    id: 'app-version',
+    label: 'App version',
+    description:
+      'Dockflow version (from package.json). In the Dockflow title bar and VS Code status bar by default; click opens Settings.',
+    allowedRegions: ALL,
+    settingsKeys: ['general.appVersionFormat'],
+  },
+  {
     id: 'clock',
     label: 'Clock',
     description: 'Current time.',
@@ -443,7 +451,8 @@ export interface ShellLayoutSeed {
 
 /**
  * Default shell (fresh users + layout reset, the Dockflow layout): the
- * titlebar region is hidden (menubar + global toolbar stay placed there,
+ * titlebar region is hidden (menubar, app version + global toolbar stay
+ * placed there; the Dockflow profile layout shows the title bar),
  * unhiding restores them; panels render their own toolbars meanwhile —
  * general.panelToolbar), the sidebar toggle sits at the right edge of
  * the status bar, location switcher, flex-growing omnibar and git status
@@ -490,6 +499,7 @@ export function defaultShellLayout(seed: ShellLayoutSeed = {}): ShellLayoutConfi
     regions: {
       titlebar: [
         inst('menubar', 'titlebar'),
+        inst('app-version', 'titlebar'),
         // Global toolbar sits at the right of the titlebar by default;
         // the header omnibar (when seeded there) takes the flex space,
         // otherwise a spacer pushes the toolbar right.

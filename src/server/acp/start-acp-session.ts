@@ -7,6 +7,7 @@ import {
   ndJsonStream,
   PROTOCOL_VERSION,
 } from '@agentclientprotocol/sdk';
+import { serverAppVersion } from '../app-version';
 import { effectiveHost } from '../hosts/effective-host';
 import { remotePathExpr } from '../hosts/remote-workspace';
 import { runOnHost } from '../hosts/run-on-host';
@@ -184,7 +185,7 @@ export async function startAcpSession(options: {
           fs: { readTextFile: true, writeTextFile: true },
           terminal: true,
         },
-        clientInfo: { name: 'dockflow', version: '0.1.0' },
+        clientInfo: { name: 'dockflow', version: serverAppVersion() },
       }),
       'initialize',
     );
