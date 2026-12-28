@@ -22,6 +22,9 @@ DOCKFLOW_SYSTEMCTL_BIN=${DOCKFLOW_SYSTEMCTL_BIN:-systemctl}
 # Dedicated worktree (pinned to origin/dev) the branch-hygiene timer
 # runs from; ensure-stack.sh bootstraps it if missing.
 DOCKFLOW_BRANCH_HYGIENE_RUNNER=${DOCKFLOW_BRANCH_HYGIENE_RUNNER:-$DOCKFLOW_HOME/workspace/projects/dockflow-wt/branch-hygiene-runner}
+# Daily PostgreSQL backup destination (dockflow-backup.timer, #341).
+# Rendered into the backup unit; ensure-stack creates the directory.
+DOCKFLOW_BACKUP_DIR=${DOCKFLOW_BACKUP_DIR:-$DOCKFLOW_HOME/workspace/backups/dockflow}
 # Env file the LiteLLM unit loads (default: $DOCKFLOW_PROJECT_DIR/.env,
 # filled in by ensure-stack.sh once the project dir is known).
 # DOCKFLOW_ENV_FILE=
