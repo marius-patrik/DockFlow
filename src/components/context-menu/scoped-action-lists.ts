@@ -91,7 +91,7 @@ export function buildAppActions(onOpenPalette: () => void): ToolbarAction[] {
     },
     {
       id: 'app.settings',
-      label: 'Settings',
+      label: 'Preferences',
       icon: Settings,
       onSelect: () => openPanel('settings'),
     },

@@ -200,9 +200,8 @@ export function VideoPanelView({ ctx }: { ctx: VideoPanelContext }) {
         const text = event.clipboardData.getData('text/plain');
         if (text) handlePastedText(text);
       }}
-      className={`flex h-full bg-black ${resolveAccessibility({ reducedMotion: reducedMotionSetting, highContrast: highContrastSetting, colourBlindSafe: colourBlindSafeSetting }, typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches).classes.join(' ')} ${highContrastSetting ? 'contrast-more' : ''} ${reducedMotionSetting === 'on' ? '' : 'transition-colors duration-700'}`}
+      className={`flex h-full min-w-0 overflow-hidden bg-background text-foreground ${resolveAccessibility({ reducedMotion: reducedMotionSetting, highContrast: highContrastSetting, colourBlindSafe: colourBlindSafeSetting }, typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches).classes.join(' ')} ${highContrastSetting ? 'contrast-more' : ''} ${reducedMotionSetting === 'on' ? '' : 'transition-colors duration-700'}`}
       style={{
-        ...(ambient && ambientColour ? { backgroundColor: ambientColour } : {}),
         cursor: isFullscreen && windowPrefs.cursorAutoHide && !controlsVisible ? 'none' : undefined,
       }}
       onMouseMove={onMouseMoveControls}
@@ -365,7 +364,10 @@ export function VideoPanelView({ ctx }: { ctx: VideoPanelContext }) {
         />
       )}
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="relative min-h-0 flex-1">
+        <div
+          className="relative min-h-0 min-w-0 flex-1 bg-black"
+          style={ambient && ambientColour ? { backgroundColor: ambientColour } : undefined}
+        >
           <video
             ref={videoRef}
             data-dockflow-video="true"

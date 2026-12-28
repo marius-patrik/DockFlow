@@ -70,7 +70,7 @@ Binaries in `~/workspace/tools/`.
   context targets, omnibar contributions); polish is a requirement, not a
   phase; unify duplicated implementations; prefer the powerful general
   mechanism over one-off features.
-- **Design principle** (Patrik 2026-12-28): Form follows function.
+- **Design principle** (Patrik 2026-12-28): Form follows function. **Appearance vs Preferences** (15:31): Appearance tab owns all appearance settings (Layout+Appearance, Profiles & themes, Theme, Pinned, Window rules, shell-layout editing); Settings is **Preferences** (everything else); partition `src/lib/settings-surface.ts` total + disjoint, gate-tested, never duplicated across both. Shared dialogs: in-app prompt/confirm + DatePicker, never native prompt/confirm/date/title.
 - **Dependency choices: discuss first.** Before adding features, propose dependencies with trade-offs and ask. Never pick libraries unilaterally. Inherent deps of an explicit "add all" install are OK; flag them.
 - Panels/apps are content-focused: **no secondary headers/toolbars inside
   panels**. Tools live in the titlebar via hook/contribution systems:
@@ -123,7 +123,7 @@ Binaries in `~/workspace/tools/`.
   inside that panel's content (`data-panel-id` ancestry, stamped by
   panel-registry) or its tab, never the active panel.
 - Apps may have their own sidebars, consistent with the main sidebar.
-- Everything persists localStorage + Postgres per account ("data everywhere"); DB contract `.agents/notes/plans/database-design.md` (owner-scoped + FK-indexed tables enforced by `scripts/db-audit.ts`, UUIDv7 for new user-visible tables via `uuidv7PrimaryKey()` (`src/db/uuidv7.ts`; 33 legacy serial PKs are a db-audit allowlist ratchet that only shrinks, issue #305), jsonb payloads + promoted columns).
+- Everything persists localStorage + Postgres per account ("data everywhere"); DB contract `.agents/notes/plans/database-design.md` (owner-scoped + FK-indexed tables enforced by `scripts/db-audit.ts`, UUIDv7 for new user-visible tables via `uuidv7PrimaryKey()` (`src/db/uuidv7.ts`; 33 legacy serial PKs are a db-audit allowlist ratchet that only shrinks, issue #305), jsonb payloads + promoted columns). App tables live one-per-file in `src/db/tables/` (re-exported by `src/db/schema.ts`); db-audit, db-migrations and db-uuidv7 scanners all include `src/db/tables/*.ts` — a scanner that only reads `*-schema.ts` silently drops tables. Workspace invites (`workspace_invites`, migration `drizzle/0003_workspace_invites.sql`): hashed single-use expiring tokens, owner/admin issue, admin invites member-only, never grants owner.
 - Save via File menu / Cmd+S. One account control only (sidebar footer).
 - No pop-out windows (removed; saved popouts restore as floating).
 - Unified chrome: sidebar/titlebar/statusbar one shell surface, no borders
@@ -307,9 +307,9 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   clean worktrees, draft-PRs orphan tips, keeps auto-merge capped
   (batch PRs + oldest landable PR into `dev`, excess disarmed;
   `hold`/`no-auto-merge` opts out). Ready = ready-for-review;
-  draft = WIP, never lands, runs no CI; behind-base PRs skip all CI shards incl. docs (Up-to-date blocks merge; update = new head = full CI). Dev/main push CI cancels superseded runs. WIP limit 24 tips+dirty in `scripts/dispatch.ts` (integration exempt); one tip per stack — extending a stack deletes its ancestor branch/worktree, hygiene enforces within 30 min.
+  draft = WIP, never lands, runs no CI; behind-base PRs skip all CI shards incl. docs (Up-to-date blocks merge; update = new head = full CI). Dev/main push CI cancels superseded runs. WIP limit 24 tips+dirty in `scripts/dispatch.ts` (integration exempt). **PR stacks are the default for dependent work** (Patrik 2026-12-28, native GitHub feature): a task needing unlanded work stacks on it — `bun scripts/dispatch.ts <task> --stack-on <parent-branch>` branches off the parent tip and the PR bases on the parent, not dev; stacks on stacks and branches off stack branches are normal, several independent streams run at once. Landing is bottom-up (`scripts/pr-stack.ts` graph is the one mechanism dispatch/land-all/hygiene read): only roots (base dev) land or arm auto-merge, children wait behind their open parent and are retargeted to dev when it merges (land-all + hygiene do this; `bun scripts/pr-stack.ts` prints the graph, `--retarget <branch> --apply` by hand). Never land a child straight into dev over its open parent, never arm a child (auto-merge would merge it into the parent branch). Independent work still bases on dev.
 - Worktree-by-default (enforced): dispatch via
-  `bun scripts/dispatch.ts <task>` (slot + worktree/branch off `dev` +
+  `bun scripts/dispatch.ts <task>` (slot + worktree/branch off `dev`, or off the stack parent with `--stack-on <branch>`, +
   `.slot.env`; no shared checkout). One agent = one slot/worktree/
   branch/port/schema. Direct `dev`/`main` commits blocked by
   `scripts/worktree-guard.ts` + `.githooks/pre-commit` (escape

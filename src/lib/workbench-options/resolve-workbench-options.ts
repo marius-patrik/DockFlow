@@ -2,7 +2,7 @@
  * Workbench/window settings (settings.yaml `workbench.*` / `window.*`)
  * resolved to typed values with stock Dockflow fallbacks. Pure so the
  * settings contract is unit-testable; consumers are `applySettings`
- * (font aliasing, colour-scheme detection, window title), the file
+ * (font aliasing, window title), the file
  * tree (indent + guides) and Dockview tabs (label format).
  */
 export interface WorkbenchOptions {
@@ -11,7 +11,6 @@ export interface WorkbenchOptions {
   fontAliasing: 'default' | 'antialiased' | 'none';
   editorLabelFormat: 'short' | 'medium' | 'long';
   windowTitle: string;
-  autoDetectColorScheme: boolean;
 }
 
 function choice<T extends string>(
@@ -53,6 +52,5 @@ export function resolveWorkbenchOptions(values: Record<string, unknown>): Workbe
       'short',
     ),
     windowTitle: typeof title === 'string' ? title.trim() : '',
-    autoDetectColorScheme: values['window.autoDetectColorScheme'] === true,
   };
 }

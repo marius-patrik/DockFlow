@@ -477,7 +477,7 @@ export function CommandPalette({
           {settingsItems.length > 0 ? (
             <>
               <CommandSeparator />
-              <CommandGroup heading="Settings">
+              <CommandGroup heading="Preferences">
                 {settingsItems.map(({ section, field }) => (
                   <CommandItem
                     key={field.key}
