@@ -101,6 +101,38 @@ import {
   textToTableRows,
 } from '../lib/document/insert-tables';
 import {
+  autoFitColumnWidths,
+  deleteCells,
+  deleteColumns,
+  deleteRows,
+  distributeColumnWidths,
+  evaluateTableFormula,
+  insertCells,
+  insertColumns,
+  insertRows,
+  mergeCells,
+  normalizeGrid,
+  normalizeTableProperties,
+  resolveTableStyle,
+  sortTable,
+  splitCell,
+  splitTableAtRow,
+  TABLE_STYLES,
+} from '../lib/document/tables';
+import {
+  BUILTIN_LIST_STYLES,
+  MULTILEVEL_GALLERY,
+  abstractNumXml,
+  applyNumberingValue,
+  levelMarker,
+  normalizeMultilevel,
+  outlineNumber,
+  parseAbstractNumXml,
+  promoteDemote,
+  removeListStyle,
+  upsertListStyle,
+} from '../lib/document/lists';
+import {
   BUILDING_BLOCK_CATEGORIES,
   BUILDING_BLOCKS,
   DATE_TIME_FORMATS,
@@ -1604,6 +1636,190 @@ export const documentRouter = t.router({
           input.other,
         ),
       })),
+  }),
+  /** Tables full feature set (docs/plans/document-tables.md). */
+  tables: t.router({
+    styles: protectedProcedure.query(() => TABLE_STYLES),
+    properties: protectedProcedure
+      .input(
+        z.object({
+          properties: z.record(z.string(), z.unknown()).optional(),
+          rows: z.number().int().min(0).max(200).optional(),
+          cols: z.number().int().min(0).max(63).optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const properties = normalizeTableProperties(input.properties as never);
+        return {
+          properties,
+          resolved: resolveTableStyle(properties, input.rows ?? 0, input.cols ?? 0),
+        };
+      }),
+    operate: protectedProcedure
+      .input(
+        z.object({
+          grid: z.array(z.array(z.unknown()).max(63)).max(200),
+          op: z.enum([
+            'insertRows',
+            'insertColumns',
+            'deleteRows',
+            'deleteColumns',
+            'insertCellsRight',
+            'insertCellsDown',
+            'deleteCellsLeft',
+            'deleteCellsUp',
+            'mergeCells',
+            'splitCell',
+            'splitTable',
+            'sort',
+            'distributeWidths',
+            'autoFitWidths',
+          ]),
+          row: z.number().int().min(0).max(200).optional(),
+          col: z.number().int().min(0).max(63).optional(),
+          rowTo: z.number().int().min(0).max(200).optional(),
+          colTo: z.number().int().min(0).max(63).optional(),
+          count: z.number().int().min(1).max(100).optional(),
+          sortKeys: z
+            .array(
+              z.object({
+                column: z.number().int().min(0).max(62),
+                direction: z.enum(['ascending', 'descending']),
+                type: z.enum(['text', 'number', 'date']),
+              }),
+            )
+            .max(3)
+            .optional(),
+          hasHeader: z.boolean().optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const grid = normalizeGrid(input.grid);
+        const row = input.row ?? 0;
+        const col = input.col ?? 0;
+        switch (input.op) {
+          case 'insertRows':
+            return { grid: insertRows(grid, row, input.count) };
+          case 'insertColumns':
+            return { grid: insertColumns(grid, col, input.count) };
+          case 'deleteRows':
+            return { grid: deleteRows(grid, row, input.count) };
+          case 'deleteColumns':
+            return { grid: deleteColumns(grid, col, input.count) };
+          case 'insertCellsRight':
+            return { grid: insertCells(grid, row, col, 'right', input.count) };
+          case 'insertCellsDown':
+            return { grid: insertCells(grid, row, col, 'down', input.count) };
+          case 'deleteCellsLeft':
+            return { grid: deleteCells(grid, row, col, 'left') };
+          case 'deleteCellsUp':
+            return { grid: deleteCells(grid, row, col, 'up') };
+          case 'mergeCells':
+            return { grid: mergeCells(grid, row, col, input.rowTo ?? row, input.colTo ?? col) };
+          case 'splitCell':
+            return { grid: splitCell(grid, row, col) };
+          case 'splitTable': {
+            const [head, tail] = splitTableAtRow(grid, row);
+            return { grid: head, tail };
+          }
+          case 'sort':
+            return { grid: sortTable(grid, input.sortKeys ?? [], input.hasHeader !== false) };
+          case 'distributeWidths':
+            return { grid, widthsCm: distributeColumnWidths(grid[0]?.length ?? 1) };
+          case 'autoFitWidths':
+            return { grid, widthsCm: autoFitColumnWidths(grid) };
+        }
+      }),
+    formula: protectedProcedure
+      .input(
+        z.object({
+          formula: z.string().max(500),
+          grid: z.array(z.array(z.string().max(1000)).max(63)).max(200),
+          row: z.number().int().min(0).max(200).optional(),
+          col: z.number().int().min(0).max(63).optional(),
+          bookmarks: z.record(z.string().max(64), z.number().finite()).optional(),
+          format: z.string().max(64).optional(),
+        }),
+      )
+      .mutation(({ input }) =>
+        evaluateTableFormula(
+          input.formula,
+          input.grid,
+          { row: input.row ?? 0, col: input.col ?? 0 },
+          input.bookmarks ?? {},
+          input.format,
+        ),
+      ),
+  }),
+  /** Lists & multilevel (docs/plans/document-lists.md). */
+  lists: t.router({
+    catalogue: protectedProcedure.query(() => ({
+      gallery: MULTILEVEL_GALLERY,
+      styles: BUILTIN_LIST_STYLES,
+    })),
+    marker: protectedProcedure
+      .input(z.object({
+        def: z.record(z.string(), z.unknown()).optional(),
+        galleryId: z.string().max(64).optional(),
+        path: z.array(z.number().int().min(0).max(9999)).min(1).max(9),
+      }))
+      .mutation(({ input }) => {
+        const def = normalizeMultilevel(
+          input.def ?? MULTILEVEL_GALLERY.find((g) => g.id === input.galleryId) ?? MULTILEVEL_GALLERY[0],
+        );
+        return { def, marker: levelMarker(def, input.path) };
+      }),
+    numberingValue: protectedProcedure
+      .input(z.object({
+        previous: z.number().int().min(0).max(9999),
+        mode: z.enum(['new', 'continue', 'set']).optional(),
+        value: z.number().int().min(0).max(9999).optional(),
+      }))
+      .mutation(({ input }) => applyNumberingValue(input.previous, input)),
+    promoteDemote: protectedProcedure
+      .input(z.object({
+        items: z.array(z.object({ text: z.string().max(1000), level: z.number().int().min(0).max(8) })).max(500),
+        index: z.number().int().min(0).max(499),
+        direction: z.union([z.literal(1), z.literal(-1)]),
+      }))
+      .mutation(({ input }) => ({ items: promoteDemote(input.items, input.index, input.direction) })),
+    styleOp: protectedProcedure
+      .input(z.object({
+        op: z.enum(['upsert', 'remove']),
+        styles: z.array(z.record(z.string(), z.unknown())).max(50).optional(),
+        style: z.record(z.string(), z.unknown()).optional(),
+        id: z.string().max(64).optional(),
+      }))
+      .mutation(({ input }) => {
+        const styles = (input.styles as never[]) ?? BUILTIN_LIST_STYLES;
+        return {
+          styles: input.op === 'remove'
+            ? removeListStyle(styles as never, input.id ?? '')
+            : upsertListStyle(styles as never, input.style as never),
+        };
+      }),
+    outline: protectedProcedure
+      .input(z.object({
+        headings: z.array(z.object({ level: z.number().int().min(0).max(8) })).max(500),
+        legal: z.boolean().optional(),
+      }))
+      .mutation(({ input }) => ({ numbers: outlineNumber(input.headings, input.legal) })),
+    abstractNum: protectedProcedure
+      .input(z.object({
+        def: z.record(z.string(), z.unknown()).optional(),
+        galleryId: z.string().max(64).optional(),
+        overrides: z.record(z.string(), z.number().int().min(0).max(9999)).optional(),
+      }))
+      .mutation(({ input }) => ({
+        xml: abstractNumXml(
+          normalizeMultilevel(input.def ?? MULTILEVEL_GALLERY.find((g) => g.id === input.galleryId) ?? MULTILEVEL_GALLERY[0]),
+          0,
+          Object.fromEntries(Object.entries(input.overrides ?? {}).map(([k, v]) => [Number(k), v])),
+        ),
+      })),
+    parseAbstractNum: protectedProcedure
+      .input(z.object({ xml: z.string().max(200000) }))
+      .mutation(({ input }) => parseAbstractNumXml(input.xml)),
   }),
   tools: protectedProcedure.query(() => toolVersions()),
 

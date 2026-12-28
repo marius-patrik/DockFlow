@@ -5793,3 +5793,19 @@ Older entries: `docs/maintenance-log-archive.md`.
   venv), kernel net logic stub-verified against the TS engine.
   20 parity boxes flipped (553 checked / 165 open of 718); pull-to-
   scan-mesh and viewport display modes stay open.
+- 2026-12-27 Document §14 Tables (`agent/document-tables` off dev):
+  properties/style-options model, 7-style gallery with resolved
+  shading, grid ops (insert/delete rows/columns/cells with shift,
+  merge/split, split table, multi-key sort, distribute/AutoFit),
+  Word formulas (positional/range/bookmark, formats, error results);
+  `document.tables.*` auto-MCP, table-bar UI, EN/CS/SK. Parity
+  304 -> 318 checked / 471 open. Nested tables, border painter,
+  custom style authoring stay open.
+- 2026-12-27 Document §15 Lists (`agent/document-lists` stacked on
+  tables): 9-level multilevel definitions + gallery (legal/headings/
+  outline/bullets/decimal), bullet font/size/colour/picture, numbering
+  value new/continue/set, promote/demote, list styles CRUD, heading
+  outline numbering, abstractNum/num XML round-trip with overrides;
+  `document.lists.*` auto-MCP, gallery submenu, EN/CS/SK. Parity
+  318 -> 330 checked / 461 open. In-table/caption numbering wiring
+  stays open.

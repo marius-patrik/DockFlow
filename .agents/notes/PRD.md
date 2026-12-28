@@ -1153,3 +1153,4 @@ Panel `music`; 488-item checklist in `docs/parity/music.md` (262 checked / 226 o
 backup/restore. Every `music.*` procedure is an MCP tool. Acceptance verified:
 474-item checklist in `docs/parity/video.md` (235 checked); smoke
 `scripts/video-smoke.ts`. Slices 20–22 add UPnP/DLNA cast + media server, declarative extensions/control (manifests, Media Session, omnibar verbs, phone remote), and disc navigation depth (MPLS playlist order/angles/chapters playable per angle, DVD IFO titles/chapters/angles/region with per-angle cell assembly). Remaining: AI subs/transcript,
+tracked in `docs/parity/document.md` (791 items, 330 checked; §6 Layout + Arrange, §9 Review, §10 View, §11 Fields, §14 Tables, §15 Lists landed). ADR-0016.
