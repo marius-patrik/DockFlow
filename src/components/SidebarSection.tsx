@@ -38,6 +38,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import { Skeleton } from '@/components/ui/skeleton';
+import { TestingView } from '@/components/vscode/TestingView';
 import { useSession } from '@/lib/auth-client';
 import { FileTypeIcon } from '@/lib/file-icons';
 import { type GitDiffSelection, requestGitDiff } from '@/lib/git-diff-request';
@@ -76,7 +77,7 @@ const MusicSidebarSection = lazy(() =>
  */
 
 export type SidebarSectionView =
-  'files' | 'source-control' | 'github' | 'outline' | 'search' | 'music';
+  'files' | 'source-control' | 'github' | 'outline' | 'search' | 'music' | 'testing';
 
 const VIEWS: Array<{
   id: SidebarSectionView;
@@ -90,6 +91,7 @@ const VIEWS: Array<{
   { id: 'outline', labelKey: 'outline', label: 'Outline', icon: List },
   { id: 'search', labelKey: 'workspaceSearch', label: 'Search', icon: Search },
   { id: 'music', labelKey: 'music.title', label: 'Music', icon: Music2 },
+  { id: 'testing', labelKey: 'testingView.title', label: 'Testing', icon: List },
 ];
 
 function isView(value: unknown): value is SidebarSectionView {
@@ -139,6 +141,13 @@ export function SidebarSection() {
     category: 'View',
     defaultBinding: '',
     handler: showView('search'),
+  });
+  useKeyCommand({
+    id: 'view.show-testing',
+    label: 'Show Testing',
+    category: 'View',
+    defaultBinding: '',
+    handler: showView('testing'),
   });
   useKeyCommand({
     id: 'view.show-github',
@@ -273,6 +282,8 @@ export function SidebarSection() {
           </Suspense>
         ) : view === 'outline' ? (
           <OutlineView />
+        ) : view === 'testing' ? (
+          <TestingView />
         ) : view === 'music' ? (
           <Suspense fallback={<Skeleton className="m-2 h-24" />}>
             <MusicSidebarSection />
