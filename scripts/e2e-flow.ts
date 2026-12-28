@@ -15,6 +15,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { pwtestDir, resolveChromeBin } from './chrome-bin';
 import { E2E_EMAIL, E2E_PASSWORD } from './e2e-account';
+import { defaultLayoutVerdict } from './e2e-default-layout';
 import { E2E_PANELS } from './e2e-panels';
 
 const url = process.env.DOCKFLOW_URL ?? 'http://127.0.0.1:5173/';
@@ -293,8 +294,74 @@ try {
     }
   }
 
-  // Default layout: sidebar collapsed completely (no leftover icons);
-  // expand it so the pinned panel buttons exist, as a user would.
+  // --- Default layout (TODO row 5) -----------------------------------------
+  // Snapshot the shell as first sign-in presents it, toggle the sidebar,
+  // click a decorative chevron, and assert every aspect by name. The
+  // chevrons are decoration (action none): clicking one must leave the
+  // sidebar state exactly as the toggle left it.
+  const shellSnapshot = () =>
+    page.evaluate(() => {
+      const visible = (selector: string) => {
+        const element = document.querySelector(selector);
+        if (!element) return false;
+        const rect = element.getBoundingClientRect();
+        const style = getComputedStyle(element);
+        return (
+          rect.width > 0 &&
+          rect.height > 0 &&
+          style.display !== 'none' &&
+          style.visibility !== 'hidden'
+        );
+      };
+      const toggle = [...document.querySelectorAll('button')].find((button) =>
+        ['Show sidebar', 'Hide sidebar'].includes(button.getAttribute('aria-label') ?? ''),
+      );
+      return {
+        titlebarVisible: visible('[data-shell-region-chrome="titlebar"]'),
+        statusbarVisible: visible('[data-shell-region-chrome="statusbar"]'),
+        omnibarVisible: visible('[data-shell-element="omnibar"]'),
+        sidebarLabel: toggle?.getAttribute('aria-label') ?? '',
+        chevronPresent: [...document.querySelectorAll('button')].some((button) =>
+          (button.getAttribute('aria-label') ?? '').startsWith('Chevron '),
+        ),
+      };
+    });
+  const clickShellButton = async (labels: string[]) => {
+    await page.evaluate((wanted: string[]) => {
+      const button = [...document.querySelectorAll('button')].find((candidate) =>
+        wanted.some((label) =>
+          label.endsWith('*')
+            ? (candidate.getAttribute('aria-label') ?? '').startsWith(label.slice(0, -1))
+            : candidate.getAttribute('aria-label') === label,
+        ),
+      );
+      button?.click();
+    }, labels);
+    await page.waitForTimeout(1200);
+  };
+  const layoutBefore = await shellSnapshot();
+  await clickShellButton(['Show sidebar', 'Hide sidebar']);
+  const layoutAfterToggle = await shellSnapshot();
+  await clickShellButton(['Chevron *']);
+  const layoutAfterChevron = await shellSnapshot();
+  const layoutVerdict = defaultLayoutVerdict({
+    titlebarVisible: layoutBefore.titlebarVisible,
+    statusbarVisible: layoutBefore.statusbarVisible,
+    omnibarVisible: layoutBefore.omnibarVisible,
+    sidebarLabelBefore: layoutBefore.sidebarLabel,
+    sidebarLabelAfterToggle: layoutAfterToggle.sidebarLabel,
+    chevronPresent: layoutBefore.chevronPresent,
+    sidebarLabelAfterChevron: layoutAfterChevron.sidebarLabel,
+  });
+  check(
+    'default layout correct signed in',
+    layoutVerdict.ok,
+    layoutVerdict.ok
+      ? layoutVerdict.passed.join(', ')
+      : `failed: ${layoutVerdict.failed.join(', ')} snapshot=${JSON.stringify({ layoutBefore, layoutAfterToggle, layoutAfterChevron })}`,
+  );
+
+  // Expand the sidebar so the pinned panel buttons exist, as a user would.
   const showSidebar = page.getByRole('button', { name: 'Show sidebar', exact: true }).first();
   if ((await showSidebar.count().catch(() => 0)) > 0) {
     await showSidebar.evaluate((element: HTMLElement) => element.click()).catch(() => undefined);
