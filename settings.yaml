@@ -1077,6 +1077,66 @@ sections:
         description: Do not show recommended-extension notifications.
         type: boolean
         default: false
+      - key: git.openRepositoryInParentFolders
+        label: Open repository in parent folders
+        description: "Whether a Git repository in a parent folder of the opened folder is opened: never, always, or prompt."
+        type: select
+        default: never
+        options:
+          - value: never
+            label: Never
+          - value: always
+            label: Always
+          - value: prompt
+            label: Prompt
+      - key: debug.toolBarLocation
+        label: Debug toolbar location
+        description: "Where the debug toolbar lives: floating, docked in the debug view, in the command center, or hidden."
+        type: select
+        default: floating
+        options:
+          - value: floating
+            label: Floating
+          - value: docked
+            label: Docked
+          - value: commandCenter
+            label: Command center
+          - value: hidden
+            label: Hidden
+      - key: debug.openDebug
+        label: Open debug view
+        description: "When the debug view opens automatically: never, on debug break, on first session start, or on every session start."
+        type: select
+        default: openOnDebugBreak
+        options:
+          - value: never
+            label: Never
+          - value: openOnDebugBreak
+            label: On debug break
+          - value: openOnFirstSessionStart
+            label: On first session start
+          - value: openOnSessionStart
+            label: On session start
+      - key: security.workspace.trust.enabled
+        label: Workspace trust
+        description: Require trusting a workspace before workspace-level features run. No trust prompt exists yet; the resolved value is the contract it will read.
+        type: boolean
+        default: true
+      - key: remote.autoForwardPorts
+        label: Auto forward ports
+        description: Automatically forward ports opened by processes in a remote workspace. No port forwarding exists yet; the resolved value is the contract it will read.
+        type: boolean
+        default: true
+      - key: inlineChat.enabled
+        label: Inline chat
+        description: Enable inline chat in the editor. No inline chat surface exists yet; the resolved value is the contract it will read.
+        type: boolean
+        default: true
+      - key: files.simpleDialog.enable
+        label: Simple file dialog
+        description: Use the simple in-app file dialog instead of the native one. No simple dialog exists yet; the resolved value is the contract it will read.
+        type: boolean
+        default: false
   - id: appearance
     title: Appearance
     description: Theme, density, tabs, icons and motion of the shell.
@@ -2358,7 +2418,7 @@ sections:
         label: Explorer file nesting patterns
         description: "Semicolon-separated parent: child patterns (parent = child also accepted); ${capture} is the text the parent * matched (e.g. *.ts: ${capture}.js)."
         type: text
-        default: "*.ts: ${capture}.js, ${capture}.d.ts; *.js: ${capture}.js.map, ${capture}.min.js, ${capture}.d.ts; *.jsx: ${capture}.js; *.tsx: ${capture}.ts; tsconfig.json: tsconfig.*.json; package.json: package-lock.json, yarn.lock, pnpm-lock.yaml, bun.lockb; .env: .env.*; *.md: ${capture}.html"
+        default: "*.ts = ${capture}.js, ${capture}.d.ts, ${capture}.js.map; *.js = ${capture}.js.map, ${capture}.min.js, ${capture}.d.ts; *.jsx = ${capture}.js; *.tsx = ${capture}.ts; tsconfig.json = tsconfig.*.json; package.json = package-lock.json, yarn.lock, pnpm-lock.yaml, bun.lockb; *.css = ${capture}.css.map; *.scss = ${capture}.css; *.sass = ${capture}.css; *.less = ${capture}.css; .env = .env.*; *.md = ${capture}.html"
       - key: explorer.autoReveal
         label: Explorer auto reveal
         description: Reveal and scroll to the active file in Explorer when it changes.
@@ -3440,48 +3500,3 @@ sections:
             label: Play / pause
           - value: none
             label: Nothing
-      - key: video.clockSync
-        label: Clock synchronisation
-        description: Reference clock for A/V sync.
-        type: select
-        default: audio
-        options:
-          - value: audio
-            label: Audio clock
-          - value: video
-            label: Video clock
-          - value: system
-            label: System clock
-      - key: video.hardwareAcceleration
-        label: Hardware acceleration
-        description: Server decode/encode acceleration (status in Capabilities).
-        type: select
-        default: auto
-        options:
-          - value: auto
-            label: Auto
-          - value: off
-            label: Off (software)
-          - value: vaapi
-            label: VAAPI
-          - value: nvenc
-            label: NVENC
-          - value: qsv
-            label: QuickSync
-          - value: videotoolbox
-            label: VideoToolbox
-      - key: video.streamChain
-        label: Default stream chain
-        description: Sout chain applied to new stream outputs. Empty = direct.
-        type: text
-        default: ""
-      - key: video.hotkeyProfile
-        label: Hotkey profile
-        description: Keybinding set for the player (rebindable in Settings → Keybindings).
-        type: select
-        default: dockflow
-        options:
-          - value: dockflow
-            label: Dockflow
-          - value: vlc
-            label: VLC defaults

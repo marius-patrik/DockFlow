@@ -871,7 +871,6 @@ export function deriveVideoPreferenceEffects(values: VideoPreferenceValues) {
     miniPlayerOnHide: prefs['video.miniPlayerOnHide'] === true,
     backgroundPlayback: prefs['video.backgroundPlayback'] === true,
     eqPresetDefault: prefs['video.eqPresetDefault'] as string,
-    hotkeyProfile: prefs['video.hotkeyProfile'] as string,
     metadataFetch: prefs['video.metadataFetch'] as 'auto' | 'manual' | 'never',
     changedCount: diffVideoPreferences(prefs).length,
   };

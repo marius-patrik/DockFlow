@@ -53,8 +53,8 @@ settings:
     workbench.action.replaceInFiles: mod+shift+h
     workbench.action.terminal.new: mod+shift+`
     workbench.action.focusFirstEditorGroup: mod+1
-    workbench.action.navigateBack: ctrl+-
-    workbench.action.navigateForward: ctrl+shift+-
+    workbench.action.navigateBack: alt+left
+    workbench.action.navigateForward: alt+right
     workbench.action.openRecent: mod+r
     workbench.action.newWindow: mod+shift+n
     workbench.action.toggleZenMode: mod+k z

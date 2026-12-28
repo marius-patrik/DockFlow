@@ -44,7 +44,7 @@ describe('setup checklist flat list (row 107)', () => {
     expect(checklist).toMatch(/embedded \? \(\s*<span \/>/);
     const dialog = read('src/components/SetupStatusElement.tsx');
     expect(dialog).toContain('<DialogTitle>Setup</DialogTitle>');
-    expect(dialog).toContain('<SetupChecklist embedded />');
+    expect(dialog).toContain('<SetupChecklist embedded dismissible={false} />');
     expect(dialog).not.toContain('Get set up');
   });
 
