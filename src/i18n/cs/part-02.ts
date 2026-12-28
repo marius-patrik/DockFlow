@@ -449,6 +449,10 @@ export default {
     sharedNode: 'sdílené',
     bugReport: 'ID hlášení chyby',
     bugReportCopied: 'ID hlášení chyby zkopírováno',
+    checkForUpdates: 'Zkontrolovat aktualizace',
+    updateAvailable: 'Je dostupná aktualizace Tailscale',
+    upToDate: 'Tailscale je aktuální',
+    updateUnknown: 'Stav aktualizace Tailscale se nepodařilo zjistit',
   },
   mruSwitcher: {
     label: 'Přepnout editor',
