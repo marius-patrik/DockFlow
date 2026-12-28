@@ -4,14 +4,14 @@
   "anyGeneric": 0,
   "tsExpectError": 1,
   "tsIgnore": 0,
-  "biomeIgnore": 93,
-  "eslintDisable": 5,
-  "paletteColorClasses": 5,
+  "biomeIgnore": 87,
+  "eslintDisable": 4,
+  "paletteColorClasses": 0,
   "profileIdentityBranches": 0,
-  "shellHardcodedColours": 1,
-  "shellArbitraryPx": 69,
-  "agentsMdLines": 452,
-  "maxFileLines": 2236,
-  "filesOver800Lines": 31,
-  "filesOver1200Lines": 12
+  "shellHardcodedColours": 0,
+  "shellArbitraryPx": 0,
+  "agentsMdLines": 421,
+  "maxFileLines": 1141,
+  "filesOver800Lines": 5,
+  "filesOver1200Lines": 0
 }
