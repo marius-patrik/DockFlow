@@ -262,7 +262,6 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   length('Activity bar', 'activitybar-border-width', 'Activity bar border width', '0px', 0, 4, 1),
   length('Activity bar', 'activitybar-width', 'Activity bar width', '44px', 32, 96, 1),
   length('Activity bar', 'activitybar-button-size', 'Activity button size', '40px', 24, 96, 1),
-  length('Activity bar', 'activitybar-icon-size', 'Activity icon size', '20px', 12, 48, 1),
   length('Activity bar', 'activitybar-gap', 'Activity icon gap', '4px', 0, 24, 1),
   color(
     'Activity bar',
@@ -405,7 +404,6 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     0.0625,
     'rem',
   ),
-  length('Shell', 'account-chevron-size', 'Account chevron size', '1rem', 0.5, 2, 0.125, 'rem'),
   length(
     'Shell',
     'account-bar-avatar-size',
@@ -625,15 +623,6 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     '35px',
     24,
     96,
-    1,
-  ),
-  length(
-    'Activity bar',
-    'activitybar-horizontal-icon-size',
-    'Horizontal activity icon size',
-    '20px',
-    12,
-    48,
     1,
   ),
   // Floating dock (pinned placement): painted surface only; behaviour
@@ -947,7 +936,6 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     dark: '0px',
     light: '0px',
   },
-  length('Omnibar', 'search-icon-size', 'Search icon size', '1rem', 0.625, 1.5, 0.0625, 'rem'),
   length(
     'Omnibar',
     'search-clear-size',
@@ -1334,16 +1322,6 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   ),
   length('Tabs', 'tabbar-height', 'Tab bar height', '2.25rem', 1.75, 3.5, 0.125, 'rem'),
   length('Tabs', 'tabbar-control-size', 'Group control size', '1.75rem', 1.5, 2.5, 0.125, 'rem'),
-  length(
-    'Tabs',
-    'tabbar-control-icon-size',
-    'Group control icon size',
-    '1rem',
-    0.875,
-    1.5,
-    0.0625,
-    'rem',
-  ),
   length('Tabs', 'tabbar-control-gap', 'Group control gap', '0.25rem', 0, 0.75, 0.0625, 'rem'),
   length('Tabs', 'tabbar-control-radius', 'Group control radius', '0.375rem', 0, 1, 0.0625, 'rem'),
   color('Tabs', 'tab-active-border-top', 'Active tab top border', 'transparent', 'transparent'),
@@ -1900,7 +1878,6 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     'var(--breadcrumb-foreground)',
     'var(--breadcrumb-foreground)',
   ),
-  length('Editor', 'breadcrumb-separator-size', 'Breadcrumb separator size', '12px', 8, 24, 1),
   color(
     'Editor',
     'breadcrumb-hover-background',
@@ -2004,16 +1981,6 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     '1.75rem',
     0,
     4,
-    0.0625,
-    'rem',
-  ),
-  length(
-    'Shell',
-    'layout-controls-icon-size',
-    'Layout controls icon size',
-    '1rem',
-    0,
-    2,
     0.0625,
     'rem',
   ),
@@ -2199,7 +2166,6 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     dark: 'none',
     light: 'none',
   },
-  length('Shape', 'empty-state-icon-size', 'Empty-state icon size', '40px', 16, 128, 4),
   num('Shape', 'empty-state-opacity', 'Empty-state opacity', '0.6', 0, 1, 0.05),
   {
     group: 'Shape',
@@ -2217,11 +2183,9 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     dark: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
     light: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
   },
-  length('Shape', 'icon-size', 'Icon size', '1rem', 0.75, 1.5, 0.0625, 'rem'),
-  length('Shape', 'icon-size-xs', 'Icon size XS', '0.75rem', 0.5, 1.25, 0.0625, 'rem'),
-  length('Shape', 'icon-size-sm', 'Icon size SM', '0.875rem', 0.5, 1.25, 0.0625, 'rem'),
-  length('Shape', 'icon-size-lg', 'Icon size LG', '1.25rem', 0.75, 2, 0.0625, 'rem'),
-  length('Shape', 'icon-size-xl', 'Icon size XL', '1.5rem', 0.75, 2.5, 0.0625, 'rem'),
+  length('Shape', 'icon-size', 'Icon size (base)', '1rem', 0.75, 1.5, 0.0625, 'rem'),
+  length('Shape', 'icon-size-sm', 'Icon size (small)', '0.875rem', 0.5, 1.25, 0.0625, 'rem'),
+  length('Shape', 'icon-size-lg', 'Icon size (large)', '1.25rem', 0.75, 2, 0.0625, 'rem'),
 
   // Transient surfaces (§R) + controls (§S): menu/dialog/tooltip/toast/
   // sheet and button/input/checkbox/switch/slider/segmented/kbd geometry.
