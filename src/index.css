@@ -6347,6 +6347,26 @@ html[data-preview-tab-italic="off"] [data-preview-tab] .italic {
 [data-slot="sidebar-menu-skeleton"] {
   height: var(--list-row-height);
 }
+  /* Dedicated colour vars (VS Code §29 batch 6). */
+  --statusbar-debugging-background: var(--statusbar-background);
+  --statusbar-no-folder-background: var(--statusbar-background);
+  --debug-toolbar-background: var(--card);
+  --testing-icon-passed: var(--success);
+  --testing-icon-failed: var(--destructive);
+  --chart-line: var(--border);
+  --contrast-border: transparent;
+  --main-gap: round(var(--main-inset), 2px);
+  /* Target-size floor (§J): one token floors chrome elements, the
+     collapsed rail and every button; the geometry probe asserts it.
+     Stock 24px (WCAG 2.2 AA); profiles may pin another floor as data
+     (VS Code 22px, a touch profile 44px). */
+     giving 2.5px margins that matched nothing). */
+    round(var(--density-control-height-sm, 1.75rem), 1px)
+  --dock-button-radius: var(--radius);
+  --window-control-close-hover-foreground: var(--window-control-foreground);
+  --window-control-disc-size: var(--window-control-size);
+  --window-control-glyph-foreground: var(--window-control-foreground);
+  background: var(--selection-background);
 *::-webkit-scrollbar-thumb:hover {
   background: var(--scrollbar-thumb-hover);
 }
@@ -6420,6 +6440,22 @@ html[data-preview-tab-italic="off"] [data-preview-tab] .italic {
   --merge-incoming-header-background: color-mix(in oklch, var(--info) 35%, transparent);
   --titlebar-inactive-background: var(--titlebar-background);
 }
+  /* Dedicated colour vars (VS Code §29 batch 6). */
+  --statusbar-debugging-background: var(--statusbar-background);
+  --statusbar-no-folder-background: var(--statusbar-background);
+  --debug-toolbar-background: var(--card);
+  --testing-icon-passed: var(--success);
+  --testing-icon-failed: var(--destructive);
+  --chart-line: var(--border);
+  --contrast-border: transparent;
+  height: var(--density-row-height);
+  height: var(--density-row-height-sm);
+  height: var(--density-row-height-lg);
+  gap: calc(var(--density-gap) * 0.5);
+/* Inactive window: title bar paints --titlebar-inactive-background
+   (VS Code titleBar.inactiveBackground, §29 batch 5). TitleBar stamps
+   html[data-window-active] from window focus/blur; the stock var
+   aliases --titlebar-background, so this is invisible by default. */
 html[data-window-active="false"] [data-shell-titlebar] {
   background: var(--titlebar-inactive-background);
 }
@@ -6571,4 +6607,28 @@ html[data-window-controls="windows"] {
   font-size: var(--tooltip-kbd-font-size);
   line-height: 1.2;
   white-space: nowrap;
+  --window-control-disc-size: var(--window-control-size);
+  --window-control-glyph-foreground: var(--window-control-foreground);
+  --window-control-button-hover-background: var(--window-control-hover-background);
+  width: 2.25rem;
+  height: 2.25rem;
+  --material-tint: color-mix(in oklch, var(--background) 82%, var(--primary) 6%);
+
+/* VS Code §29 batch 6 consumers: status bar state backgrounds paint
+   when a debug session / no-folder state stamps the html data attr;
+   stock vars alias the normal status bar, so invisible by default. */
+html[data-debug-session='on'] [data-shell-statusbar] {
+  background: var(--statusbar-debugging-background);
+html[data-workspace-folder='none'] [data-shell-statusbar] {
+  background: var(--statusbar-no-folder-background);
+[data-debug-toolbar] {
+  background: var(--debug-toolbar-background);
+[data-testing-icon='passed'] {
+  color: var(--testing-icon-passed);
+[data-testing-icon='failed'] {
+  color: var(--testing-icon-failed);
+[data-chart-line] {
+  stroke: var(--chart-line);
+html[data-high-contrast='on'] :focus-visible {
+  outline-color: var(--contrast-border);
 }

@@ -6041,6 +6041,72 @@
           "default": false
         },
         {
+          "key": "git.openRepositoryInParentFolders",
+          "label": "Open repository in parent folders",
+          "description": "Whether a Git repository in a parent folder of the opened folder is opened: never, always, or prompt.",
+          "type": "select",
+          "default": "never",
+          "options": [
+            { "value": "never", "label": "Never" },
+            { "value": "always", "label": "Always" },
+            { "value": "prompt", "label": "Prompt" }
+          ]
+        },
+        {
+          "key": "debug.toolBarLocation",
+          "label": "Debug toolbar location",
+          "description": "Where the debug toolbar lives: floating, docked in the debug view, in the command center, or hidden.",
+          "type": "select",
+          "default": "floating",
+          "options": [
+            { "value": "floating", "label": "Floating" },
+            { "value": "docked", "label": "Docked" },
+            { "value": "commandCenter", "label": "Command center" },
+            { "value": "hidden", "label": "Hidden" }
+          ]
+        },
+        {
+          "key": "debug.openDebug",
+          "label": "Open debug view",
+          "description": "When the debug view opens automatically: never, on debug break, on first session start, or on every session start.",
+          "type": "select",
+          "default": "openOnDebugBreak",
+          "options": [
+            { "value": "never", "label": "Never" },
+            { "value": "openOnDebugBreak", "label": "On debug break" },
+            { "value": "openOnFirstSessionStart", "label": "On first session start" },
+            { "value": "openOnSessionStart", "label": "On session start" }
+          ]
+        },
+        {
+          "key": "security.workspace.trust.enabled",
+          "label": "Workspace trust",
+          "description": "Require trusting a workspace before workspace-level features run. No trust prompt exists yet; the resolved value is the contract it will read.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "remote.autoForwardPorts",
+          "label": "Auto forward ports",
+          "description": "Automatically forward ports opened by processes in a remote workspace. No port forwarding exists yet; the resolved value is the contract it will read.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "inlineChat.enabled",
+          "label": "Inline chat",
+          "description": "Enable inline chat in the editor. No inline chat surface exists yet; the resolved value is the contract it will read.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "files.simpleDialog.enable",
+          "label": "Simple file dialog",
+          "description": "Use the simple in-app file dialog instead of the native one. No simple dialog exists yet; the resolved value is the contract it will read.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "window.title",
           "label": "Window title",
           "description": "Browser tab title template. ${activeEditorShort}, ${rootName} and ${appName} are substituted; empty uses the default.",

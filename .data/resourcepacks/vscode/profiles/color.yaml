@@ -58,6 +58,13 @@ settings:
       --titlebar-foreground: "#cccccc"
       --titlebar-border: "#2b2b2b"
       --statusbar-background: "#181818"
+      --statusbar-debugging-background: "#cc6633"
+      --statusbar-no-folder-background: "#68217a"
+      --debug-toolbar-background: "#333333"
+      --testing-icon-passed: "#73c991"
+      --testing-icon-failed: "#f14c4c"
+      --chart-line: "#cccccc33"
+      --contrast-border: "transparent"
       --statusbar-foreground: "#cccccc"
       --statusbar-border: "#2b2b2b"
       --chrome-titlebar-height: 35px
