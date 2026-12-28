@@ -676,7 +676,7 @@ export function FileTree({
           {entry.symlink ? (
             <span
               role="img"
-              className="ml-auto shrink-0 text-[10px] text-muted-foreground"
+              className="ml-auto shrink-0 text-mini text-muted-foreground"
               aria-label="Symbolic link"
             >
               ↗
@@ -684,7 +684,7 @@ export function FileTree({
           ) : null}
           {decorationsBadges && decorationFor(entry.path) ? (
             <span
-              className="ml-auto shrink-0 font-mono text-[10px]"
+              className="ml-auto shrink-0 font-mono text-mini"
               style={{ color: GIT_DECORATION_COLORS[decorationFor(entry.path) ?? 'M'] }}
             >
               {decorationFor(entry.path)}
@@ -1084,7 +1084,7 @@ function DirectoryNode({
       {entry.symlink ? (
         <span
           role="img"
-          className="ml-auto shrink-0 text-[10px] text-muted-foreground"
+          className="ml-auto shrink-0 text-mini text-muted-foreground"
           aria-label="Symbolic link"
         >
           ↗
@@ -1092,7 +1092,7 @@ function DirectoryNode({
       ) : null}
       {decoration ? (
         <span
-          className="ml-auto shrink-0 font-mono text-[10px]"
+          className="ml-auto shrink-0 font-mono text-mini"
           style={{ color: GIT_DECORATION_COLORS[decoration] }}
         >
           {decoration}

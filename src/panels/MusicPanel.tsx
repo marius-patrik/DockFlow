@@ -302,8 +302,10 @@ export function MusicPanel() {
   const autoplayBusyRef = useRef(false);
   // Slice 20: canonical music.* shell settings, re-read when the view
   // changes so edits in Music → Settings apply without a reload.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: re-read on view change by design
-  const musicSettings = useMemo(() => resolveMusicSettings(getSettingsValues()), [view]);
+  const musicSettings = useMemo(() => {
+    void [view]; // trigger only: re-read on view change by design
+    return resolveMusicSettings(getSettingsValues());
+  }, [view]);
   const streamUrlFor = useCallback(
     (trackId: number) =>
       endpointUrl(

@@ -50,6 +50,11 @@ const RemoteServerStartupGate = lazy(() =>
     default: m.RemoteServerStartupGate,
   })),
 );
+const RemoteHostKeyPromptDialog = lazy(() =>
+  import('@/components/RemoteServerSwitcher').then((m) => ({
+    default: m.RemoteHostKeyPromptDialog,
+  })),
+);
 const AuthDialog = lazy(() =>
   import('@/components/AuthControls').then((m) => ({ default: m.AuthDialog })),
 );
@@ -497,8 +502,8 @@ function DockflowShell() {
   // Tab bar position setting applies live (also set by dragging the
   // tab bar in layout edit mode).
   const tabBarPosition = useSetting<string>('appearance.tabBarPosition');
-  // biome-ignore lint/correctness/useExhaustiveDependencies: layoutReady re-applies once Dockview exists
   useEffect(() => {
+    void [layoutReady]; // trigger only: layoutReady re-applies once Dockview exists
     if (['top', 'bottom', 'left', 'right'].includes(tabBarPosition)) {
       applyTabBarPosition(tabBarPosition as TabBarPosition);
     }
@@ -554,8 +559,8 @@ function DockflowShell() {
   ]);
 
   // Secondary areas disabled (setting/profile) hide immediately.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: settings are the trigger; the helper re-reads them
   useEffect(() => {
+    void [secondaryPanelEnabled, secondarySidebarEnabled]; // trigger only: settings are the trigger; the helper re-reads them
     applySecondaryEnabledSettings();
   }, [secondaryPanelEnabled, secondarySidebarEnabled]);
 
@@ -569,15 +574,6 @@ function DockflowShell() {
       setSecondarySidebarSide(sidebarPosition);
     }
   }, [sidebarPosition]);
-
-  // Tab bar position setting applies live (also set by dragging the
-  // tab bar in layout edit mode).
-  // biome-ignore lint/correctness/useExhaustiveDependencies: layoutReady re-applies once Dockview exists
-  useEffect(() => {
-    if (['top', 'bottom', 'left', 'right'].includes(tabBarPosition)) {
-      applyTabBarPosition(tabBarPosition as TabBarPosition);
-    }
-  }, [tabBarPosition, layoutReady]);
 
   // Legacy secondary sidebar side/width apply live when the canonical
   // appearance.sidebar* values are unset (migration fallbacks; the
@@ -1963,6 +1959,7 @@ function DockflowShell() {
       <CoachMarks />
       <Suspense fallback={null}>
         <RemoteServerStartupGate />
+        <RemoteHostKeyPromptDialog />
       </Suspense>
       <ClipboardSync />
       <MruSwitcher />

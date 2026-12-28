@@ -19,6 +19,7 @@ import * as Three from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { AccessibilitySection } from '@/components/cad/AccessibilitySection';
 import { AssemblySection } from '@/components/cad/AssemblySection';
+import { BodiesSection } from '@/components/cad/BodiesSection';
 import { CamSection } from '@/components/cad/CamSection';
 import { CollaborationSection } from '@/components/cad/CollaborationSection';
 import { CustomisationSection } from '@/components/cad/CustomisationSection';
@@ -529,7 +530,6 @@ export function CadPanel() {
     [recompute],
   );
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: open-once effect guarded by designId
   useEffect(() => {
     if (!session || designId !== null || list.isPending) return;
     (async () => {
@@ -547,7 +547,16 @@ export function CadPanel() {
         setError(e instanceof Error ? e.message : 'Could not open design');
       }
     })();
-  }, [session, list.isPending, list.data]);
+  }, [
+    session,
+    list.isPending,
+    list.data,
+    designId,
+    create.mutateAsync,
+    queryClient.fetchQuery,
+    trpc.cad.get.queryOptions,
+    runRecompute,
+  ]);
 
   const recoverySave = useMutation(trpc.cad.documents.recoverySave.mutationOptions());
   const designRef = useRef(design);
@@ -2372,6 +2381,12 @@ export function CadPanel() {
         <PatternSection design={design} onChange={applyDesign} />
         <ModifySection design={design} onChange={applyDesign} />
         <SurfaceSection design={design} onChange={applyDesign} />
+        <BodiesSection
+          design={design}
+          bodies={result?.bodies}
+          onChange={applyDesign}
+          onNotice={setError}
+        />
         <FormSection design={design} onChange={applyDesign} />
         <ViewportSection
           design={design}

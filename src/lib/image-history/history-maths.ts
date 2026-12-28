@@ -5,14 +5,10 @@
  * panel, probes and unit tests share. Immutable: every transition
  * returns a new machine.
  */
-import {
-  clampHistoryOptions,
-  DEFAULT_HISTORY_OPTIONS,
-  type HistoryOptions,
-} from '../image-analysis';
+import { clampHistoryOptions, type HistoryOptions } from '../image-analysis';
 
 export type { HistoryOptions };
-export { clampHistoryOptions, DEFAULT_HISTORY_OPTIONS };
+export { clampHistoryOptions };
 
 export interface HistoryEntry<T> {
   /** Label of the edit this entry undoes/redoes. */

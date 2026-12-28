@@ -355,7 +355,7 @@ function OpenEditorsView() {
             key={path}
             data-highlight-active={path === activeFile || undefined}
             className={cn(
-              'group flex w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 text-[13px] hover:bg-accent',
+              'group flex w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 text-sm hover:bg-accent',
               path === activeFile && 'bg-accent text-accent-foreground',
             )}
           >
@@ -366,7 +366,7 @@ function OpenEditorsView() {
             >
               <FileTypeIcon name={path.split('/').pop() ?? path} />
               <span className="min-w-0 truncate">{path.split('/').pop()}</span>
-              <span className="min-w-0 truncate text-[11px] text-muted-foreground">{path}</span>
+              <span className="min-w-0 truncate text-caption text-muted-foreground">{path}</span>
             </button>
             {dirtyFiles[path] ? (
               <span className="size-2 shrink-0 rounded-full bg-current">
@@ -422,11 +422,11 @@ function TimelineView() {
         {log.data.commits.map((commit) => (
           <div
             key={commit.hash}
-            className="flex min-w-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 text-[13px] hover:bg-accent"
+            className="flex min-w-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 text-sm hover:bg-accent"
           >
             <Clock className="size-3.5 shrink-0 text-muted-foreground" />
             <span className="min-w-0 flex-1 truncate">{commit.message}</span>
-            <span className="shrink-0 text-[10px] text-muted-foreground">
+            <span className="shrink-0 text-mini text-muted-foreground">
               {commit.shortHash} · {new Date(commit.date).toLocaleDateString()}
             </span>
           </div>
@@ -545,13 +545,13 @@ function OutlineView() {
                   openFile(activeFile);
                   requestLineReveal(activeFile, symbol.line);
                 }}
-                className="flex w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 text-left text-[13px] hover:bg-accent"
+                className="flex w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 text-left text-sm hover:bg-accent"
                 style={{
                   paddingLeft: `${symbol.depth > 0 ? (symbol.depth - 1) * 12 + 6 : 6}px`,
                 }}
               >
                 <span className="min-w-0 flex-1 truncate">{symbol.name}</span>
-                <span className="shrink-0 text-[10px] text-muted-foreground">
+                <span className="shrink-0 text-mini text-muted-foreground">
                   {symbol.kind} · {symbol.line}
                 </span>
               </button>

@@ -34,6 +34,7 @@ import {
   detectProofingLanguage,
   normalizeProofingSession,
   normalizeProtectionSession,
+  normalizeReadAloud,
   normalizeTrackDisplay,
   PROOFING_LANGUAGES,
   type ProofingAction,
@@ -533,9 +534,16 @@ export function DocumentReviewBar({
               className="h-7 text-xs"
               onClick={() => {
                 const text = selectionText || paragraphsOf(editor).join(' ');
+                const readAloud = normalizeReadAloud(
+                  JSON.parse(localStorage.getItem('dockflow-document-read-aloud') ?? '{}'),
+                );
                 for (const sentence of splitReadAloudSentences(text)) {
                   const utterance = new SpeechSynthesisUtterance(sentence.text);
-                  utterance.rate = 1;
+                  utterance.rate = readAloud.rate;
+                  const voice = window.speechSynthesis
+                    ?.getVoices()
+                    .find((entry) => entry.name === readAloud.voice);
+                  if (voice) utterance.voice = voice;
                   window.speechSynthesis?.speak(utterance);
                 }
               }}

@@ -2,7 +2,6 @@ import {
   type SlideDeck,
   type SlideTransition,
   slideTransitionSchema,
-  TRANSITION_KINDS,
   type TransitionKind,
 } from './slide-model';
 
@@ -389,5 +388,3 @@ export function transitionSummary(t: SlideTransition): string {
   if (n.sound !== 'none') bits.push(`sound: ${n.sound}`);
   return bits.join(' · ');
 }
-
-export { TRANSITION_KINDS };

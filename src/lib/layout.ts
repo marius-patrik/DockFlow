@@ -3176,7 +3176,7 @@ export function windowRuleForPanel(id: string): WindowRule | null {
 /** Apply the matching rule to a just-opened panel. Returns applied. */
 export function applyWindowRuleForPanel(id: string): boolean {
   const panel = api?.getPanel(id);
-  const rule = matchWindowRule(windowsMeta.rules, id);
+  const rule = windowRuleForPanel(id);
   if (!api || !panel || !rule) return false;
   if (rule.workspaceId && rule.workspaceId !== windowsMeta.activeWorkspaceId) {
     return movePanelToWorkspace(id, rule.workspaceId);

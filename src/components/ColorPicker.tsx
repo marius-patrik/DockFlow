@@ -49,7 +49,10 @@ export function ColorPicker({
                   'repeating-conic-gradient(color-mix(in oklch, var(--muted-foreground) 35%, transparent) 0% 25%, transparent 0% 50%) 0 0 / 12px 12px',
               }}
             >
-              <span className="block size-full rounded-[5px]" style={{ background: value }} />
+              <span
+                className="block size-full rounded-[calc(var(--radius)*0.8)]"
+                style={{ background: value }}
+              />
             </button>
           }
         />

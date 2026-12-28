@@ -380,8 +380,21 @@ export function BlenderViewport(props: Props) {
   stateRef.current = props;
   const syncRef = useRef<(() => void) | null>(null);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: sync reads latest via stateRef
   useEffect(() => {
+    void [
+      document,
+      selectedId,
+      gizmoMode,
+      editMode,
+      editSelectMode,
+      editSelection,
+      knifeActive,
+      knifePoints,
+      sculptActive,
+      sculptRadius,
+      paintWeightGroup,
+      particleFrame,
+    ]; // trigger only: sync reads latest via stateRef
     syncRef.current?.();
   }, [
     document,
@@ -398,7 +411,6 @@ export function BlenderViewport(props: Props) {
     particleFrame,
   ]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: mount once, state via refs
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;

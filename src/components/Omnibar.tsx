@@ -114,8 +114,8 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
   // Suggestions: debounced, race-safe (stale responses dropped by sequence).
   const hasSuggestions = Boolean(contribution?.suggestions);
   const debounceMs = contribution?.suggestionsDebounceMs ?? 150;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: registrationKey refetches when the driving panel changes
   useEffect(() => {
+    void [registrationKey]; // trigger only: registrationKey refetches when the driving panel changes
     if (!focused || mode !== 'panel' || !hasSuggestions || suppressSuggestionsRef.current) {
       setDropdownOpen(false);
       return;
@@ -143,8 +143,8 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
 
   // Multiline auto-grow (chat), capped so the bar overlays rather than pushes.
   const multiline = Boolean(contribution?.multiline);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: value is the auto-grow signal
   useEffect(() => {
+    void [value]; // trigger only: value is the auto-grow signal
     const element = inputRef.current;
     if (!multiline || !(element instanceof HTMLTextAreaElement)) return;
     element.style.height = 'auto';
@@ -397,7 +397,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
               return (
                 <div key={suggestion.id}>
                   {groupHeading ? (
-                    <p className="px-2 pt-1.5 pb-0.5 text-[11px] font-medium text-muted-foreground">
+                    <p className="px-2 pt-1.5 pb-0.5 text-caption font-medium text-muted-foreground">
                       {groupHeading}
                     </p>
                   ) : null}
@@ -638,7 +638,7 @@ export function CommandCentre() {
           type="button"
           onClick={() => openGlobalPalette()}
           aria-label={t('commandCentre.search', { defaultValue: 'Search files and commands' })}
-          className="flex h-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] w-full max-w-xl min-w-0 items-center justify-center gap-1.5 rounded-(--omnibar-radius) border border-(--omnibar-border) bg-(--omnibar-background) px-3 text-[13px] text-muted-foreground hover:text-foreground"
+          className="flex h-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] w-full max-w-xl min-w-0 items-center justify-center gap-1.5 rounded-(--omnibar-radius) border border-(--omnibar-border) bg-(--omnibar-background) px-3 text-sm text-muted-foreground hover:text-foreground"
         >
           <Search className="size-3.5 shrink-0" />
           <span className="min-w-0 truncate">{workspace}</span>

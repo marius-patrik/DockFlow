@@ -132,7 +132,7 @@ export function WorkspaceSearchResults({
       return segment.match ? (
         <mark
           key={key}
-          className="rounded-[2px] bg-[var(--search-match-background)] text-[var(--search-match-foreground,inherit)] outline outline-1 outline-[var(--search-match-border,transparent)]"
+          className="rounded-xs bg-[var(--search-match-background)] text-[var(--search-match-foreground,inherit)] outline outline-1 outline-[var(--search-match-border,transparent)]"
         >
           {segment.text}
         </mark>
@@ -187,7 +187,7 @@ export function WorkspaceSearchResults({
             <span
               className={cn(
                 'flex w-full min-w-0 items-center gap-1.5',
-                compact ? 'text-[13px]' : 'text-sm',
+                compact ? 'text-sm' : 'text-sm',
               )}
             >
               <FileTypeIcon name={name} />
@@ -196,7 +196,7 @@ export function WorkspaceSearchResults({
                 <span className="min-w-0 truncate text-xs text-muted-foreground">{dir}</span>
               ) : null}
               {result.line ? (
-                <span className="ml-auto shrink-0 font-mono text-[10px] text-muted-foreground">
+                <span className="ml-auto shrink-0 font-mono text-mini text-muted-foreground">
                   :{result.line}
                 </span>
               ) : null}
@@ -244,7 +244,7 @@ export function WorkspaceSearchResults({
             type="button"
             aria-label="Replace this match"
             onClick={() => replacePreview.onReplaceSingle?.(result)}
-            className="absolute top-0.5 right-6 hidden rounded px-1 text-[11px] text-muted-foreground hover:bg-accent group-hover:block"
+            className="absolute top-0.5 right-6 hidden rounded px-1 text-caption text-muted-foreground hover:bg-accent group-hover:block"
           >
             Replace
           </button>
@@ -280,7 +280,7 @@ export function WorkspaceSearchResults({
                   aria-label={collapsedPaths?.has(group.path) ? 'Expand file' : 'Collapse file'}
                   aria-expanded={!collapsedPaths?.has(group.path)}
                   onClick={() => onToggleGroup(group.path)}
-                  className="shrink-0 rounded px-0.5 text-[10px] text-muted-foreground hover:bg-accent"
+                  className="shrink-0 rounded px-0.5 text-mini text-muted-foreground hover:bg-accent"
                 >
                   {collapsedPaths?.has(group.path) ? '▸' : '▾'}
                 </button>
@@ -288,14 +288,14 @@ export function WorkspaceSearchResults({
               <button
                 type="button"
                 onClick={() => open(group.path, group.matches[0]?.line ?? null)}
-                className="flex min-w-0 flex-1 items-center gap-1.5 text-left text-[13px]"
+                className="flex min-w-0 flex-1 items-center gap-1.5 text-left text-sm"
               >
                 <FileTypeIcon name={name} />
                 <span className="min-w-0 truncate font-medium">{name}</span>
                 {dir ? (
                   <span className="min-w-0 truncate text-xs text-muted-foreground">{dir}</span>
                 ) : null}
-                <span className="ml-auto shrink-0 rounded-full bg-muted px-1.5 text-[10px] text-muted-foreground">
+                <span className="ml-auto shrink-0 rounded-full bg-muted px-1.5 text-mini text-muted-foreground">
                   {group.matches.length}
                 </span>
               </button>
