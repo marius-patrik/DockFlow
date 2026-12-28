@@ -914,3 +914,9 @@ Boxes flip only with verification evidence named in the same change.
   Database rename table (visible label, blank explained) and
   Video new playlist (visible label, blank explained); wiring
   pins in form-adoption tests.)
+  pins in form-adoption tests. Phase 49,
+  docs/plans/ux-phase49.md: adoption wave 7 — 3D brush-asset
+  save name (visible label, blank explained), point-cloud new
+  attribute (blank + duplicate name explained) and CAD add-in
+  manifest (visible label, blank + server parse errors on the
+  field); wiring pins in form-adoption tests.)
