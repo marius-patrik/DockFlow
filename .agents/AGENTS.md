@@ -232,9 +232,11 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
   their CSS imported by the panel, never index.css.
 - **Barrel imports are guilty until proven tree-shaken.** `simple-icons`
   pulled all 3,478 icons (~12 MB dev) — use `src/lib/brand-icons.ts`
-  subset. `lucide-animated` is a 1.4 MB barrel without `sideEffects:false`
-  (rspack rule in rsbuild.config.ts marks it). Check any new icon/component
-  library the same way before adopting.
+  subset. `lucide-animated` is a 1.4 MB barrel rspack will not tree-shake
+  (`sideEffects:false` rule proved ineffective 2026-12-28: 437/440 icons
+  in initial JS) — rsbuild.config.ts generates a used-icons subset and
+  aliases it over the package; a new animated icon needs a dev restart.
+  Check any new icon/component library the same way before adopting.
 - **Tailwind scans vendor dirs by default** — hairline/react-bits are
   `@source not` in index.css with explicit `@source` lines for used
   hairline components; add a line when adopting another.
