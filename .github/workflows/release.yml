@@ -67,7 +67,7 @@ jobs:
           - label: linux-arm64
             runner: ubuntu-24.04-arm
           - label: macos-arm64
-            runner: macos-15
+            runner: macos-26
           - label: macos-x64
             runner: macos-15-intel
           - label: windows-x64
@@ -139,7 +139,7 @@ jobs:
       matrix:
         include:
           - label: macos-arm64
-            runner: macos-15
+            runner: macos-26
             target: aarch64-apple-darwin
             bundles: dmg,app
           - label: macos-x64
@@ -249,6 +249,10 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
+          # Empty signing env makes Tauri attempt codesign with identity ""
+          for v in APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD; do
+            if [ -z "${!v:-}" ]; then unset "$v"; fi
+          done
           config_args=()
           if [ -n "${WINDOWS_CERTIFICATE_THUMBPRINT:-}" ]; then
             config_args=(--config "{\"bundle\":{\"windows\":{\"certificateThumbprint\":\"$WINDOWS_CERTIFICATE_THUMBPRINT\",\"digestAlgorithm\":\"sha256\"}}}")
