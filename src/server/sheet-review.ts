@@ -37,8 +37,8 @@ function commentOrThrow(workbook: SheetWorkbook, id: string): SheetComment {
 }
 const message = (author: string, text: string) => ({
   id: uid('msg'),
-  author: author.trim(),
-  text: text.trim(),
+  author,
+  text,
   createdAt: now(),
   mentions: parseMentions(text),
 });
@@ -77,7 +77,7 @@ export function editCommentMessage(
   const comment = commentOrThrow(workbook, input.id);
   const target = comment.messages.find((m) => m.id === input.messageId);
   if (!target) throw new Error(`Unknown message ${input.messageId}`);
-  target.text = input.text.trim();
+  target.text = input.text;
   target.mentions = parseMentions(input.text);
   return { workbook, comment };
 }
@@ -136,8 +136,6 @@ export function editNote(
   if (!note) throw new Error(`Unknown note ${input.id}`);
   if (input.text !== undefined) note.text = input.text.trim();
   if (input.visible !== undefined) note.visible = input.visible;
-  // Same bounds the procedure schema enforces, so direct/MCP callers of the
-  // pure transform cannot persist a degenerate or non-finite note size.
   if (input.width !== undefined && Number.isFinite(input.width))
     note.width = Math.min(2000, Math.max(40, input.width));
   if (input.height !== undefined && Number.isFinite(input.height))
@@ -182,9 +180,6 @@ const refOrder = (ref: string) => {
 /** Comments in reading order: sheet order, then row-major ref. */
 export function sortedComments(workbook: SheetWorkbook): SheetComment[] {
   const order = new Map(workbook.sheetOrder.map((id, i) => [id, i]));
-  // Comments on a sheet no longer in sheetOrder sort after known sheets,
-  // not interleaved with the first sheet; same-cell threads keep insertion
-  // order so previous/next navigation is deterministic.
   return workbook.comments
     .map((comment, index) => ({ comment, index }))
     .sort(
@@ -247,8 +242,6 @@ export function workbookStatistics(workbook: SheetWorkbook) {
     stats.conditionalFormats += sheet.conditionalFormats.length;
     for (const cols of Object.values(sheet.cellData))
       for (const cell of Object.values(cols)) {
-        // A cleared cell can linger as an empty string; it is not data
-        // (a formula returning "" still counts via cell.f).
         if ((cell.v === undefined || cell.v === '') && !cell.f) continue;
         stats.cellsWithData++;
         if (cell.f) stats.formulas++;
@@ -277,8 +270,6 @@ export function reviewAccessibility(workbook: SheetWorkbook) {
           message: `Chart “${chart.title || chart.id}” on ${sheet.name} has no alt text`,
           location: sheet.name,
         });
-  // Exact duplicates (same kind/severity/message/location) carry no extra
-  // information and would collide as list keys in the pane.
   const seen = new Set<string>();
   return {
     findings: findings.filter((f) => {
