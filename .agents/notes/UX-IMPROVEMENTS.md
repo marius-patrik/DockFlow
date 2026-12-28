@@ -464,8 +464,14 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   strokeWidth via `--icon-stroke-width` instead of lucide-animated's
   hard-coded 2, so weight no longer jumps when the animated set swaps
   in for the static glyph — `src/lib/icon-stroke-style.ts`, unit tests
-  `tests/unit/icon-stroke-style.test.ts`. Remaining: optical-size and
-  14px file-icon screenshot evidence, animation-meaning audit.)
+  `tests/unit/icon-stroke-style.test.ts`. File icons at 14px: brand
+  colours now clamp into a luminance band holding ≥3:1 against both
+  white and near-black surfaces, so near-black marks (Bun, Rust) stay
+  visible on dark and pale marks (JavaScript, Drizzle) on light, hue
+  preserved, explicit tints untouched —
+  `src/lib/icon-pack/legible-icon-colour.ts`, unit tests
+  `tests/unit/legible-icon-colour.test.ts`. Remaining: optical-size
+  screenshot evidence, animation-meaning audit.)
 - [x] **P1** Sound design (opt-in, off by default): subtle success/error/
   message cues with volume + per-event toggles. (Phase 24,
   docs/plans/ux-phase24.md: `general.soundEnabled` off by default,
