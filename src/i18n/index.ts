@@ -963,6 +963,7 @@ export const resources = {
         recentFiles: 'Recent files',
         recentConversations: 'Recent conversations',
         pinnedApps: 'Pinned apps',
+        railOverflowMore: 'More pinned apps',
         untitledChat: 'Untitled chat',
         percyChat: 'Percy',
         watermarkCommands: 'Show All Commands',

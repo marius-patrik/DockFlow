@@ -1000,6 +1000,7 @@ export default {
     recentFiles: 'Nedávne súbory',
     recentConversations: 'Nedávne konverzácie',
     pinnedApps: 'Pripnuté aplikácie',
+    railOverflowMore: 'Ďalšie pripnuté aplikácie',
     untitledChat: 'Chat bez názvu',
     percyChat: 'Percy',
     watermarkCommands: 'Zobraziť všetky príkazy',
