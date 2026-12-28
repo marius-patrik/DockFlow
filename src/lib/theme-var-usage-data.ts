@@ -126,26 +126,10 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
       count: 8,
     },
   ],
-  '--activitybar-horizontal-icon-size': [
-    {
-      area: 'index.css',
-      count: 2,
-    },
-  ],
   '--activitybar-hover-background': [
     {
       area: 'index.css',
       count: 3,
-    },
-  ],
-  '--activitybar-icon-size': [
-    {
-      area: 'index.css',
-      count: 2,
-    },
-    {
-      area: 'components',
-      count: 1,
     },
   ],
   '--activitybar-inactive-foreground': [
@@ -179,24 +163,6 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     },
   ],
   '--activitybar-start-hover-background': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--activitybar-start-label': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--activitybar-start-radius': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--activitybar-start-width': [
     {
       area: 'index.css',
       count: 1,
@@ -358,12 +324,6 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       area: 'index.css',
       count: 1,
-    },
-  ],
-  '--breadcrumb-separator-size': [
-    {
-      area: 'index.css',
-      count: 2,
     },
   ],
   '--button-font-size': [
@@ -1020,12 +980,6 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
       count: 1,
     },
   ],
-  '--empty-state-icon-size': [
-    {
-      area: 'index.css',
-      count: 3,
-    },
-  ],
   '--empty-state-opacity': [
     {
       area: 'index.css',
@@ -1189,31 +1143,19 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   '--icon-size': [
     {
       area: 'index.css',
-      count: 22,
+      count: 12,
     },
   ],
   '--icon-size-lg': [
     {
       area: 'index.css',
-      count: 2,
+      count: 8,
     },
   ],
   '--icon-size-sm': [
     {
       area: 'index.css',
-      count: 2,
-    },
-  ],
-  '--icon-size-xl': [
-    {
-      area: 'index.css',
-      count: 2,
-    },
-  ],
-  '--icon-size-xs': [
-    {
-      area: 'index.css',
-      count: 2,
+      count: 6,
     },
   ],
   '--info': [
@@ -1260,12 +1202,6 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       area: 'index.css',
       count: 1,
-    },
-  ],
-  '--layout-controls-icon-size': [
-    {
-      area: 'index.css',
-      count: 2,
     },
   ],
   '--layout-controls-radius': [
@@ -1966,16 +1902,6 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       area: 'components',
       count: 1,
-    },
-  ],
-  '--search-icon-size': [
-    {
-      area: 'components',
-      count: 2,
-    },
-    {
-      area: 'index.css',
-      count: 2,
     },
   ],
   '--search-match-background': [
@@ -3263,3 +3189,76 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     },
   ],
 };
+  '--activitybar-horizontal-icon-size': [
+  '--activitybar-icon-size': [
+      count: 19,
+  '--breadcrumb-separator-size': [
+  '--empty-state-icon-size': [
+      count: 27,
+  '--icon-size-xl': [
+  '--icon-size-xs': [
+  '--layout-controls-icon-size': [
+  '--panel-menu-active-background': [
+  '--panel-menu-active-foreground': [
+  '--panel-menu-active-indicator': [
+  '--panel-menu-badge-background': [
+  '--panel-menu-badge-foreground': [
+  '--panel-menu-font-size': [
+  '--panel-menu-hover-background': [
+  '--panel-menu-icon-size': [
+  '--panel-menu-row-gap': [
+  '--panel-menu-row-height': [
+  '--panel-menu-row-padding-x': [
+  '--panel-menu-row-radius': [
+      count: 28,
+  '--search-icon-size': [
+  '--setup-background': [
+  '--setup-border': [
+  '--setup-chip-background': [
+  '--setup-chip-done-background': [
+  '--setup-chip-done-foreground': [
+  '--setup-chip-foreground': [
+  '--setup-chip-radius': [
+  '--setup-chip-size': [
+  '--setup-gap': [
+  '--setup-hint-foreground': [
+  '--setup-hint-size': [
+  '--setup-label-size': [
+  '--setup-padding': [
+  '--setup-progress-background': [
+  '--setup-progress-fill': [
+  '--setup-progress-height': [
+  '--setup-radius': [
+  '--setup-row-gap': [
+  '--setup-row-hover-background': [
+  '--setup-row-next-background': [
+  '--setup-row-next-border': [
+  '--setup-row-padding-x': [
+  '--setup-row-padding-y': [
+  '--setup-row-radius': [
+  '--setup-shadow': [
+  '--setup-title-size': [
+  '--setup-width': [
+      count: 26,
+      count: 29,
+      count: 24,
+  '--tooltip-arrow-size': [
+  '--tooltip-background': [
+  '--tooltip-border': [
+  '--tooltip-border-width': [
+  '--tooltip-font-weight': [
+  '--tooltip-foreground': [
+  '--tooltip-gap': [
+  '--tooltip-kbd-background': [
+  '--tooltip-kbd-border': [
+  '--tooltip-kbd-font-size': [
+  '--tooltip-kbd-padding-x': [
+  '--tooltip-kbd-padding-y': [
+  '--tooltip-kbd-radius': [
+  '--tooltip-line-height': [
+  '--tooltip-max-width': [
+  '--window-control-active-scale': [
+  '--window-control-cluster-padding-inline': [
+  '--window-control-disc-active-filter': [
+  '--window-control-disc-shadow': [
+  '--window-control-focus-ring': [

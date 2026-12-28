@@ -37,6 +37,7 @@
 
 - Slice 31 (2026-12-27): layers & compositing verification §46 — 12-case catalogue as data (`src/lib/image-layers/` catalogue/blend-maths/stack: all 27 blend modes + behind/clear with PDF formulae, Porter-Duff partial alpha, opacity vs fill separation, deterministic dissolve, clipping chains, groups pass-through vs isolated, adjustment scoping, merge/flatten equivalence, blend-if split sliders, channel restrictions, knockout), server engine (`src/server/image-layers.ts`: live document stack report, blend preview over real composite), verification probes per case — **12/12 pass**; panel Layers & compositing section (catalogue search, report, blend preview, verify evidence), 5 new `image.*` auto-MCP (`layersCatalogue/verifyLayers/layersProbe/layersReport/blendPreview`, 373 image tools); verified unit tests 8/8 new. Honest scope: blend-if/knockout/channel restrictions are engine-verified, live layer-model wiring is follow-up; compound boxes stay unchecked (664 open).
 
+- Slice 35 (2026-12-28): generators & asset export §1 — layer-name syntax parser/planner (`name.png`, `200% name.jpg`, `name.png8/24/32`, `name.jpg-80`, `folder/name.png`, comma multi-asset, invalid-name diagnostics, duplicate/collision detection, stale-asset report, never deletes user files), per-document enable + `<doc>-assets` default/custom workspace-guarded folder, auto-export on enable/run, declarative server-side pipeline hooks (Adobe binary generator plugins status-only), Export Layers to Files (prefix/format/trim/ICC/transparency), Export Artboards + Layer Comps to Files/PDF, Quick Export PNG/JPEG with remembered settings + location preference, Export As PNG/JPEG/GIF (SVG status-only, no vectoriser) scale 0.5x–4x + custom/suffix/per-layer/per-artboard, quality/transparency/matte/metadata policy (slice 28) + colour-space convert/embed profile (slice 29); `src/lib/image-generators.ts` + `src/server/image-generators.ts`, panel Generators & export section (EN/CS/SK), 10 new `image.*` auto-MCP (`generatorCatalogue/generatorPlan/setGeneratorsEnabled/runGenerators/exportLayersToFiles/exportArtboards/exportLayerComps/quickExport/exportAs/generatorHooks`); verified unit tests + `scripts/image-smoke.ts` slice-35 checks. Compound boxes stay unchecked until every clause verifies in the live client.
 - Slice 30 (2026-12-27): selection & masking verification §45 — 12-case catalogue as data (`src/lib/image-selection/` catalogue/mask-maths/refine: add/subtract/intersect/xor algebra over partial alpha, gaussian feather, expand/contract morphology, smooth majority filter, refine edge radius/smart-radius/contrast/shift-edge, decontaminate colours unmultiply, colour range sampled colours + fuzziness + localized clusters + skin-tone preset, focus area gradient-energy mask, channel calculations/Apply Image maths with scale/offset/invert/mask, alpha-channel save/load round-trip + coverage/bounds/centroid/histogram, marching-ants 50% marching-squares contour with dash phase, layer-mask density/feather + quick-mask overlay), server engine (`src/server/image-selection.ts`: live document selection report with contour + skin-tone/focus readouts over the real composite, refine over the document's actual selection with mask PNG preview), verification probes per case — **12/12 pass**; panel Selection & masking section (catalogue search, report, refine controls + preview, verify evidence), 5 new `image.*` auto-MCP (`selectionCatalogue/verifySelection/selectionProbe/selectionReport/refineSelection`, 368 image tools); verified unit tests 7/7 new. Honest scope: refine edge is the classic radius/contrast/shift model, not learned matting; focus area is gradient energy, not depth; compound boxes stay unchecked (652 open).
 - Slice 29 (2026-12-27): colour management & ICC verification §44 — binary ICC v2 matrix profiles, JPEG APP2/PNG iCCP embedding, assign vs convert, mismatch policy, proof presets, gamut statistics, 6 new `image.*` auto-MCP (363 image tools); compound boxes stay unchecked.
 
@@ -96,16 +97,16 @@
 - [ ] Save a Copy; Save with maximise-compatibility composite toggle
 - [ ] PSD save options: layer compression, alpha channels, spot colours, annotations, colour profile embed
 - [ ] PSB save for large documents; auto-switch prompt at PSD limits
-- [ ] Export As: PNG/JPEG/GIF/SVG formats, scale 0.5x–4x + custom, suffix, per-artboard/per-layer export
-- [ ] Export As: quality, transparency, matte, metadata (none/copyright/contact/all), colour space convert + embed profile
-- [ ] Quick Export as PNG/JPEG with remembered settings; export location preference
+- [ ] Export As: PNG/JPEG/GIF/SVG formats, scale 0.5x–4x + custom, suffix, per-artboard/per-layer export — slice 35 scope (see Slice progress; compound box stays unchecked)
+- [ ] Export As: quality, transparency, matte, metadata (none/copyright/contact/all), colour space convert + embed profile — slice 35 scope (see Slice progress; compound box stays unchecked)
+- [ ] Quick Export as PNG/JPEG with remembered settings; export location preference — slice 35 scope (see Slice progress; compound box stays unchecked)
 - [ ] Save for Web (Legacy): 2-up/4-up compare, GIF/PNG-8/PNG-24/JPEG/WBMP, palette, dither, lossy, transparency, matte, interlace/progressive, slice selection, preview in browser, image size + percent, metadata, colour reduction algorithms (perceptual/selective/adaptive/restrictive/custom), web snap, clip to artboard
-- [ ] Export Layers to Files (prefix, format, trim, ICC, transparency)
-- [ ] Export Artboards to Files / to PDF; Layer Comps to Files / to PDF (§5)
+- [ ] Export Layers to Files (prefix, format, trim, ICC, transparency) — slice 35 scope (see Slice progress; compound box stays unchecked)
+- [ ] Export Artboards to Files / to PDF; Layer Comps to Files / to PDF (§5) — slice 35 scope (see Slice progress; compound box stays unchecked)
 - [ ] Export colour lookup tables (.cube/.3dl/.look/.icc) from adjustment stack
 - [ ] Export paths to Illustrator (.ai); export video (§20); export 3D layer status (§20)
-- [ ] Image Assets / Generators: layer-name syntax (`name.png`, `200% name.jpg`, `name.png8`, quality `name.jpg-80`, subfolder `folder/name.png`) auto-export on change, default folder `<doc>-assets`, enable/disable per document
-- [ ] Generator plugins API equivalent (server-side asset pipeline hooks)
+- [ ] Image Assets / Generators: layer-name syntax (`name.png`, `200% name.jpg`, `name.png8`, quality `name.jpg-80`, subfolder `folder/name.png`) auto-export on change, default folder `<doc>-assets`, enable/disable per document — slice 35 scope (see Slice progress; compound box stays unchecked)
+- [ ] Generator plugins API equivalent (server-side asset pipeline hooks) — slice 35 scope (see Slice progress; compound box stays unchecked)
 - [ ] Package / collect linked assets + fonts report
 - [ ] File Info dialog: basic, IPTC, EXIF/camera data, GPS, origin, advanced XMP, raw data
 - [ ] Metadata: edit title/author/description/keywords/copyright status/URL; XMP sidecar for RAW
@@ -960,3 +961,33 @@
 - [ ] Shadows/Highlights amount/tone/colour/midtone/clip (radius blur partial); HDR Toning methods (local adaptation partial)
 - [ ] Match Colour stats/intensity/fade/neutralize, Replace Colour fuzziness, Equalize CDF, Auto Tone/Contrast/Colour, Variations, Desaturate
 - [ ] Apply Image/Calculations channel/invert/blend/opacity/mask/preserve transparency; adjustment-layer clip/mask/blend/opacity mix; split test-chart preview
+
+## 51. Retouching & Repair Verification
+
+- [ ] Spot Healing proximity match annulus, create-texture mean/std synthesis, content-aware border-continuity scoring (PatchMatch partial)
+- [ ] Healing Brush aligned/fixed source tracking, two-band diffusion texture over destination colour (Poisson partial)
+- [ ] Patch source/destination direction, transparent texture-only, structure/colour adaptation
+- [ ] Content-Aware Move hole fill + placement, Extend keeps original, structure/colour adaptation
+- [ ] Content-Aware Fill sampling modes, colour adaptation, rotation/scale/mirror candidates, output targets
+- [ ] Clone Stamp aligned mapping, sample modes + ignore adjustment layers, clone-source offset/scale/rotation/flip, overlay opacity/blend
+- [ ] Red Eye red-dominance detection, pupil size + darken amount
+- [ ] Blur strength, Sharpen unsharp + protect detail, Smudge carry + finger painting
+- [ ] Dodge/Burn shadows/midtones/highlights weights, exposure, protect tones, airbrush build-up
+- [ ] Sponge saturate/desaturate flow, vibrance weighting toggle
+- [ ] Dust & Scratches radius/threshold median, Despeckle edge-preserving, Reduce Noise strength/detail
+- [ ] Sample-all-layers composite, output current/new/duplicate, remove-after-each-stroke state; synthetic-scene preview (AI remove/generative status-only §17)
+
+## 52. History, Undo & Snapshots Verification
+
+- [ ] State list with labels, current-state indicator, click-to-revert jump clamped to depth
+- [ ] Undo/Redo toggle vs step backward/forward; undo past beginning and empty redo no-op
+- [ ] History states preference cap + oldest-first eviction (200 full-record cap partial vs 1–1000)
+- [ ] Non-linear history keeps redo branch after new edit; linear clears it
+- [ ] Layer visibility changes undoable toggle records/skips state
+- [ ] Snapshots full/merged/current-layer, rename/delete/restore, brush-source flag, cap
+- [ ] Auto-create first snapshot once on first edit; snapshot on save trigger
+- [ ] New document from snapshot/state and duplicate state with seeded edit log
+- [ ] History brush source snapshot/state/purged refusal, opacity/flow blend; art-history style/area/tolerance dab plan
+- [ ] Purge clears past+future, keeps snapshots/present, memory reclaim estimate (allocator partial)
+- [ ] Edit log session/detailed formats, file/metadata targets, entry cap
+- [ ] History persistence round-trip, legacy bare-entry normalisation, corrupt fallback (cross-device sync partial)

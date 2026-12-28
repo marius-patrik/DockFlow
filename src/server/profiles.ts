@@ -3,12 +3,14 @@ import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import { parseYaml } from '@/lib/parse-yaml';
+import { stringifyYaml } from '@/lib/stringify-yaml';
 import { jsonObjectInput } from './bounded-json';
 import { protectedProcedure, t } from './procedure';
 
 /**
  * User profile folders on disk: data/profiles/<userId>/<profileId>/
- * {profile,layout,color,ui-icons,file-icons,context-menu,keybindings,video}.json — the same folder
+ * {profile,layout,color,ui-icons,file-icons,context-menu,keybindings,video}.yaml — the same folder
  * shape as the built-ins in repo profiles/. The settings record
  * (Postgres, per account) is the sync source of truth; `sync` mirrors
  * it to folders so profiles are real files the user can inspect/copy,
@@ -57,15 +59,17 @@ async function writeProfileFolder(
   const dir = path.join(base, profile.manifest.id);
   if (!dir.startsWith(base + path.sep)) throw new Error('Invalid profile id');
   await mkdir(dir, { recursive: true, mode: 0o700 });
-  await writeFile(path.join(dir, 'profile.json'), `${JSON.stringify(profile.manifest, null, 2)}\n`);
+  await writeFile(path.join(dir, 'profile.yaml'), stringifyYaml(profile.manifest));
+  await rm(path.join(dir, 'profile.json'), { force: true });
   for (const kind of LAYER_KINDS) {
-    const file = `${kind}.json`;
+    const file = `${kind}.yaml`;
     const doc = profile.layers[kind];
     if (doc && typeof doc === 'object') {
-      await writeFile(path.join(dir, file), `${JSON.stringify(doc, null, 2)}\n`);
+      await writeFile(path.join(dir, file), stringifyYaml(doc));
     } else {
       await rm(path.join(dir, file), { force: true });
     }
+    await rm(path.join(dir, `${kind}.json`), { force: true });
   }
 }
 
@@ -96,12 +100,18 @@ export const profilesRouter = t.router({
     const profiles: unknown[] = [];
     for (const entry of await readdir(base).catch(() => [])) {
       try {
-        const manifest = JSON.parse(await readFile(path.join(base, entry, 'profile.json'), 'utf8'));
+        const manifest = parseYaml(
+          await readFile(path.join(base, entry, 'profile.yaml'), 'utf8').catch(() =>
+            readFile(path.join(base, entry, 'profile.json'), 'utf8'),
+          ),
+        );
         const layers: Record<string, unknown> = {};
         for (const kind of LAYER_KINDS) {
           try {
-            layers[kind] = JSON.parse(
-              await readFile(path.join(base, entry, `${kind}.json`), 'utf8'),
+            layers[kind] = parseYaml(
+              await readFile(path.join(base, entry, `${kind}.yaml`), 'utf8').catch(() =>
+                readFile(path.join(base, entry, `${kind}.json`), 'utf8'),
+              ),
             );
           } catch {
             // missing layer file is fine
@@ -115,3 +125,14 @@ export const profilesRouter = t.router({
     return { profiles };
   }),
 });
+ * User profile folders on disk: .data/user-profiles/<userId>/<profileId>/
+ * {profile,layout,color,ui-icons,file-icons,context-menu,keybindings,video}.json — the same folder
+ * shape as the built-ins in repo .data/resourcepacks/. The settings record
+  const base = path.join(ROOT, '.data', 'user-profiles');
+  await writeFile(path.join(dir, 'profile.json'), `${JSON.stringify(profile.manifest, null, 2)}\n`);
+    const file = `${kind}.json`;
+      await writeFile(path.join(dir, file), `${JSON.stringify(doc, null, 2)}\n`);
+  /** Mirror the account's user profiles to .data/user-profiles/<userId>/. */
+        const manifest = JSON.parse(await readFile(path.join(base, entry, 'profile.json'), 'utf8'));
+            layers[kind] = JSON.parse(
+              await readFile(path.join(base, entry, `${kind}.json`), 'utf8'),

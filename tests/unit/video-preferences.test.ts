@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import settingsSchema from '../../settings.json';
+import { parseYaml } from '@/lib/parse-yaml';
+import settingsSchemaYaml from '../../settings.yaml';
+
+const settingsSchema: any = parseYaml(settingsSchemaYaml);
+
 import {
   defaultVideoPreferences,
   deriveVideoPreferenceEffects,
@@ -38,7 +42,7 @@ describe('video preferences catalogue (§17)', () => {
     }
   });
 
-  test('settings.json video section mirrors the catalogue (drift gate)', () => {
+  test('settings.yaml video section mirrors the catalogue (drift gate)', () => {
     const section = (
       settingsSchema as {
         sections: Array<{
@@ -176,5 +180,27 @@ describe('video preferences catalogue (§17)', () => {
     expect(effects.normalisationTargetLufs).toBe(-16);
     expect(effects.audioLanguageOrder).toEqual(['cs', 'en']);
     expect(effects.changedCount).toBe(3);
+  });
+
+  test('derived effects expose loop/shuffle/double-click defaults (dead-settings wiring)', () => {
+    const stock = deriveVideoPreferenceEffects(normalizeVideoPreferences({}));
+    expect(stock.loopDefault).toBe('off');
+    expect(stock.shuffleDefault).toBe(false);
+    expect(stock.doubleClick).toBe('fullscreen');
+    const custom = deriveVideoPreferenceEffects(
+      normalizeVideoPreferences({
+        'video.loopDefault': 'all',
+        'video.shuffleDefault': true,
+        'video.doubleClick': 'none',
+      }),
+    );
+    expect(custom.loopDefault).toBe('all');
+    expect(custom.shuffleDefault).toBe(true);
+    expect(custom.doubleClick).toBe('none');
+    const junk = deriveVideoPreferenceEffects(
+      normalizeVideoPreferences({ 'video.loopDefault': 'forever', 'video.doubleClick': 'zoom' }),
+    );
+    expect(junk.loopDefault).toBe('off');
+    expect(junk.doubleClick).toBe('fullscreen');
   });
 });

@@ -42,6 +42,11 @@ import {
 
 // Dialogs/palette lazy-load on first open (perf budget: nothing heavy in
 // the shell chunk that is not visible at first paint).
+const RemoteServerStartupGate = lazy(() =>
+  import('@/components/RemoteServerSwitcher').then((m) => ({
+    default: m.RemoteServerStartupGate,
+  })),
+);
 const AuthDialog = lazy(() =>
   import('@/components/AuthControls').then((m) => ({ default: m.AuthDialog })),
 );
@@ -429,7 +434,7 @@ function DockflowShell() {
   useEffect(() => installClipboardCapture(), []);
 
   // Warm panel chunks on idle so first panel opens are instant;
-  // general.prefetchStrategy picks pinned (default) / recents / all / off.
+  // general.prefetchStrategy picks all (default) / pinned / recents / off.
   const prefetchStrategy = useSetting<string>('general.prefetchStrategy');
   // biome-ignore lint/correctness/useExhaustiveDependencies: once per launch, launch strategy value
   useEffect(() => {
@@ -437,9 +442,9 @@ function DockflowShell() {
     const layoutText = state.layoutBlob ? JSON.stringify(state.layoutBlob) : '';
     const recents = PANEL_IDS.filter((id) => layoutText.includes(`"${id}"`));
     const strategy =
-      prefetchStrategy === 'recents' || prefetchStrategy === 'all' || prefetchStrategy === 'off'
+      prefetchStrategy === 'recents' || prefetchStrategy === 'pinned' || prefetchStrategy === 'off'
         ? prefetchStrategy
-        : 'pinned';
+        : 'all';
     prefetchPanelsOnIdle(strategy, state.pinnedPanels, recents);
   }, []);
 
@@ -1428,6 +1433,9 @@ function DockflowShell() {
       {zenMode ? null : <FloatingOmnibar />}
       {zenMode ? null : <ConnectionBanner />}
       <CoachMarks />
+      <Suspense fallback={null}>
+        <RemoteServerStartupGate />
+      </Suspense>
       <ClipboardSync />
       <MruSwitcher />
       <WindowOverview />
@@ -1533,3 +1541,344 @@ export default function App() {
     </QueryClientProvider>
   );
 }
+import { PinnedActivityBar, PinnedAppsHost, usePinnedPlacement } from '@/components/PinnedApps';
+  applyTabBarPosition,
+  type TabBarPosition,
+import { isPinnedActivityBarSide } from '@/lib/pinned-placement';
+  const secondarySidebarSideSetting = useSetting<string>('general.secondarySidebarSide');
+  const secondarySidebarWidthSetting = useSetting<number>('general.secondarySidebarWidth');
+  const shellEditMode = useAppStore((state) => state.shellEditMode);
+  // Layout edit mode guarantees every chrome surface is present and
+  // selectable: zen/hidden/collapsed state shows as badges in the
+  // editor, never by removing the surface being edited.
+  const chromeHidden = zenMode && !shellEditMode;
+  const pinnedPlacement = usePinnedPlacement();
+  const pinnedActivityBarSideSetting = useSetting<string>('general.activityBarSide');
+  // Vertical pinned surfaces (activity bar / side edge dock) sit in the
+  // shell row at their own edge, independent of the main sidebar side:
+  // DOM-first is the left edge in a row, the right edge in row-reverse.
+  const pinnedSurfaceSide =
+    pinnedPlacement === 'activity-bar'
+      ? isPinnedActivityBarSide(pinnedActivityBarSideSetting)
+        ? pinnedActivityBarSideSetting
+        : 'left'
+      : null;
+  const pinnedSurface = pinnedPlacement === 'activity-bar' ? <PinnedActivityBar /> : null;
+  const pinnedSurfaceFirst =
+    pinnedSurfaceSide !== null && (pinnedSurfaceSide === 'left') !== (sidebarPosition === 'right');
+  // general.prefetchStrategy picks pinned (default) / recents / all / off.
+      prefetchStrategy === 'recents' || prefetchStrategy === 'all' || prefetchStrategy === 'off'
+        : 'pinned';
+  // Tab bar position setting applies live (also set by dragging the
+  // tab bar in layout edit mode).
+  const tabBarPosition = useSetting<string>('appearance.tabBarPosition');
+  // biome-ignore lint/correctness/useExhaustiveDependencies: layoutReady re-applies once Dockview exists
+    if (['top', 'bottom', 'left', 'right'].includes(tabBarPosition)) {
+      applyTabBarPosition(tabBarPosition as TabBarPosition);
+  }, [tabBarPosition, layoutReady]);
+  // Secondary sidebar side setting applies live (moves its tabs;
+  // independent of the main sidebar's side).
+      isSecondarySidebarSide(secondarySidebarSideSetting) &&
+      secondarySidebarSideSetting !== useAppStore.getState().secondarySidebarSide
+      setSecondarySidebarSide(secondarySidebarSideSetting);
+  }, [secondarySidebarSideSetting]);
+  // Secondary sidebar width setting applies live when open. First run
+    if (typeof secondarySidebarWidthSetting === 'number') {
+      setSecondarySidebarWidth(secondarySidebarWidthSetting);
+  }, [secondarySidebarWidthSetting]);
+        open={shellEditMode || sidebarOpen}
+          {titlebarFull && !chromeHidden ? <TitleBar /> : null}
+          {chromeHidden ? null : <PinnedAppsHost position="top" />}
+            {pinnedSurfaceFirst && !chromeHidden ? pinnedSurface : null}
+            {chromeHidden ? null : <AppSidebar />}
+              {!titlebarFull && !chromeHidden ? <TitleBar /> : null}
+              {!statusbarFull && !chromeHidden ? <AppFooter /> : null}
+            {!pinnedSurfaceFirst && !chromeHidden ? pinnedSurface : null}
+          {chromeHidden ? null : <PinnedAppsHost />}
+          {statusbarFull && !chromeHidden ? <AppFooter /> : null}
+      {chromeHidden ? null : <FloatingOmnibar />}
+      {chromeHidden ? null : <ConnectionBanner />}
+import { saveWithConflictRetry } from '@/lib/save-queue/save-with-conflict-retry';
+        // A 409 means the stored layout moved past our base (another
+        // tab/device, or our own earlier save): re-read the current
+        // base and retry this blob against it silently instead of
+        // surfacing a conflict for a layout the user is looking at.
+        const result = await saveWithConflictRetry(
+          (baseUpdatedAt) => client.layouts.save.mutate({ data: { ...blob }, baseUpdatedAt }),
+          async () => (await client.layouts.get.query()).updatedAt ?? undefined,
+          layoutBaseRef.current,
+import { WindowModeIndicator } from '@/components/WindowModeIndicator';
+  toggleWindowMode,
+  applyLayoutPresetByIndex,
+  cycleDisplayZones,
+  moveActivePanelToAdjacentDisplayZone,
+  saveLayoutPreset,
+  snapActivePanelToDisplayZone,
+  cycleWindowFocusModeSetting,
+  navigateFocusHistory,
+  stackWindowById,
+        id: 'window.raise',
+        label: 'Raise window',
+        defaultBinding: 'mod+alt+pageup',
+          if (id) stackWindowById(id, 'raise');
+        id: 'window.lower',
+        label: 'Lower window',
+        defaultBinding: 'mod+alt+pagedown',
+          if (id) stackWindowById(id, 'lower');
+        id: 'window.bring-to-front',
+        label: 'Bring window to front',
+        defaultBinding: 'mod+alt+shift+pageup',
+          if (id) stackWindowById(id, 'front');
+        id: 'window.send-to-back',
+        label: 'Send window to back',
+        defaultBinding: 'mod+alt+shift+pagedown',
+          if (id) stackWindowById(id, 'back');
+        id: 'window.focus-back',
+        label: 'Focus previous window (history)',
+        defaultBinding: 'mod+alt+,',
+        handler: () => navigateFocusHistory(-1),
+        id: 'window.focus-forward',
+        label: 'Focus next window (history)',
+        defaultBinding: 'mod+alt+.',
+        handler: () => navigateFocusHistory(1),
+        id: 'window.move-mode',
+        label: 'Move window mode (arrows/hjkl, Enter to exit)',
+        defaultBinding: 'mod+alt+shift+m',
+        handler: () => toggleWindowMode('move'),
+        id: 'window.resize-mode',
+        label: 'Resize window mode (arrows/hjkl, Enter to exit)',
+        defaultBinding: 'mod+alt+shift+r',
+        handler: () => toggleWindowMode('resize'),
+        id: 'window.cycle-focus-mode',
+        label: 'Cycle window focus mode',
+        handler: () => cycleWindowFocusModeSetting(),
+        id: 'window.save-layout-preset',
+        label: 'Save layout preset',
+        handler: () => saveLayoutPreset(),
+      ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) =>
+          id: `window.apply-layout-preset-${n}`,
+          label: `Apply layout preset ${n}`,
+          handler: () => applyLayoutPresetByIndex(n - 1),
+        id: 'window.cycle-display-zones',
+        label: 'Cycle display zones layout',
+        handler: () => cycleDisplayZones(),
+        id: 'window.move-to-next-display',
+        label: 'Move window to next display zone',
+        defaultBinding: 'mod+alt+shift+]',
+        handler: () => moveActivePanelToAdjacentDisplayZone(1),
+        id: 'window.move-to-previous-display',
+        label: 'Move window to previous display zone',
+        defaultBinding: 'mod+alt+shift+[',
+        handler: () => moveActivePanelToAdjacentDisplayZone(-1),
+      ...[1, 2, 3, 4].map((n) =>
+          id: `window.snap-to-display-${n}`,
+          label: `Snap window to display zone ${n}`,
+          handler: () => snapActivePanelToDisplayZone(n - 1),
+            {pinnedSurfaceFirst && !zenMode ? pinnedSurface : null}
+                    pinnedTabs={{
+                      enabled: true,
+                      compact: getSettingsValues()['editor.pinnedTabSizing'] === 'compact',
+                      contextMenuItem: false,
+            {!pinnedSurfaceFirst && !zenMode ? pinnedSurface : null}
+      <WindowModeIndicator />
+import i18n from '@/i18n';
+import { EDITOR_ACTION_COMMANDS, runEditorAction } from '@/lib/editor-actions';
+import { APP_VERSION } from '@/lib/help/app-version';
+import { handleKeybindingEvent, registerCommand, runCommandById } from '@/lib/keybindings';
+  activatePanelById,
+  editorPanelId,
+  focusFirstEditorGroup,
+  moveActivePanelToSecondarySidebar,
+import { requestLineReveal } from '@/lib/outline';
+import { PALETTE_OPEN_EVENT, requestPaletteOpen } from '@/lib/palette/palette-open-request';
+import { replaceDynamicCommands } from '@/lib/palette/replace-dynamic-commands';
+import { navigateShellPanelHistory, recordShellPanelActivation } from '@/lib/panel-history';
+import { SNIPPETS_PATH, SNIPPETS_TEMPLATE } from '@/lib/snippets/parse-code-snippets';
+  parseWorkspaceSymbolResults,
+  WORKSPACE_SYMBOL_QUERY,
+} from '@/lib/symbols/parse-workspace-symbol-results';
+import { parseWorkspaceTasks } from '@/lib/tasks/parse-workspace-tasks';
+import { runActiveToolbarAction, runToolbarAction } from '@/lib/toolbar';
+import { resolveUpdateChannel } from '@/lib/workbench-options/resolve-settings-batch4';
+  // Placement to restore when the activity bar is toggled back on.
+  const lastPinnedPlacement = useRef('activity-bar');
+          ['git.branch-command', 'Create branch', 'git.new-branch'],
+          ['git.checkout-command', 'Checkout branch', 'git.branches'],
+          ['git.stash-command', 'Stash changes', 'git.stash'],
+          ['git.merge-command', 'Merge branch', 'git.merge'],
+          ['general.settings-json', 'Open settings JSON', 'json'],
+          ['general.keybindings-json', 'Open keybindings JSON', 'keybindings'],
+          ['general.select-icon-theme', 'Select icon theme / profile', 'profiles'],
+          ['general.manage-profiles', 'Manage profiles', 'profiles'],
+          ['general.extensions', 'Show extensions (language servers)', 'language-servers'],
+          ['general.sync-configure', 'Configure settings sync', 'form'],
+      // Editor actions on the active panel's Monaco editor, via the
+      // editor-action bus. Canonical ids are the Monaco/VS Code action
+      // ids themselves; no default bindings — keymaps are profile data.
+      ...EDITOR_ACTION_COMMANDS.map(([id, label]) =>
+          category: 'Editor',
+            runEditorAction(useAppStore.getState().activePanelId, id);
+        id: 'file.save-all',
+        label: 'Save all',
+          const dirty = useAppStore.getState().dirtyFiles;
+          for (const [path, isDirty] of Object.entries(dirty)) {
+            if (isDirty) runToolbarAction(editorPanelId(path), 'file.save');
+        id: 'view.toggle-fullscreen',
+        label: 'Toggle full screen',
+          if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+          else void document.documentElement.requestFullscreen().catch(() => undefined);
+        id: 'view.toggle-activity-bar',
+        label: 'Toggle activity bar',
+          const current = loadLocalSettings().values['general.pinnedPlacement'];
+          if (current === 'hidden') {
+              'general.pinnedPlacement': lastPinnedPlacement.current,
+          } else {
+            if (typeof current === 'string') lastPinnedPlacement.current = current;
+            updateSettingsValues({ 'general.pinnedPlacement': 'hidden' });
+      // Batch-3 canonicals (docs/plans/vscode-commands-batch3.md):
+      // search reveal, terminal/window, focus/move, panel history.
+          ['search.show', 'Find in files', false],
+          ['search.show-replace', 'Replace in files', true],
+      ).map(([id, label, replace]) =>
+          category: 'Search',
+            runCommandById('view.show-search');
+            if (replace) {
+              requestAnimationFrame(() =>
+                window.dispatchEvent(new CustomEvent('dockflow:search-replace')),
+        id: 'terminal.new',
+        label: 'New terminal',
+        handler: () => openPanel('terminal'),
+        id: 'window.new',
+        label: 'New window',
+        handler: () => window.open(window.location.href, '_blank'),
+        id: 'window.close',
+        label: 'Close window',
+        handler: () => window.close(),
+        id: 'view.focus-first-group',
+        label: 'Focus first editor group',
+        handler: () => focusFirstEditorGroup(),
+        id: 'view.move-panel-to-secondary-sidebar',
+        label: 'Move panel to secondary sidebar',
+        handler: () => moveActivePanelToSecondarySidebar(),
+          ['window.navigate-back', 'Navigate back', -1],
+          ['window.navigate-forward', 'Navigate forward', 1],
+      ).map(([id, label, direction]) =>
+            const panelId = navigateShellPanelHistory(direction);
+            if (panelId) activatePanelById(panelId);
+      // Batch-4 canonicals (docs/plans/vscode-commands-batch4.md):
+      // open folder, updates, snippets, tasks, workspace symbols.
+        id: 'file.open-folder',
+        label: 'Open folder / workspace',
+          openPanel('files');
+          requestAnimationFrame(() =>
+            window.dispatchEvent(new CustomEvent('dockflow:open-folder')),
+        id: 'general.check-for-updates',
+        label: 'Check for updates',
+          const channel = resolveUpdateChannel(loadLocalSettings().values['update.channel']);
+          if (channel === 'none') {
+              title: i18n.t('workbenchCommands.updatesOff'),
+              description: i18n.t('workbenchCommands.updatesOffHint'),
+            return;
+          void fetch('/api/health')
+            .then((response) => {
+              if (!response.ok) throw new Error(String(response.status));
+              toast.add({
+                title: i18n.t('workbenchCommands.upToDate', { version: APP_VERSION }),
+                description: i18n.t('workbenchCommands.upToDateHint', { channel }),
+              });
+            })
+            .catch((error: unknown) =>
+              toast.add({
+                title: i18n.t('workbenchCommands.updateCheckFailed'),
+                description: error instanceof Error ? error.message : String(error),
+              }),
+            );
+        id: 'editor.configure-snippets',
+        label: 'Configure user snippets',
+          void (async () => {
+              await client.files.read.query({ path: SNIPPETS_PATH });
+              await client.files.write.mutate({
+                path: SNIPPETS_PATH,
+                content: SNIPPETS_TEMPLATE,
+              });
+            useAppStore.getState().openFile(SNIPPETS_PATH);
+          })().catch((error: unknown) =>
+              title: i18n.t('workbenchCommands.snippetsFailed'),
+              description: error instanceof Error ? error.message : String(error),
+        id: 'tasks.run',
+        label: 'Run task',
+        category: 'Tasks',
+          void (async () => {
+            const read = async (path: string) => {
+              try {
+                return (await client.files.read.query({ path })).content;
+              } catch {
+                return null;
+              }
+            };
+            const tasks = parseWorkspaceTasks(
+              await read('package.json'),
+              await read('.vscode/tasks.json'),
+            );
+            if (tasks.length === 0) {
+              toast.add({
+                title: i18n.t('workbenchCommands.noTasks'),
+                description: i18n.t('workbenchCommands.noTasksHint'),
+              });
+              return;
+            replaceDynamicCommands(
+              'workspace-tasks',
+              tasks.map((task) => ({
+                id: `tasks.run.${task.id}`,
+                label: i18n.t('workbenchCommands.runTask', { label: task.label }),
+                category: 'Tasks',
+                defaultBinding: '',
+                handler: () => {
+                  openPanel('terminal');
+                  requestAnimationFrame(() =>
+                    window.dispatchEvent(
+                      new CustomEvent('dockflow:terminal-run', {
+                        detail: { command: task.command },
+                      }),
+                    ),
+                  );
+                },
+              })),
+            );
+            requestPaletteOpen(i18n.t('workbenchCommands.runTask', { label: '' }).trim());
+          })();
+        id: 'editor.show-all-symbols',
+        label: 'Go to symbol in workspace',
+          void (async () => {
+            const { results } = await client.files.search.query({
+              query: WORKSPACE_SYMBOL_QUERY,
+              options: { regex: true, caseSensitive: true, maxResults: 1000 },
+            const symbols = parseWorkspaceSymbolResults(results);
+            if (symbols.length === 0) {
+              toast.add({ title: i18n.t('workbenchCommands.noSymbols') });
+              return;
+            replaceDynamicCommands(
+              'workspace-symbols',
+              symbols.map((symbol) => ({
+                id: `symbol.${symbol.path}:${symbol.line}`,
+                label: `${i18n.t('workbenchCommands.symbol', { name: symbol.name })} — ${symbol.kind} · ${symbol.path}:${symbol.line}`,
+                category: 'Symbols',
+                defaultBinding: '',
+                handler: () => {
+                  useAppStore.getState().openFile(symbol.path);
+                  requestLineReveal(symbol.path, symbol.line);
+                },
+              })),
+            );
+            requestPaletteOpen(i18n.t('workbenchCommands.symbol', { name: '' }).trim());
+          })().catch((error: unknown) =>
+              title: i18n.t('workbenchCommands.noSymbols'),
+              description: error instanceof Error ? error.message : String(error),
+    const unsubscribeHistory = useAppStore.subscribe((state, previous) => {
+      if (state.activePanelId !== previous.activePanelId) {
+        recordShellPanelActivation(state.activePanelId);
+    disposers.push(unsubscribeHistory);
+    window.addEventListener(PALETTE_OPEN_EVENT, onOpenPalette);
+      window.removeEventListener(PALETTE_OPEN_EVENT, onOpenPalette);
+  }, [client]);
+      className={`${resolvedTheme === 'dark' ? 'dark' : 'light'} h-dvh bg-(--shell-background) text-(--shell-foreground)`}

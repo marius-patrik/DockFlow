@@ -20,6 +20,7 @@ import { toast } from '@/components/ui/toast';
 import { currentAccountEpoch, isCurrentAccount } from '@/lib/account-epoch';
 import { useSession } from '@/lib/auth-client';
 import { dangerousSettingChange } from '@/lib/dangerous-setting/dangerous-setting-change';
+import { APP_VERSION } from '@/lib/help/app-version';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import {
   consumePendingSettingsField,
@@ -103,6 +104,11 @@ const LanguageServersSettings = lazy(() =>
     default: module.LanguageServersSettings,
   })),
 );
+const RemoteServerSettings = lazy(() =>
+  import('@/components/RemoteServerSwitcher').then((module) => ({
+    default: module.RemoteServerSettings,
+  })),
+);
 const prefetchLanguageServers = () => void import('@/components/LanguageServersSettings');
 const prefetchThemeEditor = () => void import('@/components/ThemeEditor');
 const prefetchContextMenuEditor = () => void import('@/components/ContextMenuEditor');
@@ -117,7 +123,7 @@ function ViewFallback({ label }: { label: string }) {
 }
 
 /**
- * Settings panel: the form is rendered dynamically from `settings.json`
+ * Settings panel: the form is rendered dynamically from `settings.yaml`
  * (project root). Values persist in localStorage instantly and, when
  * signed in, per-account in Postgres via the `settings` tRPC router.
  * On sign-in the newer copy (by updatedAt) wins.
@@ -704,6 +710,13 @@ export function SettingsPanel() {
         ]
       : []),
     {
+      id: 'view-remote-servers',
+      group: 'Advanced',
+      label: 'Remote servers',
+      active: tab === 'remote-servers',
+      onSelect: () => setTab('remote-servers'),
+    },
+    {
       id: 'view-language-servers',
       group: 'Advanced',
       label: 'Language servers',
@@ -754,17 +767,25 @@ export function SettingsPanel() {
             </Button>
           </Alert>
         ) : null}
-        <p className="border-b border-border px-6 py-2 text-xs text-muted-foreground">
-          {activeProfileLabel
-            ? t('settingsProfileScope', {
-                profile: activeProfileLabel,
-                defaultValue:
-                  'Settings for the {{profile}} profile — each profile keeps its own settings.',
-              })
-            : t('settingsNoProfileScope', {
-                defaultValue:
-                  'Settings for the custom stack (no profile) — each profile keeps its own settings.',
-              })}
+        <p className="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-border px-6 py-2 text-xs text-muted-foreground">
+          <span>
+            {activeProfileLabel
+              ? t('settingsProfileScope', {
+                  profile: activeProfileLabel,
+                  defaultValue:
+                    'Settings for the {{profile}} profile — each profile keeps its own settings.',
+                })
+              : t('settingsNoProfileScope', {
+                  defaultValue:
+                    'Settings for the custom stack (no profile) — each profile keeps its own settings.',
+                })}
+          </span>
+          <span data-app-version="" className="shrink-0 tabular-nums">
+            {t('settingsAppVersion', {
+              version: APP_VERSION,
+              defaultValue: 'Dockflow version {{version}}',
+            })}
+          </span>
         </p>
 
         {tab === 'profiles' ? (
@@ -801,6 +822,12 @@ export function SettingsPanel() {
           <ScrollArea className="min-h-0 flex-1">
             <Suspense fallback={<ViewFallback label="Loading host access…" />}>
               <HostAccessAdmin />
+            </Suspense>
+          </ScrollArea>
+        ) : tab === 'remote-servers' ? (
+          <ScrollArea className="min-h-0 flex-1">
+            <Suspense fallback={<ViewFallback label="Loading remote servers…" />}>
+              <RemoteServerSettings />
             </Suspense>
           </ScrollArea>
         ) : tab === 'language-servers' ? (

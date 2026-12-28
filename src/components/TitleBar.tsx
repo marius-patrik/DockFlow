@@ -45,3 +45,23 @@ export function TitleBar() {
     </header>
   );
 }
+ * bar, `windowed` hides it while fullscreen, `auto` is stock;
+ * `window.titleBarStyle: native` hides it too (OS/browser chrome is
+ * the title bar). Edit mode always shows it so it stays configurable.
+  const nativeStyle = resolveTitleBarStyle(useSetting('window.titleBarStyle')) === 'native';
+  // Window activity stamp: html[data-window-active] drives the inactive
+  // title bar colour (--titlebar-inactive-background) in index.css.
+    const stamp = () => {
+      document.documentElement.dataset.windowActive = String(document.hasFocus());
+    };
+    stamp();
+    window.addEventListener('focus', stamp);
+    window.addEventListener('blur', stamp);
+    return () => {
+      window.removeEventListener('focus', stamp);
+      window.removeEventListener('blur', stamp);
+      delete document.documentElement.dataset.windowActive;
+    };
+    nativeStyle || visibility === 'never' || (visibility === 'windowed' && fullscreen);
+      data-shell-titlebar
+      className="relative z-20 flex h-(--titlebar-height-px) shrink-0 items-center bg-(--titlebar-background) px-(--shell-spacing) text-(--titlebar-foreground) border-b border-(--titlebar-border) select-none"
