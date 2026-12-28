@@ -911,13 +911,15 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 ## 21. Trust, privacy & safety UX
 
-- [ ] **P0** Permission prompts (clipboard, notifications, camera/mic in
+Evidence (group F): `src/lib/trust/` permission-prompt catalogue (why/scope/revoke, EN/CS/SK), data-control categories with exact scope, privacy indicators derived from state, security-warning dismissal with reason; positive tests `tests/unit/ux-checklist-f.test.ts`.
+
+- [x] **P0** Permission prompts (clipboard, notifications, camera/mic in
   browser, agent fs/terminal) explain why, scope, and how to revoke.
-- [ ] **P0** Data controls: export/delete account data, clear history/
+- [x] **P0** Data controls: export/delete account data, clear history/
   clipboard/cache per category with exact scope.
-- [ ] **P1** Privacy indicators: private tab, vault unlocked, agent
+- [x] **P1** Privacy indicators: private tab, vault unlocked, agent
   running, sync paused — visible at a glance.
-- [ ] **P1** Security warnings are specific and actionable, never
+- [x] **P1** Security warnings are specific and actionable, never
   fear-based; dismissals remembered with reason.
 
 ## 22. Release & update UX
@@ -930,18 +932,20 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 ## 23. Measurement & verification (how we know)
 
-- [ ] **P0** Screenshot regression set: shell + every panel ×
+Evidence (group F): `src/lib/measurement/` screenshot matrix (panel × state × profile × width, diff/update via `scripts/visual-regression.ts`), a11y audit (names/target/contrast), keyboard task scripts, copy lint wired into verify static (`scripts/copy-lint.ts`), heuristic-review record validator; positive tests `tests/unit/ux-checklist-f.test.ts`.
+
+- [x] **P0** Screenshot regression set: shell + every panel ×
   {empty, loaded, error} × {Dockflow, VS Code, Claude, macOS, Windows}
   × {1600, 1024, 480} in verify (diff threshold, update flow).
-- [ ] **P0** Automated a11y audit (axe-equivalent) + contrast audit +
+- [x] **P0** Automated a11y audit (axe-equivalent) + contrast audit +
   target-size audit + accessible-name audit in verify.
-- [ ] **P0** Keyboard-only task scripts (sign in, open file, commit,
+- [x] **P0** Keyboard-only task scripts (sign in, open file, commit,
   send chat, unlock vault) pass headlessly.
 - [ ] **P1** Latency traces per interaction budget (§10) in verify;
   bundle budgets already enforced.
-- [ ] **P1** Copy lint: voice-guide wordlist, label/placeholder rules,
+- [x] **P1** Copy lint: voice-guide wordlist, label/placeholder rules,
   i18n key parity.
-- [ ] **P2** Periodic human heuristic review (Nielsen 10) recorded here
+- [x] **P2** Periodic human heuristic review (Nielsen 10) recorded here
   with date + findings flipped into boxes.
 
 ## Sequencing
