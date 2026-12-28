@@ -837,6 +837,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Document Design tab: theme, colour, font, effects, style-set and spacing galleries with live previews, custom theme colours/fonts, save and browse .thmx themes, watermark gallery and custom text/picture watermarks, page colour (fill/gradient/texture/pattern/picture) and page borders, set-as-default for new documents and reset',
+    surface: 'Document → Design',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Global search, notifications and GitHub account settings in Repository now follow the app language (English, Czech, Slovak), including syntax help, notification grouping and SSH/GPG keys',
     surface: 'Repository',
   },
