@@ -260,3 +260,37 @@ describe('UX phase 47 form-error adoption wave 5 wiring', () => {
     expect(source).toContain('<FormErrorSummary errors={nameErrors} />');
     expect(source).toContain('<RequiredMark />');
     expect(source).not.toContain('disabled={!name.trim()}');
+describe('UX phase 51 form-error adoption wave 9 wiring', () => {
+  test('untitled save-as explains blank on Enter and click alike', () => {
+    const source = readSource('src/panels/EditorPanel.tsx');
+    expect(source).toContain('untitled-path-error');
+    expect(source).toContain('<FormErrorSummary errors={saveAsErrors} />');
+    expect(source).toContain("if (event.key === 'Enter') submitSaveAs();");
+    expect(source).not.toContain('disabled={!saveAsPath.trim()');
+  test('diagram rename explains blank without clicking a disabled button', () => {
+    const source = readSource('src/panels/FlowPanel.tsx');
+    expect(source).toContain('diagram-name-error');
+    expect(source).not.toContain("getElementById('diagram-rename-save')?.click()");
+  test('image preset group labels the name and explains blank', () => {
+    const source = readSource('src/components/image/PresetsSection.tsx');
+    expect(source).toContain('image-preset-group-name-error');
+    expect(source).toContain('<FormErrorSummary errors={groupErrors} />');
+    expect(source).toContain('htmlFor="image-preset-group-name"');
+    expect(source).not.toContain('disabled={!groupName.trim()}');
+describe('UX phase 53 form-error adoption wave 11 wiring', () => {
+  test('GitHub team dialog explains blank name, Enter submits', () => {
+    const source = readSource('src/components/github/orgs.tsx');
+    expect(source).toContain('htmlFor="github-team-name"');
+    expect(source).toContain('github-team-name-error');
+    expect(source).toContain('<FormErrorSummary errors={errors} />');
+    expect(source).toContain("focusFormField('github-team-name')");
+    expect(source).not.toContain('disabled={!name.trim() || pending}');
+  test('Actions secret/variable forms explain blank fields', () => {
+    const source = readSource('src/components/github/settings-actions.tsx');
+    expect(source).toContain('htmlFor="github-secret-name"');
+    expect(source).toContain('htmlFor="github-secret-value"');
+    expect(source).toContain('htmlFor="github-variable-name"');
+    expect(source).toContain('<FormErrorSummary errors={secretErrors} />');
+    expect(source).toContain('<FormErrorSummary errors={variableErrors} />');
+    expect(source).not.toContain('disabled={!secretName.trim()');
+    expect(source).not.toContain('disabled={!variableName.trim()');

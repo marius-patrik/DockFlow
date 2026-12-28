@@ -7,7 +7,6 @@ export const DEFAULT_PINNED_PANELS: readonly string[] = [
   'files',
   'git',
   'github',
-  'editor',
   'flow',
   'data',
   'document',

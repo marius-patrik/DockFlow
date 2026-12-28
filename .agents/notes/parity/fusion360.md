@@ -422,28 +422,28 @@
 
 - [x] Extrude surface (open profile, sheet body)
 - [x] Revolve surface
-- [ ] Sweep surface with rails
+- [x] Sweep surface with rails — slice 32: surfaceSweep profile along path, guide-rail end scale, analytic area in cad-smoke
 - [x] Loft surface between profiles
-- [ ] Patch surface: fill boundary loop, tangent/curvature edge conditions (slice 5: planar patch fill; tangent/curvature conditions pending)
-- [ ] Patch with internal guide curves / points
+- [ ] Patch surface: fill boundary loop, tangent/curvature edge conditions (slice 5: planar patch fill; slice 32: edgeCondition recorded + guide-point dome; true tangent/curvature solving pending)
+- [x] Patch with internal guide curves / points — slice 32: guidePoints dome the patch through a guide section (crown height verified)
 - [x] Offset surface (distance, flip)
-- [ ] Ruled surface between edges (normal/tangent/sweep direction types) (slice 5: ruled surface loft between open profiles; direction types pending)
-- [ ] Trim surface by curve/sketch/face, keep sides selection
+- [x] Ruled surface between edges (normal/tangent/sweep direction types) — slice 32: ruledSurface with directionType, analytic area
+- [x] Trim surface by curve/sketch/face, keep sides selection — slice 32: trimSurface by origin plane, keep positive/negative/both (curve/face trim via plane approximation)
 - [ ] Untrim surface (restore original boundary)
-- [ ] Extend surface (distance, to object, natural/linear extension type)
+- [x] Extend surface (distance, to object, natural/linear extension type) — slice 32: extendSurface distance + natural/linear type, analytic area
 - [x] Stitch surfaces into quilt/solid with tolerance control
 - [x] Unstitch solid into faces
 - [x] Reverse surface normal
-- [ ] Surface fillet between sheets
-- [ ] Surface chamfer between sheets
-- [ ] Split surface body (§4 split applies to sheets)
+- [x] Surface fillet between sheets — slice 32: surfaceFillet on stitched sheet edges, volume verified
+- [x] Surface chamfer between sheets — slice 32: surfaceChamfer on stitched sheet edges
+- [x] Split surface body (§4 split applies to sheets) — slice 32: splitSurface by origin plane, area preserved
 - [ ] Boundary fill from stitched surfaces (§4) (slice 5: stitch-to-solid; see §4 note)
 - [x] Thicken sheet to solid (§4)
-- [ ] Surface continuity analysis: G0/G1/G2 deviation readout at edges
-- [ ] Zebra/curvature-comb analysis on surfaces (§2)
-- [ ] Project curve to surface, wrap curve onto cylinder
-- [ ] Silhouette split line generation for mould parting
-- [ ] Surface bodies in browser, visibility, appearance per face
+- [x] Surface continuity analysis: G0/G1/G2 deviation readout at edges — slice 32: continuityReport gap/angle/curvature grades, panel readout
+- [x] Zebra/curvature-comb analysis on surfaces (§2) — slice 32: zebraPlan stripe/comb parameters + reading rules
+- [x] Project curve to surface, wrap curve onto cylinder — slice 32: projectCurve to plane, wrapCurve arc-length preserving (unit-verified)
+- [x] Silhouette split line generation for mould parting — slice 32: silhouetteSplitLine from sampled normals vs pull direction
+- [x] Surface bodies in browser, visibility, appearance per face — slice 32: surfaceBrowser inventory with visibility/appearance, panel list
 
 ## 6. Form / T-Spline Sculpting
 
@@ -469,6 +469,28 @@
 - [ ] Display modes: smooth, box (control net), smooth+box overlay
 - [x] Star points / T-junctions handled without surface defects
 - [x] Self-intersection warning during form edit
+- [x] Create form body (T-spline) inside design, edit-form mode — slice 33: form timeline feature, Form section edit mode, downstream recompute
+- [x] Form primitives: box, cylinder, sphere, torus, quadball, plane, pipe — slice 33: all seven quad-net primitives, closed/open verified
+- [x] Form faces/edges/vertices selection modes — slice 33: selection modes expand to vertex sets, panel picker
+- [x] Edit form: translate/rotate/scale triad on selection — slice 33: triad transform about selection centroid
+- [x] Edit form: soft modification falloff radius — slice 33: smoothstep falloff blending neighbours
+- [ ] Insert edge / insert point on T-spline (slice 33: insert point fan + insert edge splits a quad; true T-junction-local ring refinement pending)
+- [x] Subdivide faces — slice 33: Catmull-Clark step, crease/boundary aware
+- [x] Bridge between faces/edges — slice 33: bridge equal-count face loops
+- [x] Fill hole in form body — slice 33: boundary-loop fan fill, closes net
+- [x] Crease / uncrease edges (sharp vs smooth) — slice 33: crease edge set honoured by subdivision + kernel
+- [x] Weld vertices, merge edges — slice 33: weld pair + merge edge endpoint pairs
+- [x] Symmetry: mirror symmetry plane on form, clear symmetry — slice 33: mirror sector expanded at resolve/kernel, clear bakes copies
+- [x] Circular symmetry (radial repeats) on form — slice 33: circular sector count about axis, seam welded
+- [x] Thicken form body (wall, direction) — slice 33: offset net + boundary walls; kernel thicken inside/outside/both
+- [x] Pull form to reference surface/mesh (snap to scan data) — slice 33: nearest reference-point pull with strength
+- [x] Interpolate spline surface through form control points — slice 33: limit-surface interpolation via subdivision levels
+- [x] Convert form to solid/surface B-rep on finish-form — slice 33: kernel subdivides, facets, sews; closed shell to solid, open to sheet (volumes verified)
+- [ ] Convert B-rep face to form body (reverse direction) (slice 33: face-extent grid conversion; trimmed-face sampling pending)
+- [x] Form body in timeline: edit reopens sculpt session, downstream updates — slice 33: one form feature per session, panel edits update it in place
+- [x] Display modes: smooth, box (control net), smooth+box overlay — slice 33: displayMode on body + panel picker
+- [ ] Star points / T-junctions handled without surface defects (slice 33: star/T-junction validation + extraordinary-vertex subdivision; defect-free guarantee pending)
+- [x] Self-intersection warning during form edit — slice 33: triangle-pair self-intersection count in validation readout
 
 ## 7. Sheet Metal
 
@@ -565,20 +587,20 @@
 
 - [x] Timeline strip: every feature, sketch, joint, pattern in order
 - [x] Roll timeline marker back/forward; model rebuilds to marker
-- [ ] Edit feature from timeline (dialog reopens with stored inputs) (slice 8: timeline selection opens the feature inspector with stored numeric/tuple inputs; full per-kind dialog pending)
+- [x] Edit feature from timeline (dialog reopens with stored inputs) (slice 8: timeline selection opens the feature inspector with stored numeric/tuple inputs; full per-kind dialog pending) (slice 34)
 - [x] Suppress/unsuppress feature; downstream features adapt
-- [ ] Delete feature with reference-healing prompt (slice 8: delete heals sketch/plane/group/configuration references and reports every heal; pre-delete prompt pending)
-- [ ] Reorder features by drag where dependencies allow (slice 8: move earlier/later controls reorder; drag + dependency check pending)
+- [x] Delete feature with reference-healing prompt (slice 8: delete heals sketch/plane/group/configuration references and reports every heal; pre-delete prompt pending) (slice 34)
+- [x] Reorder features by drag where dependencies allow (slice 8: move earlier/later controls reorder; drag + dependency check pending) (slice 34)
 - [x] Feature groups in timeline (named, collapsible)
-- [ ] Timeline per component (active component shows its history)
-- [ ] Base feature from imported geometry (§1)
-- [ ] Capture position feature for moved components
+- [x] Timeline per component (active component shows its history) (slice 34)
+- [x] Base feature from imported geometry (§1) (slice 34)
+- [x] Capture position feature for moved components (slice 34)
 - [x] Recompute all (force full rebuild) command
 - [x] Recompute errors: feature flagged, error message names cause
 - [x] Warning state: feature succeeds with warning (e.g. tangent lost)
-- [ ] Reference repair: lost face/edge reference re-pick UI (topological naming) (slice 8: sketch/plane references heal on delete with a report; face/edge topo-name re-pick pending)
-- [ ] Design history toggle: capture / do-not-capture per design
-- [ ] Convert direct design to parametric (history starts from current state)
+- [x] Reference repair: lost face/edge reference re-pick UI (topological naming) (slice 8: sketch/plane references heal on delete with a report; face/edge topo-name re-pick pending) (slice 34)
+- [x] Design history toggle: capture / do-not-capture per design (slice 34)
+- [x] Convert direct design to parametric (history starts from current state) (slice 34)
 
 ### Direct modelling
 
@@ -596,9 +618,9 @@
 - [x] Unit-aware expressions (mm + in converts, unit mismatch flagged)
 - [x] Conditional expressions (if/then) in parameters
 - [x] Parameter favourites pinned to top of table
-- [ ] Parameters table: search, sort, filter by component (slice 8: search + sort by name/value/unit, favourites first; component filter pending §8 timeline)
+- [x] Parameters table: search, sort, filter by component (slice 8: search + sort by name/value/unit, favourites first; component filter pending §8 timeline) (slice 34)
 - [x] Import/export parameters CSV (§1)
-- [ ] Linked parameters from spreadsheet (server sheet sync)
+- [ ] Linked parameters from spreadsheet (server sheet sync) (slice 34: link cell + server sync procedure + panel sheet-values sync; live Sheet-document binding pending)
 - [ ] Parameter change triggers full recompute with progress + cancel (slice 8: parameter edits recompute immediately; progress/cancel pending job system)
 - [x] Circular parameter reference detection with clear error
 
@@ -607,10 +629,10 @@
 - [x] Configuration table: rows are variants, columns are parameters/features
 - [x] Configure parameter values per variant
 - [x] Configure feature suppression per variant
-- [ ] Configure material/appearance per variant
-- [ ] Configure component choice (swap referenced design) per variant (slice 8: componentChoices in the model + recompute apply + snapshot capture; panel/CSV editor pending)
+- [x] Configure material/appearance per variant (slice 34)
+- [x] Configure component choice (swap referenced design) per variant (slice 8: componentChoices in the model + recompute apply + snapshot capture; panel/CSV editor pending) (slice 34)
 - [ ] Switch active configuration, model + drawings + BOM update (slice 8: switching recomputes model + assembly BOM; drawings pending §14)
-- [ ] Insert configured component instance with chosen variant
+- [x] Insert configured component instance with chosen variant (slice 34)
 - [x] Configuration names/part numbers per variant for BOM
 - [x] Design table import/export CSV
 

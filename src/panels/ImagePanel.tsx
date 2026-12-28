@@ -32,6 +32,7 @@ import { DetailSection } from '@/components/image/DetailSection';
 import { EdgeStatesSection } from '@/components/image/EdgeStatesSection';
 import { EngineSection } from '@/components/image/EngineSection';
 import { FilterGallerySection } from '@/components/image/FilterGallerySection';
+import { HistoryVerifySection } from '@/components/image/HistoryVerifySection';
 import { ImportSection } from '@/components/image/ImportSection';
 import { InteractiveSection } from '@/components/image/InteractiveSection';
 import { LayersSection } from '@/components/image/LayersSection';
@@ -42,6 +43,7 @@ import { PrepressSection } from '@/components/image/PrepressSection';
 import { PresetsSection } from '@/components/image/PresetsSection';
 import { RawPanelsSection } from '@/components/image/RawPanelsSection';
 import { RawSection } from '@/components/image/RawSection';
+import { RetouchVerifySection } from '@/components/image/RetouchVerifySection';
 import { ScriptingSection } from '@/components/image/ScriptingSection';
 import { SelectionSection } from '@/components/image/SelectionSection';
 import { TimelineSection } from '@/components/image/TimelineSection';
@@ -1799,6 +1801,8 @@ export function ImagePanel() {
             <TypeShapeVerifySection doc={doc} />
             <PaintingVerifySection doc={doc} />
             <AdjustmentsVerifySection doc={doc} />
+            <RetouchVerifySection doc={doc} />
+            <HistoryVerifySection doc={doc} />
           </>
         )}
         {doc && (
