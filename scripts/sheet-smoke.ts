@@ -726,3 +726,55 @@ assert(
   'slice17 thmx round-trip',
 );
 console.log('sheet slice17 smoke: all ok');
+
+// Home Styles: cell styles core (docs/plans/sheet-cell-styles.md).
+import {
+  applyCellStyle as applyNamedCellStyle,
+  cellStyleCatalogue as namedCellStyleCatalogue,
+  cellStyleFromSelection,
+  deleteCellStyle as deleteNamedCellStyle,
+  mergeCellStyles as mergeNamedCellStyles,
+  upsertCellStyle as upsertNamedCellStyle,
+} from '../src/lib/sheet-cell-styles';
+
+let wbStyles = blankWorkbook('CellStyles');
+wbStyles.sheets[wbStyles.sheetOrder[0]].cellData = {
+  '0': { '0': { v: 'x', t: 1 }, '1': { v: 2, t: 2 } },
+  '1': { '0': { v: 'y', t: 1 } },
+};
+assert(
+  namedCellStyleCatalogue().styles.some((style) => style.name === 'Check Cell'),
+  'cell styles catalogue has built-ins',
+);
+wbStyles = applyNamedCellStyle(wbStyles, { range: 'A1:B1', styleName: 'Good' }).workbook;
+wbStyles = upsertNamedCellStyle(wbStyles, {
+  name: 'Brand',
+  format: { bold: true, fillColor: '#123456', fontColor: '#ffffff', numberFormat: '0.00%' },
+  protection: { locked: false, hidden: true },
+}).workbook;
+wbStyles = applyNamedCellStyle(wbStyles, { range: 'A2', styleName: 'Brand' }).workbook;
+wbStyles = cellStyleFromSelection(wbStyles, { range: 'A1', name: 'Captured Good' }).workbook;
+wbStyles = deleteNamedCellStyle(wbStyles, { name: 'Bad' }).workbook;
+const mergedStyles = mergeNamedCellStyles(blankWorkbook('MergeTarget'), {
+  source: wbStyles,
+  onConflict: 'rename',
+});
+assert(
+  mergedStyles.outcomes.some((o) => o.name === 'Brand' && o.action === 'added'),
+  'cell styles merge adds custom style',
+);
+const cellStyleBytes = await workbookToXlsx(wbStyles);
+const cellStyleRoundTrip = await xlsxToWorkbook(cellStyleBytes, 'CellStyles');
+assert(
+  cellStyleRoundTrip.cellStyles.some((style) => style.name === 'Brand'),
+  'cell style definition xlsx round-trips',
+);
+assert(
+  cellStyleRoundTrip.cellStyleAssignments[cellStyleRoundTrip.sheetOrder[0]]?.['0,0'] === 'Good',
+  'cell style assignment xlsx round-trips',
+);
+assert(
+  cellStyleRoundTrip.deletedBuiltInCellStyles.includes('Bad'),
+  'deleted built-in cell style xlsx round-trips',
+);
+console.log('sheet cell styles smoke: all ok');
