@@ -511,7 +511,7 @@ export function SheetChartsSection(props: Props) {
   const toggle = (label: string, active: boolean, onClick: () => void) => (
     <button
       type="button"
-      className={`${btnCls} ${active ? 'bg-accent' : ''}`}
+      className={`${btnCls} ${active ? 'bg-(--highlight-fill)' : ''}`}
       aria-pressed={active}
       onClick={onClick}
     >

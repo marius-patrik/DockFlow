@@ -324,7 +324,6 @@ export function SidebarSection() {
                   key={entry.id}
                   data-highlight-active={isActive || undefined}
                   aria-checked={isActive}
-                  className={cn(isActive && 'bg-accent text-accent-foreground')}
                   onClick={() => selectView(entry.id)}
                 >
                   <Icon className="size-4" />

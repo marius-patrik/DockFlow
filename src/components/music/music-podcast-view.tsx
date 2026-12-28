@@ -429,7 +429,7 @@ export function MusicPodcastView({
                         <button
                           type="button"
                           aria-current={active || undefined}
-                          className={`w-full rounded px-2 py-1 text-left text-sm ${active ? 'bg-muted font-medium' : 'text-muted-foreground'}`}
+                          className={`w-full rounded px-2 py-1 text-left text-sm ${active ? 'bg-(--highlight-fill) font-medium' : 'text-muted-foreground'}`}
                           onClick={() => {
                             if (captionsFor === nowPlayingEpisodeId) {
                               onSeekCurrent(cue.startSec);

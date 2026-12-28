@@ -45,18 +45,18 @@
   --sidebar-section-header-background: transparent;
   --sidebar-section-header-foreground: var(--sidebar-foreground);
   --sidebar-section-header-border: transparent;
-  --list-active-selection-background: var(--sidebar-accent);
-  --list-active-selection-foreground: var(--sidebar-accent-foreground);
-  --list-inactive-selection-background: var(--sidebar-accent);
-  --list-focus-background: var(--sidebar-accent);
+  --list-active-selection-background: var(--highlight-fill);
+  --list-active-selection-foreground: var(--highlight-foreground);
+  --list-inactive-selection-background: color-mix(in oklch, var(--highlight-color) 10%, transparent);
+  --list-focus-background: var(--highlight-fill);
   --input-background: transparent;
   --input-placeholder-foreground: var(--muted-foreground);
   --selection-background: var(--selection);
   --error-foreground: color-mix(in oklch, var(--destructive) 60%, var(--foreground));
   --list-highlight-foreground: color-mix(in oklch, var(--ring) 60%, var(--foreground));
   --button-hover-background: color-mix(in oklch, var(--primary) 80%, transparent);
-  --menu-selection-background: var(--accent);
-  --quick-input-list-focus-background: var(--accent);
+  --menu-selection-background: var(--highlight-fill);
+  --quick-input-list-focus-background: var(--highlight-fill);
   --notification-center-header-background: var(--card);
   --breadcrumb-focus-foreground: var(--foreground);
   --tree-indent-guides-stroke: var(--border);
@@ -160,8 +160,8 @@
   --panel-toolbar-padding: 4px;
   /* Activity bar */
   --activitybar-button-radius: 0px;
-  --activitybar-hover-background: transparent;
-  --activitybar-active-background: transparent;
+  --activitybar-hover-background: color-mix(in oklch, var(--highlight-color) 10%, transparent);
+  --activitybar-active-background: var(--highlight-fill);
   /* Shell */
   --sidebar-header-height: 24px;
   --sidebar-header-font-size: 12px;
@@ -271,10 +271,10 @@
   --panel-menu-row-radius: var(--radius-md);
   --panel-menu-row-padding-x: 0.5rem;
   --panel-menu-font-size: 0.8125rem;
-  --panel-menu-hover-background: var(--sidebar-accent);
-  --panel-menu-active-background: var(--sidebar-accent);
-  --panel-menu-active-foreground: var(--sidebar-accent-foreground);
-  --panel-menu-active-indicator: var(--primary);
+  --panel-menu-hover-background: color-mix(in oklch, var(--highlight-color) 10%, transparent);
+  --panel-menu-active-background: var(--highlight-fill);
+  --panel-menu-active-foreground: var(--highlight-foreground);
+  --panel-menu-active-indicator: transparent;
   --panel-menu-badge-background: var(--primary);
   --panel-menu-badge-foreground: var(--primary-foreground);
   /* Tabs */
@@ -361,22 +361,22 @@
   /* Tabs */
   --tab-background: var(--muted);
   --tab-foreground: var(--muted-foreground);
-  --tab-active-background: var(--background);
-  --tab-active-foreground: var(--foreground);
-  --tab-hover-background: var(--accent);
+  --tab-active-background: var(--highlight-fill);
+  --tab-active-foreground: var(--highlight-foreground);
+  --tab-hover-background: color-mix(in oklch, var(--highlight-color) 10%, transparent);
   --tab-border: var(--border);
   --tab-dirty-indicator: var(--warning);
   --tab-pill-background: var(--secondary);
   --tab-pill-foreground: var(--secondary-foreground);
-  --tab-pill-active-background: var(--highlight-color);
-  --tab-pill-active-foreground: var(--highlight-solid-foreground);
+  --tab-pill-active-background: var(--highlight-fill);
+  --tab-pill-active-foreground: var(--highlight-foreground);
   --tab-pill-border: var(--border);
-  --tab-pill-active-border: var(--highlight-color);
+  --tab-pill-active-border: transparent;
   --tab-radius: var(--radius);
   --group-control-foreground: var(--muted-foreground);
-  --group-control-hover-background: var(--accent);
+  --group-control-hover-background: color-mix(in oklch, var(--highlight-color) 10%, transparent);
   --group-control-hover-foreground: var(--foreground);
-  --group-control-active-background: var(--secondary);
+  --group-control-active-background: var(--highlight-fill);
   --group-control-close-hover-background: var(--destructive);
   --group-control-close-hover-foreground: var(--destructive-foreground);
   --tabbar-height: 2.25rem;
@@ -401,8 +401,8 @@
   /* Shell */
   --statusbar-item-padding-x: calc(var(--shell-spacing) * 1.5);
   --statusbar-item-gap: var(--shell-spacing);
-  --statusbar-item-hover-background: var(--accent);
-  --statusbar-item-active-background: var(--secondary);
+  --statusbar-item-hover-background: color-mix(in oklch, var(--highlight-color) 10%, transparent);
+  --statusbar-item-active-background: var(--highlight-fill);
   --statusbar-remote-background: var(--primary);
   --statusbar-remote-foreground: var(--primary-foreground);
   --statusbar-attention-background: var(--warning);
@@ -673,8 +673,8 @@
   --segmented-padding: 3px;
   --segmented-foreground: color-mix(in oklch, var(--foreground) 75%, transparent);
   --segmented-trigger-radius: max(0px, calc(var(--segmented-radius) - var(--segmented-padding)));
-  --segmented-active-background: var(--background);
-  --segmented-active-foreground: var(--foreground);
+  --segmented-active-background: var(--highlight-fill);
+  --segmented-active-foreground: var(--highlight-foreground);
   --kbd-height: 1.25rem;
   --kbd-min-width: 1.25rem;
   --kbd-padding-x: 0.25rem;

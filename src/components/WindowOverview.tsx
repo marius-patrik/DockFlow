@@ -296,7 +296,9 @@ export function WindowOverview() {
                       data-workspace-card={slot.id}
                       className={cn(
                         'flex w-44 flex-col gap-1.5 rounded-[var(--radius)] border border-border p-2 text-left',
-                        isActive ? 'bg-accent text-accent-foreground' : 'bg-popover',
+                        isActive
+                          ? 'bg-(--highlight-fill) text-(--highlight-foreground)'
+                          : 'bg-popover',
                       )}
                       onClick={() => {
                         switchWorkspace(slot.id);
