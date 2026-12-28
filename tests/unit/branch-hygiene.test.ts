@@ -223,3 +223,46 @@ test('remote deletes are lease-guarded to the classified sha', async () => {
     ':refs/heads/agent/b',
   ]);
 });
+
+describe('superseded-close', () => {
+  test('merged batch closes constituents at recorded head, advanced stays', async () => {
+    const { parseBatchStacks, planSupersededClose } = await import(
+      '../../scripts/branch-hygiene-classify'
+    );
+    const stacks = parseBatchStacks(
+      'Parallel union pre-merge batch.\n\nStacks:\n- agent/a @ abc1234\n- agent/b\n- agent/c @ def5678\n',
+    );
+    expect(stacks).toEqual([
+      { branch: 'agent/a', sha: 'abc1234' },
+      { branch: 'agent/b', sha: undefined },
+      { branch: 'agent/c', sha: 'def5678' },
+    ]);
+    const pr = (number: number, headRefName: string, headSha: string, labels: string[] = []) => ({
+      number,
+      headRefName,
+      headSha,
+      labels: labels.map((name) => ({ name })),
+    });
+    const plan = planSupersededClose({
+      openPrs: [
+        pr(1, 'agent/a', 'abc1234'),
+        pr(2, 'agent/b', 'new9999'),
+        pr(3, 'agent/c', 'advanced1'),
+        pr(4, 'agent/land-batch-20261228-1', 'zzz'),
+        pr(5, 'agent/held', 'abc1234', ['hold']),
+        pr(6, 'agent/dirty', 'abc1234'),
+        pr(7, 'agent/live', 'live111'),
+      ],
+      mergedBatches: [
+        { number: 100, stacks },
+        { number: 101, stacks: [{ branch: 'agent/held', sha: 'abc1234' }] },
+        { number: 102, stacks: [{ branch: 'agent/dirty', sha: 'abc1234' }] },
+      ],
+      ancestorOfBase: new Set([6]),
+      patchEquivalent: new Set([2, 4]),
+      dirty: new Set(['agent/dirty']),
+    });
+    expect(plan.map((c) => c.number)).toEqual([1, 2, 4]);
+    expect(plan[0]?.reason).toContain('batch #100');
+  });
+});

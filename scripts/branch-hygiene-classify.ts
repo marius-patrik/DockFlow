@@ -229,6 +229,81 @@ export function wipDecision(input: { tips: number; dirty: number; limit: number;
   };
 }
 
+export interface BatchStack {
+  branch: string;
+  /** Constituent head sha recorded by land-all at batch build. */
+  sha?: string;
+}
+
+/** Parse the `Stacks:` list land-all writes into a batch PR body. */
+export function parseBatchStacks(body: string): BatchStack[] {
+  const out: BatchStack[] = [];
+  for (const line of body.split('\n')) {
+    const m = line.match(/^-\s+(\S+)(?:\s+@\s+([0-9a-f]{7,40}))?\s*$/);
+    if (m?.[1]) out.push({ branch: m[1], sha: m[2] });
+  }
+  return out;
+}
+
+export interface SupersededPr {
+  number: number;
+  headRefName: string;
+  headSha: string;
+  labels: { name: string }[];
+}
+
+/**
+ * Superseded-close plan (Patrik 2026-12-28: "close superseded now
+ * no? and it should be automatic"). A constituent PR closes itself
+ * once its content is in dev, proven mechanically — never by title
+ * or age: its head sha is the exact sha a merged batch recorded,
+ * its head is already an ancestor of the base, or every non-merge
+ * commit is patch-equivalent in the base (`git cherry` clean) and
+ * it was a merged batch's constituent (or a leftover batch branch
+ * itself). A constituent that advanced after its batch merged has
+ * new work and stays open; `hold`/`no-auto-merge` opts out.
+ */
+export function planSupersededClose(input: {
+  openPrs: SupersededPr[];
+  mergedBatches: { number: number; stacks: BatchStack[] }[];
+  /** Open PR numbers whose head is an ancestor of the base. */
+  ancestorOfBase: Set<number>;
+  /** Open PR numbers with no patch-new commit vs the base. */
+  patchEquivalent: Set<number>;
+  dirty: Set<string>;
+}): { number: number; headRefName: string; reason: string }[] {
+  const recorded = new Map<string, { batch: number; sha?: string }>();
+  for (const b of input.mergedBatches)
+    for (const s of b.stacks) recorded.set(s.branch, { batch: b.number, sha: s.sha });
+  const out: { number: number; headRefName: string; reason: string }[] = [];
+  for (const pr of input.openPrs) {
+    if (pr.labels.some((l) => l.name === 'hold' || l.name === 'no-auto-merge')) continue;
+    if (input.dirty.has(pr.headRefName)) continue;
+    const rec = recorded.get(pr.headRefName);
+    if (rec?.sha && rec.sha === pr.headSha)
+      out.push({
+        number: pr.number,
+        headRefName: pr.headRefName,
+        reason: `constituent of merged batch #${rec.batch} at recorded head`,
+      });
+    else if (input.ancestorOfBase.has(pr.number))
+      out.push({
+        number: pr.number,
+        headRefName: pr.headRefName,
+        reason: 'head already merged into base',
+      });
+    else if (input.patchEquivalent.has(pr.number) && (rec || isBatchPr(pr.headRefName)))
+      out.push({
+        number: pr.number,
+        headRefName: pr.headRefName,
+        reason: rec
+          ? `constituent of merged batch #${rec.batch}, patch-equivalent in base`
+          : 'leftover batch branch, patch-equivalent in base',
+      });
+  }
+  return out.sort((a, b) => a.number - b.number);
+}
+
 /** Tips with no commit for `staleHours`: forgotten-work alarm. */
 export function staleTips(
   branches: BranchInfo[],
