@@ -403,4 +403,4 @@ export function useVideoPanelHotkeys(ctx: VideoPanelCore & VideoPanelOpen & Vide
   };
 }
 
-export type VideoPanelHotkeys = ReturnType<typeof useVideoPanelHotkeys>;
+type VideoPanelHotkeys = ReturnType<typeof useVideoPanelHotkeys>;
