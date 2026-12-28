@@ -397,11 +397,7 @@ export async function renderCadScene(
 
   type ScreenPoint = { x: number; y: number; depth: number };
   interface ScreenTri {
-    points: [
-      { x: number; y: number; depth: number },
-      { x: number; y: number; depth: number },
-      { x: number; y: number; depth: number },
-    ];
+    points: [ScreenPoint, ScreenPoint, ScreenPoint];
     colour: Vec3;
     alpha: number;
     uv?: Array<[number | undefined, number]> | undefined;

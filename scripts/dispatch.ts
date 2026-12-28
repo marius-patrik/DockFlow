@@ -152,7 +152,19 @@ let admission: ReturnType<typeof admissionDecision>;
   // Escape: DOCKFLOW_ALLOW_OVER_WIP=1 (record why in PLAN).
   if (!process.env.DOCKFLOW_ALLOW_OVER_WIP) {
     const gh = Bun.spawnSync(
-      ['gh', 'pr', 'list', '--base', 'dev', '--state', 'open', '--json', 'isDraft', '--limit', '200'],
+      [
+        'gh',
+        'pr',
+        'list',
+        '--base',
+        'dev',
+        '--state',
+        'open',
+        '--json',
+        'isDraft',
+        '--limit',
+        '200',
+      ],
       { cwd: root, stdout: 'pipe', stderr: 'pipe' },
     );
     if (gh.exitCode === 0) {

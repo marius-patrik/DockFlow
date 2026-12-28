@@ -512,7 +512,9 @@ function AgentConversation({
 
 export function AgentView(props: AgentViewProps) {
   const trpc = useTRPC();
-  const { draft, setDraft, appendDraft, restored } = useAgentDraft(`agent:${props.conversation.id}`);
+  const { draft, setDraft, appendDraft, restored } = useAgentDraft(
+    `agent:${props.conversation.id}`,
+  );
   const attachments = useAttachments();
   const history = useQuery(
     trpc.agent.messages.list.queryOptions({ conversationId: props.conversation.id }),

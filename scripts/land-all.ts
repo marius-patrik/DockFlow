@@ -1330,7 +1330,13 @@ async function cleanup(
   let removed = 0;
   for (const b of merged) {
     if (b === current || b === base || b === 'main') continue;
-    if (landedNow.has(b) && !cleanupLanded && !forceLanded && !supersededClosed.has(b) && !b.startsWith('agent/land-batch-'))
+    if (
+      landedNow.has(b) &&
+      !cleanupLanded &&
+      !forceLanded &&
+      !supersededClosed.has(b) &&
+      !b.startsWith('agent/land-batch-')
+    )
       continue;
     const dir = wts.get(b);
     if (dir) {

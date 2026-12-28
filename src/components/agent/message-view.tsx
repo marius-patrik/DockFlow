@@ -391,7 +391,13 @@ function MessageViewInner({
     return [
       { id: 'agent.message.copy', label: 'Copy message', onSelect: () => void copy() },
       ...(onQuote && copyText
-        ? [{ id: 'agent.message.quote', label: 'Quote in reply', onSelect: () => onQuote(copyText) }]
+        ? [
+            {
+              id: 'agent.message.quote',
+              label: 'Quote in reply',
+              onSelect: () => onQuote(copyText),
+            },
+          ]
         : []),
       ...(onBranch
         ? [{ id: 'agent.message.branch', label: i18n.t('branchFromHere'), onSelect: onBranch }]

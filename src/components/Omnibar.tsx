@@ -727,7 +727,7 @@ export function CommandCentre() {
           </span>
         ))}
       </nav>
-      {chatEnabled ? (
+      {agentEnabled ? (
         <Tip content={t('agent', { defaultValue: 'Agent' })}>
           <button
             type="button"

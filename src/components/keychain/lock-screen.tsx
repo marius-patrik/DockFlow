@@ -186,7 +186,11 @@ export function LockScreen({
         )}
 
         {progress !== null ? (
-          <HonestProgress done={Math.round(progress * 100)} total={100} stage={t('keychain.working', { defaultValue: 'Working…' })} />
+          <HonestProgress
+            done={Math.round(progress * 100)}
+            total={100}
+            stage={t('keychain.working', { defaultValue: 'Working…' })}
+          />
         ) : null}
 
         <Button type="submit" disabled={!canSubmit}>
