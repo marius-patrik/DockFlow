@@ -197,6 +197,10 @@ await run('secret scan', ['bun', 'scripts/secret-scan.ts']);
 // Flaky quarantine (autonomy item 13): skips only via the registry,
 // owner + reason + expiry <= 30 days; expired/stale/unregistered fail.
 await run('flaky quarantine', ['bun', 'scripts/flaky-quarantine.ts']);
+// Settings dead keys: every settings.yaml key must be consumed in src/
+// outside definition/defaults/i18n, or allowlisted with a reason in
+// settings-dead-keys.yaml (only shrinks; stale entries fail).
+await run('settings dead keys', ['bun', 'scripts/settings-dead-keys.ts']);
 
 // --- Dead code (knip vs knip-baseline.json) -------------------------------
 // Logic lives in scripts/dead-code.ts so the CI "Dead code" job and this
