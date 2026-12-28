@@ -5,6 +5,22 @@ import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { documentStates } from '../db/document-schema';
 import {
+  accessibilityCatalogue,
+  accessibilityGate,
+  announcementFor,
+  applyAltText,
+  checkAccessibility,
+  collectAltTextTargets,
+  designateTableHeader,
+  generateAltDescription,
+  headingTree,
+  normalizeA11yMetadata,
+  normalizeA11ySettings,
+  readingOrder,
+  structureTree,
+  validateCaptions,
+} from '../lib/document/accessibility';
+import {
   alignRects,
   arrangeCatalogue,
   arrangeCssStyle,
@@ -122,6 +138,19 @@ import {
   suggestBookmarkName,
   validateBookmarkName,
 } from '../lib/document/links';
+import {
+  addressBlock,
+  ENVELOPES,
+  greetingLine,
+  LABELS,
+  labelSheet,
+  mailingsCatalogue,
+  matchFields,
+  normalizeRecipientTable,
+  parseRecipientText,
+  runMerge,
+  validateRecipients,
+} from '../lib/document/mailings';
 import { normalizePictureFormat, PICTURE_FORMATS } from '../lib/document/picture-format';
 import { analyzeProofing } from '../lib/document/proofing';
 import {
@@ -587,6 +616,61 @@ export const documentRouter = t.router({
         analyzeProofing(input.paragraphs, { longSentenceWords: input.longSentenceWords }),
       ),
   }),
+  /** Mailings §8 (docs/plans/document-mailings.md), server-side merge. */
+  mailings: t.router({
+    catalogue: protectedProcedure.query(() => mailingsCatalogue()),
+    parseRecipients: protectedProcedure
+      .input(z.object({ text: z.string().max(2_000_000) }))
+      .mutation(({ input }) => parseRecipientText(input.text)),
+    validate: protectedProcedure
+      .input(z.object({ table: z.unknown() }))
+      .mutation(({ input }) => validateRecipients(normalizeRecipientTable(input.table))),
+    preview: protectedProcedure
+      .input(z.object({ table: z.unknown(), index: z.number().int().min(0).max(4999) }))
+      .mutation(({ input }) => {
+        const table = normalizeRecipientTable(input.table);
+        const record = table.records[input.index] ?? {};
+        const mapping = matchFields(table.fields);
+        return {
+          addressBlock: addressBlock(record, mapping, { country: true }),
+          greetingLine: greetingLine(record, mapping),
+          mapping,
+        };
+      }),
+    merge: protectedProcedure
+      .input(z.object({ template: z.string().max(2_000_000), table: z.unknown() }))
+      .mutation(({ input }) => runMerge(input.template, normalizeRecipientTable(input.table))),
+    envelope: protectedProcedure
+      .input(
+        z.object({
+          table: z.unknown(),
+          sizeId: z.string().max(32),
+          returnAddress: z.string().max(2000).optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const table = normalizeRecipientTable(input.table);
+        const mapping = matchFields(table.fields);
+        return {
+          size: ENVELOPES.find((e) => e.id === input.sizeId) ?? ENVELOPES[0],
+          returnAddress: input.returnAddress ?? '',
+          addresses: table.records
+            .filter((_, i) => table.included[i])
+            .map((r) => addressBlock(r, mapping, { country: true })),
+        };
+      }),
+    labels: protectedProcedure
+      .input(z.object({ table: z.unknown(), labelId: z.string().max(32) }))
+      .mutation(({ input }) => {
+        const table = normalizeRecipientTable(input.table);
+        const mapping = matchFields(table.fields);
+        const label = LABELS.find((l) => l.id === input.labelId) ?? LABELS[0];
+        const addresses = table.records
+          .filter((_, i) => table.included[i])
+          .map((r) => addressBlock(r, mapping));
+        return { label, sheet: label ? labelSheet(label, addresses) : [] };
+      }),
+  }),
   /** Dictation command parsing, identical to the Dictate bar. */
   dictation: t.router({
     languages: protectedProcedure.query(() => dictationLanguages()),
@@ -994,6 +1078,94 @@ export const documentRouter = t.router({
     autoCorrect: protectedProcedure
       .input(z.object({ source: z.string().max(5000), options: z.unknown().optional() }))
       .mutation(({ input }) => ({ corrected: applyMathAutoCorrect(input.source, input.options) })),
+  }),
+  /** Accessibility §17 (docs/plans/document-accessibility.md); auto-MCP. */
+  accessibility: t.router({
+    catalogue: protectedProcedure.query(() => accessibilityCatalogue()),
+    check: protectedProcedure
+      .input(
+        z.object({
+          doc: z.unknown(),
+          metadata: z.unknown().optional(),
+          settings: z.unknown().optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const metadata = normalizeA11yMetadata(input.metadata);
+        const report = checkAccessibility(input.doc, metadata);
+        return {
+          report,
+          headingTree: headingTree(input.doc),
+          readingOrder: readingOrder(input.doc),
+          structure: structureTree(input.doc, metadata),
+          altTargets: collectAltTextTargets(input.doc),
+          gate: {
+            save: accessibilityGate(report, input.settings, 'save'),
+            export: accessibilityGate(report, input.settings, 'export'),
+          },
+          settings: normalizeA11ySettings(input.settings),
+        };
+      }),
+    altTargets: protectedProcedure
+      .input(z.object({ doc: z.unknown() }))
+      .query(({ input }) => ({ targets: collectAltTextTargets(input.doc) })),
+    applyAlt: protectedProcedure
+      .input(
+        z.object({
+          doc: z.unknown(),
+          path: z.array(z.number().int().min(0).max(100000)).max(32),
+          alt: z.unknown(),
+        }),
+      )
+      .mutation(({ input }) => ({ doc: applyAltText(input.doc, input.path, input.alt) })),
+    generateAlt: protectedProcedure
+      .input(
+        z.object({
+          kind: z.enum([
+            'picture',
+            'shape',
+            'textbox',
+            'chart',
+            'smartart',
+            'drawing',
+            'table',
+            'equation',
+            'video',
+            'audio',
+            'model3d',
+          ]),
+          context: z
+            .object({
+              fileName: z.string().max(300).optional(),
+              chartTitle: z.string().max(300).optional(),
+              seriesNames: z.array(z.string().max(120)).max(24).optional(),
+              shapeText: z.string().max(1000).optional(),
+              equationSource: z.string().max(1000).optional(),
+              caption: z.string().max(1000).optional(),
+            })
+            .optional(),
+        }),
+      )
+      .mutation(({ input }) => generateAltDescription(input)),
+    fixTableHeader: protectedProcedure
+      .input(
+        z.object({
+          doc: z.unknown(),
+          path: z.array(z.number().int().min(0).max(100000)).max(32),
+        }),
+      )
+      .mutation(({ input }) => ({ doc: designateTableHeader(input.doc, input.path) })),
+    captions: protectedProcedure
+      .input(
+        z.object({
+          webvtt: z.string().max(1_000_000),
+          durationSeconds: z.number().positive().max(86400).optional(),
+        }),
+      )
+      .mutation(({ input }) => validateCaptions(input.webvtt, input.durationSeconds)),
+    announce: protectedProcedure.input(z.object({ event: z.unknown() })).mutation(({ input }) => ({
+      announcement: announcementFor(input.event as Parameters<typeof announcementFor>[0]),
+    })),
   }),
   /** Insert > Pages cover gallery (docs/plans/document-insert-pages.md). */
   insert: t.router({

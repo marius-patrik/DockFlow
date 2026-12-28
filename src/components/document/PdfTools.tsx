@@ -321,7 +321,7 @@ export function PdfTools({
               disabled={busy || page === 1}
               onClick={() => movePage(page, -1)}
             >
-              <HoverAnimatedIcon icon={ChevronUpIcon} size={13} />
+              <HoverAnimatedIcon icon={ChevronUpIcon} size={14} />
             </Button>
             <Button
               size="sm"
@@ -331,7 +331,7 @@ export function PdfTools({
               disabled={busy || page === pageCount}
               onClick={() => movePage(page, 1)}
             >
-              <HoverAnimatedIcon icon={ChevronDownIcon} size={13} />
+              <HoverAnimatedIcon icon={ChevronDownIcon} size={14} />
             </Button>
             <Button
               size="sm"
@@ -350,7 +350,7 @@ export function PdfTools({
                 )
               }
             >
-              <HoverAnimatedIcon icon={RotateCwIcon} size={13} />
+              <HoverAnimatedIcon icon={RotateCwIcon} size={14} />
             </Button>
             <Button
               size="sm"
@@ -399,7 +399,7 @@ export function PdfTools({
             })()
           }
         >
-          <HoverAnimatedIcon icon={DownloadIcon} size={13} />
+          <HoverAnimatedIcon icon={DownloadIcon} size={14} />
           {t('document.split', 'Split')}
         </Button>
       </div>
@@ -572,3 +572,69 @@ export function PdfTools({
     </PanelSidebar>
   );
 }
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
+  const [splitSubmitted, setSplitSubmitted] = useState(false);
+  const splitErrors = splitSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: 'pdf-split-range',
+          label: t('document.splitPages'),
+          message: splitRange.trim() ? null : t('formFieldRequired'),
+        },
+      ])
+    : [];
+              <HoverAnimatedIcon icon={ChevronUpIcon} size={13} />
+              <HoverAnimatedIcon icon={ChevronDownIcon} size={13} />
+              <HoverAnimatedIcon icon={RotateCwIcon} size={13} />
+      <div className="mt-2 grid gap-1">
+        <Label htmlFor="pdf-split-range" className="text-xs">
+          {t('document.splitPages')}
+          <RequiredMark />
+        </Label>
+        <FormErrorSummary errors={splitErrors} />
+        <div className="flex gap-1">
+          <Input
+            id="pdf-split-range"
+            value={splitRange}
+            onChange={(event) => setSplitRange(event.target.value)}
+            placeholder={t('document.splitPlaceholder', 'Pages, e.g. 1-3,5')}
+            className="h-7 text-xs"
+            aria-required="true"
+            aria-invalid={splitErrors.length > 0}
+            aria-describedby={splitErrors.length > 0 ? 'pdf-split-range-error' : undefined}
+            variant="secondary"
+            className="h-7 shrink-0 text-xs"
+            disabled={!bytes || busy}
+            onClick={() => {
+              if (!splitRange.trim()) {
+                setSplitSubmitted(true);
+                focusFormField('pdf-split-range');
+                return;
+              setSplitSubmitted(false);
+              return (
+                void (async () => {
+                  try {
+                    const part = await pdf.split.mutate({
+                      dataBase64: bytesToBase64(bytes),
+                      range: splitRange.trim(),
+                    });
+                    downloadBytes(
+                      base64ToBytes(part.dataBase64),
+                      `${title.replace(/\.pdf$/i, '')}-pages.pdf`,
+                      'application/pdf',
+                    );
+                  } catch (error) {
+                    toast.add({
+                      title: t('document.pdfToolFailed', 'PDF operation failed'),
+                      description: error instanceof Error ? error.message : String(error),
+                    });
+                })()
+              );
+            <HoverAnimatedIcon icon={DownloadIcon} size={13} />
+            {t('document.split', 'Split')}
+        {splitErrors.length > 0 ? (
+          <p id="pdf-split-range-error" className="text-xs text-destructive">
+            {splitErrors[0]?.message}
+          </p>
+        ) : null}

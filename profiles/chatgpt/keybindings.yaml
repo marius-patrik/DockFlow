@@ -1,0 +1,4 @@
+kind: keybindings
+label: ChatGPT keybindings
+settings:
+  keybindings.overrides: {}
