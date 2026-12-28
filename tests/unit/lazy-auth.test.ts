@@ -38,7 +38,7 @@ describe('lazy auth construction', () => {
   // without BETTER_AUTH_SECRET, so config resolution must also be lazy
   // (it previously ran at auth import time, #351).
   test('auth imports in production without DATABASE_URL/secret; config throws only on use', () => {
-    const env = { ...process.env, NODE_ENV: 'production' };
+    const env: Record<string, string | undefined> = { ...process.env, NODE_ENV: 'production' };
     delete env.DATABASE_URL;
     delete env.BETTER_AUTH_SECRET;
     const authPath = `${import.meta.dir}/../../src/server/auth.ts`;
@@ -63,7 +63,7 @@ describe('lazy auth construction', () => {
   }, 120_000);
 
   test('tRPC router imports and enumerates procedures without DATABASE_URL', () => {
-    const env = { ...process.env, NODE_ENV: 'production' };
+    const env: Record<string, string | undefined> = { ...process.env, NODE_ENV: 'production' };
     delete env.DATABASE_URL;
     delete env.BETTER_AUTH_SECRET;
     const routerPath = `${import.meta.dir}/../../src/server/trpc.ts`;
