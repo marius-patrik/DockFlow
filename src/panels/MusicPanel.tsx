@@ -2450,3 +2450,24 @@ export function MusicPanel() {
     </div>
   );
 }
+  contextQueueItems,
+  enqueueQueueItem,
+      node.connect(gain).connect(analyser).connect(ctx.destination);
+      graphRef.current = { ctx, gain, analyser, filters };
+  }, [prefs, nowPlaying]);
+  const playContext = (rawItems: MusicQueueItem[], index: number, contextLabel: string) => {
+    const items = contextQueueItems(rawItems);
+              const items = [
+                ...queue.items,
+                ...similar.map(({ track }) => ({
+                  ...queueItemFor(track),
+                  origin: 'autoplay' as const,
+                })),
+              ];
+    // Slice 31: play-next and add-to-queue both join the manual block
+    // FIFO; the context resumes after it (see music-queue-context plan).
+    setQueue((current) => enqueueQueueItem(current, item));
+                onError={() => {
+                  if (sleepTimer?.kind === 'end-of-track') {
+                { ids, patch },
+            positionMs={positionMs}

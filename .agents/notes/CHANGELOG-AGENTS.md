@@ -5618,3 +5618,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   captions node, save/export gate wiring).
 
 - 2026-12-27: Icon sizes consolidated to exactly three shared tokens (`--icon-size-sm`/`--icon-size`/`--icon-size-lg`, small/large derive from base unless pinned); surface-specific icon-size vars removed, numeric/class sizes bucket, gate `tests/unit/icon-size-tokens.test.ts`, contract `docs/plans/icon-size-tokens.md`.
+- 2026-12-27: Music parity slice 31 queue context & timing
+  (docs/plans/music-queue-context.md): queue item origins
+  (context/queued/autoplay, persisted via setQueue zod, legacy =
+  context), manual queue as FIFO block after current so context
+  resumes unskipped, queueTiming engine (total/remaining/ends-at,
+  repeat + unknown durations stated), queue view header + origin
+  badges + resume line, EN/CS/SK. Parity 259 → 262 checked / 226 open.
+  Unit tests 5/5 new, i18n parity green.
