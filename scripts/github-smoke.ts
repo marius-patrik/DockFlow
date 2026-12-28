@@ -1310,5 +1310,28 @@ check(
   ),
 );
 
+check(
+  'slice 47 comment minimize wired',
+  await Promise.all(
+    [
+      '../src/server/github-comment-minimize.ts',
+      '../src/server/github-minimized-states.ts',
+      '../src/server/github.ts',
+      '../src/components/github/comment-minimize.tsx',
+      '../src/lib/github-comment-minimize.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([server, states, github, ui, lib]) =>
+      server.includes('githubMinimizeComment') &&
+      server.includes('githubUnminimizeComment') &&
+      server.includes('minimizeComment') &&
+      states.includes('on Minimizable') &&
+      github.includes('fetchCommentMinimizedStates') &&
+      github.includes('viewerCanMinimize') &&
+      ui.includes('githubMinimizeComment') &&
+      lib.includes('COMMENT_MINIMIZE_CLASSIFIERS'),
+  ),
+);
+
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);
