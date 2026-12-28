@@ -261,7 +261,12 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    catalogue explicitness fixtures. tests/acceptance chunk 0.
    Baseline stays 347 until a quiet-tree full measurement shrinks
    it — never raised.
-   Remaining baselines 2026-12-27: exactOptionalPropertyTypes 347,
+   Slice 10 2026-12-28: full-tree single-threaded measurement on dev
+   427 diagnostics (341 TS2375/2379, regrown with new surfaces) -> 0
+   across sheet/CAD/Blender/KiCad/video/music/rest partitions;
+   exactOptionalPropertyTypes adopted in tsconfig.json, baseline entry
+   deleted. strict-plus.ts measures single-threaded (parallel checkers
+   OOM-killed tsc on the shared VM). Remaining baseline:
    noUncheckedIndexedAccess 13,286.
 4. **Type-aware lint + import boundaries** — boundaries DONE
    2026-12-27 without a dependency: `scripts/import-boundaries.ts`

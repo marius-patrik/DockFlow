@@ -1,3 +1,4 @@
+import type { PartialUndefined } from '../omit-undefined';
 import { hexToLinear, linearToHex } from './materials';
 import { normalizeNodeGroups } from './node-groups';
 import type {
@@ -318,14 +319,14 @@ export type WorldOperator =
   | 'resetTree';
 
 export interface WorldOperatorOptions {
-  worldId?: string;
-  name?: string;
-  color?: Vec3;
-  strength?: number;
-  useNodes?: boolean;
-  mist?: Partial<BlenderWorldMist>;
-  treeOperator?: ShaderNodeOperator;
-  treeOptions?: ShaderNodeOperatorOptions;
+  worldId?: string | undefined;
+  name?: string | undefined;
+  color?: Vec3 | undefined;
+  strength?: number | undefined;
+  useNodes?: boolean | undefined;
+  mist?: PartialUndefined<BlenderWorldMist> | undefined;
+  treeOperator?: ShaderNodeOperator | undefined;
+  treeOptions?: ShaderNodeOperatorOptions | undefined;
 }
 
 /** Applies one world edit in place; throws plain errors. */
@@ -430,7 +431,7 @@ export function applyLightTreeOperator(
   document: BlenderSceneDocument,
   object: BlenderObject,
   operator: ShaderNodeOperator | 'resetTree' | 'setUseNodes',
-  options: ShaderNodeOperatorOptions & { useNodes?: boolean } = {},
+  options: ShaderNodeOperatorOptions & { useNodes?: boolean | undefined } = {},
 ): LightEvaluation {
   const light = object.light;
   if (!light) throw new Error('Object is not a light');

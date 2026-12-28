@@ -451,9 +451,12 @@ const Shuffle: React.FC<ShuffleProps> = ({
                 cell.lastValue = cell.from;
                 cell.lastTime = gsap.ticker.time;
               },
-              onUpdate: blurred
-                ? () => setBlur(cell, trackSpeed(cell, Number(gsap.getProperty(cell.inner, axis))) * 0.0065)
-                : undefined,
+              ...(blurred
+                ? {
+                    onUpdate: () =>
+                      setBlur(cell, trackSpeed(cell, Number(gsap.getProperty(cell.inner, axis))) * 0.0065),
+                  }
+                : {}),
               onComplete: () => setBlur(cell, 0)
             },
             0

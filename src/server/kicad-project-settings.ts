@@ -13,6 +13,7 @@ import {
   validateProjectSettings,
   writeProjectSettings,
 } from '../lib/kicad/project-settings';
+import { omitUndefined } from '../lib/omit-undefined';
 import { protectedProcedure, t } from './procedure';
 
 const projectText = z.string().max(2_000_000);
@@ -128,5 +129,5 @@ export const kicadProjectSettingsRouter = t.router({
         projectFootprint: projectText.optional(),
       }),
     )
-    .query(({ input }) => libraryTablesView(input)),
+    .query(({ input }) => libraryTablesView(omitUndefined(input))),
 });

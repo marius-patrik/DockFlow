@@ -1,4 +1,5 @@
 /** Part 1 of 2 — split from ../sheet-charts.ts; entry re-exports all parts. */
+import { omitUndefined, type PartialUndefined } from '../omit-undefined';
 import { formatA1Range, parseA1Range, type SheetRange } from '../sheet-a1-range';
 import type {
   SheetChart,
@@ -43,7 +44,10 @@ export const isPercentStacked = (type: SheetChartType) => type.includes('Percent
 export function clone(workbook: SheetWorkbook): SheetWorkbook {
   return structuredClone(workbook);
 }
-export function sheetByName(workbook: SheetWorkbook, sheetName?: string): SheetWorksheet {
+export function sheetByName(
+  workbook: SheetWorkbook,
+  sheetName?: string | undefined,
+): SheetWorksheet {
   const sheet = sheetName
     ? Object.values(workbook.sheets).find((s) => s.name === sheetName)
     : workbook.sheets[workbook.sheetOrder[0] as string];
@@ -86,7 +90,7 @@ export function deriveSeries(
   sheet: SheetWorksheet,
   range: SheetRange,
   seriesIn: 'columns' | 'rows',
-): { series: SheetChartSeries[]; categoriesRef?: string } {
+): { series: SheetChartSeries[]; categoriesRef?: string | undefined } {
   const grid = rangeCells(sheet, range);
   const height = grid.length;
   const width = grid[0]?.length ?? 0;
@@ -173,9 +177,9 @@ export interface ChartInfo {
   name: string;
   sheetName: string;
   type: SheetChartType;
-  title?: string;
+  title?: string | undefined;
   seriesCount: number;
-  dataRange?: string;
+  dataRange?: string | undefined;
 }
 export function chartInfo(sheet: SheetWorksheet, chart: SheetChart): ChartInfo {
   return {
@@ -211,12 +215,12 @@ export function findChart(
 export function createChart(
   workbook: SheetWorkbook,
   input: {
-    sheetName?: string;
+    sheetName?: string | undefined;
     range: string;
-    type?: SheetChartType;
-    title?: string;
-    seriesIn?: 'columns' | 'rows';
-    name?: string;
+    type?: SheetChartType | undefined;
+    title?: string | undefined;
+    seriesIn?: 'columns' | 'rows' | undefined;
+    name?: string | undefined;
   },
 ): { workbook: SheetWorkbook; chart: ChartInfo } {
   const next = clone(workbook);
@@ -279,7 +283,7 @@ export function createChart(
 /** Recommended Charts: Excel-style heuristics over the range shape. */
 export function recommendedCharts(
   workbook: SheetWorkbook,
-  input: { sheetName?: string; range: string },
+  input: { sheetName?: string | undefined; range: string },
 ): { recommendations: { type: SheetChartType; reason: string }[] } {
   const sheet = sheetByName(workbook, input.sheetName);
   const range = parseRange(input.range, 'data');
@@ -308,9 +312,9 @@ export function recommendedCharts(
   };
 }
 
-export type ChartPatch = Partial<
+export type ChartPatch = PartialUndefined<
   Omit<SheetChart, 'id' | 'series' | 'dataRange' | 'categoriesRef'>
-> & { categoriesRef?: string };
+> & { categoriesRef?: string | undefined };
 
 export function updateChart(
   workbook: SheetWorkbook,
@@ -318,7 +322,7 @@ export function updateChart(
 ): { workbook: SheetWorkbook; chart: ChartInfo } {
   const next = clone(workbook);
   const { sheet, chart } = findChart(next, input.chartId);
-  const patch = { ...input.patch };
+  const patch = omitUndefined(input.patch);
   if (patch.name !== undefined) {
     const name = patch.name.trim();
     if (!name) throw new Error('Chart name cannot be blank');
@@ -370,10 +374,10 @@ export function addChartSeries(
   input: {
     chartId: string;
     valuesRef: string;
-    name?: string;
-    nameRef?: string;
-    categoriesRef?: string;
-    color?: string;
+    name?: string | undefined;
+    nameRef?: string | undefined;
+    categoriesRef?: string | undefined;
+    color?: string | undefined;
   },
 ): { workbook: SheetWorkbook; chart: ChartInfo } {
   const next = clone(workbook);
@@ -395,7 +399,7 @@ export function addChartSeries(
 
 export function setChartSeries(
   workbook: SheetWorkbook,
-  input: { chartId: string; index: number; patch: Partial<SheetChartSeries> },
+  input: { chartId: string; index: number; patch: PartialUndefined<SheetChartSeries> },
 ): { workbook: SheetWorkbook; chart: ChartInfo } {
   const next = clone(workbook);
   const { sheet, chart } = findChart(next, input.chartId);
@@ -404,7 +408,7 @@ export function setChartSeries(
   if (input.patch.valuesRef) parseRange(input.patch.valuesRef, 'values');
   if (input.patch.nameRef) parseRange(input.patch.nameRef, 'series name');
   if (input.patch.categoriesRef) parseRange(input.patch.categoriesRef, 'categories');
-  Object.assign(series, input.patch);
+  Object.assign(series, omitUndefined(input.patch));
   return { workbook: next, chart: chartInfo(sheet, chart) };
 }
 
@@ -428,21 +432,27 @@ export interface ChartSeriesData {
   name: string;
   color: string;
   /** Per-point colours (pie/doughnut vary by point). */
-  pointColors?: string[];
+  pointColors?: string[] | undefined;
   values: (number | null)[];
   /** Share of the category total (percent-stacked / pie). */
   percents: (number | null)[];
   /** Per-point error-bar magnitude (+/-), when enabled. */
-  errorBars?: (number | null)[];
-  trendline?: { points: { x: number; y: number }[]; equation?: string; rSquared?: number };
+  errorBars?: (number | null)[] | undefined;
+  trendline?:
+    | {
+        points: { x: number; y: number }[];
+        equation?: string | undefined;
+        rSquared?: number | undefined;
+      }
+    | undefined;
 }
 export interface ChartData {
   id: string;
   name: string;
   type: SheetChartType;
-  title?: string;
-  categoryAxisTitle?: string;
-  valueAxisTitle?: string;
+  title?: string | undefined;
+  categoryAxisTitle?: string | undefined;
+  valueAxisTitle?: string | undefined;
   categories: string[];
   series: ChartSeriesData[];
   axis: {
@@ -490,7 +500,12 @@ export function paletteColors(workbook: SheetWorkbook, chart: SheetChart, count:
 export function niceAxis(
   dataMin: number,
   dataMax: number,
-  options: { min?: number; max?: number; majorUnit?: number; logScale?: boolean } = {},
+  options: {
+    min?: number | undefined;
+    max?: number | undefined;
+    majorUnit?: number | undefined;
+    logScale?: boolean | undefined;
+  } = {},
 ): { min: number; max: number; step: number; ticks: number[] } {
   if (options.logScale) {
     const lo = Math.floor(Math.log10(Math.max(options.min ?? dataMin, 1e-9)));

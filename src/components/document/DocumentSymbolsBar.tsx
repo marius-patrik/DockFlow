@@ -33,6 +33,7 @@ import {
   searchEmoji,
   searchSymbols,
 } from '@/lib/document/symbols';
+import { omitUndefined } from '@/lib/omit-undefined';
 
 /**
  * Transient Insert > Symbols bar (insert-bar pattern, no in-panel
@@ -107,7 +108,7 @@ export function DocumentSymbolsBar({
     (subset) => !font?.subsets || font.subsets.includes(subset.id),
   );
   const symbols = useMemo(
-    () => searchSymbols(query, { font: fontId, subset: subsetId || undefined }),
+    () => searchSymbols(query, omitUndefined({ font: fontId, subset: subsetId || undefined })),
     [query, fontId, subsetId],
   );
   const selectedEntry = symbols.find((entry) => entry.char === selected);

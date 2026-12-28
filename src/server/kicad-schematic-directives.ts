@@ -18,6 +18,7 @@ import {
   swappablePinGroups,
   updateNetClassDirective,
 } from '../lib/kicad/schematic-directives';
+import { omitUndefined } from '../lib/omit-undefined';
 import { schematicInput, toSchematic } from './kicad-schematic-input';
 import { protectedProcedure, t } from './procedure';
 
@@ -119,7 +120,7 @@ export const kicadSchematicDirectivesRouter = t.router({
     )
     .mutation(({ input }) => {
       const { schematic, uuid, ...patch } = input;
-      const result = updateNetClassDirective(toSchematic(schematic), uuid, patch);
+      const result = updateNetClassDirective(toSchematic(schematic), uuid, omitUndefined(patch));
       return {
         schematic: strip(result.schematic),
         updated: result.updated,

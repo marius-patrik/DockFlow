@@ -212,7 +212,7 @@ function materialise(workbook: SheetWorkbook, style: SheetCellStyle): SheetCellS
   return copy;
 }
 
-function findSheet(workbook: SheetWorkbook, sheetName?: string): SheetWorksheet {
+function findSheet(workbook: SheetWorkbook, sheetName?: string | undefined): SheetWorksheet {
   const sheet = sheetName
     ? Object.values(workbook.sheets).find((s) => s.name === sheetName)
     : workbook.sheets[workbook.sheetOrder[0] as string];
@@ -252,7 +252,7 @@ function reapplyToAssigned(workbook: SheetWorkbook, style: SheetCellStyle): numb
 
 export function applyCellStyle(
   workbook: SheetWorkbook,
-  options: { sheetName?: string; range: string; styleName: string },
+  options: { sheetName?: string | undefined; range: string; styleName: string },
 ): { workbook: SheetWorkbook; applied: number } {
   const styleName = normalizeCellStyleName(options.styleName);
   const parsed = parseA1Range(options.range);
@@ -317,10 +317,10 @@ export function upsertCellStyle(
   workbook: SheetWorkbook,
   options: {
     name: string;
-    format?: SheetFormatPatch;
-    protection?: { locked?: boolean; hidden?: boolean };
-    sourceName?: string;
-    category?: string;
+    format?: SheetFormatPatch | undefined;
+    protection?: { locked?: boolean | undefined; hidden?: boolean | undefined } | undefined;
+    sourceName?: string | undefined;
+    category?: string | undefined;
   },
 ): { workbook: SheetWorkbook; style: SheetCellStyle; created: boolean; reapplied: number } {
   const name = normalizeCellStyleName(options.name);
@@ -378,7 +378,7 @@ function uniquifiedName(workbook: SheetWorkbook, base: string): string {
 
 export function duplicateCellStyle(
   workbook: SheetWorkbook,
-  options: { sourceName: string; name?: string },
+  options: { sourceName: string; name?: string | undefined },
 ): { workbook: SheetWorkbook; name: string; style: SheetCellStyle } {
   const source = findCellStyle(workbook, normalizeCellStyleName(options.sourceName));
   if (!source) throw new Error(`Cell style not found: ${options.sourceName}`);
@@ -559,10 +559,10 @@ export function cellStyleFormatFromCellStyle(style: Record<string, unknown>): Sh
 export function cellStyleFromSelection(
   workbook: SheetWorkbook,
   options: {
-    sheetName?: string;
+    sheetName?: string | undefined;
     range: string;
     name: string;
-    protection?: { locked?: boolean; hidden?: boolean };
+    protection?: { locked?: boolean | undefined; hidden?: boolean | undefined } | undefined;
   },
 ): { workbook: SheetWorkbook; style: SheetCellStyle } {
   const name = normalizeCellStyleName(options.name);
@@ -600,7 +600,7 @@ export type MergeCellStylesConflict = 'skip' | 'overwrite' | 'rename';
 export interface MergeCellStylesOutcome {
   name: string;
   action: 'added' | 'skipped' | 'overwritten' | 'renamed';
-  finalName?: string;
+  finalName?: string | undefined;
 }
 
 interface MergeReport {
@@ -707,10 +707,10 @@ function mergeOneStyle(
 export function mergeCellStyles(
   workbook: SheetWorkbook,
   options: {
-    source?: SheetWorkbook;
-    sourceWorkbook?: SheetWorkbook;
-    onConflict?: MergeCellStylesConflict;
-    overwrite?: boolean;
+    source?: SheetWorkbook | undefined;
+    sourceWorkbook?: SheetWorkbook | undefined;
+    onConflict?: MergeCellStylesConflict | undefined;
+    overwrite?: boolean | undefined;
   },
 ): {
   workbook: SheetWorkbook;

@@ -6,9 +6,11 @@ import type { BlenderSocketType, BlenderSocketValue, Vec3 } from './scene-types'
 export interface ShaderSocketDef {
   name: string;
   type: BlenderSocketType;
-  default?: BlenderSocketValue;
-  panel?: string;
-  tooltip?: string;
+  default?: BlenderSocketValue | undefined;
+  panel?: string | undefined;
+  tooltip?: string | undefined;
+  min?: number | undefined;
+  max?: number | undefined;
 }
 export interface ShaderNodeDef {
   type: string;

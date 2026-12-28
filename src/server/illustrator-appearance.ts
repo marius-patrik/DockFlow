@@ -32,6 +32,7 @@ import {
   normalizeDocument,
   type VectorDocument,
 } from '../lib/illustrator/model';
+import { omitUndefined } from '../lib/omit-undefined';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';
 
@@ -192,10 +193,11 @@ export const illustratorAppearanceProcedures = {
           return { document: deleteGraphicStyle(document, needStyle()) };
         case 'options':
           return {
-            document: setGraphicStyleOptions(document, needStyle(), {
-              name: input.name,
-              applyScope: input.applyScope,
-            }),
+            document: setGraphicStyleOptions(
+              document,
+              needStyle(),
+              omitUndefined({ name: input.name, applyScope: input.applyScope }),
+            ),
           };
         case 'break-link':
           return { document: breakGraphicStyleLink(document, needNode()) };

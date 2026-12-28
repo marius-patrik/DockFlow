@@ -8,6 +8,7 @@ import type {
   SubdocumentEntry,
   TiptapNode,
 } from '@/lib/document-types';
+import { omitUndefined } from '../omit-undefined';
 
 /**
  * Sections, Headers & Footers engine (docs/plans/document-sections.md,
@@ -119,7 +120,7 @@ function withDoc(doc: unknown, content: TiptapNode[]): TiptapNode {
 
 function applyProperties(base: PageSetup, props: SectionProperties): PageSetup {
   const { footnotePlacement: _f, endnotePlacement: _e, ...setupProps } = props;
-  return { ...base, ...setupProps };
+  return { ...base, ...omitUndefined(setupProps) };
 }
 
 /**

@@ -75,7 +75,7 @@ export function DocumentTextBar({
 }: {
   editor: Editor;
   initialTab: DocumentTextTab;
-  documentTitle?: string;
+  documentTitle?: string | undefined;
   onClose: () => void;
 }) {
   const { t, i18n } = useTranslation();

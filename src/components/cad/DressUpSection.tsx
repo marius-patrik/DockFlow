@@ -16,6 +16,7 @@ import type {
   CadFaceSet,
   CadFilletMode,
 } from '@/lib/cad-types';
+import { omitUndefined } from '@/lib/omit-undefined';
 
 /**
  * Fillet & chamfer sidebar section (Fusion parity §4, slice 29):
@@ -75,9 +76,9 @@ export function DressUpSection({
       ...design,
       features: [
         ...design.features,
-        {
+        omitUndefined({
           id: nextId('fillet'),
-          kind: 'fillet',
+          kind: 'fillet' as const,
           name: `${t('cadDressUp.fillet')} R${fillet.radiusAtStart}→${fillet.radiusAtEnd}`,
           radius,
           edges,
@@ -88,7 +89,7 @@ export function DressUpSection({
           cornerSetback: setback > 0 ? setback / 100 : undefined,
           tangentChain: tangentChain || undefined,
           continuity,
-        },
+        }),
       ],
     });
   const addChamfer = () =>
@@ -96,9 +97,9 @@ export function DressUpSection({
       ...design,
       features: [
         ...design.features,
-        {
+        omitUndefined({
           id: nextId('chamfer'),
-          kind: 'chamfer',
+          kind: 'chamfer' as const,
           name: `${t('cadDressUp.chamfer')} ${chamfer.distance}×${chamfer.distance2.toFixed(2)}`,
           distance,
           distance2: chamferMode === 'two-distance' ? distance2 : undefined,
@@ -107,7 +108,7 @@ export function DressUpSection({
           angleDeg: chamferMode === 'distance-angle' ? angleDeg : undefined,
           flip: flip || undefined,
           tangentChain: tangentChain || undefined,
-        },
+        }),
       ],
     });
 

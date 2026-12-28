@@ -24,7 +24,12 @@ import {
  * Cycles are reported and broken, never looped. */
 export function evaluateCompositor(
   document: BlenderSceneDocument,
-  options: { frame?: number; width?: number; height?: number; input?: CompositorBuffer } = {},
+  options: {
+    frame?: number | undefined;
+    width?: number | undefined;
+    height?: number | undefined;
+    input?: CompositorBuffer | undefined;
+  } = {},
 ): CompositorEvaluation {
   const settings = normalizeRender(document);
   const width = Math.min(256, Math.max(1, Math.round(options.width ?? 64)));

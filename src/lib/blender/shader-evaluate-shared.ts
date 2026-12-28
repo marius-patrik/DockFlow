@@ -13,24 +13,24 @@ export type ShaderRayType =
   'camera' | 'shadow' | 'diffuse' | 'glossy' | 'reflection' | 'transmission' | 'singular';
 
 export interface ShaderSample {
-  uv?: Vec2;
-  position?: Vec3;
-  normal?: Vec3;
-  view?: Vec3;
-  vertexColor?: Vec3;
-  objectColor?: Vec3;
-  attributes?: Record<string, Vec3>;
-  time?: number;
+  uv?: Vec2 | undefined;
+  position?: Vec3 | undefined;
+  normal?: Vec3 | undefined;
+  view?: Vec3 | undefined;
+  vertexColor?: Vec3 | undefined;
+  objectColor?: Vec3 | undefined;
+  attributes?: Record<string, Vec3> | undefined;
+  time?: number | undefined;
   /** Distance to the light (Light Falloff, slice 26). */
-  distance?: number;
+  distance?: number | undefined;
   /** Ray classification for the Light Path node (slice 26). */
-  rayType?: ShaderRayType;
-  rayLength?: number;
-  rayDepth?: number;
-  diffuseDepth?: number;
-  glossyDepth?: number;
-  transparentDepth?: number;
-  transmissionDepth?: number;
+  rayType?: ShaderRayType | undefined;
+  rayLength?: number | undefined;
+  rayDepth?: number | undefined;
+  diffuseDepth?: number | undefined;
+  glossyDepth?: number | undefined;
+  transparentDepth?: number | undefined;
+  transmissionDepth?: number | undefined;
 }
 
 export interface ShaderClosure {
@@ -160,7 +160,7 @@ export function blendClosures(a: ShaderClosure, b: ShaderClosure, fac: number): 
 export interface Context {
   images: BlenderImage[];
   tree: BlenderShaderNodeTree;
-  sample: Required<Omit<ShaderSample, 'attributes'>> & { attributes: Record<string, Vec3> };
+  sample: { [K in keyof ShaderSample]-?: NonNullable<ShaderSample[K]> };
   principled: BlenderPrincipledBsdf;
   cache: Map<string, Map<string, Value>>;
   visiting: Set<string>;

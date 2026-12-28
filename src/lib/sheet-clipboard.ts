@@ -35,7 +35,7 @@ function clone(workbook: SheetWorkbook): SheetWorkbook {
   return structuredClone(workbook);
 }
 
-function pickSheet(workbook: SheetWorkbook, sheetName?: string): SheetWorksheet {
+function pickSheet(workbook: SheetWorkbook, sheetName?: string | undefined): SheetWorksheet {
   const sheet =
     (sheetName && Object.values(workbook.sheets).find((s) => s.name === sheetName)) ||
     workbook.sheets[workbook.sheetOrder[0] as string];
@@ -119,7 +119,7 @@ export function shiftFormula(formula: string, rowDelta: number, columnDelta: num
 
 export function copyCells(
   workbook: SheetWorkbook,
-  options: { sheetName?: string; range: string },
+  options: { sheetName?: string | undefined; range: string },
 ): { payload: SheetClipboardPayload } {
   const sheet = pickSheet(workbook, options.sheetName);
   const range = requireRange(options.range);
@@ -185,12 +185,12 @@ export function pasteCells(
   workbook: SheetWorkbook,
   options: {
     payload: SheetClipboardPayload;
-    sheetName?: string;
+    sheetName?: string | undefined;
     destination: string;
-    mode?: SheetPasteMode;
-    operation?: SheetPasteOperation;
-    skipBlanks?: boolean;
-    transpose?: boolean;
+    mode?: SheetPasteMode | undefined;
+    operation?: SheetPasteOperation | undefined;
+    skipBlanks?: boolean | undefined;
+    transpose?: boolean | undefined;
   },
 ): { workbook: SheetWorkbook; pasted: number } {
   const next = clone(workbook);
@@ -278,9 +278,9 @@ export function pasteCells(
 export function cutCells(
   workbook: SheetWorkbook,
   options: {
-    sheetName?: string;
+    sheetName?: string | undefined;
     range: string;
-    destinationSheet?: string;
+    destinationSheet?: string | undefined;
     destination: string;
   },
 ): { workbook: SheetWorkbook; moved: number } {
@@ -306,7 +306,7 @@ export type SheetFillDirection = 'down' | 'right' | 'up' | 'left';
 
 export function fillRange(
   workbook: SheetWorkbook,
-  options: { sheetName?: string; range: string; direction: SheetFillDirection },
+  options: { sheetName?: string | undefined; range: string; direction: SheetFillDirection },
 ): { workbook: SheetWorkbook; filled: number } {
   const next = clone(workbook);
   const sheet = pickSheet(next, options.sheetName);
@@ -378,12 +378,12 @@ function addDateUnit(serial: number, unit: SheetSeriesDateUnit, step: number): n
 export function seriesFill(
   workbook: SheetWorkbook,
   options: {
-    sheetName?: string;
+    sheetName?: string | undefined;
     range: string;
     type: SheetSeriesType;
-    step?: number;
-    stop?: number;
-    dateUnit?: SheetSeriesDateUnit;
+    step?: number | undefined;
+    stop?: number | undefined;
+    dateUnit?: SheetSeriesDateUnit | undefined;
   },
 ): { workbook: SheetWorkbook; filled: number } {
   const next = clone(workbook);
@@ -433,7 +433,11 @@ export type SheetAutoSumFunction = 'SUM' | 'AVERAGE' | 'COUNT' | 'MAX' | 'MIN';
 
 export function autoSum(
   workbook: SheetWorkbook,
-  options: { sheetName?: string; target: string; fn?: SheetAutoSumFunction },
+  options: {
+    sheetName?: string | undefined;
+    target: string;
+    fn?: SheetAutoSumFunction | undefined;
+  },
 ): { workbook: SheetWorkbook; formula: string; range: string } {
   const next = clone(workbook);
   const sheet = pickSheet(next, options.sheetName);

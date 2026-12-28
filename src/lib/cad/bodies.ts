@@ -347,7 +347,7 @@ export function componentToBody(
   const parentId = instance.parentId;
   const returned = (definition?.features ?? []).map((feature) => ({
     ...feature,
-    componentId: parentId,
+    ...(parentId === undefined ? {} : { componentId: parentId }),
   }));
   const definitionStillUsed = (design.components ?? []).some(
     (entry) => entry.id !== instanceId && entry.definitionId === instance.definitionId,

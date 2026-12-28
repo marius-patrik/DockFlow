@@ -189,12 +189,12 @@ export function resolveViewMode(mode: unknown, fullscreen: boolean): VideoViewSt
 }
 
 export interface VideoStatusInput {
-  codec?: string | null;
-  bitrateKbps?: number | null;
-  bufferedSec?: number | null;
-  droppedFrames?: number | null;
-  rate?: number | null;
-  buffering?: boolean;
+  codec?: string | null | undefined;
+  bitrateKbps?: number | null | undefined;
+  bufferedSec?: number | null | undefined;
+  droppedFrames?: number | null | undefined;
+  rate?: number | null | undefined;
+  buffering?: boolean | undefined;
 }
 
 /** Status contributions line; locale-formatted numbers, empty parts

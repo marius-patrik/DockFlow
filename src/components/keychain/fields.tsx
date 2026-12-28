@@ -141,13 +141,13 @@ export function EditField({
   value: string;
   onChange: (value: string) => void;
   type?: string | undefined;
-  placeholder?: string;
-  mono?: boolean;
-  autoComplete?: string;
-  id?: string;
-  required?: boolean;
-  invalid?: boolean;
-  describedBy?: string;
+  placeholder?: string | undefined;
+  mono?: boolean | undefined;
+  autoComplete?: string | undefined;
+  id?: string | undefined;
+  required?: boolean | undefined;
+  invalid?: boolean | undefined;
+  describedBy?: string | undefined;
 }) {
   return (
     <div className="flex flex-col gap-1">

@@ -7,6 +7,7 @@ import {
   normalizeTocOptions,
 } from '@/lib/document/references';
 import type { TiptapNode } from '@/lib/document-types';
+import { omitUndefined } from '@/lib/omit-undefined';
 
 /**
  * Reference nodes (Word parity §7): TOC, footnote/endnote reference,
@@ -176,9 +177,11 @@ export const CitationNode = inlineAtom(
     style: textAttr('style'),
   }),
   (attrs) =>
-    formatCitation(normalizeSource(attrs.source), (attrs.style as never) ?? 'apa', {
-      pages: String(attrs.pages ?? '') || undefined,
-    }),
+    formatCitation(
+      normalizeSource(attrs.source),
+      (attrs.style as never) ?? 'apa',
+      omitUndefined({ pages: String(attrs.pages ?? '') || undefined }),
+    ),
 );
 
 export const TocEntryMarkNode = inlineAtom(

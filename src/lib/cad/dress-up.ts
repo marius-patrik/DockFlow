@@ -14,6 +14,7 @@ import type {
   CadFilletMode,
   CadFilletStation,
 } from '../cad-types';
+import type { PartialUndefined } from '../omit-undefined';
 
 export type { CadChamferMode, CadFaceSet, CadFilletMode, CadFilletStation };
 
@@ -109,7 +110,7 @@ export interface ResolvedFillet {
 }
 
 export function resolveFillet(
-  feature: Partial<CadFilletFeature> & { radius: number },
+  feature: PartialUndefined<CadFilletFeature> & { radius: number },
 ): ResolvedFillet {
   const warnings: string[] = [];
   const mode: CadFilletMode = FILLET_MODES.includes(feature.mode as CadFilletMode)
@@ -195,7 +196,7 @@ export interface ResolvedChamfer {
 }
 
 export function resolveChamfer(
-  feature: Partial<CadChamferFeature> & { distance: number },
+  feature: PartialUndefined<CadChamferFeature> & { distance: number },
 ): ResolvedChamfer {
   const warnings: string[] = [];
   const mode: CadChamferMode = CHAMFER_MODES.includes(feature.mode as CadChamferMode)

@@ -185,7 +185,7 @@ export function resolveThread(spec: Partial<CadThreadSpec> | undefined): Resolve
 /** Drawing callout, e.g. `M6×1.0-6H`, `1/4-20 UNC-2B LH`, `G1/4`, `1/4-18 NPT`. */
 export function threadCallout(
   spec: Partial<CadThreadSpec> | undefined,
-  opts?: { depth?: number; internal?: boolean },
+  opts?: { depth?: number | undefined; internal?: boolean | undefined },
 ): string {
   const r = resolveThread(spec);
   const { standard, size } = r.spec;
@@ -230,8 +230,8 @@ export interface HolePlan {
   /** Effective cut diameter after fit resolution. */
   diameter: number;
   depthType: CadHoleDepthType;
-  callout?: string;
-  thread?: ResolvedThread;
+  callout?: string | undefined;
+  thread?: ResolvedThread | undefined;
   warnings: string[];
 }
 

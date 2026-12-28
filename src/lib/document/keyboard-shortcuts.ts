@@ -6,6 +6,8 @@
  * customize bar uses. Contract: docs/plans/document-keyboard-shortcuts.md.
  * Form follows function.
  */
+
+import { omitUndefined } from '../omit-undefined';
 import {
   DOCUMENT_SHORTCUTS as CATALOGUE_SHORTCUTS,
   type DocumentShortcut as CatalogueShortcut,
@@ -28,13 +30,15 @@ export interface DocumentShortcut extends CatalogueShortcut {
   context?: string;
 }
 
-export const DOCUMENT_SHORTCUTS: DocumentShortcut[] = CATALOGUE_SHORTCUTS.map((entry) => ({
-  ...entry,
-  label: entry.labels.en,
-  command: entry.id,
-  context:
-    entry.category === 'tables' ? 'table' : entry.category === 'outline' ? 'outline' : undefined,
-}));
+export const DOCUMENT_SHORTCUTS: DocumentShortcut[] = CATALOGUE_SHORTCUTS.map((entry) =>
+  omitUndefined({
+    ...entry,
+    label: entry.labels.en,
+    command: entry.id,
+    context:
+      entry.category === 'tables' ? 'table' : entry.category === 'outline' ? 'outline' : undefined,
+  }),
+);
 
 const DISPLAY_MODIFIER_ORDER = ['Ctrl', 'Alt', 'Shift'] as const;
 const MODIFIER_ALIASES: Record<string, string> = {

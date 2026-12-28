@@ -331,9 +331,9 @@ export interface AudioCodecClassification {
 }
 
 export function classifyAudioCodec(input: {
-  codecName?: string | null;
-  profile?: string | null;
-  sampleFmt?: string | null;
+  codecName?: string | null | undefined;
+  profile?: string | null | undefined;
+  sampleFmt?: string | null | undefined;
 }): AudioCodecClassification {
   const name = (input.codecName ?? '').trim().toLowerCase();
   const codec = AUDIO_CODECS.find((c) => c.probeNames.includes(name)) ?? null;
@@ -389,9 +389,9 @@ const LAYOUT_BY_CHANNELS: Record<number, { label: string; layout: string }> = {
  * otherwise); the server applies them with ffmpeg pan/aresample.
  */
 export function channelLayoutPlan(input: {
-  channels?: number | null;
-  channelLayout?: string | null;
-  outputChannels?: number | null;
+  channels?: number | null | undefined;
+  channelLayout?: string | null | undefined;
+  outputChannels?: number | null | undefined;
 }): ChannelLayoutPlan {
   const channels = Math.min(32, Math.max(0, Math.round(input.channels ?? 0)));
   const outputChannels = Math.min(8, Math.max(1, Math.round(input.outputChannels ?? 2)));
@@ -426,12 +426,12 @@ export function channelLayoutPlan(input: {
 
 export interface AudioTrackFacts {
   index: number;
-  codec?: string | null;
-  language?: string | null;
-  title?: string | null;
-  channels?: number | null;
-  isDefault?: boolean;
-  isForced?: boolean;
+  codec?: string | null | undefined;
+  language?: string | null | undefined;
+  title?: string | null | undefined;
+  channels?: number | null | undefined;
+  isDefault?: boolean | undefined;
+  isForced?: boolean | undefined;
 }
 
 /** Track label from container metadata: language — title · codec · layout. */
@@ -462,7 +462,7 @@ export interface AudioTrackSelection {
  */
 export function selectAudioTrack(
   tracks: AudioTrackFacts[],
-  preferences: { languages?: string[]; disabled?: boolean } = {},
+  preferences: { languages?: string[] | undefined; disabled?: boolean | undefined } = {},
 ): AudioTrackSelection {
   const labels = tracks.map(formatAudioTrackLabel);
   if (preferences.disabled) {
@@ -515,7 +515,9 @@ export interface ExternalAudioPlan {
  * ±60 s (the §9 A/V-sync bound); positive delays the external track
  * with adelay, negative trims its head with atrim+asetpts.
  */
-export function externalAudioPlan(input: { delayMs?: number | null }): ExternalAudioPlan {
+export function externalAudioPlan(input: {
+  delayMs?: number | null | undefined;
+}): ExternalAudioPlan {
   const requested = Math.round(input.delayMs ?? 0);
   const delayMs = Math.min(60_000, Math.max(-60_000, requested));
   const filter =
@@ -550,12 +552,12 @@ export interface ReplayGainPlan {
  * clipping prevention is on (EBU R128 loudness lives in §10/§12).
  */
 export function replayGainPlan(input: {
-  mode?: 'off' | 'track' | 'album';
-  trackGainDb?: number | null;
-  albumGainDb?: number | null;
-  trackPeak?: number | null;
-  albumPeak?: number | null;
-  preventClipping?: boolean;
+  mode?: 'off' | 'track' | 'album' | undefined;
+  trackGainDb?: number | null | undefined;
+  albumGainDb?: number | null | undefined;
+  trackPeak?: number | null | undefined;
+  albumPeak?: number | null | undefined;
+  preventClipping?: boolean | undefined;
 }): ReplayGainPlan {
   const mode = input.mode ?? 'off';
   if (mode === 'off') {
@@ -615,15 +617,15 @@ export interface AudioCodecPlan {
  * audio, not the original bitstream.
  */
 export function audioCodecPlan(input: {
-  codecName?: string | null;
-  profile?: string | null;
-  sampleFmt?: string | null;
-  channels?: number | null;
-  channelLayout?: string | null;
-  sampleRate?: number | null;
-  clientDirect?: boolean;
-  outputChannels?: number | null;
-  disabled?: boolean;
+  codecName?: string | null | undefined;
+  profile?: string | null | undefined;
+  sampleFmt?: string | null | undefined;
+  channels?: number | null | undefined;
+  channelLayout?: string | null | undefined;
+  sampleRate?: number | null | undefined;
+  clientDirect?: boolean | undefined;
+  outputChannels?: number | null | undefined;
+  disabled?: boolean | undefined;
 }): AudioCodecPlan {
   const classification = classifyAudioCodec(input);
   const layout = channelLayoutPlan(input);

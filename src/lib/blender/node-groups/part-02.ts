@@ -123,32 +123,32 @@ export type NodeGroupOperator =
   | 'import';
 
 export interface NodeGroupOperatorOptions {
-  groupId?: string;
-  materialId?: string;
-  nodeId?: string;
-  nodeIds?: string[];
-  name?: string;
-  x?: number;
-  y?: number;
+  groupId?: string | undefined;
+  materialId?: string | undefined;
+  nodeId?: string | undefined;
+  nodeIds?: string[] | undefined;
+  name?: string | undefined;
+  x?: number | undefined;
+  y?: number | undefined;
   // interface edits
-  side?: 'inputs' | 'outputs';
-  action?: 'add' | 'remove' | 'rename' | 'move' | 'update';
-  socket?: string;
-  socketType?: BlenderSocketType;
-  newName?: string;
-  direction?: -1 | 1;
-  defaultValue?: BlenderSocketValue;
-  tooltip?: string;
-  panel?: string;
-  min?: number;
-  max?: number;
+  side?: 'inputs' | 'outputs' | undefined;
+  action?: 'add' | 'remove' | 'rename' | 'move' | 'update' | undefined;
+  socket?: string | undefined;
+  socketType?: BlenderSocketType | undefined;
+  newName?: string | undefined;
+  direction?: -1 | 1 | undefined;
+  defaultValue?: BlenderSocketValue | undefined;
+  tooltip?: string | undefined;
+  panel?: string | undefined;
+  min?: number | undefined;
+  max?: number | undefined;
   // tree edits
-  treeOperator?: ShaderNodeOperator;
-  treeOptions?: ShaderNodeOperatorOptions;
+  treeOperator?: ShaderNodeOperator | undefined;
+  treeOptions?: ShaderNodeOperatorOptions | undefined;
   // import
-  asset?: unknown;
-  importMode?: 'append' | 'link';
-  source?: string;
+  asset?: unknown | undefined;
+  importMode?: 'append' | 'link' | undefined;
+  source?: string | undefined;
 }
 
 export interface NodeGroupAsset {

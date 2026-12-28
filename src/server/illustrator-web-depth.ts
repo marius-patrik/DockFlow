@@ -23,6 +23,7 @@ import {
   sortColourTable,
   webSafeEntry,
 } from '../lib/illustrator/web-depth';
+import { omitUndefined } from '../lib/omit-undefined';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';
 
@@ -142,11 +143,14 @@ export const illustratorWebDepthProcedures = {
           return { annotations, dicts: annotations.map(pdfLinkAnnotationDict) };
         }
         case 'batch-plan': {
-          const items = batchPlan(input.filenames ?? []);
+          const items = batchPlan((input.filenames ?? []).map((file) => omitUndefined(file)));
           return { items, progress: batchProgress(items) };
         }
         case 'batch-advance': {
-          const items = batchAdvance((input.items ?? []) as BatchItem[], input.settle);
+          const items = batchAdvance(
+            (input.items ?? []) as BatchItem[],
+            input.settle ? omitUndefined(input.settle) : undefined,
+          );
           return { items, progress: batchProgress(items) };
         }
         case 'batch-cancel': {

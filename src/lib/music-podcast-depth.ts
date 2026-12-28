@@ -222,10 +222,10 @@ export interface RetentionEpisode {
 }
 
 export interface RetentionRules {
-  keepLatest?: number;
-  keepDays?: number;
-  keepUnplayed?: boolean;
-  keepBookmarked?: boolean;
+  keepLatest?: number | undefined;
+  keepDays?: number | undefined;
+  keepUnplayed?: boolean | undefined;
+  keepBookmarked?: boolean | undefined;
 }
 
 export interface RetentionDecision {
@@ -272,10 +272,10 @@ export function retentionPlan(
 }
 
 export interface AutoDownloadRules {
-  enabled?: boolean;
-  maxNew?: number;
-  unplayedOnly?: boolean;
-  order?: 'oldest-first' | 'newest-first';
+  enabled?: boolean | undefined;
+  maxNew?: number | undefined;
+  unplayedOnly?: boolean | undefined;
+  order?: 'oldest-first' | 'newest-first' | undefined;
 }
 
 /** Which not-yet-downloaded episodes auto-download would fetch. */
@@ -305,7 +305,7 @@ export interface QueueEpisode extends RetentionEpisode {
 /** Episode queue: resume in-progress first, then unplayed in order. */
 export function episodeQueuePlan(
   episodes: QueueEpisode[],
-  options: { order?: 'oldest-first' | 'newest-first'; speed?: number } = {},
+  options: { order?: 'oldest-first' | 'newest-first' | undefined; speed?: number | undefined } = {},
 ): { queue: { id: string; title: string; remainingSec: number }[]; totalRemainingSec: number } {
   const speed = Math.min(3, Math.max(0.5, options.speed ?? 1));
   const sorted = [...episodes].sort((a, b) =>
@@ -336,9 +336,9 @@ export interface SpeechPlaybackPlan {
 
 /** Speech parameters the player applies in its WebAudio graph. */
 export function speechPlaybackPlan(options: {
-  speed?: number;
-  silenceTrim?: boolean;
-  voiceBoost?: boolean;
+  speed?: number | undefined;
+  silenceTrim?: boolean | undefined;
+  voiceBoost?: boolean | undefined;
 }): SpeechPlaybackPlan {
   const speed = Math.min(3, Math.max(0.5, options.speed ?? 1));
   return {
@@ -358,12 +358,12 @@ export function speechPlaybackPlan(options: {
 }
 
 export interface AudiobookChapterInput {
-  title?: unknown;
-  startSec?: unknown;
-  endSec?: unknown;
-  start_time?: unknown;
-  end_time?: unknown;
-  tags?: { title?: unknown };
+  title?: unknown | undefined;
+  startSec?: unknown | undefined;
+  endSec?: unknown | undefined;
+  start_time?: unknown | undefined;
+  end_time?: unknown | undefined;
+  tags?: { title?: unknown } | undefined;
 }
 
 /** M4B-style audiobook: chapters, progress, remaining at speed. */
@@ -371,9 +371,9 @@ export function audiobookPlan(input: {
   title: string;
   durationSec: number;
   positionSec: number;
-  speed?: number;
-  chapters?: AudiobookChapterInput[];
-  bookmarks?: { atSec: number; note: string }[];
+  speed?: number | undefined;
+  chapters?: AudiobookChapterInput[] | undefined;
+  bookmarks?: { atSec: number; note: string }[] | undefined;
 }): {
   title: string;
   chapters: PodcastChapter[];

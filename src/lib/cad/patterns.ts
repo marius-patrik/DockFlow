@@ -13,6 +13,7 @@ import type {
   CadPatternFeature,
   CadPatternTargetType,
 } from '../cad-types';
+import type { PartialUndefined } from '../omit-undefined';
 
 export type { CadMirrorFace, CadPatternComputeType, CadPatternTargetType };
 
@@ -89,7 +90,7 @@ export interface ResolvedMirror {
 
 /** Effective mirror plane; face planes resolve their point in the kernel (bbox). */
 export function resolveMirror(
-  feature: Partial<CadMirrorFeature> & { plane?: string },
+  feature: PartialUndefined<CadMirrorFeature> & { plane?: string | undefined },
 ): ResolvedMirror {
   const warnings: string[] = [];
   const targetType = TARGET_TYPES.includes(feature.targetType as CadPatternTargetType)
@@ -209,7 +210,7 @@ function tangentRotation(tangent: Vec3): { axis: Vec3 | null; angleDeg: number }
   return { axis: unit(cross([1, 0, 0], tangent), [0, 0, 1]), angleDeg };
 }
 
-export function resolvePattern(feature: Partial<CadPatternFeature>): ResolvedPattern {
+export function resolvePattern(feature: PartialUndefined<CadPatternFeature>): ResolvedPattern {
   const warnings: string[] = [];
   const patternType = PATTERN_TYPES.includes(feature.patternType as never)
     ? (feature.patternType as ResolvedPattern['patternType'])

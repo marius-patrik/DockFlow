@@ -12,6 +12,7 @@ import {
   searchGeneratorCases,
 } from '../../lib/image-generators';
 import { historySummary, searchHistoryCases } from '../../lib/image-history';
+import { omitUndefined } from '../../lib/omit-undefined';
 import { importImage } from '../image-core';
 import {
   exportColourLookup as exportColourLookupFile,
@@ -169,7 +170,7 @@ export const imageProceduresPart11 = {
       exportLayersToFiles(
         dirFor(ctx.session.user.id),
         await load(ctx.session.user.id, input.id),
-        input.settings ?? {},
+        omitUndefined(input.settings ?? {}),
         { folder: input.folder, includeHidden: input.includeHidden, queue: input.queue },
       ),
     ),
@@ -187,7 +188,7 @@ export const imageProceduresPart11 = {
         return await exportArtboards(
           dirFor(ctx.session.user.id),
           await load(ctx.session.user.id, input.id),
-          input.settings ?? {},
+          omitUndefined(input.settings ?? {}),
           { folder: input.folder, toPdf: input.toPdf, queue: input.queue },
         );
       } catch (e) {
@@ -208,7 +209,7 @@ export const imageProceduresPart11 = {
         return await exportLayerComps(
           dirFor(ctx.session.user.id),
           await load(ctx.session.user.id, input.id),
-          input.settings ?? {},
+          omitUndefined(input.settings ?? {}),
           { folder: input.folder, toPdf: input.toPdf, queue: input.queue },
         );
       } catch (e) {
@@ -224,11 +225,15 @@ export const imageProceduresPart11 = {
       }),
     )
     .mutation(async ({ ctx, input }) =>
-      quickExport(dirFor(ctx.session.user.id), await load(ctx.session.user.id, input.id), {
-        ...(input.settings ?? {}),
-        location: input.location,
-        folder: input.folder,
-      }),
+      quickExport(
+        dirFor(ctx.session.user.id),
+        await load(ctx.session.user.id, input.id),
+        omitUndefined({
+          ...(input.settings ?? {}),
+          location: input.location,
+          folder: input.folder,
+        }),
+      ),
     ),
   exportAs: protectedProcedure
     .input(
@@ -240,10 +245,14 @@ export const imageProceduresPart11 = {
     )
     .mutation(async ({ ctx, input }) => {
       try {
-        return await exportAs(await load(ctx.session.user.id, input.id), input.settings ?? {}, {
-          layerId: input.layerId,
-          artboardId: input.artboardId,
-        });
+        return await exportAs(
+          await load(ctx.session.user.id, input.id),
+          omitUndefined(input.settings ?? {}),
+          {
+            layerId: input.layerId,
+            artboardId: input.artboardId,
+          },
+        );
       } catch (e) {
         throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
       }

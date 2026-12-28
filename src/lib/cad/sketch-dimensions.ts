@@ -41,12 +41,12 @@ const _DIMENSION_KINDS: DimensionKind[] = [
 
 export interface DimensionFormatOptions {
   /** Decimal places, 0–6 (default 2). */
-  precision?: number;
+  precision?: number | undefined;
   /** Keep trailing zeros at full precision (default false: trim). */
-  trailingZeros?: boolean;
-  unit?: 'mm' | 'cm' | 'm' | 'in';
+  trailingZeros?: boolean | undefined;
+  unit?: 'mm' | 'cm' | 'm' | 'in' | undefined;
   /** Append the unit suffix (default true for non-mm, false for mm). */
-  showUnit?: boolean;
+  showUnit?: boolean | undefined;
 }
 
 const UNIT_DIVISOR = { mm: 1, cm: 10, m: 1000, in: 25.4 } as const;
@@ -262,7 +262,7 @@ export function ordinateDimensions(
   entities: CadSketchEntity[],
   datum: SketchPoint = [0, 0],
   axis: 'x' | 'y' = 'x',
-  options: DimensionFormatOptions & { offset?: number } = {},
+  options: DimensionFormatOptions & { offset?: number | undefined } = {},
 ): OrdinateDimension[] {
   const offset = options.offset ?? 12;
   const seen = new Set<string>();
@@ -545,7 +545,7 @@ export interface InferredConstraint {
  */
 export function inferConstraints(
   entities: CadSketchEntity[],
-  options: { tolerance?: number; existing?: CadConstraint[] } = {},
+  options: { tolerance?: number | undefined; existing?: CadConstraint[] | undefined } = {},
 ): InferredConstraint[] {
   const tol = options.tolerance ?? 0.01;
   const existing = options.existing ?? [];

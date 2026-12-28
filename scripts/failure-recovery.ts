@@ -30,12 +30,12 @@ export type RecoveryClass = 'transient' | 'model-fixable' | 'permanent' | 'budge
 export interface RecoveryInput {
   log: string;
   attempt: number; // attempts already made (>= 1)
-  maxAttempts?: number;
-  approach?: string;
-  previousApproach?: string;
-  task?: string;
-  step?: string;
-  checkpoint?: string;
+  maxAttempts?: number | undefined;
+  approach?: string | undefined;
+  previousApproach?: string | undefined;
+  task?: string | undefined;
+  step?: string | undefined;
+  checkpoint?: string | undefined;
 }
 
 export interface DeadLetter {

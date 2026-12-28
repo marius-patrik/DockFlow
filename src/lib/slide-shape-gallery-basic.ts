@@ -1,3 +1,4 @@
+import { omitUndefined } from './omit-undefined';
 import type { SlideShape } from './slide-model';
 
 /** Shape gallery, part 1: lines, rectangles, basic shapes and
@@ -107,7 +108,7 @@ export function g(
   clip?: string,
   kind: SlideShape['kind'] = 'rect',
 ): GalleryShape {
-  return { preset, label, category, kind, clip };
+  return omitUndefined({ preset, label, category, kind, clip });
 }
 
 export const SHAPE_GALLERY_BASIC: GalleryShape[] = [

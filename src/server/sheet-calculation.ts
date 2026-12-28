@@ -1,3 +1,4 @@
+import { omitUndefined, type PartialUndefined } from '../lib/omit-undefined';
 import {
   columnLetters,
   defaultCalculation,
@@ -134,9 +135,9 @@ export function calculationSettings(wb: SheetWorkbook): SheetCalculation {
 
 export function setCalculationSettings(
   wb: SheetWorkbook,
-  patch: Partial<SheetCalculation>,
+  patch: PartialUndefined<SheetCalculation>,
 ): { workbook: SheetWorkbook; settings: SheetCalculation } {
-  const settings = { ...calculationSettings(wb), ...patch };
+  const settings = { ...calculationSettings(wb), ...omitUndefined(patch) };
   if (settings.maxIterations < 1 || settings.maxIterations > 32767)
     throw new FormulaError('#VALUE!');
   if (!(settings.maxChange > 0)) throw new FormulaError('#VALUE!');
@@ -216,12 +217,12 @@ export interface CalculationStats {
 }
 
 export interface CalculateOptions {
-  scope?: 'workbook' | 'sheet' | 'full';
-  sheetName?: string;
+  scope?: 'workbook' | 'sheet' | 'full' | undefined;
+  sheetName?: string | undefined;
   /** auto = recalculation on edit (mode applies); now = Calculate Now. */
-  trigger?: 'auto' | 'now';
-  signal?: AbortSignal;
-  onProgress?: (done: number, total: number) => void;
+  trigger?: 'auto' | 'now' | undefined;
+  signal?: AbortSignal | undefined;
+  onProgress?: ((done: number, total: number) => void) | undefined;
 }
 
 /** One evaluation pass over active cells (progress + cancel aware). */

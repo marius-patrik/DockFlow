@@ -33,9 +33,9 @@ interface SheetXmlExtras {
   /** ref -> tooltip/display/location attrs ExcelJS drops on import. */
   hyperlinkAttrs: Map<string, { tooltip?: string; display?: string; location?: string }>[];
   /** Workbook theme from xl/theme/theme1.xml (slice 17). */
-  theme?: SheetWorkbook['theme'];
+  theme?: SheetWorkbook['theme'] | undefined;
   /** calcPr + workbookPr date1904 (slice 19). */
-  calculation?: SheetWorkbook['calculation'];
+  calculation?: SheetWorkbook['calculation'] | undefined;
 }
 
 async function readSheetXmlExtras(bytes: Buffer): Promise<SheetXmlExtras> {
@@ -73,9 +73,12 @@ async function readSheetXmlExtras(bytes: Buffer): Promise<SheetXmlExtras> {
         const ref = attr('ref');
         if (!ref) continue;
         const entry: { tooltip?: string; display?: string; location?: string } = {};
-        if (attr('tooltip')) entry.tooltip = attr('tooltip');
-        if (attr('display')) entry.display = attr('display');
-        if (attr('location')) entry.location = attr('location');
+        const tooltip = attr('tooltip');
+        if (tooltip) entry.tooltip = tooltip;
+        const display = attr('display');
+        if (display) entry.display = display;
+        const location = attr('location');
+        if (location) entry.location = location;
         if (Object.keys(entry).length) attrs.set(ref, entry);
       }
       hyperlinkAttrs.push(attrs);

@@ -738,9 +738,9 @@ export function resolveConflict(state: BlenderPerformance, edits: ConflictEdit[]
 export function performanceReadout(
   document: BlenderSceneDocument,
   options: {
-    changedIds?: string[];
-    changeKind?: DepsgraphChangeKind;
-    webgpuAvailable?: boolean;
+    changedIds?: string[] | undefined;
+    changeKind?: DepsgraphChangeKind | undefined;
+    webgpuAvailable?: boolean | undefined;
   } = {},
 ) {
   const state = normalizePerformance(document);

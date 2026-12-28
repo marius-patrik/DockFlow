@@ -1,3 +1,4 @@
+import { omitUndefined, type PartialUndefined } from '../lib/omit-undefined';
 import {
   columnIndex,
   type SheetComment,
@@ -94,7 +95,13 @@ export function setCommentResolved(
 
 export function addNote(
   workbook: SheetWorkbook,
-  input: { sheetId: string; ref: string; author: string; text: string; visible?: boolean },
+  input: {
+    sheetId: string;
+    ref: string;
+    author: string;
+    text: string;
+    visible?: boolean | undefined;
+  },
 ): { workbook: SheetWorkbook; note: SheetNote } {
   sheetOrThrow(workbook, input.sheetId);
   const note: SheetNote = {
@@ -113,7 +120,13 @@ export function addNote(
 
 export function editNote(
   workbook: SheetWorkbook,
-  input: { id: string; text?: string; visible?: boolean; width?: number; height?: number },
+  input: {
+    id: string;
+    text?: string | undefined;
+    visible?: boolean | undefined;
+    width?: number | undefined;
+    height?: number | undefined;
+  },
 ) {
   const note = workbook.notes.find((n) => n.id === input.id);
   if (!note) throw new Error(`Unknown note ${input.id}`);
@@ -131,7 +144,10 @@ export function deleteNote(workbook: SheetWorkbook, input: { id: string }) {
 }
 
 /** Convert one note (or all when id omitted) to threaded comments. */
-export function convertNotesToComments(workbook: SheetWorkbook, input: { id?: string }) {
+export function convertNotesToComments(
+  workbook: SheetWorkbook,
+  input: { id?: string | undefined },
+) {
   const targets = input.id ? workbook.notes.filter((n) => n.id === input.id) : [...workbook.notes];
   if (input.id && targets.length === 0) throw new Error(`Unknown note ${input.id}`);
   for (const note of targets)
@@ -164,7 +180,7 @@ export function sortedComments(workbook: SheetWorkbook): SheetComment[] {
 /** Previous/next comment navigation, wrapping (Excel Review > Previous/Next). */
 export function commentNavigation(
   workbook: SheetWorkbook,
-  input: { currentId?: string; direction: 'previous' | 'next' },
+  input: { currentId?: string | undefined; direction: 'previous' | 'next' },
 ) {
   const sorted = sortedComments(workbook);
   if (sorted.length === 0) return { comment: null, index: -1, total: 0 };
@@ -256,7 +272,10 @@ export function setChartAltText(
   return { workbook };
 }
 
-export function setReviewSettings(workbook: SheetWorkbook, input: Partial<SheetReviewSettings>) {
-  workbook.review = { ...workbook.review, ...input };
+export function setReviewSettings(
+  workbook: SheetWorkbook,
+  input: PartialUndefined<SheetReviewSettings>,
+) {
+  workbook.review = { ...workbook.review, ...omitUndefined(input) };
   return { workbook, review: workbook.review };
 }

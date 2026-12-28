@@ -63,6 +63,7 @@ import {
   setLinkToPrevious,
   setSectionStartType,
 } from '../../../lib/document/sections';
+import { omitUndefined } from '../../../lib/omit-undefined';
 import { protectedProcedure, t } from '../../procedure';
 import { asTiptapNode, designInput, pageSetupFrom } from './part-01';
 
@@ -162,7 +163,12 @@ export const sectionsProcedures = t.router({
       switch (raw.kind) {
         case 'insert':
           if (!raw.path) throw new TRPCError({ code: 'BAD_REQUEST', message: 'path is required' });
-          op = { kind: 'insert', path: raw.path, title: raw.title, at: raw.at };
+          op = omitUndefined({
+            kind: 'insert' as const,
+            path: raw.path,
+            title: raw.title,
+            at: raw.at,
+          });
           break;
         case 'expand':
         case 'collapse':
@@ -212,11 +218,11 @@ export const printingProcedures = t.router({
       }),
     )
     .query(({ input }) => {
-      const info = {
+      const info = omitUndefined({
         pageCount: input.pageCount,
         currentPage: input.currentPage,
         sections: input.sections,
-      };
+      });
       const plan = planPrintJob(input.settings, info);
       return {
         plan,
@@ -295,9 +301,11 @@ export const referencesProcedures = t.router({
       }),
     )
     .query(({ input }) => ({
-      citation: formatCitation(normalizeSource(input.source), input.style, {
-        pages: input.pages,
-      }),
+      citation: formatCitation(
+        normalizeSource(input.source),
+        input.style,
+        omitUndefined({ pages: input.pages }),
+      ),
     })),
   bibliography: protectedProcedure
     .input(z.object({ doc: z.unknown(), style: z.enum(CITATION_STYLES) }))

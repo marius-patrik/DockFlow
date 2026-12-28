@@ -257,7 +257,7 @@ export function lazyAnimatedIcon(
           className,
         )}
       >
-        <StaticIcon size={size ?? 24} strokeWidth={strokeWidth} />
+        <StaticIcon size={size ?? 24} {...(strokeWidth !== undefined ? { strokeWidth } : {})} />
       </span>
     );
   }

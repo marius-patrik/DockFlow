@@ -1,7 +1,14 @@
 export type CadSketchEntityRole = 'normal' | 'construction' | 'centreline' | 'reference';
 
 export type CadSketchEntity =
-  | { type: 'line'; x1: number; y1: number; x2: number; y2: number; role?: CadSketchEntityRole }
+  | {
+      type: 'line';
+      x1: number;
+      y1: number;
+      x2: number;
+      y2: number;
+      role?: CadSketchEntityRole | undefined;
+    }
   | {
       type: 'arc';
       x1: number;
@@ -10,9 +17,9 @@ export type CadSketchEntity =
       ym: number;
       x2: number;
       y2: number;
-      role?: CadSketchEntityRole;
+      role?: CadSketchEntityRole | undefined;
     }
-  | { type: 'circle'; cx: number; cy: number; r: number; role?: CadSketchEntityRole };
+  | { type: 'circle'; cx: number; cy: number; r: number; role?: CadSketchEntityRole | undefined };
 
 /** Reference to a named point of a sketch entity (by entity index). */
 export interface CadPointRef {
@@ -45,7 +52,7 @@ export type CadConstraint =
       a: CadPointRef;
       b: CadPointRef;
       value: number;
-      driven?: boolean;
+      driven?: boolean | undefined;
     }
   | {
       id: string;
@@ -53,7 +60,7 @@ export type CadConstraint =
       a: CadPointRef;
       b: CadPointRef;
       value: number;
-      driven?: boolean;
+      driven?: boolean | undefined;
     }
   | {
       id: string;
@@ -61,19 +68,19 @@ export type CadConstraint =
       a: CadPointRef;
       b: CadPointRef;
       value: number;
-      driven?: boolean;
+      driven?: boolean | undefined;
     }
-  | { id: string; kind: 'length'; entity: number; value: number; driven?: boolean }
-  | { id: string; kind: 'radius'; entity: number; value: number; driven?: boolean }
-  | { id: string; kind: 'diameter'; entity: number; value: number; driven?: boolean }
-  | { id: string; kind: 'angle'; a: number; b: number; value: number; driven?: boolean }
+  | { id: string; kind: 'length'; entity: number; value: number; driven?: boolean | undefined }
+  | { id: string; kind: 'radius'; entity: number; value: number; driven?: boolean | undefined }
+  | { id: string; kind: 'diameter'; entity: number; value: number; driven?: boolean | undefined }
+  | { id: string; kind: 'angle'; a: number; b: number; value: number; driven?: boolean | undefined }
   | {
       id: string;
       kind: 'pointLineDistance';
       point: CadPointRef;
       entity: number;
       value: number;
-      driven?: boolean;
+      driven?: boolean | undefined;
     };
 
 /** Where a sketch sits (parity §3). `planeId` on the feature is the
@@ -105,11 +112,11 @@ export interface CadSketchText {
   y: number;
   height: number;
   font: string;
-  bold?: boolean;
-  italic?: boolean;
+  bold?: boolean | undefined;
+  italic?: boolean | undefined;
   align: 'left' | 'centre' | 'right';
   /** Entity index whose curve the text follows, when on a path. */
-  pathEntityIndex?: number;
+  pathEntityIndex?: number | undefined;
 }
 
 /** Included 3D geometry kept with the sketch for projection (§3). */
@@ -126,19 +133,19 @@ export interface CadSketchFeature {
   plane: 'XY' | 'XZ' | 'YZ';
   /** Construction-plane feature this sketch sits on (default: origin). */
   planeId?: string | undefined;
-  host?: CadSketchHost;
+  host?: CadSketchHost | undefined;
   /** Normal flip + horizontal/vertical axis choice. */
-  orientation?: { flipNormal?: boolean; swapAxes?: boolean };
-  visible?: boolean;
+  orientation?: { flipNormal?: boolean | undefined; swapAxes?: boolean | undefined } | undefined;
+  visible?: boolean | undefined;
   /** Owning component instance id; absent = root component. */
-  componentId?: string;
+  componentId?: string | undefined;
   entities: CadSketchEntity[];
-  constraints?: CadConstraint[];
+  constraints?: CadConstraint[] | undefined;
   /** Show dimension annotations for this sketch (default shown). */
-  showDimensions?: boolean;
-  points?: CadSketchPoint[];
-  texts?: CadSketchText[];
-  reference3d?: CadSketchReference3d[];
+  showDimensions?: boolean | undefined;
+  points?: CadSketchPoint[] | undefined;
+  texts?: CadSketchText[] | undefined;
+  reference3d?: CadSketchReference3d[] | undefined;
 }
 
 /** Entities a constraint touches (for Jacobian sparsity + UI listing). */
@@ -194,8 +201,8 @@ export type CadAxis = 'x' | 'y' | 'z';
 export interface CadSolidFeatureBase {
   id: string;
   name: string;
-  suppressed?: boolean;
-  expressions?: Record<string, string>;
+  suppressed?: boolean | undefined;
+  expressions?: Record<string, string> | undefined;
   /** Owning component instance id; absent = root (parity §4). */
   componentId?: string | undefined;
 }
@@ -208,16 +215,16 @@ export interface CadExtrudeFeature extends CadSolidFeatureBase {
    * distance (default) | symmetric about the sketch plane | two-sided |
    * through-all (spans the current body) | to-object (to `targetZ`).
    */
-  extent?: 'distance' | 'symmetric' | 'two-sided' | 'through-all' | 'to-object';
+  extent?: 'distance' | 'symmetric' | 'two-sided' | 'through-all' | 'to-object' | undefined;
   /** Second-side depth for two-sided extents. */
-  depth2?: number;
+  depth2?: number | undefined;
   /** Target plane height for to-object extents (world Z of the face). */
-  targetZ?: number;
+  targetZ?: number | undefined;
   /** Thin-wall extrude: wall thickness instead of a filled profile. */
-  thinWall?: number;
-  thinSide?: 'inside' | 'outside' | 'both';
+  thinWall?: number | undefined;
+  thinSide?: 'inside' | 'outside' | 'both' | undefined;
   /** Draft/taper angle: degrees; positive tapers vertical faces inward going up. */
-  taperAngle?: number;
+  taperAngle?: number | undefined;
   operation: CadBooleanOperation;
 }
 
@@ -228,7 +235,7 @@ export interface CadRevolveFeature extends CadSolidFeatureBase {
   axis: 'x' | 'y';
   angle: number;
   /** Revolve symmetric about the sketch plane instead of one-sided. */
-  symmetric?: boolean;
+  symmetric?: boolean | undefined;
   operation: CadBooleanOperation;
 }
 
@@ -261,44 +268,44 @@ export interface CadFilletFeature extends CadSolidFeatureBase {
   radius: number;
   edges: CadEdgeSelector;
   /** Dress-up depth (slice 29); absent = constant. */
-  mode?: CadFilletMode;
+  mode?: CadFilletMode | undefined;
   /** End radius for variable mode (linear law radius → radiusEnd). */
-  radiusEnd?: number;
+  radiusEnd?: number | undefined;
   /** Variable-radius stations; overrides the linear law when present. */
-  stations?: CadFilletStation[];
+  stations?: CadFilletStation[] | undefined;
   /** Chord mode: chord between tangent points; radius is resolved. */
-  chordLength?: number;
+  chordLength?: number | undefined;
   /** Chord mode dihedral angle in degrees (default 90). */
-  dihedralDeg?: number;
+  dihedralDeg?: number | undefined;
   /** Face / full-round mode: which face set's rim edges are filleted. */
-  faceSet?: CadFaceSet;
+  faceSet?: CadFaceSet | undefined;
   /** Corner setback: end fraction (0..0.45) tapering to setbackRadius. */
-  cornerSetback?: number;
-  setbackRadius?: number;
+  cornerSetback?: number | undefined;
+  setbackRadius?: number | undefined;
   /** Expand selection along tangent-continuous edges. */
-  tangentChain?: boolean;
-  continuity?: 'tangent' | 'curvature';
+  tangentChain?: boolean | undefined;
+  continuity?: 'tangent' | 'curvature' | undefined;
 }
 
 export interface CadChamferFeature extends CadSolidFeatureBase {
   kind: 'chamfer';
   distance: number;
   /** Second distance for asymmetric (distance-distance) chamfers. */
-  distance2?: number;
+  distance2?: number | undefined;
   edges: CadEdgeSelector;
   /** Dress-up depth (slice 29); absent = equal / legacy two-distance. */
-  mode?: CadChamferMode;
+  mode?: CadChamferMode | undefined;
   /** Distance-angle mode angle in degrees; d2 = d·tan(angle). */
-  angleDeg?: number;
+  angleDeg?: number | undefined;
   /** Swap the two distances (which face gets the larger setback). */
-  flip?: boolean;
-  tangentChain?: boolean;
+  flip?: boolean | undefined;
+  tangentChain?: boolean | undefined;
 }
 
 export interface CadShellFeature extends CadSolidFeatureBase {
   kind: 'shell';
   thickness: number;
-  direction?: 'inside' | 'outside';
+  direction?: 'inside' | 'outside' | undefined;
   openFaces: 'top' | 'bottom' | 'top-bottom' | 'none';
 }
 
@@ -334,13 +341,13 @@ export interface CadHoleFeature extends CadSolidFeatureBase {
   position: [number, number];
   diameter: number;
   depth: number;
-  throughAll?: boolean;
+  throughAll?: boolean | undefined;
   holeType: 'simple' | 'counterbore' | 'countersink' | 'spotface';
-  counterboreDiameter?: number;
-  counterboreDepth?: number;
-  countersinkDiameter?: number;
-  countersinkAngle?: number;
-  drillPointAngle?: number;
+  counterboreDiameter?: number | undefined;
+  counterboreDepth?: number | undefined;
+  countersinkDiameter?: number | undefined;
+  countersinkAngle?: number | undefined;
+  drillPointAngle?: number | undefined;
   /** Fit derivation for the cut diameter (parity §4). */
   fit?: 'none' | 'clearance' | 'tapped' | 'threaded' | undefined;
   clearanceGrade?: 'close' | 'normal' | 'free' | undefined;
@@ -396,14 +403,14 @@ export interface CadPatternFeature extends CadSolidFeatureBase {
   kind: 'pattern';
   patternType: 'rectangular' | 'circular' | 'path';
   /** Rectangular: instances per direction and spacing per direction. */
-  counts?: [number, number, number];
+  counts?: [number, number, number] | undefined;
   spacing?: [number, number, number] | undefined;
   /** Circular/path: instance count, total angle (degrees), axis through origin. */
   count?: number | undefined;
-  totalAngle?: number;
-  axis?: CadAxis;
+  totalAngle?: number | undefined;
+  axis?: CadAxis | undefined;
   /** Linear instance indexes (0 = original) to omit. */
-  suppressedInstances?: number[];
+  suppressedInstances?: number[] | undefined;
   /** spacing = per-step distance; extent = total span (rectangular
    * per direction in `extent`, path arc length in `pathExtent`). */
   spacingType?: 'spacing' | 'extent' | undefined;
@@ -428,10 +435,10 @@ export interface CadScaleFeature extends CadSolidFeatureBase {
 export interface CadMoveFeature extends CadSolidFeatureBase {
   kind: 'move';
   translation: [number, number, number];
-  rotationAxis?: CadAxis;
-  rotationAngle?: number;
+  rotationAxis?: CadAxis | undefined;
+  rotationAngle?: number | undefined;
   /** Keep the original body and fuse the moved copy. */
-  copy?: boolean;
+  copy?: boolean | undefined;
   /** Point-to-point move (slice 31): translation = to − from. */
   fromPoint?: [number, number, number] | undefined;
   toPoint?: [number, number, number] | undefined;
@@ -479,7 +486,7 @@ export interface CadLoftFeature extends CadSolidFeatureBase {
   kind: 'loft';
   sections: Array<{ sketchId: string; z: number; scale?: number | undefined }>;
   /** Ruled (straight) surface between sections instead of smooth. */
-  ruled?: boolean;
+  ruled?: boolean | undefined;
   operation: CadBooleanOperation;
 }
 
@@ -488,12 +495,12 @@ export interface CadCoilFeature extends CadSolidFeatureBase {
   kind: 'coil';
   /** Centreline radius at the base; `endRadius` tapers it. */
   radius: number;
-  endRadius?: number;
+  endRadius?: number | undefined;
   height: number;
   revolutions: number;
   sectionDiameter: number;
-  sectionShape?: 'circle' | 'square';
-  handedness?: 'right' | 'left';
+  sectionShape?: 'circle' | 'square' | undefined;
+  handedness?: 'right' | 'left' | undefined;
   origin: [number, number, number];
   operation: CadBooleanOperation;
 }
@@ -504,7 +511,7 @@ export interface CadPipeFeature extends CadSolidFeatureBase {
   path: Array<[number, number, number]>;
   diameter: number;
   /** Wall thickness; 0/omitted = solid. */
-  hollowThickness?: number;
+  hollowThickness?: number | undefined;
   operation: CadBooleanOperation;
 }
 
@@ -528,13 +535,15 @@ export interface CadConstructionPlaneFeature extends CadSolidFeatureBase {
   /** Offset along the base-plane normal (midplane: first face offset). */
   offset: number;
   /** Midplane: second face offset; the plane sits halfway between. */
-  offset2?: number;
+  offset2?: number | undefined;
   /** Angle mode: degrees about `rotationAxis` through the offset origin. */
-  angle?: number;
-  rotationAxis?: CadAxis;
+  angle?: number | undefined;
+  rotationAxis?: CadAxis | undefined;
   /** Three-points mode: origin, X-direction point, in-plane point. */
-  points?: [[number, number, number], [number, number, number], [number, number, number]];
-  visible?: boolean;
+  points?:
+    | [[number, number, number], [number, number, number], [number, number, number]]
+    | undefined;
+  visible?: boolean | undefined;
 }
 
 export interface CadConstructionAxisFeature extends CadSolidFeatureBase {
@@ -542,16 +551,16 @@ export interface CadConstructionAxisFeature extends CadSolidFeatureBase {
   mode: 'two-points' | 'origin' | 'direction';
   origin: [number, number, number];
   /** Two-points mode: second point. Direction mode: direction vector. */
-  end?: [number, number, number];
+  end?: [number, number, number] | undefined;
   /** Origin mode: which origin axis. */
-  axis?: CadAxis;
-  visible?: boolean;
+  axis?: CadAxis | undefined;
+  visible?: boolean | undefined;
 }
 
 export interface CadConstructionPointFeature extends CadSolidFeatureBase {
   kind: 'constructionPoint';
   position: [number, number, number];
-  visible?: boolean;
+  visible?: boolean | undefined;
 }
 
 /** Surface (sheet) features: zero-thickness bodies until thickened. */
@@ -573,7 +582,7 @@ export interface CadSurfaceRevolveFeature extends CadSolidFeatureBase {
 export interface CadSurfaceLoftFeature extends CadSolidFeatureBase {
   kind: 'surfaceLoft';
   sections: Array<{ sketchId: string; z: number; scale?: number | undefined }>;
-  ruled?: boolean;
+  ruled?: boolean | undefined;
   operation: CadBooleanOperation;
 }
 

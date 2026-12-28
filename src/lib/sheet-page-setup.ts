@@ -1,3 +1,4 @@
+import { omitUndefined, type PartialUndefined } from './omit-undefined';
 import { formatA1Range, parseA1Range, type SheetRange } from './sheet-a1-range';
 import {
   blankOutline,
@@ -54,7 +55,7 @@ function clone(workbook: SheetWorkbook): SheetWorkbook {
   return structuredClone(workbook);
 }
 
-function pickSheet(workbook: SheetWorkbook, sheetName?: string): SheetWorksheet {
+function pickSheet(workbook: SheetWorkbook, sheetName?: string | undefined): SheetWorksheet {
   const sheet =
     (sheetName &&
       Object.values(workbook.sheets).find(
@@ -98,7 +99,7 @@ export interface PageSetupInfo {
 
 export function pageSetupInfo(
   workbook: SheetWorkbook,
-  options: { sheetName?: string } = {},
+  options: { sheetName?: string | undefined } = {},
 ): PageSetupInfo {
   const sheet = pickSheet(workbook, options.sheetName);
   const setup = sheet.pageSetup;
@@ -115,30 +116,30 @@ export function pageSetupInfo(
   };
 }
 
-export type PageSetupPatch = Partial<
+export type PageSetupPatch = PartialUndefined<
   Omit<SheetPageSetup, 'margins' | 'printArea' | 'printTitles' | 'columnBreaks' | 'headerFooter'>
 > & {
-  margins?: Partial<SheetPageSetup['margins']>;
+  margins?: PartialUndefined<SheetPageSetup['margins']> | undefined;
 };
 
 export function setPageSetup(
   workbook: SheetWorkbook,
-  options: { sheetName?: string; patch: PageSetupPatch },
+  options: { sheetName?: string | undefined; patch: PageSetupPatch },
 ): { workbook: SheetWorkbook; setup: SheetPageSetup } {
   const next = clone(workbook);
   const sheet = pickSheet(next, options.sheetName);
   const { margins, ...rest } = options.patch;
   sheet.pageSetup = validateSetup({
     ...sheet.pageSetup,
-    ...rest,
-    margins: { ...sheet.pageSetup.margins, ...margins },
+    ...omitUndefined(rest),
+    margins: { ...sheet.pageSetup.margins, ...omitUndefined(margins ?? {}) },
   });
   return { workbook: next, setup: structuredClone(sheet.pageSetup) };
 }
 
 export function applyMarginPreset(
   workbook: SheetWorkbook,
-  options: { sheetName?: string; preset: MarginPreset },
+  options: { sheetName?: string | undefined; preset: MarginPreset },
 ): { workbook: SheetWorkbook; setup: SheetPageSetup } {
   return setPageSetup(workbook, {
     sheetName: options.sheetName,
@@ -160,7 +161,7 @@ function requirePrintRange(text: string): SheetRange {
 /** Set (ranges given) or clear (empty/omitted) the print area. */
 export function setPrintArea(
   workbook: SheetWorkbook,
-  options: { sheetName?: string; ranges?: string[] },
+  options: { sheetName?: string | undefined; ranges?: string[] | undefined },
 ): { workbook: SheetWorkbook; printAreaRefs: string[] } {
   const next = clone(workbook);
   const sheet = pickSheet(next, options.sheetName);
@@ -191,7 +192,11 @@ function parseTitleColumns(text: string): { start: number; end: number } {
  */
 export function setPrintTitles(
   workbook: SheetWorkbook,
-  options: { sheetName?: string; rows?: string | null; columns?: string | null },
+  options: {
+    sheetName?: string | undefined;
+    rows?: string | null | undefined;
+    columns?: string | null | undefined;
+  },
 ): { workbook: SheetWorkbook; printTitles: SheetPageSetup['printTitles'] } {
   const next = clone(workbook);
   const sheet = pickSheet(next, options.sheetName);
@@ -204,7 +209,10 @@ export function setPrintTitles(
   return { workbook: next, printTitles: structuredClone(titles) };
 }
 
-export function printTitlesRefs(setup: SheetPageSetup): { rows?: string; columns?: string } {
+export function printTitlesRefs(setup: SheetPageSetup): {
+  rows?: string | undefined;
+  columns?: string | undefined;
+} {
   const { rows, columns } = setup.printTitles;
   return {
     rows: rows ? `${rows.start + 1}:${rows.end + 1}` : undefined,
@@ -215,7 +223,12 @@ export function printTitlesRefs(setup: SheetPageSetup): { rows?: string; columns
 /** Insert/remove a manual break before 0-based row/column `index`. */
 export function setPageBreak(
   workbook: SheetWorkbook,
-  options: { sheetName?: string; axis: 'rows' | 'columns'; index: number; present?: boolean },
+  options: {
+    sheetName?: string | undefined;
+    axis: 'rows' | 'columns';
+    index: number;
+    present?: boolean | undefined;
+  },
 ): { workbook: SheetWorkbook; rowBreaks: number[]; columnBreaks: number[] } {
   if (!Number.isInteger(options.index) || options.index < 1)
     throw new Error('Page break index must be a positive row/column number');
@@ -237,7 +250,7 @@ export function setPageBreak(
 
 export function resetPageBreaks(
   workbook: SheetWorkbook,
-  options: { sheetName?: string } = {},
+  options: { sheetName?: string | undefined } = {},
 ): { workbook: SheetWorkbook; removed: number } {
   const next = clone(workbook);
   const sheet = pickSheet(next, options.sheetName);
@@ -249,11 +262,17 @@ export function resetPageBreaks(
 
 export function setHeaderFooter(
   workbook: SheetWorkbook,
-  options: { sheetName?: string; patch: Partial<SheetPageSetup['headerFooter']> },
+  options: {
+    sheetName?: string | undefined;
+    patch: PartialUndefined<SheetPageSetup['headerFooter']>;
+  },
 ): { workbook: SheetWorkbook; headerFooter: SheetPageSetup['headerFooter'] } {
   const next = clone(workbook);
   const sheet = pickSheet(next, options.sheetName);
-  sheet.pageSetup.headerFooter = { ...sheet.pageSetup.headerFooter, ...options.patch };
+  sheet.pageSetup.headerFooter = {
+    ...sheet.pageSetup.headerFooter,
+    ...omitUndefined(options.patch),
+  };
   return { workbook: next, headerFooter: structuredClone(sheet.pageSetup.headerFooter) };
 }
 
@@ -261,9 +280,9 @@ export interface HeaderFooterContext {
   page: number;
   pages: number;
   /** ISO date/datetime for &D/&T; defaults to now. */
-  date?: string;
-  fileName?: string;
-  path?: string;
+  date?: string | undefined;
+  fileName?: string | undefined;
+  path?: string | undefined;
 }
 
 /**
@@ -342,7 +361,7 @@ function skipFontCode(text: string, i: number, code: string): number | null {
 /** Pick odd/even/first header+footer for a page and render both. */
 export function renderHeaderFooter(
   workbook: SheetWorkbook,
-  options: { sheetName?: string } & HeaderFooterContext,
+  options: { sheetName?: string | undefined } & HeaderFooterContext,
 ): {
   header: ReturnType<typeof renderHeaderFooterText>;
   footer: ReturnType<typeof renderHeaderFooterText>;
@@ -367,7 +386,7 @@ export function renderHeaderFooter(
 /** Copy page setup (incl. print area/titles/breaks) to other sheets. */
 export function copyPageSetup(
   workbook: SheetWorkbook,
-  options: { fromSheetName?: string; toSheetNames?: string[] } = {},
+  options: { fromSheetName?: string | undefined; toSheetNames?: string[] | undefined } = {},
 ): { workbook: SheetWorkbook; copiedTo: string[] } {
   const next = clone(workbook);
   const source = pickSheet(next, options.fromSheetName);

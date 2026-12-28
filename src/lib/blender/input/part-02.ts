@@ -237,7 +237,12 @@ export function hsvToHex(hue: number, saturation: number, value: number): string
 /** Readout for panel + inputEvaluate. */
 export function inputReadout(
   document: BlenderSceneDocument,
-  options: { query?: string; chord?: string; context?: string; expression?: string } = {},
+  options: {
+    query?: string | undefined;
+    chord?: string | undefined;
+    context?: string | undefined;
+    expression?: string | undefined;
+  } = {},
 ) {
   const state = normalizeInput(document);
   const context = options.context ?? 'global';

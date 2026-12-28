@@ -28,7 +28,12 @@ interface Props {
   apply: (workbook: SheetWorkbook) => void;
   createChart: (
     workbook: SheetWorkbook,
-    input: { range: string; type: SheetChartType; title?: string; seriesIn: 'columns' | 'rows' },
+    input: {
+      range: string;
+      type: SheetChartType;
+      title?: string | undefined;
+      seriesIn: 'columns' | 'rows';
+    },
   ) => Result;
   recommendedCharts: (
     workbook: SheetWorkbook,

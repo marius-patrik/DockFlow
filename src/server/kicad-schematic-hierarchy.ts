@@ -26,6 +26,7 @@ import {
   syncSheetPins,
   updateSheet,
 } from '../lib/kicad/schematic-hierarchy';
+import { omitUndefined } from '../lib/omit-undefined';
 import { schematicInput, schematicText, toSchematic } from './kicad-schematic-input';
 import { protectedProcedure, t } from './procedure';
 
@@ -84,7 +85,9 @@ export const kicadSchematicHierarchyRouter = t.router({
       }),
     )
     .mutation(({ input }) => ({
-      schematic: strip(updateSheet(toSchematic(input.schematic), input.sheetUuid, input.patch)),
+      schematic: strip(
+        updateSheet(toSchematic(input.schematic), input.sheetUuid, omitUndefined(input.patch)),
+      ),
     })),
   removeSheet: protectedProcedure
     .input(z.object({ schematic: schematicInput, sheetUuid: z.string().max(64) }))
@@ -136,7 +139,11 @@ export const kicadSchematicHierarchyRouter = t.router({
       }),
     )
     .mutation(({ input }) => {
-      const result = addSheetPin(toSchematic(input.schematic), input.sheetUuid, input);
+      const result = addSheetPin(
+        toSchematic(input.schematic),
+        input.sheetUuid,
+        omitUndefined(input),
+      );
       return { schematic: strip(result.schematic), pin: result.pin };
     }),
   renamePin: protectedProcedure

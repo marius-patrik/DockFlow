@@ -213,13 +213,14 @@ export function parse3mfModel(xml: string): CadImportedMesh {
     const triangles: Object3mf['triangles'] = [];
     for (const triangle of body.matchAll(/<triangle\b[^>]*>/g)) {
       const p1 = xmlAttribute(triangle[0], 'p1');
+      const pid = xmlAttribute(triangle[0], 'pid');
       triangles.push({
         corners: [
           Number(xmlAttribute(triangle[0], 'v1') ?? 0),
           Number(xmlAttribute(triangle[0], 'v2') ?? 0),
           Number(xmlAttribute(triangle[0], 'v3') ?? 0),
         ],
-        ...(xmlAttribute(triangle[0], 'pid') ? { pid: xmlAttribute(triangle[0], 'pid') } : {}),
+        ...(pid ? { pid } : {}),
         ...(p1 !== undefined ? { p1: Number(p1) } : {}),
       });
     }
@@ -231,10 +232,11 @@ export function parse3mfModel(xml: string): CadImportedMesh {
       });
     }
     const pindex = xmlAttribute(attrs, 'pindex');
+    const pid = xmlAttribute(attrs, 'pid');
     objects.set(id, {
       id,
       name: xmlAttribute(attrs, 'name') ?? `Object ${id}`,
-      ...(xmlAttribute(attrs, 'pid') ? { pid: xmlAttribute(attrs, 'pid') } : {}),
+      ...(pid ? { pid } : {}),
       ...(pindex !== undefined ? { pindex: Number(pindex) } : {}),
       vertices,
       triangles,

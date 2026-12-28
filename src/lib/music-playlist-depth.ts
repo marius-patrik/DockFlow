@@ -180,7 +180,7 @@ export function recordPlaylistChange(
     actorId: string;
     name: string;
     trackIds: number[];
-    detail?: string;
+    detail?: string | undefined;
   },
 ): PlaylistDetails {
   return {
@@ -419,7 +419,11 @@ export function movePositions(
 /** Expand an add selection: explicit tracks + whole album + whole artist. */
 export function expandAddSelection(
   library: ExportableTrack[],
-  selection: { trackIds?: number[]; album?: string; artist?: string },
+  selection: {
+    trackIds?: number[] | undefined;
+    album?: string | undefined;
+    artist?: string | undefined;
+  },
 ): number[] {
   const ids: number[] = [];
   const seen = new Set<number>();

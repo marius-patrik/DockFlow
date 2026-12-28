@@ -20,6 +20,7 @@ import {
 } from '../../lib/document/lists';
 import { normalizeStyleSets } from '../../lib/document/style-sets/normalize-style-sets';
 import { normalizeCustomStyles } from '../../lib/document/styles';
+import { omitUndefined } from '../../lib/omit-undefined';
 import { assertWriteBaseCurrent } from '../assert-write-base-current';
 import {
   convertToPdf,
@@ -84,7 +85,7 @@ export const documentProceduresPart03 = {
           value: z.number().int().min(0).max(9999).optional(),
         }),
       )
-      .mutation(({ input }) => applyNumberingValue(input.previous, input)),
+      .mutation(({ input }) => applyNumberingValue(input.previous, omitUndefined(input))),
     promoteDemote: protectedProcedure
       .input(
         z.object({

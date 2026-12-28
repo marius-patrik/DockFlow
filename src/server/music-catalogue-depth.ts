@@ -56,7 +56,11 @@ async function fetchArtistPage(name: string) {
   };
 }
 
-async function fetchAlbumPage(input: { releaseId?: string; artist?: string; album?: string }) {
+async function fetchAlbumPage(input: {
+  releaseId?: string | undefined;
+  artist?: string | undefined;
+  album?: string | undefined;
+}) {
   let releaseId = input.releaseId?.trim() ?? '';
   if (!releaseId) {
     const query = [

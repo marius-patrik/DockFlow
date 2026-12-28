@@ -3,6 +3,7 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { presentations } from '../../db/schema';
+import { omitUndefined } from '../../lib/omit-undefined';
 import {
   clipboardPreview,
   PASTE_MODES,
@@ -582,11 +583,11 @@ export const presentationsProceduresPart01 = {
     .mutation(({ input }) => {
       const slide = input.deck.slides.find((s) => s.id === input.slideId);
       const shape = slide?.shapes.find((s) => s.id === input.shapeId);
-      const options = {
+      const options = omitUndefined({
         layoutId: input.layoutId || undefined,
         grouping: input.grouping,
         maxItems: input.maxItems,
-      };
+      });
       const preview = shape ? smartArtConversionPreview(shape, options) : null;
       const patch = shape ? convertParagraphsToSmartArt(shape, options) : null;
       if (!shape || !preview || !patch) {

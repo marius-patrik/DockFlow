@@ -1,6 +1,7 @@
 /** presentations router procedures, part 2 of 4 — merged by ../presentations.ts. */
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import { omitUndefined } from '../../lib/omit-undefined';
 import {
   addComment,
   applyWordArt,
@@ -290,7 +291,7 @@ export const presentationsProceduresPart02 = {
         input.query,
         input.replacement,
         { matchCase: input.matchCase, wholeWord: input.wholeWord },
-        input.only,
+        input.only ? omitUndefined(input.only) : undefined,
       ),
     ),
   /** AutoCorrect a text run server-side (slice 9). */

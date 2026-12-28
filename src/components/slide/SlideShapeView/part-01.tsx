@@ -390,23 +390,21 @@ export interface SlideShapeViewProps {
   /** Multiply point sizes by this to get CSS px at current canvas scale. */
   fontScale: number;
   accent: string;
-  selected?: boolean;
-  editing?: boolean;
-  interactive?: boolean;
-  style?: CSSProperties;
-  onPointerDown?: (
-    e: React.PointerEvent,
-    shape: SlideShape,
-    mode: 'move' | 'resize' | 'rotate',
-  ) => void;
-  onDoubleClick?: (shape: SlideShape) => void;
-  onTextChange?: (shape: SlideShape, text: string) => void;
-  onShapePatch?: (shape: SlideShape, patch: Partial<SlideShape>) => void;
-  onEditEnd?: () => void;
-  highlightQuery?: string;
-  spellcheck?: boolean;
+  selected?: boolean | undefined;
+  editing?: boolean | undefined;
+  interactive?: boolean | undefined;
+  style?: CSSProperties | undefined;
+  onPointerDown?:
+    | ((e: React.PointerEvent, shape: SlideShape, mode: 'move' | 'resize' | 'rotate') => void)
+    | undefined;
+  onDoubleClick?: ((shape: SlideShape) => void) | undefined;
+  onTextChange?: ((shape: SlideShape, text: string) => void) | undefined;
+  onShapePatch?: ((shape: SlideShape, patch: Partial<SlideShape>) => void) | undefined;
+  onEditEnd?: (() => void) | undefined;
+  highlightQuery?: string | undefined;
+  spellcheck?: boolean | undefined;
   /** Follow hyperlink/action/zoom (present click, editor Ctrl+click, hover action). */
-  onFollowLink?: (shape: SlideShape) => void;
+  onFollowLink?: ((shape: SlideShape) => void) | undefined;
 }
 
 /** Paragraph-formatted text: per-line list markers/levels, spacing,
@@ -418,7 +416,7 @@ export function ParagraphText({
 }: {
   shape: SlideShape;
   fontScale: number;
-  highlightQuery?: string;
+  highlightQuery?: string | undefined;
 }) {
   const scale = autoFitScale(shape);
   const charWidthIn = (shape.fontSize * scale * 0.52) / 72;

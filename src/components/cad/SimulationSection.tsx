@@ -104,7 +104,7 @@ export function SimulationSection({
   };
 
   const faceSelect = (
-    value: { axis?: number; side?: string },
+    value: { axis?: number | undefined; side?: string | undefined },
     onPick: (axis: number, side: 'min' | 'max') => void,
     label: string,
   ) => (

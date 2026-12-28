@@ -16,9 +16,9 @@ export interface AuditCell {
   row: number;
   col: number;
   ref: string;
-  formula?: string;
+  formula?: string | undefined;
   value: CellValue;
-  error?: string;
+  error?: string | undefined;
   level: number;
 }
 export interface AuditFinding {
@@ -26,7 +26,7 @@ export interface AuditFinding {
   ref: string;
   kind: 'error' | 'circular' | 'inconsistent' | 'numberAsText' | 'emptyReference';
   detail: string;
-  formula?: string;
+  formula?: string | undefined;
 }
 const MAX_RANGE_CELLS = 1000;
 const key = (sheetId: string, row: number, col: number) => `${sheetId}:${row}:${col}`;
@@ -40,7 +40,7 @@ function sheetByName(wb: SheetWorkbook, name?: string): string {
 }
 export function parseAuditRef(
   wb: SheetWorkbook,
-  input: { sheetName?: string; ref: string },
+  input: { sheetName?: string | undefined; ref: string },
 ): { sheetId: string; row: number; col: number } {
   const m = /^(?:'((?:[^']|'')+)'|([A-Za-z_][A-Za-z0-9_.]*))?!?\$?([A-Za-z]{1,3})\$?(\d+)$/.exec(
     input.ref.trim(),
@@ -180,7 +180,7 @@ function auditCell(
 
 export function tracePrecedents(
   wb: SheetWorkbook,
-  input: { sheetName?: string; ref: string; levels?: number },
+  input: { sheetName?: string | undefined; ref: string; levels?: number | undefined },
 ) {
   const start = parseAuditRef(wb, input);
   const maxLevel = Math.min(Math.max(input.levels ?? 3, 1), 10);
@@ -220,7 +220,7 @@ export function tracePrecedents(
 
 export function traceDependents(
   wb: SheetWorkbook,
-  input: { sheetName?: string; ref: string; levels?: number },
+  input: { sheetName?: string | undefined; ref: string; levels?: number | undefined },
 ) {
   const start = parseAuditRef(wb, input);
   const maxLevel = Math.min(Math.max(input.levels ?? 3, 1), 10);
@@ -448,7 +448,10 @@ function renderNode(node: FormulaNode): string {
   }
 }
 
-export function evaluateSteps(wb: SheetWorkbook, input: { sheetName?: string; ref: string }) {
+export function evaluateSteps(
+  wb: SheetWorkbook,
+  input: { sheetName?: string | undefined; ref: string },
+) {
   const start = parseAuditRef(wb, input);
   const sheet = wb.sheets[start.sheetId];
   const formula = sheet?.cellData[String(start.row)]?.[String(start.col)]?.f;
@@ -510,7 +513,10 @@ export function watchRows(wb: SheetWorkbook) {
   });
 }
 
-export function addWatch(wb: SheetWorkbook, input: { sheetName?: string; ref: string }) {
+export function addWatch(
+  wb: SheetWorkbook,
+  input: { sheetName?: string | undefined; ref: string },
+) {
   const start = parseAuditRef(wb, input);
   const watch = { sheetId: start.sheetId, ref: refOf(start.row, start.col) };
   const watches = [...(wb.watches ?? [])];
@@ -518,7 +524,10 @@ export function addWatch(wb: SheetWorkbook, input: { sheetName?: string; ref: st
   const workbook = { ...wb, watches: watches.slice(0, 256) };
   return { workbook, watches: watchRows(workbook) };
 }
-export function removeWatch(wb: SheetWorkbook, input: { sheetName?: string; ref: string }) {
+export function removeWatch(
+  wb: SheetWorkbook,
+  input: { sheetName?: string | undefined; ref: string },
+) {
   const start = parseAuditRef(wb, input);
   const ref = refOf(start.row, start.col);
   const workbook = {
@@ -527,7 +536,10 @@ export function removeWatch(wb: SheetWorkbook, input: { sheetName?: string; ref:
   };
   return { workbook, watches: watchRows(workbook) };
 }
-export function setShowFormulas(wb: SheetWorkbook, input: { sheetName?: string; show: boolean }) {
+export function setShowFormulas(
+  wb: SheetWorkbook,
+  input: { sheetName?: string | undefined; show: boolean },
+) {
   const sheetId = sheetByName(wb, input.sheetName);
   const sheet = wb.sheets[sheetId];
   if (!sheet) throw new FormulaError('#REF!');

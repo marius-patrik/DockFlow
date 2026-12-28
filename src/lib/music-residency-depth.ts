@@ -89,9 +89,9 @@ export interface ClientSourceCapability {
 
 /** What this browser/device can do as a client-library source. */
 export function clientSourceCapability(env: {
-  hasDirectoryPicker?: boolean;
-  hasIndexedDb?: boolean;
-  isTauri?: boolean;
+  hasDirectoryPicker?: boolean | undefined;
+  hasIndexedDb?: boolean | undefined;
+  isTauri?: boolean | undefined;
 }): ClientSourceCapability {
   if (env.isTauri)
     return {
@@ -216,7 +216,7 @@ export interface ClientSyncPlan {
 export function planClientManifestSync(
   previousRaw: unknown,
   currentRaw: unknown,
-  opts: { markMissing?: boolean } = {},
+  opts: { markMissing?: boolean | undefined } = {},
 ): ClientSyncPlan {
   const previous = normalizeManifest(previousRaw).filter((entry) =>
     isClientAudioPath(entry.relPath),
@@ -271,7 +271,7 @@ export type RecoveryAction =
 export function recoveryActionsFor(input: {
   kind: LocationKind;
   availability: LocationAvailability;
-  hasOtherPlayableCopy?: boolean;
+  hasOtherPlayableCopy?: boolean | undefined;
 }): RecoveryAction[] {
   const actions: RecoveryAction[] = [];
   if (input.kind === 'client' && input.availability === 'permission-needed')
@@ -297,10 +297,10 @@ export interface CopyMovePlan {
 export function copyMovePlan(input: {
   fromKind: LocationKind;
   toKind: LocationKind;
-  sizeBytes?: number | null;
-  serverBytes?: number | null;
-  quotaBytes?: number | null;
-  deviceOnline?: boolean;
+  sizeBytes?: number | null | undefined;
+  serverBytes?: number | null | undefined;
+  quotaBytes?: number | null | undefined;
+  deviceOnline?: boolean | undefined;
 }): CopyMovePlan {
   const direction =
     input.fromKind === 'client' && input.toKind === 'server'
@@ -346,7 +346,7 @@ export interface DeleteCopyPlan {
 export function deleteCopyPlan(input: {
   kind: LocationKind;
   copyCount: number;
-  confirmed?: boolean;
+  confirmed?: boolean | undefined;
 }): DeleteCopyPlan {
   const reasons: string[] = [];
   if (input.kind === 'remote' || input.kind === 'youtube' || input.kind === 'relay')

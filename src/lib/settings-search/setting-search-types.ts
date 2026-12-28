@@ -2,12 +2,12 @@
 export interface SearchableSettingField {
   key: string;
   label: string;
-  description?: string;
-  options?: { value: string; label: string }[];
+  description?: string | undefined;
+  options?: { value: string; label: string }[] | undefined;
 }
 
 export interface SearchableSettingSection {
   id: string;
   title: string;
-  description?: string;
+  description?: string | undefined;
 }

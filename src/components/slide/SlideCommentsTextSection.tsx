@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { omitUndefined } from '@/lib/omit-undefined';
 import {
   addComment,
   applyWordArt,
@@ -78,14 +79,17 @@ export function SlideCommentsTextSection(props: SlideCommentsTextSectionProps) {
   };
 
   const post = (anchor: 'slide' | 'shape' | 'textRange') => {
-    const next = addComment(slide, {
-      anchor,
-      shapeId: selected?.id,
-      rangeStart: 0,
-      rangeEnd: selected ? Math.min(selected.text.length, 40) : 0,
-      author: author || t('slide.commentAuthorDefault', { defaultValue: 'You' }),
-      body,
-    });
+    const next = addComment(
+      slide,
+      omitUndefined({
+        anchor,
+        shapeId: selected?.id,
+        rangeStart: 0,
+        rangeEnd: selected ? Math.min(selected.text.length, 40) : 0,
+        author: author || t('slide.commentAuthorDefault', { defaultValue: 'You' }),
+        body,
+      }),
+    );
     if (next !== slide) {
       props.onSlide({ comments: next.comments });
       setBody('');

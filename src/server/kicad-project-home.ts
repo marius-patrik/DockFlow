@@ -17,6 +17,7 @@ import {
   titleBlockDiff,
 } from '../lib/kicad/project-home';
 import { normalizePageSetup } from '../lib/kicad/schematic-graphics';
+import { omitUndefined } from '../lib/omit-undefined';
 import { protectedProcedure, t } from './procedure';
 
 const recentInput = z
@@ -104,11 +105,13 @@ export const kicadProjectHomeRouter = t.router({
       }),
     )
     .query(({ input }) =>
-      templateGallery({
-        query: input.query,
-        category: input.category || undefined,
-        userTemplates: input.userTemplates,
-      }),
+      templateGallery(
+        omitUndefined({
+          query: input.query,
+          category: input.category || undefined,
+          userTemplates: input.userTemplates,
+        }),
+      ),
     ),
   scanUserTemplates: protectedProcedure
     .input(
@@ -143,8 +146,12 @@ export const kicadProjectHomeRouter = t.router({
     .mutation(({ input }) => {
       const schematicBefore = normalizePageSetup(input.schematic);
       const boardBefore = normalizePageSetup(input.board);
-      const schematic = applyTitleBlockEdit(schematicBefore, input.edit);
-      const board = applyTitleBlockEdit(boardBefore, input.edit);
+      const edit = omitUndefined({
+        ...input.edit,
+        titleBlock: input.edit.titleBlock && omitUndefined(input.edit.titleBlock),
+      });
+      const schematic = applyTitleBlockEdit(schematicBefore, edit);
+      const board = applyTitleBlockEdit(boardBefore, edit);
       return {
         schematic,
         board,

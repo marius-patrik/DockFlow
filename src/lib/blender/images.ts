@@ -1,3 +1,4 @@
+import type { PartialUndefined } from '../omit-undefined';
 import type {
   BlenderGeneratedImageType,
   BlenderImage,
@@ -486,9 +487,9 @@ export type PaintSlotOperator =
   'add' | 'remove' | 'duplicate' | 'moveUp' | 'moveDown' | 'setActive' | 'update';
 
 export interface PaintSlotOperatorOptions {
-  index?: number;
-  slot?: Partial<BlenderPaintSlot>;
-  newId?: string;
+  index?: number | undefined;
+  slot?: PartialUndefined<BlenderPaintSlot> | undefined;
+  newId?: string | undefined;
 }
 
 export function applyPaintSlotOperator(

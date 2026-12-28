@@ -17,13 +17,13 @@ import { parseSheetRef } from './sheet-what-if';
 
 export interface ForecastOptions {
   /** 0 = no seasonality, 1 = detect, >1 = manual period. */
-  seasonality?: number;
+  seasonality?: number | undefined;
   /** 0 = fill missing with zeros, 1 = linear interpolation. */
-  dataCompletion?: number;
+  dataCompletion?: number | undefined;
   /** Excel aggregation codes 1..7 (average..sum) for duplicate points. */
-  aggregation?: number;
+  aggregation?: number | undefined;
   /** 0..1, default 0.95. */
-  confidenceLevel?: number;
+  confidenceLevel?: number | undefined;
 }
 
 export interface PreparedSeries {
@@ -333,10 +333,10 @@ export interface ForecastSheetInput extends ForecastOptions {
   timelineRange: string;
   valuesRange: string;
   /** Steps to forecast past the end of history (default: 25% of history). */
-  horizon?: number;
+  horizon?: number | undefined;
   /** First timeline point to show as forecast instead of actual. */
-  forecastStart?: number;
-  chartType?: 'line' | 'column';
+  forecastStart?: number | undefined;
+  chartType?: 'line' | 'column' | undefined;
 }
 
 interface RangeRef {

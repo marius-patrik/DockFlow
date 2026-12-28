@@ -971,7 +971,18 @@ function AppProviders() {
   );
   const [trpcClient] = useState(() =>
     createTRPCClient<AppRouter>({
-      links: [httpBatchLink({ url: endpointUrl('/api/trpc'), fetch: endpointFetch })],
+      links: [
+        httpBatchLink({
+          url: endpointUrl('/api/trpc'),
+          // FetchEsque's signal is `AbortSignal | undefined`; RequestInit's is
+          // `AbortSignal | null` — drop an absent signal instead of passing it.
+          fetch: (input, init) => {
+            if (!init) return endpointFetch(input);
+            const { signal, ...rest } = init;
+            return endpointFetch(input, { ...rest, ...(signal ? { signal } : {}) });
+          },
+        }),
+      ],
     }),
   );
 

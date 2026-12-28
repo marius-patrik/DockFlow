@@ -171,9 +171,9 @@ export interface ContinuityReport {
 
 /** G0/G1/G2 continuity from edge gap, tangent angle, curvature delta. */
 export function continuityReport(input: {
-  gapMm?: number;
-  angleDeg?: number;
-  curvatureDelta?: number;
+  gapMm?: number | undefined;
+  angleDeg?: number | undefined;
+  curvatureDelta?: number | undefined;
 }): ContinuityReport {
   const gapMm = Math.abs(finite(input.gapMm, 0));
   const angleDeg = Math.abs(finite(input.angleDeg, 0));
@@ -192,7 +192,11 @@ export function continuityReport(input: {
 }
 
 /** Zebra stripe / curvature-comb analysis plan for a sheet. */
-export function zebraPlan(input: { stripeCount?: number; angleDeg?: number; combScale?: number }) {
+export function zebraPlan(input: {
+  stripeCount?: number | undefined;
+  angleDeg?: number | undefined;
+  combScale?: number | undefined;
+}) {
   const stripeCount = Math.min(200, Math.max(2, Math.round(finite(input.stripeCount, 24))));
   const angleDeg = finite(input.angleDeg, 45) % 180;
   const combScale = Math.max(0, finite(input.combScale, 1));
@@ -206,7 +210,11 @@ export function zebraPlan(input: { stripeCount?: number; angleDeg?: number; comb
 }
 
 /** Project a 3D curve onto an origin plane (offset along its normal). */
-export function projectCurve(input: { points?: unknown; plane?: string; offset?: number }) {
+export function projectCurve(input: {
+  points?: unknown | undefined;
+  plane?: string | undefined;
+  offset?: number | undefined;
+}) {
   const plane = (SURFACE_PLANES as readonly string[]).includes(input.plane ?? '')
     ? (input.plane as string)
     : 'XY';
@@ -224,7 +232,7 @@ export function projectCurve(input: { points?: unknown; plane?: string; offset?:
  * Wrap a flat curve (x = arc length, y = height) onto a cylinder of
  * the given radius about Z: arc-length preserving.
  */
-export function wrapCurve(input: { points?: unknown; radius?: number }) {
+export function wrapCurve(input: { points?: unknown | undefined; radius?: number | undefined }) {
   const radius = Math.max(0.001, finite(input.radius, 10));
   const wrapped = points(input.points).map((p): Vec3 => {
     const theta = p[0] / radius;
@@ -239,8 +247,8 @@ export function wrapCurve(input: { points?: unknown; radius?: number }) {
  * sampled points + normals).
  */
 export function silhouetteSplitLine(input: {
-  samples?: Array<{ point?: unknown; normal?: unknown }>;
-  pullDirection?: unknown;
+  samples?: Array<{ point?: unknown | undefined; normal?: unknown | undefined }> | undefined;
+  pullDirection?: unknown | undefined;
 }) {
   const pull = vec(input.pullDirection) ?? [0, 0, 1];
   const pullLen = Math.hypot(...pull) || 1;

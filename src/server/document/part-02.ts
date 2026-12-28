@@ -130,6 +130,7 @@ import {
   splitTableAtRow,
   TABLE_STYLES,
 } from '../../lib/document/tables';
+import { omitUndefined } from '../../lib/omit-undefined';
 import { preparePicture } from '../document-picture';
 import { hostProcedure, protectedProcedure, t } from '../procedure';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-path';
@@ -535,7 +536,9 @@ export const documentProceduresPart02 = {
         return {
           blocks: searchBuildingBlocks(blocks, input.query ?? '', input.category ?? 'all'),
           userBlocks: blocks.filter((entry) => !entry.builtIn),
-          resolved: target ? resolveBuildingBlock(target, input.context ?? {}) : null,
+          resolved: target
+            ? resolveBuildingBlock(target, omitUndefined(input.context ?? {}))
+            : null,
         };
       }),
     dateTime: protectedProcedure
@@ -576,10 +579,10 @@ export const documentProceduresPart02 = {
         }),
       )
       .query(({ input }) => ({
-        symbols: searchSymbols(input.query ?? '', {
-          font: input.font,
-          subset: input.subset,
-        }).slice(0, 2000),
+        symbols: searchSymbols(
+          input.query ?? '',
+          omitUndefined({ font: input.font, subset: input.subset }),
+        ).slice(0, 2000),
         emoji: searchEmoji(input.query ?? ''),
       })),
     equation: protectedProcedure

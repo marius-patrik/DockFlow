@@ -271,7 +271,7 @@ export interface CadUnstitchFeature extends CadSolidFeatureBase {
 export interface CadThickenFeature extends CadSolidFeatureBase {
   kind: 'thicken';
   thickness: number;
-  side?: 'inside' | 'outside' | 'both';
+  side?: 'inside' | 'outside' | 'both' | undefined;
 }
 
 export type CadFormSymmetry =
@@ -296,7 +296,7 @@ export interface CadFormBody {
 export interface CadRibFeature extends CadSolidFeatureBase {
   kind: 'rib';
   sketchId: string;
-  ribType?: 'rib' | 'web';
+  ribType?: 'rib' | 'web' | undefined;
   thickness: number;
   depth: number;
   operation: CadBooleanOperation;
@@ -353,7 +353,7 @@ export type CadBendPosition = 'inside' | 'outside' | 'tangent';
 export interface CadFlangeFeature extends CadSolidFeatureBase {
   kind: 'flange';
   sketchId: string;
-  thickness?: number;
+  thickness?: number | undefined;
   operation: CadBooleanOperation;
 }
 
@@ -369,12 +369,12 @@ export interface CadEdgeFlangeFeature extends CadSolidFeatureBase {
   kind: 'edgeFlange';
   edges: CadSheetEdge[];
   height: number;
-  angle?: number;
-  bendRadius?: number;
-  thickness?: number;
-  bendPosition?: CadBendPosition;
-  reliefWidth?: number;
-  cornerTreatment?: 'miter' | 'overlap';
+  angle?: number | undefined;
+  bendRadius?: number | undefined;
+  thickness?: number | undefined;
+  bendPosition?: CadBendPosition | undefined;
+  reliefWidth?: number | undefined;
+  cornerTreatment?: 'miter' | 'overlap' | undefined;
 }
 
 /** Hem: fold an edge back over the base (closed/open/teardrop/rolled). */
@@ -384,9 +384,9 @@ export interface CadHemFeature extends CadSolidFeatureBase {
   hemType: 'closed' | 'open' | 'teardrop' | 'rolled';
   /** Returned leg length beyond the bend (mm). */
   length: number;
-  bendRadius?: number;
-  thickness?: number;
-  reliefWidth?: number;
+  bendRadius?: number | undefined;
+  thickness?: number | undefined;
+  reliefWidth?: number | undefined;
 }
 
 /**
@@ -398,8 +398,8 @@ export interface CadContourFlangeFeature extends CadSolidFeatureBase {
   kind: 'contourFlange';
   edge: CadSheetEdge;
   profile: Array<[number, number]>;
-  thickness?: number;
-  reliefWidth?: number;
+  thickness?: number | undefined;
+  reliefWidth?: number | undefined;
 }
 
 /**
@@ -411,10 +411,10 @@ export interface CadBendFeature extends CadSolidFeatureBase {
   kind: 'bend';
   edge: CadSheetEdge;
   distanceFromEdge: number;
-  angle?: number;
-  bendRadius?: number;
-  thickness?: number;
-  reliefWidth?: number;
+  angle?: number | undefined;
+  bendRadius?: number | undefined;
+  thickness?: number | undefined;
+  reliefWidth?: number | undefined;
 }
 
 /** Sheet-aware punch through the base (circle / slot / rectangle). */
@@ -425,8 +425,8 @@ export interface CadPunchFeature extends CadSolidFeatureBase {
   /** Circle diameter, or slot/rectangle width (x) — see `size`. */
   diameter: number;
   /** Slot/rectangle length (y); defaults to `diameter`. */
-  size?: number;
-  cornerRadius?: number;
+  size?: number | undefined;
+  cornerRadius?: number | undefined;
 }
 
 /**
@@ -445,20 +445,22 @@ export interface CadImportFeature extends CadSolidFeatureBase {
   kind: 'import';
   format: 'step' | 'iges' | 'stl' | 'obj' | 'ply' | '3mf';
   sourceName: string;
-  dataBase64?: string;
-  mesh?: { positionsBase64: string; indicesBase64: string; triangles: number };
-  bodies?: Array<{
-    name: string;
-    color?: string;
-    material?: string;
-    triangleStart: number;
-    triangleCount: number;
-  }>;
+  dataBase64?: string | undefined;
+  mesh?: { positionsBase64: string; indicesBase64: string; triangles: number } | undefined;
+  bodies?:
+    | Array<{
+        name: string;
+        color?: string | undefined;
+        material?: string | undefined;
+        triangleStart: number;
+        triangleCount: number;
+      }>
+    | undefined;
   operation: CadBooleanOperation;
   /** Source-unit → mm scale applied at import. */
   unitScale: number;
-  healed?: boolean;
-  stitchToleranceMm?: number;
+  healed?: boolean | undefined;
+  stitchToleranceMm?: number | undefined;
 }
 
 export type CadSolidFeature =

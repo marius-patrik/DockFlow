@@ -17,7 +17,7 @@ export interface CellStyleEntry {
   /** True when a workbook override replaces the built-in definition. */
   overridden: boolean;
   patch: SheetFormatPatch;
-  protection?: { locked?: boolean; hidden?: boolean };
+  protection?: { locked?: boolean | undefined; hidden?: boolean | undefined } | undefined;
 }
 
 const ACCENTS = ['#4472c4', '#ed7d31', '#a5a5a5', '#ffc000', '#5b9bd5', '#70ad47'];
@@ -244,7 +244,7 @@ function findStyle(workbook: SheetWorkbook, styleName: string): CellStyleEntry {
 
 export function applyCellStyle(
   workbook: SheetWorkbook,
-  options: { sheetName?: string; range: string; styleName: string },
+  options: { sheetName?: string | undefined; range: string; styleName: string },
 ): { workbook: SheetWorkbook; formatted: number; styleName: string } {
   const style = findStyle(workbook, options.styleName);
   const result = applyCellFormat(workbook, {
@@ -368,11 +368,11 @@ export function upsertCellStyle(
   workbook: SheetWorkbook,
   options: {
     name: string;
-    category?: string;
-    patch?: SheetFormatPatch;
-    protection?: { locked?: boolean; hidden?: boolean };
-    fromRange?: string;
-    sheetName?: string;
+    category?: string | undefined;
+    patch?: SheetFormatPatch | undefined;
+    protection?: { locked?: boolean | undefined; hidden?: boolean | undefined } | undefined;
+    fromRange?: string | undefined;
+    sheetName?: string | undefined;
   },
 ): { workbook: SheetWorkbook; style: SheetCellStyle } {
   const name = options.name.trim();
@@ -399,7 +399,7 @@ export function upsertCellStyle(
 
 export function duplicateCellStyle(
   workbook: SheetWorkbook,
-  options: { styleName: string; newName?: string },
+  options: { styleName: string; newName?: string | undefined },
 ): { workbook: SheetWorkbook; style: SheetCellStyle } {
   const source = findStyle(workbook, options.styleName);
   let name = options.newName?.trim() || `${source.name} Copy`;
@@ -438,7 +438,7 @@ export function deleteCellStyle(
 
 export function mergeCellStyles(
   workbook: SheetWorkbook,
-  options: { source: SheetWorkbook; overwrite?: boolean },
+  options: { source: SheetWorkbook; overwrite?: boolean | undefined },
 ): { workbook: SheetWorkbook; added: string[]; overwritten: string[]; skipped: string[] } {
   let next = clone(workbook);
   const added: string[] = [];
@@ -470,7 +470,7 @@ export interface TableStyleEntry {
   headerFill: string;
   headerColor: string;
   bandFill: string;
-  totalFill?: string;
+  totalFill?: string | undefined;
 }
 
 const TABLE_ACCENTS = [
@@ -546,13 +546,13 @@ export function tableStyleCatalogue(workbook?: SheetWorkbook): { styles: TableSt
 }
 
 export interface TableStyleOptions {
-  headerRow?: boolean;
-  totalRow?: boolean;
-  bandedRows?: boolean;
-  bandedColumns?: boolean;
-  firstColumn?: boolean;
-  lastColumn?: boolean;
-  filterButtons?: boolean;
+  headerRow?: boolean | undefined;
+  totalRow?: boolean | undefined;
+  bandedRows?: boolean | undefined;
+  bandedColumns?: boolean | undefined;
+  firstColumn?: boolean | undefined;
+  lastColumn?: boolean | undefined;
+  filterButtons?: boolean | undefined;
 }
 
 function columnRangeRef(
@@ -576,10 +576,10 @@ function columnRangeRef(
 export function applyTableStyle(
   workbook: SheetWorkbook,
   options: {
-    sheetName?: string;
+    sheetName?: string | undefined;
     range: string;
     styleId: string;
-    options?: TableStyleOptions;
+    options?: TableStyleOptions | undefined;
   },
 ): { workbook: SheetWorkbook; formatted: number; styleName: string } {
   const style = tableStyleCatalogue(workbook).styles.find(
@@ -589,14 +589,13 @@ export function applyTableStyle(
   const parsed = parseA1Range(options.range);
   if (!parsed) throw new Error(`Invalid range: ${options.range}`);
   const opts: Required<TableStyleOptions> = {
-    headerRow: true,
-    totalRow: false,
-    bandedRows: true,
-    bandedColumns: false,
-    firstColumn: false,
-    lastColumn: false,
-    filterButtons: false,
-    ...options.options,
+    headerRow: options.options?.headerRow ?? true,
+    totalRow: options.options?.totalRow ?? false,
+    bandedRows: options.options?.bandedRows ?? true,
+    bandedColumns: options.options?.bandedColumns ?? false,
+    firstColumn: options.options?.firstColumn ?? false,
+    lastColumn: options.options?.lastColumn ?? false,
+    filterButtons: options.options?.filterButtons ?? false,
   };
   let next = clone(workbook);
   let formatted = 0;
