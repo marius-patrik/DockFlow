@@ -6,6 +6,8 @@ import './index.css';
 import './tabular-numbers.css';
 import './colour-vision.css';
 import './focus-ring.css';
+import './forced-colors.css';
+import './scrollbars.css';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) throw new Error('Missing #root element');

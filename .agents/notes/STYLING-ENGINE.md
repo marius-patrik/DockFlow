@@ -255,13 +255,16 @@ parameter values. Every row must be a Dockflow parameter:
   `theme-drift-baseline.json`, may only shrink
 - [ ] CSS defaults generated from the registry (gate above is the
   check; generation removes the duplicate), no unregistered `--*`
-  consumed in shell CSS, no registered var unconsumed — unconsumed
-  half gated 2026-12-28 (`theme-drift.ts`: registered var with no
-  `var()`/Tailwind/quoted consumption in src/ fails, reasoned
-  allowlist for density-tab/material-noise/diff-import/titlebar+
-  statusbar-height/density-pad; dead account-menu-width,
-  setup-checklist-gap, window-control cluster padding and diff
-  gutter vars wired); generation + unregistered-consumed remain
+  consumed in shell CSS, no registered var unconsumed — both halves
+  gated 2026-12-28 (`theme-drift.ts`: consumed-but-unregistered-and-
+  undefined vars fail, runtime/vendor `--available-*`/`--toast-*` exempt,
+  `--omnibar-backdrop(-filter)` + `--window-overview-minimap-*` registered
+  with CSS defaults, `--tree-depth` set per tree row; registered var with
+  no `var()`/Tailwind/quoted consumption in src/ fails, reasoned allowlist
+  for density-tab/material-noise/diff-import/titlebar+statusbar-height/
+  density-pad; dead account-menu-width, setup-checklist-gap,
+  window-control cluster padding and diff gutter vars wired);
+  generation remains
 - [x] Token aliases/deprecation path for renamed vars in saved
   profiles: `THEME_VAR_ALIASES` (`src/lib/theme-var-aliases.ts`) +
   `migrateThemeVars` on read (saved overrides in
@@ -950,8 +953,10 @@ dock items are the unchecked §N/§H/§F boxes above.
 - [x] Text vars (shadow, font stack, transform) get structured
   editors instead of free text (`ThemeVarStructuredEditor`, §A)
 - [x] Window backdrop tint follows accent/wallpaper (mica)
-- [ ] Minimize effect choice (genie/scale/none) for floating
-  windows (no floating-window minimise exists yet; lands with it)
+- [x] Minimize effect choice (genie/scale/none) for floating
+  windows (`appearance.windowMinimizeEffect`, theme-managed;
+  macOS genie / Windows scale / VS Code none as profile data;
+  `src/lib/window-minimize/`, gate `tests/unit/window-minimize.test.ts`)
 - [x] Preview-tab italic toggle (no preview/ephemeral tabs yet)
 - [x] Breadcrumb height/font vars (no breadcrumb UI exists yet;
   lands with that element)

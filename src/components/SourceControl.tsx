@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { Minus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ArrowDown,
   ArrowUp,
@@ -32,6 +33,7 @@ import { toast } from '@/components/ui/toast';
 import type { DensityVariant } from '@/components/WorkspaceSearch';
 import { useSession } from '@/lib/auth-client';
 import { writeClipboardText } from '@/lib/clipboard';
+import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import type { GitDiffSelection } from '@/lib/git-diff-request';
 
@@ -82,6 +84,7 @@ export function SourceControl({
   onCommitMessageChange?: (message: string) => void;
   onCommitted?: () => void;
 }) {
+  const { t } = useTranslation();
   const compact = density === 'compact';
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -147,7 +150,15 @@ export function SourceControl({
     commit.mutate({ message: text });
   };
   const runSync = async () => {
-    if (confirmSync && !window.confirm('Sync changes (pull, then push)?')) return;
+    if (
+      confirmSync &&
+      !(await requestConfirm({
+        title: t('confirmDialog.syncTitle'),
+        description: t('confirmDialog.syncBody'),
+        actionLabel: t('confirmDialog.sync'),
+      }))
+    )
+      return;
     try {
       await pull.mutateAsync();
       await push.mutateAsync();

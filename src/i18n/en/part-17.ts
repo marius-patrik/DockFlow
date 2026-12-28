@@ -365,4 +365,16 @@ export default {
     sliceTypeImage: 'Image',
     sliceTypeNoImage: 'No image',
   },
+  confirmDialog: {
+    cancel: 'Cancel',
+    confirm: 'Confirm',
+    closeDirtyTitle: 'Close {{label}} with unsaved changes?',
+    closeDirtyBody: 'Your unsaved changes in {{label}} will be lost.',
+    closeAnyway: 'Close anyway',
+    closeGroupTitle: 'Close group with unsaved changes?',
+    closeGroupBody: 'Unsaved changes in {{files}} will be lost.',
+    syncTitle: 'Sync changes?',
+    syncBody: 'Pull remote changes, then push your local commits.',
+    sync: 'Sync',
+  },
 };

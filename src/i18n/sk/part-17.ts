@@ -536,4 +536,16 @@ export default {
   'image.adjustmentsVerify.report': 'Správa o úpravách',
   'image.adjustmentsVerify.verify': 'Overiť úpravy',
   'image.adjustmentsVerify.preview': 'Náhľad deleného testovacieho obrazca',
+  confirmDialog: {
+    cancel: 'Zrušiť',
+    confirm: 'Potvrdiť',
+    closeDirtyTitle: 'Zavrieť {{label}} s neuloženými zmenami?',
+    closeDirtyBody: 'Neuložené zmeny v {{label}} sa stratia.',
+    closeAnyway: 'Napriek tomu zavrieť',
+    closeGroupTitle: 'Zavrieť skupinu s neuloženými zmenami?',
+    closeGroupBody: 'Neuložené zmeny v {{files}} sa stratia.',
+    syncTitle: 'Synchronizovať zmeny?',
+    syncBody: 'Stiahnuť vzdialené zmeny a potom odoslať miestne commity.',
+    sync: 'Synchronizovať',
+  },
 };

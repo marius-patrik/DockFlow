@@ -7,6 +7,7 @@ import { AppFooter } from '@/components/AppFooter';
 import { AppSidebar } from '@/components/AppSidebar';
 import { ClipboardSync } from '@/components/ClipboardSync';
 import { CoachMarks } from '@/components/CoachMarks';
+import { ConfirmDialogHost } from '@/components/ConfirmDialogHost';
 import { ConnectionBanner } from '@/components/ConnectionBanner';
 import { ContextProducers } from '@/components/ContextProducers';
 import { EmptyWorkspace } from '@/components/EmptyWorkspace';
@@ -918,6 +919,7 @@ function DockflowShell() {
           />
         </Suspense>
       ) : null}
+      <ConfirmDialogHost />
       {/* Suppressed toasts still record into the notification centre. */}
       {(zenMode && zenSilentNotifications) || notificationsDoNotDisturb ? null : (
         <Toaster timeout={resolveToastDurationMs(toastDuration)} />

@@ -18,6 +18,9 @@
  *    Tailwind @theme namespaces (--text-, --font-weight-, --tracking-,
  *    --leading- prefixes) are consumed by generated utilities; the explicit
  *    allowlist below is the remaining known debt, each with its reason.
+ *  - a `var(--*)` consumed in src/ that is neither registered nor
+ *    defined anywhere in src/ (styling §: no unregistered `--*`
+ *    consumed in shell CSS; runtime/vendor vars exempted below).
  * Known pre-existing drift is pinned in theme-drift-baseline.yaml and may
  * only shrink: fixing an entry warns until the baseline is regenerated
  * (`bun scripts/theme-drift.ts --write-baseline`).
@@ -133,6 +136,34 @@ export function measureThemeDrift(): string[] {
     for (const match of text.matchAll(/(--[\w-]+)['"]?\s*:/g)) {
       if (!registered.has(match[1])) drift.push(`unregistered-profile-var ${file} ${match[1]}`);
     }
+  }
+  // Consumed-but-unregistered: every var(--*) read in src/ must be
+  // registered (themeable) or defined in src/ (runtime-set inline
+  // style / CSS declaration). Vendor dirs excluded; Base UI
+  // (--available-*) and sonner (--toast-*) set theirs at runtime.
+  const defined = new Set<string>(registered);
+  const consumed = new Set<string>();
+  for (const file of globSync('src/**/*.{ts,tsx,css}', { cwd: root }).sort()) {
+    // Vendor consumption is not gated, but vendor definitions count:
+    // index.css keyframes read --ui-from/--ui-ring that hairline
+    // components set inline.
+    const vendor =
+      file.includes('src/components/hairline/') || file.includes('src/components/react-bits/');
+    const text = readFileSync(path.join(root, file), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/^\s*\/\/.*$/gm, '');
+    for (const match of text.matchAll(/['"]?(--[\w-]+)['"]?\s*:/g)) defined.add(match[1]);
+    for (const match of text.matchAll(/setProperty\(\s*['"](--[\w-]+)['"]/g)) {
+      defined.add(match[1]);
+    }
+    if (!vendor) {
+      for (const match of text.matchAll(/var\(\s*(--[\w-]+)/g)) consumed.add(match[1]);
+    }
+  }
+  for (const name of consumed) {
+    if (defined.has(name)) continue;
+    if (name.startsWith('--available-') || name.startsWith('--toast-')) continue;
+    drift.push(`unregistered-consumed-var ${name}`);
   }
   return [...new Set(drift)].sort();
 }
