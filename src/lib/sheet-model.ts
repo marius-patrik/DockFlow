@@ -283,6 +283,19 @@ export const sheetPageSetupSchema = z.object({
 export type SheetPageSetup = z.infer<typeof sheetPageSetupSchema>;
 export const blankPageSetup = (): SheetPageSetup => sheetPageSetupSchema.parse({});
 
+/** Chart object bound to cell ranges (slice 21, Forecast first). */
+export const sheetChartSchema = z.object({
+  id: z.string().min(1).max(128),
+  kind: z.enum(['line', 'column']),
+  title: z.string().max(255).default(''),
+  categoryRange: z.string().max(512).optional(),
+  series: z
+    .array(z.object({ name: z.string().max(255), range: z.string().min(1).max(512) }))
+    .max(255)
+    .default([]),
+});
+export type SheetChart = z.infer<typeof sheetChartSchema>;
+
 export const sheetWorksheetSchema = z.object({
   id: z.string().min(1).max(128),
   name: z.string().min(1).max(255),
@@ -318,6 +331,8 @@ export const sheetWorksheetSchema = z.object({
   pageSetup: sheetPageSetupSchema.default(blankPageSetup),
   /** Formulas > Show Formulas toggle (slice 18). */
   showFormulas: z.boolean().default(false),
+  /** Chart objects on this sheet (slice 21). */
+  charts: z.array(sheetChartSchema).max(1024).default([]),
   dataValidations: z.array(sheetDataValidationSchema).max(512).default([]),
   freeze: z
     .object({
@@ -682,6 +697,7 @@ export function blankWorkbook(name = 'Untitled workbook'): SheetWorkbook {
         hyperlinks: [],
         pageSetup: blankPageSetup(),
         showFormulas: false,
+        charts: [],
         dataValidations: [],
       },
     },

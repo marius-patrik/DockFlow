@@ -429,6 +429,8 @@ function blankSheet(id: string, name: string): SheetWorksheet {
     outline: blankOutline(),
     hyperlinks: [],
     pageSetup: blankPageSetup(),
+    showFormulas: false,
+    charts: [],
     dataValidations: [],
   };
 }

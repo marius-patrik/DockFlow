@@ -341,6 +341,7 @@ export function scenarioSummary(
     tables: [],
     hyperlinks: [],
     conditionalFormats: [],
+    charts: [],
     dataValidations: [],
   };
   copy.sheetOrder.push(sheetId);

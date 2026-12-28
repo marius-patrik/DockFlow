@@ -4,6 +4,7 @@ import {
   excelSerialToDate,
   matchesCriteria,
 } from './sheet-criteria';
+import { confidenceHalfWidth, etsStat, forecastAt, resolveFit } from './sheet-forecast';
 import { FormulaError } from './sheet-formula-parser';
 
 /**
@@ -416,6 +417,57 @@ export function evaluateExtendedFunction(
           xs.reduce((s, x) => s + ((x - m) / sd) ** 4, 0) -
         (3 * (k - 1) ** 2) / ((k - 2) * (k - 3))
       );
+    }
+    case 'FORECAST.ETS':
+    case 'FORECAST.ETS.CONFINT':
+    case 'FORECAST.ETS.SEASONALITY':
+    case 'FORECAST.ETS.STAT': {
+      // Excel order: ETS(target, values, timeline, [seasonality],
+      // [completion], [aggregation]); CONFINT(target, values, timeline,
+      // [confidence], [seasonality], [completion], [aggregation]);
+      // SEASONALITY(values, timeline, [completion], [aggregation]);
+      // STAT(values, timeline, statType, [seasonality], [completion],
+      // [aggregation]).
+      const hasTarget = name === 'FORECAST.ETS' || name === 'FORECAST.ETS.CONFINT';
+      const valuesGrid = (grids[hasTarget ? 1 : 0]?.flat() ?? []).map((v) =>
+        typeof v === 'number' ? v : null,
+      );
+      const timelineGrid = (grids[hasTarget ? 2 : 1]?.flat() ?? []).map((v) =>
+        typeof v === 'number' ? v : Number.NaN,
+      );
+      const opt = (index: number, fallback: number) =>
+        scalars[index] === undefined || scalars[index] === null ? fallback : n(scalars[index]);
+      try {
+        if (name === 'FORECAST.ETS.SEASONALITY') {
+          const { fit } = resolveFit(timelineGrid, valuesGrid, {
+            seasonality: 1,
+            dataCompletion: opt(2, 1),
+            aggregation: opt(3, 1),
+          });
+          return fit.period;
+        }
+        if (name === 'FORECAST.ETS.STAT') {
+          const { series, fit } = resolveFit(timelineGrid, valuesGrid, {
+            seasonality: opt(3, 1),
+            dataCompletion: opt(4, 1),
+            aggregation: opt(5, 1),
+          });
+          return etsStat(fit, series, n(scalars[2]));
+        }
+        const isConfint = name === 'FORECAST.ETS.CONFINT';
+        const { series, fit } = resolveFit(timelineGrid, valuesGrid, {
+          seasonality: opt(isConfint ? 4 : 3, 1),
+          dataCompletion: opt(isConfint ? 5 : 4, 1),
+          aggregation: opt(isConfint ? 6 : 5, 1),
+        });
+        const target = n(scalars[0]);
+        if (!isConfint) return forecastAt(fit, series, target);
+        const horizon = Math.max(1, Math.round((target - fit.lastTimeline) / fit.step));
+        return confidenceHalfWidth(fit, horizon, opt(3, 0.95));
+      } catch (error) {
+        if (error instanceof FormulaError) throw error;
+        throw new FormulaError('#VALUE!');
+      }
     }
     case 'CORREL':
     case 'PEARSON':

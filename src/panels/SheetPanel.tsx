@@ -13,6 +13,7 @@ import { SheetClipboardSection } from '@/components/sheet/sheet-clipboard-sectio
 import { SheetDataSection } from '@/components/sheet/sheet-data-section';
 import { SheetFileSection } from '@/components/sheet/sheet-file-section';
 import { SheetFindSection } from '@/components/sheet/sheet-find-section';
+import { SheetForecastSection } from '@/components/sheet/sheet-forecast-section';
 import { SheetFormatSection } from '@/components/sheet/sheet-format-section';
 import { SheetFunctionsSection } from '@/components/sheet/sheet-functions-section';
 import { SheetLinksSection } from '@/components/sheet/sheet-links-section';
@@ -246,6 +247,8 @@ export function SheetPanel() {
   const scenarioSummaryMut = useMutation(trpc.sheet.scenarioSummary.mutationOptions());
   const consolidateMut = useMutation(trpc.sheet.consolidate.mutationOptions());
   const flashFillMut = useMutation(trpc.sheet.flashFill.mutationOptions());
+  const forecastPreviewMut = useMutation(trpc.sheet.forecastPreview.mutationOptions());
+  const createForecastSheetMut = useMutation(trpc.sheet.createForecastSheet.mutationOptions());
   const unmergeCellsMut = useMutation(trpc.sheet.unmergeCells.mutationOptions());
   const structureMutations: Record<
     SheetStructureOp,
@@ -928,6 +931,19 @@ export function SheetPanel() {
             consolidateMut.mutateAsync({ workbook, ...input })
           }
           flashFill={async (input) => flashFillMut.mutateAsync(input)}
+        />
+        <SheetForecastSection
+          snapshot={snapshot}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          preview={async (workbook, input) =>
+            forecastPreviewMut.mutateAsync({ workbook, ...input })
+          }
+          createSheet={async (workbook, input) =>
+            createForecastSheetMut.mutateAsync({ workbook, ...input })
+          }
         />
         <SheetStructureSection
           snapshot={snapshot}

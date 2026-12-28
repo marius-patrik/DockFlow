@@ -628,7 +628,7 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 - [x] What-If Analysis: Scenario Manager (add/edit/delete/show/merge scenarios, summary/pivot report, changing cells) (slice 20: workbook.scenarios persisted, upsert/delete/show/merge with rename-on-collision, summary report sheet; pivot report open)
 - [x] What-If: Goal Seek (set cell, to value, by changing cell) (slice 20: sheet.goalSeek secant solver, found/not-found reported honestly, dependents recalculated)
 - [x] What-If: Data Table (row/column input cells, one/two variable) (slice 20: sheet.dataTable one-var row/column + two-var grid, Excel layout with =TABLE formulas)
-- [ ] Forecast Sheet (see Forecast)
+- [x] Forecast Sheet (see Forecast) (slice 21)
 - [ ] Relationships (data model table relationships manage dialog)
 - [ ] Manage Data Model (Power Pivot window: diagram view, data view, measures, KPIs, hierarchies, perspectives, calculated columns, DAX formula bar)
 - [ ] DAX measure creation/editing, check formula
@@ -638,9 +638,9 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 
 ### Forecast
 
-- [ ] Create Forecast Sheet dialog (options: start/end, confidence interval, seasonality detect/manual, timeline/value ranges, fill missing points, aggregate duplicates, chart type line/column)
-- [ ] FORECAST.ETS, FORECAST.ETS.CONFINT, FORECAST.ETS.SEASONALITY, FORECAST.ETS.STAT functions
-- [ ] Forecast table + chart generation on new sheet
+- [x] Create Forecast Sheet dialog (options: start/end, confidence interval, seasonality detect/manual, timeline/value ranges, fill missing points, aggregate duplicates, chart type line/column) (slice 21: sidebar section, server preview with SVG chart, seasonality detect/none/manual 4/7/12, interpolation/zeros completion, average/sum/median/max/min/count aggregation)
+- [x] FORECAST.ETS, FORECAST.ETS.CONFINT, FORECAST.ETS.SEASONALITY, FORECAST.ETS.STAT functions (slice 21: additive Holt-Winters, SSE-fitted alpha/beta/gamma, Excel argument order + aggregation/completion codes, STAT types 1-8, fit cache so per-row formulas don't refit)
+- [x] Forecast table + chart generation on new sheet (slice 21: Timeline/Actual/Forecast/Lower/Upper table with live FORECAST.ETS formulas referencing source ranges, chart object persisted in worksheet charts model + sidebar line/column preview; grid-embedded chart rendering is Charts-section work)
 
 ### Outline
 

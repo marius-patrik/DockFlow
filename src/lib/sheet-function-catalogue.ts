@@ -119,6 +119,26 @@ export const SHEET_FUNCTION_CATALOGUE: SheetFunctionInfo[] = [
     ['SLOPE', 'SLOPE(known_ys, known_xs)', 'Linear regression slope'],
     ['INTERCEPT', 'INTERCEPT(known_ys, known_xs)', 'Linear regression intercept'],
     ['FORECAST.LINEAR', 'FORECAST.LINEAR(x, known_ys, known_xs)', 'Linear forecast'],
+    [
+      'FORECAST.ETS',
+      'FORECAST.ETS(target_date, values, timeline, [seasonality], [data_completion], [aggregation])',
+      'Exponential smoothing forecast',
+    ],
+    [
+      'FORECAST.ETS.CONFINT',
+      'FORECAST.ETS.CONFINT(target_date, values, timeline, [confidence_level], [seasonality], [data_completion], [aggregation])',
+      'Forecast confidence interval',
+    ],
+    [
+      'FORECAST.ETS.SEASONALITY',
+      'FORECAST.ETS.SEASONALITY(values, timeline, [data_completion], [aggregation])',
+      'Detected seasonality length',
+    ],
+    [
+      'FORECAST.ETS.STAT',
+      'FORECAST.ETS.STAT(values, timeline, statistic_type, [seasonality], [data_completion], [aggregation])',
+      'ETS model statistic',
+    ],
   ]),
   ...F('Logical', [
     ['IF', 'IF(logical_test, value_if_true, [value_if_false])', 'Conditional value'],
