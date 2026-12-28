@@ -588,7 +588,7 @@ export function DocumentBackstageBar({
                     style={{
                       fontSize: previewSize === 'small' ? 4 : previewSize === 'large' ? 7 : 5,
                     }}
-                    className={`block overflow-hidden rounded-sm border border-border bg-background p-1 text-left leading-none text-muted-foreground ${thumb}`}
+                    className={`block overflow-hidden rounded-sm border border-border bg-background p-1 text-left text-muted-foreground ${thumb}`}
                   >
                     <span className="block whitespace-pre-line">
                       {templatePreviewLines(item).join('\n')}
