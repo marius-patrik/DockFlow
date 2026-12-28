@@ -393,3 +393,13 @@ consider raising to error.
   identical (17). Behaviour identical (mechanical extraction; new
   helper unit tests 3/3, music-social smoke all ok).
    `lsp/router.ts`, `repos.ts`, `sheet-xlsx.ts`, `music-social.ts` done; next
+- [x] `src/server/github.ts` (2277 → 11) split into `src/server/github/`:
+  `github-client.ts`, `run-github.ts`, `github-inputs.ts`,
+  `github-mappers.ts`, and procedure groups in original order
+  (repo/issue/pull/activity/review/gist/org/discussion/security)
+  composed by `github-procedures.ts`; original path is a migration
+  barrel, importers untouched, procedure names/order identical (61).
+  Behaviour identical (mechanical extraction; new helper unit tests
+  4/4; `scripts/github-smoke.ts` 64/64, wiring checks repointed).
+   `github.ts` done; next `image-core.ts` — touched by unmerged
+   parity/strict branches, split once those land) — server-processing rule makes
