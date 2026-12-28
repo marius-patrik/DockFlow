@@ -421,5 +421,7 @@ export default {
     sqlConfirmTitle: 'Run destructive SQL?',
     sqlConfirmBody: '{{reasons}}. This cannot be undone from Dockflow.',
     sqlConfirmAction: 'Run SQL',
+    sqlRowCountPreview: '{{table}} currently holds {{count}} rows.',
+    sqlRowCountUnknown: 'Rows in {{table}} could not be counted.',
   },
 };

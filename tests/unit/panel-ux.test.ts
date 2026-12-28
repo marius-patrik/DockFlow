@@ -5,6 +5,7 @@ import { countdownSeconds } from '../../src/lib/panel-ux/countdown-seconds';
 import { diagramSnapGuides } from '../../src/lib/panel-ux/diagram-snap-guides';
 import { filterTabsByQuery } from '../../src/lib/panel-ux/filter-tabs-by-query';
 import { nextDiagramSelection } from '../../src/lib/panel-ux/next-diagram-selection';
+import { sqlRowCountPreview } from '../../src/lib/panel-ux/sql-row-count-preview';
 import { tabHoverPreview } from '../../src/lib/panel-ux/tab-hover-preview';
 import { terminalFindMatches } from '../../src/lib/panel-ux/terminal-find-matches';
 import { terminalLinkRanges } from '../../src/lib/panel-ux/terminal-link-ranges';
@@ -97,5 +98,25 @@ describe('panel UX helpers (§20)', () => {
     expect(classifySqlRisk('insert into t values (1)').level).toBe('write');
     expect(classifySqlRisk('select update, delete from t').level).toBe('read');
     expect(classifySqlRisk("select 'drop table users' -- delete").level).toBe('read');
+  });
+
+  test('destructive SQL preview counts every named table, safely quoted', () => {
+    expect(sqlRowCountPreview('delete from public.users', 'postgres')).toEqual([
+      { table: 'public.users', countSql: 'select count(*) as total from "public"."users"' },
+    ]);
+    expect(
+      sqlRowCountPreview('truncate table audit_log, sessions; drop table if exists old', 'mysql'),
+    ).toEqual([
+      { table: 'audit_log', countSql: 'select count(*) as total from `audit_log`' },
+      { table: 'sessions', countSql: 'select count(*) as total from `sessions`' },
+      { table: 'old', countSql: 'select count(*) as total from `old`' },
+    ]);
+    expect(sqlRowCountPreview('update "order items" set x = 1', 'sqlite')).toEqual([
+      { table: 'order items', countSql: 'select count(*) as total from "order items"' },
+    ]);
+    expect(sqlRowCountPreview("select 'delete from users' -- drop table t", 'postgres')).toEqual(
+      [],
+    );
+    expect(sqlRowCountPreview('delete from t; delete from t', 'postgres')).toHaveLength(1);
   });
 });

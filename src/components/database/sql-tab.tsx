@@ -25,6 +25,7 @@ import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
 import { formatCount } from '@/lib/number-format/format-count';
 import { classifySqlRisk } from '@/lib/panel-ux/classify-sql-risk';
+import { sqlRowCountPreview } from '@/lib/panel-ux/sql-row-count-preview';
 import { confirmDestructiveEnabled } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
@@ -69,6 +70,8 @@ export function SqlTab({ connectionId, engine }: { connectionId: number | null; 
     }),
   );
 
+  const previewQuery = useMutation(trpc.db.query.mutationOptions());
+
   const run = async () => {
     if (!sql.trim()) return;
     // Destructive SQL with writes enabled asks first (UX §20 Database):
@@ -76,9 +79,34 @@ export function SqlTab({ connectionId, engine }: { connectionId: number | null; 
     // already rejected server-side, so it never prompts.
     const risk = classifySqlRisk(sql);
     if (!readOnly && risk.level === 'destructive' && confirmDestructiveEnabled()) {
+      // Row-count preview (§20 Database): count each named table
+      // read-only first, so the confirm names the rows at stake. A
+      // failed count says so instead of blocking the decision.
+      const previewLines: string[] = [];
+      for (const preview of sqlRowCountPreview(sql, engine)) {
+        try {
+          const counted = (await previewQuery.mutateAsync({
+            connectionId,
+            sql: preview.countSql,
+            readOnly: true,
+          })) as QueryResult;
+          const total = Number(counted.rows[0]?.total ?? counted.rows[0]?.count ?? NaN);
+          previewLines.push(
+            t('panelUx.sqlRowCountPreview', {
+              table: preview.table,
+              count: formatCount(total, i18n.language),
+            }),
+          );
+        } catch {
+          previewLines.push(t('panelUx.sqlRowCountUnknown', { table: preview.table }));
+        }
+      }
       const confirmed = await requestConfirm({
         title: t('panelUx.sqlConfirmTitle'),
-        description: t('panelUx.sqlConfirmBody', { reasons: risk.reasons.join('; ') }),
+        description: [
+          t('panelUx.sqlConfirmBody', { reasons: risk.reasons.join('; ') }),
+          ...previewLines,
+        ].join('\n'),
         actionLabel: t('panelUx.sqlConfirmAction'),
         destructive: true,
       });
