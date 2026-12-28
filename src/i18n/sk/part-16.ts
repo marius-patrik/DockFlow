@@ -713,6 +713,13 @@ export default {
     },
     connected: 'Pripojené k {{name}}',
     needsAuth: '{{name}} pripojený — pokračujte prihlásením na tomto serveri',
+    needsAuthTitle: 'Prihlásenie k {{name}}',
+    needsAuthHint:
+      'Pripojené k {{origin}}, ale tento server pre vás zatiaľ nemá reláciu. Prihláste sa tam — heslo ide len tomuto serveru.',
+    needsAuthVerified: 'SSH overilo systémového používateľa {{username}}.',
+    needsAuthSignIn: 'Prihlásiť sa',
+    needsAuthRecheck: 'Skontrolovať znova',
+    needsAuthStill: 'Na {{name}} stále nie ste prihlásení',
     disconnect: 'Odpojiť (tento origin)',
     hostKeyTitle: 'Dôverovať kľúču hostiteľa {{name}}?',
     hostKeyHint: 'Prvé pripojenie. Pred dôverou overte odtlačok inou cestou.',
