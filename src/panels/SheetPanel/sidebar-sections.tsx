@@ -13,60 +13,60 @@ import type { useSheetPanel } from './use-sheet-panel';
 export function SheetSidebarSections(
   props: Pick<
     ReturnType<typeof useSheetPanel>,
-    'queryClient',
-    'workbookId',
-    'name',
-    'setDirty',
-    'create',
-    'createTableMut',
-    'renameTableMut',
-    'resizeTableMut',
-    'convertTableMut',
-    'setTableOptionsMut',
-    'setTableTotalMut',
-    'setCalculatedColumnMut',
-    'removeTableDuplicatesMut',
-    'groupRangeMut',
-    'ungroupRangeMut',
-    'setGroupCollapsedMut',
-    'showOutlineLevelMut',
-    'setOutlineSettingsMut',
-    'autoOutlineMut',
-    'clearOutlineMut',
-    'applySubtotalsMut',
-    'removeSubtotalsMut',
-    'setHyperlinkMut',
-    'removeHyperlinksMut',
-    'detectHyperlinksMut',
-    'resolveHyperlinkMut',
-    'insertSymbolMut',
-    'setPageSetupMut',
-    'applyMarginPresetMut',
-    'setPrintAreaMut',
-    'setPrintTitlesMut',
-    'setPageBreakMut',
-    'resetPageBreaksMut',
-    'setHeaderFooterMut',
-    'copyPageSetupMut',
-    'applyThemeMut',
-    'setThemeColorsMut',
-    'setThemeFontsMut',
-    'setThemeEffectsMut',
-    'saveCustomThemeMut',
-    'deleteCustomThemeMut',
-    'exportThemeMut',
-    'importThemeMut',
-    'tracePrecedentsMut',
-    'traceDependentsMut',
-    'errorCheckMut',
-    'evaluateStepsMut',
-    'addWatchMut',
-    'removeWatchMut',
-    'setShowFormulasMut',
-    'structureMutations',
-    'snapshot',
-    'peek',
-    'loadWorkbook'
+    | 'queryClient'
+    | 'workbookId'
+    | 'name'
+    | 'setDirty'
+    | 'create'
+    | 'createTableMut'
+    | 'renameTableMut'
+    | 'resizeTableMut'
+    | 'convertTableMut'
+    | 'setTableOptionsMut'
+    | 'setTableTotalMut'
+    | 'setCalculatedColumnMut'
+    | 'removeTableDuplicatesMut'
+    | 'groupRangeMut'
+    | 'ungroupRangeMut'
+    | 'setGroupCollapsedMut'
+    | 'showOutlineLevelMut'
+    | 'setOutlineSettingsMut'
+    | 'autoOutlineMut'
+    | 'clearOutlineMut'
+    | 'applySubtotalsMut'
+    | 'removeSubtotalsMut'
+    | 'setHyperlinkMut'
+    | 'removeHyperlinksMut'
+    | 'detectHyperlinksMut'
+    | 'resolveHyperlinkMut'
+    | 'insertSymbolMut'
+    | 'setPageSetupMut'
+    | 'applyMarginPresetMut'
+    | 'setPrintAreaMut'
+    | 'setPrintTitlesMut'
+    | 'setPageBreakMut'
+    | 'resetPageBreaksMut'
+    | 'setHeaderFooterMut'
+    | 'copyPageSetupMut'
+    | 'applyThemeMut'
+    | 'setThemeColorsMut'
+    | 'setThemeFontsMut'
+    | 'setThemeEffectsMut'
+    | 'saveCustomThemeMut'
+    | 'deleteCustomThemeMut'
+    | 'exportThemeMut'
+    | 'importThemeMut'
+    | 'tracePrecedentsMut'
+    | 'traceDependentsMut'
+    | 'errorCheckMut'
+    | 'evaluateStepsMut'
+    | 'addWatchMut'
+    | 'removeWatchMut'
+    | 'setShowFormulasMut'
+    | 'structureMutations'
+    | 'snapshot'
+    | 'peek'
+    | 'loadWorkbook'
   >,
 ) {
   const {

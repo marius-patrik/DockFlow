@@ -32,7 +32,7 @@ export function ExportExtrasSection({ doc }: { doc: Doc }) {
   const [pathsFormat, setPathsFormat] = useState<PathsFormat>('ai');
   const [folder, setFolder] = useState('');
   const catalogue = useQuery(trpc.image.exportExtrasCatalogue.queryOptions(undefined));
-  const onError = { onError: (error: Error) => setNote(error.message) };
+  const onError = { onError: (error: { message: string }) => setNote(error.message) };
   const exportLut = useMutation(
     trpc.image.exportColourLookup.mutationOptions({
       onSuccess: (result) => {
