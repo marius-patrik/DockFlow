@@ -62,7 +62,7 @@ try {
 
   await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 180_000 });
   await page
-    .getByRole('button', { name: 'Sign in', exact: true })
+    .locator('button', { hasText: 'Sign in' })
     .first()
     .waitFor({ state: 'attached', timeout: 90_000 })
     .catch(() => undefined);
@@ -74,7 +74,11 @@ try {
   // which previously made this whole block skip and the signed-in check
   // false-pass. Pick the visible Sign in button; DOM-click it (same
   // handler, immune to overlay/HMR click loss).
-  const signInButtons = page.getByRole('button', { name: 'Sign in', exact: true });
+  // DOM locator, not getByRole: every account-control variant sits in a
+  // layout region this profile hides, so role queries (which exclude
+  // accessibility-hidden elements) match nothing even though the
+  // buttons exist. DOM click exercises the same handler.
+  const signInButtons = page.locator('button', { hasText: 'Sign in' });
   let signInButton = signInButtons.first();
   for (let i = 0; i < (await signInButtons.count().catch(() => 0)); i++) {
     if (
