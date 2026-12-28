@@ -6,6 +6,7 @@ import { evaluateModifiers } from './evaluate-modifiers';
 import { normalizePointCloud } from './evaluate-point-cloud';
 import { evaluateSurfaceMesh } from './evaluate-surface';
 import { evaluateVolumeMesh } from './evaluate-volume';
+import { greasePencilMesh } from './grease-pencil';
 import { compositePaintChannel } from './images';
 import { materialToGltf, normalizeMaterials } from './materials';
 import { faceNormal } from './mesh-operators';
@@ -351,7 +352,9 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
             ? evaluateMetaballFamilyMesh(document, object, true)
             : object.kind === 'volume' && object.volume
               ? evaluateVolumeMesh(object.volume)
-              : null;
+              : object.kind === 'greasePencil' && object.greasePencil
+                ? greasePencilMesh(object.greasePencil, 1)
+                : null;
     if (!object.mesh && !curveMesh && (object.kind !== 'primitive' || !object.primitive)) continue;
     const baseMesh =
       object.mesh ?? curveMesh ?? (object.primitive ? primitiveMesh(object.primitive) : null);
@@ -639,6 +642,7 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
           ? { dockflowAreaLight: object.light }
           : {}),
         ...(object.kind === 'speaker' && object.speaker ? { dockflowSpeaker: object.speaker } : {}),
+        ...(object.kind === 'greasePencil' ? { dockflowGreasePencil: 'ribbon-mesh-fallback' } : {}),
         ...(object.kind === 'empty' && object.empty ? { dockflowEmpty: object.empty } : {}),
         ...(object.kind === 'volume' && object.volume
           ? {

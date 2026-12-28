@@ -415,6 +415,8 @@ export const sheetWorksheetSchema = z.object({
   hyperlinks: z.array(sheetHyperlinkSchema).max(65_530).default([]),
   /** Page setup + scale to fit (slice 16). */
   pageSetup: sheetPageSetupSchema.default(blankPageSetup),
+  /** Formulas > Show Formulas toggle (slice 18). */
+  showFormulas: z.boolean().default(false),
   dataValidations: z.array(sheetDataValidationSchema).max(512).default([]),
   freeze: z
     .object({
@@ -558,6 +560,13 @@ export const officeTheme = (): SheetTheme => ({
   effects: 'office',
 });
 
+/** Watch Window entry (slice 18, docs/plans/sheet-audit.md). */
+export const sheetWatchSchema = z.object({
+  sheetId: z.string().min(1).max(128),
+  ref: z.string().min(1).max(16),
+});
+export type SheetWatch = z.infer<typeof sheetWatchSchema>;
+
 export const sheetWorkbookSchema = z.object({
   id: z.string().min(1).max(128),
   name: z.string().min(1).max(300),
@@ -586,6 +595,8 @@ export const sheetWorkbookSchema = z.object({
   theme: sheetThemeSchema.default(officeTheme),
   /** Saved custom themes (slice 17); .thmx export covers files. */
   customThemes: z.array(sheetThemeSchema).max(64).default([]),
+  /** Watch Window cells (slice 18). */
+  watches: z.array(sheetWatchSchema).max(256).default([]),
   /** Built-in cell styles deleted from the gallery (slice 15). */
   deletedBuiltInCellStyles: z.array(z.string().max(255)).max(512).default([]),
   /** Cell -> named style, keyed sheetId then "row,col" (slice 15). */
@@ -614,6 +625,7 @@ export function blankWorkbook(name = 'Untitled workbook'): SheetWorkbook {
     recentSymbols: [],
     theme: officeTheme(),
     customThemes: [],
+    watches: [],
     deletedBuiltInCellStyles: [],
     cellStyleAssignments: {},
     sheets: {
