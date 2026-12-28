@@ -13,16 +13,16 @@ import { useAppStore } from '@/store/app-store';
  * A region listed in the config's hiddenRegions renders no bar at all
  * (general customisation; edit mode still shows it for editing).
  * `window.customTitleBarVisibility` composes on top: `never` hides the
- * bar, `windowed` hides it while fullscreen, `auto` is stock; edit
- * mode always shows it so it stays configurable.
- * `window.titleBarStyle: native` also hides the custom bar (the
- * window frame owns it), composing the same way.
+ * bar, `windowed` hides it while fullscreen, `auto` is stock;
+ * `window.titleBarStyle: native` hides it too (OS/browser chrome is
+ * the title bar, the window frame owns it), composing the same way.
+ * Edit mode always shows it so it stays configurable.
  */
 export function TitleBar() {
   const hidden = useAppStore((state) => isShellRegionHidden(state.shellLayout, 'titlebar'));
   const editMode = useAppStore((state) => state.shellEditMode);
   const visibility = resolveCustomTitleBarVisibility(useSetting('window.customTitleBarVisibility'));
-  const titleBarStyle = resolveTitleBarStyle(useSetting('window.titleBarStyle'));
+  const nativeStyle = resolveTitleBarStyle(useSetting('window.titleBarStyle')) === 'native';
   const [fullscreen, setFullscreen] = useState(
     () => typeof document !== 'undefined' && Boolean(document.fullscreenElement),
   );
@@ -31,26 +31,9 @@ export function TitleBar() {
     document.addEventListener('fullscreenchange', onChange);
     return () => document.removeEventListener('fullscreenchange', onChange);
   }, []);
-  const settingHidden =
-    titleBarStyle === 'native' ||
-    visibility === 'never' ||
-    (visibility === 'windowed' && fullscreen);
-  if ((hidden || settingHidden) && !editMode) return null;
-  return (
-    <header
-      className="relative z-20 flex h-(--titlebar-height-px) shrink-0 items-center px-(--shell-spacing) text-(--titlebar-foreground) border-b border-(--titlebar-border) select-none"
-      style={{ background: 'var(--titlebar-background)' }}
-    >
-      <ShellRegion region="titlebar" className="flex-1 gap-(--shell-spacing) self-stretch" />
-    </header>
-  );
-}
- * bar, `windowed` hides it while fullscreen, `auto` is stock;
- * `window.titleBarStyle: native` hides it too (OS/browser chrome is
- * the title bar). Edit mode always shows it so it stays configurable.
-  const nativeStyle = resolveTitleBarStyle(useSetting('window.titleBarStyle')) === 'native';
   // Window activity stamp: html[data-window-active] drives the inactive
   // title bar colour (--titlebar-inactive-background) in index.css.
+  useEffect(() => {
     const stamp = () => {
       document.documentElement.dataset.windowActive = String(document.hasFocus());
     };
@@ -62,6 +45,16 @@ export function TitleBar() {
       window.removeEventListener('blur', stamp);
       delete document.documentElement.dataset.windowActive;
     };
+  }, []);
+  const settingHidden =
     nativeStyle || visibility === 'never' || (visibility === 'windowed' && fullscreen);
+  if ((hidden || settingHidden) && !editMode) return null;
+  return (
+    <header
       data-shell-titlebar
       className="relative z-20 flex h-(--titlebar-height-px) shrink-0 items-center bg-(--titlebar-background) px-(--shell-spacing) text-(--titlebar-foreground) border-b border-(--titlebar-border) select-none"
+    >
+      <ShellRegion region="titlebar" className="flex-1 gap-(--shell-spacing) self-stretch" />
+    </header>
+  );
+}

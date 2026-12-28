@@ -44,7 +44,6 @@ import { MusicMetadataEditor } from '@/components/music/music-metadata-editor';
 import { MusicMetadataView } from '@/components/music/music-metadata-view';
 import { MusicOfflineView } from '@/components/music/music-offline-view';
 import { MusicPrivacyView } from '@/components/music/music-privacy-view';
-import { omitUndefined } from '@/lib/omit-undefined';
 
 // Slice 25: heavy/rare views stay out of the initial panel chunk.
 const MusicNowPlayingView = lazy(() =>
@@ -157,6 +156,7 @@ import {
 } from '@/lib/music-shell';
 import { parseSmartPlaylistRules } from '@/lib/music-smart-playlist';
 import type { MusicStatsPeriod } from '@/lib/music-stats';
+import { omitUndefined } from '@/lib/omit-undefined';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { getSettingsValues } from '@/lib/settings';
 import { type ToolbarAction, useToolbarContributions } from '@/lib/toolbar';
@@ -823,7 +823,13 @@ export function MusicPanel() {
                 setPlaying(false);
                 return;
               }
-              const items = [...queue.items, ...similar.map(({ track }) => queueItemFor(track))];
+              const items = [
+                ...queue.items,
+                ...similar.map(({ track }) => ({
+                  ...queueItemFor(track),
+                  origin: 'autoplay' as const,
+                })),
+              ];
               const nextIndex = queue.items.length;
               setQueue({
                 ...queue,
@@ -2508,20 +2514,3 @@ export function MusicPanel() {
   enqueueQueueItem,
       node.connect(gain).connect(analyser).connect(ctx.destination);
       graphRef.current = { ctx, gain, analyser, filters };
-  }, [prefs, nowPlaying]);
-  const playContext = (rawItems: MusicQueueItem[], index: number, contextLabel: string) => {
-    const items = contextQueueItems(rawItems);
-              const items = [
-                ...queue.items,
-                ...similar.map(({ track }) => ({
-                  ...queueItemFor(track),
-                  origin: 'autoplay' as const,
-                })),
-              ];
-    // Slice 31: play-next and add-to-queue both join the manual block
-    // FIFO; the context resumes after it (see music-queue-context plan).
-    setQueue((current) => enqueueQueueItem(current, item));
-                onError={() => {
-                  if (sleepTimer?.kind === 'end-of-track') {
-                { ids, patch },
-            positionMs={positionMs}

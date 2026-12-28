@@ -65,5 +65,3 @@ export const musicQueueProcedures = {
       return row;
     }),
 };
-              // Slice 43: context vs explicitly queued (context-aware next).
-              origin: z.enum(['context', 'queued']).optional(),

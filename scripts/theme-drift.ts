@@ -82,7 +82,11 @@ export function measureThemeDrift(): string[] {
   }
 
   const registered = new Set(THEME_VARIABLES.map((v) => v.name));
-  for (const file of globSync('profiles/**/*.yaml', { cwd: root })) {
+  for (const file of [
+    ...globSync('profiles/**/*.yaml', { cwd: root }),
+    ...globSync('.data/resourcepacks/**/*.json', { cwd: root }),
+    ...globSync('.data/resourcepacks/**/*.yaml', { cwd: root }),
+  ]) {
     const text = readFileSync(path.join(root, file), 'utf8');
     for (const match of text.matchAll(/(--[\w-]+)['"]?\s*:/g)) {
       if (!registered.has(match[1])) drift.push(`unregistered-profile-var ${file} ${match[1]}`);
@@ -117,10 +121,3 @@ if (import.meta.main) {
   }
   process.exit(fresh.length > 0 ? 1 : 0);
 }
- * Known pre-existing drift is pinned in theme-drift-baseline.json and may
-const baselinePath = path.join(root, 'theme-drift-baseline.json');
-  for (const file of globSync('.data/resourcepacks/**/*.json', { cwd: root })) {
-    for (const match of text.matchAll(/"(--[\w-]+)"\s*:/g)) {
-    writeFileSync(baselinePath, `${JSON.stringify(current, null, 2)}\n`);
-    baseline = JSON.parse(readFileSync(baselinePath, 'utf8')) as string[];
-    console.log('FAIL theme drift: theme-drift-baseline.json missing');

@@ -4,7 +4,7 @@ import { type ContextItem, capContextItems, isSensitiveContextItem } from '@/lib
 import type { ContextTarget } from '@/lib/context-target';
 import { openPanel } from '@/lib/layout';
 
-export type { ContextItem } from '@/lib/context-bus-core';
+export type { ContextItem, ContextKind } from '@/lib/context-bus-core';
 export { makeContextItem, renderContextItems } from '@/lib/context-bus-core';
 
 /**
@@ -139,6 +139,3 @@ export function sendItemsToComposer(
     }),
   );
 }
-  { kind: 'chat' } | { kind: 'percy' } | { kind: 'acp'; agentId?: string };
-    if (parsed && ['chat', 'percy', 'acp'].includes(parsed.kind)) return parsed;
-  return { kind: 'chat' };

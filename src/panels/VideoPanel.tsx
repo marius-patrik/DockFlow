@@ -276,12 +276,23 @@ export function VideoPanel() {
       deriveVideoPreferenceEffects(videoPreferencesFromSettings(getSettingsValues()))
         .shuffleDefault,
   );
-  const [skipWatched, setSkipWatched] = useState(
-    () => localStorage.getItem('dockflow.video.skipWatched') === '1',
-  );
+  const [skipWatched, setSkipWatched] = useState(() => {
+    const stored = localStorage.getItem('dockflow.video.skipWatched');
+    return stored === null
+      ? deriveVideoPreferenceEffects(videoPreferencesFromSettings(getSettingsValues()))
+          .skipWatchedDefault
+      : stored === '1';
+  });
   const [openWith, setOpenWith] = useState<OpenWithOptions>(normalizeOpenWithOptions({}));
   const [externalVttUrl, setExternalVttUrl] = useState<string | null>(null);
   const [recent, setRecent] = useState<RecentMedia[]>(() => {
+    if (
+      !deriveVideoPreferenceEffects(videoPreferencesFromSettings(getSettingsValues()))
+        .rememberRecent
+    ) {
+      localStorage.removeItem('dockflow.video.recent');
+      return [];
+    }
     try {
       return JSON.parse(localStorage.getItem('dockflow.video.recent') ?? '[]') as RecentMedia[];
     } catch {
@@ -2089,5 +2100,3 @@ export function VideoPanel() {
     </div>
   );
 }
-      const next = addRecentMedia(prior, { target, kind, title, lastOpenedAt: Date.now() });
-              filter: touchBrightness !== 1 ? `brightness(${touchBrightness})` : undefined,

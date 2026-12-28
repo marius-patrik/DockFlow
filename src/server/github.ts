@@ -18,6 +18,9 @@ import { protectedProcedure, providerAccessToken } from './procedure';
  * GitHub is linked that way, else the encrypted token stored by the
  * GitHub CLI device flow (src/server/github-auth.ts), which needs no
  * OAuth app. All GitHub traffic is server-side; the client renders.
+ * Migration barrel: implementation split one function/group per file
+ * into src/server/github/ (client, inputs, mappers, procedure groups
+ * in original order); public API unchanged for importers.
  */
 export async function githubClient(headers: Headers, userId: string): Promise<Octokit> {
   let accessToken: string;
@@ -2384,11 +2387,3 @@ export const githubProcedures = {
       return { ok: true, state: data.state };
     }),
 };
- * Migration barrel: implementation split one function/group per file
- * into src/server/github/ (client, inputs, mappers, procedure groups
- * in original order); public API unchanged for importers.
-export { githubClient } from './github/github-client';
-export { bodyInput, ownerRepoInput, pageInput } from './github/github-inputs';
-export { mapUser } from './github/github-mappers';
-export { githubProcedures } from './github/github-procedures';
-export { runGithub } from './github/run-github';
