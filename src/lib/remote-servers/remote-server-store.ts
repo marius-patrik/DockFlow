@@ -1,5 +1,6 @@
 import { normalizeRemoteServerRegistry } from './normalize-remote-server-registry';
 import type { RemoteServerRegistry } from './remote-server-types';
+import { seedCurrentOriginServer } from './seed-current-origin-server';
 
 /**
  * Client-side persistence for the server registry. The registry is
@@ -28,13 +29,26 @@ function emptyRegistry(): RemoteServerRegistry {
   return { servers: [], activeServerId: null };
 }
 
+function currentOrigin(): string | null {
+  try {
+    return typeof location === 'undefined' ? null : location.origin;
+  } catch {
+    return null;
+  }
+}
+
 export function loadRemoteServerRegistry(
   storage: RemoteServerStorage | null = defaultStorage(),
+  origin: string | null = currentOrigin(),
 ): RemoteServerRegistry {
-  if (!storage) return emptyRegistry();
+  if (!storage) return seedCurrentOriginServer(emptyRegistry(), origin);
   try {
     const raw = storage.getItem(REMOTE_SERVER_REGISTRY_KEY);
-    return raw ? normalizeRemoteServerRegistry(JSON.parse(raw)) : emptyRegistry();
+    // Seed only on first run (nothing saved yet): a saved empty
+    // registry means the user removed every server on purpose.
+    return raw
+      ? normalizeRemoteServerRegistry(JSON.parse(raw))
+      : seedCurrentOriginServer(emptyRegistry(), origin);
   } catch {
     return emptyRegistry();
   }

@@ -9,7 +9,7 @@ export default {
     manage: 'Add / manage servers',
     startupTitle: 'Choose a server',
     startupEmpty:
-      'No servers yet. Add the Dockflow server you want to log in to — nothing is built in.',
+      'No servers yet. The server serving this client is added automatically on first run; add others by their origin, e.g. https://host:8443.',
     startupPick: 'Pick the server to log in to.',
     continueWithout: 'Continue without a server',
     reachable: '{{name}} reachable',
