@@ -150,6 +150,7 @@ import {
   slideShowSettingsSchema,
   slideThemeSchema,
   slideTransitionSchema,
+  slideViewSettingsSchema,
 } from '../lib/slide-model';
 import { slideStatistics } from '../lib/slide-operations';
 import {
@@ -227,6 +228,30 @@ import {
   transitionSummary,
   transitionsCatalogue,
 } from '../lib/slide-transitions';
+import {
+  addGuide,
+  addSection,
+  deleteGuide,
+  GRAYSCALE_SETTINGS,
+  moveGuide,
+  moveSection,
+  moveSlide,
+  normalizeViewSettings,
+  outlineDemote,
+  outlineLines,
+  outlinePromote,
+  recolourGuide,
+  removeSection,
+  renameSection,
+  sectionList,
+  setSectionCollapsed,
+  setShapeGrayscale,
+  sorterCells,
+  statusBarModel,
+  viewCatalogue,
+  viewSummary,
+  zoomLinks,
+} from '../lib/slide-view';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
 import { fetchUpstream } from './fetch-upstream';
@@ -1771,6 +1796,88 @@ export const presentationsRouter = t.router({
         thesaurus: input.word ? thesaurusLookup(input.word) : null,
         translated: input.text ? translateText(input.text, input.from, input.to) : '',
         nextComment: nextComment(deck, i, 1),
+      };
+    }),
+  /** View catalogue (slice 21): modes, zoom presets, grayscale settings. */
+  viewCatalogue: protectedProcedure.input(z.object({}).default({})).query(() => viewCatalogue()),
+  /** View operation (slice 21): modes/outline/guides/sections/zoom/
+   * colour on a deck. */
+  viewOp: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        op: z
+          .enum([
+            'settings',
+            'outlinePromote',
+            'outlineDemote',
+            'moveSlide',
+            'guideAdd',
+            'guideMove',
+            'guideDelete',
+            'guideColour',
+            'sectionAdd',
+            'sectionRename',
+            'sectionRemove',
+            'sectionRemoveSlides',
+            'sectionMove',
+            'sectionCollapse',
+            'grayscale',
+            'summary',
+          ])
+          .default('summary'),
+        slideIndex: z.number().int().min(0).max(500).default(0),
+        settings: slideViewSettingsSchema.partial().optional(),
+        shapeId: z.string().max(64).default(''),
+        lineIndex: z.number().int().min(0).max(500).default(0),
+        toIndex: z.number().int().min(0).max(500).default(0),
+        guideId: z.string().max(64).default(''),
+        orientation: z.enum(['horizontal', 'vertical']).default('vertical'),
+        positionIn: z.number().min(-20).max(40).default(0),
+        color: z.string().max(32).default('#ff0000'),
+        section: z.string().max(100).default(''),
+        sectionTo: z.string().max(100).default(''),
+        direction: z.union([z.literal(1), z.literal(-1)]).default(1),
+        collapse: z.boolean().default(true),
+        grayscale: z.enum(GRAYSCALE_SETTINGS).default('automatic'),
+      }),
+    )
+    .mutation(({ input }) => {
+      let deck = input.deck;
+      const i = Math.min(input.slideIndex, deck.slides.length - 1);
+      if (input.op === 'settings' && input.settings)
+        deck = {
+          ...deck,
+          viewSettings: normalizeViewSettings({ ...deck.viewSettings, ...input.settings }),
+        };
+      else if (input.op === 'outlinePromote')
+        deck = outlinePromote(deck, i, input.shapeId, input.lineIndex);
+      else if (input.op === 'outlineDemote')
+        deck = outlineDemote(deck, i, input.shapeId, input.lineIndex);
+      else if (input.op === 'moveSlide') deck = moveSlide(deck, i, input.toIndex);
+      else if (input.op === 'guideAdd')
+        deck = addGuide(deck, input.orientation, input.positionIn, input.color);
+      else if (input.op === 'guideMove') deck = moveGuide(deck, input.guideId, input.positionIn);
+      else if (input.op === 'guideDelete') deck = deleteGuide(deck, input.guideId);
+      else if (input.op === 'guideColour') deck = recolourGuide(deck, input.guideId, input.color);
+      else if (input.op === 'sectionAdd') deck = addSection(deck, i, input.section);
+      else if (input.op === 'sectionRename')
+        deck = renameSection(deck, input.section, input.sectionTo);
+      else if (input.op === 'sectionRemove') deck = removeSection(deck, input.section, false);
+      else if (input.op === 'sectionRemoveSlides') deck = removeSection(deck, input.section, true);
+      else if (input.op === 'sectionMove') deck = moveSection(deck, input.section, input.direction);
+      else if (input.op === 'sectionCollapse')
+        deck = setSectionCollapsed(deck, input.section, input.collapse);
+      else if (input.op === 'grayscale')
+        deck = setShapeGrayscale(deck, i, input.shapeId, input.grayscale);
+      return {
+        deck,
+        summary: viewSummary(deck),
+        outline: outlineLines(deck),
+        sorter: sorterCells(deck),
+        sections: sectionList(deck),
+        zoomLinks: zoomLinks(deck),
+        statusBar: statusBarModel(deck, i),
       };
     }),
   exportPdf: protectedProcedure
