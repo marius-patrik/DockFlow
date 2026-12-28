@@ -1,0 +1,623 @@
+/** Part 1 of 2 — split from ../thread-detail.tsx; entry re-exports all parts. */
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { cn } from 'cn';
+import { ArrowLeft, Check, Plus, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { PanelError } from '@/components/PanelStates';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Textarea } from '@/components/ui/textarea';
+import { toast } from '@/components/ui/toast';
+import { isOwnReviewComment, suggestionBlock } from '@/lib/github-review-threads';
+import type { GitHubRoute } from '@/lib/github-route';
+import { useTRPC } from '@/lib/trpc';
+import { CommentMinimize } from '../comment-minimize';
+import { IssueRelations } from '../issue-relations';
+import {
+  CommentCard,
+  CommentComposer,
+  githubErrorToast,
+  LabelChips,
+  relativeTime,
+  StateBadge,
+  selectClassName,
+  splitRepo,
+  UserChip,
+  useInvalidateGitHub,
+} from '../shared';
+import { CommentTools, EditThread, ThreadMeta } from '../thread-meta';
+
+export function BackBar({
+  fullName,
+  tab,
+  navigate,
+  children,
+}: {
+  fullName: string;
+  tab: 'issues' | 'pulls' | 'files';
+  navigate: (route: GitHubRoute) => void;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className="flex min-w-0 items-center gap-2 px-3 pt-3 text-xs">
+      <Button
+        size="sm"
+        variant="ghost"
+        className="h-7 px-1.5"
+        onClick={() => navigate({ kind: 'repo', repo: fullName, tab })}
+      >
+        <ArrowLeft className="size-3.5" /> {fullName}
+      </Button>
+      {children}
+    </div>
+  );
+}
+
+export function useComment() {
+  const { t } = useTranslation();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  return useMutation(
+    trpc.integrations.githubComment.mutationOptions({
+      onSuccess: () => void queryClient.invalidateQueries(trpc.integrations.pathFilter()),
+      onError: (error) =>
+        toast.add({ title: t('repository.couldNotPostComment'), description: error.message }),
+    }),
+  );
+}
+
+export function IssueDetail({
+  fullName,
+  number,
+  navigate,
+}: {
+  fullName: string;
+  number: number;
+  navigate: (route: GitHubRoute) => void;
+}) {
+  const { t } = useTranslation();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const { owner, repo } = splitRepo(fullName);
+  const issue = useQuery(trpc.integrations.githubIssue.queryOptions({ owner, repo, number }));
+  const comment = useComment();
+  const update = useMutation(
+    trpc.integrations.githubUpdateIssue.mutationOptions({
+      onSuccess: () => void queryClient.invalidateQueries(trpc.integrations.pathFilter()),
+      onError: (error) =>
+        toast.add({
+          title: t('repository.thread.couldNotUpdateIssue'),
+          description: error.message,
+        }),
+    }),
+  );
+
+  if (issue.isPending) return <Skeleton className="m-3 h-32 w-auto" />;
+  if (issue.isError)
+    return <PanelError title={t('repository.thread.couldNotLoadIssue')} error={issue.error} />;
+  const data = issue.data;
+
+  return (
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+      <BackBar fullName={fullName} tab="issues" navigate={navigate}>
+        <StateBadge state={data.state} />
+        <Button
+          size="sm"
+          variant="outline"
+          className="ml-auto h-7"
+          disabled={update.isPending}
+          onClick={() =>
+            update.mutate({
+              owner,
+              repo,
+              number,
+              state: data.state === 'open' ? 'closed' : 'open',
+            })
+          }
+        >
+          {data.state === 'open'
+            ? t('repository.thread.closeIssue')
+            : t('repository.thread.reopenIssue')}
+        </Button>
+      </BackBar>
+      <ScrollArea className="min-h-0 min-w-0 flex-1">
+        <div className="grid gap-3 px-3 py-3">
+          <div className="grid gap-1">
+            <h2 className="text-base font-semibold">
+              {data.title} <span className="font-normal text-muted-foreground">#{data.number}</span>
+            </h2>
+            <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              <UserChip user={data.author} />{' '}
+              {t('repository.thread.opened', { time: relativeTime(data.createdAt) })}
+              <LabelChips labels={data.labels} />
+              {data.milestone ? <Badge variant="outline">{data.milestone}</Badge> : null}
+              {data.assignees.length ? (
+                <span className="flex items-center gap-1">
+                  {t('repository.thread.assigned')}
+                  {data.assignees.map((assignee) =>
+                    assignee ? <UserChip key={assignee.login} user={assignee} /> : null,
+                  )}
+                </span>
+              ) : null}
+            </span>
+          </div>
+          <EditThread
+            owner={owner}
+            repo={repo}
+            number={number}
+            kind="issue"
+            title={data.title}
+            body={data.body}
+            state={data.state}
+          />
+          <ThreadMeta
+            owner={owner}
+            repo={repo}
+            number={number}
+            kind="issue"
+            labels={data.labels}
+            assignees={data.assignees}
+            milestoneTitle={data.milestone}
+            locked={data.locked}
+          />
+          <IssueRelations
+            owner={owner}
+            repo={repo}
+            number={number}
+            title={data.title}
+            navigate={navigate}
+          />
+          <CommentCard author={data.author} createdAt={data.createdAt} body={data.body} />
+          {data.comments.map((item) => (
+            <div key={item.id} className="grid gap-1">
+              <CommentMinimize subjectId={item.nodeId} state={item}>
+                <div className="grid gap-1">
+                  <CommentCard author={item.author} createdAt={item.createdAt} body={item.body} />
+                  <CommentTools
+                    owner={owner}
+                    repo={repo}
+                    number={number}
+                    commentId={item.id}
+                    body={item.body}
+                    authorLogin={item.author?.login ?? null}
+                  />
+                </div>
+              </CommentMinimize>
+            </div>
+          ))}
+          {data.locked ? (
+            <p className="text-sm text-muted-foreground">
+              {t('repository.thread.lockedConversation')}
+            </p>
+          ) : (
+            <CommentComposer
+              pending={comment.isPending}
+              onSubmit={(body) => comment.mutate({ owner, repo, number, body })}
+            />
+          )}
+        </div>
+      </ScrollArea>
+    </div>
+  );
+}
+
+export type ReviewEvent = 'COMMENT' | 'APPROVE' | 'REQUEST_CHANGES';
+export type DiffSide = 'LEFT' | 'RIGHT';
+
+export interface QueuedReviewComment {
+  key: string;
+  path: string;
+  line: number;
+  side: DiffSide;
+  body: string;
+}
+
+export let queuedKey = 0;
+
+/** Per-file form in the Files section: queue an inline comment for review. */
+export function InlineCommentForm({
+  path,
+  onQueue,
+}: {
+  path: string;
+  onQueue: (comment: QueuedReviewComment) => void;
+}) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const [line, setLine] = useState('');
+  const [side, setSide] = useState<DiffSide>('RIGHT');
+  const [body, setBody] = useState('');
+  const lineNumber = Number(line);
+  if (!open) {
+    return (
+      <div className="border-t border-border px-3 py-1.5">
+        <Button size="sm" variant="ghost" className="h-7 px-1.5" onClick={() => setOpen(true)}>
+          <Plus className="size-3.5" /> {t('repository.thread.addInlineComment')}
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <div className="grid gap-1.5 border-t border-border px-3 py-2">
+      <span className="flex flex-wrap items-center gap-1.5 text-xs">
+        <span className="flex items-center gap-1 text-muted-foreground">
+          {t('repository.thread.line')}
+          <Input
+            value={line}
+            onChange={(event) => setLine(event.target.value)}
+            inputMode="numeric"
+            placeholder="42"
+            aria-label={t('repository.thread.lineNumberIn', { path })}
+            className="h-7 w-20 text-xs"
+          />
+        </span>
+        <select
+          aria-label={t('repository.thread.diffSide')}
+          className={selectClassName}
+          value={side}
+          onChange={(event) => setSide(event.target.value as DiffSide)}
+        >
+          <option value="RIGHT">{t('repository.thread.newRight')}</option>
+          <option value="LEFT">{t('repository.thread.oldLeft')}</option>
+        </select>
+        <span className="text-muted-foreground">{t('repository.thread.queuedTogether')}</span>
+      </span>
+      <Textarea
+        value={body}
+        onChange={(event) => setBody(event.target.value)}
+        placeholder={t('repository.thread.inlineCommentPlaceholder')}
+        aria-label={t('repository.thread.inlineCommentOn', { path })}
+        rows={3}
+        className="min-w-0"
+      />
+      <span className="flex justify-end gap-1.5">
+        <Button
+          size="sm"
+          variant="ghost"
+          className="mr-auto h-7 px-1.5"
+          onClick={() =>
+            setBody((current) =>
+              current.includes('```suggestion')
+                ? current
+                : `${current}${current && !current.endsWith('\n') ? '\n' : ''}${suggestionBlock()}`,
+            )
+          }
+        >
+          <Plus className="size-3.5" /> {t('repository.thread.insertSuggestion')}
+        </Button>
+        <Button size="sm" variant="outline" className="h-7" onClick={() => setOpen(false)}>
+          {t('repository.cancel')}
+        </Button>
+        <Button
+          size="sm"
+          className="h-7"
+          disabled={!Number.isInteger(lineNumber) || lineNumber <= 0 || !body.trim()}
+          onClick={() => {
+            queuedKey += 1;
+            onQueue({
+              key: `queued-${queuedKey}`,
+              path,
+              line: lineNumber,
+              side,
+              body: body.trim(),
+            });
+            setBody('');
+            setLine('');
+            setOpen(false);
+            toast.add({ title: t('repository.thread.inlineQueued') });
+          }}
+        >
+          {t('repository.thread.addToPendingReview')}
+        </Button>
+      </span>
+    </div>
+  );
+}
+
+export function ReviewComments({
+  owner,
+  repo,
+  number,
+}: {
+  owner: string;
+  repo: string;
+  number: number;
+}) {
+  const { t } = useTranslation();
+  const trpc = useTRPC();
+  const invalidate = useInvalidateGitHub();
+  const [replyTo, setReplyTo] = useState<number | null>(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editBody, setEditBody] = useState('');
+  // REST reaction summaries carry no viewer state; track toggles locally.
+  const [reacted, setReacted] = useState<ReadonlySet<string>>(new Set());
+  const comments = useQuery(
+    trpc.integrations.githubReviewComments.queryOptions({ owner, repo, number }),
+  );
+  const resolveThread = useMutation(
+    trpc.integrations.githubResolveReviewThread.mutationOptions({
+      onSuccess: () => {
+        toast.add({ title: t('repository.thread.threadResolvedToast') });
+        invalidate();
+      },
+      onError: githubErrorToast(t('repository.thread.couldNotResolveThread')),
+    }),
+  );
+  const unresolveThread = useMutation(
+    trpc.integrations.githubUnresolveReviewThread.mutationOptions({
+      onSuccess: () => {
+        toast.add({ title: t('repository.thread.threadUnresolvedToast') });
+        invalidate();
+      },
+      onError: githubErrorToast(t('repository.thread.couldNotResolveThread')),
+    }),
+  );
+  const applySuggestion = useMutation(
+    trpc.integrations.githubApplySuggestion.mutationOptions({
+      onSuccess: () => {
+        toast.add({ title: t('repository.thread.suggestionApplied') });
+        invalidate();
+      },
+      onError: githubErrorToast(t('repository.thread.couldNotApplySuggestion')),
+    }),
+  );
+  const updateComment = useMutation(
+    trpc.integrations.githubUpdateReviewComment.mutationOptions({
+      onSuccess: () => {
+        setEditingId(null);
+        invalidate();
+      },
+      onError: githubErrorToast(t('repository.thread.couldNotEditReviewComment')),
+    }),
+  );
+  const deleteComment = useMutation(
+    trpc.integrations.githubDeleteReviewComment.mutationOptions({
+      onSuccess: () => invalidate(),
+      onError: githubErrorToast(t('repository.thread.couldNotDeleteReviewComment')),
+    }),
+  );
+  const react = useMutation(
+    trpc.integrations.githubReviewCommentReaction.mutationOptions({
+      onSuccess: (_data, variables) => {
+        setReacted((current) => {
+          const next = new Set(current);
+          const key = `${variables.commentId}:${variables.content}`;
+          if (variables.add) next.add(key);
+          else next.delete(key);
+          return next;
+        });
+        invalidate();
+      },
+      onError: githubErrorToast(t('repository.thread.couldNotReactReviewComment')),
+    }),
+  );
+  const reply = useMutation(
+    trpc.integrations.githubReplyReviewComment.mutationOptions({
+      onSuccess: () => {
+        setReplyTo(null);
+        invalidate();
+      },
+      onError: githubErrorToast(t('repository.thread.couldNotReplyReview')),
+    }),
+  );
+  if (comments.isPending) return <Skeleton className="h-16 w-full" />;
+  if (comments.isError)
+    return (
+      <PanelError
+        title={t('repository.thread.couldNotLoadReviewComments')}
+        error={comments.error}
+      />
+    );
+  const items = comments.data.items;
+  if (items.length === 0)
+    return (
+      <p className="text-sm text-muted-foreground">
+        {t('repository.thread.noInlineReviewComments')}
+      </p>
+    );
+  const topLevel = items.filter((item) => !item.inReplyToId);
+  const repliesOf = (id: number) => items.filter((item) => item.inReplyToId === id);
+  const renderComment = (item: (typeof items)[number], isReply: boolean) => (
+    <div key={item.id} className={cn('grid gap-1', isReply && 'ml-6 border-l border-border pl-3')}>
+      <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+        <UserChip user={item.author} />
+        <span className="font-mono">
+          {item.path}
+          {item.line ? `:${item.line}` : ''}
+        </span>
+        {item.side ? (
+          <Badge variant="outline">
+            {t(item.side === 'LEFT' ? 'repository.thread.sideLeft' : 'repository.thread.sideRight')}
+          </Badge>
+        ) : null}
+        <span>{relativeTime(item.createdAt)}</span>
+        {item.updatedAt !== item.createdAt ? (
+          <span>· {t('repository.thread.reviewCommentEdited')}</span>
+        ) : null}
+        {!isReply && item.isResolved ? (
+          <Badge variant="secondary">{t('repository.thread.threadResolved')}</Badge>
+        ) : null}
+        {!isReply && item.isOutdated ? (
+          <Badge variant="outline">{t('repository.thread.threadOutdated')}</Badge>
+        ) : null}
+      </span>
+      {editingId === item.id ? (
+        <div className="grid gap-1.5">
+          <Textarea
+            value={editBody}
+            onChange={(event) => setEditBody(event.target.value)}
+            rows={4}
+            className="min-w-0"
+          />
+          <span className="flex flex-wrap gap-1.5">
+            <Button
+              size="sm"
+              className="h-7"
+              disabled={updateComment.isPending || !editBody.trim()}
+              onClick={() =>
+                updateComment.mutate({ owner, repo, commentId: item.id, body: editBody.trim() })
+              }
+            >
+              {t('repository.save')}
+            </Button>
+            <Button size="sm" variant="ghost" className="h-7" onClick={() => setEditingId(null)}>
+              {t('repository.cancel')}
+            </Button>
+          </span>
+        </div>
+      ) : (
+        <CommentMinimize subjectId={item.nodeId} state={item}>
+          <CommentCard author={item.author} createdAt={item.createdAt} body={item.body} />
+        </CommentMinimize>
+      )}
+      <span className="flex flex-wrap items-center gap-1">
+        {item.reactions.map((reaction) => {
+          const active = reacted.has(`${item.id}:${reaction.content}`);
+          return (
+            <Button
+              key={reaction.content}
+              size="sm"
+              variant={active ? 'secondary' : 'ghost'}
+              className="h-6 px-1.5 text-xs"
+              disabled={react.isPending}
+              aria-label={reaction.content}
+              onClick={() =>
+                react.mutate({
+                  owner,
+                  repo,
+                  commentId: item.id,
+                  content: reaction.content,
+                  add: !active,
+                })
+              }
+            >
+              {reaction.emoji}
+              {reaction.count > 0 ? ` ${reaction.count}` : ''}
+            </Button>
+          );
+        })}
+        {isOwnReviewComment(item.author?.login, comments.data.viewerLogin) &&
+        editingId !== item.id ? (
+          <>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-6 px-1.5 text-xs"
+              onClick={() => {
+                setEditingId(item.id);
+                setEditBody(item.body);
+              }}
+            >
+              {t('repository.thread.editReviewComment')}
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-6 px-1.5 text-xs"
+              disabled={deleteComment.isPending}
+              onClick={() => {
+                if (window.confirm(t('repository.thread.deleteReviewCommentQuestion')))
+                  deleteComment.mutate({ owner, repo, commentId: item.id });
+              }}
+            >
+              <Trash2 className="size-3" /> {t('repository.thread.deleteReviewComment')}
+            </Button>
+          </>
+        ) : null}
+      </span>
+      {!isReply && item.suggestion !== null ? (
+        <div className="grid gap-1.5 rounded-md border border-border p-2">
+          <span className="text-xs font-medium text-muted-foreground">
+            {t('repository.thread.suggestedChange')}
+            {item.startLine && item.line && item.startLine !== item.line
+              ? ` · ${item.path}:${item.startLine}-${item.line}`
+              : ''}
+          </span>
+          {item.suggestion === '' ? (
+            <p className="text-sm text-muted-foreground">
+              {t('repository.thread.suggestionDeletesLines')}
+            </p>
+          ) : (
+            <pre className="min-w-0 overflow-x-auto whitespace-pre-wrap font-mono text-xs">
+              {item.suggestion}
+            </pre>
+          )}
+          <span>
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-7"
+              disabled={applySuggestion.isPending || item.side !== 'RIGHT'}
+              onClick={() => applySuggestion.mutate({ owner, repo, number, commentId: item.id })}
+            >
+              <Check className="size-3.5" />{' '}
+              {applySuggestion.isPending
+                ? t('repository.thread.applyingSuggestion')
+                : t('repository.thread.applySuggestion')}
+            </Button>
+          </span>
+        </div>
+      ) : null}
+    </div>
+  );
+  return (
+    <div className="grid gap-2">
+      {topLevel.map((item) => (
+        <div key={item.id} className="grid gap-2">
+          {renderComment(item, false)}
+          {repliesOf(item.id).map((replyItem) => renderComment(replyItem, true))}
+          {replyTo === item.id ? (
+            <div className="ml-6 border-l border-border pl-3">
+              <CommentComposer
+                pending={reply.isPending}
+                placeholder={t('repository.thread.replyThreadPlaceholder')}
+                onSubmit={(body) => reply.mutate({ owner, repo, number, commentId: item.id, body })}
+              />
+            </div>
+          ) : (
+            <span className="ml-6 flex flex-wrap items-center gap-1.5">
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-7 px-1.5"
+                onClick={() => setReplyTo(item.id)}
+              >
+                {t('repository.reply')}
+              </Button>
+              {item.threadId ? (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-7 px-1.5"
+                  disabled={resolveThread.isPending || unresolveThread.isPending}
+                  onClick={() =>
+                    item.isResolved
+                      ? unresolveThread.mutate({ threadId: item.threadId ?? '' })
+                      : resolveThread.mutate({ threadId: item.threadId ?? '' })
+                  }
+                >
+                  <Check className="size-3.5" />{' '}
+                  {t(
+                    item.isResolved
+                      ? 'repository.thread.unresolveThread'
+                      : 'repository.thread.resolveThread',
+                  )}
+                </Button>
+              ) : null}
+            </span>
+          )}
+        </div>
+      ))}
+      {/* Replies whose parent fell outside the fetched page still show. */}
+      {items
+        .filter(
+          (item) => item.inReplyToId && !topLevel.some((parent) => parent.id === item.inReplyToId),
+        )
+        .map((item) => renderComment(item, true))}
+    </div>
+  );
+}
