@@ -5627,3 +5627,5 @@ Older entries: `docs/maintenance-log-archive.md`.
   badges + resume line, EN/CS/SK. Parity 259 → 262 checked / 226 open.
   Unit tests 5/5 new, i18n parity green.
 - 2026-12-27 UX phase 48: form-error adoption wave 6 — PDF split range, Repository release tag, CAD branch name explain blank instead of disabled buttons; `document.splitPages` EN/CS/SK; wiring pins in form-adoption tests.
+
+- 2026-12-27: Document §8 Mailings slice: pure engine (CSV recipients, filter/sort/dedupe/validate, match fields, address/greeting, merge rules, envelopes/labels), `document.mailings.*` auto-MCP, Mailings bar EN/CS/SK; 11 boxes flipped.
