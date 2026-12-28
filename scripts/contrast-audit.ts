@@ -248,3 +248,16 @@ if (fresh.length) {
   process.exit(1);
 }
 console.log(`contrast-audit: ok (${all.length} pinned, 0 new)`);
+ * pinned in contrast-baseline.json (only shrinks); new failures fail
+    const base = fgVar === '--foreground' ? '--background' : fgVar.slice(0, -'-foreground'.length);
+const packsDir = path.join(root, '.data', 'resourcepacks');
+for (const name of readdirSync(packsDir).sort()) {
+  const file = path.join(packsDir, name, 'themes', `${name}.json`);
+  const doc = JSON.parse(readFileSync(file, 'utf8'));
+const baselinePath = path.join(root, 'scripts/contrast-baseline.json');
+    `${JSON.stringify(
+      all.map(({ key, ratio, threshold }) => ({ key, ratio, threshold })),
+      null,
+      2,
+    )}\n`,
+  ? JSON.parse(readFileSync(baselinePath, 'utf8'))

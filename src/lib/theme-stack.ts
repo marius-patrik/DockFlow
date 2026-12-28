@@ -1364,3 +1364,91 @@ import zedManifest from '../../profiles/zed/profile.json';
         if (scheme) return importedThemeProfile(scheme);
   const light = doc.type === 'light' || doc.type === 'hc-light';
     if (mapped && typeof value === 'string') vars[mapped] = value;
+ * A built-in profile is a RESOURCE PACK: a folder of JSON documents
+ * under .data/resourcepacks/<pack>/, files named per pack, each
+ * subfolder holding as many options as the pack ships
+ * (<pack>.json is the default option, <pack>-<option>.json adds one):
+ *   profiles/<pack>.json            manifest {id,label,description,stack}
+ *   profiles/<pack>-context-menu.json {kind:'context-menu',…}
+ *   profiles/<pack>-keybindings.json  {kind:'keybindings',…}
+ *   profiles/<pack>-video.json        {kind:'video',…}
+ *   layouts/<pack>.json   {kind:'layout',  label, settings:{…}}
+ *   themes/<pack>.json    {kind:'color',   label, settings:{…}}
+ *   icons/ui/<pack>.json   {kind:'ui-icons',label, settings:{…}}
+ *   icons/file/<pack>.json {kind:'file-icons',label,settings:{…}}
+ *   languages/            language options the pack ships
+ * Postgres per account) and mirrored to .data/user-profiles/<userId>/<id>/ on
+import chatgptManifest from '../../.data/resourcepacks/chatgpt/profiles/chatgpt.json';
+import claudeManifest from '../../.data/resourcepacks/claude/profiles/claude.json';
+import dockflowColor from '../../.data/resourcepacks/dockflow/themes/dockflow.json';
+import dockflowContextMenu from '../../.data/resourcepacks/dockflow/profiles/dockflow-context-menu.json';
+import dockflowFileIcons from '../../.data/resourcepacks/dockflow/icons/file/dockflow.json';
+import dockflowKeybindings from '../../.data/resourcepacks/dockflow/profiles/dockflow-keybindings.json';
+import dockflowLayout from '../../.data/resourcepacks/dockflow/layouts/dockflow.json';
+import dockflowManifest from '../../.data/resourcepacks/dockflow/profiles/dockflow.json';
+import dockflowUiIcons from '../../.data/resourcepacks/dockflow/icons/ui/dockflow.json';
+import dockflowVideo from '../../.data/resourcepacks/dockflow/profiles/dockflow-video.json';
+import macosManifest from '../../.data/resourcepacks/macos/profiles/macos.json';
+import vscodeManifest from '../../.data/resourcepacks/vscode/profiles/vscode.json';
+import windowsManifest from '../../.data/resourcepacks/windows/profiles/windows.json';
+import windowsXpManifest from '../../.data/resourcepacks/windows-xp/profiles/windows-xp.json';
+    layout: (await import('../../.data/resourcepacks/vscode/layouts/vscode.json')).default as ThemeLayerDoc,
+    color: (await import('../../.data/resourcepacks/vscode/themes/vscode.json')).default as ThemeLayerDoc,
+    'ui-icons': (await import('../../.data/resourcepacks/vscode/icons/ui/vscode.json')).default as ThemeLayerDoc,
+    'file-icons': (await import('../../.data/resourcepacks/vscode/icons/file/vscode.json')).default as ThemeLayerDoc,
+    'context-menu': (await import('../../.data/resourcepacks/vscode/profiles/vscode-context-menu.json'))
+      .default as ThemeLayerDoc,
+    keybindings: (await import('../../.data/resourcepacks/vscode/profiles/vscode-keybindings.json')).default as ThemeLayerDoc,
+    video: (await import('../../.data/resourcepacks/vscode/profiles/vscode-video.json')).default as ThemeLayerDoc,
+    layout: (await import('../../.data/resourcepacks/claude/layouts/claude.json')).default as ThemeLayerDoc,
+    color: (await import('../../.data/resourcepacks/claude/themes/claude.json')).default as ThemeLayerDoc,
+    'ui-icons': (await import('../../.data/resourcepacks/claude/icons/ui/claude.json')).default as ThemeLayerDoc,
+    'file-icons': (await import('../../.data/resourcepacks/claude/icons/file/claude.json')).default as ThemeLayerDoc,
+    'context-menu': (await import('../../.data/resourcepacks/claude/profiles/claude-context-menu.json'))
+      .default as ThemeLayerDoc,
+    keybindings: (await import('../../.data/resourcepacks/claude/profiles/claude-keybindings.json')).default as ThemeLayerDoc,
+    video: (await import('../../.data/resourcepacks/claude/profiles/claude-video.json')).default as ThemeLayerDoc,
+    layout: (await import('../../.data/resourcepacks/chatgpt/layouts/chatgpt.json')).default as ThemeLayerDoc,
+    color: (await import('../../.data/resourcepacks/chatgpt/themes/chatgpt.json')).default as ThemeLayerDoc,
+    'ui-icons': (await import('../../.data/resourcepacks/chatgpt/icons/ui/chatgpt.json')).default as ThemeLayerDoc,
+    'file-icons': (await import('../../.data/resourcepacks/chatgpt/icons/file/chatgpt.json')).default as ThemeLayerDoc,
+    'context-menu': (await import('../../.data/resourcepacks/chatgpt/profiles/chatgpt-context-menu.json'))
+      .default as ThemeLayerDoc,
+    keybindings: (await import('../../.data/resourcepacks/chatgpt/profiles/chatgpt-keybindings.json')).default as ThemeLayerDoc,
+    video: (await import('../../.data/resourcepacks/chatgpt/profiles/chatgpt-video.json')).default as ThemeLayerDoc,
+    layout: (await import('../../.data/resourcepacks/macos/layouts/macos.json')).default as ThemeLayerDoc,
+    color: (await import('../../.data/resourcepacks/macos/themes/macos.json')).default as ThemeLayerDoc,
+    'ui-icons': (await import('../../.data/resourcepacks/macos/icons/ui/macos.json')).default as ThemeLayerDoc,
+    'file-icons': (await import('../../.data/resourcepacks/macos/icons/file/macos.json')).default as ThemeLayerDoc,
+    'context-menu': (await import('../../.data/resourcepacks/macos/profiles/macos-context-menu.json'))
+      .default as ThemeLayerDoc,
+    keybindings: (await import('../../.data/resourcepacks/macos/profiles/macos-keybindings.json')).default as ThemeLayerDoc,
+    video: (await import('../../.data/resourcepacks/macos/profiles/macos-video.json')).default as ThemeLayerDoc,
+    layout: (await import('../../.data/resourcepacks/windows/layouts/windows.json')).default as ThemeLayerDoc,
+    color: (await import('../../.data/resourcepacks/windows/themes/windows.json')).default as ThemeLayerDoc,
+    'ui-icons': (await import('../../.data/resourcepacks/windows/icons/ui/windows.json')).default as ThemeLayerDoc,
+    'file-icons': (await import('../../.data/resourcepacks/windows/icons/file/windows.json')).default as ThemeLayerDoc,
+    'context-menu': (await import('../../.data/resourcepacks/windows/profiles/windows-context-menu.json'))
+      .default as ThemeLayerDoc,
+    keybindings: (await import('../../.data/resourcepacks/windows/profiles/windows-keybindings.json')).default as ThemeLayerDoc,
+    video: (await import('../../.data/resourcepacks/windows/profiles/windows-video.json')).default as ThemeLayerDoc,
+    layout: (await import('../../.data/resourcepacks/windows-xp/layouts/windows-xp.json')).default as ThemeLayerDoc,
+    color: (await import('../../.data/resourcepacks/windows-xp/themes/windows-xp.json')).default as ThemeLayerDoc,
+    'ui-icons': (await import('../../.data/resourcepacks/windows-xp/icons/ui/windows-xp.json')).default as ThemeLayerDoc,
+    'file-icons': (await import('../../.data/resourcepacks/windows-xp/icons/file/windows-xp.json'))
+      .default as ThemeLayerDoc,
+    'context-menu': (await import('../../.data/resourcepacks/windows-xp/profiles/windows-xp-context-menu.json'))
+      .default as ThemeLayerDoc,
+    keybindings: (await import('../../.data/resourcepacks/windows-xp/profiles/windows-xp-keybindings.json'))
+      .default as ThemeLayerDoc,
+    video: (await import('../../.data/resourcepacks/windows-xp/profiles/windows-xp-video.json')).default as ThemeLayerDoc,
+/** Video preference keys (settings.json "video" section) are theme-managed
+  // context menu customization (context-menu.json layer)
+/** Folder files for export: filename -> JSON text (profile folder shape). */
+    'profile.json': `${JSON.stringify(profile.manifest, null, 2)}\n`,
+    if (doc) files[`${kind}.json`] = `${JSON.stringify(doc, null, 2)}\n`;
+  const parse = (name: string): unknown => {
+    const text = byBase.get(name);
+      return JSON.parse(text);
+  const manifest = parse('profile.json');
+    layers: Object.fromEntries(THEME_LAYER_KINDS.map((kind) => [kind, parse(`${kind}.json`)])),
