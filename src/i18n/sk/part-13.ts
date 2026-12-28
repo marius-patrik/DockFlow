@@ -74,6 +74,9 @@ export default {
   keyboardShortcuts: 'Klávesové skratky',
   help: {
     whatsNewOpen: 'Otvoriť',
+    filterPlaceholder: 'Filtrovať podľa slova, povrchu alebo dátumu',
+    filterEmpty: 'Nič tomuto filtru nezodpovedá. Skúste menej slov.',
+    clearFilter: 'Zrušiť filter',
     tutorialTitle: 'Tutoriály panelov',
     tutorialHint:
       'Otvorte panel, vyskúšajte každý krok priamo v ňom a odškrtnite ho. Postup sa ukladá v tomto zariadení.',
