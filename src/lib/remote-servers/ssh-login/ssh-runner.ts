@@ -1,3 +1,4 @@
+import { detectShellKind } from '../../detect-shell-kind';
 import type { SshBootstrapPlan } from './build-ssh-bootstrap-plan';
 
 /**
@@ -122,8 +123,7 @@ export function tunnelFailureResult(caught: unknown): SshRunResult {
  * package is imported lazily so web bundles never pay for it.
  */
 export async function defaultSshRunner(): Promise<SshRunner | null> {
-  const bridge = (globalThis as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__;
-  if (!bridge) return null;
+  if (detectShellKind() !== 'native') return null;
   const { invoke } = await import('@tauri-apps/api/core');
   return createTauriSshRunner((command, args) => invoke(command, args));
 }
