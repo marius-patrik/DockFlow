@@ -95,11 +95,13 @@ for (const name of [
 // the per-account state file lands outside the repo.
 const scratch = await mkdtemp(join(tmpdir(), 'dockflow-music-automation-'));
 process.chdir(scratch);
-let received: { body: string; signature: string | null; event: string | null } | null = null;
+const inbox: {
+  received: { body: string; signature: string | null; event: string | null } | null;
+} = { received: null };
 const server = Bun.serve({
   port: 0,
   async fetch(request) {
-    received = {
+    inbox.received = {
       body: await request.text(),
       signature: request.headers.get('x-dockflow-signature'),
       event: request.headers.get('x-dockflow-event'),
@@ -130,11 +132,11 @@ emitMusicAutomationEvent('smoke-user', 'track.change', {
   title: 'Co Ty Oči??',
   artist: 'Yzomandias',
 });
-for (let attempt = 0; attempt < 50 && !received; attempt++) {
+for (let attempt = 0; attempt < 50 && !inbox.received; attempt++) {
   await Bun.sleep(100);
 }
-check('webhook delivered', received !== null);
-const delivered = ((): typeof received => received)();
+check('webhook delivered', inbox.received !== null);
+const delivered = inbox.received;
 if (delivered) {
   const expected = `sha256=${createHmac('sha256', secret).update(delivered.body).digest('hex')}`;
   check('webhook signature', delivered.signature === expected);
