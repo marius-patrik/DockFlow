@@ -29,7 +29,7 @@ main stays green — that is what makes max parallel survivable.)
 | Slot allocator: slot = worktree/branch/port-block/DB-schema/scratch, atomic claim/release/gc | `scripts/agent-slot.ts` |
 | Risk tiers 0–3 deterministic classifier + gate text | `scripts/risk-tier.ts` |
 | CI failure fingerprint + classification (confidence; auto-draft ≥0.7) + test-weakening diff detector | `scripts/ci-classify.ts` |
-| Quality ratchets: `as any`/`: any`/suppressions + AGENTS.md lines only shrink | `scripts/ratchets.ts`, `ratchets-baseline.json`, in verify |
+| Quality ratchets: `as any`/`: any`/suppressions + AGENTS.md lines only shrink | `scripts/ratchets.ts`, `ratchets-baseline.yaml`, in verify |
 | Docs drift: ADR index completeness + status, broken links in loaded docs | `scripts/docs-drift.ts`, in verify (caught ADR-0030 unindexed on first run) |
 | Frozen acceptance tests, hash-pinned, spec-derived | `tests/acceptance/` + manifest, in verify |
 | Property tests, seeded RNG, no new dep | `tests/unit/property.test.ts` |

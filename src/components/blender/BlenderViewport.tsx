@@ -782,7 +782,6 @@ export function BlenderViewport(props: BlenderViewportProps) {
       syncRef.current = null;
     };
     // Mount once; document/selection flow through syncRef.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

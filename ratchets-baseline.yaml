@@ -4,7 +4,7 @@ anyGeneric: 0
 tsExpectError: 0
 tsIgnore: 0
 biomeIgnore: 86
-eslintDisable: 4
+eslintDisable: 0
 paletteColorClasses: 0
 profileIdentityBranches: 0
 maxFileLines: 1141
@@ -12,4 +12,4 @@ filesOver800Lines: 5
 filesOver1200Lines: 0
 shellHardcodedColours: 0
 shellArbitraryPx: 0
-agentsMdLines: 421
+agentsMdLines: 420
