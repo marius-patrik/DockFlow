@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import type { VectorDocument, VectorNode } from '@/lib/illustrator/model';
+import { nodeBounds, type VectorDocument, type VectorNode } from '@/lib/illustrator/model';
 import { useTRPCClient } from '@/lib/trpc';
 import { Num, panelHeading, panelSection, Sel } from './panel-controls';
 
@@ -765,11 +765,12 @@ export function ExportPanel({
             onClick={() =>
               run('Slice from selection', async () => {
                 if (!selected) return;
+                const bounds = nodeBounds(selected);
                 const result = await client.illustrator.webDepthOp.mutate({
                   op: 'slice-from-drag',
                   document: doc,
-                  from: { x: selected.x, y: selected.y },
-                  to: { x: selected.x + selected.width, y: selected.y + selected.height },
+                  from: { x: bounds.x, y: bounds.y },
+                  to: { x: bounds.x + bounds.width, y: bounds.y + bounds.height },
                 });
                 if (result.document) onDoc(result.document as VectorDocument);
                 onStatus(result.slice ? `Slice ${result.slice.name} created` : 'Slice too small');

@@ -102,7 +102,9 @@ import {
   TOOL_GROUPS,
   validateShortcutSet,
 } from '../lib/image-engine';
+import { exportExtrasSummary, searchExportExtrasCases } from '../lib/image-export-extras';
 import { searchFilters } from '../lib/image-filter-catalogue';
+import { FILTERS_CASES } from '../lib/image-filters';
 import {
   generatorSummary,
   normalizeGeneratorHook,
@@ -352,6 +354,7 @@ import {
   renderMip,
   renderTile,
 } from './image-engine';
+import { exportColourLookup, exportPaths, packageDocument } from './image-export-extras';
 import { filterCatalogueSummary, verifyFilter, verifyFilters } from './image-filter-verification';
 import {
   applyFilterToLayer,
@@ -360,6 +363,11 @@ import {
   type FilterId,
   patchLayer,
 } from './image-filters';
+import {
+  filtersPreview,
+  filtersReport,
+  verifyFilters as verifyFiltersCases,
+} from './image-filters-verify';
 import {
   EXPORT_FORMATS,
   exportDocumentFormat,
@@ -7242,4 +7250,97 @@ export const imageRouter = t.router({
         throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
       }
     }),
+  // --- Slice 38: export extras + filters verification ---
+  exportExtrasCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => ({
+      summary: exportExtrasSummary(),
+      cases: searchExportExtrasCases(input?.query ?? ''),
+    })),
+  exportColourLookup: protectedProcedure
+    .input(
+      z.object({
+        id: z.string().max(64),
+        format: z.enum(['cube', '3dl', 'look', 'icc']).optional(),
+        size: z.number().int().min(2).max(256).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const doc = await load(ctx.session.user.id, input.id);
+      try {
+        return exportColourLookup(doc, { format: input.format, size: input.size });
+      } catch (e) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
+      }
+    }),
+  packageDocument: protectedProcedure
+    .input(z.object({ id: z.string().max(64), folder: z.string().max(500).optional() }))
+    .mutation(async ({ ctx, input }) => {
+      const doc = await load(ctx.session.user.id, input.id);
+      return packageDocument(dirFor(ctx.session.user.id), doc, { folder: input.folder });
+    }),
+  exportPaths: protectedProcedure
+    .input(
+      z.object({
+        id: z.string().max(64),
+        format: z.enum(['ai', 'eps']).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const doc = await load(ctx.session.user.id, input.id);
+      try {
+        return await exportPaths(doc, { format: input.format });
+      } catch (e) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
+      }
+    }),
+  filtersCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => {
+      const q = (input?.query ?? '').trim().toLowerCase();
+      const cases = q
+        ? FILTERS_CASES.filter((c) =>
+            `${c.id} ${c.group} ${c.title} ${c.status}`.toLowerCase().includes(q),
+          )
+        : FILTERS_CASES;
+      return {
+        summary: {
+          total: FILTERS_CASES.length,
+          handled: FILTERS_CASES.filter((c) => c.status === 'handled').length,
+          partial: FILTERS_CASES.filter((c) => c.status === 'partial').length,
+        },
+        cases,
+      };
+    }),
+  filtersReport: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
+    const doc = await load(ctx.session.user.id, input.id);
+    return filtersReport(doc);
+  }),
+  filtersPreview: protectedProcedure
+    .input(
+      z.object({
+        id: z.string().max(64),
+        filter: z.enum([
+          'gaussian-blur',
+          'motion-blur',
+          'sharpen',
+          'emboss',
+          'find-edges',
+          'mosaic',
+          'add-noise',
+          'clouds',
+          'solarize',
+          'twirl',
+        ]),
+        amount: z.number().min(0).max(100),
+      }),
+    )
+    .query(async ({ ctx, input }) => {
+      const doc = await load(ctx.session.user.id, input.id);
+      return filtersPreview(doc, { filter: input.filter, amount: input.amount });
+    }),
+  filtersVerify: protectedProcedure.query(() => {
+    const result = verifyFiltersCases();
+    return { total: result.total, passed: result.passed, results: result.probes };
+  }),
 });

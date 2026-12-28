@@ -35,7 +35,7 @@ export function FiltersVerifySection({ doc }: { doc: Doc }) {
     ...trpc.image.filtersReport.queryOptions({ id: doc.id }),
     enabled: false,
   });
-  const verifyQuery = useQuery({ ...trpc.image.verifyFilters.queryOptions(), enabled: false });
+  const verifyQuery = useQuery({ ...trpc.image.filtersVerify.queryOptions(), enabled: false });
   const preview = useQuery({
     ...trpc.image.filtersPreview.queryOptions({ id: doc.id, filter: tool, amount }),
     enabled: false,
