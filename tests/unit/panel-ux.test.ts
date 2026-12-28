@@ -6,14 +6,21 @@ import { diagramSnapGuides } from '../../src/lib/panel-ux/diagram-snap-guides';
 import { filterTabsByQuery } from '../../src/lib/panel-ux/filter-tabs-by-query';
 import { formatRowCopy, ROW_COPY_FORMATS } from '../../src/lib/panel-ux/format-row-copy';
 import { formatRowsExport } from '../../src/lib/panel-ux/format-rows-export';
+import { githubCreatePrefill } from '../../src/lib/panel-ux/github-create-prefill';
 import { nextDiagramSelection } from '../../src/lib/panel-ux/next-diagram-selection';
+import { nextTriageIndex } from '../../src/lib/panel-ux/next-triage-index';
 import { parseQueryHistoryStore } from '../../src/lib/panel-ux/parse-query-history-store';
+import {
+  parseSavedThreadFilters,
+  type SavedThreadFilter,
+} from '../../src/lib/panel-ux/parse-saved-thread-filters';
 import {
   loadQueryHistoryStore,
   saveQueryHistoryStore,
 } from '../../src/lib/panel-ux/query-history-storage';
 import { recordQueryRun } from '../../src/lib/panel-ux/record-query-run';
 import { removeSavedQuery } from '../../src/lib/panel-ux/remove-saved-query';
+import { removeSavedThreadFilter } from '../../src/lib/panel-ux/remove-saved-thread-filter';
 import { rowsExportFileName } from '../../src/lib/panel-ux/rows-export-file-name';
 import { savedQueryName } from '../../src/lib/panel-ux/saved-query-name';
 import { sqlRowCountPreview } from '../../src/lib/panel-ux/sql-row-count-preview';
@@ -21,8 +28,51 @@ import { tabHoverPreview } from '../../src/lib/panel-ux/tab-hover-preview';
 import { terminalFindMatches } from '../../src/lib/panel-ux/terminal-find-matches';
 import { terminalLinkRanges } from '../../src/lib/panel-ux/terminal-link-ranges';
 import { upsertSavedQuery } from '../../src/lib/panel-ux/upsert-saved-query';
+import { upsertSavedThreadFilter } from '../../src/lib/panel-ux/upsert-saved-thread-filter';
 
 describe('panel UX helpers (§20)', () => {
+  test('triage keys move, clamp at ends, jump Home/End', () => {
+    expect(nextTriageIndex(0, 5, 'j')).toBe(1);
+    expect(nextTriageIndex(4, 5, 'ArrowDown')).toBe(4);
+    expect(nextTriageIndex(2, 5, 'k')).toBe(1);
+    expect(nextTriageIndex(0, 5, 'ArrowUp')).toBe(0);
+    expect(nextTriageIndex(3, 5, 'Home')).toBe(0);
+    expect(nextTriageIndex(1, 5, 'End')).toBe(4);
+    expect(nextTriageIndex(9, 5, 'k')).toBe(3);
+    expect(nextTriageIndex(0, 0, 'j')).toBeNull();
+    expect(nextTriageIndex(0, 5, 'x')).toBeNull();
+  });
+
+  test('create-from-context prefill references the source thread', () => {
+    const labels = {
+      followUpTitle: (title: string) => `Follow-up: ${title}`,
+      referenceBody: (reference: string, url: string) => `Follow-up to ${reference} (${url}).`,
+    };
+    expect(
+      githubCreatePrefill({
+        sourceKind: 'pull',
+        repo: 'octo/widgets',
+        number: 42,
+        title: '  Fix   crash ',
+        ...labels,
+      }),
+    ).toEqual({
+      kind: 'issue',
+      title: 'Follow-up: Fix crash',
+      body: 'Follow-up to #42 (https://github.com/octo/widgets/pull/42).\n\n',
+    });
+    const long = githubCreatePrefill({
+      sourceKind: 'issue',
+      repo: 'octo/widgets',
+      number: 7,
+      title: 'x'.repeat(300),
+      ...labels,
+    });
+    expect(long.title.length).toBe(200);
+    expect(long.title.startsWith('Follow-up: xxx')).toBe(true);
+    expect(long.body).toContain('https://github.com/octo/widgets/issues/7');
+  });
+
   test('tab hover preview carries title, path and dirty state', () => {
     expect(
       tabHoverPreview({
@@ -249,5 +299,48 @@ describe('panel UX helpers (§20)', () => {
     expect(parsed).toEqual([{ id: 1, name: 'a' }]);
     expect(rowsExportFileName('my table/x', 0, 'csv')).toBe('my-table-x-page-1.csv');
     expect(rowsExportFileName('users', 2, 'json')).toBe('users-page-3.json');
+  });
+});
+
+describe('saved thread filters (TODO row 59)', () => {
+  const entry = (name: string, kind: 'issue' | 'pull', label: string): SavedThreadFilter => ({
+    name,
+    kind,
+    value: {
+      query: '',
+      label,
+      author: '',
+      assignee: '',
+      mentioned: '',
+      milestone: '',
+      reviewer: '',
+      draft: '',
+    },
+  });
+
+  test('parse returns only the requested kind with fields intact', () => {
+    const raw = JSON.stringify([entry('Bugs', 'issue', 'bug'), entry('Mine', 'pull', 'x')]);
+    const parsed = parseSavedThreadFilters(raw, 'issue');
+    expect(parsed.map((filter) => filter.name)).toEqual(['Bugs']);
+    expect(parsed[0]?.value.label).toBe('bug');
+    expect(parseSavedThreadFilters('not json', 'issue')).toEqual([]);
+  });
+
+  test('upsert replaces same name case-insensitively, newest first', () => {
+    const next = upsertSavedThreadFilter(
+      [entry('Bugs', 'issue', 'bug'), entry('Old', 'issue', 'old')],
+      entry('bugs', 'issue', 'regression'),
+    );
+    expect(next.map((filter) => filter.name)).toEqual(['bugs', 'Old']);
+    expect(next[0]?.value.label).toBe('regression');
+  });
+
+  test('remove deletes only the named filter of that kind', () => {
+    const next = removeSavedThreadFilter(
+      [entry('Bugs', 'issue', 'bug'), entry('Bugs', 'pull', 'bug')],
+      'issue',
+      'bugs',
+    );
+    expect(next.map((filter) => filter.kind)).toEqual(['pull']);
   });
 });

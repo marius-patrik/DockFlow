@@ -20,6 +20,7 @@ import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { issueBranchName } from '@/lib/github-remote';
 import { openPanel } from '@/lib/layout';
+import { githubCreatePrefill } from '@/lib/panel-ux/github-create-prefill';
 import { useTRPC } from '@/lib/trpc';
 
 /**
@@ -39,11 +40,32 @@ export function BranchFromIssueHost({ defaultBranch }: { defaultBranch: string }
   const [sendToAgent, setSendToAgent] = useState(true);
   const [submitted, setSubmitted] = useState(false);
 
-  useContextActions(['github-issue'], (contextTarget) => {
+  useContextActions(['github-issue', 'github-pull'], (contextTarget) => {
     const repo = contextTarget.payload.repo;
     const number = Number(contextTarget.payload.number);
     if (!repo || !number) return null;
     const title = (contextTarget.payload.label ?? '').replace(/^#\d+\s*/, '');
+    const followUp = {
+      id: 'github.create-follow-up-issue',
+      label: t('repository.filterBar.createFollowUpIssue'),
+      group: 'primary' as const,
+      onSelect: () => {
+        const prefill = githubCreatePrefill({
+          sourceKind: contextTarget.type === 'github-pull' ? 'pull' : 'issue',
+          repo,
+          number,
+          title,
+          followUpTitle: (sourceTitle) =>
+            t('repository.filterBar.followUpTitle', { title: sourceTitle }),
+          referenceBody: (reference, url) =>
+            t('repository.filterBar.followUpBody', { reference, url }),
+        });
+        window.dispatchEvent(
+          new CustomEvent('dockflow:github-create', { detail: { repo, ...prefill } }),
+        );
+      },
+    };
+    if (contextTarget.type === 'github-pull') return [followUp];
     return [
       {
         id: 'github.branch-from-issue',
@@ -51,6 +73,7 @@ export function BranchFromIssueHost({ defaultBranch }: { defaultBranch: string }
         group: 'primary',
         onSelect: () => setTarget({ repo, number, title }),
       },
+      followUp,
     ];
   });
 
