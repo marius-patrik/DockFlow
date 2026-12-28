@@ -2,6 +2,10 @@
 
 import { ArrowUp } from 'lucide-react';
 import * as React from 'react';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
+import type { FormFieldError } from '@/lib/form-errors/form-error-types';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { NumberRoll } from './number-roll';
 import { TextMorph } from './text-morph';
 
@@ -165,6 +169,7 @@ export function ClarifyingQuestion({
   const [otherText, setOtherText] = React.useState('');
   const [active, setActive] = React.useState(0);
   const [highlight, setHighlight] = React.useState({ top: 0, height: 0, ready: false });
+  const [formErrors, setFormErrors] = React.useState<FormFieldError[]>([]);
 
   const surfaceRef = React.useRef<HTMLDivElement>(null);
   const rowRefs = React.useRef<(HTMLButtonElement | HTMLDivElement | null)[]>([]);
@@ -222,7 +227,7 @@ export function ClarifyingQuestion({
     setHighlight((h) =>
       h.top === top && h.height === height && h.ready ? h : { top, height, ready: h.height > 0 },
     );
-  }, [active, otherOpen, done, rows.length]);
+  }, [active, otherOpen, done, rows.length, formErrors.length]);
 
   const submit = (picks: string[], other?: string) => {
     const order = (x: string) => options.findIndex((o) => o.id === x);
@@ -248,11 +253,17 @@ export function ClarifyingQuestion({
     if (!row) return;
     setActive(i);
     if (row.id === OTHER) {
+      if (otherOpen) setFormErrors([]);
       setOtherOpen((o) => (multiple ? !o : true));
       return;
     }
-    if (multiple)
-      setPicked((p) => (p.includes(row.id) ? p.filter((x) => x !== row.id) : [...p, row.id]));
+    if (multiple) {
+      const next = picked.includes(row.id)
+        ? picked.filter((x) => x !== row.id)
+        : [...picked, row.id];
+      if (next.length) setFormErrors([]);
+      setPicked(next);
+    }
     else submit([row.id]);
   };
 
@@ -260,11 +271,49 @@ export function ClarifyingQuestion({
     chooseRef.current = choose;
   });
 
+  const count = picked.length + (otherOpen && otherText.trim() ? 1 : 0);
+
   const submitOther = () => {
     const text = otherText.trim();
-    if (!text) return;
+    if (!text) {
+      if (multiple && picked.length) {
+        setFormErrors([]);
+        submit(picked);
+        return;
+      }
+      const errors = validateRequiredText(
+        [{ fieldId: 'clarifying-other', label: 'Other answer', value: otherText }],
+        'This field is required.',
+      );
+      setFormErrors(errors);
+      focusFormField(errors[0].fieldId);
+      return;
+    }
+    setFormErrors([]);
     if (multiple) submit(picked, text);
     else submit([], text);
+  };
+
+  const continueMultiple = () => {
+    if (count > 0) {
+      setFormErrors([]);
+      submit(picked, otherOpen && otherText.trim() ? otherText.trim() : undefined);
+      return;
+    }
+    const errors = otherOpen
+      ? validateRequiredText(
+          [{ fieldId: 'clarifying-other', label: 'Other answer', value: otherText }],
+          'This field is required.',
+        )
+      : collectFormErrors([
+          {
+            fieldId: `${id}-option-0`,
+            label: 'Answer',
+            message: 'Choose an answer.',
+          },
+        ]);
+    setFormErrors(errors);
+    focusFormField(errors[0].fieldId);
   };
 
   const onListKey = (e: React.KeyboardEvent) => {
@@ -283,8 +332,6 @@ export function ClarifyingQuestion({
 
   const summary = final ? [...final.labels, final.other].filter(Boolean).join(', ') : '';
   const receipt = isSkipped && !final ? `Skipped, ${skippedText}` : summary;
-  const count = picked.length + (otherOpen && otherText.trim() ? 1 : 0);
-  const canContinue = count > 0;
 
   return (
     <div
@@ -420,48 +467,73 @@ export function ClarifyingQuestion({
                 );
 
                 if (isOther && otherOpen) {
+                  const otherError = formErrors.find(
+                    (e) => e.fieldId === 'clarifying-other',
+                  )?.message;
                   return (
-                    <div
-                      key={row.id}
-                      ref={(el) => {
-                        rowRefs.current[i] = el;
-                      }}
-                      className="relative flex min-h-11 items-center gap-3 rounded-[14px] px-2.5"
-                    >
-                      {marker}
-                      <input
-                        ref={otherRef}
-                        value={otherText}
-                        onChange={(e) => setOtherText(e.target.value)}
-                        onFocus={() => setActive(i)}
-                        onKeyDown={(e) => {
-                          if (e.nativeEvent.isComposing || e.keyCode === 229) return;
-                          if (e.key === 'Enter') {
-                            e.preventDefault();
-                            submitOther();
-                          } else if (e.key === 'Escape') {
-                            e.preventDefault();
-                            setOtherOpen(false);
-                            requestAnimationFrame(() =>
-                              (rowRefs.current[i] as HTMLElement | null)?.focus(),
-                            );
-                          }
+                    <div key={row.id}>
+                      <div
+                        ref={(el) => {
+                          rowRefs.current[i] = el;
                         }}
-                        placeholder="Type your answer"
-                        aria-label={otherLabel}
-                        className="h-8 min-w-0 flex-1 bg-transparent text-[13.5px] text-foreground outline-none placeholder:text-muted-foreground animate-[ui-fade-in_200ms_ease-out_both] motion-reduce:animate-none"
-                      />
-                      {!multiple && (
-                        <button
-                          type="button"
-                          aria-label="Send answer"
-                          disabled={!otherText.trim()}
-                          onClick={submitOther}
-                          className={`cursor-pointer disabled:cursor-default flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-[opacity,transform] active:scale-[0.94] disabled:opacity-30 ${FOCUS}`}
+                        className="relative flex min-h-11 items-center gap-3 rounded-[14px] px-2.5"
+                      >
+                        {marker}
+                        <label
+                          htmlFor="clarifying-other"
+                          className="shrink-0 text-[12px] font-medium text-foreground"
                         >
-                          <ArrowUp className="size-3.5" strokeWidth={2.4} />
-                        </button>
-                      )}
+                          Other answer
+                          <RequiredMark />
+                        </label>
+                        <input
+                          ref={otherRef}
+                          id="clarifying-other"
+                          aria-required
+                          aria-invalid={otherError ? true : undefined}
+                          aria-describedby={otherError ? 'clarifying-other-error' : undefined}
+                          value={otherText}
+                          onChange={(e) => {
+                            setOtherText(e.target.value);
+                            if (e.target.value.trim()) setFormErrors([]);
+                          }}
+                          onFocus={() => setActive(i)}
+                          onKeyDown={(e) => {
+                            if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              submitOther();
+                            } else if (e.key === 'Escape') {
+                              e.preventDefault();
+                              setFormErrors([]);
+                              setOtherOpen(false);
+                              requestAnimationFrame(() =>
+                                (rowRefs.current[i] as HTMLElement | null)?.focus(),
+                              );
+                            }
+                          }}
+                          placeholder="Type your answer"
+                          className="h-8 min-w-0 flex-1 bg-transparent text-[13.5px] text-foreground outline-none placeholder:text-muted-foreground animate-[ui-fade-in_200ms_ease-out_both] motion-reduce:animate-none"
+                        />
+                        {!multiple && (
+                          <button
+                            type="button"
+                            aria-label="Send answer"
+                            onClick={submitOther}
+                            className={`cursor-pointer disabled:cursor-default flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-[opacity,transform] active:scale-[0.94] disabled:opacity-30 ${FOCUS}`}
+                          >
+                            <ArrowUp className="size-3.5" strokeWidth={2.4} />
+                          </button>
+                        )}
+                      </div>
+                      {otherError ? (
+                        <p
+                          id="clarifying-other-error"
+                          className="pb-1.5 pl-10 text-[12px] text-red-600 dark:text-red-400"
+                        >
+                          {otherError}
+                        </p>
+                      ) : null}
                     </div>
                   );
                 }
@@ -469,6 +541,7 @@ export function ClarifyingQuestion({
                 return (
                   <button
                     key={row.id}
+                    id={`${id}-option-${i}`}
                     ref={(el) => {
                       rowRefs.current[i] = el;
                     }}
@@ -499,6 +572,12 @@ export function ClarifyingQuestion({
               })}
             </div>
 
+            {formErrors.length ? (
+              <div className="px-1 pt-2">
+                <FormErrorSummary errors={formErrors} />
+              </div>
+            ) : null}
+
             {(onSkip || multiple) && (
               <div className="flex items-center justify-between gap-2 px-1 pb-0.5 pt-1.5">
                 {onSkip ? (
@@ -515,10 +594,7 @@ export function ClarifyingQuestion({
                 {multiple && (
                   <button
                     type="button"
-                    disabled={!canContinue}
-                    onClick={() =>
-                      submit(picked, otherOpen && otherText.trim() ? otherText.trim() : undefined)
-                    }
+                    onClick={continueMultiple}
                     className={`cursor-pointer disabled:cursor-default inline-flex h-8 items-center rounded-full bg-primary px-3.5 text-[12.5px] font-medium text-primary-foreground transition-[opacity,transform] duration-300 active:scale-[0.96] disabled:opacity-35 ${FOCUS}`}
                   >
                     Continue

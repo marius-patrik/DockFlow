@@ -2,6 +2,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { AudioLines, Volume2 } from 'lucide-react';
 import { type RefObject, useCallback, useEffect, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { useTRPC } from '@/lib/trpc';
@@ -530,18 +531,17 @@ export function VideoAudioSection({
                   {row === 0 ? 'L' : 'R'}
                 </span>
                 {['L', 'R', 'C', 'LFE', 'Ls', 'Rs', 'Lb', 'Rb'].map((channel, col) => (
-                  <input
+                  <NumericInput
                     key={channel}
-                    type="number"
-                    className="h-7 min-w-0 flex-1 rounded-md border border-input bg-background px-1 text-xs"
+                    className="h-7 min-w-0 flex-1 px-1 text-xs"
                     min={-2}
                     max={2}
                     step={0.1}
                     value={state.channelMatrix[row * 8 + col] ?? 0}
                     aria-label={`Matrix ${row === 0 ? 'L' : 'R'} from input ${col + 1}`}
-                    onChange={(event) => {
+                    onChange={(gain) => {
                       const channelMatrix = [...state.channelMatrix];
-                      channelMatrix[row * 8 + col] = Number(event.target.value);
+                      channelMatrix[row * 8 + col] = gain;
                       set({ channelMatrix });
                     }}
                   />

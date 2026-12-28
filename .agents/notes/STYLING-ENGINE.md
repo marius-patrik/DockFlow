@@ -250,11 +250,19 @@ parameter values. Every row must be a Dockflow parameter:
   expressions (number+unit / var reference / calc multiplier /
   keyword); Raw toggle keeps every CSS value expressible)
 - [x] Registry/CSS drift gate in verify (`scripts/theme-drift.ts`):
-  registered defaults checked against `index.css` :root/.dark/.light,
-  profile-layer vars must be registered; pre-existing drift pinned in
-  `theme-drift-baseline.yaml`, may only shrink
-- [ ] CSS defaults generated from the registry (gate above is the
-  check; generation removes the duplicate), no unregistered `--*`
+  generated defaults checked against the registry, hand-written
+  registered defaults in unconditional `index.css` blocks fail,
+  Tailwind `@theme` namespace values must mirror registry defaults,
+  profile-layer vars must be registered; baseline
+  `theme-drift-baseline.yaml` is empty and may only shrink
+- [x] CSS defaults generated from the registry
+  (`scripts/generate-theme-css.ts`, `bun run theme:css` →
+  `src/theme-defaults.generated.css`: `:root` = every dark default,
+  `.light` = light diffs; imported by `index.css`, which keeps only
+  derived/unregistered vars and conditional mode bundles — density,
+  material, tab style, colour vision — on top; freshness +
+  no-hand-duplicate gated by `theme-drift.ts`, mechanism pinned by
+  `tests/unit/theme-css-generation.test.ts`), no unregistered `--*`
   consumed in shell CSS, no registered var unconsumed — both halves
   gated 2026-12-28 (`theme-drift.ts`: consumed-but-unregistered-and-
   undefined vars fail, runtime/vendor `--available-*`/`--toast-*` exempt,
@@ -263,8 +271,7 @@ parameter values. Every row must be a Dockflow parameter:
   no `var()`/Tailwind/quoted consumption in src/ fails, reasoned allowlist
   for density-tab/material-noise/diff-import/titlebar+statusbar-height/
   density-pad; dead account-menu-width, setup-checklist-gap,
-  window-control cluster padding and diff gutter vars wired);
-  generation remains
+  window-control cluster padding and diff gutter vars wired)
 - [x] Token aliases/deprecation path for renamed vars in saved
   profiles: `THEME_VAR_ALIASES` (`src/lib/theme-var-aliases.ts`) +
   `migrateThemeVars` on read (saved overrides in
@@ -918,13 +925,15 @@ parameter values. Every row must be a Dockflow parameter:
   profile seeded via profileState, reviewed baselines in
   `tests/visual/shell-<profile>.png`, `--surface` filter; profile ids
   pinned to resourcepack manifests by unit test)
-- [ ] Geometry assertions: junction spacing equal, dock offset =
+- [x] Geometry assertions: junction spacing equal, dock offset =
   setting, rail pitch = button + spacing, all profiles (assertions
   in the §X probe engine + unit tests; headless probe wired into
   verify headless section 2026-12-28 after fixing region-inset
   false-fails — probe measured the inner region container, padding
-  lives on the chrome wrapper `data-shell-region-chrome`; per-profile
-  iteration remains)
+  lives on the chrome wrapper `data-shell-region-chrome`; probe
+  iterates every built-in profile seeded via the anonymous settings
+  mirror like visual-regression, `--profile <id>` narrows to one,
+  any profile failing or measuring nothing fails the run)
 - [x] Grep gate: no hardcoded colour/size literals in shell
   components outside var defaults (ratchets `shellHardcodedColours`
   baseline 1 — the colour-input hex fallback — and

@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import {
   COMPOSITOR_CATALOGUE,
@@ -33,6 +34,10 @@ export function RenderProperties({ document, onOperator }: Props) {
     return summary;
   }, [document]);
   const [nodeType, setNodeType] = useState('invert');
+  const widthId = useId();
+  const heightId = useId();
+  const percentageId = useId();
+  const samplesId = useId();
   const layer =
     settings.viewLayers.find((candidate) => candidate.id === settings.activeViewLayerId) ??
     settings.viewLayers[0];
@@ -71,34 +76,43 @@ export function RenderProperties({ document, onOperator }: Props) {
             ))}
           </select>
         </label>
-        <label className="text-xs text-muted-foreground">
+        <label htmlFor={widthId} className="text-xs text-muted-foreground">
           Width
-          <input
+          <NumericInput
+            id={widthId}
             className={inputClass}
-            type="number"
-            defaultValue={settings.output.width}
-            key={`w-${settings.output.width}`}
-            onBlur={(event) => patch({ output: { width: Number(event.target.value) } })}
+            min={4}
+            max={65536}
+            step={1}
+            unit="px"
+            value={settings.output.width}
+            onChange={(width) => patch({ output: { width } })}
           />
         </label>
-        <label className="text-xs text-muted-foreground">
+        <label htmlFor={heightId} className="text-xs text-muted-foreground">
           Height
-          <input
+          <NumericInput
+            id={heightId}
             className={inputClass}
-            type="number"
-            defaultValue={settings.output.height}
-            key={`h-${settings.output.height}`}
-            onBlur={(event) => patch({ output: { height: Number(event.target.value) } })}
+            min={4}
+            max={65536}
+            step={1}
+            unit="px"
+            value={settings.output.height}
+            onChange={(height) => patch({ output: { height } })}
           />
         </label>
-        <label className="text-xs text-muted-foreground">
+        <label htmlFor={percentageId} className="text-xs text-muted-foreground">
           Resolution %
-          <input
+          <NumericInput
+            id={percentageId}
             className={inputClass}
-            type="number"
-            defaultValue={settings.output.percentage}
-            key={`p-${settings.output.percentage}`}
-            onBlur={(event) => patch({ output: { percentage: Number(event.target.value) } })}
+            min={1}
+            max={1000}
+            step={1}
+            unit="%"
+            value={settings.output.percentage}
+            onChange={(percentage) => patch({ output: { percentage } })}
           />
         </label>
         <label className="text-xs text-muted-foreground">
@@ -116,14 +130,16 @@ export function RenderProperties({ document, onOperator }: Props) {
           </select>
         </label>
         {settings.engine === 'cycles' && (
-          <label className="text-xs text-muted-foreground">
+          <label htmlFor={samplesId} className="text-xs text-muted-foreground">
             Samples
-            <input
+            <NumericInput
+              id={samplesId}
               className={inputClass}
-              type="number"
-              defaultValue={settings.cycles.samples}
-              key={`s-${settings.cycles.samples}`}
-              onBlur={(event) => patch({ cycles: { samples: Number(event.target.value) } })}
+              min={1}
+              max={1048576}
+              step={1}
+              value={settings.cycles.samples}
+              onChange={(samples) => patch({ cycles: { samples } })}
             />
           </label>
         )}

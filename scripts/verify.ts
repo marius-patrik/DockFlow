@@ -369,6 +369,16 @@ if (inSection('headless') && noHeadless) {
     await run('headless flow tests (e2e)', ['bun', 'run', 'scripts/e2e-flow.ts'], {
       timeoutMs: 600_000,
     });
+    // Automated client smoke: every menu, every panel, safe-click
+    // every labelled button; console/network blockers fail. Patrik
+    // hand-tests only what needs his judgement.
+    await run(
+      'headless client smoke (menus/panels/buttons)',
+      ['bun', 'run', 'scripts/client-smoke.ts'],
+      {
+        timeoutMs: 900_000,
+      },
+    );
     // Interaction latency medians vs PERF_BUDGET.latencyMs (reports
     // every run; fails only past the 4x regression gate).
     await run('headless latency check', ['bun', 'run', 'scripts/latency-check.ts'], {

@@ -15,8 +15,8 @@ every commit pushed straight to GitHub, local branches always match remote — e
 
 ## Stack
 
-Bun, React 19, TypeScript, Rsbuild, Tauri (scaffold; builds on Mac, no Rust on
-VM), Dockview, i18next (EN/CS/SK), Zustand, PostgreSQL (plain, never Supabase;
+Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM;
+signed auto-update via tauri-plugin-updater, TODO 111), Dockview, i18next (EN/CS/SK), Zustand, PostgreSQL (plain, never Supabase;
 embedded cluster, data `.postgres-data/`) + Drizzle, tRPC + TanStack Query,
 Better Auth, Tailwind 4 + shadcn Base UI Nova (33 ui primitives in use; toast/field are the Base UI forms),
 Biome, Monaco, xterm.js (Bun PTY), Motion, Lucide Animated (UI icons),
@@ -359,7 +359,7 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   `src/lib/icon-pack/` native + VS Code themes); dock/rail previews in Settings.
   Theme editor: structured control per var shape (shadow/font/enum/easing/
   filter/features/length-expression, raw escape) + where-used index
-  (`scripts/theme-var-usage.ts`).
+  (`scripts/theme-var-usage.ts`). Registered-var CSS defaults are generated from the registry (`bun run theme:css` → `src/theme-defaults.generated.css`, imported by `index.css`); never hand-write one in `index.css` — conditional mode bundles layer on top, `scripts/theme-drift.ts` gates freshness/hand-duplicates/`@theme` mirror.
 - A profile painting a light palette in both modes must pin the
   foreground vars too (`--card-foreground`, `--dock-foreground`, …),
   or dark-mode defaults render near-white on beige (windows-xp, fixed

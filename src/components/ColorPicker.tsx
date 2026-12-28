@@ -6,10 +6,6 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { cssColorToHex } from '@/lib/color/css-color-to-hex';
 import { themeColorHex } from '@/lib/theme';
 
-export { cssColorToHex } from '@/lib/color/css-color-to-hex';
-export { parseCssColor } from '@/lib/color/parse-css-color';
-export { rgbaToHex } from '@/lib/color/rgba-to-hex';
-
 /**
  * Proper colour picker (react-colorful) used everywhere colours are edited:
  * theme variables, accent colour, omnibar backdrop, settings colour fields.

@@ -2,6 +2,7 @@ import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -191,14 +192,14 @@ export function DocumentPrintBar({
         </span>
         <span className="flex items-center gap-1 text-xs">
           {t('document.printCopies', 'Copies')}
-          <Input
+          <NumericInput
             aria-label={t('document.printCopies', 'Copies')}
-            type="number"
             min={1}
             max={printer.maxCopies}
+            step={1}
             className="h-6 w-16 px-1 text-xs"
             value={settings.copies}
-            onChange={(event) => update({ copies: Number(event.target.value) })}
+            onChange={(copies) => update({ copies })}
           />
         </span>
         <PrintToggle
@@ -379,13 +380,13 @@ export function DocumentPrintBar({
         {settings.booklet ? (
           <span className="flex items-center gap-1 text-xs">
             {t('document.printSheetsPerBooklet', 'Sheets per booklet (0 = all)')}
-            <Input
+            <NumericInput
               aria-label={t('document.printSheetsPerBooklet', 'Sheets per booklet (0 = all)')}
-              type="number"
               min={0}
+              step={1}
               className="h-6 w-16 px-1 text-xs"
               value={settings.sheetsPerBooklet}
-              onChange={(event) => update({ sheetsPerBooklet: Number(event.target.value) })}
+              onChange={(sheetsPerBooklet) => update({ sheetsPerBooklet })}
             />
           </span>
         ) : null}

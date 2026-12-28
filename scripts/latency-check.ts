@@ -8,6 +8,8 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { evaluateLatencyBudget } from '../src/lib/perf-budget/evaluate-latency-budget';
+import { sumLayoutShift } from '../src/lib/perf-budget/sum-layout-shift';
 import { pwtestDir, resolveChromeBin } from './chrome-bin';
 import { PERF_BUDGET } from './perf-budget';
 
@@ -33,11 +35,10 @@ function report(name: string, samples: number[], budgetMs: number) {
     return;
   }
   const med = median(samples);
-  const over = med > budgetMs;
-  const egregious = med > budgetMs * 4;
-  if (egregious) failures++;
+  const verdict = evaluateLatencyBudget(med, budgetMs);
+  if (verdict === 'fail') failures++;
   console.log(
-    `${egregious ? 'FAIL' : over ? 'warn' : 'ok  '} latency ${name} — median ${med.toFixed(1)}ms ` +
+    `${verdict === 'fail' ? 'FAIL' : verdict === 'warn' ? 'warn' : 'ok  '} latency ${name} — median ${med.toFixed(1)}ms ` +
       `(budget ${budgetMs}ms, samples ${samples.map((s) => s.toFixed(0)).join('/')})`,
   );
 }
@@ -49,7 +50,22 @@ const browser = await chromium.launch({
 try {
   const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
   page.setDefaultTimeout(60_000);
+  const navStart = Date.now();
   await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 180_000 });
+  // Shell interactive (UX §10): first shell region painted and
+  // answering input — proxied by the statusbar/titlebar mounting.
+  await page.waitForSelector('[data-shell-region]', { timeout: 60_000 }).catch(() => undefined);
+  report('shell interactive', [Date.now() - navStart], PERF_BUDGET.latencyMs.shellInteractive);
+  await page.evaluate(() => {
+    const w = window as unknown as { __dockflowCls: { value: number; hadRecentInput: boolean }[] };
+    w.__dockflowCls = [];
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        const shift = entry as PerformanceEntry & { value: number; hadRecentInput: boolean };
+        w.__dockflowCls.push({ value: shift.value, hadRecentInput: shift.hadRecentInput });
+      }
+    }).observe({ type: 'layout-shift', buffered: true });
+  });
   await page.waitForTimeout(3000);
 
   // Measure click/keydown → second animation frame (paint) in-page.
@@ -122,6 +138,20 @@ try {
     'palette keystroke',
     keySamples.filter(Number.isFinite),
     PERF_BUDGET.latencyMs.paletteKeystroke,
+  );
+  // CLS on panel opens (UX §10): user-input shifts excluded by spec.
+  const clsEntries = await page
+    .evaluate(
+      () =>
+        (window as unknown as { __dockflowCls?: { value: number; hadRecentInput: boolean }[] })
+          .__dockflowCls ?? [],
+    )
+    .catch(() => []);
+  const cls = sumLayoutShift(clsEntries);
+  const clsVerdict = evaluateLatencyBudget(cls, PERF_BUDGET.cls);
+  if (clsVerdict === 'fail') failures++;
+  console.log(
+    `${clsVerdict === 'fail' ? 'FAIL' : clsVerdict === 'warn' ? 'warn' : 'ok  '} cls panel opens — ${cls.toFixed(3)} (budget ${PERF_BUDGET.cls})`,
   );
 } finally {
   await browser.close();
