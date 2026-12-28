@@ -87,12 +87,6 @@ async function run(
   }
 }
 
-async function git(args: string[]): Promise<string> {
-  const proc = Bun.spawn(['git', ...args], { cwd: root, stdout: 'pipe', stderr: 'pipe' });
-  const [out] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
-  return out.trim();
-}
-
 // --- Docs presence (no freshness gate: arbitrary commit count, Patrik 2026-12-29) -------------------------------------------
 // Notes live in .agents/notes/ (root symlinks removed 2026-12-28).
 const docFiles = [
