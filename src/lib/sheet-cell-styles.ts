@@ -886,3 +886,229 @@ function applyAlignmentPatch(style: Record<string, unknown>, patch: SheetFormatP
         copy.format ??= structuredClone(copy.patch ?? {});
         copy.patch ??= structuredClone(copy.format);
         next.cellStyles.push(copy);
+  applyCellFormatToCells,
+ * Pure over SheetWorkbook; procedures run it server-side. One engine
+ * serves both call shapes that grew up around it: the named-style
+ * catalogue with assignment counts (`cellStyleCatalogue`, merge
+ * `{ source }` -> `outcomes`) and the gallery list (`builtinCellStyles`
+ * / `listCellStyles`, merge `{ sourceWorkbook }` ->
+ * added/skipped/overwritten/renamed). Definitions materialise into
+ * `workbook.cellStyles` on first use, assignments are workbook-level
+ * "row,col" -> style name maps, applying materialises direct
+ * formatting via the slice-11 engine, modifying re-materialises onto
+ * assigned cells, and deleting keeps direct formatting (Excel
+ * semantics). Writers mirror `format` and `patch`; readers take a
+ * non-empty `format` and fall back to `patch`, so styles written by
+ * the slice-12 engine (sheet-styles) read correctly here.
+  if (!isValidCellStyleName(trimmed)) {
+const ACCENT_COLORS = ['#4472c4', '#ed7d31', '#a5a5a5', '#ffc000', '#5b9bd5', '#70ad47'];
+ * The one built-in catalogue: the Excel gallery data in
+ * sheet-cell-style-catalogue ('20% - Accent1', Hyperlink, Comma [0],
+ * category keys the gallery translates) plus the names only the
+ * slice-15 gallery carried ('Accent1 20%' variants, Output), so a
+ * style from either surface resolves, previews and applies.
+  const styles = structuredClone(SHEET_BUILT_IN_CELL_STYLES);
+  styles.push({
+    name: 'Output',
+    builtIn: true,
+    category: 'dataModel',
+    format: {
+    },
+  ACCENT_COLORS.forEach((accent, index) => {
+      styles.push({
+        name: `Accent${index + 1} ${percent}%`,
+        builtIn: true,
+        category: 'themed',
+        format: { fontColor: '#262626', fillColor: tint(accent, 1 - percent / 100) },
+  return builtinCellStyles().find((style) => sameName(style.name, name));
+/** Catalogue with per-style assignment counts (named-style procedures). */
+  for (const builtIn of builtinCellStyles()) {
+      assigned: workbook ? assignedCount(workbook, defined.name) : 0,
+/** Effective format: a non-empty `format` wins, else the slice-12 `patch`. */
+function styleFormat(style: SheetCellStyle): SheetFormatPatch {
+  if (style.format && Object.keys(style.format).length) {
+    return structuredClone(style.format) as SheetFormatPatch;
+  return structuredClone(style.patch ?? style.format ?? {}) as SheetFormatPatch;
+/** Store a definition with `format`/`patch` mirrored; clears any tombstone. */
+function storeStyle(workbook: SheetWorkbook, style: SheetCellStyle): SheetCellStyle {
+  const format = styleFormat(style);
+  style.format = format;
+  style.patch = structuredClone(format) as Record<string, unknown>;
+    (deleted) => !sameName(deleted, style.name),
+  return style;
+  const copy = storeStyle(workbook, structuredClone(style));
+  const format = styleFormat(style);
+      const next = patchCellStyleObject(base, format, row, column);
+  const visible = findCellStyle(next, styleName);
+  if (!visible) throw new Error(`Cell style not found: ${options.styleName}`);
+  const style = materialise(next, visible);
+  const isNormal = sameName(style.name, 'Normal');
+  if (isNormal) {
+    // Normal resets the cell first, then its own format applies.
+    next = applyCellFormatToCells(next, {
+      cells,
+    format: styleFormat(style),
+  // Normal clears the assignment: no assignment is Normal.
+    if (isNormal) delete assignments[key];
+    format?: SheetFormatPatch;
+): { workbook: SheetWorkbook; style: SheetCellStyle; created: boolean; reapplied: number } {
+      category: options.category ?? 'custom',
+      format: structuredClone(options.format ?? styleFormat(source)),
+      ...(protection ? { protection: structuredClone(protection) } : {}),
+    const stored = materialise(next, copy);
+    return { workbook: next, style: structuredClone(stored), created: true, reapplied: 0 };
+  const existing = findCellStyle(next, name);
+  const protection = options.protection ?? existing?.protection;
+    ...(existing?.builtIn ? { builtIn: true } : {}),
+    category: options.category ?? existing?.category ?? 'custom',
+    format: structuredClone(options.format ?? (existing ? styleFormat(existing) : {})),
+    ...(protection ? { protection: structuredClone(protection) } : {}),
+  stored.name = definition.name;
+  if (definition.builtIn) stored.builtIn = true;
+  else delete stored.builtIn;
+  if (definition.protection) stored.protection = definition.protection;
+  else delete stored.protection;
+  storeStyle(next, stored);
+  return {
+    workbook: next,
+    style: structuredClone(stored),
+    created: !existing,
+    reapplied,
+  const source = findCellStyle(workbook, normalizeCellStyleName(options.sourceName));
+  const base = options.name ? normalizeCellStyleName(options.name) : `${source.name} Copy`;
+    category: source.category ?? 'custom',
+    format: styleFormat(source),
+    ...(source.protection ? { protection: structuredClone(source.protection) } : {}),
+  const style = findCellStyle(workbook, name);
+  if (!style) throw new Error(`Cell style not found: ${name}`);
+  const builtIn = builtInStyle(style.name);
+  if (builtIn && !isDeletedBuiltIn(next, builtIn.name)) {
+    next.deletedBuiltInCellStyles.push(builtIn.name);
+      if (sameName(assigned, style.name)) {
+const HORIZONTAL_VALUES = [
+  'left',
+  'center',
+  'right',
+  'justify',
+  'distributed',
+  'fill',
+  'centerContinuous',
+] as const;
+const VERTICAL_VALUES = ['top', 'middle', 'bottom', 'justify', 'distributed'] as const;
+function borderFormatFromStyleObject(
+): SheetCellStyleFormat['border'] | undefined {
+  for (const [key, edgeName] of BORDER_EDGE_KEYS) {
+    edges[edgeName] = true;
+  if (!Object.keys(edges).length) return undefined;
+  return {
+    edges,
+    ...(borderStyle ? { style: borderStyle } : {}),
+    ...(borderColor ? { color: borderColor } : {}),
+function applyAlignmentToFormat(
+  format: SheetCellStyleFormat,
+): void {
+  if (
+    typeof style.dockflowHorizontal === 'string' &&
+    (HORIZONTAL_VALUES as readonly string[]).includes(style.dockflowHorizontal)
+  ) {
+  if (
+    typeof style.dockflowVertical === 'string' &&
+    (VERTICAL_VALUES as readonly string[]).includes(style.dockflowVertical)
+  ) {
+  if (style.bl !== undefined) format.bold = Boolean(style.bl);
+  if (style.it !== undefined) format.italic = Boolean(style.it);
+  const border = borderFormatFromStyleObject(style);
+  if (border) format.border = border;
+  applyAlignmentToFormat(style, format);
+    format: cellStyleFormatFromCellStyle(resolveCellStyle(next, anchor)),
+  const stored = materialise(next, style);
+  return { workbook: next, style: structuredClone(stored) };
+export interface MergeCellStylesOutcome {
+  name: string;
+  action: 'added' | 'skipped' | 'overwritten' | 'renamed';
+  finalName?: string;
+interface MergeReport {
+  outcomes: MergeCellStylesOutcome[];
+/** Source definitions plus built-ins its assignments reference. */
+function incomingStyles(source: SheetWorkbook): SheetCellStyle[] {
+  const incoming: SheetCellStyle[] = structuredClone(source.cellStyles);
+  for (const cells of Object.values(source.cellStyleAssignments)) {
+        incoming.push(builtIn);
+  return incoming;
+function recordSkip(report: MergeReport, name: string): void {
+  report.outcomes.push({ name, action: 'skipped' });
+  report.skipped.push(name);
+function mergeOneStyle(
+  next: SheetWorkbook,
+  style: SheetCellStyle,
+  onConflict: MergeCellStylesConflict,
+  report: MergeReport,
+): void {
+  if (!isValidCellStyleName(style.name)) {
+    recordSkip(report, style.name);
+    return;
+  const conflict = findCellStyle(next, style.name);
+  if (conflict && onConflict === 'skip') {
+    recordSkip(report, style.name);
+    return;
+  if (conflict && onConflict === 'overwrite') {
+    let stored = next.cellStyles.find((s) => sameName(s.name, style.name));
+    if (!stored) {
+        recordSkip(report, style.name);
+        return;
+      stored = {
+        name: conflict.name,
+        ...(conflict.builtIn ? { builtIn: true } : {}),
+        format: {},
+      next.cellStyles.push(stored);
+    stored.category = style.category ?? conflict.category;
+    stored.format = styleFormat(style);
+    if (style.protection) stored.protection = structuredClone(style.protection);
+    else delete stored.protection;
+    storeStyle(next, stored);
+    reapplyToAssigned(next, stored);
+    report.outcomes.push({ name: style.name, action: 'overwritten' });
+    report.overwritten.push(conflict.name);
+    return;
+  if (next.cellStyles.length >= MAX_CELL_STYLES) {
+    recordSkip(report, style.name);
+    return;
+  const finalName = conflict ? uniquifiedName(next, style.name) : style.name;
+  const copy = storeStyle(next, {
+    ...structuredClone(style),
+    name: finalName,
+    ...(conflict ? { builtIn: undefined } : {}),
+    category: style.category ?? 'custom',
+    format: styleFormat(style),
+  next.cellStyles.push(copy);
+  if (conflict) {
+    report.outcomes.push({ name: style.name, action: 'renamed', finalName });
+    report.renamed.push({ from: style.name, to: finalName });
+  } else {
+    report.outcomes.push({ name: style.name, action: 'added' });
+    report.added.push(style.name);
+ * Merge another workbook's cell styles into this one. Both option
+ * shapes work (`{ source }`, `{ sourceWorkbook }`, plus the slice-12
+ * `overwrite` flag as an alias for `onConflict: 'overwrite'`; when
+ * both sources are passed `source` wins) and the result carries both
+ * reports (`outcomes` and added/skipped/overwritten/renamed), so
+ * either caller reads the shape it expects. Incoming styles are the
+ * source definitions plus built-ins its assignments reference;
+ * invalid names and styles beyond the workbook cap are skipped.
+    source?: SheetWorkbook;
+    sourceWorkbook?: SheetWorkbook;
+    onConflict?: MergeCellStylesConflict;
+    overwrite?: boolean;
+  outcomes: MergeCellStylesOutcome[];
+  const source = options.source ?? options.sourceWorkbook;
+  if (!source) throw new Error('mergeCellStyles needs a source workbook');
+  const onConflict = options.onConflict ?? (options.overwrite ? 'overwrite' : 'skip');
+  const report: MergeReport = {
+    outcomes: [],
+    added: [],
+    skipped: [],
+    overwritten: [],
+    renamed: [],
+  for (const style of incomingStyles(source)) {
+    mergeOneStyle(next, style, onConflict, report);
+  return { workbook: next, ...report };

@@ -251,3 +251,9 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
     </div>
   );
 }
+  const legacyWalkthroughsOpenOnInstall =
+    useSetting('workbench.walkthroughsOpenOnInstall') !== false;
+  const welcomeWalkthroughsOpenOnInstall =
+    useSetting('workbench.welcomePage.walkthroughs.openOnInstall') !== false;
+  const walkthroughsOpenOnInstall =
+    legacyWalkthroughsOpenOnInstall && welcomeWalkthroughsOpenOnInstall;

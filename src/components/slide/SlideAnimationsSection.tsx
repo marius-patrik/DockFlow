@@ -61,6 +61,7 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
     });
 
   // Animation Painter: next different selection receives the copy.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: painter fires only on selection change; slide/replaceSlide are read at that moment, adding them would re-apply on every deck edit
   useEffect(() => {
     const painter = painterRef.current;
     if (!painter || !selected || selected.id === painter.fromId) return;
@@ -71,7 +72,6 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
     } else {
       painterRef.current = { fromId: painter.fromId, locked: true };
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected?.id]);
 
   const pane = animationPane(slide);
@@ -619,6 +619,7 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
                 </button>
               </div>
               {entry.pathPoints.map((point, i) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: path points are edited by position, coordinates may repeat
                 <div key={i} className="flex items-center gap-1 text-xs">
                   <span className="w-6">{i + 1}</span>
                   <NumericInput

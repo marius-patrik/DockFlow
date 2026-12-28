@@ -609,6 +609,11 @@ export const sheetRouter = t.router({
   ...sheetStructureProcedures,
   ...sheetFormatProcedures,
   ...sheetStylesProcedures,
+  // Slice-15 named-style catalogue + from-selection (unique to the
+  // cell-style procedure group; the shared apply/upsert/duplicate/
+  // delete/merge names keep the slice-12 inputs the panel calls).
+  cellStyleCatalogue: sheetCellStyleProcedures.cellStyleCatalogue,
+  cellStyleFromSelection: sheetCellStyleProcedures.cellStyleFromSelection,
   ...sheetTablesProcedures,
   ...sheetOutlineProcedures,
   ...sheetLinksProcedures,
@@ -708,3 +713,12 @@ export const sheetRouter = t.router({
       return { path: rel, bytes: bytes.length };
     }),
 });
+import { sheetChartsProcedures } from './sheet-charts-procedures';
+  ...sheetChartsProcedures,
+ *
+ * Migration barrel: the implementation lives one function per file in
+ * ./sheet/ (inputs, workbook serialiser/ownership/resolution renamed
+ * descriptively, workbook/conversion/template/file procedure groups in
+ * original order composed by sheet-router.ts).
+export { sheetRouter } from './sheet/sheet-router';
+import { sheetCellStyleProcedures } from './sheet-cell-style-procedures';

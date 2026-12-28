@@ -95,6 +95,7 @@ export function LayersSection({ doc }: { doc: Doc }) {
         {report.data && (
           <ul className="text-xs opacity-80">
             {report.data.stack.map((layer, index) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: layer stack is positional, names may repeat
               <li key={`${layer.name}-${index}`}>
                 {layer.name} — {layer.kind}, {layer.blendMode}, opacity {layer.opacity}, fill{' '}
                 {layer.fillOpacity}

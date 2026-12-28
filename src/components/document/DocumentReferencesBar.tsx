@@ -115,9 +115,10 @@ export function DocumentReferencesBar({
               ))}
             </select>
           </label>
-          <label className={LABEL_CLASS}>
+          <label htmlFor="document-ref-levels" className={LABEL_CLASS}>
             {t('document.refLevels', 'Levels')}
             <Input
+              id="document-ref-levels"
               type="number"
               min={1}
               max={9}
@@ -192,9 +193,14 @@ export function DocumentReferencesBar({
               <option value="endnote">{t('document.refEndnote', 'Endnote')}</option>
             </select>
           </label>
-          <label className={`${LABEL_CLASS} flex-1`}>
+          <label htmlFor="document-ref-note-text" className={`${LABEL_CLASS} flex-1`}>
             {t('document.refNoteText', 'Note text')}
-            <Input className="h-7" value={noteText} onChange={(e) => setNoteText(e.target.value)} />
+            <Input
+              id="document-ref-note-text"
+              className="h-7"
+              value={noteText}
+              onChange={(e) => setNoteText(e.target.value)}
+            />
           </label>
           <Button
             size="sm"
@@ -247,17 +253,32 @@ export function DocumentReferencesBar({
               ))}
             </select>
           </label>
-          <label className={LABEL_CLASS}>
+          <label htmlFor="document-ref-author" className={LABEL_CLASS}>
             {t('document.refAuthor', 'Author')}
-            <Input className="h-7" value={author} onChange={(e) => setAuthor(e.target.value)} />
+            <Input
+              id="document-ref-author"
+              className="h-7"
+              value={author}
+              onChange={(e) => setAuthor(e.target.value)}
+            />
           </label>
-          <label className={`${LABEL_CLASS} flex-1`}>
+          <label htmlFor="document-ref-title" className={`${LABEL_CLASS} flex-1`}>
             {t('document.refTitle', 'Title')}
-            <Input className="h-7" value={title} onChange={(e) => setTitle(e.target.value)} />
+            <Input
+              id="document-ref-title"
+              className="h-7"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+            />
           </label>
-          <label className={LABEL_CLASS}>
+          <label htmlFor="document-ref-year" className={LABEL_CLASS}>
             {t('document.refYear', 'Year')}
-            <Input className="h-7 w-20" value={year} onChange={(e) => setYear(e.target.value)} />
+            <Input
+              id="document-ref-year"
+              className="h-7 w-20"
+              value={year}
+              onChange={(e) => setYear(e.target.value)}
+            />
           </label>
           <Button
             size="sm"
@@ -297,17 +318,19 @@ export function DocumentReferencesBar({
 
       {tab === 'captions' && (
         <div className="flex flex-wrap items-end gap-2">
-          <label className={LABEL_CLASS}>
+          <label htmlFor="document-ref-caption-label" className={LABEL_CLASS}>
             {t('document.refCaptionLabel', 'Label')}
             <Input
+              id="document-ref-caption-label"
               className="h-7 w-28"
               value={captionLabel}
               onChange={(e) => setCaptionLabel(e.target.value)}
             />
           </label>
-          <label className={`${LABEL_CLASS} flex-1`}>
+          <label htmlFor="document-ref-caption-text" className={`${LABEL_CLASS} flex-1`}>
             {t('document.refCaptionText', 'Caption')}
             <Input
+              id="document-ref-caption-text"
               className="h-7"
               value={captionText}
               onChange={(e) => setCaptionText(e.target.value)}
@@ -331,17 +354,23 @@ export function DocumentReferencesBar({
 
       {tab === 'index' && (
         <div className="flex flex-wrap items-end gap-2">
-          <label className={LABEL_CLASS}>
+          <label htmlFor="document-ref-index-main" className={LABEL_CLASS}>
             {t('document.refIndexMain', 'Main entry')}
             <Input
+              id="document-ref-index-main"
               className="h-7"
               value={indexMain}
               onChange={(e) => setIndexMain(e.target.value)}
             />
           </label>
-          <label className={LABEL_CLASS}>
+          <label htmlFor="document-ref-index-sub" className={LABEL_CLASS}>
             {t('document.refIndexSub', 'Subentry')}
-            <Input className="h-7" value={indexSub} onChange={(e) => setIndexSub(e.target.value)} />
+            <Input
+              id="document-ref-index-sub"
+              className="h-7"
+              value={indexSub}
+              onChange={(e) => setIndexSub(e.target.value)}
+            />
           </label>
           <Button
             size="sm"
@@ -382,9 +411,10 @@ export function DocumentReferencesBar({
               ))}
             </select>
           </label>
-          <label className={`${LABEL_CLASS} flex-1`}>
+          <label htmlFor="document-ref-long-citation" className={`${LABEL_CLASS} flex-1`}>
             {t('document.refLongCitation', 'Long citation')}
             <Input
+              id="document-ref-long-citation"
               className="h-7"
               value={authority}
               onChange={(e) => setAuthority(e.target.value)}

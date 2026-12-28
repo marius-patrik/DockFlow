@@ -492,3 +492,48 @@ function FormBodySection({
       <FormOperationsSection design={design} onChange={onChange} />
       <FormBodySection design={design} onChange={onChange} />
     </>
+ * sculpt session in the timeline. The body sculpting subsection
+ * edits the stored control net directly: primitives, edit-form
+ * triad with soft falloff, topology operations, symmetry,
+ * thicken/pull, display modes, finish solid/surface. Engine
+ * mirrors cad.form.* procedures.
+    body: formPrimitive(primitive, Math.max(sizeX, sizeY, sizeZ), segmentsU).body,
+    finish: convert,
+    thickenMm: thicken || undefined,
+    subdivision: 1,
+  const [bodyPrimitive, setBodyPrimitive] = useState<CadFormPrimitive>('box');
+  const [bodySize, setBodySize] = useState(40);
+  const [bodySegments, setBodySegments] = useState(2);
+    () => lastForm?.body ?? formPrimitive('box', 40, 2).body,
+  const [bodyFalloff, setBodyFalloff] = useState(0);
+    if (lastForm) {
+          feature.id === lastForm.id && feature.kind === 'form'
+          primitive: bodyPrimitive,
+          size: [bodySize, bodySize, bodySize],
+          segments: [bodySegments, bodySegments],
+          displayMode: draft.displayMode ?? 'smoothBox',
+          selectionMode: mode,
+          operations: [],
+      <div className="mt-3 grid grid-cols-2 gap-2">
+            value={bodyPrimitive}
+            onChange={(e) => setBodyPrimitive(e.target.value as CadFormPrimitive)}
+          <NumericInput id="cad-form-size" value={bodySize} min={1} onChange={setBodySize} />
+            id="cad-form-segments"
+            value={bodySegments}
+            onChange={setBodySegments}
+        <label className="text-xs" htmlFor="cad-form-selection-id">
+            id="cad-form-selection-id"
+            step={0.1}
+        <label className="text-xs" htmlFor="cad-form-body-falloff">
+            id="cad-form-body-falloff"
+            value={bodyFalloff}
+            onChange={setBodyFalloff}
+        <label className="text-xs" htmlFor="cad-form-body-thicken">
+            id="cad-form-body-thicken"
+            value={thickenMm}
+            onChange={setThickenMm}
+          onClick={() => addFeature(formPrimitive(bodyPrimitive, bodySize, bodySegments).body)}
+                falloffMm: bodyFalloff,
+          onClick={() => apply(pullForm(draft, [[0, 0, bodySize]], 0.5))}
+            addFeature(
+              formFromFaceGrid({ width: bodySize, height: bodySize, segments: bodySegments }),
