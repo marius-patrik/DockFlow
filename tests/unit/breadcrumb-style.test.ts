@@ -11,7 +11,7 @@ const VARS: Record<string, string> = {
   '--breadcrumb-padding-x': '8px',
   '--breadcrumb-gap': '2px',
   '--breadcrumb-font': 'inherit',
-  '--breadcrumb-font-size': '12px',
+  '--breadcrumb-font-size': 'var(--text-xs)',
   '--breadcrumb-font-weight': '400',
   '--breadcrumb-foreground': 'var(--muted-foreground)',
   '--breadcrumb-active-foreground': 'var(--foreground)',
