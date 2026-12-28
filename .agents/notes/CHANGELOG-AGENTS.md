@@ -6534,3 +6534,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   form-field protection built + unit-tested, stays open pending
   live-editor verification. No new deps, no schema change.
 - 2026-12-28: Slide slice 20 Review (§10, plan `.agents/notes/plans/slide-review.md`, off dev): spelling ignore/add/change/AutoCorrect, thesaurus, statistics, accessibility checker + alt/reading-order fixes, Smart Lookup glossary/web, glossary translate selection/deck/insert, proofing language + detect, comments new/delete/prev/next/show, compare deck-JSON revisions accept/reject/end review, ink hide/delete, restrict editing blocked authors, proofing options, Editor scores, compatibility/inspect clean; `presentations.reviewCatalogue`/`reviewOp` auto-MCP; 10 parity boxes flipped (232 checked / 364 open). Built-in dictionary/glossary, Insights, PPTX compare, presence locks partial.
+
+- 2026-12-28: Video chapters depth (§14 + §13 chapters list, rebased onto dev after slices 38+39 landed):
+  chapter normalisation with issue report, navigation/menu/hotkey
+  catalogue with conflicts, manual skip-marker editing (manual-wins
+  merge, JSON export/import), combined scene index + thumbnail
+  schedule, MKV edition selection + ordered-chapter virtual timelines
+  (missing-segment gaps, virtual→source mapping), ffmetadata/WebVTT
+  export/import; `src/lib/video-chapters.ts`, `video.chapters*`
+  auto-MCP (13 procedures), Chapters sidebar section, EN/CS/SK;
+  parity 378/96 → 382/92 (4 boxes; ordered segment-linking
+  transport, DVD menu VM, audio fingerprint partial); unit 10/10 new,
+  smoke check added.

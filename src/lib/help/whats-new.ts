@@ -96,6 +96,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-28',
     title:
+      'Video gains Chapters: named chapter menu with navigation and dedicated hotkeys, manual skip markers, combined scene index with thumbnail schedule, and MKV edition selection with ordered-chapter timelines',
+    surface: 'Video sidebar → Chapters, bookmarks & editions',
+  },
+  {
+    date: '2026-12-28',
+    title:
       'Video gains Codecs: every video codec family with direct-vs-transcode route, Hi10P and 10/12-bit handling, HDR10/HLG/Dolby Vision status, anamorphic/rotation/3D geometry, and honest RealVideo/Lagarith/Flash status',
     surface: 'Video sidebar → Video codecs',
   },
