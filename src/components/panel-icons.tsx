@@ -86,11 +86,9 @@ const STATIC: Record<string, ComponentType<IconProps>> = {
   'folder-tree': FolderTree,
   'git-branch': GitBranch,
   // lucide-react dropped brand glyphs; static GitHub uses Simple Icons.
-  github: ({ size = 24, className, style }: IconProps) => (
+  github: ({ size, className, style }: IconProps) => (
     <svg
       viewBox="0 0 24 24"
-      width={size}
-      height={size}
       data-icon=""
       className={cn(
         !/(?:^|[\s:])(?:size-|[hw]-)/.test(className ?? '') && iconSizeTokenClass(size),
@@ -119,8 +117,7 @@ const STATIC: Record<string, ComponentType<IconProps>> = {
 
 export const PANEL_ICON_NAMES = Object.keys(ANIMATED);
 
-const DEFAULT_PANEL_ICON: Record<PanelId | 'editor', string> = {
-  editor: 'file-pen-line',
+const DEFAULT_PANEL_ICON: Record<PanelId, string> = {
   files: 'folder-tree',
   git: 'git-branch',
   github: 'github',
@@ -145,7 +142,7 @@ const DEFAULT_PANEL_ICON: Record<PanelId | 'editor', string> = {
   settings: 'settings',
 };
 
-function panelIconComponent(panelId: PanelId | 'editor'): AnimatedIcon {
+function panelIconComponent(panelId: PanelId): AnimatedIcon {
   // biome-ignore lint/correctness/noComponentHookFactories: factory runs once at module load per panel id
   function PanelIcon(props: IconProps) {
     const theme: IconTheme = useIconTheme();
@@ -191,9 +188,6 @@ function panelIconComponent(panelId: PanelId | 'editor'): AnimatedIcon {
   return PanelIcon;
 }
 
-export const PANEL_ICONS: Record<PanelId | 'editor', AnimatedIcon> = Object.fromEntries(
-  (Object.keys(DEFAULT_PANEL_ICON) as (PanelId | 'editor')[]).map((id) => [
-    id,
-    panelIconComponent(id),
-  ]),
-) as Record<PanelId | 'editor', AnimatedIcon>;
+export const PANEL_ICONS: Record<PanelId, AnimatedIcon> = Object.fromEntries(
+  (Object.keys(DEFAULT_PANEL_ICON) as PanelId[]).map((id) => [id, panelIconComponent(id)]),
+) as Record<PanelId, AnimatedIcon>;

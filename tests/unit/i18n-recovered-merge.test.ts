@@ -21,5 +21,17 @@ describe('mergeRecoveredTranslations', () => {
       { slide: { title: 'Other', draftAny: 'Draft: all' } },
     ]);
     expect(merged).toEqual({ slide: { title: 'Slide', draftAny: 'Draft: all' } });
+import { readFileSync } from 'node:fs';
+  test('main wins duplicates, recovered fills missing nested paths', () => {
+    const main = { repository: { panel: 'Repository' }, title: 'Dockflow' };
+      { repository: { panel: 'STALE', back: 'Back' }, extra: { key: 'Extra' } },
+      repository: { panel: 'Repository', back: 'Back' },
+      title: 'Dockflow',
+      extra: { key: 'Extra' },
+  test('i18n index stays slim: no locale data in the initial chunk', () => {
+    const index = readFileSync(new URL('../../src/i18n/index.ts', import.meta.url), 'utf8');
+    expect(index.length).toBeLessThan(10_000);
+    expect(index).toContain("en: () => import('./en')");
+    expect(index).not.toContain('export const resources');
   });
 });
