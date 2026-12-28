@@ -19,6 +19,13 @@ export const slideTableSchema = z.object({
     .default([]),
   headerRow: z.boolean().default(true),
   bandedRows: z.boolean().default(true),
+  /** Draw Table geometry (slice 10): unequal columns/rows, inches.
+   * Empty = equal split of the shape box. */
+  colWidthsIn: z.array(z.number().min(0.05).max(30)).max(20).default([]),
+  rowHeightsIn: z.array(z.number().min(0.05).max(30)).max(50).default([]),
+  /** Embedded spreadsheet (slice 10): cells may hold formulas. */
+  embeddedSheet: z.boolean().default(false),
+  sheetName: z.string().max(100).default('Sheet1'),
 });
 
 export const slideChartSchema = z.object({
@@ -67,15 +74,112 @@ export const slideShapeSchema = z.object({
   italic: z.boolean().default(false),
   underline: z.boolean().default(false),
   strike: z.boolean().default(false),
+  /** Character formatting (slice 6, §2.3 Font). */
+  baseline: z.enum(['none', 'super', 'sub']).default('none'),
+  baselineOffsetPct: z.number().min(-100).max(100).default(0),
+  highlight: z.string().max(32).default('transparent'),
+  charSpacingPt: z.number().min(-10).max(50).default(0),
+  caps: z.enum(['none', 'small', 'all']).default('none'),
+  equalizeHeight: z.boolean().default(false),
+  textShadow: z.boolean().default(false),
+  textOutline: z.boolean().default(false),
+  textGlow: z.boolean().default(false),
+  textReflection: z.boolean().default(false),
+  textRotation3d: z.number().min(-180).max(180).default(0),
+  kerning: z.boolean().default(true),
+  ligatures: z.enum(['none', 'standard', 'discretionary', 'historical']).default('standard'),
+  numberForm: z.enum(['default', 'lining', 'oldstyle']).default('default'),
+  numberSpacing: z.enum(['default', 'proportional', 'tabular']).default('default'),
+  stylisticSet: z.number().int().min(0).max(20).default(0),
   lineHeight: z.number().min(0.5).max(4).default(1.2),
   color: z.string().max(32).default('#111111'),
   fill: z.string().max(32).default('transparent'),
   lineColor: z.string().max(32).default('transparent'),
   lineWidth: z.number().min(0).max(24).default(1.5),
-  dash: z.enum(['solid', 'dash', 'dot']).default('solid'),
+  dash: z.enum(['solid', 'dash', 'dot', 'dashDot', 'longDash', 'roundDot']).default('solid'),
+  /** Drawing (slice 8, §2.5): preset geometry, group, fill, outline, effects. */
+  geometry: z.string().max(40).default(''),
+  groupId: z.string().max(64).default(''),
+  fillType: z.enum(['solid', 'none', 'gradient', 'picture', 'texture']).default('solid'),
+  gradientFrom: z.string().max(32).default('#2563eb'),
+  gradientTo: z.string().max(32).default('#93c5fd'),
+  gradientAngle: z.number().min(0).max(360).default(90),
+  fillImageDataUrl: z.string().max(8_000_000).optional(),
+  texture: z.enum(['none', 'dots', 'diagonal', 'grid', 'cross', 'waves']).default('none'),
+  lineCap: z.enum(['flat', 'round', 'square']).default('flat'),
+  lineJoin: z.enum(['miter', 'round', 'bevel']).default('miter'),
+  arrowStart: z.enum(['none', 'arrow', 'stealth', 'diamond', 'oval', 'triangle']).default('none'),
+  arrowEnd: z.enum(['none', 'arrow', 'stealth', 'diamond', 'oval', 'triangle']).default('none'),
+  effectPreset: z.string().max(40).default(''),
+  shapeShadow: z.boolean().default(false),
+  shapeReflection: z.boolean().default(false),
+  shapeGlow: z.boolean().default(false),
+  shapeSoftEdges: z.boolean().default(false),
+  shapeBevel: z.boolean().default(false),
+  shapeRotation3d: z.number().min(-180).max(180).default(0),
+  shapeRotation3dY: z.number().min(-180).max(180).default(0),
+  quickStyle: z.string().max(40).default(''),
   opacity: z.number().min(0).max(1).default(1),
-  align: z.enum(['left', 'center', 'right', 'justify']).default('left'),
+  align: z.enum(['left', 'center', 'right', 'justify', 'distributed']).default('left'),
   valign: z.enum(['top', 'middle', 'bottom']).default('top'),
+  /** Paragraph formatting (slice 7, §2.4 Paragraph). */
+  listType: z.enum(['none', 'bullet', 'number']).default('none'),
+  bulletChar: z.string().max(8).default('•'),
+  /** Empty = follow text colour. */
+  bulletColor: z.string().max(32).default(''),
+  bulletSizePct: z.number().min(25).max(400).default(100),
+  bulletIndentIn: z.number().min(0).max(2).default(0.25),
+  bulletImageDataUrl: z.string().max(2_000_000).optional(),
+  numberStyle: z
+    .enum([
+      'decimalPeriod',
+      'decimalParen',
+      'decimalParenBoth',
+      'lowerAlphaPeriod',
+      'upperAlphaPeriod',
+      'lowerRomanPeriod',
+      'upperRomanPeriod',
+      'lowerAlphaParen',
+      'upperAlphaParen',
+      'lowerRomanParen',
+      'upperRomanParen',
+    ])
+    .default('decimalPeriod'),
+  numberStart: z.number().int().min(0).max(9999).default(1),
+  /** Custom numbering format; %1 is the number. Empty = style default. */
+  numberFormat: z.string().max(40).default(''),
+  /** Per-line list level 0-8, parallel to text lines. */
+  listLevels: z.array(z.number().int().min(0).max(8)).max(500).default([]),
+  spaceBeforePt: z.number().min(0).max(200).default(0),
+  spaceAfterPt: z.number().min(0).max(200).default(0),
+  lineSpacingMode: z.enum(['multiple', 'exact', 'atLeast']).default('multiple'),
+  lineSpacingPt: z.number().min(1).max(500).default(24),
+  textDirection: z.enum(['horizontal', 'rotate90', 'rotate270', 'stacked']).default('horizontal'),
+  columns: z.number().int().min(1).max(8).default(1),
+  columnSpacingIn: z.number().min(0).max(2).default(0.5),
+  indentLeftIn: z.number().min(-2).max(10).default(0),
+  indentRightIn: z.number().min(-2).max(10).default(0),
+  indentFirstLineIn: z.number().min(-2).max(10).default(0),
+  tabStops: z
+    .array(
+      z.object({
+        posIn: z.number().min(0).max(30),
+        align: z.enum(['left', 'center', 'right', 'decimal']).default('left'),
+        leader: z.enum(['none', 'dot', 'dash', 'underscore']).default('none'),
+      }),
+    )
+    .max(32)
+    .default([]),
+  autoFit: z.enum(['none', 'shrink', 'resize']).default('none'),
+  wordWrap: z.boolean().default(true),
+  marginLeftIn: z.number().min(0).max(5).default(0.1),
+  marginRightIn: z.number().min(0).max(5).default(0.1),
+  marginTopIn: z.number().min(0).max(5).default(0.05),
+  marginBottomIn: z.number().min(0).max(5).default(0.05),
+  rtl: z.boolean().default(false),
+  keepLinesTogether: z.boolean().default(false),
+  keepWithNext: z.boolean().default(false),
+  widowControl: z.boolean().default(true),
   hyperlink: z.string().max(2_000).default(''),
   altText: z.string().max(1_000).default(''),
   locked: z.boolean().default(false),
@@ -84,6 +188,18 @@ export const slideShapeSchema = z.object({
   table: slideTableSchema.optional(),
   chart: slideChartSchema.optional(),
   imageDataUrl: z.string().max(8_000_000).optional(),
+  /** Picture insert (slice 10, §3.1): crop, corrections, frame, placeholder. */
+  cropLeftPct: z.number().min(0).max(90).default(0),
+  cropRightPct: z.number().min(0).max(90).default(0),
+  cropTopPct: z.number().min(0).max(90).default(0),
+  cropBottomPct: z.number().min(0).max(90).default(0),
+  /** -100..100, 0 = unchanged. */
+  imageBrightness: z.number().min(-100).max(100).default(0),
+  imageContrast: z.number().min(-100).max(100).default(0),
+  imageGrayscale: z.boolean().default(false),
+  frameShape: z.enum(['rect', 'rounded', 'oval']).default('rect'),
+  /** Empty picture placeholder awaiting Replace Picture. */
+  picturePlaceholder: z.boolean().default(false),
 });
 export type SlideShape = z.infer<typeof slideShapeSchema>;
 
@@ -128,8 +244,24 @@ export const slideThemeSchema = z.object({
 });
 export type SlideTheme = z.infer<typeof slideThemeSchema>;
 
+export const slidePropertiesSchema = z.object({
+  author: z.string().max(300).default(''),
+  subject: z.string().max(300).default(''),
+  keywords: z.string().max(500).default(''),
+  comments: z.string().max(2_000).default(''),
+  category: z.string().max(200).default(''),
+  status: z.string().max(100).default(''),
+  company: z.string().max(300).default(''),
+});
+export type SlideProperties = z.infer<typeof slidePropertiesSchema>;
+
 export const slideDeckSchema = z.object({
   title: z.string().max(300).default('Untitled presentation'),
+  properties: slidePropertiesSchema.prefault({}),
+  /** Mark as final: read-only until unmarked (server-enforced). */
+  final: z.boolean().default(false),
+  /** Pinned in the Recent presentations list. */
+  pinned: z.boolean().default(false),
   widthIn: z.number().min(4).max(30).default(13.333),
   heightIn: z.number().min(3).max(30).default(7.5),
   theme: slideThemeSchema.prefault({}),

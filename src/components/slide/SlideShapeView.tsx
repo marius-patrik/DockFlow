@@ -1,5 +1,25 @@
 import type { CSSProperties } from 'react';
+import { fillCss, galleryShape, shapeEffectCss, shapeTransform3d } from '@/lib/slide-drawing';
+import {
+  highlightSegments,
+  paragraphRangeAt,
+  smartCutSpacing,
+  smartPasteSpacing,
+  wordRangeAt,
+} from '@/lib/slide-editing';
+import { characterCss } from '@/lib/slide-font';
+import { evaluateSheetCells } from '@/lib/slide-insert';
 import type { SlideShape } from '@/lib/slide-model';
+import {
+  autoFitHeightIn,
+  autoFitScale,
+  expandTabStops,
+  lineSpacingCss,
+  paragraphCss,
+  paragraphLines,
+  shiftListLevels,
+  textAlignCss,
+} from '@/lib/slide-paragraph';
 
 const CLIP_PATHS: Record<string, string> = {
   triangle: 'polygon(50% 0%, 100% 100%, 0% 100%)',
@@ -107,12 +127,31 @@ function ChartView({ shape }: { shape: SlideShape }) {
 function TableView({ shape, accent }: { shape: SlideShape; accent: string }) {
   const table = shape.table;
   if (!table) return null;
+  const displayRows = table.embeddedSheet ? evaluateSheetCells(table.rows) : table.rows;
   return (
-    <table className="h-full w-full border-collapse" style={{ fontFamily: shape.fontFamily }}>
+    <table
+      className="h-full w-full border-collapse"
+      style={{ fontFamily: shape.fontFamily, tableLayout: 'fixed' }}
+    >
+      {table.colWidthsIn.length > 0 && (
+        <colgroup>
+          {table.colWidthsIn.map((w, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: columns are positional
+            <col key={i} style={{ width: `${(w / shape.w) * 100}%` }} />
+          ))}
+        </colgroup>
+      )}
       <tbody>
-        {table.rows.map((row, r) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: table rows are positional
-          <tr key={r}>
+        {displayRows.map((row, r) => (
+          <tr
+            // biome-ignore lint/suspicious/noArrayIndexKey: table rows are positional
+            key={r}
+            style={
+              table.rowHeightsIn[r]
+                ? { height: `${(table.rowHeightsIn[r] / shape.h) * 100}%` }
+                : undefined
+            }
+          >
             {row.map((cell, c) => {
               const header = table.headerRow && r === 0;
               const Tag = header ? 'th' : 'td';
@@ -154,10 +193,99 @@ export interface SlideShapeViewProps {
   editing?: boolean;
   interactive?: boolean;
   style?: CSSProperties;
-  onPointerDown?: (e: React.PointerEvent, shape: SlideShape, mode: 'move' | 'resize') => void;
+  onPointerDown?: (
+    e: React.PointerEvent,
+    shape: SlideShape,
+    mode: 'move' | 'resize' | 'rotate',
+  ) => void;
   onDoubleClick?: (shape: SlideShape) => void;
   onTextChange?: (shape: SlideShape, text: string) => void;
+  onShapePatch?: (shape: SlideShape, patch: Partial<SlideShape>) => void;
   onEditEnd?: () => void;
+  highlightQuery?: string;
+  spellcheck?: boolean;
+}
+
+/** Paragraph-formatted text: per-line list markers/levels, spacing,
+ * indents, tab stops (slice 7, §2.4). */
+function ParagraphText({
+  shape,
+  fontScale,
+  highlightQuery,
+}: {
+  shape: SlideShape;
+  fontScale: number;
+  highlightQuery?: string;
+}) {
+  const scale = autoFitScale(shape);
+  const charWidthIn = (shape.fontSize * scale * 0.52) / 72;
+  const lines = paragraphLines(shape);
+  return (
+    <div style={paragraphCss(shape) as CSSProperties}>
+      {lines.map((line) => {
+        const indentIn =
+          shape.indentLeftIn +
+          line.level * (shape.listType === 'none' ? 0.25 : shape.bulletIndentIn);
+        const marker = line.marker;
+        return (
+          <div
+            key={line.index}
+            style={{
+              ...(characterCss(shape) as CSSProperties),
+              ...textAlignCss(shape),
+              fontSize: shape.fontSize * fontScale * scale,
+              lineHeight: lineSpacingCss(shape, fontScale * scale),
+              marginLeft: `${indentIn}in`,
+              marginRight: `${shape.indentRightIn}in`,
+              textIndent: line.index === 0 ? `${shape.indentFirstLineIn}in` : undefined,
+              paddingTop: line.index > 0 ? shape.spaceBeforePt * fontScale : undefined,
+              paddingBottom:
+                line.index < lines.length - 1 ? shape.spaceAfterPt * fontScale : undefined,
+              minHeight: '1em',
+            }}
+          >
+            {marker &&
+              (shape.listType === 'bullet' && shape.bulletImageDataUrl ? (
+                <img
+                  src={shape.bulletImageDataUrl}
+                  alt=""
+                  style={{
+                    display: 'inline-block',
+                    height: `${shape.bulletSizePct / 100}em`,
+                    marginRight: '0.35em',
+                    verticalAlign: 'baseline',
+                  }}
+                />
+              ) : (
+                <span
+                  style={{
+                    color: shape.bulletColor || undefined,
+                    fontSize: `${shape.bulletSizePct}%`,
+                    marginRight: '0.35em',
+                  }}
+                >
+                  {marker}
+                </span>
+              ))}
+            {highlightQuery
+              ? highlightSegments(
+                  expandTabStops(line.text, shape.tabStops, charWidthIn),
+                  highlightQuery,
+                ).map((segment, i) =>
+                  segment.match ? (
+                    // biome-ignore lint/suspicious/noArrayIndexKey: segments are positional
+                    <mark key={i}>{segment.text}</mark>
+                  ) : (
+                    // biome-ignore lint/suspicious/noArrayIndexKey: segments are positional
+                    <span key={i}>{segment.text}</span>
+                  ),
+                )
+              : expandTabStops(line.text, shape.tabStops, charWidthIn) || ' '}
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
 export function SlideShapeView(props: SlideShapeViewProps) {
@@ -165,29 +293,43 @@ export function SlideShapeView(props: SlideShapeViewProps) {
   if (shape.hidden && !interactive) return null;
   const pct = (v: number, total: number) => `${(v / total) * 100}%`;
   const textStyle: CSSProperties = {
-    fontFamily: shape.fontFamily,
+    ...(characterCss(shape) as CSSProperties),
     fontSize: shape.fontSize * fontScale,
-    color: shape.color,
-    fontWeight: shape.bold ? 700 : 400,
-    fontStyle: shape.italic ? 'italic' : undefined,
-    textDecoration:
-      [shape.underline ? 'underline' : '', shape.strike ? 'line-through' : '']
-        .filter(Boolean)
-        .join(' ') || undefined,
-    textAlign: shape.align,
-    lineHeight: shape.lineHeight,
+    ...(textAlignCss(shape) as CSSProperties),
+    lineHeight: lineSpacingCss(shape, fontScale),
   };
+  const clipPath = galleryShape(shape.geometry)?.clip ?? CLIP_PATHS[shape.kind];
   const justify =
     shape.valign === 'middle' ? 'center' : shape.valign === 'bottom' ? 'flex-end' : 'flex-start';
   const content = (
     <>
+      {shape.kind === 'image' && shape.picturePlaceholder && !shape.imageDataUrl && (
+        <div className="flex h-full w-full items-center justify-center border-2 border-dashed border-gray-400 bg-gray-100 text-gray-500">
+          <span style={{ fontSize: 16 * fontScale }}>▦ {shape.text || 'Click to add picture'}</span>
+        </div>
+      )}
       {shape.kind === 'image' && shape.imageDataUrl && (
-        <img
-          src={shape.imageDataUrl}
-          alt={shape.altText}
-          className="h-full w-full object-contain"
-          draggable={false}
-        />
+        <div
+          className="h-full w-full overflow-hidden"
+          style={{
+            borderRadius:
+              shape.frameShape === 'oval' ? '50%' : shape.frameShape === 'rounded' ? '8%' : 0,
+          }}
+        >
+          <img
+            src={shape.imageDataUrl}
+            alt={shape.altText}
+            draggable={false}
+            style={{
+              width: `${100 / Math.max(0.1, 1 - (shape.cropLeftPct + shape.cropRightPct) / 100)}%`,
+              height: `${100 / Math.max(0.1, 1 - (shape.cropTopPct + shape.cropBottomPct) / 100)}%`,
+              maxWidth: 'none',
+              objectFit: 'fill',
+              transform: `translate(${-shape.cropLeftPct}%, ${-shape.cropTopPct}%)`,
+              filter: `brightness(${1 + shape.imageBrightness / 100}) contrast(${1 + shape.imageContrast / 100})${shape.imageGrayscale ? ' grayscale(1)' : ''}`,
+            }}
+          />
+        </div>
       )}
       {shape.kind === 'table' && <TableView shape={shape} accent={props.accent} />}
       {shape.kind === 'chart' && <ChartView shape={shape} />}
@@ -196,25 +338,164 @@ export function SlideShapeView(props: SlideShapeViewProps) {
           className="h-full w-full resize-none bg-transparent outline-none"
           style={textStyle}
           value={shape.text}
+          spellCheck={props.spellcheck ?? true}
           // biome-ignore lint/a11y/noAutofocus: entering text edit focuses the editor
           autoFocus
           onChange={(e) => props.onTextChange?.(shape, e.target.value)}
           onBlur={props.onEditEnd}
           onPointerDown={(e) => e.stopPropagation()}
+          onDoubleClick={(e) => {
+            // Double-click selects the word (slice 9, §2.6).
+            const range = wordRangeAt(shape.text, e.currentTarget.selectionStart ?? 0);
+            e.currentTarget.setSelectionRange(range.start, range.end);
+          }}
+          onClick={(e) => {
+            // Triple-click selects the paragraph.
+            if (e.detail !== 3) return;
+            const range = paragraphRangeAt(shape.text, e.currentTarget.selectionStart ?? 0);
+            e.currentTarget.setSelectionRange(range.start, range.end);
+          }}
+          onDragStart={(e) => {
+            const el = e.currentTarget;
+            const selectedText = shape.text.slice(el.selectionStart ?? 0, el.selectionEnd ?? 0);
+            if (!selectedText) return;
+            e.dataTransfer.setData('text/plain', selectedText);
+            e.dataTransfer.setData(
+              'application/x-dockflow-slide-text',
+              JSON.stringify({
+                shapeId: shape.id,
+                start: el.selectionStart ?? 0,
+                end: el.selectionEnd ?? 0,
+              }),
+            );
+            e.dataTransfer.effectAllowed = 'copyMove';
+          }}
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            // Drag text move/copy with smart spacing (slice 9, §2.6).
+            const dropped = e.dataTransfer.getData('text/plain');
+            if (!dropped) return;
+            e.preventDefault();
+            const el = e.currentTarget;
+            const caret = el.selectionStart ?? shape.text.length;
+            const before = shape.text.slice(0, caret);
+            const after = shape.text.slice(el.selectionEnd ?? caret);
+            let source: { shapeId: string; start: number; end: number } | null = null;
+            try {
+              source = JSON.parse(
+                e.dataTransfer.getData('application/x-dockflow-slide-text') || 'null',
+              );
+            } catch {
+              source = null;
+            }
+            if (source && source.shapeId === shape.id && !e.ctrlKey && !e.metaKey) {
+              // Move within the shape: cut (smart spacing) then insert.
+              if (caret >= source.start && caret <= source.end) return;
+              const cut = smartCutSpacing(
+                shape.text.slice(0, source.start),
+                shape.text.slice(source.end),
+              );
+              const insertAt = caret > source.end ? caret - (source.end - source.start) : caret;
+              props.onTextChange?.(
+                shape,
+                smartPasteSpacing(cut.slice(0, insertAt), dropped, cut.slice(insertAt)),
+              );
+            } else {
+              props.onTextChange?.(shape, smartPasteSpacing(before, dropped, after));
+            }
+          }}
+          onKeyDown={(e) => {
+            // Tab / Shift+Tab promote/demote the caret line in a list
+            // (placeholders and text boxes alike); plain Tab inserts a
+            // tab stop character when there is no list.
+            if (e.key !== 'Tab' || shape.listType === 'none') return;
+            e.preventDefault();
+            const caret = e.currentTarget.selectionStart ?? 0;
+            const lineIndex = shape.text.slice(0, caret).split('\n').length - 1;
+            props.onShapePatch?.(shape, {
+              listLevels: shiftListLevels(shape, [lineIndex], e.shiftKey ? -1 : 1),
+            });
+          }}
         />
       ) : shape.text && shape.kind !== 'table' && shape.kind !== 'chart' ? (
         <div
           className="flex h-full w-full flex-col overflow-hidden whitespace-pre-wrap"
           style={{ justifyContent: justify }}
         >
-          <div style={textStyle}>{shape.text}</div>
+          <ParagraphText
+            shape={shape}
+            fontScale={fontScale}
+            highlightQuery={props.highlightQuery}
+          />
         </div>
       ) : null}
+      {shape.kind === 'line' && (
+        <svg className="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
+          <defs>
+            <marker
+              id={`arrow-end-${shape.id}`}
+              markerWidth="8"
+              markerHeight="8"
+              refX="6"
+              refY="3"
+              orient="auto"
+            >
+              <path
+                d="M0 0 L7 3 L0 6 Z"
+                fill={shape.lineColor === 'transparent' ? shape.color : shape.lineColor}
+              />
+            </marker>
+            <marker
+              id={`arrow-start-${shape.id}`}
+              markerWidth="8"
+              markerHeight="8"
+              refX="1"
+              refY="3"
+              orient="auto"
+            >
+              <path
+                d="M7 0 L0 3 L7 6 Z"
+                fill={shape.lineColor === 'transparent' ? shape.color : shape.lineColor}
+              />
+            </marker>
+          </defs>
+          <line
+            x1="0"
+            y1="50%"
+            x2="100%"
+            y2="50%"
+            stroke={shape.lineColor === 'transparent' ? shape.color : shape.lineColor}
+            strokeWidth={shape.lineWidth}
+            strokeDasharray={
+              shape.dash === 'solid'
+                ? undefined
+                : shape.dash === 'dot' || shape.dash === 'roundDot'
+                  ? '0.1 4'
+                  : shape.dash === 'dashDot'
+                    ? '8 3 1 3'
+                    : '10 4'
+            }
+            strokeLinecap={shape.lineCap === 'flat' ? 'butt' : shape.lineCap}
+            markerStart={shape.arrowStart !== 'none' ? `url(#arrow-start-${shape.id})` : undefined}
+            markerEnd={shape.arrowEnd !== 'none' ? `url(#arrow-end-${shape.id})` : undefined}
+          />
+        </svg>
+      )}
       {selected && interactive && !shape.locked && (
-        <div
-          className="absolute -right-1.5 -bottom-1.5 h-3 w-3 cursor-nwse-resize rounded-sm bg-[var(--ring)]"
-          onPointerDown={(e) => props.onPointerDown?.(e, shape, 'resize')}
-        />
+        <>
+          <div
+            className="absolute -top-7 left-1/2 h-3.5 w-3.5 -translate-x-1/2 cursor-grab rounded-full border-2 border-[var(--ring)] bg-background"
+            role="slider"
+            tabIndex={0}
+            aria-label="Rotate shape"
+            aria-valuenow={Math.round(shape.rotation)}
+            onPointerDown={(e) => props.onPointerDown?.(e, shape, 'rotate')}
+          />
+          <div
+            className="absolute -right-1.5 -bottom-1.5 h-3 w-3 cursor-nwse-resize rounded-sm bg-[var(--ring)]"
+            onPointerDown={(e) => props.onPointerDown?.(e, shape, 'resize')}
+          />
+        </>
       )}
     </>
   );
@@ -222,27 +503,34 @@ export function SlideShapeView(props: SlideShapeViewProps) {
     left: pct(shape.x, props.deckWidthIn),
     top: pct(shape.y, props.deckHeightIn),
     width: pct(shape.w, props.deckWidthIn),
-    height: pct(shape.h, props.deckHeightIn),
-    transform: `rotate(${shape.rotation}deg) scale(${shape.flipH ? -1 : 1}, ${shape.flipV ? -1 : 1})`,
-    background:
-      shape.kind === 'image' ||
-      shape.kind === 'text' ||
-      shape.kind === 'table' ||
-      shape.kind === 'chart'
-        ? 'transparent'
-        : shape.fill,
+    height: pct(autoFitHeightIn(shape), props.deckHeightIn),
+    transform: `rotate(${shape.rotation}deg) scale(${shape.flipH ? -1 : 1}, ${shape.flipV ? -1 : 1})${shapeTransform3d(shape)}`,
+    ...(shape.kind === 'image' ||
+    shape.kind === 'text' ||
+    shape.kind === 'table' ||
+    shape.kind === 'chart' ||
+    shape.kind === 'line'
+      ? { background: 'transparent' }
+      : fillCss(shape)),
     border:
-      shape.lineColor !== 'transparent' && !CLIP_PATHS[shape.kind]
-        ? `${shape.lineWidth}px ${shape.dash === 'dot' ? 'dotted' : shape.dash} ${shape.lineColor}`
-        : shape.kind === 'line'
-          ? undefined
-          : undefined,
-    borderTop:
-      shape.kind === 'line'
-        ? `${shape.lineWidth}px ${shape.dash === 'dot' ? 'dotted' : shape.dash} ${shape.lineColor === 'transparent' ? shape.color : shape.lineColor}`
+      shape.lineColor !== 'transparent' && shape.kind !== 'line' && !clipPath
+        ? `${shape.lineWidth}px ${shape.dash === 'dot' || shape.dash === 'roundDot' ? 'dotted' : shape.dash === 'solid' ? 'solid' : 'dashed'} ${shape.lineColor}`
         : undefined,
-    borderRadius: shape.kind === 'ellipse' ? '50%' : undefined,
-    clipPath: CLIP_PATHS[shape.kind],
+    borderRadius:
+      shape.kind === 'ellipse' ||
+      shape.geometry === 'ellipse' ||
+      shape.geometry === 'flowChartConnector'
+        ? '50%'
+        : shape.geometry.includes('round') ||
+            shape.geometry === 'flowChartTerminator' ||
+            shape.geometry === 'can' ||
+            shape.geometry === 'cloud' ||
+            shape.geometry === 'cloudCallout' ||
+            shape.geometry === 'wedgeEllipseCallout'
+          ? '18% / 28%'
+          : undefined,
+    clipPath,
+    ...(shapeEffectCss(shape) as CSSProperties),
     opacity: shape.hidden ? 0.35 : shape.opacity,
     outline: selected ? '2px solid var(--ring)' : undefined,
     cursor: interactive

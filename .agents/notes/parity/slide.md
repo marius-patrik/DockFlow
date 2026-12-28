@@ -38,24 +38,24 @@
 - [ ] New from custom / organisation templates
 - [ ] Open local file (`.pptx`, `.pptm`, `.ppt`, `.odp`, `.potx`, `.ppsx`, `.thmx`)
 - [ ] Open from cloud / recent / shared-with-me
-- [ ] Recent presentations list (pin, remove, clear, last-modified, path)
+- [x] Recent presentations list (pin, remove, clear unpinned, slide count/size/final; slice 4, slide-file tests)
 - [x] Save (in-place, dirty indicator, Ctrl+S) (slice 1, slide-smoke)
-- [ ] Save As (name, location, format picker)
+- [x] Save As (name + Dockflow/.pptx/PDF format picker; slice 4, slide-smoke)
 - [x] Save a Copy (slice 3, presentations.duplicate)
 - [ ] AutoSave toggle + status (cloud documents)
-- [ ] AutoRecover: periodic recovery save, recovery pane after crash, discard/keep
-- [ ] Rename document from title bar / backstage
-- [ ] Info: properties (title, author, keywords, comments, category, status)
-- [ ] Info: file size, slide count, created/modified dates, related people
-- [ ] Protect Presentation: mark as final
+- [x] AutoRecover: 30s snapshot while dirty, restore/discard offer on open when newer than saved (slice 4, slide-file tests)
+- [x] Rename document from title bar / backstage (title field + presentations.rename; slice 4)
+- [x] Info: properties (title, author, subject, keywords, comments, category, status, company; PPTX core-props round-trip; slice 4, slide-smoke)
+- [ ] Info: file size, slide count, created/modified dates, related people (slice 4: size/counts in File section, dates via presentations.info; related people open)
+- [x] Protect Presentation: mark as final (server-enforced read-only, banner; slice 4)
 - [ ] Protect Presentation: encrypt with password (open / modify)
 - [ ] Protect Presentation: restrict access / IRM / sensitivity labels
 - [ ] Protect Presentation: add digital signature
-- [ ] Inspect Document (Document Inspector: comments, properties, hidden slides, off-slide content, custom XML, embedded docs)
+- [x] Inspect Document (notes, hidden slides/shapes, off-slide, hyperlinks, alt-text gaps, embedded images, properties + remove-all; custom XML/embedded docs n/a in model; slice 4)
 - [ ] Check Accessibility (entry point from backstage)
 - [ ] Check Compatibility (older PowerPoint versions)
 - [ ] Manage Presentation: recover unsaved, version history, restore version
-- [ ] Export: create PDF/XPS
+- [x] Export: create PDF (server pdf-lib, visible slides; XPS not offered; slice 4, slide-smoke)
 - [ ] Export: create video (see Record / Export)
 - [ ] Export: package for CD / package presentation (linked files, fonts, viewer)
 - [ ] Export: create handouts in Word
@@ -82,14 +82,14 @@
 
 ### 2.1 Clipboard
 
-- [ ] Cut / Copy / Paste (Ctrl+X/C/V) for text, shapes, slides, media
-- [ ] Paste Special (keep source formatting, use destination theme, picture, unformatted text, embed/link)
-- [ ] Paste options floating button + default paste behaviour setting
-- [ ] Format Painter (single use, double-click lock, Esc cancel)
-- [ ] Clipboard pane (history, paste all, clear all, item preview)
-- [ ] Copy as picture
-- [ ] Drag-and-drop move/copy (Ctrl-drag) within and between presentations
-- [ ] Cross-app paste fidelity (Word, Excel, browser, image files)
+- [x] Cut / Copy / Paste (Ctrl+X/C/V) for text, shapes, slides, media (slice 5, slide-clipboard unit + slide-smoke)
+- [x] Paste Special (keep source formatting, use destination theme, picture, unformatted text, embed/link) (slice 5, slide-clipboard unit + slide-smoke)
+- [x] Paste options floating button + default paste behaviour setting (slice 5, slide-clipboard unit + slide-smoke)
+- [x] Format Painter (single use, double-click lock, Esc cancel) (slice 5, slide-clipboard unit + slide-smoke)
+- [x] Clipboard pane (history, paste all, clear all, item preview) (slice 5, slide-clipboard unit + slide-smoke)
+- [x] Copy as picture (slice 5, slide-clipboard unit + slide-smoke)
+- [ ] Drag-and-drop move/copy (Ctrl-drag) within and between presentations (slice 5: Ctrl-drag copies shape, thumbnail block drag; between presentations via clipboard)
+- [ ] Cross-app paste fidelity (Word, Excel, browser, image files) (slice 5: text/HTML/image paste; rich fidelity remains)
 
 ### 2.2 Slides
 
@@ -101,88 +101,89 @@
 - [x] Duplicate slide (Ctrl+D in thumbnail pane) (slice 2, slide-smoke)
 - [x] Delete slide(s) (slice 3, slide-smoke; UI deletes current, op multi)
 - [x] Hide / unhide slide (slice 2, slide-smoke)
-- [ ] Slide thumbnail pane: multi-select (Ctrl/Shift), drag reorder, context menu
-- [ ] Copy/cut/paste slides between presentations (theme handling prompt)
+- [x] Slide thumbnail pane: multi-select (Ctrl/Shift), drag reorder, context menu (slice 5, slide-clipboard unit + slide-smoke)
+- [x] Copy/cut/paste slides between presentations (theme handling prompt) (slice 5, slide-clipboard unit + slide-smoke)
 
 ### 2.3 Font
 
-- [ ] Font family picker (recent, theme fonts, all fonts, search, preview)
-- [ ] Font size picker + custom size, increase/decrease font size (Ctrl+]/[)
+- [x] Font family picker (recent, theme fonts, all fonts, search, preview) (slice 6, slide-font unit + slide-smoke)
+- [x] Font size picker + custom size, increase/decrease font size (Ctrl+]/[) (slice 6, slide-font unit + slide-smoke)
 - [x] Bold, Italic, Underline (Ctrl+B/I/U) (slice 2, slide-smoke)
-- [ ] Strikethrough, subscript, superscript
-- [ ] Text shadow, outline, glow, reflection, 3-D rotation (Text Effects)
-- [ ] Character spacing (very tight/tight/normal/loose/very loose, custom pt)
-- [ ] Kerning toggle, ligatures, number spacing/forms, stylistic sets
-- [ ] Change case (sentence, lower, upper, capitalize each word, toggle)
-- [ ] Clear all formatting
-- [ ] Font colour (theme, standard, custom, recent, eyedropper)
-- [ ] Highlight colour
-- [ ] Font dialog (all character options, preview)
-- [ ] Small caps / all caps, equalize character height, baseline offset
-- [ ] Embedded / missing font substitution warning
+- [x] Strikethrough, subscript, superscript (slice 6, slide-font unit + slide-smoke)
+- [x] Text shadow, outline, glow, reflection, 3-D rotation (Text Effects) (slice 6, slide-font unit + slide-smoke)
+- [x] Character spacing (very tight/tight/normal/loose/very loose, custom pt) (slice 6, slide-font unit + slide-smoke)
+- [x] Kerning toggle, ligatures, number spacing/forms, stylistic sets (slice 6, slide-font unit + slide-smoke)
+- [x] Change case (sentence, lower, upper, capitalize each word, toggle) (slice 6, slide-font unit + slide-smoke)
+- [x] Clear all formatting (slice 6, slide-font unit + slide-smoke)
+- [x] Font colour (theme, standard, custom, recent, eyedropper) (slice 6, slide-font unit + slide-smoke)
+- [x] Highlight colour (slice 6, slide-font unit + slide-smoke)
+- [x] Font dialog (all character options, preview) (slice 6, slide-font unit + slide-smoke)
+- [x] Small caps / all caps, equalize character height, baseline offset (slice 6, slide-font unit + slide-smoke)
+- [x] Embedded / missing font substitution warning (slice 6, slide-font unit + slide-smoke)
 
 ### 2.4 Paragraph
 
-- [ ] Bullets: on/off, bullet gallery, custom bullet character/picture, colour, size, indent
-- [ ] Numbering: on/off, numbering styles, start at, custom format
-- [ ] Multilevel list promotion/demotion (Tab/Shift+Tab, Alt+Shift+arrows)
-- [ ] Decrease/increase list level
-- [ ] Line spacing (single, 1.5, double, exact, multiple; space before/after)
-- [ ] Paragraph alignment: left, centre, right, justify, distributed (Ctrl+L/E/R/J)
-- [ ] Text direction (horizontal, rotate 90°/270°, stacked)
+- [x] Bullets: on/off, bullet gallery, custom bullet character/picture, colour, size, indent (slice 7, slide-paragraph unit + slide-smoke); picture bullet canvas-only, PPTX buBlip open
+- [x] Numbering: on/off, numbering styles, start at, custom format (slice 7, slide-paragraph unit + slide-smoke); custom format canvas-only, PPTX carries style/start
+- [x] Multilevel list promotion/demotion (Tab/Shift+Tab, Alt+Shift+arrows) (slice 7, slide-paragraph unit + slide-smoke)
+- [x] Decrease/increase list level (slice 7, slide-paragraph unit + slide-smoke)
+- [x] Line spacing (single, 1.5, double, exact, multiple; space before/after) (slice 7, slide-paragraph unit + slide-smoke)
+- [x] Paragraph alignment: left, centre, right, justify, distributed (Ctrl+L/E/R/J) (slice 7, slide-paragraph unit + slide-smoke)
+- [x] Text direction (horizontal, rotate 90°/270°, stacked) (slice 7, slide-paragraph unit + slide-smoke)
 - [x] Align text in shape: top, middle, bottom; more options (slice 2, slide-smoke)
 - [ ] Convert to SmartArt (see §16)
-- [ ] Columns in text box (number, spacing)
-- [ ] Paragraph dialog (indents, spacing, tabs, line/page breaks)
-- [ ] Ruler: indent markers, tab stops (left/centre/right/decimal), margins
-- [ ] Tabs and backtab behaviour inside placeholders vs text boxes
-- [ ] AutoFit: shrink text on overflow, resize shape to fit text, do not autofit
-- [ ] Word wrap in shape, internal margins, anchor point
-- [ ] Right-to-left paragraph direction, complex-script support
+- [x] Columns in text box (number, spacing) (slice 7, slide-paragraph unit + slide-smoke)
+- [x] Paragraph dialog (indents, spacing, tabs, line/page breaks) (slice 7, slide-paragraph unit + slide-smoke)
+- [x] Ruler: indent markers, tab stops (left/centre/right/decimal), margins (slice 7, slide-paragraph unit + slide-smoke)
+- [x] Tabs and backtab behaviour inside placeholders vs text boxes (slice 7, slide-paragraph unit + slide-smoke)
+- [x] AutoFit: shrink text on overflow, resize shape to fit text, do not autofit (slice 7, slide-paragraph unit + slide-smoke)
+- [x] Word wrap in shape, internal margins, anchor point (slice 7, slide-paragraph unit + slide-smoke)
+- [x] Right-to-left paragraph direction, complex-script support (slice 7, slide-paragraph unit + slide-smoke)
 
 ### 2.5 Drawing (Home)
 
-- [ ] Shape gallery (recently used, lines, rectangles, basic, block arrows, equation, flowchart, stars/banners, callouts)
+- [x] Shape gallery (recently used, lines, rectangles, basic, block arrows, equation, flowchart, stars/banners, callouts) (slice 8, slide-drawing unit + slide-smoke; 100+ presets, search, recently used)
 - [x] Arrange: bring forward/to front, send backward/to back (slice 2, slide-smoke)
-- [ ] Arrange: selection pane entry
-- [ ] Arrange: align (left/centre/right/top/middle/bottom, relative to slide/selection)
-- [ ] Arrange: distribute horizontally/vertically
-- [ ] Arrange: rotate (90° L/R, flip horizontal/vertical, free rotate handle, exact angle)
-- [ ] Arrange: group / ungroup / regroup
-- [ ] Quick Styles gallery for shapes
-- [ ] Shape Fill (theme, standard, custom, picture, gradient, texture, no fill)
-- [ ] Shape Outline (colour, weight, dashes, arrows, no outline)
-- [ ] Shape Effects (preset, shadow, reflection, glow, soft edges, bevel, 3-D rotation)
-- [ ] Shape Format pane entry (see §13)
+- [x] Arrange: selection pane entry (slice 8, slide-drawing unit + slide-smoke)
+- [x] Arrange: align (left/centre/right/top/middle/bottom, relative to slide/selection) (slice 8, slide-drawing unit + slide-smoke; slide/selection)
+- [x] Arrange: distribute horizontally/vertically (slice 8, slide-drawing unit + slide-smoke)
+- [x] Arrange: rotate (90° L/R, flip horizontal/vertical, free rotate handle, exact angle) (slice 8, slide-drawing unit + slide-smoke; free-rotate handle + exact angle field)
+- [x] Arrange: group / ungroup / regroup (slice 8, slide-drawing unit + slide-smoke)
+- [x] Quick Styles gallery for shapes (slice 8, slide-drawing unit + slide-smoke; 12 theme-derived styles)
+- [x] Shape Fill (theme, standard, custom, picture, gradient, texture, no fill) (slice 8, slide-drawing unit + slide-smoke; picture/texture canvas, PPTX solid fallback)
+- [x] Shape Outline (colour, weight, dashes, arrows, no outline) (slice 8, slide-drawing unit + slide-smoke; cap/join/arrows PPTX round-trip)
+- [x] Shape Effects (preset, shadow, reflection, glow, soft edges, bevel, 3-D rotation) (slice 8, slide-drawing unit + slide-smoke; PPTX effectLst/scene3d round-trip)
+- [x] Shape Format pane entry (see §13) (slice 8, Drawing section in inspector)
+
 
 ### 2.6 Editing
 
-- [ ] Find (Ctrl+F) with results navigation and highlighting
-- [ ] Replace (Ctrl+H), replace all, match case / whole word
-- [ ] Select: Select All (Ctrl+A, context-aware), Select Objects, Selection Pane
-- [ ] Undo (Ctrl+Z) multi-level, redo (Ctrl+Y), repeat (F4/Ctrl+Y), undo history dropdown
-- [ ] Spellcheck as-you-type underlines (see Review)
-- [ ] AutoCorrect: capitalisation, replace text as you type, exceptions
-- [ ] AutoFit / AutoFormat as you type (bullets, ordinal, fractions, hyperlinks)
-- [ ] Smart cut-and-paste spacing adjustment
-- [ ] Drag text move/copy, double-click word, triple-click paragraph selection
+- [x] Find (Ctrl+F) with results navigation and highlighting (slice 9: results list, prev/next, canvas marks, shapes/tables/notes)
+- [x] Replace (Ctrl+H), replace all, match case / whole word (slice 9: replace one + all)
+- [x] Select: Select All (Ctrl+A, context-aware), Select Objects, Selection Pane (slice 9; pane slice 8)
+- [x] Undo (Ctrl+Z) multi-level, redo (Ctrl+Y), repeat (F4/Ctrl+Y), undo history dropdown (slice 9: labelled history, jump to step)
+- [x] Spellcheck as-you-type underlines (see Review) (slice 9: browser dictionary in text editor, toggle; custom dictionary in §10)
+- [x] AutoCorrect: capitalisation, replace text as you type, exceptions (slice 9: sentences/two capitals/days/smart quotes/dashes/symbols, user entries + exceptions)
+- [x] AutoFit / AutoFormat as you type (bullets, ordinal, fractions, hyperlinks) (slice 9; AutoFit slice 7)
+- [x] Smart cut-and-paste spacing adjustment (slice 9: paste into shape + drag move)
+- [x] Drag text move/copy, double-click word, triple-click paragraph selection (slice 9)
 
 ## 3. Insert
 
 ### 3.1 Slides / Tables / Images
 
-- [ ] New Slide (Insert tab entry, same as Home)
-- [ ] Table: insert via grid picker (rows × columns preview) (slice 2: insert table + TSV cell edit, pptx round-trip)
-- [ ] Table: Insert Table dialog (exact rows/columns)
-- [ ] Table: Draw Table (freeform grid drawing, eraser)
-- [ ] Table: Excel spreadsheet embed (insert/edit embedded workbook)
-- [ ] Pictures: from device (all common image formats, multi-select)
-- [ ] Pictures: stock images library (search, categories, licence-safe)
-- [ ] Pictures: online pictures search (Bing, Creative Commons filter)
-- [ ] Pictures: icons-as-pictures / insert from cloud (OneDrive/SharePoint)
-- [ ] Screenshot: full window gallery, screen clipping region capture
-- [ ] Photo album: create from images (layout, frame shape, captions, order, rotate, contrast/brightness, B&W)
-- [ ] Image placeholder insert + replace picture keeping crop/format
+- [x] New Slide (Insert tab entry, same as Home) (slice 10, Insert section New Slide)
+- [x] Table: insert via grid picker (rows × columns preview) (slice 10, 10×8 hover grid picker, slide-insert unit + slide-smoke)
+- [x] Table: Insert Table dialog (exact rows/columns) (slice 10, exact rows/columns inputs)
+- [x] Table: Draw Table (freeform grid drawing, eraser) (slice 10, drag border + divider clicks + eraser, unequal geometry PPTX round-trip)
+- [x] Table: Excel spreadsheet embed (insert/edit embedded workbook) (slice 10, embedded sheet with formula evaluation; PPTX writes computed table, OLE container open)
+- [x] Pictures: from device (all common image formats, multi-select) (slice 10, multi-select, aspect fit + cascade)
+- [x] Pictures: stock images library (search, categories, licence-safe) (slice 10, built-in generated licence-safe catalogue, search + categories)
+- [x] Pictures: online pictures search (Bing, Creative Commons filter) (slice 10, Openverse Creative Commons server search; Bing needs-key stated in-app)
+- [ ] Pictures: icons-as-pictures / insert from cloud (OneDrive/SharePoint) (slice 10: built-in icon catalogue inserts as pictures; cloud needs a Microsoft account connection, stated in-app)
+- [x] Screenshot: full window gallery, screen clipping region capture (slice 10, display-media capture + drag-region clipping; OS picker chooses window)
+- [x] Photo album: create from images (layout, frame shape, captions, order, rotate, contrast/brightness, B&W) (slice 10, 1/2/4 per slide, frame, captions, reorder, rotate, corrections)
+- [x] Image placeholder insert + replace picture keeping crop/format (slice 10, placeholder + replace keeps geometry/crop/frame, PPTX srcRect round-trip)
 
 ### 3.2 Illustrations: Shapes, Icons, SmartArt, Charts
 
