@@ -748,6 +748,7 @@ export * from './keychain-schema';
 export * from './mcp-token-schema';
 export * from './nodes-schema';
 export * from './pdf-schema';
+export * from './search-schema';
 
 /** SSH host registry (docs/plans/ssh-hosts.md). Key/agent auth only. */
 export const sshHosts = pgTable(
