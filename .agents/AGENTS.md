@@ -123,6 +123,11 @@ Binaries in `~/workspace/tools/`.
   (`clipboard.*`, `window.*`, `layout.*`, `view.*`, `app.*`, `tab.*`).
 - Apps may have their own sidebars, consistent with the main sidebar.
 - Everything persists localStorage + Postgres per account ("data everywhere").
+  Database target contracts (workspaces as tenant boundary, `nodes`
+  identity + subtypes, RLS, JSONB versioning, generated migrations,
+  outbox/jobs/audit, search projection, content-addressed blobs;
+  slices DB-1…DB-12, decisions D1–D11): `docs/plans/database-contracts.md`
+  (2026-12-28).
 - Save via File menu / Cmd+S. One account control only (sidebar footer).
 - No pop-out windows (removed; saved popouts restore as floating).
 - Unified chrome: sidebar/titlebar/statusbar one shell surface, no borders
