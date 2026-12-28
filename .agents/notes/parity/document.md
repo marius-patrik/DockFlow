@@ -40,7 +40,7 @@
 - [x] New blank document — verified headless gallery→blank 2026-12-27
 - [x] New from template gallery (built-in templates) — verified 7 built-ins, headless gallery 2026-12-27
 - [x] New from custom / user templates (.dotx/.dotm) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
-- [ ] Template search, categories, preview thumbnails — search + categories in Backstage bar slice25; preview thumbnails still open
+- [ ] Template search, categories, preview thumbnails — search + categories slice25; preview thumbnails (starter-content first lines, S/M/L adjustable, click creates + snapshots current to versions) landed unit-tested 2026-12-28 (#358), live-client verify pending before check
 - [ ] Open local file (all supported formats, §22)
 - [x] Open recent documents list (pinned, remove, clear) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
 - [ ] Open from server storage / account documents
