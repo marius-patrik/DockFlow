@@ -552,7 +552,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   markers + associated labels, submit disabled only while busy,
   failed submit summarises + focuses first error, invalid ports
   explained instead of silently defaulted; unit tests 5/5.
-  Remaining: the long tail of smaller forms. Phase 46,
+  Remaining: the long tail of smaller forms. Phase 48,
+  docs/plans/ux-phase48.md: adoption wave 6 — PDF split range,
+  Repository release tag (Generate notes and Publish both
+  validate) and CAD branch name; visible labels, required
+  markers, summary + inline error + focus-to-field; wiring pins
+  in form-adoption tests. Phase 46,
   docs/plans/ux-phase46.md: adoption wave 4 — Keychain OTP
   paste-URI (blank/invalid explained, no silent no-op), Document
   create-style (visible label, missing capture explained) and

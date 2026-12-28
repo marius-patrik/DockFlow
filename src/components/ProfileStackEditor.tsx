@@ -312,7 +312,7 @@ export function ProfileStackEditor() {
       toast.add({
         title: 'No profile found',
         description:
-          'Expected profile.yaml + layer YAMLs, a VS Code or Windows Terminal theme JSON, a Windows .theme file, or an iTerm2 .itermcolors file.',
+          'Expected profile.json + layer JSONs, a VS Code, Zed or Windows Terminal theme JSON, a Windows .theme file, or an iTerm2 .itermcolors file.',
       });
       return;
     }
@@ -846,3 +846,4 @@ function AddLayerRow({
     </div>
   );
 }
+          'Expected profile.yaml + layer YAMLs, a VS Code or Windows Terminal theme JSON, a Windows .theme file, or an iTerm2 .itermcolors file.',
