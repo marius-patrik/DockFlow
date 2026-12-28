@@ -247,3 +247,11 @@ import { contentControlTypst } from '../../lib/document/content-controls';
     // Structured document tag: metadata marker carries the full
     // model, the box renders the value (never the placeholder).
     return contentControlTypst(node.attrs?.control);
+import { formatCitation, normalizeSource } from '../../lib/document/references';
+    const style = (
+      ['apa', 'mla', 'chicago', 'harvard', 'ieee', 'turabian'].includes(
+        String(node.attrs?.style ?? ''),
+      )
+        ? String(node.attrs?.style)
+        : 'apa'
+    ) as never;

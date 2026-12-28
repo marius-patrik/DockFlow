@@ -362,3 +362,4 @@ import { injectCellStylesIntoXlsx } from './inject-cell-styles-into-xlsx';
   return injectCellStylesIntoXlsx(Buffer.from(buffer as ArrayBuffer), workbook);
 import { addCellStylesToXlsx } from './cell-styles-xml';
   return addCellStylesToXlsx(Buffer.from(buffer as ArrayBuffer), workbook);
+  return injectCellStylesIntoXlsx(await postProcessPageSetup(computed, buffer), workbook);

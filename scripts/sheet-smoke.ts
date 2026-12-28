@@ -787,3 +787,19 @@ const styleRoundTrip = await xlsxToWorkbook(styleBytes, 'Slice15');
   styleRoundTrip.cellStyleAssignments[styleRoundTrip.sheetOrder[0]]?.['0,1'] === 'Smoke Style',
   'slice15 assignment xlsx round-trips',
   'slice15 built-in assignment xlsx round-trips',
+  applyCellStyle as applyNamedCellStyle,
+  cellStyleCatalogue as namedCellStyleCatalogue,
+  deleteCellStyle as deleteNamedCellStyle,
+  mergeCellStyles as mergeNamedCellStyles,
+  upsertCellStyle as upsertNamedCellStyle,
+  namedCellStyleCatalogue().styles.some((style) => style.name === 'Check Cell'),
+wbStyles = applyNamedCellStyle(wbStyles, { range: 'A1:B1', styleName: 'Good' }).workbook;
+wbStyles = upsertNamedCellStyle(wbStyles, {
+wbStyles = applyNamedCellStyle(wbStyles, { range: 'A2', styleName: 'Brand' }).workbook;
+wbStyles = deleteNamedCellStyle(wbStyles, { name: 'Bad' }).workbook;
+const mergedStyles = mergeNamedCellStyles(blankWorkbook('MergeTarget'), {
+const cellStyleBytes = await workbookToXlsx(wbStyles);
+const cellStyleRoundTrip = await xlsxToWorkbook(cellStyleBytes, 'CellStyles');
+  cellStyleRoundTrip.cellStyles.some((style) => style.name === 'Brand'),
+  cellStyleRoundTrip.cellStyleAssignments[cellStyleRoundTrip.sheetOrder[0]]?.['0,0'] === 'Good',
+  cellStyleRoundTrip.deletedBuiltInCellStyles.includes('Bad'),

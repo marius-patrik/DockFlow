@@ -882,3 +882,10 @@ function StyleGallery({ categories, cellStyles, styleName, onPick }: StyleGaller
                     styleName === style.name ? 'ring-1 ring-ring' : ''
                   onClick={() => onPick(style)}
     </>
+  /** Modify the selected style's colours/bold (named-style engine). */
+  modifyCellStyle: (
+    patch: { fontColor: string; fillColor: string; bold: boolean },
+  mergeFromWorkbook: (
+            run((wb) => props.modifyCellStyle(wb, styleName, { fontColor, fillColor, bold }))
+          {props.mergeSources.map((source) => (
+            sourceId && run((wb) => props.mergeFromWorkbook(wb, Number(sourceId), onConflict))
