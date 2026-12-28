@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import {
   BAKE_TYPE_CATALOGUE,
   type BakeSettings,

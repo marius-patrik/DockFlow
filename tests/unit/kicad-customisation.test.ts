@@ -199,3 +199,5 @@ describe('kicad customisation (slice 19)', () => {
     expect(cycleSelection([], null)).toBeNull();
   });
 });
+  type PlaceableItem,
+    const items: PlaceableItem[] = [

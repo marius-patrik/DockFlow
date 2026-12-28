@@ -209,7 +209,7 @@ export const musicEnrichmentProcedures = {
       };
     }),
 
-  artistPage: protectedProcedure
+  enrichmentArtistPage: protectedProcedure
     .input(
       z.object({
         artist: z.string().min(1).max(500),

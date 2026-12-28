@@ -907,11 +907,23 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 4. **P2 delight/depth:** §14, tutorials, labs, collaboration-ready UX.
 
 Boxes flip only with verification evidence named in the same change.
+  Remaining: the long tail of smaller forms. Phase 46,
+  pins in form-adoption tests. Phase 50,
+  docs/plans/ux-phase50.md: adoption wave 8 — Source Control
+  new branch (blank Enter/click explained, one submit path),
+  Database rename table (visible label, blank explained) and
+  Video new playlist (visible label, blank explained); wiring
+  pins in form-adoption tests.)
+  pins in form-adoption tests. Phase 49,
+  docs/plans/ux-phase49.md: adoption wave 7 — 3D brush-asset
+  save name (visible label, blank explained), point-cloud new
+  attribute (blank + duplicate name explained) and CAD add-in
+  manifest (visible label, blank + server parse errors on the
+  field); wiring pins in form-adoption tests.)
 - [ ] **P1** Progressive disclosure: advanced surfaces (shell-layout edit,
   reduced motion.
 - [ ] **P1** Settings discoverability: every setting searchable by synonym
   surfaces; version + build visible in About/status.
-  Remaining: the long tail of smaller forms. Phase 46,
   pins in form-adoption tests. Phase 47,
   docs/plans/ux-phase47.md: adoption wave 5 — Database add column
   and rename column (visible labels, blank explained) and Music

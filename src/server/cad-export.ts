@@ -365,7 +365,7 @@ export function createCadExportRouter(deps: CadExportDeps) {
     document: designInput,
     designName: z.string().trim().min(1).max(200).default('Dockflow CAD'),
     format: z.string().min(1).max(50),
-    options: optionsInput.default({}),
+    options: optionsInput.prefault({}),
   });
 
   return t.router({
@@ -506,7 +506,7 @@ export function createCadExportRouter(deps: CadExportDeps) {
           document: designInput,
           designName: z.string().trim().min(1).max(200).default('Dockflow CAD'),
           format: z.enum(['csv', 'xlsx']).default('csv'),
-          options: optionsInput.default({}),
+          options: optionsInput.prefault({}),
         }),
       )
       .mutation(async ({ ctx, input }) => {
