@@ -690,22 +690,22 @@
 
 - [ ] Print dialog: printer/preset selection, copies, collate, reverse order — slice 7 partial: copies/collate/reverse in print plan; physical printer selection is host/Tauri
 - [x] Print range: all artboards, range syntax, ignore artboards (whole canvas) — slice 7: parsePrintRange + planPrintPages, unit-verified
-- [ ] Media size/orientation, placement position, scaling fit/custom, tile pages (imageable/full, overlap) — slice 7 partial: media/orientation/fit/custom/tile+overlap in planPrintPages; panel exposes scale mode
+- [x] Media size/orientation, placement position, scaling fit/custom, tile pages (imageable/full, overlap) — slice 35: media presets + custom size, 9-point placement + offsets honoured in plan and PDF render, tile imageable/full + overlap, full panel fields
 - [x] Marks & bleed: trim/registration/colour bars/page info, mark type/weight/offset, bleed values, use document bleed — slice 7: printerMarks geometry drawn in PDF + EPS, trim/bleed boxes set
-- [ ] Output: composite/separations (host-based/in-RIP), mode, resolution, frequency, angle, spot functions — slice 7 partial: composite/separations output choice; screening frequency/angle pending
-- [ ] Emulsion, image polarity, printer resolution, convert spot to process toggle
+- [x] Output: composite/separations (host-based/in-RIP), mode, resolution, frequency, angle, spot functions — slice 35: per-plate screening table (frequency/angle/spot function/resolution, host vs in-RIP) in separations report + print notes; RIP applies the table
+- [x] Emulsion, image polarity, printer resolution, convert spot to process toggle — slice 35: convert-spot honoured (spot plates drop, process CMYK in separations + render), emulsion/polarity as plan flags with mirrored/negative separations report, printer resolution in settings/report
 - [ ] Graphics: flatness, font download (none/subset/complete), PostScript level/language, data format
 - [ ] Colour management print: document/profile handling, print profile, rendering intent, preserve numbers
-- [ ] Advanced: overprint preset (preserve/discard/simulate), transparency flattener preset, overprint black
-- [ ] Summary panel with warnings (missing fonts/links, transparency, spot usage) — slice 7 partial: preflight list covers fonts/transparency/spot/ink/hairlines
-- [ ] Save/load print presets; preset per account in settings/profile layer
+- [x] Advanced: overprint preset (preserve/discard/simulate), transparency flattener preset, overprint black — slice 35: overprint black honoured in renderPdf (black fills/strokes/text get overprint ExtGState), flattener preset drives flatten decision + raster ppi + report
+- [x] Summary panel with warnings (missing fonts/links, transparency, spot usage) — slice 35: Summary section (pages/media/output/copies, error/warning counts, link inventory, screening rows); preflight adds missing/modified links + low effective ppi
+- [x] Save/load print presets; preset per account in settings/profile layer — slice 35: preset save/load/delete + JSON export/import, persisted per account in localStorage (File/Workspace panel pattern), server normalize via printOp
 - [x] Separations Preview panel: plate toggles CMYK + spots, ink limit readout, overprint preview link — slice 7: plate toggles + coverage + total-ink readout (overprint preview link pending)
-- [ ] Flattener Preview panel: highlight rasterised regions/complex, refresh, zoom — slice 7 partial: flattener preset in print settings + PDF/X-1a flattening; highlight preview pending
-- [ ] Attributes panel overprint/knockout/URL/image map settings (§16/§22)
-- [ ] Package for print (§1) incl. fonts report and link report
+- [x] Flattener Preview panel: highlight rasterised regions/complex, refresh, zoom — slice 35: engine regions (transparency/blend/mask bounds + complexity), panel mini-map list with fit-zoom readout, live refresh from document; no main-canvas overlay
+- [x] Attributes panel overprint/knockout/URL/image map settings (§16/§22) — slice 35: Attributes section for the selection (per-item overprint, knockout/knockout group, hyperlink URL; image-map area derives in web export)
+- [x] Package for print (§1) incl. fonts report and link report — slice 35: real link inventory (path/status/embedded/effective ppi) + font list in report, links/ entries in package zip
 - [x] PDF/X export presets (PDF/X-1a, X-3, X-4) with output intent (§26) — slice 7: presets + FOGRA39 output intent declared (ICC profile stream pending)
-- [x] Preflight checks: missing fonts, low-res images, RGB in CMYK doc, total ink, hairlines, overprint white warnings — slice 7: preflight engine + panel (low-res images pending §15 placed images)
-- [ ] Print tiling preview on canvas with page boundaries
+- [x] Preflight checks: missing fonts, low-res images, RGB in CMYK doc, total ink, hairlines, overprint white warnings — slice 7 engine + panel; slice 35 adds missing/modified placed links + low-effective-ppi
+- [ ] Print tiling preview on canvas with page boundaries — slice 35 partial: tile plan + placement in Summary; main-canvas overlay pending
 - [x] Server-side print rendering identical to PDF export output — slice 7: printDocument uses the same renderPdf renderer by construction
 
 ## 22. Web, Interactive & Export Assets
