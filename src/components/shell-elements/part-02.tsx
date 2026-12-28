@@ -395,11 +395,8 @@ export const CHEVRON_ICONS = {
 } as const;
 
 /** Placeable chevron: direction from the element id, action from props
- *  (inspector-editable). Decorative by default — a chevron never
- *  collapses the sidebar unless its action is explicitly set. */
-/** Placeable chevron: decorative by default (Patrik 2026-12-28 — a
- *  chevron must not collapse the sidebar unless the inspector action
- *  explicitly says so). */
+ *  (inspector-editable). Decorative by default (Patrik 2026-12-28) — a
+ *  chevron never collapses the sidebar unless its action is explicitly set. */
 export function ChevronElement({ instance, region }: ShellElementProps) {
   const { toggleSidebar } = useSidebar();
   const Icon = CHEVRON_ICONS[instance.elementId as keyof typeof CHEVRON_ICONS] ?? ChevronRight;

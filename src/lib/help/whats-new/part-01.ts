@@ -7,6 +7,10 @@ export const WHATS_NEW_PART: WhatsNewEntry[] = [
     title:
       'Forms explain themselves: creating a GitHub label or milestone, saving a Sheet theme, setting Music artwork from a URL and renaming a genre now label their fields and explain a blank value instead of silently disabling the button',
     surface: 'Repository, Sheet, Music',
+  },
+  {
+    date: '2026-12-28',
+    title:
       'Appearance tab owns every appearance setting (layout, profiles & themes, theme variables, pinned panels, window rules, shell-layout editing); Settings is now Preferences with everything else — nothing duplicated',
     surface: 'Appearance / Preferences',
     target: { kind: 'panel', panelId: 'appearance' },
