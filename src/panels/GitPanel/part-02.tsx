@@ -36,6 +36,8 @@ import { sendItemsToComposer } from '@/lib/context-bus';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { useKeyCommand } from '@/lib/keybindings';
 import { useOmnibarContribution } from '@/lib/omnibar';
+import { buildSuccessToast } from '@/lib/panel-states/build-success-toast';
+import { celebrateMilestone } from '@/lib/panel-states/celebrate-milestone';
 import { useSetting } from '@/lib/settings';
 import { suggestBranchName } from '@/lib/smart-defaults/suggest-branch-name';
 import { useToolbarContributions } from '@/lib/toolbar';
@@ -96,7 +98,15 @@ export function GitPanel() {
       onSuccess: async () => {
         setCommitMessage('');
         setSelected(null);
-        toast.add({ title: 'Committed' });
+        if (
+          !celebrateMilestone({
+            id: 'first-commit',
+            title: t('panelStates.firstCommitTitle'),
+            description: t('panelStates.firstCommitBody'),
+          })
+        ) {
+          toast.add(buildSuccessToast({ title: t('panelStates.committed') }));
+        }
         await invalidateGit();
       },
       onError,
@@ -570,11 +580,7 @@ export function GitPanel() {
   if (status.isPending) return <PanelLoading label="Loading source control…" />;
   if (status.isError) {
     return (
-      <PanelEmpty
-        icon={<GitBranch />}
-        title="No git repository"
-        description={status.error.message}
-      />
+      <PanelEmpty kind="offline" title="No git repository" description={status.error.message} />
     );
   }
 
@@ -606,7 +612,7 @@ export function GitPanel() {
               <DiffView selected={selected} view={diffView} />
             ) : (
               <PanelEmpty
-                icon={<GitCommitHorizontal />}
+                kind="no-results"
                 title="No file selected"
                 description="Pick a staged, changed or untracked file on the left."
               />

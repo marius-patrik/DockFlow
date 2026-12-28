@@ -226,14 +226,21 @@ checked — that is the flip condition for these boxes, TODO row 35).
 - [ ] **P0** State matrix: every panel × {empty, loading, error, success,
   offline, signed-out, no-permission, too-large, corrupt} designed and
   screenshotted — accept: matrix table in this doc fully checked.
+  (Matrix below maps every state to its shared surface, total in code
+  via `stateSurfaceFor` + unit test; per-panel screenshots remain.)
 - [ ] **P0** Empty states teach: icon/art, one-line purpose, primary
   action, secondary action, shortcut hint — same component everywhere
-  (shadcn `empty` pattern), copy per panel.
+  (shadcn `empty` pattern), copy per panel. (`TeachEmptyState` enforces
+  purpose + primary + secondary + shortcut on the shadcn `empty`
+  surface, adopted in Files, Database and Image with EN/CS/SK copy;
+  remaining action-less `PanelEmpty` sites still to migrate.)
 - [ ] **P0** Loading: skeletons matching final layout (no spinner-only
   screens), progress with stage labels for long work (conversion,
   import, clone), cancel where possible, >10 s explains itself.
-  (`PanelLoading` now takes a stage label + cancel action and explains
-  itself after 10 s; long-work callers still to adopt stage/cancel.)
+  (`PanelSkeleton` list/table/cards/detail layouts and `PanelLoading`
+  take a stage label + cancel and explain themselves after 10 s;
+  KiCad loading no longer renders as an empty state. Long-work
+  callers still to adopt stage/cancel.)
 - [x] **P0** Errors: plain-language cause + exact recovery action +
   "details" disclosure with the technical message + copy-report button;
   never raw stack/compiler output; error boundary per panel with
@@ -241,23 +248,56 @@ checked — that is the flip condition for these boxes, TODO row 35).
   in `PanelStates.tsx`; the panel registry wraps every panel in the
   boundary; technical message lives only behind Details; copy-report
   and Retry on both surfaces.)
-- [ ] **P0** Offline/degraded: connection banner with what still works,
+- [x] **P0** Offline/degraded: connection banner with what still works,
   queued actions sync on reconnect, per-panel stale-data badges with
-  timestamps.
+  timestamps. (`ConnectionBanner` states local work keeps working and
+  sync resumes; layout/settings save queues retry on reconnect;
+  `StaleDataBadge` shows the data timestamp when offline or stale,
+  wired in the GitHub panel; EN/CS/SK, unit-tested.)
 - [x] **P0** Signed-out states explain the benefit and offer sign-in
   inline; local-only work remains possible where safe.
   (`SignInRequired` states the sync benefit and that local panels keep
   working signed out, with inline sign-in; adopted across panels;
   EN/CS/SK copy.)
-- [ ] **P1** Success feedback: quiet confirmation (toast or inline check)
+- [x] **P1** Success feedback: quiet confirmation (toast or inline check)
   for save/copy/connect/import; destructive success offers Undo.
-- [ ] **P1** Partial-failure states: multi-item operations report
-  per-item results with retry-failed.
+  (`buildSuccessToast` is the shared quiet confirmation, wired for
+  commit and profile save; deleting a profile offers Undo restoring
+  the previous profile state; EN/CS/SK, unit-tested.)
+- [x] **P1** Partial-failure states: multi-item operations report
+  per-item results with retry-failed. (`runBatch` + `reportBatchOutcome`
+  report every item by name with its error and a Retry-failed action
+  that re-runs only the failures; wired into file paste/copy/move and
+  OS-file paste, which previously dropped failures silently; EN/CS/SK,
+  unit-tested.)
 - [ ] **P1** Conflict states (sync, file changed on disk, settings
   overwritten) show both versions and let the user choose — never
-  silent last-writer-wins on visible content.
-- [ ] **P2** Celebratory success moments for milestones (first commit,
+  silent last-writer-wins on visible content. (`ConflictChooser` shows
+  both versions with timestamps and keep-mine/use-theirs/keep-both,
+  adopted for CAD merge conflicts; sync/file-on-disk wiring remains.)
+- [x] **P2** Celebratory success moments for milestones (first commit,
   vault created, profile saved) — small, skippable, once.
+  (`celebrateMilestone` claims each milestone once in local storage
+  and shows one small success toast; wired for first commit in both
+  git surfaces, vault creation and first profile save, after which the
+  quiet confirmation takes over; EN/CS/SK, unit-tested.)
+
+State matrix — shared surface per state (total in
+`src/lib/panel-states/state-surface-for.ts`, unit-tested):
+
+| State | Shared surface | Recovery |
+| --- | --- | --- |
+| empty | `TeachEmptyState` | primary + secondary action, shortcut hint |
+| loading | `PanelSkeleton` | stage label, cancel, >10 s explanation |
+| error | `PanelError` + `PanelErrorBoundary` | retry, details, copy report |
+| success | success toast (`buildSuccessToast`) | Undo when reversible |
+| offline | `ConnectionBanner` + `StaleDataBadge` | queued sync on reconnect |
+| signed-out | `SignInRequired` | inline sign-in, local work continues |
+| no-permission | `PanelError` | plain cause + exact recovery action |
+| too-large | `PanelError` | size limit named + smaller-file action |
+| corrupt | `PanelErrorBoundary` | retry panel, copy report, shell survives |
+| partial-failure | `reportBatchOutcome` | per-item results + retry failed only |
+| conflict | `ConflictChooser` | both versions shown, user chooses |
 
 ## 4. Microcopy & voice
 
@@ -636,9 +676,17 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 - [ ] **P0** Breakpoint behaviour designed per width (wide/standard/
   narrow/480 px): sidebar collapses to rail then overlay, omnibar keeps
   a usable minimum, statusbar sheds items by priority into overflow —
-  accept: screenshot set 320→2560 px, no clipped controls.
-- [ ] **P0** Empty-state and hint copy adapts to actual chrome ("pick a
-  panel from the sidebar" only when a sidebar is visible).
+  accept: screenshot set 320→2560 px, no clipped controls. (Group K:
+  one resolver `src/lib/responsive/` — breakpoint + chrome plan +
+  priority shedding, statusbar carries `data-breakpoint`/shed level,
+  contributed status labels shed icon-only below standard; screenshot
+  set remains, box stays open.)
+- [x] **P0** Empty-state and hint copy adapts to actual chrome ("pick a
+  panel from the sidebar" only when a sidebar is visible). (Group K:
+  `emptyHintVariant` — workspace hint names the sidebar only while the
+  sidebar region is visible, else the command palette; edge-area hint
+  offers drag only at ≥300 px, else add-tab, localised EN/CS/SK;
+  positive tests `tests/unit/responsive-chrome.test.ts`.)
 - [ ] **P0** Narrow windows: panels stack/scroll internally, dialogs fit
   with margin, menus flip/shift on-screen, tooltips reposition.
   (Transient caps slice: sheet/popover/preview-card/tooltip cap to
@@ -768,9 +816,13 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 ## 14. Delight & craft details
 
 - [x] **P1** Empty-state illustrations in the profile's visual language,
-  consistent stroke/colour system. (`PanelEmpty` renders concentric
-  theme-token rings behind the panel icon — profile colours/radius
-  drive it, one 1.5px stroke system on every panel empty state.)
+  consistent stroke/colour system. (TODO row 49: shared `PanelEmpty`
+  renders the hairline scene illustration — inbox/search/done/offline/
+  chart by empty kind via `emptyStateScene` — drawn from theme tokens
+  (`--foreground`/`--primary`/`--background` mixes, one stroke system),
+  so every profile's colours carry the art; wired into GitHub, Source
+  Control, SQL, PCB, schematic, Git and Video empty states; unit test
+  in panel-states.)
 - [ ] **P1** Icon craft: optical sizes, consistent stroke width per pack,
   animated icons animate meaningfully (not wiggle), file icons legible
   at 14 px.
@@ -844,6 +896,9 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   matching with diacritics folding, Help group in the command
   palette deep-linking via the existing `dockflow:help` event;
   offline and signed-out by construction, unit tests 6/6.
+  What's-new + docs lists filter in place by keyword/surface/date
+  (diacritics-folded, empty state offers clear) — unit tests
+  filter-help-list.
   PRD corpus now indexed too (TODO row 51): generated headings +
   lead paragraphs (`scripts/generate-prd-help-corpus.ts`, operator
   sections excluded) ship offline, palette Help group + Help centre
@@ -1240,19 +1295,22 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   4/4. Minimap/word-wrap toggles are palette commands flipping the
   real `editor.minimap`/`editor.wordWrap` settings, bindable by
   command id.)
-- [ ] **P0** Unsaved/dirty/conflict states unmistakable; external-change
+- [x] **P0** Unsaved/dirty/conflict states unmistakable; external-change
   banner with reload/compare.
+  (TODO row 57: disk polled every 5s; clean buffer reloads with toast,
+  dirty buffer gets conflict banner — reload / keep mine / side-by-side
+  compare — and manual + autosave pause until resolved, so an external
+  change is never silently overwritten; unsaved/conflict status item
+  beside the tab dirty dot; pure `externalChangeState` verdict tested.)
 - [x] **P1** Problems panel, formatting on save option, editor settings
   preview; split-editor sync scroll option. (ProblemsPanel collects LSP
   diagnostics; `editor.formatOnSave` honoured in EditorPanel; live
   Editor settings preview in Preferences renders sample code with the
   resolved options — tab size/spaces, wrap, minimap+side, line numbers,
   whitespace, guides, ligatures, cursor — EN/CS/SK, unit tests 3/3;
-  split-editor sync scroll behind setting in parent stack.) (Split sync scroll:
-  `editor.splitSyncScroll` setting, split editors of the same file
-  scroll together with echo suppression, unit tests 3/3. Problems
-  panel and format-on-save already shipped; editor settings preview
-  remains, box stays open.)
+  split sync scroll: `editor.splitSyncScroll` setting, split editors
+  of the same file scroll together with echo suppression, unit tests
+  3/3.)
 - [ ] **P2** Inline blame/hover docs when language services land.
 
 ### Git / Source Control

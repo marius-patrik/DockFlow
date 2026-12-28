@@ -9,7 +9,7 @@ import {
 import { TriangleAlert } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Database, Play } from '@/components/AnimatedIcon';
+import { Play } from '@/components/AnimatedIcon';
 import { PanelEmpty, PanelError } from '@/components/PanelStates';
 import { Tip } from '@/components/Tip';
 import {
@@ -379,7 +379,7 @@ export function SqlTab({ connectionId, engine }: { connectionId: number | null; 
           </>
         ) : (
           <PanelEmpty
-            icon={<Database className="size-6" />}
+            kind="no-data"
             title="No results yet"
             description="Write SQL above and run it. Read-only mode rejects writes at the Postgres level."
           />

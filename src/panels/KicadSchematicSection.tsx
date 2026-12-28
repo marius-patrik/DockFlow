@@ -1,4 +1,3 @@
-import { CircuitBoard } from 'lucide-react';
 import { BoardSyncSection } from '@/components/kicad/BoardSyncSection';
 import { DesignBlocksSection } from '@/components/kicad/DesignBlocksSection';
 import { SchematicCanvasSection } from '@/components/kicad/SchematicCanvasSection';
@@ -574,7 +573,7 @@ export function KicadSchematicSection({ state }: { state: KicadPanelState }) {
         {schematic.symbols.length === 0 && schematic.sheets.length === 0 && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
             <PanelEmpty
-              icon={<CircuitBoard />}
+              kind="nothing-yet"
               title="Schematic"
               description="Pick a symbol from the library, click to place it, then wire pins together. Import a .kicad_sch from the File menu."
             />

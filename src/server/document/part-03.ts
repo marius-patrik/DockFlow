@@ -25,6 +25,7 @@ import { assertWriteBaseCurrent } from '../assert-write-base-current';
 import {
   convertToPdf,
   isBinaryPandocFormat,
+  missingToolMessage,
   PANDOC_FORMATS,
   pandocConvert,
   toolVersions,
@@ -281,6 +282,7 @@ export const documentProceduresPart03 = {
         if (input.to === 'pdf') {
           const { pdf } = await convertToPdf(input.from, bytes);
           return {
+            unavailable: null,
             format: 'pdf' as const,
             text: null,
             dataBase64: pdf.toString('base64'),
@@ -295,18 +297,30 @@ export const documentProceduresPart03 = {
         });
         return isBinaryPandocFormat(input.to)
           ? {
+              unavailable: null,
               format: input.to,
               text: null,
               dataBase64: output.toString('base64'),
               bytes: output.length,
             }
           : {
+              unavailable: null,
               format: input.to,
               text: output.toString('utf8'),
               dataBase64: null,
               bytes: output.length,
             };
       } catch (error) {
+        const unavailable = missingToolMessage(error);
+        if (unavailable) {
+          return {
+            unavailable,
+            format: input.to,
+            text: null,
+            dataBase64: null,
+            bytes: 0,
+          };
+        }
         throw toolError(error);
       }
     }),
@@ -319,8 +333,19 @@ export const documentProceduresPart03 = {
           ? withTypstPreamble(input.source, input.pageSetup)
           : input.source;
         const { pdf, warnings } = await typstCompile(source);
-        return { dataBase64: pdf.toString('base64'), bytes: pdf.length, warnings };
+        return {
+          unavailable: null,
+          dataBase64: pdf.toString('base64'),
+          bytes: pdf.length,
+          warnings,
+        };
       } catch (error) {
+        // Live preview recompiles on edit: a missing typst binary is
+        // typed unavailable here too, not a 412 per keystroke pause.
+        const unavailable = missingToolMessage(error);
+        if (unavailable) {
+          return { unavailable, dataBase64: null, bytes: 0, warnings: '' };
+        }
         throw toolError(error);
       }
     }),

@@ -26,8 +26,15 @@ export interface ProbeInput {
   regions: ProbeRegion[];
   /** `.dockflow-main-card` positioning box, when present. */
   mainCard?: ProbeRect | undefined;
-  /** Pinned surface (dock / activity bar) + its buttons, when present. */
-  pinned?: { kind: string; rect: ProbeRect; buttons: ProbeRect[] } | undefined;
+  /**
+   * Pinned surface (dock / activity bar) + its pinned-app buttons, when
+   * present. `gap` is the surface's own spacing token in px
+   * (`--dock-gap` / `--activitybar-gap`, which profiles pin away from
+   * `--shell-spacing`); absent = shell spacing.
+   */
+  pinned?:
+    | { kind: string; rect: ProbeRect; buttons: ProbeRect[]; gap?: number | undefined }
+    | undefined;
   /** `general.pinnedDockOffset` setting, for the floating dock. */
   dockOffset?: number | undefined;
   /** Live `--min-target-size` in px; absent = target checks skipped. */

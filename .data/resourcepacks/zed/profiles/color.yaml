@@ -187,7 +187,7 @@ settings:
       --ring-width: 1px
       --highlight-width: 0px
       --highlight-glow-blur: 0px
-      --min-target-size: 24px
+      --min-target-size: 22px
       --font-sans: '"Zed Sans", "IBM Plex Sans", -apple-system, BlinkMacSystemFont,
         "Segoe UI", sans-serif'
       --font-mono: '"Zed Mono", "IBM Plex Mono", ui-monospace, monospace'
@@ -395,7 +395,7 @@ settings:
       --ring-width: 1px
       --highlight-width: 0px
       --highlight-glow-blur: 0px
-      --min-target-size: 24px
+      --min-target-size: 22px
       --font-sans: '"Zed Sans", "IBM Plex Sans", -apple-system, BlinkMacSystemFont,
         "Segoe UI", sans-serif'
       --font-mono: '"Zed Mono", "IBM Plex Mono", ui-monospace, monospace'

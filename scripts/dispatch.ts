@@ -17,6 +17,7 @@
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { classifyBranches, wipDecision } from './branch-hygiene-classify';
+import { admissionDecision } from './landing-policy';
 
 const root = path.resolve(import.meta.dir, '..');
 const task = process.argv[2];
@@ -65,16 +66,51 @@ if (!process.env.DOCKFLOW_ALLOW_OVER_WIP) {
     nowUnix: Math.floor(Date.now() / 1000),
     minAgeMinutes: 0,
   });
+  // Dirty worktrees count toward WIP (was hardcoded 0: dispatch
+  // admitted past the limit while agents held dirty trees).
+  // Early-stop once dirty alone reaches the limit.
+  const wipLimit = Number(process.env.DOCKFLOW_WIP_LIMIT ?? 24) || 24;
+  let dirtyCount = 0;
+  const wtPaths = git(['worktree', 'list', '--porcelain'])
+    .filter((l) => l.startsWith('worktree '))
+    .map((l) => l.slice(9));
+  for (const wt of wtPaths) {
+    if (tips.length + dirtyCount >= wipLimit) break;
+    const status = Bun.spawnSync(['git', '-C', wt, 'status', '--porcelain'], {
+      stdout: 'pipe',
+      stderr: 'pipe',
+    });
+    if (status.exitCode === 0 && status.stdout.toString().trim()) dirtyCount++;
+  }
   const decision = wipDecision({
     tips: tips.length,
-    dirty: 0,
-    limit: Number(process.env.DOCKFLOW_WIP_LIMIT ?? 24) || 24,
+    dirty: dirtyCount,
+    limit: wipLimit,
     slug: task,
   });
   if (!decision.allowed) {
     console.error(`dispatch: ${decision.reason} (tips: ${tips.join(', ')})`);
     console.error('dispatch: run bun run branches:hygiene --apply, land ready PRs, retry');
     process.exit(1);
+  }
+  // Admission freeze (lever C, ADR-0036): at mega pile size new
+  // production slices only grow the invalidation blast radius.
+  // gh failure fails open with a warning (offline Mac dispatch);
+  // the WIP limit above still applies.
+  const gh = Bun.spawnSync(
+    ['gh', 'pr', 'list', '--base', 'dev', '--state', 'open', '--json', 'isDraft', '--limit', '200'],
+    { cwd: root, stdout: 'pipe', stderr: 'pipe' },
+  );
+  if (gh.exitCode === 0) {
+    const prs = JSON.parse(gh.stdout.toString()) as { isDraft: boolean }[];
+    const ready = prs.filter((pr) => !pr.isDraft).length;
+    const admission = admissionDecision({ readyPrs: ready, slug: task });
+    if (!admission.allowed) {
+      console.error(`dispatch: ${admission.reason}`);
+      process.exit(1);
+    }
+  } else {
+    console.error('dispatch: WARNING ready-PR count unavailable (gh), admission gate skipped');
   }
 }
 
@@ -92,7 +128,9 @@ const proc = Bun.spawn(
 );
 const out = await new Response(proc.stdout).text();
 if ((await proc.exited) !== 0) {
-  console.error('dispatch: slot claim failed — queue the task, do not share a checkout');
+  console.error(
+    'dispatch: slot claim failed (load-aware admission may have refused, exit 75) — queue the task, do not share a checkout',
+  );
   process.exit(1);
 }
 const slot = JSON.parse(out.slice(out.indexOf('{'))) as {

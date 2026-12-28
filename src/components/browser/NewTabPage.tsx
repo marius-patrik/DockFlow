@@ -72,7 +72,7 @@ export function NewTabPage(props: NewTabPageProps) {
         <button
           type="button"
           onClick={() => focusOmnibar()}
-          className="flex h-11 w-full items-center gap-3 rounded-full border border-input bg-background px-4 text-left text-base text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+          className="flex h-11 w-full items-center gap-3 rounded-(--input-radius) border border-input bg-background px-4 text-left text-base text-muted-foreground hover:bg-accent hover:text-accent-foreground"
         >
           <BrowserIcons.search className="size-4 shrink-0 opacity-50" />
           <span className="min-w-0 flex-1 truncate">{t('browser.searchOrUrl')}</span>

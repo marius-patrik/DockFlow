@@ -221,10 +221,14 @@ export function ProblemsStatusElement({ region }: StatusElementProps) {
 
 function PanelStatusItem({ item, region }: { item: ToolbarStatusItem; region: ShellRegionId }) {
   const shed = statusItemShedClass(item.priority, region);
+  // §11 shedding: below the standard breakpoint a contributed item with
+  // an icon goes icon-only (the tooltip + aria-label keep its name);
+  // label-only items keep their text — it is the whole signal.
+  const shedLabel = region === 'statusbar' && item.icon;
   const label = (
     <>
-      {item.icon ? <item.icon className="size-3.5" /> : null}
-      {item.label}
+      {item.icon ? <item.icon className="size-3.5 shrink-0" /> : null}
+      <span className={shedLabel ? 'max-[959px]:hidden' : undefined}>{item.label}</span>
     </>
   );
   if (item.menu && item.menu.length > 0) {
@@ -232,7 +236,13 @@ function PanelStatusItem({ item, region }: { item: ToolbarStatusItem; region: Sh
       <DropdownMenu>
         <Tip content={item.tooltip ?? item.label}>
           <DropdownMenuTrigger
-            render={<button type="button" className={`${statusButtonClass(region)} ${shed}`} />}
+            render={
+              <button
+                type="button"
+                aria-label={item.label}
+                className={`${statusButtonClass(region)} ${shed}`}
+              />
+            }
           >
             {label}
           </DropdownMenuTrigger>
@@ -303,6 +313,7 @@ function PanelStatusItem({ item, region }: { item: ToolbarStatusItem; region: Sh
       <Tip content={item.tooltip ?? item.label}>
         <button
           type="button"
+          aria-label={item.label}
           onClick={item.onSelect}
           className={`${statusButtonClass(region)} ${shed}`}
         >

@@ -87,6 +87,10 @@ export function useDocumentConversion({
         inputBase64,
         standalone,
       });
+      // Missing converter arrives as typed unavailable (no 412 in
+      // the console); surface it through the callers' existing
+      // error path (toast / load failure) exactly once per attempt.
+      if (result.unavailable) throw new Error(result.unavailable);
       return result;
     },
     [client],
@@ -166,6 +170,9 @@ export function useDocumentConversion({
     const result = await client.document.compileTypst.mutate({
       source: await withPageSetupSource(body, current.pageSetup),
     });
+    if (result.unavailable || !result.dataBase64) {
+      throw new Error(result.unavailable ?? 'Typst compilation unavailable');
+    }
     return base64ToBytes(result.dataBase64);
   }, [client, pdfBytes, toTypstBody, withPageSetupSource, stateRef]);
 

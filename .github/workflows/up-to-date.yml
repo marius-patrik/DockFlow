@@ -1,4 +1,6 @@
-# Required strict check on dev+main (Patrik 2026-12-28): a PR merges
+# Batch/promotion PRs only (CI redesign 2026-12-28): per-slice PRs
+# skip; strict up-to-date on every slice made 35/58 roots BEHIND
+# and cancelled 59% of CI. A batch PR merges
 # only when its head contains the current base tip. Own workflow so
 # the required check never queues behind the heavy CI jobs; the
 # compare API answers ancestor-ness with no checkout at all.
@@ -22,7 +24,7 @@ concurrency:
 jobs:
   up-to-date:
     name: Up to date with base
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    if: (startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

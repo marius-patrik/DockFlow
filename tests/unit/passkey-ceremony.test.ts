@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { passkeyCeremonyOutcome } from '../../src/lib/auth-form/passkey-ceremony-outcome';
 import { passkeyDeleteWarning } from '../../src/lib/auth-form/passkey-delete-warning';
+import { passkeyEnrolReadiness } from '../../src/lib/auth-form/passkey-enrol-readiness';
 
 describe('passkey ceremony outcome', () => {
   test('cancelled enrol returns silently to the form', () => {
@@ -55,5 +56,62 @@ describe('passkey delete warning', () => {
     expect(passkeyDeleteWarning({ passkeyCount: 3, twoFactorEnabled: false })).toBe(
       'Delete this passkey?',
     );
+  });
+});
+
+describe('passkey enrol readiness', () => {
+  const ready = {
+    configLoaded: true,
+    serverConfigured: true,
+    ceremonyOrigins: ['https://desktop.example.ts.net:8443'],
+    currentOrigin: 'https://desktop.example.ts.net:8443',
+    isSecureContext: true,
+    hasPublicKeyCredential: true,
+  };
+
+  test('desktop origin with server config enrols', () => {
+    expect(passkeyEnrolReadiness(ready)).toEqual({ kind: 'ready' });
+  });
+
+  test('loading config says it is checking', () => {
+    expect(passkeyEnrolReadiness({ ...ready, configLoaded: false })).toEqual({
+      kind: 'checking',
+      message: 'Checking passkey availability…',
+    });
+  });
+
+  test('unconfigured server names the env and the derivation route', () => {
+    const result = passkeyEnrolReadiness({
+      ...ready,
+      serverConfigured: false,
+      ceremonyOrigins: [],
+    });
+    expect(result.kind).toBe('server-off');
+    if (result.kind !== 'ready') expect(result.message).toContain('PASSKEY_RP_ID');
+  });
+
+  test('insecure page names the https route and current origin', () => {
+    const result = passkeyEnrolReadiness({
+      ...ready,
+      currentOrigin: 'http://192.168.1.10:5173',
+      isSecureContext: false,
+    });
+    expect(result.kind).toBe('insecure');
+    if (result.kind !== 'ready') expect(result.message).toContain('http://192.168.1.10:5173');
+  });
+
+  test('unsupported browser names browsers that enrol', () => {
+    const result = passkeyEnrolReadiness({ ...ready, hasPublicKeyCredential: false });
+    expect(result.kind).toBe('unsupported');
+    if (result.kind !== 'ready') expect(result.message).toContain('Chrome');
+  });
+
+  test('origin mismatch names the enrolment address and this page', () => {
+    const result = passkeyEnrolReadiness({ ...ready, currentOrigin: 'https://other.example:8443' });
+    expect(result.kind).toBe('origin-mismatch');
+    if (result.kind !== 'ready') {
+      expect(result.message).toContain('https://desktop.example.ts.net:8443');
+      expect(result.message).toContain('https://other.example:8443');
+    }
   });
 });

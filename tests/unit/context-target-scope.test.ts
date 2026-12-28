@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { resolveContextTarget } from '@/lib/context-target';
+import { ctxAttrs, resolveContextTarget } from '@/lib/context-target';
 
 /** Minimal element stub: closest() matches exact selector strings. */
 class El {
@@ -81,5 +81,24 @@ describe('context target panel scope', () => {
     expect(target.type).toBe('chrome');
     expect(target.panelId).toBeUndefined();
     expect(target.inPanelContent).toBe(false);
+  });
+});
+
+describe('ctxAttrs attribute names', () => {
+  test('camelCase payload keys become lowercase kebab-case data attributes', () => {
+    const attrs = ctxAttrs('kicad-symbol', { label: 'Device:R', libId: 'Device:R' });
+    expect(attrs).toEqual({
+      'data-ctx-type': 'kicad-symbol',
+      'data-ctx-label': 'Device:R',
+      'data-ctx-lib-id': 'Device:R',
+    });
+    for (const name of Object.keys(attrs)) expect(name).toBe(name.toLowerCase());
+  });
+
+  test('already kebab-case keys and undefined values pass through unchanged', () => {
+    expect(ctxAttrs('pinned-app', { 'panel-id': 'diagram', label: undefined })).toEqual({
+      'data-ctx-type': 'pinned-app',
+      'data-ctx-panel-id': 'diagram',
+    });
   });
 });

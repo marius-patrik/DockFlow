@@ -2,9 +2,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { parentalPinErrors } from '@/lib/parental-pin-errors';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
 import { redactStreamUrl, VIDEO_PRIVACY_CATALOGUE } from '@/lib/video-privacy';
@@ -23,6 +26,7 @@ export function VideoPrivacySection() {
   const networkFetch = useSetting<boolean>('video.networkMetadataFetch');
   const ratingCap = useSetting<string>('video.parentalRatingCap');
   const [pin, setPin] = useState('');
+  const [pinSubmitted, setPinSubmitted] = useState(false);
   const [preview, setPreview] = useState('');
   const pinStatus = useQuery(trpc.video.parentalPinStatus.queryOptions());
   const invalidatePin = () =>
@@ -70,7 +74,24 @@ export function VideoPrivacySection() {
       onError: (error) => toast.add({ type: 'error', title: error.message }),
     }),
   );
-  const pinValid = /^\d{4,8}$/.test(pin);
+  const pinErrors = pinSubmitted
+    ? parentalPinErrors({
+        pin,
+        label: t('video.privacy.pin'),
+        message: t('video.privacy.pinTooShort'),
+      })
+    : [];
+  const submitPin = (mutate: (variables: { pin: string }) => void) => {
+    setPinSubmitted(true);
+    const errors = parentalPinErrors({
+      pin,
+      label: t('video.privacy.pin'),
+      message: t('video.privacy.pinTooShort'),
+    });
+    const first = firstFormErrorFieldId(errors);
+    if (first) return focusFormField(first);
+    mutate({ pin });
+  };
   return (
     <section aria-label={t('video.privacy.title')} className="space-y-2">
       <div className="flex items-center gap-2 text-sm font-medium">
@@ -107,37 +128,55 @@ export function VideoPrivacySection() {
       <p className="text-xs text-muted-foreground">
         {pinStatus.data?.pinSet ? t('video.privacy.pinIsSet') : t('video.privacy.pinNotSet')}
       </p>
-      <Input
-        value={pin}
-        onChange={(event) => setPin(event.target.value.replace(/\D/g, '').slice(0, 8))}
-        placeholder={t('video.privacy.pin')}
-        aria-label={t('video.privacy.pin')}
-        inputMode="numeric"
-        type="password"
-        className="h-7 text-xs"
-      />
+      <FormErrorSummary errors={pinErrors} />
+      <label className="grid gap-0.5" htmlFor="video-privacy-pin">
+        <span className="text-xs text-muted-foreground">
+          {t('video.privacy.pin')}
+          <RequiredMark />
+        </span>
+        <Input
+          id="video-privacy-pin"
+          value={pin}
+          onChange={(event) => setPin(event.target.value.replace(/\D/g, '').slice(0, 8))}
+          onKeyDown={(event) =>
+            event.key === 'Enter' && submitPin((variables) => setPinMutation.mutate(variables))
+          }
+          placeholder={t('video.privacy.pin')}
+          aria-required
+          aria-invalid={pinErrors[0] ? true : undefined}
+          aria-describedby={pinErrors[0] ? 'video-privacy-pin-error' : undefined}
+          inputMode="numeric"
+          type="password"
+          className="h-7 text-xs"
+        />
+        {pinErrors[0] ? (
+          <span id="video-privacy-pin-error" className="text-xs text-destructive">
+            {pinErrors[0].message}
+          </span>
+        ) : null}
+      </label>
       <div className="flex flex-wrap gap-1">
         <Button
           size="sm"
           variant="outline"
-          disabled={!pinValid || setPinMutation.isPending}
-          onClick={() => setPinMutation.mutate({ pin })}
+          disabled={setPinMutation.isPending}
+          onClick={() => submitPin((variables) => setPinMutation.mutate(variables))}
         >
           {t('video.privacy.pinSet')}
         </Button>
         <Button
           size="sm"
           variant="outline"
-          disabled={!pinValid || verifyPinMutation.isPending}
-          onClick={() => verifyPinMutation.mutate({ pin })}
+          disabled={verifyPinMutation.isPending}
+          onClick={() => submitPin((variables) => verifyPinMutation.mutate(variables))}
         >
           {t('video.privacy.pinVerify')}
         </Button>
         <Button
           size="sm"
           variant="outline"
-          disabled={!pinValid || clearPinMutation.isPending}
-          onClick={() => clearPinMutation.mutate({ pin })}
+          disabled={clearPinMutation.isPending}
+          onClick={() => submitPin((variables) => clearPinMutation.mutate(variables))}
         >
           {t('video.privacy.pinClear')}
         </Button>

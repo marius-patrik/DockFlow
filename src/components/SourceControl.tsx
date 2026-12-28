@@ -51,6 +51,7 @@ export {
 
 import { FileTypeIcon } from '@/lib/file-icons';
 import { useKeyCommand } from '@/lib/keybindings';
+import { celebrateMilestone } from '@/lib/panel-states/celebrate-milestone';
 import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
 import type { ToolbarAction } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
@@ -142,10 +143,18 @@ export function SourceControl({
         setMessage('');
         setCommitSubmitted(false);
         onCommitted?.();
-        toast.successCopy({
-          done: 'Committed changes',
-          detail: 'Push to share them with the remote',
-        });
+        if (
+          !celebrateMilestone({
+            id: 'first-commit',
+            title: t('panelStates.firstCommitTitle'),
+            description: t('panelStates.firstCommitBody'),
+          })
+        ) {
+          toast.successCopy({
+            done: 'Committed changes',
+            detail: 'Push to share them with the remote',
+          });
+        }
         await invalidateGit();
       },
       onError,
@@ -301,11 +310,7 @@ export function SourceControl({
         No git repository. {status.error.message}
       </p>
     ) : (
-      <PanelEmpty
-        icon={<GitBranch />}
-        title="No git repository"
-        description={status.error.message}
-      />
+      <PanelEmpty kind="offline" title="No git repository" description={status.error.message} />
     );
   }
 

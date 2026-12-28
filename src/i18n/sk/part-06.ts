@@ -45,6 +45,7 @@ export default {
       pinNotSet: 'PIN nie je nastavený.',
       pinVerified: 'PIN overený pre túto reláciu.',
       pinWrong: 'PIN nezodpovedá.',
+      pinTooShort: 'Zadajte PIN so 4 až 8 číslicami.',
       clearHistory: 'Vymazať históriu sledovania',
       historyCleared: 'História sledovania vymazaná ({{count}} položiek).',
       redactPreview: 'Vložte URL streamu pre náhľad redakcie…',

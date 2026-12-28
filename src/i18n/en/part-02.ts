@@ -599,6 +599,8 @@ export default {
     profileTitle: 'Pick a look',
     profileHint: 'Applies instantly — change it any time in Settings → Profiles.',
     profileActive: 'Active',
+    hintSidebar: 'Pick a panel from the sidebar, or search everything.',
+    hintPalette: 'Search everything from the command palette.',
     percyChat: 'Assistant',
     sampleTitle: 'Try a sample workspace',
     sampleHint:
@@ -609,6 +611,14 @@ export default {
     sampleCreatedHint: 'Open Welcome.md, Flow.mmd and Tasks.csv to try each panel.',
     sampleDeleted: 'Sample workspace deleted',
     sampleFailed: 'Sample workspace failed',
+  },
+  edgeArea: {
+    secondaryPanel: 'Secondary panel',
+    secondarySidebar: 'Secondary sidebar',
+    emptyDrag: '{{name}} is empty. Drag a tab here, or add one:',
+    emptyAdd: '{{name}} is empty. Add a tab:',
+    addTab: 'Add tab',
+    openIn: 'Open in {{name}}',
   },
   featureTip: {
     heading: 'Did you know?',
