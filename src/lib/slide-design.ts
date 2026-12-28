@@ -590,9 +590,9 @@ export function parseThemeXml(xml: string, fallbackName = 'Imported theme'): Sli
     const value = srgb ?? sys;
     return value ? `#${value.toLowerCase()}` : null;
   });
-  const font = (tag: string) => {
+  const font = (tag: string, script = 'latin') => {
     const block = new RegExp(`<a:${tag}>([\\s\\S]*?)</a:${tag}>`).exec(xml)?.[1] ?? '';
-    return /<a:latin[^>]*\btypeface="([^"]+)"/.exec(block)?.[1] ?? '';
+    return new RegExp(`<a:${script}[^>]*\\btypeface="([^"]+)"`).exec(block)?.[1] ?? '';
   };
   const base = makeTheme({ name });
   const filled = colors.map((c, i) => c ?? themeColors(base)[i]);
@@ -600,6 +600,10 @@ export function parseThemeXml(xml: string, fallbackName = 'Imported theme'): Sli
     ...withThemeColors(base, filled),
     headingFont: font('majorFont') || base.headingFont,
     bodyFont: font('minorFont') || base.bodyFont,
+    headingFontEa: font('majorFont', 'ea'),
+    bodyFontEa: font('minorFont', 'ea'),
+    headingFontCs: font('majorFont', 'cs'),
+    bodyFontCs: font('minorFont', 'cs'),
   };
 }
 
@@ -621,8 +625,8 @@ export function themeToXml(theme: SlideTheme): string {
 ${scheme}
     </a:clrScheme>
     <a:fontScheme name="${xmlEscape(theme.name)}">
-      <a:majorFont><a:latin typeface="${xmlEscape(theme.headingFont)}"/></a:majorFont>
-      <a:minorFont><a:latin typeface="${xmlEscape(theme.bodyFont)}"/></a:minorFont>
+      <a:majorFont><a:latin typeface="${xmlEscape(theme.headingFont)}"/><a:ea typeface="${xmlEscape(theme.headingFontEa)}"/><a:cs typeface="${xmlEscape(theme.headingFontCs)}"/></a:majorFont>
+      <a:minorFont><a:latin typeface="${xmlEscape(theme.bodyFont)}"/><a:ea typeface="${xmlEscape(theme.bodyFontEa)}"/><a:cs typeface="${xmlEscape(theme.bodyFontCs)}"/></a:minorFont>
     </a:fontScheme>
     <a:fmtScheme name="${xmlEscape(theme.name)}"/>
   </a:themeElements>

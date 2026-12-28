@@ -23,6 +23,7 @@ import { toast } from '@/components/ui/toast';
 import { isOwnReviewComment, suggestionBlock } from '@/lib/github-review-threads';
 import type { GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
+import { CommentMinimize } from './comment-minimize';
 import { IssueRelations } from './issue-relations';
 import { PrFiles } from './pr-files';
 import { CheckRow, MergeReadiness } from './pr-readiness';
@@ -183,15 +184,19 @@ export function IssueDetail({
           <CommentCard author={data.author} createdAt={data.createdAt} body={data.body} />
           {data.comments.map((item) => (
             <div key={item.id} className="grid gap-1">
-              <CommentCard author={item.author} createdAt={item.createdAt} body={item.body} />
-              <CommentTools
-                owner={owner}
-                repo={repo}
-                number={number}
-                commentId={item.id}
-                body={item.body}
-                authorLogin={item.author?.login ?? null}
-              />
+              <CommentMinimize subjectId={item.nodeId} state={item}>
+                <div className="grid gap-1">
+                  <CommentCard author={item.author} createdAt={item.createdAt} body={item.body} />
+                  <CommentTools
+                    owner={owner}
+                    repo={repo}
+                    number={number}
+                    commentId={item.id}
+                    body={item.body}
+                    authorLogin={item.author?.login ?? null}
+                  />
+                </div>
+              </CommentMinimize>
             </div>
           ))}
           {data.locked ? (
@@ -467,7 +472,9 @@ function ReviewComments({ owner, repo, number }: { owner: string; repo: string; 
           </span>
         </div>
       ) : (
-        <CommentCard author={item.author} createdAt={item.createdAt} body={item.body} />
+        <CommentMinimize subjectId={item.nodeId} state={item}>
+          <CommentCard author={item.author} createdAt={item.createdAt} body={item.body} />
+        </CommentMinimize>
       )}
       <span className="flex flex-wrap items-center gap-1">
         {item.reactions.map((reaction) => {
@@ -1086,15 +1093,23 @@ export function PullDetail({
                 ))}
               {data.comments.map((item) => (
                 <div key={item.id} className="grid gap-1">
-                  <CommentCard author={item.author} createdAt={item.createdAt} body={item.body} />
-                  <CommentTools
-                    owner={owner}
-                    repo={repo}
-                    number={number}
-                    commentId={item.id}
-                    body={item.body}
-                    authorLogin={item.author?.login ?? null}
-                  />
+                  <CommentMinimize subjectId={item.nodeId} state={item}>
+                    <div className="grid gap-1">
+                      <CommentCard
+                        author={item.author}
+                        createdAt={item.createdAt}
+                        body={item.body}
+                      />
+                      <CommentTools
+                        owner={owner}
+                        repo={repo}
+                        number={number}
+                        commentId={item.id}
+                        body={item.body}
+                        authorLogin={item.author?.login ?? null}
+                      />
+                    </div>
+                  </CommentMinimize>
                 </div>
               ))}
               <ReviewPanel

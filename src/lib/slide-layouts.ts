@@ -21,7 +21,10 @@ export const SLIDE_LAYOUTS: { id: SlideLayout; label: string }[] = [
   { id: 'title-only', label: 'Title Only' },
   { id: 'blank', label: 'Blank' },
   { id: 'comparison', label: 'Comparison' },
+  { id: 'content-caption', label: 'Content with Caption' },
   { id: 'picture-caption', label: 'Picture with Caption' },
+  { id: 'title-vertical-text', label: 'Title and Vertical Text' },
+  { id: 'vertical-title-text', label: 'Vertical Title and Text' },
 ];
 
 export const SLIDE_THEMES: SlideTheme[] = (
@@ -76,15 +79,6 @@ export const SLIDE_THEMES: SlideTheme[] = (
     },
   ] as const
 ).map((t) => slideThemeSchema.parse(t));
-
-export const SLIDE_SIZES: { label: string; widthIn: number; heightIn: number }[] = [
-  { label: 'Widescreen 16:9', widthIn: 13.333, heightIn: 7.5 },
-  { label: 'Widescreen 16:10', widthIn: 10, heightIn: 6.25 },
-  { label: 'Standard 4:3', widthIn: 10, heightIn: 7.5 },
-  { label: 'A4 landscape', widthIn: 11.69, heightIn: 8.27 },
-  { label: 'Letter landscape', widthIn: 11, heightIn: 8.5 },
-  { label: 'Portrait 9:16', widthIn: 7.5, heightIn: 13.333 },
-];
 
 function placeholder(
   role: SlideShape['role'],
@@ -154,11 +148,53 @@ export function createSlideFromLayout(
           }),
         ];
       case 'two-content':
-      case 'comparison':
         return [
           title('Click to add title', [0.7, 0.5, 11.9, 1.1]),
           body('Click to add text', [0.7, 1.9, 5.8, 4.5]),
           body('Click to add text', [6.85, 1.9, 5.8, 4.5]),
+        ];
+      case 'comparison':
+        return [
+          title('Click to add title', [0.7, 0.5, 11.9, 1.1]),
+          body('Click to add text', [0.7, 1.7, 5.8, 0.7]),
+          body('Click to add text', [0.7, 2.6, 5.8, 3.8]),
+          body('Click to add text', [6.85, 1.7, 5.8, 0.7]),
+          body('Click to add text', [6.85, 2.6, 5.8, 3.8]),
+        ];
+      case 'content-caption':
+        return [
+          title('Caption title', [0.7, 0.6, 3.3, 1], 32),
+          body('Click to add caption text', [0.7, 1.8, 3.3, 4]),
+          makeSlideShape({
+            kind: 'rect',
+            role: 'content',
+            name: 'Content placeholder',
+            x: 4.4,
+            y: 0.6,
+            w: 8.2,
+            h: 5.4,
+            fill: '#e5e7eb',
+            text: 'Content',
+            align: 'center',
+            valign: 'middle',
+            color: '#6b7280',
+          }),
+        ];
+      case 'title-vertical-text':
+        return [
+          title('Click to add title', [0.7, 0.5, 11.9, 1.1]),
+          {
+            ...body('Click to add text', [5.4, 1.9, 2.5, 4.5]),
+            textDirection: 'rotate90' as const,
+          },
+        ];
+      case 'vertical-title-text':
+        return [
+          {
+            ...title('Click to add title', [0.7, 2.2, 2.5, 3], 40),
+            textDirection: 'rotate270' as const,
+          },
+          body('Click to add text', [3.6, 1.9, 9, 4.5]),
         ];
       case 'title-only':
         return [title('Click to add title', [0.7, 0.5, 11.9, 1.1])];

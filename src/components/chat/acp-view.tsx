@@ -17,6 +17,7 @@ import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
 import { useContextBus } from '@/lib/context-bus';
 import { formatCount } from '@/lib/number-format/format-count';
+import { endpointUrl, getActiveRemoteServer } from '@/lib/remote-servers/active-endpoint';
 import { useTRPCClient } from '@/lib/trpc';
 import {
   type AcpAgent,
@@ -372,7 +373,10 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
           }
         }, 750);
       }
-      const source = new EventSource(`/api/acp/events?sessionId=${encodeURIComponent(id)}`);
+      const source = new EventSource(
+        endpointUrl(`/api/acp/events?sessionId=${encodeURIComponent(id)}`),
+        { withCredentials: Boolean(getActiveRemoteServer()) },
+      );
       esRef.current = source;
       source.onmessage = (message) => {
         try {
