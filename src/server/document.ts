@@ -2123,3 +2123,88 @@ export const documentRouter = t.router({
       throw new TRPCError({ code: 'CONFLICT', message: 'Could not find a free upload name' });
     }),
 });
+  applySubdocumentOp,
+  collectSections,
+  deleteSectionBreak,
+  insertSectionBreak,
+  normalizeSectionProperties,
+  normalizeSubdocuments,
+  parseSectPrXml,
+  patchSectionProperties,
+  resolvePageNumbering,
+  SECTION_CATALOGUE,
+  sectionTypstClause,
+  sectPrXml,
+  setLinkToPrevious,
+  setSectionStartType,
+} from '../lib/document/sections';
+import { DEFAULT_PAGE_SETUP } from '../lib/document-types';
+  /** Sections, Headers & Footers (docs/plans/document-sections.md); pure. */
+  sections: t.router({
+    catalogue: protectedProcedure.query(() => SECTION_CATALOGUE),
+    collect: protectedProcedure
+      .input(z.object({ doc: z.unknown(), pageSetup: z.unknown().optional() }))
+        const setup = { ...DEFAULT_PAGE_SETUP, ...((input.pageSetup as object) ?? {}) };
+        const sections = collectSections(input.doc, setup);
+          sections,
+          typst: sections.map((section) => sectionTypstClause(section)),
+          sectPr: sections.map((section) => sectPrXml(section)),
+    apply: protectedProcedure
+          pageSetup: z.unknown().optional(),
+          op: z.enum(['insert', 'delete', 'start-type', 'link', 'patch']),
+          breakIndex: z.number().int().min(0).max(1000).optional(),
+          atBlock: z.number().int().min(0).max(100000).optional(),
+          startType: z.enum(['next-page', 'continuous', 'even-page', 'odd-page']).optional(),
+          linked: z.boolean().optional(),
+          properties: z.unknown().optional(),
+        const setup = { ...DEFAULT_PAGE_SETUP, ...((input.pageSetup as object) ?? {}) };
+        const breakIndex = input.breakIndex ?? 0;
+        const doc =
+          input.op === 'insert'
+            ? insertSectionBreak(
+                input.doc,
+                input.atBlock ?? 0,
+                input.startType ?? 'next-page',
+                normalizeSectionProperties(input.properties),
+              )
+            : input.op === 'delete'
+              ? deleteSectionBreak(input.doc, breakIndex)
+              : input.op === 'start-type'
+                ? setSectionStartType(input.doc, breakIndex, input.startType ?? 'next-page')
+                : input.op === 'link'
+                  ? setLinkToPrevious(input.doc, setup, breakIndex, input.linked ?? true)
+                  : patchSectionProperties(
+                      input.doc,
+                      breakIndex,
+                      normalizeSectionProperties(input.properties),
+                    );
+        return { doc, sections: collectSections(doc, setup) };
+    numbering: protectedProcedure
+          pageSetup: z.unknown().optional(),
+          pagesPerSection: z.array(z.number().int().min(0).max(100000)).max(1000),
+        const setup = { ...DEFAULT_PAGE_SETUP, ...((input.pageSetup as object) ?? {}) };
+        return resolvePageNumbering(collectSections(input.doc, setup), input.pagesPerSection);
+    sectPr: protectedProcedure
+      .input(z.object({ xml: z.string().max(20000) }))
+      .query(({ input }) => parseSectPrXml(input.xml)),
+    subdocuments: protectedProcedure
+          list: z.unknown(),
+          op: z.object({
+            kind: z.enum([
+              'insert',
+              'expand',
+              'collapse',
+              'lock',
+              'unlock',
+              'remove',
+              'merge',
+              'split',
+              'relink',
+            ]),
+            id: z.string().max(64).optional(),
+            ids: z.array(z.string().max(64)).max(200).optional(),
+            path: z.string().max(500).optional(),
+            paths: z.array(z.string().max(500)).max(50).optional(),
+            title: z.string().max(200).optional(),
+            at: z.number().int().min(0).max(1000).optional(),
+        subdocuments: applySubdocumentOp(normalizeSubdocuments(input.list), input.op as never),
