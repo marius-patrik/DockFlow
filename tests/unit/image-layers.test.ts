@@ -145,8 +145,3 @@ describe('image layers & compositing (§46)', () => {
     expect(backdrop.data[(0 * 4 + 3) * 4 + 3]).toBe(1);
   });
 });
-    blendRgb('multiply', dst, src).forEach((v, c) => expect(v).toBeCloseTo([0.2, 0.2, 0.15][c]!));
-    blendRgb('difference', dst, src).forEach((v, c) =>
-      expect(v).toBeCloseTo([0.55, 0.1, 0.55][c]!),
-    blendRgb('overlay', [0.5, 0.5, 0.5], src).forEach((v, c) => expect(v).toBeCloseTo(src[c]!));
-    [0, 0.33, 0.66, 1].forEach((v, x) => src.data.set([v, v, v, 1], x * 4));

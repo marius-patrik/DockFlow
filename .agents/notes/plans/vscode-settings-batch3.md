@@ -7,15 +7,21 @@ Code profile ships VS Code's own defaults as layout-layer data.
 | Key | Type | Stock default | VS Code profile |
 |---|---|---|---|
 | `workbench.panel.alignment` | select `left`/`center`/`right`/`justify` | `justify` | `center` (VS Code default) |
-| `workbench.preferredDarkColorTheme` | text | `Default Dark Modern` | same |
-| `workbench.preferredLightColorTheme` | text | `Default Light Modern` | same |
+| `workbench.preferredDarkColorTheme` | text | `''` (profile id) | account-level, not layer-set |
+| `workbench.preferredLightColorTheme` | text | `''` (profile id) | account-level, not layer-set |
 | `workbench.editor.editorActionsLocation` | select `default`/`titleBar`/`hidden` | `default` | `default` |
 | `terminal.integrated.tabs.enabled` | boolean | `true` | `true` |
 | `files.hotExit` | select `off`/`onExit`/`onExitAndWindowClose` | `onExit` | `onExit` |
 
-All six are theme-managed workspace setting keys (schema field in
-`settings.json`, default in `settings-defaults.ts`, listed in
-`WORKSPACE_SETTING_KEYS` + `THEME_MANAGED_KEYS`). Engines live in
+Four are theme-managed workspace setting keys (schema field in
+`settings.yaml`, default in `settings-defaults.ts`, listed in
+`WORKSPACE_SETTING_KEYS` + `THEME_MANAGED_KEYS`). The preferred-theme
+keys follow the panel-preferred contract instead: they name the
+profile to activate, default `''`, and are account-level meta keys
+outside every profile bucket — never layer-set, so neither
+workspace-listed nor theme-managed. (Reconciled in the settings
+contract drift fix; the earlier theme-name reading contradicted the
+live App consumer.) Engines live in
 `src/lib/workbench-options/resolve-settings-batch3.ts`; junk resolves
 to the stock default, never throws.
 

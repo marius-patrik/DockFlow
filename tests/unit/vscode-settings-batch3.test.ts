@@ -56,8 +56,19 @@ describe('settings batch 3 resolvers', () => {
     for (const key of KEYS) {
       expect(fields.has(key)).toBe(true);
       expect(fields.get(key)?.default).toEqual(SETTING_DEFAULTS[key]);
-      expect(WORKSPACE_SETTING_KEYS).toContain(key);
-      expect(THEME_MANAGED_KEYS).toContain(key);
+    }
+    // Preferred themes name the profile to activate (panel-preferred
+    // contract): account-level meta keys, never layer-set, so they are
+    // neither workspace-listed nor theme-managed. The other four are.
+    for (const key of KEYS) {
+      if (key.startsWith('workbench.preferred')) {
+        expect(WORKSPACE_SETTING_KEYS).not.toContain(key);
+        expect(THEME_MANAGED_KEYS).not.toContain(key);
+        expect(SETTING_DEFAULTS[key]).toBe('');
+      } else {
+        expect(WORKSPACE_SETTING_KEYS).toContain(key);
+        expect(THEME_MANAGED_KEYS).toContain(key);
+      }
     }
   });
 });

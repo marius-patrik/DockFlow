@@ -121,6 +121,10 @@ import {
 } from '@/components/document/DocumentReviewBar';
 import { DocumentShapesBar } from '@/components/document/DocumentShapesBar';
 import { DocumentShortcutsBar } from '@/components/document/DocumentShortcutsBar';
+import {
+  DocumentShortcutsBar,
+  loadShortcutAssignments,
+} from '@/components/document/DocumentShortcutsBar';
 import { DocumentSmartArtBar } from '@/components/document/DocumentSmartArtBar';
 import {
   DocumentSymbolsBar,
@@ -210,6 +214,9 @@ import {
   mergedShortcutOverrides,
   SHORTCUT_CATEGORIES,
   shortcutById,
+  bindingFromKeyboardEvent,
+  normalizeBinding,
+  resolveAssignments,
 } from '@/lib/document/keyboard-shortcuts';
 import { resolveLayout } from '@/lib/document/layout';
 import {
@@ -1038,6 +1045,9 @@ export function WysiwygEditor({
     | null
   >(null);
   const undoGroupRef = useRef<{ label: string; at: number }>({ label: '', at: 0 });
+  // Shift+F5 cycles the last three edit locations (Word §19).
+  const lastEditPositionsRef = useRef<number[]>([]);
+  const lastEditCycleRef = useRef(0);
   const [linksTab, setLinksTab] = useState<DocumentLinksTab | null>(null);
   const [shapesTab, setShapesTab] = useState<'shapes' | 'icons' | null>(null);
   const [smartArtOpen, setSmartArtOpen] = useState(false);
@@ -1050,6 +1060,7 @@ export function WysiwygEditor({
   const [layoutTab, setLayoutTab] = useState<LayoutTab | null>(null);
   const [referencesTab, setReferencesTab] = useState<DocumentReferencesTab | null>(null);
   const [designTab, setDesignTab] = useState<DesignTab | null>(null);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [showMarks, setShowMarks] = useState(false);
   const [sortHeaderRow, setSortHeaderRow] = useState(false);
   // Transient content bars opened from toolbar actions (link/find pattern):
@@ -1132,6 +1143,7 @@ export function WysiwygEditor({
       ContentControlProtectionExtension,
       CommentMark,
       RevisionMark,
+      ...REFERENCE_NODES,
       Highlight.configure({ multicolor: true }),
       DoubleStrike,
       SubscriptMark,
@@ -1332,6 +1344,11 @@ export function WysiwygEditor({
     onSelectionUpdate: () => selectionChangeRef.current(),
     onTransaction: ({ transaction: tr }) => {
       if (!tr.docChanged || tr.getMeta('history$')) return;
+      // Shift+F5 last-edit cycle (Word: last three edit locations).
+      const editPos = tr.selection.from;
+      const positions = lastEditPositionsRef.current.filter((pos) => Math.abs(pos - editPos) > 1);
+      lastEditPositionsRef.current = [editPos, ...positions].slice(0, 3);
+      lastEditCycleRef.current = 0;
       // Undo-dropdown labels + F4 repeat source, from the steps.
       let label = 'Edit';
       for (const step of tr.steps) {
@@ -1619,8 +1636,9 @@ export function WysiwygEditor({
         }
         return;
       }
-      // F4 repeats the last edit (typed text or formatting mark).
-      if (event.code === 'F4') {
+      // F4 repeats the last edit (typed text or formatting mark);
+      // Shift+F4 is find-next (§19, handled below).
+      if (event.code === 'F4' && !event.shiftKey) {
         event.preventDefault();
         const last = lastEditRef.current;
         if (!last) return;
@@ -1663,6 +1681,225 @@ export function WysiwygEditor({
         event.stopPropagation();
         setLinksTab('hyperlink');
         return;
+      }
+      // §19 Keyboard Shortcuts (slice 19): formatting, paragraph,
+      // styles, insert fields, navigation, view, symbols. Dispatch is
+      // by catalogue command id, so custom template assignments from
+      // the shortcuts bar override the defaults (removed bindings
+      // simply do not resolve).
+      {
+        const binding = bindingFromKeyboardEvent(event);
+        const resolved = resolveAssignments(loadShortcutAssignments(), 'Normal');
+        const command =
+          event.code === 'NumpadSubtract' &&
+          (event.ctrlKey || event.metaKey) &&
+          !event.altKey &&
+          !event.shiftKey &&
+          resolved.find((entry) => entry.command === 'insert.en-dash')?.effectiveBinding
+            ? 'insert.en-dash'
+            : binding
+              ? (resolved.find(
+                  (entry) =>
+                    entry.effectiveBinding && normalizeBinding(entry.effectiveBinding) === binding,
+                )?.command ?? null)
+              : null;
+        if (command) {
+          const paraType = editor.isActive('heading') ? 'heading' : 'paragraph';
+          const paraAttrs = () => normalizeParagraphFormat(editor.getAttributes(paraType));
+          const setPara = (attrs: Record<string, unknown>) =>
+            editor.chain().focus().updateAttributes(paraType, attrs).run();
+          const insertField = (instruction: string, result: string) =>
+            editor
+              .chain()
+              .focus()
+              .insertContent({ type: 'field', attrs: { instruction, result, locked: false } })
+              .run();
+          const insertText = (text: string) => editor.chain().focus().insertContent(text).run();
+          const underline = (underlineStyle: 'single' | 'double') => {
+            const current = normalizeCharacterFormat(editor.getAttributes('characterFormat'));
+            editor
+              .chain()
+              .focus()
+              .setUnderline()
+              .setMark('characterFormat', { ...current, underlineStyle })
+              .run();
+          };
+          const grow = (direction: 1 | -1) => {
+            const current = normalizeCharacterFormat(editor.getAttributes('characterFormat'));
+            const size = growFontSize(current.fontSizePt ?? 11, direction);
+            editor
+              .chain()
+              .focus()
+              .setMark('characterFormat', { ...current, fontSizePt: size })
+              .run();
+          };
+          let handled = true;
+          switch (command) {
+            case 'format.word-underline':
+              underline('single');
+              break;
+            case 'format.double-underline':
+              underline('double');
+              break;
+            case 'format.clear-character':
+              editor.chain().focus().unsetAllMarks().run();
+              break;
+            case 'format.clear-paragraph':
+              setPara(
+                Object.fromEntries(
+                  PARAGRAPH_FORMAT_ATTRS.filter(
+                    (attr) => attr !== 'styleId' && attr !== 'styleSeparator',
+                  ).map((attr) => [attr, null]),
+                ),
+              );
+              break;
+            case 'format.grow-font':
+              grow(1);
+              break;
+            case 'format.shrink-font':
+              grow(-1);
+              break;
+            case 'paragraph.align-left':
+              editor.chain().focus().setTextAlign('left').run();
+              break;
+            case 'paragraph.align-centre':
+              editor.chain().focus().setTextAlign('center').run();
+              break;
+            case 'paragraph.align-right':
+              editor.chain().focus().setTextAlign('right').run();
+              break;
+            case 'paragraph.justify':
+              editor.chain().focus().setTextAlign('justify').run();
+              break;
+            case 'paragraph.hanging-indent':
+              setPara({ firstLineIndentCm: -1.27 });
+              break;
+            case 'paragraph.remove-hanging-indent':
+              setPara({ firstLineIndentCm: null });
+              break;
+            case 'paragraph.spacing-single':
+              setPara({ lineSpacingMode: 'multiple', lineSpacingMultiple: 1 });
+              break;
+            case 'paragraph.spacing-double':
+              setPara({ lineSpacingMode: 'multiple', lineSpacingMultiple: 2 });
+              break;
+            case 'paragraph.spacing-1.5':
+              setPara({ lineSpacingMode: 'multiple', lineSpacingMultiple: 1.5 });
+              break;
+            case 'paragraph.space-before':
+              setPara({ spaceBeforePt: paraAttrs().spaceBeforePt ? null : 12 });
+              break;
+            case 'style.list-bullet':
+              editor.chain().focus().toggleBulletList().run();
+              break;
+            case 'edit.find-next':
+              setFindMode('find');
+              break;
+            case 'nav.go-to':
+              setFindMode('goto');
+              break;
+            case 'nav.last-edit': {
+              const positions = lastEditPositionsRef.current;
+              if (positions.length > 0) {
+                const index = lastEditCycleRef.current % positions.length;
+                lastEditCycleRef.current += 1;
+                const pos = Math.min(positions[index] ?? 1, editor.state.doc.content.size);
+                editor.chain().focus().setTextSelection(pos).run();
+              }
+              break;
+            }
+            case 'insert.column-break':
+              setPara({ columnBreakBefore: true });
+              break;
+            case 'insert.date-field':
+              insertField('DATE', new Date().toLocaleDateString());
+              break;
+            case 'insert.time-field':
+              insertField('TIME', new Date().toLocaleTimeString());
+              break;
+            case 'insert.page-field':
+              insertField('PAGE', '1');
+              break;
+            case 'insert.footnote':
+              insertField('FOOTNOTE', '');
+              break;
+            case 'insert.endnote':
+              insertField('ENDNOTE', '');
+              break;
+            case 'insert.index-entry': {
+              const { from, to } = editor.state.selection;
+              const selected = editor.state.doc.textBetween(from, to, ' ');
+              insertField(`XE "${selected || 'entry'}"`, '');
+              break;
+            }
+            case 'insert.toa-entry':
+              insertField('TA', '');
+              break;
+            case 'insert.toc-entry':
+              insertField('TC', '');
+              break;
+            case 'table.row-start':
+              if (editor.isActive('table')) editor.chain().focus().goToPreviousCell().run();
+              else handled = false;
+              break;
+            case 'table.row-end':
+              if (editor.isActive('table')) editor.chain().focus().goToNextCell().run();
+              else handled = false;
+              break;
+            case 'outline.promote':
+            case 'outline.demote': {
+              const current = [1, 2, 3, 4, 5, 6].find((level) =>
+                editor.isActive('heading', { level }),
+              );
+              if (current) {
+                const next = Math.min(
+                  6,
+                  Math.max(1, current + (command === 'outline.demote' ? 1 : -1)),
+                ) as 1 | 2 | 3 | 4 | 5 | 6;
+                editor
+                  .chain()
+                  .focus()
+                  .setHeading({ level: next })
+                  .updateAttributes('heading', { styleId: `heading-${next}` })
+                  .run();
+              } else handled = false;
+              break;
+            }
+            case 'view.print-layout':
+              setViewSettings((v) => ({ ...v, mode: 'print' }));
+              break;
+            case 'view.outline':
+              setViewSettings((v) => ({ ...v, mode: 'outline' }));
+              break;
+            case 'view.draft':
+              setViewSettings((v) => ({ ...v, mode: 'draft' }));
+              break;
+            case 'view.ruler':
+              setViewSettings((v) => ({ ...v, rulers: !v.rulers }));
+              break;
+            case 'insert.nbsp':
+              insertText('\u00A0');
+              break;
+            case 'insert.nb-hyphen':
+              insertText('\u2011');
+              break;
+            case 'insert.optional-hyphen':
+              insertText('\u00AD');
+              break;
+            case 'insert.em-dash':
+              insertText('\u2014');
+              break;
+            case 'insert.en-dash':
+              insertText('\u2013');
+              break;
+            default:
+              handled = false;
+          }
+          if (handled) {
+            event.preventDefault();
+            return;
+          }
+        }
       }
       // Word Ctrl+F / Ctrl+H / Ctrl+G open the find bar in that mode.
       if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey) {
@@ -3931,7 +4168,70 @@ export function WysiwygEditor({
                 checked: symbolsTab === 'emoji',
                 onSelect: () => setSymbolsTab('emoji'),
               },
+              {
+                id: 'document.references.contents',
+                label: t('document.refContents', 'Contents'),
+                separatorBefore: true,
+                checked: referencesTab === 'contents',
+                onSelect: () => setReferencesTab('contents'),
+              },
+              {
+                id: 'document.references.footnote',
+                label: t('document.refFootnote', 'Footnote'),
+                shortcut: 'Ctrl+Alt+F',
+                checked: referencesTab === 'footnotes',
+                onSelect: () => setReferencesTab('footnotes'),
+              },
+              {
+                id: 'document.references.citations',
+                label: t('document.refCitations', 'Citations'),
+                checked: referencesTab === 'citations',
+                onSelect: () => setReferencesTab('citations'),
+              },
+              {
+                id: 'document.references.caption',
+                label: t('document.refCaptions', 'Captions'),
+                checked: referencesTab === 'captions',
+                onSelect: () => setReferencesTab('captions'),
+              },
+              {
+                id: 'document.references.index',
+                label: t('document.refIndex', 'Index'),
+                shortcut: 'Alt+Shift+X',
+                checked: referencesTab === 'index',
+                onSelect: () => setReferencesTab('index'),
+              },
+              {
+                id: 'document.references.authorities',
+                label: t('document.refAuthorities', 'Authorities'),
+                shortcut: 'Alt+Shift+I',
+                checked: referencesTab === 'authorities',
+                onSelect: () => setReferencesTab('authorities'),
+              },
             ],
+          },
+          {
+            id: 'document.design',
+            label: t('document.design', 'Design'),
+            icon: FilePlus2,
+            submenu: (
+              [
+                'themes',
+                'colours',
+                'fonts',
+                'effects',
+                'styles',
+                'spacing',
+                'watermark',
+                'background',
+                'borders',
+              ] as DesignTab[]
+            ).map((designTabId) => ({
+              id: `document.design.${designTabId}`,
+              label: t(`document.designTab.${designTabId}`, designTabId),
+              checked: designTab === designTabId,
+              onSelect: () => setDesignTab(designTabId),
+            })),
           },
           {
             id: 'document.comment-selection',
@@ -4111,6 +4411,7 @@ export function WysiwygEditor({
                 id: 'document.view.shortcuts',
                 label: t('document.shortcutsTitle', 'Keyboard shortcuts'),
                 shortcut: 'Ctrl+Alt+K',
+                label: t('document.shortcuts', 'Keyboard shortcuts'),
                 checked: shortcutsOpen,
                 onSelect: () => setShortcutsOpen((open) => !open),
               },
@@ -4518,6 +4819,19 @@ export function WysiwygEditor({
       {chartOpen && editor ? (
         <DocumentChartBar editor={editor} onClose={() => setChartOpen(false)} />
       ) : null}
+      {designTab && onPageSetup ? (
+        <DocumentDesignBar
+          key={designTab}
+          pageSetup={pageSetup}
+          initialTab={designTab}
+          onPageSetup={onPageSetup}
+          onOpenHeaderFooter={() => {
+            setDesignTab(null);
+            setHeaderFooterTab('header');
+          }}
+          onClose={() => setDesignTab(null)}
+        />
+      ) : null}
       {headerFooterTab && onPageSetup ? (
         <DocumentHeaderFooterBar
           pageSetup={pageSetup}
@@ -4558,6 +4872,15 @@ export function WysiwygEditor({
       ) : null}
       {drawOpen && editor ? (
         <DocumentDrawBar editor={editor} onClose={() => setDrawOpen(false)} />
+      ) : null}
+      {shortcutsOpen ? <DocumentShortcutsBar onClose={() => setShortcutsOpen(false)} /> : null}
+      {referencesTab && editor ? (
+        <DocumentReferencesBar
+          key={referencesTab}
+          editor={editor}
+          initialTab={referencesTab}
+          onClose={() => setReferencesTab(null)}
+        />
       ) : null}
       {symbolsTab && editor ? (
         <DocumentSymbolsBar
@@ -4729,6 +5052,7 @@ export function WysiwygEditor({
                     }
                   : {}),
               } as CSSProperties
+              } as React.CSSProperties
             }
           >
             {design && design.watermark.kind === 'text' ? (
@@ -4797,22 +5121,40 @@ export function WysiwygEditor({
                   <div
                     className={`grid grid-cols-[1fr_auto_1fr] text-[0.85em] opacity-60 ${className}`}
                   >
-                    <span>{zones.left}</span>
-                    <span className="text-center">{zones.center}</span>
-                    <span className="text-right">{zones.right}</span>
-                  </div>
-                ) : null;
-              return (
-                <>
-                  {resolved.marginPageNumber ? (
+                    {borderArtGlyph(design.pageBorder.art).repeat(40)}
+                  </span>
+                ) : null}
+              </div>
+            ) : null}
+            <div className="relative">
+              {(() => {
+                const resolved = resolveHeaderFooter(headerFooterConfig(pageSetup), {
+                  page: 1,
+                  title: documentTitle ?? '',
+                });
+                const zoneRow = (zones: typeof resolved.header, className: string) =>
+                  zones.left || zones.center || zones.right ? (
                     <div
-                      className={`text-[0.85em] opacity-60 ${resolved.marginSide === 'right' ? 'text-right' : ''}`}
+                      className={`grid grid-cols-[1fr_auto_1fr] text-[0.85em] opacity-60 ${className}`}
                     >
-                      {resolved.marginPageNumber}
+                      <span>{zones.left}</span>
+                      <span className="text-center">{zones.center}</span>
+                      <span className="text-right">{zones.right}</span>
                     </div>
                   ) : null}
                   {zoneRow(resolved.header, 'mb-6')}
                   <div className="relative">
+                  ) : null;
+                return (
+                  <>
+                    {resolved.marginPageNumber ? (
+                      <div
+                        className={`text-[0.85em] opacity-60 ${resolved.marginSide === 'right' ? 'text-right' : ''}`}
+                      >
+                        {resolved.marginPageNumber}
+                      </div>
+                    ) : null}
+                    {zoneRow(resolved.header, 'mb-6')}
                     <div
                       style={{
                         columnCount:
@@ -4836,6 +5178,11 @@ export function WysiwygEditor({
                 </>
               );
             })()}
+                    {zoneRow(resolved.footer, 'mt-6')}
+                  </>
+                );
+              })()}
+            </div>
           </div>
           {viewSettings.split ? (
             <aside

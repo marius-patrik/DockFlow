@@ -208,7 +208,7 @@ function createAuth() {
   });
 }
 
-let auth: ReturnType<typeof createAuth> | undefined;
+let authInstance: ReturnType<typeof createAuth> | undefined;
 
 /**
  * Lazy Better Auth singleton. Importing this module (directly or via the
@@ -218,8 +218,8 @@ let auth: ReturnType<typeof createAuth> | undefined;
  * startup so production still fails fast when unconfigured.
  */
 export function getAuth(): ReturnType<typeof createAuth> {
-  auth ??= createAuth();
-  return auth;
+  authInstance ??= createAuth();
+  return authInstance;
 }
 
 export type Session = ReturnType<typeof createAuth>['$Infer']['Session'];

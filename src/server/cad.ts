@@ -178,6 +178,9 @@ import { createCadExportRouter } from './cad-export';
 import { cadFormRouter } from './cad-form';
 import { cadHistoryRouter } from './cad-history';
 import { cadHoleThreadRouter } from './cad-hole-thread';
+import { cadModifyRouter } from './cad-modify';
+import { cadSurfaceRouter } from './cad-surface';
+import { cadSurfaceRouter as cadSurfacesRouter } from './cad-surfaces';
 import { cadImportRouter } from './cad-import';
 import {
   accessibilityInput,
@@ -2609,6 +2612,8 @@ export const cadRouter = t.router({
   modify: cadModifyRouter,
   /** Surface depth (§5): catalogue, resolution, continuity analysis. */
   surface: cadSurfaceRouter,
+  /** Surfaces (§5): creation + boundary editing catalogue/resolution. */
+  surfaces: cadSurfacesRouter,
   /** Form / T-spline sculpting (§6): catalogue, resolution, analysis,
    * primitives, edit, topology, validate. */
   form: cadFormRouter,
