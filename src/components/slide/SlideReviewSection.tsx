@@ -55,6 +55,21 @@ export interface SlideReviewSectionProps {
 
 /** Review (slice 20, §10): proofing, accessibility, translate,
  * comments, compare, ink, restrict, Editor, inspect. */
+/**
+ * Pair each item with a content-derived React key, disambiguating
+ * exact duplicates by occurrence. Keeps keys stable across renders
+ * for the same list contents without using the array index as key.
+ */
+function keyedByOccurrence<T>(items: readonly T[], keyOf: (item: T) => string) {
+  const seen = new Map<string, number>();
+  return items.map((item, index) => {
+    const base = keyOf(item);
+    const occurrence = seen.get(base) ?? 0;
+    seen.set(base, occurrence + 1);
+    return { item, index, key: occurrence === 0 ? base : `${base}#${occurrence}` };
+  });
+}
+
 export function SlideReviewSection(props: SlideReviewSectionProps) {
   const { t } = useTranslation();
   const { deck } = props;
@@ -151,63 +166,65 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
       {spelling.length === 0 ? (
         <p className="text-xs text-muted-foreground">{t('slide.reviewNoSpelling')}</p>
       ) : (
-        spelling.slice(0, 8).map((issue, i) => (
-          <div key={`${issue.word}-${i}`} className="flex flex-col gap-1 rounded-md border p-2">
-            <span className="text-sm">
-              {issue.word} <span className="text-muted-foreground">#{issue.slideIndex + 1}</span>
-            </span>
-            <div className="flex flex-wrap gap-1">
-              {issue.suggestions.map((suggestion) => (
-                <button
-                  key={suggestion}
-                  type="button"
-                  className={buttonClass}
-                  onClick={() =>
-                    props.onReplaceDeck(changeSpelling(deck, issue.word, suggestion, false))
-                  }
-                >
-                  {suggestion}
-                </button>
-              ))}
-            </div>
-            <div className="flex flex-wrap gap-1">
-              <button
-                type="button"
-                className={buttonClass}
-                onClick={() => setIgnoredOnce([...ignoredOnce, issue.word.toLowerCase()])}
-              >
-                {t('slide.reviewIgnoreOnce')}
-              </button>
-              <button
-                type="button"
-                className={buttonClass}
-                onClick={() => props.onReplaceDeck(ignoreWord(deck, issue.word, true))}
-              >
-                {t('slide.reviewIgnoreAll')}
-              </button>
-              <button
-                type="button"
-                className={buttonClass}
-                onClick={() => props.onReplaceDeck(addToDictionary(deck, issue.word))}
-              >
-                {t('slide.reviewAddDictionary')}
-              </button>
-              {issue.suggestions[0] && (
+        keyedByOccurrence(spelling.slice(0, 8), (issue) => `${issue.word}-${issue.slideIndex}`).map(
+          ({ item: issue, key }) => (
+            <div key={key} className="flex flex-col gap-1 rounded-md border p-2">
+              <span className="text-sm">
+                {issue.word} <span className="text-muted-foreground">#{issue.slideIndex + 1}</span>
+              </span>
+              <div className="flex flex-wrap gap-1">
+                {issue.suggestions.map((suggestion) => (
+                  <button
+                    key={suggestion}
+                    type="button"
+                    className={buttonClass}
+                    onClick={() =>
+                      props.onReplaceDeck(changeSpelling(deck, issue.word, suggestion, false))
+                    }
+                  >
+                    {suggestion}
+                  </button>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-1">
                 <button
                   type="button"
                   className={buttonClass}
-                  onClick={() =>
-                    props.onReplaceDeck(
-                      changeSpelling(deck, issue.word, issue.suggestions[0], true),
-                    )
-                  }
+                  onClick={() => setIgnoredOnce([...ignoredOnce, issue.word.toLowerCase()])}
                 >
-                  {t('slide.reviewChangeAll')}
+                  {t('slide.reviewIgnoreOnce')}
                 </button>
-              )}
+                <button
+                  type="button"
+                  className={buttonClass}
+                  onClick={() => props.onReplaceDeck(ignoreWord(deck, issue.word, true))}
+                >
+                  {t('slide.reviewIgnoreAll')}
+                </button>
+                <button
+                  type="button"
+                  className={buttonClass}
+                  onClick={() => props.onReplaceDeck(addToDictionary(deck, issue.word))}
+                >
+                  {t('slide.reviewAddDictionary')}
+                </button>
+                {issue.suggestions[0] && (
+                  <button
+                    type="button"
+                    className={buttonClass}
+                    onClick={() =>
+                      props.onReplaceDeck(
+                        changeSpelling(deck, issue.word, issue.suggestions[0], true),
+                      )
+                    }
+                  >
+                    {t('slide.reviewChangeAll')}
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
-        ))
+          ),
+        )
       )}
       <input
         className={inputClass}
@@ -297,11 +314,11 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
       {accessibility.length === 0 ? (
         <p className="text-xs text-muted-foreground">{t('slide.reviewAccessible')}</p>
       ) : (
-        accessibility.slice(0, 10).map((issue, i) => (
-          <div
-            key={`${issue.kind}-${i}`}
-            className="flex flex-col gap-1 rounded-md border p-2 text-sm"
-          >
+        keyedByOccurrence(
+          accessibility.slice(0, 10),
+          (issue) => `${issue.kind}-${issue.slideIndex}-${issue.shapeId ?? ''}-${issue.message}`,
+        ).map(({ item: issue, key }) => (
+          <div key={key} className="flex flex-col gap-1 rounded-md border p-2 text-sm">
             <span>
               {issue.level}: {issue.message}{' '}
               <span className="text-muted-foreground">#{issue.slideIndex + 1}</span>
@@ -548,8 +565,11 @@ export function SlideReviewSection(props: SlideReviewSectionProps) {
           .map(([k, v]) => `${k} ${v}`)
           .join(' · ')}
       </p>
-      {editor.issues.slice(0, 8).map((issue, i) => (
-        <p key={`${issue.kind}-${i}`} className="text-xs text-muted-foreground">
+      {keyedByOccurrence(
+        editor.issues.slice(0, 8),
+        (issue) => `${issue.kind}-${issue.slideIndex}-${issue.message}`,
+      ).map(({ item: issue, key }) => (
+        <p key={key} className="text-xs text-muted-foreground">
           {issue.kind} #{issue.slideIndex + 1}: {issue.message}
         </p>
       ))}

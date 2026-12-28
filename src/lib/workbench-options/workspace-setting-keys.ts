@@ -91,3 +91,4 @@ export const WORKSPACE_SETTING_KEYS: readonly string[] = [
   'remote.autoForwardPorts',
   'inlineChat.enabled',
   'files.simpleDialog.enable',
+  'git.blame.editorDecoration.enabled',

@@ -199,6 +199,13 @@ export const sheetCellStyleProcedures = {
         name: z.string().min(1).max(255).optional(),
   deleteCellStyle: protectedProcedure
   deleteNamedCellStyle: protectedProcedure
+        styleName: z.string().min(1).max(255).optional(),
+        newName: z.string().min(1).max(255).optional(),
+    .mutation(({ input }) =>
+      duplicateCellStyle(input.workbook, {
+        sourceName: input.sourceName ?? input.styleName ?? '',
+        name: input.name ?? input.newName,
+    ),
   cellStyleFromSelection: protectedProcedure
         sheetName: z.string().max(255).optional(),
         range: z.string().min(1).max(64),
@@ -210,6 +217,11 @@ export const sheetCellStyleProcedures = {
         source: input.sourceWorkbook,
         onConflict: input.onConflict,
     ),
+        name: z.string().min(1).max(255),
+        protection: protectionSchema.optional(),
+      }),
+    )
+    .mutation(({ input }) => cellStyleFromSelection(input.workbook, input)),
   mergeNamedCellStyles: protectedProcedure
     .input(
       z.object({

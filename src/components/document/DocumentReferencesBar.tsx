@@ -1,6 +1,6 @@
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
@@ -42,6 +42,7 @@ export function DocumentReferencesBar({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
+  const fieldId = useId();
   const [tab, setTab] = useState<DocumentReferencesTab>(initialTab);
   const [toc, setToc] = useState<TocOptions>(DEFAULT_TOC_OPTIONS);
   const [noteText, setNoteText] = useState('');
@@ -119,6 +120,8 @@ export function DocumentReferencesBar({
             {t('document.refLevels', 'Levels')}
             <Input
               id="document-ref-levels"
+          <label className={LABEL_CLASS} htmlFor={`${fieldId}-refLevels`}>
+              id={`${fieldId}-refLevels`}
               type="number"
               min={1}
               max={9}
@@ -197,6 +200,8 @@ export function DocumentReferencesBar({
             {t('document.refNoteText', 'Note text')}
             <Input
               id="document-ref-note-text"
+          <label className={`${LABEL_CLASS} flex-1`} htmlFor={`${fieldId}-refNoteText`}>
+              id={`${fieldId}-refNoteText`}
               className="h-7"
               value={noteText}
               onChange={(e) => setNoteText(e.target.value)}
@@ -257,6 +262,8 @@ export function DocumentReferencesBar({
             {t('document.refAuthor', 'Author')}
             <Input
               id="document-ref-author"
+          <label className={LABEL_CLASS} htmlFor={`${fieldId}-refAuthor`}>
+              id={`${fieldId}-refAuthor`}
               className="h-7"
               value={author}
               onChange={(e) => setAuthor(e.target.value)}
@@ -266,6 +273,8 @@ export function DocumentReferencesBar({
             {t('document.refTitle', 'Title')}
             <Input
               id="document-ref-title"
+          <label className={`${LABEL_CLASS} flex-1`} htmlFor={`${fieldId}-refTitle`}>
+              id={`${fieldId}-refTitle`}
               className="h-7"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -275,6 +284,8 @@ export function DocumentReferencesBar({
             {t('document.refYear', 'Year')}
             <Input
               id="document-ref-year"
+          <label className={LABEL_CLASS} htmlFor={`${fieldId}-refYear`}>
+              id={`${fieldId}-refYear`}
               className="h-7 w-20"
               value={year}
               onChange={(e) => setYear(e.target.value)}
@@ -322,6 +333,8 @@ export function DocumentReferencesBar({
             {t('document.refCaptionLabel', 'Label')}
             <Input
               id="document-ref-caption-label"
+          <label className={LABEL_CLASS} htmlFor={`${fieldId}-refCaptionLabel`}>
+              id={`${fieldId}-refCaptionLabel`}
               className="h-7 w-28"
               value={captionLabel}
               onChange={(e) => setCaptionLabel(e.target.value)}
@@ -331,6 +344,8 @@ export function DocumentReferencesBar({
             {t('document.refCaptionText', 'Caption')}
             <Input
               id="document-ref-caption-text"
+          <label className={`${LABEL_CLASS} flex-1`} htmlFor={`${fieldId}-refCaptionText`}>
+              id={`${fieldId}-refCaptionText`}
               className="h-7"
               value={captionText}
               onChange={(e) => setCaptionText(e.target.value)}
@@ -358,6 +373,8 @@ export function DocumentReferencesBar({
             {t('document.refIndexMain', 'Main entry')}
             <Input
               id="document-ref-index-main"
+          <label className={LABEL_CLASS} htmlFor={`${fieldId}-refIndexMain`}>
+              id={`${fieldId}-refIndexMain`}
               className="h-7"
               value={indexMain}
               onChange={(e) => setIndexMain(e.target.value)}
@@ -367,6 +384,8 @@ export function DocumentReferencesBar({
             {t('document.refIndexSub', 'Subentry')}
             <Input
               id="document-ref-index-sub"
+          <label className={LABEL_CLASS} htmlFor={`${fieldId}-refIndexSub`}>
+              id={`${fieldId}-refIndexSub`}
               className="h-7"
               value={indexSub}
               onChange={(e) => setIndexSub(e.target.value)}
@@ -415,6 +434,8 @@ export function DocumentReferencesBar({
             {t('document.refLongCitation', 'Long citation')}
             <Input
               id="document-ref-long-citation"
+          <label className={`${LABEL_CLASS} flex-1`} htmlFor={`${fieldId}-refLongCitation`}>
+              id={`${fieldId}-refLongCitation`}
               className="h-7"
               value={authority}
               onChange={(e) => setAuthority(e.target.value)}

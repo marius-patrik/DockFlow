@@ -84,6 +84,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Document keyboard shortcuts: full Word shortcut catalogue (file, editing, formatting, paragraph, styles, navigation, selection, insert, fields, tables, outline, review, view, ribbon, symbols) with a Customize Keyboard bar — search, capture-to-assign, remove, reset, conflict resolution, per-template assignments, Windows/macOS labels, ribbon keytips and print key assignments',
     surface: 'Document → View → Keyboard shortcuts',
+      'Remote host-shell: add any SSH server with agent, identity-file, Keychain SSH-key or Keychain password login, then open a shell on that host',
+    surface: 'Remote',
+    target: { kind: 'panel', panelId: 'remote' },
   },
   {
     date: '2026-12-28',
@@ -2213,6 +2216,11 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
+    title: 'Slide clipboard: Paste Special, Format Painter, clipboard pane, thumbnail multi-select',
+    surface: 'Slide panel',
+  },
+  {
+    date: '2026-12-27',
     title:
       'CAD sketch dimensions: ordinate, auto-dimension, expression entry, constraint glyphs and inference',
     surface: 'CAD panel',
@@ -2286,6 +2294,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Autonomy metrics: merge/revert/fix/conflict-repair rates + integration backlog from git history',
     surface: 'Autonomy scripts',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
+    surface: 'Autonomy scripts / Repository',
   },
   {
     date: '2026-12-27',

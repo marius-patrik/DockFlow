@@ -154,8 +154,11 @@ export function SetupChecklist({
     (id === 'github' && serverItem('github')?.state === 'ok') ||
     (id === 'ai' && serverItem('chat')?.state === 'ok');
   const doneCount = steps.filter((step) => isDone(step.id)).length;
+  const nextId = steps.find((step) => !isDone(step.id))?.id;
+  const percent = Math.round((doneCount / steps.length) * 100);
 
   if (state.dismissed && dismissible) {
+  if (state.dismissed && dismissible && !embedded) {
     return (
       <Button
         variant="ghost"
@@ -213,6 +216,12 @@ export function SetupChecklist({
           className="shrink-0 text-base tabular-nums"
           style={{ color: 'var(--setup-hint-foreground)' }}
         >
+      data-setup-checklist
+      className="pointer-events-auto flex w-full max-w-[var(--setup-checklist-max-width)] flex-col gap-[var(--setup-checklist-gap)] text-left"
+      <div className="flex items-center justify-between gap-2">
+        {/* Embedded in a dialog: its title is the heading (no duplicate). */}
+        {embedded ? <span /> : <h2 className="text-sm font-semibold">Get set up</h2>}
+        <span className="text-xs text-muted-foreground">
           {doneCount} of {steps.length} done
         </span>
       </div>
@@ -223,6 +232,7 @@ export function SetupChecklist({
           marginTop: 'var(--setup-gap)',
           background: 'var(--setup-progress-background)',
         }}
+        className="h-1.5 overflow-hidden rounded-full bg-muted"
         role="progressbar"
         aria-valuenow={doneCount}
         aria-valuemin={0}
@@ -239,6 +249,9 @@ export function SetupChecklist({
         className="flex flex-col"
         style={{ marginTop: 'var(--setup-gap)', gap: 'var(--setup-checklist-gap)' }}
       >
+          className="h-full rounded-full bg-primary transition-[width] duration-(--motion-duration-base)"
+          style={{ width: `${percent}%` }}
+      <ol className="flex flex-col">
         {steps.map((step) => {
           const done = isDone(step.id);
           const next = step.id === nextId;
@@ -312,6 +325,16 @@ export function SetupChecklist({
                       {step.hint}
                     </span>
                   ) : null}
+                className="flex w-full items-center gap-2.5 rounded-lg px-2 py-[var(--setup-checklist-row-padding-block)] text-left hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+                  className={`flex size-5 shrink-0 items-center justify-center rounded-full border ${
+                    done
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-border text-muted-foreground'
+                  }`}
+                  {done ? <Check size={14} /> : <Icon size={14} animateOnHover />}
+                    className={`block truncate text-sm ${next ? 'font-semibold' : 'font-medium'} ${done ? 'text-muted-foreground line-through' : ''}`}
+                  <span className="block text-xs leading-snug text-muted-foreground">
+                    {step.hint}
                 </span>
                 {next ? (
                   <span className="shrink-0 rounded-full bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground">
@@ -323,6 +346,7 @@ export function SetupChecklist({
                   className="shrink-0"
                   style={{ color: 'var(--setup-hint-foreground)' }}
                 />
+                <ChevronRight size={16} className="shrink-0 text-muted-foreground" />
               </button>
             </li>
           );
@@ -337,6 +361,9 @@ export function SetupChecklist({
             className="h-9 px-3 text-base"
             onClick={() => update({ ...state, dismissed: true })}
           >
+      {dismissible && !embedded ? (
+        <div className="flex justify-end">
+          <Button variant="ghost" size="sm" onClick={() => update({ ...state, dismissed: true })}>
             Dismiss
           </Button>
         </div>

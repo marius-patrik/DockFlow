@@ -114,6 +114,7 @@ export function SheetPanel() {
   const showFormulasRef = useRef<Record<string, boolean>>({});
   const rememberExtras = useCallback((workbook: SheetWorkbook) => {
     extrasRef.current = {
+      definedNames: workbook.definedNames,
       properties: workbook.properties,
       customProperties: workbook.customProperties,
       customLists: workbook.customLists,
@@ -200,7 +201,15 @@ export function SheetPanel() {
   const autoSumCells = useMutation(trpc.sheet.autoSum.mutationOptions());
   const formatCells = useMutation(trpc.sheet.format.mutationOptions());
   const mergeCellsMut = useMutation(trpc.sheet.mergeCells.mutationOptions());
+  const applyNamedCellStyleMut = useMutation(trpc.sheet.applyNamedCellStyle.mutationOptions());
   const upsertNamedCellStyleMut = useMutation(trpc.sheet.upsertNamedCellStyle.mutationOptions());
+  const duplicateNamedCellStyleMut = useMutation(
+    trpc.sheet.duplicateNamedCellStyle.mutationOptions(),
+  );
+  const deleteNamedCellStyleMut = useMutation(trpc.sheet.deleteNamedCellStyle.mutationOptions());
+  const cellStyleFromSelectionMut = useMutation(
+    trpc.sheet.cellStyleFromSelection.mutationOptions(),
+  );
   const mergeNamedCellStylesMut = useMutation(trpc.sheet.mergeNamedCellStyles.mutationOptions());
   const applyCellStyleMut = useMutation(trpc.sheet.applyCellStyle.mutationOptions());
   const upsertCellStyleMut = useMutation(trpc.sheet.upsertCellStyle.mutationOptions());
@@ -872,6 +881,15 @@ export function SheetPanel() {
               duplicateCellStyleMut.mutateAsync({ workbook, sourceName, name: styleName }),
             remove: async (workbook, styleName) =>
               deleteCellStyleMut.mutateAsync({ workbook, name: styleName }),
+              applyNamedCellStyleMut.mutateAsync({ workbook, range, styleName }),
+              upsertNamedCellStyleMut.mutateAsync({
+                workbook,
+                name: styleName,
+                format,
+                protection,
+              }),
+              duplicateNamedCellStyleMut.mutateAsync({ workbook, sourceName, name: styleName }),
+              deleteNamedCellStyleMut.mutateAsync({ workbook, name: styleName }),
             fromSelection: async (workbook, range, styleName, protection) =>
               cellStyleFromSelectionMut.mutateAsync({
                 workbook,
@@ -881,6 +899,14 @@ export function SheetPanel() {
               }),
             merge: async (workbook, sourceWorkbook, onConflict) =>
               mergeCellStylesMut.mutateAsync({ workbook, sourceWorkbook, onConflict }),
+              mergeNamedCellStylesMut.mutateAsync({ workbook, sourceWorkbook, onConflict }),
+          }}
+          savedWorkbooks={(list.data ?? [])
+            .filter((row) => row.id !== workbookId)
+            .map((row) => ({ id: row.id, name: row.name }))}
+          loadSaved={async (id) => {
+            const row = await queryClient.fetchQuery(trpc.sheet.get.queryOptions({ id }));
+            return row.workbook;
           }}
         />
         <SheetTablesSection

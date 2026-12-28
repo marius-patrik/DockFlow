@@ -619,6 +619,9 @@ export type CadSurfaceExtensionType = 'natural' | 'linear';
 export type CadExtendType = CadSurfaceExtensionType;
 export type CadTrimTool = 'curve' | 'sketch' | 'face' | 'plane';
 export type CadTrimKeepSide = 'inside' | 'outside' | 'both';
+/** Patch edge continuity: depth vocabulary (free/tangent/curvature)
+ * and creation vocabulary (g0/g1/g2) from the parallel slice-32
+ * implementations; both are live in the engines and panel. */
 export type CadExtendEdge = 'north' | 'south' | 'east' | 'west';
 
 /** Surface sweep: profile sketch swept along a 3D path as a sheet. */
@@ -691,9 +694,28 @@ export interface CadSweepSurfaceFeature extends CadSolidFeatureBase {
   rails?: Array<Array<[number, number, number]>> | undefined;
   orientation?: 'tangent' | 'fixed' | undefined;
   operation: CadBooleanOperation;
+  boundary?: Array<[number, number, number]> | undefined;
+  edgeConditions?: CadPatchEdgeCondition[] | undefined;
+  guides?: Array<Array<[number, number, number]>> | undefined;
 }
 
-/** Ruled surface between two section sketches (§5). */
+/**
+ * Sweep surface with rails (parity §5, slice 32): open profile swept
+ * along `path`; the first rail pins the profile end and the second
+ * rail pins the profile start at every path station.
+ */
+export interface CadSweepSurfaceFeature extends CadSolidFeatureBase {
+  kind: 'sweepSurface';
+  profile?: Array<[number, number, number]> | undefined;
+  sketchId?: string | undefined;
+  path: Array<[number, number, number]>;
+  rails?: Array<Array<[number, number, number]>> | undefined;
+  orientation?: 'tangent' | 'fixed' | undefined;
+  operation: CadBooleanOperation;
+}
+
+/** Ruled surface between two section sketches (§5), or between two
+ * edge polylines (slice 32 creation model: edgeA/edgeB). */
 export interface CadRuledSurfaceFeature extends CadSolidFeatureBase {
   kind: 'ruledSurface';
   /** Section-sketch form. */
@@ -711,7 +733,9 @@ export interface CadRuledSurfaceFeature extends CadSolidFeatureBase {
   operation: CadBooleanOperation;
 }
 
-/** Trim the sheet body by an origin plane, keeping one/both sides. */
+/** Trim the sheet body by an origin plane, keeping one/both sides
+ * (depth model), or by curve/sketch/face/plane tool (slice 32
+ * creation model: tool/keepSide/...). */
 export interface CadTrimSurfaceFeature extends CadSolidFeatureBase {
   kind: 'trimSurface';
   /** Origin-plane form. */
@@ -739,7 +763,9 @@ export interface CadUntrimSurfaceFeature extends CadSolidFeatureBase {
   targetFeatureId: string;
 }
 
-/** Extend the sheet boundary by `distance` (§5). */
+/** Extend the sheet boundary by `distance` (§5), or from a named
+ * boundary edge / edge polyline, optionally to a target point
+ * (slice 32 creation model). */
 export interface CadExtendSurfaceFeature extends CadSolidFeatureBase {
   kind: 'extendSurface';
   distance?: number | undefined;
@@ -839,6 +865,7 @@ export type CadFormOperation =
 export interface CadFormFeature extends CadSolidFeatureBase {
   kind: 'form';
   /** Primitive control-net model. */
+  /** Operations model: primitive control net + replayed operations. */
   primitive?: CadFormPrimitive | undefined;
   size?: [number, number, number] | undefined;
   origin?: [number, number, number] | undefined;
@@ -853,6 +880,8 @@ export interface CadFormFeature extends CadSolidFeatureBase {
    * solid/surface B-rep.
    */
   /** Stored control net (sculpt-session form); finish converts to B-rep. */
+  /** Body model: stored editable control net; editing it reopens
+   * the sculpt session, finish converts to solid/surface B-rep. */
   body?: CadFormBody | undefined;
   finish?: 'solid' | 'surface' | undefined;
   thickenMm?: number | undefined;

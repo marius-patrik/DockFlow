@@ -446,6 +446,11 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
   // full xf chain. Union by style name (the xf-resolved definition
   // wins) and merge assignments per sheet.
   const parsedStyles = await parseCellStylesFromXlsx(bytes).catch(() => null);
+  const parsedStyles =
+    (await parseCellStylesFromXlsx(bytes).catch(() => null)) ??
+    (await readCellStylesFromXlsx(bytes)
+      .then((namedStyles) => ({ ...namedStyles, deletedBuiltInCellStyles: [] as string[] }))
+      .catch(() => null));
   const clean = (v: string | undefined) => (v?.trim() ? v.slice(0, 512) : undefined);
   const namedStyles = await readCellStylesFromXlsx(bytes);
   const cellStylesByName = new Map<string, SheetWorkbook['cellStyles'][number]>();

@@ -34,6 +34,11 @@ export function SetupStatusElement() {
     attention > 0
       ? `Setup: ${attention} item${attention === 1 ? '' : 's'} need attention`
       : 'Setup complete';
+  // Attention items the checklist steps already cover are not repeated;
+  // the rest get one quiet line each below the checklist.
+  const extraAttention = (status.data?.items ?? []).filter(
+    (item) => item.state === 'attention' && !['account', 'github', 'chat'].includes(item.id),
+  );
   return (
     <>
       <Tip content={label}>
@@ -72,6 +77,7 @@ export function SetupStatusElement() {
             <p className="text-sm" style={{ color: 'var(--setup-hint-foreground)' }}>
               Also needs attention: {extraAttention.join(' · ')}
             </p>
+          <SetupChecklist embedded />
             <ul
               className="flex flex-col gap-2 text-base leading-relaxed"
               style={{ color: 'var(--setup-hint-foreground)' }}
