@@ -117,7 +117,9 @@ try {
     stderr: 'inherit',
   });
   if ((await push.exited) !== 0) {
-    console.error('merge-queue: GitHub push FAILED — branch is local only, push before reporting done');
+    console.error(
+      'merge-queue: GitHub push FAILED — branch is local only, push before reporting done',
+    );
     process.exit(1);
   }
   const sshConfig = `${process.env.HOME}/.ssh/config`;
@@ -145,18 +147,3 @@ try {
 } finally {
   rmSync(lockDir, { recursive: true, force: true });
 }
- * one agent branch into main at a time under an integration lock,
- * dirty main checkout (that is how slices got swept into each
- * other's commits) or from anywhere but the main worktree.
-  if (current !== 'main') {
-      `merge-queue: run from the main worktree (currently on ${current || 'detached'})`,
-    console.error('merge-queue: main checkout is dirty — commit/stash slices atomically first:');
-  const ahead = (await git(['rev-list', '--count', `main..${branch}`], true)).out.trim();
-  console.log(`merge-queue: ${branch} is ${ahead} commit(s) ahead of main`);
-      'merge-queue: merge conflict — resolve in main, or abort and send back to the slot',
-  // Every commit goes straight to GitHub (Patrik 2026-12-27 22:55).
-  // main is PR-protected on GitHub; branch + dev push directly,
-  // main updates via promotion PR from dev.
-  const push = Bun.spawn(['bun', 'scripts/github-push.ts', 'dev', branch], {
-    console.error('merge-queue: GitHub push FAILED — merge is local only, push before reporting done');
-  console.log(`merge-queue: ${branch} integrated into main, gates green, pushed to GitHub`);
