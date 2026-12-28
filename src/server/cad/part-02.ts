@@ -49,7 +49,7 @@ import { protectedProcedure } from '../procedure';
 import {
   GenerativeJob,
   generativeJobs,
-  generativeJobCounter,
+  nextGenerativeJobId,
   findGenerativeStudy,
   generativeMesh,
   generativeCombos,
@@ -58,7 +58,7 @@ import {
   runCamGenerate,
   CamJob,
   camJobs,
-  camJobCounter,
+  nextCamJobId,
   findDrawing,
   recomputeForDrawing,
   camSetupSheetForExport,
@@ -107,7 +107,7 @@ export const cadProceduresPart02 = {
       );
       const combos = generativeCombos(study);
       const job: GenerativeJob = {
-        id: `gen-job-${++generativeJobCounter}`,
+        id: nextGenerativeJobId(),
         userId: ctx.session.user.id,
         status: 'running',
         done: 0,
@@ -413,7 +413,7 @@ export const cadProceduresPart02 = {
         (input.setup as CadCamSetup | undefined) ?? findCamSetup(document, input.setupId ?? '');
       const active = setup.operations.filter((op) => !op.suppressed);
       const job: CamJob = {
-        id: `cam-job-${++camJobCounter}`,
+        id: nextCamJobId(),
         userId: ctx.session.user.id,
         status: 'running',
         done: 0,

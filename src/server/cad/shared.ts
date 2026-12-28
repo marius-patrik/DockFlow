@@ -235,7 +235,9 @@ export interface GenerativeJob {
   cancelRequested: boolean;
 }
 export const generativeJobs = new Map<string, GenerativeJob>();
-export let generativeJobCounter = 0;
+let generativeJobCounter = 0;
+/** Job id counters live in shared; parts bump via these (import bindings are read-only). */
+export const nextGenerativeJobId = () => `gen-job-${++generativeJobCounter}`;
 
 export function findGenerativeStudy(document: CadDesign, studyId: string): CadGenerativeStudy {
   const study = (document.generativeStudies ?? []).find((entry) => entry.id === studyId);
@@ -316,7 +318,8 @@ export interface CamJob {
   cancelRequested: boolean;
 }
 export const camJobs = new Map<string, CamJob>();
-export let camJobCounter = 0;
+let camJobCounter = 0;
+export const nextCamJobId = () => `cam-job-${++camJobCounter}`;
 
 export function findDrawing(
   document: CadDesign,
