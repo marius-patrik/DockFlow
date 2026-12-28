@@ -14,3 +14,6 @@ shellHardcodedColours: 0
 shellArbitraryPx: 0
 agentsMdLines: 421
 maxFileLines: 1137
+eslintDisable: 0
+filesOver800Lines: 5
+agentsMdLines: 420

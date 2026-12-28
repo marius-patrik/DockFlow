@@ -371,7 +371,6 @@ export function useIllustratorState() {
     } catch {
       /* no recovery snapshot */
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   // Autosave + recovery snapshot while dirty (§1).
   useEffect(() => {
@@ -401,7 +400,6 @@ export function useIllustratorState() {
       if (autosaveDue(settings, session, lastSavedAt)) void saveRef.current();
     }, 15_000);
     return () => window.clearInterval(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionFlags.dirty, sessionFlags.readOnly, savedId, lastSavedAt]);
   useEffect(() => {
     let cancelled = false;
