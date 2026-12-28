@@ -52,7 +52,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     },
     {
       area: 'index.css',
-      count: 11,
+      count: 10,
     },
   ],
   '--radius-2xl': [
@@ -80,7 +80,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--radius-md': [
     {
       area: 'components',
-      count: 6,
+      count: 2,
     },
     {
       area: 'index.css',
@@ -271,6 +271,18 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 2,
     },
   ],
+  '--segmented-active-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--segmented-active-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
   '--segmented-background': [
     {
       area: 'index.css',
@@ -317,6 +329,12 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     {
       area: 'index.css',
       count: 1,
+    },
+  ],
+  '--separator-inset': [
+    {
+      area: 'components',
+      count: 4,
     },
   ],
   '--setup-background': [
@@ -485,24 +503,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     {
       area: 'components',
       count: 1,
-    },
-  ],
-  '--setup-title-size': [
-    {
-      area: 'components',
-      count: 1,
-    },
-  ],
-  '--setup-width': [
-    {
-      area: 'components',
-      count: 1,
-    },
-  ],
-  '--shadow-lg': [
-    {
-      area: 'index.css',
-      count: 4,
     },
   ],
 };

@@ -452,7 +452,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--menu-padding': [
     {
       area: 'index.css',
-      count: 1,
+      count: 2,
     },
   ],
   '--menu-radius': [
