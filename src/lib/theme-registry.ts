@@ -581,7 +581,13 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     'var(--statusbar-background)',
     'var(--statusbar-background)',
   ),
-  color('Shell', 'debug-toolbar-background', 'Debug toolbar background', 'var(--card)', 'var(--card)'),
+  color(
+    'Shell',
+    'debug-toolbar-background',
+    'Debug toolbar background',
+    'var(--card)',
+    'var(--card)',
+  ),
   color('Shell', 'testing-icon-passed', 'Testing passed icon', 'var(--success)', 'var(--success)'),
   color(
     'Shell',

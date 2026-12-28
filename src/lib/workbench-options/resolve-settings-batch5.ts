@@ -17,20 +17,13 @@ export function resolveOpenRepositoryInParentFolders(
 
 export type DebugToolBarLocation = 'floating' | 'docked' | 'commandCenter' | 'hidden';
 export function resolveDebugToolBarLocation(value: unknown): DebugToolBarLocation {
-  return value === 'docked' || value === 'commandCenter' || value === 'hidden'
-    ? value
-    : 'floating';
+  return value === 'docked' || value === 'commandCenter' || value === 'hidden' ? value : 'floating';
 }
 
 export type DebugOpenDebug =
-  | 'never'
-  | 'openOnDebugBreak'
-  | 'openOnFirstSessionStart'
-  | 'openOnSessionStart';
+  'never' | 'openOnDebugBreak' | 'openOnFirstSessionStart' | 'openOnSessionStart';
 export function resolveDebugOpenDebug(value: unknown): DebugOpenDebug {
-  return value === 'never' ||
-    value === 'openOnFirstSessionStart' ||
-    value === 'openOnSessionStart'
+  return value === 'never' || value === 'openOnFirstSessionStart' || value === 'openOnSessionStart'
     ? value
     : 'openOnDebugBreak';
 }

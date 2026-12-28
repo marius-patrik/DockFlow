@@ -17,31 +17,17 @@ import {
  * this document — what the chosen target preserves, flattens or drops,
  * with a fidelity score, before any save happens.
  */
-export function DocumentFormatsBar({
-  editor,
-  onClose,
-}: {
-  editor: Editor;
-  onClose: () => void;
-}) {
+export function DocumentFormatsBar({ editor, onClose }: { editor: Editor; onClose: () => void }) {
   const { t } = useTranslation();
   const [targetId, setTargetId] = useState('docx');
-  const features = useMemo(
-    () => scanDocumentFeatures(editor.getJSON()),
-    [editor],
-  );
-  const report = useMemo(
-    () => checkCompatibility(targetId, features),
-    [targetId, features],
-  );
+  const features = useMemo(() => scanDocumentFeatures(editor.getJSON()), [editor]);
+  const report = useMemo(() => checkCompatibility(targetId, features), [targetId, features]);
   const target = formatById(targetId);
 
   return (
     <div className="flex max-h-96 flex-col gap-2 overflow-y-auto border-b border-border p-2">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-medium">
-          {t('document.formats', 'File formats')}
-        </span>
+        <span className="text-xs font-medium">{t('document.formats', 'File formats')}</span>
         <label className="flex items-center gap-1 text-xs">
           {t('document.formatsSaveAs', 'Save as')}
           <select
@@ -121,8 +107,12 @@ export function DocumentFormatsBar({
           {DOCUMENT_FORMATS.map((format) => (
             <tr key={format.id} className="border-t border-border/50">
               <td className="py-0.5 pr-2">{format.label}</td>
-              <td className="py-0.5 pr-2">{t(`document.formatsSupport.${format.read}`, format.read)}</td>
-              <td className="py-0.5 pr-2">{t(`document.formatsSupport.${format.write}`, format.write)}</td>
+              <td className="py-0.5 pr-2">
+                {t(`document.formatsSupport.${format.read}`, format.read)}
+              </td>
+              <td className="py-0.5 pr-2">
+                {t(`document.formatsSupport.${format.write}`, format.write)}
+              </td>
               <td className="py-0.5">{format.engine}</td>
             </tr>
           ))}

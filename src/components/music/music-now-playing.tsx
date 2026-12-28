@@ -280,7 +280,16 @@ export function MusicNowPlayingView(props: Props) {
     };
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
-  }, [getAnalyser, playing, prefs, palette, reducedMotion, a11y, motionDecision.fpsCap, artworkAccent]);
+  }, [
+    getAnalyser,
+    playing,
+    prefs,
+    palette,
+    reducedMotion,
+    a11y,
+    motionDecision.fpsCap,
+    artworkAccent,
+  ]);
 
   const syncedLines = props.lyrics?.synced ? parseSyncedLyrics(props.lyrics.synced) : [];
   const activeLine = syncedLines.length

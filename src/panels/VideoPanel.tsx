@@ -374,8 +374,7 @@ export function VideoPanel() {
       ...parsed,
       global: {
         ...parsed.global,
-        eqEnabled:
-          typeof eqPreset === 'string' && ['bass', 'treble', 'vocal'].includes(eqPreset),
+        eqEnabled: typeof eqPreset === 'string' && ['bass', 'treble', 'vocal'].includes(eqPreset),
         eqPreset: (typeof eqPreset === 'string' &&
         ['flat', 'bass', 'treble', 'vocal'].includes(eqPreset)
           ? eqPreset
@@ -596,13 +595,19 @@ export function VideoPanel() {
       const resumeEffects = deriveVideoPreferenceEffects(
         videoPreferencesFromSettings(getSettingsValues()),
       );
-      if (usePrefs && resumeAt > 0 && (!resumeEffects.rememberPosition || resumeEffects.continuePlayback === 'never')) {
+      if (
+        usePrefs &&
+        resumeAt > 0 &&
+        (!resumeEffects.rememberPosition || resumeEffects.continuePlayback === 'never')
+      ) {
         resumeAt = 0;
       } else if (
         usePrefs &&
         resumeAt > 0 &&
         resumeEffects.continuePlayback === 'ask' &&
-        !window.confirm(`Resume from ${Math.floor(resumeAt / 60)}:${String(Math.floor(resumeAt % 60)).padStart(2, '0')}?`)
+        !window.confirm(
+          `Resume from ${Math.floor(resumeAt / 60)}:${String(Math.floor(resumeAt % 60)).padStart(2, '0')}?`,
+        )
       ) {
         resumeAt = 0;
       }
@@ -728,19 +733,19 @@ export function VideoPanel() {
         if (effectiveOpenWith.subtitlePath) {
           const sub = await externalSubtitleMutation
             .mutateAsync({
-            path: effectiveOpenWith.subtitlePath,
-            // video.subtitleEncoding: fallback charset for external subs.
-            charset:
-              resumeEffects.subtitleEncoding === 'auto'
-                ? null
-                : (resumeEffects.subtitleEncoding as
-                    | 'utf-8'
-                    | 'windows-1250'
-                    | 'windows-1252'
-                    | 'iso-8859-1'
-                    | 'iso-8859-2'),
-            fps: 25,
-          })
+              path: effectiveOpenWith.subtitlePath,
+              // video.subtitleEncoding: fallback charset for external subs.
+              charset:
+                resumeEffects.subtitleEncoding === 'auto'
+                  ? null
+                  : (resumeEffects.subtitleEncoding as
+                      | 'utf-8'
+                      | 'windows-1250'
+                      | 'windows-1252'
+                      | 'iso-8859-1'
+                      | 'iso-8859-2'),
+              fps: 25,
+            })
             .catch(() => null);
           if (sub) {
             setExternalLabel(sub.path);
@@ -756,7 +761,10 @@ export function VideoPanel() {
           if (chosen) {
             const track = result.subtitles.find((entry) => entry.index === chosen.index);
             if (track) void selectSubtitleRef.current(track);
-          } else if (resumeEffects.subtitleAutoLoad && subtitlePrefsRef.current.languages.length > 0) {
+          } else if (
+            resumeEffects.subtitleAutoLoad &&
+            subtitlePrefsRef.current.languages.length > 0
+          ) {
             const auto = await subtitleAutoLoadMutation
               .mutateAsync({
                 mediaPath: target,
@@ -1856,33 +1864,33 @@ export function VideoPanel() {
           }
           playlistSection={
             !playlistInSidebar ? undefined : (
-            <VideoPlaylistSection
-              queue={queue}
-              queueIndex={queueIndex}
-              loop={loop}
-              shuffle={shuffle}
-              skipWatched={skipWatched}
-              chapters={opened?.chapters ?? []}
-              currentPath={currentPath}
-              positionSec={position}
-              onQueueChange={(nextQueue, nextIndex) => {
-                setQueue(nextQueue);
-                setQueueIndex(nextIndex);
-              }}
-              onPlayQueueIndex={(index) => playQueueItem(queue, index)}
-              onLoopChange={setLoop}
-              onShuffleChange={toggleShuffle}
-              onSkipWatchedChange={(skip) => {
-                setSkipWatched(skip);
-                localStorage.setItem('dockflow.video.skipWatched', skip ? '1' : '0');
-              }}
-              onSeek={(sec) => {
-                if (videoRef.current) videoRef.current.currentTime = sec;
-              }}
-              onPlayTargets={(targets) => void playTargets(targets, openWith)}
-              onEnqueueTargets={(targets) => void enqueueTargets(targets)}
-              onPlayNextTargets={(targets) => void playNextTargets(targets)}
-            />
+              <VideoPlaylistSection
+                queue={queue}
+                queueIndex={queueIndex}
+                loop={loop}
+                shuffle={shuffle}
+                skipWatched={skipWatched}
+                chapters={opened?.chapters ?? []}
+                currentPath={currentPath}
+                positionSec={position}
+                onQueueChange={(nextQueue, nextIndex) => {
+                  setQueue(nextQueue);
+                  setQueueIndex(nextIndex);
+                }}
+                onPlayQueueIndex={(index) => playQueueItem(queue, index)}
+                onLoopChange={setLoop}
+                onShuffleChange={toggleShuffle}
+                onSkipWatchedChange={(skip) => {
+                  setSkipWatched(skip);
+                  localStorage.setItem('dockflow.video.skipWatched', skip ? '1' : '0');
+                }}
+                onSeek={(sec) => {
+                  if (videoRef.current) videoRef.current.currentTime = sec;
+                }}
+                onPlayTargets={(targets) => void playTargets(targets, openWith)}
+                onEnqueueTargets={(targets) => void enqueueTargets(targets)}
+                onPlayNextTargets={(targets) => void playNextTargets(targets)}
+              />
             )
           }
           displaySection={

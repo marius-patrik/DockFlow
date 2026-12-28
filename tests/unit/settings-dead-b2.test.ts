@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
   blenderDabPressure,
+  defaultPreferences as blenderDefaults,
   blenderDragThresholdScale,
   blenderFontSize,
   blenderLineWidth,
@@ -9,7 +10,6 @@ import {
   blenderStudioLightIntensity,
   blenderToneExposure,
   blenderZoomToMouse,
-  defaultPreferences as blenderDefaults,
 } from '../../src/lib/blender/workspaces';
 import {
   cadNewDesignDefaults,
@@ -134,7 +134,9 @@ describe('settings dead keys group B batch 2', () => {
   test('blender quality/lineWidth/font/input/navigation/colour/studio', () => {
     const prefs = blenderDefaults();
     expect(blenderPixelRatio(prefs, 3)).toBe(2);
-    expect(blenderPixelRatio({ ...prefs, viewport: { ...prefs.viewport, quality: 'low' } }, 3)).toBe(1);
+    expect(
+      blenderPixelRatio({ ...prefs, viewport: { ...prefs.viewport, quality: 'low' } }, 3),
+    ).toBe(1);
     expect(
       blenderPixelRatio({ ...prefs, viewport: { ...prefs.viewport, quality: 'low' } }, 3),
     ).toBe(1);
@@ -163,7 +165,10 @@ describe('settings dead keys group B batch 2', () => {
     ).toBe(2);
     expect(blenderStudioLightIntensity(prefs)).toBe(1.2);
     expect(
-      blenderStudioLightIntensity({ ...prefs, lights: { ...prefs.lights, studioLight: 'studio-sunset' } }),
+      blenderStudioLightIntensity({
+        ...prefs,
+        lights: { ...prefs.lights, studioLight: 'studio-sunset' },
+      }),
       blenderStudioLightIntensity({
         ...prefs,
         lights: { ...prefs.lights, studioLight: 'studio-sunset' },

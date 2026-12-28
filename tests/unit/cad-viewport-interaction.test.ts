@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import type { CadDesign } from '../../src/lib/cad-types';
 import {
   applyBrowserOp,
   applyCloseChoice,
@@ -18,6 +17,7 @@ import {
   vertexCurvature,
   zebraBands,
 } from '../../src/lib/cad/viewport-interaction';
+import type { CadDesign } from '../../src/lib/cad-types';
 
 const design = (): CadDesign =>
   ({
@@ -84,7 +84,16 @@ describe('cad viewport interaction slice 35', () => {
     expect(lassoSelect(entities, polygon, ['a', 'b'], 'remove')).toEqual(['b']);
     expect(paintSelect(entities, [{ x: 50, y: 50 }], 2)).toEqual(['b']);
     expect(
-      paintSelect(entities, [{ x: 0, y: 0 }, { x: 10, y: 10 }], 1, [], 'replace'),
+      paintSelect(
+        entities,
+        [
+          { x: 0, y: 0 },
+          { x: 10, y: 10 },
+        ],
+        1,
+        [],
+        'replace',
+      ),
       paintSelect(
         entities,
         [

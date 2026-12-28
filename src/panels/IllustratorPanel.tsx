@@ -147,7 +147,10 @@ import { perspectiveGridLines } from '@/lib/illustrator/perspective';
 import {
   loadVectorPreferences,
   nudgeDistance,
+  VECTOR_PREFERENCES_EVENT,
   vectorBrightnessFilter,
+  vectorCanvasColor,
+  vectorCanvasCursor,
   vectorConstrainAngle,
   vectorGridInFront,
   vectorGridSpacing,
@@ -156,9 +159,6 @@ import {
   vectorGuideDash,
   vectorSmartGuideColor,
   vectorSmartGuidesEnabled,
-  VECTOR_PREFERENCES_EVENT,
-  vectorCanvasColor,
-  vectorCanvasCursor,
 } from '@/lib/illustrator/preferences';
 import {
   type AnchorRef,
