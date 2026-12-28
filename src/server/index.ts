@@ -127,10 +127,6 @@ function ensureWatcher(): void {
   });
 }
 
-// Fail fast at startup when DATABASE_URL is unconfigured; auth itself is
-// lazy so importing the router (CI smokes, no .env) never throws.
-getAuth();
-
 const server = Bun.serve<SocketData>({
   // Localhost by default; HOST=0.0.0.0 exposes a standalone server
   // release on the network (docs/plans/release-assets.md).
