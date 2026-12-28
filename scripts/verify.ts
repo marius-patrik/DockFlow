@@ -98,6 +98,7 @@ record('ADRs present', adrCount > 0 ? 'pass' : 'fail', `${adrCount} ADRs`);
     '--porcelain',
     '--',
     'AGENTS.md',
+    '.agents/AGENTS.md',
     '.agents/notes/PRD.md',
     '.agents/notes/adr',
   ]);
@@ -110,6 +111,7 @@ record('ADRs present', adrCount > 0 ? 'pass' : 'fail', `${adrCount} ADRs`);
       '--format=%H',
       '--',
       'AGENTS.md',
+      '.agents/AGENTS.md',
       '.agents/notes/PRD.md',
       '.agents/notes/adr',
     ]);
