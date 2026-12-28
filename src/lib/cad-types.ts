@@ -670,6 +670,81 @@ export interface CadSplitSurfaceFeature extends CadSolidFeatureBase {
   offset: number;
 }
 
+export type CadFormPrimitive =
+  | 'box'
+  | 'cylinder'
+  | 'sphere'
+  | 'torus'
+  | 'quadball'
+  | 'plane'
+  | 'pipe';
+export type CadFormDisplayMode = 'smooth' | 'box' | 'smoothBox';
+export type CadFormSelectionMode = 'face' | 'edge' | 'vertex';
+export type CadFormConvertTarget = 'solid' | 'surface';
+
+/**
+ * One edit-form operation (parity §6). Operations replay in order on
+ * the primitive control net; reopening the feature appends more.
+ */
+export type CadFormOperation =
+  | {
+      op: 'edit';
+      selection: number[];
+      selectionMode?: CadFormSelectionMode | undefined;
+      translation?: [number, number, number] | undefined;
+      rotationAxis?: CadAxis | undefined;
+      rotationAngle?: number | undefined;
+      scale?: [number, number, number] | undefined;
+      /** Soft-modification falloff radius (mm); 0 = hard selection. */
+      falloffRadius?: number | undefined;
+    }
+  | { op: 'insertEdge'; edge: [number, number] }
+  | { op: 'insertPoint'; face: number; u?: number | undefined; v?: number | undefined }
+  | { op: 'subdivide'; faces?: number[] | undefined }
+  | { op: 'bridge'; a: number[]; b: number[] }
+  | { op: 'fillHole'; loop?: number[] | undefined }
+  | { op: 'crease'; edges: Array<[number, number]>; creased?: boolean | undefined }
+  | { op: 'weld'; vertices: number[] }
+  | { op: 'mergeEdges'; a: [number, number]; b: [number, number] }
+  | {
+      op: 'symmetry';
+      plane?: 'XY' | 'XZ' | 'YZ' | undefined;
+      offset?: number | undefined;
+      clear?: boolean | undefined;
+    }
+  | { op: 'circularSymmetry'; axis?: CadAxis | undefined; count: number }
+  | {
+      op: 'thicken';
+      thickness: number;
+      direction?: 'inside' | 'outside' | 'both' | undefined;
+    }
+  | {
+      op: 'pull';
+      referencePoints: Array<[number, number, number]>;
+      strength?: number | undefined;
+    }
+  | { op: 'convert'; target: CadFormConvertTarget };
+
+/**
+ * Form body (T-spline sculpting, parity §6): primitive control net
+ * plus replayed edit operations. `sourceFace` seeds the net from the
+ * current body's top/bottom face instead of the primitive (B-rep →
+ * form). Finish-form conversion is the `convert` operation / the
+ * kernel solid-vs-surface result.
+ */
+export interface CadFormFeature extends CadSolidFeatureBase {
+  kind: 'form';
+  primitive: CadFormPrimitive;
+  size: [number, number, number];
+  origin?: [number, number, number] | undefined;
+  segments?: [number, number] | undefined;
+  sourceFace?: 'top' | 'bottom' | undefined;
+  displayMode?: CadFormDisplayMode | undefined;
+  selectionMode?: CadFormSelectionMode | undefined;
+  operations?: CadFormOperation[] | undefined;
+  operation: CadBooleanOperation;
+}
+
 export interface CadOffsetSurfaceFeature extends CadSolidFeatureBase {
   kind: 'offsetSurface';
   distance: number;
@@ -936,6 +1011,7 @@ export type CadSolidFeature =
   | CadSurfaceFilletFeature
   | CadSurfaceChamferFeature
   | CadSplitSurfaceFeature
+  | CadFormFeature
   | CadOffsetSurfaceFeature
   | CadReverseNormalFeature
   | CadStitchFeature

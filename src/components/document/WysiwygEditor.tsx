@@ -124,6 +124,7 @@ import { FieldNode } from '@/components/document/field-extension';
 import { DocumentLink } from '@/components/document/link-extension';
 import { PictureImage } from '@/components/document/picture-extension';
 import { CommentMark, RevisionMark } from '@/components/document/review-extension';
+import { SectionBreakNode } from '@/components/document/section-break-extension';
 import { DocumentShapeNode } from '@/components/document/shape-extension';
 import { DocumentSmartArtNode } from '@/components/document/smartart-extension';
 import { ArrangeTable } from '@/components/document/table-extension';
@@ -175,6 +176,7 @@ import {
   NUMBER_FORMATS,
   normalizeListFormat,
 } from '@/lib/document/list-format';
+import { MULTILEVEL_GALLERY, levelMarker } from '@/lib/document/lists';
 import {
   ADD_SPACE_AFTER_PT,
   ADD_SPACE_BEFORE_PT,
@@ -1056,6 +1058,7 @@ export function WysiwygEditor({
       BookmarkNode,
       EquationNode,
       FieldNode,
+      SectionBreakNode,
       CommentMark,
       RevisionMark,
       Highlight.configure({ multicolor: true }),
@@ -2799,6 +2802,33 @@ export function WysiwygEditor({
                   checked: editor.isActive('orderedList') && numberFormat.multilevel,
                   onSelect: () =>
                     applyNumber({ multilevel: !numberFormat.multilevel, listStyle: null }),
+                },
+                ...MULTILEVEL_GALLERY.map((preset) => ({
+                  id: `document.multilevel-gallery.${preset.id}`,
+                  label: `${t(`document.listGallery.${preset.id}`, preset.name)} ${levelMarker(preset, [1, 1])}`,
+                  separatorBefore: preset.id === 'legal',
+                  checked: editor.isActive('orderedList') && numberFormat.multilevel,
+                  onSelect: () =>
+                    applyNumber({
+                      multilevel: preset.id !== 'bullets',
+                      listStyle: preset.id === 'legal' ? 'padded' : null,
+                    }),
+                })),
+                {
+                  id: 'document.list-promote',
+                  label: t('document.promoteListLevel', 'Promote list level'),
+                  separatorBefore: true,
+                  onSelect: () => chain().liftListItem('listItem').run(),
+                },
+                {
+                  id: 'document.list-demote',
+                  label: t('document.demoteListLevel', 'Demote list level'),
+                  onSelect: () => chain().sinkListItem('listItem').run(),
+                },
+                {
+                  id: 'document.list-resume',
+                  label: t('document.resumeNumbering', 'Resume numbering'),
+                  onSelect: () => applyNumber({ start: null }),
                 },
                 ...[1, 2, 5, 10].map((start) => ({
                   id: `document.number-start.${start}`,

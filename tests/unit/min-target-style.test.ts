@@ -98,5 +98,7 @@ describe('minimum target size var (STYLING-ENGINE §J)', () => {
   });
 });
 const json = (path: string) => JSON.parse(read(path));
+    expect(css).toContain('var(--min-target-size),\n    round(var(--density-control-height-sm');
+    const color = json('.data/resourcepacks/vscode/themes/vscode.json');
       'var(--min-target-size),\n    round(var(--chrome-control-height, 1.75rem)',
     const color = json('profiles/vscode/color.json');
