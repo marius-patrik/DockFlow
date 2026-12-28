@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  CONTEXT_MENU_CATALOG,
   contextGroupLabel,
   contextGroupOrder,
   customizeContextActions,
@@ -138,5 +139,15 @@ describe('group label/order + templates', () => {
     expect(fillContextTemplate('cat {path} # {label} {missing}', { path: 'a/b.ts' }, 'b.ts')).toBe(
       'cat a/b.ts # b.ts {missing}',
     );
+  });
+});
+
+describe('context menu catalog', () => {
+  test('tab catalog lists close-saved, copy path/relative and reveal for the settings editor', () => {
+    const tabIds = (CONTEXT_MENU_CATALOG.tab ?? []).map((entry) => entry.id);
+    expect(tabIds).toContain('tab.close-saved');
+    expect(tabIds).toContain('tab.copy-path');
+    expect(tabIds).toContain('tab.copy-relative-path');
+    expect(tabIds).toContain('tab.reveal-in-explorer');
   });
 });
