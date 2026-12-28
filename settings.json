@@ -64,10 +64,6 @@
               "label": "Repository"
             },
             {
-              "value": "editor",
-              "label": "Code"
-            },
-            {
               "value": "flow",
               "label": "Diagram"
             },
@@ -522,6 +518,28 @@
           "description": "Dragging a floating window to a screen edge or corner previews and snaps to a half, quarter or full screen. Keyboard snap commands work either way.",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "general.windowFocusMode",
+          "label": "Window focus mode",
+          "description": "Click to focus, focus follows mouse (hovering a window focuses it, empty desktop keeps focus), or strict (hovering empty desktop clears focus). Hover-focused floating windows autoraise after the delay below.",
+          "type": "select",
+          "default": "click",
+          "options": [
+            { "value": "click", "label": "Click to focus" },
+            { "value": "sloppy", "label": "Focus follows mouse" },
+            { "value": "strict", "label": "Strict focus follows mouse" }
+          ]
+        },
+        {
+          "key": "general.windowAutoRaiseDelayMs",
+          "label": "Autoraise delay (ms)",
+          "description": "How long a hover-focused floating window waits before raising above its peers. 0 raises immediately.",
+          "type": "number",
+          "default": 250,
+          "min": 0,
+          "max": 2000,
+          "step": 50
         },
         {
           "key": "general.secondaryPanelToggleLocation",
@@ -1895,6 +1913,19 @@
               "label": "Text only",
               "value": "text"
             }
+          ]
+        },
+        {
+          "key": "appearance.tabBarPosition",
+          "label": "Tab bar position",
+          "description": "Which edge of each panel group the tab bar sits on. Drag the tab bar in layout edit mode to change it. Applies immediately.",
+          "type": "select",
+          "default": "top",
+          "options": [
+            { "label": "Top", "value": "top" },
+            { "label": "Bottom", "value": "bottom" },
+            { "label": "Left", "value": "left" },
+            { "label": "Right", "value": "right" }
           ]
         },
         {

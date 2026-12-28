@@ -552,6 +552,7 @@ export function graphicToSexpr(g: SchematicGraphic): SList {
       list(atom('data'), str(g.data)),
     );
   }
+  if (g.kind !== 'table') return list(atom(g.kind), uuid);
   return list(
     atom('table'),
     list(atom('column_count'), atom(g.columnWidths.length)),
@@ -654,7 +655,16 @@ export function applyGraphicOp(schematic: Schematic, op: GraphicOp): Schematic {
           mid: [g.mid[0] + op.dx, g.mid[1] + op.dy],
           end: [g.end[0] + op.dx, g.end[1] + op.dy],
         };
-      return { ...g, x: g.x + op.dx, y: g.y + op.dy };
+      if (
+        g.kind === 'text' ||
+        g.kind === 'text_box' ||
+        g.kind === 'rectangle' ||
+        g.kind === 'circle' ||
+        g.kind === 'image' ||
+        g.kind === 'table'
+      )
+        return { ...g, x: g.x + op.dx, y: g.y + op.dy };
+      return g;
     });
   } else if (op.type === 'tableCell') {
     next.graphics = next.graphics.map((g) =>

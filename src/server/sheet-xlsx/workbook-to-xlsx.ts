@@ -1,5 +1,9 @@
 import ExcelJS from 'exceljs';
+import JSZip from 'jszip';
+import { formatA1Range } from '../../lib/sheet-a1-range';
 import { columnLetters, type SheetWorkbook } from '../../lib/sheet-model';
+import { paperSizeCode, printTitlesRefs } from '../../lib/sheet-page-setup';
+import { themeToXml } from '../../lib/sheet-theme-xml';
 import { withComputedValues } from '../sheet-calc';
 import { applySheetStyleToExcelCell } from './apply-sheet-style-to-excel-cell';
 import { cellRangeRef } from './cell-range-ref';
@@ -101,6 +105,48 @@ export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
       for (const row of outline.rowBreaks) {
         if (row > 0) ws.getRow(row).addPageBreak();
       }
+    }
+    // Page setup + scale to fit (slice 16).
+    const setup = sheet.pageSetup;
+    if (setup) {
+      const titles = printTitlesRefs(setup);
+      ws.pageSetup = {
+        orientation: setup.orientation,
+        paperSize: paperSizeCode(setup.paperSize) as never,
+        fitToPage: setup.fitToPage,
+        fitToWidth: setup.fitToWidth,
+        fitToHeight: setup.fitToHeight,
+        scale: setup.scale,
+        pageOrder: setup.pageOrder,
+        margins: setup.margins,
+        blackAndWhite: setup.blackAndWhite,
+        draft: setup.draft,
+        cellComments: setup.comments === 'none' ? 'None' : setup.comments,
+        errors: setup.errors === 'na' ? 'NA' : setup.errors,
+        showGridLines: setup.printGridlines,
+        showRowColHeaders: setup.printHeadings,
+        horizontalCentered: setup.horizontalCentered,
+        verticalCentered: setup.verticalCentered,
+        ...(setup.firstPageNumber !== undefined ? { firstPageNumber: setup.firstPageNumber } : {}),
+        ...(setup.printArea.length
+          ? { printArea: setup.printArea.map(formatA1Range).join(',') }
+          : {}),
+        ...(titles.rows ? { printTitlesRow: titles.rows } : {}),
+        ...(titles.columns ? { printTitlesColumn: titles.columns } : {}),
+      } as never;
+      const hf = setup.headerFooter;
+      ws.headerFooter = {
+        differentFirst: hf.differentFirst,
+        differentOddEven: hf.differentOddEven,
+        oddHeader: hf.oddHeader || null,
+        oddFooter: hf.oddFooter || null,
+        evenHeader: hf.evenHeader || null,
+        evenFooter: hf.evenFooter || null,
+        firstHeader: hf.firstHeader || null,
+        firstFooter: hf.firstFooter || null,
+      } as never;
+      // Column breaks are injected into the sheet XML below;
+      // ExcelJS has no colBreaks writer.
     }
     for (const [rowKey, cols] of Object.entries(sheet.cellData)) {
       for (const [colKey, data] of Object.entries(cols)) {
@@ -209,13 +255,104 @@ export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
         for (let c = rule.range.startColumn; c <= rule.range.endColumn; c++)
           ws.getCell(r + 1, c + 1).dataValidation = validation as never;
     }
+    const viewToggles = setup
+      ? { showGridLines: setup.showGridLines, showRowColHeaders: setup.showHeadings }
+      : {};
     if (sheet.freeze && (sheet.freeze.xSplit || sheet.freeze.ySplit)) {
-      ws.views = [{ state: 'frozen', xSplit: sheet.freeze.xSplit, ySplit: sheet.freeze.ySplit }];
+      ws.views = [
+        {
+          state: 'frozen',
+          xSplit: sheet.freeze.xSplit,
+          ySplit: sheet.freeze.ySplit,
+          ...viewToggles,
+        },
+      ];
+    } else if (setup && (!setup.showGridLines || !setup.showHeadings)) {
+      ws.views = [{ state: 'normal', ...viewToggles }];
     }
   }
   for (const defined of computed.definedNames) {
     if (!defined.scopeSheetId) wb.definedNames.add(defined.refersTo, defined.name);
   }
-  const buffer = await wb.xlsx.writeBuffer();
-  return Buffer.from(buffer as ArrayBuffer);
+  const buffer = Buffer.from((await wb.xlsx.writeBuffer()) as ArrayBuffer);
+  return postProcessPageSetup(computed, buffer);
+}
+
+/**
+ * ExcelJS writes rowBreaks but has no colBreaks writer and mangles
+ * multi-range print areas, so both (slice 16) are fixed in the zip:
+ * column breaks are injected into each sheet XML:
+ * <colBreaks><brk id="c" max="16383" man="1"/></colBreaks> where id
+ * is the 0-based column the break precedes. Placement follows the
+ * CT_Worksheet sequence (after rowBreaks/headerFooter/pageSetup,
+ * before drawing/extLst).
+ */
+async function postProcessPageSetup(workbook: SheetWorkbook, buffer: Buffer): Promise<Buffer> {
+  const breaksBySheet = workbook.sheetOrder.map(
+    (id) => workbook.sheets[id]?.pageSetup?.columnBreaks ?? [],
+  );
+  const multiPrintArea = workbook.sheetOrder.some(
+    (id) => (workbook.sheets[id]?.pageSetup?.printArea.length ?? 0) > 1,
+  );
+  const zip = await JSZip.loadAsync(buffer);
+  // Workbook theme (slice 17): ExcelJS writes its default theme part;
+  // overwrite it with ours (content type + rel already present).
+  if (workbook.theme) zip.file('xl/theme/theme1.xml', themeToXml(workbook.theme));
+  const workbookXml = await zip.file('xl/workbook.xml')?.async('string');
+  const relsXml = await zip.file('xl/_rels/workbook.xml.rels')?.async('string');
+  if (!workbookXml || !relsXml) return buffer;
+  const targets = new Map<string, string>();
+  for (const match of relsXml.matchAll(/Id="([^"]+)"[^>]*Target="([^"]+)"/g))
+    targets.set(match[1] as string, match[2] as string);
+  const sheetTargets = [...workbookXml.matchAll(/<sheet[^>]*r:id="([^"]+)"/g)].map(
+    (match) => targets.get(match[1] as string) ?? '',
+  );
+  for (const [index, breaks] of breaksBySheet.entries()) {
+    if (!breaks.length) continue;
+    const target = sheetTargets[index] ?? '';
+    const path = target.startsWith('/') ? target.slice(1) : `xl/${target.replace(/^\.\//, '')}`;
+    const xml = await zip.file(path)?.async('string');
+    if (!xml || xml.includes('<colBreaks')) continue;
+    const element =
+      `<colBreaks count="${breaks.length}">` +
+      breaks.map((column) => `<brk id="${column}" max="16383" man="1"/>`).join('') +
+      '</colBreaks>';
+    const anchor =
+      xml.indexOf('<drawing') !== -1
+        ? xml.indexOf('<drawing')
+        : xml.indexOf('<extLst') !== -1
+          ? xml.indexOf('<extLst')
+          : xml.indexOf('</worksheet>');
+    if (anchor === -1) continue;
+    zip.file(path, xml.slice(0, anchor) + element + xml.slice(anchor));
+  }
+  // ExcelJS mangles multi-range print areas ('Sheet'!$A1:$B2,D1);
+  // rewrite the Print_Area defined name per sheet properly.
+  if (multiPrintArea) {
+    let xml = await zip.file('xl/workbook.xml')?.async('string');
+    if (xml) {
+      const escapeXml = (text: string) =>
+        text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      workbook.sheetOrder.forEach((id, index) => {
+        const sheet = workbook.sheets[id];
+        const ranges = sheet?.pageSetup?.printArea ?? [];
+        if (!sheet || ranges.length < 2) return;
+        const quoted = `'${sheet.name.slice(0, 31).replace(/'/g, "''")}'`;
+        const value = ranges
+          .map((range) => `${quoted}!${formatA1Range(range).replace(/([A-Z]+)(\d+)/g, '$$$1$$$2')}`)
+          .join(',');
+        const pattern = new RegExp(
+          `<definedName name="_xlnm.Print_Area" localSheetId="${index}">[^<]*</definedName>`,
+        );
+        const element =
+          `<definedName name="_xlnm.Print_Area" localSheetId="${index}">` +
+          `${escapeXml(value)}</definedName>`;
+        xml = pattern.test(xml as string)
+          ? (xml as string).replace(pattern, element)
+          : (xml as string).replace('</definedNames>', `${element}</definedNames>`);
+      });
+      zip.file('xl/workbook.xml', xml);
+    }
+  }
+  return zip.generateAsync({ type: 'nodebuffer' });
 }
