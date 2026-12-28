@@ -1,0 +1,28 @@
+{
+  "kind": "keybindings",
+  "label": "Zed keybindings",
+  "settings": {
+    "keybindings.overrides": {
+      "workbench.action.quickOpen": "mod+p",
+      "workbench.action.showCommands": "mod+shift+p",
+      "workbench.action.toggleSidebarVisibility": "mod+b",
+      "workbench.action.togglePanel": "mod+j",
+      "workbench.action.toggleAuxiliaryBar": "mod+alt+b",
+      "workbench.view.explorer": "mod+shift+e",
+      "workbench.view.scm": "mod+shift+g",
+      "workbench.action.files.newUntitledFile": "mod+n",
+      "workbench.action.files.save": "mod+s",
+      "workbench.action.files.saveAs": "mod+shift+s",
+      "workbench.action.closeActiveEditor": "mod+w",
+      "workbench.action.reopenClosedEditor": "mod+shift+t",
+      "workbench.action.splitEditor": "mod+\\",
+      "workbench.action.terminal.toggleTerminal": "ctrl+`",
+      "workbench.action.openSettings": "mod+,",
+      "workbench.action.openKeybindings": "mod+k mod+s",
+      "workbench.action.selectTheme": "mod+k mod+t",
+      "workbench.action.zoomIn": "mod+=",
+      "workbench.action.zoomOut": "mod+-",
+      "workbench.action.zoomReset": "mod+0"
+    }
+  }
+}
