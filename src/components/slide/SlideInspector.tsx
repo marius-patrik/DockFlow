@@ -17,6 +17,7 @@ import { type DrawTableState, SlideInsertSection } from '@/components/slide/Slid
 import { SlideMediaSection } from '@/components/slide/SlideMediaSection';
 import { SlideParagraphSection } from '@/components/slide/SlideParagraphSection';
 import { SlideRecordSection } from '@/components/slide/SlideRecordSection';
+import { SlideReviewSection } from '@/components/slide/SlideReviewSection';
 import { SlideShowSection } from '@/components/slide/SlideShowSection';
 import { SlideTransitionsSection } from '@/components/slide/SlideTransitionsSection';
 import type { SlideTextMatch } from '@/lib/slide-editing';
@@ -127,6 +128,7 @@ export interface SlideInspectorProps {
   onRehearse: () => void;
   onOpenPresentation: (id: number) => void;
   onSavedCopy: (id: number, updatedAt: string) => void;
+  onJumpToSlide?: (index: number) => void;
 }
 
 export function SlideInspector(props: SlideInspectorProps) {
@@ -242,6 +244,18 @@ export function SlideInspector(props: SlideInspectorProps) {
         )}
         onReplaceDeck={props.onReplaceDeck}
         onSlide={props.onSlide}
+      />
+      <SlideReviewSection
+        deck={deck}
+        slide={slide}
+        slideIndex={Math.max(
+          0,
+          deck.slides.findIndex((s) => s.id === slide.id),
+        )}
+        selectedText={selected?.text ?? ''}
+        onReplaceDeck={props.onReplaceDeck}
+        onSlide={props.onSlide}
+        onJumpToSlide={props.onJumpToSlide ?? (() => {})}
       />
       <SlideDrawSection
         slide={slide}
