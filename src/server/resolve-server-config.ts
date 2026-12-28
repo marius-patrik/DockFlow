@@ -11,7 +11,16 @@
  *   the Rsbuild dev origin so the existing proxy flow is unchanged.
  * - TRUSTED_ORIGINS (fallback BETTER_AUTH_TRUSTED_ORIGINS), comma
  *   separated extra origins; the public + loopback origins are always
- *   derived, never hardcoded per deployment.
+ *   derived, never hardcoded per deployment. This list is also the
+ *   exact-origin CORS/CSRF allowlist (cors.ts): a remote client
+ *   origin must be listed here to call this server credentialed.
+ *   Wildcards are refused — credentialed CORS is never `*`.
+ * - DOCKFLOW_COOKIE_SAMESITE: lax | none | strict override for the
+ *   session cookie. Default derives: `none` (with Secure) when a
+ *   trusted client origin differs from PUBLIC_URL and PUBLIC_URL is
+ *   https, so cross-site remote clients keep their session; `lax`
+ *   otherwise. Misconfigurations that would silently drop the
+ *   cookie surface as startup `warnings` or fail fast.
  * - BETTER_AUTH_SECRET — required (fail fast) in production or when
  *   binding a non-loopback address; placeholder/short values refused.
  * - DOCKFLOW_SIGNUP: bootstrap (default) | closed | open.
@@ -22,6 +31,7 @@
  */
 
 export type SignupMode = 'bootstrap' | 'closed' | 'open';
+export type CookieSameSite = 'lax' | 'none' | 'strict';
 
 export interface ServerConfig {
   host: string;
@@ -33,6 +43,10 @@ export interface ServerConfig {
   ownerEmail: string | null;
   clientDist: string;
   production: boolean;
+  cookieSameSite: CookieSameSite;
+  cookieSecure: boolean;
+  /** Non-fatal misconfigurations to log at startup, never silently. */
+  warnings: string[];
 }
 
 type Env = Record<string, string | undefined>;
@@ -54,6 +68,11 @@ function isLoopbackHost(host: string): boolean {
 }
 
 function originOf(value: string, envName: string): string {
+  if (value.includes('*')) {
+    throw new Error(
+      `${envName} must list exact origins, not wildcards: credentialed CORS/CSRF is never *`,
+    );
+  }
   let url: URL;
   try {
     url = new URL(value);
@@ -102,6 +121,47 @@ function assertAuthSecret(
   return secret;
 }
 
+function resolveCookiePolicy(
+  env: Env,
+  publicUrl: string,
+  extraOrigins: string[],
+): { cookieSameSite: CookieSameSite; cookieSecure: boolean; warnings: string[] } {
+  const warnings: string[] = [];
+  const publicHttps = publicUrl.startsWith('https://');
+  const crossOriginClient = extraOrigins.some((origin) => origin !== publicUrl);
+  for (const origin of extraOrigins) {
+    const { hostname, protocol } = new URL(origin);
+    if (protocol === 'http:' && !isLoopbackHost(hostname)) {
+      warnings.push(
+        `TRUSTED_ORIGINS entry ${origin} is plaintext http: credentialed requests ` +
+          'from it cross the network unencrypted; prefer https',
+      );
+    }
+  }
+  const raw = firstSet(env, ['DOCKFLOW_COOKIE_SAMESITE'])?.toLowerCase();
+  if (raw !== undefined && raw !== 'lax' && raw !== 'none' && raw !== 'strict') {
+    throw new Error(`DOCKFLOW_COOKIE_SAMESITE must be lax, none or strict, got: ${raw}`);
+  }
+  const cookieSameSite: CookieSameSite =
+    (raw as CookieSameSite | undefined) ?? (crossOriginClient && publicHttps ? 'none' : 'lax');
+  if (cookieSameSite === 'none' && !publicHttps) {
+    // Browsers reject SameSite=None without Secure; failing fast beats
+    // a login that appears to succeed and then has no session.
+    throw new Error(
+      'DOCKFLOW_COOKIE_SAMESITE=none requires an https PUBLIC_URL (SameSite=None cookies must be Secure)',
+    );
+  }
+  if (crossOriginClient && cookieSameSite !== 'none') {
+    warnings.push(
+      'TRUSTED_ORIGINS lists a client origin different from PUBLIC_URL but the session ' +
+        `cookie is SameSite=${cookieSameSite}: cross-site remote clients will not keep ` +
+        'their session. Serve PUBLIC_URL over https (derives SameSite=None) or keep the ' +
+        'client same-site with the server',
+    );
+  }
+  return { cookieSameSite, cookieSecure: publicHttps, warnings };
+}
+
 /** Pure env → config resolution; throws on invalid/unsafe config. */
 export function resolveServerConfig(env: Env): ServerConfig {
   const production = env.NODE_ENV === 'production';
@@ -130,6 +190,8 @@ export function resolveServerConfig(env: Env): ServerConfig {
     ]),
   ];
 
+  const cookiePolicy = resolveCookiePolicy(env, publicUrl, extraOrigins);
+
   const ownerEmail =
     firstSet(env, ['DOCKFLOW_OWNER_EMAIL', 'PERCY_BRIDGE_EMAIL'])?.toLowerCase() ?? null;
 
@@ -143,5 +205,6 @@ export function resolveServerConfig(env: Env): ServerConfig {
     ownerEmail,
     clientDist: firstSet(env, ['CLIENT_DIST']) ?? 'dist',
     production,
+    ...cookiePolicy,
   };
 }
