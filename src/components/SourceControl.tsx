@@ -40,6 +40,7 @@ import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
+import { validateCommitMessage } from '@/lib/git/validate-commit-message';
 import type { GitDiffSelection } from '@/lib/git-diff-request';
 
 export {
@@ -526,6 +527,29 @@ export function SourceControl({
                   {messageError.message}
                 </p>
               ) : null}
+              {validateCommitMessage(message).warnings.map((warning) => (
+                <p key={warning} className="text-xs text-warning">
+                  {warning}
+                </p>
+              ))}
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  className="rounded px-1 py-0.5 text-caption text-muted-foreground hover:bg-accent"
+                  onClick={() =>
+                    setMessage(
+                      message.trim()
+                        ? message
+                        : 'type(scope): subject\n\nWhat changed and why.\n\nRefs: ',
+                    )
+                  }
+                >
+                  Insert template
+                </button>
+                <span className="font-mono text-caption text-muted-foreground">
+                  {(message.split('\n')[0] ?? '').length}/72
+                </span>
+              </div>
             </div>
             <Button
               id={commitButtonId}
