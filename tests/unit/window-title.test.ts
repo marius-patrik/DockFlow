@@ -114,5 +114,5 @@ describe('window title', () => {
   });
 });
 const json = (path: string) => JSON.parse(read(path));
-      const layout = json(`.data/resourcepacks/${profile}/layouts/${profile}.json`);
-      const color = json(`.data/resourcepacks/${profile}/themes/${profile}.json`);
+const layout = json(`.data/resourcepacks/${profile}/layouts/${profile}.json`);
+const color = json(`.data/resourcepacks/${profile}/themes/${profile}.json`);

@@ -37,7 +37,6 @@ export function inlineToTypst(node: TiptapNode, unsupported: Set<string>): strin
   }
   if (node.type === 'footnoteReference') {
     const text = String(node.attrs?.text ?? '');
-    const kind = String(node.attrs?.kind ?? 'footnote');
     const marker = encodeURIComponent(JSON.stringify(node.attrs ?? {}));
     // Endnotes render as footnotes in Typst (no endnote primitive);
     // the marker preserves kind for round-trip.

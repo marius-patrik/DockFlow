@@ -47,7 +47,14 @@ import {
   Table as TableIcon,
   ZoomIn,
 } from 'lucide-react';
-import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  type CSSProperties,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { HexColorPicker } from 'react-colorful';
 import { useTranslation } from 'react-i18next';
 import { BookmarkNode } from '@/components/document/bookmark-extension';
@@ -100,9 +107,14 @@ import {
   type DocumentLinksTab,
   followDocumentLink,
 } from '@/components/document/DocumentLinksBar';
+import { DocumentMailingsBar } from '@/components/document/DocumentMailingsBar';
 import { DocumentPictureBar, preparePictureNode } from '@/components/document/DocumentPictureBar';
 import { DocumentPrintBar } from '@/components/document/DocumentPrintBar';
 import { DocumentShortcutsBar } from '@/components/document/DocumentShortcutsBar';
+import {
+  DocumentReferencesBar,
+  type DocumentReferencesTab,
+} from '@/components/document/DocumentReferencesBar';
 import {
   DocumentReviewBar,
   REVIEW_AUTHOR_KEY,
@@ -129,11 +141,8 @@ import {
   selectSimilarFormatting,
   setEditingHighlight,
 } from '@/components/document/document-editing';
+import { runDocumentShortcut } from '@/components/document/document-shortcut-actions';
 import { DocumentDrawingNode } from '@/components/document/drawing-extension';
-import {
-  type DocumentReferencesTab,
-  DocumentReferencesBar,
-} from '@/components/document/DocumentReferencesBar';
 import { EquationNode } from '@/components/document/equation-extension';
 import { FieldNode } from '@/components/document/field-extension';
 import { REFERENCE_NODES } from '@/components/document/references-extension';
@@ -192,6 +201,16 @@ import {
 } from '@/lib/document/design';
 import { DEFAULT_FIND_OPTIONS } from '@/lib/document/find-replace';
 import { headerFooterConfig, resolveHeaderFooter } from '@/lib/document/header-footer';
+import {
+  DOCUMENT_SHORTCUTS,
+  effectiveBinding,
+  keytipsFor,
+  lastEditCycleTarget,
+  matchShortcut,
+  mergedShortcutOverrides,
+  SHORTCUT_CATEGORIES,
+  shortcutById,
+} from '@/lib/document/keyboard-shortcuts';
 import { resolveLayout } from '@/lib/document/layout';
 import {
   BULLET_STYLES,
@@ -200,7 +219,7 @@ import {
   NUMBER_FORMATS,
   normalizeListFormat,
 } from '@/lib/document/list-format';
-import { MULTILEVEL_GALLERY, levelMarker } from '@/lib/document/lists';
+import { levelMarker, MULTILEVEL_GALLERY } from '@/lib/document/lists';
 import {
   ADD_SPACE_AFTER_PT,
   ADD_SPACE_BEFORE_PT,
@@ -255,6 +274,7 @@ import {
   VIEW_MODES,
   type ViewSettings,
 } from '@/lib/document/view';
+import { bindingFromEvent, getBindingOverrides, registerCommand } from '@/lib/keybindings';
 import type { ToolbarAction } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPCClient } from '@/lib/trpc';
@@ -992,6 +1012,7 @@ export function WysiwygEditor({
   const [accessibilityOpen, setAccessibilityOpen] = useState(false);
   const [printOpen, setPrintOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [keytipsOpen, setKeytipsOpen] = useState(false);
   const [viewSettings, setViewSettings] = useState<ViewSettings>(() => {
     try {
       return normalizeViewSettings(JSON.parse(localStorage.getItem(VIEW_SETTINGS_KEY) ?? '{}'));
@@ -1886,6 +1907,155 @@ export function WysiwygEditor({
     },
     [editor],
   );
+
+  // Keyboard shortcuts (§19): catalogue commands register in the shell
+  // keybinding registry (Settings rebinds them); dispatch is a
+  // capture-phase listener here so Tiptap keymaps/shell commands never
+  // double-fire, merging settings overrides with the template layer.
+  const editPositionsRef = useRef<number[]>([]);
+  const lastEditIndexRef = useRef(-1);
+  const suppressShortcutRef = useRef(false);
+  const keytipsOpenRef = useRef(false);
+  keytipsOpenRef.current = keytipsOpen;
+  useEffect(() => {
+    if (!editor) return;
+    const onUpdate = () => {
+      const pos = editor.state.selection.from;
+      const positions = editPositionsRef.current;
+      if (positions[positions.length - 1] !== pos) {
+        positions.push(pos);
+        if (positions.length > 12) positions.splice(0, positions.length - 12);
+      }
+    };
+    editor.on('update', onUpdate);
+    return () => {
+      editor.off('update', onUpdate);
+    };
+  }, [editor]);
+  useEffect(() => {
+    const disposers = DOCUMENT_SHORTCUTS.map((shortcut) =>
+      registerCommand({
+        id: shortcut.id,
+        label: shortcut.labels.en,
+        category: 'Document',
+        defaultBinding: shortcut.binding,
+        allowInInput: true,
+      }),
+    );
+    return () => {
+      for (const dispose of disposers) dispose();
+    };
+  }, []);
+  const runShortcut = useCallback(
+    (slug: string) => {
+      if (!editor) return;
+      const synthetic = (code: string, shiftKey = false) => {
+        suppressShortcutRef.current = true;
+        editor.commands.focus();
+        editor.view.dom.dispatchEvent(
+          new KeyboardEvent('keydown', { code, shiftKey, bubbles: true }),
+        );
+        suppressShortcutRef.current = false;
+      };
+      runDocumentShortcut(slug, {
+        editor,
+        panelId,
+        openPrint: () => setPrintOpen(true),
+        openFind: (mode) => setFindMode(mode),
+        findNext: () => {
+          const { from, to } = editor.state.selection;
+          const query = editor.state.doc.textBetween(from, to, ' ').trim();
+          if (!query || !findInEditor(editor, query)) setFindMode('find');
+        },
+        openHyperlink: () => setLinksTab('hyperlink'),
+        openFields: () => setFieldsOpen(true),
+        openReview: (tab) => setReviewTab(tab),
+        openEditorPane: () => setEditorPaneOpen(true),
+        openEditing: () => setEditingOpen(true),
+        openShortcuts: () => setShortcutsOpen(true),
+        applyParagraphStyle,
+        repeatLast: () => synthetic('F4'),
+        extendSelection: (shrink) => synthetic('F8', shrink),
+        lastEditLocation: () => {
+          const target = lastEditCycleTarget(editPositionsRef.current, lastEditIndexRef.current);
+          if (!target) return;
+          lastEditIndexRef.current = target.index;
+          const pos = Math.min(target.position, editor.state.doc.content.size);
+          editor.chain().focus().setTextSelection(pos).scrollIntoView().run();
+        },
+        toggleKeytips: () => setKeytipsOpen((open) => !open),
+        viewSettings,
+        setViewSettings: (patch) => setViewSettings((current) => ({ ...current, ...patch })),
+      });
+    },
+    [editor, panelId, applyParagraphStyle, viewSettings],
+  );
+  const runShortcutRef = useRef(runShortcut);
+  runShortcutRef.current = runShortcut;
+  useEffect(() => {
+    if (!editor) return;
+    const dom = editor.view.dom;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (suppressShortcutRef.current || event.defaultPrevented) return;
+      const overrides = mergedShortcutOverrides(getBindingOverrides());
+      if (
+        keytipsOpenRef.current &&
+        /^[a-z]$/i.test(event.key) &&
+        !event.ctrlKey &&
+        !event.metaKey
+      ) {
+        const tips = keytipsFor(SHORTCUT_CATEGORIES.map((category) => category));
+        const index = tips.indexOf(event.key.toUpperCase());
+        if (index >= 0) {
+          event.preventDefault();
+          event.stopPropagation();
+          setKeytipsOpen(false);
+          const category = SHORTCUT_CATEGORIES[index];
+          if (category === 'file') setPrintOpen(true);
+          else if (category === 'editing') setFindMode('find');
+          else if (category === 'paragraph') setLayoutTab('paragraph');
+          else if (category === 'styles') revealRef.current();
+          else if (category === 'navigation') setFindMode('goto');
+          else if (category === 'selection') setEditingOpen(true);
+          else if (category === 'insert') setInsertOpen(true);
+          else if (category === 'fields') setFieldsOpen(true);
+          else if (category === 'tables') setToolBar('table');
+          else if (category === 'outline')
+            setViewSettings((current) => ({ ...current, mode: 'outline' }));
+          else if (category === 'review') setReviewTab('comments');
+          else if (category === 'view') setViewOpen(true);
+          else if (category === 'symbols') setSymbolsTab('symbols');
+          else setShortcutsOpen(true);
+          return;
+        }
+      }
+      if (event.key === 'Alt' && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+        const keytips = shortcutById('document.ribbon-keytips');
+        if (keytips && effectiveBinding(keytips, overrides) === 'alt') {
+          event.preventDefault();
+          setKeytipsOpen((open) => !open);
+        }
+        return;
+      }
+      const binding = bindingFromEvent(event);
+      if (!binding) return;
+      const context = editor.isActive('table')
+        ? 'tables'
+        : viewSettings.mode === 'outline'
+          ? 'outline'
+          : 'document';
+      const shortcut = matchShortcut(binding, overrides, context);
+      if (!shortcut) return;
+      // Native commands keep browser/Tiptap behaviour at the Word
+      // default; a rebound binding dispatches through the catalogue.
+      if (shortcut.native && binding === shortcut.binding) return;
+      event.preventDefault();
+      event.stopPropagation();
+      runShortcutRef.current(shortcut.slug);
+    };
+    dom.addEventListener('keydown', onKeyDown, true);
+    return () => dom.removeEventListener('keydown', onKeyDown, true);
+  }, [editor, viewSettings.mode]);
 
   const captureFormatting = useCallback((): CapturedFormatting => {
     const empty: CapturedFormatting = {
@@ -4098,7 +4268,8 @@ export function WysiwygEditor({
               },
               {
                 id: 'document.view.shortcuts',
-                label: t('document.shortcuts', 'Keyboard shortcuts'),
+                label: t('document.shortcutsTitle', 'Keyboard shortcuts'),
+                shortcut: 'Ctrl+Alt+K',
                 checked: shortcutsOpen,
                 onSelect: () => setShortcutsOpen((open) => !open),
               },
@@ -4238,7 +4409,25 @@ export function WysiwygEditor({
           onClose={() => setPrintOpen(false)}
         />
       ) : null}
-      {shortcutsOpen ? <DocumentShortcutsBar onClose={() => setShortcutsOpen(false)} /> : null}
+      {shortcutsOpen && editor ? (
+        <DocumentShortcutsBar onRun={runShortcut} onClose={() => setShortcutsOpen(false)} />
+      ) : null}
+      {keytipsOpen ? (
+        <div
+          className="flex flex-wrap gap-1 border-b border-border px-3 py-1"
+          role="toolbar"
+          aria-label={t('document.shortcutsKeytips', 'Ribbon keytips')}
+        >
+          {SHORTCUT_CATEGORIES.map((category, index) => (
+            <span key={category} className="rounded border border-border px-1 text-xs">
+              <kbd className="font-semibold">
+                {keytipsFor(SHORTCUT_CATEGORIES.map((value) => value))[index]}
+              </kbd>{' '}
+              {t(`document.shortcutCategory.${category}`, category)}
+            </span>
+          ))}
+        </div>
+      ) : null}
       {insertOpen && editor ? (
         <DocumentInsertBar editor={editor} onClose={() => setInsertOpen(false)} />
       ) : null}
@@ -4698,7 +4887,7 @@ export function WysiwygEditor({
                         (pageBackgroundCss(design.pageBackground) || design.colours.background),
                     }
                   : {}),
-              } as React.CSSProperties
+              } as CSSProperties
             }
           >
             {design && design.watermark.kind === 'text' ? (

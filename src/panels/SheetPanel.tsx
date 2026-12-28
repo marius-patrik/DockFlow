@@ -756,7 +756,6 @@ export function SheetPanel() {
           fromSelection={async (workbook, range, styleName) =>
             cellStyleFromSelectionMut.mutateAsync({ workbook, range, name: styleName })
           }
-          mergeSources={(list.data ?? []).filter((row) => row.id !== workbookId)}
           mergeFrom={async (workbook, sourceId, onConflict) => {
             const source = await queryClient.fetchQuery(
               trpc.sheet.get.queryOptions({ id: sourceId }),

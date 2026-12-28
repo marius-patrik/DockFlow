@@ -97,9 +97,7 @@ export const SettingFieldControl = memo(function SettingFieldControl({
                   defaultValue: 'Modified from default',
                 })}
               />
-              <Tip
-                content={t('settings.resetToDefault', { defaultValue: 'Reset to default' })}
-              >
+              <Tip content={t('settings.resetToDefault', { defaultValue: 'Reset to default' })}>
                 <Button
                   type="button"
                   variant="ghost"
@@ -178,7 +176,9 @@ function renderControl(
           <SelectTrigger id={id} className="w-full" {...aria}>
             <SelectValue
               placeholder={
-                options.length === 0 ? a11y.noOptions : (field.placeholder ?? a11y.selectPlaceholder)
+                options.length === 0
+                  ? a11y.noOptions
+                  : (field.placeholder ?? a11y.selectPlaceholder)
               }
             />
           </SelectTrigger>
@@ -199,12 +199,11 @@ function renderControl(
         return <p className="text-sm text-muted-foreground">{a11y.noOptions}</p>;
       }
       return (
-        <div
-          role="group"
+        <fieldset
           aria-labelledby={labelId}
           aria-describedby={a11y.describedBy}
           aria-invalid={a11y.invalid || undefined}
-          className="space-y-2"
+          className="m-0 min-w-0 space-y-2 border-0 p-0"
         >
           {options.map((option) => (
             <div key={option.value} className="flex items-center gap-2">
@@ -222,7 +221,7 @@ function renderControl(
               <Label htmlFor={`${id}-${option.value}`}>{option.label}</Label>
             </div>
           ))}
-        </div>
+        </fieldset>
       );
     }
     case 'slider': {

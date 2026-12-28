@@ -146,7 +146,9 @@ export function chapterNavigation(
     previousTargetSec,
     nextTargetSec: next?.startSec ?? null,
     progressInChapter:
-      current && span > 0 ? round3(Math.min(1, Math.max(0, (position - current.startSec) / span))) : 0,
+      current && span > 0
+        ? round3(Math.min(1, Math.max(0, (position - current.startSec) / span)))
+        : 0,
     remainingInChapterSec: current ? round3(Math.max(0, current.endSec - position)) : 0,
     menu: chapters.map((chapter) => ({ ...chapter, active: chapter.index === index })),
   };
@@ -162,14 +164,24 @@ export interface ChapterHotkey {
 /** Dedicated chapter bindings (rebindable in the keybinding registry). */
 export function chapterHotkeys(): ChapterHotkey[] {
   return [
-    { action: 'next-chapter', label: 'Next chapter', defaultBinding: 'Alt+Right', rebindable: true },
+    {
+      action: 'next-chapter',
+      label: 'Next chapter',
+      defaultBinding: 'Alt+Right',
+      rebindable: true,
+    },
     {
       action: 'previous-chapter',
       label: 'Previous chapter',
       defaultBinding: 'Alt+Left',
       rebindable: true,
     },
-    { action: 'first-chapter', label: 'First chapter', defaultBinding: 'Alt+Home', rebindable: true },
+    {
+      action: 'first-chapter',
+      label: 'First chapter',
+      defaultBinding: 'Alt+Home',
+      rebindable: true,
+    },
     { action: 'last-chapter', label: 'Last chapter', defaultBinding: 'Alt+End', rebindable: true },
     { action: 'chapter-menu', label: 'Chapter menu', defaultBinding: 'Alt+C', rebindable: true },
   ];
@@ -177,7 +189,9 @@ export function chapterHotkeys(): ChapterHotkey[] {
 
 /** Conflicts between chapter defaults and existing bindings (action→keys). */
 export function chapterHotkeyConflicts(existing: Record<string, string>): string[] {
-  const taken = new Map(Object.entries(existing).map(([action, keys]) => [keys.toLowerCase(), action]));
+  const taken = new Map(
+    Object.entries(existing).map(([action, keys]) => [keys.toLowerCase(), action]),
+  );
   return chapterHotkeys()
     .filter((hotkey) => {
       const owner = taken.get(hotkey.defaultBinding.toLowerCase());
@@ -249,8 +263,7 @@ export function removeSkipMarker(markers: SkipMarker[], id: string): SkipMarker[
  */
 export function mergeSkipMarkers(detected: SkipMarker[], manual: SkipMarker[]): SkipMarker[] {
   const kept = detected.filter(
-    (entry) =>
-      !manual.some((edit) => edit.startSec < entry.endSec && entry.startSec < edit.endSec),
+    (entry) => !manual.some((edit) => edit.startSec < entry.endSec && entry.startSec < edit.endSec),
   );
   return [...kept, ...manual].sort((a, b) => a.startSec - b.startSec);
 }
@@ -330,7 +343,9 @@ export function sceneIndex(input: {
       endSec: round3(endSec),
       title: entry.title,
       source: entry.source,
-      thumbnailAtSec: round3(entry.startSec + Math.min(5, Math.max(0, (endSec - entry.startSec) / 2))),
+      thumbnailAtSec: round3(
+        entry.startSec + Math.min(5, Math.max(0, (endSec - entry.startSec) / 2)),
+      ),
     };
   });
   const every = input.thumbEverySec ?? 30;
@@ -395,9 +410,7 @@ export function orderedTimeline(
   for (const chapter of edition.chapters) {
     if (chapter.hidden || chapter.enabled === false) continue;
     const segment = chapter.segmentUid ? byUid.get(chapter.segmentUid) : undefined;
-    const segmentDuration = chapter.segmentUid
-      ? (segment?.durationSec ?? 0)
-      : ownDurationSec;
+    const segmentDuration = chapter.segmentUid ? (segment?.durationSec ?? 0) : ownDurationSec;
     const missingSegment = Boolean(chapter.segmentUid) && !segment;
     if (missingSegment && chapter.segmentUid) missing.add(chapter.segmentUid);
     const sourceStart = Math.max(0, chapter.startSec || 0);
@@ -439,8 +452,7 @@ export function mapVirtualPosition(
       return { entry, sourceSec: round3(entry.sourceStartSec + (at - entry.virtualStartSec)) };
   }
   const last = entries[entries.length - 1];
-  if (last && at >= last.virtualEndSec)
-    return { entry: last, sourceSec: last.sourceEndSec };
+  if (last && at >= last.virtualEndSec) return { entry: last, sourceSec: last.sourceEndSec };
   return null;
 }
 
@@ -495,16 +507,13 @@ export function selectEdition(
     ? catalogue.editions.find((edition) => edition.id === preferredId && edition.playable)
     : undefined;
   return (
-    preferred ??
-    catalogue.editions.find((edition) => edition.id === catalogue.selectedId) ??
-    null
+    preferred ?? catalogue.editions.find((edition) => edition.id === catalogue.selectedId) ?? null
   );
 }
 
 /* ------------------------------------------------- export / import -- */
 
-const escapeFfmetadata = (value: string) =>
-  value.replace(/([=;#\\\n])/g, '\\$1');
+const escapeFfmetadata = (value: string) => value.replace(/([=;#\\\n])/g, '\\$1');
 
 /** ffmetadata chapter block (ffmpeg `-i chapters.txt -map_metadata`). */
 export function chaptersToFfmetadata(chapters: Chapter[]): string {

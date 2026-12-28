@@ -2022,6 +2022,7 @@ export function MusicPanel() {
               const track = libraryById.get(trackId);
               if (track) playContext([queueItemFor(track)], 0, t('music.residency'));
             }}
+            onPlayClientFile={(clientPlay) => play(clientPlay)}
           />
         )}
         {view === 'catalogue' && <MusicCatalogueView />}

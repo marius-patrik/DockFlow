@@ -70,12 +70,18 @@ async function run(
   cmd: string[],
   opts: { cwd?: string } = {},
 ): Promise<{ code: number; out: string }> {
-  const proc = Bun.spawn(cmd, {
-    cwd: opts.cwd ?? root,
-    stdout: 'pipe',
-    stderr: 'pipe',
-    stdin: 'ignore',
-  });
+  let proc: ReturnType<typeof Bun.spawn>;
+  try {
+    proc = Bun.spawn(cmd, {
+      cwd: opts.cwd ?? root,
+      stdout: 'pipe',
+      stderr: 'pipe',
+      stdin: 'ignore',
+    });
+  } catch (e) {
+    // cwd vanished mid-run (parallel cleanup removed the worktree).
+    return { code: 127, out: String(e) };
+  }
   const [out, err, code] = await Promise.all([
     new Response(proc.stdout).text(),
     new Response(proc.stderr).text(),
@@ -337,6 +343,7 @@ async function deleteBranches(
       if (!wt || wt.path === root) return;
       // Recheck: an agent may have started new work in this
       // worktree since inventory. Dirty/locked = kept, silently.
+      if (!existsSync(wt.path)) return;
       const status = await run(['git', 'status', '--porcelain'], { cwd: wt.path });
       if (wt.dirty || wt.locked || status.code !== 0 || status.out.trim().length > 0) {
         keptForWorktree.add(name);

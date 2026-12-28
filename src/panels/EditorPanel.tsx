@@ -314,6 +314,8 @@ function RealFileEditor({ path }: { path: string }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { data: session, isPending: isSessionPending } = useSession();
+  useUserSnippets(Boolean(session));
+  useUserSnippets(Boolean(session));
   const file = useQuery({
     ...trpc.files.read.queryOptions({
       path,
@@ -633,6 +635,7 @@ function RealFileEditor({ path }: { path: string }) {
           onMount={(editor, monaco) => {
             editorRef.current = editor;
             registerSnippetCompletions(monaco);
+            publishEditorActions(editor, editorPanelId(path));
             const dispose = registerMonacoClipboard(editor);
             editor.onDidDispose(dispose);
             publishEditorActions(editor, editorPanelId(path));
@@ -810,6 +813,7 @@ export function UntitledCodeEditor({ panelId = 'document' }: { panelId?: string 
           onMount={(editor, monaco) => {
             editorRef.current = editor;
             registerSnippetCompletions(monaco);
+            publishEditorActions(editor, panelId);
             const dispose = registerMonacoClipboard(editor);
             editor.onDidDispose(dispose);
             publishEditorActions(editor, 'editor');

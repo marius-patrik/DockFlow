@@ -87,5 +87,5 @@ describe('breadcrumb vars (STYLING-ENGINE §T)', () => {
   });
 });
 const json = (path: string) => JSON.parse(read(path));
-    expect(rules).toContain("[aria-current='page']");
-    const colour = json('.data/resourcepacks/vscode/themes/vscode.json');
+expect(rules).toContain("[aria-current='page']");
+const colour = json('.data/resourcepacks/vscode/themes/vscode.json');

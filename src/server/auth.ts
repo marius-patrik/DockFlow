@@ -84,6 +84,16 @@ function createAuth() {
     baseURL: serverConfig.publicUrl,
     secret: serverConfig.authSecret,
     trustedOrigins: serverConfig.trustedOrigins,
+    advanced: {
+      // Cross-site remote clients need SameSite=None; Secure or the
+      // browser withholds the session cookie (derived/overridable in
+      // resolve-server-config.ts; CSRF origin checks live in cors.ts).
+      defaultCookieAttributes: {
+        sameSite: serverConfig.cookieSameSite,
+        secure: serverConfig.cookieSecure,
+        httpOnly: true,
+      },
+    },
     database: drizzleAdapter(db, {
       provider: 'pg',
       schema: authSchema,

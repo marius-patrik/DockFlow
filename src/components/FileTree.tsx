@@ -1155,6 +1155,7 @@ function NestedFileNode({
   depth,
   renderEntry,
   autoRevealPath,
+  defaultOpen,
   initialOpen = false,
   children,
 }: {
@@ -1166,10 +1167,11 @@ function NestedFileNode({
     nested?: NestedEntry<FileEntry>[],
   ) => React.ReactNode;
   autoRevealPath: string | null;
+  defaultOpen?: boolean;
   initialOpen?: boolean;
   children: (open: boolean, toggle: () => void) => React.ReactNode;
 }) {
-  const [open, setOpen] = useState(initialOpen);
+  const [open, setOpen] = useState(initialOpen || (defaultOpen ?? false));
   useEffect(() => {
     if (autoRevealPath && nestedContainsPath(nested, autoRevealPath)) setOpen(true);
   }, [autoRevealPath, nested]);

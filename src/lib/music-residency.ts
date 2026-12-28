@@ -149,24 +149,72 @@ export function withStoredLocations(
  * Deduped by kind+uri; exactly one preferred copy survives (the
  * stored preferred extra wins, else the primary).
  */
+/** Client-folder sync state for a primary client row (slice 44). */
+export const CLIENT_STATE_REF_PROVIDER = 'dockflow-client-state';
+
+export interface ClientStateRef {
+  state: 'present' | 'missing';
+  deviceId: string;
+  deviceName: string;
+  sourceName: string;
+  lastSeenAt: string | null;
+}
+
+export function clientStateRef(externalRefs: unknown): ClientStateRef | null {
+  if (!Array.isArray(externalRefs)) return null;
+  for (const ref of externalRefs) {
+    if (!ref || typeof ref !== 'object') continue;
+    const entry = ref as Record<string, unknown>;
+    if (entry.provider !== CLIENT_STATE_REF_PROVIDER) continue;
+    return {
+      state: entry.state === 'missing' ? 'missing' : 'present',
+      deviceId: str(entry.deviceId, 128),
+      deviceName: str(entry.deviceName, 128),
+      sourceName: str(entry.sourceName, 200),
+      lastSeenAt: typeof entry.lastSeenAt === 'string' ? entry.lastSeenAt : null,
+    };
+  }
+  return null;
+}
+
+export function withClientStateRef(
+  externalRefs: unknown,
+  state: ClientStateRef,
+): Array<Record<string, unknown>> {
+  const kept = (Array.isArray(externalRefs) ? externalRefs : []).filter(
+    (ref) =>
+      !ref ||
+      typeof ref !== 'object' ||
+      (ref as Record<string, unknown>).provider !== CLIENT_STATE_REF_PROVIDER,
+  ) as Array<Record<string, unknown>>;
+  kept.push({ provider: CLIENT_STATE_REF_PROVIDER, ...state });
+  return kept;
+}
+
 export function locationsForTrack(track: ResidencyTrackLike): TrackLocation[] {
   const primaryKind = kindOf(track.residency === 'client' ? 'client' : track.residency);
+  const clientState = track.residency === 'client' ? clientStateRef(track.externalRefs) : null;
   const locations: TrackLocation[] = [
     {
       id: 'primary',
       kind: track.residency === 'server' || track.residency === 'client' ? primaryKind : 'remote',
-      deviceId: '',
-      deviceName: '',
-      source: track.source ?? '',
+      deviceId: clientState?.deviceId ?? '',
+      deviceName: clientState?.deviceName ?? '',
+      source: clientState?.sourceName || track.source || '',
       uri: track.location ?? track.previewUrl ?? '',
       format: track.format?.toLowerCase() || null,
       sizeBytes: track.sizeBytes ?? null,
       bitrateKbps: null,
       lossless: isLosslessFormat(track.format),
-      availability: track.location || track.previewUrl ? 'available' : 'unknown',
+      availability:
+        clientState?.state === 'missing'
+          ? 'missing'
+          : track.location || track.previewUrl
+            ? 'available'
+            : 'unknown',
       preferred: false,
       hash: '',
-      lastSeenAt: null,
+      lastSeenAt: clientState?.lastSeenAt ?? null,
       primary: true,
     },
   ];

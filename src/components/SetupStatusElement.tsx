@@ -21,10 +21,12 @@ export function SetupStatusElement() {
   const status = useSetupStatus();
   const attention = status.data?.attention ?? 0;
   // Attention items the checklist steps already cover are not repeated;
-  // the rest are listed with their detail below the checklist.
-  const extraAttention = (status.data?.items ?? []).filter(
-    (item) => item.state === 'attention' && !['account', 'github', 'chat'].includes(item.id),
-  );
+  // the rest get one quiet line of labels, no detail paragraphs.
+  const extraAttention = (status.data?.items ?? [])
+    .filter(
+      (item) => item.state === 'attention' && !['account', 'github', 'chat'].includes(item.id),
+    )
+    .map((item) => item.label);
   const label =
     attention > 0
       ? `Setup: ${attention} item${attention === 1 ? '' : 's'} need attention`
@@ -64,16 +66,9 @@ export function SetupStatusElement() {
           </DialogHeader>
           <SetupChecklist embedded dismissible={false} />
           {extraAttention.length > 0 ? (
-            <ul
-              className="flex flex-col gap-2 text-base leading-relaxed"
-              style={{ color: 'var(--setup-hint-foreground)' }}
-            >
-              {extraAttention.map((item) => (
-                <li key={item.id}>
-                  <span className="font-medium text-foreground">{item.label}:</span> {item.detail}
-                </li>
-              ))}
-            </ul>
+            <p className="text-sm" style={{ color: 'var(--setup-hint-foreground)' }}>
+              Also needs attention: {extraAttention.join(' · ')}
+            </p>
           ) : null}
         </DialogContent>
       </Dialog>

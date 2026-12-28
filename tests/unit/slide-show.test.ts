@@ -68,7 +68,15 @@ describe('slide show engine', () => {
     expect(model.total).toBe(2);
     expect(captionText(deck, 0)).toBe('Hello audience');
     const inked = keepShowInk(deck, [
-      { slideIndex: 0, tool: 'pen', color: '#ff0000', points: [{ x: 0.1, y: 0.1 }, { x: 0.2, y: 0.2 }] },
+      {
+        slideIndex: 0,
+        tool: 'pen',
+        color: '#ff0000',
+        points: [
+          { x: 0.1, y: 0.1 },
+          { x: 0.2, y: 0.2 },
+        ],
+      },
     ]);
     expect(inked.slides[0].shapes.at(-1)?.kind).toBe('ink');
     expect(showSummary(deck)).toContain('presenter view');
