@@ -650,7 +650,8 @@ export default {
       preview: 'Náhľad časovej osi stavov',
     },
   },
-  settings: 'Nastavenia',
+  settings: 'Predvoľby',
+  appearance: 'Vzhľad',
   settingsProfileScope: 'Nastavenia pre profil {{profile}} — každý profil má vlastné nastavenia.',
   settingsNoProfileScope:
     'Nastavenia pre vlastný stack (bez profilu) — každý profil má vlastné nastavenia.',

@@ -34,7 +34,7 @@ export function AccountSettingsItem() {
   return (
     <DropdownMenuItem onClick={() => openPanel('settings')}>
       <Settings className="size-4 text-muted-foreground" />
-      <span className="min-w-0 flex-1 truncate">Settings</span>
+      <span className="min-w-0 flex-1 truncate">Preferences</span>
       {bindingLabel('general.settings') ? (
         <DropdownMenuShortcut>{bindingLabel('general.settings')}</DropdownMenuShortcut>
       ) : null}
@@ -49,9 +49,9 @@ export function SignedOutSettingsButton() {
   if (placed) return null;
   if (location !== 'account') return null;
   return (
-    <SidebarMenuButton size="sm" tooltip="Settings" onClick={() => openPanel('settings')}>
+    <SidebarMenuButton size="sm" tooltip="Preferences" onClick={() => openPanel('settings')}>
       <Settings className="size-4 text-muted-foreground" />
-      <span>Settings</span>
+      <span>Preferences</span>
     </SidebarMenuButton>
   );
 }
@@ -61,15 +61,15 @@ export function ShellSettingsButton({ region }: { region: ShellRegionId }) {
   useKeybindingsVersion();
   if (region === 'sidebar') {
     return (
-      <SidebarMenuButton size="sm" tooltip="Settings" onClick={() => openPanel('settings')}>
+      <SidebarMenuButton size="sm" tooltip="Preferences" onClick={() => openPanel('settings')}>
         <Settings className="size-4" />
-        <span>Settings</span>
+        <span>Preferences</span>
       </SidebarMenuButton>
     );
   }
   return (
     <Tip
-      content="Settings"
+      content="Preferences"
       shortcut={bindingLabel('general.settings')}
       side={region === 'statusbar' ? 'top' : 'bottom'}
     >
@@ -77,7 +77,7 @@ export function ShellSettingsButton({ region }: { region: ShellRegionId }) {
         variant="ghost"
         size="icon"
         className="size-7"
-        aria-label="Settings"
+        aria-label="Preferences"
         onClick={() => openPanel('settings')}
       >
         <Settings className="size-4" />
