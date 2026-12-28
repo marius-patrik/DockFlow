@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { listCommands, runCommandById } from '@/lib/keybindings';
 import { replaceDynamicCommands } from '@/lib/palette/replace-dynamic-commands';
+import { parseYaml } from '@/lib/parse-yaml';
 import { parseCodeSnippets, SNIPPETS_TEMPLATE } from '@/lib/snippets/parse-code-snippets';
 import {
   parseWorkspaceSymbolResults,
@@ -38,7 +39,9 @@ describe('vscode commands batch 4', () => {
   });
 
   test('VS Code keymap binds batch-4 commands as profile data', () => {
-    const layout = JSON.parse(readFileSync('profiles/vscode/keybindings.json', 'utf8')) as {
+    const layout = parseYaml(
+      readFileSync('.data/resourcepacks/vscode/profiles/keybindings.yaml', 'utf8'),
+    ) as {
       settings: Record<string, Record<string, string>>;
     };
     const keymap = layout.settings['keybindings.overrides'];
