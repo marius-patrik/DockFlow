@@ -213,7 +213,13 @@ export const githubReviewThreadsProcedures = {
       );
       if (!mine) return { ok: true, added: false, removed: false };
       await runGithub(() =>
-        octokit.rest.reactions.deleteForPullRequestReviewComment({
+        (
+          octokit.rest.reactions as unknown as {
+            deleteForPullRequestReviewComment: (
+              params: Record<string, unknown>,
+            ) => Promise<unknown>;
+          }
+        ).deleteForPullRequestReviewComment({
           ...base,
           reaction_id: mine.id,
         }),

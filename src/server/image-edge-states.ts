@@ -6,7 +6,6 @@
 import { createHash } from 'node:crypto';
 import { readPsd } from 'ag-psd';
 import sharp from 'sharp';
-import { ensureAgPsdCanvas } from './ensure-ag-psd-canvas';
 import {
   conflictPlan,
   diagnoseOpen,
@@ -23,6 +22,7 @@ import {
   offlineQueuePlan,
   saveFailurePlan,
 } from '../lib/image-edge-states';
+import { ensureAgPsdCanvas } from './ensure-ag-psd-canvas';
 import {
   createDocument,
   type ImageDocument,
