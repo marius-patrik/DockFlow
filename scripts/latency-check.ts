@@ -60,35 +60,46 @@ try {
     page.evaluate(async (code: string) => {
       const start = performance.now();
       // biome-ignore lint/security/noGlobalEval: fixed measurement snippets below
-      eval(code);
+      const result = eval(code);
+      if (typeof result === 'number' && Number.isNaN(result)) return Number.NaN;
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       return performance.now() - start;
     }, action);
 
-  // Panel open: pinned Files button (first open may compile in dev).
+  // Pinned panel buttons carry their label as text, not aria-label
+  // (the old aria-label selectors matched nothing and measured empty
+  // frames). A missing button yields NaN, which report() fails.
+  const clickPanel = (label: string) =>
+    measure(
+      `(() => { const b = [...document.querySelectorAll('button')]` +
+        `.find((el) => el.textContent.trim() === '${label}');` +
+        ` if (!b) return Number.NaN; b.click(); })()`,
+    ).catch(() => Number.NaN);
+
+  // Warm-up (unmeasured): first open lazy-compiles panel chunks in
+  // dev; budgets are steady-state (panel open from prefetched chunk,
+  // tab switch), so compile time must not pollute the medians.
+  await clickPanel('Explorer');
+  await page.waitForTimeout(2000);
+  await clickPanel('Settings');
+  await page.waitForTimeout(2000);
+  await clickPanel('Explorer');
+  await page.waitForTimeout(1000);
+
+  // Panel open: pinned button for a warm panel.
   const panelSamples: number[] = [];
-  for (let i = 0; i < 3; i++) {
-    panelSamples.push(
-      await measure(`document.querySelector('button[aria-label="Files"]')?.click()`).catch(
-        () => Number.NaN,
-      ),
-    );
+  for (const label of ['Settings', 'Explorer', 'Settings']) {
+    panelSamples.push(await clickPanel(label));
     await page.waitForTimeout(600);
   }
   report('panel open', panelSamples.filter(Number.isFinite), PERF_BUDGET.latencyMs.panelOpen);
 
-  // Tab switch: Files <-> Settings pinned buttons once both are open.
-  await measure(`document.querySelector('button[aria-label="Settings"]')?.click()`).catch(
-    () => undefined,
-  );
+  // Tab switch: Explorer <-> Settings pinned buttons once both are open.
+  await clickPanel('Explorer');
   await page.waitForTimeout(800);
   const tabSamples: number[] = [];
-  for (const label of ['Files', 'Settings', 'Files', 'Settings', 'Files']) {
-    tabSamples.push(
-      await measure(`document.querySelector('button[aria-label="${label}"]')?.click()`).catch(
-        () => Number.NaN,
-      ),
-    );
+  for (const label of ['Explorer', 'Settings', 'Explorer', 'Settings', 'Explorer']) {
+    tabSamples.push(await clickPanel(label));
     await page.waitForTimeout(300);
   }
   report('tab switch', tabSamples.filter(Number.isFinite), PERF_BUDGET.latencyMs.tabSwitch);
@@ -98,7 +109,16 @@ try {
   // overhead stays out of the number.
   await page.mouse.click(800, 500);
   await page.keyboard.press('Control+k');
+  // First open lazy-compiles the palette chunk in dev; wait for the
+  // input itself, not a fixed delay. Absence still fails below.
+  await page
+    .waitForSelector('input[placeholder^="Search files"], [cmdk-input]', { timeout: 30_000 })
+    .catch(() => undefined);
+  // Warm-up keystroke (unmeasured): first filter builds search indexes.
+  await page.keyboard.type('x');
   await page.waitForTimeout(1500);
+  await page.keyboard.press('Backspace');
+  await page.waitForTimeout(800);
   const keySamples: number[] = [];
   for (const value of ['f', 'fi', 'fil', 'file', 'files']) {
     keySamples.push(
