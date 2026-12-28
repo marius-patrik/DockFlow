@@ -12,6 +12,9 @@ settings:
   appearance.fontSize: 13
   appearance.sidebarWidth: 300
   appearance.titlebarPlacement: full
+  appearance.titlebarVisible: true
+  appearance.statusbarVisible: true
+  appearance.sidebarVisible: true
   appearance.statusbarPlacement: full
   appearance.mainCorners: straight
   appearance.floatingCorners: straight
