@@ -8772,4 +8772,12 @@ export default {
     edge_west: 'West',
     direction_normal: 'Normal',
   },
+  'imageExportExtras.title': 'Package, LUT & paths',
+  'imageExportExtras.lutFormat': 'LUT format',
+  'imageExportExtras.lutSize': 'LUT size',
+  'imageExportExtras.exportLut': 'Export colour lookup',
+  'imageExportExtras.folder': 'Package folder (workspace-relative, blank = default)',
+  'imageExportExtras.package': 'Package / collect',
+  'imageExportExtras.pathsFormat': 'Paths format',
+  'imageExportExtras.exportPaths': 'Export paths',
 };
