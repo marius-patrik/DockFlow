@@ -240,7 +240,9 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P1** Density (compact/comfortable/spacious) verified per panel,
   not just shell; touch density auto on coarse pointers.
 - [ ] **P1** Scrollbars: styled, overlay where appropriate, never shift
-  layout; scroll shadows/fades indicate more content.
+  layout; scroll shadows/fades indicate more content. (Never-shift:
+  stable gutter + constant hover width, `src/scrollbars.css`, row 42;
+  overlay/scroll-shadow part remains.)
 - [ ] **P1** Dividers/borders: one hairline system; elevation/shadow scale
   for floating windows, menus, dialogs, dock.
 - [ ] **P1** Corner-radius scale tied to theme; nested radii concentric.
