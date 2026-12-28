@@ -696,6 +696,7 @@ export * from './browser-schema';
 export * from './clipboard-schema';
 export * from './document-schema';
 export * from './github-auth-schema';
+export * from './idempotency-schema';
 export * from './keychain-schema';
 export * from './pdf-schema';
 
