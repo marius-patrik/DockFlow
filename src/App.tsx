@@ -15,6 +15,7 @@ import { GroupHeaderActions, GroupHeaderLeftActions } from '@/components/GroupHe
 import { McpUiCommandHost } from '@/components/McpUiCommandHost';
 import { MruSwitcher } from '@/components/MruSwitcher';
 import { FloatingOmnibar } from '@/components/Omnibar';
+import { PanelErrorBoundary } from '@/components/PanelStates';
 import { PinnedAppsHost } from '@/components/PinnedApps';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { ShellLayoutProvider } from '@/components/ShellLayout';
@@ -760,7 +761,11 @@ function DockflowShell() {
       >
         <ShellLayoutProvider>
           {titlebarFull && !chromeHidden ? <TitleBar /> : null}
-          {chromeHidden ? null : <PinnedAppsHost position="top" />}
+          {chromeHidden ? null : (
+            <PanelErrorBoundary compact label="Dock">
+              <PinnedAppsHost position="top" />
+            </PanelErrorBoundary>
+          )}
           <GlobalContextMenuHost onOpenPalette={() => setPaletteOpen(true)} />
           <div
             className={`flex min-h-0 w-full flex-1 ${sidebarPosition === 'right' ? 'flex-row-reverse' : ''}`}
@@ -851,7 +856,11 @@ function DockflowShell() {
           </div>
           {/* Floating dock overlays; bottom activity bar takes flow
               space between the shell row and the status bar. */}
-          {chromeHidden ? null : <PinnedAppsHost />}
+          {chromeHidden ? null : (
+            <PanelErrorBoundary compact label="Dock">
+              <PinnedAppsHost />
+            </PanelErrorBoundary>
+          )}
           {statusbarFull && !chromeHidden ? <AppFooter /> : null}
         </ShellLayoutProvider>
       </SidebarProvider>
