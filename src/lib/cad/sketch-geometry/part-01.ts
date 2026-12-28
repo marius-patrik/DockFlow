@@ -338,7 +338,7 @@ export function buildSpline(
     // Catmull-Rom through fit points, endpoints duplicated
     const ext = [points[0] as SketchPoint, ...points, points[points.length - 1] as SketchPoint];
     for (let s = 0; s < points.length - 1; s++) {
-      const [p0, p1, p2, p3] = [ext[s], ext[s + 1], ext[s + 2], ext[s + 3]] as SketchPoint[];
+      const [p0, p1, p2, p3] = [ext[s]!, ext[s + 1]!, ext[s + 2]!, ext[s + 3]!];
       for (let i = 0; i < segmentsPerSpan; i++) {
         const t = i / segmentsPerSpan;
         const t2 = t * t;

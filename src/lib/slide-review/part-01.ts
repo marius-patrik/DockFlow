@@ -89,15 +89,15 @@ export const COMMON_WORDS = new Set(
 
 export function editDistance(a: string, b: string): number {
   const dp = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
-  for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+  for (let j = 0; j <= b.length; j++) dp[0]![j] = j;
   for (let i = 1; i <= a.length; i++)
     for (let j = 1; j <= b.length; j++)
-      dp[i][j] = Math.min(
-        dp[i - 1][j] + 1,
-        dp[i][j - 1] + 1,
-        dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1),
+      dp[i]![j] = Math.min(
+        (dp[i - 1] ?? [])[j] + 1,
+        (dp[i] ?? [])[j - 1] + 1,
+        (dp[i - 1] ?? [])[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1),
       );
-  return dp[a.length][b.length];
+  return (dp[a.length] ?? [])[b.length];
 }
 
 export function spellingSuggestions(word: string): string[] {
@@ -330,7 +330,9 @@ export interface AccessibilityIssue {
 export function luminance(hex: string): number | null {
   const m = /^#([0-9a-f]{6})$/i.exec(hex.trim());
   if (!m) return null;
-  const [r, g, b] = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16) / 255);
+  const [r = 0, g = 0, b = 0] = [0, 2, 4].map(
+    (i) => parseInt((m[1] ?? '').slice(i, i + 2), 16) / 255,
+  );
   const f = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
   return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
 }
@@ -506,7 +508,9 @@ export function translateText(text: string, from: string, to: string): string {
     if (to === 'en') return word;
     const translated = entry[to];
     if (!translated) return word;
-    return /^[A-Z]/.test(word) ? translated[0].toUpperCase() + translated.slice(1) : translated;
+    return /^[A-Z]/.test(word)
+      ? (translated[0] ?? '').toUpperCase() + translated.slice(1)
+      : translated;
   });
 }
 
@@ -567,10 +571,9 @@ export function nextComment(
   const refs = commentRefs(deck);
   if (refs.length === 0) return null;
   const ordered = direction === 1 ? refs : [...refs].reverse();
-  return (
-    ordered.find((r) => (direction === 1 ? r.slideIndex > fromSlide : r.slideIndex < fromSlide)) ??
-    ordered[0]
-  );
+  return (ordered.find((r) =>
+    direction === 1 ? r.slideIndex > fromSlide : r.slideIndex < fromSlide,
+  ) ?? ordered[0])!;
 }
 
 export function newReviewComment(

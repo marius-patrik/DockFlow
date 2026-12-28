@@ -231,7 +231,7 @@ export function EdgeAreaToggleElement({
             onClick={onToggle}
           >
             <Icon className="size-4" />
-            <span>{name[0].toUpperCase() + name.slice(1)}</span>
+            <span>{name.charAt(0).toUpperCase() + name.slice(1)}</span>
           </SidebarMenuButton>
         </SidebarMenuItem>
       </SidebarMenu>

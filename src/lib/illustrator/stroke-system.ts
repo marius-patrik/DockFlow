@@ -17,12 +17,14 @@ const lerp = (a: Vec, b: Vec, t: number): Vec => ({
 export function flattenSubpath(sub: Subpath, steps = 16): Vec[] {
   const pts: Vec[] = [];
   const anchors = sub.anchors;
-  if (anchors.length === 0) return pts;
-  pts.push(anchors[0].point);
+  const firstAnchor = anchors[0];
+  if (!firstAnchor) return pts;
+  pts.push(firstAnchor.point);
   const count = sub.closed ? anchors.length : anchors.length - 1;
   for (let i = 0; i < count; i++) {
     const a = anchors[i];
     const b = anchors[(i + 1) % anchors.length];
+    if (a === undefined || b === undefined) continue;
     if (a.outHandle || b.inHandle) {
       const p0 = a.point;
       const p1 = a.outHandle ?? a.point;
@@ -45,8 +47,14 @@ export function flattenSubpath(sub: Subpath, steps = 16): Vec[] {
 
 export const polylineLength = (pts: Vec[], closed = false): number => {
   let total = 0;
-  for (let i = 1; i < pts.length; i++) total += dist(pts[i - 1], pts[i]);
-  if (closed && pts.length > 2) total += dist(pts[pts.length - 1], pts[0]);
+  for (let i = 1; i < pts.length; i++) {
+    const prev = pts[i - 1];
+    const cur = pts[i];
+    if (prev && cur) total += dist(prev, cur);
+  }
+  const first = pts[0];
+  const last = pts[pts.length - 1];
+  if (closed && pts.length > 2 && first && last) total += dist(last, first);
   return total;
 };
 
@@ -62,7 +70,7 @@ export function alignedDashPattern(dash: number[], runLength: number): number[] 
   const period = even.reduce((sum, d) => sum + d, 0);
   if (period <= 0) return [];
   // Fit n dashes with n-1 gaps between them so a dash sits at both ends.
-  const gap = even[even.length - 1];
+  const gap = even[even.length - 1] ?? 0;
   const repeats = Math.max(1, Math.round((runLength + gap) / period));
   const scale = runLength / (period * repeats - gap);
   return even.map((d) => d * scale);
@@ -78,6 +86,7 @@ export function cornerIndices(pts: Vec[], closed = false): number[] {
     const prev = pts[(i - 1 + n) % n];
     const cur = pts[i % n];
     const next = pts[(i + 1) % n];
+    if (prev === undefined || cur === undefined || next === undefined) continue;
     const v1 = { x: cur.x - prev.x, y: cur.y - prev.y };
     const v2 = { x: next.x - cur.x, y: next.y - cur.y };
     const l1 = Math.hypot(v1.x, v1.y);
@@ -97,17 +106,21 @@ function walkDashes(pts: Vec[], pattern: number[], offset: number): Vec[][] {
   if (period <= 0) return [pts];
   let phase = ((offset % period) + period) % period;
   let index = 0;
-  while (phase >= even[index]) {
-    phase -= even[index];
+  let segment = even[index] ?? 0;
+  while (segment > 0 && phase >= segment) {
+    phase -= segment;
     index = (index + 1) % even.length;
+    segment = even[index] ?? 0;
   }
-  let remaining = even[index] - phase;
+  let remaining = (even[index] ?? 0) - phase;
   let drawing = index % 2 === 0;
   const runs: Vec[][] = [];
-  let current: Vec[] = drawing ? [pts[0]] : [];
+  const firstPt = pts[0];
+  let current: Vec[] = drawing && firstPt ? [firstPt] : [];
   for (let i = 1; i < pts.length; i++) {
     let a = pts[i - 1];
     const b = pts[i];
+    if (a === undefined || b === undefined) continue;
     let seg = dist(a, b);
     while (seg > remaining && remaining > 0) {
       const cut = lerp(a, b, remaining / seg);
@@ -121,7 +134,7 @@ function walkDashes(pts: Vec[], pattern: number[], offset: number): Vec[][] {
       seg -= remaining;
       a = cut;
       index = (index + 1) % even.length;
-      remaining = even[index];
+      remaining = even[index] ?? 0;
       drawing = index % 2 === 0;
     }
     remaining -= seg;
@@ -130,7 +143,7 @@ function walkDashes(pts: Vec[], pattern: number[], offset: number): Vec[][] {
       if (drawing && current.length > 1) runs.push(current);
       current = [];
       index = (index + 1) % even.length;
-      remaining = even[index];
+      remaining = even[index] ?? 0;
       drawing = index % 2 === 0;
       if (drawing) current = [b];
     }
@@ -147,20 +160,22 @@ function walkDashes(pts: Vec[], pattern: number[], offset: number): Vec[][] {
 export function dashRuns(pts: Vec[], closed: boolean, style: StrokeStyle): Vec[][] {
   if (pts.length < 2 || style.dash.length === 0) return pts.length > 1 ? [pts] : [];
   if (style.dashAlign !== 'corners') {
-    const line = closed ? [...pts, pts[0]] : pts;
+    const first = pts[0];
+    const line = closed && first ? [...pts, first] : pts;
     return walkDashes(line, style.dash, style.dashOffset);
   }
   const corners = cornerIndices(pts, closed);
   const breaks = [...new Set([0, ...corners, pts.length - 1])].sort((a, b) => a - b);
   const runs: Vec[][] = [];
   for (let i = 1; i < breaks.length; i++) {
-    const run = pts.slice(breaks[i - 1], breaks[i] + 1);
+    const run = pts.slice(breaks[i - 1], (breaks[i] ?? 0) + 1);
     if (run.length < 2) continue;
     runs.push(...walkDashes(run, alignedDashPattern(style.dash, polylineLength(run)), 0));
   }
   if (closed && corners.length > 0) {
     const last = Math.max(...corners);
-    const wrap = [...pts.slice(last), pts[0]];
+    const first = pts[0];
+    const wrap = first ? [...pts.slice(last), first] : pts.slice(last);
     if (wrap.length > 1 && last !== 0) {
       runs.push(...walkDashes(wrap, alignedDashPattern(style.dash, polylineLength(wrap)), 0));
     }
@@ -256,17 +271,14 @@ export function strokePreviewBounds(
   for (const sub of subpaths) {
     const pts = flattenSubpath(sub);
     if (pts.length < 2 || sub.closed) continue;
+    const first = pts[0];
+    const second = pts[1];
+    const last = pts[pts.length - 1];
+    const beforeLast = pts[pts.length - 2];
+    if (!first || !second || !last || !beforeLast) continue;
     const arrows = [
-      arrowheadPolygon(pts[0], { x: pts[0].x - pts[1].x, y: pts[0].y - pts[1].y }, style, 'start'),
-      arrowheadPolygon(
-        pts[pts.length - 1],
-        {
-          x: pts[pts.length - 1].x - pts[pts.length - 2].x,
-          y: pts[pts.length - 1].y - pts[pts.length - 2].y,
-        },
-        style,
-        'end',
-      ),
+      arrowheadPolygon(first, { x: first.x - second.x, y: first.y - second.y }, style, 'start'),
+      arrowheadPolygon(last, { x: last.x - beforeLast.x, y: last.y - beforeLast.y }, style, 'end'),
     ];
     for (const poly of arrows) {
       for (const p of poly) {
@@ -294,15 +306,21 @@ function outlineRun(pts: Vec[], style: StrokeStyle, closed: boolean): Vec[] {
     if (profile.length === 0) return style.weight;
     const t = Math.min(1, travelled / total);
     const sorted = [...profile].sort((a, b) => a.position - b.position);
-    if (t <= sorted[0].position) return sorted[0].width;
+    const firstStop = sorted[0];
+    const lastStop = sorted[sorted.length - 1];
+    if (!firstStop || !lastStop) return style.weight;
+    if (t <= firstStop.position) return firstStop.width;
     for (let i = 1; i < sorted.length; i++) {
-      if (t <= sorted[i].position) {
-        const span = sorted[i].position - sorted[i - 1].position || 1;
-        const f = (t - sorted[i - 1].position) / span;
-        return sorted[i - 1].width + (sorted[i].width - sorted[i - 1].width) * f;
+      const stop = sorted[i];
+      const prevStop = sorted[i - 1];
+      if (!stop || !prevStop) continue;
+      if (t <= stop.position) {
+        const span = stop.position - prevStop.position || 1;
+        const f = (t - prevStop.position) / span;
+        return prevStop.width + (stop.width - prevStop.width) * f;
       }
     }
-    return sorted[sorted.length - 1].width;
+    return lastStop.width;
   };
   const shift = style.align === 'inside' ? -0.5 : style.align === 'outside' ? 0.5 : 0;
   const left: Vec[] = [];
@@ -310,9 +328,14 @@ function outlineRun(pts: Vec[], style: StrokeStyle, closed: boolean): Vec[] {
   let travelled = 0;
   const n = pts.length;
   for (let i = 0; i < n; i++) {
-    if (i > 0) travelled += dist(pts[i - 1], pts[i]);
+    const cur = pts[i];
+    if (i > 0) {
+      const prevPt = pts[i - 1];
+      if (prevPt && cur) travelled += dist(prevPt, cur);
+    }
     const prev = pts[Math.max(0, i - 1)];
     const next = pts[Math.min(n - 1, i + 1)];
+    if (cur === undefined || prev === undefined || next === undefined) continue;
     const dx = next.x - prev.x;
     const dy = next.y - prev.y;
     const len = Math.hypot(dx, dy) || 1;
@@ -321,8 +344,8 @@ function outlineRun(pts: Vec[], style: StrokeStyle, closed: boolean): Vec[] {
     const w = widthAt(travelled);
     const l = w * (0.5 + shift);
     const r = w * (0.5 - shift);
-    left.push({ x: pts[i].x + px * l, y: pts[i].y + py * l });
-    right.push({ x: pts[i].x - px * r, y: pts[i].y - py * r });
+    left.push({ x: cur.x + px * l, y: cur.y + py * l });
+    right.push({ x: cur.x - px * r, y: cur.y - py * r });
   }
   if (closed) return [...left, ...right.reverse()];
   const capPts = (end: Vec, dir: Vec, w: number): Vec[] => {
@@ -344,12 +367,17 @@ function outlineRun(pts: Vec[], style: StrokeStyle, closed: boolean): Vec[] {
       return { x: end.x + Math.cos(angle) * (w / 2), y: end.y + Math.sin(angle) * (w / 2) };
     });
   };
-  const startDir = { x: pts[0].x - pts[1].x, y: pts[0].y - pts[1].y };
-  const endDir = { x: pts[n - 1].x - pts[n - 2].x, y: pts[n - 1].y - pts[n - 2].y };
+  const first = pts[0];
+  const second = pts[1];
+  const last = pts[n - 1];
+  const beforeLast = pts[n - 2];
+  if (!first || !second || !last || !beforeLast) return [...left, ...right.reverse()];
+  const startDir = { x: first.x - second.x, y: first.y - second.y };
+  const endDir = { x: last.x - beforeLast.x, y: last.y - beforeLast.y };
   return [
-    ...capPts(pts[0], startDir, widthAt(0)).reverse(),
+    ...capPts(first, startDir, widthAt(0)).reverse(),
     ...left,
-    ...capPts(pts[n - 1], endDir, widthAt(total)),
+    ...capPts(last, endDir, widthAt(total)),
     ...right.reverse(),
   ];
 }
@@ -371,19 +399,20 @@ export function outlineStrokeFull(subpaths: Subpath[], style: StrokeStyle): Subp
       if (run.length > 1)
         out.push(toSub(outlineRun(run, style, sub.closed && style.dash.length === 0)));
     }
-    if (!sub.closed) {
+    const first = pts[0];
+    const second = pts[1];
+    const last = pts[pts.length - 1];
+    const beforeLast = pts[pts.length - 2];
+    if (!sub.closed && first && second && last && beforeLast) {
       const start = arrowheadPolygon(
-        pts[0],
-        { x: pts[0].x - pts[1].x, y: pts[0].y - pts[1].y },
+        first,
+        { x: first.x - second.x, y: first.y - second.y },
         style,
         'start',
       );
       const end = arrowheadPolygon(
-        pts[pts.length - 1],
-        {
-          x: pts[pts.length - 1].x - pts[pts.length - 2].x,
-          y: pts[pts.length - 1].y - pts[pts.length - 2].y,
-        },
+        last,
+        { x: last.x - beforeLast.x, y: last.y - beforeLast.y },
         style,
         'end',
       );

@@ -36,13 +36,13 @@ import {
 function deck() {
   const d = blankDeck();
   d.slides = [blankSlide('One'), blankSlide('Two'), blankSlide('Three')];
-  d.slides[0].section = 'Intro';
-  d.slides[1].section = 'Intro';
-  d.slides[2].section = 'Body';
-  d.slides[0].notes = 'Notes one';
-  d.slides[1].hidden = true;
-  d.slides[0].transition = { ...d.slides[0].transition, kind: 'fade', advanceAfterMs: 3000 };
-  const body = d.slides[0].shapes.find((s) => s.role === 'body');
+  d.slides[0]!.section = 'Intro';
+  d.slides[1]!.section = 'Intro';
+  d.slides[2]!.section = 'Body';
+  d.slides[0]!.notes = 'Notes one';
+  d.slides[1]!.hidden = true;
+  d.slides[0]!.transition = { ...d.slides[0]!.transition, kind: 'fade', advanceAfterMs: 3000 };
+  const body = d.slides[0]!.shapes.find((s) => s.role === 'body');
   if (body) {
     body.text = 'First\nSecond';
     body.listLevels = [0, 1];
@@ -68,7 +68,7 @@ describe('slide view engine', () => {
       ['First', 1],
       ['Second', 2],
     ]);
-    const bodyId = lines[2].shapeId;
+    const bodyId = lines[2]!.shapeId;
     const promoted = outlinePromote(d, 0, bodyId, 1);
     expect(outlineLines(promoted).find((l) => l.text === 'Second')?.level).toBe(1);
     const demoted = outlineDemote(d, 0, bodyId, 0);
@@ -85,16 +85,16 @@ describe('slide view engine', () => {
   test('moveSlide reorders and clamps', () => {
     const d = deck();
     const moved = moveSlide(d, 0, 2);
-    expect(moved.slides.map((s) => s.shapes[0].text)).toEqual(['Two', 'Three', 'One']);
+    expect(moved.slides.map((s) => s.shapes[0]!.text)).toEqual(['Two', 'Three', 'One']);
     expect(moveSlide(d, 9, 0)).toBe(d);
   });
 
   test('sorter cells show timing/transition/hidden; notes page and reading models', () => {
     const d = deck();
     const cells = sorterCells(d);
-    expect(cells[0].hasTransition).toBe(true);
-    expect(cells[0].timingMs).toBe(3000);
-    expect(cells[1].hidden).toBe(true);
+    expect(cells[0]!.hasTransition).toBe(true);
+    expect(cells[0]!.timingMs).toBe(3000);
+    expect(cells[1]!.hidden).toBe(true);
     expect(notesPageModel(d, 0).notes).toBe('Notes one');
     const reading = readingViewModel(d, 0);
     expect(reading.total).toBe(2);
@@ -105,7 +105,7 @@ describe('slide view engine', () => {
   test('guides add/move/recolour/delete; snap hits grid, guide and shape', () => {
     let d = deck();
     d = addGuide(d, 'vertical', 2.5);
-    const id = d.viewSettings.guides[0].id;
+    const id = d.viewSettings.guides[0]!.id;
     d = moveGuide(d, id, 3);
     d = recolourGuide(d, id, '#00ff00');
     expect(d.viewSettings.guides[0]).toMatchObject({ positionIn: 3, color: '#00ff00' });
@@ -132,10 +132,10 @@ describe('slide view engine', () => {
     expect(grayscaleFilter('blackAndWhite', 'dontShow')).toBe('opacity(0)');
     expect(grayscaleFilter('grayscale', 'inverseGrayscale')).toContain('invert(1)');
     const d = deck();
-    const shapeId = d.slides[0].shapes[0].id;
+    const shapeId = d.slides[0]!.shapes[0]!.id;
     const next = setShapeGrayscale(d, 0, shapeId, 'black');
-    expect(next.slides[0].shapes[0].grayscaleSetting).toBe('black');
-    expect(slideDeckSchema.parse(next).slides[0].shapes[0].grayscaleSetting).toBe('black');
+    expect(next.slides[0]!.shapes[0]!.grayscaleSetting).toBe('black');
+    expect(slideDeckSchema.parse(next).slides[0]!.shapes[0]!.grayscaleSetting).toBe('black');
   });
 
   test('sections add/rename/remove/move/collapse with counts', () => {
@@ -147,9 +147,9 @@ describe('slide view engine', () => {
     d = addSection(d, 1, 'Middle');
     expect(sectionList(d).map((s) => s.name)).toEqual(['Intro', 'Middle', 'Body']);
     d = renameSection(d, 'Middle', 'Centre');
-    expect(sectionList(d)[1].name).toBe('Centre');
+    expect(sectionList(d)[1]!.name).toBe('Centre');
     d = setSectionCollapsed(d, 'Centre', true);
-    expect(sectionList(d)[1].collapsed).toBe(true);
+    expect(sectionList(d)[1]!.collapsed).toBe(true);
     d = collapseAllSections(d, false);
     expect(sectionList(d).every((s) => !s.collapsed)).toBe(true);
     d = moveSection(d, 'Body', -1);
@@ -162,12 +162,12 @@ describe('slide view engine', () => {
 
   test('zoom links inventory and status bar / summary', () => {
     const d = deck();
-    d.slides[0].shapes.push(
+    d.slides[0]!.shapes.push(
       makeSlideShape({ kind: 'rect', linkKind: 'zoomSection', linkTarget: 'Body' }),
     );
     const parsed = slideDeckSchema.parse(d);
     expect(zoomLinks(parsed)).toHaveLength(1);
-    expect(zoomLinks(parsed)[0].kind).toBe('zoomSection');
+    expect(zoomLinks(parsed)[0]!.kind).toBe('zoomSection');
     const bar = statusBarModel(parsed, 1);
     expect(bar).toMatchObject({ slide: 2, total: 3, view: 'normal', zoomPercent: 100 });
     const summary = viewSummary(parsed);

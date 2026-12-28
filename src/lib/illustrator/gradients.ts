@@ -68,6 +68,7 @@ export function sampleGradientStops(
   const clamped = clamp01(t);
   const first = stops[0];
   const last = stops[stops.length - 1];
+  if (!first || !last) return { r: 0, g: 0, b: 0, a: 0 };
   if (clamped <= first.offset)
     return gradientColorToRgba(gradientStopColor(first, swatches), first.opacity);
   if (clamped >= last.offset)
@@ -75,6 +76,7 @@ export function sampleGradientStops(
   for (let i = 0; i < stops.length - 1; i++) {
     const a = stops[i];
     const b = stops[i + 1];
+    if (a === undefined || b === undefined) continue;
     if (clamped < a.offset || clamped > b.offset) continue;
     const span = b.offset - a.offset || 1;
     let f = (clamped - a.offset) / span;
@@ -238,7 +240,7 @@ export function gradientAnnotator(
       offset: s.offset,
     })),
     midpoints: sorted.slice(0, -1).map((s, index) => {
-      const next = sorted[index + 1];
+      const next = sorted[index + 1] ?? s;
       const mid = s.midpoint ?? 0.5;
       return { index, point: at(s.offset + (next.offset - s.offset) * mid), midpoint: mid };
     }),
@@ -390,6 +392,7 @@ export function sampleFreeform(
       for (let i = 0; i < line.stops.length - 1; i++) {
         const a = line.stops[i];
         const b = line.stops[i + 1];
+        if (a === undefined || b === undefined) continue;
         const { d, t } = segmentDistance(u, v, a, b);
         sources.push({
           color: mix(
@@ -530,7 +533,7 @@ export function sampleMesh(paint: GradientPaint, u: number, v: number, swatches:
   const { rows, cols, points } = mesh;
   const at = (row: number, col: number): MeshPoint =>
     points[Math.min(rows, Math.max(0, row)) * (cols + 1) + Math.min(cols, Math.max(0, col))] ??
-    points[points.length - 1];
+    points[points.length - 1] ?? { id: '', x: 0, y: 0, color: '#000000', opacity: 1 };
   const cu = clamp01(u) * cols;
   const cv = clamp01(v) * rows;
   const col = Math.min(cols - 1, Math.floor(cu));

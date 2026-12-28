@@ -80,7 +80,7 @@ export const musicSocialShareProcedures = {
           (a, b) => (a.discNo ?? 1) - (b.discNo ?? 1) || (a.trackNo ?? 999) - (b.trackNo ?? 999),
         );
         title = wantedAlbum;
-        artist = filtered[0].albumArtist || filtered[0].artist;
+        artist = filtered[0]!.albumArtist || filtered[0]!.artist;
         album = wantedAlbum;
         tracks = filtered.map(snapshotTrack);
       } else {
@@ -135,7 +135,7 @@ export const musicSocialShareProcedures = {
             : null,
         })
         .returning();
-      return publicShare(row, ctx.session.user.name);
+      return publicShare(row!, ctx.session.user.name);
     }),
 
   myShares: protectedProcedure.query(async ({ ctx }) => {

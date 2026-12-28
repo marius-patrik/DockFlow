@@ -25,10 +25,10 @@ export function funnelSvg(chart: DocumentChart, plot: Plot): string {
     const next = values[position + 1] ?? value * 0.7;
     const bottomWidth = (next / max) * plot.w * 0.8;
     const y = plot.y + position * rowH;
-    const colour = categoryColour(chart, cats[position]);
+    const colour = categoryColour(chart, cats[position] ?? 0);
     parts.push(
       `<polygon points="${num(cx - topWidth / 2)},${num(y + 2)} ${num(cx + topWidth / 2)},${num(y + 2)} ${num(cx + bottomWidth / 2)},${num(y + rowH - 2)} ${num(cx - bottomWidth / 2)},${num(y + rowH - 2)}" ${fillFor(chart, colour, position)}/>`,
-      `<text x="${num(cx)}" y="${num(y + rowH / 2 + 3)}" font-size="11" text-anchor="middle" fill="#fff">${esc(chart.categories[cats[position]])}</text>`,
+      `<text x="${num(cx)}" y="${num(y + rowH / 2 + 3)}" font-size="11" text-anchor="middle" fill="#fff">${esc(chart.categories[cats[position] ?? 0] ?? '')}</text>`,
     );
     parts.push(
       labelText(
@@ -36,7 +36,7 @@ export function funnelSvg(chart: DocumentChart, plot: Plot): string {
         cx + topWidth / 2 + 8,
         y + rowH / 2 + 3,
         value,
-        chart.categories[cats[position]],
+        chart.categories[cats[position] ?? 0] ?? '',
         values[0] || 1,
         'start',
       ),
@@ -55,11 +55,11 @@ export function treemapSvg(chart: DocumentChart, plot: Plot): string {
   const parts: string[] = [];
   let x = plot.x;
   cats.forEach((catIndex, position) => {
-    const width = (totals[position] / grand) * plot.w;
+    const width = ((totals[position] ?? 0) / grand) * plot.w;
     let y = plot.y;
     seriesList.forEach((series, seriesIndex) => {
       const value = Math.max(0, series.values[catIndex] ?? 0);
-      const height = totals[position] === 0 ? 0 : (value / totals[position]) * plot.h;
+      const height = totals[position] === 0 ? 0 : (value / (totals[position] ?? 0)) * plot.h;
       if (height > 0) {
         const colour =
           seriesList.length > 1
@@ -70,7 +70,7 @@ export function treemapSvg(chart: DocumentChart, plot: Plot): string {
         );
         if (width > 44 && height > 18) {
           parts.push(
-            `<text x="${num(x + width / 2)}" y="${num(y + height / 2 + 3)}" font-size="10" text-anchor="middle" fill="#fff">${esc(chart.categories[catIndex])}</text>`,
+            `<text x="${num(x + width / 2)}" y="${num(y + height / 2 + 3)}" font-size="10" text-anchor="middle" fill="#fff">${esc(chart.categories[catIndex] ?? '')}</text>`,
           );
         }
       }
@@ -113,14 +113,14 @@ export function sunburstSvg(chart: DocumentChart, plot: Plot): string {
   const parts: string[] = [];
   let angle = -Math.PI / 2;
   cats.forEach((catIndex, position) => {
-    const sweep = (totals[position] / grand) * Math.PI * 2;
+    const sweep = ((totals[position] ?? 0) / grand) * Math.PI * 2;
     parts.push(
       ring(angle, sweep, radius * 0.3, radius * 0.62, categoryColour(chart, catIndex), position),
     );
     let innerAngle = angle;
     seriesList.forEach((series, seriesIndex) => {
       const value = Math.max(0, series.values[catIndex] ?? 0);
-      const seriesSweep = totals[position] === 0 ? 0 : (value / totals[position]) * sweep;
+      const seriesSweep = totals[position] === 0 ? 0 : (value / (totals[position] ?? 0)) * sweep;
       if (seriesSweep > 0.001) {
         parts.push(
           ring(
@@ -137,7 +137,7 @@ export function sunburstSvg(chart: DocumentChart, plot: Plot): string {
     });
     const mid = angle + sweep / 2;
     parts.push(
-      `<text x="${num(cx + Math.cos(mid) * radius * 0.46)}" y="${num(cy + Math.sin(mid) * radius * 0.46 + 3)}" font-size="10" text-anchor="middle" fill="#fff">${esc(chart.categories[catIndex])}</text>`,
+      `<text x="${num(cx + Math.cos(mid) * radius * 0.46)}" y="${num(cy + Math.sin(mid) * radius * 0.46 + 3)}" font-size="10" text-anchor="middle" fill="#fff">${esc(chart.categories[catIndex] ?? '')}</text>`,
     );
     angle += sweep;
   });
@@ -165,14 +165,14 @@ export function surfaceSvg(chart: DocumentChart, plot: Plot): string {
   for (let row = rows - 1; row >= 0; row -= 1) {
     for (let col = 0; col < cols; col += 1) {
       const corners = [
-        project(col, row, seriesList[row]?.values[cats[col]] ?? 0),
-        project(col + 1, row, seriesList[row]?.values[cats[col + 1]] ?? 0),
-        project(col + 1, row + 1, seriesList[row + 1]?.values[cats[col + 1]] ?? 0),
-        project(col, row + 1, seriesList[row + 1]?.values[cats[col]] ?? 0),
+        project(col, row, seriesList[row]?.values[cats[col] ?? 0] ?? 0),
+        project(col + 1, row, seriesList[row]?.values[cats[col + 1] ?? 0] ?? 0),
+        project(col + 1, row + 1, seriesList[row + 1]?.values[cats[col + 1] ?? 0] ?? 0),
+        project(col, row + 1, seriesList[row + 1]?.values[cats[col] ?? 0] ?? 0),
       ];
       const avg =
-        ((seriesList[row]?.values[cats[col]] ?? 0) +
-          (seriesList[row + 1]?.values[cats[col + 1]] ?? 0)) /
+        ((seriesList[row]?.values[cats[col] ?? 0] ?? 0) +
+          (seriesList[row + 1]?.values[cats[col + 1] ?? 0] ?? 0)) /
         2;
       const colour = categoryColour(chart, Math.min(7, Math.floor((avg / max) * 8)));
       parts.push(
@@ -200,21 +200,21 @@ export function mapSvg(chart: DocumentChart, plot: Plot): string {
   cats.forEach((catIndex, position) => {
     const col = position % columns;
     const row = Math.floor(position / columns);
-    const fraction = max === min ? 0.5 : (totals[position] - min) / (max - min);
+    const fraction = max === min ? 0.5 : ((totals[position] ?? 0) - min) / (max - min);
     const colour = colours[Math.min(colours.length - 1, Math.floor(fraction * colours.length))];
     const x = plot.x + col * cellW;
     const y = plot.y + row * cellH;
     parts.push(
       `<rect x="${num(x + 2)}" y="${num(y + 2)}" width="${num(cellW - 4)}" height="${num(cellH - 4)}" rx="6" fill="${colour}" fill-opacity="${num(0.35 + fraction * 0.65)}"/>`,
-      `<text x="${num(x + cellW / 2)}" y="${num(y + cellH / 2)}" font-size="11" text-anchor="middle" fill="#fff">${esc(chart.categories[catIndex])}</text>`,
+      `<text x="${num(x + cellW / 2)}" y="${num(y + cellH / 2)}" font-size="11" text-anchor="middle" fill="#fff">${esc(chart.categories[catIndex] ?? '')}</text>`,
     );
     parts.push(
       labelText(
         chart,
         x + cellW / 2,
         y + cellH / 2 + 14,
-        totals[position],
-        chart.categories[catIndex],
+        totals[position] ?? 0,
+        chart.categories[catIndex] ?? '',
         max,
       ),
     );
@@ -225,7 +225,7 @@ export function mapSvg(chart: DocumentChart, plot: Plot): string {
 export function legendEntries(chart: DocumentChart): { label: string; colour: string }[] {
   if (['pie', 'doughnut', 'funnel', 'treemap', 'sunburst', 'map'].includes(chart.typeId)) {
     return visibleCategories(chart).map((catIndex) => ({
-      label: chart.categories[catIndex],
+      label: chart.categories[catIndex] ?? '',
       colour: categoryColour(chart, catIndex),
     }));
   }
@@ -274,7 +274,7 @@ export function dataTableSvg(chart: DocumentChart, plot: Plot): string {
   ];
   cats.forEach((catIndex, position) => {
     parts.push(
-      `<text x="${num(plot.x + colW * (position + 1.5))}" y="${top}" font-size="10" text-anchor="middle" fill="#333">${esc(chart.categories[catIndex])}</text>`,
+      `<text x="${num(plot.x + colW * (position + 1.5))}" y="${top}" font-size="10" text-anchor="middle" fill="#333">${esc(chart.categories[catIndex] ?? '')}</text>`,
     );
   });
   seriesList.forEach((series, seriesIndex) => {

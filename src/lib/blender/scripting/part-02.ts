@@ -346,7 +346,7 @@ export function registerClassValue(runtime: ScriptRuntime, value: ScriptRuntimeV
       const record = member as Record<string, ScriptRuntimeValue>;
       properties.push({
         name,
-        type: scriptStr(record.__prop) as BlenderScriptProperty['type'],
+        type: scriptStr(record.__prop!) as BlenderScriptProperty['type'],
         defaultValue: (record.default ?? null) as BlenderScriptValue,
         min: typeof record.min === 'number' ? record.min : -1e9,
         max: typeof record.max === 'number' ? record.max : 1e9,

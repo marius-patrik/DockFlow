@@ -32,10 +32,10 @@ import {
 
 function deckWith(text: string) {
   const deck = blankDeck();
-  deck.slides[0].shapes = [
+  deck.slides[0]!.shapes = [
     makeSlideShape({ kind: 'text', role: 'title', text, x: 1, y: 0.5, w: 8, h: 1 }),
   ];
-  deck.slides[0].notes = 'Speaker notes here';
+  deck.slides[0]!.notes = 'Speaker notes here';
   return slideDeckSchema.parse(deck);
 }
 
@@ -54,7 +54,7 @@ describe('slide review engine', () => {
     expect(issues.map((i) => i.word)).toContain('Welcom');
     expect(issues.find((i) => i.word === 'Welcom')?.suggestions).toContain('welcome');
     deck = changeSpelling(deck, 'Welcom', 'Welcome', false);
-    expect(deck.slides[0].shapes[0].text).toStartWith('Welcome');
+    expect(deck.slides[0]!.shapes[0]!.text).toStartWith('Welcome');
     deck = ignoreWord(deck, 'presntation', true);
     expect(checkSpelling(deck).map((i) => i.word)).not.toContain('presntation');
     deck = addToDictionary(deck, 'Dockflow');
@@ -62,7 +62,7 @@ describe('slide review engine', () => {
     deck = addAutoCorrect(deck, 'teh', 'the');
     deck = changeSpelling(deck, 'Welcome', 'teh Welcome', false);
     deck = applyAutoCorrect(deck);
-    expect(deck.slides[0].shapes[0].text).toContain('the Welcome');
+    expect(deck.slides[0]!.shapes[0]!.text).toContain('the Welcome');
   });
 
   test('thesaurus, statistics, translate and language detect', () => {
@@ -74,14 +74,14 @@ describe('slide review engine', () => {
     expect(stats.words).toBeGreaterThan(4);
     expect(stats.notesWords).toBe(3);
     expect(translateText('Welcome presentation', 'en', 'cs')).toContain('prezentace');
-    expect(translateDeck(deck, 'en', 'de').slides[0].shapes[0].text).toContain('präsentation');
+    expect(translateDeck(deck, 'en', 'de').slides[0]!.shapes[0]!.text).toContain('präsentation');
     expect(detectLanguage('the slide and the presentation is for the team')).toBe('en');
     expect(detectLanguage('der die und das ist für mit')).toBe('de');
   });
 
   test('accessibility checker finds alt/title/contrast and fixes apply', () => {
     const deck = blankDeck();
-    deck.slides[0].shapes = [
+    deck.slides[0]!.shapes = [
       makeSlideShape({ kind: 'image', x: 1, y: 1, w: 3, h: 2 }),
       makeSlideShape({
         kind: 'text',
@@ -99,9 +99,9 @@ describe('slide review engine', () => {
     expect(issues.some((i) => i.kind === 'missing-alt-text')).toBe(true);
     expect(issues.some((i) => i.kind === 'reading-order')).toBe(true);
     expect(issues.some((i) => i.kind === 'low-contrast')).toBe(true);
-    parsed = setAltText(parsed, 0, parsed.slides[0].shapes[0].id, 'Chart of growth');
+    parsed = setAltText(parsed, 0, parsed.slides[0]!.shapes[0]!.id, 'Chart of growth');
     parsed = fixReadingOrder(parsed, 0);
-    expect(parsed.slides[0].shapes[0].role).toBe('title');
+    expect(parsed.slides[0]!.shapes[0]!.role).toBe('title');
     expect(accessibilityCheck(parsed).some((i) => i.kind === 'missing-alt-text')).toBe(false);
   });
 
@@ -118,14 +118,14 @@ describe('slide review engine', () => {
     deck = startCompare(deck, other, 'Annie');
     expect(deck.reviewSettings.compareTracking).toBe(true);
     deck = resolveAllRevisions(deck, false);
-    expect(deck.slides[0].shapes[0].text).toContain('Welcome');
+    expect(deck.slides[0]!.shapes[0]!.text).toContain('Welcome');
     deck = startCompare(deck, other, 'Annie');
     deck = endReview(deck);
     expect(deck.reviewSettings.compareTracking).toBe(false);
-    expect(deck.slides[0].shapes[0].text).toContain('Hello');
-    deck.slides[0].shapes.push(makeSlideShape({ kind: 'ink', x: 0, y: 0, w: 1, h: 1 }));
+    expect(deck.slides[0]!.shapes[0]!.text).toContain('Hello');
+    deck.slides[0]!.shapes.push(makeSlideShape({ kind: 'ink', x: 0, y: 0, w: 1, h: 1 }));
     deck = deleteReviewInk(deck, 0);
-    expect(deck.slides[0].shapes.some((s) => s.kind === 'ink')).toBe(false);
+    expect(deck.slides[0]!.shapes.some((s) => s.kind === 'ink')).toBe(false);
     deck = {
       ...deck,
       reviewSettings: normalizeReviewSettings({
@@ -145,8 +145,8 @@ describe('slide review engine', () => {
     expect(editor.scores.overall).toBeLessThan(100);
     deck = newReviewComment(deck, 0, 'A', 'Note');
     deck = cleanDocument(deck);
-    expect(deck.slides[0].comments).toEqual([]);
-    expect(deck.slides[0].notes).toBe('');
+    expect(deck.slides[0]!.comments).toEqual([]);
+    expect(deck.slides[0]!.notes).toBe('');
     const summary = reviewSummary(deckWith('Welcome to the presentation'));
     expect(summary.statistics.slides).toBe(1);
     expect(summary.detectedLanguage).toBe('en');

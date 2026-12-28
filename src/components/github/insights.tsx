@@ -65,7 +65,7 @@ const DAY_KEYS = [
   'repository.insights.dayThursday',
   'repository.insights.dayFriday',
   'repository.insights.daySaturday',
-];
+] as const;
 
 export function InsightsTab({ fullName }: { fullName: string }) {
   const { t } = useTranslation();

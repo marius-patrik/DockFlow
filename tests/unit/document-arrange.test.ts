@@ -106,7 +106,7 @@ describe('document arrange engine', () => {
       'drawing',
       'smartart',
     ]);
-    expect(objects[0].name).toContain('Cat');
+    expect(objects[0]!.name).toContain('Cat');
     expect(collectDocumentObjects(null)).toEqual([]);
   });
 
@@ -130,10 +130,10 @@ describe('document arrange engine', () => {
     });
     const grouped = groupObjects(objects, [0, 2], 'group');
     expect(grouped.groupId).toBeTruthy();
-    expect(grouped.arranges[0].groupId).toBe(grouped.groupId);
-    expect(grouped.arranges[1].groupId).toBeNull();
+    expect(grouped.arranges[0]!.groupId).toBe(grouped.groupId);
+    expect(grouped.arranges[1]!.groupId).toBeNull();
     const regrouped = groupObjects(objects, [1], 'regroup', grouped.groupId);
-    expect(regrouped.arranges[1].groupId).toBe(grouped.groupId);
+    expect(regrouped.arranges[1]!.groupId).toBe(grouped.groupId);
     const ungrouped = groupObjects(objects, [0, 2], 'ungroup');
     expect(ungrouped.arranges.every((a) => a.groupId === null)).toBe(true);
   });

@@ -102,8 +102,8 @@ export function todoFileForRow(cells: string[], currentFile = PLAN_PATH): string
   return `.agents/${section}.md`;
 }
 
-export const todoRowNumber = (cells: string[]) => cells[0].match(/^(\d+)\.\s+/)?.[1] ?? '';
-export const todoItemName = (cells: string[]) => cells[0].replace(/^\d+\.\s+/, '');
+export const todoRowNumber = (cells: string[]) => cells[0]!.match(/^(\d+)\.\s+/)?.[1] ?? '';
+export const todoItemName = (cells: string[]) => cells[0]!.replace(/^\d+\.\s+/, '');
 export const todoItemKey = (item: string) =>
   item
     .replace(/^\d+\.\s+/, '')
@@ -122,12 +122,12 @@ export function parseTodoRows(text: string): TodoRow[] {
       .replace(/^\||\|$/g, '')
       .split('|')
       .map((c) => c.trim());
-    if (cells.length === 6 && /^\d+\.\s+/.test(cells[0]))
+    if (cells.length === 6 && /^\d+\.\s+/.test(cells[0]!))
       rows.push({ cells, line: i + 1, section });
-    else if (cells.length === 8 && /^\d+$/.test(cells[0]))
+    else if (cells.length === 8 && /^\d+$/.test(cells[0]!))
       // Legacy: drop Section, merge number into Item, artefacts -> Files.
       rows.push({
-        cells: [`${cells[0]}. ${cells[1]}`, cells[3], cells[4], cells[5], cells[6], cells[7]],
+        cells: [`${cells[0]}. ${cells[1]}`, cells[3]!, cells[4]!, cells[5]!, cells[6]!, cells[7]!],
         line: i + 1,
         section,
       });
@@ -148,7 +148,7 @@ function unionValues(values: string[], sep = '; '): string {
   const out: string[] = [];
   for (const v of values) {
     if (!v || v === '—' || out.some((o) => o === v || o.includes(v))) continue;
-    for (let i = out.length - 1; i >= 0; i--) if (v.includes(out[i])) out.splice(i, 1);
+    for (let i = out.length - 1; i >= 0; i--) if (v.includes(out[i]!)) out.splice(i, 1);
     out.push(v);
   }
   return out.length ? out.join(sep) : '—';
@@ -162,38 +162,39 @@ export function mergeTodoRowsWithSections(
   let seq = 0;
   for (const text of texts)
     for (const row of parseTodoRows(text)) {
-      const key = todoItemKey(row.cells[0]);
+      const key = todoItemKey(row.cells[0]!);
       const group = groups.get(key) ?? { rows: [], first: seq++ };
       group.rows.push(row);
       groups.set(key, group);
     }
   const merged = [...groups.values()].map(({ rows, first }) => {
     const cs = rows.map((r) => r.cells);
-    const priorities = cs.map((c) => c[1]).filter((p) => /^P\d$/.test(p));
+    const priorities = cs.map((c) => c[1] ?? '').filter((p) => /^P\d$/.test(p));
     const issues: string[] = [];
     const statuses = cs.map((c) => {
-      for (const m of c[5].matchAll(/Issue #(\d+)/g)) if (!issues.includes(m[1])) issues.push(m[1]);
-      return c[5].replace(/\s*·?\s*Issue #\d+/g, '').replace(/^[\s·]+|[\s·]+$/g, '');
+      for (const m of c[5]!.matchAll(/Issue #(\d+)/g))
+        if (!issues.includes(m[1]!)) issues.push(m[1]!);
+      return c[5]!.replace(/\s*·?\s*Issue #\d+/g, '').replace(/^[\s·]+|[\s·]+$/g, '');
     });
     let status = unionValues(statuses, ' · ');
     if (issues.length) status += ` · ${issues.map((i) => `Issue #${i}`).join(', ')}`;
     const cells = [
-      cs[0][0],
+      cs[0]![0]!,
       priorities.sort()[0] ?? 'P2',
       cs.some((c) => c[2] === 'yes') ? 'yes' : 'no',
-      unionValues(cs.map((c) => c[3])),
-      unionValues(cs.map((c) => c[4])),
+      unionValues(cs.map((c) => c[3] ?? '')),
+      unionValues(cs.map((c) => c[4] ?? '')),
       status,
     ];
     // Approval/new-implementation marker rows are never active work.
     if (todoRowNeedsPatrikApproval(cells) || todoRowIsNewImplementation(cells)) cells[2] = 'no';
     return {
       first,
-      section: todoSectionForRow(cells, rows[0].section),
+      section: todoSectionForRow(cells, rows[0]!.section),
       cells,
     };
   });
-  merged.sort((a, b) => a.cells[1].localeCompare(b.cells[1]) || a.first - b.first);
+  merged.sort((a, b) => a.cells[1]!.localeCompare(b.cells[1]!) || a.first - b.first);
   return merged;
 }
 

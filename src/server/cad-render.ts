@@ -32,7 +32,7 @@ async function decodeTexture(dataUrl: string): Promise<CadRenderTexture | null> 
   const match = /^data:image\/[a-z+.-]+;base64,(.+)$/i.exec(dataUrl);
   if (!match) return null;
   try {
-    const { data, info } = await sharp(Buffer.from(match[1], 'base64'))
+    const { data, info } = await sharp(Buffer.from(match[1] ?? '', 'base64'))
       .resize(128, 128, { fit: 'inside' })
       .ensureAlpha()
       .raw()
@@ -48,17 +48,19 @@ async function customEnvironment(scene: CadRenderScene): Promise<CadRenderEnviro
   const texture = await decodeTexture(scene.customEnvironmentImage);
   if (!texture) return undefined;
   const rowAverage = (from: number, to: number): [number, number, number] => {
-    const sums = [0, 0, 0];
+    const sums: [number, number, number] = [0, 0, 0];
     let count = 0;
     for (let y = Math.floor(texture.height * from); y < texture.height * to; y++)
       for (let x = 0; x < texture.width; x++) {
         const offset = (y * texture.width + x) * 4;
-        sums[0] += texture.rgba[offset] / 255;
-        sums[1] += texture.rgba[offset + 1] / 255;
-        sums[2] += texture.rgba[offset + 2] / 255;
+        sums[0] += (texture.rgba[offset] ?? 0) / 255;
+        sums[1] += (texture.rgba[offset + 1] ?? 0) / 255;
+        sums[2] += (texture.rgba[offset + 2] ?? 0) / 255;
         count++;
       }
-    return count ? [sums[0] / count, sums[1] / count, sums[2] / count] : [0.5, 0.5, 0.5];
+    return count
+      ? [(sums[0] ?? 0) / count, (sums[1] ?? 0) / count, (sums[2] ?? 0) / count]
+      : [0.5, 0.5, 0.5];
   };
   return {
     id: 'custom',
@@ -237,7 +239,9 @@ async function encodeVideo(
   format: 'mp4' | 'webm',
 ): Promise<Buffer> {
   const ffmpeg = process.env.DOCKFLOW_FFMPEG ?? 'ffmpeg';
-  const { width, height } = frames[0];
+  const firstFrame = frames[0];
+  if (!firstFrame) throw new Error('no frames to encode');
+  const { width, height } = firstFrame;
   const evenWidth = width - (width % 2);
   const evenHeight = height - (height % 2);
   const args = [
@@ -356,7 +360,7 @@ export async function renderTurntable(
   for (let index = 0; index < azimuths.length; index++) {
     const rendered = await renderDesignPng(design, result, scene, {
       cameraOverride: {
-        azimuthDeg: azimuths[index],
+        azimuthDeg: azimuths[index] ?? 0,
         elevationDeg: scene.camera.elevationDeg,
         distanceScale: scene.camera.distanceScale,
       },

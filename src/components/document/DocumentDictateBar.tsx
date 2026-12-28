@@ -123,8 +123,10 @@ export function DocumentDictateBar({ editor, onClose }: { editor: Editor; onClos
       let preview = '';
       for (let i = event.resultIndex; i < event.results.length; i += 1) {
         const result = event.results[i];
-        if (result.isFinal) applyRef.current(result[0].transcript);
-        else preview += result[0].transcript;
+        const transcript = result?.[0]?.transcript;
+        if (!result || transcript === undefined) continue;
+        if (result.isFinal) applyRef.current(transcript);
+        else preview += transcript;
       }
       setInterim(preview);
     };

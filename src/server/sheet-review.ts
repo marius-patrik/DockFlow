@@ -22,7 +22,7 @@ export function parseMentions(text: string): string[] {
   // address (foo@bar.com is not a mention of bar.com), and trailing
   // sentence punctuation is not part of the name (@pmarius. -> pmarius).
   const pattern = /(?:^|[^\w.+-])@([\w]+(?:[.+_-][\w]+)*(?:@[\w-]+(?:\.[\w-]+)+)?)/g;
-  return [...new Set([...text.matchAll(pattern)].map((m) => m[1]))];
+  return [...new Set([...text.matchAll(pattern)].flatMap((m) => (m[1] ? [m[1]] : [])))];
 }
 
 function sheetOrThrow(workbook: SheetWorkbook, sheetId: string) {
@@ -174,7 +174,7 @@ export function convertNotesToComments(
 
 const refOrder = (ref: string) => {
   const match = /^([A-Z]+)(\d+)$/.exec(ref.toUpperCase());
-  return match ? Number(match[2]) * 16384 + columnIndex(match[1]) : 0;
+  return match ? Number(match[2]) * 16384 + columnIndex(match[1] ?? '') : 0;
 };
 
 /** Comments in reading order: sheet order, then row-major ref. */

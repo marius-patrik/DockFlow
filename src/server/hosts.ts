@@ -69,7 +69,7 @@ export const hostsRouter = t.router({
       .insert(sshHosts)
       .values({ userId: ctx.session.user.id, source: 'manual', ...input })
       .returning();
-    return hostInfo(row);
+    return hostInfo(row!);
   }),
   update: hostProcedure
     .input(hostInput.extend({ id: z.number().int().positive() }))

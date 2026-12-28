@@ -96,14 +96,14 @@ describe('cad collaboration links + lock', () => {
       ok: false,
       reason: 'expired',
     });
-    state.links[1].expiresAt = null;
+    state.links[1]!.expiresAt = null;
     expect(cadLinkVerdict(state, 'hash-b', null)).toEqual({ ok: false, reason: 'password' });
     expect(cadLinkVerdict(state, 'hash-b', () => 'wrong')).toEqual({
       ok: false,
       reason: 'password',
     });
     expect(cadLinkVerdict(state, 'hash-b', () => 'salted').ok).toBe(true);
-    state.links[0].revokedAt = '2026-12-27T00:00:00Z';
+    state.links[0]!.revokedAt = '2026-12-27T00:00:00Z';
     expect(cadLinkVerdict(state, 'hash-a', null)).toEqual({ ok: false, reason: 'revoked' });
   });
 
@@ -176,8 +176,8 @@ describe('cad collaboration comments + mentions', () => {
     );
     expect(state.shares).toEqual([expect.objectContaining({ email: 'a@b.com', role: 'view' })]);
     expect(state.comments).toHaveLength(1);
-    expect(state.comments[0].markup[0].points[0]).toEqual({ x: 0, y: 1 });
-    expect(state.activity[0].kind).toBe('save');
+    expect(state.comments[0]!.markup[0]!.points[0]).toEqual({ x: 0, y: 1 });
+    expect(state.activity[0]!.kind).toBe('save');
     expect(state.lock).toBeNull();
   });
 });
@@ -237,6 +237,6 @@ describe('cad collaboration presence + offline', () => {
       state = appendCadActivity(state, { kind: 'save', actorName: 'O', summary: `s${i}` }, `${i}`);
     }
     expect(state.activity).toHaveLength(200);
-    expect(state.activity[0].summary).toBe('s204');
+    expect(state.activity[0]!.summary).toBe('s204');
   });
 });

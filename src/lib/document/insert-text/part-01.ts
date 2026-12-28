@@ -276,7 +276,7 @@ export const TEXT_BOX_GALLERY: TextBoxGalleryEntry[] = [
 ];
 
 export function applyTextBoxGallery(id: string): DocumentTextObject {
-  const entry = TEXT_BOX_GALLERY.find((item) => item.id === id) ?? TEXT_BOX_GALLERY[0];
+  const entry = TEXT_BOX_GALLERY.find((item) => item.id === id) ?? TEXT_BOX_GALLERY[0]!;
   return normalizeTextObject({ id: newTextObjectId('textbox'), kind: 'textbox', ...entry.object });
 }
 
@@ -354,7 +354,7 @@ export const WORDART_GALLERY: WordArtStyle[] = [
 ];
 
 export function applyWordArtStyle(object: DocumentTextObject, styleId: string): DocumentTextObject {
-  const style = WORDART_GALLERY.find((item) => item.id === styleId) ?? WORDART_GALLERY[0];
+  const style = WORDART_GALLERY.find((item) => item.id === styleId) ?? WORDART_GALLERY[0]!;
   return normalizeTextObject({
     ...object,
     kind: 'wordart',

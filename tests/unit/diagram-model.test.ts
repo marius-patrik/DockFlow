@@ -39,7 +39,7 @@ describe('parseMermaid', () => {
     ]);
     expect(model.edges).toHaveLength(3);
     expect(model.edges[0]).toMatchObject({ source: 'A', target: 'B', label: 'go' });
-    expect(model.edges[2].line).toBe('dashed');
+    expect(model.edges[2]!.line).toBe('dashed');
   });
 
   test('chains and & groups fan out', () => {

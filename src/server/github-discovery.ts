@@ -288,7 +288,7 @@ export const githubDiscoveryProcedures = {
           ? octokit.rest.repos.createInOrg(omitUndefined({ org: input.org, ...body }))
           : octokit.rest.repos.createForAuthenticatedUser(omitUndefined(body)),
       );
-      const [owner, repo] = created.full_name.split('/');
+      const [owner = '', repo = ''] = created.full_name.split('/');
       const workRoot = path.join(WORKSPACE_ROOT, 'data', 'github-import', randomUUID());
       const mirror = path.join(workRoot, 'mirror.git');
       try {
@@ -333,7 +333,11 @@ export const githubDiscoveryProcedures = {
         const defaultBranch = head.ok ? head.stdout.trim() : '';
         if (defaultBranch && defaultBranch !== created.default_branch) {
           await runGithub(() =>
-            octokit.rest.repos.update({ owner, repo, default_branch: defaultBranch }),
+            octokit.rest.repos.update({
+              owner,
+              repo,
+              default_branch: defaultBranch,
+            }),
           ).catch(() => undefined);
         }
         const refs = await git(['for-each-ref', '--format=%(refname)'], { cwd: mirror });

@@ -65,8 +65,8 @@ async function extractPages(doc: PDFDocumentProxy): Promise<ExtractedPdfPage[]> 
     let lastY: number | null = null;
     let lastHeight = 0;
     for (const item of items) {
-      const y = item.transform[5];
-      const height = item.height || Math.abs(item.transform[3]) || 10;
+      const y = item.transform[5]!;
+      const height = item.height || Math.abs(item.transform[3] ?? 0) || 10;
       if (lastY !== null && Math.abs(y - lastY) > Math.max(2, height * 0.5)) {
         if (current.trim()) lines.push(current.trim());
         // Paragraph gap: blank line marker.
@@ -75,7 +75,7 @@ async function extractPages(doc: PDFDocumentProxy): Promise<ExtractedPdfPage[]> 
       }
       if (current && !current.endsWith(' ') && !item.str.startsWith(' ')) current += ' ';
       current += item.str;
-      lastY = y;
+      lastY = y ?? null;
       lastHeight = height;
       if (item.hasEOL) {
         if (current.trim()) lines.push(current.trim());

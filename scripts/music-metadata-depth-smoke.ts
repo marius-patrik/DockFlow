@@ -219,7 +219,7 @@ await generate([
     ['Artist', 'APE Artist'],
     ['Barcode', '5555555555555'],
   ]) {
-    const valueBytes = Buffer.from(value, 'utf8');
+    const valueBytes = Buffer.from(value!, 'utf8');
     const header = Buffer.alloc(8);
     header.writeUInt32LE(valueBytes.length, 0);
     header.writeUInt32LE(0, 4);

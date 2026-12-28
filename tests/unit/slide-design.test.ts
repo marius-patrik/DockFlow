@@ -24,11 +24,11 @@ describe('slide design (slice 15)', () => {
   test('catalogue themes carry 12 colours; slots sync text/background/accent', () => {
     expect(DESIGN_THEMES.length).toBe(12);
     for (const theme of DESIGN_THEMES) expect(themeColors(theme)).toHaveLength(12);
-    const colors = themeColors(DESIGN_THEMES[0]);
+    const colors = themeColors(DESIGN_THEMES[0]!);
     colors[0] = '#101010';
     colors[1] = '#fafafa';
     colors[4] = '#ff0000';
-    const themed = withThemeColors(DESIGN_THEMES[0], colors);
+    const themed = withThemeColors(DESIGN_THEMES[0]!, colors);
     expect(themed.text).toBe('#101010');
     expect(themed.background).toBe('#fafafa');
     expect(themed.accent).toBe('#ff0000');
@@ -37,29 +37,29 @@ describe('slide design (slice 15)', () => {
 
   test('colour variant replaces accents; theme scope selected vs all', () => {
     const deck = blankDeck();
-    deck.slides.push({ ...deck.slides[0], id: 'second' });
+    deck.slides.push({ ...deck.slides[0]!, id: 'second' });
     const vivid = applyColorVariant(deck.theme, 'vivid');
     expect(themeColors(vivid)[4]).toBe('#ff0000');
-    const selected = applyThemeScope(deck, DESIGN_THEMES[1], [deck.slides[0].id]);
-    expect(selected.slides[0].themeOverride?.name).toBe('Midnight');
-    expect(selected.slides[1].themeOverride).toBeNull();
+    const selected = applyThemeScope(deck, DESIGN_THEMES[1]!, [deck.slides[0]!.id]);
+    expect(selected.slides[0]!.themeOverride?.name).toBe('Midnight');
+    expect(selected.slides[1]!.themeOverride).toBeNull();
     expect(selected.theme.name).toBe(deck.theme.name);
-    const all = applyThemeScope(selected, DESIGN_THEMES[2], null);
+    const all = applyThemeScope(selected, DESIGN_THEMES[2]!, null);
     expect(all.theme.name).toBe('Warm Paper');
     expect(all.slides.every((s) => s.themeOverride === null)).toBe(true);
   });
 
   test('resize maximize fills, fit centres, none keeps geometry', () => {
     const deck = blankDeck();
-    const title = deck.slides[0].shapes[0];
+    const title = deck.slides[0]!.shapes[0]!;
     const fit = resizeDeck(deck, 10, 7.5, 'fit');
     expect(fit.widthIn).toBe(10);
-    expect(fit.slides[0].shapes[0].w).toBeLessThan(title.w);
-    expect(fit.slides[0].shapes[0].x).toBeGreaterThan(0);
+    expect(fit.slides[0]!.shapes[0]!.w).toBeLessThan(title.w);
+    expect(fit.slides[0]!.shapes[0]!.x).toBeGreaterThan(0);
     const max = resizeDeck(deck, 10, 7.5, 'maximize');
-    expect(max.slides[0].shapes[0].w).toBeCloseTo(title.w, 5);
+    expect(max.slides[0]!.shapes[0]!.w).toBeCloseTo(title.w, 5);
     const none = resizeDeck(deck, 8.27, 11.69, 'none');
-    expect(none.slides[0].shapes[0].x).toBe(title.x);
+    expect(none.slides[0]!.shapes[0]!.x).toBe(title.x);
     expect(none.heightIn).toBe(11.69);
   });
 
@@ -68,7 +68,7 @@ describe('slide design (slice 15)', () => {
     const gradient = backgroundStyleFill(deck.theme, 'accent-gradient');
     expect(backgroundCss(gradient).backgroundImage).toContain('linear-gradient(135deg');
     const applied = applyBackgroundFill(deck, gradient, null);
-    expect(applied.slides[0].background).toBe(deck.theme.accent);
+    expect(applied.slides[0]!.background).toBe(deck.theme.accent);
     const pattern = slideBackgroundFillSchema.parse({
       kind: 'pattern',
       pattern: 'dots',
@@ -83,13 +83,13 @@ describe('slide design (slice 15)', () => {
       alignment: 'top-right',
     });
     expect(backgroundCss(picture).backgroundPosition).toBe('100% 0%');
-    const reset = resetSlideBackground(applied, applied.slides[0].id);
-    expect(reset.slides[0].backgroundFill.kind).toBe('solid');
-    expect(reset.slides[0].background).toBe(deck.theme.background);
+    const reset = resetSlideBackground(applied, applied.slides[0]!.id);
+    expect(reset.slides[0]!.backgroundFill.kind).toBe('solid');
+    expect(reset.slides[0]!.background).toBe(deck.theme.background);
   });
 
   test('theme XML round-trips colours and fonts; junk falls back', () => {
-    const theme = DESIGN_THEMES[3];
+    const theme = DESIGN_THEMES[3]!;
     const parsed = parseThemeXml(themeToXml(theme));
     expect(parsed.name).toBe(theme.name);
     expect(themeColors(parsed)).toEqual(themeColors(theme));
@@ -110,23 +110,23 @@ describe('slide design (slice 15)', () => {
     expect(applied.theme.name).toBe(themeIdea.themeName ?? '');
     const dismissed = { ...deck, designIdeasDismissed: ['title-layout'] };
     expect(designIdeas(dismissed, 0).some((i) => i.id === 'title-layout')).toBe(false);
-    expect(designIdeas(deck, 0, 1)[0].id).not.toBe(ideas[0].id);
+    expect(designIdeas(deck, 0, 1)[0]!.id).not.toBe(ideas[0]!.id);
   });
 
   test('custom themes save; background graphics hide; old decks parse', () => {
     const deck = saveCustomTheme(blankDeck(), 'Mine');
-    expect(deck.customThemes[0].name).toBe('Mine');
+    expect(deck.customThemes[0]!.name).toBe('Mine');
     const slide = {
-      ...deck.slides[0],
+      ...deck.slides[0]!,
       hideBackgroundGraphics: true,
-      shapes: deck.slides[0].shapes.map((s, i) => ({ ...s, backgroundGraphic: i === 0 })),
+      shapes: deck.slides[0]!.shapes.map((s, i) => ({ ...s, backgroundGraphic: i === 0 })),
     };
     expect(visibleSlideShapes(slide)).toHaveLength(slide.shapes.length - 1);
     const old = slideDeckSchema.parse({
       title: 'Old',
       slides: [{ id: 'a', shapes: [] }],
     });
-    expect(old.slides[0].backgroundFill.kind).toBe('solid');
+    expect(old.slides[0]!.backgroundFill.kind).toBe('solid');
     expect(old.customThemes).toEqual([]);
   });
 });

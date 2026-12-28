@@ -554,6 +554,8 @@ function CsvPreview({ text, delimiter }: { text: string; delimiter: ',' | '\t' }
   if (!rows.length)
     return <p className="text-sm text-muted-foreground">{t('repository.code.emptyTable')}</p>;
   const [head, ...body] = rows;
+  if (!head)
+    return <p className="text-sm text-muted-foreground">{t('repository.code.emptyTable')}</p>;
   return (
     <ScrollArea className="h-full">
       <table className="w-full border-collapse text-xs">

@@ -537,7 +537,7 @@ export function TeamPanel({ org, team }: { org: string; team: TeamSummary }) {
                   {REPO_PERMISSIONS.map((permission) => (
                     <option key={permission} value={permission}>
                       {t(
-                        `repository.orgsPage.perm${permission[0].toUpperCase() + permission.slice(1)}`,
+                        `repository.orgsPage.perm${permission.charAt(0).toUpperCase() + permission.slice(1)}`,
                       )}
                     </option>
                   ))}
@@ -578,7 +578,9 @@ export function TeamPanel({ org, team }: { org: string; team: TeamSummary }) {
           >
             {REPO_PERMISSIONS.map((permission) => (
               <option key={permission} value={permission}>
-                {t(`repository.orgsPage.perm${permission[0].toUpperCase() + permission.slice(1)}`)}
+                {t(
+                  `repository.orgsPage.perm${permission.charAt(0).toUpperCase() + permission.slice(1)}`,
+                )}
               </option>
             ))}
           </select>

@@ -17,7 +17,7 @@ export function typstToTiptap(source: string): {
   let styles: DocumentStyle[] = [];
   if (marker) {
     try {
-      styles = normalizeCustomStyles(JSON.parse(marker[1]));
+      styles = normalizeCustomStyles(JSON.parse(marker[1] ?? ''));
     } catch {
       styles = [];
     }

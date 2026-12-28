@@ -41,8 +41,8 @@ describe('slide insert tables', () => {
     const sheet = makeEmbeddedSheetShape(deck);
     expect(sheet.table?.embeddedSheet).toBe(true);
     const display = evaluateSheetCells(sheet.table?.rows ?? []);
-    expect(display[1][3]).toBe('30');
-    expect(display[4][3]).toBe('49');
+    expect(display[1]![3]).toBe('30');
+    expect(display[4]![3]).toBe('49');
     expect(
       evaluateSheetCells([['2', '4', '=AVERAGE(A1:B1)', '=A1*B1+1', '=MAX(A1:B1)']])[0],
     ).toEqual(['2', '4', '3', '9', '4']);
@@ -65,7 +65,7 @@ describe('slide insert pictures', () => {
     expect(searchStockImages('mountain')[0]?.id).toBe('mountain-dawn');
     expect(searchStockImages('', 'Nature').every((i) => i.category === 'Nature')).toBe(true);
     expect(searchStockImages('zzzz')).toHaveLength(0);
-    expect(STOCK_IMAGES[0].dataUrl.startsWith('data:image/svg+xml;base64,')).toBe(true);
+    expect(STOCK_IMAGES[0]!.dataUrl.startsWith('data:image/svg+xml;base64,')).toBe(true);
   });
 
   test('icons, placeholder and replace keep format', () => {
@@ -100,7 +100,7 @@ describe('slide insert pictures', () => {
       ],
     });
     expect(results).toHaveLength(1);
-    expect(results[0].licence).toBe('CC BY 4.0');
+    expect(results[0]!.licence).toBe('CC BY 4.0');
     expect(parseOnlinePictureResults(null)).toEqual([]);
     expect(parseOnlinePictureResults({})).toEqual([]);
   });
@@ -134,12 +134,12 @@ describe('photo album', () => {
     });
     expect(album.title).toBe('Trip');
     expect(album.slides).toHaveLength(3);
-    const first = album.slides[1].shapes.filter((s) => s.kind === 'image');
+    const first = album.slides[1]!.shapes.filter((s) => s.kind === 'image');
     expect(first).toHaveLength(2);
-    expect(first[0].frameShape).toBe('oval');
-    expect(first[0].imageGrayscale).toBe(true);
-    expect(first[0].rotation).toBe(90);
-    expect(album.slides[1].shapes.some((s) => s.text === 'One')).toBe(true);
+    expect(first[0]!.frameShape).toBe('oval');
+    expect(first[0]!.imageGrayscale).toBe(true);
+    expect(first[0]!.rotation).toBe(90);
+    expect(album.slides[1]!.shapes.some((s) => s.text === 'One')).toBe(true);
     expect(
       buildPhotoAlbumDeck([], {
         title: '',

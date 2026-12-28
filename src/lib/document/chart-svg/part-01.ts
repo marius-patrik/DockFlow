@@ -155,12 +155,12 @@ export function smoothPath(points: { x: number; y: number }[], smoothing: boolea
       .map((point, index) => `${index === 0 ? 'M' : 'L'} ${num(point.x)} ${num(point.y)}`)
       .join(' ');
   }
-  let path = `M ${num(points[0].x)} ${num(points[0].y)}`;
+  let path = `M ${num(points[0]!.x)} ${num(points[0]!.y)}`;
   for (let index = 0; index < points.length - 1; index += 1) {
-    const prev = points[Math.max(0, index - 1)];
-    const current = points[index];
-    const next = points[index + 1];
-    const after = points[Math.min(points.length - 1, index + 2)];
+    const prev = points[Math.max(0, index - 1)]!;
+    const current = points[index]!;
+    const next = points[index + 1]!;
+    const after = points[Math.min(points.length - 1, index + 2)]!;
     const c1x = current.x + (next.x - prev.x) / 6;
     const c1y = current.y + (next.y - prev.y) / 6;
     const c2x = next.x - (after.x - current.x) / 6;
@@ -182,7 +182,7 @@ export function cartesianSvg(chart: DocumentChart, plot: Plot): string {
   );
   const chartValue = (series: ChartSeries, catIndex: number, position: number) => {
     const raw = series.values[catIndex] ?? 0;
-    return percent ? (totals[position] === 0 ? 0 : raw / totals[position]) : raw;
+    return percent ? (totals[position] === 0 ? 0 : raw / (totals[position] ?? 0)) : raw;
   };
   const allValues: number[] = [];
   if (type === 'histogram') {
@@ -228,7 +228,7 @@ export function cartesianSvg(chart: DocumentChart, plot: Plot): string {
       horizontal ? scaleX : scaleY,
       cats.map((catIndex, position) => ({
         x: centre(position),
-        label: chart.categories[catIndex],
+        label: chart.categories[catIndex] ?? '',
       })),
       horizontal,
     ),
@@ -236,7 +236,7 @@ export function cartesianSvg(chart: DocumentChart, plot: Plot): string {
   if (horizontal) {
     cats.forEach((catIndex, position) => {
       parts.push(
-        `<text x="${plot.x - 6}" y="${num(centre(position) + 3)}" font-size="10" text-anchor="end" fill="#333">${esc(chart.categories[catIndex])}</text>`,
+        `<text x="${plot.x - 6}" y="${num(centre(position) + 3)}" font-size="10" text-anchor="end" fill="#333">${esc(chart.categories[catIndex] ?? '')}</text>`,
       );
     });
   }
@@ -299,7 +299,14 @@ export function cartesianSvg(chart: DocumentChart, plot: Plot): string {
         );
       }
       parts.push(
-        labelText(chart, centre(position), y1 - 4, value, chart.categories[catIndex], running),
+        labelText(
+          chart,
+          centre(position),
+          y1 - 4,
+          value,
+          chart.categories[catIndex] ?? '',
+          running,
+        ),
       );
     });
     return parts.join('');
@@ -309,12 +316,12 @@ export function cartesianSvg(chart: DocumentChart, plot: Plot): string {
     const [open, high, low, close] = seriesList;
     cats.forEach((catIndex, position) => {
       const cx = centre(position);
-      const up = (close.values[catIndex] ?? 0) >= (open.values[catIndex] ?? 0);
+      const up = (close!.values[catIndex] ?? 0) >= (open!.values[catIndex] ?? 0);
       const colour = up ? '#548235' : '#c00000';
       const width = Math.min(24, band * 0.5);
       parts.push(
-        `<line x1="${num(cx)}" y1="${num(scaleY(high.values[catIndex] ?? 0))}" x2="${num(cx)}" y2="${num(scaleY(low.values[catIndex] ?? 0))}" stroke="${colour}"/>`,
-        `<rect x="${num(cx - width / 2)}" y="${num(scaleY(Math.max(open.values[catIndex] ?? 0, close.values[catIndex] ?? 0)))}" width="${num(width)}" height="${num(Math.max(1, Math.abs(scaleY(open.values[catIndex] ?? 0) - scaleY(close.values[catIndex] ?? 0))))}" fill="${colour}"/>`,
+        `<line x1="${num(cx)}" y1="${num(scaleY(high!.values[catIndex] ?? 0))}" x2="${num(cx)}" y2="${num(scaleY(low!.values[catIndex] ?? 0))}" stroke="${colour}"/>`,
+        `<rect x="${num(cx - width / 2)}" y="${num(scaleY(Math.max(open!.values[catIndex] ?? 0, close!.values[catIndex] ?? 0)))}" width="${num(width)}" height="${num(Math.max(1, Math.abs(scaleY(open!.values[catIndex] ?? 0) - scaleY(close!.values[catIndex] ?? 0))))}" fill="${colour}"/>`,
       );
     });
     return parts.join('');
@@ -354,8 +361,8 @@ export function cartesianSvg(chart: DocumentChart, plot: Plot): string {
               x2 + 4,
               y + thickness / 2 + 3,
               series.values[catIndex] ?? 0,
-              chart.categories[catIndex],
-              totals[position],
+              chart.categories[catIndex] ?? '',
+              totals[position] ?? 0,
               'start',
             ),
           );
@@ -383,8 +390,8 @@ export function cartesianSvg(chart: DocumentChart, plot: Plot): string {
               x + thickness / 2,
               y1 - 4,
               series.values[catIndex] ?? 0,
-              chart.categories[catIndex],
-              totals[position],
+              chart.categories[catIndex] ?? '',
+              totals[position] ?? 0,
             ),
           );
         }
@@ -475,8 +482,8 @@ export function cartesianSvg(chart: DocumentChart, plot: Plot): string {
             point.x,
             point.y - radius - 3,
             series.values[point.catIndex] ?? 0,
-            chart.categories[point.catIndex],
-            totals[point.position],
+            chart.categories[point.catIndex] ?? '',
+            totals[point.position] ?? 0,
           ),
         );
       }
@@ -508,8 +515,8 @@ export function cartesianSvg(chart: DocumentChart, plot: Plot): string {
             point.x,
             point.y - 7,
             series.values[point.catIndex] ?? 0,
-            chart.categories[point.catIndex],
-            totals[point.position],
+            chart.categories[point.catIndex] ?? '',
+            totals[point.position] ?? 0,
           ),
         );
       }
@@ -518,7 +525,7 @@ export function cartesianSvg(chart: DocumentChart, plot: Plot): string {
   });
 
   if (chart.trendline !== 'none' && seriesList.length > 0 && !horizontal) {
-    const first = seriesList[0];
+    const first = seriesList[0]!;
     const values = cats.map((catIndex) => first.values[catIndex] ?? 0);
     const trend = trendlineValues(chart, values);
     const points = trend.map((value, position) => ({ x: centre(position), y: scaleY(value) }));
@@ -551,7 +558,7 @@ export function pieSvg(chart: DocumentChart, plot: Plot): string {
     const x2 = cx + ox + Math.cos(angle + sweep) * radius;
     const y2 = cy + oy + Math.sin(angle + sweep) * radius;
     const large = sweep > Math.PI ? 1 : 0;
-    const colour = categoryColour(chart, cats[position]);
+    const colour = categoryColour(chart, cats[position] ?? 0);
     if (inner > 0) {
       const ix1 = cx + ox + Math.cos(angle) * inner;
       const iy1 = cy + oy + Math.sin(angle) * inner;
@@ -576,7 +583,7 @@ export function pieSvg(chart: DocumentChart, plot: Plot): string {
         cx + ox + Math.cos(mid) * labelRadius,
         cy + oy + Math.sin(mid) * labelRadius + 3,
         value,
-        chart.categories[cats[position]],
+        chart.categories[cats[position] ?? 0] ?? '',
         total,
       ),
     );
@@ -612,7 +619,7 @@ export function radarSvg(chart: DocumentChart, plot: Plot): string {
   cats.forEach((catIndex, position) => {
     const outer = point(position, 1.12);
     parts.push(
-      `<text x="${num(outer.x)}" y="${num(outer.y + 3)}" font-size="10" text-anchor="middle" fill="#333">${esc(chart.categories[catIndex])}</text>`,
+      `<text x="${num(outer.x)}" y="${num(outer.y + 3)}" font-size="10" text-anchor="middle" fill="#333">${esc(chart.categories[catIndex] ?? '')}</text>`,
     );
   });
   seriesList.forEach((series, seriesIndex) => {

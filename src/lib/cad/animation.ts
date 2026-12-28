@@ -135,7 +135,8 @@ export function explodeOffsets(
   if (instances.length === 0) return {};
   const centroid: [number, number, number] = [0, 0, 0];
   for (const instance of instances)
-    for (let axis = 0; axis < 3; axis++) centroid[axis] += instance.centre[axis] / instances.length;
+    for (let axis = 0; axis < 3; axis++)
+      centroid[axis] = (centroid[axis] ?? 0) + (instance.centre[axis] ?? 0) / instances.length;
   const offsets: Record<string, [number, number, number]> = {};
   for (const instance of instances) {
     const delta: [number, number, number] = [
@@ -168,7 +169,7 @@ export function trailSegments(
       return offset && Math.hypot(offset[0], offset[1], offset[2]) > 0.01;
     })
     .map((instance) => {
-      const offset = offsets[instance.instanceId];
+      const offset = offsets[instance.instanceId] ?? [0, 0, 0];
       return [
         instance.centre,
         [

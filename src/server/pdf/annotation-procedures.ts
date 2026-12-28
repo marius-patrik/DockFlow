@@ -29,7 +29,7 @@ export const annotationsRouter = t.router({
       .insert(pdfAnnotations)
       .values({ userId: ctx.session.user.id, ...input })
       .returning();
-    return annotationToClient(row);
+    return annotationToClient(row!);
   }),
   update: protectedProcedure
     .input(

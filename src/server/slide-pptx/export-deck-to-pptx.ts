@@ -190,7 +190,9 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
                 : node.geometry === 'trapezoid'
                   ? 'trapezoid'
                   : 'roundRect') as never,
-            fill: { color: hexColor(SMARTART_PALETTE[node.accent % SMARTART_PALETTE.length]) },
+            fill: {
+              color: hexColor(SMARTART_PALETTE[node.accent % SMARTART_PALETTE.length] ?? ''),
+            },
             line: { type: 'none' },
             color: 'FFFFFF',
             align: 'center',

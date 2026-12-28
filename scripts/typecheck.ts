@@ -109,13 +109,19 @@ async function main() {
   }
   const full = argv.includes('--full') || (!only && process.env.CI === 'true');
   const started = Date.now();
+  // Vendor dirs (hairline/react-bits) are excluded from tsconfig.json
+  // for noUncheckedIndexedAccess (strict-plus adoption) and checked
+  // under tsconfig.vendor.json with that one flag relaxed.
+  const vendor = only ? null : await runTsc(['-p', 'tsconfig.vendor.json', '--noEmit']);
+  if (vendor && vendor.code !== 0) process.stdout.write(vendor.out);
   if (full) {
     const r = await runTsc(['--noEmit']);
     process.stdout.write(r.out);
+    const ok = r.code === 0 && (vendor?.code ?? 0) === 0;
     console.log(
-      `typecheck ${r.code === 0 ? 'PASS' : 'FAIL'} (full, ${((Date.now() - started) / 1000).toFixed(1)}s)`,
+      `typecheck ${ok ? 'PASS' : 'FAIL'} (full + vendor, ${((Date.now() - started) / 1000).toFixed(1)}s)`,
     );
-    process.exit(r.code === 0 ? 0 : 1);
+    process.exit(ok ? 0 : 1);
   }
   const cacheDir = path.join(root, '.cache', 'typecheck');
   mkdirSync(cacheDir, { recursive: true });
@@ -163,6 +169,7 @@ async function main() {
       diagnostics.push(...lines);
     }
   }
+  if (vendor && vendor.code !== 0) failures.push('vendor');
   if (failures.length > 0) {
     console.error(dedupeDiagnostics(diagnostics).join('\n'));
     console.error(

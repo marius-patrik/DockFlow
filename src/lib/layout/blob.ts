@@ -131,7 +131,9 @@ export function pruneSerializedLayout(layout: unknown): SerializedDockview | nul
     if (leaf && Array.isArray(leaf.views)) {
       leaf.views = leaf.views.filter((id) => kept.has(id));
       if (leaf.activeView && !leaf.views.includes(leaf.activeView)) {
-        leaf.activeView = leaf.views[0];
+        const nextActive = leaf.views[0];
+        if (nextActive) leaf.activeView = nextActive;
+        else delete leaf.activeView;
       }
       return leaf.views.length > 0;
     }
@@ -175,7 +177,9 @@ export function pruneSerializedLayout(layout: unknown): SerializedDockview | nul
     if (!group || !Array.isArray(group.views)) continue;
     group.views = group.views.filter((id) => kept.has(id));
     if (group.activeView && !group.views.includes(group.activeView)) {
-      group.activeView = group.views[0];
+      const nextActive = group.views[0];
+      if (nextActive) group.activeView = nextActive;
+      else delete group.activeView;
     }
     for (const id of group.views) referenced.add(id);
   }

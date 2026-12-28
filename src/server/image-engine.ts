@@ -111,10 +111,11 @@ export async function renderMip(
   levelOrZoom: { level?: number | undefined; zoom?: number | undefined },
 ) {
   const levels = mipLevels(doc.width, doc.height);
-  const mip =
+  const mip = (
     levelOrZoom.level !== undefined
       ? levels[Math.min(Math.max(0, levelOrZoom.level), levels.length - 1)]
-      : mipForZoom(doc.width, doc.height, levelOrZoom.zoom ?? 1);
+      : mipForZoom(doc.width, doc.height, levelOrZoom.zoom ?? 1)
+  )!;
   const raw = await compositeRaw(doc);
   const png = await sharp(raw.data, {
     raw: { width: raw.width, height: raw.height, channels: 4 },

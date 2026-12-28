@@ -122,7 +122,7 @@ export function ensureMasters(deck: SlideDeck): SlideDeck {
   if (deck.masters.length) {
     const active = deck.masters.some((m) => m.id === deck.activeMasterId)
       ? deck.activeMasterId
-      : deck.masters[0].id;
+      : (deck!.masters[0]?.id ?? '');
     return { ...deck, activeMasterId: active };
   }
   const master = makeMaster(deck.theme, `${deck.theme.name} master`);
@@ -179,9 +179,9 @@ export function deleteMaster(deck: SlideDeck, masterId: string): SlideDeck {
     ...withMasters,
     masters,
     activeMasterId:
-      withMasters.activeMasterId === masterId ? masters[0].id : withMasters.activeMasterId,
+      withMasters.activeMasterId === masterId ? (masters[0]?.id ?? '') : withMasters.activeMasterId,
     slides: withMasters.slides.map((s) =>
-      s.masterId === masterId ? { ...s, masterId: masters[0].id, layoutId: '' } : s,
+      s.masterId === masterId ? { ...s, masterId: masters[0]?.id ?? '', layoutId: '' } : s,
     ),
   };
 }
@@ -478,8 +478,8 @@ export function createSlideFromLayoutDef(
   layoutId: string,
 ): Slide {
   const withMasters = ensureMasters(deck);
-  const master = withMasters.masters.find((m) => m.id === masterId) ?? withMasters.masters[0];
-  const layout = master.layouts.find((l) => l.id === layoutId) ?? master.layouts[0];
+  const master = (withMasters.masters.find((m) => m.id === masterId) ?? withMasters.masters[0])!;
+  const layout = (master.layouts.find((l) => l.id === layoutId) ?? master.layouts[0])!;
   const sx = withMasters.widthIn / 13.333;
   const sy = withMasters.heightIn / 7.5;
   const shapes: SlideShape[] = layout.placeholders.map((p) => {
@@ -572,27 +572,27 @@ export function backgroundStyle12(theme: SlideTheme, style: number) {
   const solid = (color: string) => ({ ...base, kind: 'solid' as const, color });
   switch (Math.min(12, Math.max(1, Math.round(style)))) {
     case 2:
-      return solid(colors[3]);
+      return solid(colors[3] ?? '');
     case 3:
-      return solid(colors[2]);
+      return solid(colors[2] ?? '');
     case 4:
-      return solid(colors[0]);
+      return solid(colors[0] ?? '');
     case 5:
-      return solid(colors[4]);
+      return solid(colors[4] ?? '');
     case 6:
-      return solid(colors[5]);
+      return solid(colors[5] ?? '');
     case 7:
-      return solid(colors[6]);
+      return solid(colors[6] ?? '');
     case 8:
-      return solid(colors[7]);
+      return solid(colors[7] ?? '');
     case 9:
       return {
         ...base,
         kind: 'gradient' as const,
-        color: colors[4],
+        color: colors[4] ?? '',
         gradientStops: [
-          { color: colors[4], position: 0 },
-          { color: colors[1], position: 1 },
+          { color: colors[4] ?? '', position: 0 },
+          { color: colors[1] ?? '', position: 1 },
         ],
         gradientAngle: 135,
       };
@@ -600,10 +600,10 @@ export function backgroundStyle12(theme: SlideTheme, style: number) {
       return {
         ...base,
         kind: 'gradient' as const,
-        color: colors[0],
+        color: colors[0] ?? '',
         gradientStops: [
-          { color: colors[0], position: 0 },
-          { color: colors[2], position: 1 },
+          { color: colors[0] ?? '', position: 0 },
+          { color: colors[2] ?? '', position: 1 },
         ],
         gradientAngle: 135,
       };
@@ -611,21 +611,21 @@ export function backgroundStyle12(theme: SlideTheme, style: number) {
       return {
         ...base,
         kind: 'pattern' as const,
-        color: colors[1],
+        color: colors[1] ?? '',
         pattern: 'dots',
-        patternForeground: colors[4],
-        patternBackground: colors[1],
+        patternForeground: colors[4] ?? '',
+        patternBackground: colors[1] ?? '',
       };
     case 12:
       return {
         ...base,
         kind: 'pattern' as const,
-        color: colors[0],
+        color: colors[0] ?? '',
         pattern: 'diagonal',
-        patternForeground: colors[4],
-        patternBackground: colors[0],
+        patternForeground: colors[4] ?? '',
+        patternBackground: colors[0] ?? '',
       };
     default:
-      return solid(colors[1]);
+      return solid(colors[1] ?? '');
   }
 }

@@ -27,7 +27,11 @@ export const PinnedPanelsEditor = memo(function PinnedPanelsEditor() {
     const target = index + delta;
     if (index < 0 || target < 0 || target >= pinnedPanels.length) return;
     const next = [...pinnedPanels];
-    [next[index], next[target]] = [next[target], next[index]];
+    const currentItem = next[index];
+    const nextItem = next[target];
+    if (currentItem === undefined || nextItem === undefined) return;
+    next[index] = nextItem;
+    next[target] = currentItem;
     setPinned(next);
   };
   return (

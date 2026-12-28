@@ -28,7 +28,9 @@ export const num = (v: string | undefined, fallback = 0) => {
 export function attrs(tag: string): Record<string, string> {
   const out: Record<string, string> = {};
   for (const m of tag.matchAll(/([\w:-]+)\s*=\s*"([^"]*)"|([\w:-]+)\s*=\s*'([^']*)'/g)) {
-    out[m[1] ?? m[3]] = (m[2] ?? m[4])
+    const key = m[1] ?? m[3];
+    if (!key) continue;
+    out[key] = (m[2] ?? m[4] ?? '')
       .replace(/&quot;/g, '"')
       .replace(/&lt;/g, '<')
       .replace(/&gt;/g, '>')
@@ -52,7 +54,7 @@ export function parseTransform(value: string | undefined): Matrix {
   if (!value) return IDENTITY;
   let result = IDENTITY;
   for (const m of value.matchAll(/(\w+)\(([^)]*)\)/g)) {
-    const args = m[2]
+    const args = (m[2] ?? '')
       .split(/[\s,]+/)
       .filter(Boolean)
       .map(Number);
@@ -64,13 +66,13 @@ export function parseTransform(value: string | undefined): Matrix {
       const rot: Matrix = [Math.cos(r), Math.sin(r), -Math.sin(r), Math.cos(r), 0, 0];
       t =
         args.length >= 3
-          ? multiply(multiply([1, 0, 0, 1, args[1], args[2]], rot), [
+          ? multiply(multiply([1, 0, 0, 1, args[1] ?? 0, args[2] ?? 0], rot), [
               1,
               0,
               0,
               1,
-              -args[1],
-              -args[2],
+              -(args[1] ?? 0),
+              -(args[2] ?? 0),
             ])
           : rot;
     } else if (m[1] === 'matrix' && args.length === 6) t = args as Matrix;
@@ -85,10 +87,10 @@ export const apply = (m: Matrix, v: Vec): Vec => ({
 export function parseDefs(svg: string): Map<string, Paint> {
   const defs = new Map<string, Paint>();
   for (const m of svg.matchAll(/<(linearGradient|radialGradient)\b([^>]*)>([\s\S]*?)<\/\1>/g)) {
-    const a = attrs(m[2]);
+    const a = attrs(m[2] ?? '');
     if (!a.id) continue;
-    const stops = [...m[3].matchAll(/<stop\b([^>]*?)\/?>/g)].map((s) => {
-      const sa = attrs(s[1]);
+    const stops = [...(m[3] ?? '').matchAll(/<stop\b([^>]*?)\/?>/g)].map((s) => {
+      const sa = attrs(s[1] ?? '');
       const style: Record<string, string> = {};
       for (const part of (sa.style ?? '').split(';')) {
         const [k, v] = part.split(':');
@@ -129,7 +131,7 @@ export function parseDefs(svg: string): Map<string, Paint> {
     });
   }
   for (const m of svg.matchAll(/<pattern\b([^>]*)>([\s\S]*?)<\/pattern>/g)) {
-    const a = attrs(m[1]);
+    const a = attrs(m[1] ?? '');
     if (!a.id) continue;
     // Dockflow-exported patterns carry their exact definition; foreign
     // patterns approximate from tile size + first two colours found.
@@ -149,7 +151,7 @@ export function parseDefs(svg: string): Map<string, Paint> {
         /* fall through to approximation */
       }
     }
-    const colours = [...m[2].matchAll(/fill="([^"]+)"/g)].map((c) => c[1]);
+    const colours = [...(m[2] ?? '').matchAll(/fill="([^"]+)"/g)].map((c) => c[1] ?? '');
     defs.set(a.id, {
       type: 'pattern',
       motif: 'checker',
@@ -167,7 +169,7 @@ export function paintOf(value: string | undefined, defs: Map<string, Paint>): Pa
   if (value === undefined) return null;
   if (value === 'none') return { type: 'none' };
   const ref = value.match(/url\(#([^)]+)\)/);
-  if (ref) return defs.get(ref[1]) ?? { type: 'none' };
+  if (ref) return defs.get(ref[1] ?? '') ?? { type: 'none' };
   return solidPaint(value);
 }
 export function appearanceOf(
@@ -246,7 +248,11 @@ export function parsePathData(d: string): Subpath[] {
     return current;
   };
   while (i < tokens.length) {
-    if (/[A-Za-z]/.test(tokens[i])) cmd = tokens[i++];
+    const token = tokens[i];
+    if (token !== undefined && /[A-Za-z]/.test(token)) {
+      cmd = token;
+      i++;
+    }
     const relative = cmd === cmd.toLowerCase() && cmd !== 'Z' && cmd !== 'z';
     switch (cmd.toUpperCase()) {
       case 'M': {
@@ -278,7 +284,8 @@ export function parsePathData(d: string): Subpath[] {
         const c2 = point(relative);
         const end = point(relative);
         const sp = ensure();
-        sp.anchors[sp.anchors.length - 1].outHandle = c1;
+        const lastAnchor = sp.anchors[sp.anchors.length - 1];
+        if (lastAnchor) lastAnchor.outHandle = c1;
         sp.anchors.push({ point: end, inHandle: c2 });
         prevControl = c2;
         pos = end;
@@ -288,8 +295,9 @@ export function parsePathData(d: string): Subpath[] {
         const c2 = point(relative);
         const end = point(relative);
         const sp = ensure();
-        if (prevControl) {
-          sp.anchors[sp.anchors.length - 1].outHandle = {
+        const lastAnchor = sp.anchors[sp.anchors.length - 1];
+        if (prevControl && lastAnchor) {
+          lastAnchor.outHandle = {
             x: 2 * pos.x - prevControl.x,
             y: 2 * pos.y - prevControl.y,
           };
@@ -309,10 +317,12 @@ export function parsePathData(d: string): Subpath[] {
               : { ...pos };
         const end = point(relative);
         const sp = ensure();
-        sp.anchors[sp.anchors.length - 1].outHandle = {
-          x: pos.x + (2 / 3) * (q.x - pos.x),
-          y: pos.y + (2 / 3) * (q.y - pos.y),
-        };
+        const lastAnchor = sp.anchors[sp.anchors.length - 1];
+        if (lastAnchor)
+          lastAnchor.outHandle = {
+            x: pos.x + (2 / 3) * (q.x - pos.x),
+            y: pos.y + (2 / 3) * (q.y - pos.y),
+          };
         sp.anchors.push({
           point: end,
           inHandle: { x: end.x + (2 / 3) * (q.x - end.x), y: end.y + (2 / 3) * (q.y - end.y) },
@@ -361,16 +371,22 @@ export function importSvg(svg: string, name = 'Imported artwork'): VectorDocumen
     .filter(Boolean)
     .map(Number);
   if (viewBox.length === 4) {
+    const [vbX = 0, vbY = 0, vbWidth = 800, vbHeight = 600] = viewBox;
     doc.artboards[0] = {
+      id: 'artboard-1',
+      name: 'Artboard 1',
       ...doc.artboards[0],
-      x: viewBox[0],
-      y: viewBox[1],
-      width: viewBox[2],
-      height: viewBox[3],
+      x: vbX,
+      y: vbY,
+      width: vbWidth,
+      height: vbHeight,
     };
   } else if (root.width && root.height) {
-    doc.artboards[0].width = num(root.width, 800);
-    doc.artboards[0].height = num(root.height, 600);
+    const firstBoard = doc.artboards[0];
+    if (firstBoard) {
+      firstBoard.width = num(root.width, 800);
+      firstBoard.height = num(root.height, 600);
+    }
   }
   const defs = parseDefs(svg);
   const metadata = svg.match(/<metadata[^>]*data-dockflow="([^"]*)"/)?.[1];
@@ -402,7 +418,7 @@ export function importSvg(svg: string, name = 'Imported artwork'): VectorDocumen
     }
   }
   const nodes: VectorNode[] = [];
-  const stack: { matrix: Matrix; appearance: Appearance; layerId?: string }[] = [
+  const stack: { matrix: Matrix; appearance: Appearance; layerId?: string | undefined }[] = [
     {
       matrix: IDENTITY,
       appearance: { items: [fillItem(solidPaint('#000000'))], opacity: 1 },
@@ -412,7 +428,7 @@ export function importSvg(svg: string, name = 'Imported artwork'): VectorDocumen
     /<(\/?)(g|path|rect|circle|ellipse|line|polygon|polyline|text|use|defs|symbol|clipPath|mask)\b([^>]*?)(\/?)>(?:((?:<tspan[\s\S]*?<\/tspan>)+|[^<]*)<\/text>)?/g;
   let skipDepth = 0;
   for (const m of svg.matchAll(tagRe)) {
-    const [, closing, tag, attrText, selfClose, textContent] = m;
+    const [, closing, tag = '', attrText = '', selfClose, textContent] = m;
     if (tag === 'defs' || tag === 'symbol' || tag === 'clipPath' || tag === 'mask') {
       if (closing) skipDepth = Math.max(0, skipDepth - 1);
       else if (!selfClose) skipDepth++;
@@ -425,6 +441,7 @@ export function importSvg(svg: string, name = 'Imported artwork'): VectorDocumen
     }
     const a = attrs(attrText);
     const parent = stack[stack.length - 1];
+    if (parent === undefined) continue;
     const matrix = multiply(parent.matrix, parseTransform(a.transform));
     const appearance = appearanceOf(a, parent.appearance, defs);
     if (tag === 'g') {

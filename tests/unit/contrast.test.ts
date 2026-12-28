@@ -112,7 +112,7 @@ describe('checkContrast', () => {
     const card = results.find((result) => result.foreground === '--card-foreground');
     expect(card?.pass).toBe(false);
     expect(card?.ratio).toBeLessThan(1.2);
-    expect(results[0].foreground).toBe('--card-foreground');
+    expect(results[0]!.foreground).toBe('--card-foreground');
     expect(results.find((result) => result.foreground === '--foreground')?.pass).toBe(true);
     expect(results.some((result) => result.foreground === '--broken-foreground')).toBe(false);
   });

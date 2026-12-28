@@ -206,12 +206,12 @@ export function cycleShapeCornerType(node: ShapeNode, index: number): ShapeNode 
   ] as NonNullable<ShapeNode['live']>['cornerTypes'];
   const order = ['round', 'inverted', 'chamfer'] as const;
   const current = types?.[index] ?? 'round';
-  if (types) types[index] = order[(order.indexOf(current) + 1) % order.length];
+  if (types) types[index] = order[(order.indexOf(current) + 1) % order.length] ?? 'round';
   const radii = node.live?.cornerRadii ?? [0, 0, 0, 0];
   return updateLiveShape(node, {
     cornerTypes: types,
     cornerRadii:
-      radii[index] > 0
+      (radii[index] ?? 0) > 0
         ? radii
         : (radii.map((r, i) =>
             i === index ? Math.min(node.width, node.height) / 8 : r,
@@ -220,7 +220,7 @@ export function cycleShapeCornerType(node: ShapeNode, index: number): ShapeNode 
 }
 
 function dragCorner(node: ShapeNode, index: number, point: Vec): ShapeNode {
-  const corner = CORNERS[index];
+  const corner = CORNERS[index] ?? CORNERS[0];
   const origin = cornerPoint(node, index);
   const maxR = Math.min(node.width, node.height) / 2;
   const radius = clamp(

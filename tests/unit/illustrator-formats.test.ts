@@ -118,7 +118,7 @@ describe('illustrator formats + prepress (slice 7)', () => {
       mediaHeight: 300,
     });
     expect(tiled.length).toBeGreaterThan(1);
-    expect(tiled[0].tile?.columns).toBeGreaterThan(1);
+    expect(tiled[0]!.tile?.columns).toBeGreaterThan(1);
     const marks = printerMarks(
       { width: 200, height: 100 },
       {
@@ -128,7 +128,7 @@ describe('illustrator formats + prepress (slice 7)', () => {
       'page 1',
     );
     expect(marks.map((m) => m.kind)).toEqual(['trim', 'registration', 'color-bar', 'page-info']);
-    expect(marks[0].segments.length).toBe(8);
+    expect(marks[0]!.segments.length).toBe(8);
   });
 
   test('colour mode conversion reports gamut shifts', () => {

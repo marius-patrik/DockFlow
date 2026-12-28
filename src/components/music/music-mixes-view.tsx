@@ -60,7 +60,7 @@ export function MusicMixesView() {
   const save = useMutation(
     trpc.music.saveDynamicMix.mutationOptions({
       onSuccess: (result) => {
-        setSaved(result.playlist.name);
+        setSaved(result.playlist?.name ?? '');
         void queryClient.invalidateQueries({ queryKey: trpc.music.playlists.queryKey() });
       },
     }),

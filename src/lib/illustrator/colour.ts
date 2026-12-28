@@ -54,7 +54,7 @@ export function hsbToHex({ h, s, b }: Hsb): string {
     [x, 0, c],
     [c, 0, x],
   ];
-  const [r, g, bl] = rgb[seg];
+  const [r = 0, g = 0, bl = 0] = rgb[seg] ?? [];
   return rgbaToHex({ r: (r + m) * 255, g: (g + m) * 255, b: (bl + m) * 255, a: 1 });
 }
 export function hexToCmyk(color: string): Cmyk {
@@ -88,14 +88,18 @@ export function hexToLab(color: string): Lab {
     const s = v / 255;
     return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
   });
-  const [r, g, b] = linear;
+  const [r = 0, g = 0, b = 0] = linear;
   const xyz = [
     (r * 0.4124 + g * 0.3576 + b * 0.1805) / 0.95047,
     r * 0.2126 + g * 0.7152 + b * 0.0722,
     (r * 0.0193 + g * 0.1192 + b * 0.9505) / 1.08883,
   ];
   const f = xyz.map((v) => (v > 0.008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116));
-  return { l: 116 * f[1] - 16, a: 500 * (f[0] - f[1]), b: 200 * (f[1] - f[2]) };
+  return {
+    l: 116 * (f[1] ?? 0) - 16,
+    a: 500 * ((f[0] ?? 0) - (f[1] ?? 0)),
+    b: 200 * ((f[1] ?? 0) - (f[2] ?? 0)),
+  };
 }
 export function grayscaleHex(color: string): string {
   const rgba = parseCssColor(color) ?? { r: 0, g: 0, b: 0, a: 1 };
@@ -146,7 +150,7 @@ export function harmonyColors(base: string, rule: HarmonyRule): string[] {
 export function contrastRatio(first: string, second: string): number {
   const luminance = (color: string) => {
     const rgba = parseCssColor(color) ?? { r: 0, g: 0, b: 0, a: 1 };
-    const [r, g, b] = [rgba.r, rgba.g, rgba.b].map((v) => {
+    const [r = 0, g = 0, b = 0] = [rgba.r, rgba.g, rgba.b].map((v) => {
       const s = v / 255;
       return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
     });

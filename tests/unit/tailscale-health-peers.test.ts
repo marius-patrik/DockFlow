@@ -40,14 +40,14 @@ describe('tailscale health + peer detail (slice 5)', () => {
       },
     });
     const byId = Object.fromEntries(s.peers.map((p) => [p.id, p]));
-    expect(byId.a.connection).toBe('direct');
-    expect(byId.a.curAddr).toBe('1.2.3.4:41641');
-    expect(byId.a.allowedIps).toEqual(['100.0.0.1/32']);
-    expect(byId.b.connection).toBe('relay');
-    expect(byId.b.shareeNode).toBe(true);
-    expect(byId.c.connection).toBe('idle');
-    expect(byId.d.connection).toBe('offline');
-    expect(byId.d.lastHandshake).toBeNull();
+    expect(byId.a!.connection).toBe('direct');
+    expect(byId.a!.curAddr).toBe('1.2.3.4:41641');
+    expect(byId.a!.allowedIps).toEqual(['100.0.0.1/32']);
+    expect(byId.b!.connection).toBe('relay');
+    expect(byId.b!.shareeNode).toBe(true);
+    expect(byId.c!.connection).toBe('idle');
+    expect(byId.d!.connection).toBe('offline');
+    expect(byId.d!.lastHandshake).toBeNull();
   });
 
   test('bug report id/url parse, junk safe', () => {

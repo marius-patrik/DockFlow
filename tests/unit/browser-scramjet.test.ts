@@ -35,8 +35,8 @@ describe('scramjet asset serving', () => {
     // proxied page never got one ("rewriter wasm not found"). The
     // bundled build embeds the wasm (base64 AGFzbQ… = \0asm) and
     // calls setWasm synchronously at load.
-    expect(ASSET_FILES['scramjet.js'].file).toEndWith('dist/scramjet_bundled.js');
-    const assetPath = path.join(root, ASSET_FILES['scramjet.js'].file);
+    expect(ASSET_FILES['scramjet.js']!.file).toEndWith('dist/scramjet_bundled.js');
+    const assetPath = path.join(root, ASSET_FILES['scramjet.js']!.file);
     if (existsSync(assetPath)) {
       expect(readFileSync(assetPath, 'utf8')).toContain('AGFzbQ');
     }
@@ -48,7 +48,7 @@ describe('scramjet asset serving', () => {
       { session: null, upgrade: () => false },
     );
     expect(response).toBeInstanceOf(Response);
-    if (existsSync(path.join(root, ASSET_FILES['scramjet.js'].file))) {
+    if (existsSync(path.join(root, ASSET_FILES['scramjet.js']!.file))) {
       expect(response?.status).toBe(200);
       expect(response?.headers.get('content-type')).toContain('text/javascript');
     }

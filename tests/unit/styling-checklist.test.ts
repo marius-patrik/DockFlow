@@ -9,7 +9,7 @@ describe('styling checklist', () => {
       'utf8',
     );
     const titles = [...text.matchAll(/^- \[(?:x| )\] (.+)$/gm)].map((m) =>
-      m[1].trim().toLowerCase(),
+      m[1]!.trim().toLowerCase(),
     );
     const seen = new Set<string>();
     const duplicates = titles.filter((t) => {

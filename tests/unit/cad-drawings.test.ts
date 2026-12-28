@@ -28,7 +28,7 @@ function boxResult(): CadRecomputeResult {
     [max[0], max[1], max[2]],
     [min[0], max[1], max[2]],
   ];
-  const faces = [
+  const faces: [number, number, number, number][] = [
     [0, 1, 2, 3],
     [4, 7, 6, 5],
     [0, 4, 5, 1],
@@ -40,7 +40,7 @@ function boxResult(): CadRecomputeResult {
   const indices: number[] = [];
   for (const [a, b, c, d] of faces) {
     const base = positions.length / 3;
-    for (const corner of [a, b, c, d]) positions.push(...corners[corner]);
+    for (const corner of [a, b, c, d]) positions.push(...corners[corner]!);
     indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
   }
   return {
@@ -109,21 +109,21 @@ describe('cad drawings', () => {
     });
     expect(generated.sheets).toHaveLength(1);
     expect(generated.viewStats).toHaveLength(3);
-    expect(generated.viewStats[0].visibleEdges).toBeGreaterThan(0);
-    const layers = new Set(generated.sheets[0].primitives.map((p) => p.layer));
+    expect(generated.viewStats[0]!.visibleEdges).toBeGreaterThan(0);
+    const layers = new Set(generated.sheets[0]!.primitives.map((p) => p.layer));
     for (const layer of ['VISIBLE', 'BORDER', 'TITLE', 'TABLE', 'CENTRE']) {
       expect(layers.has(layer)).toBe(true);
     }
-    const texts = generated.sheets[0].primitives
-      .filter((p) => p.kind === 'text')
-      .map((p) => (p.kind === 'text' ? p.text : ''));
+    const texts = generated.sheets[0]!.primitives.filter((p) => p.kind === 'text').map((p) =>
+      p.kind === 'text' ? p.text : '',
+    );
     expect(texts.some((t) => t.includes('Bracket'))).toBe(true);
     expect(texts.some((t) => t.includes('100 mm print calibration'))).toBe(true);
     expect(generated.holes).toHaveLength(1);
-    expect(generated.holes[0].callout).toContain('⌀6.00');
-    expect(generated.holes[0].callout).toContain('THRU');
-    expect(generated.bom[0].material).toContain('Aluminium');
-    expect(generated.bom[0].massGrams).toBeGreaterThan(0);
+    expect(generated.holes[0]!.callout).toContain('⌀6.00');
+    expect(generated.holes[0]!.callout).toContain('THRU');
+    expect(generated.bom[0]!.material).toContain('Aluminium');
+    expect(generated.bom[0]!.massGrams).toBeGreaterThan(0);
     expect(generated.outOfDate).toBe(false);
   });
 
@@ -180,12 +180,12 @@ describe('cad drawings', () => {
       },
     ];
     const generated = generateDrawing({ design, drawing, result: boxResult() });
-    const layers = new Set(generated.sheets[0].primitives.map((p) => p.layer));
+    const layers = new Set(generated.sheets[0]!.primitives.map((p) => p.layer));
     expect(layers.has('HATCH')).toBe(true);
     expect(layers.has('SECTION')).toBe(true);
-    const texts = generated.sheets[0].primitives
-      .filter((p) => p.kind === 'text')
-      .map((p) => (p.kind === 'text' ? p.text : ''));
+    const texts = generated.sheets[0]!.primitives.filter((p) => p.kind === 'text').map((p) =>
+      p.kind === 'text' ? p.text : '',
+    );
     expect(texts.some((t) => t.includes('SECTION A-A'))).toBe(true);
     expect(texts.some((t) => t.includes('DETAIL B'))).toBe(true);
     expect(generated.viewStats).toHaveLength(3);
@@ -228,9 +228,9 @@ describe('cad drawings', () => {
       },
     ];
     const generated = generateDrawing({ design, drawing, result: boxResult() });
-    const texts = generated.sheets[0].primitives
-      .filter((p) => p.kind === 'text')
-      .map((p) => (p.kind === 'text' ? p.text : ''));
+    const texts = generated.sheets[0]!.primitives.filter((p) => p.kind === 'text').map((p) =>
+      p.kind === 'text' ? p.text : '',
+    );
     expect(texts.some((t) => t.includes('50.00 ±0.10'))).toBe(true);
     expect(texts.some((t) => t.includes('H7/g6'))).toBe(true);
     expect(texts.some((t) => t.includes('override'))).toBe(true);
@@ -312,14 +312,14 @@ describe('cad drawings', () => {
       result: boxResult(),
       designName: 'Bracket',
     });
-    const texts = generated.sheets[0].primitives
-      .filter((p) => p.kind === 'text')
-      .map((p) => (p.kind === 'text' ? p.text : ''));
+    const texts = generated.sheets[0]!.primitives.filter((p) => p.kind === 'text').map((p) =>
+      p.kind === 'text' ? p.text : '',
+    );
     expect(texts.some((t) => t.includes('0.05'))).toBe(true);
     expect(texts.some((t) => t.includes('Ra 1.6'))).toBe(true);
     expect(texts.some((t) => t.includes('GTAW'))).toBe(true);
     expect(texts.some((t) => t.startsWith('Material:'))).toBe(true);
-    expect(generated.sheets[0].primitives.some((p) => p.layer === 'REVISION')).toBe(true);
+    expect(generated.sheets[0]!.primitives.some((p) => p.layer === 'REVISION')).toBe(true);
     const renumbered = renumberBalloons(drawing, generated.bom);
     expect(renumbered.annotations.find((a) => a.id === 'a5')?.bomItem).toBe(1);
   });
@@ -329,7 +329,7 @@ describe('cad drawings', () => {
     const drawing = createDefaultDrawing();
     drawing.sheets.push({ id: 'sheet-2', name: 'Sheet2', preset: 'A4', border: true, zones: true });
     const generated = generateDrawing({ design, drawing, result: boxResult() });
-    const svg = drawingSheetToSvg(generated.sheets[0]);
+    const svg = drawingSheetToSvg(generated.sheets[0]!);
     expect(svg).toContain('<svg');
     expect(svg).toContain('layer-VISIBLE');
     expect(svg).toContain('420mm');
@@ -351,7 +351,7 @@ describe('cad drawings', () => {
     expect(off.pass).toBe(false);
     expect(off.correctionFactor).toBeCloseTo(100 / 97, 5);
     const drawing = createDefaultDrawing();
-    drawing.views[0].sheetId = 'missing';
+    drawing.views[0]!.sheetId = 'missing';
     expect(validateDrawing(drawing).some((p) => p.includes('unknown sheet'))).toBe(true);
   });
 });

@@ -43,15 +43,17 @@ export function outlineFromSource(
   source.split('\n').forEach((line, index) => {
     if (mode === 'markdown') {
       const m = /^(#{1,6})\s+(.*)$/.exec(line);
-      if (m) entries.push({ level: m[1].length, text: m[2].trim(), line: index + 1 });
+      if (m)
+        entries.push({ level: (m[1] ?? '').length, text: (m[2] ?? '').trim(), line: index + 1 });
     } else if (mode === 'typst') {
       const m = /^(={1,6})\s+(.*)$/.exec(line);
-      if (m) entries.push({ level: m[1].length, text: m[2].trim(), line: index + 1 });
+      if (m)
+        entries.push({ level: (m[1] ?? '').length, text: (m[2] ?? '').trim(), line: index + 1 });
     } else {
       const m = /^\\(chapter|section|subsection|subsubsection)\*?\{([^}]*)\}/.exec(line.trim());
       if (m) {
-        const level = { chapter: 1, section: 2, subsection: 3, subsubsection: 4 }[m[1]] ?? 2;
-        entries.push({ level, text: m[2].trim(), line: index + 1 });
+        const level = { chapter: 1, section: 2, subsection: 3, subsubsection: 4 }[m[1] ?? ''] ?? 2;
+        entries.push({ level, text: (m[2] ?? '').trim(), line: index + 1 });
       }
     }
   });

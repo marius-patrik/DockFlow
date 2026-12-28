@@ -1122,7 +1122,7 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
   state = lib.toggleWorkspacePanel(state, 'essentials', 'navigator');
   assert(state.builtinOverrides.essentials?.includes('navigator'), 'builtin panel override');
   const prefs = lib.normalizePreferences({ performance: { memoryUsagePercent: 500 } });
-  assert(prefs.performance.memoryUsagePercent === 100, 'preference clamp');
+  assert(prefs.performance?.memoryUsagePercent === 100, 'preference clamp');
   assert(lib.preferenceDiffs(prefs).length === 1, 'preference diff');
   const est = lib.performanceEstimate({
     totalMemoryBytes: 16 * 1024 ** 3,
@@ -1225,12 +1225,12 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
       y: 0.75,
       body: 'Review pin @owner@example.com',
     });
-    assert(comment.mentions.includes('owner@example.com'), 'comment mention extracted');
+    assert(comment!.mentions.includes('owner@example.com'), 'comment mention extracted');
     assert(summary.unresolved === 1, 'unresolved comment counted');
-    await ana.replyComment({ id: doc.id, commentId: comment.id, body: 'On it' });
+    await ana.replyComment({ id: doc.id, commentId: comment!.id, body: 'On it' });
     const resolved = await owner.resolveComment({
       id: doc.id,
-      commentId: comment.id,
+      commentId: comment!.id,
       resolved: true,
     });
     assert(resolved.summary.unresolved === 0, 'comment resolved');
@@ -1367,7 +1367,7 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
     );
     const drop = await caller.dropPlan({ fileNames: ['a.bmp', 'b.heic'] });
     assert(
-      drop.plan[0].action === 'open-as-document' && drop.plan[1].action === 'open-as-document',
+      drop.plan[0]!.action === 'open-as-document' && drop.plan[1]!.action === 'open-as-document',
       'drop plan honest',
     );
   } finally {
@@ -1391,9 +1391,12 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
     const tile = await caller.renderTile({ id: doc.id, tx: 2, ty: 1 });
     assert(tile.rect.width === 88 && tile.pngBase64.length > 100, 'tile render');
     const dirty = await caller.dirtyTiles({ id: doc.id, x: 250, y: 250, width: 20, height: 20 });
-    assert(dirty.count === 4 && dirty.tiles[0].checksum.length === 16, 'dirty tiles + checksums');
+    assert(dirty.count === 4 && dirty.tiles[0]!.checksum.length === 16, 'dirty tiles + checksums');
     const mip = await caller.renderMip({ id: doc.id, zoom: 0.25 });
-    assert(mip.mip.level >= 1 && mip.pngBase64.length > 100, 'mip render for zoom');
+    assert(
+      (mip?.mip?.level ?? 0) >= 1 && (mip?.pngBase64.length ?? 0) > 100,
+      'mip render for zoom',
+    );
     const sum1 = await caller.documentChecksum({ id: doc.id });
     const sum2 = await caller.documentChecksum({ id: doc.id });
     assert(sum1.checksum === sum2.checksum, 'deterministic checksum');
@@ -1456,12 +1459,12 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
     state: { Brush: { size: 120, symmetry: 'vertical' }, Crop: { ratioPreset: '16:9' } },
   });
   assert(
-    saved.state.Brush.size === 120 && saved.persisted.Brush.size === 120,
+    saved?.state.Brush?.size === 120 && saved?.persisted.Brush?.size === 120,
     'tool options persist diff',
   );
   const reloaded = await caller.toolOptionsState();
   assert(
-    reloaded.state.Brush.symmetry === 'vertical' && reloaded.state.Crop.ratioPreset === '16:9',
+    reloaded?.state.Brush?.symmetry === 'vertical' && reloaded?.state.Crop?.ratioPreset === '16:9',
     'tool options survive reload',
   );
   const behaviour = await caller.toolBehaviour({
@@ -1481,7 +1484,7 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
   assert(Math.abs((behaviour.zoomScale ?? 0) - 0.5) < 0.001, 'zoom fit scale');
   const reset = await caller.resetToolOptions({ tool: 'Brush' });
   assert(
-    reset.state.Brush.size === 30 && reset.state.Crop.ratioPreset === '16:9',
+    reset?.state.Brush?.size === 30 && reset?.state.Crop?.ratioPreset === '16:9',
     'reset tool only',
   );
   const dialogs = await caller.dialogCatalogue({ query: 'liquify' });
@@ -1540,7 +1543,7 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
   assert(grouped.state.groups.brushes?.includes('Favourites'), 'create group');
   const moved = await caller.presetContentOp({
     action: 'move',
-    id: loaded.state.items[0].id,
+    id: loaded.state.items[0]!.id,
     group: 'Favourites',
     index: 4,
   });

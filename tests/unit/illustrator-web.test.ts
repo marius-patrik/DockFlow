@@ -93,7 +93,7 @@ describe('illustrator 3D effects (slice 9)', () => {
     expect(roles.has('side')).toBe(true);
     expect(roles.has('back')).toBe(true);
     for (let i = 1; i < faces.length; i++) {
-      expect(faces[i].depth).toBeGreaterThanOrEqual(faces[i - 1].depth);
+      expect(faces[i]!.depth).toBeGreaterThanOrEqual(faces[i - 1]!.depth);
     }
   });
 
@@ -109,7 +109,7 @@ describe('illustrator 3D effects (slice 9)', () => {
     expect(inflate.some((f) => f.role === 'front')).toBe(true);
     const rotate = evaluateThreeD(rect, defaultEffect('3d-rotate') as never);
     expect(rotate.length).toBe(1);
-    expect(THREE_D_POSITION_PRESETS.isometric.rotationY).toBe(-45);
+    expect(THREE_D_POSITION_PRESETS.isometric!.rotationY).toBe(-45);
     expect(normalizeThreeDParams({ depth: 99999, volume: -5 }).depth).toBe(2000);
     expect(normalizeThreeDParams({ volume: -5 }).volume).toBe(0);
     expect(shadeColor('#ffffff', 0.5)).toBe('#808080');
@@ -118,7 +118,7 @@ describe('illustrator 3D effects (slice 9)', () => {
 
   test('3D evaluates through the document form and expands (bakes)', () => {
     const doc = docWithShape();
-    doc.nodes[0].appearance.effects = [defaultEffect('3d-extrude')];
+    doc.nodes[0]!.appearance.effects = [defaultEffect('3d-extrude')];
     const evaluated = evaluateDocument(doc);
     expect(evaluated.length).toBeGreaterThan(4);
     const expanded = expandAppearance(doc, ['n1']);
@@ -128,7 +128,7 @@ describe('illustrator 3D effects (slice 9)', () => {
 
   test('wireframe + map art symbol on front face', () => {
     const doc = docWithShape();
-    doc.nodes[0].appearance.effects = [
+    doc.nodes[0]!.appearance.effects = [
       { ...defaultEffect('3d-extrude'), mapArtSymbolId: 'symbol-star' } as LiveEffect,
     ];
     const evaluated = evaluateDocument(doc);
@@ -177,7 +177,7 @@ describe('illustrator web export (slice 9)', () => {
     const artboardPlans = planArtboardExports(doc, {});
     expect(artboardPlans.map((p) => p.filename)).toContain('Artboard-1@2x.png');
     const assetPlans = planAssetExports(doc, doc.assets);
-    expect(assetPlans[0].width).toBeCloseTo(100, 5);
+    expect(assetPlans[0]!.width).toBeCloseTo(100, 5);
     expect(iconPresetRows('favicon').map((r) => r.width)).toContain(512);
     expect(iconPresetRows('app-icon').map((r) => r.width)).toContain(1024);
   });
@@ -188,7 +188,7 @@ describe('illustrator web export (slice 9)', () => {
       { id: 'g1', orientation: 'vertical', position: 400 },
       { id: 'g2', orientation: 'horizontal', position: 300 },
     ];
-    expect(slicesFromSelection(doc, ['n1'])[0].width).toBeCloseTo(100, 5);
+    expect(slicesFromSelection(doc, ['n1'])[0]!.width).toBeCloseTo(100, 5);
     expect(slicesFromGuides(doc).length).toBe(4);
     const withSlice = {
       ...doc,
@@ -246,22 +246,22 @@ describe('illustrator web export (slice 9)', () => {
     doc = setObjectWebAttributes(doc, 'n1', { decorative: true });
     expect(exportSvg(doc)).toContain('aria-hidden="true"');
     const tree = accessibilityTree(doc);
-    expect(tree[0].role).toBe('figure');
+    expect(tree[0]!.role).toBe('figure');
     expect(tree.some((n) => n.decorative)).toBe(true);
     expect(simulateColourVision('#ff0000', 'achromatopsia')).toBe('#4c4c4c');
     const report = textContrastReport([
       { label: 'body', foreground: '#000000', background: '#ffffff' },
     ]);
-    expect(report[0].ratio).toBeCloseTo(21, 0);
-    expect(report[0].passesAAA).toBe(true);
+    expect(report[0]!.ratio).toBeCloseTo(21, 0);
+    expect(report[0]!.passesAAA).toBe(true);
   });
 });
 
 describe('illustrator workspace (slice 9)', () => {
   test('presets, custom workspace, shortcuts, preferences', () => {
     expect(WORKSPACE_PRESETS.map((w) => w.id)).toContain('printing-proofing');
-    const custom = saveCustomWorkspace([], WORKSPACE_PRESETS[0], 'Mine', DEFAULT_SHORTCUTS, []);
-    expect(custom[0].label).toBe('Mine');
+    const custom = saveCustomWorkspace([], WORKSPACE_PRESETS[0]!, 'Mine', DEFAULT_SHORTCUTS, []);
+    expect(custom[0]!.label).toBe('Mine');
     expect(findShortcutConflicts(DEFAULT_SHORTCUTS)).toEqual([]);
     const rebound = rebindShortcut(DEFAULT_SHORTCUTS, 'tool.selection', 'a');
     expect(rebound.conflicts.length).toBe(1);

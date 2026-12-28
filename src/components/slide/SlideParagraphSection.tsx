@@ -260,7 +260,7 @@ function SmartArtConvertBlock({
           <optgroup
             key={category}
             label={t(
-              `slide.smartArtCategory${category[0].toUpperCase()}${category.slice(1)}`,
+              `slide.smartArtCategory${category.charAt(0).toUpperCase()}${category.slice(1)}`,
               category,
             )}
           >

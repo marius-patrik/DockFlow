@@ -11,7 +11,7 @@ describe('netcheck', () => {
     expect(r.ipv4).toBe(true);
     expect(r.ipv6).toBe(false);
     expect(r.nearestDerp).toBe('Frankfurt');
-    expect(r.derpLatencyMs[0].region).toBe('fra');
+    expect(r.derpLatencyMs[0]!.region).toBe('fra');
   });
   test('key expiry', () => {
     expect(keyExpiryState(null).state).toBe('none');

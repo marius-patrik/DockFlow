@@ -334,15 +334,15 @@ function DiagramVisualEditorInner({
     const nextParentId = containing?.id;
     if (nextParentId === dragged.parentId) return;
     const parentAbsolute = containing ? absolutePosition(containing, all) : { x: 0, y: 0 };
-    const nextNodes = all.map((node) =>
-      node.id === dragged.id
-        ? {
-            ...node,
-            parentId: nextParentId,
-            position: { x: absolute.x - parentAbsolute.x, y: absolute.y - parentAbsolute.y },
-          }
-        : node,
-    );
+    const nextNodes = all.map((node) => {
+      if (node.id !== dragged.id) return node;
+      const { parentId: _previousParentId, ...rest } = node;
+      return {
+        ...rest,
+        ...(nextParentId ? { parentId: nextParentId } : {}),
+        position: { x: absolute.x - parentAbsolute.x, y: absolute.y - parentAbsolute.y },
+      };
+    });
     // Parent must precede children.
     nextNodes.sort((a, b) => {
       const depthOf = (node: DNode): number => {

@@ -57,7 +57,7 @@ export function parseNumstat(text: string): Map<string, Churn> {
     if (!match) continue;
     const [, added, deleted, rawPath] = match;
     // Renames arrive as `old => new` or `dir/{old => new}/file`.
-    const filePath = rawPath
+    const filePath = rawPath!
       .replace(/\{[^{}]* => ([^{}]*)\}/, '$1')
       .replace(/^.* => /, '')
       .replace(/\/{2,}/g, '/');
@@ -143,7 +143,7 @@ export function collectHotspots(days: number, limit: number): Hotspot[] {
       continue;
     }
     for (const match of text.matchAll(/from\s+['"]([^'"]+)['"]/g)) {
-      const ref = match[1].replace(/^\.\.\/\.\.\//, '').replace(/^@\//, 'src/');
+      const ref = match[1]!.replace(/^\.\.\/\.\.\//, '').replace(/^@\//, 'src/');
       testRefs.add(ref);
       testRefs.add(path.posix.basename(ref));
     }

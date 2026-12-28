@@ -66,7 +66,7 @@ describe('feature tip rotation', () => {
         optedOut: 'yes',
       }),
     );
-    expect(parsed.dismissed).toEqual([FEATURE_TIPS[0]?.id]);
+    expect(parsed.dismissed).toEqual([FEATURE_TIPS[0]!.id]);
     expect(parsed.lastShownDay).toBeNull();
     expect(parsed.lastShownId).toBeNull();
     expect(parsed.optedOut).toBe(false);

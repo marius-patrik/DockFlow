@@ -235,10 +235,10 @@ describe('DLNA media server documents', () => {
     expect(result).not.toBeNull();
     const items = parseDidlLite(result as string);
     expect(items).toHaveLength(1);
-    expect(items[0].title).toBe('Film & More');
-    expect(items[0].resourceUrl).toBe('http://host/api/video/dlna/tok/item/7');
-    expect(items[0].durationSec).toBe(5400);
-    expect(items[0].mimeType).toBe('video/mp4');
+    expect(items[0]!.title).toBe('Film & More');
+    expect(items[0]!.resourceUrl).toBe('http://host/api/video/dlna/tok/item/7');
+    expect(items[0]!.durationSec).toBe(5400);
+    expect(items[0]!.mimeType).toBe('video/mp4');
   });
 
   test('mime mapping', () => {

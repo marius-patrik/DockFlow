@@ -85,14 +85,14 @@ function setup(): CadCamSetup {
 describe('cad cam engine', () => {
   test('speeds and feeds from presets, clamped to machine', () => {
     const tool = CAM_TOOL_LIBRARY.find((t) => t.id === 'em6-flat')!;
-    const alu = camSpeedsFeeds(tool, 'aluminium-6061', CAM_MACHINES[0]);
+    const alu = camSpeedsFeeds(tool, 'aluminium-6061', CAM_MACHINES[0]!);
     // 300 m/min on 6mm -> ~15915 rpm, clamped to 12000.
     expect(alu.spindleRpm).toBe(12000);
     expect(alu.feedMmMin).toBeGreaterThan(1000);
-    const steel = camSpeedsFeeds(tool, 'steel-mild', CAM_MACHINES[0]);
+    const steel = camSpeedsFeeds(tool, 'steel-mild', CAM_MACHINES[0]!);
     expect(steel.spindleRpm).toBeLessThan(alu.spindleRpm);
     const tap = CAM_TOOL_LIBRARY.find((t) => t.id === 'tap-m6')!;
-    const tapSpeeds = camSpeedsFeeds(tap, 'aluminium-6061', CAM_MACHINES[0]);
+    const tapSpeeds = camSpeedsFeeds(tap, 'aluminium-6061', CAM_MACHINES[0]!);
     expect(tapSpeeds.feedMmMin).toBe(tapSpeeds.spindleRpm * 1);
   });
 
@@ -121,16 +121,16 @@ describe('cad cam engine', () => {
     expect(result.operations).toHaveLength(4);
     expect(result.toolChanges).toBe(3);
     expect(result.totalTimeSeconds).toBeGreaterThan(0);
-    const face = result.operations[0];
+    const face = result.operations[0]!;
     // WCS origin at stock top: face pass at z = -2.
     const faceCut = face.moves.filter((m) => m.type === 'feed');
     expect(Math.min(...faceCut.map((m) => m.z))).toBeCloseTo(-2);
-    const contour = result.operations[2];
+    const contour = result.operations[2]!;
     // Tabs lift the final pass above the -10 (model 2 -> WCS -10) floor.
     const contourZ = contour.moves.filter((m) => m.type === 'feed').map((m) => m.z);
     expect(Math.min(...contourZ)).toBeCloseTo(-10);
     expect(contourZ.some((z) => z > -9 && z < -8)).toBe(true);
-    const drill = result.operations[3];
+    const drill = result.operations[3]!;
     expect(drill.drill?.points).toHaveLength(4);
     expect(drill.drill?.depthZMm).toBeCloseTo(-12);
   });
@@ -183,8 +183,8 @@ describe('cad cam engine', () => {
     const exported = exportCamTools(CAM_TOOL_LIBRARY.slice(0, 3));
     const imported = importCamTools(exported);
     expect(imported).toHaveLength(3);
-    expect(imported[0].id).toBe('em6-flat');
-    const op = setup().operations[1];
+    expect(imported[0]!.id).toBe('em6-flat');
+    const op = setup().operations[1]!;
     const applied = applyCamTemplate(op, {
       id: 't1',
       name: 'Rough pocket',

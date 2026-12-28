@@ -10,7 +10,7 @@ export type SurfaceDensity = 'inherit' | 'compact' | 'comfortable' | 'spacious';
 export function surfaceDensityKey(surface: DensitySurface): string {
   // Persisted settings key predates the Agent rename; keep it stable.
   if (surface === 'agent') return 'appearance.densityChat';
-  return `appearance.density${surface[0].toUpperCase()}${surface.slice(1)}`;
+  return `appearance.density${(surface[0] ?? '').toUpperCase()}${surface.slice(1)}`;
 }
 
 /** Sanitised per-surface density; junk/missing inherits the global. */

@@ -44,10 +44,10 @@ describe('document tables properties + styles', () => {
       styleOptions: { headerRow: true, totalRow: true, bandedRows: true, firstColumn: true },
     } as never);
     const resolved = resolveTableStyle(props, 4, 3);
-    expect(resolved[0][0].shading).toBe('#4472c4');
-    expect(resolved[0][0].bold).toBe(true);
-    expect(resolved[3][1].shading).toBe('#b4c6e7');
-    expect(resolved[2][0].bold).toBe(true);
+    expect(resolved[0]![0]!.shading).toBe('#4472c4');
+    expect(resolved[0]![0]!.bold).toBe(true);
+    expect(resolved[3]![1]!.shading).toBe('#b4c6e7');
+    expect(resolved[2]![0]!.bold).toBe(true);
     expect(TABLE_STYLES.length).toBeGreaterThanOrEqual(7);
   });
 });
@@ -56,43 +56,43 @@ describe('document tables grid ops', () => {
   test('insert/delete rows and columns', () => {
     expect(insertRows(grid(), 1)).toHaveLength(5);
     expect(insertColumns(grid(), 0)[0]).toHaveLength(4);
-    expect(deleteRows(grid(), 1)[1][0].text).toBe('Pears');
-    expect(deleteColumns(grid(), 1)[0][1].text).toBe('Price');
+    expect(deleteRows(grid(), 1)[1]![0]!.text).toBe('Pears');
+    expect(deleteColumns(grid(), 1)[0]![1]!.text).toBe('Price');
     expect(deleteRows(grid(), 0, 99)).toHaveLength(1);
   });
 
   test('insert/delete cells shift', () => {
     const shifted = insertCells(grid(), 1, 1, 'right');
-    expect(shifted[1][2].text).toBe('3');
+    expect(shifted[1]![2]!.text).toBe('3');
     const down = insertCells(grid(), 1, 1, 'down');
-    expect(down[2][1].text).toBe('3');
-    expect(deleteCells(grid(), 1, 0, 'left')[1][1].text).toBe('10');
-    expect(deleteCells(grid(), 1, 0, 'up')[1][0].text).toBe('Pears');
+    expect(down[2]![1]!.text).toBe('3');
+    expect(deleteCells(grid(), 1, 0, 'left')[1]![1]!.text).toBe('10');
+    expect(deleteCells(grid(), 1, 0, 'up')[1]![0]!.text).toBe('Pears');
   });
 
   test('merge, split cell, split table', () => {
     const merged = mergeCells(grid(), 1, 0, 1, 1);
-    expect(merged[1][0].text).toBe('Apples 3');
-    expect(merged[1][0].colspan).toBe(2);
-    expect(merged[1][1].colspan).toBe(0);
+    expect(merged[1]![0]!.text).toBe('Apples 3');
+    expect(merged[1]![0]!.colspan).toBe(2);
+    expect(merged[1]![1]!.colspan).toBe(0);
     const split = splitCell(merged, 1, 0);
-    expect(split[1][0].colspan).toBe(1);
-    expect(split[1][1].text).toBe('');
+    expect(split[1]![0]!.colspan).toBe(1);
+    expect(split[1]![1]!.text).toBe('');
     const [head, tail] = splitTableAtRow(grid(), 2);
     expect(head).toHaveLength(2);
-    expect(tail[0][0].text).toBe('Pears');
+    expect(tail[0]![0]!.text).toBe('Pears');
   });
 
   test('multi-key sort keeps header, widths distribute/autofit', () => {
     const sorted = sortTable(grid().slice(0, 3), [
       { column: 1, direction: 'descending', type: 'number' },
     ]);
-    expect(sorted[0][0].text).toBe('Name');
-    expect(sorted[1][0].text).toBe('Pears');
+    expect(sorted[0]![0]!.text).toBe('Name');
+    expect(sorted[1]![0]!.text).toBe('Pears');
     expect(distributeColumnWidths(4)).toEqual([4, 4, 4, 4]);
     const fitted = autoFitColumnWidths(grid());
     expect(fitted).toHaveLength(3);
-    expect(fitted[0]).toBeGreaterThan(fitted[1]);
+    expect(fitted[0]).toBeGreaterThan(fitted[1]!);
   });
 });
 

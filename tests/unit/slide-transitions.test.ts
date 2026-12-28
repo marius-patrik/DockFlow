@@ -59,20 +59,20 @@ describe('slide transitions', () => {
 
   test('deck ops: apply, section, paint, remove, morph pairing', () => {
     let deck = blankDeck();
-    const base = deck.slides[0];
+    const base = deck.slides[0]!;
     deck = {
       ...deck,
       slides: [0, 1, 2].map((i) => ({ ...base, id: `s${i}`, section: i < 2 ? 'Intro' : 'Body' })),
     };
     const fade = { ...blankTransition(), kind: 'fade' as const, durationMs: 900 };
     deck = applyTransitionToSection(deck, 0, fade);
-    expect(deck.slides[0].transition.kind).toBe('fade');
-    expect(deck.slides[1].transition.kind).toBe('fade');
+    expect(deck.slides[0]!.transition.kind).toBe('fade');
+    expect(deck.slides[1]!.transition.kind).toBe('fade');
     if (deck.slides[2]) expect(deck.slides[2].transition.kind).toBe('none');
     deck = paintTransition(deck, 0, deck.slides.length - 1);
     expect(deck.slides.at(-1)?.transition.durationMs).toBe(900);
     deck = removeTransition(deck, 0);
-    expect(deck.slides[0].transition.kind).toBe('none');
+    expect(deck.slides[0]!.transition.kind).toBe('none');
     deck = applyTransition(deck, 0, { ...blankTransition(), kind: 'morph' });
     expect(morphPairing(deck)).toEqual([
       { index: 0, paired: false, note: 'First slide has no Morph partner; plays as fade' },

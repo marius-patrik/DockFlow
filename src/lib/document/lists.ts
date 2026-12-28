@@ -66,24 +66,25 @@ export const MULTILEVEL_GALLERY: MultilevelDef[] = [
     format: Array.from({ length: i + 1 }, (_, j) => `%${j + 1}`).join('.') + '.',
   })),
   mk('outline', 'Outline', (i) => ({
-    style: (
-      [
-        'upperRoman',
-        'upperAlpha',
-        'decimal',
-        'lowerAlpha',
-        'decimalParen',
-        'lowerRoman',
-        'lowerAlpha',
-        'decimal',
-        'lowerAlpha',
-      ] as const
-    )[i],
+    style:
+      (
+        [
+          'upperRoman',
+          'upperAlpha',
+          'decimal',
+          'lowerAlpha',
+          'decimalParen',
+          'lowerRoman',
+          'lowerAlpha',
+          'decimal',
+          'lowerAlpha',
+        ] as const
+      )[i] ?? 'decimal',
     format: `%${i + 1}.`,
   })),
   mk('bullets', 'Bullets', (i) => ({
     style: 'bullet',
-    bullet: ['•', '○', '▪'][i % 3],
+    bullet: ['•', '○', '▪'][i % 3] ?? '•',
     format: '',
   })),
   mk('decimal', 'Decimal multilevel', (i) => ({
@@ -168,12 +169,12 @@ function styled(style: ListLevelDef['style'], v: number, legal: boolean): string
 /** Marker for item at `path` (1-based counters per level). */
 export function levelMarker(def: MultilevelDef, path: number[]): string {
   const level = Math.min(8, Math.max(0, path.length - 1));
-  const l = def.levels[level];
+  const l = def.levels[level]!;
   if (l.style === 'none') return '';
   if (l.style === 'bullet') return l.pictureBullet ? '▣' : l.bullet;
   return l.format.replace(/%([1-9])/g, (_, d) => {
     const idx = Number(d) - 1;
-    return styled(def.levels[idx].style, path[idx] ?? 1, l.legal);
+    return styled(def.levels[idx]!.style, path[idx] ?? 1, l.legal);
   });
 }
 
@@ -276,7 +277,7 @@ export function parseAbstractNumXml(xml: string): {
   const rev = Object.fromEntries(Object.entries(NUMFMT).map(([k, v]) => [v, k]));
   const levels: unknown[] = [];
   for (const m of xml.matchAll(/<w:lvl w:ilvl="(\d)">([\s\S]*?)<\/w:lvl>/g)) {
-    const body = m[2];
+    const body = m[2] ?? '';
     levels[Number(m[1])] = {
       style: rev[/<w:numFmt w:val="([^"]+)"/.exec(body)?.[1] ?? 'decimal'] ?? 'decimal',
       format:

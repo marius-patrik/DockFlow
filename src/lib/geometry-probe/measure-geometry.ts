@@ -38,8 +38,8 @@ export function measureGeometry(input: ProbeInput): ProbeMeasurement[] {
           };
 
     // Region insets: the bar/column padding owns exactly 1x spacing.
-    const first = elements[0];
-    const last = elements[elements.length - 1];
+    const first = elements[0]!;
+    const last = elements[elements.length - 1]!;
     const startInset = start(first) - start(region.rect);
     out.push({
       id: `${region.id}:inset-start`,
@@ -62,8 +62,8 @@ export function measureGeometry(input: ProbeInput): ProbeMeasurement[] {
     });
 
     for (let i = 0; i + 1 < elements.length; i++) {
-      const a = elements[i];
-      const b = elements[i + 1];
+      const a = elements[i]!;
+      const b = elements[i + 1]!;
       const value = start(b) - end(a);
       out.push({
         id: `${region.id}:gap:${a.id}->${b.id}`,

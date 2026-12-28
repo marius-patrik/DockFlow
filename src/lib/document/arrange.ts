@@ -369,7 +369,7 @@ function objectName(node: JsonNode, kind: ArrangeObjectKind, ordinal: number): s
     (typeof model?.text === 'string' && model.text) ||
     (typeof node.attrs?.alt === 'string' && node.attrs.alt) ||
     '';
-  const kindLabel = kind === 'smartart' ? 'SmartArt' : kind[0].toUpperCase() + kind.slice(1);
+  const kindLabel = kind === 'smartart' ? 'SmartArt' : kind[0]!.toUpperCase() + kind.slice(1);
   return label ? `${kindLabel}: ${String(label).slice(0, 40)}` : `${kindLabel} ${ordinal}`;
 }
 
@@ -419,7 +419,7 @@ export function moveZOrder(objects: DocumentObject[], index: number, move: ZOrde
         : move === 'forward'
           ? Math.min(order.length, at + 1)
           : Math.max(0, at - 1);
-  order.splice(target, 0, moved);
+  order.splice(target, 0, moved!);
   const zByIndex = new Map(order.map((object, position) => [object.index, position]));
   return objects.map((object) =>
     normalizeObjectArrange({ ...object.arrange, zOrder: zByIndex.get(object.index) ?? 0 }),
@@ -512,8 +512,8 @@ export function distributeRects(
     return out;
   }
   const sorted = [...rects].sort((a, b) => (axis === 'horizontal' ? a.xCm - b.xCm : a.yCm - b.yCm));
-  const start = axis === 'horizontal' ? sorted[0].xCm : sorted[0].yCm;
-  const last = sorted[sorted.length - 1];
+  const start = axis === 'horizontal' ? sorted[0]!.xCm : sorted[0]!.yCm;
+  const last = sorted[sorted.length - 1]!;
   const end = axis === 'horizontal' ? last.xCm + last.widthCm : last.yCm + last.heightCm;
   const totalSize = sorted.reduce(
     (sum, rect) => sum + (axis === 'horizontal' ? rect.widthCm : rect.heightCm),

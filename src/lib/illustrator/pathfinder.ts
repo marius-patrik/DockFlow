@@ -48,8 +48,8 @@ type BoolOp = 'union' | 'intersect' | 'difference' | 'xor';
 const ringArea = (ring: Ring): number => {
   let area = 0;
   for (let i = 0; i < ring.length; i++) {
-    const [x1, y1] = ring[i];
-    const [x2, y2] = ring[(i + 1) % ring.length];
+    const [x1 = 0, y1 = 0] = ring[i] ?? [];
+    const [x2 = 0, y2 = 0] = ring[(i + 1) % ring.length] ?? [];
     area += x1 * y2 - x2 * y1;
   }
   return area / 2;
@@ -68,13 +68,11 @@ export function sanitizeRing(ring: Ring, epsilon = 1e-9): Ring {
       points.push(point);
     }
   }
-  while (
-    points.length > 1 &&
-    Math.hypot(
-      points[0][0] - points[points.length - 1][0],
-      points[0][1] - points[points.length - 1][1],
-    ) <= epsilon
-  ) {
+  while (points.length > 1) {
+    const firstPoint = points[0];
+    const lastPoint = points[points.length - 1];
+    if (!firstPoint || !lastPoint) break;
+    if (Math.hypot(firstPoint[0] - lastPoint[0], firstPoint[1] - lastPoint[1]) > epsilon) break;
     points.pop();
   }
   if (points.length < 3) return [];
@@ -126,13 +124,13 @@ export function pathfinder(
       const rest = operands
         .slice(0, front)
         .reduce<Ring[]>((acc, rings) => boolRings(c, 'union', acc, rings), []);
-      return [{ rings: boolRings(c, 'difference', rest, operands[front]), operand: 0 }];
+      return [{ rings: boolRings(c, 'difference', rest, operands[front] ?? []), operand: 0 }];
     }
     case 'minusBack': {
       const rest = operands
         .slice(1)
         .reduce<Ring[]>((acc, rings) => boolRings(c, 'union', acc, rings), []);
-      return [{ rings: boolRings(c, 'difference', rest, operands[0]), operand: front }];
+      return [{ rings: boolRings(c, 'difference', rest, operands[0] ?? []), operand: front }];
     }
     case 'intersect': {
       const rings = operands.reduce<Ring[]>(
@@ -147,7 +145,7 @@ export function pathfinder(
     }
     case 'crop':
       return operands.slice(0, front).map((rings, i) => ({
-        rings: boolRings(c, 'intersect', rings, operands[front]),
+        rings: boolRings(c, 'intersect', rings, operands[front] ?? []),
         operand: i,
       }));
     case 'trim':
@@ -179,15 +177,15 @@ export function pathfinder(
         const next: PathfinderPiece[] = [];
         let covered: Ring[] = [];
         for (const piece of pieces) {
-          const inside = boolRings(c, 'intersect', piece.rings, operands[i]);
-          const outside = boolRings(c, 'difference', piece.rings, operands[i]);
+          const inside = boolRings(c, 'intersect', piece.rings, operands[i] ?? []);
+          const outside = boolRings(c, 'difference', piece.rings, operands[i] ?? []);
           if (outside.length) next.push({ rings: outside, operand: piece.operand });
           if (inside.length) {
             next.push({ rings: inside, operand: i });
             covered = boolRings(c, 'union', covered, inside);
           }
         }
-        const remainder = boolRings(c, 'difference', operands[i], covered);
+        const remainder = boolRings(c, 'difference', operands[i] ?? [], covered);
         if (remainder.length) next.push({ rings: remainder, operand: i });
         pieces = next;
       }

@@ -149,7 +149,7 @@ function signedDistanceToLine(view: SketchView, point: Vec, index: number): numb
 }
 
 function entitySize(view: SketchView, index: number): number {
-  const entity = view.entities[index];
+  const entity = view.entities[index]!;
   const points = entityPoints(view, index);
   return entity?.type === 'line' ? norm(sub(points.end, points.start)) : points.radius;
 }

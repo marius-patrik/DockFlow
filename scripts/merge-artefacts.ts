@@ -132,7 +132,7 @@ export function scanConflictMarkers(filePath: string, text: string): ArtefactFin
   const findings: ArtefactFinding[] = [];
   const lines = text.split('\n');
   for (let i = 0; i < lines.length; i++) {
-    const line = lines[i].replace(/\r$/, '');
+    const line = lines[i]!.replace(/\r$/, '');
     if (CONFLICT_MARKER.test(line)) {
       findings.push({
         rule: 'conflict-marker',
@@ -163,14 +163,14 @@ export function checkJsonText(filePath: string, text: string): MergeArtefactFind
     throw new Error('invalid-json');
   };
   const skipWs = () => {
-    while (pos < text.length && ' \t\n\r'.includes(text[pos])) pos++;
+    while (pos < text.length && ' \t\n\r'.includes(text[pos]!)) pos++;
   };
   const parseString = (): string => {
     const start = pos;
     pos++; // opening quote
     let out = '';
     while (pos < text.length) {
-      const ch = text[pos++];
+      const ch = text[pos++]!;
       if (ch === '"') return out;
       if (ch === '\\') {
         const esc = text[pos++];
@@ -354,7 +354,7 @@ export function scanWhatsNew(filePath: string, text: string): ArtefactFinding[] 
   // lone `title:` line and are legal.
   const lines = text.split('\n');
   for (let i = 0; i < lines.length; i++) {
-    if (!/^\s{6}['"]/.test(lines[i])) continue;
+    if (!/^\s{6}['"]/.test(lines[i]!)) continue;
     const prev = lines[i - 1]?.trim() ?? '';
     if (prev === 'title:' || prev.startsWith('title:')) continue;
     if (/^(surface|target):/.test(prev) || /^\s{6}['"]/.test(lines[i - 1] ?? '')) {
@@ -437,7 +437,7 @@ function tokenizeWhatsNew(text: string): Token[] {
     return false;
   };
   while (cursor.pos < text.length) {
-    const ch = text[cursor.pos];
+    const ch = text[cursor.pos]!;
     if (ch === '\n') {
       cursor.line++;
       cursor.pos++;
@@ -446,7 +446,7 @@ function tokenizeWhatsNew(text: string): Token[] {
     else if (ch === "'" || ch === '"' || ch === '`') tokens.push(readString(ch));
     else if (/[A-Za-z_$]/.test(ch)) {
       const start = cursor.pos;
-      while (cursor.pos < text.length && /[\w$]/.test(text[cursor.pos])) cursor.pos++;
+      while (cursor.pos < text.length && /[\w$]/.test(text[cursor.pos]!)) cursor.pos++;
       tokens.push({ kind: 'ident', value: text.slice(start, cursor.pos), line: cursor.line });
     } else {
       tokens.push({ kind: 'punct', value: ch, line: cursor.line });
@@ -474,8 +474,8 @@ function consumeWhatsNewValue(
     // Nested target object: consume to its matching brace.
     let depth = 0;
     while (i < tokens.length) {
-      if (tokens[i].value === '{') depth++;
-      else if (tokens[i].value === '}' && --depth === 0) {
+      if (tokens[i]!.value === '{') depth++;
+      else if (tokens[i]!.value === '}' && --depth === 0) {
         i++;
         break;
       }
@@ -511,11 +511,11 @@ function parseWhatsNewEntry(
   entryIndex: number,
   add: AddFinding,
 ): { next: number; entryLine: number; seen: Map<string, Token> } {
-  const entryLine = tokens[start].line;
+  const entryLine = tokens[start]!.line;
   const seen = new Map<string, Token>();
   let i = start + 1;
-  while (i < tokens.length && tokens[i].value !== '}') {
-    const token = tokens[i];
+  while (i < tokens.length && tokens[i]!.value !== '}') {
+    const token = tokens[i]!;
     if (token.value === ',') {
       i++;
       continue;
@@ -562,7 +562,7 @@ export function checkWhatsNewText(filePath: string, text: string): MergeArtefact
     (t) => t.kind === 'ident' && (t.value === 'WHATS_NEW' || t.value === 'WHATS_NEW_PART'),
   );
   // Skip the type annotation (`: WhatsNewEntry[]`) up to the `= [`.
-  while (i >= 0 && i < tokens.length && !(tokens[i].value === '=' && tokens[i + 1]?.value === '['))
+  while (i >= 0 && i < tokens.length && !(tokens[i]!.value === '=' && tokens[i + 1]?.value === '['))
     i++;
   if (i < 0 || i >= tokens.length) {
     add('whats-new-missing', 1, 'WHATS_NEW array literal not found');
@@ -571,23 +571,23 @@ export function checkWhatsNewText(filePath: string, text: string): MergeArtefact
   i += 2; // past `= [`
   let entryIndex = 0;
   const entrySignatures = new Map<string, number>();
-  while (i < tokens.length && tokens[i].value !== ']') {
-    if (tokens[i].value === ',') {
+  while (i < tokens.length && tokens[i]!.value !== ']') {
+    if (tokens[i]!.value === ',') {
       i++;
       continue;
     }
-    if (tokens[i].value === '.') {
+    if (tokens[i]!.value === '.') {
       // Spread of a part file (`...part01`): its entries are checked in
       // that file, plus cross-part duplicates in scanMergeArtefacts.
       while (tokens[i]?.value === '.') i++;
       if (tokens[i]?.kind === 'ident') i++;
       continue;
     }
-    if (tokens[i].value !== '{') {
+    if (tokens[i]!.value !== '{') {
       add(
         'whats-new-fused-entry',
-        tokens[i].line,
-        `entry ${entryIndex}: expected '{', found ${JSON.stringify(tokens[i].value)}`,
+        tokens[i]!.line,
+        `entry ${entryIndex}: expected '{', found ${JSON.stringify(tokens[i]!.value)}`,
       );
       i++;
       continue;
@@ -627,18 +627,18 @@ export function whatsNewEntrySignatures(text: string): { signature: string; line
   let i = tokens.findIndex(
     (t) => t.kind === 'ident' && (t.value === 'WHATS_NEW' || t.value === 'WHATS_NEW_PART'),
   );
-  while (i >= 0 && i < tokens.length && !(tokens[i].value === '=' && tokens[i + 1]?.value === '['))
+  while (i >= 0 && i < tokens.length && !(tokens[i]!.value === '=' && tokens[i + 1]?.value === '['))
     i++;
   if (i < 0 || i >= tokens.length) return [];
   i += 2;
   const out: { signature: string; line: number }[] = [];
   let entryIndex = 0;
-  while (i < tokens.length && tokens[i].value !== ']') {
-    if (tokens[i].value === ',') {
+  while (i < tokens.length && tokens[i]!.value !== ']') {
+    if (tokens[i]!.value === ',') {
       i++;
       continue;
     }
-    if (tokens[i].value !== '{') {
+    if (tokens[i]!.value !== '{') {
       i++;
       continue;
     }
@@ -722,7 +722,7 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
       .replace(/\|$/, '')
       .split('|')
       .map((c) => c.trim());
-    const legacy = /^\d+$/.test(cells[0]);
+    const legacy = /^\d+$/.test(cells[0]!);
     const expectedCells = legacy ? 8 : 6;
     if (cells.length !== expectedCells)
       findings.push({
@@ -731,7 +731,7 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
         line,
         detail: `TODO row has ${cells.length} cells, expected ${expectedCells} (fused or split row?)`,
       });
-    const num = legacy ? cells[0] : (cells[0].match(/^(\d+)\./)?.[1] ?? '');
+    const num = legacy ? cells[0] : (cells[0]!.match(/^(\d+)\./)?.[1] ?? '');
     const item = legacy ? (cells[1] ?? '') : cells[0];
     if (num && isPlanPath(filePath) && Number(num) !== expectedNumber)
       findings.push({
@@ -785,7 +785,14 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
     if (cells.length === expectedCells) {
       // todoFileForRow reads the new format (priority at index 1).
       const normalized = legacy
-        ? [`${cells[0]}. ${cells[1]}`, cells[3], cells[4], cells[5], cells[6], cells[7]]
+        ? [
+            `${cells[0]}. ${cells[1]}`,
+            cells[3] ?? '',
+            cells[4] ?? '',
+            cells[5] ?? '',
+            cells[6] ?? '',
+            cells[7] ?? '',
+          ]
         : cells;
       // Active: yes needs live evidence (Patrik 2026-12-28 17:05 CET:
       // Remote sat Active on a deleted branch): an existing branch in
@@ -847,7 +854,7 @@ export function checkYamlText(filePath: string, text: string): ArtefactFinding[]
   let blockScalarIndent: number | null = null;
   const lines = text.split('\n');
   for (let i = 0; i < lines.length; i++) {
-    const raw = lines[i].replace(/\r$/, '');
+    const raw = lines[i]!.replace(/\r$/, '');
     const trimmed = raw.trim();
     if (!trimmed || trimmed.startsWith('#')) continue;
     if (trimmed === '---' || trimmed === '...') {
@@ -864,18 +871,18 @@ export function checkYamlText(filePath: string, text: string): ArtefactFinding[]
     const content = isSequenceItem ? trimmed.slice(1).trim() : trimmed;
     const match = /^(?:"([^"]+)"|'([^']+)'|([^:\s{[\]},][^:]*?))\s*:(?:\s+(.*))?$/.exec(content);
     if (!match) continue;
-    const key = (match[1] ?? match[2] ?? match[3]).trim();
+    const key = (match[1] ?? match[2] ?? match[3] ?? '').trim();
     if (key === '<<') continue; // merge keys may repeat
     const effectiveIndent = isSequenceItem ? indent + 2 : indent;
     if (isSequenceItem) {
-      while (stack.length && stack[stack.length - 1].indent >= effectiveIndent) stack.pop();
+      while (stack.length && stack[stack.length - 1]!.indent >= effectiveIndent) stack.pop();
       stack.push({ indent: effectiveIndent, keys: new Map() });
     } else {
-      while (stack.length && stack[stack.length - 1].indent > indent) stack.pop();
-      if (!stack.length || stack[stack.length - 1].indent < indent)
+      while (stack.length && stack[stack.length - 1]!.indent > indent) stack.pop();
+      if (!stack.length || stack[stack.length - 1]!.indent < indent)
         stack.push({ indent, keys: new Map() });
     }
-    const mapping = stack[stack.length - 1].keys;
+    const mapping = stack[stack.length - 1]!.keys;
     const first = mapping.get(key);
     if (first !== undefined)
       findings.push({
@@ -900,16 +907,16 @@ export function checkTomlText(filePath: string, text: string): ArtefactFinding[]
   let section = '';
   const lines = text.split('\n');
   for (let i = 0; i < lines.length; i++) {
-    const raw = lines[i].trim();
+    const raw = lines[i]!.trim();
     if (!raw || raw.startsWith('#')) continue;
     const arrayTable = /^\[\[([^\]]+)\]\]/.exec(raw);
     if (arrayTable) {
-      section = `[[${arrayTable[1].trim()}]]#${i}`;
+      section = `[[${arrayTable[1]!.trim()}]]#${i}`;
       continue;
     }
     const table = /^\[([^\]]+)\]/.exec(raw);
     if (table) {
-      section = table[1].trim();
+      section = table[1]!.trim();
       const first = seen.get(`[${section}]`);
       if (first !== undefined)
         findings.push({
@@ -923,7 +930,7 @@ export function checkTomlText(filePath: string, text: string): ArtefactFinding[]
     }
     const key = /^([A-Za-z0-9_-]+(?:\s*\.\s*[A-Za-z0-9_-]+)*)\s*=/.exec(raw);
     if (!key) continue;
-    const fullKey = `${section}\n${key[1].replace(/\s+/g, '')}`;
+    const fullKey = `${section}\n${key[1]!.replace(/\s+/g, '')}`;
     const first = seen.get(fullKey);
     if (first !== undefined)
       findings.push({
@@ -1055,7 +1062,7 @@ export function scanMergeArtefacts(root: string, relPaths: string[]): MergeArtef
     for (const row of parseTodoRows(readFileSync(absPath, 'utf8'))) {
       for (const [kind, key] of [
         ['number', todoRowNumber(row.cells)],
-        ['item', todoItemKey(row.cells[0])],
+        ['item', todoItemKey(row.cells[0]!)],
       ] as const) {
         const seenKey = `${kind}:${key}`;
         const firstAt = seenRows.get(seenKey);

@@ -22,7 +22,7 @@ interface Quantity {
 
 const plain = (value: number): Quantity => ({ value, length: 0, angle: 0 });
 
-const UNIT_SUFFIXES: Record<string, Quantity> = {
+const UNIT_SUFFIXES: Record<'mm' | 'cm' | 'm' | 'in' | 'deg', Quantity> = {
   mm: { value: 1, length: 1, angle: 0 },
   cm: { value: 10, length: 1, angle: 0 },
   m: { value: 1000, length: 1, angle: 0 },
@@ -219,13 +219,13 @@ function parseAtom(parser: Parser): Quantity {
     parser.pos++;
     return value;
   }
-  const number = /^[0-9]*\.?[0-9]+([eE][+-]?[0-9]+)?/.exec(parser.text.slice(parser.pos));
+  const number = /^[0-9]*\.?[0-9]+([eE][+-]?.[0-9]+)?/.exec(parser.text.slice(parser.pos));
   if (number) {
     parser.pos += number[0].length;
     const unit = /^(mm|cm|in|deg|m)(?![A-Za-z0-9_])/.exec(parser.text.slice(parser.pos));
     if (unit) {
       parser.pos += unit[0].length;
-      const suffix = UNIT_SUFFIXES[unit[0]];
+      const suffix = UNIT_SUFFIXES[unit[0] as keyof typeof UNIT_SUFFIXES];
       return { ...suffix, value: Number(number[0]) * suffix.value };
     }
     return plain(Number(number[0]));
@@ -294,21 +294,25 @@ function applyFunction(
   args: Quantity[],
 ): Quantity {
   if (name === 'sin' || name === 'cos' || name === 'tan') {
-    if (args[0].length !== 0) {
+    if (args[0]?.length !== 0) {
       throw new Error(
-        `expression "${parser.text}": ${name} expects an angle, got ${dimensionName(args[0])}`,
+        `expression "${parser.text}": ${name} expects an angle, got ${dimensionName(args[0]!)}`,
       );
     }
-    return plain(fn(args[0].value));
+    return plain(fn(args[0]!.value));
   }
   if (name === 'sqrt') {
-    return { value: fn(args[0].value), length: args[0].length / 2, angle: args[0].angle / 2 };
+    return {
+      value: fn(args[0]!.value),
+      length: (args[0]?.length ?? 0) / 2,
+      angle: (args[0]?.angle ?? 0) / 2,
+    };
   }
   if (name === 'min' || name === 'max') {
     const dimension = args.reduce((acc, arg) => requireCompatible(parser, acc, arg, name));
     return { ...dimension, value: fn(...args.map((arg) => arg.value)) };
   }
-  return { ...args[0], value: fn(...args.map((arg) => arg.value)) };
+  return { ...args[0]!, value: fn(...args.map((arg) => arg.value)) };
 }
 
 /** Evaluate one parameter expression against resolved parameter values. */

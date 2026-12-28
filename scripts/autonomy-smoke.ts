@@ -261,7 +261,7 @@ check(
   const entries = parseWorktreePorcelain(
     'worktree /repo\nHEAD abc\nbranch refs/heads/main\n\nworktree /wt/a\nHEAD def\ndetached\n',
   );
-  check('worktree-audit parses porcelain', entries.length === 2 && entries[1].detached);
+  check('worktree-audit parses porcelain', entries.length === 2 && entries[1]!.detached);
   const base = {
     branch: 'agent/x',
     detached: false,

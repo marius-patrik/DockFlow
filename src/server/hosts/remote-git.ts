@@ -46,8 +46,8 @@ export async function remoteGitStatus(host: HostInfo) {
           ? parts.slice(9).join(' ').split('\t')[0]
           : parts.slice(8).join(' ')) || '';
       if (!p || isEnvFile(p)) continue;
-      if (xy[0] !== '.') staged.push({ path: p, status: xy[0] });
-      if (xy[1] !== '.') unstaged.push({ path: p, status: xy[1] });
+      if (xy[0] !== '.') staged.push({ path: p, status: xy[0] ?? '' });
+      if (xy[1] !== '.') unstaged.push({ path: p, status: xy[1] ?? '' });
     }
   }
   return { branch, upstream, ahead, behind, staged, unstaged, untracked };
@@ -63,7 +63,7 @@ export async function remoteGitLog(host: HostInfo, args: string[]) {
     .filter(Boolean)
     .map((r) => {
       const [hash, author, date, ...msg] = r.split('\0');
-      return { hash, shortHash: hash.slice(0, 7), author, date, message: msg.join('\0') };
+      return { hash, shortHash: hash!.slice(0, 7), author, date, message: msg.join('\0') };
     });
 }
 
@@ -79,8 +79,8 @@ export async function remoteGitBranches(host: HostInfo) {
     .filter(Boolean)
     .map((line) => {
       const [ref, head, short] = line.split('\0');
-      const remote = ref.startsWith('refs/remotes/');
-      const name = remote ? short : short;
+      const remote = ref!.startsWith('refs/remotes/');
+      const name = short ?? '';
       const isCurrent = head === '*';
       if (isCurrent) current = name;
       return { name, current: isCurrent, remote };

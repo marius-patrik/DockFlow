@@ -81,7 +81,7 @@ export function flowLinkedText(objects: DocumentTextObject[], headId: string): L
   const segments: Record<string, string> = {};
   const capacities: Record<string, number> = {};
   if (!chain.length) return { segments, overflow: '', capacities };
-  let remaining = chain[0].text;
+  let remaining = chain[0]!.text;
   for (const box of chain) {
     const capacity = textBoxCapacity(box);
     capacities[box.id] = capacity;

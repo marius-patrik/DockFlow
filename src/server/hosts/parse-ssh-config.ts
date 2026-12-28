@@ -16,8 +16,8 @@ export function parseSshConfig(text: string): SshConfigHost[] {
     if (!line) continue;
     const match = /^(\S+)[\s=]+(.+)$/.exec(line);
     if (!match) continue;
-    const key = match[1].toLowerCase();
-    const value = match[2].trim();
+    const key = match[1]!.toLowerCase();
+    const value = match[2]!.trim();
     if (key === 'host') {
       current = value
         .split(/\s+/)

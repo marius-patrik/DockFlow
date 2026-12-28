@@ -497,7 +497,7 @@ export function generateAltDescription(target: {
       .trim();
     if (name && !/^(img|dsc|pxl|screenshot|image|photo)\s*\d*$/i.test(name)) {
       return {
-        description: name[0].toUpperCase() + name.slice(1),
+        description: name[0]!.toUpperCase() + name.slice(1),
         confidence: 'medium',
         basis: 'file-name',
       };
@@ -517,7 +517,7 @@ export function contrastRatio(foreground: string, background: string): number {
   const luminance = (hex: string): number | null => {
     const match = /^#([0-9a-f]{6})$/i.exec(hex.trim());
     if (!match) return null;
-    const value = Number.parseInt(match[1], 16);
+    const value = Number.parseInt(match[1] ?? '', 16);
     const channel = (raw: number) => {
       const srgb = raw / 255;
       return srgb <= 0.03928 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
@@ -560,7 +560,7 @@ export function headingTree(doc: unknown): HeadingEntry[] {
     const level = headingLevel(block);
     if (!level) return;
     const entry: HeadingEntry = { blockIndex, level, text: nodeText(block).trim(), children: [] };
-    while (stack.length && stack[stack.length - 1].level >= level) stack.pop();
+    while (stack.length && stack[stack.length - 1]!.level >= level) stack.pop();
     const parent = stack[stack.length - 1];
     if (parent) parent.children.push(entry);
     else roots.push(entry);

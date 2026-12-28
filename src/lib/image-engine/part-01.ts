@@ -107,7 +107,7 @@ export function mipLevels(width: number, height: number, tileSize = TILE_SIZE): 
 export function mipForZoom(width: number, height: number, zoom: number): MipLevel {
   const levels = mipLevels(width, height);
   const z = clamp(zoom, 0.001, 64);
-  let best = levels[0];
+  let best = levels[0]!;
   for (const level of levels) {
     if (level.scale >= z) best = level;
     else break;
@@ -231,7 +231,7 @@ export const BAYER4 = [
  * at pixel (x,y) — depth reduction without banding. */
 export function ditherQuantize(value: number, bits: number, x: number, y: number): number {
   const levels = 2 ** clamp(Math.round(bits), 1, 16) - 1;
-  const threshold = (BAYER4[Math.abs(y) % 4][Math.abs(x) % 4] + 0.5) / 16 - 0.5;
+  const threshold = (((BAYER4[Math.abs(y) % 4] ?? [])[Math.abs(x) % 4] ?? 0) + 0.5) / 16 - 0.5;
   const scaled = clamp(value, 0, 1) * levels + threshold;
   return clamp(Math.round(scaled), 0, levels) / levels;
 }
@@ -248,8 +248,8 @@ export function ditherBuffer(
     const x = px % width;
     const y = Math.floor(px / width);
     for (let c = 0; c < 3; c++)
-      out[i + c] = Math.round(ditherQuantize(data[i + c] / 255, bits, x, y) * 255);
-    out[i + 3] = data[i + 3];
+      out[i + c] = Math.round(ditherQuantize((data[i + c] ?? 0) / 255, bits, x, y) * 255);
+    out[i + 3] = data[i + 3] ?? 0;
   }
   return out;
 }
@@ -327,7 +327,7 @@ export function renderChecksum(data: Uint8Array | Uint8ClampedArray): string {
   const prime = 0x100000001b3n;
   const mask = 0xffffffffffffffffn;
   for (let i = 0; i < data.length; i++) {
-    hash ^= BigInt(data[i]);
+    hash ^= BigInt(data[i] ?? 0);
     hash = (hash * prime) & mask;
   }
   return hash.toString(16).padStart(16, '0');

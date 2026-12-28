@@ -98,7 +98,7 @@ export const clipboardRouter = t.router({
         })
         .where(eq(clipboardItems.id, existing.id))
         .returning();
-      return serialize(row);
+      return serialize(row!);
     }
     const [row] = await db
       .insert(clipboardItems)
@@ -114,7 +114,7 @@ export const clipboardRouter = t.router({
         hash: input.hash,
       })
       .returning();
-    return serialize(row);
+    return serialize(row!);
   }),
 
   setPinned: protectedProcedure

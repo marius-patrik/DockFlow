@@ -26,7 +26,7 @@ export const itemProcedures = t.router({
         .insert(keychainItems)
         .values({ ...input, vaultId: vault.id, userId: ctx.session.user.id })
         .returning();
-      return itemToClient(row);
+      return itemToClient(row!);
     }),
   /** Bulk insert for imports; all-or-nothing in one transaction. */
   bulkCreate: protectedProcedure

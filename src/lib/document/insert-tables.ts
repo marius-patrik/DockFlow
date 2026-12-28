@@ -158,7 +158,7 @@ export function textToTableRows(
     if (separator === 'paragraphs') return [line.trim()];
     if (separator === 'tabs') return line.split('\t').map((cell) => cell.trim());
     if (separator === 'commas') return splitCommaLine(line);
-    const mark = other && other.length > 0 ? other[0] : ';';
+    const mark = other && other.length > 0 ? (other[0] ?? ';') : ';';
     return line.split(mark).map((cell) => cell.trim());
   });
   const columns = Math.max(1, ...rows.map((row) => row.length));
@@ -196,7 +196,7 @@ export function tableBlockToText(
   if (separator === 'paragraphs') return matrix.flat().join('\n');
   if (separator === 'tabs') return matrix.map((row) => row.join('\t')).join('\n');
   if (separator === 'commas') return matrix.map((row) => row.map(csvCell).join(',')).join('\n');
-  const mark = other && other.length > 0 ? other[0] : ';';
+  const mark = other && other.length > 0 ? (other[0] ?? ';') : ';';
   return matrix.map((row) => row.join(mark)).join('\n');
 }
 
@@ -241,7 +241,7 @@ export function calendarRows(
   while (cells.length % 7 !== 0) cells.push('');
   const weeks: string[][] = [];
   for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
-  const header = Array.from({ length: 7 }, (_, i) => weekdayLabels[i] ?? DEFAULT_WEEKDAYS[i]);
+  const header = Array.from({ length: 7 }, (_, i) => weekdayLabels[i] ?? DEFAULT_WEEKDAYS[i] ?? '');
   return [header, ...weeks];
 }
 

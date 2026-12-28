@@ -71,7 +71,11 @@ export function useDocumentExport({
       const base = title.replace(/\.[^.]+$/, '') || 'document';
       try {
         if (format === 'pdf') {
-          downloadBytes(await compileCurrentToPdf(), `${base}.pdf`, EXPORT_MIME.pdf);
+          downloadBytes(
+            await compileCurrentToPdf(),
+            `${base}.pdf`,
+            EXPORT_MIME.pdf ?? 'application/pdf',
+          );
           return;
         }
         const current = stateRef.current;
@@ -102,14 +106,26 @@ export function useDocumentExport({
           input = current.sources[current.mode];
         }
         if (from === to) {
-          downloadText(input, `${base}.${format}`, EXPORT_MIME[format]);
+          downloadText(
+            input,
+            `${base}.${format}`,
+            EXPORT_MIME[format] ?? 'application/octet-stream',
+          );
           return;
         }
         const result = await pandoc(from, to, input, false, to === 'html');
         if (result.dataBase64) {
-          downloadBytes(base64ToBytes(result.dataBase64), `${base}.${format}`, EXPORT_MIME[format]);
+          downloadBytes(
+            base64ToBytes(result.dataBase64),
+            `${base}.${format}`,
+            EXPORT_MIME[format] ?? 'application/octet-stream',
+          );
         } else {
-          downloadText(result.text ?? '', `${base}.${format}`, EXPORT_MIME[format]);
+          downloadText(
+            result.text ?? '',
+            `${base}.${format}`,
+            EXPORT_MIME[format] ?? 'application/octet-stream',
+          );
         }
       } catch (error) {
         toast.add({

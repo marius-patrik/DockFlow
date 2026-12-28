@@ -133,8 +133,10 @@ export function SlideEditingSection(props: SlideEditingSectionProps) {
   const jump = (index: number) => {
     if (matches.length === 0) return;
     const next = ((index % matches.length) + matches.length) % matches.length;
+    const match = matches[next];
+    if (!match) return;
     setActiveMatch(next);
-    props.onJumpToMatch(matches[next]);
+    props.onJumpToMatch(match);
   };
 
   return (

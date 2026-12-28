@@ -104,12 +104,13 @@ export const DEFAULT_PLAYBACK_PREFS: PlaybackPrefs = {
   volume: 1,
   muted: false,
   speed: 1,
-  eqGains: [...EQ_PRESETS.flat],
+  eqGains: [...(EQ_PRESETS.flat ?? [])],
   outputVolumes: {},
 };
 
 export function parsePlaybackPrefs(raw: string | null): PlaybackPrefs {
-  if (!raw) return { ...DEFAULT_PLAYBACK_PREFS, eqGains: [...EQ_PRESETS.flat], outputVolumes: {} };
+  if (!raw)
+    return { ...DEFAULT_PLAYBACK_PREFS, eqGains: [...(EQ_PRESETS.flat ?? [])], outputVolumes: {} };
   try {
     const parsed = JSON.parse(raw) as Partial<PlaybackPrefs>;
     return {
@@ -117,13 +118,15 @@ export function parsePlaybackPrefs(raw: string | null): PlaybackPrefs {
       volume: clampVolume(typeof parsed.volume === 'number' ? parsed.volume : 1),
       muted: parsed.muted === true,
       speed: clampSpeed(typeof parsed.speed === 'number' ? parsed.speed : 1),
-      eqGains: clampEqGains(Array.isArray(parsed.eqGains) ? parsed.eqGains : EQ_PRESETS.flat),
+      eqGains: clampEqGains(
+        Array.isArray(parsed.eqGains) ? parsed.eqGains : (EQ_PRESETS.flat ?? []),
+      ),
       outputVolumes:
         parsed.outputVolumes && typeof parsed.outputVolumes === 'object'
           ? (parsed.outputVolumes as OutputVolumes)
           : {},
     };
   } catch {
-    return { ...DEFAULT_PLAYBACK_PREFS, eqGains: [...EQ_PRESETS.flat], outputVolumes: {} };
+    return { ...DEFAULT_PLAYBACK_PREFS, eqGains: [...(EQ_PRESETS.flat ?? [])], outputVolumes: {} };
   }
 }

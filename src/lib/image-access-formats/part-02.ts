@@ -466,7 +466,7 @@ export function detectFormat(bytes: Uint8Array): string | null {
     ascii(0, 'P7')
   )
     return 'pnm';
-  if (has(0, [0x0a]) && [0, 2, 3, 5].includes(bytes[1])) return 'pcx';
+  if (has(0, [0x0a]) && [0, 2, 3, 5].includes(bytes[1] ?? 0)) return 'pcx';
   if (has(0, [0x01, 0xda])) return 'sgi';
   if (ascii(0, 'FORM')) return 'iff';
   if (ascii(128, 'DICM')) return 'dicom';
@@ -510,10 +510,10 @@ export function encodeBmp(img: RawImage, withAlpha = true): Uint8Array {
     for (let x = 0; x < img.width; x++) {
       const s = (srcY * img.width + x) * 4;
       const d = 54 + y * rowBytes + x * bytesPerPx;
-      out[d] = img.data[s + 2];
-      out[d + 1] = img.data[s + 1];
-      out[d + 2] = img.data[s];
-      if (withAlpha) out[d + 3] = img.data[s + 3];
+      out[d] = img.data[s + 2] ?? 0;
+      out[d + 1] = img.data[s + 1] ?? 0;
+      out[d + 2] = img.data[s] ?? 0;
+      if (withAlpha) out[d + 3] = img.data[s + 3] ?? 0;
     }
   }
   return out;
@@ -539,10 +539,10 @@ export function decodeBmp(bytes: Uint8Array): RawImage {
     for (let x = 0; x < width; x++) {
       const s = offset + srcY * rowBytes + x * (bpp / 8);
       const d = (y * width + x) * 4;
-      data[d] = bytes[s + 2];
-      data[d + 1] = bytes[s + 1];
-      data[d + 2] = bytes[s];
-      data[d + 3] = bpp === 32 ? bytes[s + 3] : 255;
+      data[d] = bytes[s + 2] ?? 0;
+      data[d + 1] = bytes[s + 1] ?? 0;
+      data[d + 2] = bytes[s] ?? 0;
+      data[d + 3] = bpp === 32 ? (bytes[s + 3] ?? 0) : 255;
     }
   }
   return { width, height, data };
@@ -556,7 +556,12 @@ export function encodeTga(img: RawImage, rle = true): Uint8Array {
   hv.setUint16(14, img.height, true);
   header[16] = 32;
   header[17] = 0x28; // top-left origin + 8 alpha bits
-  const px = (i: number) => [img.data[i + 2], img.data[i + 1], img.data[i], img.data[i + 3]];
+  const px = (i: number) => [
+    img.data[i + 2] ?? 0,
+    img.data[i + 1] ?? 0,
+    img.data[i] ?? 0,
+    img.data[i + 3] ?? 0,
+  ];
   const body: number[] = [];
   const total = img.width * img.height;
   if (!rle) {

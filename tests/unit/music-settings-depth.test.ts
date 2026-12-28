@@ -51,7 +51,7 @@ describe('library roots', () => {
     expect(added.roots).toEqual([{ path: 'music', enabled: true }]);
     expect(addLibraryRoot(added.roots, 'music').error).toContain('already');
     expect(addLibraryRoot([], '../x').error).toBeTruthy();
-    expect(toggleLibraryRoot(added.roots, 'music')[0].enabled).toBe(false);
+    expect(toggleLibraryRoot(added.roots, 'music')[0]!.enabled).toBe(false);
     expect(removeLibraryRoot(added.roots, 'music')).toEqual([]);
   });
 
@@ -105,8 +105,8 @@ describe('track columns', () => {
     expect(line.startsWith('rock · 0:01')).toBe(true);
     expect(line).not.toContain('A ·');
     const moved = moveTrackColumn(columns, 'genre', 1);
-    expect(moved[1].id).toBe('genre');
-    expect(toggleTrackColumn(columns, 'genre')[0].visible).toBe(false);
+    expect(moved[1]!.id).toBe('genre');
+    expect(toggleTrackColumn(columns, 'genre')[0]!.visible).toBe(false);
   });
 });
 
@@ -129,7 +129,7 @@ describe('autoplay similar', () => {
   ];
 
   test('scores with reasons, diacritics/case folded', () => {
-    const scored = similarTrackScore(seed, candidates[1]);
+    const scored = similarTrackScore(seed, candidates[1]!);
     expect(scored.reasons).toContain('same artist');
     expect(scored.reasons).toContain('same genre');
     expect(scored.score).toBeGreaterThan(70);

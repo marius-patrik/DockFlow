@@ -34,11 +34,13 @@ export function ChartView({ shape }: { shape: SlideShape }) {
   if (!chart || chart.series.length === 0) return null;
   const type = chart.chartType;
   const palette = SMARTART_PALETTE;
-  const first = chart.series[0].values;
+  const firstSeries = chart.series[0];
+  if (!firstSeries) return null;
+  const first = firstSeries.values;
   const label = shape.altText || 'Chart';
   const count = Math.max(chart.categories.length, ...chart.series.map((s) => s.values.length), 1);
   if (type === 'pie' || type === 'doughnut' || type === 'sunburst') {
-    const rings = type === 'sunburst' ? chart.series : [chart.series[0]];
+    const rings = type === 'sunburst' ? chart.series : [firstSeries];
     return (
       <svg viewBox="0 0 100 100" className="h-full w-full" role="img" aria-label={label}>
         {rings.flatMap((series, ring) => {
@@ -135,7 +137,7 @@ export function ChartView({ shape }: { shape: SlideShape }) {
         y={54 - (bin.count / peak) * 48}
         width={88 / bins.length - 1}
         height={(bin.count / peak) * 48}
-        fill={chart.series[0].color}
+        fill={firstSeries.color}
       />
     ));
   } else if (type === 'treemap') {
@@ -180,7 +182,7 @@ export function ChartView({ shape }: { shape: SlideShape }) {
       />
     ));
   } else if (type === 'scatter') {
-    const xs = chart.series[0].values;
+    const xs = first;
     const xMax = Math.max(1, ...xs.map(Math.abs));
     body = chart.series
       .slice(1)
@@ -217,7 +219,7 @@ export function ChartView({ shape }: { shape: SlideShape }) {
     // column / line / area / combo / stock / surface / map fallbacks.
     const bars =
       type === 'column' || type === 'combo' || type === 'map'
-        ? (type === 'combo' ? [chart.series[0]] : chart.series).flatMap((series, si) => {
+        ? (type === 'combo' ? [firstSeries] : chart.series).flatMap((series, si) => {
             const seriesCount = type === 'combo' ? 1 : chart.series.length;
             const slot = 90 / count;
             return series.values.map((value, i) => (

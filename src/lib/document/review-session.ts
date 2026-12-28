@@ -392,7 +392,7 @@ export function translateGlossary(
     }
     translated += 1;
     return word[0] === word[0]?.toLocaleUpperCase()
-      ? hit[0].toLocaleUpperCase() + hit.slice(1)
+      ? hit[0]!.toLocaleUpperCase() + hit.slice(1)
       : hit;
   });
   return { text: out, translated, unknown: [...new Set(unknown)] };

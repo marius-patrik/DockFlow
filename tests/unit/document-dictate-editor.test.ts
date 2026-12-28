@@ -46,9 +46,9 @@ describe('dictation commands', () => {
 
   test('languages and help cover en/cs/sk', () => {
     expect(dictationLanguages().map((l) => l.code)).toContain('sk-SK');
-    expect(dictationCommandHelp('sk')[0][0]).toContain('bodka');
-    expect(dictationCommandHelp('cs')[0][0]).toContain('tečka');
-    expect(dictationCommandHelp('en')[0][0]).toContain('period');
+    expect(dictationCommandHelp('sk')[0]![0]).toContain('bodka');
+    expect(dictationCommandHelp('cs')[0]![0]).toContain('tečka');
+    expect(dictationCommandHelp('en')[0]![0]).toContain('period');
   });
 });
 

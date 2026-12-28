@@ -395,6 +395,7 @@ export async function renderCadScene(
     return [channel(0), channel(1), channel(2)];
   };
 
+  type ScreenPoint = { x: number; y: number; depth: number };
   interface ScreenTri {
     points: [
       { x: number; y: number; depth: number },

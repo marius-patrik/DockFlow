@@ -91,7 +91,10 @@ export function useSlideClipboard(params: SlideClipboardParams) {
       const indexes = selectedSlides.length > 0 ? selectedSlides : [slideIndex];
       copyPayload(
         slidesPayload(
-          indexes.map((i) => current.slides[i]),
+          indexes.flatMap((i) => {
+            const slide = current.slides[i];
+            return slide ? [slide] : [];
+          }),
           current.theme,
         ),
       );

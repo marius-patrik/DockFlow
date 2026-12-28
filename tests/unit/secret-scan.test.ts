@@ -17,7 +17,7 @@ describe('secret-scan', () => {
     const findings = scanText('src/x.ts', `const t = '${token}';`);
     expect(findings.map((f) => f.rule)).toContain('github-token');
     expect(JSON.stringify(findings)).not.toContain(token);
-    expect(baselineKey(findings[0])).toMatch(/^github-token:src\/x\.ts:[0-9a-f]{12}$/);
+    expect(baselineKey(findings[0]!)).toMatch(/^github-token:src\/x\.ts:[0-9a-f]{12}$/);
   });
 
   test('private key needs key material, a bare header label passes', () => {
@@ -50,7 +50,7 @@ describe('secret-scan', () => {
     expect(credentialFilenameRule('.env.example')).toBeNull();
     expect(credentialFilenameRule('certs/server.pem')).toBe('tracked-credential-file');
     expect(credentialFilenameRule('src/env.ts')).toBeNull();
-    expect(scanText('.env', 'A=1')[0].rule).toBe('tracked-env-file');
+    expect(scanText('.env', 'A=1')[0]!.rule).toBe('tracked-env-file');
   });
 
   test('placeholder + entropy helpers', () => {

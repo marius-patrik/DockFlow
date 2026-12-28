@@ -575,7 +575,7 @@ export function GlobalContextMenu({
     ? resolveContextMenuSections(
         targetScope,
         menuConfig,
-        canonicalSections[menu.context] ?? canonicalSections.generic,
+        canonicalSections[menu.context] ?? canonicalSections.generic ?? [],
       )
         .map((section) => ({ id: section.id, node: sectionNode(section.id, section.root) }))
         .filter((section) => section.node !== null)
