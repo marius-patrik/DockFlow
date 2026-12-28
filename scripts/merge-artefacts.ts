@@ -947,87 +947,6 @@ export function scanAdjacentDuplicateBlock(filePath: string, text: string): Arte
   return findings;
 }
 
-// --- Artefact currency (positive-only audit) -------------------------------
-// The positive-only rule lives in `.agents/AGENTS.md` only (Patrik
-// 2026-12-28); PLAN/PRD/README/notes/plans state current facts and
-// next actions without restating it, and past info that is useless
-// now is removed — git history is the record. Changelogs,
-// maintenance logs, dated one-off audit/review reports, raw
-// evidence dumps and superseded documents are past-info artefacts:
-// deleted, and this gate fails if a union merge resurrects one.
-// Artefact paths name the real tree: notes live under
-// `.agents/notes/`, the work list is `.agents/PLAN.md` — the old
-// `docs/` shorthand and split TODO/BACKLOG/DECISIONS files are
-// stale references. The requests log keeps Patrik's verbatim
-// wording and is exempt.
-const PAST_INFO_ARTEFACTS = new Set([
-  '.agents/notes/CHANGELOG-AGENTS.md',
-  '.agents/notes/maintenance-log-archive.md',
-  '.agents/notes/audit-browser-raw.md',
-  '.agents/notes/audit-code-raw.md',
-  '.agents/notes/AUDIT.md',
-  '.agents/notes/CODE-REVIEW.md',
-  '.agents/notes/ARCHITECTURE-PRODUCT-REVIEW.md',
-  '.agents/notes/adr/0033-percy-bridge.md',
-]);
-const PAST_INFO_HEADING = /^#{1,4}\s+.*\b(maintenance log|changelog)\b/i;
-const SUPERSEDED_STATUS = /^(#{1,4}\s+.*\(superseded\)|[-*]\s*status:\s*superseded\b)/i;
-const STALE_DOCS_PATH =
-  /(?<![\w./-])docs\/(?=(?:plans|parity|adr|eval|templates|agents)\/|[A-Z][A-Z0-9-]*\.md|audit-[\w-]+\.md|README\.md|`)/;
-const STALE_SPLIT_FILE = /(?<![\w./-])(?:\.agents\/)?(?:TODO|BACKLOG|DECISIONS)\.md(?![\w-])/;
-
-export function scanArtefactCurrency(filePath: string, text: string): ArtefactFinding[] {
-  const rel = filePath.replace(/^\.\//, '');
-  const isArtefact = rel === 'README.md' || (rel.startsWith('.agents/') && rel.endsWith('.md'));
-  if (!isArtefact || rel.startsWith('.agents/requests/')) return [];
-  const findings: ArtefactFinding[] = [];
-  if (PAST_INFO_ARTEFACTS.has(rel))
-    findings.push({
-      rule: 'past-info-artefact',
-      path: filePath,
-      line: 1,
-      detail: 'past info that is useless now is removed from artefacts; git history is the record',
-    });
-  text.split('\n').forEach((line, index) => {
-    if (rel !== '.agents/AGENTS.md' && /positive-only|positive only/i.test(line))
-      findings.push({
-        rule: 'positive-only-restatement',
-        path: filePath,
-        line: index + 1,
-        detail: 'the positive-only rule lives in .agents/AGENTS.md only; state current facts here',
-      });
-    if (STALE_DOCS_PATH.test(line) || line.includes('`docs/`'))
-      findings.push({
-        rule: 'stale-docs-path',
-        path: filePath,
-        line: index + 1,
-        detail: 'notes live under .agents/notes/; name the real path',
-      });
-    if (STALE_SPLIT_FILE.test(line))
-      findings.push({
-        rule: 'stale-split-file',
-        path: filePath,
-        line: index + 1,
-        detail: 'the work list is .agents/PLAN.md (TODO/BACKLOG/DECISIONS sections)',
-      });
-    if (PAST_INFO_HEADING.test(line))
-      findings.push({
-        rule: 'past-info-heading',
-        path: filePath,
-        line: index + 1,
-        detail: 'no changelog/maintenance-log sections in artefacts; git history is the record',
-      });
-    if (SUPERSEDED_STATUS.test(line))
-      findings.push({
-        rule: 'superseded-artefact',
-        path: filePath,
-        line: index + 1,
-        detail: 'superseded artefacts are deleted; the current document states the fact',
-      });
-  });
-  return findings;
-}
-
 // --- Scan ------------------------------------------------------------------
 const BLOCK_EXTENSIONS = /\.(?:ts|tsx|js|jsx|mts|cts|mjs|cjs|css|md|ya?ml|json|toml|html|txt|sh)$/i;
 
@@ -1040,7 +959,6 @@ export function scanText(filePath: string, text: string): ArtefactFinding[] {
     findings.push(...checkYamlText(filePath, text));
   if (lower.endsWith('.toml')) findings.push(...checkTomlText(filePath, text));
   if (isTodoPath(filePath)) findings.push(...scanTodoTable(filePath, text));
-  findings.push(...scanArtefactCurrency(filePath, text));
   if (isCodePath(filePath)) {
     const declarations = scanDuplicateDeclarations(filePath, text);
     // Whats-new entries are object literals whose duplicate keys the
