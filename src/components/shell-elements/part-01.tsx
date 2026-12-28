@@ -67,6 +67,7 @@ import {
   loadWhatsNewSeenDate,
   WHATS_NEW_SEEN_KEY,
 } from '@/lib/help/unseen-whats-new';
+import { whatsNewBadgeAfterHelpOpen } from '@/lib/help/whats-new-badge-after-help-open';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import {
   closeActivePanel,
@@ -130,7 +131,7 @@ export function MenubarElement() {
   // On-update badge (§16): unseen what's-new entries badge the Help
   // menu item. First run seeds the seen date so only later updates
   // badge; opening What's new marks seen (HelpCenterDialog).
-  const [whatsNewUnseen] = useState(() => {
+  const [whatsNewUnseen, setWhatsNewUnseen] = useState(() => {
     const seen = loadWhatsNewSeenDate();
     if (!seen) {
       try {
@@ -142,6 +143,16 @@ export function MenubarElement() {
     }
     return hasUnseenWhatsNew(LATEST_WHATS_NEW_DATE, seen);
   });
+  // Opening What's new marks entries seen; clear the badge now,
+  // not on next reload.
+  useEffect(() => {
+    const onHelp = (event: Event) => {
+      const section = (event as CustomEvent<string>).detail;
+      setWhatsNewUnseen((unseen) => whatsNewBadgeAfterHelpOpen(unseen, section));
+    };
+    window.addEventListener('dockflow:help', onHelp);
+    return () => window.removeEventListener('dockflow:help', onHelp);
+  }, []);
 
   const newInFiles = (kind: 'file' | 'folder') => {
     openPanel('files');

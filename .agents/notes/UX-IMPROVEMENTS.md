@@ -543,7 +543,8 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   typed deep-link target per entry resolved before an Open button
   renders; About + Preferences header show version. On-update:
   unseen entries badge the Help menu item and carry a New marker in
-  What's new until viewed; first run seeds silently —
+  What's new until viewed, badge clearing in-session on open
+  (TODO row 51); first run seeds silently —
   `src/lib/help/unseen-whats-new.ts`; unit tests ux-checklist-d.)
 - [ ] **P1** In-app docs search over PRD/help content from omnibar;
   offline-available. (Phase 21, docs/plans/ux-phase21.md: pure
