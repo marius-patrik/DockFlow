@@ -106,4 +106,4 @@ function HonestProgress({
   );
 }
 
-export { HonestProgress, Progress, ProgressIndicator, ProgressLabel, ProgressTrack, ProgressValue };
+export { Progress, ProgressIndicator, ProgressLabel, ProgressTrack, ProgressValue };
