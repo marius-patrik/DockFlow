@@ -65,4 +65,11 @@ export default {
     numericExpression: 'Číselný výraz',
     colour: 'Barva',
   },
+  datePicker: {
+    pickDate: 'Vybrat datum',
+    previousMonth: 'Předchozí měsíc',
+    nextMonth: 'Další měsíc',
+    today: 'Dnes',
+    clear: 'Vymazat',
+  },
 };
