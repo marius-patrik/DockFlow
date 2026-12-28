@@ -31,8 +31,8 @@ describe('keychain server helpers', () => {
       t: 3,
       m: 65536,
       p: 1,
-      dkLen: 32,
-      version: 1,
+      dkLen: 32 as const,
+      version: 1 as const,
     };
     expect(
       vaultToClient({
@@ -88,8 +88,8 @@ describe('keychain server helpers', () => {
         t: 3,
         m: 65536,
         p: 1,
-        dkLen: 32,
-        version: 1,
+        dkLen: 32 as const,
+        version: 1 as const,
       }).success,
     ).toBe(true);
     expect(
@@ -98,8 +98,8 @@ describe('keychain server helpers', () => {
         t: 0,
         m: 65536,
         p: 1,
-        dkLen: 32,
-        version: 1,
+        dkLen: 32 as const,
+        version: 1 as const,
       }).success,
     ).toBe(false);
     expect(itemFields.type.safeParse('passkey').success).toBe(true);
