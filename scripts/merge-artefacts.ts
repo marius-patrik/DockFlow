@@ -48,6 +48,7 @@ import {
   parseTodoRows,
   todoFileForRow,
   todoItemKey,
+  todoRowNeedsPatrikApproval,
   todoRowNumber,
   todoSectionForRow,
 } from './todo-table';
@@ -777,7 +778,11 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
         const homeSection = todoSectionForRow(normalized, section);
         if (homeSection !== section)
           findings.push({
-            rule: 'todo-wrong-file',
+            // Approval-marker rows awaiting Patrik live in DECISIONS,
+            // never TODO/BACKLOG (Patrik 2026-12-28 16:58 CET).
+            rule: todoRowNeedsPatrikApproval(normalized)
+              ? 'todo-approval-not-in-decisions'
+              : 'todo-wrong-file',
             path: filePath,
             line,
             detail: `row ${num} (${normalized[1]}) belongs in PLAN ## ${homeSection} per the section rule`,

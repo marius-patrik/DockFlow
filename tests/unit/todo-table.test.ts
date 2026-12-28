@@ -4,9 +4,11 @@ import path from 'node:path';
 import { scanTodoTable } from '../../scripts/merge-artefacts';
 import {
   mergeTodoTables,
+  NEEDS_PATRIK_APPROVAL_MARKER,
   parseTodoRows,
   todoFileForRow,
   todoItemName,
+  todoRowNeedsPatrikApproval,
   todoRowNumber,
   todoSectionForRow,
 } from '../../scripts/todo-table';
@@ -64,6 +66,52 @@ describe('todo-table merge', () => {
       'todo-wrong-file',
     );
     expect(scanTodoTable('.agents/BACKLOG.md', misplaced)).toEqual([]);
+  });
+
+  test('approval-marker rows live in DECISIONS, inactive, whatever the priority', () => {
+    const gated = [
+      '1. Plan',
+      'P0',
+      'yes',
+      '—',
+      '—',
+      `plan written · ${NEEDS_PATRIK_APPROVAL_MARKER}`,
+    ];
+    expect(todoRowNeedsPatrikApproval(gated)).toBe(true);
+    expect(todoSectionForRow(gated, 'TODO')).toBe('DECISIONS');
+    expect(todoSectionForRow(gated, 'BACKLOG')).toBe('DECISIONS');
+    expect(todoFileForRow(gated, '.agents/TODO.md')).toBe('.agents/DECISIONS.md');
+    // Approved direction with implementation remaining: no marker, stays TODO.
+    const approved = ['1. Build', 'P0', 'yes', '—', '—', 'Approved by Patrik · D1-D6 pending'];
+    expect(todoRowNeedsPatrikApproval(approved)).toBe(false);
+    expect(todoSectionForRow(approved, 'TODO')).toBe('TODO');
+    const plan = [
+      '## TODO',
+      '',
+      '| Item | Priority | Active | Branch | Files | Status/counts |',
+      '|---|---|---|---|---|---|',
+      `| 1. Plan | P0 | yes | — | — | plan written · ${NEEDS_PATRIK_APPROVAL_MARKER} · Issue #1 |`,
+      '',
+      '## BACKLOG',
+      '',
+      '| Item | Priority | Active | Branch | Files | Status/counts |',
+      '|---|---|---|---|---|---|',
+      '',
+      '## DECISIONS',
+      '',
+      '| Item | Priority | Active | Branch | Files | Status/counts |',
+      '|---|---|---|---|---|---|',
+      '',
+    ].join('\n');
+    expect(scanTodoTable('.agents/PLAN.md', plan).map((f) => f.rule)).toContain(
+      'todo-approval-not-in-decisions',
+    );
+    // Merge driver placement: the row moves to DECISIONS and deactivates.
+    const merged = parseTodoRows(mergeTodoTables(plan, '', plan));
+    expect(merged).toHaveLength(1);
+    expect(merged[0].section).toBe('DECISIONS');
+    expect(merged[0].cells[2]).toBe('no');
+    expect(scanTodoTable('.agents/PLAN.md', mergeTodoTables(plan, '', plan))).toEqual([]);
   });
 
   test('PLAN merge keeps sections, frontmatter first, sections tables only', () => {

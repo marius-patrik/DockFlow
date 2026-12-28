@@ -43,16 +43,36 @@ export const isPlanPath = (p: string) =>
   ['.agents/PLAN.md', 'PLAN.md'].includes(p.replace(/^\.\//, ''));
 
 /**
+ * Explicit approval marker in a row's Status/counts cell. Planning is
+ * active TODO work only while the plan is being written; once the plan
+ * is written and the remaining step is Patrik's approval, the row
+ * carries this marker and lives in DECISIONS (Patrik 2026-12-28
+ * 16:58 CET). The marker is a structural field, so the gate checks
+ * placement mechanically — approved direction with implementation
+ * remaining carries no marker and stays in TODO.
+ */
+export const NEEDS_PATRIK_APPROVAL_MARKER =
+  'Needs Patrik approval — do not implement until approved';
+
+export function todoRowNeedsPatrikApproval(cells: string[]): boolean {
+  const status = cells[5] ?? '';
+  return status.includes(NEEDS_PATRIK_APPROVAL_MARKER) || status.includes('needs-patrik-approval');
+}
+
+/**
  * Section rule (Patrik 2026-12-28): DECISIONS holds decisions awaiting
- * Patrik, BACKLOG holds frozen parity plus every P2/P3 row, TODO holds
- * the rest (P0/P1 active/priority work). With no Section column, a
- * P0/P1 row's home is whichever section it already lives in; only
- * P2/P3 rows are forced to BACKLOG. Numbers are sequential position
- * 1..N in file order across all sections (Patrik 2026-12-28 15:54
- * CET): every add/remove/move/reorder renumbers in the same change
- * (`bun run plan:renumber`); the merge-artefacts gate enforces it.
+ * Patrik (every approval-marker row, whatever its priority), BACKLOG
+ * holds frozen parity plus every P2/P3 row, TODO holds the rest
+ * (P0/P1 active/priority work). With no Section column, a P0/P1 row's
+ * home is whichever section it already lives in; only P2/P3 rows are
+ * forced to BACKLOG and approval-marker rows to DECISIONS. Numbers
+ * are sequential position 1..N in file order across all sections
+ * (Patrik 2026-12-28 15:54 CET): every add/remove/move/reorder
+ * renumbers in the same change (`bun run plan:renumber`); the
+ * merge-artefacts gate enforces it.
  */
 export function todoSectionForRow(cells: string[], current: PlanSection = 'TODO'): PlanSection {
+  if (todoRowNeedsPatrikApproval(cells)) return 'DECISIONS';
   const priority = cells[1];
   if (priority === 'P2' || priority === 'P3') return 'BACKLOG';
   return current === 'BACKLOG' ? 'TODO' : current;
@@ -147,17 +167,20 @@ export function mergeTodoRowsWithSections(
     });
     let status = unionValues(statuses, ' · ');
     if (issues.length) status += ` · ${issues.map((i) => `Issue #${i}`).join(', ')}`;
+    const cells = [
+      cs[0][0],
+      priorities.sort()[0] ?? 'P2',
+      cs.some((c) => c[2] === 'yes') ? 'yes' : 'no',
+      unionValues(cs.map((c) => c[3])),
+      unionValues(cs.map((c) => c[4])),
+      status,
+    ];
+    // Approval-marker rows are awaiting Patrik, never active work.
+    if (todoRowNeedsPatrikApproval(cells)) cells[2] = 'no';
     return {
       first,
-      section: todoSectionForRow([cs[0][0], priorities.sort()[0] ?? 'P2'], rows[0].section),
-      cells: [
-        cs[0][0],
-        priorities[0] ?? 'P2',
-        cs.some((c) => c[2] === 'yes') ? 'yes' : 'no',
-        unionValues(cs.map((c) => c[3])),
-        unionValues(cs.map((c) => c[4])),
-        status,
-      ],
+      section: todoSectionForRow(cells, rows[0].section),
+      cells,
     };
   });
   merged.sort((a, b) => a.cells[1].localeCompare(b.cells[1]) || a.first - b.first);
