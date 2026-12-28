@@ -242,3 +242,8 @@ export function inlineToTypst(node: TiptapNode, unsupported: Set<string>): strin
   }
   return out;
 }
+import { contentControlTypst } from '../../lib/document/content-controls';
+  if (node.type === 'contentControl') {
+    // Structured document tag: metadata marker carries the full
+    // model, the box renders the value (never the placeholder).
+    return contentControlTypst(node.attrs?.control);
