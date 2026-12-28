@@ -42,7 +42,7 @@ import { useKeychainPanel } from './KeychainPanel/use-keychain-panel';
 /**
  * Keychain panel: zero-knowledge password manager.
  *
- * Sidebar (categories/folders, shell-surface like Chat/Database) + item
+ * Sidebar (categories/folders, shell-surface like Agent/Database) + item
  * list + detail editor. Tools live in the titlebar via toolbar
  * contributions; search state lives in `useKeychainSearch` so the omnibar
  * contribution can drive the same filter (see integration notes). The

@@ -27,7 +27,7 @@
 
 const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
-/** Headers the auth/tRPC/chat clients actually send cross-origin. */
+/** Headers the auth/tRPC/agent clients actually send cross-origin. */
 const ALLOWED_REQUEST_HEADERS = new Set([
   'accept',
   'authorization',

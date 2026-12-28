@@ -14,11 +14,11 @@ describe('resolveDockRecents', () => {
     expect(
       resolveDockRecents({
         pinned: ['files', 'git'],
-        open: ['files', 'chat', 'music', 'video', 'git'],
-        mru: ['video', 'files', 'chat'],
+        open: ['files', 'agent', 'music', 'video', 'git'],
+        mru: ['video', 'files', 'agent'],
         count: 3,
       }),
-    ).toEqual(['video', 'chat', 'music']);
+    ).toEqual(['video', 'agent', 'music']);
     expect(resolveDockRecents({ pinned: [], open: ['a', 'b', 'c'], mru: [], count: 2 })).toEqual([
       'a',
       'b',

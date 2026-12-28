@@ -470,7 +470,7 @@ export const COLLABORATION_STATUS = {
     'Presence, locks, permissions and op transform are modelled server-side; live websocket diff transport between clients is the remaining wiring.',
   guestLink:
     'Guest/anonymous link editing is permission-modelled (guestAllowed) but not exposed until link serving lands.',
-  chatMeeting:
-    'No Teams-equivalent chat/meeting integration; comments + @mention task assignment are the collaboration surface.',
+  agentMeeting:
+    'No Teams-equivalent agent/meeting integration; comments + @mention task assignment are the collaboration surface.',
   versionHistory: 'Version history list/restore under collaboration depends on §1 version history.',
 } as const;

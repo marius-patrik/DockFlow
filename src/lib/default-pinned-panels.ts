@@ -11,7 +11,7 @@ export const DEFAULT_PINNED_PANELS: readonly string[] = [
   'data',
   'document',
   'image',
-  'chat',
+  'agent',
   'browser',
   'keychain',
   'terminal',

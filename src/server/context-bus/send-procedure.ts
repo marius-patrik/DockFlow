@@ -22,7 +22,7 @@ export const sendContextProcedure = protectedProcedure
           sessionId: z.string().max(200).optional(),
         }),
         z.object({
-          kind: z.literal('chat'),
+          kind: z.literal('agent'),
           conversationId: z.number().int().optional(),
           model: z.string().max(200).optional(),
         }),
@@ -49,7 +49,7 @@ export const sendContextProcedure = protectedProcedure
           title: kind === 'assistant' ? 'Assistant' : '',
           kind,
           agentId: kind === 'acp' ? (input.destination.agentId ?? null) : null,
-          model: kind === 'chat' ? (input.destination.model ?? null) : null,
+          model: kind === 'agent' ? (input.destination.model ?? null) : null,
         })
         .returning({ id: conversations.id });
       if (!row) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
@@ -99,8 +99,8 @@ export const sendContextProcedure = protectedProcedure
       return { conversationId, messageId, sessionId, rendered };
     }
 
-    // Chat: message persisted; the client streams the answer via
-    // POST /api/chat (regenerate) so tokens render live.
+    // Agent: message persisted; the client streams the answer via
+    // POST /api/agent (regenerate) so tokens render live.
     const messageId = await appendContextUserMessage(
       conversationId,
       input.message,

@@ -16,7 +16,7 @@ Form follows function.
   checks; fake-IP DNS shape exempted exactly), `fetch-upstream.ts`
   is the one upstream fetch, `readBodyWithCap` before buffering.
 - Terminal PTY env is an allowlist (`terminal-env.ts`), never
-  `process.env`. Secrets stay in `.env`, never in chat or logs.
+  `process.env`. Secrets stay in `.env`, never in agent or logs.
 - systemd has no HOME and no proxy env: resolve tool binaries
   relative to source, never `~/...`; outbound TLS needs the egress
   proxy the units set. After unit edits run `ops/ensure-stack.sh`.

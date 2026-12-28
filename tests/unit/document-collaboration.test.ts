@@ -206,7 +206,7 @@ describe('document collaboration §21', () => {
   });
 
   test('honest status for unhosted surfaces', () => {
-    expect(COLLABORATION_STATUS.chatMeeting).toContain('No Teams-equivalent');
+    expect(COLLABORATION_STATUS.agentMeeting).toContain('No Teams-equivalent');
     expect(COLLABORATION_STATUS.guestLink).toContain('not exposed');
   });
 });

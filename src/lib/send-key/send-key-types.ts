@@ -1,4 +1,4 @@
-/** How Enter behaves in a chat composer (Settings → Chat). */
+/** How Enter behaves in a agent composer (Settings → Agent). */
 export type SendKeyMode = 'enter' | 'mod-enter';
 
 /** What a keydown in the composer should do. */

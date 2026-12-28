@@ -14,7 +14,7 @@ export * from './pdf-schema';
 export * from './search-schema';
 export * from './tables/blender-scenes';
 export * from './tables/cad-designs';
-export * from './tables/chat-messages';
+export * from './tables/agent-messages';
 export * from './tables/conversations';
 export * from './tables/db-connections';
 export * from './tables/diagrams';

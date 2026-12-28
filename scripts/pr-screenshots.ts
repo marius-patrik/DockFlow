@@ -125,7 +125,7 @@ const RULES: { prefix: string; surfaces: string[] }[] = [
   { prefix: 'src/components/database/', surfaces: ['database'] },
   { prefix: 'src/components/browser/', surfaces: ['browser'] },
   { prefix: 'src/components/agent/', surfaces: ['agent'] },
-  { prefix: 'src/components/chat/', surfaces: ['agent'] },
+  { prefix: 'src/components/agent/', surfaces: ['agent'] },
   { prefix: 'src/components/terminal/', surfaces: ['terminal'] },
   { prefix: 'src/components/explorer/', surfaces: ['explorer'] },
   { prefix: 'src/components/remote/', surfaces: ['remote'] },

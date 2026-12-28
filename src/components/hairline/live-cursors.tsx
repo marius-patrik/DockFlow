@@ -379,12 +379,12 @@ export function LiveCursors({
   const pointer = React.useRef<{ x: number; y: number } | null>(null);
   const selfRef = React.useRef<HTMLDivElement>(null);
   const inputRef = React.useRef<HTMLInputElement>(null);
-  const [chat, setChat] = React.useState<{ open: boolean; text: string; sent: string }>({
+  const [agent, setAgent] = React.useState<{ open: boolean; text: string; sent: string }>({
     open: false,
     text: '',
     sent: '',
   });
-  const chatting = chat.open || Boolean(chat.sent);
+  const chatting = agent.open || Boolean(agent.sent);
   const place = () => {
     const p = pointer.current;
     if (p && selfRef.current)
@@ -401,26 +401,26 @@ export function LiveCursors({
         e.ctrlKey ||
         e.altKey ||
         !pointer.current ||
-        chat.open ||
+        agent.open ||
         editable(document.activeElement)
       )
         return;
       e.preventDefault();
       e.stopImmediatePropagation();
-      setChat({ open: true, text: '', sent: '' });
+      setAgent({ open: true, text: '', sent: '' });
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [onMessage, fine, chat.open]);
+  }, [onMessage, fine, agent.open]);
   React.useLayoutEffect(() => {
     place();
-    if (chat.open) inputRef.current?.focus({ preventScroll: true });
-  }, [chat.open]);
+    if (agent.open) inputRef.current?.focus({ preventScroll: true });
+  }, [agent.open]);
   React.useEffect(() => {
-    if (!chat.sent) return;
-    const timer = window.setTimeout(() => setChat((c) => ({ ...c, sent: '' })), 4000);
+    if (!agent.sent) return;
+    const timer = window.setTimeout(() => setAgent((c) => ({ ...c, sent: '' })), 4000);
     return () => window.clearTimeout(timer);
-  }, [chat.sent]);
+  }, [agent.sent]);
 
   const all = [
     ...cursors.map((c) => ({ c, gone: false })),
@@ -582,32 +582,32 @@ export function LiveCursors({
           >
             <Shape reduced={reduced} className="rounded-[12px] border border-border bg-popover">
               <div className="px-2.5 py-1.5">
-                {chat.open ? (
+                {agent.open ? (
                   <input
                     ref={inputRef}
-                    value={chat.text}
+                    value={agent.text}
                     aria-label="Say something"
                     placeholder="Say something"
                     maxLength={120}
-                    onChange={(e) => setChat((c) => ({ ...c, text: e.target.value }))}
+                    onChange={(e) => setAgent((c) => ({ ...c, text: e.target.value }))}
                     onBlur={() =>
-                      setChat((c) => (c.open ? { open: false, text: '', sent: '' } : c))
+                      setAgent((c) => (c.open ? { open: false, text: '', sent: '' } : c))
                     }
                     onKeyDown={(e) => {
                       // The Enter or Escape that ends a Japanese or Chinese word belongs to the keyboard.
                       if (e.nativeEvent.isComposing || e.keyCode === 229) return;
-                      if (e.key === 'Escape') setChat({ open: false, text: '', sent: '' });
+                      if (e.key === 'Escape') setAgent({ open: false, text: '', sent: '' });
                       if (e.key !== 'Enter') return;
-                      const text = chat.text.trim();
-                      setChat({ open: false, text: '', sent: text });
+                      const text = agent.text.trim();
+                      setAgent({ open: false, text: '', sent: text });
                       if (text) onMessage(text);
                     }}
                     className="pointer-events-auto bg-transparent text-[12.5px] text-foreground outline-none placeholder:text-muted-foreground"
-                    style={{ width: `${Math.min(28, Math.max(12, chat.text.length + 1))}ch` }}
+                    style={{ width: `${Math.min(28, Math.max(12, agent.text.length + 1))}ch` }}
                   />
                 ) : (
                   <p className="max-w-[220px] text-[12.5px] leading-snug text-foreground">
-                    {chat.sent}
+                    {agent.sent}
                   </p>
                 )}
               </div>

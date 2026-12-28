@@ -25,7 +25,7 @@ import {
   Search,
   X,
 } from '@/components/AnimatedIcon';
-import { saveMirror } from '@/components/chat/api';
+import { saveMirror } from '@/components/agent/api';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { ShortcutChips } from '@/components/ShortcutChips';
 import {
@@ -727,7 +727,7 @@ export function CommandPalette({
                   onSelect={() =>
                     run(`conversation-${conversation.id}`, () => {
                       saveMirror({ selectedId: conversation.id });
-                      openPanel('chat');
+                      openPanel('agent');
                     })
                   }
                 >

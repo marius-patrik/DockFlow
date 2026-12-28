@@ -197,7 +197,7 @@ export function audioFocusActions(
     }));
 }
 
-/** Ducked volume while chat voice / a notification is active. */
+/** Ducked volume while agent voice / a notification is active. */
 export function duckedVolume(volume: number, duckLevel: number, active: boolean): number {
   const base = num(volume, 1, 0, 2);
   if (!active) return base;

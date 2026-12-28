@@ -17,7 +17,7 @@ import { NumberRoll } from './number-roll';
  * Near the limit a counter opens in and rolls as you type;
  * attachments fold open above the field as the first one lands.
  *
- * status takes useChat's status as is. Files come in through the
+ * status takes useAgent's status as is. Files come in through the
  * paperclip, paste or drag and drop; render them as chips in the
  * attachments slot. The toolbar slot fits a mode switcher.
  * ───────────────────────────────────────────────────────── */
@@ -31,7 +31,7 @@ export interface PromptComposerProps
   onValueChange?: (((value: string) => void)) | undefined;
   onSubmit: (value: string) => void;
   onStop?: (() => void) | undefined;
-  /** Pass useChat's status straight through. */
+  /** Pass useAgent's status straight through. */
   status?: ComposerStatus | undefined;
   placeholder?: string | undefined;
   disabled?: boolean | undefined;
@@ -312,12 +312,12 @@ export function PromptComposer({
         )}
       </div>
 
-      <div data-chat-composer-actions className="flex items-center gap-1.5 px-2 pb-2 pt-1">
+      <div data-agent-composer-actions className="flex items-center gap-1.5 px-2 pb-2 pt-1">
         {onFilesSelected && (
           <>
             <button
               type="button"
-              data-chat-composer-button
+              data-agent-composer-button
               aria-label="Attach files"
               disabled={disabled}
               onClick={() => fileRef.current?.click()}
@@ -369,7 +369,7 @@ export function PromptComposer({
           )}
           <button
             type={action === 'send' ? 'submit' : 'button'}
-            data-chat-composer-button
+            data-agent-composer-button
             aria-label={action === 'stop' ? 'Stop' : action === 'wait' ? 'Sending' : 'Send'}
             disabled={action === 'send' ? !canSend : action === 'wait'}
             onClick={action === 'stop' ? onStop : undefined}

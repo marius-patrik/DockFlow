@@ -35,7 +35,7 @@ export const LABS_FLAGS: readonly LabsFlag[] = [
   },
   {
     id: 'inline-chat',
-    key: 'inlineChat.enabled',
+    key: 'inlineAgent.enabled',
     label: 'Inline chat',
     description:
       'Experimental: enable inline chat in the editor. No inline chat surface exists yet; the resolved value is the contract it will read.',

@@ -26,7 +26,7 @@ import {
  *   ink       a busy row's title fills with ink as the work gets
  *             on, beside the logo of what it is reading
  *   in place  nothing pops over. Switching workspace and account
- *             open the row you pressed into a tray; a chat's
+ *             open the row you pressed into a tray; a agent's
  *             actions, renaming and undo happen inside its row; a
  *             slim icon opens into its own labelled row
  *   look      accent, corners, density and sidebar style are set
@@ -574,7 +574,7 @@ function GroupRow({ item, active, onPick, linkAs, group }: RowProps & { group: A
       {mode === 'name' ? (
         <input
           autoFocus
-          aria-label="Chat name"
+          aria-label="Agent name"
           defaultValue={item.label}
           onFocus={(e) => e.currentTarget.select()}
           onBlur={(e) => name(e.currentTarget.value)}

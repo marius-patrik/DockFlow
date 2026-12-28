@@ -93,8 +93,8 @@ export const SLIDE_ICONS: SlideIcon[] = [
     '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.7c2.6.3 4.5 2 4.5 5.3"/>',
   ),
   icon(
-    'chat',
-    'Chat',
+    'agent',
+    'Agent',
     'people',
     'message talk comment discussion',
     '<path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/><path d="M8 11h8M8 15h5"/>',

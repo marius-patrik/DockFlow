@@ -7,7 +7,7 @@
  * outcome, and finishes with stopReason 'end_turn'.
  *
  * Run directly: bun run scripts/acp-mock-agent.ts
- * (or pick "Mock agent (test)" in the Chat panel).
+ * (or pick "Mock agent (test)" in the Agent panel).
  */
 import { randomUUID } from 'node:crypto';
 import { Readable, Writable } from 'node:stream';

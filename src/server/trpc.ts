@@ -5,6 +5,7 @@ import { layouts } from '../db/schema';
 import { canonicalJson } from '../lib/save-queue/canonical-json';
 import { acpRouter } from './acp';
 import { adminRouter } from './admin';
+import { agentRouter } from './agent';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { assistantRouter } from './assistant';
 import { configuredProviders, getAuth, getPasskeyConfig } from './auth';
@@ -12,7 +13,6 @@ import { blenderRouter } from './blender';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { browserRouter } from './browser';
 import { cadRouter } from './cad';
-import { chatRouter } from './chat';
 import { clipboardRouter } from './clipboard';
 import { contextRouter } from './context-bus';
 import { databaseRouter } from './database';
@@ -102,7 +102,9 @@ export const appRouter = t.router({
   remote: remoteRouter,
   lsp: lspRouter,
   githubAuth: githubAuthRouter,
-  chat: chatRouter,
+  agent: agentRouter,
+  // Legacy alias: pre-rename clients call the Agent router as `chat`.
+  chat: agentRouter,
   context: contextRouter,
   mcp: mcpRouter,
   clipboard: clipboardRouter,

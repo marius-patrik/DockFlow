@@ -154,7 +154,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
     return () => clearTimeout(timer);
   }, [focused, mode, hasSuggestions, value, debounceMs, registrationKey]);
 
-  // Multiline auto-grow (chat), capped so the bar overlays rather than pushes.
+  // Multiline auto-grow (agent), capped so the bar overlays rather than pushes.
   const multiline = Boolean(contribution?.multiline);
   useEffect(() => {
     void [value]; // trigger only: value is the auto-grow signal
@@ -181,7 +181,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
       setValue('');
       suppressSuggestionsRef.current = true;
     }
-    // Chat/terminal-style bars (clearOnSubmit) keep focus for the next line;
+    // Agent/terminal-style bars (clearOnSubmit) keep focus for the next line;
     // search/navigation bars hand focus back to the panel they acted on.
     if (!clear) inputRef.current?.blur();
   };
@@ -673,8 +673,8 @@ export function CommandCentre() {
   const { t } = useTranslation();
   // window.commandCenter: master switch over the placed element.
   const commandCenter = useSetting<boolean>('window.commandCenter') !== false;
-  // chat.commandCenterEnabled: governs only the chat sparkle.
-  const chatEnabled = useSetting<boolean>('chat.commandCenterEnabled') !== false;
+  // agent.commandCenterEnabled: governs only the agent sparkle.
+  const agentEnabled = useSetting<boolean>('chat.commandCenterEnabled') !== false;
   const binding = usePaletteBinding();
   const activeRepo = useAppStore((state) => state.activeRepo);
   const activePanelId = useAppStore((state) => state.activePanelId);
@@ -728,11 +728,11 @@ export function CommandCentre() {
         ))}
       </nav>
       {chatEnabled ? (
-        <Tip content={t('chat', { defaultValue: 'Agent' })}>
+        <Tip content={t('agent', { defaultValue: 'Agent' })}>
           <button
             type="button"
-            onClick={() => openPanel('chat')}
-            aria-label={t('chat', { defaultValue: 'Agent' })}
+            onClick={() => openPanel('agent')}
+            aria-label={t('agent', { defaultValue: 'Agent' })}
             className="flex size-(--chrome-element-height) shrink-0 items-center justify-center rounded-(--radius) text-muted-foreground hover:bg-accent hover:text-accent-foreground"
           >
             <Sparkles className="size-4" />

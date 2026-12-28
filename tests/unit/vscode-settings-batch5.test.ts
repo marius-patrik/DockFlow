@@ -5,7 +5,7 @@ import {
   resolveAutoForwardPorts,
   resolveDebugOpenDebug,
   resolveDebugToolBarLocation,
-  resolveInlineChatEnabled,
+  resolveInlineAgentEnabled,
   resolveOpenRepositoryInParentFolders,
   resolveSimpleDialogEnable,
   resolveWorkspaceTrustEnabled,
@@ -19,7 +19,7 @@ const KEYS = [
   'debug.openDebug',
   'security.workspace.trust.enabled',
   'remote.autoForwardPorts',
-  'inlineChat.enabled',
+  'inlineAgent.enabled',
   'files.simpleDialog.enable',
 ] as const;
 
@@ -36,7 +36,7 @@ describe('settings batch 5 resolvers', () => {
     expect(resolveWorkspaceTrustEnabled(undefined)).toBe(true);
     expect(resolveWorkspaceTrustEnabled(false)).toBe(false);
     expect(resolveAutoForwardPorts(undefined)).toBe(true);
-    expect(resolveInlineChatEnabled(false)).toBe(false);
+    expect(resolveInlineAgentEnabled(false)).toBe(false);
     expect(resolveSimpleDialogEnable(undefined)).toBe(false);
     expect(resolveSimpleDialogEnable(true)).toBe(true);
   });
