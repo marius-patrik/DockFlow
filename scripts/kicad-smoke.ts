@@ -590,6 +590,54 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_view3d_collisions') &&
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_view3d_exportGltf'),
 );
+// Slice 41: STEP/VRML models, enclosure, presentation, STEP board export.
+const stepModel = await import('../src/lib/kicad/step-model');
+const vrmlModel = await import('../src/lib/kicad/vrml-model');
+const modelMesh = await import('../src/lib/kicad/model-mesh');
+const stepText = stepModel.exportStepMeshes(
+  [modelMesh.boxMesh('R1', [0, 0, 0.4], [2, 1.25, 0.8])],
+  'smoke',
+);
+const parsedStep = stepModel.parseStepModel(stepText);
+check(
+  '3d STEP model parse',
+  parsedStep.meshes.length === 1 && parsedStep.meshes[0]!.faces.length === 12,
+);
+const parsedVrml = vrmlModel.parseVrmlModel(
+  '#VRML V2.0 utf8\nShape { appearance Appearance { material Material { diffuseColor 0 1 0 } } geometry Box { size 2 1 3 } }',
+);
+check('3d VRML model parse', parsedVrml.meshes.length === 1);
+const ref41 = board10.footprints[0]?.reference ?? 'R1';
+const scene41 = view3d.buildBoardScene(board10, {
+  modelMeshes: { [ref41]: parsedStep.meshes },
+  enclosure: { meshes: parsedVrml.meshes, opacity: 0.3 },
+});
+check(
+  '3d model mesh + enclosure in scene',
+  scene41.boxes.some((b) => b.kind === 'model') &&
+    scene41.boxes.some((b) => b.kind === 'enclosure' && b.opacity === 0.3),
+);
+const boardStep41 = view3d.exportBoardStep(board10, {
+  modelMeshes: { [ref41]: parsedStep.meshes },
+  excludeReferences: board10.footprints.slice(1).map((fp) => fp.reference),
+});
+const reparsed41 = stepModel.parseStepModel(boardStep41);
+check(
+  '3d STEP board export filtered round-trip',
+  reparsed41.meshes.some((m) => m.name === ref41) &&
+    reparsed41.meshes.length === 2,
+);
+check(
+  '3d presentation normalise',
+  view3d.normalizePresentation({ mode: 'fast', lightIntensity: 99 }).lightIntensity === 3,
+);
+check(
+  'MCP view3d model tools projected',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_view3d_model') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_view3d_resolveModel') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_view3d_exportStep') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_view3d_enclosure'),
+);
 // Slice 12: symbol editor engine.
 const symbolEditor = await import('../src/lib/kicad/symbol-editor');
 const wizard12 = symbolEditor.wizardSymbol({ kind: 'qfp', name: 'QFP32', pinCount: 32 });

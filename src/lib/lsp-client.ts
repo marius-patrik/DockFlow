@@ -1,6 +1,11 @@
 import { openFileInEditor } from '@/lib/layout';
 import { monaco } from '@/lib/monaco';
 import { requestLineReveal } from '@/lib/outline';
+import {
+  endpointWsUrl,
+  getActiveRemoteServerId,
+  onEndpointTeardown,
+} from '@/lib/remote-servers/active-endpoint';
 
 /**
  * Editor side of LSP (docs/plans/lsp.md): Monaco's native LSP client
@@ -37,6 +42,14 @@ const LSP_LANGUAGES: Record<string, string> = {
 const clients = new Map<string, Promise<boolean>>();
 const sockets = new Map<string, WebSocket>();
 
+// A server switch closes every LSP socket: language servers belong
+// to the old server's filesystem and must never answer for the new one.
+onEndpointTeardown(() => {
+  for (const socket of sockets.values()) socket.close();
+  sockets.clear();
+  clients.clear();
+});
+
 /** Registry server id serving a Monaco languageId, or null. */
 export function lspServerForLanguage(languageId: string): string | null {
   return LSP_LANGUAGES[languageId] ?? null;
@@ -57,7 +70,7 @@ export function ensureLspClient(serverId: string, workspaceRoot?: string): Promi
   if (workspaceRoot) registerFileOpener(workspaceRoot);
   // Keyed by workspace root: a host/repo switch reconnects to the new
   // session instead of reusing the old host's client.
-  const key = `${serverId}\n${workspaceRoot ?? ''}`;
+  const key = `${getActiveRemoteServerId() ?? 'same-origin'}\n${serverId}\n${workspaceRoot ?? ''}`;
   for (const [otherKey, socket] of sockets) {
     if (otherKey !== key && otherKey.startsWith(`${serverId}\n`)) {
       socket.close();
@@ -77,10 +90,7 @@ export function ensureLspClient(serverId: string, workspaceRoot?: string): Promi
 }
 
 async function connect(serverId: string, key: string): Promise<boolean> {
-  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-  const socket = new WebSocket(
-    `${protocol}//${window.location.host}/api/lsp/ws?server=${encodeURIComponent(serverId)}`,
-  );
+  const socket = new WebSocket(endpointWsUrl(`/api/lsp/ws?server=${encodeURIComponent(serverId)}`));
   await new Promise<void>((resolve, reject) => {
     socket.onopen = () => resolve();
     socket.onerror = () => reject(new Error('LSP WebSocket failed'));

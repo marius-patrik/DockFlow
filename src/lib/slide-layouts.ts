@@ -80,15 +80,6 @@ export const SLIDE_THEMES: SlideTheme[] = (
   ] as const
 ).map((t) => slideThemeSchema.parse(t));
 
-export const SLIDE_SIZES: { label: string; widthIn: number; heightIn: number }[] = [
-  { label: 'Widescreen 16:9', widthIn: 13.333, heightIn: 7.5 },
-  { label: 'Widescreen 16:10', widthIn: 10, heightIn: 6.25 },
-  { label: 'Standard 4:3', widthIn: 10, heightIn: 7.5 },
-  { label: 'A4 landscape', widthIn: 11.69, heightIn: 8.27 },
-  { label: 'Letter landscape', widthIn: 11, heightIn: 8.5 },
-  { label: 'Portrait 9:16', widthIn: 7.5, heightIn: 13.333 },
-];
-
 function placeholder(
   role: SlideShape['role'],
   text: string,

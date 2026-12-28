@@ -1033,3 +1033,35 @@ export function SheetPanel() {
               }),
             merge: async (workbook, sourceWorkbook, onConflict) =>
               mergeCellStylesMut.mutateAsync({ workbook, sourceWorkbook, onConflict }),
+          JSON.stringify({ ...handle.save(), ...extrasRef.current, ...cellStylesRef.current }),
+      return saved ? withTables({ ...saved, ...extrasRef.current, ...cellStylesRef.current }) : null;
+      return saved ? withTables({ ...saved, ...extrasRef.current, ...cellStylesRef.current }) : null;
+      cellStylesRef.current = {
+        cellStyles: workbook.cellStyles ?? [],
+        deletedBuiltInCellStyles: workbook.deletedBuiltInCellStyles ?? [],
+        cellStyleAssignments: workbook.cellStyleAssignments ?? {},
+      };
+ * Workbook-level fields Univer does not own (defined names, properties,
+ * custom lists, named cell styles): preserved in a sidecar ref across
+ * Univer save/load so they survive grid edits.
+type WorkbookExtras = Pick<
+  SheetWorkbook,
+  | 'definedNames'
+  | 'properties'
+  | 'customProperties'
+  | 'final'
+  | 'customLists'
+  | 'cellStyles'
+  | 'cellStyleAssignments'
+  | 'deletedBuiltInCellStyles'
+>;
+function workbookExtras(workbook: SheetWorkbook): WorkbookExtras {
+    definedNames: workbook.definedNames,
+    properties: workbook.properties,
+    customProperties: workbook.customProperties,
+    final: workbook.final,
+    customLists: workbook.customLists,
+    cellStyles: workbook.cellStyles,
+    cellStyleAssignments: workbook.cellStyleAssignments,
+    deletedBuiltInCellStyles: workbook.deletedBuiltInCellStyles,
+  const extrasRef = useRef<WorkbookExtras | null>(null);

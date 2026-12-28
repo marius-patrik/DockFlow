@@ -27,16 +27,19 @@ import { DrawingSection } from '@/components/cad/DrawingSection';
 import { DressUpSection } from '@/components/cad/DressUpSection';
 import { ElectronicsSection } from '@/components/cad/ElectronicsSection';
 import { ExportSection } from '@/components/cad/ExportSection';
+import { FormSection } from '@/components/cad/FormSection';
 import { GenerativeSection } from '@/components/cad/GenerativeSection';
 import { HistorySection } from '@/components/cad/HistorySection';
 import { HoleThreadSection } from '@/components/cad/HoleThreadSection';
 import { ImportSection } from '@/components/cad/ImportSection';
 import { MaterialsSection } from '@/components/cad/MaterialsSection';
+import { ModifySection } from '@/components/cad/ModifySection';
 import { PatternSection } from '@/components/cad/PatternSection';
 import { RenderSection } from '@/components/cad/RenderSection';
 import { SheetMetalSection } from '@/components/cad/SheetMetalSection';
 import { SimulationSection } from '@/components/cad/SimulationSection';
 import { SketchSection } from '@/components/cad/SketchSection';
+import { SurfaceSection } from '@/components/cad/SurfaceSection';
 import { VerificationSection } from '@/components/cad/VerificationSection';
 import { VersionsSection } from '@/components/cad/VersionsSection';
 import { ViewportSection } from '@/components/cad/ViewportSection';
@@ -2345,6 +2348,9 @@ export function CadPanel() {
         <HoleThreadSection design={design} onChange={applyDesign} />
         <DressUpSection design={design} onChange={applyDesign} />
         <PatternSection design={design} onChange={applyDesign} />
+        <ModifySection design={design} onChange={applyDesign} />
+        <SurfaceSection design={design} onChange={applyDesign} />
+        <FormSection design={design} onChange={applyDesign} />
         <ViewportSection
           design={design}
           result={result}
@@ -2405,10 +2411,3 @@ export function CadPanel() {
     </div>
   );
 }
-import { ModifySection } from '@/components/cad/ModifySection';
-import { FormSection } from '@/components/cad/FormSection';
-        <ModifySection design={design} onChange={applyDesign} />
-      <FormSection design={design} onChange={applyDesign} />
-import { SurfaceSection } from '@/components/cad/SurfaceSection';
-        <SurfaceSection design={design} onChange={applyDesign} />
-        <FormSection design={design} onChange={applyDesign} />
