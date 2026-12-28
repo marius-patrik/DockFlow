@@ -93,6 +93,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     surface: 'Settings → Profiles',
       'CAD draft and modify completed: draft about a parting plane with pull direction and split-face both-ways draft, boolean combine with keep-tool, point-to-point move/copy, and face/centre alignment',
     surface: 'CAD',
+      'Profiles are now resource packs in .data/resourcepacks: each pack holds languages, layouts, profiles, file and UI icons, and themes, with files named per pack and room for multiple options in each; your own profile files mirror to .data/user-profiles',
+    surface: 'Settings → Profiles',
   },
   {
     date: '2026-12-27',

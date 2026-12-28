@@ -149,3 +149,4 @@ describe('command aliases', () => {
     }
   });
 });
+    const layout = JSON.parse(readFileSync('.data/resourcepacks/vscode/profiles/vscode-keybindings.json', 'utf8')) as {
