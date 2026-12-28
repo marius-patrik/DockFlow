@@ -102,11 +102,30 @@ try {
     }
     await page.locator('#auth-email').fill(EMAIL);
     await page.locator('#auth-password').fill(PASSWORD);
-    await domClick(page.locator('form:has(#auth-email) button[type="submit"]').first());
+    const filled = await page
+      .evaluate(() => {
+        const email = document.querySelector<HTMLInputElement>('#auth-email');
+        const password = document.querySelector<HTMLInputElement>('#auth-password');
+        const submit = document.querySelector<HTMLButtonElement>(
+          'form:has(#auth-email) button[type="submit"]',
+        );
+        return `email=${email?.value ?? 'missing'} passwordLength=${password?.value.length ?? -1} submit=${submit ? `${submit.textContent?.trim()}/disabled=${submit.disabled}` : 'missing'}`;
+      })
+      .catch(() => 'evaluate failed');
+    console.log(`FAIL diagnostic auth-filled: ${filled}`);
+    await page.locator('#auth-password').press('Enter');
     await page
       .locator('#auth-email')
       .waitFor({ state: 'hidden', timeout: 20_000 })
       .catch(() => undefined);
+    const dialogText = await page
+      .locator('[role="dialog"]')
+      .first()
+      .innerText()
+      .catch(() => '');
+    console.log(
+      `FAIL diagnostic auth-after-submit: responses=[${authResponses.join(' | ')}] dialog=[${dialogText.replace(/\s+/g, ' ').slice(0, 300)}]`,
+    );
     if (
       await page
         .locator('#auth-email')
