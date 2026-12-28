@@ -25,7 +25,10 @@ import { useAppStore } from '@/store/app-store';
  * (docs/plans/setup-state.md) — visited state only covers the steps
  * the server cannot observe (profile, first open). Painted surface is
  * the --setup-* theme vars (docs/plans/setup-panel-redesign.md):
- * profiles restyle it with data only.
+ * profiles restyle it with data only. Flat list: no outer card
+ * surface — width/spacing also honour the --setup-checklist-* vars.
+ * Embedded in a dialog, the dialog title is the heading (no
+ * duplicate) and there is no dismiss button.
  */
 
 /** Shared setup.status query (checklist + setup-status shell element). */
@@ -64,7 +67,14 @@ function saveState(state: ChecklistState) {
   }
 }
 
-export function SetupChecklist({ dismissible = true }: { dismissible?: boolean }) {
+export function SetupChecklist({
+  dismissible,
+  embedded = false,
+}: {
+  dismissible?: boolean;
+  embedded?: boolean;
+} = {}) {
+  const showDismiss = dismissible ?? !embedded;
   const { data: session } = useSession();
   const setAuthDialogOpen = useAppStore((state) => state.setAuthDialogOpen);
   const [state, setState] = useState<ChecklistState>(loadState);
@@ -154,29 +164,31 @@ export function SetupChecklist({ dismissible = true }: { dismissible?: boolean }
       data-setup-checklist=""
       className="pointer-events-auto w-full text-left"
       style={{
-        width: 'min(100%, var(--setup-width))',
+        width: 'min(100%, max(var(--setup-width), var(--setup-checklist-max-width)))',
         borderRadius: 'var(--setup-radius)',
         padding: 'var(--setup-padding)',
         background: 'var(--setup-background)',
         border: '1px solid var(--setup-border)',
-        boxShadow: 'var(--setup-shadow)',
       }}
     >
       <div
         className="flex items-baseline justify-between pr-10"
         style={{ gap: 'var(--setup-row-gap)' }}
       >
-        <h2
-          className="font-semibold tracking-tight"
-          style={{ fontSize: 'var(--setup-title-size)', lineHeight: 1.25 }}
-        >
-          Get set up
-        </h2>
+        {embedded ? <span /> : null}
+        {embedded ? null : (
+          <h2
+            className="font-semibold tracking-tight"
+            style={{ fontSize: 'var(--setup-title-size)', lineHeight: 1.25 }}
+          >
+            Get set up
+          </h2>
+        )}
         <span
           className="shrink-0 text-sm tabular-nums"
           style={{ color: 'var(--setup-hint-foreground)' }}
         >
-          {doneCount} of {steps.length}
+          {doneCount} of {steps.length} done
         </span>
       </div>
       <div
@@ -197,7 +209,10 @@ export function SetupChecklist({ dismissible = true }: { dismissible?: boolean }
           style={{ width: `${percent}%`, background: 'var(--setup-progress-fill)' }}
         />
       </div>
-      <ol className="flex flex-col" style={{ marginTop: 'var(--setup-gap)', gap: '0.125rem' }}>
+      <ol
+        className="flex flex-col"
+        style={{ marginTop: 'var(--setup-gap)', gap: 'var(--setup-checklist-gap)' }}
+      >
         {steps.map((step) => {
           const done = isDone(step.id);
           const next = step.id === nextId;
@@ -214,7 +229,8 @@ export function SetupChecklist({ dismissible = true }: { dismissible?: boolean }
                   gap: 'var(--setup-row-gap)',
                   borderRadius: 'var(--setup-row-radius)',
                   paddingInline: 'var(--setup-row-padding-x)',
-                  paddingBlock: 'var(--setup-row-padding-y)',
+                  paddingBlock:
+                    'max(var(--setup-row-padding-y), var(--setup-checklist-row-padding-block))',
                   background: next ? 'var(--setup-row-next-background)' : undefined,
                   boxShadow: next ? 'inset 0 0 0 1px var(--setup-row-next-border)' : undefined,
                 }}
@@ -277,7 +293,7 @@ export function SetupChecklist({ dismissible = true }: { dismissible?: boolean }
           );
         })}
       </ol>
-      {dismissible ? (
+      {showDismiss ? (
         <div className="flex justify-end" style={{ marginTop: 'var(--setup-gap)' }}>
           <Button
             variant="ghost"

@@ -35,7 +35,11 @@ export function SlideShowSection(props: SlideShowSectionProps) {
     props.onReplaceDeck({ ...deck, showSettings: normalizeShowSettings({ ...s, ...patch }) });
   const check = (label: string, value: boolean, patch: Partial<SlideShowSettings>) => (
     <label className="flex items-center gap-2 text-sm">
-      <input type="checkbox" checked={value} onChange={(e) => set({ ...patch, [Object.keys(patch)[0]]: e.target.checked })} />
+      <input
+        type="checkbox"
+        checked={value}
+        onChange={(e) => set({ ...patch, [Object.keys(patch)[0]]: e.target.checked })}
+      />
       {label}
     </label>
   );
@@ -67,19 +71,41 @@ export function SlideShowSection(props: SlideShowSectionProps) {
       </div>
       <label className="flex flex-col gap-1 text-sm">
         {t('slide.showType', { defaultValue: 'Show type' })}
-        <select className={inputClass} value={s.type} onChange={(e) => set({ type: e.target.value as SlideShowSettings['type'] })}>
+        <select
+          className={inputClass}
+          value={s.type}
+          onChange={(e) => set({ type: e.target.value as SlideShowSettings['type'] })}
+        >
           <option value="speaker">Presented by speaker (full screen)</option>
           <option value="individual">Browsed by individual (window)</option>
           <option value="kiosk">Browsed at kiosk (loop, Esc only)</option>
         </select>
       </label>
-      {check(t('slide.showLoop', { defaultValue: 'Loop continuously until Esc' }), s.loop, { loop: s.loop })}
-      {check(t('slide.showNoNarration', { defaultValue: 'Show without narration' }), s.withoutNarration, { withoutNarration: s.withoutNarration })}
-      {check(t('slide.showNoAnimation', { defaultValue: 'Show without animation' }), s.withoutAnimation, { withoutAnimation: s.withoutAnimation })}
-      {check(t('slide.showNoHardware', { defaultValue: 'Disable hardware graphics acceleration' }), s.disableHardwareAcceleration, { disableHardwareAcceleration: s.disableHardwareAcceleration })}
+      {check(t('slide.showLoop', { defaultValue: 'Loop continuously until Esc' }), s.loop, {
+        loop: s.loop,
+      })}
+      {check(
+        t('slide.showNoNarration', { defaultValue: 'Show without narration' }),
+        s.withoutNarration,
+        { withoutNarration: s.withoutNarration },
+      )}
+      {check(
+        t('slide.showNoAnimation', { defaultValue: 'Show without animation' }),
+        s.withoutAnimation,
+        { withoutAnimation: s.withoutAnimation },
+      )}
+      {check(
+        t('slide.showNoHardware', { defaultValue: 'Disable hardware graphics acceleration' }),
+        s.disableHardwareAcceleration,
+        { disableHardwareAcceleration: s.disableHardwareAcceleration },
+      )}
       <label className="flex flex-col gap-1 text-sm">
         {t('slide.showSlides', { defaultValue: 'Show slides' })}
-        <select className={inputClass} value={s.slidesMode} onChange={(e) => set({ slidesMode: e.target.value as SlideShowSettings['slidesMode'] })}>
+        <select
+          className={inputClass}
+          value={s.slidesMode}
+          onChange={(e) => set({ slidesMode: e.target.value as SlideShowSettings['slidesMode'] })}
+        >
           <option value="all">All</option>
           <option value="range">Range</option>
           <option value="custom">Custom show</option>
@@ -87,65 +113,174 @@ export function SlideShowSection(props: SlideShowSectionProps) {
       </label>
       {s.slidesMode === 'range' && (
         <div className="grid grid-cols-2 gap-1">
-          <NumericInput aria-label="From" value={s.rangeFrom} min={1} max={deck.slides.length} step={1} onChange={(v) => set({ rangeFrom: v })} />
-          <NumericInput aria-label="To" value={s.rangeTo} min={1} max={deck.slides.length} step={1} onChange={(v) => set({ rangeTo: v })} />
+          <NumericInput
+            aria-label="From"
+            value={s.rangeFrom}
+            min={1}
+            max={deck.slides.length}
+            step={1}
+            onChange={(v) => set({ rangeFrom: v })}
+          />
+          <NumericInput
+            aria-label="To"
+            value={s.rangeTo}
+            min={1}
+            max={deck.slides.length}
+            step={1}
+            onChange={(v) => set({ rangeTo: v })}
+          />
         </div>
       )}
       {s.slidesMode === 'custom' && (
-        <select className={inputClass} value={s.customShowName} onChange={(e) => set({ customShowName: e.target.value })}>
+        <select
+          className={inputClass}
+          value={s.customShowName}
+          onChange={(e) => set({ customShowName: e.target.value })}
+        >
           <option value="">—</option>
           {deck.customShows.map((c) => (
-            <option key={c.name} value={c.name}>{c.name}</option>
+            <option key={c.name} value={c.name}>
+              {c.name}
+            </option>
           ))}
         </select>
       )}
       <label className="flex flex-col gap-1 text-sm">
         {t('slide.showAdvance', { defaultValue: 'Advance slides' })}
-        <select className={inputClass} value={s.advanceMode} onChange={(e) => set({ advanceMode: e.target.value as SlideShowSettings['advanceMode'] })}>
+        <select
+          className={inputClass}
+          value={s.advanceMode}
+          onChange={(e) => set({ advanceMode: e.target.value as SlideShowSettings['advanceMode'] })}
+        >
           <option value="manual">Manually</option>
           <option value="timings">Using timings if present</option>
         </select>
       </label>
-      {check(t('slide.presenterView', { defaultValue: 'Presenter view' }), s.presenterView, { presenterView: s.presenterView })}
+      {check(t('slide.presenterView', { defaultValue: 'Presenter view' }), s.presenterView, {
+        presenterView: s.presenterView,
+      })}
       <div className="grid grid-cols-2 gap-1">
-        <select className={inputClass} aria-label="Show on" value={s.showOnDisplay} onChange={(e) => set({ showOnDisplay: e.target.value })}>
+        <select
+          className={inputClass}
+          aria-label="Show on"
+          value={s.showOnDisplay}
+          onChange={(e) => set({ showOnDisplay: e.target.value })}
+        >
           <option value="primary">Primary display</option>
           <option value="secondary">Secondary display</option>
         </select>
-        <select className={inputClass} aria-label="Resolution" value={s.resolution} onChange={(e) => set({ resolution: e.target.value })}>
+        <select
+          className={inputClass}
+          aria-label="Resolution"
+          value={s.resolution}
+          onChange={(e) => set({ resolution: e.target.value })}
+        >
           {['auto', '1920x1080', '1280x720', '1024x768'].map((r) => (
-            <option key={r} value={r}>{r}</option>
+            <option key={r} value={r}>
+              {r}
+            </option>
           ))}
         </select>
       </div>
-      {check(t('slide.playNarrations', { defaultValue: 'Play narrations' }), s.playNarrations, { playNarrations: s.playNarrations })}
-      {check(t('slide.useTimings', { defaultValue: 'Use timings' }), s.useTimings, { useTimings: s.useTimings })}
-      {check(t('slide.showMediaControls', { defaultValue: 'Show media controls' }), s.showMediaControls, { showMediaControls: s.showMediaControls })}
-      {check(t('slide.captions', { defaultValue: 'Captions / subtitles' }), s.captions, { captions: s.captions })}
+      {check(t('slide.playNarrations', { defaultValue: 'Play narrations' }), s.playNarrations, {
+        playNarrations: s.playNarrations,
+      })}
+      {check(t('slide.useTimings', { defaultValue: 'Use timings' }), s.useTimings, {
+        useTimings: s.useTimings,
+      })}
+      {check(
+        t('slide.showMediaControls', { defaultValue: 'Show media controls' }),
+        s.showMediaControls,
+        { showMediaControls: s.showMediaControls },
+      )}
+      {check(t('slide.captions', { defaultValue: 'Captions / subtitles' }), s.captions, {
+        captions: s.captions,
+      })}
       {s.captions && (
         <div className="grid grid-cols-3 gap-1">
-          <select className={inputClass} aria-label="Caption language" value={s.captionLanguage} onChange={(e) => set({ captionLanguage: e.target.value })}>
-            {['en', 'cs', 'sk'].map((l) => <option key={l} value={l}>{l}</option>)}
+          <select
+            className={inputClass}
+            aria-label="Caption language"
+            value={s.captionLanguage}
+            onChange={(e) => set({ captionLanguage: e.target.value })}
+          >
+            {['en', 'cs', 'sk'].map((l) => (
+              <option key={l} value={l}>
+                {l}
+              </option>
+            ))}
           </select>
-          <select className={inputClass} aria-label="Caption position" value={s.captionPosition} onChange={(e) => set({ captionPosition: e.target.value as SlideShowSettings['captionPosition'] })}>
-            {['bottom', 'top', 'below'].map((l) => <option key={l} value={l}>{l}</option>)}
+          <select
+            className={inputClass}
+            aria-label="Caption position"
+            value={s.captionPosition}
+            onChange={(e) =>
+              set({ captionPosition: e.target.value as SlideShowSettings['captionPosition'] })
+            }
+          >
+            {['bottom', 'top', 'below'].map((l) => (
+              <option key={l} value={l}>
+                {l}
+              </option>
+            ))}
           </select>
-          <select className={inputClass} aria-label="Caption size" value={s.captionFontSize} onChange={(e) => set({ captionFontSize: e.target.value as SlideShowSettings['captionFontSize'] })}>
-            {['small', 'medium', 'large'].map((l) => <option key={l} value={l}>{l}</option>)}
+          <select
+            className={inputClass}
+            aria-label="Caption size"
+            value={s.captionFontSize}
+            onChange={(e) =>
+              set({ captionFontSize: e.target.value as SlideShowSettings['captionFontSize'] })
+            }
+          >
+            {['small', 'medium', 'large'].map((l) => (
+              <option key={l} value={l}>
+                {l}
+              </option>
+            ))}
           </select>
         </div>
       )}
-      <h4 className="text-sm font-medium">{t('slide.customShows', { defaultValue: 'Custom shows' })}</h4>
+      <h4 className="text-sm font-medium">
+        {t('slide.customShows', { defaultValue: 'Custom shows' })}
+      </h4>
       {deck.customShows.map((c) => (
         <div key={c.name} className="flex items-center gap-1 text-sm">
-          <span className="flex-1 truncate">{c.name} ({c.slideIds.length})</span>
-          <button type="button" className={buttonClass} onClick={() => { set({ slidesMode: 'custom', customShowName: c.name }); props.onPresent(true); }}>Show</button>
-          <button type="button" className={buttonClass} onClick={() => props.onReplaceDeck(copyCustomShow(deck, c.name))}>Copy</button>
-          <button type="button" className={buttonClass} onClick={() => props.onReplaceDeck(removeCustomShow(deck, c.name))}>Remove</button>
+          <span className="flex-1 truncate">
+            {c.name} ({c.slideIds.length})
+          </span>
+          <button
+            type="button"
+            className={buttonClass}
+            onClick={() => {
+              set({ slidesMode: 'custom', customShowName: c.name });
+              props.onPresent(true);
+            }}
+          >
+            Show
+          </button>
+          <button
+            type="button"
+            className={buttonClass}
+            onClick={() => props.onReplaceDeck(copyCustomShow(deck, c.name))}
+          >
+            Copy
+          </button>
+          <button
+            type="button"
+            className={buttonClass}
+            onClick={() => props.onReplaceDeck(removeCustomShow(deck, c.name))}
+          >
+            Remove
+          </button>
         </div>
       ))}
       <div className="flex gap-1">
-        <input className={inputClass} value={customName} placeholder="New custom show name" onChange={(e) => setCustomName(e.target.value)} />
+        <input
+          className={inputClass}
+          value={customName}
+          placeholder="New custom show name"
+          onChange={(e) => setCustomName(e.target.value)}
+        />
         <button
           type="button"
           className={buttonClass}
@@ -158,7 +293,11 @@ export function SlideShowSection(props: SlideShowSectionProps) {
           Create
         </button>
       </div>
-      <button type="button" className={buttonClass} onClick={() => props.onReplaceDeck(clearTimings(deck))}>
+      <button
+        type="button"
+        className={buttonClass}
+        onClick={() => props.onReplaceDeck(clearTimings(deck))}
+      >
         {t('slide.clearTimings', { defaultValue: 'Clear timings on all slides' })}
       </button>
     </section>

@@ -60,13 +60,17 @@ import {
   applyFileSaveOptions,
   resolveFileSaveOptions,
 } from '@/lib/workbench-options/apply-file-save-options';
-import { associatedLanguage } from '@/lib/workbench-options/associated-language';
+import { associatedLanguage as associatedLanguageGlob } from '@/lib/workbench-options/associated-language';
 import {
   hotExitEnabled,
   hotExitRestore,
   hotExitStorageKey,
   serializeHotExitDraft,
 } from '@/lib/workbench-options/hot-exit-draft';
+import {
+  associatedLanguage,
+  parseFileAssociations as parseFileAssociationsText,
+} from '@/lib/workbench-options/match-file-associations';
 import { parseFileAssociations } from '@/lib/workbench-options/parse-file-associations';
 import { resolveFilesEncoding } from '@/lib/workbench-options/resolve-files-encoding';
 import { findMatchRanges } from '@/lib/workspace-search/find-match-ranges';
@@ -273,13 +277,18 @@ function useEditorOmnibar(
 }
 
 function RealFileEditor({ path }: { path: string }) {
+  const { t, i18n } = useTranslation();
   const monacoTheme = useMonacoTheme();
   const tabSize = useSetting<number>('editor.tabSize');
   const insertSpaces = useSetting<boolean>('editor.insertSpaces') !== false;
   const languageOverrides = parseLanguageOverrides(useSetting<unknown>('editor.languageOverrides'));
-  const fileAssociations = parseFileAssociations(useSetting<unknown>('files.associations'));
-  const wordWrap = useSetting<boolean>('editor.wordWrap');
-  const minimap = useSetting<boolean>('editor.minimap');
+  const fileAssociationsSetting = useSetting<unknown>('files.associations');
+  // Both association syntaxes: `pattern=language` pairs and
+  // `pattern: language` / JSON object; each parser drops the other's.
+  const fileAssociations = [
+    ...parseFileAssociations(fileAssociationsSetting),
+    ...parseFileAssociationsText(fileAssociationsSetting),
+  ];
   const detectIndentation = useSetting<boolean>('editor.detectIndentation') === true;
   const formatOnSave = useSetting<boolean>('editor.formatOnSave');
   const autoSave = useSetting<string>('files.autoSave');
@@ -293,7 +302,7 @@ function RealFileEditor({ path }: { path: string }) {
   const breadcrumbsEnabled = useSetting<boolean>('breadcrumbs.enabled') === true;
   const defaultEncoding = resolveFilesEncoding(useSetting<unknown>('files.encoding'));
   const hotExit = hotExitEnabled(useSetting<unknown>('files.hotExit'));
-  const blameEnabled = useSetting<boolean>('git.blameEditorDecorationEnabled') === true;
+  const blameEnabled = useSetting<boolean>('git.blame.editorDecoration.enabled') === true;
   const toggleReadonlyFile = useAppStore((state) => state.toggleReadonlyFile);
   const monacoOptions = useMonacoOptions({
     readOnly: readonly,
@@ -323,7 +332,9 @@ function RealFileEditor({ path }: { path: string }) {
     ? resolveEditorLanguage(
         languageOverrides,
         path,
-        associatedLanguage(path, fileAssociations) ?? file.data.language,
+        associatedLanguage(path, fileAssociations) ??
+          associatedLanguageGlob(path, fileAssociations) ??
+          file.data.language,
       )
     : 'plaintext';
   const lspEnabled = useSetting<boolean>('lsp.enabled');
@@ -448,7 +459,7 @@ function RealFileEditor({ path }: { path: string }) {
     }
   }, [autoSave, autoSaveDelay, dirty, readonly, content]);
 
-  // git.blameEditorDecorationEnabled: current-line blame annotation.
+  // git.blame.editorDecoration.enabled: current-line blame annotation.
   const blame = useQuery({
     ...trpc.git.blame.queryOptions({ path }),
     enabled: Boolean(session) && blameEnabled,
@@ -462,7 +473,12 @@ function RealFileEditor({ path }: { path: string }) {
     blameDecorations.current = null;
     if (!blameEnabled || !editor || !blame.data) return;
     const entry = blame.data.lines.find((line) => line.line === cursor.line);
-    const text = formatBlameDecoration(entry, Math.floor(Date.now() / 1000));
+    const text = formatBlameDecoration(
+      entry,
+      Math.floor(Date.now() / 1000),
+      i18n.language,
+      t('editorBlameUncommitted'),
+    );
     const model = editor.getModel();
     if (!text || !model || cursor.line > model.getLineCount()) return;
     const column = model.getLineMaxColumn(cursor.line);
@@ -479,7 +495,7 @@ function RealFileEditor({ path }: { path: string }) {
         },
       },
     ]);
-  }, [blameEnabled, blame.data, cursor.line, content]);
+  }, [blameEnabled, blame.data, cursor.line, content, i18n.language, t]);
 
   // Tools live in the toolbar: Save/Undo/Redo register as contributions
   // for this file's tab (and the legacy 'editor' panel serving it).

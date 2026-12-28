@@ -21,10 +21,7 @@ const EXTRA_FOLDS: Record<string, string> = {
 
 /** Shared normalisation for queries and haystacks; keep both sides equal. */
 export function normalizeSettingSearchText(text: string): string {
-  return normalizeSearchText(text).replace(
-    /[ßæœøłđðþŋħı]/g,
-    (ch) => EXTRA_FOLDS[ch] ?? ch,
-  );
+  return normalizeSearchText(text).replace(/[ßæœøłđðþŋħı]/g, (ch) => EXTRA_FOLDS[ch] ?? ch);
 }
 
 /** "pinnedDockSize" -> "pinned Dock Size", "PDFZoom" -> "PDF Zoom". */

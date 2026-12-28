@@ -305,7 +305,9 @@ export function SheetPanel() {
   const snapshot = useCallback((): SheetWorkbook | null => {
     try {
       const saved = univerRef.current?.save();
-      return saved ? withTables({ ...saved, ...extrasRef.current, ...cellStylesRef.current }) : null;
+      return saved
+        ? withTables({ ...saved, ...extrasRef.current, ...cellStylesRef.current })
+        : null;
     } catch {
       toast.add({ type: 'error', title: 'Workbook is not ready yet' });
       return null;
@@ -315,7 +317,9 @@ export function SheetPanel() {
   const peek = useCallback((): SheetWorkbook | null => {
     try {
       const saved = univerRef.current?.save();
-      return saved ? withTables({ ...saved, ...extrasRef.current, ...cellStylesRef.current }) : null;
+      return saved
+        ? withTables({ ...saved, ...extrasRef.current, ...cellStylesRef.current })
+        : null;
     } catch {
       return null;
     }

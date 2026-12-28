@@ -28,8 +28,8 @@
   text-shadow: var(--doc-heading-shadow, none);
 }
 /* Style separator: hidden paragraph mark joins two styles on one line. */
-.dockflow-doc-editor .tiptap > [data-styleSeparator='true'],
-.dockflow-doc-editor .tiptap > [data-styleSeparator='true'] + * {
+.dockflow-doc-editor .tiptap > [data-styleSeparator="true"],
+.dockflow-doc-editor .tiptap > [data-styleSeparator="true"] + * {
   display: inline;
   margin-top: 0;
 }
@@ -486,21 +486,58 @@
   margin-left: -0.72em;
 }
 /* Review (§9): comments + tracked revisions */
-.dockflow-comment { background: color-mix(in srgb, var(--primary) 18%, transparent); border-bottom: 2px solid var(--primary); }
-.dockflow-comment-resolved { background: transparent; border-bottom-style: dotted; opacity: 0.7; }
-.dockflow-revision-insert { color: var(--success, green); text-decoration: underline; }
-.dockflow-revision-delete { color: var(--destructive, red); text-decoration: line-through; }
-.dockflow-revision-format { border-bottom: 2px dotted var(--warning, orange); }
-.dockflow-revision-move { color: var(--primary); text-decoration: underline double; }
+.dockflow-comment {
+  background: color-mix(in srgb, var(--primary) 18%, transparent);
+  border-bottom: 2px solid var(--primary);
+}
+.dockflow-comment-resolved {
+  background: transparent;
+  border-bottom-style: dotted;
+  opacity: 0.7;
+}
+.dockflow-revision-insert {
+  color: var(--success, green);
+  text-decoration: underline;
+}
+.dockflow-revision-delete {
+  color: var(--destructive, red);
+  text-decoration: line-through;
+}
+.dockflow-revision-format {
+  border-bottom: 2px dotted var(--warning, orange);
+}
+.dockflow-revision-move {
+  color: var(--primary);
+  text-decoration: underline double;
+}
 
 /* View modes (§10) */
-.dockflow-doc-view-read .tiptap { line-height: 1.8; }
-.dockflow-doc-view-web, .dockflow-doc-view-draft { box-shadow: none; }
-.dockflow-doc-view-outline .tiptap > * { margin-top: 0.25em; }
-.dockflow-doc-outline-plain .tiptap * { font-weight: 400 !important; font-style: normal !important; }
-.dockflow-doc-outline-first-line .tiptap > * { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
-.dockflow-doc-view-focus { box-shadow: 0 0 0 9999px rgb(0 0 0 / 0.85); }
-.dockflow-doc-view-immersive .tiptap { line-height: inherit; }
+.dockflow-doc-view-read .tiptap {
+  line-height: 1.8;
+}
+.dockflow-doc-view-web,
+.dockflow-doc-view-draft {
+  box-shadow: none;
+}
+.dockflow-doc-view-outline .tiptap > * {
+  margin-top: 0.25em;
+}
+.dockflow-doc-outline-plain .tiptap * {
+  font-weight: 400 !important;
+  font-style: normal !important;
+}
+.dockflow-doc-outline-first-line .tiptap > * {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.dockflow-doc-view-focus {
+  box-shadow: 0 0 0 9999px rgb(0 0 0 / 0.85);
+}
+.dockflow-doc-view-immersive .tiptap {
+  line-height: inherit;
+}
 
 /* Accessibility (§17): high contrast + visible focus indicators */
 .dockflow-doc-a11y-contrast .tiptap {
@@ -525,34 +562,3 @@
     outline: 3px solid Highlight;
   }
 }
-.dockflow-comment {
-  border-bottom: 2px solid var(--primary);
-.dockflow-comment-resolved {
-  border-bottom-style: dotted;
-  opacity: 0.7;
-.dockflow-revision-insert {
-  color: var(--success, green);
-.dockflow-revision-delete {
-  color: var(--destructive, red);
-.dockflow-revision-format {
-  border-bottom: 2px dotted var(--warning, orange);
-.dockflow-revision-move {
-  text-decoration: underline double;
-.dockflow-doc-view-read .tiptap {
-  line-height: 1.8;
-.dockflow-doc-view-web,
-.dockflow-doc-view-draft {
-  box-shadow: none;
-.dockflow-doc-view-outline .tiptap > * {
-  margin-top: 0.25em;
-.dockflow-doc-outline-plain .tiptap * {
-  font-weight: 400 !important;
-  font-style: normal !important;
-.dockflow-doc-outline-first-line .tiptap > * {
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
-.dockflow-doc-view-focus {
-  box-shadow: 0 0 0 9999px rgb(0 0 0 / 0.85);
-.dockflow-doc-view-immersive .tiptap {
-  line-height: inherit;

@@ -261,8 +261,7 @@ export function GlobalContextMenu({
           const verb = action.id.replace('clipboard.', '');
           return !['cut', 'copy', 'paste'].some(
             (candidate) =>
-              candidate === verb &&
-              [...targetActionIds].some((id) => id.endsWith(`.${candidate}`)),
+              candidate === verb && [...targetActionIds].some((id) => id.endsWith(`.${candidate}`)),
           );
         }),
         'clipboard',

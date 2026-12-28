@@ -213,7 +213,8 @@ export function SheetStylesSection(props: Props) {
   const assignedCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const cells of Object.values(workbook?.cellStyleAssignments ?? {}))
-      for (const styleName of Object.values(cells)) counts[styleName] = (counts[styleName] ?? 0) + 1;
+      for (const styleName of Object.values(cells))
+        counts[styleName] = (counts[styleName] ?? 0) + 1;
     return counts;
   }, [workbook]);
   const customTableStyles = workbook?.tableStyles ?? [];
@@ -294,10 +295,11 @@ export function SheetStylesSection(props: Props) {
   const mergeFromId = props.mergeFromWorkbook
     ? (sourceId: number) =>
         run(
-          (wb) => props.mergeFromWorkbook?.(wb, sourceId, onConflict) as Promise<{
-            workbook: SheetWorkbook;
-            outcomes: { name: string; action: string }[];
-          }>,
+          (wb) =>
+            props.mergeFromWorkbook?.(wb, sourceId, onConflict) as Promise<{
+              workbook: SheetWorkbook;
+              outcomes: { name: string; action: string }[];
+            }>,
           (result) => {
             const count = (action: string) =>
               result.outcomes.filter((o) => o.action === action).length;
@@ -498,12 +500,13 @@ export function SheetStylesSection(props: Props) {
             type="button"
             className={btnCls}
             onClick={() =>
-              run((wb) =>
-                props.modifyCellStyle?.(wb, styleName, {
-                  fontColor: fontColor || '#000000',
-                  fillColor: fillColor || '#ffff00',
-                  bold,
-                }) as Promise<{ workbook: SheetWorkbook }>,
+              run(
+                (wb) =>
+                  props.modifyCellStyle?.(wb, styleName, {
+                    fontColor: fontColor || '#000000',
+                    fillColor: fillColor || '#ffff00',
+                    bold,
+                  }) as Promise<{ workbook: SheetWorkbook }>,
               )
             }
           >
@@ -810,7 +813,14 @@ interface StyleGalleryProps {
 }
 
 /** Preview gallery: clicking a style selects it and applies it to the range. */
-function StyleGallery({ categories, cellStyles, styleName, density, assignedCounts, onPick }: StyleGalleryProps) {
+function StyleGallery({
+  categories,
+  cellStyles,
+  styleName,
+  density,
+  assignedCounts,
+  onPick,
+}: StyleGalleryProps) {
   const swatchPadding = density === 'comfortable' ? 'px-2 py-2' : 'px-1.5 py-1';
   const { t } = useTranslation();
   return (

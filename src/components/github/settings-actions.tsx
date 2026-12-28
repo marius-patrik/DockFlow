@@ -551,7 +551,8 @@ function Environments({ fullName }: { fullName: string }) {
           />
         </div>
         <div className="grid gap-1 text-xs text-muted-foreground">
-          <label htmlFor="environment-wait-timer">{t('repository.settingsPage.waitTimer')}</label>
+          {t('repository.settingsPage.waitTimer')}
+          <label htmlFor="environment-wait-timer">Wait timer (minutes)</label>
           <NumericInput
             id="environment-wait-timer"
             min={0}

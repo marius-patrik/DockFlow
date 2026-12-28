@@ -536,8 +536,8 @@ export function defaultShellLayout(seed: ShellLayoutSeed = {}): ShellLayoutConfi
         // purely as data (Dockflow: custom, macOS: macos, Windows: windows).
         inst('window-controls', 'titlebar'),
         inst('menubar', 'titlebar'),
-        inst('window-title', 'titlebar'),
         inst('app-version', 'titlebar'),
+        inst('window-title', 'titlebar'),
         // Global toolbar sits at the right of the titlebar by default;
         // the header omnibar (when seeded there) takes the flex space,
         // otherwise a spacer pushes the toolbar right.
@@ -813,4 +813,4 @@ export function findShellElementInstance(
   }
   return null;
 }
-  /** Global settings.json keys this element owns; shown by Configure… */
+/** Global settings.json keys this element owns; shown by Configure… */

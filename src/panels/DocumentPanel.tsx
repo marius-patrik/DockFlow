@@ -15,6 +15,7 @@ import {
 import { Code2, FilePlus2, FileText, Save } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { loadDefaultDesign } from '@/components/document/DocumentDesignBar';
 import { DocumentSidebar, type DocumentSidebarTab } from '@/components/document/DocumentSidebar';
 import { PdfTools, RedactOverlay } from '@/components/document/PdfTools';
 import { type SourceApi, SourceEditor } from '@/components/document/SourceEditor';
@@ -49,17 +50,14 @@ import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import {
   applyMarginPreset,
-  applyPageSetupToTypstSource,
   DEFAULT_DOCUMENT_PAGE_SETUP,
   DOCUMENT_EXTENSIONS,
   DOCUMENT_PANEL_ID,
-  DOCUMENT_TEMPLATES,
   type DocumentComment,
   type DocumentMode,
   type DocumentPageSetup,
   type DocumentSource,
   type DocumentStateData,
-  type DocumentTemplateId,
   documentExtension,
   documentFileKey,
   documentPanelId,
@@ -73,7 +71,6 @@ import {
   type MarginPresetId,
   marginPresetFor,
   modeForPath,
-  normalizePageSetup,
   OPEN_DOCUMENT_EVENT,
   OPEN_PDF_EVENT,
   type OpenDocumentDetail,
@@ -86,13 +83,13 @@ import {
   pandocFormatForExtension,
   registerDocumentCommandHandler,
   runDocumentCommand,
-  sourceStatistics,
   takePendingDocumentSource,
-  templatePreviewBlocks,
-  tiptapStatistics,
   wirePageSetup,
   withPageMargins,
 } from '@/lib/document';
+import { applyPageSetupToTypstSource, normalizePageSetup } from '@/lib/document/page-setup';
+import { normalizeStyleSets } from '@/lib/document/style-sets/normalize-style-sets';
+import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';
 import {
   type CapturedFormatting,
   type DocumentStyle,
@@ -100,10 +97,14 @@ import {
   styleCatalogue,
   stylesInUse,
 } from '@/lib/document/styles';
-import { loadDefaultDesign } from '@/components/document/DocumentDesignBar';
+import {
+  DOCUMENT_TEMPLATES,
+  type DocumentTemplateId,
+  sourceStatistics,
+  templatePreviewBlocks,
+  tiptapStatistics,
+} from '@/lib/document/templates';
 import { loadDocumentMirror, saveDocumentMirror } from '@/lib/document-mirror';
-import { normalizeStyleSets } from '@/lib/document/style-sets/normalize-style-sets';
-import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';
 import { nodePlainText, outlineFromDoc, outlineFromSource } from '@/lib/document-outline';
 import type { TiptapNode } from '@/lib/document-types';
 import { useKeyCommand } from '@/lib/keybindings';
@@ -1409,13 +1410,23 @@ function DocumentWorkspace({
               markDirty();
             }}
             capturedFormatting={capturedFormatting}
+            savedStyleSets={savedStyleSets}
+            activeStyleSetId={activeStyleSetId}
+            onStyleSetStateChange={(sets, activeId) => {
+              setSavedStyleSets(sets);
+              setActiveStyleSetId(activeId);
+              markDirty();
+            }}
+            onClearDirectFormatting={() => wysiwygRef.current?.clearDirectFormatting()}
+            onClearStyleKeepingDirect={() => wysiwygRef.current?.clearStyleKeepingDirect()}
+            onInsertStyleSeparator={() => wysiwygRef.current?.insertStyleSeparator()}
           />
         ) : null}
         {loading ? (
           <div className="grid flex-1 gap-3 p-6">
             <Skeleton className="mx-auto h-[70vh] w-full max-w-2xl" />
             <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-              <HoverAnimatedIcon icon={LoaderCircleIcon} size={15} className="animate-spin" />
+              <HoverAnimatedIcon icon={LoaderCircleIcon} size={16} className="animate-spin" />
               {t('document.loading', { title, defaultValue: `Loading ${title}…` })}
             </p>
           </div>
@@ -1807,7 +1818,7 @@ function TemplatePreview({ doc }: { doc: unknown }) {
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none block aspect-[3/4] w-full overflow-hidden rounded-sm border border-zinc-200 bg-white px-2.5 py-2 text-left text-zinc-800 shadow-sm"
+      className="pointer-events-none block aspect-[3/4] w-full overflow-hidden rounded-sm border border-black/10 bg-white px-2.5 py-2 text-left text-black/80 shadow-sm"
     >
       {blocks.map((block, index) => (
         <span
@@ -1816,7 +1827,7 @@ function TemplatePreview({ doc }: { doc: unknown }) {
           className={
             block.kind === 'heading'
               ? `block truncate font-semibold ${block.level === 1 ? 'mb-1 text-[9px]' : 'mt-1 text-[7.5px]'}`
-              : 'block truncate text-[6.5px] leading-[1.5] text-zinc-600'
+              : 'block truncate text-[6.5px] leading-[1.5] text-black/60'
           }
         >
           {block.kind === 'listItem' ? `• ${block.text}` : block.text || '\u00a0'}
@@ -1943,7 +1954,7 @@ function DocumentEmptyState({
       <Empty className="min-h-full min-w-0">
         <EmptyHeader className="min-w-0">
           <EmptyMedia variant="icon">
-            <HoverAnimatedIcon icon={FileTextIcon} size={28} />
+            <HoverAnimatedIcon icon={FileTextIcon} size={20} />
           </EmptyMedia>
           <EmptyTitle>{t('document.title', 'Document')}</EmptyTitle>
           <EmptyDescription>
@@ -2041,7 +2052,7 @@ function DocumentEmptyState({
                 disabled={!path.trim()}
                 onClick={() => onOpenSource({ kind: 'path', path: path.trim() })}
               >
-                <HoverAnimatedIcon icon={FolderOpenIcon} size={15} />
+                <HoverAnimatedIcon icon={FolderOpenIcon} size={16} />
                 {t('document.openAction', 'Open')}
               </Button>
             </div>
@@ -2063,7 +2074,7 @@ function DocumentEmptyState({
                 disabled={!url.trim()}
                 onClick={() => onOpenSource({ kind: 'url', url: url.trim() })}
               >
-                <HoverAnimatedIcon icon={LinkIcon} size={15} />
+                <HoverAnimatedIcon icon={LinkIcon} size={16} />
                 {t('document.openAction', 'Open')}
               </Button>
             </div>

@@ -590,6 +590,53 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_view3d_collisions') &&
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_view3d_exportGltf'),
 );
+// Slice 41: STEP/VRML models, enclosure, presentation, STEP board export.
+const stepModel = await import('../src/lib/kicad/step-model');
+const vrmlModel = await import('../src/lib/kicad/vrml-model');
+const modelMesh = await import('../src/lib/kicad/model-mesh');
+const stepText = stepModel.exportStepMeshes(
+  [modelMesh.boxMesh('R1', [0, 0, 0.4], [2, 1.25, 0.8])],
+  'smoke',
+);
+const parsedStep = stepModel.parseStepModel(stepText);
+check(
+  '3d STEP model parse',
+  parsedStep.meshes.length === 1 && parsedStep.meshes[0]!.faces.length === 12,
+);
+const parsedVrml = vrmlModel.parseVrmlModel(
+  '#VRML V2.0 utf8\nShape { appearance Appearance { material Material { diffuseColor 0 1 0 } } geometry Box { size 2 1 3 } }',
+);
+check('3d VRML model parse', parsedVrml.meshes.length === 1);
+const ref41 = board10.footprints[0]?.reference ?? 'R1';
+const scene41 = view3d.buildBoardScene(board10, {
+  modelMeshes: { [ref41]: parsedStep.meshes },
+  enclosure: { meshes: parsedVrml.meshes, opacity: 0.3 },
+});
+check(
+  '3d model mesh + enclosure in scene',
+  scene41.boxes.some((b) => b.kind === 'model') &&
+    scene41.boxes.some((b) => b.kind === 'enclosure' && b.opacity === 0.3),
+);
+const boardStep41 = view3d.exportBoardStep(board10, {
+  modelMeshes: { [ref41]: parsedStep.meshes },
+  excludeReferences: board10.footprints.slice(1).map((fp) => fp.reference),
+});
+const reparsed41 = stepModel.parseStepModel(boardStep41);
+check(
+  '3d STEP board export filtered round-trip',
+  reparsed41.meshes.some((m) => m.name === ref41) && reparsed41.meshes.length === 2,
+);
+check(
+  '3d presentation normalise',
+  view3d.normalizePresentation({ mode: 'fast', lightIntensity: 99 }).lightIntensity === 3,
+);
+check(
+  'MCP view3d model tools projected',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_view3d_model') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_view3d_resolveModel') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_view3d_exportStep') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_view3d_enclosure'),
+);
 // Slice 12: symbol editor engine.
 const symbolEditor = await import('../src/lib/kicad/symbol-editor');
 const wizard12 = symbolEditor.wizardSymbol({ kind: 'qfp', name: 'QFP32', pinCount: 32 });
@@ -1826,7 +1873,11 @@ ps39 = settings39.upsertNetClass(ps39, {
   patterns: ['VBUS*'],
   members: ['VBUS'],
 }).settings;
-ps39 = { ...ps39, modelSearchPaths: ['${KIPRJMOD}/models'], spiceLibraryPaths: ['${KIPRJMOD}/spice'] };
+ps39 = {
+  ...ps39,
+  modelSearchPaths: ['${KIPRJMOD}/models'],
+  spiceLibraryPaths: ['${KIPRJMOD}/spice'],
+};
 const written39 = settings39.writeProjectSettings(project39.defaultProject('smoke'), ps39);
 const reread39 = settings39.readProjectSettings(
   project39.parseProject(project39.serializeProject(written39)),
@@ -1849,18 +1900,39 @@ check(
   ),
 );
 
-
 // Slice 40: board navigation (filter/find/measure/inspect) + MCP.
 const nav40 = await import('../src/lib/kicad/board-navigation');
 const board40 = await import('../src/lib/kicad/board');
 const b40 = {
   ...board40.emptyBoard(),
   nets: [{ id: 1, name: 'VBUS' }],
-  footprints: [{
-    uuid: 'fp1', libId: 'R_0603', reference: 'R1', value: '10k', x: 10, y: 10,
-    angle: 0, layer: 'F.Cu', courtyardWidth: 3, courtyardHeight: 2,
-    pads: [{ number: '1', type: 'smd', shape: 'rect', x: -0.8, y: 0, width: 0.8, height: 0.8, layers: ['F.Cu'], netId: 1 }],
-  }],
+  footprints: [
+    {
+      uuid: 'fp1',
+      libId: 'R_0603',
+      reference: 'R1',
+      value: '10k',
+      x: 10,
+      y: 10,
+      angle: 0,
+      layer: 'F.Cu',
+      courtyardWidth: 3,
+      courtyardHeight: 2,
+      pads: [
+        {
+          number: '1',
+          type: 'smd',
+          shape: 'rect',
+          x: -0.8,
+          y: 0,
+          width: 0.8,
+          height: 0.8,
+          layers: ['F.Cu'],
+          netId: 1,
+        },
+      ],
+    },
+  ],
   tracks: [{ uuid: 't1', start: [9.2, 10], end: [20, 10], width: 0.5, layer: 'F.Cu', netId: 1 }],
 };
 check(
@@ -1875,11 +1947,19 @@ check(
 );
 check(
   'MCP navigation tools projected (slice 40)',
-  ['catalogue', 'filter', 'boxSelect', 'cycle', 'find', 'measure', 'inspectNet', 'inspectLength', 'inspectClearance', 'zoomFit'].every(
-    (name) => kicadTools.some((tool) => tool.name === `dockflow_kicad_navigation_${name}`),
-  ),
+  [
+    'catalogue',
+    'filter',
+    'boxSelect',
+    'cycle',
+    'find',
+    'measure',
+    'inspectNet',
+    'inspectLength',
+    'inspectClearance',
+    'zoomFit',
+  ].every((name) => kicadTools.some((tool) => tool.name === `dockflow_kicad_navigation_${name}`)),
 );
-
 
 // Slice 41: project home (recent/tree/gallery/scan/title block) + MCP.
 const home41 = await import('../src/lib/kicad/project-home');
@@ -1920,7 +2000,6 @@ check(
   ),
 );
 
-
 // Slice 42: schematic canvas (pan/zoom/grid/snap/cursor/rulers) + MCP.
 const canvas42 = await import('../src/lib/kicad/schematic-canvas');
 const view42 = { x: 40, y: 40, scale: 4 };
@@ -1935,8 +2014,10 @@ check(
       grid42.xs.length > 100 &&
       canvas42.snapSheetPoint({ x: 1.4, y: 2.6 }, 1.27, true).x === 1.27 &&
       canvas42.snapSheetPoint({ x: 1.4, y: 2.6 }, 1.27, true, true).x === 1.4 &&
-      canvas42.cursorGeometry('full-crosshair', { x: 10, y: 10 }, view42, { width: 800, height: 600 })
-        .segments.length === 2 &&
+      canvas42.cursorGeometry('full-crosshair', { x: 10, y: 10 }, view42, {
+        width: 800,
+        height: 600,
+      }).segments.length === 2 &&
       canvas42.rulerTicks(view42, { width: 800, height: 600 }, 'x').some((tick) => tick.major) &&
       canvas42.coordinateReadout({ x: 13, y: 14 }, { x: 10, y: 10 }).distanceMm === 5,
   ),
@@ -2004,7 +2085,6 @@ check(
     kicadTools.some((tool) => tool.name === `dockflow_kicad_schematicClipboard_${name}`),
   ),
 );
-
 
 console.log(`  kicad tools total: ${kicadTools.length}`);
 

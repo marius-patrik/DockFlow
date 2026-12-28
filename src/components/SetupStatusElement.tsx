@@ -53,7 +53,7 @@ export function SetupStatusElement() {
           <DialogHeader className="sr-only">
             <DialogTitle>Setup</DialogTitle>
           </DialogHeader>
-          <SetupChecklist dismissible={false} />
+          <SetupChecklist embedded />
           {extraAttention.length > 0 ? (
             <ul
               className="flex flex-col gap-2 text-base leading-relaxed"
