@@ -3,6 +3,7 @@ import {
   openTypeFeatures,
   typstUnderlineDash,
 } from '../../lib/document/character-format';
+import { contentControlTypst } from '../../lib/document/content-controls';
 import { normalizeStyleId, typstStyleFunction } from '../../lib/document/styles';
 import {
   formatCitation,
@@ -56,6 +57,10 @@ export function inlineToTypst(node: TiptapNode, unsupported: Set<string>): strin
   if (node.type === 'tocEntryMark' || node.type === 'indexMark' || node.type === 'authorityMark') {
     const marker = encodeURIComponent(JSON.stringify(node.attrs ?? {}));
     return `#metadata("dockflow-${node.type}:${marker}");`;
+  if (node.type === 'contentControl') {
+    // Structured document tag: metadata marker carries the full
+    // model, the box renders the value (never the placeholder).
+    return contentControlTypst(node.attrs?.control);
   }
   if (node.type === 'image') {
     const src = String(node.attrs?.src ?? '');

@@ -6496,3 +6496,16 @@ Older entries: `docs/maintenance-log-archive.md`.
 
 - 2026-12-28: Slide slice 19 Record (§9, plan `docs/plans/slide-record.md`, stacked on slice 18): studio camera/mic/notes/teleprompter, per-slide narration retake/clear + timings, timed ink, pause/resume/advance, captions from transcript + cue edit, video export quality/format/use-timings/seconds-per-slide with cameo overlay + progress/cancel, screen recording, audio insert; `presentations.recordCatalogue`/`recordOp` auto-MCP; 11 parity boxes flipped (223 checked / 374 open). WMV encode, Stream publish, server transcription partial.
 - 2026-12-28: theme CI track — registered activitybar-start radius/width/label, stock `--min-target-size`, completed windows-xp foreground palette (contrast green), theme-stack smoke 7 profiles, palette/shell literals routed to theme tokens (ratchet baselines shrunk).
+- 2026-12-28: Document §11 content controls (plan
+  `docs/plans/document-content-controls.md`): pure engine
+  `src/lib/document/content-controls.ts` (10 kinds, properties,
+  repeating section, group lock propagation, in-model XML mapping
+  both ways, protection interplay via `review.ts` canEdit, Typst
+  marker round-trip), inline atom node view + Content Controls bar
+  (insert gallery, properties, design mode, XML mapping pane,
+  EN/CS/SK), protection `filterTransaction` plugin (form-filling:
+  only control values + legacy form field results change),
+  `document.contentControls.*` auto-MCP. 3 parity boxes flipped
+  (307 checked / 482 open on dev; 320/469 built); box 720 legacy
+  form-field protection built + unit-tested, stays open pending
+  live-editor verification. No new deps, no schema change.
