@@ -226,7 +226,7 @@ export const WindowRulesEditor = memo(function WindowRulesEditor() {
             <Select
               value={draft.snapZone}
               disabled={draft.mode !== 'floating'}
-              onValueChange={(value) => setDraft({ ...draft, snapZone: value })}
+              onValueChange={(value) => value && setDraft({ ...draft, snapZone: value })}
             >
               <SelectTrigger className="h-8 w-40">
                 <SelectValue />
@@ -247,7 +247,7 @@ export const WindowRulesEditor = memo(function WindowRulesEditor() {
             <Label>{t('windowManager.rules.workspace', { defaultValue: 'Workspace' })}</Label>
             <Select
               value={draft.workspaceId}
-              onValueChange={(value) => setDraft({ ...draft, workspaceId: value })}
+              onValueChange={(value) => value && setDraft({ ...draft, workspaceId: value })}
             >
               <SelectTrigger className="h-8 w-44">
                 <SelectValue />

@@ -539,7 +539,7 @@ export function CamSection({
                         ...op,
                         surface: {
                           ...op.surface,
-                          kind: op.surface.kind ?? 'plane',
+                          kind: op.surface?.kind ?? 'plane',
                           amplitudeMm: v,
                         },
                       }),

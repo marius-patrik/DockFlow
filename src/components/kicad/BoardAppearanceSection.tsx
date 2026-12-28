@@ -457,3 +457,4 @@ export function BoardAppearanceSection({
     </div>
   );
 }
+        <div key={`${entry.kind}-${entry.name}`} className="flex items-center gap-1 text-xs">

@@ -3,8 +3,8 @@ import { CONTEXTUAL_HELP_TOPICS, contextualHelpTopic } from '../../src/lib/help/
 
 describe('contextual help topics', () => {
   test('the complex surfaces resolve to a topic', () => {
-    for (const panelId of ['keychain', 'data', 'flow', 'settings']) {
-      expect(contextualHelpTopic(panelId)?.panelId).toBe(panelId);
+    for (const panelId of ['keychain', 'data', 'flow', 'settings'] as const) {
+      expect(contextualHelpTopic(panelId)?.panelId ?? '').toBe(panelId);
     }
   });
 

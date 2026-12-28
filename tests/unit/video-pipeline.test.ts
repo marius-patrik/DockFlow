@@ -129,3 +129,4 @@ describe('video pipeline (§31)', () => {
     expect(payload.text).toContain('Pipeline: remux');
   });
 });
+    expect(VIDEO_WORKER_CAPS.map((c): string => c.kind).sort()).toEqual(

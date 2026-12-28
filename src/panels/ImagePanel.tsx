@@ -32,6 +32,8 @@ import { DetailSection } from '@/components/image/DetailSection';
 import { EdgeStatesSection } from '@/components/image/EdgeStatesSection';
 import { EngineSection } from '@/components/image/EngineSection';
 import { FilterGallerySection } from '@/components/image/FilterGallerySection';
+import { HistoryVerifySection } from '@/components/image/HistoryVerifySection';
+import { GeneratorsSection } from '@/components/image/GeneratorsSection';
 import { ImportSection } from '@/components/image/ImportSection';
 import { InteractiveSection } from '@/components/image/InteractiveSection';
 import { LayersSection } from '@/components/image/LayersSection';
@@ -42,6 +44,7 @@ import { PrepressSection } from '@/components/image/PrepressSection';
 import { PresetsSection } from '@/components/image/PresetsSection';
 import { RawPanelsSection } from '@/components/image/RawPanelsSection';
 import { RawSection } from '@/components/image/RawSection';
+import { RetouchVerifySection } from '@/components/image/RetouchVerifySection';
 import { ScriptingSection } from '@/components/image/ScriptingSection';
 import { SelectionSection } from '@/components/image/SelectionSection';
 import { TimelineSection } from '@/components/image/TimelineSection';
@@ -63,6 +66,36 @@ import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
 type Doc = RouterOutputs['image']['get'];
 type Layer = Doc['layers'][number];
+const LAYER_BLEND_MODES = [
+  'normal',
+  'dissolve',
+  'darken',
+  'multiply',
+  'color-burn',
+  'linear-burn',
+  'darker-color',
+  'lighten',
+  'screen',
+  'color-dodge',
+  'linear-dodge',
+  'lighter-color',
+  'overlay',
+  'soft-light',
+  'hard-light',
+  'vivid-light',
+  'linear-light',
+  'pin-light',
+  'hard-mix',
+  'difference',
+  'exclusion',
+  'subtract',
+  'divide',
+  'hue',
+  'saturation',
+  'color',
+  'luminosity',
+] as const;
+type LayerBlendMode = (typeof LAYER_BLEND_MODES)[number];
 const TILE = 256;
 
 /** WebGPU tile renderer: each layer bitmap is split into 256px tile
@@ -1799,6 +1832,9 @@ export function ImagePanel() {
             <TypeShapeVerifySection doc={doc} />
             <PaintingVerifySection doc={doc} />
             <AdjustmentsVerifySection doc={doc} />
+            <RetouchVerifySection doc={doc} />
+            <HistoryVerifySection doc={doc} />
+            <GeneratorsSection doc={doc} />
           </>
         )}
         {doc && (
@@ -2142,39 +2178,14 @@ export function ImagePanel() {
                   updateLayer.mutate({
                     id: docId,
                     layerId: layer.id,
-                    blendMode: e.target.value as Layer['blendMode'],
+                    blendMode:
+                      LAYER_BLEND_MODES.find(
+                        (mode): mode is LayerBlendMode => mode === e.target.value,
+                      ) ?? 'normal',
                   })
                 }
               >
-                {[
-                  'normal',
-                  'dissolve',
-                  'darken',
-                  'multiply',
-                  'color-burn',
-                  'linear-burn',
-                  'darker-color',
-                  'lighten',
-                  'screen',
-                  'color-dodge',
-                  'linear-dodge',
-                  'lighter-color',
-                  'overlay',
-                  'soft-light',
-                  'hard-light',
-                  'vivid-light',
-                  'linear-light',
-                  'pin-light',
-                  'hard-mix',
-                  'difference',
-                  'exclusion',
-                  'subtract',
-                  'divide',
-                  'hue',
-                  'saturation',
-                  'color',
-                  'luminosity',
-                ].map((m) => (
+                {LAYER_BLEND_MODES.map((m) => (
                   <option key={m} value={m}>
                     {m}
                   </option>

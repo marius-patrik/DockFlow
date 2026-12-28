@@ -136,7 +136,7 @@ describe('uv maps', () => {
     expect(mesh.uv?.maps.map((m) => m.name)).toEqual(['UVMap', 'Lightmap']);
     expect(mesh.uv?.activeIndex).toBe(1);
     mesh = applyUvMapOperator(mesh, 'copyToActive', { index: 0 });
-    expect(activeUvs(mesh)).toEqual(mesh.uv?.maps[0]?.uvs);
+    expect(activeUvs(mesh)).toEqual(mesh.uv?.maps[0]?.uvs ?? []);
     mesh = applyUvMapOperator(mesh, 'rename', { index: 1, name: 'UVMap' });
     expect(mesh.uv?.maps[1]?.name).toBe('Lightmap');
     mesh = applyUvMapOperator(mesh, 'setRender', { index: 1 });

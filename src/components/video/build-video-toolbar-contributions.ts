@@ -446,3 +446,16 @@ export function buildVideoToolbarContributions(params: VideoToolbarParams): Tool
       : [],
   };
 }
+import { formatAudioTrackLabel } from '@/lib/video-audio-codecs';
+        disabled: !opened || opened.audioTracks.length < 1,
+            id: 'video.audio.none',
+            label: 'None (video only)',
+            checked: options.audioStream === -1,
+            onSelect: () => reopen({ ...options, audioStream: -1 }),
+          ...(opened?.audioTracks ?? []).map((track) => ({
+            id: `video.audio.${track.index}`,
+            label: formatAudioTrackLabel(track),
+            checked:
+              options.audioStream === track.index ||
+              (options.audioStream === null && track.isDefault),
+            onSelect: () => reopen({ ...options, audioStream: track.index }),

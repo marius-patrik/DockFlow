@@ -25,6 +25,9 @@ const documentMirrorSchema = z.object({
     // Header & Footer config (docs/plans/document-header-footer.md);
     // normalised on restore, absent in older mirrors.
     headerFooter: z.unknown().optional(),
+    // Design tab config (docs/plans/document-design.md); normalised
+    // on restore, absent in older mirrors.
+    design: z.unknown().optional(),
   }),
   comments: z.array(
     z.object({
