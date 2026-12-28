@@ -3,9 +3,17 @@ import { cn } from 'cn';
 import { Link2, Lock, MessageSquare, Share2, Unlock, Users } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { CollaborationRequiredField } from '@/components/cad/collaboration-required-field';
+import { FormErrorSummary, focusFormField } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import {
+  type CadCollaborationFormMessages,
+  cadCollaborationFormErrors,
+} from '@/lib/cad/cad-collaboration-form-errors';
 import type { CadDesign } from '@/lib/cad-types';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import type { FormFieldError } from '@/lib/form-errors/form-error-types';
 import { useTRPC } from '@/lib/trpc';
 import { withContentKeys } from '@/lib/with-content-keys';
 
@@ -61,6 +69,9 @@ export function CollaborationSection({
   const [commentBody, setCommentBody] = useState('');
   const [targetKind, setTargetKind] = useState<'design' | 'component' | 'face' | 'edge'>('design');
   const [replyBody, setReplyBody] = useState<Record<string, string>>({});
+  const [shareErrors, setShareErrors] = useState<FormFieldError[]>([]);
+  const [commentErrors, setCommentErrors] = useState<FormFieldError[]>([]);
+  const [replyErrors, setReplyErrors] = useState<Record<string, FormFieldError[]>>({});
   const [strokes, setStrokes] = useState<{ x: number; y: number }[][]>([]);
   const drawing = useRef<{ x: number; y: number }[] | null>(null);
   const [queue, setQueue] = useState<QueuedOp[]>(() => {
@@ -152,6 +163,82 @@ export function CollaborationSection({
   const data = state.data;
   const targetLabel =
     targetKind === 'design' ? designName : (selectedFeature?.name ?? t('cadCollab.noSelection'));
+  const formMessages: CadCollaborationFormMessages = {
+    required: t('formFieldRequired'),
+    email: t('cadCollab.emailPlaceholder'),
+    emailInvalid: t('cadCollab.emailInvalid'),
+    comment: t('cadCollab.commentPlaceholder'),
+    reply: t('cadCollab.replyPlaceholder'),
+    queueOffline: t('cadCollab.queueOffline'),
+    queueNeedsSavedVersion: t('cadCollab.queueNeedsSavedVersion'),
+  };
+  const formValues = (replyId = '') => ({
+    email,
+    commentBody,
+    replyBody: replyBody[replyId] ?? '',
+    replyFieldId: `cad-collab-reply-${replyId}`,
+    designUpdatedAt: data?.designUpdatedAt,
+  });
+  const submitShare = () => {
+    const errors = cadCollaborationFormErrors('share', formValues(), formMessages);
+    setShareErrors(errors);
+    const first = firstFormErrorFieldId(errors);
+    if (first) return focusFormField(first);
+    if (designId === null) return;
+    void run(async () => {
+      await share.mutateAsync({ id: designId, email: email.trim(), role: shareRole });
+      setEmail('');
+    });
+  };
+  const submitComment = () => {
+    const errors = cadCollaborationFormErrors('comment', formValues(), formMessages);
+    setCommentErrors(errors);
+    const first = firstFormErrorFieldId(errors);
+    if (first) return focusFormField(first);
+    if (designId === null) return;
+    void run(async () => {
+      await commentAdd.mutateAsync({
+        id: designId,
+        body: commentBody,
+        target: {
+          kind: targetKind,
+          id: targetKind === 'design' ? '' : (selectedFeatureId ?? ''),
+          label: targetLabel,
+        },
+        markup: strokes.map((points) => ({ colour: '#e11d48', points })),
+      });
+      setCommentBody('');
+      setStrokes([]);
+    });
+  };
+  const submitQueue = () => {
+    const errors = cadCollaborationFormErrors('queue', formValues(), formMessages);
+    setCommentErrors(errors);
+    const first = firstFormErrorFieldId(errors);
+    if (first) return focusFormField(first);
+    persistQueue([
+      ...queue,
+      {
+        id: crypto.randomUUID(),
+        kind: 'comment',
+        baseUpdatedAt: data?.designUpdatedAt ?? '',
+        queuedAt: new Date().toISOString(),
+        body: commentBody,
+      },
+    ]);
+    setCommentBody('');
+  };
+  const submitReply = (commentId: string) => {
+    const errors = cadCollaborationFormErrors('reply', formValues(commentId), formMessages);
+    setReplyErrors({ ...replyErrors, [commentId]: errors });
+    const first = firstFormErrorFieldId(errors);
+    if (first) return focusFormField(first);
+    if (designId === null) return;
+    void run(async () => {
+      await commentReply.mutateAsync({ id: designId, commentId, body: replyBody[commentId] });
+      setReplyBody({ ...replyBody, [commentId]: '' });
+    });
+  };
 
   return (
     <div className="space-y-3">
@@ -202,12 +289,27 @@ export function CollaborationSection({
 
       {enabled && data?.permissions.share && (
         <div className="space-y-1.5">
-          <div className="flex gap-1.5">
-            <Input
+          <FormErrorSummary errors={shareErrors} />
+          <div className="flex items-end gap-1.5">
+            <CollaborationRequiredField
+              id="cad-collab-email"
+              label={t('cadCollab.emailPlaceholder')}
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
               placeholder={t('cadCollab.emailPlaceholder')}
-              aria-label={t('cadCollab.emailPlaceholder')}
+              errors={shareErrors}
+              type="email"
+              onChange={(value) => {
+                setEmail(value);
+                if (shareErrors.length > 0)
+                  setShareErrors(
+                    cadCollaborationFormErrors(
+                      'share',
+                      { ...formValues(), email: value },
+                      formMessages,
+                    ),
+                  );
+              }}
+              onEnter={submitShare}
             />
             <select
               value={shareRole}
@@ -221,16 +323,7 @@ export function CollaborationSection({
                 </option>
               ))}
             </select>
-            <Button
-              size="sm"
-              disabled={!email.includes('@')}
-              onClick={() =>
-                void run(async () => {
-                  await share.mutateAsync({ id: designId, email, role: shareRole });
-                  setEmail('');
-                })
-              }
-            >
+            <Button size="sm" disabled={share.isPending} onClick={submitShare}>
               <Share2 className="size-3.5" /> {t('cadCollab.share')}
             </Button>
           </div>
@@ -407,11 +500,25 @@ export function CollaborationSection({
             </select>
             <span className="truncate text-muted-foreground">{targetLabel}</span>
           </div>
-          <Input
+          <FormErrorSummary errors={commentErrors} />
+          <CollaborationRequiredField
+            id="cad-collab-comment"
+            label={t('cadCollab.commentPlaceholder')}
             value={commentBody}
-            onChange={(e) => setCommentBody(e.target.value)}
             placeholder={t('cadCollab.commentPlaceholder')}
-            aria-label={t('cadCollab.commentPlaceholder')}
+            errors={commentErrors}
+            onChange={(value) => {
+              setCommentBody(value);
+              if (commentErrors.length > 0)
+                setCommentErrors(
+                  cadCollaborationFormErrors(
+                    'comment',
+                    { ...formValues(), commentBody: value },
+                    formMessages,
+                  ),
+                );
+            }}
+            onEnter={submitComment}
           />
           <svg
             viewBox="0 0 100 40"
@@ -456,26 +563,7 @@ export function CollaborationSection({
             )}
           </svg>
           <div className="flex gap-1.5">
-            <Button
-              size="sm"
-              disabled={!commentBody.trim()}
-              onClick={() =>
-                void run(async () => {
-                  await commentAdd.mutateAsync({
-                    id: designId,
-                    body: commentBody,
-                    target: {
-                      kind: targetKind,
-                      id: targetKind === 'design' ? '' : (selectedFeatureId ?? ''),
-                      label: targetLabel,
-                    },
-                    markup: strokes.map((points) => ({ colour: '#e11d48', points })),
-                  });
-                  setCommentBody('');
-                  setStrokes([]);
-                })
-              }
-            >
+            <Button size="sm" disabled={commentAdd.isPending} onClick={submitComment}>
               {t('cadCollab.addComment')}
             </Button>
             {strokes.length > 0 && (
@@ -483,25 +571,7 @@ export function CollaborationSection({
                 {t('cadCollab.clearMarkup')}
               </Button>
             )}
-            <Button
-              size="sm"
-              variant="outline"
-              className="ml-auto"
-              disabled={!commentBody.trim() || !data.designUpdatedAt}
-              onClick={() => {
-                persistQueue([
-                  ...queue,
-                  {
-                    id: crypto.randomUUID(),
-                    kind: 'comment',
-                    baseUpdatedAt: data.designUpdatedAt ?? '',
-                    queuedAt: new Date().toISOString(),
-                    body: commentBody,
-                  },
-                ]);
-                setCommentBody('');
-              }}
-            >
+            <Button size="sm" variant="outline" className="ml-auto" onClick={submitQueue}>
               {t('cadCollab.queueOffline')}
             </Button>
           </div>
@@ -528,56 +598,65 @@ export function CollaborationSection({
             </div>
           ))}
           {enabled && data.permissions.comment && (
-            <div className="mt-1.5 flex gap-1.5">
-              <Input
-                value={replyBody[comment.id] ?? ''}
-                onChange={(e) => setReplyBody({ ...replyBody, [comment.id]: e.target.value })}
-                placeholder={t('cadCollab.replyPlaceholder')}
-                aria-label={t('cadCollab.replyPlaceholder')}
-                className="h-7"
-              />
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={!(replyBody[comment.id] ?? '').trim()}
-                onClick={() =>
-                  void run(async () => {
-                    await commentReply.mutateAsync({
-                      id: designId,
-                      commentId: comment.id,
-                      body: replyBody[comment.id],
-                    });
-                    setReplyBody({ ...replyBody, [comment.id]: '' });
-                  })
-                }
-              >
-                {t('cadCollab.reply')}
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() =>
-                  void run(() =>
-                    commentResolve.mutateAsync({
-                      id: designId,
-                      commentId: comment.id,
-                      resolved: !comment.resolved,
-                    }),
-                  )
-                }
-              >
-                {comment.resolved ? t('cadCollab.reopen') : t('cadCollab.resolve')}
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() =>
-                  void run(() => commentDelete.mutateAsync({ id: designId, commentId: comment.id }))
-                }
-              >
-                {t('cadCollab.delete')}
-              </Button>
-            </div>
+            <>
+              <FormErrorSummary errors={replyErrors[comment.id] ?? []} />
+              <div className="mt-1.5 flex items-end gap-1.5">
+                <CollaborationRequiredField
+                  id={`cad-collab-reply-${comment.id}`}
+                  label={t('cadCollab.replyPlaceholder')}
+                  value={replyBody[comment.id] ?? ''}
+                  placeholder={t('cadCollab.replyPlaceholder')}
+                  errors={replyErrors[comment.id] ?? []}
+                  onChange={(value) => {
+                    setReplyBody({ ...replyBody, [comment.id]: value });
+                    if ((replyErrors[comment.id] ?? []).length > 0)
+                      setReplyErrors({
+                        ...replyErrors,
+                        [comment.id]: cadCollaborationFormErrors(
+                          'reply',
+                          { ...formValues(comment.id), replyBody: value },
+                          formMessages,
+                        ),
+                      });
+                  }}
+                  onEnter={() => submitReply(comment.id)}
+                />
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={commentReply.isPending}
+                  onClick={() => submitReply(comment.id)}
+                >
+                  {t('cadCollab.reply')}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() =>
+                    void run(() =>
+                      commentResolve.mutateAsync({
+                        id: designId,
+                        commentId: comment.id,
+                        resolved: !comment.resolved,
+                      }),
+                    )
+                  }
+                >
+                  {comment.resolved ? t('cadCollab.reopen') : t('cadCollab.resolve')}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() =>
+                    void run(() =>
+                      commentDelete.mutateAsync({ id: designId, commentId: comment.id }),
+                    )
+                  }
+                >
+                  {t('cadCollab.delete')}
+                </Button>
+              </div>
+            </>
           )}
         </div>
       ))}
