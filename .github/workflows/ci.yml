@@ -458,27 +458,34 @@ jobs:
         run: bun run dead-code
 
   # Desktop-runner trial (non-required, workflow_dispatch opt-in):
-  # proves bun/tsc/biome and LF line endings on Patrik's Windows
-  # runner before DOCKFLOW_DESKTOP_RUNNER routes Typecheck there.
-  # Not in the Verify aggregator's needs; never a required check.
+  # proves the exact Typecheck provisioning (bun-deps composite,
+  # incl. its Windows caches), tsc, biome and LF line endings on
+  # Patrik's Windows runner before DOCKFLOW_DESKTOP_RUNNER routes
+  # Typecheck there; set that variable only after a green trial.
+  # Dispatch needs write access, and the head-repo guard keeps it
+  # non-fork even if the trigger ever widens: untrusted code never
+  # runs on the desktop. Not in the Verify aggregator's needs;
+  # never a required check.
   desktop-trial:
     name: Desktop runner trial
-    if: github.event_name == 'workflow_dispatch' && inputs.desktop_trial
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.desktop_trial &&
+      (github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: [self-hosted, Windows, X64, dockflow-desktop]
     timeout-minutes: 20
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
+      - name: Bun + dependencies
+        uses: ./.github/actions/bun-deps
         with:
           bun-version: ${{ env.BUN_VERSION }}
-      - name: Validate bun, install, tsc, biome, line endings
+      - name: Validate bun, tsc, biome, line endings
         shell: bash
         run: |
           set -euo pipefail
           bun --version
-          bun install --frozen-lockfile
           bun run typecheck
           bunx biome --version
           # .gitattributes forces eol=lf; any CRLF in the working
