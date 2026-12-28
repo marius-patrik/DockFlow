@@ -887,6 +887,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P1** Autofill prompt clarity (which item, which site), passkey
   confirmation naming RP + account, import report with conflicts.
 - [ ] **P2** Watchtower-style health dashboard; sharing with expiry.
+  (TODO row 65: health strip above the vault list — local score from
+  weak/reused/without-TOTP counts plus opt-in breach results, exact
+  counts beside the score, EN/CS/SK; `vaultHealth` unit-tested.
+  Sharing with expiry remains.)
 
 ### Document (+ Sheet/Slide when built)
 - [ ] **P0** Mode clarity (WYSIWYG/source/PDF), save/export states,

@@ -509,6 +509,14 @@ export default {
         site: 'The relying party domain must match the site exactly.',
       },
     },
+    health: {
+      allGood: 'All logins strong and unique',
+      breached: '{{count}} breached',
+      reused: '{{count}} reused',
+      score: 'Health {{score}}',
+      weak: '{{count}} weak',
+      withoutTotp: '{{count}} without one-time code',
+    },
     hibp: {
       badge: 'Breached',
       breached: '{{count}} passwords found in breaches',

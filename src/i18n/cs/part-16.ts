@@ -513,6 +513,14 @@ export default {
         site: 'Doména spoléhající strany musí přesně odpovídat webu.',
       },
     },
+    health: {
+      allGood: 'Všechna hesla silná a jedinečná',
+      breached: '{{count}} prolomených',
+      reused: '{{count}} opakovaných',
+      score: 'Zdraví {{score}}',
+      weak: '{{count}} slabých',
+      withoutTotp: '{{count}} bez jednorázového kódu',
+    },
     hibp: {
       badge: 'Prolomeno',
       breached: '{{count}} hesel nalezeno v únicích',
