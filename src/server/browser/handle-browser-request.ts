@@ -4,6 +4,8 @@ import { decodeBase64WithCap } from '../decode-base64-with-cap';
 import { PayloadTooLargeError, readBodyWithCap } from '../read-body-with-cap';
 import { ASSET_FILES } from './browser-assets';
 import type { BrowserSocketData } from './browser-socket-data';
+import { fetchErrorStatus } from './fetch-error-status';
+import { frameFetchResult } from './frame-fetch-result';
 import { MAX_FETCH_BODY_BYTES, upstreamFetch } from './upstream-fetch';
 import { WORKSPACE_ROOT } from './workspace-root';
 
@@ -96,20 +98,21 @@ export async function handleBrowserRequest(
         allowLocalNetwork,
         signal: request.signal,
       });
-      return new Response(result.body, {
+      // Metadata is framed into the body, never response headers:
+      // header-heavy sites (YouTube) overflow Node's 16 KB header
+      // limit in the dev proxy and fail as 500/502. See
+      // frame-fetch-result.ts.
+      return new Response(frameFetchResult(result), {
         status: 200,
         headers: {
           'content-type': 'application/octet-stream',
-          'x-dockflow-status': String(result.status),
-          'x-dockflow-status-text': encodeURIComponent(result.statusText),
-          'x-dockflow-final-url': encodeURIComponent(result.finalUrl),
-          'x-dockflow-headers': Buffer.from(JSON.stringify(result.headers)).toString('base64'),
+          'x-dockflow-frame': '1',
         },
       });
     } catch (error) {
       return Response.json(
         { error: error instanceof Error ? error.message : 'upstream fetch failed' },
-        { status: error instanceof PayloadTooLargeError ? 413 : 502 },
+        { status: fetchErrorStatus(error, request.signal.aborted) },
       );
     }
   }
