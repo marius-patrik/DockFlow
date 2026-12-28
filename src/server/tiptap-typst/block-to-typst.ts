@@ -5,8 +5,6 @@ import { coverTemplate } from '../../lib/document/insert-pages';
 import { normalizeTextObject, textObjectToText } from '../../lib/document/insert-text';
 import { documentNodeText } from '../../lib/document/links';
 import { normalizeParagraphFormat } from '../../lib/document/paragraph-format';
-import { normalizeDocumentShape } from '../../lib/document/shapes';
-import { normalizeSmartArt, smartArtToText } from '../../lib/document/smartart';
 import {
   bibliographyEntries,
   buildAuthorities,
@@ -16,11 +14,13 @@ import {
   collectIndexMarks,
   normalizeTocOptions,
 } from '../../lib/document/references';
+import { normalizeDocumentShape } from '../../lib/document/shapes';
+import { normalizeSmartArt, smartArtToText } from '../../lib/document/smartart';
 import { normalizeStyleId, typstStyleFunction } from '../../lib/document/styles';
 import type { TiptapNode } from '../../lib/document-types';
 import { getActiveCatalogue } from './active-catalogue';
-import { getActiveDocument } from './active-references';
 import { nextHeadingLabel } from './active-heading-labels';
+import { getActiveDocument } from './active-references';
 import { coverMarker } from './cover-marker';
 import { escapeTypst } from './escape-typst';
 import { inlineToTypst } from './inline-to-typst';

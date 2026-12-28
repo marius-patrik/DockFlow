@@ -27,6 +27,19 @@
  *   context-menu.yaml {kind:'context-menu',label,settings:{'general.contextMenu':{…}}}
  *   keybindings.yaml  {kind:'keybindings',label,settings:{'keybindings.overrides':{…}}}
  *   video.yaml        {kind:'video', label, settings:{'video.*':…}}
+ * A built-in profile is a RESOURCE PACK: a folder of documents under
+ * .data/resourcepacks/<pack>/ (manifest in profiles/, layers in
+ * layouts/ themes/ icons/ profiles/; the zed pack still ships as
+ * profiles/zed/*.json). The profile documents are YAML:
+ *   profiles/profile.yaml    manifest {id,label,description,stack}
+ *   profiles/layout.yaml     {kind:'layout',  label, settings:{…}}
+ *   profiles/color.yaml      {kind:'color',   label, settings:{…}}
+ *   profiles/ui-icons.yaml   {kind:'ui-icons',label, settings:{…}}
+ *   profiles/file-icons.yaml {kind:'file-icons',label,settings:{…}}
+ *   profiles/context-menu.yaml {kind:'context-menu',label,settings:{'general.contextMenu':{…}}}
+ *   profiles/keybindings.yaml  {kind:'keybindings',label,settings:{'keybindings.overrides':{…}}}
+ *   profiles/video.yaml      {kind:'video', label, settings:{'video.*':…}}
+ * A user profile folder is the same YAML documents.
  * A manifest may `extends` another profile: activation stacks the
  * parent's layers first, then the child's (docs/plans/
  * styling-profile-inheritance.md).

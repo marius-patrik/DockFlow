@@ -3313,12 +3313,14 @@ check(
       [0, 30, 0],
       [0, 0, 0],
     operation: 'new',
+    ],
   };
   const patch = await volumeOf([rectPatch]);
   expectArea('patch boundary loop area', patch.mass.area, 1200);
   const guided = await volumeOf([{ ...rectPatch, id: 'patch32g', guidePoints: [[20, 15, 6]] }]);
   check('patch guide point raises area', guided.mass.area > 1200, `(${guided.mass.area})`);
   const g0 = await volumeOf([
+    {
       ...rectPatch,
       id: 'patch32g0',
       guidePoints: [[20, 15, 6]],
@@ -3330,6 +3332,13 @@ check(
     g2.mass.area < g0.mass.area && g2.mass.area > 1200,
     `(${g2.mass.area} vs ${g0.mass.area})`,
   const guideCurve = await volumeOf([
+    },
+  ]);
+    {
+      ...rectPatch,
+      guidePoints: [[20, 15, 6]],
+  check(
+  );
       id: 'patch32gc',
       guides: [
         [
@@ -3339,6 +3348,11 @@ check(
       ],
   check('patch guide curve raises area', guideCurve.mass.area > 1200, `(${guideCurve.mass.area})`);
   const sweep = await volumeOf([
+        ],
+    },
+  ]);
+
+    {
       id: 'sweep32',
       kind: 'sweepSurface',
       name: 'Sweep rails',
@@ -3357,6 +3371,18 @@ check(
           [40, 30, 0],
   expectArea('sweep widening rail trapezoid area', sweepWide.mass.area, 900);
   const ruled = await volumeOf([
+      ],
+        [0, 0, 0],
+        [
+        ],
+      operation: 'new',
+    },
+  ]);
+    {
+      kind: 'sweepSurface',
+      profile: [
+        [20, 0, 0],
+
       id: 'ruled32',
       kind: 'ruledSurface',
       name: 'Ruled normal',
@@ -3383,6 +3409,18 @@ check(
     'ruled tangent direction shifts correspondence',
     ruledTangent.mass.area < 1200 && ruledTangent.mass.area > 0,
     `(${ruledTangent.mass.area})`,
+        [0, 0, 0],
+      ],
+        [0, 30, 0],
+      operation: 'new',
+    },
+  ]);
+    {
+      kind: 'ruledSurface',
+      edgeA: [
+  check(
+  );
+
   const trimPlane = (keepSide: 'inside' | 'outside' | 'both'): CadFeature => ({
     id: `trim32-${keepSide}`,
     kind: 'trimSurface',
@@ -3403,6 +3441,10 @@ check(
     1200,
   const trimCurve = await volumeOf([
     rectPatch,
+  );
+  expectArea(
+    600,
+    {
       id: 'trim32c',
       kind: 'trimSurface',
       name: 'Trim curve',
@@ -3412,6 +3454,13 @@ check(
         [20, 30, 0],
   expectArea('trim by curve loop half area', trimCurve.mass.area, 600);
   const trimSketch = await volumeOf([
+        [0, 0, 0],
+        [20, 0, 0],
+        [0, 30, 0],
+      ],
+    },
+  ]);
+    {
       id: 'sketch32',
       kind: 'sketch',
       name: 'Trim sketch',
@@ -3422,6 +3471,11 @@ check(
         { type: 'line', x1: 20, y1: 30, x2: 0, y2: 30 },
         { type: 'line', x1: 0, y1: 30, x2: 0, y2: 0 },
       id: 'trim32s',
+      ],
+    },
+    rectPatch,
+    {
+      kind: 'trimSurface',
       name: 'Trim sketch tool',
       tool: 'sketch',
       keepSide: 'outside',
@@ -3436,12 +3490,26 @@ check(
   expectArea('trim by face plane half area', trimFace.mass.area, 600);
   const untrimmed = await volumeOf([
     trimPlane('inside'),
+      z: 0,
+    },
+  ]);
+    rectPatch,
+    {
+      kind: 'trimSurface',
+      keepSide: 'inside',
+      face: 'right',
+
       id: 'untrim32',
       kind: 'untrimSurface',
       name: 'Untrim',
       targetFeatureId: 'trim32-inside',
   expectArea('untrim restores pre-trim area', untrimmed.mass.area, 1200);
   const extended = await volumeOf([
+    },
+  ]);
+
+    rectPatch,
+    {
       id: 'extend32',
       kind: 'extendSurface',
       name: 'Extend east',
@@ -3457,6 +3525,13 @@ check(
       id: 'extend32t',
       name: 'Extend to object',
       toPoint: [60, 15, 0],
+      distance: 10,
+    },
+  ]);
+    rectPatch,
+    {
+      kind: 'extendSurface',
+      edge: 'east',
   expectArea('extend to object area', extendedTo.mass.area, 1800);
 }
 
@@ -3685,6 +3760,14 @@ for (const name of [
   'dockflow_cad_surface_wrap',
   'dockflow_cad_surface_silhouette',
   'dockflow_cad_surface_browser',
+  'dockflow_cad_surface_resolveSweep',
+  'dockflow_cad_surface_resolvePatch',
+  'dockflow_cad_surface_resolveRuled',
+  'dockflow_cad_surface_resolveTrim',
+  'dockflow_cad_surface_resolveExtend',
+  'dockflow_cad_form_catalogue',
+  'dockflow_cad_form_primitive',
+  'dockflow_cad_form_resolve',
   'dockflow_cad_form_edit',
   'dockflow_cad_form_topology',
   'dockflow_cad_form_thicken',

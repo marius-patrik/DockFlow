@@ -40,6 +40,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 
 export interface MergeArtefactFinding {
+export interface ArtefactFinding {
   rule: string;
   path: string;
   line: number;
@@ -96,6 +97,14 @@ const BINARY_EXTENSIONS = new Set([
   '.sqlite',
 ]);
 
+// --- Conflict markers ------------------------------------------------------
+// Git conflict markers are exactly seven characters at line start,
+// followed by a space + label or end of line: `<<<<<<< ref`,
+// `||||||| base` (diff3), `=======` alone, `>>>>>>> ref`. Six or
+// eight chars, an indented marker, or a longer markdown setext
+// underline is ordinary text.
+const CONFLICT_MARKER = /^(<{7}(?:\s|$)|[|]{7}(?:\s|$)|={7}$|>{7}(?:\s|$))/;
+
 function lineAt(text: string, index: number): number {
   let line = 1;
   for (let i = 0; i < index && i < text.length; i++) if (text[i] === '\n') line++;
@@ -130,6 +139,10 @@ export function scanConflictMarkers(filePath: string, text: string): ArtefactFin
 /** Compatibility name for the same conflict-marker scan. */
 export function scanConflictMarkers(filePath: string, text: string): ArtefactFinding[] {
   return findConflictMarkers(filePath, text);
+export function findConflictMarkers(filePath: string, text: string): MergeArtefactFinding[] {
+  return scanConflictMarkers(filePath, text);
+}
+
 /** Split a JS/TS array literal body into its top-level object literals,
  * string- and comment-aware, returning each object's start line + body. */
 export function topLevelObjects(
@@ -228,6 +241,74 @@ export function scanWhatsNew(filePath: string, text: string): ArtefactFinding[] 
 
 export function findConflictMarkers(filePath: string, text: string): MergeArtefactFinding[] {
   return scanConflictMarkers(filePath, text);
+/** Index of the closing quote of the JSON string starting at `start`. */
+function jsonStringEnd(text: string, start: number): number {
+  let j = start + 1;
+  while (j < text.length && text[j] !== '"') {
+    if (text[j] === '\\') j++;
+    j++;
+  }
+  return j;
+}
+
+type JsonFrame = { keys: Set<string> | null; expectKey: boolean };
+/** Record a string token against the innermost object frame; returns a
+ * finding when it repeats a key already seen in that object. */
+function recordJsonKey(
+  filePath: string,
+  frame: JsonFrame | undefined,
+  raw: string,
+  line: number,
+): ArtefactFinding | null {
+  if (!frame?.keys || !frame.expectKey) return null;
+  let key = raw;
+  try {
+    key = JSON.parse(raw) as string;
+  } catch {
+    /* keep raw */
+  frame.expectKey = false;
+  if (!frame.keys.has(key)) {
+    frame.keys.add(key);
+    return null;
+  return {
+    rule: 'duplicate-json-key',
+    path: filePath,
+    line,
+    detail: `duplicate key ${JSON.stringify(key)} in one object — fused merge, earlier value silently lost`,
+  };
+/** Duplicate keys in one JSON object: JSON.parse keeps the last value,
+ * so a fused profile/settings merge loses keys silently. Also reports
+ * invalid JSON (a missing comma from a fused merge) with its line. */
+export function scanJson(filePath: string, text: string): ArtefactFinding[] {
+    JSON.parse(text);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    const position = /position (\d+)/.exec(message);
+    const line = position ? text.slice(0, Number(position[1])).split('\n').length : 1;
+    return [{ rule: 'invalid-json', path: filePath, line, detail: message }];
+  const findings: ArtefactFinding[] = [];
+  const stack: JsonFrame[] = [];
+  let line = 1;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '\n') line++;
+    else if (ch === '"') {
+      const j = jsonStringEnd(text, i);
+      const finding = recordJsonKey(filePath, stack[stack.length - 1], text.slice(i, j + 1), line);
+      if (finding) findings.push(finding);
+      i = j;
+    } else if (ch === '{') stack.push({ keys: new Set(), expectKey: true });
+    else if (ch === '[') stack.push({ keys: null, expectKey: false });
+    else if (ch === '}' || ch === ']') stack.pop();
+    else if (ch === ',') {
+      const top = stack[stack.length - 1];
+      if (top?.keys) top.expectKey = true;
+    }
+  return findings;
+export function scanText(filePath: string, text: string): ArtefactFinding[] {
+  const findings = scanConflictMarkers(filePath, text);
+  if (filePath.endsWith('whats-new.ts')) findings.push(...scanWhatsNew(filePath, text));
+  if (filePath.toLowerCase().endsWith('.json')) findings.push(...scanJson(filePath, text));
 }
 
 // --- JSON: validity + duplicate keys ---------------------------------------
