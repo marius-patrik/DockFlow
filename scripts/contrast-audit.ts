@@ -11,8 +11,6 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseYaml } from '../src/lib/parse-yaml';
 
-import { parseYaml } from '../src/lib/parse-yaml';
-
 const root = path.join(import.meta.dir, '..');
 type Rgba = [number, number, number, number];
 
