@@ -863,6 +863,9 @@ svg.lucide.size-40,
   --window-control-disc-radius: 999px;
   --window-control-disc-hover-filter: brightness(1.1);
   --window-control-glyph-foreground: var(--foreground);
+  --window-control-foreground: var(--foreground);
+  --window-control-hover-background: var(--shell-accent);
+  --window-control-size: 12px;
   --window-control-glyph-size: calc(var(--window-control-disc-size) * 0.65);
   --window-control-maximize-glyph-size: var(--window-control-glyph-size);
   --window-control-glyph-opacity: 0;
@@ -985,19 +988,12 @@ svg.lucide.size-40,
   --segmented-active-foreground: var(--foreground);
   --kbd-height: 1.25rem;
   --kbd-min-width: 1.25rem;
-  --kbd-padding-x: 0.3125rem;
+  --kbd-padding-x: 0.25rem;
   --kbd-radius: var(--radius-sm);
-  --kbd-background: color-mix(in oklch, var(--foreground) 6%, transparent);
+  --kbd-background: var(--muted);
   --kbd-foreground: var(--muted-foreground);
-  --kbd-border: color-mix(in oklch, var(--foreground) 12%, transparent);
-  --kbd-shadow: inset 0 -1px 0 color-mix(in oklch, var(--foreground) 10%, transparent);
-  --kbd-gap: 0.1875rem;
-  --kbd-chord-gap: 0.5rem;
-  --kbd-font-size: 0.6875rem;
+  --kbd-font-size: 0.75rem;
   --kbd-font-weight: 500;
-  --menu-shortcut-gap: 1rem;
-  --menu-border-color: color-mix(in oklch, var(--foreground) 10%, transparent);
-  --account-menu-width: 15rem;
   --tab-background: var(--muted);
   --tab-foreground: var(--muted-foreground);
   --tab-active-background: var(--background);
@@ -6243,6 +6239,87 @@ html[data-preview-tab-italic="off"] [data-preview-tab] .italic {
   width: var(--icon-size);
   height: var(--icon-size);
 }
+  /* Icon scale: --icon-size is the base (size-4); the steps derive from
+     it in :root below so one override rescales every icon. */
+  --icon-size-xs: calc(var(--icon-size) * 0.75);
+  --icon-size-xl: calc(var(--icon-size) * 1.5);
+/* Icon size everywhere: lucide SVGs and animated-icon wrappers sized
+   with Tailwind size-* utilities follow --icon-size at the same ratio
+   (size-4 = base). Explicit var sizes (size-(--activitybar-icon-size))
+   and non-icon boxes are untouched; defaults reproduce size-* exactly. */
+[data-icon].size-2 {
+  width: calc(var(--icon-size) * 0.5);
+  height: calc(var(--icon-size) * 0.5);
+[data-icon].size-2\.5 {
+  width: calc(var(--icon-size) * 0.625);
+  height: calc(var(--icon-size) * 0.625);
+[data-icon].size-3 {
+  width: var(--icon-size-xs);
+  height: var(--icon-size-xs);
+[data-icon].size-5 {
+[data-icon].size-6 {
+  width: var(--icon-size-xl);
+  height: var(--icon-size-xl);
+[data-icon].size-7 {
+  width: calc(var(--icon-size) * 1.75);
+  height: calc(var(--icon-size) * 1.75);
+[data-icon].size-8 {
+  width: calc(var(--icon-size) * 2);
+  height: calc(var(--icon-size) * 2);
+[data-icon].size-9 {
+  width: calc(var(--icon-size) * 2.25);
+  height: calc(var(--icon-size) * 2.25);
+[data-icon].size-10 {
+  width: calc(var(--icon-size) * 2.5);
+  height: calc(var(--icon-size) * 2.5);
+[data-icon].size-12 {
+  width: calc(var(--icon-size) * 3);
+  height: calc(var(--icon-size) * 3);
+  --empty-state-icon-size: 40px;
+  --activitybar-icon-size: 20px;
+  --empty-state-media-size: var(--empty-state-icon-size);
+  --account-chevron-size: 1rem;
+  /* Setup checklist (flat list, no card) + dialog (docs/plans/setup-panel-redesign.md):
+  --setup-width: 30rem;
+  --setup-title-size: 1.125rem;
+  --setup-label-size: 0.9375rem;
+  --setup-hint-size: 0.875rem;
+  --setup-progress-height: 0.25rem;
+  --setup-row-padding-x: 0.75rem;
+  --setup-row-padding-y: 0.8125rem;
+  --setup-chip-size: 1.5rem;
+  --setup-chip-background: transparent;
+  --setup-chip-done-background: transparent;
+  --setup-chip-done-foreground: var(--primary);
+  --search-icon-size: 1rem;
+  --tabbar-control-icon-size: 1rem;
+  --breadcrumb-separator-size: 12px;
+  --layout-controls-icon-size: 1rem;
+[data-slot="sidebar-group-label"],
+  width: var(--search-icon-size);
+  height: var(--search-icon-size);
+  width: var(--breadcrumb-separator-size);
+  height: var(--breadcrumb-separator-size);
+  /* Same 14px glyph as the tab icon slot. */
+  --tabbar-control-icon-size: 0.875rem;
+  width: var(--activitybar-icon-size);
+  height: var(--activitybar-icon-size);
+  width: var(--empty-state-icon-size);
+  height: var(--empty-state-icon-size);
+  width: var(--activitybar-horizontal-icon-size, 20px);
+  height: var(--activitybar-horizontal-icon-size, 20px);
+  width: var(--layout-controls-icon-size);
+  height: var(--layout-controls-icon-size);
+  --kbd-padding-x: 0.3125rem;
+  --kbd-background: color-mix(in oklch, var(--foreground) 6%, transparent);
+  --kbd-border: color-mix(in oklch, var(--foreground) 12%, transparent);
+  --kbd-shadow: inset 0 -1px 0 color-mix(in oklch, var(--foreground) 10%, transparent);
+  --kbd-gap: 0.1875rem;
+  --kbd-chord-gap: 0.5rem;
+  --kbd-font-size: 0.6875rem;
+  --menu-shortcut-gap: 1rem;
+  --menu-border-color: color-mix(in oklch, var(--foreground) 10%, transparent);
+  --account-menu-width: 15rem;
   --window-control-disc-hover-filter: brightness(1.08);
   --window-control-disc-active-filter: brightness(0.92);
   --window-control-disc-shadow:
@@ -6251,9 +6328,6 @@ html[data-preview-tab-italic="off"] [data-preview-tab] .italic {
   --window-control-focus-ring: var(--ring);
   --window-control-cluster-padding-inline: var(--shell-spacing);
   --window-control-glyph-foreground: oklch(0.2 0 0 / 68%);
-  --window-control-foreground: var(--foreground);
-  --window-control-hover-background: var(--shell-accent);
-  --window-control-size: 12px;
   --tooltip-background: var(--foreground);
   --tooltip-foreground: var(--background);
   --tooltip-border: color-mix(in srgb, var(--background) 16%, transparent);
@@ -6311,43 +6385,6 @@ html[data-preview-tab-italic="off"] [data-preview-tab] .italic {
   padding-block: var(--tooltip-kbd-padding-y);
   font-size: var(--tooltip-kbd-font-size);
   line-height: 1.2;
-  /* Icon scale: --icon-size is the base (size-4); the steps derive from
-     it in :root below so one override rescales every icon. */
-  --icon-size-xs: calc(var(--icon-size) * 0.75);
-  --icon-size-xl: calc(var(--icon-size) * 1.5);
-/* Icon size everywhere: lucide SVGs and animated-icon wrappers sized
-   with Tailwind size-* utilities follow --icon-size at the same ratio
-   (size-4 = base). Explicit var sizes (size-(--activitybar-icon-size))
-   and non-icon boxes are untouched; defaults reproduce size-* exactly. */
-[data-icon].size-2 {
-  width: calc(var(--icon-size) * 0.5);
-  height: calc(var(--icon-size) * 0.5);
-[data-icon].size-2\.5 {
-  width: calc(var(--icon-size) * 0.625);
-  height: calc(var(--icon-size) * 0.625);
-[data-icon].size-3 {
-  width: var(--icon-size-xs);
-  height: var(--icon-size-xs);
-[data-icon].size-5 {
-[data-icon].size-6 {
-  width: var(--icon-size-xl);
-  height: var(--icon-size-xl);
-[data-icon].size-7 {
-  width: calc(var(--icon-size) * 1.75);
-  height: calc(var(--icon-size) * 1.75);
-[data-icon].size-8 {
-  width: calc(var(--icon-size) * 2);
-  height: calc(var(--icon-size) * 2);
-[data-icon].size-9 {
-  width: calc(var(--icon-size) * 2.25);
-  height: calc(var(--icon-size) * 2.25);
-[data-icon].size-10 {
-  width: calc(var(--icon-size) * 2.5);
-  height: calc(var(--icon-size) * 2.5);
-[data-icon].size-12 {
-  width: calc(var(--icon-size) * 3);
-  height: calc(var(--icon-size) * 3);
-  --empty-state-icon-size: 40px;
   /* Dedicated colour vars (VS Code §29 batch 2): stock aliases keep
      the current look; profiles may set each surface exactly. */
   --scrollbar-thumb-hover: var(--scrollbar-thumb);
@@ -6419,15 +6456,10 @@ html[data-preview-tab-italic="off"] [data-preview-tab] .italic {
      (VS Code 22px, a touch profile 44px). */
      giving 2.5px margins that matched nothing). */
     round(var(--density-control-height-sm, 1.75rem), 1px)
-  --activitybar-icon-size: 20px;
-  --account-chevron-size: 1rem;
   --dock-button-radius: var(--radius);
   --window-control-close-hover-foreground: var(--window-control-foreground);
   --window-control-disc-size: var(--window-control-size);
   --window-control-glyph-foreground: var(--window-control-foreground);
-  --search-icon-size: 1rem;
-  --tabbar-control-icon-size: 1rem;
-  --layout-controls-icon-size: 1rem;
   background: var(--selection-background);
 *::-webkit-scrollbar-thumb:hover {
   background: var(--scrollbar-thumb-hover);
@@ -6497,13 +6529,10 @@ html[data-preview-tab-italic="off"] [data-preview-tab] .italic {
   --merge-current-header-background: color-mix(in oklch, var(--success) 35%, transparent);
   --merge-incoming-header-background: color-mix(in oklch, var(--info) 35%, transparent);
   --titlebar-inactive-background: var(--titlebar-background);
-[data-slot="sidebar-group-label"],
   height: var(--density-row-height);
   height: var(--density-row-height-sm);
   height: var(--density-row-height-lg);
   gap: calc(var(--density-gap) * 0.5);
-  width: var(--search-icon-size);
-  height: var(--search-icon-size);
 /* Inactive window: title bar paints --titlebar-inactive-background
    (VS Code titleBar.inactiveBackground, §29 batch 5). TitleBar stamps
    html[data-window-active] from window focus/blur; the stock var
@@ -6563,20 +6592,10 @@ html[data-terminal-tabs="off"] .dv-tab:has([data-ctx-panel-id="terminal"]) { dis
 [data-editor-breadcrumbs] [aria-current="page"],
 [data-editor-breadcrumbs] button:hover {
   color: var(--breadcrumb-focus-foreground);
-  /* Same 14px glyph as the tab icon slot. */
-  --tabbar-control-icon-size: 0.875rem;
-  width: var(--activitybar-icon-size);
-  height: var(--activitybar-icon-size);
 [data-pinned-surface="activity-bar"] [data-activity-badge] {
-  width: var(--empty-state-icon-size);
-  height: var(--empty-state-icon-size);
-  width: var(--activitybar-horizontal-icon-size, 20px);
-  height: var(--activitybar-horizontal-icon-size, 20px);
   --window-control-disc-size: var(--window-control-size);
   --window-control-glyph-foreground: var(--window-control-foreground);
   --window-control-button-hover-background: var(--window-control-hover-background);
   width: 2.25rem;
   height: 2.25rem;
   --material-tint: color-mix(in oklch, var(--background) 82%, var(--primary) 6%);
-  width: var(--layout-controls-icon-size);
-  height: var(--layout-controls-icon-size);

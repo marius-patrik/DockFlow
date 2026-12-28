@@ -441,6 +441,8 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'general.windowGap',
   'general.mainStackRatio',
   'general.windowSnapEnabled',
+  'general.windowFocusMode',
+  'general.windowAutoRaiseDelayMs',
   'general.secondaryPanelToggleLocation',
   'general.secondarySidebarEnabled',
   'general.secondarySidebarSide',

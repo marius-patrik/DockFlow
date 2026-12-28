@@ -322,3 +322,32 @@ import {
           className="h-9 px-3 text-base"
           onClick={() => update({ ...state, dismissed: true })}
         >
+export function SetupChecklist({ dismissible = true }: { dismissible?: boolean }) {
+      label: session ? `Signed in as ${session.user.email}` : 'Create account',
+      hint: 'Sync across your devices.',
+      label: 'Pick a look',
+      hint: 'Change it any time.',
+      hint: 'Repos, issues and pull requests.',
+      hint: 'Chat with any model.',
+      className="pointer-events-auto w-full text-left text-card-foreground"
+      <div className="flex items-baseline justify-between" style={{ gap: 'var(--setup-row-gap)' }}>
+        <span
+          className="shrink-0 text-sm tabular-nums"
+          style={{ color: 'var(--setup-hint-foreground)' }}
+          {doneCount} of {steps.length}
+      <ol className="flex flex-col" style={{ marginTop: 'var(--setup-gap)', gap: '0.125rem' }}>
+                    className={`block truncate ${next ? 'font-semibold' : 'font-medium'}`}
+                      className="block"
+                        lineHeight: 1.45,
+      {dismissible ? (
+        <div className="flex justify-end" style={{ marginTop: 'var(--setup-gap)' }}>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-8 px-2.5 text-sm"
+            onClick={() => update({ ...state, dismissed: true })}
+          >
+            Dismiss
+          </Button>
+        </div>
+      ) : null}

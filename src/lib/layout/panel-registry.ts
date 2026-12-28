@@ -60,7 +60,6 @@ export const PANEL_IDS = [
   'files',
   'git',
   'github',
-  'editor',
   'flow',
   'data',
   'chat',
@@ -118,14 +117,6 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     component: lazyPanel(
       () => import('@/panels/GitHubPanel').then((m) => ({ default: m.GitHubPanel })),
       'Loading Repository…',
-    ),
-  },
-  editor: {
-    id: 'editor',
-    titleKey: 'editor',
-    component: lazyPanel(
-      () => import('@/panels/EditorPanel').then((module) => ({ default: module.EditorPanel })),
-      'Loading Monaco…',
     ),
   },
   flow: {
@@ -340,6 +331,15 @@ export const dockviewComponents: Record<string, FunctionComponent<IDockviewPanel
     ),
     'Panel',
   ),
+  // Legacy Code panel (saved layouts): restores as the unified
+  // Document app in code mode (see document-code-merge plan).
+  editor: withErrorBoundary(
+    lazyPanel(
+      () => import('@/panels/DocumentPanel').then((m) => ({ default: m.DocumentPanel })),
+      'Loading document…',
+    ),
+    'Panel',
+  ),
   pdf: withErrorBoundary(
     lazyPanel(
       () => import('@/panels/DocumentPanel').then((m) => ({ default: m.DocumentPanel })),
@@ -385,7 +385,6 @@ export type { PrefetchStrategy };
 const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
   files: () => import('@/panels/FileExplorerPanel'),
   settings: () => import('@/panels/SettingsPanel'),
-  editor: () => import('@/panels/EditorPanel'),
   git: () => import('@/panels/GitPanel'),
   terminal: () => import('@/panels/TerminalPanel'),
   problems: () => import('@/panels/ProblemsPanel'),
@@ -459,6 +458,7 @@ export function panelTitle(id: string): string {
   if (docPath) return docPath.split('/').pop() ?? docPath;
   if (id.startsWith(BROWSER_PAGE_PREFIX)) return i18n.t('browser.title');
   if (id.startsWith(SEARCH_EDITOR_PREFIX)) return i18n.t('searchEditor.title');
+  if (id === 'editor') return i18n.t('document.title');
   const definition = PANEL_REGISTRY[id as PanelId];
   return definition ? i18n.t(definition.titleKey) : id;
 }
