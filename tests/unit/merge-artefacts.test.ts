@@ -196,3 +196,5 @@ describe('scanMergeArtefacts', () => {
     expect(byPath('blob.bin')).toEqual([]);
     expect(byPath(WHATS_NEW_PATH)).toEqual(['whats-new-fused-entry']);
     expect(byPath('gone.ts')).toEqual(['missing-file']);
+  });
+});

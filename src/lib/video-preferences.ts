@@ -898,6 +898,13 @@ export function deriveVideoPreferenceEffects(values: VideoPreferenceValues) {
     mouseWheel: prefs['video.mouseWheel'] as 'seek' | 'volume' | 'none',
     wheelStepSec: prefs['video.wheelStepSec'] as number,
     continuePlayback: prefs['video.continuePlayback'] as 'never' | 'ask' | 'always',
+    skipWatchedDefault: prefs['video.skipWatchedDefault'] === true,
+    rememberRecent: prefs['video.rememberRecent'] === true,
+    playlistInSidebar: prefs['video.playlistInSidebar'] === true,
+    miniPlayerOnHide: prefs['video.miniPlayerOnHide'] === true,
+    backgroundPlayback: prefs['video.backgroundPlayback'] === true,
+    eqPresetDefault: prefs['video.eqPresetDefault'] as string,
+    hotkeyProfile: prefs['video.hotkeyProfile'] as string,
     metadataFetch: prefs['video.metadataFetch'] as 'auto' | 'manual' | 'never',
     changedCount: diffVideoPreferences(prefs).length,
   };
