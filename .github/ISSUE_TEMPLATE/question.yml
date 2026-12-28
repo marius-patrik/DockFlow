@@ -1,0 +1,27 @@
+name: Question
+description: Ask how something works or how to do something in Dockflow.
+title: "[Question] "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for asking. Please do not include secrets, tokens, or `.env` values.
+        For bugs use the bug report form; for new capabilities use the feature request form.
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What are you trying to do, and what is unclear?
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: What have you tried?
+      description: Docs, settings, or steps you already checked, if any.
+  - type: input
+    id: version
+    attributes:
+      label: Version / commit
+      description: App version or commit SHA, if known.

@@ -202,9 +202,12 @@ created with `python3 -m venv .venv-litellm && .venv-litellm/bin/pip install 'li
 Contributions go through pull requests into `dev` (the protected
 integration branch; `main` is promoted from `dev`). Branch off
 `origin/dev`, keep the change scoped to one concern, and open the PR
-against `dev` — the pull request template asks for the summary, scope,
-and exact verification run. Use the issue templates for bug reports
-and feature requests.
+against `dev` — the pull request template
+(`.github/pull_request_template.md`) asks for the summary, scope, risk
+tier, and exact verification run. Use the issue templates
+(`.github/ISSUE_TEMPLATE/`) for bug reports, feature requests, and
+questions; do not include secrets, tokens, or `.env` values in issues
+or pull requests.
 
 Before opening a PR:
 
@@ -224,6 +227,9 @@ a slice lands or its status changes. Binding repo rules live in
 `AGENTS.md` (also symlinked as `CONTRIBUTING.md`); never commit
 secrets or `.env` values.
 
-Licence: no licence file yet — the licence choice is pending an owner
+## Licence
+
+No licence file yet — the licence choice is pending an owner
 decision, so do not assume reuse rights beyond what GitHub's terms
-allow for viewing and forking.
+allow for viewing and forking. When a licence is chosen it will land
+as a `LICENSE` file at the repo root and this section will name it.
