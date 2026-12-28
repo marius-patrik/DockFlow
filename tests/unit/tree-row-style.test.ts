@@ -1,6 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { parseYaml } from '@/lib/parse-yaml';
+
+type ProfileColorDoc = {
+  settings: { 'appearance.themeVars': Record<'dark' | 'light', Record<string, string>> };
+};
+
 import { THEME_VARIABLES } from '@/lib/theme-registry';
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
@@ -59,7 +64,9 @@ describe('tree row style vars', () => {
   });
 
   test('VS Code ships 22px square rows + guide stroke in both modes', () => {
-    const color = parseYaml(read('.data/resourcepacks/vscode/profiles/color.yaml'));
+    const color = parseYaml<ProfileColorDoc>(
+      read('.data/resourcepacks/vscode/profiles/color.yaml'),
+    );
     const themeVars = color.settings['appearance.themeVars'] as Record<
       string,
       Record<string, string>

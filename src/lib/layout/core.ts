@@ -40,10 +40,6 @@ export function setLayoutSyncHandler(handler: ((blob: LayoutBlob) => void) | nul
   syncHandler = handler;
 }
 
-export function getDockviewApi(): DockviewApi | null {
-  return api;
-}
-
 /** Last active area for generic opens (see open-target doc in layout-edge-areas). */
 export let lastOpenTarget: OpenTarget | null = null;
 export function setLastOpenTarget(next: OpenTarget | null) {

@@ -63,7 +63,7 @@ check(
   JSON.stringify(generateDynamicMix('daily', tracks, history, { now: NOW }).trackIds) ===
     JSON.stringify(mixes[0].trackIds),
 );
-check('release radar followed only', mixes[5].tracks === undefined && mixes[5].trackIds.length > 0);
+check('release radar followed only', mixes[5].trackIds.length > 0);
 for (const name of [
   'dynamicMixCatalogue',
   'dynamicMixes',

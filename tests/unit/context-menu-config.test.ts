@@ -213,7 +213,7 @@ describe('shipped profile context menus', () => {
 
   test('every profile parses and keeps clipboard at root for every scope', async () => {
     for (const profile of profiles) {
-      const raw = parseYaml(
+      const raw = parseYaml<{ settings: Record<string, unknown> }>(
         readFileSync(`.data/resourcepacks/${profile}/profiles/context-menu.yaml`, 'utf8'),
       );
       const config = parseContextMenuConfig(raw.settings['general.contextMenu']);
@@ -231,7 +231,7 @@ describe('shipped profile context menus', () => {
 
   test('windows/macos/vscode hide Dockflow shell submenus on file/tab/editor', async () => {
     for (const profile of ['windows', 'macos', 'vscode']) {
-      const raw = parseYaml(
+      const raw = parseYaml<{ settings: Record<string, unknown> }>(
         readFileSync(`.data/resourcepacks/${profile}/profiles/context-menu.yaml`, 'utf8'),
       );
       const config = parseContextMenuConfig(raw.settings['general.contextMenu']);

@@ -16,27 +16,13 @@ if (api) {
 }
 
 export * from '@/lib/layout/panel-registry';
-export { DISPLAY_ZONE_LAYOUTS, type DisplayZoneLayoutId } from '@/lib/window-manager/display-zones';
+export { DISPLAY_ZONE_LAYOUTS } from '@/lib/window-manager/display-zones';
 export { WINDOW_FOCUS_MODES } from '@/lib/window-manager/focus-policy';
 export { windowIndexAtPoint } from '@/lib/window-manager/resize-window-rect';
-export type {
-  WindowModeKind,
-  WindowModeState,
-} from '@/lib/window-manager/window-mode';
 export type { WindowRule } from '@/lib/window-manager/window-rules';
-export type {
-  Direction,
-  SnapZone,
-  TilingLayoutId,
-  WindowMode,
-  WindowRect,
-} from '@/lib/window-manager/window-types';
 export { TILING_LAYOUTS } from '@/lib/window-manager/window-types';
-export type { SecondaryPanelLocation, SecondarySidebarSide } from '@/store/app-store';
 export { initLayout, loadLayout, resetLayout, retitlePanels } from './layout/blob';
 export {
-  type EdgeAreaId,
-  getDockviewApi,
   getWindowsMeta,
   setLayoutSyncHandler,
   useWindowsMeta,
@@ -47,7 +33,6 @@ export {
   closeSecondaryPanel,
   closeSecondarySidebar,
   edgeAreaOfGroup,
-  isSecondaryAreaEnabled,
   openPanelInSecondary,
   openPanelInSecondarySidebar,
   setSecondaryPanelLocation,
@@ -60,8 +45,6 @@ export {
 export {
   isSecondaryLocation,
   isSecondarySidebarSide,
-  SECONDARY_GROUP_ID,
-  SECONDARY_SIDEBAR_GROUP_ID,
 } from './layout/edge-areas';
 export {
   activatePanelById,
@@ -74,13 +57,11 @@ export {
   floatActivePanel,
   floatGroup,
   floatPanelById,
-  focusEditorGroup,
   focusFirstEditorGroup,
   keepEditorTabOpen,
   maximizeActivePanel,
   maximizePanelById,
   moveActivePanelToSecondarySidebar,
-  openDocumentFile,
   openFileInEditor,
   openPanel,
   openPanelInGroup,
@@ -92,7 +73,6 @@ export {
 } from './layout/panels';
 export {
   applyTabBarPosition,
-  type DockAreaState,
   ensureLayoutWiring,
   saveLayout,
   type TabBarPosition,
@@ -103,9 +83,7 @@ export {
   cycleTilingLayout,
   cycleWindowFocusModeSetting,
   equalizeSplits,
-  exitWindowMode,
   focusWindowDirection,
-  getWindowModeState,
   listWindows,
   moveActiveWindow,
   navigateFocusHistory,
@@ -129,13 +107,11 @@ export {
 export {
   applyLayoutPreset,
   applyLayoutPresetByIndex,
-  applyWindowRuleForPanel,
   arrangeFloatingGrid,
   cascadeFloatingWindows,
   centreActiveFloatingWindow,
   clearWindowRule,
   createWorkspace,
-  currentDisplayZoneRects,
   cycleDisplayZones,
   cycleFloatingWindow,
   deleteLayoutPreset,
@@ -157,7 +133,6 @@ export {
   setWindowRule,
   showScratchpadPanel,
   snapActivePanelToDisplayZone,
-  snapPanelToDisplayZone,
   switchAdjacentWorkspace,
   switchWorkspace,
   switchWorkspaceByIndex,
@@ -165,5 +140,4 @@ export {
   toggleShowDesktop,
   toggleStickyPanelById,
   updateWindowRule,
-  windowRuleForPanel,
 } from './layout/workspaces';

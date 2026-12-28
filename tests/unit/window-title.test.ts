@@ -6,7 +6,13 @@ import { THEME_VARIABLES } from '@/lib/theme-registry';
 import { resolveWindowTitleText } from '@/lib/window-title/resolve-window-title-text';
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
-const yamlDoc = (path: string) => parseYaml(read(path));
+type ProfileDoc = {
+  settings: {
+    'appearance.themeVars': Record<string, Record<string, string>>;
+    'general.shellLayout': { regions: { titlebar: Array<{ elementId: string }> } };
+  };
+};
+const yamlDoc = (path: string) => parseYaml<ProfileDoc>(read(path));
 
 describe('window title element (STYLING-ENGINE §L)', () => {
   test('template expands, else panel title, else app name; junk is unset', () => {

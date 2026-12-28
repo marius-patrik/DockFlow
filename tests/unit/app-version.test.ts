@@ -16,7 +16,7 @@ import tauriConf from '../../src-tauri/tauri.conf.json';
 
 // Built-in profiles ship as resource packs; the layout layer is YAML.
 const layoutDoc = (pack: string) =>
-  parseYaml(
+  parseYaml<{ settings: Record<string, unknown> }>(
     readFileSync(
       new URL(`../../.data/resourcepacks/${pack}/profiles/layout.yaml`, import.meta.url),
       'utf8',

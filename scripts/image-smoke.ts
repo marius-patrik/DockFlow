@@ -2256,7 +2256,7 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
   const extrasCatalogue = await caller.exportExtrasCatalogue();
   assert(extrasCatalogue.summary.cases === 6, 'export extras catalogue');
   assert(
-    extrasCatalogue.lutFormats.find((f) => f.format === 'look')?.supported === false,
+    extrasCatalogue.cases.find((c) => c.id === 'lut-look-icc')?.status === 'partial',
     '.look honest status',
   );
   await caller.addAdjustmentLayer({ id: genDoc.id, type: 'invert', params: {} });

@@ -1,14 +1,7 @@
 import { EQUATION_STRUCTURES, MATH_SYMBOL_GALLERIES } from './equations-galleries';
 import { EQUATION_GALLERY, type EquationPreset, equationPreview } from './symbols';
 
-export {
-  EQUATION_STRUCTURES,
-  type EquationStructure,
-  type EquationStructureKind,
-  MATH_SYMBOL_GALLERIES,
-  type MathSymbol,
-  type MathSymbolGallery,
-} from './equations-galleries';
+export { EQUATION_STRUCTURES, MATH_SYMBOL_GALLERIES } from './equations-galleries';
 
 /**
  * Equations engine (Word parity §16): structures, symbol galleries,
