@@ -12,6 +12,9 @@ export const GitHubConnectDialog = lazy(() =>
 export const TwoFactorDialog = lazy(() =>
   import('@/components/TwoFactorDialog').then((m) => ({ default: m.TwoFactorDialog })),
 );
+const SessionsDialog = lazy(() =>
+  import('@/components/SessionsDialog').then((m) => ({ default: m.SessionsDialog })),
+);
 
 import { AccountLanguageMenu, SignedOutLanguageMenu } from '@/components/LanguageMenu';
 import {
@@ -49,6 +52,7 @@ import { siApple, siGithub, siGoogle } from '@/lib/brand-icons';
 import { clearClipboardHistory } from '@/lib/clipboard';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
+import { useSyncState } from '@/lib/sync-status';
 import {
   allProfiles,
   ensureBuiltinProfile,
@@ -127,6 +131,8 @@ export function AccountMenu({
   const trpc = useTRPC();
   const [githubDialogOpen, setGithubDialogOpen] = useState(false);
   const [twoFactorDialogOpen, setTwoFactorDialogOpen] = useState(false);
+  const [sessionsDialogOpen, setSessionsDialogOpen] = useState(false);
+  const syncState = useSyncState();
   const github = useQuery({
     ...trpc.githubAuth.me.queryOptions(),
     enabled: Boolean(session),
@@ -249,6 +255,15 @@ export function AccountMenu({
           <span className="grid text-sm leading-tight">
             <span className="font-medium">{session.user.name}</span>
             <span className="text-xs text-muted-foreground">{session.user.email}</span>
+            <span className="text-xs text-muted-foreground" role="status">
+              {syncState === 'saved'
+                ? 'All changes saved to your account'
+                : syncState === 'syncing'
+                  ? 'Syncing to your account…'
+                  : syncState === 'offline'
+                    ? 'Offline — changes saved locally'
+                    : 'Sync conflict — local copy kept'}
+            </span>
           </span>
         </DropdownMenuLabel>
       </DropdownMenuGroup>
@@ -327,6 +342,10 @@ export function AccountMenu({
           <span className="ml-auto text-xs text-muted-foreground">on</span>
         ) : null}
       </DropdownMenuItem>
+      <DropdownMenuItem onClick={() => setSessionsDialogOpen(true)}>
+        <LogIn />
+        Devices and sessions
+      </DropdownMenuItem>
       <DropdownMenuSeparator />
       <DropdownMenuItem
         onClick={async () => {
@@ -383,6 +402,11 @@ export function AccountMenu({
             <TwoFactorDialog open={twoFactorDialogOpen} onOpenChange={setTwoFactorDialogOpen} />
           </Suspense>
         ) : null}
+        {sessionsDialogOpen ? (
+          <Suspense fallback={null}>
+            <SessionsDialog open={sessionsDialogOpen} onOpenChange={setSessionsDialogOpen} />
+          </Suspense>
+        ) : null}
       </>
     );
   }
@@ -432,6 +456,11 @@ export function AccountMenu({
       {twoFactorDialogOpen ? (
         <Suspense fallback={null}>
           <TwoFactorDialog open={twoFactorDialogOpen} onOpenChange={setTwoFactorDialogOpen} />
+        </Suspense>
+      ) : null}
+      {sessionsDialogOpen ? (
+        <Suspense fallback={null}>
+          <SessionsDialog open={sessionsDialogOpen} onOpenChange={setSessionsDialogOpen} />
         </Suspense>
       ) : null}
     </>

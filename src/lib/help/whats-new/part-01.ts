@@ -5,6 +5,13 @@ export const WHATS_NEW_PART: WhatsNewEntry[] = [
   {
     date: '2026-12-28',
     title:
+      'Settings explain themselves: numeric fields say when a value was adjusted to the allowed range, keybindings capture two-stroke chords and the shortcut sheet prints, theme edits undo/redo, Preferences gains a History view with one-click revert, profile imports report what they contained, the account menu shows sync state and every device session with revoke, and unseen updates badge the Help menu',
+    surface: 'Preferences, Appearance, Account, Help',
+    target: { kind: 'panel', panelId: 'settings' },
+  },
+  {
+    date: '2026-12-28',
+    title:
       'Forms explain themselves: creating a GitHub label or milestone, saving a Sheet theme, setting Music artwork from a URL and renaming a genre now label their fields and explain a blank value instead of silently disabling the button',
     surface: 'Repository, Sheet, Music',
   },

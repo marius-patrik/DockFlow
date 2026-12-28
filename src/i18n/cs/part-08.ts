@@ -677,6 +677,12 @@ export default {
   formPortRange: 'Zadejte port mezi 1 a 65535.',
   formPrBaseSame: 'Vyberte cílovou větev odlišnou od zdrojové větve.',
   settingsNumberInvalid: 'Zadejte číslo — předchozí hodnota zůstala zachována.',
+  settingsNumberAdjusted: 'Upraveno na {{value}} — povolený rozsah {{range}}.',
+  settingsHistoryTitle: 'Historie nastavení',
+  settingsHistoryHint:
+    'Co se v tomto prohlížeči změnilo, kdy a kterou vrstvou. Vrácení znovu použije předchozí hodnotu.',
+  settingsHistoryEmpty: 'Zatím žádné zaznamenané změny — upravte nastavení a objeví se zde.',
+  settingsHistoryRevert: 'Vrátit',
   smartDefaultHint: 'Navrženo podle kontextu — psaním jej nahradíte.',
   rename: 'Přejmenovat',
   delete: 'Smazat',

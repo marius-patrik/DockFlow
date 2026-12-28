@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -11,11 +12,13 @@ import { Input } from '@/components/ui/input';
 import { Kbd } from '@/components/ui/kbd';
 import {
   bindingFor,
-  bindingLabel,
+  formatBinding,
   isOverridden,
   listCommands,
   useKeybindingsVersion,
 } from '@/lib/keybindings';
+import { layoutKeyLabel } from '@/lib/locale-text/layout-key-label';
+import { buildPrintableShortcutSheet } from '@/lib/shortcut-sheet/build-printable-shortcut-sheet';
 import { groupShortcuts } from '@/lib/shortcut-sheet/group-shortcuts';
 
 /**
@@ -31,9 +34,29 @@ export function ShortcutSheetDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   useKeybindingsVersion();
   const [query, setQuery] = useState('');
+  // Keyboard-layout-aware labels (§19): physical bindings relabelled
+  // with the cap the user's layout prints (KeyY reads Z on QWERTZ).
+  const [layout, setLayout] = useState<ReadonlyMap<string, string> | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    const keyboard = (
+      navigator as { keyboard?: { getLayoutMap?: () => Promise<Map<string, string>> } }
+    ).keyboard;
+    void keyboard
+      ?.getLayoutMap?.()
+      .then((map) => setLayout(map))
+      .catch(() => setLayout(null));
+  }, [open]);
+  const labelFor = useCallback(
+    (commandId: string) => {
+      const binding = bindingFor(commandId);
+      return binding ? formatBinding(layoutKeyLabel(binding, layout)) : '';
+    },
+    [layout],
+  );
   const groups = useMemo(
     () =>
       groupShortcuts(
@@ -42,12 +65,13 @@ export function ShortcutSheetDialog({
           label: command.label,
           category: command.category,
           binding: bindingFor(command.id),
-          bindingLabel: bindingLabel(command.id),
+          bindingLabel: labelFor(command.id),
           overridden: isOverridden(command.id),
         })),
         query,
+        i18n.language,
       ),
-    [query],
+    [query, i18n.language, labelFor],
   );
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -63,13 +87,46 @@ export function ShortcutSheetDialog({
             })}
           </DialogDescription>
         </DialogHeader>
-        <Input
-          autoFocus
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder={t('searchShortcuts', { defaultValue: 'Search shortcuts…' })}
-          aria-label={t('searchShortcuts', { defaultValue: 'Search shortcuts…' })}
-        />
+        <div className="flex items-center gap-2">
+          <Input
+            className="min-w-0 flex-1"
+            autoFocus
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={t('searchShortcuts', { defaultValue: 'Search shortcuts…' })}
+            aria-label={t('searchShortcuts', { defaultValue: 'Search shortcuts…' })}
+          />
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className="shrink-0"
+            onClick={() => {
+              const all = groupShortcuts(
+                listCommands().map((command) => ({
+                  id: command.id,
+                  label: command.label,
+                  category: command.category,
+                  binding: bindingFor(command.id),
+                  bindingLabel: labelFor(command.id),
+                  overridden: isOverridden(command.id),
+                })),
+                '',
+                i18n.language,
+              );
+              const html = buildPrintableShortcutSheet(
+                all,
+                t('keyboardShortcuts', { defaultValue: 'Keyboard shortcuts' }),
+              );
+              const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+              const printWindow = window.open(url, '_blank', 'noreferrer');
+              printWindow?.addEventListener('load', () => printWindow.print());
+              window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+            }}
+          >
+            {t('printShortcuts', { defaultValue: 'Print' })}
+          </Button>
+        </div>
         <div className="grid max-h-[60dvh] gap-4 overflow-y-auto pr-1 sm:grid-cols-2">
           {groups.map((group) => (
             <section key={group.category} aria-label={group.category}>

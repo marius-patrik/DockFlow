@@ -35,6 +35,7 @@ import { mergeIconPack } from '@/lib/icon-pack/merge-icon-pack';
 import { parseIconPack } from '@/lib/icon-pack/parse-icon-pack';
 import { parseCustomIcons, sanitizeSvg } from '@/lib/icon-theme';
 import { PANEL_IDS, panelTitle } from '@/lib/layout';
+import { buildProfileImportReport } from '@/lib/profile-import/build-profile-import-report';
 import { unzipFiles, zipFiles } from '@/lib/profile-zip';
 import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
 import {
@@ -290,16 +291,16 @@ export function ProfileStackEditor() {
 
   const importFiles = async (files: Record<string, string>) => {
     const profile = profileFromFiles(files);
-    if (!profile) {
-      toast.add({
-        title: 'No profile found',
-        description:
-          'Expected profile.yaml + layer YAMLs, a VS Code, Zed or Windows Terminal theme JSON, a Windows .theme file, or an iTerm2 .itermcolors file.',
-      });
+    const parsed = profile ? parseProfileFolder(profile) : null;
+    const report = buildProfileImportReport({
+      files,
+      profile: parsed,
+      existingIds: state.userProfiles.map((entry) => entry.manifest.id),
+    });
+    if (!parsed) {
+      toast.add({ title: 'No profile imported', description: report.summary });
       return;
     }
-    const parsed = parseProfileFolder(profile);
-    if (!parsed) return;
     const next: ProfileState = {
       ...state,
       userProfiles: [
@@ -308,7 +309,7 @@ export function ProfileStackEditor() {
       ],
     };
     persistState(next);
-    toast.add({ title: `Imported profile ${parsed.manifest.label}` });
+    toast.add({ title: `Imported profile ${parsed.manifest.label}`, description: report.summary });
   };
 
   const onZip = async (file: File | undefined) => {

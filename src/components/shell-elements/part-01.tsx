@@ -61,6 +61,12 @@ import {
 } from '@/lib/clipboard';
 import { ctxAttrs } from '@/lib/context-target';
 import { contextualHelpTopic } from '@/lib/help/contextual-help';
+import { LATEST_WHATS_NEW_DATE } from '@/lib/help/latest-whats-new-date';
+import {
+  hasUnseenWhatsNew,
+  loadWhatsNewSeenDate,
+  WHATS_NEW_SEEN_KEY,
+} from '@/lib/help/unseen-whats-new';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import {
   closeActivePanel,
@@ -121,6 +127,21 @@ export function MenubarElement() {
   useKeybindingsVersion();
   const openHelp = (section: string) =>
     window.dispatchEvent(new CustomEvent('dockflow:help', { detail: section }));
+  // On-update badge (§16): unseen what's-new entries badge the Help
+  // menu item. First run seeds the seen date so only later updates
+  // badge; opening What's new marks seen (HelpCenterDialog).
+  const [whatsNewUnseen] = useState(() => {
+    const seen = loadWhatsNewSeenDate();
+    if (!seen) {
+      try {
+        localStorage.setItem(WHATS_NEW_SEEN_KEY, LATEST_WHATS_NEW_DATE);
+      } catch {
+        // Storage unavailable: no badge, no nag.
+      }
+      return false;
+    }
+    return hasUnseenWhatsNew(LATEST_WHATS_NEW_DATE, seen);
+  });
 
   const newInFiles = (kind: 'file' | 'folder') => {
     openPanel('files');
@@ -375,7 +396,7 @@ export function MenubarElement() {
     },
     {
       id: 'help.whats-new',
-      label: "What's new",
+      label: whatsNewUnseen ? "What's new •" : "What's new",
       icon: Info,
       onSelect: () => openHelp('whats-new'),
     },

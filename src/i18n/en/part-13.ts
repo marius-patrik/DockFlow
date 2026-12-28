@@ -72,6 +72,19 @@ export default {
   search: 'Search files and commands…',
   signInRequired: 'Sign in to use this panel.',
   keyboardShortcuts: 'Keyboard shortcuts',
+  printShortcuts: 'Print',
+  sessions: {
+    title: 'Devices and sessions',
+    description:
+      'Everywhere this account is signed in. Revoking a session signs that device out; its local work is kept.',
+    loading: 'Loading sessions…',
+    empty: 'No active sessions.',
+    current: 'This device',
+    since: 'Signed in {{date}}',
+    revoke: 'Revoke',
+    revoking: 'Revoking…',
+    revoked: '{{device}} signed out.',
+  },
   help: {
     title: 'Help',
     subtitle: 'Tour, setup, what is new, and reporting a problem.',
@@ -108,6 +121,7 @@ export default {
     contextEmpty:
       'Open Keychain, Database, Diagram or Settings, then choose Help for this panel to see its explanation here.',
     whatsNewOpen: 'Open',
+    whatsNewNew: 'New',
     aboutVersionUpdated: 'Version {{version}} · Updated {{date}}',
     context: {
       keychain: {

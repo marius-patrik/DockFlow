@@ -72,8 +72,22 @@ export default {
   search: 'Hľadať súbory a príkazy…',
   signInRequired: 'Na použitie tohto panela sa prihláste.',
   keyboardShortcuts: 'Klávesové skratky',
+  printShortcuts: 'Tlač',
+  sessions: {
+    title: 'Zariadenia a relácie',
+    description:
+      'Všade, kde je tento účet prihlásený. Zrušenie relácie zariadenie odhlási; jeho miestna práca zostane zachovaná.',
+    loading: 'Načítavanie relácií…',
+    empty: 'Žiadne aktívne relácie.',
+    current: 'Toto zariadenie',
+    since: 'Prihlásené {{date}}',
+    revoke: 'Zrušiť',
+    revoking: 'Rušenie…',
+    revoked: '{{device}} odhlásené.',
+  },
   help: {
     whatsNewOpen: 'Otvoriť',
+    whatsNewNew: 'Nové',
     aboutVersionUpdated: 'Verzia {{version}} · Aktualizované {{date}}',
     title: 'Pomocník',
     subtitle: 'Prehliadka, nastavenie, novinky a hlásenie problému.',

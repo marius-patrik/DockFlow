@@ -5,6 +5,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ChevronRight } from '@/components/AnimatedIcon';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -71,6 +72,7 @@ export function DirectoryNode({
   /** explorer.compactFolders: joined names of the chain above this row. */
   labelPrefix?: string | undefined;
 }) {
+  const { i18n } = useTranslation();
   const trpc = useTRPC();
   const [open, setOpen] = useState(false);
   // explorer.autoReveal: expand ancestors of the active file.
@@ -200,9 +202,10 @@ export function DirectoryNode({
       empty
     </p>
   ) : (
-    groupNestedEntries(sortExplorerEntries(visibleChildren, sortOrder), nestingPatterns).map(
-      ({ entry: child, nested }) => renderEntry(child, depth + 1, nested),
-    )
+    groupNestedEntries(
+      sortExplorerEntries(visibleChildren, sortOrder, i18n.language),
+      nestingPatterns,
+    ).map(({ entry: child, nested }) => renderEntry(child, depth + 1, nested))
   );
 
   if (doubleClickExpand) {

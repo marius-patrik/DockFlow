@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SetupChecklist } from '@/components/SetupChecklist';
 import { Button } from '@/components/ui/button';
@@ -15,6 +15,11 @@ import { APP_VERSION } from '@/lib/help/app-version';
 import { contextualHelpTopic } from '@/lib/help/contextual-help';
 import { buildDiagnosticsBundle } from '@/lib/help/diagnostics-bundle';
 import { resolveWhatsNewTarget } from '@/lib/help/resolve-whats-new-target';
+import {
+  loadWhatsNewSeenDate,
+  markWhatsNewSeen,
+  unseenWhatsNew,
+} from '@/lib/help/unseen-whats-new';
 import { WHATS_NEW, type WhatsNewTarget } from '@/lib/help/whats-new';
 import { openPanel, type PanelId } from '@/lib/layout';
 import { requestSettingsField } from '@/lib/palette/settings-field-request';
@@ -64,6 +69,12 @@ export function HelpCenterDialog({
   const bundleText = JSON.stringify(bundle, null, 2);
   const topic = contextualHelpTopic(contextPanelId ?? activePanelId);
   const latestEntryDate = WHATS_NEW[0]?.date;
+  const [unseenDates] = useState(
+    () => new Set(unseenWhatsNew(WHATS_NEW, loadWhatsNewSeenDate()).map((entry) => entry.title)),
+  );
+  useEffect(() => {
+    if (section === 'whats-new') markWhatsNewSeen(WHATS_NEW);
+  }, [section]);
   const updatedLabel = latestEntryDate
     ? new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(
         new Date(`${latestEntryDate}T00:00:00`),
@@ -227,7 +238,14 @@ export function HelpCenterDialog({
                     className="flex items-start justify-between gap-4"
                   >
                     <div className="grid gap-0.5">
-                      <p className="text-sm font-medium">{entry.title}</p>
+                      <p className="text-sm font-medium">
+                        {unseenDates.has(entry.title) ? (
+                          <span className="mr-1.5 rounded-full bg-accent px-1.5 py-0.5 text-xs font-semibold text-accent-foreground">
+                            {t('help.whatsNewNew', { defaultValue: 'New' })}
+                          </span>
+                        ) : null}
+                        {entry.title}
+                      </p>
                       <p className="text-xs text-muted-foreground">
                         {entry.date} · {entry.surface}
                       </p>
