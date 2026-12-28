@@ -440,7 +440,10 @@ reference/history load just-in-time). Update it same-change.
   local<->remote, deletes merged/ancestor/duplicate branches +
   clean worktrees, draft-PRs orphan tips, auto-merges ready PRs
   into `dev` (`hold`/`no-auto-merge` label opts out). Ready signal
-  = PR ready-for-review; draft = WIP, never lands itself.
+  = PR ready-for-review; draft = WIP, never lands itself. WIP limit
+  24 tips+dirty enforced in `scripts/dispatch.ts` (integration tasks
+  exempt); one tip per stack — extending a stack deletes its ancestor
+  branch/worktree, hygiene enforces within 30 min.
 - Worktree-by-default (enforced): dispatch via
   `bun scripts/dispatch.ts <task>` (slot + worktree/branch off `dev` +
   `.slot.env`; no shared checkout). One agent = one slot/worktree/

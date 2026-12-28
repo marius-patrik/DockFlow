@@ -122,3 +122,34 @@ export function selectAutoMerge(input: {
     )
     .map((pr) => pr.number);
 }
+
+/** WIP limit: new dispatch is refused while unlanded tips pile up. */
+export function wipDecision(input: { tips: number; dirty: number; limit: number; slug: string }): {
+  allowed: boolean;
+  wip: number;
+  reason: string;
+} {
+  const wip = input.tips + input.dirty;
+  const integrationTask = /land|cleanup|hygiene|merge|sync/.test(input.slug);
+  if (wip < input.limit || integrationTask) {
+    return { allowed: true, wip, reason: integrationTask ? 'integration task' : 'under limit' };
+  }
+  return {
+    allowed: false,
+    wip,
+    reason: `WIP ${wip} >= limit ${input.limit}: land/clean existing tips before dispatching new work`,
+  };
+}
+
+/** Tips with no commit for `staleHours`: forgotten-work alarm. */
+export function staleTips(
+  branches: BranchInfo[],
+  tips: string[],
+  nowUnix: number,
+  staleHours = 24,
+): string[] {
+  const byName = new Map(branches.map((b) => [b.name, b]));
+  return tips.filter(
+    (name) => nowUnix - (byName.get(name)?.committerUnix ?? nowUnix) > staleHours * 3600,
+  );
+}
