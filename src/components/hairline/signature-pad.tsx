@@ -2,6 +2,9 @@
 
 import { Check, Keyboard, PenLine } from 'lucide-react';
 import * as React from 'react';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import type { FormFieldError } from '@/lib/form-errors/form-error-types';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { TextMorph } from './text-morph';
 
 /* ─────────────────────────────────────────────────────────
@@ -98,6 +101,7 @@ export function SignaturePad({
   const [typed, setTyped] = React.useState('');
   const [result, setResult] = React.useState<SignatureResult | null>(null);
   const [said, setSaid] = React.useState('');
+  const [nameErrors, setNameErrors] = React.useState<FormFieldError[]>([]);
 
   const rootRef = React.useRef<HTMLDivElement>(null);
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
@@ -346,7 +350,21 @@ export function SignaturePad({
   };
 
   const accept = () => {
-    if (phase !== 'inked' && !(typing && typed.trim())) return;
+    if (typing) {
+      const errors = validateRequiredText(
+        [{ fieldId: 'signature-name', label: 'Type name to sign', value: typed }],
+        'Enter a value.',
+      );
+      setNameErrors(errors);
+      if (errors.length) {
+        focusFormField(errors[0].fieldId);
+        return;
+      }
+    } else if (phase !== 'inked') {
+      // Drawing has no ink yet (or is drying): Accept stays disabled
+      // with the prompt under the pad explaining what is missing.
+      return;
+    }
     const signedAt = new Date();
     const finish = (out: { svg: string; dataUrl: string }) => {
       const r: SignatureResult = { ...out, signedAt, ...(typing ? { typed: typed.trim() } : {}) };
@@ -496,6 +514,7 @@ export function SignaturePad({
               onClick={() => {
                 setTyping(false);
                 setTyped('');
+                setNameErrors([]);
                 clear(true);
               }}
               className={`shrink-0 cursor-pointer rounded-full px-2.5 py-1 text-[12px] text-muted-foreground transition-colors hover:text-foreground ${FOCUS}`}
@@ -508,19 +527,41 @@ export function SignaturePad({
         <>
           <div className="relative" style={{ height: PAD_H }}>
             {typing ? (
-              <div className="flex h-full flex-col justify-center px-5">
+              <div className="flex h-full flex-col justify-center gap-1.5 px-5">
+                <FormErrorSummary errors={nameErrors} />
+                <label
+                  htmlFor="signature-name"
+                  className="text-[11.5px] font-medium text-foreground"
+                >
+                  Type name to sign
+                  <RequiredMark />
+                </label>
                 <input
+                  id="signature-name"
                   ref={(el) => el?.focus({ preventScroll: true })}
                   value={typed}
-                  onChange={(e) => setTyped(e.target.value)}
+                  onChange={(e) => {
+                    setTyped(e.target.value);
+                    setNameErrors([]);
+                  }}
                   onKeyDown={(e) =>
                     e.key === 'Enter' && !e.nativeEvent.isComposing && e.keyCode !== 229 && accept()
                   }
-                  aria-label="Type your full name"
+                  aria-required
+                  aria-invalid={nameErrors.length ? true : undefined}
+                  aria-describedby={nameErrors.length ? 'signature-name-error' : undefined}
                   placeholder="Your full name"
                   className="w-full bg-transparent text-[36px] leading-tight outline-none placeholder:text-[16px] placeholder:text-muted-foreground"
                   style={{ fontFamily: SCRIPT, color: ink }}
                 />
+                {nameErrors.length ? (
+                  <p
+                    id="signature-name-error"
+                    className="text-[11.5px] font-medium text-red-600 dark:text-red-400"
+                  >
+                    {nameErrors[0].message}
+                  </p>
+                ) : null}
               </div>
             ) : (
               <canvas
@@ -546,11 +587,14 @@ export function SignaturePad({
               />
             </div>
             <p
-              aria-hidden="true"
+              id="signature-pad-hint"
+              aria-hidden={typing || phase === 'inked'}
               className="pointer-events-none absolute inset-x-0 bottom-3 text-center text-[11.5px] text-muted-foreground transition-opacity duration-300"
-              style={{ opacity: phase === 'empty' && !typing ? 1 : 0 }}
+              style={{ opacity: !typing && phase !== 'inked' ? 1 : 0 }}
             >
-              {label}
+              {phase === 'drying'
+                ? 'Drying…'
+                : `${label} — draw your signature to enable Accept`}
             </p>
           </div>
           <div className="flex h-[52px] items-center justify-between gap-1 border-t border-border px-2 sm:px-3">
@@ -559,6 +603,7 @@ export function SignaturePad({
               onClick={() => {
                 setTyping((t) => !t);
                 setTyped('');
+                setNameErrors([]);
                 if (!typing) clear(true);
               }}
               className={`inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-2 text-[12.5px] text-muted-foreground transition-colors hover:text-foreground ${FOCUS}`}
@@ -587,7 +632,8 @@ export function SignaturePad({
               <button
                 type="button"
                 onClick={accept}
-                disabled={!(phase === 'inked' || (typing && typed.trim()))}
+                disabled={!typing && phase !== 'inked'}
+                aria-describedby={!typing && phase !== 'inked' ? 'signature-pad-hint' : undefined}
                 className={`h-8 cursor-pointer rounded-full bg-primary px-3.5 text-[12.5px] font-medium text-primary-foreground transition-[opacity,scale] duration-200 active:scale-[0.97] disabled:cursor-default disabled:opacity-40 disabled:active:scale-100 ${FOCUS}`}
               >
                 Accept

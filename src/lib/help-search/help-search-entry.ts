@@ -10,6 +10,6 @@ export interface HelpSearchEntry {
   body: string;
   /** Extra searchable words (English synonyms in every locale). */
   keywords: string;
-  section: 'context' | 'tour' | 'setup' | 'whats-new' | 'about' | 'report' | 'shortcuts';
+  section: 'context' | 'tour' | 'setup' | 'whats-new' | 'about' | 'report' | 'shortcuts' | 'docs';
   panelId?: string;
 }

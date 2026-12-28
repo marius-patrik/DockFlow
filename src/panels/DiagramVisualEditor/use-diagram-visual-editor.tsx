@@ -28,6 +28,7 @@ import { toRfNodes } from '@/components/diagram/to-rf-nodes';
 import { useDiagramContributions } from '@/components/diagram/use-diagram-contributions';
 import { toast } from '@/components/ui/toast';
 import { readClipboardText, writeClipboardText } from '@/lib/clipboard';
+import { nextDiagramSelection } from '@/lib/diagram/next-diagram-selection';
 import {
   type DiagramEdge,
   type DiagramNode,
@@ -623,6 +624,21 @@ export function useDiagramVisualEditor({
       event.preventDefault();
       setNodes((current) => current.map((node) => ({ ...node, selected: true })));
       setEdges((current) => current.map((edge) => ({ ...edge, selected: true })));
+    } else if (key === 'tab') {
+      event.preventDefault();
+      const nextId = nextDiagramSelection(
+        nodesRef.current.map((node) => node.id),
+        selectedNodes[0]?.id ?? null,
+        event.shiftKey ? -1 : 1,
+      );
+      if (nextId) {
+        setNodes((current) => current.map((node) => ({ ...node, selected: node.id === nextId })));
+        setEdges((current) => current.map((edge) => ({ ...edge, selected: false })));
+      }
+    } else if ((key === 'enter' || key === 'f2') && selectedNodes.length === 1) {
+      event.preventDefault();
+      const only = selectedNodes[0];
+      if (only) setEditingNodeId(only.id);
     } else if (key.startsWith('arrow') && selectedNodes.length > 0) {
       event.preventDefault();
       const step = event.shiftKey ? 10 : 1;

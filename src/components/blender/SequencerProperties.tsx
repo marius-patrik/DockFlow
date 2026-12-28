@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import type { BlenderSceneDocument } from '@/lib/blender/scene-types';
 import type { SequencerOperator } from '@/lib/blender/sequencer';
@@ -28,6 +29,8 @@ export function SequencerProperties({ document, onOperator }: Props) {
   const sequencer = useMemo(() => normalizeSequencer(structuredClone(document)), [document]);
   const [frame, setFrame] = useState(sequencer.currentFrame);
   const [stripType, setStripType] = useState('movie');
+  const frameId = useId();
+  const fpsId = useId();
   const evaluation = useMemo(
     () => evaluateSequencer(structuredClone(document), frame),
     [document, frame],
@@ -41,25 +44,27 @@ export function SequencerProperties({ document, onOperator }: Props) {
     <div className="space-y-3 border-t border-border p-3">
       <p className="text-xs font-medium text-muted-foreground">Video Sequencer</p>
       <div className="grid grid-cols-3 gap-1">
-        <label className="text-xs text-muted-foreground">
+        <label htmlFor={frameId} className="text-xs text-muted-foreground">
           Frame
-          <input
+          <NumericInput
+            id={frameId}
             className={inputClass}
-            type="number"
+            step={1}
             value={frame}
-            onChange={(event) => setFrame(Number(event.target.value))}
+            onChange={setFrame}
           />
         </label>
-        <label className="text-xs text-muted-foreground">
+        <label htmlFor={fpsId} className="text-xs text-muted-foreground">
           FPS
-          <input
+          <NumericInput
+            id={fpsId}
             className={inputClass}
-            type="number"
-            defaultValue={sequencer.fps}
-            key={`fps-${sequencer.fps}`}
-            onBlur={(event) =>
-              onOperator('updateSettings', { settings: { fps: Number(event.target.value) } })
-            }
+            min={1}
+            max={240}
+            step={1}
+            unit="fps"
+            value={sequencer.fps}
+            onChange={(fps) => onOperator('updateSettings', { settings: { fps } })}
           />
         </label>
         <label className="text-xs text-muted-foreground">

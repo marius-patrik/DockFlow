@@ -32,8 +32,10 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
     expect(Object.keys(VSCODE_COLOR_MAP).length).toBeGreaterThanOrEqual(100);
   });
 
-  test('every mapped var is a real theme var in index.css', () => {
-    const css = readFileSync(join(import.meta.dir, '../../src/index.css'), 'utf8');
+  test('every mapped var is a real theme var with a generated CSS default', () => {
+    const css =
+      readFileSync(join(import.meta.dir, '../../src/index.css'), 'utf8') +
+      readFileSync(join(import.meta.dir, '../../src/theme-defaults.generated.css'), 'utf8');
     for (const varName of new Set(Object.values(VSCODE_COLOR_MAP))) {
       expect(css).toContain(`${varName}:`);
     }

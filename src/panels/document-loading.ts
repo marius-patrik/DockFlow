@@ -21,6 +21,7 @@ import {
   pandocFormatForExtension,
 } from '@/lib/document';
 import { normalizePageSetup } from '@/lib/document/page-setup';
+import { sourceFallbackMode } from '@/lib/document/source-fallback-mode';
 import { normalizeStyleSets } from '@/lib/document/style-sets/normalize-style-sets';
 import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';
 import { type DocumentStyle, normalizeCustomStyles } from '@/lib/document/styles';
@@ -203,13 +204,23 @@ export function useDocumentLoading({
             seedEditor(result.text ?? '');
             setMode('wysiwyg');
           } else if (initialMode === 'wysiwyg' && format) {
-            const result = await pandoc(format, 'html', text ?? '');
-            if (cancelled) return;
-            seedEditor(result.text ?? '');
-            if (format === 'typst' || format === 'latex' || format === 'markdown') {
-              setSources((previous) => ({ ...previous, [format]: text ?? '' }));
+            try {
+              const result = await pandoc(format, 'html', text ?? '');
+              if (cancelled) return;
+              seedEditor(result.text ?? '');
+              if (format === 'typst' || format === 'latex' || format === 'markdown') {
+                setSources((previous) => ({ ...previous, [format]: text ?? '' }));
+              }
+              setMode('wysiwyg');
+            } catch (conversionError) {
+              // Pandoc unavailable on the host must not stop a text
+              // document opening: fall back to editable source.
+              const fallback = sourceFallbackMode(ext);
+              if (!fallback) throw conversionError;
+              if (cancelled) return;
+              setSources((previous) => ({ ...previous, [fallback]: text ?? '' }));
+              setMode(fallback);
             }
-            setMode('wysiwyg');
           } else {
             const sourceMode: SourceMode =
               ext === 'typ' ? 'typst' : ext === 'tex' ? 'latex' : 'markdown';

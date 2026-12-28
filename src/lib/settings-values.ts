@@ -40,6 +40,8 @@ export interface SettingField {
   placeholder?: string;
   required?: boolean;
   danger?: SettingDanger | undefined;
+  /** Per-feature feedback link (Labs flags, §22); rendered under the description. */
+  feedbackUrl?: string | undefined;
 }
 
 export interface SettingSection {

@@ -1,4 +1,5 @@
 import { useId, useMemo, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -104,14 +105,13 @@ function SocketValueEditor({
             className="block text-xs text-muted-foreground"
           >
             {label} {'XYZ'[axis]}
-            <Input
+            <NumericInput
               id={`${id}-${axis}`}
-              type="number"
-              step="0.1"
+              step={0.1}
               value={Number(component.toFixed(4))}
-              onChange={(e) => {
+              onChange={(nextValue) => {
                 const next = [...value] as Vec3;
-                next[axis] = Number(e.target.value) || 0;
+                next[axis] = nextValue;
                 onChange(next);
               }}
             />
@@ -131,12 +131,11 @@ function SocketValueEditor({
   return (
     <label htmlFor={id} className="block text-xs text-muted-foreground">
       {label}
-      <Input
+      <NumericInput
         id={id}
-        type="number"
-        step="0.1"
+        step={0.1}
         value={Number(value.toFixed(4))}
-        onChange={(e) => onChange(Number(e.target.value) || 0)}
+        onChange={(next) => onChange(next)}
       />
     </label>
   );

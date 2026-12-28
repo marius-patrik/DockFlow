@@ -1,9 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, Globe, Play, Radio, Square } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { useTRPC } from '@/lib/trpc';
 import {
   DEFAULT_CACHE,
@@ -28,6 +33,7 @@ export function VideoNetworkSection({
   onPlayUrl: (url: string) => void;
   onPlayPath: (path: string) => void;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [url, setUrl] = useState('');
@@ -66,6 +72,7 @@ export function VideoNetworkSection({
   const [qualityCap, setQualityCap] = useState<number | null>(null);
   const [sapText, setSapText] = useState('');
   const [upnpUrl, setUpnpUrl] = useState('');
+  const [submitted, setSubmitted] = useState<Record<string, boolean>>({});
   useEffect(() => {
     try {
       const raw = localStorage.getItem('dockflow.video.streamingSettings');
@@ -125,31 +132,73 @@ export function VideoNetworkSection({
       })
     : null;
 
+  const fieldErrors = (key: string, fieldId: string, label: string, value: string) =>
+    submitted[key] ? validateRequiredText([{ fieldId, label, value }], t('formFieldRequired')) : [];
+  const urlErrors = fieldErrors('url', 'video-network-url', 'Stream or feed URL', url);
+  const upnpErrors = fieldErrors(
+    'upnp',
+    'video-network-upnp-url',
+    'UPnP device description URL',
+    upnpUrl,
+  );
+  const sapErrors = fieldErrors('sap', 'video-network-sap', 'SAP/SDP announcement', sapText);
+  const requireField = (key: string, fieldId: string, label: string, value: string): boolean => {
+    setSubmitted((prev) => ({ ...prev, [key]: true }));
+    const first = firstFormErrorFieldId(
+      validateRequiredText([{ fieldId, label, value }], t('formFieldRequired')),
+    );
+    if (first) {
+      focusFormField(first);
+      return false;
+    }
+    return true;
+  };
+  const requireUrl = () => requireField('url', 'video-network-url', 'Stream or feed URL', url);
+  const submitPlayUrl = () => {
+    if (requireUrl()) onPlayUrl(url.trim());
+  };
+
   return (
     <section>
       <h3 className="mb-1 flex items-center gap-1 text-xs font-medium text-muted-foreground">
         <Globe className="size-4" /> Network
       </h3>
-      <div className="flex gap-1">
+      <FormErrorSummary errors={urlErrors} />
+      <label htmlFor="video-network-url" className="mt-1 block text-xs text-muted-foreground">
+        Stream or feed URL
+        <RequiredMark />
+      </label>
+      <div className="mt-1 flex gap-1">
         <Input
+          id="video-network-url"
+          aria-required
+          aria-invalid={urlErrors[0] ? true : undefined}
+          aria-describedby={urlErrors[0] ? 'video-network-url-error' : undefined}
           value={url}
           onChange={(event) => setUrl(event.target.value)}
-          onKeyDown={(event) => event.key === 'Enter' && url.trim() && onPlayUrl(url.trim())}
+          onKeyDown={(event) => event.key === 'Enter' && submitPlayUrl()}
           placeholder="rtsp://, https://…m3u8, podcast feed"
           aria-label="Stream or feed URL"
         />
         <Button
           size="sm"
           variant="outline"
-          disabled={!url.trim() || probe.isPending}
-          onClick={() => probe.mutate({ url: url.trim(), headers: advancedHeaders() })}
+          disabled={probe.isPending}
+          onClick={() => {
+            if (requireUrl()) probe.mutate({ url: url.trim(), headers: advancedHeaders() });
+          }}
         >
           Probe
         </Button>
-        <Button size="sm" disabled={!url.trim()} onClick={() => onPlayUrl(url.trim())}>
+        <Button size="sm" onClick={submitPlayUrl}>
           <Play /> Play
         </Button>
       </div>
+      {urlErrors[0] ? (
+        <p id="video-network-url-error" className="mt-1 text-xs text-destructive">
+          {urlErrors[0].message}
+        </p>
+      ) : null}
       {probe.error ? <p className="mt-1 text-xs text-destructive">{probe.error.message}</p> : null}
       {result ? (
         <div className="mt-1 text-xs text-muted-foreground">
@@ -164,18 +213,18 @@ export function VideoNetworkSection({
               : ''}
           </p>
           {result.hls?.variants.map((variant) => (
-            <button
-              key={variant.uri}
-              type="button"
-              className="block w-full text-left tabular-nums hover:bg-accent"
-              title="Play this variant only (manual quality override)"
-              onClick={() => onPlayUrl(variant.uri)}
-            >
-              {variant.height ? `${variant.height}p` : 'variant'}
-              {variant.bandwidth ? ` · ${Math.round(variant.bandwidth / 1000)} kbps` : ''}
-              {variant.codecs ? ` · ${variant.codecs}` : ''}
-              {quality?.chosen?.uri === variant.uri ? ' · capped pick' : ''}
-            </button>
+            <Tip key={variant.uri} content="Play this variant only (manual quality override)">
+              <button
+                type="button"
+                className="block w-full text-left tabular-nums hover:bg-accent"
+                onClick={() => onPlayUrl(variant.uri)}
+              >
+                {variant.height ? `${variant.height}p` : 'variant'}
+                {variant.bandwidth ? ` · ${Math.round(variant.bandwidth / 1000)} kbps` : ''}
+                {variant.codecs ? ` · ${variant.codecs}` : ''}
+                {quality?.chosen?.uri === variant.uri ? ' · capped pick' : ''}
+              </button>
+            </Tip>
           ))}
           {result.hls && result.hls.variants.length > 1 ? (
             <label className="mt-1 flex items-center gap-1">
@@ -326,8 +375,9 @@ export function VideoNetworkSection({
               <Button
                 size="sm"
                 variant="outline"
-                disabled={!url.trim() || digestProbe.isPending}
-                onClick={() =>
+                disabled={digestProbe.isPending}
+                onClick={() => {
+                  if (!requireUrl()) return;
                   digestProbe.mutate({
                     url: url.trim(),
                     headers: advancedHeaders(),
@@ -337,16 +387,18 @@ export function VideoNetworkSection({
                     proxyUrl: proxyUrl || undefined,
                     username: username || undefined,
                     password: password || undefined,
-                  })
-                }
+                  });
+                }}
               >
                 Test auth/proxy
               </Button>
               <Button
                 size="sm"
                 variant="outline"
-                disabled={!url.trim() || pageProbe.isPending}
-                onClick={() => pageProbe.mutate({ url: url.trim() })}
+                disabled={pageProbe.isPending}
+                onClick={() => {
+                  if (requireUrl()) pageProbe.mutate({ url: url.trim() });
+                }}
               >
                 Page URL formats
               </Button>
@@ -416,22 +468,58 @@ export function VideoNetworkSection({
               />
               <span className="tabular-nums">{reconnect.maxRetries}</span>
             </label>
+            <FormErrorSummary errors={upnpErrors} />
+            <label htmlFor="video-network-upnp-url" className="text-muted-foreground">
+              UPnP device description URL
+              <RequiredMark />
+            </label>
             <div className="flex gap-1">
               <Input
+                id="video-network-upnp-url"
+                aria-required
+                aria-invalid={upnpErrors[0] ? true : undefined}
+                aria-describedby={upnpErrors[0] ? 'video-network-upnp-url-error' : undefined}
                 value={upnpUrl}
                 onChange={(e) => setUpnpUrl(e.target.value)}
+                onKeyDown={(e) => {
+                  if (
+                    e.key === 'Enter' &&
+                    requireField(
+                      'upnp',
+                      'video-network-upnp-url',
+                      'UPnP device description URL',
+                      upnpUrl,
+                    )
+                  )
+                    upnp.mutate({ descriptionUrl: upnpUrl.trim(), objectId: '0' });
+                }}
                 placeholder="UPnP device description URL"
                 aria-label="UPnP device description URL"
               />
               <Button
                 size="sm"
                 variant="outline"
-                disabled={!upnpUrl.trim() || upnp.isPending}
-                onClick={() => upnp.mutate({ descriptionUrl: upnpUrl.trim(), objectId: '0' })}
+                disabled={upnp.isPending}
+                onClick={() => {
+                  if (
+                    requireField(
+                      'upnp',
+                      'video-network-upnp-url',
+                      'UPnP device description URL',
+                      upnpUrl,
+                    )
+                  )
+                    upnp.mutate({ descriptionUrl: upnpUrl.trim(), objectId: '0' });
+                }}
               >
                 Browse DLNA
               </Button>
             </div>
+            {upnpErrors[0] ? (
+              <p id="video-network-upnp-url-error" className="text-destructive">
+                {upnpErrors[0].message}
+              </p>
+            ) : null}
             {upnp.data ? (
               <div>
                 <p className="text-muted-foreground">
@@ -468,18 +556,43 @@ export function VideoNetworkSection({
                 )}
               </div>
             ) : null}
+            <FormErrorSummary errors={sapErrors} />
+            <label htmlFor="video-network-sap" className="text-muted-foreground">
+              SAP/SDP announcement
+              <RequiredMark />
+            </label>
             <textarea
+              id="video-network-sap"
+              aria-required
+              aria-invalid={sapErrors[0] ? true : undefined}
+              aria-describedby={sapErrors[0] ? 'video-network-sap-error' : undefined}
               value={sapText}
               onChange={(e) => setSapText(e.target.value)}
+              onKeyDown={(e) => {
+                if (
+                  (e.metaKey || e.ctrlKey) &&
+                  e.key === 'Enter' &&
+                  requireField('sap', 'video-network-sap', 'SAP/SDP announcement', sapText)
+                )
+                  sap.mutate({ text: sapText });
+              }}
               placeholder="Paste a SAP/SDP announcement"
               aria-label="SAP SDP announcement"
               className="min-h-14 rounded border bg-transparent p-1"
             />
+            {sapErrors[0] ? (
+              <p id="video-network-sap-error" className="text-destructive">
+                {sapErrors[0].message}
+              </p>
+            ) : null}
             <Button
               size="sm"
               variant="outline"
-              disabled={!sapText.trim() || sap.isPending}
-              onClick={() => sap.mutate({ text: sapText })}
+              disabled={sap.isPending}
+              onClick={() => {
+                if (requireField('sap', 'video-network-sap', 'SAP/SDP announcement', sapText))
+                  sap.mutate({ text: sapText });
+              }}
             >
               Parse SAP sessions
             </Button>

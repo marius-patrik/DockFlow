@@ -328,7 +328,15 @@ export function NotificationsStatusElement({ region }: StatusElementProps) {
             <DropdownMenuItem disabled>No notifications</DropdownMenuItem>
           ) : (
             notifications.map((entry) => (
-              <DropdownMenuItem key={entry.id} className="items-start whitespace-normal">
+              <DropdownMenuItem
+                key={entry.id}
+                className="items-start whitespace-normal"
+                onClick={
+                  entry.panelId
+                    ? () => openPanel(entry.panelId as Parameters<typeof openPanel>[0])
+                    : undefined
+                }
+              >
                 <span className="flex min-w-0 flex-col">
                   <span className="font-medium">{entry.title}</span>
                   {entry.description ? (

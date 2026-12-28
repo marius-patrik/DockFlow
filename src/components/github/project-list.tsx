@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { KanbanSquare, Plus, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -9,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import type { GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
 import { githubErrorToast, relativeTime, ToggleChips, useInvalidateGitHub } from './shared';
@@ -51,6 +53,7 @@ export function ProjectList({
   }, [query]);
   const [state, setState] = useState<'OPEN' | 'CLOSED' | 'ALL'>('ALL');
   const [title, setTitle] = useState('');
+  const [submitted, setSubmitted] = useState(false);
   const repoParts = splitFullName(repoFull);
   const ready =
     scope === 'viewer' || (scope === 'owner' ? Boolean(owner.trim()) : Boolean(repoParts));
@@ -73,6 +76,7 @@ export function ProjectList({
       onSuccess: (project) => {
         invalidate();
         setTitle('');
+        setSubmitted(false);
         toast.add({ title: t('repository.projectsPage.createdToast', { title: project.title }) });
         navigate({
           kind: 'project',
@@ -84,6 +88,43 @@ export function ProjectList({
       onError: githubErrorToast(t('repository.projectsPage.createFailed')),
     }),
   );
+
+  const formErrors = submitted
+    ? validateRequiredText(
+        [
+          {
+            fieldId: 'github-project-title',
+            label: t('repository.projectsPage.newTitlePlaceholder'),
+            value: title,
+          },
+        ],
+        t('formFieldRequired'),
+      )
+    : [];
+  const titleError = formErrors[0];
+  const submitCreate = () => {
+    setSubmitted(true);
+    const errors = validateRequiredText(
+      [
+        {
+          fieldId: 'github-project-title',
+          label: t('repository.projectsPage.newTitlePlaceholder'),
+          value: title,
+        },
+      ],
+      t('formFieldRequired'),
+    );
+    const first = errors[0];
+    if (first) {
+      focusFormField(first.fieldId);
+      return;
+    }
+    create.mutate({
+      title: title.trim(),
+      ownerLogin: scope === 'owner' && owner.trim() ? owner.trim() : undefined,
+      repository: scope === 'repo' && repoParts ? repoParts : undefined,
+    });
+  };
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -137,29 +178,35 @@ export function ProjectList({
         />
       </div>
       <form
-        className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2"
+        className="flex flex-wrap items-end gap-2 border-b border-border px-3 py-2"
         onSubmit={(event) => {
           event.preventDefault();
-          if (!title.trim()) return;
-          create.mutate({
-            title: title.trim(),
-            ownerLogin: scope === 'owner' && owner.trim() ? owner.trim() : undefined,
-            repository: scope === 'repo' && repoParts ? repoParts : undefined,
-          });
+          submitCreate();
         }}
       >
-        <Input
-          className="h-7 w-64 text-xs"
-          placeholder={t('repository.projectsPage.newTitlePlaceholder')}
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-        />
-        <Button
-          size="sm"
-          className="h-7"
-          type="submit"
-          disabled={create.isPending || !title.trim()}
-        >
+        <FormErrorSummary errors={formErrors} />
+        <span className="grid gap-1">
+          <label htmlFor="github-project-title" className="text-xs text-muted-foreground">
+            {t('repository.projectsPage.newTitlePlaceholder')}
+            <RequiredMark />
+          </label>
+          <Input
+            id="github-project-title"
+            className="h-7 w-64 text-xs"
+            placeholder={t('repository.projectsPage.newTitlePlaceholder')}
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            aria-required="true"
+            aria-invalid={!!titleError}
+            aria-describedby={titleError ? 'github-project-title-error' : undefined}
+          />
+          {titleError ? (
+            <span id="github-project-title-error" className="text-xs text-destructive">
+              {titleError.message}
+            </span>
+          ) : null}
+        </span>
+        <Button size="sm" className="h-7" type="submit" disabled={create.isPending}>
           <Plus className="size-3.5" /> {t('repository.projectsPage.create')}
         </Button>
         <span className="text-[11px] text-muted-foreground">

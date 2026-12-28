@@ -1,8 +1,8 @@
 import { LayoutGrid } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   evaluateProfileDefaults,
   hdrAnalysis,
@@ -107,13 +107,15 @@ export function VideoAndMoreSection({ queueLength }: { queueLength: number }) {
       </p>
       <div className="flex items-center justify-between gap-2 text-sm">
         <span>{t('video.more.maxCll')}</span>
-        <Input
+        <NumericInput
           className="w-24"
-          type="number"
           min={0}
           max={10000}
+          step={1}
+          unit="nits"
+          aria-label={t('video.more.maxCll')}
           value={maxCll}
-          onChange={(e) => setMaxCll(Number(e.target.value))}
+          onChange={setMaxCll}
         />
       </div>
       <p className="text-xs text-muted-foreground">

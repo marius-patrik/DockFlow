@@ -1,5 +1,9 @@
 /** Slovak translations, part 17 of 17 — merged by ../sk.ts. */
 export default {
+  promptDialog: {
+    cancel: 'Zrušiť',
+    confirm: 'Potvrdiť',
+  },
   kicadView3d: {
     explode: 'Rozložiť',
     paste: 'pasta',
@@ -532,6 +536,22 @@ export default {
   'image.adjustmentsVerify.report': 'Správa o úpravách',
   'image.adjustmentsVerify.verify': 'Overiť úpravy',
   'image.adjustmentsVerify.preview': 'Náhľad deleného testovacieho obrazca',
+  confirmDialog: {
+    cancel: 'Zrušiť',
+    confirm: 'Potvrdiť',
+    closeDirtyTitle: 'Zavrieť {{label}} s neuloženými zmenami?',
+    closeDirtyBody: 'Neuložené zmeny v {{label}} sa stratia.',
+    closeAnyway: 'Napriek tomu zavrieť',
+    closeGroupTitle: 'Zavrieť skupinu s neuloženými zmenami?',
+    closeGroupBody: 'Neuložené zmeny v {{files}} sa stratia.',
+    syncTitle: 'Synchronizovať zmeny?',
+    syncBody: 'Stiahnuť vzdialené zmeny a potom odoslať miestne commity.',
+    sync: 'Synchronizovať',
+    typeToConfirm: 'Pre potvrdenie napíšte {{phrase}}',
+    signOutDirtyTitle: 'Odhlásiť sa s neuloženými zmenami?',
+    signOutDirtyBody: '{{count}} súbor(ov) má neuložené zmeny. Odhlásením ich môžete stratiť.',
+    signOutAnyway: 'Napriek tomu sa odhlásiť',
+  },
   authForm: {
     confirmPassword: 'Potvrďte heslo',
     repeatPassword: 'Zopakujte svoje heslo.',
@@ -546,5 +566,50 @@ export default {
     strengthGood: 'Dobré',
     strengthStrong: 'Silné',
     atLeastCharacters: 'Aspoň {{count}} znakov',
+  },
+  panelState: {
+    signInBenefit:
+      'Prihláste sa, aby sa tento panel načítal a synchronizoval váš pracovný priestor, nastavenia a kľúčenku. Miestne panely fungujú aj bez prihlásenia.',
+    errorTitle: 'Tento panel sa nepodarilo načítať',
+    errorFallback: 'Panel sa nedokončil načítavať.',
+    errorWhat: 'Načítavanie sa zastavilo skôr, než bol panel pripravený.',
+    errorActionRetry: 'Skúste panel znova, alebo skopírujte správu.',
+    errorActionCopy: 'Skopírujte správu.',
+    errorPreserved: 'Vaša práca inde v Dockflow zostáva nedotknutá.',
+    slowLoading:
+      'Trvá to dlhšie než zvyčajne. Vaša práca inde v Dockflow zostáva dostupná, kým sa to nedokončí.',
+    cancelLoading: 'Zrušiť načítavanie',
+  },
+  menuDisabled: {
+    save: 'V tomto paneli nie je čo uložiť',
+    helpPanel: 'Pre tento panel zatiaľ nie je téma pomoci',
+  },
+  personalisedStart: {
+    morning: 'Dobré ráno',
+    morningNamed: 'Dobré ráno, {{name}}',
+    afternoon: 'Dobré popoludnie',
+    afternoonNamed: 'Dobré popoludnie, {{name}}',
+    evening: 'Dobrý večer',
+    eveningNamed: 'Dobrý večer, {{name}}',
+    discovery: 'Použili ste {{used}} z {{total}} aplikácií.',
+    tryApp: 'Vyskúšať {{app}}',
+    shortcutOfDay: 'Skratka dňa: {{label}}',
+    hide: 'Skryť',
+  },
+  multiStepFlow: {
+    stepOf: 'Krok {{current}} z {{total}}',
+    back: 'Späť',
+    summaryTitle: 'Skôr než budete pokračovať',
+    passwordStep: 'Heslo',
+    authenticatorStep: 'Autentifikátor',
+    backupCodesStep: 'Záložné kódy',
+    continueSetup: 'Pokračovať v nastavení',
+    viewBackupCodes: 'Zobraziť záložné kódy',
+    summarySignIn: 'Prihlásenie bude vyžadovať',
+    summarySignInValue: 'Kód z autentifikátora',
+    summaryBackupCodes: 'Záložné kódy',
+    summaryBackupCodesValue: '{{count}} vygenerovaných, zobrazia sa ďalej',
+    summaryRegenerate: 'Existujúce záložné kódy',
+    summaryRegenerateValue: 'Prestávajú fungovať',
   },
 };

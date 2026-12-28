@@ -27,7 +27,7 @@ export function cycleDisplayZoneLayout(
 ): DisplayZoneLayoutId {
   const index = DISPLAY_ZONE_LAYOUTS.findIndex((layout) => layout.id === current);
   const next = (index + delta + DISPLAY_ZONE_LAYOUTS.length) % DISPLAY_ZONE_LAYOUTS.length;
-  return DISPLAY_ZONE_LAYOUTS[next].id;
+  return DISPLAY_ZONE_LAYOUTS[next]?.id ?? 'single';
 }
 
 /** Zone rects as viewport fractions [x, y, width, height]. */

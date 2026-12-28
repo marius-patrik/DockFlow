@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
@@ -107,19 +108,18 @@ export function RetouchVerifySection({ doc }: { doc: Doc }) {
               ))}
             </select>
           </label>
-          <label className="flex items-center gap-1">
+          <div className="flex items-center gap-1">
             Amount
-            <input
+            <NumericInput
               aria-label="Preview retouch amount"
               className={inputCls}
-              type="number"
               min={-100}
               max={100}
               step={5}
               value={amount}
-              onChange={(e) => setAmount(Number(e.target.value))}
+              onChange={setAmount}
             />
-          </label>
+          </div>
           <Button
             size="sm"
             variant="outline"
