@@ -3124,6 +3124,7 @@ export default {
     'Začněte psát nový soubor, nebo otevřete existující. ⌘S uloží tento soubor bez názvu jako soubor.',
   editorOpenFile: 'Otevřít soubor…',
   editorStartTyping: 'Začít psát',
+  editorBlameUncommitted: 'Zatím nepotvrzeno',
   files: 'Průzkumník',
   git: 'Správa verzí',
   github: 'Repozitář',

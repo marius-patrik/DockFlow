@@ -316,7 +316,7 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'git.confirmSync': true,
   'git.autofetch': false,
   'git.autofetchPeriod': 180,
-  'git.blameEditorDecorationEnabled': false,
+  'git.blame.editorDecoration.enabled': false,
   'terminal.fontFamily': '',
   'terminal.copyOnSelection': false,
   'terminal.profiles': '',
