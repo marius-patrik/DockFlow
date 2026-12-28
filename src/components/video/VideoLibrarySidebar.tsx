@@ -135,7 +135,7 @@ export function VideoLibrarySidebar({
     <PanelSidebar
       id="video-library"
       defaultWidth={288}
-      className="flex flex-col gap-3 overflow-y-auto p-3"
+      className="flex min-w-0 max-w-[45%] flex-col gap-3 overflow-y-auto bg-card p-3 text-card-foreground"
     >
       {openSection}
       {playlistSection}
