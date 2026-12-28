@@ -1,6 +1,10 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
 type Doc = RouterOutputs['image']['get'];
@@ -35,6 +39,7 @@ export function RawSection({
   activeLayer: string | null;
   onDone: () => void;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const onSuccess = { onSuccess: onDone };
   const develop = useMutation(trpc.image.rawDevelop.mutationOptions(onSuccess));
@@ -81,6 +86,23 @@ export function RawSection({
   );
   const [maskExposure, setMaskExposure] = useState(1);
   const [presetName, setPresetName] = useState('');
+  const [presetSubmitted, setPresetSubmitted] = useState(false);
+  const presetErrors = presetSubmitted
+    ? validateRequiredText(
+        [{ fieldId: 'image-raw-preset-name', label: 'Preset name', value: presetName }],
+        t('formFieldRequired'),
+      )
+    : [];
+  const submitPreset = () => {
+    setPresetSubmitted(true);
+    const errors = validateRequiredText(
+      [{ fieldId: 'image-raw-preset-name', label: 'Preset name', value: presetName }],
+      t('formFieldRequired'),
+    );
+    const first = firstFormErrorFieldId(errors);
+    if (first) return focusFormField(first);
+    savePreset.mutate({ id: doc.id, name: presetName.trim(), settings });
+  };
   const visibleIds = doc.layers.filter((l) => l.visible).map((l) => l.id);
   const settings = { ...values, whiteBalance, temperature, tint, profile };
   const masks =
@@ -282,19 +304,31 @@ export function RawSection({
           </Button>
         ))}
       </div>
-      <div className="flex gap-1">
-        <input
-          className={inputCls}
-          placeholder="Preset name"
-          value={presetName}
-          onChange={(e) => setPresetName(e.target.value)}
-        />
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={!presetName.trim()}
-          onClick={() => savePreset.mutate({ id: doc.id, name: presetName.trim(), settings })}
-        >
+      <FormErrorSummary errors={presetErrors} />
+      <div className="flex items-end gap-1">
+        <label className="grid flex-1 gap-0.5" htmlFor="image-raw-preset-name">
+          <span className={labelCls}>
+            Preset name
+            <RequiredMark />
+          </span>
+          <input
+            id="image-raw-preset-name"
+            className={inputCls}
+            placeholder="Preset name"
+            aria-required
+            aria-invalid={presetErrors[0] ? true : undefined}
+            aria-describedby={presetErrors[0] ? 'image-raw-preset-name-error' : undefined}
+            value={presetName}
+            onChange={(e) => setPresetName(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && submitPreset()}
+          />
+          {presetErrors[0] ? (
+            <span id="image-raw-preset-name-error" className="text-xs text-destructive">
+              {presetErrors[0].message}
+            </span>
+          ) : null}
+        </label>
+        <Button size="sm" variant="outline" disabled={savePreset.isPending} onClick={submitPreset}>
           Save preset
         </Button>
       </div>
