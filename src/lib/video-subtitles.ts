@@ -9,6 +9,7 @@
  */
 
 export type {
+  Cue,
   SubtitlePreferences,
   SubtitleStyle,
 } from './video-subtitles/part-01';

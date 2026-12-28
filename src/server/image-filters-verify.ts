@@ -66,7 +66,7 @@ export function filtersReport(doc: ImageDocument) {
   const mode = (doc.colorMode ?? 'rgb') as Parameters<typeof filterAvailability>[0];
   const depth = (doc.bitDepth ?? 8) as 8 | 16 | 32;
   const byKind: Record<string, number> = {};
-  for (const layer of doc.layers) byKind[layer.kind] = (byKind[layer.kind] ?? 0) + 1;
+  for (const layer of doc.layers) byKind[layer.kind ?? 'pixel'] = (byKind[layer.kind ?? 'pixel'] ?? 0) + 1;
   return {
     width: doc.width,
     height: doc.height,
