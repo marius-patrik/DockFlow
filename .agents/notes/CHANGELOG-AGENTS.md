@@ -5828,3 +5828,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   Audio codecs sidebar section, EN/CS/SK; parity 367/107 → 378/96
   (11 boxes; seamless switch + external-audio transport partial);
   unit 9/9 new + i18n-parity, smoke check added.
+- 2026-12-27: UX phase 53 form-error adoption wave 11
+  (`docs/plans/ux-phase53.md`): GitHub team dialog and Actions
+  secret/variable forms gain visible labels, required markers,
+  inline + summary errors, focus-on-first-error, Enter submit for
+  team; unfused leftover `<Input type="number">` tag in
+  settings-actions (broke parsing on main). Wiring pins in
+  form-adoption tests (16/16).

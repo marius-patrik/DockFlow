@@ -599,6 +599,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'GitHub team, Actions secret and variable forms now explain blank fields inline with a summary and focus, instead of sitting on a silently disabled button',
+    surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Windows now minimise with an effect: scale shrinks into the dock or taskbar icon, genie squeezes in macOS-style, or none for instant — restore plays it in reverse, and reduced motion always wins',
     surface: 'Settings → Appearance',
     target: {
