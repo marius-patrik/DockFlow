@@ -583,7 +583,14 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   over budget warns, past 4x regression multiple fails; unit tests
   `tests/unit/ux-checklist-c.test.ts`.)
 - [ ] **P0** Optimistic UI with reconciliation for save/stage/pin/reorder/
-  send; rollback with explanation on failure.
+  send; rollback with explanation on failure. (Stage/unstage done:
+  Source Control lists move on click via pure
+  `src/lib/git-status/apply-optimistic-stage.ts`, reconcile against
+  the refetched status on settle, roll back to the pre-click
+  snapshot with a named explanation toast when git refuses; unit
+  tests `optimistic-stage.test.ts`. Save rides the revisioned
+  save queue; pin/reorder are local-state instant. Remaining:
+  send-path optimistic echo + rollback audit.)
 - [ ] **P0** No layout shift: reserved space for async content, images,
   badges, scrollbars — CLS measured on panel opens. (CLS now measured
   in verify's latency sequence, shell load through panel opens:
