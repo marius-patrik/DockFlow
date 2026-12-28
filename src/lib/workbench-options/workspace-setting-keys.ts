@@ -5,10 +5,6 @@
  * over these keys, exactly like the `editor.*` keys in
  * `lib/editor-options`. Consumers resolve junk/missing values to the
  * stock Dockflow defaults, which are also the schema defaults.
- * `workbench.preferredDark/LightColorTheme` are deliberately absent:
- * they name the profile to activate, so they are account-level meta
- * keys outside every profile bucket, never layer-set (panel-preferred
- * contract).
  */
 export const WORKSPACE_SETTING_KEYS: readonly string[] = [
   'workbench.treeIndent',
@@ -69,6 +65,7 @@ export const WORKSPACE_SETTING_KEYS: readonly string[] = [
   'git.confirmSync',
   'git.autofetch',
   'git.autofetchPeriod',
+  'git.blame.editorDecoration.enabled',
   'terminal.fontFamily',
   'terminal.copyOnSelection',
   'terminal.profiles',
@@ -76,18 +73,12 @@ export const WORKSPACE_SETTING_KEYS: readonly string[] = [
   'terminal.shellIntegration',
   'workbench.panel.alignment',
   'workbench.editor.editorActionsLocation',
+  'workbench.preferredDarkColorTheme',
+  'workbench.preferredLightColorTheme',
   'terminal.integrated.tabs.enabled',
   'workbench.welcomePage.walkthroughs.openOnInstall',
   'telemetry.telemetryLevel',
   'update.channel',
   'extensions.autoUpdate',
   'extensions.ignoreRecommendations',
-  'git.blame.editorDecoration.enabled',
 ];
-  'git.openRepositoryInParentFolders',
-  'debug.toolBarLocation',
-  'debug.openDebug',
-  'security.workspace.trust.enabled',
-  'remote.autoForwardPorts',
-  'inlineChat.enabled',
-  'files.simpleDialog.enable',

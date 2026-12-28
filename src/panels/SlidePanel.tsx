@@ -1171,22 +1171,6 @@ export function SlidePanel() {
   );
 
   if (presenting) {
-    const presenter = presenterModel(deck, slideIndex);
-    const captions = captionText(deck, slideIndex);
-    const toolButton = (tool: typeof showTool, label: string) => (
-      <button
-        key={tool}
-        type="button"
-        aria-pressed={showTool === tool}
-        className={`rounded border px-2 py-1 text-xs ${showTool === tool ? 'bg-accent' : ''}`}
-        onClick={(e) => {
-          e.stopPropagation();
-          setShowTool(tool);
-        }}
-      >
-        {label}
-      </button>
-    );
     return (
       // biome-ignore lint/a11y/noStaticElementInteractions: present-mode click advances; keys handled globally
       // biome-ignore lint/a11y/useKeyWithClickEvents: arrow keys handled globally
@@ -1282,8 +1266,6 @@ export function SlidePanel() {
                   .map((stroke, i) => (
                     <polyline
                       key={`${stroke.slideIndex}-${stroke.color}-${stroke.points.length}-${stroke.points[0]?.x ?? 0}`}
-                      // biome-ignore lint/suspicious/noArrayIndexKey: ink strokes are positional
-                      key={i}
                       fill="none"
                       stroke={stroke.color}
                       strokeWidth={stroke.tool === 'pen' ? 0.4 : 1.2}
@@ -1352,8 +1334,6 @@ export function SlidePanel() {
           className="flex flex-wrap items-center gap-1 pt-2 text-white"
           onClick={(e) => e.stopPropagation()}
           onKeyDown={(e) => e.stopPropagation()}
-        {/* biome-ignore lint/a11y/useKeyWithClickEvents: container only stops propagation; tool buttons inside are keyboard accessible */}
-        {/* biome-ignore lint/a11y/noStaticElementInteractions: container only stops propagation; tool buttons inside are keyboard accessible */}
         >
           {toolButton('arrow', 'Arrow')}
           {toolButton('pen', 'Pen')}

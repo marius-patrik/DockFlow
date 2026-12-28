@@ -463,7 +463,6 @@ export function ViewportSection({
         </ul>
       )}
 
-
       <div className="mb-1 mt-3 text-xs font-medium text-muted-foreground">
         {t('cadViewport.browserTree')}
       </div>
@@ -587,12 +586,6 @@ export function ViewportSection({
           <Button type="button" size="sm" onClick={() => setClosePrompt(false)}>
             {t('cadViewport.saveClose')}
           </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={() => setClosePrompt(false)}
-          >
           <Button type="button" size="sm" variant="outline" onClick={() => setClosePrompt(false)}>
             {t('cadViewport.discardClose')}
           </Button>
