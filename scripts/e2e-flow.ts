@@ -52,6 +52,15 @@ try {
   const domClick = (locator: ReturnType<typeof page.locator>) =>
     locator.evaluate((element: HTMLElement) => element.click()).catch(() => undefined);
   const bodyText = () => page.evaluate(() => document.body?.textContent ?? '').catch(() => '');
+  // Fresh profiles get the remote-server startup dialog (no servers
+  // configured); it modal-blocks panel probes until dismissed.
+  const dismissServerDialog = async () => {
+    const button = page.locator('button', { hasText: 'Continue without a server' }).first();
+    if ((await button.count().catch(() => 0)) > 0) {
+      await domClick(button);
+      await page.waitForTimeout(500);
+    }
+  };
   const pageErrors: string[] = [];
   page.on('pageerror', (error: Error) => pageErrors.push(String(error).slice(0, 200)));
   const authResponses: string[] = [];
@@ -62,11 +71,12 @@ try {
 
   await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 180_000 });
   await page
-    .getByRole('button', { name: 'Sign in', exact: true })
+    .locator('button', { hasText: 'Sign in' })
     .first()
     .waitFor({ state: 'attached', timeout: 90_000 })
     .catch(() => undefined);
   check('shell renders', (await bodyText()).includes('Dockflow'));
+  await dismissServerDialog();
 
   // --- Sign in (create the fixed test account on first run) --------------
   // Several account-control variants mount at once (sidebar/bar/activity)
@@ -74,7 +84,11 @@ try {
   // which previously made this whole block skip and the signed-in check
   // false-pass. Pick the visible Sign in button; DOM-click it (same
   // handler, immune to overlay/HMR click loss).
-  const signInButtons = page.getByRole('button', { name: 'Sign in', exact: true });
+  // DOM locator, not getByRole: every account-control variant sits in a
+  // layout region this profile hides, so role queries (which exclude
+  // accessibility-hidden elements) match nothing even though the
+  // buttons exist. DOM click exercises the same handler.
+  const signInButtons = page.locator('button', { hasText: 'Sign in' });
   let signInButton = signInButtons.first();
   for (let i = 0; i < (await signInButtons.count().catch(() => 0)); i++) {
     if (
@@ -87,6 +101,9 @@ try {
       break;
     }
   }
+  console.log(
+    `FAIL diagnostic sign-in-buttons: count=${await signInButtons.count().catch(() => -1)} body=${(await bodyText()).replace(/\s+/g, ' ').slice(0, 300)}`,
+  );
   if ((await signInButtons.count().catch(() => 0)) > 0) {
     // Click can be lost while the dev server recompiles (HMR churn);
     // retry until the lazy auth dialog mounts.
@@ -102,11 +119,30 @@ try {
     }
     await page.locator('#auth-email').fill(EMAIL);
     await page.locator('#auth-password').fill(PASSWORD);
-    await domClick(page.locator('form:has(#auth-email) button[type="submit"]').first());
+    const filled = await page
+      .evaluate(() => {
+        const email = document.querySelector<HTMLInputElement>('#auth-email');
+        const password = document.querySelector<HTMLInputElement>('#auth-password');
+        const submit = document.querySelector<HTMLButtonElement>(
+          'form:has(#auth-email) button[type="submit"]',
+        );
+        return `email=${email?.value ?? 'missing'} passwordLength=${password?.value.length ?? -1} submit=${submit ? `${submit.textContent?.trim()}/disabled=${submit.disabled}` : 'missing'}`;
+      })
+      .catch(() => 'evaluate failed');
+    console.log(`FAIL diagnostic auth-filled: ${filled}`);
+    await page.locator('#auth-password').press('Enter');
     await page
       .locator('#auth-email')
       .waitFor({ state: 'hidden', timeout: 20_000 })
       .catch(() => undefined);
+    const dialogText = await page
+      .locator('[role="dialog"]')
+      .first()
+      .innerText()
+      .catch(() => '');
+    console.log(
+      `FAIL diagnostic auth-after-submit: responses=[${authResponses.join(' | ')}] dialog=[${dialogText.replace(/\s+/g, ' ').slice(0, 300)}]`,
+    );
     if (
       await page
         .locator('#auth-email')
@@ -145,13 +181,17 @@ try {
     signedIn ? '' : `auth=[${authResponses.join(' | ')}] body=${signedInBody.slice(0, 300)}`,
   );
 
+  await dismissServerDialog();
+
   // --- Open panels ---------------------------------------------------------
   async function openPanel(name: string, probe: () => Promise<boolean>) {
     // DOM click: real clicks can hang while the dev server recompiles
     // lazy panel chunks; the handler exercised is the same.
     let opened = false;
     for (let attempt = 0; attempt < 4 && !opened; attempt++) {
-      const button = page.getByRole('button', { name, exact: true }).first();
+      let button = page.getByRole('button', { name, exact: true }).first();
+      if ((await button.count().catch(() => 0)) === 0)
+        button = page.locator(`button[aria-label="${name}"]`).first();
       // count() does not wait: a missing button fails the probe in
       // seconds instead of burning the 60s default timeout per attempt.
       if ((await button.count().catch(() => 0)) > 0)
