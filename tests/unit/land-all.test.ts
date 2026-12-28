@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
   mergeJsonValues,
+  partitionBatches,
   resolveConflict,
   unionLines,
   unionMarkdown,
@@ -32,6 +33,15 @@ describe('land-all union resolvers', () => {
     expect(out).toContain('| 2 | ours |');
     expect(out).toContain('| 3 | theirs |');
     expect(out.match(/\| 1 \|/g)).toHaveLength(1);
+  });
+
+  test('partitionBatches balances total size across batches', () => {
+    const items = [61, 44, 31, 30, 23, 15, 12, 10].map((size) => ({ size }));
+    const groups = partitionBatches(items, 4);
+    expect(groups).toHaveLength(4);
+    expect(groups.flat()).toHaveLength(items.length);
+    const totals = groups.map((g) => g.reduce((a, b) => a + b.size, 0));
+    expect(Math.max(...totals) - Math.min(...totals)).toBeLessThanOrEqual(31);
   });
 
   test('line union dedupes append-only entries', () => {
