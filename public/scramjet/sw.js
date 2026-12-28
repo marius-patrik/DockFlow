@@ -396,13 +396,15 @@ self.addEventListener('fetch', (event) => {
       var responseHeaders = result.headers.toNativeHeaders();
       // Hop-by-hop/framing headers from upstream are invalid on a SW
       // Response and can make Chrome reject the whole subresource.
-      [
+      for (const name of [
         'transfer-encoding',
         'connection',
         'keep-alive',
         'content-length',
         'content-encoding',
-      ].forEach((name) => responseHeaders.delete(name));
+      ]) {
+        responseHeaders.delete(name);
+      }
       return new Response(nullBody ? null : result.body, {
         status: result.status,
         statusText: result.statusText,
