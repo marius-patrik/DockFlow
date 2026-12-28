@@ -9,6 +9,7 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   ChevronsUpDownIcon,
+  ChevronUpIcon,
   ClockIcon,
   CopyIcon,
   CornerDownLeftIcon,
@@ -64,6 +65,7 @@ import {
   useEffect,
   useRef,
 } from 'react';
+import { iconSizeTokenClass } from '@/lib/icon-size-token';
 import { useReducedMotion } from '@/lib/motion-preference';
 import { useSetting } from '@/lib/settings';
 
@@ -166,18 +168,18 @@ export function animatedIcon(Icon: RawAnimatedIcon, displayName: string): Compon
     }, [enabled]);
 
     const sizedByClass = className !== undefined && SIZE_CLASS.test(className);
-    // No explicit size anywhere: follow --icon-size (index.css [data-icon]
-    // rules) instead of lucide-animated's fixed 24px default.
-    const sizedByTheme = !sizedByClass && size === undefined;
+    // Numeric sizes bucket into the three shared tokens
+    // (docs/plans/icon-size-tokens.md); a size class already buckets
+    // through the index.css [data-icon] rules.
     return (
       <span
         ref={rootRef}
-        data-icon={sizedByClass || sizedByTheme ? '' : undefined}
+        data-icon=""
         aria-hidden={rest['aria-hidden'] ?? true}
         style={rest.style}
         className={cn(
-          'inline-flex shrink-0 items-center justify-center',
-          (sizedByClass || sizedByTheme) && '[&_svg]:size-full!',
+          'inline-flex shrink-0 items-center justify-center [&_svg]:size-full!',
+          !sizedByClass && iconSizeTokenClass(size),
           className,
         )}
       >
@@ -252,6 +254,7 @@ export const Send = animatedIcon(SendIcon, 'Send');
 export const Terminal = animatedIcon(TerminalIcon, 'Terminal');
 export const ChevronDown = animatedIcon(ChevronDownIcon, 'ChevronDown');
 export const ChevronLeft = animatedIcon(ChevronLeftIcon, 'ChevronLeft');
+export const ChevronUp = animatedIcon(ChevronUpIcon, 'ChevronUp');
 export const Eye = animatedIcon(EyeIcon, 'Eye');
 export const EyeOff = animatedIcon(EyeOffIcon, 'EyeOff');
 export const GitCommitHorizontal = animatedIcon(GitCommitHorizontalIcon, 'GitCommitHorizontal');

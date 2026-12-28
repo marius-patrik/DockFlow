@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { parseYaml } from '@/lib/parse-yaml';
 import { clampPinnedHoverDelay } from '@/lib/pinned-hover/clamp-pinned-hover-delay';
 import { resolvePinnedHoverCard } from '@/lib/pinned-hover/resolve-pinned-hover-card';
 import { resolvePinnedHoverMode } from '@/lib/pinned-hover/resolve-pinned-hover-mode';
@@ -81,9 +82,9 @@ describe('settings, profile data, theme vars', () => {
     expect(shellLayout).toContain("'general.pinnedHoverDelay'");
   });
   test('Windows ships both, macOS ships preview, as data', () => {
-    const windows = JSON.parse(readFileSync('profiles/windows/layout.json', 'utf8'));
+    const windows = parseYaml(readFileSync('profiles/windows/layout.yaml', 'utf8'));
     expect(windows.settings['general.pinnedHoverPreview']).toBe('both');
-    const macos = JSON.parse(readFileSync('profiles/macos/layout.json', 'utf8'));
+    const macos = parseYaml(readFileSync('profiles/macos/layout.yaml', 'utf8'));
     expect(macos.settings['general.pinnedHoverPreview']).toBe('preview');
   });
   test('hover vars registered in Dock group with CSS defaults', () => {
@@ -109,3 +110,5 @@ describe('settings, profile data, theme vars', () => {
     expect(source).not.toMatch(/profile\s*===|===\s*['"](windows|macos|vscode)['"]/);
   });
 });
+    const windows = JSON.parse(readFileSync('.data/resourcepacks/windows/layouts/windows.json', 'utf8'));
+    const macos = JSON.parse(readFileSync('.data/resourcepacks/macos/layouts/macos.json', 'utf8'));

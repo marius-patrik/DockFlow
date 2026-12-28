@@ -105,22 +105,22 @@
 
 ### Canvas and navigation
 
-- [ ] Pan (middle-drag, space-drag, scroll), zoom to cursor (wheel, pinch)
+- [x] Pan (middle-drag, space-drag, scroll), zoom to cursor (wheel, pinch) — slice 42 anchored `zoomAtPoint`/`pinchView`/`wheelView` engine + canvas gestures (ctrl-wheel = trackpad pinch, scroll-pan per wheel preference), verified tests/unit/kicad-schematic-canvas.test.ts + scripts/kicad-smoke.ts slice-42 checks
 - [x] Zoom presets: fit sheet, fit selection, 100%, zoom in/out steps — slice 26 sidebar buttons + `zoomPreset` engine (100% = 96/25.4 px/mm), in/out commands
-- [ ] Grid: configurable spacing (mil/mm), dots/lines, show/hide
-- [ ] Grid snap for placement, wires, and dragging; snap override modifier
-- [ ] Cursor: crosshair / small cross / full-sheet lines, coordinates readout
-- [ ] Rulers or coordinate status readout (absolute + relative origin)
+- [x] Grid: configurable spacing (mil/mm), dots/lines, show/hide — slice 42 viewport-clipped `visibleGrid` (density doubling, major every 5th), spacing inputs honour mm/mil/inch, style/visibility prefs persisted per account, verified tests/unit/kicad-schematic-canvas.test.ts + scripts/kicad-smoke.ts slice-42 checks
+- [x] Grid snap for placement, wires, and dragging; snap override modifier — slice 42 `snapSheetPoint` routes placement/wire/drag through `toSheet`, Alt overrides (KiCad), verified tests/unit/kicad-schematic-canvas.test.ts + scripts/kicad-smoke.ts slice-42 checks
+- [x] Cursor: crosshair / small cross / full-sheet lines, coordinates readout — slice 42 drawn cursor geometry per preference (small cross/full-sheet/dot/arrow) + readout overlay, verified tests/unit/kicad-schematic-canvas.test.ts + scripts/kicad-smoke.ts slice-42 checks
+- [x] Rulers or coordinate status readout (absolute + relative origin) — slice 42 top/left rulers (nice-step ticks + labels), absolute + relative readout in overlay/sidebar/status, O sets origin, Shift+O resets, verified tests/unit/kicad-schematic-canvas.test.ts + scripts/kicad-smoke.ts slice-42 checks
 - [x] Selection: click, shift-click, drag box (contain/intersect modes) — slice 26 shift-click toggle, drag right=contain / left=intersect over item bounds
 - [x] Selection filter (symbols, wires, labels, text, graphics) — slice 26 symbol/wire/label toggles gate box selection (text/graphics kinds arrive with §2 graphics)
 - [x] Hover highlight of connected net and connected items — slice 26 hover flood over wire geometry highlights net wires/labels + name readout
 - [x] Find (Ctrl+F): reference, value, field, label, net; jump + highlight — slice 26 sidebar Find (diacritics-folded, ranked), click selects + centres
 - [x] Find and replace field values across sheets — slice 26 replace value/footprint/datasheet/custom field (literal + regex via API); single-sheet document today
 - [x] Undo/redo with named history steps — slice 26 named stack (place/wire/label/move/rotate/mirror/duplicate/delete/annotate/inspector/block), Ctrl+Z/Y + buttons + label readout
-- [ ] Copy/paste within sheet, across sheets, across projects
-- [ ] Paste special: keep annotation / re-annotate pasted symbols — partial slice 26: `copySelection` keepAnnotation option + API; clipboard paste UI pending
+- [x] Copy/paste within sheet, across sheets, across projects — slice 43 versioned clipboard payload (items + embedded symbol defs) as system-clipboard text + per-account slot fallback, paste at cursor, Ctrl/Cmd+C/X/V + Clipboard sidebar block, verified tests/unit/kicad-schematic-clipboard.test.ts + scripts/kicad-smoke.ts slice-43 checks
+- [x] Paste special: keep annotation / re-annotate pasted symbols — slice 43 paste-special toggle (re-annotate first-free, multi-unit packages together, power refs untouched; keep reports collisions), verified tests/unit/kicad-schematic-clipboard.test.ts + scripts/kicad-smoke.ts slice-43 checks
 - [x] Duplicate (Ctrl+D) with incremental reference — slice 26 block duplicate re-annotates to next free references (R1+R2 → R3+R4)
-- [ ] Move, drag (keep connections), rotate, mirror X/Y — partial slice 26: drag/rotate/mirror + block transforms live; drag keeping wire connections pending
+- [x] Move, drag (keep connections), rotate, mirror X/Y — slice 26 rotate/mirror/block transforms + slice 43 drag stretches attached wires with orthogonal elbows (whole-selection drag, junctions/labels/no-connects on moved anchors follow), verified tests/unit/kicad-schematic-clipboard.test.ts + scripts/kicad-smoke.ts slice-43 checks
 - [x] Align and distribute selected items — slice 26 six align modes + horizontal/vertical distribute over item bounds
 - [x] Block operations: move, copy, delete, rotate selection block — slice 26 move/rotate/mirror/copy/duplicate/delete over multi-selection, engine + `kicad.schematicEditor.block`
 - [x] Inspector / properties panel for the current selection — slice 26 editable rows (reference/value/footprint/datasheet/position/angle/mirror/unit/flags/custom fields; label text/position), duplicate reference refused

@@ -8,13 +8,7 @@ import { SetupChecklist, useSetupStatus } from '@/components/SetupChecklist';
 import { Tip } from '@/components/Tip';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 export function SetupStatusElement() {
   const [open, setOpen] = useState(false);
@@ -47,16 +41,19 @@ export function SetupStatusElement() {
         </Button>
       </Tip>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
+        <DialogContent
+          className="w-[calc(100vw-2rem)] gap-4 p-5 sm:max-w-(--setup-width)"
+          style={{ borderRadius: 'var(--setup-radius)' }}
+        >
+          <DialogHeader className="sr-only">
             <DialogTitle>Setup</DialogTitle>
-            <DialogDescription>
-              Everything Dockflow needs, checked live. Each step opens its surface.
-            </DialogDescription>
           </DialogHeader>
           <SetupChecklist embedded />
           {status.data ? (
-            <ul className="flex flex-col gap-1 text-xs text-muted-foreground">
+            <ul
+              className="flex flex-col gap-2 text-base leading-relaxed"
+              style={{ color: 'var(--setup-hint-foreground)' }}
+            >
               {status.data.items
                 .filter((item) => item.state === 'attention')
                 .map((item) => (
@@ -71,3 +68,18 @@ export function SetupStatusElement() {
     </>
   );
 }
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+  // Attention items the checklist steps already cover are not repeated;
+  // the rest get one quiet line of labels, no detail paragraphs.
+  const extraAttention = (status.data?.items ?? [])
+    .filter(
+      (item) => item.state === 'attention' && !['account', 'github', 'chat'].includes(item.id),
+    )
+    .map((item) => item.label);
+          className="w-[calc(100vw-2rem)] gap-5 p-6 sm:max-w-(--setup-width) sm:p-7"
+          <DialogTitle className="sr-only">Setup</DialogTitle>
+          <SetupChecklist dismissible={false} />
+          {extraAttention.length > 0 ? (
+            <p className="text-sm" style={{ color: 'var(--setup-hint-foreground)' }}>
+              Also needs attention: {extraAttention.join(' · ')}
+            </p>

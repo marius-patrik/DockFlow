@@ -1,7 +1,9 @@
 import { describe, expect, test } from 'bun:test';
+import { isLightHex } from '../../src/lib/theme-import/is-light-hex';
 import { parseItermColors } from '../../src/lib/theme-import/parse-iterm-colors';
 import { parseWindowsTerminalScheme } from '../../src/lib/theme-import/parse-windows-terminal-scheme';
 import { parseWindowsTheme } from '../../src/lib/theme-import/parse-windows-theme';
+import { rgbToHex } from '../../src/lib/theme-import/rgb-to-hex';
 import { THEME_VARIABLES } from '../../src/lib/theme-registry';
 import { profileFromFiles } from '../../src/lib/theme-stack';
 
@@ -69,6 +71,7 @@ ${Array.from({ length: 16 }, (_, i) => `<key>Ansi ${i} Color</key>${itermColour(
 <key>Cursor Color</key>${itermColour(1, 0.5, 0)}
 <key>Selection Color</key>${itermColour(0.2, 0.3, 0.6)}
 <key>Selected Text Color</key>${itermColour(1, 1, 1)}
+<key>Link Color</key>${itermColour(0, 0.5, 1)}
 </dict></plist>`;
 
 describe('theme file import (§X)', () => {
@@ -133,3 +136,84 @@ describe('theme file import (§X)', () => {
     expect(profileFromFiles({ 'x.txt': 'hello' })).toBeNull();
   });
 });
+
+describe('theme import hardening', () => {
+  test('iTerm2 link colour lands in registered link vars', () => {
+    const theme = parseItermColors(ITERM, 'Linked');
+    expect(theme?.vars['--link-color']).toBe('#0080ff');
+    expect(theme?.vars['--editor-link']).toBe('#0080ff');
+    expectRegistered(theme?.vars ?? {});
+  });
+
+  test('iTerm2 integer components parse like reals', () => {
+    const theme = parseItermColors(ITERM.replace('<real>1</real>', '<integer>1</integer>'));
+    expect(theme?.vars['--terminal-cursor']).toBe('#ff8000');
+  });
+
+  test('Windows Terminal schemes array / settings document import', () => {
+    const fromSettings = profileFromFiles({
+      'settings.json': JSON.stringify({ schemes: [{ name: 'bad' }, WT_SCHEME] }),
+    });
+    expect(fromSettings?.manifest.label).toBe('Campbell');
+    const fromArray = profileFromFiles({ 'schemes.json': JSON.stringify([WT_SCHEME]) });
+    expect(fromArray?.manifest.label).toBe('Campbell');
+  });
+
+  test('colour helpers refuse junk instead of emitting invalid hex', () => {
+    expect(rgbToHex(Number.NaN, 300, -5, 2)).toBe('#00ff00');
+    expect(rgbToHex(0, 0, 0, Number.NaN)).toBe('#000000');
+    expect(isLightHex('#ffffff')).toBe(true);
+    expect(isLightHex('#ffffffjunk')).toBe(false);
+    expect(isLightHex('#fff')).toBe(false);
+  });
+});
+import { parseZedTheme } from '../../src/lib/theme-import/parse-zed-theme';
+const ZED_THEME = {
+  name: 'One',
+  author: 'Zed Industries',
+  themes: [
+    {
+      name: 'One Light',
+      appearance: 'light',
+      style: { 'editor.background': '#fafafaff', text: '#383a41ff' },
+    },
+    {
+      name: 'One Dark',
+      appearance: 'dark',
+      style: {
+        background: '#3b414dff',
+        'panel.background': '#2f343eff',
+        'editor.background': '#282c33ff',
+        'editor.foreground': '#acb2beff',
+        text: '#c8ccd4ff',
+        'text.muted': '#838994ff',
+        'text.accent': '#74ade8ff',
+        'title_bar.background': '#3b414dff',
+        'status_bar.background': '#3b414dff',
+        'tab.active_background': '#282c33ff',
+        'tab.inactive_background': '#2f343eff',
+        'terminal.background': '#282c33ff',
+        'terminal.ansi.red': '#d07277ff',
+        'terminal.ansi.bright_blue': '#385378ff',
+        error: '#d07277ff',
+        syntax: { keyword: { color: '#b477cfff' }, string: { color: '#a1c181ff' } },
+      },
+    },
+  ],
+  test('Zed theme family maps chrome, syntax and ANSI; dark variant wins', () => {
+    const theme = parseZedTheme(ZED_THEME);
+    expect(theme?.name).toBe('One Dark');
+    expect(theme?.vars['--editor-background']).toBe('#282c33');
+    expect(theme?.vars['--sidebar']).toBe('#2f343e');
+    expect(theme?.vars['--titlebar-background']).toBe('#3b414d');
+    expect(theme?.vars['--primary']).toBe('#74ade8');
+    expect(theme?.vars['--editor-keyword']).toBe('#b477cf');
+    expect(theme?.vars['--terminal-red']).toBe('#d07277');
+    expect(theme?.vars['--terminal-bright-blue']).toBe('#385378');
+    expect(parseZedTheme({ themes: [] })).toBeNull();
+    expect(parseZedTheme({ name: 'x' })).toBeNull();
+    expect(parseZedTheme(null)).toBeNull();
+  test('profileFromFiles recognises all four by content', () => {
+    const zed = profileFromFiles({ 'one.json': JSON.stringify(ZED_THEME) });
+    expect(zed?.manifest.label).toBe('One Dark');
+    expect(zed?.layers.color?.settings['appearance.theme']).toBe('dark');

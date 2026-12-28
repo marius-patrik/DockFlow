@@ -1366,7 +1366,7 @@ export function PdfViewer({
             onClick={() => stepMatch(-1)}
             aria-label={t('pdf.prevMatch', 'Previous match')}
           >
-            <HoverAnimatedIcon icon={ChevronUpIcon} size={15} />
+            <HoverAnimatedIcon icon={ChevronUpIcon} size={16} />
           </Button>
           <Button
             size="icon-sm"
@@ -1376,7 +1376,7 @@ export function PdfViewer({
             onClick={() => stepMatch(1)}
             aria-label={t('pdf.nextMatch', 'Next match')}
           >
-            <HoverAnimatedIcon icon={ChevronDownIcon} size={15} />
+            <HoverAnimatedIcon icon={ChevronDownIcon} size={16} />
           </Button>
           <Button
             size="icon-sm"
@@ -1385,7 +1385,7 @@ export function PdfViewer({
             onClick={() => setSearchOpen(false)}
             aria-label={t('close', 'Close')}
           >
-            <HoverAnimatedIcon icon={XIcon} size={15} />
+            <HoverAnimatedIcon icon={XIcon} size={16} />
           </Button>
           {searchMatches[activeMatch] ? (
             <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">

@@ -19,6 +19,8 @@ export interface ShaderSocketDef {
   name: string;
   type: BlenderSocketType;
   default?: BlenderSocketValue;
+  panel?: string;
+  tooltip?: string;
 }
 export interface ShaderNodeDef {
   type: string;

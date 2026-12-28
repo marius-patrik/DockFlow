@@ -229,24 +229,7 @@ export function firstBaselineOffset(o: TypeAreaOptions, fontSize: number): numbe
   }[o.firstBaseline];
   return Math.max(base, o.firstBaseline === 'fixed' ? 0 : o.firstBaselineMin);
 }
-/** Auto-size: grow frame to fit laid-out lines per autoSize mode. */
-function _autoSizeFrame(
-  frame: { width: number; height: number },
-  lines: { width: number }[],
-  leading: number,
-  o: TypeAreaOptions,
-): { width: number; height: number } {
-  const needW = Math.max(0, ...lines.map((l) => l.width)) + o.insetSpacing * 2;
-  const needH = lines.length * leading + o.insetSpacing * 2;
-  return {
-    width:
-      o.autoSize === 'width' || o.autoSize === 'both' ? Math.max(frame.width, needW) : frame.width,
-    height:
-      o.autoSize === 'height' || o.autoSize === 'both'
-        ? Math.max(frame.height, needH)
-        : frame.height,
-  };
-}
+
 /** Fit Headline: font size that makes the text span the frame width. */
 export function fitHeadlineSize(
   text: string,
@@ -413,12 +396,6 @@ export function keepPushCount(
   return Math.min(push, linesInFrame);
 }
 
-// --- Tabs ----------------------------------------------------------------------
-function _defaultTabStops(width: number, every = 36): TabStop[] {
-  const stops: TabStop[] = [];
-  for (let x = every; x < width; x += every) stops.push({ position: x, align: 'left' });
-  return stops;
-}
 /** Expand a tabbed line: segments positioned at tab stops, leaders filled. */
 export function expandTabs(
   line: string,
@@ -446,9 +423,6 @@ export function expandTabs(
     x = Math.max(x, start) + w;
   });
   return out;
-}
-function _clearAllTabs(): TabStop[] {
-  return [];
 }
 
 // --- Touch Type / selection ranges ---------------------------------------------

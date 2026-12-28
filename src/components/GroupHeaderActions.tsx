@@ -34,7 +34,7 @@ import { useAppStore } from '@/store/app-store';
  * immediately after the last tab in the left header-actions slot (which
  * Dockview renders between the tab strip and the flexible void area, so
  * the button hugs the tabs and stays visible when they overflow/scroll).
- * Unknown/missing values (e.g. before the settings.json field lands) fall
+ * Unknown/missing values (e.g. before the settings.yaml field lands) fall
  * back to 'right'. Live via useSetting; persisted by the settings record.
  */
 export type TabPlusAlignment = 'right' | 'after-tabs';
@@ -63,7 +63,7 @@ function NewTabMenu({
               className="flex size-(--tabbar-control-size) shrink-0 items-center justify-center rounded-(--tabbar-control-radius) text-(--group-control-foreground) transition-colors outline-none hover:bg-(--group-control-hover-background) hover:text-(--group-control-hover-foreground) focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50 active:bg-(--group-control-active-background) data-popup-open:bg-(--group-control-active-background)"
               onPointerDown={(event) => event.stopPropagation()}
             >
-              <Plus className="size-(--tabbar-control-icon-size)" strokeWidth={1.75} />
+              <Plus className="size-4" strokeWidth={1.75} />
             </button>
           }
         />
@@ -71,12 +71,12 @@ function NewTabMenu({
       <DropdownMenuContent align={align} className="w-52">
         <DropdownMenuGroup>
           <DropdownMenuLabel>New tab</DropdownMenuLabel>
-          <DropdownMenuItem onClick={() => openPanelInGroup('editor', group)}>
+          <DropdownMenuItem onClick={() => openPanelInGroup('document', group)}>
             {(() => {
-              const Icon = PANEL_ICONS.editor;
+              const Icon = PANEL_ICONS.document;
               return <Icon size={16} animateOnHover />;
             })()}
-            New file (untitled code)
+            New document / code file
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => openPanelInGroup('flow', group)}>
             {(() => {
@@ -222,19 +222,19 @@ export function GroupHeaderActions(props: IDockviewHeaderActionsProps) {
       {alignment === 'right' ? <NewTabMenu group={group} align="end" /> : null}
       {button(
         'Split right',
-        <Columns2 className="size-(--tabbar-control-icon-size)" strokeWidth={1.75} />,
+        <Columns2 className="size-4" strokeWidth={1.75} />,
         () => split('right'),
         { disabled: !canSplit },
       )}
       {button(
         'Split below',
-        <Rows2 className="size-(--tabbar-control-icon-size)" strokeWidth={1.75} />,
+        <Rows2 className="size-4" strokeWidth={1.75} />,
         () => split('below'),
         { disabled: !canSplit },
       )}
       {button(
         'Float group',
-        <PictureInPicture2 className="size-(--tabbar-control-icon-size)" strokeWidth={1.75} />,
+        <PictureInPicture2 className="size-4" strokeWidth={1.75} />,
         // floatGroup (not containerApi.addFloatingGroup): Dockview
         // silently refuses edge groups, so the secondary panel could
         // never float; the helper routes its panels via a grid group.
@@ -244,9 +244,9 @@ export function GroupHeaderActions(props: IDockviewHeaderActionsProps) {
       {button(
         maximized ? 'Restore group' : 'Maximize group',
         maximized ? (
-          <Minimize className="size-(--tabbar-control-icon-size)" strokeWidth={1.75} />
+          <Minimize className="size-4" strokeWidth={1.75} />
         ) : (
-          <Maximize className="size-(--tabbar-control-icon-size)" strokeWidth={1.75} />
+          <Maximize className="size-4" strokeWidth={1.75} />
         ),
         () => (maximized ? api.exitMaximized() : api.maximize()),
         { active: maximized, disabled: panels.length === 0 && !maximized },
@@ -260,7 +260,7 @@ export function GroupHeaderActions(props: IDockviewHeaderActionsProps) {
           : edgeArea === 'sidebar'
             ? 'Close secondary sidebar'
             : 'Close group',
-        <X className="size-(--tabbar-control-icon-size)" strokeWidth={1.75} />,
+        <X className="size-4" strokeWidth={1.75} />,
         closeGroup,
         {
           destructive: true,

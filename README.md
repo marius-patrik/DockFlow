@@ -96,9 +96,9 @@ bun run format       # Biome check --write
 bun run build        # production client build into dist/
 ```
 
-## Settings panel (`settings.json`)
+## Settings panel (`settings.yaml`)
 
-The Settings panel renders its form dynamically from `settings.json` at the
+The Settings panel renders its form dynamically from `settings.yaml` at the
 project root — edit that file (e.g. in the Editor panel) and the form
 follows. Format:
 

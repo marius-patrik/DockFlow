@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { parseYaml } from '@/lib/parse-yaml';
 import { THEME_VARIABLES } from '@/lib/theme-registry';
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
@@ -55,7 +56,7 @@ describe('tree row style vars', () => {
   });
 
   test('VS Code ships 22px square rows + guide stroke in both modes', () => {
-    const color = JSON.parse(read('profiles/vscode/color.json'));
+    const color = parseYaml(read('profiles/vscode/color.yaml'));
     const themeVars = color.settings['appearance.themeVars'] as Record<
       string,
       Record<string, string>
@@ -72,3 +73,6 @@ describe('tree row style vars', () => {
     expect(light?.['--tree-guide-color']).toBe('#a9a9a9');
   });
 });
+  '--tree-guide-color': 'var(--border)',
+  '--tree-guide-width': '1px',
+    const color = JSON.parse(read('.data/resourcepacks/vscode/themes/vscode.json'));

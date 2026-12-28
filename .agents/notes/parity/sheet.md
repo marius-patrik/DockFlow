@@ -159,6 +159,13 @@
 - [x] Conditional Formatting entry point (see dedicated section) (slice 3 Names & rules section; checked slice 12)
 - [x] Format as Table gallery (light/medium/dark table styles) (slice 12: Light 1-21/Medium 1-28/Dark 1-11, header/total/banded rows+columns/first+last column/filter buttons; bound Table object with structured references is the Insert > Tables slice)
 - [x] Custom table styles (create/modify/delete, banded row/col definitions) (slice 12: workbook tableStyles, applied by name with the same options)
+- [x] Cell Styles gallery (Good/Bad/Neutral, input, calculation, check cell, linked cell, headings, titles, totals, accent styles, etc.) (slice 15: built-in catalogue + sidebar gallery with preview swatches; theme-driven recolouring open in Themes & Styles)
+- [x] Apply/modify/duplicate/delete cell styles (slice 15: sheet.applyCellStyle/upsertCellStyle/duplicateCellStyle/deleteCellStyle; modify re-materialises onto assigned cells, delete keeps direct formatting, Normal delete-proof)
+- [x] New cell style from selection (font, fill, border, number format, alignment, protection) (slice 15: sheet.cellStyleFromSelection captures slice-11 attributes; protection flags stored on the definition, enforcement in Protection section)
+- [x] Merge styles from another workbook (slice 15: sheet.mergeCellStyles, explicit skip/overwrite/rename conflict policy with per-style report)
+- [ ] Conditional Formatting entry point (see dedicated section)
+- [ ] Format as Table gallery (light/medium/dark table styles)
+- [ ] Custom table styles (create/modify/delete, banded row/col definitions)
 - [ ] PivotTable styles gallery + custom pivot styles
 - [ ] Slicer styles, timeline styles, chart styles (see respective sections)
 
@@ -382,36 +389,36 @@
 
 ### Themes
 
-- [ ] Theme gallery, apply theme to workbook
-- [ ] Theme colors picker + custom theme colors
-- [ ] Theme fonts picker + custom theme fonts
-- [ ] Theme effects picker
-- [ ] Save current theme (.thmx), browse for themes
-- [ ] Theme applied consistently to cells, tables, charts, shapes, pivots
+- [x] Theme gallery, apply theme to workbook (slice 17: 24 built-in themes with swatch previews, apply recolours/refonts workbook)
+- [x] Theme colors picker + custom theme colors (slice 17: 12 slots via shared colour picker, tint/shade steps resolvable server-side)
+- [x] Theme fonts picker + custom theme fonts (slice 17: major/minor pair from font catalogue)
+- [x] Theme effects picker (slice 17: Office/Subtle/Moderate/Intense effect style sets in theme part)
+- [x] Save current theme (.thmx), browse for themes (slice 17: named custom themes on workbook, .thmx export/import server-side)
+- [x] Theme applied consistently to cells, tables, charts, shapes, pivots (slice 17: slot/tint colours + major/minor fonts remap across cells, styles, rules, table styles, tab colours; theme part in xlsx themes charts/shapes/pivots in Excel — no drawing model yet)
 
 ### Page Setup
 
-- [ ] Margins presets (normal, wide, narrow) + custom margins dialog
-- [ ] Orientation portrait/landscape
-- [ ] Paper size (Letter, A4, Legal, Tabloid, etc.)
-- [ ] Print area set/clear
-- [ ] Print titles (repeat rows at top, repeat columns at left)
-- [ ] Page breaks: insert/remove manual breaks, reset all breaks
+- [x] Margins presets (normal, wide, narrow) + custom margins dialog (slice 16: presets + custom inches, header/footer inside top/bottom validated, xlsx round-trip)
+- [x] Orientation portrait/landscape (slice 16: sidebar Page group, xlsx round-trip)
+- [x] Paper size (Letter, A4, Legal, Tabloid, etc.) (slice 16: 14-size catalogue with Excel codes, xlsx round-trip)
+- [x] Print area set/clear (slice 16: multiple ranges each on own page, xlsx Print_Area defined name round-trip)
+- [x] Print titles (repeat rows at top, repeat columns at left) (slice 16: set/clear per axis, xlsx round-trip)
+- [x] Page breaks: insert/remove manual breaks, reset all breaks (slice 16: row breaks share slice-14 outline store, column breaks injected into sheet XML on export; both round-trip)
 - [ ] Background picture for sheet (screen only)
-- [ ] Print titles / headings toggle (row/col headings), gridlines print toggle
-- [ ] Page Setup dialog: page, margins, header/footer, sheet tabs
-- [ ] Scaling: adjust to % normal size; fit to N pages wide x tall
-- [ ] Page order (down then over / over then down)
-- [ ] First page number setting
-- [ ] Header/footer content: page number, total pages, date, time, file path/name, sheet name, picture, font formatting, different first page, different odd/even
-- [ ] Sheet properties: print gridlines/headings, black & white, draft quality, comments printing, cell errors display
-- [ ] Copy page setup to other sheets (group sheets behaviour)
+- [x] Print titles / headings toggle (row/col headings), gridlines print toggle (slice 16: printHeadings/printGridlines flags, xlsx round-trip)
+- [x] Page Setup dialog: page, margins, header/footer, sheet tabs (slice 16: sidebar section with the four dialog groups)
+- [x] Scaling: adjust to % normal size; fit to N pages wide x tall (slice 16: scale 10-400% or fit W×H with 0 = as many as needed, xlsx round-trip)
+- [x] Page order (down then over / over then down) (slice 16, xlsx round-trip)
+- [x] First page number setting (slice 16: blank = automatic, xlsx round-trip)
+- [x] Header/footer content: page number, total pages, date, time, file path/name, sheet name, picture, font formatting, different first page, different odd/even (slice 16: odd/even/first strings in Excel code form, server renderer expands &P/&N/&D/&T/&F/&A/&Z/&L/&C/&R, picture reported + font codes preserved in storage and stripped in text render; xlsx round-trip)
+- [x] Sheet properties: print gridlines/headings, black & white, draft quality, comments printing, cell errors display (slice 16: plus centre horizontally/vertically, xlsx round-trip)
+- [x] Copy page setup to other sheets (group sheets behaviour) (slice 16: named sheets or all others, print area/titles/breaks copy too)
 
 ### Scale to Fit / Sheet Options
 
-- [ ] Width/height fit controls in ribbon
-- [ ] Scale percentage control
-- [ ] Gridlines view toggle, headings view toggle (also View tab)
+- [x] Width/height fit controls in ribbon (slice 16: fit width/height controls in Page setup sidebar section)
+- [x] Scale percentage control (slice 16: scale % control switches out of fit mode)
+- [x] Gridlines view toggle, headings view toggle (also View tab) (slice 16: stored per sheet + xlsx sheetView round-trip; Univer grid honouring them open)
 - [ ] Arrange objects (bring/send, selection pane, align, group, rotate) — Page Layout group
 
 ## Formulas

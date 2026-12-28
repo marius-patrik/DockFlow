@@ -1,8 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
+import { parseYaml } from '@/lib/parse-yaml';
 import { SETTING_KEY_ALIASES } from '@/lib/setting-key-aliases';
 import { parseProfileFolder, parseProfileState } from '@/lib/theme-stack';
-import schemaJson from '../../settings.json';
+import schemaJsonYaml from '../../settings.yaml';
+
+const schemaJson: any = parseYaml(schemaJsonYaml);
 
 describe('migrateSettingKeys', () => {
   test('alias fills the current key and is dropped', () => {
@@ -58,7 +61,7 @@ describe('migrateSettingKeys', () => {
   });
 });
 
-describe('settings.json schema', () => {
+describe('settings.yaml schema', () => {
   const sections = (
     schemaJson as {
       sections: {

@@ -1,7 +1,16 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { Schematic } from '@/lib/kicad/schematic';
+import {
+  clipboardToText,
+  copyToClipboard,
+  cutToClipboard,
+  type PasteAnnotation,
+  parseClipboardText,
+  pasteClipboard,
+} from '@/lib/kicad/schematic-clipboard';
 import {
   alignSelection,
   applyInspectorEdit,
@@ -15,6 +24,7 @@ import {
   rotateSelection,
   type SchematicItemKind,
 } from '@/lib/kicad/schematic-editor';
+import { fetchSchematicClipboard, stashSchematicClipboard } from './schematic-clipboard-store';
 
 interface Props {
   schematic: Schematic;
@@ -30,6 +40,10 @@ interface Props {
   onCentre: (x: number, y: number) => void;
   onZoomPreset: (preset: 'fitSheet' | 'fitSelection' | 'actualSize') => void;
   onFilterChange: (filter: SchematicItemKind[]) => void;
+  cursor: [number, number];
+  accountKey: string;
+  pasteAnnotation: PasteAnnotation;
+  onPasteAnnotationChange: (annotation: PasteAnnotation) => void;
 }
 
 const FILTERS: Array<{ kind: SchematicItemKind; label: string }> = [
@@ -44,6 +58,7 @@ const FILTERS: Array<{ kind: SchematicItemKind; label: string }> = [
  * zoom presets. All operations run the shared schematic-editor engine.
  */
 export function SchematicEditSection(props: Props) {
+  const { t } = useTranslation();
   const { schematic, selectionIds, primaryId } = props;
   const [findQuery, setFindQuery] = useState('');
   const [replaceField, setReplaceField] = useState('Value');
@@ -69,6 +84,35 @@ export function SchematicEditSection(props: Props) {
   const block = (label: string, next: Schematic, nextSelection?: string[]) => {
     props.onCommit(label, next);
     if (nextSelection) props.onSelect(nextSelection, nextSelection[0] ?? null);
+  };
+  const copySelectionToClipboard = (cut: boolean) => {
+    if (selectionIds.length === 0) return;
+    if (cut) {
+      const result = cutToClipboard(schematic, selectionIds);
+      stashSchematicClipboard(props.accountKey, clipboardToText(result.payload));
+      block('Cut selection', result.schematic, []);
+      setMessage(t('pcbClipboard.cutDone', { count: result.counts.total }));
+    } else {
+      const result = copyToClipboard(schematic, selectionIds);
+      stashSchematicClipboard(props.accountKey, clipboardToText(result.payload));
+      setMessage(t('pcbClipboard.copied', { count: result.counts.total }));
+    }
+  };
+  const pasteFromClipboard = async () => {
+    const text = await fetchSchematicClipboard(props.accountKey);
+    const payload = text ? parseClipboardText(text) : null;
+    if (!payload) {
+      setMessage(t('pcbClipboard.empty'));
+      return;
+    }
+    const result = pasteClipboard(schematic, payload, {
+      annotation: props.pasteAnnotation,
+      at: props.cursor,
+    });
+    block('Paste', result.schematic, result.newUuids);
+    setMessage(
+      [t('pcbClipboard.pasted', { count: result.counts.total }), ...result.warnings].join(' · '),
+    );
   };
 
   return (
@@ -140,6 +184,50 @@ export function SchematicEditSection(props: Props) {
         {selectionIds.length} selected · shift-click adds · drag box right = contain, left =
         intersect
       </p>
+      <div className="flex flex-col gap-1">
+        <p className="font-medium">{t('pcbClipboard.title')}</p>
+        <div className="flex flex-wrap gap-1">
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={selectionIds.length === 0}
+            onClick={() => copySelectionToClipboard(false)}
+          >
+            {t('pcbClipboard.copy')}
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={selectionIds.length === 0}
+            onClick={() => copySelectionToClipboard(true)}
+          >
+            {t('pcbClipboard.cut')}
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => void pasteFromClipboard()}>
+            {t('pcbClipboard.paste')}
+          </Button>
+        </div>
+        <div className="flex flex-wrap items-center gap-1">
+          <span className="text-muted-foreground">{t('pcbClipboard.pasteSpecial')}</span>
+          <Button
+            size="sm"
+            variant={props.pasteAnnotation === 'reannotate' ? 'default' : 'ghost'}
+            aria-pressed={props.pasteAnnotation === 'reannotate'}
+            onClick={() => props.onPasteAnnotationChange('reannotate')}
+          >
+            {t('pcbClipboard.reannotate')}
+          </Button>
+          <Button
+            size="sm"
+            variant={props.pasteAnnotation === 'keep' ? 'default' : 'ghost'}
+            aria-pressed={props.pasteAnnotation === 'keep'}
+            onClick={() => props.onPasteAnnotationChange('keep')}
+          >
+            {t('pcbClipboard.keepAnnotation')}
+          </Button>
+        </div>
+        <p className="text-muted-foreground">{t('pcbClipboard.hint')}</p>
+      </div>
       {selectionIds.length >= 2 && (
         <div className="flex flex-wrap gap-1">
           {(

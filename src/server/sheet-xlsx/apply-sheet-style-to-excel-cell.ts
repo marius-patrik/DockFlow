@@ -35,8 +35,8 @@ export function applySheetStyleToExcelCell(cell: ExcelJS.Cell, style: Record<str
   }
   const st = style.st as { s?: number } | undefined;
   if (st?.s) font.strike = true;
-  if (style.va === 3) font.superscript = true;
-  if (style.va === 2) font.subscript = true;
+  if (style.va === 3) font.vertAlign = 'superscript';
+  if (style.va === 2) font.vertAlign = 'subscript';
   const cl = style.cl as { rgb?: string } | undefined;
   if (cl?.rgb) font.color = { argb: argb(cl.rgb) };
   if (Object.keys(font).length) cell.font = font;
@@ -54,7 +54,7 @@ export function applySheetStyleToExcelCell(cell: ExcelJS.Cell, style: Record<str
         color: found.cl?.rgb ? { argb: argb(found.cl.rgb) } : undefined,
       };
     };
-    const border: Record<string, unknown> = {};
+    const border: Partial<ExcelJS.Borders> = {};
     for (const [key, name] of [
       ['t', 'top'],
       ['r', 'right'],
@@ -73,7 +73,7 @@ export function applySheetStyleToExcelCell(cell: ExcelJS.Cell, style: Record<str
         up: Boolean(diagonalUp),
       };
     }
-    if (Object.keys(border).length) cell.border = border as ExcelJS.Borders;
+    if (Object.keys(border).length) cell.border = border;
   }
   const horizontal =
     typeof style.dockflowHorizontal === 'string'

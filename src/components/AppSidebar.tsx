@@ -88,10 +88,7 @@ export function AppSidebar() {
       : railWidth
     : undefined;
   const rail = sidebar.rail ? (
-    <PinnedActivityBar
-      side={sidebar.side}
-      showAccountFoot={!showContent || !hasAccountElement}
-    />
+    <PinnedActivityBar side={sidebar.side} showAccountFoot={!showContent || !hasAccountElement} />
   ) : null;
   const content = showContent ? (
     <div
@@ -102,8 +99,7 @@ export function AppSidebar() {
     </div>
   ) : null;
   // Rail order inside the one sidebar: window edge or content edge.
-  const railFirst =
-    sidebar.side === 'left' ? sidebar.railOnWindowEdge : !sidebar.railOnWindowEdge;
+  const railFirst = sidebar.side === 'left' ? sidebar.railOnWindowEdge : !sidebar.railOnWindowEdge;
 
   return (
     <Sidebar
@@ -131,3 +127,52 @@ export function AppSidebar() {
     </Sidebar>
   );
 }
+ * Sidebar chrome: renders the sidebar region of the shell layout config
+ * (pinned list, file tree, account menu, … are elements now, movable in
+ * layout edit mode).
+  const sidebarPosition = useSetting<string>('appearance.sidebarPosition');
+  const pinnedActivityBarSide = useSetting<string>('general.activityBarSide');
+  // The sidebar container is fixed to its window edge; a vertical
+  // activity bar on the SAME edge sits in flow
+  // beside it, so the fixed sidebar must start after it — otherwise it
+  // paints over the activity bar (the VS Code profile bug: activity bar
+  // rendered but completely hidden under the sidebar).
+  const pinnedSide =
+    pinnedPlacement === 'activity-bar'
+      ? pinnedActivityBarSide === 'right'
+        ? 'right'
+        : 'left'
+      : null;
+  const sidebarSide = sidebarPosition === 'right' ? 'right' : 'left';
+  const edgeOffset = pinnedSide === sidebarSide ? 'var(--activitybar-width)' : undefined;
+    titlebarPlacement === 'inset' || (titlebarHidden && !shellEditMode)
+      ? '0px'
+      : 'var(--titlebar-height-px, 36px)';
+    statusbarPlacement === 'inset' || (statusbarHidden && !shellEditMode)
+      ? '0px'
+      : 'var(--statusbar-height-px, 28px)';
+  // hiddenRegions: sidebar renders nothing outside layout edit mode
+  // (elements stay placed; unhide in the layout editor to restore).
+  if (sidebarHidden && !shellEditMode) return null;
+      side={sidebarPosition === 'right' ? 'right' : 'left'}
+        ...(edgeOffset
+          ? sidebarSide === 'left'
+            ? { left: edgeOffset }
+            : { right: edgeOffset }
+          : {}),
+      {/* Collapsed geometry is owned by index.css (collapsed-centering
+          block): rail = chrome element + 2x spacing, buttons are
+          chrome-element squares centred in it. Resize cursor flips
+          with the side the rail sits on. */}
+        data-sidebar-column=""
+        className={`relative flex min-h-0 w-full min-w-0 flex-1 flex-col px-1 py-1 group-data-[collapsible=icon]:cursor-e-resize group-data-[collapsible=icon]:px-2 [[data-side=right][data-collapsible=icon]_&]:cursor-w-resize ${
+          shellEditMode
+            ? 'min-w-56 outline-1 outline-dashed outline-primary/60 -outline-offset-1'
+            : ''
+        }`}
+        {shellEditMode && sidebarHidden ? (
+          <span className="pointer-events-none absolute top-1 right-1 z-30 rounded bg-primary px-1.5 py-0.5 text-[10px] font-medium text-primary-foreground">
+            Sidebar hidden — shown for editing
+          </span>
+        ) : null}
+        <ShellRegion region="sidebar" onClick={expandOnEmptyClick} />

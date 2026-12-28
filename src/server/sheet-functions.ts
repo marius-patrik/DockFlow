@@ -268,7 +268,7 @@ export function evaluateExtendedFunction(
       const g1 = grids[0] ?? [];
       const g2 = grids[1] ?? [];
       // Scalar result = top-left of product (no spill yet).
-      return (g1[0] ?? []).reduce((s, v, k) => s + n(v) * n(g2[k]?.[0]), 0);
+      return (g1[0] ?? []).reduce<number>((s, v, k) => s + n(v) * n(g2[k]?.[0]), 0);
     }
     case 'MINVERSE':
     case 'MUNIT': {

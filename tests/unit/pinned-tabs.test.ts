@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { closableTabIds, popClosedFile, pushClosedFile } from '../../src/lib/pinned-tabs';
+import {
+  closableTabIds,
+  popClosedFile,
+  pushClosedFile,
+  savedClosableTabIds,
+} from '../../src/lib/pinned-tabs';
 
 describe('pinned tabs', () => {
   test('bulk close spares the kept tab and pinned tabs', () => {
@@ -8,6 +13,34 @@ describe('pinned tabs', () => {
 
   test('bulk close with no pins closes everything else', () => {
     expect(closableTabIds(['a', 'b'], new Set(), 'a')).toEqual(['b']);
+  });
+});
+
+describe('close saved', () => {
+  test('closes clean editors, spares dirty, pinned and non-editor panels', () => {
+    expect(
+      savedClosableTabIds(
+        ['editor:a.ts', 'editor:b.ts', 'editor:c.ts', 'files', 'terminal'],
+        new Set(['editor:c.ts']),
+        new Set(['b.ts']),
+      ),
+    ).toEqual(['editor:a.ts']);
+  });
+
+  test('clean preview tab closes; dirty preview is spared', () => {
+    expect(savedClosableTabIds(['editor:preview.ts'], new Set(), new Set())).toEqual([
+      'editor:preview.ts',
+    ]);
+    expect(savedClosableTabIds(['editor:preview.ts'], new Set(), new Set(['preview.ts']))).toEqual(
+      [],
+    );
+  });
+
+  test('empty group and all-dirty group close nothing', () => {
+    expect(savedClosableTabIds([], new Set(), new Set())).toEqual([]);
+    expect(
+      savedClosableTabIds(['editor:a.ts', 'editor:b.ts'], new Set(), new Set(['a.ts', 'b.ts'])),
+    ).toEqual([]);
   });
 });
 

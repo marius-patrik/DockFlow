@@ -79,10 +79,10 @@ describe('list format', () => {
     };
     const { source } = tiptapToTypst(docWith(nested));
     expect(source).toBe('- Outer\n  - Inner\n- Second\n');
-    const back = typstToTiptap(source).doc as { content: Array<Record<string, unknown>> };
-    const list = back.content[0] as { content: Array<{ content: unknown[] }> };
-    expect(list.content).toHaveLength(2);
-    expect((list.content[0].content[1] as { type: string }).type).toBe('bulletList');
+    const back = typstToTiptap(source).doc;
+    const list = back.content?.[0];
+    expect(list?.content).toHaveLength(2);
+    expect(list?.content?.[0]?.content?.[1]?.type).toBe('bulletList');
   });
 
   test('styled bullet and numbered lists round-trip through typst', () => {

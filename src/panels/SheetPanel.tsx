@@ -15,6 +15,7 @@ import { SheetFormatSection } from '@/components/sheet/sheet-format-section';
 import { SheetFunctionsSection } from '@/components/sheet/sheet-functions-section';
 import { SheetLinksSection } from '@/components/sheet/sheet-links-section';
 import { SheetOutlineSection } from '@/components/sheet/sheet-outline-section';
+import { SheetPageSetupSection } from '@/components/sheet/sheet-page-setup-section';
 import { SheetRulesSection } from '@/components/sheet/sheet-rules-section';
 import {
   type SheetStructureOp,
@@ -22,6 +23,7 @@ import {
 } from '@/components/sheet/sheet-structure-section';
 import { SheetStylesSection } from '@/components/sheet/sheet-styles-section';
 import { SheetTablesSection } from '@/components/sheet/sheet-tables-section';
+import { SheetThemesSection } from '@/components/sheet/sheet-themes-section';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import type { HyperlinkAction } from '@/lib/sheet-links';
@@ -94,6 +96,7 @@ export function SheetPanel() {
   const tablesRef = useRef<Record<string, SheetWorkbook['sheets'][string]['tables']>>({});
   const outlineRef = useRef<Record<string, SheetWorkbook['sheets'][string]['outline']>>({});
   const hyperlinksRef = useRef<Record<string, SheetWorkbook['sheets'][string]['hyperlinks']>>({});
+  const pageSetupRef = useRef<Record<string, SheetWorkbook['sheets'][string]['pageSetup']>>({});
   const rememberExtras = useCallback((workbook: SheetWorkbook) => {
     extrasRef.current = {
       properties: workbook.properties,
@@ -103,6 +106,8 @@ export function SheetPanel() {
       cellStyles: workbook.cellStyles,
       tableStyles: workbook.tableStyles,
       recentSymbols: workbook.recentSymbols,
+      theme: workbook.theme,
+      customThemes: workbook.customThemes,
     };
     tablesRef.current = Object.fromEntries(
       Object.values(workbook.sheets).map((sheet) => [sheet.id, sheet.tables ?? []]),
@@ -113,12 +118,16 @@ export function SheetPanel() {
     hyperlinksRef.current = Object.fromEntries(
       Object.values(workbook.sheets).map((sheet) => [sheet.id, sheet.hyperlinks ?? []]),
     );
+    pageSetupRef.current = Object.fromEntries(
+      Object.values(workbook.sheets).map((sheet) => [sheet.id, sheet.pageSetup]),
+    );
   }, []);
   const withTables = useCallback((workbook: SheetWorkbook): SheetWorkbook => {
     for (const sheet of Object.values(workbook.sheets)) {
       sheet.tables = tablesRef.current[sheet.id] ?? sheet.tables ?? [];
       sheet.outline = outlineRef.current[sheet.id] ?? sheet.outline;
       sheet.hyperlinks = hyperlinksRef.current[sheet.id] ?? sheet.hyperlinks ?? [];
+      sheet.pageSetup = pageSetupRef.current[sheet.id] ?? sheet.pageSetup;
     }
     return workbook;
   }, []);
@@ -190,6 +199,22 @@ export function SheetPanel() {
   const detectHyperlinksMut = useMutation(trpc.sheet.detectHyperlinks.mutationOptions());
   const resolveHyperlinkMut = useMutation(trpc.sheet.resolveHyperlink.mutationOptions());
   const insertSymbolMut = useMutation(trpc.sheet.insertSymbol.mutationOptions());
+  const setPageSetupMut = useMutation(trpc.sheet.setPageSetup.mutationOptions());
+  const applyMarginPresetMut = useMutation(trpc.sheet.applyMarginPreset.mutationOptions());
+  const setPrintAreaMut = useMutation(trpc.sheet.setPrintArea.mutationOptions());
+  const setPrintTitlesMut = useMutation(trpc.sheet.setPrintTitles.mutationOptions());
+  const setPageBreakMut = useMutation(trpc.sheet.setPageBreak.mutationOptions());
+  const resetPageBreaksMut = useMutation(trpc.sheet.resetPageBreaks.mutationOptions());
+  const setHeaderFooterMut = useMutation(trpc.sheet.setHeaderFooter.mutationOptions());
+  const copyPageSetupMut = useMutation(trpc.sheet.copyPageSetup.mutationOptions());
+  const applyThemeMut = useMutation(trpc.sheet.applyTheme.mutationOptions());
+  const setThemeColorsMut = useMutation(trpc.sheet.setThemeColors.mutationOptions());
+  const setThemeFontsMut = useMutation(trpc.sheet.setThemeFonts.mutationOptions());
+  const setThemeEffectsMut = useMutation(trpc.sheet.setThemeEffects.mutationOptions());
+  const saveCustomThemeMut = useMutation(trpc.sheet.saveCustomTheme.mutationOptions());
+  const deleteCustomThemeMut = useMutation(trpc.sheet.deleteCustomTheme.mutationOptions());
+  const exportThemeMut = useMutation(trpc.sheet.exportTheme.mutationOptions());
+  const importThemeMut = useMutation(trpc.sheet.importTheme.mutationOptions());
   const unmergeCellsMut = useMutation(trpc.sheet.unmergeCells.mutationOptions());
   const structureMutations: Record<
     SheetStructureOp,
@@ -757,6 +782,60 @@ export function SheetPanel() {
               });
           }}
         />
+        <SheetPageSetupSection
+          snapshot={snapshot}
+          peek={peek}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          setPageSetup={async (workbook, patch) => setPageSetupMut.mutateAsync({ workbook, patch })}
+          applyMarginPreset={async (workbook, preset) =>
+            applyMarginPresetMut.mutateAsync({ workbook, preset })
+          }
+          setPrintArea={async (workbook, ranges) =>
+            setPrintAreaMut.mutateAsync({ workbook, ranges })
+          }
+          setPrintTitles={async (workbook, rows, columns) =>
+            setPrintTitlesMut.mutateAsync({ workbook, rows, columns })
+          }
+          setPageBreak={async (workbook, axis, index, present) =>
+            setPageBreakMut.mutateAsync({ workbook, axis, index, present })
+          }
+          resetPageBreaks={async (workbook) => resetPageBreaksMut.mutateAsync({ workbook })}
+          setHeaderFooter={async (workbook, patch) =>
+            setHeaderFooterMut.mutateAsync({ workbook, patch })
+          }
+          copyPageSetup={async (workbook) => copyPageSetupMut.mutateAsync({ workbook })}
+        />
+        <SheetThemesSection
+          snapshot={snapshot}
+          peek={peek}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          applyTheme={async (workbook, themeId) => applyThemeMut.mutateAsync({ workbook, themeId })}
+          setThemeColors={async (workbook, colors) =>
+            setThemeColorsMut.mutateAsync({ workbook, colors })
+          }
+          setThemeFonts={async (workbook, fonts) =>
+            setThemeFontsMut.mutateAsync({ workbook, ...fonts })
+          }
+          setThemeEffects={async (workbook, effects) =>
+            setThemeEffectsMut.mutateAsync({ workbook, effects })
+          }
+          saveCustomTheme={async (workbook, themeName) =>
+            saveCustomThemeMut.mutateAsync({ workbook, name: themeName })
+          }
+          deleteCustomTheme={async (workbook, themeName) =>
+            deleteCustomThemeMut.mutateAsync({ workbook, name: themeName })
+          }
+          exportTheme={async (workbook) => exportThemeMut.mutateAsync({ workbook })}
+          importTheme={async (workbook, dataBase64) =>
+            importThemeMut.mutateAsync({ workbook, dataBase64 })
+          }
+        />
         <SheetStructureSection
           snapshot={snapshot}
           apply={(workbook) => {
@@ -804,3 +883,52 @@ export function SheetPanel() {
     </div>
   );
 }
+  // Named cell styles live outside Univer's snapshot shape (slice 15):
+  // preserve them across Univer save/load as a sidecar.
+  const cellStylesRef = useRef<{
+    cellStyles: SheetWorkbook['cellStyles'];
+    deletedBuiltInCellStyles: SheetWorkbook['deletedBuiltInCellStyles'];
+    cellStyleAssignments: SheetWorkbook['cellStyleAssignments'];
+  }>({ cellStyles: [], deletedBuiltInCellStyles: [], cellStyleAssignments: {} });
+  const cellStyleFromSelectionMut = useMutation(
+    trpc.sheet.cellStyleFromSelection.mutationOptions(),
+    cellStylesRef.current = {
+      cellStyles: initial.cellStyles,
+      deletedBuiltInCellStyles: initial.deletedBuiltInCellStyles,
+      cellStyleAssignments: initial.cellStyleAssignments,
+        localStorage.setItem(
+          LOCAL_KEY,
+          JSON.stringify({ ...handle.save(), ...cellStylesRef.current }),
+        );
+      return saved ? { ...saved, ...cellStylesRef.current } : null;
+  const loadWorkbook = useCallback((workbook: SheetWorkbook, id: number | null) => {
+    cellStylesRef.current = {
+      cellStyles: workbook.cellStyles ?? [],
+      deletedBuiltInCellStyles: workbook.deletedBuiltInCellStyles ?? [],
+      cellStyleAssignments: workbook.cellStyleAssignments ?? {},
+    univerRef.current?.load(workbook);
+    setWorkbookId(id);
+    setName(workbook.name);
+    setDirty(false);
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(workbook));
+          savedWorkbooks={(list.data ?? []).map((row) => ({ id: row.id, name: row.name }))}
+          loadSaved={async (id) => {
+            const row = await queryClient.fetchQuery(trpc.sheet.get.queryOptions({ id }));
+          actions={{
+            applyStyle: async (workbook, range, styleName) =>
+              applyCellStyleMut.mutateAsync({ workbook, range, styleName }),
+            upsert: async (workbook, styleName, format, protection) =>
+              upsertCellStyleMut.mutateAsync({ workbook, name: styleName, format, protection }),
+            duplicate: async (workbook, sourceName, styleName) =>
+              duplicateCellStyleMut.mutateAsync({ workbook, sourceName, name: styleName }),
+            remove: async (workbook, styleName) =>
+              deleteCellStyleMut.mutateAsync({ workbook, name: styleName }),
+            fromSelection: async (workbook, range, styleName, protection) =>
+              cellStyleFromSelectionMut.mutateAsync({
+                workbook,
+                range,
+                name: styleName,
+                protection,
+              }),
+            merge: async (workbook, sourceWorkbook, onConflict) =>
+              mergeCellStylesMut.mutateAsync({ workbook, sourceWorkbook, onConflict }),

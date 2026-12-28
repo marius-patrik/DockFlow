@@ -1,7 +1,7 @@
 import { and, eq } from 'drizzle-orm';
 import { musicTracks } from '../../db/schema';
 import { normalizeExtendedMetadata } from '../../lib/music-metadata-depth';
-import { auth } from '../auth';
+import { getAuth } from '../auth';
 import { requireDb } from '../procedure';
 import { artworkObjectPath } from './artwork-store';
 
@@ -15,7 +15,7 @@ export async function handleMusicArtwork(request: Request): Promise<Response | n
   const url = new URL(request.url);
   const match = url.pathname.match(/^\/api\/music\/artwork\/(\d+)(\/artist)?$/);
   if (!match) return null;
-  const session = await auth.api.getSession({ headers: request.headers });
+  const session = await getAuth().api.getSession({ headers: request.headers });
   if (!session) return Response.json({ error: 'unauthorized' }, { status: 401 });
   const db = requireDb();
   const [track] = await db
