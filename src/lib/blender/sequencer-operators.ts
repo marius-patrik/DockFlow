@@ -6,6 +6,7 @@ import {
   normalizeSequencer,
   requireStrip,
   SEQUENCER_CATALOGUE,
+  type SequencerEvaluation,
   type SequencerOperator,
   sequencerPlan,
   snapFrame,
@@ -57,7 +58,7 @@ export function applySequencerOperator(
   options: SequencerOperatorOptions = {},
 ): { message: string; evaluation: SequencerEvaluation; plan: ReturnType<typeof sequencerPlan> } {
   const sequencer = normalizeSequencer(document);
-  let message = operator;
+  let message: string = operator;
   const strip = () => requireStrip(sequencer, options.stripId);
   switch (operator) {
     case 'updateSettings': {
