@@ -84,7 +84,15 @@ function collectResponseHeaders(response: Response): [string, string][] {
   response.headers.forEach((value, key) => {
     const lower = key.toLowerCase();
     // fetch() already decompressed; forwarding these corrupts framing.
-    if (lower === 'content-encoding' || lower === 'content-length' || lower === 'set-cookie')
+    // Hop-by-hop headers (transfer-encoding: chunked, connection, …)
+    // describe the upstream connection and must not be replayed to
+    // the client/SW Response, where they are invalid.
+    if (
+      lower === 'content-encoding' ||
+      lower === 'content-length' ||
+      lower === 'set-cookie' ||
+      HOP_BY_HOP.has(lower)
+    )
       return;
     rawHeaders.push([lower, value]);
   });

@@ -87,49 +87,16 @@
       ready: true,
       init: () => Promise.resolve(),
       request: async (remote, method, body, headers, signal) => {
-        var response = await fetch(`${origin}/api/browser/fetch`, {
-          method: 'POST',
-          credentials: 'same-origin',
-          signal: signal,
-          headers: {
-            'content-type': 'application/json',
-            'x-dockflow-adblock': config.adBlock ? '1' : '0',
-            'x-dockflow-allow-local': config.allowLocalNetwork ? '1' : '0',
-          },
-          body: JSON.stringify({
-            url: String(remote),
-            method: method || 'GET',
-            headers: headers || [],
-            bodyBase64: await bodyToBase64(body),
-          }),
-        });
-        if (!response.ok) {
-          var detail = '';
-          try {
-            detail = (await response.json()).error || '';
-          } catch (_e) {
-            /* non-JSON error */
-          }
-          throw new Error(`Dockflow transport: ${response.status} ${detail}`);
-        }
-        var rawHeaders = [];
+        // One retry for idempotent requests: a transient transport or
+        // upstream failure otherwise surfaces as a hard 502 for the
+        // whole subresource. Aborted requests are never retried.
+        var idempotent = !method || method === 'GET' || method === 'HEAD';
         try {
-          rawHeaders = JSON.parse(
-            new TextDecoder().decode(
-              new Uint8Array(
-                bufferFromBase64(response.headers.get('x-dockflow-headers') || 'W10='),
-              ),
-            ),
-          );
-        } catch (_e) {
-          rawHeaders = [];
+          return await requestOnce(remote, method, body, headers, signal);
+        } catch (error) {
+          if (!idempotent || signal?.aborted) throw error;
+          return requestOnce(remote, method, body, headers, signal);
         }
-        return {
-          body: await response.arrayBuffer(),
-          headers: rawHeaders,
-          status: Number(response.headers.get('x-dockflow-status') || 200),
-          statusText: decodeURIComponent(response.headers.get('x-dockflow-status-text') || ''),
-        };
       },
       connect: (url, protocols, requestHeaders, onopen, onmessage, onclose, onerror) => {
         var wsUrl = `${(location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host}/api/browser/ws`;
@@ -200,6 +167,50 @@
         ];
       },
     };
+
+    async function requestOnce(remote, method, body, headers, signal) {
+      var response = await fetch(`${origin}/api/browser/fetch`, {
+        method: 'POST',
+        credentials: 'same-origin',
+        signal: signal,
+        headers: {
+          'content-type': 'application/json',
+          'x-dockflow-adblock': config.adBlock ? '1' : '0',
+          'x-dockflow-allow-local': config.allowLocalNetwork ? '1' : '0',
+        },
+        body: JSON.stringify({
+          url: String(remote),
+          method: method || 'GET',
+          headers: headers || [],
+          bodyBase64: await bodyToBase64(body),
+        }),
+      });
+      if (!response.ok) {
+        var detail = '';
+        try {
+          detail = (await response.json()).error || '';
+        } catch (_e) {
+          /* non-JSON error */
+        }
+        throw new Error(`Dockflow transport: ${response.status} ${detail} (${String(remote)})`);
+      }
+      var rawHeaders = [];
+      try {
+        rawHeaders = JSON.parse(
+          new TextDecoder().decode(
+            new Uint8Array(bufferFromBase64(response.headers.get('x-dockflow-headers') || 'W10=')),
+          ),
+        );
+      } catch (_e) {
+        rawHeaders = [];
+      }
+      return {
+        body: await response.arrayBuffer(),
+        headers: rawHeaders,
+        status: Number(response.headers.get('x-dockflow-status') || 200),
+        statusText: decodeURIComponent(response.headers.get('x-dockflow-status-text') || ''),
+      };
+    }
   }
 
   self.__dockflowBrowserTransport = {
