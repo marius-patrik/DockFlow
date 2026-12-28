@@ -1267,7 +1267,11 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   '--icon-size': [
     {
       area: 'index.css',
-      count: 12,
+      count: 29,
+    },
+    {
+      area: 'components',
+      count: 2,
     },
     {
       area: 'components',
@@ -1277,13 +1281,13 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   '--icon-size-lg': [
     {
       area: 'index.css',
-      count: 8,
+      count: 11,
     },
   ],
   '--icon-size-sm': [
     {
       area: 'index.css',
-      count: 6,
+      count: 8,
     },
   ],
   '--icon-size-xl': [
