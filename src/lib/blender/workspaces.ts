@@ -1262,3 +1262,19 @@ export function workspacesReadout(document: BlenderSceneDocument, query = '', ac
     revision: state.revision,
   };
 }
+
+/**
+ * Viewport pixel-ratio multiplier from preferences (stock 1 = the
+ * old fixed min(devicePixelRatio, 2) cap, scaled by this factor).
+ */
+export function blenderResolutionScale(prefs: BlenderWorkspacePreferences): number {
+  const value = prefs.resolutionScale;
+  return typeof value === 'number' && Number.isFinite(value)
+    ? Math.min(4, Math.max(0.25, value))
+    : 1;
+}
+
+/** Transform gizmo visibility from preferences (stock shown). */
+export function blenderShowGizmos(prefs: BlenderWorkspacePreferences): boolean {
+  return prefs.viewport?.showGizmos !== false;
+}
