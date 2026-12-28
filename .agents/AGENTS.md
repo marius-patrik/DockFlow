@@ -429,7 +429,14 @@ reference/history load just-in-time). Update it same-change.
   `dev`. ALL merges via GitHub PRs; `dev`+`main` protected (PR-merge
   only, no direct/force push/deletion, admins incl.; `main` requires
   green CI `Verify`; strict required checks: PR head contains current base tip (`Up to date with base` dev+main, auto-update/rebase workflows, `docs/plans/ci-up-to-date-branches.md`)). Every commit pushed at once
-  (`bun scripts/github-push.ts`); queue prepares PR.
+  (`bun scripts/github-push.ts`). Branch hygiene is automatic
+  (Patrik 2026-12-28, never pile up again): `scripts/branch-hygiene.ts`
+  runs every 30 min (GitHub workflow remote half + VM systemd timer
+  local half, runner worktree pinned to `origin/dev`) — syncs
+  local<->remote, deletes merged/ancestor/duplicate branches +
+  clean worktrees, draft-PRs orphan tips, auto-merges ready PRs
+  into `dev` (`hold`/`no-auto-merge` label opts out). Ready signal
+  = PR ready-for-review; draft = WIP, never lands itself.
 - Worktree-by-default (enforced): dispatch via
   `bun scripts/dispatch.ts <task>` (slot + worktree/branch off `dev` +
   `.slot.env`; no shared checkout). One agent = one slot/worktree/
