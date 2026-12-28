@@ -1,7 +1,7 @@
 import { TRPCError } from '@trpc/server';
 import { asc, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { chatMessages, conversations } from '../../db/schema';
+import { agentMessages, conversations } from '../../db/schema';
 import { branchTitle } from '../../lib/panel-ux/branch-title';
 import { protectedProcedure, requireDb, t } from '../procedure';
 import { ownedConversation } from './owned-conversation';
@@ -87,9 +87,9 @@ export const conversationsRouter = t.router({
       return db.transaction(async (tx) => {
         const copied = await tx
           .select()
-          .from(chatMessages)
-          .where(eq(chatMessages.conversationId, source.id))
-          .orderBy(asc(chatMessages.id))
+          .from(agentMessages)
+          .where(eq(agentMessages.conversationId, source.id))
+          .orderBy(asc(agentMessages.id))
           .limit(input.messageCount);
         if (copied.length === 0) {
           throw new TRPCError({
@@ -110,7 +110,7 @@ export const conversationsRouter = t.router({
           })
           .returning();
         if (!row) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
-        await tx.insert(chatMessages).values(
+        await tx.insert(agentMessages).values(
           copied.map((message, index) => ({
             conversationId: row.id,
             seq: index + 1,

@@ -2,7 +2,7 @@
 import { useState, useRef, useId, useLayoutEffect, type CSSProperties, type ReactNode } from 'react';
 import { motion, useReducedMotion, AnimatePresence } from 'motion/react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { Undo02Icon, Tick02Icon, Cancel01Icon, Clock01Icon, Agent01Icon } from '@hugeicons/core-free-icons';
+import { Undo02Icon, Tick02Icon, Cancel01Icon, Clock01Icon, AiChat01Icon } from '@hugeicons/core-free-icons';
 
 export type AccessScope = 'once' | 'session';
 export type AccessDecision = 'allow' | 'deny' | null;
@@ -233,7 +233,7 @@ export default function AgentGate({
                 }}
               >
                 <HugeiconsIcon
-                  icon={option === 'once' ? Clock01Icon : Agent01Icon}
+                  icon={option === 'once' ? Clock01Icon : AiChat01Icon}
                   size={16}
                   strokeWidth={1.8}
                   aria-hidden="true"

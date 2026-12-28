@@ -29,6 +29,7 @@ import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import { openPanel, panelTitle } from '@/lib/layout';
+import type { PanelId } from '@/lib/layout/panel-ids';
 import { resolveLocationCrumbs } from '@/lib/location/resolve-location-crumbs';
 import {
   getActiveOmnibarContribution,
@@ -716,7 +717,7 @@ export function CommandCentre() {
               aria-current={crumb.current ? 'page' : undefined}
               onClick={() => {
                 if (crumb.target === 'palette') openGlobalPalette();
-                else if (crumb.target) openPanel(crumb.target);
+                else if (crumb.target) openPanel(crumb.target as PanelId);
               }}
               className={`min-w-0 truncate rounded-md px-1 py-0.5 hover:text-foreground ${
                 crumb.current ? 'font-medium text-foreground' : ''

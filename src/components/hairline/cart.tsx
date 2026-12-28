@@ -592,7 +592,7 @@ export function Cart({
                 autoCapitalize="characters"
                 spellCheck={false}
                 error={codeFormErrors[0]?.message ?? codeError ?? undefined}
-                className={codeFormErrors.length ? 'mt-2' : undefined}
+                className={codeFormErrors.length ? 'mt-2' : ''}
                 leading={<Tag aria-hidden="true" />}
                 onValueChange={(v) => {
                   setCode(v);

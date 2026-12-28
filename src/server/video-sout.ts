@@ -12,7 +12,7 @@ import {
   parseSoutDestination,
   projectedWatchPosition,
   SOUT_DESTINATION_KINDS,
-  validateWatchChat,
+  validateWatchAgent,
   type WatchState,
 } from '../lib/video-sout';
 import { hostProcedure, protectedProcedure } from './procedure';
@@ -238,7 +238,7 @@ export const videoSoutProcedures = {
       const room = roomByCode(input.code);
       if (!room.participants.has(ctx.session.user.id))
         throw new TRPCError({ code: 'FORBIDDEN', message: 'Join the room before chatting' });
-      const text = validateWatchChat(input.text);
+      const text = validateWatchAgent(input.text);
       if (!text) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Empty message' });
       room.chat.push({
         id: randomUUID(),

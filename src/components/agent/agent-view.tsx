@@ -1,6 +1,6 @@
-import { useAgent } from '@ai-sdk/react';
+import { useChat } from '@ai-sdk/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { DefaultAgentTransport, type UIMessage } from 'ai';
+import { DefaultChatTransport, type UIMessage } from 'ai';
 import { CircleAlert } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -212,7 +212,7 @@ function AgentConversation({
 
   const transport = useMemo(
     () =>
-      new DefaultAgentTransport<UIMessage>({
+      new DefaultChatTransport<UIMessage>({
         api: endpointUrl('/api/agent'),
         credentials: endpointCredentials(),
         prepareSendMessagesRequest: ({ messages, body }) => {
@@ -282,7 +282,7 @@ function AgentConversation({
     }
   };
 
-  const agent = useAgent<UIMessage>({
+  const agent = useChat<UIMessage>({
     messages: toUIMessages(initialMessages),
     transport,
     onFinish: ({ message, messages, isAbort, isError }) => {
