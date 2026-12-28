@@ -526,6 +526,10 @@ export default {
   },
   panelUx: {
     unsavedChanges: 'Unsaved changes',
+    pinnedTab: 'Pinned',
+    readonlyTab: 'Read-only',
+    previewTab: 'Preview — double-click to keep open',
+    closeTab: 'Close {{label}}',
     allTabs: 'All tabs',
     searchTabs: 'Search tabs…',
     noTabsMatch: 'No tabs match',

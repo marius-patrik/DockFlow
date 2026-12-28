@@ -74,6 +74,23 @@ describe('panel UX helpers (§20)', () => {
     expect(
       tabHoverPreview({ label: 'Files', path: null, dirty: false, unsavedLabel: 'Unsaved' }),
     ).toBe('Files');
+    // Every glyph state on the strip is named in the preview.
+    expect(
+      tabHoverPreview({
+        label: 'app.ts',
+        path: 'src/app.ts',
+        dirty: true,
+        unsavedLabel: 'Unsaved changes',
+        pinned: true,
+        pinnedLabel: 'Pinned',
+        readonly: true,
+        readonlyLabel: 'Read-only',
+        preview: true,
+        previewLabel: 'Preview — double-click to keep open',
+      }),
+    ).toBe(
+      'app.ts\nsrc/app.ts\nUnsaved changes · Pinned · Read-only · Preview — double-click to keep open',
+    );
   });
 
   test('tab overflow search is diacritics-insensitive', () => {

@@ -692,6 +692,10 @@ export default {
   },
   panelUx: {
     unsavedChanges: 'Neuložené změny',
+    pinnedTab: 'Připnuto',
+    readonlyTab: 'Jen pro čtení',
+    previewTab: 'Náhled — dvojklik ponechá otevřené',
+    closeTab: 'Zavřít {{label}}',
     allTabs: 'Všechny karty',
     searchTabs: 'Hledat karty…',
     noTabsMatch: 'Žádná karta neodpovídá',
