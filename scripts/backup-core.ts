@@ -220,7 +220,7 @@ export function resolvePgBinary(
     name,
   ];
   for (const candidate of candidates) {
-    const probe = spawnSync(candidate, ['--version'], { encoding: 'utf8' });
+    const probe = spawnSync(candidate, ['--version'], { encoding: 'utf8', env });
     if (probe.status === 0) return candidate;
   }
   throw new BackupError(
