@@ -1,13 +1,10 @@
-import { FileTextIcon } from 'lucide-animated';
 import { Code2, FileText } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { loadDefaultDesign } from '@/components/document/DocumentDesignBar';
 import type { DocumentSidebarTab } from '@/components/document/DocumentSidebar';
 import type { SourceApi } from '@/components/document/SourceEditor';
 import type { WysiwygApi } from '@/components/document/WysiwygEditor';
 import { isUnauthorized, PanelError, SignInRequired } from '@/components/PanelStates';
-import { wrappedAnimatedIcon } from '@/components/pdf/animated-icon';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import {
@@ -18,44 +15,24 @@ import {
   type DocumentMode,
   type DocumentPageSetup,
   type DocumentSource,
-  type DocumentStateData,
   documentExtension,
-  documentFileKey,
   documentPanelId,
   documentPathFromPanelId,
   documentSourceTitle,
-  downloadBytes,
-  downloadText,
-  EXPORT_MIME,
   isDocumentPath,
   modeForPath,
   OPEN_DOCUMENT_EVENT,
   OPEN_PDF_EVENT,
   type OpenDocumentDetail,
-  type PandocFormat,
-  type PandocInputFormat,
-  pandocFormatForExtension,
-  registerDocumentCommandHandler,
-  runDocumentCommand,
   takePendingDocumentSource,
-  wirePageSetup,
   withPageMargins,
 } from '@/lib/document';
 import { normalizePageSetup } from '@/lib/document/page-setup';
-import { normalizeStyleSets } from '@/lib/document/style-sets/normalize-style-sets';
 import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';
-import {
-  type CapturedFormatting,
-  type DocumentStyle,
-  normalizeCustomStyles,
-} from '@/lib/document/styles';
-import { DOCUMENT_TEMPLATES, sourceStatistics, tiptapStatistics } from '@/lib/document/templates';
-import { loadDocumentMirror, saveDocumentMirror } from '@/lib/document-mirror';
-import { nodePlainText, outlineFromDoc, outlineFromSource } from '@/lib/document-outline';
-import type { TiptapNode } from '@/lib/document-types';
-import { useKeyCommand } from '@/lib/keybindings';
-import { focusOmnibar, useOmnibarContribution } from '@/lib/omnibar';
-import { base64ToBytes, bytesToBase64, type PdfSource } from '@/lib/pdf';
+import type { CapturedFormatting, DocumentStyle } from '@/lib/document/styles';
+import { sourceStatistics, tiptapStatistics } from '@/lib/document/templates';
+import { outlineFromDoc, outlineFromSource } from '@/lib/document-outline';
+import type { PdfSource } from '@/lib/pdf';
 import type { PDFDocumentProxy } from '@/lib/pdf-engine';
 import {
   DOCUMENT_APP_MODE_KEY,
@@ -70,8 +47,12 @@ import { useAppStore } from '@/store/app-store';
 import { DocumentEmptyState } from './DocumentEmptyState';
 import { DocumentWorkspaceDialogs } from './DocumentWorkspaceDialogs';
 import { DocumentWorkspaceMain } from './DocumentWorkspaceMain';
+import { useDocumentCommands } from './document-commands';
 import { useDocumentConversion } from './document-conversion';
+import { useDocumentExport } from './document-export';
+import { useDocumentLoading } from './document-loading';
 import { useDocumentPanelToolbar } from './document-panel-toolbar';
+import { useDocumentSave } from './document-save';
 
 /**
  * Document panel — one tab/editor for every document type, replacing
@@ -129,13 +110,13 @@ function DocumentWorkspace({
   const [mode, setMode] = useState<DocumentMode>(() =>
     modeForPath(title) === 'pdf' ? 'pdf' : 'wysiwyg',
   );
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<Error | null>(null);
+  const [_loading, setLoading] = useState(true);
+  const [_loadError, setLoadError] = useState<Error | null>(null);
   const [fileKey, setFileKey] = useState<string | null>(null);
   const [docJson, setDocJson] = useState<unknown>(emptyDoc());
-  const [editorSeed, setEditorSeed] = useState<unknown>(emptyDoc());
-  const [editorKey, setEditorKey] = useState(0);
-  const [loadRetry, setLoadRetry] = useState(0);
+  const [_editorSeed, setEditorSeed] = useState<unknown>(emptyDoc());
+  const [_editorKey, setEditorKey] = useState(0);
+  const [loadRetry, _setLoadRetry] = useState(0);
   const [sources, setSources] = useState<Record<SourceMode, string>>({
     typst: '',
     latex: '',
@@ -146,32 +127,32 @@ function DocumentWorkspace({
   const [customStyles, setCustomStyles] = useState<DocumentStyle[]>([]);
   const [savedStyleSets, setSavedStyleSets] = useState<DocumentStyleSet[]>([]);
   const [activeStyleSetId, setActiveStyleSetId] = useState<string | null>(null);
-  const [capturedFormatting, setCapturedFormatting] = useState<CapturedFormatting | null>(null);
+  const [_capturedFormatting, _setCapturedFormatting] = useState<CapturedFormatting | null>(null);
   const [pendingQuote, setPendingQuote] = useState<string | null>(null);
-  const [sidebarOpen, setSidebarOpen] = useState(
+  const [_sidebarOpen, setSidebarOpen] = useState(
     () => localStorage.getItem('dockflow-document-sidebar') !== 'closed',
   );
-  const [sidebarTab, setSidebarTab] = useState<DocumentSidebarTab>('outline');
-  const [pdfToolsOpen, setPdfToolsOpen] = useState(false);
-  const [pdfBytes, setPdfBytes] = useState<Uint8Array | null>(null);
-  const [pdfDoc, setPdfDoc] = useState<PDFDocumentProxy | null>(null);
-  const [pdfOverride, setPdfOverride] = useState<PdfSource | null>(null);
-  const [pdfVersion, setPdfVersion] = useState(0);
-  const [pdfUndo, setPdfUndo] = useState<Uint8Array[]>([]);
+  const [_sidebarTab, setSidebarTab] = useState<DocumentSidebarTab>('outline');
+  const [_pdfToolsOpen, _setPdfToolsOpen] = useState(false);
+  const [pdfBytes, _setPdfBytes] = useState<Uint8Array | null>(null);
+  const [_pdfDoc, _setPdfDoc] = useState<PDFDocumentProxy | null>(null);
+  const [_pdfOverride, setPdfOverride] = useState<PdfSource | null>(null);
+  const [_pdfVersion, setPdfVersion] = useState(0);
+  const [_pdfUndo, _setPdfUndo] = useState<Uint8Array[]>([]);
   const [pdfDirty, setPdfDirty] = useState(false);
-  const [redactMode, setRedactMode] = useState(false);
-  const [redactRects, setRedactRects] = useState<
+  const [_redactMode, _setRedactMode] = useState(false);
+  const [_redactRects, _setRedactRects] = useState<
     Array<{ page: number; x: number; y: number; w: number; h: number }>
   >([]);
-  const [pageSetupOpen, setPageSetupOpen] = useState(false);
-  const [wordCountOpen, setWordCountOpen] = useState(false);
+  const [_pageSetupOpen, _setPageSetupOpen] = useState(false);
+  const [_wordCountOpen, _setWordCountOpen] = useState(false);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
-  const [findSignal, setFindSignal] = useState(0);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [_findSignal, setFindSignal] = useState(0);
+  const [_searchQuery, _setSearchQuery] = useState('');
   const [converting, setConverting] = useState(false);
-  const [saveAsOpen, setSaveAsOpen] = useState(false);
-  const [saveAsPath, setSaveAsPath] = useState('');
-  const [tools, setTools] = useState<{ pandoc: string | null; typst: string | null } | null>(null);
+  const [_saveAsOpen, _setSaveAsOpen] = useState(false);
+  const [_saveAsPath, _setSaveAsPath] = useState('');
+  const [_tools, setTools] = useState<{ pandoc: string | null; typst: string | null } | null>(null);
 
   const wysiwygRef = useRef<WysiwygApi | null>(null);
   const sourceRef = useRef<SourceApi | null>(null);
@@ -183,7 +164,7 @@ function DocumentWorkspace({
   // for the latest revision (docs/plans/async-ownership.md).
   const _saveQueueRef = useRef(createRevisionedSaveQueue());
   const serverBaseRef = useRef<string | undefined>(undefined);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const _fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const stateRef = useRef({
     mode,
@@ -243,270 +224,43 @@ function DocumentWorkspace({
   });
 
   // ---- loading ------------------------------------------------------------
-  // biome-ignore lint/correctness/useExhaustiveDependencies: load once per source
-  useEffect(() => {
-    let cancelled = false;
-    loadedRef.current = false;
-    setLoading(true);
-    setLoadError(null);
-    void (async () => {
-      try {
-        const key = await documentFileKey(source);
-        if (cancelled) return;
-        setFileKey(key);
-        // Restore settings/comments (and untitled content) from mirror +
-        // account state; workspace file content wins for path sources.
-        const mirror = loadDocumentMirror(key);
-        let saved: DocumentStateData | null = mirror;
-        try {
-          const remote = await client.document.state.get.query({ fileKey: key });
-          if (remote) serverBaseRef.current = remote.updatedAt;
-          if (remote && (!saved || remote.updatedAt > saved.updatedAt)) saved = remote;
-        } catch {
-          // Router/DB not wired yet: mirror only.
-        }
-        if (cancelled) return;
-        if (saved) {
-          // The mirror holds the full page setup (paper sizes and
-          // per-side margins the account contract does not carry yet).
-          setPageSetup(normalizePageSetup(mirror?.pageSetup ?? saved.pageSetup));
-          setComments(saved.comments ?? []);
-          setCustomStyles(normalizeCustomStyles(saved.styles));
-          setSavedStyleSets(normalizeStyleSets(saved.styleSets));
-          setActiveStyleSetId(saved.activeStyleSetId ?? null);
-        } else if (source.kind === 'untitled') {
-          // Design > Set as default: new documents seed from the
-          // stored template design (docs/plans/document-design.md).
-          const defaultDesign = loadDefaultDesign();
-          if (defaultDesign) {
-            setPageSetup({
-              ...DEFAULT_DOCUMENT_PAGE_SETUP,
-              design: defaultDesign,
-              fontFamily: defaultDesign.defaults.fontFamily,
-              fontSizePt: defaultDesign.defaults.fontSizePt,
-            });
-          }
-        }
-        void client.document.tools
-          .query()
-          .then((result) => {
-            if (!cancelled) setTools(result);
-          })
-          .catch(() => undefined);
-
-        const applySavedContent = (): boolean => {
-          if (!saved) return false;
-          setMode(saved.mode);
-          if (saved.doc) seedEditor(saved.doc);
-          if (saved.source !== null && saved.mode !== 'wysiwyg' && saved.mode !== 'pdf') {
-            setSources((previous) => ({
-              ...previous,
-              [saved.mode as SourceMode]: saved.source ?? '',
-            }));
-          }
-          return true;
-        };
-
-        if (source.kind === 'untitled') {
-          if (!applySavedContent()) {
-            const template = DOCUMENT_TEMPLATES[source.template ?? 'blank'];
-            seedEditor(structuredClone(template.doc));
-            setMode('wysiwyg');
-            // Design > Set as default: new documents seed from the
-            // stored template design (docs/plans/document-design.md).
-            const defaultDesign = loadDefaultDesign();
-            if (defaultDesign) {
-              setPageSetup({
-                ...DEFAULT_DOCUMENT_PAGE_SETUP,
-                design: defaultDesign,
-                fontFamily: defaultDesign.defaults.fontFamily,
-                fontSizePt: defaultDesign.defaults.fontSizePt,
-              });
-            }
-          }
-        } else if (source.kind === 'url' && modeForPath(title) === 'pdf') {
-          setMode('pdf');
-        } else if (source.kind === 'path' && ext === 'pdf') {
-          setMode('pdf');
-        } else {
-          // Text/binary document: fetch bytes/text.
-          let text: string | null = null;
-          let dataBase64: string | null = null;
-          if (source.kind === 'path') {
-            const result = await client.document.readFile.query({ path: source.path });
-            text = result.text;
-            dataBase64 = result.dataBase64;
-          } else if (source.kind === 'file') {
-            const bytes = new Uint8Array(source.data);
-            if (ext === 'docx' || ext === 'odt') dataBase64 = bytesToBase64(bytes);
-            else text = new TextDecoder().decode(bytes);
-          } else if (source.kind === 'url') {
-            const response = await fetch(source.url);
-            if (!response.ok) throw new Error(`Remote server returned ${response.status}`);
-            text = await response.text();
-          }
-          if (cancelled) return;
-          const format = pandocFormatForExtension(ext);
-          const initialMode =
-            defaultModeSetting === 'wysiwyg' && ext !== 'pdf' ? 'wysiwyg' : modeForPath(title);
-          if (ext === 'docx' || ext === 'odt' || ext === 'html' || ext === 'htm') {
-            const result = await pandoc(
-              format ?? 'html',
-              'html',
-              dataBase64 ?? text ?? '',
-              dataBase64 !== null,
-            );
-            if (cancelled) return;
-            seedEditor(result.text ?? '');
-            setMode('wysiwyg');
-          } else if (initialMode === 'wysiwyg' && format) {
-            const result = await pandoc(format, 'html', text ?? '');
-            if (cancelled) return;
-            seedEditor(result.text ?? '');
-            if (format === 'typst' || format === 'latex' || format === 'markdown') {
-              setSources((previous) => ({ ...previous, [format]: text ?? '' }));
-            }
-            setMode('wysiwyg');
-          } else {
-            const sourceMode: SourceMode =
-              ext === 'typ' ? 'typst' : ext === 'tex' ? 'latex' : 'markdown';
-            setSources((previous) => ({ ...previous, [sourceMode]: text ?? '' }));
-            setMode(sourceMode);
-            // Also seed the editor lazily on first switch; doc stays empty.
-          }
-        }
-        if (!cancelled) {
-          loadedRef.current = true;
-          setLoading(false);
-          setSaveStatus('saved');
-        }
-      } catch (error) {
-        if (!cancelled) {
-          setLoadError(error instanceof Error ? error : new Error(String(error)));
-          setLoading(false);
-        }
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [source, loadRetry]);
+  useDocumentLoading({
+    source,
+    loadRetry,
+    title,
+    defaultModeSetting,
+    client,
+    pandoc,
+    seedEditor,
+    loadedRef,
+    serverBaseRef,
+    setLoading,
+    setLoadError,
+    setFileKey,
+    setMode,
+    setSources,
+    setPageSetup,
+    setComments,
+    setCustomStyles,
+    setSavedStyleSets,
+    setActiveStyleSetId,
+    setTools,
+    setSaveStatus,
+  });
 
   // ---- autosave -----------------------------------------------------------
-  const buildState = useCallback((): DocumentStateData => {
-    const current = stateRef.current;
-    return {
-      mode: current.mode,
-      doc: current.mode === 'wysiwyg' ? currentDoc() : current.docJson,
-      source:
-        current.mode === 'typst' || current.mode === 'latex' || current.mode === 'markdown'
-          ? current.sources[current.mode]
-          : null,
-      pageSetup: current.pageSetup,
-      comments: current.comments,
-      styles: current.customStyles,
-      styleSets: current.savedStyleSets,
-      activeStyleSetId: current.activeStyleSetId,
-      title: current.title,
-      updatedAt: new Date().toISOString(),
-    };
-  }, [currentDoc]);
-
-  const writeWorkspaceFile = useCallback(async () => {
-    if (!sourcePath) return;
-    const current = stateRef.current;
-    if (ext === 'pdf') {
-      if (pdfBytes && pdfDirty) {
-        await client.document.writeFile.mutate({
-          path: sourcePath,
-          dataBase64: bytesToBase64(pdfBytes),
-        });
-        setPdfDirty(false);
-      }
-      return;
-    }
-    // Convert current content back to the file's own format.
-    const format = pandocFormatForExtension(ext);
-    if (!format) return;
-    if (current.mode === 'pdf') return; // PDF view of a text file: don't clobber.
-    const modeFormat: PandocInputFormat =
-      current.mode === 'wysiwyg' ? 'html' : (current.mode as PandocInputFormat);
-    const input =
-      current.mode === 'wysiwyg' ? currentHtml() : current.sources[current.mode as SourceMode];
-    if (modeFormat === format) {
-      await client.document.writeFile.mutate({ path: sourcePath, text: input });
-      return;
-    }
-    if (format === 'plain') {
-      const text = current.mode === 'wysiwyg' ? nodePlainText(currentDoc() as TiptapNode) : input;
-      await client.document.writeFile.mutate({ path: sourcePath, text });
-      return;
-    }
-    const result = await pandoc(modeFormat, format, input, false, format === 'html');
-    await client.document.writeFile.mutate({
-      path: sourcePath,
-      ...(result.dataBase64 ? { dataBase64: result.dataBase64 } : { text: result.text ?? '' }),
-    });
-  }, [client, currentDoc, currentHtml, ext, pandoc, pdfBytes, pdfDirty, sourcePath]);
-
-  const save = useCallback(
-    async (announce = false) => {
-      if (!fileKey || !loadedRef.current) return;
-      setSaveStatus('saving');
-      try {
-        const state = buildState();
-        saveDocumentMirror(fileKey, state);
-        const results = await Promise.allSettled([
-          client.document.state.save.mutate({
-            fileKey,
-            state: { ...state, pageSetup: wirePageSetup(state.pageSetup) },
-          }),
-          writeWorkspaceFile(),
-        ]);
-        const failed = results.filter((result) => result.status === 'rejected');
-        dirtyRef.current = false;
-        setSaveStatus(failed.length > 0 ? 'error' : 'saved');
-        if (announce) {
-          toast.add({
-            title:
-              failed.length > 0
-                ? t('document.savedLocally', 'Saved locally (server unavailable)')
-                : t('document.saved', 'Saved'),
-            description: sourcePath ?? title,
-          });
-        }
-      } catch {
-        setSaveStatus('error');
-      }
-    },
-    [buildState, client, fileKey, sourcePath, t, title, writeWorkspaceFile],
-  );
-  const saveRef = useRef(save);
-  saveRef.current = save;
-
-  const markDirty = useCallback(() => {
-    if (!loadedRef.current) return;
-    dirtyRef.current = true;
-    setSaveStatus('unsaved');
-  }, []);
-
-  useEffect(() => {
-    void [
-      docJson,
-      sources,
-      pageSetup,
-      comments,
-      customStyles,
-      savedStyleSets,
-      activeStyleSetId,
-      mode,
-    ]; // trigger only: content deps are the autosave trigger
-    if (!loadedRef.current || autosaveSetting === false) return;
-    if (saveStatus !== 'unsaved') return;
-    const timer = setTimeout(() => void saveRef.current(false), autosaveIntervalSeconds * 1000);
-    return () => clearTimeout(timer);
-  }, [
+  const { saveRef, markDirty } = useDocumentSave({
+    t,
+    client,
+    title,
+    ext,
+    sourcePath,
+    fileKey,
+    pdfBytes,
+    pdfDirty,
     saveStatus,
+    autosaveSetting,
+    autosaveIntervalSeconds,
     docJson,
     sources,
     pageSetup,
@@ -515,102 +269,30 @@ function DocumentWorkspace({
     savedStyleSets,
     activeStyleSetId,
     mode,
-    autosaveSetting,
-    autosaveIntervalSeconds,
-  ]);
+    currentDoc,
+    currentHtml,
+    pandoc,
+    stateRef,
+    loadedRef,
+    dirtyRef,
+    setSaveStatus,
+    setPdfDirty,
+  });
 
   // ---- export -------------------------------------------------------------
-  const exportAs = useCallback(
-    async (format: 'pdf' | 'docx' | 'odt' | 'md' | 'tex' | 'html' | 'typ' | 'txt') => {
-      const base = title.replace(/\.[^.]+$/, '') || 'document';
-      try {
-        if (format === 'pdf') {
-          downloadBytes(await compileCurrentToPdf(), `${base}.pdf`, EXPORT_MIME.pdf);
-          return;
-        }
-        const current = stateRef.current;
-        if (format === 'typ') {
-          const source = await withPageSetupSource(await toTypstBody(), current.pageSetup);
-          downloadText(source, `${base}.typ`);
-          return;
-        }
-        const to: PandocFormat =
-          format === 'md'
-            ? 'markdown'
-            : format === 'tex'
-              ? 'latex'
-              : format === 'txt'
-                ? 'plain'
-                : format;
-        let from: PandocInputFormat;
-        let input: string;
-        if (current.mode === 'wysiwyg') {
-          from = 'html';
-          input = currentHtml();
-        } else if (current.mode === 'pdf') {
-          from = 'typst';
-          input = (await client.document.typst.serialize.mutate({ doc: await extractToDoc() }))
-            .source;
-        } else {
-          from = current.mode;
-          input = current.sources[current.mode];
-        }
-        if (from === to) {
-          downloadText(input, `${base}.${format}`, EXPORT_MIME[format]);
-          return;
-        }
-        const result = await pandoc(from, to, input, false, to === 'html');
-        if (result.dataBase64) {
-          downloadBytes(base64ToBytes(result.dataBase64), `${base}.${format}`, EXPORT_MIME[format]);
-        } else {
-          downloadText(result.text ?? '', `${base}.${format}`, EXPORT_MIME[format]);
-        }
-      } catch (error) {
-        toast.add({
-          title: t('document.exportFailed', 'Export failed'),
-          description: error instanceof Error ? error.message : String(error),
-        });
-      }
-    },
-    [
-      client,
-      compileCurrentToPdf,
-      currentHtml,
-      extractToDoc,
-      pandoc,
-      t,
-      title,
-      toTypstBody,
-      withPageSetupSource,
-    ],
-  );
-
-  const uploadAndOpen = useCallback(
-    async (file: File) => {
-      if (!isDocumentPath(file.name)) {
-        toast.add({ title: t('document.unsupportedType', 'Unsupported document type') });
-        return;
-      }
-      const data = await file.arrayBuffer();
-      try {
-        const result = await client.document.upload.mutate({
-          name: file.name,
-          dataBase64: bytesToBase64(new Uint8Array(data)),
-        });
-        toast.add({ title: t('document.uploaded', 'Uploaded'), description: result.path });
-        if (onOpenSource) onOpenSource({ kind: 'path', path: result.path });
-        else {
-          window.dispatchEvent(
-            new CustomEvent(OPEN_DOCUMENT_EVENT, { detail: { path: result.path } }),
-          );
-        }
-      } catch {
-        if (onOpenSource) onOpenSource({ kind: 'file', name: file.name, data });
-        else toast.add({ title: t('document.uploadFailed', 'Upload failed') });
-      }
-    },
-    [client, onOpenSource, t],
-  );
+  const { exportAs, uploadAndOpen } = useDocumentExport({
+    t,
+    client,
+    title,
+    onOpenSource,
+    compileCurrentToPdf,
+    toTypstBody,
+    withPageSetupSource,
+    currentHtml,
+    extractToDoc,
+    pandoc,
+    stateRef,
+  });
 
   // ---- outline / comments ---------------------------------------------------
   const outline = useMemo(() => {
@@ -631,7 +313,7 @@ function DocumentWorkspace({
     }
   }, []);
 
-  const addComment = useCallback(
+  const _addComment = useCallback(
     (text: string) => {
       const comment: DocumentComment = {
         id: crypto.randomUUID(),
@@ -649,62 +331,17 @@ function DocumentWorkspace({
   );
 
   // ---- commands / keybindings ---------------------------------------------
-  const handleCommand = useCallback(
-    (action: string) => {
-      switch (action) {
-        case 'find':
-          if (stateRef.current.mode === 'wysiwyg') setFindSignal((n) => n + 1);
-          else if (!focusOmnibar()) sourceRef.current?.focus();
-          break;
-        case 'save':
-          void saveRef.current(true);
-          break;
-        case 'export-pdf':
-          void exportAs('pdf');
-          break;
-        case 'cycle-mode': {
-          const order: DocumentMode[] = ['wysiwyg', 'typst', 'latex', 'markdown', 'pdf'];
-          const index = order.indexOf(stateRef.current.mode);
-          void switchMode(order[(index + 1) % order.length]);
-          break;
-        }
-        case 'toggle-outline':
-          setSidebarTab('outline');
-          setSidebarOpen((open) => !open);
-          break;
-        case 'toggle-comments':
-          setSidebarTab('comments');
-          setSidebarOpen(true);
-          break;
-      }
-    },
-    [exportAs, switchMode],
-  );
-
-  useEffect(() => registerDocumentCommandHandler(panelId, handleCommand), [panelId, handleCommand]);
-  useKeyCommand({
-    id: 'document.cycle-mode',
-    label: 'Cycle document mode',
-    category: 'Document',
-    defaultBinding: 'mod+alt+m',
-    handler: () => runDocumentCommand('cycle-mode'),
+  useDocumentCommands({
+    panelId,
+    stateRef,
+    sourceRef,
+    saveRef,
+    exportAs,
+    switchMode,
+    setFindSignal,
+    setSidebarTab,
+    setSidebarOpen,
   });
-  useKeyCommand({
-    id: 'document.export-pdf',
-    label: 'Export document as PDF',
-    category: 'Document',
-    defaultBinding: 'mod+shift+e',
-    handler: () => runDocumentCommand('export-pdf'),
-  });
-  useKeyCommand({
-    id: 'document.outline',
-    label: 'Toggle document outline',
-    category: 'Document',
-    defaultBinding: 'mod+shift+o',
-    handler: () => runDocumentCommand('toggle-outline'),
-  });
-  // Cmd+F is registered by PdfViewer (pdf.search) with a fallback to
-  // runDocumentCommand('find'); Cmd+S goes through file.save below.
 
   // ---- omnibar --------------------------------------------------------------
   useOmnibarContribution(
