@@ -5,6 +5,13 @@ export default defineConfig({
   schema: ['./src/db/schema.ts', './src/db/auth-schema.ts'],
   out: './drizzle',
   dbCredentials: {
-    url: process.env.DATABASE_URL ?? 'postgres://dockflow:dockflow@127.0.0.1:5432/dockflow',
+    // Migrations run as the migrator role (table owner) when configured;
+    // the app pool keeps using DATABASE_URL as the non-owner app role
+    // (docs/parity/database.md §5). Falls back to DATABASE_URL for
+    // single-role local dev.
+    url:
+      process.env.MIGRATION_DATABASE_URL ??
+      process.env.DATABASE_URL ??
+      'postgres://dockflow:dockflow@127.0.0.1:5432/dockflow',
   },
 });
