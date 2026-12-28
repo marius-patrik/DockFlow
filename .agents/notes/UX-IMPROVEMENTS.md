@@ -403,8 +403,9 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   undo matrix checked; `mod+z` scope is the focused surface.
   (Matrix now: file delete → trash + Undo toast, rename/move → Undo
   toast, git discard → trash snapshot + Undo toast, keychain delete →
-  trash, layout change → history step back/forward. Remaining: DB row
-  edit/delete, settings change, profile switch, context-menu edit,
+  trash, layout change → history step back/forward. DB row edit/delete now Undo-toast
+  (inverse values / snapshot re-insert). Remaining: settings change,
+  profile switch, context-menu edit,
   `mod+z` scope audit.)
 - [ ] **P0** Destructive confirmations name object + consequence +
   reversibility; typed confirmation only for irreversible vault/account
