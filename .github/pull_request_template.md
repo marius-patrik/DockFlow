@@ -24,8 +24,12 @@
 - [ ] Docs updated in this change (`README.md` / `AGENTS.md` / `docs/`)
       where behaviour, architecture, or conventions changed
 - [ ] No secrets, tokens, or `.env` values in the diff
+- [ ] Licence: my contribution is licensed under AGPL-3.0-only, the
+      same licence as Dockflow itself (see `LICENSE`; inbound =
+      outbound, no separate CLA)
 - [ ] Third-party code/assets: none added, or source + licence named
-      below (the repo licence choice is still pending — see `README.md`)
+      below, the licence is compatible with AGPL-3.0-only, and its
+      copyright/licence notices are preserved
 
 ## Notes
 
