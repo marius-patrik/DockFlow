@@ -76,8 +76,8 @@ export function useIconTheme(): IconTheme {
     uiColorMode: uiColorMode === 'monochrome' || uiColorMode === 'tint' ? uiColorMode : 'inherit',
     fileColorMode:
       fileColorMode === 'monochrome' || fileColorMode === 'tint' ? fileColorMode : 'brand',
-    uiTint: typeof uiTint === 'string' && uiTint ? uiTint : '#7c6cf0',
-    fileTint: typeof fileTint === 'string' && fileTint ? fileTint : '#7c6cf0',
+    uiTint: typeof uiTint === 'string' && uiTint ? uiTint : '#a3a3a3',
+    fileTint: typeof fileTint === 'string' && fileTint ? fileTint : '#a3a3a3',
     size: typeof size === 'number' && size >= 10 && size <= 32 ? size : 16,
     strokeWidth:
       typeof strokeWidth === 'number' && strokeWidth >= 0.5 && strokeWidth <= 4 ? strokeWidth : 2,

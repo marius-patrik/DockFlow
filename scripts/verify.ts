@@ -1,24 +1,31 @@
 /**
- * Dockflow verification system: `bun run verify [--quick] [--no-headless]`
+ * Dockflow verification system:
+ * `bun run verify [--quick] [--no-headless] [--require-headless]`
  *
  * Runs, in order: docs presence/freshness, parity checkbox counts,
  * format check, lint, typecheck, unit tests (tests/unit, bun test),
  * build, smoke tests (scripts/*-smoke.ts), and headless screenshot/DOM
  * + flow checks (scripts/e2e-flow.ts) when Chrome + the dev server are
  * available. Prints a pass/fail/skip summary; exit 1 if anything failed.
- * --quick skips build + headless. Nothing here writes to the repo except
- * build output (dist/) and a temp screenshot. See docs/plans/test-floor.md.
+ * --quick skips build + headless. --require-headless (CI) turns a
+ * missing Chrome/dev server into a failure instead of a skip, so a
+ * green CI run always includes the unit + e2e tests. Nothing here
+ * writes to the repo except build output (dist/) and a temp
+ * screenshot. See docs/plans/test-floor.md.
  */
 import { createHash } from 'node:crypto';
 import { existsSync, globSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { parseYaml } from '../src/lib/parse-yaml';
+import { resolveChromeBin } from './chrome-bin';
 import { collectParityCounts, totalParityCounts } from './parity-count';
 import { PERF_BUDGET } from './perf-budget';
 
 const root = path.resolve(import.meta.dir, '..');
 const quick = process.argv.includes('--quick');
+const requireHeadless = process.argv.includes('--require-headless');
 const noHeadless = quick || process.argv.includes('--no-headless');
 type Status = 'pass' | 'fail' | 'skip' | 'warn';
 const results: { name: string; status: Status; detail: string }[] = [];
@@ -54,13 +61,12 @@ async function run(
       return true;
     }
     record(name, 'fail', `exit ${code}, ${secs}s`);
-    const tail = `${out}\n${err}`.trim().split('\n').slice(-25).join('\n');
-    console.log(
-      tail
-        .split('\n')
-        .map((l) => `    ${l}`)
-        .join('\n'),
-    );
+    const lines = `${out}\n${err}`.trim().split('\n');
+    // Failure lines first (smoke FAILs / tsc errors sit far above the
+    // tail), then the tail for context.
+    const failures = lines.filter((l) => /^(FAIL|.*\(fail\))|error TS\d+/.test(l)).slice(0, 40);
+    const shown = [...failures, ...lines.slice(-15)];
+    console.log(shown.map((l) => `    ${l}`).join('\n'));
     return false;
   } catch (e) {
     record(name, 'fail', String(e));
@@ -143,14 +149,14 @@ await run('typecheck', ['bun', 'run', 'typecheck']);
 await run('unit tests (bun test)', ['bun', 'test', 'tests/unit'], { timeoutMs: 300_000 });
 
 // --- Frozen acceptance tests (docs/plans/autonomy.md): spec-derived,
-// hash-pinned in tests/acceptance/manifest.json; editing them or the
+// hash-pinned in tests/acceptance/manifest.yaml; editing them or the
 // manifest is risk tier 3. Hash mismatch fails before they even run. ---
 {
-  const manifestPath = path.join(root, 'tests/acceptance/manifest.json');
+  const manifestPath = path.join(root, 'tests/acceptance/manifest.yaml');
   if (!existsSync(manifestPath)) {
-    record('frozen acceptance hashes', 'fail', 'manifest.json missing');
+    record('frozen acceptance hashes', 'fail', 'manifest.yaml missing');
   } else {
-    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as Record<string, string>;
+    const manifest = parseYaml<Record<string, string>>(readFileSync(manifestPath, 'utf8'));
     const onDisk = globSync('tests/acceptance/*.test.ts', { cwd: root }).sort();
     const drift = onDisk.filter(
       (f) =>
@@ -176,7 +182,7 @@ await run('unit tests (bun test)', ['bun', 'test', 'tests/unit'], { timeoutMs: 3
 // --- Quality ratchets + docs drift (docs/plans/autonomy.md) --------------
 await run('quality ratchets', ['bun', 'scripts/ratchets.ts']);
 // Coverage floor (autonomy phase 2 item 7): weighted unit-test coverage
-// of the files tests import may only rise; baseline coverage-baseline.json.
+// of the files tests import may only rise; baseline coverage-baseline.yaml.
 await run('coverage ratchet', ['bun', 'scripts/coverage-ratchet.ts'], {
   timeoutMs: 300_000,
 });
@@ -192,52 +198,23 @@ await run('secret scan', ['bun', 'scripts/secret-scan.ts']);
 // Flaky quarantine (autonomy item 13): skips only via the registry,
 // owner + reason + expiry <= 30 days; expired/stale/unregistered fail.
 await run('flaky quarantine', ['bun', 'scripts/flaky-quarantine.ts']);
+// Merge-artefact gate (autonomy item 17): no conflict markers, fused
+// whats-new entries, or duplicate/invalid JSON from parallel merges.
+await run('merge artefacts', ['bun', 'scripts/merge-artefacts.ts']);
+// Styling DRY ratchet: hardcoded typography/spacing/icon values that
+// bypass the shared tokens may only shrink; baseline never raises
+// (docs/plans/styling-ratchet-gate.md).
+await run('styling ratchet', ['bun', 'scripts/styling-ratchet.ts']);
+// Settings dead keys: every settings.yaml key must be consumed in src/
+// outside definition/defaults/i18n, or allowlisted with a reason in
+// settings-dead-keys.yaml (only shrinks; stale entries fail).
+await run('settings dead keys', ['bun', 'scripts/settings-dead-keys.ts']);
 
 // --- Dead code (knip vs knip-baseline.json) -------------------------------
-// Baseline holds intentional exports (shadcn/ui primitives etc.). New dead
-// files/deps/exports beyond baseline fail; fewer warn (shrink the baseline).
-{
-  const knip = path.join(root, 'node_modules/.bin/knip');
-  const baselinePath = path.join(root, 'knip-baseline.json');
-  if (!existsSync(knip) || !existsSync(baselinePath)) {
-    record('dead code (knip)', 'fail', 'knip or knip-baseline.json missing');
-  } else {
-    const proc = Bun.spawn([knip, '--no-progress', '--reporter', 'json'], {
-      cwd: root,
-      stdout: 'pipe',
-      stderr: 'pipe',
-    });
-    const [out] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
-    try {
-      const baseline = JSON.parse(readFileSync(baselinePath, 'utf8')) as {
-        items: string[];
-      };
-      const known = new Set(baseline.items);
-      const current: string[] = [];
-      for (const issue of JSON.parse(out).issues ?? []) {
-        for (const k of ['files', 'exports', 'types', 'dependencies', 'devDependencies']) {
-          for (const e of issue[k] ?? []) current.push(`${k}:${issue.file}:${e.name ?? ''}`);
-        }
-      }
-      const fresh = current.filter((i) => !known.has(i));
-      const gone = baseline.items.filter((i) => !current.includes(i));
-      if (fresh.length) {
-        record('dead code (knip)', 'fail', `${fresh.length} new beyond baseline`);
-        for (const f of fresh.slice(0, 25)) console.log(`    ${f}`);
-      } else if (gone.length) {
-        record(
-          'dead code (knip)',
-          'warn',
-          `${gone.length} baseline items gone — shrink knip-baseline.json`,
-        );
-      } else {
-        record('dead code (knip)', 'pass', `${current.length} baseline items, no new dead code`);
-      }
-    } catch (e) {
-      record('dead code (knip)', 'fail', `knip output unparseable: ${String(e)}`);
-    }
-  }
-}
+// Logic lives in scripts/dead-code.ts so the CI "Dead code" job and this
+// gate run the identical check (Patrik 2026-12-27).
+await run('dead code (knip)', ['bun', 'scripts/dead-code.ts']);
+
 if (quick) record('build', 'skip', '--quick');
 else await run('build', ['bun', 'run', 'build']);
 
@@ -303,12 +280,17 @@ for (const s of smokes) {
 
 // --- Headless screenshot/DOM check ---------------------------------------
 if (noHeadless) {
-  record('headless', 'skip', quick ? '--quick' : '--no-headless');
+  record(
+    'headless',
+    requireHeadless ? 'fail' : 'skip',
+    requireHeadless
+      ? '--require-headless conflicts with --quick/--no-headless'
+      : quick
+        ? '--quick'
+        : '--no-headless',
+  );
 } else {
-  const chrome = globSync(
-    'chrome-headless-shell/*/chrome-headless-shell-linux64/chrome-headless-shell',
-    { cwd: path.join(process.env.HOME ?? '', 'workspace/tools/pwtest') },
-  )[0];
+  const chrome = resolveChromeBin();
   const url = process.env.DOCKFLOW_URL ?? 'http://127.0.0.1:5173/';
   let serverUp = false;
   try {
@@ -317,10 +299,15 @@ if (noHeadless) {
     serverUp = false;
   }
   if (!chrome)
-    record('headless', 'skip', 'chrome-headless-shell not found in ~/workspace/tools/pwtest');
-  else if (!serverUp) record('headless', 'skip', `dev server not reachable at ${url}`);
+    record(
+      'headless',
+      requireHeadless ? 'fail' : 'skip',
+      'chrome-headless-shell not found (DOCKFLOW_CHROME_BIN / DOCKFLOW_PWTEST)',
+    );
+  else if (!serverUp)
+    record('headless', requireHeadless ? 'fail' : 'skip', `dev server not reachable at ${url}`);
   else {
-    const exe = path.join(process.env.HOME ?? '', 'workspace/tools/pwtest', chrome);
+    const exe = chrome;
     const shot = path.join(tmpdir(), 'dockflow-verify.png');
     const okShot = await run('headless screenshot', [
       exe,

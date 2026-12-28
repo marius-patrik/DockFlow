@@ -29,19 +29,21 @@ export async function remoteList(host: HostInfo, inputPath: string) {
       `if [ -d "$f" ]; then t=directory; else t=file; fi; ` +
       `s=$(stat -c %s -- "$f" 2>/dev/null || stat -f %z "$f" 2>/dev/null || echo 0); ` +
       `m=$(stat -c %Y -- "$f" 2>/dev/null || stat -f %m "$f" 2>/dev/null || echo 0); ` +
-      `printf '%s\\t%s\\t%s\\t%s\\0' "$t" "$s" "$m" "$f"; done`,
+      `if [ -L "$f" ]; then l=1; else l=0; fi; ` +
+      `printf '%s\\t%s\\t%s\\t%s\\t%s\\0' "$t" "$s" "$m" "$l" "$f"; done`,
   );
   const entries = out
     .split('\0')
     .filter(Boolean)
     .map((record) => {
-      const [type, size, mtime, ...rest] = record.split('\t');
+      const [type, size, mtime, link, ...rest] = record.split('\t');
       const name = rest.join('\t');
       return {
         name,
         path: rel ? `${rel}/${name}` : name,
         type: type === 'directory' ? ('directory' as const) : ('file' as const),
         size: type === 'directory' ? 0 : Number(size) || 0,
+        symlink: link === '1',
         modifiedAt: new Date((Number(mtime) || 0) * 1000).toISOString(),
       };
     })

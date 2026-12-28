@@ -3,9 +3,11 @@ import { cn } from 'cn';
 import { GitBranch, History, Star } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { CadDesign } from '@/lib/cad-types';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { useTRPC } from '@/lib/trpc';
 
 interface OpenedDesign {
@@ -38,6 +40,7 @@ export function VersionsSection({
   const [comment, setComment] = useState('');
   const [milestone, setMilestone] = useState(false);
   const [branchName, setBranchName] = useState('');
+  const [branchSubmitted, setBranchSubmitted] = useState(false);
   const [compareFrom, setCompareFrom] = useState<number | null>(null);
   const [mergeSource, setMergeSource] = useState<number | null>(null);
   const [resolutions, setResolutions] = useState<Record<string, 'ours' | 'theirs'>>({});
@@ -74,6 +77,15 @@ export function VersionsSection({
   const restore = useMutation(trpc.cad.versioning.restore.mutationOptions());
   const annotate = useMutation(trpc.cad.versioning.annotate.mutationOptions());
   const branch = useMutation(trpc.cad.versioning.branch.mutationOptions());
+  const branchErrors = branchSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: 'cad-branch-name',
+          label: t('cadVersions.branchName'),
+          message: branchName.trim() ? null : t('formFieldRequired'),
+        },
+      ])
+    : [];
   const merge = useMutation(trpc.cad.versioning.merge.mutationOptions());
   const pinReference = useMutation(trpc.cad.versioning.pinReference.mutationOptions());
   const updateReferences = useMutation(trpc.cad.versioning.updateReferences.mutationOptions());
@@ -296,27 +308,48 @@ export function VersionsSection({
         <GitBranch className="size-3.5" aria-hidden />
         {t('cadVersions.branches')}
       </div>
-      <div className="mb-2 flex gap-1">
-        <Input
-          aria-label={t('cadVersions.branchName')}
-          placeholder={t('cadVersions.branchName')}
-          value={branchName}
-          onChange={(event) => setBranchName(event.target.value)}
-          className="h-7 min-w-0 flex-1 text-xs"
-        />
-        <Button
-          type="button"
-          size="sm"
-          disabled={!branchName.trim() || branch.isPending}
-          onClick={() =>
-            act(async () => {
-              onOpen(await branch.mutateAsync({ id: designId, branchName: branchName.trim() }));
-              setBranchName('');
-            })
-          }
-        >
-          {t('cadVersions.createBranch')}
-        </Button>
+      <div className="mb-2 grid gap-1">
+        <label htmlFor="cad-branch-name" className="text-xs">
+          {t('cadVersions.branchName')}
+          <RequiredMark />
+        </label>
+        <FormErrorSummary errors={branchErrors} />
+        <div className="flex gap-1">
+          <Input
+            id="cad-branch-name"
+            placeholder={t('cadVersions.branchName')}
+            value={branchName}
+            onChange={(event) => setBranchName(event.target.value)}
+            className="h-7 min-w-0 flex-1 text-xs"
+            aria-required="true"
+            aria-invalid={branchErrors.length > 0}
+            aria-describedby={branchErrors.length > 0 ? 'cad-branch-name-error' : undefined}
+          />
+          <Button
+            type="button"
+            size="sm"
+            disabled={branch.isPending}
+            onClick={() => {
+              if (!branchName.trim()) {
+                setBranchSubmitted(true);
+                focusFormField('cad-branch-name');
+                return;
+              }
+              setBranchSubmitted(false);
+              void act(async () => {
+                onOpen(await branch.mutateAsync({ id: designId, branchName: branchName.trim() }));
+                setBranchName('');
+              });
+            }}
+          >
+            {t('cadVersions.createBranch')}
+          </Button>
+        </div>
+        {branchErrors.length > 0 ? (
+          <p id="cad-branch-name-error" className="text-xs text-destructive">
+            {branchErrors[0]?.message}
+          </p>
+        ) : null}
       </div>
       {branches.length > 0 && (
         <div className="mb-2 space-y-1">

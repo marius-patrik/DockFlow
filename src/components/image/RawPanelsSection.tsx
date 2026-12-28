@@ -139,7 +139,7 @@ export function RawPanelsSection({
             if (!result) return null;
             return (
               <div key={entry.id} className={rowCls}>
-                <span className={result.pass ? 'text-green-600' : 'text-red-600'}>
+                <span className={result.pass ? 'text-success' : 'text-destructive'}>
                   {result.pass ? '✓' : '✗'}
                 </span>
                 <span className="font-medium">{entry.label}</span>

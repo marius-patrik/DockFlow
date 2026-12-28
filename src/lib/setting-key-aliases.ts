@@ -3,10 +3,15 @@
  * aliases only (stored records, imported profiles, per-profile
  * snapshots); everything writes the current name. See
  * docs/plans/settings-cleanup.md.
+ *
+ * Frozen at runtime, not just `Readonly` at type level: a stray
+ * mutation would silently corrupt every later migration in the
+ * session and could strand stored values under retired names.
  */
-export const SETTING_KEY_ALIASES: Readonly<Record<string, string>> = {
+export const SETTING_KEY_ALIASES: Readonly<Record<string, string>> = Object.freeze({
   'general.pinnedDockLabels': 'general.activityBarLabels',
   'general.pinnedActivityBarSide': 'general.activityBarSide',
   'pdf.defaultZoom': 'document.pdfDefaultZoom',
   'pdf.invertInDarkMode': 'document.pdfInvertInDarkMode',
-};
+  'git.blameEditorDecorationEnabled': 'git.blame.editorDecoration.enabled',
+});

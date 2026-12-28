@@ -1,9 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
+import { parseYaml } from '@/lib/parse-yaml';
 import { THEME_VARIABLES } from '@/lib/theme-registry';
+import { readSourceWithParts } from './read-source-with-parts';
 
-const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
-const json = (path: string) => JSON.parse(read(path));
+const read = readSourceWithParts;
+type ProfileColorDoc = {
+  settings: { 'appearance.themeVars': Record<'dark' | 'light', Record<string, string>> };
+};
+const yamlDoc = (path: string) => parseYaml<ProfileColorDoc>(read(path));
 
 const VARS: Record<string, string> = {
   '--account-control-height': '3rem',
@@ -13,7 +17,6 @@ const VARS: Record<string, string> = {
   '--account-avatar-font-size': '0.75rem',
   '--account-name-font-size': '0.875rem',
   '--account-detail-font-size': '0.75rem',
-  '--account-chevron-size': '1rem',
   '--account-bar-avatar-size': '1.5rem',
   '--account-bar-avatar-radius': 'var(--radius-md)',
   '--account-bar-avatar-font-size': '0.625rem',
@@ -54,14 +57,14 @@ describe('account control size vars (STYLING-ENGINE §M)', () => {
 
   test('profiles ship avatar shape/size as data in both modes, no branches', () => {
     for (const profile of ['macos', 'chatgpt'] as const) {
-      const color = json(`profiles/${profile}/color.json`);
+      const color = yamlDoc(`.data/resourcepacks/${profile}/profiles/color.yaml`);
       for (const mode of ['dark', 'light'] as const) {
         expect(color.settings['appearance.themeVars'][mode]['--account-avatar-radius']).toBe(
           '999px',
         );
       }
     }
-    const vscode = json('profiles/vscode/color.json');
+    const vscode = yamlDoc('.data/resourcepacks/vscode/profiles/color.yaml');
     for (const mode of ['dark', 'light'] as const) {
       const vars = vscode.settings['appearance.themeVars'][mode];
       expect(vars['--account-control-height']).toBe('2.5rem');

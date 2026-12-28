@@ -5,227 +5,111 @@ import { TaskItem } from '@tiptap/extension-task-item';
 import { TaskList } from '@tiptap/extension-task-list';
 import { TextAlign } from '@tiptap/extension-text-align';
 import { Typography } from '@tiptap/extension-typography';
-import type { Node as PMNode } from '@tiptap/pm/model';
-import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state';
-import { Decoration, DecorationSet } from '@tiptap/pm/view';
-import { type Editor, EditorContent, Extension, Mark, useEditor } from '@tiptap/react';
+import { TextSelection } from '@tiptap/pm/state';
+import { type Editor, useEditor } from '@tiptap/react';
 import { StarterKit } from '@tiptap/starter-kit';
-import {
-  AlignCenterIcon,
-  AlignLeftIcon,
-  AlignRightIcon,
-  BoldIcon,
-  ItalicIcon,
-  LinkIcon,
-  ListIcon,
-  MessageSquareIcon,
-  RedoIcon,
-  UnderlineIcon,
-  UndoIcon,
-  XIcon,
-} from 'lucide-animated';
-import {
-  AlignJustify,
-  ArrowDownAZ,
-  Baseline,
-  CaseSensitive,
-  Code,
-  Eraser,
-  FilePlus2,
-  Highlighter,
-  ImagePlus,
-  ListChecks,
-  ListIndentDecrease,
-  ListIndentIncrease,
-  ListOrdered,
-  Minus,
-  Pilcrow,
-  Quote,
-  Strikethrough,
-  Subscript,
-  Superscript,
-  Table as TableIcon,
-  ZoomIn,
-} from 'lucide-react';
-import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { HexColorPicker } from 'react-colorful';
+import { BoldIcon, ItalicIcon } from 'lucide-animated';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BookmarkNode } from '@/components/document/bookmark-extension';
 import { DocumentChartNode } from '@/components/document/chart-extension';
-import { DocumentChartBar } from '@/components/document/DocumentChartBar';
-import { DocumentDictateBar } from '@/components/document/DocumentDictateBar';
-import { DocumentDrawBar } from '@/components/document/DocumentDrawBar';
-import { DocumentEditingBar } from '@/components/document/DocumentEditingBar';
-import { DocumentEditorBar } from '@/components/document/DocumentEditorBar';
 import {
-  applyFieldDisplay,
-  DocumentFieldsBar,
-  type FieldsSettings,
-  loadFieldsSettings,
-  navigateField,
-  saveFieldsSettings,
-  setSelectedFieldLocked,
-  unlinkSelectedField,
-  updateAllEditorFields,
-} from '@/components/document/DocumentFieldsBar';
+  ContentControlNode,
+  ContentControlProtectionExtension,
+} from '@/components/document/content-control-extension';
+import type { DesignTab } from '@/components/document/DocumentDesignBar';
+import { type FieldsSettings, loadFieldsSettings } from '@/components/document/DocumentFieldsBar';
 import {
-  DocumentFindBar,
   type DocumentFindMode,
   FindHighlightExtension,
-  findEditorMatches,
 } from '@/components/document/DocumentFindBar';
+import type { HeaderFooterTab } from '@/components/document/DocumentHeaderFooterBar';
+import type { LayoutTab } from '@/components/document/DocumentLayoutBar';
+import { type DocumentLinksTab, followDocumentLink } from '@/components/document/DocumentLinksBar';
+import { preparePictureNode } from '@/components/document/DocumentPictureBar';
+import type { DocumentReferencesTab } from '@/components/document/DocumentReferencesBar';
+import { REVIEW_AUTHOR_KEY, TRACK_CHANGES_KEY } from '@/components/document/DocumentReviewBar';
+import type { DocumentSymbolsTab } from '@/components/document/DocumentSymbolsBar';
+import type { DocumentTextTab } from '@/components/document/DocumentTextBar';
+import { VIEW_SETTINGS_KEY } from '@/components/document/DocumentViewBar';
 import {
-  DocumentHeaderFooterBar,
-  type HeaderFooterTab,
-} from '@/components/document/DocumentHeaderFooterBar';
-import {
-  DocumentInsertBar,
-  insertBlankPage,
-  insertPageBreak,
-} from '@/components/document/DocumentInsertBar';
-import { DocumentLayoutBar, type LayoutTab } from '@/components/document/DocumentLayoutBar';
-import {
-  DocumentLinksBar,
-  type DocumentLinksTab,
-  followDocumentLink,
-} from '@/components/document/DocumentLinksBar';
-import { DocumentPictureBar, preparePictureNode } from '@/components/document/DocumentPictureBar';
-import {
-  DocumentReviewBar,
-  REVIEW_AUTHOR_KEY,
-  TRACK_CHANGES_KEY,
-} from '@/components/document/DocumentReviewBar';
-import { DocumentShapesBar } from '@/components/document/DocumentShapesBar';
-import { DocumentSmartArtBar } from '@/components/document/DocumentSmartArtBar';
-import {
-  DocumentSymbolsBar,
-  type DocumentSymbolsTab,
-} from '@/components/document/DocumentSymbolsBar';
-import { DocumentTableBar } from '@/components/document/DocumentTableBar';
-import { DocumentTextBar, type DocumentTextTab } from '@/components/document/DocumentTextBar';
-import { DocumentViewBar, VIEW_SETTINGS_KEY } from '@/components/document/DocumentViewBar';
-import {
-  autoFormatDocument,
   EditingHighlightExtension,
   type EditingRange,
   loadAutoCorrectOptions,
   loadUserAutoText,
-  saveAutoCorrectOptions,
-  saveUserAutoText,
-  selectAllObjects,
-  selectSimilarFormatting,
-  setEditingHighlight,
 } from '@/components/document/document-editing';
 import { DocumentDrawingNode } from '@/components/document/drawing-extension';
 import { EquationNode } from '@/components/document/equation-extension';
 import { FieldNode } from '@/components/document/field-extension';
 import { DocumentLink } from '@/components/document/link-extension';
 import { PictureImage } from '@/components/document/picture-extension';
+import { REFERENCE_NODES } from '@/components/document/references-extension';
 import { CommentMark, RevisionMark } from '@/components/document/review-extension';
+import { SectionBreakNode } from '@/components/document/section-break-extension';
 import { DocumentShapeNode } from '@/components/document/shape-extension';
 import { DocumentSmartArtNode } from '@/components/document/smartart-extension';
-import { DocumentTextBoxNode } from '@/components/document/text-object-extension';
-import { NumericInput, OptionalNumericInput } from '@/components/NumericInput';
 import { ArrangeTable } from '@/components/document/table-extension';
-import { HoverAnimatedIcon, toolbarAnimatedIcon } from '@/components/pdf/animated-icon';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Slider } from '@/components/ui/slider';
+import { DocumentTextBoxNode } from '@/components/document/text-object-extension';
+import { toolbarAnimatedIcon } from '@/components/pdf/animated-icon';
 import type { PageSetup } from '@/lib/document';
 import {
   type AutoCorrectOptions,
   autoCorrectBeforeCursor,
-  EXTEND_LEVELS,
-  expandAutoText,
-  extendRangeAt,
   paragraphRangeAt,
   sentenceRangeAt,
   wordRangeAt,
 } from '@/lib/document/autocorrect';
-import { type ChangeCaseMode, changeCase } from '@/lib/document/change-case';
 import {
-  characterFormatStyle,
-  ENCLOSE_SHAPES,
-  type EncloseShape,
-  FIT_TEXT_WIDTHS_CM,
   FONT_FAMILIES,
   FONT_SIZES_PT,
   growFontSize,
   isEmptyCharacterFormat,
-  LIGATURE_MODES,
-  type LigatureMode,
   normalizeCharacterFormat,
-  RUBY_ALIGNS,
-  RUN_LANGUAGES,
-  type RubyAlign,
-  TEXT_EFFECTS,
-  type TextEffect,
-  UNDERLINE_STYLES,
-  type UnderlineStyle,
 } from '@/lib/document/character-format';
-import { DEFAULT_FIND_OPTIONS } from '@/lib/document/find-replace';
-import { headerFooterConfig, resolveHeaderFooter } from '@/lib/document/header-footer';
-import { resolveLayout } from '@/lib/document/layout';
-import {
-  BULLET_STYLES,
-  BULLET_SYMBOLS,
-  listFormatStyle,
-  NUMBER_FORMATS,
-  normalizeListFormat,
-} from '@/lib/document/list-format';
-import {
-  ADD_SPACE_AFTER_PT,
-  ADD_SPACE_BEFORE_PT,
-  BORDER_PRESETS,
-  BORDER_STYLES,
-  BORDER_WIDTHS_PT,
-  FIRST_LINE_INDENT_CM,
-  INDENT_PRESETS_CM,
-  LINE_SPACING_MULTIPLES,
-  MAX_INDENT_LEVEL,
-  normalizeParagraphFormat,
-  OUTLINE_LEVELS,
-  type ParagraphFormat,
-  paragraphFormatStyle,
-  SHADING_COLOURS,
-  SPACE_PRESETS_PT,
-  TAB_LEADERS,
-  TAB_STOP_ALIGNMENTS,
-  TAB_STOP_PRESETS_CM,
-  type TabLeader,
-  type TabStopAlignment,
-} from '@/lib/document/paragraph-format';
-import {
-  SORT_KEY_TYPES,
-  type SortDirection,
-  type SortKeyType,
-  sortIndices,
-} from '@/lib/document/sort-paragraphs';
+import { designStyleOverrides, normalizeDocumentDesign } from '@/lib/document/design';
+import { visibleStyles } from '@/lib/document/style-sets/visible-styles';
 import {
   type CapturedFormatting,
-  characterStyleCss,
-  customStyleCssRules,
   type DocumentStyle,
   documentStyle,
-  headingStyleId,
-  isUserStyleId,
   normalizeStyleId,
-  paragraphStyleCss,
   styleCatalogue,
-  styleShortcutMatches,
+  stylesInUse,
 } from '@/lib/document/styles';
 import {
   immersiveTransform,
   normalizeViewSettings,
   outlineEntries,
-  rulerTicks,
   statusStats,
-  VIEW_MODES,
   type ViewSettings,
 } from '@/lib/document/view';
 import type { ToolbarAction } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPCClient } from '@/lib/trpc';
+import { WysiwygEditorBars } from './WysiwygEditorBars';
+import { WysiwygEditorPage } from './WysiwygEditorPage';
+import { useWysiwygEditorEffects } from './wysiwyg-editor-effects';
+import {
+  AllCaps,
+  CharacterFormatMark,
+  CharacterStyleMark,
+  clampZoom,
+  DoubleStrike,
+  FormattingMarksExtension,
+  HiddenText,
+  ListFormatExtension,
+  ParagraphFormatExtension,
+  SmallCaps,
+  StyleInstancesExtension,
+  SubscriptMark,
+  SuperscriptMark,
+  TextColour,
+  ZOOM_STORAGE_KEY,
+} from './wysiwyg-extensions';
+import { buildWysiwygFocusActionsFormatting } from './wysiwyg-focus-actions-formatting';
+import { buildWysiwygFocusActionsInsertView } from './wysiwyg-focus-actions-insert-view';
+import { buildWysiwygFocusActionsStructure } from './wysiwyg-focus-actions-structure';
+import { useWysiwygStyleActions } from './wysiwyg-style-actions';
 import './document.css';
 
 /**
@@ -243,6 +127,12 @@ export interface WysiwygApi {
   editor: Editor;
   applyParagraphStyle: (styleId: string) => void;
   applyCharacterStyle: (styleId: string | null) => void;
+  /** Clear direct formatting, keep styles (§13). */
+  clearDirectFormatting: () => void;
+  /** Clear style to Normal, keep direct formatting (§13). */
+  clearStyleKeepingDirect: () => void;
+  /** Insert a style separator at the cursor (Ctrl+Alt+Enter). */
+  insertStyleSeparator: () => void;
   currentParagraphStyleId: () => string;
   /** Selection formatting for create/update style + inspector. */
   captureFormatting: () => CapturedFormatting;
@@ -274,637 +164,6 @@ interface Props {
   onSelectionChange: () => void;
 }
 
-const PAPER_WIDTH_CM: Record<PageSetup['paper'], number> = {
-  a4: 21,
-  'us-letter': 21.6,
-  a5: 14.8,
-  a3: 29.7,
-};
-
-/** Word's standard text-highlight palette (name, hex). */
-const HIGHLIGHT_COLOURS: Array<[string, string]> = [
-  ['Yellow', '#ffff00'],
-  ['Bright green', '#00ff00'],
-  ['Turquoise', '#00ffff'],
-  ['Pink', '#ff00ff'],
-  ['Blue', '#0000ff'],
-  ['Red', '#ff0000'],
-  ['Dark blue', '#000080'],
-  ['Teal', '#008080'],
-  ['Green', '#008000'],
-  ['Violet', '#800080'],
-  ['Dark red', '#800000'],
-  ['Dark yellow', '#808000'],
-  ['Gray-50%', '#808080'],
-  ['Gray-25%', '#c0c0c0'],
-  ['Black', '#000000'],
-];
-
-/** Menu icon that is just a colour swatch (highlight palette entries). */
-const swatchIcons = new Map<string, ({ className }: { className?: string }) => ReactNode>();
-function swatchIcon(colour: string) {
-  let icon = swatchIcons.get(colour);
-  if (!icon) {
-    icon = ({ className }: { className?: string }) => (
-      <span
-        className={className}
-        style={{
-          display: 'inline-block',
-          background: colour,
-          border: '1px solid rgb(0 0 0 / 0.25)',
-          borderRadius: 2,
-        }}
-      />
-    );
-    swatchIcons.set(colour, icon);
-  }
-  return icon;
-}
-
-function DoubleStrikeIcon({ className }: { className?: string }) {
-  return (
-    <span
-      className={className}
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        fontSize: '0.85em',
-        fontWeight: 600,
-        textDecorationLine: 'line-through',
-        textDecorationStyle: 'double',
-      }}
-    >
-      S
-    </span>
-  );
-}
-
-/**
- * Double strikethrough: a distinct mark from StarterKit's single
- * `strike` (the two replace each other in the toolbar actions, as in
- * Word). Serialises as <s data-double-strike>; document.css renders
- * the double line. The Typst serializer does not know this mark yet.
- */
-const DoubleStrike = Mark.create({
-  name: 'doubleStrike',
-  parseHTML() {
-    return [{ tag: 's[data-double-strike]' }, { tag: 'span[data-double-strike]' }];
-  },
-  renderHTML({ HTMLAttributes }) {
-    return ['s', { ...HTMLAttributes, 'data-double-strike': '' }, 0];
-  },
-});
-
-/** Subscript (Word Ctrl+=): <sub>, replaces superscript. */
-const SubscriptMark = Mark.create({
-  name: 'subscript',
-  excludes: 'superscript',
-  parseHTML() {
-    return [{ tag: 'sub' }];
-  },
-  renderHTML({ HTMLAttributes }) {
-    return ['sub', HTMLAttributes, 0];
-  },
-  addKeyboardShortcuts() {
-    return { 'Mod-=': () => this.editor.commands.toggleMark('subscript') };
-  },
-});
-
-/** Superscript (Word Ctrl+Shift+=): <sup>, replaces subscript. */
-const SuperscriptMark = Mark.create({
-  name: 'superscript',
-  excludes: 'subscript',
-  parseHTML() {
-    return [{ tag: 'sup' }];
-  },
-  renderHTML({ HTMLAttributes }) {
-    return ['sup', HTMLAttributes, 0];
-  },
-  addKeyboardShortcuts() {
-    return { 'Mod-Shift-=': () => this.editor.commands.toggleMark('superscript') };
-  },
-});
-
-/** Font colour (Word Font Color): span with inline colour. */
-const TextColour = Mark.create({
-  name: 'textColour',
-  addAttributes() {
-    return {
-      color: {
-        default: null,
-        parseHTML: (element) => element.style.color || null,
-        renderHTML: (attributes) =>
-          attributes.color ? { style: `color: ${attributes.color}` } : {},
-      },
-    };
-  },
-  parseHTML() {
-    return [{ tag: 'span[style*="color"]' }];
-  },
-  renderHTML({ HTMLAttributes }) {
-    return ['span', HTMLAttributes, 0];
-  },
-});
-
-/** Character style (Word Home > Styles): named style on a run, stored
- * as a mark so direct formatting layered inside it wins. Rendering is
- * the resolved style CSS; data attr carries the id through HTML. */
-const CharacterStyleMark = Mark.create({
-  name: 'characterStyle',
-  addAttributes() {
-    return {
-      styleId: {
-        default: null,
-        parseHTML: (element: HTMLElement) => {
-          const raw = element.getAttribute('data-character-style');
-          return normalizeStyleId(raw, 'character') ?? (isUserStyleId(raw) ? raw : null);
-        },
-        renderHTML: (attributes: Record<string, unknown>) => {
-          const raw = attributes.styleId;
-          const styleId = normalizeStyleId(raw, 'character') ?? (isUserStyleId(raw) ? raw : null);
-          if (!styleId) return {};
-          const css = characterStyleCss(styleId);
-          return css
-            ? { 'data-character-style': styleId, style: css }
-            : { 'data-character-style': styleId };
-        },
-      },
-    };
-  },
-  parseHTML() {
-    return [{ tag: 'span[data-character-style]' }];
-  },
-  renderHTML({ HTMLAttributes }) {
-    return ['span', HTMLAttributes, 0];
-  },
-});
-
-/** All caps / small caps / hidden text (Word Font dialog effects). */
-function capsMark(name: string, dataAttr: string, shortcut: string) {
-  return Mark.create({
-    name,
-    parseHTML() {
-      return [{ tag: `span[${dataAttr}]` }];
-    },
-    renderHTML({ HTMLAttributes }) {
-      return ['span', { ...HTMLAttributes, [dataAttr]: '' }, 0];
-    },
-    addKeyboardShortcuts() {
-      return { [shortcut]: () => this.editor.commands.toggleMark(name) };
-    },
-  });
-}
-/**
- * Character format (Word Home > Font): run-level font family/size and
- * underline style/colour. Data attrs carry values through HTML; one
- * inline style renders them. Ctrl+] / Ctrl+[ grow/shrink like Word.
- */
-const CharacterFormatMark = Mark.create({
-  name: 'characterFormat',
-  addAttributes() {
-    return Object.fromEntries(
-      [
-        'fontFamily',
-        'fontSizePt',
-        'underlineStyle',
-        'underlineColor',
-        'scalePercent',
-        'spacingPt',
-        'positionPt',
-        'kerningPt',
-        'textEffect',
-        'effectColor',
-        'shadingColor',
-        'borderColor',
-        'ligatures',
-        'numberForm',
-        'numberSpacing',
-        'stylisticSet',
-        'contextualAlternates',
-        'language',
-        'enclose',
-        'encloseStyle',
-        'rubyText',
-        'rubyAlign',
-        'fitTextWidthCm',
-        'eastAsianLayout',
-      ].map((name) => [name, { default: null }]),
-    );
-  },
-  parseHTML() {
-    return [
-      {
-        tag: 'span[data-character-format]',
-        getAttrs: (element) => {
-          const el = element as HTMLElement;
-          const num = (attr: string) => {
-            const value = el.getAttribute(attr);
-            return value === null ? null : Number(value);
-          };
-          return normalizeCharacterFormat({
-            fontFamily: el.getAttribute('data-font-family'),
-            fontSizePt: num('data-font-size-pt'),
-            underlineStyle: el.getAttribute('data-underline-style'),
-            underlineColor: el.getAttribute('data-underline-color'),
-            scalePercent: num('data-scale-percent'),
-            spacingPt: num('data-spacing-pt'),
-            positionPt: num('data-position-pt'),
-            kerningPt: num('data-kerning-pt'),
-            textEffect: el.getAttribute('data-text-effect'),
-            effectColor: el.getAttribute('data-effect-color'),
-            shadingColor: el.getAttribute('data-character-shading'),
-            borderColor: el.getAttribute('data-character-border'),
-            ligatures: el.getAttribute('data-ligatures'),
-            numberForm: el.getAttribute('data-number-form'),
-            numberSpacing: el.getAttribute('data-number-spacing'),
-            stylisticSet: num('data-stylistic-set'),
-            contextualAlternates: el.getAttribute('data-contextual-alternates'),
-            language: el.getAttribute('lang'),
-            enclose: el.getAttribute('data-enclose'),
-            encloseStyle: el.getAttribute('data-enclose-style'),
-            rubyText: el.getAttribute('data-ruby-text'),
-            rubyAlign: el.getAttribute('data-ruby-align'),
-            fitTextWidthCm: num('data-fit-text-width-cm'),
-            eastAsianLayout: el.getAttribute('data-east-asian-layout'),
-          });
-        },
-      },
-    ];
-  },
-  renderHTML({ mark, HTMLAttributes }) {
-    const format = normalizeCharacterFormat(mark.attrs);
-    const attrs: Record<string, string> = { ...HTMLAttributes, 'data-character-format': '' };
-    if (format.fontFamily) attrs['data-font-family'] = format.fontFamily;
-    if (format.fontSizePt) attrs['data-font-size-pt'] = String(format.fontSizePt);
-    if (format.underlineStyle) attrs['data-underline-style'] = format.underlineStyle;
-    if (format.underlineColor) attrs['data-underline-color'] = format.underlineColor;
-    if (format.scalePercent) attrs['data-scale-percent'] = String(format.scalePercent);
-    if (format.spacingPt) attrs['data-spacing-pt'] = String(format.spacingPt);
-    if (format.positionPt) attrs['data-position-pt'] = String(format.positionPt);
-    if (format.kerningPt) attrs['data-kerning-pt'] = String(format.kerningPt);
-    if (format.textEffect) attrs['data-text-effect'] = format.textEffect;
-    if (format.effectColor) attrs['data-effect-color'] = format.effectColor;
-    if (format.shadingColor) attrs['data-character-shading'] = format.shadingColor;
-    if (format.borderColor) attrs['data-character-border'] = format.borderColor;
-    if (format.ligatures) attrs['data-ligatures'] = format.ligatures;
-    if (format.numberForm) attrs['data-number-form'] = format.numberForm;
-    if (format.numberSpacing) attrs['data-number-spacing'] = format.numberSpacing;
-    if (format.stylisticSet) attrs['data-stylistic-set'] = String(format.stylisticSet);
-    if (format.contextualAlternates !== null) {
-      attrs['data-contextual-alternates'] = String(format.contextualAlternates);
-    }
-    if (format.language) attrs.lang = format.language;
-    if (format.enclose) attrs['data-enclose'] = format.enclose;
-    if (format.encloseStyle) attrs['data-enclose-style'] = format.encloseStyle;
-    if (format.rubyText) attrs['data-ruby-text'] = format.rubyText;
-    if (format.rubyAlign) attrs['data-ruby-align'] = format.rubyAlign;
-    if (format.fitTextWidthCm) attrs['data-fit-text-width-cm'] = String(format.fitTextWidthCm);
-    if (format.eastAsianLayout) attrs['data-east-asian-layout'] = format.eastAsianLayout;
-    const style = characterFormatStyle(format);
-    if (style) attrs.style = style;
-    return ['span', attrs, 0];
-  },
-  addKeyboardShortcuts() {
-    const step = (direction: 1 | -1) => () => {
-      const current = normalizeCharacterFormat(this.editor.getAttributes('characterFormat'));
-      const size = growFontSize(current.fontSizePt ?? 11, direction);
-      return this.editor.commands.setMark('characterFormat', { ...current, fontSizePt: size });
-    };
-    return { 'Mod-]': step(1), 'Mod-[': step(-1) };
-  },
-});
-
-const AllCaps = capsMark('allCaps', 'data-all-caps', 'Mod-Shift-a');
-const SmallCaps = capsMark('smallCaps', 'data-small-caps', 'Mod-Shift-k');
-const HiddenText = capsMark('hiddenText', 'data-hidden-text', 'Mod-Shift-h');
-
-/**
- * Paragraph formatting attrs (line spacing, space before/after, indent)
- * on paragraph + heading. Rendering is one inline style derived by
- * paragraphFormatStyle; data attrs carry the values through HTML.
- * Ctrl+M / Ctrl+Shift+M indent like Word.
- */
-const PARAGRAPH_FORMAT_ATTRS = [
-  'styleId',
-  'lineSpacingMode',
-  'lineSpacingMultiple',
-  'lineSpacingPt',
-  'spaceBeforePt',
-  'spaceAfterPt',
-  'indentLevel',
-  'shadingColor',
-  'borderPreset',
-  'borderColor',
-  'borderWidthPt',
-  'borderStyle',
-  'indentLeftCm',
-  'indentRightCm',
-  'firstLineIndentCm',
-  'keepWithNext',
-  'keepLines',
-  'widowControl',
-  'pageBreakBefore',
-  'columnBreakBefore',
-  'outlineLevel',
-  'dontHyphenate',
-  'suppressLineNumbers',
-  'textDirection',
-  'distributedAlign',
-  'lineBreakRules',
-  'hangingPunctuation',
-  'allowLatinWrap',
-  'tabStops',
-  'coverField',
-  'coverTemplate',
-  'dropCapMode',
-  'dropCapLines',
-  'dropCapDistanceCm',
-  'dropCapFont',
-] as const;
-const STRING_FORMAT_ATTRS = new Set([
-  'styleId',
-  'lineSpacingMode',
-  'shadingColor',
-  'borderPreset',
-  'borderColor',
-  'borderStyle',
-  'textDirection',
-  'lineBreakRules',
-  'coverField',
-  'coverTemplate',
-  'dropCapMode',
-  'dropCapFont',
-]);
-const BOOLEAN_FORMAT_ATTRS = new Set([
-  'keepWithNext',
-  'keepLines',
-  'widowControl',
-  'pageBreakBefore',
-  'columnBreakBefore',
-  'dontHyphenate',
-  'suppressLineNumbers',
-  'distributedAlign',
-  'hangingPunctuation',
-  'allowLatinWrap',
-]);
-const ParagraphFormatExtension = Extension.create({
-  name: 'paragraphFormat',
-  addGlobalAttributes() {
-    return [
-      {
-        types: ['paragraph', 'heading'],
-        attributes: Object.fromEntries(
-          PARAGRAPH_FORMAT_ATTRS.map((attr) => [
-            attr,
-            {
-              default: null,
-              parseHTML: (element: HTMLElement) => {
-                const raw = element.getAttribute(
-                  attr === 'styleId' ? 'data-style-id' : `data-${attr}`,
-                );
-                if (raw === null) return null;
-                if (attr === 'tabStops') {
-                  try {
-                    return JSON.parse(raw);
-                  } catch {
-                    return null;
-                  }
-                }
-                if (BOOLEAN_FORMAT_ATTRS.has(attr)) return raw === 'true';
-                return STRING_FORMAT_ATTRS.has(attr) ? raw : Number(raw);
-              },
-              renderHTML: (attributes: Record<string, unknown>) => {
-                if (attributes[attr] === null || attributes[attr] === undefined) return {};
-                // Style CSS first, direct paragraph formatting after
-                // it so direct formatting wins per property.
-                const style = [
-                  paragraphStyleCss(attributes.styleId),
-                  paragraphFormatStyle(normalizeParagraphFormat(attributes)),
-                ]
-                  .filter(Boolean)
-                  .join('; ');
-                const dir =
-                  attributes.textDirection === 'rtl' || attributes.textDirection === 'ltr'
-                    ? { dir: attributes.textDirection }
-                    : {};
-                const raw =
-                  attr === 'tabStops' ? JSON.stringify(attributes[attr]) : String(attributes[attr]);
-                const dataAttr = attr === 'styleId' ? 'data-style-id' : `data-${attr}`;
-                return { [dataAttr]: raw, style, ...dir };
-              },
-            },
-          ]),
-        ),
-      },
-    ];
-  },
-  addKeyboardShortcuts() {
-    const shiftIndent = (delta: number) => () => {
-      const { selection } = this.editor.state;
-      const type = this.editor.isActive('heading') ? 'heading' : 'paragraph';
-      const current = normalizeParagraphFormat(this.editor.getAttributes(type)).indentLevel ?? 0;
-      const next = Math.min(MAX_INDENT_LEVEL, Math.max(0, current + delta));
-      void selection;
-      return this.editor.commands.updateAttributes(type, {
-        indentLevel: next === 0 ? null : next,
-      });
-    };
-    return {
-      // Word page break (Insert > Pages): split at the cursor, the
-      // new block starts a fresh page.
-      'Mod-Enter': () => insertPageBreak(this.editor),
-      'Mod-m': shiftIndent(1),
-      'Mod-Shift-m': shiftIndent(-1),
-      // Word Tab inserts a tab character in body text; lists/tables/
-      // code keep their own Tab behaviour.
-      Tab: () => {
-        if (
-          this.editor.isActive('bulletList') ||
-          this.editor.isActive('orderedList') ||
-          this.editor.isActive('taskList') ||
-          this.editor.isActive('table') ||
-          this.editor.isActive('codeBlock')
-        ) {
-          return false;
-        }
-        return this.editor.commands.insertContent('\t');
-      },
-    };
-  },
-});
-
-/**
- * Show/hide formatting marks (Word ¶, Ctrl+Shift+8): spaces render as
- * dots, tabs highlighted, hard breaks as ↵ via decorations; paragraph
- * ends get ¶ from document.css under .dockflow-doc-show-marks.
- * Toggled by transaction meta, never stored in the document.
- */
-const formattingMarksKey = new PluginKey<boolean>('documentFormattingMarks');
-const FormattingMarksExtension = Extension.create({
-  name: 'formattingMarks',
-  addProseMirrorPlugins() {
-    return [
-      new Plugin<boolean>({
-        key: formattingMarksKey,
-        state: {
-          init: () => false,
-          apply: (tr, value) => {
-            const meta = tr.getMeta(formattingMarksKey) as boolean | undefined;
-            return meta === undefined ? value : meta;
-          },
-        },
-        props: {
-          decorations: (state) => {
-            if (!formattingMarksKey.getState(state)) return null;
-            const decorations: Decoration[] = [];
-            state.doc.descendants((node, pos) => {
-              if (node.type.name === 'hardBreak') {
-                decorations.push(
-                  Decoration.widget(pos + 1, () => {
-                    const span = document.createElement('span');
-                    span.className = 'dockflow-doc-mark-break';
-                    span.textContent = '↵';
-                    return span;
-                  }),
-                );
-                return false;
-              }
-              if (!node.isText || !node.text) return true;
-              for (let i = 0; i < node.text.length; i++) {
-                const ch = node.text[i];
-                if (ch === ' ' || ch === '\t') {
-                  decorations.push(
-                    Decoration.inline(pos + i, pos + i + 1, {
-                      class: ch === ' ' ? 'dockflow-doc-mark-space' : 'dockflow-doc-mark-tab',
-                    }),
-                  );
-                }
-              }
-              return false;
-            });
-            return DecorationSet.create(state.doc, decorations);
-          },
-        },
-      }),
-    ];
-  },
-});
-
-/** Select-all-instances highlight (Word Styles pane): ranges of the
- * current style, view-only decorations cleared on the next edit. */
-const styleInstancesKey = new PluginKey<Array<{ from: number; to: number }>>(
-  'documentStyleInstances',
-);
-const StyleInstancesExtension = Extension.create({
-  name: 'styleInstances',
-  addProseMirrorPlugins() {
-    return [
-      new Plugin<Array<{ from: number; to: number }>>({
-        key: styleInstancesKey,
-        state: {
-          init: () => [],
-          apply: (tr, value) => {
-            const meta = tr.getMeta(styleInstancesKey) as
-              | Array<{ from: number; to: number }>
-              | undefined;
-            if (meta !== undefined) return meta;
-            return tr.docChanged ? [] : value;
-          },
-        },
-        props: {
-          decorations: (state) => {
-            const ranges = styleInstancesKey.getState(state) ?? [];
-            if (!ranges.length) return null;
-            return DecorationSet.create(
-              state.doc,
-              ranges.map((range) =>
-                Decoration.inline(range.from, range.to, {
-                  class: 'dockflow-doc-style-instance',
-                }),
-              ),
-            );
-          },
-        },
-      }),
-    ];
-  },
-});
-
-/**
- * List formatting attrs (bullet glyph library / custom symbol,
- * numbering format, legal multilevel) on bulletList + orderedList.
- * Rendering is one inline list-style derived by listFormatStyle;
- * data attrs carry the values through HTML. Ordered `start` is
- * Tiptap's own attr (restart numbering).
- */
-const ListFormatExtension = Extension.create({
-  name: 'listFormat',
-  addGlobalAttributes() {
-    return (['bulletList', 'orderedList'] as const).map((type) => ({
-      types: [type],
-      attributes: Object.fromEntries(
-        (['listStyle', 'bulletSymbol', 'multilevel'] as const).map((attr) => [
-          attr,
-          {
-            default: attr === 'multilevel' ? false : null,
-            parseHTML: (element: HTMLElement) => {
-              const raw = element.getAttribute(`data-${attr}`);
-              if (raw === null) return attr === 'multilevel' ? false : null;
-              return attr === 'multilevel' ? raw === 'true' : raw;
-            },
-            renderHTML: (attributes: Record<string, unknown>) => {
-              const value = attributes[attr];
-              if (value === null || value === undefined || value === false) return {};
-              const style = listFormatStyle(
-                normalizeListFormat(attributes),
-                type === 'orderedList',
-              );
-              return { [`data-${attr}`]: String(value), ...(style ? { style } : {}) };
-            },
-          },
-        ]),
-      ),
-    }));
-  },
-});
-
-/** Word's standard font-colour palette (name, hex). */
-const FONT_COLOURS: Array<[string, string]> = [
-  ['Black', '#000000'],
-  ['Dark red', '#c00000'],
-  ['Red', '#ff0000'],
-  ['Orange', '#ed7d31'],
-  ['Yellow', '#ffc000'],
-  ['Green', '#70ad47'],
-  ['Blue', '#4472c4'],
-  ['Purple', '#7030a0'],
-  ['Gray', '#595959'],
-  ['White', '#ffffff'],
-];
-
-const ZOOM_MIN = 10;
-const ZOOM_MAX = 500;
-const ZOOM_STORAGE_KEY = 'dockflow-document-zoom';
-const clampZoom = (value: number) =>
-  Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(value) || 100));
-
-function findInEditor(editor: Editor, query: string, fromSelectionEnd = true): boolean {
-  if (!query) return false;
-  const matches = findEditorMatches(editor, query, DEFAULT_FIND_OPTIONS);
-  if (!matches.length) return false;
-  const start = fromSelectionEnd ? editor.state.selection.to : 0;
-  const target = matches.find((match) => match.from >= start) ?? matches[0];
-  if (!target) return false;
-  editor
-    .chain()
-    .focus()
-    .setTextSelection({ from: target.from, to: Math.max(target.from, target.to) })
-    .scrollIntoView()
-    .run();
-  return true;
-}
-
 export function WysiwygEditor({
   panelId,
   initialDoc,
@@ -920,7 +179,11 @@ export function WysiwygEditor({
   onRevealFormatting,
   onSelectionChange,
 }: Props) {
-  const catalogue = styleCatalogue(customStyles);
+  const design = pageSetup.design ? normalizeDocumentDesign(pageSetup.design) : null;
+  const effectiveStyles = design
+    ? [...designStyleOverrides(design), ...customStyles]
+    : customStyles;
+  const catalogue = styleCatalogue(effectiveStyles);
   const catalogueRef = useRef(catalogue);
   catalogueRef.current = catalogue;
   const revealRef = useRef(onRevealFormatting);
@@ -940,10 +203,36 @@ export function WysiwygEditor({
   >(null);
   const [insertOpen, setInsertOpen] = useState(false);
   const [fieldsOpen, setFieldsOpen] = useState(false);
+  const [contentControlsOpen, setContentControlsOpen] = useState(false);
   const [fieldsSettings, setFieldsSettings] = useState<FieldsSettings>(loadFieldsSettings);
   const fieldsSettingsRef = useRef(fieldsSettings);
   fieldsSettingsRef.current = fieldsSettings;
   const [viewOpen, setViewOpen] = useState(false);
+  const [accessibilityOpen, setAccessibilityOpen] = useState(false);
+  const [printOpen, setPrintOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  // Bars whose registration was lost in merge union (backstage §1,
+  // collaboration, core editing §23, formats §22, macros, verification
+  // §24); Backstage Tell Me links route through openExtraBar.
+  const [backstageOpen, setBackstageOpen] = useState(false);
+  const [extraBar, setExtraBar] = useState<
+    'collaboration' | 'coreEditing' | 'formats' | 'macros' | 'verification' | null
+  >(null);
+  const openExtraBar = (id: string) => {
+    setBackstageOpen(false);
+    if (id === 'print') setPrintOpen(true);
+    else if (id === 'accessibility') setAccessibilityOpen(true);
+    else if (id === 'shortcuts') setShortcutsOpen(true);
+    else if (
+      id === 'collaboration' ||
+      id === 'coreEditing' ||
+      id === 'formats' ||
+      id === 'macros' ||
+      id === 'verification'
+    )
+      setExtraBar(id);
+  };
+  const [keytipsOpen, setKeytipsOpen] = useState(false);
   const [viewSettings, setViewSettings] = useState<ViewSettings>(() => {
     try {
       return normalizeViewSettings(JSON.parse(localStorage.getItem(VIEW_SETTINGS_KEY) ?? '{}'));
@@ -962,6 +251,8 @@ export function WysiwygEditor({
   const userAutoTextRef = useRef(userAutoText);
   userAutoTextRef.current = userAutoText;
   const extendRef = useRef<{ level: number; anchor: number }>({ level: -1, anchor: 0 });
+  const lastEditPositionsRef = useRef<number[]>([]);
+  const lastEditCycleRef = useRef(0);
   const rectRangesRef = useRef<EditingRange[]>([]);
   const lastEditRef = useRef<
     | { kind: 'text'; text: string; marks: never[] }
@@ -974,10 +265,13 @@ export function WysiwygEditor({
   const [smartArtOpen, setSmartArtOpen] = useState(false);
   const [chartOpen, setChartOpen] = useState(false);
   const [drawOpen, setDrawOpen] = useState(false);
+  const [mailingsOpen, setMailingsOpen] = useState(false);
   const [headerFooterTab, setHeaderFooterTab] = useState<HeaderFooterTab | null>(null);
   const [textTab, setTextTab] = useState<DocumentTextTab | null>(null);
   const [symbolsTab, setSymbolsTab] = useState<DocumentSymbolsTab | null>(null);
   const [layoutTab, setLayoutTab] = useState<LayoutTab | null>(null);
+  const [referencesTab, setReferencesTab] = useState<DocumentReferencesTab | null>(null);
+  const [designTab, setDesignTab] = useState<DesignTab | null>(null);
   const [showMarks, setShowMarks] = useState(false);
   const [sortHeaderRow, setSortHeaderRow] = useState(false);
   // Transient content bars opened from toolbar actions (link/find pattern):
@@ -1033,6 +327,9 @@ export function WysiwygEditor({
   const styleActionsRef = useRef<{
     applyParagraphStyle: (styleId: string) => void;
     applyCharacterStyle: (styleId: string | null) => void;
+    clearDirectFormatting: () => void;
+    clearStyleKeepingDirect: () => void;
+    insertStyleSeparator: () => void;
     currentParagraphStyleId: () => string;
     captureFormatting: () => CapturedFormatting;
   } | null>(null);
@@ -1051,8 +348,12 @@ export function WysiwygEditor({
       BookmarkNode,
       EquationNode,
       FieldNode,
+      ContentControlNode,
+      ContentControlProtectionExtension,
+      SectionBreakNode,
       CommentMark,
       RevisionMark,
+      ...REFERENCE_NODES,
       Highlight.configure({ multicolor: true }),
       DoubleStrike,
       SubscriptMark,
@@ -1095,7 +396,7 @@ export function WysiwygEditor({
           const mark = view.state.schema.marks.revision?.create({
             id: `rev-${Date.now().toString(36)}`,
             kind: 'insert',
-            author: localStorage.getItem(REVIEW_AUTHOR_KEY) ?? 'Patrik',
+            author: localStorage.getItem(REVIEW_AUTHOR_KEY) ?? '',
             createdAt: Date.now(),
             detail: '',
           });
@@ -1252,6 +553,11 @@ export function WysiwygEditor({
     onSelectionUpdate: () => selectionChangeRef.current(),
     onTransaction: ({ transaction: tr }) => {
       if (!tr.docChanged || tr.getMeta('history$')) return;
+      // Shift+F5 last-edit cycle (Word: last three edit locations).
+      const editPos = tr.selection.from;
+      const positions = lastEditPositionsRef.current.filter((pos) => Math.abs(pos - editPos) > 1);
+      lastEditPositionsRef.current = [editPos, ...positions].slice(0, 3);
+      lastEditCycleRef.current = 0;
       // Undo-dropdown labels + F4 repeat source, from the steps.
       let label = 'Edit';
       for (const step of tr.steps) {
@@ -1294,596 +600,66 @@ export function WysiwygEditor({
   });
   editorInstanceRef.current = editor;
 
-  useEffect(() => {
-    if (editor) applyFieldDisplay(editor, fieldsSettingsRef.current);
-  }, [editor]);
+  const { applyChangeCase, toggleShowMarks } = useWysiwygEditorEffects({
+    findSignal,
+    onReady,
+    editor,
+    setFindMode,
+    setEditorPaneOpen,
+    setReviewTab,
+    setFieldsOpen,
+    setFieldsSettings,
+    fieldsSettingsRef,
+    setViewSettings,
+    userAutoTextRef,
+    extendRef,
+    lastEditPositionsRef,
+    lastEditCycleRef,
+    rectRangesRef,
+    lastEditRef,
+    setLinksTab,
+    setSymbolsTab,
+    setShowMarks,
+    callbacks,
+    styleActionsRef,
+  });
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: register once per editor instance; onReady identity is not a dependency
-  useEffect(() => {
-    if (!editor) return;
-    const storage = editor.storage.characterCount as
-      | { words: () => number; characters: () => number }
-      | undefined;
-    if (storage) callbacks.current.onCounts(storage.words(), storage.characters());
-    onReady({
-      editor,
-      applyParagraphStyle: (styleId) => styleActionsRef.current?.applyParagraphStyle(styleId),
-      applyCharacterStyle: (styleId) => styleActionsRef.current?.applyCharacterStyle(styleId),
-      currentParagraphStyleId: () => styleActionsRef.current?.currentParagraphStyleId() ?? 'normal',
-      captureFormatting: () =>
-        styleActionsRef.current?.captureFormatting() ?? {
-          paragraphStyleId: 'normal',
-          characterStyleId: null,
-          textAlign: null,
-          paragraph: {},
-          character: {},
-        },
-      findNext: (query) => findInEditor(editor, query),
-      selectQuote: (quote) => findInEditor(editor, quote, false),
-      scrollToBlock: (blockIndex) => {
-        let index = 0;
-        let targetPos: number | null = null;
-        editor.state.doc.forEach((node, offset) => {
-          if (index === blockIndex) targetPos = offset + 1;
-          index += 1;
-          void node;
-        });
-        if (targetPos !== null) {
-          editor.chain().focus().setTextSelection(targetPos).scrollIntoView().run();
-        }
-      },
-    });
-    return () => onReady(null);
-  }, [editor]);
-
-  useEffect(() => {
-    if (findSignal > 0) setFindMode('find');
-  }, [findSignal]);
-
-  const applyChangeCase = useCallback(
-    (mode: ChangeCaseMode) => {
-      if (!editor) return;
-      const { from, to } = editor.state.selection;
-      if (from === to) return;
-      const replacements: Array<{ from: number; to: number; text: string; marks: never[] }> = [];
-      editor.state.doc.nodesBetween(from, to, (node, pos) => {
-        if (!node.isText || !node.text) return true;
-        const start = Math.max(from, pos);
-        const end = Math.min(to, pos + node.text.length);
-        const slice = node.text.slice(start - pos, end - pos);
-        replacements.push({
-          from: start,
-          to: end,
-          text: changeCase(slice, mode),
-          marks: node.marks as never[],
-        });
-        return true;
-      });
-      let tr = editor.state.tr;
-      for (const replacement of [...replacements].reverse()) {
-        tr = tr.replaceWith(
-          replacement.from,
-          replacement.to,
-          editor.state.schema.text(replacement.text, replacement.marks),
-        );
-      }
-      editor.view.dispatch(tr);
-      editor.commands.focus();
-    },
-    [editor],
-  );
-
-  const toggleShowMarks = useCallback(() => {
-    if (!editor) return;
-    setShowMarks((current) => {
-      const next = !current;
-      editor.view.dispatch(editor.state.tr.setMeta(formattingMarksKey, next));
-      return next;
-    });
-  }, [editor]);
-
-  // Word Ctrl+Shift+8 toggles formatting marks.
-  useEffect(() => {
-    if (!editor) return;
-    const dom = editor.view.dom;
-    const onKeyDown = (event: KeyboardEvent) => {
-      // Rectangular selection: Delete removes, Ctrl+C copies lines.
-      if (rectRangesRef.current.length > 0) {
-        if (event.key === 'Delete' || event.key === 'Backspace') {
-          event.preventDefault();
-          let tr = editor.state.tr;
-          for (const range of [...rectRangesRef.current].reverse()) {
-            tr = tr.delete(range.from, range.to);
-          }
-          rectRangesRef.current = [];
-          editor.view.dispatch(tr.setMeta('documentEditingHighlight', []));
-          return;
-        }
-        if ((event.ctrlKey || event.metaKey) && event.code === 'KeyC') {
-          event.preventDefault();
-          const lines = rectRangesRef.current.map((range) =>
-            editor.state.doc.textBetween(range.from, range.to, ' '),
-          );
-          void navigator.clipboard?.writeText(lines.join('\n'));
-          return;
-        }
-        if (event.key === 'Escape') {
-          rectRangesRef.current = [];
-          setEditingHighlight(editor, []);
-          return;
-        }
-      }
-      // F8 extend selection (word → sentence → paragraph → document),
-      // Shift+F8 shrink, Escape cancel.
-      if (event.code === 'F8') {
-        event.preventDefault();
-        const extend = extendRef.current;
-        if (extend.level < 0) {
-          extend.anchor = editor.state.selection.from;
-          extend.level = 0;
-        } else {
-          extend.level = event.shiftKey
-            ? Math.max(0, extend.level - 1)
-            : Math.min(EXTEND_LEVELS.length - 1, extend.level + 1);
-        }
-        const level = EXTEND_LEVELS[extend.level] ?? 'word';
-        if (level === 'document') {
-          editor.chain().focus().selectAll().run();
-        } else {
-          const $anchor = editor.state.doc.resolve(extend.anchor);
-          const blockText = $anchor.parent.textBetween(
-            0,
-            $anchor.parent.content.size,
-            undefined,
-            '￼',
-          );
-          const range = extendRangeAt(blockText, $anchor.parentOffset, level);
-          const start = $anchor.start();
-          editor
-            .chain()
-            .focus()
-            .setTextSelection({ from: start + range.from, to: start + range.to })
-            .run();
-        }
-        return;
-      }
-      if (event.key === 'Escape') extendRef.current.level = -1;
-      // F7 opens the Editor proofing pane.
-      if (event.code === 'F7' && event.shiftKey) {
-        event.preventDefault();
-        setReviewTab('thesaurus');
-        return;
-      }
-      if (event.code === 'F7') {
-        event.preventDefault();
-        setEditorPaneOpen(true);
-        return;
-      }
-      // Fields (§11): Ctrl+F9 insert, F9 update all, Alt+F9 codes,
-      // F11/Shift+F11 navigate, Ctrl+F11 lock, Ctrl+Shift+F11 unlock,
-      // Ctrl+Shift+F9 unlink.
-      if (event.code === 'F9' && (event.ctrlKey || event.metaKey) && event.shiftKey) {
-        event.preventDefault();
-        unlinkSelectedField(editor);
-        return;
-      }
-      if (event.code === 'F9' && (event.ctrlKey || event.metaKey)) {
-        event.preventDefault();
-        setFieldsOpen(true);
-        return;
-      }
-      if (event.code === 'F9' && event.altKey) {
-        event.preventDefault();
-        const next = {
-          ...fieldsSettingsRef.current,
-          showCodes: !fieldsSettingsRef.current.showCodes,
-        };
-        setFieldsSettings(next);
-        saveFieldsSettings(next);
-        applyFieldDisplay(editor, next);
-        return;
-      }
-      if (event.code === 'F9') {
-        event.preventDefault();
-        updateAllEditorFields(editor);
-        return;
-      }
-      if (event.code === 'F11' && (event.ctrlKey || event.metaKey)) {
-        event.preventDefault();
-        setSelectedFieldLocked(editor, !event.shiftKey);
-        return;
-      }
-      if (event.code === 'F11') {
-        event.preventDefault();
-        navigateField(editor, event.shiftKey ? -1 : 1);
-        return;
-      }
-      // Review (§9): Ctrl+Alt+M comment, Ctrl+Shift+E track changes.
-      if ((event.ctrlKey || event.metaKey) && event.altKey && event.code === 'KeyM') {
-        event.preventDefault();
-        setReviewTab('comments');
-        return;
-      }
-      if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.code === 'KeyE') {
-        event.preventDefault();
-        const on = localStorage.getItem(TRACK_CHANGES_KEY) !== '1';
-        localStorage.setItem(TRACK_CHANGES_KEY, on ? '1' : '0');
-        setReviewTab('tracking');
-        return;
-      }
-      // F3 expands the AutoText entry named before the cursor.
-      if (event.code === 'F3') {
-        event.preventDefault();
-        const { from, empty } = editor.state.selection;
-        if (!empty) return;
-        const $from = editor.state.doc.resolve(from);
-        const before = $from.parent.textBetween(0, $from.parentOffset, undefined, '￼');
-        const words = before.split(/\s+/).filter(Boolean);
-        for (let take = Math.min(4, words.length); take >= 1; take -= 1) {
-          const name = words.slice(-take).join(' ');
-          const expansion = expandAutoText(name, userAutoTextRef.current);
-          if (expansion !== null) {
-            editor
-              .chain()
-              .focus()
-              .insertContentAt({ from: from - name.length, to: from }, expansion)
-              .run();
-            break;
-          }
-        }
-        return;
-      }
-      // F4 repeats the last edit (typed text or formatting mark).
-      if (event.code === 'F4') {
-        event.preventDefault();
-        const last = lastEditRef.current;
-        if (!last) return;
-        if (last.kind === 'mark') {
-          editor.chain().focus().toggleMark(last.name, last.attrs).run();
-        } else {
-          const { from, to } = editor.state.selection;
-          const tr = editor.state.tr.replaceWith(
-            from,
-            to,
-            editor.state.schema.text(last.text, last.marks),
-          );
-          tr.setSelection(TextSelection.create(tr.doc, from + last.text.length));
-          editor.view.dispatch(tr);
-          editor.commands.focus();
-        }
-        return;
-      }
-      if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.code === 'Digit8') {
-        event.preventDefault();
-        toggleShowMarks();
-        return;
-      }
-      // Word Alt+= starts a new equation.
-      if (event.altKey && !event.ctrlKey && !event.metaKey && event.code === 'Equal') {
-        event.preventDefault();
-        event.stopPropagation();
-        setSymbolsTab('equation');
-        return;
-      }
-      // Word Ctrl+K inserts/edits a hyperlink (editor-scoped; the
-      // shell palette keeps Cmd+K outside the document).
-      if (
-        (event.ctrlKey || event.metaKey) &&
-        !event.shiftKey &&
-        !event.altKey &&
-        event.code === 'KeyK'
-      ) {
-        event.preventDefault();
-        event.stopPropagation();
-        setLinksTab('hyperlink');
-        return;
-      }
-      // Word Ctrl+F / Ctrl+H / Ctrl+G open the find bar in that mode.
-      if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey) {
-        const mode =
-          event.code === 'KeyF'
-            ? 'find'
-            : event.code === 'KeyH'
-              ? 'replace'
-              : event.code === 'KeyG'
-                ? 'goto'
-                : null;
-        if (mode) {
-          event.preventDefault();
-          setFindMode(mode);
-        }
-      }
-    };
-    dom.addEventListener('keydown', onKeyDown);
-    return () => dom.removeEventListener('keydown', onKeyDown);
-  }, [editor, toggleShowMarks]);
-
-  // Word Styles: apply a named paragraph/character style. The style
-  // id is stored on the node/mark; direct formatting stays layered on
-  // top (Word cascade), nothing is baked in.
-  const currentParagraphStyleId = useCallback((): string => {
-    if (!editor) return 'normal';
-    const headingLevel = [1, 2, 3, 4, 5, 6].find((level) => editor.isActive('heading', { level }));
-    if (headingLevel) return headingStyleId(headingLevel);
-    return (
-      normalizeStyleId(
-        editor.getAttributes('paragraph').styleId,
-        'paragraph',
-        catalogueRef.current,
-      ) ?? 'normal'
-    );
-  }, [editor]);
-
-  const applyParagraphStyle = useCallback(
-    (styleId: string) => {
-      if (!editor) return;
-      const style = documentStyle(styleId, catalogueRef.current);
-      if (!style || style.kind !== 'paragraph') return;
-      const chain = editor.chain().focus();
-      if (editor.isActive('blockquote')) chain.lift('blockquote');
-      if (styleId.startsWith('heading-')) {
-        const level = Number(styleId.slice('heading-'.length)) as 1;
-        chain.setHeading({ level }).updateAttributes('heading', { styleId });
-      } else {
-        chain.setParagraph().updateAttributes('paragraph', { styleId });
-      }
-      chain.run();
-    },
-    [editor],
-  );
-
-  const applyCharacterStyle = useCallback(
-    (styleId: string | null) => {
-      if (!editor) return;
-      const chain = editor.chain().focus();
-      if (styleId === null) chain.unsetMark('characterStyle');
-      else if (normalizeStyleId(styleId, 'character', catalogueRef.current)) {
-        chain.setMark('characterStyle', { styleId });
-      }
-      chain.run();
-    },
-    [editor],
-  );
-
-  const captureFormatting = useCallback((): CapturedFormatting => {
-    const empty: CapturedFormatting = {
-      paragraphStyleId: 'normal',
-      characterStyleId: null,
-      textAlign: null,
-      paragraph: {},
-      character: {},
-    };
-    if (!editor) return empty;
-    const type = editor.isActive('heading') ? 'heading' : 'paragraph';
-    const attrs = editor.getAttributes(type) as Record<string, unknown>;
-    const paragraph: Record<string, unknown> = {};
-    for (const attr of PARAGRAPH_FORMAT_ATTRS) {
-      if (attr !== 'styleId' && attrs[attr] !== null && attrs[attr] !== undefined) {
-        paragraph[attr] = attrs[attr];
-      }
-    }
-    const format = normalizeCharacterFormat(editor.getAttributes('characterFormat'));
-    const formatPartial = Object.fromEntries(
-      Object.entries(format).filter(([, value]) => value !== null),
-    );
-    const colour = editor.getAttributes('textColour').color as string | undefined;
-    return {
-      paragraphStyleId: currentParagraphStyleId(),
-      characterStyleId: normalizeStyleId(
-        editor.getAttributes('characterStyle').styleId,
-        'character',
-        catalogueRef.current,
-      ),
-      textAlign: (attrs.textAlign as CapturedFormatting['textAlign']) ?? null,
-      paragraph: paragraph as CapturedFormatting['paragraph'],
-      character: {
-        ...(editor.isActive('bold') ? { bold: true } : {}),
-        ...(editor.isActive('italic') ? { italic: true } : {}),
-        ...(editor.isActive('underline') ? { underline: true } : {}),
-        ...(editor.isActive('allCaps') ? { allCaps: true } : {}),
-        ...(editor.isActive('smallCaps') ? { smallCaps: true } : {}),
-        ...(colour ? { color: colour } : {}),
-        ...(Object.keys(formatPartial).length ? { format: formatPartial } : {}),
-      },
-    };
-  }, [editor, currentParagraphStyleId]);
-
-  styleActionsRef.current = {
+  const {
+    currentParagraphStyleId,
     applyParagraphStyle,
     applyCharacterStyle,
-    currentParagraphStyleId,
-    captureFormatting,
-  };
-
-  // Clear style / Normal reset: back to Normal, paragraph direct
-  // formatting and character style removed (character direct
-  // formatting stays; Clear All Formatting removes that too).
-  const clearStyle = useCallback(() => {
-    if (!editor) return;
-    const cleared = Object.fromEntries(PARAGRAPH_FORMAT_ATTRS.map((attr) => [attr, null]));
-    editor
-      .chain()
-      .focus()
-      .setParagraph()
-      .updateAttributes('paragraph', { ...cleared, styleId: 'normal', textAlign: null })
-      .unsetMark('characterStyle')
-      .run();
-  }, [editor]);
-
-  // Select all instances of the current style: highlight every block
-  // (or run, for a character style) carrying it and move to the first.
-  const selectStyleInstances = useCallback(() => {
-    if (!editor) return;
-    const characterStyleId = normalizeStyleId(
-      editor.getAttributes('characterStyle').styleId,
-      'character',
-      catalogueRef.current,
-    );
-    const ranges: Array<{ from: number; to: number }> = [];
-    if (characterStyleId) {
-      editor.state.doc.descendants((node, pos) => {
-        if (!node.isText || !node.text) return true;
-        const marked = node.marks.some(
-          (mark) => mark.type.name === 'characterStyle' && mark.attrs.styleId === characterStyleId,
-        );
-        if (marked) ranges.push({ from: pos, to: pos + node.text.length });
-        return false;
-      });
-    } else {
-      const styleId = currentParagraphStyleId();
-      editor.state.doc.descendants((node, pos) => {
-        if (node.type.name === 'paragraph' || node.type.name === 'heading') {
-          const nodeStyleId =
-            node.type.name === 'heading'
-              ? headingStyleId(Number(node.attrs.level ?? 1))
-              : (normalizeStyleId(node.attrs.styleId, 'paragraph', catalogueRef.current) ??
-                'normal');
-          if (nodeStyleId === styleId && node.content.size > 0) {
-            ranges.push({ from: pos + 1, to: pos + 1 + node.content.size });
-          }
-          return false;
-        }
-        return true;
-      });
-    }
-    if (!ranges.length) return;
-    const tr = editor.state.tr
-      .setMeta(styleInstancesKey, ranges)
-      .setSelection(TextSelection.create(editor.state.doc, ranges[0].from, ranges[0].to));
-    editor.view.dispatch(tr);
-    editor.commands.focus();
-  }, [editor, currentParagraphStyleId]);
-
-  // Word style shortcuts: Ctrl+Alt+1/2/3 headings, Ctrl+Shift+N
-  // Normal; Enter applies the style-for-following-paragraph.
-  useEffect(() => {
-    if (!editor) return;
-    const dom = editor.view.dom;
-    const onKeyDown = (event: KeyboardEvent) => {
-      const mod = event.ctrlKey || event.metaKey;
-      if (event.shiftKey && event.key === 'F1') {
-        event.preventDefault();
-        revealRef.current();
-        return;
-      }
-      for (const style of catalogueRef.current) {
-        if (styleShortcutMatches(style.shortcut, event)) {
-          event.preventDefault();
-          if (style.kind === 'paragraph') applyParagraphStyle(style.id);
-          else applyCharacterStyle(style.id);
-          return;
-        }
-      }
-      if (mod && event.altKey && ['Digit1', 'Digit2', 'Digit3'].includes(event.code)) {
-        event.preventDefault();
-        applyParagraphStyle(headingStyleId(Number(event.code.slice(-1))));
-        return;
-      }
-      if (mod && event.shiftKey && event.code === 'KeyN') {
-        event.preventDefault();
-        applyParagraphStyle('normal');
-        return;
-      }
-      if (
-        event.key === 'Enter' &&
-        !mod &&
-        !event.altKey &&
-        !event.shiftKey &&
-        editor.state.selection.empty &&
-        !editor.isActive('bulletList') &&
-        !editor.isActive('orderedList') &&
-        !editor.isActive('taskList') &&
-        !editor.isActive('table') &&
-        !editor.isActive('codeBlock') &&
-        !editor.isActive('blockquote')
-      ) {
-        const current = documentStyle(currentParagraphStyleId(), catalogueRef.current);
-        if (current?.next && current.next !== current.id) {
-          event.preventDefault();
-          editor.chain().focus().splitBlock().run();
-          applyParagraphStyle(current.next);
-        }
-      }
-    };
-    dom.addEventListener('keydown', onKeyDown);
-    return () => dom.removeEventListener('keydown', onKeyDown);
-  }, [editor, applyParagraphStyle, applyCharacterStyle, currentParagraphStyleId]);
-
-  // Sort selected paragraphs (or the contiguous paragraph run at the
-  // cursor), or table rows by their first cell when inside a table.
-  const sortBlocks = useCallback(
-    (type: SortKeyType, direction: SortDirection) => {
-      if (!editor) return;
-      const { doc, selection } = editor.state;
-      const options = { type, direction, headerRow: sortHeaderRow };
-      if (editor.isActive('table')) {
-        const { $from } = selection;
-        for (let depth = $from.depth; depth > 0; depth--) {
-          const node = $from.node(depth);
-          if (node.type.name !== 'table') continue;
-          const rows = Array.from({ length: node.childCount }, (_, i) => node.child(i));
-          if (rows.length < 2) return;
-          const keys = rows.map((row) => row.firstChild?.textContent ?? '');
-          const sorted = sortIndices(keys, options).map((index) => rows[index]);
-          const pos = $from.before(depth);
-          editor.view.dispatch(
-            editor.state.tr.replaceWith(
-              pos,
-              pos + node.nodeSize,
-              node.type.create(node.attrs, sorted),
-            ),
-          );
-          editor.commands.focus();
-          return;
-        }
-        return;
-      }
-      type Block = { node: PMNode | null; pos: number };
-      const blocks: Block[] = [];
-      doc.forEach((node, pos) => {
-        if (node.type.name === 'paragraph' || node.type.name === 'heading') {
-          blocks.push({ node, pos });
-        } else {
-          blocks.push({ node: null, pos });
-        }
-      });
-      const selected = blocks.filter(
-        (block) =>
-          block.node &&
-          block.pos < selection.to &&
-          block.pos + block.node.nodeSize > selection.from,
-      );
-      let run = selected;
-      if (run.length < 2) {
-        // Contiguous paragraph/heading run containing the cursor.
-        const at = blocks.findIndex(
-          (block) =>
-            block.node &&
-            selection.from >= block.pos &&
-            selection.from <= block.pos + block.node.nodeSize,
-        );
-        if (at === -1) return;
-        let start = at;
-        let end = at;
-        while (start > 0 && blocks[start - 1].node) start--;
-        while (end < blocks.length - 1 && blocks[end + 1].node) end++;
-        run = blocks.slice(start, end + 1);
-      }
-      const runBlocks = run.filter(
-        (block): block is { node: PMNode; pos: number } => block.node !== null,
-      );
-      if (runBlocks.length < 2) return;
-      const keys = runBlocks.map((block) => block.node.textContent);
-      const sorted = sortIndices(keys, options).map((index) => runBlocks[index].node);
-      const from = runBlocks[0].pos;
-      const last = runBlocks[runBlocks.length - 1];
-      editor.view.dispatch(
-        editor.state.tr.replaceWith(from, last.pos + last.node.nodeSize, sorted),
-      );
-      editor.commands.focus();
-    },
-    [editor, sortHeaderRow],
-  );
+    runShortcut,
+    clearDirectFormatting,
+    clearStyleKeepingDirect,
+    insertStyleSeparator,
+    clearStyle,
+    selectStyleInstances,
+    sortBlocks,
+  } = useWysiwygStyleActions({
+    panelId,
+    catalogueRef,
+    revealRef,
+    editor,
+    setFindMode,
+    setEditingOpen,
+    setEditorPaneOpen,
+    setReviewTab,
+    setInsertOpen,
+    setFieldsOpen,
+    setViewOpen,
+    setPrintOpen,
+    setShortcutsOpen,
+    keytipsOpen,
+    setKeytipsOpen,
+    viewSettings,
+    setViewSettings,
+    setLinksTab,
+    setSymbolsTab,
+    setLayoutTab,
+    sortHeaderRow,
+    setToolBar,
+    styleActionsRef,
+  });
 
   // Formatting tools = focused target of the global toolbar. Checked
   // state follows the selection; the table group appears inside tables.
@@ -1891,6 +667,7 @@ export function WysiwygEditor({
     ? (() => {
         const chain = () => editor.chain().focus();
         const currentStyleId = currentParagraphStyleId();
+        const stylesInUseSet = stylesInUse(editor.getJSON(), catalogue);
         const currentCharacterStyleId = normalizeStyleId(
           editor.getAttributes('characterStyle').styleId,
           'character',
@@ -1913,8 +690,8 @@ export function WysiwygEditor({
             submenu: [
               // Quick Styles gallery: paragraph styles first, then
               // character styles, then style commands.
-              ...catalogue
-                .filter((style) => style.kind === 'paragraph' && style.quickStyle && !style.hidden)
+              ...visibleStyles(catalogue, 'gallery', stylesInUseSet)
+                .filter((style) => style.kind === 'paragraph')
                 .map((style) => ({
                   id: `document.style.${style.id}`,
                   label: style.name,
@@ -1938,8 +715,8 @@ export function WysiwygEditor({
                 checked: editor.isActive('codeBlock'),
                 onSelect: () => chain().toggleCodeBlock().run(),
               },
-              ...catalogue
-                .filter((style) => style.kind === 'character' && style.quickStyle && !style.hidden)
+              ...visibleStyles(catalogue, 'gallery', stylesInUseSet)
+                .filter((style) => style.kind === 'character')
                 .map((style, index) => ({
                   id: `document.character-style.${style.id}`,
                   label: `${t('document.characterStyle', 'Character')}: ${style.name}`,
@@ -1958,6 +735,22 @@ export function WysiwygEditor({
                 label: t('document.clearStyle', 'Clear style (Normal reset)'),
                 separatorBefore: true,
                 onSelect: () => clearStyle(),
+              },
+              {
+                id: 'document.style.clear-direct',
+                label: t('document.clearDirectFormatting', 'Clear direct formatting (keep style)'),
+                onSelect: () => clearDirectFormatting(),
+              },
+              {
+                id: 'document.style.clear-keep-direct',
+                label: t('document.clearStyleKeepDirect', 'Clear style (keep direct formatting)'),
+                onSelect: () => clearStyleKeepingDirect(),
+              },
+              {
+                id: 'document.style.separator',
+                label: t('document.styleSeparator', 'Style separator'),
+                shortcut: '⌃⌥⏎',
+                onSelect: () => insertStyleSeparator(),
               },
               {
                 id: 'document.style.select-instances',
@@ -2084,1591 +877,94 @@ export function WysiwygEditor({
             checked: editor.isActive('italic'),
             onSelect: () => chain().toggleItalic().run(),
           },
-          {
-            id: 'document.underline',
-            label: t('document.underline', 'Underline'),
-            icon: toolbarAnimatedIcon(UnderlineIcon),
-            shortcut: '⌘U',
-            checked: editor.isActive('underline'),
-            onSelect: () => chain().toggleUnderline().run(),
-          },
-          (() => {
-            const format = normalizeCharacterFormat(editor.getAttributes('characterFormat'));
-            const apply = (patch: Partial<typeof format>) => {
-              const next = normalizeCharacterFormat({ ...format, ...patch });
-              const c = chain();
-              if (next.underlineStyle) c.setUnderline();
-              if (isEmptyCharacterFormat(next)) c.unsetMark('characterFormat');
-              else c.setMark('characterFormat', next);
-              c.run();
-            };
-            const styleLabels: Record<UnderlineStyle, string> = {
-              single: 'Single',
-              double: 'Double',
-              dotted: 'Dotted',
-              dashed: 'Dashed',
-              wavy: 'Wavy',
-            };
-            return {
-              id: 'document.underline-style',
-              label: t('document.underlineStyle', 'Underline style'),
-              checked: Boolean(format.underlineStyle),
-              submenu: [
-                {
-                  id: 'document.underline-style.none',
-                  label: t('document.underlineNone', 'No underline'),
-                  checked: !editor.isActive('underline') && !format.underlineStyle,
-                  onSelect: () => {
-                    chain().unsetUnderline().run();
-                    apply({ underlineStyle: null, underlineColor: null });
-                  },
-                },
-                ...UNDERLINE_STYLES.map((style) => ({
-                  id: `document.underline-style.${style}`,
-                  label: t(`document.underlineStyleName.${style}`, styleLabels[style]),
-                  separatorBefore: style === 'single',
-                  checked: format.underlineStyle === style,
-                  onSelect: () => apply({ underlineStyle: style }),
-                })),
-                ...FONT_COLOURS.map(([name, colour]) => ({
-                  id: `document.underline-colour.${colour}`,
-                  label: `${t('document.underlineColour', 'Underline colour')}: ${name}`,
-                  icon: swatchIcon(colour),
-                  separatorBefore: colour === FONT_COLOURS[0][1],
-                  checked: format.underlineColor === colour,
-                  onSelect: () =>
-                    apply({
-                      underlineStyle: format.underlineStyle ?? 'single',
-                      underlineColor: colour,
-                    }),
-                })),
-                {
-                  id: 'document.underline-colour.automatic',
-                  label: t('document.fontColourAutomatic', 'Automatic'),
-                  separatorBefore: true,
-                  checked: Boolean(format.underlineStyle) && !format.underlineColor,
-                  onSelect: () => apply({ underlineColor: null }),
-                },
-              ],
-            };
-          })(),
-          (() => {
-            const format = normalizeCharacterFormat(editor.getAttributes('characterFormat'));
-            const apply = (patch: Partial<typeof format>) => {
-              const next = normalizeCharacterFormat({ ...format, ...patch });
-              if (isEmptyCharacterFormat(next)) chain().unsetMark('characterFormat').run();
-              else chain().setMark('characterFormat', next).run();
-            };
-            const effectLabels: Record<TextEffect, string> = {
-              outline: 'Outline',
-              shadow: 'Shadow',
-              reflection: 'Reflection',
-              glow: 'Glow',
-            };
-            const preset = (
-              id: string,
-              label: string,
-              patch: Partial<typeof format>,
-              checked: boolean,
-              separatorBefore = false,
-            ) => ({
-              id: `document.character-advanced.${id}`,
-              label,
-              checked,
-              separatorBefore,
-              onSelect: () => apply(patch),
-            });
-            return {
-              id: 'document.character-advanced',
-              label: t('document.characterAdvanced', 'Character advanced'),
-              checked: Boolean(
-                format.scalePercent ||
-                  format.spacingPt ||
-                  format.positionPt ||
-                  format.kerningPt ||
-                  format.textEffect ||
-                  format.shadingColor ||
-                  format.borderColor,
-              ),
-              submenu: [
-                preset(
-                  'scale-normal',
-                  `${t('document.characterScale', 'Scale')}: 100%`,
-                  { scalePercent: null },
-                  !format.scalePercent,
-                ),
-                ...[50, 80, 90, 110, 150, 200].map((scale) =>
-                  preset(
-                    `scale-${scale}`,
-                    `${t('document.characterScale', 'Scale')}: ${scale}%`,
-                    { scalePercent: scale },
-                    format.scalePercent === scale,
-                  ),
-                ),
-                preset(
-                  'spacing-normal',
-                  `${t('document.characterSpacing', 'Spacing')}: ${t('document.fontDefault', 'Default')}`,
-                  { spacingPt: null },
-                  !format.spacingPt,
-                  true,
-                ),
-                ...[-1, -0.5, 0.5, 1, 2, 3].map((spacing) =>
-                  preset(
-                    `spacing-${spacing}`,
-                    `${t('document.characterSpacing', 'Spacing')}: ${spacing > 0 ? '+' : ''}${spacing}pt`,
-                    { spacingPt: spacing },
-                    format.spacingPt === spacing,
-                  ),
-                ),
-                preset(
-                  'position-normal',
-                  `${t('document.characterPosition', 'Position')}: ${t('document.fontDefault', 'Default')}`,
-                  { positionPt: null },
-                  !format.positionPt,
-                  true,
-                ),
-                ...[3, 6, -3, -6].map((position) =>
-                  preset(
-                    `position-${position}`,
-                    `${t('document.characterPosition', 'Position')}: ${position > 0 ? t('document.characterRaised', 'Raised') : t('document.characterLowered', 'Lowered')} ${Math.abs(position)}pt`,
-                    { positionPt: position },
-                    format.positionPt === position,
-                  ),
-                ),
-                preset(
-                  'kerning',
-                  t('document.characterKerning', 'Kerning for fonts 12pt and above'),
-                  { kerningPt: format.kerningPt ? null : 12 },
-                  Boolean(format.kerningPt),
-                  true,
-                ),
-                preset(
-                  'effect-none',
-                  `${t('document.textEffect', 'Text effect')}: ${t('document.fontDefault', 'Default')}`,
-                  { textEffect: null, effectColor: null },
-                  !format.textEffect,
-                  true,
-                ),
-                ...TEXT_EFFECTS.map((effect) =>
-                  preset(
-                    `effect-${effect}`,
-                    `${t('document.textEffect', 'Text effect')}: ${t(`document.textEffectName.${effect}`, effectLabels[effect])}`,
-                    { textEffect: effect },
-                    format.textEffect === effect,
-                  ),
-                ),
-                ...FONT_COLOURS.map(([name, colour]) => ({
-                  id: `document.character-advanced.effect-colour.${colour}`,
-                  label: `${t('document.textEffectColour', 'Effect colour')}: ${name}`,
-                  icon: swatchIcon(colour),
-                  separatorBefore: colour === FONT_COLOURS[0][1],
-                  checked: format.effectColor === colour,
-                  onSelect: () =>
-                    apply({ textEffect: format.textEffect ?? 'shadow', effectColor: colour }),
-                })),
-                ...FONT_COLOURS.map(([name, colour]) => ({
-                  id: `document.character-advanced.shading.${colour}`,
-                  label: `${t('document.characterShading', 'Character shading')}: ${name}`,
-                  icon: swatchIcon(colour),
-                  separatorBefore: colour === FONT_COLOURS[0][1],
-                  checked: format.shadingColor === colour,
-                  onSelect: () => apply({ shadingColor: colour }),
-                })),
-                preset(
-                  'shading-none',
-                  t('document.characterShadingNone', 'No character shading'),
-                  { shadingColor: null },
-                  !format.shadingColor,
-                ),
-                ...FONT_COLOURS.map(([name, colour]) => ({
-                  id: `document.character-advanced.border.${colour}`,
-                  label: `${t('document.characterBorder', 'Character border')}: ${name}`,
-                  icon: swatchIcon(colour),
-                  separatorBefore: colour === FONT_COLOURS[0][1],
-                  checked: format.borderColor === colour,
-                  onSelect: () => apply({ borderColor: colour }),
-                })),
-                preset(
-                  'border-none',
-                  t('document.characterBorderNone', 'No character border'),
-                  { borderColor: null },
-                  !format.borderColor,
-                ),
-              ],
-            };
-          })(),
-          (() => {
-            const format = normalizeCharacterFormat(editor.getAttributes('characterFormat'));
-            const apply = (patch: Partial<typeof format>) => {
-              const next = normalizeCharacterFormat({ ...format, ...patch });
-              if (isEmptyCharacterFormat(next)) chain().unsetMark('characterFormat').run();
-              else chain().setMark('characterFormat', next).run();
-            };
-            const ligatureLabels: Record<LigatureMode, string> = {
-              none: 'None',
-              standard: 'Standard only',
-              contextual: 'Contextual only',
-              historical: 'Historical only',
-              discretionary: 'Discretionary only',
-              'standard-contextual': 'Standard and contextual',
-              'standard-historical': 'Standard and historical',
-              'contextual-historical': 'Contextual and historical',
-              'standard-contextual-historical': 'Standard, contextual and historical',
-              all: 'All',
-            };
-            const item = (
-              id: string,
-              label: string,
-              patch: Partial<typeof format>,
-              checked: boolean,
-              separatorBefore = false,
-            ) => ({
-              id: `document.opentype.${id}`,
-              label,
-              checked,
-              separatorBefore,
-              onSelect: () => apply(patch),
-            });
-            return {
-              id: 'document.opentype',
-              label: t('document.openType', 'OpenType'),
-              checked: Boolean(
-                format.ligatures ||
-                  format.numberForm ||
-                  format.numberSpacing ||
-                  format.stylisticSet ||
-                  format.contextualAlternates !== null ||
-                  format.language,
-              ),
-              submenu: [
-                item(
-                  'ligatures-default',
-                  `${t('document.ligatures', 'Ligatures')}: ${t('document.fontDefault', 'Default')}`,
-                  { ligatures: null },
-                  !format.ligatures,
-                ),
-                ...LIGATURE_MODES.map((mode) =>
-                  item(
-                    `ligatures-${mode}`,
-                    `${t('document.ligatures', 'Ligatures')}: ${t(`document.ligatureMode.${mode}`, ligatureLabels[mode])}`,
-                    { ligatures: mode },
-                    format.ligatures === mode,
-                  ),
-                ),
-                item(
-                  'number-form-default',
-                  `${t('document.numberForm', 'Number form')}: ${t('document.fontDefault', 'Default')}`,
-                  { numberForm: null },
-                  !format.numberForm,
-                  true,
-                ),
-                item(
-                  'number-form-lining',
-                  `${t('document.numberForm', 'Number form')}: ${t('document.numberFormLining', 'Lining')}`,
-                  { numberForm: 'lining' },
-                  format.numberForm === 'lining',
-                ),
-                item(
-                  'number-form-oldstyle',
-                  `${t('document.numberForm', 'Number form')}: ${t('document.numberFormOldstyle', 'Old-style')}`,
-                  { numberForm: 'oldstyle' },
-                  format.numberForm === 'oldstyle',
-                ),
-                item(
-                  'number-spacing-default',
-                  `${t('document.numberSpacing', 'Number spacing')}: ${t('document.fontDefault', 'Default')}`,
-                  { numberSpacing: null },
-                  !format.numberSpacing,
-                  true,
-                ),
-                item(
-                  'number-spacing-proportional',
-                  `${t('document.numberSpacing', 'Number spacing')}: ${t('document.numberSpacingProportional', 'Proportional')}`,
-                  { numberSpacing: 'proportional' },
-                  format.numberSpacing === 'proportional',
-                ),
-                item(
-                  'number-spacing-tabular',
-                  `${t('document.numberSpacing', 'Number spacing')}: ${t('document.numberSpacingTabular', 'Tabular')}`,
-                  { numberSpacing: 'tabular' },
-                  format.numberSpacing === 'tabular',
-                ),
-                item(
-                  'stylistic-set-none',
-                  `${t('document.stylisticSet', 'Stylistic set')}: ${t('document.fontDefault', 'Default')}`,
-                  { stylisticSet: null },
-                  !format.stylisticSet,
-                  true,
-                ),
-                ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((set) =>
-                  item(
-                    `stylistic-set-${set}`,
-                    `${t('document.stylisticSet', 'Stylistic set')} ${set}`,
-                    { stylisticSet: set },
-                    format.stylisticSet === set,
-                  ),
-                ),
-                item(
-                  'contextual-alternates',
-                  t('document.contextualAlternates', 'Contextual alternates'),
-                  {
-                    contextualAlternates: format.contextualAlternates === false ? null : false,
-                  },
-                  format.contextualAlternates !== false,
-                  true,
-                ),
-                item(
-                  'language-default',
-                  `${t('document.runLanguage', 'Language')}: ${t('document.fontDefault', 'Default')}`,
-                  { language: null },
-                  !format.language,
-                  true,
-                ),
-                ...RUN_LANGUAGES.map(([tag, name]) =>
-                  item(
-                    `language-${tag}`,
-                    `${t('document.runLanguage', 'Language')}: ${name}`,
-                    { language: tag },
-                    format.language === tag,
-                  ),
-                ),
-              ],
-            };
-          })(),
-          (() => {
-            const format = normalizeCharacterFormat(editor.getAttributes('characterFormat'));
-            const apply = (patch: Partial<typeof format>) => {
-              const next = normalizeCharacterFormat({ ...format, ...patch });
-              if (isEmptyCharacterFormat(next)) chain().unsetMark('characterFormat').run();
-              else chain().setMark('characterFormat', next).run();
-            };
-            const encloseLabels: Record<EncloseShape, string> = {
-              circle: 'Circle',
-              box: 'Box',
-              triangle: 'Triangle',
-              diamond: 'Diamond',
-            };
-            const rubyLabels: Record<RubyAlign, string> = {
-              left: 'Left',
-              center: 'Center',
-              right: 'Right',
-              distributed: 'Distributed',
-            };
-            const item = (
-              id: string,
-              label: string,
-              patch: Partial<typeof format>,
-              checked: boolean,
-              separatorBefore = false,
-            ) => ({
-              id: `document.character-layout.${id}`,
-              label,
-              checked,
-              separatorBefore,
-              onSelect: () => apply(patch),
-            });
-            return {
-              id: 'document.character-layout',
-              label: t('document.characterLayout', 'Enclose / phonetic / fit'),
-              checked: Boolean(
-                format.enclose ||
-                  format.rubyText ||
-                  format.fitTextWidthCm ||
-                  format.eastAsianLayout,
-              ),
-              submenu: [
-                item(
-                  'enclose-none',
-                  `${t('document.encloseCharacters', 'Enclose characters')}: ${t('document.fontDefault', 'Default')}`,
-                  { enclose: null, encloseStyle: null },
-                  !format.enclose,
-                ),
-                ...ENCLOSE_SHAPES.map((shape) =>
-                  item(
-                    `enclose-${shape}`,
-                    `${t('document.encloseCharacters', 'Enclose characters')}: ${t(`document.encloseShape.${shape}`, encloseLabels[shape])}`,
-                    { enclose: shape, encloseStyle: format.encloseStyle ?? 'shrink' },
-                    format.enclose === shape,
-                  ),
-                ),
-                item(
-                  'enclose-style-shrink',
-                  t('document.encloseShrink', 'Enclose style: shrink text'),
-                  { enclose: format.enclose ?? 'circle', encloseStyle: 'shrink' },
-                  format.encloseStyle === 'shrink',
-                  true,
-                ),
-                item(
-                  'enclose-style-enlarge',
-                  t('document.encloseEnlarge', 'Enclose style: enlarge symbol'),
-                  { enclose: format.enclose ?? 'circle', encloseStyle: 'enlarge' },
-                  format.encloseStyle === 'enlarge',
-                ),
-                {
-                  id: 'document.character-layout.ruby-edit',
-                  label: t('document.phoneticGuideEdit', 'Phonetic guide / fit text…'),
-                  separatorBefore: true,
-                  checked: Boolean(format.rubyText || format.fitTextWidthCm),
-                  onSelect: () => {
-                    setRubyDraft(format.rubyText ?? '');
-                    setFitDraft(format.fitTextWidthCm ? String(format.fitTextWidthCm) : '');
-                    setToolBar((open) => (open === 'character-layout' ? null : 'character-layout'));
-                  },
-                },
-                ...RUBY_ALIGNS.map((align) =>
-                  item(
-                    `ruby-align-${align}`,
-                    `${t('document.phoneticAlign', 'Phonetic alignment')}: ${t(`document.rubyAlign.${align}`, rubyLabels[align])}`,
-                    { rubyAlign: align },
-                    (format.rubyAlign ?? 'center') === align,
-                  ),
-                ),
-                item(
-                  'ruby-none',
-                  t('document.phoneticGuideNone', 'No phonetic guide'),
-                  { rubyText: null, rubyAlign: null },
-                  !format.rubyText,
-                ),
-                item(
-                  'fit-none',
-                  `${t('document.fitText', 'Fit text')}: ${t('document.fontDefault', 'Default')}`,
-                  { fitTextWidthCm: null },
-                  !format.fitTextWidthCm,
-                  true,
-                ),
-                ...FIT_TEXT_WIDTHS_CM.map((width) =>
-                  item(
-                    `fit-${width}`,
-                    `${t('document.fitText', 'Fit text')}: ${width} cm`,
-                    { fitTextWidthCm: width },
-                    format.fitTextWidthCm === width,
-                  ),
-                ),
-                item(
-                  'east-asian-none',
-                  `${t('document.eastAsianLayout', 'East Asian layout')}: ${t('document.fontDefault', 'Default')}`,
-                  { eastAsianLayout: null },
-                  !format.eastAsianLayout,
-                  true,
-                ),
-                item(
-                  'east-asian-horizontal-in-vertical',
-                  t('document.horizontalInVertical', 'Horizontal in vertical'),
-                  { eastAsianLayout: 'horizontal-in-vertical' },
-                  format.eastAsianLayout === 'horizontal-in-vertical',
-                ),
-                item(
-                  'east-asian-combine-characters',
-                  t('document.combineCharacters', 'Combine characters'),
-                  { eastAsianLayout: 'combine-characters' },
-                  format.eastAsianLayout === 'combine-characters',
-                ),
-              ],
-            };
-          })(),
-          {
-            id: 'document.strike',
-            label: t('document.strike', 'Strikethrough'),
-            icon: Strikethrough,
-            checked: editor.isActive('strike'),
-            onSelect: () => chain().unsetMark('doubleStrike').toggleStrike().run(),
-          },
-          {
-            id: 'document.double-strike',
-            label: t('document.doubleStrike', 'Double strikethrough'),
-            icon: DoubleStrikeIcon,
-            checked: editor.isActive('doubleStrike'),
-            onSelect: () => chain().unsetMark('strike').toggleMark('doubleStrike').run(),
-          },
-          {
-            id: 'document.highlight',
-            label: t('document.highlight', 'Highlight'),
-            icon: Highlighter,
-            checked: editor.isActive('highlight'),
-            submenu: [
-              ...HIGHLIGHT_COLOURS.map(([name, colour]) => ({
-                id: `document.highlight.${colour}`,
-                label: t(`document.highlightColour.${name}`, name),
-                icon: swatchIcon(colour),
-                checked: editor.isActive('highlight', { color: colour }),
-                onSelect: () => chain().setHighlight({ color: colour }).run(),
-              })),
-              {
-                id: 'document.highlight.none',
-                label: t('document.noHighlight', 'No highlight'),
-                separatorBefore: true,
-                onSelect: () => chain().unsetHighlight().run(),
-              },
-              {
-                id: 'document.highlight.custom',
-                label: t('document.customHighlight', 'Custom colour…'),
-                onSelect: () => {
-                  const current = editor.getAttributes('highlight').color;
-                  if (typeof current === 'string' && /^#[0-9a-f]{6}$/i.test(current)) {
-                    setCustomHighlight(current);
-                  }
-                  setToolBar((open) => (open === 'highlight' ? null : 'highlight'));
-                },
-              },
-            ],
-          },
-          {
-            id: 'document.subscript',
-            label: t('document.subscript', 'Subscript'),
-            icon: Subscript,
-            shortcut: '⌃=',
-            checked: editor.isActive('subscript'),
-            onSelect: () => chain().toggleMark('subscript').run(),
-          },
-          {
-            id: 'document.superscript',
-            label: t('document.superscript', 'Superscript'),
-            icon: Superscript,
-            shortcut: '⌃⇧=',
-            checked: editor.isActive('superscript'),
-            onSelect: () => chain().toggleMark('superscript').run(),
-          },
-          {
-            id: 'document.font-colour',
-            label: t('document.fontColour', 'Font colour'),
-            icon: Baseline,
-            checked: editor.isActive('textColour'),
-            submenu: [
-              ...FONT_COLOURS.map(([name, colour]) => ({
-                id: `document.font-colour.${colour}`,
-                label: t(`document.fontColourName.${name}`, name),
-                icon: swatchIcon(colour),
-                checked: editor.isActive('textColour', { color: colour }),
-                onSelect: () => chain().setMark('textColour', { color: colour }).run(),
-              })),
-              {
-                id: 'document.font-colour.automatic',
-                label: t('document.fontColourAutomatic', 'Automatic'),
-                separatorBefore: true,
-                onSelect: () => chain().unsetMark('textColour').run(),
-              },
-              {
-                id: 'document.font-colour.custom',
-                label: t('document.customColour', 'Custom colour…'),
-                onSelect: () => setToolBar((open) => (open === 'colour' ? null : 'colour')),
-              },
-            ],
-          },
-          {
-            id: 'document.change-case',
-            label: t('document.changeCase', 'Change case'),
-            icon: CaseSensitive,
-            submenu: (
-              [
-                ['sentence', 'Sentence case.'],
-                ['lower', 'lowercase'],
-                ['upper', 'UPPERCASE'],
-                ['capitalize', 'Capitalize Each Word'],
-                ['toggle', 'tOGGLE cASE'],
-              ] as Array<[ChangeCaseMode, string]>
-            ).map(([mode, label]) => ({
-              id: `document.change-case.${mode}`,
-              label: t(`document.changeCaseMode.${mode}`, label),
-              onSelect: () => applyChangeCase(mode),
-            })),
-          },
-          {
-            id: 'document.caps',
-            label: t('document.caps', 'Caps / hidden'),
-            submenu: [
-              {
-                id: 'document.all-caps',
-                label: t('document.allCaps', 'ALL CAPS'),
-                shortcut: '⌃⇧A',
-                checked: editor.isActive('allCaps'),
-                onSelect: () => chain().unsetMark('smallCaps').toggleMark('allCaps').run(),
-              },
-              {
-                id: 'document.small-caps',
-                label: t('document.smallCaps', 'Small caps'),
-                shortcut: '⌃⇧K',
-                checked: editor.isActive('smallCaps'),
-                onSelect: () => chain().unsetMark('allCaps').toggleMark('smallCaps').run(),
-              },
-              {
-                id: 'document.hidden-text',
-                label: t('document.hiddenText', 'Hidden text'),
-                shortcut: '⌃⇧H',
-                checked: editor.isActive('hiddenText'),
-                onSelect: () => chain().toggleMark('hiddenText').run(),
-              },
-            ],
-          },
-          {
-            id: 'document.clear-formatting',
-            label: t('document.clearFormatting', 'Clear all formatting'),
-            icon: Eraser,
-            onSelect: () => chain().unsetAllMarks().setParagraph().run(),
-          },
-          {
-            id: 'document.code',
-            label: t('document.code', 'Inline code'),
-            icon: Code,
-            checked: editor.isActive('code'),
-            onSelect: () => chain().toggleCode().run(),
-          },
-          (() => {
-            const bulletFormat = normalizeListFormat(editor.getAttributes('bulletList'));
-            const applyBullet = (patch: Record<string, unknown>) => {
-              if (!editor.isActive('bulletList')) chain().toggleBulletList().run();
-              chain().updateAttributes('bulletList', patch).run();
-            };
-            return {
-              id: 'document.bullet-list',
-              label: t('document.bulletList', 'Bullet list'),
-              icon: toolbarAnimatedIcon(ListIcon),
-              checked: editor.isActive('bulletList'),
-              separatorBefore: true,
-              submenu: [
-                {
-                  id: 'document.bullet-list.toggle',
-                  label: t('document.bulletList', 'Bullet list'),
-                  checked: editor.isActive('bulletList'),
-                  onSelect: () => chain().toggleBulletList().run(),
-                },
-                ...BULLET_STYLES.map((style) => ({
-                  id: `document.bullet-style.${style.id}`,
-                  label: `${style.symbol || '∅'}  ${style.label}`,
-                  separatorBefore: style.id === 'disc',
-                  checked:
-                    editor.isActive('bulletList') &&
-                    !bulletFormat.bulletSymbol &&
-                    (bulletFormat.bulletStyle ?? 'disc') === style.id,
-                  onSelect: () =>
-                    applyBullet({
-                      listStyle: style.id === 'disc' ? null : style.id,
-                      bulletSymbol: null,
-                    }),
-                })),
-                ...BULLET_SYMBOLS.map((symbol) => ({
-                  id: `document.bullet-symbol.${symbol}`,
-                  label: `${t('document.defineBullet', 'Define bullet')}: ${symbol}`,
-                  separatorBefore: symbol === BULLET_SYMBOLS[0],
-                  checked: bulletFormat.bulletSymbol === symbol,
-                  onSelect: () => applyBullet({ bulletSymbol: symbol, listStyle: null }),
-                })),
-              ],
-            };
-          })(),
-          (() => {
-            const numberFormat = normalizeListFormat(editor.getAttributes('orderedList'));
-            const applyNumber = (patch: Record<string, unknown>) => {
-              if (!editor.isActive('orderedList')) chain().toggleOrderedList().run();
-              chain().updateAttributes('orderedList', patch).run();
-            };
-            return {
-              id: 'document.ordered-list',
-              label: t('document.orderedList', 'Numbered list'),
-              icon: ListOrdered,
-              checked: editor.isActive('orderedList'),
-              submenu: [
-                {
-                  id: 'document.ordered-list.toggle',
-                  label: t('document.orderedList', 'Numbered list'),
-                  checked: editor.isActive('orderedList'),
-                  onSelect: () => chain().toggleOrderedList().run(),
-                },
-                ...NUMBER_FORMATS.map((format) => ({
-                  id: `document.number-format.${format.id}`,
-                  label: format.label,
-                  separatorBefore: format.id === 'decimal',
-                  checked:
-                    editor.isActive('orderedList') &&
-                    !numberFormat.multilevel &&
-                    (numberFormat.numberFormat ?? 'decimal') === format.id,
-                  onSelect: () =>
-                    applyNumber({
-                      listStyle: format.id === 'decimal' ? null : format.id,
-                      multilevel: false,
-                    }),
-                })),
-                {
-                  id: 'document.multilevel',
-                  label: t('document.multilevelList', 'Multilevel (1. / 1.1 / 1.1.1)'),
-                  separatorBefore: true,
-                  checked: editor.isActive('orderedList') && numberFormat.multilevel,
-                  onSelect: () =>
-                    applyNumber({ multilevel: !numberFormat.multilevel, listStyle: null }),
-                },
-                ...[1, 2, 5, 10].map((start) => ({
-                  id: `document.number-start.${start}`,
-                  label:
-                    start === 1
-                      ? t('document.restartNumbering', 'Restart numbering at 1')
-                      : `${t('document.startNumberingAt', 'Start numbering at')} ${start}`,
-                  separatorBefore: start === 1,
-                  checked: editor.isActive('orderedList') && (numberFormat.start ?? 1) === start,
-                  onSelect: () => applyNumber({ start }),
-                })),
-              ],
-            };
-          })(),
-          {
-            id: 'document.task-list',
-            label: t('document.taskList', 'Task list'),
-            icon: ListChecks,
-            checked: editor.isActive('taskList'),
-            onSelect: () => chain().toggleTaskList().run(),
-          },
-          {
-            id: 'document.quote',
-            label: t('document.quote', 'Quote'),
-            icon: Quote,
-            checked: editor.isActive('blockquote'),
-            onSelect: () => chain().toggleBlockquote().run(),
-          },
-          (() => {
-            const blockType = editor.isActive('heading') ? 'heading' : 'paragraph';
-            const distributed = Boolean(
-              normalizeParagraphFormat(editor.getAttributes(blockType)).distributedAlign,
-            );
-            const align = (value: 'left' | 'center' | 'right' | 'justify') => () =>
-              chain()
-                .setTextAlign(value)
-                .updateAttributes(blockType, { distributedAlign: null })
-                .run();
-            return {
-              id: 'document.align',
-              label: t('document.align', 'Alignment'),
-              icon: toolbarAnimatedIcon(AlignLeftIcon),
-              separatorBefore: true,
-              checked: distributed,
-              submenu: [
-                {
-                  id: 'document.align-left',
-                  label: t('document.alignLeft', 'Align left'),
-                  icon: toolbarAnimatedIcon(AlignLeftIcon),
-                  checked: !distributed && editor.isActive({ textAlign: 'left' }),
-                  onSelect: align('left'),
-                },
-                {
-                  id: 'document.align-center',
-                  label: t('document.alignCenter', 'Align centre'),
-                  icon: toolbarAnimatedIcon(AlignCenterIcon),
-                  checked: !distributed && editor.isActive({ textAlign: 'center' }),
-                  onSelect: align('center'),
-                },
-                {
-                  id: 'document.align-right',
-                  label: t('document.alignRight', 'Align right'),
-                  icon: toolbarAnimatedIcon(AlignRightIcon),
-                  checked: !distributed && editor.isActive({ textAlign: 'right' }),
-                  onSelect: align('right'),
-                },
-                {
-                  id: 'document.align-justify',
-                  label: t('document.alignJustify', 'Justify'),
-                  icon: AlignJustify,
-                  checked: !distributed && editor.isActive({ textAlign: 'justify' }),
-                  onSelect: align('justify'),
-                },
-                {
-                  id: 'document.align-distributed',
-                  label: t('document.alignDistributed', 'Distributed'),
-                  icon: AlignJustify,
-                  checked: distributed,
-                  onSelect: () =>
-                    chain()
-                      .setTextAlign('justify')
-                      .updateAttributes(blockType, { distributedAlign: true })
-                      .run(),
-                },
-              ],
-            };
-          })(),
-          (() => {
-            const blockType = editor.isActive('heading') ? 'heading' : 'paragraph';
-            const format: ParagraphFormat = normalizeParagraphFormat(
-              editor.getAttributes(blockType),
-            );
-            const setFormat = (patch: Partial<ParagraphFormat>) =>
-              chain().updateAttributes(blockType, patch).run();
-            const indent = format.indentLevel ?? 0;
-            return {
-              id: 'document.paragraph-format',
-              label: t('document.paragraphFormat', 'Paragraph'),
-              icon: Pilcrow,
-              submenu: [
-                {
-                  id: 'document.indent-increase',
-                  label: t('document.indentIncrease', 'Increase indent'),
-                  icon: ListIndentIncrease,
-                  shortcut: '⌃M',
-                  onSelect: () =>
-                    setFormat({ indentLevel: Math.min(MAX_INDENT_LEVEL, indent + 1) }),
-                },
-                {
-                  id: 'document.indent-decrease',
-                  label: t('document.indentDecrease', 'Decrease indent'),
-                  icon: ListIndentDecrease,
-                  shortcut: '⌃⇧M',
-                  onSelect: () => setFormat({ indentLevel: indent <= 1 ? null : indent - 1 }),
-                },
-                ...LINE_SPACING_MULTIPLES.map((multiple) => ({
-                  id: `document.line-spacing.${multiple}`,
-                  label: `${t('document.lineSpacing', 'Line spacing')} ${multiple}`,
-                  separatorBefore: multiple === LINE_SPACING_MULTIPLES[0],
-                  checked:
-                    format.lineSpacingMode === 'multiple' &&
-                    format.lineSpacingMultiple === multiple,
-                  onSelect: () =>
-                    setFormat({
-                      lineSpacingMode: 'multiple',
-                      lineSpacingMultiple: multiple,
-                      lineSpacingPt: null,
-                    }),
-                })),
-                ...([14, 18, 24] as const).map((pt) => ({
-                  id: `document.line-spacing.exact-${pt}`,
-                  label: `${t('document.lineSpacingExact', 'Line spacing exact')} ${pt}pt`,
-                  checked: format.lineSpacingMode === 'exact' && format.lineSpacingPt === pt,
-                  onSelect: () =>
-                    setFormat({
-                      lineSpacingMode: 'exact',
-                      lineSpacingPt: pt,
-                      lineSpacingMultiple: null,
-                    }),
-                })),
-                ...([14, 18, 24] as const).map((pt) => ({
-                  id: `document.line-spacing.at-least-${pt}`,
-                  label: `${t('document.lineSpacingAtLeast', 'Line spacing at least')} ${pt}pt`,
-                  checked: format.lineSpacingMode === 'atLeast' && format.lineSpacingPt === pt,
-                  onSelect: () =>
-                    setFormat({
-                      lineSpacingMode: 'atLeast',
-                      lineSpacingPt: pt,
-                      lineSpacingMultiple: null,
-                    }),
-                })),
-                {
-                  id: 'document.space-before-toggle',
-                  label: format.spaceBeforePt
-                    ? t('document.removeSpaceBefore', 'Remove space before paragraph')
-                    : t('document.addSpaceBefore', 'Add space before paragraph'),
-                  separatorBefore: true,
-                  onSelect: () =>
-                    setFormat({
-                      spaceBeforePt: format.spaceBeforePt ? null : ADD_SPACE_BEFORE_PT,
-                    }),
-                },
-                {
-                  id: 'document.space-after-toggle',
-                  label: format.spaceAfterPt
-                    ? t('document.removeSpaceAfter', 'Remove space after paragraph')
-                    : t('document.addSpaceAfter', 'Add space after paragraph'),
-                  onSelect: () =>
-                    setFormat({
-                      spaceAfterPt: format.spaceAfterPt ? null : ADD_SPACE_AFTER_PT,
-                    }),
-                },
-                ...SPACE_PRESETS_PT.map((pt) => ({
-                  id: `document.space-before.${pt}`,
-                  label: `${t('document.spaceBefore', 'Space before')} ${pt}pt`,
-                  checked: (format.spaceBeforePt ?? 0) === pt,
-                  onSelect: () => setFormat({ spaceBeforePt: pt === 0 ? null : pt }),
-                })),
-                ...SPACE_PRESETS_PT.map((pt) => ({
-                  id: `document.space-after.${pt}`,
-                  label: `${t('document.spaceAfter', 'Space after')} ${pt}pt`,
-                  checked: (format.spaceAfterPt ?? 0) === pt,
-                  onSelect: () => setFormat({ spaceAfterPt: pt === 0 ? null : pt }),
-                })),
-                {
-                  id: 'document.shading-none',
-                  label: t('document.shadingNone', 'Shading: no fill'),
-                  separatorBefore: true,
-                  checked: !format.shadingColor,
-                  onSelect: () => setFormat({ shadingColor: null }),
-                },
-                ...SHADING_COLOURS.map(([name, hex]) => ({
-                  id: `document.shading.${hex}`,
-                  label: `${t('document.shading', 'Shading')}: ${name}`,
-                  checked: format.shadingColor === hex,
-                  onSelect: () => setFormat({ shadingColor: hex }),
-                })),
-                {
-                  id: 'document.border-none',
-                  label: t('document.borderNone', 'Borders: none'),
-                  separatorBefore: true,
-                  checked: !format.borderPreset,
-                  onSelect: () => setFormat({ borderPreset: null }),
-                },
-                ...BORDER_PRESETS.map((preset) => ({
-                  id: `document.border.${preset}`,
-                  label: `${t('document.borders', 'Borders')}: ${preset}`,
-                  checked: format.borderPreset === preset,
-                  onSelect: () =>
-                    setFormat({
-                      borderPreset: preset,
-                      borderColor: format.borderColor ?? '#000000',
-                      borderWidthPt: format.borderWidthPt ?? 0.5,
-                      borderStyle: format.borderStyle ?? 'solid',
-                    }),
-                })),
-                ...BORDER_STYLES.map((style) => ({
-                  id: `document.border-style.${style}`,
-                  label: `${t('document.borderStyle', 'Border style')}: ${style}`,
-                  checked: (format.borderStyle ?? 'solid') === style,
-                  onSelect: () => setFormat({ borderStyle: style }),
-                })),
-                ...BORDER_WIDTHS_PT.map((pt) => ({
-                  id: `document.border-width.${pt}`,
-                  label: `${t('document.borderWidth', 'Border width')} ${pt}pt`,
-                  checked: (format.borderWidthPt ?? 0.5) === pt,
-                  onSelect: () => setFormat({ borderWidthPt: pt }),
-                })),
-                ...FONT_COLOURS.map(([name, hex]) => ({
-                  id: `document.border-colour.${hex}`,
-                  label: `${t('document.borderColour', 'Border colour')}: ${name}`,
-                  checked: (format.borderColor ?? '#000000') === hex,
-                  onSelect: () => setFormat({ borderColor: hex }),
-                })),
-                ...INDENT_PRESETS_CM.map((cm) => ({
-                  id: `document.indent-left.${cm}`,
-                  label: `${t('document.indentLeft', 'Left indent')} ${cm}cm`,
-                  separatorBefore: cm === INDENT_PRESETS_CM[0],
-                  checked: (format.indentLeftCm ?? 0) === cm,
-                  onSelect: () => setFormat({ indentLeftCm: cm === 0 ? null : cm }),
-                })),
-                ...INDENT_PRESETS_CM.map((cm) => ({
-                  id: `document.indent-right.${cm}`,
-                  label: `${t('document.indentRight', 'Right indent')} ${cm}cm`,
-                  checked: (format.indentRightCm ?? 0) === cm,
-                  onSelect: () => setFormat({ indentRightCm: cm === 0 ? null : cm }),
-                })),
-                {
-                  id: 'document.first-line.none',
-                  label: t('document.firstLineNone', 'First line: none'),
-                  checked: !format.firstLineIndentCm,
-                  onSelect: () => setFormat({ firstLineIndentCm: null }),
-                },
-                {
-                  id: 'document.first-line.indent',
-                  label: t('document.firstLineIndent', 'First line: indent'),
-                  checked: format.firstLineIndentCm === FIRST_LINE_INDENT_CM,
-                  onSelect: () => setFormat({ firstLineIndentCm: FIRST_LINE_INDENT_CM }),
-                },
-                {
-                  id: 'document.first-line.hanging',
-                  label: t('document.firstLineHanging', 'First line: hanging'),
-                  checked: format.firstLineIndentCm === -FIRST_LINE_INDENT_CM,
-                  onSelect: () => setFormat({ firstLineIndentCm: -FIRST_LINE_INDENT_CM }),
-                },
-                {
-                  id: 'document.keep-with-next',
-                  label: t('document.keepWithNext', 'Keep with next'),
-                  separatorBefore: true,
-                  checked: format.keepWithNext === true,
-                  onSelect: () => setFormat({ keepWithNext: format.keepWithNext ? null : true }),
-                },
-                {
-                  id: 'document.keep-lines',
-                  label: t('document.keepLines', 'Keep lines together'),
-                  checked: format.keepLines === true,
-                  onSelect: () => setFormat({ keepLines: format.keepLines ? null : true }),
-                },
-                {
-                  id: 'document.widow-control',
-                  label: t('document.widowControl', 'Widow/orphan control'),
-                  checked: format.widowControl !== false,
-                  onSelect: () =>
-                    setFormat({ widowControl: format.widowControl === false ? true : false }),
-                },
-                {
-                  id: 'document.page-break-before',
-                  label: t('document.pageBreakBefore', 'Page break before'),
-                  checked: format.pageBreakBefore === true,
-                  onSelect: () =>
-                    setFormat({ pageBreakBefore: format.pageBreakBefore ? null : true }),
-                },
-                {
-                  id: 'document.dont-hyphenate',
-                  label: t('document.dontHyphenate', "Don't hyphenate"),
-                  checked: format.dontHyphenate === true,
-                  onSelect: () => setFormat({ dontHyphenate: format.dontHyphenate ? null : true }),
-                },
-                {
-                  id: 'document.suppress-line-numbers',
-                  label: t('document.suppressLineNumbers', 'Suppress line numbers'),
-                  checked: format.suppressLineNumbers === true,
-                  onSelect: () =>
-                    setFormat({
-                      suppressLineNumbers: format.suppressLineNumbers ? null : true,
-                    }),
-                },
-                {
-                  id: 'document.outline-level.body',
-                  label: t('document.outlineBodyText', 'Outline level: body text'),
-                  separatorBefore: true,
-                  checked: !format.outlineLevel,
-                  onSelect: () => setFormat({ outlineLevel: null }),
-                },
-                ...OUTLINE_LEVELS.map((level) => ({
-                  id: `document.outline-level.${level}`,
-                  label: `${t('document.outlineLevel', 'Outline level')} ${level}`,
-                  checked: format.outlineLevel === level,
-                  onSelect: () => setFormat({ outlineLevel: level }),
-                })),
-                {
-                  id: 'document.text-direction.default',
-                  label: `${t('document.textDirection', 'Text direction')}: ${t('document.fontDefault', 'Default')}`,
-                  separatorBefore: true,
-                  checked: !format.textDirection,
-                  onSelect: () => setFormat({ textDirection: null }),
-                },
-                {
-                  id: 'document.text-direction.ltr',
-                  label: t('document.textDirectionLtr', 'Left-to-right'),
-                  checked: format.textDirection === 'ltr',
-                  onSelect: () => setFormat({ textDirection: 'ltr' }),
-                },
-                {
-                  id: 'document.text-direction.rtl',
-                  label: t('document.textDirectionRtl', 'Right-to-left'),
-                  checked: format.textDirection === 'rtl',
-                  onSelect: () => setFormat({ textDirection: 'rtl' }),
-                },
-                {
-                  id: 'document.line-break.standard',
-                  label: t('document.lineBreakStandard', 'Asian line breaks: standard'),
-                  separatorBefore: true,
-                  checked: (format.lineBreakRules ?? 'standard') === 'standard',
-                  onSelect: () => setFormat({ lineBreakRules: 'standard' }),
-                },
-                {
-                  id: 'document.line-break.strict',
-                  label: t('document.lineBreakStrict', 'Asian line breaks: strict'),
-                  checked: format.lineBreakRules === 'strict',
-                  onSelect: () => setFormat({ lineBreakRules: 'strict' }),
-                },
-                {
-                  id: 'document.hanging-punctuation',
-                  label: t('document.hangingPunctuation', 'Allow hanging punctuation'),
-                  checked: format.hangingPunctuation === true,
-                  onSelect: () =>
-                    setFormat({ hangingPunctuation: format.hangingPunctuation ? null : true }),
-                },
-                {
-                  id: 'document.allow-latin-wrap',
-                  label: t('document.allowLatinWrap', 'Allow Latin text to wrap mid-word'),
-                  checked: format.allowLatinWrap === true,
-                  onSelect: () =>
-                    setFormat({ allowLatinWrap: format.allowLatinWrap ? null : true }),
-                },
-
-                {
-                  id: 'document.show-marks',
-                  label: t('document.showMarks', 'Show formatting marks'),
-                  icon: Pilcrow,
-                  shortcut: '⌃⇧8',
-                  separatorBefore: true,
-                  checked: showMarks,
-                  onSelect: toggleShowMarks,
-                },
-                {
-                  id: 'document.sort-header-row',
-                  label: t('document.sortHeaderRow', 'Sort: header row stays'),
-                  checked: sortHeaderRow,
-                  onSelect: () => setSortHeaderRow((value) => !value),
-                },
-                ...SORT_KEY_TYPES.flatMap((type) =>
-                  (['ascending', 'descending'] as const).map((direction) => ({
-                    id: `document.sort.${type}.${direction}`,
-                    label: `${t('document.sort', 'Sort')} ${t(`document.sortType.${type}`, type)} ${
-                      direction === 'ascending'
-                        ? t('document.sortAscending', 'ascending')
-                        : t('document.sortDescending', 'descending')
-                    }`,
-                    icon: ArrowDownAZ,
-                    onSelect: () => sortBlocks(type, direction),
-                  })),
-                ),
-                {
-                  id: 'document.tab-stops.clear',
-                  label: t('document.tabStopsClear', 'Tab stops: default interval'),
-                  separatorBefore: true,
-                  checked: !format.tabStops?.length,
-                  onSelect: () => setFormat({ tabStops: null }),
-                },
-                ...TAB_STOP_ALIGNMENTS.flatMap((alignment: TabStopAlignment) =>
-                  TAB_STOP_PRESETS_CM.map((cm) => ({
-                    id: `document.tab-stop.${alignment}.${cm}`,
-                    label: `${t('document.tabStopAdd', 'Add tab stop')} ${cm}cm (${alignment})`,
-                    checked: Boolean(
-                      format.tabStops?.some(
-                        (stop) => stop.positionCm === cm && stop.alignment === alignment,
-                      ),
-                    ),
-                    onSelect: () =>
-                      setFormat({
-                        tabStops: [
-                          ...(format.tabStops ?? []).filter((stop) => stop.positionCm !== cm),
-                          { positionCm: cm, alignment, leader: 'none' as TabLeader },
-                        ].sort((a, b) => a.positionCm - b.positionCm),
-                      }),
-                  })),
-                ),
-                ...TAB_LEADERS.map((leader: TabLeader) => ({
-                  id: `document.tab-leader.${leader}`,
-                  label: `${t('document.tabLeader', 'Tab leader')}: ${leader}`,
-                  checked: Boolean(
-                    format.tabStops?.length &&
-                      format.tabStops.every((stop) => stop.leader === leader),
-                  ),
-                  onSelect: () =>
-                    format.tabStops?.length &&
-                    setFormat({
-                      tabStops: format.tabStops.map((stop) => ({ ...stop, leader })),
-                    }),
-                })),
-              ],
-            };
-          })(),
-          {
-            id: 'document.link',
-            label: t('document.link', 'Link'),
-            icon: toolbarAnimatedIcon(LinkIcon),
-            checked: editor.isActive('link') || linksTab === 'hyperlink',
-            separatorBefore: true,
-            shortcut: 'Ctrl+K',
-            onSelect: () => setLinksTab((open) => (open === 'hyperlink' ? null : 'hyperlink')),
-          },
-          {
-            id: 'document.image',
-            label: t('document.image', 'Insert image'),
-            icon: ImagePlus,
-            checked: toolBar === 'picture' || editor.isActive('image'),
-            onSelect: () => setToolBar((open) => (open === 'picture' ? null : 'picture')),
-          },
-          {
-            id: 'document.table',
-            label: t('document.table', 'Insert table'),
-            icon: TableIcon,
-            checked: editor.isActive('table'),
-            onSelect: () => setToolBar((open) => (open === 'table' ? null : 'table')),
-          },
-          {
-            id: 'document.horizontal-rule',
-            label: t('document.horizontalRule', 'Horizontal rule'),
-            icon: Minus,
-            onSelect: () => chain().setHorizontalRule().run(),
-          },
-          {
-            id: 'document.layout',
-            label: t('document.layout', 'Layout'),
-            icon: FilePlus2,
-            submenu: (
-              [
-                ['page-setup', t('document.layoutPageSetup', 'Page Setup')],
-                ['columns', t('document.layoutColumns', 'Columns')],
-                ['breaks', t('document.layoutBreaks', 'Breaks')],
-                ['line-numbers', t('document.layoutLineNumbers', 'Line Numbers')],
-                ['hyphenation', t('document.layoutHyphenation', 'Hyphenation')],
-                ['paragraph', t('document.layoutParagraph', 'Paragraph')],
-                ['arrange', t('document.arrange', 'Arrange')],
-              ] as Array<[LayoutTab, string]>
-            ).map(([id, label]) => ({
-              id: `document.layout.${id}`,
-              label,
-              checked: layoutTab === id,
-              onSelect: () => setLayoutTab(id),
-            })),
-          },
-          {
-            id: 'document.review',
-            label: t('document.review', 'Review'),
-            icon: FilePlus2,
-            submenu: (
-              [
-                ['comments', t('document.reviewComments', 'Comments')],
-                ['tracking', t('document.reviewTracking', 'Tracking')],
-                ['thesaurus', t('document.reviewThesaurus', 'Thesaurus')],
-                ['word-count', t('document.wordCountTitle', 'Word count')],
-              ] as Array<['comments' | 'tracking' | 'thesaurus' | 'word-count', string]>
-            ).map(([id, label]) => ({
-              id: `document.review.${id}`,
-              label,
-              checked: reviewTab === id,
-              onSelect: () => setReviewTab(id),
-            })),
-          },
-          {
-            id: 'document.insert',
-            label: t('document.insert', 'Insert'),
-            icon: FilePlus2,
-            submenu: [
-              {
-                id: 'document.insert.cover-page',
-                label: t('document.coverPage', 'Cover page'),
-                checked: insertOpen,
-                onSelect: () => setInsertOpen((open) => !open),
-              },
-              {
-                id: 'document.insert.blank-page',
-                label: t('document.blankPage', 'Blank page'),
-                onSelect: () => insertBlankPage(editor),
-              },
-              {
-                id: 'document.insert.page-break',
-                label: t('document.pageBreak', 'Page break'),
-                shortcut: 'Ctrl+Enter',
-                onSelect: () => insertPageBreak(editor),
-              },
-              {
-                id: 'document.insert.hyperlink',
-                label: t('document.linkHyperlink', 'Hyperlink'),
-                shortcut: 'Ctrl+K',
-                separatorBefore: true,
-                checked: linksTab === 'hyperlink',
-                onSelect: () => setLinksTab('hyperlink'),
-              },
-              {
-                id: 'document.insert.bookmark',
-                label: t('document.linkBookmark', 'Bookmark'),
-                checked: linksTab === 'bookmark',
-                onSelect: () => setLinksTab('bookmark'),
-              },
-              {
-                id: 'document.insert.cross-reference',
-                label: t('document.linkCrossReference', 'Cross-reference'),
-                checked: linksTab === 'cross-reference',
-                onSelect: () => setLinksTab('cross-reference'),
-              },
-              {
-                id: 'document.insert.field',
-                label: t('document.fieldInsert', 'Insert field'),
-                shortcut: 'Ctrl+F9',
-                checked: fieldsOpen,
-                onSelect: () => setFieldsOpen((open) => !open),
-              },
-              {
-                id: 'document.insert.shapes',
-                label: t('document.shapes', 'Shapes'),
-                separatorBefore: true,
-                checked: shapesTab === 'shapes',
-                onSelect: () => setShapesTab('shapes'),
-              },
-              {
-                id: 'document.insert.smartart',
-                label: t('document.smartArt', 'SmartArt'),
-                checked: smartArtOpen,
-                onSelect: () => setSmartArtOpen(true),
-              },
-              {
-                id: 'document.insert.chart',
-                label: t('document.chart', 'Chart'),
-                checked: chartOpen,
-                onSelect: () => setChartOpen(true),
-              },
-              {
-                id: 'document.insert.icons',
-                label: t('document.icons', 'Icons'),
-                checked: shapesTab === 'icons',
-                onSelect: () => setShapesTab('icons'),
-              },
-              {
-                id: 'document.insert.drawing',
-                label: t('document.drawCanvas', 'Drawing canvas'),
-                checked: drawOpen,
-                onSelect: () => setDrawOpen(true),
-              },
-              {
-                id: 'document.insert.header',
-                label: t('document.header', 'Header'),
-                separatorBefore: true,
-                checked: headerFooterTab === 'header',
-                onSelect: () => setHeaderFooterTab('header'),
-              },
-              {
-                id: 'document.insert.footer',
-                label: t('document.footer', 'Footer'),
-                checked: headerFooterTab === 'footer',
-                onSelect: () => setHeaderFooterTab('footer'),
-              },
-              {
-                id: 'document.insert.page-number',
-                label: t('document.hfPageNumber', 'Page number'),
-                checked: headerFooterTab === 'page-number',
-                onSelect: () => setHeaderFooterTab('page-number'),
-              },
-              {
-                id: 'document.insert.text-box',
-                label: t('document.textBox', 'Text box'),
-                separatorBefore: true,
-                checked: textTab === 'textbox',
-                onSelect: () => setTextTab('textbox'),
-              },
-              {
-                id: 'document.insert.quick-parts',
-                label: t('document.quickParts', 'Quick Parts'),
-                checked: textTab === 'quickparts',
-                onSelect: () => setTextTab('quickparts'),
-              },
-              {
-                id: 'document.insert.wordart',
-                label: t('document.wordArt', 'WordArt'),
-                checked: textTab === 'wordart',
-                onSelect: () => setTextTab('wordart'),
-              },
-              {
-                id: 'document.insert.drop-cap',
-                label: t('document.dropCap', 'Drop cap'),
-                checked: textTab === 'dropcap',
-                onSelect: () => setTextTab('dropcap'),
-              },
-              {
-                id: 'document.insert.signature-line',
-                label: t('document.signatureLine', 'Signature line'),
-                checked: textTab === 'signature',
-                onSelect: () => setTextTab('signature'),
-              },
-              {
-                id: 'document.insert.date-time',
-                label: t('document.dateTime', 'Date & time'),
-                checked: textTab === 'datetime',
-                onSelect: () => setTextTab('datetime'),
-              },
-              {
-                id: 'document.insert.object',
-                label: t('document.object', 'Object'),
-                checked: textTab === 'object',
-                onSelect: () => setTextTab('object'),
-              },
-              {
-                id: 'document.insert.symbol',
-                label: t('document.symSymbols', 'Symbols'),
-                separatorBefore: true,
-                checked: symbolsTab === 'symbols',
-                onSelect: () => setSymbolsTab('symbols'),
-              },
-              {
-                id: 'document.insert.special-character',
-                label: t('document.symSpecial', 'Special characters'),
-                checked: symbolsTab === 'special',
-                onSelect: () => setSymbolsTab('special'),
-              },
-              {
-                id: 'document.insert.equation',
-                label: t('document.symEquation', 'Equation'),
-                shortcut: 'Alt+=',
-                checked: symbolsTab === 'equation',
-                onSelect: () => setSymbolsTab('equation'),
-              },
-              {
-                id: 'document.insert.emoji',
-                label: t('document.symEmoji', 'Emoji'),
-                checked: symbolsTab === 'emoji',
-                onSelect: () => setSymbolsTab('emoji'),
-              },
-            ],
-          },
-          {
-            id: 'document.comment-selection',
-            label: t('document.comment', 'Add comment'),
-            icon: toolbarAnimatedIcon(MessageSquareIcon),
-            onSelect: () => {
-              const { from, to } = editor.state.selection;
-              onAddComment(editor.state.doc.textBetween(from, to, ' '));
-            },
-          },
-          ...(editor.isActive('table')
-            ? [
-                {
-                  id: 'document.table-tools',
-                  label: t('document.tableTools', 'Table'),
-                  icon: TableIcon,
-                  separatorBefore: true,
-                  submenu: [
-                    {
-                      id: 'document.table.add-row',
-                      label: t('document.addRow', '+ Row'),
-                      onSelect: () => chain().addRowAfter().run(),
-                    },
-                    {
-                      id: 'document.table.add-column',
-                      label: t('document.addColumn', '+ Column'),
-                      onSelect: () => chain().addColumnAfter().run(),
-                    },
-                    {
-                      id: 'document.table.delete-row',
-                      label: t('document.deleteRow', '− Row'),
-                      onSelect: () => chain().deleteRow().run(),
-                    },
-                    {
-                      id: 'document.table.delete-column',
-                      label: t('document.deleteColumn', '− Column'),
-                      onSelect: () => chain().deleteColumn().run(),
-                    },
-                    {
-                      id: 'document.table.delete',
-                      label: t('document.deleteTable', 'Delete table'),
-                      destructive: true,
-                      onSelect: () => chain().deleteTable().run(),
-                    },
-                  ],
-                },
-              ]
-            : []),
-          {
-            id: 'edit.undo',
-            label: t('document.undo', 'Undo'),
-            icon: toolbarAnimatedIcon(UndoIcon),
-            shortcut: '⌘Z',
-            separatorBefore: true,
-            onSelect: () => {
-              chain().undo().run();
-              setUndoLabels((labels) => labels.slice(0, -1));
-            },
-            // Multi-level undo dropdown: undo N actions at once.
-            submenu: undoLabels.slice(-10).map((_, index, recent) => {
-              const count = index + 1;
-              const names = undoLabels.slice(-count).reverse().join(', ');
-              void recent;
-              return {
-                id: `edit.undo.${count}`,
-                label: `${t('document.undoActions', { count, defaultValue: `Undo ${count} actions` })}: ${names}`,
-                onSelect: () => {
-                  for (let i = 0; i < count; i += 1) editor.commands.undo();
-                  setUndoLabels((labels) => labels.slice(0, -count));
-                  editor.commands.focus();
-                },
-              };
-            }),
-          },
-          {
-            id: 'edit.redo',
-            label: t('document.redo', 'Redo'),
-            icon: toolbarAnimatedIcon(RedoIcon),
-            shortcut: '⇧⌘Z',
-            onSelect: () => chain().redo().run(),
-          },
-          {
-            id: 'document.editing',
-            label: t('document.editing', 'Editing'),
-            separatorBefore: true,
-            submenu: [
-              {
-                id: 'document.editing.options',
-                label: t('document.editingOptions', 'AutoCorrect / AutoText / Selection…'),
-                checked: editingOpen,
-                onSelect: () => setEditingOpen((open) => !open),
-              },
-              {
-                id: 'document.editing.select-similar',
-                label: t('document.selectSimilar', 'Select text with similar formatting'),
-                onSelect: () => selectSimilarFormatting(editor),
-              },
-              {
-                id: 'document.editing.select-objects',
-                label: t('document.selectObjects', 'Select objects'),
-                onSelect: () => selectAllObjects(editor),
-              },
-              {
-                id: 'document.editing.extend',
-                label: t('document.extendSelection', 'Extend selection (F8)'),
-                shortcut: 'F8',
-                onSelect: () => {
-                  editor.commands.focus();
-                  editor.view.dom.dispatchEvent(
-                    new KeyboardEvent('keydown', { code: 'F8', bubbles: true }),
-                  );
-                },
-              },
-              {
-                id: 'document.editing.autoformat',
-                label: t('document.autoFormatDocument', 'AutoFormat document'),
-                onSelect: () => autoFormatDocument(editor, autoCorrectRef.current),
-              },
-              {
-                id: 'document.editing.dictate',
-                label: t('document.dictate', 'Dictate'),
-                checked: dictateOpen,
-                onSelect: () => setDictateOpen((open) => !open),
-              },
-              {
-                id: 'document.editing.editor-pane',
-                label: t('document.editorPane', 'Editor'),
-                shortcut: 'F7',
-                checked: editorPaneOpen,
-                onSelect: () => setEditorPaneOpen((open) => !open),
-              },
-              {
-                id: 'document.editing.repeat',
-                label: t('document.repeat', 'Repeat'),
-                shortcut: 'F4',
-                onSelect: () => {
-                  editor.commands.focus();
-                  editor.view.dom.dispatchEvent(
-                    new KeyboardEvent('keydown', { code: 'F4', bubbles: true }),
-                  );
-                },
-              },
-            ],
-          },
-          {
-            id: 'document.view',
-            label: t('document.view', 'View'),
-            icon: FilePlus2,
-            separatorBefore: true,
-            submenu: [
-              ...VIEW_MODES.map((mode) => ({
-                id: `document.view.${mode}`,
-                label: t(`document.viewMode.${mode}`, mode),
-                checked: viewSettings.mode === mode,
-                onSelect: () => {
-                  setViewSettings((v) => ({ ...v, mode }));
-                  setViewOpen(true);
-                },
-              })),
-              {
-                id: 'document.view.options',
-                label: t('document.viewOptions', 'View options…'),
-                separatorBefore: true,
-                checked: viewOpen,
-                onSelect: () => setViewOpen((open) => !open),
-              },
-              {
-                id: 'document.view.navigation',
-                label: t('document.viewNavigation', 'Navigation pane'),
-                checked: viewSettings.navigationPane,
-                onSelect: () => {
-                  setViewSettings((v) => ({ ...v, navigationPane: !v.navigationPane }));
-                  setViewOpen(true);
-                },
-              },
-              {
-                id: 'document.view.split',
-                label: t('document.viewSplit', 'Split window'),
-                checked: viewSettings.split,
-                onSelect: () => setViewSettings((v) => ({ ...v, split: !v.split })),
-              },
-            ],
-          },
-          {
-            id: 'document.zoom',
-            label: `${t('document.zoom', 'Zoom')}: ${zoom}%`,
-            icon: ZoomIn,
-            separatorBefore: true,
-            submenu: [
-              ...[50, 75, 100, 125, 150, 200].map((preset) => ({
-                id: `document.zoom.${preset}`,
-                label: `${preset}%`,
-                checked: zoom === preset,
-                onSelect: () => setZoom(preset),
-              })),
-              {
-                id: 'document.zoom.custom',
-                label: t('document.zoomCustom', 'Zoom slider…'),
-                separatorBefore: true,
-                onSelect: () => setToolBar((open) => (open === 'zoom' ? null : 'zoom')),
-              },
-            ],
-          },
+          ...buildWysiwygFocusActionsFormatting({
+            t,
+            editor,
+            setToolBar,
+            setCustomHighlight,
+            setRubyDraft,
+            setFitDraft,
+            applyChangeCase,
+            chain,
+          }),
+          ...buildWysiwygFocusActionsStructure({
+            t,
+            editor,
+            reviewTab,
+            setReviewTab,
+            accessibilityOpen,
+            setAccessibilityOpen,
+            printOpen,
+            setPrintOpen,
+            backstageOpen,
+            setBackstageOpen,
+            linksTab,
+            setLinksTab,
+            layoutTab,
+            setLayoutTab,
+            showMarks,
+            sortHeaderRow,
+            setSortHeaderRow,
+            toolBar,
+            setToolBar,
+            toggleShowMarks,
+            sortBlocks,
+            chain,
+          }),
+          ...buildWysiwygFocusActionsInsertView({
+            onAddComment,
+            t,
+            editor,
+            editingOpen,
+            setEditingOpen,
+            dictateOpen,
+            setDictateOpen,
+            editorPaneOpen,
+            setEditorPaneOpen,
+            insertOpen,
+            setInsertOpen,
+            fieldsOpen,
+            setFieldsOpen,
+            contentControlsOpen,
+            setContentControlsOpen,
+            viewOpen,
+            setViewOpen,
+            shortcutsOpen,
+            setShortcutsOpen,
+            extraBar,
+            setExtraBar,
+            viewSettings,
+            setViewSettings,
+            undoLabels,
+            setUndoLabels,
+            autoCorrectRef,
+            linksTab,
+            setLinksTab,
+            shapesTab,
+            setShapesTab,
+            smartArtOpen,
+            setSmartArtOpen,
+            chartOpen,
+            setChartOpen,
+            drawOpen,
+            setDrawOpen,
+            mailingsOpen,
+            setMailingsOpen,
+            headerFooterTab,
+            setHeaderFooterTab,
+            textTab,
+            setTextTab,
+            symbolsTab,
+            setSymbolsTab,
+            referencesTab,
+            setReferencesTab,
+            designTab,
+            setDesignTab,
+            setToolBar,
+            zoom,
+            setZoom,
+            chain,
+          }),
         ];
       })()
     : [];
@@ -3716,608 +1012,125 @@ export function WysiwygEditor({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {linksTab && editor ? (
-        <DocumentLinksBar
-          key={linksTab}
-          editor={editor}
-          initialTab={linksTab}
-          onClose={() => setLinksTab(null)}
-        />
-      ) : null}
-      {editingOpen && editor ? (
-        <DocumentEditingBar
-          editor={editor}
-          options={autoCorrectOptions}
-          onOptions={(options) => {
-            setAutoCorrectOptions(options);
-            saveAutoCorrectOptions(options);
-          }}
-          userAutoText={userAutoText}
-          onUserAutoText={(entries) => {
-            setUserAutoText(entries);
-            saveUserAutoText(entries);
-          }}
-          onAutoFormat={() => autoFormatDocument(editor, autoCorrectRef.current)}
-          onClose={() => setEditingOpen(false)}
-        />
-      ) : null}
-      {dictateOpen && editor ? (
-        <DocumentDictateBar editor={editor} onClose={() => setDictateOpen(false)} />
-      ) : null}
-      {editorPaneOpen && editor ? (
-        <DocumentEditorBar editor={editor} onClose={() => setEditorPaneOpen(false)} />
-      ) : null}
-      {reviewTab && editor ? (
-        <DocumentReviewBar
-          key={reviewTab}
-          editor={editor}
-          initialTab={reviewTab}
-          onClose={() => setReviewTab(null)}
-        />
-      ) : null}
-      {viewOpen && editor ? (
-        <DocumentViewBar
-          editor={editor}
-          settings={viewSettings}
-          onSettings={setViewSettings}
-          zoom={zoom}
-          onZoom={(value) => setZoom(clampZoom(value))}
-          onClose={() => setViewOpen(false)}
-        />
-      ) : null}
-      {insertOpen && editor ? (
-        <DocumentInsertBar editor={editor} onClose={() => setInsertOpen(false)} />
-      ) : null}
-      {fieldsOpen && editor ? (
-        <DocumentFieldsBar
-          editor={editor}
-          settings={fieldsSettings}
-          onSettings={setFieldsSettings}
-          onClose={() => setFieldsOpen(false)}
-        />
-      ) : null}
-      {customStyles.length ? <style>{customStyleCssRules(customStyles)}</style> : null}
-      {findMode && editor ? (
-        <DocumentFindBar
-          editor={editor}
-          mode={findMode}
-          onModeChange={setFindMode}
-          onClose={() => setFindMode(null)}
-          customStyles={customStyles}
-        />
-      ) : null}
-      {toolBar === 'highlight' ? (
-        <div className="flex shrink-0 flex-wrap items-start gap-3 border-b border-border bg-(--shell-background) px-2 py-2">
-          <div className="flex max-w-56 flex-wrap gap-1">
-            {HIGHLIGHT_COLOURS.map(([name, colour]) => (
-              <button
-                key={colour}
-                type="button"
-                aria-label={t(`document.highlightColour.${name}`, name)}
-                className="size-6 cursor-pointer rounded-sm border border-border"
-                style={{ background: colour }}
-                onClick={() => {
-                  chain().setHighlight({ color: colour }).run();
-                  setToolBar(null);
-                }}
-              />
-            ))}
-            <Button
-              size="sm"
-              variant="ghost"
-              className="h-6 px-1 text-xs"
-              onClick={() => {
-                chain().unsetHighlight().run();
-                setToolBar(null);
-              }}
-            >
-              {t('document.noHighlight', 'No highlight')}
-            </Button>
-          </div>
-          <HexColorPicker color={customHighlight} onChange={setCustomHighlight} />
-          <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-1">
-              <span
-                className="size-6 rounded-sm border border-border"
-                style={{ background: customHighlight }}
-              />
-              <Input
-                value={customHighlight}
-                aria-label={t('document.customHighlight', 'Custom colour…')}
-                className="h-7 w-24 font-mono text-xs"
-                onChange={(event) => setCustomHighlight(event.target.value)}
-              />
-            </div>
-            <Button
-              size="sm"
-              className="h-7 text-xs"
-              disabled={!/^#[0-9a-f]{6}$/i.test(customHighlight)}
-              onClick={() => {
-                chain().setHighlight({ color: customHighlight.toLowerCase() }).run();
-                setToolBar(null);
-              }}
-            >
-              {t('document.apply', 'Apply')}
-            </Button>
-          </div>
-          <span className="flex-1" />
-          <Button
-            size="sm"
-            variant="ghost"
-            className="size-7 p-0"
-            aria-label={t('document.close', 'Close')}
-            onClick={() => setToolBar(null)}
-          >
-            <HoverAnimatedIcon icon={XIcon} size={15} />
-          </Button>
-        </div>
-      ) : null}
-      {toolBar === 'colour' ? (
-        <div className="flex shrink-0 items-center gap-3 border-b border-border bg-(--shell-background) px-2 py-2">
-          <HexColorPicker color={customColour} onChange={setCustomColour} />
-          <div className="flex items-center gap-1">
-            <span
-              className="size-6 rounded-sm border border-border"
-              style={{ background: customColour }}
-            />
-            <Input
-              value={customColour}
-              aria-label={t('document.customColour', 'Custom colour…')}
-              className="h-7 w-24 font-mono text-xs"
-              onChange={(event) => setCustomColour(event.target.value)}
-            />
-          </div>
-          <Button
-            size="sm"
-            className="h-7 text-xs"
-            disabled={!/^#[0-9a-f]{6}$/i.test(customColour)}
-            onClick={() => {
-              chain().setMark('textColour', { color: customColour.toLowerCase() }).run();
-              setToolBar(null);
-            }}
-          >
-            {t('document.apply', 'Apply')}
-          </Button>
-          <span className="flex-1" />
-          <Button
-            size="sm"
-            variant="ghost"
-            className="size-7 p-0"
-            aria-label={t('document.close', 'Close')}
-            onClick={() => setToolBar(null)}
-          >
-            <HoverAnimatedIcon icon={XIcon} size={15} />
-          </Button>
-        </div>
-      ) : null}
-      {toolBar === 'font' ? (
-        <div className="flex h-9 shrink-0 items-center gap-1 border-b border-border bg-(--shell-background) px-2">
-          <Input
-            value={customFamily}
-            autoFocus
-            placeholder={t('document.fontFamilyPlaceholder', 'Font family…')}
-            aria-label={t('document.fontFamily', 'Font')}
-            className="h-7 max-w-56 text-xs"
-            onChange={(event) => setCustomFamily(event.target.value)}
-          />
-          <OptionalNumericInput
-            id="document-custom-font-size"
-            value={customSize ? Number(customSize) : null}
-            min={1}
-            max={1638}
-            step={0.5}
-            unit="pt"
-            aria-label={t('document.fontSize', 'Font size')}
-            className="h-7 w-20 text-xs"
-            onChange={(next) => setCustomSize(next === null ? '' : String(next))}
-          />
-          <Button
-            size="sm"
-            className="h-7 text-xs"
-            onClick={() => {
-              const format = normalizeCharacterFormat(editor.getAttributes('characterFormat'));
-              const next = normalizeCharacterFormat({
-                ...format,
-                fontFamily: customFamily.trim() || null,
-                fontSizePt: customSize ? Number(customSize) : null,
-              });
-              if (isEmptyCharacterFormat(next)) chain().unsetMark('characterFormat').run();
-              else chain().setMark('characterFormat', next).run();
-              setToolBar(null);
-            }}
-          >
-            {t('document.apply', 'Apply')}
-          </Button>
-          <span className="flex-1" />
-          <Button
-            size="sm"
-            variant="ghost"
-            className="size-7 p-0"
-            aria-label={t('document.close', 'Close')}
-            onClick={() => setToolBar(null)}
-          >
-            <HoverAnimatedIcon icon={XIcon} size={15} />
-          </Button>
-        </div>
-      ) : null}
-      {toolBar === 'character-layout' ? (
-        <div className="flex h-9 shrink-0 items-center gap-1 border-b border-border bg-(--shell-background) px-2">
-          <Input
-            value={rubyDraft}
-            autoFocus
-            placeholder={t('document.phoneticGuidePlaceholder', 'Phonetic guide (ruby)…')}
-            aria-label={t('document.phoneticGuide', 'Phonetic guide')}
-            className="h-7 max-w-56 text-xs"
-            onChange={(event) => setRubyDraft(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Escape') setToolBar(null);
-            }}
-          />
-          <OptionalNumericInput
-            id="document-fit-text-width"
-            value={fitDraft ? Number(fitDraft) : null}
-            min={0.1}
-            max={50}
-            step={0.1}
-            unit="cm"
-            aria-label={t('document.fitTextWidth', 'Fit text width (cm)')}
-            className="h-7 w-20 text-xs"
-            onChange={(next) => setFitDraft(next === null ? '' : String(next))}
-          />
-          <Button
-            size="sm"
-            className="h-7 text-xs"
-            onClick={() => {
-              const format = normalizeCharacterFormat(editor.getAttributes('characterFormat'));
-              const next = normalizeCharacterFormat({
-                ...format,
-                rubyText: rubyDraft.trim() || null,
-                rubyAlign: rubyDraft.trim() ? (format.rubyAlign ?? 'center') : null,
-                fitTextWidthCm: fitDraft ? Number(fitDraft) : null,
-              });
-              if (isEmptyCharacterFormat(next)) chain().unsetMark('characterFormat').run();
-              else chain().setMark('characterFormat', next).run();
-              setToolBar(null);
-            }}
-          >
-            {t('document.apply', 'Apply')}
-          </Button>
-          <span className="flex-1" />
-          <Button
-            size="sm"
-            variant="ghost"
-            className="size-7 p-0"
-            aria-label={t('document.close', 'Close')}
-            onClick={() => setToolBar(null)}
-          >
-            <HoverAnimatedIcon icon={XIcon} size={15} />
-          </Button>
-        </div>
-      ) : null}
-      {toolBar === 'table' && editor ? (
-        <DocumentTableBar editor={editor} onClose={() => setToolBar(null)} />
-      ) : null}
-      {toolBar === 'picture' && editor ? (
-        <DocumentPictureBar editor={editor} onClose={() => setToolBar(null)} />
-      ) : null}
-      {chartOpen && editor ? (
-        <DocumentChartBar editor={editor} onClose={() => setChartOpen(false)} />
-      ) : null}
-      {headerFooterTab && onPageSetup ? (
-        <DocumentHeaderFooterBar
-          pageSetup={pageSetup}
-          title={documentTitle ?? ''}
-          initialTab={headerFooterTab}
-          onPageSetup={onPageSetup}
-          onClose={() => setHeaderFooterTab(null)}
-        />
-      ) : null}
-      {layoutTab && editor && onPageSetup ? (
-        <DocumentLayoutBar
-          key={layoutTab}
-          editor={editor}
-          pageSetup={pageSetup}
-          initialTab={layoutTab}
-          onPageSetup={onPageSetup}
-          onClose={() => setLayoutTab(null)}
-        />
-      ) : null}
-      {smartArtOpen && editor ? (
-        <DocumentSmartArtBar editor={editor} onClose={() => setSmartArtOpen(false)} />
-      ) : null}
-      {drawOpen && editor ? (
-        <DocumentDrawBar editor={editor} onClose={() => setDrawOpen(false)} />
-      ) : null}
-      {symbolsTab && editor ? (
-        <DocumentSymbolsBar
-          key={symbolsTab}
-          editor={editor}
-          initialTab={symbolsTab}
-          autoCorrectOptions={autoCorrectOptions}
-          onAutoCorrectOptions={(options) => {
-            setAutoCorrectOptions(options);
-            saveAutoCorrectOptions(options);
-          }}
-          onClose={() => setSymbolsTab(null)}
-        />
-      ) : null}
-      {shapesTab && editor ? (
-        <DocumentShapesBar
-          key={shapesTab}
-          editor={editor}
-          initialTab={shapesTab}
-          onClose={() => setShapesTab(null)}
-        />
-      ) : null}
-      {textTab && editor ? (
-        <DocumentTextBar
-          key={textTab}
-          editor={editor}
-          initialTab={textTab}
-          documentTitle={documentTitle}
-          onClose={() => setTextTab(null)}
-        />
-      ) : null}
-      {toolBar === 'zoom' ? (
-        <div className="flex h-9 shrink-0 items-center gap-2 border-b border-border bg-(--shell-background) px-2">
-          <span className="text-xs text-muted-foreground">{ZOOM_MIN}%</span>
-          <Slider
-            className="w-56"
-            min={ZOOM_MIN}
-            max={ZOOM_MAX}
-            step={5}
-            value={[zoom]}
-            aria-label={t('document.zoom', 'Zoom')}
-            onValueChange={(value) =>
-              setZoom(clampZoom(Array.isArray(value) ? (value[0] ?? 100) : value))
-            }
-          />
-          <span className="text-xs text-muted-foreground">{ZOOM_MAX}%</span>
-          <div className="flex items-center gap-0.5">
-            <NumericInput
-              id="document-zoom-percent"
-              min={ZOOM_MIN}
-              max={ZOOM_MAX}
-              step={5}
-              unit="%"
-              value={zoom}
-              aria-label={t('document.zoomPercent', 'Zoom percentage')}
-              className="h-7 w-16 text-xs"
-              onChange={(next) => setZoom(clampZoom(next))}
-            />
-          </div>
-          <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setZoom(100)}>
-            100%
-          </Button>
-          <span className="flex-1" />
-          <Button
-            size="sm"
-            variant="ghost"
-            className="size-7 p-0"
-            aria-label={t('document.close', 'Close')}
-            onClick={() => setToolBar(null)}
-          >
-            <HoverAnimatedIcon icon={XIcon} size={15} />
-          </Button>
-        </div>
-      ) : null}
-      {editor &&
-      [
-        'image',
-        'documentShape',
-        'documentDrawing',
-        'documentChart',
-        'documentSmartArt',
-        'table',
-      ].some((type) => editor.isActive(type)) ? (
-        <div className="relative">
-          <Button
-            size="sm"
-            variant="secondary"
-            className="absolute right-3 top-2 z-10 h-6 px-2 text-xs shadow"
-            onClick={() => setLayoutTab('arrange')}
-          >
-            {t('document.arrangeLayoutOptions', 'Layout Options')}
-          </Button>
-        </div>
-      ) : null}
-      {/* Page surface */}
-      <div
-        className={`min-h-0 flex-1 overflow-auto px-6 py-6 ${viewSettings.mode === 'focus' ? 'bg-black' : viewSettings.mode === 'web' ? 'bg-background' : 'bg-muted/40'}`}
-        onWheel={(event) => {
-          if (event.ctrlKey || event.metaKey) {
-            event.preventDefault();
-            setZoom((value) => clampZoom(value + (event.deltaY < 0 ? 10 : -10)));
-          }
+      <WysiwygEditorBars
+        {...{
+          pageSetup,
+          onPageSetup,
+          documentTitle,
+          customStyles,
+          effectiveStyles,
+          t,
+          editor,
+          findMode,
+          setFindMode,
+          editingOpen,
+          setEditingOpen,
+          dictateOpen,
+          setDictateOpen,
+          editorPaneOpen,
+          setEditorPaneOpen,
+          reviewTab,
+          setReviewTab,
+          insertOpen,
+          setInsertOpen,
+          fieldsOpen,
+          setFieldsOpen,
+          contentControlsOpen,
+          setContentControlsOpen,
+          fieldsSettings,
+          setFieldsSettings,
+          viewOpen,
+          setViewOpen,
+          accessibilityOpen,
+          setAccessibilityOpen,
+          printOpen,
+          setPrintOpen,
+          shortcutsOpen,
+          setShortcutsOpen,
+          backstageOpen,
+          setBackstageOpen,
+          extraBar,
+          setExtraBar,
+          openExtraBar,
+          keytipsOpen,
+          viewSettings,
+          setViewSettings,
+          autoCorrectOptions,
+          setAutoCorrectOptions,
+          userAutoText,
+          setUserAutoText,
+          autoCorrectRef,
+          linksTab,
+          setLinksTab,
+          shapesTab,
+          setShapesTab,
+          smartArtOpen,
+          setSmartArtOpen,
+          chartOpen,
+          setChartOpen,
+          drawOpen,
+          setDrawOpen,
+          mailingsOpen,
+          setMailingsOpen,
+          headerFooterTab,
+          setHeaderFooterTab,
+          textTab,
+          setTextTab,
+          symbolsTab,
+          setSymbolsTab,
+          layoutTab,
+          setLayoutTab,
+          referencesTab,
+          setReferencesTab,
+          designTab,
+          setDesignTab,
+          toolBar,
+          setToolBar,
+          customHighlight,
+          setCustomHighlight,
+          customColour,
+          setCustomColour,
+          customFamily,
+          setCustomFamily,
+          rubyDraft,
+          setRubyDraft,
+          fitDraft,
+          setFitDraft,
+          customSize,
+          setCustomSize,
+          zoom,
+          setZoom,
+          runShortcut,
+          chain,
+          viewStatus,
         }}
-        onKeyDown={(event) => {
-          setCapsLock(event.getModifierState?.('CapsLock') ?? false);
-          setNumLock(event.getModifierState?.('NumLock') ?? false);
+      />
+      <WysiwygEditorPage
+        {...{
+          pageSetup,
+          documentTitle,
+          design,
+          t,
+          editor,
+          setEditorPaneOpen,
+          setReviewTab,
+          setAccessibilityOpen,
+          setPrintOpen,
+          viewSettings,
+          setViewSettings,
+          setCapsLock,
+          setNumLock,
+          showMarks,
+          setToolBar,
+          zoom,
+          setZoom,
+          viewEntries,
+          viewStatus,
+          immersive,
+          pageBackground,
+          pageColour,
         }}
-      >
-        {viewSettings.rulers ? (
-          <div
-            aria-hidden
-            className="mx-auto flex justify-between text-[9px] text-muted-foreground"
-            style={{ width: `min(100%, ${PAPER_WIDTH_CM[pageSetup.paper]}cm)` }}
-          >
-            {rulerTicks(PAPER_WIDTH_CM[pageSetup.paper]).map((tick) => (
-              <span key={tick.cm} className={tick.major ? '' : 'opacity-40'}>
-                {tick.label ?? '|'}
-              </span>
-            ))}
-          </div>
-        ) : null}
-        <div className={viewSettings.split ? 'grid grid-cols-2 gap-4' : undefined}>
-          <div
-            className={`dockflow-doc-page dockflow-doc-editor mx-auto rounded-sm${showMarks ? ' dockflow-doc-show-marks' : ''} dockflow-doc-view-${viewSettings.mode}${viewSettings.mode === 'outline' && !viewSettings.outlineShowFormatting ? ' dockflow-doc-outline-plain' : ''}${viewSettings.mode === 'outline' && viewSettings.outlineFirstLineOnly ? ' dockflow-doc-outline-first-line' : ''}`}
-            style={{
-              width:
-                viewSettings.mode === 'web' || viewSettings.mode === 'draft'
-                  ? '100%'
-                  : viewSettings.mode === 'immersive'
-                    ? `min(100%, ${immersive.columnWidthCh}ch)`
-                    : viewSettings.mode === 'read'
-                      ? 'min(100%, 1100px)'
-                      : `min(100%, ${resolveLayout(pageSetup, { widthCm: PAPER_WIDTH_CM[pageSetup.paper], heightCm: PAPER_WIDTH_CM[pageSetup.paper] * 1.414 }).widthCm}cm)`,
-              padding:
-                viewSettings.mode === 'web' || viewSettings.mode === 'draft'
-                  ? '1rem'
-                  : `${pageSetup.marginCm + (pageSetup.gutterPosition === 'top' ? (pageSetup.gutterCm ?? 0) : 0)}cm ${pageSetup.marginCm}cm ${pageSetup.marginCm}cm ${pageSetup.marginCm + (pageSetup.gutterPosition !== 'top' ? (pageSetup.gutterCm ?? 0) : 0)}cm`,
-              fontFamily:
-                viewSettings.draftFont && viewSettings.mode === 'draft'
-                  ? 'ui-monospace, monospace'
-                  : pageSetup.fontFamily,
-              fontSize: `${pageSetup.fontSizePt * (viewSettings.mode === 'read' ? viewSettings.readTextSize / 100 : 1)}pt`,
-              zoom: zoom / 100,
-              background: pageBackground,
-              color: pageColour,
-              backgroundImage: viewSettings.gridlines
-                ? `linear-gradient(to right, rgb(127 127 127 / 0.18) 1px, transparent 1px), linear-gradient(to bottom, rgb(127 127 127 / 0.18) 1px, transparent 1px)`
-                : undefined,
-              backgroundSize: viewSettings.gridlines
-                ? `${viewSettings.grid.spacingCm}cm ${viewSettings.grid.spacingCm}cm`
-                : undefined,
-              backgroundPosition: viewSettings.gridlines
-                ? `${viewSettings.grid.originXCm}cm ${viewSettings.grid.originYCm}cm`
-                : undefined,
-              lineHeight: viewSettings.mode === 'immersive' ? immersive.lineHeight : undefined,
-              letterSpacing:
-                viewSettings.mode === 'immersive' ? `${immersive.letterSpacingEm}em` : undefined,
-              marginLeft: viewSettings.verticalRuler ? '1.5rem' : undefined,
-            }}
-          >
-            {(() => {
-              const resolved = resolveHeaderFooter(headerFooterConfig(pageSetup), {
-                page: 1,
-                title: documentTitle ?? '',
-              });
-              const zoneRow = (zones: typeof resolved.header, className: string) =>
-                zones.left || zones.center || zones.right ? (
-                  <div
-                    className={`grid grid-cols-[1fr_auto_1fr] text-[0.85em] opacity-60 ${className}`}
-                  >
-                    <span>{zones.left}</span>
-                    <span className="text-center">{zones.center}</span>
-                    <span className="text-right">{zones.right}</span>
-                  </div>
-                ) : null;
-              return (
-                <>
-                  {resolved.marginPageNumber ? (
-                    <div
-                      className={`text-[0.85em] opacity-60 ${resolved.marginSide === 'right' ? 'text-right' : ''}`}
-                    >
-                      {resolved.marginPageNumber}
-                    </div>
-                  ) : null}
-                  {zoneRow(resolved.header, 'mb-6')}
-                  <div
-                    style={{
-                      columnCount:
-                        viewSettings.mode === 'read'
-                          ? viewSettings.readColumns
-                          : resolveLayout(pageSetup).columns.count,
-                      columnGap: `${resolveLayout(pageSetup).columns.spacingCm}cm`,
-                      columnRule: resolveLayout(pageSetup).columns.lineBetween
-                        ? '1px solid currentColor'
-                        : undefined,
-                      hyphens:
-                        resolveLayout(pageSetup).hyphenation.mode === 'automatic'
-                          ? 'auto'
-                          : 'manual',
-                    }}
-                  >
-                    <EditorContent editor={editor} />
-                  </div>
-                  {zoneRow(resolved.footer, 'mt-6')}
-                </>
-              );
-            })()}
-          </div>
-          {viewSettings.split ? (
-            <div
-              className="dockflow-doc-page mx-auto overflow-auto rounded-sm p-6"
-              style={{ background: pageBackground, color: pageColour, zoom: zoom / 100 }}
-              aria-label={t('document.viewSplitPane', 'Split view (same document)')}
-            >
-              {viewEntries.map((entry) => (
-                <p
-                  key={entry.index}
-                  style={{
-                    fontWeight: entry.level ? 700 : undefined,
-                    fontSize: entry.level ? `${1.6 - entry.level * 0.1}em` : undefined,
-                  }}
-                >
-                  {entry.text || '\u00a0'}
-                </p>
-              ))}
-            </div>
-          ) : null}
-        </div>
-      </div>
-      <div className="flex h-7 shrink-0 flex-wrap items-center gap-3 border-t border-border bg-(--shell-background) px-2 text-[11px] text-muted-foreground">
-        {VIEW_MODES.map((mode) => (
-          <button
-            key={mode}
-            type="button"
-            className={
-              viewSettings.mode === mode ? 'font-semibold text-foreground capitalize' : 'capitalize'
-            }
-            onClick={() => setViewSettings((v) => ({ ...v, mode }))}
-          >
-            {t(`document.viewMode.${mode}`, mode)}
-          </button>
-        ))}
-        {viewSettings.statusItems.includes('page') ? (
-          <span>
-            {t('document.viewPage', 'Page')} {viewStatus.page} / {viewStatus.pages}
-          </span>
-        ) : null}
-        {viewSettings.statusItems.includes('words') ? (
-          <button type="button" onClick={() => setReviewTab('word-count')}>
-            {viewStatus.words} {t('document.words', 'words')}
-          </button>
-        ) : null}
-        {viewSettings.statusItems.includes('proofing') ? (
-          <button type="button" onClick={() => setEditorPaneOpen(true)}>
-            {t('document.proofing', 'Proofing')}: {viewStatus.proofingIssues}
-          </button>
-        ) : null}
-        {viewSettings.statusItems.includes('language') ? <span>{viewStatus.language}</span> : null}
-        {viewSettings.statusItems.includes('track-changes') ? (
-          <span>
-            {t('document.trackChanges', 'Track changes')}:{' '}
-            {viewStatus.trackChanges ? t('document.on', 'on') : t('document.off', 'off')}
-          </span>
-        ) : null}
-        {viewSettings.statusItems.includes('section') ? (
-          <span>
-            {t('document.section', 'Section')} {viewStatus.section}
-          </span>
-        ) : null}
-        {viewSettings.statusItems.includes('line-column') ? (
-          <span>
-            {t('document.line', 'Line')} {viewStatus.line}, {t('document.column', 'Column')}{' '}
-            {viewStatus.column}
-          </span>
-        ) : null}
-        {viewSettings.statusItems.includes('locks') ? (
-          <span>
-            Caps {viewStatus.capsLock ? 'on' : 'off'} · Num {viewStatus.numLock ? 'on' : 'off'}
-          </span>
-        ) : null}
-        <span className="flex-1" />
-        <button type="button" onClick={() => setZoom((v) => clampZoom(v - 10))}>
-          −
-        </button>
-        <button type="button" onClick={() => setToolBar('zoom')}>
-          {zoom}%
-        </button>
-        <button type="button" onClick={() => setZoom((v) => clampZoom(v + 10))}>
-          +
-        </button>
-      </div>
+      />
     </div>
   );
 }

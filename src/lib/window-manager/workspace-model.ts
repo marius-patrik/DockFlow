@@ -1,4 +1,7 @@
+import { type DisplayZoneLayoutId, isDisplayZoneLayoutId } from './display-zones';
+import { type LayoutPreset, parseLayoutPresets } from './layout-presets';
 import { parseScratchpad, type ScratchpadEntry } from './scratchpad';
+import { parseStackingOrder } from './stacking-order';
 import { parseWindowRules, type WindowRule } from './window-rules';
 import { isTilingLayoutId, type TilingLayoutId, type WindowRect } from './window-types';
 
@@ -36,6 +39,12 @@ export interface WindowsMeta {
   showDesktopRestore: string[];
   /** Scratchpad / special workspace entries (slice 6). */
   scratchpad: ScratchpadEntry[];
+  /** Named layout presets (slice 7). */
+  presets: LayoutPreset[];
+  /** Virtual display zones inside the viewport (slice 8). */
+  displayZones: DisplayZoneLayoutId;
+  /** Floating-window stacking order, bottom -> top (slice 11). */
+  stackingOrder: string[];
 }
 
 export function defaultWindowsMeta(): WindowsMeta {
@@ -50,6 +59,9 @@ export function defaultWindowsMeta(): WindowsMeta {
     sticky: [],
     showDesktopRestore: [],
     scratchpad: [],
+    presets: [],
+    displayZones: 'single',
+    stackingOrder: [],
   };
 }
 
@@ -128,6 +140,9 @@ export function parseWindowsMeta(value: unknown): WindowsMeta {
       ? [...new Set(raw.showDesktopRestore.filter((id): id is string => typeof id === 'string'))]
       : [],
     scratchpad: parseScratchpad(raw.scratchpad),
+    presets: parseLayoutPresets(raw.presets),
+    displayZones: isDisplayZoneLayoutId(raw.displayZones) ? raw.displayZones : 'single',
+    stackingOrder: parseStackingOrder(raw.stackingOrder),
   };
 }
 

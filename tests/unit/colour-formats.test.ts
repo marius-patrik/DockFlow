@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { isCssColor } from '@/lib/color/is-css-color';
 import { NAMED_CSS_COLORS } from '@/lib/color/named-css-colors';
 import { parseCssColor } from '@/lib/color/parse-css-color';
-import { defaultValues } from '@/lib/settings';
+import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { validateSettings } from '@/lib/settings-validation';
 
 describe('colour format freedom (§A)', () => {
@@ -78,7 +78,7 @@ describe('colour format freedom (§A)', () => {
   });
 
   test('settings colour fields accept every CSS format', () => {
-    const values = { ...defaultValues() };
+    const values = { ...SETTING_DEFAULTS };
     const colourKey = Object.keys(values).find(
       (key) => typeof values[key] === 'string' && String(values[key]).startsWith('#'),
     ) as string;

@@ -1,5 +1,3 @@
-// wisp-js ships no TypeScript types.
-// @ts-expect-error untyped package
 import { server as wispServer } from '@mercuryworkshop/wisp-js/server';
 import { blocklistRegexes } from '../../lib/browser-blocklist';
 

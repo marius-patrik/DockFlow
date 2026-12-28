@@ -1,68 +1,24 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { UniverSheetsCorePreset } from '@univerjs/preset-sheets-core';
-import UniverPresetSheetsCoreEnUS from '@univerjs/preset-sheets-core/locales/en-US';
-import { createUniver, LocaleType, mergeLocales } from '@univerjs/presets';
 import '@univerjs/preset-sheets-core/lib/index.css';
-import { Calculator, Download, FilePlus2, Save, Table2, Trash2, Upload } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Table2, Trash2 } from 'lucide-react';
 import { PanelLoading, SignInRequired } from '@/components/PanelStates';
+import { SheetCalculationSection } from '@/components/sheet/sheet-calculation-section';
+import { SheetChartsSection } from '@/components/sheet/sheet-charts-section';
 import { SheetClipboardSection } from '@/components/sheet/sheet-clipboard-section';
 import { SheetDataSection } from '@/components/sheet/sheet-data-section';
 import { SheetFileSection } from '@/components/sheet/sheet-file-section';
 import { SheetFindSection } from '@/components/sheet/sheet-find-section';
+import { SheetForecastSection } from '@/components/sheet/sheet-forecast-section';
 import { SheetFormatSection } from '@/components/sheet/sheet-format-section';
 import { SheetFunctionsSection } from '@/components/sheet/sheet-functions-section';
+import { SheetReviewSection } from '@/components/sheet/sheet-review-section';
 import { SheetRulesSection } from '@/components/sheet/sheet-rules-section';
-import {
-  type SheetStructureOp,
-  SheetStructureSection,
-} from '@/components/sheet/sheet-structure-section';
+import { SheetStylesSection } from '@/components/sheet/sheet-styles-section';
+import { SheetViewSection } from '@/components/sheet/sheet-view-section';
+import { SheetWhatIfSection } from '@/components/sheet/sheet-what-if-section';
 import { toast } from '@/components/ui/toast';
-import { useSession } from '@/lib/auth-client';
-import { blankWorkbook, type SheetWorkbook, sheetWorkbookSchema } from '@/lib/sheet-model';
-import { useToolbarContributions } from '@/lib/toolbar';
-import { useTRPC } from '@/lib/trpc';
-
-const LOCAL_KEY = 'dockflow-sheet-workbook';
-
-interface UniverHandle {
-  save: () => SheetWorkbook;
-  load: (workbook: SheetWorkbook) => void;
-  dispose: () => void;
-}
-
-function mountUniver(container: HTMLElement, workbook: SheetWorkbook): UniverHandle {
-  const { univer, univerAPI } = createUniver({
-    locale: LocaleType.EN_US,
-    locales: { [LocaleType.EN_US]: mergeLocales(UniverPresetSheetsCoreEnUS) },
-    presets: [UniverSheetsCorePreset({ container })],
-  });
-  let current = univerAPI.createWorkbook(workbook as never);
-  return {
-    save: () => sheetWorkbookSchema.parse(current.save()),
-    load: (next) => {
-      const previous = current.getId();
-      current = univerAPI.createWorkbook(next as never);
-      univerAPI.disposeUnit(previous);
-    },
-    dispose: () => univer.dispose(),
-  };
-}
-
-function downloadBase64(name: string, dataBase64: string) {
-  const bytes = Uint8Array.from(atob(dataBase64), (c) => c.charCodeAt(0));
-  const url = URL.createObjectURL(
-    new Blob([bytes], {
-      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    }),
-  );
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(url);
-}
+import { blankWorkbook, sheetWorkbookSchema } from '@/lib/sheet-model';
+import { SheetSidebarSections } from './SheetPanel/sidebar-sections';
+import { useSheetPanel } from './SheetPanel/use-sheet-panel';
 
 /**
  * Sheet panel: Univer renders the grid; calculation, xlsx conversion and
@@ -70,277 +26,94 @@ function downloadBase64(name: string, dataBase64: string) {
  * the global toolbar, per shell rules.
  */
 export function SheetPanel() {
-  const { t } = useTranslation();
-  const { data: session, isPending } = useSession();
-  const trpc = useTRPC();
-  const queryClient = useQueryClient();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const univerRef = useRef<UniverHandle | null>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
-  const [workbookId, setWorkbookId] = useState<number | null>(null);
-  const [name, setName] = useState('Untitled workbook');
-  const [dirty, setDirty] = useState(false);
-
-  const list = useQuery({ ...trpc.sheet.list.queryOptions(), enabled: Boolean(session) });
-  const create = useMutation(trpc.sheet.create.mutationOptions());
-  const update = useMutation(trpc.sheet.update.mutationOptions());
-  const remove = useMutation(trpc.sheet.delete.mutationOptions());
-  const calculate = useMutation(trpc.sheet.calculate.mutationOptions());
-  const importXlsx = useMutation(trpc.sheet.importXlsx.mutationOptions());
-  const importDelimited = useMutation(trpc.sheet.importDelimited.mutationOptions());
-  const exportDelimited = useMutation(trpc.sheet.exportDelimited.mutationOptions());
-  const duplicate = useMutation(trpc.sheet.duplicate.mutationOptions());
-  const templates = useQuery({ ...trpc.sheet.templates.queryOptions(), enabled: Boolean(session) });
-  const createFromTemplate = useMutation(trpc.sheet.createFromTemplate.mutationOptions());
-  const exportXlsx = useMutation(trpc.sheet.exportXlsx.mutationOptions());
-  const evaluateRules = useMutation(trpc.sheet.evaluateRules.mutationOptions());
-  const inspect = useMutation(trpc.sheet.inspect.mutationOptions());
-  const accessibility = useMutation(trpc.sheet.accessibility.mutationOptions());
-  const compatibility = useMutation(trpc.sheet.compatibility.mutationOptions());
-  const removePersonal = useMutation(trpc.sheet.removePersonalInfo.mutationOptions());
-  const saveAs = useMutation(trpc.sheet.saveAs.mutationOptions());
-  const setFinal = useMutation(trpc.sheet.setFinal.mutationOptions());
-  const find = useMutation(trpc.sheet.find.mutationOptions());
-  const replace = useMutation(trpc.sheet.replace.mutationOptions());
-  const goTo = useMutation(trpc.sheet.goTo.mutationOptions());
-  const goToSpecial = useMutation(trpc.sheet.goToSpecial.mutationOptions());
-  const sortSheet = useMutation(trpc.sheet.sort.mutationOptions());
-  const autoFilter = useMutation(trpc.sheet.autoFilter.mutationOptions());
-  const applyFilter = useMutation(trpc.sheet.applyFilter.mutationOptions());
-  const clearFilter = useMutation(trpc.sheet.clearFilter.mutationOptions());
-  const removeDuplicates = useMutation(trpc.sheet.removeDuplicates.mutationOptions());
-  const textToColumns = useMutation(trpc.sheet.textToColumns.mutationOptions());
-  const copyCells = useMutation(trpc.sheet.copy.mutationOptions());
-  const pasteCells = useMutation(trpc.sheet.paste.mutationOptions());
-  const cutCells = useMutation(trpc.sheet.cut.mutationOptions());
-  const fillCells = useMutation(trpc.sheet.fill.mutationOptions());
-  const seriesCells = useMutation(trpc.sheet.series.mutationOptions());
-  const autoSumCells = useMutation(trpc.sheet.autoSum.mutationOptions());
-  const formatCells = useMutation(trpc.sheet.format.mutationOptions());
-  const mergeCellsMut = useMutation(trpc.sheet.mergeCells.mutationOptions());
-  const unmergeCellsMut = useMutation(trpc.sheet.unmergeCells.mutationOptions());
-  const structureMutations: Record<
-    SheetStructureOp,
-    { mutateAsync: (input: never) => Promise<{ workbook: SheetWorkbook }> }
-  > = {
-    insertCells: useMutation(trpc.sheet.insertCells.mutationOptions()),
-    deleteCells: useMutation(trpc.sheet.deleteCells.mutationOptions()),
-    insertRows: useMutation(trpc.sheet.insertRows.mutationOptions()),
-    deleteRows: useMutation(trpc.sheet.deleteRows.mutationOptions()),
-    insertColumns: useMutation(trpc.sheet.insertColumns.mutationOptions()),
-    deleteColumns: useMutation(trpc.sheet.deleteColumns.mutationOptions()),
-    clearRange: useMutation(trpc.sheet.clearRange.mutationOptions()),
-    rowHeight: useMutation(trpc.sheet.rowHeight.mutationOptions()),
-    columnWidth: useMutation(trpc.sheet.columnWidth.mutationOptions()),
-    setHidden: useMutation(trpc.sheet.setHidden.mutationOptions()),
-    insertSheet: useMutation(trpc.sheet.insertSheet.mutationOptions()),
-    deleteSheet: useMutation(trpc.sheet.deleteSheet.mutationOptions()),
-    renameSheet: useMutation(trpc.sheet.renameSheet.mutationOptions()),
-    moveSheet: useMutation(trpc.sheet.moveSheet.mutationOptions()),
-    copySheet: useMutation(trpc.sheet.copySheet.mutationOptions()),
-    sheetTabColor: useMutation(trpc.sheet.sheetTabColor.mutationOptions()),
-    sheetHidden: useMutation(trpc.sheet.sheetHidden.mutationOptions()),
-  };
-
-  useEffect(() => {
-    if (!containerRef.current || univerRef.current) return;
-    let initial = blankWorkbook();
-    try {
-      const local = localStorage.getItem(LOCAL_KEY);
-      if (local) initial = sheetWorkbookSchema.parse(JSON.parse(local));
-    } catch {
-      // Corrupt local mirror: start blank, server copy is authoritative.
-    }
-    setName(initial.name);
-    const handle = mountUniver(containerRef.current, initial);
-    univerRef.current = handle;
-    const timer = window.setInterval(() => {
-      try {
-        localStorage.setItem(LOCAL_KEY, JSON.stringify(handle.save()));
-      } catch {
-        // Snapshot mid-edit can be transiently invalid; next tick retries.
-      }
-    }, 5000);
-    return () => {
-      window.clearInterval(timer);
-      handle.dispose();
-      univerRef.current = null;
-    };
-  }, []);
-
-  const snapshot = useCallback((): SheetWorkbook | null => {
-    try {
-      return univerRef.current?.save() ?? null;
-    } catch {
-      toast.add({ type: 'error', title: 'Workbook is not ready yet' });
-      return null;
-    }
-  }, []);
-
-  const loadWorkbook = useCallback((workbook: SheetWorkbook, id: number | null) => {
-    univerRef.current?.load(workbook);
-    setWorkbookId(id);
-    setName(workbook.name);
-    setDirty(false);
-    localStorage.setItem(LOCAL_KEY, JSON.stringify(workbook));
-  }, []);
-
-  const save = useCallback(async () => {
-    const workbook = snapshot();
-    if (!workbook) return;
-    const named = { ...workbook, name };
-    try {
-      const row =
-        workbookId === null
-          ? await create.mutateAsync({ name, workbook: named })
-          : await update.mutateAsync({ id: workbookId, name, workbook: named });
-      setWorkbookId(row.id);
-      setDirty(false);
-      await queryClient.invalidateQueries({ queryKey: trpc.sheet.list.queryKey() });
-      toast.add({ type: 'success', title: t('sheet.saved') });
-    } catch (error) {
-      toast.add({
-        type: 'error',
-        title: error instanceof Error ? error.message : 'Save failed',
-      });
-    }
-  }, [snapshot, name, workbookId, create, update, queryClient, trpc, t]);
-
-  const openSaved = useCallback(
-    async (id: number) => {
-      const row = await queryClient.fetchQuery(trpc.sheet.get.queryOptions({ id }));
-      loadWorkbook(row.workbook, row.id);
-    },
-    [queryClient, trpc, loadWorkbook],
-  );
-
-  const onImportFile = useCallback(
-    async (file: File) => {
-      const buffer = new Uint8Array(await file.arrayBuffer());
-      let binary = '';
-      for (let i = 0; i < buffer.length; i += 0x8000) {
-        binary += String.fromCharCode(...buffer.subarray(i, i + 0x8000));
-      }
-      try {
-        const isDelimited = /\.(csv|tsv|txt)$/i.test(file.name);
-        const row = isDelimited
-          ? await importDelimited.mutateAsync({
-              name: file.name.replace(/\.(csv|tsv|txt)$/i, ''),
-              text: await file.text(),
-              delimiter: /\.tsv$/i.test(file.name) ? '\t' : ',',
-              save: true,
-            })
-          : await importXlsx.mutateAsync({
-              name: file.name.replace(/\.xlsx$/i, ''),
-              dataBase64: btoa(binary),
-              save: true,
-            });
-        loadWorkbook(row.workbook, row.id);
-        await queryClient.invalidateQueries({ queryKey: trpc.sheet.list.queryKey() });
-      } catch (error) {
-        toast.add({
-          type: 'error',
-          title: error instanceof Error ? error.message : 'Import failed',
-        });
-      }
-    },
-    [importDelimited, importXlsx, loadWorkbook, queryClient, trpc],
-  );
-
-  useToolbarContributions('sheet', {
-    actions: [
-      {
-        id: 'file.new',
-        label: 'New workbook',
-        icon: FilePlus2,
-        onSelect: () => loadWorkbook(blankWorkbook(), null),
-      },
-      {
-        id: 'sheet.import',
-        label: 'Open .xlsx/.csv/.tsv…',
-        icon: Upload,
-        onSelect: () => fileRef.current?.click(),
-      },
-      {
-        id: 'file.save',
-        label: 'Save workbook',
-        icon: Save,
-        shortcut: 'mod+s',
-        onSelect: () => void save(),
-      },
-      {
-        id: 'sheet.export',
-        label: 'Export .xlsx',
-        icon: Download,
-        onSelect: () => {
-          const workbook = snapshot();
-          if (!workbook) return;
-          void exportXlsx
-            .mutateAsync({ workbook: { ...workbook, name } })
-            .then((r) => downloadBase64(r.name, r.dataBase64))
-            .catch((e: Error) => toast.add({ type: 'error', title: e.message }));
-        },
-      },
-      {
-        id: 'sheet.exportCsv',
-        label: 'Export .csv',
-        icon: Download,
-        onSelect: () => {
-          const workbook = snapshot();
-          if (!workbook) return;
-          void exportDelimited
-            .mutateAsync({ workbook: { ...workbook, name }, delimiter: ',' })
-            .then((r) => {
-              const url = URL.createObjectURL(new Blob([r.text], { type: 'text/csv' }));
-              const a = document.createElement('a');
-              a.href = url;
-              a.download = r.name;
-              a.click();
-              URL.revokeObjectURL(url);
-            })
-            .catch((e: Error) => toast.add({ type: 'error', title: e.message }));
-        },
-      },
-      {
-        id: 'sheet.duplicate',
-        label: 'Save a copy',
-        icon: FilePlus2,
-        onSelect: () => {
-          if (workbookId === null) {
-            toast.add({ type: 'error', title: 'Save the workbook first' });
-            return;
-          }
-          void duplicate
-            .mutateAsync({ id: workbookId })
-            .then(async (row) => {
-              loadWorkbook(row.workbook, row.id);
-              await queryClient.invalidateQueries({ queryKey: trpc.sheet.list.queryKey() });
-            })
-            .catch((e: Error) => toast.add({ type: 'error', title: e.message }));
-        },
-      },
-      {
-        id: 'sheet.calculate',
-        label: 'Recalculate (server)',
-        icon: Calculator,
-        onSelect: () => {
-          const workbook = snapshot();
-          if (!workbook) return;
-          void calculate
-            .mutateAsync({ workbook })
-            .then((r) => {
-              const errors = r.computed.filter((c) => c.error).length;
-              toast.add({
-                type: 'success',
-                title: `Calculated ${r.computed.length} formula cells${errors ? `, ${errors} errors` : ''}`,
-              });
-            })
-            .catch((e: Error) => toast.add({ type: 'error', title: e.message }));
-        },
-      },
-    ],
-  });
-
+  const core = useSheetPanel();
+  const {
+    t,
+    session,
+    isPending,
+    trpc,
+    queryClient,
+    containerRef,
+    fileRef,
+    workbookId,
+    name,
+    setName,
+    dirty,
+    setDirty,
+    list,
+    remove,
+    templates,
+    createFromTemplate,
+    evaluateRules,
+    inspect,
+    accessibility,
+    compatibility,
+    removePersonal,
+    saveAs,
+    setFinal,
+    find,
+    replace,
+    goTo,
+    goToSpecial,
+    sortSheet,
+    autoFilter,
+    applyFilter,
+    clearFilter,
+    removeDuplicates,
+    textToColumns,
+    copyCells,
+    pasteCells,
+    cutCells,
+    fillCells,
+    seriesCells,
+    autoSumCells,
+    formatCells,
+    mergeCellsMut,
+    upsertNamedCellStyleMut,
+    mergeNamedCellStylesMut,
+    duplicateNamedCellStyleMut,
+    deleteNamedCellStyleMut,
+    applyCellStyleMut,
+    upsertCellStyleMut,
+    duplicateCellStyleMut,
+    deleteCellStyleMut,
+    mergeCellStylesMut,
+    applyTableStyleMut,
+    upsertTableStyleMut,
+    deleteTableStyleMut,
+    unmergeCellsMut,
+    cellStyleFromSelectionMut,
+    setCalculationSettingsMut,
+    calculationStatusMut,
+    calculateNowMut,
+    calculateSheetMut,
+    calculateFullMut,
+    createChartMut,
+    recommendedChartsMut,
+    updateChartMut,
+    deleteChartMut,
+    switchChartRowColumnMut,
+    addChartSeriesMut,
+    removeChartSeriesMut,
+    chartDataMut,
+    goalSeekMut,
+    dataTableMut,
+    upsertScenarioMut,
+    showScenarioMut,
+    deleteScenarioMut,
+    scenarioSummaryMut,
+    consolidateMut,
+    flashFillMut,
+    forecastPreviewMut,
+    createForecastSheetMut,
+    reviewMutations,
+    viewMutations,
+    snapshot,
+    peek,
+    loadWorkbook,
+    openSaved,
+    onImportFile,
+  } = core;
   if (isPending) return <PanelLoading label="Loading Sheet…" />;
   if (!session) return <SignInRequired description="Sign in to use Sheet workbooks." />;
 
@@ -529,22 +302,273 @@ export function SheetPanel() {
             return result.preview;
           }}
         />
-        <SheetStructureSection
+        <SheetStylesSection
           snapshot={snapshot}
+          peek={peek}
           apply={(workbook) => {
             loadWorkbook({ ...workbook, name }, workbookId);
             setDirty(true);
           }}
-          structure={async (workbook, op, options) =>
-            structureMutations[op].mutateAsync({ workbook, ...options } as never)
+          applyCellStyle={async (workbook, range, styleName) =>
+            applyCellStyleMut.mutateAsync({ workbook, range, styleName })
           }
+          upsertCellStyle={async (workbook, styleName, fromRange) =>
+            upsertCellStyleMut.mutateAsync({ workbook, name: styleName, fromRange })
+          }
+          duplicateCellStyle={async (workbook, styleName) =>
+            duplicateCellStyleMut.mutateAsync({ workbook, styleName })
+          }
+          deleteCellStyle={async (workbook, styleName) =>
+            deleteCellStyleMut.mutateAsync({ workbook, styleName })
+          }
+          mergeCellStyles={async (workbook, source, overwrite) =>
+            mergeCellStylesMut.mutateAsync({ workbook, source, overwrite })
+          }
+          applyTableStyle={async (workbook, range, styleId, options) =>
+            applyTableStyleMut.mutateAsync({ workbook, range, styleId, options })
+          }
+          upsertTableStyle={async (workbook, style) =>
+            upsertTableStyleMut.mutateAsync({ workbook, ...style })
+          }
+          deleteTableStyle={async (workbook, styleName) =>
+            deleteTableStyleMut.mutateAsync({ workbook, name: styleName })
+          }
+          savedWorkbooks={(list.data ?? []).map((row) => ({ id: row.id, name: row.name }))}
+          loadSaved={async (id) => {
+            const row = await queryClient.fetchQuery(trpc.sheet.get.queryOptions({ id }));
+            return row.workbook;
+          }}
+          actions={{
+            applyStyle: async (workbook, range, styleName) =>
+              applyCellStyleMut.mutateAsync({ workbook, range, styleName }),
+            upsert: async (workbook, styleName, format, protection) => {
+              const result = await upsertNamedCellStyleMut.mutateAsync({
+                workbook,
+                name: styleName,
+                format,
+                protection,
+              });
+              return { workbook: sheetWorkbookSchema.parse(result.workbook) };
+            },
+            duplicate: async (workbook, sourceName, styleName) => {
+              const result = await duplicateNamedCellStyleMut.mutateAsync({
+                workbook,
+                sourceName,
+                name: styleName,
+              });
+              return {
+                workbook: sheetWorkbookSchema.parse(result.workbook),
+                name: result.name,
+              };
+            },
+            remove: async (workbook, styleName) => {
+              const result = await deleteNamedCellStyleMut.mutateAsync({
+                workbook,
+                name: styleName,
+              });
+              return { workbook: sheetWorkbookSchema.parse(result.workbook) };
+            },
+            fromSelection: async (workbook, range, styleName, protection) => {
+              const result = await cellStyleFromSelectionMut.mutateAsync({
+                workbook,
+                range,
+                name: styleName,
+                protection,
+              });
+              return { workbook: sheetWorkbookSchema.parse(result.workbook) };
+            },
+            merge: async (workbook, sourceWorkbook, onConflict) => {
+              const result = await mergeNamedCellStylesMut.mutateAsync({
+                workbook,
+                source: sourceWorkbook,
+                onConflict,
+              });
+              return {
+                workbook: sheetWorkbookSchema.parse(result.workbook),
+                added: result.added,
+                skipped: result.skipped,
+                overwritten: result.overwritten,
+                renamed: result.renamed,
+              };
+            },
+          }}
+          modifyCellStyle={async (workbook, styleName, patch) => {
+            const catalogue = await queryClient.fetchQuery(
+              trpc.sheet.cellStyleCatalogue.queryOptions({ workbook }),
+            );
+            const existing = catalogue.styles.find((style) => style.name === styleName);
+            const result = await upsertCellStyleMut.mutateAsync({
+              workbook,
+              name: styleName,
+              patch: { ...(existing?.format ?? {}), ...patch },
+            });
+            return { workbook: sheetWorkbookSchema.parse(result.workbook) };
+          }}
+          mergeSources={(list.data ?? []).filter((row) => row.id !== workbookId)}
+          mergeFromWorkbook={async (workbook, sourceId, onConflict) => {
+            const source = await queryClient.fetchQuery(
+              trpc.sheet.get.queryOptions({ id: sourceId }),
+            );
+            const result = await mergeCellStylesMut.mutateAsync({
+              workbook,
+              source: sheetWorkbookSchema.parse(source.workbook),
+              overwrite: onConflict === 'overwrite',
+            });
+            return {
+              workbook: sheetWorkbookSchema.parse(result.workbook),
+              outcomes: [
+                ...result.added.map((name) => ({ name, action: 'added' })),
+                ...result.skipped.map((name) => ({ name, action: 'skipped' })),
+                ...result.overwritten.map((name) => ({ name, action: 'overwritten' })),
+              ],
+            };
+          }}
+          catalogue={async (workbook) =>
+            queryClient.fetchQuery(
+              trpc.sheet.cellStyleCatalogue.queryOptions(workbook ? { workbook } : undefined),
+            )
+          }
+          applyStyle={async (workbook, range, styleName) =>
+            applyCellStyleMut.mutateAsync({ workbook, range, styleName })
+          }
+          upsert={async (workbook, options) => {
+            const result = await upsertNamedCellStyleMut.mutateAsync({ workbook, ...options });
+            return { workbook: sheetWorkbookSchema.parse(result.workbook) };
+          }}
+          deleteStyle={async (workbook, styleName) => {
+            const result = await deleteNamedCellStyleMut.mutateAsync({
+              workbook,
+              name: styleName,
+            });
+            return { workbook: sheetWorkbookSchema.parse(result.workbook) };
+          }}
+          fromSelection={async (workbook, range, styleName) =>
+            cellStyleFromSelectionMut.mutateAsync({ workbook, range, name: styleName })
+          }
+          mergeFrom={async (workbook, sourceId, onConflict) => {
+            const source = await queryClient.fetchQuery(
+              trpc.sheet.get.queryOptions({ id: sourceId }),
+            );
+            const result = await mergeNamedCellStylesMut.mutateAsync({
+              workbook,
+              source: sheetWorkbookSchema.parse(source.workbook),
+              onConflict,
+            });
+            return {
+              workbook: sheetWorkbookSchema.parse(result.workbook),
+              outcomes: result.outcomes,
+            };
+          }}
         />
+        <SheetSidebarSections {...core} />
         <SheetFunctionsSection
           snapshot={snapshot}
           apply={(workbook) => {
             loadWorkbook({ ...workbook, name }, workbookId);
             setDirty(true);
           }}
+        />
+        <SheetCalculationSection
+          snapshot={snapshot}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          setSettings={async (workbook, patch) =>
+            setCalculationSettingsMut.mutateAsync({ workbook, patch })
+          }
+          status={async (workbook) => calculationStatusMut.mutateAsync({ workbook })}
+          calculate={async (workbook, scope) =>
+            scope === 'sheet'
+              ? calculateSheetMut.mutateAsync({ workbook })
+              : scope === 'full'
+                ? calculateFullMut.mutateAsync({ workbook })
+                : calculateNowMut.mutateAsync({ workbook })
+          }
+        />
+        <SheetChartsSection
+          snapshot={snapshot}
+          peek={peek}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          createChart={async (workbook, input) =>
+            createChartMut.mutateAsync({ workbook, ...input })
+          }
+          recommendedCharts={async (workbook, range) =>
+            recommendedChartsMut.mutateAsync({ workbook, range })
+          }
+          updateChart={async (workbook, chartId, patch) =>
+            updateChartMut.mutateAsync({ workbook, chartId, patch })
+          }
+          deleteChart={async (workbook, chartId) =>
+            deleteChartMut.mutateAsync({ workbook, chartId })
+          }
+          switchChartRowColumn={async (workbook, chartId) =>
+            switchChartRowColumnMut.mutateAsync({ workbook, chartId })
+          }
+          addChartSeries={async (workbook, chartId, input) =>
+            addChartSeriesMut.mutateAsync({ workbook, chartId, ...input })
+          }
+          removeChartSeries={async (workbook, chartId, index) =>
+            removeChartSeriesMut.mutateAsync({ workbook, chartId, index })
+          }
+          chartData={async (workbook, chartId) => chartDataMut.mutateAsync({ workbook, chartId })}
+        />
+        <SheetWhatIfSection
+          snapshot={snapshot}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          goalSeek={async (workbook, input) => goalSeekMut.mutateAsync({ workbook, ...input })}
+          dataTable={async (workbook, input) => dataTableMut.mutateAsync({ workbook, ...input })}
+          upsertScenario={async (workbook, scenario) =>
+            upsertScenarioMut.mutateAsync({ workbook, scenario })
+          }
+          showScenario={async (workbook, id) => showScenarioMut.mutateAsync({ workbook, id })}
+          deleteScenario={async (workbook, id) => deleteScenarioMut.mutateAsync({ workbook, id })}
+          scenarioSummary={async (workbook, resultCells) =>
+            scenarioSummaryMut.mutateAsync({ workbook, resultCells })
+          }
+          consolidate={async (workbook, input) =>
+            consolidateMut.mutateAsync({ workbook, ...input })
+          }
+          flashFill={async (input) => flashFillMut.mutateAsync(input)}
+        />
+        <SheetForecastSection
+          snapshot={snapshot}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          preview={async (workbook, input) =>
+            forecastPreviewMut.mutateAsync({ workbook, ...input })
+          }
+          createSheet={async (workbook, input) =>
+            createForecastSheetMut.mutateAsync({ workbook, ...input })
+          }
+        />
+        <SheetReviewSection
+          snapshot={snapshot}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          run={async (action, workbook, input) =>
+            reviewMutations[action].mutateAsync({ workbook, ...input } as never) as Promise<never>
+          }
+        />
+        <SheetViewSection
+          snapshot={snapshot}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          run={async (action, workbook, input) =>
+            viewMutations[action].mutateAsync({ workbook, ...input } as never) as Promise<never>
+          }
         />
         <SheetRulesSection
           snapshot={snapshot}

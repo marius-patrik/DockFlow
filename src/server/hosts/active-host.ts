@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { getDb } from '../../db';
 import { type SshHost, sshHosts, userActiveHost } from '../../db/schema';
-import { type HostInfo, LOCAL_HOST } from '../../lib/host-types';
+import { type HostAuthMethod, type HostInfo, LOCAL_HOST } from '../../lib/host-types';
 
 export function hostInfo(row: SshHost): HostInfo {
   return {
@@ -16,6 +16,12 @@ export function hostInfo(row: SshHost): HostInfo {
     defaultPath: row.defaultPath,
     sshAlias: row.sshAlias,
     source: row.source === 'ssh-config' ? 'ssh-config' : 'manual',
+    authMethod: (['agent', 'identity-file', 'keychain-key', 'keychain-password'].includes(
+      row.authMethod,
+    )
+      ? row.authMethod
+      : 'agent') as HostAuthMethod,
+    credentialItemId: row.credentialItemId,
   };
 }
 
@@ -31,4 +37,12 @@ export async function activeHost(userId: string): Promise<HostInfo> {
   if (!active?.hostId) return LOCAL_HOST;
   const [row] = await db.select().from(sshHosts).where(eq(sshHosts.id, active.hostId)).limit(1);
   return row && row.userId === userId ? hostInfo(row) : LOCAL_HOST;
+}
+
+/** One owned host by id (per-host shell without switching active). */
+export async function ownedHostById(userId: string, id: number): Promise<HostInfo | null> {
+  const db = getDb();
+  if (!db) return null;
+  const [row] = await db.select().from(sshHosts).where(eq(sshHosts.id, id)).limit(1);
+  return row && row.userId === userId ? hostInfo(row) : null;
 }

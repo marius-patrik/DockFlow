@@ -3,7 +3,7 @@ import { FitAddon } from '@xterm/addon-fit';
 import { WebglAddon } from '@xterm/addon-webgl';
 import { Terminal } from '@xterm/xterm';
 import { Eraser } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Terminal as TerminalAnimated } from '@/components/AnimatedIcon';
 import { PanelLoading, SignInRequired } from '@/components/PanelStates';
@@ -12,6 +12,7 @@ import { useSession } from '@/lib/auth-client';
 import { readClipboardText, registerClipboardProvider, writeClipboardText } from '@/lib/clipboard';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
+import { endpointWsUrl } from '@/lib/remote-servers/active-endpoint';
 import { useSetting } from '@/lib/settings';
 import { parseTerminalProfiles } from '@/lib/terminal-profiles/parse-terminal-profiles';
 import { resolveTerminalLaunch } from '@/lib/terminal-profiles/resolve-terminal-profile';
@@ -111,7 +112,7 @@ export function TerminalPanel() {
 
   // WebGL renderer with DOM fallback: unsupported GPU or a lost context
   // disposes the addon and xterm falls back to its DOM renderer.
-  const loadWebglRenderer = (terminal: Terminal) => {
+  const loadWebglRenderer = useCallback((terminal: Terminal) => {
     if (webglAddonRef.current) return;
     try {
       const addon = new WebglAddon();
@@ -124,7 +125,7 @@ export function TerminalPanel() {
     } catch {
       webglAddonRef.current = null;
     }
-  };
+  }, []);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: reconnect only on session/shell; other settings apply live below
   useEffect(() => {
@@ -156,15 +157,14 @@ export function TerminalPanel() {
     if (renderer !== 'dom') loadWebglRenderer(terminal);
     fitAddon.fit();
 
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const params = new URLSearchParams();
     if (launch.shell) params.set('shell', launch.shell);
     if (launch.args.length > 0) params.set('args', JSON.stringify(launch.args));
     if (shellIntegration) params.set('shellIntegration', '1');
+    const terminalHost = sessionStorage.getItem('dockflow-terminal-host');
+    if (terminalHost) params.set('hostId', terminalHost);
     const query = params.toString();
-    const socket = new WebSocket(
-      `${protocol}//${window.location.host}/api/terminal${query ? `?${query}` : ''}`,
-    );
+    const socket = new WebSocket(endpointWsUrl(`/api/terminal${query ? `?${query}` : ''}`));
     socket.binaryType = 'arraybuffer';
     socketRef.current = socket;
 
@@ -289,7 +289,6 @@ export function TerminalPanel() {
   }, [userId, launchKey, reconnectNonce]);
 
   // Renderer setting applies live without reconnecting the PTY.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: only re-apply when the setting changes, not on context-loss fallback
   useEffect(() => {
     const terminal = terminalRef.current;
     if (!terminal) return;
@@ -299,10 +298,10 @@ export function TerminalPanel() {
     } else {
       loadWebglRenderer(terminal);
     }
-  }, [renderer]);
+  }, [renderer, loadWebglRenderer]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: themeVars re-applies theme from CSS vars
   useEffect(() => {
+    void [resolvedTheme, themeVars]; // trigger only: themeVars re-applies theme from CSS vars
     const terminal = terminalRef.current;
     if (!terminal) return;
     if (typeof fontSize === 'number') terminal.options.fontSize = fontSize;

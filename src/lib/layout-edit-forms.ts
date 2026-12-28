@@ -1,0 +1,111 @@
+/**
+ * Generated-form descriptors for shell layout edit mode: the editor's
+ * forms are derived from the settings schema and theme registry, so
+ * every field/variable the schema allows is editable interactively and
+ * new schema entries appear without editor code changes.
+ * Contract: docs/plans/layout-edit-everything.md
+ */
+import type { SettingField, SettingSection } from '@/lib/settings';
+import type { ShellElementStyle } from '@/lib/shell-layout';
+import type { ThemeVariable } from '@/lib/theme';
+
+/** Sentinel selection id for the Dockview tab bar (not a shell instance). */
+export const TAB_BAR_SELECTION_ID = '__tab-bar__';
+
+const TAB_KEY_PATTERN = /(^|\.)(tab|tabs|tabbar|editorTabs)/i;
+
+/** Every settings field that shapes the tab bar / tabs. */
+export function isTabSettingField(field: SettingField): boolean {
+  return TAB_KEY_PATTERN.test(field.key) && !field.key.startsWith('database.');
+}
+
+export function tabSettingFields(sections: SettingSection[]): SettingField[] {
+  return sections.flatMap((section) => section.fields).filter(isTabSettingField);
+}
+
+/** Theme variables that shape the tab bar: Tabs group + tab geometry. */
+export function isTabThemeVariable(variable: ThemeVariable): boolean {
+  return variable.group === 'Tabs' || variable.name.includes('tab');
+}
+
+export function matchesSearch(query: string, parts: (string | undefined)[]): boolean {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return true;
+  return parts.some((part) => part?.toLowerCase().includes(needle));
+}
+
+export function filterSettingSections(sections: SettingSection[], query: string): SettingSection[] {
+  if (!query.trim()) return sections;
+  return sections
+    .map((section) => ({
+      ...section,
+      fields: section.fields.filter((field) =>
+        matchesSearch(query, [field.label, field.key, field.description, section.title]),
+      ),
+    }))
+    .filter((section) => section.fields.length > 0);
+}
+
+export function groupThemeVariables(
+  variables: ThemeVariable[],
+  query: string,
+): { group: string; variables: ThemeVariable[] }[] {
+  const groups = new Map<string, ThemeVariable[]>();
+  for (const variable of variables) {
+    if (!matchesSearch(query, [variable.label, variable.name, variable.group])) continue;
+    const list = groups.get(variable.group) ?? [];
+    list.push(variable);
+    groups.set(variable.group, list);
+  }
+  return [...groups.entries()].map(([group, vars]) => ({ group, variables: vars }));
+}
+
+export interface ShellStyleDescriptor {
+  key: keyof ShellElementStyle;
+  label: string;
+  kind: 'number' | 'color' | 'boolean';
+  min?: number;
+  max?: number;
+  step?: number;
+  /** Value that means "unset" (cleared from the stored style). */
+  unsetValue?: number;
+}
+
+/** Every per-instance style property the layout schema allows. */
+export const SHELL_STYLE_DESCRIPTORS: ShellStyleDescriptor[] = [
+  { key: 'background', label: 'Background', kind: 'color' },
+  { key: 'padding', label: 'Padding', kind: 'number', min: 0, max: 32, step: 1, unsetValue: 0 },
+  { key: 'margin', label: 'Margin', kind: 'number', min: 0, max: 32, step: 1, unsetValue: 0 },
+  { key: 'radius', label: 'Radius', kind: 'number', min: 0, max: 32, step: 1, unsetValue: 0 },
+  {
+    key: 'borderWidth',
+    label: 'Border width',
+    kind: 'number',
+    min: 0,
+    max: 8,
+    step: 0.5,
+    unsetValue: 0,
+  },
+  { key: 'borderColor', label: 'Border colour', kind: 'color' },
+  { key: 'gap', label: 'Gap', kind: 'number', min: 0, max: 32, step: 1, unsetValue: 0 },
+  {
+    key: 'fontSize',
+    label: 'Font size',
+    kind: 'number',
+    min: 0,
+    max: 32,
+    step: 1,
+    unsetValue: 0,
+  },
+  {
+    key: 'fontWeight',
+    label: 'Font weight',
+    kind: 'number',
+    min: 0,
+    max: 900,
+    step: 50,
+    unsetValue: 0,
+  },
+  { key: 'opacity', label: 'Opacity', kind: 'number', min: 0.1, max: 1, step: 0.05, unsetValue: 1 },
+  { key: 'marginAuto', label: 'Push to end (margin auto)', kind: 'boolean' },
+];

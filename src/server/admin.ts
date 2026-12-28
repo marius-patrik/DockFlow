@@ -2,17 +2,17 @@ import { TRPCError } from '@trpc/server';
 import { asc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { user } from '../db/auth-schema';
+import { isMachineOwner } from './assistant';
 import { hasHostAccess } from './host-access';
-import { isPercyOwner } from './percy';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**
  * Host-access administration (docs/plans/host-access.md). Only the
- * machine owner (Percy-bridge rule) lists accounts or flips the
+ * machine owner (Assistant-bridge rule) lists accounts or flips the
  * flag; every account can read its own status.
  */
 async function requireOwner(candidate: { id: string; email: string }): Promise<void> {
-  if (!(await isPercyOwner(candidate))) {
+  if (!(await isMachineOwner(candidate))) {
     throw new TRPCError({
       code: 'FORBIDDEN',
       message: 'Host access is managed by the machine owner account',
@@ -22,7 +22,7 @@ async function requireOwner(candidate: { id: string; email: string }): Promise<v
 
 export const adminRouter = t.router({
   status: protectedProcedure.query(async ({ ctx }) => ({
-    isOwner: await isPercyOwner(ctx.session.user),
+    isOwner: await isMachineOwner(ctx.session.user),
     hostAccess: await hasHostAccess(ctx.session.user.id),
   })),
 

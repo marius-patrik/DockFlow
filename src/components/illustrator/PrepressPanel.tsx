@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { normalizeDocument, type VectorDocument } from '@/lib/illustrator/model';
 import {
@@ -8,6 +9,18 @@ import {
   preflight,
   separations,
 } from '@/lib/illustrator/prepress';
+import {
+  deletePrintPreset,
+  exportPrintPresets,
+  importPrintPresets,
+  MEDIA_PRESETS,
+  normalizePrintPresets,
+  type PrintPreset,
+  printSummary,
+  readAttributes,
+  setAttributes,
+  upsertPrintPreset,
+} from '@/lib/illustrator/print-system';
 import { useTRPCClient } from '@/lib/trpc';
 import { Num, panelHeading, panelSection, Sel } from './panel-controls';
 
@@ -15,20 +28,48 @@ import { Num, panelHeading, panelSection, Sel } from './panel-controls';
  * separations preview, preflight, print, format export/import, package.
  * Server renders PDF/AI/raster/package; separations + preflight run the
  * same pure engine locally for instant feedback. */
+const PRINT_PRESETS_KEY = 'dockflow-vector-print-presets-v1';
+
 export function PrepressPanel({
   doc,
   onDoc,
   onStatus,
+  selectedId,
 }: {
   doc: VectorDocument;
   onDoc: (doc: VectorDocument) => void;
   onStatus: (status: string) => void;
+  selectedId?: string | null | undefined;
 }) {
+  const { t } = useTranslation();
   const client = useTRPCClient();
   const [hiddenPlates, setHiddenPlates] = useState<string[]>([]);
   const [preset, setPreset] = useState('press-quality');
   const [print, setPrint] = useState(defaultPrintSettings());
-  const sep = useMemo(() => separations(doc), [doc]);
+  const [printPresets, setPrintPresets] = useState<PrintPreset[]>(() => {
+    try {
+      return normalizePrintPresets(JSON.parse(localStorage.getItem(PRINT_PRESETS_KEY) ?? '[]'));
+    } catch {
+      return [];
+    }
+  });
+  const [presetName, setPresetName] = useState('');
+  useEffect(() => {
+    try {
+      localStorage.setItem(PRINT_PRESETS_KEY, JSON.stringify(printPresets));
+    } catch {
+      // Storage full/blocked: presets stay in memory for this session.
+    }
+  }, [printPresets]);
+  const summary = useMemo(() => printSummary(doc, print), [doc, print]);
+  const attributes = useMemo(
+    () => (selectedId ? readAttributes(doc, selectedId) : null),
+    [doc, selectedId],
+  );
+  const sep = useMemo(
+    () => separations(doc, { convertSpotToProcess: print.convertSpotToProcess }),
+    [doc, print.convertSpotToProcess],
+  );
   const flight = useMemo(() => preflight(doc), [doc]);
   const stats = useMemo(() => documentStatistics(doc), [doc]);
 
@@ -213,7 +254,7 @@ export function PrepressPanel({
                 issue.severity === 'error'
                   ? 'text-destructive'
                   : issue.severity === 'warning'
-                    ? 'text-amber-600'
+                    ? 'text-warning'
                     : 'text-muted-foreground'
               }
             >
@@ -257,6 +298,203 @@ export function PrepressPanel({
         ]}
         onCommit={(output) => setPrint({ ...print, output })}
       />
+      <Sel
+        label="Media"
+        value={
+          MEDIA_PRESETS.find((m) => m.width === print.mediaWidth && m.height === print.mediaHeight)
+            ?.id ?? 'custom'
+        }
+        options={[
+          ...MEDIA_PRESETS.map(
+            (m) => [m.id, `${m.label} ${m.width}×${m.height}pt`] as [string, string],
+          ),
+          ['custom', 'Custom'] as [string, string],
+        ]}
+        onCommit={(id) => {
+          const media = MEDIA_PRESETS.find((m) => m.id === id);
+          if (media) setPrint({ ...print, mediaWidth: media.width, mediaHeight: media.height });
+        }}
+      />
+      <Num
+        label="Media width (pt)"
+        value={print.mediaWidth}
+        onCommit={(mediaWidth) => setPrint({ ...print, mediaWidth: Math.max(50, mediaWidth) })}
+      />
+      <Num
+        label="Media height (pt)"
+        value={print.mediaHeight}
+        onCommit={(mediaHeight) => setPrint({ ...print, mediaHeight: Math.max(50, mediaHeight) })}
+      />
+      <Sel
+        label="Orientation"
+        value={print.orientation}
+        options={[
+          ['portrait', 'Portrait'],
+          ['landscape', 'Landscape'],
+        ]}
+        onCommit={(orientation) => setPrint({ ...print, orientation })}
+      />
+      <Num
+        label="Custom scale %"
+        value={print.scalePercent}
+        onCommit={(scalePercent) =>
+          setPrint({ ...print, scalePercent: Math.min(1000, Math.max(1, scalePercent)) })
+        }
+      />
+      <Sel
+        label={t('vectorPrint.placement')}
+        value={print.placement}
+        options={[
+          ['top-left', 'Top left'],
+          ['top-center', 'Top centre'],
+          ['top-right', 'Top right'],
+          ['middle-left', 'Middle left'],
+          ['center', 'Centre'],
+          ['middle-right', 'Middle right'],
+          ['bottom-left', 'Bottom left'],
+          ['bottom-center', 'Bottom centre'],
+          ['bottom-right', 'Bottom right'],
+        ]}
+        onCommit={(placement) => setPrint({ ...print, placement })}
+      />
+      <Num
+        label="Placement offset X (pt)"
+        value={print.placementOffsetX}
+        onCommit={(placementOffsetX) => setPrint({ ...print, placementOffsetX })}
+      />
+      <Num
+        label="Placement offset Y (pt)"
+        value={print.placementOffsetY}
+        onCommit={(placementOffsetY) => setPrint({ ...print, placementOffsetY })}
+      />
+      <Sel
+        label={t('vectorPrint.tileMode')}
+        value={print.tileMode}
+        options={[
+          ['imageable', 'Tile imageable areas'],
+          ['full', 'Tile full pages'],
+        ]}
+        onCommit={(tileMode) => setPrint({ ...print, tileMode })}
+      />
+      <Num
+        label="Tile overlap (pt)"
+        value={print.tileOverlap}
+        onCommit={(tileOverlap) => setPrint({ ...print, tileOverlap: Math.max(0, tileOverlap) })}
+      />
+      <Num
+        label="Imageable margin (pt)"
+        value={print.imageableMargin}
+        onCommit={(imageableMargin) =>
+          setPrint({ ...print, imageableMargin: Math.max(0, imageableMargin) })
+        }
+      />
+      <Sel
+        label="Overprint"
+        value={print.overprint}
+        options={[
+          ['preserve', 'Preserve'],
+          ['discard', 'Discard'],
+          ['simulate', 'Simulate'],
+        ]}
+        onCommit={(overprint) => setPrint({ ...print, overprint })}
+      />
+      <Sel
+        label="Transparency flattener"
+        value={print.flattener}
+        options={[
+          ['high', 'High resolution'],
+          ['medium', 'Medium resolution'],
+          ['low', 'Low resolution'],
+        ]}
+        onCommit={(flattener) => setPrint({ ...print, flattener })}
+      />
+      <Sel
+        label={`${t('vectorPrint.screening')} mode`}
+        value={print.screening.mode}
+        options={[
+          ['in-rip', 'In-RIP separations'],
+          ['host', 'Host-based separations'],
+        ]}
+        onCommit={(mode) => setPrint({ ...print, screening: { ...print.screening, mode } })}
+      />
+      <Num
+        label="Screen frequency (lpi)"
+        value={print.screening.frequencyLpi}
+        onCommit={(frequencyLpi) =>
+          setPrint({ ...print, screening: { ...print.screening, frequencyLpi } })
+        }
+      />
+      <Num
+        label="Screen angle offset°"
+        value={print.screening.angleOffset}
+        onCommit={(angleOffset) =>
+          setPrint({ ...print, screening: { ...print.screening, angleOffset } })
+        }
+      />
+      <Sel
+        label="Spot function"
+        value={print.screening.spotFunction}
+        options={[
+          ['round', 'Round'],
+          ['diamond', 'Diamond'],
+          ['ellipse', 'Ellipse'],
+          ['line', 'Line'],
+          ['square', 'Square'],
+          ['cross', 'Cross'],
+        ]}
+        onCommit={(spotFunction) =>
+          setPrint({ ...print, screening: { ...print.screening, spotFunction } })
+        }
+      />
+      <Num
+        label="Screening resolution (dpi)"
+        value={print.screening.resolutionDpi}
+        onCommit={(resolutionDpi) =>
+          setPrint({ ...print, screening: { ...print.screening, resolutionDpi } })
+        }
+      />
+      <Num
+        label="Printer resolution (dpi)"
+        value={print.printerResolutionDpi}
+        onCommit={(printerResolutionDpi) => setPrint({ ...print, printerResolutionDpi })}
+      />
+      <Sel
+        label="Emulsion"
+        value={print.emulsion}
+        options={[
+          ['up', 'Emulsion up (right-reading)'],
+          ['down', 'Emulsion down (mirrored)'],
+        ]}
+        onCommit={(emulsion) => setPrint({ ...print, emulsion })}
+      />
+      <Sel
+        label="Image polarity"
+        value={print.polarity}
+        options={[
+          ['positive', 'Positive'],
+          ['negative', 'Negative'],
+        ]}
+        onCommit={(polarity) => setPrint({ ...print, polarity })}
+      />
+      {(
+        [
+          ['collate', 'Collate'],
+          ['reverseOrder', 'Reverse order'],
+          ['ignoreArtboards', 'Ignore artboards (whole canvas)'],
+          ['useDocumentBleed', 'Use document bleed'],
+          ['convertSpotToProcess', 'Convert spot to process'],
+          ['overprintBlack', t('vectorPrint.overprintBlack')],
+        ] as const
+      ).map(([key, label]) => (
+        <label key={key} className="flex items-center gap-2 text-xs">
+          <input
+            type="checkbox"
+            checked={print[key]}
+            onChange={(e) => setPrint({ ...print, [key]: e.target.checked })}
+          />
+          {label}
+        </label>
+      ))}
       {(
         [
           ['trim', 'Trim marks'],
@@ -294,6 +532,184 @@ export function PrepressPanel({
       >
         Print (PDF)
       </Button>
+
+      <p className={panelHeading}>{t('vectorPrint.summary')}</p>
+      <p className="text-[11px] text-muted-foreground">
+        {summary.pages} page(s) · {summary.media} · {summary.output} · {summary.copies} cop
+        {summary.copies === 1 ? 'y' : 'ies'}
+        {summary.collate ? ' collated' : ''} · {summary.summary.errors} error(s),{' '}
+        {summary.summary.warnings} warning(s) · {summary.links.length} linked/placed image(s)
+      </p>
+      {summary.links.map((link) => (
+        <p key={link.nodeId} className="text-[11px] text-muted-foreground">
+          {link.name}: {link.embedded ? 'embedded' : link.path || '(no path)'} · {link.status} ·{' '}
+          {link.effectivePpi} ppi effective
+        </p>
+      ))}
+      {summary.separations.screening.map((row) => (
+        <p key={row.plate} className="text-[11px] text-muted-foreground">
+          {row.plate}: {row.frequencyLpi} lpi · {row.angle}° · {row.spotFunction} ·{' '}
+          {row.resolutionDpi} dpi ({row.mode})
+        </p>
+      ))}
+
+      <p className={panelHeading}>{t('vectorPrint.presets')}</p>
+      <label className="flex items-center justify-between gap-2 text-xs">
+        <span className="text-muted-foreground">Preset name</span>
+        <input
+          className="w-36 rounded border bg-transparent px-1 py-0.5"
+          value={presetName}
+          onChange={(e) => setPresetName(e.target.value)}
+          placeholder="Press A4"
+        />
+      </label>
+      <div className="flex flex-wrap gap-1">
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            if (!presetName.trim()) return;
+            setPrintPresets((presets) => upsertPrintPreset(presets, presetName, print));
+            onStatus(`Print preset “${presetName.trim()}” saved`);
+          }}
+        >
+          {t('vectorPrint.savePreset')}
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() =>
+            download(
+              'print-presets.json',
+              new Blob([exportPrintPresets(printPresets)], { type: 'application/json' }),
+            )
+          }
+        >
+          Export presets
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json,application/json';
+            input.onchange = async () => {
+              const file = input.files?.[0];
+              if (!file) return;
+              const imported = importPrintPresets(await file.text());
+              setPrintPresets((presets) =>
+                imported.reduce(
+                  (all, preset) => upsertPrintPreset(all, preset.name, preset.settings),
+                  presets,
+                ),
+              );
+              onStatus(`Imported ${imported.length} print preset(s)`);
+            };
+            input.click();
+          }}
+        >
+          Import presets
+        </Button>
+      </div>
+      {printPresets.map((preset) => (
+        <div key={preset.id} className="flex items-center gap-1 text-xs">
+          <span className="min-w-0 flex-1 truncate">{preset.name}</span>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              setPrint(preset.settings);
+              setPresetName(preset.name);
+              onStatus(`Print preset “${preset.name}” loaded`);
+            }}
+          >
+            Load
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setPrintPresets((presets) => deletePrintPreset(presets, preset.name))}
+          >
+            Delete
+          </Button>
+        </div>
+      ))}
+
+      <p className={panelHeading}>{t('vectorPrint.flattenerPreview')}</p>
+      <p className="text-[11px] text-muted-foreground">{summary.flattener.report}</p>
+      {summary.flattener.regions.length === 0 ? (
+        <p className="text-xs text-muted-foreground">No transparency regions.</p>
+      ) : (
+        summary.flattener.regions.map((region) => (
+          <p key={region.nodeId} className="text-[11px] text-muted-foreground">
+            {region.name}: {region.reasons.join(', ')} · complexity {region.complexity} · bounds{' '}
+            {Math.round(region.bounds.width)}×{Math.round(region.bounds.height)}pt · fit zoom{' '}
+            {region.fitZoom}×
+          </p>
+        ))
+      )}
+
+      <p className={panelHeading}>{t('vectorPrint.attributes')}</p>
+      {attributes ? (
+        <>
+          <p className="text-[11px] text-muted-foreground">
+            {attributes.name} ({attributes.kind})
+            {attributes.imageMap ? ' · image-map area from URL' : ''}
+          </p>
+          {attributes.items.map((item) => (
+            <label key={item.id} className="flex items-center gap-2 text-xs">
+              <input
+                type="checkbox"
+                checked={item.overprint}
+                onChange={(e) =>
+                  onDoc(
+                    setAttributes(doc, attributes.nodeId, {
+                      overprint: e.target.checked,
+                      overprintItemId: item.id,
+                    }),
+                  )
+                }
+              />
+              Overprint {item.kind}
+            </label>
+          ))}
+          <label className="flex items-center gap-2 text-xs">
+            <input
+              type="checkbox"
+              checked={attributes.knockout}
+              onChange={(e) =>
+                onDoc(setAttributes(doc, attributes.nodeId, { knockout: e.target.checked }))
+              }
+            />
+            Knockout shape
+          </label>
+          <label className="flex items-center gap-2 text-xs">
+            <input
+              type="checkbox"
+              checked={attributes.knockoutGroup}
+              onChange={(e) =>
+                onDoc(setAttributes(doc, attributes.nodeId, { knockoutGroup: e.target.checked }))
+              }
+            />
+            Knockout group
+          </label>
+          <label className="flex items-center justify-between gap-2 text-xs">
+            <span className="text-muted-foreground">URL</span>
+            <input
+              className="w-36 rounded border bg-transparent px-1 py-0.5"
+              defaultValue={attributes.hyperlink}
+              key={attributes.hyperlink}
+              placeholder="https://…"
+              onBlur={(e) =>
+                onDoc(setAttributes(doc, attributes.nodeId, { hyperlink: e.target.value.trim() }))
+              }
+            />
+          </label>
+        </>
+      ) : (
+        <p className="text-xs text-muted-foreground">{t('vectorPrint.noSelection')}</p>
+      )}
 
       <p className={panelHeading}>Export / import</p>
       <Sel

@@ -216,9 +216,7 @@ function parseAttributes(line: string): Record<string, string> {
   const attrs: Record<string, string> = {};
   const body = line.slice(line.indexOf(':') + 1);
   const pattern = /([A-Z0-9-]+)=("[^"]*"|[^,]*)/g;
-  let match: RegExpExecArray | null;
-  // biome-ignore lint/suspicious/noAssignInExpressions: standard regex walk
-  while ((match = pattern.exec(body)) !== null) {
+  for (const match of body.matchAll(pattern)) {
     attrs[match[1] as string] = (match[2] as string).replace(/^"|"$/g, '');
   }
   return attrs;
@@ -321,14 +319,10 @@ export function parseDashMpd(text: string): DashManifest {
   const mpdTag = /<MPD\b[^>]*>/.exec(text)?.[0] ?? '';
   const representations: DashRepresentation[] = [];
   const setPattern = /<AdaptationSet\b([^>]*)>([\s\S]*?)<\/AdaptationSet>/g;
-  let set: RegExpExecArray | null;
-  // biome-ignore lint/suspicious/noAssignInExpressions: standard regex walk
-  while ((set = setPattern.exec(text)) !== null) {
+  for (const set of text.matchAll(setPattern)) {
     const setAttrs = set[1] as string;
     const repPattern = /<Representation\b([^>]*?)\/?>/g;
-    let rep: RegExpExecArray | null;
-    // biome-ignore lint/suspicious/noAssignInExpressions: standard regex walk
-    while ((rep = repPattern.exec(set[2] as string)) !== null) {
+    for (const rep of (set[2] as string).matchAll(repPattern)) {
       const attrs = rep[1] as string;
       representations.push({
         id: xmlAttr(attrs, 'id') ?? '',
@@ -394,9 +388,7 @@ export function parsePodcastFeed(xml: string): PodcastFeed {
   const channelHead = xml.split(/<item[\s>]/)[0] ?? xml;
   const episodes: PodcastEpisode[] = [];
   const itemPattern = /<item\b[^>]*>([\s\S]*?)<\/item>/g;
-  let item: RegExpExecArray | null;
-  // biome-ignore lint/suspicious/noAssignInExpressions: standard regex walk
-  while ((item = itemPattern.exec(xml)) !== null) {
+  for (const item of xml.matchAll(itemPattern)) {
     const block = item[1] as string;
     const enclosure = /<enclosure\b([^>]*?)\/?>/.exec(block)?.[1] ?? '';
     const url = xmlAttr(enclosure, 'url');
@@ -413,9 +405,7 @@ export function parsePodcastFeed(xml: string): PodcastFeed {
   // Atom fallback: <entry> with <link rel="enclosure" href=…>
   if (episodes.length === 0) {
     const entryPattern = /<entry\b[^>]*>([\s\S]*?)<\/entry>/g;
-    let entry: RegExpExecArray | null;
-    // biome-ignore lint/suspicious/noAssignInExpressions: standard regex walk
-    while ((entry = entryPattern.exec(xml)) !== null) {
+    for (const entry of xml.matchAll(entryPattern)) {
       const block = entry[1] as string;
       const link = /<link\b([^>]*rel="enclosure"[^>]*?)\/?>/.exec(block)?.[1] ?? '';
       const url = xmlAttr(link, 'href');
@@ -451,9 +441,7 @@ export interface RadioStation {
 export function parseIcecastDirectory(xml: string): RadioStation[] {
   const stations: RadioStation[] = [];
   const pattern = /<entry>([\s\S]*?)<\/entry>/g;
-  let entry: RegExpExecArray | null;
-  // biome-ignore lint/suspicious/noAssignInExpressions: standard regex walk
-  while ((entry = pattern.exec(xml)) !== null) {
+  for (const entry of xml.matchAll(pattern)) {
     const block = entry[1] as string;
     const url = xmlText(block, 'listen_url');
     const name = xmlText(block, 'server_name');

@@ -1,0 +1,416 @@
+/** Part 2 of 2 — split from ../repo-detail.tsx; entry re-exports all parts. */
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { type File, Plus } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { toast } from '@/components/ui/toast';
+import type { GitHubRoute } from '@/lib/github-route';
+import {
+  type GitHubTemplate,
+  missingRequiredFields,
+  renderIssueFormBody,
+} from '@/lib/github-thread-discovery';
+import { useTRPC } from '@/lib/trpc';
+import { selectClassName, splitRepo } from '../shared';
+import { TemplateFormFields } from '../thread-discovery';
+
+export function CreateDialog({
+  kind,
+  fullName,
+  defaultBranch,
+  branches,
+  onClose,
+  onCreated,
+}: {
+  kind: 'issue' | 'pull' | null;
+  fullName: string;
+  defaultBranch: string;
+  branches: string[];
+  onClose: () => void;
+  onCreated: (route: GitHubRoute) => void;
+}) {
+  const { t } = useTranslation();
+  const trpc = useTRPC();
+  const { owner, repo } = splitRepo(fullName);
+  const [title, setTitle] = useState('');
+  const [body, setBody] = useState('');
+  const [head, setHead] = useState('');
+  const [baseBranch, setBaseBranch] = useState(defaultBranch);
+  const [draft, setDraft] = useState(false);
+  const [templatePath, setTemplatePath] = useState('');
+  const [formValues, setFormValues] = useState<Record<string, string | string[]>>({});
+  const templates = useQuery({
+    ...trpc.integrations.githubTemplates.queryOptions({
+      owner,
+      repo,
+      kind: kind ?? 'issue',
+    }),
+    enabled: kind !== null,
+  });
+  const template: GitHubTemplate | undefined = templates.data?.templates.find(
+    (entry) => entry.path === templatePath,
+  );
+  const blankAllowed = kind !== 'issue' || (templates.data?.config.blankIssuesEnabled ?? true);
+  const chooseTemplate = (path: string) => {
+    setTemplatePath(path);
+    setFormValues({});
+    const chosen = templates.data?.templates.find((entry) => entry.path === path);
+    setTitle(chosen?.title ?? '');
+    setBody(chosen && !chosen.form ? chosen.body : '');
+  };
+  const missing = template?.form ? missingRequiredFields(template, formValues) : [];
+  const effectiveBody = template?.form ? renderIssueFormBody(template, formValues) : body;
+
+  const createIssue = useMutation(
+    trpc.integrations.githubCreateIssue.mutationOptions({
+      onSuccess: (data) => {
+        toast.add({ title: t('repository.detailPage.issueCreated', { number: data.number }) });
+        onCreated({ kind: 'issue', repo: fullName, number: data.number });
+      },
+      onError: (error) =>
+        toast.add({
+          title: t('repository.detailPage.issueCreateFailed'),
+          description: error.message,
+        }),
+    }),
+  );
+  const createPull = useMutation(
+    trpc.integrations.githubCreatePullRequest.mutationOptions({
+      onSuccess: (data) => {
+        toast.add({ title: t('repository.detailPage.pullCreated', { number: data.number }) });
+        onCreated({ kind: 'pull', repo: fullName, number: data.number });
+      },
+      onError: (error) =>
+        toast.add({
+          title: t('repository.detailPage.pullCreateFailed'),
+          description: error.message,
+        }),
+    }),
+  );
+  const pending = createIssue.isPending || createPull.isPending;
+
+  return (
+    <Dialog open={kind !== null} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>
+            {kind === 'issue' ? t('repository.newIssue') : t('repository.newPullRequest')}
+          </DialogTitle>
+        </DialogHeader>
+        <div className="grid gap-2">
+          {kind === 'pull' ? (
+            <div className="flex items-center gap-2 text-xs">
+              <select
+                aria-label={t('repository.detailPage.headBranch')}
+                className={selectClassName}
+                value={head}
+                onChange={(event) => setHead(event.target.value)}
+              >
+                <option value="">{t('repository.detailPage.headBranchPlaceholder')}</option>
+                {branches.map((branch) => (
+                  <option key={branch} value={branch}>
+                    {branch}
+                  </option>
+                ))}
+              </select>
+              <span>→</span>
+              <select
+                aria-label={t('repository.detailPage.baseBranch')}
+                className={selectClassName}
+                value={baseBranch}
+                onChange={(event) => setBaseBranch(event.target.value)}
+              >
+                {[defaultBranch, ...branches.filter((branch) => branch !== defaultBranch)].map(
+                  (branch) => (
+                    <option key={branch} value={branch}>
+                      {branch}
+                    </option>
+                  ),
+                )}
+              </select>
+              <label className="flex items-center gap-1 text-muted-foreground">
+                <input
+                  type="checkbox"
+                  checked={draft}
+                  onChange={(event) => setDraft(event.target.checked)}
+                />
+                {t('repository.detailPage.draft')}
+              </label>
+            </div>
+          ) : null}
+          {templates.data && templates.data.templates.length > 0 ? (
+            <div className="grid gap-1">
+              <select
+                aria-label={t('repository.detailPage.template')}
+                className={selectClassName}
+                value={templatePath}
+                onChange={(event) => chooseTemplate(event.target.value)}
+              >
+                {blankAllowed ? (
+                  <option value="">
+                    {kind === 'issue'
+                      ? t('repository.detailPage.blankIssue')
+                      : t('repository.detailPage.blankPull')}
+                  </option>
+                ) : null}
+                {templates.data.templates.map((entry) => (
+                  <option key={entry.path} value={entry.path}>
+                    {entry.name}
+                    {entry.description ? ` — ${entry.description}` : ''}
+                  </option>
+                ))}
+              </select>
+              {!blankAllowed && !template ? (
+                <span className="text-[11px] text-muted-foreground">
+                  {t('repository.detailPage.templateRequired')}
+                </span>
+              ) : null}
+              {templates.data.config.contactLinks.map((link) => (
+                <span key={link.url} className="text-[11px] text-muted-foreground">
+                  {link.name}: {link.about} ({link.url})
+                </span>
+              ))}
+            </div>
+          ) : null}
+          <Input
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            placeholder={t('repository.detailPage.titlePlaceholder')}
+          />
+          {template?.form ? (
+            <TemplateFormFields template={template} values={formValues} onChange={setFormValues} />
+          ) : (
+            <Textarea
+              value={body}
+              onChange={(event) => setBody(event.target.value)}
+              placeholder={t('repository.detailPage.descriptionPlaceholder')}
+              rows={6}
+            />
+          )}
+          {missing.length > 0 ? (
+            <span className="text-[11px] text-destructive">
+              {t('repository.detailPage.required', { fields: missing.join(', ') })}
+            </span>
+          ) : null}
+          {template && (template.labels.length > 0 || template.assignees.length > 0) ? (
+            <span className="text-[11px] text-muted-foreground">
+              {t('repository.detailPage.templateApplies')}
+              {template.labels.length > 0
+                ? t('repository.detailPage.templateLabels', { labels: template.labels.join(', ') })
+                : ''}
+              {template.assignees.length > 0
+                ? t('repository.detailPage.templateAssignees', {
+                    assignees: template.assignees.join(', '),
+                  })
+                : ''}
+            </span>
+          ) : null}
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            {t('repository.cancel')}
+          </Button>
+          <Button
+            disabled={
+              pending ||
+              !title.trim() ||
+              missing.length > 0 ||
+              (!blankAllowed && !template) ||
+              (kind === 'pull' && !head)
+            }
+            onClick={() =>
+              kind === 'issue'
+                ? createIssue.mutate({
+                    owner,
+                    repo,
+                    title: title.trim(),
+                    body: effectiveBody,
+                    labels: template?.labels ?? [],
+                    assignees: template?.assignees ?? [],
+                  })
+                : createPull.mutate({
+                    owner,
+                    repo,
+                    title: title.trim(),
+                    body: effectiveBody,
+                    head,
+                    base: baseBranch,
+                    draft,
+                  })
+            }
+          >
+            {pending
+              ? t('repository.creating')
+              : kind === 'issue'
+                ? t('repository.detailPage.createIssue')
+                : t('repository.detailPage.createPull')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Create a text file or upload files (picker + drag-drop) with a commit. */
+export function CreateFileBar({
+  fullName,
+  directory,
+  branch,
+  onDone,
+}: {
+  fullName: string;
+  directory: string;
+  branch: string;
+  onDone: () => void;
+}) {
+  const { t } = useTranslation();
+  const trpc = useTRPC();
+  const { owner, repo } = splitRepo(fullName);
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState('');
+  const [content, setContent] = useState('');
+  const [message, setMessage] = useState('');
+  const fail = (error: { message: string }) =>
+    toast.add({ title: t('repository.detailPage.writeFailed'), description: error.message });
+  const write = useMutation(
+    trpc.integrations.githubWriteFile.mutationOptions({
+      onSuccess: () => {
+        toast.add({ title: t('repository.detailPage.fileCreated') });
+        setOpen(false);
+        setName('');
+        setContent('');
+        onDone();
+      },
+      onError: fail,
+    }),
+  );
+  const upload = useMutation(
+    trpc.integrations.githubUploadFile.mutationOptions({
+      onSuccess: (data) => {
+        toast.add({ title: t('repository.detailPage.uploaded', { path: data.path }) });
+        onDone();
+      },
+      onError: fail,
+    }),
+  );
+  const uploadFiles = async (files: FileList | File[]) => {
+    for (const file of [...files].slice(0, 10)) {
+      const buffer = await file.arrayBuffer();
+      let binary = '';
+      const bytes = new Uint8Array(buffer);
+      for (let index = 0; index < bytes.length; index += 8192) {
+        binary += String.fromCharCode(...bytes.subarray(index, index + 8192));
+      }
+      upload.mutate({
+        owner,
+        repo,
+        path: directory ? `${directory}/${file.name}` : file.name,
+        contentBase64: btoa(binary),
+        message: t('repository.detailPage.uploadMessage', { name: file.name }),
+        branch,
+      });
+    }
+  };
+  return (
+    <section
+      aria-label={t('repository.detailPage.newFileAria')}
+      className="flex items-center gap-1.5 px-3 pt-2"
+      onDragOver={(event) => event.preventDefault()}
+      onDrop={(event) => {
+        event.preventDefault();
+        void uploadFiles(event.dataTransfer.files);
+      }}
+    >
+      <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => setOpen(true)}>
+        <Plus className="size-3.5" /> {t('repository.detailPage.newFile')}
+      </Button>
+      <label className="inline-flex h-7 cursor-pointer items-center rounded-md border border-border px-2 text-xs hover:bg-accent">
+        {t('repository.detailPage.uploadFiles')}
+        <input
+          type="file"
+          multiple
+          className="sr-only"
+          aria-label={t('repository.detailPage.uploadFiles')}
+          onChange={(event) => {
+            if (event.target.files) void uploadFiles(event.target.files);
+            event.target.value = '';
+          }}
+        />
+      </label>
+      <span className="text-[11px] text-muted-foreground">
+        {t('repository.detailPage.dropHere')}
+        {directory ? t('repository.detailPage.dropInto', { directory }) : ''}
+        {t('repository.detailPage.commitsTo', { branch })}
+      </span>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>
+              {directory
+                ? t('repository.detailPage.newFileIn', { directory })
+                : t('repository.detailPage.newFile')}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-2">
+            <Input
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder="path/to/file.txt"
+              aria-label={t('repository.detailPage.filePath')}
+            />
+            <Textarea
+              value={content}
+              onChange={(event) => setContent(event.target.value)}
+              placeholder={t('repository.detailPage.fileContent')}
+              rows={8}
+              aria-label={t('repository.detailPage.fileContent')}
+            />
+            <Input
+              value={message}
+              onChange={(event) => setMessage(event.target.value)}
+              placeholder={
+                name
+                  ? t('repository.detailPage.createNamed', { name })
+                  : t('repository.detailPage.commitMessage')
+              }
+              aria-label={t('repository.detailPage.commitMessage')}
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpen(false)}>
+              {t('repository.cancel')}
+            </Button>
+            <Button
+              disabled={write.isPending || !name.trim()}
+              onClick={() =>
+                write.mutate({
+                  owner,
+                  repo,
+                  path: directory ? `${directory}/${name.trim()}` : name.trim(),
+                  content,
+                  message:
+                    message.trim() || t('repository.detailPage.createNamed', { name: name.trim() }),
+                  branch,
+                })
+              }
+            >
+              {write.isPending
+                ? t('repository.detailPage.committing')
+                : t('repository.detailPage.createFile')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </section>
+  );
+}

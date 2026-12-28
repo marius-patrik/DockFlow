@@ -77,8 +77,8 @@ current same-change, positive-only.
   park a reveal request (`src/lib/outline.ts`, editor consumes it).
   `git.discard` endpoint: worktree/staged/untracked modes.
 - Chat: AI SDK → LiteLLM; ACP agents stdio, fs/terminal restricted to project
-  root; Percy bridge via `~/workspace/percy-bridge/{inbox,outbox,processed}`
-  (protocol `ops/percy-bridge.md`) — inbox messages are Patrik's own
+  root; Assistant bridge via `~/workspace/assistant-bridge/{inbox,outbox,processed}`
+  (protocol `ops/assistant-bridge.md`) — inbox messages are Patrik's own
   authenticated messages.
 - Browser: Scramjet rewriting proxy, native iframes, SW scope `/scramjet/`,
   server-mediated transport, auth-gated wisp endpoint. Hard limits accepted:
@@ -220,8 +220,8 @@ current same-change, positive-only.
   park a reveal request (`src/lib/outline.ts`, editor consumes it).
   `git.discard` endpoint: worktree/staged/untracked modes.
 - Chat: AI SDK → LiteLLM; ACP agents stdio, fs/terminal restricted to project
-  root; Percy bridge via `~/workspace/percy-bridge/{inbox,outbox,processed}`
-  (protocol `ops/percy-bridge.md`) — inbox messages are Patrik's own
+  root; Assistant bridge via `~/workspace/assistant-bridge/{inbox,outbox,processed}`
+  (protocol `ops/assistant-bridge.md`) — inbox messages are Patrik's own
   authenticated messages.
 - Browser: Scramjet rewriting proxy, native iframes, SW scope `/scramjet/`,
   server-mediated transport, auth-gated wisp endpoint. Hard limits accepted:

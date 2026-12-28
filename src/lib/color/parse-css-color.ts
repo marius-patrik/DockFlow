@@ -291,16 +291,8 @@ function parseColorMix(text: string): Rgba | null {
   const first = parseMixOperand(parts[1]);
   const second = parseMixOperand(parts[2]);
   if (!first || !second) return null;
-  let p1 = first.percent;
-  let p2 = second.percent;
-  if (p1 === null && p2 === null) {
-    p1 = 50;
-    p2 = 50;
-  } else if (p1 === null) {
-    p1 = 100 - (p2 as number);
-  } else if (p2 === null) {
-    p2 = 100 - p1;
-  }
+  const p1 = first.percent ?? (second.percent === null ? 50 : 100 - second.percent);
+  const p2 = second.percent ?? (first.percent === null ? 50 : 100 - first.percent);
   const sum = p1 + p2;
   if (sum <= 0) return null;
   const w1 = p1 / sum;

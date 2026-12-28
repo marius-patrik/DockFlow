@@ -5,6 +5,11 @@ import * as appSchema from './schema';
 
 const schema = { ...appSchema, ...authSchema };
 
+function envInt(name: string, fallback: number): number {
+  const parsed = Number.parseInt(process.env[name] ?? '', 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+}
+
 let pool: Pool | undefined;
 let database: NodePgDatabase<typeof schema> | undefined;
 
@@ -12,7 +17,20 @@ export function getDb(): NodePgDatabase<typeof schema> | null {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) return null;
   if (!database) {
-    pool = new Pool({ connectionString });
+    pool = new Pool({
+      connectionString,
+      // Bounded pool + fail-fast acquisition + server-side timeouts so one
+      // stuck query cannot pin a connection (docs/plans/database-design.md).
+      // Env-tunable; behind PgBouncer (transaction mode) keep max small.
+      max: envInt('DATABASE_POOL_MAX', 10),
+      idleTimeoutMillis: envInt('DATABASE_POOL_IDLE_MS', 30_000),
+      connectionTimeoutMillis: envInt('DATABASE_POOL_CONNECT_MS', 5_000),
+      // Identifies app connections in pg_stat_activity (parity §21);
+      // migrator/panel connections set their own names.
+      application_name: process.env.DATABASE_APPLICATION_NAME?.trim() || 'dockflow-app',
+      statement_timeout: envInt('DATABASE_STATEMENT_TIMEOUT_MS', 30_000),
+      idle_in_transaction_session_timeout: envInt('DATABASE_IDLE_TX_TIMEOUT_MS', 60_000),
+    });
     database = drizzle(pool, { schema });
   }
   return database;

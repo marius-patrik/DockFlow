@@ -445,3 +445,93 @@ export function batchPlan(design: CadDesign, designName: string) {
     })),
   };
 }
+
+/**
+ * Sketch draft-point snapping from preferences (settings-dead-b):
+ * `sketchSnapping` off = raw point; on = grid snap to
+ * `snapIncrementMm` (stock 1 mm = the old Math.round), plus angle
+ * snap relative to the previous point when the segment direction is
+ * within 2° of an `angleSnapDeg` multiple (stock behaviour preserved:
+ * freehand points far from a snap angle are untouched).
+ */
+export function snapSketchPoint(
+  prefs: CadPreferences,
+  point: [number, number],
+  previous?: [number, number] | undefined,
+): [number, number] {
+  if (!prefs.sketchSnapping) return point;
+  let [x, y] = point;
+  const step = prefs.angleSnapDeg;
+  if (previous && step > 0) {
+    const dx = x - previous[0];
+    const dy = y - previous[1];
+    const length = Math.hypot(dx, dy);
+    if (length > 0) {
+      const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+      const snapped = Math.round(angle / step) * step;
+      if (Math.abs(snapped - angle) <= Math.min(2, step / 2)) {
+        const radians = (snapped * Math.PI) / 180;
+        x = previous[0] + length * Math.cos(radians);
+        y = previous[1] + length * Math.sin(radians);
+      }
+    }
+  }
+  const increment = prefs.snapIncrementMm > 0 ? prefs.snapIncrementMm : 1;
+  const snap = (value: number) => Math.round(value / increment) * increment;
+  return [snap(x), snap(y)];
+}
+
+/**
+ * Crash-recovery snapshot interval from preferences: stock 300 s
+ * matches the document-meta default (5 min); 0 disables the
+ * preference interval and the caller falls back to document meta.
+ */
+export function cadRecoveryIntervalMs(prefs: CadPreferences): number | null {
+  return prefs.autosaveIntervalSec > 0 ? prefs.autosaveIntervalSec * 1000 : null;
+}
+
+/* settings-dead-b2: remaining CAD preferences wired. */
+
+/** Length in the preference unit at preference precision (stock mm/2). */
+export function formatCadLength(prefs: CadPreferences, mm: number): string {
+  const factors: Record<string, number> = { mm: 1, cm: 0.1, m: 0.001, in: 1 / 25.4, ft: 1 / 304.8 };
+  const unit = prefs.units in factors ? prefs.units : 'mm';
+  const precision = Math.min(6, Math.max(0, Math.round(prefs.precision || 0)));
+  return `${(mm * factors[unit]).toFixed(precision)} ${unit}`;
+}
+
+/** Viewport pixel-ratio cap from graphics quality (stock high = 2). */
+export function cadPixelRatio(prefs: CadPreferences, devicePixelRatio: number): number {
+  const cap = prefs.graphicsQuality === 'low' ? 1 : prefs.graphicsQuality === 'medium' ? 1.5 : 2;
+  return Math.min(devicePixelRatio || 1, cap);
+}
+
+/** Viewport background override; blank/invalid keeps the design/theme value. */
+export function cadViewportBackground(prefs: CadPreferences, fallback: string): string {
+  return /^#[0-9a-f]{6}$/i.test(prefs.viewportBackground) ? prefs.viewportBackground : fallback;
+}
+
+/** Edge colour override; blank/invalid keeps stock #27272a. */
+export function cadViewportEdgeColour(prefs: CadPreferences): string {
+  return /^#[0-9a-f]{6}$/i.test(prefs.viewportEdgeColour) ? prefs.viewportEdgeColour : '#27272a';
+}
+
+/** Material/appearance a new design starts with (stock aluminium-6061 / none). */
+export function cadNewDesignDefaults(prefs: CadPreferences): {
+  bodyMaterialId: string;
+  bodyAppearanceId?: string;
+} {
+  return {
+    bodyMaterialId: prefs.defaultMaterialId.trim() || 'aluminium-6061',
+    ...(prefs.defaultAppearanceId.trim()
+      ? { bodyAppearanceId: prefs.defaultAppearanceId.trim() }
+      : {}),
+  };
+}
+
+/** Thread-standard preference mapped to the hole/thread spec standard. */
+export function cadThreadStandard(prefs: CadPreferences): 'iso-metric' | 'unc' | 'bsp' {
+  if (prefs.threadStandard === 'ansi-unified') return 'unc';
+  if (prefs.threadStandard === 'bspt') return 'bsp';
+  return 'iso-metric';
+}

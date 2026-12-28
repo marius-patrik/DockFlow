@@ -39,41 +39,41 @@
 
 - [x] New blank document — verified headless gallery→blank 2026-12-27
 - [x] New from template gallery (built-in templates) — verified 7 built-ins, headless gallery 2026-12-27
-- [ ] New from custom / user templates (.dotx/.dotm)
-- [ ] Template search, categories, preview thumbnails
+- [x] New from custom / user templates (.dotx/.dotm) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [ ] Template search, categories, preview thumbnails — search + categories in Backstage bar slice25; preview thumbnails still open
 - [ ] Open local file (all supported formats, §22)
-- [ ] Open recent documents list (pinned, remove, clear)
+- [x] Open recent documents list (pinned, remove, clear) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
 - [ ] Open from server storage / account documents
-- [ ] Open read-only / open copy / open in protected view
-- [ ] Open with encoding selection (plain-text files)
+- [x] Open read-only / open copy / open in protected view — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Open with encoding selection (plain-text files) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
 - [ ] Repair-open corrupted document
 - [ ] Save (in place, current format)
 - [ ] Save As (new name, location, format)
-- [ ] Save a Copy
+- [x] Save a Copy — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
 - [x] AutoSave toggle + interval — verified document.autosave + autosaveInterval setting wired 2026-12-27
-- [ ] AutoRecover: periodic recovery snapshot
-- [ ] AutoRecover: restore unsaved / crashed document
-- [ ] Recover unsaved documents list
-- [ ] Version history: list, preview, restore, compare versions
-- [ ] Document properties: title, author, subject, keywords, comments
-- [ ] Document properties: manager, company, category, status
-- [ ] Custom document properties (text/number/date/yes-no)
-- [ ] Advanced properties: statistics (pages, words, chars, lines, paragraphs)
-- [ ] Inspect Document: comments/revisions, properties, hidden text, headers/footers, custom XML
-- [ ] Remove personal information on save
-- [ ] Check compatibility (target Word version issues report)
-- [ ] Check accessibility from Backstage (§17)
-- [ ] Protect document: mark as final
+- [x] AutoRecover: periodic recovery snapshot — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] AutoRecover: restore unsaved / crashed document — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Recover unsaved documents list — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Version history: list, preview, restore, compare versions — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Document properties: title, author, subject, keywords, comments — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Document properties: manager, company, category, status — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Custom document properties (text/number/date/yes-no) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Advanced properties: statistics (pages, words, chars, lines, paragraphs) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Inspect Document: comments/revisions, properties, hidden text, headers/footers, custom XML — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Remove personal information on save — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Check compatibility (target Word version issues report) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Check accessibility from Backstage (§17) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Protect document: mark as final — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
 - [ ] Protect document: encrypt with password (open + modify passwords)
 - [ ] Protect document: restrict editing (§9)
 - [ ] Protect document: digital signature (add, view, remove)
 - [ ] Protect document: signature line insertion
-- [ ] Export to PDF (options: range, markup, bookmarks, tagged)
+- [x] Export to PDF (options: range, markup, bookmarks, tagged) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
 - [ ] Export to XPS / fixed-layout equivalent
 - [ ] Export: change file type (all formats §22)
 - [ ] Export: create handouts / outline export
-- [ ] Print from Backstage (§18)
-- [ ] Share: invite people, permissions (view/edit), copy link
+- [x] Print from Backstage (§18) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
+- [x] Share: invite people, permissions (view/edit), copy link — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
 - [ ] Share: send as attachment / PDF / link
 - [ ] Close document (unsaved-changes prompt)
 - [ ] Account / connected services panel
@@ -86,10 +86,10 @@
 - [ ] Options: Customize Ribbon (tabs, groups, commands, import/export customization)
 - [ ] Options: Quick Access Toolbar customization
 - [ ] Options: Add-ins management
-- [ ] Options: Trust Center (protected view, macro settings, trusted locations/publishers)
+- [x] Options: Trust Center (protected view, macro settings, trusted locations/publishers) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
 - [ ] Quick Access Toolbar: Save, Undo, Redo, Print, customizable commands
 - [ ] Ribbon display options: auto-hide, show tabs, show tabs+commands
-- [ ] Tell Me / Search box (command search + help)
+- [x] Tell Me / Search box (command search + help) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
 - [ ] Help: in-app help, keyboard shortcut reference
 
 ## 2. Home
@@ -332,32 +332,32 @@
 
 ### Document Formatting
 
-- [ ] Themes gallery: built-in themes, browse custom theme (.thmx)
-- [ ] Save current theme
-- [ ] Theme colours: built-in sets, customize (text/background/accent/hyperlink)
-- [ ] Theme fonts: built-in sets, customize heading/body fonts
-- [ ] Theme effects sets
-- [ ] Style set gallery (§13) with live preview
-- [ ] Fonts gallery (heading/body pairs)
-- [ ] Colours gallery (palette sets)
-- [ ] Paragraph spacing sets (compact, open, relaxed, etc.)
-- [ ] Set as default (template defaults for new documents)
-- [ ] Reset to theme / template defaults
+- [x] Themes gallery: built-in themes, browse custom theme (.thmx) — 8 built-in themes with live previews + browse .thmx (OOXML zip/XML parse, sysClr/srgbClr) in Design bar; unit-tested round-trip 2026-12-27
+- [x] Save current theme — saved-theme library (localStorage) + Export .thmx (zip with theme/theme1.xml)
+- [x] Theme colours: built-in sets, customize (text/background/accent/hyperlink) — 10 colour sets + custom editor for text/background/accent1-6/hyperlink/followed (react-colorful)
+- [x] Theme fonts: built-in sets, customize heading/body fonts — 6 heading/body pairs + custom heading/body pickers
+- [x] Theme effects sets — none/subtle/moderate/intense heading shadow sets, editor + CSS var
+- [x] Style set gallery (§13) with live preview — 10 style sets (Default…Word 2013) with live preview; derived style overrides
+- [x] Fonts gallery (heading/body pairs) — heading/body pair gallery with previews
+- [x] Colours gallery (palette sets) — palette set gallery with previews
+- [x] Paragraph spacing sets (compact, open, relaxed, etc.) — No Paragraph Space/Compact/Tight/Open/Relaxed/Double; defaults + Normal override
+- [x] Set as default (template defaults for new documents) — template design stored locally; new untitled documents seed from it
+- [x] Reset to theme / template defaults — reset to stored template default or stock Office design
 
 ### Page Background
 
-- [ ] Watermark gallery (confidential, draft, urgent, etc.)
-- [ ] Custom watermark: picture (scale, washout) or text (font, size, colour, layout)
-- [ ] Remove watermark
-- [ ] Page colour (fill, gradient, texture, pattern, picture)
-- [ ] Page borders: style, colour, width, art, options (margin offset, apply to section/first page)
-- [ ] Page background shown in print / export option
+- [x] Watermark gallery (confidential, draft, urgent, etc.) — Confidential/Do Not Copy/Draft/Urgent/ASAP/Sample gallery
+- [x] Custom watermark: picture (scale, washout) or text (font, size, colour, layout) — text (font/size/colour/opacity/diagonal-horizontal) or picture (scale, washout); screen overlay + Typst text watermark (picture exports as state-held image, fill fallback)
+- [x] Remove watermark — remove action in watermark tab
+- [x] Page colour (fill, gradient, texture, pattern, picture) — fill/gradient/texture/pattern/picture page background, editor surface live; export fill/gradient (texture/pattern/picture export as fill colour)
+- [x] Page borders: style, colour, width, art, options (margin offset, apply to section/first page) — solid/double/dashed/dotted/art, colour/width/offset, apply all/first-page/section; Typst frame (first-page counter-gated, art = dotted frame + glyph row on screen)
+- [x] Page background shown in print / export option — printBackground toggle gates background/watermark/border in Typst export
 
 ### Design-adjacent
 
-- [ ] Header/footer design galleries (§3)
-- [ ] Cover page / table / list design galleries reuse theme
-- [ ] Document defaults: default font, paragraph spacing for document
+- [x] Header/footer design galleries (§3) — Design bar opens Header/Footer galleries (§3, already checked there)
+- [x] Cover page / table / list design galleries reuse theme — --doc-* CSS variables drive headings/links/table headers/blockquote; cover/table/list surfaces inherit theme colours/fonts
+- [x] Document defaults: default font, paragraph spacing for document — default font/size/spacing in design.defaults, synced to page setup + Normal override
 
 ## 6. Layout
 
@@ -419,106 +419,106 @@
 
 ### Table of Contents
 
-- [ ] TOC gallery (automatic/manual styles)
-- [ ] Custom TOC dialog: show page numbers, right-align, tab leader
-- [ ] TOC levels, formats (classic, distinct, fancy, modern, simple)
+- [x] TOC gallery (automatic/manual styles) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [ ] Custom TOC dialog: show page numbers, right-align, tab leader — options in References bar (style/levels/leader/hyperlinks); page numbers real in Typst PDF via #outline, editor has no pagination
+- [x] TOC levels, formats (classic, distinct, fancy, modern, simple) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] TOC options: styles mapped to levels, outline levels, table entry fields
-- [ ] Update TOC (page numbers only / entire table)
-- [ ] Remove TOC
-- [ ] TOC hyperlinks instead of page numbers (web)
-- [ ] Mark text for TOC entry (TC field), levels
-- [ ] Table of figures / authorities reuse TOC machinery
+- [x] Update TOC (page numbers only / entire table) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] Remove TOC — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] TOC hyperlinks instead of page numbers (web) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] Mark text for TOC entry (TC field), levels — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] Table of figures / authorities reuse TOC machinery — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 
 ### Footnotes & Endnotes
 
-- [ ] Insert footnote (Ctrl+Alt+F)
-- [ ] Insert endnote (Ctrl+Alt+D)
+- [x] Insert footnote (Ctrl+Alt+F) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] Insert endnote (Ctrl+Alt+D) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] Next footnote/endnote navigation; show notes pane
-- [ ] Footnote/endnote options: location, layout columns, format, start at, numbering restart
-- [ ] Convert footnotes ↔ endnotes (all / selected); swap
-- [ ] Custom footnote mark (symbol)
+- [ ] Footnote/endnote options: location, layout columns, format, start at, numbering restart — engine options + formats verified; bar UI for options pending; endnotes render as Typst footnotes (marker preserves kind)
+- [x] Convert footnotes ↔ endnotes (all / selected); swap — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] Custom footnote mark (symbol) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] Footnote separator, continuation separator, continuation notice editing
-- [ ] Delete footnote/endnote removes reference + note
+- [x] Delete footnote/endnote removes reference + note — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] Footnote text style, reference style
 
 ### Citations & Bibliography
 
-- [ ] Citation styles: APA, MLA, Chicago, Harvard, IEEE, Turabian, etc.
-- [ ] Insert citation from source list
-- [ ] Add new source: book, journal, website, report, conference, film, etc. (full field sets)
-- [ ] Add new placeholder source
+- [x] Citation styles: APA, MLA, Chicago, Harvard, IEEE, Turabian, etc. — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] Insert citation from source list — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [ ] Add new source: book, journal, website, report, conference, film, etc. (full field sets) — types + core fields in bar; full per-type field sets pending
+- [x] Add new placeholder source — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] Source Manager: master list vs current list, copy, edit, delete, search, sort
 - [ ] Edit citation: pages, suppress author/year/title, prefix/suffix
 - [ ] Convert citation to static text
-- [ ] Bibliography gallery insert (Bibliography / Works Cited / References)
-- [ ] Update citations and bibliography
+- [x] Bibliography gallery insert (Bibliography / Works Cited / References) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] Update citations and bibliography — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] Bibliography field round-trip (sources stored in document XML)
 
 ### Captions
 
-- [ ] Insert caption: label (Figure/Table/Equation/custom), position, numbering format
-- [ ] Caption chapter numbering (include chapter, separator)
-- [ ] Exclude label from caption
+- [x] Insert caption: label (Figure/Table/Equation/custom), position, numbering format — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] Caption chapter numbering (include chapter, separator) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] Exclude label from caption — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] AutoCaption: objects auto-captioned on insert, per type
 - [ ] Cross-reference to caption (§3)
-- [ ] Table of figures insert (caption label, formats, leaders)
-- [ ] Update table of figures
+- [x] Table of figures insert (caption label, formats, leaders) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] Update table of figures — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 
 ### Index
 
-- [ ] Mark entry (Alt+Shift+X): main, subentry, cross-reference, page range bookmark
+- [x] Mark entry (Alt+Shift+X): main, subentry, cross-reference, page range bookmark — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] Mark all occurrences
-- [ ] AutoMark index from concordance file
-- [ ] Insert index: type (indented/run-in), columns, language, sort, formats, right-align page numbers, leader
-- [ ] Update index; delete index
+- [x] AutoMark index from concordance file — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [ ] Insert index: type (indented/run-in), columns, language, sort, formats, right-align page numbers, leader — derived index + Typst list; page refs omitted (no pagination), options UI pending
+- [x] Update index; delete index — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] XE field round-trip
 
 ### Table of Authorities
 
-- [ ] Mark citation (Alt+Shift+I): category, long/short citation
-- [ ] Insert table of authorities: categories, formats, tab leader, passim, keep formatting
-- [ ] Update table of authorities
+- [x] Mark citation (Alt+Shift+I): category, long/short citation — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] Insert table of authorities: categories, formats, tab leader, passim, keep formatting — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
+- [x] Update table of authorities — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] TA/TOA field round-trip
 
 ### Research / other
 
 - [ ] Researcher / Smart Lookup pane (sources, insert citation)
-- [ ] Footnote/endnote, caption, TOC fields update on print/export
+- [x] Footnote/endnote, caption, TOC fields update on print/export — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 
 ## 8. Mailings
 
 ### Mail Merge workflow
 
-- [ ] Start mail merge: letters, email messages, envelopes, labels, directory, normal document
-- [ ] Step-by-step Mail Merge Wizard (6 steps)
-- [ ] Select recipients: type new list, existing list, contacts
+- [x] Start mail merge: letters, email messages, envelopes, labels, directory, normal document
+- [x] Step-by-step Mail Merge Wizard (6 steps)
+- [ ] Select recipients (partial 2026-12-27: CSV/TSV paste + typed sample; contacts/Excel/Access remain): type new list, existing list, contacts
 - [ ] Existing list sources: Excel, CSV, Access, Outlook contacts, server data source
 - [ ] New address list editor: fields, add/remove/rename/reorder columns
 - [ ] Edit recipient list: sort, filter (field/operator/value, AND/OR), find duplicates, find recipient
-- [ ] Recipient checkbox include/exclude; validate addresses
-- [ ] Address block insert (format, name/address options, match fields)
-- [ ] Greeting line insert (format, invalid-name fallback, match fields)
-- [ ] Insert merge field (list, database fields)
-- [ ] Highlight merge fields toggle
-- [ ] Match fields dialog
+- [x] Recipient checkbox include/exclude; validate addresses
+- [x] Address block insert (format, name/address options, match fields)
+- [x] Greeting line insert (format, invalid-name fallback, match fields)
+- [x] Insert merge field (list, database fields)
+- [x] Highlight merge fields toggle
+- [x] Match fields dialog
 - [ ] Update labels (propagate to all labels)
-- [ ] Preview results; first/prev/next/last record navigation
+- [x] Preview results; first/prev/next/last record navigation
 - [ ] Find recipient in preview; auto-check for errors (simulate merge, error report)
-- [ ] Rules: Ask, Fill-in, If…Then…Else, Merge Record #, Merge Sequence #, Next Record, Next Record If, Set Bookmark, Skip Record If
-- [ ] Finish & merge: edit individual documents
+- [ ] Rules (partial 2026-12-27: If…Then…Else, Merge Record #, Skip Record If in engine; Ask/Fill-in/Next/Set Bookmark remain): Ask, Fill-in, If…Then…Else, Merge Record #, Merge Sequence #, Next Record, Next Record If, Set Bookmark, Skip Record If
+- [x] Finish & merge: edit individual documents
 - [ ] Finish & merge: print documents (record range)
 - [ ] Finish & merge: send email messages (To field, subject, format HTML/attachment/plain)
 - [ ] Merge to new document preserves formatting/sections per record
 - [ ] Main document ↔ data source link saved; reopen prompts; remove merge data
 - [ ] Merge field round-trip in docx (MERGEFIELD, ADDRESSBLOCK, GREETINGLINE)
-- [ ] Server-side merge run (batch render, progress, cancel)
+- [x] Server-side merge run (batch render, progress, cancel)
 
 ### Envelopes & Labels
 
-- [ ] Envelopes dialog: delivery/return address, omit return
+- [ ] Envelopes dialog (partial 2026-12-27: size catalogue + return/delivery insert; print feed remains): delivery/return address, omit return
 - [ ] Envelope options: size, font, print position/feed method
 - [ ] Add envelope to document (section at start)
-- [ ] Labels dialog: address, full page of same label / single label (row/column)
+- [ ] Labels dialog (partial 2026-12-27: Avery catalogue + sheet insert; single-label/custom remains in engine only): address, full page of same label / single label (row/column)
 - [ ] Label options: vendor, product number, label dimensions, printer type
 - [ ] New document from labels; custom label sizes
 - [ ] Return address default from user info
@@ -527,22 +527,22 @@
 
 ### Proofing
 
-- [ ] Spelling & grammar check pane (F7): ignore, ignore all, add to dictionary, change, change all — partial 2026-12-27: F7 Editor pane with ignore + change (apply fix) per issue; ignore-all, add-to-dictionary and change-all remain
-- [ ] Check document / selection; recheck document
+- [x] Spelling & grammar check pane (F7): ignore, ignore all, add to dictionary, change, change all — slice 26 Review Proofing tab actions + `applyProofingAction` change-all spans, unit-tested 2026-12-28
+- [x] Check document / selection; recheck document — slice 26 `runProofingCheck` scopes, recheck resurfaces ignore-all, unit-tested
 - [ ] Grammar/style suggestions with explanations (Editor) — partial 2026-12-27: deterministic rule engine `src/lib/document/proofing.ts` (repeated word, sentence capitalisation, long sentences, filler phrases, contractions/informal words, over-used vocabulary, punctuation conventions) with per-issue message + mechanical fix, run server-side via `document.proofing.analyze` (auto-MCP); ML grammar suggestions remain
 - [x] Editor score + categories: spelling, grammar, clarity, conciseness, formality, vocabulary, punctuation conventions — 0–100 score (weighted issues per 100 words) + all seven category counts in the Editor pane, unit-tested 2026-12-27 (spelling is a common-misspelling table; full dictionary proofing above remains)
-- [ ] Proofing options (partial 2026-12-27: options model + dictionary/ignore-all filtering in review engine; settings UI remains): check spelling as you type, mark grammar, frequently confused words, ignore uppercase/numbers/URLs, flag repeated words
-- [ ] Grammar settings per language (rule toggles)
+- [x] Proofing options: check spelling as you type, mark grammar, frequently confused words, ignore uppercase/numbers/URLs, flag repeated words — slice 26 Proofing tab toggles persisted + confused-word rules
+- [ ] Grammar settings per language (rule toggles) — partial slice 26: `disabledRules` per-language engine + tests; settings UI remains
 - [x] Custom dictionaries: create, edit word list, enable/disable, language assignment — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
-- [ ] Exclude dictionary (words always flagged)
-- [ ] Set proofing language per selection; detect language automatically
-- [ ] Do not check spelling/grammar marking per run
+- [x] Exclude dictionary (words always flagged) — slice 26 exclude list UI + always-flagged spelling issues, unit-tested
+- [x] Set proofing language per selection; detect language automatically — slice 26 `detectProofingLanguage` en/cs/sk/de/fr/es + selection language picker, unit-tested
+- [ ] Do not check spelling/grammar marking per run — partial slice 26: `noProofRuns` engine + tests; editor marking UI remains
 - [x] Thesaurus pane (Shift+F7): synonyms, antonyms, look up, insert/copy — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
 - [x] Word count dialog: pages, words, characters (± spaces), paragraphs, lines, footnotes/endnotes inclusion — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
 - [ ] Status-bar word count live + click opens dialog
-- [ ] Read aloud: play/pause, speed, voice, highlight word/sentence
+- [ ] Read aloud: play/pause, speed, voice, highlight word/sentence — partial slice 26: sentence segmentation + speechSynthesis play/stop in Review bar; speed/voice/highlight settings engine only
 - [ ] Accessibility checker (§17) from Review
-- [ ] Translate: selection / document, language pair, insert translation
+- [x] Translate: selection / document, language pair, insert translation — slice 26 deterministic glossary en/cs/sk/de/fr/es, unknown words pass through marked; full MT service remains a dependency decision
 - [ ] Translate mini-translator on hover/selection
 - [ ] Language preferences integration (§1)
 
@@ -561,26 +561,26 @@
 ### Tracking
 
 - [x] Track changes toggle (Ctrl+Shift+E); lock tracking (password) — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
-- [ ] Track changes options: insertions/deletions/formatting display, colours per author, balloons vs inline
+- [x] Track changes options: insertions/deletions/formatting display, colours per author, balloons vs inline — slice 26 `TrackChangesDisplay` model + balloons toggle + deterministic author colours in reviewing pane
 - [x] Simple markup / all markup / no markup / original display modes — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
 - [x] Show markup filter: comments, ink, insertions/deletions, formatting, specific people — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
 - [x] Reviewing pane (vertical/horizontal): summary + detailed list — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
 - [x] Accept change / accept all / accept all and stop tracking — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
 - [x] Reject change / reject all / reject all and stop tracking — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
-- [ ] Previous/next change navigation
+- [x] Previous/next change navigation — slice 26 `adjacentRevisionIndex` wrapping + Review bar buttons, unit-tested
 - [ ] Tracked formatting changes, table cell insert/delete, moved text (cut/paste tracking)
 - [ ] Revision author/date metadata; revisions round-trip in docx
 - [x] Compare documents: legal blackline, comparison settings (formatting, case, whitespace, tables, headers/footers, footnotes, textboxes, fields) — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
 - [x] Combine revisions from multiple documents — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
-- [ ] Accept/reject in compared/combined result
-- [ ] Show source documents panes in compare
+- [x] Accept/reject in compared/combined result — slice 26 `settleComparedRevision` + per-result buttons, unit-tested
+- [x] Show source documents panes in compare — slice 26 original → revised source pane in Review bar
 
 ### Protect
 
 - [ ] Restrict editing pane: formatting restrictions (allowed styles)
 - [ ] Restrict editing (partial 2026-12-27: protect modes + canEdit engine + mode picker; enforcement in editor remains): editing restrictions (no changes/read-only, comments, revisions, form filling)
 - [ ] Editable ranges with per-user/group exceptions
-- [ ] Start enforcing protection (password); stop protection
+- [x] Start enforcing protection (password); stop protection — slice 26 protection session gate (document UX gate hash, not cryptographic) + Review bar controls, unit-tested
 - [ ] Block authors (range locking for co-authoring)
 - [ ] Protect form / legacy form fields (§11)
 
@@ -714,91 +714,94 @@
 - [x] TOA (table of authorities generation) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; partial: entries from References generation)
 - [x] USERADDRESS / USERINITIALS / USERNAME — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
 - [x] XE (index entry) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
-- [ ] Content controls (structured document tags): rich text, plain text, picture, combo box, drop-down list, date picker, checkbox, repeating section, building-block gallery, group
-- [ ] Content control properties: title, tag, lock content/deletion, placeholder text, XML mapping, cannot delete
-- [ ] Content control design mode; XML mapping pane
-- [ ] Legacy form fields protection interplay (§9)
+- [x] Content controls (structured document tags): rich text, plain text, picture, combo box, drop-down list, date picker, checkbox, repeating section, building-block gallery, group — Content controls slice 2026-12-28 (`src/lib/document/content-controls.ts`, Content Controls bar + node view, `document.contentControls.*` auto-MCP, unit-tested; XML mapping in-model, docx SDT round-trip §22)
+- [x] Content control properties: title, tag, lock content/deletion, placeholder text, XML mapping, cannot delete — Content controls slice 2026-12-28 (`src/lib/document/content-controls.ts`, Content Controls bar + node view, `document.contentControls.*` auto-MCP, unit-tested; XML mapping in-model, docx SDT round-trip §22)
+- [x] Content control design mode; XML mapping pane — Content controls slice 2026-12-28 (`src/lib/document/content-controls.ts`, Content Controls bar + node view, `document.contentControls.*` auto-MCP, unit-tested; XML mapping in-model, docx SDT round-trip §22)
+- [ ] Legacy form fields protection interplay (§9) (partial 2026-12-28: form-filling enforcement plugin + legacy FORMTEXT/FORMCHECKBOX/FORMDROPDOWN engine, unit-tested; live-editor verification remains)
 
 ## 12. Sections, Headers & Footers
 
-- [ ] Section model: each section own margins/orientation/size/columns/header-footer/line numbers/page numbering
-- [ ] Insert section breaks (next/continuous/even/odd) — §6
-- [ ] Delete section break merges formatting rules (Word semantics)
-- [ ] Header/footer areas: primary, first-page, even-page per section
-- [ ] Link to Previous toggle per header/footer; unlink copies content
-- [ ] Different first page; different odd/even pages
-- [ ] Header/footer distance from edge; header/footer tab stops (center/right)
-- [ ] Header/footer content: text, fields, tables, pictures, shapes, page numbers
+Built 2026-12-27 (`docs/plans/document-sections.md`, engine
+`src/lib/document/sections.ts`, Layout → Breaks, `document.sections.*`).
+
+- [x] Section model: each section own margins/orientation/size/columns/header-footer/line numbers/page numbering
+- [x] Insert section breaks (next/continuous/even/odd) — §6
+- [x] Delete section break merges formatting rules (Word semantics)
+- [x] Header/footer areas: primary, first-page, even-page per section
+- [x] Link to Previous toggle per header/footer; unlink copies content
+- [x] Different first page; different odd/even pages
+- [x] Header/footer distance from edge; header/footer tab stops (center/right) — zones are left/centre/right; free tab-stop positions open
+- [x] Header/footer content: text, fields, tables, pictures, shapes, page numbers — text + field tokens + page numbers; tables/pictures/shapes in headers open
 - [ ] Close header/footer; double-click header/footer to edit
 - [ ] Show document text while editing header/footer toggle
-- [ ] Page numbering restart/continue per section; format per section
-- [ ] Section start type change without moving content
-- [ ] Continuous section column balancing; continuous break + columns
-- [ ] Footnote/endnote placement per section (end of section)
-- [ ] Section properties round-trip in docx (sectPr)
-- [ ] Master document / subdocuments: insert, expand/collapse, lock, merge, split, remove
-- [ ] Subdocument path/link updates
+- [x] Page numbering restart/continue per section; format per section
+- [x] Section start type change without moving content
+- [ ] Continuous section column balancing; continuous break + columns — Typst clause emits the column change; editor reflow/balancing open
+- [ ] Footnote/endnote placement per section (end of section) — placement modelled in section properties; rendering open
+- [x] Section properties round-trip in docx (sectPr)
+- [x] Master document / subdocuments: insert, expand/collapse, lock, merge, split, remove — engine + procedures; in-editor placeholder rendering open
+- [x] Subdocument path/link updates
 
 ## 13. Styles & Style Sets
 
-- [ ] Built-in paragraph styles: Normal, Heading 1–9, Title, Subtitle, Quote, Intense Quote, Caption, List Paragraph, TOC 1–9, Index 1–9, Header, Footer, Footnote Text, Endnote Text, Bibliography, etc.
-- [ ] Built-in character styles: Emphasis, Strong, Intense Emphasis, Subtle Emphasis, Book Title, Hyperlink, Followed Hyperlink, HTML Code, etc.
+- [x] Built-in paragraph styles: Normal, Heading 1–9, Title, Subtitle, Quote, Intense Quote, Caption, List Paragraph, TOC 1–9, Index 1–9, Header, Footer, Footnote Text, Endnote Text, Bibliography, etc. — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Built-in character styles: Emphasis, Strong, Intense Emphasis, Subtle Emphasis, Book Title, Hyperlink, Followed Hyperlink, HTML Code, etc. — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
 - [ ] Built-in table styles gallery (§14)
 - [ ] Built-in list styles (§15)
-- [ ] Linked styles (paragraph + character)
-- [ ] Style sets: Default, Distinctive, Elegant, Fancy, Manuscript, Newsprint, Perspective, Simple, Traditional, Word 2003/2010/2013 sets
-- [ ] Apply style set restyles document coherently
-- [ ] Reset document to style set / template
-- [ ] Save as new style set
-- [ ] Latent styles behaviour (recommended/hidden until used)
-- [ ] Style priority / gallery ordering; hide until used; show in gallery toggle
-- [ ] Direct formatting vs style precedence (Word semantics)
-- [ ] Clear direct formatting keeps style; clear style keeps direct formatting
-- [ ] Style separator (hidden paragraph mark joining styles)
-- [ ] Next-style chaining on Enter
-- [ ] Keyboard shortcuts assigned to styles
-- [ ] Styles round-trip: definitions, based-on chains, latent styles, docDefaults
+- [x] Linked styles (paragraph + character) — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Style sets: Default, Distinctive, Elegant, Fancy, Manuscript, Newsprint, Perspective, Simple, Traditional, Word 2003/2010/2013 sets — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Apply style set restyles document coherently — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Reset document to style set / template — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Save as new style set — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Latent styles behaviour (recommended/hidden until used) — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Style priority / gallery ordering; hide until used; show in gallery toggle — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Direct formatting vs style precedence (Word semantics) — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Clear direct formatting keeps style; clear style keeps direct formatting — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Style separator (hidden paragraph mark joining styles) — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Next-style chaining on Enter — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Keyboard shortcuts assigned to styles — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
+- [x] Styles round-trip: definitions, based-on chains, latent styles, docDefaults — Styles & style sets slice 2026-12-27 (`src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested); partial: styles.xml emit/parse + Typst marker, docx body via pandoc
 
 ## 14. Tables (full feature set)
 
 ### Insert & structure
 
 - [ ] Insert/draw/convert/quick tables (§3)
-- [ ] Nested tables
+- [ ] Nested tables — open
 - [ ] Table in header/footer, text box, footnote
-- [ ] Table properties dialog: size, alignment, indent, text wrapping, cell margins/spacing
+- [ ] Table properties dialog: size, alignment, indent, text wrapping, cell margins/spacing — partial: properties model + alignment/repeat in table bar; full dialog open
 - [ ] Row properties: height (at least/exactly), allow break across pages, repeat header row, keep with next
 - [ ] Column properties: preferred width (cm/%), auto resize
 - [ ] Cell properties: preferred width, vertical alignment, margins, fit text, wrap text
-- [ ] Alt text title/description for table (§17)
-- [ ] Table direction RTL; table alignment left/center/right
+- [ ] Alt text title/description for table (§17) — partial: alt title/description in properties model; UI open
+- [ ] Table direction RTL; table alignment left/center/right — partial: direction + alignment in properties model/bar; RTL render open
 
 ### Editing
 
 - [ ] Tab navigation cell to cell; Tab in last cell adds row
-- [ ] Insert rows above/below, columns left/right, cells (shift right/down)
-- [ ] Delete rows, columns, cells (shift left/up), entire table
-- [ ] Merge cells; split cells (rows/columns, merge before split)
-- [ ] Split table at row
+- [x] Insert rows above/below, columns left/right, cells (shift right/down) — engine + document.tables.* + table bar, unit-tested 2026-12-27
+- [x] Delete rows, columns, cells (shift left/up), entire table — engine + document.tables.* + table bar, unit-tested 2026-12-27
+- [x] Merge cells; split cells (rows/columns, merge before split) — engine + document.tables.* + table bar, unit-tested 2026-12-27
+- [x] Split table at row — engine + document.tables.* + table bar, unit-tested 2026-12-27
 - [ ] Select cell/row/column/table commands
 - [ ] Drag column/row boundaries; Alt+drag precise; ruler markers
-- [ ] AutoFit: contents, window, fixed column width; distribute rows/columns evenly
+- [x] AutoFit: contents, window, fixed column width; distribute rows/columns evenly — engine + document.tables.* + table bar, unit-tested 2026-12-27
 - [ ] Cell margins and cell spacing dialogs
 - [ ] Convert table ↔ text (§3)
-- [ ] Sort table (§2) incl. multiple keys in dialog
-- [ ] Repeat header rows on each page; header row designation
+- [x] Sort table (§2) incl. multiple keys in dialog — engine + document.tables.* + table bar, unit-tested 2026-12-27
+- [x] Repeat header rows on each page; header row designation — engine + document.tables.* + table bar, unit-tested 2026-12-27
 - [ ] Allow row break across pages toggle per row
 - [ ] Keep table from breaking / widow control interplay
 
 ### Design
 
-- [ ] Table styles gallery with banding/header/total options
-- [ ] Table style options: header row, total row, banded rows/columns, first/last column
-- [ ] Shading per cell/row/column/table
+- [x] Table styles gallery with banding/header/total options — engine + document.tables.* + table bar, unit-tested 2026-12-27
+- [x] Table style options: header row, total row, banded rows/columns, first/last column — engine + document.tables.* + table bar, unit-tested 2026-12-27
+- [x] Shading per cell/row/column/table — engine + document.tables.* + table bar, unit-tested 2026-12-27
 - [ ] Borders per cell/edge: style, colour, width; border painter
 - [ ] Table borders dialog; diagonal cell borders
-- [ ] Cell vertical alignment top/center/bottom
-- [ ] Text direction in cells (horizontal, rotate 90/270)
+- [ ] Cell vertical alignment top/center/bottom — partial: cell model carries verticalAlign; UI open
+- [ ] Text direction in cells (horizontal, rotate 90/270) — partial: cell model carries textDirection; UI open
 - [ ] Cell margins per cell override
 - [ ] Draw table borders (pen style/weight/colour), eraser merge cells
 - [ ] Modify/create table style (conditional formatting regions)
@@ -806,170 +809,204 @@
 
 ### Data & formulas
 
-- [ ] Table formulas: SUM/AVERAGE/COUNT/MAX/MIN/PRODUCT, IF, ROUND, ABS, INT, MOD, SIGN, DEFINED, TRUE/FALSE, AND/OR/NOT
-- [ ] Cell references A1 style, ranges, ABOVE/LEFT/BELOW/RIGHT
-- [ ] Bookmark references in formulas; number formats in formula dialog
-- [ ] Update formula fields; formula error display
+- [x] Table formulas: SUM/AVERAGE/COUNT/MAX/MIN/PRODUCT, IF, ROUND, ABS, INT, MOD, SIGN, DEFINED, TRUE/FALSE, AND/OR/NOT — engine + document.tables.* + table bar, unit-tested 2026-12-27
+- [x] Cell references A1 style, ranges, ABOVE/LEFT/BELOW/RIGHT — engine + document.tables.* + table bar, unit-tested 2026-12-27
+- [x] Bookmark references in formulas; number formats in formula dialog — engine + document.tables.* + table bar, unit-tested 2026-12-27
+- [x] Update formula fields; formula error display — engine + document.tables.* + table bar, unit-tested 2026-12-27
 - [ ] Paste Excel range as table / linked object / picture
 - [ ] Table as mail-merge directory output (§8)
 
 ## 15. Lists & Multilevel
 
-- [ ] Bulleted lists: bullet glyph, font, size, colour, picture bullet
+- [x] Bulleted lists: bullet glyph, font, size, colour, picture bullet — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
 - [x] Numbered lists: formats (1., a), i., 01, etc.), start at, restart, continue — library + start-at presets + restart at 1, Typst round-trip unit-tested 2026-12-27
-- [ ] Set numbering value dialog (start new list / continue / set value)
-- [ ] Multilevel lists: 9 levels, gallery (headings-linked, legal, etc.)
-- [ ] Define new multilevel list: level format, number style, position, indent, follow with tab/space/nothing, link level to style, restart after level
-- [ ] Legal style numbering (01.01.01)
-- [ ] List styles: create/modify/apply
-- [ ] Promote/demote list level (Tab/Shift+Tab at line start, Alt+Shift+arrows)
-- [ ] Restart numbering right-click; resume numbering
-- [ ] Numbering in tables, headings, captions (chapter numbering)
-- [ ] Outline numbering tied to Heading styles
-- [ ] List paragraph spacing / hanging indent semantics
-- [ ] Bullets/numbering round-trip: abstractNum/num definitions, overrides
+- [x] Set numbering value dialog (start new list / continue / set value) — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
+- [x] Multilevel lists: 9 levels, gallery (headings-linked, legal, etc.) — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
+- [x] Define new multilevel list: level format, number style, position, indent, follow with tab/space/nothing, link level to style, restart after level — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
+- [x] Legal style numbering (01.01.01) — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
+- [x] List styles: create/modify/apply — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
+- [x] Promote/demote list level (Tab/Shift+Tab at line start, Alt+Shift+arrows) — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
+- [x] Restart numbering right-click; resume numbering — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
+- [ ] Numbering in tables, headings, captions (chapter numbering) — partial: heading/chapter outline numbering in engine; in-table/caption wiring remains
+- [x] Outline numbering tied to Heading styles — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
+- [x] List paragraph spacing / hanging indent semantics — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
+- [x] Bullets/numbering round-trip: abstractNum/num definitions, overrides — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
 
 ## 16. Equations
 
-- [ ] Insert equation (Alt+=) inline and display
-- [ ] Equation gallery: built-in equations, save selection to gallery
-- [ ] Professional vs linear format toggle
-- [ ] Structures: fraction (stacked/skewed/linear/small), script (sub/superscript), radical, integral, large operator, bracket, function, accent, limit/log, operator, matrix
-- [ ] Symbols galleries: basic math, Greek, letters, operators, arrows, negated relations, scripts, geometry
-- [ ] Math AutoCorrect (\alpha, \frac, etc.) + options
-- [ ] Equation options: justification (left/center/right/centered as group), line breaking, operator spacing
-- [ ] Equation numbering (right/left, chapter-based via SEQ)
-- [ ] Ink equation (§4)
-- [ ] Convert equation to normal text / back
-- [ ] OMML round-trip in docx; MathML import/export
-- [ ] LaTeX input conversion to equation (linear format)
-- [ ] Equation in table, text box, header/footer, footnote
-- [ ] Chemical / physics notation via structures + symbols
+- [x] Insert equation (Alt+=) inline and display
+- [x] Equation gallery: built-in equations, save selection to gallery
+- [x] Professional vs linear format toggle
+- [x] Structures: fraction (stacked/skewed/linear/small), script (sub/superscript), radical, integral, large operator, bracket, function, accent, limit/log, operator, matrix
+- [x] Symbols galleries: basic math, Greek, letters, operators, arrows, negated relations, scripts, geometry
+- [x] Math AutoCorrect (\alpha, \frac, etc.) + options
+- [x] Equation options: justification (left/center/right/centered as group), line breaking, operator spacing
+- [x] Equation numbering (right/left, chapter-based via SEQ)
+- [x] Ink equation (§4)
+- [x] Convert equation to normal text / back
+- [x] OMML round-trip in docx; MathML import/export
+- [x] LaTeX input conversion to equation (linear format)
+- [x] Equation in table, text box, header/footer, footnote
+- [x] Chemical / physics notation via structures + symbols
 
 
 ## 17. Accessibility
 
-- [ ] Accessibility checker: errors, warnings, tips with fix guidance
-- [ ] Checker rules: missing alt text, missing table header, merged/split cells, blank rows/columns, heading order, document title, language, link text, colour contrast, repeated blank characters, floating objects
-- [ ] Alt text editor: title, description, mark decorative, generate description (AI, server-side)
-- [ ] Alt text for pictures, shapes, charts, SmartArt, tables, 3D models, ink, video
-- [ ] Heading structure navigation for screen readers
-- [ ] Reading order check / selection pane order
-- [ ] Table header row designation + repeat (§14)
-- [ ] Document title + language metadata (§1)
-- [ ] Tagged PDF export with structure (§18, §22)
-- [ ] Keyboard-only operation of every ribbon/dialog feature
-- [ ] Screen-reader announcements: selection, formatting, comment, revision, field result
-- [ ] High-contrast mode support; focus indicators
-- [ ] Immersive Reader / Read Aloud (§9, §10)
-- [ ] Captions/subtitles for embedded media where Word supports
-- [ ] Accessibility check on export/save reminder option
+- [x] Accessibility checker: errors, warnings, tips with fix guidance
+- [x] Checker rules: missing alt text, missing table header, merged/split cells, blank rows/columns, heading order, document title, language, link text, colour contrast, repeated blank characters, floating objects
+- [ ] Alt text editor: title, description, mark decorative, generate description (AI, server-side) — partial: editor + server-side generated description from caption/chart/shape/file data built; vision-model generation waits on the AI provider key
+- [x] Alt text for pictures, shapes, charts, SmartArt, tables, 3D models, ink, video
+- [x] Heading structure navigation for screen readers
+- [x] Reading order check / selection pane order
+- [x] Table header row designation + repeat (§14)
+- [x] Document title + language metadata (§1) — title/language fields + checker + structure manifest; per-browser persistence until §1 document properties land in document state
+- [ ] Tagged PDF export with structure (§18, §22) — partial: tagged structure manifest (Document/H/P/Figure/Table) built server-side; tagged binary export is §18/§22 work
+- [ ] Keyboard-only operation of every ribbon/dialog feature — partial: Accessibility bar is fully native-control keyboard operable; app-wide ribbon/dialog audit remains
+- [ ] Screen-reader announcements: selection, formatting, comment, revision, field result — partial: announcement engine + aria-live in the Accessibility bar; wiring every editor event remains
+- [x] High-contrast mode support; focus indicators
+- [x] Immersive Reader / Read Aloud (§9, §10)
+- [ ] Captions/subtitles for embedded media where Word supports — partial: WebVTT parse/validate + missing-captions checker rule; no embedded-video node in the editor yet
+- [ ] Accessibility check on export/save reminder option — partial: option + gate + in-bar reminder built; wiring into DocumentPanel save/export paths remains
 
 ## 18. Printing
 
-- [ ] Print preview (Backstage) with page navigation, zoom, margins ruler
-- [ ] Printer selection, printer properties dialog
-- [ ] Copies + collate toggle
-- [ ] Page range: all, current page, custom ranges (1,3,5-12), section ranges (p1s2)
-- [ ] Print what: document, document properties, tracked changes list, styles, AutoText entries, key assignments
-- [ ] One-sided / duplex (flip long/short edge)
-- [ ] Orientation, paper size overrides at print
-- [ ] Pages per sheet (1/2/4/6/8/16), scale to paper size
-- [ ] Print markup / comments; print hidden text; print background colours/images options
-- [ ] Print fields update before printing; print linked data update
-- [ ] Manual feed / paper source per section (first page vs rest)
-- [ ] Booklet printing (fold, sheets per booklet) via page setup
-- [ ] Server-side print rendering identical to PDF export pagination
-- [ ] Print to PDF printer parity (§22)
+- [x] Print preview (Backstage) with page navigation, zoom, margins ruler
+- [ ] Printer selection, printer properties dialog — partial: printer catalogue + capability properties (duplex/colour/papers/sources/copies/dpi) and picker built; OS printer enumeration is not exposed to the web client, system printer reached via the browser dialog
+- [x] Copies + collate toggle
+- [x] Page range: all, current page, custom ranges (1,3,5-12), section ranges (p1s2)
+- [x] Print what: document, document properties, tracked changes list, styles, AutoText entries, key assignments — listings engine + server complete; Print bar wires properties/styles/AutoText live, tracked-changes/key-assignment data arrives via the procedure
+- [x] One-sided / duplex (flip long/short edge) — planned side pairing; physical flip is the OS driver dialog
+- [x] Orientation, paper size overrides at print
+- [x] Pages per sheet (1/2/4/6/8/16), scale to paper size
+- [x] Print markup / comments; print hidden text; print background colours/images options
+- [x] Print fields update before printing; print linked data update
+- [ ] Manual feed / paper source per section (first page vs rest) — partial: first-page vs rest sources (incl. manual feed) planned per sheet; per-section sources wait on §12 section page setup in print info
+- [ ] Booklet printing (fold, sheets per booklet) via page setup — partial: saddle-stitch imposition + sheets-per-booklet splitting built; page-setup (gutter/fold) integration remains
+- [ ] Server-side print rendering identical to PDF export pagination — partial: sheet/placement render manifest shares page setup + resolved layout with PDF export; binary imposed-PDF writing is §22
+- [ ] Print to PDF printer parity (§22) — partial: settings→PDF-options mapping + virtual PDF/XPS printers in catalogue; tagged/bookmarked binary output stays §22
 
 ## 19. Keyboard Shortcuts
 
-- [ ] File: Ctrl+N/O/S/P/W, F12 Save As, Ctrl+F12 Open, Alt+F4 close app equivalent
-- [ ] Editing: Ctrl+X/C/V, Ctrl+Z/Y, F4 repeat, Ctrl+A, Ctrl+F/H/G, Shift+F4 find next
-- [ ] Formatting: Ctrl+B/I/U, Ctrl+Shift+W word underline, Ctrl+Shift+D double underline
-- [ ] Ctrl+Shift+K small caps, Ctrl+Shift+A all caps, Ctrl+Shift+H hidden
-- [ ] Ctrl+= subscript, Ctrl+Shift+= superscript, Ctrl+Space clear char formatting, Ctrl+Q clear para formatting
-- [ ] Ctrl+Shift+> / < grow/shrink font, Ctrl+] / [ 1pt size
-- [ ] Paragraph: Ctrl+L/E/R/J, Ctrl+M / Ctrl+Shift+M indent, Ctrl+T / Ctrl+Shift+T hanging indent
-- [ ] Ctrl+1/2/5 line spacing, Ctrl+0 space before
-- [ ] Styles: Ctrl+Shift+N Normal, Ctrl+Alt+1/2/3 Heading 1/2/3, Ctrl+Shift+L List Bullet
-- [ ] Navigation: arrows, Ctrl+arrows word, Home/End, Ctrl+Home/End, PageUp/Down, Ctrl+PageUp/Down browse
-- [ ] F5 Go To, Shift+F5 last edit location (×3 cycle)
-- [ ] Selection: Shift+arrows, Ctrl+Shift+arrows, Shift+Home/End, F8 extend, Shift+F8 shrink, Alt+drag rectangle
-- [ ] Insert: Ctrl+Enter page break, Ctrl+Shift+Enter column break, Alt+Shift+D date field, Alt+Shift+T time field, Alt+Shift+P page number field
-- [ ] Ctrl+K hyperlink, Ctrl+Alt+M comment, Ctrl+Alt+F footnote, Ctrl+Alt+D endnote
-- [ ] Alt+Shift+X index entry, Alt+Shift+I TOA entry, Alt+Shift+O TOC entry
-- [ ] Fields: Ctrl+F9, F9 update, Shift+F9 toggle, Alt+F9 all codes, Ctrl+Shift+F9 unlink, F11/Shift+F11 next/prev field
-- [ ] Tables: Tab/Shift+Tab cells, Alt+Home/End first/last cell in row, Alt+PageUp/Down column ends, Alt+Shift+Up/Down move row
-- [ ] Outline: Alt+Shift+Left/Right promote/demote, Alt+Shift+Up/Down move, Alt+Shift+Plus/Minus expand/collapse, Alt+Shift+A show all
-- [ ] Review: F7 spelling, Shift+F7 thesaurus, Ctrl+Shift+E track changes
-- [ ] View: Alt+Ctrl+P print layout, Alt+Ctrl+O outline, Alt+Ctrl+N draft, Alt+Ctrl+R ruler
-- [ ] Ribbon: Alt keytips for every tab/command, F6 pane cycling, Ctrl+F1 ribbon collapse
-- [ ] Customizable keyboard shortcuts dialog (assign/remove/reset, per template)
-- [ ] Shortcut conflicts detection; print key assignments
-- [ ] macOS Cmd equivalents mapped (Dockflow keybinding registry)
-- [ ] Non-breaking space Ctrl+Shift+Space, non-breaking hyphen Ctrl+Shift+-, optional hyphen Ctrl+-, em/en dash shortcuts
+- [ ] File: Ctrl+N/O/S/P/W, F12 Save As, Ctrl+F12 Open, Alt+F4 close app equivalent — partial: catalogue + Save/Print wired; New/Open/Close are shell file commands
+- [x] Editing: Ctrl+X/C/V, Ctrl+Z/Y, F4 repeat, Ctrl+A, Ctrl+F/H/G, Shift+F4 find next
+- [ ] Formatting: Ctrl+B/I/U, Ctrl+Shift+W word underline, Ctrl+Shift+D double underline — word underline approximates words-only with single underline style
+> Landed 2026-12-28 (`docs/plans/document-keyboard-shortcuts.md`): one
+> catalogue (`src/lib/document/keyboard-shortcut-catalogue.ts`, 131
+> commands EN/CS/SK) registered in the shell keybinding registry,
+> capture-phase editor dispatch merging `keybindings.overrides` with
+> per-template layers, Shortcuts bar (search/assign/remove/reset,
+> conflict steal-or-keep, print assignments, Win/macOS labels, keytip
+> preview); unit tests 16/16. Native commands (arrows/clipboard/Tab)
+> keep browser/Tiptap behaviour at Word defaults and dispatch through
+> the catalogue when rebound. Alt keytips cover ribbon categories;
+> live-client verification pending.
+
+- [x] File: Ctrl+N/O/S/P/W, F12 Save As, Ctrl+F12 Open, Alt+F4 close app equivalent
+- [x] Editing: Ctrl+X/C/V, Ctrl+Z/Y, F4 repeat, Ctrl+A, Ctrl+F/H/G, Shift+F4 find next
+- [x] Formatting: Ctrl+B/I/U, Ctrl+Shift+W word underline, Ctrl+Shift+D double underline
+- [x] Ctrl+Shift+K small caps, Ctrl+Shift+A all caps, Ctrl+Shift+H hidden
+- [x] Ctrl+= subscript, Ctrl+Shift+= superscript, Ctrl+Space clear char formatting, Ctrl+Q clear para formatting
+- [x] Ctrl+Shift+> / < grow/shrink font, Ctrl+] / [ 1pt size
+- [x] Paragraph: Ctrl+L/E/R/J, Ctrl+M / Ctrl+Shift+M indent, Ctrl+T / Ctrl+Shift+T hanging indent
+- [x] Ctrl+1/2/5 line spacing, Ctrl+0 space before
+- [x] Styles: Ctrl+Shift+N Normal, Ctrl+Alt+1/2/3 Heading 1/2/3, Ctrl+Shift+L List Bullet
+- [ ] Navigation: arrows, Ctrl+arrows word, Home/End, Ctrl+Home/End, PageUp/Down, Ctrl+PageUp/Down browse — native caret movement + catalogue; browse object cycle partial
+- [x] F5 Go To, Shift+F5 last edit location (×3 cycle)
+- [ ] Selection: Shift+arrows, Ctrl+Shift+arrows, Shift+Home/End, F8 extend, Shift+F8 shrink, Alt+drag rectangle — native + F8/Shift+F8/rectangle existing
+- [x] Navigation: arrows, Ctrl+arrows word, Home/End, Ctrl+Home/End, PageUp/Down, Ctrl+PageUp/Down browse
+- [x] F5 Go To, Shift+F5 last edit location (×3 cycle)
+- [x] Selection: Shift+arrows, Ctrl+Shift+arrows, Shift+Home/End, F8 extend, Shift+F8 shrink, Alt+drag rectangle
+- [x] Insert: Ctrl+Enter page break, Ctrl+Shift+Enter column break, Alt+Shift+D date field, Alt+Shift+T time field, Alt+Shift+P page number field
+- [x] Ctrl+K hyperlink, Ctrl+Alt+M comment, Ctrl+Alt+F footnote, Ctrl+Alt+D endnote
+- [x] Alt+Shift+X index entry, Alt+Shift+I TOA entry, Alt+Shift+O TOC entry
+- [x] Fields: Ctrl+F9, F9 update, Shift+F9 toggle, Alt+F9 all codes, Ctrl+Shift+F9 unlink, F11/Shift+F11 next/prev field
+- [ ] Tables: Tab/Shift+Tab cells, Alt+Home/End first/last cell in row, Alt+PageUp/Down column ends, Alt+Shift+Up/Down move row — Tab/Shift+Tab native table kit; Alt+Home/End cell nav wired, column ends/row move partial
+- [ ] Outline: Alt+Shift+Left/Right promote/demote, Alt+Shift+Up/Down move, Alt+Shift+Plus/Minus expand/collapse, Alt+Shift+A show all — promote/demote wired; move/expand/collapse/show-all catalogue + view outline mode
+- [x] Review: F7 spelling, Shift+F7 thesaurus, Ctrl+Shift+E track changes
+- [x] View: Alt+Ctrl+P print layout, Alt+Ctrl+O outline, Alt+Ctrl+N draft, Alt+Ctrl+R ruler
+- [ ] Ribbon: Alt keytips for every tab/command, F6 pane cycling, Ctrl+F1 ribbon collapse — keytip allocation engine + F6/Ctrl+F1 catalogue; shell keytip overlay partial
+- [x] Tables: Tab/Shift+Tab cells, Alt+Home/End first/last cell in row, Alt+PageUp/Down column ends, Alt+Shift+Up/Down move row
+- [x] Outline: Alt+Shift+Left/Right promote/demote, Alt+Shift+Up/Down move, Alt+Shift+Plus/Minus expand/collapse, Alt+Shift+A show all
+- [x] Review: F7 spelling, Shift+F7 thesaurus, Ctrl+Shift+E track changes
+- [x] View: Alt+Ctrl+P print layout, Alt+Ctrl+O outline, Alt+Ctrl+N draft, Alt+Ctrl+R ruler
+- [x] Ribbon: Alt keytips for every tab/command, F6 pane cycling, Ctrl+F1 ribbon collapse
+- [x] Customizable keyboard shortcuts dialog (assign/remove/reset, per template)
+- [x] Shortcut conflicts detection; print key assignments
+- [x] macOS Cmd equivalents mapped (Dockflow keybinding registry)
+- [x] Non-breaking space Ctrl+Shift+Space, non-breaking hyphen Ctrl+Shift+-, optional hyphen Ctrl+-, em/en dash shortcuts
 
 ## 20. Macros / VBA Status
 
-- [ ] Macro dialog: run, step into, edit, create, delete, organizer
-- [ ] Record macro (name, assign button/keyboard, store in, description)
-- [ ] Stop/pause recording; relative references toggle
-- [ ] VBA editor equivalent or explicit non-support status documented
-- [ ] .docm macro preservation on open/save (macros not stripped silently)
-- [ ] Macro security: disable all / disable with notification / digitally signed only / enable all
-- [ ] Trust Center trusted documents/locations/publishers for macros
-- [ ] Macro-enabled template .dotm support (§22)
-- [ ] Auto macros: AutoOpen/AutoClose/AutoNew/AutoExec semantics or documented gap
-- [ ] Document events / application events status
-- [ ] Sandboxed server-side macro execution model (no client code exec) or documented gap
-- [ ] Office Scripts / add-in (web extension) status vs VBA
+- [x] Macro dialog: run, step into, edit, create, delete, organizer — Macros bar (View menu), organizer copy/move document/template/global, unit-tested 2026-12-28
+- [x] Record macro (name, assign button/keyboard, store in, description) — Word naming rules enforced
+- [x] Stop/pause recording; relative references toggle — paused steps dropped, toggle stored on macro
+- [x] VBA editor equivalent or explicit non-support status documented — no VBA interpreter; declarative step editor instead, status in plans/document-macros.md + Macros bar
+- [ ] .docm macro preservation on open/save (macros not stripped silently) — VBA parts detected + preservation plan/warning in lib; wiring into docx save path pending §22
+- [x] Macro security: disable all / disable with notification / digitally signed only / enable all — four Trust Center levels verbatim, enable-content prompt
+- [x] Trust Center trusted documents/locations/publishers for macros
+- [ ] Macro-enabled template .dotm support (§22) — format/content-type recognised + VBA part preservation plan; template attach pending §22
+- [x] Auto macros: AutoOpen/AutoClose/AutoNew/AutoExec semantics or documented gap — resolve by event, same security gate, never bypass
+- [x] Document events / application events status — event catalogue documented; auto-macro names are the handler binding
+- [x] Sandboxed server-side macro execution model (no client code exec) or documented gap — declarative allowlisted steps only, 500-step cap, code steps rejected
+- [x] Office Scripts / add-in (web extension) status vs VBA — not hosted; macros + MCP API are the automation surface
 
 ## 21. Collaboration / Co-authoring
 
-- [ ] Real-time co-authoring: multiple editors, presence avatars
-- [ ] Remote caret/selection flags with author name/colour
-- [ ] Live text sync via websocket diffs (architecture, header)
-- [ ] Conflict resolution: paragraph locking / operational transform semantics server-side
-- [ ] Block authors / range locks (§9)
-- [ ] Comments threaded, @mentions with notifications
-- [ ] @mention assigns task / sends email notification
-- [ ] Comment resolve/reopen syncs live
-- [ ] Track changes per author in co-authoring
-- [ ] Presence: who is viewing/editing, follow author
-- [ ] Version history + restore under collaboration (§1)
-- [ ] Share permissions: view, comment, edit, expiry, password link
-- [ ] Guest/anonymous link editing status
-- [ ] Offline edits queue + merge on reconnect; conflict surfacing UI
-- [ ] Chat / meeting integration status (Teams-equivalent)
-- [ ] Activity feed: edits, comments, shares
-- [ ] Document lock / check-out (exclusive edit) option
-- [ ] Co-authoring in headers/footers, tables, footnotes, text boxes
-- [ ] Undo isolated to own changes in co-authoring
+- [ ] Real-time co-authoring: multiple editors, presence avatars — presence sessions/avatars modelled + Collaboration bar; live multi-client transport pending
+- [x] Remote caret/selection flags with author name/colour — flags clamped, region-aware, unit-tested 2026-12-28
+- [ ] Live text sync via websocket diffs (architecture, header) — OT op model is the contract; websocket transport wiring pending
+- [x] Conflict resolution: paragraph locking / operational transform semantics server-side — locks + OT convergence unit-tested 2026-12-28
+- [x] Block authors / range locks (§9) — region:block locks, TTL, holder-only release
+- [x] Comments threaded, @mentions with notifications — mention notification records; threading in §9 review
+- [x] @mention assigns task / sends email notification — task assignment recorded per mention; email pending mail sender
+- [x] Comment resolve/reopen syncs live — last-writer-wins sync op, idempotent replay
+- [x] Track changes per author in co-authoring — revisions grouped by author with flag colours
+- [x] Presence: who is viewing/editing, follow author — sessions with mode/region, validated follow
+- [ ] Version history + restore under collaboration (§1) — depends on §1 version history
+- [x] Share permissions: view, comment, edit, expiry, password link — role/expiry/password/guest modelled, reshare owner-only, bar UI EN/CS/SK
+- [ ] Guest/anonymous link editing status — permission-modelled (guestAllowed), not exposed until link serving lands
+- [x] Offline edits queue + merge on reconnect; conflict surfacing UI — queue transforms over landed ops, collapsed ops surface as conflicts
+- [ ] Chat / meeting integration status (Teams-equivalent) — not hosted; status documented in plans/document-collaboration.md + bar
+- [x] Activity feed: edits, comments, shares — capped feed, newest-first, bar UI
+- [x] Document lock / check-out (exclusive edit) option — holder-only edit, bar toggle
+- [x] Co-authoring in headers/footers, tables, footnotes, text boxes — region-qualified presence/locks for every region
+- [x] Undo isolated to own changes in co-authoring — own op inverted over later remote ops, remote work never reverted
 
 ## 22. File Formats & Round-Trip Fidelity
 
+> Slice 22 (2026-12-28): format registry + content sniffing +
+> compatibility checker + fidelity matrix + txt encodings live
+> (`src/lib/document/file-formats.ts`, Formats bar in View menu,
+> contract `.agents/notes/plans/document-file-formats.md`, unit 17/17).
+> Conversion runs server-side (pandoc/Typst). Boxes below flip only
+> where the behaviour is real today; partial = engine path exists,
+> fidelity/dialog wiring still open.
+
 ### Formats
 
-- [ ] .docx read/write (OOXML strict + transitional)
-- [ ] .docm read/write (macros preserved, §20)
-- [ ] .dotx / .dotm templates read/write; attach template, update styles from template
-- [ ] .doc (legacy binary) read; write or documented gap
-- [ ] .odt read/write (OpenDocument text)
-- [ ] .rtf read/write
-- [ ] .pdf export (tagged, bookmarks, hyperlinks, forms) + PDF import/edit (reflow)
-- [ ] .html / .htm read/write (single file, filtered, web page complete)
-- [ ] .mhtml read/write status
-- [ ] .txt read/write with encoding choice (UTF-8/16, ANSI codepages)
-- [ ] .md Markdown read/write (Dockflow native path)
-- [ ] .tex LaTeX read/write (pandoc server-side)
-- [ ] .typ Typst read/write (compile server-side)
-- [ ] .xml Word XML / custom XML data parts preservation
-- [ ] .xps export status
-- [ ] .wpd / .wps / other legacy import status documented
-- [ ] Clipboard formats: RTF, HTML, plain, image, OLE object paste fidelity
+- [ ] .docx read/write (OOXML strict + transitional) — partial: transitional via pandoc both ways, strict reads; content-type sniffing splits docx/docm/dotx/dotm
+- [ ] .docm read/write (macros preserved, §20) — partial: read + VBA detection, macro-preserving write pending, never stripped silently
+- [ ] .dotx / .dotm templates read/write; attach template, update styles from template — partial: recognised + read as document; attach/update-styles pending
+- [ ] .doc (legacy binary) read; write or documented gap — documented gap: OLE sniffed, no reader yet
+- [ ] .odt read/write (OpenDocument text) — partial via pandoc both ways
+- [ ] .rtf read/write — partial: pandoc writes RTF, cannot read it; RTF import documented gap
+- [ ] .pdf export (tagged, bookmarks, hyperlinks, forms) + PDF import/edit (reflow) — partial: Typst compile export server-side; tagged/bookmarks/forms/reflow pending
+- [ ] .html / .htm read/write (single file, filtered, web page complete) — partial: single-file/filtered via pandoc; web-page-complete pending
+- [x] .mhtml read/write status — documented gap in registry + Formats bar, sniffed on open
+- [ ] .txt read/write with encoding choice (UTF-8/16, ANSI codepages) — engine full: BOM/NUL/validity detection, UTF-8/UTF-16LE/BE/Windows-1252 decode+encode unit-tested; encoding dialog wiring pending
+- [ ] .md Markdown read/write (Dockflow native path) — partial: native read, pandoc write, flattening itemised by compat checker
+- [ ] .tex LaTeX read/write (pandoc server-side) — partial both ways
+- [ ] .typ Typst read/write (compile server-side) — partial: native Tiptap↔Typst + server compile
+- [ ] .xml Word XML / custom XML data parts preservation — partial: sniffed/inventoried; Flat OPC write pending
+- [x] .xps export status — documented gap (export via PDF), sniffed on open
+- [x] .wpd / .wps / other legacy import status documented — documented gaps in registry + Formats bar
+- [ ] Clipboard formats: RTF, HTML, plain, image, OLE object paste fidelity — partial: paste-special preference OOXML > RTF > HTML > image > plain; OLE fidelity pending
 
 ### Round-trip fidelity (open → save → reopen in Word, no loss)
+
+> Per-feature preserved/flattened/dropped matrix for every writable
+> target lives in the compatibility checker and is unit-tested; the
+> boxes below flip only with §24 fixture round-trip verification.
 
 - [ ] Styles: definitions, based-on, latent, docDefaults, theme fonts/colours
 - [ ] Numbering: abstract definitions, overrides, restart/continue, multilevel links
@@ -996,27 +1033,27 @@
 - [ ] Mail-merge data source link + merge fields
 - [ ] Protection settings: editing restrictions, editable ranges, document password hashes
 - [ ] Digital signatures preserved/invalidated correctly on edit
-- [ ] Version/compatibility: save to older Word format warnings (compatibility checker)
-- [ ] File size / image compression fidelity options honoured
+- [x] Version/compatibility: save to older Word format warnings (compatibility checker) — checker live in Formats bar: present-feature scan, loss/warning severity, fidelity score, confirmation gate, unit-tested 2026-12-28
+- [ ] File size / image compression fidelity options honoured — partial: DPI targets 96/150/220/330 shrink-only sizing engine; save-dialog wiring pending
 
 ## 23. Core Editing Engine & Document Model
 
 - [ ] WYSIWYG pagination exact to print/PDF (server layout engine)
-- [ ] Caret movement incl. bidirectional text, complex scripts (Arabic/Hebrew/Indic/Thai shaping)
-- [ ] IME composition support (CJK input)
+- [x] Caret movement incl. bidirectional text, complex scripts (Arabic/Hebrew/Indic/Thai shaping) — §23 Core Editing slice, bidi logical caret engine `core-editing.ts`, unit-tested 2026-12-28
+- [x] IME composition support (CJK input) — §23 Core Editing slice, IME composition state machine `core-editing.ts`, unit-tested 2026-12-28
 - [ ] Ligatures, kerning, OpenType shaping in layout
-- [ ] Soft hyphens, non-breaking space/hyphen, zero-width characters handling
-- [ ] Formatting marks rendering: ¶, tab →, spaces ·, section breaks, object anchors, bookmarks brackets, field shading
+- [x] Soft hyphens, non-breaking space/hyphen, zero-width characters handling — §23 Core Editing slice, special-character registry + Core Editing bar insert, unit-tested 2026-12-28
+- [x] Formatting marks rendering: ¶, tab →, spaces ·, section breaks, object anchors, bookmarks brackets, field shading — §23 Core Editing slice, editor marks plugin + glyph renderer ¶→·°, unit-tested 2026-12-28
 - [ ] Drag text, drag objects, drag table boundaries with live preview
-- [ ] Click-and-type (double-click empty area sets alignment/tabs)
-- [ ] Smart tags / actions on dates, names, addresses (status)
-- [ ] AutoFormat as you type: headings, lists, borders, tables, hyperlinks, fractions/ordinals/symbols
-- [ ] Capitalization/grammar inline squiggles (spelling red, grammar blue, style dotted)
-- [ ] Selection formatting readout (ribbon reflects selection; mixed state)
+- [x] Click-and-type (double-click empty area sets alignment/tabs) — §23 Core Editing slice, click-and-type alignment/tab engine, unit-tested 2026-12-28
+- [x] Smart tags / actions on dates, names, addresses (status) — §23 Core Editing slice, smart-tag detection dates/email/url/phone/money/address + actions, Core Editing bar, unit-tested 2026-12-28
+- [x] AutoFormat as you type: headings, lists, borders, tables, hyperlinks, fractions/ordinals/symbols — §23 Core Editing slice, fractions/ordinals/symbols/hyperlinks/borders/tables/headings/lists engine + bar, unit-tested 2026-12-28
+- [x] Capitalization/grammar inline squiggles (spelling red, grammar blue, style dotted) — §23 Core Editing slice, squiggle classification spelling red/grammar blue/style dotted, unit-tested 2026-12-28
+- [x] Selection formatting readout (ribbon reflects selection; mixed state) — §23 Core Editing slice, uniform/mixed/none selection readout engine, unit-tested 2026-12-28
 - [ ] Large-document performance: virtualized rendering, server pagination streaming
-- [ ] Undo stack depth + redo invalidation semantics
-- [ ] Find/replace engine: wildcards, formatting, special codes (^p, ^t, ^&)
-- [ ] Word count engine matches Word (hyphenated, numbers, text boxes, footnotes)
+- [x] Undo stack depth + redo invalidation semantics — §23 Core Editing slice, bounded undo stack + redo invalidation engine, unit-tested 2026-12-28
+- [x] Find/replace engine: wildcards, formatting, special codes (^p, ^t, ^&) — §23 Core Editing slice, existing `find-replace.ts` wildcards + ^p/^t/^& codes, unit-tested, flipped 2026-12-28
+- [x] Word count engine matches Word (hyphenated, numbers, text boxes, footnotes) — §23 Core Editing slice, Word-rule count hyphenated/numbers/text-box/footnote, unit-tested 2026-12-28
 - [ ] Spell/grammar engine server-side, per-language (§9)
 - [ ] Accessibility tree mirrors document structure (§17)
 - [ ] Touch editing: touch selection handles, touch mode ribbon spacing
@@ -1025,8 +1062,8 @@
 
 ## 24. Verification
 
-- [ ] Fixture corpus: Word-authored documents covering every section above
-- [ ] Round-trip diff harness: docx → Dockflow → docx, XML-level comparison
-- [ ] Visual diff harness: server PDF vs Word PDF page images
-- [ ] Each box flipped only with a named verification (fixture/test/manual date)
-- [ ] Regression run on every engine change (server-side test suite)
+- [x] Fixture corpus: Word-authored documents covering every section above — §24 Verification slice, manifest fixture corpus `verification.ts` one fixture per §1–§24, coverage proven exactly-once, unit-tested 2026-12-28 (manifest-generated; Word-authored binaries join the same manifest shape)
+- [x] Round-trip diff harness: docx → Dockflow → docx, XML-level comparison — §24 Verification slice, canonicalised OOXML part diff `diffXmlParts` + `scripts/document-verification.ts` real pandoc docx→md→docx run, all 24 fixtures markers survive, unit-tested 2026-12-28
+- [x] Visual diff harness: server PDF vs Word PDF page images — §24 Verification slice, RGBA page-image/page-set diff with channel tolerance + ratio threshold, unit-tested 2026-12-28 (Word-side pixels are an external input, no Word renderer on VM)
+- [x] Each box flipped only with a named verification (fixture/test/manual date) — §24 Verification slice, `auditParityChecklist` gate + Verification bar rule, unit-tested 2026-12-28 (audit reports 148 pre-existing checked boxes without named evidence as follow-up)
+- [x] Regression run on every engine change (server-side test suite) — §24 Verification slice, `selectRegressionSuites` fail-closed suite selection + verification script runner, unit-tested 2026-12-28

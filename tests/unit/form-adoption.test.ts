@@ -1,10 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { validateConnectionDraft } from '../../src/components/database/validate-connection-draft';
 import { validateCreateTableDraft } from '../../src/components/database/validate-create-table-draft';
 import { validateRequiredText } from '../../src/lib/form-errors/validate-required-text';
 import { validateHostDraft } from '../../src/lib/validate-host-draft';
+import { readSourceWithParts } from './read-source-with-parts';
 
 const messages = {
   required: 'required-msg',
@@ -126,8 +125,6 @@ describe('validateHostDraft', () => {
 });
 
 describe('UX phase 46 form-error adoption wave 4 wiring', () => {
-  const read = (path: string) => Bun.file(new URL(`../../${path}`, import.meta.url)).text();
-
   test('keychain OTP paste URI explains blank and invalid instead of silent no-op', async () => {
     const source = await read('src/components/keychain/item-editor.tsx');
     expect(source).toContain('keychain-otp-paste-uri');
@@ -155,7 +152,7 @@ describe('UX phase 46 form-error adoption wave 4 wiring', () => {
   });
 });
 
-const readSource = (path: string) => readFileSync(join(import.meta.dir, '../..', path), 'utf8');
+const readSource = readSourceWithParts;
 
 describe('validateRequiredText (phase 45)', () => {
   test('blank and whitespace-only report in field order; valid passes', () => {
@@ -226,3 +223,137 @@ describe('UX phase 52 form-error adoption wave 10 wiring', () => {
     expect(source).not.toContain('disabled={!importText.trim()}');
   });
 });
+describe('UX phase 48 form-error adoption wave 6 wiring', () => {
+  const read = async (path: string) => readSourceWithParts(path);
+
+  test('pdf split labels the range and explains blank', async () => {
+    const source = await read('src/components/document/PdfTools.tsx');
+    expect(source).toContain('pdf-split-range');
+    expect(source).toContain('document.splitPages');
+    expect(source).toContain('<FormErrorSummary errors={splitErrors} />');
+    expect(source).not.toContain('disabled={!bytes || busy || !splitRange.trim()}');
+  });
+  test('release tag is required-marked and both submits validate it', async () => {
+    const source = await read('src/components/github/releases.tsx');
+    expect(source).toContain('repository-release-tag');
+    expect(source).toContain('<FormErrorSummary errors={formErrors} />');
+    expect(source).toContain('requireTag()');
+    expect(source).not.toContain('disabled={pending || !tag.trim()}');
+    expect(source).not.toContain('disabled={!tag.trim() || generate.isPending}');
+  });
+  test('cad branch name labels the field and explains blank', async () => {
+    const source = await read('src/components/cad/VersionsSection.tsx');
+    expect(source).toContain('cad-branch-name');
+    expect(source).toContain('<FormErrorSummary errors={branchErrors} />');
+    expect(source).not.toContain('disabled={!branchName.trim() || branch.isPending}');
+  });
+});
+describe('UX phase 50 form-error adoption wave 8 wiring', () => {
+  const read = async (path: string) => readSourceWithParts(path);
+
+  test('git new branch explains blank on Enter and click alike', async () => {
+    const source = await read('src/panels/GitPanel.tsx');
+    expect(source).toContain('git-new-branch-error');
+    expect(source).toContain("if (event.key === 'Enter') submitNewBranch();");
+    expect(source).not.toContain('disabled={!newBranch.trim()');
+  });
+  test('database rename table has a visible label and explains blank', async () => {
+    const source = await read('src/panels/DatabasePanel.tsx');
+    expect(source).toContain('database-rename-table-error');
+    expect(source).toContain('<FormErrorSummary errors={renameErrors} />');
+    expect(source).not.toContain('disabled={!renameValue.trim()');
+  });
+  test('video new playlist labels the name and explains blank', async () => {
+    const source = await read('src/components/video/VideoLibrarySidebar.tsx');
+    expect(source).toContain('video-playlist-name-error');
+    expect(source).toContain('<FormErrorSummary errors={playlistErrors} />');
+    expect(source).not.toContain('disabled={!playlistName.trim()}');
+  });
+});
+describe('UX phase 49 form-error adoption wave 7 wiring', () => {
+  const read = async (path: string) => readSourceWithParts(path);
+
+  test('brush asset save labels the name and explains blank', async () => {
+    const source = await read('src/components/blender/BrushAssetShelf.tsx');
+    expect(source).toContain('blender-brush-asset-name');
+    expect(source).toContain('<FormErrorSummary errors={errors} />');
+    expect(source).toContain('<RequiredMark />');
+    expect(source).not.toContain('disabled={!name.trim()}');
+  });
+  test('point-cloud attribute explains blank and duplicate names', async () => {
+    const source = await read('src/components/blender/PointCloudProperties.tsx');
+    expect(source).toContain('attributeErrors');
+    expect(source).toContain('already exists');
+    expect(source).toContain('<FormErrorSummary errors={attributeErrors} />');
+    expect(source).not.toContain('disabled={!attributeName.trim()}');
+  });
+  test('CAD add-in manifest labels the field and surfaces parse errors on it', async () => {
+    const source = await read('src/components/cad/CustomisationSection.tsx');
+    expect(source).toContain('cad-addin-manifest');
+    expect(source).toContain('manifestServerError');
+    expect(source).toContain('<FormErrorSummary errors={manifestErrors} />');
+    expect(source).not.toContain('disabled={!manifest.trim()}');
+  });
+});
+describe('UX phase 47 form-error adoption wave 5 wiring', () => {
+  const read = async (path: string) => readSourceWithParts(path);
+
+  test('database add/rename column explain blank names', async () => {
+    const source = await read('src/components/database/structure-tab.tsx');
+    expect(source).toContain('database-add-column-name');
+    expect(source).toContain('database-rename-column-name');
+    expect(source).toContain('<FormErrorSummary errors={addErrors} />');
+    expect(source).toContain('<FormErrorSummary errors={renameErrors} />');
+    expect(source).not.toContain('disabled={!newColumn.name.trim()');
+    expect(source).not.toContain('disabled={!renameValue.trim()');
+  });
+  test('music smart playlist labels the name and explains blank', async () => {
+    const source = await read('src/components/music/music-smart-playlist.tsx');
+    expect(source).toContain('music-smart-playlist-name');
+    expect(source).toContain('<FormErrorSummary errors={nameErrors} />');
+    expect(source).toContain('<RequiredMark />');
+    expect(source).not.toContain('disabled={!name.trim()}');
+  });
+});
+describe('UX phase 51 form-error adoption wave 9 wiring', () => {
+  test('untitled save-as explains blank on Enter and click alike', () => {
+    const source = readSource('src/panels/EditorPanel.tsx');
+    expect(source).toContain('untitled-path-error');
+    expect(source).toContain('<FormErrorSummary errors={saveAsErrors} />');
+    expect(source).toContain("if (event.key === 'Enter') submitSaveAs();");
+    expect(source).not.toContain('disabled={!saveAsPath.trim()');
+  });
+  test('diagram rename explains blank without clicking a disabled button', () => {
+    const source = readSource('src/panels/FlowPanel.tsx');
+    expect(source).toContain('diagram-name-error');
+    expect(source).not.toContain("getElementById('diagram-rename-save')?.click()");
+  });
+  test('image preset group labels the name and explains blank', () => {
+    const source = readSource('src/components/image/PresetsSection.tsx');
+    expect(source).toContain('image-preset-group-name-error');
+    expect(source).toContain('<FormErrorSummary errors={groupErrors} />');
+    expect(source).toContain('htmlFor="image-preset-group-name"');
+    expect(source).not.toContain('disabled={!groupName.trim()}');
+  });
+});
+describe('UX phase 53 form-error adoption wave 11 wiring', () => {
+  test('GitHub team dialog explains blank name, Enter submits', () => {
+    const source = readSource('src/components/github/orgs.tsx');
+    expect(source).toContain('htmlFor="github-team-name"');
+    expect(source).toContain('github-team-name-error');
+    expect(source).toContain('<FormErrorSummary errors={errors} />');
+    expect(source).toContain("focusFormField('github-team-name')");
+    expect(source).not.toContain('disabled={!name.trim() || pending}');
+  });
+  test('Actions secret/variable forms explain blank fields', () => {
+    const source = readSource('src/components/github/settings-actions.tsx');
+    expect(source).toContain('htmlFor="github-secret-name"');
+    expect(source).toContain('htmlFor="github-secret-value"');
+    expect(source).toContain('htmlFor="github-variable-name"');
+    expect(source).toContain('<FormErrorSummary errors={secretErrors} />');
+    expect(source).toContain('<FormErrorSummary errors={variableErrors} />');
+    expect(source).not.toContain('disabled={!secretName.trim()');
+    expect(source).not.toContain('disabled={!variableName.trim()');
+  });
+});
+const read = async (path: string) => readSourceWithParts(path);

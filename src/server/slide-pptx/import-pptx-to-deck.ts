@@ -1,5 +1,12 @@
 import JSZip from 'jszip';
-import { newSlideId, type Slide, type SlideDeck, type SlideShape } from '../../lib/slide-model';
+import {
+  newSlideId,
+  type Slide,
+  type SlideDeck,
+  type SlideShape,
+  slideDeckSchema,
+  slideSchema,
+} from '../../lib/slide-model';
 import { decodeXml } from './decode-xml';
 import { EMU_PER_INCH } from './emu-per-inch';
 import { parseAnimations } from './parse-animations';
@@ -75,21 +82,42 @@ export async function importPptxToDeck(bytes: Buffer, fallbackTitle: string): Pr
     }
     const spids = [...xml.matchAll(/<p:cNvPr id="(\d+)"/g)].map((m) => Number(m[1])).slice(1);
     parseAnimations(xml, shapes, spids);
-    slides.push({
-      id: newSlideId(),
-      background: bg ? `#${bg[1].toLowerCase()}` : '#ffffff',
-      notes: await readNotes(zip, path, relsXml),
-      layout: 'title-content',
-      hidden: Boolean(hiddenSlides[index]) || /<p:sld[^>]*show="0"/.test(xml),
-      transition: parseTransition(xml),
-      shapes,
-    });
+    slides.push(
+      slideSchema.parse({
+        id: newSlideId(),
+        background: bg ? `#${bg[1].toLowerCase()}` : '#ffffff',
+        notes: await readNotes(zip, path, relsXml),
+        layout: 'title-content',
+        hidden: Boolean(hiddenSlides[index]) || /<p:sld[^>]*show="0"/.test(xml),
+        transition: parseTransition(xml),
+        shapes,
+      }),
+    );
   }
   if (slides.length === 0) throw new Error('No slides found in .pptx');
   const core = await read('docProps/core.xml');
-  const title = core?.match(/<dc:title>([\s\S]*?)<\/dc:title>/)?.[1];
-  return {
-    title: title ? decodeXml(title) : fallbackTitle.replace(/\.pptx$/i, ''),
+  const app = await read('docProps/app.xml');
+  const coreField = (tag: string) => {
+    const value = core?.match(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`))?.[1];
+    return value ? decodeXml(value) : '';
+  };
+  const title = coreField('dc:title');
+  return slideDeckSchema.parse({
+    title: title || fallbackTitle.replace(/\.pptx$/i, ''),
+    properties: {
+      author: coreField('dc:creator'),
+      subject: coreField('dc:subject'),
+      keywords: coreField('cp:keywords'),
+      comments: coreField('dc:description'),
+      category: coreField('cp:category'),
+      status: coreField('cp:contentStatus'),
+      company: (() => {
+        const value = app?.match(/<Company>([\s\S]*?)<\/Company>/)?.[1];
+        return value ? decodeXml(value) : '';
+      })(),
+    },
+    final: false,
+    pinned: false,
     widthIn,
     heightIn,
     theme: {
@@ -105,5 +133,5 @@ export async function importPptxToDeck(bytes: Buffer, fallbackTitle: string): Pr
     showFooter: false,
     showDate: false,
     slides,
-  };
+  });
 }

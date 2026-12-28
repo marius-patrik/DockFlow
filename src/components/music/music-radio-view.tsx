@@ -96,9 +96,11 @@ function metaLine(parts: Array<string | number | undefined | null>): string {
 
 export function MusicRadioView({
   onPlayStation,
+  onPlayLocalIds,
   nowPlayingStationId,
 }: {
   onPlayStation: (station: PlayableStation) => void;
+  onPlayLocalIds?: (ids: number[]) => void;
   nowPlayingStationId: number | null;
 }) {
   const { t } = useTranslation();
@@ -183,6 +185,7 @@ export function MusicRadioView({
         />
       </div>
 
+      <SeededRadio onPlayLocalIds={onPlayLocalIds} />
       <form
         className="rounded-md border p-3"
         onSubmit={(event) => {
@@ -301,5 +304,90 @@ export function MusicRadioView({
         </div>
       </form>
     </div>
+  );
+}
+
+function SeededRadio({ onPlayLocalIds }: { onPlayLocalIds?: (ids: number[]) => void }) {
+  const { t } = useTranslation();
+  const trpc = useTRPC();
+  const [kind, setKind] = useState<'song' | 'artist' | 'genre' | 'mood'>('mood');
+  const [seed, setSeed] = useState('focus');
+  const [submitted, setSubmitted] = useState<{ kind: typeof kind; seed: string } | null>(null);
+  const radio = useQuery({
+    ...trpc.music.radioSeeded.queryOptions({
+      kind: submitted?.kind ?? 'mood',
+      seed: submitted?.seed ?? 'focus',
+      limit: 25,
+      excludeIds: [],
+    }),
+    enabled: submitted !== null,
+  });
+  const inputClass = 'min-w-0 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm';
+  return (
+    <form
+      className="rounded-md border p-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        setSubmitted({ kind, seed });
+      }}
+    >
+      <p className="mb-2 text-sm font-medium">{t('music.radioSeeded')}</p>
+      <div className="flex flex-wrap gap-2">
+        <select
+          value={kind}
+          onChange={(e) => setKind(e.target.value as typeof kind)}
+          className={inputClass}
+        >
+          <option value="song">{t('music.radioSeedSong')}</option>
+          <option value="artist">{t('music.radioSeedArtist')}</option>
+          <option value="genre">{t('music.radioSeedGenre')}</option>
+          <option value="mood">{t('music.radioSeedMood')}</option>
+        </select>
+        {kind === 'mood' ? (
+          <select value={seed} onChange={(e) => setSeed(e.target.value)} className={inputClass}>
+            {['focus', 'chill', 'workout', 'party', 'sleep', 'drive'].map((m) => (
+              <option key={m} value={m}>
+                {m}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <input
+            value={seed}
+            onChange={(e) => setSeed(e.target.value)}
+            placeholder={t('music.radioSeed')}
+            className={inputClass}
+            required
+          />
+        )}
+        <button type="submit" className="rounded-md border px-2 py-1 text-sm">
+          {t('music.radioGenerate')}
+        </button>
+        {(radio.data?.picks.length ?? 0) > 0 && (
+          <button
+            type="button"
+            className="flex items-center gap-1 rounded-md border px-2 py-1 text-sm"
+            onClick={() => onPlayLocalIds?.(radio.data!.picks.map((p) => p.id))}
+          >
+            <Play className="size-4" /> {t('music.radioPlay')}
+          </button>
+        )}
+      </div>
+      {radio.data && (
+        <ul className="mt-2 flex flex-col text-sm">
+          {radio.data.picks.map((pick) => (
+            <li key={pick.id} className="flex justify-between gap-2 px-2 py-1">
+              <span className="truncate">
+                {pick.title} — {pick.artist}
+              </span>
+              <span className="shrink-0 text-xs text-muted-foreground">{pick.reason}</span>
+            </li>
+          ))}
+          {radio.data.picks.length === 0 && (
+            <li className="px-2 py-1 text-muted-foreground">{t('music.radioSeedEmpty')}</li>
+          )}
+        </ul>
+      )}
+    </form>
   );
 }

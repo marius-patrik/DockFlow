@@ -1,12 +1,6 @@
-import { normalizeHeaderFooter } from '@/lib/document/header-footer';
-import {
-  gutterMarginAdjust,
-  layoutTypst,
-  normalizeColumns,
-  normalizeHyphenation,
-  normalizeLineNumbers,
-} from '@/lib/document/layout';
+import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';
 import type { DocumentStyle } from '@/lib/document/styles';
+import type { DocumentTemplateId } from '@/lib/document/templates';
 import { DEFAULT_PAGE_SETUP, type PageSetup } from '@/lib/document-types';
 import { useAppStore } from '@/store/app-store';
 import type { RouterInputs } from './trpc';
@@ -297,74 +291,6 @@ export function marginPresetFor(setup: DocumentPageSetup): MarginPresetId | 'cus
   return 'custom';
 }
 
-function clampedNumber(value: unknown, fallback: number, min: number, max: number): number {
-  return typeof value === 'number' && Number.isFinite(value)
-    ? Math.min(max, Math.max(min, value))
-    : fallback;
-}
-
-/**
- * Validate a persisted page setup (mirror / account state, possibly
- * from an older build): unknown paper sizes fall back to A4, margins
- * are clamped to a printable range, missing fields take defaults.
- */
-export function normalizePageSetup(value: unknown): DocumentPageSetup {
-  if (!value || typeof value !== 'object') return DEFAULT_DOCUMENT_PAGE_SETUP;
-  const raw = value as Partial<DocumentPageSetup>;
-  const marginCm = clampedNumber(raw.marginCm, DEFAULT_PAGE_SETUP.marginCm, 0, 10);
-  const rawMargins =
-    raw.margins && typeof raw.margins === 'object' ? (raw.margins as Partial<PageMargins>) : null;
-  const margins: PageMargins = rawMargins
-    ? {
-        topCm: clampedNumber(rawMargins.topCm, marginCm, 0, 10),
-        bottomCm: clampedNumber(rawMargins.bottomCm, marginCm, 0, 10),
-        leftCm: clampedNumber(rawMargins.leftCm, marginCm, 0, 10),
-        rightCm: clampedNumber(rawMargins.rightCm, marginCm, 0, 10),
-      }
-    : { topCm: marginCm, bottomCm: marginCm, leftCm: marginCm, rightCm: marginCm };
-  return {
-    paper: raw.paper && raw.paper in PAPER_SIZES ? raw.paper : DEFAULT_PAGE_SETUP.paper,
-    marginCm,
-    margins,
-    mirroredMargins: raw.mirroredMargins === true,
-    fontFamily:
-      typeof raw.fontFamily === 'string' && raw.fontFamily
-        ? raw.fontFamily
-        : DEFAULT_PAGE_SETUP.fontFamily,
-    fontSizePt: clampedNumber(raw.fontSizePt, DEFAULT_PAGE_SETUP.fontSizePt, 6, 72),
-    header: typeof raw.header === 'string' ? raw.header : '',
-    footer: typeof raw.footer === 'string' ? raw.footer : '',
-    pageNumbers: raw.pageNumbers !== false,
-    orientation: raw.orientation === 'landscape' ? 'landscape' : 'portrait',
-    customPaperCm:
-      raw.customPaperCm && typeof raw.customPaperCm === 'object'
-        ? {
-            widthCm: clampedNumber(raw.customPaperCm.widthCm, 21, 5, 100),
-            heightCm: clampedNumber(raw.customPaperCm.heightCm, 29.7, 5, 100),
-          }
-        : null,
-    gutterCm: clampedNumber(raw.gutterCm, 0, 0, 5),
-    gutterPosition: raw.gutterPosition === 'top' ? 'top' : 'left',
-    columns: normalizeColumns(raw.columns),
-    lineNumbers: normalizeLineNumbers(raw.lineNumbers),
-    hyphenation: normalizeHyphenation(raw.hyphenation),
-    verticalAlign: (['top', 'center', 'justified', 'bottom'] as const).includes(
-      raw.verticalAlign as 'top',
-    )
-      ? raw.verticalAlign
-      : 'top',
-    headerDistanceCm: clampedNumber(raw.headerDistanceCm, 1.27, 0, 10),
-    footerDistanceCm: clampedNumber(raw.footerDistanceCm, 1.27, 0, 10),
-    headerFooter: raw.headerFooter
-      ? normalizeHeaderFooter(raw.headerFooter, {
-          header: typeof raw.header === 'string' ? raw.header : '',
-          footer: typeof raw.footer === 'string' ? raw.footer : '',
-          pageNumbers: raw.pageNumbers !== false,
-        })
-      : undefined,
-  };
-}
-
 /**
  * Contract-shaped page setup for server calls: paper sizes outside the
  * contract enum fall back to A4 and per-side margins are dropped. The
@@ -372,7 +298,6 @@ export function normalizePageSetup(value: unknown): DocumentPageSetup {
  * `applyPageSetupToTypstSource`, and persisted in the local mirror.
  */
 export function wirePageSetup(setup: DocumentPageSetup): PageSetup {
-  const { margins: _margins, mirroredMargins: _mirrored, ...rest } = setup;
   const paper: PageSetup['paper'] =
     setup.paper === 'a4' ||
     setup.paper === 'us-letter' ||
@@ -380,59 +305,29 @@ export function wirePageSetup(setup: DocumentPageSetup): PageSetup {
     setup.paper === 'a3'
       ? setup.paper
       : 'a4';
-  return { ...rest, paper };
-}
-
-function typstCm(value: number): string {
-  return `${Number(value.toFixed(3))}cm`;
-}
-
-/**
- * Rewrite the `paper:` / `margin:` clauses of the first
- * `#set page(…)` in a generated Typst preamble so the full paper size
- * and per-side (or mirrored inside/outside) margins reach the
- * compiler. Sources whose page setup the server preamble already
- * expresses in full simply get the same values written back.
- */
-export function applyPageSetupToTypstSource(source: string, setup: DocumentPageSetup): string {
-  const margins = pageMargins(setup);
-  const gutter = gutterMarginAdjust(setup);
-  const top = margins.topCm + gutter.topCm;
-  const left = margins.leftCm + gutter.leftCm;
-  const marginClause = setup.mirroredMargins
-    ? `margin: (top: ${typstCm(top)}, bottom: ${typstCm(margins.bottomCm)}, inside: ${typstCm(left)}, outside: ${typstCm(margins.rightCm)})`
-    : `margin: (top: ${typstCm(top)}, bottom: ${typstCm(margins.bottomCm)}, left: ${typstCm(left)}, right: ${typstCm(margins.rightCm)})`;
-  const paper = PAPER_SIZES[setup.paper];
-  const { pageClauses, lines } = layoutTypst(setup, paper);
-  const marker = '#set page(';
-  const at = source.indexOf(marker);
-  if (at === -1) return source;
-  let depth = 0;
-  let end = -1;
-  for (let i = at + marker.length - 1; i < source.length; i += 1) {
-    if (source[i] === '(') depth += 1;
-    else if (source[i] === ')') {
-      depth -= 1;
-      if (depth === 0) {
-        end = i;
-        break;
-      }
-    }
-  }
-  if (end === -1) return source;
-  let clauses = source.slice(at + marker.length, end);
-  clauses = clauses.replace(/margin:\s*(\([^)]*\)|[0-9.]+cm)/, marginClause);
-  if (setup.customPaperCm) {
-    clauses = clauses.replace(/paper:\s*"[^"]*",?\s*/, '');
-  } else {
-    clauses = clauses.replace(/paper:\s*"[^"]*"/, `paper: "${setup.paper}"`);
-  }
-  const extra = pageClauses.filter((clause) => !clauses.includes(clause.split(':')[0] ?? ''));
-  if (extra.length) clauses = `${clauses.replace(/,?\s*$/, '')}, ${extra.join(', ')}`;
-  const rewritten = `${source.slice(0, at)}${marker}${clauses})${source.slice(end + 1)}`;
-  if (!lines.length || lines.every((line) => rewritten.includes(line))) return rewritten;
-  const firstBreak = rewritten.indexOf('\n');
-  return `${rewritten.slice(0, firstBreak)}\n${lines.join('\n')}${rewritten.slice(firstBreak)}`;
+  return {
+    paper,
+    marginCm: setup.marginCm,
+    fontFamily: setup.fontFamily,
+    fontSizePt: setup.fontSizePt,
+    header: setup.header,
+    footer: setup.footer,
+    pageNumbers: setup.pageNumbers,
+    headerFooter: setup.headerFooter,
+    design: setup.design
+      ? {
+          ...setup.design,
+          pageBorder: {
+            ...setup.design.pageBorder,
+            art: (['stars', 'diamonds', 'leaves', 'hearts', 'waves', 'checks'] as const).includes(
+              setup.design.pageBorder.art as 'stars',
+            )
+              ? (setup.design.pageBorder.art as 'stars')
+              : ('stars' as const),
+          },
+        }
+      : setup.design,
+  };
 }
 
 export interface DocumentComment {
@@ -455,6 +350,10 @@ export interface DocumentStateData {
   comments: DocumentComment[];
   /** User-defined styles + built-in overrides for this document. */
   styles: DocumentStyle[];
+  /** User-saved style sets for this document (§13). */
+  styleSets?: DocumentStyleSet[] | undefined;
+  /** Active style set id (built-in or user-saved). */
+  activeStyleSetId?: string | null | undefined;
   title: string;
   updatedAt: string;
 }
@@ -504,277 +403,6 @@ export function takePendingDocumentSource(): DocumentSource | null {
   const { source } = pendingSource;
   pendingSource = null;
   return source;
-}
-
-// ---------------------------------------------------------------------------
-// Templates (Tiptap JSON; converted to other modes on demand)
-// ---------------------------------------------------------------------------
-
-export type DocumentTemplateId =
-  'blank' | 'report' | 'letter' | 'resume' | 'meetingNotes' | 'proposal' | 'essay';
-
-/** Template gallery categories, in gallery order. */
-export type DocumentTemplateCategory =
-  'General' | 'Business' | 'Correspondence' | 'Career' | 'Education';
-
-function p(text = ''): unknown {
-  return text ? { type: 'paragraph', content: [{ type: 'text', text }] } : { type: 'paragraph' };
-}
-function h(level: number, text: string): unknown {
-  return { type: 'heading', attrs: { level }, content: [{ type: 'text', text }] };
-}
-function li(text: string): unknown {
-  return { type: 'listItem', content: [p(text)] };
-}
-
-export const DOCUMENT_TEMPLATES: Record<
-  DocumentTemplateId,
-  { label: string; description: string; category: DocumentTemplateCategory; doc: unknown }
-> = {
-  blank: {
-    label: 'Blank document',
-    description: 'An empty page.',
-    category: 'General',
-    doc: { type: 'doc', content: [h(1, 'Untitled'), p()] },
-  },
-  report: {
-    label: 'Report',
-    description: 'Title, summary, sections and conclusions.',
-    category: 'Business',
-    doc: {
-      type: 'doc',
-      content: [
-        h(1, 'Report title'),
-        p('Author · Date'),
-        h(2, 'Executive summary'),
-        p('Summarise the findings in a few sentences.'),
-        h(2, 'Background'),
-        p('Context, goals and scope.'),
-        h(2, 'Findings'),
-        { type: 'bulletList', content: [li('First finding'), li('Second finding')] },
-        h(2, 'Recommendations'),
-        { type: 'orderedList', content: [li('First step'), li('Second step')] },
-        h(2, 'Conclusion'),
-        p('Wrap up and next steps.'),
-      ],
-    },
-  },
-  letter: {
-    label: 'Letter',
-    description: 'Sender, recipient, greeting and sign-off.',
-    category: 'Correspondence',
-    doc: {
-      type: 'doc',
-      content: [
-        p('Your name'),
-        p('Your address'),
-        p('Date'),
-        p('Recipient name'),
-        p('Recipient address'),
-        h(2, 'Subject'),
-        p('Dear …'),
-        p('Write your letter here.'),
-        p('Kind regards,'),
-        p('Your name'),
-      ],
-    },
-  },
-  resume: {
-    label: 'Resume',
-    description: 'Experience, education and skills.',
-    category: 'Career',
-    doc: {
-      type: 'doc',
-      content: [
-        h(1, 'Your name'),
-        p('Role · email · phone · location'),
-        h(2, 'Summary'),
-        p('Two or three sentences about your experience and strengths.'),
-        h(2, 'Experience'),
-        h(3, 'Job title — Company (2023–present)'),
-        { type: 'bulletList', content: [li('Achievement'), li('Achievement')] },
-        h(2, 'Education'),
-        h(3, 'Degree — School (year)'),
-        h(2, 'Skills'),
-        { type: 'bulletList', content: [li('Skill'), li('Skill')] },
-      ],
-    },
-  },
-  meetingNotes: {
-    label: 'Meeting notes',
-    description: 'Attendees, agenda, decisions and action items.',
-    category: 'Business',
-    doc: {
-      type: 'doc',
-      content: [
-        h(1, 'Meeting notes'),
-        p('Date · Attendees'),
-        h(2, 'Agenda'),
-        { type: 'orderedList', content: [li('First topic'), li('Second topic')] },
-        h(2, 'Decisions'),
-        { type: 'bulletList', content: [li('Decision')] },
-        h(2, 'Action items'),
-        { type: 'bulletList', content: [li('Owner — task — due date')] },
-      ],
-    },
-  },
-  proposal: {
-    label: 'Proposal',
-    description: 'Problem, proposed solution, timeline and budget.',
-    category: 'Business',
-    doc: {
-      type: 'doc',
-      content: [
-        h(1, 'Proposal title'),
-        p('Prepared for · Prepared by · Date'),
-        h(2, 'Problem'),
-        p('Describe the problem this proposal solves.'),
-        h(2, 'Proposed solution'),
-        p('Outline the approach and deliverables.'),
-        h(2, 'Timeline'),
-        { type: 'orderedList', content: [li('Phase one'), li('Phase two')] },
-        h(2, 'Budget'),
-        p('Costs and payment terms.'),
-      ],
-    },
-  },
-  essay: {
-    label: 'Essay',
-    description: 'Introduction, body paragraphs and conclusion.',
-    category: 'Education',
-    doc: {
-      type: 'doc',
-      content: [
-        h(1, 'Essay title'),
-        p('Author · Course · Date'),
-        h(2, 'Introduction'),
-        p('State the thesis and preview the argument.'),
-        h(2, 'Body'),
-        p('Develop the argument with evidence.'),
-        p('Address counterarguments.'),
-        h(2, 'Conclusion'),
-        p('Restate the thesis and its significance.'),
-        h(2, 'References'),
-        p('Author, A. (Year). Title. Publisher.'),
-      ],
-    },
-  },
-};
-
-/** One rendered line of a template gallery preview thumbnail. */
-export interface TemplatePreviewBlock {
-  kind: 'heading' | 'paragraph' | 'listItem';
-  level: number;
-  text: string;
-}
-
-interface PreviewNode {
-  type?: string | undefined;
-  attrs?: { level?: number | undefined };
-  content?: PreviewNode[];
-  text?: string | undefined;
-}
-
-function previewNodeText(node: PreviewNode): string {
-  if (node.type === 'text') return node.text ?? '';
-  return (node.content ?? []).map(previewNodeText).join('');
-}
-
-/**
- * Flatten a template's Tiptap JSON into preview lines for the gallery
- * thumbnail: headings, paragraphs and list items in document order.
- */
-export function templatePreviewBlocks(doc: unknown, limit = 14): TemplatePreviewBlock[] {
-  const blocks: TemplatePreviewBlock[] = [];
-  const walk = (node: PreviewNode) => {
-    if (blocks.length >= limit) return;
-    if (node.type === 'heading' || node.type === 'paragraph' || node.type === 'listItem') {
-      blocks.push({
-        kind: node.type,
-        level: node.attrs?.level ?? 1,
-        text: previewNodeText(node),
-      });
-      return;
-    }
-    for (const child of node.content ?? []) walk(child);
-  };
-  if (doc && typeof doc === 'object') walk(doc as PreviewNode);
-  return blocks;
-}
-
-// ---------------------------------------------------------------------------
-// Word count / document statistics
-// ---------------------------------------------------------------------------
-
-export interface DocumentStatistics {
-  words: number;
-  /** Characters including spaces (block separators count as one space). */
-  characters: number;
-  charactersNoSpaces: number;
-  paragraphs: number;
-  /** Explicit lines: text lines / blocks, before page wrapping. */
-  lines: number;
-}
-
-const BLOCK_NODE_TYPES = new Set([
-  'paragraph',
-  'heading',
-  'listItem',
-  'codeBlock',
-  'blockquote',
-  'tableCell',
-  'tableHeader',
-]);
-
-/** Block texts of a Tiptap JSON document, one entry per block. */
-export function tiptapBlockTexts(doc: unknown): string[] {
-  const blocks: string[] = [];
-  const walk = (node: PreviewNode) => {
-    if (node.type && BLOCK_NODE_TYPES.has(node.type)) {
-      // A list item wraps a paragraph; count the item once, not both.
-      const hasBlockChild = (node.content ?? []).some(
-        (child) => child.type && BLOCK_NODE_TYPES.has(child.type),
-      );
-      if (!hasBlockChild) {
-        blocks.push(previewNodeText(node));
-        return;
-      }
-    }
-    for (const child of node.content ?? []) walk(child);
-  };
-  if (doc && typeof doc === 'object') walk(doc as PreviewNode);
-  return blocks;
-}
-
-function statisticsForBlocks(blocks: string[]): DocumentStatistics {
-  const text = blocks.join('\n');
-  const words = text.split(/\s+/).filter((token) => /[\p{L}\p{N}]/u.test(token)).length;
-  return {
-    words,
-    characters: text.length,
-    charactersNoSpaces: text.replace(/\s/g, '').length,
-    paragraphs: blocks.filter((block) => block.trim().length > 0).length,
-    lines: blocks.length,
-  };
-}
-
-/** Statistics for the WYSIWYG document (Tiptap JSON). */
-export function tiptapStatistics(doc: unknown): DocumentStatistics {
-  return statisticsForBlocks(tiptapBlockTexts(doc));
-}
-
-/**
- * Statistics for source text (Typst / LaTeX / Markdown): paragraphs are
- * blank-line-separated chunks, lines are explicit text lines.
- */
-export function sourceStatistics(source: string): DocumentStatistics {
-  const lines = source.length === 0 ? [] : source.split('\n');
-  const stats = statisticsForBlocks(lines);
-  return {
-    ...stats,
-    characters: source.length,
-    paragraphs: source.split(/\n\s*\n/).filter((chunk) => chunk.trim().length > 0).length,
-  };
 }
 
 // ---------------------------------------------------------------------------

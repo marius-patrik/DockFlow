@@ -14,9 +14,9 @@ import { GatewayAlert, type GatewayModels } from './chat-view';
 
 export interface ChatEmptyStateProps {
   agents: AcpAgent[];
-  percyConversation: Conversation | null;
-  percyAvailable: boolean;
-  percyPending: boolean;
+  assistantConversation: Conversation | null;
+  assistantAvailable: boolean;
+  assistantPending: boolean;
   sidebarOpen: boolean;
   gateway: GatewayModels | undefined;
   onCreate: (kind: Conversation['kind'], agent?: AcpAgent) => void;
@@ -28,9 +28,9 @@ export function ChatEmptyState(props: ChatEmptyStateProps) {
   const { t } = useTranslation();
   const {
     agents,
-    percyConversation,
-    percyAvailable,
-    percyPending,
+    assistantConversation,
+    assistantAvailable,
+    assistantPending,
     sidebarOpen,
     gateway,
     onCreate: createConversation,
@@ -47,8 +47,8 @@ export function ChatEmptyState(props: ChatEmptyStateProps) {
             </EmptyMedia>
             <EmptyTitle>{t('chat')}</EmptyTitle>
             <EmptyDescription>
-              Model chats through the gateway, ACP coding agents in the project root, and Percy —
-              pick where to start.
+              Model chats through the gateway, ACP coding agents in the project root, and Assistant
+              — pick where to start.
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
@@ -69,14 +69,14 @@ export function ChatEmptyState(props: ChatEmptyStateProps) {
               <Button
                 size="sm"
                 variant="outline"
-                disabled={!percyConversation}
-                onClick={() => percyConversation && select(percyConversation)}
+                disabled={!assistantConversation}
+                onClick={() => assistantConversation && select(assistantConversation)}
               >
-                <Sparkles /> Percy
+                <Sparkles /> Assistant
               </Button>
             </div>
-            {!sidebarOpen && !percyAvailable && !percyPending ? (
-              <p className="text-xs text-muted-foreground">{t('percyUnavailable')}</p>
+            {!sidebarOpen && !assistantAvailable && !assistantPending ? (
+              <p className="text-xs text-muted-foreground">{t('assistantUnavailable')}</p>
             ) : null}
           </EmptyContent>
         </Empty>

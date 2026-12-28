@@ -67,10 +67,10 @@ check('router composes settings-depth procedures', router.includes('musicSetting
 const server = await readFile(join(process.cwd(), 'src/server/music-settings-depth.ts'), 'utf8');
 check('libraryRootStatus host-gated', /libraryRootStatus: hostProcedure/.test(server));
 check('autoplaySimilar procedure present', server.includes('autoplaySimilar: protectedProcedure'));
-const settings = await readFile(join(process.cwd(), 'settings.json'), 'utf8');
+const settings = await readFile(join(process.cwd(), 'settings.yaml'), 'utf8');
 check(
   'settings fields present',
-  settings.includes('"music.libraryRoots"') && settings.includes('"music.trackColumns"'),
+  settings.includes('key: music.libraryRoots') && settings.includes('key: music.trackColumns'),
 );
 
 if (failures > 0) {

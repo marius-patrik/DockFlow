@@ -3,15 +3,15 @@ import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { userSettings } from '../db/schema';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
+import { isMachineOwner } from './assistant';
 import { jsonObjectWithinBytes } from './bounded-json';
-import { isPercyOwner } from './percy';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 const MAX_SETTINGS_BYTES = 256 * 1024;
 
 /**
  * Per-user settings values. The client renders the form dynamically from
- * `settings.json` (project root) and stores flat key/value JSON here; the
+ * `settings.yaml` (project root) and stores flat key/value JSON here; the
  * server treats it as an opaque object, like layouts.
  */
 export const settingsRouter = t.router({
@@ -52,7 +52,10 @@ export const settingsRouter = t.router({
       // owner-only capability (see database.ts). Non-owner saves have
       // the key stripped so the stored value can never claim otherwise.
       const data = Object.fromEntries(Object.entries(input.data));
-      if (data['database.showInternalTables'] === true && !(await isPercyOwner(ctx.session.user))) {
+      if (
+        data['database.showInternalTables'] === true &&
+        !(await isMachineOwner(ctx.session.user))
+      ) {
         delete data['database.showInternalTables'];
       }
       const updatedAt = new Date();

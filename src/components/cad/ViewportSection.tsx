@@ -18,6 +18,14 @@ import {
   standardViewPose,
   viewCubePose,
 } from '@/lib/cad/viewport';
+import {
+  applyBrowserOp,
+  browserTree,
+  closeDesignDecision,
+  explodedOffsets,
+  searchCadCommands,
+  undercutAnalysis,
+} from '@/lib/cad/viewport-interaction';
 import type { CadDesign, CadRecomputeResult } from '@/lib/cad-types';
 
 /**
@@ -42,6 +50,23 @@ export function ViewportSection({
   const state = normalizeCadViewport(design.viewport);
   const [viewName, setViewName] = useState('');
   const [setName, setSetName] = useState('');
+  const [commandQuery, setCommandQuery] = useState('');
+  const [explodeFactor, setExplodeFactor] = useState(0);
+  const [renameDraft, setRenameDraft] = useState('');
+  const [closePrompt, setClosePrompt] = useState(false);
+  const tree = browserTree(design);
+  const commandResults = searchCadCommands(commandQuery, 8);
+  const explode = explodedOffsets(
+    (design.components ?? []).map((component) => ({
+      id: component.id,
+      centre: component.transform.translation,
+    })),
+    explodeFactor,
+  );
+  const undercut =
+    result && result.mesh.indices.length > 0
+      ? undercutAnalysis(result.mesh.positions, result.mesh.indices, [0, 0, 1])
+      : null;
   const update = (viewport: typeof state) => onChange({ ...design, viewport });
   const allIds = [
     ...design.features.map((feature) => feature.id),
@@ -436,6 +461,145 @@ export function ViewportSection({
             </li>
           ))}
         </ul>
+      )}
+
+      <div className="mb-1 mt-3 text-xs font-medium text-muted-foreground">
+        {t('cadViewport.browserTree')}
+      </div>
+      <ul className="mb-2 space-y-1 text-sm">
+        {tree.children.flatMap((group) =>
+          group.children.map((node) => (
+            <li key={`${group.id}:${node.id}`} className="flex items-center gap-1">
+              <span className="min-w-0 flex-1 truncate px-2">
+                {group.label} · {node.label}
+                {node.suppressed ? ' (suppressed)' : ''}
+              </span>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() =>
+                  onChange(
+                    applyBrowserOp(design, {
+                      op: 'suppress',
+                      id: node.id,
+                      suppressed: !node.suppressed,
+                    }).design,
+                  )
+                }
+              >
+                {t(node.suppressed ? 'cadViewport.unsuppress' : 'cadViewport.suppress')}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  const result2 = applyBrowserOp(design, { op: 'isolate', id: node.id });
+                  onChange({
+                    ...result2.design,
+                    viewport: { ...state, hiddenIds: result2.hiddenIds },
+                  });
+                }}
+              >
+                {t('cadViewport.isolateNode')}
+              </Button>
+            </li>
+          )),
+        )}
+      </ul>
+      <div className="mb-2 flex gap-1">
+        <Input
+          value={renameDraft}
+          onChange={(event) => setRenameDraft(event.target.value)}
+          placeholder={t('cadViewport.renameNode')}
+          aria-label={t('cadViewport.renameNode')}
+        />
+        <Button
+          type="button"
+          size="sm"
+          disabled={!renameDraft.trim() || !selectedFeatureId}
+          onClick={() => {
+            if (!selectedFeatureId) return;
+            onChange(
+              applyBrowserOp(design, {
+                op: 'rename',
+                id: selectedFeatureId,
+                name: renameDraft.trim(),
+              }).design,
+            );
+            setRenameDraft('');
+          }}
+        >
+          {t('cadViewport.applyRename')}
+        </Button>
+      </div>
+      <div className="mb-2">
+        <Input
+          value={commandQuery}
+          onChange={(event) => setCommandQuery(event.target.value)}
+          placeholder={t('cadViewport.commandSearch')}
+          aria-label={t('cadViewport.commandSearch')}
+        />
+        {commandResults.length > 0 && (
+          <ul className="mt-1 space-y-1 text-sm">
+            {commandResults.map((command) => (
+              <li key={command.commandId} className="px-2">
+                {command.label} · {command.workspace}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <label
+        className="mb-2 block text-xs text-muted-foreground"
+        htmlFor="cad-viewport-explode-factor"
+      >
+        {t('cadViewport.explodeFactor')}
+        <NumericInput
+          id="cad-viewport-explode-factor"
+          value={explodeFactor}
+          onChange={setExplodeFactor}
+        />
+      </label>
+      {explodeFactor !== 0 && (
+        <div className="mb-2 text-xs text-muted-foreground">
+          {Object.entries(explode)
+            .map(([id, offset]) => `${id}: ${offset.map((v) => v.toFixed(1)).join(', ')}`)
+            .join(' · ')}
+        </div>
+      )}
+      {undercut && (
+        <div className="mb-2 text-xs text-muted-foreground">
+          {t('cadViewport.undercutReadout', {
+            count: undercut.undercutFaces.length,
+            percent: undercut.accessiblePercent.toFixed(0),
+          })}
+        </div>
+      )}
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        onClick={() =>
+          setClosePrompt(closeDesignDecision({ dirty: true, autosaveEnabled: false }).prompt)
+        }
+      >
+        {t('cadViewport.closeDesign')}
+      </Button>
+      {closePrompt && (
+        <div className="mt-2 flex flex-wrap items-center gap-1 text-sm">
+          <span>{t('cadViewport.closePrompt')}</span>
+          <Button type="button" size="sm" onClick={() => setClosePrompt(false)}>
+            {t('cadViewport.saveClose')}
+          </Button>
+          <Button type="button" size="sm" variant="outline" onClick={() => setClosePrompt(false)}>
+            {t('cadViewport.discardClose')}
+          </Button>
+          <Button type="button" size="sm" variant="ghost" onClick={() => setClosePrompt(false)}>
+            {t('cadViewport.cancelClose')}
+          </Button>
+        </div>
       )}
 
       {inspect?.bounds && (

@@ -7,29 +7,48 @@ export interface SlideThumbnailProps {
   slide: Slide;
   index: number;
   active: boolean;
+  /** In the Ctrl/Shift thumbnail multi-selection (slice 5). */
+  multiSelected?: boolean;
   dragSlideRef: MutableRefObject<number | null>;
-  onSelect: (index: number) => void;
-  onReorder: (from: number, to: number) => void;
+  /** Click with modifier keys for range/toggle multi-select. */
+  onSelect: (index: number, event: React.MouseEvent) => void;
+  onContextMenu?: (index: number) => void;
+  onDragStartSlide?: (index: number) => void;
+  /** Drop of a (possibly multi-slide) block onto this thumbnail. */
+  onDropSlide: (to: number) => void;
 }
 
 export function SlideThumbnail(props: SlideThumbnailProps) {
-  const { deck, slide: s, index: i, active, dragSlideRef, onSelect, onReorder } = props;
+  const {
+    deck,
+    slide: s,
+    index: i,
+    active,
+    multiSelected,
+    dragSlideRef,
+    onSelect,
+    onContextMenu,
+    onDragStartSlide,
+    onDropSlide,
+  } = props;
   return (
     <button
       key={s.id}
       type="button"
       draggable
-      className={`rounded-md border p-1 text-left ${active ? 'border-[var(--ring)]' : ''} ${s.hidden ? 'opacity-50' : ''}`}
-      onClick={() => onSelect(i)}
+      aria-pressed={multiSelected ?? false}
+      className={`rounded-md border p-1 text-left ${active || multiSelected ? 'border-[var(--ring)]' : ''} ${multiSelected ? 'bg-accent/60' : ''} ${s.hidden ? 'opacity-50' : ''}`}
+      onClick={(e) => onSelect(i, e)}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        onContextMenu?.(i);
+      }}
       onDragStart={() => {
         dragSlideRef.current = i;
+        onDragStartSlide?.(i);
       }}
       onDragOver={(e) => e.preventDefault()}
-      onDrop={() => {
-        const from = dragSlideRef.current;
-        dragSlideRef.current = null;
-        if (from !== null && from !== i) onReorder(from, i);
-      }}
+      onDrop={() => onDropSlide(i)}
     >
       <div
         className="relative w-full overflow-hidden"

@@ -1,6 +1,0 @@
-{
-  "id": "vscode",
-  "label": "VS Code",
-  "description": "VS Code exactly: 48px activity bar, Dark Modern colours, blue status bar, flat tabs, Codicon-style icons.",
-  "stack": ["layout", "color", "ui-icons", "file-icons", "context-menu", "keybindings", "video"]
-}

@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { parseYaml } from '@/lib/parse-yaml';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import {
   applyFileSaveOptions,
@@ -11,7 +12,9 @@ import {
   sortExplorerEntries,
 } from '@/lib/workbench-options/sort-explorer-entries';
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
-import schemaJson from '../../settings.json';
+import schemaJsonYaml from '../../settings.yaml';
+
+const schemaJson: any = parseYaml(schemaJsonYaml);
 
 describe('resolveWorkbenchOptions', () => {
   test('empty values reproduce stock Dockflow', () => {

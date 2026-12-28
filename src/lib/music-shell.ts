@@ -3,7 +3,7 @@
  * now-playing snapshot the shell reads (status-bar element, toolbar),
  * the transport command catalogue registered in the central keybinding
  * registry (rebindable, palette-visible), omnibar library suggestions,
- * and the context-bus item for sending a track/queue to Chat/Percy/ACP.
+ * and the context-bus item for sending a track/queue to Chat/Assistant/ACP.
  * Pure logic + a tiny external store; the Music panel owns playback and
  * publishes snapshots + a command handler while mounted.
  */

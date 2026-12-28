@@ -5,7 +5,8 @@ import { parseProfileState, stackPatch, THEME_MANAGED_KEYS } from '@/lib/theme-s
 import { preferredProfileForScheme } from '@/lib/workbench-options/preferred-profile-for-scheme';
 import { resolvePanelAlignment } from '@/lib/workbench-options/resolve-panel-alignment';
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
-import schemaJson from '../../settings.json';
+import type { SettingField } from '../../src/lib/settings';
+import { SETTINGS_SCHEMA } from '../../src/lib/settings-schema';
 
 const KEYS = [
   'workbench.panelAlignment',
@@ -73,9 +74,11 @@ describe('panel alignment + preferred theme resolvers', () => {
 describe('panel alignment + preferred themes settings contract', () => {
   test('schema fields and stock defaults; alignment theme-managed, preferred account-level', () => {
     const fields = new Map(
-      schemaJson.sections.flatMap((section) => section.fields.map((f) => [f.key, f])),
+      SETTINGS_SCHEMA.sections.flatMap((section) =>
+        section.fields.map((f): [string, SettingField] => [f.key, f]),
+      ),
     );
-    const defaults: Record<string, unknown> = {
+    const defaults: Record<string, string> = {
       'workbench.panelAlignment': 'justify',
       'workbench.preferredDarkColorTheme': '',
       'workbench.preferredLightColorTheme': '',

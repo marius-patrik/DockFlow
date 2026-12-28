@@ -29,10 +29,9 @@ import { protectedProcedure, t } from './procedure';
 
 let clipperPromise: Promise<ZoneClipper> | null = null;
 function loadClipper(): Promise<ZoneClipper> {
-  clipperPromise ??= import(
-    // @ts-expect-error clipper2-wasm ships no types; shape is ZoneClipper
-    'clipper2-wasm/dist/es/clipper2z.js'
-  ).then((m) => (m.default as () => Promise<ZoneClipper>)());
+  clipperPromise ??= import('clipper2-wasm/dist/es/clipper2z.js').then((m) =>
+    (m.default as () => Promise<ZoneClipper>)(),
+  );
   return clipperPromise;
 }
 

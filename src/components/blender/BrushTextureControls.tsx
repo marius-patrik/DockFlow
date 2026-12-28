@@ -87,10 +87,10 @@ export function BrushTextureControls({ texture, onChange }: Props) {
           <div className="grid grid-cols-3 gap-2">
             {(
               [
-                ['Scale', 'scale', '0.5'],
-                ['Rotation', 'rotation', '5'],
-                ['Strength', 'strength', '0.05'],
-              ] as Array<[string, 'scale' | 'rotation' | 'strength', string]>
+                ['Scale', 'scale', 0.5],
+                ['Rotation', 'rotation', 5],
+                ['Strength', 'strength', 0.05],
+              ] as Array<[string, 'scale' | 'rotation' | 'strength', number]>
             ).map(([fieldLabel, field, step]) => (
               <label
                 key={field}

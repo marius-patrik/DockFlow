@@ -262,8 +262,8 @@ describe('script console + macro + batch', () => {
   test('batch plan covers configurations, CAM and drawings', () => {
     const design = defaultCadDesign();
     design.configurations = [
-      { id: 'a', name: 'Small', values: {} },
-      { id: 'b', name: 'Large', values: {} },
+      { id: 'a', name: 'Small', parameterValues: {} },
+      { id: 'b', name: 'Large', parameterValues: {} },
     ] as CadDesignConfigs;
     const plan = batchPlan(design, 'Bracket');
     expect(plan.configurationExports.map((e) => e.filename)).toEqual([

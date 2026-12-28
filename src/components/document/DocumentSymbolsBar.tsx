@@ -8,6 +8,17 @@ import { Input } from '@/components/ui/input';
 import type { AutoCorrectOptions } from '@/lib/document/autocorrect';
 import { normalizeCharacterFormat } from '@/lib/document/character-format';
 import {
+  applyMathAutoCorrect,
+  convertEquationFormat,
+  EQUATION_STRUCTURES,
+  equationNumberLabel,
+  equationToNormalText,
+  MATH_SYMBOL_GALLERIES,
+  NOTATION_PRESETS,
+  normalizeEquationGallery,
+  saveEquationToGallery,
+} from '@/lib/document/equations';
+import {
   assignSymbolAutoCorrect,
   EMOJI_CATEGORIES,
   EQUATION_GALLERY,
@@ -37,6 +48,7 @@ export type DocumentSymbolsTab = 'symbols' | 'special' | 'equation' | 'emoji';
 const SELECT_CLASS = 'h-7 rounded-md border border-border bg-background px-1 text-xs';
 const LABEL_CLASS = 'flex flex-col gap-0.5 text-xs';
 const RECENT_KEY = 'dockflow-document-recent-symbols';
+const EQUATION_GALLERY_KEY = 'dockflow-document-equation-gallery';
 const GRID_LIMIT = 400;
 
 function loadRecent(): string[] {
@@ -71,6 +83,20 @@ export function DocumentSymbolsBar({
   const [message, setMessage] = useState('');
   const [equationSource, setEquationSource] = useState('');
   const [equationDisplay, setEquationDisplay] = useState(false);
+  const [structureKind, setStructureKind] = useState('fraction');
+  const [mathGalleryId, setMathGalleryId] = useState('basic-math');
+  const [equationFormat, setEquationFormat] = useState<'professional' | 'linear'>('professional');
+  const [justification, setJustification] = useState('center');
+  const [numbering, setNumbering] = useState('right');
+  const [userGallery, setUserGallery] = useState(() => {
+    try {
+      return normalizeEquationGallery(
+        JSON.parse(localStorage.getItem(EQUATION_GALLERY_KEY) ?? '[]'),
+      );
+    } catch {
+      return [];
+    }
+  });
   const [emojiQuery, setEmojiQuery] = useState('');
   const [emojiCategory, setEmojiCategory] = useState(EMOJI_CATEGORIES[0]?.id ?? '');
   const [inkStrokes, setInkStrokes] = useState<InkStroke[]>([]);
@@ -145,7 +171,7 @@ export function DocumentSymbolsBar({
   };
 
   const insertEquation = (source: string) => {
-    const trimmed = source.trim();
+    const trimmed = applyMathAutoCorrect(source.trim());
     if (!trimmed) return;
     editor
       .chain()
@@ -195,7 +221,7 @@ export function DocumentSymbolsBar({
           aria-label={t('document.close', 'Close')}
           onClick={onClose}
         >
-          <HoverAnimatedIcon icon={XIcon} size={15} />
+          <HoverAnimatedIcon icon={XIcon} className="size-4" />
         </Button>
       </div>
 
@@ -368,6 +394,164 @@ export function DocumentSymbolsBar({
                   setEquationSource(preset.source);
                   insertEquation(preset.source);
                 }}
+              >
+                {equationPreview(preset.source)}
+              </Button>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-1">
+            <select
+              aria-label={t('document.eqStructures', 'Structures')}
+              className={SELECT_CLASS}
+              value={structureKind}
+              onChange={(e) => setStructureKind(e.target.value)}
+            >
+              {[...new Set(EQUATION_STRUCTURES.map((entry) => entry.kind))].map((kind) => (
+                <option key={kind} value={kind}>
+                  {kind}
+                </option>
+              ))}
+            </select>
+            {EQUATION_STRUCTURES.filter((entry) => entry.kind === structureKind).map((entry) => (
+              <Button
+                key={entry.id}
+                variant="ghost"
+                size="sm"
+                className="h-7 px-2 text-xs"
+                aria-label={entry.label}
+                onClick={() => setEquationSource((src) => src + entry.template)}
+              >
+                {entry.label}
+              </Button>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-1">
+            <select
+              aria-label={t('document.eqSymbolGallery', 'Math symbols')}
+              className={SELECT_CLASS}
+              value={mathGalleryId}
+              onChange={(e) => setMathGalleryId(e.target.value)}
+            >
+              {MATH_SYMBOL_GALLERIES.map((gallery) => (
+                <option key={gallery.id} value={gallery.id}>
+                  {gallery.label}
+                </option>
+              ))}
+            </select>
+            {(MATH_SYMBOL_GALLERIES.find((g) => g.id === mathGalleryId)?.symbols ?? []).map(
+              (entry) => (
+                <Button
+                  key={entry.command + entry.char}
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 px-1 text-sm"
+                  aria-label={entry.name}
+                  onClick={() => setEquationSource((src) => src + entry.command)}
+                >
+                  {entry.char}
+                </Button>
+              ),
+            )}
+            {NOTATION_PRESETS.map((preset) => (
+              <Button
+                key={preset.id}
+                variant="ghost"
+                size="sm"
+                className="h-7 px-2 text-xs"
+                onClick={() => setEquationSource(preset.source)}
+              >
+                {preset.label}
+              </Button>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <label className="flex items-center gap-1">
+              {t('document.eqFormat', 'Format')}
+              <select
+                className={SELECT_CLASS}
+                value={equationFormat}
+                onChange={(e) => setEquationFormat(e.target.value as 'professional' | 'linear')}
+              >
+                <option value="professional">{t('document.eqProfessional', 'Professional')}</option>
+                <option value="linear">{t('document.eqLinear', 'Linear')}</option>
+              </select>
+            </label>
+            <label className="flex items-center gap-1">
+              {t('document.eqJustification', 'Justification')}
+              <select
+                className={SELECT_CLASS}
+                value={justification}
+                onChange={(e) => setJustification(e.target.value)}
+              >
+                <option value="left">{t('document.hfLeft', 'Left')}</option>
+                <option value="center">{t('document.hfCenter', 'Centre')}</option>
+                <option value="right">{t('document.hfRight', 'Right')}</option>
+                <option value="centered-group">
+                  {t('document.eqCenteredGroup', 'Centered as group')}
+                </option>
+              </select>
+            </label>
+            <label className="flex items-center gap-1">
+              {t('document.eqNumbering', 'Numbering')}
+              <select
+                className={SELECT_CLASS}
+                value={numbering}
+                onChange={(e) => setNumbering(e.target.value)}
+              >
+                <option value="right">{t('document.hfRight', 'Right')}</option>
+                <option value="left">{t('document.hfLeft', 'Left')}</option>
+                <option value="none">{t('document.eqNone', 'None')}</option>
+              </select>
+            </label>
+            <span
+              className={
+                justification === 'left'
+                  ? 'text-left'
+                  : justification === 'right'
+                    ? 'text-right'
+                    : 'text-center'
+              }
+            >
+              {numbering === 'left' ? `${equationNumberLabel(0, { position: 'left' })} ` : ''}
+              {equationSource ? convertEquationFormat(equationSource, equationFormat) : ''}
+              {numbering === 'right' ? ` ${equationNumberLabel(0)}` : ''}
+            </span>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7 px-2 text-xs"
+              disabled={!equationSource.trim()}
+              onClick={() => {
+                const next = saveEquationToGallery(userGallery, '', equationSource);
+                setUserGallery(next);
+                try {
+                  localStorage.setItem(EQUATION_GALLERY_KEY, JSON.stringify(next));
+                } catch {
+                  /* storage unavailable */
+                }
+              }}
+            >
+              {t('document.eqSaveToGallery', 'Save to gallery')}
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7 px-2 text-xs"
+              disabled={!equationSource.trim()}
+              onClick={() =>
+                editor.chain().focus().insertContent(equationToNormalText(equationSource)).run()
+              }
+            >
+              {t('document.eqToNormalText', 'Convert to normal text')}
+            </Button>
+            {userGallery.map((preset) => (
+              <Button
+                key={preset.id}
+                variant="secondary"
+                size="sm"
+                className="h-7 px-2 text-xs"
+                aria-label={preset.label}
+                onClick={() => insertEquation(preset.source)}
               >
                 {equationPreview(preset.source)}
               </Button>

@@ -74,7 +74,8 @@ describe('graph operators', () => {
     applyShaderNodeOperator(material, 'add', { nodeType: 'math' });
     applyShaderNodeOperator(material, 'add', { nodeType: 'math' });
     const maths = material.nodeTree?.nodes.filter((n) => n.type === 'math') ?? [];
-    const [a, b] = maths as [{ id: string }, { id: string }];
+    const [a, b] = maths;
+    if (!a || !b) throw new Error('expected two math nodes');
     applyShaderNodeOperator(material, 'link', {
       link: { fromNode: a.id, fromSocket: 'Value', toNode: b.id, toSocket: 'Value' },
     });

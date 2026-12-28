@@ -1,6 +1,7 @@
 import { cn } from 'cn';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { editorInTabOrder } from '@/lib/editor-tab-cycle';
 import { useKeyCommand } from '@/lib/keybindings';
 import { activatePanelById, panelTitle, pathFromPanelId } from '@/lib/layout';
 import { cycleMruIndex, mruCandidates } from '@/lib/mru-tabs';
@@ -57,6 +58,29 @@ export function MruSwitcher() {
     defaultBinding: 'mod+shift+tab',
     allowInInput: true,
     handler: () => cycle(-1),
+  });
+  // Tab-order cycling (VS Code Ctrl+PageDown/PageUp): immediate
+  // activation, no switcher overlay — distinct from MRU above.
+  const cycleTabOrder = useCallback((delta: 1 | -1) => {
+    const store = useAppStore.getState();
+    const id = editorInTabOrder(store.panelIds, store.activePanelId, delta);
+    if (id) activatePanelById(id);
+  }, []);
+  useKeyCommand({
+    id: 'window.next-editor-in-tab-order',
+    label: 'Next editor in tab order',
+    category: 'Window',
+    defaultBinding: 'mod+pagedown',
+    allowInInput: true,
+    handler: () => cycleTabOrder(1),
+  });
+  useKeyCommand({
+    id: 'window.previous-editor-in-tab-order',
+    label: 'Previous editor in tab order',
+    category: 'Window',
+    defaultBinding: 'mod+pageup',
+    allowInInput: true,
+    handler: () => cycleTabOrder(-1),
   });
 
   useEffect(() => {

@@ -30,14 +30,12 @@ import {
   copyHistoryItem,
   getLastEditable,
   insertIntoEditable,
-  openClipboardManager,
   removeClipboardItem,
   setClipboardPinned,
   useClipboardHistory,
   useClipboardManagerOpen,
 } from '@/lib/clipboard';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
-import { useSetting } from '@/lib/settings';
 
 /**
  * Clipboard manager: history browser (search / pin / delete / clear /
@@ -223,25 +221,5 @@ export function ClipboardManagerDialog() {
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  );
-}
-
-/** Shell element button opening the manager. */
-export function ClipboardButton({ compact = false }: { compact?: boolean }) {
-  useKeybindingsVersion();
-  const persist = useSetting<boolean>('clipboard.persist');
-  void persist;
-  return (
-    <Tip content="Clipboard history" shortcut={bindingLabel('edit.clipboard-history') || undefined}>
-      <Button
-        variant="ghost"
-        size={compact ? 'icon-sm' : 'sm'}
-        aria-label="Clipboard history"
-        onClick={openClipboardManager}
-      >
-        <ClipboardList className="size-4" />
-        {compact ? null : <span>Clipboard</span>}
-      </Button>
-    </Tip>
   );
 }

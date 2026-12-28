@@ -36,7 +36,23 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function sameValue(a: unknown, b: unknown): boolean {
-  return Object.is(a, b) || JSON.stringify(a) === JSON.stringify(b);
+  if (Object.is(a, b)) return true;
+  if (Array.isArray(a) || Array.isArray(b)) {
+    return (
+      Array.isArray(a) &&
+      Array.isArray(b) &&
+      a.length === b.length &&
+      a.every((entry, index) => sameValue(entry, b[index]))
+    );
+  }
+  if (isRecord(a) && isRecord(b)) {
+    const keys = Object.keys(a);
+    return (
+      keys.length === Object.keys(b).length &&
+      keys.every((key) => key in b && sameValue(a[key], b[key]))
+    );
+  }
+  return false;
 }
 
 /** Flatten one setting value into diffable (sub)keys. */
@@ -68,18 +84,45 @@ function flattenSetting(key: string, value: unknown): [string, unknown][] {
         flat.push([`${key}.targets.${target}`, config]);
       }
     }
-    if (Array.isArray(value.customActions) && value.customActions.length > 0) {
+    // An empty array is a real layer value (clears inherited actions),
+    // so it diffs too; it drops out only when it equals the default.
+    if (Array.isArray(value.customActions)) {
       flat.push([`${key}.customActions`, value.customActions]);
     }
     return flat;
   }
+  // Merged keys with a non-record value overwrite wholesale in
+  // resolution, so they diff as the whole key, not as nothing.
   return [[key, value]];
 }
 
-/** The default for a (sub)key: merged keys default to absent per subkey. */
+/**
+ * The default for a (sub)key, read from the defaults record the same
+ * way resolution merges: theme vars per mode per variable, mappings /
+ * overrides per entry, context menu per target. A layer restating a
+ * default subkey is not a diff.
+ */
 function defaultFor(key: string, settingKey: string, defaults: Record<string, unknown>): unknown {
-  if (key !== settingKey) return undefined;
-  return defaults[settingKey];
+  if (key === settingKey) return defaults[settingKey];
+  const base = defaults[settingKey];
+  if (!isRecord(base)) return undefined;
+  const sub = key.slice(settingKey.length + 1);
+  if (settingKey === 'appearance.themeVars') {
+    if (sub === 'preset') return base.preset;
+    const dot = sub.indexOf('.');
+    const mode = sub.slice(0, dot);
+    const name = sub.slice(dot + 1);
+    const modeVars = base[mode];
+    return isRecord(modeVars) ? modeVars[name] : undefined;
+  }
+  if (settingKey === 'general.contextMenu') {
+    if (sub === 'customActions') return base.customActions;
+    if (sub.startsWith('targets.')) {
+      return isRecord(base.targets) ? base.targets[sub.slice('targets.'.length)] : undefined;
+    }
+    return undefined;
+  }
+  return base[sub];
 }
 
 export function buildProfileDiff(

@@ -195,3 +195,55 @@ describe('profile export completeness (§W)', () => {
     });
   });
 });
+
+describe('buildProfileDiff merged-key defaults', () => {
+  test('a layer restating a default subkey is not a diff', () => {
+    const diff = buildProfileDiff(
+      [
+        layer('a', 'color', {
+          'appearance.themeVars': { dark: { '--background': '#000000', '--foreground': '#fff' } },
+          'appearance.panelIconMappings': { files: 'folder', search: 'zoom' },
+        }),
+      ],
+      {
+        'appearance.themeVars': { dark: { '--background': '#000000' } },
+        'appearance.panelIconMappings': { files: 'folder' },
+      },
+    );
+    expect(diff.map((entry) => entry.key)).toEqual([
+      'appearance.panelIconMappings.search',
+      'appearance.themeVars.dark.--foreground',
+    ]);
+  });
+
+  test('clearing custom actions diffs; already-empty does not', () => {
+    const clearing = layer('a', 'context-menu', {
+      'general.contextMenu': { targets: {}, customActions: [] },
+    });
+    expect(
+      buildProfileDiff([clearing], {
+        'general.contextMenu': { customActions: [{ id: 'x' }] },
+      }).map((entry) => entry.key),
+    ).toEqual(['general.contextMenu.customActions']);
+    expect(buildProfileDiff([clearing], { 'general.contextMenu': { customActions: [] } })).toEqual(
+      [],
+    );
+  });
+
+  test('object values compare key-order-insensitively', () => {
+    expect(
+      buildProfileDiff([layer('a', 'layout', { 'general.shellLayout': { a: 1, b: 2 } })], {
+        'general.shellLayout': { b: 2, a: 1 },
+      }),
+    ).toEqual([]);
+  });
+
+  test('a non-record merged value diffs as the whole key', () => {
+    const diff = buildProfileDiff([layer('a', 'color', { 'appearance.themeVars': 'oled' })], {
+      'appearance.themeVars': {},
+    });
+    expect(diff.map((entry) => [entry.key, entry.value])).toEqual([
+      ['appearance.themeVars', 'oled'],
+    ]);
+  });
+});

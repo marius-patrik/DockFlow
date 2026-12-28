@@ -32,13 +32,15 @@ import {
 } from '@/lib/context-menu-config';
 import { listCommands } from '@/lib/keybindings';
 import { PANEL_IDS, panelTitle } from '@/lib/layout';
+import { parseYaml } from '@/lib/parse-yaml';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
+import { stringifyYaml } from '@/lib/stringify-yaml';
 
 /**
  * Context menu customization editor (Settings → Context menu).
  *
  * Edits `general.contextMenu` — the same JSON shipped in profile folders
- * as context-menu.json. Per target type: show/hide, rename, regroup
+ * as context-menu.yaml. Per target type: show/hide, rename, regroup
  * (group name = submenu, 'primary' = top-level) and reorder hook
  * actions; rename/reorder submenus; add custom actions (command, panel,
  * file, URL, shell). Import/export/reset included. Persists local +
@@ -152,26 +154,24 @@ export function ContextMenuEditor() {
       label: 'Context menu',
       settings: { 'general.contextMenu': config },
     };
-    const url = URL.createObjectURL(
-      new Blob([`${JSON.stringify(doc, null, 2)}\n`], { type: 'application/json' }),
-    );
+    const url = URL.createObjectURL(new Blob([stringifyYaml(doc)], { type: 'application/yaml' }));
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = 'context-menu.json';
+    anchor.download = 'context-menu.yaml';
     anchor.click();
     URL.revokeObjectURL(url);
   };
 
   const importConfig = (text: string) => {
     try {
-      const parsed = JSON.parse(text) as Record<string, unknown>;
+      const parsed = parseYaml<Record<string, unknown>>(text);
       // Accept a profile layer doc or the bare config.
       const settings = parsed.settings as Record<string, unknown> | undefined;
       const next = parseContextMenuConfig(settings?.['general.contextMenu'] ?? parsed);
       save(next);
       toast.add({ title: 'Context menu imported' });
     } catch {
-      toast.add({ title: 'Import failed', description: 'Not valid JSON.' });
+      toast.add({ title: 'Import failed', description: 'Not valid YAML.' });
     }
   };
 
@@ -186,8 +186,8 @@ export function ContextMenuEditor() {
           <p className="text-sm text-muted-foreground">
             Right-click menus are fully customizable per target type: show/hide, rename, reorder,
             and regroup actions (group name = submenu, <code>primary</code> = top-level). This is
-            the <code>context-menu.json</code> profile layer; it stacks with themes and syncs to
-            your account. Hook actions not listed here can still be customized by id via JSON import
+            the <code>context-menu.yaml</code> profile layer; it stacks with themes and syncs to
+            your account. Hook actions not listed here can still be customized by id via YAML import
             below.
           </p>
         </div>
@@ -223,7 +223,7 @@ export function ContextMenuEditor() {
             <RotateCcw className="size-3.5" /> Reset all
           </Button>
           <Button size="sm" variant="outline" onClick={exportConfig}>
-            <Download className="size-3.5" /> Export context-menu.json
+            <Download className="size-3.5" /> Export context-menu.yaml
           </Button>
           <Button size="sm" variant="outline" onClick={() => importInput.current?.click()}>
             <Upload className="size-3.5" /> Import
@@ -247,7 +247,7 @@ export function ContextMenuEditor() {
           </p>
         ) : (
           <div className="grid gap-1">
-            <div className="flex items-center gap-2 px-2 text-[11px] text-muted-foreground">
+            <div className="flex items-center gap-2 px-2 text-caption text-muted-foreground">
               <span className="w-10">Show</span>
               <span className="min-w-0 flex-1">Action (id)</span>
               <span className="w-44">Rename</span>
@@ -273,7 +273,7 @@ export function ContextMenuEditor() {
                 </span>
                 <span className="min-w-0 flex-1 truncate text-sm">
                   {row.label}{' '}
-                  <span className="font-mono text-[11px] text-muted-foreground">{row.id}</span>
+                  <span className="font-mono text-caption text-muted-foreground">{row.id}</span>
                 </span>
                 <Input
                   className="w-44"
@@ -379,7 +379,7 @@ export function ContextMenuEditor() {
             >
               <span className="min-w-0 flex-1 truncate">
                 {action.label}{' '}
-                <span className="font-mono text-[11px] text-muted-foreground">
+                <span className="font-mono text-caption text-muted-foreground">
                   custom:{action.id} · {action.kind} · {action.value} ·{' '}
                   {(action.targets ?? ['*']).join(', ')}
                   {action.group ? ` · ${action.group}` : ''}

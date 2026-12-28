@@ -1,5 +1,106 @@
 # Video Player (VLC Parity) — Plan + Contract
 
+Status: **chapters depth implemented** (parity §14 + §13 chapters list, 382/474 parity,
+built on slice 38 tip, rebased onto dev after slices 38+39 landed): pure
+`src/lib/video-chapters.ts` owns chapter normalisation (sort, clamp,
+dedupe, end-filling, overlap/gap/untitled issue report), navigation
+(current/previous-restart/next, in-chapter progress, menu entries with
+formatted times), the dedicated chapter hotkey catalogue with conflict
+readout, manual skip-marker editing (upsert/remove, manual-wins merge
+over chapter/heuristic markers, JSON export/import), the combined
+scene index (authored chapters + scene cuts + thumbnail schedule), MKV
+edition selection and ordered-chapter virtual timelines (segment-UID
+resolution, missing-segment gaps, virtual→source position mapping),
+and ffmetadata/WebVTT chapter export + ffmetadata import + search.
+Server `video.chapters*` procedures auto-project to MCP; a Chapters
+sidebar section renders the menu, navigation, skip-marker editor,
+scene index and edition readout with EN/CS/SK strings. Honest
+partials stay partial: ordered-chapter segment-linking playback
+transport, DVD menu program execution, audio-fingerprint skip
+detection. No new dependencies; no profile special cases.
+Status: **slice 39 implemented** (audio codecs & tracks §4, stacked on
+slice 38; 378/474 parity): pure `src/lib/video-audio-codecs.ts`
+is the single catalogue of every §4 audio codec family (AAC LC/HE-AAC
+v1/v2, MP3, MP2, Opus, Vorbis, FLAC, ALAC, AC-3, E-AC-3, DTS/DTS-HD
+MA/DTS:X status, TrueHD/Atmos status, PCM, ADPCM, WMA/WMA Pro,
+RealAudio status, AMR-NB/WB, GSM, Speex), each with ffprobe
+`codec_name` tokens, profiles, lossless/object-based flags,
+client-direct expectation and server transcode route.
+`classifyAudioCodec({codecName, profile, sampleFmt})` derives bit
+depth/float from the sample format and never refuses an unknown codec.
+`audioCodecPlan(...)` returns one action (`direct|transcode|status|
+probe|disabled`) plus reasons/warnings covering channel layout +
+stereo/headphone downmix coefficients, sample-rate/bit-depth handling
+(8-192 kHz, 16/24/32/float), object-audio (Atmos/DTS:X) core fallback,
+and bitstream-passthrough status (browser/Tauri, §30).
+`channelLayoutPlan`, `selectAudioTrack` (language-preference order,
+default/forced rules, disable), `formatAudioTrackLabel`
+(language/title/codec/channels), `externalAudioPlan` (dub/commentary
+delay clamp + ffmpeg filter) and `replayGainPlan` (track/album,
+peak-capped, §10/§12) are the pure sub-decisions. Audio-track disable
+wires for real: `audioStream: -1` sentinel, pipeline never direct,
+ffmpeg maps no audio, toolbar gains a None entry. Server procedures
+`video.audioCodecsCatalogue/audioCodecClassify/audioCodecPlan/
+audioChannelLayout/audioTrackSelect/audioExternalPlan/
+audioReplayGainPlan` auto-project to MCP; an Audio codecs sidebar
+section renders catalogue + classify/plan/track-selection readouts
+with EN/CS/SK strings. Honest partials stay partial: mid-playback
+switch reopens the session at position (no seek loss, brief restart),
+external-audio file load transport. No new dependencies; no profile
+special cases.
+Status: **slice 38 implemented** (video codecs §3, stacked on slice 37;
+367/474 parity): pure `src/lib/video-codecs.ts` is the single
+catalogue of every §3 video codec family (H.264 incl. Hi10P, HEVC,
+AV1/VP9/VP8, MPEG-4 Part 2/MPEG-2/MPEG-1/H.263, VC-1/WMV + RealVideo
+status, Theora, Dirac, ProRes, DNxHD/DNxHR, CineForm, FFV1, MJPEG,
+JPEG 2000, HuffYUV/Ut Video/Lagarith status, Flash Screen Video /
+Sorenson Spark status), each with ffprobe `codec_name` tokens,
+profiles, bit depths, client-direct expectation and server transcode
+route. `classifyVideoCodec({codecName, profile, pixFmt})` derives bit
+depth, chroma subsampling and alpha from the pixel format and never
+refuses an unknown codec (probe/transcode attempt, honest status).
+`videoCodecPlan(...)` returns one action (`direct|transcode|status|
+probe`) plus reasons/warnings covering Hi10P and 10/12-bit transcode,
+HDR10/HDR10+/HLG/Dolby Vision handling, BT.601/709/2020 primaries,
+4K/8K and high-frame-rate ladder caps, anamorphic SAR/DAR, interlaced
+deinterlace handoff (§16), 3D side-by-side/top-bottom/frame-packed
+display modes, alpha-channel preservation route, and rotation
+metadata + manual override (§8 display state). `hdrPlan(...)` and
+`displayGeometryPlan(...)` are the pure sub-decisions. Server
+procedures `video.codecsCatalogue/codecClassify/codecPlan/codecHdr/
+codecGeometry` auto-project to MCP; a Codecs sidebar section renders
+the catalogue, a classify/plan readout and HDR/geometry readouts with
+EN/CS/SK strings. Honest partials stay partial: Dolby Vision/HDR10+
+dynamic-metadata preservation, frame-packed MVC, and alpha-preserving
+transcode transport. No new dependencies; no profile special cases.
+Status: **slice 37 implemented** (containers & formats §2, stacked on
+slice 36; 354/474 parity): pure `src/lib/video-containers.ts` is the single catalogue
+of every §2 container family (ISO BMFF, Matroska, WebM, AVI,
+MPEG-TS/PS, FLV/F4V + SWF status, ASF/WMV/WTV, Ogg, RealMedia,
+3GP/GXF/MXF/DV, raw elementary, animated GIF/WebP/APNG, image
+sequences, audio-only, playlist containers, HLS, DASH, Smooth
+Streaming + torrent/magnet status, archives, ISO disc images).
+`classifyContainer({name, probeFormat, mime})` resolves extension vs
+ffprobe `format_name`: probe sniffing wins over extension, with the
+two documented ambiguities disambiguated by extension
+(`matroska,webm` -> WebM only for `.webm`; the `mov,mp4,...,3gp`
+family -> broadcast only for `.3gp/.3g2`). `containerPlan(...)`
+returns one action (`direct|remux|transcode|audio-only|playlist|
+adaptive|extract|disc|status|probe`) plus repairs (moov-at-end
+faststart remux, broken-AVI index rebuild, raw-stream fps) and
+warnings; the existing server pipeline still makes the final
+direct/remux/audio-transcode/transcode codec decision.
+`imageSequencePlan(names, fps)` validates a numbered sequence
+(pattern, gaps, duplicates, clamped fps, duration);
+`animatedImagePlan` states loop behaviour. Server procedures
+`video.containersCatalogue/containerClassify/containerPlan/
+containerImageSequence/containerAnimated` auto-project to MCP;
+a Containers sidebar section renders the catalogue, a classify/plan
+readout and the image-sequence planner with EN/CS/SK strings.
+Status-only families (SWF, Smooth Streaming, torrent/magnet) state
+their status and workaround in-app; archive stream-from-archive and
+image-sequence session wiring stay partial until their transports
+land. No new dependencies; no profile special cases.
 Status: **slice 20 implemented** (UPnP/DLNA, cast & renderers §24
 complete: SSDP discovery, DLNA renderer AVTransport/RenderingControl
 with sink-aware direct/transcode profiles, tokenised DLNA media

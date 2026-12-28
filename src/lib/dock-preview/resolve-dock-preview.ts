@@ -6,6 +6,13 @@ import {
 } from '@/lib/pinned-placement';
 import type { DockPreviewInput, DockPreviewModel } from './dock-preview-types';
 
+/** Canonical shared icon-token sizes (docs/plans/icon-size-tokens.md). */
+function iconPxForButton(buttonPx: number): number {
+  if (buttonPx <= 28) return 14;
+  if (buttonPx <= 36) return 16;
+  return 20;
+}
+
 function clampNumber(value: unknown, fallback: number, min: number, max: number): number {
   return typeof value === 'number' && Number.isFinite(value)
     ? Math.min(max, Math.max(min, value))
@@ -73,7 +80,7 @@ export function resolveDockPreview(input: DockPreviewInput): DockPreviewModel {
       align: dockAlign,
       offsetPx: Math.round(dockOffset * scale),
       buttonPx,
-      iconPx: Math.max(10, Math.round(buttonPx * 0.55)),
+      iconPx: iconPxForButton(buttonPx),
       showLabels: input.dockShowLabels === true,
       showIndicator: input.dockRunningIndicator !== false,
       showSettings: input.dockShowSettings !== false,
@@ -90,7 +97,7 @@ export function resolveDockPreview(input: DockPreviewInput): DockPreviewModel {
       align: 'start',
       offsetPx: 0,
       buttonPx,
-      iconPx: Math.max(10, Math.round(buttonPx * 0.5)),
+      iconPx: iconPxForButton(buttonPx),
       showLabels: false,
       showIndicator: false,
       showSettings: true,
@@ -109,7 +116,7 @@ export function resolveDockPreview(input: DockPreviewInput): DockPreviewModel {
       align: activityBarAlign,
       offsetPx: 0,
       buttonPx,
-      iconPx: Math.max(10, Math.round(buttonPx * 0.57)),
+      iconPx: iconPxForButton(buttonPx),
       showLabels: input.activityBarLabels === true,
       showIndicator: false,
       showSettings: true,
@@ -128,7 +135,7 @@ export function resolveDockPreview(input: DockPreviewInput): DockPreviewModel {
     align: 'start',
     offsetPx: 0,
     buttonPx,
-    iconPx: Math.max(10, Math.round(buttonPx * 0.5)),
+    iconPx: iconPxForButton(buttonPx),
     showLabels: true,
     showIndicator: false,
     showSettings: false,

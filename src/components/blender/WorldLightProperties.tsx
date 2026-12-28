@@ -479,7 +479,9 @@ export function WorldLightProperties({
                   'math',
                   'lightOutput',
                 ]}
-                onOperator={(operator, options) => onLightTreeOperator(operator, options)}
+                onOperator={(operator, options) =>
+                  onLightTreeOperator(operator === 'reset' ? 'resetTree' : operator, options)
+                }
               />
               <Button size="sm" variant="ghost" onClick={() => onLightTreeOperator('resetTree')}>
                 Reset light tree

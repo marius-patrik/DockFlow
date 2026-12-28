@@ -51,7 +51,7 @@ export function BrowserFrameContent(props: BrowserFrameContentProps) {
     <>
       {engineError ? (
         <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
-          <BrowserIcons.clear size={32} />
+          <BrowserIcons.clear className="size-5" />
           <p className="max-w-md text-sm break-words whitespace-pre-wrap text-muted-foreground">
             {t('browser.engineFailed')}: {engineError}
           </p>

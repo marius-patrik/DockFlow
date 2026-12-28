@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { parseYaml } from '@/lib/parse-yaml';
+
+type ProfileColorDoc = {
+  settings: { 'appearance.themeVars': Record<'dark' | 'light', Record<string, string>> };
+};
+
 import { THEME_VARIABLES } from '@/lib/theme-registry';
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
@@ -12,8 +18,8 @@ const VARS: Record<string, string> = {
   '--tree-row-radius': '0.375rem',
   '--tree-row-gap': '0.375rem',
   '--tree-row-padding-x': '0.5rem',
-  '--tree-guide-color': 'var(--border)',
-  '--tree-guide-width': '1px',
+  '--tree-guide-color': 'var(--sidebar-border)',
+  '--tree-guide-width': 'var(--border-width)',
   '--tree-guide-offset': '8px',
 };
 
@@ -42,7 +48,10 @@ describe('tree row style vars', () => {
   });
 
   test('FileTree rows carry the hook and guides read the vars', () => {
-    const tree = read('src/components/FileTree.tsx');
+    const tree =
+      read('src/components/FileTree.tsx') +
+      read('src/components/FileTreeNodes.tsx') +
+      read('src/components/FileTreeShared.ts');
     expect(tree.match(/data-tree-row/g)?.length).toBe(2);
     expect(tree).toContain('var(--tree-guide-color)');
     expect(tree).toContain('var(--tree-guide-width)');
@@ -55,7 +64,9 @@ describe('tree row style vars', () => {
   });
 
   test('VS Code ships 22px square rows + guide stroke in both modes', () => {
-    const color = JSON.parse(read('profiles/vscode/color.json'));
+    const color = parseYaml<ProfileColorDoc>(
+      read('.data/resourcepacks/vscode/profiles/color.yaml'),
+    );
     const themeVars = color.settings['appearance.themeVars'] as Record<
       string,
       Record<string, string>

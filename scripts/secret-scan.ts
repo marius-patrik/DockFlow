@@ -10,13 +10,14 @@
  *
  * Findings print rule + path + line + a short hash fingerprint of the
  * matched value — never the value itself. Known false positives go in
- * secret-scan-baseline.json as `rule:path:fingerprint` (shrink-only;
+ * secret-scan-baseline.yaml as `rule:path:fingerprint` (shrink-only;
  * stale entries warn). Verify runs the tracked-files mode; --history
  * is the pre-push / pre-publication sweep.
  */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { parseYaml } from '../src/lib/parse-yaml';
 
 export interface SecretFinding {
   rule: string;
@@ -190,7 +191,11 @@ function scanTracked(root: string): { findings: SecretFinding[]; scanned: number
       continue;
     }
     const full = path.join(root, file);
-    if (!existsSync(full) || statSync(full).size > MAX_BYTES) continue;
+    if (!existsSync(full)) continue;
+    const stat = statSync(full);
+    // Tracked symlinks can point at directories (root `docs` ->
+    // `.agents/notes`); only regular files carry scannable content.
+    if (!stat.isFile() || stat.size > MAX_BYTES) continue;
     scanned++;
     findings.push(...scanText(file, readFileSync(full, 'utf8')));
   }
@@ -251,9 +256,9 @@ if (import.meta.main) {
   const findings = [...tracked.findings, ...all.findings];
   const deduped = [...new Map(findings.map((f) => [baselineKey(f), f])).values()];
 
-  const baselinePath = path.join(root, 'secret-scan-baseline.json');
+  const baselinePath = path.join(root, 'secret-scan-baseline.yaml');
   const baseline: string[] = existsSync(baselinePath)
-    ? (JSON.parse(readFileSync(baselinePath, 'utf8')).items ?? [])
+    ? (parseYaml<{ items?: string[] }>(readFileSync(baselinePath, 'utf8')).items ?? [])
     : [];
   const allowed = new Set(baseline);
   const fresh = deduped.filter((f) => !allowed.has(baselineKey(f)));
@@ -272,7 +277,7 @@ if (import.meta.main) {
       console.log(`FAIL ${f.rule} ${f.path}:${f.line} (fingerprint ${f.fingerprint})`);
     }
     for (const item of stale) {
-      console.log(`warn stale baseline entry ${item} — shrink secret-scan-baseline.json`);
+      console.log(`warn stale baseline entry ${item} — shrink secret-scan-baseline.yaml`);
     }
     console.log(
       `secret-scan: ${tracked.scanned} tracked files${history ? ` + ${all.scanned} history blobs` : ''}, ` +

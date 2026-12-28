@@ -1,6 +1,8 @@
 import { useMutation } from '@tanstack/react-query';
 import { Play, SlidersHorizontal } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,6 +14,7 @@ import {
   normalizeCustomisation,
 } from '@/lib/cad/customisation';
 import type { CadCustomisation, CadDesign, CadMousePreset, CadWorkspaceId } from '@/lib/cad-types';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import { useTRPC } from '@/lib/trpc';
 
@@ -50,6 +53,18 @@ export function CustomisationSection({
     "design.add_box('Plate', 40, 30, 5)\nprint(design.features)",
   );
   const [manifest, setManifest] = useState('');
+  const { t } = useTranslation();
+  const [manifestSubmitted, setManifestSubmitted] = useState(false);
+  const [manifestServerError, setManifestServerError] = useState<string | null>(null);
+  const manifestErrors = manifestSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: 'cad-addin-manifest',
+          label: 'Add-in manifest JSON',
+          message: !manifest.trim() ? t('formFieldRequired') : manifestServerError,
+        },
+      ])
+    : [];
   const [output, setOutput] = useState('');
 
   const update = (next: CadCustomisation) => onChange({ ...design, customisation: next });
@@ -337,24 +352,49 @@ export function CustomisationSection({
       <div className="text-[11px] font-medium text-muted-foreground">
         Add-ins ({customisation.addIns.length})
       </div>
+      <FormErrorSummary errors={manifestErrors} />
+      <label htmlFor="cad-addin-manifest" className="block text-[11px] text-muted-foreground">
+        Add-in manifest JSON
+        <RequiredMark />
+      </label>
       <textarea
+        id="cad-addin-manifest"
         className="h-20 w-full rounded-md border border-border bg-background px-2 py-1 font-mono text-[11px]"
-        aria-label="Add-in manifest JSON"
         placeholder='{"id":"gear-tools","name":"Gear Tools","commands":[{"id":"gear.create","label":"Create gear","workspace":"solid"}]}'
         value={manifest}
-        onChange={(event) => setManifest(event.target.value)}
+        aria-required
+        aria-invalid={manifestErrors.length > 0 || undefined}
+        aria-describedby={manifestErrors.length > 0 ? 'cad-addin-manifest-error' : undefined}
+        onChange={(event) => {
+          setManifest(event.target.value);
+          setManifestServerError(null);
+        }}
       />
+      {manifestErrors[0] ? (
+        <p id="cad-addin-manifest-error" className="text-xs text-destructive">
+          {manifestErrors[0].message}
+        </p>
+      ) : null}
       <Button
         size="sm"
         variant="outline"
         className="h-7 text-xs"
-        disabled={!manifest.trim()}
+        disabled={addInParse.isPending}
         onClick={async () => {
-          const result = await addInParse.mutateAsync({ manifestText: manifest });
-          if (!result.addIn) {
-            onNotice(result.errors.join('; '));
+          setManifestSubmitted(true);
+          if (!manifest.trim()) {
+            focusFormField('cad-addin-manifest');
             return;
           }
+          const result = await addInParse.mutateAsync({ manifestText: manifest });
+          if (!result.addIn) {
+            setManifestServerError(result.errors.join('; '));
+            onNotice(result.errors.join('; '));
+            focusFormField('cad-addin-manifest');
+            return;
+          }
+          setManifestServerError(null);
+          setManifestSubmitted(false);
           update({
             ...customisation,
             addIns: [

@@ -203,7 +203,7 @@ export function AutomationSection({ doc, onDone }: { doc: Doc; onDone: () => voi
             });
             for (const f of r.files)
               download(f.name, b64Bytes(f.dataBase64), 'application/octet-stream');
-            setLog([
+            showLog([
               `Image Processor: ${r.files.length} files`,
               ...r.errors.map((e) => `${e.source}: ${e.message}`),
             ]);

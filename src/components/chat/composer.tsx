@@ -17,6 +17,7 @@ import { resolveSendKeyMode } from '@/lib/send-key/resolve-send-key-mode';
 import { useSetting } from '@/lib/settings';
 import { getToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPCClient } from '@/lib/trpc';
+import { withContentKeys } from '@/lib/with-content-keys';
 
 export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 
@@ -108,31 +109,34 @@ export function AttachmentChips({
   if (attachments.length === 0) return null;
   return (
     <div className="flex flex-wrap gap-1.5">
-      {attachments.map((attachment, index) => (
-        <span
-          // biome-ignore lint/suspicious/noArrayIndexKey: attachments are positional
-          key={index}
-          className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/40 py-1 pr-1 pl-2 text-xs"
-        >
-          {attachment.mediaType.startsWith('image/') ? (
-            <img src={attachment.url} alt="" className="size-6 rounded object-cover" />
-          ) : (
-            <FileIcon className="size-3.5 shrink-0" />
-          )}
-          <span className="max-w-44 truncate">{attachment.name}</span>
-          {attachment.size > 0 ? (
-            <span className="text-muted-foreground">{(attachment.size / 1024).toFixed(0)} KB</span>
-          ) : null}
-          <button
-            type="button"
-            aria-label={`Remove ${attachment.name}`}
-            className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
-            onClick={() => onRemove(index)}
+      {withContentKeys(attachments, (attachment) => attachment.url).map(
+        ({ key, item: attachment }, index) => (
+          <span
+            key={key}
+            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/40 py-1 pr-1 pl-2 text-xs"
           >
-            <X className="size-3.5" />
-          </button>
-        </span>
-      ))}
+            {attachment.mediaType.startsWith('image/') ? (
+              <img src={attachment.url} alt="" className="size-6 rounded object-cover" />
+            ) : (
+              <FileIcon className="size-3.5 shrink-0" />
+            )}
+            <span className="max-w-44 truncate">{attachment.name}</span>
+            {attachment.size > 0 ? (
+              <span className="text-muted-foreground">
+                {(attachment.size / 1024).toFixed(0)} KB
+              </span>
+            ) : null}
+            <button
+              type="button"
+              aria-label={`Remove ${attachment.name}`}
+              className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+              onClick={() => onRemove(index)}
+            >
+              <X className="size-3.5" />
+            </button>
+          </span>
+        ),
+      )}
     </div>
   );
 }
@@ -178,7 +182,7 @@ export function ContextChips() {
   );
 }
 
-/** Destination picker: Chat / Percy / Agent (last used persists). */
+/** Destination picker: Chat / Assistant / Agent (last used persists). */
 export function ContextDestinationPicker() {
   const destination = useContextBus((state) => state.destination);
   const setDestination = useContextBus((state) => state.setDestination);
@@ -189,9 +193,11 @@ export function ContextDestinationPicker() {
       aria-label="Context destination"
       className="h-7 rounded-md border border-border bg-background px-1.5 text-xs"
       value={destination.kind}
-      onChange={(event) => setDestination({ kind: event.target.value as 'chat' | 'percy' | 'acp' })}
+      onChange={(event) =>
+        setDestination({ kind: event.target.value as 'chat' | 'assistant' | 'acp' })
+      }
     >
-      <option value="percy">Send to Percy</option>
+      <option value="assistant">Send to Assistant</option>
       <option value="chat">Send to Chat</option>
       <option value="acp">Send to Agent</option>
     </select>
@@ -402,8 +408,8 @@ export function MessageScroll({
   const stuck = useRef(true);
   const alignment = useSetting<string>('chat.messageAlignment');
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: stickKey is the growth signal
   useEffect(() => {
+    void [stickKey]; // trigger only: stickKey is the growth signal
     const element = ref.current;
     if (element && stuck.current) element.scrollTop = element.scrollHeight;
   }, [stickKey]);

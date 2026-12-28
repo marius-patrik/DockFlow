@@ -3,12 +3,14 @@
  * STYLING-ENGINE §A/§K). Checks every built-in profile, light + dark,
  * over the declared contrast pairs in src/lib/contrast/ — the same
  * engine behind the theme-editor warnings. Pre-existing failures are
- * pinned in contrast-baseline.json (only shrinks); new failures fail
+ * pinned in contrast-baseline.yaml (only shrinks); new failures fail
  * verify.
  * Usage: bun scripts/contrast-audit.ts [--write-baseline]
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { parseYaml } from '../src/lib/parse-yaml';
+import { stringifyYaml } from '../src/lib/stringify-yaml';
 
 const root = path.join(import.meta.dir, '..');
 type Rgba = [number, number, number, number];
@@ -79,11 +81,28 @@ function parseColor(raw: string, vars: Map<string, string>, depth = 0): Rgba | n
       : 1;
     return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3]), a];
   }
-  const mix = s.match(/^color-mix\(in oklch,\s*(.+?)\s+([\d.]+)%,\s*transparent\)$/i);
+  const mix = s.match(/^color-mix\(in oklch,\s*(.+?)\s+([\d.]+)%,\s*(.+?)(?:\s+([\d.]+)%)?\)$/i);
   if (mix) {
-    const c = parseColor(mix[1], vars, depth + 1);
-    if (c) c[3] *= Number.parseFloat(mix[2]) / 100;
-    return c;
+    const first = parseColor(mix[1], vars, depth + 1);
+    const second = parseColor(mix[3], vars, depth + 1);
+    if (!first || !second) return null;
+    // Premultiplied sRGB blend, mirroring src/lib/contrast/resolve-var-color
+    // (approximation of the oklch mix, close enough for the audit).
+    const firstPct = Number.parseFloat(mix[2]);
+    const secondPct = mix[4] ? Number.parseFloat(mix[4]) : 100 - firstPct;
+    const total = firstPct + secondPct;
+    if (total <= 0) return null;
+    const weight = firstPct / total;
+    const scale = Math.min(1, total / 100);
+    const alpha = (first[3] * weight + second[3] * (1 - weight)) * scale;
+    const blend = (a: number, b: number, aAlpha: number, bAlpha: number) =>
+      alpha > 0 ? (a * aAlpha * weight + b * bAlpha * (1 - weight)) / (alpha / scale) : 0;
+    return [
+      blend(first[0], second[0], first[3], second[3]),
+      blend(first[1], second[1], first[3], second[3]),
+      blend(first[2], second[2], first[3], second[3]),
+      alpha,
+    ];
   }
   return null;
 }
@@ -112,9 +131,6 @@ function baseVars(mode: 'dark' | 'light'): Map<string, string> {
     for (const block of css.matchAll(re)) {
       for (const decl of block[1].matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/gi))
         vars.set(decl[1], decl[2].trim());
-      for (const decl of block[1].matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/gi)) {
-        vars.set(decl[1], decl[2].trim());
-      }
     }
   }
   return vars;
@@ -148,8 +164,15 @@ function auditProfile(
     if (bg[3] < 1 && bgVar !== '--background') {
       const surfaceRaw = vars.get('--background');
       const surface = surfaceRaw ? parseColor(surfaceRaw, vars) : null;
-      if (surface)
-        bg = bg.map((v, i) => (i < 3 ? v * bg?.[3] + surface[i] * (1 - bg?.[3]) : 1)) as Rgba;
+      if (surface) {
+        const alpha = bg[3];
+        bg = [
+          bg[0] * alpha + surface[0] * (1 - alpha),
+          bg[1] * alpha + surface[1] * (1 - alpha),
+          bg[2] * alpha + surface[2] * (1 - alpha),
+          1,
+        ];
+      }
     }
     const r = ratio(fg, bg);
     if (r < threshold)
@@ -162,16 +185,26 @@ function auditProfile(
   };
   for (const fgVar of vars.keys()) {
     if (!fgVar.endsWith('-foreground') && fgVar !== '--foreground') continue;
-    const base = fgVar === '--foreground' ? '--background' : fgVar.slice(0, -'-foreground'.length);
+    const rawBase =
+      fgVar === '--foreground' ? '--background' : fgVar.slice(0, -'-foreground'.length);
+    // An inactive foreground sits on its surface's background
+    // (--activitybar-inactive-foreground on --activitybar-background).
+    const base = rawBase.replace(/-inactive$/, '');
     if (fgVar.includes('-glyph-')) continue; // glyph sits on coloured disc, close-hover pair covers it
-    const bgVar = vars.has(`${base}-background`)
-      ? `${base}-background`
-      : vars.has(`${base}-button-background`) &&
-          parseColor(vars.get(`${base}-button-background`)!, vars)?.[3]
-        ? `${base}-button-background`
-        : vars.has(base)
-          ? base
-          : '--background';
+    // Inactive activity-bar icons sit on the activity-bar surface, not
+    // the app background (a profile may paint that bar a saturated
+    // colour/gradient while the app background stays light).
+    const bgVar =
+      fgVar === '--activitybar-inactive-foreground'
+        ? '--activitybar-background'
+        : vars.has(`${base}-background`)
+          ? `${base}-background`
+          : vars.has(`${base}-button-background`) &&
+              parseColor(vars.get(`${base}-button-background`)!, vars)?.[3]
+            ? `${base}-button-background`
+            : vars.has(base)
+              ? base
+              : '--background';
     const soft = /inactive|muted|placeholder|disabled/.test(fgVar);
     check(fgVar, bgVar, soft ? 3 : 4.5);
     if (fgVar === '--muted-foreground') check(fgVar, '--background', 4.5);
@@ -183,33 +216,54 @@ function auditProfile(
 const all: Failure[] = [];
 for (const mode of ['dark', 'light'] as const) all.push(...auditProfile('defaults', mode, {}));
 const profilesDir = path.join(root, 'profiles');
-for (const name of readdirSync(profilesDir).sort()) {
-  const file = path.join(profilesDir, name, 'color.json');
-  if (!existsSync(file)) continue;
-  const doc = JSON.parse(readFileSync(file, 'utf8'));
-  const themeVars = doc?.settings?.['appearance.themeVars'] ?? {};
-  for (const mode of ['dark', 'light'] as const) {
-    if (themeVars[mode]) all.push(...auditProfile(name, mode, themeVars[mode]));
+if (existsSync(profilesDir)) {
+  for (const name of readdirSync(profilesDir).sort()) {
+    const file = path.join(profilesDir, name, 'color.yaml');
+    if (!existsSync(file)) continue;
+    const doc = parseYaml<{ settings?: Record<string, Record<string, Record<string, string>>> }>(
+      readFileSync(file, 'utf8'),
+    );
+    const themeVars = doc?.settings?.['appearance.themeVars'] ?? {};
+    for (const mode of ['dark', 'light'] as const) {
+      if (themeVars[mode]) all.push(...auditProfile(name, mode, themeVars[mode]));
+    }
+  }
+}
+const packsDir = path.join(root, '.data', 'resourcepacks');
+if (existsSync(packsDir)) {
+  for (const name of readdirSync(packsDir).sort()) {
+    const file = path.join(packsDir, name, 'themes', `${name}.json`);
+    if (!existsSync(file)) continue;
+    const doc = JSON.parse(readFileSync(file, 'utf8')) as {
+      settings?: Record<string, Record<string, Record<string, string>>>;
+    };
+    const themeVars = doc?.settings?.['appearance.themeVars'] ?? {};
+    for (const mode of ['dark', 'light'] as const) {
+      if (themeVars[mode]) all.push(...auditProfile(name, mode, themeVars[mode]));
+    }
   }
 }
 all.sort((a, b) => a.key.localeCompare(b.key));
 
-const baselinePath = path.join(root, 'scripts/contrast-baseline.json');
+const baselinePath = path.join(root, 'scripts/contrast-baseline.yaml');
+const baseline: Failure[] = existsSync(baselinePath)
+  ? parseYaml<Failure[]>(readFileSync(baselinePath, 'utf8'))
+  : [];
 if (process.argv.includes('--write-baseline')) {
+  // Shrink-only: keep baseline keys that still fail, with current ratios.
+  // Alias failures (same colours as a pinned pair) are not added, so
+  // writing the baseline can never grow it.
+  const pinnedKeys = new Set(baseline.map((f) => f.key));
+  const kept = all.filter((f) => pinnedKeys.has(f.key));
   writeFileSync(
     baselinePath,
-    `${JSON.stringify(
-      all.map(({ key, ratio, threshold }) => ({ key, ratio, threshold })),
-      null,
-      2,
-    )}\n`,
+    stringifyYaml(kept.map(({ key, ratio, threshold }) => ({ key, ratio, threshold }))),
   );
-  console.log(`contrast-audit: baseline written (${all.length} pinned failures)`);
+  console.log(
+    `contrast-audit: baseline written (${kept.length} pinned failures, was ${baseline.length})`,
+  );
   process.exit(0);
 }
-const baseline: Failure[] = existsSync(baselinePath)
-  ? JSON.parse(readFileSync(baselinePath, 'utf8'))
-  : [];
 const pinned = new Map(baseline.map((f) => [f.key, f.ratio]));
 // A new var that merely aliases a pinned pair's exact colours in the same
 // profile/mode (e.g. --checkbox-checked-* = --primary*) is not a new
@@ -229,18 +283,9 @@ if (fixed.length)
   console.log(
     `contrast-audit: ${fixed.length} pinned failure(s) fixed — shrink baseline (--write-baseline)`,
   );
-for (const f of all) {
-  console.log(
-    `  ${pinned.has(f.key) ? 'pinned' : 'NEW   '} ${f.key}: ${f.ratio}:1 < ${f.threshold}:1`,
-  );
-}
-if (fixed.length) {
-  console.log(
-    `contrast-audit: ${fixed.length} pinned failure(s) fixed — shrink baseline (--write-baseline)`,
-  );
-}
 if (fresh.length) {
   console.error(`contrast-audit: ${fresh.length} new/worsened contrast failure(s)`);
   process.exit(1);
 }
-console.log(`contrast-audit: ok (${all.length} pinned, 0 new)`);
+const aliasCount = all.filter((f) => !pinned.has(f.key)).length;
+console.log(`contrast-audit: ok (${all.length - aliasCount} pinned, ${aliasCount} alias, 0 new)`);

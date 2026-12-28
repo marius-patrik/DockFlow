@@ -1,0 +1,2 @@
+allow:
+  - src/lib/blender/export-gltf.ts -> node:zlib

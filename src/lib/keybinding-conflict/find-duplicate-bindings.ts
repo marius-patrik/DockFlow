@@ -14,6 +14,9 @@ export function findDuplicateBindings(
   for (const command of commands) {
     if (!command.binding) continue;
     const group = byBinding.get(command.binding) ?? [];
+    // A command listed twice (alias + canonical rows) is one holder,
+    // not a conflict with itself.
+    if (group.some((held) => held.id === command.id)) continue;
     group.push(command);
     byBinding.set(command.binding, group);
   }

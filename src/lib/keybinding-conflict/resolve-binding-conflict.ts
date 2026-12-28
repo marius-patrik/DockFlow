@@ -18,8 +18,12 @@ export function resolveBindingConflict(
   previousBinding: string,
 ): Record<string, string> {
   const next = { ...overrides, [commandId]: binding };
-  for (const conflictId of conflictIds) {
-    next[conflictId] = resolution === 'swap' && conflictIds.length === 1 ? previousBinding : '';
+  // The command itself is never its own conflict (a stale caller list
+  // must not unbind the binding just assigned); duplicates collapse
+  // so a repeated id still counts as the single swap partner.
+  const conflicts = [...new Set(conflictIds)].filter((conflictId) => conflictId !== commandId);
+  for (const conflictId of conflicts) {
+    next[conflictId] = resolution === 'swap' && conflicts.length === 1 ? previousBinding : '';
   }
   return next;
 }

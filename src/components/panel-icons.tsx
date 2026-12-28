@@ -1,19 +1,4 @@
-import {
-  BoxIcon,
-  CompassIcon,
-  DatabaseIcon,
-  FilePenLineIcon,
-  FileTextIcon,
-  FolderTreeIcon,
-  GitBranchIcon,
-  GithubIcon,
-  KeyIcon,
-  MessageSquareIcon,
-  PenToolIcon,
-  SettingsIcon,
-  TerminalIcon,
-  WorkflowIcon,
-} from 'lucide-animated';
+import { cn } from 'cn';
 import {
   Box,
   CircleAlert,
@@ -37,10 +22,11 @@ import {
   Workflow,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
-import { animatedIcon, type IconProps } from '@/components/AnimatedIcon';
+import { type IconProps, lazyAnimatedIcon } from '@/components/AnimatedIcon';
 import { CustomSvgIcon } from '@/components/CustomSvgIcon';
 import { ImagePanelIcon } from '@/components/ImagePanelIcon';
 import { siGithub } from '@/lib/brand-icons';
+import { iconSizeTokenClass } from '@/lib/icon-size-token';
 import { type IconTheme, uiIconColorStyle, useIconTheme } from '@/lib/icon-theme';
 import type { PanelId } from '@/lib/layout';
 
@@ -52,27 +38,46 @@ import type { PanelId } from '@/lib/layout';
  */
 export type AnimatedIcon = ComponentType<IconProps>;
 
+// lucide-react dropped brand glyphs; static GitHub uses Simple Icons.
+function GithubStatic({ size, className, style }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      data-icon=""
+      className={cn(
+        !/(?:^|[\s:])(?:size-|[hw]-)/.test(className ?? '') && iconSizeTokenClass(size),
+        className,
+      )}
+      style={{ fill: 'currentColor', ...style }}
+      aria-hidden="true"
+    >
+      <path d={siGithub.path} />
+    </svg>
+  );
+}
+
 const ANIMATED: Record<string, AnimatedIcon> = {
-  box: animatedIcon(BoxIcon, 'Box'),
-  compass: animatedIcon(CompassIcon, 'Compass'),
-  database: animatedIcon(DatabaseIcon, 'Database'),
-  'file-pen-line': animatedIcon(FilePenLineIcon, 'FilePenLine'),
-  'file-text': animatedIcon(FileTextIcon, 'FileText'),
-  'folder-tree': animatedIcon(FolderTreeIcon, 'FolderTree'),
-  'git-branch': animatedIcon(GitBranchIcon, 'GitBranch'),
-  github: animatedIcon(GithubIcon, 'Github'),
-  key: animatedIcon(KeyIcon, 'Key'),
-  'message-square': animatedIcon(MessageSquareIcon, 'MessageSquare'),
-  settings: animatedIcon(SettingsIcon, 'Settings'),
-  terminal: animatedIcon(TerminalIcon, 'Terminal'),
-  workflow: animatedIcon(WorkflowIcon, 'Workflow'),
-  presentation: animatedIcon(WorkflowIcon, 'Presentation'),
-  table: animatedIcon(WorkflowIcon, 'Table'),
+  box: lazyAnimatedIcon('Box', Box, 'Box'),
+  compass: lazyAnimatedIcon('Compass', Compass, 'Compass'),
+  database: lazyAnimatedIcon('Database', Database, 'Database'),
+  'file-pen-line': lazyAnimatedIcon('FilePenLine', FilePenLine, 'FilePenLine'),
+  'file-text': lazyAnimatedIcon('FileText', FileText, 'FileText'),
+  'folder-tree': lazyAnimatedIcon('FolderTree', FolderTree, 'FolderTree'),
+  'git-branch': lazyAnimatedIcon('GitBranch', GitBranch, 'GitBranch'),
+  github: lazyAnimatedIcon('Github', GithubStatic, 'Github'),
+  key: lazyAnimatedIcon('Key', KeyRound, 'Key'),
+  'message-square': lazyAnimatedIcon('MessageSquare', MessageSquare, 'MessageSquare'),
+  settings: lazyAnimatedIcon('Settings', Settings, 'Settings'),
+  terminal: lazyAnimatedIcon('Terminal', Terminal, 'Terminal'),
+  workflow: lazyAnimatedIcon('Workflow', Workflow, 'Workflow'),
+  presentation: lazyAnimatedIcon('Workflow', Presentation, 'Presentation'),
+  table: lazyAnimatedIcon('Workflow', Table2, 'Table'),
   image: ImagePanelIcon,
-  'pen-tool': animatedIcon(PenToolIcon, 'PenTool'),
-  'circuit-board': animatedIcon(WorkflowIcon, 'CircuitBoard'),
-  music: animatedIcon(WorkflowIcon, 'Music'),
-  clapperboard: animatedIcon(WorkflowIcon, 'Clapperboard'),
+  'pen-tool': lazyAnimatedIcon('PenTool', PenTool, 'PenTool'),
+  'circuit-board': lazyAnimatedIcon('Workflow', CircuitBoard, 'CircuitBoard'),
+  music: lazyAnimatedIcon('Workflow', Music2, 'Music'),
+  clapperboard: lazyAnimatedIcon('Workflow', Clapperboard, 'Clapperboard'),
+  'circle-alert': lazyAnimatedIcon('CircleAlert', CircleAlert, 'CircleAlert'),
 };
 
 const STATIC: Record<string, ComponentType<IconProps>> = {
@@ -83,19 +88,7 @@ const STATIC: Record<string, ComponentType<IconProps>> = {
   'file-text': FileText,
   'folder-tree': FolderTree,
   'git-branch': GitBranch,
-  // lucide-react dropped brand glyphs; static GitHub uses Simple Icons.
-  github: ({ size = 24, className, style }: IconProps) => (
-    <svg
-      viewBox="0 0 24 24"
-      width={size}
-      height={size}
-      className={className}
-      style={{ fill: 'currentColor', ...style }}
-      aria-hidden="true"
-    >
-      <path d={siGithub.path} />
-    </svg>
-  ),
+  github: GithubStatic,
   key: KeyRound,
   'message-square': MessageSquare,
   settings: Settings,
@@ -117,7 +110,6 @@ const DEFAULT_PANEL_ICON: Record<PanelId, string> = {
   files: 'folder-tree',
   git: 'git-branch',
   github: 'github',
-  editor: 'file-pen-line',
   flow: 'workflow',
   data: 'database',
   chat: 'message-square',
@@ -160,14 +152,28 @@ function panelIconComponent(panelId: PanelId): AnimatedIcon {
         );
       }
     }
+    const isStatic = theme.uiPack === 'static';
+    // Never render undefined: an icon name missing from the active pack
+    // (e.g. a mapping override) falls back through the other pack to a
+    // plain glyph instead of crashing the shell render.
     const Icon =
-      theme.uiPack === 'static'
+      (isStatic
         ? (STATIC[iconName] ?? STATIC[DEFAULT_PANEL_ICON[panelId]])
-        : (ANIMATED[iconName] ?? ANIMATED[DEFAULT_PANEL_ICON[panelId]]);
+        : (ANIMATED[iconName] ?? ANIMATED[DEFAULT_PANEL_ICON[panelId]])) ??
+      STATIC[iconName] ??
+      CircleAlert;
+    // `animateOnHover` is an AnimatedIcon-wrapper prop: the static
+    // lucide-react glyphs spread unknown props onto the <svg>, which
+    // React rejects in the console. Only the animated pack receives it.
+    const { animateOnHover, ...iconProps } = props;
+    const sizedByClass =
+      props.className !== undefined && /(?:^|[\s:])(?:size-|[hw]-)/.test(props.className);
     return (
       <Icon
-        {...props}
+        {...iconProps}
+        {...(isStatic ? {} : { animateOnHover })}
         size={size}
+        className={cn(!sizedByClass && iconSizeTokenClass(size), props.className)}
         strokeWidth={props.strokeWidth ?? theme.strokeWidth}
         style={{ ...colorStyle, ...props.style }}
       />

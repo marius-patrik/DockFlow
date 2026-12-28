@@ -7,7 +7,7 @@ import {
   Pin,
   SquareDashed,
 } from 'lucide-react';
-import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { LayoutGrid } from '@/components/AnimatedIcon';
 import { buildBuiltinTargetActions } from '@/components/context-menu/builtin-target-actions';
 import {
@@ -50,6 +50,7 @@ import {
   contextGroupOrder,
   customizeContextActions,
   parseContextMenuConfig,
+  resolveContextMenuSections,
 } from '@/lib/context-menu-config';
 import {
   type ContextTarget,
@@ -91,11 +92,13 @@ import { useAppStore } from '@/store/app-store';
  *   "Edit shell layout" pinned on top.
  * - everywhere else: generic app menu.
  *
- * The menu stays short by construction: only context-relevant actions are
- * top-level (clipboard in inputs/editors, the panel's primary contribution,
- * provider extras, "Edit shell layout" on chrome). Everything else lives in
- * grouped submenus — Clipboard, Panel (contributions by `group`/`priority`,
- * see `groupContextActions`), Window, Layout, View, App.
+ * Clipboard options always sit at root, never in a submenu, in every
+ * profile (Patrik 2026-12-28); when the target supplies its own
+ * cut/copy/paste those replace the generic duplicates at root. The menu
+ * is assembled from named sections whose order/visibility/root-vs-submenu
+ * the context-menu config layer controls per scope (see
+ * resolveContextMenuSections) — profile context-menu.json files use that
+ * to replicate native Windows/macOS/VS Code menus as data.
  */
 
 /** One right-click, captured by the host before this chunk loads. */
@@ -117,13 +120,12 @@ export function GlobalContextMenu({
   request: ContextMenuRequest | null;
 }) {
   const { toggleSidebar } = useSidebar();
-  const activePanelId = useAppStore((state) => state.activePanelId);
   useKeybindingsVersion();
   const pinnedPanels = useAppStore((state) => state.pinnedPanels);
   const shellEditMode = useAppStore((state) => state.shellEditMode);
   const setShellEditMode = useAppStore((state) => state.setShellEditMode);
   const [menu, setMenu] = useState<MenuState | null>(null);
-  // Customization layer (settings / profile context-menu.json): filters,
+  // Customization layer (settings / profile context-menu.yaml): filters,
   // renames, reorders, regroups hook actions + custom actions.
   const rawMenuConfig = useSetting<unknown>('general.contextMenu');
   const menuConfig = parseContextMenuConfig(rawMenuConfig);
@@ -171,7 +173,12 @@ export function GlobalContextMenu({
     );
   }, [request, openMenu]);
 
-  const targetPanelId = menu?.targetInfo.panelId ?? activePanelId;
+  // Scope comes from the click itself (panel content ancestry / tab),
+  // never the active panel: sidebar, shell chrome, dialogs and layout
+  // editing must not inherit the active panel's menu.
+  const targetPanelId = menu?.targetInfo.panelId ?? null;
+  const inPanelContent = Boolean(menu?.targetInfo.inPanelContent);
+  const layoutEditing = shellEditMode && Boolean(menu?.targetInfo.shellElement);
   const split = (direction: 'right' | 'below') => {
     if (!targetPanelId || !splitPanelById(direction, targetPanelId)) {
       toast.add({ title: 'Nothing to split', description: 'Panel is alone in its group.' });
@@ -195,7 +202,9 @@ export function GlobalContextMenu({
 
   // Clipboard actions run via runClipboardAction (context-menu/clipboard-actions).
 
-  const providerExtraActions: ToolbarAction[] = (provider?.extraItems ?? []).map((item) => ({
+  const providerExtraActions: ToolbarAction[] = (
+    layoutEditing ? [] : (provider?.extraItems ?? [])
+  ).map((item) => ({
     id: item.id,
     label: item.label,
     disabled: item.disabled,
@@ -208,23 +217,13 @@ export function GlobalContextMenu({
       if (menu) void runClipboardAction(menu, editableWritable, action);
     },
   );
-  const clipboardItems = (
-    <ToolbarDropdownItems
-      items={customizeContextActions(clipboardActionList, 'clipboard', menuConfig)}
-    />
-  );
-
   const submenu = contextSubmenu;
-
-  const clipboardSubmenu = submenu(
-    contextGroupLabel('Clipboard', 'clipboard', menuConfig),
-    <Clipboard />,
-    clipboardItems,
-  );
 
   // Contributions of the TARGET's panel (right-clicking a non-active tab
   // or sidebar item must not show the active panel's tools).
-  const contributions = getToolbarContributions(targetPanelId);
+  const contributions = getToolbarContributions(
+    inPanelContent && !layoutEditing ? targetPanelId : null,
+  );
 
   // Target actions: registered providers for what was clicked, plus
   // built-ins for tab / link / image targets.
@@ -234,9 +233,11 @@ export function GlobalContextMenu({
 
   const targetScope = targetInfo?.type ?? 'empty';
   const customizedTarget = customizeContextActions(
-    targetInfo
-      ? [...resolveContextActions(targetInfo), ...builtinTargetActions, ...customActions]
-      : customActions,
+    layoutEditing
+      ? []
+      : targetInfo
+        ? [...resolveContextActions(targetInfo), ...builtinTargetActions, ...customActions]
+        : customActions,
     targetScope,
     menuConfig,
   );
@@ -249,19 +250,38 @@ export function GlobalContextMenu({
     contextGroupOrder(targetScope, menuConfig),
   );
   const targetActions = targetGrouped.primary;
+  // Clipboard at root in every profile. A target with its own
+  // cut/copy/paste (files, …) replaces the generic duplicate; the rest
+  // (select all, history) always render at root.
+  const targetActionIds = new Set(customizedTarget.map((action) => action.id));
+  const clipboardItems = (
+    <ToolbarDropdownItems
+      items={customizeContextActions(
+        clipboardActionList.filter((action) => {
+          const verb = action.id.replace('clipboard.', '');
+          return !['cut', 'copy', 'paste'].some(
+            (candidate) =>
+              candidate === verb && [...targetActionIds].some((id) => id.endsWith(`.${candidate}`)),
+          );
+        }),
+        'clipboard',
+        menuConfig,
+      )}
+    />
+  );
   const targetItems =
     targetActions.length > 0 ? <ToolbarDropdownItems items={targetActions} /> : null;
   const sendToSubmenu =
-    targetInfo && hasContextProducer(targetInfo.type)
+    !layoutEditing && targetInfo && hasContextProducer(targetInfo.type)
       ? submenu(
           'Send to',
           <Command />,
           <ToolbarDropdownItems
             items={[
               {
-                id: 'context.send-percy',
-                label: 'Percy',
-                onSelect: () => void sendTargetToComposer(targetInfo, { kind: 'percy' }),
+                id: 'context.send-assistant',
+                label: 'Assistant',
+                onSelect: () => void sendTargetToComposer(targetInfo, { kind: 'assistant' }),
               },
               {
                 id: 'context.send-chat',
@@ -294,15 +314,29 @@ export function GlobalContextMenu({
     View: <Eye />,
     App: <Command />,
   };
-  const groupSubmenus = (groups: { name: string; items: ToolbarAction[] }[], scope: string) =>
-    groups.map((group) =>
-      submenu(
-        contextGroupLabel(group.name, scope, menuConfig),
-        groupIcons[group.name] ?? <SquareDashed />,
-        <ToolbarDropdownItems items={group.items} />,
-      ),
-    );
-  const targetGroupSubmenus = groupSubmenus(targetGrouped.groups, targetScope);
+  const groupSections = (
+    groups: { name: string; items: ToolbarAction[] }[],
+    scope: string,
+    root: boolean,
+  ) =>
+    groups.length === 0
+      ? null
+      : root
+        ? groups.map((group) => (
+            <ToolbarDropdownItems
+              key={group.name}
+              items={group.items.map((item, index) =>
+                index === 0 ? { ...item, separatorBefore: true } : item,
+              )}
+            />
+          ))
+        : groups.map((group) =>
+            submenu(
+              contextGroupLabel(group.name, scope, menuConfig),
+              groupIcons[group.name] ?? <SquareDashed />,
+              <ToolbarDropdownItems items={group.items} />,
+            ),
+          );
 
   // Panel contributions: primary actions top-level (only when the target
   // has no actions of its own), the rest grouped into submenus.
@@ -310,7 +344,7 @@ export function GlobalContextMenu({
     customizeContextActions(contributions.context, targetScope, menuConfig),
     contextGroupOrder(targetScope, menuConfig),
   );
-  const contributionSubmenus = groupSubmenus(grouped.groups, targetScope);
+  const contributionGroups = grouped.groups;
   const primaryItems =
     targetActions.length === 0 && grouped.primary.length > 0 ? (
       <ToolbarDropdownItems items={grouped.primary} />
@@ -320,17 +354,23 @@ export function GlobalContextMenu({
   const panelMenuItems = panelMenu
     ? customizeContextActions(panelMenu.items, targetScope, menuConfig)
     : [];
-  const panelMenuSubmenu =
-    panelMenu && panelMenuItems.length > 0
-      ? submenu(
+  const panelSection = (root: boolean) =>
+    panelMenu && panelMenuItems.length > 0 ? (
+      root ? (
+        <ToolbarDropdownItems items={panelMenuItems} />
+      ) : (
+        submenu(
           contextGroupLabel(panelMenu.label, targetScope, menuConfig),
           <SquareDashed />,
           <ToolbarDropdownItems items={panelMenuItems} />,
         )
-      : null;
+      )
+    ) : null;
 
   const pinnableId =
-    targetPanelId !== null && (PANEL_IDS as readonly string[]).includes(targetPanelId)
+    inPanelContent &&
+    targetPanelId !== null &&
+    (PANEL_IDS as readonly string[]).includes(targetPanelId)
       ? targetPanelId
       : null;
   const pinAction: ToolbarAction | null = pinnableId
@@ -381,55 +421,165 @@ export function GlobalContextMenu({
       />
     ) : null;
 
-  const scopedSubmenu = (
+  const scopedSection = (
     scope: string,
     label: string,
     icon: ReactNode,
     actions: ToolbarAction[],
+    root: boolean,
   ) => {
     const items = customizeContextActions(actions, scope, menuConfig);
-    return items.length > 0
-      ? submenu(
-          contextGroupLabel(label, scope, menuConfig),
-          icon,
-          <ToolbarDropdownItems items={items} />,
-        )
-      : null;
+    if (items.length === 0) return null;
+    return root ? (
+      <ToolbarDropdownItems items={items} />
+    ) : (
+      submenu(
+        contextGroupLabel(label, scope, menuConfig),
+        icon,
+        <ToolbarDropdownItems items={items} />,
+      )
+    );
   };
 
-  const windowSubmenu = scopedSubmenu('window', 'Window', <AppWindow />, [
-    ...(pinAction ? [pinAction] : []),
-    ...windowActionList.map((action, index) =>
-      pinAction && index === 0 ? { ...action, separatorBefore: true } : action,
-    ),
-  ]);
-  const layoutSubmenu = scopedSubmenu(
-    'layout',
-    'Layout',
-    <LayoutDashboard />,
-    buildLayoutActions(editLayoutAction),
-  );
-  const viewSubmenu = scopedSubmenu('view', 'View', <Eye />, buildViewActions(toggleSidebar));
-  const appSubmenu = scopedSubmenu('app', 'App', <Command />, buildAppActions(onOpenPalette));
+  const windowActions =
+    inPanelContent && targetPanelId && !layoutEditing
+      ? [
+          ...(pinAction ? [pinAction] : []),
+          ...windowActionList.map((action, index) =>
+            pinAction && index === 0 ? { ...action, separatorBefore: true } : action,
+          ),
+        ]
+      : [];
   const findInFilesItems = customizeContextActions(
     buildFindInFilesActions(onOpenPalette),
     'app',
     menuConfig,
   );
 
-  // Shared tail for non-input contexts: grouped submenus only.
-  const submenuTail = (
-    <>
-      {clipboardSubmenu}
-      {targetGroupSubmenus}
-      {contributionSubmenus}
-      {panelMenuSubmenu}
-      {windowSubmenu}
-      {layoutSubmenu}
-      {viewSubmenu}
-      {appSubmenu}
-    </>
-  );
+  // Named sections; config controls order/visibility/root-vs-submenu
+  // per scope. Clipboard is always root (resolveContextMenuSections).
+  const sectionNode = (id: string, root: boolean): ReactNode => {
+    switch (id) {
+      case 'edit-layout':
+        return menu?.context === 'chrome' && menu.targetInfo.type === 'chrome'
+          ? editLayoutItem
+          : null;
+      case 'target':
+        return targetItems;
+      case 'send-to':
+        return sendToSubmenu;
+      case 'provider-extras':
+        return providerExtras;
+      case 'primary':
+        return primaryItems;
+      case 'clipboard':
+        return clipboardItems;
+      case 'find-in-files':
+        return findInFilesItems.length > 0 ? (
+          <ToolbarDropdownItems items={findInFilesItems} />
+        ) : null;
+      case 'shell-element':
+        return shellElementItems;
+      case 'target-groups':
+        return groupSections(targetGrouped.groups, targetScope, root);
+      case 'contributions':
+        return groupSections(contributionGroups, targetScope, root);
+      case 'panel':
+        return panelSection(root);
+      case 'window':
+        return scopedSection('window', 'Window', <AppWindow />, windowActions, root);
+      case 'layout':
+        return scopedSection(
+          'layout',
+          'Layout',
+          <LayoutDashboard />,
+          buildLayoutActions(editLayoutAction),
+          root,
+        );
+      case 'view':
+        return scopedSection('view', 'View', <Eye />, buildViewActions(toggleSidebar), root);
+      case 'app':
+        return scopedSection('app', 'App', <Command />, buildAppActions(onOpenPalette), root);
+      default:
+        return null;
+    }
+  };
+
+  const canonicalSections: Record<string, string[]> = {
+    input: ['target', 'send-to', 'provider-extras', 'clipboard', 'shell-element', 'target-groups'],
+    editor: [
+      'target',
+      'send-to',
+      'provider-extras',
+      'clipboard',
+      'primary',
+      'find-in-files',
+      'target-groups',
+      'contributions',
+      'panel',
+      'window',
+      'layout',
+      'view',
+      'app',
+    ],
+    tab: [
+      'target',
+      'send-to',
+      'provider-extras',
+      'primary',
+      'clipboard',
+      'shell-element',
+      'target-groups',
+      'contributions',
+      'panel',
+      'window',
+      'layout',
+      'view',
+      'app',
+    ],
+    generic: [
+      'edit-layout',
+      'target',
+      'send-to',
+      'provider-extras',
+      'primary',
+      'clipboard',
+      'shell-element',
+      'target-groups',
+      'contributions',
+      'panel',
+      'window',
+      'layout',
+      'view',
+      'app',
+    ],
+    chrome: [
+      'edit-layout',
+      'target',
+      'send-to',
+      'provider-extras',
+      'primary',
+      'clipboard',
+      'shell-element',
+      'target-groups',
+      'contributions',
+      'panel',
+      'window',
+      'layout',
+      'view',
+      'app',
+    ],
+  };
+
+  const renderedSections = menu
+    ? resolveContextMenuSections(
+        targetScope,
+        menuConfig,
+        canonicalSections[menu.context] ?? canonicalSections.generic,
+      )
+        .map((section) => ({ id: section.id, node: sectionNode(section.id, section.root) }))
+        .filter((section) => section.node !== null)
+    : [];
 
   return (
     <DropdownMenu
@@ -458,73 +608,13 @@ export function GlobalContextMenu({
               }) as DOMRect,
           }}
         >
-          {menu.context === 'input' ? (
-            <>
-              {targetHeader}
-              {targetItems}
-              {sendToSubmenu}
-              {targetItems ? <DropdownMenuSeparator /> : null}
-              {providerExtras}
-              {providerExtras ? <DropdownMenuSeparator /> : null}
-              {clipboardItems}
-              {shellElementItems ? <DropdownMenuSeparator /> : null}
-              {shellElementItems}
-              {targetGroupSubmenus}
-            </>
-          ) : menu.context === 'tab' ? (
-            <>
-              {targetHeader}
-              {targetItems}
-              {sendToSubmenu}
-              {providerExtras}
-              {primaryItems}
-              {targetItems || providerExtras || primaryItems ? <DropdownMenuSeparator /> : null}
-              {shellElementItems}
-              {shellElementItems ? <DropdownMenuSeparator /> : null}
-              {submenuTail}
-            </>
-          ) : menu.context === 'editor' ? (
-            <>
-              {targetHeader}
-              {targetItems}
-              {sendToSubmenu}
-              {targetItems ? <DropdownMenuSeparator /> : null}
-              {providerExtras}
-              {providerExtras ? <DropdownMenuSeparator /> : null}
-              {clipboardItems}
-              <DropdownMenuSeparator />
-              {primaryItems}
-              {findInFilesItems.length > 0 ? (
-                <ToolbarDropdownItems items={findInFilesItems} />
-              ) : null}
-              <DropdownMenuSeparator />
-              {targetGroupSubmenus}
-              {contributionSubmenus}
-              {panelMenuSubmenu}
-              {windowSubmenu}
-              {layoutSubmenu}
-              {viewSubmenu}
-              {appSubmenu}
-            </>
-          ) : (
-            <>
-              {menu.context === 'chrome' && menu.targetInfo.type === 'chrome' ? (
-                <>
-                  {editLayoutItem}
-                  <DropdownMenuSeparator />
-                </>
-              ) : null}
-              {targetHeader}
-              {targetItems}
-              {sendToSubmenu}
-              {providerExtras}
-              {primaryItems}
-              {targetItems || providerExtras || primaryItems ? <DropdownMenuSeparator /> : null}
-              {shellElementItems}
-              {shellElementItems ? <DropdownMenuSeparator /> : null}
-              {submenuTail}
-            </>
-          )}
+          {targetHeader}
+          {renderedSections.map((section, index) => (
+            <Fragment key={section.id}>
+              {index > 0 ? <DropdownMenuSeparator /> : null}
+              {section.node}
+            </Fragment>
+          ))}
         </DropdownMenuContent>
       ) : null}
     </DropdownMenu>

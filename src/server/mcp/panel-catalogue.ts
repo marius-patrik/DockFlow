@@ -7,7 +7,6 @@ export const PANEL_CATALOGUE = [
   { id: 'files', title: 'Explorer' },
   { id: 'git', title: 'Source Control' },
   { id: 'github', title: 'Repository' },
-  { id: 'editor', title: 'Code' },
   { id: 'flow', title: 'Diagram' },
   { id: 'data', title: 'Database' },
   { id: 'chat', title: 'Chat' },

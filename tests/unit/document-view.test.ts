@@ -25,9 +25,7 @@ const doc = {
     { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Details' }] },
     {
       type: 'paragraph',
-      content: [
-        { type: 'text', text: 'noted', marks: [{ type: 'comment', attrs: { id: 'c1' } }] },
-      ],
+      content: [{ type: 'text', text: 'noted', marks: [{ type: 'comment', attrs: { id: 'c1' } }] }],
     },
     { type: 'table', content: [] },
   ],

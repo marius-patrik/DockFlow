@@ -5,18 +5,15 @@
  * Dev server + shared VM inflate timings, so the gate fails only past
  * 4x budget (regression), while every run reports the real numbers.
  */
-import { existsSync, globSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { pwtestDir, resolveChromeBin } from './chrome-bin';
 import { PERF_BUDGET } from './perf-budget';
 
 const url = process.env.DOCKFLOW_URL ?? 'http://127.0.0.1:5173/';
-const pwtest = process.env.DOCKFLOW_PWTEST ?? path.join(homedir(), 'workspace/tools/pwtest');
-const chrome = globSync(
-  'chrome-headless-shell/*/chrome-headless-shell-linux64/chrome-headless-shell',
-  { cwd: pwtest },
-)[0];
+const pwtest = pwtestDir();
+const chrome = resolveChromeBin();
 const playwrightEntry = path.join(pwtest, 'node_modules/playwright-core/index.mjs');
 if (!chrome || !existsSync(playwrightEntry)) {
   console.error(`latency-check: playwright-core/chrome not found under ${pwtest}`);
@@ -46,7 +43,7 @@ function report(name: string, samples: number[], budgetMs: number) {
 }
 
 const browser = await chromium.launch({
-  executablePath: path.join(pwtest, chrome),
+  executablePath: chrome,
   args: ['--no-sandbox'],
 });
 try {

@@ -9,7 +9,8 @@ const KEY_NAMES: Record<string, string> = {
 /**
  * Dockflow binding -> VS Code key string. `mod` exports as `cmd` on
  * macOS and `ctrl` elsewhere, matching how VS Code keybindings.json
- * is platform-specific.
+ * is platform-specific. A `+` key passes through as the trailing
+ * empty segment (`mod++` -> `ctrl++`), which normalize parses back.
  */
 export function denormalizeVscodeKey(binding: string, isMac: boolean): string {
   return binding

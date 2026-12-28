@@ -25,6 +25,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import { useContextBus } from '@/lib/context-bus';
+import { endpointCredentials, endpointUrl } from '@/lib/remote-servers/active-endpoint';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import {
   type Conversation,
@@ -126,8 +127,8 @@ export function GatewayAlert({ gateway }: { gateway: GatewayModels | undefined }
         <AlertDescription>
           The LiteLLM gateway did not answer. Check that the gateway service is running
           (dockflow-litellm), that a provider API key is set in the server .env, and that
-          LITELLM_BASE_URL points at the gateway. Percy and agent conversations still work from the
-          sidebar.
+          LITELLM_BASE_URL points at the gateway. Assistant and agent conversations still work from
+          the sidebar.
         </AlertDescription>
       </Alert>
     );
@@ -139,8 +140,8 @@ export function GatewayAlert({ gateway }: { gateway: GatewayModels | undefined }
         <AlertTitle>No models configured</AlertTitle>
         <AlertDescription>
           The gateway is up but lists no models. Add a model (and its provider API key in the server
-          .env) to the LiteLLM gateway config, or type a model name in the picker below. Percy and
-          agent conversations still work from the sidebar.
+          .env) to the LiteLLM gateway config, or type a model name in the picker below. Assistant
+          and agent conversations still work from the sidebar.
         </AlertDescription>
       </Alert>
     );
@@ -205,7 +206,8 @@ function ChatConversation({
   const transport = useMemo(
     () =>
       new DefaultChatTransport<UIMessage>({
-        api: '/api/chat',
+        api: endpointUrl('/api/chat'),
+        credentials: endpointCredentials(),
         prepareSendMessagesRequest: ({ messages, body }) => {
           const request = requestRef.current;
           return {

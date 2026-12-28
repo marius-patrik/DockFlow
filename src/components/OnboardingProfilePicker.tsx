@@ -46,7 +46,7 @@ export function OnboardingProfilePicker() {
 
   return (
     <section
-      className="pointer-events-auto flex w-full flex-col gap-2 pt-2"
+      className="pointer-events-auto flex w-full flex-col gap-1.5 pt-1"
       aria-label={t('launchpad.profileTitle')}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
@@ -55,7 +55,7 @@ export function OnboardingProfilePicker() {
         </h2>
         <p className="text-xs text-muted-foreground">{t('launchpad.profileHint')}</p>
       </div>
-      <div className="grid grid-cols-2 gap-2 lg:grid-cols-3">
+      <div className="grid grid-cols-2 gap-2 min-shell:grid-cols-3">
         {entries.map((entry) => (
           <button
             key={entry.id}
@@ -63,7 +63,7 @@ export function OnboardingProfilePicker() {
             aria-pressed={entry.active}
             data-profile-picker={entry.id}
             onClick={() => activate(entry.id)}
-            className={`flex min-w-0 shrink flex-col items-start gap-0.5 rounded-lg border px-3 py-2 text-left whitespace-normal transition-colors focus-visible:outline-2 focus-visible:outline-ring ${
+            className={`flex min-w-0 shrink flex-col items-start gap-0.5 rounded-lg border px-2.5 py-1.5 text-left whitespace-normal transition-colors focus-visible:outline-2 focus-visible:outline-ring ${
               entry.active
                 ? 'border-ring bg-accent text-accent-foreground'
                 : 'border-border bg-card text-card-foreground hover:bg-accent hover:text-accent-foreground'
@@ -76,7 +76,9 @@ export function OnboardingProfilePicker() {
               ) : null}
             </span>
             {entry.description ? (
-              <span className="w-full text-xs text-muted-foreground">{entry.description}</span>
+              <span className="line-clamp-2 w-full text-xs leading-ui text-muted-foreground">
+                {entry.description}
+              </span>
             ) : null}
           </button>
         ))}

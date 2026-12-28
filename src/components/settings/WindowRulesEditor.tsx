@@ -139,7 +139,7 @@ export const WindowRulesEditor = memo(function WindowRulesEditor() {
                   disabled={index === 0}
                   onClick={() => reorderWindowRule(entry.match, -1)}
                 >
-                  <ArrowUp size={14} />
+                  <ArrowUp className="size-3.5" />
                 </Button>
               </Tip>
               <Tip content={t('windowManager.rules.moveDown', { defaultValue: 'Move down' })}>
@@ -150,7 +150,7 @@ export const WindowRulesEditor = memo(function WindowRulesEditor() {
                   disabled={index === meta.rules.length - 1}
                   onClick={() => reorderWindowRule(entry.match, 1)}
                 >
-                  <ArrowDown size={14} />
+                  <ArrowDown className="size-3.5" />
                 </Button>
               </Tip>
               <Button
@@ -226,7 +226,7 @@ export const WindowRulesEditor = memo(function WindowRulesEditor() {
             <Select
               value={draft.snapZone}
               disabled={draft.mode !== 'floating'}
-              onValueChange={(value) => setDraft({ ...draft, snapZone: value })}
+              onValueChange={(value) => value && setDraft({ ...draft, snapZone: value })}
             >
               <SelectTrigger className="h-8 w-40">
                 <SelectValue />
@@ -247,7 +247,7 @@ export const WindowRulesEditor = memo(function WindowRulesEditor() {
             <Label>{t('windowManager.rules.workspace', { defaultValue: 'Workspace' })}</Label>
             <Select
               value={draft.workspaceId}
-              onValueChange={(value) => setDraft({ ...draft, workspaceId: value })}
+              onValueChange={(value) => value && setDraft({ ...draft, workspaceId: value })}
             >
               <SelectTrigger className="h-8 w-44">
                 <SelectValue />

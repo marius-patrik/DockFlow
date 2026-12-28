@@ -2,8 +2,6 @@ import { useSyncExternalStore } from 'react';
 import i18n, { ensureLanguage } from '@/i18n';
 import { resolveAccentPreset } from '@/lib/accessibility/resolve-accent-preset';
 import { resolveFontSize } from '@/lib/accessibility/resolve-font-size';
-import { accountMirrorKey, currentAccountId } from '@/lib/account-epoch';
-import type { SettingDanger } from '@/lib/dangerous-setting/setting-danger';
 import {
   DENSITY_REGIONS,
   regionDensityKey,
@@ -15,29 +13,71 @@ import {
   surfaceDensityKey,
 } from '@/lib/density/resolve-surface-density';
 import { setBindingOverrides, setWhenClauseOverrides } from '@/lib/keybindings';
+import { migratePinnedPanels } from '@/lib/migrate-pinned-panels';
 import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
+import {
+  defaultValues,
+  HIGHLIGHT_STYLES,
+  type HighlightStyle,
+  LEGACY_TAB_HIGHLIGHT,
+  mergeWithDefaults,
+  type SettingsValues,
+  saveLocalSettings,
+  TAB_STYLES,
+  type TabStyle,
+} from '@/lib/settings-values';
+
+export {
+  defaultValues,
+  loadLocalSettings,
+  mergeWithDefaults,
+  type SettingField,
+  type SettingSection,
+  type SettingsValues,
+  saveLocalSettings,
+} from '@/lib/settings-values';
+
 import { setNotificationPreferences } from '@/lib/notification-preferences/notification-gate';
 import { resolveNotificationPreferences } from '@/lib/notification-preferences/resolve-notification-preferences';
 import { setOsNotificationPreferences } from '@/lib/os-notifications/os-notification-gate';
 import { resolveOsNotificationPreferences } from '@/lib/os-notifications/resolve-os-notification-preferences';
-import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { defaultShellLayout, parseShellLayout } from '@/lib/shell-layout';
 import { resolveSoundPreferences } from '@/lib/sound-cues/resolve-sound-preferences';
 import { setSoundPreferences } from '@/lib/sound-cues/sound-gate';
 import { resolveTabHeight, resolveTabSizing } from '@/lib/tab-sizing';
 import { applyThemeOverrides, parseThemeOverrides } from '@/lib/theme';
-import {
-  ensureStackProfiles,
-  migrateLegacyProfileSettings,
-  parseProfileState,
-  resolveThemedValues,
-} from '@/lib/theme-stack';
+import { ensureStackProfiles, parseProfileState, resolveThemedValues } from '@/lib/theme-stack';
 import { resolveToastPosition } from '@/lib/toast/resolve-toast-position';
 import { resolveTransientMotion } from '@/lib/transient-motion';
 import { resolveUiScale } from '@/lib/ui-scale/resolve-ui-scale';
 import { formatWindowTitle } from '@/lib/workbench-options/format-window-title';
-import { resolveEditorShowTabs } from '@/lib/workbench-options/resolve-editor-show-tabs';
 import { resolvePanelAlignment } from '@/lib/workbench-options/resolve-panel-alignment';
+import {
+  hotExitPromptsOnLeave,
+  preferredThemeMode,
+  resolvePanelAlignment as resolveCanonicalPanelAlignment,
+  resolveEditorActionsLocation,
+  resolveHotExit,
+  resolvePreferredThemeName,
+  resolveTerminalTabsEnabled,
+} from '@/lib/workbench-options/resolve-settings-batch3';
+import {
+  resolveExtensionsAutoUpdate,
+  resolveIgnoreRecommendations,
+  resolveTelemetryLevel,
+  resolveUpdateChannel,
+  resolveWalkthroughsOpenOnInstall,
+} from '@/lib/workbench-options/resolve-settings-batch4';
+import {
+  resolveAutoForwardPorts,
+  resolveDebugOpenDebug,
+  resolveDebugToolBarLocation,
+  resolveInlineChatEnabled,
+  resolveOpenRepositoryInParentFolders,
+  resolveSimpleDialogEnable,
+  resolveWorkspaceTrustEnabled,
+} from '@/lib/workbench-options/resolve-settings-batch5';
+import { resolveShowTabs } from '@/lib/workbench-options/resolve-show-tabs';
 import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';
 import {
   activeFilePathFromPanelId,
@@ -47,7 +87,7 @@ import {
 } from '@/store/app-store';
 
 /**
- * Dynamic settings: the form schema lives in `settings.json` at the project
+ * Dynamic settings: the form schema lives in `settings.yaml` at the project
  * root and is rendered by the Settings panel. Values are a flat key/value
  * record persisted in localStorage AND per-account in Postgres
  * (`user_settings` table via the `settings` tRPC router). Settings are
@@ -55,251 +95,6 @@ import {
  * plus every profile's snapshot inside `appearance.profileState`
  * (docs/plans/settings-per-profile.md).
  */
-
-export type SettingFieldType =
-  | 'text'
-  | 'textarea'
-  | 'number'
-  | 'boolean'
-  | 'select'
-  | 'multiselect'
-  | 'slider'
-  | 'color'
-  | 'date'
-  | 'password';
-
-export interface SettingOption {
-  value: string;
-  label: string;
-}
-
-export interface SettingField {
-  key: string;
-  label: string;
-  description?: string | undefined;
-  type: SettingFieldType;
-  default: unknown;
-  options?: SettingOption[] | undefined;
-  min?: number | undefined;
-  max?: number | undefined;
-  step?: number | undefined;
-  /** Display/input unit for numeric fields (px, ms, %, …); UX phase 32. */
-  unit?: string;
-  placeholder?: string;
-  required?: boolean;
-  danger?: SettingDanger | undefined;
-}
-
-export interface SettingSection {
-  id: string;
-  title: string;
-  description?: string | undefined;
-  fields: SettingField[];
-}
-
-export type SettingsValues = Record<string, unknown>;
-
-/**
- * Tab SHAPE only (appearance.tabStyle); CSS in index.css [data-tab-style].
- * The old 'bottom-line'/'top-line' values conflated shape with the active
- * indication — they now parse as shape 'flat' + the matching
- * highlightStyle (see mergeWithDefaults migration).
- */
-export type TabStyle = 'molded' | 'filled' | 'pill' | 'flat';
-
-/**
- * Active/selected indication everywhere (appearance.highlightStyle); CSS
- * in index.css [data-highlight-style]. Default 'fill': a tinted fill in
- * the highlight colour, matching the filled look of the default pill
- * tabs without the old hard side bar on sidebar items.
- */
-export type HighlightStyle =
-  'fill' | 'bottom-line' | 'top-line' | 'side-line' | 'border' | 'dot' | 'glow';
-
-const TAB_STYLES: readonly TabStyle[] = ['molded', 'filled', 'pill', 'flat'];
-const HIGHLIGHT_STYLES: readonly HighlightStyle[] = [
-  'fill',
-  'bottom-line',
-  'top-line',
-  'side-line',
-  'border',
-  'dot',
-  'glow',
-];
-/** Legacy tabStyle values that were really highlight styles. */
-const LEGACY_TAB_HIGHLIGHT: Record<string, HighlightStyle> = {
-  'bottom-line': 'bottom-line',
-  'top-line': 'top-line',
-};
-
-export function defaultValues(): SettingsValues {
-  return { ...SETTING_DEFAULTS };
-}
-
-/** Keep only known keys, filling missing ones from schema defaults. */
-export function mergeWithDefaults(rawValues: SettingsValues | null | undefined): SettingsValues {
-  const values = rawValues ? migrateSettingKeys(rawValues) : rawValues;
-  const merged = defaultValues();
-  if (values) {
-    for (const key of Object.keys(SETTING_DEFAULTS)) {
-      if (key in values) merged[key] = values[key];
-    }
-    // Non-schema extras that ride along in the same record (account-synced):
-    // pinned panels + keybinding overrides.
-    if (Array.isArray(values['general.pinnedPanels'])) {
-      merged['general.pinnedPanels'] = values['general.pinnedPanels'];
-    }
-    // One-time migration (audit UX 1): Document joins the pinned defaults.
-    // Accounts still on the exact old default list gain it; a customised
-    // list is untouched, and the marker makes a later unpin stick.
-    if (values['general.pinnedPanelsDocumentMigrated'] !== true) {
-      merged['general.pinnedPanelsDocumentMigrated'] = true;
-      const pinned = merged['general.pinnedPanels'];
-      const oldDefault = [
-        'files',
-        'git',
-        'github',
-        'editor',
-        'flow',
-        'data',
-        'chat',
-        'browser',
-        'keychain',
-        'terminal',
-      ];
-      if (
-        Array.isArray(pinned) &&
-        pinned.length === oldDefault.length &&
-        pinned.every((entry, index) => entry === oldDefault[index])
-      ) {
-        merged['general.pinnedPanels'] = [
-          ...oldDefault.slice(0, 6),
-          'document',
-          ...oldDefault.slice(6),
-        ];
-      }
-    } else {
-      merged['general.pinnedPanelsDocumentMigrated'] = true;
-    }
-    if (values['keybindings.overrides'] && typeof values['keybindings.overrides'] === 'object') {
-      merged['keybindings.overrides'] = values['keybindings.overrides'];
-    }
-    if (
-      values['keybindings.whenClauses'] &&
-      typeof values['keybindings.whenClauses'] === 'object'
-    ) {
-      merged['keybindings.whenClauses'] = values['keybindings.whenClauses'];
-    }
-    if (values['appearance.themeVars'] && typeof values['appearance.themeVars'] === 'object') {
-      merged['appearance.themeVars'] = values['appearance.themeVars'];
-    }
-    // Theme stack/profile state + icon mappings ride along (see theme-stack.ts).
-    for (const extra of [
-      'appearance.profileState',
-      'appearance.panelIconMappings',
-      'appearance.fileIconMappings',
-      'appearance.customIcons',
-      'general.contextMenu',
-      // Status-bar item visibility toggles + per-file language modes
-      // (VS Code slice 6 pickers; written by the status bar itself).
-      'general.hiddenStatusItems',
-      'editor.languageOverrides',
-    ]) {
-      if (extra in values) merged[extra] = values[extra];
-    }
-    // Shell layout config (null = not edited yet, seed from locations).
-    if ('general.shellLayout' in values) {
-      merged['general.shellLayout'] = values['general.shellLayout'];
-    }
-    // Tab style + highlight style ride along even before/without a
-    // settings.json field, so a stored value is never dropped by the
-    // schema merge. Migration: legacy tabStyle 'bottom-line'/'top-line'
-    // (shape + active line in one value) becomes shape 'flat' — the flat
-    // full-height geometry those styles always had — plus the matching
-    // highlightStyle, unless a valid highlightStyle is already stored
-    // (that explicit choice wins; the shape still migrates to 'flat').
-    // The migrated record is what gets persisted on the next save, so
-    // storage self-heals; old values keep parsing here indefinitely.
-    const rawTabStyle = values['appearance.tabStyle'];
-    const rawHighlightStyle = values['appearance.highlightStyle'];
-    const legacyHighlight =
-      typeof rawTabStyle === 'string' ? LEGACY_TAB_HIGHLIGHT[rawTabStyle] : undefined;
-    if (legacyHighlight) {
-      merged['appearance.tabStyle'] = 'flat';
-    } else if (typeof rawTabStyle === 'string') {
-      merged['appearance.tabStyle'] = rawTabStyle;
-    }
-    if (HIGHLIGHT_STYLES.includes(rawHighlightStyle as HighlightStyle)) {
-      merged['appearance.highlightStyle'] = rawHighlightStyle;
-    } else if (legacyHighlight) {
-      merged['appearance.highlightStyle'] = legacyHighlight;
-    }
-    // An invalid stored highlightStyle falls back to the schema default
-    // ('fill') instead of propagating into the form/validation.
-  }
-  // Settings are per profile: a legacy global record seeds the active
-  // profile's snapshot from its current values (docs/plans/
-  // settings-per-profile.md). Every load path passes through here.
-  return migrateLegacyProfileSettings(merged);
-}
-
-// --- localStorage persistence ------------------------------------------------
-
-const LOCAL_KEY = 'dockflow-settings';
-
-export interface StoredSettings {
-  values: SettingsValues;
-  updatedAt: string | null;
-}
-
-/**
- * The local mirror belongs to one account
- * (`dockflow-settings:<userId|anonymous>`, docs/plans/async-ownership.md):
- * switching account swaps to that account's copy, so one account's
- * settings never render for — or sync into — the next. The legacy
- * unkeyed copy migrates once: the first signed-in account claims it.
- */
-export function loadLocalSettings(userId: string | null = currentAccountId()): StoredSettings {
-  try {
-    const key = accountMirrorKey(LOCAL_KEY, userId);
-    let raw = localStorage.getItem(key);
-    if (!raw && userId) {
-      const legacy = localStorage.getItem(LOCAL_KEY);
-      if (legacy) {
-        localStorage.setItem(key, legacy);
-        localStorage.removeItem(LOCAL_KEY);
-        raw = legacy;
-      }
-    }
-    if (!raw && !userId) raw = localStorage.getItem(LOCAL_KEY);
-    if (!raw) return { values: defaultValues(), updatedAt: null };
-    const parsed = JSON.parse(raw) as Partial<StoredSettings>;
-    return {
-      values: mergeWithDefaults(parsed.values),
-      updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : null,
-    };
-  } catch {
-    return { values: defaultValues(), updatedAt: null };
-  }
-}
-
-export function saveLocalSettings(
-  values: SettingsValues,
-  updatedAt: string,
-  userId: string | null = currentAccountId(),
-): void {
-  try {
-    localStorage.setItem(
-      accountMirrorKey(LOCAL_KEY, userId),
-      JSON.stringify({ values, updatedAt }),
-    );
-    // An account-owned write retires the legacy unkeyed copy so a later
-    // account can never claim stale values.
-    if (userId) localStorage.removeItem(LOCAL_KEY);
-  } catch {
-    // Storage full/blocked: server copy (when signed in) still persists.
-  }
-}
 
 // --- reactive current values -------------------------------------------------
 // Components read live settings via useSetting(); applySettings() is the
@@ -365,6 +160,19 @@ function validAccent(values: SettingsValues): string | null {
     : null;
 }
 
+let hotExitGuardInstalled = false;
+/** files.hotExit=off: prompt before leaving with dirty editors. */
+function ensureHotExitGuard(): void {
+  if (hotExitGuardInstalled || typeof window === 'undefined') return;
+  hotExitGuardInstalled = true;
+  window.addEventListener('beforeunload', (event) => {
+    const dirty = Object.values(useAppStore.getState().dirtyFiles ?? {}).filter(Boolean).length;
+    if (hotExitPromptsOnLeave(currentValues['files.hotExit'], dirty)) {
+      event.preventDefault();
+    }
+  });
+}
+
 /** Apply every setting that has real app behaviour. */
 export function applySettings(unmigratedValues: SettingsValues): void {
   const rawValues = migrateSettingKeys(unmigratedValues);
@@ -412,14 +220,23 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   // Theme: dark / light / system (resolved into the store + document class).
   const workbench = resolveWorkbenchOptions(merged);
   const theme = workbench.autoDetectColorScheme ? 'system' : values['appearance.theme'];
-  const resolveTheme = (): 'dark' | 'light' =>
-    theme === 'light'
+  const resolveTheme = (): 'dark' | 'light' => {
+    if (theme === 'light') return 'light';
+    if (theme !== 'system') return 'dark';
+    const systemMode = window.matchMedia('(prefers-color-scheme: light)').matches
       ? 'light'
-      : theme === 'system'
-        ? window.matchMedia('(prefers-color-scheme: light)').matches
-          ? 'light'
-          : 'dark'
-        : 'dark';
+      : 'dark';
+    const preferred = resolvePreferredThemeName(
+      merged[
+        systemMode === 'dark'
+          ? 'workbench.preferredDarkColorTheme'
+          : 'workbench.preferredLightColorTheme'
+      ],
+      systemMode,
+    );
+    document.documentElement.dataset.preferredColorTheme = preferred;
+    return preferredThemeMode(preferred, systemMode);
+  };
   const resolved = resolveTheme();
   store.setResolvedTheme(resolved);
   // Mode class on <html> so inline theme-var overrides win over .light rules.
@@ -566,6 +383,41 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   const wrapTabsRaw =
     'editor.wrapTabs' in values ? merged['editor.wrapTabs'] : previousValues['editor.wrapTabs'];
   document.documentElement.dataset.wrapTabs = wrapTabsRaw === true ? 'on' : 'off';
+  const showTabsRaw =
+    'workbench.editor.showTabs' in values
+      ? merged['workbench.editor.showTabs']
+      : previousValues['workbench.editor.showTabs'];
+  document.documentElement.dataset.showTabs = resolveShowTabs(showTabsRaw);
+  document.documentElement.dataset.panelAlignment = resolvePanelAlignment(
+    merged['workbench.panel.alignment'],
+  );
+  document.documentElement.dataset.editorActionsLocation = resolveEditorActionsLocation(
+    merged['workbench.editor.editorActionsLocation'],
+  );
+  document.documentElement.dataset.terminalTabs = resolveTerminalTabsEnabled(
+    merged['terminal.integrated.tabs.enabled'],
+  )
+    ? 'on'
+    : 'off';
+  document.documentElement.dataset.hotExit = resolveHotExit(merged['files.hotExit']);
+  ensureHotExitGuard();
+  document.documentElement.dataset.walkthroughsOpenOnInstall = resolveWalkthroughsOpenOnInstall(
+    merged['workbench.welcomePage.walkthroughs.openOnInstall'],
+  )
+    ? 'on'
+    : 'off';
+  document.documentElement.dataset.telemetryLevel = resolveTelemetryLevel(
+    merged['telemetry.telemetryLevel'],
+  );
+  document.documentElement.dataset.updateChannel = resolveUpdateChannel(merged['update.channel']);
+  document.documentElement.dataset.extensionsAutoUpdate = resolveExtensionsAutoUpdate(
+    merged['extensions.autoUpdate'],
+  );
+  document.documentElement.dataset.extensionsIgnoreRecommendations = resolveIgnoreRecommendations(
+    merged['extensions.ignoreRecommendations'],
+  )
+    ? 'on'
+    : 'off';
   const tabHeightRaw =
     'editor.tabHeight' in values ? merged['editor.tabHeight'] : previousValues['editor.tabHeight'];
   document.documentElement.dataset.tabHeight = resolveTabHeight(tabHeightRaw);
@@ -589,11 +441,13 @@ export function applySettings(unmigratedValues: SettingsValues): void {
       ? merged['editor.previewTabItalic']
       : previousValues['editor.previewTabItalic'];
   document.documentElement.dataset.previewTabItalic = previewTabItalicRaw === false ? 'off' : 'on';
-  const showTabsRaw =
-    'workbench.editorShowTabs' in values
-      ? merged['workbench.editorShowTabs']
-      : previousValues['workbench.editorShowTabs'];
-  document.documentElement.dataset.showTabs = resolveEditorShowTabs(showTabsRaw);
+  // Legacy workbench.editorShowTabs is migrated into the canonical key
+  // in merged values; canonical workbench.editor.showTabs wins when present.
+  if ('workbench.editor.showTabs' in values) {
+    document.documentElement.dataset.showTabs = resolveShowTabs(
+      merged['workbench.editor.showTabs'],
+    );
+  }
 
   // A legacy tabStyle in the patch also carries its migrated highlight
   // (merged), even when the patch itself has no highlightStyle key.
@@ -669,6 +523,70 @@ export function applySettings(unmigratedValues: SettingsValues): void {
       ? values['workbench.panelAlignment']
       : previousValues['workbench.panelAlignment'],
   );
+  // Canonical VS Code keys (settings batches 3/4): same datasets, the
+  // dotted canonical spelling wins when a profile/settings file uses it.
+  if ('workbench.panel.alignment' in values) {
+    document.documentElement.dataset.panelAlignment = resolveCanonicalPanelAlignment(
+      merged['workbench.panel.alignment'],
+    );
+  }
+  document.documentElement.dataset.editorActionsLocation = resolveEditorActionsLocation(
+    merged['workbench.editor.editorActionsLocation'],
+  );
+  document.documentElement.dataset.terminalTabs = resolveTerminalTabsEnabled(
+    merged['terminal.integrated.tabs.enabled'],
+  )
+    ? 'on'
+    : 'off';
+  document.documentElement.dataset.hotExit = resolveHotExit(merged['files.hotExit']);
+  ensureHotExitGuard();
+  document.documentElement.dataset.walkthroughsOpenOnInstall = resolveWalkthroughsOpenOnInstall(
+    merged['workbench.welcomePage.walkthroughs.openOnInstall'],
+  )
+    ? 'on'
+    : 'off';
+  document.documentElement.dataset.telemetryLevel = resolveTelemetryLevel(
+    merged['telemetry.telemetryLevel'],
+  );
+  document.documentElement.dataset.updateChannel = resolveUpdateChannel(merged['update.channel']);
+  document.documentElement.dataset.extensionsAutoUpdate = resolveExtensionsAutoUpdate(
+    merged['extensions.autoUpdate'],
+  );
+  document.documentElement.dataset.extensionsIgnoreRecommendations = resolveIgnoreRecommendations(
+    merged['extensions.ignoreRecommendations'],
+  )
+    ? 'on'
+    : 'off';
+  // Canonical VS Code keys (settings batch 5): resolved data-*
+  // contract for surfaces that do not exist yet.
+  document.documentElement.dataset.openRepositoryInParentFolders =
+    resolveOpenRepositoryInParentFolders(merged['git.openRepositoryInParentFolders']);
+  document.documentElement.dataset.debugToolBarLocation = resolveDebugToolBarLocation(
+    merged['debug.toolBarLocation'],
+  );
+  document.documentElement.dataset.debugOpenDebug = resolveDebugOpenDebug(
+    merged['debug.openDebug'],
+  );
+  document.documentElement.dataset.workspaceTrustEnabled = resolveWorkspaceTrustEnabled(
+    merged['security.workspace.trust.enabled'],
+  )
+    ? 'on'
+    : 'off';
+  document.documentElement.dataset.autoForwardPorts = resolveAutoForwardPorts(
+    merged['remote.autoForwardPorts'],
+  )
+    ? 'on'
+    : 'off';
+  document.documentElement.dataset.inlineChatEnabled = resolveInlineChatEnabled(
+    merged['inlineChat.enabled'],
+  )
+    ? 'on'
+    : 'off';
+  document.documentElement.dataset.simpleDialogEnable = resolveSimpleDialogEnable(
+    merged['files.simpleDialog.enable'],
+  )
+    ? 'on'
+    : 'off';
   const secondaryPanelLocation =
     'general.secondaryPanelLocation' in values
       ? values['general.secondaryPanelLocation']
@@ -684,9 +602,9 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   document.title = formatWindowTitle(workbench.windowTitle, {
     activeFilePath: activeFilePathFromPanelId(store.activePanelId),
   });
-  // appearance.iconSize (px, 16 = stock) drives --icon-size so every
-  // lucide/animated icon follows the setting (index.css icon rules);
-  // a profile/theme --icon-size override still wins (applied last).
+  // appearance.iconSize (px, 16 = stock) drives the base --icon-size
+  // token; --icon-size-sm/--icon-size-lg derive from it unless a
+  // profile/theme override pins either token (applied last).
   const iconSize = values['appearance.iconSize'];
   if (typeof iconSize === 'number' && iconSize >= 10 && iconSize <= 32) {
     document.documentElement.style.setProperty('--icon-size', `${iconSize / 16}rem`);
@@ -712,7 +630,7 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   }
   const pinned = values['general.pinnedPanels'];
   if (Array.isArray(pinned) && pinned.every((entry) => typeof entry === 'string')) {
-    store.setPinnedPanels(pinned as string[]);
+    store.setPinnedPanels(migratePinnedPanels(pinned));
   }
   // Omnibar/command-palette backdrop (default: none = blur disabled).
   const backdropStyle = values['general.omnibarBackdropStyle'];
@@ -752,8 +670,8 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   const themeOverrides = parseThemeOverrides(values['appearance.themeVars']);
   applyThemeOverrides(themeOverrides, resolved, accent);
   // applyThemeOverrides clears previously applied vars, which would drop
-  // the iconSize-derived --icon-size above; restore it unless the theme
-  // itself overrides --icon-size.
+  // the iconSize-derived base token above; restore it unless the theme
+  // itself overrides --icon-size. Pinned small/large tokens stay.
   if (
     typeof iconSize === 'number' &&
     iconSize >= 10 &&

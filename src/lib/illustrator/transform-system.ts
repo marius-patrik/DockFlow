@@ -7,7 +7,6 @@
  */
 import {
   type BlendSpec,
-  newId,
   nodeBounds,
   nodeSubpaths,
   type Paint,
@@ -18,8 +17,6 @@ import {
   type VectorNode,
 } from './model';
 import {
-  applyMatrix,
-  identityMatrix,
   type Matrix,
   multiplyMatrix,
   rotateMatrix,
@@ -689,10 +686,4 @@ export function puppetPinOrder(pins: PuppetPin[]): number[] {
     .map((entry) => entry.index);
 }
 
-export function setPuppetPinDepth(pins: PuppetPin[], index: number, depth: number): PuppetPin[] {
-  return pins.map((pin, i) => (i === index ? { ...pin, depth } : pin));
-}
-
 export type { Matrix };
-export { identityMatrix, newId };
-export const matrixPoint = applyMatrix;

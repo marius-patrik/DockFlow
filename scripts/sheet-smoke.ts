@@ -447,3 +447,393 @@ assert(
   'slice11 border xlsx round-trips',
 );
 console.log('sheet slice11 smoke: all ok');
+
+// Slice 12: Home Styles (cell styles + table styles).
+import {
+  applyCellStyle,
+  applyTableStyle,
+  cellStyleCatalogue,
+  mergeCellStyles,
+  tableStyleCatalogue,
+  upsertCellStyle,
+  upsertTableStyle,
+} from '../src/lib/sheet-styles';
+
+const wb12 = blankWorkbook('Slice12');
+const sheet12 = wb12.sheets[wb12.sheetOrder[0]];
+sheet12.cellData = {
+  '0': { '0': { v: 'Item', t: 1 }, '1': { v: 'Qty', t: 1 } },
+  '1': { '0': { v: 'a', t: 1 }, '1': { v: 2, t: 2 } },
+  '2': { '0': { v: 'b', t: 1 }, '1': { v: 3, t: 2 } },
+};
+assert(cellStyleCatalogue().styles.length >= 40, 'slice12 cell style catalogue');
+assert(tableStyleCatalogue().styles.length === 60, 'slice12 table style gallery');
+const good12 = applyCellStyle(wb12, { range: 'A2', styleName: 'Good' }).workbook;
+const goodStyle = good12.sheets[wb12.sheetOrder[0]]?.cellData['1']?.['0']?.s as Record<
+  string,
+  unknown
+>;
+assert((goodStyle.bg as { rgb: string }).rgb === '#c6efce', 'slice12 apply Good style');
+const custom12 = upsertCellStyle(good12, { name: 'Mine', fromRange: 'A2' }).workbook;
+assert(
+  custom12.cellStyles.some((s) => s.name === 'Mine'),
+  'slice12 new style from selection',
+);
+const merged12 = mergeCellStyles(wb12, { source: custom12 });
+assert(merged12.added.includes('Mine'), 'slice12 merge styles');
+const table12 = applyTableStyle(wb12, {
+  range: 'A1:B3',
+  styleId: 'medium-2',
+  options: { filterButtons: true },
+}).workbook;
+const header12 = table12.sheets[wb12.sheetOrder[0]]?.cellData['0']?.['0']?.s as Record<
+  string,
+  unknown
+>;
+assert((header12.bg as { rgb: string }).rgb === '#4472c4', 'slice12 table header');
+assert(Boolean(table12.sheets[wb12.sheetOrder[0]]?.autoFilter), 'slice12 filter buttons');
+const brand12 = upsertTableStyle(wb12, {
+  name: 'Brand',
+  headerFill: '#123456',
+  headerColor: '#ffffff',
+  bandFill: '#ddeeff',
+}).workbook;
+assert(brand12.tableStyles.length === 1, 'slice12 custom table style');
+const styleBytes12 = await workbookToXlsx(table12);
+const styleRoundTrip12 = await xlsxToWorkbook(styleBytes12, 'Slice12');
+const rtHeader = styleRoundTrip12.sheets[styleRoundTrip12.sheetOrder[0]]?.cellData['0']?.['0']?.s as
+  | Record<string, unknown>
+  | undefined;
+assert(rtHeader?.bl === 1, 'slice12 table formatting xlsx round-trips');
+console.log('sheet slice12 smoke: all ok');
+
+// Slice 13: Insert > Tables (bound Table objects).
+import {
+  createTable,
+  listTables,
+  setCalculatedColumn,
+  setTableOptions,
+} from '../src/lib/sheet-tables';
+
+const wb13 = blankWorkbook('Slice13');
+const sheet13 = wb13.sheets[wb13.sheetOrder[0]];
+sheet13.cellData = {
+  '0': { '0': { v: 'Item', t: 1 }, '1': { v: 'Qty', t: 1 }, '2': { v: 'Price', t: 1 } },
+  '1': { '0': { v: 'a', t: 1 }, '1': { v: 2, t: 2 }, '2': { v: 10, t: 2 } },
+  '2': { '0': { v: 'b', t: 1 }, '1': { v: 3, t: 2 }, '2': { v: 5, t: 2 } },
+};
+let table13 = createTable(wb13, { range: 'A1:C3', name: 'Sales' }).workbook;
+table13 = setTableOptions(table13, { tableName: 'Sales', totalRow: true }).workbook;
+table13 = setCalculatedColumn(table13, {
+  tableName: 'Sales',
+  column: 'Price',
+  formula: '=[@Qty]*2',
+}).workbook;
+const computed13 = new Map(calculateWorkbook(table13).map((c) => [c.ref, c]));
+assert(computed13.get('C2')?.value === 4, 'slice13 calculated column this-row ref');
+assert(computed13.get('C4')?.value === 10, 'slice13 totals SUBTOTAL structured ref');
+const tableBytes = await workbookToXlsx(table13);
+const tableRoundTrip = await xlsxToWorkbook(tableBytes, 'Slice13');
+assert(listTables(tableRoundTrip).tables[0]?.name === 'Sales', 'slice13 table xlsx round-trips');
+console.log('sheet slice13 smoke: all ok');
+
+// Slice 14: Data > Outline & Subtotal.
+import {
+  applySubtotals,
+  groupRange,
+  outlineInfo,
+  removeSubtotals,
+  setGroupCollapsed,
+} from '../src/lib/sheet-outline';
+
+const wb14 = blankWorkbook('Slice14');
+const sheet14 = wb14.sheets[wb14.sheetOrder[0]];
+sheet14.cellData = {
+  '0': { '0': { v: 'Region', t: 1 }, '1': { v: 'Qty', t: 1 } },
+  '1': { '0': { v: 'North', t: 1 }, '1': { v: 10, t: 2 } },
+  '2': { '0': { v: 'North', t: 1 }, '1': { v: 20, t: 2 } },
+  '3': { '0': { v: 'South', t: 1 }, '1': { v: 5, t: 2 } },
+};
+const subtotal14 = applySubtotals(wb14, {
+  range: 'A1:B4',
+  groupByColumn: 'Region',
+  columns: ['Qty'],
+  pageBreakBetween: true,
+});
+assert(subtotal14.groups === 2, 'slice14 subtotal groups');
+const computed14 = new Map(calculateWorkbook(subtotal14.workbook).map((c) => [c.ref, c]));
+assert(computed14.get('B4')?.value === 30, 'slice14 North subtotal computes');
+assert(computed14.get('B7')?.value === 35, 'slice14 grand total computes');
+const collapsed14 = setGroupCollapsed(subtotal14.workbook, {
+  axis: 'rows',
+  summaryIndex: 3,
+  collapsed: true,
+}).workbook;
+assert(
+  collapsed14.sheets[collapsed14.sheetOrder[0]]?.rowData['1']?.hd === 1,
+  'slice14 collapse hides detail',
+);
+const outlineBytes = await workbookToXlsx(collapsed14);
+const outlineRoundTrip = await xlsxToWorkbook(outlineBytes, 'Slice14');
+const rtInfo = outlineInfo(outlineRoundTrip);
+assert(rtInfo.maxRowLevel === 2, 'slice14 outline levels xlsx round-trip');
+assert(rtInfo.rowBreaks.length === 1, 'slice14 row breaks xlsx round-trip');
+const grouped14 = groupRange(wb14, { range: 'A2:A3', axis: 'rows' });
+assert(grouped14.info.rowGroups.length === 1, 'slice14 group rows');
+const removed14 = removeSubtotals(subtotal14.workbook);
+assert(removed14.removed === 3, 'slice14 remove subtotals');
+console.log('sheet slice14 smoke: all ok');
+
+// Slice 15: Insert > Links & Symbols.
+import {
+  detectHyperlinks,
+  listHyperlinks,
+  resolveHyperlink,
+  setHyperlink,
+} from '../src/lib/sheet-links';
+import { insertSymbol, searchSymbols } from '../src/lib/sheet-symbols';
+
+const wb15 = blankWorkbook('Slice15');
+const sheet15 = wb15.sheets[wb15.sheetOrder[0]];
+sheet15.cellData = {
+  '0': { '0': { v: 'Docs', t: 1 }, '1': { v: 'https://example.com/docs', t: 1 } },
+  '1': { '0': { v: 'Mail', t: 1 }, '1': { v: 'patrik@example.com', t: 1 } },
+};
+let linked15 = setHyperlink(wb15, {
+  range: 'A1',
+  target: 'www.example.com',
+  display: 'Example',
+  tooltip: 'Open example',
+}).workbook;
+linked15 = setHyperlink(linked15, {
+  range: 'A2',
+  kind: 'email',
+  target: 'patrik@example.com',
+  subject: 'Hi',
+}).workbook;
+const detected15 = detectHyperlinks(linked15);
+assert(detected15.created === 2, 'slice15 auto-detect URL + email cells');
+linked15 = insertSymbol(detected15.workbook, { cell: 'A1', symbol: '©' }).workbook;
+assert(searchSymbols({ query: 'copyright' }).symbols[0]?.char === '©', 'slice15 symbol search');
+assert(
+  resolveHyperlink(linked15, { cell: 'A2' }).action.type === 'email',
+  'slice15 email link resolves',
+);
+const linksBytes = await workbookToXlsx(linked15);
+const linksRoundTrip = await xlsxToWorkbook(linksBytes, 'Slice15');
+const rtLinks = listHyperlinks(linksRoundTrip).links;
+assert(
+  rtLinks.some((l) => l.kind === 'web' && l.target === 'https://www.example.com'),
+  'slice15 web hyperlink xlsx round-trips',
+);
+assert(
+  rtLinks.some((l) => l.kind === 'email' && l.target.startsWith('mailto:patrik@example.com')),
+  'slice15 email hyperlink xlsx round-trips',
+);
+assert(
+  rtLinks.some((l) => l.tooltip === 'Open example'),
+  'slice15 hyperlink tooltip xlsx round-trips',
+);
+console.log('sheet slice15 smoke: all ok');
+
+// Slice 16: Page Layout > Page Setup & Scale to Fit.
+import {
+  applyMarginPreset,
+  copyPageSetup,
+  pageSetupInfo,
+  renderHeaderFooter,
+  setHeaderFooter,
+  setPageBreak,
+  setPageSetup,
+  setPrintArea,
+  setPrintTitles,
+} from '../src/lib/sheet-page-setup';
+
+const wb16 = blankWorkbook('Slice16');
+const sheet16 = wb16.sheets[wb16.sheetOrder[0]];
+if (sheet16) sheet16.cellData = { '0': { '0': { v: 'x', t: 1 } } };
+let setup16 = setPageSetup(wb16, {
+  patch: {
+    orientation: 'landscape',
+    paperSize: 'a4',
+    fitToPage: true,
+    fitToWidth: 1,
+    fitToHeight: 0,
+  },
+}).workbook;
+setup16 = applyMarginPreset(setup16, { preset: 'narrow' }).workbook;
+setup16 = setPrintArea(setup16, { ranges: ['A1:B2', 'D1:E2'] }).workbook;
+setup16 = setPrintTitles(setup16, { rows: '1:1', columns: 'A:A' }).workbook;
+setup16 = setPageBreak(setup16, { axis: 'rows', index: 10 }).workbook;
+setup16 = setPageBreak(setup16, { axis: 'columns', index: 3 }).workbook;
+setup16 = setHeaderFooter(setup16, {
+  patch: { oddHeader: '&CPage &P of &N', oddFooter: '&L&A' },
+}).workbook;
+assert(pageSetupInfo(setup16).summary === 'A4 landscape, fit 1×∞', 'slice16 summary');
+assert(
+  renderHeaderFooter(setup16, { page: 2, pages: 5 }).header.center === 'Page 2 of 5',
+  'slice16 header codes render',
+);
+const setupBytes = await workbookToXlsx(setup16);
+const setupRoundTrip = await xlsxToWorkbook(setupBytes, 'Slice16');
+const rtSetup = pageSetupInfo(setupRoundTrip);
+assert(rtSetup.setup.orientation === 'landscape', 'slice16 orientation xlsx round-trip');
+assert(rtSetup.setup.paperSize === 'a4', 'slice16 paper xlsx round-trip');
+assert(rtSetup.setup.margins.left === 0.25, 'slice16 narrow margins xlsx round-trip');
+assert(rtSetup.printAreaRefs.join(',') === 'A1:B2,D1:E2', 'slice16 print area xlsx round-trip');
+assert(rtSetup.setup.printTitles.rows?.end === 0, 'slice16 print titles xlsx round-trip');
+assert(rtSetup.rowBreaks[0] === 10, 'slice16 row break xlsx round-trip');
+assert(rtSetup.setup.columnBreaks[0] === 3, 'slice16 column break xlsx round-trip');
+assert(
+  rtSetup.setup.headerFooter.oddHeader === '&CPage &P of &N',
+  'slice16 header xlsx round-trip',
+);
+assert(copyPageSetup(setup16, {}).copiedTo.length === 0, 'slice16 copy with one sheet');
+console.log('sheet slice16 smoke: all ok');
+
+// Slice 17: Page Layout > Themes.
+import { applyTheme, saveCustomTheme, setThemeColors, themeInfo } from '../src/lib/sheet-themes';
+import { buildThemeFile, parseThemeFile } from '../src/server/sheet-theme-file';
+
+const wb17 = blankWorkbook('Slice17');
+const sheet17 = wb17.sheets[wb17.sheetOrder[0]];
+if (sheet17) {
+  sheet17.tabColor = '#4472c4';
+  sheet17.cellData = {
+    '0': { '0': { v: 'head', t: 1, s: { ff: 'Calibri Light', bg: { rgb: '#4472c4' } } } },
+  };
+}
+let themed17 = applyTheme(wb17, { themeId: 'Facet' });
+assert(themed17.workbook.theme.name === 'Facet', 'slice17 gallery apply');
+assert(themed17.recoloured >= 2 && themed17.refonted >= 1, 'slice17 recolour/refont counts');
+themed17 = setThemeColors(themed17.workbook, { colors: { accent1: '#123abc' } });
+assert(themed17.workbook.theme.colors.accent1 === '#123abc', 'slice17 custom colour');
+const saved17 = saveCustomTheme(themed17.workbook, { name: 'Smoke Theme' }).workbook;
+assert(themeInfo(saved17).customThemes.length === 1, 'slice17 custom theme saved');
+const themeBytes = await workbookToXlsx(saved17);
+const themeRoundTrip = await xlsxToWorkbook(themeBytes, 'Slice17');
+assert(themeRoundTrip.theme.name === 'Smoke Theme', 'slice17 theme name xlsx round-trip');
+assert(themeRoundTrip.theme.colors.accent1 === '#123abc', 'slice17 theme colour xlsx round-trip');
+assert(
+  themeRoundTrip.theme.majorFont === saved17.theme.majorFont,
+  'slice17 theme font xlsx round-trip',
+);
+const thmx = await buildThemeFile(saved17);
+assert(thmx.fileName === 'Smoke Theme.thmx', 'slice17 thmx file name');
+const parsedThmx = await parseThemeFile(Buffer.from(thmx.dataBase64, 'base64'));
+assert(
+  parsedThmx.name === 'Smoke Theme' && parsedThmx.colors.accent1 === '#123abc',
+  'slice17 thmx round-trip',
+);
+console.log('sheet slice17 smoke: all ok');
+
+// Slice 15: Home Styles cell styles.
+// Home Styles: named cell styles core (docs/plans/sheet-cell-styles.md).
+import {
+  applyCellStyle as applyCellStyle15,
+  applyCellStyle as applyNamedCellStyle,
+  cellStyleFromSelection,
+  deleteCellStyle,
+  duplicateCellStyle,
+  listCellStyles,
+  mergeCellStyles as mergeCellStyles15,
+  mergeCellStyles as mergeNamedCellStyles,
+  cellStyleCatalogue as namedCellStyleCatalogue,
+  upsertCellStyle as upsertCellStyle15,
+  upsertCellStyle as upsertNamedCellStyle,
+} from '../src/lib/sheet-cell-styles';
+
+{
+  const wb15 = blankWorkbook('Slice15');
+  const sheet15 = wb15.sheets[wb15.sheetOrder[0]];
+  sheet15.cellData = {
+    '0': { '0': { v: 'Head', t: 1 }, '1': { v: 42, t: 2 } },
+    '1': { '0': { v: 'x', t: 1 } },
+  };
+  assert(
+    listCellStyles(wb15).some((s) => s.name === 'Good'),
+    'slice15 catalogue',
+  );
+  const good15 = applyCellStyle15(wb15, { range: 'A1:B1', styleName: 'Good' });
+  assert(good15.applied === 2, 'slice15 apply count');
+  const custom15 = upsertCellStyle15(good15.workbook, {
+    name: 'Smoke Style',
+    format: { fillColor: '#ddeeff', bold: true, numberFormat: '0.00' },
+    protection: { locked: false, hidden: true },
+  }).workbook;
+  const applied15 = applyCellStyle15(custom15, { range: 'B1', styleName: 'Smoke Style' }).workbook;
+  assert(
+    duplicateCellStyle(applied15, { sourceName: 'Smoke Style' }).name === 'Smoke Style Copy',
+    'slice15 duplicate',
+  );
+  assert(
+    cellStyleFromSelection(applied15, { range: 'B1', name: 'From B1' }).style.format.fillColor ===
+      '#ddeeff',
+    'slice15 from selection',
+  );
+  assert(deleteCellStyle(applied15, { name: 'Good' }).unassigned === 1, 'slice15 delete unassigns');
+  const merged15 = mergeCellStyles15(wb15, { sourceWorkbook: applied15 });
+  assert(merged15.added.includes('Smoke Style'), 'slice15 merge adds');
+  const styleBytes = await workbookToXlsx(applied15);
+  const styleRoundTrip = await xlsxToWorkbook(styleBytes, 'Slice15');
+  assert(
+    styleRoundTrip.cellStyles.some(
+      (s) => s.name === 'Smoke Style' && s.format.fillColor === '#ddeeff' && s.protection?.hidden,
+    ),
+    'slice15 named style definition xlsx round-trips',
+  );
+  assert(
+    styleRoundTrip.cellStyleAssignments[styleRoundTrip.sheetOrder[0]]?.['0,1'] === 'Smoke Style',
+    'slice15 assignment xlsx round-trips',
+  );
+  assert(
+    styleRoundTrip.cellStyleAssignments[styleRoundTrip.sheetOrder[0]]?.['0,0'] === 'Good',
+    'slice15 built-in assignment xlsx round-trips',
+  );
+  console.log('sheet slice15 smoke: all ok');
+}
+
+// Home Styles: cell styles core (docs/plans/sheet-cell-styles.md).
+let wbStyles = blankWorkbook('CellStyles');
+wbStyles.sheets[wbStyles.sheetOrder[0]].cellData = {
+  '0': { '0': { v: 'x', t: 1 }, '1': { v: 2, t: 2 } },
+  '1': { '0': { v: 'y', t: 1 } },
+};
+assert(
+  namedCellStyleCatalogue().styles.some((style) => style.name === 'Check Cell'),
+  'cell styles catalogue has built-ins',
+);
+wbStyles = applyNamedCellStyle(wbStyles, { range: 'A1:B1', styleName: 'Good' }).workbook;
+wbStyles = upsertNamedCellStyle(wbStyles, {
+  name: 'Brand',
+  format: { bold: true, fillColor: '#123456', fontColor: '#ffffff', numberFormat: '0.00%' },
+  protection: { locked: false, hidden: true },
+}).workbook;
+wbStyles = applyNamedCellStyle(wbStyles, { range: 'A2', styleName: 'Brand' }).workbook;
+wbStyles = cellStyleFromSelection(wbStyles, { range: 'A1', name: 'Captured Good' }).workbook;
+wbStyles = deleteCellStyle(wbStyles, { name: 'Bad' }).workbook;
+const mergedStyles = mergeNamedCellStyles(blankWorkbook('MergeTarget'), {
+  source: wbStyles,
+  onConflict: 'rename',
+});
+assert(
+  mergedStyles.outcomes.some((o) => o.name === 'Brand' && o.action === 'added'),
+  'cell styles merge adds custom style',
+);
+const cellStyleBytes = await workbookToXlsx(wbStyles);
+const cellStyleRoundTrip = await xlsxToWorkbook(cellStyleBytes, 'CellStyles');
+assert(
+  cellStyleRoundTrip.cellStyles.some((style) => style.name === 'Brand'),
+  'cell style definition xlsx round-trips',
+);
+assert(
+  cellStyleRoundTrip.cellStyleAssignments[cellStyleRoundTrip.sheetOrder[0]]?.['0,0'] ===
+    'Captured Good' &&
+    cellStyleRoundTrip.cellStyleAssignments[cellStyleRoundTrip.sheetOrder[0]]?.['0,1'] === 'Good',
+  'captured style assignment xlsx round-trips',
+);
+assert(
+  cellStyleRoundTrip.deletedBuiltInCellStyles.includes('Bad'),
+  'deleted built-in cell style xlsx round-trips',
+);
+console.log('sheet cell styles smoke: all ok');

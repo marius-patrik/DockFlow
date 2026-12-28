@@ -13,6 +13,26 @@
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { DEFAULT_PAGE_SETUP } from '../src/lib/document';
 import {
+  checkAccessibility,
+  collectAltTextTargets,
+  structureTree,
+  validateCaptions,
+} from '../src/lib/document/accessibility';
+import {
+  applyMathAutoCorrect,
+  equationToMathMl,
+  equationToOmml,
+  latexToEquation,
+  mathMlToEquation,
+  ommlToEquation,
+} from '../src/lib/document/equations';
+import {
+  bookletSides,
+  parsePageRange as parsePrintRange,
+  planPrintJob,
+  printWhatContent,
+} from '../src/lib/document/printing';
+import {
   convertToPdf,
   pandocConvert,
   toolVersions,
@@ -304,5 +324,97 @@ check(
   extractedDoc.content?.some((node) => node.type === 'paragraph') === true,
 );
 
+// 8. Equations §16 ----------------------------------------------------------
+check('equations: autocorrect', applyMathAutoCorrect('\\alpha -> \\infty') === 'α → ∞');
+check(
+  'equations: OMML round-trip',
+  ommlToEquation(equationToOmml('\\frac{a}{b}')).includes('\\frac{a}{b}'),
+);
+check(
+  'equations: MathML round-trip',
+  mathMlToEquation(equationToMathMl('x^{2}')).includes('x^{2}'),
+);
+check('equations: LaTeX input', latexToEquation('$\\dfrac{a}{b}$') === '\\frac{a}{b}');
+
+// 9. Accessibility §17 ------------------------------------------------------
+const a11yDoc = {
+  type: 'doc',
+  content: [
+    { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Report' }] },
+    { type: 'image', attrs: { src: 'team-photo.png' } },
+  ],
+};
+const a11yReport = checkAccessibility(a11yDoc, {});
+check(
+  'accessibility: checker flags missing alt/title/language',
+  ['missing-alt-text', 'missing-title', 'missing-language'].every((rule) =>
+    a11yReport.issues.some((issue) => issue.rule === rule),
+  ),
+);
+check(
+  'accessibility: alt targets + structure manifest',
+  collectAltTextTargets(a11yDoc).length === 1 &&
+    structureTree(a11yDoc, { title: 'Report', language: 'en' }).children?.[0].tag === 'H1',
+);
+check(
+  'accessibility: WebVTT captions validate',
+  validateCaptions('WEBVTT\n\n00:00.000 --> 00:01.000\nHello\n').valid,
+);
+
+// 10. Printing §18 ----------------------------------------------------------
+check(
+  'printing: section page ranges',
+  parsePrintRange('p1s2,1,5-6', 8, [
+    { startPage: 1, pageCount: 3 },
+    { startPage: 4, pageCount: 5 },
+  ]).pages.join(',') === '4,1,5,6',
+);
+check(
+  'printing: booklet imposition + collated plan',
+  bookletSides([1, 2, 3, 4])[0].join(',') === '4,1' &&
+    planPrintJob({ copies: 2, collate: true }, { pageCount: 2 }).summary.sheets === 4,
+);
+check(
+  'printing: print-what styles listing',
+  printWhatContent('styles', { styles: [{ name: 'Normal', kind: 'paragraph' }] }).lines[0] ===
+    'Normal (paragraph)',
+);
+
+// 8. Tables §14 engine ------------------------------------------------------
+{
+  const {
+    evaluateTableFormula,
+    mergeCells,
+    normalizeGrid,
+    normalizeTableProperties,
+    resolveTableStyle,
+    sortTable,
+  } = await import('../src/lib/document/tables');
+  const tableGrid = normalizeGrid([
+    ['Name', 'Qty'],
+    ['Pears', '5'],
+    ['Apples', '3'],
+    ['Total', ''],
+  ]);
+  check(
+    'tables: style resolves header shading',
+    resolveTableStyle(normalizeTableProperties({ styleId: 'light-shading' } as never), 4, 2)[0][0]
+      .shading === '#4472c4',
+  );
+  check(
+    'tables: sort keeps header',
+    sortTable(tableGrid.slice(0, 3), [{ column: 0, direction: 'ascending', type: 'text' }])[1][0]
+      .text === 'Apples',
+  );
+  check('tables: merge cells spans', mergeCells(tableGrid, 1, 0, 1, 1)[1][0].colspan === 2);
+  check(
+    'tables: SUM(ABOVE) formula',
+    evaluateTableFormula(
+      '=SUM(ABOVE)',
+      tableGrid.map((row) => row.map((cell) => cell.text)),
+      { row: 3, col: 1 },
+    ).value === 8,
+  );
+}
 console.log(failures === 0 ? '\nAll document smoke checks passed.' : `\n${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);

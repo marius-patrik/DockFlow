@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import type { ToolbarContributions } from '@/lib/toolbar';
 import type { AudioEffectsState } from '@/lib/video-audio';
+import { formatAudioTrackLabel } from '@/lib/video-audio-codecs';
 import {
   DEFAULT_EFFECTS,
   DEINTERLACE_MODES,
@@ -283,15 +284,23 @@ export function buildVideoToolbarContributions(params: VideoToolbarParams): Tool
         id: 'video.audio',
         label: 'Audio track',
         icon: AudioLines,
-        disabled: !opened || opened.audioTracks.length < 2,
-        submenu: (opened?.audioTracks ?? []).map((track) => ({
-          id: `video.audio.${track.index}`,
-          label: `${track.language ?? 'und'} — ${track.title ?? track.codec}${track.channels ? ` ${track.channels}ch` : ''}`,
-          checked:
-            options.audioStream === track.index ||
-            (options.audioStream === null && track.isDefault),
-          onSelect: () => reopen({ ...options, audioStream: track.index }),
-        })),
+        disabled: !opened || opened.audioTracks.length < 1,
+        submenu: [
+          {
+            id: 'video.audio.none',
+            label: 'None (video only)',
+            checked: options.audioStream === -1,
+            onSelect: () => reopen({ ...options, audioStream: -1 }),
+          },
+          ...(opened?.audioTracks ?? []).map((track) => ({
+            id: `video.audio.${track.index}`,
+            label: formatAudioTrackLabel(track),
+            checked:
+              options.audioStream === track.index ||
+              (options.audioStream === null && track.isDefault),
+            onSelect: () => reopen({ ...options, audioStream: track.index }),
+          })),
+        ],
       },
       {
         id: 'video.chapters',

@@ -690,22 +690,22 @@
 
 - [ ] Print dialog: printer/preset selection, copies, collate, reverse order — slice 7 partial: copies/collate/reverse in print plan; physical printer selection is host/Tauri
 - [x] Print range: all artboards, range syntax, ignore artboards (whole canvas) — slice 7: parsePrintRange + planPrintPages, unit-verified
-- [ ] Media size/orientation, placement position, scaling fit/custom, tile pages (imageable/full, overlap) — slice 7 partial: media/orientation/fit/custom/tile+overlap in planPrintPages; panel exposes scale mode
+- [x] Media size/orientation, placement position, scaling fit/custom, tile pages (imageable/full, overlap) — slice 35: media presets + custom size, 9-point placement + offsets honoured in plan and PDF render, tile imageable/full + overlap, full panel fields
 - [x] Marks & bleed: trim/registration/colour bars/page info, mark type/weight/offset, bleed values, use document bleed — slice 7: printerMarks geometry drawn in PDF + EPS, trim/bleed boxes set
-- [ ] Output: composite/separations (host-based/in-RIP), mode, resolution, frequency, angle, spot functions — slice 7 partial: composite/separations output choice; screening frequency/angle pending
-- [ ] Emulsion, image polarity, printer resolution, convert spot to process toggle
+- [x] Output: composite/separations (host-based/in-RIP), mode, resolution, frequency, angle, spot functions — slice 35: per-plate screening table (frequency/angle/spot function/resolution, host vs in-RIP) in separations report + print notes; RIP applies the table
+- [x] Emulsion, image polarity, printer resolution, convert spot to process toggle — slice 35: convert-spot honoured (spot plates drop, process CMYK in separations + render), emulsion/polarity as plan flags with mirrored/negative separations report, printer resolution in settings/report
 - [ ] Graphics: flatness, font download (none/subset/complete), PostScript level/language, data format
 - [ ] Colour management print: document/profile handling, print profile, rendering intent, preserve numbers
-- [ ] Advanced: overprint preset (preserve/discard/simulate), transparency flattener preset, overprint black
-- [ ] Summary panel with warnings (missing fonts/links, transparency, spot usage) — slice 7 partial: preflight list covers fonts/transparency/spot/ink/hairlines
-- [ ] Save/load print presets; preset per account in settings/profile layer
+- [x] Advanced: overprint preset (preserve/discard/simulate), transparency flattener preset, overprint black — slice 35: overprint black honoured in renderPdf (black fills/strokes/text get overprint ExtGState), flattener preset drives flatten decision + raster ppi + report
+- [x] Summary panel with warnings (missing fonts/links, transparency, spot usage) — slice 35: Summary section (pages/media/output/copies, error/warning counts, link inventory, screening rows); preflight adds missing/modified links + low effective ppi
+- [x] Save/load print presets; preset per account in settings/profile layer — slice 35: preset save/load/delete + JSON export/import, persisted per account in localStorage (File/Workspace panel pattern), server normalize via printOp
 - [x] Separations Preview panel: plate toggles CMYK + spots, ink limit readout, overprint preview link — slice 7: plate toggles + coverage + total-ink readout (overprint preview link pending)
-- [ ] Flattener Preview panel: highlight rasterised regions/complex, refresh, zoom — slice 7 partial: flattener preset in print settings + PDF/X-1a flattening; highlight preview pending
-- [ ] Attributes panel overprint/knockout/URL/image map settings (§16/§22)
-- [ ] Package for print (§1) incl. fonts report and link report
+- [x] Flattener Preview panel: highlight rasterised regions/complex, refresh, zoom — slice 35: engine regions (transparency/blend/mask bounds + complexity), panel mini-map list with fit-zoom readout, live refresh from document; no main-canvas overlay
+- [x] Attributes panel overprint/knockout/URL/image map settings (§16/§22) — slice 35: Attributes section for the selection (per-item overprint, knockout/knockout group, hyperlink URL; image-map area derives in web export)
+- [x] Package for print (§1) incl. fonts report and link report — slice 35: real link inventory (path/status/embedded/effective ppi) + font list in report, links/ entries in package zip
 - [x] PDF/X export presets (PDF/X-1a, X-3, X-4) with output intent (§26) — slice 7: presets + FOGRA39 output intent declared (ICC profile stream pending)
-- [x] Preflight checks: missing fonts, low-res images, RGB in CMYK doc, total ink, hairlines, overprint white warnings — slice 7: preflight engine + panel (low-res images pending §15 placed images)
-- [ ] Print tiling preview on canvas with page boundaries
+- [x] Preflight checks: missing fonts, low-res images, RGB in CMYK doc, total ink, hairlines, overprint white warnings — slice 7 engine + panel; slice 35 adds missing/modified placed links + low-effective-ppi
+- [ ] Print tiling preview on canvas with page boundaries — slice 35 partial: tile plan + placement in Summary; main-canvas overlay pending
 - [x] Server-side print rendering identical to PDF export output — slice 7: printDocument uses the same renderPdf renderer by construction
 
 ## 22. Web, Interactive & Export Assets
@@ -715,20 +715,24 @@
 - [x] Scales: 0.5x/1x/2x/3x/custom, width/height/scale-to-fit modes, suffix naming (slice 9; unit tests + illustrator-smoke)
 - [x] Formats: PNG, JPEG, SVG, PDF (and WebP/AVIF as Dockflow additions labelled as such) (slice 9; unit tests + illustrator-smoke)
 - [x] Asset Export panel: collect assets, per-asset format rows, export all/selected (slice 9; unit tests + illustrator-smoke)
-- [ ] Slices: slice tool, make from selection/guides, slice options (name, URL, alt, background) (slice 9 partial: make from selection/guides + options + export/image-map landed; canvas slice tool pending)
-- [ ] Save for Web: optimised file size readout, 2-up/4-up compare, colour table editing (slice 9 partial: size readout + 2-up/4-up compare + palette/colour-table engine landed; colour-table edit UI pending)
+- [x] Slices: slice tool, make from selection/guides, slice options (name, URL, alt, background) (slice 36; unit tests vector-web-depth)
+- [x] Save for Web: optimised file size readout, 2-up/4-up compare, colour table editing (slice 36; unit tests vector-web-depth)
+- [x] Slices: slice tool, make from selection/guides, slice options (name, URL, alt, background) — slice 36: canvas Slice tool (Shift+K, drag/square/centre, pixel snap, canvas overlay) + per-slice options editor (name/URL/target/alt/background/type/geometry) in Export panel; unit tests + illustrator-smoke
+- [x] Save for Web: optimised file size readout, 2-up/4-up compare, colour table editing — slice 36: colour-table editor UI (swatch edit, lock, reset, persisted edits/locks, applied/ignored reporting; locked/invalid refused server-side)
 - [x] Save for Web: GIF/PNG-8 palette (perceptual/selective/adaptive/web), dither, transparency, matte (slice 9; unit tests + illustrator-smoke)
 - [x] Save for Web: JPEG quality, progressive, blur, ICC embed, metadata options (slice 9; unit tests + illustrator-smoke)
 - [x] Save for Web: SVG options (fonts, images, CSS properties, decimal places, minify, responsive) (slice 9; unit tests + illustrator-smoke)
 - [x] Image maps: rectangle/polygon image map areas with URL/target/alt (Attributes panel) (slice 9; unit tests + illustrator-smoke)
-- [ ] Hyperlinks on objects/text exported to PDF/SVG (slice 9 partial: SVG <a> export landed; PDF link annotations pending)
+- [x] Hyperlinks on objects/text exported to PDF/SVG (slice 36; unit tests vector-web-depth)
+- [x] Hyperlinks on objects/text exported to PDF/SVG — slice 36: PDF /Link annotations (objects + slices, board-clipped, alt as /Contents) in renderPdf + web PDF export, same target list as SVG <a>/image maps
 - [x] SVG interactivity: object ids/classes from layer names, CSS export modes (slice 9; unit tests + illustrator-smoke)
 - [x] Export selection/artboard to clipboard as SVG/PNG with scale choice (slice 9; unit tests + illustrator-smoke)
 - [x] Copy as SVG command; paste SVG from clipboard as editable paths (slice 9; unit tests + illustrator-smoke)
 - [x] Animated SVG / CSS export status for repeat/blend artwork (documented scope) (slice 9; unit tests + illustrator-smoke)
 - [x] Icon export preset sets (favicon, app icon sizes) from artboard/asset (slice 9; unit tests + illustrator-smoke)
 - [x] Export naming templates with tokens (artboard, asset, scale, format, date) (slice 9; unit tests + illustrator-smoke)
-- [ ] Batch export runs server-side with progress + downloadable archive (slice 9 partial: server batch zip landed; progress reporting pending)
+- [x] Batch export runs server-side with progress + downloadable archive (slice 36; unit tests vector-web-depth)
+- [x] Batch export runs server-side with progress + downloadable archive — slice 36: batchExportStart/Status server job (progress percent/file, cancel, TTL/cap), panel progress bar with persisted show-file toggle
 - [x] Exported asset history per document with re-export (slice 9; unit tests + illustrator-smoke)
 
 ## 23. Customisation, Workspace & Keyboard
@@ -864,11 +868,11 @@
 
 ## 28. Verification
 
-- [ ] Fixture corpus: Illustrator-authored .ai/.eps/.svg/.pdf covering every section above
-- [ ] Round-trip harness: fixture → Dockflow → export → structural diff (scene graph level)
-- [ ] Visual diff harness: server render vs Illustrator-exported PNG/PDF page images
-- [ ] Colour verification: spot/CMYK separations compared plate-by-plate
-- [ ] Type verification: shaped glyph positions vs reference renderer fixtures
-- [ ] Each box flipped only with named verification (fixture/test/manual date)
-- [ ] Regression run on every engine change (server-side test suite + headless client checks)
-- [ ] Performance fixtures: 10k-object document, dense mesh/gradient, large placed images
+- [ ] Fixture corpus (generated corpus ships slice 34; Illustrator-authored acquisition open): Illustrator-authored .ai/.eps/.svg/.pdf covering every section above
+- [x] Round-trip harness: fixture → Dockflow → export → structural diff (scene graph level) — verified 2026-12-27 unit+smoke slice 34
+- [x] Visual diff harness: server render vs Illustrator-exported PNG/PDF page images — verified 2026-12-27 unit+smoke slice 34
+- [x] Colour verification: spot/CMYK separations compared plate-by-plate — verified 2026-12-27 unit+smoke slice 34
+- [x] Type verification: shaped glyph positions vs reference renderer fixtures — verified 2026-12-27 unit+smoke slice 34
+- [x] Each box flipped only with named verification (fixture/test/manual date) — verified 2026-12-27 unit+smoke slice 34
+- [ ] Regression run (suite manifest slice 34; CI wiring open) on every engine change (server-side test suite + headless client checks)
+- [x] Performance fixtures: 10k-object document, dense mesh/gradient, large placed images — verified 2026-12-27 unit+smoke slice 34

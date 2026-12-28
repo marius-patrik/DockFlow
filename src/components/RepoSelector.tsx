@@ -51,6 +51,13 @@ export function RepoSelector({ region }: { region: ShellRegionId }) {
   const [debounced, setDebounced] = useState('');
   const [pendingGithub, setPendingGithub] = useState<GithubRepoRow | null>(null);
 
+  // file.open-folder (VS Code Open Folder): open the workspace picker.
+  useEffect(() => {
+    const onOpenFolder = () => setOpen(true);
+    window.addEventListener('dockflow:open-folder', onOpenFolder);
+    return () => window.removeEventListener('dockflow:open-folder', onOpenFolder);
+  }, []);
+
   useEffect(() => {
     const timer = setTimeout(() => setDebounced(query.trim()), 300);
     return () => clearTimeout(timer);
@@ -218,11 +225,11 @@ export function RepoSelector({ region }: { region: ShellRegionId }) {
         {pendingGithub ? (
           <div className="grid gap-3 p-4">
             <div className="grid gap-1">
-              <p className="flex items-center gap-2 font-medium">
+              <div className="flex items-center gap-2 font-medium">
                 <Github className="size-4" />
                 {pendingGithub.fullName}
                 {pendingGithub.private ? <Lock className="size-3.5 text-muted-foreground" /> : null}
-              </p>
+              </div>
               {pendingGithub.description ? (
                 <p className="text-sm text-muted-foreground">{pendingGithub.description}</p>
               ) : null}
