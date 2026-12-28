@@ -810,3 +810,75 @@ export function imageWheelZooms(
   if (event.ctrlKey || event.metaKey) return true;
   return prefs?.tools?.zoomWithScrollWheel === true;
 }
+
+/* settings-dead-b2: interface/tools/transparency preferences wired. */
+
+const prefBool = (prefs: ImagePreferences | undefined, cat: string, key: string, fallback: boolean) =>
+  typeof prefs?.[cat]?.[key] === 'boolean' ? (prefs[cat][key] as boolean) : fallback;
+
+/** Root font scaling from uiScaling (stock 100%) × uiFontSize (stock small). */
+export function imageUiFontScale(prefs: ImagePreferences | undefined): number {
+  const scaling = prefs?.interface?.uiScaling;
+  const base = typeof scaling === 'number' && scaling > 0 ? scaling / 100 : 1;
+  const size = prefs?.interface?.uiFontSize;
+  return base * (size === 'large' ? 1.25 : size === 'medium' ? 1.125 : 1);
+}
+
+export function imageShowTooltips(prefs: ImagePreferences | undefined): boolean {
+  return prefBool(prefs, 'interface', 'showTooltips', true);
+}
+
+/** Canvas cursor: hand grabs; precise/rich cursor prefs shape the rest. */
+export function imageCanvasCursor(
+  prefs: ImagePreferences | undefined,
+  tool: string,
+): string {
+  if (tool === 'hand') return 'grab';
+  if (prefBool(prefs, 'tools', 'preciseCursors', false)) return 'crosshair';
+  return prefBool(prefs, 'tools', 'richCursors', true) ? 'crosshair' : 'default';
+}
+
+/** Wheel zoom factor: scrubby+animated = proportional, else fixed step. */
+export function imageZoomFactor(prefs: ImagePreferences | undefined, deltaY: number): number {
+  const scrubby = prefBool(prefs, 'tools', 'scrubbyZoom', true);
+  const animated = prefBool(prefs, 'tools', 'animatedZoom', true);
+  return scrubby && animated ? Math.exp(-deltaY / 240) : deltaY < 0 ? 1.1 : 0.9;
+}
+
+/** Pan clamp when overscroll is off (stock on = free pan). */
+export function imageClampPan(
+  prefs: ImagePreferences | undefined,
+  pan: { panX: number; panY: number },
+  limit: number,
+): { panX: number; panY: number } {
+  if (prefBool(prefs, 'tools', 'overscroll', true)) return pan;
+  const clamp = (v: number) => Math.min(limit, Math.max(-limit, v));
+  return { panX: clamp(pan.panX), panY: clamp(pan.panY) };
+}
+
+/**
+ * Transparency checker: divisions + colours. Catalogue defaults
+ * (#ffffff/#cccccc, medium) keep the stock shader greys exactly.
+ */
+export function imageChecker(prefs: ImagePreferences | undefined): {
+  divisions: number;
+  colour1: [number, number, number];
+  colour2: [number, number, number];
+} {
+  const hex = (value: unknown, stock: [number, number, number]): [number, number, number] =>
+    typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)
+      ? [
+          parseInt(value.slice(1, 3), 16) / 255,
+          parseInt(value.slice(3, 5), 16) / 255,
+          parseInt(value.slice(5, 7), 16) / 255,
+        ]
+      : stock;
+  const c1 = prefs?.transparencyGamut?.gridColour1;
+  const c2 = prefs?.transparencyGamut?.gridColour2;
+  const size = prefs?.transparencyGamut?.gridSize;
+  return {
+    divisions: size === 'none' ? 0 : size === 'small' ? 64 : size === 'large' ? 16 : 32,
+    colour1: c1 === '#ffffff' || c1 === undefined ? [0.85, 0.85, 0.85] : hex(c1, [0.85, 0.85, 0.85]),
+    colour2: c2 === '#cccccc' || c2 === undefined ? [0.65, 0.65, 0.65] : hex(c2, [0.65, 0.65, 0.65]),
+  };
+}
