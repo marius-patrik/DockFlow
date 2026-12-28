@@ -9,7 +9,7 @@
  * retries — surfaces to the caller (sync-status element).
  */
 
-function isConflictError(error: unknown): boolean {
+export function isConflictError(error: unknown): boolean {
   if (typeof error !== 'object' || error === null) return false;
   const shaped = error as {
     data?: { code?: unknown; httpStatus?: unknown };
