@@ -418,6 +418,12 @@ export default {
     diagramConnected: 'Shapes connected.',
     diagramAligned: 'Selection aligned.',
     diagramDistributed: 'Selection distributed.',
+    archiveConversation: 'Archive conversation',
+    unarchiveConversation: 'Unarchive conversation',
+    archivedConversations: 'Archived',
+    conversationArchived: 'Conversation archived',
+    conversationUnarchived: 'Conversation restored from archive',
+    archiveFailed: 'Archive failed',
     suggestedTitle: 'Suggested prompts',
     suggested: {
       explainContext: 'Explain the attached context',

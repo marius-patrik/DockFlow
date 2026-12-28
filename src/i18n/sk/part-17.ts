@@ -590,6 +590,12 @@ export default {
     diagramConnected: 'Tvary prepojené.',
     diagramAligned: 'Výber zarovnaný.',
     diagramDistributed: 'Výber rozložený.',
+    archiveConversation: 'Archivovať konverzáciu',
+    unarchiveConversation: 'Obnoviť z archívu',
+    archivedConversations: 'Archivované',
+    conversationArchived: 'Konverzácia archivovaná',
+    conversationUnarchived: 'Konverzácia obnovená z archívu',
+    archiveFailed: 'Archivácia sa nepodarila',
     suggestedTitle: 'Navrhované dotazy',
     suggested: {
       explainContext: 'Vysvetli priložený kontext',

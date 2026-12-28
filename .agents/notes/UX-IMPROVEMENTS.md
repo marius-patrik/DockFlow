@@ -857,6 +857,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   Attachments/chips are not persisted.)
 - [ ] **P1** Conversation search/rename/archive/export; message actions
   (copy, branch, quote); code blocks with copy/run/open-in-editor.
+  (Search + rename shipped earlier; archive shipped 2026-12-28:
+  `archived_at` + `chat.conversations.setArchived`, Archived sidebar
+  group, toolbar/context Archive/Unarchive, EN/CS/SK, grouping unit
+  tests. Export/message-actions slices are separate branches.)
 - [ ] **P1** Agent permission requests: exact action, scope, remember
   choice, audit trail.
 - [ ] **P2** Suggested prompts per context; voice input. (TODO row 63:

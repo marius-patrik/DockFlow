@@ -18,6 +18,7 @@ import { useChatContributions } from '@/components/chat/use-chat-contributions';
 import { isUnauthorized, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
+import { groupConversations } from '@/lib/panel-ux/group-conversations';
 import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
@@ -234,6 +235,21 @@ export function ChatPanel() {
     }
   };
 
+  const setArchived = async (conversation: Conversation, archived: boolean) => {
+    try {
+      await client.chat.conversations.setArchived.mutate({ id: conversation.id, archived });
+      invalidateConversations();
+      toast.add({
+        title: archived ? t('panelUx.conversationArchived') : t('panelUx.conversationUnarchived'),
+      });
+    } catch (error) {
+      toast.add({
+        title: t('panelUx.archiveFailed'),
+        description: error instanceof Error ? error.message : undefined,
+      });
+    }
+  };
+
   const requestDelete = (conversation: Conversation) => {
     if (confirmDestructiveEnabled()) setDeleteTarget(conversation);
     else void remove(conversation);
@@ -273,6 +289,7 @@ export function ChatPanel() {
     select,
     requestRename,
     requestDelete,
+    setArchived: (conversation, archived) => void setArchived(conversation, archived),
     refreshAll,
   });
 
@@ -286,12 +303,7 @@ export function ChatPanel() {
     conversationTitle(conversation, t('newChat')).toLowerCase().includes(query) ||
     (conversation.model ?? '').toLowerCase().includes(query) ||
     (conversation.agentId ?? '').toLowerCase().includes(query);
-  const chatConversations = conversations.filter(
-    (entry) => entry.kind === 'chat' && matches(entry),
-  );
-  const agentConversations = conversations.filter(
-    (entry) => entry.kind === 'acp' && matches(entry),
-  );
+  const grouped = groupConversations(conversations.filter(matches));
 
   return (
     <div data-chat-panel className="flex h-full">
@@ -300,8 +312,9 @@ export function ChatPanel() {
           agents={agents}
           assistantConversation={assistantConversation}
           assistantPending={assistantQuery.isPending}
-          chatConversations={chatConversations}
-          agentConversations={agentConversations}
+          chatConversations={grouped.chats}
+          agentConversations={grouped.agents}
+          archivedConversations={grouped.archived}
           selectedId={selectedId}
           search={search}
           onSearchChange={setSearch}
