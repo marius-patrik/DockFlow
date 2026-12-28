@@ -216,7 +216,7 @@
 - [ ] Incoming/outgoing changes sections, graph view (source control graph with commits, branches, tags)
 - [ ] Stashes, tags, remotes management via commands/menus
 - [ ] Merge conflict handling: open merge editor, accept options
-- [ ] Git blame annotations (toggle), timeline integration — 2026-12-27: current-line blame annotation done via `git.blameEditorDecorationEnabled` (slice 9 long tail 3); timeline remains
+- [ ] Git blame annotations (toggle), timeline integration — 2026-12-27: current-line blame annotation done via `git.blame.editorDecoration.enabled` (exact VS Code key renamed 2026-12-28, EN/CS/SK relative age); timeline remains
 - [ ] SCM input colours, decoration colours (gitDecoration.*)
 - [ ] Multiple repositories, repository picker, submodules
 
@@ -523,7 +523,7 @@
 - [x] Setting `git.confirmSync` — 2026-12-27 slice 9 as general `git.confirmSync` (theme-managed); Source Control Sync (pull then push) asks first
 - [x] Setting `git.enableSmartCommit` — 2026-12-27 slice 9 as general `git.enableSmartCommit` (theme-managed; VS Code profile ships true); commit with nothing staged stages all first
 - [x] Setting `git.decorations.enabled` — 2026-12-27 slice 9 long tail as general `git.decorationsEnabled` (theme-managed); master switch ANDed with explorer decoration badges/colours in Explorer
-- [x] Setting `git.blame.editorDecoration.enabled` — 2026-12-27 slice 9 long tail 3 as general `git.blameEditorDecorationEnabled` (theme-managed, default off as VS Code); current-line author/age/summary annotation from host-gated `git.blame` (local + SSH, auto-MCP)
+- [x] Setting `git.blame.editorDecoration.enabled` — 2026-12-27 slice 9 long tail 3, renamed to exact key 2026-12-28 (theme-managed, stock default off); current-line author/age/summary annotation from host-gated `git.blame` (local + SSH, auto-MCP), age + uncommitted label EN/CS/SK
 - [ ] Setting `git.openRepositoryInParentFolders`
 - [ ] Setting `debug.toolBarLocation`
 - [ ] Setting `debug.openDebug`

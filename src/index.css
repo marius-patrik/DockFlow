@@ -5581,7 +5581,7 @@ html .monaco-editor .rename-box {
   overflow: hidden;
 }
 /* Search-open match decoration (§10): theme vars, replaced per reveal. */
-/* Current-line git blame annotation (git.blameEditorDecorationEnabled). */
+/* Current-line git blame annotation (git.blame.editorDecoration.enabled). */
 .monaco-editor .dockflow-git-blame {
   color: var(--muted-foreground);
   opacity: 0.75;
