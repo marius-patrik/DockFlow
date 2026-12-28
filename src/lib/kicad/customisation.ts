@@ -1655,3 +1655,43 @@ export function cycleSelection<T extends PlaceableItem>(
   if (index === -1) return ordered[direction === 1 ? 0 : ordered.length - 1]!.uuid;
   return ordered[(index + direction + ordered.length) % ordered.length]!.uuid;
 }
+
+/**
+ * Pin snap (settings-dead-b): nearest pin connection point within
+ * `toleranceMm` of `point`, else null. Wired in KicadPanel.toSheet
+ * behind `snapToPins` so wire/placement endpoints land exactly on
+ * pins instead of only on the grid.
+ */
+export function nearestPinSnap(
+  point: { x: number; y: number },
+  pins: ReadonlyArray<{ x: number; y: number }>,
+  toleranceMm: number,
+): { x: number; y: number } | null {
+  if (!(toleranceMm > 0)) return null;
+  let best: { x: number; y: number } | null = null;
+  let bestDistance = toleranceMm;
+  for (const pin of pins) {
+    const distance = Math.hypot(pin.x - point.x, pin.y - point.y);
+    if (distance <= bestDistance) {
+      best = pin;
+      bestDistance = distance;
+    }
+  }
+  return best ? { x: best.x, y: best.y } : null;
+}
+
+/** Reduced-motion preference resolved against the OS setting. */
+export function resolvePcbReducedMotion(
+  prefs: PcbPreferences,
+  systemReduced: boolean,
+): boolean {
+  if (prefs.reducedMotion === 'reduce') return true;
+  if (prefs.reducedMotion === 'full') return false;
+  return systemReduced;
+}
+
+/** Minimum touch-target height (px) for panel tab buttons. */
+export function pcbTouchTargetMinHeightPx(prefs: PcbPreferences): number {
+  const scale = Math.min(2.5, Math.max(1, prefs.touchTargetScale || 1));
+  return Math.round(28 * scale);
+}

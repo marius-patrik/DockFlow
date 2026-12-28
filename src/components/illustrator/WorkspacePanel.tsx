@@ -32,6 +32,8 @@ import {
   preferenceDiff,
   resetPreferences,
   searchPreferences,
+  VECTOR_PREFERENCES_EVENT,
+  VECTOR_WORKSPACE_STORAGE_KEY,
 } from '@/lib/illustrator/preferences';
 import {
   announcementText,
@@ -52,7 +54,7 @@ import {
 } from '@/lib/illustrator/workspace';
 import { Num, panelHeading, panelSection, Sel } from './panel-controls';
 
-const STORAGE_KEY = 'dockflow-vector-workspace-v1';
+const STORAGE_KEY = VECTOR_WORKSPACE_STORAGE_KEY;
 
 interface StoredState {
   presetId: string;
@@ -119,6 +121,7 @@ export function WorkspacePanel({
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      window.dispatchEvent(new Event(VECTOR_PREFERENCES_EVENT));
     } catch {
       // Storage full/blocked: workspace state stays session-local.
     }
