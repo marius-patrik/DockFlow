@@ -623,7 +623,12 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   `src/components/ui/progress.tsx`, unit-tested. Remaining: adopt it at
   every long-task call site.)
 - [ ] **P2** Perceived-speed details: instant echo, caret never lags,
-  streaming text renders per-token without reflow storms.
+  streaming text renders per-token without reflow storms. (TODO row
+  45: streaming Markdown splits into memoised blocks —
+  `src/lib/markdown/split-markdown-blocks.ts` — so appended tokens
+  re-render only the tail block, earlier blocks byte-identical;
+  loose lists/blockquotes/fences stay whole; unit tests 7/7 incl.
+  append-stability invariant. Remaining: instant-echo/caret audit.)
 
 ## 11. Responsive & window behaviour
 
