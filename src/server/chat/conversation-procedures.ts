@@ -58,6 +58,20 @@ export const conversationsRouter = t.router({
       return serializeConversation(row);
     }),
 
+  setArchived: protectedProcedure
+    .input(z.object({ id: z.number().int(), archived: z.boolean() }))
+    .mutation(async ({ ctx, input }) => {
+      await ownedConversation(ctx.session.user.id, input.id);
+      const db = requireDb();
+      const [row] = await db
+        .update(conversations)
+        .set({ archivedAt: input.archived ? new Date() : null, updatedAt: new Date() })
+        .where(eq(conversations.id, input.id))
+        .returning();
+      if (!row) throw new TRPCError({ code: 'NOT_FOUND' });
+      return serializeConversation(row);
+    }),
+
   delete: protectedProcedure
     .input(z.object({ id: z.number().int() }))
     .mutation(async ({ ctx, input }) => {

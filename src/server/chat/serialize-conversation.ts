@@ -12,6 +12,7 @@ export function serializeConversation(row: Conversation) {
     lastSeq: row.lastSeq,
     lastReadSeq: row.lastReadSeq,
     unreadCount: Math.max(0, row.lastSeq - row.lastReadSeq),
+    archivedAt: row.archivedAt ? row.archivedAt.toISOString() : null,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };

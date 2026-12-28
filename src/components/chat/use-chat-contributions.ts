@@ -1,4 +1,4 @@
-import { Trash2 } from 'lucide-react';
+import { Archive, ArchiveRestore, Trash2 } from 'lucide-react';
 import type { MutableRefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -39,6 +39,7 @@ export interface ChatContributionsParams {
   select: (conversation: Conversation | null) => void;
   requestRename: (conversation: Conversation) => void;
   requestDelete: (conversation: Conversation) => void;
+  setArchived: (conversation: Conversation, archived: boolean) => Promise<void>;
   refreshAll: () => void;
 }
 
@@ -65,6 +66,7 @@ export function useChatContributions(params: ChatContributionsParams) {
     select,
     requestRename,
     requestDelete,
+    setArchived,
     refreshAll,
   } = params;
 
@@ -193,6 +195,13 @@ export function useChatContributions(params: ChatContributionsParams) {
             onSelect: () => selected && requestRename(selected),
           },
           {
+            id: 'chat.archive',
+            label: selected?.archivedAt ? t('restoreConversation') : t('archiveConversation'),
+            icon: selected?.archivedAt ? ArchiveRestore : Archive,
+            disabled: !selected || selected.kind === 'assistant',
+            onSelect: () => selected && void setArchived(selected, !selected.archivedAt),
+          },
+          {
             id: 'chat.delete',
             label: t('delete'),
             icon: Trash2,
@@ -284,6 +293,12 @@ export function useChatContributions(params: ChatContributionsParams) {
               label: `${t('rename')}…`,
               icon: SquarePen,
               onSelect: () => requestRename(conversation),
+            },
+            {
+              id: 'chat.archive',
+              label: conversation.archivedAt ? t('restoreConversation') : t('archiveConversation'),
+              icon: conversation.archivedAt ? ArchiveRestore : Archive,
+              onSelect: () => void setArchived(conversation, !conversation.archivedAt),
             },
             {
               id: 'chat.delete',
