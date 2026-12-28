@@ -1,5 +1,12 @@
 import { z } from 'zod';
+import { NOT_MINIMIZED } from '../../lib/github-comment-minimize';
+import {
+  fetchReviewThreadState,
+  normalizeReviewCommentReactions,
+  parseSuggestion,
+} from '../../lib/github-review-threads';
 import { omitUndefined } from '../../lib/omit-undefined';
+import { fetchCommentMinimizedStates } from '../github-minimized-states';
 import { protectedProcedure } from '../procedure';
 import { githubClient } from './github-client';
 import {
@@ -33,6 +40,7 @@ export const githubReviewProcedures = {
     }),
 
   /** Pending review: createReview with comments and no event. */
+
   githubCreatePendingReview: protectedProcedure
     .input(
       pullNumberInput.extend({
@@ -137,29 +145,59 @@ export const githubReviewProcedures = {
 
   githubReviewComments: protectedProcedure.input(pullNumberInput).query(async ({ ctx, input }) => {
     const octokit = await githubClient(ctx.headers, ctx.session.user.id);
-    const data = await runGithub(() =>
-      octokit.paginate(octokit.rest.pulls.listReviewComments, {
-        owner: input.owner,
-        repo: input.repo,
-        pull_number: input.number,
-        per_page: 100,
-      }),
+    const [data, threadState, viewerLogin] = await Promise.all([
+      runGithub(() =>
+        octokit.paginate(octokit.rest.pulls.listReviewComments, {
+          owner: input.owner,
+          repo: input.repo,
+          pull_number: input.number,
+          per_page: 100,
+        }),
+      ),
+      // REST review comments carry no thread id/resolution; GraphQL
+      // reviewThreads supplies both (slice 43), empty map on failure.
+      fetchReviewThreadState(
+        (query, variables) => runGithub(() => octokit.graphql(query, variables)),
+        input.owner,
+        input.repo,
+        input.number,
+      ),
+      // Viewer identity gates edit/delete on own comments (slice 46);
+      // best-effort — unknown viewer simply offers no such actions.
+      octokit.rest.users
+        .getAuthenticated()
+        .then(({ data: viewer }) => viewer.login)
+        .catch(() => null),
+    ]);
+    const minimized = await fetchCommentMinimizedStates(
+      (query, variables) => runGithub(() => octokit.graphql(query, variables)),
+      data.map((comment) => comment.node_id),
     );
     return {
-      items: data.slice(0, 1000).map((comment) => ({
-        id: comment.id,
-        body: comment.body ?? '',
-        author: mapUser(comment.user),
-        path: comment.path,
-        line: comment.line ?? comment.original_line ?? null,
-        side: comment.side ?? null,
-        createdAt: comment.created_at,
-        inReplyToId: comment.in_reply_to_id ?? null,
-        url: comment.html_url,
-        // REST review comments carry no GraphQL thread id; resolving a
-        // thread needs a thread id from elsewhere (githubResolveReviewThread).
-        threadId: null as string | null,
-      })),
+      viewerLogin,
+      items: data.slice(0, 1000).map((comment) => {
+        const thread = threadState.get(Number(comment.id));
+        return {
+          id: comment.id,
+          body: comment.body ?? '',
+          author: mapUser(comment.user),
+          path: comment.path,
+          line: comment.line ?? comment.original_line ?? null,
+          startLine: comment.start_line ?? comment.original_start_line ?? null,
+          side: comment.side ?? null,
+          createdAt: comment.created_at,
+          inReplyToId: comment.in_reply_to_id ?? null,
+          url: comment.html_url,
+          threadId: thread?.threadId ?? null,
+          isResolved: thread?.isResolved ?? null,
+          isOutdated: thread?.isOutdated ?? null,
+          suggestion: parseSuggestion(comment.body ?? ''),
+          nodeId: comment.node_id ?? null,
+          updatedAt: comment.updated_at ?? comment.created_at,
+          reactions: normalizeReviewCommentReactions(comment.reactions),
+          ...(minimized.get(comment.node_id) ?? NOT_MINIMIZED),
+        };
+      }),
     };
   }),
 
@@ -203,6 +241,4 @@ export const githubReviewProcedures = {
       );
       return { ok: true };
     }),
-
-  // --- Gists ----------------------------------------------------------------
 };
