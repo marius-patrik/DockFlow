@@ -14,6 +14,8 @@ export interface ShellSidebarInput {
   sidebarPosition?: unknown;
   sidebarWidth?: unknown;
   sidebarCollapsed?: unknown;
+  /** 'hidden' (default: collapsed shows nothing) | 'icons'. */
+  sidebarCollapseMode?: unknown;
   /** Shell-layout layer hid the sidebar region (content column). */
   sidebarRegionHidden?: boolean | undefined;
   pinnedPlacement?: unknown;
@@ -36,6 +38,8 @@ export interface ShellSidebar {
   content: ShellSidebarContent;
   /** Expanded content column is visible (shell or tabs). */
   expanded: boolean;
+  /** Collapsed in hidden mode: render nothing, no leftover icons. */
+  collapsedHidden: boolean;
 }
 
 const side = (value: unknown): ShellSidebarSide | null =>
@@ -63,7 +67,12 @@ export function resolveShellSidebar(input: ShellSidebarInput): ShellSidebar {
     rail,
     railOnWindowEdge: activitySide === null || activitySide === resolvedSide,
     content,
-    // Collapsed keeps the shell icon column / rail; tabs expand.
+    // Tabs expand. Collapsed shell content shows the icon column only
+    // in 'icons' collapse mode; 'hidden' (default) shows nothing.
     expanded: content === 'tabs' || (content === 'shell' && input.sidebarCollapsed !== true),
+    collapsedHidden:
+      content === 'shell' &&
+      input.sidebarCollapsed === true &&
+      input.sidebarCollapseMode !== 'icons',
   };
 }

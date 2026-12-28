@@ -31,6 +31,7 @@ export function AppSidebar() {
     // Provider state folds in responsive auto-collapse; edit mode
     // always shows the content column so it stays editable.
     sidebarCollapsed: !shellEditMode && sidebarState === 'collapsed',
+    sidebarCollapseMode: useSetting<string>('appearance.sidebarCollapseMode'),
     sidebarRegionHidden: sidebarHidden && !shellEditMode,
     pinnedPlacement,
     activityBarSide: useSetting<string>('general.activityBarSide'),
@@ -76,6 +77,9 @@ export function AppSidebar() {
     setOpen(true);
   };
 
+  // Collapsed in hidden mode: no sidebar, no rail, no leftover icons
+  // (edit mode already forced expanded above, so it stays editable).
+  if (sidebar.collapsedHidden) return null;
   // Nothing to show: content hidden/tabs-swapped and no rail section.
   // (Tabs render in the Dockview edge group at this same side/width.)
   if (!sidebar.rail && sidebar.content !== 'shell') return null;
