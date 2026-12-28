@@ -49,10 +49,13 @@ Binaries in `~/workspace/tools/`.
   feature/system, write the plan + contracts (types, APIs, JSON schemas,
   hook interfaces, persistence, migration) in `.agents/notes/plans/` or ADR; build
   against the contract; update contract when reality changes.
-- **Docs positive-only and always current** (Patrik 2026-12-27): contracts,
-  rules and docs state what the system does/is (positive statements), kept
-  up to date in the same change; stale/negative framing gets rewritten,
-  not appended to. Verify script enforces freshness.
+- **Docs positive-only and always current** (Patrik 2026-12-28): PLAN, PRD,
+  AGENTS, README, notes and plans state what the system is and does, with
+  current facts and next actions. Past info that is useless now is removed,
+  not kept: no changelogs, maintenance logs, dated one-off audit/review
+  reports, raw evidence dumps or superseded sections in artefacts — git
+  history is the record. Stale/negative framing gets rewritten in the same
+  change, never appended to. Merge-artefacts gate enforces this.
 - **`.agents/PLAN.md` is the canonical work list** (Patrik 2026-12-27 21:46; table 22:07–22:09; one file 2026-12-28 15:02 CET, root `PLAN.md` symlink): TODO, BACKLOG and DECISIONS are sections in one file, each section containing only its table, all frontmatter (rules + orchestration) at the top. Columns Item (number merged in, `1. Name`) | Priority | Active | Branch | Files | Status/counts — no Section column, the PLAN section is the section. Section rule: DECISIONS = decisions awaiting Patrik; TODO = P0 infra, styling/UX, DB, anyone, planning, audits and fixes (Patrik 2026-12-28 14:16 CET); BACKLOG = frozen app-parity rows (P2/P3, Active: no) plus any P2/P3 row — parity work starts after the P0 categories complete, moving backlog rows into TODO as work proceeds. Priority P0/P1/P2/P3 shared; numbers are sequential position 1..N in file order across all sections (Patrik 2026-12-28 15:54 CET — every add/remove/move/reorder renumbers same-change via `bun run plan:renumber`). Every completion/merge/request/decision updates the owning PLAN row same-change; todo answers read PLAN complete, no sample. Merge driver renumbers on merge; merge-artefacts gate enforces section placement and sequential 1..N.
 - **Entire app API as MCP** (Patrik 2026-12-27): AI features work by
   exposing the whole app API (tRPC procedures + panel actions) as an MCP
@@ -332,8 +335,7 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
 - Ratchets only shrink (`scripts/ratchets.ts`: any/as/suppressions, profile-identity branches (0), shell hardcoded colours/arbitrary-px, this file's line count — adding a rule means deleting/pruning
   elsewhere; rule added only after the same mistake twice); coverage
   floor only rises (`scripts/coverage-ratchet.ts`). Binding rules +
-  gotchas only; architecture `.agents/notes/agents/architecture.md`, history
-  `.agents/notes/CHANGELOG-AGENTS.md`.
+  gotchas only; architecture `.agents/notes/agents/architecture.md`.
 - Strict-plus TS (`scripts/strict-plus.ts`, baseline
   `strict-plus-baseline.json`): error counts per flag
   (exactOptionalPropertyTypes / noUncheckedIndexedAccess) only shrink;
@@ -363,10 +365,6 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   or dark-mode defaults render near-white on beige (windows-xp, fixed
   2026-12-28); every `--*` a profile sets is registered + has a CSS
   default (theme-drift gate), incl. stock `--min-target-size: 24px`.
-
-## Maintenance log
-
-Moved to `.agents/notes/CHANGELOG-AGENTS.md`; append there, not here.
 
 ## Database design (binding, research 2026-12-27; contract `.agents/notes/plans/database-design.md`)
 Target contracts (workspaces as tenant boundary, `nodes` identity +

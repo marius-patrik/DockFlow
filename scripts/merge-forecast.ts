@@ -36,7 +36,6 @@ export type ForecastRisk = 'clean' | 'low' | 'medium' | 'high';
 /** Files every slice touches; conflicts there are union-resolvable. */
 const HOT_PATTERNS: RegExp[] = [
   /^src\/lib\/help\/whats-new\.ts$/,
-  /^docs\/CHANGELOG-AGENTS\.md$/,
   /^(\.agents\/PLAN\.md|PLAN\.md)$/,
   /^src\/i18n\//,
   /^docs\/PRD\.md$/,

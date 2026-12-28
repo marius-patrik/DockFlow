@@ -131,8 +131,8 @@ paths); counts are as-read and re-verified when each item starts.
 16. **Single-source docs.** AGENTS.md holds rules + gotchas, PRD holds
     status + roadmap, ADRs hold decisions, README holds run instructions
     + links; stack/panel/auth facts live in one place and link elsewhere.
-    AUDIT / CODE-REVIEW / ARCHITECTURE-PRODUCT-REVIEW / raw audits fold
-    into PRD + plans and archive as dated snapshots with status headers.
+    Audit findings fold into PRD + plans; the dated report itself is
+    deleted once folded in.
     A `.agents/notes/README.md` index lists PRD, ADRs, plans with status, parity
     and this file; verify extends freshness to README, TODO, plans and
     `.agents/AGENTS.md`, and checks ADR-index and plan-status truth

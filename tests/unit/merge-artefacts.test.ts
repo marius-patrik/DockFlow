@@ -575,4 +575,23 @@ describe('scanArtefactCurrency (positive-only audit gate)', () => {
     expect(scanArtefactCurrency('.agents/notes/plans/y.md', current)).toEqual([]);
     expect(scanArtefactCurrency('src/x.md', stale)).toEqual([]);
   });
+
+  test('past-info artefacts, log headings and superseded status are findings', () => {
+    expect(
+      scanArtefactCurrency('.agents/notes/CHANGELOG-AGENTS.md', '# Maintenance log\n').map(
+        (f) => f.rule,
+      ),
+    ).toEqual(['past-info-artefact', 'past-info-heading']);
+    expect(
+      scanArtefactCurrency('.agents/notes/plans/y.md', '## Changelog\n').map((f) => f.rule),
+    ).toEqual(['past-info-heading']);
+    expect(
+      scanArtefactCurrency('.agents/notes/adr/0099-x.md', '- Status: Superseded by ADR-1\n').map(
+        (f) => f.rule,
+      ),
+    ).toEqual(['superseded-artefact']);
+    expect(
+      scanArtefactCurrency('.agents/notes/plans/y.md', 'Current fact. Next action.\n'),
+    ).toEqual([]);
+  });
 });
