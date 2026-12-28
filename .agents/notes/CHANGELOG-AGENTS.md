@@ -5755,3 +5755,22 @@ Older entries: `docs/maintenance-log-archive.md`.
 - 2026-12-27: Music slice 41 podcast depth: pure `music-podcast-depth` engine (Podcasting 2.0 chapters, SRT/VTT/JSON transcripts + folded search, retention/auto-download plans with reasons, episode queue, speech parameters, audiobook plan), 8 `music.*` auto-MCP procedures, Podcasts depth section EN/CS/SK; unit 6/6, smoke ok; 5 parity boxes flipped (343 checked / 145 open). Auto-download/retention transport remains open.
 
 - 2026-12-27 music slice 42: radio depth — seeded song/artist/genre/mood radio (artist spacing, endless refill), ICY artwork lookup, recording-plan validation; parity 347/141.
+- 2026-12-28: Image slice 36 retouching & repair verification (§51):
+  spot healing proximity/create-texture/content-aware scoring,
+  healing diffusion + aligned source, patch transparent/adaptation,
+  content-aware move/fill candidates, clone stamp transform/sample
+  modes/overlay, red eye, blur/sharpen/smudge, dodge/burn
+  protect-tones + airbrush, sponge vibrance, dust/despeckle/reduce
+  noise, sampling/output targets + remove-after-stroke state;
+  `image.retouch*` auto-MCP (398 image tools), Retouching & repair
+  verification panel section (EN/CS/SK strings), probes 12/12, unit
+  tests 12/12. Compound boxes 0/724.
+- 2026-12-28: Image slice 37 history, undo & snapshots verification
+  (§52): pure generic history machine (labelled stacks, clamped jump,
+  toggle vs step, cap eviction, non-linear branch, visibility toggle,
+  snapshot kinds/rename/delete/restore, auto-first/snapshot-on-save,
+  new document/duplicate state, history + art-history brush source,
+  purge reclaim estimate, edit log, persistence + legacy
+  normalisation); `image.history*` auto-MCP (403 image tools),
+  History, undo & snapshots verification panel section (EN/CS/SK
+  strings), probes 12/12, unit tests 14/14. Compound boxes 0/736.
