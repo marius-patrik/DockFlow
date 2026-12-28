@@ -187,6 +187,10 @@ export function focalLengthToFovDeg(focalLengthMm: number): number {
 }
 
 type Vec3 = [number, number, number];
+
+/** Numeric index read: out-of-range reads as 0, so this renderer is
+ * clean under noUncheckedIndexedAccess. */
+const num = (values: ArrayLike<number>, index: number): number => values[index] ?? 0;
 const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a: Vec3, b: Vec3): Vec3 => [
@@ -277,6 +281,8 @@ export async function renderCadScene(
     for (let axis = 0; axis < 3; axis++) {
       min[axis] = Math.min(min[axis] ?? 0, positions[i + axis] ?? 0);
       max[axis] = Math.max(max[axis] ?? 0, positions[i + axis] ?? 0);
+      min[axis] = Math.min(num(min, axis), num(positions, i + axis));
+      max[axis] = Math.max(num(max, axis), num(positions, i + axis));
     }
   if (!Number.isFinite(min[0])) {
     min[0] = min[1] = min[2] = -25;
@@ -391,11 +397,25 @@ export async function renderCadScene(
         (sky[channel] ?? 0) * (metalTint > 0.5 ? (base[channel] ?? 0) * 1.6 : 1);
       return lit;
     }) as Vec3;
+    const channel = (index: number) =>
+      num(base, index) *
+        (environment.ambient * (0.55 + 0.45 * Math.max(0, normal[2])) +
+          diffuse *
+            environment.keyIntensity *
+            num(environment.keyColor, index) *
+            (1 - metalTint * 0.55)) +
+      specular * num(environment.keyColor, index) * (1 - metalTint) +
+      specular * num(base, index) * metalTint * 2 +
+      num(sky, index) * (metalTint > 0.5 ? num(base, index) * 1.6 : 1);
+    return [channel(0), channel(1), channel(2)];
   };
 
   type ScreenPoint = { x: number; y: number; depth: number };
   interface ScreenTri {
     points: [ScreenPoint, ScreenPoint, ScreenPoint];
+    points: [
+      { x: number; y: number; depth: number },
+    ];
     colour: Vec3;
     alpha: number;
     uv?: Array<[number | undefined, number]> | undefined;
@@ -425,6 +445,7 @@ export async function renderCadScene(
       dot(normal, viewDir) >= 0 ? normal : ([-normal[0], -normal[1], -normal[2]] as Vec3);
     triangles.push({
       points: projected as [ScreenPoint, ScreenPoint, ScreenPoint],
+      points: projected as ScreenTri['points'],
       colour: shade(appearance, facing, viewDir),
       alpha: (appearance.opacity ?? 1) * alphaScale * opacityScale,
       uv,
@@ -446,6 +467,9 @@ export async function renderCadScene(
       vertex(indices[i] ?? 0),
       vertex(indices[i + 1] ?? 0),
       vertex(indices[i + 2] ?? 0),
+      vertex(num(indices, i)),
+      vertex(num(indices, i + 1)),
+      vertex(num(indices, i + 2)),
     ]);
   }
   if (scene.ground.enabled && scene.ground.reflections) {
@@ -569,6 +593,9 @@ export async function renderCadScene(
           shadow[y * width + x] = Math.max(shadow[y * width + x] ?? 0, 0.42);
         },
       );
+      rasterize(projected as ScreenTri['points'], width, height, (x, y) => {
+        shadow[y * width + x] = Math.max(num(shadow, y * width + x), 0.42);
+      });
     }
   }
 
@@ -583,6 +610,8 @@ export async function renderCadScene(
   const total = Math.max(1, triangles.length);
   for (let index = 0; index < triangles.length; index++) {
     const tri = triangles[index]!;
+    const tri = triangles[index];
+    if (!tri) continue;
     rasterize(tri.points, width, height, (x, y, bary) => {
       const depth =
         tri.points[0].depth * bary[0] +
@@ -591,6 +620,8 @@ export async function renderCadScene(
       const pixel = y * width + x;
       if (depth > (depthBuffer[pixel] ?? 0) + 1e-6 && tri.alpha >= 0.999) return;
       if (tri.alpha >= 0.999) depthBuffer[pixel] = Math.min(depthBuffer[pixel] ?? 0, depth);
+      if (depth > num(depthBuffer, pixel) + 1e-6 && tri.alpha >= 0.999) return;
+      if (tri.alpha >= 0.999) depthBuffer[pixel] = Math.min(num(depthBuffer, pixel), depth);
       let colour = tri.colour;
       if (tri.texture && tri.uv) {
         const [uv0, uv1, uv2] = tri.uv;
@@ -636,6 +667,13 @@ export async function renderCadScene(
       rgba[pixel * 4] = (rgba[pixel * 4] ?? 0) * factor;
       rgba[pixel * 4 + 1] = (rgba[pixel * 4 + 1] ?? 0) * factor;
       rgba[pixel * 4 + 2] = (rgba[pixel * 4 + 2] ?? 0) * factor;
+      num(shadow, pixel) > 0 &&
+      num(depthBuffer, pixel) === Infinity &&
+      num(rgba, pixel * 4 + 3) > 0
+      const factor = 1 - num(shadow, pixel);
+      rgba[pixel * 4] = num(rgba, pixel * 4) * factor;
+      rgba[pixel * 4 + 1] = num(rgba, pixel * 4 + 1) * factor;
+      rgba[pixel * 4 + 2] = num(rgba, pixel * 4 + 2) * factor;
     }
   }
 
@@ -687,6 +725,10 @@ export async function renderCadScene(
           g += rgba[offset + 1] ?? 0;
           b += rgba[offset + 2] ?? 0;
           a += rgba[offset + 3] ?? 0;
+          r += num(rgba, offset);
+          g += num(rgba, offset + 1);
+          b += num(rgba, offset + 2);
+          a += num(rgba, offset + 3);
         }
       const count = samples * samples;
       const offset = (y * outWidth + x) * 4;
@@ -732,6 +774,11 @@ function blendPixel(
   rgba[offset + 1] = colour[1] * clamped + (rgba[offset + 1] ?? 0) * (1 - clamped);
   rgba[offset + 2] = colour[2] * clamped + (rgba[offset + 2] ?? 0) * (1 - clamped);
   rgba[offset + 3] = Math.min(1, (rgba[offset + 3] ?? 0) + clamped);
+  if (depth > num(depthBuffer, pixel) + 1e-6) return;
+  rgba[offset] = colour[0] * clamped + num(rgba, offset) * (1 - clamped);
+  rgba[offset + 1] = colour[1] * clamped + num(rgba, offset + 1) * (1 - clamped);
+  rgba[offset + 2] = colour[2] * clamped + num(rgba, offset + 2) * (1 - clamped);
+  rgba[offset + 3] = Math.min(1, num(rgba, offset + 3) + clamped);
 }
 
 function rasterize(
@@ -775,6 +822,7 @@ function applyDepthOfField(
     for (let x = 0; x < width; x++) {
       const pixel = y * width + x;
       const depth = depthBuffer[pixel] ?? 0;
+      const depth = depthBuffer[pixel] ?? Infinity;
       if (!Number.isFinite(depth)) continue;
       const coc = Math.min(1, Math.abs(depth - focusDepth) / Math.max(1, focusDepth)) * strength;
       if (coc < 0.04) continue;
@@ -791,6 +839,9 @@ function applyDepthOfField(
           r += source[offset] ?? 0;
           g += source[offset + 1] ?? 0;
           b += source[offset + 2] ?? 0;
+          r += num(source, offset);
+          g += num(source, offset + 1);
+          b += num(source, offset + 2);
           count++;
         }
       const offset = pixel * 4;
@@ -798,6 +849,9 @@ function applyDepthOfField(
       rgba[offset] = (source[offset] ?? 0) * (1 - mix) + (r / count) * mix;
       rgba[offset + 1] = (source[offset + 1] ?? 0) * (1 - mix) + (g / count) * mix;
       rgba[offset + 2] = (source[offset + 2] ?? 0) * (1 - mix) + (b / count) * mix;
+      rgba[offset] = num(source, offset) * (1 - mix) + (r / count) * mix;
+      rgba[offset + 1] = num(source, offset + 1) * (1 - mix) + (g / count) * mix;
+      rgba[offset + 2] = num(source, offset + 2) * (1 - mix) + (b / count) * mix;
     }
 }
 

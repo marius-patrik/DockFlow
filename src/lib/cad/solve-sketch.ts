@@ -18,6 +18,10 @@ import {
 
 type Vec = [number, number];
 
+/** Numeric index read: out-of-range reads as 0, so this solver is
+ * clean under noUncheckedIndexedAccess. */
+const num = (values: ArrayLike<number>, index: number): number => values[index] ?? 0;
+
 interface Layout {
   offsets: number[];
   count: number;
@@ -55,6 +59,11 @@ function unpack(entities: CadSketchEntity[], params: number[]): CadSketchEntity[
         y1: params[o + 1] ?? 0,
         x2: params[o + 2] ?? 0,
         y2: params[o + 3] ?? 0,
+    const o = num(offsets, i);
+        x1: num(params, o),
+        y1: num(params, o + 1),
+        x2: num(params, o + 2),
+        y2: num(params, o + 3),
       };
     if (entity.type === 'arc')
       return {
@@ -71,6 +80,15 @@ function unpack(entities: CadSketchEntity[], params: number[]): CadSketchEntity[
       cx: params[o] ?? 0,
       cy: params[o + 1] ?? 0,
       r: Math.abs(params[o + 2] ?? 0),
+        x1: num(params, o),
+        y1: num(params, o + 1),
+        xm: num(params, o + 2),
+        ym: num(params, o + 3),
+        x2: num(params, o + 4),
+        y2: num(params, o + 5),
+      cx: num(params, o),
+      cy: num(params, o + 1),
+      r: Math.abs(num(params, o + 2)),
     };
   });
 }
@@ -109,6 +127,11 @@ function entityPoints(
   if (entity.type === 'line') {
     const start: Vec = [p[o] ?? 0, p[o + 1] ?? 0];
     const end: Vec = [p[o + 2] ?? 0, p[o + 3] ?? 0];
+  const entity = view.entities[index];
+  const o = num(view.layout.offsets, index);
+  if (entity?.type === 'line') {
+    const start: Vec = [num(p, o), num(p, o + 1)];
+    const end: Vec = [num(p, o + 2), num(p, o + 3)];
     return {
       start,
       end,
@@ -126,6 +149,12 @@ function entityPoints(
   }
   const center: Vec = [p[o] ?? 0, p[o + 1] ?? 0];
   return { start: center, end: center, mid: center, center, radius: Math.abs(p[o + 2] ?? 0) };
+  if (entity?.type === 'arc') {
+    const start: Vec = [num(p, o), num(p, o + 1)];
+    const mid: Vec = [num(p, o + 2), num(p, o + 3)];
+    const end: Vec = [num(p, o + 4), num(p, o + 5)];
+  const center: Vec = [num(p, o), num(p, o + 1)];
+  return { start: center, end: center, mid: center, center, radius: Math.abs(num(p, o + 2)) };
 }
 
 function pointOf(view: SketchView, ref: CadPointRef): Vec {
@@ -147,7 +176,7 @@ function signedDistanceToLine(view: SketchView, point: Vec, index: number): numb
 function entitySize(view: SketchView, index: number): number {
   const entity = view.entities[index]!;
   const points = entityPoints(view, index);
-  return entity.type === 'line' ? norm(sub(points.end, points.start)) : points.radius;
+  return entity?.type === 'line' ? norm(sub(points.end, points.start)) : points.radius;
 }
 
 function isDimension(constraint: CadConstraint): boolean {
@@ -201,6 +230,8 @@ function residuals(view: SketchView, constraint: CadConstraint): number[] {
       const point = pointOf(view, constraint.point);
       const target = view.entities[constraint.entity]!;
       if (target.type === 'line') return [signedDistanceToLine(view, point, constraint.entity)];
+      const target = view.entities[constraint.entity];
+      if (target?.type === 'line') return [signedDistanceToLine(view, point, constraint.entity)];
       const { center, radius } = entityPoints(view, constraint.entity);
       return [norm(sub(point, center)) - radius];
     }
@@ -228,11 +259,14 @@ function residuals(view: SketchView, constraint: CadConstraint): number[] {
       const a = view.entities[constraint.a]!;
       const b = view.entities[constraint.b]!;
       if (a.type === 'line' && b.type === 'line') {
+      const a = view.entities[constraint.a];
+      const b = view.entities[constraint.b];
+      if (a?.type === 'line' && b?.type === 'line') {
         return [cross(lineDirection(view, constraint.a), lineDirection(view, constraint.b)) * 10];
       }
-      if (a.type === 'line' || b.type === 'line') {
-        const line = a.type === 'line' ? constraint.a : constraint.b;
-        const curve = a.type === 'line' ? constraint.b : constraint.a;
+      if (a?.type === 'line' || b?.type === 'line') {
+        const line = a?.type === 'line' ? constraint.a : constraint.b;
+        const curve = a?.type === 'line' ? constraint.b : constraint.a;
         const { center, radius } = entityPoints(view, curve);
         return [Math.abs(signedDistanceToLine(view, center, line)) - radius];
       }
@@ -313,6 +347,9 @@ function jacobian(
     const step = 1e-6 * Math.max(1, Math.abs(params[param] ?? 0));
     const perturbed = [...params];
     perturbed[param] = (perturbed[param] ?? 0) + step;
+        param >= start && (i === layout.offsets.length - 1 || param < num(layout.offsets, i + 1)),
+    const step = 1e-6 * Math.max(1, Math.abs(num(params, param)));
+    perturbed[param] = num(perturbed, param) + step;
     const view: SketchView = { entities, layout, params: perturbed };
     active.forEach((constraint, constraintIndex) => {
       if (!constraintEntityIndexes(constraint).includes(entityIndex)) return;
@@ -320,6 +357,8 @@ function jacobian(
       moved.forEach((value, r) => {
         rows[(rowOffset[constraintIndex] ?? 0) + r]!.values[param] =
           (value - (baseResiduals[constraintIndex]?.[r] ?? 0)) / step;
+        const row = rows[num(rowOffset, constraintIndex) + r];
+        if (row) row.values[param] = (value - num(baseResiduals[constraintIndex] ?? [], r)) / step;
       });
     });
   }
@@ -329,7 +368,7 @@ function jacobian(
 /** Solve a dense symmetric system by Gaussian elimination with pivoting. */
 function solveLinear(matrix: number[][], rhs: number[]): number[] | null {
   const n = rhs.length;
-  const a = matrix.map((row, i) => [...row, rhs[i]]);
+  const a = matrix.map((row, i) => [...row, num(rhs, i)]);
   for (let col = 0; col < n; col++) {
     let pivot = col;
     for (let row = col + 1; row < n; row++) {
@@ -345,6 +384,17 @@ function solveLinear(matrix: number[][], rhs: number[]): number[] | null {
     }
   }
   return a.map((row, i) => (Math.abs(row[i] ?? 0) < 1e-14 ? 0 : (row[n] ?? 0) / (row[i] ?? 0)));
+      if (Math.abs(num(a[row] ?? [], col)) > Math.abs(num(a[pivot] ?? [], col))) pivot = row;
+    if (Math.abs(num(a[pivot] ?? [], col)) < 1e-14) continue;
+    const pivotRow = a[pivot] ?? [];
+    a[pivot] = a[col] ?? [];
+    a[col] = pivotRow;
+    const colRow = a[col] ?? [];
+      const target = a[row];
+      if (!target) continue;
+      const factor = num(target, col) / num(colRow, col);
+      for (let k = col; k <= n; k++) target[k] = num(target, k) - factor * num(colRow, k);
+  return a.map((row, i) => (Math.abs(num(row, i)) < 1e-14 ? 0 : num(row, n) / num(row, i)));
 }
 
 /** Reduced row echelon form + pivot columns of the Jacobian. */
@@ -358,6 +408,8 @@ function reducedRowEchelon(jac: Row[], count: number) {
     for (let r = row; r < matrix.length; r++) {
       if (Math.abs(matrix[r]?.[col] ?? 0) > best) {
         best = Math.abs(matrix[r]?.[col] ?? 0);
+      if (Math.abs(num(matrix[r] ?? [], col)) > best) {
+        best = Math.abs(num(matrix[r] ?? [], col));
         pivot = r;
       }
     }
@@ -370,6 +422,16 @@ function reducedRowEchelon(jac: Row[], count: number) {
       const factor = matrix[r]?.[col] ?? 0;
       for (let k = col; k < count; k++)
         matrix[r]![k] = (matrix[r]?.[k] ?? 0) - factor * (matrix[row]?.[k] ?? 0);
+    const pivotRow = matrix[pivot] ?? [];
+    matrix[pivot] = matrix[row] ?? [];
+    matrix[row] = pivotRow;
+    const rowValues = matrix[row] ?? [];
+    const divisor = num(rowValues, col);
+    for (let k = col; k < count; k++) rowValues[k] = num(rowValues, k) / divisor;
+      const target = matrix[r];
+      if (!target || r === row || num(target, col) === 0) continue;
+      const factor = num(target, col);
+      for (let k = col; k < count; k++) target[k] = num(target, k) - factor * num(rowValues, k);
     }
     pivotColumns.add(col);
     row++;
@@ -404,6 +466,9 @@ function unconstrainedEntityIndexes(
       const start = layout.offsets[i] ?? 0;
       const end =
         i + 1 < layout.offsets.length ? (layout.offsets[i + 1] ?? layout.count) : layout.count;
+        if (Math.abs(num(rrefRow, free)) > 1e-9) freeParams.add(pivotCol);
+      const start = num(layout.offsets, i);
+      const end = i + 1 < layout.offsets.length ? num(layout.offsets, i + 1) : layout.count;
       for (let p = start; p < end; p++) {
         if (freeParams.has(p)) {
           unconstrainedEntities.push(i);
@@ -435,12 +500,14 @@ function diagnoseSketch(
     for (const base of basis) {
       const projection =
         vector.reduce((s, v, i) => s + v * (base[i] ?? 0), 0) /
+        vector.reduce((s, v, i) => s + v * num(base, i), 0) /
         Math.max(
           1e-30,
           base.reduce((s, v) => s + v * v, 0),
         );
       for (let i = 0; i < vector.length; i++)
         vector[i] = (vector[i] ?? 0) - projection * (base[i] ?? 0);
+        vector[i] = num(vector, i) - projection * num(base, i);
     }
     if (Math.hypot(...vector) <= 1e-7 * Math.max(1, originalNorm)) {
       dependentRows.add(rowIndex);
@@ -543,6 +610,16 @@ export function solveSketch(
     for (let i = 0; i < n; i++) {
       for (let j = 0; j < i; j++) normal[i]![j] = normal[j]![i]!;
       normal[i]![i] = (normal[i]?.[i] ?? 0) + lambda * Math.max(1, normal[i]?.[i] ?? 0);
+        const value = num(row.values, i);
+        if (value === 0) continue;
+        gradient[i] = num(gradient, i) + value * num(flat, r);
+        const normalRow = normal[i] ?? [];
+        normal[i] = normalRow;
+        for (let j = i; j < n; j++) normalRow[j] = num(normalRow, j) + value * num(row.values, j);
+      const normalRow = normal[i] ?? [];
+      normal[i] = normalRow;
+      for (let j = 0; j < i; j++) normalRow[j] = num(normal[j] ?? [], i);
+      normalRow[i] = num(normalRow, i) + lambda * Math.max(1, num(normalRow, i));
     }
     const step = solveLinear(
       normal,
@@ -550,6 +627,7 @@ export function solveSketch(
     );
     if (!step) break;
     const candidate = params.map((value, i) => value + (step[i] ?? 0));
+    const candidate = params.map((value, i) => value + num(step, i));
     const candidateResiduals = allResiduals(candidate);
     const candidateCost = cost(candidateResiduals);
     if (candidateCost < currentCost) {
@@ -568,6 +646,7 @@ export function solveSketch(
   const finalResiduals = active.map((c) => residuals(view, c));
   const conflicting = active
     .filter((_, i) => Math.hypot(...finalResiduals[i]!) > 1e-6)
+    .filter((_, i) => Math.hypot(...(finalResiduals[i] ?? [])) > 1e-6)
     .map((c) => c.id);
   const solved = conflicting.length === 0;
 
