@@ -421,13 +421,13 @@
 ### 11.1 Presentation views
 
 - [x] Normal view (thumbnails pane + slide canvas + notes pane) (slice 2, slide-smoke)
-- [ ] Outline view (title/body text outline, promote/demote, move up/down, show formatting, collapse/expand levels, collapse all)
-- [ ] Slide Sorter view (grid thumbnails, zoom, drag reorder, multi-select, sections, transition/animation indicators, slide timings shown) (slice 2: grid + drag reorder + transition/hidden indicators)
-- [ ] Notes Page view (slide image + notes placeholder, header/footer, page setup)
-- [ ] Reading view (windowed slideshow, navigation controls, Esc exit)
-- [ ] Slide Show view entry (see §8)
-- [ ] Notes pane show/hide, resize, notes text formatting mini-toolbar
-- [ ] Comments pane show/hide
+- [ ] Outline view (title/body text outline, promote/demote, move up/down, show formatting, collapse/expand levels, collapse all) (slice 21: partial — outline engine + inspector list with promote/demote/move/collapse/show-formatting built; full shell outline surface pending)
+- [ ] Slide Sorter view (grid thumbnails, zoom, drag reorder, multi-select, sections, transition/animation indicators, slide timings shown) (slice 2: grid + drag reorder + transition/hidden indicators) (slice 21: sorter summary + zoom + timing/animation/section indicators built on slice 2 grid)
+- [ ] Notes Page view (slide image + notes placeholder, header/footer, page setup) (slice 21: partial — notes-page model + inspector rendering built; print surface §19)
+- [ ] Reading view (windowed slideshow, navigation controls, Esc exit) (slice 21: partial — reading model with navigation/Esc built; windowed shell surface pending)
+- [x] Slide Show view entry (see §8) (slice 21)
+- [ ] Notes pane show/hide, resize, notes text formatting mini-toolbar (slice 21: show/hide + resize built; formatting mini-toolbar pending)
+- [x] Comments pane show/hide (slice 21)
 
 ### 11.2 Master views
 
@@ -437,32 +437,32 @@
 
 ### 11.3 Show / zoom / window
 
-- [ ] Ruler toggle, gridlines toggle, guides toggle (smart guides, drawing guides)
-- [ ] Guides: add horizontal/vertical guide, move, delete, colour, snap to grid/guides/shapes
-- [ ] Grid and Guides dialog: snap settings, grid spacing, display grid on screen, default for new presentations
-- [ ] Notes toggle, comments toggle in status bar
-- [ ] Zoom slider + percentage, zoom dialog (fit, 50/66/100/200%, custom)
-- [ ] Fit slide to current window (Ctrl+Shift+J equivalent), zoom to selection
-- [ ] Colour/Grayscale: colour, grayscale, black and white (preview + print settings per object)
-- [ ] Grayscale/B&W object settings: automatic, grayscale, light grayscale, inverse, black, white, black with grayscale fill, etc.
+- [ ] Ruler toggle, gridlines toggle, guides toggle (smart guides, drawing guides) (slice 21: toggles persist on deck; canvas ruler/grid/guide overlays pending)
+- [x] Guides: add horizontal/vertical guide, move, delete, colour, snap to grid/guides/shapes (slice 21)
+- [x] Grid and Guides dialog: snap settings, grid spacing, display grid on screen, default for new presentations (slice 21)
+- [x] Notes toggle, comments toggle in status bar (slice 21)
+- [x] Zoom slider + percentage, zoom dialog (fit, 50/66/100/200%, custom) (slice 21)
+- [x] Fit slide to current window (Ctrl+Shift+J equivalent), zoom to selection (slice 21)
+- [ ] Colour/Grayscale: colour, grayscale, black and white (preview + print settings per object) (slice 21: partial — colour mode + per-object settings + CSS-filter preview built; print RIP §19)
+- [x] Grayscale/B&W object settings: automatic, grayscale, light grayscale, inverse, black, white, black with grayscale fill, etc. (slice 21)
 - [ ] Arrange windows (cascade/tile), split, move splitter
 - [ ] Switch windows (multiple presentations open)
-- [ ] Macros dialog entry (see §21)
-- [ ] Status bar: slide x of y, language, spellcheck icon, comments, view buttons, zoom, fit
-- [ ] Ribbon display options: auto-hide, show tabs, show tabs and commands; ribbon collapse (Ctrl+F1)
-- [ ] Quick Access Toolbar show/hide/position (see §1)
-- [ ] Task panes: docking, pinning, resizing, closing (Selection, Animation, Format, etc.)
-- [ ] Dark mode / Office theme (colourful, dark grey, black, white, system) without altering slide colours
+- [x] Macros dialog entry (see §21) (slice 21)
+- [ ] Status bar: slide x of y, language, spellcheck icon, comments, view buttons, zoom, fit (slice 21: status-bar model + inspector preview built; shell status-bar adoption pending)
+- [ ] Ribbon display options: auto-hide, show tabs, show tabs and commands; ribbon collapse (Ctrl+F1) (slice 21: setting persists on deck; shell chrome adoption pending)
+- [ ] Quick Access Toolbar show/hide/position (see §1) (slice 21: position setting persists on deck; shell adoption §1)
+- [ ] Task panes: docking, pinning, resizing, closing (Selection, Animation, Format, etc.) (slice 21: dock setting persists on deck; shell pane adoption pending)
+- [ ] Dark mode / Office theme (colourful, dark grey, black, white, system) without altering slide colours (slice 21: theme setting persists on deck; shell adoption pending)
 
 ### 11.4 Sections & Zoom
 
-- [ ] Add Section (before selected slide), rename section, remove section (keep slides), remove section and slides
-- [ ] Collapse/expand section in thumbnail pane and sorter; collapse all / expand all
-- [ ] Move section up/down (slides move with it), drag section to reorder
-- [ ] Section header context menu, section slide count
-- [ ] Summary Zoom: create from sections (summary slide, thumbnails, return to zoom, zoom transition, background, duration)
-- [ ] Section Zoom: insert, link to section, return to zoom, zoom transition, change image, background fill
-- [ ] Slide Zoom: insert one/multiple, return to zoom, zoom transition, change image, background fill, alt text
+- [x] Add Section (before selected slide), rename section, remove section (keep slides), remove section and slides (slice 21)
+- [x] Collapse/expand section in thumbnail pane and sorter; collapse all / expand all (slice 21)
+- [x] Move section up/down (slides move with it), drag section to reorder (slice 21)
+- [ ] Section header context menu, section slide count (slice 21: section slide count built; header context menu pending)
+- [ ] Summary Zoom: create from sections (summary slide, thumbnails, return to zoom, zoom transition, background, duration) (slice 12 insert + slice 21 zoom-link inventory; summary-slide generation pending)
+- [ ] Section Zoom: insert, link to section, return to zoom, zoom transition, change image, background fill (slice 12 insert + slice 21 inventory; change-image/background pending)
+- [ ] Slide Zoom: insert one/multiple, return to zoom, zoom transition, change image, background fill, alt text (slice 12 insert + slice 21 inventory; change-image/background pending)
 - [ ] Zoom thumbnail formatting (crop, shape, border, effects, reflection)
 - [ ] Zoom navigation during slideshow (click → section/slide, return behaviour)
 
