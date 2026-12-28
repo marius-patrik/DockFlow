@@ -48,9 +48,9 @@ const RemoteServerStartupGate = lazy(() =>
     default: m.RemoteServerStartupGate,
   })),
 );
-const RemoteHostKeyPromptDialog = lazy(() =>
+const RemoteSessionDialogs = lazy(() =>
   import('@/components/RemoteServerSwitcher').then((m) => ({
-    default: m.RemoteHostKeyPromptDialog,
+    default: m.RemoteSessionDialogs,
   })),
 );
 const AuthDialog = lazy(() =>
@@ -860,7 +860,7 @@ function DockflowShell() {
       <CoachMarks />
       <Suspense fallback={null}>
         <RemoteServerStartupGate />
-        <RemoteHostKeyPromptDialog />
+        <RemoteSessionDialogs />
       </Suspense>
       <ClipboardSync />
       <MruSwitcher />

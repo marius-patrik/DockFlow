@@ -137,3 +137,30 @@ behaviour is unchanged until slice 3 wires selection.
    `/api/health` credential-free before a switch, version optional
    until the server reports one. Remaining: server-relative URLs
    inside tRPC payloads (e.g. artwork) and M3U export paths.
+
+## Host-shell finish (2026-12-28)
+
+Slice 4 runner landed: the Tauri shell spawns system OpenSSH
+(`src-tauri/src/ssh_runner.rs`: `ssh_probe`, `ssh_tunnel_start`,
+`ssh_tunnel_stop`; argv re-validated natively, `-o` allowlist, stdin
+closed, no password/passphrase ever accepted). Client wiring
+(`connect-remote-server.ts` + `ssh-login/ssh-runner.ts`): probe
+`id -un` proves the system login, TOFU trust persists per server
+(`ssh-login/known-host-keys.ts`, fingerprint only; a changed key is
+a hard mismatch until forgotten out of band / server removed), the
+one accept-new retry runs only after that decision, then the
+`ssh -N -L` tunnel starts on a per-server derived local port so a
+switch proves the new server before the old tunnel is retired; a
+failed candidate tunnel is torn down and the old server stays live.
+Disconnect stops the tunnel. `needs-auth` (endpoint moved, no
+session on that server) shows its dialog at shell level with
+sign-in against that origin + recheck; the host-key prompt dialog
+is mounted there too. Web client: no runner, honest
+`ssh-bootstrap-unavailable`.
+
+Remaining for live two-server proof: Tauri build/run on a desktop
+(no Rust on the VM), two reachable Dockflow servers with SSH-key
+access, identity mapping (slice 5: verified system login -> account
+on that server; until then sign-in is that server's own account
+login), and system-login password prompts (OpenSSH/OS-owned only;
+the runner's closed stdin means key/agent auth is the working path).
