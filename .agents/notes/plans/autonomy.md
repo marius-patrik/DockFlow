@@ -277,6 +277,11 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    illustrator 1,335, scripts 930, rest ~2,047. Baseline shrinks
    from 13,286 to the app-config count; at zero the flag moves to
    tsconfig.json and typecheck runs app + vendor configs.
+   Area fixes (tests/cad/illustrator/scripts/document/server/lib/
+   components in parallel) took app config 7,097 -> 70 -> 4
+   missing-module artefacts of a stale node_modules (deps declared
+   in package.json); flag adopted in tsconfig.json with vendor
+   excluded, baseline entry deleted, typecheck = app + vendor.
 4. **Type-aware lint + import boundaries** — boundaries DONE
    2026-12-27 without a dependency: `scripts/import-boundaries.ts`
    zones src/ into client/server/db/lib and fails verify on runtime
