@@ -657,7 +657,13 @@ export function FileTree({
           <span
             className={cn(
               listHorizontalScrolling ? 'whitespace-nowrap' : 'min-w-0 truncate',
-              decorationsColors && decorationFor(entry.path) === 'D' && 'line-through',
+              decorationsColors &&
+                decorationFor(entry.path) &&
+                (decorationFor(entry.path) === 'U'
+                  ? 'text-success'
+                  : decorationFor(entry.path) === 'D'
+                    ? 'text-destructive line-through'
+                    : 'text-warning'),
             )}
             style={
               decorationsColors && decorationFor(entry.path)
@@ -693,7 +699,7 @@ export function FileTree({
           depth={depth}
           renderEntry={renderEntry}
           autoRevealPath={autoRevealPath}
-          defaultOpen={fileNestingExpand}
+          initialOpen={fileNestingExpand}
         >
           {(nestedOpen, toggleNested) => row(nestedOpen, toggleNested)}
         </NestedFileNode>
@@ -1150,6 +1156,7 @@ function NestedFileNode({
   renderEntry,
   autoRevealPath,
   defaultOpen,
+  initialOpen = false,
   children,
 }: {
   nested: NestedEntry<FileEntry>[];
@@ -1160,10 +1167,11 @@ function NestedFileNode({
     nested?: NestedEntry<FileEntry>[],
   ) => React.ReactNode;
   autoRevealPath: string | null;
-  defaultOpen: boolean;
+  defaultOpen?: boolean;
+  initialOpen?: boolean;
   children: (open: boolean, toggle: () => void) => React.ReactNode;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
+  const [open, setOpen] = useState(initialOpen || (defaultOpen ?? false));
   useEffect(() => {
     if (autoRevealPath && nestedContainsPath(nested, autoRevealPath)) setOpen(true);
   }, [autoRevealPath, nested]);
@@ -1174,14 +1182,3 @@ function NestedFileNode({
     </div>
   );
 }
-              decorationsColors &&
-                decorationFor(entry.path) &&
-                (decorationFor(entry.path) === 'U'
-                  ? 'text-success'
-                  : decorationFor(entry.path) === 'D'
-                    ? 'text-destructive line-through'
-                    : 'text-warning'),
-          initialOpen={fileNestingExpand}
-  initialOpen = false,
-  initialOpen?: boolean;
-  const [open, setOpen] = useState(initialOpen);
