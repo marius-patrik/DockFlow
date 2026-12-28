@@ -4,6 +4,7 @@ import App from './App';
 import { i18nReady } from './i18n';
 import './index.css';
 import './colour-vision.css';
+import './focus-ring.css';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) throw new Error('Missing #root element');
