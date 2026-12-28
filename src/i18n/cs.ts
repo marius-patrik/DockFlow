@@ -8813,7 +8813,7 @@ const recoveredCs: TranslationTree[] = [
   {
   remoteServers: {
     title: "Vzdálené servery",
-    hint: "Servery, ke kterým se přihlásíte systémovým přihlášením daného počítače nebo SSH klíčem. Výběr se uloží a otestuje se dostupnost; samotné přihlášení přijde s napojením endpointů.",
+    hint: "Servery, ke kterým se přihlásíte systémovým přihlášením daného počítače nebo SSH klíčem. Výběr připojí tohoto klienta k danému serveru; přihlásíte se přímo na něm.",
     switch: "Přepnout server",
     none: "Žádný server",
     empty: "Zatím žádné servery — přidejte jeden pro přihlášení",
@@ -8852,6 +8852,30 @@ const recoveredCs: TranslationTree[] = [
   { sheet: { styles: {
       title: 'Styly buněk',
       range: 'Oblast (např. A1:B2)',
+    connected: 'Připojeno k {{name}}',
+    needsAuth: '{{name}} připojen — pokračujte přihlášením na tomto serveru',
+    disconnect: 'Odpojit (tento origin)',
+    hostKeyTitle: 'Důvěřovat klíči hostitele {{name}}?',
+    hostKeyHint: 'První připojení. Před důvěrou ověřte otisk jinou cestou.',
+    hostKeyTrust: 'Důvěřovat a připojit',
+    hostKeyReject: 'Zrušit',
+    status: {
+      connecting: 'Připojování k {{name}}…',
+      connected: 'Připojeno k {{name}}',
+      'needs-auth': '{{name}}: vyžadováno přihlášení',
+      'host-key-prompt': '{{name}}: potřeba potvrdit klíč hostitele',
+      error: '{{name}}: připojení selhalo',
+    },
+    failure: {
+      unreachable: '{{name}} nedostupný: {{error}}',
+      'not-dockflow': '{{name}} neodpověděl jako server Dockflow: {{error}}',
+      unhealthy: 'Databáze {{name}} není v pořádku',
+      'host-key-mismatch': 'Klíč hostitele {{name}} se změnil — připojení odmítnuto',
+      'host-key-rejected': 'Klíči hostitele {{name}} nebyla vyslovena důvěra',
+      'auth-denied': 'SSH ověření pro {{name}} odmítnuto',
+      'ssh-bootstrap-unavailable': '{{name}} vyžaduje SSH přihlášení přes desktop shell',
+      'invalid-plan': 'Nastavení SSH přihlášení pro {{name}} je neplatné',
+      unknown: 'Připojení k {{name}} selhalo: {{error}}',
       refresh: 'Obnovit galerii',
       empty: 'Obnovte galerii stylů. Kliknutím na styl jej použijete na oblast.',
       editTitle: 'Vytvořit / upravit styl',
@@ -9085,7 +9109,7 @@ const recoveredCs: TranslationTree[] = [
       body: 'Písmo textu',
 
     title: 'Vzdálené servery',
-    hint: 'Servery, ke kterým se přihlásíte systémovým přihlášením daného počítače nebo SSH klíčem. Výběr se uloží a otestuje se dostupnost; samotné přihlášení přijde s napojením endpointů.',
+    hint: 'Servery, ke kterým se přihlásíte systémovým přihlášením daného počítače nebo SSH klíčem. Výběr připojí tohoto klienta k danému serveru; přihlásíte se přímo na něm.',
     switch: 'Přepnout server',
     none: 'Žádný server',
     empty: 'Zatím žádné servery — přidejte jeden pro přihlášení',
