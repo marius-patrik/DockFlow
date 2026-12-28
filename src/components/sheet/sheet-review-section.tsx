@@ -1,12 +1,18 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { toast } from '@/components/ui/toast';
+import type { FormFieldError } from '@/lib/form-errors/form-error-types';
 import type { SheetWorkbook } from '@/lib/sheet-model';
+import { sheetReviewFormErrors } from '@/lib/sheet-review-form-errors';
+import { sheetReviewReplyFieldId } from '@/lib/sheet-review-reply-field-id';
 
 const headCls = 'px-1 pt-3 text-xs font-medium text-muted-foreground';
 const btnCls =
   'rounded-md border px-2 py-1 text-xs hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50';
 const inputCls = 'w-full rounded-md border bg-transparent px-2 py-1 text-xs';
+const labelCls = 'block text-xs font-medium';
+const errorCls = 'text-xs text-destructive';
 
 export type ReviewAction =
   | 'addComment'
@@ -44,6 +50,9 @@ export function SheetReviewSection({ snapshot, apply, run }: Props) {
   // Target sheet for a new comment/note: defaults to the active sheet
   // (not always the first sheet) and stays user-adjustable via the picker.
   const [targetSheetId, setTargetSheetId] = useState<string | undefined>();
+  const [addErrors, setAddErrors] = useState<FormFieldError[]>([]);
+  const [replyErrors, setReplyErrors] = useState<Record<string, FormFieldError[]>>({});
+  const [pending, setPending] = useState<string | null>(null);
   const workbook = snapshot();
   const activeSheetId =
     workbook?.view.activeSheetId && workbook.sheets[workbook.view.activeSheetId]
@@ -52,8 +61,6 @@ export function SheetReviewSection({ snapshot, apply, run }: Props) {
   const sheetId =
     targetSheetId && workbook?.sheets[targetSheetId] ? targetSheetId : (activeSheetId ?? 'sheet-1');
   const sheetName = (id: string) => workbook?.sheets[id]?.name ?? id;
-  const refValid = /^[A-Za-z]{1,3}\d{1,7}$/.test(ref.trim());
-  const canAdd = refValid && author.trim().length > 0 && text.trim().length > 0;
   const hasComments = (workbook?.comments.length ?? 0) > 0;
   const hasNotes = (workbook?.notes.length ?? 0) > 0;
 
@@ -67,6 +74,58 @@ export function SheetReviewSection({ snapshot, apply, run }: Props) {
     } catch (error) {
       toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Review failed' });
       return null;
+    }
+  };
+
+  const messages = {
+    required: t('formFieldRequired'),
+    invalidRef: t('sheet.review.invalidRef'),
+    cellRef: t('sheet.review.cellRef'),
+    author: t('sheet.review.author'),
+    text: t('sheet.review.text'),
+    reply: t('sheet.review.reply'),
+  };
+  const addErrorFor = (fieldId: string) => addErrors.find((e) => e.fieldId === fieldId);
+  // Typing a valid value clears its explained error live.
+  const revalidateAdd = (values: { ref: string; author: string; text: string }) => {
+    if (addErrors.length > 0)
+      setAddErrors(sheetReviewFormErrors('add', { ...values, reply: '' }, messages));
+  };
+  const submitAdd = async (action: 'addComment' | 'addNote') => {
+    const errors = sheetReviewFormErrors('add', { ref, author, text, reply: '' }, messages);
+    setAddErrors(errors);
+    if (errors.length > 0) {
+      focusFormField(errors[0]?.fieldId ?? '');
+      return;
+    }
+    setPending(action);
+    try {
+      if (await act(action, { sheetId, ref: ref.trim(), author, text })) setText('');
+    } finally {
+      setPending(null);
+    }
+  };
+  const submitReply = async (commentId: string) => {
+    const errors = sheetReviewFormErrors(
+      'reply',
+      { ref, author, text, reply: reply[commentId] ?? '', commentId },
+      messages,
+    );
+    setReplyErrors({ ...replyErrors, [commentId]: errors });
+    if (errors.length > 0) {
+      focusFormField(errors[0]?.fieldId ?? '');
+      return;
+    }
+    setPending(`reply-${commentId}`);
+    try {
+      const done = await act('replyComment', {
+        id: commentId,
+        author,
+        text: reply[commentId] ?? '',
+      });
+      if (done) setReply({ ...reply, [commentId]: '' });
+    } finally {
+      setPending(null);
     }
   };
 
@@ -165,11 +224,14 @@ export function SheetReviewSection({ snapshot, apply, run }: Props) {
         </div>
       )}
       <div className="space-y-1 px-1 pt-2">
+        <label className={labelCls} htmlFor="sheet-review-sheet">
+          {t('sheet.review.targetSheet')}
+        </label>
         <select
+          id="sheet-review-sheet"
           className={inputCls}
           value={sheetId}
           onChange={(e) => setTargetSheetId(e.target.value)}
-          aria-label={t('sheet.review.title')}
         >
           {(workbook?.sheetOrder ?? []).map((id) => (
             <option key={id} value={id}>
@@ -177,45 +239,97 @@ export function SheetReviewSection({ snapshot, apply, run }: Props) {
             </option>
           ))}
         </select>
+        <label className={labelCls} htmlFor="sheet-review-ref">
+          {t('sheet.review.cellRef')}
+          <RequiredMark />
+        </label>
         <input
+          id="sheet-review-ref"
           className={inputCls}
           value={ref}
-          onChange={(e) => setRef(e.target.value)}
-          aria-label={t('sheet.review.cellRef')}
-          aria-invalid={!refValid}
+          onChange={(e) => {
+            setRef(e.target.value);
+            revalidateAdd({ ref: e.target.value, author, text });
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') void submitAdd('addComment');
+          }}
+          aria-required="true"
+          aria-invalid={Boolean(addErrorFor('sheet-review-ref'))}
+          aria-describedby={addErrorFor('sheet-review-ref') ? 'sheet-review-ref-error' : undefined}
         />
+        {addErrorFor('sheet-review-ref') && (
+          <p id="sheet-review-ref-error" className={errorCls}>
+            {addErrorFor('sheet-review-ref')?.message}
+          </p>
+        )}
+        <label className={labelCls} htmlFor="sheet-review-author">
+          {t('sheet.review.author')}
+          <RequiredMark />
+        </label>
         <input
+          id="sheet-review-author"
           className={inputCls}
           value={author}
-          onChange={(e) => setAuthor(e.target.value)}
-          placeholder={t('sheet.review.author')}
-          aria-label={t('sheet.review.author')}
+          onChange={(e) => {
+            setAuthor(e.target.value);
+            revalidateAdd({ ref, author: e.target.value, text });
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') void submitAdd('addComment');
+          }}
+          aria-required="true"
+          aria-invalid={Boolean(addErrorFor('sheet-review-author'))}
+          aria-describedby={
+            addErrorFor('sheet-review-author') ? 'sheet-review-author-error' : undefined
+          }
         />
+        {addErrorFor('sheet-review-author') && (
+          <p id="sheet-review-author-error" className={errorCls}>
+            {addErrorFor('sheet-review-author')?.message}
+          </p>
+        )}
+        <label className={labelCls} htmlFor="sheet-review-text">
+          {t('sheet.review.text')}
+          <RequiredMark />
+        </label>
         <textarea
+          id="sheet-review-text"
           className={inputCls}
           value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder={t('sheet.review.text')}
-          aria-label={t('sheet.review.text')}
+          onChange={(e) => {
+            setText(e.target.value);
+            revalidateAdd({ ref, author, text: e.target.value });
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) void submitAdd('addComment');
+          }}
+          aria-required="true"
+          aria-invalid={Boolean(addErrorFor('sheet-review-text'))}
+          aria-describedby={
+            addErrorFor('sheet-review-text') ? 'sheet-review-text-error' : undefined
+          }
         />
+        {addErrorFor('sheet-review-text') && (
+          <p id="sheet-review-text-error" className={errorCls}>
+            {addErrorFor('sheet-review-text')?.message}
+          </p>
+        )}
+        <FormErrorSummary errors={addErrors} />
         <div className="flex flex-wrap gap-1">
           <button
             type="button"
             className={btnCls}
-            disabled={!canAdd}
-            onClick={async () => {
-              if (await act('addComment', { sheetId, ref: ref.trim(), author, text })) setText('');
-            }}
+            disabled={pending !== null}
+            onClick={() => void submitAdd('addComment')}
           >
             {t('sheet.review.newComment')}
           </button>
           <button
             type="button"
             className={btnCls}
-            disabled={!canAdd}
-            onClick={async () => {
-              if (await act('addNote', { sheetId, ref: ref.trim(), author, text })) setText('');
-            }}
+            disabled={pending !== null}
+            onClick={() => void submitAdd('addNote')}
           >
             {t('sheet.review.newNote')}
           </button>
@@ -272,26 +386,57 @@ export function SheetReviewSection({ snapshot, apply, run }: Props) {
                 )}
               </p>
             ))}
+            <label className={`${labelCls} mt-1`} htmlFor={sheetReviewReplyFieldId(comment.id)}>
+              {t('sheet.review.reply')}
+              <RequiredMark />
+            </label>
             <input
-              className={`${inputCls} mt-1`}
+              id={sheetReviewReplyFieldId(comment.id)}
+              className={inputCls}
               value={reply[comment.id] ?? ''}
-              onChange={(e) => setReply({ ...reply, [comment.id]: e.target.value })}
-              placeholder={t('sheet.review.reply')}
-              aria-label={t('sheet.review.reply')}
+              onChange={(e) => {
+                setReply({ ...reply, [comment.id]: e.target.value });
+                if ((replyErrors[comment.id] ?? []).length > 0)
+                  setReplyErrors({
+                    ...replyErrors,
+                    [comment.id]: sheetReviewFormErrors(
+                      'reply',
+                      { ref, author, text, reply: e.target.value, commentId: comment.id },
+                      messages,
+                    ),
+                  });
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') void submitReply(comment.id);
+              }}
+              aria-required="true"
+              aria-invalid={Boolean(
+                (replyErrors[comment.id] ?? []).find(
+                  (err) => err.fieldId === sheetReviewReplyFieldId(comment.id),
+                ),
+              )}
+              aria-describedby={
+                (replyErrors[comment.id] ?? []).some(
+                  (err) => err.fieldId === sheetReviewReplyFieldId(comment.id),
+                )
+                  ? `${sheetReviewReplyFieldId(comment.id)}-error`
+                  : undefined
+              }
             />
+            {(replyErrors[comment.id] ?? [])
+              .filter((err) => err.fieldId === sheetReviewReplyFieldId(comment.id))
+              .map((err) => (
+                <p key={err.fieldId} id={`${err.fieldId}-error`} className={errorCls}>
+                  {err.message}
+                </p>
+              ))}
+            <FormErrorSummary errors={replyErrors[comment.id] ?? []} />
             <div className="flex flex-wrap gap-1 pt-1">
               <button
                 type="button"
                 className={btnCls}
-                disabled={!author.trim() || !(reply[comment.id] ?? '').trim()}
-                onClick={async () => {
-                  const done = await act('replyComment', {
-                    id: comment.id,
-                    author,
-                    text: reply[comment.id] ?? '',
-                  });
-                  if (done) setReply({ ...reply, [comment.id]: '' });
-                }}
+                disabled={pending !== null}
+                onClick={() => void submitReply(comment.id)}
               >
                 {t('sheet.review.reply')}
               </button>
