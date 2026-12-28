@@ -2,6 +2,7 @@ import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { DatePicker } from '@/components/DatePicker';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -219,22 +220,22 @@ export function DocumentCollaborationBar({
           <option value="comment">{t('document.collabRoleComment', 'Can comment')}</option>
           <option value="edit">{t('document.collabRoleEdit', 'Can edit')}</option>
         </select>
-        <Input
-          type="date"
-          aria-label={t('document.collabShareExpiry', 'Link expiry')}
+        <DatePicker
+          label={t('document.collabShareExpiry', 'Link expiry')}
+          placeholder={t('document.collabShareExpiry', 'Link expiry')}
           value={
             state.share.expiresAt ? new Date(state.share.expiresAt).toISOString().slice(0, 10) : ''
           }
-          onChange={(event) =>
+          onChange={(next) =>
             setShare(
               {
                 ...state.share,
-                expiresAt: event.target.value ? Date.parse(event.target.value) : null,
+                expiresAt: next ? Date.parse(next) : null,
               },
               'expiry',
             )
           }
-          className="h-7 w-36 text-xs"
+          className="h-7 w-40 text-xs"
         />
         <Input
           type="password"

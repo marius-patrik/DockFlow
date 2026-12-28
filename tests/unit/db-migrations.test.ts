@@ -12,9 +12,16 @@ const root = path.join(import.meta.dir, '..', '..');
 
 function schemaTables(): string[] {
   const names = new Set<string>();
-  for (const file of readdirSync(path.join(root, 'src/db'))) {
-    if (!file.endsWith('schema.ts')) continue;
-    const src = readFileSync(path.join(root, 'src/db', file), 'utf8');
+  const files = [
+    ...readdirSync(path.join(root, 'src/db'))
+      .filter((f) => f.endsWith('schema.ts'))
+      .map((f) => path.join(root, 'src/db', f)),
+    ...readdirSync(path.join(root, 'src/db/tables'))
+      .filter((f) => f.endsWith('.ts'))
+      .map((f) => path.join(root, 'src/db/tables', f)),
+  ];
+  for (const file of files) {
+    const src = readFileSync(file, 'utf8');
     for (const m of src.matchAll(/pgTable\(\s*'([a-z0-9_]+)'/g)) names.add(m[1]);
   }
   return [...names].sort();

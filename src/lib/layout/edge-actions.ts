@@ -289,7 +289,7 @@ export function setSecondarySidebarSide(side: SecondarySidebarSide) {
   setAreaLocation(sidebarArea, side);
 }
 
-/** Apply the canonical sidebar width live to the tab area (setting change):
+/** Apply the secondary sidebar width live to the tab area (setting change):
  * resizes the group when it exists and is open; otherwise the width
  * is the initial size on first open (see sidebarArea.defaultSize). */
 export function setSecondarySidebarWidth(width: number) {

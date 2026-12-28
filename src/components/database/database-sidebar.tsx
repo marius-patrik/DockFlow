@@ -93,19 +93,34 @@ export function DatabaseSidebar({
               </SelectContent>
             </Select>
             <Tip content="Add connection">
-              <Button size="icon-sm" variant="ghost" onClick={onAddConnection}>
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                onClick={onAddConnection}
+                aria-label="Add connection"
+              >
                 <Plus />
               </Button>
             </Tip>
             {activeConnection ? (
               <Tip content="Edit connection">
-                <Button size="icon-sm" variant="ghost" onClick={onEditConnection}>
+                <Button
+                  size="icon-sm"
+                  variant="ghost"
+                  onClick={onEditConnection}
+                  aria-label="Edit connection"
+                >
                   <SquarePen />
                 </Button>
               </Tip>
             ) : null}
             <Tip content="Hide tables sidebar">
-              <Button size="icon-sm" variant="ghost" onClick={onHide}>
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                onClick={onHide}
+                aria-label="Hide tables sidebar"
+              >
                 <PanelLeftClose />
               </Button>
             </Tip>
@@ -136,12 +151,24 @@ export function DatabaseSidebar({
           <span className="text-xs font-medium text-(--shell-foreground)/70">Tables</span>
           <span className="flex items-center gap-0.5">
             <Tip content="Refresh">
-              <Button size="icon-sm" variant="ghost" className="size-6" onClick={onRefresh}>
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                className="size-6"
+                onClick={onRefresh}
+                aria-label="Refresh"
+              >
                 <RefreshCw className="size-3.5" />
               </Button>
             </Tip>
             <Tip content="New table">
-              <Button size="icon-sm" variant="ghost" className="size-6" onClick={onCreateTable}>
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                className="size-6"
+                onClick={onCreateTable}
+                aria-label="New table"
+              >
                 <Plus className="size-3.5" />
               </Button>
             </Tip>
