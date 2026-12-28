@@ -497,15 +497,15 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     'Controls',
     'segmented-active-background',
     'Segmented active background',
-    'var(--background)',
-    'var(--background)',
+    'var(--highlight-fill)',
+    'var(--highlight-fill)',
   ),
   color(
     'Controls',
     'segmented-active-foreground',
     'Segmented active foreground',
-    'var(--foreground)',
-    'var(--foreground)',
+    'var(--highlight-foreground)',
+    'var(--highlight-foreground)',
   ),
   length('Controls', 'kbd-height', 'Kbd height', '1.25rem', 0, 64, 0.0625, 'rem'),
   length('Controls', 'kbd-min-width', 'Kbd minimum width', '1.25rem', 0, 64, 0.0625, 'rem'),
@@ -657,6 +657,18 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     dark: '0 12px 32px oklch(0 0 0 / 50%)',
     light: '0 12px 32px oklch(0 0 0 / 16%)',
   },
+  // Scroll-edge shadow: part of the same elevation scale, not an ad-hoc
+  // gradient. A short, soft fade (stock 8px) in the same black-alpha
+  // family as --shadow-xs…lg; profiles may deepen,
+  // lighten or remove it (0px / transparent) as data.
+  length('Shape', 'scroll-shadow-size', 'Scroll shadow size', '8px', 0, 32),
+  color(
+    'Shape',
+    'scroll-shadow-color',
+    'Scroll shadow colour',
+    'oklch(0 0 0 / 40%)',
+    'oklch(0 0 0 / 8%)',
+  ),
   {
     group: 'Shape',
     name: '--overlay-blur',
