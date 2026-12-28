@@ -47,7 +47,7 @@ export type {
   EditSelectMode,
   GizmoMode,
 } from './BlenderViewportMesh';
-export { displayMesh, evaluatedMesh } from './BlenderViewportMesh';
+export { displayMesh } from './BlenderViewportMesh';
 
 /** Imperative three.js viewport: WebGPURenderer first (final
  * architecture), WebGLRenderer only as capability fallback with the

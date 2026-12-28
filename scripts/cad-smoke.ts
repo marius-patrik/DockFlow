@@ -3249,7 +3249,7 @@ check(
         transform: { translation: [30, 0, 0], rotation: [0, 0, 0] },
       },
     ],
-  } as never;
+  } as unknown as CadDesign;
   const rows = reconcileBodies(bodiesDesign, twoBodies.bodies ?? []);
   check(
     'per-body material mass',

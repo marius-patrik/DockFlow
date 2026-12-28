@@ -17,7 +17,7 @@ import {
 
 import { SHADER_NODE_CATALOGUE_UTILITY } from './shader-node-catalogue-utility';
 
-export type { ShaderNodeDef, ShaderSocketDef } from './shader-node-catalogue-shader';
+export type { ShaderNodeDef } from './shader-node-catalogue-shader';
 
 /** Shader node catalogue + graph operators (slice 22, §8).
  * The catalogue is data: every node type declares typed sockets

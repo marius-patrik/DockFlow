@@ -61,7 +61,6 @@
     "exports:src/components/ui/table.tsx:TableFooter",
     "exports:src/components/ui/toast.tsx:createToastManager",
     "exports:src/components/ui/toast.tsx:useToastManager",
-    "exports:src/lib/layout.ts:getDockviewApi",
     "types:src/lib/browser-bridge.ts:AutofillField",
     "types:src/lib/pdf-engine.ts:PDFPageProxy"
   ]

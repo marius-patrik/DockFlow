@@ -14,7 +14,7 @@ import type { CadDesign } from '@/lib/cad-types';
  * recompute, identically for agents via `cad.*` MCP tools.
  */
 
-export let counter = 0;
+let counter = 0;
 export const uid = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${counter++}`;
 export function downloadCsv(filename: string, csv: string) {
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
