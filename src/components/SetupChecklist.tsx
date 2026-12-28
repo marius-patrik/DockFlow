@@ -25,7 +25,9 @@ import { useAppStore } from '@/store/app-store';
  * (docs/plans/setup-state.md) — visited state only covers the steps
  * the server cannot observe (profile, first open). Painted surface is
  * the --setup-* theme vars (docs/plans/setup-panel-redesign.md):
- * profiles restyle it with data only.
+ * profiles restyle it with data only. Flat list: no outer card surface
+ * by default (transparent --setup-background/border/shadow); the
+ * --setup-checklist-* geometry vars remain as fallbacks.
  */
 
 /** Shared setup.status query (checklist + setup-status shell element). */
@@ -65,11 +67,11 @@ function saveState(state: ChecklistState) {
 }
 
 export function SetupChecklist({
-  dismissible = true,
   embedded = false,
+  dismissible = true,
 }: {
-  dismissible?: boolean;
   embedded?: boolean;
+  dismissible?: boolean;
 } = {}) {
   const { data: session } = useSession();
   const setAuthDialogOpen = useAppStore((state) => state.setAuthDialogOpen);
@@ -96,8 +98,8 @@ export function SetupChecklist({
     {
       id: 'account',
       icon: Lock,
-      label: session ? `Signed in as ${session.user.email}` : 'Create account',
-      hint: 'Sync across your devices.',
+      label: session ? `Signed in as ${session.user.email}` : 'Create your account',
+      hint: 'Syncs your workspace, settings and keychain across devices.',
       action: () => {
         if (!session) setAuthDialogOpen(true);
       },
@@ -105,29 +107,31 @@ export function SetupChecklist({
     {
       id: 'profile',
       icon: LayoutGrid,
-      label: 'Pick a look',
-      hint: 'Change it any time.',
+      label: 'Pick a profile and theme',
+      hint: 'Dockflow, VS Code, Claude, ChatGPT, macOS or Windows — switch any time.',
       action: () => openPanel('settings'),
     },
     {
       id: 'github',
       icon: Github,
       label: 'Connect GitHub',
-      hint: serverItem('github')?.detail ?? 'Repos, issues and pull requests.',
+      hint:
+        serverItem('github')?.detail ??
+        'Browse repos, issues and pull requests without leaving Dockflow.',
       action: () => openPanel('github'),
     },
     {
       id: 'ai',
       icon: Sparkles,
       label: 'Add an AI provider',
-      hint: serverItem('chat')?.detail ?? 'Chat with any model.',
+      hint: serverItem('chat')?.detail ?? 'Chat with any model through the built-in gateway.',
       action: () => openPanel('chat'),
     },
     {
       id: 'first',
       icon: FolderOpen,
-      label: 'Open something',
-      hint: 'A file, chat or document.',
+      label: 'Open your first file, chat or document',
+      hint: 'Everything lives in tabs you can split, float and rearrange.',
       action: () => openPanel('files'),
     },
   ];
@@ -138,12 +142,12 @@ export function SetupChecklist({
     (id === 'ai' && serverItem('chat')?.state === 'ok');
   const doneCount = steps.filter((step) => isDone(step.id)).length;
 
-  if (state.dismissed) {
+  if (state.dismissed && dismissible) {
     return (
       <Button
         variant="ghost"
         size="sm"
-        className="pointer-events-auto text-sm"
+        className="pointer-events-auto text-sm text-muted-foreground"
         onClick={() => update({ ...state, dismissed: false })}
       >
         Setup checklist ({doneCount}/{steps.length})
@@ -157,19 +161,29 @@ export function SetupChecklist({
   return (
     <section
       aria-label="Setup checklist"
-      data-setup-checklist
-      className="pointer-events-auto flex w-full max-w-[var(--setup-checklist-max-width)] flex-col gap-[var(--setup-checklist-gap)] text-left"
+      data-setup-checklist=""
+      className="pointer-events-auto w-full text-left"
+      style={{
+        width: 'min(100%, var(--setup-width, var(--setup-checklist-max-width)))',
+        borderRadius: 'var(--setup-radius)',
+        padding: 'var(--setup-padding)',
+        background: 'var(--setup-background)',
+        border: '1px solid var(--setup-border)',
+        boxShadow: 'var(--setup-shadow)',
+      }}
     >
-      <div
-        className="flex items-baseline justify-between pr-10"
-        style={{ gap: 'var(--setup-row-gap)' }}
-      >
-        {/* Embedded in a dialog: its title is the heading (no duplicate). */}
-        {embedded ? <span /> : <h2 className="text-sm font-semibold">Get set up</h2>}
-        <span
-          className="shrink-0 text-sm tabular-nums"
-          style={{ color: 'var(--setup-hint-foreground)' }}
-        >
+      <div className="flex items-baseline justify-between pr-10">
+        {embedded ? (
+          <span />
+        ) : (
+          <h2
+            className="font-semibold tracking-tight"
+            style={{ fontSize: 'var(--setup-title-size)', lineHeight: 1.25 }}
+          >
+            Get set up
+          </h2>
+        )}
+        <span className="text-base tabular-nums" style={{ color: 'var(--setup-hint-foreground)' }}>
           {doneCount} of {steps.length} done
         </span>
       </div>
@@ -191,7 +205,7 @@ export function SetupChecklist({
           style={{ width: `${percent}%`, background: 'var(--setup-progress-fill)' }}
         />
       </div>
-      <ol className="flex flex-col" style={{ marginTop: 'var(--setup-gap)', gap: '0.125rem' }}>
+      <ol className="flex flex-col" style={{ marginTop: 'var(--setup-gap)', gap: '0.25rem' }}>
         {steps.map((step) => {
           const done = isDone(step.id);
           const next = step.id === nextId;
@@ -208,7 +222,8 @@ export function SetupChecklist({
                   gap: 'var(--setup-row-gap)',
                   borderRadius: 'var(--setup-row-radius)',
                   paddingInline: 'var(--setup-row-padding-x)',
-                  paddingBlock: 'var(--setup-checklist-row-padding-block)',
+                  paddingBlock:
+                    'var(--setup-row-padding-y, var(--setup-checklist-row-padding-block))',
                   background: next ? 'var(--setup-row-next-background)' : undefined,
                   boxShadow: next ? 'inset 0 0 0 1px var(--setup-row-next-border)' : undefined,
                 }}
@@ -239,7 +254,7 @@ export function SetupChecklist({
                 </span>
                 <span className="min-w-0 flex-1">
                   <span
-                    className={`block truncate ${next ? 'font-semibold' : 'font-medium'}`}
+                    className={`block truncate font-medium ${done ? 'line-through' : ''}`}
                     style={{
                       fontSize: 'var(--setup-label-size)',
                       lineHeight: 1.4,
@@ -253,7 +268,7 @@ export function SetupChecklist({
                       className="block text-pretty"
                       style={{
                         fontSize: 'var(--setup-hint-size)',
-                        lineHeight: 1.45,
+                        lineHeight: 1.5,
                         color: 'var(--setup-hint-foreground)',
                       }}
                     >
@@ -261,6 +276,11 @@ export function SetupChecklist({
                     </span>
                   ) : null}
                 </span>
+                {next ? (
+                  <span className="shrink-0 rounded-full bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground">
+                    Next
+                  </span>
+                ) : null}
                 <ChevronRight
                   size={18}
                   className="shrink-0"
