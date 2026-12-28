@@ -9,10 +9,13 @@ import {
   buildPgDumpArgs,
   buildPgRestoreArgs,
   countTocEntries,
+  createBackup,
   describeTarget,
+  manifestPathFor,
   parseDbUrl,
   parseFlags,
   planRestore,
+  resolvePgBinary,
   sha256File,
   targetFingerprint,
   validateManifest,
@@ -191,6 +194,28 @@ describe('helpers', () => {
     expect(() => parseFlags(['--nope'], { out: 'value' })).toThrow(/unknown flag/);
     expect(() => parseFlags(['--out'], { out: 'value' })).toThrow(/requires a value/);
     expect(() => parseFlags(['positional'], { out: 'value' })).toThrow(/unexpected argument/);
+  });
+});
+
+describe('binary resolution (fail-closed)', () => {
+  const emptyEnv = Object.fromEntries([
+    ['PATH', '/nonexistent'],
+    ['DOCKFLOW_PG_DUMP', '/nonexistent/pg_dump'],
+  ]);
+
+  test('missing pg_dump is a hard refusal with an install hint', () => {
+    expect(() => resolvePgBinary('pg_dump', emptyEnv)).toThrow(/pg_dump not found/);
+    expect(() => resolvePgBinary('pg_dump', emptyEnv)).toThrow(/postgresql-client/);
+  });
+
+  test('createBackup refuses before touching the output directory', () => {
+    expect(() =>
+      createBackup({ source: SOURCE, outDir: '/nonexistent/backups', env: emptyEnv }),
+    ).toThrow(/pg_dump not found/);
+  });
+
+  test('manifestPathFor appends the sidecar suffix', () => {
+    expect(manifestPathFor('/b/x.dump')).toBe('/b/x.dump.manifest.json');
   });
 });
 
