@@ -15,6 +15,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { pwtestDir, resolveChromeBin } from './chrome-bin';
 import { E2E_EMAIL, E2E_PASSWORD } from './e2e-account';
+import { E2E_PANELS } from './e2e-panels';
 
 const url = process.env.DOCKFLOW_URL ?? 'http://127.0.0.1:5173/';
 const pwtest = pwtestDir();
@@ -63,6 +64,10 @@ try {
   };
   const pageErrors: string[] = [];
   page.on('pageerror', (error: Error) => pageErrors.push(String(error).slice(0, 200)));
+  const consoleErrors: string[] = [];
+  page.on('console', (message: { type: () => string; text: () => string }) => {
+    if (message.type() === 'error') consoleErrors.push(message.text().slice(0, 200));
+  });
   const authResponses: string[] = [];
   page.on('response', (response: { url: () => string; status: () => number }) => {
     if (response.url().includes('/api/auth/'))
@@ -233,9 +238,40 @@ try {
             .waitFor({ state: 'detached', timeout: 5_000 })
             .catch(() => undefined);
         }
+        // Unpinned panels have no sidebar button: the View menu lists
+        // every registered panel, as a user would open it.
+        if (
+          (await page
+            .getByRole('menuitem', { name, exact: true })
+            .count()
+            .catch(() => 0)) === 0
+        ) {
+          const view = page.getByRole('button', { name: 'View', exact: true }).first();
+          if ((await view.count().catch(() => 0)) > 0) {
+            await view.click({ timeout: 10_000 }).catch(() => undefined);
+            await page.waitForTimeout(800);
+            const panels = page.getByRole('menuitem', { name: 'Panels', exact: true }).first();
+            if ((await panels.count().catch(() => 0)) > 0) {
+              await panels.hover({ timeout: 10_000 }).catch(() => undefined);
+              await page.waitForTimeout(800);
+            }
+          }
+        }
+        const viewItem = page.getByRole('menuitem', { name, exact: true }).first();
+        if ((await viewItem.count().catch(() => 0)) > 0) {
+          await viewItem.click({ timeout: 10_000 }).catch(() => undefined);
+          await page.keyboard.press('Escape').catch(() => undefined);
+          await page
+            .locator('[data-base-ui-inert]')
+            .first()
+            .waitFor({ state: 'detached', timeout: 5_000 })
+            .catch(() => undefined);
+        }
       }
-      await page.waitForTimeout(4000);
-      opened = await probe();
+      for (let waited = 0; waited < 4000 && !opened; waited += 500) {
+        await page.waitForTimeout(500);
+        opened = await probe();
+      }
     }
     check(`open ${name} panel`, opened);
     if (!opened) {
@@ -345,7 +381,24 @@ try {
   }
   check('terminal echo executes in PTY', echoed === 'dockflow-e2e-ok', echoed || 'no marker file');
 
+  // --- Every implemented panel renders signed in ---------------------------
+  // Desktop rows 3-4: panel by panel, screenshot evidence when
+  // DOCKFLOW_E2E_SCREENSHOT_DIR is set, console blockers named per panel.
+  const screenshotDir = process.env.DOCKFLOW_E2E_SCREENSHOT_DIR;
+  for (const panel of E2E_PANELS) {
+    const errorsBefore = pageErrors.length + consoleErrors.length;
+    await openPanel(panel.title, async () => (await bodyText()).includes(panel.probe));
+    if (screenshotDir) {
+      await page
+        .screenshot({ path: path.join(screenshotDir, `panel-${panel.id}.png`) })
+        .catch(() => undefined);
+    }
+    const newErrors = [...pageErrors, ...consoleErrors].slice(errorsBefore);
+    check(`panel ${panel.title} console clean`, newErrors.length === 0, newErrors[0] ?? '');
+  }
+
   check('no page errors during flow', pageErrors.length === 0, pageErrors[0] ?? '');
+  check('no console errors during flow', consoleErrors.length === 0, consoleErrors[0] ?? '');
   if (failures > 0) {
     const shot = path.join(tmpdir(), 'dockflow-e2e-failure.png');
     await page.screenshot({ path: shot }).catch(() => undefined);
