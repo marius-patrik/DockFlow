@@ -47,6 +47,14 @@ settings:
     workbench.action.openRecent: mod+r
     workbench.action.newWindow: mod+shift+n
     workbench.action.focusFirstEditorGroup: mod+1
+    workbench.action.focusSecondEditorGroup: mod+2
+    workbench.action.focusThirdEditorGroup: mod+3
+    workbench.action.focusFourthEditorGroup: mod+4
+    workbench.action.focusFifthEditorGroup: mod+5
+    workbench.action.focusSixthEditorGroup: mod+6
+    workbench.action.focusSeventhEditorGroup: mod+7
+    workbench.action.focusEighthEditorGroup: mod+8
+    workbench.action.focusLastEditorGroup: mod+9
     workbench.action.toggleFullScreen: f11
     editor.action.formatDocument: shift+alt+f
     editor.action.rename: f2
