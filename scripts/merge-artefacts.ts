@@ -770,6 +770,18 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
         });
       else byItem.set(key, line);
     }
+    // One row is one task (Patrik 2026-12-28 21:21 CET): the Item
+    // title names one deliverable, so it stays short and list-free;
+    // detail lives in Status/counts. Structural gate only — whether a
+    // short title still hides an umbrella is same-change judgement.
+    const title = item.replace(/^\d+\.\s*/, '');
+    if (title.length > 72 || title.includes(';'))
+      findings.push({
+        rule: 'todo-umbrella-row',
+        path: filePath,
+        line,
+        detail: `row ${num} title is ${title.length} chars${title.includes(';') ? ' with a semicolon list' : ''} (one row is one task; explode it)`,
+      });
     if (cells.length === expectedCells) {
       // todoFileForRow reads the new format (priority at index 1).
       const normalized = legacy

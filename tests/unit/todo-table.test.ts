@@ -229,6 +229,19 @@ describe('todo-table merge', () => {
     expect(scanTodoTable('.agents/PLAN.md', out)).toEqual([]);
   });
 
+  test('one row is one task: short single-task titles pass, umbrella titles flag', () => {
+    const single = `${header}\n${row(1, 'Land PR #638 strict-plus adoption', 'open · Issue #455')}\n`;
+    expect(scanTodoTable('.agents/TODO.md', single)).toEqual([]);
+    const umbrella = `${header}\n${row(1, 'Client fully working — health, sign-in, panels, console, layout, latency and cleanup', 'open')}\n`;
+    expect(scanTodoTable('.agents/TODO.md', umbrella).map((f) => f.rule)).toContain(
+      'todo-umbrella-row',
+    );
+    const listed = `${header}\n${row(1, 'Verify health; verify sign-in', 'open')}\n`;
+    expect(scanTodoTable('.agents/TODO.md', listed).map((f) => f.rule)).toContain(
+      'todo-umbrella-row',
+    );
+  });
+
   test('legacy 8-cell rows parse into the 6-cell format', () => {
     const legacy = '| 7 | Old item | ✨ Active | P1 | yes | — | `a.ts` | open · Issue #12 |';
     const rows = parseTodoRows(legacy);
