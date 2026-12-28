@@ -121,15 +121,15 @@ export function parseMetadataFile(base64: string) {
 
 const FIXTURE: FileInfo = normaliseFileInfo({
   title: 'Žluťoučký & <kůň>',
-  author: 'Patrik',
+  author: 'Dockflow User',
   description: 'Test & popis',
   headline: 'Headline',
   credit: 'Dockflow',
   keywords: ['Praha', 'praha', 'kůň'],
   copyrightStatus: 'copyrighted',
-  copyrightNotice: '© 2026 Patrik',
+  copyrightNotice: '© 2026 Dockflow User',
   copyrightUrl: 'https://example.eu/rights',
-  contactEmail: 'patrik@example.eu',
+  contactEmail: 'user@example.eu',
   contactCity: 'Bratislava',
   rating: 4,
   label: 'Select',
@@ -167,7 +167,7 @@ export async function verifyMetadata(): Promise<{
   add(
     'xmp-basic',
     xmp.title === FIXTURE.title &&
-      xmp.author === 'Patrik' &&
+      xmp.author === 'Dockflow User' &&
       xmp.keywords.join(',') === 'Praha,kůň' &&
       xmp.description === 'Test & popis',
     `title/author/keywords round-trip, dedupe folded (${xmp.keywords.join(', ')})`,
@@ -176,7 +176,7 @@ export async function verifyMetadata(): Promise<{
     'xmp-rights-contact',
     xmp.copyrightStatus === 'copyrighted' &&
       xmp.copyrightUrl === FIXTURE.copyrightUrl &&
-      xmp.contactEmail === 'patrik@example.eu' &&
+      xmp.contactEmail === 'user@example.eu' &&
       xmp.contactCity === 'Bratislava',
     'xmpRights marked + web statement, Iptc4xmpCore contact',
   );
@@ -213,7 +213,7 @@ export async function verifyMetadata(): Promise<{
   add(
     'iptc-iim',
     iptc.title === FIXTURE.title &&
-      iptc.author === 'Patrik' &&
+      iptc.author === 'Dockflow User' &&
       iptc.keywords.join(',') === 'Praha,kůň' &&
       iptc.headline === 'Headline' &&
       iptc.copyrightNotice === FIXTURE.copyrightNotice,
@@ -275,7 +275,7 @@ export async function verifyMetadata(): Promise<{
       none.gpsLatitude === undefined &&
       copyright.copyrightNotice === FIXTURE.copyrightNotice &&
       copyright.contactEmail === undefined &&
-      contact.contactEmail === 'patrik@example.eu' &&
+      contact.contactEmail === 'user@example.eu' &&
       contact.title === undefined,
     `none keeps ${policyKeptFields(FIXTURE, 'none').length} fields, copyright ${policyKeptFields(FIXTURE, 'copyright').length}, contact ${policyKeptFields(FIXTURE, 'contact').length}, all ${policyKeptFields(FIXTURE, 'all').length}`,
   );
