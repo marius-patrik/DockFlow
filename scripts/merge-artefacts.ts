@@ -656,7 +656,8 @@ export function whatsNewEntrySignatures(text: string): { signature: string; line
 // (332 rows, 141 duplicates, 2026-12-28). PLAN.md holds TODO, BACKLOG
 // and DECISIONS sections, each section containing only its table, all
 // frontmatter at the top; legacy split files hold one table each.
-// Unique numbers, unique items, rows in their section-rule home.
+// Sequential numbers 1..N in file order, unique items, rows in their
+// section-rule home.
 // Row detection is deliberately looser than parseTodoRows (which only
 // returns well-formed rows): a fused row with a stray pipe or a
 // dropped cell must be a finding, not invisible to the gate.
@@ -699,6 +700,7 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
     });
   }
   const byNumber = new Map<string, number>();
+  let expectedNumber = 1;
   const byItem = new Map<string, number>();
   let section: PlanSection = filePath.includes('DECISIONS')
     ? 'DECISIONS'
@@ -729,6 +731,14 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
       });
     const num = legacy ? cells[0] : (cells[0].match(/^(\d+)\./)?.[1] ?? '');
     const item = legacy ? (cells[1] ?? '') : cells[0];
+    if (num && isPlanPath(filePath) && Number(num) !== expectedNumber)
+      findings.push({
+        rule: 'todo-nonsequential-number',
+        path: filePath,
+        line,
+        detail: `row number ${num}, expected ${expectedNumber} (PLAN numbers are sequential 1..N; run bun run plan:renumber)`,
+      });
+    if (num) expectedNumber++;
     if (num) {
       const firstNum = byNumber.get(num);
       if (firstNum !== undefined)
@@ -736,7 +746,7 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
           rule: 'todo-duplicate-number',
           path: filePath,
           line,
-          detail: `row number ${num} also used at line ${firstNum} (numbers are globally unique)`,
+          detail: `row number ${num} also used at line ${firstNum} (numbers are sequential 1..N)`,
         });
       else byNumber.set(num, line);
     }

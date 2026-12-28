@@ -4,7 +4,7 @@ Status: **plan only, awaiting Patrik's approval to implement**
 (rewritten 2026-12-28 to Patrik's shape, replacing the
 2026-12-27 coarse apps+engines draft). Nothing has migrated
 except `apps/native` (Tauri, moved 2026-12-28). Issue #319,
-DECISIONS row 91. Form follows function.
+DECISIONS row 60. Form follows function.
 
 ## Decided shape (Patrik, 2026-12-28)
 
@@ -271,7 +271,7 @@ and agent slices that stop colliding in one manifest.
 - Import scan proves the moved package's manifest: every
   imported dep declared, every declared dep imported.
 - Docs same-change: this plan's step status, AGENTS.md
-  architecture, TODO/DECISIONS row 91, ops/systemd/CI paths.
+  architecture, TODO/DECISIONS row 60, ops/systemd/CI paths.
 
 ## Risks and mitigations
 

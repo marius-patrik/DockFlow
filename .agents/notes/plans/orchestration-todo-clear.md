@@ -57,7 +57,7 @@ Code quality/autonomy:
 - 29/54 autonomy: fast-check first, Stryker later, type-aware lint
   spike (Patrik approved backlog 14:01)
 
-DB (programme row 136 sliced, not one row):
+DB (programme row 34 sliced, not one row):
 - 115 schema_version JSONB; 116 audit_events + outbox;
   117 agent-chat seq/cursors; 118 workspaces + RLS + cross-tenant
   tests (approved 13:59); 119 nodes identity + playlist joins;

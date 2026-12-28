@@ -7,7 +7,7 @@
  * branches merge cleanly into PLAN sections.
  *
  * Format (Patrik 2026-12-28): Item | Priority | Active | Branch | Files |
- * Status/counts — the row number is merged into Item (`88. Name`), there
+ * Status/counts — the row number is merged into Item (`1. Name`), there
  * is no Section column (the PLAN section is the section), and Related
  * artefacts is called Files. The parser also accepts the legacy 8-cell
  * format (# | Item | Section | Priority | Active | Branch | Related
@@ -18,7 +18,7 @@
  * distinct items, and whole older copies of the table/checklist fused in
  * as extra lines. Rows are therefore keyed by ITEM (normalised title),
  * variants merge field-wise (status/branch/files union, issue links
- * preserved), colliding numbers renumber fresh, and the output is one
+ * preserved), and the output is one
  * table under the ours header. Used by land-all conflict resolution and
  * the git merge driver (`scripts/todo-merge-driver.ts`); the
  * merge-artefacts gate fails CI if duplicates ever land anyway.
@@ -47,8 +47,10 @@ export const isPlanPath = (p: string) =>
  * Patrik, BACKLOG holds frozen parity plus every P2/P3 row, TODO holds
  * the rest (P0/P1 active/priority work). With no Section column, a
  * P0/P1 row's home is whichever section it already lives in; only
- * P2/P3 rows are forced to BACKLOG. Numbers stay globally unique
- * across all sections.
+ * P2/P3 rows are forced to BACKLOG. Numbers are sequential position
+ * 1..N in file order across all sections (Patrik 2026-12-28 15:54
+ * CET): every add/remove/move/reorder renumbers in the same change
+ * (`bun run plan:renumber`); the merge-artefacts gate enforces it.
  */
 export function todoSectionForRow(cells: string[], current: PlanSection = 'TODO'): PlanSection {
   const priority = cells[1];
@@ -103,6 +105,15 @@ export function parseTodoRows(text: string): TodoRow[] {
   return rows;
 }
 
+/** Sequential position numbers 1..N in file order (Patrik 2026-12-28). */
+export function renumberPlanText(text: string): string {
+  let next = 1;
+  return text
+    .split('\n')
+    .map((line) => (/^\| \d+\.\s/.test(line) ? line.replace(/^\| \d+\./, `| ${next++}.`) : line))
+    .join('\n');
+}
+
 function unionValues(values: string[], sep = '; '): string {
   const out: string[] = [];
   for (const v of values) {
@@ -149,18 +160,6 @@ export function mergeTodoRowsWithSections(
       ],
     };
   });
-  // Numbers must be globally unique: later distinct items sharing a
-  // number renumber to fresh numbers past the current maximum.
-  let next = Math.max(0, ...merged.map((m) => Number(todoRowNumber(m.cells)))) + 1;
-  const seen = new Set<string>();
-  for (const m of merged) {
-    const num = todoRowNumber(m.cells);
-    if (seen.has(num)) {
-      m.cells[5] += ` · renumbered ${num}→${next} (number collision in union-merged table)`;
-      m.cells[0] = `${next++}. ${todoItemName(m.cells)}`;
-    }
-    seen.add(todoRowNumber(m.cells));
-  }
   merged.sort((a, b) => a.cells[1].localeCompare(b.cells[1]) || a.first - b.first);
   return merged;
 }
@@ -188,12 +187,12 @@ export function mergeTodoTables(headerText: string, ...texts: string[]): string 
         out.push(`| ${m.cells.join(' | ')} |`);
       out.push('');
     }
-    return out.join('\n');
+    return renumberPlanText(out.join('\n'));
   }
   const headerEnd = lines.findIndex((l) => /^\| (?:# \| )?Item \|/.test(l));
   const header = (headerEnd >= 0 ? lines.slice(0, headerEnd) : lines).join('\n').trimEnd();
   const rows = mergeTodoRows([headerText, ...texts]);
-  return [header, '', tableHead, tableSep, ...rows.map((c) => `| ${c.join(' | ')} |`), ''].join(
-    '\n',
+  return renumberPlanText(
+    [header, '', tableHead, tableSep, ...rows.map((c) => `| ${c.join(' | ')} |`), ''].join('\n'),
   );
 }

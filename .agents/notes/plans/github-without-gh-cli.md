@@ -2,7 +2,7 @@
 
 Status: **plan only, awaiting Patrik's approval** (requested 2026-12-28
 15:24 CET: "plan gh not reliant on gh cli"). No implementation yet.
-TODO row 194. Planning is P0; implementation needs approval where marked.
+PLAN row 1. Planning is P0; implementation needs approval where marked.
 
 ## Goal
 

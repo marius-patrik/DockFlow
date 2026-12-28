@@ -30,7 +30,7 @@ describe('todo-table merge', () => {
     expect(rows[0].cells[5]).toContain('built');
     expect(rows[0].cells[5]).toContain('merged');
     expect(rows[0].cells[5]).toContain('Issue #10');
-    // Gamma collided on number 2 with Beta: renumbered fresh, link kept.
+    // Numbers are sequential position 1..N in output order, link kept.
     expect(todoRowNumber(rows[2].cells)).toBe('3');
     expect(rows[2].cells[5]).toContain('Issue #11');
     expect(scanTodoTable('.agents/TODO.md', out)).toEqual([]);
@@ -104,6 +104,36 @@ describe('todo-table merge', () => {
     );
   });
 
+  test('gate flags non-sequential PLAN numbers; merge output renumbers 1..N', () => {
+    const gapped = [
+      '## TODO',
+      '',
+      '| Item | Priority | Active | Branch | Files | Status/counts |',
+      '|---|---|---|---|---|---|',
+      row(194, 'Alpha', 'a'),
+      row(88, 'Beta', 'b'),
+      '',
+      '## BACKLOG',
+      '',
+      '| Item | Priority | Active | Branch | Files | Status/counts |',
+      '|---|---|---|---|---|---|',
+      '| 27. Gamma | P2 | no | — | — | open |',
+      '',
+      '## DECISIONS',
+      '',
+      '| Item | Priority | Active | Branch | Files | Status/counts |',
+      '|---|---|---|---|---|---|',
+      row(91, 'Delta', 'd'),
+      '',
+    ].join('\n');
+    expect(scanTodoTable('.agents/PLAN.md', gapped).map((f) => f.rule)).toContain(
+      'todo-nonsequential-number',
+    );
+    const out = mergeTodoTables(gapped, '', gapped);
+    expect(parseTodoRows(out).map((r) => todoRowNumber(r.cells))).toEqual(['1', '2', '3', '4']);
+    expect(scanTodoTable('.agents/PLAN.md', out)).toEqual([]);
+  });
+
   test('legacy 8-cell rows parse into the 6-cell format', () => {
     const legacy = '| 7 | Old item | ✨ Active | P1 | yes | — | `a.ts` | open · Issue #12 |';
     const rows = parseTodoRows(legacy);
@@ -120,7 +150,7 @@ describe('todo-table merge', () => {
     expect(scanTodoTable('.agents/PLAN.md', text)).toEqual([]);
     const all = parseTodoRows(text);
     expect(all.length).toBeGreaterThan(50); // 89 after 2026-12-28 backlog audit (86→31)
-    expect(new Set(all.map((r) => todoRowNumber(r.cells))).size).toBe(all.length);
+    expect(all.map((r) => Number(todoRowNumber(r.cells)))).toEqual(all.map((_, i) => i + 1));
     expect(new Set(all.map((r) => todoItemName(r.cells).toLowerCase())).size).toBe(all.length);
     for (const r of all) expect(r.cells[5]).toContain('Issue #');
   });

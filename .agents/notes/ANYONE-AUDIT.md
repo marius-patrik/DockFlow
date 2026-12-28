@@ -42,7 +42,7 @@ The assistant is not "the user's agent", it is literally Percy:
 - Context-bus default destination was Percy (fixed in this slice:
   now Chat).
 
-Fix direction (queued, PLAN 89): generalise to a configurable
+Fix direction (queued, PLAN row 21): generalise to a configurable
 assistant bridge (name/avatar/transport per deployment or per
 user), conversation kind `assistant`, env `ASSISTANT_BRIDGE_*`
 with legacy aliases during migration, and a real `role`
@@ -146,4 +146,4 @@ examples read as personal. Rename to `example-org/example-repo`,
 - Music metadata user-agent personal GitHub URL → `Dockflow/0.1`.
 - i18n first-run language detection from `navigator.languages`.
 
-Everything else above is queued in PLAN/TODO 89.
+Everything else above is queued in PLAN row 21.
