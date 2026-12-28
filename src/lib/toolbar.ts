@@ -54,7 +54,11 @@ export interface ToolbarAction {
    * Clipboard, Panel, Window, Layout, View, App — custom groups follow.
    */
   group?: string | undefined;
-  /** Higher renders first within its group; `>= 100` promotes to top-level. */
+  /**
+   * Higher renders first within its group; `>= 100` promotes to
+   * top-level. In the global toolbar, higher priority survives
+   * narrow-width overflow into the "More" menu (UX §20 Shell).
+   */
   priority?: number;
 }
 
@@ -120,9 +124,22 @@ export interface ToolbarStatusMenuItem {
   onSelect?: () => void;
 }
 
+/** Detail popover content for a status item (UX §20 Shell). */
+export interface ToolbarStatusDetail {
+  title?: string | undefined;
+  description?: string | undefined;
+  rows?: { label: string; value: string }[] | undefined;
+}
+
 export interface ToolbarStatusItem {
   id: string;
   label: string;
+  /**
+   * Click opens a detail popover explaining the item (rows of
+   * label/value); combined with `onSelect`, the popover carries the
+   * action as a button. A picker `menu` takes precedence.
+   */
+  detail?: ToolbarStatusDetail | undefined;
   icon?: ToolbarIcon | undefined;
   /** Click action; items with one render as status-bar buttons. */
   /**
@@ -134,6 +151,12 @@ export interface ToolbarStatusItem {
   onSelect?: (() => void) | undefined;
   /** Custom tooltip text (never native title=). */
   tooltip?: string | undefined;
+  /**
+   * Narrow-window shedding priority (UX §20 Shell): higher survives
+   * longer as the status bar narrows; absent reads as 0 (sheds first).
+   * See `statusItemShedClass`.
+   */
+  priority?: number | undefined;
 }
 
 export interface ToolbarContributions {

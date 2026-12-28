@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Separator } from '@/components/ui/separator';
 import { contextualHelpTopic } from '@/lib/help/contextual-help';
+import { partitionToolbarOverflow } from '@/lib/partition-toolbar-overflow';
 import { useSetting } from '@/lib/settings';
 import { isShellElementVisible } from '@/lib/shell-layout';
 import {
@@ -148,21 +149,20 @@ function ToolbarRow({
     ) : null;
   }
 
-  let visibleCount = actions.length;
-  if (region !== 'sidebar' && widths.length === actions.length && Number.isFinite(available)) {
-    // Target chip budget (max-w-32 + gap) plus the always-visible `?`.
-    let used = (focus ? 132 : 0) + (helpTopic ? 32 : 0);
-    visibleCount = 0;
-    for (const width of widths) {
-      const next = used + (visibleCount > 0 ? GAP_PX : 0) + width;
-      const remaining = actions.length - visibleCount - 1;
-      if (next + (remaining > 0 ? GAP_PX + OVERFLOW_BUTTON_PX : 0) > available) break;
-      used = next;
-      visibleCount += 1;
-    }
-  }
-  const visible = actions.slice(0, visibleCount);
-  const overflow = actions.slice(visibleCount);
+  // Overflow by priority (UX §20 Shell): the highest-priority actions
+  // stay visible, the rest move into "More"; both keep registration
+  // order. Target chip budget (max-w-32 + gap) plus the `?` reserve.
+  const { visible, overflow } =
+    region === 'sidebar' || !Number.isFinite(available)
+      ? { visible: actions, overflow: [] as ToolbarAction[] }
+      : partitionToolbarOverflow(
+          actions,
+          widths,
+          available,
+          (focus ? 132 : 0) + (helpTopic ? 32 : 0),
+          GAP_PX,
+          OVERFLOW_BUTTON_PX,
+        );
 
   return (
     <div

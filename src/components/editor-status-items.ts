@@ -51,6 +51,7 @@ export function buildEditorStatusItems(input: EditorStatusItemsInput): ToolbarSt
   return [
     {
       id: 'editor.indentation',
+      priority: 30,
       label: indentationLabel(tabSize, insertSpaces),
       tooltip: 'Select Indentation',
       menu: [
@@ -85,6 +86,7 @@ export function buildEditorStatusItems(input: EditorStatusItemsInput): ToolbarSt
     },
     {
       id: 'editor.encoding',
+      priority: 20,
       label: encodingLabel(fileEncoding),
       tooltip: 'Select Encoding',
       menu: [
@@ -116,6 +118,7 @@ export function buildEditorStatusItems(input: EditorStatusItemsInput): ToolbarSt
     },
     {
       id: 'editor.eol',
+      priority: 10,
       label: detectEol(content),
       tooltip: 'Select End of Line Sequence',
       menu: (['LF', 'CRLF'] as const).map((eol) => ({
@@ -128,6 +131,7 @@ export function buildEditorStatusItems(input: EditorStatusItemsInput): ToolbarSt
     },
     {
       id: 'editor.language',
+      priority: 60,
       label: languageDisplayName(editorLanguage),
       tooltip: 'Select Language Mode',
       menu: [

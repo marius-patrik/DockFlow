@@ -585,5 +585,12 @@ export default {
       title: 'Editor preview',
       label: 'Sample code rendered with the current editor settings',
     },
+    sqlModeReadOnly: 'SQL read-only',
+    sqlModeWrites: 'SQL writes enabled',
+    sqlModeRow: 'Mode',
+    sqlModeEffectRow: 'Effect',
+    sqlModeReadOnlyEffect: 'Queries can read; writes are refused',
+    sqlModeWritesEffect: 'Queries can change data',
+    sqlModeHint: 'Toggle Read-only in the Database menu to change mode.',
   },
 };

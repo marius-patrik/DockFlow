@@ -14,6 +14,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from '@/components/ui/popover';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { openPanel } from '@/lib/layout';
@@ -24,8 +32,10 @@ import {
   unreadNotificationCount,
   useNotifications,
 } from '@/lib/notifications';
+import { resolveStatusItemDetail } from '@/lib/resolve-status-item-detail';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
 import type { ShellRegionId } from '@/lib/shell-layout';
+import { statusItemShedClass } from '@/lib/status-item-shed-class';
 import { parseHiddenStatusItems, visibleStatusItems } from '@/lib/status-items';
 import { type ToolbarStatusItem, useActiveToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
@@ -212,8 +222,10 @@ export function ProblemsStatusElement({ region }: StatusElementProps) {
 function PanelStatusItem({ item, region }: { item: ToolbarStatusItem; region: ShellRegionId }) {
   // §11 shedding: below the standard breakpoint a contributed item with
   // an icon goes icon-only (the tooltip + aria-label keep its name);
-  // label-only items keep their text — it is the whole signal.
+  // label-only items keep their text — it is the whole signal. The
+  // priority shed class additionally hides low-priority items whole.
   const shedLabel = region === 'statusbar' && item.icon;
+  const shed = statusItemShedClass(item.priority, region);
   const label = (
     <>
       {item.icon ? <item.icon className="size-3.5 shrink-0" /> : null}
@@ -226,7 +238,11 @@ function PanelStatusItem({ item, region }: { item: ToolbarStatusItem; region: Sh
         <Tip content={item.tooltip ?? item.label}>
           <DropdownMenuTrigger
             render={
-              <button type="button" aria-label={item.label} className={statusButtonClass(region)} />
+              <button
+                type="button"
+                aria-label={item.label}
+                className={`${statusButtonClass(region)} ${shed}`}
+              />
             }
           >
             {label}
@@ -252,6 +268,53 @@ function PanelStatusItem({ item, region }: { item: ToolbarStatusItem; region: Sh
       </DropdownMenu>
     );
   }
+  const detail = resolveStatusItemDetail(item);
+  if (detail) {
+    return (
+      <Popover>
+        <Tip content={item.tooltip ?? item.label}>
+          <PopoverTrigger
+            render={
+              <button
+                type="button"
+                aria-label={item.label}
+                className={`${statusButtonClass(region)} ${shed}`}
+              />
+            }
+          >
+            {label}
+          </PopoverTrigger>
+        </Tip>
+        <PopoverContent side={region === 'statusbar' ? 'top' : 'bottom'} align="end">
+          <PopoverHeader>
+            <PopoverTitle>{detail.title}</PopoverTitle>
+            {detail.description ? (
+              <PopoverDescription>{detail.description}</PopoverDescription>
+            ) : null}
+          </PopoverHeader>
+          {detail.rows.length > 0 ? (
+            <dl className="grid gap-1">
+              {detail.rows.map((row) => (
+                <div key={row.label} className="flex items-baseline justify-between gap-3">
+                  <dt className="text-muted-foreground">{row.label}</dt>
+                  <dd className="min-w-0 truncate font-medium">{row.value}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
+          {item.onSelect ? (
+            <button
+              type="button"
+              onClick={item.onSelect}
+              className="self-start rounded-md border border-border px-2 py-1 text-xs font-medium hover:bg-accent"
+            >
+              {item.tooltip ?? item.label}
+            </button>
+          ) : null}
+        </PopoverContent>
+      </Popover>
+    );
+  }
   if (item.onSelect) {
     return (
       <Tip content={item.tooltip ?? item.label}>
@@ -259,7 +322,7 @@ function PanelStatusItem({ item, region }: { item: ToolbarStatusItem; region: Sh
           type="button"
           aria-label={item.label}
           onClick={item.onSelect}
-          className={statusButtonClass(region)}
+          className={`${statusButtonClass(region)} ${shed}`}
         >
           {label}
         </button>
@@ -267,7 +330,9 @@ function PanelStatusItem({ item, region }: { item: ToolbarStatusItem; region: Sh
     );
   }
   return (
-    <span className="flex items-center gap-(--tab-spacing) px-(--statusbar-item-padding-x)">
+    <span
+      className={`flex items-center gap-(--tab-spacing) px-(--statusbar-item-padding-x) ${shed}`}
+    >
       {label}
     </span>
   );

@@ -758,5 +758,12 @@ export default {
       title: 'Náhľad editora',
       label: 'Ukážkový kód vykreslený s aktuálnym nastavením editora',
     },
+    sqlModeReadOnly: 'SQL len na čítanie',
+    sqlModeWrites: 'SQL zápisy povolené',
+    sqlModeRow: 'Režim',
+    sqlModeEffectRow: 'Účinok',
+    sqlModeReadOnlyEffect: 'Dotazy môžu čítať; zápisy sa odmietnu',
+    sqlModeWritesEffect: 'Dotazy môžu meniť dáta',
+    sqlModeHint: 'Režim zmeníte prepnutím Len na čítanie v ponuke Databáza.',
   },
 };

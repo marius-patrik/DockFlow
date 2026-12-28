@@ -1322,17 +1322,34 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 
 ### Shell (titlebar/statusbar/sidebar/dock/activity bar)
 - [ ] **P0** Global toolbar reflects focused target; overflow into menu
-  by priority; customisable order/visibility.
+  by priority; customisable order/visibility. (Overflow TODO row 55:
+  `partitionToolbarOverflow` keeps highest-`priority` actions visible
+  at narrow widths, rest in "More", both partitions in registration
+  order; unit tests 5/5. Customisable order/visibility remains.)
 - [x] **P0** Tab overflow: scroll + overflow menu with search; pinned
   tabs; tab hover preview (title/path/dirty); middle-click close.
   (Checklist J: searchable all-tabs overflow menu in the group header,
   hover preview carries title + path + unsaved state; pinned tabs and
   middle-click close already shipped — `src/lib/panel-ux/`, unit tests
   8/8.)
-- [ ] **P1** Statusbar items: click = detail popover; priority shedding
-  at narrow widths; customisable.
-- [ ] **P1** Sidebar sections remember scroll/expansion per workspace;
-  drag between sections where meaningful.
+- [x] **P1** Statusbar items: click = detail popover; priority shedding
+  at narrow widths; customisable. (Click: git branch picker, problems
+  panel, notifications centre, panel picker menus. Customisable:
+  `general.hiddenStatusItems` right-click toggles. Shedding TODO row
+  55: `ToolbarStatusItem.priority` + `statusItemShedClass` tiers
+  980/760/560px, lowest first, sidebar exempt; editor items tiered
+  language 60 > indentation 30 > encoding 20 > EOL 10; unit tests.
+  Detail popover completed TODO row 55: contributors supply
+  `ToolbarStatusItem.detail` rows/description as data, click opens
+  the popover (action button inside when `onSelect` also set);
+  Database SQL-mode item adopted, EN/CS/SK; resolver unit tests.)
+- [x] **P1** Sidebar sections remember scroll/expansion per workspace;
+  drag between sections where meaningful. (Expansion, view scroll and
+  stacked-section order persist per workspace in the account-synced
+  settings record `general.sidebarSectionState`, restored on
+  view/workspace return; stacked Explorer sections drag to reorder
+  with drop indicator, Alt+ArrowUp/Down keyboard path, hidden
+  sections keep their remembered place — unit tests 10/10.)
 - [x] **P2** Window title/favicon reflect active panel + dirty state.
   (Phase 8, docs/plans/ux-phase8.md: title `[● ]panel — workspace —
   Dockflow`, theme-coloured SVG favicon with dirty dot, beforeunload
