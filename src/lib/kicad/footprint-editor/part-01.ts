@@ -1,11 +1,11 @@
 /** Part 1 of 2 — split from ../footprint-editor.ts; entry re-exports all parts. */
 import type { FootprintInstance } from '../board';
 import { footprintBounds } from '../footprint-bounds';
-import {
-  type FootprintDef,
-  type FootprintGraphicDef,
-  type FootprintModelDef,
-  type FootprintPadDef,
+import type {
+  FootprintDef,
+  FootprintGraphicDef,
+  FootprintModelDef,
+  FootprintPadDef,
 } from '../library-files';
 import { bgaRowLetter } from '../symbol-editor';
 

@@ -3,10 +3,10 @@ import type { CadDesign, CadDrawing, CadRecomputeResult } from '../../cad-types'
 import { drawingBendRows, drawingBomRows, drawingHoleRows } from '../drawing-tables';
 import { findMaterial } from '../materials';
 import type { GeneratedDrawing } from './part-01';
-import { drawingSheetSize, drawingModelHash, validateDrawing, meshTriangles } from './part-01';
-import type { ViewTransform, ViewContext } from './part-02';
+import { drawingModelHash, drawingSheetSize, meshTriangles, validateDrawing } from './part-01';
+import type { ViewContext, ViewTransform } from './part-02';
 import { renderView, scaleLabel } from './part-03';
-import { renderDimension, renderAnnotation, renderTable, renderSheetChrome } from './part-04';
+import { renderAnnotation, renderDimension, renderSheetChrome, renderTable } from './part-04';
 
 export function generateDrawing(input: {
   design: CadDesign;

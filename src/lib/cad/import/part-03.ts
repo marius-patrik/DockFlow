@@ -3,7 +3,7 @@ import type { CadDesign, CadFeature, CadSketchEntity } from '../../cad-types';
 import { defaultCadDesign } from '../../cad-types';
 import type { CadImportUnit } from './part-01';
 import type { CadImportedSketch, SvgMatrix } from './part-02';
-import { xmlAttribute, capSketch, svgTransform, svgPoint } from './part-02';
+import { capSketch, svgPoint, svgTransform, xmlAttribute } from './part-02';
 
 /** SVG curves to sketch: paths flattened, y flipped to CAD orientation. */
 export function parseSvg(text: string): CadImportedSketch {

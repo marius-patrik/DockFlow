@@ -96,7 +96,7 @@ import {
   verifyTypeShape,
 } from '../image-typeshape-verify';
 import { protectedProcedure } from '../procedure';
-import { idInput, b64, load, mutate, store } from './shared';
+import { b64, idInput, load, mutate, store } from './shared';
 
 export const imageProceduresPart10 = {
   importImageFromUrl: protectedProcedure

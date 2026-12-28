@@ -18,18 +18,18 @@ import {
   generateTurningOperation,
   TURNING_OPERATION_KINDS,
 } from '../cam-turning';
-import type { Pt, GenContext } from './part-01';
+import type { GenContext, Pt } from './part-01';
 import {
-  clamp,
   CAM_MACHINES,
+  camSetupHash,
   camSpeedsFeeds,
   camToolsForDesign,
-  resolveStockBounds,
-  camSetupHash,
-  geometryPolygon,
-  offsetPolygon,
+  clamp,
   depthPasses,
+  geometryPolygon,
   MoveBuilder,
+  offsetPolygon,
+  resolveStockBounds,
 } from './part-01';
 
 export function generateOperation(ctx: GenContext, op: CadCamOperation): CadCamOperationResult {

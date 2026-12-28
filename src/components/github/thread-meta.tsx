@@ -6,5 +6,5 @@
  */
 
 /** Split into declaration parts under ./thread-meta/ so no single file is a god-file. */
-export { ThreadMeta, ReactionsBar } from './thread-meta/part-01';
+export { ReactionsBar, ThreadMeta } from './thread-meta/part-01';
 export { CommentTools, EditThread } from './thread-meta/part-02';

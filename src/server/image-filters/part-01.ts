@@ -1,4 +1,4 @@
-import { type GalleryFilterId } from '../image-filter-gallery';
+import type { GalleryFilterId } from '../image-filter-gallery';
 
 export type ClassicFilterId =
   | 'average'

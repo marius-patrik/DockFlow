@@ -8,28 +8,28 @@
  * the same engine backs the panel and `kicad.graphics.*` MCP tools.
  */
 
+export type { DimensionGeometry, OutlineReport } from './board-graphics/part-01';
 /** Split into declaration parts under ./board-graphics/ so no single file is a god-file. */
 export {
-  normalizeGraphic,
-  normalizeDimension,
-  createGraphic,
+  analyseOutline,
   arcCircle,
   arcPoints,
-  analyseOutline,
-  outlineFromGraphics,
-  outlineFromFootprint,
-  convertGraphicToOutline,
-  dimensionGeometry,
-  code39Modules,
-  ean13Modules,
   barcodeModules,
-  stackupTable,
+  code39Modules,
+  convertGraphicToOutline,
+  createGraphic,
+  dimensionGeometry,
   drillTable,
+  ean13Modules,
+  normalizeDimension,
+  normalizeGraphic,
+  outlineFromFootprint,
+  outlineFromGraphics,
+  stackupTable,
 } from './board-graphics/part-01';
-export type { OutlineReport, DimensionGeometry } from './board-graphics/part-01';
 export {
-  originMarkers,
   expandGraphicForPlot,
   GRAPHIC_KINDS,
   GRAPHIC_LAYERS,
+  originMarkers,
 } from './board-graphics/part-02';

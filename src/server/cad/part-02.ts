@@ -47,21 +47,21 @@ import {
 } from '../cad-input';
 import { protectedProcedure } from '../procedure';
 import {
-  GenerativeJob,
-  generativeJobs,
-  nextGenerativeJobId,
-  findGenerativeStudy,
-  generativeMesh,
-  generativeCombos,
-  camModelBounds,
-  findCamSetup,
-  runCamGenerate,
-  CamJob,
+  type CamJob,
   camJobs,
-  nextCamJobId,
-  findDrawing,
-  recomputeForDrawing,
+  camModelBounds,
   camSetupSheetForExport,
+  findCamSetup,
+  findDrawing,
+  findGenerativeStudy,
+  type GenerativeJob,
+  generativeCombos,
+  generativeJobs,
+  generativeMesh,
+  nextCamJobId,
+  nextGenerativeJobId,
+  recomputeForDrawing,
+  runCamGenerate,
 } from './shared';
 
 export const cadProceduresPart02 = {

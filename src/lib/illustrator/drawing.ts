@@ -9,44 +9,44 @@
  * editing over the shared document model.
  */
 
-/** Split into declaration parts under ./drawing/ so no single file is a god-file. */
-export {
-  defaultDrawingOptions,
-  normalizeDrawingOptions,
-  penAnchor,
-  buildPenSubpath,
-  findOpenEndpoint,
-  continuePenPath,
-  convertAnchor,
-  nearestAnchor,
-  nearestSegment,
-  addAnchorAtPoint,
-  deleteAnchorAtPoint,
-  convertAnchorAtPoint,
-  curvatureSubpath,
-  editCurvaturePath,
-  pencilSubpath,
-  editPathWithPencil,
-  smoothSubpaths,
-  erasePathSections,
-} from './drawing/part-01';
 export type {
+  AnchorHit,
+  CurvatureEdit,
   DrawingOptions,
   PenAnchorInput,
-  AnchorHit,
   SegmentHit,
-  CurvatureEdit,
 } from './drawing/part-01';
+/** Split into declaration parts under ./drawing/ so no single file is a god-file. */
 export {
-  joinWithBrush,
-  knifeCut,
-  stylusNibFactor,
+  addAnchorAtPoint,
+  buildPenSubpath,
+  continuePenPath,
+  convertAnchor,
+  convertAnchorAtPoint,
+  curvatureSubpath,
+  defaultDrawingOptions,
+  deleteAnchorAtPoint,
+  editCurvaturePath,
+  editPathWithPencil,
+  erasePathSections,
+  findOpenEndpoint,
+  nearestAnchor,
+  nearestSegment,
+  normalizeDrawingOptions,
+  penAnchor,
+  pencilSubpath,
+  smoothSubpaths,
+} from './drawing/part-01';
+export type { DrawingMode, SmartGuide, SnapResult, StylusSample } from './drawing/part-02';
+export {
   blobOutline,
-  mergeBlob,
+  constrainDrawingPoint,
   eraserStroke,
   insertWithDrawingMode,
-  snapDrawingPoint,
+  joinWithBrush,
+  knifeCut,
+  mergeBlob,
   smartGuides,
-  constrainDrawingPoint,
+  snapDrawingPoint,
+  stylusNibFactor,
 } from './drawing/part-02';
-export type { StylusSample, DrawingMode, SnapResult, SmartGuide } from './drawing/part-02';

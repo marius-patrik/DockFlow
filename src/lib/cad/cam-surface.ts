@@ -9,13 +9,13 @@
  * transform). Pure and deterministic. Units: mm.
  */
 
+export type { AdvancedCamContext, AdvancedCamOutput } from './cam-surface/part-01';
 /** Split into declaration parts under ./cam-surface/ so no single file is a god-file. */
 export {
-  SURFACE_OPERATION_KINDS,
-  geometryBounds,
   boundaryPolygon,
-  pointInPolygon,
   CamSurfaceModel,
+  geometryBounds,
+  pointInPolygon,
+  SURFACE_OPERATION_KINDS,
 } from './cam-surface/part-01';
-export type { AdvancedCamContext, AdvancedCamOutput } from './cam-surface/part-01';
 export { generateSurfaceOperation } from './cam-surface/part-02';

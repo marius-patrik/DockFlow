@@ -12,23 +12,23 @@ import {
   typstLeading,
 } from '../paragraph-format';
 import type {
-  DocumentStyleKind,
-  StyleTextAlign,
-  StyleCharacter,
   DocumentStyle,
+  DocumentStyleKind,
   ResolvedDocumentStyle,
+  StyleCharacter,
+  StyleTextAlign,
 } from './part-01';
 import {
+  characterStyleCss,
   DOCUMENT_STYLES,
+  documentStyle,
+  headingStyleId,
+  isUserStyleId,
+  normalizeStyleId,
+  paragraphStyleCss,
+  resolveDocumentStyle,
   STYLES_BY_ID,
   styleCatalogue,
-  documentStyle,
-  normalizeStyleId,
-  isUserStyleId,
-  headingStyleId,
-  resolveDocumentStyle,
-  paragraphStyleCss,
-  characterStyleCss,
 } from './part-01';
 
 /** Typst function name a style serialises to, e.g. `dockflow-style-title`. */

@@ -1,4 +1,4 @@
-import { type BlendMode } from '@/lib/illustrator/model';
+import type { BlendMode } from '@/lib/illustrator/model';
 
 export const SHADER = /* wgsl */ `
 struct Uniforms {

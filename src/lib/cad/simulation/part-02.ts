@@ -8,20 +8,20 @@ import type {
 import { bodyMaterial, findMaterial } from '../materials';
 import type { Grid, LinearSystem, SimulationInput } from './part-01';
 import {
-  clamp,
-  normalizeStudy,
+  applyLoads,
   buildGrid,
+  clamp,
+  connectorSprings,
+  constraintDofs,
   elementStiffness,
-  shapeDerivatives,
-  strainMatrix,
-  makeSystem,
-  solveCg,
-  selectNodes,
   elementStress,
   fatigueLifeCycles,
-  applyLoads,
-  constraintDofs,
-  connectorSprings,
+  makeSystem,
+  normalizeStudy,
+  selectNodes,
+  shapeDerivatives,
+  solveCg,
+  strainMatrix,
 } from './part-01';
 
 /** Solve one study against a recomputed mesh. Pure; server wraps it. */

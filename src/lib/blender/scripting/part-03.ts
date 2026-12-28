@@ -18,9 +18,17 @@ import {
   scriptStr,
   toScriptValue,
 } from '../scripting-interpreter';
-import { scriptingId, clamp, normalizeScripting, logScript, API_DOCS } from './part-01';
+import { API_DOCS, clamp, logScript, normalizeScripting, scriptingId } from './part-01';
 import type { ScriptRuntime } from './part-02';
-import { builtinValue, objectFacade, collectionFacade, propertyDefinition, registerClassValue, contextFacade, opsFacade } from './part-02';
+import {
+  builtinValue,
+  collectionFacade,
+  contextFacade,
+  objectFacade,
+  opsFacade,
+  propertyDefinition,
+  registerClassValue,
+} from './part-02';
 
 export function bpyFacade(runtime: ScriptRuntime, interpreter: () => Interpreter): ScriptFacade {
   const data = new ScriptFacade('BlendData', (name) => {

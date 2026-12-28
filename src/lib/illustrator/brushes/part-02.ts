@@ -17,13 +17,13 @@ import {
   type WidthPoint,
 } from '../model';
 import {
-  sampleSubpath,
-  widthOutlineSubpaths,
-  calligraphicSubpaths,
-  bristleSubpaths,
-  scatterNodes,
   artNodes,
+  bristleSubpaths,
+  calligraphicSubpaths,
   patternNodes,
+  sampleSubpath,
+  scatterNodes,
+  widthOutlineSubpaths,
 } from './part-01';
 
 /**

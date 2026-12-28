@@ -3,9 +3,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/ui/toast';
 import type { SheetWorkbook } from '@/lib/sheet-model';
-import { type CellStyleEntry } from '@/lib/sheet-styles';
+import type { CellStyleEntry } from '@/lib/sheet-styles';
 import type { CatalogueStyle, Props } from './part-01';
-import { inputCls, headCls, btnCls, DENSITY_KEY, CATEGORIES, previewStyle } from './part-01';
+import { btnCls, CATEGORIES, DENSITY_KEY, headCls, inputCls, previewStyle } from './part-01';
 
 export interface MergeControlsProps {
   onConflict: 'skip' | 'overwrite' | 'rename';

@@ -15,7 +15,7 @@ import {
 import { PreviewCard, PreviewCardContent, PreviewCardTrigger } from '@/components/ui/preview-card';
 import { useSession } from '@/lib/auth-client';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
-import { type DockSeparatorPlacement } from '@/lib/dock-recents/resolve-dock-separators';
+import type { DockSeparatorPlacement } from '@/lib/dock-recents/resolve-dock-separators';
 import {
   closePanelById,
   openPanel,

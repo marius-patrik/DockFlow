@@ -11,27 +11,27 @@ import { parseWindowsTheme } from '@/lib/theme-import/parse-windows-theme';
 import { parseZedTheme } from '@/lib/theme-import/parse-zed-theme';
 import { VSCODE_COLOR_MAP } from '@/lib/vscode-color-map';
 import type {
-  ThemeLayerDoc,
   ProfileFolder,
-  StackLayerRef,
   ProfileSettingsSnapshot,
   ProfileState,
+  StackLayerRef,
+  ThemeLayerDoc,
 } from './part-01';
 import { dockflowLayout, THEME_LAYER_KINDS } from './part-01';
 import {
-  MANAGED,
-  SCHEMA_DEFAULTS,
+  expandedProfileStack,
+  findProfile,
   isRecord,
+  MANAGED,
+  mergeLayerSettings,
+  PROFILE_META_KEYS,
   parseProfileFolder,
   parseProfileState,
-  findProfile,
-  expandedProfileStack,
-  mergeLayerSettings,
   resolveStack,
+  SCHEMA_DEFAULTS,
   sameValue,
-  userOverrides,
   settingsBucketId,
-  PROFILE_META_KEYS,
+  userOverrides,
 } from './part-02';
 
 /**

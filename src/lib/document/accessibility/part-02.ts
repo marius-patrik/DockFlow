@@ -1,29 +1,29 @@
 /** Part 2 of 2 — split from ../accessibility.ts; entry re-exports all parts. */
 import type {
-  A11ySeverity,
   A11yMetadata,
-  DocNode,
+  A11ySeverity,
   AltTextKind,
   AltTextTarget,
+  DocNode,
   ReadingOrderEntry,
 } from './part-01';
 import {
-  A11Y_RULES,
-  RULE_BY_ID,
   A11Y_LANGUAGES,
-  isValidLanguageTag,
-  normalizeA11yMetadata,
-  normalizeA11ySettings,
-  asNode,
-  topBlocks,
-  nodeText,
-  walkDoc,
-  nodeAtPath,
+  A11Y_RULES,
   ALT_NODE_KINDS,
-  kindLabel,
+  asNode,
   collectAltTextTargets,
   contrastRatio,
   headingLevel,
+  isValidLanguageTag,
+  kindLabel,
+  nodeAtPath,
+  nodeText,
+  normalizeA11yMetadata,
+  normalizeA11ySettings,
+  RULE_BY_ID,
+  topBlocks,
+  walkDoc,
 } from './part-01';
 
 /** The sequence a screen reader announces: document order, decorative skipped. */

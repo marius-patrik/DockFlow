@@ -1,29 +1,29 @@
 /** Part 4 of 4 — split from ../model.ts; entry re-exports all parts. */
 import { liveShapeSubpaths, normalizeLiveShape } from '../shapes';
 import type {
-  Vec,
-  Subpath,
+  Appearance,
+  AppearanceItem,
   BlendMode,
-  GradientStop,
   FreeformPoint,
-  MeshPoint,
   GradientPaint,
+  GradientStop,
+  LiveEffect,
+  MeshPoint,
+  Paint,
   PatternMotif,
   PatternTileType,
-  Paint,
-  AppearanceItem,
-  LiveEffect,
-  Appearance,
+  Subpath,
+  Vec,
 } from './part-01';
 import type { VectorNode } from './part-02';
 import { newId } from './part-02';
 import {
   defaultStrokeStyle,
   fillItem,
-  strokeItem,
-  solidPaint,
   normalizeCompoundShape,
   normalizeLivePaint,
+  solidPaint,
+  strokeItem,
 } from './part-03';
 
 export function normalizeNode(node: VectorNode): VectorNode {

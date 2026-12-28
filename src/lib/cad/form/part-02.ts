@@ -9,34 +9,34 @@ import type {
   CadFormSelectionMode,
   CadFormSymmetry,
 } from '../../cad-types';
-import type { Vec3, FormSymmetryPlane, FormNet, FormState } from './part-01';
+import type { FormNet, FormState, FormSymmetryPlane, Vec3 } from './part-01';
 import {
-  FORM_PRIMITIVES,
+  add,
+  applyEdit,
+  centroid,
+  clampInt,
+  cross,
+  dot,
+  edgeFaceCounts,
+  edgeKey,
   FORM_DISPLAY_MODES,
+  FORM_PRIMITIVES,
   FORM_SELECTION_MODES,
   FORM_SYMMETRY_PLANES,
   finite,
-  clampInt,
-  vec,
-  add,
-  sub,
-  scale,
-  dot,
-  cross,
-  length,
-  centroid,
-  edgeKey,
-  rotate,
   formPrimitiveNet,
-  edgeFaceCounts,
+  length,
   mirrorPoint,
-  applyEdit,
+  rotate,
+  scale,
   splitFaceAtEdge,
-  weldVertices,
+  sub,
   subdivideFormNet,
   subdivideSelected,
+  vec,
+  weldVertices,
 } from './part-01';
-import { validateForm } from './part-04';
+import type { validateForm } from './part-04';
 
 export function boundaryLoop(net: FormNet): number[] {
   const counts = edgeFaceCounts(net);

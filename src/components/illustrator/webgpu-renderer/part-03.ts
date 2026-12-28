@@ -14,8 +14,8 @@ import {
   type VectorNode,
 } from '@/lib/illustrator/model';
 import type { ViewTransform } from './part-01';
-import { strokePolygons, buildVertexBatches } from './part-01';
-import { SHADER, blendState, COMPOSITE } from './part-02';
+import { buildVertexBatches, strokePolygons } from './part-01';
+import { blendState, COMPOSITE, SHADER } from './part-02';
 
 export class IllustratorRenderer {
   private device: GPUDevice | null = null;

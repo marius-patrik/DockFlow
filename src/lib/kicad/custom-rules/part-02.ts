@@ -2,18 +2,18 @@
 import { type Board, netName, padLayer, padPosition } from '../board';
 import { type BoardDesignSetup, resolveNetClass } from '../board-setup';
 import type {
-  CustomConstraintKind,
+  ConditionNode,
   CustomConstraint,
+  CustomConstraintKind,
   CustomRule,
   RuleItem,
-  ConditionNode,
 } from './part-01';
 import {
-  CONDITION_PROPERTIES,
   CONDITION_FUNCTIONS,
+  CONDITION_PROPERTIES,
   emptyRuleItem,
-  parseRuleLength,
   NUMERIC_PROPERTIES,
+  parseRuleLength,
 } from './part-01';
 
 export function compileCondition(text: string): {

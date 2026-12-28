@@ -1,7 +1,7 @@
 /** Part 2 of 2 — split from ../board-graphics.ts; entry re-exports all parts. */
 import type { Board, BoardGraphic } from '../board';
 import type { Point } from './part-01';
-import { KINDS, normalizeGraphic, arcPoints, dimensionGeometry } from './part-01';
+import { arcPoints, dimensionGeometry, KINDS, normalizeGraphic } from './part-01';
 
 /** Origin marker geometry (cross + circle) for board/drill origins. */
 export function originMarkers(board: Board) {

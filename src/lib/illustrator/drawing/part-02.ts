@@ -13,15 +13,15 @@ import { fitAnchors, joinNodes, simplifyPolyline } from '../path-ops';
 import { constrainAngle } from '../shapes';
 import type { DrawingOptions } from './part-01';
 import {
-  dist,
-  lerp,
+  asPath,
   clamp,
   defaultDrawingOptions,
-  normalizeDrawingOptions,
-  simplifyClosedRing,
-  asPath,
+  dist,
   distanceToStroke,
   erasePathSections,
+  lerp,
+  normalizeDrawingOptions,
+  simplifyClosedRing,
 } from './part-01';
 
 /**

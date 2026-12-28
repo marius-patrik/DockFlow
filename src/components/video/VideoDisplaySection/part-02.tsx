@@ -25,7 +25,7 @@ import {
   ZOOM_PRESETS,
 } from '@/lib/video-display';
 import type { VideoAdjustmentsState } from './part-01';
-import { selectClass, labelClass, Slider, Toggle } from './part-01';
+import { labelClass, Slider, selectClass, Toggle } from './part-01';
 
 /**
  * Video slice 11 sidebar section (parity §8 display & adjustments +

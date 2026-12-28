@@ -8,32 +8,32 @@
  * the resolved constraints.
  */
 
-/** Split into declaration parts under ./custom-rules/ so no single file is a god-file. */
-export {
-  CUSTOM_RULE_CONSTRAINTS,
-  CONDITION_PROPERTIES,
-  CONDITION_FUNCTIONS,
-  CUSTOM_RULES_EXAMPLE,
-  emptyRuleItem,
-  parseRuleLength,
-  parseCustomRules,
-  serializeCustomRules,
-} from './custom-rules/part-01';
 export type {
-  CustomConstraintKind,
+  ConstraintSpec,
   CustomConstraint,
+  CustomConstraintKind,
   CustomRule,
   CustomRuleError,
   ParsedCustomRules,
-  ConstraintSpec,
-  RuleItemType,
   RuleItem,
+  RuleItemType,
 } from './custom-rules/part-01';
+/** Split into declaration parts under ./custom-rules/ so no single file is a god-file. */
 export {
+  CONDITION_FUNCTIONS,
+  CONDITION_PROPERTIES,
+  CUSTOM_RULE_CONSTRAINTS,
+  CUSTOM_RULES_EXAMPLE,
+  emptyRuleItem,
+  parseCustomRules,
+  parseRuleLength,
+  serializeCustomRules,
+} from './custom-rules/part-01';
+export type { ResolvedConstraint, RuleResolution } from './custom-rules/part-02';
+export {
+  boardRuleItems,
   compileCondition,
   conditionMatches,
-  resolveCustomConstraints,
   customClearanceMm,
-  boardRuleItems,
+  resolveCustomConstraints,
 } from './custom-rules/part-02';
-export type { ResolvedConstraint, RuleResolution } from './custom-rules/part-02';

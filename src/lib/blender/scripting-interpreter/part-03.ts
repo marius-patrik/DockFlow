@@ -1,27 +1,27 @@
 /** Part 3 of 4 — split from ../scripting-interpreter.ts; entry re-exports all parts. */
-import type { ScriptBuiltin, ScriptRuntimeValue, Expression, Statement } from './part-01';
+import type { Expression, ScriptBuiltin, ScriptRuntimeValue, Statement } from './part-01';
 import {
-  ScriptFacade,
-  isScriptBuiltin,
-  isScriptClosure,
-  isScriptClass,
-  ScriptError,
   Environment,
+  isScriptBuiltin,
+  isScriptClass,
+  isScriptClosure,
+  ScriptError,
+  ScriptFacade,
   tokenize,
 } from './part-01';
 import type { ScriptLimits, ScriptRunResult } from './part-02';
 import {
+  asNumber,
+  BreakSignal,
+  builtin,
+  ContinueSignal,
+  deepEqual,
+  isRecord,
   Parser,
   ReturnSignal,
-  BreakSignal,
-  ContinueSignal,
   scriptRepr,
   scriptStr,
   truthy,
-  deepEqual,
-  asNumber,
-  isRecord,
-  builtin,
 } from './part-02';
 
 export class Interpreter {

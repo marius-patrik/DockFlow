@@ -12,7 +12,7 @@ import type { AutomationState } from '../../lib/image-automation';
 import type { DataSet, ImageTimeline, ImageVariable } from '../../lib/image-timeline';
 import type { GenerativeParams, ProvenanceRecord } from '../image-ai-types';
 import type { BitDepth, ColorMode, DuotoneInk, ProofSetup, WorkingProfile } from '../image-color';
-import { type SmartFilter } from '../image-filters';
+import type { SmartFilter } from '../image-filters';
 import type { RawMask, RawPreset, RawSettings } from '../image-raw';
 import type { FrameParams, ShapeParams, TextParams, WorkPath } from '../image-type-shape';
 import { selectionAlpha } from './part-03';

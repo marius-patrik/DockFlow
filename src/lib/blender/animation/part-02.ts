@@ -9,17 +9,17 @@ import type {
 } from '../scene-types';
 import type { AnimationEvaluation } from './part-01';
 import {
-  uid,
-  finite,
+  BUILTIN_KEYING_SETS,
   clamp,
+  ensureAction,
+  evaluateAnimation,
+  evaluateCurve,
+  finite,
   normalizeAnimation,
   normalizeCurve,
-  evaluateCurve,
-  BUILTIN_KEYING_SETS,
   objectValue,
-  ensureAction,
+  uid,
   upsertKey,
-  evaluateAnimation,
 } from './part-01';
 
 export type AnimationOperator =

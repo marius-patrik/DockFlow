@@ -24,16 +24,16 @@ import {
 } from '@/lib/pinned-placement';
 import { useSetting } from '@/lib/settings';
 import {
-  usePinnedPlacement,
+  computedPx,
+  ExtraButton,
+  PinnedAppButton,
+  RailOverflowMenu,
+  useAxisExtent,
+  useEditOutline,
   usePinnedApps,
   usePinnedContextActions,
   usePinnedDragReorder,
-  PinnedAppButton,
-  ExtraButton,
-  useAxisExtent,
-  computedPx,
-  RailOverflowMenu,
-  useEditOutline,
+  usePinnedPlacement,
 } from './part-01';
 
 /** VS Code-style activity rail: a section of the one shell sidebar,

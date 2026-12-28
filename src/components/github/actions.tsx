@@ -1,2 +1,2 @@
 /** Split into declaration parts under ./actions/ so no single file is a god-file. */
-export { RunIcon, actionsStatusLabel, ActionsTab } from './actions/part-01';
+export { ActionsTab, actionsStatusLabel, RunIcon } from './actions/part-01';

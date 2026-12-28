@@ -1,7 +1,7 @@
 /** Part 2 of 3 — split from ../image-scripting.ts; entry re-exports all parts. */
 import { createContext, runInContext } from 'node:vm';
 import sharp from 'sharp';
-import { type AutomationStep, type PluginManifest } from '../../lib/image-automation';
+import type { AutomationStep, PluginManifest } from '../../lib/image-automation';
 import { missingPermissions, SCRIPT_API_VERSION } from '../../lib/image-scripting';
 import { applyAutomationStep } from '../image-automation';
 import {
@@ -13,16 +13,16 @@ import {
   resizeCanvas,
   selectionMask,
 } from '../image-core';
-import type { ScriptExtras, ScriptResult, ScriptOp, ApplyState } from './part-01';
+import type { ApplyState, ScriptExtras, ScriptOp, ScriptResult } from './part-01';
 import {
-  clamp,
-  str,
-  scriptDocumentSummary,
   BOOTSTRAP,
+  clamp,
   layerByName,
-  parseColor,
-  paintSelection,
   morphSelection,
+  paintSelection,
+  parseColor,
+  scriptDocumentSummary,
+  str,
 } from './part-01';
 
 export async function applyScriptOp(

@@ -1,7 +1,13 @@
 /** Part 2 of 4 — split from ../image-core.ts; entry re-exports all parts. */
 import { type Layer as PsdLayer, writePsdBuffer } from 'ag-psd';
 import sharp from 'sharp';
-import type { BlendMode, AdjustmentType, AdjustmentParams, RgbLike, ImageDocument } from './part-01';
+import type {
+  AdjustmentParams,
+  AdjustmentType,
+  BlendMode,
+  ImageDocument,
+  RgbLike,
+} from './part-01';
 import { toBlend } from './part-01';
 import { exportPng } from './part-03';
 

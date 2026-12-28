@@ -3,16 +3,16 @@
  * evaluation over RGBA float buffers, job queue, freestyle SVG.
  * Pure + shared client/server; edits run server-side. */
 
-/** Split into declaration parts under ./rendering/ so no single file is a god-file. */
-export { RENDER_CATALOGUE, defaultRenderSettings } from './rendering/part-01';
 export type { RenderOperator } from './rendering/part-01';
-export { normalizeRender, renderOutputPath, renderPlan } from './rendering/part-02';
+/** Split into declaration parts under ./rendering/ so no single file is a god-file. */
+export { defaultRenderSettings, RENDER_CATALOGUE } from './rendering/part-01';
 export type { RenderPlan } from './rendering/part-02';
-export { applyViewTransform, metadataStamp, COMPOSITOR_CATALOGUE } from './rendering/part-03';
+export { normalizeRender, renderOutputPath, renderPlan } from './rendering/part-02';
 export type {
-  CompositorNodeSpec,
   CompositorBuffer,
   CompositorEvaluation,
+  CompositorNodeSpec,
 } from './rendering/part-03';
-export { evaluateCompositor, freestyleSvg, applyRenderOperator } from './rendering/part-04';
+export { applyViewTransform, COMPOSITOR_CATALOGUE, metadataStamp } from './rendering/part-03';
 export type { RenderOperatorOptions, RenderOperatorResult } from './rendering/part-04';
+export { applyRenderOperator, evaluateCompositor, freestyleSvg } from './rendering/part-04';

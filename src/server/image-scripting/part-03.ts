@@ -5,9 +5,9 @@ import {
   validatePluginManifest,
 } from '../../lib/image-automation';
 import { pluginLifecycle, SCRIPT_API_AREAS, SCRIPT_API_VERSION } from '../../lib/image-scripting';
-import { type ImageDocument } from '../image-core';
+import type { ImageDocument } from '../image-core';
 import type { ScriptApiProbeResult } from './part-02';
-import { runImageScript, runPlugin, fixtureDocument } from './part-02';
+import { fixtureDocument, runImageScript, runPlugin } from './part-02';
 
 export const PROBES: {
   id: string;

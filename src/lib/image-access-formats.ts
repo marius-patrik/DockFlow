@@ -13,65 +13,65 @@
  * planning. No I/O here; the server renders/persists.
  */
 
-/** Split into declaration parts under ./image-access-formats/ so no single file is a god-file. */
-export {
-  IMAGE_LOCALES,
-  DEFAULT_ACCESSIBILITY,
-  normalizeAccessibility,
-  effectiveReducedMotion,
-  KEYBOARD_COMMANDS,
-  FOCUS_ORDER,
-  nextFocusRegion,
-  describeLayer,
-  describeDocument,
-  layerAnnouncement,
-  relativeLuminance,
-  contrastRatio,
-  contrastGrade,
-  hexToRgb,
-} from './image-access-formats/part-01';
 export type {
-  ImageLocale,
   AccessibilityPrefs,
-  KeyboardCommand,
-  DescribableLayer,
   DescribableDocument,
+  DescribableLayer,
+  ImageLocale,
+  KeyboardCommand,
   Rgb,
 } from './image-access-formats/part-01';
+/** Split into declaration parts under ./image-access-formats/ so no single file is a god-file. */
 export {
-  HIGH_CONTRAST_PALETTE,
-  formatLocaleNumber,
-  formatLocaleDate,
-  formatLocaleBytes,
+  contrastGrade,
+  contrastRatio,
+  DEFAULT_ACCESSIBILITY,
+  describeDocument,
+  describeLayer,
+  effectiveReducedMotion,
+  FOCUS_ORDER,
+  hexToRgb,
+  IMAGE_LOCALES,
+  KEYBOARD_COMMANDS,
+  layerAnnouncement,
+  nextFocusRegion,
+  normalizeAccessibility,
+  relativeLuminance,
+} from './image-access-formats/part-01';
+export type { FormatEntry, FormatStatus, RawImage } from './image-access-formats/part-02';
+export {
   DIACRITICS_SAMPLE,
-  hasDiacritics,
-  TOOL_TOOLTIPS,
-  toolTooltip,
-  rtlPlan,
-  FORMAT_REGISTRY,
-  formatByExtension,
+  decodeBmp,
   detectFormat,
   encodeBmp,
-  decodeBmp,
   encodeTga,
+  FORMAT_REGISTRY,
+  formatByExtension,
+  formatLocaleBytes,
+  formatLocaleDate,
+  formatLocaleNumber,
+  HIGH_CONTRAST_PALETTE,
+  hasDiacritics,
+  rtlPlan,
+  TOOL_TOOLTIPS,
+  toolTooltip,
 } from './image-access-formats/part-02';
-export type { FormatStatus, FormatEntry, RawImage } from './image-access-formats/part-02';
+export type { CubeLut, FidelityFeature, Swatch } from './image-access-formats/part-03';
 export {
-  decodeTga,
-  encodePnm,
-  decodePnm,
-  encodeIco,
+  applyCubeLut,
+  decodeAco,
+  decodeAse,
   decodeIcoPng,
-  encodeWbmp,
+  decodePnm,
+  decodeTga,
   decodeWbmp,
   encodeAco,
-  decodeAco,
   encodeAse,
-  decodeAse,
+  encodeIco,
+  encodePnm,
+  encodeWbmp,
+  generateCubeLut,
   parseCubeLut,
   serializeCubeLut,
-  generateCubeLut,
-  applyCubeLut,
 } from './image-access-formats/part-03';
-export type { Swatch, CubeLut, FidelityFeature } from './image-access-formats/part-03';
-export { psdFidelityReport, clipboardPlan, dropPlan } from './image-access-formats/part-04';
+export { clipboardPlan, dropPlan, psdFidelityReport } from './image-access-formats/part-04';

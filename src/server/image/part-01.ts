@@ -37,19 +37,19 @@ import {
 } from '../image-core';
 import { protectedProcedure } from '../procedure';
 import {
+  b64,
   dirFor,
   fileFor,
   historyFileFor,
   historyOptionsOf,
-  layerOf,
   idInput,
   layerInput,
-  rgbInput,
-  b64,
-  readDocFile,
-  requireAccess,
+  layerOf,
   load,
   mutate,
+  readDocFile,
+  requireAccess,
+  rgbInput,
   store,
 } from './shared';
 

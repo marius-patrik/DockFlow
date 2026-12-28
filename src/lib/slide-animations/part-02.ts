@@ -1,6 +1,6 @@
 /** Part 2 of 2 — split from ../slide-animations.ts; entry re-exports all parts. */
 import type { Slide, SlideAnimationEntry, SlideShape } from '../slide-model';
-import { animationEffectInfo, normalizeAnimationEntry, animationPane } from './part-01';
+import { animationEffectInfo, animationPane, normalizeAnimationEntry } from './part-01';
 
 export function defaultPathPoints(kind: string): { x: number; y: number }[] {
   const ring = (n: number, r: number, phase = -Math.PI / 2) =>

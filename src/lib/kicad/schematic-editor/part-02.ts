@@ -1,7 +1,7 @@
 /** Part 2 of 2 — split from ../schematic-editor.ts; entry re-exports all parts. */
 import { placedPins, type Schematic } from '../schematic';
 import type { Bounds, InspectorEditResult } from './part-01';
-import { boundsOf, schematicItems, schematicBounds } from './part-01';
+import { boundsOf, schematicBounds, schematicItems } from './part-01';
 
 export function applyInspectorEdit(
   schematic: Schematic,

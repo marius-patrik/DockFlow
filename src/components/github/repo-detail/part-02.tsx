@@ -1,6 +1,6 @@
 /** Part 2 of 2 — split from ../repo-detail.tsx; entry re-exports all parts. */
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { File, Plus } from 'lucide-react';
+import { type File, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';

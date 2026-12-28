@@ -4,34 +4,34 @@
  * Contract: docs/plans/document-fields.md. Pure; context is injected.
  */
 
-/** Split into declaration parts under ./fields/ so no single file is a god-file. */
-export {
-  FIELD_CATEGORIES,
-  normalizeField,
-  parseFieldInstruction,
-  formatDatePicture,
-  formatNumericPicture,
-  toRoman,
-  applyGeneralFormat,
-} from './fields/part-01';
 export type {
-  FieldCategory,
-  FieldStatus,
-  FieldCatalogueEntry,
   DocumentField,
   FieldBookmark,
+  FieldCatalogueEntry,
+  FieldCategory,
   FieldContext,
+  FieldStatus,
   ParsedField,
 } from './fields/part-01';
-export { evaluateFormula } from './fields/part-02';
+/** Split into declaration parts under ./fields/ so no single file is a god-file. */
 export {
-  evaluateField,
-  defaultFieldInstruction,
+  applyGeneralFormat,
+  FIELD_CATEGORIES,
+  formatDatePicture,
+  formatNumericPicture,
+  normalizeField,
+  parseFieldInstruction,
+  toRoman,
+} from './fields/part-01';
+export { evaluateFormula } from './fields/part-02';
+export type { CollectedField, FieldUpdateReport } from './fields/part-03';
+export {
   collectFields,
-  updateAllFields,
+  defaultFieldInstruction,
+  evaluateField,
+  fieldCatalogue,
   fieldNavigation,
   fieldTypst,
-  fieldCatalogue,
+  updateAllFields,
 } from './fields/part-03';
-export type { CollectedField, FieldUpdateReport } from './fields/part-03';
 export { FIELD_CATALOGUE } from './fields-catalogue';

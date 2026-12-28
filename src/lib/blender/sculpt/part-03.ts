@@ -1,7 +1,7 @@
 /** Part 3 of 3 — split from ../sculpt.ts; entry re-exports all parts. */
 import { faceNormal } from '../mesh-geometry';
 import type { SculptData } from './part-01';
-import { clamp, sculptDataOf, cloneSculptMesh, neighborLists } from './part-01';
+import { clamp, cloneSculptMesh, neighborLists, sculptDataOf } from './part-01';
 import type { SculptFaceSetOperator } from './part-02';
 
 /** Face-set assignment: by dominant normal axis (6 sets), seeded

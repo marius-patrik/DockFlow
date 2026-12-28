@@ -2,12 +2,12 @@
 import { type DocumentShape, iconDefinition, normalizeDocumentShape } from '../shapes';
 import type {
   DocumentSmartArt,
-  SmartArtNodeShape,
-  SmartArtNode,
   SmartArtConnector,
   SmartArtGeometry,
+  SmartArtNode,
+  SmartArtNodeShape,
 } from './part-01';
-import { SMARTART_COLOUR_SCHEMES, normalizeSmartArt, W, PAD } from './part-01';
+import { normalizeSmartArt, PAD, SMARTART_COLOUR_SCHEMES, W } from './part-01';
 
 export function smartArtGeometry(input: DocumentSmartArt): SmartArtGeometry {
   const graphic = normalizeSmartArt(input);

@@ -43,7 +43,7 @@ import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { resolveAutofetchPeriodMs } from '@/lib/workbench-options/resolve-git-autofetch';
 import { useAppStore } from '@/store/app-store';
 import type { SelectedDiff } from './part-01';
-import { SelectedFileBadge, DiffView } from './part-03';
+import { DiffView, SelectedFileBadge } from './part-03';
 
 export function GitPanel() {
   const { t } = useTranslation();

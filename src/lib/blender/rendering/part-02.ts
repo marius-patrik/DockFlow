@@ -8,7 +8,21 @@ import type {
   BlenderSceneDocument,
   BlenderViewLayer,
 } from '../scene-types';
-import { RENDER_CATALOGUE, clamp, int, bool, str, oneOf, obj, arr, strList, rgba, newId, defaultRenderSettings, normalizedSettings } from './part-01';
+import {
+  arr,
+  bool,
+  clamp,
+  defaultRenderSettings,
+  int,
+  newId,
+  normalizedSettings,
+  obj,
+  oneOf,
+  RENDER_CATALOGUE,
+  rgba,
+  str,
+  strList,
+} from './part-01';
 
 export function normalizeRender(document: BlenderSceneDocument): BlenderRenderSettings {
   if (document.render && normalizedSettings.has(document.render)) return document.render;

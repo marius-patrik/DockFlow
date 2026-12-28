@@ -9,28 +9,28 @@
  * and glTF / VRML export — one evaluated form, no second geometry path.
  */
 
-/** Split into declaration parts under ./view3d/ so no single file is a god-file. */
-export {
-  DEFAULT_PRESENTATION,
-  normalizePresentation,
-  MASK_COLOURS,
-  componentHeight,
-  boardOutline,
-  buildBoardScene,
-  componentCollisions,
-  crossProbeTarget,
-  exportBoardStep,
-  measure3d,
-  PRESET_VIEWS,
-} from './view3d/part-01';
+export type { Vec3 } from './model-mesh';
 export type {
-  SceneBox,
-  View3dOptions,
-  View3dPresentation,
   BoardScene,
   Collision,
   ExportStepOptions,
   PresetView,
+  SceneBox,
+  View3dOptions,
+  View3dPresentation,
+} from './view3d/part-01';
+/** Split into declaration parts under ./view3d/ so no single file is a god-file. */
+export {
+  boardOutline,
+  buildBoardScene,
+  componentCollisions,
+  componentHeight,
+  crossProbeTarget,
+  DEFAULT_PRESENTATION,
+  exportBoardStep,
+  MASK_COLOURS,
+  measure3d,
+  normalizePresentation,
+  PRESET_VIEWS,
 } from './view3d/part-01';
 export { exportGltf, exportVrml } from './view3d/part-02';
-export type { Vec3 } from './model-mesh';

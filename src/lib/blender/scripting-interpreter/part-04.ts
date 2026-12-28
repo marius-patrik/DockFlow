@@ -1,8 +1,8 @@
 /** Part 4 of 4 — split from ../scripting-interpreter.ts; entry re-exports all parts. */
 import type { ScriptRuntimeValue } from './part-01';
-import { ScriptFacade, ScriptError } from './part-01';
-import { scriptRepr, scriptStr, truthy, isRecord, builtin } from './part-02';
-import { Interpreter } from './part-03';
+import { ScriptError, ScriptFacade } from './part-01';
+import { builtin, isRecord, scriptRepr, scriptStr, truthy } from './part-02';
+import type { Interpreter } from './part-03';
 
 export function scriptBuiltins(interpreter: () => Interpreter): Record<string, ScriptRuntimeValue> {
   const num = (value: ScriptRuntimeValue | undefined) =>

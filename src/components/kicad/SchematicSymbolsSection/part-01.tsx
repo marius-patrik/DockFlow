@@ -1,4 +1,4 @@
-import { type RefObject } from 'react';
+import type { RefObject } from 'react';
 import type { Schematic } from '@/lib/kicad/schematic';
 import { unitSuffix } from '@/lib/kicad/schematic-symbols';
 import { type SymbolDef, symbolGraphicsFor, symbolPinsFor } from '@/lib/kicad/symbol-library';

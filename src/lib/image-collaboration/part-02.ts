@@ -1,19 +1,19 @@
 /** Part 2 of 2 — split from ../image-collaboration.ts; entry re-exports all parts. */
 import type {
-  PresenceEntry,
-  EditLock,
-  VersionEntry,
-  OfflineOp,
-  SharedLibrary,
   CollaborationState,
+  EditLock,
+  OfflineOp,
+  PresenceEntry,
+  SharedLibrary,
+  VersionEntry,
 } from './part-01';
 import {
   clamp01,
-  normalizeEmail,
-  isEmail,
-  extractMentions,
-  presenceColor,
   effectiveRole,
+  extractMentions,
+  isEmail,
+  normalizeEmail,
+  presenceColor,
 } from './part-01';
 
 export function replyToComment(

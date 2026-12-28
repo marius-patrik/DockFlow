@@ -21,7 +21,7 @@ import {
 } from '@/lib/video-preferences';
 import { LOGO_POSITIONS, type LogoPosition, validateCustomProfile } from '@/lib/video-recording';
 import { VideoWatchSection } from '../VideoWatchSection';
-import { CONTAINERS, VIDEO_CODECS, AUDIO_CODECS } from './part-01';
+import { AUDIO_CODECS, CONTAINERS, VIDEO_CODECS } from './part-01';
 
 export function VideoConvertSection({ currentPath }: { currentPath: string }) {
   const trpc = useTRPC();

@@ -1,7 +1,7 @@
 /** Part 2 of 2 — split from ../schematic-hierarchy.ts; entry re-exports all parts. */
 import { compileNets, type Schematic } from '../schematic';
 import type { HierarchyIssue } from './part-01';
-import { clone, flatten, compileProjectNets } from './part-01';
+import { clone, compileProjectNets, flatten } from './part-01';
 
 export function hierarchyIssues(root: Schematic): HierarchyIssue[] {
   const issues: HierarchyIssue[] = [];

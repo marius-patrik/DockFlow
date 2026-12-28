@@ -7,11 +7,11 @@
  */
 
 /** Split into declaration parts under ./evaluate/ so no single file is a god-file. */
-export type { MaskShape, EvaluatedNode } from './evaluate/part-01';
-export {
-  evaluateDocument,
-  expandSymbolInstance,
-  expandAppearance,
-  applyIsolationEdit,
-} from './evaluate/part-02';
+export type { EvaluatedNode, MaskShape } from './evaluate/part-01';
 export type { IsolationKind } from './evaluate/part-02';
+export {
+  applyIsolationEdit,
+  evaluateDocument,
+  expandAppearance,
+  expandSymbolInstance,
+} from './evaluate/part-02';

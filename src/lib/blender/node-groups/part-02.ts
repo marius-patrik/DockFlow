@@ -18,18 +18,18 @@ import {
   type ShaderNodeOperatorOptions,
 } from '../shader-nodes';
 import {
-  newGroupId,
-  normalizeGroupSocket,
+  createEmptyNodeGroup,
+  createGroupFromSelection,
   ensureBoundaryNodes,
+  newGroupId,
+  nodeGroupUsers,
+  normalizeGroupSocket,
   normalizeNodeGroup,
   normalizeNodeGroups,
-  uniqueGroupName,
-  nodeGroupUsers,
-  createEmptyNodeGroup,
-  requireGroup,
   requireEditable,
+  requireGroup,
   requireMaterial,
-  createGroupFromSelection,
+  uniqueGroupName,
 } from './part-01';
 
 /** Expand one instance inline in its material tree (ungroup). */

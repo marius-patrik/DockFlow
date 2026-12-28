@@ -1,6 +1,19 @@
 /** Part 2 of 4 — split from ../cad-input.ts; entry re-exports all parts. */
 import { z } from 'zod';
-import { num, entityInput, sketchHostInput, constraintInput, featureId, featureName, operation, edgeSelector, vec3, solidBase, sheetEdge, threadSpecInput } from './part-01';
+import {
+  constraintInput,
+  edgeSelector,
+  entityInput,
+  featureId,
+  featureName,
+  num,
+  operation,
+  sheetEdge,
+  sketchHostInput,
+  solidBase,
+  threadSpecInput,
+  vec3,
+} from './part-01';
 
 export const featureInput = z.discriminatedUnion('kind', [
   z.object({

@@ -1,6 +1,6 @@
 /** Part 2 of 3 — split from ../import.ts; entry re-exports all parts. */
 import type { CadSketchEntity } from '../../cad-types';
-import type { CadImportUnit, CadImportedBody, CadImportedMesh } from './part-01';
+import type { CadImportedBody, CadImportedMesh, CadImportUnit } from './part-01';
 import { capMesh, PLY_TYPES } from './part-01';
 
 export function parsePly(bytes: Uint8Array): CadImportedMesh {

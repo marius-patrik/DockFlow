@@ -5,32 +5,32 @@
  * expressions, drag-scrub maths and colour-field conversions.
  * Mutations run server-side via blender.inputOperator. */
 
+export type { InputConflict, NumericExpressionResult } from './input/part-01';
 /** Split into declaration parts under ./input/ so no single file is a god-file. */
 export {
-  INPUT_CATALOGUE,
-  normalizeChord,
-  emulateNumpad,
-  emulateMouse,
-  displayChord,
   defaultInput,
+  displayChord,
+  effectiveChord,
+  emulateMouse,
+  emulateNumpad,
+  exportKeymap,
+  INPUT_CATALOGUE,
+  inputConflicts,
+  normalizeChord,
   normalizeHex,
   normalizeInput,
-  effectiveChord,
-  resolveChord,
-  inputConflicts,
-  searchBindings,
-  exportKeymap,
   parseKeymap,
+  resolveChord,
+  searchBindings,
 } from './input/part-01';
-export type { InputConflict, NumericExpressionResult } from './input/part-01';
+export type { ColorReadout } from './input/part-02';
 export {
-  evaluateNumericExpression,
-  scrubValue,
-  resetScrubValue,
-  hexToRgb,
-  rgbToHex,
   colorReadout,
+  evaluateNumericExpression,
+  hexToRgb,
   hsvToHex,
   inputReadout,
+  resetScrubValue,
+  rgbToHex,
+  scrubValue,
 } from './input/part-02';
-export type { ColorReadout } from './input/part-02';

@@ -19,14 +19,14 @@ import type {
 import { useTRPC } from '@/lib/trpc';
 import { CamAdvancedSection } from '../CamAdvancedSection';
 import {
-  uid,
-  selectClass,
-  POSTS,
-  OP_KINDS,
-  TURNING_KINDS,
   defaultOperation,
   defaultSetup,
   download,
+  OP_KINDS,
+  POSTS,
+  selectClass,
+  TURNING_KINDS,
+  uid,
 } from './part-01';
 
 export function CamSection({

@@ -1,7 +1,15 @@
 /** Part 2 of 5 — split from ../drawings.ts; entry re-exports all parts. */
 import type { CadDesign, CadDrawing, CadDrawingView, CadRecomputeResult } from '../../cad-types';
-import type { Vec2, Vec3, DrawingPrimitive, ViewBasis, Triangle, DrawingEdge, Segment } from './part-01';
-import { sub, add, scale3, dot, project, clipSegmentToRect } from './part-01';
+import type {
+  DrawingEdge,
+  DrawingPrimitive,
+  Segment,
+  Triangle,
+  Vec2,
+  Vec3,
+  ViewBasis,
+} from './part-01';
+import { add, clipSegmentToRect, dot, project, scale3, sub } from './part-01';
 
 /** Remove the broken interval and shift the far side toward the near. */
 export function applyBreak(segments: Segment[], view: CadDrawingView): Segment[] {

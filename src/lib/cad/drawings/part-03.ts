@@ -3,10 +3,28 @@ import type { CadDesign, CadDrawingDimension, CadDrawingView } from '../../cad-t
 import { sampleStoryboard } from '../animation';
 import { holeCallout, holeFeatures, toleranceText } from '../drawing-tables';
 import { sheetMetalFlatPattern } from '../sheet-metal';
-import type { Vec2, Vec3, DrawingPrimitive, Triangle, Segment } from './part-01';
-import { sub, add, scale3, dot, length3, normalize, viewBasis, project, projectedEdges, clipSegmentToRect, clipSegmentToCircle } from './part-01';
-import type { ViewTransform, ViewContext } from './part-02';
-import { applyBreak, clipPolygonToPlane, viewTransform, EDGE_LAYERS, segmentPrimitive } from './part-02';
+import type { DrawingPrimitive, Segment, Triangle, Vec2, Vec3 } from './part-01';
+import {
+  add,
+  clipSegmentToCircle,
+  clipSegmentToRect,
+  dot,
+  length3,
+  normalize,
+  project,
+  projectedEdges,
+  scale3,
+  sub,
+  viewBasis,
+} from './part-01';
+import type { ViewContext, ViewTransform } from './part-02';
+import {
+  applyBreak,
+  clipPolygonToPlane,
+  EDGE_LAYERS,
+  segmentPrimitive,
+  viewTransform,
+} from './part-02';
 
 export function renderView(
   view: CadDrawingView,

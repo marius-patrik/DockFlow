@@ -10,18 +10,18 @@ import type {
   Vec3,
 } from '../scene-types';
 import {
-  uid,
-  finite,
-  clamp,
-  clone,
-  noise,
-  defaultGreasePencilMaterial,
-  strokeFrom,
-  createGreasePencil,
-  normalizeGreasePencils,
   activeGp,
   activeLayer,
+  clamp,
+  clone,
+  createGreasePencil,
+  defaultGreasePencilMaterial,
+  finite,
   keyframeAt,
+  noise,
+  normalizeGreasePencils,
+  strokeFrom,
+  uid,
 } from './part-01';
 import type {
   GreasePencilOperator,
@@ -29,10 +29,10 @@ import type {
   GreasePencilOperatorResult,
 } from './part-02';
 import {
-  evaluateGreasePencil,
   captureStroke,
   distanceToSegment,
   editableKeyframe,
+  evaluateGreasePencil,
 } from './part-02';
 
 export function strokesToSvg(

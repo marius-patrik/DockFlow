@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { presentations } from '../../db/schema';
+import type { presentations } from '../../db/schema';
 import { slideDeckSchema } from '../../lib/slide-model';
 
 export const MAX_PPTX_BYTES = 64 * 1024 * 1024;

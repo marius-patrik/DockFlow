@@ -1,7 +1,7 @@
 /** Part 1 of 3 — split from ../board.ts; entry re-exports all parts. */
 import { compileNets, newUuid, type Schematic } from '../schematic';
-import { type PageSetup } from '../schematic-graphics';
-import { type SExpr } from '../sexpr';
+import type { PageSetup } from '../schematic-graphics';
+import type { SExpr } from '../sexpr';
 
 export interface BoardLayer {
   id: number;

@@ -1,20 +1,20 @@
 import type { BlenderParticleSystem, BlenderSceneDocument } from '../scene-types';
 import {
-  defaultParticleSettings,
   clamp,
-  normalizeSettings,
+  defaultParticleSettings,
+  meshForParticleObject,
   nextId,
   normalizeParticleSystems,
-  meshForParticleObject,
+  normalizeSettings,
 } from './part-01';
 import type { ParticleOperator, ParticleOperatorOptions, ParticleOperatorResult } from './part-02';
 import {
-  evaluateParticleSystem,
-  uniqueSystemName,
-  requireSystem,
   applyGroomBrush,
-  convertHairToCurves,
   convertEmitterToPointCloud,
+  convertHairToCurves,
+  evaluateParticleSystem,
+  requireSystem,
+  uniqueSystemName,
 } from './part-02';
 
 export function applyParticleOperator(

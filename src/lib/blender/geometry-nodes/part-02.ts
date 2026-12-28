@@ -6,8 +6,8 @@ import type {
   BlenderSceneDocument,
   Vec3,
 } from '../scene-types';
-import type { GeometryValue, FieldContext, FieldValue, Field } from './part-01';
-import { MAX_VERTICES, cloneGeometry } from './part-01';
+import type { Field, FieldContext, FieldValue, GeometryValue } from './part-01';
+import { cloneGeometry, MAX_VERTICES } from './part-01';
 
 export const rotateVec = (v: Vec3, euler: Vec3): Vec3 => {
   const [x, y, z] = euler;

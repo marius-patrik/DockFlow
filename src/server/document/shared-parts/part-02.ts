@@ -64,7 +64,7 @@ import {
   setSectionStartType,
 } from '../../../lib/document/sections';
 import { protectedProcedure, t } from '../../procedure';
-import { designInput, asTiptapNode, pageSetupFrom } from './part-01';
+import { asTiptapNode, designInput, pageSetupFrom } from './part-01';
 
 export const sectionsProcedures = t.router({
   catalogue: protectedProcedure.query(() => SECTION_CATALOGUE),

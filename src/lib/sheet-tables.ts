@@ -7,19 +7,19 @@
  * server-side.
  */
 
+export type { CreateTableOptions, TableInfo, TableTotalFunction } from './sheet-tables/part-01';
 /** Split into declaration parts under ./sheet-tables/ so no single file is a god-file. */
 export {
   allTables,
-  listTables,
+  convertTableToRange,
   createTable,
+  escapeColumnName,
+  listTables,
+  removeTableDuplicates,
   renameTable,
   resizeTable,
-  convertTableToRange,
-  escapeColumnName,
+  setCalculatedColumn,
   setTableOptions,
   setTableTotal,
-  setCalculatedColumn,
-  removeTableDuplicates,
 } from './sheet-tables/part-01';
-export type { TableTotalFunction, TableInfo, CreateTableOptions } from './sheet-tables/part-01';
 export { expandStructuredReferences } from './sheet-tables/part-02';

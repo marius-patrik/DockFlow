@@ -7,36 +7,36 @@
  * STEP/IGES solids decode in the OCCT kernel, not here.
  */
 
-/** Split into declaration parts under ./import/ so no single file is a god-file. */
-export {
-  CAD_IMPORT_FORMATS,
-  importFormatByExtension,
-  detectImportFormat,
-  importUnitScale,
-  analyseMesh,
-  healMesh,
-  scaleMesh,
-  parseStl,
-  parseObj,
-} from './import/part-01';
 export type {
-  CadImportFormatId,
-  CadImportFormat,
-  CadImportUnit,
+  CadHealReport,
   CadImportedBody,
   CadImportedMesh,
+  CadImportFormat,
+  CadImportFormatId,
+  CadImportUnit,
   CadMeshAnalysis,
-  CadHealReport,
 } from './import/part-01';
-export { parsePly, parse3mfModel, parseDxf } from './import/part-02';
-export type { CadImportedSketch } from './import/part-02';
+/** Split into declaration parts under ./import/ so no single file is a god-file. */
 export {
+  analyseMesh,
+  CAD_IMPORT_FORMATS,
+  detectImportFormat,
+  healMesh,
+  importFormatByExtension,
+  importUnitScale,
+  parseObj,
+  parseStl,
+  scaleMesh,
+} from './import/part-01';
+export type { CadImportedSketch } from './import/part-02';
+export { parse3mfModel, parseDxf, parsePly } from './import/part-02';
+export type { CadStandardPart } from './import/part-03';
+export {
+  CAD_STANDARD_PARTS,
+  encodeMeshForFeature,
+  MAX_STORED_TRIANGLES,
   parseSvg,
   scaleSketch,
-  MAX_STORED_TRIANGLES,
-  encodeMeshForFeature,
-  CAD_STANDARD_PARTS,
-  standardPartFeatures,
   standardPartDesign,
+  standardPartFeatures,
 } from './import/part-03';
-export type { CadStandardPart } from './import/part-03';

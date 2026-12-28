@@ -2,8 +2,8 @@
 import type { OutputFile } from '../manufacturing';
 import { pdfFromDrawItems } from '../manufacturing-plots';
 import type { Schematic } from '../schematic';
-import type { SchematicGraphic, GraphicOp } from './part-01';
-import { normalizePageSetup, pageDimensions, drawingSheetFrame } from './part-01';
+import type { GraphicOp, SchematicGraphic } from './part-01';
+import { drawingSheetFrame, normalizePageSetup, pageDimensions } from './part-01';
 
 export function applyGraphicOp(schematic: Schematic, op: GraphicOp): Schematic {
   const next: Schematic = { ...schematic, graphics: [...schematic.graphics] };

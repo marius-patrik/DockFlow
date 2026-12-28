@@ -10,7 +10,7 @@ import {
   cellStyleCatalogue,
   type TableStyleOptions,
 } from '@/lib/sheet-styles';
-import { MergeControls, StyleGallery, NamedStyleGallery } from './part-02';
+import { MergeControls, NamedStyleGallery, StyleGallery } from './part-02';
 
 export const inputCls = 'w-full rounded-md border bg-transparent px-2 py-1 text-xs';
 export const headCls = 'px-1 pt-3 text-xs font-medium text-muted-foreground';

@@ -2,19 +2,19 @@
 import type { CadAxis, CadFormBody, CadFormPrimitive, CadFormSelectionMode } from '../../cad-types';
 import type { Vec3 } from './part-01';
 import {
-  finite,
-  clampInt,
   add,
-  sub,
-  scale,
-  dot,
-  cross,
-  length,
-  centroid,
-  unit,
   bodyEdgeKey,
+  centroid,
+  clampInt,
+  cross,
+  dot,
+  finite,
+  length,
+  scale,
+  sub,
+  unit,
 } from './part-01';
-import { cloneBody, weldCoincident, gridBody } from './part-02';
+import { cloneBody, gridBody, weldCoincident } from './part-02';
 
 /**
  * Form primitive control net. `size` is the principal extent (mm);

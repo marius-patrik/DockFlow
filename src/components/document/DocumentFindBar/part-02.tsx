@@ -14,15 +14,15 @@ import {
 } from '@/lib/document/find-replace';
 import type { EditorFindMatch, Props } from './part-01';
 import {
-  setHighlights,
-  clearFindHighlights,
-  findEditorMatches,
-  replaceEditorMatches,
-  goToEditorTarget,
   AdvancedOptions,
-  FindResults,
-  FindModeTab,
   buildOptionLabels,
+  clearFindHighlights,
+  FindModeTab,
+  FindResults,
+  findEditorMatches,
+  goToEditorTarget,
+  replaceEditorMatches,
+  setHighlights,
 } from './part-01';
 
 export function DocumentFindBar({ editor, mode, onModeChange, onClose, customStyles }: Props) {

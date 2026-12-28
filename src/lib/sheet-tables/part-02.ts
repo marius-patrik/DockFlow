@@ -1,12 +1,12 @@
-import { type SheetTable, type SheetWorkbook, type SheetWorksheet } from '../sheet-model';
+import type { SheetTable, SheetWorkbook, SheetWorksheet } from '../sheet-model';
 import type { TableItem } from './part-01';
 import {
-  sameName,
-  allTables,
-  unescapeColumnName,
   a1Range,
+  allTables,
   readBracket,
+  sameName,
   splitSpec,
+  unescapeColumnName,
   unwrapBracket,
 } from './part-01';
 

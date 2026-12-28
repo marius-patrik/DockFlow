@@ -9,4 +9,4 @@
  */
 
 /** Split into declaration parts under ./video-convert/ so no single file is a god-file. */
-export { videoConvertProcedures, handleSoutRequest } from './video-convert/part-02';
+export { handleSoutRequest, videoConvertProcedures } from './video-convert/part-02';

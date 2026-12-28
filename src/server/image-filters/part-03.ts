@@ -1,7 +1,7 @@
 import type { ImageLayer } from '../image-core';
-import { clamp, clamp01, sampleBilinear, separable, gaussianKernel } from './part-01';
+import { clamp, clamp01, gaussianKernel, sampleBilinear, separable } from './part-01';
 import type { RetouchStroke } from './part-02';
-import { filterRaw, rawOf, pngOf, localMean } from './part-02';
+import { filterRaw, localMean, pngOf, rawOf } from './part-02';
 
 /**
  * Retouch stroke engine. Dabs are interpolated along the stroke like the

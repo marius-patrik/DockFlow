@@ -108,7 +108,7 @@ import {
   zoomFitPercent,
 } from '../../lib/document/view';
 import { protectedProcedure, t } from '../procedure';
-import { pdfProcedures, typstProcedures, stylesProcedures } from './shared';
+import { pdfProcedures, stylesProcedures, typstProcedures } from './shared';
 
 export const documentProceduresPart01 = {
   pdf: pdfProcedures,

@@ -54,13 +54,13 @@ import type { ShellRegionId } from '@/lib/shell-layout';
 import { useAppStore } from '@/store/app-store';
 import type { ShellElementProps } from './part-01';
 import {
-  MenubarElement,
-  ToolbarActionsElement,
-  PinnedListElement,
-  FileTreeElement,
-  DbHealthElement,
-  WindowTitleElement,
   ActivePanelElement,
+  DbHealthElement,
+  FileTreeElement,
+  MenubarElement,
+  PinnedListElement,
+  ToolbarActionsElement,
+  WindowTitleElement,
 } from './part-01';
 
 /** Standalone entry point into shell layout edit mode, placeable anywhere. */

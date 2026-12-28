@@ -1,4 +1,4 @@
-import { type AcpAgent, type Conversation } from '../api';
+import type { AcpAgent, Conversation } from '../api';
 
 export type Block =
   | { kind: 'text' | 'thought'; text: string }

@@ -1,11 +1,11 @@
-import type { WorkspaceState, ImagePreferences, PerformanceEstimate } from './part-01';
+import type { ImagePreferences, PerformanceEstimate, WorkspaceState } from './part-01';
 import {
   BUILTIN_WORKSPACES,
-  DEFAULT_SHORTCUTS,
   cleanPanels,
-  normalizeWorkspace,
+  DEFAULT_SHORTCUTS,
   normalizeMenuCustomisation,
   normalizePreferences,
+  normalizeWorkspace,
 } from './part-01';
 
 export function performanceEstimate(input: {

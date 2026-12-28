@@ -16,7 +16,7 @@ import {
 } from '@/lib/slide-paragraph';
 import { withContentKeys } from '@/lib/with-content-keys';
 import type { SlideShapeViewProps } from './part-01';
-import { CLIP_PATHS, ChartView, IconView, SmartArtView, TableView, ParagraphText } from './part-01';
+import { ChartView, CLIP_PATHS, IconView, ParagraphText, SmartArtView, TableView } from './part-01';
 
 export function SlideShapeView(props: SlideShapeViewProps) {
   const { shape, fontScale, selected, editing, interactive } = props;

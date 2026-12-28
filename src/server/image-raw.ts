@@ -8,29 +8,29 @@
  * deterministically; every procedure auto-exposes as an MCP tool.
  */
 
+export type {
+  CurvePoint,
+  GradeWheel,
+  RawMask,
+  RawPreset,
+  RawProfile,
+  RawSettings,
+  WhiteBalancePreset,
+} from './image-raw/part-01';
 /** Split into declaration parts under ./image-raw/ so no single file is a god-file. */
 export {
   clamp,
   clamp255,
+  luma,
   s100,
   WB_TEMPERATURES,
   whiteBalanceGains,
-  luma,
-} from './image-raw/part-01';
-export type {
-  WhiteBalancePreset,
-  RawProfile,
-  CurvePoint,
-  GradeWheel,
-  RawSettings,
-  RawMask,
-  RawPreset,
 } from './image-raw/part-01';
 export {
+  decodeLayer,
+  developLayer,
+  developRaw,
+  encodePng,
   finishPipeline,
   rawMaskAlpha,
-  developRaw,
-  decodeLayer,
-  encodePng,
-  developLayer,
 } from './image-raw/part-02';

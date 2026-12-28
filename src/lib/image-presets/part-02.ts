@@ -1,6 +1,6 @@
 /** Part 2 of 4 — split from ../image-presets.ts; entry re-exports all parts. */
 import type { PresetSet } from './part-01';
-import { slug, item, set, brush, swatches, gradient } from './part-01';
+import { brush, gradient, item, set, slug, swatches } from './part-01';
 
 export const BUILTIN_PRESET_SETS: PresetSet[] = [
   // ------------------------------------------------------------ brushes

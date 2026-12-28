@@ -28,7 +28,7 @@ import {
   useInvalidateGitHub,
 } from '../shared';
 import type { NotificationFilter } from './part-01';
-import { SAVED_NOTIFICATIONS_KEY, BUCKET_KEYS, reasonLabel } from './part-01';
+import { BUCKET_KEYS, reasonLabel, SAVED_NOTIFICATIONS_KEY } from './part-01';
 
 export function Notifications({ navigate }: { navigate: (route: GitHubRoute) => void }) {
   const { t } = useTranslation();

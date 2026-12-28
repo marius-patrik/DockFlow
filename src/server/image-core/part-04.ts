@@ -1,8 +1,8 @@
 import sharp from 'sharp';
-import type { ImageLayer, ImageDocument } from './part-01';
+import type { ImageDocument, ImageLayer } from './part-01';
 import { newId } from './part-01';
 import type { Rgb } from './part-03';
-import { exportPng, selectionAlpha, rawOf, pngOf } from './part-03';
+import { exportPng, pngOf, rawOf, selectionAlpha } from './part-03';
 
 export async function sampleColor(
   doc: ImageDocument,

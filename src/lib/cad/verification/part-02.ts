@@ -16,22 +16,22 @@ import { bendAllowance, bendDeduction, sheetMetalFlatPattern } from '../sheet-me
 import { solveSimulation } from '../simulation';
 import { solveSketch } from '../solve-sketch';
 import type {
+  CadFeatureMatrixEntry,
   CadHarnessId,
   CadVerificationCheck,
   CadVerificationReport,
-  CadFeatureMatrixEntry,
 } from './part-01';
 import {
-  CAD_HARNESSES,
-  round,
-  numericCheck,
   booleanCheck,
   box,
-  designOf,
-  trayDeveloped,
-  trayBlankArea,
-  CAD_FIXTURES,
   CAD_FEATURE_MATRIX,
+  CAD_FIXTURES,
+  CAD_HARNESSES,
+  designOf,
+  numericCheck,
+  round,
+  trayBlankArea,
+  trayDeveloped,
 } from './part-01';
 
 /** Feature-matrix check for one entry against its recompute mass. */

@@ -1,26 +1,26 @@
 /** Part 2 of 3 — split from ../uv-unwrap.ts; entry re-exports all parts. */
 import { faceNormal } from '../mesh-geometry';
 import type { BlenderMesh, BlenderUvMap, Vec2, Vec3 } from '../scene-types';
-import type { UvUnwrapMethod, UvUnwrapOptions, UvMapOperator, UvSeamOperator } from './part-01';
+import type { UvMapOperator, UvSeamOperator, UvUnwrapMethod, UvUnwrapOptions } from './part-01';
 import {
+  clamp,
+  cross3,
+  dot3,
   EPS,
   edgeKey,
-  clamp,
-  withUv,
   faceNeighbours,
-  seamIslands,
-  uvIslands,
-  islandBounds,
-  translateIsland,
-  packUvIslands,
-  sub3,
-  dot3,
-  cross3,
-  length3,
   flattenFace,
-  unfoldIsland,
-  projectPlanar,
+  islandBounds,
+  length3,
   meshBounds,
+  packUvIslands,
+  projectPlanar,
+  seamIslands,
+  sub3,
+  translateIsland,
+  unfoldIsland,
+  uvIslands,
+  withUv,
 } from './part-01';
 
 export function unwrapMesh(

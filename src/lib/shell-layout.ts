@@ -8,31 +8,31 @@
  * Once a config exists it wins over the location settings.
  */
 
+export type {
+  ShellElementDef,
+  ShellElementInstance,
+  ShellElementStyle,
+  ShellLayoutConfig,
+  ShellLayoutSeed,
+  ShellRegionId,
+} from './shell-layout/part-01';
 /** Split into declaration parts under ./shell-layout/ so no single file is a god-file. */
 export {
-  SHELL_REGIONS,
-  isShellRegionHidden,
-  withShellRegionVisible,
-  isShellElementVisible,
-  SHELL_ELEMENTS,
-  SHELL_ELEMENT_MAP,
   createShellInstance,
   defaultShellLayout,
-} from './shell-layout/part-01';
-export type {
-  ShellRegionId,
-  ShellElementStyle,
-  ShellElementInstance,
-  ShellLayoutConfig,
-  ShellElementDef,
-  ShellLayoutSeed,
+  isShellElementVisible,
+  isShellRegionHidden,
+  SHELL_ELEMENT_MAP,
+  SHELL_ELEMENTS,
+  SHELL_REGIONS,
+  withShellRegionVisible,
 } from './shell-layout/part-01';
 export {
-  parseShellLayout,
-  isShellElementPlaced,
-  findShellInstance,
-  removeShellInstance,
   findShellElementInstance,
-  withShellElementLocation,
+  findShellInstance,
+  isShellElementPlaced,
+  parseShellLayout,
+  removeShellInstance,
   shellRegionForLocation,
+  withShellElementLocation,
 } from './shell-layout/part-02';

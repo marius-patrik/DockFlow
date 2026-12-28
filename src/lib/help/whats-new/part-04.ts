@@ -4,6 +4,63 @@ import type { WhatsNewEntry } from '../whats-new';
 export const WHATS_NEW_PART: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
+    title:
+      'Explore GitHub in-app: trending, topics and Marketplace, plus import any git repository by mirror clone',
+    surface: 'Repository → Explore',
+  },
+  {
+    date: '2026-12-27',
+    title: 'Chat drafts survive switching, closing and reloading — restored with a note',
+    surface: 'Chat',
+  },
+  {
+    date: '2026-12-27',
+    title: 'Notification badge tells the truth: outcomes recorded once, no loading entries',
+    surface: 'Status bar → Notifications',
+  },
+  {
+    date: '2026-12-27',
+    title: 'Optional OS notifications: long tasks banner you when Dockflow is in the background',
+    surface: 'Settings → General',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Search editors: open results as an editor tab with context lines, rerun, and match highlighting when you jump to a result',
+    surface: 'Sidebar Search',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Search view completed: open-editors-only, collapse all, clear/refresh, per-match replace preview and replace-single, smart case',
+    surface: 'Sidebar Search',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Repository wikis in-app: browse, search, edit and see page history without leaving Dockflow',
+    surface: 'Repository → Wiki',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Live dock and activity-bar preview in Settings — placement, size, magnification and labels as you change them',
+    surface: 'Settings → Pinned panels',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Optional sound cues for notifications — success rises, errors fall, quiet hours stay silent',
+    surface: 'Settings → General',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Notification preferences per category and quiet hours — warnings and errors still get through',
+    surface: 'Settings → General',
+  },
+  {
+    date: '2026-12-27',
     title: 'A did-you-know tip on the empty workspace, one a day, dismissible forever',
     surface: 'Empty workspace',
   },

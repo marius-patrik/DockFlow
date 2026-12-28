@@ -268,5 +268,6 @@ export function useBrowserPageEvents(options: BrowserPageEventsOptions) {
     setUrl,
     setExtensionPresent,
     setTitle,
+    iframeRef.current,
   ]);
 }

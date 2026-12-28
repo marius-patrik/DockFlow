@@ -1,18 +1,18 @@
 /** Part 4 of 4 — split from ../scene-types.ts; entry re-exports all parts. */
 import type {
-  BlenderTransform,
-  BlenderNodeGroup,
   BlenderImage,
   BlenderMaterial,
+  BlenderNodeGroup,
+  BlenderTransform,
   BlenderWorld,
 } from './part-01';
 import type {
+  BlenderArmature,
+  BlenderAsset,
   BlenderGeometryNodeGroup,
+  BlenderObject,
   BlenderParticleSystem,
   BlenderPhysicsWorld,
-  BlenderArmature,
-  BlenderObject,
-  BlenderAsset,
 } from './part-02';
 import type {
   BlenderAnimationData,

@@ -27,7 +27,7 @@ import {
   useInvalidateGitHub,
 } from '../shared';
 import type { JobShape } from './part-01';
-import { RunIcon, actionsStatusLabel } from './part-01';
+import { actionsStatusLabel, RunIcon } from './part-01';
 
 export function JobDetail({ fullName, job }: { fullName: string; job: JobShape }) {
   const { t } = useTranslation();

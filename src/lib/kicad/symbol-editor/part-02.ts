@@ -1,17 +1,17 @@
 import { serializeSymbolLibrary } from '../library-files';
 import { parseSexpr } from '../sexpr';
 import { type PinElectricalType, parseSymbolLibrary } from '../symbol-library';
-import type { PinGraphicStyle, EditorPin, EditableSymbol } from './part-01';
+import type { EditableSymbol, EditorPin, PinGraphicStyle } from './part-01';
 import {
+  createSymbol,
+  defFromEditable,
+  editableFromDef,
+  editorPin,
+  GRID,
   PIN_ELECTRICAL_TYPES,
   PIN_GRAPHIC_STYLES,
-  GRID,
-  snapGrid,
-  editorPin,
-  editableFromDef,
-  defFromEditable,
-  createSymbol,
   resolveSymbol,
+  snapGrid,
 } from './part-01';
 
 /**

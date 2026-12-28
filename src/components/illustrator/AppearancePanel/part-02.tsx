@@ -22,13 +22,8 @@ import {
   setAppearanceTarget,
   setDefaultAppearance,
 } from '@/lib/illustrator/appearance-stack';
-import {
-  type Appearance,
-  type BlendMode,
-  type VectorDocument,
-  type VectorNode,
-} from '@/lib/illustrator/model';
-import { BLEND_MODES, PaintPreview, PaintEditor, StrokeEditor } from './part-01';
+import type { Appearance, BlendMode, VectorDocument, VectorNode } from '@/lib/illustrator/model';
+import { BLEND_MODES, PaintEditor, PaintPreview, StrokeEditor } from './part-01';
 
 export function AppearanceStack({
   doc,

@@ -11,11 +11,11 @@
  */
 
 /** Split into declaration parts under ./video-disc/ so no single file is a god-file. */
-export { inspectDisc, discNavigationModel } from './video-disc/part-01';
+export { discNavigationModel, inspectDisc } from './video-disc/part-01';
 export {
   extractDiscTitle,
+  handleCaptureRequest,
   startCapture,
   stopCapture,
-  handleCaptureRequest,
   videoDiscProcedures,
 } from './video-disc/part-02';

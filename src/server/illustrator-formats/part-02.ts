@@ -18,7 +18,7 @@ import {
   type VectorNode,
 } from '../../lib/illustrator/model';
 import { parseXmp } from '../../lib/illustrator/prepress';
-import { marksInput, extractPrivateData } from './part-01';
+import { extractPrivateData, marksInput } from './part-01';
 
 /** PDF read (§26): content-stream artwork extraction (paths, colour,
  * text) for foreign PDFs; Dockflow .ai files reopen losslessly from

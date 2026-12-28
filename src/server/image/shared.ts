@@ -14,7 +14,7 @@ import {
   loadCollaborationState,
   saveCollaborationState,
 } from '../image-collaboration';
-import { type ImageDocument } from '../image-core';
+import type { ImageDocument } from '../image-core';
 
 /** Image editor router. Every procedure auto-exposes as an MCP tool
  * (dockflow_image_*) via build-tool-registry introspection. */
