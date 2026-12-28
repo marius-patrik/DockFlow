@@ -69,7 +69,12 @@ try {
           id,
           label: id,
           axis: id === 'sidebar' ? 'y' : 'x',
-          rect: rect(id, id, container),
+          // Padding owner is the chrome wrapper, not the inner container.
+          rect: rect(
+            id,
+            id,
+            document.querySelector(`[data-shell-region-chrome="${id}"]`) ?? container,
+          ),
           elements: [
             ...document.querySelectorAll(`[data-shell-element][data-shell-region="${id}"]`),
           ].map((el) =>
