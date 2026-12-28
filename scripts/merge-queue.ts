@@ -24,6 +24,7 @@
 import { mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { withRateLimitBackoff } from './landing-automation';
 
 const root = path.resolve(import.meta.dir, '..');
 const branch = process.argv[2];
@@ -122,25 +123,69 @@ try {
     );
     process.exit(1);
   }
-  const sshConfig = `${process.env.HOME}/.ssh/config`;
-  const macHost = process.env.DOCKFLOW_PUSH_HOST ?? 'dockflow-host';
-  const prScript = [
-    'export PATH=/opt/homebrew/bin:/usr/local/bin:$PATH',
-    `gh pr create --repo marius-patrik/DockFlow --base dev --head ${branch} --title "merge: ${branch} into dev" --body "Integrated via merge-queue: local merged-tree gates green." 2>/dev/null || true`,
-    `gh pr merge --repo marius-patrik/DockFlow ${branch} --merge`,
-  ].join(' && ');
-  const pr = Bun.spawn(['ssh', '-F', sshConfig, macHost, prScript], {
-    cwd: root,
-    stdout: 'inherit',
-    stderr: 'inherit',
-  });
-  if ((await pr.exited) !== 0) {
-    console.error('merge-queue: PR create/merge FAILED — branch is pushed, merge the PR manually');
+  // Local gh (authenticated on VM) with rate-limit backoff retrying
+  // the same request; REST existence check first so a retry reuses
+  // the open PR. Auto-merge is armed (merge commit) instead of a
+  // blind merge attempt: GitHub lands it when required checks pass.
+  const gh = async (ghArgs: string[]) =>
+    withRateLimitBackoff(
+      async () => {
+        const proc = Bun.spawn(['gh', ...ghArgs], {
+          cwd: root,
+          stdout: 'pipe',
+          stderr: 'pipe',
+        });
+        const out =
+          (await new Response(proc.stdout).text()) + (await new Response(proc.stderr).text());
+        return { code: await proc.exited, out };
+      },
+      { log: (m) => console.log(`merge-queue: ${m}`) },
+    );
+  const existing = await gh([
+    'api',
+    `repos/marius-patrik/DockFlow/pulls?state=open&head=marius-patrik:${branch}`,
+  ]);
+  if (existing.code !== 0 || existing.out.trim() === '[]') {
+    const created = await gh([
+      'pr',
+      'create',
+      '--repo',
+      'marius-patrik/DockFlow',
+      '--base',
+      'dev',
+      '--head',
+      branch,
+      '--title',
+      `merge: ${branch} into dev`,
+      '--body',
+      'Integrated via merge-queue: local merged-tree gates green.',
+    ]);
+    if (created.code !== 0) {
+      console.error(`merge-queue: PR create FAILED — ${created.out.trim().slice(-300)}`);
+      process.exit(1);
+    }
+  }
+  const armed = await gh([
+    'pr',
+    'merge',
+    branch,
+    '--repo',
+    'marius-patrik/DockFlow',
+    '--auto',
+    '--merge',
+  ]);
+  if (armed.code !== 0 && !/already|merged/i.test(armed.out)) {
+    console.error(
+      `merge-queue: auto-merge arm FAILED — branch is pushed, PR open: ${armed.out.trim().slice(-300)}`,
+    );
     process.exit(1);
   }
+  console.log(
+    `merge-queue: ${branch} PR open with auto-merge armed (lands on green required checks)`,
+  );
   await git(['fetch', 'origin', 'dev']);
   await git(['reset', '--hard', 'origin/dev']);
-  console.log(`merge-queue: ${branch} merged into dev via PR, gates green, local dev synced`);
+  console.log(`merge-queue: ${branch} gates green, local dev synced to origin/dev`);
   console.log(
     'merge-queue: release the slot (bun scripts/agent-slot.ts release <n>) and remove its worktree',
   );
