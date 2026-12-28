@@ -13,7 +13,23 @@ export interface WhatsNewEntry {
 
 /** Newest first. Each entry names the surface it changed (§16 P1). */
 export const WHATS_NEW: WhatsNewEntry[] = [
+  {
+    date: '2026-12-28',
+    title:
+      'Remote host-shell: add any SSH server with agent, identity-file, Keychain SSH-key or Keychain password login, then open a shell on that host',
+    surface: 'Remote',
+    target: { kind: 'panel', panelId: 'remote' },
+  },
+  {
+    date: '2026-12-28',
+    title:
+      'Vector print & prepress depth: media presets with 9-point placement and imageable/full tiling, screening table with emulsion/polarity and convert-spot-to-process, overprint black and flattener decision honoured in print PDF, summary warnings for missing/modified/low-ppi links, save/load/export/import print presets, flattener preview regions, Attributes overprint/knockout/URL for the selection, and a real font + link package report',
+    surface: 'Vector → Prepress',
+  },
   { date: '2026-12-28', title: 'Sheet Formula Auditing: trace precedents and dependents across sheets and defined names, error checking with circular-reference and inconsistent-formula detection, evaluate-formula steps, a persistent Watch Window and Show Formulas toggle', surface: 'Sheet → Formula Auditing', target: { kind: 'panel', panelId: 'sheet' } },
+      'Git blame annotation now uses the exact VS Code setting git.blame.editorDecoration.enabled and speaks your language: relative age and the uncommitted label in English, Czech and Slovak',
+    surface: 'Editor / Source Control',
+  },
   { date: '2026-12-28', title: 'Remote host-shell: add any SSH server with agent, identity-file, Keychain SSH-key or Keychain password login, then open a shell on that host', surface: 'Remote', target: { kind: 'panel', panelId: 'remote' } },
   {
     date: '2026-12-28',
@@ -96,6 +112,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-28',
     title:
+      'Video gains Chapters: named chapter menu with navigation and dedicated hotkeys, manual skip markers, combined scene index with thumbnail schedule, and MKV edition selection with ordered-chapter timelines',
+    surface: 'Video sidebar → Chapters, bookmarks & editions',
+  },
+  {
+    date: '2026-12-28',
+    title:
       'Video gains Codecs: every video codec family with direct-vs-transcode route, Hi10P and 10/12-bit handling, HDR10/HLG/Dolby Vision status, anamorphic/rotation/3D geometry, and honest RealVideo/Lagarith/Flash status',
     surface: 'Video sidebar → Video codecs',
   },
@@ -120,8 +142,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-28',
     title:
-      'Vector print & prepress depth: media presets with 9-point placement and imageable/full tiling, screening table with emulsion/polarity and convert-spot-to-process, overprint black and flattener decision honoured in print PDF, summary warnings for missing/modified/low-ppi links, save/load/export/import print presets, flattener preview regions, Attributes overprint/knockout/URL for the selection, and a real font + link package report',
-    surface: 'Vector → Prepress',
+      'Pull requests now merge only when up to date with their base branch, and branches update themselves: pushes to dev/main auto-update open PRs, with /update-branch and /rebase commands for on-demand fixes',
+    surface: 'Repository',
   },
   {
     date: '2026-12-28',
@@ -147,6 +169,14 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Document and Code are one app: the Document panel now switches between rich document and code buffer from the titlebar, code files still open as their own tabs, and saved Code tabs/pins migrate to Document automatically',
     surface: 'Document app',
     target: { kind: 'panel', panelId: 'document' },
+  },
+  {
+    date: '2026-12-28',
+    title:
+      'Document content controls: insert rich/plain text, picture, combo box, drop-down, date picker, checkbox, repeating section, building-block gallery and group controls, edit their properties, toggle design mode, and bind them in the XML mapping pane (Insert → Content controls)',
+    surface: 'Document → Insert',
+      'Slide Record: narration studio with teleprompter, ink, captions, cameo and video export',
+    surface: 'Slide panel',
   },
   {
     date: '2026-12-27',
@@ -183,6 +213,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Styling guardrail completed: the no-profile-special-cases gate now also catches switch/case and profile lookup tables for every built-in profile including Windows XP, and the styling checklist counts only genuinely open work (239 done, 7 open)',
     surface: 'Settings → Profiles',
+    surface: 'Styling',
+    surface: 'Settings → Appearance',
   },
   {
     date: '2026-12-27',
@@ -419,6 +451,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Compact shell scale: sidebar and account rows are tighter with matched 16px icons, the sidebar collapses to its icon rail earlier on narrow windows instead of clipping labels, the welcome surface is denser, and the status bar sheds informational items before crowding',
     surface: 'Shell',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Comments can now be hidden with a reason — spam, abuse, off-topic, outdated, duplicate or resolved — across issues, pull requests, inline review comments and discussions; hidden comments collapse with a peek toggle and can be unhidden',
+    surface: 'Repository',
   },
   {
     date: '2026-12-27',
@@ -835,6 +873,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Density can now differ per region: make the sidebar compact while the main area stays comfortable, or set titlebar and status bar independently — each region inherits the global density until you choose otherwise',
     surface: 'Settings → Appearance',
     target: { kind: 'settings', sectionId: 'appearance', fieldKey: 'appearance.densitySidebar', },
+    target: { kind: 'settings', sectionId: 'appearance', fieldKey: 'appearance.densitySidebar' },
   },
   {
     date: '2026-12-27',
@@ -1741,7 +1780,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title:
       'Preview tab labels are themeable: font style, weight, colour and opacity vars (set font style normal to remove the italic slant)',
-    surface: 'Settings \u2192 Theme',
+    surface: 'Settings → Theme',
   },
   {
     date: '2026-12-27',
@@ -2181,7 +2220,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
-      'Slide Font: family/size pickers, text effects, change case, highlight, Font dialog, missing-font warning',
+      'Slide Paragraph: bullets, numbering, multilevel lists, line spacing, columns, ruler tab stops, AutoFit',
     surface: 'Slide panel',
   },
   {
@@ -2217,8 +2256,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
-      'Slide Paragraph: bullets, numbering, multilevel lists, line spacing, columns, ruler tab stops, AutoFit',
-    surface: 'Slide panel',
+      'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
+    surface: 'Autonomy scripts',
   },
   {
     date: '2026-12-27',
@@ -2267,6 +2306,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
     surface: 'Autonomy scripts',
+    surface: 'Repository',
   },
   {
     date: '2026-12-27',
@@ -2344,18 +2384,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title:
       'Music Radio: song/artist/genre/mood seeded radio, ICY artwork lookup',
+    title: 'Music Radio: song/artist/genre/mood seeded radio, ICY artwork lookup',
     surface: 'Music panel',
   },
   {
     date: '2026-12-27',
     title:
       'Slide Illustrations & Links: icon library, SmartArt, chart gallery + data editor, hyperlinks, actions, Zoom links',
-    surface: 'Slide panel',
-  },
-  {
-    date: '2026-12-28',
-    title:
-      'Slide Record: narration studio with teleprompter, ink, captions, cameo and video export',
     surface: 'Slide panel',
   },
 ];

@@ -813,3 +813,4 @@ export function findShellElementInstance(
   }
   return null;
 }
+  /** Global settings.json keys this element owns; shown by Configure… */

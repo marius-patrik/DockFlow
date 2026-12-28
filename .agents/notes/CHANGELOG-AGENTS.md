@@ -6495,6 +6495,27 @@ Older entries: `docs/maintenance-log-archive.md`.
 - 2026-12-28: Slide slice 18 Slide Show (§8): setup/custom shows/sequence/rehearse/presenter/pointer ink/captions; `presentations.showCatalogue`/`showOp` auto-MCP; 212 checked / 385 open.
 
 - 2026-12-28: Slide slice 19 Record (§9, plan `docs/plans/slide-record.md`, stacked on slice 18): studio camera/mic/notes/teleprompter, per-slide narration retake/clear + timings, timed ink, pause/resume/advance, captions from transcript + cue edit, video export quality/format/use-timings/seconds-per-slide with cameo overlay + progress/cancel, screen recording, audio insert; `presentations.recordCatalogue`/`recordOp` auto-MCP; 11 parity boxes flipped (223 checked / 374 open). WMV encode, Stream publish, server transcription partial.
+- 2026-12-27: Repository parity slice 47 comment minimize/hide
+  (`docs/plans/github-comment-minimize.md`): pure classifier/state
+  engine (`src/lib/github-comment-minimize.ts`), GraphQL
+  minimizeComment/unminimizeComment procedures (auto-MCP), minimized
+  state in issue/PR/review detail via batched `nodes(ids:)`
+  Minimizable fetch and discussion detail directly, shared
+  `CommentMinimize` collapsed rendering with peek + reason picker,
+  EN/CS/SK. Parity stays 171/5 (remaining boxes have no GitHub API).
+- 2026-12-28: Document §11 content controls (plan
+  `docs/plans/document-content-controls.md`): pure engine
+  `src/lib/document/content-controls.ts` (10 kinds, properties,
+  repeating section, group lock propagation, in-model XML mapping
+  both ways, protection interplay via `review.ts` canEdit, Typst
+  marker round-trip), inline atom node view + Content Controls bar
+  (insert gallery, properties, design mode, XML mapping pane,
+  EN/CS/SK), protection `filterTransaction` plugin (form-filling:
+  only control values + legacy form field results change),
+  `document.contentControls.*` auto-MCP. 3 parity boxes flipped
+  (307 checked / 482 open on dev; 320/469 built); box 720 legacy
+  form-field protection built + unit-tested, stays open pending
+  live-editor verification. No new deps, no schema change.
 - 2026-12-28: Sheet slice 15 Home Styles cell styles core
   (`docs/plans/sheet-cell-styles.md`): built-in gallery catalogue
   (Good/Bad/Neutral, Data and Model, Headings/Title/Total,
@@ -6506,5 +6527,56 @@ Older entries: `docs/maintenance-log-archive.md`.
   OOXML styles.xml. Workbook-level assignments survive Univer via
   panel sidecar. 4 parity boxes flipped (116/738 in tree,
   130/724 built incl. slices 12-14).
+- 2026-12-28: Document §11 content controls (plan
+  `docs/plans/document-content-controls.md`): pure engine
+  `src/lib/document/content-controls.ts` (10 kinds, properties,
+  repeating section, group lock propagation, in-model XML mapping
+  both ways, protection interplay via `review.ts` canEdit, Typst
+  marker round-trip), inline atom node view + Content Controls bar
+  (insert gallery, properties, design mode, XML mapping pane,
+  EN/CS/SK), protection `filterTransaction` plugin (form-filling:
+  only control values + legacy form field results change),
+  `document.contentControls.*` auto-MCP. 3 parity boxes flipped
+  (307 checked / 482 open on dev; 320/469 built); box 720 legacy
+  form-field protection built + unit-tested, stays open pending
+  live-editor verification. No new deps, no schema change.
 - 2026-12-28: theme CI track — registered activitybar-start radius/width/label, stock `--min-target-size`, completed windows-xp foreground palette (contrast green), theme-stack smoke 7 profiles, palette/shell literals routed to theme tokens (ratchet baselines shrunk).
+- 2026-12-28: Document §11 content controls (plan
+  `docs/plans/document-content-controls.md`): pure engine
+  `src/lib/document/content-controls.ts` (10 kinds, properties,
+  repeating section, group lock propagation, in-model XML mapping
+  both ways, protection interplay via `review.ts` canEdit, Typst
+  marker round-trip), inline atom node view + Content Controls bar
+  (insert gallery, properties, design mode, XML mapping pane,
+  EN/CS/SK), protection `filterTransaction` plugin (form-filling:
+  only control values + legacy form field results change),
+  `document.contentControls.*` auto-MCP. 3 parity boxes flipped
+  (307 checked / 482 open on dev; 320/469 built); box 720 legacy
+  form-field protection built + unit-tested, stays open pending
+  live-editor verification. No new deps, no schema change.
 - 2026-12-28: Slide slice 20 Review (§10, plan `.agents/notes/plans/slide-review.md`, off dev): spelling ignore/add/change/AutoCorrect, thesaurus, statistics, accessibility checker + alt/reading-order fixes, Smart Lookup glossary/web, glossary translate selection/deck/insert, proofing language + detect, comments new/delete/prev/next/show, compare deck-JSON revisions accept/reject/end review, ink hide/delete, restrict editing blocked authors, proofing options, Editor scores, compatibility/inspect clean; `presentations.reviewCatalogue`/`reviewOp` auto-MCP; 10 parity boxes flipped (232 checked / 364 open). Built-in dictionary/glossary, Insights, PPTX compare, presence locks partial.
+
+- 2026-12-28: Video chapters depth (§14 + §13 chapters list, rebased onto dev after slices 38+39 landed):
+  chapter normalisation with issue report, navigation/menu/hotkey
+  catalogue with conflicts, manual skip-marker editing (manual-wins
+  merge, JSON export/import), combined scene index + thumbnail
+  schedule, MKV edition selection + ordered-chapter virtual timelines
+  (missing-segment gaps, virtual→source mapping), ffmetadata/WebVTT
+  export/import; `src/lib/video-chapters.ts`, `video.chapters*`
+  auto-MCP (13 procedures), Chapters sidebar section, EN/CS/SK;
+  parity 378/96 → 382/92 (4 boxes; ordered segment-linking
+  transport, DVD menu VM, audio fingerprint partial); unit 10/10 new,
+  smoke check added.
+- 2026-12-28: PCB slice 41 (§6 3D viewer models & presentation, plan
+  `docs/plans/kicad-view3d-models.md`): server-side STEP AP203/AP214
+  faceted/edge-loop + VRML97 parsers into triangulated meshes
+  (`src/lib/kicad/step-model.ts`, `vrml-model.ts`, `model-mesh.ts`),
+  model/enclosure scene kinds, paste boxes, presentation settings
+  (lighting/shadows/reflections/background gradient/axes/bboxes,
+  fast vs high-quality shaded — not raytraced), pan/flip/click-measure,
+  cross-probe to footprint+symbol, filtered board STEP export with
+  re-parse round-trip, VRML export corrected to KiCad mm convention,
+  `kicad.view3d.model/resolveModel/enclosure/exportStep/crossProbe/
+  presentation` auto-MCP. 7 parity boxes flipped (407 checked / 124
+  open on dev; 428/103 built incl. merge-pending slices).
+- 2026-12-28: VS Code blame exact key + i18n (plan `docs/plans/vscode-blame-exact-key-i18n.md`, branch `agent/annie2-vscode-blame-i18n` off dev; stacked original on next20 `agent/annie2-vscode-git-blame`): renamed `git.blameEditorDecorationEnabled` to exact `git.blame.editorDecoration.enabled`, Intl relative age + `editorBlameUncommitted` EN/CS/SK, repaired orphaned tail of workspace-setting-keys (union damage) + restored files.hotExit/watcherExclude keys. Parity counts unchanged 405/270. Note: dev union has pre-existing syntax damage (i18n cs/sk/en, resolve-files-encoding) blocking unit tests.

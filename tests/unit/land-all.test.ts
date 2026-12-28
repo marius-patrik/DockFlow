@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
   mergeJsonValues,
+  mergeThreeWay,
   partitionBatches,
   resolveConflict,
   unionLines,
@@ -42,6 +43,17 @@ describe('land-all union resolvers', () => {
     expect(groups.flat()).toHaveLength(items.length);
     const totals = groups.map((g) => g.reduce((a, b) => a + b.size, 0));
     expect(Math.max(...totals) - Math.min(...totals)).toBeLessThanOrEqual(31);
+  });
+
+  test('mergeThreeWay keeps repeated structural lines', () => {
+    const base = 'if (a) {\n  f();\n}\nif (b) {\n  g();\n}\n';
+    const ours = base.replace('f()', 'f(1)');
+    const theirs = base.replace('g()', 'g(2)');
+    const merged = mergeThreeWay(ours, base, theirs);
+    expect(merged).toContain('f(1)');
+    expect(merged).toContain('g(2)');
+    expect(merged.match(/^}$/gm)).toHaveLength(2);
+    expect(merged).not.toContain('<<<<<<<');
   });
 
   test('line union dedupes append-only entries', () => {

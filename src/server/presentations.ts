@@ -125,6 +125,33 @@ import {
   TABLE_GRID_ROWS,
 } from '../lib/slide-insert';
 import {
+  applyLayoutDefToSlide,
+  applyMaster,
+  applyMasterBackgroundStyle,
+  applyMasterTheme,
+  deleteLayout,
+  deleteMaster,
+  deleteUnusedMasters,
+  duplicateLayout,
+  duplicateMaster,
+  ensureMasters,
+  insertLayout,
+  insertMaster,
+  insertPlaceholder,
+  masterCatalogue,
+  mastersSummary,
+  movePlaceholder,
+  propagateMaster,
+  removePlaceholder,
+  renameLayout,
+  renameMaster,
+  setLayoutGallery,
+  setMasterPreserve,
+  setPlaceholderPrompt,
+  updateHandoutMaster,
+  updateNotesMaster,
+} from '../lib/slide-masters';
+import {
   breakMediaLink,
   captionAt,
   classifyMediaSource,
@@ -150,6 +177,7 @@ import {
   slideShowSettingsSchema,
   slideThemeSchema,
   slideTransitionSchema,
+  slideViewSettingsSchema,
 } from '../lib/slide-model';
 import { slideStatistics } from '../lib/slide-operations';
 import {
@@ -227,6 +255,30 @@ import {
   transitionSummary,
   transitionsCatalogue,
 } from '../lib/slide-transitions';
+import {
+  addGuide,
+  addSection,
+  deleteGuide,
+  GRAYSCALE_SETTINGS,
+  moveGuide,
+  moveSection,
+  moveSlide,
+  normalizeViewSettings,
+  outlineDemote,
+  outlineLines,
+  outlinePromote,
+  recolourGuide,
+  removeSection,
+  renameSection,
+  sectionList,
+  setSectionCollapsed,
+  setShapeGrayscale,
+  sorterCells,
+  statusBarModel,
+  viewCatalogue,
+  viewSummary,
+  zoomLinks,
+} from '../lib/slide-view';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
 import { fetchUpstream } from './fetch-upstream';
@@ -1772,6 +1824,256 @@ export const presentationsRouter = t.router({
         translated: input.text ? translateText(input.text, input.from, input.to) : '',
         nextComment: nextComment(deck, i, 1),
       };
+    }),
+  /** View catalogue (slice 21): modes, zoom presets, grayscale settings. */
+  viewCatalogue: protectedProcedure.input(z.object({}).default({})).query(() => viewCatalogue()),
+  /** View operation (slice 21): modes/outline/guides/sections/zoom/
+   * colour on a deck. */
+  viewOp: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        op: z
+          .enum([
+            'settings',
+            'outlinePromote',
+            'outlineDemote',
+            'moveSlide',
+            'guideAdd',
+            'guideMove',
+            'guideDelete',
+            'guideColour',
+            'sectionAdd',
+            'sectionRename',
+            'sectionRemove',
+            'sectionRemoveSlides',
+            'sectionMove',
+            'sectionCollapse',
+            'grayscale',
+            'summary',
+          ])
+          .default('summary'),
+        slideIndex: z.number().int().min(0).max(500).default(0),
+        settings: slideViewSettingsSchema.partial().optional(),
+        shapeId: z.string().max(64).default(''),
+        lineIndex: z.number().int().min(0).max(500).default(0),
+        toIndex: z.number().int().min(0).max(500).default(0),
+        guideId: z.string().max(64).default(''),
+        orientation: z.enum(['horizontal', 'vertical']).default('vertical'),
+        positionIn: z.number().min(-20).max(40).default(0),
+        color: z.string().max(32).default('#ff0000'),
+        section: z.string().max(100).default(''),
+        sectionTo: z.string().max(100).default(''),
+        direction: z.union([z.literal(1), z.literal(-1)]).default(1),
+        collapse: z.boolean().default(true),
+        grayscale: z.enum(GRAYSCALE_SETTINGS).default('automatic'),
+      }),
+    )
+    .mutation(({ input }) => {
+      let deck = input.deck;
+      const i = Math.min(input.slideIndex, deck.slides.length - 1);
+      if (input.op === 'settings' && input.settings)
+        deck = {
+          ...deck,
+          viewSettings: normalizeViewSettings({ ...deck.viewSettings, ...input.settings }),
+        };
+      else if (input.op === 'outlinePromote')
+        deck = outlinePromote(deck, i, input.shapeId, input.lineIndex);
+      else if (input.op === 'outlineDemote')
+        deck = outlineDemote(deck, i, input.shapeId, input.lineIndex);
+      else if (input.op === 'moveSlide') deck = moveSlide(deck, i, input.toIndex);
+      else if (input.op === 'guideAdd')
+        deck = addGuide(deck, input.orientation, input.positionIn, input.color);
+      else if (input.op === 'guideMove') deck = moveGuide(deck, input.guideId, input.positionIn);
+      else if (input.op === 'guideDelete') deck = deleteGuide(deck, input.guideId);
+      else if (input.op === 'guideColour') deck = recolourGuide(deck, input.guideId, input.color);
+      else if (input.op === 'sectionAdd') deck = addSection(deck, i, input.section);
+      else if (input.op === 'sectionRename')
+        deck = renameSection(deck, input.section, input.sectionTo);
+      else if (input.op === 'sectionRemove') deck = removeSection(deck, input.section, false);
+      else if (input.op === 'sectionRemoveSlides') deck = removeSection(deck, input.section, true);
+      else if (input.op === 'sectionMove') deck = moveSection(deck, input.section, input.direction);
+      else if (input.op === 'sectionCollapse')
+        deck = setSectionCollapsed(deck, input.section, input.collapse);
+      else if (input.op === 'grayscale')
+        deck = setShapeGrayscale(deck, i, input.shapeId, input.grayscale);
+      return {
+        deck,
+        summary: viewSummary(deck),
+        outline: outlineLines(deck),
+        sorter: sorterCells(deck),
+        sections: sectionList(deck),
+        zoomLinks: zoomLinks(deck),
+        statusBar: statusBarModel(deck, i),
+      };
+    }),
+  /** Masters catalogue (slice 22): placeholder types, layouts, styles. */
+  masterCatalogue: protectedProcedure
+    .input(z.object({}).default({}))
+    .query(() => masterCatalogue()),
+  /** Masters operation (slice 22): master/layout/placeholder/theme ops. */
+  masterOp: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        op: z
+          .enum([
+            'insertMaster',
+            'duplicateMaster',
+            'renameMaster',
+            'deleteMaster',
+            'preserveMaster',
+            'deleteUnusedMasters',
+            'applyMaster',
+            'applyMasterAll',
+            'propagateMaster',
+            'insertLayout',
+            'duplicateLayout',
+            'renameLayout',
+            'deleteLayout',
+            'layoutGallery',
+            'placeholderInsert',
+            'placeholderRemove',
+            'placeholderMove',
+            'placeholderPrompt',
+            'masterTheme',
+            'backgroundStyle',
+            'handoutMaster',
+            'notesMaster',
+            'applyLayout',
+            'summary',
+          ])
+          .default('summary'),
+        slideIndex: z.number().int().min(0).max(500).default(0),
+        masterId: z.string().max(64).default(''),
+        layoutId: z.string().max(64).default(''),
+        placeholderId: z.string().max(64).default(''),
+        placeholderType: z
+          .enum([
+            'title',
+            'body',
+            'content',
+            'text',
+            'picture',
+            'chart',
+            'table',
+            'smartart',
+            'media',
+            'onlineImage',
+            'date',
+            'footer',
+            'slideNumber',
+          ])
+          .default('content'),
+        name: z.string().max(100).default(''),
+        prompt: z.string().max(300).default(''),
+        flag: z.boolean().default(true),
+        style: z.number().int().min(1).max(12).default(1),
+        x: z.number().min(-20).max(40).default(0),
+        y: z.number().min(-20).max(40).default(0),
+        w: z.number().min(0.05).max(40).default(4),
+        h: z.number().min(0.02).max(40).default(1),
+        theme: slideThemeSchema.optional(),
+        slidesPerPage: z
+          .union([
+            z.literal(1),
+            z.literal(2),
+            z.literal(3),
+            z.literal(4),
+            z.literal(6),
+            z.literal(9),
+          ])
+          .default(6),
+      }),
+    )
+    .mutation(({ input }) => {
+      let deck = ensureMasters(input.deck);
+      const masterId = input.masterId || deck.activeMasterId;
+      const master = deck.masters.find((m) => m.id === masterId) ?? deck.masters[0];
+      const layoutId = input.layoutId || master.layouts[0]?.id || '';
+      const i = Math.min(input.slideIndex, deck.slides.length - 1);
+      switch (input.op) {
+        case 'insertMaster':
+          deck = insertMaster(deck, input.name || 'Slide master');
+          break;
+        case 'duplicateMaster':
+          deck = duplicateMaster(deck, master.id);
+          break;
+        case 'renameMaster':
+          deck = renameMaster(deck, master.id, input.name);
+          break;
+        case 'deleteMaster':
+          deck = deleteMaster(deck, master.id);
+          break;
+        case 'preserveMaster':
+          deck = setMasterPreserve(deck, master.id, input.flag);
+          break;
+        case 'deleteUnusedMasters':
+          deck = deleteUnusedMasters(deck);
+          break;
+        case 'applyMaster':
+          deck = applyMaster(deck, master.id, [deck.slides[i].id]);
+          break;
+        case 'applyMasterAll':
+          deck = applyMaster(deck, master.id, null);
+          break;
+        case 'propagateMaster':
+          deck = propagateMaster(deck, master.id);
+          break;
+        case 'insertLayout':
+          deck = insertLayout(deck, master.id, input.name || 'Custom layout', layoutId);
+          break;
+        case 'duplicateLayout':
+          deck = duplicateLayout(deck, master.id, layoutId);
+          break;
+        case 'renameLayout':
+          deck = renameLayout(deck, master.id, layoutId, input.name);
+          break;
+        case 'deleteLayout':
+          deck = deleteLayout(deck, master.id, layoutId);
+          break;
+        case 'layoutGallery':
+          deck = setLayoutGallery(deck, master.id, layoutId, input.flag);
+          break;
+        case 'placeholderInsert':
+          deck = insertPlaceholder(deck, master.id, layoutId, input.placeholderType);
+          break;
+        case 'placeholderRemove':
+          deck = removePlaceholder(deck, master.id, layoutId, input.placeholderId);
+          break;
+        case 'placeholderMove':
+          deck = movePlaceholder(deck, master.id, layoutId, input.placeholderId, {
+            x: input.x,
+            y: input.y,
+            w: input.w,
+            h: input.h,
+          });
+          break;
+        case 'placeholderPrompt':
+          deck = setPlaceholderPrompt(deck, master.id, layoutId, input.placeholderId, input.prompt);
+          break;
+        case 'masterTheme':
+          if (input.theme) deck = applyMasterTheme(deck, master.id, input.theme);
+          break;
+        case 'backgroundStyle':
+          deck = applyMasterBackgroundStyle(deck, master.id, input.style);
+          break;
+        case 'handoutMaster':
+          deck = updateHandoutMaster(deck, { slidesPerPage: input.slidesPerPage });
+          break;
+        case 'notesMaster':
+          deck = updateNotesMaster(deck, {
+            theme: master.theme,
+            backgroundFill: master.backgroundFill,
+          });
+          break;
+        case 'applyLayout':
+          deck = applyLayoutDefToSlide(deck, i, master.id, layoutId);
+          break;
+        default:
+          break;
+      }
+      return { deck, summary: mastersSummary(deck), catalogue: masterCatalogue() };
     }),
   exportPdf: protectedProcedure
     .input(z.object({ deck: slideDeckSchema }))

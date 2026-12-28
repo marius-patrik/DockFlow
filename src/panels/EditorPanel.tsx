@@ -277,6 +277,7 @@ function useEditorOmnibar(
 }
 
 function RealFileEditor({ path }: { path: string }) {
+  const { t, i18n } = useTranslation();
   const monacoTheme = useMonacoTheme();
   const tabSize = useSetting<number>('editor.tabSize');
   const insertSpaces = useSetting<boolean>('editor.insertSpaces') !== false;
@@ -301,7 +302,7 @@ function RealFileEditor({ path }: { path: string }) {
   const breadcrumbsEnabled = useSetting<boolean>('breadcrumbs.enabled') === true;
   const defaultEncoding = resolveFilesEncoding(useSetting<unknown>('files.encoding'));
   const hotExit = hotExitEnabled(useSetting<unknown>('files.hotExit'));
-  const blameEnabled = useSetting<boolean>('git.blameEditorDecorationEnabled') === true;
+  const blameEnabled = useSetting<boolean>('git.blame.editorDecoration.enabled') === true;
   const toggleReadonlyFile = useAppStore((state) => state.toggleReadonlyFile);
   const monacoOptions = useMonacoOptions({
     readOnly: readonly,
@@ -458,7 +459,7 @@ function RealFileEditor({ path }: { path: string }) {
     }
   }, [autoSave, autoSaveDelay, dirty, readonly, content]);
 
-  // git.blameEditorDecorationEnabled: current-line blame annotation.
+  // git.blame.editorDecoration.enabled: current-line blame annotation.
   const blame = useQuery({
     ...trpc.git.blame.queryOptions({ path }),
     enabled: Boolean(session) && blameEnabled,
@@ -472,7 +473,12 @@ function RealFileEditor({ path }: { path: string }) {
     blameDecorations.current = null;
     if (!blameEnabled || !editor || !blame.data) return;
     const entry = blame.data.lines.find((line) => line.line === cursor.line);
-    const text = formatBlameDecoration(entry, Math.floor(Date.now() / 1000));
+    const text = formatBlameDecoration(
+      entry,
+      Math.floor(Date.now() / 1000),
+      i18n.language,
+      t('editorBlameUncommitted'),
+    );
     const model = editor.getModel();
     if (!text || !model || cursor.line > model.getLineCount()) return;
     const column = model.getLineMaxColumn(cursor.line);
@@ -489,7 +495,7 @@ function RealFileEditor({ path }: { path: string }) {
         },
       },
     ]);
-  }, [blameEnabled, blame.data, cursor.line, content]);
+  }, [blameEnabled, blame.data, cursor.line, content, i18n.language, t]);
 
   // Tools live in the toolbar: Save/Undo/Redo register as contributions
   // for this file's tab (and the legacy 'editor' panel serving it).
@@ -909,3 +915,16 @@ export function UntitledCodeEditor({ panelId = 'document' }: { panelId?: string 
 export function EditorFilePanel(props: { params: { path: string } }) {
   return <RealFileEditor path={props.params.path} />;
 }
+import { associatedLanguage } from '@/lib/workbench-options/associated-language';
+  const fileAssociations = parseFileAssociations(useSetting<unknown>('files.associations'));
+  const wordWrap = useSetting<boolean>('editor.wordWrap');
+  const minimap = useSetting<boolean>('editor.minimap');
+        associatedLanguage(path, fileAssociations) ?? file.data.language,
+/** Code panel: untitled buffer when no file tab is open. Legacy
+ * `editor` panel id; the Document app hosts the same surface. */
+export function EditorPanel() {
+  return <UntitledCodeEditor panelId="editor" />;
+  const blameEnabled = useSetting<boolean>('git.blameEditorDecorationEnabled') === true;
+  // git.blameEditorDecorationEnabled: current-line blame annotation.
+    const text = formatBlameDecoration(entry, Math.floor(Date.now() / 1000));
+  }, [blameEnabled, blame.data, cursor.line, content]);

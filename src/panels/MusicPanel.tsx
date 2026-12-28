@@ -160,6 +160,7 @@ import {
 import { parseSmartPlaylistRules } from '@/lib/music-smart-playlist';
 import type { MusicStatsPeriod } from '@/lib/music-stats';
 import { useOmnibarContribution } from '@/lib/omnibar';
+import { endpointUrl } from '@/lib/remote-servers/active-endpoint';
 import { getSettingsValues } from '@/lib/settings';
 import { type ToolbarAction, useToolbarContributions } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
@@ -301,19 +302,21 @@ export function MusicPanel() {
   const musicSettings = useMemo(() => resolveMusicSettings(getSettingsValues()), [view]);
   const streamUrlFor = useCallback(
     (trackId: number) =>
-      musicStreamUrl(
-        trackId,
-        effectiveStreamQuality(
-          musicSettings,
-          (
-            navigator as Navigator & {
-              connection?: {
-                saveData?: boolean | undefined;
-                effectiveType?: string | undefined;
-                type?: string | undefined;
-              };
-            }
-          ).connection,
+      endpointUrl(
+        musicStreamUrl(
+          trackId,
+          effectiveStreamQuality(
+            musicSettings,
+            (
+              navigator as Navigator & {
+                connection?: {
+                  saveData?: boolean | undefined;
+                  effectiveType?: string | undefined;
+                  type?: string | undefined;
+                };
+              }
+            ).connection,
+          ),
         ),
       ),
     [musicSettings],
@@ -704,7 +707,7 @@ export function MusicPanel() {
       title: station.name,
       artist: t('music.radioLive'),
       artworkUrl: station.favicon || null,
-      url: station.hls ? station.streamUrl : `/api/music/radio/${station.id}`,
+      url: station.hls ? station.streamUrl : endpointUrl(`/api/music/radio/${station.id}`),
     });
   };
 
@@ -741,7 +744,7 @@ export function MusicPanel() {
       artist: episode.podcastTitle,
       album: t('music.podcasts'),
       artworkUrl: episode.artworkUrl,
-      url: `/api/music/podcast-episode/${episode.episodeId}`,
+      url: endpointUrl(`/api/music/podcast-episode/${episode.episodeId}`),
     });
   };
 
@@ -2520,3 +2523,22 @@ export function MusicPanel() {
     </div>
   );
 }
+   * and play from index; kind + label ride along (slice 43). */
+    const next = buildContextQueue(items, {
+    setQueue((current) => insertQueuedItems(current, [item], next ? 'next' : 'append', order));
+      node.connect(gain).connect(analyser).connect(ctx.destination);
+      graphRef.current = { ctx, gain, analyser, filters };
+      musicStreamUrl(
+        trackId,
+        effectiveStreamQuality(
+          musicSettings,
+          (
+            navigator as Navigator & {
+              connection?: {
+                saveData?: boolean | undefined;
+                effectiveType?: string | undefined;
+                type?: string | undefined;
+              };
+          ).connection,
+      url: station.hls ? station.streamUrl : `/api/music/radio/${station.id}`,
+      url: `/api/music/podcast-episode/${episode.episodeId}`,

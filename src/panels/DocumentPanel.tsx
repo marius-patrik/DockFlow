@@ -50,17 +50,14 @@ import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import {
   applyMarginPreset,
-  applyPageSetupToTypstSource,
   DEFAULT_DOCUMENT_PAGE_SETUP,
   DOCUMENT_EXTENSIONS,
   DOCUMENT_PANEL_ID,
-  DOCUMENT_TEMPLATES,
   type DocumentComment,
   type DocumentMode,
   type DocumentPageSetup,
   type DocumentSource,
   type DocumentStateData,
-  type DocumentTemplateId,
   documentExtension,
   documentFileKey,
   documentPanelId,
@@ -74,7 +71,6 @@ import {
   type MarginPresetId,
   marginPresetFor,
   modeForPath,
-  normalizePageSetup,
   OPEN_DOCUMENT_EVENT,
   OPEN_PDF_EVENT,
   type OpenDocumentDetail,
@@ -87,13 +83,18 @@ import {
   pandocFormatForExtension,
   registerDocumentCommandHandler,
   runDocumentCommand,
-  sourceStatistics,
   takePendingDocumentSource,
-  templatePreviewBlocks,
-  tiptapStatistics,
   wirePageSetup,
   withPageMargins,
 } from '@/lib/document';
+import { applyPageSetupToTypstSource, normalizePageSetup } from '@/lib/document/page-setup';
+import {
+  DOCUMENT_TEMPLATES,
+  type DocumentTemplateId,
+  sourceStatistics,
+  templatePreviewBlocks,
+  tiptapStatistics,
+} from '@/lib/document/templates';
 import { normalizeStyleSets } from '@/lib/document/style-sets/normalize-style-sets';
 import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';
 import {
@@ -2240,3 +2241,11 @@ export function DocumentFilePanel(props: { params: { path: string }; api?: { id:
 }
 
 export { documentPathFromPanelId };
+  applyPageSetupToTypstSource,
+  normalizePageSetup,
+              <HoverAnimatedIcon icon={LoaderCircleIcon} size={15} className="animate-spin" />
+      className="pointer-events-none block aspect-[3/4] w-full overflow-hidden rounded-sm border border-zinc-200 bg-white px-2.5 py-2 text-left text-zinc-800 shadow-sm"
+              : 'block truncate text-[6.5px] leading-[1.5] text-zinc-600'
+            <HoverAnimatedIcon icon={FileTextIcon} size={28} />
+                <HoverAnimatedIcon icon={FolderOpenIcon} size={15} />
+                <HoverAnimatedIcon icon={LinkIcon} size={15} />

@@ -1174,3 +1174,14 @@ function NestedFileNode({
     </div>
   );
 }
+              decorationsColors &&
+                decorationFor(entry.path) &&
+                (decorationFor(entry.path) === 'U'
+                  ? 'text-success'
+                  : decorationFor(entry.path) === 'D'
+                    ? 'text-destructive line-through'
+                    : 'text-warning'),
+          initialOpen={fileNestingExpand}
+  initialOpen = false,
+  initialOpen?: boolean;
+  const [open, setOpen] = useState(initialOpen);

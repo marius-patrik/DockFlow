@@ -381,6 +381,20 @@ export const slideShapeSchema = z.object({
   cameoEffect: z.enum(['none', 'blurBackground', 'softEdges', 'grayscale']).default('none'),
   /** Design (slice 15, §5): master/background graphic, hideable per slide. */
   backgroundGraphic: z.boolean().default(false),
+  /** View (slice 21, §11.3): per-object grayscale/B&W print setting. */
+  grayscaleSetting: z
+    .enum([
+      'automatic',
+      'grayscale',
+      'lightGrayscale',
+      'inverseGrayscale',
+      'black',
+      'white',
+      'blackWithGrayscaleFill',
+      'whiteWithBlackFill',
+      'dontShow',
+    ])
+    .default('automatic'),
 });
 export type SlideShape = z.infer<typeof slideShapeSchema>;
 export type SlideAnimationEntry = z.infer<typeof slideAnimationEntrySchema>;
@@ -461,6 +475,10 @@ export const slideLayoutSchema = z.enum([
   'blank',
   'comparison',
   'picture-caption',
+  /** Layouts/Masters (slice 22, §12): full PowerPoint built-in set. */
+  'content-caption',
+  'title-vertical-text',
+  'vertical-title-text',
 ]);
 export type SlideLayout = z.infer<typeof slideLayoutSchema>;
 
@@ -506,7 +524,6 @@ export const slideHeaderFooterSchema = z.object({
   notesFooterText: z.string().max(300).default(''),
   notesPageNumber: z.boolean().default(false),
 });
-export type SlideHeaderFooter = z.infer<typeof slideHeaderFooterSchema>;
 
 /** Format Background fill (slice 15, §5). `slide.background` mirrors colour. */
 export const slideBackgroundFillSchema = z.object({
@@ -557,6 +574,11 @@ export const slideThemeSchema = z.object({
   accent: z.string().max(32).default('#2563eb'),
   headingFont: z.string().max(100).default('Calibri'),
   bodyFont: z.string().max(100).default('Calibri'),
+  /** Theme fonts per script (slice 22, §12); empty = inherit Latin. */
+  headingFontEa: z.string().max(100).default(''),
+  bodyFontEa: z.string().max(100).default(''),
+  headingFontCs: z.string().max(100).default(''),
+  bodyFontCs: z.string().max(100).default(''),
   /** Design (slice 15): 12 theme colours dk1 lt1 dk2 lt2 accent1-6 hlink folHlink. */
   colors: z.array(z.string().max(32)).max(12).default([]),
   variant: z.string().max(100).default(''),
@@ -599,7 +621,6 @@ export const slideRecordingSchema = z.object({
   cameo: z.boolean().default(false),
   cameoCorner: z.enum(['bottomRight', 'bottomLeft', 'topRight', 'topLeft']).default('bottomRight'),
 });
-export type SlideRecording = z.infer<typeof slideRecordingSchema>;
 
 /** Record/export settings (slice 19, §9). */
 export const slideRecordSettingsSchema = z.object({
@@ -660,6 +681,165 @@ export const slideReviewRevisionSchema = z.object({
 });
 export type SlideReviewRevision = z.infer<typeof slideReviewRevisionSchema>;
 
+/** One drawing guide (slice 21, §11.3). */
+export const slideGuideSchema = z.object({
+  id: z.string().min(1).max(64),
+  orientation: z.enum(['horizontal', 'vertical']).default('vertical'),
+  positionIn: z.number().min(-20).max(40).default(0),
+  color: z.string().max(32).default('#ff0000'),
+});
+export type SlideGuide = z.infer<typeof slideGuideSchema>;
+
+/** View settings (slice 21, §11): presentation/master views, panes,
+ * ruler/grid/guides, zoom, colour mode, sections, chrome. */
+export const slideViewSettingsSchema = z.object({
+  mode: z
+    .enum([
+      'normal',
+      'outline',
+      'sorter',
+      'notesPage',
+      'reading',
+      'slideShow',
+      'slideMaster',
+      'handoutMaster',
+      'notesMaster',
+    ])
+    .default('normal'),
+  showNotesPane: z.boolean().default(true),
+  notesPaneHeightPx: z.number().int().min(40).max(600).default(120),
+  showCommentsPane: z.boolean().default(false),
+  showRuler: z.boolean().default(false),
+  showGridlines: z.boolean().default(false),
+  showGuides: z.boolean().default(true),
+  snapToGrid: z.boolean().default(true),
+  snapToGuides: z.boolean().default(true),
+  snapToShapes: z.boolean().default(true),
+  gridSpacingIn: z.number().min(0.01).max(5).default(0.1),
+  displayGridOnScreen: z.boolean().default(false),
+  gridDefaultForNew: z.boolean().default(false),
+  guides: z.array(slideGuideSchema).max(200).default([]),
+  zoomPercent: z.number().int().min(10).max(400).default(100),
+  fitToWindow: z.boolean().default(true),
+  sorterZoomPercent: z.number().int().min(10).max(400).default(100),
+  colorMode: z.enum(['color', 'grayscale', 'blackAndWhite']).default('color'),
+  outlineShowFormatting: z.boolean().default(true),
+  outlineCollapsedLevels: z.array(z.number().int().min(0).max(8)).max(9).default([]),
+  collapsedSections: z.array(z.string().max(100)).max(100).default([]),
+  statusBarNotes: z.boolean().default(true),
+  statusBarComments: z.boolean().default(true),
+  ribbonDisplay: z
+    .enum(['autoHide', 'showTabs', 'showTabsAndCommands'])
+    .default('showTabsAndCommands'),
+  quickAccessPosition: z.enum(['above', 'below', 'hidden']).default('above'),
+  taskPaneDock: z.enum(['right', 'left', 'floating', 'hidden']).default('right'),
+  officeTheme: z.enum(['colorful', 'darkGray', 'black', 'white', 'system']).default('system'),
+  windowArrangement: z.enum(['cascade', 'tile', 'split']).default('tile'),
+});
+export type SlideViewSettings = z.infer<typeof slideViewSettingsSchema>;
+
+/** Layouts/Masters/Themes (slice 22, §12). Geometry authored 13.333x7.5in. */
+export const slidePlaceholderTypeSchema = z.enum([
+  'title',
+  'body',
+  'content',
+  'text',
+  'picture',
+  'chart',
+  'table',
+  'smartart',
+  'media',
+  'onlineImage',
+  'date',
+  'footer',
+  'slideNumber',
+]);
+export type SlidePlaceholderType = z.infer<typeof slidePlaceholderTypeSchema>;
+
+export const slidePlaceholderSchema = z.object({
+  id: z.string().min(1).max(64),
+  type: slidePlaceholderTypeSchema.default('content'),
+  prompt: z.string().max(300).default('Click to add text'),
+  x: z.number().min(-20).max(40).default(0.7),
+  y: z.number().min(-20).max(40).default(1.9),
+  w: z.number().min(0.05).max(40).default(11.9),
+  h: z.number().min(0.02).max(40).default(4.5),
+  fontSize: z.number().min(6).max(200).default(24),
+  align: z.enum(['left', 'center', 'right', 'justify', 'distributed']).default('left'),
+});
+export type SlidePlaceholder = z.infer<typeof slidePlaceholderSchema>;
+
+export const slideLayoutDefSchema = z.object({
+  id: z.string().min(1).max(64),
+  name: z.string().max(100).default('Custom layout'),
+  /** Built-in layout this def mirrors; null = custom. */
+  builtIn: slideLayoutSchema.nullable().default(null),
+  placeholders: z.array(slidePlaceholderSchema).max(50).default([]),
+  showInGallery: z.boolean().default(true),
+  hideBackgroundGraphics: z.boolean().default(false),
+});
+export type SlideLayoutDef = z.infer<typeof slideLayoutDefSchema>;
+
+/** Master text style for title or one body level (1-9). */
+export const slideMasterTextStyleSchema = z.object({
+  fontFamily: z.string().max(100).default('Calibri'),
+  fontSize: z.number().min(6).max(200).default(24),
+  color: z.string().max(32).default('#111111'),
+  bold: z.boolean().default(false),
+  italic: z.boolean().default(false),
+  listType: z.enum(['none', 'bullet', 'number']).default('bullet'),
+  bulletChar: z.string().max(8).default('•'),
+});
+export type SlideMasterTextStyle = z.infer<typeof slideMasterTextStyleSchema>;
+
+/** Set-as-default style captured from a shape (text box / shape / line). */
+export const slideDefaultStyleSchema = z.object({
+  fontFamily: z.string().max(100).default('Calibri'),
+  fontSize: z.number().min(6).max(200).default(24),
+  color: z.string().max(32).default('#111111'),
+  bold: z.boolean().default(false),
+  fill: z.string().max(32).default('transparent'),
+  lineColor: z.string().max(32).default('transparent'),
+  lineWidth: z.number().min(0).max(24).default(1.5),
+});
+export type SlideDefaultStyle = z.infer<typeof slideDefaultStyleSchema>;
+
+export const slideMasterSchema = z.object({
+  id: z.string().min(1).max(64),
+  name: z.string().max(100).default('Slide master'),
+  /** Preserve master: never auto-deleted, delete refused. */
+  preserve: z.boolean().default(false),
+  theme: slideThemeSchema.prefault({}),
+  backgroundFill: slideBackgroundFillSchema.prefault({}),
+  /** Master graphics shown on slides using this master. */
+  shapes: z.array(slideShapeSchema).max(200).default([]),
+  titleStyle: slideMasterTextStyleSchema.prefault({ fontSize: 40, bold: true }),
+  /** Body levels 1-9. */
+  bodyStyles: z.array(slideMasterTextStyleSchema).max(9).default([]),
+  defaultTextStyle: slideDefaultStyleSchema.prefault({}),
+  defaultShapeStyle: slideDefaultStyleSchema.prefault({ fill: '#2563eb' }),
+  defaultLineStyle: slideDefaultStyleSchema.prefault({ lineColor: '#111111' }),
+  layouts: z.array(slideLayoutDefSchema).max(100).default([]),
+});
+export type SlideMaster = z.infer<typeof slideMasterSchema>;
+
+export const slideHandoutMasterSchema = z.object({
+  slidesPerPage: z
+    .union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(6), z.literal(9)])
+    .default(6),
+  theme: slideThemeSchema.prefault({}),
+  backgroundFill: slideBackgroundFillSchema.prefault({}),
+  placeholders: z.array(slidePlaceholderSchema).max(20).default([]),
+});
+export type SlideHandoutMaster = z.infer<typeof slideHandoutMasterSchema>;
+
+export const slideNotesMasterSchema = z.object({
+  theme: slideThemeSchema.prefault({}),
+  backgroundFill: slideBackgroundFillSchema.prefault({}),
+  placeholders: z.array(slidePlaceholderSchema).max(20).default([]),
+});
+export type SlideNotesMaster = z.infer<typeof slideNotesMasterSchema>;
+
 export const slideSchema = z.object({
   id: z.string().min(1).max(64),
   background: z.string().max(32).default('#ffffff'),
@@ -669,6 +849,9 @@ export const slideSchema = z.object({
   themeOverride: slideThemeSchema.nullable().default(null),
   notes: z.string().max(20_000).default(''),
   layout: slideLayoutSchema.default('title-content'),
+  /** Master/layout assignment (slice 22, §12); empty = deck default. */
+  masterId: z.string().max(64).default(''),
+  layoutId: z.string().max(64).default(''),
   hidden: z.boolean().default(false),
   /** Named bookmark for hyperlink / zoom targeting (slice 12). */
   bookmark: z.string().max(100).default(''),
@@ -691,7 +874,6 @@ export const slidePropertiesSchema = z.object({
   status: z.string().max(100).default(''),
   company: z.string().max(300).default(''),
 });
-export type SlideProperties = z.infer<typeof slidePropertiesSchema>;
 
 /** Set Up Slide Show (slice 18, §8). */
 export const slideShowSettingsSchema = z.object({
@@ -757,6 +939,13 @@ export const slideDeckSchema = z.object({
   /** Review settings + compare revisions (slice 20, §10). */
   reviewSettings: slideReviewSettingsSchema.prefault({}),
   reviewRevisions: z.array(slideReviewRevisionSchema).max(2_000).default([]),
+  /** View settings (slice 21, §11). */
+  viewSettings: slideViewSettingsSchema.prefault({}),
+  /** Masters/layouts (slice 22, §12); empty = synthesised default master. */
+  masters: z.array(slideMasterSchema).max(20).default([]),
+  activeMasterId: z.string().max(64).default(''),
+  handoutMaster: slideHandoutMasterSchema.prefault({}),
+  notesMaster: slideNotesMasterSchema.prefault({}),
   slides: z.array(slideSchema).min(1).max(500),
 });
 export type SlideDeck = z.infer<typeof slideDeckSchema>;
