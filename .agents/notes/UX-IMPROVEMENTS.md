@@ -1384,7 +1384,11 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   `tests/unit/i18n-parity.test.ts` over the shipped resources —
   missing/empty/placeholder mismatch; 818 keys per locale after
   restoring 34 missing Slovak music keys and translating
-  slide/sheet leakage. Remaining: pluralisation/gender audit +
+  slide/sheet leakage. Pluralisation: every `(s)` count string (23 keys) now renders CLDR
+  `_one/_few/_many/_other` forms in EN/CS/SK, multi-count strings
+  reworded label-style, sheet cell counts pluralised too —
+  `tests/unit/i18n-pluralisation.test.ts` proves 1/3/5 per locale.
+  Remaining: gender audit of remaining single-form count strings +
   screenshot pass per locale.)
 - [ ] **P0** Layout survives long translations (German-length test):
   buttons/menus/tabs wrap or truncate gracefully.
