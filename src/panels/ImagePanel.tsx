@@ -32,10 +32,7 @@ import { ColourSection } from '@/components/image/ColourSection';
 import { DetailSection } from '@/components/image/DetailSection';
 import { EdgeStatesSection } from '@/components/image/EdgeStatesSection';
 import { EngineSection } from '@/components/image/EngineSection';
-import { ExportExtrasSection } from '@/components/image/ExportExtrasSection';
 import { FilterGallerySection } from '@/components/image/FilterGallerySection';
-import { FiltersVerifySection } from '@/components/image/FiltersVerifySection';
-import { HistoryVerifySection } from '@/components/image/HistoryVerifySection';
 import { GeneratorsSection } from '@/components/image/GeneratorsSection';
 import { HistoryVerifySection } from '@/components/image/HistoryVerifySection';
 import { ImportSection } from '@/components/image/ImportSection';
@@ -826,10 +823,6 @@ export function ImagePanel() {
   if (!session) return <SignInRequired />;
   if (list.isLoading) return <PanelLoading label="Loading images…" />;
   return (
-    <div
-      className="flex h-full min-h-0"
-      style={{ fontSize: `${imageUiFontScale(imagePrefs)}rem` }}
-    >
     <div className="flex h-full min-h-0" style={{ fontSize: `${imageUiFontScale(imagePrefs)}rem` }}>
       <input
         ref={fileRef}
@@ -944,7 +937,6 @@ export function ImagePanel() {
                   e.preventDefault();
                   setView((v) => ({
                     ...v,
-                    zoom: Math.max(0.05, Math.min(32, v.zoom * imageZoomFactor(imagePrefs, e.deltaY))),
                     zoom: Math.max(
                       0.05,
                       Math.min(32, v.zoom * imageZoomFactor(imagePrefs, e.deltaY)),
@@ -1875,9 +1867,7 @@ export function ImagePanel() {
             <AdjustmentsVerifySection doc={doc} />
             <RetouchVerifySection doc={doc} />
             <HistoryVerifySection doc={doc} />
-            <FiltersVerifySection doc={doc} />
             <GeneratorsSection doc={doc} />
-            <ExportExtrasSection doc={doc} />
           </>
         )}
         {doc && (

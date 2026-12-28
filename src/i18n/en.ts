@@ -44,6 +44,8 @@ export default {
     viaFillingClass: 'Filled vias for {{name}}',
     viaCounts:
       'Vias: {{tented}} tented, {{covered}} covered, {{plugged}} plugged, {{filled}} filled',
+    cleanupSummary:
+      'Cleanup would remove {{wires}} wires, {{labels}} labels, {{junctions}} junctions, {{noConnects}} no-connects',
   },
   vectorCore: {
     title: 'Core engine',
@@ -3646,7 +3648,7 @@ export default {
       modified: 'modified',
       applyStyle: 'Apply style',
       duplicate: 'Duplicate',
-      delete: 'Delete style',
+      delete: 'Delete',
       newStyleName: 'New style name',
       newFromSelection: 'New from selection',
       mergeJson: 'Paste workbook JSON to merge styles from',
@@ -6715,8 +6717,7 @@ export default {
     layoutPortrait: 'Portrait',
     layoutRestartPage: 'Restart each page',
     layoutRestartSection: 'Restart each section',
-    layoutSectionBreaksNote:
-      'Section breaks arrive with multiple sections; page/column breaks apply now.',
+    layoutSectionBreaksNote: 'Section breaks split the document into sections.',
     sectionLabel: 'Section',
     sectionBreak: {
       'next-page': 'Section break (Next Page)',
@@ -8214,6 +8215,28 @@ export default {
     terminalPlaceholder: 'Run command in terminal…',
     keychainPlaceholder: 'Search vault…',
   },
+  databasePanel: {
+    roleHealthTitle: 'Role separation',
+    roleHealthToggle: 'Role separation status',
+    roleStatusSeparated: 'separated',
+    roleStatusPartial: 'partial',
+    roleStatusUnseparated: 'unseparated',
+    roleCurrent: 'app: {{role}}',
+    roleMigrator: 'migrator: {{role}}',
+    rolePanel: 'panel: {{role}}',
+    roleMissing: 'missing',
+    roleOwnedTables: 'app owns {{owned}}/{{total}} tables',
+    roleWarningAppSuperuser: 'app role is a superuser',
+    roleWarningAppBypassRls: 'app role bypasses RLS',
+    roleWarningAppCreateRole: 'app role can create roles',
+    roleWarningAppOwnsTables: 'tables are owned by the app (should be the migrator)',
+    roleWarningMigratorMissing: 'migrator role is missing',
+    roleWarningMigratorSameAsApp: 'migrator is the same role as the app',
+    roleWarningMigrationUrlUnset: 'MIGRATION_DATABASE_URL is not set',
+    roleWarningMigrationUrlSameUser: 'migration and app URLs share a user',
+    roleWarningPanelMissing: 'panel role is missing',
+    roleWarningPanelPrivileged: 'panel role is privileged or can log in',
+  },
   terminalPanel: {
     newWithProfile: 'New terminal: {{name}}',
     newDefault: 'New terminal: Default',
@@ -8691,6 +8714,7 @@ export default {
   'imageGenerators.hooks': 'Pipeline hooks',
   'imageGenerators.noAssets':
     'No generator layers yet - name a layer like hero.png or 200% hero.jpg-80',
+    quality: 'Quality',
     fast: 'Fast',
     qualityHint: 'High-quality shaded + shadow/AO approximation (not raytraced)',
     shadows: 'shadows',

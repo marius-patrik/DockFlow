@@ -19,7 +19,6 @@ import * as Three from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { AccessibilitySection } from '@/components/cad/AccessibilitySection';
 import { AssemblySection } from '@/components/cad/AssemblySection';
-import { BodiesSection } from '@/components/cad/BodiesSection';
 import { CamSection } from '@/components/cad/CamSection';
 import { CollaborationSection } from '@/components/cad/CollaborationSection';
 import { CustomisationSection } from '@/components/cad/CustomisationSection';
@@ -56,8 +55,6 @@ import {
   normalizeCadAccessibility,
   normalizeCadLocale,
 } from '@/lib/cad/accessibility';
-import { CAD_COMMANDS, normalizeCustomisation } from '@/lib/cad/customisation';
-import { stampNewFeatures } from '@/lib/cad/bodies';
 import {
   CAD_COMMANDS,
   cadNewDesignDefaults,
@@ -68,6 +65,7 @@ import {
   formatCadLength,
   normalizeCustomisation,
   snapSketchPoint,
+} from '@/lib/cad/customisation';
 import { normalizeCadDocumentMeta } from '@/lib/cad/documents';
 import { deleteFeatureWithHealing } from '@/lib/cad/history';
 import { findAppearance, resolveAppearance } from '@/lib/cad/materials';
@@ -384,9 +382,6 @@ function CadViewport({ result, design }: { result: CadRecomputeResult | null; de
                 : 25,
           ),
           new Three.LineBasicMaterial({
-            color: cadViewportEdgeColour(
-              normalizeCustomisation(design.customisation).preferences,
-            ),
             color: cadViewportEdgeColour(normalizeCustomisation(design.customisation).preferences),
           }),
         );
@@ -579,9 +574,7 @@ export function CadPanel() {
     recoverySave.mutateAsync,
   ]);
 
-  const applyDesign = (nextInput: CadDesign) => {
-    // Features added by any section land in the active component (§4).
-    const next = stampNewFeatures(design, nextInput);
+  const applyDesign = (next: CadDesign) => {
     setDesign(next);
     void runRecompute(next);
     if (designId === null || normalizeCadDocumentMeta(next.documentMeta).readOnly) return;
@@ -2306,12 +2299,6 @@ export function CadPanel() {
           design={design}
           onChange={applyDesign}
           onSelectFeature={setSelectedFeatureId}
-        />
-        <BodiesSection
-          design={design}
-          bodies={result?.bodies}
-          onChange={applyDesign}
-          onNotice={setError}
         />
         <AssemblySection
           design={design}

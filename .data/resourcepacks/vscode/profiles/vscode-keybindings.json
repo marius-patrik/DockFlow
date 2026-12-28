@@ -3,14 +3,11 @@
   "label": "VS Code keybindings",
   "settings": {
     "keybindings.overrides": {
-      "workbench.action.showCommands": "mod+shift+p",
       "workbench.action.quickOpen": "mod+p",
+      "workbench.action.showCommands": "mod+shift+p",
       "workbench.action.toggleSidebarVisibility": "mod+b",
       "workbench.action.togglePanel": "mod+j",
       "workbench.action.toggleAuxiliaryBar": "mod+alt+b",
-      "workbench.action.zoomIn": "mod+=",
-      "workbench.action.zoomOut": "mod+-",
-      "workbench.action.zoomReset": "mod+0",
       "workbench.view.explorer": "mod+shift+e",
       "workbench.view.scm": "mod+shift+g",
       "workbench.action.files.newUntitledFile": "mod+n",
@@ -23,6 +20,9 @@
       "workbench.action.openSettings": "mod+,",
       "workbench.action.openKeybindings": "mod+k mod+s",
       "workbench.action.selectTheme": "mod+k mod+t",
+      "workbench.action.zoomIn": "mod+=",
+      "workbench.action.zoomOut": "mod+-",
+      "workbench.action.zoomReset": "mod+0",
       "workbench.action.toggleFullScreen": "f11",
       "workbench.view.search": "mod+shift+f",
       "workbench.action.files.openFile": "mod+o",
@@ -67,7 +67,20 @@
       "pdf.zoom-in": "",
       "pdf.zoom-out": "",
       "pdf.zoom-fit": "",
-      "pdf.presentation": ""
+      "pdf.presentation": "",
+      "workbench.action.files.saveAll": "mod+k s",
+      "workbench.action.focusSecondEditorGroup": "mod+2",
+      "workbench.action.focusThirdEditorGroup": "mod+3",
+      "workbench.action.focusFourthEditorGroup": "mod+4",
+      "workbench.action.focusFifthEditorGroup": "mod+5",
+      "workbench.action.focusSixthEditorGroup": "mod+6",
+      "workbench.action.focusSeventhEditorGroup": "mod+7",
+      "workbench.action.focusEighthEditorGroup": "mod+8",
+      "workbench.action.focusLastEditorGroup": "mod+9",
+      "workbench.action.nextEditor": "mod+pagedown",
+      "workbench.action.previousEditor": "mod+pageup",
+      "window.next-editor": "mod+tab",
+      "window.previous-editor": "mod+shift+tab"
     }
   }
 }

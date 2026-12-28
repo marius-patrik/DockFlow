@@ -3297,6 +3297,242 @@ check(
       name: 'Bracket',
     }).document.components?.some((entry) => entry.id === 'bracket-1') === true,
   );
+// Slice 32 (§5 surfaces): sweep rails, patch conditions/guides, ruled
+// direction types, trim keep sides, untrim, extend — analytic areas.
+  const expectArea = (label: string, actual: number, expected: number) =>
+    check(label, Math.abs(actual - expected) < 1e-3, `(${actual} vs ${expected})`);
+  const rectPatch: CadFeature = {
+    id: 'patch32',
+    kind: 'patch',
+    name: 'Patch rect',
+    sketchId: 'none',
+    z: 0,
+    boundary: [
+      [40, 0, 0],
+      [40, 30, 0],
+      [0, 30, 0],
+      [0, 0, 0],
+    operation: 'new',
+    ],
+  };
+  const patch = await volumeOf([rectPatch]);
+  expectArea('patch boundary loop area', patch.mass.area, 1200);
+  const guided = await volumeOf([{ ...rectPatch, id: 'patch32g', guidePoints: [[20, 15, 6]] }]);
+  check('patch guide point raises area', guided.mass.area > 1200, `(${guided.mass.area})`);
+  const g0 = await volumeOf([
+    {
+      ...rectPatch,
+      id: 'patch32g0',
+      guidePoints: [[20, 15, 6]],
+      edgeConditions: ['g0', 'g0', 'g0', 'g0'],
+  const g2 = await volumeOf([
+      id: 'patch32g2',
+      edgeConditions: ['g2', 'g2', 'g2', 'g2'],
+    'patch g2 flatter at edges than g0',
+    g2.mass.area < g0.mass.area && g2.mass.area > 1200,
+    `(${g2.mass.area} vs ${g0.mass.area})`,
+  const guideCurve = await volumeOf([
+    },
+  ]);
+    {
+      ...rectPatch,
+      guidePoints: [[20, 15, 6]],
+  check(
+  );
+      id: 'patch32gc',
+      guides: [
+        [
+          [0, 15, 0],
+          [20, 15, 6],
+          [40, 15, 0],
+      ],
+  check('patch guide curve raises area', guideCurve.mass.area > 1200, `(${guideCurve.mass.area})`);
+  const sweep = await volumeOf([
+        ],
+    },
+  ]);
+
+    {
+      id: 'sweep32',
+      kind: 'sweepSurface',
+      name: 'Sweep rails',
+      profile: [
+        [0, 0, 0],
+        [20, 0, 0],
+      path: [
+        [0, 30, 0],
+      rails: [
+          [20, 0, 0],
+          [20, 30, 0],
+  expectArea('sweep surface with rail rectangle area', sweep.mass.area, 600);
+  const sweepWide = await volumeOf([
+      id: 'sweep32w',
+      name: 'Sweep widening rail',
+          [40, 30, 0],
+  expectArea('sweep widening rail trapezoid area', sweepWide.mass.area, 900);
+  const ruled = await volumeOf([
+      ],
+        [0, 0, 0],
+        [
+        ],
+      operation: 'new',
+    },
+  ]);
+    {
+      kind: 'sweepSurface',
+      profile: [
+        [20, 0, 0],
+
+      id: 'ruled32',
+      kind: 'ruledSurface',
+      name: 'Ruled normal',
+      edgeA: [
+        [40, 0, 0],
+      edgeB: [
+        [40, 30, 0],
+      directionType: 'normal',
+  expectArea('ruled surface rectangle area', ruled.mass.area, 1200);
+  const ruledSweep = await volumeOf([
+      id: 'ruled32s',
+      name: 'Ruled sweep direction',
+      directionType: 'sweep',
+      direction: [0, 0, 1],
+      distance: 10,
+    'ruled sweep direction lifts edge B',
+    ruledSweep.mass.area > 1200,
+    `(${ruledSweep.mass.area})`,
+  const ruledTangent = await volumeOf([
+      id: 'ruled32t',
+      name: 'Ruled tangent direction',
+      directionType: 'tangent',
+      tangentShift: 0.5,
+    'ruled tangent direction shifts correspondence',
+    ruledTangent.mass.area < 1200 && ruledTangent.mass.area > 0,
+    `(${ruledTangent.mass.area})`,
+        [0, 0, 0],
+      ],
+        [0, 30, 0],
+      operation: 'new',
+    },
+  ]);
+    {
+      kind: 'ruledSurface',
+      edgeA: [
+  check(
+  );
+
+  const trimPlane = (keepSide: 'inside' | 'outside' | 'both'): CadFeature => ({
+    id: `trim32-${keepSide}`,
+    kind: 'trimSurface',
+    name: `Trim ${keepSide}`,
+    tool: 'plane',
+    keepSide,
+    planePoint: [20, 0, 0],
+    planeNormal: [1, 0, 0],
+  });
+  expectArea(
+    'trim plane keep inside half area',
+    (await volumeOf([rectPatch, trimPlane('inside')])).mass.area,
+    600,
+    'trim plane keep outside half area',
+    (await volumeOf([rectPatch, trimPlane('outside')])).mass.area,
+    'trim plane keep both full area',
+    (await volumeOf([rectPatch, trimPlane('both')])).mass.area,
+    1200,
+  const trimCurve = await volumeOf([
+    rectPatch,
+  );
+  expectArea(
+    600,
+    {
+      id: 'trim32c',
+      kind: 'trimSurface',
+      name: 'Trim curve',
+      tool: 'curve',
+      keepSide: 'inside',
+      curve: [
+        [20, 30, 0],
+  expectArea('trim by curve loop half area', trimCurve.mass.area, 600);
+  const trimSketch = await volumeOf([
+        [0, 0, 0],
+        [20, 0, 0],
+        [0, 30, 0],
+      ],
+    },
+  ]);
+    {
+      id: 'sketch32',
+      kind: 'sketch',
+      name: 'Trim sketch',
+      plane: 'XY',
+      entities: [
+        { type: 'line', x1: 0, y1: 0, x2: 20, y2: 0 },
+        { type: 'line', x1: 20, y1: 0, x2: 20, y2: 30 },
+        { type: 'line', x1: 20, y1: 30, x2: 0, y2: 30 },
+        { type: 'line', x1: 0, y1: 30, x2: 0, y2: 0 },
+      id: 'trim32s',
+      ],
+    },
+    rectPatch,
+    {
+      kind: 'trimSurface',
+      name: 'Trim sketch tool',
+      tool: 'sketch',
+      keepSide: 'outside',
+      sketchId: 'sketch32',
+  expectArea('trim by sketch keep outside half area', trimSketch.mass.area, 600);
+  const trimFace = await volumeOf([
+      id: 'trim32f',
+      name: 'Trim face',
+      tool: 'face',
+      planePoint: [20, 0, 0],
+      planeNormal: [1, 0, 0],
+  expectArea('trim by face plane half area', trimFace.mass.area, 600);
+  const untrimmed = await volumeOf([
+    trimPlane('inside'),
+      z: 0,
+    },
+  ]);
+    rectPatch,
+    {
+      kind: 'trimSurface',
+      keepSide: 'inside',
+      face: 'right',
+
+      id: 'untrim32',
+      kind: 'untrimSurface',
+      name: 'Untrim',
+      targetFeatureId: 'trim32-inside',
+  expectArea('untrim restores pre-trim area', untrimmed.mass.area, 1200);
+  const extended = await volumeOf([
+    },
+  ]);
+
+    rectPatch,
+    {
+      id: 'extend32',
+      kind: 'extendSurface',
+      name: 'Extend east',
+      edge: 'east',
+      extensionType: 'natural',
+  expectArea('extend natural area delta', extended.mass.area, 1500);
+  const extendedLinear = await volumeOf([
+      id: 'extend32l',
+      name: 'Extend east linear',
+      extensionType: 'linear',
+  expectArea('extend linear area delta', extendedLinear.mass.area, 1500);
+  const extendedTo = await volumeOf([
+      id: 'extend32t',
+      name: 'Extend to object',
+      toPoint: [60, 15, 0],
+      distance: 10,
+    },
+  ]);
+    rectPatch,
+    {
+      kind: 'extendSurface',
+      edge: 'east',
+  expectArea('extend to object area', extendedTo.mass.area, 1800);
 }
 
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
@@ -3524,6 +3760,14 @@ for (const name of [
   'dockflow_cad_surface_wrap',
   'dockflow_cad_surface_silhouette',
   'dockflow_cad_surface_browser',
+  'dockflow_cad_surface_resolveSweep',
+  'dockflow_cad_surface_resolvePatch',
+  'dockflow_cad_surface_resolveRuled',
+  'dockflow_cad_surface_resolveTrim',
+  'dockflow_cad_surface_resolveExtend',
+  'dockflow_cad_form_catalogue',
+  'dockflow_cad_form_primitive',
+  'dockflow_cad_form_resolve',
   'dockflow_cad_form_edit',
   'dockflow_cad_form_topology',
   'dockflow_cad_form_thicken',
@@ -3544,6 +3788,12 @@ for (const name of [
   'dockflow_cad_history_convert',
   'dockflow_cad_history_insertConfigured',
   'dockflow_cad_history_syncLinked',
+  'dockflow_cad_form_analyze',
+  'dockflow_cad_surface_resolveSweep',
+  'dockflow_cad_surface_resolvePatch',
+  'dockflow_cad_surface_resolveRuled',
+  'dockflow_cad_surface_resolveTrim',
+  'dockflow_cad_surface_resolveExtend',
 ]) {
   check(`mcp tool ${name}`, tools.includes(name));
 }

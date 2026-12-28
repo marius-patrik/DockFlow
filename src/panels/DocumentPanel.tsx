@@ -2259,26 +2259,3 @@ export function DocumentFilePanel(props: { params: { path: string }; api?: { id:
 }
 
 export { documentPathFromPanelId };
-  applyPageSetupToTypstSource,
-  normalizePageSetup,
-              <HoverAnimatedIcon icon={LoaderCircleIcon} size={16} className="animate-spin" />
-      className="pointer-events-none block aspect-[3/4] w-full overflow-hidden rounded-sm border border-zinc-200 bg-white px-2.5 py-2 text-left text-zinc-800 shadow-sm"
-              : 'block truncate text-[6.5px] leading-[1.5] text-zinc-600'
-            <HoverAnimatedIcon icon={FileTextIcon} size={20} />
-                <HoverAnimatedIcon icon={FolderOpenIcon} size={16} />
-                <HoverAnimatedIcon icon={LinkIcon} size={16} />
-            // Design > Set as default: new documents seed from the
-            // stored template design (docs/plans/document-design.md).
-            const defaultDesign = loadDefaultDesign();
-            if (defaultDesign) {
-              setPageSetup({
-                ...DEFAULT_DOCUMENT_PAGE_SETUP,
-                design: defaultDesign,
-                fontFamily: defaultDesign.defaults.fontFamily,
-                fontSizePt: defaultDesign.defaults.fontSizePt,
- * Generic Document panel (id `document`, legacy alias `pdf`). Listens
- * for `dockflow:open-document` and the legacy browser handoff
- * `dockflow:open-pdf`, consuming pending sources on mount.
-            <HoverAnimatedIcon icon={FileTextIcon} size={20} />
-                <HoverAnimatedIcon icon={FolderOpenIcon} size={16} />
-                <HoverAnimatedIcon icon={LinkIcon} size={16} />

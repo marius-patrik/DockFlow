@@ -461,6 +461,10 @@ describe('stack edits do not leak removed layers', () => {
           | { light: Record<string, string> }
           | undefined
       )?.light ?? {};
+    const themeVars = imported?.layers.color?.settings['appearance.themeVars'] as
+      | { light: Record<string, string> }
+      | undefined;
+    const vars = themeVars?.light ?? {};
     expect(vars['--background']).toBe('#ffffff');
     expect(vars['--editor-foreground']).toBeUndefined();
   });

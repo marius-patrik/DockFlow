@@ -56,12 +56,10 @@ export function useFileWatch() {
           // do not refresh Explorer / Source Control. Both guards agree
           // on the glob engine; the reactive setting keeps the socket
           // current while the live values cover frames in flight.
-          // Either predicate saying the broadcast matters invalidates
-          // (conservative on path-less / non-string frames).
           if (
             message.type === 'change' &&
-            (watcherChangeSurvives(watcherExclude, message.paths) ||
-              watchBroadcastMatters(message.paths, getSettingsValues()['files.watcherExclude']))
+            watcherChangeSurvives(watcherExclude, message.paths) &&
+            watchBroadcastMatters(message.paths, getSettingsValues()['files.watcherExclude'])
           ) {
             invalidate();
           }

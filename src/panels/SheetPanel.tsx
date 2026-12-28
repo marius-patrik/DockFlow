@@ -234,6 +234,9 @@ export function SheetPanel() {
   const removeWatchMut = useMutation(trpc.sheet.removeWatch.mutationOptions());
   const setShowFormulasMut = useMutation(trpc.sheet.setShowFormulas.mutationOptions());
   const unmergeCellsMut = useMutation(trpc.sheet.unmergeCells.mutationOptions());
+  const cellStyleFromSelectionMut = useMutation(
+    trpc.sheet.cellStyleFromSelection.mutationOptions(),
+  );
   const structureMutations: Record<
     SheetStructureOp,
     { mutateAsync: (input: never) => Promise<{ workbook: SheetWorkbook }> }
@@ -713,6 +716,7 @@ export function SheetPanel() {
               }),
             merge: async (workbook, sourceWorkbook, onConflict) =>
               mergeCellStylesMut.mutateAsync({ workbook, sourceWorkbook, onConflict }),
+          }}
           modifyCellStyle={async (workbook, styleName, patch) => {
             const catalogue = await queryClient.fetchQuery(
               trpc.sheet.cellStyleCatalogue.queryOptions({ workbook }),
@@ -742,13 +746,16 @@ export function SheetPanel() {
           }
           applyStyle={async (workbook, range, styleName) =>
             applyCellStyleMut.mutateAsync({ workbook, range, styleName })
+          }
           upsert={async (workbook, options) =>
             upsertCellStyleMut.mutateAsync({ workbook, ...options })
+          }
           deleteStyle={async (workbook, styleName) =>
             deleteCellStyleMut.mutateAsync({ workbook, name: styleName })
+          }
           fromSelection={async (workbook, range, styleName) =>
             cellStyleFromSelectionMut.mutateAsync({ workbook, range, name: styleName })
-          mergeSources={(list.data ?? []).filter((row) => row.id !== workbookId)}
+          }
           mergeFrom={async (workbook, sourceId, onConflict) => {
             const source = await queryClient.fetchQuery(
               trpc.sheet.get.queryOptions({ id: sourceId }),
@@ -923,33 +930,6 @@ export function SheetPanel() {
             importThemeMut.mutateAsync({ workbook, dataBase64 })
           }
         />
-        catalogue=
-        {async (workbook) =>
-          queryClient.fetchQuery(
-            trpc.sheet.cellStyleCatalogue.queryOptions(workbook ? { workbook } : undefined),
-          )
-        }
-        applyStyle=
-        {async (workbook, range, styleName) =>
-          applyCellStyleMut.mutateAsync({ workbook, range, styleName })
-        upsert=
-        {async (workbook, options) => upsertCellStyleMut.mutateAsync({ workbook, ...options })}
-        deleteStyle=
-        {async (workbook, styleName) =>
-          deleteCellStyleMut.mutateAsync({ workbook, name: styleName })
-        fromSelection=
-          cellStyleFromSelectionMut.mutateAsync({ workbook, range, name: styleName })
-        mergeSources={(list.data ?? []).filter((row) => row.id !== workbookId)}
-        mergeFrom={async (workbook, sourceId, onConflict) => {
-          const source = await queryClient.fetchQuery(
-            trpc.sheet.get.queryOptions({ id: sourceId }),
-          );
-          return mergeCellStylesMut.mutateAsync({
-            workbook,
-            source: source.workbook,
-            onConflict,
-          });
-        }}
         <SheetAuditSection
           snapshot={snapshot}
           apply={(workbook) => {
