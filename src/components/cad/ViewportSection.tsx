@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -277,14 +278,14 @@ export function ViewportSection({
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1">
           {t('cadViewport.background')}
-          <input
-            type="color"
+          <ColorPicker
+            compact
             value={state.background}
-            onChange={(event) => update({ ...state, background: event.target.value })}
+            onChange={(value) => update({ ...state, background: value })}
           />
-        </label>
+        </div>
         <label className="flex flex-col gap-1" htmlFor="cad-viewport-num-1">
           {t('cadViewport.bodyOpacity')}
           <NumericInput

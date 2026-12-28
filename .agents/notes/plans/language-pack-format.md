@@ -1,8 +1,13 @@
 # Language packs — VS Code format, extended
 
 Status: plan (Patrik, 2026-12-27 23:32: “language packs should be
-swappable also vscode format if one exists”). Planning only; nothing in
-this document is implemented yet. Sibling plans cover themes, icon/file
+swappable also vscode format if one exists”; 2026-12-28: translations
+live in resource packs). Planning only; nothing in this document is
+implemented yet — EN/CS/SK still ship from `src/i18n/`, and every
+pack's `.data/resourcepacks/<pack>/languages/` is empty (`.gitkeep`)
+until the migration in §7 lands. Built-in packs land under
+`.data/resourcepacks/<pack>/languages/`, not a top-level
+`language-packs/` tree. Sibling plans cover themes, icon/file
 icon themes, settings, profiles and declarative layout in the same
 “VS Code format, extended” family; this plan is the language member and
 shares their rules: a pack is a valid VS Code artefact first, Dockflow
@@ -332,9 +337,9 @@ export → import → byte-stable messages, unknown fields preserved.
    flat/nested keys normalise to dotted ids; the flattening already
    exists in `src/lib/i18n-parity/flatten-translations.ts`.
 2. **Built-in packs.** CS/SK resources convert to
-   `profiles`-style shipped pack folders
-   (`language-packs/cs/`, `language-packs/sk/`, EN catalogue as
-   `language-packs/en/`) in canonical format; placeholder conversion
+   resource-pack language folders
+   (`.data/resourcepacks/dockflow/languages/cs/`, `.../sk/`, EN
+   catalogue as `.../en/`) in canonical format; placeholder conversion
    `{{name}} → {name}`, plural suffixes introduced where CS/SK grammar
    needs them. The i18n-parity test retargets at the pack files, so
    the gate survives the move.
