@@ -25,7 +25,7 @@ export const DATE1904_OFFSET = 1462;
 export function displayedDecimals(pattern: string | undefined): number | null {
   if (!pattern || /^general$/i.test(pattern.trim())) return null;
   const section = pattern
-    .split(';')[0]
+    .split(';')[0]!
     .replace(/"[^"]*"/g, '')
     .replace(/\[[^\]]*\]/g, '');
   if (/E[+-]0/i.test(section) || section.includes('/')) return null;

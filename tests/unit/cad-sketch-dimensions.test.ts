@@ -38,10 +38,10 @@ describe('cad sketch dimensions (slice 27)', () => {
     ];
     const measured = measureDimensions(rect, constraints);
     expect(measured).toHaveLength(2);
-    expect(measured[0].satisfied).toBe(true);
-    expect(measured[1].measured).toBe(10);
-    expect(measured[1].formatted).toBe('(⌀10)');
-    const toggled = toggleRadiusDiameter(constraints[1]);
+    expect(measured[0]!.satisfied).toBe(true);
+    expect(measured[1]!.measured).toBe(10);
+    expect(measured[1]!.formatted).toBe('(⌀10)');
+    const toggled = toggleRadiusDiameter(constraints[1]!);
     expect(toggled.kind).toBe('radius');
     if (toggled.kind === 'radius') expect(toggled.value).toBe(6);
   });
@@ -56,7 +56,7 @@ describe('cad sketch dimensions (slice 27)', () => {
   test('ordinate dimensions sorted from datum with leaders', () => {
     const ordinates = ordinateDimensions(rect, [0, 0], 'x');
     expect(ordinates.map((o) => o.value)).toEqual([0, 0, 20, 40, 40]);
-    expect(ordinates[4].leader[1][0]).toBe(40);
+    expect(ordinates[4]!.leader[1]![0]).toBe(40);
     const y = ordinateDimensions(rect, [0, 0], 'y');
     expect(y.map((o) => o.value)).toEqual([0, 0, 10, 20, 20]);
   });
@@ -97,10 +97,10 @@ describe('cad sketch dimensions (slice 27)', () => {
       { id: 'c1', kind: 'horizontal', entity: 0 },
       { id: 'c2', kind: 'diameter', entity: 4, value: 10 },
     ]);
-    expect(glyphs[0].glyph).toBe('—');
-    expect(glyphs[0].position).toEqual([20, 0]);
-    expect(glyphs[1].glyph).toBe('⌀');
-    expect(glyphs[1].highlightEntities).toEqual([4]);
+    expect(glyphs[0]!.glyph).toBe('—');
+    expect(glyphs[0]!.position).toEqual([20, 0]);
+    expect(glyphs[1]!.glyph).toBe('⌀');
+    expect(glyphs[1]!.highlightEntities).toEqual([4]);
   });
 
   test('inference: coincident, parallel, tangent, equal, concentric', () => {

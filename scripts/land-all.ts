@@ -319,7 +319,7 @@ export function unionLines(ours: string, theirs: string): string {
 export function unionMarkdown(ours: string, theirs: string): string {
   const rowKey = (l: string) => {
     const m = l.match(/^\|\s*([^|]+?)\s*\|/);
-    return m && !/^-+$/.test(m[1].trim()) ? m[1].trim() : null;
+    return m && !/^-+$/.test(m[1]!.trim()) ? m[1]!.trim() : null;
   };
   const a = ours.replace(/\n$/, '').split('\n');
   const keys = new Set(a.map(rowKey).filter(Boolean));
@@ -362,12 +362,12 @@ export function mergeThreeWay(ours: string, baseT: string, theirs: string): stri
   const dir = mkdtempSync(path.join(tmpdir(), 'land-merge-'));
   try {
     const [o, b, t] = ['ours', 'base', 'theirs'].map((n) => path.join(dir, n));
-    writeFileSync(o, ours);
-    writeFileSync(b, baseT);
-    writeFileSync(t, theirs);
+    writeFileSync(o!, ours);
+    writeFileSync(b!, baseT);
+    writeFileSync(t!, theirs);
     let merged: string;
     try {
-      merged = execFileSync('git', ['merge-file', '-p', o, b, t], { encoding: 'utf8' });
+      merged = execFileSync('git', ['merge-file', '-p', o!, b!, t!], { encoding: 'utf8' });
     } catch (e) {
       merged = String((e as { stdout?: unknown }).stdout ?? '');
       if (!merged) return ours;
@@ -375,16 +375,16 @@ export function mergeThreeWay(ours: string, baseT: string, theirs: string): stri
     const out: string[] = [];
     const linesArr = merged.split('\n');
     for (let i = 0; i < linesArr.length; i++) {
-      if (!linesArr[i].startsWith('<<<<<<<')) {
-        out.push(linesArr[i]);
+      if (!linesArr[i]!.startsWith('<<<<<<<')) {
+        out.push(linesArr[i]!);
         continue;
       }
       const block: string[] = [];
       i++;
-      while (i < linesArr.length && !linesArr[i].startsWith('=======')) block.push(linesArr[i++]);
+      while (i < linesArr.length && !linesArr[i]!.startsWith('=======')) block.push(linesArr[i++]!);
       i++;
-      while (i < linesArr.length && !linesArr[i].startsWith('>>>>>>>')) {
-        if (!block.includes(linesArr[i])) block.push(linesArr[i]);
+      while (i < linesArr.length && !linesArr[i]!.startsWith('>>>>>>>')) {
+        if (!block.includes(linesArr[i]!)) block.push(linesArr[i]!);
         i++;
       }
       out.push(...block);
@@ -426,7 +426,7 @@ async function pool<T, R>(items: T[], width: number, fn: (item: T) => Promise<R>
     Array.from({ length: Math.min(width, items.length) }, async () => {
       while (next < items.length) {
         const i = next++;
-        out[i] = await fn(items[i]);
+        out[i] = await fn(items[i]!);
       }
     }),
   );
@@ -711,7 +711,7 @@ async function canonicaliseTodoFiles(dir: string): Promise<void> {
     // form re-sorts rows, so unconditional rewriting churns every merge.
     const rows = parseTodoRows(text);
     const unique = new Set(rows.map((r) => todoRowNumber(r.cells)));
-    const uniqueItems = new Set(rows.map((r) => todoItemKey(r.cells[0])));
+    const uniqueItems = new Set(rows.map((r) => todoItemKey(r.cells[0]!)));
     if (unique.size === rows.length && uniqueItems.size === rows.length) continue;
     const canonical = mergeTodoTables(text);
     if (canonical !== text) {
@@ -1185,7 +1185,6 @@ async function landBatches(
   const clean = sized.filter((t) => !t.dirty);
   for (const t of sized.filter((t) => t.dirty)) console.log(`  skip dirty tip ${t.branch}`);
   const groups = speculative ? graphColourBatches(clean) : partitionBatches(clean, batches);
-  const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
   console.log(
     `land-all: ${clean.length} clean tip(s) in ${groups.length} parallel batch(es)` +
       `${speculative ? ' (speculative graph-coloured mega-batches, CI in parallel, no integrator order)' : ''}: ` +
@@ -1220,7 +1219,7 @@ async function landBatches(
       await git(['fetch', 'origin', base]);
       if (speculative) await closeSuperseded(batch.landed);
       await cleanupBatch(batch, true);
-      return;
+      return true;
     }
     if (outcome === 'check-failed' && batch.landed.length > 1 && depth < 6) {
       const halves = splitTips(batch.landed);
@@ -1233,16 +1232,11 @@ async function landBatches(
       await Promise.all(
         halves.map(async (half) => {
           await git(['fetch', 'origin', base]);
-          const child = await buildBatch(
-            splitCounter++,
-            `${stamp}s${depth + 1}`,
-            half,
-            `origin/${base}`,
-          );
+          const child = await buildBatch(splitCounter++, half, `origin/${base}`);
           await landOrBisect(child, depth + 1);
         }),
       );
-      return;
+      return true;
     }
     failures.push(
       outcome === 'check-failed' && batch.landed.length === 1

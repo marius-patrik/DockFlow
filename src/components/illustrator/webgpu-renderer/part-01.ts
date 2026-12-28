@@ -101,8 +101,9 @@ export function triangulateRings(rings: Vec[][], fillRule: 'nonzero' | 'evenodd'
   );
   const isHole = valid.map((ring, i) => {
     if (numAt(depth, i) === 0) return false;
-    if (fillRule === 'evenodd') return numAt(depth, i) % 2 === 1;
-    // Nonzero: hole when its winding opposes the innermost containing ring.
+    if (fillRule === 'evenodd') return numAt(depth, i) % 2 === 1; // Nonzero: hole when its winding opposes the innermost containing ring.
+    const ringFirst = ring[0];
+    if (!ringFirst) return false;
     let parent = -1;
     valid.forEach((other, j) => {
       if (
@@ -132,8 +133,7 @@ export function triangulateRings(rings: Vec[][], fillRule: 'nonzero' | 'evenodd'
     for (const hole of holes) {
       const oriented = signedArea(hole) > 0 ? [...hole].reverse() : [...hole];
       const start = oriented.reduce((best, p, k) => (p.x > vecAt(oriented, best).x ? k : best), 0);
-      const holePt = vecAt(oriented, start);
-      // Nearest visible merged vertex (bridge must not cross any edge).
+      const holePt = vecAt(oriented, start); // Nearest visible merged vertex (bridge must not cross any edge).
       let bridge = -1;
       let bridgeDist = Infinity;
       merged.forEach((p, k) => {
@@ -219,7 +219,7 @@ export function dashPolyline(pts: Vec[], closed: boolean, dash: number[], offset
     while (length > 0) {
       const step = Math.min(length, remaining);
       const t = step / length;
-      const next = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+      const next: Vec = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
       if (run) run.push(next);
       length -= step;
       remaining -= step;
@@ -329,7 +329,11 @@ export function strokePolygons(pts: Vec[], closed: boolean, style: StrokeStyle):
       }
     }
     // Caps on open ends.
-    if (!effectiveClosed && run.length >= 2) {
+    const runFirst = run[0];
+    const runSecond = run[1];
+    const runLast = run[run.length - 1];
+    const runBeforeLast = run[run.length - 2];
+    if (!effectiveClosed && runFirst && runSecond && runLast && runBeforeLast) {
       const ends: [Vec, Vec][] = [
         [vecAt(run, 0), unit(vecAt(run, 0).x - vecAt(run, 1).x, vecAt(run, 0).y - vecAt(run, 1).y)],
         [
@@ -370,7 +374,11 @@ export function strokePolygons(pts: Vec[], closed: boolean, style: StrokeStyle):
     }
   }
   // Arrowheads on the original open path ends.
-  if (!closed && pts.length >= 2) {
+  const ptsFirst = pts[0];
+  const ptsSecond = pts[1];
+  const ptsLast = pts[pts.length - 1];
+  const ptsBeforeLast = pts[pts.length - 2];
+  if (!closed && ptsFirst && ptsSecond && ptsLast && ptsBeforeLast) {
     const size = weight * 4 * Math.max(style.arrowScale, 0.1);
     const heads: [Vec, Vec, StrokeStyle['arrowStart']][] = [
       [

@@ -75,7 +75,7 @@ describe('colour definition', () => {
     expect(colorValues('#ff0000', 'rgb')).toEqual([255, 0, 0]);
     expect(colorValues('#000000', 'grayscale')).toEqual([100]);
     const lab = colorValues('#3366cc', 'lab');
-    expect(labToHex(lab[0], lab[1], lab[2])).toBe('#3366cc');
+    expect(labToHex(lab[0]!, lab[1]!, lab[2]!)).toBe('#3366cc');
   });
   test('web-safe snaps and gamut warns', () => {
     expect(webSafeHex('#fe0102')).toBe('#ff0000');
@@ -91,7 +91,7 @@ describe('swatch operations', () => {
   test('sort by name and kind', () => {
     const doc = createDocument('x');
     const byName = sortSwatches(doc.swatches, 'name');
-    expect(byName[0].name).toBe('Black');
+    expect(byName[0]!.name).toBe('Black');
     const mixed = sortSwatches(
       [
         { id: '1', name: 'B', color: '#000', kind: 'gradient', global: false },
@@ -108,14 +108,14 @@ describe('swatch operations', () => {
       { id: 'keep', name: 'Keep', color: '#ff0000', kind: 'process', global: true },
       { id: 'gone', name: 'Gone', color: '#ff0000', kind: 'process', global: true },
     );
-    doc.nodes[0].appearance.items[0].paint = {
+    doc.nodes[0]!.appearance.items[0]!.paint = {
       type: 'solid',
       color: '#ff0000',
       swatchId: 'gone',
     };
     const merged = mergeSwatches(doc, 'keep', ['gone']);
     expect(merged.swatches.some((s) => s.id === 'gone')).toBe(false);
-    const paint = merged.nodes[0].appearance.items[0].paint;
+    const paint = merged.nodes[0]!.appearance.items[0]!.paint;
     expect(paint.type === 'solid' && paint.swatchId).toBe('keep');
   });
   test('options redefine hex; tint follows parent live', () => {
@@ -213,9 +213,9 @@ describe('libraries and groups', () => {
     const { document: grouped, group } = createColorGroup(doc, 'Brand', ids);
     const harmonised = setGroupHarmony(grouped, group.id, 'triad');
     const members = ids.map((id) => harmonised.swatches.find((s) => s.id === id));
-    expect(members[0]?.color).toBe(doc.swatches[0].color);
-    expect(members[1]?.color).not.toBe(doc.swatches[1].color);
-    expect(harmonised.colorGroups?.[0].harmony).toBe('triad');
+    expect(members[0]?.color).toBe(doc.swatches[0]!.color);
+    expect(members[1]?.color).not.toBe(doc.swatches[1]!.color);
+    expect(harmonised.colorGroups![0]!.harmony).toBe('triad');
   });
   test('normalisation repairs junk swatches and groups', () => {
     const doc = normalizeDocument({
@@ -228,11 +228,11 @@ describe('libraries and groups', () => {
       colorGroups: [{ name: 'G', swatchIds: ['a', 'missing'] }],
     });
     expect(doc.swatches.length).toBe(2);
-    expect(doc.swatches[0].kind).toBe('process');
-    expect(doc.swatches[0].colorMode).toBeUndefined();
-    expect(doc.swatches[1].id).not.toBe('a');
-    expect(doc.swatches[1].tintOf).toBeUndefined();
-    expect(doc.colorGroups?.[0].swatchIds).toEqual(['a']);
+    expect(doc.swatches[0]!.kind).toBe('process');
+    expect(doc.swatches[0]!.colorMode).toBeUndefined();
+    expect(doc.swatches[1]!.id).not.toBe('a');
+    expect(doc.swatches[1]!.tintOf).toBeUndefined();
+    expect(doc.colorGroups![0]!.swatchIds).toEqual(['a']);
   });
 });
 
@@ -264,7 +264,7 @@ describe('recolor and edit colours', () => {
       { '#ff0000': '#00ff00' },
       { preserveSpotGlobal: true },
     );
-    const paint = preserved.nodes[0].appearance.items[0].paint;
+    const paint = preserved.nodes[0]!.appearance.items[0]!.paint;
     expect(paint.type === 'solid' && paint.swatchId).toBe(spot?.id);
     expect(preserved.swatches.find((s) => s.id === spot?.id)?.color).toBe('#00ff00');
   });
@@ -286,13 +286,13 @@ describe('recolor and edit colours', () => {
     expect(usedColors(inverted)).toContain('#ffffff');
     const blended = editColors(doc, { op: 'blend-horizontal' });
     const fills = blended.nodes.map((n) => {
-      const paint = n.appearance.items[0].paint;
+      const paint = n.appearance.items[0]!.paint;
       return paint.type === 'solid' ? paint.color : null;
     });
     expect(fills).toEqual(['#000000', '#808080', '#ffffff']);
     const overprint = editColors(doc, { op: 'overprint-black', threshold: 95 });
-    expect(overprint.nodes[0].appearance.items[0].overprint).toBe(true);
-    expect(overprint.nodes[2].appearance.items[0].overprint).toBeUndefined();
+    expect(overprint.nodes[0]!.appearance.items[0]!.overprint).toBe(true);
+    expect(overprint.nodes[2]!.appearance.items[0]!.overprint).toBeUndefined();
     const balanced = editColors(docWith(['#808080']), {
       op: 'adjust-balance',
       red: 16,

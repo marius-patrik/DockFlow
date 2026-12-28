@@ -222,7 +222,7 @@ export function typstListSetRule(format: ListFormat, ordered: boolean): string |
 export function listFormatFromTypstSet(rule: string): Partial<ListFormat> | null {
   const bullet = /^#set list\(marker: \[(.*)\]\)$/.exec(rule.trim());
   if (bullet) {
-    const symbol = bullet[1];
+    const symbol = bullet[1] ?? '';
     if (symbol === '') return { bulletStyle: 'none', bulletSymbol: null };
     const known = BULLET_STYLES.find((entry) => entry.symbol === symbol);
     return known
@@ -231,7 +231,7 @@ export function listFormatFromTypstSet(rule: string): Partial<ListFormat> | null
   }
   const enumeration = /^#set enum\((.*)\)$/.exec(rule.trim());
   if (enumeration) {
-    const body = enumeration[1];
+    const body = enumeration[1] ?? '';
     const numbering = /numbering: "([^"]+)"/.exec(body)?.[1];
     const start = /start: (\d+)/.exec(body)?.[1];
     const multilevel = numbering === '1.1.' && /full: true/.test(body);

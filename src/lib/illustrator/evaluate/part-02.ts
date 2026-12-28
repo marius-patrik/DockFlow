@@ -222,7 +222,7 @@ export function evaluateNodes(
         groupResult = evaluateRepeat(doc, node, groupCtx);
       } else if (node.clip && node.children.length > 0) {
         const clipNode = node.children[node.children.length - 1];
-        const clipPolygons = nodeSubpaths(clipNode)
+        const clipPolygons = (clipNode ? nodeSubpaths(clipNode) : [])
           .filter((sp) => sp.closed)
           .map((sp) => flattenSubpath(sp));
         const clippedCtx: Context = {
@@ -231,7 +231,7 @@ export function evaluateNodes(
         };
         groupResult = evaluateNodes(doc, node.children.slice(0, -1), clippedCtx);
         if (node.clipAppearanceRetained) {
-          groupResult.push(...evaluateNodes(doc, [clipNode], groupCtx));
+          if (clipNode) groupResult.push(...evaluateNodes(doc, [clipNode], groupCtx));
         }
       } else {
         groupResult = evaluateNodes(doc, node.children, groupCtx);
@@ -457,9 +457,10 @@ export function applyIsolationEdit(
     if (kind === 'group-clip') {
       return { ...mapped, children: [...node.children.slice(0, -1), ...edited] };
     }
+    const clipChild = node.children[node.children.length - 1];
     return {
       ...mapped,
-      children: node.clip ? [...edited, node.children[node.children.length - 1]] : edited,
+      children: node.clip && clipChild ? [...edited, clipChild] : edited,
     };
   };
   return { ...base, nodes: base.nodes.map(mapGroup) };

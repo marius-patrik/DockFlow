@@ -56,7 +56,7 @@ const DIR8: Record<string, SlideTransition['direction']> = {
 export function parseTransition(xml: string): Slide['transition'] {
   const block = xml.match(/<p:transition([^>]*)>([\s\S]*?)<\/p:transition>/);
   if (!block) return blankTransition();
-  const inner = block[2];
+  const inner = block[2] ?? ''!;
   const morph = inner.includes('morph');
   const el = inner.match(/<p:([A-Za-z]+)([^>]*)\/>/);
   const element = morph ? 'morph' : (el?.[1] ?? 'fade');
@@ -68,9 +68,9 @@ export function parseTransition(xml: string): Slide['transition'] {
   return normalizeTransition({
     ...blankTransition(),
     kind,
-    durationMs: Number(xmlAttr(block[1], 'dur') ?? 700),
-    advanceOnClick: xmlAttr(block[1], 'advClick') !== '0',
-    advanceAfterMs: Number(xmlAttr(block[1], 'advTm') ?? 0),
+    durationMs: Number(xmlAttr(block[1] ?? '', 'dur') ?? 700),
+    advanceOnClick: xmlAttr(block[1] ?? '', 'advClick') !== '0',
+    advanceAfterMs: Number(xmlAttr(block[1] ?? '', 'advTm') ?? 0),
     direction: DIR8[dir] ?? 'left',
     orientation: dir === 'vert' || xmlAttr(attrs, 'orient') === 'vert' ? 'vertical' : 'horizontal',
     inOut: dir === 'in' ? 'in' : 'out',

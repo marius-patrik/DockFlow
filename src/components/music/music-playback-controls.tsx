@@ -139,7 +139,7 @@ export function MusicPlaybackControls({
               type="button"
               aria-pressed={preset === name}
               className={`rounded-md border px-2 py-0.5 text-xs ${preset === name ? 'bg-muted font-medium' : ''}`}
-              onClick={() => onPrefs({ ...prefs, eqGains: [...EQ_PRESETS[name]] })}
+              onClick={() => onPrefs({ ...prefs, eqGains: [...(EQ_PRESETS[name] ?? [])] })}
             >
               {name}
             </button>

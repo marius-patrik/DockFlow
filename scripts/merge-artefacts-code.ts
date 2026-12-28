@@ -58,7 +58,7 @@ export function maskCode(text: string): string {
   let prevWord = '';
   let wordStart = -1;
   for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
+    const ch = text[i]!;
     const next = text[i + 1] ?? '';
     if (state === 'line-comment') {
       if (ch === '\n') state = 'normal';
@@ -256,7 +256,7 @@ function legalPair(a: DeclKind, b: DeclKind): boolean {
  * ends in `) {` / `): Type {`. */
 function functionKind(lines: string[], start: number): DeclKind {
   for (let i = start; i < Math.min(lines.length, start + 16); i++) {
-    const line = lines[i];
+    const line = lines[i]!;
     if (/\)\s*(?::[^{;]*)?\{\s*$/.test(line)) return 'function-impl';
     if (i === start && /\{\s*$/.test(line) && !line.includes('=>')) return 'function-impl';
     if (/;\s*$/.test(line)) return 'function-sig';
@@ -271,7 +271,7 @@ function splitTopLevel(text: string): string[] {
   let depth = 0;
   let start = 0;
   for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
+    const ch = text[i]!;
     if ('([{<'.includes(ch)) depth++;
     else if (')]}>'.includes(ch)) depth = Math.max(0, depth - 1);
     else if (ch === ',' && depth === 0) {
@@ -292,7 +292,7 @@ function patternNames(body: string): string[] {
     const part = rawPart.trim();
     if (!part) continue;
     if (part.startsWith('...')) {
-      const name = part.slice(3).trim().split(/[\s=]/)[0];
+      const name = part.slice(3).trim().split(/[\s=]/)[0]!;
       if (IDENT.test(name)) names.push(name);
       continue;
     }
@@ -301,7 +301,7 @@ function patternNames(body: string): string[] {
     let depth = 0;
     let colon = -1;
     for (let i = 0; i < part.length; i++) {
-      const ch = part[i];
+      const ch = part[i]!;
       if ('([{'.includes(ch)) depth++;
       else if (')]}'.includes(ch)) depth--;
       else if (ch === ':' && depth === 0) {
@@ -314,7 +314,7 @@ function patternNames(body: string): string[] {
       const close = binding.startsWith('{') ? binding.lastIndexOf('}') : binding.lastIndexOf(']');
       names.push(...patternNames(binding.slice(1, close > 0 ? close : undefined)));
     } else {
-      const name = binding.split(/[\s=:]/)[0];
+      const name = binding.split(/[\s=:]/)[0]!;
       if (IDENT.test(name)) names.push(name);
     }
   }
@@ -332,7 +332,7 @@ function declaratorNames(lines: string[], start: number, rest: string): string[]
     let chunk = '';
     let depth = 0;
     for (let i = start; i < Math.min(lines.length, start + 60); i++) {
-      const segment = i === start ? trimmed : lines[i];
+      const segment = i === start ? trimmed : lines[i]!;
       for (const ch of segment) {
         chunk += ch;
         if (ch === open) depth++;
@@ -346,16 +346,16 @@ function declaratorNames(lines: string[], start: number, rest: string): string[]
   }
   const names: string[] = [];
   const first = /^([A-Za-z_$][\w$]*)/.exec(trimmed);
-  if (first) names.push(first[1]);
+  if (first) names.push(first[1]!);
   // Later declarators: top-level commas on the same line. Bracket
   // depth keeps call arguments / array / object commas out; a
   // generic argument comma (`Map<string, number>`) is followed by a
   // type, not `name =`, so it does not register.
-  const line = lines[start];
+  const line = lines[start]!;
   let depth = 0;
   let angleDepth = 0;
   for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
+    const ch = line[i]!;
     if ('([{'.includes(ch)) depth++;
     else if (')]}'.includes(ch)) depth = Math.max(0, depth - 1);
     // Generic arguments (`Map<string, [number, number]>`) contain
@@ -366,7 +366,7 @@ function declaratorNames(lines: string[], start: number, rest: string): string[]
     else if (ch === ',' && depth === 0 && angleDepth === 0) {
       const after = line.slice(i + 1);
       const match = /^\s*([A-Za-z_$][\w$]*)\s*(?::[^=;]+)?=(?![=>])/.exec(after);
-      if (match && !names.includes(match[1])) names.push(match[1]);
+      if (match && !names.includes(match[1]!)) names.push(match[1]!);
       const pattern = /^\s*([{[])/.exec(after);
       if (pattern) names.push(...declaratorNames(lines, start, after.trimStart()));
     }
@@ -476,7 +476,7 @@ export function scanDuplicateDeclarations(filePath: string, text: string): Artef
   };
 
   for (let i = 0; i < maskedLines.length; i++) {
-    const masked = maskedLines[i];
+    const masked = maskedLines[i]!;
     const original = originalLines[i] ?? '';
     if (!masked.trim()) continue;
     // Indent from the original line: a quoted key is masked blank,
@@ -497,7 +497,7 @@ export function scanDuplicateDeclarations(filePath: string, text: string): Artef
       const bindings: { name: string; typeOnly: boolean }[] = [];
       const brace = /\{([^}]*)\}/.exec(chunk.masked);
       if (brace) {
-        for (const part of brace[1].split(',')) {
+        for (const part of brace[1]!.split(',')) {
           const spec = part.trim();
           if (!spec) continue;
           const inlineType = /^type\s+/.test(spec);
@@ -514,21 +514,21 @@ export function scanDuplicateDeclarations(filePath: string, text: string): Artef
         ? chunk.masked.slice(0, brace.index) + chunk.masked.slice(brace.index + brace[0].length)
         : chunk.masked;
       const namespace = /\*\s+as\s+([A-Za-z_$][\w$]*)/.exec(withoutBrace);
-      if (namespace) bindings.push({ name: namespace[1], typeOnly: typeOnlyImport });
+      if (namespace) bindings.push({ name: namespace[1]!, typeOnly: typeOnlyImport });
       const defaultBinding = /^import\s+(?:type\s+)?([A-Za-z_$][\w$]*)\s*(?:,|from|;)/.exec(
         withoutBrace,
       );
-      if (defaultBinding && !['type', 'from', 'as'].includes(defaultBinding[1]))
-        bindings.push({ name: defaultBinding[1], typeOnly: typeOnlyImport });
+      if (defaultBinding && !['type', 'from', 'as'].includes(defaultBinding[1]!))
+        bindings.push({ name: defaultBinding[1]!, typeOnly: typeOnlyImport });
       if (bindings.length === 0 && moduleMatch) {
-        const first = sideEffectImports.get(moduleMatch[1]);
+        const first = sideEffectImports.get(moduleMatch[1]!);
         if (first !== undefined)
           add(
             'duplicate-import-binding',
             line,
             `side-effect import of '${moduleMatch[1]}' already at line ${first} (fused duplicate?)`,
           );
-        else sideEffectImports.set(moduleMatch[1], line);
+        else sideEffectImports.set(moduleMatch[1]!, line);
       }
       for (const binding of bindings) {
         const first = imports.get(binding.name);
@@ -584,23 +584,23 @@ export function scanDuplicateDeclarations(filePath: string, text: string): Artef
       const asName = /\*\s+as\s+([A-Za-z_$][\w$]*)/.exec(chunk.masked);
       const moduleMatch = /from\s+['"]([^'"]+)['"]/.exec(chunk.original);
       if (asName) {
-        const prior = exported.get(asName[1]);
+        const prior = exported.get(asName[1]!);
         if (prior)
           add(
             'duplicate-export',
             line,
             `'${asName[1]}' already exported at line ${prior.line} (fused duplicate?)`,
           );
-        else exported.set(asName[1], { line, source: 'list' });
+        else exported.set(asName[1]!, { line, source: 'list' });
       } else if (moduleMatch) {
-        const first = starExports.get(moduleMatch[1]);
+        const first = starExports.get(moduleMatch[1]!);
         if (first !== undefined)
           add(
             'duplicate-export',
             line,
             `export * from '${moduleMatch[1]}' already at line ${first} (fused duplicate?)`,
           );
-        else starExports.set(moduleMatch[1], line);
+        else starExports.set(moduleMatch[1]!, line);
       }
       continue;
     }
@@ -615,8 +615,8 @@ export function scanDuplicateDeclarations(filePath: string, text: string): Artef
     const decl = DECL_RE.exec(masked);
     if (decl) {
       const isExported = Boolean(decl[2]) && !decl[3];
-      const keyword = decl[4].replace('*', '');
-      const rest = decl[5];
+      const keyword = decl[4]!.replace('*', '');
+      const rest = decl[5]!;
       if (keyword === 'const' || keyword === 'let' || keyword === 'var') {
         for (const name of declaratorNames(maskedLines, i, rest))
           registerDecl(name, keyword, line, indent, isExported);
@@ -625,7 +625,7 @@ export function scanDuplicateDeclarations(filePath: string, text: string): Artef
         if (nameMatch) {
           const kind: DeclKind =
             keyword === 'function' ? functionKind(maskedLines, i) : (keyword as DeclKind);
-          registerDecl(nameMatch[1], kind, line, indent, isExported);
+          registerDecl(nameMatch[1]!, kind, line, indent, isExported);
         }
       }
       continue;
@@ -636,7 +636,7 @@ export function scanDuplicateDeclarations(filePath: string, text: string): Artef
     // Switch cases in one switch (same indent, dedent clears).
     const caseMatch = original.length < 500 ? CASE_RE.exec(original) : null;
     if (caseMatch && masked.includes(':')) {
-      registerKey(`case:${caseMatch[2].replace(/\s+/g, ' ')}`, line, indent, 'switch case');
+      registerKey(`case:${caseMatch[2]!.replace(/\s+/g, ' ')}`, line, indent, 'switch case');
       continue;
     }
 
@@ -659,12 +659,12 @@ export function scanDuplicateDeclarations(filePath: string, text: string): Artef
 
     const privateField = PRIVATE_FIELD_RE.exec(masked);
     if (privateField) {
-      registerKey(privateField[2], line, indent, 'private field');
+      registerKey(privateField[2]!, line, indent, 'private field');
       continue;
     }
 
     const method = masked.length < 500 && masked.includes('{') ? METHOD_RE.exec(masked) : null;
-    if (method && !CONTROL_METHODS.has(method[4])) {
+    if (method && !CONTROL_METHODS.has(method[4]!)) {
       const qualifier = `${method[2] ? 'static:' : ''}${method[3] ? `${method[3].trim()}:` : ''}`;
       registerKey(`${qualifier}${method[4]}`, line, indent, 'method');
     }

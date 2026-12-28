@@ -94,9 +94,10 @@ export function reduceColors(
   const ordered =
     sort === 'lightness' ? [...colors].sort((a, b) => hexToLab(a).l - hexToLab(b).l) : colors;
   // Farthest-point seeding, then nearest-centre assignment.
-  const centres: string[] = [ordered[0]];
+  const centres: string[] = [ordered[0] ?? '#000000'];
   while (centres.length < target) {
     let best = ordered[0];
+    if (best === undefined) break;
     let bestDistance = -1;
     for (const color of ordered) {
       const d = Math.min(...centres.map((c) => labDistance(color, c)));
@@ -109,7 +110,7 @@ export function reduceColors(
   }
   const mapping: Record<string, string> = {};
   for (const color of colors) {
-    let best = centres[0];
+    let best = centres[0] ?? color;
     let bestDistance = Number.POSITIVE_INFINITY;
     for (const centre of centres) {
       const d = labDistance(color, centre);
@@ -205,9 +206,14 @@ export function randomiseColors(
     const shuffled = [...colors];
     for (let i = shuffled.length - 1; i > 0; i--) {
       const j = Math.floor(random() * (i + 1));
-      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      const current = shuffled[i];
+      const swap = shuffled[j];
+      if (current !== undefined && swap !== undefined) {
+        shuffled[i] = swap;
+        shuffled[j] = current;
+      }
     }
-    const mapping = new Map(colors.map((c, i) => [c, shuffled[i]]));
+    const mapping = new Map(colors.map((c, i) => [c, shuffled[i] ?? c]));
     return mapDocumentColors(doc, (c) => mapping.get(c.toLowerCase()) ?? c);
   }
   const shifts = new Map(colors.map((c) => [c, (random() - 0.5) * 60]));
@@ -268,8 +274,8 @@ export function blendNodes(doc: VectorDocument, axis: 'stack' | 'x' | 'y'): Vect
       const bb = nodeBounds(b.node);
       return axis === 'x' ? ba.x - bb.x : ba.y - bb.y;
     });
-  const first = ordered[0].color;
-  const last = ordered[ordered.length - 1].color;
+  const first = ordered[0]?.color ?? '#000000';
+  const last = ordered[ordered.length - 1]?.color ?? first;
   const recolor = new Map(
     ordered.map((entry, i) => [entry.node.id, mixHex(first, last, i / (ordered.length - 1))]),
   );

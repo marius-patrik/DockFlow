@@ -78,7 +78,10 @@ export function directHitTest(
         // where they are drawn, not on the chord.
         const ring = flattenSubpath({ closed: false, anchors: [anchor, next] }, 16);
         for (let k = 0; k + 1 < ring.length; k++) {
-          const near = segmentDistance(point, ring[k], ring[k + 1]);
+          const ringA = ring[k];
+          const ringB = ring[k + 1];
+          if (!ringA || !ringB) continue;
+          const near = segmentDistance(point, ringA, ringB);
           if (near.distance <= tolerance)
             hits.push({ kind: 'segment', ref, point: near.point, distance: near.distance, order });
         }
@@ -88,7 +91,9 @@ export function directHitTest(
   if (hits.length === 0) return null;
   const rank = (hit: DirectHit) => (hit.kind === 'segment' ? 1 : 0);
   hits.sort((a, b) => rank(a) - rank(b) || a.distance - b.distance || b.order - a.order);
-  const { order: _order, ...best } = hits[0];
+  const topHit = hits[0];
+  if (!topHit) return null;
+  const { order: _order, ...best } = topHit;
   return best;
 }
 
@@ -289,7 +294,7 @@ export function selectionOverlay(
           const nextSelected = chosen.has(refKey({ nodeId: id, subpath: s, anchor: nextIndex }));
           segments.push({
             a: anchor.point,
-            b: sp.anchors[nextIndex].point,
+            b: sp.anchors[nextIndex]?.point ?? anchor.point,
             highlighted: selected || nextSelected,
             bothEnds: selected && nextSelected,
           });

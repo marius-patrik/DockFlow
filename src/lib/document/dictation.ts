@@ -124,7 +124,7 @@ const PHRASES = Object.keys(COMMANDS).sort((a, b) => b.split(' ').length - a.spl
 const LITERAL = new Set(['literal', 'doslova', 'doslovně']);
 
 function capitalize(word: string): string {
-  return word ? word[0].toLocaleUpperCase() + word.slice(1) : word;
+  return word ? word[0]!.toLocaleUpperCase() + word.slice(1) : word;
 }
 
 /**
@@ -157,10 +157,10 @@ export function parseDictation(
   };
 
   for (let i = 0; i < words.length; i += 1) {
-    const lower = words[i].toLocaleLowerCase().replace(/[.,!?;:]+$/, '');
+    const lower = words[i]!.toLocaleLowerCase().replace(/[.,!?;:]+$/, '');
     if (LITERAL.has(lower) && i + 1 < words.length) {
       i += 1;
-      appendWord(words[i]);
+      appendWord(words[i] ?? '');
       continue;
     }
     let matched: { phrase: string; command: Command } | null = null;
@@ -172,12 +172,12 @@ export function parseDictation(
         .map((w) => w.toLocaleLowerCase().replace(/[.,!?;:]+$/, ''))
         .join(' ');
       if (candidate === phrase) {
-        matched = { phrase, command: COMMANDS[phrase] };
+        matched = { phrase, command: COMMANDS[phrase]! };
         break;
       }
     }
     if (!matched) {
-      appendWord(words[i]);
+      appendWord(words[i] ?? '');
       continue;
     }
     i += matched.phrase.split(' ').length - 1;

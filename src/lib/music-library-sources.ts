@@ -277,8 +277,8 @@ export function classifyIngestFiles(names: readonly string[]): {
   const files = names.slice(0, 5000).map((rawName) => {
     const name = String(rawName).split(/[\\/]/).pop() ?? '';
     const parts = name.toLowerCase().split('.');
-    const ext = parts.length > 1 ? parts[parts.length - 1] : '';
-    const inner = parts.length > 2 ? parts[parts.length - 2] : '';
+    const ext = parts.length > 1 ? (parts[parts.length - 1] ?? '') : '';
+    const inner = parts.length > 2 ? (parts[parts.length - 2] ?? '') : '';
     let bucket: IngestBucket = 'ignored';
     let reason = 'not an audio, playlist, artwork or lyrics file';
     if (!name || name.startsWith('.')) {

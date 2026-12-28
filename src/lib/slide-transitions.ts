@@ -84,7 +84,7 @@ export const TRANSITION_CATALOGUE: TransitionInfo[] = [
 ];
 
 export const transitionInfo = (kind: TransitionKind): TransitionInfo =>
-  TRANSITION_CATALOGUE.find((t) => t.kind === kind) ?? TRANSITION_CATALOGUE[0];
+  (TRANSITION_CATALOGUE.find((t) => t.kind === kind) ?? TRANSITION_CATALOGUE[0])!;
 
 export function transitionsCatalogue() {
   return {

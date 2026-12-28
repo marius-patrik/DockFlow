@@ -61,12 +61,12 @@ describe('illustrator drawing (slice 14, parity §3)', () => {
       { point: { x: 50, y: 0 }, handle: { x: 20, y: 10 } },
       { point: { x: 100, y: 0 }, handle: { x: 10, y: 0 }, breakHandles: true },
     ]);
-    expect(sp.anchors[0].smooth).toBeUndefined();
-    expect(sp.anchors[1].smooth).toBe(true);
-    expect(sp.anchors[1].outHandle).toEqual({ x: 70, y: 10 });
-    expect(sp.anchors[1].inHandle).toEqual({ x: 30, y: -10 });
-    expect(sp.anchors[2].inHandle).toBeUndefined();
-    expect(sp.anchors[2].outHandle).toEqual({ x: 110, y: 0 });
+    expect(sp.anchors[0]!.smooth).toBeUndefined();
+    expect(sp.anchors[1]!.smooth).toBe(true);
+    expect(sp.anchors[1]!.outHandle).toEqual({ x: 70, y: 10 });
+    expect(sp.anchors[1]!.inHandle).toEqual({ x: 30, y: -10 });
+    expect(sp.anchors[2]!.inHandle).toBeUndefined();
+    expect(sp.anchors[2]!.outHandle).toEqual({ x: 110, y: 0 });
   });
 
   test('pen continues an open endpoint and closes on the start', () => {
@@ -80,10 +80,10 @@ describe('illustrator drawing (slice 14, parity §3)', () => {
     expect(hit?.nodeId).toBe('p1');
     expect(hit?.atStart).toBe(false);
     const continued = continuePenPath(open, 0, false, [{ point: { x: 50, y: 50 } }]);
-    expect(continued.kind === 'path' && continued.subpaths[0].anchors.length).toBe(3);
+    expect(continued.kind === 'path' && continued.subpaths[0]!.anchors.length).toBe(3);
     const closed = continuePenPath(continued, 0, false, [{ point: { x: 1, y: 1 } }]);
-    expect(closed.kind === 'path' && closed.subpaths[0].closed).toBe(true);
-    expect(closed.kind === 'path' && closed.subpaths[0].anchors.length).toBe(3);
+    expect(closed.kind === 'path' && closed.subpaths[0]!.closed).toBe(true);
+    expect(closed.kind === 'path' && closed.subpaths[0]!.anchors.length).toBe(3);
   });
 
   test('convert anchor smooth to corner and back, drag breaks symmetry', () => {
@@ -122,17 +122,17 @@ describe('illustrator drawing (slice 14, parity §3)', () => {
     };
     const before = flattenSubpath(curve, 48);
     const added = addAnchorAtPoint(node, { x: 50, y: -30 }, 20);
-    expect(added?.kind === 'path' && added.subpaths[0].anchors.length).toBe(3);
+    expect(added?.kind === 'path' && added.subpaths[0]!.anchors.length).toBe(3);
     if (added?.kind === 'path') {
-      const after = flattenSubpath(added.subpaths[0], 48);
-      const midBefore = before[Math.floor(before.length / 2)];
-      const midAfter = after[Math.floor(after.length / 2)];
+      const after = flattenSubpath(added.subpaths[0]!, 48);
+      const midBefore = before[Math.floor(before.length / 2)]!;
+      const midAfter = after[Math.floor(after.length / 2)]!;
       expect(Math.hypot(midBefore.x - midAfter.x, midBefore.y - midAfter.y)).toBeLessThan(2);
     }
     const deleted = added && deleteAnchorAtPoint(added, { x: 50, y: -30 }, 20);
-    expect(deleted?.kind === 'path' && deleted.subpaths[0].anchors.length).toBe(2);
+    expect(deleted?.kind === 'path' && deleted.subpaths[0]!.anchors.length).toBe(2);
     const converted = convertAnchorAtPoint(node, { x: 0, y: 0 }, undefined, 5);
-    expect(converted?.kind === 'path' && converted.subpaths[0].anchors[0].smooth).toBeUndefined();
+    expect(converted?.kind === 'path' && converted.subpaths[0]!.anchors[0]!.smooth).toBeUndefined();
   });
 
   test('curvature fit, corner marks, edit move/add/remove', () => {
@@ -144,7 +144,7 @@ describe('illustrator drawing (slice 14, parity §3)', () => {
       ],
       [1],
     );
-    expect(sp.anchors[1].smooth).toBeUndefined();
+    expect(sp.anchors[1]!.smooth).toBeUndefined();
     const node: VectorNode = {
       kind: 'path',
       id: 'cv',
@@ -165,11 +165,11 @@ describe('illustrator drawing (slice 14, parity §3)', () => {
       anchorIndex: 1,
       to: { x: 50, y: 30 },
     });
-    expect(moved?.kind === 'path' && moved.subpaths[0].anchors[1].point.y).toBe(30);
+    expect(moved?.kind === 'path' && moved.subpaths[0]!.anchors[1]!.point.y).toBe(30);
     const added = moved && editCurvaturePath(moved, 0, { action: 'add', point: { x: 75, y: 10 } });
-    expect(added?.kind === 'path' && added.subpaths[0].anchors.length).toBe(4);
+    expect(added?.kind === 'path' && added.subpaths[0]!.anchors.length).toBe(4);
     const removed = added && editCurvaturePath(added, 0, { action: 'remove', anchorIndex: 1 });
-    expect(removed?.kind === 'path' && removed.subpaths[0].anchors.length).toBe(3);
+    expect(removed?.kind === 'path' && removed.subpaths[0]!.anchors.length).toBe(3);
   });
 
   test('pencil fidelity/smoothness, close near start, edit selected in range', () => {
@@ -193,7 +193,7 @@ describe('illustrator drawing (slice 14, parity §3)', () => {
       { x: 100, y: 0 },
     ]);
     const edited = editPathWithPencil(existing, [{ x: 50, y: 20 }], 30);
-    expect(edited?.kind === 'path' && edited.subpaths[0].anchors[1].point.y).toBeGreaterThan(10);
+    expect(edited?.kind === 'path' && edited.subpaths[0]!.anchors[1]!.point.y).toBeGreaterThan(10);
     expect(editPathWithPencil(existing, [{ x: 500, y: 500 }], 10)).toBeNull();
   });
 
@@ -209,7 +209,7 @@ describe('illustrator drawing (slice 14, parity §3)', () => {
       ],
     };
     const out = smoothSubpaths([sp], [{ x: 50, y: 60 }], 30, { smoothFidelity: 100 });
-    const peak = out[0].anchors.find((a) => Math.abs(a.point.x - 50) < 25);
+    const peak = out[0]!.anchors.find((a) => Math.abs(a.point.x - 50) < 25);
     expect(peak && peak.point.y).toBeLessThan(60);
   });
 
@@ -220,7 +220,7 @@ describe('illustrator drawing (slice 14, parity §3)', () => {
     ]);
     const erased = erasePathSections(line, [{ x: 100, y: 0 }], 20);
     expect(erased.length).toBe(1);
-    expect(erased[0].kind === 'path' && erased[0].subpaths.length).toBe(2);
+    expect(erased[0]!.kind === 'path' && erased[0]!.subpaths.length).toBe(2);
 
     const doc = createDocument();
     doc.nodes = [
@@ -259,8 +259,8 @@ describe('illustrator drawing (slice 14, parity §3)', () => {
       ],
       8,
     );
-    const first = closedJoin.document.nodes[0];
-    expect(first.kind === 'path' && first.subpaths[0].closed).toBe(true);
+    const first = closedJoin.document.nodes[0]!;
+    expect(first.kind === 'path' && first.subpaths[0]!.closed).toBe(true);
   });
 
   test('knife straight and freehand cuts split closed and open paths', () => {
@@ -344,7 +344,7 @@ describe('illustrator drawing (slice 14, parity §3)', () => {
     expect(merged.document.nodes.length).toBe(1);
 
     const erased = eraserStroke(doc, [{ x: 50, y: 50 }], { brushSize: 30 });
-    const node = erased.nodes[0];
+    const node = erased.nodes[0]!;
     expect(node.kind === 'path' && node.fillRule).toBe('evenodd');
     expect(node.kind === 'path' && node.subpaths.length).toBe(2);
   });
@@ -360,7 +360,7 @@ describe('illustrator drawing (slice 14, parity §3)', () => {
     const behind = insertWithDrawingMode(doc, art, 'behind', 'top');
     expect(behind.document.nodes.map((n) => n.id)).toEqual(['container', 'art', 'top']);
     const inside = insertWithDrawingMode(doc, art, 'inside', 'container');
-    const group = inside.document.nodes[0];
+    const group = inside.document.nodes[0]!;
     expect(group.kind).toBe('group');
     expect(group.kind === 'group' && group.clip).toBe(true);
     expect(group.kind === 'group' && group.children.map((c) => c.id)).toEqual(['art', 'container']);

@@ -304,7 +304,7 @@ export async function verifyDetail() {
   );
   const hud = brushHud({ size: 40, hardness: 80 }, { dx: 25, dy: 30 }, 200, 0.6);
   const mandala = symmetryTransforms({ x: 50, y: 50 }, 6, true);
-  const mandalaPoint = mandala[2]?.apply({ x: 90, y: 50 });
+  const mandalaPoint = mandala[2]!.apply({ x: 90, y: 50 });
   const clone = cloneOverlayPoint(
     { x: 10, y: 0 },
     { scale: 2, rotationDeg: 90, flipX: false, flipY: false, offset: { x: 5, y: 5 } },
@@ -395,7 +395,7 @@ export async function verifyDetail() {
     },
     'layer-bounds-reveal': {
       pass:
-        bounds.layers[1]?.offCanvas &&
+        (bounds.layers[1]?.offCanvas ?? false) &&
         bounds.revealAll.width === 170 &&
         report.layerBounds.layers.length === 1,
       evidence: `off-canvas layer detected; reveal-all grows canvas to ${bounds.revealAll.width}×${bounds.revealAll.height}; trim rect from alpha bounds`,

@@ -427,7 +427,7 @@ const resolved = resolveDesignParameters({
     },
   ],
 });
-const resolvedExtrude = resolved.features[0];
+const resolvedExtrude = resolved.features[0]!;
 check(
   'parameter expression drives feature field',
   resolvedExtrude.kind === 'extrude' && resolvedExtrude.depth === 11,
@@ -627,8 +627,8 @@ check(
 check(
   'reference geometry returned',
   onOffsetPlane.referenceGeometry.length === 3 &&
-    onOffsetPlane.referenceGeometry[0].origin[2] === 20 &&
-    onOffsetPlane.referenceGeometry[1].direction?.[2] === 1,
+    onOffsetPlane.referenceGeometry[0]!.origin[2]! === 20 &&
+    onOffsetPlane.referenceGeometry[1]!.direction?.[2] === 1,
 );
 const threePoints = await volumeOf([
   {
@@ -669,8 +669,8 @@ const angled = await volumeOf([
 expectVolume('extrude on angled plane keeps volume', angled.mass.volume, 4000);
 check(
   'angled plane normal',
-  Math.abs((angled.referenceGeometry[0].normal?.[1] ?? 0) + Math.SQRT1_2) < 1e-9,
-  `(${angled.referenceGeometry[0].normal})`,
+  Math.abs((angled.referenceGeometry[0]!.normal?.[1] ?? 0) + Math.SQRT1_2) < 1e-9,
+  `(${angled.referenceGeometry[0]!.normal})`,
 );
 const midplane = await volumeOf([
   {
@@ -684,7 +684,7 @@ const midplane = await volumeOf([
   },
   boxFeature,
 ]);
-check('midplane halfway', midplane.referenceGeometry[0].origin[2] === 10);
+check('midplane halfway', midplane.referenceGeometry[0]!.origin[2]! === 10);
 
 const lineSketch: CadFeature = {
   id: 'ls',
@@ -1129,7 +1129,7 @@ const assemblyInstances = (doc: CadDesign) =>
     instanceId: entry.instance.id,
     name: entry.instance.name,
     definitionId: entry.instance.definitionId,
-    features: doc.componentDefinitions?.[0].features ?? [],
+    features: doc.componentDefinitions?.[0]?.features ?? [],
     matrix: entry.matrix,
     phantom: entry.instance.phantom ?? false,
   }));
@@ -1148,7 +1148,7 @@ check(
   `(${overlapped.assembly?.interference[0]?.volume})`,
 );
 const drivenDesign = structuredClone(assemblyDesign);
-if (drivenDesign.joints) drivenDesign.joints[0].values = [25, 0, 0];
+if (drivenDesign.joints) drivenDesign.joints[0]!.values = [25, 0, 0];
 const driven = await callCadKernel<CadRecomputeResult>({
   op: 'assembly',
   instances: assemblyInstances(drivenDesign),
@@ -1380,10 +1380,10 @@ check(
   'generative mass fraction near target',
   genOutcomes.every((o) => o.massFraction > 0.2 && o.massFraction < 0.85),
 );
-const genFeatures = outcomeToFeatures(genOutcomes[0]);
+const genFeatures = outcomeToFeatures(genOutcomes[0]!);
 check(
   'generative outcome to editable features',
-  genFeatures.length > 0 && genFeatures[0].operation === 'new',
+  genFeatures.length > 0 && genFeatures[0]!.operation === 'new',
   `(${genFeatures.length} boxes)`,
 );
 
@@ -1548,8 +1548,8 @@ check(
   'cam 3d/turning/probing toolpaths',
   advResult.operations.length === 4 &&
     advResult.operations.every((op) => op.moves.some((m) => m.type === 'feed')) &&
-    advResult.operations[1].moves.some((m) => m.toolAxis) &&
-    (advResult.operations[3].probe?.macros.length ?? 0) > 0,
+    advResult.operations[1]!.moves.some((m) => m.toolAxis) &&
+    (advResult.operations[3]!.probe?.macros.length ?? 0) > 0,
   `(${advResult.operations.map((op) => op.moves.length).join('/')} moves)`,
 );
 const advPost = postProcessCam({
@@ -1568,7 +1568,7 @@ const build = additiveBuild({
 check(
   'additive orientation/slice/3mf',
   build.layerCount > 100 &&
-    build.threeMfParts['3D/3dmodel.model'].includes('name="part"') &&
+    build.threeMfParts['3D/3dmodel.model']!.includes('name="part"') &&
     build.massGrams > 0,
   `(${build.layerCount} layers, ${build.orientation.id}, ${build.massGrams.toFixed(0)}g)`,
 );
@@ -1603,7 +1603,7 @@ const verification = stockVerification({
 check(
   'inspection deviation + stock verification',
   deviation.pass && verification.length === 4,
-  `(complete ${(verification[1].completeFraction * 100).toFixed(0)}% after op 2)`,
+  `(complete ${(verification[1]!.completeFraction * 100).toFixed(0)}% after op 2)`,
 );
 
 // Drawings (§14): project the kernel mesh into sheets/views/tables.
@@ -1637,7 +1637,7 @@ const generatedDrawing = generateDrawing({
   result,
   designName: 'Smoke bracket',
 });
-const drawingLayers = new Set(generatedDrawing.sheets[0].primitives.map((p) => p.layer));
+const drawingLayers = new Set(generatedDrawing.sheets[0]!.primitives.map((p) => p.layer));
 check(
   'drawing views/title/tables',
   generatedDrawing.viewStats.length === 4 &&
@@ -1645,11 +1645,11 @@ check(
     drawingLayers.has('TITLE') &&
     drawingLayers.has('TABLE') &&
     drawingLayers.has('HATCH'),
-  `(${generatedDrawing.sheets[0].primitives.length} primitives)`,
+  `(${generatedDrawing.sheets[0]!.primitives.length} primitives)`,
 );
 check(
   'drawing exports svg/dxf/pdf',
-  drawingSheetToSvg(generatedDrawing.sheets[0]).includes('layer-VISIBLE') &&
+  drawingSheetToSvg(generatedDrawing.sheets[0]!).includes('layer-VISIBLE') &&
     drawingToDxf(generatedDrawing).includes('LINE') &&
     new TextDecoder().decode(drawingToPdf(generatedDrawing)).startsWith('%PDF-1.4') &&
     verifyPrintScale({ expectedMm: 100, measuredMm: 100 }).pass,
@@ -1748,10 +1748,10 @@ smokeBoard.footprints.push({
   courtyardHeight: 5,
 });
 const pcbLink = linkFromBoard(smokeBoard, 'Smoke board');
-pcbLink.components[0].powerW = 2;
+pcbLink.components[0]!.powerW = 2;
 check(
   'electronics outline/fit/cooling/exchange',
-  outlineFromSketch(design.features[0].kind === 'sketch' ? design.features[0].entities : [])
+  outlineFromSketch(design.features[0]!.kind === 'sketch' ? design.features[0].entities : [])
     .length === 4 &&
     enclosureFit(pcbLink, { min: [-10, -10, -10], max: [110, 90, 30] }).fits &&
     coolingStudy(pcbLink).loads?.length === 1 &&
@@ -1786,7 +1786,7 @@ check(
   'accessibility tree/announce/colour-map/contrast/i18n',
   accessibleCadTree(a11yDesign, 'cs').some((item) => item.kind === 'feature') &&
     cadAnnouncement({ kind: 'recompute-error', message: 'x' }, 'sk').politeness === 'assertive' &&
-    colourMapLegend('viridis', 0, 100, 'MPa', 'cs')[4].label.includes('100,00') &&
+    colourMapLegend('viridis', 0, 100, 'MPa', 'cs')[4]!.label.includes('100,00') &&
     viewportContrastCheck(HIGH_CONTRAST_VIEWPORT).allPass &&
     formatCadNumber(12.5, 'cs', { unit: 'mm' }).includes('12,50 mm') &&
     formatCadCount(5, 'feature', 'cs').includes('5 prvků'),
@@ -1835,7 +1835,7 @@ check(
   }
   const bracketExport = await callCadKernel<{ dataBase64: string; mass: CadMassProperties }>({
     op: 'exportStep',
-    design: CAD_FIXTURES[0].design,
+    design: CAD_FIXTURES[0]!.design,
   });
   const bracketImport = await callCadKernel<CadRecomputeResult>({
     op: 'importStep',
@@ -1909,7 +1909,7 @@ check(
       merged.conflicts.length === 0 &&
       merged.design.features.some((feature) => feature.id === 'branch-box') &&
       merged.design.parameters?.some((param) => param.name === 'bore') === true &&
-      cadReferenceStatus(assembly, new Map([[9, 3]]))[0].outOfDate &&
+      cadReferenceStatus(assembly, new Map([[9, 3]]))[0]!.outOfDate &&
       cadWhereUsed(9, [{ id: 10, name: 'Assembly', design: assembly }]).length === 1,
   );
 }
@@ -2233,8 +2233,8 @@ check(
   check(
     'export BOM quantity/mass from kernel bodies',
     rows.length === 1 &&
-      rows[0].quantity === 2 &&
-      Math.abs((rows[0].massTotalGrams ?? 0) - 17.28) < 0.02 &&
+      rows[0]!.quantity === 2 &&
+      Math.abs((rows[0]!.massTotalGrams ?? 0) - 17.28) < 0.02 &&
       bomToCsv(rows).includes('Plate,2,Aluminium 6061'),
   );
 
@@ -3107,7 +3107,7 @@ check(
   } as never;
   check(
     'history reorder ok',
-    reorderFeature(histDesign, 'fi34', 0).document.features[0].id === 'fi34',
+    reorderFeature(histDesign, 'fi34', 0).document.features[0]!.id === 'fi34',
   );
   let blocked = false;
   try {
@@ -3122,7 +3122,7 @@ check(
   );
   check('history no lost references', lostReferences(histDesign).length === 0);
   const converted = convertDirectToParametric(histDesign);
-  check('history convert base first', timelineEntries(converted.document)[0].kind === 'base');
+  check('history convert base first', timelineEntries(converted.document)[0]!.kind === 'base');
   check(
     'history linked sync',
     syncLinkedParameters(histDesign, { 'Sheet1!A1': 7 }).updated.includes('width'),

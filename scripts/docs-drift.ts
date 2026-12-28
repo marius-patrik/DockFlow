@@ -26,9 +26,9 @@ for (const line of index.split('\n')) {
   if (line.startsWith('- [ADR-')) {
     if (!m) problems.push(`ADR index line malformed: ${line.slice(0, 80)}`);
     else {
-      if (!existsSync(path.join(root, '.agents/notes/adr', m[1])))
+      if (!existsSync(path.join(root, '.agents/notes/adr', m[1]!)))
         problems.push(`ADR index points at missing file: ${m[1]}`);
-      if (!/accepted|superseded|deprecated|proposed/i.test(m[2]))
+      if (!/accepted|superseded|deprecated|proposed/i.test(m[2]!))
         problems.push(`ADR index line lacks status: ${line.slice(0, 80)}`);
     }
   }
@@ -44,7 +44,7 @@ let linksChecked = 0;
 for (const src of linkSources) {
   const text = readFileSync(path.join(root, src), 'utf8');
   for (const m of text.matchAll(/\[[^\]]*\]\(([^)\s]+)\)/g)) {
-    const target = m[1].split('#')[0];
+    const target = m[1]!.split('#')[0] ?? '';
     if (!target || /^(https?:|mailto:|sandbox:)/.test(target)) continue;
     linksChecked++;
     const resolved = target.startsWith('/')

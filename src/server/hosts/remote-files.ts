@@ -213,7 +213,7 @@ export async function remoteSearch(
   const [filesPart, contentPart = ''] = out.split('__CONTENT__\n');
   const results: RemoteSearchResult[] = [];
   const needle = query.toLowerCase();
-  for (const file of filesPart.split('\n')) {
+  for (const file of filesPart!.split('\n')) {
     if (results.length >= 20) break;
     const clean = file.replace(/^\.\//, '').trim();
     if (clean && !isEnvFile(clean) && clean.toLowerCase().includes(needle))

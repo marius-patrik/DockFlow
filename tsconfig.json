@@ -17,7 +17,9 @@
     "target": "ES2022",
     "types": ["bun"],
     "verbatimModuleSyntax": true,
-    "exactOptionalPropertyTypes": true
+    "exactOptionalPropertyTypes": true,
+    "noUncheckedIndexedAccess": true
   },
-  "include": ["src", "scripts", "tests", "rsbuild.config.ts", "drizzle.config.ts"]
+  "include": ["src", "scripts", "tests", "rsbuild.config.ts", "drizzle.config.ts"],
+  "exclude": ["src/components/hairline", "src/components/react-bits"]
 }

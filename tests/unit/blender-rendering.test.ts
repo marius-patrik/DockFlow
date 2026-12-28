@@ -150,7 +150,7 @@ describe('blender rendering & compositor', () => {
     expect(job.status).toBe('queued');
     applyRenderOperator(document, 'advanceJob', { jobId: job.id, amount: 100000 });
     // One advance of a huge tile count completes at most the queue.
-    expect(['running', 'done']).toContain(normalizeRender(document).jobs[0]?.status);
+    expect(['running', 'done']).toContain(normalizeRender(document).jobs[0]!.status);
     applyRenderOperator(document, 'cancelJob', { jobId: job.id });
     expect(normalizeRender(document).jobs[0]?.status).toBe('cancelled');
     applyRenderOperator(document, 'resumeJob', { jobId: job.id });

@@ -447,7 +447,7 @@ export function RepoDetail({
                 <p className="px-2 py-2 text-sm text-muted-foreground">
                   {t('repository.detailPage.noIssues', {
                     state: t(
-                      `repository.detailPage.state${issueState[0].toUpperCase()}${issueState.slice(1)}`,
+                      `repository.detailPage.state${issueState.charAt(0).toUpperCase()}${issueState.slice(1)}`,
                     ),
                   })}
                 </p>
@@ -541,7 +541,7 @@ export function RepoDetail({
                 <p className="px-2 py-2 text-sm text-muted-foreground">
                   {t('repository.detailPage.noPulls', {
                     state: t(
-                      `repository.detailPage.state${pullState[0].toUpperCase()}${pullState.slice(1)}`,
+                      `repository.detailPage.state${pullState.charAt(0).toUpperCase()}${pullState.slice(1)}`,
                     ),
                   })}
                 </p>

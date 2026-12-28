@@ -35,7 +35,7 @@ export function arrangeShape(shapes: SlideShape[], id: string, mode: ArrangeMode
         : mode === 'forward'
           ? Math.min(next.length, index + 1)
           : Math.max(0, index - 1);
-  next.splice(target, 0, shape);
+  next.splice(target, 0, shape!);
   return next;
 }
 

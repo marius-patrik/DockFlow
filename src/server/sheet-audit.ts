@@ -33,7 +33,7 @@ const key = (sheetId: string, row: number, col: number) => `${sheetId}:${row}:${
 const refOf = (row: number, col: number) => `${columnLetters(col)}${row + 1}`;
 
 function sheetByName(wb: SheetWorkbook, name?: string): string {
-  if (!name) return wb.sheetOrder[0];
+  if (!name) return wb.sheetOrder[0] ?? '';
   const id = wb.sheetOrder.find((s) => wb.sheets[s]?.name.toLowerCase() === name.toLowerCase());
   if (!id) throw new FormulaError('#REF!');
   return id;
@@ -47,7 +47,7 @@ export function parseAuditRef(
   );
   if (!m) throw new FormulaError('#REF!');
   const sheetId = sheetByName(wb, input.sheetName ?? m[1]?.replace(/''/g, "'") ?? m[2]);
-  return { sheetId, col: columnIndex(m[3]), row: Number(m[4]) - 1 };
+  return { sheetId, col: columnIndex(m[3] ?? ''), row: Number(m[4]) - 1 };
 }
 
 function parseFormula(
@@ -472,7 +472,10 @@ export function evaluateSteps(
     seen.add(expression);
     try {
       const values = calc.evaluateNode(node, start.sheetId);
-      steps.push({ expression, value: values.length === 1 ? values[0] : values.join(', ') });
+      steps.push({
+        expression,
+        value: values.length === 1 ? (values[0] ?? null) : values.join(', '),
+      });
     } catch (e) {
       steps.push({
         expression,

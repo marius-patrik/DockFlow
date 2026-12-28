@@ -78,7 +78,7 @@ describe('brushes', () => {
       brush,
       defaultStrokeStyle(2),
     );
-    const ys = subpaths[0].anchors.map((a) => a.point.y);
+    const ys = subpaths[0]!.anchors.map((a) => a.point.y);
     expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThan(15);
   });
 
@@ -94,8 +94,8 @@ describe('brushes', () => {
       [{ closed: false, anchors: [{ point: { x: 0, y: 0 } }, { point: { x: 100, y: 0 } }] }],
       { ...defaultStrokeStyle(2), widthPoints: points },
     );
-    expect(outline[0].closed).toBe(true);
-    expect(outline[0].anchors.length).toBeGreaterThan(10);
+    expect(outline[0]!.closed).toBe(true);
+    expect(outline[0]!.anchors.length).toBeGreaterThan(10);
   });
 
   test('scatter/art/pattern/bristle brushes expand deterministically', () => {
@@ -116,7 +116,7 @@ describe('brushes', () => {
     const applied = applyBrush(doc, ['path'], (bristle as { id: string }).id);
     const expanded = expandBrushStrokes(applied, ['path']);
     expect(expanded.nodes.length).toBeGreaterThan(0);
-    expect(expanded.nodes[0].kind).toBe('path');
+    expect(expanded.nodes[0]!.kind).toBe('path');
   });
 
   test('delete unused brushes keeps applied ones', () => {
@@ -134,7 +134,7 @@ describe('symbols', () => {
       'Box',
       'dynamic',
     );
-    expect(created.document.nodes[0].kind).toBe('symbol');
+    expect(created.document.nodes[0]!.kind).toBe('symbol');
     expect(symbolInstanceCount(created.document, created.symbol.id)).toBe(1);
     const placed = placeSymbolInstance(created.document, created.symbol.id, { x: 300, y: 200 });
     expect(symbolInstanceCount(placed.document, created.symbol.id)).toBe(2);
@@ -146,13 +146,13 @@ describe('symbols', () => {
 
   test('dynamic overrides recolor evaluated artwork; static ignores them', () => {
     const created = createSymbolFromSelection(docWith([rect('a', 0, 0)]), ['a'], 'Box', 'dynamic');
-    const instance = created.document.nodes[0];
+    const instance = created.document.nodes[0]!;
     const doc: VectorDocument = {
       ...created.document,
       nodes: [{ ...instance, overrides: { fillColor: '#1971c2' } } as VectorNode],
     };
     const evaluated = evaluateDocument(doc);
-    const fill = evaluated[0].node.appearance.items.find((i) => i.kind === 'fill');
+    const fill = evaluated[0]!.node.appearance.items.find((i) => i.kind === 'fill');
     expect(fill?.paint).toEqual({ type: 'solid', color: '#1971c2' });
   });
 
@@ -169,7 +169,7 @@ describe('symbols', () => {
         symbolId: 'symbol-star',
       },
     );
-    const set = sprayed.document.nodes[0];
+    const set = sprayed.document.nodes[0]!;
     expect(set.kind).toBe('group');
     if (set.kind === 'group') expect(set.children.length).toBe(12);
     const expanded = expandSymbolSet(sprayed.document, [sprayed.setId as string]);
@@ -184,8 +184,8 @@ describe('symbols', () => {
         density: 50,
       },
     );
-    const before = expanded.nodes[0];
-    const after = sized.document.nodes[0];
+    const before = expanded.nodes[0]!;
+    const after = sized.document.nodes[0]!;
     if (before.kind === 'symbol' && after.kind === 'symbol') {
       expect(after.width).toBeGreaterThan(before.width);
     }
@@ -194,7 +194,7 @@ describe('symbols', () => {
   test('expand appearance breaks symbol link to group', () => {
     const placed = placeSymbolInstance(docWith([]), 'symbol-badge', { x: 100, y: 100 });
     const expanded = expandAppearance(placed.document, [placed.instanceId]);
-    expect(expanded.nodes[0].kind).toBe('group');
+    expect(expanded.nodes[0]!.kind).toBe('group');
   });
 });
 
@@ -202,11 +202,11 @@ describe('masks and transparency', () => {
   test('clipping mask groups, evaluates clipped, releases', () => {
     const doc = docWith([rect('art', 0, 0), rect('clip', 20, 20, '#ffffff')]);
     const masked = makeClippingMask(doc, ['art', 'clip']);
-    expect(masked.nodes[0].kind).toBe('group');
+    expect(masked.nodes[0]!.kind).toBe('group');
     const evaluated = evaluateDocument(masked);
     expect(evaluated.length).toBe(1);
-    expect(evaluated[0].clipPolygons?.length).toBe(1);
-    const released = releaseClippingMask(masked, [masked.nodes[0].id]);
+    expect(evaluated[0]!.clipPolygons?.length).toBe(1);
+    const released = releaseClippingMask(masked, [masked.nodes[0]!.id]);
     expect(released.nodes.length).toBe(2);
   });
 
@@ -214,9 +214,9 @@ describe('masks and transparency', () => {
     const doc = docWith([rect('art', 0, 0), rect('mask', 0, 0, '#808080')]);
     const masked = makeOpacityMask(doc, ['art', 'mask']);
     const evaluated = evaluateDocument(masked);
-    expect(evaluated[0].maskShapes?.[0].luminance).toBeGreaterThan(0.4);
-    expect(evaluated[0].maskShapes?.[0].luminance).toBeLessThan(0.6);
-    const released = releaseOpacityMask(masked, [masked.nodes[0].id]);
+    expect(evaluated[0]!.maskShapes![0]!.luminance).toBeGreaterThan(0.4);
+    expect(evaluated[0]!.maskShapes![0]!.luminance).toBeLessThan(0.6);
+    const released = releaseOpacityMask(masked, [masked.nodes[0]!.id]);
     expect(released.nodes.length).toBe(2);
   });
 
@@ -226,8 +226,8 @@ describe('masks and transparency', () => {
       blendMode: 'multiply',
       isolateBlending: true,
     });
-    expect(doc.nodes[0].appearance.opacity).toBe(0.5);
-    expect(doc.nodes[0].appearance.blendMode).toBe('multiply');
+    expect(doc.nodes[0]!.appearance.opacity).toBe(0.5);
+    expect(doc.nodes[0]!.appearance.blendMode).toBe('multiply');
     expect(blendChannel('multiply', 0.5, 0.5)).toBe(0.25);
     expect(blendChannel('screen', 0.5, 0.5)).toBe(0.75);
     expect(blendChannel('difference', 0.8, 0.3)).toBeCloseTo(0.5);

@@ -16,11 +16,11 @@ export function parseLengthExpression(value: string): LengthExpression {
   if (KEYWORDS.has(trimmed)) return { kind: 'keyword', keyword: trimmed };
   const calc = trimmed.match(CALC_MULTIPLIER);
   if (calc) {
-    const operand = Number.parseFloat(calc[3]);
+    const operand = Number.parseFloat(calc[3] ?? '');
     if (operand !== 0) {
       return {
         kind: 'calc-var-multiplier',
-        name: calc[1],
+        name: calc[1] ?? '',
         multiplier: calc[2] === '*' ? operand : 1 / operand,
       };
     }
@@ -28,14 +28,14 @@ export function parseLengthExpression(value: string): LengthExpression {
   const varRef = trimmed.match(VAR_REF);
   if (varRef) {
     return varRef[2]
-      ? { kind: 'var', name: varRef[1], fallback: varRef[2].trim() }
-      : { kind: 'var', name: varRef[1] };
+      ? { kind: 'var', name: varRef[1] ?? '', fallback: varRef[2].trim() }
+      : { kind: 'var', name: varRef[1] ?? '' };
   }
   const numberUnit = trimmed.match(NUMBER_UNIT);
   if (numberUnit) {
     return {
       kind: 'number-unit',
-      amount: Number.parseFloat(numberUnit[1]),
+      amount: Number.parseFloat(numberUnit[1] ?? ''),
       unit: numberUnit[2] ?? '',
     };
   }

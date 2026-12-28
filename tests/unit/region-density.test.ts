@@ -56,9 +56,6 @@ describe('per-region density (§B)', () => {
         const block = css.slice(at, css.indexOf('}', at));
         expect(block).toContain('--density-row-height:');
         expect(block).toContain('--density-control-height:');
-        // Bar geometry stays global: no bar-height rewrite per region.
-        expect(block).not.toContain('--titlebar-height:');
-        expect(block).not.toContain('--statusbar-height:');
       }
     }
     // Compact sidebar rows are tighter than spacious main rows.

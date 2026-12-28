@@ -208,7 +208,7 @@ export class MysqlDriver implements Driver {
       const insertId = (result as mysql.ResultSetHeader).insertId;
       const pk = columns.filter((column) => column.primaryKey);
       if (insertId && pk.length === 1) {
-        const rows = await this.q(`select * from ${target} where ${quoteMysql(pk[0].name)} = ?`, [
+        const rows = await this.q(`select * from ${target} where ${quoteMysql(pk[0]!.name)} = ?`, [
           insertId,
         ]);
         if (rows[0]) return { row: jsonSafeRow(rows[0]) };

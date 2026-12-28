@@ -133,12 +133,12 @@ describe('mesh writers', () => {
         [1, 2],
         [2, 0],
       ] as const) {
-        const ia = refined.indices[i + a] * 3;
-        const ib = refined.indices[i + b] * 3;
+        const ia = refined.indices[i + a]! * 3;
+        const ib = refined.indices[i + b]! * 3;
         const length = Math.hypot(
-          refined.positions[ia] - refined.positions[ib],
-          refined.positions[ia + 1] - refined.positions[ib + 1],
-          refined.positions[ia + 2] - refined.positions[ib + 2],
+          refined.positions[ia]! - refined.positions[ib]!,
+          refined.positions[ia + 1]! - refined.positions[ib + 1]!,
+          refined.positions[ia + 2]! - refined.positions[ib + 2]!,
         );
         expect(length).toBeLessThanOrEqual(4 + 1e-9);
       }
@@ -292,11 +292,11 @@ describe('BOM + parameters + tools', () => {
     ];
     const rows = bomRows(design, evaluateAssembly(design), bodies);
     expect(rows.length).toBe(2);
-    expect(rows[1].name).toBe('Plate');
-    expect(rows[1].quantity).toBe(2);
+    expect(rows[1]!.name).toBe('Plate');
+    expect(rows[1]!.quantity).toBe(2);
     // 1000 mm3 aluminium (2.70 g/cm3) = 2.7 g each.
-    expect(rows[1].massEachGrams).toBeCloseTo(2.7, 6);
-    expect(rows[1].massTotalGrams).toBeCloseTo(5.4, 6);
+    expect(rows[1]!.massEachGrams).toBeCloseTo(2.7, 6);
+    expect(rows[1]!.massTotalGrams).toBeCloseTo(5.4, 6);
     const csv = bomToCsv(rows);
     expect(csv).toContain('item,part_number,name,quantity,material');
     expect(csv).toContain('Plate,2,Aluminium 6061');

@@ -117,7 +117,7 @@ export function searchSlideTemplates(query = ''): SlideTemplate[] {
 export function createDeckFromTemplate(templateId: string): SlideDeck {
   const template = SLIDE_TEMPLATES.find((t) => t.id === templateId);
   if (!template) throw new Error(`Unknown slide template: ${templateId}`);
-  const theme = SLIDE_THEMES.find((t) => t.name === template.themeName) ?? SLIDE_THEMES[0];
+  const theme = SLIDE_THEMES.find((t) => t.name === template.themeName) ?? SLIDE_THEMES[0]!;
   const base = { widthIn: 13.333, heightIn: 7.5, theme };
   const slides = template.slides.map((spec) => {
     const slide = createSlideFromLayout(spec.layout, base);

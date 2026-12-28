@@ -111,7 +111,7 @@ export const COVER_TEMPLATES: CoverTemplate[] = [
 ];
 
 export function coverTemplate(id: unknown): CoverTemplate {
-  return COVER_TEMPLATES.find((template) => template.id === id) ?? COVER_TEMPLATES[0];
+  return COVER_TEMPLATES.find((template) => template.id === id) ?? COVER_TEMPLATES[0]!;
 }
 
 const MAX_FIELD_LENGTH = 300;
@@ -278,7 +278,7 @@ export function coverPropertiesFromBlocks(
   const range = coverPageRange(blocks);
   if (!range) return null;
   const values: Partial<CoverProperties> = {};
-  let templateId: CoverTemplateId = COVER_TEMPLATES[0].id;
+  let templateId: CoverTemplateId = COVER_TEMPLATES[0]!.id;
   for (const block of blocks.slice(range.start, range.end)) {
     const field = block.attrs?.coverField;
     if (typeof block.attrs?.coverTemplate === 'string') {

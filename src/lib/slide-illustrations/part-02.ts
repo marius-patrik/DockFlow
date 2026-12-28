@@ -104,7 +104,7 @@ export const CHART_TYPES: ChartTypeInfo[] = [
 ];
 
 export function chartTypeInfo(id: ChartTypeId): ChartTypeInfo {
-  return CHART_TYPES.find((c) => c.id === id) ?? CHART_TYPES[0];
+  return (CHART_TYPES.find((c) => c.id === id) ?? CHART_TYPES[0])!;
 }
 
 export function makeGalleryChartShape(type: ChartTypeId, deck: SlideDeck): SlideShape {
@@ -159,7 +159,8 @@ export function gridToChart(
         const parsed = Number(String(row[si + 1] ?? '').replace(',', '.'));
         return Number.isFinite(parsed) ? parsed : 0;
       }),
-      color: previous.series[si]?.color ?? SMARTART_PALETTE[si % SMARTART_PALETTE.length],
+      color:
+        previous.series[si]?.color ?? SMARTART_PALETTE[si % SMARTART_PALETTE.length] ?? '#2563eb',
     })),
   };
 }
@@ -178,7 +179,7 @@ export function histogramBins(
   }));
   for (const value of values) {
     const idx = Math.min(binCount - 1, Math.floor((value - min) / width));
-    bins[idx].count += 1;
+    bins[idx]!.count += 1;
   }
   return bins;
 }
@@ -206,11 +207,11 @@ export function quartiles(values: number[]): {
   const at = (frac: number) =>
     sorted[Math.min(sorted.length - 1, Math.floor(frac * sorted.length))];
   return {
-    min: sorted[0],
-    q1: at(0.25),
-    median: at(0.5),
-    q3: at(0.75),
-    max: sorted[sorted.length - 1],
+    min: sorted[0] ?? 0,
+    q1: at(0.25) ?? 0,
+    median: at(0.5) ?? 0,
+    q3: at(0.75) ?? 0,
+    max: sorted[sorted.length - 1] ?? 0,
   };
 }
 

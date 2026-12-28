@@ -340,7 +340,7 @@ export const illustratorAutomationProcedures = {
         node,
         grid,
         input.plane ?? grid.activePlane,
-        document.artboards[0],
+        document.artboards[0]!,
       );
       return {
         document: {

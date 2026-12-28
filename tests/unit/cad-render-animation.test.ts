@@ -32,7 +32,7 @@ function cubeMesh(size = 20) {
     [h, h, size],
     [-h, h, size],
   ];
-  const faces = [
+  const faces: [number, number, number, number][] = [
     [0, 1, 2, 3],
     [4, 7, 6, 5],
     [0, 4, 5, 1],
@@ -248,7 +248,7 @@ describe('animation engine', () => {
     const mid = sampleStoryboard(storyboard, 2);
     expect(mid.explodeFactor).toBeCloseTo(0.5);
     expect(mid.camera?.azimuthDeg).toBeCloseTo(30);
-    expect(mid.jointValues['joint-1'][0]).toBeCloseTo(90);
+    expect(mid.jointValues['joint-1']![0]).toBeCloseTo(90);
     expect(mid.activeActionIds).toContain('e');
     const end = sampleStoryboard(storyboard, 6);
     expect(end.explodeFactor).toBe(1);
@@ -262,13 +262,13 @@ describe('animation engine', () => {
       { instanceId: 'b', centre: [20, 0, 0] as [number, number, number] },
     ];
     const offsets = explodeOffsets(instances, 1, 40);
-    expect(offsets.a[0]).toBeLessThan(0);
-    expect(offsets.b[0]).toBeGreaterThan(0);
-    expect(explodeOffsets(instances, 0).a.map((v) => v + 0)).toEqual([0, 0, 0]);
+    expect(offsets.a![0]).toBeLessThan(0);
+    expect(offsets.b![0]).toBeGreaterThan(0);
+    expect(explodeOffsets(instances, 0).a!.map((v) => v + 0)).toEqual([0, 0, 0]);
     const trails = trailSegments(instances, offsets);
     expect(trails.length).toBe(2);
-    expect(trails[0][0]).toEqual([-20, 0, 0]);
-    expect(trails[0][1][0]).toBeLessThan(-20);
+    expect(trails[0]![0]).toEqual([-20, 0, 0]);
+    expect(trails[0]![1]![0]).toBeLessThan(-20);
   });
 
   test('joint capture snapshots current values', () => {

@@ -126,7 +126,7 @@ export const DRAWING_GDT_SYMBOLS: Record<string, string> = {
 };
 
 export function drawingSheetSize(sheet: CadDrawingSheet): { widthMm: number; heightMm: number } {
-  const preset = DRAWING_SHEET_PRESETS[sheet.preset] ?? DRAWING_SHEET_PRESETS.A3;
+  const preset = DRAWING_SHEET_PRESETS[sheet.preset] ?? { widthMm: 420, heightMm: 297 };
   let widthMm = sheet.preset === 'custom' ? (sheet.customWidthMm ?? 420) : preset.widthMm;
   let heightMm = sheet.preset === 'custom' ? (sheet.customHeightMm ?? 297) : preset.heightMm;
   if (sheet.orientation === 'portrait' && widthMm > heightMm)
@@ -366,7 +366,7 @@ export function viewBasis(view: CadDrawingView, views: CadDrawingView[]): ViewBa
       }
     }
   }
-  const normal = view.normal ?? ORIENTATION_NORMALS[view.orientation] ?? ORIENTATION_NORMALS.front;
+  const normal = view.normal ?? ORIENTATION_NORMALS[view.orientation] ?? [0, -1, 0];
   const up: Vec3 =
     view.up ??
     (view.orientation === 'top'
@@ -392,9 +392,9 @@ export function meshTriangles(result: CadRecomputeResult): Triangle[] {
   ];
   for (let i = 0; i + 2 < indices.length; i += 3) {
     const points: [Vec3, Vec3, Vec3] = [
-      vertex(indices[i]),
-      vertex(indices[i + 1]),
-      vertex(indices[i + 2]),
+      vertex(indices[i] ?? 0),
+      vertex(indices[i + 1] ?? 0),
+      vertex(indices[i + 2] ?? 0),
     ];
     const normal = cross(sub(points[1], points[0]), sub(points[2], points[0]));
     if (length3(normal) < 1e-12) continue;
@@ -413,7 +413,7 @@ export function meshTriangles(result: CadRecomputeResult): Triangle[] {
     [max[0], max[1], max[2]],
     [min[0], max[1], max[2]],
   ];
-  const faces = [
+  const faces: Array<[number, number, number, number]> = [
     [0, 1, 2, 3],
     [4, 7, 6, 5],
     [0, 4, 5, 1],
@@ -463,12 +463,12 @@ export function projectedEdges(
   const key = (p: Vec3) => p.map((c) => Math.round(c * 1000)).join(',');
   const edgeMap = new Map<
     string,
-    { a: Vec3; b: Vec3; normals: Vec3[]; triangleIndexes: number[] }
+    { a: Vec3; b: Vec3; normals: [Vec3, ...Vec3[]]; triangleIndexes: number[] }
   >();
   triangles.forEach((triangle, triangleIndex) => {
     for (let e = 0; e < 3; e++) {
-      const a = triangle.points[e];
-      const b = triangle.points[(e + 1) % 3];
+      const a = triangle.points[e]!;
+      const b = triangle.points[(e + 1) % 3]!;
       const ka = key(a);
       const kb = key(b);
       const id = ka < kb ? `${ka}|${kb}` : `${kb}|${ka}`;
@@ -490,7 +490,11 @@ export function projectedEdges(
     const stride = Math.max(1, Math.floor(projectedTriangles.length / 4000));
     for (let t = 0; t < projectedTriangles.length; t += stride) {
       if (own.has(t)) continue;
-      const [p0, p1, p2] = projectedTriangles[t];
+      const [p0, p1, p2] = projectedTriangles[t]! as [
+        ProjectedPoint,
+        ProjectedPoint,
+        ProjectedPoint,
+      ];
       const denom =
         (p1.xy[1] - p2.xy[1]) * (p0.xy[0] - p2.xy[0]) +
         (p2.xy[0] - p1.xy[0]) * (p0.xy[1] - p2.xy[1]);

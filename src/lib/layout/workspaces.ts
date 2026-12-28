@@ -332,7 +332,7 @@ export function cascadeFloatingWindows(): boolean {
     viewportRect(),
   );
   groups.forEach((group, index) => {
-    placeFloatingGroup(group, rects[index]);
+    placeFloatingGroup(group, rects[index]!);
   });
   const activeId = api?.activePanel?.id;
   if (activeId) raiseFloatingWindow(activeId);
@@ -450,7 +450,7 @@ export function arrangeFloatingGrid(): boolean {
   if (groups.length === 0) return false;
   const rects = floatingGridRects(groups.length, viewportRect(), Math.max(8, windowGap()));
   groups.forEach((group, index) => {
-    placeFloatingGroup(group, rects[index]);
+    placeFloatingGroup(group, rects[index]!);
   });
   const activeId = api?.activePanel?.id;
   if (activeId) raiseFloatingWindow(activeId);
@@ -725,7 +725,7 @@ export function moveActivePanelToAdjacentDisplayZone(delta: -1 | 1): boolean {
   if (panel.api.location.type !== 'floating') {
     return snapPanelToDisplayZone(panel.id, target);
   }
-  const next = moveRectToDisplayZone(rect, zones[current], zones[target]);
+  const next = moveRectToDisplayZone(rect, zones[current]!, zones[target]!);
   placeFloatingGroup(panel.group, next);
   panel.api.setActive();
   raiseFloatingWindow(panel.id);

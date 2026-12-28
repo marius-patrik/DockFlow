@@ -489,7 +489,7 @@ export function nextFocusRegion(current: string, backwards = false): string {
   const i = (FOCUS_ORDER as readonly string[]).indexOf(current);
   const n = FOCUS_ORDER.length;
   const next = i < 0 ? 0 : (i + (backwards ? -1 : 1) + n) % n;
-  return FOCUS_ORDER[next];
+  return FOCUS_ORDER[next] ?? '';
 }
 
 /* ---------------- screen-reader descriptions ---------------- */
@@ -530,7 +530,8 @@ export const KIND_LABEL: Record<string, Record<ImageLocale, string>> = {
 };
 
 export function describeLayer(layer: DescribableLayer, locale: ImageLocale = 'en'): string {
-  const kind = (KIND_LABEL[layer.kind ?? 'raster'] ?? KIND_LABEL.raster)[locale];
+  const kind =
+    KIND_LABEL[layer.kind ?? 'raster']?.[locale] ?? KIND_LABEL.raster?.[locale] ?? 'raster layer';
   const parts = [`${layer.name}, ${kind}`];
   if (!layer.visible)
     parts.push(locale === 'en' ? 'hidden' : locale === 'cs' ? 'skrytá' : 'skrytá');
@@ -592,7 +593,7 @@ export function relativeLuminance({ r, g, b }: Rgb): number {
   return 0.2126 * channelLuminance(r) + 0.7152 * channelLuminance(g) + 0.0722 * channelLuminance(b);
 }
 export function contrastRatio(a: Rgb, b: Rgb): number {
-  const [hi, lo] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x);
+  const [hi = 0, lo = 0] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
 }
 export function contrastGrade(ratio: number) {
@@ -608,6 +609,6 @@ export function contrastGrade(ratio: number) {
 export const hexToRgb = (hex: string): Rgb | null => {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
   if (!m) return null;
-  const n = Number.parseInt(m[1], 16);
+  const n = Number.parseInt(m[1] ?? '', 16);
   return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
 };

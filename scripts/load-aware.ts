@@ -132,7 +132,7 @@ export function parseMemAvailableBytes(meminfo: string): number | null {
 }
 
 export function readLoadSample(): LoadSample {
-  const [load1, load5, load15] = os.loadavg();
+  const [load1 = 0, load5 = 0, load15 = 0] = os.loadavg();
   let availableMemBytes = os.freemem();
   try {
     availableMemBytes =

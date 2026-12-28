@@ -218,7 +218,10 @@ export function sketchBounds(entities: CadSketchEntity[]): {
 function profileDevelopedLength(profile: Array<[number, number]>): number {
   let developed = 0;
   for (let i = 1; i < profile.length; i++) {
-    developed += Math.hypot(profile[i][0] - profile[i - 1][0], profile[i][1] - profile[i - 1][1]);
+    developed += Math.hypot(
+      (profile[i]?.[0] ?? 0) - (profile[i - 1]?.[0] ?? 0),
+      (profile[i]?.[1] ?? 0) - (profile[i - 1]?.[1] ?? 0),
+    );
   }
   return developed;
 }
@@ -426,7 +429,7 @@ export function flatPatternDxf(pattern: CadFlatPattern): string {
     );
   };
   for (let i = 0; i < pattern.outline.length; i++) {
-    line('OUTLINE', pattern.outline[i], pattern.outline[(i + 1) % pattern.outline.length]);
+    line('OUTLINE', pattern.outline[i]!, pattern.outline[(i + 1) % pattern.outline.length]!);
   }
   for (const bend of pattern.bends) {
     line(bend.direction === 'up' ? 'BEND_UP' : 'BEND_DOWN', bend.line[0], bend.line[1]);

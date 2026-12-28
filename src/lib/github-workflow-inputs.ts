@@ -35,7 +35,7 @@ const indentOf = (line: string): number => line.length - line.trimStart().length
 /** Index of the `workflow_dispatch:` key line, or -1 when absent. */
 function dispatchLine(lines: string[]): number {
   for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
+    const line = lines[i] ?? '';
     const trimmed = line.trim();
     // `on: workflow_dispatch` / `on: [push, workflow_dispatch]`
     if (/^'?on'?:\s*\[?[^#]*\bworkflow_dispatch\b/.test(trimmed)) return i;
@@ -49,13 +49,13 @@ export function parseWorkflowDispatchInputs(yaml: string): WorkflowDispatch {
   const lines = yaml.split(/\r?\n/);
   const start = dispatchLine(lines);
   if (start === -1) return { dispatchable: false, inputs: [] };
-  const startIndent = indentOf(lines[start]);
+  const startIndent = indentOf(lines[start] ?? '');
 
   // Find `inputs:` inside the workflow_dispatch block.
   let inputsLine = -1;
   let inputsIndent = 0;
   for (let i = start + 1; i < lines.length; i++) {
-    const line = lines[i];
+    const line = lines[i] ?? '';
     if (!line.trim() || line.trim().startsWith('#')) continue;
     const indent = indentOf(line);
     if (indent <= startIndent) break;
@@ -74,7 +74,7 @@ export function parseWorkflowDispatchInputs(yaml: string): WorkflowDispatch {
   let optionsIndent = -1;
 
   for (let i = inputsLine + 1; i < lines.length; i++) {
-    const line = lines[i];
+    const line = lines[i] ?? '';
     const trimmed = line.trim();
     if (!trimmed || trimmed.startsWith('#')) continue;
     const indent = indentOf(line);
@@ -88,7 +88,7 @@ export function parseWorkflowDispatchInputs(yaml: string): WorkflowDispatch {
 
     const keyMatch = /^([A-Za-z0-9_-]+):\s*(.*)$/.exec(trimmed);
     if (!keyMatch) continue;
-    const [, key, rawValue] = keyMatch;
+    const [, key, rawValue = ''] = keyMatch;
     const value = rawValue.replace(/\s+#.*$/, '');
 
     if (current === null || indent <= currentIndent) {
@@ -96,7 +96,7 @@ export function parseWorkflowDispatchInputs(yaml: string): WorkflowDispatch {
       if (current === null) currentIndent = indent;
       if (indent === currentIndent) {
         current = {
-          name: key,
+          name: key ?? '',
           description: '',
           required: false,
           defaultValue: '',

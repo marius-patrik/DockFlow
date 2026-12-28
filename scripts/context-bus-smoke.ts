@@ -22,11 +22,11 @@ const big = makeContextItem({
   language: 'typescript',
 });
 const [capped] = capContextItems([big]);
-check('item cap 64KiB', new TextEncoder().encode(capped.body).length <= 64 * 1024);
-check('truncated set', Boolean(capped.truncated));
+check('item cap 64KiB', new TextEncoder().encode(capped!.body).length <= 64 * 1024);
+check('truncated set', Boolean(capped!.truncated));
 check(
   'render header+fence',
-  renderContextItems([capped]).includes('### Context: big.ts (src/big.ts) [file]'),
+  renderContextItems([capped!]).includes('### Context: big.ts (src/big.ts) [file]'),
 );
 const many = capContextItems(
   Array.from({ length: 8 }, (_, i) =>

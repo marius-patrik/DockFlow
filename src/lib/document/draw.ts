@@ -289,7 +289,7 @@ export function eraseInk(
       const touched =
         stroke.points.some((p) => dist(p, at) <= radiusMm) ||
         stroke.points.some(
-          (p, i) => i > 0 && segmentDistance(at, stroke.points[i - 1], p) <= radiusMm,
+          (p, i) => i > 0 && segmentDistance(at, stroke.points[i - 1]!, p) <= radiusMm,
         );
       if (!touched) strokes.push(stroke);
     } else if (mode === 'point') {
@@ -322,8 +322,8 @@ export function lassoSelect(
   const inside = (p: { x: number; y: number }) => {
     let hit = false;
     for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
-      const a = polygon[i];
-      const b = polygon[j];
+      const a = polygon[i]!;
+      const b = polygon[j]!;
       if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) {
         hit = !hit;
       }
@@ -370,7 +370,7 @@ export function snapToRuler(points: InkPoint[], angleDeg: number): InkPoint[] {
   const rad = (angleDeg * Math.PI) / 180;
   const ux = Math.cos(rad);
   const uy = Math.sin(rad);
-  const origin = points[0];
+  const origin = points[0]!;
   return points.map((p) => {
     const along = (p.x - origin.x) * ux + (p.y - origin.y) * uy;
     return { ...p, x: origin.x + along * ux, y: origin.y + along * uy };
@@ -402,7 +402,9 @@ export function replayDurationMs(drawing: DocumentDrawing): number {
 
 function simplify(points: InkPoint[], epsilon: number): InkPoint[] {
   if (points.length <= 2) return points;
-  const [first, last] = [points[0], points[points.length - 1]];
+  const first = points[0];
+  const last = points[points.length - 1];
+  if (!first || !last) return points;
   let maxDist = 0;
   let index = 0;
   points.forEach((p, i) => {
@@ -441,15 +443,22 @@ export function inkToShape(strokes: InkStroke[]): InkShapeResult | null {
   const w = bounds.maxX - bounds.minX;
   const h = bounds.maxY - bounds.minY;
   const diag = Math.hypot(w, h) || 1;
-  const closed = dist(points[0], points[points.length - 1]) < diag * 0.3;
+  const first = points[0];
+  const last = points[points.length - 1];
+  if (!first || !last) return null;
+  const closed = dist(first, last) < diag * 0.3;
   const cx = (bounds.minX + bounds.maxX) / 2;
   const cy = (bounds.minY + bounds.maxY) / 2;
   if (!closed) {
     let length = 0;
-    for (let i = 1; i < points.length; i++) length += dist(points[i - 1], points[i]);
-    const straight = length / (dist(points[0], points[points.length - 1]) || 1) < 1.2;
+    for (let i = 1; i < points.length; i++) {
+      const prev = points[i - 1];
+      const point = points[i];
+      if (prev && point) length += dist(prev, point);
+    }
+    const straight = length / (dist(first, last) || 1) < 1.2;
     return straight
-      ? { shape: 'line', bounds, points: [points[0], points[points.length - 1]] }
+      ? { shape: 'line', bounds, points: [first, last] }
       : {
           shape: 'curve',
           bounds,
@@ -519,7 +528,7 @@ export function applyInkToShape(drawing: DocumentDrawing, ids: string[]): Docume
   const selected = drawing.strokes.filter((s) => ids.includes(s.id));
   const result = inkToShape(selected);
   if (!result || selected.length === 0) return drawing;
-  const template = selected[0];
+  const template = selected[0]!;
   const replacement: InkStroke = {
     ...template,
     id: `${template.id}-shape`,
@@ -565,14 +574,14 @@ function strokeSvg(stroke: InkStroke): string {
       i === stroke.points.length - 1,
   );
   if (points.length === 1) {
-    const p = points[0];
+    const p = points[0]!;
     const r = (stroke.widthMm * pressureWidthFactor(stroke.pen, p.pressure)) / 2;
     return `<circle cx="${p.x.toFixed(2)}" cy="${p.y.toFixed(2)}" r="${r.toFixed(2)}" fill="${stroke.colour}" opacity="${opacity}" style="mix-blend-mode:${blend ? 'multiply' : 'normal'}${filter}"/>`;
   }
   const segments: string[] = [];
   for (let i = 1; i < points.length; i++) {
-    const a = points[i - 1];
-    const b = points[i];
+    const a = points[i - 1]!;
+    const b = points[i]!;
     const width = stroke.widthMm * pressureWidthFactor(stroke.pen, (a.pressure + b.pressure) / 2);
     segments.push(
       `<path d="M${a.x.toFixed(2)} ${a.y.toFixed(2)} L${b.x.toFixed(2)} ${b.y.toFixed(2)}" stroke="${stroke.colour}" stroke-width="${width.toFixed(2)}" stroke-linecap="round" fill="none" opacity="${opacity}"${dash} style="${blend.slice(1)}${filter}"/>`,
@@ -668,19 +677,19 @@ export function parseInkMl(xml: string): DocumentDrawing {
   let base: Record<string, unknown> = {};
   if (drawingMeta) {
     try {
-      base = JSON.parse(unesc(drawingMeta[1])) as Record<string, unknown>;
+      base = JSON.parse(unesc(drawingMeta[1] ?? '')) as Record<string, unknown>;
     } catch {
       base = {};
     }
   }
   const strokes: unknown[] = [];
   for (const match of xml.matchAll(/<trace(?:\s[^>]*)?>([\s\S]*?)<\/trace>/g)) {
-    const body = match[1];
+    const body = match[1] ?? '';
     const metaMatch = /<annotation type="dockflow">([\s\S]*?)<\/annotation>/.exec(body);
     let meta: Record<string, unknown> = {};
     if (metaMatch) {
       try {
-        meta = JSON.parse(unesc(metaMatch[1])) as Record<string, unknown>;
+        meta = JSON.parse(unesc(metaMatch[1] ?? '')) as Record<string, unknown>;
       } catch {
         meta = {};
       }

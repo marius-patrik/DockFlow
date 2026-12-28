@@ -111,15 +111,16 @@ export function simplifyClosedRing(points: Vec[], tolerance: number): Vec[] {
   if (points.length < 4) return points;
   let far = 0;
   let farD = -1;
+  const firstPoint = points[0] ?? { x: 0, y: 0 };
   points.forEach((p, i) => {
-    const d = dist(p, points[0]);
+    const d = dist(p, firstPoint);
     if (d > farD) {
       farD = d;
       far = i;
     }
   });
   const a = simplifyPolyline(points.slice(0, far + 1), tolerance);
-  const b = simplifyPolyline([...points.slice(far), points[0]], tolerance);
+  const b = simplifyPolyline([...points.slice(far), firstPoint], tolerance);
   return [...a.slice(0, -1), ...b.slice(0, -1)];
 }
 
@@ -165,9 +166,12 @@ export function findOpenEndpoint(
     if (node.kind !== 'path' || !node.visible || node.locked) continue;
     node.subpaths.forEach((sp, subpathIndex) => {
       if (sp.closed || sp.anchors.length === 0) return;
+      const firstAnchor = sp.anchors[0];
+      const lastAnchor = sp.anchors[sp.anchors.length - 1];
+      if (!firstAnchor || !lastAnchor) return;
       const ends = [
-        { atStart: true, point: sp.anchors[0].point },
-        { atStart: false, point: sp.anchors[sp.anchors.length - 1].point },
+        { atStart: true, point: firstAnchor.point },
+        { atStart: false, point: lastAnchor.point },
       ];
       for (const end of ends) {
         const d = dist(point, end.point);
@@ -218,9 +222,13 @@ export function continuePenPath(
         ]
       : [...sp.anchors, ...added];
     let closed = false;
+    const firstAnchor = anchors[0];
+    const lastAnchor = anchors[anchors.length - 1];
     if (
       anchors.length > 2 &&
-      dist(anchors[0].point, anchors[anchors.length - 1].point) <= closeTolerance
+      firstAnchor &&
+      lastAnchor &&
+      dist(firstAnchor.point, lastAnchor.point) <= closeTolerance
     ) {
       anchors = anchors.slice(0, -1);
       closed = true;
@@ -299,6 +307,7 @@ export function nearestSegment(
     for (let s = 0; s < segments; s++) {
       const a = sp.anchors[s];
       const b = sp.anchors[(s + 1) % n];
+      if (a === undefined || b === undefined) continue;
       const flat = flattenSubpath({ closed: false, anchors: [a, b] }, 32);
       flat.forEach((p, i) => {
         const d = dist(point, p);
@@ -341,11 +350,15 @@ export function addAnchorAtPoint(node: VectorNode, point: Vec, tolerance = 12): 
     const n = sp.anchors.length;
     const a = sp.anchors[hit.segmentIndex];
     const b = sp.anchors[(hit.segmentIndex + 1) % n];
+    if (!a || !b) return sp;
     const split = splitSegment(a, b, clamp(hit.t, 0.02, 0.98));
     const anchors = [...sp.anchors];
     anchors[hit.segmentIndex] = split.a;
     if (hit.segmentIndex + 1 < n) anchors[hit.segmentIndex + 1] = split.b;
-    else anchors[0] = { ...anchors[0], inHandle: split.b.inHandle };
+    else {
+      const firstAnchor = anchors[0];
+      if (firstAnchor) anchors[0] = { ...firstAnchor, inHandle: split.b.inHandle };
+    }
     anchors.splice(hit.segmentIndex + 1, 0, split.mid);
     return { closed: sp.closed, anchors };
   });
@@ -394,8 +407,8 @@ export function convertAnchorAtPoint(
           ? convertAnchor(
               a,
               {
-                prev: sp.closed || hit.anchorIndex > 0 ? prev.point : undefined,
-                next: sp.closed || hit.anchorIndex < n - 1 ? next.point : undefined,
+                prev: sp.closed || hit.anchorIndex > 0 ? prev?.point : undefined,
+                next: sp.closed || hit.anchorIndex < n - 1 ? next?.point : undefined,
               },
               dragTo,
             )
@@ -467,15 +480,18 @@ export function editCurvaturePath(
 
 export const chaikin = (points: Vec[], closed: boolean): Vec[] => {
   if (points.length < 3) return points;
-  const out: Vec[] = closed ? [] : [points[0]];
+  const firstPoint = points[0];
+  const out: Vec[] = closed || !firstPoint ? [] : [firstPoint];
   const n = points.length;
   const segments = closed ? n : n - 1;
   for (let i = 0; i < segments; i++) {
     const a = points[i];
     const b = points[(i + 1) % n];
+    if (a === undefined || b === undefined) continue;
     out.push(lerp(a, b, 0.25), lerp(a, b, 0.75));
   }
-  if (!closed) out.push(points[n - 1]);
+  const lastPoint = points[n - 1];
+  if (!closed && lastPoint) out.push(lastPoint);
   return out;
 };
 /**
@@ -489,7 +505,13 @@ export function pencilSubpath(
   closeTolerance = 12,
 ): { subpath: Subpath; closed: boolean } {
   const opts = normalizeDrawingOptions({ ...defaultDrawingOptions(), ...options });
-  const closed = points.length > 3 && dist(points[0], points[points.length - 1]) <= closeTolerance;
+  const firstPoint = points[0];
+  const lastPoint = points[points.length - 1];
+  const closed =
+    points.length > 3 &&
+    firstPoint !== undefined &&
+    lastPoint !== undefined &&
+    dist(firstPoint, lastPoint) <= closeTolerance;
   const raw = closed ? points.slice(0, -1) : points;
   const tolerance = Math.max(0.05, ((100 - opts.fidelity) / 100) * 8);
   let pts = simplifyPolyline(raw, tolerance);
@@ -514,7 +536,7 @@ export function editPathWithPencil(
   const subpaths = path.subpaths.map((sp) => ({
     closed: sp.closed,
     anchors: sp.anchors.map((a) => {
-      let nearest = stroke[0];
+      let nearest = stroke[0] ?? a.point;
       let d = dist(a.point, nearest);
       for (const p of stroke) {
         const dd = dist(a.point, p);
@@ -541,11 +563,13 @@ export const distanceToStroke = (point: Vec, stroke: Vec[]): number => {
   for (let i = 0; i < stroke.length - 1; i++) {
     const a = stroke[i];
     const b = stroke[i + 1];
+    if (a === undefined || b === undefined) continue;
     const len2 = (b.x - a.x) ** 2 + (b.y - a.y) ** 2 || 1;
     const t = clamp(((point.x - a.x) * (b.x - a.x) + (point.y - a.y) * (b.y - a.y)) / len2, 0, 1);
     best = Math.min(best, dist(point, lerp(a, b, t)));
   }
-  if (stroke.length === 1) best = dist(point, stroke[0]);
+  const onlyPoint = stroke[0];
+  if (stroke.length === 1 && onlyPoint) best = dist(point, onlyPoint);
   return best;
 };
 /**
@@ -566,8 +590,8 @@ export function smoothSubpaths(
       const n = anchors.length;
       anchors = anchors.map((a, i) => {
         if (distanceToStroke(a.point, stroke) > radius) return a;
-        const prev = anchors[(i - 1 + n) % n].point;
-        const next = anchors[(i + 1) % n].point;
+        const prev = anchors[(i - 1 + n) % n]?.point ?? a.point;
+        const next = anchors[(i + 1) % n]?.point ?? a.point;
         if (!sp.closed && (i === 0 || i === n - 1)) return a;
         const target = { x: (prev.x + next.x) / 2, y: (prev.y + next.y) / 2 };
         const moved = lerp(a.point, target, 0.5);
@@ -592,8 +616,9 @@ export function eraseRuns(sp: Subpath, stroke: Vec[], radius: number): Subpath[]
   if (kept.every(Boolean)) return [sp];
   const runs: Vec[][] = [];
   let current: Vec[] = [];
-  const sequence = sp.closed ? [...flat, flat[0]] : flat;
-  const flags = sp.closed ? [...kept, kept[0]] : kept;
+  const flatFirst = flat[0];
+  const sequence = sp.closed && flatFirst ? [...flat, flatFirst] : flat;
+  const flags = sp.closed && flatFirst ? [...kept, kept[0] ?? false] : kept;
   sequence.forEach((p, i) => {
     if (flags[i]) current.push(p);
     else if (current.length) {

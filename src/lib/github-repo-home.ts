@@ -204,7 +204,7 @@ function stlTriangles(bytes: Uint8Array): { triangles: Vec3[][]; format: 'binary
   }
   const triangles: Vec3[][] = [];
   for (let index = 0; index + 2 < vertices.length; index += 3)
-    triangles.push([vertices[index], vertices[index + 1], vertices[index + 2]]);
+    triangles.push([vertices[index]!, vertices[index + 1]!, vertices[index + 2]!]);
   return { triangles, format: 'ascii' };
 }
 
@@ -217,8 +217,8 @@ export function parseStl(bytes: Uint8Array): StlPreview | null {
   for (const triangle of triangles)
     for (const vertex of triangle)
       for (let axis = 0; axis < 3; axis += 1) {
-        min[axis] = Math.min(min[axis], vertex[axis]);
-        max[axis] = Math.max(max[axis], vertex[axis]);
+        min[axis] = Math.min(min[axis] ?? 0, vertex[axis] ?? 0);
+        max[axis] = Math.max(max[axis] ?? 0, vertex[axis] ?? 0);
       }
   const centre: Vec3 = [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2];
   const scale = 34 / Math.max(max[0] - min[0], max[1] - min[1], max[2] - min[2], 1e-9);
@@ -232,7 +232,7 @@ export function parseStl(bytes: Uint8Array): StlPreview | null {
   const light: Vec3 = [0.4, -0.5, 0.75];
   const polygons = triangles
     .map((triangle) => {
-      const [a, b, c] = triangle;
+      const [a = [0, 0, 0], b = [0, 0, 0], c = [0, 0, 0]] = triangle;
       const u: Vec3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
       const v: Vec3 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
       const normal: Vec3 = [
@@ -299,12 +299,12 @@ export function extractSymbols(text: string, maxSymbols = 300): FileSymbol[] {
   const lines = text.split('\n');
   for (let index = 0; index < lines.length && symbols.length < maxSymbols; index += 1) {
     for (const { kind, pattern } of SYMBOL_PATTERNS) {
-      const match = pattern.exec(lines[index]);
+      const match = pattern.exec(lines[index] ?? '');
       if (!match) continue;
       const key = `${match[1]}:${index + 1}`;
       if (!seen.has(key)) {
         seen.add(key);
-        symbols.push({ name: match[1], kind, line: index + 1 });
+        symbols.push({ name: match[1] ?? '', kind, line: index + 1 });
       }
       break;
     }

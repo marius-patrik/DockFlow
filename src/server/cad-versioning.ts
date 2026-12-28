@@ -75,7 +75,7 @@ function infoOf(row: Row): CadVersionInfo | null {
 
 async function latestVersion(userId: string, designId: number): Promise<number | null> {
   const rows = await versionRows(userId, designId);
-  return rows.length > 0 ? (parseCadVersionRowName(rows[0].name)?.version ?? null) : null;
+  return rows.length > 0 ? (parseCadVersionRowName(rows[0]!.name)?.version ?? null) : null;
 }
 
 async function versionRow(userId: string, designId: number, version: number): Promise<Row> {
@@ -164,7 +164,7 @@ async function writeDesign(row: Row, design: CadDesign): Promise<Row> {
     .set({ document: content, updatedAt: new Date() })
     .where(eq(cadDesigns.id, row.id))
     .returning();
-  return updated;
+  return updated!;
 }
 
 const idInput = z.object({ id: z.number().int().positive() });
@@ -353,16 +353,16 @@ export const cadVersioningRouter = t.router({
           document: design,
         })
         .returning();
-      const { info } = await snapshotCadVersion(ctx.session.user, branchRow.id, design, {
+      const { info } = await snapshotCadVersion(ctx.session.user, branchRow!.id, design, {
         source: 'branch',
         comment: `Branched from ${row.name} v${baseVersion}`,
         force: true,
       });
       return {
-        id: branchRow.id,
-        name: branchRow.name,
+        id: branchRow!.id,
+        name: branchRow!.name,
         document: design,
-        updatedAt: branchRow.updatedAt.toISOString(),
+        updatedAt: branchRow!.updatedAt.toISOString(),
         version: info,
       };
     }),

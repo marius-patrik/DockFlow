@@ -7,7 +7,7 @@ export function parseTable(xml: string): SlideShape | null {
   const ext = xml.match(/<a:ext cx="(\d+)" cy="(\d+)"/);
   if (!off || !ext || !xml.includes('<a:tbl>')) return null;
   const rows = [...xml.matchAll(/<a:tr[^>]*>([\s\S]*?)<\/a:tr>/g)].map((row) =>
-    [...row[1].matchAll(/<a:tc>([\s\S]*?)<\/a:tc>/g)].map((cell) => textRuns(cell[1])),
+    [...row[1]!.matchAll(/<a:tc>([\s\S]*?)<\/a:tc>/g)].map((cell) => textRuns(cell[1] ?? '')),
   );
   if (rows.length === 0) return null;
   const colWidthsIn = [...xml.matchAll(/<a:gridCol w="(\d+)"/g)].map(

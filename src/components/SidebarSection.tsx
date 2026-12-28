@@ -96,12 +96,14 @@ const MusicSidebarSection = lazy(() =>
 export type SidebarSectionView =
   'files' | 'source-control' | 'github' | 'outline' | 'search' | 'music' | 'testing';
 
-const VIEWS: Array<{
+type SidebarView = {
   id: SidebarSectionView;
   labelKey: string;
   label: string;
   icon: typeof FolderTree | typeof Music2;
-}> = [
+};
+
+const VIEWS: [SidebarView, ...SidebarView[]] = [
   { id: 'files', labelKey: 'files', label: 'Explorer', icon: FolderTree },
   { id: 'source-control', labelKey: 'sourceControl', label: 'Source Control', icon: GitBranch },
   { id: 'github', labelKey: 'github', label: 'Repository', icon: Github },
@@ -576,7 +578,7 @@ function TimelineView() {
             <Clock className="size-3.5 shrink-0 text-muted-foreground" />
             <span className="min-w-0 flex-1 truncate">{commit.message}</span>
             <span className="shrink-0 text-mini text-muted-foreground">
-              {commit.shortHash} · {new Date(commit.date).toLocaleDateString()}
+              {commit.shortHash} · {new Date(commit.date ?? '').toLocaleDateString()}
             </span>
           </div>
         ))}

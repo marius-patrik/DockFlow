@@ -1948,7 +1948,7 @@ check(
   );
   check(
     'session recovery + sleep timer + state key (§37)',
-    recoverSession({ savedAt: 0, players: [{ source: '/a.mkv', playing: true }] }, 1000).players[0]
+    recoverSession({ savedAt: 0, players: [{ source: '/a.mkv', playing: true }] }, 1000).players[0]!
       .playing === false &&
       sleepTimerPlan({ mode: 'minutes', minutes: 10 }).fireInSec === 600 &&
       stateKeyFor('https://u:p@h/a') === stateKeyFor('https://h/a') &&

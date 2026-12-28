@@ -130,7 +130,7 @@ const CONTRACTIONS: Record<string, string> = {
 
 function matchCase(source: string, replacement: string): string {
   if (source[0] === source[0]?.toLocaleUpperCase())
-    return replacement[0].toLocaleUpperCase() + replacement.slice(1);
+    return replacement[0]!.toLocaleUpperCase() + replacement.slice(1);
   return replacement;
 }
 
@@ -222,14 +222,14 @@ export function analyzeProofing(
           start,
           end: start + match[0].length,
           message: `“${match[1]}” is repeated.`,
-          fix: match[1],
+          fix: match[1] ?? '',
         },
         text,
       );
     }
     // Sentence capitalisation.
     for (const match of text.matchAll(/(^|[.!?]\s+)([\p{Ll}])/gu)) {
-      const start = (match.index ?? 0) + match[1].length;
+      const start = (match.index ?? 0) + match[1]!.length;
       add(
         {
           category: 'grammar',
@@ -238,7 +238,7 @@ export function analyzeProofing(
           start,
           end: start + 1,
           message: 'Sentences start with a capital letter.',
-          fix: match[2].toLocaleUpperCase(),
+          fix: match[2]!.toLocaleUpperCase(),
         },
         text,
       );
@@ -254,7 +254,7 @@ export function analyzeProofing(
           start,
           end: start + match[0].length,
           message: 'No space before punctuation.',
-          fix: match[1],
+          fix: match[1] ?? '',
         },
         text,
       );
@@ -284,7 +284,7 @@ export function analyzeProofing(
           start,
           end: start + match[0].length,
           message: 'Repeated punctuation.',
-          fix: match[1],
+          fix: match[1] ?? '',
         },
         text,
       );

@@ -53,7 +53,7 @@ export const diagramsRouter = t.router({
         .insert(diagrams)
         .values({ userId: ctx.session.user.id, name: input.name, code: input.code })
         .returning();
-      return toClient(row);
+      return toClient(row!);
     }),
   update: protectedProcedure
     .input(

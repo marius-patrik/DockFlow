@@ -233,9 +233,8 @@ export function allWorkspaces(state: WorkspaceState): ImageWorkspace[] {
 }
 
 export function activeWorkspace(state: WorkspaceState): ImageWorkspace {
-  return (
-    allWorkspaces(state).find((w) => w.id === state.activeWorkspaceId) ?? BUILTIN_WORKSPACES[0]
-  );
+  return (allWorkspaces(state).find((w) => w.id === state.activeWorkspaceId) ??
+    BUILTIN_WORKSPACES[0])!;
 }
 
 /** Save (create or replace) a custom workspace; built-ins are never mutated. */
@@ -568,7 +567,7 @@ export function preferenceDiffs(
   for (const [category, fields] of Object.entries(DEFAULT_PREFERENCES)) {
     for (const [key, fallback] of Object.entries(fields)) {
       if (prefs[category]?.[key] !== fallback)
-        diffs.push({ category, key, value: prefs[category][key] });
+        diffs.push({ category, key, value: prefs[category]?.[key] ?? fallback });
     }
   }
   return diffs;

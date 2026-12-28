@@ -66,7 +66,7 @@ export type PdfPreset = (typeof PDF_PRESETS)[number];
 export function rgb01(color: string): [number, number, number] {
   const match = color.match(/^#([0-9a-f]{6})$/i);
   if (!match) return [0, 0, 0];
-  const value = Number.parseInt(match[1], 16);
+  const value = Number.parseInt(match[1] ?? '', 16);
   return [((value >> 16) & 255) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255];
 }
 
@@ -278,11 +278,11 @@ export async function renderPdf(
         for (const sp of nodeSubpaths(node)) {
           const anchors = sp.anchors;
           if (!anchors.length) continue;
-          operators.push(moveTo(px(anchors[0].point.x), py(anchors[0].point.y)));
+          operators.push(moveTo(px(anchors[0]!.point.x), py(anchors[0]!.point.y)));
           const count = sp.closed ? anchors.length : anchors.length - 1;
           for (let i = 0; i < count; i++) {
-            const from = anchors[i];
-            const to = anchors[(i + 1) % anchors.length];
+            const from = anchors[i]!;
+            const to = anchors[(i + 1) % anchors.length]!;
             if (from.outHandle || to.inHandle) {
               const c1 = from.outHandle ?? from.point;
               const c2 = to.inHandle ?? to.point;

@@ -150,7 +150,7 @@ export function generateSurfaceOperation(
       const remaining = [...valleys];
       const path: Pt[] = [remaining.shift()!];
       while (remaining.length > 0) {
-        const last = path[path.length - 1];
+        const last = path[path.length - 1]!;
         let best = 0;
         let bestDist = Number.POSITIVE_INFINITY;
         remaining.forEach((point, i) => {
@@ -165,7 +165,7 @@ export function generateSurfaceOperation(
           builder.path(path.map(([x, y]) => ({ x, y })));
           path.length = 0;
         }
-        path.push(remaining.splice(best, 1)[0]);
+        path.push(remaining.splice(best, 1)[0]!);
       }
       if (path.length > 1) builder.path(path.map(([x, y]) => ({ x, y })));
       break;
@@ -234,8 +234,8 @@ export function generateSurfaceOperation(
       metrics.flowPasses = offsets.length;
       for (const offset of offsets) {
         const points = guide.map(([x, y], i) => {
-          const prev = guide[Math.max(0, i - 1)];
-          const next = guide[Math.min(guide.length - 1, i + 1)];
+          const prev = guide[Math.max(0, i - 1)]!;
+          const next = guide[Math.min(guide.length - 1, i + 1)]!;
           const dx = next[0] - prev[0];
           const dy = next[1] - prev[1];
           const len = Math.hypot(dx, dy) || 1;
@@ -265,7 +265,10 @@ export function generateSurfaceOperation(
         }
         if (rowPoints.length > 1) builder.path(rowPoints);
         else if (rowPoints.length === 1)
-          builder.path([rowPoints[0], { x: rowPoints[0].x + cell, y: rowPoints[0].y }]);
+          builder.path([
+            rowPoints[0]!,
+            { x: (rowPoints[0]?.x ?? 0) + cell, y: rowPoints[0]?.y ?? 0 },
+          ]);
       }
       metrics.flatFraction = samples > 0 ? flatCells / samples : 0;
       if (flatCells === 0) warnings.push('flat-area detection found no flat regions');
@@ -416,8 +419,8 @@ export function boundaryPointAtAngle(polygon: Pt[], centre: Pt, angle: number): 
   let best: Pt = [centre[0] + dir[0], centre[1] + dir[1]];
   let bestT = 0;
   for (let i = 0; i < polygon.length; i++) {
-    const a = polygon[i];
-    const b = polygon[(i + 1) % polygon.length];
+    const a = polygon[i]!;
+    const b = polygon[(i + 1) % polygon.length]!;
     const edge: Pt = [b[0] - a[0], b[1] - a[1]];
     const det = dir[0] * edge[1] - dir[1] * edge[0];
     if (Math.abs(det) < 1e-12) continue;
@@ -434,10 +437,10 @@ export function boundaryPointAtAngle(polygon: Pt[], centre: Pt, angle: number): 
 
 export function densify<T extends { x: number; y: number }>(points: T[], step: number): T[] {
   if (points.length < 2) return points;
-  const out: T[] = [points[0]];
+  const out: T[] = [points[0]!];
   for (let i = 1; i < points.length; i++) {
-    const a = points[i - 1];
-    const b = points[i];
+    const a = points[i - 1]!;
+    const b = points[i]!;
     const dist = Math.hypot(b.x - a.x, b.y - a.y);
     const count = Math.max(1, Math.ceil(dist / Math.max(step, 0.1)));
     for (let s = 1; s <= count; s++)

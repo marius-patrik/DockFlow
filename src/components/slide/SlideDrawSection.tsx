@@ -27,7 +27,14 @@ export interface DrawState {
 
 export const IDLE_DRAW: DrawState = {
   tool: null,
-  pen: PEN_PRESETS[0],
+  pen: PEN_PRESETS[0] ?? {
+    id: 'pen-black',
+    label: 'Pen · black',
+    tool: 'pen',
+    color: '#111111',
+    widthPt: 2.25,
+    opacity: 1,
+  },
   customPens: [],
   touchMode: false,
   stylusOnly: false,

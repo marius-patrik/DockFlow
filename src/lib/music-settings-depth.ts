@@ -47,7 +47,7 @@ export function validateLibraryRootPath(
   if (segments.some((segment) => segment.startsWith('.env'))) {
     return { ok: false, reason: 'Environment files are never library roots.' };
   }
-  if (INTERNAL_ROOTS.has(segments[0])) {
+  if (INTERNAL_ROOTS.has(segments[0] ?? '')) {
     return { ok: false, reason: 'That folder is internal to Dockflow.' };
   }
   return { ok: true, path: segments.join('/') };
@@ -172,7 +172,7 @@ export function moveTrackColumn(
   const target = index + delta;
   if (index < 0 || target < 0 || target >= out.length) return out;
   const [moved] = out.splice(index, 1);
-  out.splice(target, 0, moved);
+  out.splice(target, 0, moved!);
   return out;
 }
 

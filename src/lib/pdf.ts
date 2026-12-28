@@ -59,7 +59,7 @@ export const PDF_HIGHLIGHT_COLORS: Record<string, string> = {
 };
 
 export function highlightColorCss(color: string): string {
-  return PDF_HIGHLIGHT_COLORS[color] ?? PDF_HIGHLIGHT_COLORS.yellow;
+  return PDF_HIGHLIGHT_COLORS[color] ?? PDF_HIGHLIGHT_COLORS.yellow ?? '';
 }
 
 /**

@@ -283,6 +283,7 @@ export function flattenSubpath(sp: Subpath, steps = 24): Vec[] {
   for (let i = 0; i < segments; i++) {
     const a = sp.anchors[i];
     const b = sp.anchors[(i + 1) % n];
+    if (a === undefined || b === undefined) continue;
     const c1 = a.outHandle ?? a.point;
     const c2 = b.inHandle ?? b.point;
     const start = i === 0 ? 0 : 1;
@@ -295,7 +296,8 @@ export function flattenSubpath(sp: Subpath, steps = 24): Vec[] {
       });
     }
   }
-  if (segments === 0) pts.push(sp.anchors[0].point);
+  const firstAnchor = sp.anchors[0];
+  if (segments === 0 && firstAnchor) pts.push(firstAnchor.point);
   return pts;
 }
 export type BoundsMode = 'geometric' | 'preview';
@@ -399,11 +401,14 @@ export function translateNode(node: VectorNode, dx: number, dy: number): VectorN
 export function subpathToPathData(sp: Subpath): string {
   const n = sp.anchors.length;
   if (n === 0) return '';
-  let d = `M ${fmt(sp.anchors[0].point)}`;
+  const firstAnchor = sp.anchors[0];
+  if (!firstAnchor) return '';
+  let d = `M ${fmt(firstAnchor.point)}`;
   const segments = sp.closed ? n : n - 1;
   for (let i = 0; i < segments; i++) {
     const a = sp.anchors[i];
     const b = sp.anchors[(i + 1) % n];
+    if (a === undefined || b === undefined) continue;
     if (a.outHandle || b.inHandle) {
       d += ` C ${fmt(a.outHandle ?? a.point)} ${fmt(b.inHandle ?? b.point)} ${fmt(b.point)}`;
     } else {

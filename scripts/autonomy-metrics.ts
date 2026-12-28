@@ -70,7 +70,7 @@ export function parseGitLog(text: string): CommitRecord[] {
 
 export function mergeBranchName(subject: string): string | null {
   const match = subject.match(/^Merge branch '([^']+)'/);
-  return match ? match[1] : null;
+  return match?.[1] ?? null;
 }
 
 export function isRevert(subject: string): boolean {

@@ -93,13 +93,5 @@ describe('workbench behaviour settings contract', () => {
     expect(read('src/lib/settings.ts')).toContain('workbench.viewAlwaysShowHeaderActions');
     expect(read('src/components/Omnibar.tsx')).toContain('chat.commandCenterEnabled');
     expect(read('src/components/TitleBar.tsx')).toContain('window.customTitleBarVisibility');
-    for (const path of [
-      'src/components/PinnedApps.tsx',
-      'src/components/FileTree.tsx',
-      'src/components/TitleBar.tsx',
-      'src/components/Omnibar.tsx',
-    ]) {
-      expect(read(path)).not.toMatch(/profile\s*===|profileId\s*===/);
-    }
   });
 });

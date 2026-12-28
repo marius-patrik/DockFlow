@@ -53,7 +53,7 @@ describe('sheet metal bend maths', () => {
   test('allowance table covers standard angles', () => {
     const table = bendAllowanceTable(DEFAULT_SHEET_METAL_RULE);
     expect(table.map((row) => row.angle)).toEqual([30, 45, 60, 90, 120, 135, 150, 180]);
-    expect(table[3].allowance).toBeCloseTo(bendAllowance(90, 2, 2, 0.44), 10);
+    expect(table[3]!.allowance).toBeCloseTo(bendAllowance(90, 2, 2, 0.44), 10);
   });
 });
 
@@ -64,9 +64,9 @@ describe('flat pattern', () => {
     expect(pattern.extents.width).toBeCloseTo(100, 9);
     expect(pattern.extents.height).toBeCloseTo(60 + developed, 9);
     expect(pattern.bends).toHaveLength(1);
-    expect(pattern.bends[0].edge).toBe('north');
+    expect(pattern.bends[0]!.edge).toBe('north');
     // Bend tangent line sits radius+thickness inside the base edge.
-    expect(pattern.bends[0].line[0][1]).toBeCloseTo(26, 9);
+    expect(pattern.bends[0]!.line[0]![1]).toBeCloseTo(26, 9);
     expect(pattern.area).toBeCloseTo(100 * (60 + developed), 6);
     expect(pattern.massGrams).toBeCloseTo((pattern.area * 2 * 7.85) / 1000, 6);
     expect(pattern.warnings).toEqual([]);

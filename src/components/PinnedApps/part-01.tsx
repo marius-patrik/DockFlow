@@ -107,7 +107,11 @@ export function usePinnedContextActions() {
       const next = [...pinnedPanels];
       const targetIndex = index + delta;
       if (index < 0 || targetIndex < 0 || targetIndex >= next.length) return;
-      [next[index], next[targetIndex]] = [next[targetIndex], next[index]];
+      const currentItem = next[index];
+      const nextItem = next[targetIndex];
+      if (currentItem === undefined || nextItem === undefined) return;
+      next[index] = nextItem;
+      next[targetIndex] = currentItem;
       setPinnedPanels(next);
     };
     return [

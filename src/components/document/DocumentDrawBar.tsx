@@ -332,7 +332,7 @@ export function DocumentDrawBar({ editor, onClose }: { editor: Editor; onClose: 
               if (!activePen) return;
               const next = addPen(pens, { ...activePen, name: `${activePen.name} copy` });
               setPens(next);
-              setActivePenId(next[next.length - 1].id);
+              setActivePenId(next[next.length - 1]?.id ?? activePen.id);
             }}
           >
             {t('document.drawAddPen', 'Add pen')}
@@ -346,7 +346,7 @@ export function DocumentDrawBar({ editor, onClose }: { editor: Editor; onClose: 
               if (!activePen) return;
               const next = removePen(pens, activePen.id);
               setPens(next);
-              setActivePenId(next[0].id);
+              setActivePenId(next[0]?.id ?? activePen.id);
             }}
           >
             {t('document.drawRemovePen', 'Remove pen')}

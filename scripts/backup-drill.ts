@@ -222,7 +222,8 @@ async function main(): Promise<void> {
       now: new Date(Date.now() + 1000),
     });
     const bytes = readFileSync(tampered.dumpPath);
-    bytes[Math.floor(bytes.length / 2)] ^= 0xff;
+    const mid = Math.floor(bytes.length / 2);
+    bytes[mid] = (bytes[mid] ?? 0) ^ 0xff;
     writeFileSync(tampered.dumpPath, bytes);
     expectRefusal(
       'tampered dump refused by checksum',

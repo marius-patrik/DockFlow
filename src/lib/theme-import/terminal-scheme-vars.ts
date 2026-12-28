@@ -44,7 +44,7 @@ export function terminalSchemeVars(colours: TerminalSchemeColours): Record<strin
   set('--terminal-selection', colours.selection);
   colours.ansi.forEach((value, index) => {
     // Extra entries past the 16 ANSI slots have no registered var.
-    if (index < ANSI_VARS.length) set(ANSI_VARS[index], value);
+    if (index < ANSI_VARS.length) set(ANSI_VARS[index] ?? '', value);
   });
   set('--background', colours.background);
   set('--foreground', colours.foreground);

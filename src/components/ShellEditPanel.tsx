@@ -79,7 +79,7 @@ function PaletteItem({ elementId }: { elementId: string }) {
       selected && def.allowedRegions.includes(selected.region)
         ? selected.region
         : def.allowedRegions[0];
-    addShellElement(elementId, region);
+    if (region) addShellElement(elementId, region);
   };
 
   return (

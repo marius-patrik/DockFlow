@@ -545,7 +545,7 @@ export function CollaborationSection({
                     await commentReply.mutateAsync({
                       id: designId,
                       commentId: comment.id,
-                      body: replyBody[comment.id],
+                      body: replyBody[comment.id] ?? '',
                     });
                     setReplyBody({ ...replyBody, [comment.id]: '' });
                   })

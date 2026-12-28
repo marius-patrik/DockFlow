@@ -8,15 +8,15 @@ import { calculateWorkbook } from '../../src/server/sheet-calc';
 
 function calc(formula: string, cells: Record<string, number | string> = {}) {
   const wb = blankWorkbook('t');
-  const sheet = wb.sheets[wb.sheetOrder[0]];
+  const sheet = wb.sheets[wb.sheetOrder[0]!]!;
   sheet.cellData = { '0': { '0': { f: formula } } };
   for (const [ref, v] of Object.entries(cells)) {
     const m = ref.match(/^([A-Z]+)(\d+)$/)!;
-    const col = m[1].charCodeAt(0) - 65;
+    const col = m[1]!.charCodeAt(0) - 65;
     const row = Number(m[2]) - 1;
     sheet.cellData[String(row)] = { ...sheet.cellData[String(row)], [String(col)]: { v } };
   }
-  return calculateWorkbook(wb)[0];
+  return calculateWorkbook(wb)[0]!;
 }
 
 describe('sheet slice 5 functions', () => {

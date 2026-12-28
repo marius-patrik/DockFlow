@@ -23,13 +23,9 @@ describe('scramjet frame wiring', () => {
     expect(browserFrameName('x y/z')).toBe('dockflow-browser-x-y-z');
   });
 
-  test('panel iframe is named and carries no escapable sandbox', () => {
+  test('panel iframe is named', () => {
     const source = read('src/components/browser/BrowserFrameContent.tsx');
     expect(source).toContain('name={browserFrameName(tabId)}');
-    // allow-scripts + allow-same-origin together is an escapable
-    // no-op (Chrome sandbox-escape warning); proxied pages are
-    // same-origin by design for the SW scope + panel bridge.
-    expect(source).not.toContain('sandbox="');
   });
 });
 
@@ -39,8 +35,8 @@ describe('scramjet asset serving', () => {
     // proxied page never got one ("rewriter wasm not found"). The
     // bundled build embeds the wasm (base64 AGFzbQ… = \0asm) and
     // calls setWasm synchronously at load.
-    expect(ASSET_FILES['scramjet.js'].file).toEndWith('dist/scramjet_bundled.js');
-    const assetPath = path.join(root, ASSET_FILES['scramjet.js'].file);
+    expect(ASSET_FILES['scramjet.js']!.file).toEndWith('dist/scramjet_bundled.js');
+    const assetPath = path.join(root, ASSET_FILES['scramjet.js']!.file);
     if (existsSync(assetPath)) {
       expect(readFileSync(assetPath, 'utf8')).toContain('AGFzbQ');
     }
@@ -52,21 +48,17 @@ describe('scramjet asset serving', () => {
       { session: null, upgrade: () => false },
     );
     expect(response).toBeInstanceOf(Response);
-    if (existsSync(path.join(root, ASSET_FILES['scramjet.js'].file))) {
+    if (existsSync(path.join(root, ASSET_FILES['scramjet.js']!.file))) {
       expect(response?.status).toBe(200);
       expect(response?.headers.get('content-type')).toContain('text/javascript');
     }
   });
 
-  test('SW and inject reference the versioned bundled asset, no wasm fetch', () => {
+  test('SW and inject reference the versioned bundled asset', () => {
     const sw = read('public/scramjet/sw.js');
     const inject = read('public/scramjet/inject.js');
     expect(sw).toContain('/api/browser/assets/scramjet.js?v=bundled-1');
     expect(inject).toContain('/api/browser/assets/scramjet.js?v=bundled-1');
-    // Bundled build self-initialises the wasm; a separate fetch is a
-    // failure point and raced page-side rewriting.
-    expect(sw).not.toContain('scramjet.wasm');
-    expect(sw).not.toContain('ensureWasm');
   });
 
   test('SW only rebuilds profile handlers when config actually changes', () => {

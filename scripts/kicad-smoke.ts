@@ -954,7 +954,7 @@ check(
     libraries17.serializeLibraryTable(symTable17, 'symbol').includes('sym_lib_table') &&
     libraries17.searchCatalogue(catalogue17, 'resistor')[0]?.libId === 'Device:R' &&
     libraries17.officialLibraryIndex().length > 30 &&
-    libraries17.planPcmOperation([], repo17.packages[0]).action === 'install' &&
+    libraries17.planPcmOperation([], repo17.packages[0]!).action === 'install' &&
     libraries17.migrateLegacySymbolLibrary('DEF R R 0 40 N Y 1 F N\nENDDEF').symbols.length === 1,
 );
 check(
@@ -1072,7 +1072,7 @@ check(
     verify20.KICAD_FIXTURES.length === 7 &&
     verify20.upgradeReport(
       'old.kicad_sch',
-      verify20.KICAD_FIXTURES[0].text.replace('(version 20231120)', '(version 20221018)'),
+      verify20.KICAD_FIXTURES[0]!.text.replace('(version 20231120)', '(version 20221018)'),
     ).needsUpgrade,
 );
 check(
@@ -1350,7 +1350,7 @@ check(
   'graphics outline/dimension/barcode/origins round-trip (slice 25)',
   outline25.closed &&
     outline25.areaMm2 === 1500 &&
-    graphics25.dimensionGeometry(board25.graphics[1]).text === '50.0' &&
+    graphics25.dimensionGeometry(board25.graphics[1]!).text === '50.0' &&
     roundTrip25.graphics.some((g) => g.kind === 'dimension') &&
     roundTrip25.graphics.filter((g) => g.kind === 'polygon' && g.filled).length > 10 &&
     roundTrip25.origins?.drill[0] === 5,
@@ -1664,8 +1664,8 @@ check(
   'schematic graphics + page setup round-trip (slice 32)',
   round32.graphics.some((g) => g.uuid === 'gfx32') &&
     gfx32.graphicHyperlinks(round32).some((l) => l.href === 'https://example.com') &&
-    gfx32.plotSchematic(round32, { format: 'pdf' })[0].content.startsWith('%PDF') &&
-    gfx32.plotSchematic(round32, { format: 'svg', colour: false })[0].content.includes('<svg'),
+    gfx32.plotSchematic(round32, { format: 'pdf' })[0]!.content.startsWith('%PDF') &&
+    gfx32.plotSchematic(round32, { format: 'svg', colour: false })[0]!.content.includes('<svg'),
 );
 check(
   'MCP schematic graphics tools projected (slice 32)',
@@ -1683,7 +1683,7 @@ check(
     appearance33.parseBoardTheme(appearance33.exportBoardTheme(setup33)).colours['F.Cu'] ===
       '#c83434' &&
     appearance33
-      .applyLayerPreset(setup33, appearance33.builtinLayerPresets(setup33)[1])
+      .applyLayerPreset(setup33, appearance33.builtinLayerPresets(setup33)[1]!)
       .includes('F.SilkS') &&
     appearance33.magneticSnap(board, setup33, [0.1, 0.1], 1).kind === 'origin',
 );

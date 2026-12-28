@@ -314,7 +314,7 @@ export function runCadScript(design: CadDesign, script: string): CadScriptResult
       errors.push(`cannot parse: ${line}`);
       continue;
     }
-    const [, op, argText] = match;
+    const [, op, argText = ''] = match;
     const args = argText
       .split(',')
       .map((a) => a.trim())
@@ -497,7 +497,7 @@ export function formatCadLength(prefs: CadPreferences, mm: number): string {
   const factors: Record<string, number> = { mm: 1, cm: 0.1, m: 0.001, in: 1 / 25.4, ft: 1 / 304.8 };
   const unit = prefs.units in factors ? prefs.units : 'mm';
   const precision = Math.min(6, Math.max(0, Math.round(prefs.precision || 0)));
-  return `${(mm * factors[unit]).toFixed(precision)} ${unit}`;
+  return `${(mm * (factors[unit] ?? 0)).toFixed(precision)} ${unit}`;
 }
 
 /** Viewport pixel-ratio cap from graphics quality (stock high = 2). */

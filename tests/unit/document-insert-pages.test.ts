@@ -43,7 +43,7 @@ describe('cover page build', () => {
         expect(typeof block.attrs?.coverField).toBe('string');
         expect(block.attrs?.coverTemplate).toBe(template.id);
       }
-      const last = blocks[blocks.length - 1];
+      const last = blocks[blocks.length - 1]!;
       expect(last.attrs?.pageBreakBefore).toBe(true);
       const title = blocks.find((block) => block.attrs?.coverField === 'title');
       expect(title?.type).toBe('heading');
@@ -53,7 +53,7 @@ describe('cover page build', () => {
 
   test('unknown template falls back to classic; empty fields omitted', () => {
     const blocks = buildCoverPage('nope', { ...PROPS, subtitle: '', company: '' });
-    expect(blocks[0].attrs?.coverTemplate).toBe('classic');
+    expect(blocks[0]!.attrs?.coverTemplate).toBe('classic');
     expect(blocks.some((block) => block.attrs?.coverField === 'subtitle')).toBe(false);
     expect(blocks.some((block) => block.attrs?.coverField === 'company')).toBe(false);
   });

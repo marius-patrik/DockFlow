@@ -13,7 +13,7 @@ import {
 
 function fixture(): SheetWorkbook {
   const wb = blankWorkbook('Data');
-  const sheet = wb.sheets[wb.sheetOrder[0]];
+  const sheet = wb.sheets[wb.sheetOrder[0]!]!;
   sheet.name = 'Data';
   sheet.cellData = {
     '0': { '0': { v: 'Name' }, '1': { v: 'Score' }, '2': { v: 'Day' } },
@@ -26,7 +26,7 @@ function fixture(): SheetWorkbook {
 }
 
 const col = (wb: SheetWorkbook, c: number, rows = 5) => {
-  const sheet = wb.sheets[wb.sheetOrder[0]];
+  const sheet = wb.sheets[wb.sheetOrder[0]!]!;
   return Array.from({ length: rows }, (_, r) => sheet.cellData[String(r)]?.[String(c)]?.v ?? null);
 };
 
@@ -65,7 +65,7 @@ describe('sheet sort', () => {
   test('cell colour sort brings chosen colour first', () => {
     const wb = fixture();
     wb.styles = { red: { bg: { rgb: '#ff0000' } }, blue: { bg: { rgb: '#0000ff' } } };
-    const sheet = wb.sheets[wb.sheetOrder[0]];
+    const sheet = wb.sheets[wb.sheetOrder[0]!]!;
     (sheet.cellData['1'] as Record<string, object>)['0'] = { v: 'banana', s: 'red' };
     (sheet.cellData['2'] as Record<string, object>)['0'] = { v: 'Apple', s: 'blue' };
     const { workbook } = sortRange(wb, {
@@ -76,14 +76,14 @@ describe('sheet sort', () => {
   });
   test('left-to-right orientation', () => {
     const wb = blankWorkbook('X');
-    const sheet = wb.sheets[wb.sheetOrder[0]];
+    const sheet = wb.sheets[wb.sheetOrder[0]!]!;
     sheet.cellData = { '0': { '0': { v: 3 }, '1': { v: 1 }, '2': { v: 2 } } };
     const { workbook } = sortRange(wb, {
       range: 'A1:C1',
       orientation: 'leftToRight',
       levels: [{ index: 0 }],
     });
-    const s = workbook.sheets[workbook.sheetOrder[0]];
+    const s = workbook.sheets[workbook.sheetOrder[0]!]!;
     expect([0, 1, 2].map((c) => s.cellData['0']?.[String(c)]?.v)).toEqual([1, 2, 3]);
   });
 });
@@ -96,11 +96,11 @@ describe('sheet filter', () => {
     });
     expect(visible).toBe(2);
     expect(hidden).toBe(2);
-    const sheet = workbook.sheets[workbook.sheetOrder[0]];
+    const sheet = workbook.sheets[workbook.sheetOrder[0]!]!;
     expect(sheet.rowData['1']?.hd).toBe(1);
     expect(sheet.rowData['2']?.hd).toBeUndefined();
     const cleared = clearFilter(workbook, {}).workbook;
-    const s2 = cleared.sheets[cleared.sheetOrder[0]];
+    const s2 = cleared.sheets[cleared.sheetOrder[0]!]!;
     expect(s2.rowData['1']?.hd).toBeUndefined();
   });
   test('top10 and above-average numeric filters', () => {
@@ -114,7 +114,7 @@ describe('sheet filter', () => {
   });
   test('advanced filter OR criteria + copy to + unique', () => {
     const wb = fixture();
-    const sheet = wb.sheets[wb.sheetOrder[0]];
+    const sheet = wb.sheets[wb.sheetOrder[0]!]!;
     sheet.cellData['6'] = { '0': { v: 'Name' }, '1': { v: 'Score' } };
     sheet.cellData['7'] = { '0': { v: 'apple*' } };
     sheet.cellData['8'] = { '1': { v: '>=20' } };
@@ -139,7 +139,7 @@ describe('sheet data tools', () => {
     expect(removed).toBe(0);
     expect(remaining).toBe(3);
     const wb = fixture();
-    const sheet = wb.sheets[wb.sheetOrder[0]];
+    const sheet = wb.sheets[wb.sheetOrder[0]!]!;
     (sheet.cellData['3'] as Record<string, object>)['0'] = { v: 'Apple' };
     const again = removeDuplicates(wb, { range: 'A1:B4', columns: [0], hasHeaders: true });
     expect(again.removed).toBe(1);
@@ -147,7 +147,7 @@ describe('sheet data tools', () => {
   });
   test('text to columns delimited with qualifier and coercion', () => {
     const wb = blankWorkbook('X');
-    const sheet = wb.sheets[wb.sheetOrder[0]];
+    const sheet = wb.sheets[wb.sheetOrder[0]!]!;
     sheet.cellData = {
       '0': { '0': { v: '"a,b",42,TRUE' } },
       '1': { '0': { v: 'x,007,50%' } },
@@ -164,10 +164,10 @@ describe('sheet data tools', () => {
   });
   test('text to columns fixed width to destination', () => {
     const wb = blankWorkbook('X');
-    const sheet = wb.sheets[wb.sheetOrder[0]];
+    const sheet = wb.sheets[wb.sheetOrder[0]!]!;
     sheet.cellData = { '0': { '0': { v: 'AB  123' } } };
     const { workbook } = textToColumns(wb, { range: 'A1', widths: [4], destination: 'C1' });
-    const s = workbook.sheets[workbook.sheetOrder[0]];
+    const s = workbook.sheets[workbook.sheetOrder[0]!]!;
     expect(s.cellData['0']?.['2']?.v).toBe('AB');
     expect(s.cellData['0']?.['3']?.v).toBe(123);
   });

@@ -83,7 +83,11 @@ export function RowFormDialog({
     const values: Row = {};
     for (const column of columns) {
       if (!initial && omit[column.name]) continue;
-      values[column.name] = parseValue(column, drafts[column.name] ?? '', nulls[column.name]);
+      values[column.name] = parseValue(
+        column,
+        drafts[column.name] ?? '',
+        nulls[column.name] ?? false,
+      );
     }
     if (initial) {
       const pk = Object.fromEntries(

@@ -79,7 +79,7 @@ export function parseTypstInlines(input: string): TiptapNode[] {
             }
           }
           out.push(
-            ...parseTypstInlines(m[4]).map((node) => ({
+            ...parseTypstInlines(m[4] ?? '').map((node) => ({
               ...node,
               marks: [
                 ...(node.marks ?? []),
@@ -95,7 +95,7 @@ export function parseTypstInlines(input: string): TiptapNode[] {
         handle: (m) => {
           const styleId = normalizeStyleId(m[1], 'character', getActiveCatalogue());
           out.push(
-            ...parseTypstInlines(m[2]).map((node) =>
+            ...parseTypstInlines(m[2] ?? '').map((node) =>
               styleId
                 ? {
                     ...node,
@@ -110,7 +110,7 @@ export function parseTypstInlines(input: string): TiptapNode[] {
         re: /^#strike\[#strike\[([^\]]*)\]\]/,
         handle: (m) =>
           out.push(
-            ...parseTypstInlines(m[1]).map((node) => ({
+            ...parseTypstInlines(m[1] ?? '').map((node) => ({
               ...node,
               marks: [...(node.marks ?? []), { type: 'doubleStrike' }],
             })),
@@ -130,9 +130,9 @@ export function parseTypstInlines(input: string): TiptapNode[] {
                     ? 'smallCaps'
                     : m[1] === 'hide'
                       ? 'hiddenText'
-                      : m[1];
+                      : (m[1] ?? 'underline');
           out.push(
-            ...parseTypstInlines(m[2]).map((node) => ({
+            ...parseTypstInlines(m[2] ?? '').map((node) => ({
               ...node,
               marks: [...(node.marks ?? []), { type }],
             })),
@@ -146,7 +146,7 @@ export function parseTypstInlines(input: string): TiptapNode[] {
         handle: (m) => {
           const colour = /paint: rgb\("(#[0-9a-fA-F]{6})"\)/.exec(m[1] ?? '')?.[1];
           out.push(
-            ...parseTypstInlines(m[2]).map((node) => ({
+            ...parseTypstInlines(m[2] ?? '').map((node) => ({
               ...node,
               marks: [
                 ...(node.marks ?? []),
@@ -168,11 +168,11 @@ export function parseTypstInlines(input: string): TiptapNode[] {
       {
         re: /^#underline\(stroke: \(((?:[^()]|\([^)]*\))*)\)\)\[(?:\/\* underline-style: wavy \*\/)?((?:[^[\]]|\[[^\]]*\])*)\]/,
         handle: (m) => {
-          const colour = /paint: rgb\("(#[0-9a-fA-F]{6})"\)/.exec(m[1])?.[1];
-          const dash = /dash: "([a-z-]+)"/.exec(m[1])?.[1] ?? null;
+          const colour = /paint: rgb\("(#[0-9a-fA-F]{6})"\)/.exec(m[1] ?? '')?.[1];
+          const dash = /dash: "([a-z-]+)"/.exec(m[1] ?? '')?.[1] ?? null;
           const wavy = m[0].includes('underline-style: wavy');
           out.push(
-            ...parseTypstInlines(m[2]).map((node) => ({
+            ...parseTypstInlines(m[2] ?? '').map((node) => ({
               ...node,
               marks: [
                 ...(node.marks ?? []),
@@ -195,24 +195,24 @@ export function parseTypstInlines(input: string): TiptapNode[] {
         // #text(font: "…", size: Npt, fill: rgb("…"))[…] in any subset/order.
         re: /^#text\(((?:[^()]|\([^)]*\))*)\)\[((?:[^[\]]|\[(?:[^[\]]|\[[^\]]*\])*\])*)\]/,
         handle: (m) => {
-          const font = /font: "((?:[^"\\]|\\.)*)"/.exec(m[1])?.[1];
-          const size = /size: ([0-9.]+)pt/.exec(m[1])?.[1];
-          const tracking = /tracking: (-?[0-9.]+)pt/.exec(m[1])?.[1];
-          const kerning = /kerning: true/.test(m[1]);
-          const fill = /fill: rgb\("(#[0-9a-fA-F]{6})"\)/.exec(m[1])?.[1];
-          const featureDict = /features: \(([^)]*)\)/.exec(m[1])?.[1];
+          const font = /font: "((?:[^"\\]|\\.)*)"/.exec(m[1] ?? '')?.[1];
+          const size = /size: ([0-9.]+)pt/.exec(m[1] ?? '')?.[1];
+          const tracking = /tracking: (-?[0-9.]+)pt/.exec(m[1] ?? '')?.[1];
+          const kerning = /kerning: true/.test(m[1] ?? '');
+          const fill = /fill: rgb\("(#[0-9a-fA-F]{6})"\)/.exec(m[1] ?? '')?.[1];
+          const featureDict = /features: \(([^)]*)\)/.exec(m[1] ?? '')?.[1];
           const featureMap: Record<string, number> = {};
           if (featureDict) {
             for (const entry of featureDict.matchAll(/"([a-z0-9]{4})":\s*([01])/g)) {
-              featureMap[entry[1]] = Number(entry[2]);
+              featureMap[entry[1] ?? ''] = Number(entry[2]);
             }
           }
           const openType = characterFormatFromOpenTypeFeatures(featureMap);
-          const lang = /lang: "([a-z]{2,3})"/.exec(m[1])?.[1];
-          const region = /region: "([A-Z]{2})"/.exec(m[1])?.[1];
+          const lang = /lang: "([a-z]{2,3})"/.exec(m[1] ?? '')?.[1];
+          const region = /region: "([A-Z]{2})"/.exec(m[1] ?? '')?.[1];
           const language = lang ? (region ? `${lang}-${region}` : lang) : null;
           out.push(
-            ...parseTypstInlines(m[2]).map((node) => {
+            ...parseTypstInlines(m[2] ?? '').map((node) => {
               const marks = [...(node.marks ?? [])];
               if (font || size || tracking || kerning || featureDict || language) {
                 marks.push({
@@ -241,7 +241,7 @@ export function parseTypstInlines(input: string): TiptapNode[] {
         re: /^#(highlight|text)\(fill: rgb\("(#[0-9a-fA-F]{6})"\)\)\[([^\]]*)\]/,
         handle: (m) =>
           out.push(
-            ...parseTypstInlines(m[3]).map((node) => ({
+            ...parseTypstInlines(m[3] ?? '').map((node) => ({
               ...node,
               marks:
                 m[1] === 'highlight'
@@ -258,7 +258,7 @@ export function parseTypstInlines(input: string): TiptapNode[] {
         re: /^\*([^*]+)\*/,
         handle: (m) =>
           out.push(
-            ...parseTypstInlines(m[1]).map((node) => ({
+            ...parseTypstInlines(m[1] ?? '').map((node) => ({
               ...node,
               marks: [...(node.marks ?? []), { type: 'bold' }],
             })),
@@ -268,7 +268,7 @@ export function parseTypstInlines(input: string): TiptapNode[] {
         re: /^_([^_]+)_/,
         handle: (m) =>
           out.push(
-            ...parseTypstInlines(m[1]).map((node) => ({
+            ...parseTypstInlines(m[1] ?? '').map((node) => ({
               ...node,
               marks: [...(node.marks ?? []), { type: 'italic' }],
             })),
@@ -276,7 +276,7 @@ export function parseTypstInlines(input: string): TiptapNode[] {
       },
       {
         re: /^`([^`]+)`/,
-        handle: (m) => out.push(textNode(m[1], [{ type: 'code' }])),
+        handle: (m) => out.push(textNode(m[1] ?? '', [{ type: 'code' }])),
       },
     ];
     // Character-advanced wrappers (#box effect/shading/border, #scale,
@@ -299,7 +299,7 @@ export function parseTypstInlines(input: string): TiptapNode[] {
         }
         args = rest.slice(start, i);
       }
-      if (rest[i] === '[') wrapper = { name: wrapperHead[1], args, open: i };
+      if (rest[i] === '[') wrapper = { name: wrapperHead[1] ?? '', args, open: i };
     }
     if (wrapper) {
       const open = wrapper.open;
@@ -358,7 +358,7 @@ export function parseTypstInlines(input: string): TiptapNode[] {
             const last = (argsList[argsList.length - 1] ?? '').trim();
             if (last.startsWith('[') && last.endsWith(']')) base = last.slice(1, -1);
           }
-          attrs = { rubyText: decodeURIComponent(ruby[2]), rubyAlign: ruby[1] };
+          attrs = { rubyText: decodeURIComponent(ruby[2] ?? ''), rubyAlign: ruby[1] };
           inner = base;
         } else if (wrapper.name === 'box' && eastAsian) {
           attrs = { eastAsianLayout: eastAsian[1] };
@@ -367,7 +367,7 @@ export function parseTypstInlines(input: string): TiptapNode[] {
           attrs = { enclose: enclose[1], encloseStyle: enclose[2] };
           inner = inner.slice(enclose[0].length);
         } else if (wrapper.name === 'box' && effect) {
-          attrs = { textEffect: effect[1], effectColor: effect[2].toLowerCase() };
+          attrs = { textEffect: effect[1], effectColor: effect[2]!.toLowerCase() };
           inner = inner.slice(effect[0].length);
         } else if (wrapper.name === 'box' && args) {
           const fill = /fill: rgb\("(#[0-9a-fA-F]{6})"\)/.exec(args)?.[1];

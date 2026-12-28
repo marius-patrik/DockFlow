@@ -38,7 +38,10 @@ export function SlideShowSection(props: SlideShowSectionProps) {
       <input
         type="checkbox"
         checked={value}
-        onChange={(e) => set({ ...patch, [Object.keys(patch)[0]]: e.target.checked })}
+        onChange={(e) => {
+          const key = Object.keys(patch)[0];
+          if (key) set({ ...patch, [key]: e.target.checked });
+        }}
       />
       {label}
     </label>
@@ -288,7 +291,10 @@ export function SlideShowSection(props: SlideShowSectionProps) {
           type="button"
           className={buttonClass}
           onClick={() => {
-            const ids = showSequence(deck).map((i) => deck.slides[i].id);
+            const ids = showSequence(deck).flatMap((i) => {
+              const slide = deck.slides[i];
+              return slide ? [slide.id] : [];
+            });
             props.onReplaceDeck(createCustomShow(deck, customName, ids));
             setCustomName('');
           }}

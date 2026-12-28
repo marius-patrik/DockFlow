@@ -33,8 +33,8 @@ describe('computeTilingRects exact partition', () => {
             if (id === 'monocle') continue;
             for (let i = 0; i < count; i++) {
               for (let j = i + 1; j < count; j++) {
-                const a = rects[i];
-                const b = rects[j];
+                const a = rects[i]!;
+                const b = rects[j]!;
                 const overlapX = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
                 const overlapY = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
                 expect(overlapX <= 0 || overlapY <= 0).toBe(true);
@@ -50,6 +50,6 @@ describe('computeTilingRects exact partition', () => {
     const rects = computeTilingRects('columns', 3, { x: 0, y: 0, width: 801, height: 100 }, 8);
     const total = rects.reduce((sum, rect) => sum + rect.width, 0) + 8 * 2;
     expect(total).toBe(801);
-    expect(rects[2].x + rects[2].width).toBe(801);
+    expect(rects[2]!.x + rects[2]!.width).toBe(801);
   });
 });

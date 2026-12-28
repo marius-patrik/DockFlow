@@ -158,13 +158,13 @@ export function useIllustratorFinish(prev: ReturnType<typeof useIllustratorSelec
       setStatus(closed ? 'Pencil closed path' : 'Pencil path');
       return;
     }
+    const firstPoint = points[0];
+    const lastPoint = points[points.length - 1];
     const close =
       points.length > 3 &&
-      Math.hypot(
-        points[0].x - points[points.length - 1].x,
-        points[0].y - points[points.length - 1].y,
-      ) <
-        12 / view.scale;
+      firstPoint !== undefined &&
+      lastPoint !== undefined &&
+      Math.hypot(firstPoint.x - lastPoint.x, firstPoint.y - lastPoint.y) < 12 / view.scale;
     if (close) {
       const recognised = recogniseShape(points);
       const xs = points.map((pt) => pt.x);
@@ -241,7 +241,7 @@ export function useIllustratorFinish(prev: ReturnType<typeof useIllustratorSelec
       const result = joinWithBrush(doc, points, radius);
       if (result.joinedIds.length) {
         commit(result.document);
-        selectOnly(result.joinedIds[0]);
+        selectOnly(result.joinedIds[0] ?? null);
         setStatus('Joined');
       } else setStatus('Join: brush over two endpoints');
       return;
@@ -273,8 +273,8 @@ export function useIllustratorFinish(prev: ReturnType<typeof useIllustratorSelec
     }
     const target =
       (selected && (selected.kind === 'path' || selected.kind === 'shape') ? selected : null) ??
-      hitNode(doc, points[0]) ??
-      hitNode(doc, points[Math.floor(points.length / 2)]);
+      hitNode(doc, points[0] ?? { x: 0, y: 0 }) ??
+      hitNode(doc, points[Math.floor(points.length / 2)] ?? { x: 0, y: 0 });
     if (!target) {
       setStatus('Drag over artwork');
       return;
@@ -293,7 +293,7 @@ export function useIllustratorFinish(prev: ReturnType<typeof useIllustratorSelec
       const nodes = [...doc.nodes];
       nodes.splice(at, 1, ...pieces);
       commit({ ...doc, nodes });
-      if (pieces[0]) selectOnly(pieces[0].id);
+      if (pieces[0]) selectOnly(pieces[0]?.id ?? null);
       setStatus('Path erased');
     } else if (toolId === 'knife') {
       const pieces = knifeCut(target, points, alt);
@@ -302,7 +302,7 @@ export function useIllustratorFinish(prev: ReturnType<typeof useIllustratorSelec
         const nodes = [...doc.nodes];
         nodes.splice(at, 1, ...pieces);
         commit({ ...doc, nodes });
-        selectOnly(pieces[0].id);
+        selectOnly(pieces[0]?.id ?? null);
         setStatus(`Knife cut into ${pieces.length}`);
       } else setStatus('Knife: drag through an object');
     }

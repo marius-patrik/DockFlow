@@ -53,6 +53,7 @@ export function densifySubpaths(subpaths: Subpath[], maxSegment: number): Subpat
     for (let i = 0; i < count; i++) {
       const a = flat[i];
       const b = flat[(i + 1) % flat.length];
+      if (a === undefined || b === undefined) continue;
       points.push(a);
       const dist = Math.hypot(b.x - a.x, b.y - a.y);
       const steps = Math.min(64, Math.floor(dist / Math.max(maxSegment, 0.5)));
@@ -63,7 +64,8 @@ export function densifySubpaths(subpaths: Subpath[], maxSegment: number): Subpat
         });
       }
     }
-    if (!sp.closed && flat.length > 0) points.push(flat[flat.length - 1]);
+    const lastFlat = flat[flat.length - 1];
+    if (!sp.closed && lastFlat) points.push(lastFlat);
     return { closed: sp.closed, anchors: points.map((point) => ({ point })) };
   });
 }
@@ -230,12 +232,13 @@ export function offsetPolygon(points: Vec[], offset: number): Vec[] {
   for (let i = 0; i < n; i++) {
     const a = points[i];
     const b = points[(i + 1) % n];
+    if (a === undefined || b === undefined) continue;
     area += a.x * b.y - b.x * a.y;
   }
   const sign = area >= 0 ? 1 : -1;
   return points.map((p, i) => {
-    const prev = points[(i - 1 + n) % n];
-    const next = points[(i + 1) % n];
+    const prev = points[(i - 1 + n) % n] ?? p;
+    const next = points[(i + 1) % n] ?? p;
     const edgeNormal = (a: Vec, b: Vec): Vec => {
       const dx = b.x - a.x;
       const dy = b.y - a.y;
@@ -267,8 +270,8 @@ export function offsetSubpaths(subpaths: Subpath[], offset: number): Subpath[] {
       return {
         closed: false,
         anchors: flat.map((point, i) => {
-          const a = flat[Math.max(0, i - 1)];
-          const b = flat[Math.min(flat.length - 1, i + 1)];
+          const a = flat[Math.max(0, i - 1)] ?? point;
+          const b = flat[Math.min(flat.length - 1, i + 1)] ?? point;
           const dx = b.x - a.x;
           const dy = b.y - a.y;
           const len = Math.hypot(dx, dy) || 1;
@@ -292,8 +295,8 @@ export function outlineStrokeSubpaths(subpaths: Subpath[], weight: number): Subp
     }
     const side = (sign: number): Vec[] =>
       flat.map((point, i) => {
-        const a = flat[Math.max(0, i - 1)];
-        const b = flat[Math.min(flat.length - 1, i + 1)];
+        const a = flat[Math.max(0, i - 1)] ?? point;
+        const b = flat[Math.min(flat.length - 1, i + 1)] ?? point;
         const dx = b.x - a.x;
         const dy = b.y - a.y;
         const len = Math.hypot(dx, dy) || 1;
@@ -316,6 +319,7 @@ function roundCornersSubpaths(subpaths: Subpath[], radius: number): Subpath[] {
       const prev = pts[(i - 1 + n) % n];
       const p = pts[i];
       const next = pts[(i + 1) % n];
+      if (prev === undefined || p === undefined || next === undefined) continue;
       const dPrev = Math.hypot(p.x - prev.x, p.y - prev.y);
       const dNext = Math.hypot(next.x - p.x, next.y - p.y);
       const r = Math.min(radius, dPrev / 2, dNext / 2);
@@ -358,6 +362,7 @@ function scribbleSubpaths(
       for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
         const a = poly[i];
         const b = poly[j];
+        if (a === undefined || b === undefined) continue;
         if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x)
           hit = !hit;
       }
@@ -416,12 +421,14 @@ function arrowheadSubpaths(
     const px = -uy;
     const py = ux;
     if (kind === 'circle')
-      return ellipseSubpaths({
-        x: tip.x - size / 2,
-        y: tip.y - size / 2,
-        width: size,
-        height: size,
-      })[0];
+      return (
+        ellipseSubpaths({
+          x: tip.x - size / 2,
+          y: tip.y - size / 2,
+          width: size,
+          height: size,
+        })[0] ?? null
+      );
     if (kind === 'bar') {
       return {
         closed: false,
@@ -450,10 +457,15 @@ function arrowheadSubpaths(
   };
   for (const sp of subpaths) {
     if (sp.closed || sp.anchors.length < 2) continue;
-    const first = sp.anchors[0].point;
-    const second = sp.anchors[1].point;
-    const last = sp.anchors[sp.anchors.length - 1].point;
-    const beforeLast = sp.anchors[sp.anchors.length - 2].point;
+    const firstAnchor = sp.anchors[0];
+    const secondAnchor = sp.anchors[1];
+    const lastAnchor = sp.anchors[sp.anchors.length - 1];
+    const beforeLastAnchor = sp.anchors[sp.anchors.length - 2];
+    if (!firstAnchor || !secondAnchor || !lastAnchor || !beforeLastAnchor) continue;
+    const first = firstAnchor.point;
+    const second = secondAnchor.point;
+    const last = lastAnchor.point;
+    const beforeLast = beforeLastAnchor.point;
     const startHead = head(first, second, effect.start);
     const endHead = head(last, beforeLast, effect.end);
     if (startHead) extra.push(startHead);
@@ -533,6 +545,7 @@ export function applyGeometryEffect(
         for (let i = 0; i < count; i++) {
           const a = flat[i];
           const b = flat[(i + 1) % flat.length];
+          if (a === undefined || b === undefined) continue;
           const dx = b.x - a.x;
           const dy = b.y - a.y;
           const len = Math.hypot(dx, dy) || 1;
@@ -548,7 +561,8 @@ export function applyGeometryEffect(
             });
           }
         }
-        if (!sp.closed && flat.length) points.push(flat[flat.length - 1]);
+        const lastFlat = flat[flat.length - 1];
+        if (!sp.closed && lastFlat) points.push(lastFlat);
         return { closed: sp.closed, anchors: points.map((point) => ({ point })) };
       });
     }
@@ -780,7 +794,11 @@ export function moveEffect(
       const index = effects.findIndex((effect) => effect.id === effectId);
       const target = index + direction;
       if (index < 0 || target < 0 || target >= effects.length) return node;
-      [effects[index], effects[target]] = [effects[target], effects[index]];
+      const currentEffect = effects[index];
+      const targetEffect = effects[target];
+      if (!currentEffect || !targetEffect) return node;
+      effects[index] = targetEffect;
+      effects[target] = currentEffect;
       return { ...node, appearance: { ...node.appearance, effects } };
     }),
   };

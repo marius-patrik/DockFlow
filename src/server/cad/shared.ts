@@ -491,7 +491,7 @@ export function ensureRenderMesh(result: CadRecomputeResult): CadRecomputeResult
     [max[0], max[1], max[2]],
     [min[0], max[1], max[2]],
   ];
-  const faces = [
+  const faces: Array<[number, number, number, number]> = [
     [0, 1, 2, 3],
     [4, 7, 6, 5],
     [0, 4, 5, 1],

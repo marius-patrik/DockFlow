@@ -143,7 +143,9 @@ export function useCadToolbar(ctx: CadToolbarContext) {
       setError(
         result
           ? `Measure: volume ${result.mass.volume.toFixed(1)} mm³ · size ${result.mass.bbox.max
-              .map((value, i) => formatCadLength(cadPrefs, value - result.mass.bbox.min[i]))
+              .map((value, i) =>
+                formatCadLength(cadPrefs, value - (result.mass.bbox.min[i] ?? value)),
+              )
               .join(' × ')}`
           : 'Measure: recompute first',
       ),
@@ -205,7 +207,7 @@ export function useCadToolbar(ctx: CadToolbarContext) {
               addConstraint({
                 id: nextConstraintId(),
                 kind: 'horizontal',
-                entity: selectedEntities[0],
+                entity: selectedEntities[0] ?? 0,
               }),
           },
           {
@@ -216,7 +218,7 @@ export function useCadToolbar(ctx: CadToolbarContext) {
               addConstraint({
                 id: nextConstraintId(),
                 kind: 'vertical',
-                entity: selectedEntities[0],
+                entity: selectedEntities[0] ?? 0,
               }),
           },
           {
@@ -225,14 +227,14 @@ export function useCadToolbar(ctx: CadToolbarContext) {
             disabled: selectedEntities.length !== 1,
             onSelect: () => {
               const entity =
-                sketch?.kind === 'sketch' ? sketch.entities[selectedEntities[0]] : null;
+                sketch?.kind === 'sketch' ? sketch.entities[selectedEntities[0] ?? 0] : null;
               if (!entity) return;
               const [x1, y1] = entityPoint(entity, 'start');
               const [x2, y2] = entityPoint(entity, 'end');
               addConstraint({
                 id: nextConstraintId(),
                 kind: entity.type === 'circle' ? 'diameter' : 'length',
-                entity: selectedEntities[0],
+                entity: selectedEntities[0] ?? 0,
                 value: entity.type === 'circle' ? entity.r * 2 : Math.hypot(x2 - x1, y2 - y1),
               });
             },
@@ -245,8 +247,8 @@ export function useCadToolbar(ctx: CadToolbarContext) {
               addConstraint({
                 id: nextConstraintId(),
                 kind: 'parallel',
-                a: selectedEntities[0],
-                b: selectedEntities[1],
+                a: selectedEntities[0] ?? 0,
+                b: selectedEntities[1] ?? 0,
               }),
           },
           {
@@ -257,8 +259,8 @@ export function useCadToolbar(ctx: CadToolbarContext) {
               addConstraint({
                 id: nextConstraintId(),
                 kind: 'perpendicular',
-                a: selectedEntities[0],
-                b: selectedEntities[1],
+                a: selectedEntities[0] ?? 0,
+                b: selectedEntities[1] ?? 0,
               }),
           },
           {
@@ -269,8 +271,8 @@ export function useCadToolbar(ctx: CadToolbarContext) {
               addConstraint({
                 id: nextConstraintId(),
                 kind: 'equal',
-                a: selectedEntities[0],
-                b: selectedEntities[1],
+                a: selectedEntities[0] ?? 0,
+                b: selectedEntities[1] ?? 0,
               }),
           },
           {
@@ -281,8 +283,8 @@ export function useCadToolbar(ctx: CadToolbarContext) {
               addConstraint({
                 id: nextConstraintId(),
                 kind: 'tangent',
-                a: selectedEntities[0],
-                b: selectedEntities[1],
+                a: selectedEntities[0] ?? 0,
+                b: selectedEntities[1] ?? 0,
               }),
           },
           {
@@ -292,11 +294,15 @@ export function useCadToolbar(ctx: CadToolbarContext) {
             onSelect: () => {
               if (sketch?.kind !== 'sketch') return;
               const [first, second] = selectedEntities;
+              if (first === undefined || second === undefined) return;
+              const firstEntity = sketch.entities[first];
+              const secondEntity = sketch.entities[second];
+              if (!firstEntity || !secondEntity) return;
               let best: { a: CadPointRef; b: CadPointRef; distance: number } | null = null;
               for (const pa of ['start', 'end'] as const) {
                 for (const pb of ['start', 'end'] as const) {
-                  const [ax, ay] = entityPoint(sketch.entities[first], pa);
-                  const [bx, by] = entityPoint(sketch.entities[second], pb);
+                  const [ax, ay] = entityPoint(firstEntity, pa);
+                  const [bx, by] = entityPoint(secondEntity, pb);
                   const distance = Math.hypot(ax - bx, ay - by);
                   if (!best || distance < best.distance) {
                     best = {

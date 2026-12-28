@@ -89,6 +89,7 @@ export function nodeArea(node: VectorNode): number {
     for (let i = 0; i < pts.length; i++) {
       const a = pts[i];
       const b = pts[(i + 1) % pts.length];
+      if (a === undefined || b === undefined) continue;
       sum += a.x * b.y - b.x * a.y;
     }
     area += Math.abs(sum / 2);
@@ -155,22 +156,26 @@ export function separations(
         values.reduce((a, b) => a + b, 0),
       );
       values.forEach((value, index) => {
-        if (value <= 0.001) return;
-        totals[index].objects += 1;
-        totals[index].weighted += value * area;
-        totals[index].area += area;
-        totals[index].max = Math.max(totals[index].max, value);
+        const total = totals[index];
+        if (value <= 0.001 || !total) return;
+        total.objects += 1;
+        total.weighted += value * area;
+        total.area += area;
+        total.max = Math.max(total.max, value);
       });
     }
   }
-  const plates: InkPlate[] = channels.map((name, index) => ({
-    name,
-    kind: 'process',
-    color: plateColors[index],
-    objects: totals[index].objects,
-    coverage: totals[index].area ? totals[index].weighted / totals[index].area : 0,
-    maxInk: totals[index].max,
-  }));
+  const plates: InkPlate[] = channels.map((name, index) => {
+    const total = totals[index] ?? { objects: 0, weighted: 0, area: 0, max: 0 };
+    return {
+      name,
+      kind: 'process',
+      color: plateColors[index] ?? '#000000',
+      objects: total.objects,
+      coverage: total.area ? total.weighted / total.area : 0,
+      maxInk: total.max,
+    };
+  });
   for (const [name, plate] of spots) {
     plates.push({
       name,

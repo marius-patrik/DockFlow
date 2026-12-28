@@ -397,6 +397,7 @@ export function infoReadout(
   if (cursor) {
     for (let i = doc.nodes.length - 1; i >= 0; i--) {
       const node = doc.nodes[i];
+      if (node === undefined) continue;
       if (!node.visible) continue;
       const b = nodeBounds(node);
       if (

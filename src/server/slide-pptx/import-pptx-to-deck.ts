@@ -41,7 +41,7 @@ export async function importPptxToDeck(bytes: Buffer, fallbackTitle: string): Pr
   const presRels = await read('ppt/_rels/presentation.xml.rels');
   const relMap = new Map<string, string>();
   for (const m of (presRels ?? '').matchAll(/Id="(rId\d+)"[^>]*Target="([^"]+)"/g)) {
-    relMap.set(m[1], m[2]);
+    relMap.set(m[1] ?? '', m[2] ?? '');
   }
   const slideIdTags = [...presentation.matchAll(/<p:sldId[^>]*>/g)].map((m) => m[0]);
   const slidePaths = slideIdTags.length
@@ -60,23 +60,23 @@ export async function importPptxToDeck(bytes: Buffer, fallbackTitle: string): Pr
     const relsXml = await read(`${path.replace('slides/', 'slides/_rels/')}.rels`);
     const rels = new Map<string, string>();
     for (const m of (relsXml ?? '').matchAll(/Id="(rId\d+)"[^>]*Target="([^"]+)"/g)) {
-      rels.set(m[1], m[2]);
+      rels.set(m[1] ?? '', m[2] ?? '');
     }
     const bg = xml.match(/<p:bg>[\s\S]*?<a:srgbClr val="([0-9A-Fa-f]{6})"/);
     const shapes: SlideShape[] = [];
     for (const m of xml.matchAll(/<p:(sp|pic|cxnSp|graphicFrame)>([\s\S]*?)<\/p:\1>/g)) {
       let shape: SlideShape | null = null;
       if (m[1] === 'graphicFrame') {
-        shape = parseTable(m[2]);
+        shape = parseTable(m[2] ?? '');
         if (!shape) {
-          const chartId = m[2].match(/<c:chart[^>]*r:id="(rId\d+)"/)?.[1];
+          const chartId = m[2]!.match(/<c:chart[^>]*r:id="(rId\d+)"/)?.[1];
           const target = chartId ? rels.get(chartId) : undefined;
           const clean = target?.replace(/^\//, '').replace(/^\.\.\//, '');
           const chartPath = clean ? (clean.startsWith('ppt/') ? clean : `ppt/${clean}`) : undefined;
-          shape = parseChart(m[2], chartPath ? await read(chartPath) : undefined);
+          shape = parseChart(m[2] ?? '', chartPath ? await read(chartPath) : undefined);
         }
       } else {
-        shape = parseShape(m[2], rels, media);
+        shape = parseShape(m[2] ?? '', rels, media);
       }
       if (shape) shapes.push(shape);
     }
@@ -85,7 +85,7 @@ export async function importPptxToDeck(bytes: Buffer, fallbackTitle: string): Pr
     slides.push(
       slideSchema.parse({
         id: newSlideId(),
-        background: bg ? `#${bg[1].toLowerCase()}` : '#ffffff',
+        background: bg ? `#${bg[1]!.toLowerCase()}` : '#ffffff',
         notes: await readNotes(zip, path, relsXml),
         layout: 'title-content',
         hidden: Boolean(hiddenSlides[index]) || /<p:sld[^>]*show="0"/.test(xml),
@@ -122,7 +122,7 @@ export async function importPptxToDeck(bytes: Buffer, fallbackTitle: string): Pr
     heightIn,
     theme: {
       name: 'Imported',
-      background: slides[0].background,
+      background: slides[0]!.background,
       text: '#111111',
       accent: '#2563eb',
       headingFont: 'Calibri',

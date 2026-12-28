@@ -204,7 +204,10 @@ export function GitPanel() {
   }, []);
 
   const gitData = status.data;
-  const branchList = branches.data?.branches.filter((item) => !item.remote) ?? [];
+  const branchList =
+    branches.data?.branches.filter(
+      (item): item is typeof item & { name: string } => !item.remote && Boolean(item.name),
+    ) ?? [];
 
   // Smart default (UX phase 33): prefill from the draft commit
   // message, changed paths and the repo's branch prefix style.

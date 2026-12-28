@@ -464,7 +464,10 @@ const libraryStyle = (
   appearance: Appearance,
 ): GraphicStyle => ({ id, name, library, builtin: true, applyScope: 'replace', appearance });
 
-export const GRAPHIC_STYLE_LIBRARIES: { name: string; styles: GraphicStyle[] }[] = [
+export const GRAPHIC_STYLE_LIBRARIES: [
+  { name: string; styles: GraphicStyle[] },
+  ...{ name: string; styles: GraphicStyle[] }[],
+] = [
   { name: 'Basic', styles: BUILTIN_GRAPHIC_STYLES },
   {
     name: 'Buttons',

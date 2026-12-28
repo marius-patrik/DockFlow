@@ -48,7 +48,7 @@ describe('golden eval', () => {
   test('missing attempts and out-of-range scores are invalid', () => {
     const results = perfect();
     results.attempts.pop();
-    results.attempts[0].outcome = 3;
+    results.attempts[0]!.outcome = 3;
     const errors = validateResults(results, tasks);
     expect(errors.some((e) => e.includes('attempts, need 3'))).toBe(true);
     expect(errors.some((e) => e.includes('integer 0-2'))).toBe(true);

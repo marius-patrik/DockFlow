@@ -680,7 +680,7 @@ export function EffectsPanel({
               disabled={selection.length < 1}
               onClick={() => onDoc(makeRepeat(doc, ids, defaultRepeat(mode)))}
             >
-              {mode[0].toUpperCase() + mode.slice(1)} Repeat
+              {mode.charAt(0).toUpperCase() + mode.slice(1)} Repeat
             </button>
           ))}
         </div>

@@ -121,7 +121,11 @@ export function builtinTemplates(): TemplateDef[] {
       name,
       category,
       builtin: true,
-      preview: { colors, aspect: board.width / board.height, label: `${category} · ${name}` },
+      preview: {
+        colors,
+        aspect: board ? board.width / board.height : 4 / 3,
+        label: `${category} · ${name}`,
+      },
       document,
     };
   });

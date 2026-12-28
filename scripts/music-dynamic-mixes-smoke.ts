@@ -57,13 +57,13 @@ const mixes = generateDynamicMixes(tracks, history, {
   mood: 'workout',
 });
 check('all mixes', mixes.length === 10);
-check('daily filled', mixes[0].trackIds.length > 0);
+check('daily filled', mixes[0]!.trackIds.length > 0);
 check(
   'deterministic',
   JSON.stringify(generateDynamicMix('daily', tracks, history, { now: NOW }).trackIds) ===
-    JSON.stringify(mixes[0].trackIds),
+    JSON.stringify(mixes[0]!.trackIds),
 );
-check('release radar followed only', mixes[5].trackIds.length > 0);
+check('release radar followed only', mixes[5]!.trackIds.length > 0);
 for (const name of [
   'dynamicMixCatalogue',
   'dynamicMixes',

@@ -440,7 +440,7 @@ export function parseFlags(
 ): Record<string, string | boolean> {
   const out: Record<string, string | boolean> = {};
   for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i];
+    const arg = argv[i]!;
     if (!arg.startsWith('--')) throw new BackupError(`unexpected argument: ${arg}`);
     const name = arg.slice(2);
     const kind = spec[name];

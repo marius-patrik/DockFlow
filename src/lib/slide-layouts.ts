@@ -124,7 +124,7 @@ export function createSlideFromLayout(
     placeholder('title', text, box, size, theme);
   const body = (text: string, box: [number, number, number, number]) =>
     placeholder('body', text, box, 24, theme);
-  const shapes: SlideShape[] = (() => {
+  const shapes: SlideShape[] = ((() => {
     switch (layout) {
       case 'title':
         return [
@@ -225,7 +225,7 @@ export function createSlideFromLayout(
           body('Click to add text', [0.7, 1.9, 11.9, 4.5]),
         ];
     }
-  })();
+  })() ?? [])!;
   return slideSchema.parse({
     id: newSlideId(),
     background: theme.background,
@@ -247,7 +247,13 @@ export function applyLayoutToSlide(
   let bodyIndex = 0;
   const placeholders = fresh.shapes.map((s) => {
     if (s.role === 'title' && oldTitle) return { ...s, text: oldTitle };
-    if (s.role === 'body' && oldBodies[bodyIndex]) return { ...s, text: oldBodies[bodyIndex++] };
+    if (s.role === 'body') {
+      const text = oldBodies[bodyIndex];
+      if (text) {
+        bodyIndex += 1;
+        return { ...s, text };
+      }
+    }
     return s;
   });
   const kept = slide.shapes.filter((s) => s.role === 'none');

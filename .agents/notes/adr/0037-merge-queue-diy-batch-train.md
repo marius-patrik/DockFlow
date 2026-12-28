@@ -1,4 +1,4 @@
-# ADR-0036: Merge queue = DIY batch train, policy-encoded triggers
+# ADR-0037: Merge queue = DIY batch train, policy-encoded triggers
 
 - Status: Accepted 2026-12-28 (Patrik approved lever C process work)
 - Date: 2026-12-28

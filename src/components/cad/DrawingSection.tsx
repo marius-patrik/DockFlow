@@ -103,6 +103,7 @@ export function DrawingSection({
   const addView = (kind: CadDrawingViewKind) => {
     if (!drawing) return;
     const sheet = drawing.sheets[0];
+    if (!sheet) return;
     const index = drawing.views.length;
     const view: CadDrawingView = {
       id: uid('view'),
@@ -155,7 +156,7 @@ export function DrawingSection({
     if (!drawing || !bbox) return;
     const front = drawing.views.find((view) => view.orientation === 'front') ?? drawing.views[0];
     const top = drawing.views.find((view) => view.orientation === 'top') ?? front;
-    if (!front) return;
+    if (!front || !top) return;
     const [minX, minY, minZ] = bbox.min;
     const [maxX, maxY, maxZ] = bbox.max;
     updateDrawing({

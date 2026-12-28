@@ -285,13 +285,17 @@ export function hitTest(
   const selectable = new Set(selectableTopLevel(doc));
   for (let i = doc.nodes.length - 1; i >= 0; i--) {
     const node = doc.nodes[i];
+    if (node === undefined) continue;
     if (!selectable.has(node.id)) continue;
     const outlines = nodeSubpaths(node).map((sp) => flattenSubpath(sp, 16));
     let onPath = false;
     let inside = false;
     for (const ring of outlines) {
       for (let s = 0; s + 1 < ring.length; s++) {
-        if (segmentDistance(point, ring[s], ring[s + 1]).distance <= tolerance) onPath = true;
+        const ringA = ring[s];
+        const ringB = ring[s + 1];
+        if (ringA && ringB && segmentDistance(point, ringA, ringB).distance <= tolerance)
+          onPath = true;
       }
       if (ring.length > 2 && pointInPolygon(point, ring)) inside = true;
     }
@@ -352,8 +356,11 @@ export function smartSnap(
       }
       const ring = flattenSubpath(sp, 12);
       for (let s = 0; s + 1 < ring.length && segments.length < 4000; s++) {
-        segments.push({ a: ring[s], b: ring[s + 1], nodeId: node.id });
-        const near = segmentDistance(point, ring[s], ring[s + 1]);
+        const ringA = ring[s];
+        const ringB = ring[s + 1];
+        if (!ringA || !ringB) continue;
+        segments.push({ a: ringA, b: ringB, nodeId: node.id });
+        const near = segmentDistance(point, ringA, ringB);
         candidates.push({
           point: near.point,
           kind: near.t > 0.02 && near.t < 0.98 ? 'path' : 'tangent',
@@ -367,6 +374,7 @@ export function smartSnap(
     for (let j = i + 1; j < segments.length; j++) {
       const s1 = segments[i];
       const s2 = segments[j];
+      if (s1 === undefined || s2 === undefined) continue;
       if (s1.nodeId === s2.nodeId) continue;
       const d = (s1.b.x - s1.a.x) * (s2.b.y - s2.a.y) - (s1.b.y - s1.a.y) * (s2.b.x - s2.a.x);
       if (Math.abs(d) < 1e-9) continue;

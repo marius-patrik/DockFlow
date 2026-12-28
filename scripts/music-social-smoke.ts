@@ -63,10 +63,10 @@ const feed = buildActivityFeed({
   ],
   blockedUserIds: new Set(),
 });
-check('feed hides private plays', feed.length === 1 && feed[0].kind === 'share');
+check('feed hides private plays', feed.length === 1 && feed[0]!.kind === 'share');
 check(
   'top artists',
-  topArtists([{ artist: 'Yzomandias' }, { artist: 'Yzomandias' }])[0].plays === 2,
+  topArtists([{ artist: 'Yzomandias' }, { artist: 'Yzomandias' }])[0]!.plays === 2,
 );
 
 const svg = shareCardSvg({

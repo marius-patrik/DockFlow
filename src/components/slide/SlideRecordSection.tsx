@@ -252,7 +252,7 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
     recognition.continuous = true;
     recognition.onresult = (e) => {
       const text = Array.from(e.results)
-        .map((r) => r[0].transcript)
+        .map((r) => r[0]?.transcript ?? '')
         .join(' ');
       setTranscript(text);
     };
@@ -289,6 +289,7 @@ export function SlideRecordSection(props: SlideRecordSectionProps) {
     for (const part of plan.slides) {
       if (exportCancelRef.current) break;
       const current = deck.slides[part.slideIndex];
+      if (!current) continue;
       const startedAt = performance.now();
       if (s.useRecordedNarrations && current.recording.narrationDataUrl) {
         try {

@@ -308,7 +308,7 @@ export function editorCheck(deck: SlideDeck): {
   const scores: Record<string, number> = {};
   for (const kind of kinds)
     scores[kind] = Math.max(0, 100 - issues.filter((i) => i.kind === kind).length * 10);
-  scores.overall = Math.round(kinds.reduce((n, k) => n + scores[k], 0) / kinds.length);
+  scores.overall = Math.round(kinds.reduce((n, k) => n + (scores[k] ?? 0), 0) / kinds.length);
   return { issues: issues.slice(0, 500), scores };
 }
 

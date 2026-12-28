@@ -35,9 +35,9 @@ describe('cad verification (§20)', () => {
       expect(fixture.design.features.length).toBeGreaterThan(0);
     }
     // Analytic spot values, hand-computed.
-    expect(CAD_FIXTURES[0].reference.volume).toBe(26640);
-    expect(CAD_FIXTURES[1].reference.volume).toBe(44148);
-    expect(CAD_FIXTURES[2].reference.volume).toBeCloseTo(Math.PI * 875 * 12, 6);
+    expect(CAD_FIXTURES[0]!.reference.volume).toBe(26640);
+    expect(CAD_FIXTURES[1]!.reference.volume).toBe(44148);
+    expect(CAD_FIXTURES[2]!.reference.volume).toBeCloseTo(Math.PI * 875 * 12, 6);
   });
 
   test('mass harness passes at reference and fails on wrong mass', () => {
@@ -46,9 +46,9 @@ describe('cad verification (§20)', () => {
       expect(checks).toHaveLength(5);
       expect(checks.every((check) => check.pass)).toBe(true);
     }
-    const wrong = compareMassProperties(CAD_FIXTURES[0], {
-      ...massOf(CAD_FIXTURES[0]),
-      volume: CAD_FIXTURES[0].reference.volume * 1.1,
+    const wrong = compareMassProperties(CAD_FIXTURES[0]!, {
+      ...massOf(CAD_FIXTURES[0]!),
+      volume: CAD_FIXTURES[0]!.reference.volume * 1.1,
       centroid: [5, 0, 0],
     });
     expect(wrong.find((check) => check.id.endsWith('.volume'))?.pass).toBe(false);
@@ -57,7 +57,7 @@ describe('cad verification (§20)', () => {
   });
 
   test('STEP round-trip comparison: identical passes, drift fails', () => {
-    const before = massOf(CAD_FIXTURES[0]);
+    const before = massOf(CAD_FIXTURES[0]!);
     expect(compareStepRoundTrip(before, before).every((check) => check.pass)).toBe(true);
     const drifted = compareStepRoundTrip(before, { ...before, volume: before.volume * 0.99 });
     expect(drifted.find((check) => check.id === 'step.volume')?.pass).toBe(false);

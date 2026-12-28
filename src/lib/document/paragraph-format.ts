@@ -59,7 +59,9 @@ export function normalizeTabStops(value: unknown): TabStop[] | null {
     });
   }
   stops.sort((a, b) => a.positionCm - b.positionCm);
-  const deduped = stops.filter((stop, i) => i === 0 || stop.positionCm !== stops[i - 1].positionCm);
+  const deduped = stops.filter(
+    (stop, i) => i === 0 || stop.positionCm !== stops[i - 1]!.positionCm,
+  );
   return deduped.length ? deduped : null;
 }
 
@@ -315,7 +317,7 @@ export function paragraphFormatStyle(format: ParagraphFormat): string {
   if (format.tabStops?.length) {
     // CSS has one uniform tab width; the first custom stop is the
     // closest rendering (alignment/leader ride the stored stops).
-    parts.push(`tab-size: ${format.tabStops[0].positionCm.toFixed(2)}cm`);
+    parts.push(`tab-size: ${format.tabStops[0]!.positionCm.toFixed(2)}cm`);
   }
   if (format.shadingColor) parts.push(`background-color: ${format.shadingColor}`);
   const sides = borderSides(format.borderPreset);

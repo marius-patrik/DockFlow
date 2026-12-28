@@ -8,7 +8,7 @@ export type SurfaceDensity = 'inherit' | 'compact' | 'comfortable' | 'spacious';
 
 /** Settings key for one surface's density override. */
 export function surfaceDensityKey(surface: DensitySurface): string {
-  return `appearance.density${surface[0].toUpperCase()}${surface.slice(1)}`;
+  return `appearance.density${(surface[0] ?? '').toUpperCase()}${surface.slice(1)}`;
 }
 
 /** Sanitised per-surface density; junk/missing inherits the global. */

@@ -221,7 +221,7 @@ export function BodiesSection({
                       {t(`cadBodies.${key}`)}
                       <NumericInput
                         id={`cad-body-${instance.id}-${key}`}
-                        value={origin[axis]}
+                        value={origin[axis] ?? 0}
                         onChange={(value) => setOriginAxis(axis, value)}
                       />
                     </label>

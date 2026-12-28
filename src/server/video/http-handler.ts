@@ -167,7 +167,9 @@ export async function handleVideoRequest(request: Request): Promise<Response | n
         );
       }
     }
-    return new Response(Bun.file(cacheFile), { headers: { 'content-type': MIME[`.${format}`] } });
+    return new Response(Bun.file(cacheFile), {
+      headers: { 'content-type': MIME[`.${format}`] ?? 'application/octet-stream' },
+    });
   }
 
   if (kind === 'font') {

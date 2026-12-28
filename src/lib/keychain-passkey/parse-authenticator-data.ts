@@ -10,11 +10,11 @@ export function parseAuthenticatorData(authData: Uint8Array): {
   cosePublicKeyBytes: Uint8Array | null;
 } {
   const counter = new DataView(authData.buffer, authData.byteOffset).getUint32(33, false);
-  const hasAttested = (authData[32] & FLAG_ATTESTED_CREDENTIAL_DATA) !== 0;
+  const hasAttested = ((authData[32] ?? 0) & FLAG_ATTESTED_CREDENTIAL_DATA) !== 0;
   if (!hasAttested) {
     return {
       rpIdHash: authData.slice(0, 32),
-      flags: authData[32],
+      flags: authData[32] ?? 0,
       counter,
       aaguid: null,
       credentialId: null,
@@ -27,7 +27,7 @@ export function parseAuthenticatorData(authData: Uint8Array): {
   );
   return {
     rpIdHash: authData.slice(0, 32),
-    flags: authData[32],
+    flags: authData[32] ?? 0,
     counter,
     aaguid: authData.slice(37, 53),
     credentialId: authData.slice(55, 55 + credentialIdLength),

@@ -68,8 +68,8 @@ describe('shadow parse/serialise', () => {
     const value = 'inset 0 1px 0 oklch(1 0 0 / 10%), 0 4px 12px 2px rgb(0 0 0 / 40%)';
     const layers = parseShadow(value);
     expect(layers).toHaveLength(2);
-    expect(layers?.[0].inset).toBe(true);
-    expect(layers?.[1].spread).toBe(2);
+    expect(layers![0]!.inset).toBe(true);
+    expect(layers![1]!.spread).toBe(2);
     if (layers) expect(serializeShadow(layers)).toBe(value);
     expect(serializeShadow([])).toBe('none');
     expect(parseShadow('none')).toBeNull();
