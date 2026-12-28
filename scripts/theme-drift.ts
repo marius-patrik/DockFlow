@@ -1,16 +1,22 @@
 /**
  * Registry <-> CSS drift gate (docs/CUSTOMIZATION-AUDIT.md F8/F10).
  *
- * Theme defaults live twice: `src/lib/theme-registry.ts` (dark/light per
- * var, drives the ThemeEditor) and `src/index.css` (:root = dark default,
- * .light overrides). Nothing checked they agree, and profile layers could
- * set vars the registry never heard of (invisible in the editor).
+ * Theme defaults live once: `src/lib/theme-registry.ts` (dark/light per
+ * var, drives the ThemeEditor) generates `src/theme-defaults.generated.css`
+ * (:root = dark palette, .light overrides) via
+ * `scripts/generate-theme-css.ts`, imported by `src/index.css`, which
+ * keeps only derived/unregistered vars and conditional mode bundles
+ * (density, material, tab style, colour vision, …) on top.
  *
  * This gate fails on NEW drift:
- *  - a registered var whose CSS default textually differs from the
- *    registry default (normalised whitespace/case; semantic equivalents
- *    like calc(40px + var(--shell-spacing)) vs 44px are baseline entries),
- *  - a registered var with no CSS default at all,
+ *  - the generated stylesheet differing from a fresh render of the
+ *    registry (stale: run `bun run theme:css`),
+ *  - a hand-written registered-var default in an unconditional
+ *    index.css block (:root/.dark/.light/html) duplicating the registry,
+ *  - a Tailwind @theme namespace value differing from the registry
+ *    default (@theme registration is build-time, gated here),
+ *  - a registered var whose generated CSS default differs from the
+ *    registry default, or with no CSS default at all,
  *  - a profile layer setting a `--*` var absent from the registry,
  *  - a registered var nothing consumes (dead editor knob): consumption
  *    is `var(--x)`, Tailwind `-(--x)` / `-(length:--x)`, or a quoted
@@ -30,6 +36,7 @@ import path from 'node:path';
 import { parseYaml } from '../src/lib/parse-yaml';
 import { stringifyYaml } from '../src/lib/stringify-yaml';
 import { THEME_VARIABLES } from '../src/lib/theme-registry';
+import { GENERATED_THEME_CSS_PATH, renderThemeDefaultsCss } from './generate-theme-css';
 
 const root = path.resolve(import.meta.dir, '..');
 const baselinePath = path.join(root, 'theme-drift-baseline.yaml');
@@ -37,12 +44,17 @@ const baselinePath = path.join(root, 'theme-drift-baseline.yaml');
 const normalize = (value: string) =>
   value.trim().toLowerCase().replace(/\s+/g, ' ').replace(/\(\s+/g, '(').replace(/\s+\)/g, ')');
 
-/** Custom-property declarations inside one top-level CSS block. */
+/**
+ * Custom-property declarations inside top-level CSS blocks for a
+ * selector (column 0; indented blocks are @media-conditional and exempt
+ * from the unconditional-default rules).
+ */
 function cssBlockVars(css: string, selector: string): Map<string, string> {
   const vars = new Map<string, string>();
   let from = 0;
   for (;;) {
-    const start = css.indexOf(`${selector} {`, from);
+    const found = css.indexOf(`\n${selector} {`, from);
+    const start = found === -1 ? -1 : found + 1;
     if (start === -1) return vars;
     let depth = 0;
     let end = start;
@@ -59,22 +71,50 @@ function cssBlockVars(css: string, selector: string): Map<string, string> {
 }
 
 export function measureThemeDrift(): string[] {
-  // Strip comments: prose mentioning `--var: value` is not a declaration.
-  const css = readFileSync(path.join(root, 'src/index.css'), 'utf8').replace(
-    /\/\*[\s\S]*?\*\//g,
-    '',
-  );
-  // Dark palette: :root defaults, .dark blocks override. Light: .light
-  // overrides on top of :root.
-  const rootVars = cssBlockVars(css, ':root');
-  const dark = new Map([...rootVars, ...cssBlockVars(css, '.dark')]);
-  const light = cssBlockVars(css, '.light');
-  // Defaults also live outside :root/.light: Tailwind @theme type scale,
-  // html[data-density] bundles, highlight/tab geometry blocks. A var
-  // declared in any index.css block has a CSS default; only a var
-  // declared nowhere is missing.
-  const definedInCss = new Set([...css.matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1]));
   const drift: string[] = [];
+  // Strip comments: prose mentioning `--var: value` is not a declaration.
+  const stripComments = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, '');
+  const css = stripComments(readFileSync(path.join(root, 'src/index.css'), 'utf8'));
+  let generatedRaw = '';
+  try {
+    generatedRaw = readFileSync(path.join(root, GENERATED_THEME_CSS_PATH), 'utf8');
+  } catch {
+    drift.push(`generated-theme-css-missing ${GENERATED_THEME_CSS_PATH} (run bun run theme:css)`);
+  }
+  if (generatedRaw && generatedRaw !== renderThemeDefaultsCss(THEME_VARIABLES)) {
+    drift.push(`generated-theme-css-stale ${GENERATED_THEME_CSS_PATH} (run bun run theme:css)`);
+  }
+  const generated = stripComments(generatedRaw);
+  // Dark palette: generated :root defaults. Light: generated .light
+  // overrides on top of :root.
+  const rootVars = cssBlockVars(generated, ':root');
+  const dark = rootVars;
+  const light = cssBlockVars(generated, '.light');
+  // A var declared in any index.css/generated block has a CSS default;
+  // only a var declared nowhere is missing.
+  const definedInCss = new Set(
+    [...`${css}\n${generated}`.matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1]),
+  );
+  const registeredNames = new Set(THEME_VARIABLES.map((v) => v.name));
+  // Hand-written duplicates: unconditional index.css blocks must not
+  // redeclare a registered var (conditional mode bundles may).
+  for (const selector of [':root', '.dark', '.light', 'html']) {
+    for (const name of cssBlockVars(css, selector).keys()) {
+      if (registeredNames.has(name)) {
+        drift.push(`handwritten-theme-default ${selector} ${name}`);
+      }
+    }
+  }
+  // Tailwind @theme namespace registration values must equal the
+  // registry defaults they mirror at build time.
+  for (const [name, value] of cssBlockVars(css, '@theme')) {
+    const variable = THEME_VARIABLES.find((v) => v.name === name);
+    if (variable && value !== normalize(variable.dark)) {
+      drift.push(
+        `theme-namespace-mismatch ${name}: css=${value} registry=${normalize(variable.dark)}`,
+      );
+    }
+  }
 
   for (const variable of THEME_VARIABLES) {
     const cssDark = dark.get(variable.name);

@@ -347,7 +347,7 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   `src/lib/icon-pack/` native + VS Code themes); dock/rail previews in Settings.
   Theme editor: structured control per var shape (shadow/font/enum/easing/
   filter/features/length-expression, raw escape) + where-used index
-  (`scripts/theme-var-usage.ts`).
+  (`scripts/theme-var-usage.ts`). Registered-var CSS defaults are generated from the registry (`bun run theme:css` → `src/theme-defaults.generated.css`, imported by `index.css`); never hand-write one in `index.css` — conditional mode bundles layer on top, `scripts/theme-drift.ts` gates freshness/hand-duplicates/`@theme` mirror.
 - A profile painting a light palette in both modes must pin the
   foreground vars too (`--card-foreground`, `--dock-foreground`, …),
   or dark-mode defaults render near-white on beige (windows-xp, fixed

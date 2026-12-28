@@ -55,7 +55,7 @@ describe('icon size tokens', () => {
         for (const line of text.split('\n')) {
           if (!/calc\([^)]*--icon-size/.test(line)) continue;
           const derivation =
-            (file === 'src/index.css' &&
+            ((file === 'src/index.css' || file === 'src/theme-defaults.generated.css') &&
               /--icon-size-(?:sm|lg): calc\(var\(--icon-size\) \* [\d.]+\)/.test(line)) ||
             // Registry defaults carry the same canonical derivation, so
             // the editor shows sm/lg deriving from the base token.
@@ -77,7 +77,9 @@ describe('icon size tokens', () => {
   }, 30_000);
 
   test('CSS buckets legacy classes into the three tokens', () => {
-    const css = readFileSync(path.join(root, 'src/index.css'), 'utf8');
+    const css =
+      readFileSync(path.join(root, 'src/index.css'), 'utf8') +
+      readFileSync(path.join(root, 'src/theme-defaults.generated.css'), 'utf8');
     const factor = (name: string) =>
       Number(css.match(new RegExp(`${name}: calc\\(var\\(--icon-size\\) \\* ([\\d.]+)\\)`))?.[1]);
     expect(factor('--icon-size-sm')).toBeLessThan(1);
