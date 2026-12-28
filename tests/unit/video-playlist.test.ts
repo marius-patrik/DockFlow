@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { virtualWindow } from '../../src/lib/perf/virtual-window';
 import {
   chapterIndexAt,
   chapterMarkers,
@@ -17,7 +18,6 @@ import {
   serializeXspf,
   shufflePlaylistOrder,
   sortPlaylistRows,
-  virtualWindow,
 } from '../../src/lib/video-playlist';
 
 function row(id: number, title: string, extra: Partial<PlaylistRow> = {}): PlaylistRow {
@@ -96,10 +96,11 @@ describe('video playlist helpers (slice 13)', () => {
 
   test('virtual window covers a 10k playlist', () => {
     const win = virtualWindow({
-      total: 10_000,
+      count: 10_000,
       scrollTop: 28_000,
       rowHeight: 28,
       viewportHeight: 560,
+      overscan: 8,
     });
     expect(win.start).toBe(992);
     expect(win.end - win.start).toBeLessThan(60);

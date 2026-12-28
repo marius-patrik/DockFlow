@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Tip } from '@/components/Tip';
 import { Input } from '@/components/ui/input';
 import { commitNumericInput } from '@/lib/numeric-input/commit-numeric-input';
+import { explainNumericCommit } from '@/lib/numeric-input/explain-numeric-commit';
 import { formatNumericInput } from '@/lib/numeric-input/format-numeric-input';
 
 /**
@@ -92,6 +93,7 @@ function NumericInputField({
     value === null ? '' : formatNumericInput(value, { locale: i18n.language, step });
   const [draft, setDraft] = useState<string | null>(null);
   const [invalid, setInvalid] = useState(false);
+  const [adjustedTo, setAdjustedTo] = useState<number | null>(null);
   const skipCommit = useRef(false);
 
   // External change (reset, profile/engine switch) replaces a stale draft.
@@ -100,6 +102,8 @@ function NumericInputField({
     setSeenValue(value);
     setDraft(null);
     setInvalid(false);
+    // adjustedTo survives: the commit itself changes `value`, and the
+    // explanation must stay until the next edit (cleared on focus).
   }
 
   const commit = (text: string) => {
@@ -109,13 +113,17 @@ function NumericInputField({
       if (value !== null) onChange(null);
       return;
     }
-    const next = commitNumericInput(text, field);
-    if (next === null) {
+    const explained = explainNumericCommit(text, field);
+    if (explained === null) {
       setInvalid(true);
+      setAdjustedTo(null);
       return;
     }
     setInvalid(false);
-    if (next !== value) onChange(next);
+    // Never a silent clamp (§15): a snapped/clamped commit says so
+    // inline, with the value that actually landed.
+    setAdjustedTo(explained.adjustment ? explained.value : null);
+    if (explained.value !== value) onChange(explained.value);
   };
 
   const range =
@@ -139,6 +147,7 @@ function NumericInputField({
         value={draft ?? formatted}
         placeholder={placeholder}
         onFocus={(event) => {
+          setAdjustedTo(null);
           setDraft(formatted);
           event.target.select();
         }}
@@ -198,6 +207,14 @@ function NumericInputField({
       {invalid ? (
         <p id={`${id}-error`} role="alert" className="mt-1 text-sm text-destructive">
           {t('settingsNumberInvalid', 'Enter a number — the previous value was kept.')}
+        </p>
+      ) : adjustedTo !== null ? (
+        <p id={`${id}-adjusted`} role="status" className="mt-1 text-sm text-muted-foreground">
+          {t('settingsNumberAdjusted', {
+            value: formatNumericInput(adjustedTo, { locale: i18n.language, step }),
+            range: range ?? '',
+            defaultValue: 'Adjusted to {{value}} — allowed range {{range}}.',
+          })}
         </p>
       ) : null}
     </div>

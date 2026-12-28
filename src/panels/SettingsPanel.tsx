@@ -5,6 +5,7 @@ import { KeybindingsEditor } from '@/components/settings/KeybindingsEditor';
 import { PinnedPanelsEditor } from '@/components/settings/PinnedPanelsEditor';
 import { SettingsDialogs } from '@/components/settings/SettingsDialogs';
 import { SettingsForm } from '@/components/settings/SettingsForm';
+import { SettingsHistoryView } from '@/components/settings/SettingsHistoryView';
 import { SettingsNav } from '@/components/settings/SettingsNav';
 import { WindowRulesEditor } from '@/components/settings/WindowRulesEditor';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -265,6 +266,10 @@ export function SettingsPanel({ surface = 'preferences' }: { surface?: SettingsS
             <Suspense fallback={<ViewFallback label="Loading language servers…" />}>
               <LanguageServersSettings />
             </Suspense>
+          </ScrollArea>
+        ) : tab === 'history' ? (
+          <ScrollArea className="min-h-0 flex-1">
+            <SettingsHistoryView onRevert={updateValue} />
           </ScrollArea>
         ) : tab === 'json' ? (
           <div className="min-h-0 flex-1">

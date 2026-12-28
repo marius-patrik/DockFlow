@@ -208,22 +208,6 @@ export function insertPlayNext<T>(queue: T[], currentIndex: number, items: T[]):
   return [...queue.slice(0, at), ...items, ...queue.slice(at)];
 }
 
-/** Virtualised table window for very large playlists. */
-export function virtualWindow(input: {
-  total: number;
-  scrollTop: number;
-  rowHeight: number;
-  viewportHeight: number;
-  overscan?: number;
-}): { start: number; end: number; offsetTop: number; totalHeight: number } {
-  const rowHeight = Math.max(1, input.rowHeight);
-  const overscan = input.overscan ?? 8;
-  const start = Math.max(0, Math.floor(input.scrollTop / rowHeight) - overscan);
-  const visible = Math.ceil(input.viewportHeight / rowHeight) + overscan * 2;
-  const end = Math.min(input.total, start + visible);
-  return { start, end, offsetTop: start * rowHeight, totalHeight: input.total * rowHeight };
-}
-
 export interface ChapterLike {
   startSec: number;
   endSec: number;

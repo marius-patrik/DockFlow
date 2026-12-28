@@ -5,6 +5,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ChevronRight } from '@/components/AnimatedIcon';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -72,6 +73,7 @@ export function DirectoryNode({
   /** explorer.compactFolders: joined names of the chain above this row. */
   labelPrefix?: string | undefined;
 }) {
+  const { i18n } = useTranslation();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   // §10 intent prefetch: dwelling on a folder row warms its listing.
@@ -217,9 +219,10 @@ export function DirectoryNode({
       empty
     </p>
   ) : (
-    groupNestedEntries(sortExplorerEntries(visibleChildren, sortOrder), nestingPatterns).map(
-      ({ entry: child, nested }) => renderEntry(child, depth + 1, nested),
-    )
+    groupNestedEntries(
+      sortExplorerEntries(visibleChildren, sortOrder, i18n.language),
+      nestingPatterns,
+    ).map(({ entry: child, nested }) => renderEntry(child, depth + 1, nested))
   );
 
   if (doubleClickExpand) {

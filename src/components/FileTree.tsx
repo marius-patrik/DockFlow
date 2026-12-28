@@ -78,7 +78,7 @@ export function FileTree({
   compact?: boolean | undefined;
 }) {
   const compact = compactProp ?? density === 'compact';
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { data: session } = useSession();
@@ -754,7 +754,7 @@ export function FileTree({
             />
           ) : (
             groupNestedEntries(
-              sortExplorerEntries(visibleEntries(root.data.entries), sortOrder),
+              sortExplorerEntries(visibleEntries(root.data.entries), sortOrder, i18n.language),
               nestingPatterns,
             ).map(({ entry, nested }) => renderEntry(entry, 0, nested))
           )}
