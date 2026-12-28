@@ -22,7 +22,7 @@ published yet, and none is published by merging this change.
 - `scripts/release-version.ts` is the single source: it prints
   `count`/`version`/`tag`/`sha`, validates a pushed tag against the
   count, and `--stamp` writes `0.0.<count>` into `package.json`,
-  `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml` **in the CI
+  `apps/native/tauri.conf.json` and `apps/native/Cargo.toml` **in the CI
   checkout only** (never committed). Stamping `package.json` before
   the web build is also what the in-app version display reads.
 

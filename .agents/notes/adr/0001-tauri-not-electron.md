@@ -9,7 +9,7 @@ Dockflow is a desktop-style web app; Patrik wants a desktop build. Electron was 
 
 ## Decision
 
-Desktop build uses Tauri (`src-tauri/`, scaffold only; builds on Patrik's Mac — no Rust toolchain on the VM). Electron is rejected outright: 'not electron we are using tauri for the desktop build'. Browser-tab limitations are solved in the web architecture instead (ADR-0014).
+Desktop build uses Tauri (`apps/native/`, scaffold only; builds on Patrik's Mac — no Rust toolchain on the VM). Electron is rejected outright: 'not electron we are using tauri for the desktop build'. Browser-tab limitations are solved in the web architecture instead (ADR-0014).
 
 ## Consequences
 

@@ -88,7 +88,7 @@ bun run tauri:dev    # needs a Rust toolchain; runs `bun run dev` first
 bun run tauri:build
 ```
 
-The Tauri shell lives in `src-tauri/` and points at the Rsbuild dev server
+The Tauri shell lives in `apps/native/` and points at the Rsbuild dev server
 (`http://127.0.0.1:5173`) in development and `../dist` in production.
 
 ## Quality checks
