@@ -4979,9 +4979,6 @@ html[data-highlight-style] [data-pinned-surface="activity-bar"] button[data-high
 [data-pinned-surface="activity-bar"][data-rail-overflow="scroll"] {
   overflow-y: auto;
 }
-[data-pinned-surface="activity-bar-horizontal"][data-rail-overflow="scroll"] {
-  overflow-x: auto;
-}
 [data-pinned-surface="dock-floating"][data-rail-overflow="scroll"] {
   max-width: calc(100vw - 2 * var(--shell-spacing));
   max-height: calc(100vh - 2 * var(--shell-spacing));
@@ -4989,6 +4986,15 @@ html[data-highlight-style] [data-pinned-surface="activity-bar"] button[data-high
 }
 [data-pinned-surface][data-rail-overflow="menu"] {
   overflow: hidden;
+}
+/* The horizontal activity bar hosts the omnibar: its suggestions
+   dropdown opens out of the bar (up from the bottom bar, down from
+   the top bar) at menu-layer z-50, above the main card and floating
+   windows (z-40). The bar itself therefore never clips and never
+   creates a stacking context below that layer; rail overflow
+   scrolls/clips on the inner rail element instead. */
+[data-pinned-surface="activity-bar-horizontal"][data-rail-overflow] {
+  overflow: visible;
 }
 [data-pinned-surface][data-rail-overflow="shrink"] > button {
   flex-shrink: 1;
