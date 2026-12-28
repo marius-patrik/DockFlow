@@ -64,12 +64,15 @@ import {
   ContentControlProtectionExtension,
 } from '@/components/document/content-control-extension';
 import { DocumentAccessibilityBar } from '@/components/document/DocumentAccessibilityBar';
+import { DocumentBackstageBar } from '@/components/document/DocumentBackstageBar';
 import { DocumentChartBar } from '@/components/document/DocumentChartBar';
+import { DocumentCollaborationBar } from '@/components/document/DocumentCollaborationBar';
 import {
   applyContentControlDesign,
   DocumentContentControlsBar,
   loadContentControlsSettings,
 } from '@/components/document/DocumentContentControlsBar';
+import { DocumentCoreEditingBar } from '@/components/document/DocumentCoreEditingBar';
 import { type DesignTab, DocumentDesignBar } from '@/components/document/DocumentDesignBar';
 import { DocumentDictateBar } from '@/components/document/DocumentDictateBar';
 import { DocumentDrawBar } from '@/components/document/DocumentDrawBar';
@@ -92,6 +95,7 @@ import {
   FindHighlightExtension,
   findEditorMatches,
 } from '@/components/document/DocumentFindBar';
+import { DocumentFormatsBar } from '@/components/document/DocumentFormatsBar';
 import {
   DocumentHeaderFooterBar,
   type HeaderFooterTab,
@@ -107,10 +111,10 @@ import {
   type DocumentLinksTab,
   followDocumentLink,
 } from '@/components/document/DocumentLinksBar';
+import { DocumentMacrosBar } from '@/components/document/DocumentMacrosBar';
 import { DocumentMailingsBar } from '@/components/document/DocumentMailingsBar';
 import { DocumentPictureBar, preparePictureNode } from '@/components/document/DocumentPictureBar';
 import { DocumentPrintBar } from '@/components/document/DocumentPrintBar';
-import { DocumentShortcutsBar } from '@/components/document/DocumentShortcutsBar';
 import {
   DocumentReferencesBar,
   type DocumentReferencesTab,
@@ -121,6 +125,7 @@ import {
   TRACK_CHANGES_KEY,
 } from '@/components/document/DocumentReviewBar';
 import { DocumentShapesBar } from '@/components/document/DocumentShapesBar';
+import { DocumentShortcutsBar } from '@/components/document/DocumentShortcutsBar';
 import { DocumentSmartArtBar } from '@/components/document/DocumentSmartArtBar';
 import {
   DocumentSymbolsBar,
@@ -128,6 +133,7 @@ import {
 } from '@/components/document/DocumentSymbolsBar';
 import { DocumentTableBar } from '@/components/document/DocumentTableBar';
 import { DocumentTextBar, type DocumentTextTab } from '@/components/document/DocumentTextBar';
+import { DocumentVerificationBar } from '@/components/document/DocumentVerificationBar';
 import { DocumentViewBar, VIEW_SETTINGS_KEY } from '@/components/document/DocumentViewBar';
 import {
   autoFormatDocument,
@@ -145,9 +151,9 @@ import { runDocumentShortcut } from '@/components/document/document-shortcut-act
 import { DocumentDrawingNode } from '@/components/document/drawing-extension';
 import { EquationNode } from '@/components/document/equation-extension';
 import { FieldNode } from '@/components/document/field-extension';
-import { REFERENCE_NODES } from '@/components/document/references-extension';
 import { DocumentLink } from '@/components/document/link-extension';
 import { PictureImage } from '@/components/document/picture-extension';
+import { REFERENCE_NODES } from '@/components/document/references-extension';
 import { CommentMark, RevisionMark } from '@/components/document/review-extension';
 import { SectionBreakNode } from '@/components/document/section-break-extension';
 import { DocumentShapeNode } from '@/components/document/shape-extension';
@@ -1012,6 +1018,27 @@ export function WysiwygEditor({
   const [accessibilityOpen, setAccessibilityOpen] = useState(false);
   const [printOpen, setPrintOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  // Bars whose registration was lost in merge union (backstage §1,
+  // collaboration, core editing §23, formats §22, macros, verification
+  // §24); Backstage Tell Me links route through openExtraBar.
+  const [backstageOpen, setBackstageOpen] = useState(false);
+  const [extraBar, setExtraBar] = useState<
+    'collaboration' | 'coreEditing' | 'formats' | 'macros' | 'verification' | null
+  >(null);
+  const openExtraBar = (id: string) => {
+    setBackstageOpen(false);
+    if (id === 'print') setPrintOpen(true);
+    else if (id === 'accessibility') setAccessibilityOpen(true);
+    else if (id === 'shortcuts') setShortcutsOpen(true);
+    else if (
+      id === 'collaboration' ||
+      id === 'coreEditing' ||
+      id === 'formats' ||
+      id === 'macros' ||
+      id === 'verification'
+    )
+      setExtraBar(id);
+  };
   const [keytipsOpen, setKeytipsOpen] = useState(false);
   const [viewSettings, setViewSettings] = useState<ViewSettings>(() => {
     try {
@@ -3813,6 +3840,13 @@ export function WysiwygEditor({
             })),
           },
           {
+            id: 'document.backstage',
+            label: t('document.backstage', 'File'),
+            icon: FilePlus2,
+            checked: backstageOpen,
+            onSelect: () => setBackstageOpen((open) => !open),
+          },
+          {
             id: 'document.print',
             label: t('document.printTitle', 'Print'),
             icon: FilePlus2,
@@ -4273,6 +4307,22 @@ export function WysiwygEditor({
                 checked: shortcutsOpen,
                 onSelect: () => setShortcutsOpen((open) => !open),
               },
+              ...(
+                [
+                  ['collaboration', t('document.collaboration', 'Share / collaboration')],
+                  ['coreEditing', t('document.coreEditing', 'Core editing')],
+                  ['formats', t('document.formats', 'File formats')],
+                  ['macros', t('document.macros', 'Macros / Trust Center')],
+                  ['verification', t('document.verification', 'Verification')],
+                ] as Array<
+                  ['collaboration' | 'coreEditing' | 'formats' | 'macros' | 'verification', string]
+                >
+              ).map(([id, label]) => ({
+                id: `document.view.${id}`,
+                label,
+                checked: extraBar === id,
+                onSelect: () => setExtraBar((open) => (open === id ? null : id)),
+              })),
               {
                 id: 'document.view.split',
                 label: t('document.viewSplit', 'Split window'),
@@ -4411,6 +4461,28 @@ export function WysiwygEditor({
       ) : null}
       {shortcutsOpen && editor ? (
         <DocumentShortcutsBar onRun={runShortcut} onClose={() => setShortcutsOpen(false)} />
+      ) : null}
+      {backstageOpen && editor ? (
+        <DocumentBackstageBar
+          editor={editor}
+          onClose={() => setBackstageOpen(false)}
+          onOpenBar={openExtraBar}
+        />
+      ) : null}
+      {extraBar === 'collaboration' && editor ? (
+        <DocumentCollaborationBar editor={editor} onClose={() => setExtraBar(null)} />
+      ) : null}
+      {extraBar === 'coreEditing' && editor ? (
+        <DocumentCoreEditingBar editor={editor} onClose={() => setExtraBar(null)} />
+      ) : null}
+      {extraBar === 'formats' && editor ? (
+        <DocumentFormatsBar editor={editor} onClose={() => setExtraBar(null)} />
+      ) : null}
+      {extraBar === 'macros' && editor ? (
+        <DocumentMacrosBar editor={editor} onClose={() => setExtraBar(null)} />
+      ) : null}
+      {extraBar === 'verification' ? (
+        <DocumentVerificationBar onClose={() => setExtraBar(null)} />
       ) : null}
       {keytipsOpen ? (
         <div
