@@ -33,6 +33,7 @@ import { EdgeStatesSection } from '@/components/image/EdgeStatesSection';
 import { EngineSection } from '@/components/image/EngineSection';
 import { FilterGallerySection } from '@/components/image/FilterGallerySection';
 import { HistoryVerifySection } from '@/components/image/HistoryVerifySection';
+import { GeneratorsSection } from '@/components/image/GeneratorsSection';
 import { ImportSection } from '@/components/image/ImportSection';
 import { InteractiveSection } from '@/components/image/InteractiveSection';
 import { LayersSection } from '@/components/image/LayersSection';
@@ -1833,6 +1834,7 @@ export function ImagePanel() {
             <AdjustmentsVerifySection doc={doc} />
             <RetouchVerifySection doc={doc} />
             <HistoryVerifySection doc={doc} />
+            <GeneratorsSection doc={doc} />
           </>
         )}
         {doc && (

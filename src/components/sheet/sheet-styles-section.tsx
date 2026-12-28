@@ -661,3 +661,224 @@ export function SheetStylesSection({ snapshot, apply, actions, savedWorkbooks, l
               ),
             );
       {mergeResult ? <p className="px-1 text-xs">{mergeResult}</p> : null}
+import { type CSSProperties, useMemo, useState } from 'react';
+  type CellStyleEntry,
+ * Richer cell-style operations (slice 15). Optional: when supplied they
+ * take precedence over the equivalent slice-12 props below, and they
+ * unlock the format-patch editor save, duplicate-with-rename and
+ * merge conflict policies that the slice-12 props cannot express.
+export interface Props {
+  /** Slice-15 operations; see SheetStylesActions. */
+  actions?: SheetStylesActions;
+  /** Saved workbooks offered as merge sources (slice 15). */
+  savedWorkbooks?: { id: number; name: string }[];
+  loadSaved?: (id: number) => Promise<SheetWorkbook>;
+function previewStyle(style: CellStyleEntry): CSSProperties {
+  const format = style.patch;
+ * Home Styles for the Sheet sidebar (slices 12 + 15): cell-style
+ * gallery with live previews, custom style lifecycle and editor,
+ * merge-from-workbook (pasted JSON or a saved workbook),
+ * Format-as-Table gallery + options. All processing runs server-side.
+  const { actions, savedWorkbooks, loadSaved } = props;
+  // Editor form (slice 15), populated from the selected gallery style.
+  const run = <T extends { workbook: SheetWorkbook }>(
+    action: (wb: SheetWorkbook) => Promise<T>,
+    after?: (result: T) => void,
+  const select = (style: CellStyleEntry) => {
+    setStyleName(style.name);
+    setFillColor(style.patch.fillColor ?? '');
+    setFontColor(style.patch.fontColor ?? '');
+    setFontSize(style.patch.fontSize ? String(style.patch.fontSize) : '');
+    setNumberFormat(style.patch.numberFormat ?? '');
+    setBold(Boolean(style.patch.bold));
+    const existing = cellStyles.find((s) => s.name === styleName);
+      ...(existing && name === styleName ? existing.patch : {}),
+  const applyStyle = (style: string) =>
+    run((wb) =>
+      actions ? actions.applyStyle(wb, range, style) : props.applyCellStyle(wb, range, style),
+    );
+  const mergeFrom = (source: SheetWorkbook) =>
+    run(
+      async (wb) => {
+        if (actions) return actions.merge(wb, source, onConflict);
+        const result = await props.mergeCellStyles(wb, source, onConflict === 'overwrite');
+        return {
+          ...result,
+          overwritten: [] as string[],
+          renamed: [] as { from: string; to: string }[],
+        };
+      },
+      (result) => {
+        setMergeResult(
+          t('sheet.styles.mergeResult', {
+            defaultValue:
+              'Added {{added}}, skipped {{skipped}}, overwritten {{overwritten}}, renamed {{renamed}}',
+            added: result.added.length,
+            skipped: result.skipped.length,
+            overwritten: result.overwritten.length,
+            renamed: result.renamed.length,
+          }),
+      },
+    );
+        onChange={(e) => {
+          const style = cellStyles.find((s) => s.name === e.target.value);
+          if (style) select(style);
+          else setStyleName(e.target.value);
+        }}
+        <button type="button" className={btnCls} onClick={() => applyStyle(styleName)}>
+        <button type="button" className={btnCls} onClick={() => setRefresh((n) => n + 1)}>
+          {t('sheet.styles.refresh', { defaultValue: 'Refresh gallery' })}
+              actions
+                ? actions.duplicate(wb, styleName, name && name !== styleName ? name : undefined)
+                : props.duplicateCellStyle(wb, styleName),
+              actions ? actions.remove(wb, styleName) : props.deleteCellStyle(wb, styleName),
+      <StyleGallery
+        categories={categories}
+        cellStyles={cellStyles}
+        styleName={styleName}
+        onPick={(style) => {
+          select(style);
+          applyStyle(style.name);
+        }}
+              actions
+                ? actions.fromSelection(wb, range, newName || styleName, { locked, hidden })
+                : props.upsertCellStyle(wb, newName || styleName, range),
+      <p className={headCls}>
+        {t('sheet.styles.editTitle', { defaultValue: 'Create / modify style' })}
+      </p>
+        aria-label={t('sheet.styles.name', { defaultValue: 'Style name' })}
+        placeholder={t('sheet.styles.name', { defaultValue: 'Style name' })}
+          aria-label={t('sheet.format.fontSize')}
+          placeholder={t('sheet.format.fontSize')}
+        aria-label={t('sheet.styles.numberFormat', { defaultValue: 'Number format pattern' })}
+        placeholder={t('sheet.styles.numberFormat', { defaultValue: 'Number format pattern' })}
+          {t('sheet.styles.locked', { defaultValue: 'Locked' })}
+          {t('sheet.styles.hidden', { defaultValue: 'Hidden' })}
+        {actions ? (
+            className={btnCls}
+            onClick={() => run((wb) => actions.upsert(wb, name, formFormat(), { locked, hidden }))}
+            {t('sheet.styles.save', { defaultValue: 'Save style' })}
+              actions
+                ? actions.fromSelection(wb, range, name, { locked, hidden })
+                : props.upsertCellStyle(wb, name || styleName, range),
+          {t('sheet.styles.fromSelection', { defaultValue: 'New from selection' })}
+      <MergeControls
+        onConflict={onConflict}
+        setOnConflict={setOnConflict}
+        savedWorkbooks={savedWorkbooks}
+        loadSaved={loadSaved}
+        mergeFrom={mergeFrom}
+        mergeResult={mergeResult}
+      <TableStyleControls
+        range={range}
+        customTableStyles={customTableStyles}
+        run={run}
+        applyTableStyle={props.applyTableStyle}
+        upsertTableStyle={props.upsertTableStyle}
+        deleteTableStyle={props.deleteTableStyle}
+interface TableStyleControlsProps {
+  range: string;
+  customTableStyles: { name: string }[];
+  run: <T extends { workbook: SheetWorkbook }>(
+    action: (wb: SheetWorkbook) => Promise<T>,
+    after?: (result: T) => void,
+  ) => void;
+  applyTableStyle: Props['applyTableStyle'];
+  upsertTableStyle: Props['upsertTableStyle'];
+  deleteTableStyle: Props['deleteTableStyle'];
+/** Format-as-Table gallery, options and custom table styles (slice 12). */
+function TableStyleControls({
+  range,
+  customTableStyles,
+  run,
+  applyTableStyle,
+  upsertTableStyle,
+  deleteTableStyle,
+}: TableStyleControlsProps) {
+    <>
+        onClick={() => run((wb) => applyTableStyle(wb, range, tableStyleId, options))}
+              upsertTableStyle(wb, {
+          onClick={() => run((wb) => deleteTableStyle(wb, customName))}
+    </>
+interface MergeControlsProps {
+  onConflict: 'skip' | 'overwrite' | 'rename';
+  setOnConflict: (value: 'skip' | 'overwrite' | 'rename') => void;
+  savedWorkbooks?: { id: number; name: string }[];
+  loadSaved?: (id: number) => Promise<SheetWorkbook>;
+  mergeFrom: (source: SheetWorkbook) => void;
+  mergeResult: string;
+/** Merge cell styles from a saved workbook or pasted workbook JSON. */
+function MergeControls({
+  onConflict,
+  setOnConflict,
+  savedWorkbooks,
+  loadSaved,
+  mergeResult,
+}: MergeControlsProps) {
+    <>
+      <p className={headCls}>
+        {t('sheet.styles.mergeTitle', { defaultValue: 'Merge styles from workbook' })}
+      </p>
+        value={onConflict}
+        onChange={(e) => setOnConflict(e.target.value as 'skip' | 'overwrite' | 'rename')}
+        aria-label={t('sheet.styles.onConflict', { defaultValue: 'On name conflict' })}
+        <option value="skip">{t('sheet.styles.conflictSkip', { defaultValue: 'Skip' })}</option>
+        <option value="overwrite">
+          {t('sheet.styles.conflictOverwrite', { defaultValue: 'Overwrite' })}
+        </option>
+        <option value="rename">
+          {t('sheet.styles.conflictRename', { defaultValue: 'Rename' })}
+        </option>
+      {savedWorkbooks && loadSaved ? (
+        <div className="flex gap-1.5">
+          <select
+            className={inputCls}
+            value={mergeSourceId}
+            onChange={(e) => setMergeSourceId(e.target.value)}
+            aria-label={t('sheet.styles.mergeSource', { defaultValue: 'Source workbook' })}
+            <option value="">
+              {t('sheet.styles.mergeSource', { defaultValue: 'Source workbook' })}
+            {savedWorkbooks.map((saved) => (
+              <option key={saved.id} value={saved.id}>
+                {saved.name}
+          </select>
+            className={btnCls}
+            onClick={() => {
+              if (!mergeSourceId) return;
+              void loadSaved(Number(mergeSourceId))
+                .then((sourceWorkbook) => mergeFrom(sourceWorkbook))
+                .catch((error: unknown) =>
+                  toast.add({
+                    type: 'error',
+                    title: error instanceof Error ? error.message : 'Failed',
+                  }),
+                );
+            }}
+            {t('sheet.styles.merge', { defaultValue: 'Merge' })}
+        onClick={() => {
+          try {
+            mergeFrom(JSON.parse(mergeJson) as SheetWorkbook);
+          } catch (error) {
+              type: 'error',
+              title: error instanceof Error ? error.message : 'Failed',
+        }}
+    </>
+interface StyleGalleryProps {
+  categories: string[];
+  cellStyles: CellStyleEntry[];
+  styleName: string;
+  onPick: (style: CellStyleEntry) => void;
+/** Preview gallery: clicking a style selects it and applies it to the range. */
+function StyleGallery({ categories, cellStyles, styleName, onPick }: StyleGalleryProps) {
+    <>
+      {cellStyles.length === 0 ? (
+        <p className="px-1 text-xs text-muted-foreground">
+          {t('sheet.styles.empty', {
+            defaultValue:
+              'Refresh to load the style gallery. Click a style to apply it to the range.',
+          })}
+        </p>
+              .filter((style) => style.category === category)
+                    styleName === style.name ? 'ring-1 ring-ring' : ''
+                  onClick={() => onPick(style)}
+    </>

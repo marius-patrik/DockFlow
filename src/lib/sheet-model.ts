@@ -653,3 +653,14 @@ export const sheetFormatPatchSchema = z.object({
   /** Cell -> named style, keyed sheetId then "row,col" (slice 15). */
   cellStyleAssignments: z
     .record(z.string(), z.record(z.string().max(32), z.string().max(255)))
+  /** Formulas > Show Formulas toggle (slice 18). */
+  showFormulas: z.boolean().default(false),
+/** Serialisable Home format patch (slice 11/15), shared by procedures + cell styles. */
+/** Watch Window entry (slice 18, docs/plans/sheet-audit.md). */
+export const sheetWatchSchema = z.object({
+  sheetId: z.string().min(1).max(128),
+  ref: z.string().min(1).max(16),
+export type SheetWatch = z.infer<typeof sheetWatchSchema>;
+  /** Watch Window cells (slice 18). */
+  watches: z.array(sheetWatchSchema).max(256).default([]),
+    watches: [],
