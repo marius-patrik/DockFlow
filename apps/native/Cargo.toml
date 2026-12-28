@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Dockflow desktop app"
 authors = ["Patrik"]
 edition = "2021"
+license = "AGPL-3.0-only"
 
 [lib]
 name = "dockflow_lib"
