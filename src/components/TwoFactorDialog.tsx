@@ -121,7 +121,7 @@ export function TwoFactorDialog({
     setBusy(true);
     setError(null);
     const result = await twoFactor.enable({ password });
-    if (result.error || !result.data) {
+    if (result.error || !result.data || result.data.method !== 'totp') {
       fail(result.error?.message, 'Could not start two-factor setup. Check your password.');
       return;
     }

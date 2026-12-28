@@ -18,7 +18,8 @@ export type BlenderObjectKind =
   | 'empty'
   | 'speaker'
   | 'volume'
-  | 'pointCloud';
+  | 'pointCloud'
+  | 'greasePencil';
 
 export interface BlenderTransform {
   position: Vec3;
@@ -1155,6 +1156,7 @@ export interface BlenderObject {
   speaker?: BlenderSpeaker;
   volume?: BlenderVolume;
   pointCloud?: BlenderPointCloud;
+  greasePencil?: BlenderGreasePencil | undefined;
   /** Imported glTF asset id for kind 'mesh'. */
   assetId?: string;
   parentId?: string | null | undefined;

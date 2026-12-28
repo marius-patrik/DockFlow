@@ -626,16 +626,6 @@ export interface CadSurfaceSweepFeature extends CadSolidFeatureBase {
  * along `path`; the first rail pins the profile end and the second
  * rail pins the profile start at every path station.
  */
-export interface CadSweepSurfaceFeature extends CadSolidFeatureBase {
-  kind: 'sweepSurface';
-  profile?: Array<[number, number, number]> | undefined;
-  sketchId?: string | undefined;
-  path?: Array<[number, number, number]> | undefined;
-  rails?: Array<Array<[number, number, number]>> | undefined;
-  orientation?: 'tangent' | 'fixed' | undefined;
-  operation: CadBooleanOperation;
-}
-
 /**
  * Patch: face filling a closed sketch profile at height `z`.
  * Patch: planar face filling a closed sketch profile at height `z`.
@@ -666,9 +656,6 @@ export interface CadPatchFeature extends CadSolidFeatureBase {
   /** Per-boundary-segment continuity conditions. */
   /** Internal guide curves the surface passes through. */
   operation: CadBooleanOperation;
-  boundary?: Array<[number, number, number]> | undefined;
-  edgeConditions?: CadPatchEdgeCondition[] | undefined;
-  guides?: Array<Array<[number, number, number]>> | undefined;
 }
 
 /**
