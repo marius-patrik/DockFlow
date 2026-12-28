@@ -355,3 +355,6 @@ export function SetupChecklist({ dismissible = true }: { dismissible?: boolean }
           </Button>
         </div>
       ) : null}
+        className="flex items-baseline justify-between pr-10"
+        style={{ gap: 'var(--setup-row-gap)' }}
+            className="h-9 px-3 text-base"

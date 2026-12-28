@@ -4755,3 +4755,9 @@ import { type DesignTab, DocumentDesignBar } from '@/components/document/Documen
               ) : null}
           <div className="relative">
                   <EditorContent editor={editor} />
+    if (editor) applyFieldDisplay(editor, fieldsSettingsRef.current);
+            className={`dockflow-doc-page dockflow-doc-editor relative mx-auto rounded-sm${showMarks ? ' dockflow-doc-show-marks' : ''} dockflow-doc-view-${viewSettings.mode}${viewSettings.mode === 'outline' && !viewSettings.outlineShowFormatting ? ' dockflow-doc-outline-plain' : ''}${viewSettings.mode === 'outline' && viewSettings.outlineFirstLineOnly ? ' dockflow-doc-outline-first-line' : ''}`}
+                    color: pageColour ?? design.colours.text,
+                      pageBackground ??
+                      (pageBackgroundCss(design.pageBackground) || design.colours.background),
+            } as React.CSSProperties}
