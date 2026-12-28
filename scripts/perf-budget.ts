@@ -16,6 +16,9 @@ export const PERF_BUDGET = {
     tabSwitch: 50,
     panelOpen: 100,
   },
+  /** Shell interactive budget (ms, navigation → DOMContentLoaded),
+   * measured by scripts/latency-check.ts beside interaction latency. */
+  shellInteractiveMs: 2000,
   /**
    * Heavy-editor code signatures that must stay in async chunks.
    * Code identifiers, not package/theme-var names — 'mermaid' and
