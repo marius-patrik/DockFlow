@@ -18,12 +18,16 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Landing is parallel: bun run land --batches 8 pre-merges stack tips into size-balanced batch branches at once (union-resolved), then lands each batch through one PR',
     surface: 'Repository → landing (scripts/land-all.ts)',
+      'Slide Show: Set Up Slide Show (speaker/individual/kiosk, loop, range or custom show, manual or timings advance, presenter view, captions), custom shows create/copy/remove/show, hide slide, rehearse timings with keep/discard, presenter view with next slide, notes and timer, pen/highlighter/laser/eraser with ink keep-or-discard, black/white screen, pause, type-a-number jump, wheel and swipe navigation',
+    surface: 'Slide',
   },
   {
     date: '2026-12-28',
     title:
       'Document accessibility: checker with errors, warnings, tips and fix guidance (alt text, table headers, heading order, contrast, link text, floating objects), alt-text editor with generated descriptions for pictures, shapes, charts, SmartArt, tables, ink, video and 3D models, heading-structure navigation, reading order, document title and language, high contrast, Read Aloud',
     surface: 'Document → Review → Accessibility',
+      'Slide Animations: the full Entrance, Emphasis, Exit and Motion Path catalogue with tiers and search, multiple effects per object, an Animation Pane grouped by click sequence with numbered tags on objects, timing and effect options, triggers, Animation Painter, motion-path point editing, preview, and present-mode click-step playback — animations round-trip through .pptx',
+    surface: 'Slide',
   },
   {
     date: '2026-12-28',
@@ -712,36 +716,48 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'PCB board sync: Update PCB from schematic now shows a change report first (added, removed, changed, warnings) with match-by-reference or UUID-path, reassign-footprints and delete-extra options; back-annotate reference/value/footprint changes to the schematic, and cross-probe between symbol and footprint both ways',
     surface: 'PCB',
+      'Slide Transitions: the full Subtle and Exciting gallery (Fade to Morph, Cube, Vortex and Dynamic Content) with Effect Options per transition, preview and auto-preview, transition sounds with loop, Apply to All or Section, Transition Painter, and a reduced-motion fallback — transitions round-trip through .pptx including Morph',
+    surface: 'Slide',
   },
   {
     date: '2026-12-27',
     title:
       'Vector strokes: align dashes to corners and path ends (lengths adjust to fit), preview bounds include stroke weight, caps, arrowheads and width profiles, and Outline Stroke expands dashes, arrowheads and variable width faithfully',
     surface: 'Vector → Appearance',
+      'Slide Design: a 12-theme gallery with live previews and custom themes, browse .thmx/.potx theme files, colour/font/effect/background variants, 12 theme colours, slide-size presets with maximize/fit resizing, Format Background (solid, gradient, picture, texture, pattern), hide background graphics, apply a theme to one slide or all, and Design Ideas you can apply, dismiss or refresh',
+    surface: 'Slide',
   },
   {
     date: '2026-12-27',
     title:
       'Sheet gains a Name Manager plus conditional formatting and data validation editors in its sidebar: define names (workbook or sheet scope, with comments), create names from a header row, add highlight/top-10/duplicate/formula rules, set validation criteria with prompts and error alerts, and circle invalid data using server evaluation',
     surface: 'Sheet',
+      'Slide Media: video and audio from device or YouTube/Vimeo/online URL, record audio and screen, cameo placeholders, playback controls with trim, fade, poster and playback options, WebVTT captions, animated GIF and SVG-to-shapes, and linked/embedded media management',
+    surface: 'Slide',
   },
   {
     date: '2026-12-27',
     title:
       'Document Layout tab: Page Setup with margins/gutter, orientation and custom paper size, columns (presets, widths, line between), page/column/wrapping breaks, line numbers, hyphenation with manual review, and numeric indent/spacing controls — editor and PDF export follow',
     surface: 'Document → Layout',
+      'Slide Comments & Text: comment threads on slides, objects and text ranges with replies and resolve, horizontal/vertical text boxes, Header & Footer with date/footer/slide number, WordArt styles, date and slide-number fields, equations with linear-to-professional conversion, symbol and emoji pickers, and OLE object records',
+    surface: 'Slide',
   },
   {
     date: '2026-12-27',
     title:
       'Music queue knows its context: queued songs play in order, then your album or playlist resumes where it left off, and the queue shows total time, time remaining and when it ends',
     surface: 'Music → Queue',
+      'Slide Drawing: a searchable shape gallery (lines, rectangles, basic shapes, block arrows, equation, flowchart, stars and banners, callouts) with recently used shapes, Quick Styles, gradient/picture/texture fill, outline dashes and arrowheads, shape effects, align/distribute/group, and a selection pane — Shift-click to select several shapes',
+    surface: 'Slide',
   },
   {
     date: '2026-12-27',
     title:
       'Zed profile: One Dark and One Light with exact Zed colours, project panel, flat tabs and no activity bar — plus import any Zed theme JSON as a colour profile',
     surface: 'Settings → Profiles',
+      'Slide File section: document properties (author, keywords, category…) that round-trip through .pptx, Info readout, Save As to Dockflow/.pptx/PDF, mark as final, Document Inspector with remove-all, pinned Recent presentations, and AutoRecover restore offers',
+    surface: 'Slide',
   },
   {
     date: '2026-12-27',
@@ -1671,18 +1687,24 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title: 'Vector Align: key object/artboard, distribute spacing, pixel grid, glyph bounds',
     surface: 'Vector panel',
+    title: 'Slide clipboard: Paste Special, Format Painter, clipboard pane, thumbnail multi-select',
+    surface: 'Slide panel',
   },
   {
     date: '2026-12-27',
     title:
       'CAD sketch dimensions: ordinate, auto-dimension, expression entry, constraint glyphs and inference',
     surface: 'CAD panel',
+      'Slide Font: family/size pickers, text effects, change case, highlight, Font dialog, missing-font warning',
+    surface: 'Slide panel',
   },
   {
     date: '2026-12-27',
     title:
       'Sheet: workbook properties, custom properties, Mark as Final, Inspect, accessibility + compatibility checks, Save As',
     surface: 'Sheet panel',
+      'Slide Paragraph: bullets, numbering, multilevel lists, line spacing, columns, ruler tab stops, AutoFit',
+    surface: 'Slide panel',
   },
   {
     date: '2026-12-27',
@@ -1704,18 +1726,24 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title: 'Video Menus: VLC menu tree with live disabled reasons, command ids and MCP tools',
     surface: 'Video panel',
+      'Slide Editing: Find/Replace with highlighting, undo history, Repeat, AutoCorrect and AutoFormat as you type',
+    surface: 'Slide panel',
   },
   {
     date: '2026-12-27',
     title:
       'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
     surface: 'Autonomy scripts',
+      'Slide Insert: table grid/dialog/draw/embedded spreadsheet, pictures, stock + online search, screenshot, photo album, placeholder',
+    surface: 'Slide panel',
   },
   {
     date: '2026-12-27',
     title:
       'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
     surface: 'Autonomy scripts',
+      'Slide Draw: pen/highlighter/pencil ink with pressure, erasers, lasso, ruler, Ink to Shape, Ink Replay',
+    surface: 'Slide panel',
   },
   {
     date: '2026-12-27',
@@ -1774,5 +1802,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Video Session & state: restore/recovery plans, per-file state, audio-focus and ducking policy, sleep timer, wake status, state export/import',
     surface: 'Video panel',
+      'Slide Illustrations & Links: icon library, SmartArt, chart gallery + data editor, hyperlinks, actions, Zoom links',
+    surface: 'Slide panel',
+  },
+  {
+    date: '2026-12-28',
+    title:
+      'Slide Record: narration studio with teleprompter, ink, captions, cameo and video export',
+    surface: 'Slide panel',
   },
 ];
