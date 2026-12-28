@@ -48,8 +48,6 @@ function usePositionalRowIds(ownerId: string | null, count: number): string[] {
   return state.ids;
 }
 
-const activeBtn = 'rounded-md border px-2 py-1 text-xs bg-accent font-medium';
-
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   const id = useId();
   const control =
