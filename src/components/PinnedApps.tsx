@@ -1,16 +1,24 @@
 import { useQuery } from '@tanstack/react-query';
 import { ArrowDown, ArrowUp, PinOff } from 'lucide-react';
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
-import { LayoutGrid, Settings } from '@/components/AnimatedIcon';
+import { useTranslation } from 'react-i18next';
+import { ChevronDown, ChevronRight, LayoutGrid, Settings } from '@/components/AnimatedIcon';
 import { AccountMenu } from '@/components/AuthControls';
 import { ActivityBarOmnibar } from '@/components/Omnibar';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { Tip } from '@/components/Tip';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { PreviewCard, PreviewCardContent, PreviewCardTrigger } from '@/components/ui/preview-card';
 import { useSession } from '@/lib/auth-client';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { clampDockDelay } from '@/lib/dock-rail/clamp-dock-delay';
 import { magnificationScaleAt } from '@/lib/dock-rail/magnification-scale-at';
+import { partitionRailOverflow } from '@/lib/dock-rail/partition-rail-overflow';
 import { resolveRailOverflow } from '@/lib/dock-rail/resolve-rail-overflow';
 import { resolveDockRecents } from '@/lib/dock-recents/resolve-dock-recents';
 import {
@@ -491,6 +499,108 @@ function ExtraButton({
   );
 }
 
+/** Measured extent of an element along one axis (rail overflow menu). */
+function useAxisExtent(axis: 'width' | 'height', enabled: boolean) {
+  const ref = useRef<HTMLElement | null>(null);
+  const [extent, setExtent] = useState(0);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || !enabled) return;
+    const measure = () => setExtent(axis === 'width' ? element.clientWidth : element.clientHeight);
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    measure();
+    return () => observer.disconnect();
+  }, [axis, enabled]);
+  return { ref, extent };
+}
+
+function computedPx(element: HTMLElement | null, name: string, fallback: number): number {
+  if (!element) return fallback;
+  const value = Number.parseFloat(getComputedStyle(element).getPropertyValue(name));
+  return Number.isFinite(value) && value > 0 ? value : fallback;
+}
+
+/**
+ * Overflow button + menu for general.railOverflow = menu: the pinned
+ * tail that does not fit, with icon/title/badge/active state.
+ */
+function RailOverflowMenu({
+  overflow,
+  activePanelId,
+  panelIds,
+  changedCount,
+  githubUnreadCount,
+  buttonSize,
+  iconSize,
+  horizontal,
+  menuSide,
+}: {
+  overflow: PanelId[];
+  activePanelId: string | null;
+  panelIds: string[];
+  changedCount: number;
+  githubUnreadCount: number;
+  buttonSize: number | string;
+  iconSize: number;
+  horizontal: boolean;
+  menuSide: 'top' | 'right' | 'bottom' | 'left';
+}) {
+  const { t } = useTranslation();
+  if (overflow.length === 0) return null;
+  const label = t('launchpad.railOverflowMore', { defaultValue: 'More pinned apps' });
+  const Chevron = horizontal ? ChevronRight : ChevronDown;
+  return (
+    <DropdownMenu>
+      <Tip content={label} side={menuSide}>
+        <DropdownMenuTrigger
+          render={
+            <button
+              type="button"
+              data-rail-overflow-button=""
+              aria-label={label}
+              className="relative flex shrink-0 items-center justify-center rounded-(--radius) text-shell-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              style={{ width: buttonSize, height: buttonSize }}
+            >
+              <Chevron size={iconSize} animateOnHover />
+              <span className="absolute top-1 right-1 rounded-full bg-primary px-1 text-[9px] leading-3.5 text-primary-foreground">
+                {overflow.length}
+              </span>
+            </button>
+          }
+        />
+      </Tip>
+      <DropdownMenuContent side={menuSide} align="start" className="w-52">
+        {overflow.map((id) => {
+          const Icon = PANEL_ICONS[id];
+          const badge = id === 'git' ? changedCount : id === 'github' ? githubUnreadCount : 0;
+          const isActive = activePanelId === id;
+          return (
+            <DropdownMenuItem
+              key={id}
+              data-highlight-active={isActive || undefined}
+              aria-checked={isActive}
+              onClick={() => openPanel(id)}
+              onMouseEnter={() => prefetchPanel(id)}
+            >
+              <Icon size={16} />
+              <span className="flex-1">{panelTitle(id)}</span>
+              {badge > 0 ? <span className="text-xs text-muted-foreground">{badge}</span> : null}
+              {panelIds.includes(id) ? (
+                <span
+                  aria-hidden
+                  className="size-1.5 rounded-full"
+                  style={{ background: 'var(--dock-indicator-background, var(--primary))' }}
+                />
+              ) : null}
+            </DropdownMenuItem>
+          );
+        })}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 function useEditOutline() {
   const editMode = useAppStore((state) => state.shellEditMode);
   return editMode ? 'outline-1 outline-dashed outline-offset-1 outline-muted-foreground/40' : '';
@@ -536,6 +646,18 @@ export function PinnedActivityBar({
   const drag = usePinnedDragReorder(pinnedPanels);
   const outline = useEditOutline();
   const SettingsIcon = PANEL_ICONS.settings;
+  const rail = useAxisExtent('height', railOverflow === 'menu');
+  const partition =
+    railOverflow === 'menu' && rail.extent > 0
+      ? partitionRailOverflow({
+          ids: pinned,
+          activeId: activePanelId,
+          available: rail.extent,
+          itemExtent:
+            computedPx(rail.ref.current, '--activitybar-button-size', 40) * (compact ? 0.75 : 1),
+          gap: computedPx(rail.ref.current, '--activitybar-gap', 0),
+        })
+      : { visible: pinned, overflow: [] as PanelId[] };
   return (
     <nav
       aria-label="Pinned apps"
@@ -556,21 +678,39 @@ export function PinnedActivityBar({
       }}
     >
       <ActivityBarOmnibar orientation="vertical" />
-      {pinned.map((id) => (
-        <PinnedAppButton
-          key={id}
-          id={id}
-          active={activePanelId === id}
-          open={panelIds.includes(id)}
-          badge={id === 'git' ? changedCount : id === 'github' ? githubUnreadCount : 0}
-          iconSize={compact ? 16 : 20}
+      <div
+        ref={(element) => {
+          rail.ref.current = element;
+        }}
+        className="flex min-h-0 flex-1 flex-col items-center"
+        style={{ gap: 'var(--activitybar-gap)' }}
+      >
+        {partition.visible.map((id) => (
+          <PinnedAppButton
+            key={id}
+            id={id}
+            active={activePanelId === id}
+            open={panelIds.includes(id)}
+            badge={id === 'git' ? changedCount : id === 'github' ? githubUnreadCount : 0}
+            iconSize={compact ? 16 : 20}
+            buttonSize={buttonSize}
+            tooltipSide={side === 'left' ? 'right' : 'left'}
+            dragging={drag.dragId === id}
+            dragProps={drag.propsFor(id)}
+          />
+        ))}
+        <RailOverflowMenu
+          overflow={partition.overflow}
+          activePanelId={activePanelId}
+          panelIds={panelIds}
+          changedCount={changedCount}
+          githubUnreadCount={githubUnreadCount}
           buttonSize={buttonSize}
-          tooltipSide={side === 'left' ? 'right' : 'left'}
-          dragging={drag.dragId === id}
-          dragProps={drag.propsFor(id)}
+          iconSize={compact ? 16 : 20}
+          horizontal={false}
+          menuSide={side === 'left' ? 'right' : 'left'}
         />
-      ))}
-      <div className="flex-1" />
+      </div>
       {showAccountFoot ? (
         <>
           <div
@@ -758,6 +898,30 @@ export function PinnedFloatingDock() {
     setScales(next);
   };
 
+  const [viewport, setViewport] = useState(() => ({
+    width: window.innerWidth,
+    height: window.innerHeight,
+  }));
+  useEffect(() => {
+    if (dock.railOverflow !== 'menu') return;
+    const onResize = () => setViewport({ width: window.innerWidth, height: window.innerHeight });
+    window.addEventListener('resize', onResize);
+    onResize();
+    return () => window.removeEventListener('resize', onResize);
+  }, [dock.railOverflow]);
+  const partition =
+    dock.railOverflow === 'menu'
+      ? partitionRailOverflow({
+          ids: pinned,
+          activeId: activePanelId,
+          available: (horizontal ? viewport.width : viewport.height) - 2 * offset - 16,
+          itemExtent: size,
+          gap: 4,
+          reserved:
+            (recents.length + (dock.showSettings ? 1 : 0)) * (size + 4) +
+            (separators.beforeRecents || separators.beforeSettings ? 9 : 0),
+        })
+      : { visible: pinned, overflow: [] as PanelId[] };
   const geo = dockGeometry(position, align, offset, dock.autoHide && !revealed);
   return (
     <nav
@@ -793,7 +957,7 @@ export function PinnedFloatingDock() {
         transform: geo.hideTransform,
       }}
     >
-      {pinned.map((id) => (
+      {partition.visible.map((id) => (
         <PinnedAppButton
           key={id}
           id={id}
@@ -814,6 +978,17 @@ export function PinnedFloatingDock() {
           dragProps={drag.propsFor(id)}
         />
       ))}
+      <RailOverflowMenu
+        overflow={partition.overflow}
+        activePanelId={activePanelId}
+        panelIds={panelIds}
+        changedCount={changedCount}
+        githubUnreadCount={githubUnreadCount}
+        buttonSize={size}
+        iconSize={Math.round(size * 0.55)}
+        horizontal={horizontal}
+        menuSide={geo.tooltipSide}
+      />
       {separators.beforeRecents ? <DockSeparator horizontal={horizontal} /> : null}
       {recents.map((id) => (
         <PinnedAppButton
@@ -909,6 +1084,25 @@ export function PinnedActivityBarHorizontal({ position }: { position: 'top' | 'b
     hasRecents: recents.length > 0,
     showSettings: false,
   });
+  const rail = useAxisExtent('width', railOverflow === 'menu');
+  const partition =
+    railOverflow === 'menu' && rail.extent > 0
+      ? partitionRailOverflow({
+          ids: pinned,
+          activeId: activePanelId,
+          available: rail.extent,
+          itemExtent: labels
+            ? 112
+            : Math.min(
+                computedPx(rail.ref.current, '--activitybar-button-size', 40) *
+                  (compact ? 0.75 : 1),
+                computedPx(rail.ref.current, '--activitybar-horizontal-height', 35) *
+                  (compact ? 0.75 : 1),
+              ),
+          gap: computedPx(rail.ref.current, '--activitybar-gap', 0),
+          reserved: recents.length * 40,
+        })
+      : { visible: pinned, overflow: [] as PanelId[] };
   const drag = usePinnedDragReorder(pinnedPanels);
   const outline = useEditOutline();
   const SettingsIcon = PANEL_ICONS.settings;
@@ -950,36 +1144,54 @@ export function PinnedActivityBarHorizontal({ position }: { position: 'top' | 'b
           <LayoutGrid size={20} animateOnHover />
         </ExtraButton>
       ) : null}
-      {pinned.map((id) => (
-        <PinnedAppButton
-          key={id}
-          id={id}
-          active={activePanelId === id}
-          open={panelIds.includes(id)}
-          badge={id === 'git' ? changedCount : id === 'github' ? githubUnreadCount : 0}
-          iconSize={compact ? 16 : 20}
+      <div
+        ref={(element) => {
+          rail.ref.current = element;
+        }}
+        className="flex min-w-0 flex-1 items-center"
+        style={{ gap: 'var(--activitybar-gap)' }}
+      >
+        {partition.visible.map((id) => (
+          <PinnedAppButton
+            key={id}
+            id={id}
+            active={activePanelId === id}
+            open={panelIds.includes(id)}
+            badge={id === 'git' ? changedCount : id === 'github' ? githubUnreadCount : 0}
+            iconSize={compact ? 16 : 20}
+            buttonSize={buttonSize}
+            tooltipSide={position === 'top' ? 'bottom' : 'top'}
+            label={labels}
+            dragging={drag.dragId === id}
+            dragProps={drag.propsFor(id)}
+          />
+        ))}
+        {separators.beforeRecents ? <DockSeparator horizontal /> : null}
+        {recents.map((id) => (
+          <PinnedAppButton
+            key={`recent-${id}`}
+            id={id}
+            active={activePanelId === id}
+            open
+            badge={id === 'git' ? changedCount : id === 'github' ? githubUnreadCount : 0}
+            iconSize={compact ? 16 : 20}
+            buttonSize={buttonSize}
+            tooltipSide={position === 'top' ? 'bottom' : 'top'}
+            label={labels}
+          />
+        ))}
+        <RailOverflowMenu
+          overflow={partition.overflow}
+          activePanelId={activePanelId}
+          panelIds={panelIds}
+          changedCount={changedCount}
+          githubUnreadCount={githubUnreadCount}
           buttonSize={buttonSize}
-          tooltipSide={position === 'top' ? 'bottom' : 'top'}
-          label={labels}
-          dragging={drag.dragId === id}
-          dragProps={drag.propsFor(id)}
-        />
-      ))}
-      {separators.beforeRecents ? <DockSeparator horizontal /> : null}
-      {recents.map((id) => (
-        <PinnedAppButton
-          key={`recent-${id}`}
-          id={id}
-          active={activePanelId === id}
-          open
-          badge={id === 'git' ? changedCount : id === 'github' ? githubUnreadCount : 0}
           iconSize={compact ? 16 : 20}
-          buttonSize={buttonSize}
-          tooltipSide={position === 'top' ? 'bottom' : 'top'}
-          label={labels}
+          horizontal
+          menuSide={position === 'top' ? 'bottom' : 'top'}
         />
-      ))}
-      <div className="flex-1" />
+      </div>
       <div
         className={`flex shrink-0 items-center justify-center ${compact ? '[&_button]:size-[min(calc(var(--activitybar-button-size)*0.75),calc(var(--activitybar-horizontal-height,35px)*0.75))]' : '[&_button]:size-[min(var(--activitybar-button-size),var(--activitybar-horizontal-height,35px))]'}`}
       >
@@ -1007,249 +1219,3 @@ export function PinnedAppsHost({ position = 'bottom' }: { position?: 'top' | 'bo
   if (placement === 'dock-floating') return <PinnedFloatingDock />;
   return null;
 }
-import { useTranslation } from 'react-i18next';
-import { ChevronDown, ChevronRight, LayoutGrid, Settings } from '@/components/AnimatedIcon';
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { partitionRailOverflow } from '@/lib/dock-rail/partition-rail-overflow';
- * - activity-bar: VS Code-style vertical icon bar on either edge,
- *   independent of the main sidebar's side
-              <Icon size={40} />
-        className="flex shrink-0 items-center justify-center rounded-(--radius) text-shell-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
-        style={{ width: buttonSize, height: buttonSize }}
-/** Measured extent of an element along one axis (rail overflow menu). */
-function useAxisExtent(axis: 'width' | 'height', enabled: boolean) {
-  const ref = useRef<HTMLElement | null>(null);
-  const [extent, setExtent] = useState(0);
-    const element = ref.current;
-    if (!element || !enabled) return;
-    const measure = () => setExtent(axis === 'width' ? element.clientWidth : element.clientHeight);
-    const observer = new ResizeObserver(measure);
-    measure();
-  }, [axis, enabled]);
-  return { ref, extent };
-function computedPx(element: HTMLElement | null, name: string, fallback: number): number {
-  if (!element) return fallback;
-  const value = Number.parseFloat(getComputedStyle(element).getPropertyValue(name));
-  return Number.isFinite(value) && value > 0 ? value : fallback;
- * Overflow button + menu for general.railOverflow = menu: the pinned
- * tail that does not fit, with icon/title/badge/active state.
-function RailOverflowMenu({
-  overflow,
-  activePanelId,
-  panelIds,
-  changedCount,
-  githubUnreadCount,
-  horizontal,
-  menuSide,
-  overflow: PanelId[];
-  activePanelId: string | null;
-  panelIds: string[];
-  changedCount: number;
-  githubUnreadCount: number;
-  horizontal: boolean;
-  menuSide: 'top' | 'right' | 'bottom' | 'left';
-  const { t } = useTranslation();
-  if (overflow.length === 0) return null;
-  const label = t('launchpad.railOverflowMore', { defaultValue: 'More pinned apps' });
-  const Chevron = horizontal ? ChevronRight : ChevronDown;
-    <DropdownMenu>
-      <Tip content={label} side={menuSide}>
-        <DropdownMenuTrigger
-          render={
-            <button
-              type="button"
-              data-rail-overflow-button=""
-              aria-label={label}
-              className="relative flex shrink-0 items-center justify-center rounded-(--radius) text-shell-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
-              style={{ width: buttonSize, height: buttonSize }}
-              <Chevron size={iconSize} animateOnHover />
-              <span className="absolute top-1 right-1 rounded-full bg-primary px-1 text-[9px] leading-3.5 text-primary-foreground">
-                {overflow.length}
-              </span>
-            </button>
-          }
-      <DropdownMenuContent side={menuSide} align="start" className="w-52">
-        {overflow.map((id) => {
-          const Icon = PANEL_ICONS[id];
-          const badge = id === 'git' ? changedCount : id === 'github' ? githubUnreadCount : 0;
-          const isActive = activePanelId === id;
-          return (
-            <DropdownMenuItem
-              key={id}
-              data-highlight-active={isActive || undefined}
-              aria-checked={isActive}
-              onClick={() => openPanel(id)}
-              onMouseEnter={() => prefetchPanel(id)}
-              <Icon size={16} />
-              <span className="flex-1">{panelTitle(id)}</span>
-              {badge > 0 ? <span className="text-xs text-muted-foreground">{badge}</span> : null}
-              {panelIds.includes(id) ? (
-                <span
-                  aria-hidden
-                  className="size-1.5 rounded-full"
-                  style={{ background: 'var(--dock-indicator-background, var(--primary))' }}
-                />
-              ) : null}
-            </DropdownMenuItem>
-          );
-        })}
-      </DropdownMenuContent>
-    </DropdownMenu>
- * Vertical surfaces span the shell row; with inset titlebar/statusbar
- * the bars live inside the inset column, so pad by their heights to
- * keep icons out of the menu/status rows (full-width bars already
- * bound the row, giving a zero difference).
-const verticalSurfacePadding: CSSProperties = {
-  paddingTop:
-    'var(--activitybar-padding-top, calc(var(--titlebar-height-px) - var(--shell-sidebar-top, 0px) + var(--shell-spacing)))',
-  paddingBottom:
-    'var(--activitybar-padding-bottom, calc(var(--statusbar-height-px) - var(--shell-sidebar-bottom, 0px) + var(--shell-spacing)))',
-};
-/** VS Code-style activity bar. Rendered in the shell row at its edge.
- * Geometry/colours come from --activitybar-* theme vars (defaults:
- * 44px bar, 40px buttons, 20px icons; VS Code profile pins 48/48/24,
- * zero gap, dimmed inactive icons, white active edge border). Account
- * and settings sit at the bottom, like VS Code. */
-export function PinnedActivityBar() {
-  const side = isPinnedActivityBarSide(sideSetting) ? sideSetting : 'left';
-  const rail = useAxisExtent('height', railOverflow === 'menu');
-  const partition =
-    railOverflow === 'menu' && rail.extent > 0
-      ? partitionRailOverflow({
-          ids: pinned,
-          activeId: activePanelId,
-          available: rail.extent,
-          itemExtent:
-            computedPx(rail.ref.current, '--activitybar-button-size', 40) * (compact ? 0.75 : 1),
-          gap: computedPx(rail.ref.current, '--activitybar-gap', 0),
-      : { visible: pinned, overflow: [] as PanelId[] };
-        ...verticalSurfacePadding,
-        ref={(element) => {
-          rail.ref.current = element;
-        className="flex min-h-0 flex-1 flex-col items-center"
-        style={{ gap: 'var(--activitybar-gap)' }}
-        {partition.visible.map((id) => (
-          <PinnedAppButton
-            key={id}
-            id={id}
-            active={activePanelId === id}
-            open={panelIds.includes(id)}
-            badge={id === 'git' ? changedCount : id === 'github' ? githubUnreadCount : 0}
-            iconSize={compact ? 18 : 24}
-            dragging={drag.dragId === id}
-            dragProps={drag.propsFor(id)}
-          />
-        ))}
-        <RailOverflowMenu
-          overflow={partition.overflow}
-          activePanelId={activePanelId}
-          panelIds={panelIds}
-          changedCount={changedCount}
-          githubUnreadCount={githubUnreadCount}
-          iconSize={compact ? 18 : 24}
-          horizontal={false}
-          menuSide={side === 'left' ? 'right' : 'left'}
-        className={`flex shrink-0 items-center justify-center [&_button]:size-(--activitybar-button-size) ${compact ? '[&_button]:size-[calc(var(--activitybar-button-size)*0.75)] [&_svg]:size-[calc(var(--activitybar-icon-size)*0.75)]' : '[&_svg]:size-(--activitybar-icon-size)'}`}
-        tooltipSide={side === 'left' ? 'right' : 'left'}
-        <SettingsIcon size={compact ? 18 : 24} />
-  const [viewport, setViewport] = useState(() => ({
-    width: window.innerWidth,
-    height: window.innerHeight,
-  }));
-    if (dock.railOverflow !== 'menu') return;
-    const onResize = () => setViewport({ width: window.innerWidth, height: window.innerHeight });
-    window.addEventListener('resize', onResize);
-    onResize();
-    return () => window.removeEventListener('resize', onResize);
-  }, [dock.railOverflow]);
-  const partition =
-    dock.railOverflow === 'menu'
-      ? partitionRailOverflow({
-          ids: pinned,
-          activeId: activePanelId,
-          available: (horizontal ? viewport.width : viewport.height) - 2 * offset - 16,
-          itemExtent: size,
-          gap: 4,
-          reserved:
-            (recents.length + (dock.showSettings ? 1 : 0)) * (size + 4) +
-            (separators.beforeRecents || separators.beforeSettings ? 9 : 0),
-      : { visible: pinned, overflow: [] as PanelId[] };
-      {partition.visible.map((id) => (
-          iconSize={Math.round(size * 0.55)}
-      <RailOverflowMenu
-        overflow={partition.overflow}
-        activePanelId={activePanelId}
-        panelIds={panelIds}
-        changedCount={changedCount}
-        githubUnreadCount={githubUnreadCount}
-        buttonSize={size}
-        iconSize={Math.round(size * 0.55)}
-        horizontal={horizontal}
-        menuSide={geo.tooltipSide}
-      />
-          iconSize={Math.round(size * 0.55)}
-            <Settings size={Math.round(size * 0.55)} animateOnHover />
-  const rail = useAxisExtent('width', railOverflow === 'menu');
-  const partition =
-    railOverflow === 'menu' && rail.extent > 0
-      ? partitionRailOverflow({
-          ids: pinned,
-          activeId: activePanelId,
-          available: rail.extent,
-          itemExtent: labels
-            ? 112
-            : Math.min(
-                computedPx(rail.ref.current, '--activitybar-button-size', 40) *
-                  (compact ? 0.75 : 1),
-                computedPx(rail.ref.current, '--activitybar-horizontal-height', 35) *
-                  (compact ? 0.75 : 1),
-              ),
-          gap: computedPx(rail.ref.current, '--activitybar-gap', 0),
-          reserved: recents.length * 40,
-      : { visible: pinned, overflow: [] as PanelId[] };
-      className={`flex shrink-0 items-center bg-(--activitybar-background) text-(--activitybar-foreground) ${outline}`}
-        ref={(element) => {
-          rail.ref.current = element;
-        className="flex min-w-0 flex-1 items-center"
-        style={{ gap: 'var(--activitybar-gap)' }}
-        {partition.visible.map((id) => (
-          <PinnedAppButton
-            key={id}
-            id={id}
-            active={activePanelId === id}
-            open={panelIds.includes(id)}
-            badge={id === 'git' ? changedCount : id === 'github' ? githubUnreadCount : 0}
-            iconSize={compact ? 15 : 20}
-            tooltipSide={position === 'top' ? 'bottom' : 'top'}
-            label={labels}
-            dragging={drag.dragId === id}
-            dragProps={drag.propsFor(id)}
-          />
-        ))}
-        {separators.beforeRecents ? <DockSeparator horizontal /> : null}
-        {recents.map((id) => (
-          <PinnedAppButton
-            key={`recent-${id}`}
-            id={id}
-            active={activePanelId === id}
-            open
-            badge={id === 'git' ? changedCount : id === 'github' ? githubUnreadCount : 0}
-            iconSize={compact ? 15 : 20}
-            tooltipSide={position === 'top' ? 'bottom' : 'top'}
-            label={labels}
-          />
-        ))}
-        <RailOverflowMenu
-          overflow={partition.overflow}
-          activePanelId={activePanelId}
-          panelIds={panelIds}
-          changedCount={changedCount}
-          githubUnreadCount={githubUnreadCount}
-          iconSize={compact ? 15 : 20}
-          horizontal
-          menuSide={position === 'top' ? 'bottom' : 'top'}
-        <SettingsIcon size={compact ? 15 : 20} />
