@@ -3,8 +3,13 @@
  * number of setup items needing attention; click opens the checklist.
  */
 import { ListChecks } from 'lucide-react';
-import { useState } from 'react';
-import { SetupChecklist, useSetupStatus } from '@/components/SetupChecklist';
+import { useEffect, useState } from 'react';
+import {
+  loadSetupChecklistDone,
+  SETUP_CHECKLIST_CHANGED_EVENT,
+  SetupChecklist,
+  useSetupStatus,
+} from '@/components/SetupChecklist';
 import { Tip } from '@/components/Tip';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -15,11 +20,25 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { setupChecklistRemaining } from '@/lib/setup-checklist-remaining';
 
 export function SetupStatusElement() {
   const [open, setOpen] = useState(false);
   const status = useSetupStatus();
-  const attention = status.data?.attention ?? 0;
+  const [localDone, setLocalDone] = useState<string[]>(loadSetupChecklistDone);
+  useEffect(() => {
+    const refresh = () => setLocalDone(loadSetupChecklistDone());
+    window.addEventListener(SETUP_CHECKLIST_CHANGED_EVENT, refresh);
+    window.addEventListener('storage', refresh);
+    return () => {
+      window.removeEventListener(SETUP_CHECKLIST_CHANGED_EVENT, refresh);
+      window.removeEventListener('storage', refresh);
+    };
+  }, []);
+  // Badge = checklist steps remaining (same done-logic the checklist
+  // renders), so a finished checklist shows no badge. Extra server
+  // items (vault/backup/social) stay an informational line below.
+  const attention = status.data ? setupChecklistRemaining(localDone, status.data.items) : 0;
   // Attention items the checklist steps already cover are not repeated;
   // the rest get one quiet line of labels, no detail paragraphs.
   const extraAttention = (status.data?.items ?? [])
@@ -29,7 +48,7 @@ export function SetupStatusElement() {
     .map((item) => item.label);
   const label =
     attention > 0
-      ? `Setup: ${attention} item${attention === 1 ? '' : 's'} need attention`
+      ? `Setup: ${attention} step${attention === 1 ? '' : 's'} remaining`
       : 'Setup complete';
   return (
     <>
