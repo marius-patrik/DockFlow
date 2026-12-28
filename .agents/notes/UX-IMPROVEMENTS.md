@@ -460,7 +460,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   consistent stroke/colour system.
 - [ ] **P1** Icon craft: optical sizes, consistent stroke width per pack,
   animated icons animate meaningfully (not wiggle), file icons legible
-  at 14 px.
+  at 14 px. (TODO row 49: animated glyph now honours the caller's
+  strokeWidth via `--icon-stroke-width` instead of lucide-animated's
+  hard-coded 2, so weight no longer jumps when the animated set swaps
+  in for the static glyph — `src/lib/icon-stroke-style.ts`, unit tests
+  `tests/unit/icon-stroke-style.test.ts`. Remaining: optical-size and
+  14px file-icon screenshot evidence, animation-meaning audit.)
 - [x] **P1** Sound design (opt-in, off by default): subtle success/error/
   message cues with volume + per-event toggles. (Phase 24,
   docs/plans/ux-phase24.md: `general.soundEnabled` off by default,

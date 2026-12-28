@@ -66,6 +66,7 @@ import {
 } from 'react';
 import { siGithub } from '@/lib/brand-icons';
 import { iconSizeTokenClass } from '@/lib/icon-size-token';
+import { iconStrokeStyle } from '@/lib/icon-stroke-style';
 import { useReducedMotion } from '@/lib/motion-preference';
 import { useSetting } from '@/lib/settings';
 
@@ -92,8 +93,10 @@ import { useSetting } from '@/lib/settings';
  * - stays still when the `appearance.animateIcons` setting is off or the
  *   OS requests reduced motion.
  *
- * `strokeWidth` is accepted for lucide-react compatibility but ignored:
- * lucide-animated hard-codes stroke width 2.
+ * `strokeWidth` rides a CSS variable onto the animated svg
+ * (src/lib/icon-stroke-style.ts): lucide-animated hard-codes stroke
+ * width 2, and without the override the icon changed weight when the
+ * animated glyph swapped in for the static one.
  */
 
 export interface AnimatedIconHandle {
@@ -139,7 +142,13 @@ const TRIGGER_SELECTOR =
 const SIZE_CLASS = /(?:^|[\s:])(?:size-|[hw]-)/;
 
 export function animatedIcon(Icon: RawAnimatedIcon, displayName: string): ComponentType<IconProps> {
-  function AnimatedIcon({ size, className, animateOnHover = true, ...rest }: IconProps) {
+  function AnimatedIcon({
+    size,
+    className,
+    strokeWidth,
+    animateOnHover = true,
+    ...rest
+  }: IconProps) {
     const enabled = useIconAnimationEnabled() && animateOnHover;
     const rootRef = useRef<HTMLSpanElement>(null);
     const iconRef = useRef<AnimatedIconHandle>(null);
@@ -168,6 +177,7 @@ export function animatedIcon(Icon: RawAnimatedIcon, displayName: string): Compon
     }, [enabled]);
 
     const sizedByClass = className !== undefined && SIZE_CLASS.test(className);
+    const strokeStyle = iconStrokeStyle(strokeWidth);
     // Numeric sizes bucket into the three shared tokens
     // (docs/plans/icon-size-tokens.md); a size class already buckets
     // through the index.css [data-icon] rules.
@@ -176,9 +186,10 @@ export function animatedIcon(Icon: RawAnimatedIcon, displayName: string): Compon
         ref={rootRef}
         data-icon=""
         aria-hidden={rest['aria-hidden'] ?? true}
-        style={rest.style}
+        style={{ ...strokeStyle, ...rest.style }}
         className={cn(
           'inline-flex shrink-0 items-center justify-center [&_svg]:size-full!',
+          strokeStyle && '[&_svg]:[stroke-width:var(--icon-stroke-width)]',
           !sizedByClass && iconSizeTokenClass(size),
           className,
         )}
