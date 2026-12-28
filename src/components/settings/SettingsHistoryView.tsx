@@ -2,16 +2,15 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
-import {
-  formatHistoryValue,
-  loadSettingsHistory,
-  type SettingsHistoryEntry,
-} from '@/lib/settings-history/settings-history';
+import { formatHistoryValue } from '@/lib/settings-history/settings-history';
+import { loadSettingsHistory } from '@/lib/settings-history/settings-history-store';
+import type { SettingsChange } from '@/lib/settings-history/settings-history-types';
 
 /**
- * Settings history/audit view (UX §15): newest first, layer named,
- * one-click revert re-applies the previous value through the panel's
- * normal update path.
+ * Settings history/audit view (UX §15): newest first, source named,
+ * one-click revert writes the previous value back through the form.
+ * Recording happens at both save choke points (form persist +
+ * `updateSettingsValues`); secret-looking keys never record.
  */
 export function SettingsHistoryView({
   onRevert,
@@ -19,7 +18,7 @@ export function SettingsHistoryView({
   onRevert: (key: string, value: unknown) => void;
 }) {
   const { t, i18n } = useTranslation();
-  const [entries, setEntries] = useState<SettingsHistoryEntry[]>(loadSettingsHistory);
+  const [entries, setEntries] = useState<SettingsChange[]>(() => loadSettingsHistory());
   return (
     <div className="mx-auto w-full max-w-3xl space-y-3 px-6 pt-5 pb-10">
       <div>
@@ -43,14 +42,15 @@ export function SettingsHistoryView({
         <ul className="grid gap-2">
           {entries.map((entry) => (
             <li
-              key={`${entry.at}-${entry.key}-${JSON.stringify(entry.next)}`}
+              key={`${entry.at}-${entry.key}-${JSON.stringify(entry.after)}`}
               className="flex items-start justify-between gap-3 rounded-lg border border-border p-3"
             >
               <div className="grid min-w-0 gap-0.5">
                 <p className="truncate font-mono text-sm">{entry.key}</p>
                 <p className="text-xs text-muted-foreground">
-                  {formatAbsoluteDateTime(entry.at, i18n.language)} · {entry.layer} ·{' '}
-                  {formatHistoryValue(entry.previous)} → {formatHistoryValue(entry.next)}
+                  {formatAbsoluteDateTime(entry.at, i18n.language)} ·{' '}
+                  {t(`settingsHistory.source.${entry.source}`, { defaultValue: entry.source })} ·{' '}
+                  {formatHistoryValue(entry.before)} → {formatHistoryValue(entry.after)}
                 </p>
               </div>
               <Button
@@ -58,7 +58,7 @@ export function SettingsHistoryView({
                 variant="outline"
                 className="shrink-0"
                 onClick={() => {
-                  onRevert(entry.key, entry.previous);
+                  onRevert(entry.key, entry.before);
                   setEntries(loadSettingsHistory());
                 }}
               >

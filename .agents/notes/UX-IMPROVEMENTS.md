@@ -589,9 +589,15 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   their visible sibling text. Audit mechanism: `a11yAudit` voice-label
   rule (visible text starts the accessible name, diacritics folded) +
   scan-order rule (unique, DOM-monotonic), positive tests
-  `tests/unit/ux43-voice-labels.test.ts`. Remaining: live DOM
-  collection feeding visibleText/scanOrder per panel, then the full
-  voice/switch pass.)
+  `tests/unit/ux43-voice-labels.test.ts`. Live DOM collection:
+  `collectAuditedElements` walks the rendered surface (name from
+  aria-label/labelledby/label/title/text, visible text, target size,
+  scan order from effective tab order so positive tabindex flags as
+  backwards scanning; contrast stays with the theme audit), run from
+  the palette as "Run accessibility audit on this surface" with a
+  findings report copied to the clipboard, EN/CS/SK; positive tests
+  `tests/unit/collect-audited-elements.test.ts`. Remaining: the full
+  voice/switch pass per panel using that report.)
 
 ## 9. Motion & micro-interactions
 
@@ -942,12 +948,15 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   duplicate before editing; undo/redo history over theme edits incl.
   presets (`src/lib/theme-var-editor/theme-edit-history.ts`);
   unit tests ux-checklist-d.)
-- [x] **P2** Settings history/audit: what changed, when, by which layer;
-  one-click revert. (Preferences → History: panel edits recorded
-  locally with key, layer, timestamp and previous → next values,
-  bursts collapsed, capped at 100; Revert re-applies the previous
-  value through the normal update path —
-  `src/lib/settings-history/`; unit tests ux-checklist-d.)
+- [ ] **P2** Settings history/audit: what changed, when, by which layer;
+  one-click revert. (Preferences → History records every change at
+  both save choke points — form persist + `updateSettingsValues` —
+  with key, before → after, time and source; consecutive edits of
+  one key coalesce, secret-looking keys never record, cap 100,
+  Revert writes the previous value back through the form; EN/CS/SK,
+  unit tests `tests/unit/settings-history.test.ts` + ux-checklist-d.
+  Layer attribution beyond source and screenshot evidence remain,
+  box stays open.)
 
 ## 16. Help, docs & support in-app
 
@@ -1016,7 +1025,11 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   history — waiting state, cancel, and connected-as-login confirmation
   in dialog and toast.)
 - [ ] **P0** Session expiry: warn before, preserve work, re-auth in place
-  without losing panel state.
+  without losing panel state. (Evidence: `resolveSessionExpiry` warns
+  15 min before `session.expiresAt` and once on expiry;
+  `SessionExpiryWarning` toast action opens the auth dialog over the
+  live shell, panels/buffers untouched. Box stays open for a live
+  expiry run + screenshot evidence.)
 - [x] **P1** Account menu: identity, sync status, connected services
   with manage/disconnect, devices/sessions list with revoke.
   (Identity + live sync state in the menu; social link + GitHub

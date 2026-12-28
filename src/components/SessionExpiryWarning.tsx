@@ -1,0 +1,53 @@
+import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { toast } from '@/components/ui/toast';
+import { useSession } from '@/lib/auth-client';
+import { resolveSessionExpiry } from '@/lib/session-expiry/resolve-session-expiry';
+import { useAppStore } from '@/store/app-store';
+
+/**
+ * Session-expiry warning (UX §17): warn before the session ends, with a
+ * sign-in-again action that opens the auth dialog over the live shell —
+ * panel state, buffers and layout stay exactly where they are. Warns
+ * once when entering the warning window and once if it actually
+ * expires; a refreshed session (new expiry) re-arms both.
+ */
+export function SessionExpiryWarning() {
+  const { t } = useTranslation();
+  const { data: session } = useSession();
+  const setAuthDialogOpen = useAppStore((state) => state.setAuthDialogOpen);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  const warnedRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const timer = setInterval(() => setNowMs(Date.now()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const expiresAt = session?.session?.expiresAt;
+  const expiry = resolveSessionExpiry(expiresAt, nowMs);
+  const warnKey =
+    expiry.state === 'expiring' || expiry.state === 'expired'
+      ? `${expiry.state}:${String(expiresAt)}`
+      : null;
+
+  useEffect(() => {
+    if (!warnKey || warnedRef.current === warnKey) return;
+    warnedRef.current = warnKey;
+    toast.add({
+      id: 'session-expiry',
+      type: 'warning',
+      title:
+        expiry.state === 'expired'
+          ? t('sessionExpiry.expiredTitle')
+          : t('sessionExpiry.expiringTitle', { minutes: expiry.minutesLeft ?? 0 }),
+      description: t('sessionExpiry.description'),
+      actionProps: {
+        children: t('sessionExpiry.signInAgain'),
+        onClick: () => setAuthDialogOpen(true),
+      },
+    });
+  }, [warnKey, expiry.state, expiry.minutesLeft, setAuthDialogOpen, t]);
+
+  return null;
+}

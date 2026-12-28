@@ -260,4 +260,17 @@ export default {
     zoomOut: 'Oddialiť',
     zoomReset: 'Resetovať priblíženie',
   },
+  settingsHistory: {
+    empty:
+      'Zatiaľ nie sú zaznamenané žiadne zmeny nastavení. Zmeny, ktoré vykonáte, sa objavia tu.',
+    revert: 'Vrátiť',
+    source: { preferences: 'Predvoľby', app: 'V aplikácii' },
+  },
+  sessionExpiry: {
+    expiringTitle: 'Vaša relácia skončí o {{minutes}} min',
+    expiredTitle: 'Vaša relácia skončila',
+    description:
+      'Prihláste sa znova, aby synchronizácia pokračovala — otvorené panely a neuložená práca zostanú bez zmeny.',
+    signInAgain: 'Prihlásiť sa znova',
+  },
 };

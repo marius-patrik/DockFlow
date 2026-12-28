@@ -8,7 +8,9 @@ export interface AuditedElement {
   accessibleName: string;
   widthPx: number;
   heightPx: number;
-  contrastRatio: number;
+  /** Measured contrast; absent when the collector cannot measure it
+   * (live DOM collection), and the contrast rule then stays silent. */
+  contrastRatio?: number;
   largeText?: boolean;
   /** Text the user sees on the control; voice control speaks this. */
   visibleText?: string;
@@ -64,7 +66,7 @@ export function a11yAudit(elements: AuditedElement[]): A11yFinding[] {
         detail: `target ${el.widthPx}×${el.heightPx}px below 24×24`,
       });
     const min = el.largeText ? 3 : 4.5;
-    if (el.contrastRatio < min)
+    if (el.contrastRatio !== undefined && el.contrastRatio < min)
       findings.push({
         id: el.id,
         rule: 'contrast',
