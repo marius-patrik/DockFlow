@@ -1,10 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { validateConnectionDraft } from '../../src/components/database/validate-connection-draft';
 import { validateCreateTableDraft } from '../../src/components/database/validate-create-table-draft';
 import { validateRequiredText } from '../../src/lib/form-errors/validate-required-text';
 import { validateHostDraft } from '../../src/lib/validate-host-draft';
+import { readSourceWithParts } from './read-source-with-parts';
 
 const messages = {
   required: 'required-msg',
@@ -153,7 +152,7 @@ describe('UX phase 46 form-error adoption wave 4 wiring', () => {
   });
 });
 
-const readSource = (path: string) => readFileSync(join(import.meta.dir, '../..', path), 'utf8');
+const readSource = readSourceWithParts;
 
 describe('validateRequiredText (phase 45)', () => {
   test('blank and whitespace-only report in field order; valid passes', () => {
