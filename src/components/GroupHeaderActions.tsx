@@ -1,12 +1,5 @@
 import type { IDockviewHeaderActionsProps } from 'dockview-react';
-import {
-  ChevronLeft,
-  ChevronRight,
-  Columns2,
-  List,
-  PictureInPicture2,
-  Rows2,
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight, Columns2, List, PictureInPicture2, Rows2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Maximize, Minimize, Plus, X } from '@/components/AnimatedIcon';

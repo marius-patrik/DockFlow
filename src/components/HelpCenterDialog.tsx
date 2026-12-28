@@ -127,7 +127,8 @@ export function HelpCenterDialog({
   const topic = contextualHelpTopic(contextPanelId ?? activePanelId);
   const latestEntryDate = WHATS_NEW[0]?.date;
   const [unseenDates] = useState(
-    () => new Set(unseenWhatsNewSince(WHATS_NEW, loadWhatsNewSeenDate()).map((entry) => entry.title)),
+    () =>
+      new Set(unseenWhatsNewSince(WHATS_NEW, loadWhatsNewSeenDate()).map((entry) => entry.title)),
   );
   useEffect(() => {
     if (section === 'whats-new') markWhatsNewSeen(WHATS_NEW);
