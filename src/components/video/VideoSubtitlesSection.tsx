@@ -16,40 +16,27 @@ import { subtitleSearchErrors } from '@/lib/subtitle-search-errors';
 import { useTRPC } from '@/lib/trpc';
 import { metadataFetchAllowed } from '@/lib/video-privacy';
 import {
+  downloadTextFile,
+  type PanelSubtitleTrack,
+  subtitleProviderStatusText,
+  subtitleTrackLabel,
+  type VideoSubtitlesSectionProps,
+} from './video-subtitles-helpers';
+
+export type { PanelSubtitleTrack };
+
+import {
   type Cue,
   editCue,
-  isSdhTrack,
   mergeCues,
   normalizeSubtitleStyle,
   SUBTITLE_CHARSETS,
-  type SubtitlePreferences,
-  type SubtitleStyle,
   shiftCues,
   splitCue,
   validateCues,
 } from '@/lib/video-subtitles';
 
-export interface PanelSubtitleTrack {
-  index: number;
-  codec: string;
-  language: string | null;
-  title: string | null;
-  isDefault?: boolean;
-  isForced?: boolean;
-  bitmap?: boolean;
-  ass: boolean;
-  vttUrl: string;
-  assUrl: string | null;
-}
-
-/**
- * Video slice 10 sidebar section (parity §7): embedded track switch /
- * disable + dual secondary, external file load (all formats, charset
- * override), auto-load beside media, language/forced/SDH preferences,
- * text styling + position, cue editor (shift/split/merge/edit/export),
- * provider search/download by hash, extract + save-alongside, and
- * CC/teletext/font status. Playback state stays panel-owned.
- */
+/** Video subtitles sidebar section (parity §7); playback state stays panel-owned. */
 export function VideoSubtitlesSection({
   currentPath,
   tracks,
@@ -62,19 +49,7 @@ export function VideoSubtitlesSection({
   onStyle,
   prefs,
   onPrefs,
-}: {
-  currentPath: string;
-  tracks: PanelSubtitleTrack[];
-  subtitleIndex: number | null;
-  secondaryIndex: number | null;
-  onSelect: (track: PanelSubtitleTrack | null) => void;
-  onSelectSecondary: (track: PanelSubtitleTrack | null) => void;
-  onExternalVtt: (vtt: string, label: string) => void;
-  style: SubtitleStyle;
-  onStyle: (style: SubtitleStyle) => void;
-  prefs: SubtitlePreferences;
-  onPrefs: (prefs: SubtitlePreferences) => void;
-}) {
+}: VideoSubtitlesSectionProps) {
   const { t } = useTranslation();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -201,25 +176,7 @@ export function VideoSubtitlesSection({
     }),
   );
   const provider = providerStatus.data;
-  const providerStatusText = !provider
-    ? t('video.privacy.providerChecking')
-    : provider.downloadConfigured
-      ? t('video.privacy.providerReadyDownload', {
-          source: t(
-            provider.apiKeySource === 'user'
-              ? 'video.privacy.providerSourceUser'
-              : 'video.privacy.providerSourceServer',
-          ),
-        })
-      : provider.searchConfigured
-        ? t('video.privacy.providerReadySearch', {
-            source: t(
-              provider.apiKeySource === 'user'
-                ? 'video.privacy.providerSourceUser'
-                : 'video.privacy.providerSourceServer',
-            ),
-          })
-        : t('video.privacy.providerNotConfigured');
+  const providerStatusText = subtitleProviderStatusText(t, provider);
   const downloadProvider = useMutation(
     trpc.video.subtitleDownload.mutationOptions({
       onSuccess: (result) => {
@@ -230,16 +187,8 @@ export function VideoSubtitlesSection({
     }),
   );
 
-  const download = (fileName: string, content: string) => {
-    const url = URL.createObjectURL(new Blob([content], { type: 'text/plain' }));
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = fileName;
-    anchor.click();
-    URL.revokeObjectURL(url);
-  };
-  const trackLabel = (track: PanelSubtitleTrack) =>
-    `${track.language ?? 'und'} · ${track.title ?? track.codec}${track.isForced ? ' · forced' : ''}${isSdhTrack(track) ? ' · SDH' : ''}${track.bitmap ? ' · bitmap (burn-in)' : ''}`;
+  const download = downloadTextFile;
+  const trackLabel = subtitleTrackLabel;
   const externalErrors = externalSubmitted
     ? validateRequiredText(
         [
