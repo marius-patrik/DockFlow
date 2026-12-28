@@ -1367,7 +1367,7 @@ function DocumentWorkspace({
           <div className="grid flex-1 gap-3 p-6">
             <Skeleton className="mx-auto h-[70vh] w-full max-w-2xl" />
             <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-              <HoverAnimatedIcon icon={LoaderCircleIcon} size={15} className="animate-spin" />
+              <HoverAnimatedIcon icon={LoaderCircleIcon} size={16} className="animate-spin" />
               {t('document.loading', { title, defaultValue: `Loading ${title}…` })}
             </p>
           </div>
@@ -1895,7 +1895,7 @@ function DocumentEmptyState({
       <Empty className="min-h-full min-w-0">
         <EmptyHeader className="min-w-0">
           <EmptyMedia variant="icon">
-            <HoverAnimatedIcon icon={FileTextIcon} size={28} />
+            <HoverAnimatedIcon icon={FileTextIcon} size={20} />
           </EmptyMedia>
           <EmptyTitle>{t('document.title', 'Document')}</EmptyTitle>
           <EmptyDescription>
@@ -1993,7 +1993,7 @@ function DocumentEmptyState({
                 disabled={!path.trim()}
                 onClick={() => onOpenSource({ kind: 'path', path: path.trim() })}
               >
-                <HoverAnimatedIcon icon={FolderOpenIcon} size={15} />
+                <HoverAnimatedIcon icon={FolderOpenIcon} size={16} />
                 {t('document.openAction', 'Open')}
               </Button>
             </div>
@@ -2015,7 +2015,7 @@ function DocumentEmptyState({
                 disabled={!url.trim()}
                 onClick={() => onOpenSource({ kind: 'url', url: url.trim() })}
               >
-                <HoverAnimatedIcon icon={LinkIcon} size={15} />
+                <HoverAnimatedIcon icon={LinkIcon} size={16} />
                 {t('document.openAction', 'Open')}
               </Button>
             </div>
