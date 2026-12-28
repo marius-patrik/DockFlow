@@ -473,6 +473,7 @@ function DockflowShell() {
         section === 'tour' ||
         section === 'setup' ||
         section === 'whats-new' ||
+        section === 'docs' ||
         section === 'about' ||
         section === 'report'
       )
