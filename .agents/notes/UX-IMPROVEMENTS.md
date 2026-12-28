@@ -1080,7 +1080,12 @@ Evidence (group F): `src/lib/trust/` permission-prompt catalogue (why/scope/revo
   rendered under its description, first flags palette frecency
   (gates ranking live), inline chat and simple file dialog
   (TODO row 69, unit tests 3/3).
-- [ ] **P2** Staged rollout messaging; migration notices with undo.
+- [x] **P2** Staged rollout messaging; migration notices with undo.
+  (TODO row 69: manifest notes carry `Rollout: N%` + `Migration:`
+  directives; deterministic per-install cohort, deferred installs get
+  staged messaging with install-anyway, migration notices show before
+  install and settings snapshot Undo restores pre-update mirrors —
+  `src/lib/native-update/`, unit tests 5/5.)
 
 ## 23. Measurement & verification (how we know)
 

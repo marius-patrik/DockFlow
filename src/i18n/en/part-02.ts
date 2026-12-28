@@ -151,6 +151,13 @@ export default {
     readOnly: 'Read-only',
     direct: 'Direct modelling (timeline off)',
     failed: 'Document action failed',
+    stagedTitle: 'Dockflow {{version}} is rolling out gradually',
+    stagedBody:
+      'This update reaches {{percent}}% of installs first so problems surface early. Your install joins a later stage — or install now anyway.',
+    installAnyway: 'Install now anyway',
+    migrationNotice: 'Migration: {{notice}}',
+    undoMigration: 'Undo migration',
+    migrationUndone: 'Settings restored to before the update',
   },
   cadCollab: {
     title: 'Collaboration',

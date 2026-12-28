@@ -151,6 +151,13 @@ export default {
     readOnly: 'Len na čítanie',
     direct: 'Priame modelovanie (bez časovej osi)',
     failed: 'Akcia dokumentu zlyhala',
+    stagedTitle: 'Dockflow {{version}} sa zavádza postupne',
+    stagedBody:
+      'Táto aktualizácia najprv dorazí k {{percent}} % inštalácií, aby sa problémy prejavili skoro. Vaša inštalácia príde na rad v ďalšej fáze — alebo nainštalujte hneď.',
+    installAnyway: 'Nainštalovať hneď',
+    migrationNotice: 'Migrácia: {{notice}}',
+    undoMigration: 'Vrátiť migráciu',
+    migrationUndone: 'Nastavenia obnovené do stavu pred aktualizáciou',
   },
   cadCollab: {
     title: 'Spolupráca',
