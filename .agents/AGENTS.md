@@ -432,7 +432,7 @@ reference/history load just-in-time). Update it same-change.
   merges/commits to `main`. Worktrees branch off `dev`, merge into
   `dev`. ALL merges via GitHub PRs; `dev`+`main` protected (PR-merge
   only, no direct/force push/deletion, admins incl.; `main` requires
-  green CI `Verify`; strict required checks: PR head contains current base tip (`Up to date with base` dev+main, auto-update/rebase workflows, `docs/plans/ci-up-to-date-branches.md`)). Every commit pushed at once
+  green CI `Verify`; strict required checks: PR head contains current base tip (`Up to date with base` dev+main, CI auto-rebases conflict-free dev/main PRs + bot-pushes Biome formatting, `.agents/notes/plans/ci-up-to-date-branches.md`)). Every commit pushed at once
   (`bun scripts/github-push.ts`). Branch hygiene is automatic
   (Patrik 2026-12-28, never pile up again): `scripts/branch-hygiene.ts`
   runs every 30 min (GitHub workflow remote half + VM systemd timer
