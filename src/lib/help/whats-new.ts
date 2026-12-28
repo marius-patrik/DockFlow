@@ -78,6 +78,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Icon sizes are consistent everywhere: small, base and large are the only three shared sizes, adjustable in the theme editor and by profile',
     surface: 'Settings → Appearance',
+      'Styling guardrail completed: the no-profile-special-cases gate now also catches switch/case and profile lookup tables for every built-in profile including Windows XP, and the styling checklist counts only genuinely open work (239 done, 7 open)',
+    surface: 'Settings → Profiles',
   },
   {
     date: '2026-12-27',

@@ -5618,3 +5618,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   captions node, save/export gate wiring).
 
 - 2026-12-27: Icon sizes consolidated to exactly three shared tokens (`--icon-size-sm`/`--icon-size`/`--icon-size-lg`, small/large derive from base unless pinned); surface-specific icon-size vars removed, numeric/class sizes bucket, gate `tests/unit/icon-size-tokens.test.ts`, contract `docs/plans/icon-size-tokens.md`.
+- 2026-12-28 styling: profile-identity ratchet completed (windows-xp/zed ids, startsWith, switch/case, lookup tables; baseline stays 0, tier-3 gate strengthened not weakened) + STYLING-ENGINE stale duplicate open boxes deduped (239 checked / 7 open); unit tests 9/9 in parity-count.
