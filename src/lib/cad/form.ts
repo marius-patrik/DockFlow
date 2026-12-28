@@ -1949,3 +1949,156 @@ export function resolveForm(
     ? resolveFormBody(record)
     : resolveFormNet(feature as Partial<CadFormFeature>);
 }
+ * Form / T-spline sculpting engine (Fusion parity §6, slice 33;
+ * contracts .agents/notes/plans/cad-form-sculpting.md and
+ * docs/plans/cad-form.md). Two pure quad control-net models share
+ * this module: the primitive-net model (formPrimitiveNet +
+ * operation replay + analysis) and the editable-body model
+ * (formPrimitive + direct body operations on CadFormBody), both
+ * used by the panel, the cad.form.* procedures (auto-MCP) and
+ * tests; the OCCT kernel re-derives the finished B-rep from the
+ * same net/body. Units mm/degrees. Junk-tolerant: resolvers warn,
+ * never throw. subdivideForm/interpolateForm dispatch on the
+ * net-vs-body shape; resolveForm returns both resolutions.
+    primitives: FORM_PRIMITIVES,
+    displayModes: FORM_DISPLAY_MODES,
+    selectionModes: FORM_SELECTION_MODES,
+    convertTargets: FORM_CONVERT_TARGETS,
+    operations: [
+      'edit',
+      'insertEdge',
+      'insertPoint',
+      'subdivide',
+      'bridge',
+      'fillHole',
+      'crease',
+      'weld',
+      'mergeEdges',
+      'symmetry',
+      'circularSymmetry',
+      'thicken',
+      'pull',
+      'convert',
+      // Body-model operations (FORM_OPERATIONS) not listed above.
+      'create',
+      'uncrease',
+      'mirrorSymmetry',
+      'clearSymmetry',
+      'interpolate',
+      'convertFace',
+      'finishSolid',
+      'finishSurface',
+    ],
+/** Body-model edge key (crease pairs); net model uses edgeKey above. */
+const bodyEdgeKey = (a: number, b: number): string => (a < b ? `${a}:${b}` : `${b}:${a}`);
+function netSelectionVertices(
+  const selected = netSelectionVertices(net, op.selection ?? [], mode);
+  /** Body-model resolution (present for body features; derived otherwise). */
+  body: CadFormBody;
+  finish: 'solid' | 'surface';
+  thickenMm: number;
+  subdivision: number;
+  symmetry: CadFormSymmetry | null;
+  validation: ReturnType<typeof validateForm>;
+function resolveFormNet(
+  feature: Partial<CadFormFeature>,
+): Omit<ResolvedForm, 'body' | 'finish' | 'thickenMm' | 'subdivision' | 'symmetry' | 'validation'> {
+// --- Body model (CadFormBody) ------------------------------------------------
+  const creaseKeys = new Set((body.creases ?? []).map(([a, b]) => bodyEdgeKey(a, b)));
+      const key = bodyEdgeKey(a, b);
+      edgePointIndex.set(bodyEdgeKey(edge.a, edge.b), pushVertex(point));
+          edgePointIndex.get(bodyEdgeKey(corner, next)) as number,
+          edgePointIndex.get(bodyEdgeKey(prev, corner)) as number,
+      const mid = edgePointIndex.get(bodyEdgeKey(edge.a, edge.b)) as number;
+      (edge) =>
+        !used.has(bodyEdgeKey(edge.a, edge.b)) && (edge.a === current || edge.b === current),
+    used.add(bodyEdgeKey(next.a, next.b));
+  const key = bodyEdgeKey(edge.a, edge.b);
+  const creases = (body.creases ?? []).filter(([a, b]) => bodyEdgeKey(a, b) !== key);
+// --- Net/body dispatch -------------------------------------------------------
+// The net model (FormNet, creases as "a-b" strings) and the body model
+// (CadFormBody, creases as index pairs plus symmetry/displayMode) share
+// operation names; dispatch on the shape so both call sites keep working.
+function isFormBody(input: FormNet | CadFormBody): input is CadFormBody {
+  return (
+    'symmetry' in input ||
+    'displayMode' in input ||
+    (Array.isArray(input.creases) && input.creases.some((crease) => Array.isArray(crease)))
+export function subdivideForm(input: FormNet | CadFormBody, levels = 1): FormNet | CadFormBody {
+  return isFormBody(input) ? subdivideFormBody(input, levels) : subdivideFormNet(input);
+  input: FormNet | CadFormBody,
+  return isFormBody(input)
+    ? interpolateFormBody(input, levels ?? 2)
+    : interpolateFormNet(input, levels ?? 1);
+const netFromBody = (body: CadFormBody): FormNet => ({
+  vertices: body.vertices,
+  faces: body.faces,
+  creases: (body.creases ?? []).map(([a, b]) => edgeKey(a, b)),
+});
+const bodyFromNet = (net: FormNet): CadFormBody => ({
+  vertices: net.vertices,
+  faces: net.faces,
+  creases: net.creases.map((key) => key.split('-').map(Number) as [number, number]),
+  symmetry: null,
+  displayMode: 'smoothBox',
+});
+ * Resolve a form feature in both models: primitive-net features
+ * (primitive/size/operations) resolve through the net engine,
+ * body features (body/finish) through the body engine, and the
+ * result carries both shapes so either consumer can read it.
+  feature: Partial<CadFormFeature> & Record<string, unknown>,
+): ResolvedForm {
+  const hasBody =
+    typeof feature.body === 'object' && feature.body !== null && !Array.isArray(feature.body);
+  const hasNetInput =
+    feature.primitive !== undefined ||
+    feature.operations !== undefined ||
+    feature.size !== undefined ||
+    feature.segments !== undefined ||
+    feature.origin !== undefined ||
+    feature.selectionMode !== undefined;
+  if (hasBody && !hasNetInput) {
+    const resolved = resolveFormBody(feature);
+    const { body } = normalizeFormBody(feature.body);
+    const net = netFromBody(expandFormSymmetry(body));
+    const smooth = interpolateFormNet(net, 1);
+    return {
+      primitive: 'box',
+      displayMode: resolved.displayMode,
+      selectionMode: 'vertex',
+      net,
+      smooth: { vertexCount: smooth.vertices.length, faceCount: smooth.faces.length },
+      analysis: analyzeForm(net),
+      state: {
+        symmetry:
+          body.symmetry?.kind === 'mirror' ? { plane: body.symmetry.plane, offset: 0 } : null,
+        thicken: resolved.thickenMm ? { thickness: resolved.thickenMm, direction: 'both' } : null,
+        convert: resolved.finish,
+      warnings: resolved.warnings,
+      body,
+      finish: resolved.finish,
+      thickenMm: resolved.thickenMm,
+      subdivision: resolved.subdivision,
+      symmetry: resolved.symmetry,
+      validation: resolved.validation,
+  const netResolved = resolveFormNet(feature);
+  if (hasBody) {
+    const resolved = resolveFormBody(feature);
+    const { body } = normalizeFormBody(feature.body);
+    return {
+      ...netResolved,
+      warnings: [...netResolved.warnings, ...resolved.warnings],
+      body,
+      finish: resolved.finish,
+      thickenMm: resolved.thickenMm,
+      subdivision: resolved.subdivision,
+      symmetry: resolved.symmetry,
+      validation: resolved.validation,
+  const body = bodyFromNet(netResolved.net);
+    ...netResolved,
+    body,
+    finish: netResolved.state.convert ?? 'solid',
+    thickenMm: netResolved.state.thicken?.thickness ?? 0,
+    subdivision: 1,
+    symmetry: null,
+    validation: validateForm(body),
