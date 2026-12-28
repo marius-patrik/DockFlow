@@ -1,24 +1,40 @@
-import { relations } from 'drizzle-orm';
-import { boolean, index, integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { relations, sql } from 'drizzle-orm';
+import {
+  boolean,
+  index,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+} from 'drizzle-orm/pg-core';
 
-export const user = pgTable('user', {
-  id: text('id').primaryKey(),
-  name: text('name').notNull(),
-  email: text('email').notNull().unique(),
-  emailVerified: boolean('email_verified').default(false).notNull(),
-  image: text('image'),
-  // Host access: permission to touch the machine (terminal, files,
-  // git, database writes, ACP, destructive MCP). Open registration
-  // starts every account without it; owner grants in Settings.
-  hostAccess: boolean('host_access').default(false).notNull(),
-  // Better Auth two-factor plugin (docs/plans/login-2fa.md).
-  twoFactorEnabled: boolean('two_factor_enabled').default(false).notNull(),
-  createdAt: timestamp('created_at').defaultNow().notNull(),
-  updatedAt: timestamp('updated_at')
-    .defaultNow()
-    .$onUpdate(() => /* @__PURE__ */ new Date())
-    .notNull(),
-});
+export const user = pgTable(
+  'user',
+  {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    email: text('email').notNull().unique(),
+    emailVerified: boolean('email_verified').default(false).notNull(),
+    image: text('image'),
+    // Host access: permission to touch the machine (terminal, files,
+    // git, database writes, ACP, destructive MCP). Open registration
+    // starts every account without it; owner grants in Settings.
+    hostAccess: boolean('host_access').default(false).notNull(),
+    // Better Auth two-factor plugin (docs/plans/login-2fa.md).
+    twoFactorEnabled: boolean('two_factor_enabled').default(false).notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at')
+      .defaultNow()
+      .$onUpdate(() => /* @__PURE__ */ new Date())
+      .notNull(),
+  },
+  // Case-insensitive email identity (DB parity §6): the plain unique
+  // constraint above is case-sensitive, so Patrik@… and patrik@…
+  // could both register. This expression index makes lower(email)
+  // unique; sign-in lookups by lower(email) use it too.
+  (table) => [uniqueIndex('user_email_lower_idx').on(sql`lower(${table.email})`)],
+);
 
 export const session = pgTable(
   'session',

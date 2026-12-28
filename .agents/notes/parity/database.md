@@ -39,9 +39,9 @@ Shape: 33 `serial` PKs, 27 `jsonb` columns, 71 of 83 `timestamp` columns
 directory, driver `drizzle-orm/node-postgres` + `pg` Pool
 (`drizzle-orm ^0.45.4`, `drizzle-kit ^0.31.11`).
 
-**Counts (2026-12-28 audit): 31 checked / 160 open / 191 total.**
-Per section (checked/open): §1 8/26 · §2 3/7 · §3 3/6 · §4 2/3 ·
-§5 1/10 · §6 1/7 · §7 1/2 · §8 0/7 · §9 1/9 · §10 1/5 · §11 1/5 ·
+**Counts (2026-12-28 audit): 33 checked / 158 open / 191 total.**
+Per section (checked/open): §1 9/25 · §2 3/7 · §3 3/6 · §4 2/3 ·
+§5 1/10 · §6 1/7 · §7 1/2 · §8 0/7 · §9 2/8 · §10 1/5 · §11 1/5 ·
 §12 1/4 · §13 1/5 · §14 2/8 · §15 0/8 · §16 1/4 · §17 1/3 · §18 0/6 ·
 §19 1/3 · §20 0/7 · §21 1/4 · §22 1/9 · §23 0/12. The checked core is
 the single-user foundation (plain Postgres + Drizzle, owner-scoped
@@ -68,7 +68,7 @@ search, blobs, audit/outbox, backup, DB tests).
 - [ ] One schema folder per domain (`src/db/schema/{identity,workspace,nodes,docs,chat,media,git,system}.ts`) — today `browser/clipboard/document/github-auth/keychain/pdf` are split out but `src/db/schema.ts` still holds shell+creators+chat+music+video+ssh in one file
 - [ ] Drizzle relations declared next to tables for all domains (only auth relations exist)
 - [ ] Postgres namespaces (`app`, maybe `auth`/`system`) for privilege boundaries; everything is in `public` today
-- [ ] Every FK indexed — 54 FKs vs 20 indexes total; most `user_id` FKs on creator/music/video tables have no index
+- [x] Every FK indexed — `scripts/db-audit.ts` gate fails any FK column with no index starting with it (48 tables, 0 errors, 2026-12-28)
 - [ ] Documents domain: `documents` subtype with plaintext projection + word count columns
 - [ ] Sheets domain: `sheets` + `sheet_tabs` + sparse `cells(sheet_id, tab_id, row_key, col_key, input, value, format)` projection (today one `sheet_workbooks.workbook` JSONB snapshot)
 - [ ] Stable row/col order keys (fractional indexing) so insert doesn't renumber cells; same trick for playlists/kanban/layers/pins (today `music_playlists.track_ids` / `video_playlists.item_ids` JSONB arrays, `browser_bookmarks.sort_order` integer)
@@ -140,7 +140,7 @@ search, blobs, audit/outbox, backup, DB tests).
 - [ ] Index design from real queries with `EXPLAIN ANALYZE` evidence (equality first, then range/sort, matching direction)
 - [ ] Partial indexes for hot subsets (`WHERE deleted_at IS NULL`, `WHERE status='pending'`, outbox undelivered)
 - [ ] Covering `INCLUDE` indexes for hot list endpoints (index-only scans)
-- [ ] Expression indexes: `lower(email)` uniqueness, JSONB hot keys, filename `lower(name)`
+- [ ] Expression indexes: JSONB hot keys, filename `lower(name)` (`lower(email)` unique index `user_email_lower_idx` landed 2026-12-28, gate `tests/unit/db-email-lower-index.test.ts`)
 - [ ] GIN for tsvector/JSONB/arrays/`pg_trgm`; GiST for ranges/ltree; BRIN for huge append-only tables; HNSW for vectors (§8)
 - [ ] Index audit via `pg_stat_user_indexes.idx_scan` over a representative window; unused indexes dropped
 - [ ] All RLS policy columns indexed with `workspace_id` first (with §15)
@@ -172,7 +172,7 @@ search, blobs, audit/outbox, backup, DB tests).
 - [ ] Per-workspace storage quota (`storage_bytes`, logical size per version, reconciled by job)
 - [ ] Derivatives as blobs via `media_derivatives(asset, kind, blob_sha, recipe_version)` with idempotent jobs keyed `(source_sha, kind, recipe_version)`
 - [ ] No bytes in Postgres: `clipboard_items.image_data_url` capped data URLs are the current exception — move to blob storage
-- [ ] `size_bytes` as `bigint` (today `integer` on music/video/downloads — overflows past 2 GB files)
+- [x] `size_bytes` as `bigint` on music/video/downloads + non-negative CHECKs; db-audit gate forbids `integer('size_bytes')` (2026-12-28)
 
 ## 10. Audit / history / versioning
 
