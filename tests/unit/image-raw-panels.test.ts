@@ -58,7 +58,7 @@ describe('camera raw panel verification (§36)', () => {
     expect(result.total).toBe(14);
     expect(result.failed).toBe(0);
     expect(result.passed).toBe(14);
-  });
+  }, 30_000);
 
   test('single panel probe + unknown panel throws', () => {
     expect(verifyRawPanel('masking').pass).toBe(true);

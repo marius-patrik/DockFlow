@@ -537,6 +537,7 @@ export function defaultShellLayout(seed: ShellLayoutSeed = {}): ShellLayoutConfi
         inst('window-controls', 'titlebar'),
         inst('window-title', 'titlebar'),
         inst('menubar', 'titlebar'),
+        inst('window-title', 'titlebar'),
         inst('app-version', 'titlebar'),
         inst('window-title', 'titlebar'),
         // Global toolbar sits at the right of the titlebar by default;
@@ -815,3 +816,42 @@ export function findShellElementInstance(
   return null;
 }
 /** Global settings.json keys this element owns; shown by Configure… */
+
+/**
+ * Config with one singleton element moved to `region` (appended there,
+ * instance style/props preserved, region unhidden so the move is
+ * visible), or removed everywhere when `region` is null. Pure; caller
+ * persists. Backs the location settings (general.omnibarLocation,
+ * general.settingsButtonLocation, general.languageMenuLocation,
+ * general.secondaryPanelToggleLocation,
+ * general.secondarySidebarToggleLocation) so they keep applying
+ * after the shell layout has been customised, instead of only
+ * seeding the default layout.
+ */
+export function withShellElementLocation(
+  config: ShellLayoutConfig,
+  elementId: string,
+  region: ShellRegionId | null,
+): ShellLayoutConfig {
+  const existing = findShellElementInstance(config, elementId)?.instance;
+  if (region === null) {
+    return existing ? removeShellInstance(config, existing.instanceId) : config;
+  }
+  if (existing && config.regions[region].some((entry) => entry.elementId === elementId)) {
+    return withShellRegionVisible(config, region, true);
+  }
+  const without = existing ? removeShellInstance(config, existing.instanceId) : config;
+  const instance =
+    existing ?? createShellInstance(elementId, region, { instanceId: `${elementId}@${region}` });
+  const moved: ShellLayoutConfig = {
+    ...without,
+    regions: { ...without.regions, [region]: [...without.regions[region], instance] },
+  };
+  return withShellRegionVisible(moved, region, true);
+}
+/** Location setting value -> shell region (null = not placed in chrome). */
+export function shellRegionForLocation(value: unknown): ShellRegionId | null {
+  if (value === 'header' || value === 'titlebar') return 'titlebar';
+  if (value === 'statusbar' || value === 'sidebar') return value;
+  return null;
+}

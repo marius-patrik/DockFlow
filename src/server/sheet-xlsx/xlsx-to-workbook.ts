@@ -469,3 +469,24 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
     final: false,
   };
 }
+  for (const [index, assignments] of Object.entries(namedStyles.assignmentsBySheetIndex)) {
+    const sheetId = sheetOrder[Number(index)];
+    if (sheetId) cellStyleAssignments[sheetId] = assignments;
+    cellStyles: [],
+    cellStyles: namedStyles.cellStyles,
+    deletedBuiltInCellStyles: [],
+      charts: [],
+    customLists: [],
+    cellStyles: parsedStyles?.cellStyles?.length ? parsedStyles.cellStyles : namedStyles.cellStyles,
+    cellStyleAssignments: {
+      ...cellStyleAssignments,
+      ...Object.fromEntries(
+        Object.entries(parsedStyles?.assignmentsBySheetIndex ?? {}).flatMap(
+          ([index, assignments]) => {
+            const sheetId = sheetOrder[Number(index)];
+            return sheetId ? [[sheetId, assignments]] : [];
+          },
+        ),
+      ),
+    },
+    deletedBuiltInCellStyles: parsedStyles?.deletedBuiltInCellStyles ?? [],
