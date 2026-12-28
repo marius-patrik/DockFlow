@@ -2,9 +2,11 @@
  * Interaction latency + load check (IMPROVEMENTS P0 #3): headless
  * medians for palette keystroke→paint, tab switch and panel open
  * against PERF_BUDGET.latencyMs, shell load timing against
- * PERF_BUDGET.shellInteractiveMs, and rAF frame gaps recorded across
+ * PERF_BUDGET.shellInteractiveMs, rAF frame gaps recorded across
  * the whole sequence against PERF_BUDGET.frameGapMs (client load
- * under normal use, TODO row 11). Run by `bun run verify` headless
+ * under normal use, TODO row 11), and Cumulative Layout Shift from
+ * shell load through panel opens against PERF_BUDGET.cls (no layout
+ * shift, TODO row 45). Run by `bun run verify` headless
  * section. Dev server + shared VM inflate timings, so the gate fails
  * only past 4x budget (regression), while every run reports the real
  * numbers. A missing measurement target is a failure, never a fast
@@ -17,6 +19,7 @@ import { pathToFileURL } from 'node:url';
 import { frameGapVerdict } from '../src/lib/perf/frame-gap-verdict';
 import { latencyMedian } from '../src/lib/perf/latency-median';
 import { latencyVerdict } from '../src/lib/perf/latency-verdict';
+import { type LayoutShiftEntry, layoutShiftVerdict } from '../src/lib/perf/layout-shift-verdict';
 import { pwtestDir, resolveChromeBin } from './chrome-bin';
 import { PERF_BUDGET } from './perf-budget';
 
@@ -53,6 +56,24 @@ const browser = await chromium.launch({
 try {
   const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
   page.setDefaultTimeout(60_000);
+  // Layout-shift observer installed before navigation so shell-load
+  // shifts count beside panel-open shifts (TODO row 45). The array
+  // stays undefined when the observer cannot run, which the verdict
+  // fails — unobserved never reads as perfectly stable.
+  await page.addInitScript(() => {
+    const shifts: LayoutShiftEntry[] = [];
+    try {
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          const shift = entry as PerformanceEntry & Partial<LayoutShiftEntry>;
+          shifts.push({ value: shift.value ?? 0, hadRecentInput: shift.hadRecentInput ?? false });
+        }
+      }).observe({ type: 'layout-shift', buffered: true });
+      Object.assign(window, { __dockflowLayoutShifts: shifts });
+    } catch {
+      // No layout-shift support: leave the marker unset (verdict fails).
+    }
+  });
   await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 180_000 });
   await page.waitForTimeout(3000);
 
@@ -178,6 +199,26 @@ try {
           `p95 ${p95?.toFixed(0)}ms, max ${Math.max(...gaps).toFixed(0)}ms, ` +
           `${over} over ${PERF_BUDGET.frameGapMs}ms budget`
         : 'no frames recorded (client unobserved)'),
+  );
+
+  const shifts = await page
+    .evaluate(
+      () =>
+        (window as unknown as { __dockflowLayoutShifts?: LayoutShiftEntry[] })
+          .__dockflowLayoutShifts ?? null,
+    )
+    .catch(() => null);
+  const clsVerdict = layoutShiftVerdict(shifts, PERF_BUDGET.cls);
+  if (clsVerdict === 'fail') failures++;
+  const cls = (shifts ?? [])
+    .filter((shift) => !shift.hadRecentInput)
+    .reduce((sum, shift) => sum + shift.value, 0);
+  console.log(
+    `${clsVerdict === 'fail' ? 'FAIL' : clsVerdict === 'warn' ? 'warn' : 'ok  '} layout shift — ` +
+      (shifts
+        ? `CLS ${cls.toFixed(3)} (budget ${PERF_BUDGET.cls}, ` +
+          `${shifts.filter((shift) => !shift.hadRecentInput).length} counted shifts)`
+        : 'observer never ran (client unobserved)'),
   );
 } finally {
   await browser.close();

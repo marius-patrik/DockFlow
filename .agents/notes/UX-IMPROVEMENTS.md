@@ -341,7 +341,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P0** Optimistic UI with reconciliation for save/stage/pin/reorder/
   send; rollback with explanation on failure.
 - [ ] **P0** No layout shift: reserved space for async content, images,
-  badges, scrollbars — CLS measured on panel opens.
+  badges, scrollbars — CLS measured on panel opens. (CLS now measured
+  in verify's latency sequence, shell load through panel opens:
+  `PERF_BUDGET.cls` 0.1, input-caused shifts excluded, unobserved
+  fails; reserved-space audit per surface remains.)
 - [ ] **P1** Prefetch on hover/intent (panel chunks, file contents, table
   schema); idle prefetch never competes with input.
 - [ ] **P1** Long lists virtualised with stable scroll anchoring;
