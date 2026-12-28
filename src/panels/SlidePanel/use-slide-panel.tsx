@@ -4,6 +4,7 @@ import { persistSlideDeck } from '@/components/slide/persist-slide-deck';
 import { useSlideClipboard } from '@/components/slide/use-slide-clipboard';
 import { useSlideContributions } from '@/components/slide/use-slide-contributions';
 import { toast } from '@/components/ui/toast';
+import { paragraphAlignForKeyEvent } from '@/lib/paragraph-align-for-key-event';
 import { applyFormat } from '@/lib/slide-clipboard';
 import { groupMemberIds, makeGalleryShape } from '@/lib/slide-drawing';
 import { selectAllShapeIds } from '@/lib/slide-editing';
@@ -275,17 +276,13 @@ export function useSlidePanel(core: ReturnType<typeof useSlidePanelCore>) {
         mutateShape(selected.id, {
           fontSize: stepFontSize(selected.fontSize, e.key === ']' ? 1 : -1),
         });
-      } else if (
-        selected &&
-        (e.metaKey || e.ctrlKey) &&
-        ['l', 'e', 'r', 'j'].includes(e.key.toLowerCase())
-      ) {
-        // Paragraph alignment Ctrl+L/E/R/J (slice 7, §2.4).
+      } else if (selected && paragraphAlignForKeyEvent(e)) {
+        // Paragraph alignment: Word Mod+L/E/R/J native, remapped
+        // Mod+Alt+Shift+L/E/R/J on web (TODO 55, browser-reserved).
         e.preventDefault();
-        const align = { l: 'left', e: 'center', r: 'right', j: 'justify' }[
-          e.key.toLowerCase()
-        ] as SlideShape['align'];
-        mutateShape(selected.id, { align });
+        mutateShape(selected.id, {
+          align: paragraphAlignForKeyEvent(e) as SlideShape['align'],
+        });
       } else if (
         selected &&
         e.altKey &&
