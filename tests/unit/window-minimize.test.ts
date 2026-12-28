@@ -123,9 +123,9 @@ describe('window minimize effect (§H/§N)', () => {
   });
 
   test('settings schema, defaults and theme-managed keys agree', () => {
-    const schema = parseYaml(read('settings.yaml')) as {
+    const schema = parseYaml<{
       sections: { fields: { key: string; default: unknown; options?: { value: string }[] }[] }[];
-    };
+    }>(read('settings.yaml'));
     const fields = schema.sections.flatMap((section) => section.fields);
     const effect = fields.find((field) => field.key === 'appearance.windowMinimizeEffect');
     expect(effect?.default).toBe('scale');

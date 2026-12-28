@@ -211,7 +211,16 @@ describe('precedence and clearing', () => {
     expect(effective.character.format.fontSizePt).toBe(16); // paragraph style
   });
 
-  const doc = {
+  interface StyleTestBlock {
+    type: string;
+    attrs: Record<string, unknown>;
+    content: Array<{
+      type: string;
+      text?: string;
+      marks?: Array<{ type: string; attrs?: Record<string, unknown> }>;
+    }>;
+  }
+  const doc: { type: string; content: StyleTestBlock[] } = {
     type: 'doc',
     content: [
       {
@@ -315,7 +324,8 @@ describe('round-trip', () => {
     expect(source).toContain('Run-in head] #dockflow-style-normal[body follows]');
     const back = typstToTiptap(source);
     expect(back.styles?.some((style) => style.id === 'normal' && style.custom)).toBe(true);
-    const blocks = (back.doc as { content: Array<Record<string, never>> }).content;
+    const blocks = (back.doc as unknown as { content: Array<{ attrs?: Record<string, unknown> }> })
+      .content;
     expect(blocks[0].attrs).toMatchObject({ styleId: 'heading-7' });
   });
 });

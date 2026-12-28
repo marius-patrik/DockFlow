@@ -82,11 +82,13 @@ describe('settings, profile data, theme vars', () => {
     expect(shellLayout).toContain("'general.pinnedHoverDelay'");
   });
   test('Windows ships both, macOS ships preview, as data', () => {
-    const windows = parseYaml(
+    const windows = parseYaml<{ settings: Record<string, unknown> }>(
       readFileSync('.data/resourcepacks/windows/profiles/layout.yaml', 'utf8'),
     );
     expect(windows.settings['general.pinnedHoverPreview']).toBe('both');
-    const macos = parseYaml(readFileSync('.data/resourcepacks/macos/profiles/layout.yaml', 'utf8'));
+    const macos = parseYaml<{ settings: Record<string, unknown> }>(
+      readFileSync('.data/resourcepacks/macos/profiles/layout.yaml', 'utf8'),
+    );
     expect(macos.settings['general.pinnedHoverPreview']).toBe('preview');
   });
   test('hover vars registered in Dock group with CSS defaults', () => {

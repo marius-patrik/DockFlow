@@ -7,6 +7,7 @@ import { courtyardHalos, ratsnestView } from '@/lib/kicad/placement-depth';
 import { routePath } from '@/lib/kicad/routing';
 import { newUuid } from '@/lib/kicad/schematic';
 import { hatchLines, isKeepoutZone, normalizeZoneSettings, zoneLayers } from '@/lib/kicad/zones';
+import type { BoardEditorState } from './use-board-editor-state';
 
 export function useBoardEditorCanvas(state: BoardEditorState) {
   const {

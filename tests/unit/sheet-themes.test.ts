@@ -52,7 +52,13 @@ function workbook(): SheetWorkbook {
     },
   ];
   wb.styles = { shared: { ff: 'Calibri', bg: { rgb: '#5b9bd5' } } };
-  wb.cellStyles = [{ name: 'Mine', patch: { fillColor: '#4472c4', fontFamily: 'Calibri Light' } }];
+  wb.cellStyles = [
+    {
+      name: 'Mine',
+      format: { fillColor: '#4472c4', fontFamily: 'Calibri Light' },
+      patch: { fillColor: '#4472c4', fontFamily: 'Calibri Light' },
+    },
+  ];
   wb.tableStyles = [
     { name: 'T', headerFill: '#4472c4', headerColor: '#ffffff', bandFill: '#ddebf7' },
   ];
