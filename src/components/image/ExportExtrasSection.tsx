@@ -32,7 +32,6 @@ export function ExportExtrasSection({ doc }: { doc: Doc }) {
   const [pathsFormat, setPathsFormat] = useState<PathsFormat>('ai');
   const [folder, setFolder] = useState('');
   const catalogue = useQuery(trpc.image.exportExtrasCatalogue.queryOptions(undefined));
-  const onError = { onError: (error: { message: string }) => setNote(error.message) };
   const exportLut = useMutation(
     trpc.image.exportColourLookup.mutationOptions({
       onSuccess: (result) => {
@@ -42,7 +41,7 @@ export function ExportExtrasSection({ doc }: { doc: Doc }) {
             (result.warnings.length ? ` — ${result.warnings.join(' ')}` : ''),
         );
       },
-      ...onError,
+      onError: (error) => setNote(error.message),
     }),
   );
   const packageDoc = useMutation(
@@ -56,7 +55,7 @@ export function ExportExtrasSection({ doc }: { doc: Doc }) {
               ? ` — errors: ${result.errors.map((e) => `${e.path} (${e.error})`).join('; ')}`
               : ''),
         ),
-      ...onError,
+      onError: (error) => setNote(error.message),
     }),
   );
   const exportPaths = useMutation(
@@ -65,7 +64,7 @@ export function ExportExtrasSection({ doc }: { doc: Doc }) {
         download(result.name, result.base64);
         setNote(`${result.name}: ${result.paths.length} paths, ${result.bytes} bytes`);
       },
-      ...onError,
+      onError: (error) => setNote(error.message),
     }),
   );
 

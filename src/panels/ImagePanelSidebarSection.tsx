@@ -3,6 +3,7 @@ import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { FILTER_CATALOGUE } from '@/lib/image-filter-catalogue';
 import { ImagePanelLayersSection } from './ImagePanelLayersSection';
+import type { ImagePanelState } from './use-image-panel';
 
 export function ImagePanelSidebarSection({ state }: { state: ImagePanelState }) {
   const {
