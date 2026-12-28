@@ -30,7 +30,7 @@ want it to I want to always add up to the number of commits".
   count for packaged builds that know it.
 - **Stamp on promotion:** `bun run version:stamp`
   (`scripts/app-version.ts --write`) writes the current version into
-  `package.json` + `src-tauri/tauri.conf.json` as the release snapshot
+  `package.json` + `apps/native/tauri.conf.json` as the release snapshot
   for packaged builds. Run it when promoting `dev` -> `main`. The
   stamp lags by its own commit; live derivation stays exact.
   `bun run version:print` prints the current version.

@@ -6,7 +6,7 @@
   from `docs/AUDIT.md` (requirements audit).
 - Sources: `docs/PRD.md`, `docs/adr/` (22), `AGENTS.md`, `docs/parity/`
   (2,239 boxes, 0 checked), `docs/AUDIT.md`, `docs/CODE-QUALITY.md`,
-  `src/server|lib|store|panels`, `ops/`, `src-tauri/`, git history.
+  `src/server|lib|store|panels`, `ops/`, `apps/native/`, git history.
 - Caveat: tree was moving under parallel agents during the review
   (~125 dirty files, no remote/tags at check time); some audit items
   already mitigated in the working tree. Counts will drift.
@@ -246,7 +246,7 @@ app, literal ADR-0017 is over-engineered.
 
 ### 14. Tauri: decide what product it is — Effort S decision / L build
 
-`src-tauri/` is stock scaffold (`greet`, `csp: null`, devUrl = Rsbuild);
+`apps/native/` is stock scaffold (`greet`, `csp: null`, devUrl = Rsbuild);
 app assumes same-origin `/api`; Better Auth origins hardcoded to
 `127.0.0.1:5173`; Scramjet SW + cookies in WKWebView are historically
 painful. Thin client to a remote server (configurable URL, bearer

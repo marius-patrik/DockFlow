@@ -12,7 +12,7 @@
   `package.json` (Bun/npm), `tsconfig.json` (TypeScript), `biome.json`
   (Biome), `components.json` (shadcn), `renovate.json` (Renovate), `knip.json`
   (knip: JSON/JSONC/JS/TS config only),
-  `src-tauri/tauri.conf.json` + `src-tauri/capabilities/default.json`
+  `apps/native/tauri.conf.json` + `apps/native/capabilities/default.json`
   (Tauri; JSON/JSON5/TOML only). These eight are the documented remainder.
 - Dependency: `yaml` (eemeli/yaml 2.9.1, already in the tree via knip,
   promoted to a direct dependency). Chosen over `js-yaml` (older, YAML 1.1

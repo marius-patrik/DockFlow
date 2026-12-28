@@ -4,7 +4,7 @@
  *
  *   bun scripts/app-version.ts           print the current version
  *   bun scripts/app-version.ts --write   stamp package.json +
- *                                        src-tauri/tauri.conf.json
+ *                                        apps/native/tauri.conf.json
  *
  * The stamp is the release/promotion snapshot for packaged builds
  * without a .git directory; the live client/server always derive the
@@ -54,8 +54,8 @@ if (import.meta.main) {
   const version = currentAppVersion();
   if (process.argv.includes('--write')) {
     stamp(path.join(root, 'package.json'), version);
-    stamp(path.join(root, 'src-tauri/tauri.conf.json'), version);
-    console.log(`stamped ${version} into package.json + src-tauri/tauri.conf.json`);
+    stamp(path.join(root, 'apps/native/tauri.conf.json'), version);
+    console.log(`stamped ${version} into package.json + apps/native/tauri.conf.json`);
   } else {
     console.log(version);
   }
