@@ -74,7 +74,8 @@ Binaries in `~/workspace/tools/`.
   context targets, omnibar contributions); polish is a requirement, not a
   phase; unify duplicated implementations; prefer the powerful general
   mechanism over one-off features.
-
+- **Design principle** (Patrik 2026-12-28):
+Form follows function.
 - **Dependency choices: discuss first.** Before adding features, propose
   dependencies with trade-offs and ask. Never pick libraries unilaterally.
   Inherent deps of an explicit "add all" install are OK; flag them.
@@ -418,7 +419,6 @@ reference/history load just-in-time). Update it same-change.
   `curl -s http://127.0.0.1:5173/api/health`.
 
 ## Autonomy & gates (research applied 2026-12-27; plan: `docs/plans/autonomy.md`)
-
 - Bottleneck is verification/integration: deterministic gates first, LLM review second, human only for irreversible risk.
 - Risk tiers (`bun scripts/risk-tier.ts` on your change): 0 docs-only
   auto-merge, 1 ordinary (agent review + skim), 2 schema/auth/deps/
