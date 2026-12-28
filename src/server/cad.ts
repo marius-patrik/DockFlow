@@ -2601,3 +2601,14 @@ export const cadRouter = t.router({
       ),
   }),
 });
+import { cadFormRouter } from './cad-form';
+import { cadHistoryRouter } from './cad-history';
+import { cadModifyRouter } from './cad-modify';
+import { cadSurfaceRouter } from './cad-surface';
+  modify: cadModifyRouter,
+  /** Surface depth (§5): catalogue, resolution, continuity analysis. */
+  surface: cadSurfaceRouter,
+  /** Form / T-spline sculpting (§6): primitives, edit, topology, validate. */
+  form: cadFormRouter,
+  /** History depth (§9): reorder/edit/repair/timeline/capture/sync. */
+  history: cadHistoryRouter,

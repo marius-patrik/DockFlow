@@ -18,12 +18,16 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Landing is parallel: bun run land --batches 8 pre-merges stack tips into size-balanced batch branches at once (union-resolved), then lands each batch through one PR',
     surface: 'Repository → landing (scripts/land-all.ts)',
+      'CAD history depth: drag timeline features with dependency checks, edit feature inputs, preview delete healing, re-pick lost references, per-component timelines, capture positions, direct-to-parametric conversion and linked spreadsheet parameters',
+    surface: 'CAD',
   },
   {
     date: '2026-12-28',
     title:
       'Document accessibility: checker with errors, warnings, tips and fix guidance (alt text, table headers, heading order, contrast, link text, floating objects), alt-text editor with generated descriptions for pictures, shapes, charts, SmartArt, tables, ink, video and 3D models, heading-structure navigation, reading order, document title and language, high contrast, Read Aloud',
     surface: 'Document → Review → Accessibility',
+      'CAD form sculpting: start from box, cylinder, sphere, torus, quadball, plane or pipe control nets, edit faces, edges or vertices with soft falloff, subdivide, bridge, crease and mirror, then finish to a solid or surface',
+    surface: 'CAD',
   },
   {
     date: '2026-12-28',
@@ -54,6 +58,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Pull requests now merge only when up to date with their base branch, and branches update themselves: pushes to dev/main auto-update open PRs, with /update-branch and /rebase commands for on-demand fixes',
     surface: 'Repository',
+      'CAD surface modelling completed: sweep a profile along a path with guide rails, patch through guide points, ruled surfaces, trim, extend and split sheets, fillet or chamfer between sheets, and read G0/G1/G2 continuity with zebra analysis',
+    surface: 'CAD',
   },
   {
     date: '2026-12-27',
@@ -87,6 +93,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Styling guardrail completed: the no-profile-special-cases gate now also catches switch/case and profile lookup tables for every built-in profile including Windows XP, and the styling checklist counts only genuinely open work (239 done, 7 open)',
       'Dockflow configuration is YAML now: profile folders, the settings schema and project baselines are readable .yaml files, profile export/import uses YAML (older JSON profile folders still import), and only tool-mandated files like package.json stay JSON',
     surface: 'Settings → Profiles',
+      'CAD draft and modify completed: draft about a parting plane with pull direction and split-face both-ways draft, boolean combine with keep-tool, point-to-point move/copy, and face/centre alignment',
+    surface: 'CAD',
   },
   {
     date: '2026-12-27',
