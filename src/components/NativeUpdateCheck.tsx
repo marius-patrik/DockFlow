@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/ui/toast';
 import { checkNativeUpdate } from '@/lib/native-update/check-native-update';
+import { formatNativeUpdateNotes } from '@/lib/native-update/format-native-update-notes';
 
 /**
  * Signed auto-update offer (TODO 111): native shell checks the
@@ -22,8 +23,13 @@ export function NativeUpdateCheck() {
       const update = await checkNativeUpdate().catch(() => null);
       if (!update) return;
       toast.add({
-        title: t('nativeUpdate.available', { version: update.version }),
-        description: t('nativeUpdate.availableHint'),
+        title: update.currentVersion
+          ? t('nativeUpdate.availableFrom', {
+              current: update.currentVersion,
+              version: update.version,
+            })
+          : t('nativeUpdate.available', { version: update.version }),
+        description: formatNativeUpdateNotes(update.notes, t('nativeUpdate.availableHint')),
         actionProps: {
           children: t('nativeUpdate.install'),
           onClick: () => {
@@ -32,6 +38,7 @@ export function NativeUpdateCheck() {
                 await update.downloadAndInstall();
                 toast.add({
                   title: t('nativeUpdate.installed'),
+                  description: t('nativeUpdate.restartPreservesWork'),
                   type: 'success',
                   actionProps: {
                     children: t('nativeUpdate.restart'),

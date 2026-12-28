@@ -97,3 +97,37 @@ describe('tauri updater + signing (row 111)', () => {
     expect(none).toBeNull();
   });
 });
+
+describe('release update UX (TODO row 69)', () => {
+  test('manifest carries changelog notes for the offer', () => {
+    const manifest = buildUpdaterManifest({
+      version: '0.0.5000',
+      tag: 'v5000',
+      pubDate: '2026-12-28T00:00:00.000Z',
+      notes: 'Faster panels\nFixes',
+      signatures: { 'dockflow-client-v5000-linux-x64.AppImage.sig': 'sig' },
+    });
+    expect(manifest?.notes).toBe('Faster panels\nFixes');
+  });
+
+  test('notes excerpt shows changelog lines then the hint', async () => {
+    const { formatNativeUpdateNotes } = await import(
+      '@/lib/native-update/format-native-update-notes'
+    );
+    expect(formatNativeUpdateNotes('# Faster\n\nFixes', 'Signed.')).toBe('Faster · Fixes\nSigned.');
+    expect(formatNativeUpdateNotes('', 'Signed.')).toBe('Signed.');
+  });
+
+  test('native check surfaces current version and changelog', async () => {
+    const update = await checkNativeUpdate('native', async () => ({
+      check: async () => ({
+        version: '0.0.5000',
+        currentVersion: '0.0.4999',
+        body: 'Faster panels',
+        downloadAndInstall: async () => {},
+      }),
+    }));
+    expect(update?.currentVersion).toBe('0.0.4999');
+    expect(update?.notes).toBe('Faster panels');
+  });
+});

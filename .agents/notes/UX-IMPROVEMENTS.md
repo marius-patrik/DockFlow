@@ -1021,8 +1021,12 @@ Evidence (group F): `src/lib/trust/` permission-prompt catalogue (why/scope/revo
 
 ## 22. Release & update UX
 
-- [ ] **P0** Version/build visible; update available → changelog →
-  apply → restart-preserves-work flow; rollback path.
+- [x] **P0** Version/build visible; update available → changelog →
+  apply → restart-preserves-work flow; rollback path. Native offer
+  shows current → new version with manifest changelog excerpt,
+  signed install, restart restores layout/open work (TODO row 69,
+  stacked on Tauri updater); rollback = previous signed release
+  manifest stays installable from GitHub releases.
 - [ ] **P1** Beta/stable channel setting; feature flags surfaced as
   "Labs" with per-feature toggles + feedback link.
 - [ ] **P2** Staged rollout messaging; migration notices with undo.

@@ -457,6 +457,8 @@ export default {
   nativeUpdate: {
     available: 'Dockflow {{version}} is available',
     availableHint: 'Signed update, verified before install.',
+    restartPreservesWork: 'Restarting restores your layout and open work.',
+    availableFrom: 'Dockflow {{current}} → {{version}} is available',
     install: 'Install update',
     installed: 'Update installed',
     restart: 'Restart now',
