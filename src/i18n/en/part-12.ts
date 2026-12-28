@@ -76,7 +76,7 @@ export default {
       webhooksTitle: 'Webhooks',
       webhooksDesc: 'Payloads are sent to your endpoint on events.',
       webhooksUnavailable: 'Webhooks unavailable',
-      noWebhooks: 'No webhooks yet.',
+      noWebhooks: 'No webhooks yet — add one to receive repository events.',
       disable: 'Disable',
       enable: 'Enable',
       ping: 'Ping',

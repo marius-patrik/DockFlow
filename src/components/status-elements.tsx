@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bell, BellOff, Check, CircleAlert, TriangleAlert } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowUp, GitBranch } from '@/components/AnimatedIcon';
 import { Tip } from '@/components/Tip';
 import { Badge } from '@/components/ui/badge';
@@ -27,6 +28,7 @@ import { openPanel } from '@/lib/layout';
 import {
   clearNotifications,
   markNotificationsRead,
+  runNotificationAction,
   unreadNotificationCount,
   useNotifications,
 } from '@/lib/notifications';
@@ -344,6 +346,7 @@ export function PanelStatusElement({ region }: StatusElementProps) {
  * by do-not-disturb / zen), unread count, DND toggle, clear all.
  */
 export function NotificationsStatusElement({ region }: StatusElementProps) {
+  const { t } = useTranslation();
   const notifications = useNotifications();
   const unread = unreadNotificationCount(notifications);
   const doNotDisturb = useSetting<boolean>('general.notificationsDoNotDisturb') === true;
@@ -386,9 +389,19 @@ export function NotificationsStatusElement({ region }: StatusElementProps) {
             <DropdownMenuItem disabled>No notifications</DropdownMenuItem>
           ) : (
             notifications.map((entry) => (
-              <DropdownMenuItem key={entry.id} className="items-start whitespace-normal">
+              <DropdownMenuItem
+                key={entry.id}
+                className="items-start whitespace-normal"
+                onClick={entry.decision ? () => runNotificationAction(entry.id) : undefined}
+              >
                 <span className="flex min-w-0 flex-col">
                   <span className="font-medium">{entry.title}</span>
+                  {entry.decision ? (
+                    <span className="text-xs font-medium text-warning">
+                      {t('panelUx.notificationNeedsDecision')}
+                      {entry.actionLabel ? ` · ${entry.actionLabel}` : ''}
+                    </span>
+                  ) : null}
                   {entry.description ? (
                     <span className="text-xs text-muted-foreground">{entry.description}</span>
                   ) : null}

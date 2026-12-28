@@ -334,7 +334,7 @@ export default {
       summaryRight: 'Súhrnné stĺpce vpravo od údajov',
       showSymbols: 'Zobraziť symboly osnovy',
       groups: '{{count}} skupín, max. úroveň {{level}}',
-      empty: 'Zatiaľ žiadne skupiny osnovy.',
+      empty: 'Zatiaľ žiadne skupiny osnovy — vyberte riadky a zvoľte Zoskupiť.',
       subtotalRange: 'Oblasť údajov vrát. hlavičky (napr. A1:B6)',
       groupBy: 'Pri každej zmene v (stĺpec/hlavička)',
       columns: 'Pridať medzisúčet do (zoznam)',
@@ -362,7 +362,8 @@ export default {
       detect: 'Rozpoznať odkazy',
       detected: 'Rozpoznaných odkazov: {{count}}',
       follow: 'Otvoriť',
-      empty: 'Zatiaľ žiadne hypertextové odkazy.',
+      empty:
+        'Zatiaľ žiadne hypertextové odkazy — vložte odkaz vyššie alebo spustite Rozpoznať odkazy.',
       symbols: 'Symboly a emoji',
       symbolSearch: 'Hľadať symboly (názov alebo U+00A9)',
       recent: 'Nedávne:',

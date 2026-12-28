@@ -6,6 +6,10 @@ import { useSyncExternalStore } from 'react';
  * status-bar bell can show what was missed — including toasts suppressed
  * by do-not-disturb or zen silent notifications, which never render.
  * Session-scoped (like VS Code's centre), capped, newest first.
+ * Decision entries (UX §13: error/warning toasts carrying an action)
+ * are the inbox half: they stay unread, survive the cap and
+ * clear-all, and leave only when their action runs — a missed or
+ * dismissed toast never silently drops a choice the user owes.
  */
 
 export interface NotificationRecord {
@@ -18,6 +22,10 @@ export interface NotificationRecord {
   /** Epoch milliseconds when the toast was raised. */
   at: number;
   read: boolean;
+  /** Needs a user decision; retained until its action runs. */
+  decision?: boolean | undefined;
+  /** Visible label of the decision action, when plain text. */
+  actionLabel?: string | undefined;
 }
 
 export interface NotificationInput {
@@ -25,6 +33,8 @@ export interface NotificationInput {
   title: string;
   description?: string | undefined;
   type?: string | undefined;
+  decision?: boolean | undefined;
+  action?: { label?: string | undefined; onClick: () => void } | undefined;
 }
 
 export const NOTIFICATION_CAP = 50;
@@ -35,7 +45,12 @@ export function appendNotification(
   record: NotificationRecord,
   cap = NOTIFICATION_CAP,
 ): NotificationRecord[] {
-  return [record, ...list].slice(0, Math.max(0, cap));
+  const next = [record, ...list];
+  // The cap trims history, never pending decisions.
+  const decisions = next.filter((entry) => entry.decision);
+  const history = next.filter((entry) => !entry.decision).slice(0, Math.max(0, cap));
+  const kept = new Set([...decisions, ...history]);
+  return next.filter((entry) => kept.has(entry));
 }
 
 /**
@@ -56,7 +71,9 @@ export function upsertNotification(
       if (
         existing.title === record.title &&
         existing.description === record.description &&
-        existing.type === record.type
+        existing.type === record.type &&
+        existing.decision === record.decision &&
+        existing.actionLabel === record.actionLabel
       ) {
         return list as NotificationRecord[];
       }
@@ -74,13 +91,17 @@ export function unreadNotificationCount(list: readonly NotificationRecord[]): nu
 export function markAllNotificationsRead(
   list: readonly NotificationRecord[],
 ): NotificationRecord[] {
-  return list.map((entry) => (entry.read ? entry : { ...entry, read: true }));
+  // Opening the centre reads history; a pending decision stays
+  // unread until its action runs.
+  return list.map((entry) => (entry.read || entry.decision ? entry : { ...entry, read: true }));
 }
 
 // --- session store ---------------------------------------------------------
 
 let records: NotificationRecord[] = [];
 let nextId = 1;
+/** Decision action handlers by toast id, session-scoped like records. */
+const decisionHandlers = new Map<string, () => void>();
 const listeners = new Set<() => void>();
 
 function emit() {
@@ -100,9 +121,15 @@ export function recordNotification(input: NotificationInput): void {
     title,
     ...(input.description ? { description: input.description } : {}),
     ...(input.type ? { type: input.type } : {}),
+    ...(input.decision ? { decision: true } : {}),
+    ...(input.action?.label ? { actionLabel: input.action.label } : {}),
     at: Date.now(),
     read: false,
   });
+  if (input.toastId) {
+    if (input.decision && input.action) decisionHandlers.set(input.toastId, input.action.onClick);
+    else decisionHandlers.delete(input.toastId);
+  }
   if (records === before) return;
   // Only consume an id when a genuinely new record was inserted.
   if (before.length === 0 || records[0]?.id === nextId) nextId++;
@@ -116,9 +143,30 @@ export function markNotificationsRead(): void {
 }
 
 export function clearNotifications(): void {
-  if (records.length === 0) return;
-  records = [];
+  // Clear-all clears history; pending decisions stay owed.
+  const kept = records.filter((entry) => entry.decision);
+  if (kept.length === records.length) return;
+  records = kept;
   emit();
+}
+
+/** A decision was taken (action ran): its inbox entry leaves. */
+export function resolveNotification(toastId: string): void {
+  decisionHandlers.delete(toastId);
+  if (!records.some((entry) => entry.toastId === toastId && entry.decision)) return;
+  records = records.filter((entry) => !(entry.toastId === toastId && entry.decision));
+  emit();
+}
+
+/** Run a decision entry's action from the inbox; resolves it. */
+export function runNotificationAction(id: number): boolean {
+  const entry = records.find((candidate) => candidate.id === id && candidate.decision);
+  if (!entry?.toastId) return false;
+  const handler = decisionHandlers.get(entry.toastId);
+  if (!handler) return false;
+  resolveNotification(entry.toastId);
+  handler();
+  return true;
 }
 
 function subscribe(listener: () => void): () => void {

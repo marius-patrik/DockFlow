@@ -229,7 +229,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   layout save. Remaining: migrate the other vague one-word
   `toast.add({ title })` success sites, then flip.
 - [ ] **P1** Empty-state copy per panel written to the guide; no
-  "Nothing here yet" without a next step.
+  "Nothing here yet" without a next step. (Row 39 slice: the bare
+  empties — music library/artists/podcast, automation hooks, sheet
+  outline/links, wiki/gist, repository table/project/webhooks, PDF
+  outline — now name what is missing and the next step, EN/CS/SK
+  together. Remaining: audit the rest of the empty keys per panel,
+  then flip.)
 - [ ] **P2** Personality in low-stakes copy (empty chat, new-tab page)
   within the guide; zero jokes in errors/security.
 
@@ -457,9 +462,28 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   statusbar indicators — no competing channels.
 - [ ] **P0** Toast rules: max stack, pause on hover/focus, action +
   dismiss, never for errors needing decisions (those are dialogs/inbox),
-  screen-reader announced.
+  screen-reader announced. (TODO row 49 slice: provider limit 3 +
+  hover/focus pause were already primitive behaviour; now enforced at
+  the one manager via `applyToastRules` — error/warning announce
+  urgently, action toasts (Undo/Retry) never auto-expire, explicit
+  caller priority/timeout wins, auto-expired toasts clean their live
+  mirrors via onRemove; unit tests in `tests/unit/toast.test.ts`.
+  Decision slice: error/warning toasts carrying an action are
+  decisions (`isDecisionToast`) and also land in the notification
+  centre inbox with their action — unread through read-all,
+  retained through clear-all and the history cap, labelled
+  "Needs your decision" in the bell, and resolved only when the
+  action runs from toast or bell; dismissing the toast leaves the
+  decision owed. Remaining: screenshot evidence.)
 - [ ] **P1** Agent/background task completion notifies with deep link;
-  permission requests queue visibly with context.
+  permission requests queue visibly with context. (TODO row 49 slice:
+  ACP turn completion and each new permission request toast only when
+  the window is hidden or another panel is active
+  (`resolveAgentNotification`); completion is transient, permission
+  waits; both carry an Open-conversation action deep-linking via
+  `conversationRequest` + `openPanel('chat')`, and 2+ waiting requests
+  show a queue count above the cards. Remaining: non-ACP background
+  tasks, screenshot evidence.)
 - [x] **P1** Notification preferences per category; quiet hours; badge
   counts accurate and clearable. (Phases 23+26,
   docs/plans/ux-phase23.md: per-category toggles

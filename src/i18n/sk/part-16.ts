@@ -318,7 +318,7 @@ export default {
     nextMatch: 'Ďalší nález',
     nextPage: 'Ďalšia strana',
     noAnnotations: 'Zatiaľ žiadne poznámky. Vyberte text a zvýraznite ho, alebo pridajte poznámku.',
-    noOutline: 'Tento dokument nemá osnovu.',
+    noOutline: 'Toto PDF nemá osnovu — na navigáciu použite náhľady stránok.',
     noResults: 'Žiadne výsledky',
     note: 'Poznámka',
     notePlaceholder: 'Napíšte poznámku…',
