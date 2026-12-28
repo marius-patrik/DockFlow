@@ -14,6 +14,7 @@ import { GlobalContextMenuHost } from '@/components/GlobalContextMenuHost';
 import { GroupHeaderActions, GroupHeaderLeftActions } from '@/components/GroupHeaderActions';
 import { McpUiCommandHost } from '@/components/McpUiCommandHost';
 import { MruSwitcher } from '@/components/MruSwitcher';
+import { NativeUpdateCheck } from '@/components/NativeUpdateCheck';
 import { FloatingOmnibar } from '@/components/Omnibar';
 import { PanelErrorBoundary } from '@/components/PanelStates';
 import { PinnedAppsHost } from '@/components/PinnedApps';
@@ -649,6 +650,7 @@ function DockflowShell() {
           />
         </Suspense>
       ) : null}
+      <NativeUpdateCheck />
       <ConfirmDialogHost />
       {/* Suppressed toasts still record into the notification centre. */}
       {(zenMode && zenSilentNotifications) || notificationsDoNotDisturb ? null : (
