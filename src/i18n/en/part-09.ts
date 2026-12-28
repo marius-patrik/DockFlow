@@ -352,6 +352,8 @@ export default {
       review: 'Review',
       reviewSummaryPlaceholder:
         'Review summary… (markdown supported; required to comment or request changes)',
+      reviewBodyRequired: 'Write a review summary to comment or request changes.',
+      reviewersRequired: 'Enter at least one reviewer.',
       reviewSummary: 'Review summary',
       approve: 'Approve',
       requestChanges: 'Request changes',

@@ -353,6 +353,8 @@ export default {
       review: 'Recenzia',
       reviewSummaryPlaceholder:
         'Zhrnutie recenzie… (markdown podporovaný; povinné pre komentár alebo vyžiadanie zmien)',
+      reviewBodyRequired: 'Pre komentár alebo vyžiadanie zmien napíšte zhrnutie recenzie.',
+      reviewersRequired: 'Zadajte aspoň jedného recenzenta.',
       reviewSummary: 'Zhrnutie recenzie',
       approve: 'Schváliť',
       requestChanges: 'Vyžiadať zmeny',

@@ -4,6 +4,7 @@ import { cn } from 'cn';
 import { Check, GitMerge, GitPullRequest, Trash2, UserPlus, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField } from '@/components/FormErrorSummary';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -32,6 +33,7 @@ import {
 import { CommentTools, EditThread, ThreadMeta } from '../thread-meta';
 import type { QueuedReviewComment, ReviewEvent } from './part-01';
 import { BackBar, InlineCommentForm, ReviewComments, useComment } from './part-01';
+import { validateReviewSubmission } from './validate-review-submission';
 
 export function ReviewPanel({
   owner,
@@ -54,6 +56,8 @@ export function ReviewPanel({
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const [body, setBody] = useState('');
+  const [bodyError, setBodyError] = useState<string>();
+  const [reviewersError, setReviewersError] = useState<string>();
   const [reviewers, setReviewers] = useState('');
   const [pendingEvent, setPendingEvent] = useState<ReviewEvent>('COMMENT');
   const base = { owner, repo, number };
@@ -131,6 +135,55 @@ export function ReviewPanel({
     .filter(Boolean);
   const reviewPending =
     submitReview.isPending || createPending.isPending || submitPending.isPending;
+  const bodyFieldId = `review-summary-${owner}-${repo}-${number}`;
+  const reviewersFieldId = `reviewers-${owner}-${repo}-${number}`;
+  const requireBody = (event: ReviewEvent) => {
+    const errors = validateReviewSubmission({
+      event,
+      body,
+      fieldId: bodyFieldId,
+      label: t('repository.thread.reviewSummary'),
+      message: t('repository.thread.reviewBodyRequired'),
+    });
+    setBodyError(errors[0]?.message);
+    if (errors.length) focusFormField(bodyFieldId);
+    return errors.length === 0;
+  };
+  const submitReviewWith = (event: ReviewEvent) => {
+    if (requireBody(event)) submitReview.mutate({ ...base, event, body: body.trim() });
+  };
+  const submitPendingWith = () => {
+    if (pendingReviewId !== null && requireBody(pendingEvent))
+      submitPending.mutate({
+        ...base,
+        reviewId: pendingReviewId,
+        event: pendingEvent,
+        body: body.trim(),
+      });
+  };
+  const requestReviewersWith = () => {
+    if (parsedReviewers.length === 0) {
+      setReviewersError(t('repository.thread.reviewersRequired'));
+      focusFormField(reviewersFieldId);
+      return;
+    }
+    setReviewersError(undefined);
+    requestReviewers.mutate({ ...base, reviewers: userReviewers, teamReviewers });
+  };
+  const formErrors = [
+    ...(bodyError
+      ? [{ fieldId: bodyFieldId, label: t('repository.thread.reviewSummary'), message: bodyError }]
+      : []),
+    ...(reviewersError
+      ? [
+          {
+            fieldId: reviewersFieldId,
+            label: t('repository.thread.reviewersToRequest'),
+            message: reviewersError,
+          },
+        ]
+      : []),
+  ];
 
   return (
     <section
@@ -138,21 +191,37 @@ export function ReviewPanel({
       className="grid gap-2 rounded-md border border-border p-3"
     >
       <h3 className="text-sm font-medium">{t('repository.thread.review')}</h3>
-      <Textarea
-        value={body}
-        onChange={(event) => setBody(event.target.value)}
-        placeholder={t('repository.thread.reviewSummaryPlaceholder')}
-        aria-label={t('repository.thread.reviewSummary')}
-        rows={3}
-        className="min-w-0"
-      />
+      <FormErrorSummary errors={formErrors} />
+      <div className="grid gap-1">
+        <label htmlFor={bodyFieldId} className="text-xs text-muted-foreground">
+          {t('repository.thread.reviewSummary')}
+        </label>
+        <Textarea
+          id={bodyFieldId}
+          value={body}
+          onChange={(event) => {
+            setBody(event.target.value);
+            if (event.target.value.trim()) setBodyError(undefined);
+          }}
+          placeholder={t('repository.thread.reviewSummaryPlaceholder')}
+          aria-invalid={bodyError ? true : undefined}
+          aria-describedby={bodyError ? `${bodyFieldId}-error` : undefined}
+          rows={3}
+          className="min-w-0"
+        />
+        {bodyError ? (
+          <p id={`${bodyFieldId}-error`} className="text-xs text-destructive">
+            {bodyError}
+          </p>
+        ) : null}
+      </div>
       <span className="flex flex-wrap items-center gap-1.5">
         <Button
           size="sm"
           variant="outline"
           className="h-7"
-          disabled={reviewPending || !body.trim()}
-          onClick={() => submitReview.mutate({ ...base, event: 'COMMENT', body: body.trim() })}
+          disabled={reviewPending}
+          onClick={() => submitReviewWith('COMMENT')}
         >
           {t('repository.comment')}
         </Button>
@@ -160,7 +229,7 @@ export function ReviewPanel({
           size="sm"
           className="h-7"
           disabled={reviewPending}
-          onClick={() => submitReview.mutate({ ...base, event: 'APPROVE', body: body.trim() })}
+          onClick={() => submitReviewWith('APPROVE')}
         >
           <Check className="size-3.5" /> {t('repository.thread.approve')}
         </Button>
@@ -168,31 +237,45 @@ export function ReviewPanel({
           size="sm"
           variant="destructive"
           className="h-7"
-          disabled={reviewPending || !body.trim()}
-          onClick={() =>
-            submitReview.mutate({ ...base, event: 'REQUEST_CHANGES', body: body.trim() })
-          }
+          disabled={reviewPending}
+          onClick={() => submitReviewWith('REQUEST_CHANGES')}
         >
           <X className="size-3.5" /> {t('repository.thread.requestChanges')}
         </Button>
       </span>
 
       <span className="flex flex-wrap items-center gap-1.5">
-        <Input
-          value={reviewers}
-          onChange={(event) => setReviewers(event.target.value)}
-          placeholder={t('repository.thread.reviewersPlaceholder')}
-          aria-label={t('repository.thread.reviewersToRequest')}
-          className="h-7 min-w-0 flex-1 text-xs"
-        />
+        <span className="grid min-w-0 flex-1 gap-1">
+          <label htmlFor={reviewersFieldId} className="text-xs text-muted-foreground">
+            {t('repository.thread.reviewersToRequest')}
+          </label>
+          <Input
+            id={reviewersFieldId}
+            value={reviewers}
+            onChange={(event) => {
+              setReviewers(event.target.value);
+              if (event.target.value.trim()) setReviewersError(undefined);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') requestReviewersWith();
+            }}
+            placeholder={t('repository.thread.reviewersPlaceholder')}
+            aria-invalid={reviewersError ? true : undefined}
+            aria-describedby={reviewersError ? `${reviewersFieldId}-error` : undefined}
+            className="h-7 min-w-0 text-xs"
+          />
+          {reviewersError ? (
+            <span id={`${reviewersFieldId}-error`} className="text-xs text-destructive">
+              {reviewersError}
+            </span>
+          ) : null}
+        </span>
         <Button
           size="sm"
           variant="outline"
           className="h-7"
-          disabled={parsedReviewers.length === 0 || requestReviewers.isPending}
-          onClick={() =>
-            requestReviewers.mutate({ ...base, reviewers: userReviewers, teamReviewers })
-          }
+          disabled={requestReviewers.isPending}
+          onClick={requestReviewersWith}
         >
           <UserPlus className="size-3.5" /> {t('repository.thread.requestReview')}
         </Button>
@@ -228,15 +311,8 @@ export function ReviewPanel({
               <Button
                 size="sm"
                 className="h-7"
-                disabled={submitPending.isPending || (pendingEvent !== 'APPROVE' && !body.trim())}
-                onClick={() =>
-                  submitPending.mutate({
-                    ...base,
-                    reviewId: pendingReviewId,
-                    event: pendingEvent,
-                    body: body.trim(),
-                  })
-                }
+                disabled={submitPending.isPending}
+                onClick={submitPendingWith}
               >
                 {t('repository.thread.submitPending')}
               </Button>

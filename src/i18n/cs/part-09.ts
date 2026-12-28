@@ -353,6 +353,8 @@ export default {
       review: 'Revize',
       reviewSummaryPlaceholder:
         'Shrnutí revize… (markdown podporován; povinné pro komentář nebo vyžádání změn)',
+      reviewBodyRequired: 'Pro komentář nebo vyžádání změn napište shrnutí revize.',
+      reviewersRequired: 'Zadejte alespoň jednoho recenzenta.',
       reviewSummary: 'Shrnutí revize',
       approve: 'Schválit',
       requestChanges: 'Vyžádat změny',
