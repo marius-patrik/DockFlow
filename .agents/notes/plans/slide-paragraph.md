@@ -27,7 +27,14 @@ with its own list level):
 - Word wrap, internal margins, anchor (existing valign).
 - Right-to-left paragraph direction.
 
-Convert to SmartArt stays with §16.
+Convert to SmartArt (the §2.4 remaining item) is built: layout picker
+by category with a structure-based suggestion, grouping
+grouped (sub-levels inside their node, PowerPoint default) / flat
+(every paragraph a node) / topOnly, adjustable node cap (1–12, the
+node-geometry render limit; overflow merges into the last node),
+in-place conversion keeping box/id/source text, and convert back to
+text restoring paragraphs + levels. Full SmartArt catalogue/styles
+stay §16.
 
 ## Contract
 
@@ -72,3 +79,25 @@ Unit tests `tests/unit/slide-paragraph.test.ts`; slide-smoke slice-7
 checks incl. PPTX round-trip of bullets/numbering/levels/spacing/
 columns/direction; i18n EN/CS/SK keys; Biome; bun-build panel +
 server. No new dependencies, no profile special cases.
+
+## Convert to SmartArt contract
+
+Model: `smartArtItemLevels` (per-item level 0–8, parallel to
+`smartArtItems`, defaulted); `smartArtItems` entries widened to 2,000
+chars so a node can carry grouped sub-level lines (indented two
+spaces per level). Lib (`slide-paragraph.ts`): `canConvertToSmartArt`,
+`suggestSmartArtLayout`, `smartArtConversionPreview(shape, options)`
+(layoutId/grouping/maxItems → items, levels, sourceLines,
+overflowMerged, skippedLines), `convertParagraphsToSmartArt`,
+`convertSmartArtToParagraphs`. Typed list markers matching the active
+list type are stripped; tab-outline levels are inferred when no list
+levels are stored; levels normalise to the shallowest paragraph.
+Server (auto-MCP): `presentations.convertToSmartArt` (deck + ids +
+layoutId/grouping/maxItems/previewOnly → preview + deck),
+`presentations.convertFromSmartArt`; `paragraphCatalogue` lists the
+groupings. Panel: Paragraph section Convert block (layout select by
+category, grouping, max nodes, live preview counts, convert /
+convert-back; icons on the shared `--icon-size-sm` token). Canvas
+SmartArt nodes render grouped lines `pre-line`; PPTX export already
+writes node text multiline. i18n EN/CS/SK `slide.convertToSmartArt`
+etc. Verified: `tests/unit/slide-paragraph.test.ts` Convert suite.

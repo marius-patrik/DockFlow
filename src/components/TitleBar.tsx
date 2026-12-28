@@ -26,6 +26,21 @@ export function TitleBar() {
   const [fullscreen, setFullscreen] = useState(
     () => typeof document !== 'undefined' && Boolean(document.fullscreenElement),
   );
+  // Window activity stamp: html[data-window-active] drives the inactive
+  // title bar colour (--titlebar-inactive-background) in index.css.
+  useEffect(() => {
+    const stamp = () => {
+      document.documentElement.dataset.windowActive = String(document.hasFocus());
+    };
+    stamp();
+    window.addEventListener('focus', stamp);
+    window.addEventListener('blur', stamp);
+    return () => {
+      window.removeEventListener('focus', stamp);
+      window.removeEventListener('blur', stamp);
+      delete document.documentElement.dataset.windowActive;
+    };
+  }, []);
   useEffect(() => {
     const onChange = () => setFullscreen(Boolean(document.fullscreenElement));
     document.addEventListener('fullscreenchange', onChange);

@@ -18,7 +18,13 @@ describe('video session/state (§37)', () => {
     const snap = normalizeSnapshot({
       savedAt: 1000,
       players: [
-        { id: 'a', source: 'https://user:pass@host/movie.mkv', positionSec: 50, durationSec: 40, playing: true },
+        {
+          id: 'a',
+          source: 'https://user:pass@host/movie.mkv',
+          positionSec: 50,
+          durationSec: 40,
+          playing: true,
+        },
         { id: 'a', source: '/films/movie.mkv', rate: 99, volume: 9 },
         { source: '' },
         'junk',
@@ -39,7 +45,10 @@ describe('video session/state (§37)', () => {
 
   test('recovery restores paused, reports age/stale/wasPlaying', () => {
     const plan = recoverSession(
-      { savedAt: 0, players: [{ source: '/a.mkv', playing: true, queue: ['/a.mkv', '/b.mkv'], queueIndex: 1 }] },
+      {
+        savedAt: 0,
+        players: [{ source: '/a.mkv', playing: true, queue: ['/a.mkv', '/b.mkv'], queueIndex: 1 }],
+      },
       8 * 24 * 3600 * 1000,
     );
     expect(plan.players[0].playing).toBe(false);
@@ -80,7 +89,8 @@ describe('video session/state (§37)', () => {
   test('sleep timer modes + wake status', () => {
     expect(sleepTimerPlan({ mode: 'minutes', minutes: 15 }).fireInSec).toBe(900);
     expect(
-      sleepTimerPlan({ mode: 'end-of-item', positionSec: 100, durationSec: 400, rate: 2 }).fireInSec,
+      sleepTimerPlan({ mode: 'end-of-item', positionSec: 100, durationSec: 400, rate: 2 })
+        .fireInSec,
     ).toBe(150);
     expect(
       sleepTimerPlan({ mode: 'end-of-chapter', positionSec: 100, chapterEndsSec: [50, 260, 900] })

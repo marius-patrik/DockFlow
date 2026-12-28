@@ -52,7 +52,10 @@ export const settingsRouter = t.router({
       // owner-only capability (see database.ts). Non-owner saves have
       // the key stripped so the stored value can never claim otherwise.
       const data = Object.fromEntries(Object.entries(input.data));
-      if (data['database.showInternalTables'] === true && !(await isMachineOwner(ctx.session.user))) {
+      if (
+        data['database.showInternalTables'] === true &&
+        !(await isMachineOwner(ctx.session.user))
+      ) {
         delete data['database.showInternalTables'];
       }
       const updatedAt = new Date();

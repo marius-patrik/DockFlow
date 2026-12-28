@@ -55,7 +55,17 @@ import {
   normalizeCadAccessibility,
   normalizeCadLocale,
 } from '@/lib/cad/accessibility';
-import { CAD_COMMANDS, normalizeCustomisation } from '@/lib/cad/customisation';
+import {
+  CAD_COMMANDS,
+  cadNewDesignDefaults,
+  cadPixelRatio,
+  cadRecoveryIntervalMs,
+  cadViewportBackground,
+  cadViewportEdgeColour,
+  formatCadLength,
+  normalizeCustomisation,
+  snapSketchPoint,
+} from '@/lib/cad/customisation';
 import { normalizeCadDocumentMeta } from '@/lib/cad/documents';
 import { deleteFeatureWithHealing } from '@/lib/cad/history';
 import { findAppearance, resolveAppearance } from '@/lib/cad/materials';
@@ -216,7 +226,9 @@ function CadViewport({ result, design }: { result: CadRecomputeResult | null; de
     const controls = controlsRef.current;
     if (!scene || !renderer || !controls) return;
     const viewport = normalizeCadViewport(design.viewport);
-    scene.background = new Three.Color(viewport.background);
+    const prefs = normalizeCustomisation(design.customisation).preferences;
+    scene.background = new Three.Color(cadViewportBackground(prefs, viewport.background));
+    renderer.setPixelRatio(cadPixelRatio(prefs, window.devicePixelRatio));
     if (gridRef.current) gridRef.current.visible = viewport.gridVisible;
     if (axesRef.current) axesRef.current.visible = viewport.originVisible;
     if (groundRef.current) groundRef.current.visible = viewport.groundVisible;
@@ -369,7 +381,9 @@ function CadViewport({ result, design }: { result: CadRecomputeResult | null; de
                 ? 45
                 : 25,
           ),
-          new Three.LineBasicMaterial({ color: 0x27272a }),
+          new Three.LineBasicMaterial({
+            color: cadViewportEdgeColour(normalizeCustomisation(design.customisation).preferences),
+          }),
         );
         group.add(edges);
       }
@@ -539,19 +553,23 @@ export function CadPanel() {
   const designRef = useRef(design);
   designRef.current = design;
   const docMeta = normalizeCadDocumentMeta(design.documentMeta);
-  // Crash-recovery snapshot on the autosave interval (§1).
+  const cadPrefs = normalizeCustomisation(design.customisation).preferences;
+  // Crash-recovery snapshot on the autosave interval (§1): the
+  // preferences interval (stock 300 s) wins, document meta is fallback.
+  const recoveryIntervalMs =
+    cadRecoveryIntervalMs(cadPrefs) ?? docMeta.autosave.intervalMinutes * 60_000;
   useEffect(() => {
     if (designId === null || !docMeta.autosave.enabled || docMeta.readOnly) return;
     const timer = window.setInterval(() => {
       void recoverySave
         .mutateAsync({ id: designId, document: designRef.current })
         .catch(() => undefined);
-    }, docMeta.autosave.intervalMinutes * 60_000);
+    }, recoveryIntervalMs);
     return () => window.clearInterval(timer);
   }, [
     designId,
     docMeta.autosave.enabled,
-    docMeta.autosave.intervalMinutes,
+    recoveryIntervalMs,
     docMeta.readOnly,
     recoverySave.mutateAsync,
   ]);
@@ -642,7 +660,7 @@ export function CadPanel() {
           b: { entity: (i + 1) % entities.length, point: 'start' },
         },
       ];
-      if (entity.type === 'line') {
+      if (entity.type === 'line' && cadPrefs.sketchInference) {
         if (Math.abs(entity.y2 - entity.y1) <= 1 && Math.abs(entity.x2 - entity.x1) > 5) {
           list.push({ id: nextConstraintId(), kind: 'horizontal', entity: i });
         } else if (Math.abs(entity.x2 - entity.x1) <= 1 && Math.abs(entity.y2 - entity.y1) > 5) {
@@ -733,7 +751,7 @@ export function CadPanel() {
     try {
       const row = await create.mutateAsync({
         name: 'Untitled design',
-        document: defaultCadDesign(),
+        document: { ...defaultCadDesign(), ...cadNewDesignDefaults(cadPrefs) },
       });
       setDesignId(row.id);
       setName(row.name);
@@ -856,8 +874,8 @@ export function CadPanel() {
       setError(
         result
           ? `Measure: volume ${result.mass.volume.toFixed(1)} mm³ · size ${result.mass.bbox.max
-              .map((value, i) => (value - result.mass.bbox.min[i]).toFixed(1))
-              .join(' × ')} mm`
+              .map((value, i) => formatCadLength(cadPrefs, value - result.mass.bbox.min[i]))
+              .join(' × ')}`
           : 'Measure: recompute first',
       ),
     'cad.design.new': () => void newDesign(),
@@ -1946,7 +1964,10 @@ export function CadPanel() {
               const rect = event.currentTarget.getBoundingClientRect();
               const x = ((event.clientX - rect.left) / rect.width) * 120 - 60;
               const y = -(((event.clientY - rect.top) / rect.height) * 90 - 45);
-              setDraftPoints((points) => [...points, [Math.round(x), Math.round(y)]]);
+              setDraftPoints((points) => [
+                ...points,
+                snapSketchPoint(cadPrefs, [x, y], points[points.length - 1]),
+              ]);
             }}
             onPointerUp={(event) => {
               const drag = dragRef.current;
@@ -2228,13 +2249,14 @@ export function CadPanel() {
             <div>Volume: {result.mass.volume.toFixed(1)} mm³</div>
             <div>Area: {result.mass.area.toFixed(1)} mm²</div>
             <div>Inertia: {result.mass.inertia.map((v) => v.toExponential(2)).join(' / ')} mm⁵</div>
-            <div>Centroid: {result.mass.centroid.map((v) => v.toFixed(1)).join(', ')} mm</div>
+            <div>
+              Centroid: {result.mass.centroid.map((v) => formatCadLength(cadPrefs, v)).join(', ')}
+            </div>
             <div>
               Size:{' '}
               {result.mass.bbox.max
-                .map((value, i) => (value - result.mass.bbox.min[i]).toFixed(1))
-                .join(' × ')}{' '}
-              mm
+                .map((value, i) => formatCadLength(cadPrefs, value - result.mass.bbox.min[i]))
+                .join(' × ')}
             </div>
           </div>
         )}

@@ -48,20 +48,20 @@ import { parseItermColors } from '@/lib/theme-import/parse-iterm-colors';
 import { parseWindowsTerminalScheme } from '@/lib/theme-import/parse-windows-terminal-scheme';
 import { parseWindowsTheme } from '@/lib/theme-import/parse-windows-theme';
 import { parseZedTheme } from '@/lib/theme-import/parse-zed-theme';
-import chatgptManifestYaml from '../../profiles/chatgpt/profile.yaml';
-import claudeManifestYaml from '../../profiles/claude/profile.yaml';
-import dockflowColorYaml from '../../profiles/dockflow/color.yaml';
-import dockflowContextMenuYaml from '../../profiles/dockflow/context-menu.yaml';
-import dockflowFileIconsYaml from '../../profiles/dockflow/file-icons.yaml';
-import dockflowKeybindingsYaml from '../../profiles/dockflow/keybindings.yaml';
-import dockflowLayoutYaml from '../../profiles/dockflow/layout.yaml';
-import dockflowManifestYaml from '../../profiles/dockflow/profile.yaml';
-import dockflowUiIconsYaml from '../../profiles/dockflow/ui-icons.yaml';
-import dockflowVideoYaml from '../../profiles/dockflow/video.yaml';
-import macosManifestYaml from '../../profiles/macos/profile.yaml';
-import vscodeManifestYaml from '../../profiles/vscode/profile.yaml';
-import windowsManifestYaml from '../../profiles/windows/profile.yaml';
-import windowsXpManifestYaml from '../../profiles/windows-xp/profile.yaml';
+import chatgptManifestYaml from '../../.data/resourcepacks/chatgpt/profiles/profile.yaml';
+import claudeManifestYaml from '../../.data/resourcepacks/claude/profiles/profile.yaml';
+import dockflowColorYaml from '../../.data/resourcepacks/dockflow/profiles/color.yaml';
+import dockflowContextMenuYaml from '../../.data/resourcepacks/dockflow/profiles/context-menu.yaml';
+import dockflowFileIconsYaml from '../../.data/resourcepacks/dockflow/profiles/file-icons.yaml';
+import dockflowKeybindingsYaml from '../../.data/resourcepacks/dockflow/profiles/keybindings.yaml';
+import dockflowLayoutYaml from '../../.data/resourcepacks/dockflow/profiles/layout.yaml';
+import dockflowManifestYaml from '../../.data/resourcepacks/dockflow/profiles/profile.yaml';
+import dockflowUiIconsYaml from '../../.data/resourcepacks/dockflow/profiles/ui-icons.yaml';
+import dockflowVideoYaml from '../../.data/resourcepacks/dockflow/profiles/video.yaml';
+import macosManifestYaml from '../../.data/resourcepacks/macos/profiles/profile.yaml';
+import vscodeManifestYaml from '../../.data/resourcepacks/vscode/profiles/profile.yaml';
+import windowsManifestYaml from '../../.data/resourcepacks/windows/profiles/profile.yaml';
+import windowsXpManifestYaml from '../../.data/resourcepacks/windows-xp/profiles/profile.yaml';
 import zedManifest from '../../profiles/zed/profile.json';
 
 const chatgptManifest = parseYaml(chatgptManifestYaml);
@@ -202,115 +202,141 @@ const builtinLayerLoaders: Record<
   () => Promise<Partial<Record<ThemeLayerKind, ThemeLayerDoc>>>
 > = {
   vscode: async () => ({
-    layout: parseYaml((await import('../../profiles/vscode/layout.yaml')).default) as ThemeLayerDoc,
-    color: parseYaml((await import('../../profiles/vscode/color.yaml')).default) as ThemeLayerDoc,
+    layout: parseYaml(
+      (await import('../../.data/resourcepacks/vscode/profiles/layout.yaml')).default,
+    ) as ThemeLayerDoc,
+    color: parseYaml(
+      (await import('../../.data/resourcepacks/vscode/profiles/color.yaml')).default,
+    ) as ThemeLayerDoc,
     'ui-icons': parseYaml(
-      (await import('../../profiles/vscode/ui-icons.yaml')).default,
+      (await import('../../.data/resourcepacks/vscode/profiles/ui-icons.yaml')).default,
     ) as ThemeLayerDoc,
     'file-icons': parseYaml(
-      (await import('../../profiles/vscode/file-icons.yaml')).default,
+      (await import('../../.data/resourcepacks/vscode/profiles/file-icons.yaml')).default,
     ) as ThemeLayerDoc,
     'context-menu': parseYaml(
-      (await import('../../profiles/vscode/context-menu.yaml')).default,
+      (await import('../../.data/resourcepacks/vscode/profiles/context-menu.yaml')).default,
     ) as ThemeLayerDoc,
     keybindings: parseYaml(
-      (await import('../../profiles/vscode/keybindings.yaml')).default,
+      (await import('../../.data/resourcepacks/vscode/profiles/keybindings.yaml')).default,
     ) as ThemeLayerDoc,
-    video: parseYaml((await import('../../profiles/vscode/video.yaml')).default) as ThemeLayerDoc,
+    video: parseYaml(
+      (await import('../../.data/resourcepacks/vscode/profiles/video.yaml')).default,
+    ) as ThemeLayerDoc,
   }),
   claude: async () => ({
-    layout: parseYaml((await import('../../profiles/claude/layout.yaml')).default) as ThemeLayerDoc,
-    color: parseYaml((await import('../../profiles/claude/color.yaml')).default) as ThemeLayerDoc,
+    layout: parseYaml(
+      (await import('../../.data/resourcepacks/claude/profiles/layout.yaml')).default,
+    ) as ThemeLayerDoc,
+    color: parseYaml(
+      (await import('../../.data/resourcepacks/claude/profiles/color.yaml')).default,
+    ) as ThemeLayerDoc,
     'ui-icons': parseYaml(
-      (await import('../../profiles/claude/ui-icons.yaml')).default,
+      (await import('../../.data/resourcepacks/claude/profiles/ui-icons.yaml')).default,
     ) as ThemeLayerDoc,
     'file-icons': parseYaml(
-      (await import('../../profiles/claude/file-icons.yaml')).default,
+      (await import('../../.data/resourcepacks/claude/profiles/file-icons.yaml')).default,
     ) as ThemeLayerDoc,
     'context-menu': parseYaml(
-      (await import('../../profiles/claude/context-menu.yaml')).default,
+      (await import('../../.data/resourcepacks/claude/profiles/context-menu.yaml')).default,
     ) as ThemeLayerDoc,
     keybindings: parseYaml(
-      (await import('../../profiles/claude/keybindings.yaml')).default,
+      (await import('../../.data/resourcepacks/claude/profiles/keybindings.yaml')).default,
     ) as ThemeLayerDoc,
-    video: parseYaml((await import('../../profiles/claude/video.yaml')).default) as ThemeLayerDoc,
+    video: parseYaml(
+      (await import('../../.data/resourcepacks/claude/profiles/video.yaml')).default,
+    ) as ThemeLayerDoc,
   }),
   chatgpt: async () => ({
     layout: parseYaml(
-      (await import('../../profiles/chatgpt/layout.yaml')).default,
+      (await import('../../.data/resourcepacks/chatgpt/profiles/layout.yaml')).default,
     ) as ThemeLayerDoc,
-    color: parseYaml((await import('../../profiles/chatgpt/color.yaml')).default) as ThemeLayerDoc,
+    color: parseYaml(
+      (await import('../../.data/resourcepacks/chatgpt/profiles/color.yaml')).default,
+    ) as ThemeLayerDoc,
     'ui-icons': parseYaml(
-      (await import('../../profiles/chatgpt/ui-icons.yaml')).default,
+      (await import('../../.data/resourcepacks/chatgpt/profiles/ui-icons.yaml')).default,
     ) as ThemeLayerDoc,
     'file-icons': parseYaml(
-      (await import('../../profiles/chatgpt/file-icons.yaml')).default,
+      (await import('../../.data/resourcepacks/chatgpt/profiles/file-icons.yaml')).default,
     ) as ThemeLayerDoc,
     'context-menu': parseYaml(
-      (await import('../../profiles/chatgpt/context-menu.yaml')).default,
+      (await import('../../.data/resourcepacks/chatgpt/profiles/context-menu.yaml')).default,
     ) as ThemeLayerDoc,
     keybindings: parseYaml(
-      (await import('../../profiles/chatgpt/keybindings.yaml')).default,
+      (await import('../../.data/resourcepacks/chatgpt/profiles/keybindings.yaml')).default,
     ) as ThemeLayerDoc,
-    video: parseYaml((await import('../../profiles/chatgpt/video.yaml')).default) as ThemeLayerDoc,
+    video: parseYaml(
+      (await import('../../.data/resourcepacks/chatgpt/profiles/video.yaml')).default,
+    ) as ThemeLayerDoc,
   }),
   macos: async () => ({
-    layout: parseYaml((await import('../../profiles/macos/layout.yaml')).default) as ThemeLayerDoc,
-    color: parseYaml((await import('../../profiles/macos/color.yaml')).default) as ThemeLayerDoc,
+    layout: parseYaml(
+      (await import('../../.data/resourcepacks/macos/profiles/layout.yaml')).default,
+    ) as ThemeLayerDoc,
+    color: parseYaml(
+      (await import('../../.data/resourcepacks/macos/profiles/color.yaml')).default,
+    ) as ThemeLayerDoc,
     'ui-icons': parseYaml(
-      (await import('../../profiles/macos/ui-icons.yaml')).default,
+      (await import('../../.data/resourcepacks/macos/profiles/ui-icons.yaml')).default,
     ) as ThemeLayerDoc,
     'file-icons': parseYaml(
-      (await import('../../profiles/macos/file-icons.yaml')).default,
+      (await import('../../.data/resourcepacks/macos/profiles/file-icons.yaml')).default,
     ) as ThemeLayerDoc,
     'context-menu': parseYaml(
-      (await import('../../profiles/macos/context-menu.yaml')).default,
+      (await import('../../.data/resourcepacks/macos/profiles/context-menu.yaml')).default,
     ) as ThemeLayerDoc,
     keybindings: parseYaml(
-      (await import('../../profiles/macos/keybindings.yaml')).default,
+      (await import('../../.data/resourcepacks/macos/profiles/keybindings.yaml')).default,
     ) as ThemeLayerDoc,
-    video: parseYaml((await import('../../profiles/macos/video.yaml')).default) as ThemeLayerDoc,
+    video: parseYaml(
+      (await import('../../.data/resourcepacks/macos/profiles/video.yaml')).default,
+    ) as ThemeLayerDoc,
   }),
   windows: async () => ({
     layout: parseYaml(
-      (await import('../../profiles/windows/layout.yaml')).default,
+      (await import('../../.data/resourcepacks/windows/profiles/layout.yaml')).default,
     ) as ThemeLayerDoc,
-    color: parseYaml((await import('../../profiles/windows/color.yaml')).default) as ThemeLayerDoc,
+    color: parseYaml(
+      (await import('../../.data/resourcepacks/windows/profiles/color.yaml')).default,
+    ) as ThemeLayerDoc,
     'ui-icons': parseYaml(
-      (await import('../../profiles/windows/ui-icons.yaml')).default,
+      (await import('../../.data/resourcepacks/windows/profiles/ui-icons.yaml')).default,
     ) as ThemeLayerDoc,
     'file-icons': parseYaml(
-      (await import('../../profiles/windows/file-icons.yaml')).default,
+      (await import('../../.data/resourcepacks/windows/profiles/file-icons.yaml')).default,
     ) as ThemeLayerDoc,
     'context-menu': parseYaml(
-      (await import('../../profiles/windows/context-menu.yaml')).default,
+      (await import('../../.data/resourcepacks/windows/profiles/context-menu.yaml')).default,
     ) as ThemeLayerDoc,
     keybindings: parseYaml(
-      (await import('../../profiles/windows/keybindings.yaml')).default,
+      (await import('../../.data/resourcepacks/windows/profiles/keybindings.yaml')).default,
     ) as ThemeLayerDoc,
-    video: parseYaml((await import('../../profiles/windows/video.yaml')).default) as ThemeLayerDoc,
+    video: parseYaml(
+      (await import('../../.data/resourcepacks/windows/profiles/video.yaml')).default,
+    ) as ThemeLayerDoc,
   }),
   'windows-xp': async () => ({
     layout: parseYaml(
-      (await import('../../profiles/windows-xp/layout.yaml')).default,
+      (await import('../../.data/resourcepacks/windows-xp/profiles/layout.yaml')).default,
     ) as ThemeLayerDoc,
     color: parseYaml(
-      (await import('../../profiles/windows-xp/color.yaml')).default,
+      (await import('../../.data/resourcepacks/windows-xp/profiles/color.yaml')).default,
     ) as ThemeLayerDoc,
     'ui-icons': parseYaml(
-      (await import('../../profiles/windows-xp/ui-icons.yaml')).default,
+      (await import('../../.data/resourcepacks/windows-xp/profiles/ui-icons.yaml')).default,
     ) as ThemeLayerDoc,
     'file-icons': parseYaml(
-      (await import('../../profiles/windows-xp/file-icons.yaml')).default,
+      (await import('../../.data/resourcepacks/windows-xp/profiles/file-icons.yaml')).default,
     ) as ThemeLayerDoc,
     'context-menu': parseYaml(
-      (await import('../../profiles/windows-xp/context-menu.yaml')).default,
+      (await import('../../.data/resourcepacks/windows-xp/profiles/context-menu.yaml')).default,
     ) as ThemeLayerDoc,
     keybindings: parseYaml(
-      (await import('../../profiles/windows-xp/keybindings.yaml')).default,
+      (await import('../../.data/resourcepacks/windows-xp/profiles/keybindings.yaml')).default,
     ) as ThemeLayerDoc,
     video: parseYaml(
-      (await import('../../profiles/windows-xp/video.yaml')).default,
+      (await import('../../.data/resourcepacks/windows-xp/profiles/video.yaml')).default,
     ) as ThemeLayerDoc,
   }),
   zed: async () => ({

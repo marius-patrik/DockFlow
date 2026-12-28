@@ -163,3 +163,25 @@ command -v gh >/dev/null 2>&1 || [ -x "$GH_BIN" ] || \
 
 # shellcheck disable=SC2086
 "$DOCKFLOW_SYSTEMCTL_BIN" is-active $UNITS
+    -e "s|@DOCKFLOW_BRANCH_HYGIENE_RUNNER@|$(sed_escape "$DOCKFLOW_BRANCH_HYGIENE_RUNNER")|g" \
+  for unit in dockflow-branch-sync.service dockflow-branch-sync.timer \
+    dockflow-branch-hygiene.service dockflow-branch-hygiene.timer; do
+    render_unit "$OPS_DIR/systemd/$unit" > "$out/$unit"
+# it exits 1 on any remaining branch mismatch. Units render from the
+# same templates/vars as the stack units above.
+  render_unit "$OPS_DIR/systemd/$unit" > "$tmp"
+  if ! cmp -s "$tmp" "$DOCKFLOW_SYSTEMD_DIR/$unit"; then
+    cp "$tmp" "$DOCKFLOW_SYSTEMD_DIR/$unit"
+    "$DOCKFLOW_SYSTEMCTL_BIN" daemon-reload
+"$DOCKFLOW_SYSTEMCTL_BIN" enable --now dockflow-branch-sync.timer >/dev/null 2>&1 || true
+RUNNER=$DOCKFLOW_BRANCH_HYGIENE_RUNNER
+  if [ -f "$RUNNER/ops/systemd/$unit" ]; then
+    tmp=$(mktemp)
+    render_unit "$RUNNER/ops/systemd/$unit" > "$tmp"
+    if ! cmp -s "$tmp" "$DOCKFLOW_SYSTEMD_DIR/$unit"; then
+      cp "$tmp" "$DOCKFLOW_SYSTEMD_DIR/$unit"
+      hygiene_changed=1
+    fi
+    rm -f "$tmp"
+if [ "$hygiene_changed" = 1 ]; then "$DOCKFLOW_SYSTEMCTL_BIN" daemon-reload; fi
+"$DOCKFLOW_SYSTEMCTL_BIN" enable --now dockflow-branch-hygiene.timer >/dev/null 2>&1 || true

@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import cs from '../../src/i18n/cs';
-import { resources } from '../../src/i18n/index';
+import en from '../../src/i18n/en';
 import sk from '../../src/i18n/sk';
 import { flattenTranslations } from '../../src/lib/i18n-parity/flatten-translations';
 
 const locales = {
-  en: flattenTranslations(resources.en.translation),
+  en: flattenTranslations(en),
   cs: flattenTranslations(cs),
   sk: flattenTranslations(sk),
 };

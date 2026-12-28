@@ -6,12 +6,12 @@ import {
   bridgeForm,
   clearFormSymmetry,
   editForm,
-  fillFormHole,
   FORM_CONVERT_TARGETS,
   FORM_DISPLAY_MODES,
   FORM_PRIMITIVES,
   FORM_SELECTION_MODES,
   FORM_SYMMETRY_PLANES,
+  fillFormHole,
   formBrowser,
   formFromFaceGrid,
   formPrimitive,
@@ -43,9 +43,13 @@ import type {
  * symmetry, crease, thicken and finish-form conversion. Readouts
  * from the shared engine (cad.form.* mirrors it server-side).
  * Appending an operation to the last form feature reopens its
- * sculpt session in the timeline.
+ * sculpt session in the timeline. The body sculpting subsection
+ * edits the stored control net directly: primitives, edit-form
+ * triad with soft falloff, topology operations, symmetry,
+ * thicken/pull, display modes, finish solid/surface. Engine
+ * mirrors cad.form.* procedures.
  */
-function FormOperationsSection({
+export function FormSection({
   design,
   onChange,
 }: {
@@ -91,6 +95,10 @@ function FormOperationsSection({
     displayMode,
     selectionMode,
     operations,
+    body: formPrimitive(primitive, Math.max(sizeX, sizeY, sizeZ), segmentsU).body,
+    finish: convert,
+    thickenMm: thicken || undefined,
+    subdivision: 1,
     operation: 'new',
   };
   const resolved = resolveForm(feature);
@@ -109,6 +117,65 @@ function FormOperationsSection({
       ),
     });
   };
+
+  const [bodyPrimitive, setBodyPrimitive] = useState<CadFormPrimitive>('box');
+  const [bodySize, setBodySize] = useState(40);
+  const [bodySegments, setBodySegments] = useState(2);
+  const [draft, setDraft] = useState<CadFormBody>(
+    () => lastForm?.body ?? formPrimitive('box', 40, 2).body,
+  );
+  const [mode, setMode] = useState<CadFormSelectionMode>('vertex');
+  const [selectionId, setSelectionId] = useState(0);
+  const [lift, setLift] = useState(10);
+  const [rotateDeg, setRotateDeg] = useState(0);
+  const [scaleFactor, setScaleFactor] = useState(1);
+  const [bodyFalloff, setBodyFalloff] = useState(0);
+  const [finish, setFinish] = useState<'solid' | 'surface'>('solid');
+  const [thickenMm, setThickenMm] = useState(0);
+  const [notice, setNotice] = useState('');
+  const validation = validateForm(draft);
+  const browser = formBrowser(design.features as Array<Record<string, unknown>>);
+  const commitDraft = (body: CadFormBody, warnings: string[] = []) => {
+    setDraft(body);
+    setNotice(warnings.join('; '));
+    if (lastForm) {
+      onChange({
+        ...design,
+        features: design.features.map((feature) =>
+          feature.id === lastForm.id && feature.kind === 'form'
+            ? { ...feature, body, finish, thickenMm: thickenMm || undefined }
+            : feature,
+        ),
+      });
+    }
+  };
+  const addFeature = (body: CadFormBody) => {
+    setDraft(body);
+    onChange({
+      ...design,
+      features: [
+        ...design.features,
+        {
+          id: `form-${design.features.filter((f) => f.kind === 'form').length + 1}-${Date.now().toString(36)}`,
+          kind: 'form',
+          name: t('cadForm.formBody'),
+          primitive: bodyPrimitive,
+          size: [bodySize, bodySize, bodySize],
+          segments: [bodySegments, bodySegments],
+          displayMode: draft.displayMode ?? 'smoothBox',
+          selectionMode: mode,
+          operations: [],
+          body,
+          finish,
+          thickenMm: thickenMm || undefined,
+          subdivision: 1,
+          operation: 'new',
+        },
+      ],
+    });
+  };
+  const apply = (result: { body: CadFormBody; warnings: string[] }) =>
+    commitDraft(result.body, result.warnings);
 
   const selectClass = 'h-8 w-full rounded-md border border-input bg-background px-2 text-sm';
   return (
@@ -304,94 +371,13 @@ function FormOperationsSection({
           {t('cadForm.fillHoleLast')}
         </Button>
       </div>
-    </div>
-  );
-}
-
-/**
- * Form / T-spline sculpting sidebar section (Fusion parity §6,
- * slice 33): primitives, edit-form triad with soft falloff,
- * topology operations, symmetry, thicken/pull, display modes,
- * finish solid/surface. Engine mirrors cad.form.* procedures.
- */
-function FormBodySection({
-  design,
-  onChange,
-}: {
-  design: CadDesign;
-  onChange: (design: CadDesign) => void;
-}) {
-  const { t } = useTranslation();
-  const existing = [...design.features].reverse().find((f) => f.kind === 'form');
-  const [primitive, setPrimitive] = useState<CadFormPrimitive>('box');
-  const [size, setSize] = useState(40);
-  const [segments, setSegments] = useState(2);
-  const [draft, setDraft] = useState<CadFormBody>(
-    () => existing?.body ?? formPrimitive('box', 40, 2).body,
-  );
-  const [mode, setMode] = useState<CadFormSelectionMode>('vertex');
-  const [selectionId, setSelectionId] = useState(0);
-  const [lift, setLift] = useState(10);
-  const [rotateDeg, setRotateDeg] = useState(0);
-  const [scaleFactor, setScaleFactor] = useState(1);
-  const [falloff, setFalloff] = useState(0);
-  const [finish, setFinish] = useState<'solid' | 'surface'>('solid');
-  const [thickenMm, setThickenMm] = useState(0);
-  const [notice, setNotice] = useState('');
-
-  const validation = validateForm(draft);
-  const browser = formBrowser(design.features as Array<Record<string, unknown>>);
-  const selectClass = 'h-8 w-full rounded-md border border-input bg-background px-2 text-sm';
-
-  const commitDraft = (body: CadFormBody, warnings: string[] = []) => {
-    setDraft(body);
-    setNotice(warnings.join('; '));
-    if (existing) {
-      onChange({
-        ...design,
-        features: design.features.map((feature) =>
-          feature.id === existing.id && feature.kind === 'form'
-            ? { ...feature, body, finish, thickenMm: thickenMm || undefined }
-            : feature,
-        ),
-      });
-    }
-  };
-
-  const addFeature = (body: CadFormBody) => {
-    setDraft(body);
-    onChange({
-      ...design,
-      features: [
-        ...design.features,
-        {
-          id: `form-${design.features.filter((f) => f.kind === 'form').length + 1}-${Date.now().toString(36)}`,
-          kind: 'form',
-          name: t('cadForm.formBody'),
-          body,
-          finish,
-          thickenMm: thickenMm || undefined,
-          subdivision: 1,
-          operation: 'new',
-        },
-      ],
-    });
-  };
-
-  const apply = (result: { body: CadFormBody; warnings: string[] }) =>
-    commitDraft(result.body, result.warnings);
-
-  return (
-    <div>
-      <div className="mb-1 text-xs font-medium text-muted-foreground">{t('cadForm.title')}</div>
-      <p className="mb-2 text-xs text-muted-foreground">{t('cadForm.hint')}</p>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="mt-3 grid grid-cols-2 gap-2">
         <label className="text-xs">
           {t('cadForm.primitive')}
           <select
             className={selectClass}
-            value={primitive}
-            onChange={(e) => setPrimitive(e.target.value as CadFormPrimitive)}
+            value={bodyPrimitive}
+            onChange={(e) => setBodyPrimitive(e.target.value as CadFormPrimitive)}
           >
             {FORM_PRIMITIVES.map((value) => (
               <option key={value} value={value}>
@@ -402,11 +388,16 @@ function FormBodySection({
         </label>
         <label className="text-xs" htmlFor="cad-form-size">
           {t('cadForm.size')}
-          <NumericInput id="cad-form-size" value={size} min={1} onChange={setSize} />
+          <NumericInput id="cad-form-size" value={bodySize} min={1} onChange={setBodySize} />
         </label>
         <label className="text-xs" htmlFor="cad-form-segments">
           {t('cadForm.segments')}
-          <NumericInput id="cad-form-segments" value={segments} min={1} onChange={setSegments} />
+          <NumericInput
+            id="cad-form-segments"
+            value={bodySegments}
+            min={1}
+            onChange={setBodySegments}
+          />
         </label>
         <label className="text-xs">
           {t('cadForm.displayMode')}
@@ -438,10 +429,10 @@ function FormBodySection({
             ))}
           </select>
         </label>
-        <label className="text-xs" htmlFor="cad-form-selection">
+        <label className="text-xs" htmlFor="cad-form-selection-id">
           {t('cadForm.selectionId')}
           <NumericInput
-            id="cad-form-selection"
+            id="cad-form-selection-id"
             value={selectionId}
             min={0}
             onChange={setSelectionId}
@@ -450,10 +441,6 @@ function FormBodySection({
         <label className="text-xs" htmlFor="cad-form-lift">
           {t('cadForm.lift')}
           <NumericInput id="cad-form-lift" value={lift} onChange={setLift} />
-        </label>
-        <label className="text-xs" htmlFor="cad-form-falloff">
-          {t('cadForm.falloff')}
-          <NumericInput id="cad-form-falloff" value={falloff} min={0} onChange={setFalloff} />
         </label>
         <label className="text-xs" htmlFor="cad-form-rotate">
           {t('cadForm.rotate')}
@@ -465,7 +452,17 @@ function FormBodySection({
             id="cad-form-scale"
             value={scaleFactor}
             min={0.1}
+            step={0.1}
             onChange={setScaleFactor}
+          />
+        </label>
+        <label className="text-xs" htmlFor="cad-form-body-falloff">
+          {t('cadForm.falloff')}
+          <NumericInput
+            id="cad-form-body-falloff"
+            value={bodyFalloff}
+            min={0}
+            onChange={setBodyFalloff}
           />
         </label>
         <label className="text-xs">
@@ -479,9 +476,14 @@ function FormBodySection({
             <option value="surface">{t('cadForm.finish_surface')}</option>
           </select>
         </label>
-        <label className="text-xs" htmlFor="cad-form-thicken">
+        <label className="text-xs" htmlFor="cad-form-body-thicken">
           {t('cadForm.thicken')}
-          <NumericInput id="cad-form-thicken" value={thickenMm} min={0} onChange={setThickenMm} />
+          <NumericInput
+            id="cad-form-body-thicken"
+            value={thickenMm}
+            min={0}
+            onChange={setThickenMm}
+          />
         </label>
       </div>
       <div className="mt-2 text-xs text-muted-foreground">
@@ -495,7 +497,10 @@ function FormBodySection({
         {notice && <div>{notice}</div>}
       </div>
       <div className="mt-2 flex flex-wrap gap-2">
-        <Button size="sm" onClick={() => addFeature(formPrimitive(primitive, size, segments).body)}>
+        <Button
+          size="sm"
+          onClick={() => addFeature(formPrimitive(bodyPrimitive, bodySize, bodySegments).body)}
+        >
           {t('cadForm.addPrimitive')}
         </Button>
         <Button
@@ -509,7 +514,7 @@ function FormBodySection({
                 translate: [0, 0, lift],
                 rotateDeg,
                 scaleFactor,
-                falloffMm: falloff,
+                falloffMm: bodyFalloff,
               }),
             )
           }
@@ -593,40 +598,22 @@ function FormBodySection({
         <Button
           size="sm"
           variant="outline"
-          onClick={() => apply(pullForm(draft, [[0, 0, size]], 0.5))}
+          onClick={() => apply(pullForm(draft, [[0, 0, bodySize]], 0.5))}
         >
           {t('cadForm.pull')}
         </Button>
         <Button
           size="sm"
           variant="outline"
-          onClick={() => addFeature(formFromFaceGrid({ width: size, height: size, segments }))}
+          onClick={() =>
+            addFeature(
+              formFromFaceGrid({ width: bodySize, height: bodySize, segments: bodySegments }),
+            )
+          }
         >
           {t('cadForm.convertFace')}
         </Button>
       </div>
     </div>
-  );
-}
-
-/**
- * Both slice-33 form surfaces, preserved from the parallel
- * operations-based and body-based implementations that a union merge
- * fused into one file: the operations section (primitive control net,
- * append-operation sculpt session) and the body section (topology
- * operations on the draft body).
- */
-export function FormSection({
-  design,
-  onChange,
-}: {
-  design: CadDesign;
-  onChange: (design: CadDesign) => void;
-}) {
-  return (
-    <>
-      <FormOperationsSection design={design} onChange={onChange} />
-      <FormBodySection design={design} onChange={onChange} />
-    </>
   );
 }

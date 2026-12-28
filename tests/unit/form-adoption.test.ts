@@ -126,8 +126,6 @@ describe('validateHostDraft', () => {
 });
 
 describe('UX phase 46 form-error adoption wave 4 wiring', () => {
-  const read = (path: string) => Bun.file(new URL(`../../${path}`, import.meta.url)).text();
-
   test('keychain OTP paste URI explains blank and invalid instead of silent no-op', async () => {
     const source = await read('src/components/keychain/item-editor.tsx');
     expect(source).toContain('keychain-otp-paste-uri');
@@ -251,7 +249,6 @@ describe('UX phase 48 form-error adoption wave 6 wiring', () => {
     expect(source).not.toContain('disabled={!branchName.trim() || branch.isPending}');
   });
 });
-
 describe('UX phase 50 form-error adoption wave 8 wiring', () => {
   const read = (path: string) => Bun.file(new URL(`../../${path}`, import.meta.url)).text();
 
@@ -274,7 +271,6 @@ describe('UX phase 50 form-error adoption wave 8 wiring', () => {
     expect(source).not.toContain('disabled={!playlistName.trim()}');
   });
 });
-
 describe('UX phase 49 form-error adoption wave 7 wiring', () => {
   const read = (path: string) => Bun.file(new URL(`../../${path}`, import.meta.url)).text();
 
@@ -300,7 +296,6 @@ describe('UX phase 49 form-error adoption wave 7 wiring', () => {
     expect(source).not.toContain('disabled={!manifest.trim()}');
   });
 });
-
 describe('UX phase 47 form-error adoption wave 5 wiring', () => {
   const read = (path: string) => Bun.file(new URL(`../../${path}`, import.meta.url)).text();
 
@@ -309,15 +304,18 @@ describe('UX phase 47 form-error adoption wave 5 wiring', () => {
     expect(source).toContain('database-add-column-name');
     expect(source).toContain('database-rename-column-name');
     expect(source).toContain('<FormErrorSummary errors={addErrors} />');
+    expect(source).toContain('<FormErrorSummary errors={renameErrors} />');
     expect(source).not.toContain('disabled={!newColumn.name.trim()');
+    expect(source).not.toContain('disabled={!renameValue.trim()');
   });
   test('music smart playlist labels the name and explains blank', async () => {
     const source = await read('src/components/music/music-smart-playlist.tsx');
     expect(source).toContain('music-smart-playlist-name');
     expect(source).toContain('<FormErrorSummary errors={nameErrors} />');
+    expect(source).toContain('<RequiredMark />');
+    expect(source).not.toContain('disabled={!name.trim()}');
   });
 });
-
 describe('UX phase 51 form-error adoption wave 9 wiring', () => {
   test('untitled save-as explains blank on Enter and click alike', () => {
     const source = readSource('src/panels/EditorPanel.tsx');
@@ -339,7 +337,6 @@ describe('UX phase 51 form-error adoption wave 9 wiring', () => {
     expect(source).not.toContain('disabled={!groupName.trim()}');
   });
 });
-
 describe('UX phase 53 form-error adoption wave 11 wiring', () => {
   test('GitHub team dialog explains blank name, Enter submits', () => {
     const source = readSource('src/components/github/orgs.tsx');
@@ -360,3 +357,4 @@ describe('UX phase 53 form-error adoption wave 11 wiring', () => {
     expect(source).not.toContain('disabled={!variableName.trim()');
   });
 });
+const read = (path: string) => Bun.file(new URL(`../../${path}`, import.meta.url)).text();

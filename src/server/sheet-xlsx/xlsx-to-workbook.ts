@@ -403,13 +403,37 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
     if (/print_(area|titles)/i.test(entry.name)) continue;
     for (const refersTo of entry.ranges ?? []) definedNames.push({ name: entry.name, refersTo });
   }
+  // Both named-style readers run: parseCellStylesFromXlsx also
+  // recovers deleted built-ins, readCellStylesFromXlsx resolves the
+  // full xf chain. Union by style name (the xf-resolved definition
+  // wins) and merge assignments per sheet.
   const parsedStyles = await parseCellStylesFromXlsx(bytes).catch(() => null);
   const clean = (v: string | undefined) => (v?.trim() ? v.slice(0, 512) : undefined);
   const namedStyles = await readCellStylesFromXlsx(bytes);
+  const cellStylesByName = new Map<string, SheetWorkbook['cellStyles'][number]>();
+  for (const style of parsedStyles?.cellStyles ?? []) {
+    cellStylesByName.set(style.name.toLowerCase(), style);
+  }
+  for (const style of namedStyles.cellStyles) {
+    const existing = cellStylesByName.get(style.name.toLowerCase());
+    cellStylesByName.set(style.name.toLowerCase(), {
+      ...existing,
+      ...style,
+      patch: style.patch ?? existing?.patch,
+      protection: style.protection ?? existing?.protection,
+    });
+  }
   const cellStyleAssignments: SheetWorkbook['cellStyleAssignments'] = {};
-  for (const [index, assignments] of Object.entries(namedStyles.assignmentsBySheetIndex)) {
-    const sheetId = sheetOrder[Number(index)];
-    if (sheetId) cellStyleAssignments[sheetId] = assignments;
+  for (const source of [
+    parsedStyles?.assignmentsBySheetIndex ?? {},
+    namedStyles.assignmentsBySheetIndex,
+  ]) {
+    for (const [index, assignments] of Object.entries(source)) {
+      const sheetId = sheetOrder[Number(index)];
+      if (sheetId) {
+        cellStyleAssignments[sheetId] = { ...cellStyleAssignments[sheetId], ...assignments };
+      }
+    }
   }
   return {
     definedNames,
@@ -434,24 +458,14 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
       language: clean((wb as { language?: string }).language),
     },
     customProperties: [],
+    customLists: [],
+    cellStyles: [...cellStylesByName.values()],
+    deletedBuiltInCellStyles: parsedStyles?.deletedBuiltInCellStyles ?? [],
+    cellStyleAssignments,
     tableStyles: [],
     recentSymbols: [],
     theme: xmlExtras.theme ?? officeTheme(),
     customThemes: [],
     final: false,
-    customLists: [],
-    cellStyles: parsedStyles?.cellStyles?.length ? parsedStyles.cellStyles : namedStyles.cellStyles,
-    cellStyleAssignments: {
-      ...cellStyleAssignments,
-      ...Object.fromEntries(
-        Object.entries(parsedStyles?.assignmentsBySheetIndex ?? {}).flatMap(
-          ([index, assignments]) => {
-            const sheetId = sheetOrder[Number(index)];
-            return sheetId ? [[sheetId, assignments]] : [];
-          },
-        ),
-      ),
-    },
-    deletedBuiltInCellStyles: parsedStyles?.deletedBuiltInCellStyles ?? [],
   };
 }

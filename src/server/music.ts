@@ -34,6 +34,7 @@ import { musicRadioProcedures } from './music-radio';
 import { musicRadioDepthProcedures } from './music-radio-depth';
 import { musicRemoteSourceProcedures } from './music-remote-sources';
 import { musicResidencyProcedures } from './music-residency';
+import { musicResidencyDepthProcedures } from './music-residency-depth';
 import { musicSettingsDepthProcedures } from './music-settings-depth';
 import { musicSocialProcedures } from './music-social';
 import { t } from './procedure';
@@ -60,6 +61,7 @@ export const musicRouter = t.router({
   ...musicRadioDepthProcedures,
   ...musicRemoteSourceProcedures,
   ...musicResidencyProcedures,
+  ...musicResidencyDepthProcedures,
   ...musicPodcastProcedures,
   ...musicPodcastDepthProcedures,
   ...musicAnalysisProcedures,

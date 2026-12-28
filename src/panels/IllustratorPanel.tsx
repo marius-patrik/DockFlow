@@ -145,6 +145,22 @@ import {
 } from '@/lib/illustrator/path-ops';
 import { perspectiveGridLines } from '@/lib/illustrator/perspective';
 import {
+  loadVectorPreferences,
+  nudgeDistance,
+  vectorBrightnessFilter,
+  vectorConstrainAngle,
+  vectorGridInFront,
+  vectorGridSpacing,
+  vectorGridSubdivisions,
+  vectorGuideColor,
+  vectorGuideDash,
+  vectorSmartGuideColor,
+  vectorSmartGuidesEnabled,
+  VECTOR_PREFERENCES_EVENT,
+  vectorCanvasColor,
+  vectorCanvasCursor,
+} from '@/lib/illustrator/preferences';
+import {
   type AnchorRef,
   type ClipboardPayload,
   copyNodes,
@@ -439,6 +455,15 @@ export function IllustratorPanel() {
   const selectedRef = useRef(selectedId);
   selectedRef.current = selectedId;
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  // Preferences (WorkspacePanel catalogue) applied live to the canvas:
+  // keyboardIncrement nudge, canvasColor surround, preciseCursors,
+  // antiAliasedArtwork rendering.
+  const [vectorPrefs, setVectorPrefs] = useState(loadVectorPreferences);
+  useEffect(() => {
+    const reload = () => setVectorPrefs(loadVectorPreferences());
+    window.addEventListener(VECTOR_PREFERENCES_EVENT, reload);
+    return () => window.removeEventListener(VECTOR_PREFERENCES_EVENT, reload);
+  }, []);
   const rendererRef = useRef<IllustratorRenderer | null>(null);
   const dragRef = useRef<{
     start: Vec;
@@ -1913,7 +1938,12 @@ export function IllustratorPanel() {
     if (!drag) return;
     const point =
       drag.creating === 'pen-anchor' && event.shiftKey
-        ? constrainDrawingPoint(drag.start, rawPoint, true, drawingOptions.constrainAngle)
+        ? constrainDrawingPoint(
+            drag.start,
+            rawPoint,
+            true,
+            vectorConstrainAngle(vectorPrefs, drawingOptions.constrainAngle),
+          )
         : rawPoint;
     if (drag.creating && drag.space && drag.lastPoint) {
       drag.start = {
@@ -3053,7 +3083,7 @@ export function IllustratorPanel() {
         }
         if (key.startsWith('arrow') && (selection.length || anchorSelection.length)) {
           event.preventDefault();
-          const step = event.shiftKey ? 10 : 1;
+          const step = nudgeDistance(vectorPrefs, event.shiftKey);
           const dx = key === 'arrowleft' ? -step : key === 'arrowright' ? step : 0;
           const dy = key === 'arrowup' ? -step : key === 'arrowdown' ? step : 0;
           if (anchorSelection.length) {
@@ -3107,7 +3137,7 @@ export function IllustratorPanel() {
       }}
     >
       <div
-        className={`flex w-12 shrink-0 flex-col items-center gap-1 border-r p-1 ${doc.viewPrefs.presentationMode ? 'hidden' : ''}`}
+        className={`flex ${vectorPrefs.userInterface.touchWorkspace ? 'w-16' : 'w-12'} shrink-0 flex-col items-center gap-1 border-r p-1 ${doc.viewPrefs.presentationMode ? 'hidden' : ''}`}
         role="toolbar"
         aria-label="Tools"
       >
@@ -3184,21 +3214,28 @@ export function IllustratorPanel() {
         )}
         <div
           className="relative flex min-h-0 min-w-0 flex-1"
-          style={
-            doc.viewPrefs.viewRotation !== 0
+          style={{
+            background: vectorCanvasColor(vectorPrefs),
+            filter: vectorBrightnessFilter(vectorPrefs),
+            ...(doc.viewPrefs.viewRotation !== 0
               ? { transform: `rotate(${doc.viewPrefs.viewRotation}deg)` }
-              : undefined
-          }
+              : {}),
+          }}
         >
           <canvas
             ref={canvasRef}
             style={{
-              cursor:
+              cursor: vectorCanvasCursor(
+                vectorPrefs,
                 drawingOptions.preciseCursor &&
-                (tool === 'pen' || tool === 'curvature' || tool === 'pencil')
+                  (tool === 'pen' || tool === 'curvature' || tool === 'pencil')
                   ? 'crosshair'
                   : undefined,
-              imageRendering: doc.viewPrefs.pixelPreview ? 'pixelated' : undefined,
+              ),
+              imageRendering:
+                doc.viewPrefs.pixelPreview || !vectorPrefs.general.antiAliasedArtwork
+                  ? 'pixelated'
+                  : undefined,
               opacity: doc.viewPrefs.previewMode === 'outline' ? 0.15 : undefined,
             }}
             className="min-h-0 min-w-0 flex-1 touch-none"
@@ -3246,11 +3283,11 @@ export function IllustratorPanel() {
             {
               <svg className="absolute inset-0 h-full w-full" aria-hidden="true">
                 {doc.viewPrefs.grid &&
-                  !doc.viewPrefs.gridInFront &&
+                  !vectorGridInFront(vectorPrefs, doc.viewPrefs.gridInFront) &&
                   gridLines(
                     allArtboardsBounds(doc),
-                    doc.viewPrefs.gridSpacing,
-                    doc.viewPrefs.gridSubdivisions,
+                    vectorGridSpacing(vectorPrefs, doc.viewPrefs.gridSpacing),
+                    vectorGridSubdivisions(vectorPrefs, doc.viewPrefs.gridSubdivisions),
                   ).map((line) =>
                     line.orientation === 'vertical' ? (
                       <line
@@ -3397,7 +3434,7 @@ export function IllustratorPanel() {
                       strokeWidth={line.plane === 'horizon' ? 1.5 : 0.75}
                     />
                   ))}
-                {drawingOptions.smartGuides &&
+                {vectorSmartGuidesEnabled(vectorPrefs, drawingOptions.smartGuides) &&
                   hoverPoint &&
                   (tool === 'pen' ||
                     tool === 'curvature' ||
@@ -3414,7 +3451,7 @@ export function IllustratorPanel() {
                           y1={guide.from.y * view.scale + view.offsetY}
                           x2={guide.to.x * view.scale + view.offsetX}
                           y2={guide.to.y * view.scale + view.offsetY}
-                          stroke="#e8590c"
+                          stroke={vectorSmartGuideColor(vectorPrefs)}
                           strokeDasharray="4 3"
                         />
                         {guide.point && (
@@ -3423,7 +3460,7 @@ export function IllustratorPanel() {
                             cy={guide.point.y * view.scale + view.offsetY}
                             r={guide.kind === 'intersection' ? 4 : 3}
                             fill="none"
-                            stroke="#e8590c"
+                            stroke={vectorSmartGuideColor(vectorPrefs)}
                           />
                         )}
                       </g>
@@ -3434,7 +3471,7 @@ export function IllustratorPanel() {
                         x2="100%"
                         y1={guide.position * view.scale + view.offsetY}
                         y2={guide.position * view.scale + view.offsetY}
-                        stroke="#e8590c"
+                        stroke={vectorSmartGuideColor(vectorPrefs)}
                         strokeDasharray="4 3"
                       />
                     ) : (
@@ -3444,7 +3481,7 @@ export function IllustratorPanel() {
                         y2="100%"
                         x1={guide.position * view.scale + view.offsetX}
                         x2={guide.position * view.scale + view.offsetX}
-                        stroke="#e8590c"
+                        stroke={vectorSmartGuideColor(vectorPrefs)}
                         strokeDasharray="4 3"
                       />
                     ),
@@ -3929,9 +3966,9 @@ export function IllustratorPanel() {
                         )
                         .join(' ')}
                       fill="none"
-                      stroke={doc.viewPrefs.guideColor}
+                      stroke={vectorGuideColor(vectorPrefs, doc.viewPrefs.guideColor)}
                       strokeWidth={1}
-                      strokeDasharray={doc.viewPrefs.guideStyle === 'dashed' ? '6 4' : undefined}
+                      strokeDasharray={vectorGuideDash(vectorPrefs, doc.viewPrefs.guideStyle)}
                       pointerEvents="none"
                     />
                   ) : guide.orientation === 'horizontal' ? (
@@ -3941,9 +3978,9 @@ export function IllustratorPanel() {
                       x2="100%"
                       y1={guide.position * view.scale + view.offsetY}
                       y2={guide.position * view.scale + view.offsetY}
-                      stroke={doc.viewPrefs.guideColor}
+                      stroke={vectorGuideColor(vectorPrefs, doc.viewPrefs.guideColor)}
                       strokeWidth={1}
-                      strokeDasharray={doc.viewPrefs.guideStyle === 'dashed' ? '6 4' : undefined}
+                      strokeDasharray={vectorGuideDash(vectorPrefs, doc.viewPrefs.guideStyle)}
                     />
                   ) : (
                     <line
@@ -3952,18 +3989,18 @@ export function IllustratorPanel() {
                       y2="100%"
                       x1={guide.position * view.scale + view.offsetX}
                       x2={guide.position * view.scale + view.offsetX}
-                      stroke={doc.viewPrefs.guideColor}
+                      stroke={vectorGuideColor(vectorPrefs, doc.viewPrefs.guideColor)}
                       strokeWidth={1}
-                      strokeDasharray={doc.viewPrefs.guideStyle === 'dashed' ? '6 4' : undefined}
+                      strokeDasharray={vectorGuideDash(vectorPrefs, doc.viewPrefs.guideStyle)}
                     />
                   ),
                 )}
                 {doc.viewPrefs.grid &&
-                  doc.viewPrefs.gridInFront &&
+                  vectorGridInFront(vectorPrefs, doc.viewPrefs.gridInFront) &&
                   gridLines(
                     allArtboardsBounds(doc),
-                    doc.viewPrefs.gridSpacing,
-                    doc.viewPrefs.gridSubdivisions,
+                    vectorGridSpacing(vectorPrefs, doc.viewPrefs.gridSpacing),
+                    vectorGridSubdivisions(vectorPrefs, doc.viewPrefs.gridSubdivisions),
                   ).map((line) =>
                     line.orientation === 'vertical' ? (
                       <line
