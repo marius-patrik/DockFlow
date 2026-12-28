@@ -3,6 +3,7 @@ import {
   blankPageSetup,
   columnLetters,
   type SheetWorkbook,
+  sheetChartSchema,
 } from '../lib/sheet-model';
 import { type CellValue, SheetCalculator, withComputedValues } from './sheet-calc';
 import { parseSheetRef } from './sheet-what-if';
@@ -526,18 +527,19 @@ export function createForecastSheet(
     showFormulas: false,
     dataValidations: [],
     charts: [
-      {
+      sheetChartSchema.parse({
         id: `chart-${Date.now().toString(36)}`,
-        kind: input.chartType ?? 'line',
+        name: 'Forecast',
+        type: input.chartType ?? 'line',
         title: 'Forecast',
-        categoryRange: `$A$2:$A$${lastRow}`,
+        categoriesRef: `$A$2:$A$${lastRow}`,
         series: [
-          { name: 'Actual', range: `$B$2:$B$${lastRow}` },
-          { name: 'Forecast', range: `$C$2:$C$${lastRow}` },
-          { name: 'Lower Confidence Bound', range: `$D$2:$D$${lastRow}` },
-          { name: 'Upper Confidence Bound', range: `$E$2:$E$${lastRow}` },
+          { name: 'Actual', valuesRef: `$B$2:$B$${lastRow}` },
+          { name: 'Forecast', valuesRef: `$C$2:$C$${lastRow}` },
+          { name: 'Lower Confidence Bound', valuesRef: `$D$2:$D$${lastRow}` },
+          { name: 'Upper Confidence Bound', valuesRef: `$E$2:$E$${lastRow}` },
         ],
-      },
+      }),
     ],
   };
   copy.sheetOrder.push(sheetId);
