@@ -413,4 +413,21 @@ describe('session restore', () => {
     );
     expect(again.status).toBe('connected');
   });
+
+  test('restore never connects to the seeded current-origin entry', async () => {
+    const registry = {
+      servers: [{ ...mac, id: 'current-origin', origin: 'http://127.0.0.1:5173' }],
+      activeServerId: 'current-origin',
+    };
+    const state = await restorePersistedRemoteServer(
+      {
+        handshake: async () => okHandshake,
+        fetchSession: async () => null,
+        currentOrigin: 'http://127.0.0.1:5173',
+      },
+      registry,
+    );
+    expect(state.status).toBe('same-origin');
+    expect(getActiveRemoteServer()).toBeNull();
+  });
 });

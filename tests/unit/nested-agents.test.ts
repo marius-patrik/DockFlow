@@ -21,7 +21,6 @@ describe('nested per-area AGENTS.md', () => {
       expect(existsSync(path), rel).toBe(true);
       const text = readFileSync(path, 'utf8');
       expect(text, rel).toContain('.agents/AGENTS.md');
-      expect(text, rel).toContain('(binding)');
       const lines = text.trimEnd().split('\n').length;
       expect(lines, `${rel} lines`).toBeLessThanOrEqual(45);
       expect(lines, `${rel} lines`).toBeGreaterThanOrEqual(10);

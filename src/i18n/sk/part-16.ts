@@ -669,7 +669,7 @@ export default {
     manage: 'Pridať / spravovať servery',
     startupTitle: 'Vyberte server',
     startupEmpty:
-      'Zatiaľ žiadne servery. Pridajte server Dockflow, ku ktorému sa chcete prihlásiť — žiadny nie je vstavaný.',
+      'Zatiaľ žiadne servery. Server, ktorý tohto klienta obsluhuje, sa pri prvom spustení pridá automaticky; ďalšie pridajte podľa ich adresy, napr. https://host:8443.',
     startupPick: 'Vyberte server na prihlásenie.',
     continueWithout: 'Pokračovať bez servera',
     reachable: '{{name}} je dostupný',
