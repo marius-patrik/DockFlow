@@ -3,11 +3,16 @@ import { Captions, Download, KeyRound, Search, Wand2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { useSetting } from '@/lib/settings';
+import { subtitleProviderErrors } from '@/lib/subtitle-provider-errors';
+import { subtitleSearchErrors } from '@/lib/subtitle-search-errors';
 import { useTRPC } from '@/lib/trpc';
 import { metadataFetchAllowed } from '@/lib/video-privacy';
 import {
@@ -85,6 +90,9 @@ export function VideoSubtitlesSection({
   const [providerUser, setProviderUser] = useState('');
   const [providerPassword, setProviderPassword] = useState('');
   const [status, setStatus] = useState<string[]>([]);
+  const [externalSubmitted, setExternalSubmitted] = useState(false);
+  const [providerSubmitted, setProviderSubmitted] = useState(false);
+  const [searchSubmitted, setSearchSubmitted] = useState(false);
   const onError = (error: unknown) =>
     toast.error(error instanceof Error ? error.message : 'Subtitle action failed');
   const disabled = !currentPath;
@@ -232,6 +240,76 @@ export function VideoSubtitlesSection({
   };
   const trackLabel = (track: PanelSubtitleTrack) =>
     `${track.language ?? 'und'} · ${track.title ?? track.codec}${track.isForced ? ' · forced' : ''}${isSdhTrack(track) ? ' · SDH' : ''}${track.bitmap ? ' · bitmap (burn-in)' : ''}`;
+  const externalErrors = externalSubmitted
+    ? validateRequiredText(
+        [
+          {
+            fieldId: 'video-subtitle-external-path',
+            label: 'External subtitle path',
+            value: externalPath,
+          },
+        ],
+        t('formFieldRequired'),
+      )
+    : [];
+  const submitExternal = () => {
+    setExternalSubmitted(true);
+    const errors = validateRequiredText(
+      [
+        {
+          fieldId: 'video-subtitle-external-path',
+          label: 'External subtitle path',
+          value: externalPath,
+        },
+      ],
+      t('formFieldRequired'),
+    );
+    const first = firstFormErrorFieldId(errors);
+    if (first) return focusFormField(first);
+    loadExternal.mutate({
+      path: externalPath.trim(),
+      charset: (charset || null) as never,
+      fps: 25,
+    });
+  };
+  const providerErrors = providerSubmitted
+    ? subtitleProviderErrors({
+        apiKey: providerKey,
+        username: providerUser,
+        password: providerPassword,
+      })
+    : [];
+  const submitProvider = () => {
+    setProviderSubmitted(true);
+    const errors = subtitleProviderErrors({
+      apiKey: providerKey,
+      username: providerUser,
+      password: providerPassword,
+    });
+    const first = firstFormErrorFieldId(errors);
+    if (first) return focusFormField(first);
+    saveProvider.mutate({
+      ...(providerKey.trim() ? { apiKey: providerKey.trim() } : {}),
+      ...(providerUser.trim() ? { username: providerUser.trim() } : {}),
+      ...(providerPassword ? { password: providerPassword } : {}),
+    });
+  };
+  const searchErrors = searchSubmitted
+    ? subtitleSearchErrors({ query, hasMedia: Boolean(currentPath) })
+    : [];
+  const submitSearch = () => {
+    setSearchSubmitted(true);
+    const errors = subtitleSearchErrors({ query, hasMedia: Boolean(currentPath) });
+    const first = firstFormErrorFieldId(errors);
+    if (first) return focusFormField(first);
+    if (!providerGate()) return;
+    search.mutate({
+      query,
+      mediaPath: currentPath || null,
+      languages: prefs.languages,
+      preferSdh: prefs.preferSdh,
+    });
+  };
   const issues = validateCues(cues);
   const cue = cues[selectedCue];
 
@@ -354,13 +432,29 @@ export function VideoSubtitlesSection({
         </Button>
       </div>
 
-      <div className="flex gap-1">
-        <Input
-          value={externalPath}
-          onChange={(event) => setExternalPath(event.target.value)}
-          placeholder="External subtitle path (.srt/.ass/.sub/.ttml…)"
-          aria-label="External subtitle path"
-        />
+      <FormErrorSummary errors={externalErrors} />
+      <div className="flex items-end gap-1">
+        <label className="grid flex-1 gap-0.5" htmlFor="video-subtitle-external-path">
+          <span className="text-xs text-muted-foreground">
+            External subtitle path
+            <RequiredMark />
+          </span>
+          <Input
+            id="video-subtitle-external-path"
+            value={externalPath}
+            onChange={(event) => setExternalPath(event.target.value)}
+            onKeyDown={(event) => event.key === 'Enter' && submitExternal()}
+            placeholder="External subtitle path (.srt/.ass/.sub/.ttml…)"
+            aria-required
+            aria-invalid={externalErrors[0] ? true : undefined}
+            aria-describedby={externalErrors[0] ? 'video-subtitle-external-path-error' : undefined}
+          />
+          {externalErrors[0] ? (
+            <span id="video-subtitle-external-path-error" className="text-xs text-destructive">
+              {externalErrors[0].message}
+            </span>
+          ) : null}
+        </label>
         <select
           value={charset}
           onChange={(event) => setCharset(event.target.value)}
@@ -377,14 +471,8 @@ export function VideoSubtitlesSection({
         <Button
           size="sm"
           variant="outline"
-          disabled={!externalPath.trim() || loadExternal.isPending}
-          onClick={() =>
-            loadExternal.mutate({
-              path: externalPath.trim(),
-              charset: (charset || null) as never,
-              fps: 25,
-            })
-          }
+          disabled={loadExternal.isPending}
+          onClick={submitExternal}
         >
           Load
         </Button>
@@ -591,46 +679,79 @@ export function VideoSubtitlesSection({
         <p className="flex items-center gap-1 text-xs text-muted-foreground">
           <KeyRound className="size-3.5" /> {providerStatusText}
         </p>
-        <Input
-          value={providerKey}
-          onChange={(event) => setProviderKey(event.target.value)}
-          placeholder={t('video.privacy.providerApiKey')}
-          aria-label={t('video.privacy.providerApiKey')}
-          type="password"
-          autoComplete="off"
-        />
-        <div className="flex gap-1">
-          <Input
-            value={providerUser}
-            onChange={(event) => setProviderUser(event.target.value)}
-            placeholder={t('video.privacy.providerUsername')}
-            aria-label={t('video.privacy.providerUsername')}
-            autoComplete="off"
-          />
-          <Input
-            value={providerPassword}
-            onChange={(event) => setProviderPassword(event.target.value)}
-            placeholder={t('video.privacy.providerPassword')}
-            aria-label={t('video.privacy.providerPassword')}
-            type="password"
-            autoComplete="off"
-          />
-        </div>
+        <FormErrorSummary errors={providerErrors} />
+        <fieldset className="grid gap-1">
+          <legend className="text-xs text-muted-foreground">
+            Provider credentials
+            <RequiredMark />
+          </legend>
+          <label className="grid gap-0.5" htmlFor="video-subtitle-provider-key">
+            <span className="text-xs text-muted-foreground">
+              {t('video.privacy.providerApiKey')}
+            </span>
+            <Input
+              id="video-subtitle-provider-key"
+              value={providerKey}
+              onChange={(event) => setProviderKey(event.target.value)}
+              onKeyDown={(event) => event.key === 'Enter' && submitProvider()}
+              placeholder={t('video.privacy.providerApiKey')}
+              aria-invalid={providerErrors[0] ? true : undefined}
+              aria-describedby={
+                providerErrors[0] ? 'video-subtitle-provider-credentials-error' : undefined
+              }
+              type="password"
+              autoComplete="off"
+            />
+          </label>
+          <div className="flex gap-1">
+            <label className="grid flex-1 gap-0.5" htmlFor="video-subtitle-provider-user">
+              <span className="text-xs text-muted-foreground">
+                {t('video.privacy.providerUsername')}
+              </span>
+              <Input
+                id="video-subtitle-provider-user"
+                value={providerUser}
+                onChange={(event) => setProviderUser(event.target.value)}
+                onKeyDown={(event) => event.key === 'Enter' && submitProvider()}
+                placeholder={t('video.privacy.providerUsername')}
+                aria-invalid={providerErrors[0] ? true : undefined}
+                aria-describedby={
+                  providerErrors[0] ? 'video-subtitle-provider-credentials-error' : undefined
+                }
+                autoComplete="off"
+              />
+            </label>
+            <label className="grid flex-1 gap-0.5" htmlFor="video-subtitle-provider-password">
+              <span className="text-xs text-muted-foreground">
+                {t('video.privacy.providerPassword')}
+              </span>
+              <Input
+                id="video-subtitle-provider-password"
+                value={providerPassword}
+                onChange={(event) => setProviderPassword(event.target.value)}
+                onKeyDown={(event) => event.key === 'Enter' && submitProvider()}
+                placeholder={t('video.privacy.providerPassword')}
+                aria-invalid={providerErrors[0] ? true : undefined}
+                aria-describedby={
+                  providerErrors[0] ? 'video-subtitle-provider-credentials-error' : undefined
+                }
+                type="password"
+                autoComplete="off"
+              />
+            </label>
+          </div>
+          {providerErrors[0] ? (
+            <p id="video-subtitle-provider-credentials-error" className="text-xs text-destructive">
+              {providerErrors[0].message}
+            </p>
+          ) : null}
+        </fieldset>
         <div className="flex flex-wrap gap-1">
           <Button
             size="sm"
             variant="outline"
-            disabled={
-              saveProvider.isPending ||
-              (!providerKey.trim() && !providerUser.trim() && !providerPassword)
-            }
-            onClick={() =>
-              saveProvider.mutate({
-                ...(providerKey.trim() ? { apiKey: providerKey.trim() } : {}),
-                ...(providerUser.trim() ? { username: providerUser.trim() } : {}),
-                ...(providerPassword ? { password: providerPassword } : {}),
-              })
-            }
+            disabled={saveProvider.isPending}
+            onClick={submitProvider}
           >
             {t('video.privacy.providerSave')}
           </Button>
@@ -648,26 +769,35 @@ export function VideoSubtitlesSection({
         <p className="text-xs text-muted-foreground">{t('video.privacy.providerHint')}</p>
       </div>
 
-      <div className="flex gap-1">
-        <Input
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Provider search title (hash used too)"
-          aria-label="Subtitle provider search"
-        />
+      <FormErrorSummary errors={searchErrors} />
+      <div className="flex items-end gap-1">
+        <label className="grid flex-1 gap-0.5" htmlFor="video-subtitle-search-query">
+          <span className="text-xs text-muted-foreground">
+            Provider search title
+            {disabled ? <RequiredMark /> : null}
+          </span>
+          <Input
+            id="video-subtitle-search-query"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => event.key === 'Enter' && submitSearch()}
+            placeholder="Provider search title (hash used too)"
+            aria-required={disabled || undefined}
+            aria-invalid={searchErrors[0] ? true : undefined}
+            aria-describedby={searchErrors[0] ? 'video-subtitle-search-query-error' : undefined}
+          />
+          {searchErrors[0] ? (
+            <span id="video-subtitle-search-query-error" className="text-xs text-destructive">
+              {searchErrors[0].message}
+            </span>
+          ) : null}
+        </label>
         <Button
           size="sm"
           variant="outline"
-          disabled={search.isPending || (!query.trim() && disabled)}
-          onClick={() => {
-            if (!providerGate()) return;
-            search.mutate({
-              query,
-              mediaPath: currentPath || null,
-              languages: prefs.languages,
-              preferSdh: prefs.preferSdh,
-            });
-          }}
+          aria-label="Search subtitle provider"
+          disabled={search.isPending}
+          onClick={submitSearch}
         >
           <Search className="size-3.5" />
         </Button>
