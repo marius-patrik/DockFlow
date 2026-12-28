@@ -1,6 +1,7 @@
 import type { IDockviewHeaderActionsProps } from 'dockview-react';
 import { Columns2, PictureInPicture2, Rows2 } from 'lucide-react';
 import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Maximize, Minimize, Plus, X } from '@/components/AnimatedIcon';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { Tip } from '@/components/Tip';
@@ -14,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { toast } from '@/components/ui/toast';
+import { requestConfirm } from '@/lib/confirm/request-confirm';
 import {
   closeSecondaryPanel,
   closeSecondarySidebar,
@@ -130,6 +132,7 @@ export function GroupHeaderLeftActions(props: IDockviewHeaderActionsProps) {
  * (see GroupHeaderLeftActions).
  */
 export function GroupHeaderActions(props: IDockviewHeaderActionsProps) {
+  const { t } = useTranslation();
   const { api, containerApi, group, panels, activePanel } = props;
   const alignment = useTabPlusAlignment();
   const dirtyFiles = useAppStore((state) => state.dirtyFiles);
@@ -162,14 +165,19 @@ export function GroupHeaderActions(props: IDockviewHeaderActionsProps) {
     if (edgeArea) edgeGroup.dataset.dockflowEdgeArea = edgeArea;
     else delete edgeGroup.dataset.dockflowEdgeArea;
   }, [edgeArea]);
-  const closeGroup = () => {
+  const closeGroup = async () => {
     const dirty = panels
       .map((panel) => pathFromPanelId(panel.id))
       .filter((path): path is string => Boolean(path && dirtyFiles[path]));
     if (
       dirty.length > 0 &&
       getSettingsValues()['general.confirmCloseDirty'] !== false &&
-      !window.confirm(`Close group with unsaved changes in ${dirty.join(', ')}?`)
+      !(await requestConfirm({
+        title: t('confirmDialog.closeGroupTitle'),
+        description: t('confirmDialog.closeGroupBody', { files: dirty.join(', ') }),
+        actionLabel: t('confirmDialog.closeAnyway'),
+        destructive: true,
+      }))
     ) {
       return;
     }

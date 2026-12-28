@@ -1,0 +1,24 @@
+import { index, integer, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
+import { user } from '../auth-schema';
+import { musicPodcastEpisodes } from './music-podcast-episodes';
+
+/** Timestamped episode bookmarks with notes (music slice 9). */
+export const musicPodcastBookmarks = pgTable(
+  'music_podcast_bookmarks',
+  {
+    id: serial('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    episodeId: integer('episode_id')
+      .notNull()
+      .references(() => musicPodcastEpisodes.id, { onDelete: 'cascade' }),
+    positionSec: integer('position_sec').notNull().default(0),
+    note: text('note').notNull().default(''),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('music_podcast_bookmarks_episode_idx').on(table.episodeId),
+    index('music_podcast_bookmarks_user_idx').on(table.userId),
+  ],
+);

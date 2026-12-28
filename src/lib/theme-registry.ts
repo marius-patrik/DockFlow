@@ -206,8 +206,26 @@ const RECOVERED_THEME_VARIABLES: ThemeVariable[] = [
     'var(--primary-foreground)',
   ),
   length('Shape', 'icon-size', 'Icon size', '1rem', 0.75, 1.5, 0.0625, 'rem'),
-  length('Shape', 'icon-size-sm', 'Icon size SM', '0.875rem', 0.5, 1.25, 0.0625, 'rem'),
-  length('Shape', 'icon-size-lg', 'Icon size LG', '1.25rem', 0.75, 2, 0.0625, 'rem'),
+  length(
+    'Shape',
+    'icon-size-sm',
+    'Icon size SM',
+    'calc(var(--icon-size) * 0.875)',
+    0.5,
+    1.25,
+    0.0625,
+    'rem',
+  ),
+  length(
+    'Shape',
+    'icon-size-lg',
+    'Icon size LG',
+    'calc(var(--icon-size) * 1.25)',
+    0.75,
+    2,
+    0.0625,
+    'rem',
+  ),
 ];
 for (const recovered of RECOVERED_THEME_VARIABLES) {
   const existing = THEME_VARIABLES.findIndex((v) => v.name === recovered.name);

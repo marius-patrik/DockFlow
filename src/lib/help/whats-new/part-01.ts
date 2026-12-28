@@ -5,8 +5,22 @@ export const WHATS_NEW_PART: WhatsNewEntry[] = [
   {
     date: '2026-12-28',
     title:
+      "What's new prompts you once after an update: entries since your last visit toast with a count and open Help → What's new, where each entry deep-links to the surface it changed",
+    surface: 'Help',
+    target: { kind: 'help', section: 'whats-new' },
+  },
+  {
+    date: '2026-12-28',
+    title:
       'Forms explain themselves: creating a GitHub label or milestone, saving a Sheet theme, setting Music artwork from a URL and renaming a genre now label their fields and explain a blank value instead of silently disabling the button',
     surface: 'Repository, Sheet, Music',
+  },
+  {
+    date: '2026-12-28',
+    title:
+      'Appearance tab owns every appearance setting (layout, profiles & themes, theme variables, pinned panels, window rules, shell-layout editing); Settings is now Preferences with everything else — nothing duplicated',
+    surface: 'Appearance / Preferences',
+    target: { kind: 'panel', panelId: 'appearance' },
   },
   {
     date: '2026-12-28',

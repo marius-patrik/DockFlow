@@ -99,7 +99,9 @@ export function PanelError({
   const message =
     error instanceof Error
       ? error.message
-      : t('panelErrorFallback', { defaultValue: 'Something went wrong loading this panel.' });
+      : typeof error === 'string' && error.trim()
+        ? error
+        : t('panelErrorFallback', { defaultValue: 'Something went wrong loading this panel.' });
   return (
     <div data-panel-state className="flex h-full items-start justify-center p-4">
       <Alert variant="destructive" className="w-full max-w-xl">
@@ -156,7 +158,26 @@ export function PanelEmpty({
   return (
     <Empty className="h-full">
       <EmptyHeader>
-        <EmptyMedia variant="icon">{icon}</EmptyMedia>
+        {/* Empty-state illustration (UX §14): concentric theme-token
+            rings behind the panel icon — profile colours and radius
+            drive it, one stroke system everywhere. */}
+        <span className="relative grid place-items-center" aria-hidden="true">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 96 96"
+            className="size-24 text-muted-foreground/40"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          >
+            <circle cx="48" cy="48" r="44" strokeDasharray="3 5" />
+            <circle cx="48" cy="48" r="32" className="text-primary/40" />
+            <rect x="30" y="30" width="36" height="36" rx="10" className="text-border" />
+          </svg>
+          <span className="absolute">
+            <EmptyMedia variant="icon">{icon}</EmptyMedia>
+          </span>
+        </span>
         <EmptyTitle>{title}</EmptyTitle>
         {description ? <EmptyDescription>{description}</EmptyDescription> : null}
       </EmptyHeader>

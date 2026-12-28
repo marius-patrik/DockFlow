@@ -49,6 +49,12 @@ describe('coach marks', () => {
     ).toBeNull();
   });
 
+  test('suppressed on first-run/setup surface, waits unseen', () => {
+    const all = new Set(['omnibar', 'toolbar-actions', 'pinned-list']);
+    expect(nextCoachMark([], all, { suppressed: true })).toBeNull();
+    expect(nextCoachMark([], all, { suppressed: false })?.id).toBe('omnibar');
+  });
+
   test('placement below, above, centre, clamped to viewport', () => {
     const card = { width: 320, height: 160 };
     const viewport = { width: 1280, height: 800 };

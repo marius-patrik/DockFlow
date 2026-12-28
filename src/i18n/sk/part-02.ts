@@ -454,6 +454,16 @@ export default {
     upToDate: 'Tailscale je aktuálny',
     updateUnknown: 'Stav aktualizácie Tailscale sa nepodarilo zistiť',
   },
+  nativeUpdate: {
+    available: 'Je dostupná verzia Dockflow {{version}}',
+    availableHint: 'Podpísaná aktualizácia, pred inštaláciou overená.',
+    restartPreservesWork: 'Reštart obnoví vaše rozloženie a otvorenú prácu.',
+    availableFrom: 'Je dostupná verzia Dockflow {{current}} → {{version}}',
+    install: 'Nainštalovať aktualizáciu',
+    installed: 'Aktualizácia nainštalovaná',
+    restart: 'Reštartovať teraz',
+    failed: 'Aktualizácia zlyhala — skúste to pri ďalšom spustení',
+  },
   mruSwitcher: {
     label: 'Prepnúť editor',
     unsaved: 'Neuložené zmeny',

@@ -279,6 +279,9 @@ export default {
       playable: 'playable',
     },
   },
+  layoutEditor: {
+    title: 'Layout editor',
+  },
   problems: {
     title: 'Problems',
     loading: 'Loading problems…',
