@@ -42,4 +42,52 @@ describe('i18n parity', () => {
     expect(new Set(counts).size).toBe(1);
     expect(counts[0]).toBeGreaterThan(700);
   });
+
+  // Settings parity (track 8/8): the full-parity test above still passes
+  // if a settings string is deleted from EN, CS and SK together, so pin
+  // the settings-related subset explicitly. Verified 2026-12-28 against
+  // dev: 335 settings/prefs/preference keys, 0 missing/empty/placeholder
+  // issues in CS or SK.
+  test('settings-related EN/CS/SK strings stay in parity', () => {
+    const isSettingsKey = (key: string) => {
+      const lower = key.toLowerCase();
+      return lower.includes('settings') || lower.includes('prefs') || lower.includes('preference');
+    };
+    const flat = {
+      en: flattenTranslations(resources.en.translation),
+      cs: flattenTranslations(cs),
+      sk: flattenTranslations(sk),
+    };
+    const settingsKeys = Object.keys(flat.en).filter(isSettingsKey).sort();
+    expect(settingsKeys.length).toBeGreaterThanOrEqual(335);
+    for (const coreKey of [
+      'settings',
+      'settingsProfileScope',
+      'settingsNoProfileScope',
+      'settingsNumberInvalid',
+      'omnibar.settingsPlaceholder',
+      'music.settings',
+      'music.settingsHint',
+      'help.openSettings',
+      'help.context.settings.title',
+      'repository.accountSettings',
+      'repository.settingsPage.generalTitle',
+      'repository.tab.settings',
+      'keychain.otp.settings',
+    ]) {
+      expect(settingsKeys).toContain(coreKey);
+    }
+    const pickSettings = (entries: Record<string, string>) =>
+      Object.fromEntries(Object.entries(entries).filter(([key]) => isSettingsKey(key)));
+    for (const entries of [flat.cs, flat.sk]) {
+      expect(Object.keys(pickSettings(entries)).sort()).toEqual(settingsKeys);
+    }
+    expect(
+      findI18nParityIssues({
+        en: pickSettings(flat.en),
+        cs: pickSettings(flat.cs),
+        sk: pickSettings(flat.sk),
+      }),
+    ).toEqual([]);
+  });
 });
