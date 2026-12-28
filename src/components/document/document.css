@@ -333,6 +333,21 @@
 .dockflow-doc-editor .tiptap.field-codes .dockflow-field::before {
   content: "{ " attr(data-instruction) " }";
 }
+/* Section breaks (§12): labelled divider, Word-style. */
+.dockflow-doc-editor .tiptap .dockflow-section-break {
+  border-top: 1px dashed color-mix(in srgb, var(--primary) 55%, transparent);
+  color: var(--muted-foreground);
+  font-size: 0.75em;
+  letter-spacing: 0.04em;
+  margin: 0.75em 0;
+  padding-top: 0.25em;
+  text-align: center;
+  user-select: none;
+}
+.dockflow-doc-editor .tiptap .dockflow-section-break.ProseMirror-selectednode {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
 .dockflow-doc-editor .tiptap.field-codes .dockflow-field {
   color: transparent;
 }
@@ -414,3 +429,34 @@
     outline: 3px solid Highlight;
   }
 }
+.dockflow-comment {
+  border-bottom: 2px solid var(--primary);
+.dockflow-comment-resolved {
+  border-bottom-style: dotted;
+  opacity: 0.7;
+.dockflow-revision-insert {
+  color: var(--success, green);
+.dockflow-revision-delete {
+  color: var(--destructive, red);
+.dockflow-revision-format {
+  border-bottom: 2px dotted var(--warning, orange);
+.dockflow-revision-move {
+  text-decoration: underline double;
+.dockflow-doc-view-read .tiptap {
+  line-height: 1.8;
+.dockflow-doc-view-web,
+.dockflow-doc-view-draft {
+  box-shadow: none;
+.dockflow-doc-view-outline .tiptap > * {
+  margin-top: 0.25em;
+.dockflow-doc-outline-plain .tiptap * {
+  font-weight: 400 !important;
+  font-style: normal !important;
+.dockflow-doc-outline-first-line .tiptap > * {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+.dockflow-doc-view-focus {
+  box-shadow: 0 0 0 9999px rgb(0 0 0 / 0.85);
+.dockflow-doc-view-immersive .tiptap {
+  line-height: inherit;

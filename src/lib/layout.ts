@@ -768,6 +768,18 @@ function currentBlob(): LayoutBlob | null {
   };
 }
 
+export type TabBarPosition = 'top' | 'bottom' | 'left' | 'right';
+
+/** Move every grid group's tab bar to one edge (appearance.tabBarPosition;
+ *  edge groups keep their own header). */
+export function applyTabBarPosition(position: TabBarPosition) {
+  if (!api) return;
+  for (const group of api.groups) {
+    if (group.api.location.type !== 'grid') continue;
+    group.api.setHeaderPosition(position);
+  }
+}
+
 /** Persist to localStorage (via the Zustand store) and sync to the account. */
 export function saveLayout() {
   const blob = currentBlob();
@@ -2832,10 +2844,6 @@ export function clearWindowRule(match: string): void {
     rules: windowsMeta.rules.filter((rule) => rule.match !== match),
   });
   saveLayout();
-}
-
-function _windowRuleForPanel(id: string): WindowRule | null {
-  return matchWindowRule(windowsMeta.rules, id);
 }
 
 /** Apply the matching rule to a just-opened panel. Returns applied. */

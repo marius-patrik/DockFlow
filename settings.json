@@ -1916,6 +1916,19 @@
           ]
         },
         {
+          "key": "appearance.tabBarPosition",
+          "label": "Tab bar position",
+          "description": "Which edge of each panel group the tab bar sits on. Drag the tab bar in layout edit mode to change it. Applies immediately.",
+          "type": "select",
+          "default": "top",
+          "options": [
+            { "label": "Top", "value": "top" },
+            { "label": "Bottom", "value": "bottom" },
+            { "label": "Left", "value": "left" },
+            { "label": "Right", "value": "right" }
+          ]
+        },
+        {
           "key": "appearance.tabCloseVisibility",
           "label": "Tab close button",
           "description": "When panel tab close buttons show. The close slot always keeps its width, so tabs never resize; dirty tabs still show their dot. Applies immediately.",
