@@ -393,6 +393,17 @@ consider raising to error.
   identical (17). Behaviour identical (mechanical extraction; new
   helper unit tests 3/3, music-social smoke all ok).
    `lsp/router.ts`, `repos.ts`, `sheet-xlsx.ts`, `music-social.ts` done; next
+- [x] `src/server/video.ts` (1788 → 29) split one function per file into
+  `src/server/video/` (constants/types/session state, ladder, filter
+  chain/graph, audio delay, bitmap-subtitle check, command runner
+  renamed `runVideoCommand`, frame-rate parser, ffprobe, capabilities
+  input, pipeline decision, selected audio, ffmpeg args, segment
+  cache, snapshot types/burn filter/filter args/dimensions/frame/
+  save/take, frame extraction, storyboard, public session, source
+  resolution, session open, router inputs, router, HTTP handler);
+  API, importers untouched, procedure names/order identical (157).
+  tests 4/4). `filesOver800Lines`/`filesOver1200Lines` each drop
+  by one.
 - [x] `src/server/github.ts` (2277 → 11) split into `src/server/github/`:
   `github-client.ts`, `run-github.ts`, `github-inputs.ts`,
   `github-mappers.ts`, and procedure groups in original order

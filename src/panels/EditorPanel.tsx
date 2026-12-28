@@ -6,7 +6,6 @@ import { useTranslation } from 'react-i18next';
 import { FilePenLine, FileText, FolderOpen, Lock, Redo, Undo } from '@/components/AnimatedIcon';
 import { EditorBreadcrumbs } from '@/components/EditorBreadcrumbs';
 import { buildEditorStatusItems } from '@/components/editor-status-items';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { isUnauthorized, PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import {
@@ -35,7 +34,6 @@ import {
   parseLanguageOverrides,
   resolveEditorLanguage,
 } from '@/lib/editor-status';
-import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { formatBlameDecoration } from '@/lib/git-blame/format-blame-decoration';
 import { closePanelById, editorPanelId, openFileInEditor } from '@/lib/layout';
 import { ensureLspClient, lspServerForLanguage, workspaceFileUri } from '@/lib/lsp-client';
@@ -91,7 +89,7 @@ type RevealableEditor = {
 };
 
 /**
- * Omnibar for Code panels ('editor' untitled + 'editor:<path>' per file):
+ * Omnibar for code surfaces (Document code mode + 'editor:<path>' per file):
  * file search plus the open file's symbol outline; selecting a symbol
  * reveals its line in Monaco.
  */
@@ -595,12 +593,13 @@ function RealFileEditor({ path }: { path: string }) {
 const UNTITLED_KEY = 'dockflow-untitled';
 
 /**
- * The Code panel with no file opened: an empty untitled buffer, immediately
- * editable (draft kept in localStorage). Save / Save As prompts for a path,
- * writes via the files API, and becomes a normal editor:<path> tab.
- * Opening Code again focuses this same panel (openPanel), never duplicates.
+ * Code mode of the unified Document app: an empty untitled buffer,
+ * immediately editable (draft kept in localStorage). Save / Save As
+ * prompts for a path, writes via the files API, and opens a normal
+ * editor:<path> file tab. Contributions register under the hosting
+ * panel id (`document`, or legacy `editor` restored from old layouts).
  */
-function UntitledEditor() {
+export function UntitledCodeEditor({ panelId = 'document' }: { panelId?: string }) {
   const { t } = useTranslation();
   const recentFiles = useAppStore((state) => state.recentFiles);
   const openFile = useAppStore((state) => state.openFile);
@@ -625,16 +624,6 @@ function UntitledEditor() {
   });
   const [saveAsOpen, setSaveAsOpen] = useState(false);
   const [saveAsPath, setSaveAsPath] = useState('untitled.txt');
-  const [saveAsSubmitted, setSaveAsSubmitted] = useState(false);
-  const saveAsErrors = saveAsSubmitted
-    ? collectFormErrors([
-        {
-          fieldId: 'untitled-path',
-          label: 'Project-relative path',
-          message: saveAsPath.trim() ? null : t('formFieldRequired'),
-        },
-      ])
-    : [];
   const editorRef = useRef<
     Parameters<NonNullable<React.ComponentProps<typeof Editor>['onMount']>>[0] | null
   >(null);
@@ -650,28 +639,19 @@ function UntitledEditor() {
         }
         setContent('');
         setSaveAsOpen(false);
-        setSaveAsSubmitted(false);
         await queryClient.invalidateQueries(trpc.files.list.queryFilter());
         await queryClient.invalidateQueries(trpc.git.status.queryFilter());
         openFileInEditor(variables.path);
-        closePanelById('editor');
+        // Legacy Code tab closes into the file tab; the Document app stays.
+        if (panelId === 'editor') closePanelById(panelId);
       },
       onError: (error) => toast.add({ title: 'Save failed', description: error.message }),
     }),
   );
 
-  const submitSaveAs = () => {
-    setSaveAsSubmitted(true);
-    if (!saveAsPath.trim()) {
-      focusFormField('untitled-path');
-      return;
-    }
-    write.mutate({ path: saveAsPath.trim(), content });
-  };
+  useEditorOmnibar(panelId, null, content, editorRef);
 
-  useEditorOmnibar('editor', null, content, editorRef);
-
-  useToolbarContributions('editor', {
+  useToolbarContributions(panelId, {
     menus: {
       file: [
         {
@@ -801,45 +781,32 @@ function UntitledEditor() {
           </Empty>
         </div>
       ) : null}
-      <Dialog
-        open={saveAsOpen}
-        onOpenChange={(open) => {
-          setSaveAsOpen(open);
-          if (!open) setSaveAsSubmitted(false);
-        }}
-      >
+      <Dialog open={saveAsOpen} onOpenChange={setSaveAsOpen}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Save untitled file as</DialogTitle>
           </DialogHeader>
           <div className="grid gap-1.5">
-            <FormErrorSummary errors={saveAsErrors} />
-            <Label htmlFor="untitled-path">
-              Project-relative path
-              <RequiredMark />
-            </Label>
+            <Label htmlFor="untitled-path">Project-relative path</Label>
             <Input
               id="untitled-path"
               value={saveAsPath}
               onChange={(event) => setSaveAsPath(event.target.value)}
-              aria-required
-              aria-invalid={saveAsErrors.length > 0 || undefined}
-              aria-describedby={saveAsErrors.length > 0 ? 'untitled-path-error' : undefined}
               onKeyDown={(event) => {
-                if (event.key === 'Enter') submitSaveAs();
+                if (event.key === 'Enter' && saveAsPath.trim()) {
+                  write.mutate({ path: saveAsPath.trim(), content });
+                }
               }}
             />
-            {saveAsErrors[0] ? (
-              <p id="untitled-path-error" className="text-xs text-destructive">
-                {saveAsErrors[0].message}
-              </p>
-            ) : null}
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setSaveAsOpen(false)}>
               Cancel
             </Button>
-            <Button disabled={write.isPending} onClick={submitSaveAs}>
+            <Button
+              disabled={!saveAsPath.trim() || write.isPending}
+              onClick={() => write.mutate({ path: saveAsPath.trim(), content })}
+            >
               Save
             </Button>
           </DialogFooter>
@@ -849,15 +816,60 @@ function UntitledEditor() {
   );
 }
 
-/** Code panel: untitled buffer when no file tab is open. */
-export function EditorPanel() {
-  return <UntitledEditor />;
-}
-
 /** Per-file editor panel (id editor:<path>, path arrives via Dockview params). */
 export function EditorFilePanel(props: { params: { path: string } }) {
   return <RealFileEditor path={props.params.path} />;
 }
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
+ * Omnibar for Code panels ('editor' untitled + 'editor:<path>' per file):
+ * The Code panel with no file opened: an empty untitled buffer, immediately
+ * editable (draft kept in localStorage). Save / Save As prompts for a path,
+ * writes via the files API, and becomes a normal editor:<path> tab.
+ * Opening Code again focuses this same panel (openPanel), never duplicates.
+function UntitledEditor() {
+  const [saveAsSubmitted, setSaveAsSubmitted] = useState(false);
+  const saveAsErrors = saveAsSubmitted
+    ? collectFormErrors([
+          fieldId: 'untitled-path',
+          label: 'Project-relative path',
+          message: saveAsPath.trim() ? null : t('formFieldRequired'),
+      ])
+    : [];
+        setSaveAsSubmitted(false);
+        closePanelById('editor');
+  const submitSaveAs = () => {
+    setSaveAsSubmitted(true);
+    if (!saveAsPath.trim()) {
+      focusFormField('untitled-path');
+    write.mutate({ path: saveAsPath.trim(), content });
+  useEditorOmnibar('editor', null, content, editorRef);
+  useToolbarContributions('editor', {
+      <Dialog
+        open={saveAsOpen}
+        onOpenChange={(open) => {
+          setSaveAsOpen(open);
+          if (!open) setSaveAsSubmitted(false);
+        }}
+      >
+            <FormErrorSummary errors={saveAsErrors} />
+            <Label htmlFor="untitled-path">
+              Project-relative path
+              <RequiredMark />
+            </Label>
+              aria-required
+              aria-invalid={saveAsErrors.length > 0 || undefined}
+              aria-describedby={saveAsErrors.length > 0 ? 'untitled-path-error' : undefined}
+                if (event.key === 'Enter') submitSaveAs();
+            {saveAsErrors[0] ? (
+              <p id="untitled-path-error" className="text-xs text-destructive">
+                {saveAsErrors[0].message}
+              </p>
+            ) : null}
+            <Button disabled={write.isPending} onClick={submitSaveAs}>
+/** Code panel: untitled buffer when no file tab is open. */
+export function EditorPanel() {
+  return <UntitledEditor />;
 import { registerEditorActions } from '@/lib/editor-actions';
 import { parseCodeSnippets, SNIPPETS_PATH } from '@/lib/snippets/parse-code-snippets';
   registerSnippetCompletions,

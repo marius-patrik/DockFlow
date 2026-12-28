@@ -52,7 +52,7 @@ export function metadataUndoEntry(track: TrackRow): MetadataUndoEntry {
       musicalKey: track.musicalKey,
       isrc: track.isrc,
     },
-    extendedMetadata: normalizeExtendedMetadata(track.extendedMetadata),
+    extendedMetadata: { ...normalizeExtendedMetadata(track.extendedMetadata) },
     artworkUrl: track.artworkUrl,
     location: track.location,
     sizeBytes: track.sizeBytes,

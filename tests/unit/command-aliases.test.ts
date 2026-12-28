@@ -205,3 +205,4 @@ describe('command aliases', () => {
     expect(keymap['editor.action.marker.next']).toBe('f8');
   });
 });
+    const layout = JSON.parse(readFileSync('.data/resourcepacks/vscode/profiles/vscode-keybindings.json', 'utf8')) as {

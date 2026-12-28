@@ -360,3 +360,49 @@ export function VideoLibrarySidebar({
     </PanelSidebar>
   );
 }
+import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
+  const { t } = useTranslation();
+  const [playlistSubmitted, setPlaylistSubmitted] = useState(false);
+  const playlistErrors = playlistSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: 'video-playlist-name',
+          label: 'Playlist name',
+          message: playlistName.trim() ? null : t('formFieldRequired'),
+        },
+      ])
+    : [];
+        <FormErrorSummary errors={playlistErrors} />
+        <label htmlFor="video-playlist-name" className="mt-1 block text-xs text-muted-foreground">
+          Playlist name
+          <RequiredMark />
+        </label>
+            id="video-playlist-name"
+            aria-required
+            aria-invalid={playlistErrors.length > 0 || undefined}
+            aria-describedby={playlistErrors.length > 0 ? 'video-playlist-name-error' : undefined}
+              setPlaylistSubmitted(true);
+              if (!playlistName.trim()) {
+                focusFormField('video-playlist-name');
+                return;
+              }
+              setPlaylistSubmitted(false);
+        {playlistErrors[0] ? (
+          <p id="video-playlist-name-error" className="mt-1 text-xs text-destructive">
+            {playlistErrors[0].message}
+          </p>
+      <VideoMetadataSection currentPath={currentPath} onPlay={onPlay} />
+      <VideoNetworkSection
+        onPlayUrl={onPlayUrl}
+        onPlayPath={(itemPath) => onPlay(itemPath, 0)}
+      <VideoCastSection currentPath={currentPath} onPlayUrl={onPlayUrl} />
+      <VideoExtensionsSection
+        currentTitle={currentTitle}
+        onPlayUrl={onPlayUrl}
+        onApplyFilter={onApplyFilter}
+        onRemoteCommand={onRemoteCommand}
+      <VideoDiscCaptureSection onPlayPath={(itemPath) => onPlay(itemPath, 0)} />
+      <VideoConvertSection currentPath={currentPath} />
+      <VideoPreferencesSection />
