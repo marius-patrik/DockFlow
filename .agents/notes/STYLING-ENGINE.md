@@ -252,7 +252,7 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Registry/CSS drift gate in verify (`scripts/theme-drift.ts`):
   registered defaults checked against `index.css` :root/.dark/.light,
   profile-layer vars must be registered; pre-existing drift pinned in
-  `theme-drift-baseline.json`, may only shrink
+  `theme-drift-baseline.yaml`, may only shrink
 - [ ] CSS defaults generated from the registry (gate above is the
   check; generation removes the duplicate), no unregistered `--*`
   consumed in shell CSS, no registered var unconsumed

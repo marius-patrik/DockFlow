@@ -6,10 +6,10 @@ tsIgnore: 0
 silentDisabledSubmits: 103
 rawNumberInputs: 90
 biomeIgnore: 86
-eslintDisable: 4
+eslintDisable: 0
 paletteColorClasses: 0
 profileIdentityBranches: 0
-maxFileLines: 1141
+maxFileLines: 1137
 filesOver800Lines: 4
 filesOver1200Lines: 0
 shellHardcodedColours: 0

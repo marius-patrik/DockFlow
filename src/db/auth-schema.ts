@@ -1,6 +1,7 @@
 import { relations, sql } from 'drizzle-orm';
 import {
   boolean,
+  check,
   index,
   integer,
   pgTable,
@@ -21,6 +22,10 @@ export const user = pgTable(
     // git, database writes, ACP, destructive MCP). Open registration
     // starts every account without it; owner grants in Settings.
     hostAccess: boolean('host_access').default(false).notNull(),
+    // Account role (anyone programme): owner administers roles/host
+    // access, admin administers host access, member uses the app.
+    // Bootstrap fallback lives in src/server/account-role.ts.
+    role: text('role').default('member').notNull(),
     // Better Auth two-factor plugin (docs/plans/login-2fa.md).
     twoFactorEnabled: boolean('two_factor_enabled').default(false).notNull(),
     createdAt: timestamp('created_at').defaultNow().notNull(),
@@ -29,11 +34,14 @@ export const user = pgTable(
       .$onUpdate(() => /* @__PURE__ */ new Date())
       .notNull(),
   },
-  // Case-insensitive email identity (DB parity §6): the plain unique
+  // Case-insensitive email identity (DB programme §6): the plain unique
   // constraint above is case-sensitive, so Patrik@… and patrik@…
   // could both register. This expression index makes lower(email)
   // unique; sign-in lookups by lower(email) use it too.
-  (table) => [uniqueIndex('user_email_lower_idx').on(sql`lower(${table.email})`)],
+  (table) => [
+    check('user_role_valid', sql`${table.role} in ('owner', 'admin', 'member')`),
+    uniqueIndex('user_email_lower_idx').on(sql`lower(${table.email})`),
+  ],
 );
 
 export const session = pgTable(
