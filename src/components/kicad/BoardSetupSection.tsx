@@ -1,9 +1,13 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import i18n from '@/i18n';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import type { Board } from '@/lib/kicad/board';
 import {
   applyStackupPreset,
@@ -41,9 +45,51 @@ export function BoardSetupSection({
   hidden?: ReadonlySet<string>;
   onHidden?: (hidden: Set<string>) => void;
 }) {
+  const { t } = useTranslation();
   const [className, setClassName] = useState('');
+  const [classSubmitted, setClassSubmitted] = useState(false);
   const [classPattern, setClassPattern] = useState('');
   const [classClearance, setClassClearance] = useState('0.5mm');
+  const classErrors = classSubmitted
+    ? validateRequiredText(
+        [{ fieldId: 'kicad-class-name', label: 'Class name', value: className }],
+        t('formFieldRequired'),
+      )
+    : [];
+  const classNameError = classErrors[0]?.message;
+  const submitAddClass = () => {
+    setClassSubmitted(true);
+    const errors = validateRequiredText(
+      [{ fieldId: 'kicad-class-name', label: 'Class name', value: className }],
+      t('formFieldRequired'),
+    );
+    const first = firstFormErrorFieldId(errors);
+    if (first) {
+      focusFormField(first);
+      return;
+    }
+    let clearance = 0.5;
+    try {
+      clearance = parseLengthMm(classClearance, setup.units);
+    } catch {
+      return;
+    }
+    onSetup({
+      ...setup,
+      netClasses: [
+        ...setup.netClasses.filter((entry) => entry.name !== className.trim()),
+        {
+          ...defaultNetClass(className.trim()),
+          clearance,
+          priority: 10,
+          patterns: classPattern.trim() ? [classPattern.trim()] : [],
+        },
+      ],
+    });
+    setClassName('');
+    setClassPattern('');
+    setClassSubmitted(false);
+  };
   const problems = validateBoardDesignSetup(setup);
   const stats = boardStatistics(board);
 
@@ -188,12 +234,27 @@ export function BoardSetupSection({
           </p>
         ))}
       <div className="mt-1 flex flex-col gap-1">
+        <FormErrorSummary errors={classErrors} />
+        <label htmlFor="kicad-class-name" className="text-xs">
+          Class name
+          <RequiredMark />
+        </label>
         <Input
+          id="kicad-class-name"
           className="h-7"
           placeholder="Class name (e.g. HV)"
+          aria-required
+          aria-invalid={classNameError ? true : undefined}
+          aria-describedby={classNameError ? 'kicad-class-name-error' : undefined}
           value={className}
           onChange={(event) => setClassName(event.target.value)}
+          onKeyDown={(event) => event.key === 'Enter' && submitAddClass()}
         />
+        {classNameError ? (
+          <p id="kicad-class-name-error" className="text-xs text-destructive">
+            {classNameError}
+          </p>
+        ) : null}
         <Input
           className="h-7"
           placeholder="Net pattern (e.g. HV_*)"
@@ -207,33 +268,7 @@ export function BoardSetupSection({
             value={classClearance}
             onChange={(event) => setClassClearance(event.target.value)}
           />
-          <Button
-            type="button"
-            size="sm"
-            disabled={!className.trim()}
-            onClick={() => {
-              let clearance = 0.5;
-              try {
-                clearance = parseLengthMm(classClearance, setup.units);
-              } catch {
-                return;
-              }
-              onSetup({
-                ...setup,
-                netClasses: [
-                  ...setup.netClasses.filter((entry) => entry.name !== className.trim()),
-                  {
-                    ...defaultNetClass(className.trim()),
-                    clearance,
-                    priority: 10,
-                    patterns: classPattern.trim() ? [classPattern.trim()] : [],
-                  },
-                ],
-              });
-              setClassName('');
-              setClassPattern('');
-            }}
-          >
+          <Button type="button" size="sm" onClick={submitAddClass}>
             Add class
           </Button>
         </div>
