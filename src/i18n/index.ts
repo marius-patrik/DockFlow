@@ -3217,6 +3217,7 @@ export const resources = {
         'Start typing to write a new file, or open an existing one. ⌘S saves this untitled buffer as a file.',
       editorOpenFile: 'Open file…',
       editorStartTyping: 'Start typing',
+      editorBlameUncommitted: 'Not committed yet',
       files: 'Explorer',
       git: 'Source Control',
       github: 'Repository',

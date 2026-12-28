@@ -3232,6 +3232,7 @@ export default {
     'Začnite písať nový súbor, alebo otvorte existujúci. ⌘S uloží tento súbor bez názvu ako súbor.',
   editorOpenFile: 'Otvoriť súbor…',
   editorStartTyping: 'Začať písať',
+  editorBlameUncommitted: 'Zatiaľ nepotvrdené',
   files: 'Prieskumník',
   git: 'Správa verzií',
   github: 'Repozitár',

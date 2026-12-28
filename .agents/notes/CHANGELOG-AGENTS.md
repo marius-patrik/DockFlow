@@ -6558,3 +6558,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   `kicad.view3d.model/resolveModel/enclosure/exportStep/crossProbe/
   presentation` auto-MCP. 7 parity boxes flipped (407 checked / 124
   open on dev; 428/103 built incl. merge-pending slices).
+- 2026-12-28: VS Code blame exact key + i18n (plan `docs/plans/vscode-blame-exact-key-i18n.md`, branch `agent/annie2-vscode-blame-i18n` off dev; stacked original on next20 `agent/annie2-vscode-git-blame`): renamed `git.blameEditorDecorationEnabled` to exact `git.blame.editorDecoration.enabled`, Intl relative age + `editorBlameUncommitted` EN/CS/SK, repaired orphaned tail of workspace-setting-keys (union damage) + restored files.hotExit/watcherExclude keys. Parity counts unchanged 405/270. Note: dev union has pre-existing syntax damage (i18n cs/sk/en, resolve-files-encoding) blocking unit tests.

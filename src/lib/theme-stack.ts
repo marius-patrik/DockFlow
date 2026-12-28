@@ -618,7 +618,7 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'git.confirmSync',
   'git.autofetch',
   'git.autofetchPeriod',
-  'git.blameEditorDecorationEnabled',
+  'git.blame.editorDecoration.enabled',
   'terminal.fontFamily',
   'terminal.copyOnSelection',
   'terminal.profiles',
