@@ -6616,3 +6616,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   pre-existing union corruption in src/server/video.ts:1878; live
   provider search/download not verified (no real key). Boxes stay
   unchecked.
+
+- 2026-12-28: UX phase 54 form-error adoption wave 12
+  (`.agents/notes/plans/ux-phase54.md`): GitHub thread new
+  label/milestone, Sheet custom theme name, Music artwork URL +
+  genre rename gain visible labels, required markers, inline +
+  summary errors and focus-on-first-error; silent-disabled submits
+  107 → 102 measured; form-adoption unit tests 33/33.

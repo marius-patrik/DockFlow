@@ -935,7 +935,12 @@ Boxes flip only with verification evidence named in the same change.
   and Actions secret/variable forms (visible labels, blank name/
   value explained in field order, variable value stays optional);
   also unfused a leftover pre-NumericInput tag in settings-actions
-  that broke parsing on main; wiring pins in form-adoption tests.)
+  that broke parsing on main; wiring pins in form-adoption tests.
+  Phase 54, .agents/notes/plans/ux-phase54.md: adoption wave 12 —
+  GitHub thread new label/milestone, Sheet custom theme name and
+  Music artwork URL + genre rename (visible labels, blank explained
+  in field order, Enter submits where single-field); silent-disabled
+  submits 107 → 102 measured; wiring pins in form-adoption tests.)
   pins in form-adoption tests. Phase 51,
   docs/plans/ux-phase51.md: adoption wave 9 — Code untitled Save as
   and Diagram rename (Enter and button share one explained submit;
