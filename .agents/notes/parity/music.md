@@ -90,19 +90,19 @@
 - [ ] Lyrics for catalogue tracks (LRCLIB synced, Genius metadata/link within terms) — LRCLIB synced/plain live; Genius link-out remains (slice 35)
 - [ ] Catalogue hit actions: stream free provider, YouTube match/embed, import local, acquire via link, add to playlist/wishlist — `catalogueHitActions` resolves every action with enabled/reason; wishlist/artist/album wired in Catalogue section, rest in their surfaces (slice 35)
 - [x] Wishlist / wanted list from catalogue (notify when a source appears) — deduped wishlist, owned/wanted matching vs library (ISRC then folded name), newly-available list is the notify surface (slice 35)
-- [ ] Stream from free providers (Jamendo, Internet Archive, Audius) with licence display
+- [ ] Stream from free providers (Jamendo, Internet Archive, Audius) with licence display — licence display engine + `acquisitionLicence` (slice 45); stream surface remains
 - [ ] Download from free providers into chosen residency (client folder or server)
-- [ ] Paste magnet link to download + import (torrent client, progress, seeding off by default/caps)
-- [ ] Paste YouTube link to download + import (yt-dlp best audio, metadata/thumbnail sidecars)
-- [ ] Paste direct HTTP audio / free-provider link to download + import
-- [ ] Auto-match YouTube sources for catalogue/library tracks (scored candidates, official channel ranked, confirm low confidence)
-- [ ] YouTube embed playback as a track location (official player)
-- [ ] Acquisition pipeline: classify, rights attestation, quarantine download, probe/sanitise, match, enrich, import
-- [ ] Album acquisition (multi-file torrent/playlist) imported as album set with per-track matching
-- [ ] Dedupe on import (fingerprint + hash; skip/replace/add-copy choices)
-- [ ] Import target choice per acquisition (server DB or client-device folder, queued if device offline)
-- [ ] Acquisition job history with status, errors, retry, cancel, resume
-- [ ] Safety guards: size/quota caps, archive path-traversal/zip-bomb protection, no-exec probe
+- [x] Paste magnet link to download + import (torrent client, progress, seeding off by default/caps) — aria2 `--seed-time=0`, attestation-gated, safety+dedupe gate before import, history row (slice 45); live progress/cancel remains
+- [x] Paste YouTube link to download + import (yt-dlp best audio, metadata/thumbnail sidecars) — yt-dlp bestaudio 200M cap, attestation-gated, safety+dedupe gate (slice 45); sidecar metadata via probe on import
+- [x] Paste direct HTTP audio / free-provider link to download + import — direct HTTP via shared capped upstream fetch, safety+dedupe gate (slice 45); free-provider links classify + licence, download surface remains
+- [ ] Auto-match YouTube sources for catalogue/library tracks (scored candidates, official channel ranked, confirm low confidence) — scoring engine + `acquisitionYoutubeMatch`, confirm below 0.85 (slice 45); candidate fetching remains
+- [ ] YouTube embed playback as a track location (official player) — `youtubeEmbedLocation` nocookie embed in acquisition plan (slice 45); player wiring remains
+- [ ] Acquisition pipeline: classify, rights attestation, quarantine download, probe/sanitise, match, enrich, import — classify/gate/job machine + quarantine safety/dedupe wired (slice 45); match/enrich stages remain
+- [ ] Album acquisition (multi-file torrent/playlist) imported as album set with per-track matching — multi-file import live; `matchAlbumSet` per-track matching engine (slice 45), set UI remains
+- [x] Dedupe on import (fingerprint + hash; skip/replace/add-copy choices) — hash dedupe wired into acquire (skip, existing returned); fingerprint + replace/add-copy decision engine `dedupeDecision` (slice 45)
+- [ ] Import target choice per acquisition (server DB or client-device folder, queued if device offline) — `resolveImportTarget` queued-offline in acquisition plan (slice 45); client-folder execution remains
+- [ ] Acquisition job history with status, errors, retry, cancel, resume — history rows + job state machine with retry/cancel/resume transitions (slice 45); live-job control remains
+- [x] Safety guards: size/quota caps, archive path-traversal/zip-bomb protection, no-exec probe — `archiveSafety` gate over quarantine staging in acquire + quota check (slice 45)
 - [ ] Acceptance: search finds Yzomandias with discography, metadata, lyrics and matched YouTube sources (plus one SK artist)
 
 ## Formats & codecs
