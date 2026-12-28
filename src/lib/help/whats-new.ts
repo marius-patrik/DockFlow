@@ -18,6 +18,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Landing is parallel: bun run land --batches 8 pre-merges stack tips into size-balanced batch branches at once (union-resolved), then lands each batch through one PR',
     surface: 'Repository → landing (scripts/land-all.ts)',
+      '3D Model Input: Blender and industry-compatible keymap presets, searchable/rebindable bindings with conflict warnings, input preferences, numeric expressions with units, and colour palette fields',
+    surface: '3D Model sidebar → Keyboard & input',
   },
   {
     date: '2026-12-28',
@@ -252,6 +254,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Sheet gains Data Outline & Subtotals: group and ungroup rows or columns into outline levels, collapse detail or show to a level, auto-outline from summary formulas, and insert subtotal rows at each change in a column with a grand total — SUBTOTAL now ignores hidden and nested subtotal rows like Excel',
     surface: 'Sheet sidebar → Outline & subtotals',
+      '3D Model Workspaces: switch between 15 Blender workspaces, split/join/swap editor areas, set preferences and themes, use quick favourites, pie menus and fuzzy operator search',
+    surface: '3D Model sidebar → Workspaces',
   },
   {
     date: '2026-12-27',
