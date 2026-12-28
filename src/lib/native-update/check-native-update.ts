@@ -11,12 +11,16 @@ import { detectShellKind, type ShellKind } from '@/lib/detect-shell-kind';
 
 export interface NativeUpdate {
   version: string;
+  currentVersion: string;
+  notes: string;
   downloadAndInstall: () => Promise<void>;
 }
 
 interface UpdaterModule {
   check: () => Promise<{
     version: string;
+    currentVersion?: string;
+    body?: string;
     downloadAndInstall: () => Promise<void>;
   } | null>;
 }
@@ -31,6 +35,8 @@ export async function checkNativeUpdate(
   if (!update) return null;
   return {
     version: update.version,
+    currentVersion: update.currentVersion ?? '',
+    notes: update.body ?? '',
     downloadAndInstall: () => update.downloadAndInstall(),
   };
 }
