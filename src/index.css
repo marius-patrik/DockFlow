@@ -1219,16 +1219,16 @@ svg.lucide.size-48,
   --dirty-indicator-radius: 999px;
   --dirty-indicator-rotation: 0deg;
   --status-error-background: color-mix(in oklch, var(--destructive) 10%, var(--card));
-  --status-error-foreground: var(--destructive);
+  --status-error-foreground: color-mix(in oklch, var(--destructive) 60%, var(--foreground));
   --status-error-border: color-mix(in oklch, var(--destructive) 40%, var(--border));
   --status-warning-background: color-mix(in oklch, var(--warning) 12%, var(--card));
-  --status-warning-foreground: var(--warning);
+  --status-warning-foreground: color-mix(in oklch, var(--warning) 50%, var(--foreground));
   --status-warning-border: color-mix(in oklch, var(--warning) 45%, var(--border));
   --status-info-background: color-mix(in oklch, var(--info) 10%, var(--card));
-  --status-info-foreground: var(--info);
+  --status-info-foreground: color-mix(in oklch, var(--info) 50%, var(--foreground));
   --status-info-border: color-mix(in oklch, var(--info) 40%, var(--border));
   --status-success-background: color-mix(in oklch, var(--success) 10%, var(--card));
-  --status-success-foreground: var(--success);
+  --status-success-foreground: color-mix(in oklch, var(--success) 50%, var(--foreground));
   --status-success-border: color-mix(in oklch, var(--success) 40%, var(--border));
   --font-feature-settings: normal;
   --font-sidebar: var(--font-sans);
@@ -6283,33 +6283,45 @@ html[data-preview-tab-italic="off"] [data-preview-tab] .italic {
   --input-background: transparent;
   --input-placeholder-foreground: var(--muted-foreground);
   --selection-background: var(--selection);
-  --error-foreground: var(--destructive);
-  --list-highlight-foreground: var(--ring);
+  --error-foreground: color-mix(in oklch, var(--destructive) 60%, var(--foreground));
+  --list-highlight-foreground: color-mix(in oklch, var(--ring) 60%, var(--foreground));
   --button-hover-background: color-mix(in oklch, var(--primary) 80%, transparent);
   --menu-selection-background: var(--accent);
   --quick-input-list-focus-background: var(--accent);
   --notification-center-header-background: var(--card);
   --breadcrumb-focus-foreground: var(--foreground);
   --tree-indent-guides-stroke: var(--border);
-  --git-decoration-modified-foreground: var(--warning);
-  --git-decoration-deleted-foreground: var(--destructive);
-  --git-decoration-untracked-foreground: var(--success);
+  --git-decoration-modified-foreground: color-mix(in oklch, var(--warning) 50%, var(--foreground));
+  --git-decoration-deleted-foreground: color-mix(
+    in oklch,
+    var(--destructive) 60%,
+    var(--foreground)
+  );
+  --git-decoration-untracked-foreground: color-mix(in oklch, var(--success) 50%, var(--foreground));
   --git-decoration-ignored-foreground: var(--muted-foreground);
-  --git-decoration-conflicting-foreground: var(--destructive);
-  --git-decoration-added-foreground: var(--success);
+  --git-decoration-conflicting-foreground: color-mix(
+    in oklch,
+    var(--destructive) 60%,
+    var(--foreground)
+  );
+  --git-decoration-added-foreground: color-mix(in oklch, var(--success) 50%, var(--foreground));
   --editor-inactive-selection-background: color-mix(
     in oklch,
     var(--editor-selection) 45%,
     transparent
   );
   --editor-word-highlight-background: color-mix(in oklch, var(--highlight-color) 13%, transparent);
-  --editor-whitespace-foreground: color-mix(in oklch, var(--muted-foreground) 35%, transparent);
+  --editor-whitespace-foreground: color-mix(
+    in oklch,
+    var(--muted-foreground) 55%,
+    var(--foreground)
+  );
   --editor-indent-guide-active: color-mix(in oklch, var(--highlight-color) 55%, transparent);
   --editor-bracket-match-background: color-mix(in oklch, var(--highlight-color) 18%, transparent);
   --editor-bracket-match-border: color-mix(in oklch, var(--highlight-color) 60%, transparent);
-  --editor-error-foreground: var(--destructive);
-  --editor-warning-foreground: var(--warning);
-  --editor-info-foreground: var(--info);
+  --editor-error-foreground: color-mix(in oklch, var(--destructive) 60%, var(--foreground));
+  --editor-warning-foreground: color-mix(in oklch, var(--warning) 50%, var(--foreground));
+  --editor-info-foreground: color-mix(in oklch, var(--info) 50%, var(--foreground));
   --editor-gutter-background: var(--editor-background);
   --editor-gutter-modified-background: var(--info);
   --editor-gutter-added-background: var(--success);
@@ -6388,8 +6400,8 @@ html[data-preview-tab-italic="off"] [data-preview-tab] .italic {
   --input-background: transparent;
   --input-placeholder-foreground: var(--muted-foreground);
   --selection-background: var(--selection);
-  --error-foreground: var(--destructive);
-  --list-highlight-foreground: var(--ring);
+  --error-foreground: color-mix(in oklch, var(--destructive) 60%, var(--foreground));
+  --list-highlight-foreground: color-mix(in oklch, var(--ring) 60%, var(--foreground));
   --button-hover-background: color-mix(in oklch, var(--primary) 80%, transparent);
   --menu-selection-background: var(--accent);
   --quick-input-list-focus-background: var(--accent);
@@ -6397,25 +6409,37 @@ html[data-preview-tab-italic="off"] [data-preview-tab] .italic {
   --breadcrumb-foreground: var(--muted-foreground);
   --breadcrumb-focus-foreground: var(--foreground);
   --tree-indent-guides-stroke: var(--border);
-  --git-decoration-modified-foreground: var(--warning);
-  --git-decoration-deleted-foreground: var(--destructive);
-  --git-decoration-untracked-foreground: var(--success);
+  --git-decoration-modified-foreground: color-mix(in oklch, var(--warning) 50%, var(--foreground));
+  --git-decoration-deleted-foreground: color-mix(
+    in oklch,
+    var(--destructive) 60%,
+    var(--foreground)
+  );
+  --git-decoration-untracked-foreground: color-mix(in oklch, var(--success) 50%, var(--foreground));
   --git-decoration-ignored-foreground: var(--muted-foreground);
-  --git-decoration-conflicting-foreground: var(--destructive);
-  --git-decoration-added-foreground: var(--success);
+  --git-decoration-conflicting-foreground: color-mix(
+    in oklch,
+    var(--destructive) 60%,
+    var(--foreground)
+  );
+  --git-decoration-added-foreground: color-mix(in oklch, var(--success) 50%, var(--foreground));
   --editor-inactive-selection-background: color-mix(
     in oklch,
     var(--editor-selection) 45%,
     transparent
   );
   --editor-word-highlight-background: color-mix(in oklch, var(--highlight-color) 13%, transparent);
-  --editor-whitespace-foreground: color-mix(in oklch, var(--muted-foreground) 35%, transparent);
+  --editor-whitespace-foreground: color-mix(
+    in oklch,
+    var(--muted-foreground) 55%,
+    var(--foreground)
+  );
   --editor-indent-guide-active: color-mix(in oklch, var(--highlight-color) 55%, transparent);
   --editor-bracket-match-background: color-mix(in oklch, var(--highlight-color) 18%, transparent);
   --editor-bracket-match-border: color-mix(in oklch, var(--highlight-color) 60%, transparent);
-  --editor-error-foreground: var(--destructive);
-  --editor-warning-foreground: var(--warning);
-  --editor-info-foreground: var(--info);
+  --editor-error-foreground: color-mix(in oklch, var(--destructive) 60%, var(--foreground));
+  --editor-warning-foreground: color-mix(in oklch, var(--warning) 50%, var(--foreground));
+  --editor-info-foreground: color-mix(in oklch, var(--info) 50%, var(--foreground));
   --editor-gutter-background: var(--editor-background);
   --editor-gutter-modified-background: var(--info);
   --editor-gutter-added-background: var(--success);

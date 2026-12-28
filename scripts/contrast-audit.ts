@@ -81,11 +81,28 @@ function parseColor(raw: string, vars: Map<string, string>, depth = 0): Rgba | n
       : 1;
     return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3]), a];
   }
-  const mix = s.match(/^color-mix\(in oklch,\s*(.+?)\s+([\d.]+)%,\s*transparent\)$/i);
+  const mix = s.match(/^color-mix\(in oklch,\s*(.+?)\s+([\d.]+)%,\s*(.+?)(?:\s+([\d.]+)%)?\)$/i);
   if (mix) {
-    const c = parseColor(mix[1], vars, depth + 1);
-    if (c) c[3] *= Number.parseFloat(mix[2]) / 100;
-    return c;
+    const first = parseColor(mix[1], vars, depth + 1);
+    const second = parseColor(mix[3], vars, depth + 1);
+    if (!first || !second) return null;
+    // Premultiplied sRGB blend, mirroring src/lib/contrast/resolve-var-color
+    // (approximation of the oklch mix, close enough for the audit).
+    const firstPct = Number.parseFloat(mix[2]);
+    const secondPct = mix[4] ? Number.parseFloat(mix[4]) : 100 - firstPct;
+    const total = firstPct + secondPct;
+    if (total <= 0) return null;
+    const weight = firstPct / total;
+    const scale = Math.min(1, total / 100);
+    const alpha = (first[3] * weight + second[3] * (1 - weight)) * scale;
+    const blend = (a: number, b: number, aAlpha: number, bAlpha: number) =>
+      alpha > 0 ? (a * aAlpha * weight + b * bAlpha * (1 - weight)) / (alpha / scale) : 0;
+    return [
+      blend(first[0], second[0], first[3], second[3]),
+      blend(first[1], second[1], first[3], second[3]),
+      blend(first[2], second[2], first[3], second[3]),
+      alpha,
+    ];
   }
   return null;
 }
