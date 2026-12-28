@@ -1,6 +1,14 @@
 {
   "id": "dockflow",
   "label": "Dockflow",
-  "description": "Dockflow default shell, colour and icons.",
-  "stack": ["layout", "color", "ui-icons", "file-icons", "context-menu", "keybindings", "video"]
+  "description": "The default Dockflow look.",
+  "stack": [
+    "layout",
+    "color",
+    "ui-icons",
+    "file-icons",
+    "context-menu",
+    "keybindings",
+    "video"
+  ]
 }
