@@ -12,8 +12,6 @@
 
 export type AccountRole = 'owner' | 'admin' | 'member';
 
-export const ACCOUNT_ROLES: readonly AccountRole[] = ['owner', 'admin', 'member'];
-
 export function isAccountRole(value: unknown): value is AccountRole {
   return value === 'owner' || value === 'admin' || value === 'member';
 }
