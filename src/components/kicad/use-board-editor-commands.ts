@@ -15,6 +15,7 @@ import { serializeStackup } from '@/lib/kicad/board-setup';
 import { formatMeasurement } from '@/lib/kicad/customisation';
 import { fabricationBundle, plotDrill, positionFile, preflight } from '@/lib/kicad/manufacturing';
 import { useToolbarContributions } from '@/lib/toolbar';
+import type { BoardEditorState } from './use-board-editor-state';
 
 export function useBoardEditorCommands(state: BoardEditorState) {
   const {

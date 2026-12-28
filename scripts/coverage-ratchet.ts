@@ -7,14 +7,14 @@
  * beyond the slack warns to raise the baseline (`--write-baseline`,
  * tier 3 like every baseline). Scope is honest: only files the unit
  * tests actually import appear in lcov, so this guards tested code
-import { stringifyYaml } from '../src/lib/stringify-yaml';
-import { parseYaml } from '../src/lib/parse-yaml';
  * against regression — it does not claim whole-repo coverage.
  *
  * Usage: bun scripts/coverage-ratchet.ts [--write-baseline]
  */
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { parseYaml } from '../src/lib/parse-yaml';
+import { stringifyYaml } from '../src/lib/stringify-yaml';
 
 const root = path.resolve(import.meta.dir, '..');
 const baselinePath = path.join(root, 'coverage-baseline.yaml');

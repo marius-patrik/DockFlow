@@ -3,7 +3,10 @@ import cs from '../../src/i18n/cs';
 import en from '../../src/i18n/en';
 import sk from '../../src/i18n/sk';
 import { findI18nParityIssues } from '../../src/lib/i18n-parity/find-i18n-parity-issues';
-import { flattenTranslations } from '../../src/lib/i18n-parity/flatten-translations';
+import {
+  flattenTranslations,
+  type TranslationTree,
+} from '../../src/lib/i18n-parity/flatten-translations';
 
 describe('i18n parity', () => {
   test('flattenTranslations dots nested keys', () => {
@@ -31,13 +34,13 @@ describe('i18n parity', () => {
 
   test('shipped EN/CS/SK resources are in full parity (UX §19)', () => {
     const issues = findI18nParityIssues({
-      en: en,
-      cs,
-      sk,
+      en: en as TranslationTree,
+      cs: cs as TranslationTree,
+      sk: sk as TranslationTree,
     });
     expect(issues).toEqual([]);
     const counts = [en, cs, sk].map(
-      (translation) => Object.keys(flattenTranslations(translation)).length,
+      (translation) => Object.keys(flattenTranslations(translation as TranslationTree)).length,
     );
     expect(new Set(counts).size).toBe(1);
     expect(counts[0]).toBeGreaterThan(700);
@@ -54,9 +57,9 @@ describe('i18n parity', () => {
       return lower.includes('settings') || lower.includes('prefs') || lower.includes('preference');
     };
     const flat = {
-      en: flattenTranslations(en),
-      cs: flattenTranslations(cs),
-      sk: flattenTranslations(sk),
+      en: flattenTranslations(en as TranslationTree),
+      cs: flattenTranslations(cs as TranslationTree),
+      sk: flattenTranslations(sk as TranslationTree),
     };
     const settingsKeys = Object.keys(flat.en).filter(isSettingsKey).sort();
     expect(settingsKeys.length).toBeGreaterThanOrEqual(335);

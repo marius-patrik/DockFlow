@@ -4,7 +4,10 @@ import { parseYaml } from '@/lib/parse-yaml';
 import { THEME_VARIABLES } from '@/lib/theme-registry';
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
-const yamlDoc = (path: string) => parseYaml(read(path));
+type ProfileColorDoc = {
+  settings: { 'appearance.themeVars': Record<'dark' | 'light', Record<string, string>> };
+};
+const yamlDoc = (path: string) => parseYaml<ProfileColorDoc>(read(path));
 
 const DOCK = 'max(0px, calc(var(--dock-radius) - var(--dock-padding)))';
 const CHIP = 'max(0px, calc(var(--omnibar-radius) - var(--shell-spacing)))';

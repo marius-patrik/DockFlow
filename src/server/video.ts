@@ -29,21 +29,5 @@ export { ladderFor } from './video/ladder-for';
 export { probeFile } from './video/probe-file';
 export { videoRouter } from './video/router';
 export { ensureSegments } from './video/segments';
-export {
-  extractFrames,
-  type SnapshotRequest,
-  type SnapshotResult,
-  saveSnapshotToFolder,
-  snapshotFrame,
-  storyboard,
-  takeSnapshot,
-} from './video/snapshot';
-export {
-  DEFAULT_VIDEO_OPTIONS,
-  type PipelineKind,
-  type Rendition,
-  type VideoAdjustments,
-  type VideoOptions,
-  type VideoProbe,
-  type VideoStreamInfo,
-} from './video/video-types';
+export { extractFrames, snapshotFrame, storyboard, takeSnapshot } from './video/snapshot';
+export { DEFAULT_VIDEO_OPTIONS } from './video/video-types';

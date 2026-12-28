@@ -14,7 +14,10 @@ import { watchBroadcastMatters } from '@/lib/workbench-options/watcher-exclude';
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
 import schemaJsonYaml from '../../settings.yaml';
 
-const schemaJson: any = parseYaml(schemaJsonYaml);
+interface SettingsSchemaDoc {
+  sections: Array<{ fields: Array<{ key: string }> }>;
+}
+const schemaJson = parseYaml<SettingsSchemaDoc>(schemaJsonYaml);
 
 const KEYS = [
   'files.encoding',

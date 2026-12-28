@@ -169,10 +169,6 @@ describe('settings dead keys group B batch 2', () => {
         ...prefs,
         lights: { ...prefs.lights, studioLight: 'studio-sunset' },
       }),
-      blenderStudioLightIntensity({
-        ...prefs,
-        lights: { ...prefs.lights, studioLight: 'studio-sunset' },
-      }),
     ).toBe(1.45);
   });
 });

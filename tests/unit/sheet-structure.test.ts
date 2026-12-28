@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { blankWorkbook, type SheetWorkbook } from '../../src/lib/sheet-model';
+import {
+  blankOutline,
+  blankPageSetup,
+  blankWorkbook,
+  type SheetWorkbook,
+} from '../../src/lib/sheet-model';
 import {
   clearRange,
   copySheet,
@@ -69,6 +74,12 @@ function workbook(): SheetWorkbook {
     rowData: {},
     columnData: {},
     conditionalFormats: [],
+    tables: [],
+    outline: blankOutline(),
+    hyperlinks: [],
+    pageSetup: blankPageSetup(),
+    showFormulas: false,
+    charts: [],
     dataValidations: [],
   };
   wb.sheetOrder.push(otherId);

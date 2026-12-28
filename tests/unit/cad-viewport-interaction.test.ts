@@ -94,16 +94,6 @@ describe('cad viewport interaction slice 35', () => {
         [],
         'replace',
       ),
-      paintSelect(
-        entities,
-        [
-          { x: 0, y: 0 },
-          { x: 10, y: 10 },
-        ],
-        1,
-        [],
-        'replace',
-      ),
     ).toEqual(['a', 'c']);
   });
 

@@ -2,7 +2,10 @@ import { describe, expect, test } from 'bun:test';
 import { parseYaml } from '@/lib/parse-yaml';
 import settingsSchemaYaml from '../../settings.yaml';
 
-const settingsSchema: any = parseYaml(settingsSchemaYaml);
+interface SettingsSchemaDoc {
+  sections: Array<{ id: string; fields: Array<{ key: string }> }>;
+}
+const settingsSchema = parseYaml<SettingsSchemaDoc>(settingsSchemaYaml);
 
 import { resolveWhatsNewTarget } from '../../src/lib/help/resolve-whats-new-target';
 import { WHATS_NEW } from '../../src/lib/help/whats-new';
