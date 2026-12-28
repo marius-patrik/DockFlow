@@ -2,6 +2,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ArrowDown,
   ArrowUp,
@@ -35,6 +36,8 @@ import { mergeIconPack } from '@/lib/icon-pack/merge-icon-pack';
 import { parseIconPack } from '@/lib/icon-pack/parse-icon-pack';
 import { parseCustomIcons, sanitizeSvg } from '@/lib/icon-theme';
 import { PANEL_IDS, panelTitle } from '@/lib/layout';
+import { buildSuccessToast } from '@/lib/panel-states/build-success-toast';
+import { celebrateMilestone } from '@/lib/panel-states/celebrate-milestone';
 import { unzipFiles, zipFiles } from '@/lib/profile-zip';
 import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
 import {
@@ -64,6 +67,7 @@ import { profileSyncInput } from './part-01';
 import { AddLayerRow } from './part-03';
 
 export function ProfileStackEditor() {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const { data: session } = useSession();
   const rawState = useSetting<unknown>('appearance.profileState');
@@ -217,7 +221,15 @@ export function ProfileStackEditor() {
     };
     persistState(next);
     setNewName('');
-    toast.add({ title: `Saved profile ${label}` });
+    if (
+      !celebrateMilestone({
+        id: 'profile-saved',
+        title: t('panelStates.profileSavedTitle'),
+        description: t('panelStates.profileSavedBody'),
+      })
+    ) {
+      toast.add(buildSuccessToast({ title: `Saved profile ${label}` }));
+    }
   };
 
   const duplicateProfile = (profile: ProfileFolder) => {
@@ -238,6 +250,9 @@ export function ProfileStackEditor() {
   };
 
   const deleteProfile = (profileId: string) => {
+    const previous = state;
+    const label =
+      state.userProfiles.find((p) => p.manifest.id === profileId)?.manifest.label ?? profileId;
     const settingsByProfile = { ...state.settingsByProfile };
     delete settingsByProfile[profileId];
     persistState({
@@ -249,6 +264,13 @@ export function ProfileStackEditor() {
         ? { activeProfileId: null, stack: [], base: {} }
         : {}),
     });
+    toast.add(
+      buildSuccessToast({
+        title: t('panelStates.profileDeleted', { label }),
+        undoLabel: t('panelStates.undo'),
+        onUndo: () => persistState(previous),
+      }),
+    );
   };
 
   const setExtends = async (profile: ProfileFolder, parentId: string | null) => {

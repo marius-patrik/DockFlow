@@ -5,8 +5,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight, FolderPlus, Search, SquarePen } from '@/components/AnimatedIcon';
 import { setFileTreeActions } from '@/components/FileTreeShared';
-import { isUnauthorized, PanelEmpty, PanelError, SignInRequired } from '@/components/PanelStates';
-import { Button } from '@/components/ui/button';
+import { isUnauthorized, PanelError, SignInRequired } from '@/components/PanelStates';
+import { TeachEmptyState } from '@/components/panel-states/TeachEmptyState';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -656,27 +656,19 @@ export function FileTree({
               onRetry={() => void root.refetch()}
             />
           ) : visibleEntries(root.data.entries).length === 0 ? (
-            <PanelEmpty
+            <TeachEmptyState
               icon={<FolderPlus />}
-              title="Empty project"
-              description="Create a file or folder to get started."
-            >
-              <div className="flex flex-wrap justify-center gap-2">
-                <Button
-                  size="sm"
-                  onClick={() => openDialog({ kind: 'create-file', parentPath: '' })}
-                >
-                  <FilePlus2 /> New file
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => openDialog({ kind: 'create-folder', parentPath: '' })}
-                >
-                  <FolderPlus /> New folder
-                </Button>
-              </div>
-            </PanelEmpty>
+              title={t('panelStates.emptyProjectTitle')}
+              purpose={t('panelStates.emptyProjectPurpose')}
+              primary={{
+                label: t('panelStates.newFile'),
+                onAction: () => openDialog({ kind: 'create-file', parentPath: '' }),
+              }}
+              secondary={{
+                label: t('panelStates.newFolder'),
+                onAction: () => openDialog({ kind: 'create-folder', parentPath: '' }),
+              }}
+            />
           ) : (
             groupNestedEntries(
               sortExplorerEntries(visibleEntries(root.data.entries), sortOrder),
