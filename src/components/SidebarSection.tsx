@@ -1,7 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { Music2 } from 'lucide-react';
-import { lazy, type ReactNode, Suspense, useMemo, useState } from 'react';
+import {
+  lazy,
+  type ReactNode,
+  Suspense,
+  type UIEvent,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Check,
@@ -46,6 +55,11 @@ import { useKeyCommand } from '@/lib/keybindings';
 import { closePanelById, openPanel } from '@/lib/layout';
 import { requestLineReveal, scanSymbols } from '@/lib/outline';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
+import { resolveSidebarSectionState } from '@/lib/sidebar-section-state/resolve-sidebar-section-state';
+import {
+  type SidebarSectionPatch,
+  updateSidebarSectionState,
+} from '@/lib/sidebar-section-state/update-sidebar-section-state';
 import { useTRPC } from '@/lib/trpc';
 import { useActiveFilePath, useAppStore } from '@/store/app-store';
 
@@ -163,6 +177,81 @@ export function SidebarSection() {
     timeline: useSetting<boolean>('general.explorerTimeline') === true,
   };
 
+  // Section memory per workspace (UX §20 Shell): stacked-section
+  // expansion and the view's scroll position survive view switches,
+  // sidebar collapse and reload, keyed by the active workspace.
+  const workspaceId = useAppStore((state) => state.activeRepo.id);
+  const storedMemory = useSetting<unknown>('general.sidebarSectionState');
+  const memory = resolveSidebarSectionState(storedMemory)[workspaceId];
+  const memoryRef = useRef(storedMemory);
+  memoryRef.current = storedMemory;
+  const persistMemory = (patch: SidebarSectionPatch) => {
+    const next = updateSidebarSectionState(memoryRef.current, workspaceId, patch);
+    memoryRef.current = next;
+    updateSettingsValues({ 'general.sidebarSectionState': next });
+  };
+  const toggleSection = (sectionId: string, open: boolean) =>
+    persistMemory({ expanded: { [sectionId]: open } });
+
+  // Scroll: capture the primary scrollable's position (debounced write,
+  // flushed on view/workspace switch and unmount), restore it when the
+  // view returns — async content gets a second attempt, and a user
+  // scroll in between always wins over the restore.
+  const contentRef = useRef<HTMLDivElement>(null);
+  const pendingScroll = useRef<{ view: SidebarSectionView; top: number } | null>(null);
+  const scrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const userScrolled = useRef(false);
+  const flushScroll = () => {
+    if (scrollTimer.current) clearTimeout(scrollTimer.current);
+    scrollTimer.current = null;
+    const pending = pendingScroll.current;
+    pendingScroll.current = null;
+    if (pending) persistMemory({ scroll: { [pending.view]: pending.top } });
+  };
+  const flushRef = useRef(flushScroll);
+  flushRef.current = flushScroll;
+  const savedScroll = memory?.scroll[view] ?? 0;
+  const restoreKey = `${workspaceId}:${view}`;
+  // Flush pending scroll when the view/workspace changes or unmounts.
+  useEffect(() => {
+    void restoreKey;
+    return () => flushRef.current();
+  }, [restoreKey]);
+  useEffect(() => {
+    userScrolled.current = false;
+    if (!savedScroll || !restoreKey) return;
+    const restore = () => {
+      if (userScrolled.current || !contentRef.current) return;
+      const candidates = contentRef.current.querySelectorAll<HTMLElement>(
+        '[data-slot="scroll-area-viewport"], .overflow-y-auto, .overflow-auto',
+      );
+      let primary: HTMLElement | null = null;
+      for (const candidate of candidates) {
+        if (
+          candidate.scrollHeight > candidate.clientHeight &&
+          (!primary || candidate.scrollHeight > primary.scrollHeight)
+        ) {
+          primary = candidate;
+        }
+      }
+      if (primary) primary.scrollTop = savedScroll;
+    };
+    const frame = requestAnimationFrame(restore);
+    const retry = setTimeout(restore, 350);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(retry);
+    };
+  }, [restoreKey, savedScroll]);
+  const captureScroll = (event: UIEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement;
+    if (typeof target.scrollTop !== 'number' || target === contentRef.current) return;
+    userScrolled.current = true;
+    pendingScroll.current = { view, top: target.scrollTop };
+    if (scrollTimer.current) clearTimeout(scrollTimer.current);
+    scrollTimer.current = setTimeout(() => flushRef.current(), 800);
+  };
+
   // Collapsed rail (audit UX 8): the section used to vanish entirely.
   // Show its view icon; clicking expands the sidebar back to the section.
   if (sidebarState === 'collapsed') {
@@ -242,7 +331,11 @@ export function SidebarSection() {
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <SidebarGroupContent className="flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden">
+      <SidebarGroupContent
+        ref={contentRef}
+        onScrollCapture={captureScroll}
+        className="flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden"
+      >
         {duplicatedInTab ? (
           <div className="flex flex-col items-start gap-1 px-2 py-2 text-xs text-muted-foreground">
             <ActiveIcon className="size-4" />
@@ -253,7 +346,11 @@ export function SidebarSection() {
           </div>
         ) : view === 'files' ? (
           explorerSections.openEditors || explorerSections.outline || explorerSections.timeline ? (
-            <ExplorerSections {...explorerSections} />
+            <ExplorerSections
+              {...explorerSections}
+              expanded={memory?.expanded ?? {}}
+              onToggleSection={toggleSection}
+            />
           ) : (
             <FileTree density="compact" />
           )
@@ -296,17 +393,21 @@ export function SidebarSection() {
   );
 }
 
-/** Collapsible stacked section (Open Editors / Explorer / Outline / Timeline). */
+/** Collapsible stacked section (Open Editors / Explorer / Outline / Timeline).
+ * Expansion is controlled by the caller so it persists per workspace. */
 function StackedSection({
   title,
   grow,
+  open,
+  onToggle,
   children,
 }: {
   title: string;
   grow?: boolean;
+  open: boolean;
+  onToggle: (open: boolean) => void;
   children: ReactNode;
 }) {
-  const [open, setOpen] = useState(true);
   const Chevron = open ? ChevronDown : ChevronRight;
   return (
     <div
@@ -318,7 +419,7 @@ function StackedSection({
       <button
         type="button"
         aria-expanded={open}
-        onClick={() => setOpen(!open)}
+        onClick={() => onToggle(!open)}
         className="flex h-(--sidebar-header-height,1.5rem) w-full shrink-0 items-center gap-1 px-2 text-left text-(length:--sidebar-header-font-size,0.75rem) font-(--sidebar-header-font-weight,500) tracking-(--sidebar-header-letter-spacing,normal) [text-transform:var(--sidebar-header-transform,none)] text-sidebar-foreground/70 hover:bg-accent hover:text-accent-foreground"
       >
         <Chevron className="size-3.5 shrink-0" />
@@ -444,11 +545,19 @@ function ExplorerSections({
   openEditors,
   outline,
   timeline,
+  expanded,
+  onToggleSection,
 }: {
   openEditors: boolean;
   outline: boolean;
   timeline: boolean;
+  expanded: Record<string, boolean>;
+  onToggleSection: (sectionId: string, open: boolean) => void;
 }) {
+  const section = (sectionId: string) => ({
+    open: expanded[sectionId] !== false,
+    onToggle: (open: boolean) => onToggleSection(sectionId, open),
+  });
   const { t } = useTranslation();
   // The sidebar view header above already says Explorer; the stacked
   // tree section is the workspace folder (VS Code shows the folder
@@ -457,22 +566,28 @@ function ExplorerSections({
   return (
     <div className="flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden">
       {openEditors ? (
-        <StackedSection title={t('explorer.openEditors', { defaultValue: 'Open Editors' })}>
+        <StackedSection
+          title={t('explorer.openEditors', { defaultValue: 'Open Editors' })}
+          {...section('open-editors')}
+        >
           <OpenEditorsView />
         </StackedSection>
       ) : null}
-      <StackedSection title={workspaceLabel} grow>
+      <StackedSection title={workspaceLabel} grow {...section('explorer')}>
         <FileTree density="compact" />
       </StackedSection>
       {outline ? (
-        <StackedSection title={t('outline', { defaultValue: 'Outline' })}>
+        <StackedSection title={t('outline', { defaultValue: 'Outline' })} {...section('outline')}>
           <div className="max-h-56 min-h-0 overflow-hidden">
             <OutlineView />
           </div>
         </StackedSection>
       ) : null}
       {timeline ? (
-        <StackedSection title={t('explorer.timeline', { defaultValue: 'Timeline' })}>
+        <StackedSection
+          title={t('explorer.timeline', { defaultValue: 'Timeline' })}
+          {...section('timeline')}
+        >
           <TimelineView />
         </StackedSection>
       ) : null}

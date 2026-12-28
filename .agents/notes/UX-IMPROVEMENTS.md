@@ -779,7 +779,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   980/760/560px, lowest first, sidebar exempt; editor items tiered
   language 60 > indentation 30 > encoding 20 > EOL 10; unit tests.)
 - [ ] **P1** Sidebar sections remember scroll/expansion per workspace;
-  drag between sections where meaningful.
+  drag between sections where meaningful. (Expansion + view scroll now
+  persist per workspace in the account-synced settings record
+  `general.sidebarSectionState`, restored on view/workspace return;
+  drag between sections remains, so the box stays open.)
 - [x] **P2** Window title/favicon reflect active panel + dirty state.
   (Phase 8, docs/plans/ux-phase8.md: title `[● ]panel — workspace —
   Dockflow`, theme-coloured SVG favicon with dirty dot, beforeunload
