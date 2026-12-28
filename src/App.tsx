@@ -134,6 +134,7 @@ import {
 } from '@/lib/layout';
 
 import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
+import { saveWithConflictRetry } from '@/lib/save-queue/save-with-conflict-retry';
 import {
   applySettings,
   getSettingsValues,
@@ -189,10 +190,15 @@ function useLayoutSync() {
       queue.enqueue(async () => {
         if (!isCurrentAccount(epoch)) return;
         reportSyncStart();
-        const result = await client.layouts.save.mutate({
-          data: { ...blob },
-          baseUpdatedAt: layoutBaseRef.current,
-        });
+        // A 409 means the stored layout moved past our base (another
+        // tab/device, or our own earlier save): re-read the current
+        // base and retry this blob against it silently instead of
+        // surfacing a conflict for a layout the user is looking at.
+        const result = await saveWithConflictRetry(
+          (baseUpdatedAt) => client.layouts.save.mutate({ data: { ...blob }, baseUpdatedAt }),
+          async () => (await client.layouts.get.query()).updatedAt ?? undefined,
+          layoutBaseRef.current,
+        );
         reportSyncSuccess();
         layoutBaseRef.current = result.updatedAt;
         if (isCurrentAccount(epoch)) {
@@ -1534,26 +1540,17 @@ export default function App() {
   );
 }
 import { PinnedActivityBar, PinnedAppsHost, usePinnedPlacement } from '@/components/PinnedApps';
-import i18n from '@/i18n';
-import { EDITOR_ACTION_COMMANDS, runEditorAction } from '@/lib/editor-actions';
-import { APP_VERSION } from '@/lib/help/app-version';
-import { handleKeybindingEvent, registerCommand, runCommandById } from '@/lib/keybindings';
-  activatePanelById,
-  editorPanelId,
-  focusFirstEditorGroup,
-  moveActivePanelToSecondarySidebar,
-import { requestLineReveal } from '@/lib/outline';
-import { PALETTE_OPEN_EVENT, requestPaletteOpen } from '@/lib/palette/palette-open-request';
-import { replaceDynamicCommands } from '@/lib/palette/replace-dynamic-commands';
-import { navigateShellPanelHistory, recordShellPanelActivation } from '@/lib/panel-history';
+import { WindowModeIndicator } from '@/components/WindowModeIndicator';
+  toggleWindowMode,
+  applyLayoutPresetByIndex,
+  cycleDisplayZones,
+  moveActivePanelToAdjacentDisplayZone,
+  saveLayoutPreset,
+  snapActivePanelToDisplayZone,
+  cycleWindowFocusModeSetting,
+  navigateFocusHistory,
+  stackWindowById,
 import { isPinnedActivityBarSide } from '@/lib/pinned-placement';
-import { SNIPPETS_PATH, SNIPPETS_TEMPLATE } from '@/lib/snippets/parse-code-snippets';
-  parseWorkspaceSymbolResults,
-  WORKSPACE_SYMBOL_QUERY,
-} from '@/lib/symbols/parse-workspace-symbol-results';
-import { parseWorkspaceTasks } from '@/lib/tasks/parse-workspace-tasks';
-import { runActiveToolbarAction, runToolbarAction } from '@/lib/toolbar';
-import { resolveUpdateChannel } from '@/lib/workbench-options/resolve-settings-batch4';
   const secondarySidebarSideSetting = useSetting<string>('general.secondarySidebarSide');
   const secondarySidebarWidthSetting = useSetting<number>('general.secondarySidebarWidth');
   const pinnedPlacement = usePinnedPlacement();
@@ -1583,6 +1580,92 @@ import { resolveUpdateChannel } from '@/lib/workbench-options/resolve-settings-b
     if (typeof secondarySidebarWidthSetting === 'number') {
       setSecondarySidebarWidth(secondarySidebarWidthSetting);
   }, [secondarySidebarWidthSetting]);
+        id: 'window.raise',
+        label: 'Raise window',
+        defaultBinding: 'mod+alt+pageup',
+          if (id) stackWindowById(id, 'raise');
+        id: 'window.lower',
+        label: 'Lower window',
+        defaultBinding: 'mod+alt+pagedown',
+          if (id) stackWindowById(id, 'lower');
+        id: 'window.bring-to-front',
+        label: 'Bring window to front',
+        defaultBinding: 'mod+alt+shift+pageup',
+          if (id) stackWindowById(id, 'front');
+        id: 'window.send-to-back',
+        label: 'Send window to back',
+        defaultBinding: 'mod+alt+shift+pagedown',
+          if (id) stackWindowById(id, 'back');
+        id: 'window.focus-back',
+        label: 'Focus previous window (history)',
+        defaultBinding: 'mod+alt+,',
+        handler: () => navigateFocusHistory(-1),
+        id: 'window.focus-forward',
+        label: 'Focus next window (history)',
+        defaultBinding: 'mod+alt+.',
+        handler: () => navigateFocusHistory(1),
+        id: 'window.move-mode',
+        label: 'Move window mode (arrows/hjkl, Enter to exit)',
+        defaultBinding: 'mod+alt+shift+m',
+        handler: () => toggleWindowMode('move'),
+        id: 'window.resize-mode',
+        label: 'Resize window mode (arrows/hjkl, Enter to exit)',
+        defaultBinding: 'mod+alt+shift+r',
+        handler: () => toggleWindowMode('resize'),
+        id: 'window.cycle-focus-mode',
+        label: 'Cycle window focus mode',
+        handler: () => cycleWindowFocusModeSetting(),
+        id: 'window.save-layout-preset',
+        label: 'Save layout preset',
+        handler: () => saveLayoutPreset(),
+      ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) =>
+          id: `window.apply-layout-preset-${n}`,
+          label: `Apply layout preset ${n}`,
+          handler: () => applyLayoutPresetByIndex(n - 1),
+        id: 'window.cycle-display-zones',
+        label: 'Cycle display zones layout',
+        handler: () => cycleDisplayZones(),
+        id: 'window.move-to-next-display',
+        label: 'Move window to next display zone',
+        defaultBinding: 'mod+alt+shift+]',
+        handler: () => moveActivePanelToAdjacentDisplayZone(1),
+        id: 'window.move-to-previous-display',
+        label: 'Move window to previous display zone',
+        defaultBinding: 'mod+alt+shift+[',
+        handler: () => moveActivePanelToAdjacentDisplayZone(-1),
+      ...[1, 2, 3, 4].map((n) =>
+          id: `window.snap-to-display-${n}`,
+          label: `Snap window to display zone ${n}`,
+          handler: () => snapActivePanelToDisplayZone(n - 1),
+            {pinnedSurfaceFirst && !zenMode ? pinnedSurface : null}
+                    pinnedTabs={{
+                      enabled: true,
+                      compact: getSettingsValues()['editor.pinnedTabSizing'] === 'compact',
+                      contextMenuItem: false,
+            {!pinnedSurfaceFirst && !zenMode ? pinnedSurface : null}
+      <WindowModeIndicator />
+        const result = await client.layouts.save.mutate({
+          data: { ...blob },
+          baseUpdatedAt: layoutBaseRef.current,
+import i18n from '@/i18n';
+import { EDITOR_ACTION_COMMANDS, runEditorAction } from '@/lib/editor-actions';
+import { APP_VERSION } from '@/lib/help/app-version';
+import { handleKeybindingEvent, registerCommand, runCommandById } from '@/lib/keybindings';
+  activatePanelById,
+  editorPanelId,
+  focusFirstEditorGroup,
+  moveActivePanelToSecondarySidebar,
+import { requestLineReveal } from '@/lib/outline';
+import { PALETTE_OPEN_EVENT, requestPaletteOpen } from '@/lib/palette/palette-open-request';
+import { replaceDynamicCommands } from '@/lib/palette/replace-dynamic-commands';
+import { navigateShellPanelHistory, recordShellPanelActivation } from '@/lib/panel-history';
+import { SNIPPETS_PATH, SNIPPETS_TEMPLATE } from '@/lib/snippets/parse-code-snippets';
+  parseWorkspaceSymbolResults,
+  WORKSPACE_SYMBOL_QUERY,
+} from '@/lib/symbols/parse-workspace-symbol-results';
+import { parseWorkspaceTasks } from '@/lib/tasks/parse-workspace-tasks';
+import { runActiveToolbarAction, runToolbarAction } from '@/lib/toolbar';
+import { resolveUpdateChannel } from '@/lib/workbench-options/resolve-settings-batch4';
   // Placement to restore when the activity bar is toggled back on.
   const lastPinnedPlacement = useRef('activity-bar');
           ['git.branch-command', 'Create branch', 'git.new-branch'],
@@ -1765,9 +1848,3 @@ import { resolveUpdateChannel } from '@/lib/workbench-options/resolve-settings-b
       window.removeEventListener(PALETTE_OPEN_EVENT, onOpenPalette);
   }, [client]);
       className={`${resolvedTheme === 'dark' ? 'dark' : 'light'} h-dvh bg-(--shell-background) text-(--shell-foreground)`}
-            {pinnedSurfaceFirst && !zenMode ? pinnedSurface : null}
-                    pinnedTabs={{
-                      enabled: true,
-                      compact: getSettingsValues()['editor.pinnedTabSizing'] === 'compact',
-                      contextMenuItem: false,
-            {!pinnedSurfaceFirst && !zenMode ? pinnedSurface : null}

@@ -37,7 +37,10 @@
       "terminal",
       "chat",
       "browser",
-      "document"
+      "document",
+      "data",
+      "image",
+      "keychain"
     ],
     "editor.fontSize": 15,
     "editor.tabSize": 4,
@@ -196,10 +199,10 @@
     "general.explorerOutline": false,
     "general.explorerTimeline": false,
     "general.centeredLayout": false,
+    "window.title": "${rootName} — ${activeEditorShort}",
     "workbench.treeIndent": 12,
     "workbench.treeRenderIndentGuides": "onHover",
     "workbench.fontAliasing": "antialiased",
-    "window.title": "${rootName} — ${activeEditorShort}",
     "explorer.fileNesting.enabled": false,
     "explorer.fileNesting.expand": true,
     "git.autofetch": true,
