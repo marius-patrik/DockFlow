@@ -272,6 +272,7 @@ export default {
       commands: 'Príkazy',
       panels: 'Panely',
       files: 'Súbory',
+      conversations: 'Konverzácie',
       settings: 'Nastavenia',
       help: 'Pomocník',
     },

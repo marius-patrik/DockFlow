@@ -4,7 +4,8 @@
  * without retyping. Layout/profile/git/account actions are commands
  * in the user's mental model, so they ride the Commands scope.
  */
-export type PaletteScope = 'all' | 'commands' | 'panels' | 'files' | 'settings' | 'help';
+export type PaletteScope =
+  'all' | 'commands' | 'panels' | 'files' | 'conversations' | 'settings' | 'help';
 
 export type PaletteGroup =
   | 'panel-actions'
@@ -16,6 +17,7 @@ export type PaletteGroup =
   | 'account'
   | 'settings'
   | 'help'
+  | 'conversations'
   | 'files';
 
 export const PALETTE_SCOPES: PaletteScope[] = [
@@ -23,6 +25,7 @@ export const PALETTE_SCOPES: PaletteScope[] = [
   'commands',
   'panels',
   'files',
+  'conversations',
   'settings',
   'help',
 ];
@@ -31,6 +34,7 @@ export const PALETTE_SCOPE_GROUPS: Record<Exclude<PaletteScope, 'all'>, PaletteG
   commands: ['panel-actions', 'commands', 'layout', 'profiles', 'git', 'account'],
   panels: ['panels'],
   files: ['files'],
+  conversations: ['conversations'],
   settings: ['settings'],
   help: ['help'],
 };

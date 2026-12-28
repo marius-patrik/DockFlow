@@ -272,6 +272,7 @@ export default {
       commands: 'Commands',
       panels: 'Panels',
       files: 'Files',
+      conversations: 'Conversations',
       settings: 'Settings',
       help: 'Help',
     },

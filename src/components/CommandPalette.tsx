@@ -4,6 +4,7 @@ import {
   ClipboardList,
   Columns2,
   Keyboard,
+  MessageSquare,
   PanelBottom,
   PanelLeft,
   PictureInPicture2,
@@ -22,6 +23,7 @@ import {
   Search,
   X,
 } from '@/components/AnimatedIcon';
+import { saveMirror } from '@/components/chat/api';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { ShortcutChips } from '@/components/ShortcutChips';
 import {
@@ -161,6 +163,13 @@ export function CommandPalette({
     enabled: open && !argumentStep && Boolean(session) && debounced.length >= 2,
   });
 
+  // Conversations scope (UX §2): search Agent conversations by title
+  // from the same omnibar; selecting one opens it in the Agent panel.
+  const conversationSearch = useQuery({
+    ...trpc.chat.conversations.list.queryOptions(),
+    enabled: open && !argumentStep && Boolean(session) && debounced.length >= 2,
+  });
+
   const gitAction = (label: string) => ({
     onSuccess: async (data: { output: string }) => {
       toast.add({ title: label, description: data.output.trim() || 'Done' });
@@ -270,6 +279,14 @@ export function CommandPalette({
   const helpIndex = useMemo(() => buildHelpSearchIndex((key) => t(key)), [t]);
   const helpItems = argumentStep ? [] : searchHelpEntries(helpIndex, query);
   const fileResults = fileSearch.data?.results ?? [];
+  const conversationItems =
+    query && !argumentStep
+      ? byScore(
+          conversationSearch.data ?? [],
+          (conversation) => `conversation-${conversation.id}`,
+          (conversation) => conversation.title.trim() || 'Untitled conversation',
+        ).slice(0, 8)
+      : [];
   const panelActions = byScore(
     flattenToolbarActions(contributions).filter(({ action }) => !action.disabled),
     ({ action }) => `action-${action.id}`,
@@ -307,6 +324,7 @@ export function CommandPalette({
     settings: settingsItems.length,
     help: helpItems.length,
     files: fileResults.length,
+    conversations: conversationItems.length,
   });
   const shows = (group: Parameters<typeof scopeShowsGroup>[1]) => scopeShowsGroup(scope, group);
 
@@ -319,6 +337,7 @@ export function CommandPalette({
     settingsItems.length === 0 &&
     helpItems.length === 0 &&
     fileResults.length === 0 &&
+    conversationItems.length === 0 &&
     profileItems.length === 0 &&
     !signOutVisible;
 
@@ -647,6 +666,35 @@ export function CommandPalette({
                 ))}
               </CommandGroup>
             </>
+          ) : null}
+          {shows('conversations') && conversationItems.length > 0 ? (
+            <CommandGroup heading={t('omnibar.scope.conversations')}>
+              {conversationItems.map((conversation) => (
+                <CommandItem
+                  key={conversation.id}
+                  value={`conversation-${conversation.id}`}
+                  onSelect={() =>
+                    run(`conversation-${conversation.id}`, () => {
+                      saveMirror({ selectedId: conversation.id });
+                      openPanel('chat');
+                    })
+                  }
+                >
+                  <MessageSquare />
+                  <span className="min-w-0 flex-1 truncate">
+                    {conversation.title.trim() || t('launchpad.untitledChat')}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    {Number.isNaN(Date.parse(conversation.updatedAt))
+                      ? conversation.kind
+                      : new Intl.DateTimeFormat(undefined, {
+                          day: 'numeric',
+                          month: 'short',
+                        }).format(new Date(conversation.updatedAt))}
+                  </span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
           ) : null}
           {shows('files') && fileResults.length > 0 ? (
             <CommandGroup heading="Files">

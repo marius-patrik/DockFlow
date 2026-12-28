@@ -25,11 +25,14 @@ describe('palette scope chips', () => {
     expect(scopeShowsGroup('settings', 'settings')).toBe(true);
     expect(scopeShowsGroup('help', 'help')).toBe(true);
     expect(scopeShowsGroup('panels', 'panels')).toBe(true);
+    expect(scopeShowsGroup('conversations', 'conversations')).toBe(true);
+    expect(scopeShowsGroup('conversations', 'files')).toBe(false);
   });
 
   test('tab cycling wraps in both directions', () => {
     expect(nextPaletteScope('all', 1)).toBe('commands');
     expect(nextPaletteScope('help', 1)).toBe('all');
+    expect(nextPaletteScope('files', 1)).toBe('conversations');
     expect(nextPaletteScope('all', -1)).toBe('help');
     expect(nextPaletteScope('files', -1)).toBe('panels');
   });
@@ -43,10 +46,12 @@ describe('palette scope chips', () => {
       files: 5,
       settings: 2,
       help: 1,
+      conversations: 2,
     });
     expect(counts.commands).toBe(6);
     expect(counts.panels).toBe(4);
     expect(counts.files).toBe(5);
-    expect(counts.all).toBe(18);
+    expect(counts.conversations).toBe(2);
+    expect(counts.all).toBe(20);
   });
 });

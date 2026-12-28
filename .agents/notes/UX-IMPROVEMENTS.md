@@ -153,8 +153,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   previews. (Scope chips All/Commands/Panels/Files/Settings/Help with
   per-chip counts, Tab/Shift+Tab cycling, reset on close —
   `src/lib/palette/palette-scope.ts`, unit tests palette-scope;
-  file/settings/help results already preview path/section. Remaining:
-  history/tables/conversations scopes.)
+  file/settings/help results already preview path/section.
+  Conversations scope searches Agent conversations by title with
+  updated-date preview and opens the selected conversation.
+  Remaining: history/tables scopes.)
 - [ ] **P1** Breadcrumbs/location always answer "where am I": workspace,
   panel, file path, branch, database — one click each to navigate.
 - [ ] **P1** Recently used + favourites across panels (files, chats,
