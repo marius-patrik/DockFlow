@@ -63,8 +63,9 @@ import { useAppStore } from '@/store/app-store';
 /**
  * Pinned apps surfaces (general.pinnedPlacement):
  * - sidebar: the pinned-list shell element (shell-elements.tsx)
- * - activity-bar: VS Code-style vertical icon rail as a section of
- *   the one shell sidebar (docs/plans/one-shell-sidebar.md)
+ * - activity-bar: VS Code-style vertical icon bar on either edge,
+ *   independent of the main sidebar's side, as a section of the one
+ *   shell sidebar (docs/plans/one-shell-sidebar.md)
  * - activity-bar-top/bottom: horizontal activity bar; bottom +
  *   centred alignment + omnibar in the bar is the Windows taskbar
  *   look — general customisation, no taskbar component
@@ -618,6 +619,108 @@ function DockSeparator({ horizontal }: { horizontal: boolean }) {
   );
 }
 
+/** Measured extent of an element along one axis (rail overflow menu). */
+function useAxisExtent(axis: 'width' | 'height', enabled: boolean) {
+  const ref = useRef<HTMLElement | null>(null);
+  const [extent, setExtent] = useState(0);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || !enabled) return;
+    const measure = () => setExtent(axis === 'width' ? element.clientWidth : element.clientHeight);
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    measure();
+    return () => observer.disconnect();
+  }, [axis, enabled]);
+  return { ref, extent };
+}
+
+function computedPx(element: HTMLElement | null, name: string, fallback: number): number {
+  if (!element) return fallback;
+  const value = Number.parseFloat(getComputedStyle(element).getPropertyValue(name));
+  return Number.isFinite(value) && value > 0 ? value : fallback;
+}
+
+/**
+ * Overflow button + menu for general.railOverflow = menu: the pinned
+ * tail that does not fit, with icon/title/badge/active state.
+ */
+function RailOverflowMenu({
+  overflow,
+  activePanelId,
+  panelIds,
+  changedCount,
+  githubUnreadCount,
+  buttonSize,
+  iconSize,
+  horizontal,
+  menuSide,
+}: {
+  overflow: PanelId[];
+  activePanelId: string | null;
+  panelIds: string[];
+  changedCount: number;
+  githubUnreadCount: number;
+  buttonSize: number | string;
+  iconSize: number;
+  horizontal: boolean;
+  menuSide: 'top' | 'right' | 'bottom' | 'left';
+}) {
+  const { t } = useTranslation();
+  if (overflow.length === 0) return null;
+  const label = t('launchpad.railOverflowMore', { defaultValue: 'More pinned apps' });
+  const Chevron = horizontal ? ChevronRight : ChevronDown;
+  return (
+    <DropdownMenu>
+      <Tip content={label} side={menuSide}>
+        <DropdownMenuTrigger
+          render={
+            <button
+              type="button"
+              data-rail-overflow-button=""
+              aria-label={label}
+              className="relative flex shrink-0 items-center justify-center rounded-(--radius) text-shell-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              style={{ width: buttonSize, height: buttonSize }}
+            >
+              <Chevron size={iconSize} animateOnHover />
+              <span className="absolute top-1 right-1 rounded-full bg-primary px-1 text-[9px] leading-3.5 text-primary-foreground">
+                {overflow.length}
+              </span>
+            </button>
+          }
+        />
+      </Tip>
+      <DropdownMenuContent side={menuSide} align="start" className="w-52">
+        {overflow.map((id) => {
+          const Icon = PANEL_ICONS[id];
+          const badge = id === 'git' ? changedCount : id === 'github' ? githubUnreadCount : 0;
+          const isActive = activePanelId === id;
+          return (
+            <DropdownMenuItem
+              key={id}
+              data-highlight-active={isActive || undefined}
+              aria-checked={isActive}
+              onClick={() => openPanel(id)}
+              onMouseEnter={() => prefetchPanel(id)}
+            >
+              <Icon size={16} />
+              <span className="flex-1">{panelTitle(id)}</span>
+              {badge > 0 ? <span className="text-xs text-muted-foreground">{badge}</span> : null}
+              {panelIds.includes(id) ? (
+                <span
+                  aria-hidden
+                  className="size-1.5 rounded-full"
+                  style={{ background: 'var(--dock-indicator-background, var(--primary))' }}
+                />
+              ) : null}
+            </DropdownMenuItem>
+          );
+        })}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 /** VS Code-style activity rail: a section of the one shell sidebar,
  * rendered inside AppSidebar (never a separate surface). Geometry/
  * colours come from --activitybar-* theme vars (defaults: 44px bar,
@@ -857,6 +960,31 @@ export function PinnedFloatingDock() {
     hasRecents: recents.length > 0,
     showSettings: dock.showSettings,
   });
+  const [viewport, setViewport] = useState(() => ({
+    width: window.innerWidth,
+    height: window.innerHeight,
+  }));
+  useEffect(() => {
+    if (dock.railOverflow !== 'menu') return;
+    const onResize = () => setViewport({ width: window.innerWidth, height: window.innerHeight });
+    window.addEventListener('resize', onResize);
+    onResize();
+    return () => window.removeEventListener('resize', onResize);
+  }, [dock.railOverflow]);
+  const horizontalDock = position === 'bottom' || position === 'top';
+  const partition =
+    dock.railOverflow === 'menu'
+      ? partitionRailOverflow({
+          ids: pinned,
+          activeId: activePanelId,
+          available: (horizontalDock ? viewport.width : viewport.height) - 2 * offset - 16,
+          itemExtent: size,
+          gap: 4,
+          reserved:
+            (recents.length + (dock.showSettings ? 1 : 0)) * (size + 4) +
+            (separators.beforeRecents || separators.beforeSettings ? 9 : 0),
+        })
+      : { visible: pinned, overflow: [] as PanelId[] };
   const [scales, setScales] = useState<Record<string, number>>({});
   const [revealed, setRevealed] = useState(false);
   const revealTimer = useRef<number | undefined>(undefined);
@@ -1008,6 +1136,17 @@ export function PinnedFloatingDock() {
           transformOrigin={geo.origin}
         />
       ))}
+      <RailOverflowMenu
+        overflow={partition.overflow}
+        activePanelId={activePanelId}
+        panelIds={panelIds}
+        changedCount={changedCount}
+        githubUnreadCount={githubUnreadCount}
+        buttonSize={size}
+        iconSize={Math.round(size * 0.55)}
+        horizontal={horizontal}
+        menuSide={geo.tooltipSide}
+      />
       {dock.showSettings ? (
         <>
           {separators.beforeSettings ? <DockSeparator horizontal={horizontal} /> : null}
@@ -1106,6 +1245,25 @@ export function PinnedActivityBarHorizontal({ position }: { position: 'top' | 'b
   const drag = usePinnedDragReorder(pinnedPanels);
   const outline = useEditOutline();
   const SettingsIcon = PANEL_ICONS.settings;
+  const rail = useAxisExtent('width', railOverflow === 'menu');
+  const partition =
+    railOverflow === 'menu' && rail.extent > 0
+      ? partitionRailOverflow({
+          ids: pinned,
+          activeId: activePanelId,
+          available: rail.extent,
+          itemExtent: labels
+            ? 112
+            : Math.min(
+                computedPx(rail.ref.current, '--activitybar-button-size', 40) *
+                  (compact ? 0.75 : 1),
+                computedPx(rail.ref.current, '--activitybar-horizontal-height', 35) *
+                  (compact ? 0.75 : 1),
+              ),
+          gap: computedPx(rail.ref.current, '--activitybar-gap', 0),
+          reserved: recents.length * 40 + (separators.beforeRecents ? 9 : 0),
+        })
+      : { visible: pinned, overflow: [] as PanelId[] };
   return (
     <nav
       ref={barRef}
@@ -1132,7 +1290,6 @@ export function PinnedActivityBarHorizontal({ position }: { position: 'top' | 'b
       }}
     >
       <ActivityBarOmnibar />
-      {align === 'center' ? <div className="flex-1" /> : null}
       {startButton ? (
         <ExtraButton
           label="Apps / command palette"
@@ -1149,7 +1306,10 @@ export function PinnedActivityBarHorizontal({ position }: { position: 'top' | 'b
           rail.ref.current = element;
         }}
         className="flex min-w-0 flex-1 items-center"
-        style={{ gap: 'var(--activitybar-gap)' }}
+        style={{
+          gap: 'var(--activitybar-gap)',
+          justifyContent: align === 'center' ? 'center' : 'flex-start',
+        }}
       >
         {partition.visible.map((id) => (
           <PinnedAppButton

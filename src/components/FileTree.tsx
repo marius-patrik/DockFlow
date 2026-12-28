@@ -192,6 +192,7 @@ export function FileTree({
   const nestingPatterns = fileNestingEnabled
     ? parseFileNestingPatterns(nestingPatternSetting)
     : null;
+  const fileNestingExpand = useSetting<boolean>('explorer.fileNesting.expand') !== false;
   const [dragPath, setDragPath] = useState<string | null>(null);
   const [dropTargetPath, setDropTargetPath] = useState<string | null>(null);
   const workbench = resolveWorkbenchOptions({
@@ -670,6 +671,7 @@ export function FileTree({
           {entry.symlink ? (
             <span
               className="ml-auto shrink-0 text-[10px] text-muted-foreground"
+              role="img"
               aria-label="Symbolic link"
             >
               ↗
@@ -1077,6 +1079,7 @@ function DirectoryNode({
       {entry.symlink ? (
         <span
           className="ml-auto shrink-0 text-[10px] text-muted-foreground"
+          role="img"
           aria-label="Symbolic link"
         >
           ↗
@@ -1149,7 +1152,7 @@ function NestedFileNode({
   depth,
   renderEntry,
   autoRevealPath,
-  defaultOpen,
+  defaultOpen = false,
   children,
 }: {
   nested: NestedEntry<FileEntry>[];
@@ -1160,7 +1163,7 @@ function NestedFileNode({
     nested?: NestedEntry<FileEntry>[],
   ) => React.ReactNode;
   autoRevealPath: string | null;
-  defaultOpen: boolean;
+  defaultOpen?: boolean;
   children: (open: boolean, toggle: () => void) => React.ReactNode;
 }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -1174,18 +1177,3 @@ function NestedFileNode({
     </div>
   );
 }
-              decorationsColors &&
-                decorationFor(entry.path) &&
-                (decorationFor(entry.path) === 'U'
-                  ? 'text-success'
-                  : decorationFor(entry.path) === 'D'
-                    ? 'text-destructive line-through'
-                    : 'text-warning'),
-          initialOpen={fileNestingExpand}
-  initialOpen = false,
-  initialOpen?: boolean;
-  const [open, setOpen] = useState(initialOpen);
-              role="img"
-          role="img"
-  defaultOpen = false,
-  defaultOpen?: boolean;
