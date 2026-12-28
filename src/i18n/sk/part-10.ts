@@ -455,7 +455,7 @@ export default {
       notConnectedYet:
         'Zatiaľ nepripojené. Vyberte hostiteľa a spustite tok zariadenia pre jednorazový kód.',
       cancel: 'Zrušiť',
-      disconnect: 'Odpojiť',
+      disconnect: 'Odpojiť účet',
       done: 'Hotovo',
       close: 'Zavrieť',
       tryAgain: 'Skúsiť znova',
@@ -485,7 +485,7 @@ export default {
       title: 'Vzťahy',
       progress: '{{closed}}/{{total}} podúloh hotových ({{percent}} %)',
       parent: 'Rodič',
-      remove: 'Odobrať',
+      remove: 'Odobrať podúlohu',
       existingIssue: 'Existujúce issue',
       addExistingPlaceholder: 'Pridať existujúce: #12 alebo owner/repo#12',
       addSubIssue: 'Pridať podúlohu',

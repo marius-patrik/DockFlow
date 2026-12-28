@@ -1,7 +1,8 @@
 import { TRPCError } from '@trpc/server';
-import { desc, eq } from 'drizzle-orm';
+import { asc, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { conversations } from '../../db/schema';
+import { chatMessages, conversations } from '../../db/schema';
+import { branchTitle } from '../../lib/panel-ux/branch-title';
 import { protectedProcedure, requireDb, t } from '../procedure';
 import { ownedConversation } from './owned-conversation';
 import { serializeConversation } from './serialize-conversation';
@@ -52,6 +53,89 @@ export const conversationsRouter = t.router({
       const [row] = await db
         .update(conversations)
         .set({ title: input.title, updatedAt: new Date() })
+        .where(eq(conversations.id, input.id))
+        .returning();
+      if (!row) throw new TRPCError({ code: 'NOT_FOUND' });
+      return serializeConversation(row);
+    }),
+
+  /**
+   * Branch a chat conversation from an earlier message: a new conversation
+   * with the same model carrying copies of the first `messageCount`
+   * persisted messages (seq renumbered from 1, read cursor at the tip), so
+   * the fork can diverge without touching the original. Chat kind only —
+   * Assistant is the single pinned bridge conversation and an ACP fork
+   * would copy a transcript the new agent session never saw.
+   */
+  branch: protectedProcedure
+    .input(
+      z.object({
+        id: z.number().int(),
+        messageCount: z.number().int().min(1).max(10_000),
+        titleSuffix: z.string().max(50).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const source = await ownedConversation(ctx.session.user.id, input.id);
+      if (source.kind !== 'chat') {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'Only chat conversations can branch',
+        });
+      }
+      const db = requireDb();
+      return db.transaction(async (tx) => {
+        const copied = await tx
+          .select()
+          .from(chatMessages)
+          .where(eq(chatMessages.conversationId, source.id))
+          .orderBy(asc(chatMessages.id))
+          .limit(input.messageCount);
+        if (copied.length === 0) {
+          throw new TRPCError({
+            code: 'BAD_REQUEST',
+            message: 'Nothing to branch: the conversation has no saved messages yet',
+          });
+        }
+        const [row] = await tx
+          .insert(conversations)
+          .values({
+            userId: ctx.session.user.id,
+            title: branchTitle(source.title, input.titleSuffix ?? '(branch)'),
+            model: source.model,
+            kind: 'chat',
+            agentId: null,
+            lastSeq: copied.length,
+            lastReadSeq: copied.length,
+          })
+          .returning();
+        if (!row) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
+        await tx.insert(chatMessages).values(
+          copied.map((message, index) => ({
+            conversationId: row.id,
+            seq: index + 1,
+            role: message.role,
+            parts: message.parts,
+          })),
+        );
+        return { ...serializeConversation(row), messageCount: copied.length };
+      });
+    }),
+
+  setArchived: protectedProcedure
+    .input(z.object({ id: z.number().int(), archived: z.boolean() }))
+    .mutation(async ({ ctx, input }) => {
+      const owned = await ownedConversation(ctx.session.user.id, input.id);
+      if (owned.kind === 'assistant' || owned.kind === 'percy') {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'The pinned Assistant conversation cannot be archived',
+        });
+      }
+      const db = requireDb();
+      const [row] = await db
+        .update(conversations)
+        .set({ archivedAt: input.archived ? new Date() : null, updatedAt: new Date() })
         .where(eq(conversations.id, input.id))
         .returning();
       if (!row) throw new TRPCError({ code: 'NOT_FOUND' });

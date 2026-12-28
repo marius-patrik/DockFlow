@@ -6,7 +6,7 @@ export default {
     automationTestOk: 'Webhook delivered',
     automationTestFailed: 'Webhook delivery failed',
     automationDeleteHook: 'Delete hook',
-    automationHooksEmpty: 'No webhook hooks yet.',
+    automationHooksEmpty: 'No webhook hooks yet — add one above to receive playback events.',
     automationMcpTitle: 'MCP resources & prompts',
     automationMcpHint:
       'Every music.* procedure is an MCP tool; these resources and prompts are registered for agents.',

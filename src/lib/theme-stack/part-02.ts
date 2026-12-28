@@ -242,6 +242,8 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'terminal.profiles',
   'terminal.defaultProfile',
   'terminal.shellIntegration',
+  'terminal.bellAnnounce',
+  'terminal.screenReaderMode',
   'terminal.fontSize',
   // color
   'appearance.theme',

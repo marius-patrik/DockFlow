@@ -1,0 +1,54 @@
+import { describe, expect, test } from 'bun:test';
+import cs from '../../src/i18n/cs';
+import en from '../../src/i18n/en';
+import sk from '../../src/i18n/sk';
+import {
+  flattenTranslations,
+  type TranslationTree,
+} from '../../src/lib/i18n-parity/flatten-translations';
+import { personalityDay } from '../../src/lib/microcopy/personality-day';
+import {
+  PERSONALITY_LINE_COUNT,
+  personalityLineKey,
+} from '../../src/lib/microcopy/personality-line-key';
+
+// UX §4 (TODO row 39): personality in low-stakes copy — empty Agent
+// chat and browser new-tab page rotate a warm line daily in every
+// shipped locale; errors/security/private surfaces stay plain.
+describe('personality copy (UX §4)', () => {
+  test('the line is stable within a day and rotates across days', () => {
+    expect(personalityLineKey('chat', 100)).toBe(personalityLineKey('chat', 100));
+    const keys = [100, 101, 102].map((day) => personalityLineKey('chat', day));
+    expect(new Set(keys).size).toBe(PERSONALITY_LINE_COUNT);
+    expect(personalityLineKey('chat', 103)).toBe(personalityLineKey('chat', 100));
+  });
+
+  test('chat and new-tab surfaces show different slots on the same day', () => {
+    for (const day of [0, 1, 2, 100, 20_000]) {
+      expect(personalityLineKey('chat', day)).not.toBe(
+        personalityLineKey('newTab', day).replace('newTab', 'chat'),
+      );
+    }
+  });
+
+  test('every locale carries a distinct line for every slot', () => {
+    for (const locale of [en, cs, sk]) {
+      const flat = flattenTranslations(locale as TranslationTree);
+      for (const surface of ['chat', 'newTab']) {
+        const lines = Array.from(
+          { length: PERSONALITY_LINE_COUNT },
+          (_, index) => flat[`personality.${surface}${index}`],
+        );
+        for (const line of lines) expect(line?.trim().length).toBeGreaterThan(10);
+        expect(new Set(lines).size).toBe(PERSONALITY_LINE_COUNT);
+      }
+    }
+  });
+
+  test('the rotation seed advances by one per local day', () => {
+    const morning = new Date(2026, 11, 28, 9, 0);
+    const nextMorning = new Date(2026, 11, 29, 9, 0);
+    expect(personalityDay(nextMorning) - personalityDay(morning)).toBe(1);
+    expect(personalityDay(new Date(2026, 11, 28, 23, 59))).toBe(personalityDay(morning));
+  });
+});

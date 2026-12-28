@@ -388,7 +388,7 @@ export function ContextMenuEditor() {
                   {action.confirm ? ' · confirm' : ''}
                 </span>
               </span>
-              <Tip content="Delete custom action">
+              <Tip content="Delete custom action" consequence="Removes it from every context menu.">
                 <Button
                   size="icon"
                   aria-label="Delete custom action"

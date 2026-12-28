@@ -633,13 +633,15 @@ export function ReviewComments({
               variant="ghost"
               className="h-6 px-1.5 text-xs"
               disabled={deleteComment.isPending}
-              onClick={() => {
-                void requestConfirm({
-                  title: t('repository.thread.deleteReviewCommentQuestion'),
-                  destructive: true,
-                }).then((ok) => {
-                  if (ok) deleteComment.mutate({ owner, repo, commentId: item.id });
-                });
+              onClick={async () => {
+                if (
+                  await requestConfirm({
+                    title: t('repository.thread.deleteReviewCommentQuestion'),
+                    actionLabel: t('repository.thread.deleteReviewComment'),
+                    destructive: true,
+                  })
+                )
+                  deleteComment.mutate({ owner, repo, commentId: item.id });
               }}
             >
               <Trash2 className="size-3" /> {t('repository.thread.deleteReviewComment')}

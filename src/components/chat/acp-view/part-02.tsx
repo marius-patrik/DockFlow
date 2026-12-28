@@ -16,14 +16,23 @@ import {
 } from '@/components/ui/empty';
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
+import {
+  type AgentNotificationKind,
+  resolveAgentNotification,
+} from '@/lib/agent-notifications/resolve-agent-notification';
 import { useContextBus } from '@/lib/context-bus';
+import { openPanel } from '@/lib/layout/panels';
 import { formatCount } from '@/lib/number-format/format-count';
+import { permissionOptionScope } from '@/lib/panel-ux/permission-option-scope';
+import { quoteMessage } from '@/lib/panel-ux/quote-message';
 import { endpointUrl, getActiveRemoteServer } from '@/lib/remote-servers/active-endpoint';
 import { useTRPCClient } from '@/lib/trpc';
+import { useAppStore } from '@/store/app-store';
 import { type StoredMessage, useConversationHistory } from '../api';
 import { ChatComposer, MessageScroll } from '../composer';
 import { DraftRestoredNotice } from '../draft-restored-notice';
 import { MessageView, TypingIndicator } from '../message-view';
+import { SuggestedPrompts } from '../suggested-prompts';
 import { useChatDraft } from '../use-chat-draft';
 import type { AcpViewProps, Block, PermissionRequest, Phase } from './part-01';
 import { applyUpdate, asRecord, blocksToParts } from './part-01';
@@ -32,7 +41,7 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
   const { t } = useTranslation();
   const client = useTRPCClient();
   const { messages, setMessages, query } = useConversationHistory(conversation.id, true);
-  const { draft, setDraft, restored } = useChatDraft(`acp:${conversation.id}`);
+  const { draft, setDraft, appendDraft, restored } = useChatDraft(`acp:${conversation.id}`);
   const [phase, setPhase] = useState<Phase>('idle');
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [blocks, setBlocks] = useState<Block[]>([]);
@@ -47,6 +56,8 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
   messagesRef.current = messages;
   const sessionIdRef = useRef<string | null>(null);
   sessionIdRef.current = sessionId;
+  const permissionsRef = useRef<PermissionRequest[]>([]);
+  permissionsRef.current = permissions;
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
   const esRef = useRef<EventSource | null>(null);
@@ -58,6 +69,34 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
   onPersistedRef.current = onPersisted;
 
   const agentLabel = agent?.label ?? conversation.agentId ?? 'Agent';
+
+  /** Toast with an Open deep link when the user is not looking here (§13). */
+  const notifyAgentEvent = (kind: AgentNotificationKind, toolTitle?: string) => {
+    const decision = resolveAgentNotification({
+      kind,
+      documentHidden: typeof document !== 'undefined' && document.hidden,
+      panelActive: useAppStore.getState().activePanelId === 'chat',
+    });
+    if (!decision) return;
+    toast.add({
+      type: decision.type,
+      ...(decision.timeoutMs !== undefined ? { timeout: decision.timeoutMs } : {}),
+      title:
+        kind === 'permission'
+          ? t('panelUx.agentPermissionWaiting', { agent: agentLabel })
+          : t('panelUx.agentTurnComplete', { agent: agentLabel }),
+      description: kind === 'permission' ? (toolTitle ?? conversation.title) : conversation.title,
+      actionProps: {
+        children: t('panelUx.agentNotificationOpen'),
+        onClick: () => {
+          useAppStore.getState().requestConversation(conversation.id);
+          openPanel('chat');
+        },
+      },
+    });
+  };
+  const notifyAgentEventRef = useRef(notifyAgentEvent);
+  notifyAgentEventRef.current = notifyAgentEvent;
 
   const appendTranscript = useCallback(
     (message: StoredMessage) => {
@@ -129,10 +168,18 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
     if (event.type === 'permission') {
       const requestId = String(event.requestId ?? '');
       if (!requestId) return;
+      const request = asRecord(event.request);
+      if (!permissionsRef.current.some((entry) => entry.requestId === requestId)) {
+        const toolTitle = asRecord(request.toolCall).title;
+        notifyAgentEventRef.current(
+          'permission',
+          typeof toolTitle === 'string' ? toolTitle : undefined,
+        );
+      }
       setPermissions((current) =>
         current.some((entry) => entry.requestId === requestId)
           ? current
-          : [...current, { requestId, request: asRecord(event.request) }],
+          : [...current, { requestId, request }],
       );
       return;
     }
@@ -147,6 +194,9 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
         return;
       }
       const stopReason = typeof event.stopReason === 'string' ? event.stopReason : '';
+      if (stopReason !== 'cancelled' && turnRef.current.active) {
+        notifyAgentEventRef.current('complete');
+      }
       finalizeTurn(
         stopReason === 'cancelled' ? 'stopped' : 'ready',
         stopReason === 'cancelled' ? 'Turn cancelled.' : undefined,
@@ -449,6 +499,7 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
               >
                 <Play /> Start session
               </Button>
+              {!draft ? <SuggestedPrompts onPick={setDraft} /> : null}
             </EmptyContent>
           </Empty>
         ) : (
@@ -457,6 +508,7 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
               key={String(message.id)}
               message={message}
               authorLabel={message.role === 'assistant' ? agentLabel : undefined}
+              onQuote={(text) => appendDraft((current) => quoteMessage(current, text))}
             />
           ))
         )}
@@ -475,18 +527,23 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
         {phase === 'running' && blocks.length === 0 ? (
           <TypingIndicator label={`${agentLabel} is working…`} />
         ) : null}
+        {permissions.length > 1 ? (
+          <p className="text-sm text-muted-foreground" role="status">
+            {t('panelUx.agentPermissionQueue', { count: permissions.length })}
+          </p>
+        ) : null}
         {permissions.map(({ requestId, request }) => {
           const toolCall = asRecord(request.toolCall);
           const options = Array.isArray(request.options) ? request.options.map(asRecord) : [];
           return (
             <Alert key={requestId}>
               <ShieldAlert />
-              <AlertTitle>Permission requested</AlertTitle>
+              <AlertTitle>{t('panelUx.permissionTitle')}</AlertTitle>
               <AlertDescription className="flex flex-col gap-2">
                 <span>
                   {typeof toolCall.title === 'string'
                     ? toolCall.title
-                    : `${agentLabel} wants to run a tool.`}
+                    : t('panelUx.permissionWants', { agent: agentLabel })}
                 </span>
                 {toolCall.rawInput !== undefined ? (
                   <pre className="max-h-40 overflow-auto rounded-md bg-muted/50 p-2 font-mono text-[11px] whitespace-pre-wrap">
@@ -494,28 +551,43 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
                   </pre>
                 ) : null}
                 <span className="flex flex-wrap gap-1.5">
-                  {options.map((option) => (
-                    <Button
-                      key={String(option.optionId)}
-                      size="sm"
-                      variant={
-                        typeof option.kind === 'string' && option.kind.startsWith('reject')
-                          ? 'destructive'
-                          : 'default'
-                      }
-                      onClick={() => void answerPermission(requestId, String(option.optionId))}
-                    >
-                      {typeof option.name === 'string' ? option.name : String(option.optionId)}
-                    </Button>
-                  ))}
+                  {options.map((option) => {
+                    const scope = permissionOptionScope(option.kind, option.name);
+                    return (
+                      <Button
+                        key={String(option.optionId)}
+                        size="sm"
+                        variant={scope.scope.startsWith('reject') ? 'destructive' : 'default'}
+                        onClick={() => void answerPermission(requestId, String(option.optionId))}
+                      >
+                        <span className="flex flex-col items-start leading-tight">
+                          <span>
+                            {typeof option.name === 'string'
+                              ? option.name
+                              : String(option.optionId)}
+                          </span>
+                          <span className="text-[10px] font-normal opacity-80">
+                            {t(`panelUx.${scope.labelKey}`)}
+                          </span>
+                        </span>
+                      </Button>
+                    );
+                  })}
                   <Button
                     size="sm"
                     variant="outline"
                     onClick={() => void answerPermission(requestId, null)}
                   >
-                    Cancel
+                    {t('panelUx.permissionCancel')}
                   </Button>
                 </span>
+                {options.some(
+                  (option) => permissionOptionScope(option.kind, option.name).remembered,
+                ) ? (
+                  <span className="text-xs text-muted-foreground">
+                    {t('panelUx.permissionRememberNote')}
+                  </span>
+                ) : null}
               </AlertDescription>
             </Alert>
           );

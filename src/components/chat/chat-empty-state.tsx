@@ -9,6 +9,8 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty';
+import { personalityDay } from '@/lib/microcopy/personality-day';
+import { personalityLineKey } from '@/lib/microcopy/personality-line-key';
 import type { AcpAgent, Conversation } from './api';
 import { GatewayAlert, type GatewayModels } from './chat-view';
 
@@ -50,6 +52,7 @@ export function ChatEmptyState(props: ChatEmptyStateProps) {
               Model chats through the gateway, ACP coding agents in the project root, and Assistant
               — pick where to start.
             </EmptyDescription>
+            <EmptyDescription>{t(personalityLineKey('chat', personalityDay()))}</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <div className="flex flex-wrap items-center justify-center gap-2">

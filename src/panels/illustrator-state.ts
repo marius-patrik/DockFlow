@@ -4,6 +4,8 @@ import type { WarpBrushOptions } from '@/components/illustrator/EffectsPanel';
 import { defaultPaintOptions, type PaintOptions } from '@/components/illustrator/PaintPanel';
 import type { IsolationState } from '@/components/illustrator/use-vector-slice5';
 import { IllustratorRenderer, type ViewTransform } from '@/components/illustrator/webgpu-renderer';
+import i18n from '@/i18n';
+import { requestConfirm } from '@/lib/confirm/request-confirm';
 import type { selectionBoundsOf } from '@/lib/illustrator/direct-selection';
 import {
   type DrawingMode,
@@ -363,10 +365,17 @@ export function useIllustratorState() {
         normalizeRecovery(raw ? JSON.parse(raw) : null),
         Number(localStorage.getItem('dockflow:illustrator:last-saved') ?? 0),
       );
-      if (offer && window.confirm(`Restore unsaved recovery snapshot of “${offer.name}”?`)) {
-        setDoc(offer.document);
-        setSessionFlags({ readOnly: false, isCopy: false, dirty: true });
-        setStatus('Recovery snapshot restored');
+      if (offer) {
+        void requestConfirm({
+          title: i18n.t('confirmDialog.restoreSnapshotTitle', { name: offer.name }),
+          actionLabel: i18n.t('confirmDialog.restoreSnapshot'),
+          cancelLabel: i18n.t('confirmDialog.skipSnapshot'),
+        }).then((restore) => {
+          if (!restore) return;
+          setDoc(offer.document);
+          setSessionFlags({ readOnly: false, isCopy: false, dirty: true });
+          setStatus('Recovery snapshot restored');
+        });
       }
     } catch {
       /* no recovery snapshot */

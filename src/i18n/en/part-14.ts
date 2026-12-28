@@ -262,7 +262,7 @@ export default {
     reviewResolved: 'Resolved',
     reviewReopen: 'Reopen',
     reviewResolve: 'Resolve',
-    reviewDelete: 'Delete',
+    reviewDelete: 'Delete comment',
     reviewReply: 'Reply',
     reviewMarkupMode: 'Markup display',
     reviewFormatting: 'Formatting',
@@ -562,7 +562,7 @@ export default {
     drawRotation: 'Rotation°',
     drawAnnotation: 'Ink over text',
     drawAltText: 'Alt text',
-    drawClear: 'Clear',
+    drawClear: 'Clear drawing',
     drawInsert: 'Insert drawing',
     drawUpdate: 'Update drawing',
     drawOption: {
