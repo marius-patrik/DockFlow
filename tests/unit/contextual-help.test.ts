@@ -11,7 +11,7 @@ describe('contextual help topics', () => {
       'files',
       'git',
       'github',
-      'chat',
+      'agent',
       'browser',
       'terminal',
       'document',

@@ -15,7 +15,7 @@ describe('panel tutorials', () => {
       'files',
       'git',
       'github',
-      'chat',
+      'agent',
       'browser',
       'terminal',
       'document',

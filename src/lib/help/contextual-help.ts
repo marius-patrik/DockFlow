@@ -24,7 +24,7 @@ export const CONTEXTUAL_HELP_TOPICS: ContextualHelpTopic[] = [
   { panelId: 'files', pointCount: 3 },
   { panelId: 'git', pointCount: 3 },
   { panelId: 'github', pointCount: 3 },
-  { panelId: 'chat', pointCount: 3 },
+  { panelId: 'agent', pointCount: 3 },
   { panelId: 'browser', pointCount: 3 },
   { panelId: 'terminal', pointCount: 3 },
   { panelId: 'document', pointCount: 3 },
