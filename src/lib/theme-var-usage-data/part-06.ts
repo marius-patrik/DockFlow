@@ -395,6 +395,12 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 2,
     },
   ],
+  '--statusbar-item-radius': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
   '--statusbar-no-folder-background': [
     {
       area: 'index.css',
@@ -487,12 +493,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     {
       area: 'index.css',
       count: 7,
-    },
-  ],
-  '--tab-dirty-indicator': [
-    {
-      area: 'index.css',
-      count: 2,
     },
   ],
 };
