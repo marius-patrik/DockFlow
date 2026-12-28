@@ -202,11 +202,20 @@ try {
         // Preferences + Appearance in every placement, as a user would.
         const account = page.getByRole('button', { name: 'Account', exact: true }).first();
         if ((await account.count().catch(() => 0)) > 0) {
-          await account.evaluate((element: HTMLElement) => element.click()).catch(() => undefined);
+          // Real clicks here: a DOM click on a Base UI menu item opens
+          // the panel but leaves the menu's inert overlay mounted,
+          // which then intercepts every later pointer event.
+          await account.click({ timeout: 10_000 }).catch(() => undefined);
           await page.waitForTimeout(800);
           const item = page.getByRole('menuitem', { name, exact: true }).first();
           if ((await item.count().catch(() => 0)) > 0)
-            await item.evaluate((element: HTMLElement) => element.click()).catch(() => undefined);
+            await item.click({ timeout: 10_000 }).catch(() => undefined);
+          await page.keyboard.press('Escape').catch(() => undefined);
+          await page
+            .locator('[data-base-ui-inert]')
+            .first()
+            .waitFor({ state: 'detached', timeout: 5_000 })
+            .catch(() => undefined);
         }
       }
       await page.waitForTimeout(4000);

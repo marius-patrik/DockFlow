@@ -401,6 +401,7 @@ export function AccountMenu({
                 <SidebarMenuButton
                   size="lg"
                   tooltip={session.user.email}
+                  aria-label="Account"
                   data-account-variant="sidebar"
                   className="data-popup-open:bg-sidebar-accent data-popup-open:text-sidebar-accent-foreground"
                 />
