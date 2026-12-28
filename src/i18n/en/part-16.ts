@@ -515,6 +515,8 @@ export default {
       breachedCount: 'Seen in breaches {{count}}×',
       check: 'Check breach',
       checkAll: 'Check passwords for breaches',
+      checking: 'Checking breaches…',
+      warning: 'This password appears in breaches {{count}}× — generate a unique one instead.',
       clean: 'No breached passwords found',
       notBreached: 'Not in breaches',
     },

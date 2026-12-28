@@ -28,6 +28,7 @@ import type {
   OtpSecretConfig,
   PasskeyPayload,
 } from '@/lib/keychain-types';
+import { BreachWarning } from './breach-warning';
 import { CreationGuidance } from './creation-guidance';
 import { EditField, EditTextArea, SecretField, StrengthMeter } from './fields';
 import { OtpCodeView, OtpQrTools } from './otp-code';
@@ -250,10 +251,12 @@ export function ItemEditor({
   draft,
   onChange,
   clipboardClearSeconds,
+  onCheckBreach,
 }: {
   draft: ItemDraft;
   onChange: (draft: ItemDraft) => void;
   clipboardClearSeconds: number;
+  onCheckBreach?: (password: string) => Promise<number>;
 }) {
   const { t } = useTranslation();
   const [generatorOpen, setGeneratorOpen] = useState(false);
@@ -308,6 +311,13 @@ export function ItemEditor({
             </Button>
           </div>
           <StrengthMeter password={login.password} />
+          {onCheckBreach ? (
+            <BreachWarning
+              password={login.password}
+              onCheck={onCheckBreach}
+              onGenerate={() => setGeneratorOpen(true)}
+            />
+          ) : null}
           <EditTextArea
             label={t('keychain.field.urls', { defaultValue: 'Websites (one per line)' })}
             value={draft.urls.join('\n')}

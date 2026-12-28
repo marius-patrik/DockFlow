@@ -436,6 +436,15 @@ export function useKeychainPanel() {
     [client, t],
   );
 
+  const checkPasswordBreach = useCallback(
+    async (password: string): Promise<number> => {
+      const { prefix, suffix } = await hibpRangeForPassword(password);
+      const { body } = await client.keychain.hibp.range.query({ prefix });
+      return hibpCountInRange(body, suffix);
+    },
+    [client],
+  );
+
   useKeychainContributions({
     unlocked,
     records,
@@ -516,5 +525,6 @@ export function useKeychainPanel() {
     deleteForever,
     importItems,
     checkBreaches,
+    checkPasswordBreach,
   };
 }

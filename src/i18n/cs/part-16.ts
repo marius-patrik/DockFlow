@@ -519,6 +519,8 @@ export default {
       breachedCount: 'V únicích {{count}}×',
       check: 'Zkontrolovat únik',
       checkAll: 'Zkontrolovat hesla na úniky',
+      checking: 'Kontroluji úniky…',
+      warning: 'Toto heslo se objevuje v únicích {{count}}× — vygenerujte místo něj jedinečné.',
       clean: 'Žádná prolomená hesla',
       notBreached: 'Není v únicích',
     },

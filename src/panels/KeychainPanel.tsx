@@ -105,6 +105,7 @@ export function KeychainPanel() {
     deleteForever,
     importItems,
     checkBreaches,
+    checkPasswordBreach,
   } = core;
   if (sessionPending || (loading && status === 'unknown')) {
     return <PanelLoading label={t('keychain.loading', { defaultValue: 'Loading keychain…' })} />;
@@ -281,6 +282,7 @@ export function KeychainPanel() {
               draft={draft}
               onChange={setDraft}
               clipboardClearSeconds={clipboardClearSeconds}
+              onCheckBreach={checkPasswordBreach}
             />
           </div>
         ) : selected && selectedRecord ? (

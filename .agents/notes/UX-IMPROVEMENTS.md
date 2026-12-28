@@ -876,12 +876,14 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   auto-lock countdown in the vault list, live clipboard-clear
   countdown beside copy, revealed secrets auto-hide after 15s with a
   countdown; lock screen/sidebar lock already shipped.)
-- [ ] **P0** Item creation guidance per type; strength + breach warnings
+- [x] **P0** Item creation guidance per type; strength + breach warnings
   actionable; TOTP enrolment with test code. (TODO row 65: per-type
   creation guidance for all 7 item types in the new-item editor,
-  EN/CS/SK; strength meter and live TOTP test code already shipped.
-  Remaining: breach warning inside the creation flow — breach check
-  currently runs from the vault list.)
+  EN/CS/SK; strength meter and live TOTP test code shipped; breach
+  warning now runs debounced inside the editor as the password is
+  typed — count shown with a Generate action, hash prefix only leaves
+  the device, stale results never attach to a newer password;
+  `tests/unit/keychain-breach-warning.test.ts`.)
 - [ ] **P1** Autofill prompt clarity (which item, which site), passkey
   confirmation naming RP + account, import report with conflicts.
 - [ ] **P2** Watchtower-style health dashboard; sharing with expiry.
