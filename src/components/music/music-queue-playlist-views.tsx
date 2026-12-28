@@ -347,8 +347,9 @@ export function MusicPlaylistView({
         <p className="text-sm text-muted-foreground">{t('music.playlistEmpty')}</p>
       )}
       {tracks.map((track, index) => (
+        // biome-ignore lint/a11y/noStaticElementInteractions: drag-reorder row; play/remove buttons inside are the keyboard path
         <div
-          key={`${track.id}-${index}`}
+          key={`${track.id}-${tracks.slice(0, index).filter((entry) => entry.id === track.id).length}`}
           draggable
           onDragStart={() => setDragIndex(index)}
           onDragOver={(event) => event.preventDefault()}

@@ -551,9 +551,16 @@ export function ViewportSection({
           </ul>
         )}
       </div>
-      <label className="mb-2 block text-xs text-muted-foreground">
+      <label
+        htmlFor="cad-viewport-explode-factor"
+        className="mb-2 block text-xs text-muted-foreground"
+      >
         {t('cadViewport.explodeFactor')}
-        <NumericInput value={explodeFactor} onChange={setExplodeFactor} />
+        <NumericInput
+          id="cad-viewport-explode-factor"
+          value={explodeFactor}
+          onChange={setExplodeFactor}
+        />
       </label>
       {explodeFactor !== 0 && (
         <div className="mb-2 text-xs text-muted-foreground">

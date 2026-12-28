@@ -113,6 +113,3 @@ describe('window title', () => {
     expect(buildFaviconSvg(false, '', '')).toContain(encodeURIComponent('#181818'));
   });
 });
-const json = (path: string) => JSON.parse(read(path));
-const layout = json(`.data/resourcepacks/${profile}/layouts/${profile}.json`);
-const color = json(`.data/resourcepacks/${profile}/themes/${profile}.json`);

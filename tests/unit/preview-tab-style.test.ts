@@ -46,5 +46,3 @@ describe('preview tab label vars (STYLING-ENGINE §O)', () => {
     }
   });
 });
-const json = (path: string) => JSON.parse(read(path));
-const color = json('.data/resourcepacks/vscode/themes/vscode.json');

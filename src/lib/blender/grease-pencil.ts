@@ -981,9 +981,9 @@ export function greasePencilMesh(
           .map((v) => v / stroke.points.length) as Vec3;
         const centre = push(centroid, base, group.opacity);
         const ring = stroke.points.map((p) => push(p.position, base, group.opacity * p.opacity));
-        ring.forEach((vertex, i) =>
-          faces.push([centre, vertex, ring[(i + 1) % ring.length] as number]),
-        );
+        ring.forEach((vertex, i) => {
+          faces.push([centre, vertex, ring[(i + 1) % ring.length] as number]);
+        });
         continue;
       }
       const pairs: [number, number][] = [];

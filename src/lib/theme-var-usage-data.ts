@@ -2137,7 +2137,6 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   '--ring': [
     {
       area: 'components',
-      count: 17,
       count: 21,
     },
     {
@@ -2361,18 +2360,6 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
       count: 1,
     },
   ],
-  '--setup-checklist-max-width': [
-    {
-      area: 'components',
-      count: 1,
-    },
-  ],
-  '--setup-checklist-row-padding-block': [
-    {
-      area: 'components',
-      count: 1,
-    },
-  ],
   '--setup-checklist-gap': [
     {
       area: 'components',
@@ -2436,7 +2423,6 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   '--setup-hint-foreground': [
     {
       area: 'components',
-      count: 5,
       count: 7,
     },
   ],
@@ -2485,7 +2471,6 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   '--setup-row-gap': [
     {
       area: 'components',
-      count: 3,
       count: 1,
     },
   ],

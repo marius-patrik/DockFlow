@@ -148,14 +148,7 @@ import {
 
 export * from '@/lib/layout/panel-registry';
 export { DISPLAY_ZONE_LAYOUTS, type DisplayZoneLayoutId } from '@/lib/window-manager/display-zones';
-export type {
-  WindowModeKind,
-  WindowModeKind,
-  WindowModeKind,
-  WindowModeState,
-  WindowModeState,
-  WindowModeState,
-} from '@/lib/window-manager/window-mode';
+export type { WindowModeKind, WindowModeState } from '@/lib/window-manager/window-mode';
 export type { WindowRule } from '@/lib/window-manager/window-rules';
 export type {
   Direction,

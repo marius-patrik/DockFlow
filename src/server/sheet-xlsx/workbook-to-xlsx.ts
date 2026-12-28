@@ -7,7 +7,6 @@ import { themeToXml } from '../../lib/sheet-theme-xml';
 import { withComputedValues } from '../sheet-calc';
 import { applySheetStyleToExcelCell } from './apply-sheet-style-to-excel-cell';
 import { cellRangeRef } from './cell-range-ref';
-import { addCellStylesToXlsx } from './cell-styles-xml';
 import { injectCellStylesIntoXlsx } from './inject-cell-styles-into-xlsx';
 
 export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
@@ -289,13 +288,8 @@ export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
     if (!defined.scopeSheetId) wb.definedNames.add(defined.refersTo, defined.name);
   }
   const buffer = Buffer.from((await wb.xlsx.writeBuffer()) as ArrayBuffer);
-  return postProcessPageSetup(computed, buffer);
-  const styled = await addCellStylesToXlsx(buffer, workbook);
-  const paged = await postProcessPageSetup(computed, styled);
-  return injectCellStylesIntoXlsx(paged, workbook);
   // Named cell styles (slice 15) inject after page-setup post-processing.
   return injectCellStylesIntoXlsx(await postProcessPageSetup(computed, buffer), workbook);
-  return addCellStylesToXlsx(await postProcessPageSetup(computed, buffer), workbook);
 }
 
 /**
