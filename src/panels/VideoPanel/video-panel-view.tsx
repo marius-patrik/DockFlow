@@ -1,5 +1,5 @@
 /** Video panel view (split from ../VideoPanel.tsx). */
-import { Clapperboard, FolderOpen, Link2 } from 'lucide-react';
+import { FolderOpen, Link2 } from 'lucide-react';
 import { PanelEmpty } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -575,7 +575,7 @@ export function VideoPanelView({ ctx }: { ctx: VideoPanelContext }) {
           {!opened ? (
             <div className="absolute inset-0 bg-background">
               <PanelEmpty
-                icon={<Clapperboard />}
+                kind="nothing-yet"
                 title={t('video.title', { defaultValue: 'Video' })}
                 description="Open a workspace video file or a stream URL. The server probes it and picks direct, remux or transcode playback."
               >

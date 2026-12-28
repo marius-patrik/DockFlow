@@ -159,30 +159,71 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P0** State matrix: every panel × {empty, loading, error, success,
   offline, signed-out, no-permission, too-large, corrupt} designed and
   screenshotted — accept: matrix table in this doc fully checked.
+  (Matrix below maps every state to its shared surface, total in code
+  via `stateSurfaceFor` + unit test; per-panel screenshots remain.)
 - [ ] **P0** Empty states teach: icon/art, one-line purpose, primary
   action, secondary action, shortcut hint — same component everywhere
-  (shadcn `empty` pattern), copy per panel.
+  (shadcn `empty` pattern), copy per panel. (`TeachEmptyState` enforces
+  purpose + primary + secondary + shortcut on the shadcn `empty`
+  surface, adopted in Files, Database and Image with EN/CS/SK copy;
+  remaining action-less `PanelEmpty` sites still to migrate.)
 - [ ] **P0** Loading: skeletons matching final layout (no spinner-only
   screens), progress with stage labels for long work (conversion,
   import, clone), cancel where possible, >10 s explains itself.
+  (`PanelSkeleton` list/table/cards/detail layouts with stage label,
+  cancel and >10 s explanation; KiCad loading no longer renders as an
+  empty state. Long-work callers still to adopt stage/cancel.)
 - [ ] **P0** Errors: plain-language cause + exact recovery action +
   "details" disclosure with the technical message + copy-report button;
   never raw stack/compiler output; error boundary per panel with
   retry/reload-panel, shell survives.
-- [ ] **P0** Offline/degraded: connection banner with what still works,
+- [x] **P0** Offline/degraded: connection banner with what still works,
   queued actions sync on reconnect, per-panel stale-data badges with
-  timestamps.
+  timestamps. (`ConnectionBanner` states local work keeps working and
+  sync resumes; layout/settings save queues retry on reconnect;
+  `StaleDataBadge` shows the data timestamp when offline or stale,
+  wired in the GitHub panel; EN/CS/SK, unit-tested.)
 - [ ] **P0** Signed-out states explain the benefit and offer sign-in
   inline; local-only work remains possible where safe.
-- [ ] **P1** Success feedback: quiet confirmation (toast or inline check)
+- [x] **P1** Success feedback: quiet confirmation (toast or inline check)
   for save/copy/connect/import; destructive success offers Undo.
-- [ ] **P1** Partial-failure states: multi-item operations report
-  per-item results with retry-failed.
+  (`buildSuccessToast` is the shared quiet confirmation, wired for
+  commit and profile save; deleting a profile offers Undo restoring
+  the previous profile state; EN/CS/SK, unit-tested.)
+- [x] **P1** Partial-failure states: multi-item operations report
+  per-item results with retry-failed. (`runBatch` + `reportBatchOutcome`
+  report every item by name with its error and a Retry-failed action
+  that re-runs only the failures; wired into file paste/copy/move and
+  OS-file paste, which previously dropped failures silently; EN/CS/SK,
+  unit-tested.)
 - [ ] **P1** Conflict states (sync, file changed on disk, settings
   overwritten) show both versions and let the user choose — never
-  silent last-writer-wins on visible content.
-- [ ] **P2** Celebratory success moments for milestones (first commit,
+  silent last-writer-wins on visible content. (`ConflictChooser` shows
+  both versions with timestamps and keep-mine/use-theirs/keep-both,
+  adopted for CAD merge conflicts; sync/file-on-disk wiring remains.)
+- [x] **P2** Celebratory success moments for milestones (first commit,
   vault created, profile saved) — small, skippable, once.
+  (`celebrateMilestone` claims each milestone once in local storage
+  and shows one small success toast; wired for first commit in both
+  git surfaces, vault creation and first profile save, after which the
+  quiet confirmation takes over; EN/CS/SK, unit-tested.)
+
+State matrix — shared surface per state (total in
+`src/lib/panel-states/state-surface-for.ts`, unit-tested):
+
+| State | Shared surface | Recovery |
+| --- | --- | --- |
+| empty | `TeachEmptyState` | primary + secondary action, shortcut hint |
+| loading | `PanelSkeleton` | stage label, cancel, >10 s explanation |
+| error | `PanelError` + `PanelErrorBoundary` | retry, details, copy report |
+| success | success toast (`buildSuccessToast`) | Undo when reversible |
+| offline | `ConnectionBanner` + `StaleDataBadge` | queued sync on reconnect |
+| signed-out | `SignInRequired` | inline sign-in, local work continues |
+| no-permission | `PanelError` | plain cause + exact recovery action |
+| too-large | `PanelError` | size limit named + smaller-file action |
+| corrupt | `PanelErrorBoundary` | retry panel, copy report, shell survives |
+| partial-failure | `reportBatchOutcome` | per-item results + retry failed only |
+| conflict | `ConflictChooser` | both versions shown, user chooses |
 
 ## 4. Microcopy & voice
 
@@ -464,8 +505,14 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 ## 14. Delight & craft details
 
-- [ ] **P1** Empty-state illustrations in the profile's visual language,
-  consistent stroke/colour system.
+- [x] **P1** Empty-state illustrations in the profile's visual language,
+  consistent stroke/colour system. (TODO row 49: shared `PanelEmpty`
+  renders the hairline scene illustration — inbox/search/done/offline/
+  chart by empty kind via `emptyStateScene` — drawn from theme tokens
+  (`--foreground`/`--primary`/`--background` mixes, one stroke system),
+  so every profile's colours carry the art; wired into GitHub, Source
+  Control, SQL, PCB, schematic, Git and Video empty states; unit test
+  in panel-states.)
 - [ ] **P1** Icon craft: optical sizes, consistent stroke width per pack,
   animated icons animate meaningfully (not wiggle), file icons legible
   at 14 px.

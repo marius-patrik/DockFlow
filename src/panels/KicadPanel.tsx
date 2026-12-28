@@ -1,6 +1,6 @@
-import { CircuitBoard } from 'lucide-react';
 import type { CSSProperties } from 'react';
-import { PanelEmpty, SignInRequired } from '@/components/PanelStates';
+import { SignInRequired } from '@/components/PanelStates';
+import { PanelSkeleton } from '@/components/panel-states/PanelSkeleton';
 import { updateBoardFromSchematic } from '@/lib/kicad/board';
 import { resolvePcbReducedMotion } from '@/lib/kicad/customisation';
 import { KicadPanelSections } from './KicadPanelSections';
@@ -32,8 +32,7 @@ export function KicadPanel() {
   const state: KicadPanelState = { ...base, hitSymbol, updatePcb, pcbReducedMotion };
   useKicadPanelCommands(state);
   useKicadSchematicCanvas(state);
-  if (state.isPending)
-    return <PanelEmpty icon={<CircuitBoard />} title="PCB" description="Loading…" />;
+  if (state.isPending) return <PanelSkeleton layout="detail" stage="Loading PCB…" />;
   if (!state.session) return <SignInRequired />;
   return (
     <div

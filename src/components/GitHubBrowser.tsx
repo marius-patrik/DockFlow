@@ -12,9 +12,9 @@ import {
   Settings,
   UserRound,
 } from 'lucide-react';
-import { Github } from '@/components/AnimatedIcon';
 import { GitHubConnectDialog } from '@/components/GitHubConnectDialog';
 import { isUnauthorized, PanelEmpty, SignInRequired } from '@/components/PanelStates';
+import { StaleDataBadge } from '@/components/panel-states/StaleDataBadge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -124,7 +124,7 @@ export function GitHubBrowser({
           </div>
         ) : (
           <PanelEmpty
-            icon={<BrandIcon icon={siGithub} className="size-6" />}
+            kind="offline"
             title={t('repository.notConnected')}
             description={t('repository.notConnectedDescription')}
           >
@@ -157,6 +157,7 @@ export function GitHubBrowser({
             </AvatarFallback>
           </Avatar>
           <span className="min-w-0 truncate font-medium">@{githubAuth.data?.login}</span>
+          <StaleDataBadge updatedAt={status.dataUpdatedAt} />
           {!compact ? (
             <span className="text-muted-foreground">{t('repository.viaCli')}</span>
           ) : null}
@@ -346,7 +347,7 @@ export function GitHubBrowser({
         <div className="flex min-w-0 flex-1 flex-col">
           {detail ?? (
             <PanelEmpty
-              icon={<Github className="size-6" />}
+              kind="no-results"
               title={t('repository.selectRepository')}
               description={t('repository.selectRepositoryDescription')}
             />

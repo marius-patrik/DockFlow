@@ -3,7 +3,6 @@ import { DiffEditor } from '@monaco-editor/react';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { Diff, Hunk, markEdits, parseDiff, tokenize } from 'react-diff-view';
-import { GitCommitHorizontal } from '@/components/AnimatedIcon';
 import 'react-diff-view/style/index.css';
 import { PanelEmpty, PanelError, PanelLoading } from '@/components/PanelStates';
 import { HunkReview } from '@/components/source-control/HunkReview';
@@ -86,7 +85,7 @@ export function DiffView({ selected, view }: { selected: SelectedDiff; view: 'si
     if (!wordDiff) {
       return (
         <PanelEmpty
-          icon={<GitCommitHorizontal />}
+          kind="no-results"
           title="No textual diff"
           description={
             selected.untracked
