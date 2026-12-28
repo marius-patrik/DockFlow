@@ -1,0 +1,430 @@
+/** Part 2 of 2 — split from ../AuthControls.tsx; entry re-exports all parts. */
+import { useQueryClient } from '@tanstack/react-query';
+import { useEffect, useRef, useState } from 'react';
+import { Eye, EyeOff } from '@/components/AnimatedIcon';
+import {
+  ProviderIcon,
+  useAvailableProviders,
+  usePasskeyEnabled,
+  PasswordStrengthMeter,
+} from './part-01';
+
+/** Global sign-in dialog, mounted once in App and opened via the store. */
+export function AuthDialog() {
+  const open = useAppStore((state) => state.authDialogOpen);
+  const setOpen = useAppStore((state) => state.setAuthDialogOpen);
+  const availableProviders = useAvailableProviders();
+  const passkeyUi = usePasskeyEnabled();
+  const queryClient = useQueryClient();
+  const [mode, setMode] = useState<'sign-in' | 'sign-up'>('sign-in');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [submitAttempted, setSubmitAttempted] = useState(false);
+  const [touched, setTouched] = useState({ email: false, password: false, confirm: false });
+  // Two-factor step after a correct password (docs/plans/login-2fa.md).
+  const [twoFactorStep, setTwoFactorStep] = useState<null | 'totp' | 'backup'>(null);
+  const [twoFactorCode, setTwoFactorCode] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [capsLock, setCapsLock] = useState(false);
+
+  const emailError = touched.email ? validateAuthEmail(email) : null;
+  const passwordError = touched.password ? validateAuthPassword(password, mode) : null;
+  const confirmError =
+    mode === 'sign-up' && touched.confirm
+      ? validateAuthConfirmPassword(password, confirmPassword)
+      : null;
+  // Summary mirrors the inline errors once a submit has failed
+  // (UX phase 30); it clears itself as fields are fixed.
+  const formErrors = submitAttempted
+    ? collectFormErrors([
+        { fieldId: 'auth-email', label: 'Email', message: emailError },
+        { fieldId: 'auth-password', label: 'Password', message: passwordError },
+        { fieldId: 'auth-confirm-password', label: 'Confirm password', message: confirmError },
+      ])
+    : [];
+
+  const close = (next: boolean) => {
+    if (!next) {
+      setPassword('');
+      setConfirmPassword('');
+      setTwoFactorStep(null);
+      setTwoFactorCode('');
+      setError(null);
+      setSubmitAttempted(false);
+      setTouched({ email: false, password: false, confirm: false });
+      setShowPassword(false);
+      setCapsLock(false);
+    }
+    setOpen(next);
+  };
+
+  const signInWithPasskey = async (autoFill = false) => {
+    if (!autoFill) {
+      setBusy(true);
+      setError(null);
+    }
+    const result = await signIn.passkey(autoFill ? { autoFill: true } : undefined);
+    if (!autoFill) setBusy(false);
+    if (result.error) {
+      // Cancelled ceremony / no credential for autofill: silent.
+      if (!autoFill && result.error.status !== 400) {
+        setError('Passkey sign-in was not accepted. Try again or use email.');
+      }
+      return;
+    }
+    close(false);
+    await queryClient.invalidateQueries();
+  };
+
+  const signInWithPasskeyRef = useRef(signInWithPasskey);
+  signInWithPasskeyRef.current = signInWithPasskey;
+  // Conditional UI: offer passkeys from the email field on open.
+  useEffect(() => {
+    if (open && mode === 'sign-in' && passkeyUi.enabled && passkeyUi.conditionalUi) {
+      void signInWithPasskeyRef.current(true);
+    }
+  }, [open, mode, passkeyUi.enabled, passkeyUi.conditionalUi]);
+
+  const submit = async () => {
+    if (twoFactorStep) {
+      setBusy(true);
+      setError(null);
+      const result =
+        twoFactorStep === 'totp'
+          ? await twoFactor.verifyTotp({ code: twoFactorCode.trim() })
+          : await twoFactor.verifyBackupCode({ code: twoFactorCode.trim() });
+      setBusy(false);
+      if (result.error) {
+        setError(
+          twoFactorStep === 'totp'
+            ? 'That code was not accepted. Check your authenticator app and try again.'
+            : 'That backup code was not accepted. Check it and try again.',
+        );
+        return;
+      }
+      close(false);
+      await queryClient.invalidateQueries();
+      return;
+    }
+    setTouched({ email: true, password: true, confirm: true });
+    const errors = collectFormErrors([
+      { fieldId: 'auth-email', label: 'Email', message: validateAuthEmail(email) },
+      {
+        fieldId: 'auth-password',
+        label: 'Password',
+        message: validateAuthPassword(password, mode),
+      },
+      ...(mode === 'sign-up'
+        ? [
+            {
+              fieldId: 'auth-confirm-password',
+              label: 'Confirm password',
+              message: validateAuthConfirmPassword(password, confirmPassword),
+            },
+          ]
+        : []),
+    ]);
+    if (errors.length > 0) {
+      // Explain, don't just refuse: summary + focus first error.
+      setSubmitAttempted(true);
+      const firstFieldId = firstFormErrorFieldId(errors);
+      if (firstFieldId) focusFormField(firstFieldId);
+      return;
+    }
+    setSubmitAttempted(false);
+    setBusy(true);
+    setError(null);
+    const result =
+      mode === 'sign-up'
+        ? await signUp.email({
+            name: name || email.trim().split('@')[0],
+            email: email.trim(),
+            password,
+          })
+        : await signIn.email({ email: email.trim(), password });
+    setBusy(false);
+    if (result.error) {
+      setError(authErrorMessage(result.error, mode));
+      return;
+    }
+    if (
+      mode === 'sign-in' &&
+      (result.data as { twoFactorRedirect?: boolean } | null)?.twoFactorRedirect
+    ) {
+      setPassword('');
+      setTwoFactorCode('');
+      setTwoFactorStep('totp');
+      return;
+    }
+    close(false);
+    await queryClient.invalidateQueries();
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={close}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>
+            {twoFactorStep
+              ? 'Two-factor authentication'
+              : mode === 'sign-up'
+                ? 'Create account'
+                : 'Welcome back'}
+          </DialogTitle>
+          <DialogDescription>
+            {twoFactorStep === 'totp'
+              ? 'Enter the 6-digit code from your authenticator app.'
+              : twoFactorStep === 'backup'
+                ? 'Enter one of your backup codes. Each code works once.'
+                : mode === 'sign-up'
+                  ? 'Create a Dockflow account with email and password.'
+                  : 'Sign in to your Dockflow account.'}
+          </DialogDescription>
+        </DialogHeader>
+        {!twoFactorStep && availableProviders.length > 0 ? (
+          <div className="grid gap-2">
+            {availableProviders.map((provider) => (
+              <Button
+                key={provider.id}
+                variant="outline"
+                onClick={() => void signIn.social({ provider: provider.id, callbackURL: '/' })}
+              >
+                <ProviderIcon path={provider.icon.path} />
+                Continue with {provider.label}
+              </Button>
+            ))}
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <span className="h-px flex-1 bg-border" />
+              or with email
+              <span className="h-px flex-1 bg-border" />
+            </div>
+          </div>
+        ) : null}
+        <form
+          className="grid gap-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void submit();
+          }}
+        >
+          {twoFactorStep ? (
+            <div className="grid gap-1.5">
+              <Label htmlFor="auth-two-factor-code">
+                {twoFactorStep === 'totp' ? 'Authenticator code' : 'Backup code'}
+                <RequiredMark />
+              </Label>
+              <Input
+                id="auth-two-factor-code"
+                inputMode={twoFactorStep === 'totp' ? 'numeric' : 'text'}
+                autoComplete="one-time-code"
+                autoFocus
+                value={twoFactorCode}
+                onChange={(event) =>
+                  setTwoFactorCode(
+                    twoFactorStep === 'totp'
+                      ? event.target.value.replace(/\D/g, '').slice(0, 6)
+                      : event.target.value,
+                  )
+                }
+                placeholder={twoFactorStep === 'totp' ? '123456' : 'xxxx-xxxx'}
+              />
+            </div>
+          ) : null}
+          {!twoFactorStep && mode === 'sign-up' ? (
+            <div className="grid gap-1.5">
+              <Label htmlFor="auth-name">Name</Label>
+              <Input
+                id="auth-name"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                autoComplete="name"
+              />
+            </div>
+          ) : null}
+          {!twoFactorStep ? <FormErrorSummary errors={formErrors} /> : null}
+          {!twoFactorStep ? (
+            <div className="grid gap-1.5">
+              <Label htmlFor="auth-email">
+                Email
+                <RequiredMark />
+              </Label>
+              <Input
+                id="auth-email"
+                type="email"
+                inputMode="email"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                onBlur={() => setTouched((prev) => ({ ...prev, email: true }))}
+                autoComplete={passkeyUi.enabled ? 'email webauthn' : 'email'}
+                aria-required="true"
+                aria-invalid={emailError ? true : undefined}
+                aria-describedby={emailError ? 'auth-email-error' : undefined}
+              />
+              {emailError ? (
+                <p id="auth-email-error" className="text-xs text-destructive">
+                  {emailError}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+          {!twoFactorStep ? (
+            <div className="grid gap-1.5">
+              <Label htmlFor="auth-password">
+                Password
+                <RequiredMark />
+              </Label>
+              <div className="relative">
+                <Input
+                  id="auth-password"
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  onBlur={() => {
+                    setTouched((prev) => ({ ...prev, password: true }));
+                    setCapsLock(false);
+                  }}
+                  onKeyDown={(event) => setCapsLock(event.getModifierState('CapsLock'))}
+                  onKeyUp={(event) => setCapsLock(event.getModifierState('CapsLock'))}
+                  autoComplete={mode === 'sign-up' ? 'new-password' : 'current-password'}
+                  aria-required="true"
+                  aria-invalid={passwordError ? true : undefined}
+                  aria-describedby={
+                    passwordError
+                      ? 'auth-password-error'
+                      : mode === 'sign-up'
+                        ? 'auth-password-hint'
+                        : undefined
+                  }
+                  className="pr-9"
+                />
+                <Tip content={showPassword ? 'Hide password' : 'Show password'}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="absolute top-1/2 right-1 size-7 -translate-y-1/2"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-pressed={showPassword}
+                    onClick={() => setShowPassword((prev) => !prev)}
+                  >
+                    {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                  </Button>
+                </Tip>
+              </div>
+              {capsLock ? (
+                <p aria-live="polite" className="text-xs text-muted-foreground">
+                  Caps Lock is on.
+                </p>
+              ) : null}
+              {passwordError ? (
+                <p id="auth-password-error" className="text-xs text-destructive">
+                  {passwordError}
+                </p>
+              ) : mode === 'sign-up' ? (
+                <PasswordStrengthMeter password={password} />
+              ) : null}
+            </div>
+          ) : null}
+          {!twoFactorStep && mode === 'sign-up' ? (
+            <div className="grid gap-1.5">
+              <Label htmlFor="auth-confirm-password">
+                Confirm password
+                <RequiredMark />
+              </Label>
+              <Input
+                id="auth-confirm-password"
+                type={showPassword ? 'text' : 'password'}
+                value={confirmPassword}
+                onChange={(event) => setConfirmPassword(event.target.value)}
+                onBlur={() => setTouched((prev) => ({ ...prev, confirm: true }))}
+                autoComplete="new-password"
+                aria-required="true"
+                aria-invalid={confirmError ? true : undefined}
+                aria-describedby={confirmError ? 'auth-confirm-password-error' : undefined}
+              />
+              {confirmError ? (
+                <p id="auth-confirm-password-error" className="text-xs text-destructive">
+                  {confirmError}
+                </p>
+              ) : confirmPassword && confirmPassword === password ? (
+                <p className="text-xs text-muted-foreground">Passwords match.</p>
+              ) : null}
+            </div>
+          ) : null}
+          {error ? (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          ) : null}
+          <DialogFooter className="flex-col gap-2 sm:flex-col">
+            <Button
+              type="submit"
+              disabled={
+                busy ||
+                (twoFactorStep === 'totp' && twoFactorCode.length !== 6) ||
+                (twoFactorStep === 'backup' && !twoFactorCode.trim())
+              }
+            >
+              {busy
+                ? 'Working…'
+                : twoFactorStep
+                  ? 'Verify'
+                  : mode === 'sign-up'
+                    ? 'Create account'
+                    : 'Sign in'}
+            </Button>
+            {passkeyUi.enabled && mode === 'sign-in' ? (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={busy}
+                onClick={() => void signInWithPasskey()}
+              >
+                {twoFactorStep ? 'Use a passkey instead' : 'Sign in with a passkey'}
+              </Button>
+            ) : null}
+            {twoFactorStep ? (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => {
+                  setTwoFactorStep(twoFactorStep === 'totp' ? 'backup' : 'totp');
+                  setTwoFactorCode('');
+                  setError(null);
+                }}
+              >
+                {twoFactorStep === 'totp'
+                  ? 'Use a backup code instead'
+                  : 'Use authenticator app instead'}
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => {
+                  setMode(mode === 'sign-up' ? 'sign-in' : 'sign-up');
+                  setConfirmPassword('');
+                  setError(null);
+                  setSubmitAttempted(false);
+                  setTouched({ email: false, password: false, confirm: false });
+                  setCapsLock(false);
+                }}
+              >
+                {mode === 'sign-up'
+                  ? 'Already have an account? Sign in'
+                  : 'New here? Create account'}
+              </Button>
+            )}
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { CodeBlock } from '@/components/hairline/code-block';
+import { withContentKeys } from '@/lib/with-content-keys';
 
 /**
  * Small, dependency-free Markdown renderer (no markdown lib in the stack).
@@ -22,11 +23,10 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
   const pattern =
     /(`+)([\s\S]*?)\1|!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)|\[([^\]]+)\]\(([^)\s]+)(?:\s+"[^"]*")?\)|\*\*([^*]+)\*\*|__([^_]+)__|~~([^~]+)~~|\*([^*\n]+)\*|_([^_\n]+)_|(https?:\/\/[^\s<>()[\]]+)/g;
   let last = 0;
-  let match: RegExpExecArray | null;
   let index = 0;
-  // biome-ignore lint/suspicious/noAssignInExpressions: standard regex scan
-  while ((match = pattern.exec(text)) !== null) {
-    if (match.index > last) nodes.push(text.slice(last, match.index));
+  for (const match of text.matchAll(pattern)) {
+    const matchIndex = match.index ?? 0;
+    if (matchIndex > last) nodes.push(text.slice(last, matchIndex));
     const key = `${keyPrefix}-${index++}`;
     const [
       ,
@@ -106,7 +106,7 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
       );
       if (trimmed.length < bareUrl.length) nodes.push(bareUrl.slice(trimmed.length));
     }
-    last = match.index + match[0].length;
+    last = matchIndex + match[0].length;
   }
   if (last < text.length) nodes.push(text.slice(last));
   return nodes;
@@ -115,10 +115,9 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
 /** Inline rendering with hard line breaks preserved. */
 function renderLines(text: string, keyPrefix: string): ReactNode[] {
   const lines = text.split('\n');
-  return lines.flatMap((line, index) => [
-    // biome-ignore lint/suspicious/noArrayIndexKey: static render of parsed text
-    ...(index > 0 ? [<br key={`${keyPrefix}-br-${index}`} />] : []),
-    ...renderInline(line, `${keyPrefix}-${index}`),
+  return withContentKeys(lines, (line) => line).flatMap(({ key, item: line }, index) => [
+    ...(index > 0 ? [<br key={`${keyPrefix}-br-${key}`} />] : []),
+    ...renderInline(line, `${keyPrefix}-${key}`),
   ]);
 }
 
@@ -156,11 +155,10 @@ function renderList(items: ListItem[], keyPrefix: string): ReactNode {
     <Tag
       className={`flex flex-col gap-1 pl-5 ${ordered ? 'list-decimal' : 'list-disc'} marker:text-muted-foreground`}
     >
-      {items.map((item, index) => {
+      {withContentKeys(items, (item) => `${item.indent}:${item.text}`).map(({ key, item }) => {
         const task = item.text.match(/^\[([ xX])\]\s+(.*)$/);
         return (
-          // biome-ignore lint/suspicious/noArrayIndexKey: static render of parsed text
-          <li key={`${keyPrefix}-${index}`} className="leading-relaxed">
+          <li key={`${keyPrefix}-${key}`} className="leading-relaxed">
             {task ? (
               <span className="flex items-start gap-2">
                 <input
@@ -298,10 +296,9 @@ export function Markdown({
           <table className="w-full border-collapse text-[13px]">
             <thead>
               <tr className="bg-muted/60">
-                {header.map((cell, cellIndex) => (
+                {withContentKeys(header, (cell) => cell).map(({ key, item: cell }, cellIndex) => (
                   <th
-                    // biome-ignore lint/suspicious/noArrayIndexKey: static render of parsed text
-                    key={cellIndex}
+                    key={key}
                     className={`border-b border-border px-2.5 py-1.5 font-medium ${aligns[cellIndex] ?? 'text-left'}`}
                   >
                     {renderInline(cell, `${tableKey}-h-${cellIndex}`)}
@@ -310,20 +307,20 @@ export function Markdown({
               </tr>
             </thead>
             <tbody>
-              {rows.map((row, rowIndex) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: static render of parsed text
-                <tr key={rowIndex} className="border-b border-border/60 last:border-0">
-                  {header.map((_, cellIndex) => (
-                    <td
-                      // biome-ignore lint/suspicious/noArrayIndexKey: static render of parsed text
-                      key={cellIndex}
-                      className={`px-2.5 py-1.5 align-top ${aligns[cellIndex] ?? 'text-left'}`}
-                    >
-                      {renderInline(row[cellIndex] ?? '', `${tableKey}-${rowIndex}-${cellIndex}`)}
-                    </td>
-                  ))}
-                </tr>
-              ))}
+              {withContentKeys(rows, (row) => row.join('|')).map(
+                ({ key: rowKey, item: row }, rowIndex) => (
+                  <tr key={rowKey} className="border-b border-border/60 last:border-0">
+                    {withContentKeys(header, (cell) => cell).map(({ key }, cellIndex) => (
+                      <td
+                        key={key}
+                        className={`px-2.5 py-1.5 align-top ${aligns[cellIndex] ?? 'text-left'}`}
+                      >
+                        {renderInline(row[cellIndex] ?? '', `${tableKey}-${rowIndex}-${cellIndex}`)}
+                      </td>
+                    ))}
+                  </tr>
+                ),
+              )}
             </tbody>
           </table>
         </div>,

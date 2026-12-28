@@ -229,7 +229,6 @@ export function BlenderPanel() {
   const materialUpdateTimer = useRef<number | null>(null);
 
   // Open the most recent scene, or create the default scene on first run.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: open once when session+list settle
   useEffect(() => {
     if (!session || sceneId !== null || list.isPending) return;
     (async () => {
@@ -247,8 +246,15 @@ export function BlenderPanel() {
         setError(e instanceof Error ? e.message : 'Could not open scene');
       }
     })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session, list.isPending, list.data]);
+  }, [
+    session,
+    list.isPending,
+    list.data,
+    sceneId,
+    create.mutateAsync,
+    queryClient.fetchQuery,
+    trpc.blender.get.queryOptions,
+  ]);
 
   const applyScene = (scene: { document: BlenderSceneDocument; updatedAt: string }) => {
     setDocument(scene.document);

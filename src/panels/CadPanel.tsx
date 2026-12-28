@@ -530,7 +530,6 @@ export function CadPanel() {
     [recompute],
   );
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: open-once effect guarded by designId
   useEffect(() => {
     if (!session || designId !== null || list.isPending) return;
     (async () => {
@@ -548,7 +547,16 @@ export function CadPanel() {
         setError(e instanceof Error ? e.message : 'Could not open design');
       }
     })();
-  }, [session, list.isPending, list.data]);
+  }, [
+    session,
+    list.isPending,
+    list.data,
+    designId,
+    create.mutateAsync,
+    queryClient.fetchQuery,
+    trpc.cad.get.queryOptions,
+    runRecompute,
+  ]);
 
   const recoverySave = useMutation(trpc.cad.documents.recoverySave.mutationOptions());
   const designRef = useRef(design);

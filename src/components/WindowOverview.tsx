@@ -161,7 +161,7 @@ function WorkspaceMinimap({ slotId, minimap }: { slotId: string; minimap: Minima
         <span
           key={`${entry.mode}:${entry.panelIds.join(',')}:${entry.rect.x},${entry.rect.y}`}
           className={cn(
-            'absolute rounded-[2px] border border-[var(--window-overview-minimap-border,var(--border))]',
+            'absolute rounded-xs border border-[var(--window-overview-minimap-border,var(--border))]',
             entry.mode === 'floating'
               ? 'bg-[var(--window-overview-minimap-floating,var(--accent))]'
               : 'bg-[var(--window-overview-minimap-window,var(--popover))]',

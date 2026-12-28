@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -38,11 +38,12 @@ function Num({
   step?: number;
   onChange: (value: number) => void;
 }) {
+  const id = useId();
   return (
-    // biome-ignore lint/a11y/noLabelWithoutControl: label wraps the Input
-    <label className="flex items-center gap-1 text-xs text-muted-foreground">
+    <label htmlFor={id} className="flex items-center gap-1 text-xs text-muted-foreground">
       {label}
       <Input
+        id={id}
         type="number"
         className="h-7 w-16 px-1 text-xs"
         value={Math.round(value * 100) / 100}
@@ -158,7 +159,6 @@ export function GradientEditor({
         >
           Reverse
         </Button>
-        {/* biome-ignore lint/a11y/noLabelWithoutControl: label wraps checkbox */}
         <label className="flex items-center gap-1 text-xs text-muted-foreground">
           <input
             type="checkbox"

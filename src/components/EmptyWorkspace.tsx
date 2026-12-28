@@ -134,7 +134,7 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
           {launchpad.returning ? t('launchpad.continueTitle') : t('launchpad.welcomeTitle')}
         </p>
         {!launchpad.returning && (
-          <p className="max-w-md text-[13px] leading-snug text-balance text-muted-foreground">
+          <p className="max-w-md text-sm leading-snug text-balance text-muted-foreground">
             {t('launchpad.welcomePitch')}
           </p>
         )}

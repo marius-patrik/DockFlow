@@ -10,6 +10,7 @@ import {
   searchApiDocs,
 } from '@/lib/blender/scripting';
 import type { ScriptingOperatorInput } from '@/lib/blender/scripting-operators';
+import { withContentKeys } from '@/lib/with-content-keys';
 
 /** Scripting section (slice 36, §18): text editor, console, add-on
  * manager, API search and info log. Execution runs server-side
@@ -22,8 +23,8 @@ interface Props {
 const inputClass = 'h-9 w-full rounded-md border border-input bg-background px-2 text-sm';
 const tokenClass: Record<string, string> = {
   keyword: 'text-primary',
-  string: 'text-emerald-600 dark:text-emerald-400',
-  number: 'text-amber-600 dark:text-amber-400',
+  string: 'text-success',
+  number: 'text-warning',
   comment: 'text-muted-foreground italic',
   name: '',
   plain: '',
@@ -85,12 +86,13 @@ export function ScriptingProperties({ document, onOperator }: Props) {
         />
       </label>
       <pre className="max-h-24 overflow-auto rounded-md bg-muted p-2 font-mono text-xs" aria-hidden>
-        {tokens.map((token, index) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: token stream order is stable
-          <span key={index} className={tokenClass[token.kind]}>
-            {token.text}
-          </span>
-        ))}
+        {withContentKeys(tokens, (token) => `${token.kind}:${token.text}`).map(
+          ({ key, item: token }) => (
+            <span key={key} className={tokenClass[token.kind]}>
+              {token.text}
+            </span>
+          ),
+        )}
       </pre>
       <div className="flex flex-wrap gap-1">
         <Button
@@ -213,9 +215,11 @@ export function ScriptingProperties({ document, onOperator }: Props) {
       </label>
       <div className="space-y-1">
         <p className="text-xs font-medium text-muted-foreground">{t('blenderScripting.log')}</p>
-        {scripting.infoLog.slice(-8).map((entry, index) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: log tail order is stable
-          <p key={index} className="truncate text-xs text-muted-foreground">
+        {withContentKeys(
+          scripting.infoLog.slice(-8),
+          (entry) => `${entry.level}:${entry.message}`,
+        ).map(({ key, item: entry }) => (
+          <p key={key} className="truncate text-xs text-muted-foreground">
             {entry.level}: {entry.message}
           </p>
         ))}

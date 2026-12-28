@@ -182,8 +182,8 @@ export function SlidePanel() {
   const selected = slide.shapes.find((s) => s.id === selectedId) ?? null;
   const fontScale = canvasWidth / deck.widthIn / 72;
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: re-observe canvas after view switches
   useEffect(() => {
+    void [presenting, sorter]; // trigger only: re-observe canvas after view switches
     const el = canvasRef.current;
     if (!el) return;
     const observer = new ResizeObserver(() => setCanvasWidth(el.clientWidth));
@@ -1285,7 +1285,7 @@ export function SlidePanel() {
               )}
             </div>
             {showSettings.presenterView && (
-              <aside className="flex w-72 shrink-0 flex-col gap-3 overflow-y-auto rounded bg-neutral-900 p-3 text-white">
+              <aside className="flex w-72 shrink-0 flex-col gap-3 overflow-y-auto rounded bg-foreground p-3 text-background">
                 <div className="text-sm">
                   {formatShowClock(showElapsed)} · {new Date().toLocaleTimeString()} ·{' '}
                   {presenter.position}/{presenter.total}
