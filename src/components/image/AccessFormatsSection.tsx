@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
+import { ColorPicker } from '@/components/ColorPicker';
 import { Button } from '@/components/ui/button';
 import { type RouterOutputs, useTRPC, useTRPCClient } from '@/lib/trpc';
 
@@ -277,18 +278,8 @@ export function AccessFormatsSection({
 
         <div className={rowCls}>
           <span className={labelCls}>Contrast</span>
-          <input
-            type="color"
-            value={fg}
-            aria-label="Foreground colour"
-            onChange={(e) => setFg(e.target.value)}
-          />
-          <input
-            type="color"
-            value={bg}
-            aria-label="Background colour"
-            onChange={(e) => setBg(e.target.value)}
-          />
+          <ColorPicker compact value={fg} label="Foreground colour" onChange={setFg} />
+          <ColorPicker compact value={bg} label="Background colour" onChange={setBg} />
           <Button
             size="sm"
             variant="outline"
