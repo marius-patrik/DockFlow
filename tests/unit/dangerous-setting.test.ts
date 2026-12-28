@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import schemaJson from '../../settings.json';
+import { parseYaml } from '@/lib/parse-yaml';
+import schemaJsonYaml from '../../settings.yaml';
+
+const schemaJson: any = parseYaml(schemaJsonYaml);
+
 import { dangerousSettingChange } from '../../src/lib/dangerous-setting/dangerous-setting-change';
 import type { SettingDanger } from '../../src/lib/dangerous-setting/setting-danger';
 

@@ -114,3 +114,4 @@ check(
 
 if (failures > 0) throw new Error(`${failures} theme-stack smoke failures`);
 console.log('theme-stack smoke: all ok');
+check('7 builtin profiles', BUILTIN_PROFILES.length === 7);

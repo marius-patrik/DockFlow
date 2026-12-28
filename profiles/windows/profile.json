@@ -1,6 +1,0 @@
-{
-  "id": "windows",
-  "label": "Windows 11",
-  "description": "Windows 11 Fluent: mica surfaces, taskbar-like status bar, Segoe font stack, right window controls.",
-  "stack": ["layout", "color", "ui-icons", "file-icons", "context-menu", "keybindings", "video"]
-}
