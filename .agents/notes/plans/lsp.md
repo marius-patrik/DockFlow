@@ -40,7 +40,7 @@ Real language intelligence everywhere code appears, from one system:
   on-save), semantic tokens, inlay hints, folding, selection range,
   document highlight, links, colours, code lens, call + type
   hierarchy, linked editing.
-- **Agents** (Chat, ACP agents, Percy, external MCP clients): the
+- **Agents** (Chat, ACP agents, Assistant, external MCP clients): the
   same servers, same workspace state, through `lsp.*` tRPC procedures
   auto-projected as MCP tools (ADR-0028) — diagnostics after an edit,
   go-to-definition, find-references, rename, code actions, symbols,
@@ -189,7 +189,7 @@ Language server process, stdio JSON-RPC (Content-Length framing)
 
 Host-access gated like `files.*`; auto-projected as
 `dockflow_lsp_*` MCP tools; ACP agents receive them via the existing
-`mcpServers` wiring; Chat via meta-tools; Percy via bridge. Tools are
+`mcpServers` wiring; Chat via meta-tools; Assistant via bridge. Tools are
 position-based and return compact, capped, structured results
 (paths relative to workspace, 0-based line/character, snippets):
 

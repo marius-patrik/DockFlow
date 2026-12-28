@@ -259,9 +259,9 @@ export function GlobalContextMenu({
           <ToolbarDropdownItems
             items={[
               {
-                id: 'context.send-percy',
-                label: 'Percy',
-                onSelect: () => void sendTargetToComposer(targetInfo, { kind: 'percy' }),
+                id: 'context.send-assistant',
+                label: 'Assistant',
+                onSelect: () => void sendTargetToComposer(targetInfo, { kind: 'assistant' }),
               },
               {
                 id: 'context.send-chat',

@@ -418,3 +418,21 @@ never edit gates/eval/frozen tests/CI to pass own change; never
 weaken tests; never hand-edit lockfile/generated; no new dependency
 without Patrik's discussion; stop and ask on spec/code conflict or
 budget exhaustion.
+| Worktree-by-default dispatch + serial merge queue + main-commit guard/hook | `scripts/dispatch.ts`, `scripts/merge-queue.ts`, `scripts/worktree-guard.ts`, `.githooks/pre-commit` |
+| Merge-artefact gate (conflict markers, fused whats-new, duplicate/invalid JSON; in verify, no baseline) | `scripts/merge-artefacts.ts` |
+17. **Merge-artefact gate** — DONE 2026-12-27:
+    `scripts/merge-artefacts.ts`, no dependency, in verify. Parallel
+    slices keep producing merges that succeed but leave fused content:
+    conflict markers committed in a panel, two whats-new entries fused
+    into one object (second date/title silently overwrites the first),
+    profile JSON fused into invalid JSON or duplicate keys (later
+    value wins, loss invisible). The gate scans tracked text files for
+    all three; `--staged` for pre-commit/merge-queue use, named paths
+    and `--json` supported. Deliberately no baseline/allowlist — a
+    merge artefact is never intentional; split/union it properly.
+    First run caught a live artefact on main: `profiles/macos/color.json`
+    was invalid JSON (missing comma from a fused merge), repaired in
+    the same change. (Items 12-16 — hotspot-rank, flaky-quarantine,
+    evidence-bundle, autonomy-metrics, failure-recovery,
+    merge-forecast — are built on unmerged branches; numbering
+    reconciles at merge, this slice takes 17 to stay clear of them.)

@@ -32,6 +32,7 @@ import {
   CommandItem,
   CommandList,
   CommandSeparator,
+  CommandShortcut,
 } from '@/components/ui/command';
 import { toast } from '@/components/ui/toast';
 import { signOut, useSession } from '@/lib/auth-client';
@@ -337,9 +338,7 @@ export function CommandPalette({
                     {action.label}
                   </span>
                   {bindingLabel(action.id) || action.shortcut ? (
-                    <span className="text-xs text-muted-foreground">
-                      {bindingLabel(action.id) || action.shortcut}
-                    </span>
+                    <CommandShortcut>{bindingLabel(action.id) || action.shortcut}</CommandShortcut>
                   ) : null}
                 </CommandItem>
               ))}
@@ -358,9 +357,7 @@ export function CommandPalette({
                     {command.category}: {command.label}
                   </span>
                   {bindingLabel(command.id) ? (
-                    <span className="text-xs text-muted-foreground">
-                      {bindingLabel(command.id)}
-                    </span>
+                    <CommandShortcut>{bindingLabel(command.id)}</CommandShortcut>
                   ) : null}
                 </CommandItem>
               ))}
