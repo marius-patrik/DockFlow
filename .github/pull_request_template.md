@@ -1,6 +1,6 @@
 ## Summary
 
-<!-- What changed and why. Link the TODO row (`PLAN.md` / `.agents/TODO.md`) or issue. -->
+<!-- What changed and why. Link the TODO row (`.agents/TODO.md`) or issue. -->
 
 - TODO row / issue:
 - Base branch: `dev`

@@ -30,17 +30,17 @@ describe('countCheckboxes', () => {
 describe('collectParityCounts', () => {
   test('discovers every parity file plus styling/UX checklists', () => {
     const root = mkdtempSync(path.join(tmpdir(), 'parity-count-'));
-    mkdirSync(path.join(root, 'docs/parity'), { recursive: true });
-    writeFileSync(path.join(root, 'docs/parity/alpha.md'), '- [x] a\n- [ ] b\n');
-    writeFileSync(path.join(root, 'docs/parity/beta.md'), '- [ ] c\n');
-    writeFileSync(path.join(root, 'docs/parity/notes.txt'), '- [x] ignored\n');
-    writeFileSync(path.join(root, 'docs/STYLING-ENGINE.md'), '- [x] s\n- [x] t\n');
+    mkdirSync(path.join(root, '.agents/notes/parity'), { recursive: true });
+    writeFileSync(path.join(root, '.agents/notes/parity/alpha.md'), '- [x] a\n- [ ] b\n');
+    writeFileSync(path.join(root, '.agents/notes/parity/beta.md'), '- [ ] c\n');
+    writeFileSync(path.join(root, '.agents/notes/parity/notes.txt'), '- [x] ignored\n');
+    writeFileSync(path.join(root, '.agents/notes/STYLING-ENGINE.md'), '- [x] s\n- [x] t\n');
     // UX-IMPROVEMENTS.md absent: skipped, not an error.
     const counts = collectParityCounts(root);
     expect(counts.map((c) => c.file)).toEqual([
-      'docs/parity/alpha.md',
-      'docs/parity/beta.md',
-      'docs/STYLING-ENGINE.md',
+      '.agents/notes/parity/alpha.md',
+      '.agents/notes/parity/beta.md',
+      '.agents/notes/STYLING-ENGINE.md',
     ]);
     expect(totalParityCounts(counts)).toEqual({ file: 'total', done: 3, open: 2, total: 5 });
   });
@@ -48,9 +48,9 @@ describe('collectParityCounts', () => {
   test('real repo: all fourteen parity files + styling + UX counted', () => {
     const root = path.resolve(import.meta.dir, '../..');
     const counts = collectParityCounts(root);
-    expect(counts.filter((c) => c.file.startsWith('docs/parity/'))).toHaveLength(14);
-    expect(counts.some((c) => c.file === 'docs/STYLING-ENGINE.md')).toBe(true);
-    expect(counts.some((c) => c.file === 'docs/UX-IMPROVEMENTS.md')).toBe(true);
+    expect(counts.filter((c) => c.file.startsWith('.agents/notes/parity/'))).toHaveLength(14);
+    expect(counts.some((c) => c.file === '.agents/notes/STYLING-ENGINE.md')).toBe(true);
+    expect(counts.some((c) => c.file === '.agents/notes/UX-IMPROVEMENTS.md')).toBe(true);
     for (const c of counts) expect(c.total).toBe(c.done + c.open);
   });
 });

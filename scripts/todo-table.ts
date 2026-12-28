@@ -1,5 +1,5 @@
 /**
- * Canonical TODO table merge (`.agents/TODO.md`, root `PLAN.md` symlink).
+ * Canonical TODO table merge (`.agents/TODO.md`).
  *
  * Root cause of the 332-row duplication (2026-12-28): land-all unioned
  * markdown table rows keyed by row NUMBER only, numbers collided across
@@ -16,7 +16,7 @@ export interface TodoRow {
   line: number;
 }
 
-export const TODO_PATHS = new Set(['.agents/TODO.md', 'PLAN.md']);
+export const TODO_PATHS = new Set(['.agents/TODO.md']);
 export const isTodoPath = (p: string) => TODO_PATHS.has(p.replace(/^\.\//, ''));
 
 const SECTION_ORDER = [
