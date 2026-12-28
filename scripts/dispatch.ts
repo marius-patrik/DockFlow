@@ -17,7 +17,7 @@
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { classifyBranches, wipDecision } from './branch-hygiene-classify';
-import { admissionDecision } from './landing-policy';
+import { admissionDecision, WIP_LIMIT } from './landing-policy';
 
 const root = path.resolve(import.meta.dir, '..');
 const task = process.argv[2];
