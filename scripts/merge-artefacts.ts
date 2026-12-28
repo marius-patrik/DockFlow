@@ -21,17 +21,28 @@
  * skipped. A marker example in docs must be indented or fenced
  * mid-line: a line that is exactly a marker is a finding.
  *
+ * Beyond markers, fused whats-new entries and duplicate JSON keys,
+ * the gate catches the other silent-loss fusions: duplicate YAML /
+ * TOML keys (settings/profile layers are YAML — later value wins),
+ * duplicate TODO table rows, an exactly repeated adjacent block,
+ * and (in `merge-artefacts-code.ts`) duplicate declarations, import
+ * bindings, exports, object keys/methods and switch cases in TS/JS.
+ * `scanText` is the single dispatch every entry point shares, so
+ * the CLI, verify and autonomy-smoke can never drift apart.
+ *
  * Two naming families share one implementation each: the `scan*`
  * names (autonomy-smoke, unit tests) and the `find*`/`check*` names
  * (unit tests, `scanMergeArtefacts`). `scanWhatsNew` reports fused
  * entries at the entry line; `checkWhatsNewText` is the stricter
  * token-level check (orphan strings, unknown/empty/bad-date fields,
- * verbatim-duplicated entries) used by `scanMergeArtefacts` and the
- * CLI.
+ * verbatim-duplicated entries) used by `scanText` and the CLI.
  */
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { isTodoPath, parseTodoRows, todoItemKey } from './todo-table';
+import { isCodePath, scanDuplicateDeclarations } from './merge-artefacts-code';
+import { isTodoPath, todoItemKey } from './todo-table';
+
+export { isCodePath, scanDuplicateDeclarations };
 
 export interface ArtefactFinding {
   rule: string;
@@ -97,10 +108,13 @@ function lineAt(text: string, index: number): number {
 // --- Conflict markers ------------------------------------------------------
 // Git conflict markers are exactly seven characters at line start,
 // followed by a space + label or end of line: `<<<<<<< ref`,
-// `||||||| base` (diff3), `=======` alone, `>>>>>>> ref`. Six or
-// eight chars, an indented marker, or a longer markdown setext
-// underline is ordinary text.
-const CONFLICT_MARKER = /^(<{7}(?:\s|$)|[|]{7}(?:\s|$)|={7}$|>{7}(?:\s|$))/;
+// `||||||| base` (diff3), `=======` alone, `>>>>>>> ref`. Hand-fused
+// copies also show up with the label jammed against the marker
+// (`<<<<<<<HEAD`) and trailing whitespace on the separator; both
+// are findings. Six or eight chars, an indented marker, a separator
+// with a label, or a longer markdown setext underline is ordinary
+// text.
+const CONFLICT_MARKER = /^(<{7}(?:\s|$|[\w])|[|]{7}(?:\s|$|[\w])|={7}[ \t]*$|>{7}(?:\s|$|[\w]))/;
 
 export function scanConflictMarkers(filePath: string, text: string): ArtefactFinding[] {
   const findings: ArtefactFinding[] = [];
@@ -631,9 +645,13 @@ export function whatsNewEntrySignatures(text: string): { signature: string; line
 // Union merges fused whole older copies of .agents/TODO.md into the file
 // (332 rows, 141 duplicates, 2026-12-28). One table, unique numbers,
 // unique items — anything else is a merge artefact, never intentional.
+// Row detection is deliberately looser than parseTodoRows (which only
+// returns well-formed 8-cell rows): a fused row with a stray pipe or a
+// dropped cell must be a finding, not invisible to the gate.
 export function scanTodoTable(filePath: string, text: string): ArtefactFinding[] {
   const findings: ArtefactFinding[] = [];
-  const headers = text.split('\n').filter((l) => /^\| # \| Item \|/.test(l)).length;
+  const lines = text.split('\n');
+  const headers = lines.filter((l) => /^\|\s*#\s*\|\s*Item\s*\|/.test(l)).length;
   if (headers !== 1)
     findings.push({
       rule: 'todo-duplicate-table',
@@ -643,37 +661,226 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
     });
   const byNumber = new Map<string, number>();
   const byItem = new Map<string, number>();
-  for (const row of parseTodoRows(text)) {
-    const [num, item] = row.cells;
+  lines.forEach((raw, index) => {
+    const line = index + 1;
+    if (!/^\|\s*\d+\s*\|/.test(raw)) return;
+    const cells = raw
+      .trim()
+      .replace(/^\|/, '')
+      .replace(/\|$/, '')
+      .split('|')
+      .map((c) => c.trim());
+    if (cells.length !== 8)
+      findings.push({
+        rule: 'todo-malformed-row',
+        path: filePath,
+        line,
+        detail: `TODO row has ${cells.length} cells, expected 8 (fused or split row?)`,
+      });
+    const [num, item] = cells;
     const firstNum = byNumber.get(num);
     if (firstNum !== undefined)
       findings.push({
         rule: 'todo-duplicate-number',
         path: filePath,
-        line: row.line,
+        line,
         detail: `row number ${num} also used at line ${firstNum} (numbers are globally unique)`,
       });
-    else byNumber.set(num, row.line);
-    const key = todoItemKey(item);
+    else byNumber.set(num, line);
+    if (!item) return;
+    // Variants of one item across fused copies differ in markdown
+    // dressing; compare the plain text.
+    const plain = item
+      .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/[`*_]/g, '')
+      .replace(/[\s.]+$/, '');
+    const key = todoItemKey(plain);
     const firstItem = byItem.get(key);
     if (firstItem !== undefined)
       findings.push({
         rule: 'todo-duplicate-item',
         path: filePath,
-        line: row.line,
+        line,
         detail: `duplicate item also at line ${firstItem}: ${item.slice(0, 80)}`,
       });
-    else byItem.set(key, row.line);
+    else byItem.set(key, line);
+  });
+  return findings;
+}
+
+// --- YAML / TOML: duplicate keys -------------------------------------------
+// Settings schema, profile layers and baselines are YAML; a union
+// merge of two copies duplicates mapping keys and the later value
+// silently wins, exactly like duplicate JSON keys. Indentation is
+// the mapping structure: keys at one indent under one parent form a
+// mapping, a sequence item starts a fresh mapping, and block-scalar
+// content is not keys at all.
+export function checkYamlText(filePath: string, text: string): ArtefactFinding[] {
+  const findings: ArtefactFinding[] = [];
+  const stack: { indent: number; keys: Map<string, number> }[] = [];
+  let blockScalarIndent: number | null = null;
+  const lines = text.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i].replace(/\r$/, '');
+    const trimmed = raw.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    if (trimmed === '---' || trimmed === '...') {
+      stack.length = 0;
+      blockScalarIndent = null;
+      continue;
+    }
+    const indent = raw.length - raw.trimStart().length;
+    if (blockScalarIndent !== null) {
+      if (indent > blockScalarIndent) continue;
+      blockScalarIndent = null;
+    }
+    const isSequenceItem = trimmed === '-' || trimmed.startsWith('- ');
+    const content = isSequenceItem ? trimmed.slice(1).trim() : trimmed;
+    const match = /^(?:"([^"]+)"|'([^']+)'|([^:\s{[\]},][^:]*?))\s*:(?:\s+(.*))?$/.exec(content);
+    if (!match) continue;
+    const key = (match[1] ?? match[2] ?? match[3]).trim();
+    if (key === '<<') continue; // merge keys may repeat
+    const effectiveIndent = isSequenceItem ? indent + 2 : indent;
+    if (isSequenceItem) {
+      while (stack.length && stack[stack.length - 1].indent >= effectiveIndent) stack.pop();
+      stack.push({ indent: effectiveIndent, keys: new Map() });
+    } else {
+      while (stack.length && stack[stack.length - 1].indent > indent) stack.pop();
+      if (!stack.length || stack[stack.length - 1].indent < indent)
+        stack.push({ indent, keys: new Map() });
+    }
+    const mapping = stack[stack.length - 1].keys;
+    const first = mapping.get(key);
+    if (first !== undefined)
+      findings.push({
+        rule: 'duplicate-yaml-key',
+        path: filePath,
+        line: i + 1,
+        detail: `duplicate key ${JSON.stringify(key)} also at line ${first} (later value silently wins)`,
+      });
+    else mapping.set(key, i + 1);
+    const value = (match[4] ?? '').trim();
+    if (/^[|>][+-]?\d*\s*(?:#.*)?$/.test(value)) blockScalarIndent = indent;
+  }
+  return findings;
+}
+
+/** Duplicate TOML section or key: both are parse errors a fused
+ * Cargo/config file would otherwise only surface at build time.
+ * Array-of-tables (`[[x]]`) legitimately repeats and resets keys. */
+export function checkTomlText(filePath: string, text: string): ArtefactFinding[] {
+  const findings: ArtefactFinding[] = [];
+  const seen = new Map<string, number>();
+  let section = '';
+  const lines = text.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i].trim();
+    if (!raw || raw.startsWith('#')) continue;
+    const arrayTable = /^\[\[([^\]]+)\]\]/.exec(raw);
+    if (arrayTable) {
+      section = `[[${arrayTable[1].trim()}]]#${i}`;
+      continue;
+    }
+    const table = /^\[([^\]]+)\]/.exec(raw);
+    if (table) {
+      section = table[1].trim();
+      const first = seen.get(`[${section}]`);
+      if (first !== undefined)
+        findings.push({
+          rule: 'duplicate-toml-section',
+          path: filePath,
+          line: i + 1,
+          detail: `duplicate section [${section}] also at line ${first} (fused duplicate?)`,
+        });
+      else seen.set(`[${section}]`, i + 1);
+      continue;
+    }
+    const key = /^([A-Za-z0-9_-]+(?:\s*\.\s*[A-Za-z0-9_-]+)*)\s*=/.exec(raw);
+    if (!key) continue;
+    const fullKey = `${section}\n${key[1].replace(/\s+/g, '')}`;
+    const first = seen.get(fullKey);
+    if (first !== undefined)
+      findings.push({
+        rule: 'duplicate-toml-key',
+        path: filePath,
+        line: i + 1,
+        detail: `duplicate key '${key[1]}' in [${section || 'root'}] also at line ${first} (fused duplicate?)`,
+      });
+    else seen.set(fullKey, i + 1);
+  }
+  return findings;
+}
+
+// --- Adjacent duplicated block ---------------------------------------------
+// A union merge that keeps both copies of a block pastes it back to
+// back. Six identical consecutive lines (optionally across one blank
+// separator line) with at least four substantive distinct lines is
+// that shape; shorter repeats and non-adjacent repeats are ordinary
+// code (variants, JSX sections, CSS themes all repeat legitimately).
+const BLOCK_LINES = 6;
+const TRIVIAL_LINE = new Set(['}', '},', '];', ');', '{', '}, {', ']', ')', ');', '</div>']);
+
+export function scanAdjacentDuplicateBlock(filePath: string, text: string): ArtefactFinding[] {
+  const findings: ArtefactFinding[] = [];
+  const lines = text.split('\n').map((l) => l.trim());
+  let i = 0;
+  while (i + 2 * BLOCK_LINES <= lines.length) {
+    // Cheap gate first: the repeat must start with the same line.
+    if (
+      lines[i] !== lines[i + BLOCK_LINES] &&
+      !(lines[i + BLOCK_LINES] === '' && lines[i] === lines[i + BLOCK_LINES + 1])
+    ) {
+      i++;
+      continue;
+    }
+    const block = lines.slice(i, i + BLOCK_LINES);
+    const substantive = new Set(block.filter((l) => l.length >= 4 && !TRIVIAL_LINE.has(l)));
+    let matched = false;
+    if (substantive.size >= 4) {
+      for (const gap of [0, 1]) {
+        const start = i + BLOCK_LINES + gap;
+        if (gap === 1 && lines[i + BLOCK_LINES] !== '') continue;
+        if (block.every((l, offset) => lines[start + offset] === l)) {
+          findings.push({
+            rule: 'duplicate-block',
+            path: filePath,
+            line: start + 1,
+            detail: `${BLOCK_LINES}-line block identical to the block at line ${i + 1} (union merge kept both copies?)`,
+          });
+          i = start + BLOCK_LINES;
+          matched = true;
+          break;
+        }
+      }
+    }
+    if (!matched) i++;
   }
   return findings;
 }
 
 // --- Scan ------------------------------------------------------------------
+const BLOCK_EXTENSIONS = /\.(?:ts|tsx|js|jsx|mts|cts|mjs|cjs|css|md|ya?ml|json|toml|html|txt|sh)$/i;
+
 export function scanText(filePath: string, text: string): ArtefactFinding[] {
   const findings = scanConflictMarkers(filePath, text);
-  if (isWhatsNewPath(filePath)) findings.push(...scanWhatsNew(filePath, text));
-  if (filePath.toLowerCase().endsWith('.json')) findings.push(...scanJson(filePath, text));
+  if (isWhatsNewPath(filePath)) findings.push(...checkWhatsNewText(filePath, text));
+  const lower = filePath.toLowerCase();
+  if (lower.endsWith('.json')) findings.push(...scanJson(filePath, text));
+  if (lower.endsWith('.yaml') || lower.endsWith('.yml'))
+    findings.push(...checkYamlText(filePath, text));
+  if (lower.endsWith('.toml')) findings.push(...checkTomlText(filePath, text));
   if (isTodoPath(filePath)) findings.push(...scanTodoTable(filePath, text));
+  if (isCodePath(filePath)) {
+    const declarations = scanDuplicateDeclarations(filePath, text);
+    // Whats-new entries are object literals whose duplicate keys the
+    // stricter whats-new check already reports; do not double-report.
+    findings.push(
+      ...(isWhatsNewPath(filePath)
+        ? declarations.filter((f) => f.rule !== 'duplicate-object-key')
+        : declarations),
+    );
+  }
+  if (BLOCK_EXTENSIONS.test(filePath)) findings.push(...scanAdjacentDuplicateBlock(filePath, text));
   return findings;
 }
 
@@ -691,11 +898,7 @@ export function scanMergeArtefacts(root: string, relPaths: string[]): MergeArtef
     if (!stat.isFile() || stat.size > MAX_BYTES) continue; // e.g. docs -> .agents/notes symlink
     const buffer = readFileSync(absPath);
     if (buffer.includes(0)) continue;
-    const text = buffer.toString('utf8');
-    findings.push(...findConflictMarkers(relPath, text));
-    if (relPath.toLowerCase().endsWith('.json')) findings.push(...checkJsonText(relPath, text));
-    if (isTodoPath(relPath)) findings.push(...scanTodoTable(relPath, text));
-    if (isWhatsNewPath(relPath)) findings.push(...checkWhatsNewText(relPath, text));
+    findings.push(...scanText(relPath, buffer.toString('utf8')));
   }
   // Cross-part verbatim duplicates: per-file checks cannot see an entry
   // union-merged into a second part file.

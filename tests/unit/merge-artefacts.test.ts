@@ -4,11 +4,16 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import {
   checkJsonText,
+  checkTomlText,
   checkWhatsNewText,
+  checkYamlText,
   findConflictMarkers,
+  scanAdjacentDuplicateBlock,
+  scanDuplicateDeclarations,
   scanJson,
   scanMergeArtefacts,
   scanText,
+  scanTodoTable,
   scanWhatsNew,
   WHATS_NEW_PATH,
 } from '../../scripts/merge-artefacts';
@@ -282,5 +287,242 @@ describe('scanMergeArtefacts', () => {
     expect(byPath('blob.bin')).toEqual([]);
     expect(byPath(WHATS_NEW_PATH)).toEqual(['whats-new-fused-entry']);
     expect(byPath('gone.ts')).toEqual(['missing-file']);
+  });
+});
+
+describe('conflict marker variants', () => {
+  test('flags jammed labels and trailing whitespace on the separator', () => {
+    const text = [`${OPEN}HEAD`, 'ours', `${SEP}  `, 'theirs', `${CLOSE}agent/x`].join('\n');
+    expect(findConflictMarkers('a.ts', text).map((f) => f.line)).toEqual([1, 3, 5]);
+  });
+});
+
+describe('scanDuplicateDeclarations', () => {
+  const rules = (text: string) => scanDuplicateDeclarations('src/x.ts', text).map((f) => f.rule);
+
+  test('flags duplicated top-level declarations (fused copies)', () => {
+    expect(rules('const a = 1;\nconst a = 2;\n')).toEqual(['duplicate-declaration']);
+    expect(rules('export function f() {}\nexport function f() {}\n')).toEqual([
+      'duplicate-declaration',
+    ]);
+    expect(rules('class Panel {}\nconst Panel = 1;\n')).toEqual(['duplicate-declaration']);
+    expect(rules('type Mode = "a";\ntype Mode = "b";\n')).toEqual(['duplicate-declaration']);
+    expect(rules('const { data: session } = useA();\nconst session = 1;\n')).toEqual([
+      'duplicate-declaration',
+    ]);
+    expect(rules('const a = 1, b = 2;\nconst b = 3;\n')).toEqual(['duplicate-declaration']);
+  });
+
+  test('legal merging passes: overloads, interfaces, type+value, templates', () => {
+    const text = [
+      'export function marker(a: string): number;',
+      'export function marker(a: number): number;',
+      'export function marker(a: string | number) { return 1; }',
+      'interface Config { a: string }',
+      'interface Config { b: string }',
+      'type Mode = "a";',
+      'const Mode = "a";',
+      'const shader = `',
+      'const float x = 1.0;',
+      'const float x = 2.0;',
+      '`;',
+      'const styled = new Map<HTMLElement, [string, string]>();',
+      'var legacy = 1;',
+      'var legacy = 2;',
+    ].join('\n');
+    expect(rules(text)).toEqual([]);
+  });
+
+  test('flags duplicate import bindings, exports and defaults', () => {
+    expect(rules("import { a } from './x';\nimport { b as a } from './y';\n")).toEqual([
+      'duplicate-import-binding',
+    ]);
+    expect(rules("import './setup';\nimport './setup';\n")).toEqual(['duplicate-import-binding']);
+    expect(rules('const a = 1;\nexport { a };\nexport { a };\n')).toEqual(['duplicate-export']);
+    expect(rules('export default 1;\nexport default 2;\n')).toEqual(['duplicate-export']);
+    expect(rules("export * from './x';\nexport * from './x';\n")).toEqual(['duplicate-export']);
+    expect(rules("import { panel } from './x';\nconst panel = 1;\n")).toEqual([
+      'duplicate-declaration',
+    ]);
+    expect(rules("import type { Panel } from './x';\nconst Panel = 1;\n")).toEqual([]);
+  });
+
+  test('scoped declarations: same block flags, sibling blocks pass', () => {
+    const fused = [
+      'function f() {',
+      '  const total = 1;',
+      '  const total = 2;',
+      '  return total;',
+      '}',
+    ].join('\n');
+    expect(rules(fused)).toEqual(['duplicate-declaration']);
+    const siblings = [
+      'function f() {',
+      '  const total = 1;',
+      '  return total;',
+      '}',
+      'function g() {',
+      '  const total = 2;',
+      '  return total;',
+      '}',
+    ].join('\n');
+    expect(rules(siblings)).toEqual([]);
+  });
+
+  test('flags duplicate object keys and methods; siblings pass', () => {
+    const fused = [
+      'export const labels = {',
+      "  'general.language': 'Language',",
+      "  'general.theme': 'Theme',",
+      "  'general.language': 'Sprache',",
+      '};',
+    ].join('\n');
+    expect(rules(fused)).toEqual(['duplicate-object-key']);
+    const siblings = [
+      'export const a = {',
+      "  title: 'A',",
+      '};',
+      'export const b = {',
+      "  title: 'B',",
+      '};',
+    ].join('\n');
+    expect(rules(siblings)).toEqual([]);
+    const methods = [
+      'class Panel {',
+      '  render() { return 1; }',
+      '  render() { return 2; }',
+      '}',
+    ].join('\n');
+    expect(rules(methods)).toEqual(['duplicate-object-key']);
+    const accessors = [
+      'class Panel {',
+      '  get title() { return "a"; }',
+      '  set title(value: string) {}',
+      '  static create() { return new Panel(); }',
+      '  create() { return this; }',
+      '}',
+    ].join('\n');
+    expect(rules(accessors)).toEqual([]);
+  });
+
+  test('flags a duplicated switch case', () => {
+    const text = [
+      'function f(kind: string) {',
+      '  switch (kind) {',
+      "    case 'image':",
+      '      return 1;',
+      "    case 'image':",
+      '      return 2;',
+      '    default:',
+      '      return 0;',
+      '  }',
+      '}',
+    ].join('\n');
+    expect(rules(text)).toEqual(['duplicate-object-key']);
+  });
+});
+
+describe('checkYamlText', () => {
+  test('flags duplicate keys at top level, nested and in sequence items', () => {
+    expect(checkYamlText('settings.yaml', 'a: 1\nb: 2\na: 3\n').map((f) => f.rule)).toEqual([
+      'duplicate-yaml-key',
+    ]);
+    const nested = 'sections:\n  - id: general\n    title: General\n    title: Fused\n';
+    expect(checkYamlText('settings.yaml', nested).map((f) => f.line)).toEqual([4]);
+    expect(checkYamlText('x.yaml', '"a": 1\na: 2\n')).toHaveLength(1);
+  });
+
+  test('sibling sequence items and block scalars pass', () => {
+    const text = [
+      'options:',
+      '  - label: English',
+      '    value: en',
+      '  - label: Čeština',
+      '    value: cs',
+      'description: |',
+      '  label: not a key',
+      '  label: still not a key',
+      'other: 1',
+    ].join('\n');
+    expect(checkYamlText('settings.yaml', text)).toEqual([]);
+  });
+});
+
+describe('checkTomlText', () => {
+  test('flags duplicate sections and keys; array tables pass', () => {
+    const fused = '[package]\nname = "a"\nname = "b"\n[package]\nversion = "1"\n';
+    expect(checkTomlText('Cargo.toml', fused).map((f) => f.rule)).toEqual([
+      'duplicate-toml-key',
+      'duplicate-toml-section',
+    ]);
+    const arrayTables = '[[bin]]\nname = "a"\n[[bin]]\nname = "b"\n';
+    expect(checkTomlText('Cargo.toml', arrayTables)).toEqual([]);
+  });
+});
+
+describe('scanAdjacentDuplicateBlock', () => {
+  const block = [
+    'const alpha = computeAlpha(input);',
+    'const beta = computeBeta(alpha);',
+    'const gamma = computeGamma(beta);',
+    'registerPanel(alpha, beta);',
+    'registerToolbar(gamma);',
+    'return { alpha, beta, gamma };',
+  ];
+
+  test('flags an exactly repeated adjacent block, blank separator included', () => {
+    const text = [...block, '', ...block].join('\n');
+    const findings = scanAdjacentDuplicateBlock('src/x.ts', text);
+    expect(findings.map((f) => f.rule)).toEqual(['duplicate-block']);
+    expect(findings[0].line).toBe(8);
+  });
+
+  test('non-adjacent and short repeats pass', () => {
+    const separated = [...block, 'const other = computeOther();', ...block].join('\n');
+    expect(scanAdjacentDuplicateBlock('src/x.ts', separated)).toEqual([]);
+    const short = [...block.slice(0, 3), ...block.slice(0, 3)].join('\n');
+    expect(scanAdjacentDuplicateBlock('src/x.ts', short)).toEqual([]);
+  });
+});
+
+describe('scanTodoTable hardening', () => {
+  const header =
+    '| # | Item | Section | Priority | Active | Branch | Related artefacts | Status/counts |';
+  const row = (n: number, item: string) =>
+    `| ${n} | ${item} | ✨ Active | P0 | yes | — | — | open |`;
+
+  test('flags malformed fused rows the strict parser would drop', () => {
+    const text = [header, row(1, 'Alpha'), '| 2 | Beta | ✨ Active | P0 | yes |'].join('\n');
+    expect(scanTodoTable('.agents/TODO.md', text).map((f) => f.rule)).toEqual([
+      'todo-malformed-row',
+    ]);
+  });
+
+  test('flags a second table with variant spacing and dressed duplicate items', () => {
+    const text = [
+      header,
+      row(1, '**Alpha**'),
+      '|#|Item|Section|Priority|Active|Branch|Related artefacts|Status/counts|',
+      row(2, 'Alpha'),
+    ].join('\n');
+    const rules = scanTodoTable('.agents/TODO.md', text).map((f) => f.rule);
+    expect(rules).toContain('todo-duplicate-table');
+    expect(rules).toContain('todo-duplicate-item');
+  });
+});
+
+describe('scanText dispatch', () => {
+  test('every check runs through scanText, whats-new reported once', () => {
+    expect(scanText('settings.yaml', 'a: 1\na: 2\n')[0].rule).toBe('duplicate-yaml-key');
+    expect(scanText('Cargo.toml', '[a]\nx = 1\nx = 2\n')[0].rule).toBe('duplicate-toml-key');
+    expect(scanText('src/x.ts', 'const a = 1;\nconst a = 2;\n')[0].rule).toBe(
+      'duplicate-declaration',
+    );
+    const fusedEntry = whatsNew(
+      entry().replace("surface: 'Image',", "surface: 'Image',\n    surface: 'Video',"),
+    );
+    expect(scanText(WHATS_NEW_PATH, fusedEntry).map((f) => f.rule)).toEqual([
+      'whats-new-fused-entry',
+    ]);
   });
 });
