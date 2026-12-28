@@ -11,6 +11,10 @@ settings:
     workbench.action.zoomOut: mod+-
     workbench.action.zoomReset: mod+0
     workbench.view.explorer: mod+shift+e
+    workbench.view.extensions: mod+shift+x
+    workbench.action.files.openFolder: mod+k mod+o
+    workbench.action.tasks.runTask: mod+shift+b
+    workbench.action.showAllSymbols: mod+t
     workbench.view.scm: mod+shift+g
     workbench.action.files.newUntitledFile: mod+n
     workbench.action.files.save: mod+s

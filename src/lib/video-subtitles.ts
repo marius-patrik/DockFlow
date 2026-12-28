@@ -694,6 +694,102 @@ export interface ProviderSubtitleResult {
   hashMatch: boolean;
 }
 
+export interface ProviderCredentials {
+  apiKey: string | null;
+  username: string | null;
+  password: string | null;
+}
+
+export type ProviderCredentialSource = 'user' | 'server-env' | null;
+
+export interface ProviderConfigStatus {
+  /** Search needs only an API key. */
+  searchConfigured: boolean;
+  /** Download additionally needs the provider account login. */
+  downloadConfigured: boolean;
+  apiKeySource: ProviderCredentialSource;
+  accountSource: ProviderCredentialSource;
+  /** True when the caller has any credential saved on their account. */
+  userConfigured: boolean;
+}
+
+const cleanCredential = (value: string | null | undefined, trim = true): string | null => {
+  if (typeof value !== 'string') return null;
+  const cleaned = trim ? value.trim() : value;
+  return cleaned ? cleaned : null;
+};
+
+export function normalizeProviderCredentials(
+  input: Partial<ProviderCredentials> | null | undefined,
+): ProviderCredentials {
+  return {
+    apiKey: cleanCredential(input?.apiKey),
+    username: cleanCredential(input?.username),
+    password: cleanCredential(input?.password, false),
+  };
+}
+
+/**
+ * Merge a settings patch into saved credentials: `undefined` keeps the
+ * saved value, an empty string clears that field, anything else sets it.
+ * Lets the panel update one field without re-typing (or ever receiving)
+ * the others.
+ */
+export function mergeProviderCredentials(
+  existing: Partial<ProviderCredentials> | null | undefined,
+  patch: Partial<Record<keyof ProviderCredentials, string | undefined>>,
+): ProviderCredentials {
+  const base = normalizeProviderCredentials(existing);
+  const next = { ...base };
+  for (const field of ['apiKey', 'username', 'password'] as const) {
+    const value = patch[field];
+    if (value === undefined) continue;
+    next[field] = cleanCredential(value, field !== 'password');
+  }
+  return next;
+}
+
+/**
+ * Resolve effective provider credentials. The user's own saved setting
+ * wins per field; the server environment is only a fallback for
+ * deployments that pre-configure a shared key. No key is hardcoded.
+ */
+export function resolveProviderCredentials(
+  user: Partial<ProviderCredentials> | null | undefined,
+  env: Partial<ProviderCredentials> | null | undefined,
+): ProviderCredentials & { status: ProviderConfigStatus } {
+  const own = normalizeProviderCredentials(user);
+  const fallback = normalizeProviderCredentials(env);
+  const pick = (field: keyof ProviderCredentials) => own[field] ?? fallback[field];
+  const source = (field: keyof ProviderCredentials): ProviderCredentialSource =>
+    own[field] ? 'user' : fallback[field] ? 'server-env' : null;
+  const apiKey = pick('apiKey');
+  const username = pick('username');
+  const password = pick('password');
+  const accountSource =
+    username && password ? (own.username && own.password ? 'user' : 'server-env') : null;
+  return {
+    apiKey,
+    username,
+    password,
+    status: {
+      searchConfigured: apiKey !== null,
+      downloadConfigured: apiKey !== null && username !== null && password !== null,
+      apiKeySource: source('apiKey'),
+      accountSource,
+      userConfigured: Boolean(own.apiKey || own.username || own.password),
+    },
+  };
+}
+
+/** Status-only view: safe to return to the client, carries no secret. */
+export function providerConfigStatus(
+  user: Partial<ProviderCredentials> | null | undefined,
+  env: Partial<ProviderCredentials> | null | undefined,
+): ProviderConfigStatus {
+  return resolveProviderCredentials(user, env).status;
+}
+
 export function rankProviderResults(
   results: ProviderSubtitleResult[],
   preferredLanguages: string[] = [],

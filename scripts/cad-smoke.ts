@@ -17,6 +17,14 @@ import {
 } from '../src/lib/cad/accessibility';
 import { defaultStoryboard, sampleStoryboard } from '../src/lib/cad/animation';
 import { evaluateAssembly } from '../src/lib/cad/assembly';
+import {
+  componentFromBody,
+  componentOriginPlanes,
+  createRigidGroup,
+  groundComponent,
+  moveRigidGroup,
+  reconcileBodies,
+} from '../src/lib/cad/bodies';
 import { generateCamToolpaths } from '../src/lib/cad/cam';
 import {
   additiveBuild,
@@ -63,6 +71,7 @@ import {
 } from '../src/lib/cad/electronics';
 import { evaluateCadExpression } from '../src/lib/cad/evaluate-cad-expression';
 import { bodiesToStlBinary, bomRows, bomToCsv, type CadExportBody } from '../src/lib/cad/export';
+import { resolveForm } from '../src/lib/cad/form';
 import { formPrimitive, resolveForm, validateForm } from '../src/lib/cad/form';
 import { outcomeToFeatures, solveGenerative } from '../src/lib/cad/generative';
 import {
@@ -3176,6 +3185,120 @@ check(
   );
 }
 
+// Bodies & components (§4): two New Body primitives stay two solids
+// in one component compound; per-body properties analytic; metadata
+// reconcile + conversion/ground/rigid-group/origin engine checks.
+{
+  const twoBodies = await volumeOf([
+    {
+      id: 'bb-a',
+      kind: 'primitive',
+      name: 'Bracket',
+      shape: 'box',
+      size: [10, 10, 10],
+      origin: [0, 0, 5],
+      operation: 'new',
+    },
+    {
+      id: 'bb-b',
+      kind: 'primitive',
+      name: 'Spacer',
+      shape: 'box',
+      size: [20, 10, 5],
+      origin: [50, 0, 2.5],
+      operation: 'new',
+    },
+  ]);
+  check('two bodies in one component', twoBodies.bodies?.length === 2, `(${twoBodies.bodies?.length})`);
+  check(
+    'per-body volumes analytic',
+    Math.abs((twoBodies.bodies?.[0]?.mass.volume ?? 0) - 1000) < 1e-6 &&
+      Math.abs((twoBodies.bodies?.[1]?.mass.volume ?? 0) - 1000) < 1e-6,
+  );
+  check(
+    'per-body area/centroid analytic',
+    Math.abs((twoBodies.bodies?.[0]?.mass.area ?? 0) - 600) < 1e-6 &&
+      Math.abs((twoBodies.bodies?.[1]?.mass.centroid[0] ?? 0) - 50) < 1e-9,
+  );
+  const bodiesDesign = {
+    version: 1,
+    units: 'mm',
+    features: [],
+    bodies: [
+      { id: 'body-a', name: 'Bracket', materialId: 'aluminium-6061', featureIds: ['bb-a'] },
+      { id: 'body-b', name: 'Spacer', materialId: 'steel-mild', featureIds: ['bb-b'] },
+    ],
+    componentDefinitions: [
+      { id: 'def-a', name: 'A', features: [] },
+      { id: 'def-b', name: 'B', features: [] },
+    ],
+    components: [
+      {
+        id: 'comp-a',
+        name: 'A:1',
+        definitionId: 'def-a',
+        transform: { translation: [0, 0, 0], rotation: [0, 0, 0] },
+      },
+      {
+        id: 'comp-b',
+        name: 'B:1',
+        definitionId: 'def-b',
+        transform: { translation: [30, 0, 0], rotation: [0, 0, 0] },
+      },
+    ],
+  } as never;
+  const rows = reconcileBodies(bodiesDesign, twoBodies.bodies ?? []);
+  check(
+    'per-body material mass',
+    Math.abs((rows[0]?.massGrams ?? 0) - 2.7) < 1e-9 &&
+      Math.abs((rows[1]?.massGrams ?? 0) - 7.85) < 1e-9,
+  );
+  const grouped = createRigidGroup(bodiesDesign, {
+    id: 'g-smoke',
+    name: 'Frame',
+    instanceIds: ['comp-a', 'comp-b'],
+  }).document;
+  const moved = moveRigidGroup(grouped, 'g-smoke', {
+    translation: [10, 0, 0],
+    rotation: [0, 0, 0],
+  }).document;
+  check(
+    'rigid group move preserves spacing',
+    moved.components?.[1]?.transform.translation[0] === 40,
+  );
+  const grounded = groundComponent(bodiesDesign, 'comp-b', true, true);
+  check(
+    'ground snaps to origin',
+    grounded.components?.[1]?.transform.translation[0] === 0 &&
+      grounded.components?.[1]?.grounded === true,
+  );
+  check(
+    'component origin planes independent',
+    componentOriginPlanes(
+      {
+        ...bodiesDesign,
+        componentDefinitions: [
+          {
+            id: 'def-a',
+            name: 'A',
+            origin: { translation: [100, 0, 0], rotation: [0, 0, 90] },
+            features: [],
+          },
+        ],
+      } as never,
+      'def-a',
+    ).origin[0] === 100,
+  );
+  check(
+    'component from body records instance',
+    componentFromBody(bodiesDesign, 'body-a', {
+      definitionId: 'def-bracket',
+      instanceId: 'bracket-1',
+      name: 'Bracket',
+    }).document.components?.some((entry) => entry.id === 'bracket-1') === true,
+  );
+}
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const name of [
   'dockflow_cad_recompute',
@@ -3369,6 +3492,30 @@ for (const name of [
   'dockflow_cad_modify_resolveMove',
   'dockflow_cad_modify_resolveAlign',
   'dockflow_cad_modify_resolveCombine',
+  'dockflow_cad_form_catalogue',
+  'dockflow_cad_form_resolve',
+  'dockflow_cad_form_primitive',
+  'dockflow_cad_form_analyze',
+  'dockflow_cad_form_interpolate',
+  'dockflow_cad_bodies_catalogue',
+  'dockflow_cad_bodies_list',
+  'dockflow_cad_bodies_validate',
+  'dockflow_cad_bodies_properties',
+  'dockflow_cad_bodies_add',
+  'dockflow_cad_bodies_rename',
+  'dockflow_cad_bodies_assignMaterial',
+  'dockflow_cad_bodies_setVisible',
+  'dockflow_cad_bodies_remove',
+  'dockflow_cad_bodies_componentFromBody',
+  'dockflow_cad_bodies_componentToBody',
+  'dockflow_cad_bodies_activate',
+  'dockflow_cad_bodies_appendFeature',
+  'dockflow_cad_bodies_ground',
+  'dockflow_cad_bodies_rigidGroupCreate',
+  'dockflow_cad_bodies_rigidGroupDelete',
+  'dockflow_cad_bodies_rigidGroupMove',
+  'dockflow_cad_bodies_setOrigin',
+  'dockflow_cad_bodies_originPlanes',
   'dockflow_cad_surface_catalogue',
   'dockflow_cad_surface_resolve',
   'dockflow_cad_surface_continuity',
@@ -3377,14 +3524,10 @@ for (const name of [
   'dockflow_cad_surface_wrap',
   'dockflow_cad_surface_silhouette',
   'dockflow_cad_surface_browser',
-  'dockflow_cad_form_catalogue',
-  'dockflow_cad_form_primitive',
-  'dockflow_cad_form_resolve',
   'dockflow_cad_form_edit',
   'dockflow_cad_form_topology',
   'dockflow_cad_form_thicken',
   'dockflow_cad_form_pull',
-  'dockflow_cad_form_interpolate',
   'dockflow_cad_form_convertFace',
   'dockflow_cad_form_validate',
   'dockflow_cad_form_browser',
@@ -3401,7 +3544,6 @@ for (const name of [
   'dockflow_cad_history_convert',
   'dockflow_cad_history_insertConfigured',
   'dockflow_cad_history_syncLinked',
-  'dockflow_cad_form_analyze',
 ]) {
   check(`mcp tool ${name}`, tools.includes(name));
 }

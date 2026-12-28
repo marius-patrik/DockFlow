@@ -4929,3 +4929,474 @@ export function WysiwygEditor({
     </div>
   );
 }
+            author: localStorage.getItem(REVIEW_AUTHOR_KEY) ?? 'Patrik',
+            <HoverAnimatedIcon icon={XIcon} size={16} />
+            <HoverAnimatedIcon icon={XIcon} size={16} />
+            <HoverAnimatedIcon icon={XIcon} size={16} />
+            <HoverAnimatedIcon icon={XIcon} size={16} />
+            <HoverAnimatedIcon icon={XIcon} size={16} />
+      <section
+            <section
+            </section>
+      </section>
+import { TableKit } from '@tiptap/extension-table';
+  type DocumentReferencesTab,
+  DocumentReferencesBar,
+} from '@/components/document/DocumentReferencesBar';
+import { REFERENCE_NODES } from '@/components/document/references-extension';
+  const [referencesTab, setReferencesTab] = useState<DocumentReferencesTab | null>(null);
+      ...REFERENCE_NODES,
+      TableKit.configure({ table: { resizable: true } }),
+                id: 'document.references.contents',
+                label: t('document.refContents', 'Contents'),
+                checked: referencesTab === 'contents',
+                onSelect: () => setReferencesTab('contents'),
+                id: 'document.references.footnote',
+                label: t('document.refFootnote', 'Footnote'),
+                shortcut: 'Ctrl+Alt+F',
+                checked: referencesTab === 'footnotes',
+                onSelect: () => setReferencesTab('footnotes'),
+                id: 'document.references.citations',
+                label: t('document.refCitations', 'Citations'),
+                checked: referencesTab === 'citations',
+                onSelect: () => setReferencesTab('citations'),
+                id: 'document.references.caption',
+                label: t('document.refCaptions', 'Captions'),
+                checked: referencesTab === 'captions',
+                onSelect: () => setReferencesTab('captions'),
+                id: 'document.references.index',
+                label: t('document.refIndex', 'Index'),
+                shortcut: 'Alt+Shift+X',
+                checked: referencesTab === 'index',
+                onSelect: () => setReferencesTab('index'),
+                id: 'document.references.authorities',
+                label: t('document.refAuthorities', 'Authorities'),
+                shortcut: 'Alt+Shift+I',
+                checked: referencesTab === 'authorities',
+                onSelect: () => setReferencesTab('authorities'),
+      {referencesTab && editor ? (
+        <DocumentReferencesBar
+          key={referencesTab}
+          initialTab={referencesTab}
+          onClose={() => setReferencesTab(null)}
+      <div className="min-h-0 flex-1 overflow-auto bg-muted/40 px-6 py-6">
+        <div
+          className={`dockflow-doc-page dockflow-doc-editor mx-auto rounded-sm${showMarks ? ' dockflow-doc-show-marks' : ''}`}
+          style={{
+            width: `min(100%, ${PAPER_WIDTH_CM[pageSetup.paper]}cm)`,
+            padding: `${pageSetup.marginCm}cm`,
+            fontFamily: pageSetup.fontFamily,
+            fontSize: `${pageSetup.fontSizePt}pt`,
+            zoom: zoom / 100,
+        >
+          {(() => {
+            const resolved = resolveHeaderFooter(headerFooterConfig(pageSetup), {
+              page: 1,
+              title: documentTitle ?? '',
+            const zoneRow = (zones: typeof resolved.header, className: string) =>
+              zones.left || zones.center || zones.right ? (
+                <div
+                  className={`grid grid-cols-[1fr_auto_1fr] text-[0.85em] opacity-60 ${className}`}
+                  <span>{zones.left}</span>
+                  <span className="text-center">{zones.center}</span>
+                  <span className="text-right">{zones.right}</span>
+                </div>
+              ) : null;
+            return (
+              <>
+                {resolved.marginPageNumber ? (
+                    className={`text-[0.85em] opacity-60 ${resolved.marginSide === 'right' ? 'text-right' : ''}`}
+                    {resolved.marginPageNumber}
+                ) : null}
+                {zoneRow(resolved.header, 'mb-6')}
+                <EditorContent editor={editor} />
+                {zoneRow(resolved.footer, 'mt-6')}
+              </>
+          })()}
+              id: `document.review.${id}`,
+              checked: reviewTab === id,
+              onSelect: () => setReviewTab(id),
+            })).concat([
+                id: 'document.review.accessibility',
+                label: t('document.a11yTitle', 'Accessibility'),
+                checked: accessibilityOpen,
+                onSelect: () => setAccessibilityOpen((open) => !open),
+            ]),
+import { type DesignTab, DocumentDesignBar } from '@/components/document/DocumentDesignBar';
+  borderArtGlyph,
+  designCssVariables,
+  designStyleOverrides,
+  normalizeDocumentDesign,
+  pageBackgroundCss,
+  pageBorderCss,
+} from '@/lib/document/design';
+  const design = pageSetup.design ? normalizeDocumentDesign(pageSetup.design) : null;
+  const effectiveStyles = design
+    ? [...designStyleOverrides(design), ...customStyles]
+    : customStyles;
+  const catalogue = styleCatalogue(effectiveStyles);
+  const [designTab, setDesignTab] = useState<DesignTab | null>(null);
+            id: 'document.design',
+            label: t('document.design', 'Design'),
+                'themes',
+                'colours',
+                'fonts',
+                'effects',
+                'styles',
+                'spacing',
+                'watermark',
+                'background',
+                'borders',
+              ] as DesignTab[]
+            ).map((designTabId) => ({
+              id: `document.design.${designTabId}`,
+              label: t(`document.designTab.${designTabId}`, designTabId),
+              checked: designTab === designTabId,
+              onSelect: () => setDesignTab(designTabId),
+      {effectiveStyles.length ? <style>{customStyleCssRules(effectiveStyles)}</style> : null}
+            id="document-custom-font-size"
+            value={customSize ? Number(customSize) : null}
+            min={1}
+            max={1638}
+            step={0.5}
+            unit="pt"
+            onChange={(next) => setCustomSize(next === null ? '' : String(next))}
+            id="document-fit-text-width"
+            value={fitDraft ? Number(fitDraft) : null}
+            min={0.1}
+            max={50}
+            step={0.1}
+            unit="cm"
+            onChange={(next) => setFitDraft(next === null ? '' : String(next))}
+      {designTab && onPageSetup ? (
+        <DocumentDesignBar
+          key={designTab}
+          initialTab={designTab}
+          onOpenHeaderFooter={() => {
+            setDesignTab(null);
+            setHeaderFooterTab('header');
+          onClose={() => setDesignTab(null)}
+              id="document-zoom-percent"
+              min={ZOOM_MIN}
+              max={ZOOM_MAX}
+              step={5}
+              unit="%"
+              value={zoom}
+              onChange={(next) => setZoom(clampZoom(next))}
+            <span className="text-xs text-muted-foreground">%</span>
+          className={`dockflow-doc-page dockflow-doc-editor relative mx-auto rounded-sm${showMarks ? ' dockflow-doc-show-marks' : ''}`}
+          style={
+              width: `min(100%, ${PAPER_WIDTH_CM[pageSetup.paper]}cm)`,
+              padding: `${pageSetup.marginCm}cm`,
+              fontFamily: pageSetup.fontFamily,
+              fontSize: `${pageSetup.fontSizePt}pt`,
+              ...(design
+                ? {
+                    ...designCssVariables(design),
+                    color: design.colours.text,
+                    background:
+                      pageBackgroundCss(design.pageBackground) || design.colours.background,
+                : {}),
+            } as React.CSSProperties
+          {design && design.watermark.kind === 'text' ? (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+                style={{
+                  fontFamily: design.watermark.fontFamily,
+                  fontSize: `${design.watermark.sizePt}pt`,
+                  color: design.watermark.colour,
+                  opacity: design.watermark.opacity,
+                  transform: design.watermark.layout === 'diagonal' ? 'rotate(-45deg)' : undefined,
+                  whiteSpace: 'nowrap',
+              >
+                {design.watermark.text}
+          {design && design.watermark.kind === 'picture' && design.watermark.picture ? (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+              <img
+                src={design.watermark.picture}
+                alt=""
+                style={{
+                  width: `${design.watermark.scale * 100}%`,
+                  opacity: design.watermark.opacity,
+                  filter: design.watermark.washout ? 'grayscale(1) brightness(1.6)' : undefined,
+          {design && pageBorderCss(design.pageBorder) ? (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute"
+              style={{
+                inset: `${pageBorderCss(design.pageBorder)?.insetPt}pt`,
+                border: pageBorderCss(design.pageBorder)?.border,
+                outline: pageBorderCss(design.pageBorder)?.outline,
+              {design.pageBorder.style === 'art' ? (
+                <span
+                  className="absolute inset-x-0 -top-3 overflow-hidden text-center text-xs tracking-[0.5em]"
+                  style={{ color: design.pageBorder.colour }}
+                  {borderArtGlyph(design.pageBorder.art).repeat(40)}
+                </span>
+              ) : null}
+          <div className="relative">
+                  <EditorContent editor={editor} />
+    if (editor) applyFieldDisplay(editor, fieldsSettingsRef.current);
+            className={`dockflow-doc-page dockflow-doc-editor relative mx-auto rounded-sm${showMarks ? ' dockflow-doc-show-marks' : ''} dockflow-doc-view-${viewSettings.mode}${viewSettings.mode === 'outline' && !viewSettings.outlineShowFormatting ? ' dockflow-doc-outline-plain' : ''}${viewSettings.mode === 'outline' && viewSettings.outlineFirstLineOnly ? ' dockflow-doc-outline-first-line' : ''}`}
+                    color: pageColour ?? design.colours.text,
+                      pageBackground ??
+                      (pageBackgroundCss(design.pageBackground) || design.colours.background),
+            } as React.CSSProperties}
+import { DocumentShortcutsBar } from '@/components/document/DocumentShortcutsBar';
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const lastEditPositionsRef = useRef<number[]>([]);
+  const lastEditCycleRef = useRef(0);
+      // Shift+F5 last-edit cycle (Word: last three edit locations).
+      const editPos = tr.selection.from;
+      const positions = lastEditPositionsRef.current.filter(
+        (pos) => Math.abs(pos - editPos) > 1,
+      lastEditPositionsRef.current = [editPos, ...positions].slice(0, 3);
+      lastEditCycleRef.current = 0;
+      // §19 Keyboard Shortcuts (slice 19): formatting, paragraph,
+      // styles, insert fields, navigation, view, symbols.
+        const mod = event.ctrlKey || event.metaKey;
+        const paraType = editor.isActive('heading') ? 'heading' : 'paragraph';
+        const paraAttrs = () => normalizeParagraphFormat(editor.getAttributes(paraType));
+        const setPara = (attrs: Record<string, unknown>) =>
+          editor.chain().focus().updateAttributes(paraType, attrs).run();
+        const insertField = (instruction: string, result: string) =>
+            .insertContent({ type: 'field', attrs: { instruction, result, locked: false } })
+        const insertText = (text: string) => editor.chain().focus().insertContent(text).run();
+        let handled = true;
+        if (mod && event.shiftKey && event.code === 'KeyW') {
+          const current = normalizeCharacterFormat(editor.getAttributes('characterFormat'));
+            .setUnderline()
+            .setMark('characterFormat', { ...current, underlineStyle: 'single' })
+        } else if (mod && event.shiftKey && event.code === 'KeyD') {
+          const current = normalizeCharacterFormat(editor.getAttributes('characterFormat'));
+            .setUnderline()
+            .setMark('characterFormat', { ...current, underlineStyle: 'double' })
+        } else if (mod && !event.shiftKey && !event.altKey && event.code === 'Space') {
+          editor.chain().focus().unsetAllMarks().run();
+        } else if (mod && !event.shiftKey && !event.altKey && event.code === 'KeyQ') {
+          setPara(Object.fromEntries(PARAGRAPH_FORMAT_ATTRS.map((attr) => [attr, null])));
+        } else if (mod && event.shiftKey && (event.code === 'Period' || event.code === 'Comma')) {
+          const current = normalizeCharacterFormat(editor.getAttributes('characterFormat'));
+          const size = growFontSize(
+            current.fontSizePt ?? 11,
+            event.code === 'Period' ? 1 : -1,
+            .setMark('characterFormat', { ...current, fontSizePt: size })
+        } else if (mod && !event.shiftKey && !event.altKey && ['KeyL','KeyE','KeyR','KeyJ'].includes(event.code)) {
+          const align = { KeyL: 'left', KeyE: 'center', KeyR: 'right', KeyJ: 'justify' }[
+            event.code
+          ] as 'left' | 'center' | 'right' | 'justify';
+          editor.chain().focus().setTextAlign(align).run();
+        } else if (mod && event.code === 'KeyT') {
+          setPara({ firstLineIndentCm: event.shiftKey ? null : -1.27 });
+        } else if (mod && !event.shiftKey && ['Digit1','Digit2','Digit5'].includes(event.code)) {
+          const multiple = event.code === 'Digit1' ? 1 : event.code === 'Digit2' ? 2 : 1.5;
+          setPara({ lineSpacingMode: 'multiple', lineSpacingMultiple: multiple });
+        } else if (mod && !event.shiftKey && event.code === 'Digit0') {
+          setPara({ spaceBeforePt: paraAttrs().spaceBeforePt ? null : 12 });
+        } else if (mod && event.shiftKey && event.code === 'KeyN') {
+          editor.chain().focus().setParagraph().updateAttributes('paragraph', { styleId: 'normal' }).run();
+        } else if (mod && event.altKey && ['Digit1','Digit2','Digit3'].includes(event.code)) {
+          const level = Number(event.code.slice(5)) as 1 | 2 | 3;
+            .setHeading({ level })
+            .updateAttributes('heading', { styleId: `heading-${level}` })
+        } else if (mod && event.shiftKey && event.code === 'KeyL') {
+          editor.chain().focus().toggleBulletList().run();
+        } else if (event.code === 'F5' && !mod && !event.shiftKey) {
+          setFindMode('goto');
+        } else if (event.code === 'F5' && event.shiftKey) {
+          const positions = lastEditPositionsRef.current;
+          if (positions.length > 0) {
+            const index = lastEditCycleRef.current % positions.length;
+            lastEditCycleRef.current += 1;
+            const pos = Math.min(positions[index] ?? 1, editor.state.doc.content.size);
+            editor.chain().focus().setTextSelection(pos).run();
+        } else if (event.code === 'F4' && event.shiftKey) {
+          setFindMode('find');
+        } else if (mod && event.shiftKey && event.code === 'Enter') {
+          setPara({ columnBreakBefore: true });
+        } else if (event.altKey && event.shiftKey && event.code === 'KeyD') {
+          insertField('DATE', new Date().toLocaleDateString());
+        } else if (event.altKey && event.shiftKey && event.code === 'KeyT') {
+          insertField('TIME', new Date().toLocaleTimeString());
+        } else if (event.altKey && event.shiftKey && event.code === 'KeyP') {
+          insertField('PAGE', '1');
+        } else if (mod && event.altKey && event.code === 'KeyF') {
+          insertField('FOOTNOTE', '');
+        } else if (mod && event.altKey && event.code === 'KeyD') {
+          insertField('ENDNOTE', '');
+        } else if (event.altKey && event.shiftKey && event.code === 'KeyX') {
+          const selected = editor.state.doc.textBetween(
+            editor.state.selection.from,
+            editor.state.selection.to,
+            ' ',
+          insertField(`XE "${selected || 'entry'}"`, '');
+        } else if (event.altKey && event.shiftKey && event.code === 'KeyI') {
+          insertField('TA', '');
+        } else if (event.altKey && event.shiftKey && event.code === 'KeyO') {
+          insertField('TC', '');
+        } else if (event.altKey && !mod && event.code === 'Home' && editor.isActive('table')) {
+          editor.chain().focus().goToPreviousCell().run();
+        } else if (event.altKey && !mod && event.code === 'End' && editor.isActive('table')) {
+          editor.chain().focus().goToNextCell().run();
+        } else if (
+          event.altKey &&
+          event.shiftKey &&
+          (event.code === 'ArrowLeft' || event.code === 'ArrowRight')
+          const current = [1, 2, 3, 4, 5, 6].find((level) =>
+            editor.isActive('heading', { level }),
+          if (current) {
+            const next = Math.min(
+              6,
+              Math.max(1, current + (event.code === 'ArrowRight' ? 1 : -1)),
+            ) as 1 | 2 | 3 | 4 | 5 | 6;
+              .setHeading({ level: next })
+              .updateAttributes('heading', { styleId: `heading-${next}` })
+        } else if (mod && event.altKey && event.code === 'KeyP') {
+          setViewSettings((v) => ({ ...v, mode: 'print' }));
+        } else if (mod && event.altKey && event.code === 'KeyO') {
+          setViewSettings((v) => ({ ...v, mode: 'outline' }));
+        } else if (mod && event.altKey && event.code === 'KeyN') {
+          setViewSettings((v) => ({ ...v, mode: 'draft' }));
+        } else if (mod && event.altKey && event.code === 'KeyR') {
+          setViewSettings((v) => ({ ...v, rulers: !v.rulers }));
+        } else if (mod && event.shiftKey && event.code === 'Space') {
+          insertText('\u00A0');
+        } else if (mod && event.shiftKey && event.code === 'Minus') {
+          insertText('\u2011');
+        } else if (mod && event.altKey && event.code === 'Minus') {
+          insertText('\u2014');
+        } else if (mod && !event.shiftKey && !event.altKey && event.code === 'Minus') {
+          insertText('\u00AD');
+          handled = false;
+        if (handled) {
+                id: 'document.view.shortcuts',
+                label: t('document.shortcuts', 'Keyboard shortcuts'),
+                checked: shortcutsOpen,
+                onSelect: () => setShortcutsOpen((open) => !open),
+      {shortcutsOpen ? <DocumentShortcutsBar onClose={() => setShortcutsOpen(false)} /> : null}
+      if (styleId.startsWith('heading-')) {
+        const level = Number(styleId.slice('heading-'.length)) as 1;
+        const current = documentStyle(currentParagraphStyleId(), catalogueRef.current);
+        if (current?.next && current.next !== current.id) {
+          applyParagraphStyle(current.next);
+  }, [editor, applyParagraphStyle, applyCharacterStyle, currentParagraphStyleId]);
+              ...catalogue
+                .filter((style) => style.kind === 'paragraph' && style.quickStyle && !style.hidden)
+              ...catalogue
+                .filter((style) => style.kind === 'character' && style.quickStyle && !style.hidden)
+  type CSSProperties,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+import { DocumentMailingsBar } from '@/components/document/DocumentMailingsBar';
+import { levelMarker, MULTILEVEL_GALLERY } from '@/lib/document/lists';
+            id: 'document.references',
+            label: t('document.references', 'References'),
+            style={
+                width:
+                  viewSettings.mode === 'web' || viewSettings.mode === 'draft'
+                    ? '100%'
+                    : viewSettings.mode === 'immersive'
+                      ? `min(100%, ${immersive.columnWidthCh}ch)`
+                      : viewSettings.mode === 'read'
+                        ? 'min(100%, 1100px)'
+                        : `min(100%, ${resolveLayout(pageSetup, { widthCm: PAPER_WIDTH_CM[pageSetup.paper], heightCm: PAPER_WIDTH_CM[pageSetup.paper] * 1.414 }).widthCm}cm)`,
+                padding:
+                  viewSettings.mode === 'web' || viewSettings.mode === 'draft'
+                    ? '1rem'
+                    : `${pageSetup.marginCm + (pageSetup.gutterPosition === 'top' ? (pageSetup.gutterCm ?? 0) : 0)}cm ${pageSetup.marginCm}cm ${pageSetup.marginCm}cm ${pageSetup.marginCm + (pageSetup.gutterPosition !== 'top' ? (pageSetup.gutterCm ?? 0) : 0)}cm`,
+                fontFamily:
+                  viewSettings.draftFont && viewSettings.mode === 'draft'
+                    ? 'ui-monospace, monospace'
+                    : pageSetup.fontFamily,
+                fontSize: `${pageSetup.fontSizePt * (viewSettings.mode === 'read' ? viewSettings.readTextSize / 100 : 1)}pt`,
+                zoom: zoom / 100,
+                background: pageBackground,
+                color: pageColour,
+                backgroundImage: viewSettings.gridlines
+                  ? `linear-gradient(to right, rgb(127 127 127 / 0.18) 1px, transparent 1px), linear-gradient(to bottom, rgb(127 127 127 / 0.18) 1px, transparent 1px)`
+                  : undefined,
+                backgroundSize: viewSettings.gridlines
+                  ? `${viewSettings.grid.spacingCm}cm ${viewSettings.grid.spacingCm}cm`
+                  : undefined,
+                backgroundPosition: viewSettings.gridlines
+                  ? `${viewSettings.grid.originXCm}cm ${viewSettings.grid.originYCm}cm`
+                  : undefined,
+                lineHeight: viewSettings.mode === 'immersive' ? immersive.lineHeight : undefined,
+                letterSpacing:
+                  viewSettings.mode === 'immersive' ? `${immersive.letterSpacingEm}em` : undefined,
+                marginLeft: viewSettings.verticalRuler ? '1.5rem' : undefined,
+                ...(design
+                  ? {
+                      ...designCssVariables(design),
+                      color: pageColour ?? design.colours.text,
+                      background:
+                        pageBackground ??
+                        (pageBackgroundCss(design.pageBackground) || design.colours.background),
+                    }
+                  : {}),
+              } as CSSProperties
+            {design && design.watermark.kind === 'text' ? (
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+                    fontFamily: design.watermark.fontFamily,
+                    fontSize: `${design.watermark.sizePt}pt`,
+                    color: design.watermark.colour,
+                    opacity: design.watermark.opacity,
+                    transform:
+                      design.watermark.layout === 'diagonal' ? 'rotate(-45deg)' : undefined,
+                    whiteSpace: 'nowrap',
+                  {design.watermark.text}
+              </div>
+            ) : null}
+            {design && design.watermark.kind === 'picture' && design.watermark.picture ? (
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+                <img
+                  src={design.watermark.picture}
+                  alt=""
+                    width: `${design.watermark.scale * 100}%`,
+                    opacity: design.watermark.opacity,
+                    filter: design.watermark.washout ? 'grayscale(1) brightness(1.6)' : undefined,
+                />
+              </div>
+            ) : null}
+            {design && pageBorderCss(design.pageBorder) ? (
+              <div
+                aria-hidden
+                className="pointer-events-none absolute"
+                  inset: `${pageBorderCss(design.pageBorder)?.insetPt}pt`,
+                  border: pageBorderCss(design.pageBorder)?.border,
+                  outline: pageBorderCss(design.pageBorder)?.outline,
+                {design.pageBorder.style === 'art' ? (
+                  <span
+                    className="absolute inset-x-0 -top-3 overflow-hidden text-center text-xs tracking-[0.5em]"
+                    style={{ color: design.pageBorder.colour }}
+                    {borderArtGlyph(design.pageBorder.art).repeat(40)}
+                  </span>
+              </div>
+            ) : null}
+                  <div className="relative">
+                      style={{
+                        columnCount:
+                          viewSettings.mode === 'read'
+                            ? viewSettings.readColumns
+                            : resolveLayout(pageSetup).columns.count,
+                        columnGap: `${resolveLayout(pageSetup).columns.spacingCm}cm`,
+                        columnRule: resolveLayout(pageSetup).columns.lineBetween
+                          ? '1px solid currentColor'
+                          : undefined,
+                        hyphens:
+                          resolveLayout(pageSetup).hyphenation.mode === 'automatic'
+                            ? 'auto'
+                            : 'manual',
+                      }}
+                      <EditorContent editor={editor} />

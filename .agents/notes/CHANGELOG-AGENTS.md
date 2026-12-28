@@ -5817,6 +5817,22 @@ Older entries: `docs/maintenance-log-archive.md`.
   + MCP checks. Compound parity boxes stay unchecked (715 open),
   §20 annotated. No OS hotkey capture/tablet hardware events yet
   — model, resolution and field maths are real over scene data.
+- 2026-12-28: 3D parity slice 39 performance & large scenes
+  (`docs/plans/blender-performance.md`): engine `performance.ts` /
+  `performance-operators.ts` (scene statistics + instancing
+  draw-call analysis, frame-budget cost model, simplify plan,
+  streaming chunks/compression/LOD bands, progressive load,
+  depsgraph tagged updates + parallel batches, delta-undo
+  budgeting/eviction, job queue scheduling, texture-cache
+  LRU/LFU eviction, deterministic hash, WebGPU/WebGL2 matrix,
+  presence + conflict resolution),
+  `blender.performance/performanceEvaluate/performanceOperator`
+  auto-MCP, Performance sidebar section EN/CS/SK. Unit tests
+  12/12; blender-smoke performance + MCP checks. Compound parity
+  boxes stay unchecked (715 open), §21 annotated. No live fps
+  measurement/GPU instancing/socket streaming yet — statistics,
+  plans, tagging, budgeting and scheduling are real over scene
+  data.
 - 2026-12-27: CAD parity slice 31 draft/combine/move/align depth
   (§4, off main tip 416524ff since dev lags 105 commits): draft pull
   axis/flip + parting plane + split-face both-ways (halve, opposite
@@ -6580,3 +6596,23 @@ Older entries: `docs/maintenance-log-archive.md`.
   presentation` auto-MCP. 7 parity boxes flipped (407 checked / 124
   open on dev; 428/103 built incl. merge-pending slices).
 - 2026-12-28: VS Code blame exact key + i18n (plan `docs/plans/vscode-blame-exact-key-i18n.md`, branch `agent/annie2-vscode-blame-i18n` off dev; stacked original on next20 `agent/annie2-vscode-git-blame`): renamed `git.blameEditorDecorationEnabled` to exact `git.blame.editorDecoration.enabled`, Intl relative age + `editorBlameUncommitted` EN/CS/SK, repaired orphaned tail of workspace-setting-keys (union damage) + restored files.hotExit/watcherExclude keys. Parity counts unchanged 405/270. Note: dev union has pre-existing syntax damage (i18n cs/sk/en, resolve-files-encoding) blocking unit tests.
+
+- 2026-12-28: Image slice 38 export extras (§1, plan
+  `docs/plans/image-export-extras.md`): colour lookup tables baked
+  from the visible adjustment stack (.cube/.3dl, size 2–64,
+  mask/clip/blend warnings, .look status-only, .icc slice 29),
+  Package/collect linked+embedded assets with manifest and fonts
+  report (font files not copied), paths to Illustrator (.ai
+  PDF-compatible + .eps); `src/lib/image-export-extras.ts`,
+  `image.exportExtrasCatalogue/exportColourLookup/packageDocument/
+  exportPaths` auto-MCP, panel section EN/CS/SK; unit 14/14 new,
+  smoke block added; compound parity boxes stay unchecked.
+  Slices 32–37 (§47–§52) already on dev; generators also numbered 35.
+- 2026-12-28: Video OpenSubtitles user-setting (parity §7/§28 row 40):
+  per-account API key + account saved server-side only
+  (data/video-subtitle-provider, 0600, status booleans only, env
+  fallback, no hardcoded key), Subtitles panel config + honest
+  unconfigured state, EN/CS/SK. Unit 10/10; video-smoke blocked by
+  pre-existing union corruption in src/server/video.ts:1878; live
+  provider search/download not verified (no real key). Boxes stay
+  unchecked.
