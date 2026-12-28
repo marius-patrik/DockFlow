@@ -2944,6 +2944,67 @@ export default {
         var: "Rozptyl",
       },
     },
+    charts: {
+      title: "Grafy",
+      range: "Oblast dat (např. A1:C5)",
+      type: "Typ grafu",
+      chartTitle: "Název grafu (volitelný)",
+      seriesInRows: "Řady v řádcích",
+      create: "Vložit graf",
+      recommended: "Doporučené",
+      select: "Graf",
+      labelsValue: "Popisky hodnot",
+      labelsCategory: "Popisky kategorií",
+      labelsSeries: "Popisky řad",
+      labelsPercent: "Popisky procent",
+      labelsLeaderLines: "Vodicí čáry",
+      gridlines: "Mřížka",
+      showHidden: "Zobrazit skrytá data",
+      monochromatic: "Jednobarevné",
+      gapWidth: "Šířka mezery",
+      overlap: "Překrytí",
+      width: "Šířka",
+      height: "Výška",
+      switchRowColumn: "Přepnout řádek/sloupec",
+      seriesValues: "Hodnoty řady (např. B2:B5)",
+      addSeries: "Přidat řadu",
+      removeSeries: "Odebrat {{ref}}",
+      delete: "Smazat graf",
+      empty: "Zatím žádné grafy — vložte graf z oblasti.",
+      done: "Hotovo",
+      legend: {
+        none: "Bez legendy",
+        right: "Legenda vpravo",
+        bottom: "Legenda dole",
+        top: "Legenda nahoře",
+        left: "Legenda vlevo",
+      },
+      emptyMode: {
+        gap: "Prázdné: mezera",
+        zero: "Prázdné: nula",
+        span: "Prázdné: spojit",
+      },
+      types: {
+        column: "Seskupený sloupcový",
+        columnStacked: "Skládaný sloupcový",
+        columnPercentStacked: "100% skládaný sloupcový",
+        bar: "Seskupený pruhový",
+        barStacked: "Skládaný pruhový",
+        barPercentStacked: "100% skládaný pruhový",
+        line: "Spojnicový",
+        lineMarkers: "Spojnicový se značkami",
+        lineStacked: "Skládaný spojnicový",
+        linePercentStacked: "100% skládaný spojnicový",
+        area: "Plošný",
+        areaStacked: "Skládaný plošný",
+        areaPercentStacked: "100% skládaný plošný",
+        pie: "Výsečový",
+        doughnut: "Prstencový",
+        scatter: "Bodový",
+        scatterLines: "Bodový s rovnými čarami",
+        scatterSmooth: "Bodový s hladkými čarami",
+      },
+    },
     outline: {
       title: "Osnova a mezisoučty",
       range: "Oblast (např. A2:A6)",
@@ -7409,7 +7470,7 @@ export default {
       errorsDash: "Chyby: --",
       errorsNa: "Chyby: #N/A",
       copyToAllSheets: "Kopírovat vzhled na všechny listy",
-    themes: {
+    themes: 
       title: 'Motivy',
       gallery: 'Galerie motivů',
       colors: 'Barvy motivu',
@@ -7453,7 +7514,7 @@ export default {
     appModeRich: 'Dokument',
     appModeCode: 'Kód',
     design: 'Návrh',
-    designTab: {
+    designTab: 
       themes: 'Motivy',
       colours: 'Barvy',
       fonts: 'Písma',
@@ -7475,7 +7536,7 @@ export default {
     designThemeSaved: 'Motiv uložen.',
     designThemeLoaded: 'Motiv načten.',
     designThemeInvalid: 'Tento soubor není čitelný motiv .thmx.',
-    designColour: {
+    designColour: 
       background: 'Pozadí',
       accent1: 'Zvýraznění 1',
       accent2: 'Zvýraznění 2',
@@ -7485,7 +7546,7 @@ export default {
       accent6: 'Zvýraznění 6',
       hyperlink: 'Hypertextový odkaz',
       followedHyperlink: 'Navštívený odkaz',
-    designFont: { heading: 'Písmo nadpisů', body: 'Písmo textu' },
+    designFont: heading: 'Písmo nadpisů', body: 'Písmo textu' ,
     designDefaultSize: 'Výchozí velikost pt',
     designWatermarkRemove: 'Odebrat vodoznak',
     designWatermarkText: 'Text',
@@ -7499,7 +7560,7 @@ export default {
     designWatermarkScale: 'Měřítko %',
     designWashout: 'Zesvětlení',
     designPageColour: 'Barva stránky',
-    designBackgroundKind: {
+    designBackgroundKind: 
       fill: 'Výplň',
       texture: 'Textura',
       pattern: 'Vzorek',
@@ -7510,7 +7571,7 @@ export default {
     designColourA: 'Barva',
     designColourB: 'Druhá barva',
     designBorderStyle: 'Styl',
-    designBorderKind: {
+    designBorderKind: 
       art: 'Ozdobná',
     designBorderArt: 'Ozdoba',
     designBorderWidth: 'Šířka pt',
@@ -7528,7 +7589,7 @@ export default {
     radioGenerate: 'Generovat',
     radioPlay: 'Přehrát rádio',
     radioSeedEmpty: 'Žádné skladby v knihovně zatím neodpovídají.',
-    queueContext: {
+    queueContext: 
       album: 'Album',
       playlist: 'Playlist',
       artist: 'Interpret',
@@ -7629,7 +7690,7 @@ export default {
     lyricsTrackFile: 'Název souboru skladby',
     lyricsSaveReady: 'Plán uložení připraven',
     lyricsSaveProblems: 'Problémy plánu uložení',
-    audioCodecs: {
+    audioCodecs: 
       title: "Audio kodeky a stopy",
       intro: "Každá rodina audio kodeků, zda ji klient dekóduje přímo, nebo server transparentně transkóduje, pravidla downmixu a výběru stopy a poctivý stav Atmos/DTS:X a passthrough.",
       codecPlaceholder: "dts",
@@ -7640,7 +7701,7 @@ export default {
       disabled: "Zvuk vypnutý (jen video)",
       verdict: "{{label}} → {{action}} · {{layout}} · {{bitDepth}} bitů",
       selection: "Výběr stopy: {{reason}}",
-  slide: {
+  slide: 
     title: 'Slide',
     search: 'Hledat prezentace…',
     saved: 'Prezentace uložena',
@@ -7705,7 +7766,7 @@ export default {
     stashPop: 'Obnovit stash (nejnovější)',
     mergeBranch: 'Sloučit větev…',
     mergeIntoCurrent: 'Sloučit do {{branch}}',
-  workbenchCommands: {
+  workbenchCommands: 
     runTask: 'Spustit úlohu: {{label}}',
     symbol: 'Symbol: {{name}}',
     noTasks: 'Nebyly nalezeny žádné úlohy pracovního prostoru',
@@ -7718,7 +7779,7 @@ export default {
     updateCheckFailed: 'Aktualizace se nepodařilo zkontrolovat',
     snippetsFailed: 'Uživatelské úryvky se nepodařilo otevřít',
     uiZoom: 'Celé rozhraní lze přiblížit od 80 % do 150 %, nezávisle na přiblížení prohlížeče.',
-  video: { title: 'Video' },
+  video: title: 'Video' ,
     illustrations: 'Ilustrace a odkazy',
     shapesGallery: 'Obrazce',
     iconsLibrary: 'Ikony',
@@ -7950,7 +8011,7 @@ export default {
     recordNoDevice: 'Kamera/mikrofon není k dispozici nebo bylo odepřeno oprávnění',
     recordNoSpeech:
       'Rozpoznávání řeči není v tomto prohlížeči k dispozici — přepis napište nebo vložte',
-  sheet: { title: 'Sheet', saved: 'Sešit uložen' },
+  sheet: title: 'Sheet', saved: 'Sešit uložen' ,
     title: "Nastavení návrhových pravidel",
     teardrops: "Slzy (teardrops)",
     teardropsEnabled: "Slzy zapnuté",
@@ -7978,7 +8039,7 @@ export default {
     filling: "Vyplnění (filling)",
     viaFillingClass: "Vyplněná prokovení pro {{name}}",
     viaCounts: "Prokovení: {{tented}} zakrytých, {{covered}} překrytých, {{plugged}} ucpaných, {{filled}} vyplněných",
-  vectorPrint: {
+  vectorPrint: 
     title: 'Tisk a předtisková příprava',
     summary: 'Souhrn',
     presets: 'Předvolby tisku',
@@ -8046,9 +8107,7 @@ export default {
         inside: "Vnitřní",
         none: "Bez ohraničení",
     layoutSectionBreaksNote:
-      'Konce oddílů přijdou s více oddíly; konce stránky/sloupce platí nyní.',
-};;
-  remoteServers: {
+      'Konce oddílů přijdou s více oddíly; konce stránky/sloupce platí nyní.',;;
     title: "Vzdálené servery",
     hint: "Servery, ke kterým se přihlásíte systémovým přihlášením daného počítače nebo SSH klíčem. Výběr se uloží a otestuje se dostupnost; samotné přihlášení přijde s napojením endpointů.",
     switch: "Přepnout server",
@@ -8065,9 +8124,9 @@ export default {
     name: "Název",
     origin: "Origin serveru",
     authLabel: "Přihlášení",
-    auth: { "ssh-key": "SSH klíč", "system-login": "Systémové přihlášení" },
+    auth: "ssh-key": "SSH klíč", "system-login": "Systémové přihlášení" ,
     transportLabel: "Transport",
-    transport: { "direct": "Přímý", "tailscale": "Tailscale", "ssh-forward": "SSH forward" },
+    transport: "direct": "Přímý", "tailscale": "Tailscale", "ssh-forward": "SSH forward" ,
     sshHostname: "SSH hostname (volitelné)",
     sshUsername: "Systémový uživatel (volitelné)",
     sshPort: "SSH port",
