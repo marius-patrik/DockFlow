@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-28',
     title:
+      'Image Filters verification: blur/distort/noise/pixelate/render/sharpen/stylize/gallery catalogue with server probes, smart-filter stack and fade, availability matrix and composite preview',
+    surface: 'Image panel',
+  },
+  {
+    date: '2026-12-28',
+    title:
       'Remote host-shell: add any SSH server with agent, identity-file, Keychain SSH-key or Keychain password login, then open a shell on that host',
     surface: 'Remote',
     target: { kind: 'panel', panelId: 'remote' },
