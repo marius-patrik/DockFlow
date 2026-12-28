@@ -7733,6 +7733,14 @@ const main: TranslationTree = {
   'imageGenerators.location': 'Umístění exportu',
   'imageGenerators.hooks': 'Háky pipeline',
   'imageGenerators.noAssets': 'Zatím žádné generátorové vrstvy - pojmenujte vrstvu např. hero.png nebo 200% hero.jpg-80',
+  'imageExportExtras.title': 'Balíček, LUT a cesty',
+  'imageExportExtras.lutFormat': 'Formát LUT',
+  'imageExportExtras.lutSize': 'Velikost LUT',
+  'imageExportExtras.exportLut': 'Exportovat barevnou tabulku',
+  'imageExportExtras.folder': 'Složka balíčku (relativní k pracovnímu prostoru, prázdné = výchozí)',
+  'imageExportExtras.package': 'Zabalit / shromáždit',
+  'imageExportExtras.pathsFormat': 'Formát cest',
+  'imageExportExtras.exportPaths': 'Exportovat cesty',
   none: 'žádný',
 };
 /**
