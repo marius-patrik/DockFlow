@@ -1,7 +1,7 @@
 /**
  * Video slice 16 (parity §17 Preferences): the full VLC preference
  * areas as one typed catalogue. Every preference is a canonical
- * `video.*` settings key (settings.json "video" section, synced per
+ * `video.*` settings key (settings.yaml "video" section, synced per
  * account localStorage + Postgres) and theme-managed, so a profile
  * ships its defaults as a `video.json` layer over the shared settings
  * system — no profile special cases. This module is the pure engine:
@@ -892,6 +892,9 @@ export function deriveVideoPreferenceEffects(values: VideoPreferenceValues) {
     normalisationTargetLufs: normalisation === 'off' ? null : Number(normalisation),
     audioLanguageOrder: parseLanguageOrder(prefs['video.audioLanguageOrder'] as string),
     subtitleLanguageOrder: parseLanguageOrder(prefs['video.subtitleLanguageOrder'] as string),
+    loopDefault: prefs['video.loopDefault'] as 'off' | 'all' | 'one',
+    shuffleDefault: prefs['video.shuffleDefault'] === true,
+    doubleClick: prefs['video.doubleClick'] as 'fullscreen' | 'play-pause' | 'none',
     mouseWheel: prefs['video.mouseWheel'] as 'seek' | 'volume' | 'none',
     wheelStepSec: prefs['video.wheelStepSec'] as number,
     continuePlayback: prefs['video.continuePlayback'] as 'never' | 'ask' | 'always',

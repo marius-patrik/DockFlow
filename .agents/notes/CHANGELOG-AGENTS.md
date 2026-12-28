@@ -2211,7 +2211,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   down), compare tags from a release (previous release default);
   `githubWorkflowFile/SaveWorkflowFile/StarterWorkflows/ActionsUsage`
   auto-MCP, pure `src/lib/github-actions.ts`, 3 parity boxes flipped
-  (159 checked / 17 open), unit tests 8/8 + github-smoke.
+  (158 checked / 17 open), unit tests 8/8 + github-smoke.
 - 2026-12-27 code quality: `SettingsPanel.tsx` 996 → 807 — nav
   (`SettingsNav`), schema form (`SettingsForm`) and search/danger
   dialogs (`SettingsDialogs`) extracted verbatim to
@@ -5618,3 +5618,244 @@ Older entries: `docs/maintenance-log-archive.md`.
   captions node, save/export gate wiring).
 
 - 2026-12-27: Icon sizes consolidated to exactly three shared tokens (`--icon-size-sm`/`--icon-size`/`--icon-size-lg`, small/large derive from base unless pinned); surface-specific icon-size vars removed, numeric/class sizes bucket, gate `tests/unit/icon-size-tokens.test.ts`, contract `docs/plans/icon-size-tokens.md`.
+- 2026-12-27: App version display (Patrik 22:47,
+  `docs/plans/app-version-display.md`): version single-sourced from
+  package.json via `APP_VERSION` (About/diagnostics/Settings/shell
+  element/ACP/LSP/MCP identities; Tauri config sync unit-tested);
+  `app-version` shell element (placeable anywhere, click opens
+  Settings, `general.appVersionFormat` name-version|version|plain|
+  hidden, theme-managed) placed by default in the Dockflow title bar
+  (profile layout now explicit, title bar visible) and VS Code status
+  bar, other profiles skip; Settings header shows the version
+  EN/CS/SK. Unit tests `tests/unit/app-version.test.ts`.
+- 2026-12-27: Commit-count versioning (Patrik 23:24,
+  `docs/plans/commit-count-versioning.md`): version is
+  `MAJOR.MINOR.<total git commit count>` and never resets on
+  major/minor bump. Client count injected by rsbuild at dev/build
+  start, server derives live for ACP/LSP/MCP identities, stamped
+  package.json/Tauri version is the no-.git fallback;
+  `bun run version:print|version:stamp` (stamp on dev->main
+  promotion). Stacked on `agent/app-version-display`.
+- 2026-12-27: Styling §N rail overflow menu
+  (`docs/plans/styling-rail-overflow-menu.md`): `general.railOverflow`
+  gains `menu`; pure partition engine
+  (`src/lib/dock-rail/partition-rail-overflow.ts`, active panel swaps
+  into the visible set, menu slot reserved only on overflow) wired
+  into vertical activity bar, horizontal bar/taskbar and floating
+  dock with a count-badged more button + dropdown (icon/title/badge/
+  open dot), EN/CS/SK label. Also unfused a duplicated
+  PinnedAppButton merge artefact (file did not parse), a fused
+  `chat.sendKey`/`chat.messageAlignment` settings.json entry, and
+  regenerated settings-defaults (9 missing keys). Unit tests 11/11
+  (dock-rail + i18n-parity + settings-defaults); Biome error-level
+  clean on touched code. STYLING-ENGINE §N box flipped (stale
+  duplicate block flipped with it).
+- 2026-12-27 22:55 Patrik: every commit goes straight to GitHub.
+  `scripts/github-push.ts` pushes branches (direct, else via Mac
+  bare mirror + gh credentials); merge-queue pushes main + merged
+  branch after gates. AGENTS rule updated.
+- 2026-12-27 autonomy item 17: merge-artefact gate
+  (`scripts/merge-artefacts.ts`, in verify, no baseline) — conflict
+  markers, fused whats-new entries (duplicate/missing
+  date/title/surface), duplicate JSON keys + invalid JSON in tracked
+  files; `--staged`/paths/`--json`. First run caught
+  `profiles/macos/color.json` invalid on main (fused merge, missing
+  comma), repaired same-change. Unit tests
+  `tests/unit/merge-artefacts.test.ts` + autonomy-smoke checks.
+  Tier 3 (verify gate) — flag for Patrik review at merge.
+- 2026-12-27: Code quality: `src/server/sheet.ts` (298 → 11) split
+  one function per file into `src/server/sheet/` (inputs, workbook
+  serialiser renamed `workbookToClient`, owned-workbook lookup, xlsx
+  path assertion, workbook-or-id resolution deduplicated from three
+  copies into `resolveWorkbookInput`, workbook/conversion/template/
+  file procedure groups composed in original order by
+  `sheet-router.ts`); migration barrel keeps the public API and MCP
+  projection (17 procedures, same names/order). Behaviour identical;
+  new helper unit tests 5/5, sheet smoke all ok, Biome clean.
+- 2026-12-27: Setup modal + panel menu redesign
+  (`docs/plans/setup-panel-redesign.md`, Patrik verdict via Annie):
+  SetupChecklist card with per-step icon chips, next-step emphasis,
+  progress header; pinned-list sidebar rows compact with active
+  indicator, badge pill, open dot (icon stays first child for the
+  collapsed-rail contract). All paint is --setup-* / --panel-menu-*
+  theme vars registered in theme-registry (Setup / Panel menu
+  groups), defaults chaining into the palette.
+- 2026-12-27: Setup readability fix (Patrik: unreadable): wider
+  (36rem), measured 19px title / 16px labels / 14px hint in new
+  --setup-hint-foreground (80% foreground) instead of 12px muted,
+  short hints (next step only), no card-in-dialog, bigger padding.
+
+- 2026-12-27 assistant generalisation: Percy special case removed — kind/router/files renamed to assistant, display name via DOCKFLOW_ASSISTANT_NAME, owner rule DOCKFLOW_OWNER_EMAIL/isMachineOwner, legacy kind/env fallbacks kept.
+- 2026-12-27: Canonical todo list moved from repo-root `TODO.md` to
+  `.agents/TODO.md`, symlinked at the root as `PLAN.md` (exact case,
+  Patrik 22:54). AGENTS rule and todo header updated same-change.
+- 2026-12-27: Music parity slice 31 queue context & timing
+  (docs/plans/music-queue-context.md): queue item origins
+  (context/queued/autoplay, persisted via setQueue zod, legacy =
+  context), manual queue as FIFO block after current so context
+  resumes unskipped, queueTiming engine (total/remaining/ends-at,
+  repeat + unknown durations stated), queue view header + origin
+  badges + resume line, EN/CS/SK. Parity 259 → 262 checked / 226 open.
+  Unit tests 5/5 new, i18n parity green.
+- 2026-12-27 UX phase 48: form-error adoption wave 6 — PDF split range, Repository release tag, CAD branch name explain blank instead of disabled buttons; `document.splitPages` EN/CS/SK; wiring pins in form-adoption tests.
+
+- 2026-12-27: Document §8 Mailings slice: pure engine (CSV recipients, filter/sort/dedupe/validate, match fields, address/greeting, merge rules, envelopes/labels), `document.mailings.*` auto-MCP, Mailings bar EN/CS/SK; 11 boxes flipped.
+
+- 2026-12-27 Zed profile: built-in `profiles/zed/` (One Dark/One Light
+  exact hex from Zed's one.json, project panel, flat tabs, no activity
+  bar, Zed keybindings) as layer data, no profile special cases;
+  `parseZedTheme` imports Zed theme family JSON via theme-import.
+  Plan `docs/plans/zed-profile.md`.
+- 2026-12-27: TODO.md table format (Patrik 22:07–22:09): one table
+  (# | Item | Section | Priority | Active | Branch | Related
+  artefacts | Status/counts), shared P0–P3 priority rating across
+  sections (— done), Active yes/no with Priority-track items active,
+  Branch and plan/ADR/parity artefacts per row; stable numbers
+  1–87 kept. AGENTS rule updated.
+- 2026-12-27: Database design rules landed (research 2026-12-27):
+  binding § Database design in `.agents/AGENTS.md` + full contract
+  `docs/plans/database-design.md` — shared schema, workspace tenant +
+  composite FKs + RLS defense-in-depth, `nodes` identity + subtypes,
+  normalized columns vs versioned JSONB, CRUD + selective append logs,
+  UUIDv7/identity ids, timestamptz, constraints, object-storage blobs,
+  trash-only soft delete, Drizzle generate/migrate expand–contract,
+  outbox+NOTIFY, PG-first search, measured scaling ladder, PITR +
+  restore drills, real-Postgres integration tests; existing per-user
+  JSONB tables migrate when touched/planned slice. AGENTS.md pruned
+  475 -> 451 lines (parity/toolbar/autonomy detail to contract docs),
+  ratchet baseline agentsMdLines 460 -> 452.
+- 2026-12-28 styling: profile-identity ratchet completed (windows-xp/zed ids, startsWith, switch/case, lookup tables; baseline stays 0, tier-3 gate strengthened not weakened) + STYLING-ENGINE stale duplicate open boxes deduped (239 checked / 7 open); unit tests 9/9 in parity-count.
+- Code-quality: `src/server/music-social.ts` (776 → 12) split one function per file into `src/server/music-social/` (helpers + profile/share/interaction procedure groups, original order, 17 procedures); migration barrel, importers untouched. Verified unit 11/11 combined, music-social smoke all ok, Biome clean apart from pre-existing complexity warning.
+- 2026-12-27 anyone audit (`docs/ANYONE-AUDIT.md`, TODO 89):
+  inventoried not-designed-for-anyone surfaces (Percy identity/
+  owner rule, shared workspace/data, operator ops paths, auth
+  origin defaults, locale/timezone). Fixed obvious defaults:
+  context-bus destination Chat not Percy, review author empty not
+  Patrik, SSH username placeholder generic, music user-agent
+  de-personalised, i18n first-run browser-language detection.
+- 2026-12-27: Multipackage workspace plan prep (Patrik 22:44,
+  plan only): audit + decision-ready contract in
+  `docs/plans/multipackage-workspace.md` (Bun workspaces/catalogs,
+  coarse apps+engines, source-first packages, strangler migration
+  on dev, D1-D8 decisions pending); TODO 88. No migration yet.
+
+- 2026-12-27 shell compact polish: sidebar auto-collapse threshold sidebarWidth+780 (was +640) so narrow windows get the icon rail instead of clipped labels/cramped welcome; sidebar menu rows 28px/13px with explicit 16px account-stack icons; welcome/profile/checklist denser, shortcut watermark hidden on short windows; status bar overflow-hidden and sheds clock/health/active-panel/git segments at narrow widths.
+
+- Slide parity slice 4 (§1 File/Backstage): properties/final/pin in deck model, PPTX core-properties round-trip, presentations.info/inspect/clean/setPinned/clearRecent/rename/saveAs/exportPdf (auto-MCP), server PDF export, mark-final server enforcement, File section in inspector, AutoRecover snapshots. Parity 23→31 checked / 565 open. slide-smoke + slide-file unit 5/5.
+- Slide parity slice 5 (§2.1 Clipboard + §2.2 thumbnails): clipboard engine (`src/lib/slide-clipboard.ts`), Paste Special modes, paste options + default mode, Format Painter (lock/Esc), clipboard pane (24-item history, paste/clear all), copy as picture (SVG), Ctrl-drag copy, cross-app text/HTML/image paste, thumbnail Ctrl/Shift multi-select + block drag + context entry, slides between presentations with destination-theme remap; server `presentations.paste`/`clipboardProbe` (auto-MCP). Parity 31→39 checked / 557 open. Unit 9/9, slide-smoke ok.
+- Slide parity slice 6 (§2.3 Font): character-format model fields (baseline/highlight/spacing/caps/effects/kerning/ligatures/number forms/stylistic sets), pure `src/lib/slide-font.ts`, Font inspector section + Font dialog, Ctrl+]/[ size ladder, missing-font substitution warning, Format Painter carries character format; server `presentations.fontCatalogue`/`missingFonts`/`applyCharacterFormat`/`changeCase`/`clearFormatting`/`stepFontSize` (auto-MCP); PPTX baseline/spacing/highlight/shadow/glow/outline export + baseline/spc/cap/highlight import. Parity 39→52 checked / 544 open. Unit slide-font 6/6, slide-smoke ok.
+- Slide parity slice 7 (§2.4 Paragraph): paragraph model fields (list type/levels, bullet char/colour/size/indent/picture, number style/start/custom format, spacing, direction, columns, indents, tab stops, AutoFit, wrap, margins, RTL), pure `src/lib/slide-paragraph.ts`, Paragraph inspector section + dialog + ruler, Ctrl+L/E/R/J, Tab/Alt+Shift+arrow levels; server `presentations.paragraphCatalogue`/`listMarkers`/`applyParagraphFormat`/`setListLevel` (auto-MCP); PPTX per-paragraph runs (buChar/buAutoNum/lvl) + XML injection (columns/distributed/tabLst/indents/buClr/buSzPct) and import parsing; decodeXml numeric entities. Parity 52→66 checked / 530 open. Unit slide-paragraph 9/9, slide-smoke ok.
+- 2026-12-27: Slide parity slice 8 (§2.5 Drawing): 100+ shape gallery
+  by category with search + recently used, Quick Styles, fill
+  (solid/gradient/picture/texture/none), outline (dashes/cap/join/
+  arrows), effects (shadow/reflection/glow/soft edges/bevel/3-D),
+  align/distribute/rotate/group/regroup, selection pane, Shift-click
+  multi-select, free-rotate handle; `presentations.shapeGallery`/
+  `insertShape`/`applyShapeStyle`/`arrangeShapes` auto-MCP; PPTX
+  prst/gradFill/dash/cap/join/arrowheads/effectLst/scene3d
+  round-trip in slide-smoke. 11 parity boxes flipped (77/519).
+- 2026-12-27: Slide parity slice 9 (§2.6 Editing): find/replace
+  engine (`src/lib/slide-editing.ts`, shapes/tables/notes, match
+  case/whole word, replace one/all), Editing inspector section with
+  results navigation + canvas highlighting, context-aware Select All /
+  Select Objects, labelled undo history dropdown + Repeat (F4/Ctrl+Y),
+  spellcheck as-you-type toggle, AutoCorrect (capitalisation, two
+  initial capitals, days, replace-as-you-type table + user entries +
+  exceptions, smart quotes/dashes/ellipsis/symbols), AutoFormat
+  (bullets/numbering/fractions/ordinals/hyperlinks), smart cut/paste
+  spacing, drag text move/copy, double/triple-click word/paragraph
+  selection; `presentations.findText`/`replaceText`/`autoCorrect`/
+  `editingCatalogue` auto-MCP. 9 parity boxes flipped (86/510).
+  Unit slide-editing 10/10, slide-smoke ok.
+- 2026-12-27: Slide slice 10 Insert §3.1 (plan `docs/plans/slide-insert.md`):
+  New Slide entry, table grid picker + dialog, Draw Table (drag border,
+  divider clicks, eraser, unequal col/row geometry in model + PPTX),
+  embedded spreadsheet with formula evaluation (PPTX computed table,
+  OLE open), pictures multi-select aspect-fit, built-in licence-safe
+  stock catalogue, Openverse CC online search (Bing needs-key stated),
+  icons-as-pictures (cloud open), screenshot + screen clipping, photo
+  album builder, picture placeholder + replace keeping crop/format
+  (crop/filters/frame in model, canvas + PPTX srcRect round-trip);
+  `presentations.insertCatalogue`/`insertTable`/`insertPicture`/
+  `photoAlbum`/`onlinePictures` auto-MCP. 11 parity boxes flipped
+  (97 checked / 499 open). Unit slide-insert 9/9, slide-smoke ok.
+
+- 2026-12-27: Slide slice 11 Draw (§4): ink shape kind + points
+  (pressure/tilt/time), pure `src/lib/slide-ink.ts` (simplify, stroke/
+  point erase, lasso, recognise line/rect/ellipse/triangle, replay,
+  ruler snap), canvas draw overlay + Draw inspector section, PPTX
+  custGeom export/import round-trip; verified `scripts/slide-smoke.ts`.
+  12 parity boxes flipped (110 checked / 487 open).
+
+- 2026-12-27: Slide slice 12 Illustrations + Links (§3.2/§3.3):
+  icon shape kind + 36-icon categorised library (search/recolour,
+  PPTX SVG round-trip), SmartArt shape + 16 layouts/8 categories
+  (editable items, PPTX preset-shape export), 18-type chart gallery
+  (15 canvas-rendered; stock/surface/map status §15) + data-grid
+  editor, hyperlink kinds web/email/slide/file/new-document/
+  bookmark/custom-show + ScreenTip (PPTX tooltip), action settings
+  recorded never executed, Slide/Section/Summary Zoom present
+  jump/return; `presentations.illustrationsCatalogue`/
+  `insertIllustration`/`chartData`/`linkResolve` auto-MCP.
+  11 parity boxes flipped (120 checked / 476 open).
+  Unit slide-illustrations 7/7, i18n-parity 3/3, slide-smoke ok.
+- 2026-12-27: Slide slice 13 Comments + Text (§3.4/§3.5, plan
+  `docs/plans/slide-comments-text.md`, stacked on slice 12):
+  comment threads (slide/object/text-range anchors, reply,
+  resolve/reopen, delete, counts), horizontal/vertical text boxes,
+  Header & Footer resolution (fixed/auto date, footer, number,
+  don't-show-on-title, notes/handout variants), 12 WordArt styles,
+  date/time + slide-number fields (calendars/languages), OLE record
+  never executed, equation gallery/structures + linear→professional
+  (ink status-only), symbol subsets/code/recents, emoji search;
+  `presentations.commentsTextCatalogue`/`commentOp`/
+  `insertTextObject`/`fieldRender` auto-MCP.
+  12 parity boxes flipped (132 checked / 464 open).
+  Unit slide-comments-text 6/6, i18n-parity 3/3, slide-smoke ok.
+- 2026-12-27: Slide slice 14 Media (§3.6, plan
+  `docs/plans/slide-media.md`, stacked on slice 13):
+  video/audio/cameo shapes, device + YouTube/Vimeo/direct online
+  insert (unsafe refused), stock catalogue/search status-only,
+  record audio + screen recording, playback controls, trim/fade,
+  poster image/reset, playback options plan, WebVTT captions,
+  alt text, GIF insert, SVG convert to shapes, linked/embedded
+  inventory + break link; `presentations.mediaCatalogue`/
+  `insertMedia`/`mediaOp` auto-MCP; PPTX addMedia.
+  9 parity boxes flipped (141 checked / 455 open).
+  Unit slide-media 4/4, i18n-parity 3/3, slide-smoke ok.
+
+- 2026-12-27 Slide slice 15 Design: 12-theme gallery + custom themes,
+  .thmx/.potx browse (server unzip/theme-XML parse) + save, colour/font/
+  effect/background variants, 12 theme colours, slide-size presets +
+  custom/orientation/maximize-fit, Format Background solid/gradient/
+  picture/texture/pattern, hide background graphics, reset, theme scope
+  selected vs all, rule-based Design Ideas; `presentations.designCatalogue`/
+  `designOp`/`importTheme` auto-MCP. 17 parity boxes flipped
+  (158 checked / 438 open). Unit slide-design 7/7, i18n-parity 3/3.
+
+- 2026-12-28 Slide slice 16 Transitions (§6, plan
+  `docs/plans/slide-transitions.md`, stacked on slice 15):
+  Subtle 12 + Exciting 24 gallery, per-kind Effect Options,
+  preview/auto-preview, sound (synthesised built-ins/custom/loop),
+  apply all/section, remove, Transition Painter + lock, thumbnail
+  star + sorter label, Morph pairing, reduced-motion fallback;
+  `presentations.transitionsCatalogue`/`transitionOp` auto-MCP;
+  PPTX DrawingML all kinds + Morph p14 extension + sound.
+  8 parity boxes flipped (166 checked / 430 open).
+  Unit slide-transitions 4/4, i18n-parity 3/3, slide-smoke ok.
+
+- 2026-12-28 Slide slice 17 Animations (§7, plan
+  `docs/plans/slide-animations.md`, stacked on slice 16):
+  Entrance 47 + Emphasis 26 + Exit 47 + Motion Paths 21 catalogue
+  with tiers/search, multiple effects per object (legacy single
+  mirrored), Animation Pane click groups + numbered tags, effect
+  options/timing/enhancement/triggers, Animation Painter + lock,
+  motion-path point editing/reverse/close/lock, preview,
+  present click-step playback; `presentations.animationsCatalogue`/
+  `animationOp` auto-MCP; PPTX preset timing round-trip.
+  24 parity boxes flipped (190 checked / 406 open).
+  Unit slide-animations 8/8, i18n-parity 3/3, slide-smoke ok.
+
+- 2026-12-28: Slide slice 18 Slide Show (§8): setup/custom shows/sequence/rehearse/presenter/pointer ink/captions; `presentations.showCatalogue`/`showOp` auto-MCP; 212 checked / 385 open.
+
+- 2026-12-28: Slide slice 19 Record (§9, plan `docs/plans/slide-record.md`, stacked on slice 18): studio camera/mic/notes/teleprompter, per-slide narration retake/clear + timings, timed ink, pause/resume/advance, captions from transcript + cue edit, video export quality/format/use-timings/seconds-per-slide with cameo overlay + progress/cancel, screen recording, audio insert; `presentations.recordCatalogue`/`recordOp` auto-MCP; 11 parity boxes flipped (223 checked / 374 open). WMV encode, Stream publish, server transcription partial.

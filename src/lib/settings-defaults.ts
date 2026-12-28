@@ -1,9 +1,9 @@
 /**
- * Setting defaults (key -> default value), generated from settings.json.
+ * Setting defaults (key -> default value), generated from settings.yaml.
  * The full schema (labels/descriptions/options) lives in
  * settings-schema.ts and loads with Settings/palette/edit-panel only;
  * the shell needs defaults synchronously at startup (perf budget).
- * Regenerate when settings.json defaults change — a unit test asserts
+ * Regenerate when settings.yaml defaults change — a unit test asserts
  * this file matches the schema exactly.
  */
 export const SETTING_DEFAULTS: Record<string, unknown> = {
@@ -94,6 +94,7 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'general.omnibarLocation': 'statusbar',
   'general.locationSwitcherIconPosition': 'right',
   'general.toolbarLabels': 'icons',
+  'general.appVersionFormat': 'name-version',
   'general.panelToolbar': 'auto',
   'general.centeredLayout': false,
   'general.centeredLayoutWidth': 900,

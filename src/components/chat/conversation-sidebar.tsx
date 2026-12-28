@@ -27,15 +27,15 @@ import { type AcpAgent, type Conversation, conversationTitle } from './api';
 import type { GatewayModels } from './chat-view';
 
 function kindIcon(kind: Conversation['kind']) {
-  if (kind === 'percy') return <Sparkles className="size-4 shrink-0" />;
+  if (kind === 'assistant') return <Sparkles className="size-4 shrink-0" />;
   if (kind === 'acp') return <Bot className="size-4 shrink-0" />;
   return <MessageSquare className="size-4 shrink-0" />;
 }
 
 export interface ConversationSidebarProps {
   agents: AcpAgent[];
-  percyConversation: Conversation | null;
-  percyPending: boolean;
+  assistantConversation: Conversation | null;
+  assistantPending: boolean;
   chatConversations: Conversation[];
   agentConversations: Conversation[];
   selectedId: number | null;
@@ -56,13 +56,13 @@ export interface ConversationSidebarProps {
   onCreate: (kind: Conversation['kind'], agent?: AcpAgent) => void;
 }
 
-/** Conversations sidebar: pinned Percy, chats, agents, gateway status. */
+/** Conversations sidebar: pinned Assistant, chats, agents, gateway status. */
 export function ConversationSidebar(props: ConversationSidebarProps) {
   const { t } = useTranslation();
   const {
     agents,
-    percyConversation,
-    percyPending,
+    assistantConversation,
+    assistantPending,
     chatConversations,
     agentConversations,
     selectedId,
@@ -85,7 +85,7 @@ export function ConversationSidebar(props: ConversationSidebarProps) {
   const row = (conversation: Conversation) => {
     const title = conversationTitle(
       conversation,
-      conversation.kind === 'percy' ? 'Percy' : t('newChat'),
+      conversation.kind === 'assistant' ? 'Assistant' : t('newChat'),
     );
     const subtitle =
       conversation.kind === 'chat'
@@ -200,19 +200,19 @@ export function ConversationSidebar(props: ConversationSidebarProps) {
           </div>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto pb-2">
-          {/* Pinned Percy */}
+          {/* Pinned Assistant */}
           <div className="px-1 pt-1">
-            {percyConversation ? (
-              row(percyConversation)
+            {assistantConversation ? (
+              row(assistantConversation)
             ) : (
               <div
                 className="flex h-7 w-full items-center gap-2 rounded-md px-2 text-sm text-(--shell-foreground)/50"
                 aria-disabled="true"
               >
                 <Sparkles className="size-4 shrink-0" />
-                <span className="min-w-0 flex-1 truncate">Percy</span>
+                <span className="min-w-0 flex-1 truncate">Assistant</span>
                 <span className="shrink-0 text-[11px]">
-                  {percyPending ? t('checking') : 'unavailable'}
+                  {assistantPending ? t('checking') : 'unavailable'}
                 </span>
               </div>
             )}

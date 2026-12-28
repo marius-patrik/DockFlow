@@ -6,19 +6,19 @@ import { useTRPC } from '@/lib/trpc';
 /**
  * Chat panel data layer.
  *
- * Server contract (src/server/chat.ts, acp.ts, percy.ts):
+ * Server contract (src/server/chat.ts, acp.ts, assistant.ts):
  * - POST /api/chat {messages, model?, system?, temperature?, conversationId?}
  *   -> AI SDK UI message stream; errors JSON {error, message}.
  * - tRPC chat.models / chat.conversations.* / chat.messages.*
  * - tRPC acp.agents/start/prompt/permission/stop/status +
  *   SSE GET /api/acp/events?sessionId=
- * - tRPC percy.status/send/poll
+ * - tRPC assistant.status/send/poll
  *
  * Everything also mirrors to localStorage ("data everywhere"): the mirror
  * renders instantly on open, the server copy wins as soon as it loads.
  */
 
-export type ConversationKind = 'chat' | 'acp' | 'percy';
+export type ConversationKind = 'chat' | 'acp' | 'assistant';
 
 export interface Conversation {
   id: number;
@@ -33,7 +33,7 @@ export interface Conversation {
 export interface StoredMessage {
   id: number | string;
   role: string;
-  /** UIMessage parts for chat/Percy; chat parts + acp-* parts for agents. */
+  /** UIMessage parts for chat/Assistant; chat parts + acp-* parts for agents. */
   parts: unknown;
   createdAt?: string;
   /** Live-only (usage etc.); not persisted by chat.messages. */
@@ -151,7 +151,7 @@ export function mirroredMessages(conversationId: number): StoredMessage[] {
   return loadMirror().messages[String(conversationId)] ?? [];
 }
 
-// --- history hook (ACP / Percy transcript state) ------------------------------
+// --- history hook (ACP / Assistant transcript state) ------------------------------
 
 /**
  * Mutable transcript for one conversation: seeded from the local mirror,

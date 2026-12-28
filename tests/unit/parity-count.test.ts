@@ -65,6 +65,16 @@ describe('profile identity gate', () => {
     expect(count("if (profile == 'claude') {}")).toBe(1);
     expect(count("if (profileIds.includes('chatgpt')) {}")).toBe(1);
     expect(count("if (stackProfile.indexOf('dockflow') >= 0) {}")).toBe(1);
+    expect(count('if (profileId === "windows-xp") {}')).toBe(1);
+    expect(count("if (activeProfile === 'zed') {}")).toBe(1);
+    expect(count("if (profileId.startsWith('windows')) {}")).toBe(1);
+  });
+
+  test('catches switch/case and lookup-table branches', () => {
+    expect(count("switch (profileId) { case 'vscode': break; }")).toBe(1);
+    expect(count("switch (activeProfile) {\n  case 'macos':\n    break;\n}")).toBe(1);
+    expect(count("const label = ({ vscode: 'a', macos: 'b' })[profileId];")).toBe(1);
+    expect(count("return { 'windows-xp': 1 }[activeProfileId];")).toBe(1);
   });
 
   test('window-controls style enum is not profile identity', () => {
