@@ -6516,3 +6516,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   (307 checked / 482 open on dev; 320/469 built); box 720 legacy
   form-field protection built + unit-tested, stays open pending
   live-editor verification. No new deps, no schema change.
+- 2026-12-28: Sheet slice 15 Home Styles cell styles core
+  (`docs/plans/sheet-cell-styles.md`): built-in gallery catalogue
+  (Good/Bad/Neutral, Data and Model, Headings/Title/Total,
+  Currency/Percent/Comma, Accent1-6 + tints), apply/modify/
+  duplicate/delete, new style from selection, merge styles from
+  another workbook (skip/overwrite/rename), sidebar gallery
+  section, `sheet.cellStyle*`/`applyCellStyle`/`mergeCellStyles`
+  auto-MCP, named-style definitions + assignments round-trip via
+  OOXML styles.xml. Workbook-level assignments survive Univer via
+  panel sidecar. 4 parity boxes flipped (116/738 in tree,
+  130/724 built incl. slices 12-14).
+- 2026-12-28: theme CI track — registered activitybar-start radius/width/label, stock `--min-target-size`, completed windows-xp foreground palette (contrast green), theme-stack smoke 7 profiles, palette/shell literals routed to theme tokens (ratchet baselines shrunk).

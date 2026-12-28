@@ -69,3 +69,27 @@ export const sheetCellStyleProcedures = {
     )
     .mutation(({ input }) => mergeCellStyles(input.workbook, input)),
 };
+  builtinCellStyles,
+  duplicateCellStyle,
+  listCellStyles,
+import { sheetFormatPatchSchema, sheetWorkbookSchema } from '../lib/sheet-model';
+ * Home Styles cell-style procedures (slice 15,
+ * docs/plans/sheet-cell-styles.md), spread into the sheet router;
+ * auto-project as MCP tools.
+const protectionSchema = z
+  .object({ locked: z.boolean().optional(), hidden: z.boolean().optional() })
+  .optional();
+    .query(({ input }) =>
+      input?.workbook
+        ? { styles: listCellStyles(input.workbook) }
+        : { styles: builtinCellStyles() },
+    ),
+        format: sheetFormatPatchSchema,
+        protection: protectionSchema,
+        category: z.string().max(64).optional(),
+  duplicateCellStyle: protectedProcedure
+        sourceName: z.string().min(1).max(255),
+        name: z.string().min(1).max(255).optional(),
+    .mutation(({ input }) => duplicateCellStyle(input.workbook, input)),
+        protection: protectionSchema,
+        sourceWorkbook: sheetWorkbookSchema,

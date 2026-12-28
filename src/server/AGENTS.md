@@ -23,7 +23,15 @@ Form follows function.
   proxy the units set. After unit edits run `ops/ensure-stack.sh`.
 - Schema change = `db:push` on merge + API restart; new procedures =
   API restart. Verify `curl -s http://127.0.0.1:5173/api/health`.
+- Auth is lazy (`getAuth()` in `auth.ts`): importing auth/the tRPC
+  router never requires `DATABASE_URL` (CI smokes enumerate procedures
+  with no `.env`); construction throws without it, and `index.ts`
+  calls `getAuth()` at startup so the server still fails fast.
 - Read-only SQL stays single-statement engine-enforced on every
   engine; internal tables hidden unless owner reveals them.
   Regression checks: `scripts/security-smoke.ts`,
   `scripts/streaming-caps-smoke.ts`.
+- Server origin/config is env-only via `resolve-server-config.ts`
+  (HOST/PORT/PUBLIC_URL/TRUSTED_ORIGINS, secret fail-fast, sign-up
+  bootstrap guard, built client served from CLIENT_DIST); no
+  deployment origin is hardcoded in server code.

@@ -75,6 +75,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-28',
     title:
+      'Vector print & prepress depth: media presets with 9-point placement and imageable/full tiling, screening table with emulsion/polarity and convert-spot-to-process, overprint black and flattener decision honoured in print PDF, summary warnings for missing/modified/low-ppi links, save/load/export/import print presets, flattener preview regions, Attributes overprint/knockout/URL for the selection, and a real font + link package report',
+    surface: 'Vector → Prepress',
+  },
+  {
+    date: '2026-12-28',
+    title:
       'Pull requests now merge only when up to date with their base branch, and branches update themselves: pushes to dev/main auto-update open PRs, with /update-branch and /rebase commands for on-demand fixes',
     surface: 'Repository',
       'CAD form sculpting: T-spline form bodies from box/cylinder/sphere/torus/quadball/plane/pipe control nets, edit with soft falloff, insert edge/point, subdivide, bridge, fill hole, crease, weld, mirror and circular symmetry, thicken, and finish-form conversion to solid or surface',
@@ -1996,8 +2002,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title:
       'Autonomy metrics: merge/revert/fix/conflict-repair rates + integration backlog from git history',
-    title:
-      'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
     surface: 'Autonomy scripts',
   },
   {
@@ -2030,6 +2034,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'CAD hole & thread: ISO/UNC/UNF/BSP/NPT fits, concentric placement, cosmetic and modelled threads',
     surface: 'CAD panel',
+  },
+  {
+    date: '2026-12-27',
     title:
       'Vector Verification: fixture corpus, round-trip/visual/colour/type diffs, performance fixtures',
     surface: 'Vector panel',

@@ -638,3 +638,18 @@ export type SheetCellStyleFormat = z.infer<typeof sheetCellStyleFormatSchema>;
   deletedBuiltInCellStyles: z.array(z.string().max(255)).max(512).default([]),
     cellStyleAssignments: {},
     deletedBuiltInCellStyles: [],
+ * Serialisable Home Font/Alignment/Number format patch (slice 11);
+ * the engine type is SheetFormatPatch in sheet-format.ts. Shared by
+ * the format procedures and cell-style definitions (slice 15).
+export const sheetFormatPatchSchema = z.object({
+  fontSizeDelta: z.number().int().min(-100).max(100).optional(),
+  indentDelta: z.number().int().min(-250).max(250).optional(),
+  decimalsDelta: z.number().int().min(-30).max(30).optional(),
+  clearFormats: z.boolean().optional(),
+/** Named cell style definition (slice 15, docs/plans/sheet-cell-styles.md). */
+  format: sheetFormatPatchSchema.default({}),
+  /** Materialised named cell styles (slice 15); built-ins live in the lib catalogue. */
+  /** Built-in cell styles deleted from the gallery (slice 15). */
+  /** Cell -> named style, keyed sheetId then "row,col" (slice 15). */
+  cellStyleAssignments: z
+    .record(z.string(), z.record(z.string().max(32), z.string().max(255)))
