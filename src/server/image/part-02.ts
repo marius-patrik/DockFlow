@@ -41,6 +41,8 @@ import {
   pathInput,
   shapeParamsInput,
   frameParamsInput,
+  load,
+  mutate,
 } from './shared';
 
 export const imageProceduresPart02 = {

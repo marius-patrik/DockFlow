@@ -12,7 +12,7 @@ import {
 import { historyBrushStroke, measureSelection, samplerReadouts } from '../image-analysis';
 import { exportPng } from '../image-core';
 import { protectedProcedure } from '../procedure';
-import { layerOf, idInput, rgbInput } from './shared';
+import { layerOf, idInput, rgbInput, load, mutate, store } from './shared';
 
 export const imageProceduresPart04 = {
   createSnapshot: protectedProcedure

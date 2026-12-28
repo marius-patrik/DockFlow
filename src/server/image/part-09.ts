@@ -81,7 +81,7 @@ import {
 import { scriptApiProbe, verifyScriptApi } from '../image-scripting';
 import { verificationCatalogue } from '../image-verification';
 import { protectedProcedure } from '../procedure';
-import { layerOf, layerInput, b64 } from './shared';
+import { layerOf, layerInput, b64, load, mutate, store } from './shared';
 
 export const imageProceduresPart09 = {
   toolOptionsState: protectedProcedure.query(async ({ ctx }) => {
