@@ -52,7 +52,6 @@ export function NewTabPage(props: NewTabPageProps) {
         {props.isPrivate ? (
           <div className="flex flex-col items-center gap-2 text-center">
             <EyeOff size={20} animateOnHover />
-            <h1 className="text-xl font-semibold">{t('browser.privateTab')}</h1>
             <p className="max-w-md text-sm text-muted-foreground">
               {t('browser.privateDescription')}
             </p>
@@ -60,7 +59,6 @@ export function NewTabPage(props: NewTabPageProps) {
         ) : (
           <div className="flex flex-col items-center gap-2">
             <Compass size={20} animateOnHover />
-            <h1 className="text-xl font-semibold">{t('browser.newTab')}</h1>
           </div>
         )}
 

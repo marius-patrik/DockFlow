@@ -4,11 +4,11 @@ import { color, length } from './helpers';
 
 export const THEME_VARIABLES_PART: ThemeVariable[] = [
   // --- Core surfaces -------------------------------------------------------
-  color('Core', 'background', 'Background', 'oklch(0.145 0 0)', 'oklch(1 0 0)'),
+  color('Core', 'background', 'Background', 'oklch(0 0 0)', 'oklch(1 0 0)'),
   color('Core', 'foreground', 'Foreground', 'oklch(0.985 0 0)', 'oklch(0.145 0 0)'),
-  color('Core', 'card', 'Card', 'oklch(0.205 0 0)', 'oklch(1 0 0)'),
+  color('Core', 'card', 'Card', 'oklch(0.12 0 0)', 'oklch(1 0 0)'),
   color('Core', 'card-foreground', 'Card foreground', 'oklch(0.985 0 0)', 'oklch(0.145 0 0)'),
-  color('Core', 'popover', 'Popover', 'oklch(0.205 0 0)', 'oklch(1 0 0)'),
+  color('Core', 'popover', 'Popover', 'oklch(0.12 0 0)', 'oklch(1 0 0)'),
   color('Core', 'popover-foreground', 'Popover foreground', 'oklch(0.985 0 0)', 'oklch(0.145 0 0)'),
   color('Core', 'primary', 'Primary', 'oklch(0.922 0 0)', 'oklch(0.205 0 0)'),
   color('Core', 'primary-foreground', 'Primary foreground', 'oklch(0.205 0 0)', 'oklch(0.985 0 0)'),
@@ -418,7 +418,7 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   ),
 
   // --- Sidebar / shell bars -------------------------------------------------
-  color('Shell', 'sidebar', 'Sidebar', 'oklch(0.205 0 0)', 'oklch(0.985 0 0)'),
+  color('Shell', 'sidebar', 'Sidebar', 'oklch(0.06 0 0)', 'oklch(0.985 0 0)'),
   color(
     'Shell',
     'sidebar-foreground',
