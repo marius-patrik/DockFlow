@@ -15,6 +15,7 @@ import { SheetRulesSection } from '@/components/sheet/sheet-rules-section';
 import { SheetStylesSection } from '@/components/sheet/sheet-styles-section';
 import { SheetViewSection } from '@/components/sheet/sheet-view-section';
 import { SheetWhatIfSection } from '@/components/sheet/sheet-what-if-section';
+import { Tip } from '@/components/Tip';
 import { toast } from '@/components/ui/toast';
 import { blankWorkbook, sheetWorkbookSchema } from '@/lib/sheet-model';
 import { SheetSidebarSections } from './SheetPanel/sidebar-sections';
@@ -163,23 +164,23 @@ export function SheetPanel() {
         ))}
         <p className="px-1 pt-2 text-xs font-medium text-muted-foreground">Templates</p>
         {(templates.data ?? []).map((tpl) => (
-          <button
-            key={tpl.id}
-            type="button"
-            title={tpl.description}
-            className="rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent"
-            onClick={() =>
-              void createFromTemplate
-                .mutateAsync({ templateId: tpl.id })
-                .then(async (row) => {
-                  loadWorkbook(row.workbook, row.id);
-                  await queryClient.invalidateQueries({ queryKey: trpc.sheet.list.queryKey() });
-                })
-                .catch((e: Error) => toast.add({ type: 'error', title: e.message }))
-            }
-          >
-            {tpl.name}
-          </button>
+          <Tip key={tpl.id} content={tpl.description}>
+            <button
+              type="button"
+              className="rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent"
+              onClick={() =>
+                void createFromTemplate
+                  .mutateAsync({ templateId: tpl.id })
+                  .then(async (row) => {
+                    loadWorkbook(row.workbook, row.id);
+                    await queryClient.invalidateQueries({ queryKey: trpc.sheet.list.queryKey() });
+                  })
+                  .catch((e: Error) => toast.add({ type: 'error', title: e.message }))
+              }
+            >
+              {tpl.name}
+            </button>
+          </Tip>
         ))}
         {list.data?.length === 0 && (
           <p className="px-1 text-xs text-muted-foreground">

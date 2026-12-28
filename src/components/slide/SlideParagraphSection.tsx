@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { List, Workflow } from '@/components/AnimatedIcon';
 import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
+import { Tip } from '@/components/Tip';
 import { SMARTART_LAYOUTS } from '@/lib/slide-illustrations';
 import type { SlideShape } from '@/lib/slide-model';
 import {
@@ -135,29 +136,34 @@ function Ruler({
             )}
           </span>
         ))}
-        <span
-          className="absolute top-0 text-[9px]"
-          style={{ left: pct(selected.marginLeftIn + selected.indentLeftIn) }}
-          title="Left indent"
-        >
-          ▽
-        </span>
-        <span
-          className="absolute top-0 text-[9px]"
-          style={{ left: pct(selected.marginLeftIn + selected.indentFirstLineIn) }}
-          title="First line indent"
-        >
-          △
-        </span>
-        {selected.tabStops.map((stop) => (
+        <Tip content="Left indent">
           <span
-            key={`${stop.posIn}-${stop.align}`}
-            className="absolute top-0 text-[10px] font-bold"
-            style={{ left: pct(stop.posIn) }}
-            title={`Tab stop ${stop.posIn}in (${stop.align})`}
+            className="absolute top-0 text-[9px]"
+            style={{ left: pct(selected.marginLeftIn + selected.indentLeftIn) }}
           >
-            {stop.align === 'center' ? '⊥' : stop.align === 'right' ? '┘' : 'L'}
+            ▽
           </span>
+        </Tip>
+        <Tip content="First line indent">
+          <span
+            className="absolute top-0 text-[9px]"
+            style={{ left: pct(selected.marginLeftIn + selected.indentFirstLineIn) }}
+          >
+            △
+          </span>
+        </Tip>
+        {selected.tabStops.map((stop) => (
+          <Tip
+            key={`${stop.posIn}-${stop.align}`}
+            content={`Tab stop ${stop.posIn}in (${stop.align})`}
+          >
+            <span
+              className="absolute top-0 text-[10px] font-bold"
+              style={{ left: pct(stop.posIn) }}
+            >
+              {stop.align === 'center' ? '⊥' : stop.align === 'right' ? '┘' : 'L'}
+            </span>
+          </Tip>
         ))}
       </button>
       {selected.tabStops.length > 0 && (
