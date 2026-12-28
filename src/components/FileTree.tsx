@@ -60,6 +60,18 @@ import {
 } from '@/lib/workbench-options/sort-explorer-entries';
 import { useActiveFilePath, useAppStore } from '@/store/app-store';
 
+/** Git decoration letter → dedicated theme var (§29 batch 3). */
+const GIT_DECORATION_COLORS: Record<string, string> = {
+  M: 'var(--git-decoration-modified-foreground)',
+  R: 'var(--git-decoration-modified-foreground)',
+  T: 'var(--git-decoration-modified-foreground)',
+  A: 'var(--git-decoration-added-foreground)',
+  D: 'var(--git-decoration-deleted-foreground)',
+  U: 'var(--git-decoration-untracked-foreground)',
+  C: 'var(--git-decoration-conflicting-foreground)',
+  '!': 'var(--git-decoration-ignored-foreground)',
+};
+
 let fileTreeActions: { newFile: () => void; newFolder: () => void; refresh: () => void } | null =
   null;
 
@@ -163,6 +175,8 @@ export function FileTree({
   const decorationsColors = gitDecorationsEnabled && colorsSetting;
   const excludePatterns = parseFilesExclude(useSetting('files.exclude'));
   const compactFolders = useSetting<boolean>('explorer.compactFolders') === true;
+  const fileNestingEnabled = useSetting<boolean>('explorer.fileNesting.enabled') === true;
+  const fileNestingExpand = useSetting<boolean>('explorer.fileNesting.expand') !== false;
   const confirmDragAndDrop = useSetting<boolean>('explorer.confirmDragAndDrop') !== false;
   const treeExpandMode = resolveTreeExpandMode(useSetting('workbench.treeExpandMode'));
   const listHorizontalScrolling = useSetting<boolean>('workbench.listHorizontalScrolling') === true;
@@ -174,7 +188,6 @@ export function FileTree({
     text: '',
     timer: null,
   });
-  const fileNestingEnabled = useSetting<boolean>('explorer.fileNesting.enabled') === true;
   const nestingPatternSetting = useSetting('explorer.fileNesting.patterns');
   const nestingPatterns = fileNestingEnabled
     ? parseFileNestingPatterns(nestingPatternSetting)
@@ -644,14 +657,13 @@ export function FileTree({
           <span
             className={cn(
               listHorizontalScrolling ? 'whitespace-nowrap' : 'min-w-0 truncate',
-              decorationsColors &&
-                decorationFor(entry.path) &&
-                (decorationFor(entry.path) === 'U'
-                  ? 'text-success'
-                  : decorationFor(entry.path) === 'D'
-                    ? 'text-destructive line-through'
-                    : 'text-warning'),
+              decorationsColors && decorationFor(entry.path) === 'D' && 'line-through',
             )}
+            style={
+              decorationsColors && decorationFor(entry.path)
+                ? { color: GIT_DECORATION_COLORS[decorationFor(entry.path) ?? 'M'] }
+                : undefined
+            }
           >
             {entry.name}
           </span>
@@ -664,7 +676,10 @@ export function FileTree({
             </span>
           ) : null}
           {decorationsBadges && decorationFor(entry.path) ? (
-            <span className="ml-auto shrink-0 font-mono text-[10px] text-muted-foreground">
+            <span
+              className="ml-auto shrink-0 font-mono text-[10px]"
+              style={{ color: GIT_DECORATION_COLORS[decorationFor(entry.path) ?? 'M'] }}
+            >
               {decorationFor(entry.path)}
             </span>
           ) : null}
@@ -678,6 +693,7 @@ export function FileTree({
           depth={depth}
           renderEntry={renderEntry}
           autoRevealPath={autoRevealPath}
+          defaultOpen={fileNestingExpand}
         >
           {(nestedOpen, toggleNested) => row(nestedOpen, toggleNested)}
         </NestedFileNode>
@@ -1067,7 +1083,10 @@ function DirectoryNode({
         </span>
       ) : null}
       {decoration ? (
-        <span className="ml-auto shrink-0 font-mono text-[10px] text-muted-foreground">
+        <span
+          className="ml-auto shrink-0 font-mono text-[10px]"
+          style={{ color: GIT_DECORATION_COLORS[decoration] }}
+        >
           {decoration}
         </span>
       ) : null}
@@ -1130,6 +1149,7 @@ function NestedFileNode({
   depth,
   renderEntry,
   autoRevealPath,
+  defaultOpen,
   children,
 }: {
   nested: NestedEntry<FileEntry>[];
@@ -1140,9 +1160,10 @@ function NestedFileNode({
     nested?: NestedEntry<FileEntry>[],
   ) => React.ReactNode;
   autoRevealPath: string | null;
+  defaultOpen: boolean;
   children: (open: boolean, toggle: () => void) => React.ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   useEffect(() => {
     if (autoRevealPath && nestedContainsPath(nested, autoRevealPath)) setOpen(true);
   }, [autoRevealPath, nested]);
@@ -1153,84 +1174,14 @@ function NestedFileNode({
     </div>
   );
 }
-  nestExplorerEntries,
-} from '@/lib/workbench-options/nest-explorer-entries';
-/** Git decoration letter → dedicated theme var (§29 batch 3). */
-const GIT_DECORATION_COLORS: Record<string, string> = {
-  M: 'var(--git-decoration-modified-foreground)',
-  R: 'var(--git-decoration-modified-foreground)',
-  T: 'var(--git-decoration-modified-foreground)',
-  A: 'var(--git-decoration-added-foreground)',
-  D: 'var(--git-decoration-deleted-foreground)',
-  U: 'var(--git-decoration-untracked-foreground)',
-  C: 'var(--git-decoration-conflicting-foreground)',
-  '!': 'var(--git-decoration-ignored-foreground)',
-};
-  const fileNestingPatternsSetting = useSetting('explorer.fileNesting.patterns');
-  const fileNestingPatterns = fileNestingEnabled
-    ? parseFileNestingPatterns(fileNestingPatternsSetting)
-    : [];
-  const fileNestingExpand = useSetting<boolean>('explorer.fileNesting.expand') !== false;
-  const [nestingToggles, setNestingToggles] = useState<ReadonlyMap<string, boolean>>(new Map());
-    if (!autoReveal || !selectedFile) return;
-    const timer = setTimeout(() => {
-      document
-        .querySelector(`[data-explorer-path="${CSS.escape(selectedFile)}"]`)
-        ?.scrollIntoView({ block: 'nearest' });
-    }, 150);
-  }, [autoReveal, selectedFile]);
-    nestedChildren: FileEntry[] = [],
-      const nestingOpen = nestingToggles.get(entry.path) ?? fileNestingExpand;
-      const row = (
-          data-highlight-active={selectedFile === entry.path || undefined}
-            'flex w-full min-w-0 items-center gap-1.5 rounded-md px-2 text-left hover:bg-accent',
-            compact ? 'py-0.5 text-[13px]' : 'py-1.5 text-sm',
-            selectedFile === entry.path && 'bg-accent text-accent-foreground',
-            paddingLeft: `${depth * workbench.treeIndent + (nestedChildren.length > 0 ? 8 : 22)}px`,
-            ...(workbench.treeRenderIndentGuides !== 'none' && depth > 0
-              ? {
-                  backgroundImage: `repeating-linear-gradient(to right, transparent 0, transparent ${workbench.treeIndent - 1}px, var(--tree-indent-guides-stroke) ${workbench.treeIndent - 1}px, var(--tree-indent-guides-stroke) ${workbench.treeIndent}px)`,
-                  backgroundSize: `${depth * workbench.treeIndent}px 100%`,
-                  backgroundRepeat: 'no-repeat',
-                  backgroundPosition: '8px 0',
-                }
-              : {}),
-          {nestedChildren.length > 0 ? (
-            <span
-              aria-hidden
-              onClick={(event) => {
-                setNestingToggles((prev) => new Map(prev).set(entry.path, !nestingOpen));
-              }}
-              className="shrink-0"
-              <ChevronRight
-                className={cn('size-3.5 shrink-0 transition-transform', nestingOpen && 'rotate-90')}
-              decorationsColors && decorationFor(entry.path) === 'D' && 'line-through',
-            style={
-              decorationsColors && decorationFor(entry.path)
-                ? { color: GIT_DECORATION_COLORS[decorationFor(entry.path) ?? 'M'] }
-                : undefined
-            }
-            <span
-              className="ml-auto shrink-0 font-mono text-[10px]"
-              style={{ color: GIT_DECORATION_COLORS[decorationFor(entry.path) ?? 'M'] }}
-      if (nestedChildren.length === 0) return row;
-        <div key={entry.path} className="min-w-0">
-          {row}
-          {nestingOpen ? nestedChildren.map((child) => renderEntry(child, depth + 1)) : null}
-        autoRevealPath={autoReveal ? selectedFile : null}
-        fileNestingPatterns={fileNestingPatterns}
-            nestExplorerEntries(
-              fileNestingPatterns,
-            ).map((row) => renderEntry(row.entry, 0, row.children))
-  fileNestingPatterns,
-  renderEntry: (entry: FileEntry, depth: number, nestedChildren?: FileEntry[]) => React.ReactNode;
-  fileNestingPatterns: ReturnType<typeof parseFileNestingPatterns>;
-          fileNestingPatterns={fileNestingPatterns}
-        'flex w-full min-w-0 items-center gap-1.5 rounded-md px-2 text-left hover:bg-accent',
-        compact ? 'py-0.5 text-[13px]' : 'py-1.5 text-sm',
-      style={{ paddingLeft: `${depth * treeIndent + 8}px` }}
-        <span
-          className="ml-auto shrink-0 font-mono text-[10px]"
-          style={{ color: GIT_DECORATION_COLORS[decoration] }}
-    nestExplorerEntries(sortExplorerEntries(visibleChildren, sortOrder), fileNestingPatterns).map(
-      (row) => renderEntry(row.entry, depth + 1, row.children),
+              decorationsColors &&
+                decorationFor(entry.path) &&
+                (decorationFor(entry.path) === 'U'
+                  ? 'text-success'
+                  : decorationFor(entry.path) === 'D'
+                    ? 'text-destructive line-through'
+                    : 'text-warning'),
+          initialOpen={fileNestingExpand}
+  initialOpen = false,
+  initialOpen?: boolean;
+  const [open, setOpen] = useState(initialOpen);

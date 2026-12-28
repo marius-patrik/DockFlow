@@ -21,6 +21,12 @@ import {
   parseSinkProtocolInfo,
   rendererProfileById,
 } from '../src/lib/video-cast';
+import {
+  chapterNavigation,
+  editionCatalogue,
+  normalizeChapters,
+  orderedTimeline,
+} from '../src/lib/video-chapters';
 import { classifyVideoCodec, codecsCatalogue, videoCodecPlan } from '../src/lib/video-codecs';
 import { classifyContainer, containerPlan, containersCatalogue } from '../src/lib/video-containers';
 import {
@@ -1986,6 +1992,39 @@ check(
       'audioCodecsCatalogue' in videoRouter._def.procedures &&
       'audioCodecPlan' in videoRouter._def.procedures &&
       'audioTrackSelect' in videoRouter._def.procedures,
+    'chapters navigation + editions/ordered timeline (§14)',
+    chapterNavigation(
+      normalizeChapters(
+        [
+          { startSec: 0, title: 'Opening' },
+          { startSec: 720, title: 'Act one' },
+        ],
+        2700,
+      ).chapters,
+      800,
+    ).current?.title === 'Act one' &&
+      orderedTimeline(
+        {
+          id: 'ordered',
+          label: 'Ordered',
+          ordered: true,
+          chapters: [
+            { startSec: 0, endSec: 720 },
+            { startSec: 0, endSec: 300, segmentUid: 'extra' },
+          ],
+        },
+        [{ uid: 'extra', durationSec: 300 }],
+        2700,
+      ).virtualDurationSec === 1020 &&
+      editionCatalogue(
+        [{ id: 'a', label: 'A', ordered: false, isDefault: true, chapters: [{ startSec: 0 }] }],
+        [],
+        2700,
+      ).selectedId === 'a' &&
+      'chaptersNormalize' in videoRouter._def.procedures &&
+      'chaptersNavigation' in videoRouter._def.procedures &&
+      'chaptersEditions' in videoRouter._def.procedures &&
+      'chaptersOrderedTimeline' in videoRouter._def.procedures,
   );
   await rm(path.join(process.cwd(), 'video-output', 'disc'), { recursive: true, force: true });
 
