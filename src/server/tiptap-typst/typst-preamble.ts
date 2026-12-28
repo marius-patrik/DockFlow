@@ -13,6 +13,12 @@ export function typstPreamble(setup: PageSetup = DEFAULT_PAGE_SETUP): string {
       ? `(top: ${setup.marginCm + gutter.topCm}cm, bottom: ${setup.marginCm}cm, left: ${setup.marginCm + gutter.leftCm}cm, right: ${setup.marginCm}cm)`
       : `${setup.marginCm}cm`;
   const paperClause = setup.customPaperCm ? '' : `paper: "${setup.paper}", `;
+  // Design tab (docs/plans/document-design.md): theme colours/fonts,
+  // spacing and print background/watermark/border. Absent design
+  // emits nothing, keeping stock preambles byte-identical.
+  const designLines = setup.design
+    ? designTypst(normalizeDocumentDesign(setup.design), escapeTypst)
+    : [];
   const layoutClause = pageClauses.length ? `${pageClauses.join(', ')}, ` : '';
   // Insert > Header & Footer config (docs/plans/document-header-footer.md):
   // three-zone grids, variant selection and page-number formats via the

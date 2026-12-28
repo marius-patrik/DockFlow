@@ -902,3 +902,14 @@ function DiffView({ selected, view }: { selected: SelectedDiff; view: 'side' | '
     silentFetchRef();
     const timer = setInterval(() => silentFetchRef(), autofetchPeriodMs);
   }, [autofetch, autofetchPeriodMs, enabled, silentFetchRef]);
+  // git.autofetch: silent fetch on mount + period while mounted.
+        id: 'git.stash',
+        label: t('contextBus.stashChanges', { defaultValue: 'Stash changes…' }),
+        onSelect: () => setShowStash(true),
+        id: 'git.stash-pop',
+        label: t('contextBus.stashPop', { defaultValue: 'Stash pop (latest)' }),
+        disabled: !session || stashPop.isPending,
+        onSelect: () => stashPop.mutate(undefined),
+        id: 'git.merge',
+        label: t('contextBus.mergeBranch', { defaultValue: 'Merge branch…' }),
+        onSelect: () => setShowMerge(true),

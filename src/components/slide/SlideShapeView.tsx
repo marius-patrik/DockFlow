@@ -965,3 +965,66 @@ export function SlideShapeView(props: SlideShapeViewProps) {
         {content}
       </a>
                   className="border border-gray-300 px-2 py-1 text-left align-middle"
+  const values = chart.series.flatMap((s) => s.values);
+  const max = Math.max(1, ...values);
+  const palette = ['#2563eb', '#16a34a', '#f59e0b', '#dc2626', '#9333ea', '#0891b2'];
+  if (chart.chartType === 'pie') {
+    const data = chart.series[0].values;
+      data.reduce((a, b) => a + Math.abs(b), 0),
+    let angle = -Math.PI / 2;
+      <svg
+        viewBox="0 0 100 100"
+        className="h-full w-full"
+        role="img"
+        aria-label={shape.altText || 'Chart'}
+        {data.map((value, i) => {
+          const sweep = (Math.abs(value) / total) * Math.PI * 2;
+          const x1 = 50 + 46 * Math.cos(angle);
+          const y1 = 50 + 46 * Math.sin(angle);
+          angle += sweep;
+          const x2 = 50 + 46 * Math.cos(angle);
+          const y2 = 50 + 46 * Math.sin(angle);
+          return (
+            <path
+              // biome-ignore lint/suspicious/noArrayIndexKey: pie slices are positional
+              key={i}
+              d={`M50 50 L${x1} ${y1} A46 46 0 ${sweep > Math.PI ? 1 : 0} 1 ${x2} ${y2} Z`}
+              fill={palette[i % palette.length]}
+      viewBox="0 0 100 62"
+      aria-label={shape.altText || 'Chart'}
+      {chart.chartType === 'bar'
+        ? chart.series.flatMap((series, si) =>
+              const barW = (slot * 0.7) / chart.series.length;
+              const h = (Math.max(0, value) / max) * 48;
+                  key={`${series.name}-${chart.categories[i] ?? i}`}
+                  x={7 + i * slot + si * barW}
+                  y={54 - h}
+                  width={barW}
+                  height={h}
+        : chart.series.map((series) => (
+            <polyline
+              key={series.name}
+              fill="none"
+              stroke={series.color}
+              strokeWidth="1.6"
+              points={series.values
+                .map(
+                  (value, i) =>
+                    `${8 + (i * 88) / Math.max(1, count - 1)},${54 - (Math.max(0, value) / max) * 48}`,
+                .join(' ')}
+      {chart.categories.map((label, i) => (
+        <text
+          key={label}
+          x={8 + (i * 88) / Math.max(1, count - 1)}
+          y="60"
+          fontSize="4"
+          textAnchor="middle"
+          fill="#6b7280"
+          {label}
+      ) : shape.text && shape.kind !== 'table' && shape.kind !== 'chart' ? (
+      : shape.hyperlink
+  if (!interactive && shape.hyperlink) {
+        aria-label={shape.altText || shape.text || shape.name}
+      aria-label={shape.altText || shape.name || shape.kind}
+            whiteSpace: 'pre-line',
+            key={row.join('|') || `empty-${table.headerRow}`}

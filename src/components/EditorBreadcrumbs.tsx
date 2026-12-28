@@ -17,7 +17,6 @@ export function EditorBreadcrumbs({ path }: { path: string }) {
     <nav
       data-editor-breadcrumbs
       aria-label={t('editorBreadcrumbs')}
-      data-editor-breadcrumbs
       className="flex min-w-0 items-center overflow-x-auto"
     >
       {segments.map((segment, index) => {

@@ -2249,3 +2249,15 @@ export { documentPathFromPanelId };
             <HoverAnimatedIcon icon={FileTextIcon} size={28} />
                 <HoverAnimatedIcon icon={FolderOpenIcon} size={15} />
                 <HoverAnimatedIcon icon={LinkIcon} size={15} />
+            // Design > Set as default: new documents seed from the
+            // stored template design (docs/plans/document-design.md).
+            const defaultDesign = loadDefaultDesign();
+            if (defaultDesign) {
+              setPageSetup({
+                ...DEFAULT_DOCUMENT_PAGE_SETUP,
+                design: defaultDesign,
+                fontFamily: defaultDesign.defaults.fontFamily,
+                fontSizePt: defaultDesign.defaults.fontSizePt,
+ * Generic Document panel (id `document`, legacy alias `pdf`). Listens
+ * for `dockflow:open-document` and the legacy browser handoff
+ * `dockflow:open-pdf`, consuming pending sources on mount.

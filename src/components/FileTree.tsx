@@ -1185,3 +1185,7 @@ function NestedFileNode({
   initialOpen = false,
   initialOpen?: boolean;
   const [open, setOpen] = useState(initialOpen);
+              role="img"
+          role="img"
+  defaultOpen = false,
+  defaultOpen?: boolean;

@@ -317,7 +317,12 @@ export const slideShapeSchema = z.object({
   iconId: z.string().max(64).default(''),
   iconColor: z.string().max(32).default('#2563eb'),
   smartArtLayout: z.string().max(64).default(''),
-  smartArtItems: z.array(z.string().max(500)).max(50).default([]),
+  /** Node text; a node may carry grouped sub-level paragraphs as
+   * indented lines (Convert to SmartArt, §2.4). */
+  smartArtItems: z.array(z.string().max(2_000)).max(50).default([]),
+  /** Per-item paragraph level 0-8, parallel to smartArtItems
+   * (empty on graphics inserted before Convert to SmartArt). */
+  smartArtItemLevels: z.array(z.number().int().min(0).max(8)).max(50).default([]),
   /** Links (slice 12, §3.3): hyperlink + action settings + zoom. */
   linkKind: z
     .enum([

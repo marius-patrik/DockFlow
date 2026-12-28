@@ -632,11 +632,11 @@ export function applySettings(unmigratedValues: SettingsValues): void {
       ? merged['editor.previewTabItalic']
       : previousValues['editor.previewTabItalic'];
   document.documentElement.dataset.previewTabItalic = previewTabItalicRaw === false ? 'off' : 'on';
-  const editorShowTabsRaw =
+  const showTabsRaw =
     'workbench.editorShowTabs' in values
       ? merged['workbench.editorShowTabs']
       : previousValues['workbench.editorShowTabs'];
-  document.documentElement.dataset.showTabs = resolveEditorShowTabs(editorShowTabsRaw);
+  document.documentElement.dataset.showTabs = resolveEditorShowTabs(showTabsRaw);
 
   // A legacy tabStyle in the patch also carries its migrated highlight
   // (merged), even when the patch itself has no highlightStyle key.
@@ -875,5 +875,25 @@ export function updateSettingsValues(patch: SettingsValues): SettingsValues {
 export function confirmDestructiveEnabled(): boolean {
   return currentValues['general.confirmDestructive'] !== false;
 }
+  const editorShowTabsRaw =
+  document.documentElement.dataset.showTabs = resolveEditorShowTabs(editorShowTabsRaw);
+  resolvePanelAlignment as resolveCanonicalPanelAlignment,
+    const systemMode = window.matchMedia('(prefers-color-scheme: light)').matches
+      ? 'light'
+      : 'dark';
+        systemMode === 'dark'
+          ? 'workbench.preferredDarkColorTheme'
+          : 'workbench.preferredLightColorTheme'
+      systemMode,
+    return preferredThemeMode(preferred, systemMode);
+  // Canonical VS Code key (workbench.editor.showTabs) wins when present.
+  if ('workbench.editor.showTabs' in values) {
+    document.documentElement.dataset.showTabs = resolveShowTabs(
+      merged['workbench.editor.showTabs'],
+  // Canonical VS Code keys (settings batches 3/4): same datasets, the
+  // dotted canonical spelling wins when a profile/settings file uses it.
+  if ('workbench.panel.alignment' in values) {
+    document.documentElement.dataset.panelAlignment = resolveCanonicalPanelAlignment(
+      merged['workbench.panel.alignment'],
 const editorShowTabsRaw = (document.documentElement.dataset.showTabs =
   resolveEditorShowTabs(editorShowTabsRaw));
