@@ -1,6 +1,7 @@
 import { t } from '../procedure';
 import { sheetAuditProcedures } from '../sheet-audit-procedures';
 import { sheetCalculationProcedures } from '../sheet-calculation-procedures';
+import { sheetWhatIfProcedures } from '../sheet-what-if-procedures';
 import { conversionProcedures } from './conversion-procedures';
 import { fileProcedures } from './file-procedures';
 import { templateProcedures } from './template-procedures';
@@ -32,4 +33,5 @@ export const sheetRouter = t.router({
   saveFile: fileProcedures.saveFile,
   ...sheetAuditProcedures,
   ...sheetCalculationProcedures,
+  ...sheetWhatIfProcedures,
 });

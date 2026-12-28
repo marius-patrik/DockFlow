@@ -531,7 +531,7 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 - [ ] Multi-threaded calculation (server-side parallel calc) (slice 19: dependency levels reported as the parallel unit; worker-pool evaluation open)
 - [x] Precision as displayed option (slice 19: results round to number-format decimals before dependents consume them, percent patterns scale)
 - [x] 1904 date system option (slice 19: 1,462-day epoch shift in DATE/TODAY/NOW/YEAR…/EDATE/EOMONTH + xlsx workbookPr date1904 round-trip)
-- [ ] Data Table (What-If) recalculation integration (slice 19: TABLE cells detected + skipped under Automatic Except Data Tables; What-If Data Table itself in Data Tools)
+- [x] Data Table (What-If) recalculation integration (slice 20: Data Table writes real =TABLE(row,column) body formulas; slice 19 Automatic Except Data Tables skips them on auto recalc)
 - [x] Calculation progress / cancel for long calcs (slice 19: engine progress callback per cell + AbortSignal between cells, stats report; streaming progress to panel open)
 - [ ] Spill/dynamic array calc in dependency order
 - [x] External link calculation update prompts (automatic/manual/never) (slice 19: externalLinkUpdate setting + [Book] reference detection + prompt decision in status; live link refresh in Queries & Connections)
@@ -621,13 +621,13 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 ### Data Tools
 
 - [x] Text to Columns wizard (delimited/fixed width, delimiters incl. other, text qualifier, column data formats, destination) (slice 8: sheet.textToColumns; panel delimiter entry)
-- [ ] Flash Fill (also Home) from Data tab
+- [x] Flash Fill (also Home) from Data tab (slice 20: sheet.flashFill infers extract-between-delimiters/word/case/prefix/suffix from examples, unmatched rows reported not guessed; sidebar section)
 - [x] Remove Duplicates dialog (column selection, headers) (slice 8: sheet.removeDuplicates; panel all-columns)
 - [ ] Data Validation entry (see dedicated section)
-- [ ] Consolidate dialog (function, references, top/left labels, create links)
-- [ ] What-If Analysis: Scenario Manager (add/edit/delete/show/merge scenarios, summary/pivot report, changing cells)
-- [ ] What-If: Goal Seek (set cell, to value, by changing cell)
-- [ ] What-If: Data Table (row/column input cells, one/two variable)
+- [x] Consolidate dialog (function, references, top/left labels, create links) (slice 20: sheet.consolidate sum/average/count/max/min/product/stdDev/var, label or position keys, create-links writes SUM-style formulas)
+- [x] What-If Analysis: Scenario Manager (add/edit/delete/show/merge scenarios, summary/pivot report, changing cells) (slice 20: workbook.scenarios persisted, upsert/delete/show/merge with rename-on-collision, summary report sheet; pivot report open)
+- [x] What-If: Goal Seek (set cell, to value, by changing cell) (slice 20: sheet.goalSeek secant solver, found/not-found reported honestly, dependents recalculated)
+- [x] What-If: Data Table (row/column input cells, one/two variable) (slice 20: sheet.dataTable one-var row/column + two-var grid, Excel layout with =TABLE formulas)
 - [ ] Forecast Sheet (see Forecast)
 - [ ] Relationships (data model table relationships manage dialog)
 - [ ] Manage Data Model (Power Pivot window: diagram view, data view, measures, KPIs, hierarchies, perspectives, calculated columns, DAX formula bar)

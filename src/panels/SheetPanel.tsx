@@ -26,6 +26,7 @@ import {
 import { SheetStylesSection } from '@/components/sheet/sheet-styles-section';
 import { SheetTablesSection } from '@/components/sheet/sheet-tables-section';
 import { SheetThemesSection } from '@/components/sheet/sheet-themes-section';
+import { SheetWhatIfSection } from '@/components/sheet/sheet-what-if-section';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import type { HyperlinkAction } from '@/lib/sheet-links';
@@ -113,6 +114,7 @@ export function SheetPanel() {
       customThemes: workbook.customThemes,
       watches: workbook.watches,
       calculation: workbook.calculation,
+      scenarios: workbook.scenarios,
     };
     tablesRef.current = Object.fromEntries(
       Object.values(workbook.sheets).map((sheet) => [sheet.id, sheet.tables ?? []]),
@@ -236,6 +238,14 @@ export function SheetPanel() {
   const calculateNowMut = useMutation(trpc.sheet.calculateNow.mutationOptions());
   const calculateSheetMut = useMutation(trpc.sheet.calculateSheet.mutationOptions());
   const calculateFullMut = useMutation(trpc.sheet.calculateFull.mutationOptions());
+  const goalSeekMut = useMutation(trpc.sheet.goalSeek.mutationOptions());
+  const dataTableMut = useMutation(trpc.sheet.dataTable.mutationOptions());
+  const upsertScenarioMut = useMutation(trpc.sheet.upsertScenario.mutationOptions());
+  const showScenarioMut = useMutation(trpc.sheet.showScenario.mutationOptions());
+  const deleteScenarioMut = useMutation(trpc.sheet.deleteScenario.mutationOptions());
+  const scenarioSummaryMut = useMutation(trpc.sheet.scenarioSummary.mutationOptions());
+  const consolidateMut = useMutation(trpc.sheet.consolidate.mutationOptions());
+  const flashFillMut = useMutation(trpc.sheet.flashFill.mutationOptions());
   const unmergeCellsMut = useMutation(trpc.sheet.unmergeCells.mutationOptions());
   const structureMutations: Record<
     SheetStructureOp,
@@ -897,6 +907,27 @@ export function SheetPanel() {
                 ? calculateSheetMut.mutateAsync({ workbook })
                 : calculateFullMut.mutateAsync({ workbook })
           }
+        />
+        <SheetWhatIfSection
+          snapshot={snapshot}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          goalSeek={async (workbook, input) => goalSeekMut.mutateAsync({ workbook, ...input })}
+          dataTable={async (workbook, input) => dataTableMut.mutateAsync({ workbook, ...input })}
+          upsertScenario={async (workbook, scenario) =>
+            upsertScenarioMut.mutateAsync({ workbook, scenario })
+          }
+          showScenario={async (workbook, id) => showScenarioMut.mutateAsync({ workbook, id })}
+          deleteScenario={async (workbook, id) => deleteScenarioMut.mutateAsync({ workbook, id })}
+          scenarioSummary={async (workbook, resultCells) =>
+            scenarioSummaryMut.mutateAsync({ workbook, resultCells })
+          }
+          consolidate={async (workbook, input) =>
+            consolidateMut.mutateAsync({ workbook, ...input })
+          }
+          flashFill={async (input) => flashFillMut.mutateAsync(input)}
         />
         <SheetStructureSection
           snapshot={snapshot}
