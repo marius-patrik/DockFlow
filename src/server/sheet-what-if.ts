@@ -98,14 +98,29 @@ export function goalSeek(
   const changeAt = parseSheetRef(workbook, input.byChangingCell);
   if (!cellAt(workbook, setAt)?.f) throw new Error('Set cell must contain a formula');
   if (cellAt(workbook, changeAt)?.f) throw new Error('Changing cell must not contain a formula');
+  if (!Number.isFinite(input.toValue)) throw new Error('Goal Seek target must be a finite number');
   const start = cellAt(workbook, changeAt)?.v;
-  let x0 = typeof start === 'number' ? start : 0;
+  const originalValue = typeof start === 'number' ? start : 0;
+  let x0 = originalValue;
   const f = (x: number) =>
     evaluateWith(workbook, [{ at: changeAt, value: x }], setAt) - input.toValue;
+  const tolerance = 1e-9 * Math.max(1, Math.abs(input.toValue));
   let f0 = f(x0);
+  const originalResult = f0 + input.toValue;
+  // Already at the target: report success without touching the changing
+  // cell (a secant step from here would move it for no reason).
+  if (Math.abs(f0) <= tolerance) {
+    return {
+      workbook: withComputedValues(structuredClone(workbook)),
+      found: true,
+      iterations: 0,
+      changingValue: x0,
+      resultValue: f0 + input.toValue,
+      targetValue: input.toValue,
+    };
+  }
   let x1 = x0 === 0 ? 1 : x0 * 1.01 + 0.01;
   let f1 = f(x1);
-  const tolerance = 1e-9 * Math.max(1, Math.abs(input.toValue));
   let iterations = 0;
   while (Math.abs(f1) > tolerance && iterations < 100) {
     iterations += 1;
@@ -120,13 +135,16 @@ export function goalSeek(
   }
   const found = Math.abs(f1) <= Math.max(tolerance, 1e-7 * Math.max(1, Math.abs(input.toValue)));
   const copy = structuredClone(workbook);
-  writeCell(copy, changeAt, { v: x1 });
+  // Only a found solution is written back: callers apply the returned
+  // workbook unconditionally, so a failed seek must not move the
+  // changing cell to the last (wrong) secant iterate.
+  if (found) writeCell(copy, changeAt, { v: x1 });
   return {
     workbook: withComputedValues(copy),
     found,
     iterations,
-    changingValue: x1,
-    resultValue: f1 + input.toValue,
+    changingValue: found ? x1 : originalValue,
+    resultValue: found ? f1 + input.toValue : originalResult,
     targetValue: input.toValue,
   };
 }
@@ -167,8 +185,14 @@ export function dataTable(
     col: dest.col + col,
     ref: `${columnLetters(dest.col + col)}${dest.row + row + 1}`,
   });
+  // Qualify refs that point off the destination sheet, quoting sheet
+  // names the way parseSheetRef expects them back.
+  const qualified = (atRef: ParsedRef) =>
+    atRef.sheetId === dest.sheetId
+      ? atRef.ref
+      : `'${atRef.sheetName.replace(/'/g, "''")}'!${atRef.ref}`;
   writeCell(copy, at(0, 0), {
-    f: `=${resultAt.sheetName === dest.sheetName ? '' : `'${resultAt.sheetName}'!`}${resultAt.ref}`,
+    f: `=${qualified(resultAt)}`,
     v: evaluateWith(workbook, [], resultAt),
   });
   rowValues.forEach((value, i) => {
@@ -177,7 +201,7 @@ export function dataTable(
   columnValues.forEach((value, i) => {
     writeCell(copy, at(i + 1, 0), { v: value });
   });
-  const tableFormula = `=TABLE(${rowInput?.ref ?? ''},${colInput?.ref ?? ''})`;
+  const tableFormula = `=TABLE(${rowInput ? qualified(rowInput) : ''},${colInput ? qualified(colInput) : ''})`;
   let cells = 0;
   const rows = colInput ? columnValues : [null];
   const cols = rowInput ? rowValues : [null];
@@ -393,8 +417,11 @@ function parseRange(workbook: SheetWorkbook, input: string) {
   const start = parseSheetRef(workbook, startText);
   const end = parseSheetRef(
     workbook,
-    endText.includes('!') ? endText : `${start.sheetName}!${endText}`,
+    endText.includes('!') ? endText : `'${start.sheetName.replace(/'/g, "''")}'!${endText}`,
   );
+  if (end.sheetId !== start.sheetId) {
+    throw new Error(`Range spans multiple sheets (3D ranges unsupported): ${input}`);
+  }
   return {
     sheetId: start.sheetId,
     sheetName: start.sheetName,
@@ -449,7 +476,7 @@ export function consolidate(
         const bucket = buckets.get(key) ?? { values: [], refs: [] };
         const value = valueAt(range.sheetId, r, c);
         if (typeof value === 'number') bucket.values.push(value);
-        bucket.refs.push(`'${range.sheetName}'!${columnLetters(c)}${r + 1}`);
+        bucket.refs.push(`'${range.sheetName.replace(/'/g, "''")}'!${columnLetters(c)}${r + 1}`);
         buckets.set(key, bucket);
       }
     }

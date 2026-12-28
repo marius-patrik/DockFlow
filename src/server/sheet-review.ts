@@ -18,7 +18,11 @@ const uid = (prefix: string) =>
   `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
 export function parseMentions(text: string): string[] {
-  return [...new Set([...text.matchAll(/@([\w.+-]+(?:@[\w-]+(?:\.[\w-]+)+)?)/g)].map((m) => m[1]))];
+  // A mention starts at a word boundary that is not part of an email
+  // address (foo@bar.com is not a mention of bar.com), and trailing
+  // sentence punctuation is not part of the name (@pmarius. -> pmarius).
+  const pattern = /(?:^|[^\w.+-])@([\w]+(?:[.+_-][\w]+)*(?:@[\w-]+(?:\.[\w-]+)+)?)/g;
+  return [...new Set([...text.matchAll(pattern)].map((m) => m[1]))];
 }
 
 function sheetOrThrow(workbook: SheetWorkbook, sheetId: string) {
@@ -47,7 +51,7 @@ export function addComment(
   const comment: SheetComment = {
     id: uid('comment'),
     sheetId: input.sheetId,
-    ref: input.ref.toUpperCase(),
+    ref: input.ref.trim().toUpperCase(),
     resolved: false,
     createdAt: now(),
     messages: [message(input.author, input.text)],
@@ -107,9 +111,9 @@ export function addNote(
   const note: SheetNote = {
     id: uid('note'),
     sheetId: input.sheetId,
-    ref: input.ref.toUpperCase(),
-    author: input.author,
-    text: input.text,
+    ref: input.ref.trim().toUpperCase(),
+    author: input.author.trim(),
+    text: input.text.trim(),
     visible: input.visible ?? false,
     width: 192,
     height: 72,
@@ -130,10 +134,12 @@ export function editNote(
 ) {
   const note = workbook.notes.find((n) => n.id === input.id);
   if (!note) throw new Error(`Unknown note ${input.id}`);
-  if (input.text !== undefined) note.text = input.text;
+  if (input.text !== undefined) note.text = input.text.trim();
   if (input.visible !== undefined) note.visible = input.visible;
-  if (input.width !== undefined) note.width = input.width;
-  if (input.height !== undefined) note.height = input.height;
+  if (input.width !== undefined && Number.isFinite(input.width))
+    note.width = Math.min(2000, Math.max(40, input.width));
+  if (input.height !== undefined && Number.isFinite(input.height))
+    note.height = Math.min(2000, Math.max(24, input.height));
   return { workbook, note };
 }
 
@@ -150,6 +156,10 @@ export function convertNotesToComments(
 ) {
   const targets = input.id ? workbook.notes.filter((n) => n.id === input.id) : [...workbook.notes];
   if (input.id && targets.length === 0) throw new Error(`Unknown note ${input.id}`);
+  // Validate every target before mutating: a note on a deleted sheet must
+  // not leave earlier notes converted-but-not-removed, or a retry would
+  // duplicate their comments.
+  for (const note of targets) sheetOrThrow(workbook, note.sheetId);
   for (const note of targets)
     addComment(workbook, {
       sheetId: note.sheetId,
@@ -170,11 +180,16 @@ const refOrder = (ref: string) => {
 /** Comments in reading order: sheet order, then row-major ref. */
 export function sortedComments(workbook: SheetWorkbook): SheetComment[] {
   const order = new Map(workbook.sheetOrder.map((id, i) => [id, i]));
-  return [...workbook.comments].sort(
-    (a, b) =>
-      (order.get(a.sheetId) ?? 0) - (order.get(b.sheetId) ?? 0) ||
-      refOrder(a.ref) - refOrder(b.ref),
-  );
+  return workbook.comments
+    .map((comment, index) => ({ comment, index }))
+    .sort(
+      (a, b) =>
+        (order.get(a.comment.sheetId) ?? workbook.sheetOrder.length) -
+          (order.get(b.comment.sheetId) ?? workbook.sheetOrder.length) ||
+        refOrder(a.comment.ref) - refOrder(b.comment.ref) ||
+        a.index - b.index,
+    )
+    .map(({ comment }) => comment);
 }
 
 /** Previous/next comment navigation, wrapping (Excel Review > Previous/Next). */
@@ -227,7 +242,7 @@ export function workbookStatistics(workbook: SheetWorkbook) {
     stats.conditionalFormats += sheet.conditionalFormats.length;
     for (const cols of Object.values(sheet.cellData))
       for (const cell of Object.values(cols)) {
-        if (cell.v === undefined && !cell.f) continue;
+        if ((cell.v === undefined || cell.v === '') && !cell.f) continue;
         stats.cellsWithData++;
         if (cell.f) stats.formulas++;
         if (typeof cell.v === 'number') stats.numbers++;
@@ -248,15 +263,21 @@ export function reviewAccessibility(workbook: SheetWorkbook) {
   const findings = checkAccessibility(workbook).map((f) => ({ ...f }));
   for (const sheet of Object.values(workbook.sheets))
     for (const chart of sheet.charts)
-      if (!chart.altText)
+      if (!chart.altText?.trim())
         findings.push({
           kind: 'chart-missing-alt-text',
           severity: 'warning' as const,
           message: `Chart “${chart.title || chart.id}” on ${sheet.name} has no alt text`,
           location: sheet.name,
         });
+  const seen = new Set<string>();
   return {
-    findings,
+    findings: findings.filter((f) => {
+      const key = `${f.kind}|${f.severity}|${f.location ?? ''}|${f.message}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }),
     readingOrder: workbook.sheetOrder.map((id) => workbook.sheets[id]?.name ?? id),
   };
 }
@@ -268,7 +289,7 @@ export function setChartAltText(
   const sheet = sheetOrThrow(workbook, input.sheetId);
   const chart = sheet.charts.find((c) => c.id === input.chartId);
   if (!chart) throw new Error(`Unknown chart ${input.chartId}`);
-  chart.altText = input.altText || undefined;
+  chart.altText = input.altText.trim() || undefined;
   return { workbook };
 }
 
