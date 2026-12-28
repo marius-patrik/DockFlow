@@ -1,26 +1,15 @@
 import { describe, expect, test } from 'bun:test';
 import { PANEL_TUTORIALS } from '../../src/lib/help/panel-tutorials';
+import { PANEL_IDS } from '../../src/lib/layout/panel-ids';
 import { parseTutorialProgress } from '../../src/lib/help/parse-tutorial-progress';
 import { toggleTutorialStep } from '../../src/lib/help/toggle-tutorial-step';
 import { tutorialProgress } from '../../src/lib/help/tutorial-progress';
 
 describe('panel tutorials', () => {
   test('every contextual surface gets a tutorial with steps', () => {
-    expect(PANEL_TUTORIALS.map((tutorial) => tutorial.panelId)).toEqual([
-      'keychain',
-      'data',
-      'flow',
-      'settings',
-      'appearance',
-      'files',
-      'git',
-      'github',
-      'agent',
-      'browser',
-      'terminal',
-      'document',
-      'sheet',
-    ]);
+    expect(new Set(PANEL_TUTORIALS.map((tutorial) => tutorial.panelId))).toEqual(
+      new Set(PANEL_IDS),
+    );
     for (const tutorial of PANEL_TUTORIALS) {
       expect(tutorial.stepIds).toEqual(['point1', 'point2', 'point3']);
     }
