@@ -1938,7 +1938,12 @@ export function IllustratorPanel() {
     if (!drag) return;
     const point =
       drag.creating === 'pen-anchor' && event.shiftKey
-        ? constrainDrawingPoint(drag.start, rawPoint, true, vectorConstrainAngle(vectorPrefs, drawingOptions.constrainAngle))
+        ? constrainDrawingPoint(
+            drag.start,
+            rawPoint,
+            true,
+            vectorConstrainAngle(vectorPrefs, drawingOptions.constrainAngle),
+          )
         : rawPoint;
     if (drag.creating && drag.space && drag.lastPoint) {
       drag.start = {
