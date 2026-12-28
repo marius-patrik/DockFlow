@@ -305,6 +305,7 @@ export default {
     autoFormatDocument: 'AutoFormat document',
     autoText: 'AutoText / Building Blocks',
     autoTextName: 'Entry name…',
+    autoTextSelectFirst: 'Select text in the document first.',
     autoTextSaveSelection: 'Save selection',
     exceptions: 'Exceptions',
     replacements: 'Replace as you type',
