@@ -3,6 +3,7 @@ import { accentInk } from '../../src/lib/contrast/accent-ink';
 import { checkContrast } from '../../src/lib/contrast/check-contrast';
 import { contrastPairs } from '../../src/lib/contrast/contrast-pairs';
 import { contrastRatio } from '../../src/lib/contrast/contrast-ratio';
+import { fixContrast } from '../../src/lib/contrast/fix-contrast';
 import { resolveVarColor } from '../../src/lib/contrast/resolve-var-color';
 
 const vars = (entries: Record<string, string>) => new Map(Object.entries(entries));
@@ -159,5 +160,27 @@ describe('accentInk (UX §7 accent tints across hues)', () => {
     expect(accentInk('#ffffff')).toBe('oklch(0.12 0 0)');
     // oklch L 0.67 cyan: white ink measures ~2:1, dark ink wins.
     expect(accentInk('oklch(0.67 0.25 185)')).toContain('oklch(0');
+  });
+});
+
+describe('fixContrast (theme editor one-click fix)', () => {
+  test('darkens a pale foreground on white until AA, keeping hue family', () => {
+    const vars = new Map<string, string>();
+    const fixed = fixContrast('#9db8e8', '#ffffff', vars, 4.5);
+    expect(fixed).not.toBeNull();
+    const colour = fixed ? resolveVarColor(fixed, vars) : null;
+    const white = resolveVarColor('#ffffff', vars);
+    expect(colour && white ? contrastRatio(colour, white) : 0).toBeGreaterThanOrEqual(4.5);
+    // Still blue-dominant, not flattened to grey/black.
+    expect(colour && colour.b > colour.r).toBe(true);
+  });
+  test('lightens a dark foreground on black; passing pairs need no fix', () => {
+    const vars = new Map<string, string>();
+    const fixed = fixContrast('#333a44', '#000000', vars, 4.5);
+    const colour = fixed ? resolveVarColor(fixed, vars) : null;
+    const black = resolveVarColor('#000000', vars);
+    expect(colour && black ? contrastRatio(colour, black) : 0).toBeGreaterThanOrEqual(4.5);
+    expect(fixContrast('#000000', '#ffffff', vars, 4.5)).toBeNull();
+    expect(fixContrast('var(--missing)', '#ffffff', vars, 4.5)).toBeNull();
   });
 });
