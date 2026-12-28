@@ -594,7 +594,12 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 - [ ] **P2** Voice-control-friendly labels (visible text = accessible
   name start); switch-access scanning order sanity. (Slide level
   buttons renamed to start with visible "Level"; input labels reuse
-  their visible sibling text. Full voice/switch pass remains.)
+  their visible sibling text. Audit mechanism: `a11yAudit` voice-label
+  rule (visible text starts the accessible name, diacritics folded) +
+  scan-order rule (unique, DOM-monotonic), positive tests
+  `tests/unit/ux43-voice-labels.test.ts`. Remaining: live DOM
+  collection feeding visibleText/scanOrder per panel, then the full
+  voice/switch pass.)
 
 ## 9. Motion & micro-interactions
 
