@@ -149,7 +149,9 @@ Binaries in `~/workspace/tools/`.
 - Tab pill spacing: equal gaps edge→icon→text→close→edge; solid button
   variables, no alpha tints; radius = button radius, not fully rounded.
 - Animated icons everywhere an equivalent exists (`AnimatedIcon.tsx`);
-  `appearance.animateIcons` toggle; respect reduced motion.
+  `appearance.animateIcons` toggle; respect reduced motion. Icon sizes:
+  exactly three shared tokens (`--icon-size-sm`/`--icon-size`/
+  `--icon-size-lg`, adjustable, gate `tests/unit/icon-size-tokens.test.ts`).
 - Motion/focus contract (`docs/plans/motion-and-focus.md`): durations/easings
   from `--motion-*` tokens only; `appearance.motion`
   (system/full/reduced/off, theme-managed) stamps `html[data-motion]`;

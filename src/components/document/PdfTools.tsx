@@ -321,7 +321,7 @@ export function PdfTools({
               disabled={busy || page === 1}
               onClick={() => movePage(page, -1)}
             >
-              <HoverAnimatedIcon icon={ChevronUpIcon} size={13} />
+              <HoverAnimatedIcon icon={ChevronUpIcon} size={14} />
             </Button>
             <Button
               size="sm"
@@ -331,7 +331,7 @@ export function PdfTools({
               disabled={busy || page === pageCount}
               onClick={() => movePage(page, 1)}
             >
-              <HoverAnimatedIcon icon={ChevronDownIcon} size={13} />
+              <HoverAnimatedIcon icon={ChevronDownIcon} size={14} />
             </Button>
             <Button
               size="sm"
@@ -350,7 +350,7 @@ export function PdfTools({
                 )
               }
             >
-              <HoverAnimatedIcon icon={RotateCwIcon} size={13} />
+              <HoverAnimatedIcon icon={RotateCwIcon} size={14} />
             </Button>
             <Button
               size="sm"
@@ -399,7 +399,7 @@ export function PdfTools({
             })()
           }
         >
-          <HoverAnimatedIcon icon={DownloadIcon} size={13} />
+          <HoverAnimatedIcon icon={DownloadIcon} size={14} />
           {t('document.split', 'Split')}
         </Button>
       </div>

@@ -1,5 +1,30 @@
 # Video Player (VLC Parity) — Plan + Contract
 
+Status: **slice 38 implemented** (video codecs §3, stacked on slice 37;
+367/474 parity): pure `src/lib/video-codecs.ts` is the single
+catalogue of every §3 video codec family (H.264 incl. Hi10P, HEVC,
+AV1/VP9/VP8, MPEG-4 Part 2/MPEG-2/MPEG-1/H.263, VC-1/WMV + RealVideo
+status, Theora, Dirac, ProRes, DNxHD/DNxHR, CineForm, FFV1, MJPEG,
+JPEG 2000, HuffYUV/Ut Video/Lagarith status, Flash Screen Video /
+Sorenson Spark status), each with ffprobe `codec_name` tokens,
+profiles, bit depths, client-direct expectation and server transcode
+route. `classifyVideoCodec({codecName, profile, pixFmt})` derives bit
+depth, chroma subsampling and alpha from the pixel format and never
+refuses an unknown codec (probe/transcode attempt, honest status).
+`videoCodecPlan(...)` returns one action (`direct|transcode|status|
+probe`) plus reasons/warnings covering Hi10P and 10/12-bit transcode,
+HDR10/HDR10+/HLG/Dolby Vision handling, BT.601/709/2020 primaries,
+4K/8K and high-frame-rate ladder caps, anamorphic SAR/DAR, interlaced
+deinterlace handoff (§16), 3D side-by-side/top-bottom/frame-packed
+display modes, alpha-channel preservation route, and rotation
+metadata + manual override (§8 display state). `hdrPlan(...)` and
+`displayGeometryPlan(...)` are the pure sub-decisions. Server
+procedures `video.codecsCatalogue/codecClassify/codecPlan/codecHdr/
+codecGeometry` auto-project to MCP; a Codecs sidebar section renders
+the catalogue, a classify/plan readout and HDR/geometry readouts with
+EN/CS/SK strings. Honest partials stay partial: Dolby Vision/HDR10+
+dynamic-metadata preservation, frame-packed MVC, and alpha-preserving
+transcode transport. No new dependencies; no profile special cases.
 Status: **slice 37 implemented** (containers & formats §2, stacked on
 slice 36; 354/474 parity): pure `src/lib/video-containers.ts` is the single catalogue
 of every §2 container family (ISO BMFF, Matroska, WebM, AVI,
