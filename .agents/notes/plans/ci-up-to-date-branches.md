@@ -20,18 +20,23 @@ by PR before the next promotion).
 
 ## Easy updating (`.github/workflows/update-branches.yml`)
 
-- Push to `dev`/`main`: every open non-draft same-repo PR targeting that
-  base whose head is behind gets the base merged in via the GitHub
-  update-branch API (`scripts/update-pr-branches.ts`, expected-head-SHA
-  guarded). Opt out per PR with the `no-auto-update` label; drafts are
-  skipped. Conflicts get the `needs-rebase` label + one comment, the label
-  clears on the next successful update.
+- Push to `dev`/`main` (Patrik 2026-12-28 01:40): every open non-draft
+  same-repo PR targeting that base whose head is behind is rebased onto
+  the base tip by `github-actions[bot]` (`scripts/update-pr-branches.ts`,
+  conflict-free only, pushed `--force-with-lease` guarded by the listed
+  head SHA — never a merge commit). Biome formatting of the files the PR
+  changes is bot-committed in the same push (`style: biome format (bot)`);
+  up-to-date PRs still get the formatting pass. Opt out per PR with the
+  `no-auto-update` label; drafts are skipped. Conflicts abort clean, get
+  the `needs-rebase` label + one comment, the label clears on the next
+  successful rebase.
 - Hourly schedule catches anything a push run missed; manual dispatch
   takes a base (`dev`/`main`/`all`) or a single PR number.
-- PR comments from owner/member/collaborator: `/update-branch` merges the
-  base in; `/rebase` rebases the head onto the base and force-pushes with
-  lease (same-repo `agent/*` heads only, never `dev`/`main`, never forks;
-  conflict aborts, labels `needs-rebase`, comments).
+- PR comments from owner/member/collaborator: `/update-branch` and
+  `/rebase` both run the same bot rebase + formatting for that PR
+  (explicit command lifts draft/`no-auto-update` skips; same-repo heads
+  only, never `dev`/`main`, never forks; conflict aborts, labels
+  `needs-rebase`, comments).
 - Promotion PR (`dev` -> `main`) is never auto-updated by merging `main`
   into `dev` directly (dev is PR-only): the workflow skips head=`dev` and
   the back-merge goes through its own PR (`main` -> `dev`).
@@ -45,5 +50,7 @@ by PR before the next promotion).
 - `dev` does not require Verify green yet (CI-red backlog would brick
   landing, including the CI-fix PRs); only up-to-date is required there.
   Add Verify/Typecheck/Lint/Format/Dead code to `dev` once CI is green.
-- Update-branch merges (not rebases) by default: safe for stacked/shared
-  branches, no force push. `/rebase` is the explicit linear-history option.
+- Auto-rebase force-pushes with lease: stacked PRs whose base is another
+  PR head are not targeted (only `dev`/`main` bases), and the lease guard
+  refuses to overwrite a head that moved since listing. Bot pushes use
+  `GITHUB_TOKEN`, so they do not retrigger workflows.
