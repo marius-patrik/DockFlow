@@ -170,9 +170,13 @@ export function PanelEmpty({
   );
 }
 
-/** One panel crashing must not take the whole app down. */
+/**
+ * One panel crashing must not take the whole app down. `compact` is for
+ * shell chrome (dock/activity bar): a small retry affordance instead of
+ * the full panel alert, so a crashed dock cannot blow up shell layout.
+ */
 export class PanelErrorBoundary extends Component<
-  { children?: ReactNode; label?: string | undefined },
+  { children?: ReactNode; label?: string | undefined; compact?: boolean | undefined },
   { error: Error | null }
 > {
   state: { error: Error | null } = { error: null };
@@ -187,6 +191,16 @@ export class PanelErrorBoundary extends Component<
 
   render() {
     if (this.state.error) {
+      if (this.props.compact) {
+        return (
+          <div data-panel-state className="flex shrink-0 items-center gap-2 p-1">
+            <span className="text-sm">{this.props.label ?? 'Panel'} crashed</span>
+            <Button size="sm" variant="outline" onClick={() => this.setState({ error: null })}>
+              Retry
+            </Button>
+          </div>
+        );
+      }
       return (
         <div data-panel-state className="flex h-full flex-col items-start gap-3 p-4">
           <Alert variant="destructive">
