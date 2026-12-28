@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 import { panelIdsForPrefetch } from '../../src/lib/prefetch-policy';
 
-const ALL = ['files', 'git', 'editor', 'document', 'settings'];
+const ALL = ['files', 'git', 'browser', 'document', 'settings'];
 
 describe('panelIdsForPrefetch', () => {
   test('pinned is the default selection, heavy last', () => {
-    expect(panelIdsForPrefetch('pinned', ['editor', 'files'], ['git'], ALL)).toEqual([
+    expect(panelIdsForPrefetch('pinned', ['browser', 'files'], ['git'], ALL)).toEqual([
       'files',
-      'editor',
+      'browser',
     ]);
   });
   test('recents uses layout panels', () => {
@@ -21,7 +21,7 @@ describe('panelIdsForPrefetch', () => {
       'files',
       'git',
       'settings',
-      'editor',
+      'browser',
       'document',
     ]);
   });

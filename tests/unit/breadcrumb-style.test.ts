@@ -1,9 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { parseYaml } from '@/lib/parse-yaml';
 import { THEME_VARIABLES } from '@/lib/theme-registry';
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
-const json = (path: string) => JSON.parse(read(path));
+const yamlDoc = (path: string) => parseYaml(read(path));
 
 const VARS: Record<string, string> = {
   '--breadcrumb-height': '20px',
@@ -71,7 +72,7 @@ describe('breadcrumb vars (STYLING-ENGINE §T)', () => {
   });
 
   test('VS Code values are profile data in both modes, no branch', () => {
-    const colour = json('profiles/vscode/color.json');
+    const colour = yamlDoc('profiles/vscode/color.yaml');
     for (const mode of ['dark', 'light'] as const) {
       const vars = colour.settings['appearance.themeVars'][mode];
       expect(vars['--breadcrumb-height']).toBe('22px');
@@ -85,3 +86,6 @@ describe('breadcrumb vars (STYLING-ENGINE §T)', () => {
     expect(read('src/components/EditorBreadcrumbs.tsx')).not.toMatch(/profile\s*===/);
   });
 });
+const json = (path: string) => JSON.parse(read(path));
+    expect(rules).toContain("[aria-current='page']");
+    const colour = json('.data/resourcepacks/vscode/themes/vscode.json');

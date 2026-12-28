@@ -43,7 +43,7 @@ function Toggle({
   onClick: () => void;
 }) {
   return (
-    <Tip label={title}>
+    <Tip content={title}>
       <button
         type="button"
         aria-pressed={active}
@@ -103,6 +103,18 @@ export function SearchView() {
     const timer = setTimeout(() => setQuery(input.trim()), 300);
     return () => clearTimeout(timer);
   }, [input]);
+  // Replace-in-files command (search.show-replace): open the replace
+  // row and focus it.
+  useEffect(() => {
+    const onShowReplace = () => {
+      setShowReplace(true);
+      requestAnimationFrame(() => {
+        document.querySelector<HTMLInputElement>('[data-search-replace-input]')?.focus();
+      });
+    };
+    window.addEventListener('dockflow:search-replace', onShowReplace);
+    return () => window.removeEventListener('dockflow:search-replace', onShowReplace);
+  }, []);
   // biome-ignore lint/correctness/useExhaustiveDependencies: reset dismissals per query
   useEffect(() => {
     setDismissed(new Set());
@@ -343,6 +355,7 @@ export function SearchView() {
         {showReplace ? (
           <div className="flex min-w-0 items-center gap-1">
             <Input
+              data-search-replace-input
               value={replacement}
               onChange={(event) => setReplacement(event.target.value)}
               placeholder={t('searchView.replacePlaceholder', { defaultValue: 'Replace…' })}

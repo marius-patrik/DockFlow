@@ -161,6 +161,8 @@ export function TerminalPanel() {
     if (launch.shell) params.set('shell', launch.shell);
     if (launch.args.length > 0) params.set('args', JSON.stringify(launch.args));
     if (shellIntegration) params.set('shellIntegration', '1');
+    const terminalHost = sessionStorage.getItem('dockflow-terminal-host');
+    if (terminalHost) params.set('hostId', terminalHost);
     const query = params.toString();
     const socket = new WebSocket(
       `${protocol}//${window.location.host}/api/terminal${query ? `?${query}` : ''}`,
