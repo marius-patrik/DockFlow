@@ -159,7 +159,7 @@ export function CommitDialog({
                     {file.deletions})
                   </summary>
                   {file.patch ? (
-                    <pre className="mt-2 overflow-x-auto text-[11px]">{file.patch}</pre>
+                    <pre className="mt-2 overflow-x-auto text-caption">{file.patch}</pre>
                   ) : null}
                 </details>
               ))}
@@ -358,10 +358,10 @@ export function CommitOpsSection({
         <summary className="cursor-pointer text-muted-foreground">
           {t('repository.refs.localGuidance')}
         </summary>
-        <pre className="mt-1 overflow-x-auto rounded bg-muted p-2 text-[11px]">
+        <pre className="mt-1 overflow-x-auto rounded bg-muted p-2 text-caption">
           {cherryPickGuidance(target).join('\n')}
         </pre>
-        <pre className="mt-1 overflow-x-auto rounded bg-muted p-2 text-[11px]">
+        <pre className="mt-1 overflow-x-auto rounded bg-muted p-2 text-caption">
           {revertGuidance(target).join('\n')}
         </pre>
       </details>
@@ -453,7 +453,7 @@ export function TagsTab({ fullName }: { fullName: string }) {
             >
               <Tag className="size-4 shrink-0 text-muted-foreground" />
               <span className="min-w-0 truncate font-medium">{tag.name}</span>
-              <span className="font-mono text-[11px] text-muted-foreground">
+              <span className="font-mono text-caption text-muted-foreground">
                 {tag.sha.slice(0, 7)}
               </span>
               <Button

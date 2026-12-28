@@ -127,7 +127,7 @@ function UserRows({
         >
           <Avatar className="size-6 rounded-full">
             <AvatarImage src={user.avatarUrl} alt="" />
-            <AvatarFallback className="text-[9px]">
+            <AvatarFallback className="text-micro">
               {user.login.slice(0, 2).toUpperCase()}
             </AvatarFallback>
           </Avatar>

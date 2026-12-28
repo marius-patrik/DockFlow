@@ -228,7 +228,9 @@ export function RemotePanel() {
                   </div>
                   {shareUrl ? (
                     <div className="flex items-center gap-4 rounded-lg border p-3">
-                      {qr ? <img src={qr} alt={shareUrl} className="size-[120px]" /> : null}
+                      {qr ? (
+                        <img src={qr} alt={shareUrl} className="size-(--qr-code-size)" />
+                      ) : null}
                       <div className="min-w-0">
                         <p className="text-sm font-medium">{t('remote.openAnywhere')}</p>
                         <p className="truncate text-sm text-muted-foreground">{shareUrl}</p>

@@ -192,7 +192,7 @@ export function ColourReadout({ color }: { color: string }) {
   const lab = hexToLab(color);
   const round = (v: number) => Math.round(v);
   return (
-    <p className="text-[11px] leading-4 text-muted-foreground">
+    <p className="text-caption leading-caption text-muted-foreground">
       HSB {round(hsb.h)}° {round(hsb.s)}% {round(hsb.b)}% · CMYK {round(cmyk.c)} {round(cmyk.m)}{' '}
       {round(cmyk.y)} {round(cmyk.k)} · Lab {round(lab.l)} {round(lab.a)} {round(lab.b)} · contrast
       on white {contrastRatio(color, '#ffffff').toFixed(2)}:1

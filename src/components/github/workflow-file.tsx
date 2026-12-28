@@ -194,12 +194,12 @@ export function WorkflowFileDialog({
                 {summary.name ?? t('repository.actions.unnamed')}
               </span>
               {summary.triggers.map((trigger) => (
-                <Badge key={trigger} variant="outline" className="px-1.5 text-[10px]">
+                <Badge key={trigger} variant="outline" className="px-1.5 text-mini">
                   {t('repository.actions.onTrigger', { trigger })}
                 </Badge>
               ))}
               {summary.jobs.map((job) => (
-                <Badge key={job} variant="secondary" className="px-1.5 text-[10px]">
+                <Badge key={job} variant="secondary" className="px-1.5 text-mini">
                   {t('repository.actions.jobNamed', { job })}
                 </Badge>
               ))}
@@ -339,7 +339,7 @@ export function StarterWorkflows({
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium">{starter.name}</span>
                 <span className="block text-xs text-muted-foreground">{starter.description}</span>
-                <span className="block truncate font-mono text-[11px] text-muted-foreground">
+                <span className="block truncate font-mono text-caption text-muted-foreground">
                   {starter.path}
                 </span>
               </span>
@@ -407,7 +407,7 @@ export function ActionsUsage({ fullName }: { fullName: string }) {
           <div className="grid gap-0.5">
             {usage.data.byOs.map((row) => (
               <div key={row.os} className="flex flex-wrap items-center gap-2 text-sm">
-                <Badge variant="outline" className="px-1.5 text-[10px] capitalize">
+                <Badge variant="outline" className="px-1.5 text-mini capitalize">
                   {row.os}
                 </Badge>
                 <span className="text-muted-foreground">

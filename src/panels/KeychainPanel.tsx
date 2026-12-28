@@ -192,7 +192,7 @@ export function KeychainPanel() {
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm">{record.title}</span>
           {subtitle ? (
-            <span className="block truncate text-[11px] text-(--shell-foreground)/50">
+            <span className="block truncate text-caption text-(--shell-foreground)/50">
               {subtitle}
             </span>
           ) : null}
@@ -399,7 +399,7 @@ export function KeychainPanel() {
               clipboardClearSeconds={clipboardClearSeconds}
               onAdvanceHotp={advanceHotp}
             />
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-caption text-muted-foreground">
               {t('keychain.updatedAt', {
                 defaultValue: 'Updated {{date}}',
                 date: formatAbsoluteDateTime(selectedRecord.updatedAt, i18n.language),

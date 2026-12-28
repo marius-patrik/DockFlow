@@ -1,5 +1,27 @@
 /* Document panel WYSIWYG page. Theme vars only; page itself is paper. */
 
+/* Document-content type scale: heading/code/ruby/field sizes are em
+   steps relative to the page body size, so they track the document's
+   own font size rather than the UI type scale. */
+.dockflow-doc-editor {
+  --doc-heading-1-font-size: 2em;
+  --doc-heading-1-line-height: 1.2;
+  --doc-heading-2-font-size: 1.5em;
+  --doc-heading-2-line-height: 1.25;
+  --doc-heading-3-font-size: 1.25em;
+  --doc-heading-4-font-size: 1.1em;
+  --doc-heading-5-font-size: 1em;
+  --doc-heading-6-font-size: 0.9em;
+  --doc-code-font-size: 0.9em;
+  --doc-ruby-font-size: 0.55em;
+  --doc-ruby-line-height: 1.1;
+  --doc-field-code-font-size: 0.92em;
+  --doc-section-break-font-size: 0.75em;
+  --doc-cc-tab-font-size: 0.72em;
+  --doc-drop-cap-line-height: 0.82;
+  --doc-read-view-line-height: 1.8;
+}
+
 .dockflow-doc-page {
   background: var(--card, #fff);
   color: var(--card-foreground, #111);
@@ -34,29 +56,29 @@
   margin-top: 0;
 }
 .dockflow-doc-editor .tiptap h1 {
-  font-size: 2em;
+  font-size: var(--doc-heading-1-font-size);
   font-weight: var(--font-weight-bold);
-  line-height: 1.2;
+  line-height: var(--doc-heading-1-line-height);
 }
 .dockflow-doc-editor .tiptap h2 {
-  font-size: 1.5em;
+  font-size: var(--doc-heading-2-font-size);
   font-weight: var(--font-weight-bold);
-  line-height: 1.25;
+  line-height: var(--doc-heading-2-line-height);
 }
 .dockflow-doc-editor .tiptap h3 {
-  font-size: 1.25em;
+  font-size: var(--doc-heading-3-font-size);
   font-weight: var(--font-weight-semibold);
 }
 .dockflow-doc-editor .tiptap h4 {
-  font-size: 1.1em;
+  font-size: var(--doc-heading-4-font-size);
   font-weight: var(--font-weight-semibold);
 }
 .dockflow-doc-editor .tiptap h5 {
-  font-size: 1em;
+  font-size: var(--doc-heading-5-font-size);
   font-weight: var(--font-weight-semibold);
 }
 .dockflow-doc-editor .tiptap h6 {
-  font-size: 0.9em;
+  font-size: var(--doc-heading-6-font-size);
   font-weight: var(--font-weight-semibold);
   /* Small caps come from the heading scale's last step (§5), not an
      ad-hoc uppercase transform. */
@@ -75,7 +97,7 @@
 }
 .dockflow-doc-editor .tiptap code {
   font-family: ui-monospace, monospace;
-  font-size: 0.9em;
+  font-size: var(--doc-code-font-size);
   background: var(--muted);
   border-radius: 4px;
   padding: 0.1em 0.3em;
@@ -199,8 +221,8 @@
   top: 0;
   left: 0;
   right: 0;
-  font-size: 0.55em;
-  line-height: 1.1;
+  font-size: var(--doc-ruby-font-size);
+  line-height: var(--doc-ruby-line-height);
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
@@ -337,7 +359,7 @@
 }
 .dockflow-doc-editor .tiptap.field-codes .dockflow-field {
   font-family: ui-monospace, monospace;
-  font-size: 0.92em;
+  font-size: var(--doc-field-code-font-size);
 }
 .dockflow-doc-editor .tiptap.field-codes .dockflow-field::before {
   content: "{ " attr(data-instruction) " }";
@@ -346,7 +368,7 @@
 .dockflow-doc-editor .tiptap .dockflow-section-break {
   border-top: 1px dashed color-mix(in srgb, var(--primary) 55%, transparent);
   color: var(--muted-foreground);
-  font-size: 0.75em;
+  font-size: var(--doc-section-break-font-size);
   letter-spacing: 0.04em;
   margin: 0.75em 0;
   padding-top: 0.25em;
@@ -386,7 +408,7 @@
 }
 .dockflow-doc-editor .tiptap .dockflow-cc-tab {
   display: none;
-  font-size: 0.72em;
+  font-size: var(--doc-cc-tab-font-size);
   line-height: var(--leading-ui);
   padding: 0 0.35em;
   border-radius: 2px 2px 0 0;
@@ -481,7 +503,7 @@
   float: left;
   font-family: var(--drop-cap-font, inherit);
   font-size: calc(var(--drop-cap-lines, 3) * 1.35em);
-  line-height: 0.82;
+  line-height: var(--doc-drop-cap-line-height);
   padding-right: var(--drop-cap-distance, 0.25cm);
   padding-top: 0.04em;
 }
@@ -516,7 +538,7 @@
 
 /* View modes (§10) */
 .dockflow-doc-view-read .tiptap {
-  line-height: 1.8;
+  line-height: var(--doc-read-view-line-height);
 }
 .dockflow-doc-view-web,
 .dockflow-doc-view-draft {
@@ -526,7 +548,7 @@
   margin-top: 0.25em;
 }
 .dockflow-doc-outline-plain .tiptap * {
-  font-weight: 400 !important;
+  font-weight: var(--font-weight-normal) !important;
   font-style: normal !important;
 }
 .dockflow-doc-outline-first-line .tiptap > * {

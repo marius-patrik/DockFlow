@@ -488,7 +488,7 @@ export function DataPanel(props: DataPanelProps) {
           value={graphText}
           onChange={(e) => setGraphText(e.target.value)}
           rows={5}
-          className="w-full rounded border bg-transparent p-1 font-mono text-[11px]"
+          className="w-full rounded border bg-transparent p-1 font-mono text-caption"
           aria-label="Graph data (tab or comma separated)"
         />
         <div className="flex flex-wrap gap-1">
@@ -678,7 +678,7 @@ export function DataPanel(props: DataPanelProps) {
           value={script}
           onChange={(e) => setScript(e.target.value)}
           rows={6}
-          className="w-full rounded border bg-transparent p-1 font-mono text-[11px]"
+          className="w-full rounded border bg-transparent p-1 font-mono text-caption"
           aria-label="Dockflow script"
         />
         <Button
@@ -693,11 +693,11 @@ export function DataPanel(props: DataPanelProps) {
           Run script
         </Button>
         {scriptLog.map((line) => (
-          <p key={line} className="font-mono text-[11px] text-muted-foreground">
+          <p key={line} className="font-mono text-caption text-muted-foreground">
             {line}
           </p>
         ))}
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-caption text-muted-foreground">
           Sandboxed document API: addRect/addEllipse/addText/addLine, selectAll, move, recolor,
           opacity, duplicate, deleteSelection, log, repeat n … end.
         </p>

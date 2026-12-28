@@ -46,7 +46,7 @@ export function UserChip({ user, className }: { user: GitHubUserRef | null; clas
     <span className={cn('inline-flex min-w-0 items-center gap-1', className)}>
       <Avatar className="size-4 rounded-full">
         <AvatarImage src={user.avatarUrl} alt="" />
-        <AvatarFallback className="text-[8px]">
+        <AvatarFallback className="text-(length:calc(var(--text-micro)*8/9))">
           {user.login.slice(0, 2).toUpperCase()}
         </AvatarFallback>
       </Avatar>
@@ -63,7 +63,7 @@ export function LabelChips({ labels }: { labels: Array<{ name: string; color: st
         <Badge
           key={label.name}
           variant="outline"
-          className="px-1.5 text-[10px]"
+          className="px-1.5 text-mini"
           style={{ borderColor: `#${label.color}`, color: `#${label.color}` }}
         >
           {label.name}
@@ -273,7 +273,7 @@ export function CommentComposer({
         >
           {t('repository.deleteReply')}
         </Button>
-        <span className="text-[11px] text-muted-foreground">
+        <span className="text-caption text-muted-foreground">
           {t('repository.savedRepliesNote')}
         </span>
       </div>

@@ -432,7 +432,7 @@ export function DocumentPrintBar({
         <div className="flex items-start gap-3">
           <div>
             <div
-              className="relative mb-1 flex justify-between text-[9px] text-muted-foreground"
+              className="relative mb-1 flex justify-between text-micro text-muted-foreground"
               style={{ width: previewPage.widthPx }}
               aria-hidden="true"
             >

@@ -113,7 +113,7 @@ function SshKeysSection() {
               <KeyRound className="size-4 shrink-0 text-muted-foreground" />
               <span className="min-w-0 flex-1">
                 <span className="font-medium">{entry.title}</span>{' '}
-                <Badge variant="outline" className="text-[10px]">
+                <Badge variant="outline" className="text-mini">
                   {entry.kind === 'signing'
                     ? t('repository.accountPage.sshKindSigning')
                     : t('repository.accountPage.sshKindAuthentication')}

@@ -53,7 +53,7 @@ export function VideoHotkeysSection() {
           const binding = bindingFor(entry.commandId) || entry.defaultBinding;
           return (
             <li key={entry.commandId} className="flex items-center gap-2 text-xs">
-              <kbd className="min-w-14 shrink-0 rounded border bg-muted px-1 py-0.5 text-center font-mono text-[11px]">
+              <kbd className="min-w-14 shrink-0 rounded border bg-muted px-1 py-0.5 text-center font-mono text-caption">
                 {entry.keyLabel && binding === entry.defaultBinding
                   ? entry.keyLabel
                   : formatBinding(binding)}

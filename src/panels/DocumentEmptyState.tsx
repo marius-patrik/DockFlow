@@ -42,8 +42,8 @@ function TemplatePreview({ doc }: { doc: unknown }) {
           key={key}
           className={
             block.kind === 'heading'
-              ? `block truncate font-semibold ${block.level === 1 ? 'mb-1 text-[9px]' : 'mt-1 text-[7.5px]'}`
-              : 'block truncate text-[6.5px] leading-[1.5] text-black/60'
+              ? `block truncate font-semibold ${block.level === 1 ? 'mb-1 text-micro' : 'mt-1 text-(length:calc(var(--text-micro)*5/6))'}`
+              : 'block truncate text-(length:calc(var(--text-micro)*13/18)) leading-code text-black/60'
           }
         >
           {block.kind === 'listItem' ? `• ${block.text}` : block.text || '\u00a0'}
@@ -259,13 +259,13 @@ export function DocumentEmptyState({
                   <span className="line-clamp-2 w-full min-w-0 text-xs font-medium [overflow-wrap:anywhere]">
                     {t(`document.template.${template}`, DOCUMENT_TEMPLATES[template].label)}
                   </span>
-                  <span className="w-full min-w-0 text-[10px] font-normal tracking-wide uppercase opacity-50">
+                  <span className="w-full min-w-0 text-mini font-normal tracking-wide uppercase opacity-50">
                     {t(
                       `document.templateCategory.${DOCUMENT_TEMPLATES[template].category}`,
                       DOCUMENT_TEMPLATES[template].category,
                     )}
                   </span>
-                  <span className="line-clamp-3 w-full min-w-0 text-[11px] font-normal opacity-60 [overflow-wrap:anywhere]">
+                  <span className="line-clamp-3 w-full min-w-0 text-caption font-normal opacity-60 [overflow-wrap:anywhere]">
                     {t(
                       `document.template.${template}Hint`,
                       DOCUMENT_TEMPLATES[template].description,

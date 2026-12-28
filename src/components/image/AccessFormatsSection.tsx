@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { type RouterOutputs, useTRPC, useTRPCClient } from '@/lib/trpc';
 
 type Doc = RouterOutputs['image']['get'];
-const labelCls = 'text-[11px] opacity-70';
+const labelCls = 'text-caption opacity-70';
 const inputCls = 'rounded border bg-transparent px-1 py-0.5 text-xs';
 const rowCls = 'flex flex-wrap items-center gap-1 text-xs';
 
@@ -300,7 +300,7 @@ export function AccessFormatsSection({
           <summary className="cursor-pointer text-xs">
             Keyboard operation ({keyboard.data?.commands.length ?? 0})
           </summary>
-          <div className="mt-1 grid grid-cols-2 gap-x-2 text-[11px] opacity-80">
+          <div className="mt-1 grid grid-cols-2 gap-x-2 text-caption opacity-80">
             {keyboard.data?.commands.map((c) => (
               <div key={c.id}>
                 <kbd>{c.keys}</kbd> {c.label}
@@ -355,7 +355,7 @@ export function AccessFormatsSection({
         </div>
 
         {fidelity.data && (
-          <div className="text-[11px] opacity-80">
+          <div className="text-caption opacity-80">
             PSD fidelity: {fidelity.data.format.toUpperCase()}
             {fidelity.data.features
               .filter((f) => f.present)
@@ -437,7 +437,7 @@ export function AccessFormatsSection({
             aria-label="Filter formats"
             onChange={(e) => setFormatFilter(e.target.value)}
           />
-          <div className="mt-1 flex flex-col gap-0.5 text-[11px] opacity-80">
+          <div className="mt-1 flex flex-col gap-0.5 text-caption opacity-80">
             {catalogue.data?.formats
               .filter(
                 (f) =>
@@ -454,7 +454,7 @@ export function AccessFormatsSection({
         </details>
 
         {log.map((line) => (
-          <div key={line} className="text-[11px] opacity-70">
+          <div key={line} className="text-caption opacity-70">
             {line}
           </div>
         ))}

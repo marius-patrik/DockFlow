@@ -245,7 +245,7 @@ export function RepoDetail({
           <span>{t('repository.pushed', { time: relativeTime(info.pushedAt) })}</span>
           {info.homepage ? <span className="truncate">{info.homepage}</span> : null}
           {info.topics.map((topic) => (
-            <Badge key={topic} variant="secondary" className="px-1.5 text-[10px]">
+            <Badge key={topic} variant="secondary" className="px-1.5 text-mini">
               {topic}
             </Badge>
           ))}
@@ -359,7 +359,7 @@ export function RepoDetail({
                     )}
                     <span className="min-w-0 truncate">{entry.name}</span>
                     {entry.type !== 'dir' ? (
-                      <span className="ml-auto shrink-0 text-[11px] text-muted-foreground">
+                      <span className="ml-auto shrink-0 text-caption text-muted-foreground">
                         {entry.size} B
                       </span>
                     ) : null}
@@ -423,11 +423,11 @@ export function RepoDetail({
             </Button>
           </div>
           <ThreadFilterBar kind="issue" value={issueFilters} onApply={setIssueFilters} />
-          <p className="px-3 pt-1 text-[11px] text-muted-foreground">
+          <p className="px-3 pt-1 text-caption text-muted-foreground">
             {t('repository.filterBar.triageHint')}
           </p>
           {issuesFiltered && issueSearch.data ? (
-            <p className="px-3 pt-1 text-[11px] text-muted-foreground">
+            <p className="px-3 pt-1 text-caption text-muted-foreground">
               {t('repository.detailPage.matching', {
                 count: issueSearch.data.totalCount,
                 query: issueSearch.data.query,
@@ -520,11 +520,11 @@ export function RepoDetail({
             </Button>
           </div>
           <ThreadFilterBar kind="pull" value={pullFilters} onApply={setPullFilters} />
-          <p className="px-3 pt-1 text-[11px] text-muted-foreground">
+          <p className="px-3 pt-1 text-caption text-muted-foreground">
             {t('repository.filterBar.triageHint')}
           </p>
           {pullsFiltered && pullSearch.data ? (
-            <p className="px-3 pt-1 text-[11px] text-muted-foreground">
+            <p className="px-3 pt-1 text-caption text-muted-foreground">
               {t('repository.detailPage.matching', {
                 count: pullSearch.data.totalCount,
                 query: pullSearch.data.query,

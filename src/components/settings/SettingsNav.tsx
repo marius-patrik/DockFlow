@@ -23,7 +23,7 @@ export function SettingsNav({ items }: { items: SettingsNavItem[] }) {
           {item.group !== navItems[index - 1]?.group ? (
             <p
               className={cn(
-                'px-2 pb-1 text-[11px] font-medium tracking-wide text-muted-foreground uppercase',
+                'px-2 pb-1 text-caption font-medium tracking-wide text-muted-foreground uppercase',
                 index > 0 && 'pt-3',
               )}
             >
@@ -47,7 +47,7 @@ export function SettingsNav({ items }: { items: SettingsNavItem[] }) {
             {item.modifiedCount ? (
               <span
                 role="img"
-                className="shrink-0 rounded-full bg-primary/15 px-1.5 text-[11px] font-medium text-primary"
+                className="shrink-0 rounded-full bg-primary/15 px-1.5 text-caption font-medium text-primary"
                 aria-label={`${item.modifiedCount} modified`}
               >
                 {item.modifiedCount}

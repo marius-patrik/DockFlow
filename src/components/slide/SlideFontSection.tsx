@@ -338,7 +338,7 @@ export function SlideFontSection({
       <div className="max-h-40 overflow-y-auto rounded-md border">
         {recentFonts.length > 0 && !fontQuery && (
           <>
-            <p className="px-2 pt-1 text-[11px] text-muted-foreground">Recent</p>
+            <p className="px-2 pt-1 text-caption text-muted-foreground">Recent</p>
             {recentFonts.map((f) => (
               <button
                 key={`recent-${f}`}
@@ -354,7 +354,7 @@ export function SlideFontSection({
         )}
         {!fontQuery && (
           <>
-            <p className="px-2 pt-1 text-[11px] text-muted-foreground">Theme fonts</p>
+            <p className="px-2 pt-1 text-caption text-muted-foreground">Theme fonts</p>
             {[deck.theme.headingFont, deck.theme.bodyFont]
               .filter((f, i, a) => a.indexOf(f) === i)
               .map((f) => (
@@ -368,7 +368,7 @@ export function SlideFontSection({
                   {f} ({f === deck.theme.headingFont ? 'Headings' : 'Body'})
                 </button>
               ))}
-            <p className="px-2 pt-1 text-[11px] text-muted-foreground">All fonts</p>
+            <p className="px-2 pt-1 text-caption text-muted-foreground">All fonts</p>
           </>
         )}
         {fonts.map((f) => (

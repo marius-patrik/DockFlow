@@ -10,6 +10,7 @@ import {
   graphicHyperlinks,
   PAPER_SIZES_MM,
   plotSchematic,
+  SCHEMATIC_TEXT_FONT_SIZE_MM,
   type SchematicGraphic,
 } from '@/lib/kicad/schematic-graphics';
 
@@ -42,10 +43,21 @@ export function SchematicGraphicsSection(props: Props) {
   const base = { x: 50, y: 50 };
   const addKind = (kind: string) => {
     if (kind === 'text')
-      add({ uuid: uid(), kind, text, ...base, fontSize: 1.27 }, 'Add schematic text');
+      add(
+        { uuid: uid(), kind, text, ...base, fontSize: SCHEMATIC_TEXT_FONT_SIZE_MM },
+        'Add schematic text',
+      );
     else if (kind === 'text_box')
       add(
-        { uuid: uid(), kind, text, ...base, width: 50, height: 20, fontSize: 1.27 },
+        {
+          uuid: uid(),
+          kind,
+          text,
+          ...base,
+          width: 50,
+          height: 20,
+          fontSize: SCHEMATIC_TEXT_FONT_SIZE_MM,
+        },
         'Add text box',
       );
     else if (kind === 'rectangle')

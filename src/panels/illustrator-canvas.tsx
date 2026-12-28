@@ -7,6 +7,14 @@ import {
   strokePreview,
 } from '@/lib/illustrator/drawing-finish';
 import { nodeBounds } from '@/lib/illustrator/model';
+import {
+  ILLUSTRATOR_ARTBOARD_GUIDE_STROKE_WIDTH,
+  ILLUSTRATOR_GRID_MAJOR_STROKE_WIDTH,
+  ILLUSTRATOR_GRID_MINOR_STROKE_WIDTH,
+  ILLUSTRATOR_HOVER_ANCHOR_STROKE_WIDTH,
+  ILLUSTRATOR_OVERLAY_STROKE_WIDTH,
+  ILLUSTRATOR_THIN_OVERLAY_STROKE_WIDTH,
+} from '@/lib/illustrator/overlay-stroke-widths';
 import { perspectiveGridLines } from '@/lib/illustrator/perspective';
 import {
   vectorBrightnessFilter,
@@ -151,7 +159,11 @@ export function IllustratorCanvas({ ctx }: { ctx: IllustratorCtx }) {
                       y2="100%"
                       stroke={doc.viewPrefs.gridColor}
                       strokeOpacity={line.major ? 0.4 : 0.18}
-                      strokeWidth={line.major ? 1 : 0.5}
+                      strokeWidth={
+                        line.major
+                          ? ILLUSTRATOR_GRID_MAJOR_STROKE_WIDTH
+                          : ILLUSTRATOR_GRID_MINOR_STROKE_WIDTH
+                      }
                     />
                   ) : (
                     <line
@@ -162,7 +174,11 @@ export function IllustratorCanvas({ ctx }: { ctx: IllustratorCtx }) {
                       y2={line.position * view.scale + view.offsetY}
                       stroke={doc.viewPrefs.gridColor}
                       strokeOpacity={line.major ? 0.4 : 0.18}
-                      strokeWidth={line.major ? 1 : 0.5}
+                      strokeWidth={
+                        line.major
+                          ? ILLUSTRATOR_GRID_MAJOR_STROKE_WIDTH
+                          : ILLUSTRATOR_GRID_MINOR_STROKE_WIDTH
+                      }
                     />
                   ),
                 )}
@@ -185,7 +201,11 @@ export function IllustratorCanvas({ ctx }: { ctx: IllustratorCtx }) {
                       height={h}
                       fill="none"
                       stroke={active ? '#4f8ff7' : '#868e96'}
-                      strokeWidth={active ? 2 : 1}
+                      strokeWidth={
+                        active
+                          ? ILLUSTRATOR_HOVER_ANCHOR_STROKE_WIDTH
+                          : ILLUSTRATOR_THIN_OVERLAY_STROKE_WIDTH
+                      }
                     />
                     <rect
                       x={guides.bleed.x * view.scale + view.offsetX}
@@ -195,7 +215,7 @@ export function IllustratorCanvas({ ctx }: { ctx: IllustratorCtx }) {
                       fill="none"
                       stroke="#e03131"
                       strokeDasharray="4 3"
-                      strokeWidth={0.75}
+                      strokeWidth={ILLUSTRATOR_ARTBOARD_GUIDE_STROKE_WIDTH}
                     />
                     {board.videoSafeAreas && (
                       <>
@@ -206,7 +226,7 @@ export function IllustratorCanvas({ ctx }: { ctx: IllustratorCtx }) {
                           height={guides.actionSafe.height * view.scale}
                           fill="none"
                           stroke="#2f9e44"
-                          strokeWidth={0.75}
+                          strokeWidth={ILLUSTRATOR_ARTBOARD_GUIDE_STROKE_WIDTH}
                         />
                         <rect
                           x={guides.titleSafe.x * view.scale + view.offsetX}
@@ -215,7 +235,7 @@ export function IllustratorCanvas({ ctx }: { ctx: IllustratorCtx }) {
                           height={guides.titleSafe.height * view.scale}
                           fill="none"
                           stroke="#f08c00"
-                          strokeWidth={0.75}
+                          strokeWidth={ILLUSTRATOR_ARTBOARD_GUIDE_STROKE_WIDTH}
                         />
                       </>
                     )}
@@ -287,7 +307,11 @@ export function IllustratorCanvas({ ctx }: { ctx: IllustratorCtx }) {
                         ? doc.perspective.opacity
                         : doc.perspective.opacity * 0.45
                     }
-                    strokeWidth={line.plane === 'horizon' ? 1.5 : 0.75}
+                    strokeWidth={
+                      line.plane === 'horizon'
+                        ? ILLUSTRATOR_OVERLAY_STROKE_WIDTH
+                        : ILLUSTRATOR_ARTBOARD_GUIDE_STROKE_WIDTH
+                    }
                   />
                 ))}
               {vectorSmartGuidesEnabled(vectorPrefs, drawingOptions.smartGuides) &&
@@ -441,7 +465,7 @@ export function IllustratorCanvas({ ctx }: { ctx: IllustratorCtx }) {
                         r={5}
                         fill="#e8590c"
                         stroke="white"
-                        strokeWidth={1.5}
+                        strokeWidth={ILLUSTRATOR_OVERLAY_STROKE_WIDTH}
                       />
                     );
                   })}

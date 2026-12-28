@@ -199,7 +199,7 @@ export function ScriptingPanel({
                 key={spec.path}
                 size="sm"
                 variant="ghost"
-                className="h-6 px-1.5 font-mono text-[11px]"
+                className="h-6 px-1.5 font-mono text-caption"
                 onClick={() => setCommandLine(spec.path)}
               >
                 {spec.path}

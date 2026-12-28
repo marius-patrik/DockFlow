@@ -234,7 +234,7 @@ export function ColourPanel({
                   <span className="absolute right-0 bottom-0 size-1.5 rounded-full bg-white ring-1 ring-black/40" />
                 )}
                 {swatch.registration && (
-                  <span className="absolute inset-0 grid place-items-center text-[10px] font-bold text-white mix-blend-difference">
+                  <span className="absolute inset-0 grid place-items-center text-mini font-bold text-white mix-blend-difference">
                     R
                   </span>
                 )}

@@ -204,7 +204,7 @@ export function GitHubBrowser({
         >
           <Bell className="size-3.5" /> {t('repository.notifications')}
           {unreadCount ? (
-            <span className="rounded-full bg-primary px-1 text-micro leading-3.5 text-primary-foreground">
+            <span className="rounded-full bg-primary px-1 text-micro leading-badge text-primary-foreground">
               {unreadCount}
               {unread.data?.capped ? '+' : ''}
             </span>

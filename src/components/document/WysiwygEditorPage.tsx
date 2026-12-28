@@ -97,7 +97,7 @@ export function WysiwygEditorPage({
         {viewSettings.rulers ? (
           <div
             aria-hidden
-            className="mx-auto flex justify-between text-[9px] text-muted-foreground"
+            className="mx-auto flex justify-between text-micro text-muted-foreground"
             style={{ width: `min(100%, ${PAPER_WIDTH_CM[pageSetup.paper]}cm)` }}
           >
             {rulerTicks(PAPER_WIDTH_CM[pageSetup.paper]).map((tick) => (
@@ -205,7 +205,7 @@ export function WysiwygEditorPage({
               >
                 {design.pageBorder.style === 'art' ? (
                   <span
-                    className="absolute inset-x-0 -top-3 overflow-hidden text-center text-xs tracking-[0.5em]"
+                    className="absolute inset-x-0 -top-3 overflow-hidden text-center text-xs tracking-spread"
                     style={{ color: design.pageBorder.colour }}
                   >
                     {borderArtGlyph(design.pageBorder.art).repeat(40)}
@@ -222,7 +222,7 @@ export function WysiwygEditorPage({
                 const zoneRow = (zones: typeof resolved.header, className: string) =>
                   zones.left || zones.center || zones.right ? (
                     <div
-                      className={`grid grid-cols-[1fr_auto_1fr] text-[0.85em] opacity-60 ${className}`}
+                      className={`grid grid-cols-[1fr_auto_1fr] text-relative-sm opacity-60 ${className}`}
                     >
                       <span>{zones.left}</span>
                       <span className="text-center">{zones.center}</span>
@@ -233,7 +233,7 @@ export function WysiwygEditorPage({
                   <>
                     {resolved.marginPageNumber ? (
                       <div
-                        className={`text-[0.85em] opacity-60 ${resolved.marginSide === 'right' ? 'text-right' : ''}`}
+                        className={`text-relative-sm opacity-60 ${resolved.marginSide === 'right' ? 'text-right' : ''}`}
                       >
                         {resolved.marginPageNumber}
                       </div>
@@ -284,7 +284,7 @@ export function WysiwygEditorPage({
           ) : null}
         </div>
       </div>
-      <div className="flex h-7 shrink-0 flex-wrap items-center gap-3 border-t border-border bg-(--shell-background) px-2 text-[11px] text-muted-foreground">
+      <div className="flex h-7 shrink-0 flex-wrap items-center gap-3 border-t border-border bg-(--shell-background) px-2 text-caption text-muted-foreground">
         {VIEW_MODES.map((mode) => (
           <button
             key={mode}

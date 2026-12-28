@@ -181,13 +181,10 @@ export function MusicStatsView(props: Props) {
 
           <p className="mb-1 mt-4 text-sm font-medium">{t('music.listeningClock')}</p>
           <div className="overflow-x-auto">
-            <div className="grid min-w-[560px] grid-cols-[2rem_repeat(24,minmax(0,1fr))] gap-0.5">
+            <div className="grid min-w-(--layout-music-stats-min-width) grid-cols-[2rem_repeat(24,minmax(0,1fr))] gap-0.5">
               <span />
               {Array.from({ length: 24 }, (_, hour) => hour).map((hour) => (
-                <span
-                  key={`hour-${hour}`}
-                  className="text-center text-[10px] text-muted-foreground"
-                >
+                <span key={`hour-${hour}`} className="text-center text-mini text-muted-foreground">
                   {hour % 3 === 0 ? hour : ''}
                 </span>
               ))}

@@ -85,7 +85,7 @@ export function BrowserSidebar(props: BrowserSidebarProps) {
         >
           <Favicon url={url} faviconUrl={faviconUrl} />
           <span className="min-w-0 flex-1 truncate">{title || displayUrl(url)}</span>
-          <span className="max-w-24 shrink-0 truncate text-[11px] text-(--shell-foreground)/50">
+          <span className="max-w-24 shrink-0 truncate text-caption text-(--shell-foreground)/50">
             {detail ?? hostnameOf(url)}
           </span>
         </button>

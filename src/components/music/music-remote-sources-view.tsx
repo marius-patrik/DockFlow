@@ -154,7 +154,7 @@ export function MusicRemoteSourcesView({
               .filter(Boolean)
               .join(' · ')}
           </span>
-          <span className="mt-0.5 flex flex-wrap gap-1 text-[11px]">
+          <span className="mt-0.5 flex flex-wrap gap-1 text-caption">
             <span className="rounded bg-muted px-1.5 py-0.5">{sourceName}</span>
             {track.licenceBadge ? (
               track.licenceUrl ? (
@@ -229,7 +229,7 @@ export function MusicRemoteSourcesView({
               />
               <span className="min-w-0 flex-1">
                 <span className="text-sm font-medium">{source.name}</span>{' '}
-                <span className="rounded bg-muted px-1.5 py-0.5 text-[11px]">
+                <span className="rounded bg-muted px-1.5 py-0.5 text-caption">
                   {source.status === 'needs-key'
                     ? t('music.remoteNeedsKey', { env: source.requiresEnv ?? '' })
                     : source.status === 'link-out'
@@ -296,7 +296,7 @@ export function MusicRemoteSourcesView({
                       {track.artist}
                     </span>
                   </span>
-                  <span className="rounded bg-muted px-1.5 py-0.5 text-[11px]">
+                  <span className="rounded bg-muted px-1.5 py-0.5 text-caption">
                     {t('music.remoteLocal')}
                   </span>
                   <button

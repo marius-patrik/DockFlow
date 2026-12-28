@@ -249,7 +249,7 @@ export function MusicPanelViews({ ctx }: { ctx: MusicPanelContext }) {
                 <p className="truncate text-sm font-medium">
                   {track.title}
                   {track.explicitness && (
-                    <span className="ml-2 rounded border px-1 text-[10px] uppercase text-muted-foreground">
+                    <span className="ml-2 rounded border px-1 text-mini uppercase text-muted-foreground">
                       {track.explicitness === 'explicit'
                         ? t('music.enrichExplicit')
                         : t('music.enrichClean')}

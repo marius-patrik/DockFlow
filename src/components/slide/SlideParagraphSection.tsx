@@ -153,7 +153,7 @@ function Ruler({
             style={{ left: pct(tick.posIn), height: tick.major ? 10 : 5 }}
           >
             {tick.label && (
-              <span className="absolute -top-3.5 left-0.5 text-[9px] text-muted-foreground">
+              <span className="absolute -top-3.5 left-0.5 text-micro text-muted-foreground">
                 {tick.label}
               </span>
             )}
@@ -161,7 +161,7 @@ function Ruler({
         ))}
         <Tip content="Left indent">
           <span
-            className="absolute top-0 text-[9px]"
+            className="absolute top-0 text-micro"
             style={{ left: pct(selected.marginLeftIn + selected.indentLeftIn) }}
           >
             ▽
@@ -169,7 +169,7 @@ function Ruler({
         </Tip>
         <Tip content="First line indent">
           <span
-            className="absolute top-0 text-[9px]"
+            className="absolute top-0 text-micro"
             style={{ left: pct(selected.marginLeftIn + selected.indentFirstLineIn) }}
           >
             △
@@ -180,10 +180,7 @@ function Ruler({
             key={`${stop.posIn}-${stop.align}`}
             content={`Tab stop ${stop.posIn}in (${stop.align})`}
           >
-            <span
-              className="absolute top-0 text-[10px] font-bold"
-              style={{ left: pct(stop.posIn) }}
-            >
+            <span className="absolute top-0 text-mini font-bold" style={{ left: pct(stop.posIn) }}>
               {stop.align === 'center' ? '⊥' : stop.align === 'right' ? '┘' : 'L'}
             </span>
           </Tip>

@@ -48,7 +48,7 @@ export function JsonDetails({ label, value }: { label: string; value: unknown })
         <ChevronRight className="size-3.5 transition-transform group-open:rotate-90" />
         {label}
       </summary>
-      <pre className="mt-1.5 max-h-72 overflow-auto font-mono text-[11px] leading-prose whitespace-pre-wrap break-words">
+      <pre className="mt-1.5 max-h-72 overflow-auto font-mono text-caption leading-prose whitespace-pre-wrap break-words">
         {JSON.stringify(value, null, 2)}
       </pre>
     </details>
@@ -134,7 +134,7 @@ export function DiffContent({
   }
   return (
     <div className="overflow-x-auto rounded-md border border-border/70 text-xs">
-      <div className="border-b border-border/70 bg-muted/40 px-2.5 py-1 font-mono text-[11px] text-muted-foreground">
+      <div className="border-b border-border/70 bg-muted/40 px-2.5 py-1 font-mono text-caption text-muted-foreground">
         {path}
       </div>
       <Diff viewType="unified" diffType={parsed.type} hunks={parsed.hunks}>
@@ -206,7 +206,7 @@ function AcpToolPart({ tool }: { tool: Record<string, unknown> }) {
                   locations,
                   (location) => `${asString(location.path) ?? ''}:${String(location.line ?? '')}`,
                 ).map(({ key, item: location }) => (
-                  <span key={key} className="font-mono text-[11px] text-muted-foreground">
+                  <span key={key} className="font-mono text-caption text-muted-foreground">
                     {asString(location.path) ?? ''}
                     {typeof location.line === 'number' ? `:${location.line}` : ''}
                   </span>
@@ -319,7 +319,7 @@ function ReasoningPart({ text, streaming }: { text: string; streaming?: boolean 
         {streaming ? 'Thinking…' : 'Thought'}
         <ChevronRight className="size-3.5 transition-transform group-open:rotate-90" />
       </summary>
-      <div className="mt-1.5 border-l-2 border-border pl-3 text-muted-foreground italic [&_*]:text-[13px]">
+      <div className="mt-1.5 border-l-2 border-border pl-3 text-muted-foreground italic [&_*]:text-sm">
         <Markdown text={text} streaming={streaming} />
       </div>
     </details>
@@ -643,7 +643,7 @@ function MessageViewInner({
               <RotateCcw className="size-3.5" />
             </Button>
           ) : null}
-          {usage ? <span className="text-[11px] text-muted-foreground">{usage}</span> : null}
+          {usage ? <span className="text-caption text-muted-foreground">{usage}</span> : null}
         </div>
       ) : null}
     </div>

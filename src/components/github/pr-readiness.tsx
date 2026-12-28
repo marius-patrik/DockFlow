@@ -357,7 +357,7 @@ export function MergeReadiness({
               <button
                 key={`${issue.owner}/${issue.repo}#${issue.number}`}
                 type="button"
-                className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] hover:bg-accent"
+                className="rounded bg-muted px-1.5 py-0.5 font-mono text-caption hover:bg-accent"
                 onClick={() =>
                   navigate({
                     kind: 'issue',
@@ -483,12 +483,12 @@ export function CheckRow({
               <p className="font-medium">{detail.data.output.title}</p>
             ) : null}
             {detail.data.output.summary ? (
-              <pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded bg-muted/40 px-2 py-1.5 font-mono text-[11px]">
+              <pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded bg-muted/40 px-2 py-1.5 font-mono text-caption">
                 {detail.data.output.summary}
               </pre>
             ) : null}
             {detail.data.output.text ? (
-              <pre className="max-h-64 overflow-auto whitespace-pre-wrap rounded bg-muted/40 px-2 py-1.5 font-mono text-[11px]">
+              <pre className="max-h-64 overflow-auto whitespace-pre-wrap rounded bg-muted/40 px-2 py-1.5 font-mono text-caption">
                 {detail.data.output.text}
               </pre>
             ) : null}
@@ -501,7 +501,7 @@ export function CheckRow({
                   <Badge variant="outline">
                     {annotationLevelLabel(t, annotation.annotationLevel ?? 'notice')}
                   </Badge>
-                  <span className="font-mono text-[11px]">
+                  <span className="font-mono text-caption">
                     {annotation.path}:{annotation.startLine}
                     {annotation.endLine !== annotation.startLine ? `-${annotation.endLine}` : ''}
                   </span>

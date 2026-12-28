@@ -131,7 +131,7 @@ export function DocumentSidebar({
             <HoverAnimatedIcon icon={icon} className="size-3.5" />
             <span className="truncate">{label}</span>
             {id === 'comments' && comments.filter((c) => !c.resolved).length > 0 ? (
-              <span className="text-[10px] opacity-60">
+              <span className="text-mini opacity-60">
                 {comments.filter((c) => !c.resolved).length}
               </span>
             ) : null}
@@ -269,7 +269,7 @@ export function DocumentSidebar({
                   </button>
                 ) : null}
                 <p className="text-xs">{comment.text}</p>
-                <div className="flex items-center gap-1 text-[10px] opacity-60">
+                <div className="flex items-center gap-1 text-mini opacity-60">
                   <span className="truncate">
                     {comment.author || author} · {new Date(comment.createdAt).toLocaleDateString()}
                   </span>
@@ -281,7 +281,7 @@ export function DocumentSidebar({
                     aria-label={t('document.resolveComment', 'Resolve')}
                     onClick={() => onCommentResolve(comment.id)}
                   >
-                    <Check className="size-[13px]" />
+                    <Check className="size-(--icon-size-sm)" />
                   </Button>
                   <Button
                     size="sm"
@@ -290,7 +290,7 @@ export function DocumentSidebar({
                     aria-label={t('document.deleteComment', 'Delete comment')}
                     onClick={() => onCommentDelete(comment.id)}
                   >
-                    <Trash2 className="size-[13px]" />
+                    <Trash2 className="size-(--icon-size-sm)" />
                   </Button>
                 </div>
               </div>

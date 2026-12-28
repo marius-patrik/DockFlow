@@ -185,10 +185,10 @@ export function PackagesTab({ fullName }: { fullName: string }) {
                   >
                     <Package className="size-4 shrink-0 text-muted-foreground" />
                     <span className="min-w-0 truncate text-sm font-medium">{pkg.name}</span>
-                    <Badge variant="secondary" className="shrink-0 px-1.5 text-[10px]">
+                    <Badge variant="secondary" className="shrink-0 px-1.5 text-mini">
                       {pkg.packageType}
                     </Badge>
-                    <Badge variant="outline" className="shrink-0 px-1.5 text-[10px]">
+                    <Badge variant="outline" className="shrink-0 px-1.5 text-mini">
                       {pkg.visibility === 'public'
                         ? t('repository.packages.visibilityPublic')
                         : pkg.visibility === 'private'

@@ -74,7 +74,7 @@ export function ThreadTimeline({
                 {event.label ? (
                   <Badge
                     variant="outline"
-                    className="px-1.5 text-[10px]"
+                    className="px-1.5 text-mini"
                     style={{ borderColor: `#${event.label.color}`, color: `#${event.label.color}` }}
                   >
                     {event.label.name}

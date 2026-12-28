@@ -35,14 +35,14 @@ export function HunkReview({ path, staged }: { path: string; staged: boolean }) 
   if (hunks.isPending || hunks.isError || hunks.data.hunks.length === 0) return null;
   return (
     <div className="grid gap-1.5 p-2">
-      <p className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+      <p className="text-caption font-medium tracking-wide text-muted-foreground uppercase">
         {t('contextBus.hunkReview', { defaultValue: 'Review hunks' })} ({hunks.data.hunks.length})
       </p>
       {hunks.data.hunks.map((hunk) => (
         <div key={hunk.header} className="rounded-md border border-border">
           <div className="flex items-center gap-1.5 px-2 py-1">
-            <span className="min-w-0 flex-1 truncate font-mono text-[11px]">{hunk.header}</span>
-            <Badge variant="outline" className="px-1 font-mono text-[10px]">
+            <span className="min-w-0 flex-1 truncate font-mono text-caption">{hunk.header}</span>
+            <Badge variant="outline" className="px-1 font-mono text-mini">
               +{hunk.additions} −{hunk.deletions}
             </Badge>
             {!staged ? (
@@ -72,7 +72,7 @@ export function HunkReview({ path, staged }: { path: string; staged: boolean }) 
               {t('contextBus.rejectHunk', { defaultValue: 'Reject' })}
             </Button>
           </div>
-          <pre className="max-h-40 overflow-auto px-2 pb-1.5 font-mono text-[11px] whitespace-pre">
+          <pre className="max-h-40 overflow-auto px-2 pb-1.5 font-mono text-caption whitespace-pre">
             {hunk.lines.map((line) => (
               <div
                 key={`${hunk.header}:${line}:${hunk.lines.indexOf(line)}`}

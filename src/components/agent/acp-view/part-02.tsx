@@ -546,7 +546,7 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
                     : t('panelUx.permissionWants', { agent: agentLabel })}
                 </span>
                 {toolCall.rawInput !== undefined ? (
-                  <pre className="max-h-40 overflow-auto rounded-md bg-muted/50 p-2 font-mono text-[11px] whitespace-pre-wrap">
+                  <pre className="max-h-40 overflow-auto rounded-md bg-muted/50 p-2 font-mono text-caption whitespace-pre-wrap">
                     {JSON.stringify(toolCall.rawInput, null, 2)}
                   </pre>
                 ) : null}
@@ -560,13 +560,13 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
                         variant={scope.scope.startsWith('reject') ? 'destructive' : 'default'}
                         onClick={() => void answerPermission(requestId, String(option.optionId))}
                       >
-                        <span className="flex flex-col items-start leading-tight">
+                        <span className="flex flex-col items-start leading-compact">
                           <span>
                             {typeof option.name === 'string'
                               ? option.name
                               : String(option.optionId)}
                           </span>
-                          <span className="text-[10px] font-normal opacity-80">
+                          <span className="text-mini font-normal opacity-80">
                             {t(`panelUx.${scope.labelKey}`)}
                           </span>
                         </span>
@@ -660,10 +660,7 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
           <div className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
             <Bot className="size-3.5 shrink-0" />
             <span className="max-w-36 truncate font-medium text-foreground">{agentLabel}</span>
-            <Badge
-              variant={phase === 'error' ? 'destructive' : 'secondary'}
-              className="text-[10px]"
-            >
+            <Badge variant={phase === 'error' ? 'destructive' : 'secondary'} className="text-mini">
               {phase === 'idle' ? 'not started' : phase === 'ready' ? 'ready' : phase}
             </Badge>
             {usage ? (

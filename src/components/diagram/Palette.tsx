@@ -2,13 +2,19 @@ import { Code2, Grid3x3, Magnet, Map as MapIcon } from 'lucide-react';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { PALETTE_SHAPES, type ShapeKind } from '@/lib/diagram-model';
+import { DIAGRAM_PALETTE_GLYPH_STROKE_WIDTH } from '@/lib/svg-preview-stroke-widths';
 import type { VisualPrefs } from './diagram-types';
 import { ShapeSvg } from './ShapeSvg';
 
 export function PaletteGlyph({ shape }: { shape: ShapeKind }) {
   return (
     <span className="relative block h-5 w-8">
-      <ShapeSvg shape={shape} fill="transparent" stroke="currentColor" strokeWidth={5} />
+      <ShapeSvg
+        shape={shape}
+        fill="transparent"
+        stroke="currentColor"
+        strokeWidth={DIAGRAM_PALETTE_GLYPH_STROKE_WIDTH}
+      />
     </span>
   );
 }
@@ -40,7 +46,7 @@ export function Palette({
             className="flex h-12 w-14 cursor-grab flex-col items-center justify-center gap-0.5 rounded-md px-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:cursor-grabbing"
           >
             <PaletteGlyph shape={entry.shape} />
-            <span className="max-w-full truncate text-[9px] leading-none">{entry.label}</span>
+            <span className="max-w-full truncate text-micro leading-flat">{entry.label}</span>
           </button>
         </Tip>
       ))}

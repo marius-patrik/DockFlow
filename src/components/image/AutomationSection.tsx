@@ -8,7 +8,7 @@ import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
 type Doc = RouterOutputs['image']['get'];
-const labelCls = 'text-[11px] opacity-70';
+const labelCls = 'text-caption opacity-70';
 const inputCls = 'w-full rounded border bg-transparent px-1 py-0.5 text-xs';
 
 function download(name: string, content: string | Uint8Array, type: string) {
@@ -191,7 +191,7 @@ export function AutomationSection({ doc, onDone }: { doc: Doc; onDone: () => voi
                   )}
                 </div>
                 {!buttonMode && expanded === action.id && (
-                  <ul className="ml-3 list-disc text-[11px] opacity-80">
+                  <ul className="ml-3 list-disc text-caption opacity-80">
                     {action.steps.map((s) => (
                       <li key={s.id}>
                         {s.enabled ? '' : '(off) '}
@@ -314,7 +314,7 @@ export function AutomationSection({ doc, onDone }: { doc: Doc; onDone: () => voi
         Run script
       </Button>
       {log.length > 0 && (
-        <ul className="max-h-28 overflow-auto text-[11px] opacity-80">
+        <ul className="max-h-28 overflow-auto text-caption opacity-80">
           {log.map((line) => (
             <li key={line.id}>{line.text}</li>
           ))}

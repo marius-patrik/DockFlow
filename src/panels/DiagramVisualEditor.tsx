@@ -38,6 +38,8 @@ export type { DiagramVisualEditorProps } from './DiagramVisualEditor/use-diagram
 
 const nodeTypes = { diagram: DiagramNodeView };
 
+const DIAGRAM_GRID_DOT_SIZE = 1;
+
 const edgeTypes = { diagram: DiagramEdgeView };
 
 export function DiagramVisualEditor(props: DiagramVisualEditorProps) {
@@ -201,7 +203,9 @@ function DiagramVisualEditorInner({
             minZoom={0.1}
             maxZoom={4}
           >
-            {prefs.grid && <Background variant={BackgroundVariant.Dots} gap={16} size={1} />}
+            {prefs.grid && (
+              <Background variant={BackgroundVariant.Dots} gap={16} size={DIAGRAM_GRID_DOT_SIZE} />
+            )}
             <Controls showInteractive={false} />
             {/* No minimap on an empty canvas: it renders as a blank grey block. */}
             {prefs.minimap && nodes.length > 0 && (

@@ -364,7 +364,9 @@ export function WikiTab({ fullName }: { fullName: string }) {
           </ScrollArea>
         )}
         {newPageButton}
-        <p className="truncate px-1 font-mono text-[11px] text-muted-foreground">{data.cloneUrl}</p>
+        <p className="truncate px-1 font-mono text-caption text-muted-foreground">
+          {data.cloneUrl}
+        </p>
       </aside>
 
       <section className="flex min-w-0 flex-1 flex-col">

@@ -301,7 +301,7 @@ export function CreateDialog({
                 </span>
               ) : null}
               {templates.data.config.contactLinks.map((link) => (
-                <span key={link.url} className="text-[11px] text-muted-foreground">
+                <span key={link.url} className="text-caption text-muted-foreground">
                   {link.name}: {link.about} ({link.url})
                 </span>
               ))}
@@ -350,12 +350,12 @@ export function CreateDialog({
             />
           )}
           {submitted && missing.length > 0 ? (
-            <span className="text-[11px] text-destructive">
+            <span className="text-caption text-destructive">
               {t('repository.detailPage.required', { fields: missing.join(', ') })}
             </span>
           ) : null}
           {template && (template.labels.length > 0 || template.assignees.length > 0) ? (
-            <span className="text-[11px] text-muted-foreground">
+            <span className="text-caption text-muted-foreground">
               {t('repository.detailPage.templateApplies')}
               {template.labels.length > 0
                 ? t('repository.detailPage.templateLabels', { labels: template.labels.join(', ') })
@@ -536,7 +536,7 @@ export function CreateFileBar({
           }}
         />
       </label>
-      <span className="text-[11px] text-muted-foreground">
+      <span className="text-caption text-muted-foreground">
         {t('repository.detailPage.dropHere')}
         {directory ? t('repository.detailPage.dropInto', { directory }) : ''}
         {t('repository.detailPage.commitsTo', { branch })}

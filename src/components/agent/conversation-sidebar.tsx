@@ -113,7 +113,7 @@ export function ConversationSidebar(props: ConversationSidebarProps) {
         {kindIcon(conversation.kind)}
         <span className="min-w-0 flex-1 truncate">{title}</span>
         {subtitle ? (
-          <span className="max-w-20 shrink-0 truncate text-[11px] text-(--shell-foreground)/50">
+          <span className="max-w-20 shrink-0 truncate text-caption text-(--shell-foreground)/50">
             {subtitle}
           </span>
         ) : null}
@@ -223,7 +223,7 @@ export function ConversationSidebar(props: ConversationSidebarProps) {
               >
                 <Sparkles className="size-4 shrink-0" />
                 <span className="min-w-0 flex-1 truncate">Assistant</span>
-                <span className="shrink-0 text-[11px]">
+                <span className="shrink-0 text-caption">
                   {assistantPending ? t('checking') : 'unavailable'}
                 </span>
               </div>
@@ -272,7 +272,7 @@ export function ConversationSidebar(props: ConversationSidebarProps) {
             </div>
           ) : null}
         </div>
-        <div className="flex shrink-0 items-center gap-2 border-t border-border px-2.5 py-1.5 text-[11px] text-(--shell-foreground)/60">
+        <div className="flex shrink-0 items-center gap-2 border-t border-border px-2.5 py-1.5 text-caption text-(--shell-foreground)/60">
           <span
             className={`size-2 shrink-0 rounded-full ${
               gateway?.gateway === 'up'

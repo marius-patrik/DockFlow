@@ -37,6 +37,7 @@ import {
 } from '@/lib/document/symbols';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { omitUndefined } from '@/lib/omit-undefined';
+import { DOCUMENT_INK_STROKE_WIDTH } from '@/lib/svg-preview-stroke-widths';
 
 /**
  * Transient Insert > Symbols bar (insert-bar pattern, no in-panel
@@ -678,7 +679,7 @@ export function DocumentSymbolsBar({
                     points={stroke.map((point) => `${point.x},${point.y}`).join(' ')}
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth={2}
+                    strokeWidth={DOCUMENT_INK_STROKE_WIDTH}
                     vectorEffect="non-scaling-stroke"
                   />
                 ))}

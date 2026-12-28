@@ -491,11 +491,11 @@ export function RenderSection({
                     className="aspect-video w-full rounded border border-border object-cover"
                   />
                 ) : (
-                  <div className="flex aspect-video items-center justify-center rounded border border-border text-[10px] text-muted-foreground">
+                  <div className="flex aspect-video items-center justify-center rounded border border-border text-mini text-muted-foreground">
                     {entry.width}×{entry.height}
                   </div>
                 )}
-                <div className="flex items-center justify-between text-[10px] text-muted-foreground">
+                <div className="flex items-center justify-between text-mini text-muted-foreground">
                   <span className="truncate">{entry.sceneName}</span>
                   {entry.dataUrl && (
                     <button

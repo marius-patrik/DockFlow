@@ -12,6 +12,7 @@ import {
   type Vec,
   type VectorNode,
 } from './model';
+import { ILLUSTRATOR_TEXT_FONT_SIZE } from './text';
 
 /**
  * Perspective grid, measurement and dimension objects (parity §18).
@@ -228,7 +229,7 @@ const textNode = (text: string, at: Vec): VectorNode => ({
   text,
   x: at.x,
   y: at.y,
-  fontSize: 11,
+  fontSize: ILLUSTRATOR_TEXT_FONT_SIZE.dimensionLabel,
   appearance: { items: [fillItem(solidPaint('#1971c2'))], opacity: 1 },
   visible: true,
   locked: false,

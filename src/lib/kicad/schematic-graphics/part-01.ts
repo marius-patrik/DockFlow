@@ -10,6 +10,9 @@ import {
   str,
 } from '../sexpr';
 
+/** KiCad's default schematic text size (mm; 50 mil). */
+export const SCHEMATIC_TEXT_FONT_SIZE_MM = 1.27;
+
 export interface GraphicTextStyle {
   fontSize?: number | undefined;
   bold?: boolean | undefined;
@@ -248,7 +251,7 @@ export function parseEffects(node: SList): GraphicTextStyle {
   const justify = effects ? scalarAt(childList(effects, 'justify') ?? effects, 1) : null;
   const color = colorHex(font ? childList(font, 'color') : undefined);
   return {
-    ...(size ? { fontSize: num(size, 1, 1.27) } : {}),
+    ...(size ? { fontSize: num(size, 1, SCHEMATIC_TEXT_FONT_SIZE_MM) } : {}),
     ...(font && childList(font, 'bold') ? { bold: true } : {}),
     ...(font && childList(font, 'italic') ? { italic: true } : {}),
     ...(color ? { color } : {}),
@@ -256,7 +259,7 @@ export function parseEffects(node: SList): GraphicTextStyle {
   };
 }
 export function effectsNode(style: GraphicTextStyle): SList {
-  const size = style.fontSize ?? 1.27;
+  const size = style.fontSize ?? SCHEMATIC_TEXT_FONT_SIZE_MM;
   return list(
     atom('effects'),
     list(

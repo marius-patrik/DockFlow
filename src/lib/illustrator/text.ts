@@ -19,7 +19,18 @@ import {
   type VectorNode,
 } from './model';
 
-export const defaultCharacterAttrs = (fontSize = 48): CharacterAttrs => ({
+/** Illustrator text sizes (pt): new point/area text, type-on-path,
+ * template headlines and dimension labels. Document content, not UI. */
+export const ILLUSTRATOR_TEXT_FONT_SIZE = {
+  point: 48,
+  path: 32,
+  templateHeadline: 32,
+  dimensionLabel: 11,
+} as const;
+
+export const defaultCharacterAttrs = (
+  fontSize: number = ILLUSTRATOR_TEXT_FONT_SIZE.point,
+): CharacterAttrs => ({
   fontFamily: 'Noto Sans',
   fontSize,
   leading: 0,

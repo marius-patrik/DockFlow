@@ -200,25 +200,25 @@ export function RepoList({
                       <span
                         className={cn(
                           'min-w-0 truncate font-medium',
-                          compact ? 'text-[13px]' : 'text-sm',
+                          compact ? 'text-sm' : 'text-sm',
                         )}
                       >
                         {repo.fullName}
                       </span>
                       {repo.private ? (
-                        <Badge variant="outline" className="shrink-0 px-1 text-[10px]">
+                        <Badge variant="outline" className="shrink-0 px-1 text-mini">
                           {t('repository.privateBadge')}
                         </Badge>
                       ) : null}
                       {repo.archived ? (
-                        <Badge variant="secondary" className="shrink-0 px-1 text-[10px]">
+                        <Badge variant="secondary" className="shrink-0 px-1 text-mini">
                           {t('repository.archivedBadge')}
                         </Badge>
                       ) : null}
                       {!compact ? (
                         <RelativeTime
                           value={repo.pushedAt}
-                          className="ml-auto shrink-0 text-[11px] text-muted-foreground"
+                          className="ml-auto shrink-0 text-caption text-muted-foreground"
                         />
                       ) : null}
                     </span>
@@ -228,7 +228,7 @@ export function RepoList({
                       </span>
                     ) : null}
                     {!compact ? (
-                      <span className="mt-1 flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
+                      <span className="mt-1 flex flex-wrap items-center gap-3 text-caption text-muted-foreground">
                         {repo.language ? <span>{repo.language}</span> : null}
                         <span className="inline-flex items-center gap-0.5">
                           <Star className="size-3" /> {repo.stars}

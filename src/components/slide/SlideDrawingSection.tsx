@@ -176,7 +176,7 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
           <button
             key={entry.preset}
             type="button"
-            className="flex flex-col items-center gap-1 rounded-md border px-1 py-1.5 text-[10px] leading-tight"
+            className="flex flex-col items-center gap-1 rounded-md border px-1 py-1.5 text-mini leading-compact"
             onClick={() => insert(entry.preset)}
           >
             <span
@@ -207,7 +207,7 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
                   key={style.id}
                   type="button"
                   aria-pressed={selected.quickStyle === style.id}
-                  className={`flex flex-col items-center gap-1 rounded-md border px-1 py-1.5 text-[10px] leading-tight ${selected.quickStyle === style.id ? 'bg-accent font-medium' : ''}`}
+                  className={`flex flex-col items-center gap-1 rounded-md border px-1 py-1.5 text-mini leading-compact ${selected.quickStyle === style.id ? 'bg-accent font-medium' : ''}`}
                   onClick={() => shape(patch)}
                 >
                   <span

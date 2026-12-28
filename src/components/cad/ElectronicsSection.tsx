@@ -70,7 +70,7 @@ export function ElectronicsSection({
       <div className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
         <CircuitBoard className="size-3.5" /> Electronics (linked PCB)
       </div>
-      <p className="text-[11px] leading-ui text-muted-foreground">{ELECTRONICS_SCOPE}</p>
+      <p className="text-caption leading-ui text-muted-foreground">{ELECTRONICS_SCOPE}</p>
       <div className="flex flex-wrap gap-1">
         <Button
           size="sm"
@@ -181,7 +181,7 @@ export function ElectronicsSection({
               <label
                 key={axis}
                 htmlFor={`cad-pcb-origin-${axis}`}
-                className="text-[11px] text-muted-foreground"
+                className="text-caption text-muted-foreground"
               >
                 Origin {axis}
                 <NumericInput
@@ -200,7 +200,7 @@ export function ElectronicsSection({
             ))}
           </div>
           <div className="grid grid-cols-2 gap-1">
-            <label htmlFor="cad-pcb-rotation" className="text-[11px] text-muted-foreground">
+            <label htmlFor="cad-pcb-rotation" className="text-caption text-muted-foreground">
               Rotation °
               <NumericInput
                 id="cad-pcb-rotation"
@@ -213,7 +213,7 @@ export function ElectronicsSection({
                 }
               />
             </label>
-            <label htmlFor="cad-pcb-clearance" className="text-[11px] text-muted-foreground">
+            <label htmlFor="cad-pcb-clearance" className="text-caption text-muted-foreground">
               Wall clearance mm
               <NumericInput
                 id="cad-pcb-clearance"
@@ -386,7 +386,7 @@ export function ElectronicsSection({
             </ul>
           )}
           {report && (
-            <pre className="whitespace-pre-wrap rounded-md bg-muted/50 px-2 py-1 text-[11px]">
+            <pre className="whitespace-pre-wrap rounded-md bg-muted/50 px-2 py-1 text-caption">
               {report}
             </pre>
           )}

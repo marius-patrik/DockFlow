@@ -284,7 +284,7 @@ export function PdfTools({
     }
   };
 
-  const sectionTitle = 'px-1 pt-3 text-[11px] font-semibold uppercase tracking-wide opacity-60';
+  const sectionTitle = 'px-1 pt-3 text-caption font-semibold uppercase tracking-wide opacity-60';
 
   return (
     <PanelSidebar
@@ -378,7 +378,7 @@ export function PdfTools({
               disabled={busy || pageCount <= 1}
               onClick={() => deletePage(page)}
             >
-              <Trash2 className="size-[13px]" />
+              <Trash2 className="size-(--icon-size-sm)" />
             </Button>
           </div>
         ))}
@@ -485,7 +485,7 @@ export function PdfTools({
           {fields.map((field) => (
             <div key={field.name} className="grid gap-1 px-1">
               <Tip content={field.name}>
-                <Label className="truncate text-[11px]">{field.name}</Label>
+                <Label className="truncate text-caption">{field.name}</Label>
               </Tip>
               {field.type === 'checkbox' ? (
                 <label className="flex items-center gap-2 text-xs">
@@ -565,7 +565,7 @@ export function PdfTools({
       )}
 
       <div className={sectionTitle}>{t('document.redact', 'Redact')}</div>
-      <p className="px-1 py-1 text-[11px] leading-ui opacity-70">
+      <p className="px-1 py-1 text-caption leading-ui opacity-70">
         {t(
           'document.redactHint',
           'Draw boxes over sensitive content. Applying rasterises those pages, so the text is genuinely removed (the page becomes an image).',

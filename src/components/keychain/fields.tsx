@@ -71,7 +71,7 @@ export function CopyButton({
         </Button>
       </Tip>
       {clearIn > 0 ? (
-        <span role="status" className="shrink-0 text-[11px] text-muted-foreground">
+        <span role="status" className="shrink-0 text-caption text-muted-foreground">
           {t('keychain.clipboardClears', {
             defaultValue: 'Clipboard clears in {{seconds}}s',
             seconds: clearIn,
@@ -127,7 +127,7 @@ export function SecretField({
           <span
             className={cn(
               'min-w-0 flex-1 truncate text-sm break-all whitespace-pre-wrap',
-              mono && 'font-mono text-[13px]',
+              mono && 'font-mono text-sm',
             )}
           >
             {secret && !revealed ? '••••••••••••' : value}
@@ -161,7 +161,7 @@ export function SecretField({
           </Tip>
         ) : null}
         {revealIn > 0 ? (
-          <span role="status" className="shrink-0 text-[11px] text-muted-foreground">
+          <span role="status" className="shrink-0 text-caption text-muted-foreground">
             {t('panelUx.keychainRevealHidesIn', { seconds: revealIn })}
           </span>
         ) : null}
@@ -217,7 +217,7 @@ export function EditField({
         aria-required={required || undefined}
         aria-invalid={invalid || undefined}
         aria-describedby={describedBy}
-        className={cn('h-8 text-sm', mono && 'font-mono text-[13px]')}
+        className={cn('h-8 text-sm', mono && 'font-mono text-sm')}
         onChange={(event) => onChange(event.target.value)}
       />
     </div>
@@ -243,7 +243,7 @@ export function EditTextArea({
       <Textarea
         value={value}
         rows={rows}
-        className={cn('text-sm', mono && 'font-mono text-[13px]')}
+        className={cn('text-sm', mono && 'font-mono text-sm')}
         onChange={(event) => onChange(event.target.value)}
       />
     </div>

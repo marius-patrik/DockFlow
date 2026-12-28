@@ -149,7 +149,7 @@ export function MusicPlaybackControls({
           {EQ_FREQUENCIES.map((frequency, index) => (
             <label
               key={frequency}
-              className="flex flex-col items-center gap-1 text-[10px] text-muted-foreground"
+              className="flex flex-col items-center gap-1 text-mini text-muted-foreground"
             >
               <input
                 type="range"

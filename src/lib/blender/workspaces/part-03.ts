@@ -7,6 +7,7 @@ import type {
 import { PIE_MENUS, SEARCH_CATALOGUE } from './part-01';
 import {
   activeWorkspace,
+  BLENDER_DEFAULT_FONT_SIZE_PX,
   normalizeWorkspaces,
   propertiesTabsFor,
   searchMenus,
@@ -189,7 +190,7 @@ export function blenderFontSize(prefs: BlenderWorkspacePreferences): number {
   const value = prefs.fontSize;
   return typeof value === 'number' && Number.isFinite(value)
     ? Math.min(24, Math.max(8, value))
-    : 11;
+    : BLENDER_DEFAULT_FONT_SIZE_PX;
 }
 
 /** Sculpt/lasso sample spacing scale from drag threshold (stock 3px). */

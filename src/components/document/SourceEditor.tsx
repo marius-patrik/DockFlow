@@ -201,7 +201,7 @@ export function SourceEditor({ mode, value, path, onChange, onReady, compileTyps
               </Button>
             </div>
             {compileError ? (
-              <pre className="max-h-40 shrink-0 overflow-auto whitespace-pre-wrap border-b border-destructive/40 bg-destructive/10 p-3 font-mono text-[11px] text-destructive">
+              <pre className="max-h-40 shrink-0 overflow-auto whitespace-pre-wrap border-b border-destructive/40 bg-destructive/10 p-3 font-mono text-caption text-destructive">
                 {compileError}
               </pre>
             ) : null}

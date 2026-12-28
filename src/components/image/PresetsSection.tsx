@@ -8,7 +8,7 @@ import type { PresetContentType, ThumbnailSize } from '@/lib/image-presets';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
 type Doc = RouterOutputs['image']['get'];
-const labelCls = 'text-[11px] opacity-70';
+const labelCls = 'text-caption opacity-70';
 const inputCls = 'rounded border bg-transparent px-1 py-0.5 text-xs';
 const rowCls = 'flex flex-wrap items-center gap-1 text-xs';
 
@@ -197,7 +197,7 @@ export function PresetsSection({ doc, onDone }: { doc: Doc; onDone: () => void }
             <button
               key={`${hit.source}:${hit.id}`}
               type="button"
-              className="flex flex-col items-center gap-0.5 rounded border p-1 text-[10px]"
+              className="flex flex-col items-center gap-0.5 rounded border p-1 text-mini"
               style={{ width: hit.thumbnail.width + 16 }}
               onClick={() => void showApplyPlan(hit.id)}
             >

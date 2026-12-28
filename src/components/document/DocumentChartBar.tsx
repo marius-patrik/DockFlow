@@ -243,7 +243,7 @@ export function DocumentChartBar({ editor, onClose }: { editor: Editor; onClose:
               className="min-h-0 w-full flex-1"
               src={`data:image/svg+xml;utf8,${encodeURIComponent(chartSvg({ ...defaultChart(entry.id), title: '' }))}`}
             />
-            <span className="text-[10px] text-muted-foreground">{entry.id}</span>
+            <span className="text-mini text-muted-foreground">{entry.id}</span>
           </button>
         ))}
       </div>

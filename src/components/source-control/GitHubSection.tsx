@@ -87,7 +87,7 @@ export function GitHubSection({
   if (!repoRef) {
     return (
       <div className="px-1.5 pt-2">
-        <p className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+        <p className="text-caption font-medium tracking-wide text-muted-foreground uppercase">
           {t('contextBus.github', { defaultValue: 'GitHub' })}
         </p>
         <p className="px-0.5 py-1 text-xs text-muted-foreground">
@@ -137,7 +137,7 @@ export function GitHubSection({
 
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1 px-1.5 pt-2">
-      <p className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+      <p className="text-caption font-medium tracking-wide text-muted-foreground uppercase">
         {t('contextBus.github', { defaultValue: 'GitHub' })} · {repoRef.owner}/{repoRef.name}
       </p>
       <div className="rounded-md bg-accent/50 px-2 py-1.5 text-xs">
@@ -168,20 +168,20 @@ export function GitHubSection({
               {pr.draft ? ' (draft)' : ''}
             </button>
             <div className="flex flex-wrap items-center gap-1">
-              <Badge variant="outline" className="px-1 text-[10px]">
+              <Badge variant="outline" className="px-1 text-mini">
                 <Check className="size-3" /> {pr.checks.passing}
               </Badge>
               {pr.checks.failing > 0 ? (
-                <Badge variant="destructive" className="px-1 text-[10px]">
+                <Badge variant="destructive" className="px-1 text-mini">
                   <X className="size-3" /> {pr.checks.failing}
                 </Badge>
               ) : null}
               {pr.checks.pending > 0 ? (
-                <Badge variant="secondary" className="px-1 text-[10px]">
+                <Badge variant="secondary" className="px-1 text-mini">
                   {pr.checks.pending} pending
                 </Badge>
               ) : null}
-              <Badge variant="outline" className="px-1 text-[10px]">
+              <Badge variant="outline" className="px-1 text-mini">
                 {pr.reviewDecision}
               </Badge>
             </div>
@@ -491,7 +491,7 @@ function CreatePullRequestDialog({
                 >
                   <Badge
                     variant={pickedLabels.includes(label.name) ? 'default' : 'outline'}
-                    className="px-1.5 text-[10px]"
+                    className="px-1.5 text-mini"
                   >
                     {label.name}
                   </Badge>
@@ -511,7 +511,7 @@ function CreatePullRequestDialog({
                 >
                   <Badge
                     variant={pickedReviewers.includes(user.login) ? 'default' : 'outline'}
-                    className="px-1.5 text-[10px]"
+                    className="px-1.5 text-mini"
                   >
                     {user.login}
                   </Badge>

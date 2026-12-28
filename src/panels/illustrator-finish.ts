@@ -28,6 +28,7 @@ import {
   type VectorNode,
 } from '@/lib/illustrator/model';
 import { recogniseShape } from '@/lib/illustrator/path-ops';
+import { ILLUSTRATOR_TEXT_FONT_SIZE } from '@/lib/illustrator/text';
 import type { useIllustratorSelection } from './illustrator-selection';
 import { hitNode, type Tool } from './illustrator-state';
 
@@ -382,7 +383,7 @@ export function useIllustratorFinish(prev: ReturnType<typeof useIllustratorSelec
       text,
       x: point.x,
       y: point.y,
-      fontSize: 48,
+      fontSize: ILLUSTRATOR_TEXT_FONT_SIZE.point,
       mode: opts.mode ?? 'point',
       width: opts.width,
       height: opts.height,
@@ -405,7 +406,7 @@ export function useIllustratorFinish(prev: ReturnType<typeof useIllustratorSelec
       text,
       x: bounds.x,
       y: bounds.y,
-      fontSize: 32,
+      fontSize: ILLUSTRATOR_TEXT_FONT_SIZE.path,
       mode: 'path',
       pathSubpaths: nodeSubpaths(hit),
       pathEffect: 'rainbow',

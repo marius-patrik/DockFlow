@@ -135,7 +135,7 @@ export function PatternEditor({
         Overlap: front copies on top
       </label>
       <fieldset className="space-y-1 rounded border p-2">
-        <legend className="px-1 text-[11px] text-muted-foreground">Pattern editing mode</legend>
+        <legend className="px-1 text-caption text-muted-foreground">Pattern editing mode</legend>
         <label className="flex items-center gap-2 text-xs">
           <input
             type="checkbox"
@@ -216,7 +216,7 @@ export function PatternEditor({
         ))}
       </select>
       {paint.artwork?.length ? (
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-caption text-muted-foreground">
           Artwork pattern: {paint.artwork.length} tile object(s)
         </p>
       ) : null}
