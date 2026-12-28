@@ -169,6 +169,57 @@ if [ ! -x "$DOCKFLOW_NGSPICE_BIN" ]; then
     echo "ngspice download failed (PCB simulation unavailable)"
 fi
 
+# Music acquisition tools (TODO row 64): yt-dlp standalone binary at
+# $YT_DLP_BIN (the path src/server/music/yt-dlp-path.ts resolves) and
+# aria2 .debs extracted under $TOOLS/aria2 with a wrapper at $ARIA2_BIN
+# (src/server/music/aria2-path.ts prefers it over a PATH aria2c).
+# Fail-soft like typst/pandoc/ngspice: the stack runs without them.
+if [ ! -x "$YT_DLP_BIN" ]; then
+  mkdir -p "$(dirname "$YT_DLP_BIN")"
+  if curl -fsSL "https://github.com/yt-dlp/yt-dlp/releases/latest/download/$DOCKFLOW_YT_DLP_ASSET" \
+      -o "$YT_DLP_BIN.tmp"; then
+    chmod +x "$YT_DLP_BIN.tmp" && mv "$YT_DLP_BIN.tmp" "$YT_DLP_BIN"
+  else
+    rm -f "$YT_DLP_BIN.tmp"
+    echo "yt-dlp download failed (music/video acquisition unavailable)"
+  fi
+fi
+if [ ! -x "$ARIA2_BIN" ] && ! command -v aria2c >/dev/null 2>&1; then
+  aria2_tmp=$(mktemp -d)
+  if (cd "$aria2_tmp" && apt-get download aria2 libaria2-0 >/dev/null 2>&1); then
+    mkdir -p "$TOOLS/aria2"
+    for deb in "$aria2_tmp"/*.deb; do dpkg-deb -x "$deb" "$TOOLS/aria2"; done
+    # Extracted aria2c needs its libaria2 from the same tree.
+    cat > "$ARIA2_BIN" <<'WRAPPER'
+#!/bin/sh
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+LD_LIBRARY_PATH="$here/usr/lib/x86_64-linux-gnu:$here/usr/lib/aarch64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+  exec "$here/usr/bin/aria2c" "$@"
+WRAPPER
+    chmod +x "$ARIA2_BIN"
+  else
+    echo "aria2 download failed (magnet acquisition unavailable)"
+  fi
+  rm -rf "$aria2_tmp"
+fi
+
+# CAD kernel venv (TODO row 64): ops/cad/kernel.py runs in
+# $DOCKFLOW_CAD_VENV_DIR (src/server/cad-kernel.ts). Rebuild only when
+# the interpreter is missing or OCP no longer imports (VM replacement,
+# python upgrade); the pip install is large, so this is the one
+# ensure-stack step that can take minutes — and only when broken.
+if [ "${DOCKFLOW_SKIP_CAD_VENV:-}" != 1 ] && \
+   ! "$DOCKFLOW_CAD_VENV_DIR/bin/python" -c 'import OCP' >/dev/null 2>&1; then
+  if command -v "$DOCKFLOW_PYTHON_BIN" >/dev/null 2>&1; then
+    echo "rebuilding CAD kernel venv at $DOCKFLOW_CAD_VENV_DIR"
+    "$DOCKFLOW_PYTHON_BIN" -m venv "$DOCKFLOW_CAD_VENV_DIR" && \
+      "$DOCKFLOW_CAD_VENV_DIR/bin/pip" install --quiet "$DOCKFLOW_CAD_OCP_PACKAGE" || \
+      echo "CAD venv rebuild failed (CAD recompute unavailable)"
+  else
+    echo "$DOCKFLOW_PYTHON_BIN not found: CAD kernel venv not rebuilt"
+  fi
+fi
+
 # GitHub device-flow login spawns the GitHub CLI (GH_BIN) from the API
 # server. It is a system package, not installed here; warn only, the
 # rest of the stack works without it.

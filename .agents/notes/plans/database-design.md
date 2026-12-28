@@ -407,8 +407,11 @@ Plain PostgreSQL + Drizzle stays (never Supabase).
   (non-owner app role, FORCE, `SET LOCAL app.workspace_id`,
   fail-closed policy, composite FKs since FK checks bypass RLS).
   Until then `user_id` is the tenant key and db-audit enforces it.
-- D2 IDs: UUIDv7 for every new user-visible table; existing serial
+- D2 IDs: UUIDv7 for every new user-visible table via
+  `uuidv7PrimaryKey()` (`src/db/uuidv7.ts`); existing serial
   tables migrate only when touched for another reason (no big-bang).
+  Enforced by `scripts/db-audit.ts` in verify: the 33 legacy serial
+  tables are an allowlist ratchet that only shrinks (issue #305).
 - D3 Nodes: new document-like types register in a `nodes` identity
   table + 1:1 subtype; existing types backfill opportunistically.
   Folders = adjacency list + recursive CTE until measured otherwise.
@@ -447,7 +450,11 @@ Plain PostgreSQL + Drizzle stays (never Supabase).
    FK indexes, timestamptz; serial count reported as ratchet).
 2. `schema_version` on jsonb document tables + inside-JSONB test.
 3. `audit_events` + `outbox` tables and same-txn write helper.
-4. Chat `seq` + read cursors.
+4. **Done (#297):** chat per-conversation `seq` from the
+   `conversations.last_seq` counter (allocated in the insert txn under
+   the conversation row lock) + owner `last_read_seq` cursor +
+   keyset pagination (`chat.messages.page`/`markRead`); legacy NULL
+   seqs backfill in id order on first access, counted as read.
 5. Workspaces + `workspace_id` backfill + RLS + cross-tenant tests
    (gated on sharing/collaboration decision).
 6. `nodes` identity for new types; playlist items join tables.

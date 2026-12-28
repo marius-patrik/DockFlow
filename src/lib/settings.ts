@@ -41,7 +41,14 @@ import { setNotificationPreferences } from '@/lib/notification-preferences/notif
 import { resolveNotificationPreferences } from '@/lib/notification-preferences/resolve-notification-preferences';
 import { setOsNotificationPreferences } from '@/lib/os-notifications/os-notification-gate';
 import { resolveOsNotificationPreferences } from '@/lib/os-notifications/resolve-os-notification-preferences';
-import { defaultShellLayout, parseShellLayout } from '@/lib/shell-layout';
+import {
+  defaultShellLayout,
+  parseShellLayout,
+  SHELL_REGION_VISIBILITY_KEYS,
+  SHELL_REGIONS,
+  type ShellRegionId,
+  withShellRegionVisibility,
+} from '@/lib/shell-layout';
 import { resolveSoundPreferences } from '@/lib/sound-cues/resolve-sound-preferences';
 import { setSoundPreferences } from '@/lib/sound-cues/sound-gate';
 import { resolveTabHeight, resolveTabSizing } from '@/lib/tab-sizing';
@@ -694,33 +701,44 @@ export function applySettings(unmigratedValues: SettingsValues): void {
     }
     store.setShellLayout(config, customized);
   };
+  // Explicit visibility choices (Settings switches / profile layers)
+  // win over the stored layout's hiddenRegions; absent keys keep the
+  // layout's own state, so older stored layouts are untouched.
+  const regionVisibility: Partial<Record<ShellRegionId, boolean>> = {};
+  for (const { id } of SHELL_REGIONS) {
+    const choice = values[SHELL_REGION_VISIBILITY_KEYS[id]];
+    if (typeof choice === 'boolean') regionVisibility[id] = choice;
+  }
   const shellLayout = parseShellLayout(currentValues['general.shellLayout']);
   if (shellLayout) {
-    applyShellLayout(shellLayout, true);
+    applyShellLayout(withShellRegionVisibility(shellLayout, regionVisibility), true);
   } else {
     applyShellLayout(
-      defaultShellLayout({
-        omnibarLocation:
-          typeof values['general.omnibarLocation'] === 'string'
-            ? values['general.omnibarLocation']
-            : undefined,
-        languageMenuLocation:
-          typeof values['general.languageMenuLocation'] === 'string'
-            ? values['general.languageMenuLocation']
-            : undefined,
-        settingsButtonLocation:
-          typeof values['general.settingsButtonLocation'] === 'string'
-            ? values['general.settingsButtonLocation']
-            : undefined,
-        secondaryPanelToggleLocation:
-          typeof values['general.secondaryPanelToggleLocation'] === 'string'
-            ? values['general.secondaryPanelToggleLocation']
-            : undefined,
-        secondarySidebarToggleLocation:
-          typeof values['general.secondarySidebarToggleLocation'] === 'string'
-            ? values['general.secondarySidebarToggleLocation']
-            : undefined,
-      }),
+      withShellRegionVisibility(
+        defaultShellLayout({
+          omnibarLocation:
+            typeof values['general.omnibarLocation'] === 'string'
+              ? values['general.omnibarLocation']
+              : undefined,
+          languageMenuLocation:
+            typeof values['general.languageMenuLocation'] === 'string'
+              ? values['general.languageMenuLocation']
+              : undefined,
+          settingsButtonLocation:
+            typeof values['general.settingsButtonLocation'] === 'string'
+              ? values['general.settingsButtonLocation']
+              : undefined,
+          secondaryPanelToggleLocation:
+            typeof values['general.secondaryPanelToggleLocation'] === 'string'
+              ? values['general.secondaryPanelToggleLocation']
+              : undefined,
+          secondarySidebarToggleLocation:
+            typeof values['general.secondarySidebarToggleLocation'] === 'string'
+              ? values['general.secondarySidebarToggleLocation']
+              : undefined,
+        }),
+        regionVisibility,
+      ),
       false,
     );
   }

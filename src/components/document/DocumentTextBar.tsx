@@ -3,6 +3,7 @@ import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
@@ -255,12 +256,12 @@ export function DocumentTextBar({
         className="flex items-center gap-1 text-xs text-muted-foreground"
       >
         {label}
-        <input
+        <ColorPicker
+          compact
           id={`document-text-${field}`}
-          type="color"
-          className="h-7 w-9 rounded border border-border bg-transparent"
+          label={label}
           value={object[field]}
-          onChange={(event) => patch({ [field]: event.target.value })}
+          onChange={(value) => patch({ [field]: value })}
         />
       </label>
     ) : null;

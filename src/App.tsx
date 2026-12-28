@@ -1,8 +1,7 @@
-import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createTRPCClient, httpBatchLink } from '@trpc/client';
 import { DockviewReact, themeDark, themeLight } from 'dockview-react';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { Plus } from '@/components/AnimatedIcon';
 import { AppFooter } from '@/components/AppFooter';
 import { AppSidebar } from '@/components/AppSidebar';
 import { ClipboardSync } from '@/components/ClipboardSync';
@@ -17,18 +16,9 @@ import { MruSwitcher } from '@/components/MruSwitcher';
 import { FloatingOmnibar } from '@/components/Omnibar';
 import { PanelErrorBoundary } from '@/components/PanelStates';
 import { PinnedAppsHost } from '@/components/PinnedApps';
-import { PANEL_ICONS } from '@/components/panel-icons';
+import { SecondaryEmptyHints } from '@/components/SecondaryEmptyHints';
 import { ShellLayoutProvider } from '@/components/ShellLayout';
 import { TitleBar } from '@/components/TitleBar';
-import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { Toaster } from '@/components/ui/toast';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -36,6 +26,7 @@ import { WindowModeIndicator } from '@/components/WindowModeIndicator';
 import { WindowOverview } from '@/components/WindowOverview';
 import { registerShellViewCommands, type ShellHelpSection } from '@/hooks/shell-view-commands';
 import { registerShellWindowCommands } from '@/hooks/shell-window-commands';
+import { useLayoutSync } from '@/hooks/use-layout-sync';
 import { currentAccountEpoch, isCurrentAccount, setCurrentAccount } from '@/lib/account-epoch';
 import { useSession } from '@/lib/auth-client';
 import { installClipboardCapture, useClipboardManagerOpen } from '@/lib/clipboard';
@@ -90,13 +81,8 @@ import {
   initLayout,
   isSecondaryLocation,
   isSecondarySidebarSide,
-  loadLayout,
-  openPanelInSecondary,
-  openPanelInSecondarySidebar,
   PANEL_IDS,
-  panelTitle,
   prefetchPanelsOnIdle,
-  setLayoutSyncHandler,
   setSecondaryPanelLocation,
   setSecondarySidebarSide,
   setSecondarySidebarVisible,
@@ -107,9 +93,6 @@ import {
 
 import { PALETTE_OPEN_EVENT } from '@/lib/palette/palette-open-request';
 import { recordShellPanelActivation } from '@/lib/panel-history';
-import { advanceSaveBase } from '@/lib/save-queue/advance-save-base';
-import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
-import { saveWithConflictRetry } from '@/lib/save-queue/save-with-conflict-retry';
 import {
   applySettings,
   getSettingsValues,
@@ -132,218 +115,13 @@ import {
   profileChain,
 } from '@/lib/theme-stack';
 import { resolveToastDurationMs } from '@/lib/toast/resolve-toast-duration';
-import { TRPCProvider, useTRPC, useTRPCClient } from '@/lib/trpc';
+import { TRPCProvider, useTRPCClient } from '@/lib/trpc';
 import { useFileWatch } from '@/lib/watch';
 import { useWindowTitle } from '@/lib/window-title/use-window-title';
 import { preferredProfileForScheme } from '@/lib/workbench-options/preferred-profile-for-scheme';
 import { resolveSecondarySidebarDefaultVisibility } from '@/lib/workbench-options/resolve-secondary-sidebar-default-visibility';
 import type { AppRouter } from '@/server/trpc';
-import { type LayoutBlob, useAppStore } from '@/store/app-store';
-
-/**
- * Layout persistence: localStorage gives instant restore; when signed in the
- * layout also syncs to Postgres tied to the account — loaded on sign-in when
- * the server copy is newer, saved (debounced) on every layout change.
- */
-function useLayoutSync() {
-  const trpc = useTRPC();
-  const client = useTRPCClient();
-  const { data: session } = useSession();
-  const userId = session?.user.id ?? null;
-  const appliedFor = useRef<string | null>(null);
-  // Layout writes sequence through one revisioned queue; the debounce
-  // only decides when to enqueue (docs/plans/async-ownership.md).
-  const layoutQueueRef = useRef(createRevisionedSaveQueue());
-  const layoutBaseRef = useRef<string | undefined>(undefined);
-  const enqueueLayoutSave = useCallback(
-    (blob: LayoutBlob) => {
-      const epoch = currentAccountEpoch();
-      const queue = layoutQueueRef.current;
-      queue.enqueue(async () => {
-        if (!isCurrentAccount(epoch)) return;
-        reportSyncStart();
-        // A 409 means the stored layout moved past our base (another
-        // tab/device, or our own earlier save): re-read the current
-        // base and retry this blob against it silently instead of
-        // surfacing a conflict for a layout the user is looking at.
-        const result = await saveWithConflictRetry(
-          (baseUpdatedAt) => client.layouts.save.mutate({ data: { ...blob }, baseUpdatedAt }),
-          async () => (await client.layouts.get.query()).updatedAt ?? undefined,
-          layoutBaseRef.current,
-        );
-        reportSyncSuccess();
-        layoutBaseRef.current = advanceSaveBase(layoutBaseRef.current, result.updatedAt);
-        if (isCurrentAccount(epoch)) {
-          useAppStore.setState({ layoutUpdatedAt: result.updatedAt });
-        }
-      });
-      void queue.flush().catch((error: unknown) => {
-        // Offline / conflict / signed out mid-save: local copy stands,
-        // sync-status element shows which.
-        reportSyncFailure(error);
-      });
-    },
-    [client],
-  );
-
-  const serverLayout = useQuery({
-    ...trpc.layouts.get.queryOptions(),
-    enabled: Boolean(userId),
-  });
-
-  useEffect(() => {
-    if (!userId) {
-      setLayoutSyncHandler(null);
-      appliedFor.current = null;
-      return;
-    }
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    setLayoutSyncHandler((blob: LayoutBlob) => {
-      if (timer) clearTimeout(timer);
-      timer = setTimeout(() => enqueueLayoutSave(blob), 800);
-    });
-    return () => {
-      if (timer) clearTimeout(timer);
-      setLayoutSyncHandler(null);
-    };
-  }, [userId, enqueueLayoutSave]);
-
-  useEffect(() => {
-    if (!userId || serverLayout.isPending) return;
-    if (!serverLayout.data?.data || !serverLayout.data.updatedAt) {
-      const local = useAppStore.getState().layoutBlob;
-      if (local && appliedFor.current !== `${userId}:empty`) {
-        appliedFor.current = `${userId}:empty`;
-        enqueueLayoutSave(local);
-      }
-      return;
-    }
-    const key = `${userId}:${serverLayout.data.updatedAt}`;
-    if (appliedFor.current === key) return;
-    appliedFor.current = key;
-    layoutBaseRef.current = advanceSaveBase(layoutBaseRef.current, serverLayout.data.updatedAt);
-    const localUpdatedAt = useAppStore.getState().layoutUpdatedAt;
-    const serverNewer =
-      !localUpdatedAt ||
-      new Date(serverLayout.data.updatedAt).getTime() > new Date(localUpdatedAt).getTime();
-    if (serverNewer && loadLayout(serverLayout.data.data)) {
-      useAppStore
-        .getState()
-        .setLayoutBlob(serverLayout.data.data as LayoutBlob, serverLayout.data.updatedAt);
-    } else if (!serverNewer) {
-      // Local copy is newer: push it up so the account catches up.
-      const local = useAppStore.getState().layoutBlob;
-      if (local) enqueueLayoutSave(local);
-    }
-  }, [userId, serverLayout.data, serverLayout.isPending, enqueueLayoutSave]);
-}
-
-/**
- * Empty edge area (secondary panel / secondary sidebar): hint + "+"
- * tab-type dropdown, overlaid on the edge group's content area (below
- * its tab bar). The tab bar's own + (GroupHeaderActions) works too;
- * this is the discoverable empty state. Default is empty — no panel
- * is auto-opened here.
- */
-function EdgeAreaEmptyHint({
-  name,
-  open,
-  empty,
-  location,
-  size,
-  onOpenPanel,
-}: {
-  /** e.g. 'Secondary panel' / 'Secondary sidebar'. */
-  name: string;
-  open: boolean;
-  empty: boolean;
-  location: 'bottom' | 'right' | 'left' | 'top';
-  size: number;
-  onOpenPanel: (id: (typeof PANEL_IDS)[number]) => void;
-}) {
-  if (!open || !empty || size <= 0) return null;
-  // Exact content box of the area card (index.css): the edge slot is
-  // padded half --main-gap, the card border is --border-width, and the
-  // header (always on top) is --tabbar-height tall including its
-  // border. Centring in the raw slot instead left the hint half a gap
-  // + half a header off the visible content area.
-  const inset = 'calc(var(--main-gap) / 2 + var(--border-width))';
-  const belowHeader = 'calc(var(--main-gap) / 2 + var(--tabbar-height))';
-  const contentHeight = `calc(${size}px - var(--main-gap) - var(--border-width) - var(--tabbar-height))`;
-  const contentWidth = `calc(${size}px - var(--main-gap) - 2 * var(--border-width))`;
-  const style: React.CSSProperties =
-    location === 'bottom'
-      ? { left: inset, right: inset, bottom: inset, height: contentHeight }
-      : location === 'top'
-        ? { left: inset, right: inset, top: belowHeader, height: contentHeight }
-        : location === 'left'
-          ? { left: inset, top: belowHeader, bottom: inset, width: contentWidth }
-          : { right: inset, top: belowHeader, bottom: inset, width: contentWidth };
-  return (
-    <div
-      className="pointer-events-none absolute z-10 flex flex-col items-center justify-center gap-2 overflow-hidden px-4 text-center"
-      style={style}
-    >
-      <p className="max-w-xs text-sm text-muted-foreground">
-        {name} is empty. Drag a tab here, or add one:
-      </p>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button variant="outline" size="sm" className="pointer-events-auto">
-              <Plus className="size-4" /> Add tab
-            </Button>
-          }
-        />
-        <DropdownMenuContent align="center" className="w-52">
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>Open in {name.toLowerCase()}</DropdownMenuLabel>
-            {PANEL_IDS.map((id) => {
-              const Icon = PANEL_ICONS[id];
-              return (
-                <DropdownMenuItem key={id} onClick={() => onOpenPanel(id)}>
-                  <Icon className="size-4" animateOnHover />
-                  {panelTitle(id)}
-                </DropdownMenuItem>
-              );
-            })}
-          </DropdownMenuGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
-  );
-}
-
-function SecondaryEmptyHints() {
-  const panelOpen = useAppStore((state) => state.secondaryOpen);
-  const panelEmpty = useAppStore((state) => state.secondaryEmpty);
-  const panelLocation = useAppStore((state) => state.secondaryLocation);
-  const panelSize = useAppStore((state) => state.secondarySize);
-  const sidebarOpen = useAppStore((state) => state.secondarySidebarOpen);
-  const sidebarEmpty = useAppStore((state) => state.secondarySidebarEmpty);
-  const sidebarSide = useAppStore((state) => state.secondarySidebarSide);
-  const sidebarSize = useAppStore((state) => state.secondarySidebarSize);
-  return (
-    <>
-      <EdgeAreaEmptyHint
-        name="Secondary panel"
-        open={panelOpen}
-        empty={panelEmpty}
-        location={panelLocation}
-        size={panelSize}
-        onOpenPanel={openPanelInSecondary}
-      />
-      <EdgeAreaEmptyHint
-        name="Secondary sidebar"
-        open={sidebarOpen}
-        empty={sidebarEmpty}
-        location={sidebarSide}
-        size={sidebarSize}
-        onOpenPanel={openPanelInSecondarySidebar}
-      />
-    </>
-  );
-}
+import { useAppStore } from '@/store/app-store';
 
 function DockflowShell() {
   const [paletteOpen, setPaletteOpen] = useState(false);

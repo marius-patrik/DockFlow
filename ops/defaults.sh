@@ -44,6 +44,18 @@ PANDOC_BIN=${PANDOC_BIN:-$DOCKFLOW_TOOLS_DIR/pandoc-$DOCKFLOW_PANDOC_VERSION/bin
 TYPST_BIN=${TYPST_BIN:-$DOCKFLOW_TOOLS_DIR/typst-$DOCKFLOW_TYPST_TARGET/typst}
 DOCKFLOW_NGSPICE_BIN=${DOCKFLOW_NGSPICE_BIN:-$DOCKFLOW_TOOLS_DIR/ngspice/usr/bin/ngspice}
 GH_BIN=${GH_BIN:-/usr/bin/gh}
+# Music acquisition tools ensure-stack.sh reinstalls after a VM
+# replacement (TODO row 64): yt-dlp standalone release binary, aria2
+# Ubuntu .debs extracted with an LD_LIBRARY_PATH wrapper.
+YT_DLP_BIN=${YT_DLP_BIN:-$DOCKFLOW_TOOLS_DIR/music/yt-dlp}
+DOCKFLOW_YT_DLP_ASSET=${DOCKFLOW_YT_DLP_ASSET:-yt-dlp_linux}
+ARIA2_BIN=${ARIA2_BIN:-$DOCKFLOW_TOOLS_DIR/aria2/aria2c}
+# CAD kernel venv (OCP/OpenCascade) ensure-stack.sh rebuilds when
+# missing or import-broken; DOCKFLOW_SKIP_CAD_VENV=1 opts out (the
+# pip install is large and only needed for CAD recompute).
+DOCKFLOW_CAD_VENV_DIR=${DOCKFLOW_CAD_VENV_DIR:-$DOCKFLOW_TOOLS_DIR/cad-venv}
+DOCKFLOW_CAD_OCP_PACKAGE=${DOCKFLOW_CAD_OCP_PACKAGE:-cadquery-ocp==8.0.1.2.0}
+DOCKFLOW_PYTHON_BIN=${DOCKFLOW_PYTHON_BIN:-python3}
 
 # Reverse SSH tunnel (ops/tunnel.sh): remote host's
 # $DOCKFLOW_TUNNEL_REMOTE_BIND:$DOCKFLOW_TUNNEL_REMOTE_PORT forwards to

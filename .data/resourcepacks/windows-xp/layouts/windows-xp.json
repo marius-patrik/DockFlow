@@ -152,6 +152,9 @@
     "appearance.material": "flat",
     "general.soundEnabled": true,
     "general.soundVolume": 35,
-    "editor.fontFamily": "'Lucida Console', 'Courier New', monospace"
+    "editor.fontFamily": "'Lucida Console', 'Courier New', monospace",
+    "appearance.titlebarVisible": true,
+    "appearance.statusbarVisible": false,
+    "appearance.sidebarVisible": true
   }
 }

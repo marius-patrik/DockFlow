@@ -161,4 +161,13 @@ describe('settings search tokenisation and section identity', () => {
     expect(matchesSettingQuery(field, undefined, 'aether')).toBe(true);
     expect(scoreSettingMatch(field, undefined, 'strasse')).toBeGreaterThan(0);
   });
+
+  test('titlebar/status bar/sidebar visibility is findable', () => {
+    expect(keysFor('titlebar')).toContain('appearance.titlebarVisible');
+    expect(topKeyFor('titlebar')).toBe('appearance.titlebarVisible');
+    expect(keysFor('show titlebar')).toContain('appearance.titlebarVisible');
+    expect(keysFor('enable title bar')).toContain('appearance.titlebarVisible');
+    expect(keysFor('status bar')).toContain('appearance.statusbarVisible');
+    expect(keysFor('sidebar')).toContain('appearance.sidebarVisible');
+  });
 });

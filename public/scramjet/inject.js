@@ -82,14 +82,19 @@
       interface: {
         codecEncode: self.__dockflowBrowserTransport.codecEncode,
         codecDecode: self.__dockflowBrowserTransport.codecDecode,
+        // Versioned URLs, in sync with sw.js: asset responses are
+        // cached for a day, and the bundled scramjet build (embedded
+        // wasm + synchronous setWasm) must not be masked by a stale
+        // plain-build copy — page-side JS rewriting needs the wasm.
         getInjectScripts: (_meta, _handler, _htmlcontext, script) => [
-          script('/scramjet/transport.js'),
-          script('/api/browser/assets/scramjet.js'),
-          script('/scramjet/inject.js'),
+          script('/scramjet/transport.js?v=2'),
+          script('/api/browser/assets/scramjet.js?v=bundled-1'),
+          script('/scramjet/inject.js?v=2'),
         ],
         getWorkerInjectScripts: () =>
-          'importScripts("/scramjet/transport.js","/api/browser/assets/scramjet.js",' +
-          '"/scramjet/inject.js?worker=' +
+          'importScripts("/scramjet/transport.js?v=2",' +
+          '"/api/browser/assets/scramjet.js?v=bundled-1",' +
+          '"/scramjet/inject.js?v=2&worker=' +
           init.profile +
           '");',
       },

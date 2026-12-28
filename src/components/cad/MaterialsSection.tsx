@@ -1,5 +1,6 @@
 import { Plus, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import {
@@ -273,12 +274,11 @@ export function MaterialsSection({
           Appearance follows physical material
         </label>
         <div className="mt-1 flex items-center gap-2">
-          <input
-            type="color"
-            aria-label="Appearance colour"
-            className="h-7 w-10 shrink-0 rounded border border-border bg-transparent"
+          <ColorPicker
+            compact
+            label="Appearance colour"
             value={appearance.color}
-            onChange={(event) => editAppearance({ color: event.target.value })}
+            onChange={(value) => editAppearance({ color: value })}
           />
           <span className="text-xs text-muted-foreground">
             {appearance.name} {appearance.color}

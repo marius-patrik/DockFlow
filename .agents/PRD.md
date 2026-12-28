@@ -11,18 +11,22 @@
 >
 > Last backfilled: 2026-12-27, from `.agents/AGENTS.md`, `README.md`, `TODO.md`,
 > `.agents/notes/parity/*`, git history (scaffold 2026-12-27 → `48401ab`), and the
-> code. Owner: Patrik. Name "Dockflow" is a placeholder chosen by Assistant;
-> Patrik has not specified a final name/purpose statement.
+> code. Owner: Patrik. Dockflow is the ratified target product and
+> name (Patrik 2026-12-28), licensed AGPL-3.0-only (`LICENSE` at repo
+> root); the native shell lives in `apps/native/`.
 
 ## 1. Vision
 
-One desktop-style workspace that replaces the pile of separate apps Patrik
-works in: code editor, file explorer, git/GitHub client, terminal, database
+One desktop-style workspace, built for anyone, that replaces the pile of
+separate apps its user works in: code editor, file explorer, git/GitHub client, terminal, database
 client, diagram editor, AI chat + coding agents, web browser, password/
 passkey keychain, and office documents (Word/Excel/PowerPoint parity) —
 all in a single dockable shell, all state synced per account, all heavy
 processing on the server so the client is a thin frontend that can run
-anywhere (browser tab today, Tauri desktop build later).
+anywhere (browser tab today, Tauri native shell in `apps/native/`).
+Current target (Patrik 2026-12-28): finish everything already started,
+start nothing new, and land a `main` release with `dev` green and the
+live client verified panel by panel.
 
 The bar is not "a demo of each": each app aims at parity with the best
 dedicated tool (VS Code, TablePlus, 1Password, Word/Excel/PowerPoint),
@@ -30,13 +34,16 @@ tracked feature-by-feature where that matters (`docs/parity/`).
 
 ## 2. Users
 
-- **Primary (only, today): Patrik.** Technical, terse, stacks requirements
-  mid-task, pushes back on claimed limitations, wants dependency choices
-  discussed before features are added. Works from his Mac; Dockflow dev
-  runs on Muse's VM, live client at `http://127.0.0.1:5173` (reverse SSH
-  tunnel) and tailnet-only `https://mac.taildbbf82.ts.net:8443`.
-- Future multi-user is not a goal; per-account data separation exists
-  because auth exists, not because of a SaaS plan.
+- **Primary today: Patrik** (Hradec Králové, Europe/Prague — the
+  timezone defaults and timestamps assume). Technical, terse, stacks
+  requirements mid-task, pushes back on claimed limitations, wants
+  dependency choices discussed before features are added. Works from
+  his Mac; Dockflow dev runs on Muse's VM, live client at
+  `http://127.0.0.1:5173` (reverse SSH tunnel) and tailnet-only
+  `https://mac.taildbbf82.ts.net:8443`.
+- The app is for anyone: per-account data separation and self-hosting
+  are product requirements (AGPL-3.0-only), with no owner/assistant
+  special cases; a public multi-tenant SaaS is still a non-goal (§10).
 
 ## 3. Product principles (binding, from Patrik)
 
@@ -56,7 +63,7 @@ tracked feature-by-feature where that matters (`docs/parity/`).
    The context menu is fully customisable per target type (show/hide/
    rename/reorder/regroup, submenu structure, custom command/panel/file/
    URL/shell actions) via Settings → Context menu and the stackable
-   `context-menu.json` profile layer.
+   `context-menu.yaml` resource-pack layer.
 5. **Unified chrome.** Sidebar/titlebar/statusbar are one shell surface,
    no borders between them; main area is a rounded inset card; one uniform
    spacing token governs every gap/margin/padding (no stacked
@@ -101,11 +108,11 @@ tracked feature-by-feature where that matters (`docs/parity/`).
 | Highlight styles: fill (default) / bottom-line / top-line / side-line / border / dot / glow, theme vars, applied UI-wide | done |
 | `+` button in every tab bar (all tab types, opens in that group), alignment setting; layout controls flush right, no border | done |
 | Parametric theming: 125+ variables, 9 groups + Shell, dark/light defaults, presets/import/export, react-colorful picker everywhere (no native colour inputs); Monaco/xterm/Mermaid/Dockview follow vars; Monaco chrome/syntax/widgets derived from shell palette + per-profile editor vars, shared `useMonacoOptions` (font/density/motion) on every Monaco surface | done |
-| Stacking themes + profiles (ADR-0024): profile = folder of JSONs (profile/layout/color/ui-icons/file-icons/context-menu), built-in Dockflow/VS Code (Dark/Light Modern exact-match layers, plan `docs/plans/vscode-profile.md`, parity `docs/parity/vscode.md`)/Claude/ChatGPT/macOS/Windows, no profile special-case components (general customisation options only), ordered stack editor, settings scoped per profile (switch restores each profile's own settings, plan `docs/plans/settings-per-profile.md`), folder/zip import-export, VS Code theme import, icon packs/mappings/custom SVG uploads | partial (built + smoke/headless verified; server restart needed for data/profiles folder mirroring) |
+| Stacking themes + profiles (ADR-0024): profile = resource pack of YAML layers in `.data/resourcepacks/<pack>/` (languages/layouts/profiles/icons/themes), built-in Dockflow/VS Code (Dark/Light Modern exact-match layers, plan `docs/plans/vscode-profile.md`, parity `docs/parity/vscode.md`)/Claude/ChatGPT/macOS/Windows/Windows XP/Zed, no profile special-case components (general customisation options only), ordered stack editor, settings scoped per profile (switch restores each profile's own settings, plan `docs/plans/settings-per-profile.md`), folder/zip import-export, VS Code theme import, icon packs/mappings/custom SVG uploads | partial (built + smoke/headless verified; server restart needed for data/profiles folder mirroring) |
 | Density (compact/comfortable/spacious) actually scales rows/controls/menus/tables/bars; accent colour derives primary/ring/tints/selection | done |
 | Animated icons (Lucide Animated) everywhere an equivalent exists, parent-hover trigger, reduced-motion, `appearance.animateIcons` toggle | done |
-| i18n EN/CS/SK (i18next), language button location setting | done |
-| Settings: schema in repo-root `settings.json`, custom renderer, shadcn field + zod, in-panel section nav, JSON view, keybindings rebindable, pinned editor, theme editor; lazy sections (instant open) | done |
+| i18n EN/CS/SK (i18next, `src/i18n/` today), language button location setting; translations migrate into resource packs (`.data/resourcepacks/<pack>/languages/`, plan `docs/plans/language-pack-format.md`) | done (pack migration planned) |
+| Settings: schema in repo-root `settings.yaml`, custom renderer, shadcn field + zod, in-panel section nav, JSON view, keybindings rebindable, pinned editor, theme editor; lazy sections (instant open) | done |
 | Async ownership (ADR-0027): revisioned save queue for Document/Diagram/Settings/Layout (single-flight, coalescing, delete tombstone), `baseUpdatedAt` optimistic concurrency on whole-record saves, per-account settings/clipboard mirrors + account epoch guards, vault lock epoch (key/plaintext cleared on vault change), deterministic shell-layout ids (settings writes keep shell mounted) | done (smoke 30/30; API restart needed for server precondition) |
 | Clipboard: cut/copy/paste/select-all in right-click menus everywhere with correct enablement; history manager (text/rich/image, pin/search/delete/re-copy, `mod+shift+v`), persisted per account, sensitive copies excluded | done |
 | Context menus, tooltips (custom, never native `title=`), keybinding registry — all contribution systems | done |
@@ -185,7 +192,7 @@ verbatim, never dropped. Templates, SVG/PNG export, library
 localStorage + Postgres, opens blank untitled, lazy-loaded (instant open).
 Gaps: full Mermaid grammar ↔ visual round-trip beyond flowcharts.
 
-### 5.8 Chat + AI — partial
+### 5.8 Chat + AI — partial (rename to Agent decided, pending; code/layouts still say Chat)
 - **Models:** LiteLLM gateway (127.0.0.1:4000, 9 placeholder models,
   starts with zero provider keys) + AI SDK streaming chat, conversation
   sidebar, attachments ≤10 MB, stop/regenerate/edit-last, model picker +
@@ -961,15 +968,16 @@ Document), pop-out windows.
 
 ## 6. Architecture requirements
 
-- Stack: Bun, React 19, TypeScript, Rsbuild, Tauri (desktop; never
-  Electron), Dockview, Zustand, i18next, Tailwind 4 + shadcn Base UI Nova
+- Licence AGPL-3.0-only (`LICENSE`). Stack: Bun, React 19, TypeScript,
+  Rsbuild, Tauri native shell in `apps/native/` (never Electron), Dockview, Zustand, i18next, Tailwind 4 + shadcn Base UI Nova
   (33 ui primitives in use; toast/field are the Base UI forms), Biome, tRPC 11 +
   TanStack Query, Drizzle. ADR-0001…0006.
 - Plain PostgreSQL (embedded cluster on VM), never Supabase. ADR-0002.
 - Dev topology: Rsbuild 127.0.0.1:5173 proxies `/api` → Bun API
   127.0.0.1:3001; LiteLLM 127.0.0.1:4000; everything binds VM localhost;
   Mac access via private tunnel + tailnet-only Tailscale Serve. No public
-  exposure, no GitHub push, no Docker on Mac without Patrik's instruction.
+  exposure of the dev stack; every commit pushed straight to GitHub
+  (local branches always match remote).
 - Remote: managed per-account Tailscale client (userspace tailscaled,
   serve HTTPS share link/QR, funnel opt-in) merged with SSH host
   management in the Remote tab (docs/plans/remote-tailscale.md, ADR-0032);
@@ -1030,11 +1038,14 @@ Document), pop-out windows.
 
 ## 9. Roadmap
 
-1. **Fix GitHub device-flow login** (reported failing 2026-12-27).
+1. **Finish + release** (Patrik 2026-12-28): drain everything started,
+   `dev` green, live client verified, `main` release. GitHub device-flow
+   login is verified working (2026-12-27).
 2. **Chat provider key** — Patrik adds key to `.env`; verify models +
    streaming end-to-end. ACP real agents once CLIs/keys exist.
-3. **Sheet + Slide** — Patrik picks stack, then implement top-down against
-   `docs/parity/` (server processing). Document parity verification pass.
+   Chat → Agent rename lands as its own slice.
+3. **Sheet + Slide + Document parity** — stacks chosen and built;
+   continue top-down against `docs/parity/` (server processing).
 4. **Companion browser extension** (deferred by Patrik, build later):
    strips X-Frame-Options/CSP frame-ancestors in his real browser →
    real-origin iframes; DRM/passkeys/antibot solved natively; bridges
@@ -1080,13 +1091,21 @@ parity: `docs/parity/sheet.md`. Slice 1 landed 2026-12-27.
 
 ## 11. Open questions
 
-- Final product name/purpose statement (Patrik).
-- Sheet/Slide stack choice (Univer + custom Slide recommended).
 - Whether `.md/.txt/.html` opening in Document (not Code) is wanted.
 - Toolbar-actions element missing from default layout — wanted back?
 - Audit 2026-12-27 (`docs/AUDIT.md`): browser tab load failure, security
   items, spacing leftovers, perf — fix order proposed there.
 - Audit test accounts in DB — delete or keep as fixtures?
+- Broader standards plan: deferred to later (Patrik 2026-12-28); the
+  `standards-audit` gate in AGENTS.md binds today.
+- Top-level `plugins/` tree: plan-only, no plugin runtime yet.
+
+## Appendix — superseded status fragments
+
+Historical fragments below duplicate §4/§5 headings with older counts;
+the sections above are canonical. Kept until a dedupe slice merges any
+unique slice inventory upward.
+
 | App version display: Settings header + `app-version` shell element (Dockflow title bar, VS Code status bar by default, other profiles skip; `general.appVersionFormat`), version single-sourced from package.json (`docs/plans/app-version-display.md`) | done |
 | Omnibar contribution system: active panel drives omnibar (files, settings, chat send, DB tables, code+symbols, diagrams, git, GitHub, terminal, browser address, keychain, document); `Cmd+K` global palette, navigator select sets context (panel vs Workspace, no scope pill in the bar), Escape returns, `mod+l` focus; placement header/statusbar/sidebar/hidden/floating | done |
 tracked in `docs/parity/document.md` (789 items, 304 checked; §6 Layout + Arrange, §9 Review, §10 View, §11 Fields landed). ADR-0016.

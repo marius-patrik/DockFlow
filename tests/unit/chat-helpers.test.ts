@@ -56,6 +56,8 @@ describe('chat helpers', () => {
         model: null,
         kind: 'assistant',
         agentId: null,
+        lastSeq: 9,
+        lastReadSeq: 4,
         createdAt,
         updatedAt,
       }),
@@ -65,6 +67,9 @@ describe('chat helpers', () => {
       model: null,
       kind: 'assistant',
       agentId: null,
+      lastSeq: 9,
+      lastReadSeq: 4,
+      unreadCount: 5,
       createdAt: '2026-12-27T10:00:00.000Z',
       updatedAt: '2026-12-27T11:00:00.000Z',
     });

@@ -7,6 +7,7 @@
 
 export { DEFAULT_BROWSER_CONFIG } from './browser-engine/browser-engine-config';
 export { BrowserEngineError } from './browser-engine/browser-engine-error';
+export { browserFrameName } from './browser-engine/browser-frame-name';
 export { browserPanelId } from './browser-engine/browser-panel-id';
 export type { BrowserTabState } from './browser-engine/browser-tab-state';
 export { clearBrowserSiteData } from './browser-engine/clear-browser-site-data';

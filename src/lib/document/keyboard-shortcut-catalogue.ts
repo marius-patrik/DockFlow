@@ -34,6 +34,11 @@ export interface DocumentShortcut {
   category: ShortcutCategory;
   /** Default binding, registry format (`mod+shift+w`, `f12`). */
   binding: string;
+  /**
+   * Web-shell default when the Word binding is browser-reserved
+   * (TODO 55: Mod+L/J never reach the page); native keeps `binding`.
+   */
+  webBinding?: string;
   labels: Record<ShortcutLocale, string>;
   /**
    * Browser/Tiptap already performs this at the Word default binding
@@ -618,12 +623,20 @@ const ROWS: Row[] = [
   ['en-dash', 'symbols', 'mod+alt+shift+-', 'En dash', 'Krátká pomlčka', 'Krátka pomlčka'],
 ];
 
+const WEB_BINDINGS: Record<string, string> = {
+  'align-left': 'mod+alt+shift+l',
+  'align-center': 'mod+alt+shift+e',
+  'align-right': 'mod+alt+shift+r',
+  'align-justify': 'mod+alt+shift+j',
+};
+
 export const DOCUMENT_SHORTCUTS: DocumentShortcut[] = ROWS.map(
   ([slug, category, binding, en, cs, sk, native]) => ({
     id: `document.${slug}`,
     slug,
     category,
     binding,
+    ...(WEB_BINDINGS[slug] ? { webBinding: WEB_BINDINGS[slug] } : {}),
     labels: { en, cs, sk },
     native: native ?? false,
   }),

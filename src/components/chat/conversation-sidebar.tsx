@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -169,18 +170,20 @@ export function ConversationSidebar(props: ConversationSidebarProps) {
                   <MessageSquare /> {t('newChat')}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuLabel>{t('agents')}</DropdownMenuLabel>
-                {agents.map((agent) => (
-                  <DropdownMenuItem
-                    key={agent.id}
-                    onClick={() => void createConversation('acp', agent)}
-                  >
-                    <Bot /> {agent.label}
-                  </DropdownMenuItem>
-                ))}
-                {agents.length === 0 ? (
-                  <DropdownMenuItem disabled>No agents available</DropdownMenuItem>
-                ) : null}
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel>{t('agents')}</DropdownMenuLabel>
+                  {agents.map((agent) => (
+                    <DropdownMenuItem
+                      key={agent.id}
+                      onClick={() => void createConversation('acp', agent)}
+                    >
+                      <Bot /> {agent.label}
+                    </DropdownMenuItem>
+                  ))}
+                  {agents.length === 0 ? (
+                    <DropdownMenuItem disabled>No agents available</DropdownMenuItem>
+                  ) : null}
+                </DropdownMenuGroup>
               </DropdownMenuContent>
             </DropdownMenu>
             <Tip content="Hide conversations sidebar">
