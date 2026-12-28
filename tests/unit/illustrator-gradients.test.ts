@@ -275,3 +275,15 @@ describe('document ops + normalisation + SVG', () => {
     expect(linear).toContain('offset="0.25"');
   });
 });
+      opacity: 1,
+      blendMode: 'normal',
+      shape: 'rectangle',
+    } as unknown as VectorNode;
+        opacity: 1,
+        blendMode: 'normal',
+        shape: 'rectangle',
+      } as unknown as VectorNode,
+        opacity: 1,
+        blendMode: 'normal',
+        shape: 'rectangle',
+      } as unknown as VectorNode,

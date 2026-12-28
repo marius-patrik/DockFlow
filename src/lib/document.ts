@@ -1,3 +1,4 @@
+import { normalizeDocumentDesign } from '@/lib/document/design';
 import { normalizeHeaderFooter } from '@/lib/document/header-footer';
 import {
   gutterMarginAdjust,
@@ -363,6 +364,7 @@ export function normalizePageSetup(value: unknown): DocumentPageSetup {
           pageNumbers: raw.pageNumbers !== false,
         })
       : undefined,
+    design: raw.design ? normalizeDocumentDesign(raw.design) : undefined,
   };
 }
 

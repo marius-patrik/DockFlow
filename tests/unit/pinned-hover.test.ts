@@ -110,3 +110,5 @@ describe('settings, profile data, theme vars', () => {
     expect(source).not.toMatch(/profile\s*===|===\s*['"](windows|macos|vscode)['"]/);
   });
 });
+    const windows = JSON.parse(readFileSync('.data/resourcepacks/windows/layouts/windows.json', 'utf8'));
+    const macos = JSON.parse(readFileSync('.data/resourcepacks/macos/layouts/macos.json', 'utf8'));

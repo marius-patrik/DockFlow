@@ -107,21 +107,21 @@
 - [x] Rotation metadata (phone videos) honoured; manual rotate override — slice 38: geometry plan honours metadata, manual override wins (incl. clearing), §8 display rotate
 - [x] Codec not browser-decodable → transparent server transcode, no user action — slice 38: codec plan direct only when client-probed, unknown codecs attempt transcode, never refused
 
-## 4. Audio Codecs & Tracks (decode)
+## 4. Audio Codecs & Tracks (decode) — slice 39: catalogue (`src/lib/video-audio-codecs.ts`), classify/plan/layout/track-selection engine, Audio codecs sidebar section, `video.audioCodec*` auto-MCP
 
-- [ ] AAC (LC/HE-AAC v1/v2), MP3, MP2, Opus, Vorbis, FLAC, ALAC
-- [ ] AC-3, E-AC-3 (Dolby Digital Plus), DTS, DTS-HD MA, DTS:X status
-- [ ] TrueHD/Atmos status, PCM (all depths/rates), ADPCM variants
-- [ ] WMA/WMA Pro, RealAudio status, AMR-NB/WB, GSM, Speex
-- [ ] Multiple audio tracks: switch mid-playback without restart/seek loss
-- [ ] Track language/title/codec/channel labels from container metadata
-- [ ] Default/forced track selection rules (language preference order)
-- [ ] External audio file load (dub/commentary) with delay adjustment
-- [ ] Audio track disable (mute-video-only playback)
-- [ ] Channel layouts: mono→7.1, downmix to stereo/headphones correctly
-- [ ] Sample rates 8–192 kHz, bit depths 16/24/32, float
-- [ ] ReplayGain / loudness normalisation (track + album, EBU R128, §12)
-- [ ] Bitstream passthrough status documented (browser/Tauri limits, §30)
+- [x] AAC (LC/HE-AAC v1/v2), MP3, MP2, Opus, Vorbis, FLAC, ALAC — slice 39: catalogue + HE-AAC SBR/PS detection, direct where client-probed else transparent transcode, `video.audioCodecPlan`
+- [x] AC-3, E-AC-3 (Dolby Digital Plus), DTS, DTS-HD MA, DTS:X status — slice 39: DTS:X object status stated in Audio codecs section, core/HD-MA bed decodes server-side
+- [x] TrueHD/Atmos status, PCM (all depths/rates), ADPCM variants — slice 39: Atmos object status + channel-bed decode; PCM/ADPCM catalogue families
+- [x] WMA/WMA Pro, RealAudio status, AMR-NB/WB, GSM, Speex — slice 39: catalogue families, RealAudio/WMA-Lossless status stated
+- [ ] Multiple audio tracks: switch mid-playback without restart/seek loss — partial slice 39: toolbar track switch reopens session at position (no seek loss); seamless in-session switch remains
+- [x] Track language/title/codec/channel labels from container metadata — slice 39: `formatAudioTrackLabel` in toolbar submenu + selection readout
+- [x] Default/forced track selection rules (language preference order) — slice 39: `selectAudioTrack` language order, default tie-break, forced never overrides preference
+- [ ] External audio file load (dub/commentary) with delay adjustment — partial slice 39: `externalAudioPlan` delay clamp + ffmpeg filter, `video.audioExternalPlan`; file-load transport remains
+- [x] Audio track disable (mute-video-only playback) — slice 39: `audioStream: -1` sentinel, pipeline never direct, ffmpeg maps no audio, toolbar None entry
+- [x] Channel layouts: mono→7.1, downmix to stereo/headphones correctly — slice 39: `channelLayoutPlan` ITU BS.775 coefficients, server downmix in plan
+- [x] Sample rates 8–192 kHz, bit depths 16/24/32, float — slice 39: sample-format facts + telephony-upsample/hi-res plan reasons
+- [x] ReplayGain / loudness normalisation (track + album, EBU R128, §12) — slice 12 chain + slice 39 `replayGainPlan` track/album peak-capped decision
+- [x] Bitstream passthrough status documented (browser/Tauri limits, §30) — slice 39: passthrough status in every codec plan + Audio codecs section
 
 ## 5. Playback Controls
 

@@ -2149,3 +2149,67 @@ export function DocumentFilePanel(props: { params: { path: string }; api?: { id:
 }
 
 export { documentPathFromPanelId };
+import { Code2, FilePlus2, FileText, Save } from 'lucide-react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { loadDefaultDesign } from '@/components/document/DocumentDesignBar';
+  DOCUMENT_APP_MODE_KEY,
+  type DocumentAppMode,
+  resolveDocumentAppMode,
+} from '@/lib/resolve-document-app-mode';
+  const stateRef = useRef({ mode, docJson, sources, pageSetup, comments, customStyles, title });
+  stateRef.current = { mode, docJson, sources, pageSetup, comments, customStyles, title };
+        } else if (source.kind === 'untitled') {
+          // Design > Set as default: new documents seed from the
+          // stored template design (docs/plans/document-design.md).
+          const defaultDesign = loadDefaultDesign();
+          if (defaultDesign) {
+            setPageSetup({
+              ...DEFAULT_DOCUMENT_PAGE_SETUP,
+              design: defaultDesign,
+              fontFamily: defaultDesign.defaults.fontFamily,
+              fontSizePt: defaultDesign.defaults.fontSizePt,
+// Code mode (Monaco) loads on first switch, keeping rich Document fast.
+const UntitledCodeEditor = lazy(() =>
+  import('./EditorPanel').then((module) => ({ default: module.UntitledCodeEditor })),
+);
+ * Generic Document app (id `document`, legacy aliases `pdf` and the
+ * former Code panel `editor`). Two app modes — rich document and code
+ * buffer — switched from the titlebar; the legacy `editor` tab restores
+ * in code mode. Listens for `dockflow:open-document` and the legacy
+ * browser handoff `dockflow:open-pdf`, consuming pending sources.
+  const [appMode, setAppMode] = useState<DocumentAppMode>(() => {
+    let stored: string | null = null;
+      stored = localStorage.getItem(DOCUMENT_APP_MODE_KEY);
+      // ignore
+    return resolveDocumentAppMode(panelId, stored);
+  const switchAppMode = (next: DocumentAppMode) => {
+    setAppMode(next);
+      localStorage.setItem(DOCUMENT_APP_MODE_KEY, next);
+      // ignore
+          id: 'document.app-mode.rich',
+          label: t('document.appModeRich', 'Document'),
+          icon: FileText,
+          checked: appMode === 'rich',
+          onSelect: () => switchAppMode('rich'),
+          id: 'document.app-mode.code',
+          label: t('document.appModeCode', 'Code'),
+          icon: Code2,
+          checked: appMode === 'code',
+          onSelect: () => switchAppMode('code'),
+        id: 'document.app-mode.toggle',
+          appMode === 'code'
+            ? t('document.appModeRich', 'Document')
+            : t('document.appModeCode', 'Code'),
+        icon: appMode === 'code' ? FileText : Code2,
+        onSelect: () => switchAppMode(appMode === 'code' ? 'rich' : 'code'),
+      // An opened document always lands in rich mode.
+      setAppMode('rich');
+  if (appMode === 'code') {
+      <Suspense
+        fallback={
+          <div className="flex h-full flex-col gap-3 p-4" role="status" aria-label="Loading code…">
+            <div className="h-4 w-40 animate-pulse rounded-md bg-muted" />
+            <div className="min-h-0 flex-1 animate-pulse rounded-md bg-muted" />
+      >
+        <UntitledCodeEditor panelId={panelId} />
+      </Suspense>

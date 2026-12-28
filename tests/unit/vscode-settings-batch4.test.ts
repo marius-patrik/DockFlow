@@ -1,0 +1,79 @@
+import { describe, expect, test } from 'bun:test';
+import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
+import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
+import {
+  resolveExtensionsAutoUpdate,
+  resolveIgnoreRecommendations,
+  resolveTelemetryLevel,
+  resolveUpdateChannel,
+  resolveWalkthroughsOpenOnInstall,
+  telemetryAllows,
+  watcherChangeSurvives,
+  welcomeExtrasVisible,
+} from '@/lib/workbench-options/resolve-settings-batch4';
+import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
+import schemaJson from '../../settings.json';
+
+const KEYS = [
+  'files.watcherExclude',
+  'workbench.welcomePage.walkthroughs.openOnInstall',
+  'telemetry.telemetryLevel',
+  'update.channel',
+  'extensions.autoUpdate',
+  'extensions.ignoreRecommendations',
+] as const;
+
+describe('settings batch 4 resolvers', () => {
+  test('telemetry / update / extensions junk defaults', () => {
+    expect(resolveTelemetryLevel('all')).toBe('all');
+    expect(resolveTelemetryLevel('junk')).toBe('off');
+    expect(resolveTelemetryLevel(undefined)).toBe('off');
+    expect(resolveUpdateChannel('insider')).toBe('insider');
+    expect(resolveUpdateChannel(42)).toBe('stable');
+    expect(resolveExtensionsAutoUpdate('onlyEnabledExtensions')).toBe('onlyEnabledExtensions');
+    expect(resolveExtensionsAutoUpdate(false)).toBe('false');
+    expect(resolveExtensionsAutoUpdate('junk')).toBe('true');
+    expect(resolveIgnoreRecommendations(true)).toBe(true);
+    expect(resolveIgnoreRecommendations('yes')).toBe(false);
+    expect(resolveWalkthroughsOpenOnInstall(false)).toBe(false);
+    expect(resolveWalkthroughsOpenOnInstall(undefined)).toBe(true);
+  });
+  test('telemetry predicate', () => {
+    expect(telemetryAllows('off', 'error')).toBe(false);
+    expect(telemetryAllows('error', 'error')).toBe(true);
+    expect(telemetryAllows('error', 'usage')).toBe(false);
+    expect(telemetryAllows('crash', 'crash')).toBe(true);
+    expect(telemetryAllows('all', 'usage')).toBe(true);
+    expect(telemetryAllows('junk', 'usage')).toBe(false);
+  });
+  test('welcome extras gate', () => {
+    expect(welcomeExtrasVisible(true, false)).toBe(true);
+    expect(welcomeExtrasVisible(false, false)).toBe(false);
+    expect(welcomeExtrasVisible(true, true)).toBe(false);
+    expect(welcomeExtrasVisible(undefined, false)).toBe(true);
+  });
+  test('watcher exclude filtering', () => {
+    const exclude = '**/.git/objects/**,**/node_modules/*/**';
+    expect(watcherChangeSurvives(exclude, ['node_modules/react/index.js'])).toBe(false);
+    expect(watcherChangeSurvives(exclude, ['.git/objects/ab/cdef'])).toBe(false);
+    expect(watcherChangeSurvives(exclude, ['src/app.ts'])).toBe(true);
+    expect(watcherChangeSurvives(exclude, ['node_modules/react/index.js', 'src/app.ts'])).toBe(
+      true,
+    );
+    expect(watcherChangeSurvives('', ['src/app.ts'])).toBe(true);
+    expect(watcherChangeSurvives(exclude, [])).toBe(false);
+    expect(watcherChangeSurvives(exclude, undefined)).toBe(true);
+    expect(watcherChangeSurvives(42, ['src/app.ts'])).toBe(true);
+  });
+  test('schema/defaults/theme-managed contract', () => {
+    const fields = new Map<string, { default: unknown }>();
+    for (const section of schemaJson.sections)
+      for (const field of section.fields) fields.set(field.key, field);
+    for (const key of KEYS) {
+      expect(fields.has(key)).toBe(true);
+      expect(fields.get(key)?.default).toEqual(SETTING_DEFAULTS[key]);
+      expect(WORKSPACE_SETTING_KEYS).toContain(key);
+      expect(THEME_MANAGED_KEYS).toContain(key);
+    }
+  });
+});

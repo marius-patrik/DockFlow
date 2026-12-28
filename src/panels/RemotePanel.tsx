@@ -18,6 +18,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
+import type { HostAuthMethod, HostInfo } from '@/lib/host-types';
+import { useVaultStore } from '@/lib/keychain-vault/use-vault-store';
+import { openPanel } from '@/lib/layout';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 
@@ -45,6 +48,11 @@ export function RemotePanel() {
   const [hostName, setHostName] = useState('');
   const [hostAddress, setHostAddress] = useState('');
   const [hostUser, setHostUser] = useState('');
+  const [hostPort, setHostPort] = useState('22');
+  const [hostAuth, setHostAuth] = useState<HostAuthMethod>('agent');
+  const [hostCredentialItem, setHostCredentialItem] = useState('');
+  const vaultItems = useVaultStore((state) => state.items);
+  const vaultStatus = useVaultStore((state) => state.status);
   const [netcheck, setNetcheck] = useState<string | null>(null);
   const [taildropTarget, setTaildropTarget] = useState('');
   const [routesText, setRoutesText] = useState<string | null>(null);
@@ -257,6 +265,23 @@ export function RemotePanel() {
     }),
   );
 
+  const setCredential = useMutation(trpc.hosts.setCredential.mutationOptions({ onError }));
+  const connectShell = async (host: HostInfo) => {
+    if (typeof host.id !== 'number') return;
+    if (host.authMethod === 'keychain-key' || host.authMethod === 'keychain-password') {
+      const item = vaultItems.find((i) => i.record.id === host.credentialItemId);
+      if (!item) { toast.add({ title: t('hosts.unlockKeychain') }); return; }
+      const payload = item.payload as { secret?: string; password?: string; passphrase?: string };
+      await setCredential.mutateAsync({
+        hostId: host.id,
+        kind: host.authMethod === 'keychain-key' ? 'key' : 'password',
+        secret: host.authMethod === 'keychain-key' ? (payload.secret ?? '') : (payload.password ?? ''),
+        passphrase: payload.passphrase || undefined,
+      });
+    }
+    sessionStorage.setItem('dockflow-terminal-host', String(host.id));
+    openPanel('terminal');
+  };
   const shareUrl = status.data?.shareUrl ?? null;
   useEffect(() => {
     if (!shareUrl) {
@@ -860,6 +885,9 @@ export function RemotePanel() {
                   )}
                   {host.kind === 'ssh' ? (
                     <>
+                      <Button variant="ghost" size="sm" onClick={() => void connectShell(host)}>
+                        {t('hosts.shell')}
+                      </Button>
                       <Button
                         variant="ghost"
                         size="sm"
@@ -903,6 +931,21 @@ export function RemotePanel() {
               aria-label={t('hosts.username')}
               className="w-32"
             />
+            <Input value={hostPort} onChange={(e) => setHostPort(e.target.value)} placeholder={t('hosts.port')} aria-label={t('hosts.port')} className="w-20" inputMode="numeric" />
+            <select value={hostAuth} onChange={(e) => setHostAuth(e.target.value as HostAuthMethod)} aria-label={t('hosts.authMethod')} className="h-9 rounded-md border bg-transparent px-2 text-sm">
+              <option value="agent">{t('hosts.authAgent')}</option>
+              <option value="identity-file">{t('hosts.authIdentityFile')}</option>
+              <option value="keychain-key">{t('hosts.authKeychainKey')}</option>
+              <option value="keychain-password">{t('hosts.authKeychainPassword')}</option>
+            </select>
+            {hostAuth.startsWith('keychain') ? (
+              <select value={hostCredentialItem} onChange={(e) => setHostCredentialItem(e.target.value)} aria-label={t('hosts.credentialItem')} className="h-9 rounded-md border bg-transparent px-2 text-sm">
+                <option value="">{vaultStatus === 'unlocked' ? t('hosts.credentialItem') : t('hosts.unlockKeychain')}</option>
+                {vaultItems.filter((i) => i.record.type === (hostAuth === 'keychain-key' ? 'key' : 'login')).map((i) => (
+                  <option key={i.record.id} value={i.record.id}>{i.record.title}</option>
+                ))}
+              </select>
+            ) : null}
             <Button
               disabled={!hostName || !hostAddress || createHost.isPending}
               onClick={() =>
@@ -910,7 +953,9 @@ export function RemotePanel() {
                   name: hostName,
                   hostname: hostAddress,
                   username: hostUser || null,
-                  port: 22,
+                  port: Number(hostPort) || 22,
+                  authMethod: hostAuth,
+                  credentialItemId: hostCredentialItem || null,
                 })
               }
             >
