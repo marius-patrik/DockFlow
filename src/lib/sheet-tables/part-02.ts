@@ -23,15 +23,14 @@ export function resolveSpec(
   let columnFrom: string | undefined;
   let columnTo: string | undefined;
   const spec = inner.trim();
-  const applyItem = (raw: string): boolean => {
+  const parseItem = (raw: string): TableItem | null => {
     const value = unwrapBracket(raw).trim().toLowerCase();
-    if (value === '#all') item = 'all';
-    else if (value === '#data') item = 'data';
-    else if (value === '#headers') item = 'headers';
-    else if (value === '#totals') item = 'totals';
-    else if (value === '#this row' || value === '@') item = 'thisRow';
-    else return false;
-    return true;
+    if (value === '#all') return 'all';
+    if (value === '#data') return 'data';
+    if (value === '#headers') return 'headers';
+    if (value === '#totals') return 'totals';
+    if (value === '#this row' || value === '@') return 'thisRow';
+    return null;
   };
   if (spec.startsWith('@') && !spec.startsWith('@[')) {
     item = 'thisRow';
@@ -46,7 +45,11 @@ export function resolveSpec(
       columnTo = unescapeColumnName(unwrapBracket(parts[1] as string));
     } else {
       for (const part of parts) {
-        if (applyItem(part)) continue;
+        const parsedItem = parseItem(part);
+        if (parsedItem) {
+          item = parsedItem;
+          continue;
+        }
         const value = unwrapBracket(part);
         if (value.startsWith('@')) {
           item = 'thisRow';
@@ -59,8 +62,10 @@ export function resolveSpec(
         }
       }
     }
-  } else if (!applyItem(spec)) {
-    columnFrom = unescapeColumnName(spec);
+  } else {
+    const parsedItem = parseItem(spec);
+    if (parsedItem) item = parsedItem;
+    else columnFrom = unescapeColumnName(spec);
   }
   const dataStart = table.range.startRow + (table.headerRow ? 1 : 0);
   const dataEnd = table.range.endRow - (table.totalRow ? 1 : 0);

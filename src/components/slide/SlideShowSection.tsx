@@ -114,6 +114,7 @@ export function SlideShowSection(props: SlideShowSectionProps) {
       {s.slidesMode === 'range' && (
         <div className="grid grid-cols-2 gap-1">
           <NumericInput
+            id="slide-show-range-from"
             aria-label="From"
             value={s.rangeFrom}
             min={1}
@@ -122,6 +123,7 @@ export function SlideShowSection(props: SlideShowSectionProps) {
             onChange={(v) => set({ rangeFrom: v })}
           />
           <NumericInput
+            id="slide-show-range-to"
             aria-label="To"
             value={s.rangeTo}
             min={1}

@@ -105,8 +105,9 @@ describe('slide design (slice 15)', () => {
     expect(ideas.some((i) => i.id === 'title-layout')).toBe(true);
     const themeIdea = ideas.find((i) => i.kind === 'theme');
     expect(themeIdea).toBeDefined();
-    const applied = applyDesignIdea(deck, 0, themeIdea as never);
-    expect(applied.theme.name).toBe(themeIdea?.themeName);
+    if (!themeIdea) throw new Error('theme idea missing');
+    const applied = applyDesignIdea(deck, 0, themeIdea);
+    expect(applied.theme.name).toBe(themeIdea.themeName ?? '');
     const dismissed = { ...deck, designIdeasDismissed: ['title-layout'] };
     expect(designIdeas(dismissed, 0).some((i) => i.id === 'title-layout')).toBe(false);
     expect(designIdeas(deck, 0, 1)[0].id).not.toBe(ideas[0].id);

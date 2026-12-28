@@ -167,8 +167,6 @@ export function useSheetPanel() {
   const autoSumCells = useMutation(trpc.sheet.autoSum.mutationOptions());
   const formatCells = useMutation(trpc.sheet.format.mutationOptions());
   const mergeCellsMut = useMutation(trpc.sheet.mergeCells.mutationOptions());
-  const upsertNamedCellStyleMut = useMutation(trpc.sheet.upsertNamedCellStyle.mutationOptions());
-  const mergeNamedCellStylesMut = useMutation(trpc.sheet.mergeNamedCellStyles.mutationOptions());
   const applyCellStyleMut = useMutation(trpc.sheet.applyCellStyle.mutationOptions());
   const upsertCellStyleMut = useMutation(trpc.sheet.upsertCellStyle.mutationOptions());
   const duplicateCellStyleMut = useMutation(trpc.sheet.duplicateCellStyle.mutationOptions());
@@ -251,21 +249,22 @@ export function useSheetPanel() {
   const flashFillMut = useMutation(trpc.sheet.flashFill.mutationOptions());
   const forecastPreviewMut = useMutation(trpc.sheet.forecastPreview.mutationOptions());
   const createForecastSheetMut = useMutation(trpc.sheet.createForecastSheet.mutationOptions());
-  const reviewMutations: Record<ReviewAction, { mutateAsync: (input: never) => Promise<never> }> = {
-    addComment: useMutation(trpc.sheet.addComment.mutationOptions()),
-    replyComment: useMutation(trpc.sheet.replyComment.mutationOptions()),
-    deleteComment: useMutation(trpc.sheet.deleteComment.mutationOptions()),
-    setCommentResolved: useMutation(trpc.sheet.setCommentResolved.mutationOptions()),
-    addNote: useMutation(trpc.sheet.addNote.mutationOptions()),
-    editNote: useMutation(trpc.sheet.editNote.mutationOptions()),
-    deleteNote: useMutation(trpc.sheet.deleteNote.mutationOptions()),
-    convertNotes: useMutation(trpc.sheet.convertNotesToComments.mutationOptions()),
-    commentNavigation: useMutation(trpc.sheet.commentNavigation.mutationOptions()),
-    workbookStatistics: useMutation(trpc.sheet.workbookStatistics.mutationOptions()),
-    reviewAccessibility: useMutation(trpc.sheet.reviewAccessibility.mutationOptions()),
-    setReviewSettings: useMutation(trpc.sheet.setReviewSettings.mutationOptions()),
-  };
-  const viewMutations: Record<ViewAction, { mutateAsync: (input: never) => Promise<never> }> = {
+  const reviewMutations: Record<ReviewAction, { mutateAsync: (input: never) => Promise<unknown> }> =
+    {
+      addComment: useMutation(trpc.sheet.addComment.mutationOptions()),
+      replyComment: useMutation(trpc.sheet.replyComment.mutationOptions()),
+      deleteComment: useMutation(trpc.sheet.deleteComment.mutationOptions()),
+      setCommentResolved: useMutation(trpc.sheet.setCommentResolved.mutationOptions()),
+      addNote: useMutation(trpc.sheet.addNote.mutationOptions()),
+      editNote: useMutation(trpc.sheet.editNote.mutationOptions()),
+      deleteNote: useMutation(trpc.sheet.deleteNote.mutationOptions()),
+      convertNotes: useMutation(trpc.sheet.convertNotesToComments.mutationOptions()),
+      commentNavigation: useMutation(trpc.sheet.commentNavigation.mutationOptions()),
+      workbookStatistics: useMutation(trpc.sheet.workbookStatistics.mutationOptions()),
+      reviewAccessibility: useMutation(trpc.sheet.reviewAccessibility.mutationOptions()),
+      setReviewSettings: useMutation(trpc.sheet.setReviewSettings.mutationOptions()),
+    };
+  const viewMutations: Record<ViewAction, { mutateAsync: (input: never) => Promise<unknown> }> = {
     setViewMode: useMutation(trpc.sheet.setViewMode.mutationOptions()),
     setViewToggles: useMutation(trpc.sheet.setViewToggles.mutationOptions()),
     setZoom: useMutation(trpc.sheet.setZoom.mutationOptions()),
@@ -293,7 +292,7 @@ export function useSheetPanel() {
   };
   const structureMutations: Record<
     SheetStructureOp,
-    { mutateAsync: (input: never) => Promise<{ workbook: SheetWorkbook }> }
+    { mutateAsync: (input: never) => Promise<unknown> }
   > = {
     insertCells: useMutation(trpc.sheet.insertCells.mutationOptions()),
     deleteCells: useMutation(trpc.sheet.deleteCells.mutationOptions()),
@@ -570,8 +569,6 @@ export function useSheetPanel() {
     autoSumCells,
     formatCells,
     mergeCellsMut,
-    upsertNamedCellStyleMut,
-    mergeNamedCellStylesMut,
     applyCellStyleMut,
     upsertCellStyleMut,
     duplicateCellStyleMut,
