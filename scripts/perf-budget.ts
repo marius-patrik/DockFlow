@@ -15,6 +15,7 @@ export const PERF_BUDGET = {
     paletteKeystroke: 50,
     tabSwitch: 50,
     panelOpen: 100,
+    shellInteractive: 2000,
   },
   /** Shell interactive budget (ms, navigation → DOMContentLoaded),
    * measured by scripts/latency-check.ts beside interaction latency. */

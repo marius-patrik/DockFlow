@@ -258,7 +258,7 @@ export function CreateDialog({
                 ))}
               </select>
               {templateError ? (
-                <span id="github-create-template-error" className="text-[11px] text-destructive">
+                <span id="github-create-template-error" className="text-xs text-destructive">
                   {templateError.message}
                 </span>
               ) : null}

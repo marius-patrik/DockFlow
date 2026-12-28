@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import {
   evaluateGreasePencil,
@@ -28,6 +29,8 @@ export function GreasePencilProperties({ document, onOperator }: Props) {
   const [brush, setBrush] = useState<GreasePencilBrush>('pencil');
   const [radius, setRadius] = useState(0.02);
   const [strength, setStrength] = useState(0.8);
+  const radiusId = useId();
+  const strengthId = useId();
   const [modifierType, setModifierType] = useState<string>('mirror');
   const [effectType, setEffectType] = useState<string>('blur');
   const drawing = useRef<Vec3[]>([]);
@@ -115,27 +118,27 @@ export function GreasePencilProperties({ document, onOperator }: Props) {
                 ))}
               </select>
             </label>
-            <label className="block text-xs text-muted-foreground">
+            <label htmlFor={radiusId} className="block text-xs text-muted-foreground">
               Radius
-              <input
-                type="number"
-                step="0.01"
-                min="0.001"
+              <NumericInput
+                id={radiusId}
+                step={0.001}
+                min={0.001}
                 className={selectClass}
                 value={radius}
-                onChange={(event) => setRadius(Number(event.target.value) || 0.02)}
+                onChange={setRadius}
               />
             </label>
-            <label className="block text-xs text-muted-foreground">
+            <label htmlFor={strengthId} className="block text-xs text-muted-foreground">
               Strength
-              <input
-                type="number"
-                step="0.1"
-                min="0"
-                max="1"
+              <NumericInput
+                id={strengthId}
+                step={0.1}
+                min={0}
+                max={1}
                 className={selectClass}
                 value={strength}
-                onChange={(event) => setStrength(Number(event.target.value) || 0)}
+                onChange={setStrength}
               />
             </label>
           </div>

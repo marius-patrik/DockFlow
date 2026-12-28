@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
+import { NumericInput } from '@/components/NumericInput';
 import type { Slide, SlideDeck, SlideShape, SlideViewSettings } from '@/lib/slide-model';
 import {
   addGuide,
@@ -282,18 +283,19 @@ export function SlideViewSection(props: SlideViewSectionProps) {
       {check(t('slide.viewSnapShapes'), s.snapToShapes, 'snapToShapes')}
       {check(t('slide.viewDisplayGrid'), s.displayGridOnScreen, 'displayGridOnScreen')}
       {check(t('slide.viewGridDefault'), s.gridDefaultForNew, 'gridDefaultForNew')}
-      <label className="flex flex-col gap-1 text-sm">
+      <div className="flex flex-col gap-1 text-sm">
         <span className="text-xs text-muted-foreground">{t('slide.viewGridSpacing')}</span>
-        <input
+        <NumericInput
           className={inputClass}
-          type="number"
           step={0.01}
           min={0.01}
           max={5}
+          unit="in"
+          aria-label={t('slide.viewGridSpacing')}
           value={s.gridSpacingIn}
-          onChange={(e) => set({ gridSpacingIn: Number(e.target.value) || 0.1 })}
+          onChange={(gridSpacingIn) => set({ gridSpacingIn })}
         />
-      </label>
+      </div>
       <div className="flex gap-2">
         <button
           type="button"
@@ -315,15 +317,13 @@ export function SlideViewSection(props: SlideViewSectionProps) {
           <span className="flex-1">
             {guide.orientation} · {guide.positionIn.toFixed(2)} in
           </span>
-          <input
-            type="number"
+          <NumericInput
             step={0.1}
-            className="w-20 rounded-md border bg-transparent px-1 py-1"
+            unit="in"
+            className="w-20 px-1 py-1"
             value={guide.positionIn}
             aria-label={t('slide.viewGuidePosition')}
-            onChange={(e) =>
-              props.onReplaceDeck(moveGuide(deck, guide.id, Number(e.target.value) || 0))
-            }
+            onChange={(positionIn) => props.onReplaceDeck(moveGuide(deck, guide.id, positionIn))}
           />
           <ColorPicker
             compact

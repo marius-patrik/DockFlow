@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { LAYER_BLEND_MODES, type LayerBlendMode } from '@/lib/image-layers';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
@@ -124,19 +125,18 @@ export function LayersSection({ doc }: { doc: Doc }) {
               ))}
             </select>
           </label>
-          <label className="flex items-center gap-1">
+          <div className="flex items-center gap-1">
             Opacity
-            <input
+            <NumericInput
               aria-label="Blend preview opacity"
               className={inputCls}
-              type="number"
               min={0}
               max={1}
               step={0.05}
               value={opacity}
-              onChange={(e) => setOpacity(Number(e.target.value))}
+              onChange={setOpacity}
             />
-          </label>
+          </div>
           <Button
             size="sm"
             variant="outline"

@@ -2,6 +2,7 @@
 
 import { Progress as ProgressPrimitive } from '@base-ui/react/progress';
 import { cn } from 'cn';
+import { resolveProgressDisplay } from '@/lib/progress/resolve-progress-display';
 
 function Progress({ className, children, value, ...props }: ProgressPrimitive.Root.Props) {
   return (
@@ -65,4 +66,44 @@ function ProgressValue({ className, ...props }: ProgressPrimitive.Value.Props) {
   );
 }
 
-export { Progress, ProgressIndicator, ProgressLabel, ProgressTrack, ProgressValue };
+/**
+ * Honest progress (UX §10): determinate bar + percent only when the
+ * total is measurable, stage label otherwise, ETA only when reliable.
+ */
+function HonestProgress({
+  done,
+  total,
+  stage,
+  elapsedMs,
+  className,
+}: {
+  done?: number | undefined;
+  total?: number | undefined;
+  stage?: string | undefined;
+  elapsedMs?: number | undefined;
+  className?: string | undefined;
+}) {
+  const display = resolveProgressDisplay({ done, total, stage, elapsedMs });
+  if (display.kind === 'indeterminate') {
+    return (
+      <div className={cn('flex flex-col gap-2', className)} role="status">
+        <Progress value={null} aria-label={display.stage ?? 'Working'} />
+        {display.stage ? (
+          <span className="text-sm text-muted-foreground">{display.stage}</span>
+        ) : null}
+      </div>
+    );
+  }
+  const eta =
+    display.etaMs !== null ? ` · about ${Math.max(1, Math.round(display.etaMs / 1000))}s left` : '';
+  return (
+    <div className={cn('flex flex-col gap-2', className)}>
+      <Progress value={display.percent} aria-label={stage ?? 'Progress'}>
+        <ProgressLabel>{stage ?? 'Progress'}</ProgressLabel>
+        <ProgressValue>{() => `${display.percent}%${eta}`}</ProgressValue>
+      </Progress>
+    </div>
+  );
+}
+
+export { HonestProgress, Progress, ProgressIndicator, ProgressLabel, ProgressTrack, ProgressValue };

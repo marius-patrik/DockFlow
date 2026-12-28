@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
 import { toast } from '@/components/ui/toast';
 import type { SheetCalculation, SheetWorkbook } from '@/lib/sheet-model';
 
@@ -128,28 +129,29 @@ export function SheetCalculationSection(props: Props) {
       </div>
       {current &&
         check(t('sheet.calculation.iterate'), current.iterate, (v) => patch({ iterate: v }))}
-      <label className={rowCls}>
+      <div className={rowCls}>
         <span>{t('sheet.calculation.maxIterations')}</span>
-        <input
-          className="w-20 rounded-md border bg-transparent px-1 py-1 text-xs"
-          type="number"
+        <NumericInput
+          className="h-7 w-20 px-1 text-xs"
           min={1}
           max={32767}
-          defaultValue={current?.maxIterations ?? 100}
-          onBlur={(e) => patch({ maxIterations: Number(e.target.value) || 100 })}
+          step={1}
+          aria-label={t('sheet.calculation.maxIterations')}
+          value={current?.maxIterations ?? 100}
+          onChange={(maxIterations) => patch({ maxIterations })}
         />
-      </label>
-      <label className={rowCls}>
+      </div>
+      <div className={rowCls}>
         <span>{t('sheet.calculation.maxChange')}</span>
-        <input
-          className="w-20 rounded-md border bg-transparent px-1 py-1 text-xs"
-          type="number"
-          step="0.0001"
-          min="0"
-          defaultValue={current?.maxChange ?? 0.001}
-          onBlur={(e) => patch({ maxChange: Number(e.target.value) || 0.001 })}
+        <NumericInput
+          className="h-7 w-20 px-1 text-xs"
+          min={0}
+          step={0.0001}
+          aria-label={t('sheet.calculation.maxChange')}
+          value={current?.maxChange ?? 0.001}
+          onChange={(maxChange) => patch({ maxChange })}
         />
-      </label>
+      </div>
       {current &&
         check(t('sheet.calculation.precisionAsDisplayed'), current.precisionAsDisplayed, (v) =>
           patch({ precisionAsDisplayed: v }),

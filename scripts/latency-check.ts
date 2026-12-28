@@ -76,6 +76,20 @@ try {
     }
   });
   await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 180_000 });
+  // Shell interactive (UX §10): first shell region painted and
+  // answering input — proxied by the statusbar/titlebar mounting.
+  await page.waitForSelector('[data-shell-region]', { timeout: 60_000 }).catch(() => undefined);
+  report('shell interactive', [Date.now() - navStart], PERF_BUDGET.latencyMs.shellInteractive);
+  await page.evaluate(() => {
+    const w = window as unknown as { __dockflowCls: { value: number; hadRecentInput: boolean }[] };
+    w.__dockflowCls = [];
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        const shift = entry as PerformanceEntry & { value: number; hadRecentInput: boolean };
+        w.__dockflowCls.push({ value: shift.value, hadRecentInput: shift.hadRecentInput });
+      }
+    }).observe({ type: 'layout-shift', buffered: true });
+  });
   await page.waitForTimeout(3000);
 
   // Load: navigation timing + transferred resource bytes, so a load
@@ -220,6 +234,20 @@ try {
         ? `CLS ${cls.toFixed(3)} (budget ${PERF_BUDGET.cls}, ` +
           `${shifts.filter((shift) => !shift.hadRecentInput).length} counted shifts)`
         : 'observer never ran (client unobserved)'),
+  );
+  // CLS on panel opens (UX §10): user-input shifts excluded by spec.
+  const clsEntries = await page
+    .evaluate(
+      () =>
+        (window as unknown as { __dockflowCls?: { value: number; hadRecentInput: boolean }[] })
+          .__dockflowCls ?? [],
+    )
+    .catch(() => []);
+  const cls = sumLayoutShift(clsEntries);
+  const clsVerdict = evaluateLatencyBudget(cls, PERF_BUDGET.cls);
+  if (clsVerdict === 'fail') failures++;
+  console.log(
+    `${clsVerdict === 'fail' ? 'FAIL' : clsVerdict === 'warn' ? 'warn' : 'ok  '} cls panel opens — ${cls.toFixed(3)} (budget ${PERF_BUDGET.cls})`,
   );
 } finally {
   await browser.close();
