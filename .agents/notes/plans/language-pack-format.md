@@ -1,8 +1,13 @@
 # Language packs — VS Code format, extended
 
 Status: plan (Patrik, 2026-12-27 23:32: “language packs should be
-swappable also vscode format if one exists”; 2026-12-28: translations
-live in resource packs). Planning only; nothing in this document is
+swappable also vscode format if one exists”; 2026-12-28 13:53–13:55:
+“translations belong in resourcepacks”, “each resource pack is
+suppused to get its own translations so ui text can differ”).
+Settled: translations live inside each resourcepack — there are no
+separate en/cs/sk language packs — so the same key renders with the
+active pack's wording (VS Code profile says VS Code's words, macOS
+profile says macOS's words, Dockflow says Dockflow's). Planning only; nothing in this document is
 implemented yet — EN/CS/SK still ship from `src/i18n/`, and every
 pack's `.data/resourcepacks/<pack>/languages/` is empty (`.gitkeep`)
 until the migration in §7 lands. Built-in packs land under
@@ -131,9 +136,17 @@ extension's bundle.
 
 ## 3. Canonical Dockflow pack
 
-A Dockflow language pack **is** a VS Code language-pack extension
+Every resourcepack carries its own translations under
+`.data/resourcepacks/<pack>/languages/<languageId>/` — one
+VS Code-shaped language pack per language the resourcepack speaks,
+so UI text differs per resourcepack by data, never by
+`if (profile === …)` code. The `dockflow` resourcepack is the
+complete reference wording; other packs override only the keys
+whose wording differs and inherit the rest (§4.3). A standalone
+Dockflow language pack **is** a VS Code language-pack extension
 directory, distributable as `.vsix`, `.zip`, a folder, or (for a
-single-file override) a bare `*.i18n.json`. Everything Dockflow adds
+single-file override) a bare `*.i18n.json`; installing one adds a
+language to every resourcepack through the same layering. Everything Dockflow adds
 lives under one top-level `dockflow` field in `package.json`, which
 VS Code ignores, plus conventions inside the standard files that stay
 valid for VS Code:
@@ -240,11 +253,16 @@ Dockflow layers per key, highest first:
 
 1. User string overrides (Settings → Language → customise strings;
    stored per account, exportable as a bare `*.i18n.json`).
-2. The selected pack for the active language.
-3. Additional enabled packs for the same language, in user order
-   (e.g. a community pack under an official one).
-4. Fallback chain from the pack/`Intl` (`sk-SK → sk → cs → en`).
-5. Built-in English source.
+2. Active resourcepack + active language
+   (`<pack>/languages/<languageId>/` — the pack's own wording).
+3. `dockflow` resourcepack + active language (complete reference
+   wording for every key the active pack does not override).
+4. Installed standalone language packs for the active language, in
+   user order (e.g. a community pack under an official one).
+5. Fallback chain from the pack/`Intl` (`sk-SK → sk → cs → en`),
+   applied at each layer above.
+6. `dockflow` resourcepack + English source; the key itself is the
+   final fallback and a validator error in shipped packs.
 
 Layering is the same stack model as themes/profiles: data layers over
 shared components, order user-visible and reorderable.
@@ -258,8 +276,10 @@ formatting. `general.language` becomes a BCP-47 id validated against
 installed packs (today's en/cs/sk keep working as ids). First run:
 match `navigator.languages` against installed packs by exact id, then
 language subtag, then English. Language stays a global user setting
-that profiles inherit (existing theme-stack rule); a profile may
-*recommend* a pack, never force one — no profile special cases.
+that profiles inherit (existing theme-stack rule); switching
+resourcepack re-resolves the same language through that pack's
+wording layer (§4.3) live, with no language change. A profile may
+*recommend* a language, never force one — no profile special cases.
 
 ### 4.5 Server strings
 
@@ -336,13 +356,18 @@ export → import → byte-stable messages, unknown fields preserved.
    hand where a segment spans panels, placeholder inventory). Mixed
    flat/nested keys normalise to dotted ids; the flattening already
    exists in `src/lib/i18n-parity/flatten-translations.ts`.
-2. **Built-in packs.** CS/SK resources convert to
-   resource-pack language folders
+2. **Built-in packs.** CS/SK resources convert to the `dockflow`
+   resourcepack's language folders
    (`.data/resourcepacks/dockflow/languages/cs/`, `.../sk/`, EN
    catalogue as `.../en/`) in canonical format; placeholder conversion
    `{{name}} → {name}`, plural suffixes introduced where CS/SK grammar
-   needs them. The i18n-parity test retargets at the pack files, so
-   the gate survives the move.
+   needs them. Every other built-in resourcepack (vscode, macos,
+   windows, windows-xp, claude, chatgpt, zed) gains
+   `languages/<languageId>/` override packs holding only keys whose
+   wording differs in that profile, seeded from that product's own
+   vocabulary. The i18n-parity test retargets at the `dockflow` pack
+   files (complete) and validates override packs as subsets with
+   matching placeholders, so the gate survives the move.
 3. **Runtime adapter.** `ensureLanguage()` generalises to
    `ensureLanguagePack(languageId)`: resolve layers (§4.3), convert
    placeholders/suffixes, `addResourceBundle` per namespace. The
@@ -387,7 +412,12 @@ working in EN/CS/SK throughout.
   contributions, zip-slip, placeholder mismatch, duplicate keys) is
   refused/reported per §5.
 - Parity gate on shipped packs (union of keys, placeholders, plural
-  categories present for CS/SK).
+  categories present for CS/SK in the `dockflow` pack; every other
+  resourcepack's override keys exist in the catalogue with matching
+  placeholders).
+- Wording test: a key overridden in the vscode pack renders VS
+  Code's wording under that resourcepack and Dockflow's wording
+  under the dockflow resourcepack, same language, live switch.
 - Headless: install a fixture pack (e.g. a partial German pack),
   switch live, shell + panel titles + settings render translated with
   English fallback on missing keys, `<html lang/dir>` correct,
