@@ -6,6 +6,7 @@ import { FeatureTipLine } from '@/components/FeatureTipLine';
 import { OnboardingProfilePicker } from '@/components/OnboardingProfilePicker';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { SetupChecklist } from '@/components/SetupChecklist';
+import { ShortcutChips } from '@/components/ShortcutChips';
 import { Button } from '@/components/ui/button';
 import { useSession } from '@/lib/auth-client';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
@@ -142,8 +143,7 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
             {t('launchpad.newDocument')}
           </Button>
           <Button variant="outline" size="sm" onClick={onOpenPalette}>
-            {t('launchpad.search')}{' '}
-            <kbd className="ml-1 text-xs text-muted-foreground">{paletteBinding}</kbd>
+            {t('launchpad.search')} <ShortcutChips label={paletteBinding} className="ml-1" />
           </Button>
         </div>
         {launchpad.returning ? (
@@ -237,15 +237,15 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
         className="grid shrink-0 grid-cols-[auto_auto] items-center gap-x-4 gap-y-1 text-left text-xs text-muted-foreground/70 [@media(max-height:900px)]:hidden"
       >
         <span>{t('launchpad.watermarkCommands')}</span>
-        <kbd>{paletteBinding}</kbd>
+        <ShortcutChips label={paletteBinding} />
         <span>{t('launchpad.watermarkFile')}</span>
-        <kbd>{paletteBinding}</kbd>
+        <ShortcutChips label={paletteBinding} />
         <span>{t('launchpad.watermarkTerminal')}</span>
-        <kbd>{terminalBinding}</kbd>
+        <ShortcutChips label={terminalBinding} />
         <span>{t('launchpad.watermarkSidebar')}</span>
-        <kbd>{sidebarBinding}</kbd>
+        <ShortcutChips label={sidebarBinding} />
         <span>{t('launchpad.watermarkZen')}</span>
-        <kbd>{zenBinding}</kbd>
+        <ShortcutChips label={zenBinding} />
       </div>
     </div>
   );
