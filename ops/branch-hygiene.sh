@@ -9,7 +9,9 @@ RUNNER=/home/hatch/workspace/projects/dockflow-wt/branch-hygiene-runner
 export PATH=/opt/hatch-image/bin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 export HOME=/home/hatch
 
-git -C "$REPO" fetch --prune origin '+refs/heads/*:refs/remotes/origin/*'
+# Parallel agents fetch too; ref-lock races are transient.
+git -C "$REPO" fetch --prune origin '+refs/heads/*:refs/remotes/origin/*' ||
+  { sleep 5; git -C "$REPO" fetch --prune origin '+refs/heads/*:refs/remotes/origin/*' || true; }
 if [ ! -e "$RUNNER/.git" ]; then
   mkdir -p "$(dirname "$RUNNER")"
   git -C "$REPO" worktree add --detach "$RUNNER" origin/dev
