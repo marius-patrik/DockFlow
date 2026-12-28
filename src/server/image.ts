@@ -102,6 +102,11 @@ import {
   TOOL_GROUPS,
   validateShortcutSet,
 } from '../lib/image-engine';
+import {
+  exportExtrasSummary,
+  lutFormatStatus,
+  searchExportExtrasCases,
+} from '../lib/image-export-extras';
 import { searchFilters } from '../lib/image-filter-catalogue';
 import { filtersSummary, searchFiltersCases } from '../lib/image-filters';
 import { historySummary, searchHistoryCases } from '../lib/image-history';
@@ -110,6 +115,7 @@ import {
   normalizeGeneratorHook,
   searchGeneratorCases,
 } from '../lib/image-generators';
+import { historySummary, searchHistoryCases } from '../lib/image-history';
 import {
   clipboardProfileDecision,
   ILLUSTRATOR_PASTE_OPTIONS,
@@ -353,6 +359,7 @@ import {
   renderMip,
   renderTile,
 } from './image-engine';
+import { exportColourLookup, exportPaths, packageDocument } from './image-export-extras';
 import { filterCatalogueSummary, verifyFilter, verifyFilters } from './image-filter-verification';
 import {
   applyFilterToLayer,
@@ -369,7 +376,6 @@ import {
   lutLayerPng,
   saveAccessibilityPrefs,
 } from './image-formats';
-import { historyPreview, historyProbe, historyReport, verifyHistory } from './image-history-verify';
 import {
   documentGeneratorState,
   exportArtboards,
@@ -382,6 +388,7 @@ import {
   runGenerators,
   saveGeneratorState,
 } from './image-generators';
+import { historyPreview, historyProbe, historyReport, verifyHistory } from './image-history-verify';
 import {
   importFromUrl,
   importProbe,
@@ -7275,6 +7282,49 @@ export const imageRouter = t.router({
         await saveGeneratorState(accountDir, state);
       }
       return { hooks: state.hooks };
+    }),
+  // --- Slice 38: export extras (§1) ---
+  exportExtrasCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => ({
+      cases: searchExportExtrasCases(input?.query ?? ''),
+      summary: exportExtrasSummary(),
+      lutFormats: (['cube', '3dl', 'look', 'icc'] as const).map(lutFormatStatus),
+    })),
+  exportColourLookup: protectedProcedure
+    .input(
+      idInput.extend({
+        format: z.enum(['cube', '3dl', 'look', 'icc']).optional(),
+        size: z.number().int().min(2).max(64).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      try {
+        return exportColourLookup(await load(ctx.session.user.id, input.id), {
+          format: input.format,
+          size: input.size,
+        });
+      } catch (e) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
+      }
+    }),
+  packageDocument: protectedProcedure
+    .input(idInput.extend({ folder: z.string().max(300).optional() }))
+    .mutation(async ({ ctx, input }) =>
+      packageDocument(dirFor(ctx.session.user.id), await load(ctx.session.user.id, input.id), {
+        folder: input.folder,
+      }),
+    ),
+  exportPaths: protectedProcedure
+    .input(idInput.extend({ format: z.enum(['ai', 'eps']).optional() }))
+    .mutation(async ({ ctx, input }) => {
+      try {
+        return await exportPaths(await load(ctx.session.user.id, input.id), {
+          format: input.format,
+        });
+      } catch (e) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
+      }
     }),
   verifyMatrices: protectedProcedure
     .input(

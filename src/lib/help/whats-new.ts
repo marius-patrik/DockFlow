@@ -23,6 +23,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'PCB canvas navigation: zoom stays anchored under your cursor, drag to box-select (left-to-right contained, right-to-left intersecting), click repeatedly to cycle overlapping pads/footprints/tracks, PageUp/PageDown switch copper layers, Shift+PageUp swaps the routing layer pair, M flips the board view for bottom-side work, and the ratsnest/zone-fill/footprint-text toggles now change the canvas',
     surface: 'PCB → Board canvas',
     target: { kind: 'panel', panelId: 'kicad' },
+      'Image export extras: export a colour lookup table (.cube/.3dl) baked from your adjustment layers, package a document with its linked assets and a fonts report, and export work paths to Illustrator (.ai/.eps)',
+    surface: 'Image → Package, LUT & paths',
+    target: { kind: 'panel', panelId: 'image' },
   },
   {
     date: '2026-12-28',
