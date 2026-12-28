@@ -15,6 +15,7 @@ import {
   surfaceDensityKey,
 } from '@/lib/density/resolve-surface-density';
 import { setBindingOverrides, setWhenClauseOverrides } from '@/lib/keybindings';
+import { migratePinnedPanels } from '@/lib/migrate-pinned-panels';
 import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
 import { setNotificationPreferences } from '@/lib/notification-preferences/notification-gate';
 import { resolveNotificationPreferences } from '@/lib/notification-preferences/resolve-notification-preferences';
@@ -147,40 +148,10 @@ export function mergeWithDefaults(rawValues: SettingsValues | null | undefined):
     // Non-schema extras that ride along in the same record (account-synced):
     // pinned panels + keybinding overrides.
     if (Array.isArray(values['general.pinnedPanels'])) {
-      merged['general.pinnedPanels'] = values['general.pinnedPanels'];
+      // Document + Code merge: legacy 'editor' pin becomes 'document'.
+      merged['general.pinnedPanels'] = migratePinnedPanels(values['general.pinnedPanels']);
     }
-    // One-time migration (audit UX 1): Document joins the pinned defaults.
-    // Accounts still on the exact old default list gain it; a customised
-    // list is untouched, and the marker makes a later unpin stick.
-    if (values['general.pinnedPanelsDocumentMigrated'] !== true) {
-      merged['general.pinnedPanelsDocumentMigrated'] = true;
-      const pinned = merged['general.pinnedPanels'];
-      const oldDefault = [
-        'files',
-        'git',
-        'github',
-        'editor',
-        'flow',
-        'data',
-        'chat',
-        'browser',
-        'keychain',
-        'terminal',
-      ];
-      if (
-        Array.isArray(pinned) &&
-        pinned.length === oldDefault.length &&
-        pinned.every((entry, index) => entry === oldDefault[index])
-      ) {
-        merged['general.pinnedPanels'] = [
-          ...oldDefault.slice(0, 6),
-          'document',
-          ...oldDefault.slice(6),
-        ];
-      }
-    } else {
-      merged['general.pinnedPanelsDocumentMigrated'] = true;
-    }
+    merged['general.pinnedPanelsDocumentMigrated'] = true;
     if (values['keybindings.overrides'] && typeof values['keybindings.overrides'] === 'object') {
       merged['keybindings.overrides'] = values['keybindings.overrides'];
     }
@@ -712,7 +683,7 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   }
   const pinned = values['general.pinnedPanels'];
   if (Array.isArray(pinned) && pinned.every((entry) => typeof entry === 'string')) {
-    store.setPinnedPanels(pinned as string[]);
+    store.setPinnedPanels(migratePinnedPanels(pinned));
   }
   // Omnibar/command-palette backdrop (default: none = blur disabled).
   const backdropStyle = values['general.omnibarBackdropStyle'];
@@ -832,3 +803,73 @@ export function updateSettingsValues(patch: SettingsValues): SettingsValues {
 export function confirmDestructiveEnabled(): boolean {
   return currentValues['general.confirmDestructive'] !== false;
 }
+  hotExitPromptsOnLeave,
+  preferredThemeMode,
+  resolveEditorActionsLocation,
+  resolveHotExit,
+  resolvePanelAlignment,
+  resolvePreferredThemeName,
+  resolveTerminalTabsEnabled,
+} from '@/lib/workbench-options/resolve-settings-batch3';
+  resolveExtensionsAutoUpdate,
+  resolveIgnoreRecommendations,
+  resolveTelemetryLevel,
+  resolveUpdateChannel,
+  resolveWalkthroughsOpenOnInstall,
+} from '@/lib/workbench-options/resolve-settings-batch4';
+import { resolveShowTabs } from '@/lib/workbench-options/resolve-show-tabs';
+ * Dynamic settings: the form schema lives in `settings.json` at the project
+let hotExitGuardInstalled = false;
+/** files.hotExit=off: prompt before leaving with dirty editors. */
+function ensureHotExitGuard(): void {
+  if (hotExitGuardInstalled || typeof window === 'undefined') return;
+  hotExitGuardInstalled = true;
+  window.addEventListener('beforeunload', (event) => {
+    const dirty = Object.values(useAppStore.getState().dirtyFiles ?? {}).filter(Boolean).length;
+    if (hotExitPromptsOnLeave(currentValues['files.hotExit'], dirty)) {
+      event.preventDefault();
+    // settings.json field, so a stored value is never dropped by the
+  const systemMode = (): 'dark' | 'light' =>
+    window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  const resolveTheme = (): 'dark' | 'light' => {
+    if (theme === 'light') return 'light';
+    if (theme !== 'system') return 'dark';
+    const mode = systemMode();
+    const preferred = resolvePreferredThemeName(
+      merged[
+        mode === 'dark' ? 'workbench.preferredDarkColorTheme' : 'workbench.preferredLightColorTheme'
+      ],
+      mode,
+    document.documentElement.dataset.preferredColorTheme = preferred;
+    return preferredThemeMode(preferred, mode);
+    'workbench.editor.showTabs' in values
+      ? merged['workbench.editor.showTabs']
+      : previousValues['workbench.editor.showTabs'];
+  document.documentElement.dataset.showTabs = resolveShowTabs(showTabsRaw);
+    merged['workbench.panel.alignment'],
+  document.documentElement.dataset.editorActionsLocation = resolveEditorActionsLocation(
+    merged['workbench.editor.editorActionsLocation'],
+  document.documentElement.dataset.terminalTabs = resolveTerminalTabsEnabled(
+    merged['terminal.integrated.tabs.enabled'],
+    ? 'on'
+    : 'off';
+  document.documentElement.dataset.hotExit = resolveHotExit(merged['files.hotExit']);
+  ensureHotExitGuard();
+  document.documentElement.dataset.walkthroughsOpenOnInstall = resolveWalkthroughsOpenOnInstall(
+    merged['workbench.welcomePage.walkthroughs.openOnInstall'],
+    ? 'on'
+    : 'off';
+  document.documentElement.dataset.telemetryLevel = resolveTelemetryLevel(
+    merged['telemetry.telemetryLevel'],
+  document.documentElement.dataset.updateChannel = resolveUpdateChannel(merged['update.channel']);
+  document.documentElement.dataset.extensionsAutoUpdate = resolveExtensionsAutoUpdate(
+    merged['extensions.autoUpdate'],
+  document.documentElement.dataset.extensionsIgnoreRecommendations = resolveIgnoreRecommendations(
+    merged['extensions.ignoreRecommendations'],
+    ? 'on'
+    : 'off';
+  // appearance.iconSize (px, 16 = stock) drives --icon-size so every
+  // lucide/animated icon follows the setting (index.css icon rules);
+  // a profile/theme --icon-size override still wins (applied last).
+  // the iconSize-derived --icon-size above; restore it unless the theme
+  // itself overrides --icon-size.

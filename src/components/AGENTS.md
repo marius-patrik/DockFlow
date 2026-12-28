@@ -27,3 +27,5 @@ This file adds only component-local gotchas; keep it short.
   the never-cleared `selectedFile`.
 - Vendor dirs (`hairline/`, `react-bits/`) are lint-exempt; edit
   them only for exact-optional widening / token colours.
+- `animateOnHover` belongs to the AnimatedIcon wrapper only; never
+  spread it into static lucide-react glyphs (DOM prop warning).
