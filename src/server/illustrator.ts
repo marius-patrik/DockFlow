@@ -176,6 +176,10 @@ function loadClipper(): Promise<ClipperModule> {
     // @ts-expect-error clipper2-wasm ships no types; shape is ClipperModule
     'clipper2-wasm/dist/es/clipper2z.js'
   ).then((m) => (m.default as () => Promise<ClipperModule>)());
+  // clipper2-wasm ships no types; shape is ClipperModule.
+  clipperPromise ??= import('clipper2-wasm/dist/es/clipper2z.js').then((m) =>
+    (m.default as () => Promise<ClipperModule>)(),
+  );
   return clipperPromise;
 }
 const toPaths = toClipperPaths;

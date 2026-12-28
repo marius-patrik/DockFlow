@@ -20,6 +20,8 @@ function seeded(): SheetWorkbook {
   sheet.cellData = {
     '0': { '0': { v: 'Head', t: 1 }, '1': { v: 1234.5, t: 2 } },
     '1': { '0': { v: 'x', t: 1 }, '1': { v: 0.25, t: 2 } },
+    '0': { '0': { v: 'Head', t: 1 }, '1': { v: 5, t: 2 } },
+    '1': { '0': { v: 'x', t: 1 }, '1': { v: 7, t: 2 } },
   };
   return workbook;
 }
@@ -124,6 +126,23 @@ describe('sheet cell styles engine', () => {
     expect(styleOf(empty.workbook, 2, 2)?.bg).toEqual({ rgb: '#ffc7ce' });
   });
 
+  test('apply materialises format + assignment; Normal clears first', () => {
+    const applied = applyCellStyle(seeded(), { range: 'A1:B1', styleName: 'Good' });
+    expect(applied.applied).toBe(2);
+    expect(styleOf(applied.workbook, 0, 0)?.bg).toEqual({ rgb: '#c6efce' });
+    expect(styleOf(applied.workbook, 0, 0)?.cl).toEqual({ rgb: '#006100' });
+    expect(applied.workbook.cellStyleAssignments['sheet-1']).toEqual({
+      '0,0': 'Good',
+      '0,1': 'Good',
+    });
+    expect(applied.workbook.cellStyles.map((s) => s.name)).toContain('Good');
+    const normal = applyCellStyle(applied.workbook, { range: 'A1', styleName: 'Normal' });
+    expect(styleOf(normal.workbook, 0, 0)?.bg).toBeUndefined();
+    // No assignment is Normal: applying it clears the assignment.
+    expect(normal.workbook.cellStyleAssignments['sheet-1']?.['0,0']).toBeUndefined();
+    expect(() => applyCellStyle(seeded(), { range: 'A1', styleName: 'Nope' })).toThrow();
+  });
+
   test('apply Normal clears assignment', () => {
     const styled = applyCellStyle(seeded(), { range: 'A1', styleName: 'Good' }).workbook;
     const cleared = applyCellStyle(styled, { range: 'A1', styleName: 'Normal' }).workbook;
@@ -160,6 +179,7 @@ describe('sheet cell styles engine', () => {
   });
 
   test('modify re-applies to assigned cells only (slice 15)', () => {
+  test('modify re-applies to assigned cells only (gallery view)', () => {
     const applied = applyCellStyle(seeded(), { range: 'A1', styleName: 'Good' }).workbook;
     const modified = upsertCellStyle(applied, {
       name: 'Good',
@@ -236,10 +256,14 @@ describe('sheet cell styles engine', () => {
         fontFamily: 'Georgia',
         fontSize: 14,
         bold: true,
+        italic: true,
         underline: 'double',
         fontColor: '#ff0000',
         fillColor: '#ffff00',
         border: { preset: 'all', style: 'medium', color: '#0000ff' },
+        horizontal: 'center',
+        vertical: 'middle',
+        wrap: true,
         numberFormat: '0.00%',
       },
     }).workbook;
@@ -315,6 +339,7 @@ describe('sheet cell styles engine', () => {
     expect(created.style.format.border?.style).toBe('medium');
     expect(created.style.protection).toEqual({ locked: false, hidden: true });
     expect(created.workbook.cellStyleAssignments['sheet-1']?.['0,0']).toBe('From A1');
+    expect(created.workbook.cellStyles.map((s) => s.name)).toContain('From A1');
     expect(() =>
       cellStyleFromSelection(created.workbook, { range: 'A1', name: 'From A1' }),
     ).toThrow();
@@ -380,6 +405,17 @@ describe('sheet cell styles engine', () => {
     expect(renamed.renamed).toEqual([{ from: 'Shared', to: 'Shared 2' }]);
     expect(listCellStyles(renamed.workbook).map((s) => s.name)).toContain('Shared 2');
   });
+  test('invalid names and ranges are rejected', () => {
+    expect(() => applyCellStyle(seeded(), { range: 'A1', styleName: '  ' })).toThrow('Invalid');
+    expect(() => applyCellStyle(seeded(), { range: 'nope', styleName: 'Good' })).toThrow(
+      'Invalid range',
+    );
+    expect(() => upsertCellStyle(seeded(), { name: '' })).toThrow('Invalid');
+    expect(() => cellStyleFromSelection(seeded(), { range: 'A1', name: 'Good' })).toThrow(
+      'already exists',
+    );
+  });
+
   test('invalid names and ranges are rejected', () => {
     expect(() => applyCellStyle(seeded(), { range: 'A1', styleName: '  ' })).toThrow('Invalid');
     expect(() => applyCellStyle(seeded(), { range: 'nope', styleName: 'Good' })).toThrow(
