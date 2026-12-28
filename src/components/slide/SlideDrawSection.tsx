@@ -61,6 +61,7 @@ export function SlideDrawSection(props: {
   const duration = replayDurationMs(slide.shapes);
   const pad = draw.touchMode ? 'px-3 py-2.5 text-sm' : 'px-2 py-1 text-xs';
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: replay loop restarts on play/speed/duration only; draw/props.onDraw are the loop's own output, adding them would restart it every frame
   useEffect(() => {
     if (!playing) return;
     const start = performance.now() - (draw.replayAtMs ?? 0) / speed;
@@ -76,7 +77,6 @@ export function SlideDrawSection(props: {
     };
     rafRef.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafRef.current);
-    // biome-ignore lint/correctness/useExhaustiveDependencies: replay loop reads latest draw via closure restart
   }, [playing, speed, duration]);
 
   const setPen = (pen: PenPreset) => props.onDraw({ ...draw, pen, tool: pen.tool });
@@ -110,7 +110,7 @@ export function SlideDrawSection(props: {
       {draw.tool && <p className="text-xs text-muted-foreground">Draw on the slide canvas.</p>}
       {draw.rulerReadout && <p className="text-xs">{draw.rulerReadout}</p>}
 
-      <div className="flex flex-wrap gap-1" role="group" aria-label="Pen sets">
+      <fieldset className="m-0 flex min-w-0 flex-wrap gap-1 border-0 p-0" aria-label="Pen sets">
         {[...PEN_PRESETS, ...draw.customPens].map((pen) => (
           <button
             key={pen.id}
@@ -131,7 +131,7 @@ export function SlideDrawSection(props: {
             {pen.label}
           </button>
         ))}
-      </div>
+      </fieldset>
       <div className="flex items-center gap-2">
         <ColorPicker
           value={draw.pen.color}

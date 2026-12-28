@@ -17,8 +17,10 @@ export function ShortcutChips({ label, className }: { label: string; className?:
       className={`inline-flex shrink-0 items-center gap-(--kbd-chord-gap) ${className ?? ''}`}
     >
       {strokes.map((keys, strokeIndex) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: static label, chords may repeat a stroke
         <KbdGroup key={strokeIndex} className="gap-(--kbd-gap)">
           {keys.map((key, keyIndex) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: static label, keys may repeat in a chord
             <Kbd key={keyIndex} aria-hidden="true">
               {key}
             </Kbd>
