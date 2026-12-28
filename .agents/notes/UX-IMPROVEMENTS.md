@@ -452,8 +452,15 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   profiles, keychain (encrypted) with restore verification.
 - [ ] **P1** Session safety: sign-out warns about unsynced/unsaved work;
   account switch never leaks the previous account's mirrors.
-- [ ] **P2** "Time machine" layout history: step back through workspace
-  arrangements.
+- [x] **P2** "Time machine" layout history: step back through workspace
+  arrangements. (TODO row 47 slice: every distinct arrangement saved
+  is recorded in a capped local ring (`src/lib/layout-history/`,
+  consecutive duplicates collapse, recording after stepping back
+  truncates the forward branch like undo); View menu Previous/Next
+  arrangement steps through it, toasting the position ("Arrangement
+  2 of 5") or explaining at either end; stepped arrangements persist
+  as current without re-recording. Unit tests in
+  `tests/unit/layout-history.test.ts`.)
 
 ## 13. Notifications & feedback
 
