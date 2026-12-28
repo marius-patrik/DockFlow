@@ -580,7 +580,7 @@ export default {
     profileTitle: 'Vyberte vzhľad',
     profileHint: 'Platí okamžite — kedykoľvek zmeňte v Nastaveniach → Profily.',
     profileActive: 'Aktívny',
-    percyChat: 'Percy',
+    percyChat: 'Assistant',
   },
   featureTip: {
     heading: 'Vedeli ste, že…?',

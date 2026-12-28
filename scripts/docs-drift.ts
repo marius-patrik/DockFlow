@@ -14,7 +14,9 @@ const root = path.resolve(import.meta.dir, '..');
 const problems: string[] = [];
 
 // ADR index completeness + status on every index line.
-const adrFiles = globSync('.agents/notes/adr/[0-9]*.md', { cwd: root }).map((f) => path.basename(f));
+const adrFiles = globSync('.agents/notes/adr/[0-9]*.md', { cwd: root }).map((f) =>
+  path.basename(f),
+);
 const index = readFileSync(path.join(root, '.agents/notes/adr/README.md'), 'utf8');
 for (const f of adrFiles) {
   if (!index.includes(`(${f})`)) problems.push(`ADR not indexed: ${f}`);
