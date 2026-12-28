@@ -52,7 +52,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Vector print & prepress depth: media presets with 9-point placement and imageable/full tiling, screening table with emulsion/polarity and convert-spot-to-process, overprint black and flattener decision honoured in print PDF, summary warnings for missing/modified/low-ppi links, save/load/export/import print presets, flattener preview regions, Attributes overprint/knockout/URL for the selection, and a real font + link package report',
     surface: 'Vector → Prepress',
   },
-  { date: '2026-12-28', title: 'Vector web export completed: canvas Slice tool (Shift+K) with per-slice URL/alt/background options, Save for Web colour-table editor with locks, clickable PDF hyperlink annotations, and batch export with live progress and cancel', surface: 'Vector → Export', target: { kind: 'panel', panelId: 'illustrator' } },
+  {
+    date: '2026-12-28',
+    title:
+      'Vector web export completed: canvas Slice tool (Shift+K) with per-slice URL/alt/background options, Save for Web colour-table editor with locks, clickable PDF hyperlink annotations, and batch export with live progress and cancel',
+    surface: 'Vector → Export',
+    target: { kind: 'panel', panelId: 'illustrator' },
+  },
   {
     date: '2026-12-28',
     title:

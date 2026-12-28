@@ -456,14 +456,36 @@ describe('routing remainder (slice 42)', () => {
     board.vias = [
       { uuid: 'via1', x: 5, y: 0.3, size: 0.6, drill: 0.3, layers: ['F.Cu', 'B.Cu'], netId: 2 },
     ];
-    const result = shoveTracks(board, [[0, 0], [10, 0]], 0.25, 'F.Cu', 1, 0.2);
+    const result = shoveTracks(
+      board,
+      [
+        [0, 0],
+        [10, 0],
+      ],
+      0.25,
+      'F.Cu',
+      1,
+      0.2,
+    );
     expect(result.moved).toContain('via1');
     expect(result.blocked).toHaveLength(0);
     const via = result.board.vias[0];
     expect(via?.y).toBeGreaterThan(0.3);
     const stub = result.board.tracks.find((entry) => entry.uuid === 'stub');
     expect(stub?.start).toEqual([via?.x as number, via?.y as number]);
-    expect(routingCollisions(result.board, [[0, 0], [10, 0]], 0.25, 'F.Cu', 1, 0.2)).toHaveLength(0);
+    expect(
+      routingCollisions(
+        result.board,
+        [
+          [0, 0],
+          [10, 0],
+        ],
+        0.25,
+        'F.Cu',
+        1,
+        0.2,
+      ),
+    ).toHaveLength(0);
   });
 
   test('snap to pads, remove redundant, optimize dogleg', () => {
@@ -481,7 +503,17 @@ describe('routing remainder (slice 42)', () => {
         courtyardWidth: 3,
         courtyardHeight: 2,
         pads: [
-          { number: '1', type: 'smd', shape: 'rect', x: -1, y: 0, width: 0.8, height: 0.8, layers: ['F.Cu'], netId: 1 },
+          {
+            number: '1',
+            type: 'smd',
+            shape: 'rect',
+            x: -1,
+            y: 0,
+            width: 0.8,
+            height: 0.8,
+            layers: ['F.Cu'],
+            netId: 1,
+          },
         ],
       },
     ];
@@ -491,12 +523,21 @@ describe('routing remainder (slice 42)', () => {
     });
     expect(snapRoutePoint(board, [9.4, 10.3], false).point).toEqual([9.4, 10.3]);
     expect(snapRoutePoint(board, [0, 0], true).snappedTo).toBeUndefined();
-    const dogleg: Array<[number, number]> = [[0, 0], [5, 0], [5, 0], [10, 0]];
+    const dogleg: Array<[number, number]> = [
+      [0, 0],
+      [5, 0],
+      [5, 0],
+      [10, 0],
+    ];
     expect(optimizeRoutePoints(dogleg, { optimize: false, removeRedundant: true })).toEqual([
       [0, 0],
       [10, 0],
     ]);
-    const elbow: Array<[number, number]> = [[0, 0], [10, 0], [10, 10]];
+    const elbow: Array<[number, number]> = [
+      [0, 0],
+      [10, 0],
+      [10, 10],
+    ];
     expect(optimizeRoutePoints(elbow, { optimize: true, removeRedundant: false })).toEqual([
       [0, 0],
       [10, 10],
@@ -529,10 +570,7 @@ describe('routing remainder (slice 42)', () => {
   });
 
   test('diff pair skew tuning meanders the shorter side; refuses unknown pair', () => {
-    const board = boardWith([
-      track('p1', [0, 0], [20, 0], 3),
-      track('n1', [0, 2], [14, 2], 4),
-    ]);
+    const board = boardWith([track('p1', [0, 0], [20, 0], 3), track('n1', [0, 2], [14, 2], 4)]);
     const result = tuneDiffPairSkew(board, 'USB');
     expect(result.ok).toBe(true);
     expect(result.tunedNet).toBe('USB_N');

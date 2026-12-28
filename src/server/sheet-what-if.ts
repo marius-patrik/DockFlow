@@ -4,7 +4,7 @@ import {
   type SheetScenario,
   type SheetWorkbook,
 } from '../lib/sheet-model';
-import { SheetCalculator, withComputedValues, type CellValue } from './sheet-calc';
+import { type CellValue, SheetCalculator, withComputedValues } from './sheet-calc';
 
 /**
  * Data > What-If Analysis, Consolidate and Flash Fill (slice 20,

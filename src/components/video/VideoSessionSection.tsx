@@ -78,13 +78,11 @@ export function VideoSessionSection({ positionSec }: { positionSec: number }) {
         </select>
       </label>
       <label
-        htmlFor="video-session-duck-level"
+        htmlFor={`${fieldId}-duck-level`}
         className="flex items-center justify-between gap-2 text-sm"
       >
         {t('video.session.duckLevel')}
         <Input
-          id="video-session-duck-level"
-        htmlFor={`${fieldId}-duck-level`}
           id={`${fieldId}-duck-level`}
           className="w-20"
           type="number"
@@ -108,13 +106,11 @@ export function VideoSessionSection({ positionSec }: { positionSec: number }) {
       </label>
       {prefs.sleepMode === 'minutes' ? (
         <label
-          htmlFor="video-session-sleep-minutes"
+          htmlFor={`${fieldId}-sleep-minutes`}
           className="flex items-center justify-between gap-2 text-sm"
         >
           {t('video.session.minutes')}
           <Input
-            id="video-session-sleep-minutes"
-          htmlFor={`${fieldId}-sleep-minutes`}
             id={`${fieldId}-sleep-minutes`}
             className="w-20"
             type="number"

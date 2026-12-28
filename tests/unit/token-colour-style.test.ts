@@ -77,4 +77,3 @@ describe('token-colour vars (STYLING-ENGINE §T)', () => {
     expect(rules).not.toMatch(/profile\s*===|profileId\s*===/);
   });
 });
-const profile = JSON.parse(read('.data/resourcepacks/vscode/themes/vscode.json'));

@@ -21,7 +21,6 @@ import {
   standardViewPose,
   viewCubePose,
 } from '../lib/cad/viewport';
-import type { CadDesign } from '../lib/cad-types';
 import {
   applyBrowserOp,
   applyCloseChoice,
@@ -40,6 +39,7 @@ import {
   vertexCurvature,
   zebraBands,
 } from '../lib/cad/viewport-interaction';
+import type { CadDesign } from '../lib/cad-types';
 import { designInput, num, viewportInput } from './cad-input';
 import { protectedProcedure, t } from './procedure';
 

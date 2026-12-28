@@ -582,10 +582,10 @@ export function MusicPanel() {
       graph.gain.gain.value = resolvePlaybackGain(
         musicSettings.normalise ? prefs : { ...prefs, replayGainMode: 'off' as const },
         {
-        replayGainTrackGainDb: extended.replayGainTrackGainDb,
-        replayGainTrackPeak: extended.replayGainTrackPeak,
-        replayGainAlbumGainDb: extended.replayGainAlbumGainDb,
-        replayGainAlbumPeak: extended.replayGainAlbumPeak,
+          replayGainTrackGainDb: extended.replayGainTrackGainDb,
+          replayGainTrackPeak: extended.replayGainTrackPeak,
+          replayGainAlbumGainDb: extended.replayGainAlbumGainDb,
+          replayGainAlbumPeak: extended.replayGainAlbumPeak,
           loudnessLufs: libraryTrack?.loudnessLufs ?? null,
         },
       ).gainLinear;

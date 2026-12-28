@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import {
-  MULTILEVEL_GALLERY,
   abstractNumXml,
   applyNumberingValue,
-  levelMarker,
   BUILTIN_LIST_STYLES,
+  levelMarker,
+  MULTILEVEL_GALLERY,
   normalizeMultilevel,
   outlineNumber,
   parseAbstractNumXml,

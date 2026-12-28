@@ -270,7 +270,7 @@ function CadViewport({ result, design }: { result: CadRecomputeResult | null; de
     controls.object = camera;
     controls.target.set(pose.target[0], pose.target[1], pose.target[2]);
     controls.update();
-  }, [design.viewport]);
+  }, [design.viewport, design.customisation]);
 
   // Appearance (§10): the viewport renders the same resolved PBR
   // appearance agents read via cad.resolveAppearance — body material,
