@@ -4,6 +4,7 @@
 export function localeFirstDay(locale: string): number {
   try {
     const intlLocale = new Intl.Locale(locale) as Intl.Locale & {
+      weekInfo?: { firstDay: number };
       getWeekInfo?: () => { firstDay: number };
     };
     const firstDay = intlLocale.weekInfo?.firstDay ?? intlLocale.getWeekInfo?.().firstDay;

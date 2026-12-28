@@ -178,6 +178,10 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       area: 'index.css',
       count: 14,
     },
+    {
+      area: 'focus-ring.css',
+      count: 1,
+    },
   ],
   '--sash-color': [
     {
@@ -242,6 +246,10 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--scrollbar-width': [
     {
       area: 'index.css',
+      count: 2,
+    },
+    {
+      area: 'scrollbars.css',
       count: 2,
     },
   ],
@@ -381,6 +389,12 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 1,
     },
   ],
+  '--setup-checklist-gap': [
+    {
+      area: 'components',
+      count: 1,
+    },
+  ],
   '--setup-checklist-max-width': [
     {
       area: 'components',
@@ -481,18 +495,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     {
       area: 'components',
       count: 2,
-    },
-  ],
-  '--setup-row-gap': [
-    {
-      area: 'components',
-      count: 2,
-    },
-  ],
-  '--setup-row-hover-background': [
-    {
-      area: 'components',
-      count: 1,
     },
   ],
 };

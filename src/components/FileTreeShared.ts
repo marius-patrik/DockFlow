@@ -72,7 +72,7 @@ export function treeGuideStyle(
   treeIndent: number,
   guides: 'none' | 'always' | 'onHover',
 ): React.CSSProperties {
-  // --tree-depth sizes the [data-tree-row]::before guide layer in
+  // --tree-depth sizes the tree-row ::before guide layer in
   // index.css; set it even when guides are off so the layer geometry
   // stays truthful for profile guide colours.
   if (guides === 'none' || depth === 0) {

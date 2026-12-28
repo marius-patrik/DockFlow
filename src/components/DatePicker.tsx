@@ -171,7 +171,7 @@ export function DatePicker({
           {weekdayLabels.map((weekday) => (
             <span
               key={weekday}
-              className="flex h-6 items-center justify-center text-[0.6875rem] font-medium text-muted-foreground capitalize"
+              className="flex h-6 items-center justify-center text-xs font-medium text-muted-foreground capitalize"
             >
               {weekday}
             </span>

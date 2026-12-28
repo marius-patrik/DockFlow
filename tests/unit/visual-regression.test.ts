@@ -92,7 +92,7 @@ describe('visual regression per-profile surfaces', () => {
       .filter((entry) => entry.isDirectory())
       .map((entry) => entry.name)
       .sort();
-    expect([...VISUAL_PROFILE_IDS].sort()).toEqual(packIds);
+    expect([...VISUAL_PROFILE_IDS].sort() as string[]).toEqual(packIds);
     for (const id of VISUAL_PROFILE_IDS) {
       const manifest = readFileSync(path.join(packsDir, id, 'profiles/profile.yaml'), 'utf8');
       expect(manifest).toContain(`id: ${id}`);

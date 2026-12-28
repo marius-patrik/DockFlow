@@ -281,7 +281,7 @@ export function registerShellViewCommands(deps: {
           } catch {
             // Event below still covers the already-open case.
           }
-          openPanel(tab === 'profiles' || tab === 'theme' ? 'appearance' : 'settings');
+          openPanel(tab === 'profiles' ? 'appearance' : 'settings');
           window.dispatchEvent(new CustomEvent('dockflow:settings-tab', { detail: tab }));
         },
       }),

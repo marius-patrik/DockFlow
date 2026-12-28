@@ -33,7 +33,7 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'general.explorerOutline': false,
   'general.explorerTimeline': false,
   'appearance.sidebarPosition': 'right',
-  'appearance.sidebarCollapsed': false,
+  'appearance.sidebarCollapsed': true,
   'appearance.sidebarCollapseMode': 'hidden',
   'appearance.sidebarWidth': 256,
   'appearance.sidebarVisible': true,

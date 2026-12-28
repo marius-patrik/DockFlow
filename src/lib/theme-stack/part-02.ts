@@ -34,6 +34,7 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'appearance.fontSize',
   'appearance.uiScale',
   'appearance.sidebarCollapsed',
+  'appearance.sidebarCollapseMode',
   'appearance.sidebarPosition',
   'appearance.sidebarWidth',
   'appearance.tabDisplay',

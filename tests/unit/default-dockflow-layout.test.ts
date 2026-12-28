@@ -44,9 +44,9 @@ describe('default Dockflow layout', () => {
   });
 
   test('Dockflow profile: inset bars, sidebar collapsed hidden, items icon left', () => {
-    const doc = parseYaml(
+    const doc = parseYaml<{ settings: Record<string, unknown> }>(
       readFileSync('.data/resourcepacks/dockflow/profiles/layout.yaml', 'utf8'),
-    ) as { settings: Record<string, unknown> };
+    );
     expect(doc.settings['appearance.titlebarPlacement']).toBe('inset');
     expect(doc.settings['appearance.statusbarPlacement']).toBe('inset');
     expect(doc.settings['appearance.sidebarPosition']).toBe('right');

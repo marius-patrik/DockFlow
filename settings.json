@@ -382,7 +382,7 @@
           "label": "Collapse sidebar by default",
           "description": "Start with the sidebar collapsed (see Sidebar collapse mode for what collapsed shows).",
           "type": "boolean",
-          "default": false
+          "default": true
         },
         {
           "key": "appearance.sidebarCollapseMode",
