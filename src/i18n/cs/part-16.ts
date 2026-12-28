@@ -470,6 +470,49 @@ export default {
       use: 'Použít heslo',
       words: 'Slova',
     },
+    guidance: {
+      card: {
+        details:
+          'Číslo, platnost a CVC zadejte přesně podle karty, aby fungovalo automatické vyplňování.',
+        pin: 'PIN je volitelný — přidejte ho, jen pokud kartu používáte v bankomatech.',
+        purpose: 'Uložte platební kartu pro automatické vyplňování při platbě.',
+      },
+      identity: {
+        autofill: 'Jméno, e-mail, telefon a adresa vyplní formuláře při platbě a registraci.',
+        onlyNeeded:
+          'Přidejte jen to, na co se formuláře skutečně ptají; každé pole zůstává šifrované.',
+        purpose: 'Uložte osobní údaje pro automatické vyplňování formulářů.',
+      },
+      key: {
+        purpose: 'Uložte API token nebo SSH klíč i s poznámkou o jeho rozsahu.',
+        rotate: 'Poznamenejte, kde se klíč používá, aby jeho obměna byla jedno hledání.',
+        scope: 'Zaznamenejte službu a oprávnění, která tento klíč má.',
+      },
+      login: {
+        generate: 'Vygenerujte jedinečné heslo místo opakovaného použití.',
+        purpose: 'Uložte uživatelské jméno a heslo pro jeden web nebo aplikaci.',
+        totp: 'Pokud web nabízí dvoufázové kódy, přidejte tajemství jednorázového hesla.',
+        website:
+          'Přidejte web, aby automatické vyplňování nabídlo toto přihlášení na správné stránce.',
+      },
+      note: {
+        purpose: 'Uložte volná tajemství, která se nevejdou do jiného typu položky.',
+        recovery: 'Sem patří záložní kódy a odpovědi na bezpečnostní otázky.',
+        title: 'Dejte jí název, podle kterého ji později najdete.',
+      },
+      otp: {
+        backupCodes: 'Záložní kódy služby si uložte i do zabezpečené poznámky.',
+        purpose: 'Uložte samostatné tajemství jednorázového kódu.',
+        secret: 'Vložte otpauth:// URI nebo naskenujte QR kód ze služby.',
+        verify: 'Před dokončením registrace ověřte, že živý kód níže souhlasí.',
+      },
+      passkey: {
+        account: 'Pojmenujte účet, aby byl potvrzovací dialog rozpoznatelný.',
+        backup: 'Dokud není přístupový klíč ověřený, ponechte si heslo nebo záložní metodu.',
+        purpose: 'Uložte přístupový klíč pro jeden web.',
+        site: 'Doména spoléhající strany musí přesně odpovídat webu.',
+      },
+    },
     hibp: {
       badge: 'Prolomeno',
       breached: '{{count}} hesel nalezeno v únicích',

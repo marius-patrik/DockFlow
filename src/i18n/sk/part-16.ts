@@ -470,6 +470,49 @@ export default {
       use: 'Použiť heslo',
       words: 'Slová',
     },
+    guidance: {
+      card: {
+        details:
+          'Číslo, platnosť a CVC zadajte presne podľa karty, aby fungovalo automatické vypĺňanie.',
+        pin: 'PIN je voliteľný — pridajte ho, len ak kartu používate v bankomatoch.',
+        purpose: 'Uložte platobnú kartu na automatické vypĺňanie pri platbe.',
+      },
+      identity: {
+        autofill: 'Meno, e-mail, telefón a adresa vyplnia formuláre pri platbe a registrácii.',
+        onlyNeeded:
+          'Pridajte len to, na čo sa formuláre skutočne pýtajú; každé pole zostáva šifrované.',
+        purpose: 'Uložte osobné údaje na automatické vypĺňanie formulárov.',
+      },
+      key: {
+        purpose: 'Uložte API token alebo SSH kľúč aj s poznámkou o jeho rozsahu.',
+        rotate: 'Poznačte, kde sa kľúč používa, aby jeho obmena bola jedno hľadanie.',
+        scope: 'Zaznamenajte službu a oprávnenia, ktoré tento kľúč má.',
+      },
+      login: {
+        generate: 'Vygenerujte jedinečné heslo namiesto opakovaného použitia.',
+        purpose: 'Uložte používateľské meno a heslo pre jeden web alebo aplikáciu.',
+        totp: 'Ak web ponúka dvojfázové kódy, pridajte tajomstvo jednorazového hesla.',
+        website:
+          'Pridajte web, aby automatické vypĺňanie ponúklo toto prihlásenie na správnej stránke.',
+      },
+      note: {
+        purpose: 'Uložte voľné tajomstvá, ktoré sa nezmestia do iného typu položky.',
+        recovery: 'Sem patria záložné kódy a odpovede na bezpečnostné otázky.',
+        title: 'Dajte jej názov, podľa ktorého ju neskôr nájdete.',
+      },
+      otp: {
+        backupCodes: 'Záložné kódy služby si uložte aj do zabezpečenej poznámky.',
+        purpose: 'Uložte samostatné tajomstvo jednorazového kódu.',
+        secret: 'Vložte otpauth:// URI alebo naskenujte QR kód zo služby.',
+        verify: 'Pred dokončením registrácie overte, že živý kód nižšie súhlasí.',
+      },
+      passkey: {
+        account: 'Pomenujte účet, aby bol potvrdzovací dialóg rozpoznateľný.',
+        backup: 'Kým nie je prístupový kľúč overený, ponechajte si heslo alebo záložnú metódu.',
+        purpose: 'Uložte prístupový kľúč pre jeden web.',
+        site: 'Doména spoliehajúcej strany musí presne zodpovedať webu.',
+      },
+    },
     hibp: {
       badge: 'Prelomené',
       breached: '{{count}} hesiel nájdených v únikoch',

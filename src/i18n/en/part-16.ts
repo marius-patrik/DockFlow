@@ -469,6 +469,46 @@ export default {
       use: 'Use password',
       words: 'Words',
     },
+    guidance: {
+      card: {
+        details: 'Add the number, expiry and CVC exactly as printed so autofill works.',
+        pin: 'The PIN is optional — add it only if you use this card at cash machines.',
+        purpose: 'Store a payment card for checkout autofill.',
+      },
+      identity: {
+        autofill: 'Name, email, phone and address fill checkout and signup forms.',
+        onlyNeeded: 'Add only what forms actually ask for; every field stays encrypted.',
+        purpose: 'Store personal details for form autofill.',
+      },
+      key: {
+        purpose: 'Store an API token or SSH key with its scope noted.',
+        rotate: 'Note where the key is used so rotating it later is one search.',
+        scope: 'Record the service and permissions this key carries.',
+      },
+      login: {
+        generate: 'Generate a unique password instead of reusing one.',
+        purpose: 'Store a username and password for one site or app.',
+        totp: 'Add the one-time password secret if the site offers two-factor codes.',
+        website: 'Add the website so autofill offers this login on the right page.',
+      },
+      note: {
+        purpose: 'Store free-form secrets that fit no other item type.',
+        recovery: 'Recovery codes and answers to security questions belong here.',
+        title: 'Give it a title you will search for later.',
+      },
+      otp: {
+        backupCodes: 'Keep the service backup codes in a secure note too.',
+        purpose: 'Store a standalone one-time code secret.',
+        secret: 'Paste the otpauth:// URI or scan the QR code from the service.',
+        verify: 'Check the live code below matches before you finish enrolment.',
+      },
+      passkey: {
+        account: 'Name the account so the confirmation prompt is recognisable.',
+        backup: 'Keep a password or recovery method until the passkey is proven.',
+        purpose: 'Store a passkey credential for one site.',
+        site: 'The relying party domain must match the site exactly.',
+      },
+    },
     hibp: {
       badge: 'Breached',
       breached: '{{count}} passwords found in breaches',

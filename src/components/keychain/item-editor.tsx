@@ -28,6 +28,7 @@ import type {
   OtpSecretConfig,
   PasskeyPayload,
 } from '@/lib/keychain-types';
+import { CreationGuidance } from './creation-guidance';
 import { EditField, EditTextArea, SecretField, StrengthMeter } from './fields';
 import { OtpCodeView, OtpQrTools } from './otp-code';
 import { PasswordGeneratorDialog } from './password-generator';
@@ -270,6 +271,7 @@ export function ItemEditor({
 
   return (
     <div className="flex flex-col gap-3">
+      {draft.isNew ? <CreationGuidance type={draft.type} /> : null}
       <EditField
         label={t('keychain.field.title', { defaultValue: 'Title' })}
         value={draft.title}

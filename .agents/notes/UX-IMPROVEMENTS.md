@@ -877,7 +877,11 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   countdown beside copy, revealed secrets auto-hide after 15s with a
   countdown; lock screen/sidebar lock already shipped.)
 - [ ] **P0** Item creation guidance per type; strength + breach warnings
-  actionable; TOTP enrolment with test code.
+  actionable; TOTP enrolment with test code. (TODO row 65: per-type
+  creation guidance for all 7 item types in the new-item editor,
+  EN/CS/SK; strength meter and live TOTP test code already shipped.
+  Remaining: breach warning inside the creation flow — breach check
+  currently runs from the vault list.)
 - [ ] **P1** Autofill prompt clarity (which item, which site), passkey
   confirmation naming RP + account, import report with conflicts.
 - [ ] **P2** Watchtower-style health dashboard; sharing with expiry.
