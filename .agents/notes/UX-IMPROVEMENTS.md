@@ -860,8 +860,13 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   (Message copy + quote-in-reply shipped: hover action and context menu
   on user/assistant messages in chat/assistant/ACP, quote appends a
   blockquote to the live draft without destroying it —
-  `src/lib/panel-ux/quote-message.ts`, unit tests 4/4. Search/rename/
-  archive/export, branch, and code-block run/open remain.)
+  `src/lib/panel-ux/quote-message.ts`, unit tests 4/4. Message branch
+  shipped: hover + context-menu "Branch from here" on any chat message
+  copies persisted history up to that message into a new same-model
+  conversation (seq renumbered, read cursor at tip, localised "(branch)"
+  title EN/CS/SK) and selects it; Assistant/ACP do not branch.
+  Search/rename/archive/export and code-block run/open remain in their
+  stacks.)
 - [ ] **P1** Agent permission requests: exact action, scope, remember
   choice, audit trail.
 - [ ] **P2** Suggested prompts per context; voice input. (TODO row 63:

@@ -7,6 +7,7 @@ import {
   ChevronRight,
   Copy,
   CornerDownLeft,
+  GitBranch,
   RotateCcw,
   SquarePen,
 } from '@/components/AnimatedIcon';
@@ -356,6 +357,7 @@ export interface MessageViewProps {
   onEdit?: (() => void) | undefined;
   onRegenerate?: (() => void) | undefined;
   onQuote?: ((text: string) => void) | undefined;
+  onBranch?: (() => void) | undefined;
 }
 
 function MessageViewInner({
@@ -365,6 +367,7 @@ function MessageViewInner({
   onEdit,
   onRegenerate,
   onQuote,
+  onBranch,
 }: MessageViewProps) {
   const [copied, setCopied] = useState(false);
   const parts = partsArray(message.parts);
@@ -389,6 +392,9 @@ function MessageViewInner({
       { id: 'chat.message.copy', label: 'Copy message', onSelect: () => void copy() },
       ...(onQuote && copyText
         ? [{ id: 'chat.message.quote', label: 'Quote in reply', onSelect: () => onQuote(copyText) }]
+        : []),
+      ...(onBranch
+        ? [{ id: 'chat.message.branch', label: i18n.t('branchFromHere'), onSelect: onBranch }]
         : []),
       ...(onEdit ? [{ id: 'chat.message.edit', label: 'Edit message', onSelect: onEdit }] : []),
       ...(onRegenerate
@@ -507,7 +513,7 @@ function MessageViewInner({
   });
   flushText('part-end');
 
-  const actions = !streaming && (copyText || onEdit || onRegenerate);
+  const actions = !streaming && (copyText || onEdit || onRegenerate || onBranch);
 
   if (isUser) {
     return (
@@ -542,6 +548,17 @@ function MessageViewInner({
                 aria-label="Quote in reply"
               >
                 <CornerDownLeft className="size-3.5" />
+              </Button>
+            ) : null}
+            {onBranch ? (
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                className="size-6"
+                onClick={onBranch}
+                aria-label={i18n.t('branchFromHere')}
+              >
+                <GitBranch className="size-3.5" />
               </Button>
             ) : null}
             {onEdit ? (
@@ -598,6 +615,17 @@ function MessageViewInner({
               <CornerDownLeft className="size-3.5" />
             </Button>
           ) : null}
+          {onBranch && !streaming ? (
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              className="size-6 opacity-0 transition-opacity group-hover/message:opacity-100"
+              onClick={onBranch}
+              aria-label={i18n.t('branchFromHere')}
+            >
+              <GitBranch className="size-3.5" />
+            </Button>
+          ) : null}
           {onRegenerate && !streaming ? (
             <Button
               size="icon-sm"
@@ -651,5 +679,6 @@ export const MessageView = memo(
     prev.streaming === next.streaming &&
     Boolean(prev.onEdit) === Boolean(next.onEdit) &&
     Boolean(prev.onRegenerate) === Boolean(next.onRegenerate) &&
-    Boolean(prev.onQuote) === Boolean(next.onQuote),
+    Boolean(prev.onQuote) === Boolean(next.onQuote) &&
+    Boolean(prev.onBranch) === Boolean(next.onBranch),
 );
