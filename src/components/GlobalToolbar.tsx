@@ -19,7 +19,7 @@ import {
   useActiveToolbarContributions,
   useToolbarContributionsFor,
 } from '@/lib/toolbar';
-import { resolveEditorActionsLocation } from '@/lib/workbench-options/resolve-editor-actions-location';
+import { resolveEditorActionsLocation } from '@/lib/workbench-options/resolve-settings-batch3';
 import { useAppStore } from '@/store/app-store';
 
 /**
@@ -77,7 +77,7 @@ function ToolbarButton({ action, showLabel }: { action: ToolbarAction; showLabel
 
 export function GlobalToolbar({ region }: { region: 'titlebar' | 'statusbar' | 'sidebar' }) {
   const actionsLocation = resolveEditorActionsLocation(
-    useSetting('workbench.editorActionsLocation'),
+    useSetting('workbench.editor.editorActionsLocation'),
   );
   const contributions = useActiveToolbarContributions();
   const activePanelId = useAppStore((state) => state.activePanelId);
@@ -267,7 +267,7 @@ function ToolbarRow({
 export function PanelToolbar({ panelId }: { panelId: string }) {
   const mode = useSetting<string>('general.panelToolbar');
   const actionsLocation = resolveEditorActionsLocation(
-    useSetting('workbench.editorActionsLocation'),
+    useSetting('workbench.editor.editorActionsLocation'),
   );
   const globalVisible = useAppStore((state) =>
     isShellElementVisible(state.shellLayout, 'toolbar-actions'),

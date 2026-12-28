@@ -14,4 +14,10 @@ export const SETTING_KEY_ALIASES: Readonly<Record<string, string>> = Object.free
   'pdf.defaultZoom': 'document.pdfDefaultZoom',
   'pdf.invertInDarkMode': 'document.pdfInvertInDarkMode',
   'git.blameEditorDecorationEnabled': 'git.blame.editorDecoration.enabled',
+  // Duplicate settings removed 2026-12-28: one canonical key each.
+  'workbench.editorShowTabs': 'workbench.editor.showTabs',
+  'workbench.panelAlignment': 'workbench.panel.alignment',
+  'workbench.editorActionsLocation': 'workbench.editor.editorActionsLocation',
+  'workbench.walkthroughsOpenOnInstall': 'workbench.welcomePage.walkthroughs.openOnInstall',
+  'workbench.statusBarVisible': 'appearance.statusbarVisible',
 });

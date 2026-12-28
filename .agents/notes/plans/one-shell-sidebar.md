@@ -22,11 +22,11 @@ So a profile/user could see an activity rail, a shell sidebar and a
 secondary tab sidebar at once: two (or three) sidebars duplicating shell
 navigation, each adjustable in a different place.
 
-## Contract: one sidebar slot
+## Contract: one primary sidebar, independent secondary
 
-- There is **one shell sidebar** with one position, one width and one
-  visibility, all layer-adjustable:
-  - position: `appearance.sidebarPosition` (`left` | `right`)
+- There is **one primary shell sidebar** with one position, one width
+  and one visibility, all layer-adjustable:
+  - position: `appearance.sidebarPosition` (`left` | `right`, default right)
   - width: `appearance.sidebarWidth` (content column), plus the rail
     width theme var `--activitybar-width` when the rail section is shown
   - visibility: `appearance.sidebarCollapsed` (expanded / icon rail)
@@ -36,36 +36,40 @@ navigation, each adjustable in a different place.
 - The pinned-apps **activity rail is a section of that sidebar**, not a
   separate surface: `general.pinnedPlacement: 'activity-bar'` renders
   the rail inside `AppSidebar` (order from `general.activityBarSide`:
-  rail on the window edge or the content edge of the one sidebar).
+  rail on the window edge or the content edge of the primary sidebar).
   Collapsing the sidebar collapses to the rail; hiding the content
   region leaves the rail as the collapsed sidebar. Account/settings render once (in the rail foot when
   the rail is shown and the shell layout has no account element, else
   in the content column).
-- The **secondary sidebar is the same slot's tab content**: opening it
-  swaps the sidebar content column for the Dockview tab area at the
-  same side and width; the shell content column returns when it closes.
-  The rail stays. Legacy `general.secondarySidebarSide/Width` values
-  are migration fallbacks only — the canonical layer keys above win,
-  and side/width changes write the canonical keys.
+- The **secondary sidebar is independent** (Patrik 2026-12-28): its own
+  side (`general.secondarySidebarSide`, default left) and width
+  (`general.secondarySidebarWidth`), inside the main card. Opening it
+  shows it on its configured side and leaves the primary sidebar open
+  on its side — primary-right + secondary-left shows both at once.
+  Side/width settings apply live, including over a restored layout
+  blob; side-conflict flips write `general.secondarySidebarSide`.
 - No profile special cases: profiles express rail/content/hidden purely
   as layer data (`general.pinnedPlacement`, `general.activityBarSide`,
-  `appearance.sidebar*`, shell-layout `hiddenRegions`).
+  `appearance.sidebar*`, `general.secondarySidebar*`, shell-layout
+  `hiddenRegions`).
 
 ## Resolver
 
 `src/lib/shell-sidebar/resolve-shell-sidebar.ts` (pure, unit-tested)
-maps settings + secondary-open state to
-`{ side, contentWidth, rail, railFirst, content: 'shell' | 'tabs' | 'hidden', collapsed }`.
-`App`, `AppSidebar` and `src/lib/layout.ts` consume it; nothing else
-positions a sidebar surface.
+maps settings + secondary-open state to the primary
+`{ side, contentWidth, rail, railOnWindowEdge, content: 'shell' | 'hidden', expanded }`
+plus the independent secondary
+`{ secondarySide, secondaryContentWidth, secondaryOpen }`.
+`AppSidebar` consumes it; `src/lib/layout/edge-areas.ts` reads the
+secondary side/width settings for the Dockview edge group.
 
 ## Migration
 
-- Stored `general.secondarySidebarSide/Width`: read once as fallback
-  when the canonical keys are absent; never written again.
 - Stored shell layouts and profile layers keep working unchanged:
   `pinned-list` in the sidebar region still renders the list for
   `sidebar` placement and stays a placeholder for rail placement.
+- A layout blob saved with the secondary group on the primary's side
+  reconciles to `general.secondarySidebarSide` on load
+  (`reconcileArea`: the location setting wins over the blob).
 - ChatGPT-style layers (`hiddenRegions: ['sidebar']` +
-  `activity-bar`) now show the rail alone as the one sidebar instead
-  of a rail beside a hidden sidebar.
+  `activity-bar`) show the rail alone as the primary sidebar.

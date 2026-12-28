@@ -6,6 +6,7 @@ import { AppFooter } from '@/components/AppFooter';
 import { AppSidebar } from '@/components/AppSidebar';
 import { ClipboardSync } from '@/components/ClipboardSync';
 import { CoachMarks } from '@/components/CoachMarks';
+import { ConfirmDialogHost } from '@/components/ConfirmDialogHost';
 import { ConnectionBanner } from '@/components/ConnectionBanner';
 import { ContextProducers } from '@/components/ContextProducers';
 import { EmptyWorkspace } from '@/components/EmptyWorkspace';
@@ -16,6 +17,7 @@ import { MruSwitcher } from '@/components/MruSwitcher';
 import { FloatingOmnibar } from '@/components/Omnibar';
 import { PanelErrorBoundary } from '@/components/PanelStates';
 import { PinnedAppsHost } from '@/components/PinnedApps';
+import { PromptDialogHost } from '@/components/PromptDialogHost';
 import { SecondaryEmptyHints } from '@/components/SecondaryEmptyHints';
 import { ShellLayoutProvider } from '@/components/ShellLayout';
 import { TitleBar } from '@/components/TitleBar';
@@ -144,11 +146,10 @@ function DockflowShell() {
   const secondaryLocationSetting = useSetting<string>('general.secondaryPanelLocation');
   const secondarySidebarOpen = useAppStore((state) => state.secondarySidebarOpen);
   const secondarySidebarSide = useAppStore((state) => state.secondarySidebarSide);
-  const sidebarWidthSetting = useSetting<number>('appearance.sidebarWidth');
   const secondarySidebarDefaultVisibility = useSetting<string>(
     'workbench.secondarySideBarDefaultVisibility',
   );
-  const autoDetectColorScheme = useSetting<boolean>('window.autoDetectColorScheme');
+  const themeSetting = useSetting<string>('appearance.theme');
   const preferredDarkColorTheme = useSetting<string>('workbench.preferredDarkColorTheme');
   const preferredLightColorTheme = useSetting<string>('workbench.preferredLightColorTheme');
   const profileStateSetting = useSetting<unknown>('appearance.profileState');
@@ -229,7 +230,7 @@ function DockflowShell() {
     }
   }, [secondaryLocationSetting]);
 
-  // Preferred colour themes: while auto-detect colour scheme is on,
+  // Preferred colour themes: while Theme is System,
   // the profile named for the resolved OS scheme is activated through
   // the same path as the profile picker (docs/plans/
   // vscode-panel-preferred-themes.md). Guarded so a manual profile
@@ -238,7 +239,7 @@ function DockflowShell() {
   useEffect(() => {
     const state = parseProfileState(profileStateSetting);
     const target = preferredProfileForScheme({
-      autoDetectColorScheme,
+      theme: themeSetting,
       scheme: resolvedTheme,
       preferredDarkColorTheme,
       preferredLightColorTheme,
@@ -256,7 +257,7 @@ function DockflowShell() {
       else preferredSwitchRef.current = null;
     })();
   }, [
-    autoDetectColorScheme,
+    themeSetting,
     preferredDarkColorTheme,
     preferredLightColorTheme,
     profileStateSetting,
@@ -269,55 +270,27 @@ function DockflowShell() {
     applySecondaryEnabledSettings();
   }, [secondaryPanelEnabled, secondarySidebarEnabled]);
 
-  // One sidebar slot: the tab area follows the canonical sidebar
-  // position live (legacy secondary side is a fallback in layout.ts).
+  // Secondary sidebar side is independent of the primary sidebar
+  // (appearance.sidebarPosition): primary-right + secondary-left shows
+  // both at once, and opening the secondary never closes the primary.
+  // The setting applies live, including on load, so a layout blob
+  // saved while the sides were coupled cannot keep it on the wrong
+  // side.
   useEffect(() => {
     if (
-      isSecondarySidebarSide(sidebarPosition) &&
-      sidebarPosition !== useAppStore.getState().secondarySidebarSide
-    ) {
-      setSecondarySidebarSide(sidebarPosition);
-    }
-  }, [sidebarPosition]);
-
-  // Legacy secondary sidebar side/width apply live when the canonical
-  // appearance.sidebar* values are unset (migration fallbacks; the
-  // canonical values win when present). First run is skipped so a
-  // restored layout is not overridden on load.
-  const legacySecondarySeen = useRef(false);
-  useEffect(() => {
-    if (!legacySecondarySeen.current) {
-      legacySecondarySeen.current = true;
-      return;
-    }
-    if (
-      !isSecondarySidebarSide(sidebarPosition) &&
       isSecondarySidebarSide(secondarySidebarSideSetting) &&
       secondarySidebarSideSetting !== useAppStore.getState().secondarySidebarSide
     ) {
       setSecondarySidebarSide(secondarySidebarSideSetting);
     }
-  }, [secondarySidebarSideSetting, sidebarPosition]);
-  const legacySecondaryWidthSeen = useRef(false);
-  useEffect(() => {
-    if (!legacySecondaryWidthSeen.current) {
-      legacySecondaryWidthSeen.current = true;
-      return;
-    }
-    if (
-      typeof sidebarWidthSetting !== 'number' &&
-      typeof secondarySidebarWidthSetting === 'number'
-    ) {
-      setSecondarySidebarWidth(secondarySidebarWidthSetting);
-    }
-  }, [secondarySidebarWidthSetting, sidebarWidthSetting]);
+  }, [secondarySidebarSideSetting]);
 
-  // Canonical sidebar width applies live to the tab area when open. First run
-  // is skipped: a restored layout's dragged width wins over the
-  // default until the user actually changes the setting.
+  // Secondary sidebar width applies live when changed. First run is
+  // skipped: a restored layout's dragged width wins over the default
+  // until the user actually changes the setting.
   // workbench.secondarySideBarDefaultVisibility: a default, not a
   // lock — the restored layout wins on load (first value skipped,
-  // like the width setting below); changing it shows/hides now.
+  // like the width setting); changing it shows/hides now.
   const defaultVisibilitySeen = useRef(false);
   useEffect(() => {
     if (!defaultVisibilitySeen.current) {
@@ -329,16 +302,16 @@ function DockflowShell() {
     );
   }, [secondarySidebarDefaultVisibility]);
 
-  const widthSettingSeen = useRef(false);
+  const secondaryWidthSeen = useRef(false);
   useEffect(() => {
-    if (!widthSettingSeen.current) {
-      widthSettingSeen.current = true;
+    if (!secondaryWidthSeen.current) {
+      secondaryWidthSeen.current = true;
       return;
     }
-    if (typeof sidebarWidthSetting === 'number') {
-      setSecondarySidebarWidth(sidebarWidthSetting);
+    if (typeof secondarySidebarWidthSetting === 'number') {
+      setSecondarySidebarWidth(secondarySidebarWidthSetting);
     }
-  }, [sidebarWidthSetting]);
+  }, [secondarySidebarWidthSetting]);
 
   // Account identity for async work + mirrors: on sign-in/out/switch,
   // apply that account's own local settings before any sync write, so
@@ -676,10 +649,12 @@ function DockflowShell() {
           />
         </Suspense>
       ) : null}
+      <ConfirmDialogHost />
       {/* Suppressed toasts still record into the notification centre. */}
       {(zenMode && zenSilentNotifications) || notificationsDoNotDisturb ? null : (
         <Toaster timeout={resolveToastDurationMs(toastDuration)} />
       )}
+      <PromptDialogHost />
     </div>
   );
 }

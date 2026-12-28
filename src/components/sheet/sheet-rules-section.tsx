@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Tip } from '@/components/Tip';
 import { toast } from '@/components/ui/toast';
 import { formatA1Range, parseA1Range } from '@/lib/sheet-a1-range';
 import type { SheetWorkbook } from '@/lib/sheet-model';
@@ -105,10 +106,14 @@ export function SheetRulesSection({ snapshot, apply, evaluate }: Props) {
       </select>
       {names.map((n) => (
         <div key={`${n.scopeSheetId ?? ''}:${n.name}`} className="flex items-center gap-1 text-xs">
-          <span className="min-w-0 flex-1 truncate" title={n.comment ?? n.refersTo}>
-            {n.name} → {n.refersTo}
-            {n.scopeSheetId ? ` (${workbook.sheets[n.scopeSheetId]?.name ?? n.scopeSheetId})` : ''}
-          </span>
+          <Tip content={n.comment ?? n.refersTo}>
+            <span className="min-w-0 flex-1 truncate">
+              {n.name} → {n.refersTo}
+              {n.scopeSheetId
+                ? ` (${workbook.sheets[n.scopeSheetId]?.name ?? n.scopeSheetId})`
+                : ''}
+            </span>
+          </Tip>
           <button
             type="button"
             className={btnCls}
