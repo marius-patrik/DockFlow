@@ -85,7 +85,7 @@ export default {
       chainEmpty: 'Řetězec je prázdný — přidejte efekty výše nebo načtěte předvolbu.',
       bypass: 'Obcházet',
       enable: 'Zapnout',
-      remove: 'Odebrat',
+      remove: 'Odebrat efekt',
       cost: 'Náklady CPU (relativní, 1080p30)',
       preset: 'Předvolba',
       presetName: 'Název předvolby',

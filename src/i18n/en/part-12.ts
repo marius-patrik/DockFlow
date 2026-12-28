@@ -404,7 +404,7 @@ export default {
       draftOnly: 'Draft only',
       readyOnly: 'Ready only',
       filter: 'Filter',
-      clear: 'Clear',
+      clear: 'Clear filters',
       select: 'Select…',
     },
     orgsPage: {

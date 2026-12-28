@@ -9,7 +9,7 @@ export default {
     unsaved: 'unsaved',
     add: 'Add workspace',
     duplicate: 'Duplicate',
-    delete: 'Delete',
+    delete: 'Delete workspace',
     pinScene: 'Pin scene',
     undo: 'Undo layout',
     redo: 'Redo layout',
@@ -70,6 +70,6 @@ export default {
     previousMonth: 'Previous month',
     nextMonth: 'Next month',
     today: 'Today',
-    clear: 'Clear',
+    clear: 'Clear date',
   },
 };

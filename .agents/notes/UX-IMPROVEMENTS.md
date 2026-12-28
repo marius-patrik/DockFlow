@@ -191,6 +191,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   numbers/dates localised — accept: guide in this doc, lint wordlist.
 - [ ] **P0** Every button label is a verb + object where ambiguous
   ("Delete file", not "Delete"); destructive labels name the object.
+  (35 bare Delete/Remove/Clear/Revoke labels renamed verb+object in
+  EN/CS/SK with usage-verified objects, TODO row 39; shared generic
+  keys — common delete, repository.delete, orgs remove, browser
+  remove, document textDelete — remain, object from row context.)
 - [ ] **P0** Error copy template: what happened, why, what to do, what
   was preserved ("Your draft is saved"). Mechanism landed:
   `errorCopy` (`src/lib/microcopy/error-copy.ts`) + `toast.errorCopy`
