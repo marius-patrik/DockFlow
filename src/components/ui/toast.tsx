@@ -13,6 +13,7 @@ import {
 import type * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { type ErrorCopyParts, errorCopy } from '@/lib/microcopy/error-copy';
+import { type SuccessCopyParts, successCopy } from '@/lib/microcopy/success-copy';
 import { notificationAllowed } from '@/lib/notification-preferences/notification-gate';
 import { recordNotification } from '@/lib/notifications';
 import { announceOsNotification } from '@/lib/os-notifications/os-notification-gate';
@@ -75,10 +76,17 @@ const toast: typeof toastManager & {
   success: (title: string) => string;
   error: (title: string) => string;
   errorCopy: (parts: ErrorCopyParts) => string;
+  successCopy: (parts: SuccessCopyParts, action?: { label: string; onClick: () => void }) => string;
 } = {
   success: (title) => toast.add({ type: 'success', title }),
   error: (title) => toast.add({ type: 'error', title }),
   errorCopy: (parts) => toast.add({ type: 'error', ...errorCopy(parts) }),
+  successCopy: (parts, action) =>
+    toast.add({
+      type: 'success',
+      ...successCopy(parts),
+      ...(action ? { actionProps: { children: action.label, onClick: action.onClick } } : {}),
+    }),
   ' subscribe': (listener) => toastManager[' subscribe'](listener),
   add: (options) => {
     if (!notificationAllowed(options.type)) {

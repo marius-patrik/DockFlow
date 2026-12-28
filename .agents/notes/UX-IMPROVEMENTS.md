@@ -216,7 +216,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   "Discard timings", "Start over"), EN/CS/SK copy; remaining bespoke
   AlertDialogs still to audit before flipping.)
 - [ ] **P1** Toast copy: past tense, specific ("Copied password — clears
-  in 30 s"), action where useful.
+  in 30 s"), action where useful. Mechanism landed: `successCopy`
+  (`src/lib/microcopy/success-copy.ts`) + `toast.successCopy(parts,
+  action?)` compose done/detail/next with an optional action button;
+  wired at video snapshot (Reveal/Open snapshot), git commit/sync and
+  layout save. Remaining: migrate the other vague one-word
+  `toast.add({ title })` success sites, then flip.
 - [ ] **P1** Empty-state copy per panel written to the guide; no
   "Nothing here yet" without a next step.
 - [ ] **P2** Personality in low-stakes copy (empty chat, new-tab page)
