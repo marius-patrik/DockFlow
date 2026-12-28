@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/empty';
 import { toast } from '@/components/ui/toast';
 import { useContextBus } from '@/lib/context-bus';
+import { quoteMessage } from '@/lib/panel-ux/quote-message';
 import { useTRPCClient } from '@/lib/trpc';
 import { type Conversation, useConversationHistory } from './api';
 import { ChatComposer, ContextDestinationPicker, MessageScroll } from './composer';
@@ -54,7 +55,7 @@ export function AssistantView({
   const { t } = useTranslation();
   const client = useTRPCClient();
   const { messages, setMessages, query } = useConversationHistory(conversation.id, true);
-  const { draft, setDraft, restored } = useChatDraft(`assistant:${conversation.id}`);
+  const { draft, setDraft, appendDraft, restored } = useChatDraft(`assistant:${conversation.id}`);
   const [poll, setPoll] = useState<PollState>({ kind: 'idle' });
   const pollRef = useRef(poll);
   pollRef.current = poll;
@@ -260,6 +261,7 @@ export function AssistantView({
               key={String(message.id)}
               message={message}
               authorLabel={message.role === 'assistant' ? name : undefined}
+              onQuote={(text) => appendDraft((current) => quoteMessage(current, text))}
             />
           ))
         )}

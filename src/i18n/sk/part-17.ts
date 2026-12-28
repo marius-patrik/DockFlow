@@ -715,6 +715,11 @@ export default {
     permissionScopeUnknown: 'Rozsah určuje agent',
     permissionRememberNote:
       'Zapamätané voľby platia pre ďalšie požiadavky tohto agenta, kým ich v agentovi nezmeníte.',
+    openCodeInEditor: 'Otvoriť v editore',
+    openCodeFailed: 'Kód sa nepodarilo otvoriť v editore',
+    exportConversation: 'Exportovať konverzáciu ako Markdown',
+    exportedConversation: 'Konverzácia „{{title}}“ exportovaná ako Markdown',
+    exportConversationFailed: 'Konverzáciu sa nepodarilo exportovať',
     suggestedTitle: 'Navrhované dotazy',
     suggested: {
       explainContext: 'Vysvetli priložený kontext',

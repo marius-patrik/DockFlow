@@ -19,6 +19,7 @@ import i18n from '@/i18n';
 import { useContextBus } from '@/lib/context-bus';
 import { formatCount } from '@/lib/number-format/format-count';
 import { permissionOptionScope } from '@/lib/panel-ux/permission-option-scope';
+import { quoteMessage } from '@/lib/panel-ux/quote-message';
 import { endpointUrl, getActiveRemoteServer } from '@/lib/remote-servers/active-endpoint';
 import { useTRPCClient } from '@/lib/trpc';
 import { type StoredMessage, useConversationHistory } from '../api';
@@ -34,7 +35,7 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
   const { t } = useTranslation();
   const client = useTRPCClient();
   const { messages, setMessages, query } = useConversationHistory(conversation.id, true);
-  const { draft, setDraft, restored } = useChatDraft(`acp:${conversation.id}`);
+  const { draft, setDraft, appendDraft, restored } = useChatDraft(`acp:${conversation.id}`);
   const [phase, setPhase] = useState<Phase>('idle');
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [blocks, setBlocks] = useState<Block[]>([]);
@@ -460,6 +461,7 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
               key={String(message.id)}
               message={message}
               authorLabel={message.role === 'assistant' ? agentLabel : undefined}
+              onQuote={(text) => appendDraft((current) => quoteMessage(current, text))}
             />
           ))
         )}

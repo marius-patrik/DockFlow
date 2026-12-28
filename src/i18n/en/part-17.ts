@@ -542,6 +542,11 @@ export default {
     permissionScopeUnknown: 'Scope set by the agent',
     permissionRememberNote:
       'Choices marked remembered apply to later requests from this agent until you change them in the agent.',
+    openCodeInEditor: 'Open in editor',
+    openCodeFailed: 'Could not open code in editor',
+    exportConversation: 'Export conversation as Markdown',
+    exportedConversation: 'Exported “{{title}}” as Markdown',
+    exportConversationFailed: 'Could not export conversation',
     suggestedTitle: 'Suggested prompts',
     suggested: {
       explainContext: 'Explain the attached context',
