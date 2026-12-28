@@ -774,8 +774,15 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   `src/lib/session/confirm-sign-out-if-dirty.ts`, EN/CS/SK,
   unit-tested — command-palette and account-menu paths both wired
   (TODO row 47). Remaining: mirror-leak audit on account switch.)
-- [ ] **P2** "Time machine" layout history: step back through workspace
-  arrangements.
+- [x] **P2** "Time machine" layout history: step back through workspace
+  arrangements. (TODO row 47 slice: every distinct arrangement saved
+  is recorded in a capped local ring (`src/lib/layout-history/`,
+  consecutive duplicates collapse, recording after stepping back
+  truncates the forward branch like undo); View menu Previous/Next
+  arrangement steps through it, toasting the position ("Arrangement
+  2 of 5") or explaining at either end; stepped arrangements persist
+  as current without re-recording. Unit tests in
+  `tests/unit/layout-history.test.ts`.)
 
 ## 13. Notifications & feedback
 

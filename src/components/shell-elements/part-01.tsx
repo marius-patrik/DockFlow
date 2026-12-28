@@ -80,6 +80,7 @@ import {
   resetLayout,
   saveLayout,
   splitPanel,
+  stepLayoutArrangement,
   toggleSecondaryPanel,
   toggleSecondarySidebar,
 } from '@/lib/layout';
@@ -342,6 +343,32 @@ export function MenubarElement() {
       onSelect: () => {
         saveLayout();
         toast.add({ title: 'Layout saved', description: 'Synced to your account.' });
+      },
+    },
+    {
+      id: 'view.previous-arrangement',
+      label: 'Previous arrangement',
+      icon: Undo,
+      onSelect: () => {
+        const position = stepLayoutArrangement(-1);
+        toast.add({
+          title: position
+            ? `Arrangement ${position}`
+            : 'Already at the oldest recorded arrangement',
+        });
+      },
+    },
+    {
+      id: 'view.next-arrangement',
+      label: 'Next arrangement',
+      icon: Redo,
+      onSelect: () => {
+        const position = stepLayoutArrangement(1);
+        toast.add({
+          title: position
+            ? `Arrangement ${position}`
+            : 'Already at the newest recorded arrangement',
+        });
       },
     },
     {
