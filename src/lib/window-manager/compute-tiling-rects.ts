@@ -116,12 +116,7 @@ export function computeTilingRects(
  * usable aspect ratio at any count (unlike spiral's shrinking tail).
  * Leaf order is the window order tilingSplitTree mirrors.
  */
-function bspRects(
-  count: number,
-  area: WindowRect,
-  gap: number,
-  axis: 'x' | 'y',
-): WindowRect[] {
+function bspRects(count: number, area: WindowRect, gap: number, axis: 'x' | 'y'): WindowRect[] {
   if (count === 1) return [{ ...area }];
   const firstCount = Math.ceil(count / 2);
   const [first, second] = splitEvenly(2, area, gap, axis);
