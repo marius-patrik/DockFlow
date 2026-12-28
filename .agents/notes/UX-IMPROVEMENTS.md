@@ -260,7 +260,14 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   the pinned choice): Auto adds the 44px targets + spacing on coarse
   pointers, Off opts out of both touch blocks. Per-panel
   verification remains: density vars are consumed from shell CSS,
-  not yet audited panel by panel.)
+  not yet audited panel by panel. Per-panel audit done 2026-12-28
+  (TODO row 41): input/select h-6/7/9/10 and raw <select> heights map
+  onto the density control scale in `src/ux-foundations.css`, list
+  rows opt in via `data-list-row` (Editor recent files adopted), PDF
+  search bar consumes --density-control-height-lg;
+  `bun scripts/density-audit.ts --strict` measures 76 panel files,
+  27 mapped heights, 0 fixed-height bypasses. Screenshot-per-panel
+  evidence remains, box stays open.)
 - [ ] **P1** Scrollbars: styled, overlay where appropriate, never shift
   layout; scroll shadows/fades indicate more content. (Never-shift:
   stable gutter + constant hover width, `src/scrollbars.css`, row 42;
