@@ -2,6 +2,7 @@ import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -210,16 +211,15 @@ export function DocumentViewBar({
         )}
         <span className="flex items-center gap-1 text-xs">
           {t('document.viewGridSpacing', 'Grid cm')}
-          <Input
-            type="number"
-            step="0.1"
-            min="0.1"
-            max="5"
+          <NumericInput
+            aria-label={t('document.viewGridSpacing', 'Grid cm')}
+            min={0.1}
+            max={5}
+            step={0.1}
+            unit="cm"
             value={settings.grid.spacingCm}
             className="h-6 w-16 text-xs"
-            onChange={(e) =>
-              set({ grid: { ...settings.grid, spacingCm: Number(e.target.value) || 0.5 } })
-            }
+            onChange={(spacingCm) => set({ grid: { ...settings.grid, spacingCm } })}
           />
         </span>
         {toggle(t('document.viewGridSnap', 'Snap to grid'), settings.grid.snap, (v) =>
@@ -248,14 +248,15 @@ export function DocumentViewBar({
         </span>
         <span className="flex items-center gap-1 text-xs">
           {t('document.viewTextSize', 'Text size %')}
-          <Input
-            type="number"
-            min="50"
-            max="300"
-            step="10"
+          <NumericInput
+            aria-label={t('document.viewTextSize', 'Text size %')}
+            min={50}
+            max={300}
+            step={10}
+            unit="%"
             value={settings.readTextSize}
             className="h-6 w-16 text-xs"
-            onChange={(e) => set({ readTextSize: Number(e.target.value) || 100 })}
+            onChange={(readTextSize) => set({ readTextSize })}
           />
         </span>
       </div>
@@ -283,13 +284,14 @@ export function DocumentViewBar({
         </Button>
         <span className="flex items-center gap-1 text-xs">
           {t('document.viewManyPages', 'Pages')}
-          <Input
-            type="number"
-            min="2"
-            max="16"
+          <NumericInput
+            aria-label={t('document.viewManyPages', 'Pages')}
+            min={2}
+            max={16}
+            step={1}
             value={settings.manyPages}
             className="h-6 w-14 text-xs"
-            onChange={(e) => set({ manyPages: Number(e.target.value) || 4 })}
+            onChange={(manyPages) => set({ manyPages })}
           />
         </span>
         <span className="text-xs text-muted-foreground">
@@ -403,13 +405,14 @@ export function DocumentViewBar({
             )}
             <span className="flex items-center gap-1 text-xs">
               {t('document.outlineLevels', 'Show levels')}
-              <Input
-                type="number"
-                min="1"
-                max="9"
+              <NumericInput
+                aria-label={t('document.outlineLevels', 'Show levels')}
+                min={1}
+                max={9}
+                step={1}
                 value={settings.outlineShowLevels}
                 className="h-6 w-14 text-xs"
-                onChange={(e) => set({ outlineShowLevels: Number(e.target.value) || 9 })}
+                onChange={(outlineShowLevels) => set({ outlineShowLevels })}
               />
             </span>
           </div>
@@ -481,13 +484,14 @@ export function DocumentViewBar({
             />
             <span className="flex items-center gap-1 text-xs">
               {t('document.navLevels', 'Heading levels')}
-              <Input
-                type="number"
-                min="1"
-                max="9"
+              <NumericInput
+                aria-label={t('document.navLevels', 'Heading levels')}
+                min={1}
+                max={9}
+                step={1}
                 value={settings.navHeadingLevels}
                 className="h-6 w-14 text-xs"
-                onChange={(e) => set({ navHeadingLevels: Number(e.target.value) || 3 })}
+                onChange={(navHeadingLevels) => set({ navHeadingLevels })}
               />
             </span>
           </div>

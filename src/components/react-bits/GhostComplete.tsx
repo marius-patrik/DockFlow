@@ -1,5 +1,9 @@
 'use client';
 import { useId, useRef, useState, useEffect, useLayoutEffect, type CSSProperties } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { motion, useReducedMotion } from 'motion/react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
@@ -73,6 +77,7 @@ export default function GhostComplete({
   duration = 190,
   className = ''
 }: GhostCompleteProps) {
+  const { t } = useTranslation();
   const input = useRef<HTMLTextAreaElement>(null);
   const marker = useRef<HTMLSpanElement>(null);
   const ghost = useRef<HTMLDivElement>(null);
@@ -89,6 +94,15 @@ export default function GhostComplete({
   const [undo, setUndo] = useState<{ before: string; after: string; match: string } | null>(null);
   const [carry, setCarry] = useState<{ query: string; match: string } | null>(null);
   const [status, setStatus] = useState<'idle' | 'pending' | 'sent' | 'copied' | 'error'>('idle');
+  const [submitted, setSubmitted] = useState(false);
+  // Derived from the live draft, so typing a message clears the error.
+  const formErrors = submitted
+    ? validateRequiredText(
+        [{ fieldId: 'ghost-complete-text', label: ariaLabel, value: text }],
+        t('formFieldRequired')
+      )
+    : [];
+  const textError = formErrors[0]?.message;
   const jobId = useRef(0);
   const submitting = useRef(false);
   const sending = status === 'pending';
@@ -202,7 +216,17 @@ export default function GhostComplete({
     input.current?.focus({ preventScroll: true });
   };
   const submit = async () => {
-    if (!text.trim() || disabled || submitting.current) return;
+    if (disabled || submitting.current) return;
+    setSubmitted(true);
+    const errors = validateRequiredText(
+      [{ fieldId: 'ghost-complete-text', label: ariaLabel, value: text }],
+      t('formFieldRequired')
+    );
+    const first = firstFormErrorFieldId(errors);
+    if (first) {
+      focusFormField(first);
+      return;
+    }
     const current = ++jobId.current;
     submitting.current = true;
     setStatus('pending');
@@ -219,6 +243,8 @@ export default function GhostComplete({
       if (current === jobId.current) submitting.current = false;
     }
     if (current !== jobId.current) return;
+    // A sent draft clears below; that empty value is not a failed submit.
+    setSubmitted(false);
     if (onSend && input.current?.value === text) change('');
     setStatus(onSend ? 'sent' : 'copied');
   };
@@ -296,6 +322,16 @@ export default function GhostComplete({
         className="[padding:13px_10px_10px] [background:var(--gc-surface)] focus-within:[box-shadow:inset_0_0_0_1px_color-mix(in_srgb,currentColor_11%,transparent)]"
         style={{ borderRadius: Math.max(6, radius - 6) }}
       >
+        <label
+          htmlFor="ghost-complete-text"
+          className="block [margin:0_5px_6px] text-[12px] [font-weight:550] [color:color-mix(in_srgb,currentColor_65%,transparent)]"
+        >
+          {ariaLabel}
+          <RequiredMark />
+        </label>
+        <div className="[margin:0_5px_6px] empty:hidden">
+          <FormErrorSummary errors={formErrors} />
+        </div>
         <div className="relative [margin:0_5px] overflow-hidden [font-family:inherit] leading-[var(--gc-row)] text-[15px] tracking-[-.015em] [font-weight:400] [white-space:pre-wrap] [overflow-wrap:break-word] [word-break:normal] [tab-size:4] text-left">
           <div
             aria-hidden="true"
@@ -322,11 +358,14 @@ export default function GhostComplete({
           </div>
           <textarea
             ref={input}
+            id="ghost-complete-text"
             rows={4}
             className="relative block w-full box-border [resize:none] bg-transparent p-0 m-0 border-0 outline-none overflow-y-auto [scrollbar-width:none] [white-space:pre-wrap] [overflow-wrap:break-word] tracking-[inherit] [font:inherit] [tab-size:4] text-inherit [caret-color:var(--gc-accent)] placeholder:[color:color-mix(in_srgb,currentColor_48%,transparent)]"
             aria-label={ariaLabel}
+            aria-required
+            aria-invalid={textError ? true : undefined}
             aria-autocomplete="inline"
-            aria-describedby={help}
+            aria-describedby={textError ? `${help} ghost-complete-text-error` : help}
             aria-busy={busy}
             autoComplete="off"
             disabled={disabled}
@@ -375,6 +414,11 @@ export default function GhostComplete({
             }}
           />
         </div>
+        {textError ? (
+          <p id="ghost-complete-text-error" className="[margin:6px_5px_0] text-[12px] text-destructive">
+            {textError}
+          </p>
+        ) : null}
         <div className="flex justify-between items-center gap-[6px] mt-[18px]">
           <div className="flex items-center flex-wrap gap-[2px]">
             {suffix ? (
@@ -433,7 +477,7 @@ export default function GhostComplete({
           <motion.button
             type="button"
             className="flex items-center justify-center shrink-0 gap-[7px] leading-none [font-family:inherit] tracking-[inherit] text-[13px] [font-weight:550] border-0 [padding:0_13px] h-[34px] cursor-pointer disabled:opacity-[.52] disabled:[cursor:default]"
-            disabled={!text.trim() || disabled || sending}
+            disabled={disabled || sending}
             onClick={submit}
             {...(reduce ? {} : { whileTap: { scale: 0.96 } })}
             style={{ background: color, color: editorColor, borderRadius: Math.min(11, Math.max(5, radius - 10)) }}

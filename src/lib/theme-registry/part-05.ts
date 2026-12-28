@@ -129,8 +129,26 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     light: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
   },
   length('Shape', 'icon-size', 'Icon size (base)', '1rem', 0.75, 1.5, 0.0625, 'rem'),
-  length('Shape', 'icon-size-sm', 'Icon size (small)', '0.875rem', 0.5, 1.25, 0.0625, 'rem'),
-  length('Shape', 'icon-size-lg', 'Icon size (large)', '1.25rem', 0.75, 2, 0.0625, 'rem'),
+  length(
+    'Shape',
+    'icon-size-sm',
+    'Icon size (small)',
+    'calc(var(--icon-size) * 0.875)',
+    0.5,
+    1.25,
+    0.0625,
+    'rem',
+  ),
+  length(
+    'Shape',
+    'icon-size-lg',
+    'Icon size (large)',
+    'calc(var(--icon-size) * 1.25)',
+    0.75,
+    2,
+    0.0625,
+    'rem',
+  ),
 
   // Transient surfaces (§R) + controls (§S): menu/dialog/tooltip/toast/
   // sheet and button/input/checkbox/switch/slider/segmented/kbd geometry.
@@ -527,15 +545,15 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   // Type scale / weight / tracking / leading tokens (docs/STYLING-ENGINE.md
   // §E): Tailwind text-*, font-*, tracking-* and leading-* utilities
   // resolve through these vars, so profiles re-type the whole UI as data.
-  length('Typography', 'text-xs', 'Text XS', '0.857rem', 0.625, 1.25, 0.0625, 'rem'),
-  length('Typography', 'text-sm', 'Text SM', '0.929rem', 0.625, 1.25, 0.0625, 'rem'),
+  length('Typography', 'text-xs', 'Text XS', 'calc(12 / 14 * 1rem)', 0.625, 1.25, 0.0625, 'rem'),
+  length('Typography', 'text-sm', 'Text SM', 'calc(13 / 14 * 1rem)', 0.625, 1.25, 0.0625, 'rem'),
   length('Typography', 'text-base', 'Text base', '1rem', 0.75, 1.5, 0.0625, 'rem'),
-  length('Typography', 'text-lg', 'Text LG', '1.143rem', 0.875, 1.75, 0.0625, 'rem'),
-  length('Typography', 'text-xl', 'Text XL', '1.429rem', 1, 2.25, 0.0625, 'rem'),
-  length('Typography', 'text-2xl', 'Text 2XL', '1.714rem', 1.25, 3, 0.0625, 'rem'),
-  length('Typography', 'text-3xl', 'Text 3XL', '2rem', 1.5, 3.5, 0.0625, 'rem'),
-  length('Typography', 'text-4xl', 'Text 4XL', '2.286rem', 1.75, 4, 0.0625, 'rem'),
-  length('Typography', 'text-display', 'Text display', '2.857rem', 2, 5, 0.0625, 'rem'),
+  length('Typography', 'text-lg', 'Text LG', 'calc(16 / 14 * 1rem)', 0.875, 1.75, 0.0625, 'rem'),
+  length('Typography', 'text-xl', 'Text XL', 'calc(20 / 14 * 1rem)', 1, 2.25, 0.0625, 'rem'),
+  length('Typography', 'text-2xl', 'Text 2XL', 'calc(24 / 14 * 1rem)', 1.25, 3, 0.0625, 'rem'),
+  length('Typography', 'text-3xl', 'Text 3XL', 'calc(28 / 14 * 1rem)', 1.5, 3.5, 0.0625, 'rem'),
+  length('Typography', 'text-4xl', 'Text 4XL', 'calc(32 / 14 * 1rem)', 1.75, 4, 0.0625, 'rem'),
+  length('Typography', 'text-display', 'Text display', 'calc(40 / 14 * 1rem)', 2, 5, 0.0625, 'rem'),
   num('Typography', 'font-weight-normal', 'Weight normal', '400', 100, 900, 50),
   num('Typography', 'font-weight-medium', 'Weight medium', '500', 100, 900, 50),
   num('Typography', 'font-weight-semibold', 'Weight semibold', '600', 100, 900, 50),

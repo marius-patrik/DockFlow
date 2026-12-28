@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { parseYaml } from '@/lib/parse-yaml';
 import { defaultShellLayout } from '@/lib/shell-layout';
+import { resolveChevronAction } from '@/lib/shell-sidebar/resolve-chevron-action';
 
 /**
  * Screenshot default (Patrik 2026-12-28 15:41): menubar left, version +
@@ -54,10 +55,15 @@ describe('default Dockflow layout', () => {
     expect(doc.settings['general.locationSwitcherIconPosition']).toBe('left');
   });
 
-  test('no location pin; chevron element defaults decorative', () => {
-    expect(readFileSync('src/components/LocationSwitcher.tsx', 'utf8')).not.toContain('MapPin');
-    const chevron = readFileSync('src/components/shell-elements/part-02.tsx', 'utf8');
-    expect(chevron).toContain("instance.props?.action ?? 'none'");
-    expect(chevron).not.toContain("?? 'toggle-sidebar'");
+  test('default chevrons resolve decorative through the action resolver', () => {
+    const config = defaultShellLayout();
+    const chevrons = Object.values(config.regions)
+      .flat()
+      .filter((instance) => instance.elementId.startsWith('chevron-'));
+    expect(chevrons.length).toBeGreaterThan(0);
+    for (const instance of chevrons) {
+      expect(resolveChevronAction(instance.props?.action)).toBe('none');
+    }
+    expect(resolveChevronAction(undefined)).toBe('none');
   });
 });

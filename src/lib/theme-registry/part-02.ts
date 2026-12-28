@@ -364,8 +364,8 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   color('Dock', 'dock-border', 'Dock border', 'var(--border)', 'var(--border)'),
   length('Dock', 'dock-border-width', 'Dock border width', '1px', 0, 4, 1),
   length('Dock', 'dock-radius', 'Dock corner radius', '1rem', 0, 2, 0.125, 'rem'),
-  length('Dock', 'dock-padding', 'Dock padding', '4px', 0, 32, 1),
-  length('Dock', 'dock-gap', 'Dock icon gap', '4px', 0, 32, 1),
+  length('Dock', 'dock-padding', 'Dock padding', 'var(--shell-spacing)', 0, 32, 1),
+  length('Dock', 'dock-gap', 'Dock icon gap', 'var(--shell-spacing)', 0, 32, 1),
   length('Dock', 'dock-blur', 'Dock backdrop blur', '12px', 0, 64, 1),
   {
     group: 'Dock',
@@ -574,6 +574,11 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     dark: 'var(--chrome-element-height)',
     light: 'var(--chrome-element-height)',
   },
+  // ONE uniform inline spacing inside every tab, every style/display
+  // mode/density: edge→icon = icon→text = text→close = close→edge.
+  // Pill subtracts its 1px border from the padding (see pill rule in
+  // index.css). 1.5x --shell-spacing is the one documented multiple,
+  // shared with sidebar menu/label inline inset.
   {
     group: 'Tabs',
     name: '--tab-spacing',

@@ -14,7 +14,11 @@ import { toast } from '@/components/ui/toast';
 import { APP_VERSION } from '@/lib/help/app-version';
 import { contextualHelpTopic } from '@/lib/help/contextual-help';
 import { buildDiagnosticsBundle } from '@/lib/help/diagnostics-bundle';
+import { PANEL_TUTORIALS, type TutorialProgress } from '@/lib/help/panel-tutorials';
+import { parseTutorialProgress } from '@/lib/help/parse-tutorial-progress';
 import { resolveWhatsNewTarget } from '@/lib/help/resolve-whats-new-target';
+import { toggleTutorialStep } from '@/lib/help/toggle-tutorial-step';
+import { tutorialProgress } from '@/lib/help/tutorial-progress';
 import { WHATS_NEW, type WhatsNewTarget } from '@/lib/help/whats-new';
 import { openPanel, type PanelId } from '@/lib/layout';
 import { requestSettingsField } from '@/lib/palette/settings-field-request';
@@ -47,6 +51,13 @@ export function HelpCenterDialog({
   const activePanelId = useAppStore((state) => state.activePanelId);
   const openPanelCount = useAppStore((state) => state.panelIds.length);
   const [note, setNote] = useState('');
+  const [tutorials, setTutorials] = useState<TutorialProgress>(() =>
+    parseTutorialProgress(localStorage.getItem('dockflow-panel-tutorials-v1')),
+  );
+  const persistTutorials = (next: TutorialProgress) => {
+    setTutorials(next);
+    localStorage.setItem('dockflow-panel-tutorials-v1', JSON.stringify(next));
+  };
   const bundle = useMemo(
     () =>
       buildDiagnosticsBundle({
@@ -197,24 +208,100 @@ export function HelpCenterDialog({
             )
           ) : null}
           {section === 'tour' ? (
-            <ol className="grid gap-3">
-              {tourSteps.map((step, index) => (
-                <li
-                  key={step.title}
-                  className="flex items-start justify-between gap-4 rounded-lg border border-border p-3"
-                >
-                  <div>
-                    <p className="text-sm font-medium">
-                      {index + 1}. {step.title}
-                    </p>
-                    <p className="text-sm text-muted-foreground">{step.body}</p>
-                  </div>
-                  <Button size="sm" variant="outline" onClick={step.action}>
-                    {step.actionLabel}
-                  </Button>
-                </li>
-              ))}
-            </ol>
+            <div className="grid gap-3">
+              <ol className="grid gap-3">
+                {tourSteps.map((step, index) => (
+                  <li
+                    key={step.title}
+                    className="flex items-start justify-between gap-4 rounded-lg border border-border p-3"
+                  >
+                    <div>
+                      <p className="text-sm font-medium">
+                        {index + 1}. {step.title}
+                      </p>
+                      <p className="text-sm text-muted-foreground">{step.body}</p>
+                    </div>
+                    <Button size="sm" variant="outline" onClick={step.action}>
+                      {step.actionLabel}
+                    </Button>
+                  </li>
+                ))}
+              </ol>
+              <div className="grid gap-2">
+                <p className="text-sm font-semibold">{t('help.tutorialTitle')}</p>
+                <p className="text-sm text-muted-foreground">{t('help.tutorialHint')}</p>
+                {PANEL_TUTORIALS.map((tutorial) => {
+                  const summary = tutorialProgress(tutorial, tutorials);
+                  const doneIds = new Set(tutorials[tutorial.panelId] ?? []);
+                  return (
+                    <div
+                      key={tutorial.panelId}
+                      className="grid gap-2 rounded-lg border border-border p-3"
+                      data-panel-tutorial={tutorial.panelId}
+                    >
+                      <div className="flex items-center justify-between gap-4">
+                        <p className="text-sm font-medium">
+                          {t(`help.context.${tutorial.panelId}.title`)}
+                        </p>
+                        <p className="text-xs text-muted-foreground" role="status">
+                          {summary.complete
+                            ? t('help.tutorialComplete')
+                            : t('help.tutorialProgress', {
+                                done: summary.done,
+                                total: summary.total,
+                              })}
+                        </p>
+                      </div>
+                      <ol className="grid gap-1">
+                        {tutorial.stepIds.map((stepId) => (
+                          <li key={stepId}>
+                            <label className="flex items-start gap-2 text-sm text-muted-foreground">
+                              <input
+                                type="checkbox"
+                                className="mt-0.5"
+                                checked={doneIds.has(stepId)}
+                                aria-label={t('help.tutorialStepDone')}
+                                onChange={() =>
+                                  persistTutorials(
+                                    toggleTutorialStep(tutorials, tutorial.panelId, stepId),
+                                  )
+                                }
+                              />
+                              <span>{t(`help.context.${tutorial.panelId}.${stepId}`)}</span>
+                            </label>
+                          </li>
+                        ))}
+                      </ol>
+                      <div className="flex justify-end gap-2">
+                        {summary.done > 0 ? (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() =>
+                              persistTutorials({ ...tutorials, [tutorial.panelId]: [] })
+                            }
+                          >
+                            {t('help.tutorialReset')}
+                          </Button>
+                        ) : null}
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            onOpenChange(false);
+                            openPanel(tutorial.panelId);
+                          }}
+                        >
+                          {t('help.contextOpen', {
+                            surface: t(`help.context.${tutorial.panelId}.title`),
+                          })}
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           ) : null}
           {section === 'setup' ? <SetupChecklist dismissible={false} /> : null}
           {section === 'whats-new' ? (

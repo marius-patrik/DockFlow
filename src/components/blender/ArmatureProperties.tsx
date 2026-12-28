@@ -1,6 +1,6 @@
 import { useId, useMemo, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   ARMATURE_DISPLAYS,
   type ArmatureOperator,
@@ -39,12 +39,11 @@ function NumberField(props: {
   return (
     <label htmlFor={id} className="block text-xs text-muted-foreground">
       {props.label}
-      <Input
+      <NumericInput
         id={id}
-        type="number"
-        step={props.step ?? '0.1'}
+        step={Number(props.step ?? '0.1')}
         value={Number(props.value.toFixed(4))}
-        onChange={(event) => props.onChange(Number(event.target.value) || 0)}
+        onChange={props.onChange}
       />
     </label>
   );

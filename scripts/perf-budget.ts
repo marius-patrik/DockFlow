@@ -15,7 +15,10 @@ export const PERF_BUDGET = {
     paletteKeystroke: 50,
     tabSwitch: 50,
     panelOpen: 100,
+    shellInteractive: 2000,
   },
+  /** Cumulative layout shift ceiling on panel opens (UX §10). */
+  cls: 0.1,
   /**
    * Heavy-editor code signatures that must stay in async chunks.
    * Code identifiers, not package/theme-var names — 'mermaid' and

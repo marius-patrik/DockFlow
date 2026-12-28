@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { normalizePerformance, performanceReadout } from '@/lib/blender/performance';
 import type { PerformanceOperatorInput } from '@/lib/blender/performance-operators';
@@ -28,18 +29,18 @@ export function PerformanceProperties({ document, onOperator }: Props) {
     onOperator({ operator: 'updateSetting', key, value });
   const toggle = (key: string, value: boolean) => set(key, !value);
   const numberField = (key: string, value: number, label: string, step = 1) => (
-    <label className="flex items-center gap-1 text-xs text-muted-foreground">
+    <label
+      htmlFor={`performance-${key}`}
+      className="flex items-center gap-1 text-xs text-muted-foreground"
+    >
       {label}
-      <input
+      <NumericInput
+        id={`performance-${key}`}
         className={numberClass}
-        type="number"
         step={step}
-        defaultValue={value}
+        value={value}
         aria-label={label}
-        onBlur={(event) => {
-          const next = Number(event.target.value);
-          if (Number.isFinite(next) && next !== value) set(key, next);
-        }}
+        onChange={(next) => set(key, next)}
       />
     </label>
   );

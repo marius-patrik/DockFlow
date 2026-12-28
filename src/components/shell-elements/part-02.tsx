@@ -42,6 +42,7 @@ import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import { openPanel, toggleSecondaryPanel, toggleSecondarySidebar } from '@/lib/layout';
 import { useSetting } from '@/lib/settings';
 import type { ShellRegionId } from '@/lib/shell-layout';
+import { resolveChevronAction } from '@/lib/shell-sidebar/resolve-chevron-action';
 import { useAppStore } from '@/store/app-store';
 import type { ShellElementProps } from './part-01';
 import {
@@ -300,7 +301,7 @@ export const CHEVRON_ICONS = {
 export function ChevronElement({ instance, region }: ShellElementProps) {
   const { toggleSidebar } = useSidebar();
   const Icon = CHEVRON_ICONS[instance.elementId as keyof typeof CHEVRON_ICONS] ?? ChevronRight;
-  const action = instance.props?.action ?? 'none';
+  const action = resolveChevronAction(instance.props?.action);
   const label = instance.props?.text;
   if (action === 'none') {
     return (
@@ -321,17 +322,6 @@ export function ChevronElement({ instance, region }: ShellElementProps) {
         : action === 'toggle-secondary-panel'
           ? toggleSecondaryPanel
           : undefined;
-  if (!onClick) {
-    return (
-      <span
-        aria-hidden="true"
-        className={`inline-flex h-7 items-center gap-1 px-1.5 text-xs ${region === 'sidebar' ? 'w-full justify-start' : ''}`}
-      >
-        <Icon className="size-4 shrink-0" />
-        {label ? <span>{label}</span> : null}
-      </span>
-    );
-  }
   return (
     <Button
       variant="ghost"
