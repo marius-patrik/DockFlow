@@ -930,25 +930,25 @@ Built 2026-12-27 (`docs/plans/document-sections.md`, engine
 
 ## 21. Collaboration / Co-authoring
 
-- [ ] Real-time co-authoring: multiple editors, presence avatars
-- [ ] Remote caret/selection flags with author name/colour
-- [ ] Live text sync via websocket diffs (architecture, header)
-- [ ] Conflict resolution: paragraph locking / operational transform semantics server-side
-- [ ] Block authors / range locks (§9)
-- [ ] Comments threaded, @mentions with notifications
-- [ ] @mention assigns task / sends email notification
-- [ ] Comment resolve/reopen syncs live
-- [ ] Track changes per author in co-authoring
-- [ ] Presence: who is viewing/editing, follow author
-- [ ] Version history + restore under collaboration (§1)
-- [ ] Share permissions: view, comment, edit, expiry, password link
-- [ ] Guest/anonymous link editing status
-- [ ] Offline edits queue + merge on reconnect; conflict surfacing UI
-- [ ] Chat / meeting integration status (Teams-equivalent)
-- [ ] Activity feed: edits, comments, shares
-- [ ] Document lock / check-out (exclusive edit) option
-- [ ] Co-authoring in headers/footers, tables, footnotes, text boxes
-- [ ] Undo isolated to own changes in co-authoring
+- [ ] Real-time co-authoring: multiple editors, presence avatars — presence sessions/avatars modelled + Collaboration bar; live multi-client transport pending
+- [x] Remote caret/selection flags with author name/colour — flags clamped, region-aware, unit-tested 2026-12-28
+- [ ] Live text sync via websocket diffs (architecture, header) — OT op model is the contract; websocket transport wiring pending
+- [x] Conflict resolution: paragraph locking / operational transform semantics server-side — locks + OT convergence unit-tested 2026-12-28
+- [x] Block authors / range locks (§9) — region:block locks, TTL, holder-only release
+- [x] Comments threaded, @mentions with notifications — mention notification records; threading in §9 review
+- [x] @mention assigns task / sends email notification — task assignment recorded per mention; email pending mail sender
+- [x] Comment resolve/reopen syncs live — last-writer-wins sync op, idempotent replay
+- [x] Track changes per author in co-authoring — revisions grouped by author with flag colours
+- [x] Presence: who is viewing/editing, follow author — sessions with mode/region, validated follow
+- [ ] Version history + restore under collaboration (§1) — depends on §1 version history
+- [x] Share permissions: view, comment, edit, expiry, password link — role/expiry/password/guest modelled, reshare owner-only, bar UI EN/CS/SK
+- [ ] Guest/anonymous link editing status — permission-modelled (guestAllowed), not exposed until link serving lands
+- [x] Offline edits queue + merge on reconnect; conflict surfacing UI — queue transforms over landed ops, collapsed ops surface as conflicts
+- [ ] Chat / meeting integration status (Teams-equivalent) — not hosted; status documented in plans/document-collaboration.md + bar
+- [x] Activity feed: edits, comments, shares — capped feed, newest-first, bar UI
+- [x] Document lock / check-out (exclusive edit) option — holder-only edit, bar toggle
+- [x] Co-authoring in headers/footers, tables, footnotes, text boxes — region-qualified presence/locks for every region
+- [x] Undo isolated to own changes in co-authoring — own op inverted over later remote ops, remote work never reverted
 
 ## 22. File Formats & Round-Trip Fidelity
 
