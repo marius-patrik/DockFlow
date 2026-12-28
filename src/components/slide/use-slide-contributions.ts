@@ -15,6 +15,7 @@ import {
   Redo2,
   Save,
   Square,
+  Star,
   Table,
   Trash2,
   Triangle,

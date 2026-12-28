@@ -47,7 +47,7 @@ export function MusicEnrichmentView({
     ...trpc.music.enrichmentOverview.queryOptions({ popularityLimit: 15 }),
   });
   const page = useQuery({
-    ...trpc.music.artistPage.queryOptions({ artist, mbid: null }),
+    ...trpc.music.enrichmentArtistPage.queryOptions({ artist, mbid: null }),
     enabled: artist.length > 0,
   });
   const alerts = useQuery({

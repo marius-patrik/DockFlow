@@ -64,7 +64,7 @@ export function RemotePanel() {
     queryClient.invalidateQueries(trpc.remote.pathFilter());
     queryClient.invalidateQueries(trpc.hosts.pathFilter());
   };
-  const onError = (error: Error) => toast.add({ title: error.message });
+  const onError = (error: { message: string }) => toast.add({ title: error.message });
   const install = useMutation(
     trpc.remote.tailscaleInstall.mutationOptions({ onSuccess: invalidate, onError }),
   );

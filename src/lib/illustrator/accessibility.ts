@@ -280,8 +280,10 @@ export function announce(event: AnnouncementEvent, locale: A11yLocale = 'en'): s
       return fill(table[event.severity] ?? '{message}', event);
     case 'comment':
       return fill(table.comment ?? '', {
-        ...event,
-        state: event.resolved ? table.resolved : table.unresolved,
+        position: event.position,
+        total: event.total,
+        text: event.text,
+        state: (event.resolved ? table.resolved : table.unresolved) ?? '',
       });
     case 'boundary':
       return table.boundary ?? '';

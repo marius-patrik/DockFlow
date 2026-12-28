@@ -138,7 +138,7 @@ describe('eagle import', () => {
     expect(board.tracks).toHaveLength(1);
     expect(board.vias[0]).toMatchObject({ x: 15, y: 20, drill: 0.3 });
     const mid = board.nets.find((net) => net.name === 'MID');
-    expect(board.footprints[0]?.pads[1]?.netId).toBe(mid?.id);
+    expect(board.footprints[0]?.pads[1]?.netId ?? -1).toBe(mid?.id ?? -2);
   });
   test('library import', () => {
     const libraryXml = EAGLE_SCH.slice(
@@ -205,7 +205,7 @@ describe('netlist import', () => {
     );
     const { board } = applyNetlistToBoard(emptyBoard(), parsed);
     const vcc = board.nets.find((net) => net.name === 'VCC');
-    expect(board.footprints[0]?.pads[0]?.netId).toBe(vcc?.id);
+    expect(board.footprints[0]?.pads[0]?.netId ?? -1).toBe(vcc?.id ?? -2);
   });
 });
 
