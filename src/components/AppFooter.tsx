@@ -19,7 +19,10 @@ export function AppFooter() {
   const statusBarVisible = useSetting<boolean>('workbench.statusBarVisible') !== false;
   if ((hidden || !statusBarVisible) && !editMode) return null;
   return (
-    <footer className="flex h-(--statusbar-height-px) shrink-0 items-center bg-(--statusbar-background) px-(--shell-spacing) text-(length:--statusbar-font-size,0.75rem) text-(--statusbar-foreground) border-t border-(--statusbar-border)">
+    <footer
+      data-shell-region-chrome="statusbar"
+      className="flex h-(--statusbar-height-px) shrink-0 items-center bg-(--statusbar-background) px-(--shell-spacing) text-(length:--statusbar-font-size,0.75rem) text-(--statusbar-foreground) border-t border-(--statusbar-border)"
+    >
       <ShellRegion region="statusbar" className="flex-1 gap-(--shell-spacing) self-stretch" />
     </footer>
   );

@@ -369,6 +369,11 @@ if (inSection('headless') && noHeadless) {
     await run('headless latency check', ['bun', 'run', 'scripts/latency-check.ts'], {
       timeoutMs: 300_000,
     });
+    // Geometry assertions (STYLING-ENGINE §Y): junction spacing, region
+    // insets, dock offset, rail pitch, min target on the live shell.
+    await run('headless geometry probe', ['bun', 'run', 'scripts/geometry-probe-headless.ts'], {
+      timeoutMs: 300_000,
+    });
   }
 }
 
