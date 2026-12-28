@@ -354,8 +354,8 @@ export const featureInput = z.discriminatedUnion('kind', [
   z.object({
     ...solidBase,
     kind: z.literal('patch'),
-    sketchId: featureId.optional(),
-    z: num.optional(),
+    sketchId: featureId,
+    z: num,
     edgeCondition: z.enum(['free', 'tangent', 'curvature', 'g0', 'g1', 'g2']).optional(),
     guidePoints: z.array(vec3).max(512).optional(),
     boundary: z.array(vec3).max(1000).optional(),
