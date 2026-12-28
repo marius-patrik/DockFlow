@@ -468,6 +468,57 @@ export const sheetPageSetupSchema = z.object({
 export type SheetPageSetup = z.infer<typeof sheetPageSetupSchema>;
 export const blankPageSetup = (): SheetPageSetup => sheetPageSetupSchema.parse({});
 
+/** Chart object bound to cell ranges (slice 21, Forecast first). */
+export const sheetChartSchema = z.object({
+  id: z.string().min(1).max(128),
+  kind: z.enum(['line', 'column']),
+  title: z.string().max(255).default(''),
+  categoryRange: z.string().max(512).optional(),
+  altText: z.string().max(1024).optional(),
+  series: z
+    .array(z.object({ name: z.string().max(255), range: z.string().min(1).max(512) }))
+    .max(255)
+    .default([]),
+});
+export type SheetChart = z.infer<typeof sheetChartSchema>;
+
+/** AutoFilter state: range plus per-column criteria (slice 8). */
+export const sheetAutoFilterSchema = z.object({
+  range: sheetRangeSchema,
+  criteria: z
+    .array(
+      z.object({
+        column: z.number().int().min(0),
+        kind: z.enum([
+          'values',
+          'contains',
+          'beginsWith',
+          'endsWith',
+          'equals',
+          'notEquals',
+          'greaterThan',
+          'lessThan',
+          'between',
+          'top10',
+          'aboveAverage',
+          'belowAverage',
+          'blanks',
+          'nonBlanks',
+          'cellColor',
+        ]),
+        values: z
+          .array(z.union([z.string().max(512), z.number(), z.boolean()]))
+          .max(1000)
+          .default([]),
+        value: z.union([z.string().max(512), z.number()]).optional(),
+        value2: z.number().optional(),
+      }),
+    )
+    .max(256)
+    .default([]),
+});
+export type SheetAutoFilter = z.infer<typeof sheetAutoFilterSchema>;
+
 export const sheetWorksheetSchema = z.object({
   id: z.string().min(1).max(128),
   name: z.string().min(1).max(255),
@@ -503,6 +554,8 @@ export const sheetWorksheetSchema = z.object({
   pageSetup: sheetPageSetupSchema.default(blankPageSetup),
   /** Formulas > Show Formulas toggle (slice 18). */
   showFormulas: z.boolean().default(false),
+  /** Chart objects on this sheet (slice 21). */
+  charts: z.array(sheetChartSchema).max(1024).default([]),
   dataValidations: z.array(sheetDataValidationSchema).max(512).default([]),
   freeze: z
     .object({
@@ -512,43 +565,7 @@ export const sheetWorksheetSchema = z.object({
       startColumn: z.number().int().min(0),
     })
     .optional(),
-  /** AutoFilter state: range plus per-column criteria (slice 8). */
-  autoFilter: z
-    .object({
-      range: sheetRangeSchema,
-      criteria: z
-        .array(
-          z.object({
-            column: z.number().int().min(0),
-            kind: z.enum([
-              'values',
-              'contains',
-              'beginsWith',
-              'endsWith',
-              'equals',
-              'notEquals',
-              'greaterThan',
-              'lessThan',
-              'between',
-              'top10',
-              'aboveAverage',
-              'belowAverage',
-              'blanks',
-              'nonBlanks',
-              'cellColor',
-            ]),
-            values: z
-              .array(z.union([z.string().max(512), z.number(), z.boolean()]))
-              .max(1000)
-              .default([]),
-            value: z.union([z.string().max(512), z.number()]).optional(),
-            value2: z.number().optional(),
-          }),
-        )
-        .max(256)
-        .default([]),
-    })
-    .optional(),
+  autoFilter: sheetAutoFilterSchema.optional(),
 });
 export type SheetWorksheet = z.infer<typeof sheetWorksheetSchema>;
 
@@ -777,6 +794,176 @@ export const sheetWatchSchema = z.object({
 });
 export type SheetWatch = z.infer<typeof sheetWatchSchema>;
 
+/** Calculation options (slice 19, docs/plans/sheet-calculation.md). */
+export const sheetCalculationSchema = z.object({
+  /** Excel Formulas > Calculation Options. */
+  mode: z.enum(['auto', 'autoExceptDataTables', 'manual']).default('auto'),
+  /** Iterative calculation for circular references. */
+  iterate: z.boolean().default(false),
+  maxIterations: z.number().int().min(1).max(32767).default(100),
+  maxChange: z.number().positive().max(1e9).default(0.001),
+  /** Round results to the decimals the number format displays. */
+  precisionAsDisplayed: z.boolean().default(false),
+  /** 1904 date system (1,462-day epoch shift). */
+  date1904: z.boolean().default(false),
+  /** External-link update prompt behaviour on open. */
+  externalLinkUpdate: z.enum(['auto', 'manual', 'never']).default('auto'),
+  /** Force a full recalculation when the workbook loads. */
+  fullCalcOnLoad: z.boolean().default(false),
+});
+export type SheetCalculation = z.infer<typeof sheetCalculationSchema>;
+export const defaultCalculation = (): SheetCalculation => sheetCalculationSchema.parse({});
+
+/** What-If scenario (slice 20, docs/plans/sheet-what-if.md). */
+export const sheetScenarioSchema = z.object({
+  id: z.string().min(1).max(128),
+  name: z.string().min(1).max(255),
+  sheetId: z.string().min(1).max(128),
+  comment: z.string().max(1024).optional(),
+  /** Changing cells with the values this scenario applies (A1 refs). */
+  changingCells: z
+    .array(
+      z.object({
+        ref: z.string().min(1).max(16),
+        value: z.union([z.string(), z.number(), z.boolean(), z.null()]),
+      }),
+    )
+    .min(1)
+    .max(32),
+  /** Result cells reported in the scenario summary (A1 refs). */
+  resultCells: z.array(z.string().min(1).max(16)).max(32).default([]),
+});
+export type SheetScenario = z.infer<typeof sheetScenarioSchema>;
+
+/** Threaded comment (slice 22, docs/plans/sheet-review.md). */
+export const sheetCommentMessageSchema = z.object({
+  id: z.string().min(1).max(128),
+  author: z.string().min(1).max(255),
+  text: z.string().min(1).max(8192),
+  createdAt: z.string().max(64),
+  mentions: z.array(z.string().max(255)).max(64).default([]),
+});
+export type SheetCommentMessage = z.infer<typeof sheetCommentMessageSchema>;
+export const sheetCommentSchema = z.object({
+  id: z.string().min(1).max(128),
+  sheetId: z.string().min(1).max(128),
+  ref: z.string().min(1).max(16),
+  resolved: z.boolean().default(false),
+  createdAt: z.string().max(64),
+  messages: z.array(sheetCommentMessageSchema).min(1).max(1024),
+});
+export type SheetComment = z.infer<typeof sheetCommentSchema>;
+/** Legacy note (slice 22). */
+export const sheetNoteSchema = z.object({
+  id: z.string().min(1).max(128),
+  sheetId: z.string().min(1).max(128),
+  ref: z.string().min(1).max(16),
+  author: z.string().min(1).max(255),
+  text: z.string().min(1).max(8192),
+  visible: z.boolean().default(false),
+  width: z.number().min(40).max(2000).default(192),
+  height: z.number().min(24).max(2000).default(72),
+});
+export type SheetNote = z.infer<typeof sheetNoteSchema>;
+export const sheetReviewSettingsSchema = z.object({
+  showComments: z.boolean().default(true),
+  showNotes: z.boolean().default(true),
+  showIndicators: z.boolean().default(true),
+});
+export type SheetReviewSettings = z.infer<typeof sheetReviewSettingsSchema>;
+export const defaultReviewSettings = (): SheetReviewSettings => sheetReviewSettingsSchema.parse({});
+
+/** Workbook view mode (slice 23, docs/plans/sheet-view.md). */
+export const sheetViewModeSchema = z.enum(['normal', 'pageBreakPreview', 'pageLayout']);
+export type SheetViewMode = z.infer<typeof sheetViewModeSchema>;
+const zoomPercent = z.number().int().min(10).max(400);
+export const sheetSplitSchema = z.object({
+  xSplit: z.number().int().min(0).max(16_383),
+  ySplit: z.number().int().min(0).max(1_048_575),
+  topLeftRef: z.string().min(1).max(16),
+});
+export type SheetSplit = z.infer<typeof sheetSplitSchema>;
+/** View > Show / Zoom / Focus Cell settings (slice 23). */
+export const sheetViewSettingsSchema = z.object({
+  mode: sheetViewModeSchema.default('normal'),
+  activeSheetId: z.string().max(128).optional(),
+  selection: z.string().min(1).max(64).default('A1'),
+  showRuler: z.boolean().default(true),
+  showFormulaBar: z.boolean().default(true),
+  showNavigationPane: z.boolean().default(false),
+  fullScreen: z.boolean().default(false),
+  focusCell: z.boolean().default(false),
+  focusCellColor: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .default('#4472c4'),
+  /** Per-sheet zoom percent (Excel stores zoom per sheet view). */
+  zooms: z.record(z.string(), zoomPercent).default({}),
+  /** Per-sheet split panes, distinct from freeze panes. */
+  splits: z.record(z.string(), sheetSplitSchema).default({}),
+  activeCustomViewId: z.string().max(128).optional(),
+  activeSheetViewId: z.string().max(128).optional(),
+  activeWindowId: z.string().max(128).optional(),
+});
+export type SheetViewSettings = z.infer<typeof sheetViewSettingsSchema>;
+export const defaultViewSettings = (): SheetViewSettings => sheetViewSettingsSchema.parse({});
+/** Custom View (slice 23): named view + optional print/hidden/filter state. */
+export const sheetCustomViewSchema = z.object({
+  id: z.string().min(1).max(128),
+  name: z.string().trim().min(1).max(255),
+  sheetId: z.string().min(1).max(128),
+  mode: sheetViewModeSchema.default('normal'),
+  zoom: zoomPercent.default(100),
+  selection: z.string().min(1).max(64).default('A1'),
+  showGridLines: z.boolean().default(true),
+  showHeadings: z.boolean().default(true),
+  showFormulaBar: z.boolean().default(true),
+  includePrintSettings: z.boolean().default(false),
+  includeHiddenRowsColsFilters: z.boolean().default(false),
+  pageSetup: sheetPageSetupSchema.optional(),
+  hiddenRows: z.array(z.number().int().min(0)).max(100_000).default([]),
+  hiddenColumns: z.array(z.number().int().min(0)).max(16_384).default([]),
+  autoFilter: sheetAutoFilterSchema.optional(),
+});
+export type SheetCustomView = z.infer<typeof sheetCustomViewSchema>;
+/** Sheet View (slice 23): per-user sort/filter view of one sheet. */
+export const sheetSheetViewSchema = z.object({
+  id: z.string().min(1).max(128),
+  name: z.string().trim().min(1).max(255),
+  sheetId: z.string().min(1).max(128),
+  temporary: z.boolean().default(false),
+  zoom: zoomPercent.default(100),
+  selection: z.string().min(1).max(64).default('A1'),
+  autoFilter: sheetAutoFilterSchema.optional(),
+  createdBy: z.string().max(255).optional(),
+});
+export type SheetSheetView = z.infer<typeof sheetSheetViewSchema>;
+/** Workbook window (slice 23): New Window / Arrange All / Side by Side. */
+export const sheetWorkbookWindowSchema = z.object({
+  id: z.string().min(1).max(128),
+  title: z.string().min(1).max(300),
+  sheetId: z.string().min(1).max(128),
+  mode: sheetViewModeSchema.default('normal'),
+  zoom: zoomPercent.default(100),
+  hidden: z.boolean().default(false),
+  /** Percent rect within the workspace. */
+  x: z.number().min(0).max(100).default(0),
+  y: z.number().min(0).max(100).default(0),
+  width: z.number().min(1).max(100).default(100),
+  height: z.number().min(1).max(100).default(100),
+  sideBySide: z.boolean().default(false),
+  synchronousScrolling: z.boolean().default(false),
+});
+export type SheetWorkbookWindow = z.infer<typeof sheetWorkbookWindowSchema>;
+/** Legacy Save Workspace snapshot (slice 23). */
+export const sheetWorkspaceSchema = z.object({
+  view: sheetViewSettingsSchema,
+  customViews: z.array(sheetCustomViewSchema).max(256),
+  sheetViews: z.array(sheetSheetViewSchema).max(256),
+  windows: z.array(sheetWorkbookWindowSchema).max(64),
+});
+export type SheetWorkspace = z.infer<typeof sheetWorkspaceSchema>;
+
 export const sheetWorkbookSchema = z.object({
   id: z.string().min(1).max(128),
   name: z.string().min(1).max(300),
@@ -810,6 +997,25 @@ export const sheetWorkbookSchema = z.object({
   /** Watch Window cells (slice 18). */
   watches: z.array(sheetWatchSchema).max(256).default([]),
   /** Built-in cell styles deleted from this workbook's gallery (slice 15). */
+  /** Calculation options (slice 19). */
+  calculation: sheetCalculationSchema.default(defaultCalculation),
+  /** What-If scenarios (slice 20). */
+  scenarios: z.array(sheetScenarioSchema).max(256).default([]),
+  /** Threaded comments (slice 22). */
+  comments: z.array(sheetCommentSchema).max(65536).default([]),
+  /** Legacy notes (slice 22). */
+  notes: z.array(sheetNoteSchema).max(65536).default([]),
+  /** Review display settings (slice 22). */
+  review: sheetReviewSettingsSchema.default(defaultReviewSettings),
+  /** View settings: mode, Show toggles, zoom, splits (slice 23). */
+  view: sheetViewSettingsSchema.default(defaultViewSettings),
+  /** Custom Views (slice 23). */
+  customViews: z.array(sheetCustomViewSchema).max(256).default([]),
+  /** Sheet Views (slice 23). */
+  sheetViews: z.array(sheetSheetViewSchema).max(256).default([]),
+  /** Workbook windows (slice 23). */
+  windows: z.array(sheetWorkbookWindowSchema).max(64).default([]),
+  /** Built-in cell styles deleted from the gallery (slice 15). */
   deletedBuiltInCellStyles: z.array(z.string().max(255)).max(512).default([]),
   /** Cell -> named style, keyed by sheet id then "row,col" (slice 15). */
   cellStyleAssignments: z
@@ -838,6 +1044,32 @@ export function blankWorkbook(name = 'Untitled workbook'): SheetWorkbook {
     theme: officeTheme(),
     customThemes: [],
     watches: [],
+    calculation: defaultCalculation(),
+    scenarios: [],
+    comments: [],
+    notes: [],
+    review: defaultReviewSettings(),
+    view: { ...defaultViewSettings(), activeSheetId: sheetId, activeWindowId: 'window-1' },
+    customViews: [],
+    sheetViews: [],
+    windows: [
+      {
+        id: 'window-1',
+        title: `${name}:1`,
+        sheetId,
+        mode: 'normal',
+        zoom: 100,
+        hidden: false,
+        x: 0,
+        y: 0,
+        width: 100,
+        height: 100,
+        sideBySide: false,
+        synchronousScrolling: false,
+      },
+    ],
+    deletedBuiltInCellStyles: [],
+    cellStyleAssignments: {},
     sheets: {
       [sheetId]: {
         id: sheetId,
@@ -853,6 +1085,8 @@ export function blankWorkbook(name = 'Untitled workbook'): SheetWorkbook {
         outline: blankOutline(),
         hyperlinks: [],
         pageSetup: blankPageSetup(),
+        showFormulas: false,
+        charts: [],
         dataValidations: [],
       },
     },

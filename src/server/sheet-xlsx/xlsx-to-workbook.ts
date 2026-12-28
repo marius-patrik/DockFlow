@@ -3,6 +3,8 @@ import JSZip from 'jszip';
 import {
   blankPageSetup,
   columnLetters,
+  defaultCalculation,
+  defaultViewSettings,
   officeTheme,
   type SheetHyperlink,
   type SheetPageSetup,
@@ -31,6 +33,10 @@ interface SheetXmlExtras {
   hyperlinkAttrs: Map<string, { tooltip?: string; display?: string; location?: string }>[];
   /** Workbook theme from xl/theme/theme1.xml (slice 17). */
   theme?: SheetWorkbook['theme'];
+  /** calcPr + workbookPr date1904 (slice 19). */
+  calculation?: SheetWorkbook['calculation'];
+  /** sheetView/@view per sheet (slice 23; ExcelJS drops it). */
+  viewModes: (string | undefined)[];
 }
 
 async function readSheetXmlExtras(bytes: Buffer): Promise<SheetXmlExtras> {
@@ -39,7 +45,7 @@ async function readSheetXmlExtras(bytes: Buffer): Promise<SheetXmlExtras> {
     const workbookXml = await zip.file('xl/workbook.xml')?.async('string');
     const relsXml = await zip.file('xl/_rels/workbook.xml.rels')?.async('string');
     if (!workbookXml || !relsXml)
-      return { rowBreaks: [], colBreaks: [], printAreas: new Map(), hyperlinkAttrs: [] };
+      return { rowBreaks: [], colBreaks: [], printAreas: new Map(), hyperlinkAttrs: [], viewModes: [] };
     const targets = new Map<string, string>();
     for (const match of relsXml.matchAll(/Id="([^"]+)"[^>]*Target="([^"]+)"/g)) {
       targets.set(match[1] as string, match[2] as string);
@@ -47,6 +53,7 @@ async function readSheetXmlExtras(bytes: Buffer): Promise<SheetXmlExtras> {
     const breaks: number[][] = [];
     const colBreaks: number[][] = [];
     const hyperlinkAttrs: SheetXmlExtras['hyperlinkAttrs'] = [];
+    const viewModes: (string | undefined)[] = [];
     for (const match of workbookXml.matchAll(/<sheet[^>]*r:id="([^"]+)"/g)) {
       const target = targets.get(match[1] as string) ?? '';
       const path = target.startsWith('/') ? target.slice(1) : `xl/${target.replace(/^\.\//, '')}`;
@@ -74,6 +81,7 @@ async function readSheetXmlExtras(bytes: Buffer): Promise<SheetXmlExtras> {
         if (Object.keys(entry).length) attrs.set(ref, entry);
       }
       hyperlinkAttrs.push(attrs);
+      viewModes.push(xml?.match(/<sheetView\b[^>]*\bview="([^"]+)"/)?.[1]);
     }
     const themeXml = await zip.file('xl/theme/theme1.xml')?.async('string');
     const printAreas = new Map<number, string>();
@@ -81,15 +89,34 @@ async function readSheetXmlExtras(bytes: Buffer): Promise<SheetXmlExtras> {
       /<definedName[^>]*name="_xlnm\.Print_Area"[^>]*localSheetId="(\d+)"[^>]*>([^<]*)<\/definedName>/g,
     ))
       printAreas.set(Number(match[1]), match[2] as string);
+    const calcPr = workbookXml.match(/<calcPr\b([^>]*)\/>/)?.[1] ?? '';
+    const attr = (name: string) => new RegExp(`\\b${name}="([^"]*)"`).exec(calcPr)?.[1];
+    const calcMode = attr('calcMode');
+    const calculation = {
+      ...defaultCalculation(),
+      mode:
+        calcMode === 'manual'
+          ? ('manual' as const)
+          : calcMode === 'autoNoTable'
+            ? ('autoExceptDataTables' as const)
+            : ('auto' as const),
+      iterate: attr('iterate') === '1' || attr('iterate') === 'true',
+      maxIterations: Math.min(32767, Math.max(1, Number(attr('iterateCount')) || 100)),
+      maxChange: Number(attr('iterateDelta')) > 0 ? Number(attr('iterateDelta')) : 0.001,
+      fullCalcOnLoad: attr('fullCalcOnLoad') === '1' || attr('fullCalcOnLoad') === 'true',
+      date1904: /<workbookPr\b[^>]*\bdate1904="(1|true)"/.test(workbookXml),
+    };
     return {
       rowBreaks: breaks,
       colBreaks,
       printAreas,
       hyperlinkAttrs,
       theme: themeXml ? themeFromXml(themeXml) : undefined,
+      calculation,
+      viewModes,
     };
   } catch {
-    return { rowBreaks: [], colBreaks: [], printAreas: new Map(), hyperlinkAttrs: [] };
+    return { rowBreaks: [], colBreaks: [], printAreas: new Map(), hyperlinkAttrs: [], viewModes: [] };
   }
 }
 
@@ -224,8 +251,16 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.load(bytes as unknown as ExcelJS.Buffer);
   const xmlExtras = await readSheetXmlExtras(bytes);
+  const namedStyles = await readCellStylesFromXlsx(bytes);
+  const cellStyleAssignments: SheetWorkbook['cellStyleAssignments'] = {};
+  for (const [index, assignments] of Object.entries(namedStyles.assignmentsBySheetIndex)) {
+    const sheetId = `sheet-${Number(index) + 1}`;
+    cellStyleAssignments[sheetId] = assignments;
+  }
   const rowBreaksBySheet = xmlExtras.rowBreaks;
   const sheets: Record<string, SheetWorksheet> = {};
+  const viewZooms: Record<string, number> = {};
+  let viewMode: SheetWorkbook['view']['mode'] = 'normal';
   const sheetOrder: string[] = [];
   wb.eachSheet((ws, index) => {
     const id = `sheet-${index}`;
@@ -268,7 +303,10 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
       if (col?.outlineLevel) columnLevels[String(i)] = Math.min(7, col.outlineLevel);
     });
     const outlineProperties = ws.properties?.outlineProperties;
-    const view = ws.views?.[0];
+    const view = ws.views?.[0] as { zoomScale?: number; view?: string } | undefined;
+    if (view?.zoomScale) viewZooms[id] = Math.min(400, Math.max(10, Math.round(view.zoomScale)));
+    const xmlViewMode = xmlExtras.viewModes[index - 1] ?? view?.view;
+    if (xmlViewMode === 'pageBreakPreview' || xmlViewMode === 'pageLayout') viewMode = xmlViewMode;
     sheets[id] = {
       id,
       name: ws.name,
@@ -386,12 +424,12 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
         errorStyle: rule.errorStyle as never,
       })),
       freeze:
-        view?.state === 'frozen'
+        (view as { state?: string } | undefined)?.state === 'frozen'
           ? {
-              xSplit: view.xSplit ?? 0,
-              ySplit: view.ySplit ?? 0,
-              startRow: view.ySplit ?? 0,
-              startColumn: view.xSplit ?? 0,
+              xSplit: (view as { xSplit?: number }).xSplit ?? 0,
+              ySplit: (view as { ySplit?: number }).ySplit ?? 0,
+              startRow: (view as { ySplit?: number }).ySplit ?? 0,
+              startColumn: (view as { xSplit?: number }).xSplit ?? 0,
             }
           : undefined,
     };
@@ -465,10 +503,28 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
     cellStyles: [...cellStylesByName.values()],
     deletedBuiltInCellStyles: parsedStyles?.deletedBuiltInCellStyles ?? [],
     cellStyleAssignments,
+    cellStyles: namedStyles.cellStyles,
     tableStyles: [],
     recentSymbols: [],
     theme: xmlExtras.theme ?? officeTheme(),
     customThemes: [],
+    watches: [],
+    calculation: xmlExtras.calculation ?? defaultCalculation(),
+    scenarios: [],
+    comments: [],
+    notes: [],
+    review: { showComments: true, showNotes: true, showIndicators: true },
+    view: {
+      ...defaultViewSettings(),
+      mode: viewMode,
+      zooms: viewZooms,
+      activeSheetId: sheetOrder[0],
+    },
+    customViews: [],
+    sheetViews: [],
+    windows: [],
+    deletedBuiltInCellStyles: [],
+    cellStyleAssignments,
     final: false,
   };
 }
