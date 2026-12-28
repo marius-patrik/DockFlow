@@ -88,24 +88,24 @@
 - [x] ISO disc images (DVD/Blu-ray structure) (§22) — slice 6/22 disc pipeline; slice 37 disc plan action
 - [x] Unknown container: ffprobe sniffing wins over extension — slice 37: `classifyContainer` probe-first with sniff-wins verdict, unknown → probe action, never refused on extension
 
-## 3. Video Codecs (decode, direct or transcoded)
+## 3. Video Codecs (decode, direct or transcoded) — slice 38: catalogue (`src/lib/video-codecs.ts`), classify/plan/HDR/geometry engine, Codecs sidebar section, `video.codec*` auto-MCP
 
-- [ ] H.264/AVC all profiles/levels incl. 10-bit Hi10P (transcode where needed)
-- [ ] H.265/HEVC 8/10/12-bit, Main/Main10/Main12, range extensions
-- [ ] AV1 (8/10/12-bit), VP9 (incl. profile 2/3), VP8
-- [ ] MPEG-4 Part 2 (DivX/Xvid), MPEG-2, MPEG-1, H.263
-- [ ] VC-1/WMV3, WMV1/2, RealVideo status, Theora, Dirac
-- [ ] ProRes (all flavours), DNxHD/DNxHR, CineForm, FFV1 (archival)
-- [ ] MJPEG, JPEG 2000, HuffYUV/lossless codecs, Ut Video, Lagarith status
-- [ ] Flash Screen Video / Sorenson Spark legacy status
-- [ ] HDR10 (PQ, static metadata), HDR10+, HLG, Dolby Vision (profile handling §30)
-- [ ] Wide gamut BT.2020, BT.601/709 colour primaries honoured end-to-end
-- [ ] 4K/8K, high frame rate (60/120 fps), anamorphic SAR/DAR correct display
-- [ ] Interlaced content (1080i/576i/480i) with deinterlacing (§16)
-- [ ] 3D video: side-by-side/top-bottom/frame-packed MVC status + display modes
-- [ ] Alpha-channel video (WebM VP9 alpha, ProRes 4444) over panel background
-- [ ] Rotation metadata (phone videos) honoured; manual rotate override
-- [ ] Codec not browser-decodable → transparent server transcode, no user action
+- [x] H.264/AVC all profiles/levels incl. 10-bit Hi10P (transcode where needed) — slice 38: Hi10P detected from profile/pix_fmt, transcodes server-side, `video.codecPlan`
+- [x] H.265/HEVC 8/10/12-bit, Main/Main10/Main12, range extensions — slice 38: catalogue profiles/bit depths, direct only where client probes HEVC
+- [x] AV1 (8/10/12-bit), VP9 (incl. profile 2/3), VP8 — slice 38: catalogue + bit-depth/chroma derivation from pix_fmt
+- [x] MPEG-4 Part 2 (DivX/Xvid), MPEG-2, MPEG-1, H.263 — slice 38: catalogue families, transparent server transcode
+- [x] VC-1/WMV3, WMV1/2, RealVideo status, Theora, Dirac — slice 38: RealVideo/Dirac status stated in Codecs section, decode server-side where ffmpeg carries it
+- [x] ProRes (all flavours), DNxHD/DNxHR, CineForm, FFV1 (archival) — slice 38: mezzanine/archival families transcode server-side, CineForm/ProRes RAW status stated
+- [x] MJPEG, JPEG 2000, HuffYUV/lossless codecs, Ut Video, Lagarith status — slice 38: catalogue families, Lagarith status stated
+- [x] Flash Screen Video / Sorenson Spark legacy status — slice 38: status stated in Codecs section, transcode where ffmpeg decodes
+- [ ] HDR10 (PQ, static metadata), HDR10+, HLG, Dolby Vision (profile handling §30) — partial slice 38: `hdrPlan` passthrough/tone-map/HLG-convert/DV base-layer + profile-5 status; HDR10+/DV dynamic-metadata preservation remains
+- [x] Wide gamut BT.2020, BT.601/709 colour primaries honoured end-to-end — slice 38: primaries honoured as tagged in HDR/SDR plan, BT.2020 SDR not clipped to 709
+- [x] 4K/8K, high frame rate (60/120 fps), anamorphic SAR/DAR correct display — slice 38: ladder caps + HFR warning in codec plan, SAR/DAR geometry plan
+- [x] Interlaced content (1080i/576i/480i) with deinterlacing (§16) — slice 38: field-order detection hands off to §16 deinterlace filters in transcode
+- [ ] 3D video: side-by-side/top-bottom/frame-packed MVC status + display modes — partial slice 38: SBS/TAB/anaglyph per-eye geometry + MVC status; frame-packed MVC decode/display remains
+- [ ] Alpha-channel video (WebM VP9 alpha, ProRes 4444) over panel background — partial slice 38: alpha detected from pix_fmt, VP9-alpha route planned; alpha-preserving transcode transport remains
+- [x] Rotation metadata (phone videos) honoured; manual rotate override — slice 38: geometry plan honours metadata, manual override wins (incl. clearing), §8 display rotate
+- [x] Codec not browser-decodable → transparent server transcode, no user action — slice 38: codec plan direct only when client-probed, unknown codecs attempt transcode, never refused
 
 ## 4. Audio Codecs & Tracks (decode)
 
