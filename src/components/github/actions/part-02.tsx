@@ -20,6 +20,7 @@ import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { formatCount } from '@/lib/number-format/format-count';
+import { filterLogLines } from '@/lib/panel-ux/filter-log-lines';
 import { useTRPC } from '@/lib/trpc';
 import {
   githubErrorToast,
@@ -45,15 +46,13 @@ export function JobDetail({ fullName, job }: { fullName: string; job: JobShape }
     ...trpc.integrations.githubJobAnnotations.queryOptions({ ...base, jobId: job.id }),
     enabled: showLogs,
   });
-  const visibleLog = useMemo(() => {
-    const text = logs.data?.text ?? '';
-    if (!logSearch.trim()) return text;
-    const needle = logSearch.toLowerCase();
-    return text
-      .split('\n')
-      .filter((line) => line.toLowerCase().includes(needle))
-      .join('\n');
-  }, [logs.data?.text, logSearch]);
+  const filteredLog = useMemo(
+    () => filterLogLines(logs.data?.text ?? '', logSearch),
+    [logs.data?.text, logSearch],
+  );
+  const visibleLog = filteredLog.lines
+    .map((line) => (line.number > 0 ? `${line.number}  ${line.text}` : line.text))
+    .join('\n');
 
   return (
     <div className="grid gap-0.5 py-1">
@@ -119,6 +118,19 @@ export function JobDetail({ fullName, job }: { fullName: string; job: JobShape }
                 className="h-7 pl-7 text-xs"
               />
             </span>
+            {logSearch.trim() ? (
+              <>
+                <span className="text-xs text-muted-foreground" role="status">
+                  {t('repository.actions.logMatchCount', {
+                    count: formatCount(filteredLog.matchCount, i18n.language),
+                    total: formatCount(filteredLog.totalLines, i18n.language),
+                  })}
+                </span>
+                <Button size="sm" variant="ghost" onClick={() => setLogSearch('')}>
+                  {t('repository.actions.clearLogSearch')}
+                </Button>
+              </>
+            ) : null}
             <Button
               size="sm"
               variant="outline"

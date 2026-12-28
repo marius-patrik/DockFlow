@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { copySecret, passwordStrength } from '@/lib/keychain-crypto';
-import { formatCountdown } from '@/lib/keychain-vault/format-countdown';
+import { countdownSeconds } from '@/lib/panel-ux/countdown-seconds';
 import { Check, Copy, Eye, EyeOff } from './icon';
 
 /** Copy-to-clipboard button; secrets auto-clear after the setting's delay. */
@@ -26,50 +26,59 @@ export function CopyButton({
 }) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
-  const [clearIn, setClearIn] = useState(0);
+  const [clearDeadline, setClearDeadline] = useState<number | null>(null);
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    if (clearIn <= 0) return;
-    const timer = setTimeout(() => setClearIn((value) => value - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [clearIn]);
+    if (clearDeadline === null) return;
+    const timer = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(timer);
+  }, [clearDeadline]);
+  const clearIn = clearDeadline === null ? 0 : countdownSeconds(clearDeadline, now);
   return (
-    <Tip content={label}>
-      <Button
-        size="icon-sm"
-        variant="ghost"
-        className="h-6 min-w-6 shrink-0 px-1"
-        aria-label={label}
-        disabled={!value}
-        onClick={() => {
-          void copySecret(value, secret ? clipboardClearSeconds : 0)
-            .then(() => {
-              setCopied(true);
-              if (secret && clipboardClearSeconds > 0) setClearIn(clipboardClearSeconds);
-              setTimeout(() => setCopied(false), 1500);
-              toast.add({
-                title: t('keychain.copied', { defaultValue: 'Copied' }),
-                description:
-                  secret && clipboardClearSeconds > 0
-                    ? t('keychain.clipboardClears', {
-                        defaultValue: 'Clipboard clears in {{seconds}}s',
-                        seconds: clipboardClearSeconds,
-                      })
-                    : undefined,
-              });
-            })
-            .catch(() =>
-              toast.add({ title: t('keychain.copyFailed', { defaultValue: 'Copy failed' }) }),
-            );
-        }}
-      >
-        {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
-        {clearIn > 0 ? (
-          <span aria-live="polite" className="font-mono text-mini">
-            {formatCountdown(clearIn)}
-          </span>
-        ) : null}
-      </Button>
-    </Tip>
+    <>
+      <Tip content={label}>
+        <Button
+          size="icon-sm"
+          variant="ghost"
+          className="size-6 shrink-0"
+          aria-label={label}
+          disabled={!value}
+          onClick={() => {
+            void copySecret(value, secret ? clipboardClearSeconds : 0)
+              .then(() => {
+                setCopied(true);
+                if (secret && clipboardClearSeconds > 0) {
+                  setClearDeadline(Date.now() + clipboardClearSeconds * 1000);
+                }
+                setTimeout(() => setCopied(false), 1500);
+                toast.add({
+                  title: t('keychain.copied', { defaultValue: 'Copied' }),
+                  description:
+                    secret && clipboardClearSeconds > 0
+                      ? t('keychain.clipboardClears', {
+                          defaultValue: 'Clipboard clears in {{seconds}}s',
+                          seconds: clipboardClearSeconds,
+                        })
+                      : undefined,
+                });
+              })
+              .catch(() =>
+                toast.add({ title: t('keychain.copyFailed', { defaultValue: 'Copy failed' }) }),
+              );
+          }}
+        >
+          {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+        </Button>
+      </Tip>
+      {clearIn > 0 ? (
+        <span role="status" className="shrink-0 text-[11px] text-muted-foreground">
+          {t('keychain.clipboardClears', {
+            defaultValue: 'Clipboard clears in {{seconds}}s',
+            seconds: clearIn,
+          })}
+        </span>
+      ) : null}
+    </>
   );
 }
 
@@ -91,25 +100,25 @@ export function SecretField({
 }) {
   const { t } = useTranslation();
   const [revealed, setRevealed] = useState(false);
-  const [hideIn, setHideIn] = useState(0);
+  const [revealDeadline, setRevealDeadline] = useState<number | null>(null);
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    if (!revealed) {
-      setHideIn(0);
-      return;
-    }
-    setHideIn(30);
-    const timer = setInterval(() => {
-      setHideIn((value) => {
-        if (value <= 1) {
-          setRevealed(false);
-          return 0;
-        }
-        return value - 1;
-      });
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [revealed]);
+    if (!revealed || revealDeadline === null) return;
+    const timer = setInterval(() => setNow(Date.now()), 250);
+    const hide = setTimeout(
+      () => {
+        setRevealed(false);
+        setRevealDeadline(null);
+      },
+      Math.max(0, revealDeadline - Date.now()),
+    );
+    return () => {
+      clearInterval(timer);
+      clearTimeout(hide);
+    };
+  }, [revealed, revealDeadline]);
   if (!value && !children) return null;
+  const revealIn = revealed && revealDeadline !== null ? countdownSeconds(revealDeadline, now) : 0;
   return (
     <div className="flex flex-col gap-1">
       <span className="text-xs font-medium text-muted-foreground">{label}</span>
@@ -137,16 +146,24 @@ export function SecretField({
               variant="ghost"
               className="size-6 shrink-0"
               aria-label={label}
-              onClick={() => setRevealed((current) => !current)}
+              onClick={() => {
+                if (revealed) {
+                  setRevealed(false);
+                  setRevealDeadline(null);
+                } else {
+                  setRevealed(true);
+                  setRevealDeadline(Date.now() + 15_000);
+                }
+              }}
             >
               {revealed ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
-              {revealed && hideIn > 0 ? (
-                <span aria-live="polite" className="font-mono text-mini">
-                  {formatCountdown(hideIn)}
-                </span>
-              ) : null}
             </Button>
           </Tip>
+        ) : null}
+        {revealIn > 0 ? (
+          <span role="status" className="shrink-0 text-[11px] text-muted-foreground">
+            {t('panelUx.keychainRevealHidesIn', { seconds: revealIn })}
+          </span>
         ) : null}
         <CopyButton
           value={value}

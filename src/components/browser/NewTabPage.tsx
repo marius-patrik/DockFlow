@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button';
 import type { BrowserBookmark, BrowserHistoryEntry } from '@/lib/browser-client';
 import type { BrowserTabState } from '@/lib/browser-engine';
 import { displayUrl, hostnameOf } from '@/lib/browser-url';
+import { personalityDay } from '@/lib/microcopy/personality-day';
+import { personalityLineKey } from '@/lib/microcopy/personality-line-key';
 import { focusOmnibar } from '@/lib/omnibar';
 
 /** New-tab page: omnibar focus prompt, bookmarks, recent history, session restore. */
@@ -57,8 +59,11 @@ export function NewTabPage(props: NewTabPageProps) {
             </p>
           </div>
         ) : (
-          <div className="flex flex-col items-center gap-2">
+          <div className="flex flex-col items-center gap-2 text-center">
             <Compass className="size-5" animateOnHover />
+            <p className="max-w-md text-sm text-muted-foreground">
+              {t(personalityLineKey('newTab', personalityDay()))}
+            </p>
           </div>
         )}
 

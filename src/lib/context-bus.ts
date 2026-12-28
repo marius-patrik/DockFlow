@@ -1,6 +1,11 @@
 import { useEffect, useId, useRef } from 'react';
 import { create } from 'zustand';
 import { type ContextItem, capContextItems, isSensitiveContextItem } from '@/lib/context-bus-core';
+import {
+  loadPersistedChips,
+  persistedChipsKey,
+  savePersistedChips,
+} from '@/lib/context-chips/persisted-chips-storage';
 import type { ContextTarget } from '@/lib/context-target';
 import { openPanel } from '@/lib/layout';
 
@@ -84,23 +89,60 @@ interface ContextBusState {
   addChips(items: ContextItem[]): void;
   removeChip(id: string): void;
   clearChips(): void;
+  /** Restore this account's persisted chips (composer mount). */
+  hydrateChips(): void;
   setDestination(destination: ContextDestination): void;
 }
 
-export const useContextBus = create<ContextBusState>((set) => ({
+/**
+ * Account key chips were last hydrated for. First hydrate merges
+ * persisted chips with any captured before the composer mounted
+ * (send-to attaches, then opens); a later key change is an account
+ * switch, so the previous account's chips are replaced, never merged.
+ */
+let hydratedChipsKey: string | null = null;
+
+export const useContextBus = create<ContextBusState>((set, get) => ({
   chips: [],
   destination: loadDestination(),
   pendingMessage: null,
   setPendingMessage: (message) => set({ pendingMessage: message }),
-  addChips: (items) =>
+  addChips: (items) => {
+    const safe = items.filter((item) => !isSensitiveContextItem(item));
     set((state) => ({
       chips: capContextItems([
-        ...state.chips.filter((chip) => !items.some((item) => item.id === chip.id)),
-        ...items,
+        ...state.chips.filter((chip) => !safe.some((item) => item.id === chip.id)),
+        ...safe,
       ]),
-    })),
-  removeChip: (id) => set((state) => ({ chips: state.chips.filter((chip) => chip.id !== id) })),
-  clearChips: () => set({ chips: [] }),
+    }));
+    savePersistedChips(get().chips);
+  },
+  removeChip: (id) => {
+    set((state) => ({ chips: state.chips.filter((chip) => chip.id !== id) }));
+    savePersistedChips(get().chips);
+  },
+  clearChips: () => {
+    set({ chips: [] });
+    savePersistedChips([]);
+  },
+  hydrateChips: () => {
+    const key = persistedChipsKey();
+    if (hydratedChipsKey === key) return;
+    const firstHydrate = hydratedChipsKey === null;
+    hydratedChipsKey = key;
+    const persisted = loadPersistedChips();
+    if (!firstHydrate) {
+      set({ chips: persisted });
+      return;
+    }
+    set((state) => ({
+      chips: capContextItems([
+        ...persisted.filter((chip) => !state.chips.some((item) => item.id === chip.id)),
+        ...state.chips,
+      ]),
+    }));
+    savePersistedChips(get().chips);
+  },
   setDestination: (destination) => {
     localStorage.setItem(DESTINATION_KEY, JSON.stringify(destination));
     set({ destination });

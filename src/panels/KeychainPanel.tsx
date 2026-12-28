@@ -1,5 +1,6 @@
 import { cn } from 'cn';
 import { Dices, Folder, RotateCcw, Star, Trash2 } from 'lucide-react';
+import { AutoLockCountdown } from '@/components/keychain/auto-lock-countdown';
 import { countKeychainCategory } from '@/components/keychain/count-keychain-category';
 import {
   ITEM_TYPE_ICONS,
@@ -15,6 +16,7 @@ import { draftFromItem, ItemEditor, ItemView } from '@/components/keychain/item-
 import { KeychainDialogs } from '@/components/keychain/keychain-dialogs';
 import { KeychainSidebar } from '@/components/keychain/keychain-sidebar';
 import { LockScreen } from '@/components/keychain/lock-screen';
+import { WatchtowerSummary } from '@/components/keychain/watchtower-summary';
 import { isUnauthorized, PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Tip } from '@/components/Tip';
 import { Badge } from '@/components/ui/badge';
@@ -31,7 +33,8 @@ import { Input } from '@/components/ui/input';
 import i18n from '@/i18n';
 import { ctxAttrs } from '@/lib/context-target';
 import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
-import type { VaultItemRecord } from '@/lib/keychain-types';
+import { vaultHealth } from '@/lib/keychain-guidance/vault-health';
+import type { LoginPayload, VaultItemRecord } from '@/lib/keychain-types';
 import type { KeychainCategory } from '@/lib/keychain-vault';
 import { confirmDestructiveEnabled } from '@/lib/settings';
 import { useKeychainPanel } from './KeychainPanel/use-keychain-panel';
@@ -58,6 +61,7 @@ export function KeychainPanel() {
     records,
     items,
     clipboardClearSeconds,
+    autoLockDeadline,
     loading,
     loadError,
     busy,
@@ -103,6 +107,7 @@ export function KeychainPanel() {
     deleteForever,
     importItems,
     checkBreaches,
+    checkPasswordBreach,
   } = core;
   if (sessionPending || (loading && status === 'unknown')) {
     return <PanelLoading label={t('keychain.loading', { defaultValue: 'Loading keychain…' })} />;
@@ -221,6 +226,23 @@ export function KeychainPanel() {
               className="h-7 pl-7 text-xs"
             />
           </div>
+          <AutoLockCountdown deadlineMs={autoLockDeadline} />
+          <WatchtowerSummary
+            health={vaultHealth(
+              items
+                .filter((item) => item.record.type === 'login')
+                .map((item) => {
+                  const payload = item.payload as LoginPayload;
+                  return {
+                    id: item.record.id,
+                    password: payload.password,
+                    hasTotp: payload.totp !== null,
+                    trashed: item.record.trashedAt !== null,
+                  };
+                }),
+              breachCounts,
+            )}
+          />
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-1 pb-2">
           {search.filtered.length === 0 ? (
@@ -278,6 +300,7 @@ export function KeychainPanel() {
               draft={draft}
               onChange={setDraft}
               clipboardClearSeconds={clipboardClearSeconds}
+              onCheckBreach={checkPasswordBreach}
             />
           </div>
         ) : selected && selectedRecord ? (

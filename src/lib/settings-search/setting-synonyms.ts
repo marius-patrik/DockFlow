@@ -92,7 +92,10 @@ export const SETTING_SYNONYMS: Record<string, string> = {
   'terminal.cursorStyle': 'cursor shape block bar kurzor',
   'terminal.cursorBlink': 'cursor blinking flash blikanie blikani',
   'terminal.scrollback': 'history lines buffer historia historie',
+  'terminal.bellAnnounce': 'terminal bell announce screen reader accessibility zvonek oznameni',
   'terminal.shell': 'bash zsh fish powershell shell',
+  'terminal.screenReaderMode':
+    'screen reader accessibility voiceover nvda citacka obrazovky ctecka',
   'browser.searchEngine': 'google duckduckgo bing search vyhladavac vyhledavac',
   'browser.homepage': 'home page start page domovska stranka',
   'browser.adBlock': 'adblock ads trackers blocking reklamy',
@@ -135,6 +138,7 @@ export const SETTING_SYNONYMS: Record<string, string> = {
   'editor.cursorStyle': 'caret cursor shape kurzor',
   'editor.cursorBlinking': 'caret blink cursor blikanie blikani kurzor',
   'editor.smoothScrolling': 'smooth scroll plynule posuvanie posouvani',
+  'editor.splitSyncScroll': 'split sync scroll synchronised synchronizovane posuvanie posouvani',
   'editor.stickyScroll': 'sticky headers pinned scope',
   'editor.folding': 'collapse fold regions zbalenie sbaleni kodu',
   'editor.bracketPairColorization': 'brackets rainbow zatvorky zavorky',

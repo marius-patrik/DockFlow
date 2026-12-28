@@ -86,6 +86,8 @@ export function GitHubBrowser({
     linked,
     unread,
     unreadCount,
+    connectionState,
+    quotaNotice,
     navigate,
     goHistory,
     interceptLinks,
@@ -273,6 +275,27 @@ export function GitHubBrowser({
     </div>
   );
 
+  const connectionBanner =
+    connectionState === 'ok' ? null : (
+      <div
+        role="status"
+        className="shrink-0 border-b border-border bg-muted/60 px-3 py-1.5 text-xs text-muted-foreground"
+      >
+        {connectionState === 'offline'
+          ? t('panelUx.githubOffline')
+          : connectionState === 'rate-limited'
+            ? quotaNotice.resetsAt
+              ? t('panelUx.githubRateLimitedUntil', {
+                  quotas: quotaNotice.exhausted
+                    .map((name) => t(`panelUx.githubQuota.${name}`))
+                    .join(', '),
+                  time: new Date(quotaNotice.resetsAt).toLocaleTimeString(),
+                })
+              : t('panelUx.githubRateLimited')
+            : t('panelUx.githubError')}
+      </div>
+    );
+
   const detail =
     route.kind === 'notifications' ? (
       <Notifications navigate={navigate} />
@@ -323,6 +346,8 @@ export function GitHubBrowser({
         onPasteCapture={interceptPaste}
       >
         {identity}
+        {connectionBanner}
+        {connectionBanner}
         {route.kind === 'home' ? (
           <RepoList compact selectedRepo={selectedRepo} navigate={navigate} />
         ) : (
@@ -340,6 +365,7 @@ export function GitHubBrowser({
       onPasteCapture={interceptPaste}
     >
       {identity}
+      {connectionBanner}
       <div className="flex min-h-0 min-w-0 flex-1">
         <div className="flex w-80 shrink-0 flex-col border-r border-border">
           <RepoList compact={false} selectedRepo={selectedRepo} navigate={navigate} />

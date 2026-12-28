@@ -54,6 +54,8 @@ import {
 } from '@/lib/github-shell';
 import { useKeyCommand } from '@/lib/keybindings';
 import { openPanel } from '@/lib/layout';
+import { classifyGitHubState } from '@/lib/panel-ux/classify-github-state';
+import { githubQuotaNotice } from '@/lib/panel-ux/github-quota-notice';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
@@ -111,6 +113,35 @@ export function useGitHubBrowser({
     retry: false,
   });
   const unreadCount = unread.data?.count ?? 0;
+  // Honest connection state (§20 GitHub): offline / rate-limited / error
+  // banner instead of silently stale data.
+  const rateLimit = useQuery({
+    ...trpc.integrations.githubRateLimit.queryOptions(),
+    enabled: Boolean(session) && linked,
+    retry: false,
+    refetchInterval: 60_000,
+  });
+  const [online, setOnline] = useState(() => typeof navigator === 'undefined' || navigator.onLine);
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    window.addEventListener('online', update);
+    window.addEventListener('offline', update);
+    return () => {
+      window.removeEventListener('online', update);
+      window.removeEventListener('offline', update);
+    };
+  }, []);
+  const quotaNotice = githubQuotaNotice(rateLimit.data);
+  const connectionState = classifyGitHubState({
+    online,
+    errorMessage:
+      status.error?.message ??
+      githubAuth.error?.message ??
+      unread.error?.message ??
+      rateLimit.error?.message ??
+      null,
+    coreRemaining: quotaNotice.exhausted.length > 0 ? 0 : (rateLimit.data?.core.remaining ?? null),
+  });
 
   const disconnect = useMutation(
     trpc.githubAuth.disconnect.mutationOptions({
@@ -535,6 +566,8 @@ export function useGitHubBrowser({
     linked,
     unread,
     unreadCount,
+    connectionState,
+    quotaNotice,
     navigate,
     goHistory,
     interceptLinks,

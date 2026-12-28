@@ -320,25 +320,63 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   numbers/dates localised — accept: guide in this doc, lint wordlist.
 - [ ] **P0** Every button label is a verb + object where ambiguous
   ("Delete file", not "Delete"); destructive labels name the object.
-- [x] **P0** Error copy template: what happened, why, what to do, what
-  was preserved ("Your draft is saved"). (`composeErrorCopy` in
-  `src/lib/microcopy/`, rendered by the shared `PanelError` surface;
-  unit-tested.)
+  (35 bare Delete/Remove/Clear/Revoke labels renamed verb+object in
+  EN/CS/SK with usage-verified objects, TODO row 39; shared generic
+  keys — common delete, repository.delete, orgs remove, browser
+  remove, document textDelete — remain, object from row context.)
+- [ ] **P0** Error copy template: what happened, why, what to do, what
+  was preserved ("Your draft is saved"). Mechanisms landed:
+  `errorCopy` (`src/lib/microcopy/error-copy.ts`) + `toast.errorCopy`
+  compose the four parts in order, wired at video job and video
+  preferences import errors; `composeErrorCopy` in `src/lib/microcopy/`
+  rendered by the shared `PanelError` surface, unit-tested. Remaining:
+  migrate the other raw `toast.error(error.message)` sites, then flip.
 - [ ] **P0** Placeholder text is an example, never the only label; labels
-  persist above fields.
+  persist above fields. (Row 39 slice: shared `Input`/`Textarea`
+  derive a persistent accessible name from a naming placeholder via
+  `placeholderAriaLabel` — explicit aria names and id-labelled
+  fields keep their own naming, example placeholders name nothing;
+  47 shared placeholder fields measured without an in-tag name.
+  Remaining: visible persistent labels above fields and the raw
+  `<input>`/`<textarea>` sites, then flip.)
 - [ ] **P1** Tooltip copy: action + shortcut + consequence where relevant;
-  no tooltip repeats the visible label verbatim.
-- [x] **P1** Confirmation dialogs: title is the question, body is the
-  consequence, buttons are the outcomes (never Yes/No). (Shared
-  `requestConfirm` host plus the keychain/chat/browser dialogs audited:
-  question titles, consequence bodies, outcome labels — "Close anyway",
-  "Delete forever", "Fill"; the voice wordlist flags Yes/No.)
+  no tooltip repeats the visible label verbatim. (Row 39 slice:
+  `resolveTooltipCopy` drops an action line that repeats the visible
+  label, keeping shortcut/consequence, and renders no tooltip when
+  nothing is added; `Tip` and `ToolbarAction` carry `consequence`,
+  wired for browser clear-data, clipboard-item and custom-action
+  deletes; unit tests `resolve-tooltip-copy`. Remaining: consequence
+  audit over the other destructive `Tip` sites, then flip.)
+- [ ] **P1** Confirmation dialogs: title is the question, body is the
+  consequence, buttons are the outcomes (never Yes/No). (Row 39 slice:
+  every `window.confirm` call site migrated to the themed
+  `requestConfirm` host — GitHub deletes, custom actions, illustrator
+  artboard/layer/recovery/open, slide timings/ink, video resume — with
+  outcome-labelled buttons both ways via `cancelLabel` ("Keep artwork",
+  "Discard timings", "Start over"), EN/CS/SK copy; keychain/chat/browser
+  dialogs audited ("Close anyway", "Delete forever", "Fill") and the
+  voice wordlist flags Yes/No. Remaining: bespoke AlertDialogs audit
+  before flipping.)
 - [ ] **P1** Toast copy: past tense, specific ("Copied password — clears
-  in 30 s"), action where useful.
+  in 30 s"), action where useful. Mechanism landed: `successCopy`
+  (`src/lib/microcopy/success-copy.ts`) + `toast.successCopy(parts,
+  action?)` compose done/detail/next with an optional action button;
+  wired at video snapshot (Reveal/Open snapshot), git commit/sync and
+  layout save. Remaining: migrate the other vague one-word
+  `toast.add({ title })` success sites, then flip.
 - [ ] **P1** Empty-state copy per panel written to the guide; no
-  "Nothing here yet" without a next step.
-- [ ] **P2** Personality in low-stakes copy (empty chat, new-tab page)
-  within the guide; zero jokes in errors/security.
+  "Nothing here yet" without a next step. (Row 39 slice: the bare
+  empties — music library/artists/podcast, automation hooks, sheet
+  outline/links, wiki/gist, repository table/project/webhooks, PDF
+  outline — now name what is missing and the next step, EN/CS/SK
+  together. Remaining: audit the rest of the empty keys per panel,
+  then flip.)
+- [x] **P2** Personality in low-stakes copy (empty chat, new-tab page)
+  within the guide; zero jokes in errors/security — daily-rotating
+  warm line on the empty Agent chat and the non-private browser
+  new-tab page only, EN/CS/SK (`personality.*`,
+  `src/lib/microcopy/personality-line-key.ts`, unit-tested rotation
+  + locale parity); private tab, errors and security copy stay plain.
 
 ## 5. Typography
 
@@ -517,7 +555,9 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   inputs are hidden file pickers; toasts announce via the Base UI
   viewport `aria-live="polite"`, sync/save state is a `role="status"`
   region, sync/music status and chat completion announce via sr-only
-  live text. Terminal bell remains.)
+  live text. Terminal bell: visual badge plus opt-in
+  `terminal.bellAnnounce` polite live region that re-announces every
+  ring, TODO row 43.)
 - [ ] **P0** Full keyboard paths for drag operations (tab move, panel
   split/float, pinned reorder, diagram edit, file move) with visible
   drop indicators. (Tab move left/right buttons in the group header;
@@ -531,7 +571,10 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   alternatives/summaries. (Diagram canvas has an sr-only node/edge/
   selection summary, PDF canvas is aria-hidden beside its text layer
   with named pages, image/UV canvases are named — UV arrows select
-  islands. VoiceOver/NVDA passes and terminal text remain.)
+  islands. Terminal: xterm screenReaderMode on by default via
+  `terminal.screenReaderMode`, live-applied, rows exposed as text
+  with output announced; resolver gate-tested. VoiceOver/NVDA
+  passes remain, box stays open.)
 - [ ] **P1** Zoom to 200% without loss; text-spacing overrides tolerated;
   forced-colors (Windows HC) mode respected. (Forced-colors slice:
   `src/forced-colors.css` maps every semantic surface var to a system
@@ -739,8 +782,15 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   `src/lib/session/confirm-sign-out-if-dirty.ts`, EN/CS/SK,
   unit-tested — command-palette and account-menu paths both wired
   (TODO row 47). Remaining: mirror-leak audit on account switch.)
-- [ ] **P2** "Time machine" layout history: step back through workspace
-  arrangements.
+- [x] **P2** "Time machine" layout history: step back through workspace
+  arrangements. (TODO row 47 slice: every distinct arrangement saved
+  is recorded in a capped local ring (`src/lib/layout-history/`,
+  consecutive duplicates collapse, recording after stepping back
+  truncates the forward branch like undo); View menu Previous/Next
+  arrangement steps through it, toasting the position ("Arrangement
+  2 of 5") or explaining at either end; stepped arrangements persist
+  as current without re-recording. Unit tests in
+  `tests/unit/layout-history.test.ts`.)
 
 ## 13. Notifications & feedback
 
@@ -752,15 +802,29 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   status bar; records carry an optional panel deep link.)
 - [x] **P0** Toast rules: max stack, pause on hover/focus, action +
   dismiss, never for errors needing decisions (those are dialogs/inbox),
-  screen-reader announced. (`Toaster` limit 3, Base UI primitive pauses
-  auto-dismiss on hover/focus and announces via live region, every
-  toast renders action + close; decision errors go through the
-  `requestConfirm` dialog system and the bell inbox.)
+  screen-reader announced. (TODO row 49 slice: provider limit 3 +
+  hover/focus pause were already primitive behaviour; now enforced at
+  the one manager via `applyToastRules` — error/warning announce
+  urgently, action toasts (Undo/Retry) never auto-expire, explicit
+  caller priority/timeout wins, auto-expired toasts clean their live
+  mirrors via onRemove; unit tests in `tests/unit/toast.test.ts`.
+  Decision slice: error/warning toasts carrying an action are
+  decisions (`isDecisionToast`) and also land in the notification
+  centre inbox with their action — unread through read-all,
+  retained through clear-all and the history cap, labelled
+  "Needs your decision" in the bell, and resolved only when the
+  action runs from toast or bell; dismissing the toast leaves the
+  decision owed. Remaining: screenshot evidence.)
 - [ ] **P1** Agent/background task completion notifies with deep link;
-  permission requests queue visibly with context. (Deep-link mechanism
-  done: `toast.add({ data: { panelId } })` records a bell entry that
-  opens that panel, unit-tested. Remaining: emit it from agent/
-  background completions and queue permission requests visibly.)
+  permission requests queue visibly with context. (TODO row 49 slice:
+  ACP turn completion and each new permission request toast only when
+  the window is hidden or another panel is active
+  (`resolveAgentNotification`); completion is transient, permission
+  waits; both carry an Open-conversation action deep-linking via
+  `conversationRequest` + `openPanel('chat')`, and 2+ waiting requests
+  show a queue count above the cards. Bell entries also carry an
+  optional panel deep link (`toast.add({ data: { panelId } })`).
+  Remaining: non-ACP background tasks, screenshot evidence.)
 - [x] **P1** Notification preferences per category; quiet hours; badge
   counts accurate and clearable. (Phases 23+26,
   docs/plans/ux-phase23.md: per-category toggles
@@ -1211,14 +1275,43 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 ## 20. Per-panel UX
 
 ### Shell (titlebar/statusbar/sidebar/dock/activity bar)
-- [ ] **P0** Global toolbar reflects focused target; overflow into menu
-  by priority; customisable order/visibility.
-- [ ] **P0** Tab overflow: scroll + overflow menu with search; pinned
+- [x] **P0** Global toolbar reflects focused target; overflow into menu
+  by priority; customisable order/visibility. (Focused-target actions
+  lead via the toolbar-focus registry; overflow TODO row 55:
+  `partitionToolbarOverflow` keeps highest-`priority` actions visible
+  at narrow widths, rest in "More", both partitions in registration
+  order. Customisable order/visibility TODO row 55: the "More" menu's
+  Customise section shows/hides and moves every contributed action,
+  persisted account-synced as `general.toolbarActionCustomisation`;
+  hidden actions stay recoverable from that menu, newly contributed
+  actions appear after the customised ones, reset restores defaults —
+  `src/lib/toolbar-customisation/`, unit tests 6/6.)
+- [x] **P0** Tab overflow: scroll + overflow menu with search; pinned
   tabs; tab hover preview (title/path/dirty); middle-click close.
-- [ ] **P1** Statusbar items: click = detail popover; priority shedding
-  at narrow widths; customisable.
-- [ ] **P1** Sidebar sections remember scroll/expansion per workspace;
-  drag between sections where meaningful.
+  (Checklist J: searchable all-tabs overflow menu in the group header,
+  hover preview carries title + path + unsaved state; pinned tabs and
+  middle-click close already shipped — `src/lib/panel-ux/`, unit tests
+  8/8. TODO row 55 completion: preview also names pinned/read-only/
+  preview states and the tab pin/lock/close aria labels are localised
+  EN/CS/SK instead of hardcoded English.)
+- [x] **P1** Statusbar items: click = detail popover; priority shedding
+  at narrow widths; customisable. (Click: git branch picker, problems
+  panel, notifications centre, panel picker menus. Customisable:
+  `general.hiddenStatusItems` right-click toggles. Shedding TODO row
+  55: `ToolbarStatusItem.priority` + `statusItemShedClass` tiers
+  980/760/560px, lowest first, sidebar exempt; editor items tiered
+  language 60 > indentation 30 > encoding 20 > EOL 10; unit tests.
+  Detail popover completed TODO row 55: contributors supply
+  `ToolbarStatusItem.detail` rows/description as data, click opens
+  the popover (action button inside when `onSelect` also set);
+  Database SQL-mode item adopted, EN/CS/SK; resolver unit tests.)
+- [x] **P1** Sidebar sections remember scroll/expansion per workspace;
+  drag between sections where meaningful. (Expansion, view scroll and
+  stacked-section order persist per workspace in the account-synced
+  settings record `general.sidebarSectionState`, restored on
+  view/workspace return; stacked Explorer sections drag to reorder
+  with drop indicator, Alt+ArrowUp/Down keyboard path, hidden
+  sections keep their remembered place — unit tests 10/10.)
 - [x] **P2** Window title/favicon reflect active panel + dirty state.
   (Phase 8, docs/plans/ux-phase8.md: title `[● ]panel — workspace —
   Dockflow`, theme-coloured SVG favicon with dirty dot, beforeunload
@@ -1241,10 +1334,18 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 ### Code editor
 - [x] **P0** Find/replace, go-to-line/symbol, breadcrumbs, minimap
   toggle, word-wrap toggle — all in palette + toolbar + shortcuts.
-  (Checklist E: find/replace/word-wrap added to the editor-action
-  palette catalogue; toolbar gained find, find/replace, go-to-line,
+  (Checklist E: find/replace/word-wrap in the editor-action palette
+  catalogue; toolbar gained find, find/replace, go-to-line,
   go-to-symbol, minimap + word-wrap toggles persisting settings;
-  breadcrumbs via `breadcrumbs.enabled`; Monaco shortcuts native.)
+  Monaco shortcuts native. Breadcrumb segments reveal their own
+  folder/file in Explorer via `requestExplorerReveal` instead of
+  opening it wherever it was; pure `editorBreadcrumbSegments`, unit
+  tests 4/4. Go-to-symbol fallback: Monaco quick-outline answers
+  from the regex outline for Python/Rust/Go/shell/Markdown when no
+  LSP server is connected, and stays silent when one is — unit tests
+  4/4. Minimap/word-wrap toggles are palette commands flipping the
+  real `editor.minimap`/`editor.wordWrap` settings, bindable by
+  command id.)
 - [x] **P0** Unsaved/dirty/conflict states unmistakable; external-change
   banner with reload/compare.
   (TODO row 57: disk polled every 5s; clean buffer reloads with toast,
@@ -1252,8 +1353,15 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   compare — and manual + autosave pause until resolved, so an external
   change is never silently overwritten; unsaved/conflict status item
   beside the tab dirty dot; pure `externalChangeState` verdict tested.)
-- [ ] **P1** Problems panel, formatting on save option, editor settings
-  preview; split-editor sync scroll option.
+- [x] **P1** Problems panel, formatting on save option, editor settings
+  preview; split-editor sync scroll option. (ProblemsPanel collects LSP
+  diagnostics; `editor.formatOnSave` honoured in EditorPanel; live
+  Editor settings preview in Preferences renders sample code with the
+  resolved options — tab size/spaces, wrap, minimap+side, line numbers,
+  whitespace, guides, ligatures, cursor — EN/CS/SK, unit tests 3/3;
+  split sync scroll: `editor.splitSyncScroll` setting, split editors
+  of the same file scroll together with echo suppression, unit tests
+  3/3.)
 - [ ] **P2** Inline blame/hover docs when language services land.
 
 ### Git / Source Control
@@ -1268,38 +1376,79 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 - [ ] **P2** Interactive rebase UI.
 
 ### GitHub
-- [ ] **P0** Signed-out/connect states with exact next step; rate-limit
-  and offline states honest.
+- [x] **P0** Signed-out/connect states with exact next step; rate-limit
+  and offline states honest. (Checklist J: offline/rate-limited/error
+  banner over the GitHub browser from connectivity + quota + query
+  errors; signed-out/connect flow already shipped. Quota slice:
+  banner names exhausted core/search/GraphQL quotas + reset time
+  via `githubQuotaNotice`; search/GraphQL exhaustion classifies
+  rate-limited too.)
 - [ ] **P1** Issue/PR triage keyboard flow, filters saved, notifications
-  inbox, create issue/PR from context.
-- [ ] **P2** Actions runs viewer with log search.
+  inbox, create issue/PR from context. (Saved filters + triage keys
+  j/k/arrows/Home/End with roving tabindex and Enter-to-open shipped,
+  TODO row 59; create-from-context shipped: issue/PR row context menu
+  opens a follow-up issue prefilled with title + source reference;
+  notifications inbox remains, box stays open.)
+- [x] **P2** Actions runs viewer with log search. (Runs/jobs/steps
+  viewer with per-job logs, annotations and download; search filters
+  case-insensitively keeping two context lines and the log's own line
+  numbers, with a matching-line count and clear action —
+  `src/lib/panel-ux/filter-log-lines.ts`, unit tests
+  filter-log-lines; EN/CS/SK copy.)
 
 ### Terminal
-- [ ] **P0** Copy/paste/selection/clear/find; link detection; bell
+- [x] **P0** Copy/paste/selection/clear/find; link detection; bell
   indicator; exit state with restart; session persists across panel
-  close (or warns).
+  close (or warns). (Checklist J: find bar with match count/next/prev,
+  HTTP(S) link detection opening the Browser tab, bell indicator, and
+  a close warning because the session ends; copy/paste/selection/
+  clear and disconnect-with-reconnect already shipped.)
 - [ ] **P1** Multiple terminals/tabs/splits, profiles (shell/cwd/env),
   command history search UI, cwd in tab title.
 - [ ] **P2** Command blocks (Warp-style) with per-command actions.
 
 ### Database
-- [ ] **P0** Connection states (connecting/failed/SSL/read-only) explicit;
-  destructive SQL confirmation with row-count preview. (Checklist E:
-  destructive SQL — DROP/TRUNCATE/unscoped DELETE/UPDATE/DROP COLUMN —
-  confirms by name when writes are enabled; row-count preview remains.)
+- [x] **P0** Connection states (connecting/failed/SSL/read-only) explicit;
+  destructive SQL confirmation with row-count preview. (TODO row 61:
+  `classifySqlRisk` names DROP/TRUNCATE and DELETE/UPDATE without WHERE,
+  `classifyDestructiveSql` adds ALTER … DROP COLUMN; writes-enabled
+  SQL tab confirms via the shared confirm host, EN/CS/SK, honouring
+  general.confirmDestructive; read-only never prompts. Row-count
+  preview: `sqlRowCountPreview` counts each named table read-only
+  before the confirm, EN/CS/SK, failed counts stated. Connection
+  state explicit in the sidebar (`databaseConnectionState`:
+  connecting/failed/connected + SSL in every state, built-in named,
+  EN/CS/SK, unit-tested; read-only state lives on the SQL tab).)
 - [ ] **P0** Grid: keyboard editing, copy formats, filter builder +
-  raw WHERE, export CSV/JSON with progress. (Checklist E: page export
-  CSV/JSON + copy-as-CSV added beside TSV/JSON row copy; filter
-  builder + raw WHERE remain.)
+  raw WHERE, export CSV/JSON with progress. (TODO row 61: row copy in
+  TSV/CSV/JSON/Markdown from clipboard menu, context menu and toolbar,
+  EN/CS/SK, `formatRowCopy` unit-tested. Page export CSV/JSON from
+  the Database panel menu downloads the visible page with a row-count
+  toast, EN/CS/SK, `formatRowsExport` unit-tested; remaining:
+  keyboard-editing audit, filter builder + raw WHERE, whole-table
+  export with progress.)
 - [ ] **P1** Schema browser search, ER diagram, query history + saved
-  queries, explain-plan viewer.
+  queries, explain-plan viewer. (Schema search is tokenised,
+  diacritics-folded, `_`/`-`/space-equivalent and matches entry type,
+  EN/CS/SK copy, empty state only when tables loaded. Query history +
+  saved queries done: every run recorded account-scoped, deduped,
+  capped at 50, failed runs marked; save/load/remove saved queries
+  and clear history from the Database panel menu, EN/CS/SK —
+  panel-ux unit tests. Explain-plan viewer: Explain plan action in
+  Database menu/toolbar, plain EXPLAIN per engine — Postgres FORMAT
+  JSON tree with cost/rows, SQLite QUERY PLAN nesting, statement
+  never executed, always read-only;
+  `src/lib/panel-ux/explain-plan-sql.ts` + `parse-explain-plan.ts`,
+  unit tests. Remaining: ER diagram.)
 - [ ] **P2** Data diff between environments; scheduled exports.
 
 ### Diagram
-- [ ] **P0** Canvas keyboard model (select/move/connect/label), zoom
+- [x] **P0** Canvas keyboard model (select/move/connect/label), zoom
   controls + fit, snap guides, alignment/distribute feedback.
-  (Checklist E: Tab/Shift+Tab select cycling + Enter/F2 label edit
-  added to arrow-move; keyboard connect remains.)
+  (Checklist J: Tab/Shift+Tab select, arrows move, C arms connect then
+  Tab+Enter connects, Enter/F2 labels, alignment snap guides while
+  dragging, align/distribute status feedback; zoom/fit controls
+  already shipped.)
 - [ ] **P1** Template gallery with previews, style presets, export
   options (scale/background), comments.
 - [ ] **P2** Real-time cursors when collaboration lands.
@@ -1314,12 +1463,51 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   Cmd/Ctrl+Enter in Settings → Chat, pure `src/lib/send-key/`
   decision engine gating all three composers, IME/Alt/Shift
   never send, not theme-managed — unit tests 7/7.
-  Attachments/chips are not persisted.)
+  Attachments/chips are not persisted. TODO row 63 slice:
+  @-context chips now persist per account beside the draft text
+  (`src/lib/context-chips/`) — restored on composer mount after
+  panel close/reload, sensitive sources re-dropped on parse,
+  captures expire after 7 days, account switch replaces rather
+  than merges, send/clear removes the stored copy; unit tests in
+  `tests/unit/context-chip-persist.test.ts`. Attachments remain
+  session-only.)
 - [ ] **P1** Conversation search/rename/archive/export; message actions
   (copy, branch, quote); code blocks with copy/run/open-in-editor.
+  (Search + rename in sidebar; Export as Markdown from panel menu and
+  conversation context menu, server transcript, attachments named.
+  Archive: `archived_at` + `chat.conversations.setArchived`, Archived
+  sidebar group, toolbar/context Archive/Unarchive, EN/CS/SK,
+  grouping unit tests; pinned Assistant never archives. Message copy
+  + quote-in-reply: hover action and context menu on user/assistant
+  messages in chat/assistant/ACP, quote appends a blockquote to the
+  live draft without destroying it — `src/lib/panel-ux/quote-message.ts`,
+  unit tests 4/4. Message branch: hover + context-menu "Branch from
+  here" copies persisted history up to that message into a new
+  same-model conversation (seq renumbered, read cursor at tip,
+  localised "(branch)" title EN/CS/SK) and selects it; Assistant/ACP
+  do not branch. Code blocks: Copy + Open in editor — writes a
+  uniquified scratch snippet under `.dockflow/snippets/` with the
+  fence language's extension, reuses an identical snippet, never
+  overwrites; EN/CS/SK; unit tests 3/3. Remaining: code-block run.)
 - [ ] **P1** Agent permission requests: exact action, scope, remember
-  choice, audit trail.
-- [ ] **P2** Suggested prompts per context; voice input.
+  choice, audit trail. (TODO row 63: ACP requests show the exact tool
+  title + raw input, every option carries its scope — this once vs
+  remembered always allow/reject — from the option kind with a label
+  fallback, remembered choices explain they apply to later requests,
+  EN/CS/SK; `src/lib/panel-ux/permission-option-scope.ts`, unit tests
+  in `tests/unit/panel-ux.test.ts`. Remaining: audit trail.)
+- [x] **P2** Suggested prompts per context; voice input. (TODO row 63:
+  empty chat/assistant/ACP conversations offer prompts matched to the
+  attached context-chip kinds — diff/terminal/db/page/issue/image/text
+  — generic starters with no context, deduped and capped, EN/CS/SK,
+  picking fills the composer draft for review and never sends;
+  `src/lib/panel-ux/suggested-prompts.ts`. Voice input: the shared
+  composer carries a mic where Web Speech recognition exists —
+  interim words live, final transcripts appended to the draft for
+  review and never sent, recognition locale follows the UI language,
+  blocked/not-heard states explain themselves EN/CS/SK, no mic where
+  recognition is absent; `src/components/chat/voice-dictation.tsx`,
+  unit tests in `tests/unit/panel-ux.test.ts`.)
 
 ### Browser
 - [ ] **P0** Address bar: lock/identity, search vs URL clarity, history
@@ -1327,19 +1515,45 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 - [ ] **P0** Load progress, failure page with cause + retry + open
   externally; download shelf with progress/open/reveal.
 - [ ] **P1** Bookmarks bar/folders, reading list, find-in-page, zoom per
-  site, private-mode unmistakable chrome.
+  site, private-mode unmistakable chrome. (Zoom per site live: remembered
+  per origin, applied on navigation, forgotten at the default, never
+  recorded in private tabs — `src/lib/browser-zoom/`, unit tests 4/4.
+  Bookmarks bar/reading list/private chrome remain.)
 - [ ] **P2** Tab groups, vertical tabs option, picture-in-picture.
 
 ### Keychain
-- [ ] **P0** Lock/unlock states unmistakable; auto-lock countdown;
-  clipboard-clear countdown; reveal timers. (Checklist E: clipboard-
-  clear countdown + 30s reveal auto-hide countdown done; auto-lock
-  countdown display remains.)
-- [ ] **P0** Item creation guidance per type; strength + breach warnings
-  actionable; TOTP enrolment with test code.
+- [x] **P0** Lock/unlock states unmistakable; auto-lock countdown;
+  clipboard-clear countdown; reveal timers. (Checklist J: live
+  auto-lock countdown in the vault list, live clipboard-clear
+  countdown beside copy, revealed secrets auto-hide after 15s with a
+  countdown; lock screen/sidebar lock already shipped.)
+- [x] **P0** Item creation guidance per type; strength + breach warnings
+  actionable; TOTP enrolment with test code. (TODO row 65: per-type
+  creation guidance for all 7 item types in the new-item editor,
+  EN/CS/SK; strength meter and live TOTP code shipped, plus enrolment
+  proof in the editor: type the authenticator's code and
+  `verifyOtpCode` checks it (TOTP neighbouring steps for clock skew,
+  HOTP counter without advancing) with an explained mismatch, EN/CS/SK,
+  unit-tested; breach warning runs debounced inside the editor as the
+  password is typed — count shown with a Generate action, hash prefix only leaves
+  the device, stale results never attach to a newer password;
+  `tests/unit/keychain-breach-warning.test.ts`.)
 - [ ] **P1** Autofill prompt clarity (which item, which site), passkey
   confirmation naming RP + account, import report with conflicts.
+  (Import report landed as stack slice: parsed items classified
+  new/duplicate/conflict against the vault and the file itself before
+  writing; collisions show counts + conflict titles with Import new
+  only / Import everything; EN/CS/SK; unit tests 3/3. Autofill
+  opportunity now prompts from the focused login field: best match
+  named with username + site + further-match count, Fill writes only
+  the reported fields, dismiss suppresses the host for the session;
+  confirm copy EN/CS/SK; unit tests 4/4. Passkey prompt names
+  RP/account — box stays open for screenshot evidence.)
 - [ ] **P2** Watchtower-style health dashboard; sharing with expiry.
+  (TODO row 65: health strip above the vault list — local score from
+  weak/reused/without-TOTP counts plus opt-in breach results, exact
+  counts beside the score, EN/CS/SK; `vaultHealth` unit-tested.
+  Sharing with expiry remains.)
 
 ### Document (+ Sheet/Slide when built)
 - [ ] **P0** Mode clarity (WYSIWYG/source/PDF), save/export states,

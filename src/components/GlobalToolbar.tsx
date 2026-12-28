@@ -7,11 +7,14 @@ import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Separator } from '@/components/ui/separator';
 import { contextualHelpTopic } from '@/lib/help/contextual-help';
-import { useSetting } from '@/lib/settings';
+import { partitionToolbarOverflow } from '@/lib/partition-toolbar-overflow';
+import { updateSettingsValues, useSetting } from '@/lib/settings';
 import { isShellElementVisible } from '@/lib/shell-layout';
 import {
   type MergedContributions,
@@ -19,6 +22,10 @@ import {
   useActiveToolbarContributions,
   useToolbarContributionsFor,
 } from '@/lib/toolbar';
+import { applyToolbarCustomisation } from '@/lib/toolbar-customisation/apply-toolbar-customisation';
+import { moveToolbarAction } from '@/lib/toolbar-customisation/move-toolbar-action';
+import { resolveToolbarCustomisation } from '@/lib/toolbar-customisation/resolve-toolbar-customisation';
+import { toggleToolbarActionHidden } from '@/lib/toolbar-customisation/toggle-toolbar-action-hidden';
 import { resolveEditorActionsLocation } from '@/lib/workbench-options/resolve-settings-batch3';
 import { useAppStore } from '@/store/app-store';
 
@@ -59,7 +66,7 @@ function ToolbarButton({ action, showLabel }: { action: ToolbarAction; showLabel
   if (action.submenu?.length) {
     return (
       <DropdownMenu>
-        <Tip content={action.label} shortcut={action.shortcut}>
+        <Tip content={action.label} shortcut={action.shortcut} consequence={action.consequence}>
           <DropdownMenuTrigger render={button} />
         </Tip>
         <DropdownMenuContent align="end" className="max-h-[70vh] overflow-y-auto">
@@ -69,7 +76,7 @@ function ToolbarButton({ action, showLabel }: { action: ToolbarAction; showLabel
     );
   }
   return (
-    <Tip content={action.label} shortcut={action.shortcut}>
+    <Tip content={action.label} shortcut={action.shortcut} consequence={action.consequence}>
       {button}
     </Tip>
   );
@@ -101,10 +108,59 @@ function ToolbarRow({
   const labels = useSetting<string>('general.toolbarLabels');
   const editMode = useAppStore((state) => state.shellEditMode);
   const showLabel = labels === 'icons-labels' && region !== 'sidebar';
-  const actions = useMemo(
-    () => [...extraActions, ...contributions.actions],
-    [extraActions, contributions.actions],
+  // User customisation (UX §20 Shell): hidden actions drop out and the
+  // stored order leads; extra actions (panel menus) are never hidden.
+  const customisationRaw = useSetting('general.toolbarActionCustomisation');
+  const customisation = useMemo(
+    () => resolveToolbarCustomisation(customisationRaw),
+    [customisationRaw],
   );
+  const customisedActions = useMemo(
+    () => applyToolbarCustomisation(contributions.actions, customisation),
+    [contributions.actions, customisation],
+  );
+  const actions = useMemo(
+    () => [...extraActions, ...customisedActions],
+    [extraActions, customisedActions],
+  );
+  const hiddenCount = contributions.actions.length - customisedActions.length;
+  const writeCustomisation = (next: typeof customisation) =>
+    updateSettingsValues({ 'general.toolbarActionCustomisation': next });
+  const customiseItems: ToolbarAction[] = [
+    ...customisedActions,
+    ...contributions.actions.filter((action) => customisation.hidden.includes(action.id)),
+  ].map((action) => {
+    const visibleIds = customisedActions.map((entry) => entry.id);
+    const index = visibleIds.indexOf(action.id);
+    return {
+      id: `customise-${action.id}`,
+      label: action.label,
+      ...(action.icon ? { icon: action.icon } : {}),
+      submenu: [
+        {
+          id: `customise-${action.id}-show`,
+          label: t('panelUx.toolbarShow'),
+          checked: index >= 0,
+          onSelect: () =>
+            writeCustomisation(toggleToolbarActionHidden(customisationRaw, action.id)),
+        },
+        {
+          id: `customise-${action.id}-earlier`,
+          label: t('panelUx.toolbarMoveEarlier'),
+          disabled: index <= 0,
+          onSelect: () =>
+            writeCustomisation(moveToolbarAction(customisationRaw, visibleIds, action.id, -1)),
+        },
+        {
+          id: `customise-${action.id}-later`,
+          label: t('panelUx.toolbarMoveLater'),
+          disabled: index < 0 || index >= visibleIds.length - 1,
+          onSelect: () =>
+            writeCustomisation(moveToolbarAction(customisationRaw, visibleIds, action.id, 1)),
+        },
+      ],
+    };
+  });
   const focus = contributions.focus;
 
   // Overflow: measure a hidden clone row once per action set, then fit
@@ -148,21 +204,20 @@ function ToolbarRow({
     ) : null;
   }
 
-  let visibleCount = actions.length;
-  if (region !== 'sidebar' && widths.length === actions.length && Number.isFinite(available)) {
-    // Target chip budget (max-w-32 + gap) plus the always-visible `?`.
-    let used = (focus ? 132 : 0) + (helpTopic ? 32 : 0);
-    visibleCount = 0;
-    for (const width of widths) {
-      const next = used + (visibleCount > 0 ? GAP_PX : 0) + width;
-      const remaining = actions.length - visibleCount - 1;
-      if (next + (remaining > 0 ? GAP_PX + OVERFLOW_BUTTON_PX : 0) > available) break;
-      used = next;
-      visibleCount += 1;
-    }
-  }
-  const visible = actions.slice(0, visibleCount);
-  const overflow = actions.slice(visibleCount);
+  // Overflow by priority (UX §20 Shell): the highest-priority actions
+  // stay visible, the rest move into "More"; both keep registration
+  // order. Target chip budget (max-w-32 + gap) plus the `?` reserve.
+  const { visible, overflow } =
+    region === 'sidebar' || !Number.isFinite(available)
+      ? { visible: actions, overflow: [] as ToolbarAction[] }
+      : partitionToolbarOverflow(
+          actions,
+          widths,
+          available,
+          (focus ? 132 : 0) + (helpTopic ? 32 : 0),
+          GAP_PX,
+          OVERFLOW_BUTTON_PX,
+        );
 
   return (
     <div
@@ -198,16 +253,16 @@ function ToolbarRow({
           <ToolbarButton action={action} showLabel={showLabel} />
         </Fragment>
       ))}
-      {overflow.length > 0 ? (
+      {overflow.length > 0 || hiddenCount > 0 || editMode ? (
         <DropdownMenu>
-          <Tip content="More actions">
+          <Tip content={t('panelUx.toolbarMoreActions')}>
             <DropdownMenuTrigger
               render={
                 <Button
                   variant="ghost"
                   size="icon"
                   className="size-7 shrink-0"
-                  aria-label="More actions"
+                  aria-label={t('panelUx.toolbarMoreActions')}
                 />
               }
             >
@@ -216,6 +271,25 @@ function ToolbarRow({
           </Tip>
           <DropdownMenuContent align="end" className="max-h-[70vh] overflow-y-auto">
             <ToolbarDropdownItems items={overflow} />
+            {customiseItems.length > 0 ? (
+              <>
+                {overflow.length > 0 ? <DropdownMenuSeparator /> : null}
+                <DropdownMenuLabel>{t('panelUx.toolbarCustomise')}</DropdownMenuLabel>
+                <ToolbarDropdownItems items={customiseItems} />
+                {customisation.order.length > 0 || customisation.hidden.length > 0 ? (
+                  <ToolbarDropdownItems
+                    items={[
+                      {
+                        id: 'customise-reset',
+                        label: t('panelUx.toolbarResetCustomisation'),
+                        separatorBefore: true,
+                        onSelect: () => writeCustomisation({ order: [], hidden: [] }),
+                      },
+                    ]}
+                  />
+                ) : null}
+              </>
+            ) : null}
           </DropdownMenuContent>
         </DropdownMenu>
       ) : null}

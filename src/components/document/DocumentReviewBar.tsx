@@ -452,7 +452,7 @@ export function DocumentReviewBar({
                         .run()
                     }
                   >
-                    {t('document.reviewDelete', 'Delete')}
+                    {t('document.reviewDelete', 'Delete comment')}
                   </Button>
                 </div>
                 <p>

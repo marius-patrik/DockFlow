@@ -191,7 +191,10 @@ export function ClipboardManagerDialog() {
                         <Copy />
                       </Button>
                     </Tip>
-                    <Tip content="Delete">
+                    <Tip
+                      content="Delete clipboard item"
+                      consequence="Removes it from clipboard history."
+                    >
                       <Button
                         variant="ghost"
                         size="icon-xs"

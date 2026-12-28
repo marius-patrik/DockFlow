@@ -21,7 +21,13 @@ import {
   openEncryptedExport,
 } from '@/lib/keychain-crypto';
 import type { DecryptedItem } from '@/lib/keychain-types';
-import { type ImportedItem, parseImport, toPlaintextCsv } from '@/lib/keychain-vault';
+import {
+  analyseImport,
+  type ImportedItem,
+  type ImportReport,
+  parseImport,
+  toPlaintextCsv,
+} from '@/lib/keychain-vault';
 import { Download, Upload } from './icon';
 
 function download(filename: string, content: string, mime = 'application/json') {
@@ -56,20 +62,29 @@ export function ImportExportDialog({
   const [exportPassword, setExportPassword] = useState('');
   const [importPassword, setImportPassword] = useState('');
   const [pendingEncrypted, setPendingEncrypted] = useState<EncryptedExport | null>(null);
+  const [pendingReport, setPendingReport] = useState<ImportReport | null>(null);
   const [plaintextConfirmed, setPlaintextConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const finishImport = async (imported: ImportedItem[]) => {
+  const finishImport = async (imported: ImportedItem[], skipped = 0) => {
     setBusy(true);
     try {
       const created = await onImport(imported);
       toast.add({
-        title: t('keychain.import.done', {
-          defaultValue: 'Imported {{count}} items',
-          count: created,
-        }),
+        title:
+          skipped > 0
+            ? t('keychain.import.doneSkipped', {
+                defaultValue: 'Imported {{count}} items, skipped {{skipped}}',
+                count: created,
+                skipped,
+              })
+            : t('keychain.import.done', {
+                defaultValue: 'Imported {{count}} items',
+                count: created,
+              }),
       });
+      setPendingReport(null);
       onOpenChange(false);
     } catch (error) {
       toast.add({
@@ -79,6 +94,16 @@ export function ImportExportDialog({
     } finally {
       setBusy(false);
     }
+  };
+
+  /** Clean files import straight away; collisions get a report first. */
+  const reviewImport = async (imported: ImportedItem[]) => {
+    const report = analyseImport(imported, items);
+    if (report.duplicates + report.conflicts === 0) {
+      await finishImport(imported);
+      return;
+    }
+    setPendingReport(report);
   };
 
   const handleFile = async (file: File) => {
@@ -93,7 +118,7 @@ export function ImportExportDialog({
       // Not JSON: fall through to CSV / Bitwarden detection.
     }
     try {
-      await finishImport(parseImport(text, file.name));
+      await reviewImport(parseImport(text, file.name));
     } catch (error) {
       toast.add({
         title: t('keychain.import.failed', { defaultValue: 'Import failed' }),
@@ -120,7 +145,7 @@ export function ImportExportDialog({
       exportKey.fill(0);
       setPendingEncrypted(null);
       setImportPassword('');
-      await finishImport(imported);
+      await reviewImport(imported);
     } catch {
       toast.add({
         title: t('keychain.import.wrongPassword', {
@@ -233,6 +258,69 @@ export function ImportExportDialog({
                   {t('keychain.import.decrypt', { defaultValue: 'Decrypt & import' })}
                 </Button>
               </div>
+            ) : null}
+            {pendingReport ? (
+              <Alert>
+                <AlertTitle>
+                  {t('keychain.import.report', {
+                    defaultValue:
+                      '{{fresh}} new · {{duplicates}} duplicates · {{conflicts}} conflicts',
+                    fresh: pendingReport.fresh,
+                    duplicates: pendingReport.duplicates,
+                    conflicts: pendingReport.conflicts,
+                  })}
+                </AlertTitle>
+                <AlertDescription className="flex flex-col gap-2">
+                  <span>
+                    {t('keychain.import.reportHint', {
+                      defaultValue:
+                        'Duplicates match a vault item exactly. Conflicts share the account but differ — importing everything keeps both copies.',
+                    })}
+                  </span>
+                  {pendingReport.entries
+                    .filter((entry) => entry.status === 'conflict')
+                    .slice(0, 5)
+                    .map((entry) => (
+                      <span
+                        key={`${entry.item.title}-${entry.item.username}-${entry.status}`}
+                        className="truncate"
+                      >
+                        {entry.item.title}
+                        {entry.item.username ? ` (${entry.item.username})` : ''}
+                      </span>
+                    ))}
+                  <span className="flex flex-wrap gap-1.5">
+                    <Button
+                      size="sm"
+                      disabled={busy || pendingReport.fresh === 0}
+                      onClick={() =>
+                        void finishImport(
+                          pendingReport.entries
+                            .filter((entry) => entry.status === 'new')
+                            .map((entry) => entry.item),
+                          pendingReport.duplicates + pendingReport.conflicts,
+                        )
+                      }
+                    >
+                      {t('keychain.import.importNewOnly', {
+                        defaultValue: 'Import new only',
+                      })}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={busy}
+                      onClick={() =>
+                        void finishImport(pendingReport.entries.map((entry) => entry.item))
+                      }
+                    >
+                      {t('keychain.import.importEverything', {
+                        defaultValue: 'Import everything',
+                      })}
+                    </Button>
+                  </span>
+                </AlertDescription>
+              </Alert>
             ) : null}
           </section>
 

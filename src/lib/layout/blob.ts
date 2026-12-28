@@ -18,6 +18,9 @@ import {
   pathFromPanelId,
   SEARCH_EDITOR_PREFIX,
 } from '@/lib/layout/panel-registry';
+import { parseLayoutHistory } from '@/lib/layout-history/parse-layout-history';
+import { LAYOUT_HISTORY_KEY } from '@/lib/layout-history/record-layout-snapshot';
+import { stepLayoutHistory } from '@/lib/layout-history/step-layout-history';
 import { DOCUMENT_APP_MODE_KEY } from '@/lib/resolve-document-app-mode';
 import { loadLocalSettings } from '@/lib/settings';
 import { parseWindowsMeta } from '@/lib/window-manager/workspace-model';
@@ -267,6 +270,38 @@ export function loadLayout(blob: unknown): boolean {
   } finally {
     setApplying(false);
   }
+}
+
+/**
+ * Step through recorded arrangements (§12 time machine). Returns the
+ * position reached ("2 of 5"), or null at either end / with no
+ * history, so the caller explains instead of silently no-oping.
+ */
+export function stepLayoutArrangement(direction: -1 | 1): string | null {
+  let history = parseLayoutHistory(null);
+  try {
+    history = parseLayoutHistory(localStorage.getItem(LAYOUT_HISTORY_KEY));
+  } catch {
+    return null;
+  }
+  const stepped = stepLayoutHistory(history, direction);
+  if (stepped.entry === null) return null;
+  let blob: unknown;
+  try {
+    blob = JSON.parse(stepped.entry);
+  } catch {
+    return null;
+  }
+  if (!loadLayout(blob)) return null;
+  try {
+    localStorage.setItem(LAYOUT_HISTORY_KEY, JSON.stringify(stepped.history));
+  } catch {
+    // Stepped arrangement is on screen; persistence is best-effort.
+  }
+  // Persist the stepped arrangement as current without recording it
+  // as a new step (that would truncate the forward branch).
+  saveLayout({ recordHistory: false });
+  return `${stepped.history.index + 1} of ${stepped.history.entries.length}`;
 }
 
 /** Reset = back to the empty workspace (the default layout). */
