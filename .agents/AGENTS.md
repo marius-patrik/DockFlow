@@ -1,10 +1,12 @@
+---
+title: Dockflow AGENTS
+canonical: .agents/AGENTS.md
+role: rules, conventions, gotchas; self-maintaining: true; updated: 2026-12-28
+---
+
 # AGENTS.md — Dockflow
 
-Self-maintaining: **every agent that changes this repo updates this file in the
-same change** when it adds a panel/feature, changes architecture/conventions,
-discovers a gotcha, or fixes a bug class worth not repeating. Keep it short and
-accurate; delete stale lines instead of appending contradictions. Date entries
-that may age. Do not record secrets, tokens, or personal data here.
+**Self-maintaining frontmatter:** this file holds the rules; every agent updates it same-change for panels/features, architecture/conventions, gotchas and bug classes. Product = `.agents/PRD.md`; orchestration/work list = `.agents/PLAN.md` (root symlink). Short, accurate, positive-only; date ageing entries; secrets/personal data stay out.
 
 ## What this is
 
@@ -51,8 +53,7 @@ Binaries in `~/workspace/tools/`.
   rules and docs state what the system does/is (positive statements), kept
   up to date in the same change; stale/negative framing gets rewritten,
   not appended to. Verify script enforces freshness.
-- **`.agents/TODO.md` + `.agents/BACKLOG.md` + `.agents/DECISIONS.md` are the canonical work list** (Patrik 2026-12-27 21:46; table 22:07–22:09; split 2026-12-28):
-  one table per file, columns Item (number merged in, `88. Name`) | Priority | Active | Branch | Files | Status/counts — no Section column, the file is the section. Split rule: DECISIONS = decisions awaiting Patrik; TODO = P0 infra, styling/UX, DB, anyone, planning, audits and fixes (Patrik 2026-12-28 14:16 CET); BACKLOG = frozen app-parity rows (P2/P3, Active: no) plus any P2/P3 row — no app parity work until the P0 categories are done, then move backlog rows into TODO as work proceeds. Priority P0/P1/P2/P3 shared, stable globally-unique numbers across all three files (moves keep number, never reused; Done rows removed). Every completion/merge/request/decision updates the owning file same-change; todo answers read all three complete, no sample. Merge driver + merge-artefacts gate enforce placement and cross-file uniqueness.
+- **`.agents/PLAN.md` is the canonical work list** (Patrik 2026-12-27 21:46; table 22:07–22:09; one file 2026-12-28 15:02 CET, root `PLAN.md` symlink): TODO, BACKLOG and DECISIONS are sections in one file, each section containing only its table, all frontmatter (rules + orchestration) at the top. Columns Item (number merged in, `88. Name`) | Priority | Active | Branch | Files | Status/counts — no Section column, the PLAN section is the section. Section rule: DECISIONS = decisions awaiting Patrik; TODO = P0 infra, styling/UX, DB, anyone, planning, audits and fixes (Patrik 2026-12-28 14:16 CET); BACKLOG = frozen app-parity rows (P2/P3, Active: no) plus any P2/P3 row — parity work starts after the P0 categories complete, moving backlog rows into TODO as work proceeds. Priority P0/P1/P2/P3 shared, stable globally-unique numbers across all sections (moves keep number, numbers stay retired; completed rows leave the file). Every completion/merge/request/decision updates the owning PLAN row same-change; todo answers read PLAN complete, no sample. Merge driver + merge-artefacts gate enforce section placement and global uniqueness.
 - **Entire app API as MCP** (Patrik 2026-12-27): AI features work by
   exposing the whole app API (tRPC procedures + panel actions) as an MCP
   server; agents get exactly human-level control through the same API,

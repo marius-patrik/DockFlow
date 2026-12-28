@@ -1,6 +1,6 @@
 # Orchestration — clear TODO, then P0 backlog (2026-12-28)
 
-Status: final sliced structure; landing pile batch-landed 2026-12-28 (#464 efficiency first, then #465/#461/#460/#459/#458/#457/#456/#453 in one reconciled batch PR; TODO 44 P0 + BACKLOG 13 frozen parity + DECISIONS 6 = 63).
+Canonical orchestration lives in `.agents/PLAN.md` frontmatter; this note keeps the measured detail behind it. Status: final sliced structure; landing pile batch-landed 2026-12-28 (#464 efficiency first, then #465/#461/#460/#459/#458/#457/#456/#453 in one reconciled batch PR; TODO 44 P0 + BACKLOG 13 frozen parity + DECISIONS 6 = 63).
 Patrik 14:16–14:21 CET: infra, styling/UX, DB, anyone, planning,
 audits and fixes are P0; **no app parity until all of that is done**;
 backlog rows move into TODO as work proceeds; slice umbrellas if it

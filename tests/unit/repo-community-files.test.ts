@@ -41,12 +41,12 @@ describe('repo community files', () => {
     expect(read('CONTRIBUTING.md').length).toBeGreaterThan(0);
   });
 
-  test('PR template asks for summary, verification, and TODO update', () => {
+  test('PR template asks for summary, verification, and PLAN update', () => {
     const template = read('.github/pull_request_template.md');
     for (const needle of [
       '## Summary',
       '## Verification',
-      '.agents/TODO.md',
+      '.agents/PLAN.md',
       'not verified live',
       'Third-party code/assets',
     ]) {

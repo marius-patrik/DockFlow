@@ -8,6 +8,7 @@ import {
   todoFileForRow,
   todoItemName,
   todoRowNumber,
+  todoSectionForRow,
 } from '../../scripts/todo-table';
 
 const header = [
@@ -50,18 +51,57 @@ describe('todo-table merge', () => {
     expect(rules).toContain('todo-duplicate-table');
   });
 
-  test('split rule: P2/P3 leave TODO, P0/P1 stay in their file', () => {
+  test('section rule: P2/P3 in BACKLOG, P0/P1 stay in their PLAN section', () => {
     const cells = (priority: string) => ['1. X', priority, 'no', '—', '—', 'open'];
-    expect(todoFileForRow(cells('P2'))).toBe('.agents/BACKLOG.md');
-    expect(todoFileForRow(cells('P3'), '.agents/DECISIONS.md')).toBe('.agents/BACKLOG.md');
-    expect(todoFileForRow(cells('P0'))).toBe('.agents/TODO.md');
-    expect(todoFileForRow(cells('P1'), '.agents/DECISIONS.md')).toBe('.agents/DECISIONS.md');
-    expect(todoFileForRow(cells('P0'), '.agents/BACKLOG.md')).toBe('.agents/BACKLOG.md');
+    expect(todoSectionForRow(cells('P2'))).toBe('BACKLOG');
+    expect(todoSectionForRow(cells('P3'), 'DECISIONS')).toBe('BACKLOG');
+    expect(todoSectionForRow(cells('P0'))).toBe('TODO');
+    expect(todoSectionForRow(cells('P1'), 'DECISIONS')).toBe('DECISIONS');
+    expect(todoSectionForRow(cells('P0'), 'BACKLOG')).toBe('TODO');
+    expect(todoFileForRow(cells('P0'))).toBe('.agents/PLAN.md');
     const misplaced = `${header}\n| 9. Later | P2 | no | — | — | open |\n`;
     expect(scanTodoTable('.agents/TODO.md', misplaced).map((f) => f.rule)).toContain(
       'todo-wrong-file',
     );
     expect(scanTodoTable('.agents/BACKLOG.md', misplaced)).toEqual([]);
+  });
+
+  test('PLAN merge keeps sections, frontmatter first, sections tables only', () => {
+    const plan = [
+      '---',
+      'title: PLAN',
+      '---',
+      '',
+      '# PLAN',
+      '',
+      'Frontmatter rules.',
+      '',
+      '## TODO',
+      '',
+      '| Item | Priority | Active | Branch | Files | Status/counts |',
+      '|---|---|---|---|---|---|',
+      row(1, 'Alpha', 'a · Issue #10'),
+      '',
+      '## BACKLOG',
+      '',
+      '| Item | Priority | Active | Branch | Files | Status/counts |',
+      '|---|---|---|---|---|---|',
+      '| 2. Beta | P2 | no | — | — | open · Issue #11 |',
+      '',
+      '## DECISIONS',
+      '',
+      '| Item | Priority | Active | Branch | Files | Status/counts |',
+      '|---|---|---|---|---|---|',
+      '| 3. Gamma | P1 | no | — | — | open · Issue #12 |',
+      '',
+    ].join('\n');
+    const out = mergeTodoTables(plan, '', plan);
+    expect(parseTodoRows(out).map((r) => r.section)).toEqual(['TODO', 'BACKLOG', 'DECISIONS']);
+    expect(scanTodoTable('.agents/PLAN.md', out)).toEqual([]);
+    const prose = out.replace('## BACKLOG', '## BACKLOG\n\nstray prose');
+    expect(scanTodoTable('.agents/PLAN.md', prose).map((f) => f.rule)).toContain(
+      'plan-section-prose',
+    );
   });
 
   test('legacy 8-cell rows parse into the 6-cell format', () => {
@@ -75,13 +115,10 @@ describe('todo-table merge', () => {
     expect(out).not.toContain('Related artefacts');
   });
 
-  test('shipped TODO/BACKLOG/DECISIONS are unique tables with issue links', () => {
-    const files = ['.agents/TODO.md', '.agents/BACKLOG.md', '.agents/DECISIONS.md'];
-    const all = files.flatMap((f) => {
-      const text = readFileSync(path.join(import.meta.dir, '../..', f), 'utf8');
-      expect(scanTodoTable(f, text)).toEqual([]);
-      return parseTodoRows(text);
-    });
+  test('shipped PLAN sections are unique tables with issue links', () => {
+    const text = readFileSync(path.join(import.meta.dir, '../..', '.agents/PLAN.md'), 'utf8');
+    expect(scanTodoTable('.agents/PLAN.md', text)).toEqual([]);
+    const all = parseTodoRows(text);
     expect(all.length).toBeGreaterThan(50); // 89 after 2026-12-28 backlog audit (86→31)
     expect(new Set(all.map((r) => todoRowNumber(r.cells))).size).toBe(all.length);
     expect(new Set(all.map((r) => todoItemName(r.cells).toLowerCase())).size).toBe(all.length);

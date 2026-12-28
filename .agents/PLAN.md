@@ -1,14 +1,38 @@
-# TODO — Dockflow active work
+---
+title: Dockflow PLAN
+canonical: .agents/PLAN.md
+symlink: PLAN.md
+sections: [TODO, BACKLOG, DECISIONS]
+self-maintaining: true
+rows: 63
+updated: 2026-12-28
+---
 
-Patrik's rules (2026-12-27 21:46; table format 22:07–22:09; split 2026-12-28): the canonical work list is three tables in `.agents/` — this file (active/priority), `BACKLOG.md`, and `DECISIONS.md`. When Patrik asks for the todo list, the answer is all three files, complete — absolutely everything, no abbreviated sample. Every slice/agent completion, merge, new request and decision updates the owning file in the same change (see `.agents/AGENTS.md`).
+# PLAN — Dockflow
 
-**Split rule:** `DECISIONS.md` holds decisions awaiting Patrik. `BACKLOG.md` holds backlog plus every P2/P3 row. This file holds the rest: P0/P1 active/priority work. A row that becomes P2/P3, a decision, or active moves file in the same change, keeping its number. The merge-artefacts gate enforces placement and cross-file number/item uniqueness.
+`.agents/PLAN.md` is the canonical work list, symlinked as `PLAN.md` at the repo root. TODO, BACKLOG and DECISIONS are sections in this one file; each section contains only its table. All rules, context and orchestration live in this frontmatter, the first section of the file. Product requirements live in `.agents/PRD.md`; rules and conventions live in `.agents/AGENTS.md`.
 
-**Format:** one table per file: Item (number merged in, `88. Name`) | Priority | Active | Branch | Files | Status/counts; no Section column — the file is the section. **Priority:** P0 critical/blocking now, P1 high, P2 normal, P3 later/deferred. Done rows are removed (Patrik 2026-12-28), not kept in a Done section. **Active:** yes/no. **Branch:** branch/worktree carrying the item, or —. Numbers are stable and globally unique across all three files; moving a row changes file/position, never number; completed numbers are never reused; new rows take the next unused number across all three. Parity counts are checked/open from the checklists, labelled merged vs built stack.
+**Self-maintaining:** every slice/agent completion, merge, new request, decision and orchestration change updates this file in the same change — row status/counts/branch, section placement, and this frontmatter when rules or orchestration change.
 
-**Priority rule (Patrik 2026-12-28 14:16 CET, supersedes 04:25): infra, styling/UX, DB, anyone, planning, audits and fixes are P0 and live in this TODO file. No app parity work until all of that is done — parity rows stay frozen (Active: no) in `BACKLOG.md`. As P0 categories clear, move the next backlog rows into TODO in the same change. Planning implementation still needs Patrik approval (`needs-patrik-approval`) where marked; planning itself is P0 work.
+**Orchestration:** P0 categories (infra, styling/UX, DB, anyone, planning, audits, fixes) clear first; frozen parity in BACKLOG starts after, one app at a time moving into TODO. Work partitions by files across agents/VMs with a single integrator for merge order; landing batches through `bun run land`; done means merged to `dev`, dev green, live client verified panel by panel, PLAN row updated/removed, branch/worktree cleaned, local branches matching GitHub. Efficiency: local `bun run preflight` before push, batch landing, duplicate-CI and auto-rebase churn off (PR #464). Release: `main` promotion with green CI, version = total commit count.
 
-GitHub issues: every open item has an issue, labelled `backlog` + `section/*` + `priority/*`; issue number linked in each row Status/counts. Reconciled 2026-12-28 batch land (#453/#456/#457/#458/#459/#460/#461/#465): audits supersede #461 row set, #461 rule stands. Split counts: 63 open rows = 44 TODO (all P0) + 13 BACKLOG (frozen parity) + 6 DECISIONS.
+**Answering:** a todo/backlog/decisions answer reads the complete PLAN file and presents the relevant section or sections in full.
+
+**Format:** Item (number merged in, `88. Name`) | Priority | Active | Branch | Files | Status/counts. Priority is P0 critical/blocking now, P1 high, P2 normal, P3 later/deferred. Active is yes/no. Branch names the branch/worktree carrying the item, or —. Row numbers are stable and globally unique across all sections; moving a row between sections keeps its number; completed rows leave the file and their numbers stay retired. Parity counts are checked/open from the checklists.
+
+**Sections:** TODO holds P0 infra, styling/UX, DB, anyone, planning, audits and fixes (Patrik 2026-12-28 14:16 CET). BACKLOG holds frozen app-parity rows (P2/P3, Active: no) plus any P2/P3 row; parity work starts after the P0 categories complete, moving rows into TODO as work proceeds. DECISIONS holds items awaiting Patrik's decision/approval; a decided row moves to TODO or BACKLOG, or leaves the file, in the same change.
+
+**Planning:** planning and research are P1 unless a P0 category above applies; implementation follows Patrik's approval where a row carries `needs-patrik-approval`. Planning itself is active work.
+
+**Issues:** every open row has a GitHub issue labelled `backlog` + `section/*` + `priority/*`, linked in Status/counts.
+
+**Updates:** every slice/agent completion, merge, new request and decision updates the owning PLAN row in the same change. The merge driver (`scripts/todo-merge-driver.ts`, `.gitattributes`) merges rows by item, and the merge-artefacts gate enforces section placement and global uniqueness.
+
+**Counts (2026-12-28):** 63 open rows = 44 TODO + 13 BACKLOG + 6 DECISIONS.
+
+**Positive-only artefacts (Patrik 2026-12-28):** PLAN, PRD, AGENTS, README, notes and plans state what the system is and does, with current facts and next actions.
+
+## TODO
 
 | Item | Priority | Active | Branch | Files | Status/counts |
 |---|---|---|---|---|---|
@@ -56,3 +80,32 @@ GitHub issues: every open item has an issue, labelled `backlog` + `section/*` + 
 | 58. CAD import: open formats STEP/IGES/STL + LibreDWG, proprietary status-only | P0 | no | — | `docs/parity/fusion360.md`, `docs/plans/cad-import.md` | Decided by Patrik 2026-12-28 14:05: open formats STEP/IGES/STL + LibreDWG, proprietary native formats status-only · Status-only until picks · Issue #331 |
 | 192. Licensed colour books (Pantone etc.): import-only, never bundled | P0 | no | — | `docs/parity/illustrator.md` | Decided by Patrik 2026-12-28 14:04 (option 1 import-only); split from row 57 · Issue #330 |
 | 193. Rename chat plugin/package/editor/tab to agent | P0 | no | — | ChatPanel, chat plugin/package, editor/tab labels | Requested by Patrik 2026-12-28 14:04; rename everywhere (plugin/package/editor/tab), persisted ids migration care · Issue #455 |
+
+## BACKLOG
+
+| Item | Priority | Active | Branch | Files | Status/counts |
+|---|---|---|---|---|---|
+| 27. Repository remainder — 5 boxes with no GitHub API (PATs, sessions, pin/unpin, social-preview upload, native convert-to-discussion) | P3 | no | — | `.agents/notes/parity/github.md` | 171 checked / 5 open on dev; 5 boxes have no GitHub API (PATs, sessions, pin/unpin, social-preview upload, native convert-to-discussion) · Issue #304 · Frozen 2026-12-28: no app parity until P0 infra/styling/UX/DB/anyone/planning/audits/fixes are done |
+| 109. museic verify on iPhone (background/lock/swipe) + free-team signing expiry renewal | P2 | no | — | `~/workspace/projects/museic` | Installed v0.1.0; background/lock/swipe behaviour unverified; free-team signing expiry renewal outstanding · Issue #253 · Frozen 2026-12-28: no app parity until P0 infra/styling/UX/DB/anyone/planning/audits/fixes are done |
+| 31. Sheet backlog — Sort & Filter / Data Tools, Charts (largest backlog) | P2 | no | — | `.agents/notes/parity/sheet.md`, `.agents/notes/plans/sheet-app.md` | 240 checked / 625 open on dev (audited 2026-12-28); Sort & Filter / Data Tools, Charts remain · Issue #280 · Frozen 2026-12-28: no app parity until P0 infra/styling/UX/DB/anyone/planning/audits/fixes are done |
+| 32. Slide backlog — Paragraph and remaining sections | P2 | no | — | `.agents/notes/parity/slide.md`, `.agents/notes/plans/slide-app.md` | 268 checked / 329 open on dev (audited 2026-12-28); paragraph and remaining sections remain · Issue #281 · Frozen 2026-12-28: no app parity until P0 infra/styling/UX/DB/anyone/planning/audits/fixes are done |
+| 35. Document backlog — §8 Mailings, §9 Review, sections | P2 | no | — | `.agents/notes/parity/document.md` | 561 checked / 241 open on dev (audited 2026-12-28); remaining sections remain · Issue #284 · Frozen 2026-12-28: no app parity until P0 infra/styling/UX/DB/anyone/planning/audits/fixes are done |
+| 36. VS Code backlog — long-tail keys, debug/testing/extensions, Light Modern + visual suite, Codicons/Seti decision | P2 | no | — | `.agents/notes/parity/vscode.md`, `.agents/notes/plans/vscode-profile.md` | 433 checked / 255 open on dev (audited 2026-12-28); long-tail keys, debug/testing/extensions, Light Modern + visual suite remain · Issue #285 · Frozen 2026-12-28: no app parity until P0 infra/styling/UX/DB/anyone/planning/audits/fixes are done |
+| 37. Vector backlog — Transforms/envelopes, file formats, customisation | P2 | no | — | `.agents/notes/parity/illustrator.md`, `.agents/notes/plans/vector-transforms.md` | 492 checked / 228 open on dev (audited 2026-12-28); transforms/envelopes, file formats, customisation remain · Issue #286 · Frozen 2026-12-28: no app parity until P0 infra/styling/UX/DB/anyone/planning/audits/fixes are done |
+| 38. CAD backlog — sketch remainder, solid modelling; native-format decoders are licence decisions | P2 | no | — | `.agents/notes/parity/fusion360.md` | 628 checked / 123 open on dev (audited 2026-12-28); sketch remainder, solid modelling remain; native-format decoders are licence decisions · Issue #287 · Frozen 2026-12-28: no app parity until P0 infra/styling/UX/DB/anyone/planning/audits/fixes are done |
+| 39. Music backlog — library residency, catalogue/acquisition, shell-level playback surviving panel close | P2 | no | — | `.agents/notes/parity/music.md`, `.agents/notes/plans/music-app.md` | 364 checked / 128 open on dev (audited 2026-12-28); library residency, catalogue/acquisition, shell-level playback remain · Issue #288 · Frozen 2026-12-28: no app parity until P0 infra/styling/UX/DB/anyone/planning/audits/fixes are done |
+| 41. PCB backlog — custom design rules, placement/routing remainder | P2 | no | — | `.agents/notes/parity/kicad.md`, `.agents/notes/plans/kicad-routing-remainder.md` | 457 checked / 76 open on dev (audited 2026-12-28); custom design rules, placement/routing remainder remain · Issue #290 · Frozen 2026-12-28: no app parity until P0 infra/styling/UX/DB/anyone/planning/audits/fixes are done |
+| 33. Image backlog — deepen partials (canvas surfaces, co-edit), flip compound clauses | P3 | no | — | `.agents/notes/parity/photoshop.md` | 1 checked / 749 open compound on dev (audited 2026-12-28); deepen partials, flip compound clauses · Issue #282 · Frozen 2026-12-28: no app parity until P0 infra/styling/UX/DB/anyone/planning/audits/fixes are done |
+| 34. 3D Model backlog — curve/volume nodes, simulation/repeat zones, image scopes | P3 | no | — | `.agents/notes/parity/blender.md` | 1 checked / 732 open compound on dev (audited 2026-12-28); curve/volume nodes, simulation/repeat zones, image scopes remain · Issue #283 · Frozen 2026-12-28: no app parity until P0 infra/styling/UX/DB/anyone/planning/audits/fixes are done |
+| 40. Video backlog — privacy & safety, OpenSubtitles key | P3 | no | — | `.agents/notes/parity/video.md`, `.agents/notes/plans/video-player.md` | 383 checked / 93 open on dev (audited 2026-12-28); privacy & safety, OpenSubtitles key remain · Issue #289 · Frozen 2026-12-28: no app parity until P0 infra/styling/UX/DB/anyone/planning/audits/fixes are done |
+
+## DECISIONS
+
+| Item | Priority | Active | Branch | Files | Status/counts |
+|---|---|---|---|---|---|
+| 51. `.env` keys (never chat): Google OAuth client, AI provider key, `DOCKFLOW_MCP_TOKEN`, `OPENSUBTITLES_API_KEY` + account; Apple sign-in needs paid developer account + verified HTTPS domain | P1 | no | — | Dockflow `.env` | Deferred by Patrik 2026-12-28 14:05; keys in `.env` when ready · After keys: restart API, test sign-in/linking/data pulls; Google redirect `http://127.0.0.1:5173/api/auth/callback/google` · Issue #315 · Needs Patrik approval — do not implement until approved |
+| 63. Annie connection: how Dockflow connects to the other target, merge/publish/delete hard gates here, timezone Bratislava vs Prague, comms style; relationship to Patrik Marius still unstated | P1 | no | — | Annie connection (ongoing-exchange rule saved 21:48) | Patrik confirmed 2026-12-28 14:07: yes Patrik Marius, Hradec Králové (HK), Europe/Prague; Dockflow is the ultimate-app target; life/school import not for now; standards basically yes pending exact-meaning explanation (row 106) · Unanswered: relationship, coordination role, ratified target, gates, Prague/Bratislava, OLED/no-purple · Issue #318 |
+| 91. Multipackage workspace plan — apps/native only, packages/client+server+lib, plugins per domain (components/functions, one file per feature), resourcepacks each own translations | P1 | no | — | `.agents/notes/plans/multipackage-workspace.md` | Plan rewritten 2026-12-28 (PR #453, batch-landed); tree settled 13:41-13:58, plan only, separate approval required (Patrik 13:58); rewritten to Patrik's shape (3d/forge/code+problems/pcb/diagram, db in server, contracts+i18n-init in lib, no cli/mcp apps); strangler order/gates/rollback in plan; open D1 linker, D2 cadence, D3 publishing, D4 third-party plugins · Needs Patrik approval — do not implement until approved · Issue #319 |
+| 106. Annie standards applicability: OLED grayscale/no-purple defaults, mobile-first one-tree, event ledger, fail-closed, provenance; coordination role; Dockflow = ratified target; import life/school or touch frozen/private-agents | P1 | no | — | #63, Annie connection | Patrik 2026-12-28 14:07: Dockflow = ultimate-app target yes; standards basically yes — exact meaning of OLED grayscale/no-purple/mobile-first/event-ledger/fail-closed/provenance to be explained before adoption; life/school import not for now; frozen/private-agents untouched · Relayed redesigns built (#100/#101); standards adoption unconfirmed; Percy asked coordination confirm 22:30, unanswered · Issue #321 |
+| 59. Music: MIDI/tracker/TAK, Chromaprint/AcoustID key, scrobble keys (Last.fm/ListenBrainz/Jamendo/Genius) | P1 | no | — | `docs/parity/music.md`, `docs/plans/music-formats.md` | Deferred by Patrik 2026-12-28 14:05 · Keys go in `.env`, never chat · Issue #332 · Needs Patrik approval — do not implement until approved |
+| 61. Companion browser extension | P1 | no | — | `docs/plans/browser-keychain-trust-boundary.md`, ADR-0014 `docs/adr/0014-scramjet-browser-deferred-extension.md` | Deferred by Patrik 2026-12-28 14:05 · Deferred by Patrik · Issue #333 · Needs Patrik approval — do not implement until approved |
