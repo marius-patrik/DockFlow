@@ -1,7 +1,7 @@
 # Dockflow
 
 Patrik's ultracustomizable workbench: one shell, twelve apps, everything
-through the server. Canonical docs: `.agents/AGENTS.md` (rules; also symlinked as `CONTRIBUTING.md`), `.agents/notes/PRD.md` (requirements + status),
+through the server. Canonical docs: `.agents/AGENTS.md` (rules; also symlinked as `CONTRIBUTING.md`), `.agents/PRD.md` (requirements + status),
 `.agents/notes/adr/` (decisions), `.agents/notes/plans/` (plan + contract per system),
 `.agents/notes/IMPROVEMENTS.md` (prioritised improvement proposals).
 
