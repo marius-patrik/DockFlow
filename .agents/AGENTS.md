@@ -8,8 +8,7 @@ that may age. Do not record secrets, tokens, or personal data here.
 
 ## What this is
 
-Dockflow: desktop-style web app (Tauri for desktop build, never Electron).
-Owner: Patrik. Dev runs on Muse's VM; live client on Patrik's Mac at
+Dockflow: desktop-style web app for anyone (Tauri native shell in `apps/native/`, never Electron), AGPL-3.0-only (`LICENSE`), ratified target product. Owner: Patrik (Europe/Prague). Dev runs on Muse's VM; live client on Patrik's Mac at
 `http://127.0.0.1:5173` (reverse SSH tunnel) and tailnet-only
 `https://mac.taildbbf82.ts.net:8443` (Tailscale Serve). No public exposure,
 every commit pushed straight to GitHub, local branches always match remote — enforced by `.githooks/post-commit` + `bun run github:sync` exit-failure on mismatch (Patrik 2026-12-27/28).
@@ -112,7 +111,7 @@ Form follows function.
   non-active tab acts on that tab (by-id ops in `src/lib/layout.ts`).
 - **Context menu fully customizable** (`src/lib/context-menu-config.ts`,
   Settings → Context menu): `general.contextMenu` JSON layer (profile
-  folders ship it as `context-menu.json`, a stackable theme layer) filters/
+  folders ship it as `context-menu.yaml`, a stackable theme layer) filters/
   renames/reorders/regroups hook actions per target type (`*` = everywhere;
   group name = submenu, `primary` = top-level; submenu order/renames too)
   and adds custom actions (command/panel/file/url/shell-in-terminal, with
@@ -158,7 +157,7 @@ Form follows function.
   `appearance.animateIcons` toggle; respect reduced motion. Every default panel icon name resolves in BOTH animated+static packs (`panel-icons.tsx`, gate `tests/unit/panel-icons.test.ts`) — a missing name renders undefined and crashes the shell. Icon sizes:
   exactly three shared tokens (`--icon-size-sm`/`--icon-size`/
   `--icon-size-lg`, adjustable, gate `tests/unit/icon-size-tokens.test.ts`).
-- Standards (Patrik 2026-12-28, gate `tests/unit/standards-audit.test.ts`):
+- Standards (Patrik 2026-12-28, gate `tests/unit/standards-audit.test.ts`; broader standards plan deferred to later, this gate binds today):
   neutral OLED dark default, no purple default accent/chart/mermaid, no page titles (`<h1>` in app surfaces), one shell sidebar, dead settings forbidden (wire or delete; allowlist stays empty). Defaults only — every value stays adjustable via settings/theme vars.
 - Motion/focus contract (`.agents/notes/plans/motion-and-focus.md`): durations/easings
   from `--motion-*` tokens only; `appearance.motion`
@@ -348,12 +347,12 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
 
 ## Themes / profiles
 
-- Stacking themes (ADR-0024): profile = folder of JSONs in repo
+- Stacking themes (ADR-0024): profile = resource pack of YAML layers in repo
   `.data/resourcepacks/<pack>/` (built-ins: languages/layouts/profiles/icons/{file,ui}/themes, files named per pack, multiple options each) or settings record + `.data/user-profiles/` mirror
   (user). Resolution defaults -> stack layers -> user overrides
   (diff vs stack base); only `THEME_MANAGED_KEYS` may be set by a layer.
   Settings per profile: snapshots, switch captures/restores, no leakage;
-  manifest `extends` stacks parents first, `keybindings.json` is a layer kind.
+  manifest `extends` stacks parents first, `keybindings.yaml` is a layer kind. Translations belong in packs (`<pack>/languages/`, plan `docs/plans/language-pack-format.md`); EN/CS/SK still live in `src/i18n/` until that migration lands. Top-level `plugins/` tree is plan-only (no plugin runtime yet; `docs/plans/plugins-tree.md`). Chat → Agent rename decided and pending: code/layouts still say Chat until that slice lands.
   Icon packs/mappings/custom SVGs are settings layers (`icon-theme.ts`,
   `src/lib/icon-pack/` native + VS Code themes); dock/rail previews in Settings.
   Theme editor: structured control per var shape (shadow/font/enum/easing/
