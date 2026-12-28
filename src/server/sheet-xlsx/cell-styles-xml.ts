@@ -1,11 +1,3 @@
-/**
- * Minimal OOXML styles.xml helpers for named cell styles
- * (docs/plans/sheet-cell-styles.md). ExcelJS has no named-style API,
- * so definitions and cell linkage are read/written as styles.xml
- * `cellStyleXfs`/`cellStyles` plus `xfId` on `cellXfs` entries.
- */
-
-export function escapeXml(value: string): string {
 import JSZip from 'jszip';
 import { builtinCellStyles, listCellStyles } from '../../lib/sheet-cell-styles';
 import type { SheetFormatPatch } from '../../lib/sheet-format';
@@ -17,12 +9,25 @@ import {
 } from '../../lib/sheet-model';
 
 /**
+ * Minimal OOXML styles.xml helpers for named cell styles
+ * (docs/plans/sheet-cell-styles.md). ExcelJS has no named-style API,
+ * so definitions and cell linkage are read/written as styles.xml
+ * `cellStyleXfs`/`cellStyles` plus `xfId` on `cellXfs` entries.
+ *
  * Named cell styles in OOXML (slice 15): definitions as
  * cellStyleXfs/cellStyles in xl/styles.xml plus cell xfId linkage
  * for assignments. ExcelJS writes direct formatting only, so export
  * post-processes its buffer with JSZip and import pre-parses the
  * same parts before ExcelJS reads values/direct formatting.
  */
+
+export function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
 
 const BUILTIN_NUM_FMT: Record<string, number> = {
   General: 0,
@@ -42,11 +47,7 @@ const BUILTIN_NUM_FMT_PATTERN: Record<number, string> = Object.fromEntries(
 );
 
 function escapeAttr(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+  return escapeXml(value);
 }
 
 export function unescapeXml(value: string): string {
@@ -91,19 +92,8 @@ export function setAttr(element: string, name: string, value: string): string {
   );
 }
 
-/** Worksheet file paths in workbook sheet order. */
-export function worksheetPaths(workbookXml: string, relsXml: string): string[] {
-  const relTargets = new Map<string, string>();
-  for (const match of relsXml.matchAll(/<Relationship\b[^>]*>/g)) {
-    const id = attr(match[0], 'Id');
-    const target = attr(match[0], 'Target');
-    if (id && target) relTargets.set(id, target.replace(/^\/?xl\//, '').replace(/^\//, ''));
 function unescapeAttr(value: string): string {
-  return value
-    .replace(/&quot;/g, '"')
-    .replace(/&gt;/g, '>')
-    .replace(/&lt;/g, '<')
-    .replace(/&amp;/g, '&');
+  return unescapeXml(value);
 }
 function argb(hex: string): string {
   return `FF${hex.replace('#', '').toUpperCase()}`;
@@ -111,10 +101,6 @@ function argb(hex: string): string {
 function hexFromArgb(value: string | undefined): string | undefined {
   if (!value || !/^[0-9a-fA-F]{8}$/.test(value)) return undefined;
   return `#${value.slice(2).toLowerCase()}`;
-}
-function attr(tag: string, name: string): string | undefined {
-  const match = new RegExp(`\\b${name}="([^"]*)"`).exec(tag);
-  return match ? unescapeAttr(match[1] as string) : undefined;
 }
 function sectionEntries(xml: string, section: string, entry: string): string[] {
   const sectionMatch = new RegExp(`<${section}\\b[^>]*>([\\s\\S]*?)</${section}>`).exec(xml);
@@ -220,8 +206,11 @@ function alignmentXml(format: SheetFormatPatch): string | null {
   return attrs.length ? `<alignment ${attrs.join(' ')}/>` : null;
 }
 
-/** Worksheet part paths in workbook order, via workbook.xml + rels. */
-function sheetPartPaths(workbookXml: string, relsXml: string): string[] {
+/**
+ * Worksheet file paths in workbook sheet order, via workbook.xml + rels.
+ * (`sheetPartPaths` is the same lookup under its slice-15 name.)
+ */
+export function worksheetPaths(workbookXml: string, relsXml: string): string[] {
   const targets = new Map<string, string>();
   for (const match of relsXml.matchAll(/<Relationship\b[^>]*>/g)) {
     const id = attr(match[0], 'Id');
@@ -231,11 +220,14 @@ function sheetPartPaths(workbookXml: string, relsXml: string): string[] {
   const paths: string[] = [];
   for (const match of workbookXml.matchAll(/<sheet\b[^>]*>/g)) {
     const relId = attr(match[0], 'r:id');
-    const target = relId ? relTargets.get(relId) : undefined;
     const target = relId ? targets.get(relId) : undefined;
     if (target) paths.push(target.startsWith('xl/') ? target : `xl/${target}`);
   }
   return paths;
+}
+
+function sheetPartPaths(workbookXml: string, relsXml: string): string[] {
+  return worksheetPaths(workbookXml, relsXml);
 }
 
 export const BUILT_IN_NUM_FORMATS: Record<number, string> = {
