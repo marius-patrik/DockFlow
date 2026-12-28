@@ -8,8 +8,8 @@ describe('resolveDocumentAppMode', () => {
     expect(resolveDocumentAppMode('editor', null)).toBe('code');
   });
 
-  test('persisted choice wins for the Document panel', () => {
-    expect(resolveDocumentAppMode('document', 'code')).toBe('code');
+  test('Document always opens rich; persisted code never sticks', () => {
+    expect(resolveDocumentAppMode('document', 'code')).toBe('rich');
     expect(resolveDocumentAppMode('document', 'rich')).toBe('rich');
   });
 
