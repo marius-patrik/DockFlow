@@ -23,6 +23,7 @@ import {
   X,
 } from '@/components/AnimatedIcon';
 import { PANEL_ICONS } from '@/components/panel-icons';
+import { ShortcutChips } from '@/components/ShortcutChips';
 import {
   Command,
   CommandDialog,
@@ -32,7 +33,6 @@ import {
   CommandItem,
   CommandList,
   CommandSeparator,
-  CommandShortcut,
 } from '@/components/ui/command';
 import { toast } from '@/components/ui/toast';
 import { signOut, useSession } from '@/lib/auth-client';
@@ -344,7 +344,7 @@ export function CommandPalette({
                     {action.label}
                   </span>
                   {bindingLabel(action.id) || action.shortcut ? (
-                    <CommandShortcut>{bindingLabel(action.id) || action.shortcut}</CommandShortcut>
+                    <ShortcutChips label={bindingLabel(action.id) || action.shortcut || ''} />
                   ) : null}
                 </CommandItem>
               ))}
@@ -363,7 +363,7 @@ export function CommandPalette({
                     {command.category}: {command.label}
                   </span>
                   {bindingLabel(command.id) ? (
-                    <CommandShortcut>{bindingLabel(command.id)}</CommandShortcut>
+                    <ShortcutChips label={bindingLabel(command.id)} />
                   ) : null}
                 </CommandItem>
               ))}
@@ -555,7 +555,3 @@ export function CommandPalette({
     </CommandDialog>
   );
 }
-import { ShortcutChips } from '@/components/ShortcutChips';
-              <Search size={12} />
-                    <ShortcutChips label={bindingLabel(action.id) || action.shortcut || ''} />
-                    <ShortcutChips label={bindingLabel(command.id)} />
