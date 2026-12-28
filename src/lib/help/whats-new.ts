@@ -99,6 +99,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     surface: 'CAD',
       'Right-click menus: Cut, Copy, Paste, Select all and Clipboard history now sit at the root of every menu in every profile, never in a Clipboard submenu; the Windows, macOS and VS Code looks replicate their native context menus (Explorer/Finder/VS Code file, tab and text menus) with Dockflow shell submenus out of the way',
     surface: 'Shell',
+      'Right-click menus now match what you clicked: sidebar, shell chrome and layout editing no longer show the active panel’s tools (e.g. Diagram export)',
+    surface: 'Context menu',
   },
   {
     date: '2026-12-27',

@@ -106,7 +106,10 @@ Binaries in `~/workspace/tools/`.
   `{...ctxAttrs('file', { path, name, label })}` (`data-ctx-type` + payload);
   the owning component registers `useContextActions(['file'], target => …)`
   (return null to decline). Target actions render top-level; panel
-  contributions come from the target's panel; secondary groups stay in
+  contributions come only from a click inside that panel's content
+  (`data-panel-id` ancestry, stamped by panel-registry) or its tab —
+  never the active panel, so sidebar/chrome/dialog/layout-edit clicks
+  show no panel menu; secondary groups stay in
   submenus. Built-in resolution: tab/link/image/db-cell/terminal/editor/
   input/diagram node+edge/chrome/empty. No per-component `ContextMenu`
   wrappers for app targets — register a provider instead. Right-clicking a

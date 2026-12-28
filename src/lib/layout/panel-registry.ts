@@ -298,7 +298,7 @@ function withErrorBoundary(
     // general.panelToolbar), otherwise it is null and content fills.
     return createElement(
       'div',
-      { className: 'flex h-full min-h-0 flex-col' },
+      { className: 'flex h-full min-h-0 flex-col', 'data-panel-id': props.api.id },
       createElement(PanelToolbar, { panelId: props.api.id }),
       createElement(
         'div',
