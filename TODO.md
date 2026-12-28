@@ -34,7 +34,8 @@ Last reorganised: 2026-12-27 22:01 CET.
 
 Priority tracks, ahead of Active.
 
-- [ ] **4** Styling next slice (minimize/genie merged 21:57,
+- [ ] **4** Styling next slice (setup + panel-menu redesign built
+      `agent/setup-panel-redesign` merge-pending; minimize/genie merged 21:57,
       238/37; rail-overflow-menu + region-density built
       merge-pending)
 - [ ] **5** UX phase 53 (52 merged; 47–51 built merge-pending)
