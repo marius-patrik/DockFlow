@@ -16,6 +16,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-28',
     title:
+      'PCB canvas navigation: zoom stays anchored under your cursor, drag to box-select (left-to-right contained, right-to-left intersecting), click repeatedly to cycle overlapping pads/footprints/tracks, PageUp/PageDown switch copper layers, Shift+PageUp swaps the routing layer pair, M flips the board view for bottom-side work, and the ratsnest/zone-fill/footprint-text toggles now change the canvas',
+    surface: 'PCB → Board canvas',
+    target: { kind: 'panel', panelId: 'kicad' },
+  },
+  {
+    date: '2026-12-28',
+    title:
       'Remote host-shell: add any SSH server with agent, identity-file, Keychain SSH-key or Keychain password login, then open a shell on that host',
     surface: 'Remote',
     target: { kind: 'panel', panelId: 'remote' },

@@ -455,16 +455,16 @@
 
 ### PCB canvas and navigation
 
-- [ ] Pan/zoom parity with schematic canvas; zoom to selection/fit board — partial slice 2 pan/zoom + slice 40 zoom-fit engine/panel Fit board/selection buttons; canvas gesture parity pending
-- [ ] Selection: click cycling through overlapping items, drag box — partial slice 40: smallest-first cycling + intersect/contain box select engine + `kicad.navigation.cycle/boxSelect`; canvas gesture wiring pending
+- [x] Pan/zoom parity with schematic canvas; zoom to selection/fit board — slice 44 anchored wheel zoom (cursor board point fixed, pinch-aware), pan, Home fit board / End fit selection, verified tests/unit/kicad-board-canvas.test.ts
+- [x] Selection: click cycling through overlapping items, drag box — slice 44 canvas wiring: click cycles smallest-first via `cycleAtPoint`, drag empty/Shift-drag box-selects (left→right contain, right→left intersect, live overlay, kind filter shared with Navigate & inspect, Shift adds)
 - [x] Selection filter by item type and layer — slice 40: junk-tolerant filter, kind toggles with counts in Navigate & inspect, layer filter in engine/procedures
 - [x] Find footprint/net/text; jump and highlight — slice 40: diacritics-folded ranked find (exact>prefix>substring), click selects footprint / highlights net and jumps view
 - [ ] Undo/redo with named history steps
 - [ ] Copy/paste items, paste special (keep nets / new nets)
 - [ ] Properties panel for selection with multi-edit
-- [ ] Layer switch hotkeys, layer pair switching for routing
-- [ ] Flip board view (mirror) for bottom-side work
-- [ ] Ratsnest, zone fill, footprint text visibility toggles — partial slice 40: visibility state model + panel toggles; canvas rendering consumers pending
+- [x] Layer switch hotkeys, layer pair switching for routing — slice 44 PageUp/PageDown cycle copper layers, Shift+PageUp swaps routing layer pair (status shows active/secondary), verified tests/unit/kicad-board-canvas.test.ts
+- [x] Flip board view (mirror) for bottom-side work — slice 44 M / toolbar Flip board view mirrors rendering + pointer conversion about board centre, footprint glyphs counter-mirror
+- [x] Ratsnest, zone fill, footprint text visibility toggles — slice 44 visibility state lifted to BoardEditor, renderer consumes all three (ratsnest skipped, zone outline-only, references hidden)
 - [ ] Teardrops: add/remove on pads and vias, shape settings — partial slice 23: teardrop polygon engine/API; board rendering/settings pending
 - [x] Via stitching: grid fill of a zone/net with vias — slice 23 staggered grid inside polygon engine/API, verified tests/unit/kicad-routing.test.ts
 - [x] Via shielding along a track or zone edge — slice 23 flanking via rows engine/API, verified tests/unit/kicad-routing.test.ts
