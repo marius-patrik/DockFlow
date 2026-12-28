@@ -5,6 +5,7 @@ import { SlideClipboardPane } from '@/components/slide/SlideClipboardPane';
 import { saveEditingPrefs } from '@/components/slide/SlideEditingSection';
 import { IDLE_DRAW_TABLE } from '@/components/slide/SlideInsertSection';
 import { SlideInspector } from '@/components/slide/SlideInspector';
+import { SlidePanelBanners } from '@/components/slide/SlidePanelBanners';
 import { SlideThumbnail } from '@/components/slide/SlideThumbnail';
 import { toast } from '@/components/ui/toast';
 import {
@@ -228,13 +229,19 @@ export function SlidePanel() {
 
   const toolButton = (tool: typeof showTool, label: string) => (
     <button
+      key={tool}
       type="button"
-      className={`rounded border px-2 py-1 text-xs ${showTool === tool ? 'bg-white text-black' : ''}`}
-      onClick={() => setShowTool(tool)}
+      aria-pressed={showTool === tool}
+      className={`rounded border px-2 py-1 text-xs ${showTool === tool ? 'bg-accent' : ''}`}
+      onClick={(e) => {
+        e.stopPropagation();
+        setShowTool(tool);
+      }}
     >
       {label}
     </button>
   );
+
   if (presenting) {
     return (
       // biome-ignore lint/a11y/noStaticElementInteractions: present-mode click advances; keys handled globally

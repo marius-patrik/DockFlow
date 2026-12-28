@@ -32,7 +32,7 @@ describe('slide clipboard', () => {
     expect(pasted?.id).not.toBe(shape.id);
     expect(pasted?.x).toBeCloseTo(1.3);
     expect(pasted?.role).toBe('none');
-    expect(result.selectedShapeId).toBe(pasted?.id);
+    expect(result.selectedShapeId).toBe(pasted?.id ?? null);
   });
 
   test('destination-theme paste remaps theme colours and fonts', () => {
@@ -43,6 +43,7 @@ describe('slide clipboard', () => {
     const destination = {
       ...blankDeck(),
       theme: {
+        ...blankDeck().theme,
         name: 'Dest',
         background: '#000000',
         text: '#eeeeee',

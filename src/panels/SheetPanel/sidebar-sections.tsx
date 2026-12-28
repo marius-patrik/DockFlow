@@ -8,6 +8,7 @@ import { SheetTablesSection } from '@/components/sheet/sheet-tables-section';
 import { SheetThemesSection } from '@/components/sheet/sheet-themes-section';
 import { toast } from '@/components/ui/toast';
 import type { HyperlinkAction } from '@/lib/sheet-links';
+import type { SheetWorkbook } from '@/lib/sheet-model';
 import type { useSheetPanel } from './use-sheet-panel';
 
 export function SheetSidebarSections(
@@ -316,7 +317,9 @@ export function SheetSidebarSections(
           setDirty(true);
         }}
         structure={async (workbook, op, options) =>
-          structureMutations[op].mutateAsync({ workbook, ...options } as never)
+          structureMutations[op].mutateAsync({ workbook, ...options } as never) as Promise<{
+            workbook: SheetWorkbook;
+          }>
         }
       />
     </>

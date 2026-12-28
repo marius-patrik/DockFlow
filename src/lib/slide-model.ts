@@ -42,7 +42,9 @@ export type {
 export {
   blankDeck,
   blankSlide,
+  makeSlide,
   makeSlideShape,
+  makeSlideTransition,
   newSlideId,
   slideDeckSchema,
   slideHandoutMasterSchema,
