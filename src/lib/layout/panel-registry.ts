@@ -79,6 +79,7 @@ export const PANEL_IDS = [
   'music',
   'video',
   'settings',
+  'layout',
 ] as const;
 
 export const BROWSER_PAGE_PREFIX = 'browser:';
@@ -273,6 +274,17 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
       'Loading settings…',
     ),
   },
+  layout: {
+    id: 'layout',
+    titleKey: 'layoutEditor.title',
+    component: lazyPanel(
+      () =>
+        import('@/panels/LayoutEditorPanel').then((module) => ({
+          default: module.LayoutEditorPanel,
+        })),
+      'Loading layout editor…',
+    ),
+  },
 };
 
 /** Component map for DockviewReact (component name === panel id, plus the
@@ -405,6 +417,7 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
   slide: () => import('@/panels/SlidePanel'),
   music: () => import('@/panels/MusicPanel'),
   video: () => import('@/panels/VideoPanel'),
+  layout: () => import('@/panels/LayoutEditorPanel'),
 };
 
 const prefetchedPanels = new Set<PanelId>();
