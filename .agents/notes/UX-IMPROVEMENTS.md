@@ -367,9 +367,17 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P0** Breakpoint behaviour designed per width (wide/standard/
   narrow/480 px): sidebar collapses to rail then overlay, omnibar keeps
   a usable minimum, statusbar sheds items by priority into overflow —
-  accept: screenshot set 320→2560 px, no clipped controls.
-- [ ] **P0** Empty-state and hint copy adapts to actual chrome ("pick a
-  panel from the sidebar" only when a sidebar is visible).
+  accept: screenshot set 320→2560 px, no clipped controls. (Group K:
+  one resolver `src/lib/responsive/` — breakpoint + chrome plan +
+  priority shedding, statusbar carries `data-breakpoint`/shed level,
+  contributed status labels shed icon-only below standard; screenshot
+  set remains, box stays open.)
+- [x] **P0** Empty-state and hint copy adapts to actual chrome ("pick a
+  panel from the sidebar" only when a sidebar is visible). (Group K:
+  `emptyHintVariant` — workspace hint names the sidebar only while the
+  sidebar region is visible, else the command palette; edge-area hint
+  offers drag only at ≥300 px, else add-tab, localised EN/CS/SK;
+  positive tests `tests/unit/responsive-chrome.test.ts`.)
 - [ ] **P0** Narrow windows: panels stack/scroll internally, dialogs fit
   with margin, menus flip/shift on-screen, tooltips reposition.
   (Transient caps slice: sheet/popover/preview-card/tooltip cap to
