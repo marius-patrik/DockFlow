@@ -918,13 +918,15 @@ parameter values. Every row must be a Dockflow parameter:
   profile seeded via profileState, reviewed baselines in
   `tests/visual/shell-<profile>.png`, `--surface` filter; profile ids
   pinned to resourcepack manifests by unit test)
-- [ ] Geometry assertions: junction spacing equal, dock offset =
-  setting, rail pitch = button + spacing, all profiles (assertions
-  in the §X probe engine + unit tests; headless probe wired into
-  verify headless section 2026-12-28 after fixing region-inset
-  false-fails — probe measured the inner region container, padding
-  lives on the chrome wrapper `data-shell-region-chrome`; per-profile
-  iteration remains)
+- [x] Geometry assertions: junction spacing equal, dock offset =
+  setting, rail pitch = button + spacing, all profiles
+  (`scripts/geometry-probe-headless.ts` in verify's headless section:
+  every built-in profile seeded signed-out like the screenshot diff
+  plus the signed-in shell, §X probe engine over live rects,
+  screenshot per profile; rail pitch asserts against the surface
+  gap token `--dock-gap`/`--activitybar-gap`, dock offset against
+  `data-dock-offset` from `general.pinnedDockOffset`, and a profile
+  with no junction/offset/pitch measurement fails coverage)
 - [x] Grep gate: no hardcoded colour/size literals in shell
   components outside var defaults (ratchets `shellHardcodedColours`
   baseline 1 — the colour-input hex fallback — and

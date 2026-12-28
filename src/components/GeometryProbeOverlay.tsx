@@ -15,9 +15,9 @@ import type {
   ProbeRegion,
   ProbeStatus,
 } from '@/lib/geometry-probe/probe-types';
+import { resolveTokenPx } from '@/lib/geometry-probe/resolve-token-px';
 import { formatProbeValue } from '@/lib/geometry-probe/summarise-measurements';
 import { SHELL_ELEMENT_MAP, SHELL_REGIONS } from '@/lib/shell-layout';
-import { computedThemeVar } from '@/lib/theme';
 
 const STATUS_COLOUR: Record<ProbeStatus, string> = {
   pass: 'var(--success)',
@@ -33,9 +33,12 @@ function toRect(id: string, label: string, el: Element): ProbeRect {
 
 /** Collect the live shell geometry; same rects under every profile. */
 function collectProbeInput(dockOffset: number): ProbeInput {
-  const spacing = Number.parseFloat(computedThemeVar('--shell-spacing')) || 4;
-  const mainGap = Number.parseFloat(computedThemeVar('--main-gap')) || spacing;
-  const minTargetSize = Number.parseFloat(computedThemeVar('--min-target-size')) || 24;
+  // Derived tokens (--main-gap, --shell-spacing) compute to token
+  // streams, not px; resolve through layout (0 is a real value).
+  const token = resolveTokenPx;
+  const spacing = token('--shell-spacing', 4);
+  const mainGap = token('--main-gap', spacing);
+  const minTargetSize = token('--min-target-size', 24);
   const regions: ProbeRegion[] = [];
   for (const def of SHELL_REGIONS) {
     const container = document.querySelector(
@@ -69,17 +72,21 @@ function collectProbeInput(dockOffset: number): ProbeInput {
   }
   const mainCard = document.querySelector('.dockflow-main-card');
   const pinnedEl = document.querySelector('[data-pinned-surface]');
+  const pinnedKind = pinnedEl?.getAttribute('data-pinned-surface') ?? '';
   const pinned = pinnedEl
     ? {
-        kind: pinnedEl.getAttribute('data-pinned-surface') ?? '',
+        kind: pinnedKind,
         rect: toRect('pinned', 'Pinned surface', pinnedEl),
-        buttons: [...pinnedEl.querySelectorAll('button')].map((button, index) =>
+        // Pinned-app buttons only: start/account/settings/omnibar
+        // controls share the surface but not the rail pitch.
+        buttons: [...pinnedEl.querySelectorAll('[data-ctx-panel-id]')].map((button, index) =>
           toRect(
             `pinned-${index}`,
             button.getAttribute('aria-label') ?? `Pinned ${index + 1}`,
             button,
           ),
         ),
+        gap: token(pinnedKind === 'dock-floating' ? '--dock-gap' : '--activitybar-gap', spacing),
       }
     : undefined;
   return {
