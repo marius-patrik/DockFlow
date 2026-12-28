@@ -408,7 +408,7 @@ export function ExportPanel(props: ExportPanelProps) {
             variant="outline"
             onClick={() =>
               run('Auto slices', async () => {
-                const result = (await client.illustrator.webDepthOp.mutate({
+                const result = await client.illustrator.webDepthOp.mutate({
                   op: 'auto-slices',
                   document: doc,
                 });
@@ -425,7 +425,7 @@ export function ExportPanel(props: ExportPanelProps) {
             variant="outline"
             onClick={() =>
               run('PDF links', async () => {
-                const result = (await client.illustrator.webDepthOp.mutate({
+                const result = await client.illustrator.webDepthOp.mutate({
                   op: 'pdf-links',
                   document: doc,
                 });
@@ -444,7 +444,7 @@ export function ExportPanel(props: ExportPanelProps) {
             variant="outline"
             onClick={() =>
               run('Colour table', async () => {
-                const result = (await client.illustrator.webDepthOp.mutate({
+                const result = await client.illustrator.webDepthOp.mutate({
                   op: 'colour-table',
                   palette: ['#ff0000', '#00ff00', '#0000ff'],
                 });

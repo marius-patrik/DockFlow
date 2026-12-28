@@ -36,6 +36,9 @@ import {
 import { useToolbarContributions } from '@/lib/toolbar';
 import type { usePdfViewerCore } from './use-pdf-viewer-core';
 
+/** Discrete custom-zoom factors offered in the zoom submenu. */
+const ZOOM_STEPS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
+
 export function usePdfViewer(core: ReturnType<typeof usePdfViewerCore>) {
   const {
     t,

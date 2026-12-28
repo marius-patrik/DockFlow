@@ -14,8 +14,7 @@ import { blankDeck, makeSlideShape, type SlideShape, slideDeckSchema } from '@/l
 import { duplicateShape, duplicateSlide } from '@/lib/slide-operations';
 import { shiftListLevels } from '@/lib/slide-paragraph';
 import { jumpToSlideNumber, showKeyAction } from '@/lib/slide-show';
-import { createDeckFromTemplate, SLIDE_TEMPLATES } from '@/lib/slide-templates';
-import { useToolbarContributions } from '@/lib/toolbar';
+import { createDeckFromTemplate } from '@/lib/slide-templates';
 import type { useSlidePanelCore } from './use-slide-panel-core';
 import { RECOVERY_KEY } from './use-slide-panel-core';
 
@@ -413,113 +412,72 @@ export function useSlidePanel(core: ReturnType<typeof useSlidePanelCore>) {
       setRecovery(null);
     }
   };
-  useToolbarContributions('slide', {
-    actions: [
-      {
-        id: 'slide.new',
-        label: 'New presentation',
-        onSelect: () => {
-          mutate(blankDeck(), false);
-          historyRef.current = { past: [], future: [] };
-          setDeckId(null);
-          setSlideIndex(0);
-        },
-      },
-      { id: 'slide.save', label: 'Save', disabled: !dirty, onSelect: () => void save() },
-      { id: 'slide.undo', label: 'Undo', onSelect: undo },
-      { id: 'slide.redo', label: 'Redo', onSelect: redo },
-      { id: 'slide.add-slide', label: 'Add slide', onSelect: () => addSlide() },
-      { id: 'slide.present', label: 'Present', onSelect: () => startPresent(false) },
-      { id: 'slide.export', label: 'Export PPTX', onSelect: () => void doExport() },
-      { id: 'slide.import', label: 'Import PPTX', onSelect: () => fileRef.current?.click() },
-      {
-        id: 'slide.repeat',
-        label: repeatAction?.label ?? 'Repeat',
-        disabled: !repeatAction,
-        onSelect: repeatLast,
-      },
-      {
-        id: 'slide.open',
-        label: 'Open presentation',
-        submenu: (list.data ?? []).map((row) => ({
-          id: `slide.open.${row.id}`,
-          label: row.name,
-          onSelect: () => void openDeck(row.id),
-        })),
-      },
-      {
-        id: 'slide.new-from-template',
-        label: 'New from template',
-        submenu: SLIDE_TEMPLATES.map((template) => ({
-          id: `slide.template.${template.id}`,
-          label: template.label,
-          onSelect: () => {
-            mutate(createDeckFromTemplate(template.id), false);
-            historyRef.current = { past: [], future: [] };
-            setDeckId(null);
-            setSlideIndex(0);
-            setSelectedId(null);
-          },
-        })),
-      },
-      {
-        id: 'slide.save-copy',
-        label: 'Save a copy',
-        onSelect: () => {
-          void duplicateDeck
-            .mutateAsync({ deck: deckRef.current })
-            .then((row) => {
-              void queryClient.invalidateQueries({
-                queryKey: trpc.presentations.list.queryKey(),
-              });
-              toast.add({ title: `Saved copy "${row.name}"` });
-            })
-            .catch((error) =>
-              toast.add({ title: 'Save a copy failed', description: String(error) }),
-            );
-        },
-      },
-      {
-        id: 'slide.insert',
-        label: 'Insert',
-        submenu: [
-          { id: 'slide.insert.text', label: 'Text box', onSelect: () => insertKind('text') },
-          { id: 'slide.insert.shape', label: 'Shape', onSelect: () => insertKind('rect') },
-          { id: 'slide.insert.line', label: 'Line', onSelect: () => insertKind('line') },
-        ],
-      },
-      {
-        id: 'slide.sorter',
-        label: 'Slide sorter',
-        checked: sorter,
-        onSelect: () => setSorter(!sorter),
-      },
-      {
-        id: 'slide.grid',
-        label: 'Show grid',
-        checked: showGrid,
-        onSelect: () => setShowGrid(!showGrid),
-      },
-    ],
-    menus: {
-      edit: [
-        { id: 'edit.copy', label: 'Copy', onSelect: clipboard.copySelection },
-        { id: 'edit.cut', label: 'Cut', onSelect: clipboard.cutSelection },
-        { id: 'edit.paste', label: 'Paste', onSelect: clipboard.pasteFromHistory },
-        {
-          id: 'slide.clipboard',
-          label: 'Clipboard pane',
-          checked: clipboard.clipboardOpen,
-          onSelect: () => clipboard.setClipboardOpen(!clipboard.clipboardOpen),
-        },
-      ],
+  useSlideContributions({
+    deck,
+    slide,
+    slideIndex,
+    selected,
+    dirty,
+    sorter,
+    showGrid,
+    presentations: list.data ?? [],
+    openDeck,
+    mutate,
+    mutateSlide,
+    mutateShape,
+    setSelectedId,
+    setSlideIndex,
+    setSorter,
+    setShowGrid,
+    addSlide,
+    insertKind,
+    addShape,
+    save,
+    undo,
+    redo,
+    startPresent,
+    doExport,
+    newPresentation: () => {
+      mutate(blankDeck(), false);
+      historyRef.current = { past: [], future: [] };
+      setDeckId(null);
+      setSlideIndex(0);
     },
-    status: [
-      {
-        id: 'slide.position',
-        label: `Slide ${slideIndex + 1} of ${deck.slides.length}${dirty ? ' · unsaved' : ''}`,
-      },
-    ],
+    newFromTemplate: (templateId) => {
+      mutate(createDeckFromTemplate(templateId), false);
+      historyRef.current = { past: [], future: [] };
+      setDeckId(null);
+      setSlideIndex(0);
+      setSelectedId(null);
+    },
+    saveCopy: () => {
+      void duplicateDeck
+        .mutateAsync({ deck: deckRef.current })
+        .then((row) => {
+          void queryClient.invalidateQueries({
+            queryKey: trpc.presentations.list.queryKey(),
+          });
+          toast.add({ title: `Saved copy \u201c${row.name}\u201d` });
+        })
+        .catch((error) => toast.add({ title: 'Save a copy failed', description: String(error) }));
+    },
+    importPptx: () => fileRef.current?.click(),
+    repeatLabel: repeatAction?.label ?? '',
+    repeatLast,
+    selectShapes,
+    copySelection: clipboard.copySelection,
+    cutSelection: clipboard.cutSelection,
+    pasteFromHistory: clipboard.pasteFromHistory,
+    pasteSpecial: (mode) => {
+      const payload = clipboard.clipboardHistory[0];
+      if (payload) clipboard.doPaste(payload, mode);
+      else toast.add({ title: 'Clipboard is empty — copy a shape or slide first' });
+    },
+    copyPayload: clipboard.copyPayload,
+    clipboardOpen: clipboard.clipboardOpen,
+    setClipboardOpen: clipboard.setClipboardOpen,
+    painter: clipboard.painter,
+    setPainter: clipboard.setPainter,
   });
 
   const scale = canvasWidth / deck.widthIn;

@@ -64,6 +64,24 @@ export function displayMesh(object: BlenderObject): BlenderMesh | null {
   return null;
 }
 
+/** Grease pencil data lives on document.greasePencils (server
+ * operators mutate that list); an object of kind 'greasePencil' only
+ * references it, by embedded id or its own id/name. Embedded data is
+ * the fallback for documents saved before the document-level list. */
+function greasePencilDisplayMesh(
+  object: BlenderObject,
+  document?: BlenderSceneDocument,
+): BlenderMesh | null {
+  const data =
+    document?.greasePencils?.find(
+      (entry) =>
+        entry.id === object.greasePencil?.id ||
+        entry.id === object.id ||
+        entry.name === object.name,
+    ) ?? object.greasePencil;
+  return data ? greasePencilMesh(data, 1, true) : null;
+}
+
 /** Object-mode display: modifier stack evaluated (client echo of the
  * server evaluation); edit mode keeps the base cage. */
 export function evaluatedMesh(
@@ -82,8 +100,8 @@ export function evaluatedMesh(
               object.volume &&
               (object.volume.display === 'mesh' || object.volume.display === 'wire')
             ? evaluateVolumeMesh(object.volume)
-            : object.kind === 'greasePencil' && object.greasePencil
-              ? greasePencilMesh(object.greasePencil, 1, true)
+            : object.kind === 'greasePencil'
+              ? greasePencilDisplayMesh(object, document)
               : null);
   if (!base) return null;
   if ((object.modifiers?.length ?? 0) === 0) return base;
