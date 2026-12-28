@@ -58,13 +58,12 @@ import { resolveToastPosition } from '@/lib/toast/resolve-toast-position';
 import { resolveTransientMotion } from '@/lib/transient-motion';
 import { resolveUiScale } from '@/lib/ui-scale/resolve-ui-scale';
 import { formatWindowTitle } from '@/lib/workbench-options/format-window-title';
-import { resolvePanelAlignment } from '@/lib/workbench-options/resolve-panel-alignment';
 import {
   hotExitPromptsOnLeave,
   preferredThemeMode,
-  resolvePanelAlignment as resolveCanonicalPanelAlignment,
   resolveEditorActionsLocation,
   resolveHotExit,
+  resolvePanelAlignment,
   resolvePreferredThemeName,
   resolveTerminalTabsEnabled,
 } from '@/lib/workbench-options/resolve-settings-batch3';
@@ -226,7 +225,7 @@ export function applySettings(unmigratedValues: SettingsValues): void {
 
   // Theme: dark / light / system (resolved into the store + document class).
   const workbench = resolveWorkbenchOptions(merged);
-  const theme = workbench.autoDetectColorScheme ? 'system' : values['appearance.theme'];
+  const theme = values['appearance.theme'];
   const resolveTheme = (): 'dark' | 'light' => {
     if (theme === 'light') return 'light';
     if (theme !== 'system') return 'dark';
@@ -253,10 +252,7 @@ export function applySettings(unmigratedValues: SettingsValues): void {
     if (!systemThemeQuery) {
       systemThemeQuery = window.matchMedia('(prefers-color-scheme: light)');
       systemThemeQuery.addEventListener('change', () => {
-        if (
-          currentValues['appearance.theme'] === 'system' ||
-          currentValues['window.autoDetectColorScheme'] === true
-        ) {
+        if (currentValues['appearance.theme'] === 'system') {
           const next = resolveTheme();
           useAppStore.getState().setResolvedTheme(next);
           document.documentElement.classList.toggle('dark', next === 'dark');
@@ -448,14 +444,6 @@ export function applySettings(unmigratedValues: SettingsValues): void {
       ? merged['editor.previewTabItalic']
       : previousValues['editor.previewTabItalic'];
   document.documentElement.dataset.previewTabItalic = previewTabItalicRaw === false ? 'off' : 'on';
-  // Legacy workbench.editorShowTabs is migrated into the canonical key
-  // in merged values; canonical workbench.editor.showTabs wins when present.
-  if ('workbench.editor.showTabs' in values) {
-    document.documentElement.dataset.showTabs = resolveShowTabs(
-      merged['workbench.editor.showTabs'],
-    );
-  }
-
   // A legacy tabStyle in the patch also carries its migrated highlight
   // (merged), even when the patch itself has no highlightStyle key.
   const highlightStyleRaw =
@@ -523,47 +511,6 @@ export function applySettings(unmigratedValues: SettingsValues): void {
       : previousValues['workbench.viewAlwaysShowHeaderActions'];
   document.documentElement.dataset.alwaysShowHeaderActions =
     alwaysShowHeaderActionsRaw === true ? 'on' : 'off';
-  // workbench.panelAlignment: secondary panel horizontal extent
-  // (index.css insets the tagged panel edge group at bottom/top).
-  document.documentElement.dataset.panelAlignment = resolvePanelAlignment(
-    'workbench.panelAlignment' in values
-      ? values['workbench.panelAlignment']
-      : previousValues['workbench.panelAlignment'],
-  );
-  // Canonical VS Code keys (settings batches 3/4): same datasets, the
-  // dotted canonical spelling wins when a profile/settings file uses it.
-  if ('workbench.panel.alignment' in values) {
-    document.documentElement.dataset.panelAlignment = resolveCanonicalPanelAlignment(
-      merged['workbench.panel.alignment'],
-    );
-  }
-  document.documentElement.dataset.editorActionsLocation = resolveEditorActionsLocation(
-    merged['workbench.editor.editorActionsLocation'],
-  );
-  document.documentElement.dataset.terminalTabs = resolveTerminalTabsEnabled(
-    merged['terminal.integrated.tabs.enabled'],
-  )
-    ? 'on'
-    : 'off';
-  document.documentElement.dataset.hotExit = resolveHotExit(merged['files.hotExit']);
-  ensureHotExitGuard();
-  document.documentElement.dataset.walkthroughsOpenOnInstall = resolveWalkthroughsOpenOnInstall(
-    merged['workbench.welcomePage.walkthroughs.openOnInstall'],
-  )
-    ? 'on'
-    : 'off';
-  document.documentElement.dataset.telemetryLevel = resolveTelemetryLevel(
-    merged['telemetry.telemetryLevel'],
-  );
-  document.documentElement.dataset.updateChannel = resolveUpdateChannel(merged['update.channel']);
-  document.documentElement.dataset.extensionsAutoUpdate = resolveExtensionsAutoUpdate(
-    merged['extensions.autoUpdate'],
-  );
-  document.documentElement.dataset.extensionsIgnoreRecommendations = resolveIgnoreRecommendations(
-    merged['extensions.ignoreRecommendations'],
-  )
-    ? 'on'
-    : 'off';
   // Canonical VS Code keys (settings batch 5): resolved data-*
   // contract for surfaces that do not exist yet.
   document.documentElement.dataset.openRepositoryInParentFolders =
