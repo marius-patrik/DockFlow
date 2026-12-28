@@ -1,0 +1,8 @@
+{
+  "kind": "file-icons",
+  "label": "ChatGPT file icons",
+  "settings": {
+    "appearance.fileIconPack": "brand",
+    "appearance.fileIconColorMode": "monochrome"
+  }
+}

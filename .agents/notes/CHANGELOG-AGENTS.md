@@ -8,6 +8,12 @@ do not load it as context unless tracing when something changed.
 ## Maintenance log
 
 - 2026-12-27 autonomy item 15: failure recovery (`scripts/failure-recovery.ts`) — transient/model-fixable/permanent/budget classification, capped backoff, changed-approach rule, validated dead-letter records; unit tests + autonomy-smoke checks.
+- 2026-12-28: Passkeys implemented (`@better-auth/passkey@1.7.32`,
+  env `PASSKEY_RP_ID`/`PASSKEY_ORIGIN`, off until set): server plugin
+  + rate limits, `passkey` table (db:push on merge), client plugin,
+  sign-in button + conditional-UI autofill + TOTP-step alternative,
+  Sign-in security dialog list/add/delete. Unit 9/9, bun-build ok
+  server/client/dialog; virtual-authenticator headless owed.
 
 - 2026-12-27: Music slice 8 internet radio: `music_stations` table
   (db:push on merge), Radio Browser directory search/browse
@@ -5741,6 +5747,573 @@ Older entries: `docs/maintenance-log-archive.md`.
 
 - 2026-12-27 shell compact polish: sidebar auto-collapse threshold sidebarWidth+780 (was +640) so narrow windows get the icon rail instead of clipped labels/cramped welcome; sidebar menu rows 28px/13px with explicit 16px account-stack icons; welcome/profile/checklist denser, shortcut watermark hidden on short windows; status bar overflow-hidden and sheds clock/health/active-panel/git segments at narrow widths.
 
+- 2026-12-28: PCB parity slice 42 schematic canvas
+  (`.agents/notes/plans/kicad-schematic-canvas.md`, stacked on
+  slice 41): pan/zoom-to-cursor/pinch/wheel view transforms,
+  viewport-clipped dot/line grid (mil/mm/inch spacing, density
+  doubling), Alt snap override, drawn cursor geometry, rulers +
+  absolute/relative readout; grid style/visibility/ruler prefs;
+  9 new `kicad.schematicCanvas.*` procedures (444 kicad tools),
+  Canvas section EN/CS/SK. Parity 435/96.
+
+- 2026-12-28: PCB parity slice 43 schematic clipboard
+  (`.agents/notes/plans/kicad-schematic-clipboard.md`, stacked on
+  slice 42): versioned clipboard payload (items + embedded symbol
+  defs) as system-clipboard text + per-account slot fallback,
+  copy/cut/paste at cursor, paste special keep/re-annotate
+  (multi-unit packages together, collision warnings), selection drag
+  stretching attached wires with orthogonal elbows; 5 new
+  `kicad.schematicClipboard.*` procedures (449 kicad tools),
+  Clipboard block EN/CS/SK. Parity 438/93.
+- 2026-12-27: Document §13 Styles & style sets slice (branch
+  `agent/document-stylesets`): 83-style built-in catalogue (Heading/
+  TOC/Index 1–9, latent until used), linked paragraph↔character
+  twins, 12 style sets with apply/reset/save-as persisted per
+  document, precedence + clear-direct/clear-style semantics, style
+  separator, `document.styles.*` auto-MCP, styles.xml emit/parse
+  round-trip. Parity 304→319 checked (table/list galleries stay
+  with §14/§15).
+
+- 2026-12-27: UX phase 50 form-error adoption wave 8
+  (docs/plans/ux-phase50.md): Source Control new branch,
+  Database rename table and Video new playlist get visible
+  labels + required markers, submit explains a blank name
+  (summary + inline + focus) instead of disabling; wiring
+  pins in form-adoption tests (11/11).
+- 2026-12-27: UX phase 49 form-error adoption wave 7
+  (`docs/plans/ux-phase49.md`): 3D brush-asset save name labelled
+  + blank explained, point-cloud attribute blank/duplicate
+  explained, CAD add-in manifest labelled with blank + server
+  parse errors on the field; shared summary/inline/focus pattern,
+  no new deps/keys. Wiring pins form-adoption 11/11. Also removed
+  a pre-existing duplicate `NumberField` import in
+  PointCloudProperties (local component already existed).
+
+- 2026-12-28 database design research integrated (`docs/plans/database-design.md`): 46-table audit vs research (shared schema/user_id tenancy aligned; gaps: no workspace/RLS, 33 serial PKs, unindexed FKs, no schema_version/audit/outbox/search projection). Slice 1: FK/owner + (user_id, updated_at) indexes on 23 tables, bounded pool with statement/idle-in-tx timeouts (env-tunable), `scripts/db-audit.ts` gate green (0 errors). PLAN rows 114-122. db:push + API restart on merge.
+- 2026-12-28: 3D parity slice 37 workspaces/editors/customisation
+  (`docs/plans/blender-workspaces.md`): engine `workspaces.ts` /
+  `workspaces-operators.ts` (15 built-in workspace layouts, 23
+  editor types, area split/join/swap/duplicate + regions,
+  context-sensitive properties tabs, preferences model, theme
+  presets + JSON/XML codec, studio-light library, quick
+  favourites, 7 pie menus, fuzzy search, tooltips, status bar,
+  layout undo/redo + persistence, multi-panel revision sync),
+  `blender.workspaces/workspacesEvaluate/workspacesOperator`
+  auto-MCP, Workspaces sidebar section EN/CS/SK.
+  Unit tests 6/6; blender-smoke workspaces + MCP checks.
+  Compound parity boxes stay unchecked (715 open), §19 annotated.
+  No drag splitters/full editor surfaces yet — model, codec,
+  search and sync are real over scene data.
+- 2026-12-28: 3D parity slice 38 keyboard/mouse/input
+  (`docs/plans/blender-input.md`): engine `input.ts` /
+  `input-operators.ts` (blender + industry-compatible keymap
+  presets, 87-binding catalogue §2–§19, chord algebra, context
+  resolution + panel-focus scoping, duplicate/shell conflict
+  detection, modal keymaps, input preferences, numeric field
+  expressions with units + driver prefix, drag-scrub maths,
+  RGB/HSV/HSL/hex + gamma colour fields, palette/eyedropper),
+  `blender.input/inputEvaluate/inputOperator` auto-MCP, Input
+  sidebar section EN/CS/SK. Unit tests 9/9; blender-smoke input
+  + MCP checks. Compound parity boxes stay unchecked (715 open),
+  §20 annotated. No OS hotkey capture/tablet hardware events yet
+  — model, resolution and field maths are real over scene data.
+- 2026-12-27: CAD parity slice 31 draft/combine/move/align depth
+  (§4, off main tip 416524ff since dev lags 105 commits): draft pull
+  axis/flip + parting plane + split-face both-ways (halve, opposite
+  drafts, fuse), combine join/cut/intersect vs primitive tool with
+  keepTool compound, move point-to-point + rotation point, align
+  bbox min/max/centre onto target; `cad.modify.catalogue/
+  resolveDraft/resolveMove/resolveAlign/resolveCombine` (auto-MCP),
+  Draft & modify sidebar section EN/CS/SK, pure
+  `src/lib/cad/modify.ts`. Unit 5/5 new + i18n parity, cad-smoke
+  analytic volumes. 5 parity boxes flipped (533 checked / 185 open
+  of 718).
+- 2026-12-28: CAD parity slice 33 form / T-spline sculpting (§6,
+  stacked on slice 32 surface depth): `form` timeline feature
+  (primitive control nets box/cylinder/sphere/torus/quadball/plane/
+  pipe, sourceFace B-rep seed, replayed operations edit/insertEdge/
+  insertPoint/subdivide/bridge/fillHole/crease/weld/mergeEdges/
+  symmetry/circularSymmetry/thicken/pull/convert), pure engine
+  `src/lib/cad/form.ts` (Catmull-Clark smooth surface, star-point/
+  T-junction/self-intersection analysis), kernel net sewing +
+  finish-form solid/surface, `cad.form.catalogue/resolve/primitive/
+  analyze/interpolate` auto-MCP (verified in tool registry), Form
+  sidebar section EN/CS/SK. Unit 7/7 new + i18n parity; cad-smoke
+  form checks added but kernel smoke skipped on desktop (no OCCT
+  venv), kernel net logic stub-verified against the TS engine.
+  20 parity boxes flipped (553 checked / 165 open of 718); pull-to-
+  scan-mesh and viewport display modes stay open.
+- 2026-12-27 Document §14 Tables (`agent/document-tables` off dev):
+  properties/style-options model, 7-style gallery with resolved
+  shading, grid ops (insert/delete rows/columns/cells with shift,
+  merge/split, split table, multi-key sort, distribute/AutoFit),
+  Word formulas (positional/range/bookmark, formats, error results);
+  `document.tables.*` auto-MCP, table-bar UI, EN/CS/SK. Parity
+  304 -> 318 checked / 471 open. Nested tables, border painter,
+  custom style authoring stay open.
+- 2026-12-27 Document §15 Lists (`agent/document-lists` stacked on
+  tables): 9-level multilevel definitions + gallery (legal/headings/
+  outline/bullets/decimal), bullet font/size/colour/picture, numbering
+  value new/continue/set, promote/demote, list styles CRUD, heading
+  outline numbering, abstractNum/num XML round-trip with overrides;
+  `document.lists.*` auto-MCP, gallery submenu, EN/CS/SK. Parity
+  318 -> 330 checked / 461 open. In-table/caption numbering wiring
+  stays open.
+- 2026-12-27: Document §12 Sections (docs/plans/document-sections.md):
+  pure engine src/lib/document/sections.ts (Word sectPr semantics,
+  insert/delete/start-type/link-to-previous with unlink-copies,
+  per-section page numbering with even/odd filler, Typst clauses,
+  docx sectPr generate/parse round-trip, master-document
+  subdocument ops), sectionBreak block node, Layout → Breaks section
+  controls, document.sections.* auto-MCP, EN/CS/SK; unit tests 9/9
+  new. Parity 304 → 317 checked / 472 open.
+- 2026-12-27 UX phase 47: form-error adoption wave 5 — Database add/rename column + Music smart playlist name (visible labels, required marks, summary + inline error + focus on blank submit, submit no longer disabled for invalid input); contract docs/plans/ux-phase47.md, wiring pins in form-adoption tests. Client-only.
+
+- 2026-12-27 workflow (Patrik 22:43/22:55/23:03): protected `dev`
+  integration branch from `main`, worktrees branch off `dev`, every
+  commit pushed straight to GitHub (`scripts/github-push.ts` via Mac
+  mirror), ALL merges through PRs (slice -> `dev`, promotion
+  `dev` -> `main`), `main` + `dev` branch-protected PR-only.
+  merge-queue now verifies locally, pushes, PR-merges, syncs `dev`.
+- 2026-12-28: `.data/` folder + resource packs (Patrik): built-in
+  profiles renamed to resource packs under
+  `.data/resourcepacks/<pack>/` with subfolders languages/layouts/
+  profiles/icons/{file,ui}/themes, files named per pack
+  (`<pack>.json` default, `<pack>-<option>.json` further options,
+  multiple options each; languages empty `.gitkeep` today);
+  user-profile mirror `data/profiles/` -> `.data/user-profiles/`
+  (gitignored, apart from shipped packs so a user id cannot collide
+  with a pack). All imports, scripts, tests and current docs updated;
+  contract `docs/plans/data-folder.md`, PLAN row 124.
+
+- 2026-12-28 layout-edit-everything: edit mode forces chrome visible
+  (zen/hidden/collapsed sidebar editable, region list with draggable
+  rows, sidebar visibility toggle restored), tab bar click-select +
+  drag-to-edge (`appearance.tabBarPosition`), generated forms for all
+  settings fields and theme variables, descriptor-driven element
+  styles, placeable chevrons. Plan `docs/plans/layout-edit-everything.md`.
+- 2026-12-28: CAD parity slice 32 surface depth (§5, stacked on
+  slice 31): surfaceSweep with guide-rail scale, patch edgeCondition
+  + guidePoints dome, ruledSurface direction types, trimSurface
+  keep sides, extendSurface natural/linear, surfaceFillet/Chamfer,
+  splitSurface; pure `src/lib/cad/surface.ts` continuity G0/G1/G2,
+  zebra plan, project/wrap curve, silhouette split line, surface
+  browser; `cad.surface.*` auto-MCP (8 tools), Surface sidebar
+  section EN/CS/SK. Unit 8/8 new + i18n parity, cad-smoke analytic
+  areas. 13 parity boxes flipped (546 checked / 172 open of 718).
+  Honest partials: untrim, boundary fill beyond stitch-to-solid,
+  true tangent/curvature patch solving.
+- 2026-12-28: CAD parity slice 33 form / T-spline sculpting (§6,
+  stacked on slice 32): `form` timeline feature with quad control
+  net (vertices/faces/creases/symmetry/displayMode), seven
+  primitives, face/edge/vertex selection, edit-form triad + soft
+  falloff, insert edge/point, Catmull-Clark subdivide, bridge, fill
+  hole, crease/uncrease, weld/merge edges, mirror + circular
+  symmetry expand/clear, thicken, pull to reference, interpolate,
+  face-grid conversion, star/T-junction + self-intersection
+  validation; kernel finish subdivides/facets/sews to solid or
+  surface, thicken wall; `cad.form.*` auto-MCP (11 tools), Form
+  sidebar section EN/CS/SK. Unit 8/8 new + i18n parity, cad-smoke
+  analytic solid/sheet/thicken. 19 parity boxes flipped (565
+  checked / 153 open of 718). Honest partials: T-junction-local
+  insert-edge refinement, trimmed B-rep face conversion,
+  defect-free star/T-junction guarantee.
+- 2026-12-27: Integration verify 7: verify --quick on main HEAD
+  34234fa0: 57 pass/40 fail, of which 29 smoke fails were a
+  mid-run environment break (ENOENT bun after worktree removal),
+  not code. Real fails fixed: --min-target-size root default
+  restored (theme drift + unit), stale style-var tests
+  (breadcrumb quote style, tree guide vars, chrome-control-height
+  token), color-mix hsl test (supported polar space; xyz rejected),
+  video preference catalogue gained networkMetadataFetch +
+  parentalRatingCap (settings.json drift gate), 12 files formatted
+  (format gate green), 13 lint errors fixed (stable keys, section
+  landmarks + EN/CS/SK pageSurface, unused SETTINGS_SCHEMA import,
+  icc forEach returns; lint gate green). Unit 3117 pass/12 fail at
+  base: 6 fixed here, 5 timeouts under parallel load, 1 error.
+  Remaining known: typecheck OOM (exit 137) under load, ratchets
+  over baseline, knip 42 new, coverage 84.33/85.54 above floor,
+  blender/image/music-metadata-depth smokes failing pre-existing.
+  API health verified {"ok":true,"database":"connected"} on
+  3001 + 5173 proxy (flapped during merge/API restarts).
+- 2026-12-27: Integration verify 8 (stacked on verify 7, load
+  43-73): cheap gates re-run — theme drift ok (128 baseline, no new),
+  docs drift ok, import boundaries ok, secret scan 0 findings/3689
+  files, contrast ok. Fixed contrast-audit gate bugs (tier 3, flag
+  review): duplicated report loop printed alias failures as NEW, and
+  --write-baseline would have grown the baseline 35→52 with alias
+  entries; it is now shrink-only and the baseline shrank 35→34
+  (macos/dark window-control pair fixed). Full verify --quick and
+  ratchets did not finish under parallel load (timeout, not a code
+  result); typecheck/knip/smoke debt from verify 7 remains.
+  API health {"ok":true,"database":"connected"} verified.
+- 2026-12-27 login polish + 2FA (Patrik 23:07, `agent/login-polish`,
+  plan `docs/plans/login-2fa.md`): sign-up confirm-password field,
+  zxcvbn strength meter (lazy-loaded, shared keychain scorer),
+  Better Auth `twoFactor` plugin (TOTP + backup codes, email OTP
+  off — no mail sender), `user.two_factor_enabled` + `two_factor`
+  table (**db:push on merge**, already applied to the dev DB),
+  sign-in TOTP/backup-code step, account-menu enrollment dialog
+  (QR + manual key + one-time backup codes), auth rate limits.
+  Passkeys planned only (`@better-auth/passkey` dep + RP ID/origin
+  decision). Verified: unit 6/6, live API flow sign-up → enable →
+  verify → sign-in redirect → verify → session, headless sign-up
+  mismatch + Weak meter + screenshot.
+- 2026-12-27: Document parity §7 References slice: derived TOC
+  (styles/levels/leader/hyperlinks/TC marks), footnotes/endnotes
+  (formats, custom marks, convert/swap), captions (chapter numbering,
+  table of figures), citations + bibliography (APA/MLA/Chicago/
+  Harvard/IEEE/Turabian, sources carried in-document), index
+  (marks, concordance AutoMark), table of authorities (passim);
+  reference nodes, References bar, server `document.references.*`
+  auto-MCP, Typst export (#outline/#footnote/captions/bibliography,
+  compile-verified), EN/CS/SK. Unit 5/5 new. 30 parity boxes flipped
+  (192 checked / 599 remain on this base). Also repaired fused
+  imports in server/document.ts, WysiwygEditor, settings.ts and a
+  fused JSX fragment in DocumentHeaderFooterBar from parallel merges.
+- 2026-12-28: Document §18 Printing slice 18 (stacked on §17):
+  printing engine (`src/lib/document/printing.ts` — printer
+  catalogue/capabilities, settings normalisation, page-range parser
+  incl. section ranges p1s2, job planner with copies/collate,
+  duplex side pairing, pages-per-sheet + booklet saddle-stitch
+  imposition, scale-to-paper, print-what listings, print
+  preparation with field/linked update + hidden-text stripping,
+  render manifest shared with PDF pagination, preview model),
+  `document.printing.*` auto-MCP, Print bar (toolbar + status bar)
+  with Backstage-style preview, EN/CS/SK. 9 parity boxes flipped
+  (336 checked / 453 open on branch); 5 honest partials annotated
+  (OS printer enumeration, per-section sources, booklet page-setup
+  integration, imposed-PDF binary, Print-to-PDF binary parity).
+
+- 2026-12-27: Language-pack format plan (`docs/plans/language-pack-format.md`,
+  TODO 113): Dockflow language packs are VS Code language-pack extensions
+  (`contributes.localizations`, `translations/*.i18n.json`) extended under a
+  `dockflow.localization` manifest block; `package.nls`/`bundle.l10n`
+  import/export, per-key layering, live switching, code-free validator,
+  EN/CS/SK migration. Planning only.
+- 2026-12-27: TODO.md moved to `.agents/TODO.md`; root `plan.md` is a
+  symlink to it (Patrik 22:54). AGENTS.md reference updated; no script
+  referenced the old path.
+- 2026-12-27 desktop tiling slice 7: named layout presets
+  (`layout-presets.ts` engine + meta, save/apply/rename/delete,
+  overview mini-map cards, `window.save-layout-preset` /
+  `apply-layout-preset-1..9` commands, EN/CS/SK); unit
+  window-manager 4 new tests (44/44). Client-only.
+- 2026-12-27 desktop tiling slice 8: display zones
+  (`display-zones.ts` engine + meta, single/halves/thirds/quadrants/
+  main+side virtual monitors, snap-to-display-1..4 +
+  move-to-next/previous-display mod+alt+shift+[/] preserving
+  relative geometry, overview picker, EN/CS/SK); unit
+  window-manager 4 new tests (48/48). Client-only.
+
+- 2026-12-27: Desktop tiling slice 9 focus policy + history (`focus-policy.ts`): `general.windowFocusMode` click|sloppy|strict + `general.windowAutoRaiseDelayMs`, hover wiring in layout.ts (drag never steals, strict clears, autoraise cancellable), focus history cap 50 with back/forward commands mod+alt+,/. , overview picker EN/CS/SK, settings.json + defaults + theme-managed keys; unit tests 4 new.
+
+- 2026-12-27: Desktop tiling slice 10 modal move/resize modes
+  (`window-mode.ts`): `window.move-mode` mod+alt+shift+m /
+  `window.resize-mode` mod+alt+shift+r, arrows/hjkl fine 16px /
+  Shift coarse 64px, Tab switches kind, Enter/Escape exits, junk
+  swallowed, badge indicator EN/CS/SK; move swaps tiled / translates
+  floating, mode follows its window; unit tests 3 new (55/55).
+  Client-only.
+
+- 2026-12-27: Desktop tiling slice 11 stacking order
+  (`stacking-order.ts`): persisted `stackingOrder` in windows meta
+  replaces the unbounded z-counter; raise/lower/front/back commands
+  (mod+alt+PageUp/PageDown, +Shift for ends) + context-menu actions,
+  always-on-top as a band above normal windows, overview stack
+  position EN/CS/SK; unit tests 5 new (60/60). Client-only.
+
+- 2026-12-27: Desktop tiling slice 12 layouts: `bsp` (balanced
+  binary-space partition, axis alternates by depth from the longer
+  side, split tree mirrors rects), `center-main` (centred main,
+  alternating left/right stacks, 2 windows degrade to main-stack),
+  `main-bottom` (main + bottom row) in `compute-tiling-rects.ts` +
+  `TILING_LAYOUTS`; cycle/overview/presets/rules pick them up via
+  the registry. Unit tests 3 new (63/63). Client-only.
+- 2026-12-28: Sheet slice 16 Page Layout > Page Setup & Scale to
+  Fit (docs/plans/sheet-page-setup.md): per-worksheet pageSetup model
+  (orientation, 14 paper sizes, margins presets/custom, fit/scale,
+  page order, first page number, multi-range print area, print
+  titles, column breaks, odd/even/first header-footer with server
+  code renderer, sheet print properties, view toggles), pure engine
+  src/lib/sheet-page-setup.ts, 10 sheet.* procedures auto-MCP, Page
+  setup sidebar section (Page/Margins/Header & Footer/Sheet groups)
+  EN/CS/SK, pageSetup preserved across Univer snapshots, xlsx
+  round-trip via ExcelJS pageSetup/headerFooter plus zip
+  post-processing for colBreaks (no ExcelJS writer) and multi-range
+  Print_Area (ExcelJS mangles it); print area read back from
+  workbook.xml defined names. Stacks on slice 15 (unmerged).
+  17 parity boxes flipped (161 checked / 693 open).
+- 2026-12-28: Sheet slice 17 Page Layout > Themes
+  (docs/plans/sheet-themes.md): workbook theme model (12 colour
+  slots, major/minor fonts, effects) + saved custom themes, pure
+  engine src/lib/sheet-themes.ts (24-theme gallery, Excel tint math,
+  slot/tint colour + major/minor font remap across cells/styles/
+  rules/table styles/tab colours), theme XML build/parse
+  src/lib/sheet-theme-xml.ts, 9 sheet.* procedures auto-MCP incl.
+  .thmx export/import (src/server/sheet-theme-file.ts), Themes
+  sidebar section EN/CS/SK, theme preserved across Univer snapshots,
+  xlsx round-trip via xl/theme/theme1.xml zip overwrite on export +
+  JSZip read on import. Stacks on slice 16 (unmerged).
+  6 parity boxes flipped (167 checked / 687 open).
+- 2026-12-27: Document parity §5 Design complete (20 boxes, 163 checked /
+  626 remain): `PageSetup.design` model + pure engine
+  `src/lib/document/design.ts` (8 themes, 10 colour sets, 6 font pairs,
+  effects/style/spacing sets, watermark + page background/border,
+  derived style overrides, .thmx OOXML XML round-trip, saved-theme
+  library, CSS variables, Typst clauses with print-background gating
+  and first-page border counter gate), Design bar with galleries/live
+  previews/custom colours+fonts/.thmx browse+export (jszip), editor
+  page background/watermark/border overlay + `--doc-*` variables,
+  set-as-default seeding new untitled documents, server
+  `document.design.*` auto-MCP, EN/CS/SK strings. Verified unit
+  14/14 + i18n parity, real Typst compile (gradient + diagonal
+  watermark + double first-page border). Partials: picture
+  watermark/background and texture/pattern export as fill colour
+  (image bytes stay in document state), art border exports dotted.
+
+- 2026-12-27: Code-quality split `src/server/video.ts` (1788 → 29-line
+  barrel) one function per file into `src/server/video/` (31 files:
+  probe/pipeline/segments/snapshots/storyboard/session/router/HTTP
+  handler; `run` renamed `runVideoCommand`). Public API and 157
+  procedure names/order identical to main (diffed live); new helper
+  unit tests 4/4; Biome error-level clean on touched files.
+
+- 2026-12-27: console fixes — `animateOnHover` is an AnimatedIcon
+  wrapper prop; PanelIcon must not spread it into the static
+  lucide-react pack (unknown DOM prop warning). Layout save 409
+  (stale `baseUpdatedAt`) recovers silently via
+  `saveWithConflictRetry` (re-read base, bounded retry) instead of
+  surfacing a sync conflict.
+- 2026-12-27: Setup readability fix (Patrik: unreadable): card
+  28rem -> 34rem, title 18px, labels 15px, hints 14px/1.5 in new
+  --setup-hint-foreground (80% foreground) instead of 12px muted;
+  bigger chips/padding, dialog type bumped to match.
+- 2026-12-27: Setup simplified (Patrik: ugly nested card, too much
+  text): checklist is a flat list (transparent --setup-* defaults),
+  dialog header/description and duplicate attention details removed,
+  single-line steps, hint only on the next step, short labels.
+- 2026-12-27: Music slice 38 dynamic mixes: pure engine
+  (`music-dynamic-mixes.ts`) — daily/weekly day/week-seeded affinity,
+  on-repeat, repeat-rewind, discover (unplayed + external candidates),
+  release radar (followed), blend (two taste profiles, fair
+  alternation), time capsule/decade, mood from audio features,
+  smart shuffle seed; `music.dynamicMix*`/`tasteProfile`/
+  `saveDynamicMix` auto-MCP, Mixes section, EN/CS/SK.
+  8 boxes flipped (322/166).
+
+- 2026-12-27: Music slice 39 library sources & ingestion: pure `music-library-sources` engine (10-kind catalogue, junk-tolerant source records with credentials never retained, ingest classification, incremental/full manifest scan diff, watch-event debounce coalescing, scan progress/ETA, chunked resumable-upload plan, Subsonic/Jellyfin/WebDAV/S3/SMB config validation with endpoints + redaction, viewer/player/editor share access + isolation), `music.librarySourceCatalogue/classifyIngest/planLibraryScan/watchPlan/scanProgress/uploadPlan/validateRemoteSource/libraryShareAccess` auto-MCP, Music → Sources sidebar section with drag-and-drop import; unit 9/9, smoke ok; 8 parity boxes flipped (330 checked / 158 open). Live remote mirror/watcher/chunk transport remain stated partials.
+
+- 2026-12-27: Music slice 40 lyrics depth: pure `music-lyrics-depth` engine (A2 enhanced word-tag LRC parse with metadata/offset, karaoke active-word progress, USLT/SYLT/LYRICS/©lyr embedded extraction, sidecar `.lrc` naming/validation, translation alignment with coverage, Cyrillic/Greek romanisation + script detection with CJK honesty, availability badge, snippet card, LRC serialise + tag/sidecar save plan), `music.parseLyrics/embeddedLyrics/sidecarLyrics/alignLyricsTranslation/romaniseLyrics/lyricsAvailability/shareLyricSnippet/planLyricsSave` auto-MCP, Music → Lyrics sidebar section, EN/CS/SK; unit 9/9, smoke ok; 8 parity boxes flipped (338 checked / 150 open). Vocal reduction/stem separation and mini-player lyrics remain open.
+- 2026-12-27: Music slice 41 podcast depth: pure `music-podcast-depth` engine (Podcasting 2.0 chapters, SRT/VTT/JSON transcripts + folded search, retention/auto-download plans with reasons, episode queue, speech parameters, audiobook plan), 8 `music.*` auto-MCP procedures, Podcasts depth section EN/CS/SK; unit 6/6, smoke ok; 5 parity boxes flipped (343 checked / 145 open). Auto-download/retention transport remains open.
+
+- 2026-12-27 music slice 42: radio depth — seeded song/artist/genre/mood radio (artist spacing, endless refill), ICY artwork lookup, recording-plan validation; parity 347/141.
+- 2026-12-28: Image slice 36 retouching & repair verification (§51):
+  spot healing proximity/create-texture/content-aware scoring,
+  healing diffusion + aligned source, patch transparent/adaptation,
+  content-aware move/fill candidates, clone stamp transform/sample
+  modes/overlay, red eye, blur/sharpen/smudge, dodge/burn
+  protect-tones + airbrush, sponge vibrance, dust/despeckle/reduce
+  noise, sampling/output targets + remove-after-stroke state;
+  `image.retouch*` auto-MCP (398 image tools), Retouching & repair
+  verification panel section (EN/CS/SK strings), probes 12/12, unit
+  tests 12/12. Compound boxes 0/724.
+- 2026-12-28: Image slice 37 history, undo & snapshots verification
+  (§52): pure generic history machine (labelled stacks, clamped jump,
+  toggle vs step, cap eviction, non-linear branch, visibility toggle,
+  snapshot kinds/rename/delete/restore, auto-first/snapshot-on-save,
+  new document/duplicate state, history + art-history brush source,
+  purge reclaim estimate, edit log, persistence + legacy
+  normalisation); `image.history*` auto-MCP (403 image tools),
+  History, undo & snapshots verification panel section (EN/CS/SK
+  strings), probes 12/12, unit tests 14/14. Compound boxes 0/736.
+- 2026-12-27: UX phase 51 form-error adoption wave 9 (docs/plans/ux-phase51.md): Code untitled Save as, Diagram rename and Image preset create group gain required markers, inline + summary errors and focus-to-first-error; Enter and button share one submit, no silent disabled/no-op. Also split fused imports in EditorPanel/FlowPanel and the fused form-adoption test file. Unit tests form-adoption 15/15.
+- Code quality: `src/server/github.ts` (2277 → 11) split into
+  `src/server/github/` (client/run-github/inputs/mappers + 9 procedure
+  groups in original order, 61 procedures identical); migration barrel,
+  importers untouched. Helper unit tests 4/4, github-smoke 64/64.
+- 2026-12-27 code-quality: `src/server/github-wiki.ts` (547) split one function per file into `src/server/github-wiki/` (17 files, migration barrel, procedure names/order identical 6, helpers renamed descriptively); new unit tests 4/4, github-smoke wiki wiring updated to split files.
+- 2026-12-27: Canonical todo is now a table (#/Item/Section/Priority/Active/Branch/Related/Status, rows 1–100) at `.agents/TODO.md`, symlinked at root as `PLAN.md`; AGENTS rule updated same-change.
+- 2026-12-27: Settings menu + shortcut chips polish: `ShortcutChips` (pure `splitShortcutLabel`, unit-tested) renders per-key chips in dropdown/menubar/context shortcuts, account Settings item, command palette, tooltips and shortcut sheet; new adjustable `--kbd-border/shadow/gap/chord-gap`, `--menu-shortcut-gap/border-color`, `--account-menu-width` theme vars (registry + usage index regenerated), coordinating with shell compact polish (account rows already compact on main).
+- 2026-12-27 VS Code colour keys batch (§29): extracted
+  `VSCODE_COLOR_MAP` to `src/lib/vscode-color-map.ts`, expanded
+  35 -> 107 keys (activity bar/badge, sidebar, editor/find, tabs,
+  panel/status/title bars, list, input/button/badge, scrollbar,
+  terminal + 16 ANSI, diff, menu/notifications/quick-input/
+  breadcrumb, git decorations, global); VS Code profile colour
+  layer gained exact Dark Modern ANSI/diff/menu-separator/link/
+  activity-bar-active values; unit tests 5/5
+  (`tests/unit/vscode-color-keys.test.ts`: every mapped var real in
+  index.css + set by profile, import conversion). 73 §29 boxes
+  flipped where exact; mapped-but-shared and no-var keys annotated
+  open. Parity 170 -> 243 checked / 408 open.
+- 2026-12-27 VS Code commands batch 2 (§30, plan
+  `docs/plans/vscode-commands-batch2.md`): general editor-action bus
+  (`src/lib/editor-actions.ts`, panel-keyed Monaco runners, unknown
+  actions decline), 19 editor commands registered canonically under
+  their Monaco/VS Code ids, `runToolbarAction(panelId, …)` +
+  `file.save-all`, sidebar show-view commands, fullscreen +
+  activity-bar toggles, settings JSON/keybindings/profiles deep
+  links; 10 new workbench aliases + VS Code profile keymap entries
+  (f11, mod+shift+f, shift+alt+f, f2/f12/f8, …). No-handler commands
+  (debug/tasks/extensions/git stash-merge-checkout) stay out.
+  Unit tests 8/8 (editor-actions + command-aliases). 29 §30 boxes
+  flipped. Parity 243 -> 272 checked / 379 open.
+- 2026-12-27 VS Code commands batch 3 (§30, plan
+  `docs/plans/vscode-commands-batch3.md`, stacked on next8): general
+  panel activation history (`src/lib/panel-history.ts`, capped
+  back/forward, shell-recorded), gotoLine/quickOutline editor
+  actions, search show/show-replace canonicals (SearchView replace
+  row reveal+focus), terminal.new/window.new/window.close,
+  focus-first-group + move-panel-to-secondary-sidebar layout
+  commands, git branch/checkout toolbar delegation, openRecent →
+  frecency palette; 15 new aliases + VS Code profile keymap
+  (mod+g, mod+shift+o/h, mod+1, ctrl+-). No-handler commands
+  (debug/tasks/extensions/snippets/sync/updates/open-folder/git
+  stash-merge/workspace symbols) stay out. Unit tests 11/11
+  (panel-history + command-aliases + editor-actions). 15 §30 boxes
+  flipped. Parity 272 -> 287 checked / 364 open.
+- 2026-12-27 VS Code editor options depth (§5, plan
+  `docs/plans/vscode-editor-options.md`, stacked on next9): general
+  `editor.wordWrap` enum (legacy booleans resolve) + wordWrapColumn/
+  wrappingIndent, lineNumbers modes, glyphMargin, overviewRuler,
+  renderLineHighlight, cursorWidth, minimap side/scale/slider +
+  enabled, unicodeHighlightInvisible, guidesBracketPairsHorizontal,
+  scrollBeyondLastColumn, dragAndDrop — pure resolver
+  (`resolveEditorSettingsOptions`) into `useMonacoOptions` for every
+  Monaco surface; EditorPanel bool overrides removed. Settings schema
+  + defaults + theme-managed keys + VS Code profile layout data.
+  Unit tests 7/7 editor-settings-options. 9 §5 boxes flipped.
+  Parity 287 -> 296 checked / 355 open.
+- 2026-12-27 VS Code git stash + merge (§30, plan
+  `docs/plans/vscode-git-stash-merge.md`, stacked on next10):
+  general `git.stashList/Push/Pop/Apply/Drop` + `git.merge`
+  procedures (host-gated, local + SSH host argv, auto-MCP, pure
+  `parse-stash-list`), Source Control stash/merge dialogs +
+  stash-pop menu item (EN/CS/SK), canonical commands delegating to
+  panel toolbar actions, VS Code aliases `git.stash`/`git.merge`.
+  Unit tests parse-stash-list 2/2 + command-aliases + i18n-parity
+  10/10 combined. 2 §30 boxes flipped. Parity 296 -> 298 checked /
+  353 open.
+- 2026-12-27: VS Code next12 Explorer file nesting: general
+  `explorer.fileNesting.enabled/patterns/expand` (theme-managed,
+  VS Code default patterns, profile ships VS Code defaults), pure
+  `nest-explorer-entries.ts` + twistie parent rows in FileTree;
+  parity 298 -> 302 checked / 349 open.
+- 2026-12-27: VS Code next13 settings batch 2 (§28, plan
+  `docs/plans/vscode-settings-batch2.md`, stacked on next12): general
+  `files.associations` (pure `match-file-associations`, editor
+  resolution picker > association > detected), `files.encoding`
+  (utf8 = server detection, else forced default decoding),
+  `window.titleBarStyle` custom/native, `workbench.editor.showTabs`
+  multiple/single/none (`data-show-tabs` CSS), `git.autofetch` +
+  `git.autofetchPeriod` (silent interval fetch while Source Control
+  mounted). All theme-managed, VS Code profile ships VS Code
+  defaults. Unit tests 10/10 vscode-settings-batch2. Parity
+  302 -> 307 checked / 344 open.
+- 2026-12-27: VS Code next14 settings batch 3 (§28, plan
+  `docs/plans/vscode-settings-batch3.md`, stacked on next13): general
+  `workbench.panel.alignment`, `workbench.preferredDark/LightColorTheme`
+  (auto-detect publishes `data-preferred-color-theme`, name implies mode),
+  `workbench.editor.editorActionsLocation`, `terminal.integrated.tabs.enabled`,
+  `files.hotExit` (off prompts on leave with dirty editors). All
+  theme-managed, VS Code profile ships VS Code defaults. Unit tests
+  5/5 vscode-settings-batch3. Parity 307 -> 313 checked / 338 open.
+- 2026-12-27: VS Code next15 colour keys batch 2 (§29, plan
+  `docs/plans/vscode-color-keys-batch2.md`, stacked on next14): 18 keys
+  that only resolved through shared vars get dedicated general theme
+  vars + CSS consumers + registry entries + exact Dark Modern profile
+  values (scrollbar hover/active, editorGroupHeader tabs, panelTitle,
+  sideBarSectionHeader, list selection/focus, input
+  background/placeholder, selection.background, errorForeground);
+  stock defaults alias the replaced vars. Unit tests 6/6
+  vscode-color-keys. Parity 313 -> 331 checked / 321 open.
+- 2026-12-27: VS Code next16 colour keys batch 3 (§29, plan
+  `docs/plans/vscode-color-keys-batch3.md`, stacked on next15): 14 keys
+  that only resolved through shared vars get dedicated general theme
+  vars + consumers + registry entries + exact Dark Modern profile
+  values (list highlight, button hover, menu/quick-input selection,
+  notification centre header, breadcrumbs, tree indent guides, six
+  gitDecoration colours wired into Explorer names/badges, replacing
+  hardcoded emerald/amber utilities); stock defaults alias the replaced
+  vars; also repaired a fused comment fragment in the light CSS block.
+  Unit tests 7/7 vscode-color-keys. Parity 331 -> 345 checked / 306 open.
+- 2026-12-27: VS Code next17 colour keys batch 4 (§29, plan
+  `docs/plans/vscode-color-keys-batch4.md`, stacked on next16): 18
+  editor-surface keys get dedicated general theme vars + Monaco
+  consumers (palette fields replace inline derivations in
+  build-monaco-theme / build-monaco-widget-colors) + registry entries +
+  exact Dark Modern profile values (inactive selection, word highlight,
+  whitespace, active indent guide, bracket match, error/warning/info,
+  gutter + change bars, minimap + slider, hover/suggest widgets);
+  stock defaults alias the replaced derivations. Unit tests 8/8
+  vscode-color-keys. Parity 345 -> 363 checked / 288 open.
+- 2026-12-27: VS Code next18 colour keys batch 5 (§29, plan
+  `docs/plans/vscode-color-keys-batch5.md`, stacked on next17): the
+  seven §29 keys with a live consumer get dedicated general theme vars
+  + registry entries + exact Dark Modern profile values — Monaco
+  find-toggle/peek/merge headers via palette fields replacing inline
+  derivations in build-monaco-widget-colors, and
+  titleBar.inactiveBackground via a general window-activity stamp
+  (html[data-window-active] from TitleBar focus/blur) painting
+  --titlebar-inactive-background; stock defaults alias the replaced
+  derivations. Remaining §29 keys (statusBar debugging/no-folder,
+  debugToolBar, testing icons, chart.line, contrastBorder) stay open
+  until their surfaces exist. Unit tests 9/9 vscode-color-keys,
+  i18n-parity 3/3. Parity 363 -> 370 checked / 281 open.
+- 2026-12-27: VS Code next19 settings batch 4 (§28, plan
+  `docs/plans/vscode-settings-batch4.md`, stacked on next18): six more
+  §28 keys as general theme-managed workspace settings with VS Code
+  defaults in the profile layer — files.watcherExclude (live-watch
+  client drops matching change paths before invalidating Explorer /
+  Source Control), workbench.welcomePage.walkthroughs.openOnInstall
+  (gates first-run welcome extras), telemetry.telemetryLevel
+  (off/error/crash/all + telemetryAllows predicate; no sender yet),
+  update.channel, extensions.autoUpdate and
+  extensions.ignoreRecommendations (resolved + published as data
+  attributes; no updater/extension host yet, annotated in parity).
+  Remaining §28 keys stay open until their surfaces exist (product
+  icon theme, git blame decoration / parent-folder repos, debug,
+  workspace trust, port forwarding, inline chat, simple dialog).
+  Unit tests 5/5 vscode-settings-batch4, i18n-parity + settings
+  defaults green. Parity 370 -> 376 checked / 275 open.
+- 2026-12-28: VS Code next20 commands batch 4 (§30, plan
+  `docs/plans/vscode-commands-batch4.md`, stacked on next19): seven
+  more §30 commands with real handlers — view.extensions (Settings
+  language-servers tab), files.openFolder (Explorer + repo/workspace
+  picker via dockflow:open-folder), tasks.runTask (package.json
+  scripts + .vscode/tasks.json parsed purely, dynamic palette
+  commands running in the terminal), configureSnippets
+  (.vscode/dockflow.code-snippets opened/created, Monaco snippet
+  completions scope-filtered), sync.configure (Settings sync state),
+  checkForUpdates (update.channel + server health + version),
+  showAllSymbols (server definition search, dynamic palette
+  commands, reveal-line). General mechanisms: palette open-with-query
+  and replaceable dynamic command groups. EN/CS/SK strings. The
+  seven debug commands stay open (no debug-adapter surface). Unit
+  tests 6/6 vscode-commands-batch4, command-aliases + i18n-parity
+  green. Parity 376 -> 383 checked / 268 open.
+- 2026-12-27: strict-plus exactOptionalPropertyTypes slice 9
+  (stacked on slice 8): scripts chunk 12 -> 0 diagnostics measured
+  with single-threaded chunked tsc (full-tree/panels/tests chunks
+  OOM under parallel load); tests/acceptance chunk 0. Fixes: shell
+  layout v8 check, image scripting imports from owning module,
+  music fixture completion, webhook closure snapshot. Baseline held
+  at 347 pending a quiet-tree full measurement.
+- 2026-12-27: Dockflow profile floating-window setup unified with macOS/Windows as layer data (rounded corners already shared; added custom window controls, scale minimise, minimise-into-icon, liquid-glass material) and the shared default titlebar now places window-controls + window-title for every profile (controls render only when a profile enables them). Regression tests in theme-stack + shell-layout.
+
+- 2026-12-28 Remote host-shell: per-host authMethod (agent/identity-file/keychain-key/keychain-password) + credentialItemId, in-memory credential session (15m TTL, temp 0600 key/askpass), per-host terminal hostId, Remote UI auth+keychain picker+Shell. db:push additive on merge.
+- 2026-12-27 styling (Annie relay): window controls + shared tooltip
+  production polish — tooltip background/foreground/border/shadow/
+  line-height/gap/arrow/shortcut-chip are registered `--tooltip-*`
+  vars (hardcoded inverted colours + kbd classes removed from
+  `ui/tooltip`/`Tip`); window discs gain inset border/highlight
+  shadow, active press scale/filter, focus ring and shell-spacing
+  cluster padding as registered `--window-control-*` vars (Windows
+  preset stays flush/shadowless as data). Theme-var usage index
+  regenerated (517 vars). Headless screenshot-verified on worktree
+  dev (macOS layout seed, tooltip + shortcut chip, 0 pageerrors).
+
 - Slide parity slice 4 (§1 File/Backstage): properties/final/pin in deck model, PPTX core-properties round-trip, presentations.info/inspect/clean/setPinned/clearRecent/rename/saveAs/exportPdf (auto-MCP), server PDF export, mark-final server enforcement, File section in inspector, AutoRecover snapshots. Parity 23→31 checked / 565 open. slide-smoke + slide-file unit 5/5.
 - Slide parity slice 5 (§2.1 Clipboard + §2.2 thumbnails): clipboard engine (`src/lib/slide-clipboard.ts`), Paste Special modes, paste options + default mode, Format Painter (lock/Esc), clipboard pane (24-item history, paste/clear all), copy as picture (SVG), Ctrl-drag copy, cross-app text/HTML/image paste, thumbnail Ctrl/Shift multi-select + block drag + context entry, slides between presentations with destination-theme remap; server `presentations.paste`/`clipboardProbe` (auto-MCP). Parity 31→39 checked / 557 open. Unit 9/9, slide-smoke ok.
 - Slide parity slice 6 (§2.3 Font): character-format model fields (baseline/highlight/spacing/caps/effects/kerning/ligatures/number forms/stylistic sets), pure `src/lib/slide-font.ts`, Font inspector section + Font dialog, Ctrl+]/[ size ladder, missing-font substitution warning, Format Painter carries character format; server `presentations.fontCatalogue`/`missingFonts`/`applyCharacterFormat`/`changeCase`/`clearFormatting`/`stepFontSize` (auto-MCP); PPTX baseline/spacing/highlight/shadow/glow/outline export + baseline/spc/cap/highlight import. Parity 39→52 checked / 544 open. Unit slide-font 6/6, slide-smoke ok.
@@ -5779,6 +6352,69 @@ Older entries: `docs/maintenance-log-archive.md`.
   `presentations.insertCatalogue`/`insertTable`/`insertPicture`/
   `photoAlbum`/`onlinePictures` auto-MCP. 11 parity boxes flipped
   (97 checked / 499 open). Unit slide-insert 9/9, slide-smoke ok.
+- 2026-12-27 integration verify 5 (ratchet reduction): ambient
+  declarations for clipper2-wasm + wisp-js (`src/untyped-packages.d.ts`)
+  and boolean `inert` remove 6 of 7 `@ts-expect-error` (only the Bun
+  WS-upgrade fetch remains); palette classes 39→5 via semantic
+  success/warning/destructive vars (remaining 5 are paper/content
+  colours in Document/Slide/PDF previews); AGENTS.md parity enumeration
+  pruned to pointers (468→449 lines). Baselines shrunk to match
+  (tsExpectError 4→1, paletteColorClasses 11→5, agentsMdLines 460→450)
+  — tier-3 gate/baseline edits flagged for Patrik review on merge.
+- 2026-12-27 integration verify 5 results: `verify.ts --quick` 71 pass /
+  6 fail (lint, typecheck OOM 137 under load, ratchets, coverage,
+  knip, image smoke). Fixed fresh: duplicate `useSetting` import in
+  ShellLayout (lint error-level now clean), 6 knip dead exports covered
+  by unit tests (appearance stack ops, search labels, metadata merge —
+  which exposed and fixed genre-patch being ignored), image-smoke
+  document-health assertion used a stale pre-develop layer count
+  (smoke now all-ok, knip 60 baseline / 0 fresh). Remaining:
+  typecheck OOM under parallel load, coverage unit run failing under
+  coverage+load (plain unit step passed; coverage itself 83.62% lines /
+  84.96% functions, above floors), ratchets biomeIgnore 132/93 and
+  god-files (maxFileLines 6402/2236, filesOver800 105/31,
+  filesOver1200 36/12) pre-existing. Full verify (build/bundle/
+  headless) not run — load.
+- 2026-12-27 integration verify 5 (main sync): typecheck on merged main
+  surfaced 59 syntax errors from merge fusions — eaten `import {`
+  openings (App, ShellLayout, SourceControl, github code/refs,
+  FlowPanel, VideoPanel), NumericInput adoption leaving old raw inputs
+  fused into new controls (DocumentHeaderFooterBar, refs,
+  settings-actions, VideoTransport jump fields), fused duplicate
+  describe/test openings in 3 unit files, missing commas in
+  profiles/macos/color.json, duplicate `fail`/object keys, and the
+  dead pre-extraction ShellLayout edit panel (PaletteItem/Inspector/
+  RegionVisibility/EditPanel, superseded by lazy ShellEditPanel)
+  removed. Repaired files biome error-level clean; the 3 unit files
+  pass (38 tests). Full tsc still OOMs under parallel load (137).
+
+- 2026-12-28: Video parity slice 39 audio codecs & tracks (§4):
+  18-family catalogue (AAC/HE-AAC, MP3/MP2, Opus, Vorbis, FLAC, ALAC,
+  AC-3/E-AC-3, DTS/DTS-HD MA/DTS:X status, TrueHD/Atmos status, PCM,
+  ADPCM, WMA, RealAudio status, AMR, GSM, Speex), sample-format
+  bit-depth/float classification, direct-vs-transparent-transcode
+  plan, mono→7.1 layout + ITU downmix coefficients, track labels +
+  language-preference/default selection, audio disable wired
+  (`audioStream: -1`, toolbar None), external-audio delay +
+  ReplayGain plans, passthrough status; `src/lib/video-audio-codecs.ts`,
+  `video.audioCodecsCatalogue/audioCodec*` auto-MCP (7 procedures),
+  Audio codecs sidebar section, EN/CS/SK; parity 367/107 → 378/96
+  (11 boxes; seamless switch + external-audio transport partial);
+  unit 9/9 new + i18n-parity, smoke check added.
+- 2026-12-27: UX phase 53 form-error adoption wave 11
+  (`docs/plans/ux-phase53.md`): GitHub team dialog and Actions
+  secret/variable forms gain visible labels, required markers,
+  inline + summary errors, focus-on-first-error, Enter submit for
+  team; unfused leftover `<Input type="number">` tag in
+  settings-actions (broke parsing on main). Wiring pins in
+  form-adoption tests (16/16).
+
+- 2026-12-28 explorer header fix: stacked section title = workspace label (no duplicate Explorer), files.list/remoteList report symlink + tree link marker, account stack border separator, status-bar elements shrink-0/overflow-visible, tree bottom padding, compact-folder aria-label.
+- 2026-12-28: Patrik's Dockflow messages recorded verbatim in
+  `.agents/requests/` (one file per day, format in its README; skill
+  `record_dockflow_requests`); binding rule added to AGENTS.md,
+  Stack paragraph rewrapped to offset lines (475 -> 467, ratchet 460
+  still pre-existing red).
 
 - 2026-12-27: Slide slice 11 Draw (§4): ink shape kind + points
   (pressure/tilt/time), pure `src/lib/slide-ink.ts` (simplify, stroke/

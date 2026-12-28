@@ -1305,7 +1305,9 @@ const star13 = shapes13.createShapeNode(
 );
 check(
   'star live geometry',
-  star13.kind === 'shape' && shapes13.shapeSvgElement(star13).includes('<polygon'),
+  star13 !== null &&
+    star13.kind === 'shape' &&
+    (shapes13.shapeSvgElement(star13)?.includes('<polygon') ?? false),
 );
 check(
   'drag centre + tilde',
@@ -2120,3 +2122,4 @@ check(
 
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');
+  star13.kind === 'shape' && shapes13.shapeSvgElement(star13)?.includes('<polygon') === true,

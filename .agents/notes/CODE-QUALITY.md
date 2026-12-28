@@ -393,3 +393,32 @@ consider raising to error.
   identical (17). Behaviour identical (mechanical extraction; new
   helper unit tests 3/3, music-social smoke all ok).
    `lsp/router.ts`, `repos.ts`, `sheet-xlsx.ts`, `music-social.ts` done; next
+- [x] `src/server/video.ts` (1788 → 29) split one function per file into
+  `src/server/video/` (constants/types/session state, ladder, filter
+  chain/graph, audio delay, bitmap-subtitle check, command runner
+  renamed `runVideoCommand`, frame-rate parser, ffprobe, capabilities
+  input, pipeline decision, selected audio, ffmpeg args, segment
+  cache, snapshot types/burn filter/filter args/dimensions/frame/
+  save/take, frame extraction, storyboard, public session, source
+  resolution, session open, router inputs, router, HTTP handler);
+  API, importers untouched, procedure names/order identical (157).
+  tests 4/4). `filesOver800Lines`/`filesOver1200Lines` each drop
+  by one.
+- [x] `src/server/github.ts` (2277 → 11) split into `src/server/github/`:
+  `github-client.ts`, `run-github.ts`, `github-inputs.ts`,
+  `github-mappers.ts`, and procedure groups in original order
+  (repo/issue/pull/activity/review/gist/org/discussion/security)
+  composed by `github-procedures.ts`; original path is a migration
+  barrel, importers untouched, procedure names/order identical (61).
+  Behaviour identical (mechanical extraction; new helper unit tests
+  4/4; `scripts/github-smoke.ts` 64/64, wiring checks repointed).
+   `github.ts` done; next `image-core.ts` — touched by unmerged
+   parity/strict branches, split once those land) — server-processing rule makes
+- [x] `src/server/github-wiki.ts` (547 → 15) split one function per
+  file into `src/server/github-wiki/` (constants/inputs, token
+  resolution renamed `resolveWikiToken`, git runner renamed
+  `runWikiGit`, per-clone lock, clone sync, page paths/read, context,
+  commit-and-push, viewer identity, read/write procedure groups in
+  original order composed by `github-wiki-procedures.ts`); original
+  tests 4/4).
+   `lsp/router.ts`, `repos.ts`, `sheet-xlsx.ts`, `github-wiki.ts` done; next
