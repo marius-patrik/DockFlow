@@ -393,35 +393,65 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 - [ ] **P0** Autosave everywhere with visible saved/saving/unsaved state;
   dirty indicators on tabs, documents, settings, diagrams.
+  (Editor autosave modes + tab dirty dot + statusbar sync element
+  saved/syncing/offline/conflict, now EN/CS/SK; settings/layout save
+  queues report into it. Remaining: per-surface saved state on
+  documents/diagrams/settings themselves.)
 - [ ] **P0** Undo/redo for every mutation class: file delete/rename/move,
   git discard, DB row edit/delete, keychain delete (trash), settings
   change, layout change, profile switch, context-menu edit — accept:
   undo matrix checked; `mod+z` scope is the focused surface.
+  (Matrix now: file delete → trash + Undo toast, rename/move → Undo
+  toast, git discard → trash snapshot + Undo toast, keychain delete →
+  trash, layout change → history step back/forward. Remaining: DB row
+  edit/delete, settings change, profile switch, context-menu edit,
+  `mod+z` scope audit.)
 - [ ] **P0** Destructive confirmations name object + consequence +
   reversibility; typed confirmation only for irreversible vault/account
   actions.
+  (Delete/discard confirmations name the path, consequence and trash
+  reversibility EN/CS/SK. Typed confirmation for vault/account is in
+  flight in checklist group C; remaining: audit every destructive
+  surface against this copy rule.)
 - [ ] **P0** Crash/reload recovery: unsaved buffers, terminal scrollback,
   chat drafts, form inputs restored with a "recovered" notice.
-  (Phase 27, docs/plans/ux-phase27.md: chat drafts done — per
-  conversation across Chat/ACP/Percy composers, account-scoped
-  localStorage, debounced write + flush on unmount/pagehide,
-  clear-on-send writes through so sent text never resurrects,
-  "Draft restored" notice EN/CS/SK, unit tests 9/9. Remaining:
-  unsaved editor buffers, terminal scrollback, form inputs.)
-  (Phase 8: reload/close confirms while editor files are dirty, so the
-  window-close path no longer loses edits silently; buffer restore
-  itself remains.)
+  (Chat drafts done phase 27; editor hot-exit buffers now
+  account-scoped with 30-day expiry + "Unsaved changes recovered"
+  notice EN/CS/SK, untitled buffer account-scoped, terminal
+  scrollback persisted account-scoped — 500 lines/128k chars, 7-day
+  expiry, recovered banner in-terminal. Remaining: generic form
+  inputs.)
 - [ ] **P0** Sync conflicts surfaced with diff/choice; local copy always
   kept until resolved; sync status visible (synced/syncing/offline/
   conflict) in statusbar.
+  (Statusbar sync element covers saved/syncing/offline/conflict
+  EN/CS/SK; layout/settings conflict retry keeps the local copy.
+  Remaining: diff/choice UI — today the local copy wins silently and
+  the server copy is overwritten.)
 - [ ] **P1** Version history for documents/diagrams/settings/profiles
   with restore; trash with retention setting for files/keychain/chats.
+  (File trash: delete/discard payloads kept 30 days with list/restore
+  procedures and opportunistic purge; keychain trash exists.
+  Remaining: retention setting, chat trash, version history for
+  documents/diagrams/profiles; settings history in flight in group D.)
 - [ ] **P1** Backup/export: one-click export of workspace data, settings,
   profiles, keychain (encrypted) with restore verification.
+  (Server backup/restore with checksum manifest + drill in
+  `ops/backup.md`; keychain encrypted export/import exists.
+  Remaining: one-click in-app export of workspace/settings/profiles
+  with restore verification.)
 - [ ] **P1** Session safety: sign-out warns about unsynced/unsaved work;
   account switch never leaks the previous account's mirrors.
-- [ ] **P2** "Time machine" layout history: step back through workspace
+  (Mirrors account-scoped: settings, layout, chat drafts, clipboard,
+  hot-exit buffers, untitled buffer, terminal scrollback, layout
+  history; legacy unscoped buffer keys removed unread. Sign-out
+  warning in flight in group C — remaining there: account-menu path.)
+- [x] **P2** "Time machine" layout history: step back through workspace
   arrangements.
+  (Account-scoped ring of the last 20 arrangements recorded on every
+  layout save, bursts coalesced, identical saves deduped; Layout
+  context-menu Previous/Next layout steps and applies, EN/CS/SK;
+  unit tests in `tests/unit/ux-checklist-i-dataloss.test.ts`.)
 
 ## 13. Notifications & feedback
 

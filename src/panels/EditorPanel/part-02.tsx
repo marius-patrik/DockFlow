@@ -35,6 +35,7 @@ import { useSetting } from '@/lib/settings';
 import { registerSnippetCompletions } from '@/lib/snippets/register-snippet-completions';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
+import { untitledStorageKey } from '@/lib/workbench-options/untitled-storage-key';
 import { useAppStore } from '@/store/app-store';
 import {
   publishEditorActions,
@@ -66,7 +67,9 @@ export function UntitledCodeEditor({ panelId = 'document' }: { panelId?: string 
   useUserSnippets(Boolean(session));
   const [content, setContent] = useState(() => {
     try {
-      return localStorage.getItem(UNTITLED_KEY) ?? '';
+      // Legacy unscoped buffer removed unread (account-switch leak).
+      localStorage.removeItem(UNTITLED_KEY);
+      return localStorage.getItem(untitledStorageKey()) ?? '';
     } catch {
       return '';
     }
@@ -92,7 +95,7 @@ export function UntitledCodeEditor({ panelId = 'document' }: { panelId?: string 
       onSuccess: async (_data, variables) => {
         toast.add({ title: 'Saved', description: variables.path });
         try {
-          localStorage.removeItem(UNTITLED_KEY);
+          localStorage.removeItem(untitledStorageKey());
         } catch {
           // ignore
         }
@@ -191,7 +194,7 @@ export function UntitledCodeEditor({ panelId = 'document' }: { panelId?: string 
             const next = value ?? '';
             setContent(next);
             try {
-              localStorage.setItem(UNTITLED_KEY, next);
+              localStorage.setItem(untitledStorageKey(), next);
             } catch {
               // ignore
             }

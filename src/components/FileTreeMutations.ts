@@ -3,6 +3,7 @@
  */
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/ui/toast';
 import { blobToDataUrl, getFileClipboard, setFileClipboard } from '@/lib/clipboard';
@@ -36,20 +37,57 @@ export function useFileTreeMutations(deps: {
       onError: onMutationError,
     }),
   );
+  // Rename-undo replays rename backwards; suppress its own toast.
+  const suppressRenameToast = useRef<string | null>(null);
+  const restoreTrash = useMutation(
+    trpc.files.trashRestore.mutationOptions({
+      onSuccess: async (data) => {
+        toast.add({ type: 'success', title: t('dataLoss.restored'), description: data.path });
+        await invalidate();
+      },
+      onError: onMutationError,
+    }),
+  );
   const rename = useMutation(
     trpc.files.rename.mutationOptions({
-      onSuccess: async () => {
+      onSuccess: async (_data, variables) => {
         setDialog(null);
         await invalidate();
+        const pair = `${variables.from}->${variables.to}`;
+        if (suppressRenameToast.current === pair) {
+          suppressRenameToast.current = null;
+          return;
+        }
+        toast.add({
+          title: t('dataLoss.renamed'),
+          description: `${variables.from} → ${variables.to}`,
+          actionProps: {
+            children: t('dataLoss.undo'),
+            onClick: () => {
+              suppressRenameToast.current = `${variables.to}->${variables.from}`;
+              rename.mutate({ from: variables.to, to: variables.from });
+            },
+          },
+        });
       },
       onError: onMutationError,
     }),
   );
   const remove = useMutation(
     trpc.files.delete.mutationOptions({
-      onSuccess: async () => {
+      onSuccess: async (data, variables) => {
         setDialog(null);
         await invalidate();
+        if (!data.trashId) return;
+        const trashId = data.trashId;
+        toast.add({
+          title: t('dataLoss.movedToTrash'),
+          description: t('dataLoss.trashKept', { path: variables.path }),
+          actionProps: {
+            children: t('dataLoss.undo'),
+            onClick: () => restoreTrash.mutate({ id: trashId }),
+          },
+        });
       },
       onError: onMutationError,
     }),

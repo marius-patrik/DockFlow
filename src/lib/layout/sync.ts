@@ -4,6 +4,7 @@
 
 import { useSyncExternalStore } from 'react';
 import { pathFromPanelId } from '@/lib/layout/panel-registry';
+import { recordLayoutHistory } from '@/lib/layout-history/record-layout-history';
 import { recordFocus } from '@/lib/window-manager/focus-policy';
 import { type LayoutBlob, registerEditorOpener, useAppStore } from '@/store/app-store';
 import {
@@ -238,6 +239,7 @@ export function saveLayout() {
   const blob = currentBlob();
   if (!blob) return;
   useAppStore.getState().setLayoutBlob(blob);
+  recordLayoutHistory(blob);
   syncHandler?.(blob);
 }
 

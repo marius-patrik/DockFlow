@@ -27,6 +27,8 @@ const GATED_PATHS = new Set([
   'music.resolveDuplicates',
   'music.relinkTrack',
   'music.restoreLibrary',
+  // Trash restore can overwrite the current file (discard undo).
+  'files.trashRestore',
 ]);
 
 /**
