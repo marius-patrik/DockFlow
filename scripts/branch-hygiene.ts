@@ -64,17 +64,24 @@ const opt = (name: string) => {
 const minAgeMinutes = Number(opt('--min-age-minutes') ?? '30') || 30;
 const repoSlug = process.env.DOCKFLOW_GITHUB_REPO ?? 'marius-patrik/DockFlow';
 const errors: string[] = [];
+const warnings: string[] = [];
 
 async function run(
   cmd: string[],
   opts: { cwd?: string } = {},
 ): Promise<{ code: number; out: string }> {
-  const proc = Bun.spawn(cmd, {
-    cwd: opts.cwd ?? root,
-    stdout: 'pipe',
-    stderr: 'pipe',
-    stdin: 'ignore',
-  });
+  let proc: ReturnType<typeof Bun.spawn>;
+  try {
+    proc = Bun.spawn(cmd, {
+      cwd: opts.cwd ?? root,
+      stdout: 'pipe',
+      stderr: 'pipe',
+      stdin: 'ignore',
+    });
+  } catch (e) {
+    // cwd vanished mid-run (parallel cleanup removed the worktree).
+    return { code: 127, out: String(e) };
+  }
   const [out, err, code] = await Promise.all([
     new Response(proc.stdout).text(),
     new Response(proc.stderr).text(),
@@ -201,8 +208,11 @@ async function batchedRefs(
     for (const b of group) {
       const one = await run(makeArgs([b]));
       // 'not found' = a batched delete already removed it: success.
-      if (one.code !== 0 && !one.out.includes('not found'))
-        errors.push(`${label} ${b}: ${one.out.trim().slice(0, 200)}`);
+      if (one.code !== 0 && !one.out.includes('not found')) {
+        // Push races (remote moved mid-run) self-heal next run.
+        const sink = label === 'push' ? warnings : errors;
+        sink.push(`${label} ${b}: ${one.out.trim().slice(0, 200)}`);
+      }
     }
   }
 }
@@ -246,7 +256,7 @@ async function sync(
   );
   for (const name of create) {
     const r = await run(['git', 'branch', '--track', name, `origin/${name}`]);
-    if (r.code !== 0) errors.push(`create local ${name}: ${r.out.trim().slice(0, 200)}`);
+    if (r.code !== 0) warnings.push(`create local ${name}: ${r.out.trim().slice(0, 200)}`);
   }
   // Fast-forward via update-ref: safe only because ancestry + clean
   // were checked; a checked-out branch is skipped (its owner pulls).
@@ -254,7 +264,7 @@ async function sync(
   for (const name of fastForward) {
     if (checkedOut.has(name) || PROTECTED_BRANCHES.has(name)) continue;
     const r = await run(['git', 'update-ref', `refs/heads/${name}`, `origin/${name}`]);
-    if (r.code !== 0) errors.push(`fast-forward ${name}: ${r.out.trim().slice(0, 200)}`);
+    if (r.code !== 0) warnings.push(`fast-forward ${name}: ${r.out.trim().slice(0, 200)}`);
   }
   return diverged;
 }
@@ -333,6 +343,7 @@ async function deleteBranches(
       if (!wt || wt.path === root) return;
       // Recheck: an agent may have started new work in this
       // worktree since inventory. Dirty/locked = kept, silently.
+      if (!existsSync(wt.path)) return;
       const status = await run(['git', 'status', '--porcelain'], { cwd: wt.path });
       if (wt.dirty || wt.locked || status.code !== 0 || status.out.trim().length > 0) {
         keptForWorktree.add(name);
@@ -525,6 +536,8 @@ async function main() {
   } finally {
     if (!remoteOnly) rmSync(lockPath, { force: true });
   }
+  if (warnings.length)
+    console.log(`branch-hygiene: ${warnings.length} warning(s):\n- ${warnings.join('\n- ')}`);
   if (errors.length) {
     console.error(`branch-hygiene: ${errors.length} error(s):\n- ${errors.join('\n- ')}`);
     process.exit(1);

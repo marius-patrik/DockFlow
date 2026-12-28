@@ -69,7 +69,7 @@ function loadDestination(): ContextDestination {
   } catch {
     // fall through
   }
-  return { kind: 'assistant' };
+  return { kind: 'chat' };
 }
 
 interface ContextBusState {

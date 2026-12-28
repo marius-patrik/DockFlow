@@ -657,13 +657,7 @@ export function FileTree({
           <span
             className={cn(
               listHorizontalScrolling ? 'whitespace-nowrap' : 'min-w-0 truncate',
-              decorationsColors &&
-                decorationFor(entry.path) &&
-                (decorationFor(entry.path) === 'U'
-                  ? 'text-success'
-                  : decorationFor(entry.path) === 'D'
-                    ? 'text-destructive line-through'
-                    : 'text-warning'),
+              decorationsColors && decorationFor(entry.path) === 'D' && 'line-through',
             )}
             style={
               decorationsColors && decorationFor(entry.path)
@@ -675,6 +669,7 @@ export function FileTree({
           </span>
           {entry.symlink ? (
             <span
+              role="img"
               className="ml-auto shrink-0 text-[10px] text-muted-foreground"
               aria-label="Symbolic link"
             >
@@ -699,7 +694,7 @@ export function FileTree({
           depth={depth}
           renderEntry={renderEntry}
           autoRevealPath={autoRevealPath}
-          initialOpen={fileNestingExpand}
+          defaultOpen={fileNestingExpand}
         >
           {(nestedOpen, toggleNested) => row(nestedOpen, toggleNested)}
         </NestedFileNode>
@@ -1082,6 +1077,7 @@ function DirectoryNode({
       </span>
       {entry.symlink ? (
         <span
+          role="img"
           className="ml-auto shrink-0 text-[10px] text-muted-foreground"
           aria-label="Symbolic link"
         >
@@ -1155,7 +1151,7 @@ function NestedFileNode({
   depth,
   renderEntry,
   autoRevealPath,
-  initialOpen = false,
+  defaultOpen,
   children,
 }: {
   nested: NestedEntry<FileEntry>[];
@@ -1166,10 +1162,10 @@ function NestedFileNode({
     nested?: NestedEntry<FileEntry>[],
   ) => React.ReactNode;
   autoRevealPath: string | null;
-  initialOpen?: boolean;
+  defaultOpen: boolean;
   children: (open: boolean, toggle: () => void) => React.ReactNode;
 }) {
-  const [open, setOpen] = useState(initialOpen);
+  const [open, setOpen] = useState(defaultOpen);
   useEffect(() => {
     if (autoRevealPath && nestedContainsPath(nested, autoRevealPath)) setOpen(true);
   }, [autoRevealPath, nested]);

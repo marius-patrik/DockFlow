@@ -198,7 +198,7 @@ export function SheetRulesSection({ snapshot, apply, evaluate }: Props) {
       <p className={headCls}>{t('sheet.rules.conditional')}</p>
       {(sheet?.conditionalFormats ?? []).map((rule, i) => (
         <div
-          key={`cf-${rule.priority}-${formatA1Range(rule.range)}-${rule.type}`}
+          key={`cf-${rule.priority}-${formatA1Range(rule.range)}-${rule.type}-${rule.formulae.join(' ')}`}
           className="flex items-center gap-1 text-xs"
         >
           <span className="min-w-0 flex-1 truncate">

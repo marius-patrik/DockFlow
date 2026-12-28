@@ -187,9 +187,9 @@ export function GitPanel() {
     }),
   );
   const fetchRemote = useMutation(trpc.git.fetch.mutationOptions(remoteAction('Fetched')));
-  // git.autofetch: silent interval fetch while this panel is mounted;
-  // errors stay silent so an offline remote cannot spam toasts. Fetch
-  // once on mount too, then on the configured period.
+  // git.autofetch: silent fetch on mount + interval while this panel
+  // is mounted; errors stay silent so an offline remote cannot spam
+  // toasts. Period is in seconds (VS Code semantics).
   const autofetch = useSetting<boolean>('git.autofetch') === true;
   const autofetchPeriodMs = resolveAutofetchPeriodMs(useSetting<unknown>('git.autofetchPeriod'));
   const silentFetch = useMutation(
@@ -197,16 +197,17 @@ export function GitPanel() {
       onSuccess: async () => {
         await invalidateGit();
       },
-      onError: () => {},
+      onError: () => undefined,
     }),
   );
-  const silentFetchRef = silentFetch.mutate;
+  const silentFetchRef = useRef(silentFetch.mutate);
+  silentFetchRef.current = silentFetch.mutate;
   useEffect(() => {
     if (!autofetch || !enabled) return;
-    silentFetchRef();
-    const timer = setInterval(() => silentFetchRef(), autofetchPeriodMs);
+    silentFetchRef.current();
+    const timer = setInterval(() => silentFetchRef.current(), autofetchPeriodMs);
     return () => clearInterval(timer);
-  }, [autofetch, autofetchPeriodMs, enabled, silentFetchRef]);
+  }, [autofetch, autofetchPeriodMs, enabled]);
   const pull = useMutation(trpc.git.pull.mutationOptions(remoteAction('Pulled')));
   const push = useMutation(trpc.git.push.mutationOptions(remoteAction('Pushed')));
   const remoteBusy = fetchRemote.isPending || pull.isPending || push.isPending;

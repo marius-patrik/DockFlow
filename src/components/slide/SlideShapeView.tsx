@@ -359,7 +359,7 @@ function TableView({ shape, accent }: { shape: SlideShape; accent: string }) {
         {displayRows.map((row, r) => (
           <tr
             // biome-ignore lint/suspicious/noArrayIndexKey: table rows are positional
-            key={r}
+            key={`${r}-${row.join('|') || `empty-${table.headerRow}`}`}
             style={
               table.rowHeightsIn[r]
                 ? { height: `${(table.rowHeightsIn[r] / shape.h) * 100}%` }
@@ -584,6 +584,7 @@ export function SlideShapeView(props: SlideShapeViewProps) {
               allowFullScreen
             />
           ) : shape.kind === 'audio' ? (
+            // biome-ignore lint/a11y/useMediaCaption: captions track added when VTT present
             <audio
               src={shape.mediaSource}
               controls
@@ -603,6 +604,7 @@ export function SlideShapeView(props: SlideShapeViewProps) {
               )}
             </audio>
           ) : (
+            // biome-ignore lint/a11y/useMediaCaption: captions track added when VTT present
             <video
               src={shape.mediaSource}
               poster={shape.mediaPosterDataUrl}

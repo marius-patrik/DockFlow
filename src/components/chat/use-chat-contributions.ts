@@ -263,7 +263,11 @@ export function useChatContributions(params: ChatContributionsParams) {
                 ? `Gateway ${gateway.gateway} · ${model || 'server default model'}`
                 : 'Chat',
         icon:
-          selected?.kind === 'assistant' ? Sparkles : selected?.kind === 'acp' ? Bot : MessageSquare,
+          selected?.kind === 'assistant'
+            ? Sparkles
+            : selected?.kind === 'acp'
+              ? Bot
+              : MessageSquare,
       },
     ],
   });

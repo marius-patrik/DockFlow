@@ -86,8 +86,6 @@ export const CONTEXT_MENU_SECTIONS = [
   'app',
 ] as const;
 
-export type ContextMenuSection = (typeof CONTEXT_MENU_SECTIONS)[number];
-
 export interface ContextMenuConfig {
   version: 1;
   targets: Record<string, ContextMenuTargetConfig>;
@@ -280,10 +278,7 @@ export function parseContextMenuConfig(raw: unknown): ContextMenuConfig {
   return { version: 1, targets, customActions };
 }
 
-function unionLists(
-  a: string[] | undefined,
-  b: string[] | undefined,
-): string[] | undefined {
+function unionLists(a: string[] | undefined, b: string[] | undefined): string[] | undefined {
   if (!a && !b) return undefined;
   return [...new Set([...(a ?? []), ...(b ?? [])])];
 }
@@ -350,9 +345,7 @@ export function resolveContextMenuSections(
   const root = new Set([...(own.rootSections ?? []), 'clipboard']);
   const listed = (own.sections ?? []).filter((id) => canonical.includes(id));
   const ordered = [...listed, ...canonical.filter((id) => !listed.includes(id))];
-  return ordered
-    .filter((id) => !hidden.has(id))
-    .map((id) => ({ id, root: root.has(id) }));
+  return ordered.filter((id) => !hidden.has(id)).map((id) => ({ id, root: root.has(id) }));
 }
 
 /**

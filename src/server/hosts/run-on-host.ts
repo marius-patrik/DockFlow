@@ -18,10 +18,16 @@ const MAX_OUTPUT = 4 * 1024 * 1024;
 export async function runOnHost(
   host: HostInfo,
   command: string,
-  options: { timeoutMs?: number | undefined; stdin?: string | undefined; credential?: HostCredential | null | undefined } = {},
+  options: {
+    timeoutMs?: number | undefined;
+    stdin?: string | undefined;
+    credential?: HostCredential | null | undefined;
+  } = {},
 ): Promise<RunResult> {
   const materialised =
-    host.kind === 'ssh' && options.credential ? await materialiseCredential(options.credential) : null;
+    host.kind === 'ssh' && options.credential
+      ? await materialiseCredential(options.credential)
+      : null;
   const argv =
     host.kind === 'local'
       ? ['sh', '-lc', command]

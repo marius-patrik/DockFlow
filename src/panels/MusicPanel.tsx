@@ -44,6 +44,7 @@ import { MusicMetadataEditor } from '@/components/music/music-metadata-editor';
 import { MusicMetadataView } from '@/components/music/music-metadata-view';
 import { MusicOfflineView } from '@/components/music/music-offline-view';
 import { MusicPrivacyView } from '@/components/music/music-privacy-view';
+import { omitUndefined } from '@/lib/omit-undefined';
 
 // Slice 25: heavy/rare views stay out of the initial panel chunk.
 const MusicNowPlayingView = lazy(() =>
@@ -115,7 +116,9 @@ import {
   sleepStopOnTrackEnd,
 } from '@/lib/music-playback-engine';
 import {
+  contextQueueItems,
   emptyQueue,
+  enqueueQueueItem,
   type MusicQueueContextKind,
   type MusicQueueItem,
   type MusicQueueState,
@@ -156,8 +159,8 @@ import {
 } from '@/lib/music-shell';
 import { parseSmartPlaylistRules } from '@/lib/music-smart-playlist';
 import type { MusicStatsPeriod } from '@/lib/music-stats';
-import { omitUndefined } from '@/lib/omit-undefined';
 import { useOmnibarContribution } from '@/lib/omnibar';
+import { endpointUrl } from '@/lib/remote-servers/active-endpoint';
 import { getSettingsValues } from '@/lib/settings';
 import { type ToolbarAction, useToolbarContributions } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
@@ -299,19 +302,21 @@ export function MusicPanel() {
   const musicSettings = useMemo(() => resolveMusicSettings(getSettingsValues()), [view]);
   const streamUrlFor = useCallback(
     (trackId: number) =>
-      musicStreamUrl(
-        trackId,
-        effectiveStreamQuality(
-          musicSettings,
-          (
-            navigator as Navigator & {
-              connection?: {
-                saveData?: boolean | undefined;
-                effectiveType?: string | undefined;
-                type?: string | undefined;
-              };
-            }
-          ).connection,
+      endpointUrl(
+        musicStreamUrl(
+          trackId,
+          effectiveStreamQuality(
+            musicSettings,
+            (
+              navigator as Navigator & {
+                connection?: {
+                  saveData?: boolean | undefined;
+                  effectiveType?: string | undefined;
+                  type?: string | undefined;
+                };
+              }
+            ).connection,
+          ),
         ),
       ),
     [musicSettings],
@@ -702,7 +707,7 @@ export function MusicPanel() {
       title: station.name,
       artist: t('music.radioLive'),
       artworkUrl: station.favicon || null,
-      url: station.hls ? station.streamUrl : `/api/music/radio/${station.id}`,
+      url: station.hls ? station.streamUrl : endpointUrl(`/api/music/radio/${station.id}`),
     });
   };
 
@@ -739,7 +744,7 @@ export function MusicPanel() {
       artist: episode.podcastTitle,
       album: t('music.podcasts'),
       artworkUrl: episode.artworkUrl,
-      url: `/api/music/podcast-episode/${episode.episodeId}`,
+      url: endpointUrl(`/api/music/podcast-episode/${episode.episodeId}`),
     });
   };
 
@@ -769,14 +774,15 @@ export function MusicPanel() {
   );
 
   /** Replace the queue with a context (album/playlist/artist/radio/…)
-   * and play from index; kind + label ride along (slice 43). */
+   * and play from index; kind + label ride along (slice 43). Items are
+   * tagged as context origin (slice 31) so queued items stay distinct. */
   const playContext = (
     items: MusicQueueItem[],
     index: number,
     contextLabel: string,
     contextKind: MusicQueueContextKind = 'other',
   ) => {
-    const next = buildContextQueue(items, {
+    const next = buildContextQueue(contextQueueItems(items), {
       kind: contextKind,
       label: contextLabel,
       startIndex: index,
@@ -863,10 +869,17 @@ export function MusicPanel() {
   );
 
   const enqueue = (item: MusicQueueItem, next: boolean) => {
+    // Play-next joins the manual block FIFO (slice 31) unless the
+    // queue-depth prefs ask for LIFO; add-to-queue appends. Either
+    // way the context resumes after the manual block.
     const order = parseQueueDepthPrefs(
       localStorage.getItem('dockflow.music.queueDepth'),
     ).playNextOrder;
-    setQueue((current) => insertQueuedItems(current, [item], next ? 'next' : 'append', order));
+    setQueue((current) =>
+      next && order === 'fifo'
+        ? enqueueQueueItem(current, item)
+        : insertQueuedItems(current, [item], next ? 'next' : 'append', order),
+    );
     toast.add({ type: 'success', title: next ? t('music.playNext') : t('music.addedToQueue') });
   };
 
@@ -2510,7 +2523,5 @@ export function MusicPanel() {
     </div>
   );
 }
-  contextQueueItems,
-  enqueueQueueItem,
-      node.connect(gain).connect(analyser).connect(ctx.destination);
-      graphRef.current = { ctx, gain, analyser, filters };
+contextQueueItems, enqueueQueueItem, node.connect(gain).connect(analyser).connect(ctx.destination);
+graphRef.current = { ctx, gain, analyser, filters };

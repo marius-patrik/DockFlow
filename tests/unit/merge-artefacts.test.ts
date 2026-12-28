@@ -69,6 +69,32 @@ describe('merge-artefacts', () => {
     expect(scanWhatsNew('src/lib/help/whats-new.ts', text)).toEqual([]);
   });
 
+  test('single-line whats-new entry passes', () => {
+    const text = [
+      'export const WHATS_NEW: WhatsNewEntry[] = [',
+      "  { date: '2026-12-28', title: 'One: surface: talk', surface: 'Remote', target: { kind: 'panel', panelId: 'remote' } },",
+      '];',
+    ].join('\n');
+    expect(scanWhatsNew('src/lib/help/whats-new.ts', text)).toEqual([]);
+  });
+
+  test('bare fused title after surface is a finding', () => {
+    const text = [
+      'export const WHATS_NEW: WhatsNewEntry[] = [',
+      '  {',
+      "    date: '2026-12-28',",
+      '    title:',
+      "      'One',",
+      "    surface: 'Image',",
+      "      'Two lost its keys',",
+      "    surface: 'Video',",
+      '  },',
+      '];',
+    ].join('\n');
+    const findings = scanWhatsNew('src/lib/help/whats-new.ts', text);
+    expect(findings.some((f) => f.line === 7 && f.detail.includes('bare title'))).toBe(true);
+  });
+
   test('duplicate JSON keys are findings, nested reuse passes', () => {
     const dup = scanJson('profiles/x/color.json', '{"a": 1, "b": {"a": 2}, "a": 3}');
     expect(dup.map((f) => f.rule)).toEqual(['duplicate-json-key']);

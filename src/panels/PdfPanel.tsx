@@ -74,6 +74,7 @@ import {
   pageSize,
   searchPdf,
 } from '@/lib/pdf-engine';
+import { endpointUrl } from '@/lib/remote-servers/active-endpoint';
 import { useSetting } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { type AppClient, useTRPCClient } from '@/lib/trpc';
@@ -108,9 +109,12 @@ async function fetchBytes(source: PdfSource, client: AppClient): Promise<Uint8Ar
   if (source.kind === 'file') return new Uint8Array(source.data);
   if (source.kind === 'path') {
     try {
-      const response = await fetch(`/api/pdf/file?path=${encodeURIComponent(source.path)}`, {
-        credentials: 'include',
-      });
+      const response = await fetch(
+        endpointUrl(`/api/pdf/file?path=${encodeURIComponent(source.path)}`),
+        {
+          credentials: 'include',
+        },
+      );
       if (response.ok) return new Uint8Array(await response.arrayBuffer());
       if (response.status !== 404) {
         const body = (await response.json().catch(() => null)) as {
@@ -128,9 +132,12 @@ async function fetchBytes(source: PdfSource, client: AppClient): Promise<Uint8Ar
   // URL: server proxy first (no CORS), direct fetch as fallback.
   let proxyError: Error | null = null;
   try {
-    const response = await fetch(`/api/pdf/proxy?url=${encodeURIComponent(source.url)}`, {
-      credentials: 'include',
-    });
+    const response = await fetch(
+      endpointUrl(`/api/pdf/proxy?url=${encodeURIComponent(source.url)}`),
+      {
+        credentials: 'include',
+      },
+    );
     if (response.ok) return new Uint8Array(await response.arrayBuffer());
     if (response.status !== 404) {
       const body = (await response.json().catch(() => null)) as {

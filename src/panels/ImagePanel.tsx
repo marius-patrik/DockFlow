@@ -32,8 +32,8 @@ import { DetailSection } from '@/components/image/DetailSection';
 import { EdgeStatesSection } from '@/components/image/EdgeStatesSection';
 import { EngineSection } from '@/components/image/EngineSection';
 import { FilterGallerySection } from '@/components/image/FilterGallerySection';
-import { HistoryVerifySection } from '@/components/image/HistoryVerifySection';
 import { GeneratorsSection } from '@/components/image/GeneratorsSection';
+import { HistoryVerifySection } from '@/components/image/HistoryVerifySection';
 import { ImportSection } from '@/components/image/ImportSection';
 import { InteractiveSection } from '@/components/image/InteractiveSection';
 import { LayersSection } from '@/components/image/LayersSection';
@@ -60,6 +60,7 @@ import { Button } from '@/components/ui/button';
 import i18n from '@/i18n';
 import { useSession } from '@/lib/auth-client';
 import { FILTER_CATALOGUE } from '@/lib/image-filter-catalogue';
+import { imageWheelZooms, resolveImageCanvasColour } from '@/lib/image-workspace';
 import { formatPercentPoints } from '@/lib/number-format/format-percent-points';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
@@ -378,6 +379,12 @@ export function ImagePanel() {
   const collab = useQuery(
     trpc.image.collaborationState.queryOptions({ id: docId ?? '' }, { enabled: !!docId }),
   );
+  // Preferences (WorkspaceSection catalogue) applied to the canvas:
+  // interface.canvasColour surround, tools.zoomWithScrollWheel.
+  const workspaceState = useQuery(
+    trpc.image.workspaceState.queryOptions(undefined, { enabled: !!session }),
+  );
+  const imagePrefs = workspaceState.data?.state.preferences;
   useEffect(() => {
     if (!docId && list.data?.[0]) setDocId(list.data[0].id);
   }, [list.data, docId]);
@@ -884,7 +891,10 @@ export function ImagePanel() {
           ))}
         </div>
       </div>
-      <div className="relative min-w-0 flex-1">
+      <div
+        className="relative min-w-0 flex-1"
+        style={{ background: resolveImageCanvasColour(imagePrefs) }}
+      >
         {!doc ? (
           <PanelEmpty
             icon={<Brush className="size-6" />}
@@ -906,7 +916,7 @@ export function ImagePanel() {
               className="absolute inset-0 size-full touch-none"
               style={{ cursor: tool === 'hand' ? 'grab' : 'crosshair' }}
               onWheel={(e) => {
-                if (e.ctrlKey || e.metaKey) {
+                if (imageWheelZooms(imagePrefs, e)) {
                   e.preventDefault();
                   setView((v) => ({
                     ...v,

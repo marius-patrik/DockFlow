@@ -7,6 +7,7 @@ import { resolveEditorSettingsOptions } from '@/lib/editor-options/resolve-edito
 import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
 import { getSettingsValues, subscribeSettings, useSetting } from '@/lib/settings';
 import { computedThemeVar } from '@/lib/theme';
+import { resolveEditorCursorBlinking, resolveEditorCursorStyle } from '@/lib/transient-motion';
 import { useAppStore } from '@/store/app-store';
 
 self.MonacoEnvironment = {
@@ -110,6 +111,8 @@ export function useMonacoOptions(overrides: MonacoEditorOptions = {}): MonacoEdi
     getSettingsValues,
     getSettingsValues,
   );
+  const editorCursorStyle = useSetting<string>('editor.cursorStyle');
+  const editorCursorBlinking = useSetting<string>('editor.cursorBlinking');
   const zenMode = useAppStore((state) => state.zenMode);
   const zenHideLineNumbers = useSetting<boolean>('general.zenHideLineNumbers');
   const { minimap, scrollbar, guides, padding, suggest, hover, ...rest } = overrides;
@@ -145,8 +148,8 @@ export function useMonacoOptions(overrides: MonacoEditorOptions = {}): MonacoEdi
       automaticLayout: true,
       scrollBeyondLastLine: fromSettings.scrollBeyondLastLine,
       smoothScrolling: fromSettings.smoothScrolling && !reducedMotion,
-      cursorStyle: fromSettings.cursorStyle,
-      cursorBlinking: reducedMotion ? 'solid' : fromSettings.cursorBlinking,
+      cursorStyle: resolveEditorCursorStyle(editorCursorStyle),
+      cursorBlinking: reducedMotion ? 'solid' : resolveEditorCursorBlinking(editorCursorBlinking),
       cursorSmoothCaretAnimation: reducedMotion ? 'off' : fromSettings.cursorSmoothCaretAnimation,
       cursorWidth: fromSettings.cursorWidth ?? varNumber('--editor-cursor-width', 2, 1, 8),
       renderLineHighlight: fromSettings.renderLineHighlight,
@@ -224,6 +227,8 @@ export function useMonacoOptions(overrides: MonacoEditorOptions = {}): MonacoEdi
     motion,
     editorFontSize,
     settingsValues,
+    editorCursorStyle,
+    editorCursorBlinking,
     zenMode,
     zenHideLineNumbers,
     JSON.stringify(overrides),
