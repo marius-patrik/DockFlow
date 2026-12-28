@@ -607,6 +607,13 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
     'var(--background)',
     'var(--background)',
   ),
+  color(
+    'Shell',
+    'omnibar-hover-background',
+    'Omnibar hover background',
+    'color-mix(in oklch, var(--highlight-color) 10%, transparent)',
+    'color-mix(in oklch, var(--highlight-color) 10%, transparent)',
+  ),
   color('Shell', 'omnibar-border', 'Omnibar border', 'var(--border)', 'var(--border)'),
   color('Shell', 'omnibar-backdrop', 'Omnibar backdrop', 'var(--overlay)', 'var(--overlay)'),
   {

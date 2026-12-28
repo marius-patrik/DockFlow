@@ -285,6 +285,7 @@
   --omnibar-radius: var(--input-radius);
   --omnibar-chip-radius: max(0px, calc(var(--omnibar-radius) - var(--shell-spacing)));
   --omnibar-background: var(--background);
+  --omnibar-hover-background: color-mix(in oklch, var(--highlight-color) 10%, transparent);
   --omnibar-border: var(--border);
   --omnibar-backdrop: var(--overlay);
   --omnibar-backdrop-filter: none;
@@ -718,6 +719,12 @@
   --leading-code: 1.5;
   --leading-list: 1.45;
   --leading-flat: 1;
+  --leading-compact: 1.25;
+  --leading-kbd: 1.2;
+  --leading-badge: 0.875rem;
+  --leading-badge-compact: 0.75rem;
+  --leading-caption: 1rem;
+  --leading-row: 1.25rem;
   --tracking-code: 0.2em;
   --font-serif: Georgia, "Times New Roman", serif;
   --font-display: var(--font-sans);

@@ -2183,11 +2183,20 @@ html[data-touch-mode="on"] {
    data-status-segment (host switcher when an SSH host is active,
    setup badge when items need attention). Defaults chain into the
    palette, so local/complete states look stock. */
-[data-shell-region="statusbar"] > [data-shell-element] button:hover {
+/* The omnibar owns its hover paint (--omnibar-hover-background on the
+   rounded bar itself): this blanket rule painted its inner global-mode
+   button square inside the rounded pill (Patrik 2026-12-29). */
+[data-shell-region="statusbar"]
+  > [data-shell-element]:not([data-shell-element="omnibar"])
+  button:hover {
   background-color: var(--statusbar-item-hover-background);
 }
-[data-shell-region="statusbar"] > [data-shell-element] button[aria-expanded="true"],
-[data-shell-region="statusbar"] > [data-shell-element] button[aria-pressed="true"] {
+[data-shell-region="statusbar"]
+  > [data-shell-element]:not([data-shell-element="omnibar"])
+  button[aria-expanded="true"],
+[data-shell-region="statusbar"]
+  > [data-shell-element]:not([data-shell-element="omnibar"])
+  button[aria-pressed="true"] {
   background-color: var(--statusbar-item-active-background);
 }
 [data-status-segment="remote"] {
