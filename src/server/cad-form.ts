@@ -24,7 +24,6 @@ import {
   validateForm,
   weldFormVertices,
 } from '../lib/cad/form';
-import type { CadFormFeature } from '../lib/cad-types';
 import { num } from './cad-input';
 import { protectedProcedure, t } from './procedure';
 

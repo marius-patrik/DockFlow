@@ -91,6 +91,10 @@ export function GitPanel() {
   const [commitMessage, setCommitMessage] = useState('');
   const [newBranch, setNewBranch] = useState('');
   const [showNewBranch, setShowNewBranch] = useState(false);
+  const [showStash, setShowStash] = useState(false);
+  const [stashMessage, setStashMessage] = useState('');
+  const [stashUntracked, setStashUntracked] = useState(false);
+  const [showMerge, setShowMerge] = useState(false);
   const [branchSubmitted, setBranchSubmitted] = useState(false);
   const branchErrors = branchSubmitted
     ? collectFormErrors([
@@ -101,10 +105,6 @@ export function GitPanel() {
         },
       ])
     : [];
-  const [showStash, setShowStash] = useState(false);
-  const [stashMessage, setStashMessage] = useState('');
-  const [stashUntracked, setStashUntracked] = useState(false);
-  const [showMerge, setShowMerge] = useState(false);
 
   const enabled = Boolean(session);
   const status = useQuery({ ...trpc.git.status.queryOptions(), enabled });
@@ -210,6 +210,28 @@ export function GitPanel() {
   }, [autofetch, autofetchPeriodMs, enabled]);
   const pull = useMutation(trpc.git.pull.mutationOptions(remoteAction('Pulled')));
   const push = useMutation(trpc.git.push.mutationOptions(remoteAction('Pushed')));
+  const stashPush = useMutation(
+    trpc.git.stashPush.mutationOptions({
+      onSuccess: async (data) => {
+        setShowStash(false);
+        setStashMessage('');
+        toast.add({ title: 'Stash', description: data.output });
+        await invalidateGit();
+      },
+      onError,
+    }),
+  );
+  const stashPop = useMutation(trpc.git.stashPop.mutationOptions(remoteAction('Stash pop')));
+  const mergeBranch = useMutation(
+    trpc.git.merge.mutationOptions({
+      onSuccess: async (data) => {
+        setShowMerge(false);
+        toast.add({ title: `Merged ${data.branch}`, description: data.output });
+        await invalidateGit();
+      },
+      onError,
+    }),
+  );
   const remoteBusy = fetchRemote.isPending || pull.isPending || push.isPending;
 
   // Sidebar Source Control clicks park a diff selection + open this
@@ -504,6 +526,24 @@ export function GitPanel() {
       },
     },
     context: [
+      {
+        id: 'git.stash',
+        label: t('contextBus.stashChanges', { defaultValue: 'Stash changes…' }),
+        disabled: !session,
+        onSelect: () => setShowStash(true),
+      },
+      {
+        id: 'git.stash-pop',
+        label: t('contextBus.stashPop', { defaultValue: 'Stash pop (latest)' }),
+        disabled: !session || stashPop.isPending,
+        onSelect: () => stashPop.mutate(undefined),
+      },
+      {
+        id: 'git.merge',
+        label: t('contextBus.mergeBranch', { defaultValue: 'Merge branch…' }),
+        disabled: !session,
+        onSelect: () => setShowMerge(true),
+      },
       {
         id: 'git.fetch',
         label: 'Fetch',
@@ -894,22 +934,3 @@ function DiffView({ selected, view }: { selected: SelectedDiff; view: 'side' | '
     />
   );
 }
-  // git.autofetch: silent interval fetch while this panel is mounted;
-  // errors stay silent so an offline remote cannot spam toasts. Fetch
-  // once on mount too, then on the configured period.
-      onError: () => {},
-  const silentFetchRef = silentFetch.mutate;
-    silentFetchRef();
-    const timer = setInterval(() => silentFetchRef(), autofetchPeriodMs);
-  }, [autofetch, autofetchPeriodMs, enabled, silentFetchRef]);
-  // git.autofetch: silent fetch on mount + period while mounted.
-        id: 'git.stash',
-        label: t('contextBus.stashChanges', { defaultValue: 'Stash changes…' }),
-        onSelect: () => setShowStash(true),
-        id: 'git.stash-pop',
-        label: t('contextBus.stashPop', { defaultValue: 'Stash pop (latest)' }),
-        disabled: !session || stashPop.isPending,
-        onSelect: () => stashPop.mutate(undefined),
-        id: 'git.merge',
-        label: t('contextBus.mergeBranch', { defaultValue: 'Merge branch…' }),
-        onSelect: () => setShowMerge(true),
