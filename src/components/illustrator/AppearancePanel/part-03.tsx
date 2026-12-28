@@ -388,7 +388,7 @@ export function GraphicStylesPanel({
         className="h-7 text-xs"
         onChange={(event) => setQuery(event.target.value)}
       />
-      <p className="text-[11px] text-muted-foreground">
+      <p className="text-caption text-muted-foreground">
         Click applies the style's scope, Alt-click inverts it (replace ↔ add).
       </p>
       {styles.length === 0 && (
@@ -433,7 +433,7 @@ export function GraphicStylesPanel({
                 <Button
                   size="sm"
                   variant="ghost"
-                  className="h-6 px-1 text-[11px]"
+                  className="h-6 px-1 text-caption"
                   onClick={() => onDoc(duplicateGraphicStyle(doc, style.id))}
                 >
                   Duplicate
@@ -443,7 +443,7 @@ export function GraphicStylesPanel({
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="h-6 px-1 text-[11px]"
+                      className="h-6 px-1 text-caption"
                       aria-expanded={editing}
                       onClick={() => setEditingId(editing ? null : style.id)}
                     >
@@ -452,7 +452,7 @@ export function GraphicStylesPanel({
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="h-6 px-1 text-[11px]"
+                      className="h-6 px-1 text-caption"
                       disabled={!node}
                       onClick={() => {
                         if (node) {
@@ -466,7 +466,7 @@ export function GraphicStylesPanel({
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="h-6 px-1 text-[11px]"
+                      className="h-6 px-1 text-caption"
                       onClick={() => onDoc(deleteGraphicStyle(doc, style.id))}
                     >
                       Delete
@@ -555,7 +555,7 @@ export function GraphicStylesPanel({
           aria-invalid={libraryJsonError ? true : undefined}
           aria-describedby={libraryJsonError ? 'illustrator-style-library-json-error' : undefined}
           placeholder="Paste a dockflow-graphic-styles library JSON to import…"
-          className="h-20 w-full rounded border bg-background p-1 text-[11px]"
+          className="h-20 w-full rounded border bg-background p-1 text-caption"
           onChange={(event) => setLibraryJson(event.target.value)}
         />
         {libraryJsonError ? (

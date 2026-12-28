@@ -128,12 +128,12 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
                 style={{ background: theme.background, color: theme.text }}
               >
                 <span
-                  className="block truncate text-[11px] font-bold"
+                  className="block truncate text-caption font-bold"
                   style={{ fontFamily: theme.headingFont }}
                 >
                   {theme.name}
                 </span>
-                <span className="block truncate text-[10px]" style={{ fontFamily: theme.bodyFont }}>
+                <span className="block truncate text-mini" style={{ fontFamily: theme.bodyFont }}>
                   Aa
                 </span>
                 <span className="mt-0.5 block h-1 rounded" style={{ background: theme.accent }} />
@@ -259,7 +259,7 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
       </h4>
       <div className="grid grid-cols-2 gap-1">
         {THEME_COLOR_SLOTS.map((slot, i) => (
-          <div key={slot} className="flex flex-col gap-0.5 text-[11px] text-muted-foreground">
+          <div key={slot} className="flex flex-col gap-0.5 text-caption text-muted-foreground">
             {slot}
             <ColorPicker
               value={themeColors(deck.theme)[i] ?? '#000000'}

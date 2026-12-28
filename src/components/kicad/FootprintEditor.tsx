@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { KICAD_FOOTPRINT_GRID_STROKE_WIDTH_MM } from '@/lib/kicad/canvas-stroke-widths';
 import {
   DEFAULT_PCB_PREFERENCES,
   type PcbPreferences,
@@ -221,7 +222,7 @@ export function FootprintEditor({
                       y2={bounds.maxY + pad}
                       stroke="currentColor"
                       strokeOpacity={0.15}
-                      strokeWidth={0.02}
+                      strokeWidth={KICAD_FOOTPRINT_GRID_STROKE_WIDTH_MM}
                     />
                   ) : (
                     pcbGridPositions(
@@ -256,7 +257,7 @@ export function FootprintEditor({
                     y2={y}
                     stroke="currentColor"
                     strokeOpacity={0.15}
-                    strokeWidth={0.02}
+                    strokeWidth={KICAD_FOOTPRINT_GRID_STROKE_WIDTH_MM}
                   />
                 ))}
               {selected.graphics.map((graphic) => {

@@ -1,3 +1,4 @@
+import { SLIDE_FONT_SIZE } from './slide-font';
 import {
   blankDeck,
   makeSlide,
@@ -37,7 +38,7 @@ export function makeInsertTable(
     y: Math.max(0.6, (deck.heightIn - h) / 2),
     w,
     h,
-    fontSize: 18,
+    fontSize: SLIDE_FONT_SIZE.body,
     table: {
       headerRow: true,
       bandedRows: true,
@@ -73,7 +74,7 @@ export function drawnTableShape(
     y: rect.y,
     w: rect.w,
     h: rect.h,
-    fontSize: 18,
+    fontSize: SLIDE_FONT_SIZE.body,
     table: {
       headerRow: false,
       bandedRows: false,
@@ -516,7 +517,7 @@ export function buildPhotoAlbumDeck(
         w: deck.widthIn - 1.4,
         h: 1.4,
         text: deck.title,
-        fontSize: 44,
+        fontSize: SLIDE_FONT_SIZE.display,
         bold: true,
         color: '#ffffff',
         align: 'center',
@@ -562,7 +563,7 @@ export function buildPhotoAlbumDeck(
             w: cellW - 0.3,
             h: captionH,
             text: image.caption,
-            fontSize: 16,
+            fontSize: SLIDE_FONT_SIZE.small,
             align: 'center',
           }),
         );

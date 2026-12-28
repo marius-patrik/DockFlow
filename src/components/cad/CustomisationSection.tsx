@@ -97,7 +97,7 @@ export function CustomisationSection({
         <SlidersHorizontal className="size-3.5" /> Customisation & API
       </div>
 
-      <label className="block text-[11px] text-muted-foreground">
+      <label className="block text-caption text-muted-foreground">
         Toolbar pins — workspace
         <select
           className={selectClass}
@@ -125,7 +125,7 @@ export function CustomisationSection({
         )}
       </ul>
 
-      <div className="text-[11px] font-medium text-muted-foreground">
+      <div className="text-caption font-medium text-muted-foreground">
         Shortcut bar (S) — {customisation.shortcutBar.length} commands
       </div>
       <ul className="max-h-28 space-y-0.5 overflow-auto">
@@ -139,7 +139,7 @@ export function CustomisationSection({
         )}
       </ul>
 
-      <label className="block text-[11px] text-muted-foreground">
+      <label className="block text-caption text-muted-foreground">
         Marking menu — context
         <select
           className={selectClass}
@@ -167,7 +167,7 @@ export function CustomisationSection({
         )}
       </ul>
 
-      <label className="block text-[11px] text-muted-foreground">
+      <label className="block text-caption text-muted-foreground">
         Mouse / navigation preset
         <select
           className={selectClass}
@@ -185,7 +185,7 @@ export function CustomisationSection({
       </label>
 
       <div className="grid grid-cols-2 gap-1">
-        <label className="text-[11px] text-muted-foreground">
+        <label className="text-caption text-muted-foreground">
           Units
           <select
             className={selectClass}
@@ -204,7 +204,7 @@ export function CustomisationSection({
             ))}
           </select>
         </label>
-        <label htmlFor="cad-pref-precision" className="text-[11px] text-muted-foreground">
+        <label htmlFor="cad-pref-precision" className="text-caption text-muted-foreground">
           Precision
           <NumericInput
             className="h-7 text-xs"
@@ -217,7 +217,7 @@ export function CustomisationSection({
             }
           />
         </label>
-        <label className="text-[11px] text-muted-foreground">
+        <label className="text-caption text-muted-foreground">
           Graphics quality
           <select
             className={selectClass}
@@ -239,7 +239,7 @@ export function CustomisationSection({
             ))}
           </select>
         </label>
-        <label htmlFor="cad-pref-autosave" className="text-[11px] text-muted-foreground">
+        <label htmlFor="cad-pref-autosave" className="text-caption text-muted-foreground">
           Autosave (s)
           <NumericInput
             className="h-7 text-xs"
@@ -253,7 +253,7 @@ export function CustomisationSection({
             }
           />
         </label>
-        <label htmlFor="cad-pref-material" className="text-[11px] text-muted-foreground">
+        <label htmlFor="cad-pref-material" className="text-caption text-muted-foreground">
           Default material
           <Input
             className="h-7 text-xs"
@@ -267,7 +267,7 @@ export function CustomisationSection({
             }
           />
         </label>
-        <label className="text-[11px] text-muted-foreground">
+        <label className="text-caption text-muted-foreground">
           Thread standard
           <select
             className={selectClass}
@@ -287,7 +287,7 @@ export function CustomisationSection({
             <option value="bspt">BSPT</option>
           </select>
         </label>
-        <label htmlFor="cad-pref-snap" className="text-[11px] text-muted-foreground">
+        <label htmlFor="cad-pref-snap" className="text-caption text-muted-foreground">
           Snap increment mm
           <NumericInput
             className="h-7 text-xs"
@@ -300,7 +300,7 @@ export function CustomisationSection({
             }
           />
         </label>
-        <label htmlFor="cad-pref-viewport-bg" className="text-[11px] text-muted-foreground">
+        <label htmlFor="cad-pref-viewport-bg" className="text-caption text-muted-foreground">
           Viewport background (blank = theme)
           <Input
             className="h-7 text-xs"
@@ -344,22 +344,22 @@ export function CustomisationSection({
           Snapping
         </label>
       </div>
-      <p className="text-[11px] text-muted-foreground">
+      <p className="text-caption text-muted-foreground">
         Keybindings use Fusion defaults (L/C/E/Q/S…) and rebind in Settings → Keybindings with
         conflict detection. Workspace layouts persist per account via the shell layout system.
       </p>
 
-      <div className="text-[11px] font-medium text-muted-foreground">
+      <div className="text-caption font-medium text-muted-foreground">
         Add-ins ({customisation.addIns.length})
       </div>
       <FormErrorSummary errors={manifestErrors} />
-      <label htmlFor="cad-addin-manifest" className="block text-[11px] text-muted-foreground">
+      <label htmlFor="cad-addin-manifest" className="block text-caption text-muted-foreground">
         Add-in manifest JSON
         <RequiredMark />
       </label>
       <textarea
         id="cad-addin-manifest"
-        className="h-20 w-full rounded-md border border-border bg-background px-2 py-1 font-mono text-[11px]"
+        className="h-20 w-full rounded-md border border-border bg-background px-2 py-1 font-mono text-caption"
         placeholder='{"id":"gear-tools","name":"Gear Tools","commands":[{"id":"gear.create","label":"Create gear","workspace":"solid"}]}'
         value={manifest}
         aria-required
@@ -410,12 +410,12 @@ export function CustomisationSection({
         Register add-in
       </Button>
 
-      <div className="text-[11px] font-medium text-muted-foreground">
+      <div className="text-caption font-medium text-muted-foreground">
         Script console (sandboxed)
       </div>
-      <pre className="whitespace-pre-wrap text-[10px] text-muted-foreground">{CAD_SCRIPT_HELP}</pre>
+      <pre className="whitespace-pre-wrap text-mini text-muted-foreground">{CAD_SCRIPT_HELP}</pre>
       <textarea
-        className="h-24 w-full rounded-md border border-border bg-background px-2 py-1 font-mono text-[11px]"
+        className="h-24 w-full rounded-md border border-border bg-background px-2 py-1 font-mono text-caption"
         aria-label="CAD script"
         value={script}
         onChange={(event) => setScript(event.target.value)}
@@ -479,7 +479,7 @@ export function CustomisationSection({
         </Button>
       </div>
       {output && (
-        <pre className="whitespace-pre-wrap rounded-md bg-muted/50 px-2 py-1 text-[11px]">
+        <pre className="whitespace-pre-wrap rounded-md bg-muted/50 px-2 py-1 text-caption">
           {output}
         </pre>
       )}

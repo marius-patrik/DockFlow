@@ -42,7 +42,7 @@ export function EditorSettingsPreview({ values }: { values: SettingsValues }) {
         aria-label={t('panelUx.editorPreview.label', {
           defaultValue: 'Sample code rendered with the current editor settings',
         })}
-        className="flex gap-3 overflow-hidden px-3 py-2 text-[13px]"
+        className="flex gap-3 overflow-hidden px-3 py-2 text-sm"
         style={{
           fontFamily: model.fontFamily,
           fontVariantLigatures: model.fontLigatures ? 'normal' : 'none',

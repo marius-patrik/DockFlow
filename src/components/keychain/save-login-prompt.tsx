@@ -31,7 +31,7 @@ export function SaveLoginPrompt({
       <DialogContent>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Key className="size-[18px]" />
+            <Key className="size-(--icon-size-lg)" />
             {candidate?.reason === 'changed'
               ? t('keychain.autofill.updateTitle', { defaultValue: 'Update saved password?' })
               : t('keychain.autofill.saveTitle', { defaultValue: 'Save this login?' })}

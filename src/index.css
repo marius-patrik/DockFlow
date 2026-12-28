@@ -38,6 +38,21 @@
   /* Mirrors BREAKPOINT_MIN_WIDTH.standard (src/lib/responsive/resolve-breakpoint.ts):
      max-standard: sheds below the standard window width. */
   --breakpoint-standard: 960px;
+  /* Status-bar priority shedding tiers (status-item-shed-class.ts). */
+  --breakpoint-status-shed-sm: 560px;
+  --breakpoint-status-shed-md: 760px;
+  --breakpoint-status-shed-lg: 980px;
+  /* Named layout sizes: content-driven widths/heights that are not
+     spacing-scale steps. */
+  --layout-slide-max-width: 1600px;
+  --layout-music-stats-min-width: 560px;
+  --layout-projects-table-min-width: 640px;
+  --row-music-compact-height: 40px;
+  --row-music-height: 52px;
+  --qr-code-size: 120px;
+  --input-group-button-inset: -0.3rem;
+  --input-group-kbd-inset: -0.15rem;
+  --diagram-diamond-inset: 18%;
   --text-micro: calc(9 / 14 * 1rem);
   --text-mini: calc(10 / 14 * 1rem);
   --text-caption: calc(11 / 14 * 1rem);
@@ -59,6 +74,9 @@
   --text-4xl--line-height: 1.2;
   --text-display: calc(40 / 14 * 1rem);
   --text-display--line-height: 1.15;
+  /* Relative step for inline code / document header-footer text,
+     sized against the surrounding document text, not the UI root. */
+  --text-relative-sm: 0.85em;
   /* Weight / tracking / leading tokens: Tailwind's font-*, tracking-*
      and leading-* utilities resolve through these vars, so a profile
      layer or theme-editor override re-weights/re-tracks the whole UI
@@ -77,11 +95,20 @@
   --tracking-label: 0em;
   --tracking-body: 0em;
   --tracking-code: 0.2em;
+  --tracking-spread: 0.5em;
   --leading-ui: 1.4;
   --leading-prose: 1.625;
   --leading-code: 1.5;
   --leading-list: 1.45;
   --leading-flat: 1;
+  --leading-compact: 1.25;
+  --leading-kbd: 1.2;
+  /* Fixed badge/row line boxes: count badges and single-line rows
+     keep a stable height regardless of the text step inside. */
+  --leading-badge: 0.875rem;
+  --leading-badge-compact: 0.75rem;
+  --leading-caption: 1rem;
+  --leading-row: 1.25rem;
   --font-serif: Georgia, "Times New Roman", serif;
   --font-display: var(--font-sans);
   /* Icon scale: exactly three shared tokens (docs/plans/icon-size-tokens.md).
@@ -567,6 +594,8 @@ svg.lucide.size-4,
   --inspector-section-header-letter-spacing: 0.025em;
   --inspector-section-header-color: var(--muted-foreground);
   --inspector-label-font-size: 0.75rem;
+  --sidebar-menu-button-font-size: 0.8125rem;
+  --account-avatar-fallback-font-size: 0.625rem;
   --inspector-control-radius: var(--radius-sm);
   /* Sidebar material (§M): chains into the shell material; tint
      transparent = stock (shell background shows through). */
@@ -1587,7 +1616,7 @@ html[data-touch-mode="on"] {
   height: var(--list-row-height);
 }
 [data-sidebar="menu-button"] {
-  font-size: 0.8125rem;
+  font-size: var(--sidebar-menu-button-font-size);
 }
 [data-sidebar="menu-button"] > span {
   min-width: 0;
@@ -1813,7 +1842,7 @@ html[data-touch-mode="on"] {
 }
 [data-collapsible="icon"] [data-shell-element="account-menu"] [data-slot="avatar-fallback"] {
   border-radius: 999px;
-  font-size: 0.625rem;
+  font-size: var(--account-avatar-fallback-font-size);
 }
 /* Badges (git count / open dot) have no room in the rail; the tooltip
    and active state carry the information instead. */
@@ -1988,7 +2017,7 @@ html[data-touch-mode="on"] {
 ) {
   flex-wrap: nowrap;
   white-space: nowrap;
-  line-height: 1.25rem;
+  line-height: var(--leading-row);
 }
 :is(
     [data-slot="dropdown-menu-item"],
@@ -5635,7 +5664,7 @@ html[data-window-controls="windows"] {
   padding-block: var(--tooltip-kbd-padding-y);
   font-family: var(--font-mono);
   font-size: var(--tooltip-kbd-font-size);
-  line-height: 1.2;
+  line-height: var(--leading-kbd);
   white-space: nowrap;
 }
 

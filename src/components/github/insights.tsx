@@ -52,7 +52,7 @@ function Stat({ label, value }: { label: string; value: string | number }) {
   return (
     <div className="grid gap-0.5">
       <span className="text-base font-semibold">{value}</span>
-      <span className="text-[11px] text-muted-foreground">{label}</span>
+      <span className="text-caption text-muted-foreground">{label}</span>
     </div>
   );
 }
@@ -359,7 +359,7 @@ export function InsightsTab({ fullName }: { fullName: string }) {
                 <div key={fork.fullName} className="flex min-w-0 items-center gap-2 text-sm">
                   <UserChip user={fork.owner} />
                   <span className="min-w-0 truncate">{fork.fullName}</span>
-                  <Badge variant="outline" className="shrink-0 px-1.5 text-[10px]">
+                  <Badge variant="outline" className="shrink-0 px-1.5 text-mini">
                     {fork.defaultBranch}
                   </Badge>
                   <span className="ml-auto shrink-0 text-xs text-muted-foreground">

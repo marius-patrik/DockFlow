@@ -371,7 +371,7 @@ export function DependenciesSection({ fullName }: { fullName: string }) {
           </>
         ) : (
           <>
-            <pre className="max-h-56 overflow-auto rounded-md bg-muted/40 px-3 py-2 font-mono text-[11px] leading-prose">
+            <pre className="max-h-56 overflow-auto rounded-md bg-muted/40 px-3 py-2 font-mono text-caption leading-prose">
               {config.data.config.content}
             </pre>
             {config.data.problems.map((problem) => (
@@ -655,7 +655,7 @@ export function BypassRequestsSection({ fullName }: { fullName: string }) {
                 </span>
               </div>
               {request.locations.length ? (
-                <p className="font-mono text-[11px] text-muted-foreground">
+                <p className="font-mono text-caption text-muted-foreground">
                   {request.locations.join('\n')}
                 </p>
               ) : null}

@@ -82,7 +82,7 @@ export function FontFamilyControl({
       ) : null}
       <p
         data-font-preview
-        className="truncate rounded-md border border-border bg-muted/40 px-2 py-1.5 text-[13px]"
+        className="truncate rounded-md border border-border bg-muted/40 px-2 py-1.5 text-sm"
         style={{ fontFamily: state.previewFamily }}
       >
         {'const dockflow = () => 0O1lI => != ==='}

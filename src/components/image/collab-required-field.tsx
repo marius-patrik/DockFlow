@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { FormErrorSummary, RequiredMark } from '@/components/FormErrorSummary';
 import type { FormFieldError } from '@/lib/form-errors/form-error-types';
 
-const labelCls = 'text-[11px] opacity-70';
+const labelCls = 'text-caption opacity-70';
 const inputCls = 'rounded border bg-transparent px-1 py-0.5 text-xs';
 const rowCls = 'flex flex-wrap items-center gap-1 text-xs';
 

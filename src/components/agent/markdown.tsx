@@ -53,7 +53,7 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
       nodes.push(
         <code
           key={key}
-          className="rounded bg-muted px-1 py-0.5 font-mono text-[0.85em] break-words"
+          className="rounded bg-muted px-1 py-0.5 font-mono text-relative-sm break-words"
         >
           {code}
         </code>,
@@ -333,7 +333,7 @@ function MarkdownBlock({
       const tableKey = key();
       blocks.push(
         <div key={tableKey} className="overflow-x-auto rounded-md border border-border">
-          <table className="w-full border-collapse text-[13px]">
+          <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="bg-muted/60">
                 {withContentKeys(header, (cell) => cell).map(({ key, item: cell }, cellIndex) => (

@@ -6,6 +6,8 @@ import { Input } from '@/components/ui/input';
 import type { Board, BoardGraphic } from '@/lib/kicad/board';
 import {
   analyseOutline,
+  BOARD_TEXT_FONT_SIZE_MM,
+  BOARD_TEXTBOX_FONT_SIZE_MM,
   convertGraphicToOutline,
   createGraphic,
   dimensionGeometry,
@@ -64,8 +66,11 @@ export function GraphicsSection({
         }),
       );
     else if (kind === 'text')
-      add(createGraphic({ ...base, kind, text, fontSize: 1.5, thickness: 0.2 }));
-    else if (kind === 'textbox') add(createGraphic({ ...base, kind, text, fontSize: 1.2 }));
+      add(
+        createGraphic({ ...base, kind, text, fontSize: BOARD_TEXT_FONT_SIZE_MM, thickness: 0.2 }),
+      );
+    else if (kind === 'textbox')
+      add(createGraphic({ ...base, kind, text, fontSize: BOARD_TEXTBOX_FONT_SIZE_MM }));
     else add(createGraphic({ ...base, kind }));
     setMessage(`Added ${kind} on ${layer}`);
   };

@@ -11,12 +11,13 @@ export const DIAGRAM_VISUAL_CSS = `
   --xy-controls-button-border-color-default: var(--border);
   --xy-minimap-background-color-default: var(--popover);
   --xy-attribution-background-color-default: transparent;
+  --diagram-attribution-font-size: 10px;
 }
 /* Attribution stays visible: hiding it (proOptions.hideAttribution) is
    reserved for React Flow Pro subscribers. Keep it small and quiet. */
 .diagram-visual .react-flow__attribution {
   color: var(--muted-foreground);
-  font-size: 10px;
+  font-size: var(--diagram-attribution-font-size);
   opacity: 0.6;
   padding: 1px 4px;
 }

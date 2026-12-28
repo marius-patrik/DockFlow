@@ -314,7 +314,7 @@ export function ProjectDetail({
         <div className="grid gap-3 p-3">
           {layout === 'table' ? (
             <div className="overflow-x-auto rounded-md border border-border">
-              <table className="w-full min-w-[640px] text-left text-sm">
+              <table className="w-full min-w-(--layout-projects-table-min-width) text-left text-sm">
                 <thead className="bg-muted/40 text-xs text-muted-foreground">
                   <tr>
                     <th className="px-2 py-1.5 font-medium">
@@ -333,7 +333,7 @@ export function ProjectDetail({
                     <tr key={item.id} className="border-t border-border align-top">
                       <td className="max-w-72 px-2 py-1.5">
                         <span className="font-medium">{item.content.title}</span>
-                        <span className="block text-[11px] text-muted-foreground">
+                        <span className="block text-caption text-muted-foreground">
                           {item.content.kind === 'draft'
                             ? t('repository.projectsPage.kindDraft')
                             : item.content.kind === 'pull'
@@ -380,7 +380,7 @@ export function ProjectDetail({
                 >
                   <h3 className="flex items-center gap-2 text-xs font-semibold tracking-wide uppercase">
                     {projectColumnLabel(t, column.label)}
-                    <Badge variant="secondary" className="text-[10px]">
+                    <Badge variant="secondary" className="text-mini">
                       {column.items.length}
                     </Badge>
                   </h3>
@@ -488,7 +488,7 @@ export function ProjectDetail({
                       setRenameValues((values) => ({ ...values, [field.id]: event.target.value }))
                     }
                   />
-                  <Badge variant="secondary" className="text-[10px]">
+                  <Badge variant="secondary" className="text-mini">
                     {projectFieldTypeLabel(t, field.dataType)}
                   </Badge>
                   <span className="text-xs text-muted-foreground">
@@ -676,7 +676,7 @@ export function ProjectDetail({
                   workflows.map((workflow) => (
                     <span key={workflow.id} className="flex items-center gap-2">
                       {workflow.name}
-                      <Badge variant="secondary" className="text-[10px]">
+                      <Badge variant="secondary" className="text-mini">
                         {workflow.enabled
                           ? t('repository.projectsPage.enabled')
                           : t('repository.projectsPage.disabled')}

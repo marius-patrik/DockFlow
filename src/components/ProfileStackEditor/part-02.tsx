@@ -695,7 +695,7 @@ export function ProfileStackEditor() {
                 className="flex items-center gap-1.5 rounded-md border border-border px-2 py-1 text-xs hover:bg-accent"
                 onClick={() => setMapIcon(`custom:${entry.id}`)}
               >
-                <CustomSvgIcon svg={entry.svg} size={16} /> custom:{entry.id}
+                <CustomSvgIcon svg={entry.svg} /> custom:{entry.id}
               </button>
             ))}
         </div>

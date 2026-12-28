@@ -56,6 +56,10 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       area: 'index.css',
       count: 1,
     },
+    {
+      area: 'lib',
+      count: 1,
+    },
   ],
   '--font-weight-medium': [
     {
@@ -64,6 +68,10 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     },
   ],
   '--font-weight-normal': [
+    {
+      area: 'components',
+      count: 1,
+    },
     {
       area: 'index.css',
       count: 1,
@@ -335,9 +343,21 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 2,
     },
   ],
+  '--leading-kbd': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
   '--leading-list': [
     {
       area: 'ux-foundations.css',
+      count: 1,
+    },
+  ],
+  '--leading-row': [
+    {
+      area: 'index.css',
       count: 1,
     },
   ],
@@ -479,24 +499,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     {
       area: 'index.css',
       count: 2,
-    },
-  ],
-  '--menu-row-font-size': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--menu-row-gap': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--menu-row-min-height': [
-    {
-      area: 'index.css',
-      count: 1,
     },
   ],
 };

@@ -568,7 +568,7 @@ export function IssueRelations({ owner, repo, number, title, navigate }: IssueRe
           >
             <MessagesSquare className="size-3.5" /> {t('repository.relations.convertToDiscussion')}
           </Button>
-          <span className="text-[11px] text-muted-foreground">
+          <span className="text-caption text-muted-foreground">
             {t('repository.relations.convertNote')}
           </span>
         </span>

@@ -637,7 +637,7 @@ export function MusicResidencyView({
                 {track.badges.kinds.map((kind) => (
                   <span
                     key={kind}
-                    className="rounded border px-1.5 py-0.5 text-[11px] text-muted-foreground"
+                    className="rounded border px-1.5 py-0.5 text-caption text-muted-foreground"
                   >
                     {kind === 'client' ? (
                       <MonitorSmartphone className="mr-0.5 inline size-3" />
@@ -648,7 +648,7 @@ export function MusicResidencyView({
                   </span>
                 ))}
                 {track.badges.copyCount > 1 ? (
-                  <span className="rounded border px-1.5 py-0.5 text-[11px]">
+                  <span className="rounded border px-1.5 py-0.5 text-caption">
                     ×{track.badges.copyCount}
                   </span>
                 ) : null}

@@ -4,6 +4,14 @@ import { gradientAnnotator } from '@/lib/illustrator/gradients';
 import { livePaintHit } from '@/lib/illustrator/live-paint';
 import { flattenSubpath, nodeBounds, nodeSubpaths, type Vec } from '@/lib/illustrator/model';
 import {
+  ILLUSTRATOR_GRID_MAJOR_STROKE_WIDTH,
+  ILLUSTRATOR_GRID_MINOR_STROKE_WIDTH,
+  ILLUSTRATOR_HOVER_ANCHOR_STROKE_WIDTH,
+  ILLUSTRATOR_OVERLAY_STROKE_WIDTH,
+  ILLUSTRATOR_SEGMENT_BOTH_ENDS_STROKE_WIDTH,
+  ILLUSTRATOR_THIN_OVERLAY_STROKE_WIDTH,
+} from '@/lib/illustrator/overlay-stroke-widths';
+import {
   vectorGridInFront,
   vectorGridSpacing,
   vectorGridSubdivisions,
@@ -99,7 +107,11 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
                           x2={b.x}
                           y2={b.y}
                           stroke="#4f8ff7"
-                          strokeWidth={segment.bothEnds ? 2.5 : 1.5}
+                          strokeWidth={
+                            segment.bothEnds
+                              ? ILLUSTRATOR_SEGMENT_BOTH_ENDS_STROKE_WIDTH
+                              : ILLUSTRATOR_OVERLAY_STROKE_WIDTH
+                          }
                         />
                       );
                     })}
@@ -140,7 +152,7 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
                           height={11}
                           fill="none"
                           stroke="#e8590c"
-                          strokeWidth={2}
+                          strokeWidth={ILLUSTRATOR_HOVER_ANCHOR_STROKE_WIDTH}
                         />
                       );
                     })()}
@@ -201,7 +213,7 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
                       r={5}
                       fill={mp.color}
                       stroke="white"
-                      strokeWidth={1.5}
+                      strokeWidth={ILLUSTRATOR_OVERLAY_STROKE_WIDTH}
                     />
                   );
                 })}
@@ -213,7 +225,14 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
           const b = px(annotator.end);
           return (
             <g pointerEvents="none">
-              <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#4f8ff7" strokeWidth={1.5} />
+              <line
+                x1={a.x}
+                y1={a.y}
+                x2={b.x}
+                y2={b.y}
+                stroke="#4f8ff7"
+                strokeWidth={ILLUSTRATOR_OVERLAY_STROKE_WIDTH}
+              />
               <circle cx={a.x} cy={a.y} r={4} fill="white" stroke="#4f8ff7" />
               <circle cx={b.x} cy={b.y} r={4} fill="white" stroke="#4f8ff7" />
               {annotator.stops.map((s) => {
@@ -226,7 +245,7 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
                     r={6}
                     fill={s.color}
                     stroke="white"
-                    strokeWidth={1.5}
+                    strokeWidth={ILLUSTRATOR_OVERLAY_STROKE_WIDTH}
                   />
                 );
               })}
@@ -355,7 +374,7 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
                   fill={paintOptions.fillColor}
                   fillOpacity={0.35}
                   stroke="#e8590c"
-                  strokeWidth={1.5}
+                  strokeWidth={ILLUSTRATOR_OVERLAY_STROKE_WIDTH}
                 />
               ))}
               {edge && (
@@ -363,7 +382,10 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
                   points={edge.points.map(toScreen).join(' ')}
                   fill="none"
                   stroke="#e8590c"
-                  strokeWidth={Math.max(2, edge.weight * view.scale)}
+                  strokeWidth={Math.max(
+                    ILLUSTRATOR_HOVER_ANCHOR_STROKE_WIDTH,
+                    edge.weight * view.scale,
+                  )}
                 />
               )}
             </g>
@@ -377,7 +399,7 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
             .join(' ')}
           fill="none"
           stroke="#e8590c"
-          strokeWidth={1.5}
+          strokeWidth={ILLUSTRATOR_OVERLAY_STROKE_WIDTH}
           strokeDasharray="5 4"
           pointerEvents="none"
         />
@@ -393,7 +415,7 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
               .join(' ')}
             fill="none"
             stroke={vectorGuideColor(vectorPrefs, doc.viewPrefs.guideColor)}
-            strokeWidth={1}
+            strokeWidth={ILLUSTRATOR_THIN_OVERLAY_STROKE_WIDTH}
             strokeDasharray={vectorGuideDash(vectorPrefs, doc.viewPrefs.guideStyle)}
             pointerEvents="none"
           />
@@ -405,7 +427,7 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
             y1={guide.position * view.scale + view.offsetY}
             y2={guide.position * view.scale + view.offsetY}
             stroke={vectorGuideColor(vectorPrefs, doc.viewPrefs.guideColor)}
-            strokeWidth={1}
+            strokeWidth={ILLUSTRATOR_THIN_OVERLAY_STROKE_WIDTH}
             strokeDasharray={vectorGuideDash(vectorPrefs, doc.viewPrefs.guideStyle)}
           />
         ) : (
@@ -416,7 +438,7 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
             x1={guide.position * view.scale + view.offsetX}
             x2={guide.position * view.scale + view.offsetX}
             stroke={vectorGuideColor(vectorPrefs, doc.viewPrefs.guideColor)}
-            strokeWidth={1}
+            strokeWidth={ILLUSTRATOR_THIN_OVERLAY_STROKE_WIDTH}
             strokeDasharray={vectorGuideDash(vectorPrefs, doc.viewPrefs.guideStyle)}
           />
         ),
@@ -437,7 +459,11 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
               y2="100%"
               stroke={doc.viewPrefs.gridColor}
               strokeOpacity={line.major ? 0.55 : 0.25}
-              strokeWidth={line.major ? 1 : 0.5}
+              strokeWidth={
+                line.major
+                  ? ILLUSTRATOR_GRID_MAJOR_STROKE_WIDTH
+                  : ILLUSTRATOR_GRID_MINOR_STROKE_WIDTH
+              }
             />
           ) : (
             <line
@@ -448,7 +474,11 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
               y2={line.position * view.scale + view.offsetY}
               stroke={doc.viewPrefs.gridColor}
               strokeOpacity={line.major ? 0.55 : 0.25}
-              strokeWidth={line.major ? 1 : 0.5}
+              strokeWidth={
+                line.major
+                  ? ILLUSTRATOR_GRID_MAJOR_STROKE_WIDTH
+                  : ILLUSTRATOR_GRID_MINOR_STROKE_WIDTH
+              }
             />
           ),
         )}
@@ -467,7 +497,7 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
                   .join(' ')}
                 fill="none"
                 stroke="currentColor"
-                strokeWidth={1}
+                strokeWidth={ILLUSTRATOR_THIN_OVERLAY_STROKE_WIDTH}
               />
             )),
           )}

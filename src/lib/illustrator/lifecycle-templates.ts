@@ -4,6 +4,7 @@
  */
 import { collectNodes, createFromSpec, INTENT_PRESETS, specFromPreset } from './lifecycle';
 import { newId, normalizeDocument, type VectorDocument } from './model';
+import { ILLUSTRATOR_TEXT_FONT_SIZE } from './text';
 
 // --- Templates ---------------------------------------------------------
 export interface TemplateDef {
@@ -57,7 +58,7 @@ function templateDocument(
       text: headline,
       x: shapes[0]?.x ?? 40,
       y: (shapes[0]?.y ?? 40) + 24,
-      fontSize: 32,
+      fontSize: ILLUSTRATOR_TEXT_FONT_SIZE.templateHeadline,
       character: { fontFamily: 'Noto Sans' },
       appearance: {
         opacity: 1,

@@ -347,7 +347,7 @@ export function AssistantView({
             <ContextDestinationPicker />
             <Sparkles className="size-3.5" />
             <span className="font-medium text-foreground">{name}</span>
-            <Badge variant={available ? 'secondary' : 'destructive'} className="text-[10px]">
+            <Badge variant={available ? 'secondary' : 'destructive'} className="text-mini">
               {available ? 'bridge' : 'unavailable'}
             </Badge>
           </div>

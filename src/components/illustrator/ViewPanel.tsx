@@ -3,6 +3,7 @@ import { ColorPicker } from '@/components/ColorPicker';
 import { Button } from '@/components/ui/button';
 import { allArtboardsBounds } from '@/lib/illustrator/artboard-view';
 import type { Vec, VectorDocument } from '@/lib/illustrator/model';
+import { ILLUSTRATOR_OVERLAY_STROKE_WIDTH } from '@/lib/illustrator/overlay-stroke-widths';
 import {
   alignNodeToPixelGrid,
   applyPerspectivePreset,
@@ -158,7 +159,7 @@ export function ViewPanel({
             height={navigatorGeo.viewRect.height}
             fill="none"
             stroke="#e03131"
-            strokeWidth={1.5}
+            strokeWidth={ILLUSTRATOR_OVERLAY_STROKE_WIDTH}
           />
         </svg>
         <Num

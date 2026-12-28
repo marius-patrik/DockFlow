@@ -50,7 +50,7 @@ export function NodeLabel({
   }
   return (
     <span
-      className={cn('whitespace-pre-wrap break-words leading-tight', bold && 'font-medium')}
+      className={cn('whitespace-pre-wrap break-words leading-compact', bold && 'font-medium')}
       style={{ fontSize: fontSize ?? 13, color: color ?? 'var(--foreground)' }}
     >
       {label}

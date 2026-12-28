@@ -136,11 +136,11 @@ export function ExportPanelSections({ ctx }: { ctx: ExportPanelCtx }) {
                       disabled={locked}
                       onChange={(value) => persistEdits({ ...colourEdits, [row.colour]: value })}
                     />
-                    <span className="min-w-0 flex-1 truncate text-[11px]">
+                    <span className="min-w-0 flex-1 truncate text-caption">
                       {row.colour}
                       {current !== row.colour ? ` → ${current}` : ''} · {row.sources}
                     </span>
-                    <label className="flex items-center gap-0.5 text-[11px]">
+                    <label className="flex items-center gap-0.5 text-caption">
                       <input
                         type="checkbox"
                         checked={locked}
@@ -159,7 +159,7 @@ export function ExportPanelSections({ ctx }: { ctx: ExportPanelCtx }) {
                 );
               })}
             </div>
-            <p className="mt-1 text-[11px] text-muted-foreground">
+            <p className="mt-1 text-caption text-muted-foreground">
               {t('vectorWeb.colourTableHint')}
             </p>
           </div>

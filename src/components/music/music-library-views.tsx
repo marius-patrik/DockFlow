@@ -183,7 +183,7 @@ function TrackRows({
                   trackIds: [track.id],
                 })
               }
-              className={`flex items-center gap-3 rounded-md px-2 hover:bg-muted ${density === 'compact' ? 'h-[40px] py-1' : 'h-[52px] py-1.5'}`}
+              className={`flex items-center gap-3 rounded-md px-2 hover:bg-muted ${density === 'compact' ? 'h-(--row-music-compact-height) py-1' : 'h-(--row-music-height) py-1.5'}`}
             >
               <input
                 type="checkbox"

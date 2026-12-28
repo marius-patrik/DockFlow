@@ -337,7 +337,7 @@ export function RepoWatchSettings({
         }
       />
       {subscription.data ? (
-        <Badge variant="outline" className="text-[10px]">
+        <Badge variant="outline" className="text-mini">
           {t(`repository.inbox.${level}Badge`)}
         </Badge>
       ) : null}

@@ -49,7 +49,7 @@ export function KeychainSidebar({ records, search, newItem, lock }: KeychainSide
     >
       {icon}
       <span className="min-w-0 flex-1 truncate">{label}</span>
-      <span className="shrink-0 text-[11px] text-(--shell-foreground)/50">
+      <span className="shrink-0 text-caption text-(--shell-foreground)/50">
         {countKeychainCategory(records, category)}
       </span>
     </button>
@@ -138,7 +138,7 @@ export function KeychainSidebar({ records, search, newItem, lock }: KeychainSide
           <Trash2 className="size-4 shrink-0" />,
         )}
       </div>
-      <div className="flex shrink-0 items-center gap-2 border-t border-border px-2.5 py-1.5 text-[11px] text-(--shell-foreground)/60">
+      <div className="flex shrink-0 items-center gap-2 border-t border-border px-2.5 py-1.5 text-caption text-(--shell-foreground)/60">
         <span className="size-2 shrink-0 rounded-full bg-[var(--success)]" />
         <span className="min-w-0 flex-1 truncate">
           {t('keychain.statusUnlocked', {

@@ -51,7 +51,7 @@ function Toggle({
         aria-label={title}
         onClick={onClick}
         className={cn(
-          'rounded px-1 font-mono text-caption leading-5 text-muted-foreground hover:bg-accent',
+          'rounded px-1 font-mono text-caption leading-row text-muted-foreground hover:bg-accent',
           active && 'bg-accent text-accent-foreground outline outline-1 outline-ring',
         )}
       >

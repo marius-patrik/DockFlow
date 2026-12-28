@@ -215,7 +215,7 @@ function FormField({
         {field.required ? <span className="text-destructive"> *</span> : null}
       </span>
       {field.description ? (
-        <span className="text-[11px] text-muted-foreground">{field.description}</span>
+        <span className="text-caption text-muted-foreground">{field.description}</span>
       ) : null}
       {field.type === 'textarea' ? (
         <Textarea

@@ -3,6 +3,11 @@ import { PanelSidebar } from '@/components/PanelSidebar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
+  KICAD_SYMBOL_EDITOR_GRID_STROKE_WIDTH_MM,
+  KICAD_SYMBOL_GRAPHIC_STROKE_WIDTH_MM,
+  KICAD_SYMBOL_PIN_STROKE_WIDTH_MM,
+} from '@/lib/kicad/canvas-stroke-widths';
+import {
   DEFAULT_PCB_PREFERENCES,
   type PcbPreferences,
   pcbGridPositions,
@@ -213,7 +218,7 @@ export function SymbolEditor({
                       y2={-(bounds.minY - pad)}
                       stroke="currentColor"
                       strokeOpacity={0.15}
-                      strokeWidth={0.03}
+                      strokeWidth={KICAD_SYMBOL_EDITOR_GRID_STROKE_WIDTH_MM}
                     />
                   ) : (
                     pcbGridPositions(
@@ -244,7 +249,7 @@ export function SymbolEditor({
                       y2={-y}
                       stroke="currentColor"
                       strokeOpacity={0.15}
-                      strokeWidth={0.03}
+                      strokeWidth={KICAD_SYMBOL_EDITOR_GRID_STROKE_WIDTH_MM}
                     />
                   ),
                 )}
@@ -262,7 +267,7 @@ export function SymbolEditor({
                       height={Math.abs(b[1] - a[1])}
                       fill={graphic.fill === 'none' ? 'none' : 'var(--accent)'}
                       stroke={stroke}
-                      strokeWidth={0.15}
+                      strokeWidth={KICAD_SYMBOL_GRAPHIC_STROKE_WIDTH_MM}
                     />
                   );
                 }
@@ -275,7 +280,7 @@ export function SymbolEditor({
                       r={graphic.radius ?? 1}
                       fill="none"
                       stroke={stroke}
-                      strokeWidth={0.15}
+                      strokeWidth={KICAD_SYMBOL_GRAPHIC_STROKE_WIDTH_MM}
                     />
                   );
                 }
@@ -299,7 +304,7 @@ export function SymbolEditor({
                     points={graphic.points.map(([x, y]) => `${x},${-y}`).join(' ')}
                     fill={graphic.type === 'polygon' ? 'var(--accent)' : 'none'}
                     stroke={stroke}
-                    strokeWidth={0.15}
+                    strokeWidth={KICAD_SYMBOL_GRAPHIC_STROKE_WIDTH_MM}
                   />
                 );
               })}
@@ -315,7 +320,7 @@ export function SymbolEditor({
                       x2={bodyX}
                       y2={-bodyY}
                       stroke="currentColor"
-                      strokeWidth={0.12}
+                      strokeWidth={KICAD_SYMBOL_PIN_STROKE_WIDTH_MM}
                     />
                     {pin.graphicStyle === 'inverted' || pin.graphicStyle === 'inverted_clock' ? (
                       <circle
@@ -324,7 +329,7 @@ export function SymbolEditor({
                         r={0.4}
                         fill="none"
                         stroke="currentColor"
-                        strokeWidth={0.12}
+                        strokeWidth={KICAD_SYMBOL_PIN_STROKE_WIDTH_MM}
                       />
                     ) : null}
                     {pin.graphicStyle.includes('clock') ? (
@@ -332,7 +337,7 @@ export function SymbolEditor({
                         points={`${bodyX},${-bodyY - 0.6} ${bodyX + Math.cos(radians) * 0.8},${-bodyY} ${bodyX},${-bodyY + 0.6}`}
                         fill="none"
                         stroke="currentColor"
-                        strokeWidth={0.12}
+                        strokeWidth={KICAD_SYMBOL_PIN_STROKE_WIDTH_MM}
                       />
                     ) : null}
                     {pin.numberVisible ? (

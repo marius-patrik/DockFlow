@@ -438,7 +438,7 @@ export function DocumentViewBar({
                     key={op}
                     size="sm"
                     variant="ghost"
-                    className="h-5 px-1 text-[10px]"
+                    className="h-5 px-1 text-mini"
                     onClick={() => {
                       if (op === 'promote') setBlockLevel(entry.index, -1);
                       else if (op === 'demote') setBlockLevel(entry.index, 1);

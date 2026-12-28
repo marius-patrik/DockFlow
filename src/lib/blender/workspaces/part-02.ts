@@ -204,6 +204,9 @@ export function builtinWorkspaces(): BlenderWorkspace[] {
   });
 }
 
+/** Stock Blender UI font size (px). */
+export const BLENDER_DEFAULT_FONT_SIZE_PX = 11;
+
 export function defaultPreferences(): BlenderWorkspacePreferences {
   return {
     resolutionScale: 1,
@@ -214,7 +217,7 @@ export function defaultPreferences(): BlenderWorkspacePreferences {
     developerExtras: false,
     themePreset: 'blenderDark',
     keymapPreset: 'blender',
-    fontSize: 11,
+    fontSize: BLENDER_DEFAULT_FONT_SIZE_PX,
     uiFont: 'Inter',
     monoFont: 'JetBrains Mono',
     hinting: 'slight',

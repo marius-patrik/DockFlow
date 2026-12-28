@@ -31,10 +31,13 @@ const objectRef = z.object({
   objectId: z.string().min(1).max(100),
 });
 
+/** Glyphs are shaped at unit size and scaled by the text object. */
+const UNIT_FONT_SIZE = 1;
+
 async function shapeTextLines(text: BlenderText): Promise<ShapedTextLine[]> {
   const character = {
     fontFamily: text.fontFamily,
-    fontSize: 1,
+    fontSize: UNIT_FONT_SIZE,
     leading: 0,
     tracking: 0,
     baselineShift: 0,

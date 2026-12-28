@@ -151,7 +151,7 @@ export function DatabaseSidebar({
               <p
                 role="status"
                 data-db-connection-state={state.kind}
-                className={`px-0.5 text-[11px] ${
+                className={`px-0.5 text-caption ${
                   state.kind === 'failed' ? 'text-destructive' : 'text-(--shell-foreground)/60'
                 }`}
               >

@@ -23,6 +23,7 @@ export {
   pageSetupToSexpr,
   parseGraphic,
   parsePageSetup,
+  SCHEMATIC_TEXT_FONT_SIZE_MM,
 } from './schematic-graphics/part-01';
 
 export {

@@ -516,7 +516,7 @@ export function ExportPanel(props: ExportPanelProps) {
           </p>
         ))}
         {report.length > 0 && (
-          <pre className="max-h-48 overflow-auto rounded border p-2 text-[11px] whitespace-pre-wrap">
+          <pre className="max-h-48 overflow-auto rounded border p-2 text-caption whitespace-pre-wrap">
             {report.join('\n')}
           </pre>
         )}

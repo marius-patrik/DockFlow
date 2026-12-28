@@ -234,7 +234,7 @@ export function ShapesPanel({
       >
         Create shape
       </button>
-      <p className="text-[11px] text-muted-foreground">
+      <p className="text-caption text-muted-foreground">
         Drag on canvas with a shape tool: Alt draws from centre, Shift constrains, arrow keys adjust
         sides/radius, Space moves the shape in progress, ~ duplicates along the drag.
       </p>
@@ -352,7 +352,7 @@ export function ShapesPanel({
               ))}
             </>
           )}
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-caption text-muted-foreground">
             {Object.entries(shapeProperties(shape))
               .map(([k, v]) => `${k}: ${typeof v === 'number' ? Math.round(v * 100) / 100 : v}`)
               .join(' · ')}
@@ -370,7 +370,7 @@ export function ShapesPanel({
             />
             Use preview bounds (include stroke)
           </label>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-caption text-muted-foreground">
             Geometric bounds {Math.round(shapeBounds(shape).width)}×
             {Math.round(shapeBounds(shape).height)} · preview ({widestStrokeWidth(shape)}pt stroke){' '}
             {Math.round(shapeBounds(shape, 'preview', widestStrokeWidth(shape)).width)}×

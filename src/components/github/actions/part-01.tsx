@@ -547,7 +547,7 @@ export function ActionsTab({
                   <span className="min-w-0 flex-1 truncate font-medium">{runner.name}</span>
                   <span className="text-xs text-muted-foreground">{runner.os}</span>
                   {runner.labels.map((label) => (
-                    <Badge key={label} variant="secondary" className="px-1.5 text-[10px]">
+                    <Badge key={label} variant="secondary" className="px-1.5 text-mini">
                       {label}
                     </Badge>
                   ))}

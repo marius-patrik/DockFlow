@@ -102,7 +102,7 @@ export function AccessibilitySection({
       <div className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
         <Accessibility className="size-3.5" /> {t('cadA11y.title')}
       </div>
-      <p className="text-[11px] text-muted-foreground">{t('cadA11y.hint')}</p>
+      <p className="text-caption text-muted-foreground">{t('cadA11y.hint')}</p>
 
       {toggleRow(t('cadA11y.announce'), prefs.announce, (value) =>
         updatePrefs({ announce: value }),
@@ -114,7 +114,7 @@ export function AccessibilitySection({
         updatePrefs({ largeTargets: value }),
       )}
 
-      <label className="block text-[11px] text-muted-foreground">
+      <label className="block text-caption text-muted-foreground">
         {t('cadA11y.colourMap')}
         <select
           className={selectClass}
@@ -142,14 +142,14 @@ export function AccessibilitySection({
             />
           ))}
         </div>
-        <ul className="mt-0.5 flex justify-between text-[10px] text-muted-foreground">
+        <ul className="mt-0.5 flex justify-between text-mini text-muted-foreground">
           {legend.map((stop) => (
             <li key={stop.fraction}>{stop.label}</li>
           ))}
         </ul>
       </fieldset>
 
-      <label className="block text-[11px] text-muted-foreground">
+      <label className="block text-caption text-muted-foreground">
         {t('cadA11y.motion')}
         <select
           className={selectClass}
@@ -164,7 +164,7 @@ export function AccessibilitySection({
         </select>
       </label>
 
-      <label className="block text-[11px] text-muted-foreground">
+      <label className="block text-caption text-muted-foreground">
         {t('cadA11y.textScale')} — {Math.round(prefs.textScale * 100)}%
         <input
           type="range"
@@ -177,13 +177,13 @@ export function AccessibilitySection({
         />
       </label>
 
-      <div className="text-[11px] text-muted-foreground">
+      <div className="text-caption text-muted-foreground">
         {t('cadA11y.contrast')}:{' '}
         {contrast.allPass ? t('cadA11y.contrastPass') : t('cadA11y.contrastFail')} (
         {contrast.entries.map((entry) => `${entry.role} ${entry.ratio.toFixed(1)}:1`).join(', ')})
       </div>
 
-      <label htmlFor="cad-design-alt" className="block text-[11px] text-muted-foreground">
+      <label htmlFor="cad-design-alt" className="block text-caption text-muted-foreground">
         {t('cadA11y.designAlt')}
         <Input
           id="cad-design-alt"
@@ -196,7 +196,7 @@ export function AccessibilitySection({
         <label
           key={component.id}
           htmlFor={`cad-component-alt-${component.id}`}
-          className="block text-[11px] text-muted-foreground"
+          className="block text-caption text-muted-foreground"
         >
           {t('cadA11y.componentAlt')} — {component.name}
           <Input
@@ -219,7 +219,7 @@ export function AccessibilitySection({
         <label
           key={entry.id}
           htmlFor={`cad-render-alt-${entry.id}`}
-          className="block text-[11px] text-muted-foreground"
+          className="block text-caption text-muted-foreground"
         >
           {t('cadA11y.renderAlt')} — {entry.name}
           <Input
@@ -236,8 +236,8 @@ export function AccessibilitySection({
         </label>
       ))}
 
-      <div className="text-[11px] font-medium text-muted-foreground">{t('cadA11y.tree')}</div>
-      <p className="text-[11px] text-muted-foreground">{t('cadA11y.treeHint')}</p>
+      <div className="text-caption font-medium text-muted-foreground">{t('cadA11y.tree')}</div>
+      <p className="text-caption text-muted-foreground">{t('cadA11y.treeHint')}</p>
       <div
         ref={treeRef}
         role="tree"
@@ -306,18 +306,18 @@ export function AccessibilitySection({
               {StateIcon && <StateIcon className="size-3.5 shrink-0" aria-hidden="true" />}
               <span className="min-w-0 flex-1 truncate">{item.label}</span>
               {item.stateLabel && (
-                <span className="text-[10px] text-muted-foreground">{item.stateLabel}</span>
+                <span className="text-mini text-muted-foreground">{item.stateLabel}</span>
               )}
             </div>
           );
         })}
       </div>
 
-      <div className="text-[11px] font-medium text-muted-foreground">{t('cadA11y.keyboard')}</div>
-      <ul className="space-y-0.5 text-[11px] text-muted-foreground">
+      <div className="text-caption font-medium text-muted-foreground">{t('cadA11y.keyboard')}</div>
+      <ul className="space-y-0.5 text-caption text-muted-foreground">
         {CAD_KEYBOARD_HELP.map((entry) => (
           <li key={entry.keys} className="flex gap-2">
-            <kbd className="shrink-0 rounded border border-border px-1 font-mono text-[10px]">
+            <kbd className="shrink-0 rounded border border-border px-1 font-mono text-mini">
               {entry.keys.split('/').map(keyLabel).join(' / ')}
             </kbd>
             <span>{entry.action[locale]}</span>

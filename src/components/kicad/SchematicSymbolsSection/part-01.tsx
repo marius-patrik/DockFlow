@@ -1,4 +1,5 @@
 import type { RefObject } from 'react';
+import { KICAD_SCHEMATIC_SYMBOL_PREVIEW_STROKE_WIDTH_MM } from '@/lib/kicad/canvas-stroke-widths';
 import type { Schematic } from '@/lib/kicad/schematic';
 import { unitSuffix } from '@/lib/kicad/schematic-symbols';
 import { type SymbolDef, symbolGraphicsFor, symbolPinsFor } from '@/lib/kicad/symbol-library';
@@ -58,7 +59,7 @@ export function SymbolPreview({
               height={Math.abs(graphic.y2 - graphic.y1)}
               fill="none"
               stroke="currentColor"
-              strokeWidth={0.25}
+              strokeWidth={KICAD_SCHEMATIC_SYMBOL_PREVIEW_STROKE_WIDTH_MM}
             />
           );
         if (graphic.type === 'circle')
@@ -70,7 +71,7 @@ export function SymbolPreview({
               r={graphic.radius}
               fill="none"
               stroke="currentColor"
-              strokeWidth={0.25}
+              strokeWidth={KICAD_SCHEMATIC_SYMBOL_PREVIEW_STROKE_WIDTH_MM}
             />
           );
         if (graphic.type === 'line')
@@ -80,7 +81,7 @@ export function SymbolPreview({
               points={graphic.points.map(([x, y]) => `${x},${-y}`).join(' ')}
               fill="none"
               stroke="currentColor"
-              strokeWidth={0.25}
+              strokeWidth={KICAD_SCHEMATIC_SYMBOL_PREVIEW_STROKE_WIDTH_MM}
             />
           );
         if (graphic.type === 'arc') {
@@ -98,7 +99,7 @@ export function SymbolPreview({
               d={`M ${start[0]} ${-(start[1] as number)} A ${graphic.radius} ${graphic.radius} 0 0 0 ${end[0]} ${-(end[1] as number)}`}
               fill="none"
               stroke="currentColor"
-              strokeWidth={0.25}
+              strokeWidth={KICAD_SCHEMATIC_SYMBOL_PREVIEW_STROKE_WIDTH_MM}
             />
           );
         }

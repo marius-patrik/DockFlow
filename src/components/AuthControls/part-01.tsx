@@ -254,7 +254,7 @@ export function AccountMenu({
     >
       <DropdownMenuGroup>
         <DropdownMenuLabel className="font-normal">
-          <span className="grid text-sm leading-tight">
+          <span className="grid text-sm leading-compact">
             <span className="font-medium">{session.user.name}</span>
             <span className="text-xs text-muted-foreground">{session.user.email}</span>
             <span className="text-xs text-muted-foreground" role="status">
@@ -440,7 +440,7 @@ export function AccountMenu({
                   {initials}
                 </AvatarFallback>
               </Avatar>
-              <span className="grid flex-1 text-left text-(length:--account-name-font-size) leading-tight">
+              <span className="grid flex-1 text-left text-(length:--account-name-font-size) leading-compact">
                 <span className="truncate font-medium">{session.user.name}</span>
                 <span className="truncate text-(length:--account-detail-font-size) text-muted-foreground">
                   {session.user.email}

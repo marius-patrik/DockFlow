@@ -236,7 +236,7 @@ export function ThreadMeta(props: ThreadMetaProps) {
                 disabled={setLabels.isPending}
                 onClick={() => toggleLabel(label.name)}
                 className={cn(
-                  'rounded-full border px-2 py-0.5 text-[11px]',
+                  'rounded-full border px-2 py-0.5 text-caption',
                   activeLabels.has(label.name)
                     ? 'font-semibold text-foreground'
                     : 'text-muted-foreground opacity-70 hover:opacity-100',
@@ -650,7 +650,7 @@ export function ReactionsBar({
               })
             }
             className={cn(
-              'rounded-full border px-1.5 py-0.5 text-[11px]',
+              'rounded-full border px-1.5 py-0.5 text-caption',
               mine
                 ? 'border-info/60 bg-info/10 font-semibold'
                 : 'border-border text-muted-foreground hover:text-foreground',

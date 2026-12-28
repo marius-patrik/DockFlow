@@ -151,7 +151,7 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
             {filePath ? (
               <FileTypeIcon name={filePath.split('/').pop() ?? label} className="size-3.5" />
             ) : PanelIcon ? (
-              <PanelIcon size={14} />
+              <PanelIcon className="size-3.5" />
             ) : null}
           </span>
         ) : null}

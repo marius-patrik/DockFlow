@@ -73,7 +73,7 @@ function cssTextToStyleObject(css: string): Record<string, string> {
 }
 
 const selectClass = 'h-7 w-full rounded-md border border-input bg-transparent px-1 text-xs';
-const labelClass = 'text-[11px]';
+const labelClass = 'text-caption';
 
 export function DocumentStylesPane({
   customStyles,
@@ -177,7 +177,7 @@ export function DocumentStylesPane({
   return (
     <div className="grid gap-2 p-1">
       {/* Style inspector / reveal formatting (Shift+F1). */}
-      <div className="grid gap-0.5 rounded-md border border-border p-2 text-[11px]">
+      <div className="grid gap-0.5 rounded-md border border-border p-2 text-caption">
         <span className="font-medium">
           {t('document.styleInspector', 'Style inspector')}
           {currentResolved ? `: ${currentResolved.style.name}` : ''}
@@ -211,7 +211,7 @@ export function DocumentStylesPane({
 
       {/* Style sets gallery (Word Design > Style Set). */}
       <div className="grid gap-1.5 rounded-md border border-border p-2">
-        <span className="text-[11px] font-medium">{t('document.styleSets', 'Style sets')}</span>
+        <span className="text-caption font-medium">{t('document.styleSets', 'Style sets')}</span>
         <div className="grid grid-cols-2 gap-1">
           {allSets.map((set) => {
             const previewCatalogue = styleCatalogue(applyStyleSet([], set));
@@ -225,7 +225,7 @@ export function DocumentStylesPane({
                 }`}
               >
                 <span
-                  className="truncate text-[13px] leading-tight"
+                  className="truncate text-sm leading-compact"
                   style={cssTextToStyleObject(
                     [headingCss, 'font-size: 13pt', 'margin: 0'].join('; '),
                   )}
@@ -233,7 +233,7 @@ export function DocumentStylesPane({
                   {set.name}
                 </span>
                 <span
-                  className="truncate text-[10px] leading-tight opacity-70"
+                  className="truncate text-mini leading-compact opacity-70"
                   style={cssTextToStyleObject(
                     [normalCss, 'font-size: 9pt', 'margin: 0'].join('; '),
                   )}
@@ -244,7 +244,7 @@ export function DocumentStylesPane({
                   <Button
                     size="sm"
                     variant={activeStyleSetId === set.id ? 'secondary' : 'ghost'}
-                    className="h-6 flex-1 px-1 text-[10px]"
+                    className="h-6 flex-1 px-1 text-mini"
                     onClick={() => {
                       onCustomStylesChange(applyStyleSet(customStyles, set));
                       onStyleSetStateChange(savedStyleSets, set.id);
@@ -255,7 +255,7 @@ export function DocumentStylesPane({
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="h-6 flex-1 px-1 text-[10px]"
+                    className="h-6 flex-1 px-1 text-mini"
                     onClick={() => {
                       onCustomStylesChange(resetToStyleSet(set));
                       onStyleSetStateChange(savedStyleSets, set.id);
@@ -309,7 +309,7 @@ export function DocumentStylesPane({
           <Button
             size="sm"
             variant="ghost"
-            className="h-6 px-1 text-[10px]"
+            className="h-6 px-1 text-mini"
             onClick={onClearDirectFormatting}
           >
             {t('document.clearDirectFormatting', 'Clear direct formatting')}
@@ -317,7 +317,7 @@ export function DocumentStylesPane({
           <Button
             size="sm"
             variant="ghost"
-            className="h-6 px-1 text-[10px]"
+            className="h-6 px-1 text-mini"
             onClick={onClearStyleKeepingDirect}
           >
             {t('document.clearStyleKeepDirect', 'Clear style, keep direct')}
@@ -325,7 +325,7 @@ export function DocumentStylesPane({
           <Button
             size="sm"
             variant="ghost"
-            className="h-6 px-1 text-[10px]"
+            className="h-6 px-1 text-mini"
             onClick={onInsertStyleSeparator}
           >
             {t('document.styleSeparator', 'Style separator')}
@@ -373,7 +373,7 @@ export function DocumentStylesPane({
                   {style.name}
                   {style.custom ? ' *' : ''}
                 </span>
-                <span className="shrink-0 text-[10px] opacity-50">
+                <span className="shrink-0 text-mini opacity-50">
                   {style.kind === 'paragraph' ? '¶' : 'a'}
                   {style.linkedId ? ' ⛓' : ''}
                   {style.latent ? ` · ${t('document.styleLatent', 'latent')}` : ''}
@@ -382,7 +382,7 @@ export function DocumentStylesPane({
               <Button
                 size="sm"
                 variant="ghost"
-                className="h-6 shrink-0 px-1 text-[10px]"
+                className="h-6 shrink-0 px-1 text-mini"
                 onClick={() => setEditingId(editingId === style.id ? null : style.id)}
               >
                 {t('document.modifyStyle', 'Modify')}
@@ -399,11 +399,11 @@ export function DocumentStylesPane({
 
       {/* Create new style from selection. */}
       <div className="grid gap-1.5 rounded-md border border-border p-2">
-        <span className="text-[11px] font-medium">
+        <span className="text-caption font-medium">
           {t('document.createStyle', 'Create style from selection')}
         </span>
         <FormErrorSummary errors={createErrors} />
-        <Label htmlFor="document-new-style-name" className="text-[11px]">
+        <Label htmlFor="document-new-style-name" className="text-caption">
           {t('document.styleName', 'Style name')}
           <RequiredMark />
         </Label>
@@ -472,7 +472,7 @@ export function DocumentStylesPane({
       {/* Modify / manage the selected style. */}
       {editing ? (
         <div className="grid gap-1.5 rounded-md border border-border p-2">
-          <span className="text-[11px] font-medium">
+          <span className="text-caption font-medium">
             {t('document.modifyStyle', 'Modify')}: {editing.name}
             {editing.custom ? '' : ` (${t('document.builtinStyle', 'built-in')})`}
           </span>

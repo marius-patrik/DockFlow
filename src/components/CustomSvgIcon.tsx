@@ -8,7 +8,7 @@ export function CustomSvgIcon({
   color,
 }: {
   svg: string;
-  size: number;
+  size?: number | undefined;
   className?: string | undefined;
   color?: string | undefined;
 }) {

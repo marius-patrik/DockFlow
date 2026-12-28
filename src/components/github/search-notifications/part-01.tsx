@@ -456,7 +456,7 @@ export function SearchResultRow({
       {item.avatarUrl ? (
         <Avatar className="mt-0.5 size-5 rounded-md">
           <AvatarImage src={item.avatarUrl} alt="" />
-          <AvatarFallback className="rounded-md text-[9px]">
+          <AvatarFallback className="rounded-md text-micro">
             {item.title.slice(0, 2).toUpperCase()}
           </AvatarFallback>
         </Avatar>
@@ -482,7 +482,7 @@ export function SearchResultRow({
         {item.fragments?.map((fragment) => (
           <code
             key={fragment}
-            className="mt-1 block overflow-hidden rounded bg-muted px-2 py-1 font-mono text-[11px] whitespace-pre-wrap"
+            className="mt-1 block overflow-hidden rounded bg-muted px-2 py-1 font-mono text-caption whitespace-pre-wrap"
           >
             {fragment.trim().slice(0, 400)}
           </code>

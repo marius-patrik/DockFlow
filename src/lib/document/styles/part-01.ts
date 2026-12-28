@@ -582,7 +582,7 @@ export function resolveDocumentStyle(
 export function styleCharacterCss(resolved: ResolvedDocumentStyle): string {
   const { character } = resolved;
   const parts: string[] = [];
-  if (character.bold) parts.push('font-weight: 700');
+  if (character.bold) parts.push('font-weight: var(--font-weight-bold)');
   if (character.italic) parts.push('font-style: italic');
   if (character.underline) parts.push('text-decoration-line: underline');
   if (character.allCaps) parts.push('text-transform: uppercase');

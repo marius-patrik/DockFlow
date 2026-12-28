@@ -57,7 +57,7 @@ export function SlideThumbnail(props: SlideThumbnailProps) {
         {s.shapes.slice(0, 8).map((sh) => (
           <div
             key={sh.id}
-            className="absolute overflow-hidden text-[6px]"
+            className="absolute overflow-hidden text-(length:calc(var(--text-micro)*2/3))"
             style={{
               left: `${(sh.x / deck.widthIn) * 100}%`,
               top: `${(sh.y / deck.heightIn) * 100}%`,

@@ -65,7 +65,7 @@ function DiscoveryRepoRows({
           {repo.description ? (
             <span className="block truncate text-xs text-muted-foreground">{repo.description}</span>
           ) : null}
-          <span className="mt-0.5 flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
+          <span className="mt-0.5 flex flex-wrap items-center gap-3 text-caption text-muted-foreground">
             {repo.language ? <span>{repo.language}</span> : null}
             <span className="inline-flex items-center gap-0.5">
               <Star className="size-3" /> {repo.stars.toLocaleString()}
@@ -74,7 +74,7 @@ function DiscoveryRepoRows({
               <GitFork className="size-3" /> {repo.forks.toLocaleString()}
             </span>
             {repo.topics.slice(0, 4).map((topic) => (
-              <Badge key={topic} variant="secondary" className="px-1 text-[10px]">
+              <Badge key={topic} variant="secondary" className="px-1 text-mini">
                 {topic}
               </Badge>
             ))}
@@ -349,7 +349,7 @@ function TrendingTab({ navigate }: { navigate: Navigate }) {
                     })
                   }
                 >
-                  <Badge variant="secondary" className="px-1.5 text-[10px]">
+                  <Badge variant="secondary" className="px-1.5 text-mini">
                     <Tag className="size-3" /> {topic.displayName ?? topic.name}
                   </Badge>
                 </button>
@@ -412,7 +412,7 @@ function TopicsTab({ navigate }: { navigate: Navigate }) {
                 <Tag className="size-3.5 text-muted-foreground" />
                 {topic.displayName ?? topic.name}
                 {topic.featured ? (
-                  <Badge variant="secondary" className="px-1 text-[10px]">
+                  <Badge variant="secondary" className="px-1 text-mini">
                     {t('repository.discovery.featured')}
                   </Badge>
                 ) : null}
@@ -559,7 +559,7 @@ export function SocialPreviewSection({ fullName }: { fullName: string }) {
         <p className="text-xs text-muted-foreground">{t('repository.discovery.noPreviewImage')}</p>
       )}
       {preview.data ? (
-        <p className="text-[11px] text-muted-foreground">{preview.data.note}</p>
+        <p className="text-caption text-muted-foreground">{preview.data.note}</p>
       ) : null}
     </section>
   );

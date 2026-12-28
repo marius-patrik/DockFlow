@@ -275,7 +275,7 @@ export function SlidePanel() {
           >
             <div
               key={slide.id}
-              className="relative w-full max-w-[1600px] self-center"
+              className="relative w-full max-w-(--layout-slide-max-width) self-center"
               style={showZoom ? { transform: 'scale(1.6)', transformOrigin: 'center' } : undefined}
               onPointerDown={(e) => {
                 if (showTool !== 'pen' && showTool !== 'highlighter' && showTool !== 'eraser')

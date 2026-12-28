@@ -395,7 +395,7 @@ export function DocumentHeaderFooterBar({
                   key={token}
                   size="sm"
                   variant="ghost"
-                  className="h-6 px-1 font-mono text-[11px]"
+                  className="h-6 px-1 font-mono text-caption"
                   onClick={() => insertToken(kind, token)}
                 >
                   {token}

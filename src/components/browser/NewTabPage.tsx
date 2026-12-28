@@ -43,7 +43,7 @@ export function NewTabPage(props: NewTabPageProps) {
       />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-medium">{title || displayUrl(url)}</span>
-        <span className="block truncate text-[11px] opacity-60">{displayUrl(url)}</span>
+        <span className="block truncate text-caption opacity-60">{displayUrl(url)}</span>
       </span>
     </button>
   );

@@ -15,7 +15,7 @@ export function AutoLockCountdown({ deadlineMs }: { deadlineMs: number | null })
   const seconds = countdownSeconds(deadlineMs, now);
   const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
   return (
-    <p role="status" className="px-1 pt-1.5 text-[11px] text-muted-foreground">
+    <p role="status" className="px-1 pt-1.5 text-caption text-muted-foreground">
       {t('panelUx.keychainAutoLockIn', { time })}
     </p>
   );

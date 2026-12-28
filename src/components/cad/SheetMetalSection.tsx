@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import i18n from '@/i18n';
+import { CAD_FLAT_PATTERN_STROKE_WIDTH_MM } from '@/lib/cad/canvas-stroke-widths';
 import type { CadFlatPattern, CadNestingResult } from '@/lib/cad/sheet-metal';
 import type { CadDesign, CadSheetMetalRule } from '@/lib/cad-types';
 import { formatPercentPoints } from '@/lib/number-format/format-percent-points';
@@ -43,7 +44,11 @@ function FlatPatternPreview({ pattern }: { pattern: CadFlatPattern }) {
       role="img"
       aria-label="Flat pattern preview with bend lines"
     >
-      <polygon points={points} className="fill-primary/10 stroke-primary" strokeWidth={0.5} />
+      <polygon
+        points={points}
+        className="fill-primary/10 stroke-primary"
+        strokeWidth={CAD_FLAT_PATTERN_STROKE_WIDTH_MM}
+      />
       {pattern.bends.map((bend) => (
         <line
           key={`${bend.featureId}-${bend.edge}`}
@@ -52,7 +57,7 @@ function FlatPatternPreview({ pattern }: { pattern: CadFlatPattern }) {
           x2={bend.line[1][0]}
           y2={minY + maxY - bend.line[1][1]}
           className={bend.direction === 'up' ? 'stroke-destructive' : 'stroke-chart-2'}
-          strokeWidth={0.5}
+          strokeWidth={CAD_FLAT_PATTERN_STROKE_WIDTH_MM}
           strokeDasharray="2 1"
         />
       ))}

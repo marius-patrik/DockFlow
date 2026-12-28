@@ -40,7 +40,7 @@ export function PasskeyConfirmDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Fingerprint className="size-[18px]" />
+            <Fingerprint className="size-(--icon-size-lg)" />
             {creating
               ? t('keychain.passkey.createTitle', { defaultValue: 'Create passkey?' })
               : t('keychain.passkey.getTitle', { defaultValue: 'Sign in with passkey?' })}
@@ -68,13 +68,13 @@ export function PasskeyConfirmDialog({
             <dt className="text-muted-foreground">
               {t('keychain.passkey.site', { defaultValue: 'Site' })}
             </dt>
-            <dd className="font-mono text-[13px] break-all">{pending?.origin}</dd>
+            <dd className="font-mono text-sm break-all">{pending?.origin}</dd>
           </div>
           <div className="flex justify-between gap-3">
             <dt className="text-muted-foreground">
               {t('keychain.field.rpId', { defaultValue: 'Relying party (domain)' })}
             </dt>
-            <dd className="font-mono text-[13px] break-all">{pending?.request.rpId}</dd>
+            <dd className="font-mono text-sm break-all">{pending?.request.rpId}</dd>
           </div>
         </dl>
         {!vaultUnlocked ? (

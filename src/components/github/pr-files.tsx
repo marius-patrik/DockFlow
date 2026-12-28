@@ -61,7 +61,7 @@ function lineClass(kind: DiffLine['kind']): string {
 
 function UnifiedHunk({ lines }: { lines: DiffLine[] }) {
   return (
-    <pre className="overflow-x-auto font-mono text-[11px] leading-prose">
+    <pre className="overflow-x-auto font-mono text-caption leading-prose">
       {lines.map((line) => (
         <div
           key={`${line.kind}:${line.oldLine ?? ''}:${line.newLine ?? ''}:${line.text}`}
@@ -106,7 +106,7 @@ function SplitHunk({
     </span>
   );
   return (
-    <pre className="font-mono text-[11px] leading-prose">
+    <pre className="font-mono text-caption leading-prose">
       {rows.map((row) =>
         row.left && row.left === row.right && row.left.kind !== 'context' ? (
           <div key={`span:${row.left?.text}`} className={cn('px-2', lineClass(row.left.kind))}>
@@ -157,7 +157,7 @@ function TreeNode({
         <span className={cn('min-w-0 flex-1 truncate font-mono', viewed && 'line-through')}>
           {node.name}
         </span>
-        <span className="shrink-0 text-[10px]">
+        <span className="shrink-0 text-mini">
           <span className="text-success">+{node.file.additions}</span>{' '}
           <span className="text-destructive">−{node.file.deletions}</span>
         </span>
@@ -180,7 +180,7 @@ function TreeNode({
         )}
         <Folder className="size-3.5 shrink-0" />
         <span className="min-w-0 flex-1 truncate font-mono">{node.name}</span>
-        <span className="shrink-0 text-[10px]">
+        <span className="shrink-0 text-mini">
           <span className="text-success">+{node.additions}</span>{' '}
           <span className="text-destructive">−{node.deletions}</span>
         </span>
