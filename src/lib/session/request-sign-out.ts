@@ -1,8 +1,9 @@
+import type { TFunction } from 'i18next';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { useAppStore } from '@/store/app-store';
 import { signOutGuard } from './sign-out-guard';
 
-type Translate = (key: string, options?: Record<string, unknown>) => string;
+type Translate = TFunction<'translation', undefined>;
 
 /**
  * The one sign-out path: clean buffers sign out immediately; unsaved
