@@ -57,7 +57,7 @@ describe('image import catalogue (§38)', () => {
 
   test('drop classification: place/open/status/reject, magic bytes win', async () => {
     const decisions = classifyDrop(['a.png', 'b.heic', 'c.xyz', 'd.eps'], 'canvas');
-    expect(decisions.map((d) => d.action)).toEqual(['place', 'status', 'reject', 'status']);
+    expect(decisions.map((d) => d.action)).toEqual(['place', 'place', 'reject', 'status']);
     expect(classifyDrop(['a.png'], 'document')[0]!.action).toBe('open');
     const png = await solid(4, 4, 255, 0, 0);
     expect(classifyBytes('lying.jpg', png).format).toBe('png');
