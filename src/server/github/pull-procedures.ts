@@ -1,6 +1,8 @@
 import { z } from 'zod';
+import { NOT_MINIMIZED } from '../../lib/github-comment-minimize';
 import { summariseChecks } from '../../lib/github-remote';
 import { omitUndefined } from '../../lib/omit-undefined';
+import { fetchCommentMinimizedStates } from '../github-minimized-states';
 import { protectedProcedure } from '../procedure';
 import { githubClient } from './github-client';
 import { bodyInput, ownerRepoInput, pageInput } from './github-inputs';
@@ -82,6 +84,10 @@ export const githubPullProcedures = {
           octokit.rest.checks.listForRef({ ...base, ref: pull.head.sha, per_page: 100 }),
         ).catch(() => null),
       ]);
+      const minimized = await fetchCommentMinimizedStates(
+        (query, variables) => runGithub(() => octokit.graphql(query, variables)),
+        comments.map((comment) => comment.node_id),
+      );
       return {
         number: pull.number,
         title: pull.title,
@@ -110,10 +116,12 @@ export const githubPullProcedures = {
         mergedAt: pull.merged_at,
         comments: comments.slice(0, 500).map((comment) => ({
           id: comment.id,
+          nodeId: comment.node_id ?? null,
           body: comment.body ?? '',
           author: mapUser(comment.user),
           createdAt: comment.created_at,
           url: comment.html_url,
+          ...(minimized.get(comment.node_id) ?? NOT_MINIMIZED),
         })),
         reviews: reviews.map((review) => ({
           id: review.id,
@@ -199,6 +207,7 @@ export const githubPullProcedures = {
     }),
 
   /** PR state for the current branch — Source Control branch card. */
+
   githubBranchPullRequest: protectedProcedure
     .input(ownerRepoInput.extend({ branch: z.string().trim().min(1).max(255) }))
     .query(async ({ ctx, input }) => {
@@ -253,6 +262,7 @@ export const githubPullProcedures = {
     }),
 
   /** Create-PR dialog metadata: default branch, labels, collaborators. */
+
   githubRepoMeta: protectedProcedure.input(ownerRepoInput).query(async ({ ctx, input }) => {
     const octokit = await githubClient(ctx.headers, ctx.session.user.id);
     const base = { owner: input.owner, repo: input.repo };

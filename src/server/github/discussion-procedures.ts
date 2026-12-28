@@ -1,5 +1,6 @@
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import { mapMinimizedState } from '../../lib/github-comment-minimize';
 import { protectedProcedure } from '../procedure';
 import { githubClient } from './github-client';
 import { nodeIdInput, ownerRepoInput } from './github-inputs';
@@ -96,6 +97,11 @@ export const githubDiscussionProcedures = {
     .input(ownerRepoInput.extend({ number: z.number().int().positive() }))
     .query(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
+      type ReactionGroupNode = {
+        content: string;
+        viewerHasReacted: boolean;
+        reactors: { totalCount: number };
+      };
       type CommentNode = {
         id: string;
         body: string;
@@ -103,6 +109,13 @@ export const githubDiscussionProcedures = {
         createdAt: string;
         isAnswer: boolean;
         upvoteCount: number;
+        viewerHasUpvoted: boolean;
+        viewerCanUpdate: boolean;
+        viewerCanDelete: boolean;
+        isMinimized: boolean;
+        minimizedReason: string | null;
+        viewerCanMinimize: boolean;
+        reactionGroups: ReactionGroupNode[] | null;
         replies: {
           nodes: Array<{
             id: string;
@@ -110,6 +123,14 @@ export const githubDiscussionProcedures = {
             author: GraphqlAuthor;
             createdAt: string;
             isAnswer: boolean;
+            upvoteCount: number;
+            viewerHasUpvoted: boolean;
+            viewerCanUpdate: boolean;
+            viewerCanDelete: boolean;
+            isMinimized: boolean;
+            minimizedReason: string | null;
+            viewerCanMinimize: boolean;
+            reactionGroups: ReactionGroupNode[] | null;
           } | null>;
         };
       };
@@ -124,8 +145,28 @@ export const githubDiscussionProcedures = {
             category: { id: string; name: string };
             createdAt: string;
             closed: boolean;
+            locked: boolean;
             upvoteCount: number;
+            viewerHasUpvoted: boolean;
+            viewerCanClose: boolean;
+            viewerCanDelete: boolean;
+            viewerCanLabel: boolean;
             url: string;
+            labels: { nodes: Array<{ id: string; name: string; color: string } | null> } | null;
+            reactionGroups: ReactionGroupNode[] | null;
+            poll: {
+              question: string;
+              totalVoteCount: number;
+              viewerHasVoted: boolean;
+              options: {
+                nodes: Array<{
+                  id: string;
+                  option: string;
+                  totalVoteCount: number;
+                  viewerHasVoted: boolean;
+                } | null>;
+              };
+            } | null;
             comments: { nodes: Array<CommentNode | null> };
           } | null;
         } | null;
@@ -138,14 +179,27 @@ export const githubDiscussionProcedures = {
                 id number title body
                 author { login avatarUrl }
                 category { id name }
-                createdAt closed upvoteCount url
+                createdAt closed locked upvoteCount viewerHasUpvoted
+                viewerCanClose viewerCanDelete viewerCanLabel url
+                labels(first: 50) { nodes { id name color } }
+                reactionGroups { content viewerHasReacted reactors { totalCount } }
+                poll {
+                  question totalVoteCount viewerHasVoted
+                  options(first: 20) { nodes { id option totalVoteCount viewerHasVoted } }
+                }
                 comments(first: 100) {
                   nodes {
-                    id body createdAt isAnswer upvoteCount
+                    id body createdAt isAnswer upvoteCount viewerHasUpvoted
+                    viewerCanUpdate viewerCanDelete
+                    isMinimized minimizedReason viewerCanMinimize
+                    reactionGroups { content viewerHasReacted reactors { totalCount } }
                     author { login avatarUrl }
                     replies(first: 50) {
                       nodes {
-                        id body createdAt isAnswer
+                        id body createdAt isAnswer upvoteCount viewerHasUpvoted
+                        viewerCanUpdate viewerCanDelete
+                        isMinimized minimizedReason viewerCanMinimize
+                        reactionGroups { content viewerHasReacted reactors { totalCount } }
                         author { login avatarUrl }
                       }
                     }
@@ -161,6 +215,12 @@ export const githubDiscussionProcedures = {
       if (!discussion) {
         throw new TRPCError({ code: 'NOT_FOUND', message: 'Discussion not found' });
       }
+      const mapReactions = (groups: ReactionGroupNode[] | null) =>
+        (groups ?? []).map((group) => ({
+          content: group.content,
+          count: group.reactors.totalCount,
+          viewerHasReacted: group.viewerHasReacted,
+        }));
       return {
         id: discussion.id,
         number: discussion.number,
@@ -170,8 +230,23 @@ export const githubDiscussionProcedures = {
         category: discussion.category,
         createdAt: discussion.createdAt,
         closed: discussion.closed,
+        locked: discussion.locked,
         upvotes: discussion.upvoteCount,
+        viewerHasUpvoted: discussion.viewerHasUpvoted,
+        viewerCanClose: discussion.viewerCanClose,
+        viewerCanDelete: discussion.viewerCanDelete,
+        viewerCanLabel: discussion.viewerCanLabel,
         url: discussion.url,
+        labels: compact(discussion.labels?.nodes ?? []),
+        reactions: mapReactions(discussion.reactionGroups),
+        poll: discussion.poll
+          ? {
+              question: discussion.poll.question,
+              totalVoteCount: discussion.poll.totalVoteCount,
+              viewerHasVoted: discussion.poll.viewerHasVoted,
+              options: compact(discussion.poll.options.nodes),
+            }
+          : null,
         comments: compact(discussion.comments.nodes).map((comment) => ({
           id: comment.id,
           body: comment.body,
@@ -179,12 +254,23 @@ export const githubDiscussionProcedures = {
           createdAt: comment.createdAt,
           isAnswer: comment.isAnswer,
           upvotes: comment.upvoteCount,
+          viewerHasUpvoted: comment.viewerHasUpvoted,
+          viewerCanUpdate: comment.viewerCanUpdate,
+          viewerCanDelete: comment.viewerCanDelete,
+          ...mapMinimizedState(comment),
+          reactions: mapReactions(comment.reactionGroups),
           replies: compact(comment.replies.nodes).map((reply) => ({
             id: reply.id,
             body: reply.body,
             author: mapGraphqlAuthor(reply.author),
             createdAt: reply.createdAt,
             isAnswer: reply.isAnswer,
+            upvotes: reply.upvoteCount,
+            viewerHasUpvoted: reply.viewerHasUpvoted,
+            viewerCanUpdate: reply.viewerCanUpdate,
+            viewerCanDelete: reply.viewerCanDelete,
+            ...mapMinimizedState(reply),
+            reactions: mapReactions(reply.reactionGroups),
           })),
         })),
       };

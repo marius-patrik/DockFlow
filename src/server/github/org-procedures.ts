@@ -40,6 +40,7 @@ export const githubOrgProcedures = {
    * permission-gated to different degrees, so each is best-effort: a
    * rejected part comes back empty instead of failing the whole view.
    */
+
   githubOrg: protectedProcedure
     .input(z.object({ org: ownerInput }))
     .query(async ({ ctx, input }) => {
@@ -178,6 +179,7 @@ export const githubOrgProcedures = {
   }),
 
   /** Members with their team role (one membership lookup each, cap 100). */
+
   githubTeamMembers: protectedProcedure.input(orgTeamInput).query(async ({ ctx, input }) => {
     const octokit = await githubClient(ctx.headers, ctx.session.user.id);
     const members = await runGithub(() =>
@@ -329,6 +331,4 @@ export const githubOrgProcedures = {
       );
       return { ok: true };
     }),
-
-  // --- Discussions (GraphQL; no REST surface) --------------------------------
 };
