@@ -757,4 +757,28 @@ export default {
     savePreset: 'Uložit předvolbu',
     noSelection: 'Vyberte objekt pro úpravu atributů',
   },
+  dataLoss: {
+    bufferRecovered: 'Neuložené změny byly obnoveny',
+    scrollbackRecovered: '— výstup terminálu obnoven z předchozí relace —',
+    movedToTrash: 'Přesunuto do koše',
+    trashKept: '{{path}} zůstane v koši 30 dní.',
+    undo: 'Vrátit zpět',
+    restored: 'Obnoveno',
+    renamed: 'Přejmenováno',
+    discardSnapshot: 'Změny zahozeny — snímek zůstane v koši 30 dní.',
+    discardUntrackedBody: '{{path}} bude přesunuto do koše, kde zůstane 30 dní a lze je obnovit.',
+    discardStagedBody:
+      'Připravené i pracovní změny v {{path}} budou zahozeny a obnoví se verze z HEAD. Snímek zůstane v koši 30 dní.',
+    discardWorktreeBody:
+      'Pracovní změny v {{path}} budou zahozeny (připravená kopie zůstane). Snímek zůstane v koši 30 dní.',
+    syncSaved: 'Všechny změny uloženy na váš účet',
+    syncSyncing: 'Synchronizace na váš účet…',
+    syncOffline: 'Offline — změny jsou uloženy místně a zkusí se znovu po připojení',
+    syncConflict: 'Konflikt synchronizace — na serveru je novější kopie; místní kopie zachována',
+    layoutUndo: 'Předchozí rozvržení',
+    layoutRedo: 'Další rozvržení',
+    layoutRestored: 'Rozvržení obnoveno',
+    layoutNoEarlier: 'V historii není žádné dřívější rozvržení',
+    layoutNoLater: 'V historii není žádné pozdější rozvržení',
+  },
 };

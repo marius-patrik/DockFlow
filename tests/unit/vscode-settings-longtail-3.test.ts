@@ -43,11 +43,11 @@ describe('files.hotExit', () => {
     expect(hotExitEnabled('off')).toBe(false);
     expect(hotExitEnabled('junk')).toBe(false);
     const raw = serializeHotExitDraft('draft text', 123);
-    expect(hotExitRestore(raw, 'disk text')).toBe('draft text');
-    expect(hotExitRestore(raw, 'draft text')).toBeNull();
+    expect(hotExitRestore(raw, 'disk text', 1000)).toBe('draft text');
+    expect(hotExitRestore(raw, 'draft text', 1000)).toBeNull();
     expect(hotExitRestore('not json', 'disk')).toBeNull();
     expect(hotExitRestore(null, 'disk')).toBeNull();
-    expect(hotExitStorageKey('src/a.ts')).toBe('dockflow.hotExit.src/a.ts');
+    expect(hotExitStorageKey('src/a.ts')).toBe('dockflow.hotExit.src/a.ts:anonymous');
     expect(serializeHotExitDraft('x'.repeat(1_000_001), 0)).toBeNull();
   });
 });

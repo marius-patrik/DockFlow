@@ -758,4 +758,28 @@ export default {
     savePreset: 'Uložiť predvoľbu',
     noSelection: 'Vyberte objekt na úpravu atribútov',
   },
+  dataLoss: {
+    bufferRecovered: 'Neuložené zmeny boli obnovené',
+    scrollbackRecovered: '— výstup terminálu obnovený z predchádzajúcej relácie —',
+    movedToTrash: 'Presunuté do koša',
+    trashKept: '{{path}} zostane v koši 30 dní.',
+    undo: 'Vrátiť späť',
+    restored: 'Obnovené',
+    renamed: 'Premenované',
+    discardSnapshot: 'Zmeny zahodené — snímka zostane v koši 30 dní.',
+    discardUntrackedBody: '{{path}} bude presunuté do koša, kde zostane 30 dní a dá sa obnoviť.',
+    discardStagedBody:
+      'Pripravené aj pracovné zmeny v {{path}} budú zahodené a obnoví sa verzia z HEAD. Snímka zostane v koši 30 dní.',
+    discardWorktreeBody:
+      'Pracovné zmeny v {{path}} budú zahodené (pripravená kópia zostane). Snímka zostane v koši 30 dní.',
+    syncSaved: 'Všetky zmeny uložené na váš účet',
+    syncSyncing: 'Synchronizácia na váš účet…',
+    syncOffline: 'Offline — zmeny sú uložené miestne a skúsia sa znova po pripojení',
+    syncConflict: 'Konflikt synchronizácie — na serveri je novšia kópia; miestna kópia zachovaná',
+    layoutUndo: 'Predchádzajúce rozvrhnutie',
+    layoutRedo: 'Ďalšie rozvrhnutie',
+    layoutRestored: 'Rozvrhnutie obnovené',
+    layoutNoEarlier: 'V histórii nie je žiadne skoršie rozvrhnutie',
+    layoutNoLater: 'V histórii nie je žiadne neskoršie rozvrhnutie',
+  },
 };
