@@ -37,18 +37,21 @@ function animatedIconSubsetPath(): string {
     if (match[1]) varForExport.set(match[2] ?? match[1], match[1]);
   }
   const starts = [...pkg.matchAll(/^\/\/ src\/icons\/[A-Za-z0-9]+\.tsx$/gm)];
-  const blockForVar = new Map<string, string>();
+  const blockForIcon = new Map<string, string>();
   starts.forEach((match, index) => {
     const end = starts[index + 1]?.index ?? pkg.lastIndexOf('\nexport {');
     const text = pkg.slice(match.index, end);
-    const varName = text.match(/var ([A-Za-z0-9]+Icon) = forwardRef/)?.[1];
-    if (varName) blockForVar.set(varName, text);
+    // Every icon block ends `<var>.displayName = "<var>"`; the var is
+    // not always the export name (FILE_TEXT -> FileTextIcon,
+    // RotateCCWIcon -> RotateCcwIcon), so key blocks by var.
+    const varName = text.match(/^([A-Za-z0-9_]+)\.displayName = /m)?.[1];
+    if (varName) blockForIcon.set(varName, text);
   });
   const parts = ['function cn(...classes) { return classes.filter(Boolean).join(" "); }'];
   const exportsList: string[] = [];
   for (const name of [...used].sort()) {
     const varName = varForExport.get(name);
-    const block = varName ? blockForVar.get(varName) : undefined;
+    const block = varName ? blockForIcon.get(varName) : undefined;
     if (!varName || !block) {
       throw new Error(`lucide-animated subset: cannot extract ${name}; package shape changed`);
     }
