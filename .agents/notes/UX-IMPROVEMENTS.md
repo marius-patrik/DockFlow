@@ -770,7 +770,9 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   (Checklist J: searchable all-tabs overflow menu in the group header,
   hover preview carries title + path + unsaved state; pinned tabs and
   middle-click close already shipped — `src/lib/panel-ux/`, unit tests
-  8/8.)
+  8/8. TODO row 55 completion: preview also names pinned/read-only/
+  preview states and the tab pin/lock/close aria labels are localised
+  EN/CS/SK instead of hardcoded English.)
 - [x] **P1** Statusbar items: click = detail popover; priority shedding
   at narrow widths; customisable. (Click: git branch picker, problems
   panel, notifications centre, panel picker menus. Customisable:
