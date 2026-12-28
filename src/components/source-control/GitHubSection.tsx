@@ -69,7 +69,10 @@ export function GitHubSection({
     }),
     enabled,
     retry: false,
-    refetchInterval: 60_000,
+    // Poll for PR/check changes only while GitHub is connected; the
+    // typed unavailable answer stops the interval instead of
+    // re-asking every minute (connecting remounts/refetches).
+    refetchInterval: (query) => (query.state.data?.unavailable ? false : 60_000),
   });
   const branches = useQuery({ ...trpc.git.branches.queryOptions(), enabled });
 
@@ -96,7 +99,8 @@ export function GitHubSection({
     );
   }
 
-  const pr = branchPr.data;
+  const pr = branchPr.data?.pullRequest;
+  const unavailable = branchPr.data?.unavailable ?? meta.data?.unavailable ?? null;
   const sendFailingChecks = () => {
     if (!pr) return;
     const failing = pr.checkRuns.filter(
@@ -149,6 +153,8 @@ export function GitHubSection({
           <p className="pt-1 text-muted-foreground">
             {t('contextBus.checkingPr', { defaultValue: 'Checking pull request…' })}
           </p>
+        ) : unavailable ? (
+          <p className="pt-1 text-muted-foreground">{unavailable}</p>
         ) : branchPr.isError ? (
           <p className="pt-1 text-muted-foreground">{branchPr.error.message}</p>
         ) : pr ? (

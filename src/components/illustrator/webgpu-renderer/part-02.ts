@@ -20,7 +20,7 @@ struct VsOut {
   return VsOut(vec4f(x, y, 0.0, 1.0), c, p);
 }
 fn crosses(p: vec2f, e: vec4f) -> bool {
-  // Ray casting: edge (e.xy)-(e.zw) crosses the +x ray from p.
+  // Ray casting: edge (e.xy)-(e.zw) crosses the +x ray starting at p.
   if ((e.y > p.y) == (e.w > p.y)) { return false; }
   let xInt = e.x + (p.y - e.y) / (e.w - e.y) * (e.z - e.x);
   return p.x < xInt;
@@ -46,15 +46,15 @@ fn crosses(p: vec2f, e: vec4f) -> bool {
     let start = u32(u.maskStart);
     let count = u32(u.maskCount);
     for (var i = 0u; i < count; i++) {
-      let meta = edgeMeta[start + i];
-      if (meta.x != currentShape) {
+      let edgeInfo = edgeMeta[start + i];
+      if (edgeInfo.x != currentShape) {
         if (insideShape) {
           maskAlpha = max(maskAlpha, shapeLuminance * shapeOpacity);
           anyInside = true;
         }
-        currentShape = meta.x;
-        shapeLuminance = meta.y;
-        shapeOpacity = meta.z;
+        currentShape = edgeInfo.x;
+        shapeLuminance = edgeInfo.y;
+        shapeOpacity = edgeInfo.z;
         insideShape = false;
       }
       if (crosses(in.docPos, edges[start + i])) { insideShape = !insideShape; }

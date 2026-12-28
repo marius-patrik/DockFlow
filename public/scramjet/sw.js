@@ -47,7 +47,7 @@ if (typeof URL.revokeObjectURL !== 'function') {
 // runtime scripts must change the URL or clients keep the stale copy.
 // Keep in sync with inject.js.
 var SCRAMJET_ASSET = '/api/browser/assets/scramjet.js?v=bundled-1';
-var TRANSPORT_ASSET = '/scramjet/transport.js?v=2';
+var TRANSPORT_ASSET = '/scramjet/transport.js?v=3';
 var INJECT_ASSET = '/scramjet/inject.js?v=2';
 var loadError = null;
 try {
@@ -439,7 +439,7 @@ self.addEventListener('fetch', (event) => {
           message.replace(/</g, '&lt;') +
           '</p><p><a href="">Retry</a></p>' +
           '<script>parent.postMessage({type:"dockflow-browser:error",message:' +
-          JSON.stringify(message) +
+          JSON.stringify(message).replace(/</g, '\\u003c') +
           '},"*");</script></body>',
         { status: 502, headers: { 'content-type': 'text/html; charset=utf-8' } },
       );

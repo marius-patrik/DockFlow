@@ -339,6 +339,10 @@ export function useMusicPanelCore() {
 
   /** WebAudio graph: media -> 10-band EQ -> gain -> analyser -> destination. */
   const ensureGraph = useCallback(() => {
+    // A closed graph (unmount cleanup won the race) must not block a
+    // fresh one: holding it would resume() a closed context and route
+    // audio into a dead graph.
+    if (graphRef.current?.ctx.state === 'closed') graphRef.current = null;
     if (graphRef.current || !audioRef.current) return;
     try {
       const ctx = new AudioContext();
@@ -405,6 +409,8 @@ export function useMusicPanelCore() {
       // Mono downmix happens on the gain node instead.
       graph.gain.channelCountMode = 'explicit';
       graph.gain.channelCount = spec.mono ? 1 : 2;
+      graph.panner.channelCount = spec.mono ? 1 : 2;
+      graph.panner.channelCountMode = spec.mono ? 'explicit' : 'clamped-max';
       graph.compressor.threshold.value = spec.compressor.thresholdDb;
       graph.compressor.ratio.value = spec.compressor.ratio;
       graph.compressor.attack.value = spec.compressor.attackSec;

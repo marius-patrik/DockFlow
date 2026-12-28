@@ -129,7 +129,7 @@ export function SchematicSymbolsSection(props: Props) {
       <div key={def.libId} className="flex items-center gap-1">
         <button
           type="button"
-          {...ctxAttrs('kicad-symbol', { label: def.libId, libId: def.libId })}
+          {...ctxAttrs('kicad-symbol', { label: def.libId, 'lib-id': def.libId })}
           onClick={() => arm(def)}
           onMouseEnter={() => setPreviewLibId(def.libId)}
           className={cn(
