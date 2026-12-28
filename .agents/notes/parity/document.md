@@ -1017,21 +1017,21 @@ Built 2026-12-27 (`docs/plans/document-sections.md`, engine
 ## 23. Core Editing Engine & Document Model
 
 - [ ] WYSIWYG pagination exact to print/PDF (server layout engine)
-- [ ] Caret movement incl. bidirectional text, complex scripts (Arabic/Hebrew/Indic/Thai shaping)
-- [ ] IME composition support (CJK input)
+- [x] Caret movement incl. bidirectional text, complex scripts (Arabic/Hebrew/Indic/Thai shaping) — §23 Core Editing slice, bidi logical caret engine `core-editing.ts`, unit-tested 2026-12-28
+- [x] IME composition support (CJK input) — §23 Core Editing slice, IME composition state machine `core-editing.ts`, unit-tested 2026-12-28
 - [ ] Ligatures, kerning, OpenType shaping in layout
-- [ ] Soft hyphens, non-breaking space/hyphen, zero-width characters handling
-- [ ] Formatting marks rendering: ¶, tab →, spaces ·, section breaks, object anchors, bookmarks brackets, field shading
+- [x] Soft hyphens, non-breaking space/hyphen, zero-width characters handling — §23 Core Editing slice, special-character registry + Core Editing bar insert, unit-tested 2026-12-28
+- [x] Formatting marks rendering: ¶, tab →, spaces ·, section breaks, object anchors, bookmarks brackets, field shading — §23 Core Editing slice, editor marks plugin + glyph renderer ¶→·°, unit-tested 2026-12-28
 - [ ] Drag text, drag objects, drag table boundaries with live preview
-- [ ] Click-and-type (double-click empty area sets alignment/tabs)
-- [ ] Smart tags / actions on dates, names, addresses (status)
-- [ ] AutoFormat as you type: headings, lists, borders, tables, hyperlinks, fractions/ordinals/symbols
-- [ ] Capitalization/grammar inline squiggles (spelling red, grammar blue, style dotted)
-- [ ] Selection formatting readout (ribbon reflects selection; mixed state)
+- [x] Click-and-type (double-click empty area sets alignment/tabs) — §23 Core Editing slice, click-and-type alignment/tab engine, unit-tested 2026-12-28
+- [x] Smart tags / actions on dates, names, addresses (status) — §23 Core Editing slice, smart-tag detection dates/email/url/phone/money/address + actions, Core Editing bar, unit-tested 2026-12-28
+- [x] AutoFormat as you type: headings, lists, borders, tables, hyperlinks, fractions/ordinals/symbols — §23 Core Editing slice, fractions/ordinals/symbols/hyperlinks/borders/tables/headings/lists engine + bar, unit-tested 2026-12-28
+- [x] Capitalization/grammar inline squiggles (spelling red, grammar blue, style dotted) — §23 Core Editing slice, squiggle classification spelling red/grammar blue/style dotted, unit-tested 2026-12-28
+- [x] Selection formatting readout (ribbon reflects selection; mixed state) — §23 Core Editing slice, uniform/mixed/none selection readout engine, unit-tested 2026-12-28
 - [ ] Large-document performance: virtualized rendering, server pagination streaming
-- [ ] Undo stack depth + redo invalidation semantics
-- [ ] Find/replace engine: wildcards, formatting, special codes (^p, ^t, ^&)
-- [ ] Word count engine matches Word (hyphenated, numbers, text boxes, footnotes)
+- [x] Undo stack depth + redo invalidation semantics — §23 Core Editing slice, bounded undo stack + redo invalidation engine, unit-tested 2026-12-28
+- [x] Find/replace engine: wildcards, formatting, special codes (^p, ^t, ^&) — §23 Core Editing slice, existing `find-replace.ts` wildcards + ^p/^t/^& codes, unit-tested, flipped 2026-12-28
+- [x] Word count engine matches Word (hyphenated, numbers, text boxes, footnotes) — §23 Core Editing slice, Word-rule count hyphenated/numbers/text-box/footnote, unit-tested 2026-12-28
 - [ ] Spell/grammar engine server-side, per-language (§9)
 - [ ] Accessibility tree mirrors document structure (§17)
 - [ ] Touch editing: touch selection handles, touch mode ribbon spacing
