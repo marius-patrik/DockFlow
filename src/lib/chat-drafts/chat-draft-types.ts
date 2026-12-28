@@ -1,6 +1,6 @@
 /**
  * Chat draft recovery (UX phase 27, docs/plans/ux-phase27.md).
- * One draft per conversation across the Chat, ACP and Percy
+ * One draft per conversation across the Chat, ACP and Assistant
  * composers, persisted on this device so switching conversation,
  * closing the panel, reloading or crashing never loses typed text.
  */
@@ -10,7 +10,7 @@ export interface ChatDraft {
   updatedAt: number;
 }
 
-/** Keyed by kind-prefixed draft id (`chat:<id>`, `acp:<id>`, `percy:<id>`). */
+/** Keyed by kind-prefixed draft id (`chat:<id>`, `acp:<id>`, `assistant:<id>`). */
 export type ChatDraftMap = Record<string, ChatDraft>;
 
 /** Base localStorage key; scoped per account via `accountMirrorKey`. */

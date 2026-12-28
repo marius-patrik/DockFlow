@@ -20,7 +20,7 @@ export interface ContextProducer {
 }
 
 export type ContextDestination =
-  { kind: 'chat' } | { kind: 'percy' } | { kind: 'acp'; agentId?: string };
+  { kind: 'chat' } | { kind: 'assistant' } | { kind: 'acp'; agentId?: string };
 
 const producers = new Map<string, ContextProducer>();
 
@@ -65,11 +65,11 @@ function loadDestination(): ContextDestination {
     const parsed = JSON.parse(
       localStorage.getItem(DESTINATION_KEY) ?? 'null',
     ) as ContextDestination | null;
-    if (parsed && ['chat', 'percy', 'acp'].includes(parsed.kind)) return parsed;
+    if (parsed && ['chat', 'assistant', 'acp'].includes(parsed.kind)) return parsed;
   } catch {
     // fall through
   }
-  return { kind: 'percy' };
+  return { kind: 'assistant' };
 }
 
 interface ContextBusState {
@@ -139,3 +139,6 @@ export function sendItemsToComposer(
     }),
   );
 }
+  { kind: 'chat' } | { kind: 'percy' } | { kind: 'acp'; agentId?: string };
+    if (parsed && ['chat', 'percy', 'acp'].includes(parsed.kind)) return parsed;
+  return { kind: 'chat' };

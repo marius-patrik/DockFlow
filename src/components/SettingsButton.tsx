@@ -84,3 +84,16 @@ export function ShellSettingsButton({ region }: { region: ShellRegionId }) {
     </Tip>
   );
 }
+      <Settings size={16} /> Settings
+    <SidebarMenuButton tooltip="Settings" onClick={() => openPanel('settings')}>
+      <Settings size={16} />
+      <SidebarMenuButton tooltip="Settings" onClick={() => openPanel('settings')}>
+        <Settings className="size-4" />
+import { DropdownMenuItem, DropdownMenuShortcut } from '@/components/ui/dropdown-menu';
+      <Settings className="text-muted-foreground" />
+      <span className="min-w-0 flex-1 truncate">Settings</span>
+      {bindingLabel('general.settings') ? (
+        <DropdownMenuShortcut>{bindingLabel('general.settings')}</DropdownMenuShortcut>
+      ) : null}
+      <Settings className="text-muted-foreground" />
+        <Settings />

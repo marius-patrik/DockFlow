@@ -93,6 +93,8 @@ import {
   wirePageSetup,
   withPageMargins,
 } from '@/lib/document';
+import { normalizeStyleSets } from '@/lib/document/style-sets/normalize-style-sets';
+import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';
 import {
   type CapturedFormatting,
   type DocumentStyle,
@@ -193,6 +195,8 @@ function DocumentWorkspace({
   const [pageSetup, setPageSetup] = useState<DocumentPageSetup>(DEFAULT_DOCUMENT_PAGE_SETUP);
   const [comments, setComments] = useState<DocumentComment[]>([]);
   const [customStyles, setCustomStyles] = useState<DocumentStyle[]>([]);
+  const [savedStyleSets, setSavedStyleSets] = useState<DocumentStyleSet[]>([]);
+  const [activeStyleSetId, setActiveStyleSetId] = useState<string | null>(null);
   const [capturedFormatting, setCapturedFormatting] = useState<CapturedFormatting | null>(null);
   const [pendingQuote, setPendingQuote] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(
@@ -232,8 +236,28 @@ function DocumentWorkspace({
   const serverBaseRef = useRef<string | undefined>(undefined);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const stateRef = useRef({ mode, docJson, sources, pageSetup, comments, customStyles, title });
-  stateRef.current = { mode, docJson, sources, pageSetup, comments, customStyles, title };
+  const stateRef = useRef({
+    mode,
+    docJson,
+    sources,
+    pageSetup,
+    comments,
+    customStyles,
+    savedStyleSets,
+    activeStyleSetId,
+    title,
+  });
+  stateRef.current = {
+    mode,
+    docJson,
+    sources,
+    pageSetup,
+    comments,
+    customStyles,
+    savedStyleSets,
+    activeStyleSetId,
+    title,
+  };
 
   // ---- conversion helpers -------------------------------------------------
   const pandoc = useCallback(
@@ -467,6 +491,8 @@ function DocumentWorkspace({
           setPageSetup(normalizePageSetup(mirror?.pageSetup ?? saved.pageSetup));
           setComments(saved.comments ?? []);
           setCustomStyles(normalizeCustomStyles(saved.styles));
+          setSavedStyleSets(normalizeStyleSets(saved.styleSets));
+          setActiveStyleSetId(saved.activeStyleSetId ?? null);
         }
         void client.document.tools
           .query()
@@ -575,6 +601,8 @@ function DocumentWorkspace({
       pageSetup: current.pageSetup,
       comments: current.comments,
       styles: current.customStyles,
+      styleSets: current.savedStyleSets,
+      activeStyleSetId: current.activeStyleSetId,
       title: current.title,
       updatedAt: new Date().toISOString(),
     };
@@ -671,6 +699,8 @@ function DocumentWorkspace({
     pageSetup,
     comments,
     customStyles,
+    savedStyleSets,
+    activeStyleSetId,
     mode,
     autosaveSetting,
     autosaveIntervalSeconds,
@@ -1361,13 +1391,23 @@ function DocumentWorkspace({
               markDirty();
             }}
             capturedFormatting={capturedFormatting}
+            savedStyleSets={savedStyleSets}
+            activeStyleSetId={activeStyleSetId}
+            onStyleSetStateChange={(sets, activeId) => {
+              setSavedStyleSets(sets);
+              setActiveStyleSetId(activeId);
+              markDirty();
+            }}
+            onClearDirectFormatting={() => wysiwygRef.current?.clearDirectFormatting()}
+            onClearStyleKeepingDirect={() => wysiwygRef.current?.clearStyleKeepingDirect()}
+            onInsertStyleSeparator={() => wysiwygRef.current?.insertStyleSeparator()}
           />
         ) : null}
         {loading ? (
           <div className="grid flex-1 gap-3 p-6">
             <Skeleton className="mx-auto h-[70vh] w-full max-w-2xl" />
             <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-              <HoverAnimatedIcon icon={LoaderCircleIcon} size={15} className="animate-spin" />
+              <HoverAnimatedIcon icon={LoaderCircleIcon} size={16} className="animate-spin" />
               {t('document.loading', { title, defaultValue: `Loading ${title}…` })}
             </p>
           </div>
@@ -1895,7 +1935,7 @@ function DocumentEmptyState({
       <Empty className="min-h-full min-w-0">
         <EmptyHeader className="min-w-0">
           <EmptyMedia variant="icon">
-            <HoverAnimatedIcon icon={FileTextIcon} size={28} />
+            <HoverAnimatedIcon icon={FileTextIcon} size={20} />
           </EmptyMedia>
           <EmptyTitle>{t('document.title', 'Document')}</EmptyTitle>
           <EmptyDescription>
@@ -1993,7 +2033,7 @@ function DocumentEmptyState({
                 disabled={!path.trim()}
                 onClick={() => onOpenSource({ kind: 'path', path: path.trim() })}
               >
-                <HoverAnimatedIcon icon={FolderOpenIcon} size={15} />
+                <HoverAnimatedIcon icon={FolderOpenIcon} size={16} />
                 {t('document.openAction', 'Open')}
               </Button>
             </div>
@@ -2015,7 +2055,7 @@ function DocumentEmptyState({
                 disabled={!url.trim()}
                 onClick={() => onOpenSource({ kind: 'url', url: url.trim() })}
               >
-                <HoverAnimatedIcon icon={LinkIcon} size={15} />
+                <HoverAnimatedIcon icon={LinkIcon} size={16} />
                 {t('document.openAction', 'Open')}
               </Button>
             </div>
@@ -2109,3 +2149,67 @@ export function DocumentFilePanel(props: { params: { path: string }; api?: { id:
 }
 
 export { documentPathFromPanelId };
+import { Code2, FilePlus2, FileText, Save } from 'lucide-react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { loadDefaultDesign } from '@/components/document/DocumentDesignBar';
+  DOCUMENT_APP_MODE_KEY,
+  type DocumentAppMode,
+  resolveDocumentAppMode,
+} from '@/lib/resolve-document-app-mode';
+  const stateRef = useRef({ mode, docJson, sources, pageSetup, comments, customStyles, title });
+  stateRef.current = { mode, docJson, sources, pageSetup, comments, customStyles, title };
+        } else if (source.kind === 'untitled') {
+          // Design > Set as default: new documents seed from the
+          // stored template design (docs/plans/document-design.md).
+          const defaultDesign = loadDefaultDesign();
+          if (defaultDesign) {
+            setPageSetup({
+              ...DEFAULT_DOCUMENT_PAGE_SETUP,
+              design: defaultDesign,
+              fontFamily: defaultDesign.defaults.fontFamily,
+              fontSizePt: defaultDesign.defaults.fontSizePt,
+// Code mode (Monaco) loads on first switch, keeping rich Document fast.
+const UntitledCodeEditor = lazy(() =>
+  import('./EditorPanel').then((module) => ({ default: module.UntitledCodeEditor })),
+);
+ * Generic Document app (id `document`, legacy aliases `pdf` and the
+ * former Code panel `editor`). Two app modes — rich document and code
+ * buffer — switched from the titlebar; the legacy `editor` tab restores
+ * in code mode. Listens for `dockflow:open-document` and the legacy
+ * browser handoff `dockflow:open-pdf`, consuming pending sources.
+  const [appMode, setAppMode] = useState<DocumentAppMode>(() => {
+    let stored: string | null = null;
+      stored = localStorage.getItem(DOCUMENT_APP_MODE_KEY);
+      // ignore
+    return resolveDocumentAppMode(panelId, stored);
+  const switchAppMode = (next: DocumentAppMode) => {
+    setAppMode(next);
+      localStorage.setItem(DOCUMENT_APP_MODE_KEY, next);
+      // ignore
+          id: 'document.app-mode.rich',
+          label: t('document.appModeRich', 'Document'),
+          icon: FileText,
+          checked: appMode === 'rich',
+          onSelect: () => switchAppMode('rich'),
+          id: 'document.app-mode.code',
+          label: t('document.appModeCode', 'Code'),
+          icon: Code2,
+          checked: appMode === 'code',
+          onSelect: () => switchAppMode('code'),
+        id: 'document.app-mode.toggle',
+          appMode === 'code'
+            ? t('document.appModeRich', 'Document')
+            : t('document.appModeCode', 'Code'),
+        icon: appMode === 'code' ? FileText : Code2,
+        onSelect: () => switchAppMode(appMode === 'code' ? 'rich' : 'code'),
+      // An opened document always lands in rich mode.
+      setAppMode('rich');
+  if (appMode === 'code') {
+      <Suspense
+        fallback={
+          <div className="flex h-full flex-col gap-3 p-4" role="status" aria-label="Loading code…">
+            <div className="h-4 w-40 animate-pulse rounded-md bg-muted" />
+            <div className="min-h-0 flex-1 animate-pulse rounded-md bg-muted" />
+      >
+        <UntitledCodeEditor panelId={panelId} />
+      </Suspense>

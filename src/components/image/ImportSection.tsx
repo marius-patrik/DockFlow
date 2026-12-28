@@ -36,7 +36,7 @@ export function ImportSection({ doc, onDone }: { doc: Doc; onDone: () => void })
     trpc.image.importCatalogue.queryOptions(query ? { query } : undefined),
   );
   const verifyQuery = useQuery({ ...trpc.image.verifyImport.queryOptions(), enabled: false });
-  const fail = (error: Error) => setNote(error.message);
+  const fail = (error: { message: string }) => setNote(error.message);
   const place = useMutation(
     trpc.image.placeImage.mutationOptions({
       onSuccess: () => {
@@ -179,7 +179,7 @@ export function ImportSection({ doc, onDone }: { doc: Doc; onDone: () => void })
         <div className="max-h-48 overflow-auto">
           {(verifyQuery.data?.results ?? []).map((result) => (
             <div key={result.id} className={rowCls}>
-              <span className={result.pass ? 'text-green-600' : 'text-red-600'}>
+              <span className={result.pass ? 'text-success' : 'text-destructive'}>
                 {result.pass ? '✓' : '✗'}
               </span>
               <span className="font-medium">{result.label}</span>

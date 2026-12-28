@@ -5,7 +5,7 @@ import { layouts } from '../db/schema';
 import { acpRouter } from './acp';
 import { adminRouter } from './admin';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
-import { auth, configuredProviders } from './auth';
+import { auth, configuredProviders, passkeyConfigured } from './auth';
 import { blenderRouter } from './blender';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { browserRouter } from './browser';
@@ -53,7 +53,7 @@ import { lspRouter } from './lsp/router';
 import { mcpRouter } from './mcp/router';
 import { musicRouter } from './music';
 import { pdfRouter } from './pdf';
-import { percyRouter } from './percy';
+import { assistantRouter } from './assistant';
 import { presentationsRouter } from './presentations';
 import { protectedProcedure, providerAccessToken, providerFetch, requireDb, t } from './procedure';
 import { profilesRouter } from './profiles';
@@ -75,7 +75,7 @@ export const appRouter = t.router({
     time: new Date().toISOString(),
   })),
   me: t.procedure.query(({ ctx }) => ctx.session?.user ?? null),
-  authProviders: t.procedure.query(() => configuredProviders),
+  authProviders: t.procedure.query(() => ({ ...configuredProviders, passkey: passkeyConfigured })),
   admin: adminRouter,
   db: databaseRouter,
   settings: settingsRouter,
@@ -97,7 +97,7 @@ export const appRouter = t.router({
   mcp: mcpRouter,
   clipboard: clipboardRouter,
   acp: acpRouter,
-  percy: percyRouter,
+  assistant: assistantRouter,
   browser: browserRouter,
   keychain: keychainRouter,
   kicad: kicadRouter,
