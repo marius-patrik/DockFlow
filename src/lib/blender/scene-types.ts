@@ -18,8 +18,7 @@ export type BlenderObjectKind =
   | 'empty'
   | 'speaker'
   | 'volume'
-  | 'pointCloud'
-  | 'greasePencil';
+  | 'pointCloud';
 
 export interface BlenderTransform {
   position: Vec3;
@@ -1156,7 +1155,6 @@ export interface BlenderObject {
   speaker?: BlenderSpeaker;
   volume?: BlenderVolume;
   pointCloud?: BlenderPointCloud;
-  greasePencil?: BlenderGreasePencil | undefined;
   /** Imported glTF asset id for kind 'mesh'. */
   assetId?: string;
   parentId?: string | null | undefined;
@@ -1397,49 +1395,6 @@ export interface BlenderGreasePencilKeyframe {
   strokes: BlenderGreasePencilStroke[];
 }
 export interface BlenderGreasePencilLayer {
-/** Grease Pencil (slice 36, §14): layered keyframed strokes on a
- * greasePencil object; engine grease-pencil.ts, contract
- * docs/plans/blender-grease-pencil.md. */
-export type GreasePencilBlendMode = 'regular' | 'multiply' | 'add' | 'subtract' | 'divide';
-export type GreasePencilPlacement = 'view' | 'cursor' | 'surface' | 'origin';
-export type GreasePencilBrushKind =
-  | 'pencil'
-  | 'pen'
-  | 'ink'
-  | 'marker'
-  | 'airbrush'
-  | 'chalk'
-  | 'fill'
-  | 'eraserPoint'
-  | 'eraserStroke'
-  | 'eraserSoft';
-export interface GreasePencilPoint {
-  co: Vec3;
-  radius: number;
-  opacity: number;
-  /** Point rotation (texture/UV orientation), radians. */
-  rotation: number;
-  uv: Vec2;
-  pressure: number;
-  select?: boolean | undefined;
-}
-export interface GreasePencilStroke {
-  id: string;
-  materialId: string;
-  cyclic: boolean;
-  caps: 'round' | 'flat';
-  /** Fill stroke: closed region rendered filled, no stroke line. */
-  fill: boolean;
-  depthOrder: number;
-  select?: boolean | undefined;
-  points: GreasePencilPoint[];
-}
-export interface GreasePencilFrame {
-  frame: number;
-  type: BlenderKeyframeType;
-  strokes: GreasePencilStroke[];
-}
-export interface GreasePencilLayer {
   id: string;
   name: string;
   hide: boolean;
@@ -2264,77 +2219,6 @@ export interface BlenderInput {
   palette: string[];
   gammaAwareDisplay: boolean;
   eyedropperSample: string;
-  blendMode: GreasePencilBlendMode;
-  maskLayerIds: string[];
-  invertMask: boolean;
-  parentObjectId: string | null;
-  parentBone: string;
-  useInViewLayer: boolean;
-  /** Line-change keyframe tinting in the dopesheet. */
-  lineChange: boolean;
-  onionSkin: boolean;
-  frames: GreasePencilFrame[];
-}
-export interface GreasePencilMaterial {
-  id: string;
-  name: string;
-  stroke: {
-    show: boolean;
-    color: Vec3;
-    alpha: number;
-    style: 'solid' | 'texture' | 'dots' | 'dashes';
-    textureId?: string | undefined;
-  };
-  fill: {
-    show: boolean;
-    color: Vec3;
-    alpha: number;
-    style: 'solid' | 'gradient' | 'texture' | 'hatch';
-    gradientEnd?: Vec3 | undefined;
-    textureId?: string | undefined;
-    hatchAngle: number;
-    hatchSpacing: number;
-  };
-  holdout: boolean;
-  selfOverlap: boolean;
-}
-export interface GreasePencilBrush {
-  kind: GreasePencilBrushKind;
-  radius: number;
-  strength: number;
-  hardness: number;
-  aspect: number;
-  angle: number;
-  jitter: number;
-  stabilizer: number;
-  /** Pressure curve exponent: out = in^curve. */
-  pressureCurve: number;
-  seed: number;
-}
-export interface BlenderGreasePencil {
-  layers: GreasePencilLayer[];
-  materials: GreasePencilMaterial[];
-  activeLayerId: string;
-  activeMaterialId: string;
-  drawSettings: {
-    placement: GreasePencilPlacement;
-    depthOrder: number;
-    alignToView: boolean;
-    addCaps: boolean;
-    /** Auto-merge distance for stroke endpoints; 0 = off. */
-    autoMerge: number;
-    pinMaterial: boolean;
-  };
-  onion: {
-    use: boolean;
-    before: number;
-    after: number;
-    colorBefore: Vec3;
-    colorAfter: Vec3;
-    opacity: number;
-    ghostTypes: BlenderKeyframeType[];
-  };
-  clipboard?: GreasePencilStroke[] | undefined;
 }
 
 export interface BlenderSceneDocument {
