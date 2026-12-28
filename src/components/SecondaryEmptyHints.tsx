@@ -14,7 +14,7 @@ export function SecondaryEmptyHints() {
   return (
     <>
       <EdgeAreaEmptyHint
-        name="Secondary panel"
+        nameKey="secondaryPanel"
         open={panelOpen}
         empty={panelEmpty}
         location={panelLocation}
@@ -22,7 +22,7 @@ export function SecondaryEmptyHints() {
         onOpenPanel={openPanelInSecondary}
       />
       <EdgeAreaEmptyHint
-        name="Secondary sidebar"
+        nameKey="secondarySidebar"
         open={sidebarOpen}
         empty={sidebarEmpty}
         location={sidebarSide}
