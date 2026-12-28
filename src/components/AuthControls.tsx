@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CircleUserRound, LogIn } from 'lucide-react';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ChevronsUpDown, Eye, EyeOff, LayoutGrid, LogOut } from '@/components/AnimatedIcon';
 
 // GitHub connect dialog loads on first open (perf budget).
@@ -176,7 +176,7 @@ export function AccountMenu({
           aria-label="Sign in"
           onClick={() => setAuthDialogOpen(true)}
         >
-          <CircleUserRound className="size-5" />
+          <CircleUserRound className="size-(--activitybar-icon-size)" />
         </Button>
       );
     }
@@ -443,7 +443,7 @@ export function AccountMenu({
                   {session.user.email}
                 </span>
               </span>
-              <ChevronsUpDown className="ml-auto size-4" />
+              <ChevronsUpDown className="ml-auto size-(--account-chevron-size)" />
             </DropdownMenuTrigger>
             {menuContent}
           </DropdownMenu>
@@ -581,13 +581,14 @@ export function AuthDialog() {
     await queryClient.invalidateQueries();
   };
 
+  const signInWithPasskeyRef = useRef(signInWithPasskey);
+  signInWithPasskeyRef.current = signInWithPasskey;
   // Conditional UI: offer passkeys from the email field on open.
   useEffect(() => {
     if (open && mode === 'sign-in' && passkeyUi.enabled && passkeyUi.conditionalUi) {
-      void signInWithPasskey(true);
+      void signInWithPasskeyRef.current(true);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, passkeyUi.enabled, passkeyUi.conditionalUi]);
+  }, [open, mode, passkeyUi.enabled, passkeyUi.conditionalUi]);
 
   const submit = async () => {
     if (twoFactorStep) {
@@ -928,11 +929,3 @@ export function AuthDialog() {
     </Dialog>
   );
 }
-          <CircleUserRound className="size-(--activitybar-icon-size)" />
-            <LayoutGrid className="size-4" /> Edit layout
-            <LogIn className="size-4" /> Sign in
-          <SidebarMenuButton tooltip="Sign in" onClick={() => setAuthDialogOpen(true)}>
-            <LogIn size={16} />
-            <LayoutGrid />
-          <LayoutGrid />
-              <ChevronsUpDown className="ml-auto size-(--account-chevron-size)" />
