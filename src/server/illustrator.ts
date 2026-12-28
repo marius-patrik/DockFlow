@@ -103,6 +103,7 @@ import { illustratorLivePaintProcedures } from './illustrator-live-paint';
 import { illustratorPathOperationsProcedures } from './illustrator-path-operations';
 import { illustratorPatternProcedures } from './illustrator-patterns';
 import { illustratorPreferencesProcedures } from './illustrator-preferences';
+import { illustratorPrintProcedures } from './illustrator-print';
 import { illustratorSelectionProcedures } from './illustrator-selection';
 import { illustratorShapeProcedures } from './illustrator-shapes';
 import { illustratorStrokeProcedures } from './illustrator-stroke';
@@ -169,9 +170,10 @@ interface ClipperModule {
 }
 let clipperPromise: Promise<ClipperModule> | null = null;
 function loadClipper(): Promise<ClipperModule> {
-  clipperPromise ??= import('clipper2-wasm/dist/es/clipper2z.js').then((m) =>
-    (m.default as () => Promise<ClipperModule>)(),
-  );
+  clipperPromise ??= import(
+    // @ts-expect-error clipper2-wasm ships no types; shape is ClipperModule
+    'clipper2-wasm/dist/es/clipper2z.js'
+  ).then((m) => (m.default as () => Promise<ClipperModule>)());
   return clipperPromise;
 }
 const toPaths = toClipperPaths;
@@ -1011,15 +1013,10 @@ export const illustratorRouter = t.router({
   ...illustratorTransformProcedures,
   ...illustratorViewProcedures,
   ...illustratorPreferencesProcedures,
+  ...illustratorPrintProcedures,
   ...illustratorAccessibilityProcedures,
   ...illustratorI18nProcedures,
   ...illustratorFormatFidelityProcedures,
   ...illustratorCoreProcedures,
   ...illustratorVerificationProcedures,
 });
-import { illustratorPrintProcedures } from './illustrator-print';
-  clipperPromise ??= import(
-    // @ts-expect-error clipper2-wasm ships no types; shape is ClipperModule
-    'clipper2-wasm/dist/es/clipper2z.js'
-  ).then((m) => (m.default as () => Promise<ClipperModule>)());
-  ...illustratorPrintProcedures,
