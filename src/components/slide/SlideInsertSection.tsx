@@ -177,8 +177,7 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
           const active = row <= gridHover.rows && col <= gridHover.cols;
           return (
             <button
-              // biome-ignore lint/suspicious/noArrayIndexKey: grid cells are positional
-              key={i}
+              key={`${row}x${col}`}
               type="button"
               aria-label={`${col} × ${row} table`}
               className={`h-3.5 w-3.5 border ${active ? 'bg-primary' : 'bg-transparent'}`}

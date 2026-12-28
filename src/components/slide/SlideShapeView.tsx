@@ -28,6 +28,7 @@ import {
   shiftListLevels,
   textAlignCss,
 } from '@/lib/slide-paragraph';
+import { withContentKeys } from '@/lib/with-content-keys';
 
 const CLIP_PATHS: Record<string, string> = {
   triangle: 'polygon(50% 0%, 100% 100%, 0% 100%)',
@@ -56,25 +57,21 @@ function ChartView({ shape }: { shape: SlideShape }) {
           const outer = 46 - ring * 14;
           const inner = type === 'pie' ? 0 : Math.max(8, outer - 12);
           let angle = -Math.PI / 2;
-          return series.values.map((value, i) => {
-            const sweep = (Math.abs(value) / total) * Math.PI * 2;
-            const a0 = angle;
-            angle += sweep;
-            const pt = (r: number, a: number) => `${50 + r * Math.cos(a)} ${50 + r * Math.sin(a)}`;
-            const large = sweep > Math.PI ? 1 : 0;
-            const d =
-              inner === 0
-                ? `M50 50 L${pt(outer, a0)} A${outer} ${outer} 0 ${large} 1 ${pt(outer, angle)} Z`
-                : `M${pt(outer, a0)} A${outer} ${outer} 0 ${large} 1 ${pt(outer, angle)} L${pt(inner, angle)} A${inner} ${inner} 0 ${large} 0 ${pt(inner, a0)} Z`;
-            return (
-              <path
-                // biome-ignore lint/suspicious/noArrayIndexKey: slices are positional
-                key={`${ring}-${i}`}
-                d={d}
-                fill={palette[i % palette.length]}
-              />
-            );
-          });
+          return withContentKeys(series.values, (value) => String(value)).map(
+            ({ key, item: value }, i) => {
+              const sweep = (Math.abs(value) / total) * Math.PI * 2;
+              const a0 = angle;
+              angle += sweep;
+              const pt = (r: number, a: number) =>
+                `${50 + r * Math.cos(a)} ${50 + r * Math.sin(a)}`;
+              const large = sweep > Math.PI ? 1 : 0;
+              const d =
+                inner === 0
+                  ? `M50 50 L${pt(outer, a0)} A${outer} ${outer} 0 ${large} 1 ${pt(outer, angle)} Z`
+                  : `M${pt(outer, a0)} A${outer} ${outer} 0 ${large} 1 ${pt(outer, angle)} L${pt(inner, angle)} A${inner} ${inner} 0 ${large} 0 ${pt(inner, a0)} Z`;
+              return <path key={`${outer}-${key}`} d={d} fill={palette[i % palette.length]} />;
+            },
+          );
         })}
       </svg>
     );
@@ -102,13 +99,12 @@ function ChartView({ shape }: { shape: SlideShape }) {
     );
   } else if (type === 'funnel') {
     const sorted = [...first].sort((a, b) => b - a);
-    body = sorted.map((value, i) => {
+    body = withContentKeys(sorted, (value) => String(value)).map(({ key, item: value }, i) => {
       const w = (Math.max(0, value) / max) * 80;
       const h = 48 / Math.max(1, sorted.length);
       return (
         <rect
-          // biome-ignore lint/suspicious/noArrayIndexKey: funnel stages positional
-          key={i}
+          key={key}
           x={50 - w / 2}
           y={6 + i * h}
           width={w}
@@ -120,22 +116,23 @@ function ChartView({ shape }: { shape: SlideShape }) {
   } else if (type === 'waterfall') {
     const steps = waterfallSteps(first);
     const peak = Math.max(1, ...steps.map((s) => Math.max(s.start, s.end)));
-    body = steps.map((step, i) => {
-      const slot = 90 / count;
-      const top = 54 - (Math.max(step.start, step.end) / peak) * 48;
-      const height = Math.max(1, (Math.abs(step.delta) / peak) * 48);
-      return (
-        <rect
-          // biome-ignore lint/suspicious/noArrayIndexKey: waterfall steps positional
-          key={i}
-          x={7 + i * slot}
-          y={top}
-          width={slot * 0.65}
-          height={height}
-          fill={step.delta >= 0 ? '#16a34a' : '#dc2626'}
-        />
-      );
-    });
+    body = withContentKeys(steps, (step) => `${step.start}:${step.end}:${step.delta}`).map(
+      ({ key, item: step }, i) => {
+        const slot = 90 / count;
+        const top = 54 - (Math.max(step.start, step.end) / peak) * 48;
+        const height = Math.max(1, (Math.abs(step.delta) / peak) * 48);
+        return (
+          <rect
+            key={key}
+            x={7 + i * slot}
+            y={top}
+            width={slot * 0.65}
+            height={height}
+            fill={step.delta >= 0 ? '#16a34a' : '#dc2626'}
+          />
+        );
+      },
+    );
   } else if (type === 'histogram') {
     const bins = histogramBins(all);
     const peak = Math.max(1, ...bins.map((b) => b.count));
@@ -309,10 +306,9 @@ function SmartArtView({ shape, fontScale }: { shape: SlideShape; fontScale: numb
   const nodes = smartArtNodes(shape.smartArtLayout, shape.smartArtItems);
   return (
     <div className="relative h-full w-full" role="img" aria-label={shape.altText || 'SmartArt'}>
-      {nodes.map((node, i) => (
+      {withContentKeys(nodes, (node) => `${node.x}:${node.y}`).map(({ key, item: node }) => (
         <div
-          // biome-ignore lint/suspicious/noArrayIndexKey: SmartArt nodes positional
-          key={i}
+          key={key}
           className="absolute flex items-center justify-center overflow-hidden text-center text-white"
           style={{
             left: `${node.x * 100}%`,
@@ -349,48 +345,47 @@ function TableView({ shape, accent }: { shape: SlideShape; accent: string }) {
     >
       {table.colWidthsIn.length > 0 && (
         <colgroup>
-          {table.colWidthsIn.map((w, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: columns are positional
-            <col key={i} style={{ width: `${(w / shape.w) * 100}%` }} />
+          {withContentKeys(table.colWidthsIn, (w) => String(w)).map(({ key, item: w }) => (
+            <col key={key} style={{ width: `${(w / shape.w) * 100}%` }} />
           ))}
         </colgroup>
       )}
       <tbody>
-        {displayRows.map((row, r) => (
-          <tr
-            // biome-ignore lint/suspicious/noArrayIndexKey: table rows are positional
-            key={`${r}-${row.join('|') || `empty-${table.headerRow}`}`}
-            style={
-              table.rowHeightsIn[r]
-                ? { height: `${(table.rowHeightsIn[r] / shape.h) * 100}%` }
-                : undefined
-            }
-          >
-            {row.map((cell, c) => {
-              const header = table.headerRow && r === 0;
-              const Tag = header ? 'th' : 'td';
-              return (
-                <Tag
-                  // biome-ignore lint/suspicious/noArrayIndexKey: table cells are positional
-                  key={c}
-                  className="border border-border px-2 py-1 text-left align-middle"
-                  style={{
-                    background: header
-                      ? accent
-                      : table.bandedRows && r % 2 === 0
-                        ? '#eef2ff'
-                        : '#ffffff',
-                    color: header ? '#ffffff' : shape.color,
-                    fontWeight: header ? 700 : 400,
-                    fontSize: '0.85em',
-                  }}
-                >
-                  {cell}
-                </Tag>
-              );
-            })}
-          </tr>
-        ))}
+        {withContentKeys(displayRows, (row) => row.join('|')).map(
+          ({ key: rowKey, item: row }, r) => (
+            <tr
+              key={rowKey || `empty-${table.headerRow}`}
+              style={
+                table.rowHeightsIn[r]
+                  ? { height: `${(table.rowHeightsIn[r] / shape.h) * 100}%` }
+                  : undefined
+              }
+            >
+              {withContentKeys(row, (cell) => cell).map(({ key, item: cell }, c) => {
+                const header = table.headerRow && r === 0;
+                const Tag = header ? 'th' : 'td';
+                return (
+                  <Tag
+                    key={key}
+                    className="border border-border px-2 py-1 text-left align-middle"
+                    style={{
+                      background: header
+                        ? accent
+                        : table.bandedRows && r % 2 === 0
+                          ? '#eef2ff'
+                          : '#ffffff',
+                      color: header ? '#ffffff' : shape.color,
+                      fontWeight: header ? 700 : 400,
+                      fontSize: '0.85em',
+                    }}
+                  >
+                    {cell}
+                  </Tag>
+                );
+              })}
+            </tr>
+          ),
+        )}
       </tbody>
     </table>
   );
@@ -484,16 +479,17 @@ function ParagraphText({
                 </span>
               ))}
             {highlightQuery
-              ? highlightSegments(
-                  expandTabStops(line.text, shape.tabStops, charWidthIn),
-                  highlightQuery,
-                ).map((segment, i) =>
+              ? withContentKeys(
+                  highlightSegments(
+                    expandTabStops(line.text, shape.tabStops, charWidthIn),
+                    highlightQuery,
+                  ),
+                  (segment) => `${segment.match}:${segment.text}`,
+                ).map(({ key, item: segment }) =>
                   segment.match ? (
-                    // biome-ignore lint/suspicious/noArrayIndexKey: segments are positional
-                    <mark key={i}>{segment.text}</mark>
+                    <mark key={key}>{segment.text}</mark>
                   ) : (
-                    // biome-ignore lint/suspicious/noArrayIndexKey: segments are positional
-                    <span key={i}>{segment.text}</span>
+                    <span key={key}>{segment.text}</span>
                   ),
                 )
               : expandTabStops(line.text, shape.tabStops, charWidthIn) || ' '}
@@ -632,33 +628,34 @@ export function SlideShapeView(props: SlideShapeViewProps) {
           preserveAspectRatio="none"
           aria-hidden="true"
         >
-          {shape.inkPoints.slice(1).map((pt, i) => {
-            const prev = shape.inkPoints[i];
-            const widthPt =
-              shape.inkTool === 'highlighter'
-                ? shape.inkWidthPt
-                : Math.max(0.25, shape.inkWidthPt * (0.4 + pt.pressure * 1.2));
-            return (
-              <line
-                // biome-ignore lint/suspicious/noArrayIndexKey: stroke segments are positional
-                key={i}
-                x1={prev.x}
-                y1={prev.y}
-                x2={pt.x}
-                y2={pt.y}
-                stroke={shape.lineColor === 'transparent' ? shape.color : shape.lineColor}
-                strokeWidth={widthPt / 72}
-                strokeLinecap="round"
-                strokeDasharray={
-                  shape.dash === 'dash'
-                    ? '0.08 0.05'
-                    : shape.dash === 'dot'
-                      ? '0.01 0.05'
-                      : undefined
-                }
-              />
-            );
-          })}
+          {withContentKeys(shape.inkPoints.slice(1), (pt) => `${pt.x}:${pt.y}:${pt.pressure}`).map(
+            ({ key, item: pt }, i) => {
+              const prev = shape.inkPoints[i];
+              const widthPt =
+                shape.inkTool === 'highlighter'
+                  ? shape.inkWidthPt
+                  : Math.max(0.25, shape.inkWidthPt * (0.4 + pt.pressure * 1.2));
+              return (
+                <line
+                  key={key}
+                  x1={prev.x}
+                  y1={prev.y}
+                  x2={pt.x}
+                  y2={pt.y}
+                  stroke={shape.lineColor === 'transparent' ? shape.color : shape.lineColor}
+                  strokeWidth={widthPt / 72}
+                  strokeLinecap="round"
+                  strokeDasharray={
+                    shape.dash === 'dash'
+                      ? '0.08 0.05'
+                      : shape.dash === 'dot'
+                        ? '0.01 0.05'
+                        : undefined
+                  }
+                />
+              );
+            },
+          )}
           {shape.inkClosed && shape.inkPoints.length > 2 && (
             <line
               x1={shape.inkPoints[shape.inkPoints.length - 1].x}

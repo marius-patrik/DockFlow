@@ -38,6 +38,7 @@ import {
   withLyricsOffset,
 } from '@/lib/music-visualizer';
 import { getSettingsValues, useSetting } from '@/lib/settings';
+import { withContentKeys } from '@/lib/with-content-keys';
 
 export interface NowPlayingTrack {
   trackId?: number | null | undefined;
@@ -280,7 +281,16 @@ export function MusicNowPlayingView(props: Props) {
     };
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
-  }, [getAnalyser, playing, prefs, palette, reducedMotion, a11y, motionDecision.fpsCap, artworkAccent]);
+  }, [
+    getAnalyser,
+    playing,
+    prefs,
+    palette,
+    reducedMotion,
+    a11y,
+    motionDecision.fpsCap,
+    artworkAccent,
+  ]);
 
   const syncedLines = props.lyrics?.synced ? parseSyncedLyrics(props.lyrics.synced) : [];
   const activeLine = syncedLines.length
@@ -425,21 +435,22 @@ export function MusicNowPlayingView(props: Props) {
                       props.onSeek((ratio * props.durationMs) / 1000);
                     }}
                   >
-                    {props.waveformPeaks.map((peak, index) => (
-                      <span
-                        // biome-ignore lint/suspicious/noArrayIndexKey: fixed peak buckets
-                        key={index}
-                        className="min-w-0 flex-1 rounded-sm"
-                        style={{
-                          height: `${Math.max(6, peak * 100)}%`,
-                          background:
-                            index / props.waveformPeaks.length <= progress
-                              ? accent
-                              : 'var(--muted-foreground)',
-                          opacity: index / props.waveformPeaks.length <= progress ? 1 : 0.35,
-                        }}
-                      />
-                    ))}
+                    {withContentKeys(props.waveformPeaks, (peak) => String(peak)).map(
+                      ({ key, item: peak }, index) => (
+                        <span
+                          key={key}
+                          className="min-w-0 flex-1 rounded-sm"
+                          style={{
+                            height: `${Math.max(6, peak * 100)}%`,
+                            background:
+                              index / props.waveformPeaks.length <= progress
+                                ? accent
+                                : 'var(--muted-foreground)',
+                            opacity: index / props.waveformPeaks.length <= progress ? 1 : 0.35,
+                          }}
+                        />
+                      ),
+                    )}
                   </button>
                 ) : (
                   <input
@@ -464,10 +475,12 @@ export function MusicNowPlayingView(props: Props) {
                         aria-hidden
                         className="relative mt-1 h-1 w-full overflow-hidden rounded-full bg-muted"
                       >
-                        {model.buffered.map((range, index) => (
+                        {withContentKeys(
+                          model.buffered,
+                          (range) => `${range.startFraction}:${range.endFraction}`,
+                        ).map(({ key, item: range }) => (
                           <span
-                            // biome-ignore lint/suspicious/noArrayIndexKey: buffered ranges
-                            key={index}
+                            key={key}
                             className="absolute inset-y-0 bg-muted-foreground/50"
                             style={{
                               left: `${range.startFraction * 100}%`,
