@@ -8,8 +8,7 @@ that may age. Do not record secrets, tokens, or personal data here.
 
 ## What this is
 
-Dockflow: desktop-style web app (Tauri for desktop build, never Electron).
-Owner: Patrik. Dev runs on Muse's VM; live client on Patrik's Mac at
+Dockflow: desktop-style web app for anyone (Tauri native shell in `apps/native/`, never Electron), AGPL-3.0-only (`LICENSE`), ratified target product. Owner: Patrik (Europe/Prague). Dev runs on Muse's VM; live client on Patrik's Mac at
 `http://127.0.0.1:5173` (reverse SSH tunnel) and tailnet-only
 `https://mac.taildbbf82.ts.net:8443` (Tailscale Serve). No public exposure,
 every commit pushed straight to GitHub, local branches always match remote — enforced by `.githooks/post-commit` + `bun run github:sync` exit-failure on mismatch (Patrik 2026-12-27/28).
@@ -53,7 +52,7 @@ Binaries in `~/workspace/tools/`.
   up to date in the same change; stale/negative framing gets rewritten,
   not appended to. Verify script enforces freshness.
 - **`.agents/TODO.md` + `.agents/BACKLOG.md` + `.agents/DECISIONS.md` are the canonical work list** (Patrik 2026-12-27 21:46; table 22:07–22:09; split 2026-12-28):
-  one table per file, columns Item (number merged in, `88. Name`) | Priority | Active | Branch | Files | Status/counts — no Section column, the file is the section. Split rule: DECISIONS = decisions awaiting Patrik; BACKLOG = backlog plus every P2/P3 row; TODO = the rest (P0/P1 active/priority work). Priority P0/P1/P2/P3 shared, stable globally-unique numbers across all three files (moves keep number, never reused; Done rows removed). Backlog order: Styling, Repository, God-files, Autonomy, Strict-plus, then rest. Every completion/merge/request/decision updates the owning file same-change; todo answers read all three complete, no sample. Merge driver + merge-artefacts gate enforce placement and cross-file uniqueness.
+  one table per file, columns Item (number merged in, `88. Name`) | Priority | Active | Branch | Files | Status/counts — no Section column, the file is the section. Split rule: DECISIONS = decisions awaiting Patrik; TODO = P0 infra, styling/UX, DB, anyone, planning, audits and fixes (Patrik 2026-12-28 14:16 CET); BACKLOG = frozen app-parity rows (P2/P3, Active: no) plus any P2/P3 row — no app parity work until the P0 categories are done, then move backlog rows into TODO as work proceeds. Priority P0/P1/P2/P3 shared, stable globally-unique numbers across all three files (moves keep number, never reused; Done rows removed). Every completion/merge/request/decision updates the owning file same-change; todo answers read all three complete, no sample. Merge driver + merge-artefacts gate enforce placement and cross-file uniqueness.
 - **Entire app API as MCP** (Patrik 2026-12-27): AI features work by
   exposing the whole app API (tRPC procedures + panel actions) as an MCP
   server; agents get exactly human-level control through the same API,
@@ -111,7 +110,7 @@ Binaries in `~/workspace/tools/`.
   non-active tab acts on that tab (by-id ops in `src/lib/layout.ts`).
 - **Context menu fully customizable** (`src/lib/context-menu-config.ts`,
   Settings → Context menu): `general.contextMenu` JSON layer (profile
-  folders ship it as `context-menu.json`, a stackable theme layer) filters/
+  folders ship it as `context-menu.yaml`, a stackable theme layer) filters/
   renames/reorders/regroups hook actions per target type (`*` = everywhere;
   group name = submenu, `primary` = top-level; submenu order/renames too)
   and adds custom actions (command/panel/file/url/shell-in-terminal, with
@@ -157,7 +156,7 @@ Binaries in `~/workspace/tools/`.
   `appearance.animateIcons` toggle; respect reduced motion. Every default panel icon name resolves in BOTH animated+static packs (`panel-icons.tsx`, gate `tests/unit/panel-icons.test.ts`) — a missing name renders undefined and crashes the shell. Icon sizes:
   exactly three shared tokens (`--icon-size-sm`/`--icon-size`/
   `--icon-size-lg`, adjustable, gate `tests/unit/icon-size-tokens.test.ts`).
-- Standards (Patrik 2026-12-28, gate `tests/unit/standards-audit.test.ts`):
+- Standards (Patrik 2026-12-28, gate `tests/unit/standards-audit.test.ts`; broader standards plan deferred to later, this gate binds today):
   neutral OLED dark default, no purple default accent/chart/mermaid, no page titles (`<h1>` in app surfaces), one shell sidebar, dead settings forbidden (wire or delete; allowlist stays empty). Defaults only — every value stays adjustable via settings/theme vars.
 - Motion/focus contract (`.agents/notes/plans/motion-and-focus.md`): durations/easings
   from `--motion-*` tokens only; `appearance.motion`
@@ -281,7 +280,7 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   available. Contract: `.agents/notes/plans/test-floor.md`; new pure lib gets a
   unit test file in the same change.
   Exit 1 on any failure; report failures honestly, never silently skip.
-- CI (`.github/workflows/ci.yml`) runs `bun run verify -- --require-headless` (Postgres/API/dev-server/Chrome provisioning, e2e seeding; unit + e2e never skip) and surfaces typecheck/lint/format/dead-code (knip, `scripts/dead-code.ts`) as named jobs running identical package scripts; Verify + those four are required on `main`. Add/change checks in `scripts/verify.ts`, not YAML; never edit gates/baselines to pass. Releases (`.github/workflows/release.yml`): version = commit count, never resets; dispatch/tag builds Tauri client + Bun server macOS/Windows/Linux x64+arm64, checksums/notes/provenance, unsigned until signing secrets exist (empty signing env must be unset, or Tauri codesigns with identity ""); macOS arm64 client cross-compiles on the Intel runner because arm64 macOS runners queue-starve.
+- CI (`.github/workflows/ci.yml`) shards `scripts/verify.ts` sections (`scripts/verify-shards.ts` partition, unit-tested: every section exactly once) across parallel docs/static-tests/build/headless jobs (`--shard=…`, headless `--require-headless`, Postgres/API/dev-server/Chrome only there) plus named Typecheck/Lint/Format/Dead code jobs running the identical package scripts for the code/dead-code sections; the `Verify` aggregator needs all of them, and Verify + those four + Up-to-date are required on `dev`+`main`. Docs-only (all-Markdown, `scripts/ci-changes.ts`, fail-safe to full CI) runs only the dependency-free docs shard + aggregator. PR runs cancel superseded pushes; dev/main pushes queue. Add/change checks in `scripts/verify.ts`, not YAML; never edit gates/baselines to pass. Releases (`.github/workflows/release.yml`): version = commit count, never resets; dispatch/tag builds Tauri client + Bun server macOS/Windows/Linux x64+arm64, checksums/notes/provenance, unsigned until signing secrets exist (empty signing env must be unset, or Tauri codesigns with identity ""); macOS arm64 client cross-compiles on the Intel runner because arm64 macOS runners queue-starve.
 - Product requirements: `.agents/PRD.md` (symlinked as root `PRD.md`) — notes live in `.agents/notes/`; self-maintaining, update in the
   same change as feature work). Decisions: `.agents/notes/adr/` (new numbered ADR
   per decision, supersede don't rewrite).
@@ -347,12 +346,12 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
 
 ## Themes / profiles
 
-- Stacking themes (ADR-0024): profile = folder of JSONs in repo
+- Stacking themes (ADR-0024): profile = resource pack of YAML layers in repo
   `.data/resourcepacks/<pack>/` (built-ins: languages/layouts/profiles/icons/{file,ui}/themes, files named per pack, multiple options each) or settings record + `.data/user-profiles/` mirror
   (user). Resolution defaults -> stack layers -> user overrides
   (diff vs stack base); only `THEME_MANAGED_KEYS` may be set by a layer.
   Settings per profile: snapshots, switch captures/restores, no leakage;
-  manifest `extends` stacks parents first, `keybindings.json` is a layer kind.
+  manifest `extends` stacks parents first, `keybindings.yaml` is a layer kind. Translations belong in packs (`<pack>/languages/`, plan `docs/plans/language-pack-format.md`); EN/CS/SK still live in `src/i18n/` until that migration lands. Top-level `plugins/` tree is plan-only (no plugin runtime yet; `docs/plans/plugins-tree.md`). Chat → Agent rename decided and pending: code/layouts still say Chat until that slice lands.
   Icon packs/mappings/custom SVGs are settings layers (`icon-theme.ts`,
   `src/lib/icon-pack/` native + VS Code themes); dock/rail previews in Settings.
   Theme editor: structured control per var shape (shadow/font/enum/easing/

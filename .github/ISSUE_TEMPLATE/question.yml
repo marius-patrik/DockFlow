@@ -25,3 +25,12 @@ body:
     attributes:
       label: Version / commit
       description: App version or commit SHA, if known.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and the README/CONTRIBUTING docs first.
+          required: true
+        - label: This question contains no secrets, tokens, or `.env` values.
+          required: true
