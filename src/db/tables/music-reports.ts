@@ -1,0 +1,26 @@
+import { index, integer, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
+import { user } from '../auth-schema';
+import { musicShareComments } from './music-share-comments';
+import { musicShares } from './music-shares';
+
+/** Reports on shares/comments for owner review (music slice 17). */
+export const musicReports = pgTable(
+  'music_reports',
+  {
+    id: serial('id').primaryKey(),
+    reporterId: text('reporter_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    shareId: integer('share_id').references(() => musicShares.id, { onDelete: 'cascade' }),
+    commentId: integer('comment_id').references(() => musicShareComments.id, {
+      onDelete: 'cascade',
+    }),
+    reason: text('reason').notNull().default(''),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('music_reports_reporter_idx').on(table.reporterId),
+    index('music_reports_share_idx').on(table.shareId),
+    index('music_reports_comment_idx').on(table.commentId),
+  ],
+);

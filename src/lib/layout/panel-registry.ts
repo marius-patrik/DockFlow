@@ -79,6 +79,8 @@ export const PANEL_IDS = [
   'music',
   'video',
   'settings',
+  'layout',
+  'appearance',
 ] as const;
 
 export const BROWSER_PAGE_PREFIX = 'browser:';
@@ -142,7 +144,7 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     titleKey: 'chat',
     component: lazyPanel(
       () => import('@/panels/ChatPanel').then((module) => ({ default: module.ChatPanel })),
-      'Loading chat…',
+      'Loading agent…',
     ),
   },
   browser: {
@@ -270,7 +272,29 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     titleKey: 'settings',
     component: lazyPanel(
       () => import('@/panels/SettingsPanel').then((module) => ({ default: module.SettingsPanel })),
-      'Loading settings…',
+      'Loading preferences…',
+    ),
+  },
+  appearance: {
+    id: 'appearance',
+    titleKey: 'appearance',
+    component: lazyPanel(
+      () =>
+        import('@/panels/AppearancePanel').then((module) => ({
+          default: module.AppearancePanel,
+        })),
+      'Loading appearance…',
+    ),
+  },
+  layout: {
+    id: 'layout',
+    titleKey: 'layoutEditor.title',
+    component: lazyPanel(
+      () =>
+        import('@/panels/LayoutEditorPanel').then((module) => ({
+          default: module.LayoutEditorPanel,
+        })),
+      'Loading layout editor…',
     ),
   },
 };
@@ -385,6 +409,7 @@ export type { PrefetchStrategy };
 const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
   files: () => import('@/panels/FileExplorerPanel'),
   settings: () => import('@/panels/SettingsPanel'),
+  appearance: () => import('@/panels/AppearancePanel'),
   git: () => import('@/panels/GitPanel'),
   terminal: () => import('@/panels/TerminalPanel'),
   problems: () => import('@/panels/ProblemsPanel'),
@@ -405,6 +430,7 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
   slide: () => import('@/panels/SlidePanel'),
   music: () => import('@/panels/MusicPanel'),
   video: () => import('@/panels/VideoPanel'),
+  layout: () => import('@/panels/LayoutEditorPanel'),
 };
 
 const prefetchedPanels = new Set<PanelId>();

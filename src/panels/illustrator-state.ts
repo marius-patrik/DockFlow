@@ -371,7 +371,6 @@ export function useIllustratorState() {
     } catch {
       /* no recovery snapshot */
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   // Autosave + recovery snapshot while dirty (§1).
   useEffect(() => {
@@ -401,17 +400,18 @@ export function useIllustratorState() {
       if (autosaveDue(settings, session, lastSavedAt)) void saveRef.current();
     }, 15_000);
     return () => window.clearInterval(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionFlags.dirty, sessionFlags.readOnly, savedId, lastSavedAt]);
   useEffect(() => {
     let cancelled = false;
     if (canvasRef.current) {
-      IllustratorRenderer.create(canvasRef.current).then((renderer) => {
-        if (cancelled) return;
-        rendererRef.current = renderer;
-        setBackend(renderer.backend);
-        renderer.draw(docRef.current, viewRef.current, selectedRef.current);
-      });
+      IllustratorRenderer.create(canvasRef.current)
+        .then((renderer) => {
+          if (cancelled) return;
+          rendererRef.current = renderer;
+          setBackend(renderer.backend);
+          renderer.draw(docRef.current, viewRef.current, selectedRef.current);
+        })
+        .catch((error: unknown) => console.error('Illustrator renderer failed', error));
     }
     return () => {
       cancelled = true;

@@ -2,6 +2,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CircleUserRound, LogIn } from 'lucide-react';
 import { lazy, Suspense, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ChevronsUpDown, LayoutGrid, LogOut } from '@/components/AnimatedIcon';
 
 // GitHub connect dialog loads on first open (perf budget).
@@ -13,7 +14,11 @@ export const TwoFactorDialog = lazy(() =>
 );
 
 import { AccountLanguageMenu, SignedOutLanguageMenu } from '@/components/LanguageMenu';
-import { AccountSettingsItem, SignedOutSettingsButton } from '@/components/SettingsButton';
+import {
+  AccountAppearanceItem,
+  AccountSettingsItem,
+  SignedOutSettingsButton,
+} from '@/components/SettingsButton';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -74,8 +79,8 @@ export function useAvailableProviders() {
   return providers.filter((provider) => configured?.[provider.id]);
 }
 
-/** Passkey UI shows only when server env (RP ID/origin) and the
- * browser both support it (docs/plans/passkeys.md). */
+/** Passkey UI shows only when the server has an RP config covering
+ * this origin and the browser supports it (.agents/notes/plans/passkeys.md). */
 export function usePasskeyEnabled() {
   const trpc = useTRPC();
   const { data: configured } = useQuery(trpc.authProviders.queryOptions());
@@ -99,8 +104,11 @@ export function usePasskeyEnabled() {
     hasPublicKeyCredential: typeof PublicKeyCredential !== 'undefined',
     conditionalMediationAvailable: conditionalUi,
   });
+  const originMatches =
+    typeof window !== 'undefined' &&
+    (configured?.passkeyOrigins ?? []).includes(window.location.origin);
   return {
-    enabled: Boolean(configured?.passkey) && support.supported,
+    enabled: Boolean(configured?.passkey) && originMatches && support.supported,
     conditionalUi: support.conditionalUi,
   };
 }
@@ -234,7 +242,7 @@ export function AccountMenu({
       }
       align="end"
       sideOffset={4}
-      className="w-60"
+      className="w-(--account-menu-width)"
     >
       <DropdownMenuGroup>
         <DropdownMenuLabel className="font-normal">
@@ -260,20 +268,22 @@ export function AccountMenu({
           ? `GitHub: ${github.data.login}`
           : 'Connect GitHub'}
       </DropdownMenuItem>
-      {variant !== 'sidebar' ? (
-        <>
-          <DropdownMenuSeparator />
-          <AccountSettingsItem />
-          <AccountLanguageMenu />
-          <DropdownMenuItem onClick={() => setShellEditMode(true)}>
-            <LayoutGrid className="size-4" />
-            Edit shell layout
-            {editLayoutShortcut ? (
-              <DropdownMenuShortcut>{editLayoutShortcut}</DropdownMenuShortcut>
-            ) : null}
-          </DropdownMenuItem>
-        </>
-      ) : null}
+      {/* Settings / Language / Edit shell layout live in the account
+          submenu in every placement (Patrik 2026-12-28) — the sidebar
+          footer shows the account row only, no separate rows above it.
+          Settings/Language still honour their location settings and
+          shell-element placement (render null when placed elsewhere). */}
+      <DropdownMenuSeparator />
+      <AccountSettingsItem />
+      <AccountAppearanceItem />
+      <AccountLanguageMenu />
+      <DropdownMenuItem onClick={() => setShellEditMode(true)}>
+        <LayoutGrid className="size-4" />
+        Edit shell layout
+        {editLayoutShortcut ? (
+          <DropdownMenuShortcut>{editLayoutShortcut}</DropdownMenuShortcut>
+        ) : null}
+      </DropdownMenuItem>
       <DropdownMenuSub>
         <DropdownMenuSubTrigger>
           <LayoutGrid className="size-4" />
@@ -380,27 +390,10 @@ export function AccountMenu({
   return (
     <>
       <SidebarMenu className="gap-0.5">
-        {/* Discoverability (audit UX 1/8): signed-in keeps the same
-            Settings / Language / Edit-layout rows signed-out has, instead
-            of hiding them inside the account dropdown. They respect the
-            location settings (render null when placed elsewhere/hidden)
-            and collapse to icons with tooltips in the rail. */}
-        <SidebarMenuItem>
-          <SignedOutSettingsButton />
-        </SidebarMenuItem>
-        <SidebarMenuItem>
-          <SignedOutLanguageMenu />
-        </SidebarMenuItem>
-        <SidebarMenuItem>
-          <SidebarMenuButton
-            size="sm"
-            tooltip={`Edit shell layout${editLayoutShortcut ? ` (${editLayoutShortcut})` : ''}`}
-            onClick={() => setShellEditMode(true)}
-          >
-            <LayoutGrid className="size-4 text-muted-foreground" />
-            <span>Edit shell layout</span>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
+        {/* Signed in, Settings / Language / Edit shell layout are in
+            the account submenu (menuContent above), not rows above the
+            account row (Patrik 2026-12-28). Signed out keeps the rows
+            beside Sign in — there is no account menu yet. */}
         <SidebarMenuItem>
           <DropdownMenu>
             <DropdownMenuTrigger
@@ -408,6 +401,7 @@ export function AccountMenu({
                 <SidebarMenuButton
                   size="lg"
                   tooltip={session.user.email}
+                  aria-label="Account"
                   data-account-variant="sidebar"
                   className="data-popup-open:bg-sidebar-accent data-popup-open:text-sidebar-accent-foreground"
                 />
@@ -450,17 +444,27 @@ export function AccountMenu({
  * bundle stays lean; the lightweight estimator covers the gap.
  */
 export function PasswordStrengthMeter({ password }: { password: string }) {
+  const { t } = useTranslation();
   const [zxcvbn, setZxcvbn] = useState<{
     score: number;
     warning: string;
     suggestions: string[];
   } | null>(null);
   useEffect(() => {
-    if (!password) return;
+    if (!password) {
+      setZxcvbn(null);
+      return;
+    }
     let cancelled = false;
-    void import('@/lib/keychain-crypto/password-strength').then((module) => {
-      if (!cancelled) setZxcvbn(module.passwordStrength(password));
-    });
+    void import('@/lib/keychain-crypto/password-strength')
+      .then((module) => {
+        if (!cancelled) setZxcvbn(module.passwordStrength(password));
+      })
+      .catch(() => {
+        // Estimator below already covers the meter; a failed lazy
+        // chunk must not surface as an unhandled rejection.
+        if (!cancelled) setZxcvbn(null);
+      });
     return () => {
       cancelled = true;
     };
@@ -469,21 +473,42 @@ export function PasswordStrengthMeter({ password }: { password: string }) {
     ? passwordStrengthLabel(zxcvbn.score)
     : estimatePasswordStrength(password);
   const hint = zxcvbn?.warning || zxcvbn?.suggestions[0];
+  const label = t(
+    (
+      [
+        'authForm.strengthWeak',
+        'authForm.strengthFair',
+        'authForm.strengthGood',
+        'authForm.strengthStrong',
+      ] as const
+    )[strength.score],
+  );
   return (
     <div id="auth-password-hint" className="grid gap-1">
       <div className="flex items-center gap-2">
+        <meter
+          className="sr-only"
+          aria-label={t('authForm.passwordStrength', { label })}
+          min={0}
+          max={3}
+          value={password ? strength.score : 0}
+        />
         <div className="flex flex-1 gap-1" aria-hidden="true">
           {[0, 1, 2, 3].map((segment) => (
             <span
               key={segment}
               className={`h-1 flex-1 rounded-full ${
-                password && segment <= strength.score ? 'bg-primary' : 'bg-muted'
+                password && segment <= strength.score
+                  ? strength.score === 0
+                    ? 'bg-destructive'
+                    : 'bg-primary'
+                  : 'bg-muted'
               }`}
             />
           ))}
         </div>
-        <span className="text-xs text-muted-foreground">
-          {password ? strength.label : `At least ${AUTH_PASSWORD_MIN_LENGTH} characters`}
+        <span aria-live="polite" className="text-xs text-muted-foreground">
+          {password ? label : t('authForm.atLeastCharacters', { count: AUTH_PASSWORD_MIN_LENGTH })}
         </span>
       </div>
       {password && hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}

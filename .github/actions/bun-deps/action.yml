@@ -1,0 +1,68 @@
+# Shared CI provisioning: Bun + dependency cache + frozen install.
+# One definition for every job that needs node_modules, so cache keys
+# and the Bun version cannot drift between jobs.
+#
+# node_modules itself is cached keyed by bun.lock (round 2): an
+# exact hit skips `bun install` entirely. The cache is saved only
+# after a successful install (restore/save split, not actions/cache
+# post-step), so a partial install can never poison the key. On a
+# miss the Bun install cache below still makes the install cheap.
+# `prepare` (git hooks) is skipped on a hit — hooks are a local-dev
+# concern, no CI job uses them.
+#
+# GitHub cache steps run on hosted runners only: a self-hosted
+# runner's disk persists (warm ~/.bun install cache), and
+# actions/cache save fails there anyway (Git tar broken pipe on
+# the Windows desktop runner, trial run 52327091575).
+name: Bun + dependencies
+description: Set up Bun, restore node_modules or install frozen dependencies.
+
+inputs:
+  bun-version:
+    description: Bun version (keep in sync with package.json "packageManager")
+    required: false
+    default: "1.4.4"
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Bun
+      uses: oven-sh/setup-bun@v2
+      with:
+        bun-version: ${{ inputs.bun-version }}
+
+    - name: Restore node_modules cache
+      if: runner.environment == 'github-hosted'
+      id: node-modules
+      uses: actions/cache/restore@v4
+      with:
+        path: node_modules
+        key: ${{ runner.os }}-${{ runner.arch }}-node-modules-bun-${{ inputs.bun-version }}-${{ hashFiles('bun.lock') }}
+
+    - name: Cache Bun dependencies
+      if: runner.environment == 'github-hosted' && steps.node-modules.outputs.cache-hit != 'true'
+      uses: actions/cache@v4
+      with:
+        path: ~/.bun/install/cache
+        key: ${{ runner.os }}-${{ runner.arch }}-bun-${{ inputs.bun-version }}-${{ hashFiles('bun.lock') }}
+        restore-keys: |
+          ${{ runner.os }}-${{ runner.arch }}-bun-${{ inputs.bun-version }}-
+
+    # `shell: bash` on Windows resolves to the WSL stub (no distro
+    # on the desktop runner) and fails; PowerShell runs bun fine.
+    - name: Install dependencies
+      if: steps.node-modules.outputs.cache-hit != 'true' && runner.os != 'Windows'
+      shell: bash
+      run: bun install --frozen-lockfile
+
+    - name: Install dependencies (Windows)
+      if: steps.node-modules.outputs.cache-hit != 'true' && runner.os == 'Windows'
+      shell: powershell
+      run: bun install --frozen-lockfile
+
+    - name: Save node_modules cache
+      if: runner.environment == 'github-hosted' && steps.node-modules.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: node_modules
+        key: ${{ runner.os }}-${{ runner.arch }}-node-modules-bun-${{ inputs.bun-version }}-${{ hashFiles('bun.lock') }}

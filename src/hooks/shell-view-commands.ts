@@ -27,7 +27,9 @@ import {
 import { requestLineReveal } from '@/lib/outline';
 import { requestPaletteOpen } from '@/lib/palette/palette-open-request';
 import { replaceDynamicCommands } from '@/lib/palette/replace-dynamic-commands';
+import { requestSettingsTab } from '@/lib/palette/settings-tab-request';
 import { navigateShellPanelHistory } from '@/lib/panel-history';
+import { endpointCredentials, endpointUrl } from '@/lib/remote-servers/active-endpoint';
 import { loadLocalSettings, updateSettingsValues } from '@/lib/settings';
 import { SNIPPETS_PATH, SNIPPETS_TEMPLATE } from '@/lib/snippets/parse-code-snippets';
 import {
@@ -191,7 +193,7 @@ export function registerShellViewCommands(deps: {
     ),
     registerCommand({
       id: 'general.settings',
-      label: 'Open settings',
+      label: 'Open preferences',
       category: 'General',
       defaultBinding: 'mod+,',
       handler: () => openPanel('settings'),
@@ -262,12 +264,12 @@ export function registerShellViewCommands(deps: {
       [
         ['general.keybindings', 'Open keyboard shortcuts', 'keybindings'],
         ['general.select-theme', 'Select colour theme / profile', 'profiles'],
-        ['general.settings-json', 'Open settings JSON', 'json'],
+        ['general.settings-json', 'Open preferences JSON', 'json'],
         ['general.keybindings-json', 'Open keybindings JSON', 'keybindings'],
         ['general.select-icon-theme', 'Select icon theme / profile', 'profiles'],
         ['general.manage-profiles', 'Manage profiles', 'profiles'],
         ['general.extensions', 'Show extensions (language servers)', 'language-servers'],
-        ['general.sync-configure', 'Configure settings sync', 'form'],
+        ['general.sync-configure', 'Configure preferences sync', 'form'],
       ] as const
     ).map(([id, label, tab]) =>
       registerCommand({
@@ -276,13 +278,9 @@ export function registerShellViewCommands(deps: {
         category: 'General',
         defaultBinding: '',
         handler: () => {
-          try {
-            sessionStorage.setItem('dockflow.pendingSettingsTab', tab);
-          } catch {
-            // Event below still covers the already-open case.
-          }
-          openPanel('settings');
-          window.dispatchEvent(new CustomEvent('dockflow:settings-tab', { detail: tab }));
+          requestSettingsTab(tab);
+          // Profiles & themes live in Appearance, not Preferences.
+          openPanel(tab === 'profiles' ? 'appearance' : 'settings');
         },
       }),
     ),
@@ -440,7 +438,7 @@ export function registerShellViewCommands(deps: {
           });
           return;
         }
-        void fetch('/api/health')
+        void fetch(endpointUrl('/api/health'), { credentials: endpointCredentials() })
           .then((response) => {
             if (!response.ok) throw new Error(String(response.status));
             toast.add({

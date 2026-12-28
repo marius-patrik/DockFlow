@@ -101,8 +101,6 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   note, Help-centre tour link, dismiss-forever per surface in
   localStorage; EN/CS/SK copy; seen-state logic unit-tested 5/5.
   Headless screenshot pending.)
-- [ ] **P1** First-use coach marks for omnibar, context menus, global
-  open with a one-line purpose + link to help.
 - [x] **P1** First-use coach marks for omnibar, context menus, global
   toolbar, pinned placement — one at a time, dismiss forever, respect
   reduced motion. (Phase 17, docs/plans/ux-phase17.md: marks anchor
@@ -155,8 +153,6 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   suggestions/submit and command palette; CS/SK headline terms included;
   unit tests 8/8 against the shipped schema. Deep links, changed dot and
   per-setting reset predate this phase. Headless screenshot pending.)
-- [ ] **P2** Feature discovery rotation: subtle "did you know" in empty
-  states, capped frequency, never modal.
 
 ## 3. States: empty / loading / error / success / offline
 
@@ -219,8 +215,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   prose, ≥1.25 for UI rows; user font-size setting scales the scale.
 - [ ] **P0** Font stacks per profile render as intended (SF/Segoe/serif/
   mono) with metric-compatible fallbacks; no FOUT layout shift.
-- [ ] **P1** Tabular numbers in tables/status/clocks; proper ellipsis,
-  hyphenation and truncation with full-text tooltip.
+- [x] **P1** Tabular numbers in tables/status/clocks; proper ellipsis,
+  hyphenation and truncation with full-text tooltip. (Done 2026-12-28:
+  tabular via one base CSS rule + `tests/unit/tabular-numbers.test.ts`;
+  `TruncatedText` measures clipping and tooltips full text only when
+  clipped, adopted on tab labels + MRU rows; prose hyphenates via
+  `src/text-flow.css`.)
 - [ ] **P1** Code/mono typography: ligature setting, editor font picker
   with preview, terminal font follows editor unless overridden.
 - [ ] **P1** Heading hierarchy consistent in Document/Chat/Settings;
@@ -240,7 +240,9 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P1** Density (compact/comfortable/spacious) verified per panel,
   not just shell; touch density auto on coarse pointers.
 - [ ] **P1** Scrollbars: styled, overlay where appropriate, never shift
-  layout; scroll shadows/fades indicate more content.
+  layout; scroll shadows/fades indicate more content. (Never-shift:
+  stable gutter + constant hover width, `src/scrollbars.css`, row 42;
+  overlay/scroll-shadow part remains.)
 - [ ] **P1** Dividers/borders: one hairline system; elevation/shadow scale
   for floating windows, menus, dialogs, dock.
 - [ ] **P1** Corner-radius scale tied to theme; nested radii concentric.
@@ -252,8 +254,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P0** WCAG 2.2 AA contrast (4.5:1 text, 3:1 large/UI) verified for
   every built-in profile, light + dark — accept: automated contrast
   audit in verify over theme vars. Audit live in verify
-  (`scripts/contrast-audit.ts`, shrink-only baseline); 35 exact-match
-  profile failures pinned 2026-12-27, box flips at zero.
+  (`scripts/contrast-audit.ts`, shrink-only baseline); pinned failures
+  32 -> 18 on 2026-12-28 (Dockflow profile pairs fixed: light
+  muted-foreground, dark destructive, status-error foreground mix);
+  remaining pins are exact-match brand primaries, box flips at zero.
 - [ ] **P0** Semantic colour roles (surface/raised/overlay, text tiers,
   accent, success/warning/danger/info) — components consume roles,
   never raw palette values.
@@ -264,7 +268,9 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P1** Dark/light/system follows OS, per-profile; scheduled switch
   option; Monaco/xterm/diagram/PDF surfaces follow instantly.
 - [ ] **P1** Colour-vision-safe diff/status palettes option
-  (deuteranopia/protanopia/tritanopia presets).
+  (deuteranopia/protanopia/tritanopia presets). Red-green preset live:
+  `appearance.colourVisionSafe` blue/orange diff+status+chart palette;
+  tritanopia preset remains.
 - [ ] **P2** Accent-derived harmonious tints audited across hues — no
   muddy or neon edge cases.
 
@@ -272,14 +278,17 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 - [ ] **P0** Visible focus ring on every interactive element, consistent
   style, never clipped by overflow — accept: keyboard walk screenshot
-  set per panel.
+  set per panel. (Shell ring covers buttons/links/tabs/[tabindex] in
+  `index.css` and fields — input/select/textarea/contenteditable — in
+  `src/focus-ring.css`, gate-tested; box flips after the screenshot set.)
 - [ ] **P0** Logical tab order; roving tabindex in lists/menus/tabs;
   focus trapped in dialogs/menus/palette and restored on close.
 - [x] **P0** Skip links + landmarks: one `<main>`, labelled navs,
   `html lang` follows i18n locale (empty today) — accept: DOM audit.
-- [ ] **P0** Every icon-only control has an accessible name; every input
-  a label; live regions announce toasts, save state, chat streaming
-  completion, terminal bell (opt-in).
+- [ ] **P0** Every icon-only control has an accessible name (done
+  2026-12-28: 34 labelled, gate `icon-button-accessible-names.test.ts`);
+  every input a label; live regions announce toasts, save state, chat
+  streaming completion, terminal bell (opt-in).
 - [ ] **P0** Full keyboard paths for drag operations (tab move, panel
   split/float, pinned reorder, diagram edit, file move) with visible
   drop indicators.
@@ -289,7 +298,11 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   panel; canvas surfaces (diagram, PDF, terminal) expose text
   alternatives/summaries.
 - [ ] **P1** Zoom to 200% without loss; text-spacing overrides tolerated;
-  forced-colors (Windows HC) mode respected.
+  forced-colors (Windows HC) mode respected. (Forced-colors slice:
+  `src/forced-colors.css` maps every semantic surface var to a system
+  colour, removes shadow/blur depth cues, focus outline + selection +
+  GrayText disabled; gate `tests/unit/forced-colors.test.ts`. Zoom/
+  text-spacing part remains, box stays open.)
 - [x] **P1** Shortcut conflicts detected on rebind with resolution UI;
   shortcut cheat-sheet overlay (`?`) generated from live bindings.
   (Phase 3 cheat sheet; phase 6 resolution UI — replace/swap/retry/
@@ -359,6 +372,11 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   panel from the sidebar" only when a sidebar is visible).
 - [ ] **P0** Narrow windows: panels stack/scroll internally, dialogs fit
   with margin, menus flip/shift on-screen, tooltips reposition.
+  (Transient caps slice: sheet/popover/preview-card/tooltip cap to
+  available space and scroll; menu/select/menubar min-width floors
+  yield to available width; gate
+  `tests/unit/transient-viewport-caps.test.ts`. Panel stacking and
+  screenshot set remain.)
 - [ ] **P1** Touch: hit targets, long-press = context menu, swipe where
   idiomatic, no hover-only actions.
 - [ ] **P1** Multi-window/floating: geometry persists per display,
@@ -920,22 +938,33 @@ Boxes flip only with verification evidence named in the same change.
   attribute (blank + duplicate name explained) and CAD add-in
   manifest (visible label, blank + server parse errors on the
   field); wiring pins in form-adoption tests.)
-- [ ] **P1** Progressive disclosure: advanced surfaces (shell-layout edit,
-  reduced motion.
-- [ ] **P1** Settings discoverability: every setting searchable by synonym
   surfaces; version + build visible in About/status.
   pins in form-adoption tests. Phase 47,
   docs/plans/ux-phase47.md: adoption wave 5 — Database add column
   and rename column (visible labels, blank explained) and Music
   smart playlist (visible label, blank explained); wiring pins.)
-- [ ] **P2** Window title/favicon reflect active panel + dirty state.
   wiring pins in form-adoption tests, fused test file split.
   Phase 53, docs/plans/ux-phase53.md: adoption wave 11 — GitHub
   create/edit team (visible label, blank explained, Enter submits)
   and Actions secret/variable forms (visible labels, blank name/
   value explained in field order, variable value stays optional);
   also unfused a leftover pre-NumericInput tag in settings-actions
-  that broke parsing on main; wiring pins in form-adoption tests.)
+  that broke parsing on main; wiring pins in form-adoption tests.
+  Phase 54, .agents/notes/plans/ux-phase54.md: adoption wave 12 —
+  GitHub thread new label/milestone, Sheet custom theme name and
+  Music artwork URL + genre rename (visible labels, blank explained
+  in field order, Enter submits where single-field); silent-disabled
+  submits 107 → 102 measured; wiring pins in form-adoption tests.
+  Phase 55, .agents/notes/plans/ux-phase55.md: adoption wave 13 —
+  Document open-by-path/URL and new style-set name (visible labels,
+  blank explained, Enter submits); silent-disabled submits 102 → 99
+  measured; wiring pins in form-adoption tests.)
+  Phase 56, .agents/notes/plans/ux-phase56.md: adoption wave 14 —
+  CAD viewport named view, selection set and rename node (visible
+  labels, blank and missing selection explained in field order,
+  Enter submits); missing cadViewport i18n keys added EN/CS/SK;
+  silent-disabled submits 115 → 112 measured; wiring pins in
+  form-adoption tests.
   pins in form-adoption tests. Phase 51,
   docs/plans/ux-phase51.md: adoption wave 9 — Code untitled Save as
   and Diagram rename (Enter and button share one explained submit;

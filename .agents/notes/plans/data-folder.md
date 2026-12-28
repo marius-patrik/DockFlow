@@ -9,9 +9,11 @@ resource packs — subfolders languages/layouts/profiles/icons
 
 - `.data/resourcepacks/<pack>/` — one built-in resource pack per
   profile (dockflow, vscode, claude, chatgpt, macos, windows,
-  windows-xp), tracked in git:
-  - `languages/` — language options the pack ships (empty today,
-    `.gitkeep`; app locales stay in `src/i18n/` until a pack ships one).
+  windows-xp, zed), tracked in git:
+  - `languages/` — the pack's translations (Patrik 2026-12-28:
+    translations belong in resource packs; empty today, `.gitkeep`;
+    EN/CS/SK stay in `src/i18n/` until the language-pack migration,
+    `docs/plans/language-pack-format.md` §7, moves them here).
   - `layouts/<pack>.json` — layout layer (`kind:'layout'`).
   - `profiles/<pack>.json` — profile manifest
     `{id,label,description,stack}`; the context-menu, keybindings and

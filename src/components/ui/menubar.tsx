@@ -71,7 +71,7 @@ function MenubarContent({
       sideOffset={sideOffset}
       // Only the delta over DropdownMenuContent: wider floor. Radius/
       // shadow/padding come from the menu tokens in index.css.
-      className={cn('min-w-44', className)}
+      className={cn('min-w-[min(11rem,var(--available-width))]', className)}
       {...props}
     />
   );

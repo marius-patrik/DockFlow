@@ -10,13 +10,14 @@ function parseAlpha(raw: string | undefined): number {
 }
 
 /** Channel that may be `none` (0) or a percent of `scale`. */
-function parseChannel(raw: string, scale: number): number {
-  if (raw === 'none') return 0;
+function parseChannel(raw: string | undefined, scale: number): number {
+  if (!raw || raw === 'none') return 0;
   return raw.endsWith('%') ? (Number(raw.slice(0, -1)) / 100) * scale : Number(raw);
 }
 
 /** Hue in deg/grad/rad/turn or unitless degrees -> degrees, wrapped. */
-function parseHue(raw: string): number {
+function parseHue(raw: string | undefined): number {
+  if (!raw) return Number.NaN;
   if (raw === 'none') return 0;
   const match = raw.match(/^(-?[\d.]+)(deg|grad|rad|turn)?$/);
   if (!match) return Number.NaN;
@@ -33,26 +34,29 @@ function parseHue(raw: string): number {
 }
 
 /** Linear sRGB channels -> gamma-encoded RGBA. */
-function linearToRgba(linear: number[], a: number): Rgba {
-  const [r, g, b] = linear.map((channel) => {
+type Triple = readonly [number, number, number];
+
+function linearToRgba(linear: Triple, a: number): Rgba {
+  const convert = (channel: number) => {
     const srgb =
       channel <= 0.0031308 ? 12.92 * channel : 1.055 * Math.max(channel, 0) ** (1 / 2.4) - 0.055;
     return clampToByte(srgb * 255);
-  });
-  return { r, g, b, a };
+  };
+  return { r: convert(linear[0]), g: convert(linear[1]), b: convert(linear[2]), a };
 }
 
 /** RGBA -> linear sRGB channels (0-1). */
-function rgbaToLinear({ r, g, b }: Rgba): number[] {
-  return [r, g, b].map((channel) => {
+function rgbaToLinear({ r, g, b }: Rgba): Triple {
+  const convert = (channel: number) => {
     const srgb = channel / 255;
     return srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
-  });
+  };
+  return [convert(r), convert(g), convert(b)];
 }
 
 /** OKLab (l, a, b) -> RGBA. */
 function oklabToRgba(l: number, labA: number, labB: number, a: number): Rgba {
-  const lms = [
+  const lms: Triple = [
     (l + 0.3963377774 * labA + 0.2158037573 * labB) ** 3,
     (l - 0.1055613458 * labA - 0.0638541728 * labB) ** 3,
     (l - 0.0894841775 * labA - 1.291485548 * labB) ** 3,
@@ -68,9 +72,9 @@ function oklabToRgba(l: number, labA: number, labB: number, a: number): Rgba {
 }
 
 /** RGBA -> OKLab (l, a, b). */
-function rgbaToOklab(color: Rgba): number[] {
+function rgbaToOklab(color: Rgba): Triple {
   const [r, g, b] = rgbaToLinear(color);
-  const lms = [
+  const lms: Triple = [
     Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b),
     Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b),
     Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b),
@@ -88,8 +92,8 @@ function labToRgba(lightness: number, labA: number, labB: number, a: number): Rg
   const fx = fy + labA / 500;
   const fz = fy - labB / 200;
   const inverse = (t: number) => (t ** 3 > 0.008856 ? t ** 3 : (116 * t - 16) / 903.3);
-  const xyz50 = [inverse(fx) * 0.9642, inverse(fy), inverse(fz) * 0.8251];
-  const xyz65 = [
+  const xyz50: Triple = [inverse(fx) * 0.9642, inverse(fy), inverse(fz) * 0.8251];
+  const xyz65: Triple = [
     0.9555766 * xyz50[0] - 0.0230393 * xyz50[1] + 0.0631636 * xyz50[2],
     -0.0282895 * xyz50[0] + 1.0099416 * xyz50[1] + 0.0210077 * xyz50[2],
     0.0122982 * xyz50[0] - 0.020483 * xyz50[1] + 1.3299098 * xyz50[2],
@@ -105,14 +109,14 @@ function labToRgba(lightness: number, labA: number, labB: number, a: number): Rg
 }
 
 /** RGBA -> CIE Lab (D50). */
-function rgbaToLab(color: Rgba): number[] {
+function rgbaToLab(color: Rgba): Triple {
   const [r, g, b] = rgbaToLinear(color);
-  const xyz65 = [
+  const xyz65: Triple = [
     0.4123907993 * r + 0.3575843395 * g + 0.1804807884 * b,
     0.2126390059 * r + 0.7151686788 * g + 0.0721923152 * b,
     0.0193308187 * r + 0.1191947798 * g + 0.9505321522 * b,
   ];
-  const xyz50 = [
+  const xyz50: Triple = [
     1.0479298208 * xyz65[0] + 0.0229467933 * xyz65[1] - 0.0501922295 * xyz65[2],
     0.0296278157 * xyz65[0] + 0.9904344845 * xyz65[1] - 0.017073799 * xyz65[2],
     -0.0092430582 * xyz65[0] + 0.0150551915 * xyz65[1] + 0.7521316354 * xyz65[2],
@@ -130,14 +134,15 @@ function hslToRgba(hue: number, saturation: number, lightness: number, a: number
   const x = c * (1 - Math.abs(((hue / 60) % 2) - 1));
   const m = lightness - c / 2;
   const sector = Math.floor(hue / 60) % 6;
-  const rgb = [
+  const sectors: Triple[] = [
     [c, x, 0],
     [x, c, 0],
     [0, c, x],
     [0, x, c],
     [x, 0, c],
     [c, 0, x],
-  ][sector];
+  ];
+  const rgb: Triple = sectors[sector] ?? [0, 0, 0];
   return {
     r: clampToByte((rgb[0] + m) * 255),
     g: clampToByte((rgb[1] + m) * 255),
@@ -147,8 +152,10 @@ function hslToRgba(hue: number, saturation: number, lightness: number, a: number
 }
 
 /** RGBA -> HSL (degrees, 0-1, 0-1); hue 0 when achromatic. */
-function rgbaToHsl({ r, g, b }: Rgba): number[] {
-  const [rn, gn, bn] = [r / 255, g / 255, b / 255];
+function rgbaToHsl({ r, g, b }: Rgba): Triple {
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
   const max = Math.max(rn, gn, bn);
   const min = Math.min(rn, gn, bn);
   const lightness = (max + min) / 2;
@@ -190,7 +197,7 @@ type MixSpace = 'srgb' | 'srgb-linear' | 'hsl' | 'oklab' | 'oklch' | 'lab' | 'lc
 const POLAR: ReadonlySet<string> = new Set(['hsl', 'oklch', 'lch']);
 
 /** Colour -> interpolation coordinates in a mix space (hue last if polar). */
-function toMixCoords(color: Rgba, space: MixSpace): number[] {
+function toMixCoords(color: Rgba, space: MixSpace): Triple {
   switch (space) {
     case 'srgb':
       return [color.r / 255, color.g / 255, color.b / 255];
@@ -216,7 +223,7 @@ function toMixCoords(color: Rgba, space: MixSpace): number[] {
 }
 
 /** Interpolation coordinates in a mix space -> RGBA. */
-function fromMixCoords(coords: number[], space: MixSpace, a: number): Rgba {
+function fromMixCoords(coords: Triple, space: MixSpace, a: number): Rgba {
   switch (space) {
     case 'srgb':
       return {
@@ -269,7 +276,7 @@ function adjustHue(first: number, second: number, method: string): number {
 function parseMixOperand(text: string): { color: Rgba; percent: number | null } | null {
   const trailing = text.match(/^(.*?)\s+(-?[\d.]+)%$/);
   if (trailing) {
-    const color = parseCssColor(trailing[1]);
+    const color = parseCssColor(trailing[1] ?? '');
     if (color) return { color, percent: Number(trailing[2]) };
   }
   const color = parseCssColor(text);
@@ -280,16 +287,16 @@ function parseMixOperand(text: string): { color: Rgba; percent: number | null } 
 function parseColorMix(text: string): Rgba | null {
   const inner = text.match(/^color-mix\((.*)\)$/s);
   if (!inner) return null;
-  const parts = splitTopLevel(inner[1]);
+  const parts = splitTopLevel(inner[1] ?? '');
   if (parts.length !== 3) return null;
-  const head = parts[0].match(
+  const head = (parts[0] ?? '').match(
     /^in\s+(srgb-linear|srgb|hsl|oklab|oklch|lab|lch)(?:\s+(shorter|longer|increasing|decreasing)\s+hue)?$/,
   );
   if (!head) return null;
   const space = head[1] as MixSpace;
   const method = head[2] ?? 'shorter';
-  const first = parseMixOperand(parts[1]);
-  const second = parseMixOperand(parts[2]);
+  const first = parseMixOperand(parts[1] ?? '');
+  const second = parseMixOperand(parts[2] ?? '');
   if (!first || !second) return null;
   const p1 = first.percent ?? (second.percent === null ? 50 : 100 - second.percent);
   const p2 = second.percent ?? (first.percent === null ? 50 : 100 - first.percent);
@@ -300,16 +307,20 @@ function parseColorMix(text: string): Rgba | null {
   const alphaScale = sum < 100 ? sum / 100 : 1;
   const coords1 = toMixCoords(first.color, space);
   const coords2 = toMixCoords(second.color, space);
-  if (POLAR.has(space)) coords2[2] = adjustHue(coords1[2], coords2[2], method);
+  const hue2 = POLAR.has(space) ? adjustHue(coords1[2], coords2[2], method) : coords2[2];
   const a1 = first.color.a;
   const a2 = second.color.a;
   const alpha = a1 * w1 + a2 * w2;
   // Premultiply non-hue channels by alpha (hue is never premultiplied).
-  const mixed = coords1.map((value, index) => {
-    if (POLAR.has(space) && index === 2) return value * w1 + coords2[index] * w2;
-    const premultiplied = value * a1 * w1 + coords2[index] * a2 * w2;
+  const mixChannel = (value: number, other: number) => {
+    const premultiplied = value * a1 * w1 + other * a2 * w2;
     return alpha > 0 ? premultiplied / alpha : premultiplied;
-  });
+  };
+  const mixed: Triple = [
+    mixChannel(coords1[0], coords2[0]),
+    mixChannel(coords1[1], coords2[1]),
+    POLAR.has(space) ? coords1[2] * w1 + hue2 * w2 : mixChannel(coords1[2], hue2),
+  ];
   return fromMixCoords(mixed, space, alpha * alphaScale);
 }
 
@@ -331,13 +342,13 @@ export function parseCssColor(value: string): Rgba | null {
   if (text.startsWith('color-mix(')) return parseColorMix(text);
   const hex = text.match(/^#([0-9a-f]{3,8})$/);
   if (hex) {
-    const digits = hex[1];
+    const digits = hex[1] ?? '';
     if (digits.length === 3 || digits.length === 4) {
       return {
-        r: parseInt(digits[0] + digits[0], 16),
-        g: parseInt(digits[1] + digits[1], 16),
-        b: parseInt(digits[2] + digits[2], 16),
-        a: digits.length === 4 ? parseInt(digits[3] + digits[3], 16) / 255 : 1,
+        r: parseInt(digits.charAt(0) + digits.charAt(0), 16),
+        g: parseInt(digits.charAt(1) + digits.charAt(1), 16),
+        b: parseInt(digits.charAt(2) + digits.charAt(2), 16),
+        a: digits.length === 4 ? parseInt(digits.charAt(3) + digits.charAt(3), 16) / 255 : 1,
       };
     }
     if (digits.length === 6 || digits.length === 8) {

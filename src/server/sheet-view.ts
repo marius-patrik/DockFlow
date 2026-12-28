@@ -17,7 +17,22 @@ import {
 const uid = (prefix: string) =>
   `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
-export const clampZoom = (zoom: number) => Math.min(400, Math.max(10, Math.round(zoom)));
+export const clampZoom = (zoom: number) =>
+  Number.isFinite(zoom) ? Math.min(400, Math.max(10, Math.round(zoom))) : 100;
+
+/** Excel grid bounds: columns A..XFD, rows 1..1048576. */
+export const MAX_SHEET_COLUMN = 16383;
+export const MAX_SHEET_ROW = 1048575;
+
+/** Sync the active window only when it shows the sheet being changed. */
+function syncActiveWindow(
+  workbook: SheetWorkbook,
+  sheetId: string,
+  patch: { mode?: SheetViewMode; zoom?: number },
+) {
+  const win = workbook.windows.find((w) => w.id === workbook.view.activeWindowId);
+  if (win && win.sheetId === sheetId) Object.assign(win, patch);
+}
 
 function sheetOrThrow(workbook: SheetWorkbook, sheetId: string) {
   const sheet = workbook.sheets[sheetId];
@@ -37,6 +52,15 @@ export function parseViewRange(ref: string) {
   const startRow = Number(match[2]) - 1;
   const endColumn = match[3] ? columnIndex(match[3]) : startColumn;
   const endRow = match[4] ? Number(match[4]) - 1 : startRow;
+  if (
+    startRow < 0 ||
+    endRow < 0 ||
+    startRow > MAX_SHEET_ROW ||
+    endRow > MAX_SHEET_ROW ||
+    startColumn > MAX_SHEET_COLUMN ||
+    endColumn > MAX_SHEET_COLUMN
+  )
+    throw new Error(`Cell reference out of range ${ref}`);
   return {
     startRow: Math.min(startRow, endRow),
     startColumn: Math.min(startColumn, endColumn),
@@ -50,14 +74,12 @@ export function setViewMode(
   workbook: SheetWorkbook,
   input: { mode: SheetViewMode; sheetId?: string | undefined; selection?: string | undefined },
 ) {
+  if (input.sheetId) sheetOrThrow(workbook, input.sheetId);
+  if (input.selection) parseViewRange(input.selection);
   workbook.view.mode = input.mode;
-  if (input.sheetId) {
-    sheetOrThrow(workbook, input.sheetId);
-    workbook.view.activeSheetId = input.sheetId;
-  }
+  if (input.sheetId) workbook.view.activeSheetId = input.sheetId;
   if (input.selection) workbook.view.selection = input.selection.toUpperCase();
-  const win = workbook.windows.find((w) => w.id === workbook.view.activeWindowId);
-  if (win) win.mode = input.mode;
+  syncActiveWindow(workbook, activeSheetId(workbook, input.sheetId), { mode: input.mode });
   return { workbook, view: workbook.view };
 }
 
@@ -98,8 +120,7 @@ export function setZoom(
   sheetOrThrow(workbook, sheetId);
   const zoom = clampZoom(input.zoom);
   workbook.view.zooms[sheetId] = zoom;
-  const win = workbook.windows.find((w) => w.id === workbook.view.activeWindowId);
-  if (win) win.zoom = zoom;
+  syncActiveWindow(workbook, sheetId, { zoom });
   return { workbook, sheetId, zoom };
 }
 
@@ -116,11 +137,18 @@ export function zoomToSelection(
   const sheetId = activeSheetId(workbook, input.sheetId);
   const sheet = sheetOrThrow(workbook, sheetId);
   const range = parseViewRange(input.selection);
-  let width = 0;
-  for (let c = range.startColumn; c <= range.endColumn; c++)
-    width += sheet.columnData[String(c)]?.w ?? 80;
-  let height = 0;
-  for (let r = range.startRow; r <= range.endRow; r++) height += sheet.rowData[String(r)]?.h ?? 20;
+  // Default size times span, adjusted only by customised/hidden entries:
+  // a full-grid selection must not iterate every row/column.
+  let width = (range.endColumn - range.startColumn + 1) * 80;
+  for (const [key, col] of Object.entries(sheet.columnData)) {
+    const c = Number(key);
+    if (c >= range.startColumn && c <= range.endColumn) width += (col.hd ? 0 : (col.w ?? 80)) - 80;
+  }
+  let height = (range.endRow - range.startRow + 1) * 20;
+  for (const [key, row] of Object.entries(sheet.rowData)) {
+    const r = Number(key);
+    if (r >= range.startRow && r <= range.endRow) height += (row.hd ? 0 : (row.h ?? 20)) - 20;
+  }
   const zoom = clampZoom(
     Math.min(input.viewportWidth / Math.max(width, 1), input.viewportHeight / Math.max(height, 1)) *
       100,
@@ -193,12 +221,14 @@ export function addCustomView(
 ) {
   const sheetId = activeSheetId(workbook, input.sheetId);
   const sheet = sheetOrThrow(workbook, sheetId);
-  if (workbook.customViews.some((v) => v.name.toLowerCase() === input.name.toLowerCase()))
-    throw new Error(`Custom view ${input.name} already exists`);
+  const name = input.name.trim();
+  if (!name) throw new Error('Custom view needs a name');
+  if (workbook.customViews.some((v) => v.name.toLowerCase() === name.toLowerCase()))
+    throw new Error(`Custom view ${name} already exists`);
   const includeHidden = input.includeHiddenRowsColsFilters ?? false;
   const view: SheetCustomView = {
     id: uid('custom-view'),
-    name: input.name,
+    name,
     sheetId,
     mode: workbook.view.mode,
     zoom: workbook.view.zooms[sheetId] ?? 100,
@@ -230,6 +260,7 @@ export function showCustomView(workbook: SheetWorkbook, input: { id: string }) {
   sheet.pageSetup.showGridLines = view.showGridLines;
   sheet.pageSetup.showHeadings = view.showHeadings;
   if (view.includePrintSettings && view.pageSetup) sheet.pageSetup = clone(view.pageSetup);
+  syncActiveWindow(workbook, view.sheetId, { mode: view.mode, zoom: view.zoom });
   if (view.includeHiddenRowsColsFilters) {
     for (const row of Object.values(sheet.rowData)) row.hd = undefined;
     for (const col of Object.values(sheet.columnData)) col.hd = undefined;
@@ -261,11 +292,13 @@ export function createSheetView(
 ) {
   const sheetId = activeSheetId(workbook, input.sheetId);
   const sheet = sheetOrThrow(workbook, sheetId);
-  if (workbook.sheetViews.some((v) => v.name.toLowerCase() === input.name.toLowerCase()))
-    throw new Error(`Sheet view ${input.name} already exists`);
+  const name = input.name.trim();
+  if (!name) throw new Error('Sheet view needs a name');
+  if (workbook.sheetViews.some((v) => v.name.toLowerCase() === name.toLowerCase()))
+    throw new Error(`Sheet view ${name} already exists`);
   const view: SheetSheetView = {
     id: uid('sheet-view'),
-    name: input.name,
+    name,
     sheetId,
     temporary: input.temporary ?? false,
     zoom: workbook.view.zooms[sheetId] ?? 100,
@@ -285,7 +318,13 @@ const sheetViewOrThrow = (workbook: SheetWorkbook, id: string) => {
 
 export function renameSheetView(workbook: SheetWorkbook, input: { id: string; name: string }) {
   const view = sheetViewOrThrow(workbook, input.id);
-  view.name = input.name;
+  const name = input.name.trim();
+  if (!name) throw new Error('Sheet view needs a name');
+  if (
+    workbook.sheetViews.some((v) => v.id !== view.id && v.name.toLowerCase() === name.toLowerCase())
+  )
+    throw new Error(`Sheet view ${name} already exists`);
+  view.name = name;
   return { workbook, sheetView: view };
 }
 
@@ -296,6 +335,7 @@ export function applySheetView(workbook: SheetWorkbook, input: { id: string }) {
   workbook.view.activeSheetId = view.sheetId;
   workbook.view.selection = view.selection;
   workbook.view.zooms[view.sheetId] = view.zoom;
+  syncActiveWindow(workbook, view.sheetId, { zoom: view.zoom });
   workbook.view.activeSheetViewId = view.id;
   return { workbook, sheetView: view };
 }
@@ -328,9 +368,11 @@ export function deleteSheetView(workbook: SheetWorkbook, input: { id: string }) 
 export function newWindow(workbook: SheetWorkbook, input: { sheetId?: string | undefined } = {}) {
   const sheetId = activeSheetId(workbook, input.sheetId);
   sheetOrThrow(workbook, sheetId);
+  let suffix = workbook.windows.length + 1;
+  while (workbook.windows.some((w) => w.title === `${workbook.name}:${suffix}`)) suffix++;
   const win: SheetWorkbookWindow = {
     id: uid('window'),
-    title: `${workbook.name}:${workbook.windows.length + 1}`,
+    title: `${workbook.name}:${suffix}`,
     sheetId,
     mode: workbook.view.mode,
     zoom: workbook.view.zooms[sheetId] ?? 100,
@@ -368,7 +410,7 @@ export function arrangeWindows(
         height: 100,
       });
     else if (input.layout === 'cascade')
-      Object.assign(win, { x: i * 4, y: i * 4, width: 72, height: 72 });
+      Object.assign(win, { x: (i % 8) * 4, y: (i % 8) * 4, width: 72, height: 72 });
     else {
       const cols = Math.ceil(Math.sqrt(visible.length));
       const rows = Math.ceil(visible.length / cols);
@@ -452,16 +494,12 @@ export function pageBreakPreview(
     }
     bounds = { startRow: 0, startColumn: 0, endRow, endColumn };
   }
-  const rowCuts = [
-    bounds.startRow,
-    ...sheet.outline.rowBreaks.filter((b) => b > bounds.startRow && b <= bounds.endRow),
-    bounds.endRow + 1,
-  ].sort((a, b) => a - b);
-  const colCuts = [
-    bounds.startColumn,
-    ...sheet.pageSetup.columnBreaks.filter((b) => b > bounds.startColumn && b <= bounds.endColumn),
-    bounds.endColumn + 1,
-  ].sort((a, b) => a - b);
+  const cuts = (start: number, end: number, breaks: number[]) =>
+    [...new Set([start, ...breaks.filter((b) => b > start && b <= end), end + 1])].sort(
+      (a, b) => a - b,
+    );
+  const rowCuts = cuts(bounds.startRow, bounds.endRow, sheet.outline.rowBreaks);
+  const colCuts = cuts(bounds.startColumn, bounds.endColumn, sheet.pageSetup.columnBreaks);
   const bands = (cuts: number[]) =>
     cuts.slice(0, -1).map((start, i) => ({ start, end: cuts[i + 1] - 1 }));
   const rowBands = bands(rowCuts);
@@ -521,9 +559,14 @@ export function selectionSummary(
   let sum = 0;
   let min: number | null = null;
   let max: number | null = null;
-  for (let r = range.startRow; r <= range.endRow; r++)
-    for (let c = range.startColumn; c <= range.endColumn; c++) {
-      const value = sheet.cellData[String(r)]?.[String(c)]?.v;
+  // Populated cells only: a full-grid selection must not scan every cell.
+  for (const [rowKey, cells] of Object.entries(sheet.cellData)) {
+    const r = Number(rowKey);
+    if (r < range.startRow || r > range.endRow) continue;
+    for (const [colKey, cell] of Object.entries(cells)) {
+      const c = Number(colKey);
+      if (c < range.startColumn || c > range.endColumn) continue;
+      const value = cell?.v;
       if (value === undefined || value === null || value === '') continue;
       count++;
       if (typeof value === 'number') {
@@ -533,6 +576,7 @@ export function selectionSummary(
         max = max === null ? value : Math.max(max, value);
       }
     }
+  }
   return {
     selection: input.selection.toUpperCase(),
     mode: 'ready' as const,
@@ -557,9 +601,32 @@ export function exportWorkspace(workbook: SheetWorkbook): { workspace: SheetWork
 }
 
 export function importWorkspace(workbook: SheetWorkbook, input: { workspace: SheetWorkspace }) {
-  workbook.view = clone(input.workspace.view);
-  workbook.customViews = clone(input.workspace.customViews);
-  workbook.sheetViews = clone(input.workspace.sheetViews);
-  workbook.windows = clone(input.workspace.windows);
+  const workspace = clone(input.workspace);
+  // Fail closed on references to sheets this workbook does not have,
+  // rather than persisting a view state that crashes on first use.
+  const referenced = [
+    workspace.view.activeSheetId,
+    ...workspace.customViews.map((v) => v.sheetId),
+    ...workspace.sheetViews.map((v) => v.sheetId),
+    ...workspace.windows.map((w) => w.sheetId),
+  ].filter((id): id is string => Boolean(id));
+  for (const id of referenced) sheetOrThrow(workbook, id);
+  for (const sheetId of Object.keys(workspace.view.zooms)) {
+    sheetOrThrow(workbook, sheetId);
+    workspace.view.zooms[sheetId] = clampZoom(workspace.view.zooms[sheetId]);
+  }
+  for (const view of [...workspace.customViews, ...workspace.sheetViews])
+    view.zoom = clampZoom(view.zoom);
+  for (const win of workspace.windows) win.zoom = clampZoom(win.zoom);
+  if (!workspace.customViews.some((v) => v.id === workspace.view.activeCustomViewId))
+    workspace.view.activeCustomViewId = undefined;
+  if (!workspace.sheetViews.some((v) => v.id === workspace.view.activeSheetViewId))
+    workspace.view.activeSheetViewId = undefined;
+  if (!workspace.windows.some((w) => w.id === workspace.view.activeWindowId))
+    workspace.view.activeWindowId = workspace.windows.find((w) => !w.hidden)?.id;
+  workbook.view = workspace.view;
+  workbook.customViews = workspace.customViews;
+  workbook.sheetViews = workspace.sheetViews;
+  workbook.windows = workspace.windows;
   return { workbook };
 }

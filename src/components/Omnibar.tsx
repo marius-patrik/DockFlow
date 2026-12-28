@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CornerDownLeft, GripVertical, Search, Send, Sparkles } from '@/components/AnimatedIcon';
+import { FormErrorSummary, RequiredMark } from '@/components/FormErrorSummary';
 import { Tip } from '@/components/Tip';
 import { Kbd, KbdGroup } from '@/components/ui/kbd';
 import {
@@ -17,6 +18,8 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import { openPanel } from '@/lib/layout';
 import {
@@ -77,6 +80,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
   const [suggestions, setSuggestions] = useState<OmnibarSuggestion[]>([]);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [highlighted, setHighlighted] = useState(-1);
+  const [submitSubmitted, setSubmitSubmitted] = useState(false);
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
   const globalButtonRef = useRef<HTMLButtonElement | null>(null);
   const fetchSeq = useRef(0);
@@ -93,6 +97,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
   // biome-ignore lint/correctness/useExhaustiveDependencies: reset keyed by panel/registration only
   useEffect(() => {
     setInternalValue(active?.contribution.defaultValue ?? '');
+    setSubmitSubmitted(false);
     setSuggestions([]);
     setDropdownOpen(false);
     setHighlighted(-1);
@@ -182,9 +187,31 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
     finishInteraction(Boolean(fresh?.clearOnSubmit));
   };
 
+  const inputId = `${listboxId}-input`;
+  const submitErrors =
+    submitSubmitted && multiline && contribution
+      ? validateRequiredText(
+          [{ fieldId: inputId, label: contribution.placeholder, value }],
+          t('formFieldRequired'),
+        )
+      : [];
   const submit = () => {
     const fresh = getActiveOmnibarContribution()?.contribution;
     if (!fresh?.onSubmit) return;
+    if (fresh.multiline) {
+      setSubmitSubmitted(true);
+      const first = firstFormErrorFieldId(
+        validateRequiredText(
+          [{ fieldId: inputId, label: fresh.placeholder, value }],
+          t('formFieldRequired'),
+        ),
+      );
+      if (first) {
+        inputRef.current?.focus();
+        return;
+      }
+    }
+    setSubmitSubmitted(false);
     void fresh.onSubmit(value);
     finishInteraction(Boolean(fresh.clearOnSubmit));
   };
@@ -298,10 +325,14 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
   let lastGroup: string | undefined;
 
   const inputProps = {
+    id: inputId,
     value,
     placeholder: contribution.placeholder,
     disabled: contribution.disabled,
     'aria-label': contribution.placeholder,
+    'aria-required': multiline || undefined,
+    'aria-invalid': submitErrors[0] ? true : undefined,
+    'aria-describedby': submitErrors[0] ? `${inputId}-error` : undefined,
     'aria-expanded': dropdownOpen,
     'aria-controls': listboxId,
     'aria-activedescendant': highlighted >= 0 ? `${listboxId}-${highlighted}` : undefined,
@@ -325,6 +356,12 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
   return (
     <div className={cn(barClass, showDropdown && 'z-50')}>
       <ModeIcon className="size-3.5 shrink-0 text-muted-foreground" />
+      {multiline ? (
+        <label htmlFor={inputId} className="sr-only">
+          {contribution.placeholder}
+          <RequiredMark />
+        </label>
+      ) : null}
       {multiline ? (
         <textarea
           {...inputProps}
@@ -356,7 +393,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
             type="button"
             aria-label={contribution.submitLabel ?? t('omnibar.open', { defaultValue: 'Open' })}
             className="group flex shrink-0 items-center justify-center rounded-(--omnibar-chip-radius) px-0 text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-40"
-            disabled={contribution.disabled || (multiline && !value.trim())}
+            disabled={contribution.disabled}
             onMouseDown={(event) => event.preventDefault()}
             onClick={submit}
           >
@@ -370,6 +407,22 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
           <Kbd className={badgeClass}>{binding}</Kbd>
         </KbdGroup>
       )}
+      {submitErrors[0] ? (
+        <div
+          className={cn(
+            'absolute left-0 z-50 grid w-full min-w-72 max-w-[90vw] gap-1',
+            variant === 'statusbar' ||
+              (variant === 'activity-bar' && pinnedPlacement === 'activity-bar-bottom')
+              ? 'bottom-full mb-1'
+              : 'top-full mt-1',
+          )}
+        >
+          <FormErrorSummary errors={submitErrors} />
+          <p id={`${inputId}-error`} className="px-1 text-xs text-destructive">
+            {submitErrors[0].message}
+          </p>
+        </div>
+      ) : null}
       {showDropdown ? (
         <div
           id={listboxId}
@@ -436,18 +489,6 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
       ) : null}
     </div>
   );
-}
-
-export function HeaderOmnibar() {
-  const location = useAppStore((state) => state.omnibarLocation);
-  if (location !== 'header') return <div className="flex-1" />;
-  return <OmnibarBar variant="header" />;
-}
-
-export function StatusBarOmnibar() {
-  const location = useAppStore((state) => state.omnibarLocation);
-  if (location !== 'statusbar') return null;
-  return <OmnibarBar variant="statusbar" />;
 }
 
 function ActivityBarOmnibarField({ inSidebar = false }: { inSidebar?: boolean }) {
@@ -645,11 +686,11 @@ export function CommandCentre() {
         </button>
       </Tip>
       {chatEnabled ? (
-        <Tip content={t('chat', { defaultValue: 'Chat' })}>
+        <Tip content={t('chat', { defaultValue: 'Agent' })}>
           <button
             type="button"
             onClick={() => openPanel('chat')}
-            aria-label={t('chat', { defaultValue: 'Chat' })}
+            aria-label={t('chat', { defaultValue: 'Agent' })}
             className="flex size-(--chrome-element-height) shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground"
           >
             <Sparkles className="size-4" />

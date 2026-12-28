@@ -1,7 +1,9 @@
 # Dockflow
 
-Patrik's ultracustomizable workbench: one shell, twelve apps, everything
-through the server. Canonical docs: `.agents/AGENTS.md` (rules; also symlinked as `CONTRIBUTING.md`), `.agents/PRD.md` (requirements + status),
+An ultracustomizable workbench for anyone: one shell, every app,
+everything through the server. Dockflow is the target product (not a
+placeholder), free software under AGPL-3.0-only (see Licence below);
+Patrik is its owner and first user. Canonical docs: `.agents/AGENTS.md` (rules; also symlinked as `CONTRIBUTING.md`), `.agents/PRD.md` (requirements + status),
 `.agents/notes/adr/` (decisions), `.agents/notes/plans/` (plan + contract per system),
 `.agents/notes/IMPROVEMENTS.md` (prioritised improvement proposals).
 
@@ -23,10 +25,13 @@ through the server. Canonical docs: `.agents/AGENTS.md` (rules; also symlinked a
 - **Editor / terminal:** Monaco (`@monaco-editor/react`), xterm.js with a
   Bun PTY shell over WebSocket
 - **Animation:** Motion (`motion/react`)
-- **i18n:** i18next + react-i18next (EN / CS / SK)
+- **i18n:** i18next + react-i18next (EN / CS / SK today in `src/i18n/`;
+  translations move into resource packs —
+  `.data/resourcepacks/<pack>/languages/` — per
+  `.agents/notes/plans/language-pack-format.md`)
 - **State:** Zustand
 - **Database:** PostgreSQL + Drizzle ORM / drizzle-kit
-- **Icons:** Lucide, Lucide Animated, Simple Icons
+- **Icons:** Lucide, Lucide Animated, Simple Icons, Codicons (CC-BY-4.0, Microsoft), Seti-UI icons (MIT)
 - **Lists:** TanStack Virtual (`@tanstack/react-virtual`)
 - **Styling / UI:** Tailwind CSS 4, shadcn/ui (Base UI, Nova style — the
   33 registry components in use live in `src/components/ui`, re-addable via
@@ -40,16 +45,21 @@ Dockview workspace with split / float-over-everything / maximise window
 management, a secondary panel area and a secondary sidebar. Pinned apps
 live in the sidebar, a VS Code-style activity bar, a floating dock or an
 edge dock. Stacking themes and profile folders (Dockflow, VS Code, Claude,
-ChatGPT, macOS, Windows) layer layout/colour/icon/context-menu JSON;
+ChatGPT, macOS, Windows, Windows XP, Zed) live in
+`.data/resourcepacks/<pack>/` and layer layout/colour/icon/context-menu
+YAML;
 the context menu is fully customisable per target. The workspace starts
 empty; layouts persist in Zustand + localStorage and sync to PostgreSQL
 per account (unknown panels in old layouts are skipped).
 Panels: Files, Source Control (git), GitHub (Octokit via device-flow
 login), Code (Monaco), Diagram (interactive React Flow + Mermaid),
 Database (Postgres/MySQL/SQLite), Chat (LiteLLM gateway, ACP agents,
-Percy bridge), Browser (Scramjet proxy), Keychain (client-side vault,
-virtual passkey authenticator), Document (Tiptap + Typst + pandoc, PDF
-merged in), Terminal (xterm.js WebGL + Bun PTY), Settings.
+assistant bridge; rename to Agent is decided and pending — code and
+saved layouts still say Chat), Browser (Scramjet proxy), Keychain
+(client-side vault, virtual passkey authenticator), Document (Tiptap +
+Typst + pandoc, PDF merged in), Sheet, Slide, Image, Vector, CAD, PCB,
+3D, Music, Video, Remote, Terminal (xterm.js WebGL + Bun PTY), Settings.
+A top-level `plugins/` tree is plan-only: no plugin runtime ships yet.
 A @parcel/watcher WebSocket (`/api/watch`) pushes file changes so the
 explorer and git status refresh live. File/git/layout APIs are auth-gated and
 path-safe (`.env` files are never exposed).
@@ -150,9 +160,10 @@ account on sign-in. `mermaid` and Monaco are dynamically imported after the
 panel shell paints (skeleton / instantly-editable textarea meanwhile), so
 opening is instant.
 
-## Chat, LiteLLM gateway, ACP agents, Percy bridge
+## Chat (Agent rename pending), LiteLLM gateway, ACP agents, assistant bridge
 
-The Chat panel talks to three backends, all behind the session-gated API:
+The Chat panel — to be renamed Agent, pending implementation — talks to
+three backends, all behind the session-gated API:
 
 - **Models (LiteLLM gateway).** A local [LiteLLM](https://docs.litellm.ai)
   proxy (`ops/litellm/config.yaml`, Python venv in `.venv-litellm/`,

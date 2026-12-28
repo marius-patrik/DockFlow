@@ -11,30 +11,30 @@ const check = (name: string, ok: boolean) => {
 };
 
 const parsed = parseSshConfig(`
-Host patrik-mac
+Host example-mac
     HostName 100.1.2.3
-    User patrik
-    IdentityFile /home/hatch/.ssh/id_ed25519
-    ProxyCommand /home/hatch/.ssh/tailscale-proxy.sh %h %p
+    User example
+    IdentityFile /home/example/.ssh/id_ed25519
+    ProxyCommand /home/example/.ssh/tailscale-proxy.sh %h %p
 Host *.internal
     User nobody
 Host jump-box
     HostName example.com
     Port 2222
-    ProxyJump patrik-mac
+    ProxyJump example-mac
 `);
-check('parse aliases, wildcard skipped', parsed.length === 2 && parsed[0].alias === 'patrik-mac');
+check('parse aliases, wildcard skipped', parsed.length === 2 && parsed[0].alias === 'example-mac');
 check(
   'parse fields',
   parsed[0].hostname === '100.1.2.3' &&
     parsed[1].port === 2222 &&
-    parsed[1].proxyJump === 'patrik-mac',
+    parsed[1].proxyJump === 'example-mac',
 );
 
-const aliasArgs = sshArgs({ ...LOCAL_HOST, id: 1, kind: 'ssh', sshAlias: 'patrik-mac' });
+const aliasArgs = sshArgs({ ...LOCAL_HOST, id: 1, kind: 'ssh', sshAlias: 'example-mac' });
 check(
   'alias connects via config',
-  aliasArgs.at(-1) === 'patrik-mac' && aliasArgs.includes('BatchMode=yes'),
+  aliasArgs.at(-1) === 'example-mac' && aliasArgs.includes('BatchMode=yes'),
 );
 const manualArgs = sshArgs({
   ...LOCAL_HOST,
@@ -52,9 +52,11 @@ check('local exec', local.exitCode === 0 && local.stdout.includes('dockflow-host
 
 const layout = defaultShellLayout({});
 check(
-  'remote-server + host switchers default first in statusbar',
-  layout.regions.statusbar[0].elementId === 'remote-server-switcher' &&
-    layout.regions.statusbar[1].elementId === 'host-switcher',
+  'host > repo > location default first in statusbar (screenshot layout)',
+  layout.regions.statusbar[0].elementId === 'host-switcher' &&
+    layout.regions.statusbar[1].elementId === 'chevron-right' &&
+    layout.regions.statusbar[2].elementId === 'repo-selector' &&
+    layout.regions.statusbar[4].elementId === 'location-switcher',
 );
 const migrated = parseShellLayout({
   version: 6,

@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useId, useState } from 'react';
+import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import type { ToolOptionField, ToolOptionsState, ToolOptionValues } from '@/lib/image-options';
@@ -163,10 +164,11 @@ export function OptionsSection({ doc }: { doc: Doc }) {
                 />
               )}
               {field.kind === 'colour' && (
-                <input
-                  type="color"
+                <ColorPicker
+                  compact
                   value={String(values[field.key] ?? field.default)}
-                  onChange={(e) => setValue(field, e.target.value)}
+                  label={field.label}
+                  onChange={(value) => setValue(field, value)}
                 />
               )}
             </div>

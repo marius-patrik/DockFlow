@@ -4,7 +4,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--accent': [
     {
       area: 'index.css',
-      count: 14,
+      count: 15,
     },
     {
       area: 'components',
@@ -238,7 +238,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--border': [
     {
       area: 'index.css',
-      count: 22,
+      count: 23,
     },
     {
       area: 'components',
@@ -257,7 +257,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 17,
     },
     {
-      area: 'App.tsx',
+      area: 'components',
       count: 3,
     },
   ],

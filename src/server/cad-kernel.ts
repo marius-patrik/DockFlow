@@ -1,7 +1,8 @@
 import { type ChildProcessWithoutNullStreams, spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { homedir } from 'node:os';
 import { join } from 'node:path';
+import type { CadRecomputeResult } from '../lib/cad-types';
+import { resolveTool } from './tool-path';
 
 /**
  * OCCT kernel worker pool (slice 1: one warm worker, crash-isolated).
@@ -13,13 +14,26 @@ import { join } from 'node:path';
 const MAX_RESPONSE_BYTES = 128 * 1024 * 1024;
 const REQUEST_TIMEOUT_MS = 60_000;
 
+export function cadKernelPythonCandidates(platform: string = process.platform): string[][] {
+  // Windows venvs use Scripts/python.exe; POSIX uses bin/python.
+  return platform === 'win32'
+    ? [
+        ['cad-venv', 'Scripts', 'python.exe'],
+        ['cad-venv', 'bin', 'python'],
+      ]
+    : [
+        ['cad-venv', 'bin', 'python'],
+        ['cad-venv', 'Scripts', 'python.exe'],
+      ];
+}
+
 function kernelPython(): string {
-  const candidates = [
-    process.env.CAD_KERNEL_PYTHON,
-    join(homedir(), 'workspace/tools/cad-venv/bin/python'),
-    '/home/hatch/workspace/tools/cad-venv/bin/python',
-  ].filter((value): value is string => Boolean(value));
-  return candidates.find((candidate) => existsSync(candidate)) ?? candidates[0] ?? 'python3';
+  if (process.env.CAD_KERNEL_PYTHON) return process.env.CAD_KERNEL_PYTHON;
+  for (const relative of cadKernelPythonCandidates()) {
+    const candidate = resolveTool(relative);
+    if (existsSync(candidate)) return candidate;
+  }
+  return resolveTool(cadKernelPythonCandidates()[0] ?? ['cad-venv', 'bin', 'python']);
 }
 
 function kernelScript(): string {
@@ -122,4 +136,25 @@ export async function callCadKernel<T>(request: Record<string, unknown>): Promis
 
 export function cadKernelInstalled(): boolean {
   return existsSync(kernelPython()) && existsSync(kernelScript());
+}
+
+/** Empty result when the OCCT kernel is absent (e.g. Windows desktop
+ * without cad-venv): the panel opens and edits sketches, geometry
+ * recompute reports a warning instead of failing panel load. */
+export function kernelUnavailableResult(): CadRecomputeResult {
+  return {
+    mesh: { positions: [], indices: [] },
+    mass: {
+      volume: 0,
+      area: 0,
+      centroid: [0, 0, 5],
+      inertia: [0, 0, 0],
+      bbox: { min: [-25, -15, 0], max: [25, 15, 10] },
+    },
+    featureStates: [],
+    warnings: [
+      'CAD kernel (OCCT) is not installed on this server; geometry recompute is unavailable',
+    ],
+    referenceGeometry: [],
+  };
 }

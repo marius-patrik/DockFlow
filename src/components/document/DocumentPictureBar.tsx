@@ -2,6 +2,7 @@ import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ColorPicker } from '@/components/ColorPicker';
 import { OptionalNumericInput } from '@/components/NumericInput';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
@@ -418,20 +419,20 @@ export function DocumentPictureBar({ editor, onClose }: { editor: Editor; onClos
             100,
             (value) => patch({ saturation: value }),
           )}
-          <label className="flex items-center gap-1 text-xs text-muted-foreground">
+          <div className="flex items-center gap-1 text-xs text-muted-foreground">
             {t('document.pictureBorder', 'Border')}
-            <input
-              type="color"
-              aria-label={t('document.pictureBorder', 'Border')}
+            <ColorPicker
+              compact
+              label={t('document.pictureBorder', 'Border')}
               value={picture.format.borderColor ?? '#000000'}
-              onChange={(event) =>
+              onChange={(borderColor) =>
                 patch({
-                  borderColor: event.target.value,
+                  borderColor,
                   borderWidthPt: picture.format.borderWidthPt || 1,
                 })
               }
             />
-          </label>
+          </div>
           {slider(
             t('document.pictureBorderWidth', 'Border pt'),
             picture.format.borderWidthPt,

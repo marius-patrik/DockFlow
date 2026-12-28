@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ColorPicker } from '@/components/ColorPicker';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -27,6 +29,7 @@ import {
   undercutAnalysis,
 } from '@/lib/cad/viewport-interaction';
 import type { CadDesign, CadRecomputeResult } from '@/lib/cad-types';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 
 /**
  * Viewport sidebar section (Fusion parity §2): standard views +
@@ -54,6 +57,89 @@ export function ViewportSection({
   const [explodeFactor, setExplodeFactor] = useState(0);
   const [renameDraft, setRenameDraft] = useState('');
   const [closePrompt, setClosePrompt] = useState(false);
+  const [viewSubmitted, setViewSubmitted] = useState(false);
+  const [setSubmitted, setSetSubmitted] = useState(false);
+  const [renameSubmitted, setRenameSubmitted] = useState(false);
+  const viewErrors = viewSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: 'cad-viewport-view-name',
+          label: t('cadViewport.viewName'),
+          message: viewName.trim() ? null : t('formFieldRequired'),
+        },
+      ])
+    : [];
+  const setErrors = setSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: 'cad-viewport-set-name',
+          label: t('cadViewport.setName'),
+          message: setName.trim() ? null : t('formFieldRequired'),
+        },
+        {
+          fieldId: 'cad-viewport-set-name',
+          label: t('cadViewport.setName'),
+          message: selectedFeatureId ? null : t('cadViewport.selectFeatureFirst'),
+        },
+      ])
+    : [];
+  const renameErrors = renameSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: 'cad-viewport-rename-node',
+          label: t('cadViewport.renameNode'),
+          message: renameDraft.trim() ? null : t('formFieldRequired'),
+        },
+        {
+          fieldId: 'cad-viewport-rename-node',
+          label: t('cadViewport.renameNode'),
+          message: selectedFeatureId ? null : t('cadViewport.selectFeatureFirst'),
+        },
+      ])
+    : [];
+  const submitView = () => {
+    setViewSubmitted(true);
+    if (!viewName.trim()) {
+      focusFormField('cad-viewport-view-name');
+      return;
+    }
+    update(
+      applyNamedViewOp(state, { op: 'save', id: `view-${Date.now()}`, name: viewName.trim() })
+        .state,
+    );
+    setViewName('');
+    setViewSubmitted(false);
+  };
+  const submitSet = () => {
+    setSetSubmitted(true);
+    if (!setName.trim() || !selectedFeatureId) {
+      focusFormField('cad-viewport-set-name');
+      return;
+    }
+    update(
+      applySelectionSetOp(state, {
+        op: 'save',
+        id: `set-${Date.now()}`,
+        name: setName.trim(),
+        memberIds: [selectedFeatureId],
+      }),
+    );
+    setSetName('');
+    setSetSubmitted(false);
+  };
+  const submitRename = () => {
+    setRenameSubmitted(true);
+    if (!renameDraft.trim() || !selectedFeatureId) {
+      focusFormField('cad-viewport-rename-node');
+      return;
+    }
+    onChange(
+      applyBrowserOp(design, { op: 'rename', id: selectedFeatureId, name: renameDraft.trim() })
+        .design,
+    );
+    setRenameDraft('');
+    setRenameSubmitted(false);
+  };
   const tree = browserTree(design);
   const commandResults = searchCadCommands(commandQuery, 8);
   const explode = explodedOffsets(
@@ -155,28 +241,32 @@ export function ViewportSection({
         ))}
       </fieldset>
 
-      <div className="mb-2 flex gap-1">
-        <Input
-          value={viewName}
-          onChange={(event) => setViewName(event.target.value)}
-          placeholder={t('cadViewport.viewName')}
-          aria-label={t('cadViewport.viewName')}
-        />
-        <Button
-          type="button"
-          size="sm"
-          disabled={!viewName.trim()}
-          onClick={() => {
-            update(
-              applyNamedViewOp(state, {
-                op: 'save',
-                id: `view-${Date.now()}`,
-                name: viewName.trim(),
-              }).state,
-            );
-            setViewName('');
-          }}
-        >
+      <FormErrorSummary errors={viewErrors} />
+      <div className="mb-2 flex items-end gap-1">
+        <div className="grid min-w-0 flex-1 gap-1">
+          <label htmlFor="cad-viewport-view-name" className="text-xs font-medium">
+            {t('cadViewport.viewName')}
+            <RequiredMark />
+          </label>
+          <Input
+            id="cad-viewport-view-name"
+            value={viewName}
+            aria-required
+            aria-invalid={viewErrors.length > 0 || undefined}
+            aria-describedby={viewErrors.length > 0 ? 'cad-viewport-view-name-error' : undefined}
+            onChange={(event) => setViewName(event.target.value)}
+            placeholder={t('cadViewport.viewName')}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') submitView();
+            }}
+          />
+          {viewErrors[0] ? (
+            <p id="cad-viewport-view-name-error" className="text-xs text-destructive">
+              {viewErrors[0].message}
+            </p>
+          ) : null}
+        </div>
+        <Button type="button" size="sm" onClick={submitView}>
           {t('cadViewport.saveView')}
         </Button>
       </div>
@@ -277,14 +367,14 @@ export function ViewportSection({
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1">
           {t('cadViewport.background')}
-          <input
-            type="color"
+          <ColorPicker
+            compact
             value={state.background}
-            onChange={(event) => update({ ...state, background: event.target.value })}
+            onChange={(value) => update({ ...state, background: value })}
           />
-        </label>
+        </div>
         <label className="flex flex-col gap-1" htmlFor="cad-viewport-num-1">
           {t('cadViewport.bodyOpacity')}
           <NumericInput
@@ -416,30 +506,32 @@ export function ViewportSection({
         </Button>
       </div>
 
-      <div className="mb-2 flex gap-1">
-        <Input
-          value={setName}
-          onChange={(event) => setSetName(event.target.value)}
-          placeholder={t('cadViewport.setName')}
-          aria-label={t('cadViewport.setName')}
-        />
-        <Button
-          type="button"
-          size="sm"
-          disabled={!setName.trim() || !selectedFeatureId}
-          onClick={() => {
-            if (!selectedFeatureId) return;
-            update(
-              applySelectionSetOp(state, {
-                op: 'save',
-                id: `set-${Date.now()}`,
-                name: setName.trim(),
-                memberIds: [selectedFeatureId],
-              }),
-            );
-            setSetName('');
-          }}
-        >
+      <FormErrorSummary errors={setErrors} />
+      <div className="mb-2 flex items-end gap-1">
+        <div className="grid min-w-0 flex-1 gap-1">
+          <label htmlFor="cad-viewport-set-name" className="text-xs font-medium">
+            {t('cadViewport.setName')}
+            <RequiredMark />
+          </label>
+          <Input
+            id="cad-viewport-set-name"
+            value={setName}
+            aria-required
+            aria-invalid={setErrors.length > 0 || undefined}
+            aria-describedby={setErrors.length > 0 ? 'cad-viewport-set-name-error' : undefined}
+            onChange={(event) => setSetName(event.target.value)}
+            placeholder={t('cadViewport.setName')}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') submitSet();
+            }}
+          />
+          {setErrors[0] ? (
+            <p id="cad-viewport-set-name-error" className="text-xs text-destructive">
+              {setErrors[0].message}
+            </p>
+          ) : null}
+        </div>
+        <Button type="button" size="sm" onClick={submitSet}>
           {t('cadViewport.saveSet')}
         </Button>
       </div>
@@ -508,29 +600,34 @@ export function ViewportSection({
           )),
         )}
       </ul>
-      <div className="mb-2 flex gap-1">
-        <Input
-          value={renameDraft}
-          onChange={(event) => setRenameDraft(event.target.value)}
-          placeholder={t('cadViewport.renameNode')}
-          aria-label={t('cadViewport.renameNode')}
-        />
-        <Button
-          type="button"
-          size="sm"
-          disabled={!renameDraft.trim() || !selectedFeatureId}
-          onClick={() => {
-            if (!selectedFeatureId) return;
-            onChange(
-              applyBrowserOp(design, {
-                op: 'rename',
-                id: selectedFeatureId,
-                name: renameDraft.trim(),
-              }).design,
-            );
-            setRenameDraft('');
-          }}
-        >
+      <FormErrorSummary errors={renameErrors} />
+      <div className="mb-2 flex items-end gap-1">
+        <div className="grid min-w-0 flex-1 gap-1">
+          <label htmlFor="cad-viewport-rename-node" className="text-xs font-medium">
+            {t('cadViewport.renameNode')}
+            <RequiredMark />
+          </label>
+          <Input
+            id="cad-viewport-rename-node"
+            value={renameDraft}
+            aria-required
+            aria-invalid={renameErrors.length > 0 || undefined}
+            aria-describedby={
+              renameErrors.length > 0 ? 'cad-viewport-rename-node-error' : undefined
+            }
+            onChange={(event) => setRenameDraft(event.target.value)}
+            placeholder={t('cadViewport.renameNode')}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') submitRename();
+            }}
+          />
+          {renameErrors[0] ? (
+            <p id="cad-viewport-rename-node-error" className="text-xs text-destructive">
+              {renameErrors[0].message}
+            </p>
+          ) : null}
+        </div>
+        <Button type="button" size="sm" onClick={submitRename}>
           {t('cadViewport.applyRename')}
         </Button>
       </div>

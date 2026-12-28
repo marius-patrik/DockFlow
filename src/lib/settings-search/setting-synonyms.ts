@@ -7,6 +7,7 @@
  */
 export const SETTING_SYNONYMS: Record<string, string> = {
   'general.language': 'locale translation cesky slovensky english jazyk',
+  'general.timeZone': 'timezone time zone clock region casove pasmo',
   'general.autosave': 'auto save automatically ukladanie ukladani',
   'general.startPanel': 'startup home launch open first startovaci',
   'general.prefetchStrategy': 'preload performance speed rychlost',
@@ -73,6 +74,8 @@ export const SETTING_SYNONYMS: Record<string, string> = {
     'glass blur acrylic mica vibrancy wallpaper transparency priehladnost pruhlednost',
   'appearance.reduceTransparency': 'transparency blur glass solid priehladnost pruhlednost',
   'appearance.increaseContrast': 'contrast accessibility viditelnost kontrast',
+  'appearance.colourVisionSafe':
+    'colour vision colorblind colourblind deuteranopia protanopia diff status palette farboslepost barvoslepost',
   'appearance.animateIcons': 'animated icons motion ikony',
   'appearance.tooltipsEnabled': 'tooltips hints hover popisky napoveda',
   'appearance.tooltipDelay': 'tooltip hover delay wait oneskorenie zpozdeni',

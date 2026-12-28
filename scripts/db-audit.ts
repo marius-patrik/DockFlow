@@ -1,69 +1,193 @@
 /**
  * Static database-design audit (docs/plans/database-design.md).
- * Checks every Drizzle table in src/db/*-schema.ts + schema.ts for:
+ * Checks every Drizzle table in src/db/*-schema.ts + schema.ts +
+ * src/db/tables/*.ts (one-table files, TODO 28) for:
  *  - owner scoping (user_id / workspace_id / parent FK / auth table)
  *  - an index whose first column covers each FK / owner column
  *  - timestamptz (withTimezone) on app tables
- *  - serial PKs (reported: new tables should use UUIDv7, see plan)
- * Exit 1 on owner/index/timestamp violations; serial is a warning ratchet.
+ *  - UUIDv7 PKs on new user-visible tables (issue #305): serial-family
+ *    PKs are allowed only on the legacy allowlist below — a ratchet
+ *    that only shrinks. New tables use `uuidv7PrimaryKey()` from
+ *    `src/db/uuidv7.ts`; bare `uuid('id')` (e.g. `.defaultRandom()`,
+ *    which is UUIDv4) is rejected. Existing serial tables migrate
+ *    only when touched for another reason — when one does, remove it
+ *    from the allowlist in the same change (stale entries fail).
+ * Exit 1 on any violation.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const dir = join(import.meta.dir, '..', 'src', 'db');
-const files = readdirSync(dir).filter((f) => f.endsWith('.ts') && f !== 'index.ts');
-let errors = 0;
-let serialCount = 0;
-let tableCount = 0;
+/**
+ * The 33 tables that already had `serial('id')` PKs when the UUIDv7
+ * rule landed (2026-12-28). Ratchet: entries are only ever removed
+ * (as tables migrate), never added — a new table with a serial PK
+ * fails this audit instead of joining the list.
+ */
+export const LEGACY_SERIAL_TABLES: readonly string[] = [
+  'blender_scenes',
+  'browser_bookmarks',
+  'browser_downloads',
+  'browser_history',
+  'cad_designs',
+  'chat_messages',
+  'clipboard_items',
+  'conversations',
+  'db_connections',
+  'diagrams',
+  'document_states',
+  'illustrator_documents',
+  'music_acquisitions',
+  'music_blocks',
+  'music_follows',
+  'music_history',
+  'music_playlists',
+  'music_podcast_bookmarks',
+  'music_podcast_episodes',
+  'music_podcasts',
+  'music_reports',
+  'music_share_comments',
+  'music_share_likes',
+  'music_shares',
+  'music_stations',
+  'music_tracks',
+  'pdf_annotations',
+  'presentations',
+  'sheet_workbooks',
+  'ssh_hosts',
+  'video_bookmarks',
+  'video_library_items',
+  'video_playlists',
+];
 
-for (const file of files) {
-  const src = readFileSync(join(dir, file), 'utf8');
-  // Split into pgTable blocks by export const.
-  const blocks = src.split(/(?=export const \w+ = pgTable\()/);
-  for (const block of blocks) {
-    const head = block.match(/export const (\w+) = pgTable\(\s*'([^']+)'/);
-    if (!head) continue;
-    tableCount++;
-    const [, , table] = head;
-    const isAuth = file === 'auth-schema.ts';
-    if (/serial\('id'\)/.test(block)) serialCount++;
-    const ownerCols = [...block.matchAll(/(\w+): text\('(\w+_id)'\)/g)].map((m) => m[1]);
-    const fkCols = [
-      ...block.matchAll(/(\w+): (?:text|integer)\('(\w+)'\)[^;]*?\.references\(/gs),
-    ].map((m) => m[1]);
-    const indexedFirst = new Set(
-      [...block.matchAll(/(?:index|uniqueIndex)\('[^']+'\)\.on\(table\.(\w+)/g)].map((m) => m[1]),
+/**
+ * Tables that are global by design and carry no owner column:
+ * ownership is enforced through the referencing rows. `blobs` is
+ * content-addressed (DB-8) — identical bytes are one object whoever
+ * uploaded them; `file_versions`/`media_derivatives` carry the
+ * workspace scoping. Entries need the same justification; this is
+ * not a way to skip scoping on tenant data.
+ */
+export const GLOBAL_TABLES: readonly string[] = ['blobs'];
+
+export interface DbAuditResult {
+  tableCount: number;
+  serialCount: number;
+  errors: string[];
+}
+
+function checkIdColumn(
+  table: string,
+  block: string,
+  legacy: ReadonlySet<string>,
+  serialTables: Set<string>,
+  errors: string[],
+): void {
+  if (/\b(?:smallserial|serial|bigserial)\('id'\)/.test(block)) {
+    serialTables.add(table);
+    if (!legacy.has(table)) {
+      errors.push(
+        `${table}: new serial PK forbidden — new user-visible tables use ` +
+          `uuidv7PrimaryKey() from src/db/uuidv7.ts (legacy serial ratchet ` +
+          `${legacy.size}, only shrinks; do not add to the allowlist)`,
+      );
+    }
+  }
+  if (/\buuid\('id'\)/.test(block) && !block.includes('uuidv7')) {
+    errors.push(
+      `${table}: uuid('id') PK must be UUIDv7 via uuidv7PrimaryKey() ` +
+        `from src/db/uuidv7.ts (defaultRandom() is UUIDv4)`,
     );
-    const pkCols = new Set(
-      [
-        ...block.matchAll(
-          /(\w+): (?:text|integer|serial)\('[^']+'\)(?:(?!\n {4}\w+:)[\s\S])*?\.primaryKey\(\)/g,
-        ),
-      ].map((m) => m[1]),
-    );
-    if (!isAuth && ownerCols.length === 0 && fkCols.length === 0) {
-      console.error(`ERROR ${table}: no owner/FK scoping column`);
-      errors++;
+  }
+}
+
+function checkScoping(table: string, block: string, isAuth: boolean, errors: string[]): void {
+  const ownerCols = [...block.matchAll(/(\w+): (?:text|uuid)\('(\w+_id)'\)/g)].map((m) => m[1]);
+  const fkCols = [
+    ...block.matchAll(/(\w+): (?:text|integer|uuid)\('(\w+)'\)[^;]*?\.references\(/gs),
+  ].map((m) => m[1]);
+  const indexedFirst = new Set(
+    [...block.matchAll(/(?:index|uniqueIndex)\('[^']+'\)\.on\(\s*table\.(\w+)/g)].map((m) => m[1]),
+  );
+  const pkCols = new Set(
+    [
+      ...block.matchAll(
+        /(\w+): (?:text|integer|serial|bigserial|smallserial|uuid)\('[^']+'\)(?:(?!\n {4}\w+:)[\s\S])*?\.primaryKey\(\)/g,
+      ),
+    ].map((m) => m[1]),
+  );
+  if (!isAuth && !GLOBAL_TABLES.includes(table) && ownerCols.length === 0 && fkCols.length === 0) {
+    errors.push(`${table}: no owner/FK scoping column`);
+  }
+  for (const col of new Set([...fkCols])) {
+    if (col && !indexedFirst.has(col) && !pkCols.has(col)) {
+      errors.push(`${table}: FK column ${col} has no index starting with it`);
     }
-    for (const col of new Set([...fkCols])) {
-      if (!indexedFirst.has(col) && !pkCols.has(col)) {
-        console.error(`ERROR ${table}: FK column ${col} has no index starting with it`);
-        errors++;
-      }
-    }
-    if (/integer\('size_bytes'\)/.test(block)) {
-      console.error(`ERROR ${table}: size_bytes must be bigint (int4 overflows >2GiB)`);
-      errors++;
-    }
-    if (!isAuth) {
-      for (const m of block.matchAll(/timestamp\('(\w+)'\)/g)) {
-        console.error(`ERROR ${table}.${m[1]}: timestamp without withTimezone`);
-        errors++;
-      }
+  }
+  if (/integer\('size_bytes'\)/.test(block)) {
+    errors.push(`${table}: size_bytes must be bigint (int4 overflows >2GiB)`);
+  }
+  if (!isAuth) {
+    for (const m of block.matchAll(/timestamp\('(\w+)'\)/g)) {
+      errors.push(`${table}.${m[1]}: timestamp without withTimezone`);
     }
   }
 }
-console.log(
-  `db-audit: ${tableCount} tables, ${serialCount} serial PKs (UUIDv7 for new tables), ${errors} errors`,
-);
-process.exit(errors > 0 ? 1 : 0);
+
+export function auditDbSources(
+  sources: readonly { file: string; src: string }[],
+  legacySerialTables: readonly string[] = LEGACY_SERIAL_TABLES,
+): DbAuditResult {
+  const legacy = new Set(legacySerialTables);
+  const errors: string[] = [];
+  const serialTables = new Set<string>();
+  let tableCount = 0;
+
+  for (const { file, src } of sources) {
+    // Split into pgTable blocks by export const.
+    const blocks = src.split(/(?=export const \w+ = pgTable\()/);
+    for (const block of blocks) {
+      const head = block.match(/export const (\w+) = pgTable\(\s*'([^']+)'/);
+      const table = head?.[2];
+      if (!table) continue;
+      tableCount++;
+      checkIdColumn(table, block, legacy, serialTables, errors);
+      checkScoping(table, block, file === 'auth-schema.ts', errors);
+    }
+  }
+
+  if (serialTables.size > legacy.size) {
+    errors.push(`serial PK ratchet exceeded: ${serialTables.size} > ${legacy.size} legacy tables`);
+  }
+  for (const table of legacy) {
+    if (!serialTables.has(table)) {
+      errors.push(
+        `${table}: stale LEGACY_SERIAL_TABLES entry (no serial PK anymore) — ` +
+          `remove it so the ratchet shrinks`,
+      );
+    }
+  }
+
+  return { tableCount, serialCount: serialTables.size, errors };
+}
+
+if (import.meta.main) {
+  const dir = join(import.meta.dir, '..', 'src', 'db');
+  const sources = [
+    ...readdirSync(dir)
+      .filter((f) => f === 'schema.ts' || f.endsWith('-schema.ts'))
+      .map((file) => ({ file, src: readFileSync(join(dir, file), 'utf8') })),
+    ...readdirSync(join(dir, 'tables'))
+      .filter((f) => f.endsWith('.ts'))
+      .map((file) => ({
+        file: `tables/${file}`,
+        src: readFileSync(join(dir, 'tables', file), 'utf8'),
+      })),
+  ];
+  const { tableCount, serialCount, errors } = auditDbSources(sources);
+  for (const error of errors) console.error(`ERROR ${error}`);
+  console.log(
+    `db-audit: ${tableCount} tables, ${serialCount}/${LEGACY_SERIAL_TABLES.length} ` +
+      `legacy serial PKs (UUIDv7 ratchet, only shrinks), ${errors.length} errors`,
+  );
+  process.exit(errors.length > 0 ? 1 : 0);
+}

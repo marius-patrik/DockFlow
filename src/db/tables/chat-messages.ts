@@ -1,0 +1,43 @@
+import { sql } from 'drizzle-orm';
+import {
+  bigint,
+  check,
+  integer,
+  jsonb,
+  pgTable,
+  serial,
+  text,
+  timestamp,
+  uniqueIndex,
+} from 'drizzle-orm/pg-core';
+import { conversations } from './conversations';
+
+/**
+ * Chat messages. `parts` is the AI SDK UIMessage parts array stored as
+ * opaque jsonb so text/tool/reasoning parts round-trip without migrations.
+ * `seq` is the per-conversation sequence (DB slice 4, #297): gapless from
+ * the `conversations.last_seq` counter, allocated in the insert
+ * transaction. Nullable only for rows predating the column — they are
+ * backfilled in id order on first access (see server/chat/chat-seq.ts),
+ * after which every row carries a seq. History pages by keyset cursor on
+ * (conversation_id, seq), never OFFSET.
+ */
+export const chatMessages = pgTable(
+  'chat_messages',
+  {
+    id: serial('id').primaryKey(),
+    conversationId: integer('conversation_id')
+      .notNull()
+      .references(() => conversations.id, { onDelete: 'cascade' }),
+    seq: bigint('seq', { mode: 'number' }),
+    role: text('role').notNull(),
+    parts: jsonb('parts').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('chat_messages_conversation_seq_idx').on(table.conversationId, table.seq),
+    check('chat_messages_seq_positive', sql`${table.seq} is null or ${table.seq} > 0`),
+  ],
+);
+
+export type ChatMessage = typeof chatMessages.$inferSelect;

@@ -650,7 +650,8 @@ export default {
       preview: 'State-timeline preview',
     },
   },
-  settings: 'Settings',
+  settings: 'Preferences',
+  appearance: 'Appearance',
   settingsProfileScope:
     'Settings for the {{profile}} profile — each profile keeps its own settings.',
   settingsNoProfileScope:
@@ -658,7 +659,7 @@ export default {
   settingsAppVersion: 'Dockflow version {{version}}',
   data: 'Data',
   database: 'Database',
-  chat: 'Chat',
+  chat: 'Agent',
   newChat: 'New chat',
   newAgentChat: 'New agent chat',
   searchChats: 'Search conversations…',

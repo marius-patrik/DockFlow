@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ColorPicker } from '@/components/ColorPicker';
 import { Button } from '@/components/ui/button';
 import {
   altTextAudit,
@@ -547,14 +548,14 @@ function PreferenceControl({
   }
   if (field.kind === 'color') {
     return (
-      <label className="flex items-center justify-between text-xs">
+      <div className="flex items-center justify-between text-xs">
         <span className="text-muted-foreground">{field.label}</span>
-        <input
-          type="color"
+        <ColorPicker
+          compact
           value={typeof value === 'string' ? value : '#000000'}
-          onChange={(e) => onCommit(e.target.value)}
+          onChange={(value) => onCommit(value)}
         />
-      </label>
+      </div>
     );
   }
   return (

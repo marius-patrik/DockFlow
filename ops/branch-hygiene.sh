@@ -4,10 +4,29 @@
 # never the live (possibly dirty/behind) checkout, and self-updates
 # before each run so merged hygiene fixes apply without a restart.
 set -eu
-REPO=/home/hatch/workspace/projects/dockflow
-RUNNER=/home/hatch/workspace/projects/dockflow-wt/branch-hygiene-runner
-export PATH=/opt/hatch-image/bin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-export HOME=/home/hatch
+# Anyone-safe paths: derive from this script's location
+# (<repo>/ops/branch-hygiene.sh, repo at <home>/workspace/projects/<repo>),
+# every value env-overridable.
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+CHECKOUT=$(dirname -- "$SCRIPT_DIR")
+# The timer executes the runner worktree's copy
+# (<projects>/dockflow-wt/branch-hygiene-runner/ops/…); the main
+# checkout is its sibling <projects>/dockflow. Running the main
+# checkout's copy directly works too.
+case "$CHECKOUT" in
+  */dockflow-wt/branch-hygiene-runner)
+    PROJECTS=$(dirname -- "$(dirname -- "$CHECKOUT")")
+    REPO=${DOCKFLOW_REPO:-$PROJECTS/dockflow}
+    RUNNER=${DOCKFLOW_BRANCH_HYGIENE_RUNNER:-$CHECKOUT}
+    ;;
+  *)
+    REPO=${DOCKFLOW_REPO:-$CHECKOUT}
+    RUNNER=${DOCKFLOW_BRANCH_HYGIENE_RUNNER:-$(dirname -- "$REPO")/dockflow-wt/branch-hygiene-runner}
+    ;;
+esac
+export PATH=${DOCKFLOW_PATH:-/opt/hatch-image/bin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin}
+# Repo at <home>/workspace/projects/<repo>.
+export HOME=${DOCKFLOW_HOME:-$(CDPATH= cd -- "$REPO/../../.." && pwd)}
 
 # Parallel agents fetch too; ref-lock races are transient.
 git -C "$REPO" fetch --prune origin '+refs/heads/*:refs/remotes/origin/*' ||

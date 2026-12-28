@@ -12,6 +12,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { useSession } from '@/lib/auth-client';
 import { openPanel } from '@/lib/layout';
+import { requestSettingsTab } from '@/lib/palette/settings-tab-request';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
@@ -119,7 +120,10 @@ export function SetupChecklist({
       icon: LayoutGrid,
       label: 'Pick a profile and theme',
       hint: 'Dockflow, VS Code, Claude, ChatGPT, macOS or Windows — switch any time.',
-      action: () => openPanel('settings'),
+      action: () => {
+        requestSettingsTab('profiles');
+        openPanel('settings');
+      },
     },
     {
       id: 'github',
@@ -221,7 +225,10 @@ export function SetupChecklist({
           style={{ width: `${percent}%`, background: 'var(--setup-progress-fill)' }}
         />
       </div>
-      <ol className="flex flex-col" style={{ marginTop: 'var(--setup-gap)', gap: '0.25rem' }}>
+      <ol
+        className="flex flex-col"
+        style={{ marginTop: 'var(--setup-gap)', gap: 'var(--setup-checklist-gap)' }}
+      >
         {steps.map((step) => {
           const done = isDone(step.id);
           const next = step.id === nextId;

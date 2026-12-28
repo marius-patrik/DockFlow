@@ -727,7 +727,7 @@ export function BlenderViewport(props: BlenderViewportProps) {
       isGizmoDragging: () => gizmo?.dragging ?? false,
     });
 
-    (async () => {
+    void (async () => {
       try {
         const webgpu = new WebGPURenderer({ antialias: true });
         await webgpu.init();
@@ -782,7 +782,6 @@ export function BlenderViewport(props: BlenderViewportProps) {
       syncRef.current = null;
     };
     // Mount once; document/selection flow through syncRef.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

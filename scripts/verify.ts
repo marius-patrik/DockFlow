@@ -1,6 +1,7 @@
 /**
  * Dockflow verification system:
- * `bun run verify [--quick] [--no-headless] [--require-headless]`
+ * `bun run verify [--quick] [--no-headless] [--require-headless]
+ *   [--shard=docs|static-tests|build|headless]`
  *
  * Runs, in order: docs presence/freshness, parity checkbox counts,
  * format check, lint, typecheck, unit tests (tests/unit, bun test),
@@ -9,7 +10,10 @@
  * available. Prints a pass/fail/skip summary; exit 1 if anything failed.
  * --quick skips build + headless. --require-headless (CI) turns a
  * missing Chrome/dev server into a failure instead of a skip, so a
- * green CI run always includes the unit + e2e tests. Nothing here
+ * green CI run always includes the unit + e2e tests. --shard runs
+ * one CI shard's sections (scripts/verify-shards.ts partition; the
+ * code/dead-code sections run as CI's named required-check jobs).
+ * Nothing here
  * writes to the repo except build output (dist/) and a temp
  * screenshot. See .agents/notes/plans/test-floor.md.
  */
@@ -22,11 +26,21 @@ import { parseYaml } from '../src/lib/parse-yaml';
 import { resolveChromeBin } from './chrome-bin';
 import { collectParityCounts, totalParityCounts } from './parity-count';
 import { PERF_BUDGET } from './perf-budget';
+import { sectionsForShard, type VerifySection } from './verify-shards';
 
 const root = path.resolve(import.meta.dir, '..');
 const quick = process.argv.includes('--quick');
 const requireHeadless = process.argv.includes('--require-headless');
 const noHeadless = quick || process.argv.includes('--no-headless');
+const shardArg =
+  process.argv.find((a) => a.startsWith('--shard='))?.slice('--shard='.length) ?? null;
+const sections = sectionsForShard(shardArg);
+if (!sections) {
+  console.error(`unknown --shard=${shardArg} (docs|static-tests|build|headless|all)`);
+  process.exit(2);
+}
+const inSection = (section: VerifySection) => sections.has(section);
+if (shardArg) console.log(`verify shard: ${shardArg} (${[...sections].join(', ')})`);
 type Status = 'pass' | 'fail' | 'skip' | 'warn';
 const results: { name: string; status: Status; detail: string }[] = [];
 
@@ -83,15 +97,15 @@ async function git(args: string[]): Promise<string> {
 // --- Docs presence + freshness -------------------------------------------
 // Notes live in .agents/notes/ (root symlinks removed 2026-12-28).
 const docFiles = ['.agents/AGENTS.md', '.agents/PRD.md', '.agents/notes/adr/README.md'];
-for (const f of docFiles) {
+for (const f of inSection('docs') ? docFiles : []) {
   record(`docs present: ${f}`, existsSync(path.join(root, f)) ? 'pass' : 'fail');
 }
 const adrCount = globSync('.agents/notes/adr/[0-9]*.md', { cwd: root }).length;
-record('ADRs present', adrCount > 0 ? 'pass' : 'fail', `${adrCount} ADRs`);
+if (inSection('docs')) record('ADRs present', adrCount > 0 ? 'pass' : 'fail', `${adrCount} ADRs`);
 
 // Freshness: commits since docs (PRD/ADR/AGENTS) were last touched.
 // Uncommitted doc changes count as fresh. Warn >10, fail >25.
-{
+if (inSection('docs')) {
   const dirty = await git([
     'status',
     '--porcelain',
@@ -128,7 +142,7 @@ record('ADRs present', adrCount > 0 ? 'pass' : 'fail', `${adrCount} ADRs`);
 // --- Parity counts (informational; parity itself is not a gate yet) -----
 // Every .agents/notes/parity/*.md discovered by listing, plus the styling/UX
 // checklists (scripts/parity-count.ts, §Y).
-{
+if (inSection('docs')) {
   const counts = collectParityCounts(root);
   if (counts.length === 0) record('parity counts', 'fail', 'no parity files found');
   for (const c of counts) {
@@ -140,17 +154,20 @@ record('ADRs present', adrCount > 0 ? 'pass' : 'fail', `${adrCount} ADRs`);
 
 // --- Code checks ----------------------------------------------------------
 const biome = path.join(root, 'node_modules/.bin/biome');
-await run('format check', [biome, 'format', '.']);
-await run('lint', [biome, 'check', '.']);
-await run('typecheck', ['bun', 'run', 'typecheck']);
+if (inSection('code')) {
+  await run('format check', [biome, 'format', '.']);
+  await run('lint', [biome, 'check', '.']);
+  await run('typecheck', ['bun', 'run', 'typecheck']);
+}
 
 // --- Unit tests (pure libs; fast, always run incl. --quick) --------------
-await run('unit tests (bun test)', ['bun', 'test', 'tests/unit'], { timeoutMs: 300_000 });
+if (inSection('tests'))
+  await run('unit tests (bun test)', ['bun', 'test', 'tests/unit'], { timeoutMs: 300_000 });
 
 // --- Frozen acceptance tests (.agents/notes/plans/autonomy.md): spec-derived,
 // hash-pinned in tests/acceptance/manifest.yaml; editing them or the
 // manifest is risk tier 3. Hash mismatch fails before they even run. ---
-{
+if (inSection('tests')) {
   const manifestPath = path.join(root, 'tests/acceptance/manifest.yaml');
   if (!existsSync(manifestPath)) {
     record('frozen acceptance hashes', 'fail', 'manifest.yaml missing');
@@ -179,49 +196,54 @@ await run('unit tests (bun test)', ['bun', 'test', 'tests/unit'], { timeoutMs: 3
 }
 
 // --- Quality ratchets + docs drift (.agents/notes/plans/autonomy.md) --------------
-await run('quality ratchets', ['bun', 'scripts/ratchets.ts']);
+if (inSection('docs')) await run('quality ratchets', ['bun', 'scripts/ratchets.ts']);
 // Coverage floor (autonomy phase 2 item 7): weighted unit-test coverage
 // of the files tests import may only rise; baseline coverage-baseline.yaml.
-await run('coverage ratchet', ['bun', 'scripts/coverage-ratchet.ts'], {
-  timeoutMs: 300_000,
-});
-await run('theme registry/CSS drift', ['bun', 'scripts/theme-drift.ts']);
-await run('WCAG contrast audit', ['bun', 'scripts/contrast-audit.ts']);
-await run('docs drift', ['bun', 'scripts/docs-drift.ts']);
+if (inSection('tests'))
+  await run('coverage ratchet', ['bun', 'scripts/coverage-ratchet.ts'], {
+    timeoutMs: 300_000,
+  });
+if (inSection('static')) await run('theme registry/CSS drift', ['bun', 'scripts/theme-drift.ts']);
+if (inSection('static')) await run('WCAG contrast audit', ['bun', 'scripts/contrast-audit.ts']);
+// DB design audit: owner scoping, FK indexes, timestamptz, and the
+// UUIDv7 ratchet — 33 legacy serial PKs allowlisted in db-audit.ts,
+// new user-visible tables must use uuidv7PrimaryKey() (issue #305).
+if (inSection('static')) await run('db audit (UUIDv7 ratchet)', ['bun', 'scripts/db-audit.ts']);
+if (inSection('docs')) await run('docs drift', ['bun', 'scripts/docs-drift.ts']);
 // Import boundaries (autonomy item 4): client/server/db/lib zones;
 // runtime server/db/node imports stay out of client + shared lib.
-await run('import boundaries', ['bun', 'scripts/import-boundaries.ts']);
+if (inSection('static')) await run('import boundaries', ['bun', 'scripts/import-boundaries.ts']);
 // Secret scan (autonomy item 11): tracked files carry no credentials;
 // --history mode is the pre-push sweep (scripts/secret-scan.ts).
-await run('secret scan', ['bun', 'scripts/secret-scan.ts']);
+if (inSection('docs')) await run('secret scan', ['bun', 'scripts/secret-scan.ts']);
 // Flaky quarantine (autonomy item 13): skips only via the registry,
 // owner + reason + expiry <= 30 days; expired/stale/unregistered fail.
-await run('flaky quarantine', ['bun', 'scripts/flaky-quarantine.ts']);
+if (inSection('static')) await run('flaky quarantine', ['bun', 'scripts/flaky-quarantine.ts']);
 // Merge-artefact gate (autonomy item 17): no conflict markers, fused
 // whats-new entries, or duplicate/invalid JSON from parallel merges.
-await run('merge artefacts', ['bun', 'scripts/merge-artefacts.ts']);
+if (inSection('docs')) await run('merge artefacts', ['bun', 'scripts/merge-artefacts.ts']);
 // Styling DRY ratchet: hardcoded typography/spacing/icon values that
 // bypass the shared tokens may only shrink; baseline never raises
 // (.agents/notes/plans/styling-ratchet-gate.md).
-await run('styling ratchet', ['bun', 'scripts/styling-ratchet.ts']);
+if (inSection('static')) await run('styling ratchet', ['bun', 'scripts/styling-ratchet.ts']);
 // Settings dead keys: every settings.yaml key must be consumed in src/
 // outside definition/defaults/i18n, or allowlisted with a reason in
 // settings-dead-keys.yaml (only shrinks; stale entries fail).
-await run('settings dead keys', ['bun', 'scripts/settings-dead-keys.ts']);
+if (inSection('static')) await run('settings dead keys', ['bun', 'scripts/settings-dead-keys.ts']);
 
 // --- Dead code (knip vs knip-baseline.json) -------------------------------
 // Logic lives in scripts/dead-code.ts so the CI "Dead code" job and this
 // gate run the identical check (Patrik 2026-12-27).
-await run('dead code (knip)', ['bun', 'scripts/dead-code.ts']);
+if (inSection('dead-code')) await run('dead code (knip)', ['bun', 'scripts/dead-code.ts']);
 
-if (quick) record('build', 'skip', '--quick');
-else await run('build', ['bun', 'run', 'build']);
+if (inSection('build') && quick) record('build', 'skip', '--quick');
+else if (inSection('build')) await run('build', ['bun', 'run', 'build']);
 
 // --- Bundle budgets (perf: lag first, load second; scripts/perf-budget.ts
 // is the single budget source AGENTS.md/PRD point at) --------------------
-if (quick) {
+if (inSection('build') && quick) {
   record('bundle budgets', 'skip', '--quick');
-} else {
+} else if (inSection('build')) {
   // Initial = chunks referenced by dist/index.html, not every file in
   // dist/static (async panel chunks live in static/js/async/).
   const indexHtml = existsSync(path.join(root, 'dist/index.html'))
@@ -271,14 +293,15 @@ if (quick) {
 }
 
 // --- Smoke tests ----------------------------------------------------------
-const smokes = globSync('scripts/*-smoke.ts', { cwd: root }).sort();
-if (smokes.length === 0) record('smoke tests', 'warn', 'none found');
+const smokes = inSection('build') ? globSync('scripts/*-smoke.ts', { cwd: root }).sort() : [];
+if (inSection('build') && smokes.length === 0) record('smoke tests', 'warn', 'none found');
 for (const s of smokes) {
   await run(`smoke: ${path.basename(s)}`, ['bun', 'run', s], { timeoutMs: 300_000 });
 }
 
 // --- Headless screenshot/DOM check ---------------------------------------
-if (noHeadless) {
+// --require-headless applies only in the headless section/shard.
+if (inSection('headless') && noHeadless) {
   record(
     'headless',
     requireHeadless ? 'fail' : 'skip',
@@ -288,7 +311,7 @@ if (noHeadless) {
         ? '--quick'
         : '--no-headless',
   );
-} else {
+} else if (inSection('headless')) {
   const chrome = resolveChromeBin();
   const url = process.env.DOCKFLOW_URL ?? 'http://127.0.0.1:5173/';
   let serverUp = false;
@@ -348,6 +371,11 @@ if (noHeadless) {
     // Interaction latency medians vs PERF_BUDGET.latencyMs (reports
     // every run; fails only past the 4x regression gate).
     await run('headless latency check', ['bun', 'run', 'scripts/latency-check.ts'], {
+      timeoutMs: 300_000,
+    });
+    // Geometry assertions (STYLING-ENGINE §Y): junction spacing, region
+    // insets, dock offset, rail pitch, min target on the live shell.
+    await run('headless geometry probe', ['bun', 'run', 'scripts/geometry-probe-headless.ts'], {
       timeoutMs: 300_000,
     });
   }

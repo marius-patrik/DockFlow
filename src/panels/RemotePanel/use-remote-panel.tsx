@@ -194,6 +194,20 @@ export function useRemotePanel() {
       onError,
     }),
   );
+  const updateCheck = useMutation(
+    trpc.remote.tailscaleUpdateCheck.mutationOptions({
+      onSuccess: (d) =>
+        toast.add({
+          title:
+            d.updateAvailable === true
+              ? `${t('remote.updateAvailable')}: ${d.currentVersion ?? '?'} -> ${d.latestVersion ?? '?'}`
+              : d.updateAvailable === false
+                ? `${t('remote.upToDate')}${d.latestVersion ? `: ${d.latestVersion}` : ''}`
+                : d.output || t('remote.updateUnknown'),
+        }),
+      onError,
+    }),
+  );
   const whois = useMutation(
     trpc.remote.tailscaleWhois.mutationOptions({
       onSuccess: (d) =>
@@ -350,6 +364,7 @@ export function useRemotePanel() {
     switchAccount,
     lockStatus,
     bugReport,
+    updateCheck,
     whois,
     setActive,
     createHost,

@@ -11,6 +11,7 @@ import {
   type RemoteSourceId,
   type RemoteTrack,
 } from '@/lib/music-remote-sources';
+import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 export interface PlayableRemoteTrack {
@@ -136,7 +137,11 @@ export function MusicRemoteSourcesView({
         className="flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-muted"
       >
         {track.artworkUrl ? (
-          <img src={track.artworkUrl} alt="" className="size-9 shrink-0 rounded object-cover" />
+          <img
+            src={endpointMediaUrl(track.artworkUrl)}
+            alt=""
+            className="size-9 shrink-0 rounded object-cover"
+          />
         ) : (
           <span className="flex size-9 shrink-0 items-center justify-center rounded bg-muted">
             <Globe className="size-4" />
