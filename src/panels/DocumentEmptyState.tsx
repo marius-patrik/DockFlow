@@ -3,6 +3,7 @@ import { FileTextIcon, FolderOpenIcon, LinkIcon, UploadIcon } from 'lucide-anima
 import { FilePlus2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { SignInRequired } from '@/components/PanelStates';
 import { HoverAnimatedIcon, toolbarAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
@@ -22,6 +23,7 @@ import {
   type DocumentTemplateId,
   templatePreviewBlocks,
 } from '@/lib/document/templates';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { bytesToBase64 } from '@/lib/pdf';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPCClient } from '@/lib/trpc';
@@ -68,6 +70,42 @@ export function DocumentEmptyState({
   const [templateQuery, setTemplateQuery] = useState('');
   const [templateCategory, setTemplateCategory] = useState<string>('all');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [pathSubmitted, setPathSubmitted] = useState(false);
+  const [urlSubmitted, setUrlSubmitted] = useState(false);
+  const pathErrors = pathSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: 'document-open-path',
+          label: t('document.pathPlaceholder', 'Workspace path, e.g. docs/report.md'),
+          message: path.trim() ? null : t('formFieldRequired'),
+        },
+      ])
+    : [];
+  const urlErrors = urlSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: 'document-open-url',
+          label: t('document.openUrl', 'Document URL'),
+          message: url.trim() ? null : t('formFieldRequired'),
+        },
+      ])
+    : [];
+  const submitPath = () => {
+    setPathSubmitted(true);
+    if (!path.trim()) {
+      focusFormField('document-open-path');
+      return;
+    }
+    onOpenSource({ kind: 'path', path: path.trim() });
+  };
+  const submitUrl = () => {
+    setUrlSubmitted(true);
+    if (!url.trim()) {
+      focusFormField('document-open-url');
+      return;
+    }
+    onOpenSource({ kind: 'url', url: url.trim() });
+  };
 
   useToolbarContributions(panelId, {
     menus: {
@@ -248,45 +286,75 @@ export function DocumentEmptyState({
               <HoverAnimatedIcon icon={UploadIcon} className="size-4" />
               {t('document.upload', 'Upload document')}
             </Button>
-            <div className="mx-auto flex w-full max-w-md min-w-0 gap-2">
-              <Input
-                value={path}
-                onChange={(event) => setPath(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' && path.trim()) {
-                    onOpenSource({ kind: 'path', path: path.trim() });
-                  }
-                }}
-                placeholder={t('document.pathPlaceholder', 'Workspace path, e.g. docs/report.md')}
-                className="min-w-0 flex-1 text-xs"
-              />
+            <div className="mx-auto w-full max-w-md">
+              <FormErrorSummary errors={pathErrors} />
+            </div>
+            <div className="mx-auto flex w-full max-w-md min-w-0 items-end gap-2">
+              <div className="grid min-w-0 flex-1 gap-1 text-left">
+                <label htmlFor="document-open-path" className="text-xs font-medium">
+                  {t('document.pathPlaceholder', 'Workspace path, e.g. docs/report.md')}
+                  <RequiredMark />
+                </label>
+                <Input
+                  id="document-open-path"
+                  value={path}
+                  aria-required
+                  aria-invalid={pathErrors.length > 0 || undefined}
+                  aria-describedby={pathErrors.length > 0 ? 'document-open-path-error' : undefined}
+                  onChange={(event) => setPath(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') submitPath();
+                  }}
+                  placeholder={t('document.pathPlaceholder', 'Workspace path, e.g. docs/report.md')}
+                  className="min-w-0 text-xs"
+                />
+                {pathErrors[0] ? (
+                  <p id="document-open-path-error" className="text-xs text-destructive">
+                    {pathErrors[0].message}
+                  </p>
+                ) : null}
+              </div>
               <Button
                 variant="secondary"
                 className="h-auto min-h-8 min-w-0 shrink whitespace-normal [overflow-wrap:anywhere]"
-                disabled={!path.trim()}
-                onClick={() => onOpenSource({ kind: 'path', path: path.trim() })}
+                onClick={submitPath}
               >
                 <HoverAnimatedIcon icon={FolderOpenIcon} className="size-4" />
                 {t('document.openAction', 'Open')}
               </Button>
             </div>
-            <div className="mx-auto flex w-full max-w-md min-w-0 gap-2">
-              <Input
-                value={url}
-                onChange={(event) => setUrl(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' && url.trim()) {
-                    onOpenSource({ kind: 'url', url: url.trim() });
-                  }
-                }}
-                placeholder="https://example.com/document.pdf"
-                className="min-w-0 flex-1 text-xs"
-              />
+            <div className="mx-auto w-full max-w-md">
+              <FormErrorSummary errors={urlErrors} />
+            </div>
+            <div className="mx-auto flex w-full max-w-md min-w-0 items-end gap-2">
+              <div className="grid min-w-0 flex-1 gap-1 text-left">
+                <label htmlFor="document-open-url" className="text-xs font-medium">
+                  {t('document.openUrl', 'Document URL')}
+                  <RequiredMark />
+                </label>
+                <Input
+                  id="document-open-url"
+                  value={url}
+                  aria-required
+                  aria-invalid={urlErrors.length > 0 || undefined}
+                  aria-describedby={urlErrors.length > 0 ? 'document-open-url-error' : undefined}
+                  onChange={(event) => setUrl(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') submitUrl();
+                  }}
+                  placeholder="https://example.com/document.pdf"
+                  className="min-w-0 text-xs"
+                />
+                {urlErrors[0] ? (
+                  <p id="document-open-url-error" className="text-xs text-destructive">
+                    {urlErrors[0].message}
+                  </p>
+                ) : null}
+              </div>
               <Button
                 variant="secondary"
                 className="h-auto min-h-8 min-w-0 shrink whitespace-normal [overflow-wrap:anywhere]"
-                disabled={!url.trim()}
-                onClick={() => onOpenSource({ kind: 'url', url: url.trim() })}
+                onClick={submitUrl}
               >
                 <HoverAnimatedIcon icon={LinkIcon} className="size-4" />
                 {t('document.openAction', 'Open')}
