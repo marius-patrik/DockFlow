@@ -119,10 +119,14 @@ function createAuth() {
         '/passkey/verify-authentication': { window: 60, max: 10 },
         '/passkey/verify-registration': { window: 60, max: 10 },
         '/passkey/generate-authenticate-options': { window: 60, max: 20 },
+      },
+    },
     databaseHooks: {
       user: {
         create: {
           // Sign-up guard (slice 2B): covers email and social sign-up.
+          // Returning false refuses the new account; the first account
+          // is the machine owner, so bootstrap closes after it exists.
           before: async (newUser) => {
             const [row] = await db.select({ value: count() }).from(authSchema.user);
             const allowed = decideSignupAllowed({
@@ -134,8 +138,6 @@ function createAuth() {
             return allowed ? undefined : false;
           },
         },
-      },
-    },
       },
     },
     user: {
