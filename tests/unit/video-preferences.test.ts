@@ -181,4 +181,26 @@ describe('video preferences catalogue (§17)', () => {
     expect(effects.audioLanguageOrder).toEqual(['cs', 'en']);
     expect(effects.changedCount).toBe(3);
   });
+
+  test('derived effects expose loop/shuffle/double-click defaults (dead-settings wiring)', () => {
+    const stock = deriveVideoPreferenceEffects(normalizeVideoPreferences({}));
+    expect(stock.loopDefault).toBe('off');
+    expect(stock.shuffleDefault).toBe(false);
+    expect(stock.doubleClick).toBe('fullscreen');
+    const custom = deriveVideoPreferenceEffects(
+      normalizeVideoPreferences({
+        'video.loopDefault': 'all',
+        'video.shuffleDefault': true,
+        'video.doubleClick': 'none',
+      }),
+    );
+    expect(custom.loopDefault).toBe('all');
+    expect(custom.shuffleDefault).toBe(true);
+    expect(custom.doubleClick).toBe('none');
+    const junk = deriveVideoPreferenceEffects(
+      normalizeVideoPreferences({ 'video.loopDefault': 'forever', 'video.doubleClick': 'zoom' }),
+    );
+    expect(junk.loopDefault).toBe('off');
+    expect(junk.doubleClick).toBe('fullscreen');
+  });
 });
