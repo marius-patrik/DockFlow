@@ -357,6 +357,11 @@ export default {
   },
   keychain: {
     autofill: {
+      confirmAction: 'Vyplnit přihlášení',
+      confirmDescription: 'Vyplnit {{title}} ({{username}}) na {{host}}?',
+      confirmDescriptionMore:
+        'Vyplnit {{title}} ({{username}}) na {{host}}? Pro tento web odpovídá ještě {{count}} přihlášení.',
+      confirmTitle: 'Vyplnit přihlášení?',
       notNow: 'Teď ne',
       save: 'Uložit přihlášení',
       saveDescription: 'Uložit přihlášení pro {{username}} na {{host}} do trezoru?',

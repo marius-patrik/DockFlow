@@ -356,6 +356,11 @@ export default {
   },
   keychain: {
     autofill: {
+      confirmAction: 'Fill login',
+      confirmDescription: 'Fill {{title}} ({{username}}) on {{host}}?',
+      confirmDescriptionMore:
+        'Fill {{title}} ({{username}}) on {{host}}? {{count}} more logins match this site.',
+      confirmTitle: 'Fill login?',
       notNow: 'Not now',
       save: 'Save login',
       saveDescription: 'Save the login for {{username}} on {{host}} to your vault?',

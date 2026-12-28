@@ -892,9 +892,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   (Import report landed as stack slice: parsed items classified
   new/duplicate/conflict against the vault and the file itself before
   writing; collisions show counts + conflict titles with Import new
-  only / Import everything; EN/CS/SK; unit tests 3/3. Autofill and
-  passkey prompts already name item/site and RP/account — box stays
-  open for screenshot evidence.)
+  only / Import everything; EN/CS/SK; unit tests 3/3. Autofill
+  opportunity now prompts from the focused login field: best match
+  named with username + site + further-match count, Fill writes only
+  the reported fields, dismiss suppresses the host for the session;
+  confirm copy EN/CS/SK; unit tests 4/4. Passkey prompt names
+  RP/account — box stays open for screenshot evidence.)
 - [ ] **P2** Watchtower-style health dashboard; sharing with expiry.
   (TODO row 65: health strip above the vault list — local score from
   weak/reused/without-TOTP counts plus opt-in breach results, exact
