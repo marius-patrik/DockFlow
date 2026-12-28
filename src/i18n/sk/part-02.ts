@@ -457,6 +457,8 @@ export default {
   nativeUpdate: {
     available: 'Je dostupná verzia Dockflow {{version}}',
     availableHint: 'Podpísaná aktualizácia, pred inštaláciou overená.',
+    restartPreservesWork: 'Reštart obnoví vaše rozloženie a otvorenú prácu.',
+    availableFrom: 'Je dostupná verzia Dockflow {{current}} → {{version}}',
     install: 'Nainštalovať aktualizáciu',
     installed: 'Aktualizácia nainštalovaná',
     restart: 'Reštartovať teraz',
