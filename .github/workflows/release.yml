@@ -139,7 +139,9 @@ jobs:
       matrix:
         include:
           - label: macos-arm64
-            runner: macos-26
+            # Cross-compile: arm64 macOS runners queue-starve (15m cancel x2);
+            # Intel runner builds aarch64 target fine.
+            runner: macos-15-intel
             target: aarch64-apple-darwin
             bundles: dmg,app
           - label: macos-x64
