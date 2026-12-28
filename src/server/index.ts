@@ -28,6 +28,7 @@ import { buildTerminalEnv } from './terminal-env';
 import { appRouter } from './trpc';
 import { handleVideoRequest } from './video';
 
+const _port = Number(process.env.API_PORT ?? 3001);
 // Fail fast at startup when DATABASE_URL is unconfigured; auth itself is
 // lazy so importing the router (CI smokes, no .env) never throws.
 getAuth();

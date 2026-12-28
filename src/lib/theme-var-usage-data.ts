@@ -126,10 +126,26 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
       count: 8,
     },
   ],
+  '--activitybar-horizontal-icon-size': [
+    {
+      area: 'index.css',
+      count: 2,
+    },
+  ],
   '--activitybar-hover-background': [
     {
       area: 'index.css',
       count: 3,
+    },
+  ],
+  '--activitybar-icon-size': [
+    {
+      area: 'index.css',
+      count: 2,
+    },
+    {
+      area: 'components',
+      count: 1,
     },
   ],
   '--activitybar-inactive-foreground': [
@@ -320,6 +336,12 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       area: 'index.css',
       count: 1,
+    },
+  ],
+  '--breadcrumb-separator-size': [
+    {
+      area: 'index.css',
+      count: 2,
     },
   ],
   '--button-font-size': [
@@ -976,6 +998,12 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
       count: 1,
     },
   ],
+  '--empty-state-icon-size': [
+    {
+      area: 'index.css',
+      count: 3,
+    },
+  ],
   '--empty-state-opacity': [
     {
       area: 'index.css',
@@ -1154,6 +1182,18 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
       count: 6,
     },
   ],
+  '--icon-size-xl': [
+    {
+      area: 'index.css',
+      count: 2,
+    },
+  ],
+  '--icon-size-xs': [
+    {
+      area: 'index.css',
+      count: 2,
+    },
+  ],
   '--info': [
     {
       area: 'index.css',
@@ -1198,6 +1238,12 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       area: 'index.css',
       count: 1,
+    },
+  ],
+  '--layout-controls-icon-size': [
+    {
+      area: 'index.css',
+      count: 2,
     },
   ],
   '--layout-controls-radius': [
@@ -1970,6 +2016,12 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       area: 'components',
       count: 1,
+    },
+  ],
+  '--search-icon-size': [
+    {
+      area: 'index.css',
+      count: 2,
     },
   ],
   '--search-match-background': [
@@ -3539,23 +3591,3 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     },
   ],
 };
-  '--activitybar-horizontal-icon-size': [
-  '--activitybar-icon-size': [
-      count: 19,
-  '--breadcrumb-separator-size': [
-  '--empty-state-icon-size': [
-      count: 27,
-  '--icon-size-xl': [
-  '--icon-size-xs': [
-  '--layout-controls-icon-size': [
-      count: 21,
-      count: 15,
-      count: 28,
-      count: 21,
-      count: 14,
-  '--search-icon-size': [
-  '--activitybar-start-label': [
-  '--activitybar-start-radius': [
-  '--activitybar-start-width': [
-      count: 25,
-      count: 23,

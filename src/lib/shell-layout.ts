@@ -535,6 +535,7 @@ export function defaultShellLayout(seed: ShellLayoutSeed = {}): ShellLayoutConfi
         // while appearance.windowControls is 'none', so profiles opt in
         // purely as data (Dockflow: custom, macOS: macos, Windows: windows).
         inst('window-controls', 'titlebar'),
+        inst('window-title', 'titlebar'),
         inst('menubar', 'titlebar'),
         inst('app-version', 'titlebar'),
         inst('window-title', 'titlebar'),
