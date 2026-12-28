@@ -4741,11 +4741,11 @@ export function WysiwygEditor({
   );
 }
             author: localStorage.getItem(REVIEW_AUTHOR_KEY) ?? 'Patrik',
-            <HoverAnimatedIcon icon={XIcon} size={15} />
-            <HoverAnimatedIcon icon={XIcon} size={15} />
-            <HoverAnimatedIcon icon={XIcon} size={15} />
-            <HoverAnimatedIcon icon={XIcon} size={15} />
-            <HoverAnimatedIcon icon={XIcon} size={15} />
+            <HoverAnimatedIcon icon={XIcon} size={16} />
+            <HoverAnimatedIcon icon={XIcon} size={16} />
+            <HoverAnimatedIcon icon={XIcon} size={16} />
+            <HoverAnimatedIcon icon={XIcon} size={16} />
+            <HoverAnimatedIcon icon={XIcon} size={16} />
       <section
             <section
             </section>
@@ -4865,16 +4865,20 @@ import { type DesignTab, DocumentDesignBar } from '@/components/document/Documen
               checked: designTab === designTabId,
               onSelect: () => setDesignTab(designTabId),
       {effectiveStyles.length ? <style>{customStyleCssRules(effectiveStyles)}</style> : null}
-            value={customSize}
-            type="number"
-            step="0.5"
-            placeholder="pt"
-            onChange={(event) => setCustomSize(event.target.value)}
-            value={fitDraft}
-            type="number"
-            step="0.1"
-            placeholder="cm"
-            onChange={(event) => setFitDraft(event.target.value)}
+            id="document-custom-font-size"
+            value={customSize ? Number(customSize) : null}
+            min={1}
+            max={1638}
+            step={0.5}
+            unit="pt"
+            onChange={(next) => setCustomSize(next === null ? '' : String(next))}
+            id="document-fit-text-width"
+            value={fitDraft ? Number(fitDraft) : null}
+            min={0.1}
+            max={50}
+            step={0.1}
+            unit="cm"
+            onChange={(next) => setFitDraft(next === null ? '' : String(next))}
       {designTab && onPageSetup ? (
         <DocumentDesignBar
           key={designTab}
@@ -4883,12 +4887,13 @@ import { type DesignTab, DocumentDesignBar } from '@/components/document/Documen
             setDesignTab(null);
             setHeaderFooterTab('header');
           onClose={() => setDesignTab(null)}
-              key={zoom}
-              type="number"
-              defaultValue={zoom}
-              onBlur={(event) => setZoom(clampZoom(Number(event.target.value)))}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') event.currentTarget.blur();
+              id="document-zoom-percent"
+              min={ZOOM_MIN}
+              max={ZOOM_MAX}
+              step={5}
+              unit="%"
+              value={zoom}
+              onChange={(next) => setZoom(clampZoom(next))}
             <span className="text-xs text-muted-foreground">%</span>
           className={`dockflow-doc-page dockflow-doc-editor relative mx-auto rounded-sm${showMarks ? ' dockflow-doc-show-marks' : ''}`}
           style={
