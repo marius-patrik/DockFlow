@@ -213,7 +213,7 @@ async function drainQueue(
 ) {
   // Wait until this job is the next runnable one (serial queue).
   for (;;) {
-    if (job.status === 'cancelled') return;
+    if ((job.status as string) === 'cancelled') return;
     const next = nextRunnableJob(jobs);
     if (next?.id === job.id) break;
     await new Promise((resolve) => setTimeout(resolve, 25));
@@ -269,7 +269,7 @@ export function queueBackgroundTask(
   jobs.push(job);
   void (async () => {
     for (;;) {
-      if (job.status === 'cancelled') return;
+      if ((job.status as string) === 'cancelled') return;
       const next = nextRunnableJob(jobs);
       if (next?.id === job.id) break;
       await new Promise((resolve) => setTimeout(resolve, 25));
@@ -277,12 +277,12 @@ export function queueBackgroundTask(
     job.status = 'running';
     try {
       const result = await run({
-        cancelled: () => job.status === 'cancelled',
+        cancelled: () => (job.status as string) === 'cancelled',
         progress: (value) => {
           job.progress = Math.min(1, Math.max(0, value));
         },
       });
-      if (job.status === 'cancelled') return;
+      if ((job.status as string) === 'cancelled') return;
       const payload = JSON.stringify(result ?? null);
       jobResults.set(job.id, {
         name: `${label}.json`,
@@ -293,7 +293,7 @@ export function queueBackgroundTask(
       job.status = 'done';
       job.finishedAt = new Date().toISOString();
     } catch (error) {
-      if (job.status === 'cancelled') return;
+      if ((job.status as string) === 'cancelled') return;
       job.status = 'failed';
       job.error = error instanceof Error ? error.message : String(error);
       job.finishedAt = new Date().toISOString();
