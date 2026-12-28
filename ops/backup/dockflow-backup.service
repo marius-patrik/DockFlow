@@ -7,8 +7,11 @@ Environment=PATH=@DOCKFLOW_PATH@
 Environment=HOME=@DOCKFLOW_HOME@
 Type=oneshot
 WorkingDirectory=@DOCKFLOW_PROJECT_DIR@
-# DATABASE_URL and DOCKFLOW_BACKUP_DIR come from the project .env;
+# DATABASE_URL comes from the project .env; DOCKFLOW_BACKUP_DIR is
+# rendered from ops/defaults.sh by ops/ensure-stack.sh (override it in
+# the ensure-stack environment, then re-run ensure-stack).
 # scripts/backup.ts refuses to run if either is missing.
 EnvironmentFile=@DOCKFLOW_PROJECT_DIR@/.env
+Environment=DOCKFLOW_BACKUP_DIR=@DOCKFLOW_BACKUP_DIR@
 ExecStart=@DOCKFLOW_BUN_BIN@ scripts/backup.ts
 TimeoutStopSec=10

@@ -14,6 +14,7 @@ import {
   normalizeDocumentProperties,
   normalizeRecentDocuments,
   normalizeRecoverySnapshots,
+  normalizeTemplatePreviewSize,
   normalizeTextEncoding,
   pruneRecoverySnapshots,
   pushRecentDocument,
@@ -24,6 +25,8 @@ import {
   searchCommands,
   searchTemplates,
   templateCategories,
+  templatePreviewLines,
+  templateStarterContent,
   toggleMarkFinal,
   togglePinRecent,
   upsertCustomProperty,
@@ -223,5 +226,39 @@ describe('backstage §1 templates, pdf options, tell me', () => {
   test('encoding normalizes to utf-8 fallback', () => {
     expect(normalizeTextEncoding('windows-1250')).toBe('windows-1250');
     expect(normalizeTextEncoding('bogus')).toBe('utf-8');
+  });
+});
+
+describe('backstage §1 template preview thumbnails', () => {
+  test('every built-in has starter content; custom/unknown have none', () => {
+    for (const template of BACKSTAGE_TEMPLATES) {
+      expect(templateStarterContent(template)).not.toBeNull();
+    }
+    const custom = registerUserTemplate(BACKSTAGE_TEMPLATES, 'Mine.dotx').at(-1);
+    if (!custom) throw new Error('custom template missing');
+    expect(templateStarterContent(custom)).toBeNull();
+    expect(
+      templateStarterContent({ id: 'nope', title: 'Nope', category: 'X', custom: false }),
+    ).toBeNull();
+  });
+  test('preview lines are the starter first lines, capped; blank is empty page', () => {
+    const letter = BACKSTAGE_TEMPLATES.find((item) => item.id === 'letter');
+    const blank = BACKSTAGE_TEMPLATES.find((item) => item.id === 'blank');
+    if (!letter || !blank) throw new Error('templates missing');
+    expect(templatePreviewLines(letter, 3)).toEqual([
+      'Your name',
+      'Your address',
+      'Recipient name',
+    ]);
+    expect(templatePreviewLines(letter)).toHaveLength(6);
+    expect(templatePreviewLines(blank)).toEqual([]);
+  });
+  test('custom preview falls back to title + category; size normalizes', () => {
+    const custom = registerUserTemplate(BACKSTAGE_TEMPLATES, 'Mine.dotm').at(-1);
+    if (!custom) throw new Error('custom template missing');
+    expect(templatePreviewLines(custom)).toEqual(['Mine', 'Custom']);
+    expect(normalizeTemplatePreviewSize('large')).toBe('large');
+    expect(normalizeTemplatePreviewSize('huge')).toBe('medium');
+    expect(normalizeTemplatePreviewSize(undefined)).toBe('medium');
   });
 });

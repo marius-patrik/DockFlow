@@ -1,5 +1,6 @@
 import { index, jsonb, pgTable, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
+import { schemaVersionCheck, schemaVersionColumn } from './schema-version';
 
 /**
  * Document-panel state, per user + file. One row per (user, file_key):
@@ -33,11 +34,13 @@ export const documentStates = pgTable(
     sourceText: text('source_text'),
     /** { pageSetup, comments } — see DocumentStateData. */
     settings: jsonb('settings').notNull().default({}),
+    schemaVersion: schemaVersionColumn(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     uniqueIndex('document_states_user_file_idx').on(table.userId, table.fileKey),
     index('document_states_user_idx').on(table.userId),
+    schemaVersionCheck('document_states', table.schemaVersion),
   ],
 );
