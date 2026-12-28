@@ -2486,6 +2486,24 @@ export default {
       clearHistory: 'Vymazat historii sledování',
       historyCleared: 'Historie sledování vymazána ({{count}} položek).',
       redactPreview: 'Vložte URL streamu pro náhled redakce…',
+      providerChecking: 'Kontroluji nastavení poskytovatele titulků…',
+      providerNotConfigured:
+        'Poskytovatel titulků není nastaven — přidejte vlastní API klíč OpenSubtitles níže (vyhledávání) a uživatelské jméno/heslo účtu (stahování).',
+      providerReadySearch:
+        'Poskytovatel titulků je připraven k vyhledávání ({{source}}); pro stahování přidejte přihlášení k účtu.',
+      providerReadyDownload:
+        'Poskytovatel titulků je připraven k vyhledávání i stahování ({{source}}).',
+      providerSourceUser: 'váš uložený klíč',
+      providerSourceServer: 'klíč serveru',
+      providerApiKey: 'API klíč OpenSubtitles',
+      providerUsername: 'Uživatelské jméno OpenSubtitles',
+      providerPassword: 'Heslo OpenSubtitles',
+      providerSave: 'Uložit přihlašovací údaje poskytovatele',
+      providerClear: 'Odstranit uložené údaje',
+      providerSaved: 'Přihlašovací údaje poskytovatele titulků uloženy na vašem účtu.',
+      providerCleared: 'Uložené údaje poskytovatele titulků odstraněny.',
+      providerHint:
+        'Uloženo pouze na serveru u vašeho účtu, nikdy se znovu nezobrazí. Prázdná pole ponechají uloženou hodnotu.',
     },
     hardLimits: {
       title: 'Tvrdé limity',
