@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { nodeBounds, type VectorDocument } from '@/lib/illustrator/model';
+import { resolveProgress } from '@/lib/perf/resolve-progress';
 import { ExportPanelSections } from './export-panel-sections';
 import { downloadBase64, type ExportPanelProps, useExportPanel } from './export-panel-state';
 import { panelHeading, panelSection, Sel } from './panel-controls';
@@ -148,59 +149,79 @@ export function ExportPanel(props: ExportPanelProps) {
           >
             {t('vectorWeb.batchExport')}
           </Button>
-          {batch && (
-            <div className="w-full">
-              <div
-                className="h-2 w-full overflow-hidden rounded border"
-                role="progressbar"
-                aria-valuenow={batch.percent}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-label={t('vectorWeb.batchProgress')}
-              >
-                <div
-                  className="h-full bg-foreground transition-[width]"
-                  style={{ width: `${batch.percent}%` }}
-                />
-              </div>
-              <p className="mt-1 flex items-center justify-between text-xs text-muted-foreground">
-                <span>
-                  {batch.phase} · {batch.completed}/{batch.total} · {batch.percent}%
-                  {showBatchFile && batch.currentFile ? ` · ${batch.currentFile}` : ''}
-                </span>
-                <span className="flex gap-2">
-                  <label className="flex items-center gap-1">
-                    <input
-                      type="checkbox"
-                      checked={showBatchFile}
-                      onChange={(e) => {
-                        setShowBatchFile(e.target.checked);
-                        localStorage.setItem(
-                          'dockflow:illustrator:batch-show-file',
-                          e.target.checked ? '1' : '0',
-                        );
-                      }}
-                    />
-                    {t('vectorWeb.showFile')}
-                  </label>
-                  {batch.phase !== 'done' && batch.phase !== 'failed' && (
-                    <button
-                      type="button"
-                      className="underline"
-                      onClick={() =>
-                        void client.illustrator.batchExportStatus.mutate({
-                          jobId: batch.jobId,
-                          cancel: true,
-                        })
+          {batch &&
+            (() => {
+              // Honest progress (§10): percent derives from measured
+              // completed/total; an unmeasured total shows the phase
+              // stage with an indeterminate bar, not the server guess.
+              const progress = resolveProgress({
+                done: batch.completed,
+                total: batch.total > 0 ? batch.total : null,
+                complete: batch.phase === 'done' || batch.phase === 'complete',
+              });
+              return (
+                <div className="w-full">
+                  <div
+                    className="h-2 w-full overflow-hidden rounded border"
+                    role="progressbar"
+                    aria-valuenow={
+                      progress.percent === null ? undefined : Math.round(progress.percent)
+                    }
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-label={t('vectorWeb.batchProgress')}
+                  >
+                    <div
+                      className={
+                        progress.percent === null
+                          ? 'h-full w-1/3 animate-pulse bg-foreground'
+                          : 'h-full bg-foreground transition-[width]'
                       }
-                    >
-                      {t('vectorWeb.cancel')}
-                    </button>
-                  )}
-                </span>
-              </p>
-            </div>
-          )}
+                      style={
+                        progress.percent === null ? undefined : { width: `${progress.percent}%` }
+                      }
+                    />
+                  </div>
+                  <p className="mt-1 flex items-center justify-between text-xs text-muted-foreground">
+                    <span>
+                      {batch.phase} · {batch.completed}/{batch.total}
+                      {progress.percent === null ? '' : ` · ${progress.percent}%`}
+                      {showBatchFile && batch.currentFile ? ` · ${batch.currentFile}` : ''}
+                    </span>
+                    <span className="flex gap-2">
+                      <label className="flex items-center gap-1">
+                        <input
+                          type="checkbox"
+                          checked={showBatchFile}
+                          onChange={(e) => {
+                            setShowBatchFile(e.target.checked);
+                            localStorage.setItem(
+                              'dockflow:illustrator:batch-show-file',
+                              e.target.checked ? '1' : '0',
+                            );
+                          }}
+                        />
+                        {t('vectorWeb.showFile')}
+                      </label>
+                      {batch.phase !== 'done' && batch.phase !== 'failed' && (
+                        <button
+                          type="button"
+                          className="underline"
+                          onClick={() =>
+                            void client.illustrator.batchExportStatus.mutate({
+                              jobId: batch.jobId,
+                              cancel: true,
+                            })
+                          }
+                        >
+                          {t('vectorWeb.cancel')}
+                        </button>
+                      )}
+                    </span>
+                  </p>
+                </div>
+              );
+            })()}
         </div>
       </section>
 

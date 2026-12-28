@@ -8,6 +8,7 @@ import {
   parseScanCheckpoint,
   scanProgress,
 } from '@/lib/music-performance';
+import { resolveProgress } from '@/lib/perf/resolve-progress';
 import { useTRPC } from '@/lib/trpc';
 
 const CHECKPOINT_KEY = 'dockflow.music.scanCheckpoint';
@@ -240,34 +241,55 @@ export function MusicPerformanceView() {
             </button>
           )}
         </div>
-        {scanState && scanState.total > 0 && (
-          <div className="mt-2">
-            <div
-              className="h-2 overflow-hidden rounded bg-muted"
-              role="progressbar"
-              aria-valuenow={Math.round((scanState.done / scanState.total) * 100)}
-              aria-valuemin={0}
-              aria-valuemax={100}
-            >
-              <div
-                className="h-full bg-primary transition-[width]"
-                style={{ width: `${(scanState.done / scanState.total) * 100}%` }}
-              />
-            </div>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {t('music.perfScanProgress', {
-                done: scanState.done,
-                total: scanState.total,
-                imported: scanState.imported,
-                errors: scanState.errors,
-                eta:
-                  scanState.etaMs === null
-                    ? '—'
-                    : `${Math.max(1, Math.round(scanState.etaMs / 1000))}s`,
-              })}
-            </p>
-          </div>
-        )}
+        {scanState &&
+          (() => {
+            // Honest progress (§10): until the first chunk reports a
+            // measured total the bar is indeterminate with a stage
+            // label, never a fabricated percentage.
+            const progress = resolveProgress({
+              done: scanState.done,
+              total: scanState.total > 0 ? scanState.total : null,
+            });
+            return (
+              <div className="mt-2">
+                <div
+                  className="h-2 overflow-hidden rounded bg-muted"
+                  role="progressbar"
+                  aria-valuenow={
+                    progress.percent === null ? undefined : Math.round(progress.percent)
+                  }
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-label={t('music.perfScanTitle')}
+                >
+                  <div
+                    className={
+                      progress.percent === null
+                        ? 'h-full w-1/3 animate-pulse bg-primary'
+                        : 'h-full bg-primary transition-[width]'
+                    }
+                    style={
+                      progress.percent === null ? undefined : { width: `${progress.percent}%` }
+                    }
+                  />
+                </div>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {progress.kind === 'indeterminate'
+                    ? t('music.perfScanCounting')
+                    : t('music.perfScanProgress', {
+                        done: scanState.done,
+                        total: scanState.total,
+                        imported: scanState.imported,
+                        errors: scanState.errors,
+                        eta:
+                          scanState.etaMs === null
+                            ? '—'
+                            : `${Math.max(1, Math.round(scanState.etaMs / 1000))}s`,
+                      })}
+                </p>
+              </div>
+            );
+          })()}
       </section>
     </div>
   );

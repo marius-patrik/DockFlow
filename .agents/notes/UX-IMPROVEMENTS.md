@@ -592,8 +592,11 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   the refetched status on settle, roll back to the pre-click
   snapshot with a named explanation toast when git refuses; unit
   tests `optimistic-stage.test.ts`. Save rides the revisioned
-  save queue; pin/reorder are local-state instant. Remaining:
-  send-path optimistic echo + rollback audit.)
+  save queue; pin/reorder are local-state instant. Clipboard pin/
+  delete/clear reconcile via `reconcileClipboardSync`: local change
+  applies instantly, failed server sync rolls it back in place and
+  toasts why; a superseding toggle wins silently — unit tests 4/4.
+  Remaining: send-path optimistic echo + rollback audit.)
 - [ ] **P0** No layout shift: reserved space for async content, images,
   badges, scrollbars — CLS measured on panel opens. (CLS now measured
   in verify's latency sequence, shell load through panel opens:
@@ -623,8 +626,12 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 - [ ] **P1** Progress honesty: determinate where measurable, stage labels
   otherwise, time-remaining only when reliable. (Mechanism done:
   `src/lib/progress/resolve-progress-display.ts` + `HonestProgress` in
-  `src/components/ui/progress.tsx`, unit-tested. Remaining: adopt it at
-  every long-task call site.)
+  `src/components/ui/progress.tsx`, unit-tested; TODO row 45:
+  `src/lib/perf/resolve-progress.ts` — unknown total is indeterminate
+  with a stage label and no fabricated percent, ETA only with observed
+  throughput; wired into Music folder scan (counting stage) and Vector
+  batch export (percent from measured completed/total). Remaining:
+  adopt on the other long-task surfaces + screenshot evidence.)
 - [ ] **P2** Perceived-speed details: instant echo, caret never lags,
   streaming text renders per-token without reflow storms. (TODO row
   45: streaming Markdown splits into memoised blocks —

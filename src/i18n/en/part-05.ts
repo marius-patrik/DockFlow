@@ -72,6 +72,7 @@ export default {
     perfScanResume: 'Resume scan ({{offset}}/{{total}})',
     perfScanCancel: 'Cancel',
     perfScanDone: 'Scan complete: {{count}} imported of {{total}} files',
+    perfScanCounting: 'Counting files…',
     perfScanProgress:
       '{{done}}/{{total}} processed, {{imported}} imported, {{errors}} errors, ETA {{eta}}',
     formats: 'Formats',
