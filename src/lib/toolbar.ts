@@ -117,9 +117,22 @@ export interface ToolbarStatusMenuItem {
   onSelect?: () => void;
 }
 
+/** Detail popover content for a status item (UX §20 Shell). */
+export interface ToolbarStatusDetail {
+  title?: string | undefined;
+  description?: string | undefined;
+  rows?: { label: string; value: string }[] | undefined;
+}
+
 export interface ToolbarStatusItem {
   id: string;
   label: string;
+  /**
+   * Click opens a detail popover explaining the item (rows of
+   * label/value); combined with `onSelect`, the popover carries the
+   * action as a button. A picker `menu` takes precedence.
+   */
+  detail?: ToolbarStatusDetail | undefined;
   icon?: ToolbarIcon | undefined;
   /** Click action; items with one render as status-bar buttons. */
   /**

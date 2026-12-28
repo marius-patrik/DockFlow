@@ -777,7 +777,11 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   `general.hiddenStatusItems` right-click toggles. Shedding TODO row
   55: `ToolbarStatusItem.priority` + `statusItemShedClass` tiers
   980/760/560px, lowest first, sidebar exempt; editor items tiered
-  language 60 > indentation 30 > encoding 20 > EOL 10; unit tests.)
+  language 60 > indentation 30 > encoding 20 > EOL 10; unit tests.
+  Detail popover completed TODO row 55: contributors supply
+  `ToolbarStatusItem.detail` rows/description as data, click opens
+  the popover (action button inside when `onSelect` also set);
+  Database SQL-mode item adopted, EN/CS/SK; resolver unit tests.)
 - [x] **P1** Sidebar sections remember scroll/expansion per workspace;
   drag between sections where meaningful. (Expansion, view scroll and
   stacked-section order persist per workspace in the account-synced

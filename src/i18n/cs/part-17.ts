@@ -586,5 +586,12 @@ export default {
     diagramConnected: 'Tvary propojeny.',
     diagramAligned: 'Výběr zarovnán.',
     diagramDistributed: 'Výběr rozložen.',
+    sqlModeReadOnly: 'SQL jen pro čtení',
+    sqlModeWrites: 'SQL zápisy povoleny',
+    sqlModeRow: 'Režim',
+    sqlModeEffectRow: 'Účinek',
+    sqlModeReadOnlyEffect: 'Dotazy mohou číst; zápisy se odmítnou',
+    sqlModeWritesEffect: 'Dotazy mohou měnit data',
+    sqlModeHint: 'Režim změníte přepnutím Jen pro čtení v nabídce Databáze.',
   },
 };
