@@ -282,6 +282,14 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
 - Product requirements: `.agents/PRD.md` (symlinked as root `PRD.md`) — notes live in `.agents/notes/`; self-maintaining, update in the
   same change as feature work). Decisions: `.agents/notes/adr/` (new numbered ADR
   per decision, supersede don't rewrite).
+- PR screenshots (Patrik 2026-12-28): `.github/workflows/pr-screenshots.yml`
+  (non-required) plans changed client surfaces from the PR diff
+  (`scripts/pr-screenshots.ts --plan`, pure mapping, capped, omitted named),
+  captures them signed in as the e2e test account, uploads an artifact, and
+  upserts an inline-image PR comment for same-repo heads (images on the
+  dedicated `screenshots` branch; forks artifact-only). Drafts, behind-base
+  heads and non-UI PRs skip client setup. Patrik reviews judgement, not
+  click-throughs: error hunting is automated (e2e/visual/headless gates).
 - Headless browser testing: `~/workspace/tools/pwtest/` (playwright-core +
   chrome-headless-shell) against `http://127.0.0.1:5173`; screenshot and
   measure geometry for visual fixes instead of guessing. Signed-out session;
