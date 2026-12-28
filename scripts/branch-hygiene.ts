@@ -47,6 +47,8 @@ import {
   classifyBranches,
   PROTECTED_BRANCHES,
   selectAutoMerge,
+  staleTips,
+  wipDecision,
 } from './branch-hygiene-classify';
 
 const root = path.resolve(import.meta.dir, '..');
@@ -411,6 +413,18 @@ async function enableAutoMerge(prs: Pr[]) {
   }
 }
 
+function reportWip(tips: string[], branches: BranchInfo[], dirty: Set<string>) {
+  const limit = Number(process.env.DOCKFLOW_WIP_LIMIT ?? 24) || 24;
+  const wip = wipDecision({ tips: tips.length, dirty: dirty.size, limit, slug: 'report' });
+  const stale = staleTips(branches, tips, Math.floor(Date.now() / 1000));
+  console.log(
+    `wip: ${wip.wip} (tips ${tips.length} + dirty ${dirty.size}) limit ${limit}` +
+      `${dirty.size ? ` dirty: ${[...dirty].join(', ')}` : ''}` +
+      `${stale.length ? ` stale>24h: ${stale.join(', ')}` : ''}`,
+  );
+  if (!wip.allowed) errors.push(wip.reason);
+}
+
 async function main() {
   // One local run at a time; CI has its own concurrency group.
   const gitCommonDir = (await gitLines(['rev-parse', '--git-common-dir']))[0] ?? '.git';
@@ -468,6 +482,7 @@ async function main() {
       `branches: local=${local.size} remote=${remote.size} merged-deletable=${result.deletableMerged.length} ` +
         `ancestor-deletable=${result.deletableAncestor.length} tips=${result.tips.length} kept=${result.kept.length}`,
     );
+    reportWip(result.tips, branches, dirty);
     await deleteBranches(
       [...result.deletableMerged, ...result.deletableAncestor],
       local,

@@ -113,3 +113,19 @@ describe('branch-hygiene classify', () => {
     ).toEqual([1]);
   });
 });
+
+describe('branch-hygiene prevention', () => {
+  test('WIP limit refuses new dispatch, allows integration', async () => {
+    const { wipDecision, staleTips } = await import('../../scripts/branch-hygiene-classify');
+    expect(wipDecision({ tips: 20, dirty: 4, limit: 24, slug: 'new-slice' }).allowed).toBe(false);
+    expect(wipDecision({ tips: 20, dirty: 4, limit: 24, slug: 'land-backlog' }).allowed).toBe(true);
+    expect(wipDecision({ tips: 3, dirty: 1, limit: 24, slug: 'new-slice' }).allowed).toBe(true);
+    expect(
+      staleTips(
+        [branch({ name: 'agent/old', committerUnix: now - 48 * 3600 })],
+        ['agent/old'],
+        now,
+      ),
+    ).toEqual(['agent/old']);
+  });
+});
