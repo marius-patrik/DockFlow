@@ -1,5 +1,10 @@
 /** Part 2 of 3 — split from ../sculpt.ts; entry re-exports all parts. */
 import { faceCentroid } from '../mesh-geometry';
+import type { BlenderMesh, Vec3 } from '../scene-types';
+import { syncMultiresAfterEdit } from '../sculpt-multires';
+import { dynamicTopology } from '../sculpt-remesh';
+import { collapseShortEdges, strokeDabs } from '../sculpt-stroke';
+import { brushTextureWeight } from '../sculpt-texture';
 import type { SculptBrush, SculptDab, SculptData } from './part-01';
 import {
   clamp,
