@@ -40,6 +40,29 @@ describe('ensure-stack tool reinstall (row 64)', () => {
   });
 });
 
+// TODO row 65 (#341): ensure-stack renders/installs/enables the daily
+// backup timer and creates its destination; the service pins the dir.
+describe('ensure-stack backup timer wiring (row 65)', () => {
+  const backupService = readFileSync(path.join(root, 'ops/backup/dockflow-backup.service'), 'utf8');
+
+  test('defaults define the backup destination', () => {
+    expect(defaults).toContain(
+      'DOCKFLOW_BACKUP_DIR=${DOCKFLOW_BACKUP_DIR:-$DOCKFLOW_HOME/workspace/backups/dockflow}',
+    );
+  });
+
+  test('render-only includes both backup units with the dir substituted', () => {
+    expect(ensureStack).toContain('render_unit "$OPS_DIR/backup/$unit"');
+    expect(ensureStack).toContain('@DOCKFLOW_BACKUP_DIR@');
+    expect(backupService).toContain('Environment=DOCKFLOW_BACKUP_DIR=@DOCKFLOW_BACKUP_DIR@');
+  });
+
+  test('install creates the destination and enables the timer', () => {
+    expect(ensureStack).toContain('mkdir -p "$DOCKFLOW_BACKUP_DIR"');
+    expect(ensureStack).toContain('enable --now dockflow-backup.timer');
+  });
+});
+
 describe('aria2Path', () => {
   test('ARIA2_BIN env wins', () => {
     const previous = process.env.ARIA2_BIN;
