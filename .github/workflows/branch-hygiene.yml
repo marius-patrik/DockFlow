@@ -2,8 +2,8 @@
 # "we dont want to do this again"). Remote half of
 # scripts/branch-hygiene.ts; the VM timer runs the local half.
 # Every 30 min + on dev/main push + PR close: delete merged /
-# ancestor / duplicate branches, draft-PR orphan tips, enable
-# auto-merge on ready PRs into dev. See script header for contract.
+# ancestor / duplicate branches, draft-PR orphan tips, arm
+# auto-merge (capped: batch PRs + oldest ready PR). See script header.
 name: Branch hygiene
 
 "on":
@@ -26,8 +26,11 @@ permissions:
   issues: write
 
 concurrency:
+  # Superseded runs cancel: every operation is idempotent and the
+  # next trigger (30-min schedule, dev push, PR close) redoes it,
+  # so a queued stale run only wastes a runner slot.
   group: branch-hygiene
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   hygiene:
@@ -45,15 +48,19 @@ jobs:
         with:
           bun-version: 1.4.4
 
-      - name: Clean up, draft-PR orphans, auto-merge ready PRs
+      - name: Clean up, draft-PR orphans, arm capped auto-merge
         env:
           GH_TOKEN: ${{ github.token }}
           APPLY: ${{ github.event_name != 'workflow_dispatch' || inputs.apply }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # --no-fetch: checkout (fetch-depth: 0) already fetched
+          # every branch; re-fetching all refs was pure queue time.
+          # Remote deletes are lease-guarded to the classified sha,
+          # so snapshot refs cannot delete a branch that moved.
           if [ "$APPLY" = "true" ]; then
-            bun scripts/branch-hygiene.ts --apply --remote-only
+            bun scripts/branch-hygiene.ts --apply --remote-only --no-fetch
           else
-            bun scripts/branch-hygiene.ts --remote-only
+            bun scripts/branch-hygiene.ts --remote-only --no-fetch
           fi
