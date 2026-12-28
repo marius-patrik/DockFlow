@@ -2,6 +2,7 @@ import { CircleAlert, LogIn } from 'lucide-react';
 import { Component, type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Lock } from '@/components/AnimatedIcon';
+import { EmptyState } from '@/components/hairline/empty-state';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,6 +15,7 @@ import {
 } from '@/components/ui/empty';
 import { Kbd } from '@/components/ui/kbd';
 import { Skeleton } from '@/components/ui/skeleton';
+import { type EmptyStateKind, emptyStateScene } from '@/lib/panel-states/empty-state-scene';
 import { useAppStore } from '@/store/app-store';
 
 /** True when a tRPC error is an auth failure (signed out / session expired). */
@@ -141,14 +143,21 @@ export function PanelLoading({ label }: { label?: string | undefined }) {
   );
 }
 
+/**
+ * Shared empty state: the scene illustration draws in the theme's own
+ * colours (UX §14), so every profile gets art in its visual language
+ * from one consistent stroke/colour system. Pick the scene by why the
+ * panel is empty: inbox nothing yet, search no results, done all
+ * complete, offline can't connect, chart no data.
+ */
 export function PanelEmpty({
-  icon,
+  kind,
   title,
   description,
   shortcutHint,
   children,
 }: {
-  icon: ReactNode;
+  kind?: EmptyStateKind;
   title: string;
   description?: string | undefined;
   /** Keyboard shortcut that performs the primary action, e.g. "⌘N". */
@@ -156,19 +165,12 @@ export function PanelEmpty({
   children?: ReactNode;
 }) {
   return (
-    <Empty className="h-full">
-      <EmptyHeader>
-        <EmptyMedia variant="icon">{icon}</EmptyMedia>
-        <EmptyTitle>{title}</EmptyTitle>
-        {description ? <EmptyDescription>{description}</EmptyDescription> : null}
-      </EmptyHeader>
-      {children || shortcutHint ? (
-        <EmptyContent>
-          {children}
-          {shortcutHint ? <Kbd>{shortcutHint}</Kbd> : null}
-        </EmptyContent>
-      ) : null}
-    </Empty>
+    <div data-panel-state className="flex h-full items-center justify-center overflow-auto">
+      <EmptyState scene={emptyStateScene(kind)} title={title} description={description}>
+        {children}
+        {shortcutHint ? <Kbd>{shortcutHint}</Kbd> : null}
+      </EmptyState>
+    </div>
   );
 }
 

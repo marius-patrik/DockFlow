@@ -132,3 +132,15 @@ describe('milestone once', () => {
     expect(claimMilestone('profile-saved', storage)).toBe(true);
   });
 });
+
+describe('empty-state illustration scene', () => {
+  test('each empty kind draws its own scene, default nothing-yet', async () => {
+    const { emptyStateScene } = await import('@/lib/panel-states/empty-state-scene');
+    expect(emptyStateScene('nothing-yet')).toBe('inbox');
+    expect(emptyStateScene('no-results')).toBe('search');
+    expect(emptyStateScene('all-done')).toBe('done');
+    expect(emptyStateScene('offline')).toBe('offline');
+    expect(emptyStateScene('no-data')).toBe('chart');
+    expect(emptyStateScene(undefined)).toBe('inbox');
+  });
+});

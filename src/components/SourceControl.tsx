@@ -304,11 +304,7 @@ export function SourceControl({
         No git repository. {status.error.message}
       </p>
     ) : (
-      <PanelEmpty
-        icon={<GitBranch />}
-        title="No git repository"
-        description={status.error.message}
-      />
+      <PanelEmpty kind="offline" title="No git repository" description={status.error.message} />
     );
   }
 

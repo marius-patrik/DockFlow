@@ -497,8 +497,14 @@ State matrix — shared surface per state (total in
 
 ## 14. Delight & craft details
 
-- [ ] **P1** Empty-state illustrations in the profile's visual language,
-  consistent stroke/colour system.
+- [x] **P1** Empty-state illustrations in the profile's visual language,
+  consistent stroke/colour system. (TODO row 49: shared `PanelEmpty`
+  renders the hairline scene illustration — inbox/search/done/offline/
+  chart by empty kind via `emptyStateScene` — drawn from theme tokens
+  (`--foreground`/`--primary`/`--background` mixes, one stroke system),
+  so every profile's colours carry the art; wired into GitHub, Source
+  Control, SQL, PCB, schematic, Git and Video empty states; unit test
+  in panel-states.)
 - [ ] **P1** Icon craft: optical sizes, consistent stroke width per pack,
   animated icons animate meaningfully (not wiggle), file icons legible
   at 14 px.
