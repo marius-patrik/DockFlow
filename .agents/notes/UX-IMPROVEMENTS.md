@@ -45,6 +45,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 ## Definition of production grade (the bar)
 
+Measured by `bun scripts/production-bar.ts` (verify static report;
+`--strict` exits 1 until every criterion's sections are fully
+checked — that is the flip condition for these boxes, TODO row 35).
+
 - [ ] **P0** A first-time user reaches a first success (open a file, run
   a command, ask the chat, save a password) within 60 seconds, guided,
   without reading documentation — accept: timed headless + human run.
