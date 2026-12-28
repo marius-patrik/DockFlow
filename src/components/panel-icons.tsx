@@ -188,3 +188,18 @@ function panelIconComponent(panelId: PanelId): AnimatedIcon {
 export const PANEL_ICONS: Record<PanelId, AnimatedIcon> = Object.fromEntries(
   (Object.keys(DEFAULT_PANEL_ICON) as PanelId[]).map((id) => [id, panelIconComponent(id)]),
 ) as Record<PanelId, AnimatedIcon>;
+  github: ({ size = 24, className, style }: IconProps) => (
+      width={size}
+      height={size}
+      className={className}
+  editor: 'file-pen-line',
+    const isStatic = theme.uiPack === 'static';
+    const Icon = isStatic
+      ? (STATIC[iconName] ?? STATIC[DEFAULT_PANEL_ICON[panelId]])
+      : (ANIMATED[iconName] ?? ANIMATED[DEFAULT_PANEL_ICON[panelId]]);
+    // `animateOnHover` is an AnimatedIcon-wrapper prop: the static
+    // lucide-react glyphs spread unknown props onto the <svg>, which
+    // React rejects in the console. Only the animated pack receives it.
+    const { animateOnHover, ...iconProps } = props;
+        {...iconProps}
+        {...(isStatic ? {} : { animateOnHover })}

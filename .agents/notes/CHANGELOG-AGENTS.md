@@ -5824,3 +5824,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   handler; `run` renamed `runVideoCommand`). Public API and 157
   procedure names/order identical to main (diffed live); new helper
   unit tests 4/4; Biome error-level clean on touched files.
+
+- 2026-12-27: console fixes — `animateOnHover` is an AnimatedIcon
+  wrapper prop; PanelIcon must not spread it into the static
+  lucide-react pack (unknown DOM prop warning). Layout save 409
+  (stale `baseUpdatedAt`) recovers silently via
+  `saveWithConflictRetry` (re-read base, bounded retry) instead of
+  surfacing a sync conflict.

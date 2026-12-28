@@ -134,6 +134,7 @@ import {
 } from '@/lib/layout';
 
 import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
+import { saveWithConflictRetry } from '@/lib/save-queue/save-with-conflict-retry';
 import {
   applySettings,
   getSettingsValues,
@@ -189,10 +190,15 @@ function useLayoutSync() {
       queue.enqueue(async () => {
         if (!isCurrentAccount(epoch)) return;
         reportSyncStart();
-        const result = await client.layouts.save.mutate({
-          data: { ...blob },
-          baseUpdatedAt: layoutBaseRef.current,
-        });
+        // A 409 means the stored layout moved past our base (another
+        // tab/device, or our own earlier save): re-read the current
+        // base and retry this blob against it silently instead of
+        // surfacing a conflict for a layout the user is looking at.
+        const result = await saveWithConflictRetry(
+          (baseUpdatedAt) => client.layouts.save.mutate({ data: { ...blob }, baseUpdatedAt }),
+          async () => (await client.layouts.get.query()).updatedAt ?? undefined,
+          layoutBaseRef.current,
+        );
         reportSyncSuccess();
         layoutBaseRef.current = result.updatedAt;
         if (isCurrentAccount(epoch)) {
