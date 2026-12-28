@@ -12,6 +12,12 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
 
 ## Done
 
+- [x] `src/App.tsx` split (1046 → 776): layout persistence hook extracted
+  verbatim to `src/hooks/use-layout-sync.ts`, edge-area empty hints to
+  `src/components/EdgeAreaEmptyHint.tsx` + `SecondaryEmptyHints.tsx`
+  (one component per file). Behaviour identical (mechanical extraction,
+  bodies byte-identical); `filesOver800Lines` ratchet 5 → 4.
+
 - [x] `src/lib/utils.ts` deleted — it only wrapped `cn`; all 15 importers now
   import `cn` from the `cn` package, same as shadcn ui components.
   `components.json` utils alias points at `cn`. No generic utils file remains
