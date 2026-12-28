@@ -771,6 +771,42 @@ export interface CadThickenFeature extends CadSolidFeatureBase {
   side?: 'inside' | 'outside' | 'both';
 }
 
+export type CadFormPrimitive =
+  'box' | 'cylinder' | 'sphere' | 'torus' | 'quadball' | 'plane' | 'pipe';
+export type CadFormDisplayMode = 'smooth' | 'box' | 'smoothBox';
+export type CadFormSelectionMode = 'face' | 'edge' | 'vertex';
+export type CadFormSymmetry =
+  | { kind: 'mirror'; plane: 'XY' | 'XZ' | 'YZ' }
+  | { kind: 'circular'; axis: CadAxis; count: number };
+
+/**
+ * Form (T-spline) body (parity §6): quad-dominant control net.
+ * `creases` are vertex-index pairs kept sharp under subdivision;
+ * `symmetry` copies are expanded at resolve/kernel time, so the
+ * stored net is the editable sector only.
+ */
+export interface CadFormBody {
+  vertices: Array<[number, number, number]>;
+  faces: number[][];
+  creases?: Array<[number, number]> | undefined;
+  symmetry?: CadFormSymmetry | null | undefined;
+  displayMode?: CadFormDisplayMode | undefined;
+}
+
+/**
+ * Form feature: one timeline entry per sculpt session; editing it
+ * reopens the control net, finish converts to solid/surface B-rep.
+ */
+export interface CadFormFeature extends CadSolidFeatureBase {
+  kind: 'form';
+  body: CadFormBody;
+  finish?: 'solid' | 'surface' | undefined;
+  thickenMm?: number | undefined;
+  thickenDirection?: 'inside' | 'outside' | 'both' | undefined;
+  subdivision?: number | undefined;
+  operation: CadBooleanOperation;
+}
+
 /** Rib/web: sketch profile(s) given wall thickness, extruded `depth`. */
 export interface CadRibFeature extends CadSolidFeatureBase {
   kind: 'rib';
@@ -981,6 +1017,7 @@ export type CadSolidFeature =
   | CadStitchFeature
   | CadUnstitchFeature
   | CadThickenFeature
+  | CadFormFeature
   | CadRibFeature
   | CadOffsetFaceFeature
   | CadReplaceFaceFeature
@@ -1024,6 +1061,28 @@ export interface CadParameter {
   comment?: string | undefined;
   unit?: CadParameterUnit | undefined;
   favourite?: boolean | undefined;
+  /** Owning component instance id; absent = root (parity §9 filter). */
+  componentId?: string | undefined;
+  /** Linked spreadsheet cell, synced server-side (parity §9). */
+  link?: { source: string; cell: string } | undefined;
+}
+
+/** Capture-position timeline entry (parity §9). */
+export interface CadCapturedPosition {
+  id: string;
+  name: string;
+  instanceId: string;
+  transform: CadTransform;
+  /** Timeline index the capture sits at (features before it). */
+  atIndex: number;
+}
+
+/** Base feature from imported geometry (parity §9). */
+export interface CadBaseFeature {
+  id: string;
+  name: string;
+  source: string;
+  format: string;
 }
 
 /** Named, collapsible timeline group (parity §9). */
@@ -1168,6 +1227,8 @@ export interface CadComponentInstance {
   suppressed?: boolean | undefined;
   /** Reference/phantom: shown, excluded from BOM and assembly mass. */
   phantom?: boolean | undefined;
+  /** Variant chosen at insert-configured time (parity §9). */
+  configurationId?: string | undefined;
 }
 
 export type CadJointType =
@@ -1305,6 +1366,10 @@ export interface CadDesign {
   versioning?: CadVersioning | undefined;
   /** Timeline marker: only the first N features recompute (parity §9). */
   timelineMarker?: number | undefined;
+  /** Design-history capture; false = direct modelling (parity §9). */
+  historyCapture?: boolean | undefined;
+  capturedPositions?: CadCapturedPosition[] | undefined;
+  baseFeature?: CadBaseFeature | undefined;
   featureGroups?: CadFeatureGroup[] | undefined;
   configurations?: CadConfiguration[] | undefined;
   activeConfigurationId?: string | undefined;

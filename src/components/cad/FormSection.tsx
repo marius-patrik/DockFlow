@@ -291,3 +291,160 @@ export function FormSection({
     </div>
   );
 }
+  bridgeForm,
+  clearFormSymmetry,
+  editForm,
+  fillFormHole,
+  formBrowser,
+  formFromFaceGrid,
+  formPrimitive,
+  insertFormEdge,
+  insertFormPoint,
+  pullForm,
+  setFormCrease,
+  subdivideForm,
+  thickenForm,
+  validateForm,
+  weldFormVertices,
+  CadFormBody,
+ * slice 33): primitives, edit-form triad with soft falloff,
+ * topology operations, symmetry, thicken/pull, display modes,
+ * finish solid/surface. Engine mirrors cad.form.* procedures.
+  const existing = [...design.features].reverse().find((f) => f.kind === 'form');
+  const [primitive, setPrimitive] = useState<CadFormPrimitive>('box');
+  const [size, setSize] = useState(40);
+  const [segments, setSegments] = useState(2);
+  const [draft, setDraft] = useState<CadFormBody>(
+    () => existing?.body ?? formPrimitive('box', 40, 2).body,
+  const [mode, setMode] = useState<CadFormSelectionMode>('vertex');
+  const [selectionId, setSelectionId] = useState(0);
+  const [lift, setLift] = useState(10);
+  const [rotateDeg, setRotateDeg] = useState(0);
+  const [scaleFactor, setScaleFactor] = useState(1);
+  const [falloff, setFalloff] = useState(0);
+  const [finish, setFinish] = useState<'solid' | 'surface'>('solid');
+  const [thickenMm, setThickenMm] = useState(0);
+  const [notice, setNotice] = useState('');
+  const validation = validateForm(draft);
+  const browser = formBrowser(design.features as Array<Record<string, unknown>>);
+  const commitDraft = (body: CadFormBody, warnings: string[] = []) => {
+    setDraft(body);
+    setNotice(warnings.join('; '));
+    if (existing) {
+      onChange({
+        ...design,
+        features: design.features.map((feature) =>
+          feature.id === existing.id && feature.kind === 'form'
+            ? { ...feature, body, finish, thickenMm: thickenMm || undefined }
+            : feature,
+        ),
+      });
+    }
+  const addFeature = (body: CadFormBody) => {
+    setDraft(body);
+      features: [
+        ...design.features,
+        {
+          id: `form-${design.features.filter((f) => f.kind === 'form').length + 1}-${Date.now().toString(36)}`,
+          kind: 'form',
+          name: t('cadForm.formBody'),
+          body,
+          finish,
+          thickenMm: thickenMm || undefined,
+          subdivision: 1,
+          operation: 'new',
+        },
+      ],
+  const apply = (result: { body: CadFormBody; warnings: string[] }) =>
+    commitDraft(result.body, result.warnings);
+            {FORM_PRIMITIVES.map((value) => (
+              <option key={value} value={value}>
+                {t(`cadForm.primitive_${value}`)}
+        <label className="text-xs" htmlFor="cad-form-size">
+          {t('cadForm.size')}
+          <NumericInput id="cad-form-size" value={size} min={1} onChange={setSize} />
+        <label className="text-xs" htmlFor="cad-form-segments">
+          {t('cadForm.segments')}
+          <NumericInput id="cad-form-segments" value={segments} min={1} onChange={setSegments} />
+            value={draft.displayMode ?? 'smoothBox'}
+            onChange={(e) =>
+              commitDraft({ ...draft, displayMode: e.target.value as CadFormDisplayMode })
+            }
+            {FORM_DISPLAY_MODES.map((value) => (
+              <option key={value} value={value}>
+                {t(`cadForm.display_${value}`)}
+            value={mode}
+            onChange={(e) => setMode(e.target.value as CadFormSelectionMode)}
+            {FORM_SELECTION_MODES.map((value) => (
+              <option key={value} value={value}>
+                {t(`cadForm.selection_${value}`)}
+          {t('cadForm.selectionId')}
+            value={selectionId}
+            onChange={setSelectionId}
+        <label className="text-xs" htmlFor="cad-form-lift">
+          {t('cadForm.lift')}
+          <NumericInput id="cad-form-lift" value={lift} onChange={setLift} />
+        <label className="text-xs" htmlFor="cad-form-rotate">
+          {t('cadForm.rotate')}
+          <NumericInput id="cad-form-rotate" value={rotateDeg} onChange={setRotateDeg} />
+        <label className="text-xs" htmlFor="cad-form-scale">
+          {t('cadForm.scale')}
+            id="cad-form-scale"
+            value={scaleFactor}
+            min={0.1}
+            onChange={setScaleFactor}
+          {t('cadForm.finish')}
+            value={finish}
+            onChange={(e) => setFinish(e.target.value as 'solid' | 'surface')}
+            <option value="solid">{t('cadForm.finish_solid')}</option>
+            <option value="surface">{t('cadForm.finish_surface')}</option>
+          <NumericInput id="cad-form-thicken" value={thickenMm} min={0} onChange={setThickenMm} />
+        {t('cadForm.readout', {
+          vertices: validation.vertices,
+          faces: validation.faces,
+          state: validation.closed ? t('cadForm.closed') : t('cadForm.open'),
+          bodies: browser.length,
+        })}
+        {validation.warnings.length > 0 && <div>{validation.warnings.join('; ')}</div>}
+        {notice && <div>{notice}</div>}
+        <Button size="sm" onClick={() => addFeature(formPrimitive(primitive, size, segments).body)}>
+          {t('cadForm.addPrimitive')}
+            apply(
+              editForm(draft, {
+                mode,
+                ids: [selectionId],
+                translate: [0, 0, lift],
+                rotateDeg,
+                scaleFactor,
+                falloffMm: falloff,
+              }),
+            )
+          {t('cadForm.edit')}
+          onClick={() => apply(insertFormEdge(draft, selectionId))}
+          {t('cadForm.insertEdge')}
+          onClick={() => apply(insertFormPoint(draft, selectionId))}
+          {t('cadForm.insertPoint')}
+        <Button size="sm" variant="outline" onClick={() => commitDraft(subdivideForm(draft, 1))}>
+          {t('cadForm.subdivide')}
+          onClick={() => apply(bridgeForm(draft, selectionId, selectionId + 1))}
+          {t('cadForm.bridge')}
+        <Button size="sm" variant="outline" onClick={() => apply(fillFormHole(draft))}>
+          {t('cadForm.fillHole')}
+          onClick={() => apply(setFormCrease(draft, selectionId, true))}
+          {t('cadForm.crease')}
+          onClick={() => apply(setFormCrease(draft, selectionId, false))}
+          {t('cadForm.uncrease')}
+          onClick={() => apply(weldFormVertices(draft, selectionId, selectionId + 1))}
+          {t('cadForm.weld')}
+          onClick={() => commitDraft({ ...draft, symmetry: { kind: 'mirror', plane: 'YZ' } })}
+          {t('cadForm.mirrorSymmetry')}
+            commitDraft({ ...draft, symmetry: { kind: 'circular', axis: 'z', count: 4 } })
+          {t('cadForm.circularSymmetry')}
+        <Button size="sm" variant="outline" onClick={() => commitDraft(clearFormSymmetry(draft))}>
+          {t('cadForm.clearSymmetry')}
+          onClick={() => apply(thickenForm(draft, thickenMm || 3, 'both'))}
+          {t('cadForm.thickenAction')}
+          onClick={() => apply(pullForm(draft, [[0, 0, size]], 0.5))}
+          {t('cadForm.pull')}
+          onClick={() => addFeature(formFromFaceGrid({ width: size, height: size, segments }))}
+          {t('cadForm.convertFace')}

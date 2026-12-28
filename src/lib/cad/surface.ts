@@ -66,7 +66,12 @@ const vec = (value: unknown): Vec3 | null =>
     : null;
 
 const points = (value: unknown): Vec3[] =>
-  Array.isArray(value) ? value.map(vec).filter((p): p is Vec3 => p !== null).slice(0, 512) : [];
+  Array.isArray(value)
+    ? value
+        .map(vec)
+        .filter((p): p is Vec3 => p !== null)
+        .slice(0, 512)
+    : [];
 
 const pathLength = (path: Vec3[]): number =>
   path.reduce((sum, p, i) => {
@@ -106,7 +111,9 @@ export function resolveSurface(feature: Record<string, unknown>): ResolvedSurfac
       : 'free';
     const guidePoints = points(feature.guidePoints);
     if (edgeCondition !== 'free' && guidePoints.length === 0) {
-      warnings.push(`${edgeCondition} edge condition without guide points domes from boundary only`);
+      warnings.push(
+        `${edgeCondition} edge condition without guide points domes from boundary only`,
+      );
     }
     out.edgeCondition = edgeCondition;
     out.guidePoints = guidePoints;
@@ -245,8 +252,7 @@ export function silhouetteSplitLine(input: {
     const normal = vec(sample?.normal);
     if (!point || !normal) continue;
     const nLen = Math.hypot(...normal) || 1;
-    const dot =
-      (normal[0] * unit[0] + normal[1] * unit[1] + normal[2] * unit[2]) / nLen;
+    const dot = (normal[0] * unit[0] + normal[1] * unit[1] + normal[2] * unit[2]) / nLen;
     if (Math.abs(dot) < 0.05) line.push(point);
   }
   return { pullDirection: unit, sampleCount: samples.length, points: line };

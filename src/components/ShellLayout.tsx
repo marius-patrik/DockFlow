@@ -168,7 +168,7 @@ function SortableElement({
       data-shell-region={region}
       data-highlight-active={(editMode && selected) || undefined}
       className={`relative flex min-w-0 ${
-        region === 'sidebar' ? 'w-full flex-col' : 'items-center'
+        region === 'sidebar' ? 'w-full flex-col' : 'shrink-0 items-center overflow-visible'
       } ${instance.elementId === 'file-tree' ? 'min-h-0' : ''} ${
         editMode
           ? `rounded-md outline-1 outline-dashed outline-offset-1 ${

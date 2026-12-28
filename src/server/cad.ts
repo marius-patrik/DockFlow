@@ -2609,3 +2609,7 @@ import { cadFormRouter } from './cad-form';
   surface: cadSurfaceRouter,
   /** Form sculpting (§6): catalogue, resolution, analysis. */
   form: cadFormRouter,
+import { cadHistoryRouter } from './cad-history';
+  /** Form / T-spline sculpting (§6): primitives, edit, topology, validate. */
+  /** History depth (§9): reorder/edit/repair/timeline/capture/sync. */
+  history: cadHistoryRouter,

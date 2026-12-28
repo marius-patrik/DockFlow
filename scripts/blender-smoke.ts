@@ -153,9 +153,13 @@ import { buildToolRegistry } from '../src/server/mcp/build-tool-registry';
 import { appRouter } from '../src/server/trpc';
 
 let failures = 0;
+const failedLabels: string[] = [];
 const check = (label: string, ok: boolean) => {
   console.log(`${ok ? 'ok' : 'FAIL'} ${label}`);
-  if (!ok) failures++;
+  if (!ok) {
+    failures++;
+    failedLabels.push(label);
+  }
 };
 
 const document = defaultSceneDocument();
@@ -1263,6 +1267,15 @@ applyWorldOperator(materialDoc, 'update', {
   strength: 2,
   useNodes: false,
 });
+materialDoc.objects.push({
+  id: 'smoke-light',
+  name: 'Smoke Light',
+  kind: 'light' as const,
+  light: defaultLight('point'),
+  transform: identityTransform(),
+  color: '#ffffff',
+  visible: true,
+});
 const smokeLight = materialDoc.objects.find((o) => o.kind === 'light');
 if (smokeLight) {
   applyLightTreeOperator(materialDoc, smokeLight, 'setUseNodes', { useNodes: true });
@@ -1395,7 +1408,7 @@ check('armature extrude adds bone', (smokeArmature?.bones.length ?? 0) === 2);
 applyArmatureOperator(materialDoc, 'setPose', {
   armatureId: smokeArmature?.id,
   boneId: smokeArmature?.bones[0]?.id,
-  pose: { rotation: [0, 0, Math.PI / 2] },
+  pose: { rotation: [Math.PI / 2, 0, 0] },
 });
 const smokeEvaluation = smokeArmature ? evaluateArmature(smokeArmature) : null;
 check(
@@ -1711,5 +1724,8 @@ for (const expected of [
   check(`MCP tool ${expected}`, tools.includes(expected));
 }
 
-if (failures > 0) process.exit(1);
+if (failures > 0) {
+  console.log(`blender smoke failures: ${failedLabels.join(' | ')}`);
+  process.exit(1);
+}
 console.log('blender smoke: all ok');

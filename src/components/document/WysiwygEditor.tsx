@@ -52,6 +52,7 @@ import { HexColorPicker } from 'react-colorful';
 import { useTranslation } from 'react-i18next';
 import { BookmarkNode } from '@/components/document/bookmark-extension';
 import { DocumentChartNode } from '@/components/document/chart-extension';
+import { DocumentAccessibilityBar } from '@/components/document/DocumentAccessibilityBar';
 import { DocumentChartBar } from '@/components/document/DocumentChartBar';
 import { DocumentDictateBar } from '@/components/document/DocumentDictateBar';
 import { DocumentDrawBar } from '@/components/document/DocumentDrawBar';
@@ -89,8 +90,8 @@ import {
   type DocumentLinksTab,
   followDocumentLink,
 } from '@/components/document/DocumentLinksBar';
-import { DocumentAccessibilityBar } from '@/components/document/DocumentAccessibilityBar';
 import { DocumentPictureBar, preparePictureNode } from '@/components/document/DocumentPictureBar';
+import { DocumentPrintBar } from '@/components/document/DocumentPrintBar';
 import {
   DocumentReviewBar,
   REVIEW_AUTHOR_KEY,
@@ -948,6 +949,7 @@ export function WysiwygEditor({
   fieldsSettingsRef.current = fieldsSettings;
   const [viewOpen, setViewOpen] = useState(false);
   const [accessibilityOpen, setAccessibilityOpen] = useState(false);
+  const [printOpen, setPrintOpen] = useState(false);
   const [viewSettings, setViewSettings] = useState<ViewSettings>(() => {
     try {
       return normalizeViewSettings(JSON.parse(localStorage.getItem(VIEW_SETTINGS_KEY) ?? '{}'));
@@ -3313,6 +3315,14 @@ export function WysiwygEditor({
             })),
           },
           {
+            id: 'document.print',
+            label: t('document.printTitle', 'Print'),
+            icon: FilePlus2,
+            shortcut: 'Ctrl+P',
+            checked: printOpen,
+            onSelect: () => setPrintOpen((open) => !open),
+          },
+          {
             id: 'document.review',
             label: t('document.review', 'Review'),
             icon: FilePlus2,
@@ -3323,19 +3333,21 @@ export function WysiwygEditor({
                 ['thesaurus', t('document.reviewThesaurus', 'Thesaurus')],
                 ['word-count', t('document.wordCountTitle', 'Word count')],
               ] as Array<['comments' | 'tracking' | 'thesaurus' | 'word-count', string]>
-            ).map(([id, label]) => ({
-              id: `document.review.${id}`,
-              label,
-              checked: reviewTab === id,
-              onSelect: () => setReviewTab(id),
-            })).concat([
-              {
-                id: 'document.review.accessibility',
-                label: t('document.a11yTitle', 'Accessibility'),
-                checked: accessibilityOpen,
-                onSelect: () => setAccessibilityOpen((open) => !open),
-              },
-            ]),
+            )
+              .map(([id, label]) => ({
+                id: `document.review.${id}`,
+                label,
+                checked: reviewTab === id,
+                onSelect: () => setReviewTab(id),
+              }))
+              .concat([
+                {
+                  id: 'document.review.accessibility',
+                  label: t('document.a11yTitle', 'Accessibility'),
+                  checked: accessibilityOpen,
+                  onSelect: () => setAccessibilityOpen((open) => !open),
+                },
+              ]),
           },
           {
             id: 'document.insert',
@@ -3813,6 +3825,15 @@ export function WysiwygEditor({
       ) : null}
       {accessibilityOpen && editor ? (
         <DocumentAccessibilityBar editor={editor} onClose={() => setAccessibilityOpen(false)} />
+      ) : null}
+      {printOpen && editor ? (
+        <DocumentPrintBar
+          editor={editor}
+          pageSetup={pageSetup}
+          pageCount={viewStatus.pages}
+          currentPage={viewStatus.page}
+          onClose={() => setPrintOpen(false)}
+        />
       ) : null}
       {insertOpen && editor ? (
         <DocumentInsertBar editor={editor} onClose={() => setInsertOpen(false)} />
@@ -4341,6 +4362,9 @@ export function WysiwygEditor({
         <button type="button" onClick={() => setAccessibilityOpen((open) => !open)}>
           {t('document.a11yTitle', 'Accessibility')}
         </button>
+        <button type="button" onClick={() => setPrintOpen((open) => !open)}>
+          {t('document.printTitle', 'Print')}
+        </button>
         {viewSettings.statusItems.includes('language') ? <span>{viewStatus.language}</span> : null}
         {viewSettings.statusItems.includes('track-changes') ? (
           <span>
@@ -4378,3 +4402,208 @@ export function WysiwygEditor({
     </div>
   );
 }
+            author: localStorage.getItem(REVIEW_AUTHOR_KEY) ?? 'Patrik',
+            <HoverAnimatedIcon icon={XIcon} size={15} />
+            <HoverAnimatedIcon icon={XIcon} size={15} />
+            <HoverAnimatedIcon icon={XIcon} size={15} />
+            <HoverAnimatedIcon icon={XIcon} size={15} />
+            <HoverAnimatedIcon icon={XIcon} size={15} />
+      <section
+            <section
+            </section>
+      </section>
+import { TableKit } from '@tiptap/extension-table';
+  type DocumentReferencesTab,
+  DocumentReferencesBar,
+} from '@/components/document/DocumentReferencesBar';
+import { REFERENCE_NODES } from '@/components/document/references-extension';
+  const [referencesTab, setReferencesTab] = useState<DocumentReferencesTab | null>(null);
+      ...REFERENCE_NODES,
+      TableKit.configure({ table: { resizable: true } }),
+                id: 'document.references.contents',
+                label: t('document.refContents', 'Contents'),
+                checked: referencesTab === 'contents',
+                onSelect: () => setReferencesTab('contents'),
+                id: 'document.references.footnote',
+                label: t('document.refFootnote', 'Footnote'),
+                shortcut: 'Ctrl+Alt+F',
+                checked: referencesTab === 'footnotes',
+                onSelect: () => setReferencesTab('footnotes'),
+                id: 'document.references.citations',
+                label: t('document.refCitations', 'Citations'),
+                checked: referencesTab === 'citations',
+                onSelect: () => setReferencesTab('citations'),
+                id: 'document.references.caption',
+                label: t('document.refCaptions', 'Captions'),
+                checked: referencesTab === 'captions',
+                onSelect: () => setReferencesTab('captions'),
+                id: 'document.references.index',
+                label: t('document.refIndex', 'Index'),
+                shortcut: 'Alt+Shift+X',
+                checked: referencesTab === 'index',
+                onSelect: () => setReferencesTab('index'),
+                id: 'document.references.authorities',
+                label: t('document.refAuthorities', 'Authorities'),
+                shortcut: 'Alt+Shift+I',
+                checked: referencesTab === 'authorities',
+                onSelect: () => setReferencesTab('authorities'),
+      {referencesTab && editor ? (
+        <DocumentReferencesBar
+          key={referencesTab}
+          initialTab={referencesTab}
+          onClose={() => setReferencesTab(null)}
+      <div className="min-h-0 flex-1 overflow-auto bg-muted/40 px-6 py-6">
+        <div
+          className={`dockflow-doc-page dockflow-doc-editor mx-auto rounded-sm${showMarks ? ' dockflow-doc-show-marks' : ''}`}
+          style={{
+            width: `min(100%, ${PAPER_WIDTH_CM[pageSetup.paper]}cm)`,
+            padding: `${pageSetup.marginCm}cm`,
+            fontFamily: pageSetup.fontFamily,
+            fontSize: `${pageSetup.fontSizePt}pt`,
+            zoom: zoom / 100,
+        >
+          {(() => {
+            const resolved = resolveHeaderFooter(headerFooterConfig(pageSetup), {
+              page: 1,
+              title: documentTitle ?? '',
+            const zoneRow = (zones: typeof resolved.header, className: string) =>
+              zones.left || zones.center || zones.right ? (
+                <div
+                  className={`grid grid-cols-[1fr_auto_1fr] text-[0.85em] opacity-60 ${className}`}
+                  <span>{zones.left}</span>
+                  <span className="text-center">{zones.center}</span>
+                  <span className="text-right">{zones.right}</span>
+                </div>
+              ) : null;
+            return (
+              <>
+                {resolved.marginPageNumber ? (
+                    className={`text-[0.85em] opacity-60 ${resolved.marginSide === 'right' ? 'text-right' : ''}`}
+                    {resolved.marginPageNumber}
+                ) : null}
+                {zoneRow(resolved.header, 'mb-6')}
+                <EditorContent editor={editor} />
+                {zoneRow(resolved.footer, 'mt-6')}
+              </>
+          })()}
+              id: `document.review.${id}`,
+              checked: reviewTab === id,
+              onSelect: () => setReviewTab(id),
+            })).concat([
+                id: 'document.review.accessibility',
+                label: t('document.a11yTitle', 'Accessibility'),
+                checked: accessibilityOpen,
+                onSelect: () => setAccessibilityOpen((open) => !open),
+            ]),
+import { type DesignTab, DocumentDesignBar } from '@/components/document/DocumentDesignBar';
+  borderArtGlyph,
+  designCssVariables,
+  designStyleOverrides,
+  normalizeDocumentDesign,
+  pageBackgroundCss,
+  pageBorderCss,
+} from '@/lib/document/design';
+  const design = pageSetup.design ? normalizeDocumentDesign(pageSetup.design) : null;
+  const effectiveStyles = design
+    ? [...designStyleOverrides(design), ...customStyles]
+    : customStyles;
+  const catalogue = styleCatalogue(effectiveStyles);
+  const [designTab, setDesignTab] = useState<DesignTab | null>(null);
+            id: 'document.design',
+            label: t('document.design', 'Design'),
+                'themes',
+                'colours',
+                'fonts',
+                'effects',
+                'styles',
+                'spacing',
+                'watermark',
+                'background',
+                'borders',
+              ] as DesignTab[]
+            ).map((designTabId) => ({
+              id: `document.design.${designTabId}`,
+              label: t(`document.designTab.${designTabId}`, designTabId),
+              checked: designTab === designTabId,
+              onSelect: () => setDesignTab(designTabId),
+      {effectiveStyles.length ? <style>{customStyleCssRules(effectiveStyles)}</style> : null}
+            value={customSize}
+            type="number"
+            step="0.5"
+            placeholder="pt"
+            onChange={(event) => setCustomSize(event.target.value)}
+            value={fitDraft}
+            type="number"
+            step="0.1"
+            placeholder="cm"
+            onChange={(event) => setFitDraft(event.target.value)}
+      {designTab && onPageSetup ? (
+        <DocumentDesignBar
+          key={designTab}
+          initialTab={designTab}
+          onOpenHeaderFooter={() => {
+            setDesignTab(null);
+            setHeaderFooterTab('header');
+          onClose={() => setDesignTab(null)}
+              key={zoom}
+              type="number"
+              defaultValue={zoom}
+              onBlur={(event) => setZoom(clampZoom(Number(event.target.value)))}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') event.currentTarget.blur();
+            <span className="text-xs text-muted-foreground">%</span>
+          className={`dockflow-doc-page dockflow-doc-editor relative mx-auto rounded-sm${showMarks ? ' dockflow-doc-show-marks' : ''}`}
+          style={
+              width: `min(100%, ${PAPER_WIDTH_CM[pageSetup.paper]}cm)`,
+              padding: `${pageSetup.marginCm}cm`,
+              fontFamily: pageSetup.fontFamily,
+              fontSize: `${pageSetup.fontSizePt}pt`,
+              ...(design
+                ? {
+                    ...designCssVariables(design),
+                    color: design.colours.text,
+                    background:
+                      pageBackgroundCss(design.pageBackground) || design.colours.background,
+                : {}),
+            } as React.CSSProperties
+          {design && design.watermark.kind === 'text' ? (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+                style={{
+                  fontFamily: design.watermark.fontFamily,
+                  fontSize: `${design.watermark.sizePt}pt`,
+                  color: design.watermark.colour,
+                  opacity: design.watermark.opacity,
+                  transform: design.watermark.layout === 'diagonal' ? 'rotate(-45deg)' : undefined,
+                  whiteSpace: 'nowrap',
+              >
+                {design.watermark.text}
+          {design && design.watermark.kind === 'picture' && design.watermark.picture ? (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+              <img
+                src={design.watermark.picture}
+                alt=""
+                style={{
+                  width: `${design.watermark.scale * 100}%`,
+                  opacity: design.watermark.opacity,
+                  filter: design.watermark.washout ? 'grayscale(1) brightness(1.6)' : undefined,
+          {design && pageBorderCss(design.pageBorder) ? (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute"
+              style={{
+                inset: `${pageBorderCss(design.pageBorder)?.insetPt}pt`,
+                border: pageBorderCss(design.pageBorder)?.border,
+                outline: pageBorderCss(design.pageBorder)?.outline,
+              {design.pageBorder.style === 'art' ? (
+                <span
+                  className="absolute inset-x-0 -top-3 overflow-hidden text-center text-xs tracking-[0.5em]"
+                  style={{ color: design.pageBorder.colour }}
+                  {borderArtGlyph(design.pageBorder.art).repeat(40)}
+                </span>
+              ) : null}
+          <div className="relative">
+                  <EditorContent editor={editor} />

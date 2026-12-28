@@ -917,3 +917,16 @@ Boxes flip only with verification evidence named in the same change.
   and rename column (visible labels, blank explained) and Music
   smart playlist (visible label, blank explained); wiring pins.)
 - [ ] **P2** Window title/favicon reflect active panel + dirty state.
+  wiring pins in form-adoption tests, fused test file split.
+  Phase 53, docs/plans/ux-phase53.md: adoption wave 11 — GitHub
+  create/edit team (visible label, blank explained, Enter submits)
+  and Actions secret/variable forms (visible labels, blank name/
+  value explained in field order, variable value stays optional);
+  also unfused a leftover pre-NumericInput tag in settings-actions
+  that broke parsing on main; wiring pins in form-adoption tests.)
+  pins in form-adoption tests. Phase 51,
+  docs/plans/ux-phase51.md: adoption wave 9 — Code untitled Save as
+  and Diagram rename (Enter and button share one explained submit;
+  no synthetic click on a disabled button) and Image preset create
+  group (visible label); wiring pins in form-adoption tests, and
+  the fused form-adoption test file split back apart.)
