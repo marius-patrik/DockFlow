@@ -107,6 +107,8 @@ svg.lucide.size-4,
   width: var(--icon-size);
   height: var(--icon-size);
 }
+svg.lucide.size-4\.5,
+[data-icon].size-4\.5,
 svg.lucide.size-5,
 [data-icon].size-5,
 svg.lucide.size-6,
@@ -134,7 +136,11 @@ svg.lucide.size-28,
 svg.lucide.size-32,
 [data-icon].size-32,
 svg.lucide.size-40,
-[data-icon].size-40 {
+[data-icon].size-40,
+svg.lucide.size-44,
+[data-icon].size-44,
+svg.lucide.size-48,
+[data-icon].size-48 {
   width: var(--icon-size-lg);
   height: var(--icon-size-lg);
 }
@@ -479,11 +485,11 @@ svg.lucide.size-40,
   --icon-container-radius: var(--dock-button-radius);
   --icon-shadow: none;
   --empty-state-opacity: 0.6;
-  --background: oklch(0.145 0 0);
+  --background: oklch(0 0 0);
   --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
+  --card: oklch(0.12 0 0);
   --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
+  --popover: oklch(0.12 0 0);
   --popover-foreground: oklch(0.985 0 0);
   --primary: oklch(0.922 0 0);
   --primary-foreground: oklch(0.205 0 0);
@@ -497,12 +503,12 @@ svg.lucide.size-40,
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-1: oklch(0.85 0 0);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-4: oklch(0.55 0 0);
   --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
+  --sidebar: oklch(0.06 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: oklch(0.205 0 0);
   --sidebar-primary-foreground: oklch(0.985 0 0);
@@ -1152,7 +1158,7 @@ svg.lucide.size-40,
   --mermaid-background: transparent;
   --mermaid-primary: #1f2020;
   --mermaid-primary-text: #cccccc;
-  --mermaid-primary-border: #9370db;
+  --mermaid-primary-border: #a3a3a3;
   --mermaid-line: #d3d3d3;
   --mermaid-secondary: #2a2a2a;
   --mermaid-tertiary: #1a1a1a;
