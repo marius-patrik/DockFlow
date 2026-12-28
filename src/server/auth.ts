@@ -3,8 +3,19 @@ import { passkey } from '@better-auth/passkey';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { twoFactor } from 'better-auth/plugins';
+import { count } from 'drizzle-orm';
 import { getDb } from '../db';
 import * as authSchema from '../db/auth-schema';
+import { decideSignupAllowed } from './decide-signup-allowed';
+import { resolveServerConfig } from './resolve-server-config';
+
+const db = getDb();
+if (!db) {
+  throw new Error('DATABASE_URL is required for Better Auth');
+}
+
+/** Resolved once at startup; invalid/unsafe env fails fast here. */
+export const serverConfig = resolveServerConfig(process.env);
 
 function base64url(value: string | Buffer): string {
   return Buffer.from(value).toString('base64url');
@@ -120,6 +131,76 @@ function createAuth() {
         '/passkey/verify-authentication': { window: 60, max: 10 },
         '/passkey/verify-registration': { window: 60, max: 10 },
         '/passkey/generate-authenticate-options': { window: 60, max: 20 },
+export const auth = betterAuth({
+  appName: 'Dockflow',
+  baseURL: serverConfig.publicUrl,
+  secret: serverConfig.authSecret,
+  trustedOrigins: serverConfig.trustedOrigins,
+  database: drizzleAdapter(db, {
+    provider: 'pg',
+    schema: authSchema,
+  }),
+  emailAndPassword: {
+    enabled: true,
+    minPasswordLength: 8,
+  },
+  // TOTP + backup codes (docs/plans/login-2fa.md). Email OTP stays
+  // off: no mail sender is configured, so it would fake a channel.
+  plugins: [
+    twoFactor({ issuer: 'Dockflow' }),
+    ...(passkeyConfigured
+      ? [
+          passkey({
+            rpID: passkeyRpId as string,
+            rpName: 'Dockflow',
+            origin: passkeyOrigins as string[],
+            registration: { requireSession: true },
+          }),
+        ]
+      : []),
+  ],
+  rateLimit: {
+    enabled: true,
+    window: 60,
+    max: 30,
+    customRules: {
+      '/sign-in/email': { window: 60, max: 10 },
+      '/sign-up/email': { window: 60, max: 10 },
+      '/two-factor/verify-totp': { window: 60, max: 10 },
+      '/two-factor/verify-backup-code': { window: 60, max: 10 },
+      '/passkey/verify-authentication': { window: 60, max: 10 },
+      '/passkey/verify-registration': { window: 60, max: 10 },
+      '/passkey/generate-authenticate-options': { window: 60, max: 20 },
+    },
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        // Sign-up guard (slice 2B): covers email and social sign-up.
+        // Returning false refuses the new account; the first account
+        // is the machine owner, so bootstrap closes after it exists.
+        before: async (newUser) => {
+          const [row] = await db.select({ value: count() }).from(authSchema.user);
+          const allowed = decideSignupAllowed({
+            mode: serverConfig.signupMode,
+            existingUserCount: row?.value ?? 0,
+            email: newUser.email,
+            ownerEmail: serverConfig.ownerEmail,
+          });
+          return allowed ? undefined : false;
+        },
+      },
+    },
+  },
+  user: {
+    additionalFields: {
+      // Read-only on the session user; clients cannot set it at
+      // sign-up or profile update (docs/plans/host-access.md).
+      hostAccess: {
+        type: 'boolean',
+        required: false,
+        defaultValue: false,
+        input: false,
       },
     },
     user: {
