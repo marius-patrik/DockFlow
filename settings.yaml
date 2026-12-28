@@ -1270,9 +1270,16 @@ sections:
             value: spacious
       - key: appearance.touchMode
         label: Touch mode
-        description: Larger touch targets (44px minimum, the --min-target-size theme variable) and wider shell spacing (the --touch-spacing-multiplier theme variable). Applies immediately.
-        type: boolean
-        default: false
+        description: Larger touch targets (44px minimum, the --min-target-size theme variable) and wider shell spacing (the --touch-spacing-multiplier theme variable). Auto follows the primary pointer (on for touch, off for mouse/trackpad); On and Off pin the choice. Applies immediately.
+        type: select
+        default: auto
+        options:
+          - label: Auto (follow pointer)
+            value: auto
+          - label: On
+            value: 'on'
+          - label: Off
+            value: 'off'
       - key: appearance.fontSize
         label: UI font size
         description: Base interface font size in pixels.

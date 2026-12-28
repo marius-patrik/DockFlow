@@ -255,8 +255,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   not just shell; touch density auto on coarse pointers. (Touch half
   done 2026-12-28: coarse pointers adopt ≥40px row/control density at
   the comfortable default, explicit compact/spacious respected —
-  `src/ux-foundations.css`. Per-panel verification remains: density
-  vars are consumed from shell CSS, not yet audited panel by panel.)
+  `src/ux-foundations.css`. Touch mode is now Auto/On/Off
+  (`appearance.touchMode`, default Auto, legacy booleans migrate to
+  the pinned choice): Auto adds the 44px targets + spacing on coarse
+  pointers, Off opts out of both touch blocks. Per-panel
+  verification remains: density vars are consumed from shell CSS,
+  not yet audited panel by panel.)
 - [ ] **P1** Scrollbars: styled, overlay where appropriate, never shift
   layout; scroll shadows/fades indicate more content. (Never-shift:
   stable gutter + constant hover width, `src/scrollbars.css`, row 42;
@@ -270,7 +274,13 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   for floating windows, menus, dialogs, dock. (Done 2026-12-28 audit:
   `--border-width` hairline token; `--shadow-sm/md/lg` scale consumed
   by menu/popover/dialog/dock/floating-window vars — gate in
-  `tests/unit/ux-foundations.test.ts`.)
+  `tests/unit/ux-foundations.test.ts`. Elevation adoption completed
+  2026-12-28 (TODO row 41): `--shadow-xs` step added to the scale +
+  theme registry, preview-card joins the popover shape rules, and the
+  unslotted floating surfaces (coach marks, connection banner,
+  omnibar, drag ghost, window-mode indicator/overview, diagram and
+  shapes popovers, terminal chips) consume semantic elevation tokens
+  instead of raw shadow utilities — `tests/unit/elevation-scale.test.ts`.)
 - [ ] **P1** Corner-radius scale tied to theme; nested radii concentric.
   (Scale is theme-tied — `--radius` steps + menu/dialog/button/input
   radii derive from it; concentric inner tokens
@@ -281,6 +291,11 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   surfaces keep the box open.)
 - [ ] **P2** Pixel-snapping audit at fractional device-pixel ratios
   (125%/150% scaling) — no blurry hairlines or 1 px seams.
+  (Mechanism landed TODO row 41: `src/lib/pixel-snap/` publishes
+  `--df-hairline` = one device pixel, re-snapped on display/zoom
+  change via resolution media query; `--border-width` consumes it.
+  Remaining: audit surfaces still hardcoding 1px borders/seams and
+  screenshot evidence at 125%/150%, box stays open.)
 
 ## 7. Colour, contrast & theming
 

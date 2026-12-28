@@ -80,7 +80,7 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'appearance.toastDuration': 6,
   'appearance.toastMotion': 'slide',
   'appearance.toastPosition': 'bottom-right',
-  'appearance.touchMode': false,
+  'appearance.touchMode': 'auto',
   'chat.messageAlignment': 'bubble',
   'editor.previewTabItalic': true,
   'general.pinnedDockAttention': 'none',

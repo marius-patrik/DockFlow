@@ -123,7 +123,7 @@ describe('UX foundations §§5/6/8/9 (TODO row 42)', () => {
   });
 
   test('§6 hairline + elevation scale consumed by floating surfaces', () => {
-    expect(indexCss).toContain('--border-width: 1px');
+    expect(indexCss).toContain('--border-width: var(--df-hairline)');
     for (const v of ['--shadow-sm:', '--shadow-md:', '--shadow-lg:']) {
       expect(indexCss).toContain(v);
     }

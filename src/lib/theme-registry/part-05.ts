@@ -591,6 +591,14 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   },
   {
     group: 'Shape',
+    name: '--shadow-xs',
+    label: 'Shadow extra small',
+    type: 'shadow',
+    dark: '0 1px 1px oklch(0 0 0 / 20%)',
+    light: '0 1px 1px oklch(0 0 0 / 5%)',
+  },
+  {
+    group: 'Shape',
     name: '--shadow-sm',
     label: 'Shadow small',
     type: 'shadow',

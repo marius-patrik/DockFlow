@@ -12,6 +12,7 @@ import {
   resolveSurfaceDensity,
   surfaceDensityKey,
 } from '@/lib/density/resolve-surface-density';
+import { resolveTouchMode } from '@/lib/density/resolve-touch-mode';
 import { setBindingOverrides, setWhenClauseOverrides } from '@/lib/keybindings';
 import { migratePinnedPanels } from '@/lib/migrate-pinned-panels';
 import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
@@ -323,7 +324,7 @@ export function applySettings(unmigratedValues: SettingsValues): void {
     'appearance.touchMode' in values
       ? values['appearance.touchMode']
       : previousValues['appearance.touchMode'];
-  document.documentElement.dataset.touchMode = touchRaw === true ? 'on' : 'off';
+  document.documentElement.dataset.touchMode = resolveTouchMode(touchRaw);
   const motionRaw =
     'appearance.motion' in values
       ? values['appearance.motion']
