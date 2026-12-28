@@ -7,7 +7,6 @@ import { resolveEditorSettingsOptions } from '@/lib/editor-options/resolve-edito
 import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
 import { getSettingsValues, subscribeSettings, useSetting } from '@/lib/settings';
 import { computedThemeVar } from '@/lib/theme';
-import { resolveEditorCursorBlinking, resolveEditorCursorStyle } from '@/lib/transient-motion';
 import { useAppStore } from '@/store/app-store';
 
 self.MonacoEnvironment = {
@@ -111,8 +110,6 @@ export function useMonacoOptions(overrides: MonacoEditorOptions = {}): MonacoEdi
     getSettingsValues,
     getSettingsValues,
   );
-  const editorCursorStyle = useSetting<string>('editor.cursorStyle');
-  const editorCursorBlinking = useSetting<string>('editor.cursorBlinking');
   const zenMode = useAppStore((state) => state.zenMode);
   const zenHideLineNumbers = useSetting<boolean>('general.zenHideLineNumbers');
   const { minimap, scrollbar, guides, padding, suggest, hover, ...rest } = overrides;
@@ -146,14 +143,22 @@ export function useMonacoOptions(overrides: MonacoEditorOptions = {}): MonacoEdi
       letterSpacing: varNumber('--editor-letter-spacing', 0, -2, 4),
       fontLigatures: fromSettings.fontLigatures,
       automaticLayout: true,
-      scrollBeyondLastLine: false,
-      smoothScrolling: !reducedMotion,
-      cursorStyle: resolveEditorCursorStyle(editorCursorStyle),
-      cursorBlinking: reducedMotion ? 'solid' : resolveEditorCursorBlinking(editorCursorBlinking),
-      cursorSmoothCaretAnimation: reducedMotion ? 'off' : 'on',
-      cursorWidth: varNumber('--editor-cursor-width', 2, 1, 8),
-      renderLineHighlight: 'gutter',
-      lineNumbers: zenMode && zenHideLineNumbers !== false ? 'off' : 'on',
+      scrollBeyondLastLine: fromSettings.scrollBeyondLastLine,
+      smoothScrolling: fromSettings.smoothScrolling && !reducedMotion,
+      cursorStyle: fromSettings.cursorStyle,
+      cursorBlinking: reducedMotion ? 'solid' : fromSettings.cursorBlinking,
+      cursorSmoothCaretAnimation: reducedMotion ? 'off' : fromSettings.cursorSmoothCaretAnimation,
+      cursorWidth: fromSettings.cursorWidth ?? varNumber('--editor-cursor-width', 2, 1, 8),
+      renderLineHighlight: fromSettings.renderLineHighlight,
+      lineNumbers: zenMode && zenHideLineNumbers !== false ? 'off' : fromSettings.lineNumbers,
+      glyphMargin: fromSettings.glyphMargin,
+      overviewRulerLanes: fromSettings.overviewRuler ? 3 : 0,
+      overviewRulerBorder: fromSettings.overviewRuler,
+      wordWrap: fromSettings.wordWrap,
+      wordWrapColumn: fromSettings.wordWrapColumn,
+      wrappingIndent: fromSettings.wrappingIndent,
+      scrollBeyondLastColumn: fromSettings.scrollBeyondLastColumn,
+      dragAndDrop: fromSettings.dragAndDrop,
       lineNumbersMinChars: Math.round(varNumber('--editor-line-number-min-chars', 5, 1, 10)),
       lineDecorationsWidth: varNumber('--editor-gutter-width', 10, 0, 40),
       renderWhitespace: fromSettings.renderWhitespace,
@@ -173,7 +178,7 @@ export function useMonacoOptions(overrides: MonacoEditorOptions = {}): MonacoEdi
       bracketPairColorization: fromSettings.bracketPairColorization,
       guides: {
         ...fromSettings.guides,
-        bracketPairsHorizontal: false,
+        bracketPairsHorizontal: fromSettings.guides.bracketPairsHorizontal,
         highlightActiveBracketPair: true,
         ...guides,
       },
@@ -183,7 +188,7 @@ export function useMonacoOptions(overrides: MonacoEditorOptions = {}): MonacoEdi
       fastScrollSensitivity: fromSettings.fastScrollSensitivity,
       multiCursorModifier: fromSettings.multiCursorModifier,
       minimap: {
-        enabled: false,
+        enabled: fromSettings.minimap.enabled,
         side: 'right',
         showSlider: 'mouseover',
         scale: varNumber('--editor-minimap-scale', 1, 0.5, 3),
@@ -219,8 +224,6 @@ export function useMonacoOptions(overrides: MonacoEditorOptions = {}): MonacoEdi
     motion,
     editorFontSize,
     settingsValues,
-    editorCursorStyle,
-    editorCursorBlinking,
     zenMode,
     zenHideLineNumbers,
     JSON.stringify(overrides),
@@ -272,21 +275,3 @@ export function registerMonacoClipboard(editor: monaco.editor.IStandaloneCodeEdi
     },
   });
 }
-      scrollBeyondLastLine: fromSettings.scrollBeyondLastLine,
-      smoothScrolling: fromSettings.smoothScrolling && !reducedMotion,
-      cursorStyle: fromSettings.cursorStyle,
-      cursorBlinking: reducedMotion ? 'solid' : fromSettings.cursorBlinking,
-      cursorSmoothCaretAnimation: reducedMotion ? 'off' : fromSettings.cursorSmoothCaretAnimation,
-      cursorWidth: fromSettings.cursorWidth ?? varNumber('--editor-cursor-width', 2, 1, 8),
-      renderLineHighlight: fromSettings.renderLineHighlight,
-      lineNumbers: zenMode && zenHideLineNumbers !== false ? 'off' : fromSettings.lineNumbers,
-      glyphMargin: fromSettings.glyphMargin,
-      overviewRulerLanes: fromSettings.overviewRuler ? 3 : 0,
-      overviewRulerBorder: fromSettings.overviewRuler,
-      wordWrap: fromSettings.wordWrap,
-      wordWrapColumn: fromSettings.wordWrapColumn,
-      wrappingIndent: fromSettings.wrappingIndent,
-      scrollBeyondLastColumn: fromSettings.scrollBeyondLastColumn,
-      dragAndDrop: fromSettings.dragAndDrop,
-        bracketPairsHorizontal: fromSettings.guides.bracketPairsHorizontal,
-        enabled: fromSettings.minimap.enabled,

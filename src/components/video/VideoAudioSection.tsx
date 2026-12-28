@@ -862,5 +862,3 @@ export function VideoAudioVisualisation({
     />
   );
 }
-                {['L', 'R', 'C', 'LFE', 'Ls', 'Rs', 'Lb', 'Rb'].map((channel, col) => (
-                    key={channel}

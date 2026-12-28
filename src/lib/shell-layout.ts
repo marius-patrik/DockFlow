@@ -529,7 +529,14 @@ export function defaultShellLayout(seed: ShellLayoutSeed = {}): ShellLayoutConfi
       : { hiddenRegions: ['titlebar'] as ShellRegionId[] }),
     regions: {
       titlebar: [
+        // Same floating-window chrome setup every desktop profile uses
+        // (macOS/Windows place these in their layout layers): window
+        // controls + window title. The controls element renders nothing
+        // while appearance.windowControls is 'none', so profiles opt in
+        // purely as data (Dockflow: custom, macOS: macos, Windows: windows).
+        inst('window-controls', 'titlebar'),
         inst('menubar', 'titlebar'),
+        inst('window-title', 'titlebar'),
         inst('app-version', 'titlebar'),
         // Global toolbar sits at the right of the titlebar by default;
         // the header omnibar (when seeded there) takes the flex space,
@@ -807,11 +814,3 @@ export function findShellElementInstance(
   return null;
 }
   /** Global settings.json keys this element owns; shown by Configure… */
- * titlebar region is hidden (menubar + global toolbar stay placed there,
-        // Same floating-window chrome setup every desktop profile uses
-        // (macOS/Windows place these in their layout layers): window
-        // controls + window title. The controls element renders nothing
-        // while appearance.windowControls is 'none', so profiles opt in
-        // purely as data (Dockflow: custom, macOS: macos, Windows: windows).
-        inst('window-controls', 'titlebar'),
-        inst('window-title', 'titlebar'),
