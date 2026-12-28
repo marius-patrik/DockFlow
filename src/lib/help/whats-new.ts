@@ -13,6 +13,7 @@ export interface WhatsNewEntry {
 
 /** Newest first. Each entry names the surface it changed (§16 P1). */
 export const WHATS_NEW: WhatsNewEntry[] = [
+  { date: '2026-12-28', title: 'Sheet What-If Analysis: Goal Seek, one/two-variable Data Tables with real TABLE formulas, Scenario Manager with summary report, Consolidate by labels with links, and Flash Fill that reports unmatched rows instead of guessing', surface: 'Sheet → What-If Analysis', target: { kind: 'panel', panelId: 'sheet' } },
   { date: '2026-12-28', title: 'Sheet Calculation: Automatic / Automatic Except Data Tables / Manual options, Calculate Now, Calculate Sheet and force full recalc, iterative calculation for circular references, volatile and dirty-cell tracking, dependency ordering, precision as displayed, 1904 date system and external-link update policy — round-tripping through xlsx calcPr', surface: 'Sheet → Calculation', target: { kind: 'panel', panelId: 'sheet' } },
   { date: '2026-12-28', title: 'Sheet Formula Auditing: trace precedents and dependents across sheets and defined names, error checking with circular-reference and inconsistent-formula detection, evaluate-formula steps, a persistent Watch Window and Show Formulas toggle', surface: 'Sheet → Formula Auditing', target: { kind: 'panel', panelId: 'sheet' } },
   { date: '2026-12-28', title: 'Remote host-shell: add any SSH server with agent, identity-file, Keychain SSH-key or Keychain password login, then open a shell on that host', surface: 'Remote', target: { kind: 'panel', panelId: 'remote' } },

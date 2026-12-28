@@ -578,6 +578,27 @@ export const sheetCalculationSchema = z.object({
 export type SheetCalculation = z.infer<typeof sheetCalculationSchema>;
 export const defaultCalculation = (): SheetCalculation => sheetCalculationSchema.parse({});
 
+/** What-If scenario (slice 20, docs/plans/sheet-what-if.md). */
+export const sheetScenarioSchema = z.object({
+  id: z.string().min(1).max(128),
+  name: z.string().min(1).max(255),
+  sheetId: z.string().min(1).max(128),
+  comment: z.string().max(1024).optional(),
+  /** Changing cells with the values this scenario applies (A1 refs). */
+  changingCells: z
+    .array(
+      z.object({
+        ref: z.string().min(1).max(16),
+        value: z.union([z.string(), z.number(), z.boolean(), z.null()]),
+      }),
+    )
+    .min(1)
+    .max(32),
+  /** Result cells reported in the scenario summary (A1 refs). */
+  resultCells: z.array(z.string().min(1).max(16)).max(32).default([]),
+});
+export type SheetScenario = z.infer<typeof sheetScenarioSchema>;
+
 export const sheetWorkbookSchema = z.object({
   id: z.string().min(1).max(128),
   name: z.string().min(1).max(300),
@@ -610,6 +631,8 @@ export const sheetWorkbookSchema = z.object({
   watches: z.array(sheetWatchSchema).max(256).default([]),
   /** Calculation options (slice 19). */
   calculation: sheetCalculationSchema.default(defaultCalculation),
+  /** What-If scenarios (slice 20). */
+  scenarios: z.array(sheetScenarioSchema).max(256).default([]),
   /** Built-in cell styles deleted from the gallery (slice 15). */
   deletedBuiltInCellStyles: z.array(z.string().max(255)).max(512).default([]),
   /** Cell -> named style, keyed sheetId then "row,col" (slice 15). */
@@ -640,6 +663,7 @@ export function blankWorkbook(name = 'Untitled workbook'): SheetWorkbook {
     customThemes: [],
     watches: [],
     calculation: defaultCalculation(),
+    scenarios: [],
     deletedBuiltInCellStyles: [],
     cellStyleAssignments: {},
     sheets: {
