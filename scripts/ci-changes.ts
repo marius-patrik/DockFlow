@@ -2,7 +2,7 @@
  * CI change classifier: is this run docs-only?
  *
  * Docs-only runs take the fast path in .github/workflows/ci.yml:
- * only the dependency-free `docs` verify shard (presence/freshness,
+ * only the dependency-free `docs` verify shard (presence,
  * parity counts, quality zero gates, docs drift, secret scan, merge
  * artefacts) plus the Verify aggregator; the heavy shards and the
  * Typecheck/Lint/Format/Dead code jobs are skipped. That is safe

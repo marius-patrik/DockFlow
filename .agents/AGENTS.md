@@ -217,7 +217,7 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
 ## Verification
 
 - `bun run verify` before reporting done (`scripts/verify.ts`; `--quick`
-  skips build + headless): docs presence/freshness, parity checkbox counts,
+  skips build + headless): docs presence, parity checkbox counts,
   format check, lint, typecheck, unit tests (`tests/unit/*.test.ts`,
   `bun run test`; pure libs — theme-stack, context-menu config, colour,
   spacing tokens, diagram parser, keychain crypto; always run incl.
@@ -230,7 +230,7 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   available. Contract: `.agents/notes/plans/test-floor.md`; new pure lib gets a
   unit test file in the same change.
   Exit 1 on any failure; report failures honestly, never silently skip.
-- CI (`.github/workflows/ci.yml`) shards `scripts/verify.ts` sections (`scripts/verify-shards.ts` partition, unit-tested: every section exactly once) across parallel docs/static-tests/build/headless jobs (`--shard=…`, headless `--require-headless`, Postgres/API/dev-server/Chrome only there) plus named Typecheck/Lint/Format/Dead code jobs running the identical package scripts for the code/dead-code sections; the `Verify` aggregator needs all of them, and Verify + those four + Up-to-date are required on `main` (promotion PR); `dev` runs the same CI on push with no required-check gate (direct integrator push, below). Full CI runs on dev/main push, dispatch, promotion PRs to main and batch PRs (`agent/land-*`/`agent/batch-*` heads) only; per-slice PRs skip every job (local preflight + targeted tests prove the slice, its batch/dev push proves the tree) and Up-to-date likewise gates batch/promotion PRs only — per-slice CI + strict up-to-date measured 59% cancelled runs and was the landing bottleneck (2026-12-28). Docs-only (all-Markdown, `scripts/ci-changes.ts`, fail-safe to full CI) runs only the dependency-free docs shard + aggregator; named checks are explicit jobs, never a matrix (a skipped matrix never expands, so required names would not report). PR runs cancel superseded pushes; dev/main pushes queue. Add/change checks in `scripts/verify.ts`, not YAML; never edit gates/baselines to pass. Releases (`.github/workflows/release.yml`): version = commit count, never resets; dispatch/tag builds Tauri client + Bun server macOS/Windows/Linux x64+arm64, checksums/notes/provenance, unsigned until signing secrets exist (empty signing env must be unset, or Tauri codesigns with identity ""); macOS arm64 client cross-compiles on the Intel runner because arm64 macOS runners queue-starve.
+- CI (`.github/workflows/ci.yml`) shards `scripts/verify.ts` sections (`scripts/verify-shards.ts` partition, unit-tested: every section exactly once) across parallel docs/static-tests/build/headless jobs (`--shard=…`, headless `--require-headless`, Postgres/API/dev-server/Chrome only there) plus named Typecheck/Lint/Format/Dead code jobs running the identical package scripts for the code/dead-code sections; the `Verify` aggregator needs all of them, and Verify + those four + Up-to-date are required on `main` (promotion PR); `dev` runs the same CI on push with no required-check gate (direct integrator push, below). Full CI runs on dev/main push, dispatch, promotion PRs to main and batch PRs (`agent/land-*`/`agent/batch-*` heads) only; per-slice PRs skip every job (local preflight + targeted tests prove the slice, its batch/dev push proves the tree) and Up-to-date likewise gates batch/promotion PRs only — per-slice CI + strict up-to-date measured 59% cancelled runs and was the landing bottleneck (2026-12-28). Docs-only (all-Markdown, `scripts/ci-changes.ts`, fail-safe to full CI) runs only the dependency-free docs shard + aggregator; named checks are explicit jobs, never a matrix (a skipped matrix never expands, so required names would not report). PR runs cancel superseded pushes; dev/main pushes queue. Add/change checks in `scripts/verify.ts`, not YAML; never edit gates/baselines to pass. Releases (`.github/workflows/release.yml`): semver parts sum to commit count, never resets (major = main promotion, dev merges minor/patch by PR tag); dispatch/tag builds Tauri client + Bun server macOS/Windows/Linux x64+arm64, checksums/notes/provenance, unsigned until signing secrets exist (empty signing env must be unset, or Tauri codesigns with identity ""); macOS arm64 client cross-compiles on the Intel runner because arm64 macOS runners queue-starve.
 - Product requirements: `.agents/PRD.md` (symlinked as root `PRD.md`) — notes live in `.agents/notes/`; self-maintaining, update in the
   same change as feature work). Decisions: `.agents/notes/adr/` (new numbered ADR
   per decision, supersede don't rewrite).
@@ -254,6 +254,15 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   >25 files (human deep review), 3 gates/CI/secrets/AGENTS/ADR/frozen
   tests (human-only decision, agent drafts). Never edit gates, CI,
   `tests/acceptance/` or baselines to make your own change pass.
+- Decisions 2026-12-29 00:11–00:16 CET: docs-freshness gate dropped
+  (arbitrary commit count; docs update in the same change as behaviour);
+  size/complexity limits warn only, one function per file enforced;
+  version is semver whose parts sum to the total commit count, only
+  adding, no resets (commit 6347 = 3.6340.4; major increments on main
+  promotion, dev merges increment minor or patch by PR tag); AGPL-3.0
+  now, dual licence later; repo stays public; external PRs may be
+  created but are never auto-merged or batch-landed — Patrik approves
+  any outside PR.
 - **Capacity at max, enforced** (Patrik 2026-12-28 21:23): coordinators keep running = load-aware cap (default 8/VM) at all times; refill in the same turn a slot finishes, never wait to be prodded. `bun scripts/dispatch.ts --check --running <n>` exits 1 with concrete TODO refill assignments while below cap (Percy odd rows + integration, Annie even rows; dependent rows stack on the active branch sharing their files); 5-min `dockflow-capacity.timer` writes `.capacity-status.json`. Status counts are measured and reconciled (TODO = active + unclaimed + blocked/other) before quoting.
 - Heavy commands via semaphore: `bun scripts/heavy-gate.ts -- bun run
   typecheck` (max 2 concurrent; editing/reading unlimited).

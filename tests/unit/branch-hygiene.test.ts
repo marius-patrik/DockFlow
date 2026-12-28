@@ -210,6 +210,16 @@ describe('branch-hygiene classify', () => {
     expect(
       planAutoMerge({ prs: [pr({ number: 1, mergeStateStatus: 'CLEAN', ...armed })] }),
     ).toEqual({ arm: [], disarm: [] });
+    // Outside PRs are never auto-merged and disarmed if armed:
+    // Patrik approves any outside PR (2026-12-29).
+    expect(
+      planAutoMerge({
+        prs: [
+          pr({ number: 9, mergeStateStatus: 'CLEAN', isExternal: true }),
+          pr({ number: 10, mergeStateStatus: 'CLEAN', isExternal: true, ...armed }),
+        ],
+      }),
+    ).toEqual({ arm: [], disarm: [10] });
     expect(mergeableTier('CLEAN')).toBeLessThan(mergeableTier('BLOCKED'));
     expect(mergeableTier('BLOCKED')).toBeLessThan(mergeableTier('UNKNOWN'));
     expect(mergeableTier('BEHIND')).toBe(3);
