@@ -27,8 +27,8 @@
 import { mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { landingDecision } from './landing-policy';
 import { withRateLimitBackoff } from './landing-automation';
+import { landingDecision } from './landing-policy';
 
 const root = path.resolve(import.meta.dir, '..');
 const branch = process.argv[2];

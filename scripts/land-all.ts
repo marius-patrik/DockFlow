@@ -1099,21 +1099,6 @@ async function landBatch(batch: BatchResult): Promise<LandBatchOutcome> {
   return 'failed';
 }
 
-/**
- * Arm only batch PRs: disarm constituent PR auto-merge before
- * batch CI starts, so constituents neither burn duplicate CI
- * nor merge out from under the batch. No PR / not armed is fine.
- */
-async function disarmConstituents(tips: string[]): Promise<number> {
-  let disarmed = 0;
-  await pool(tips, 8, async (tip) => {
-    const r = await gh(['pr', 'merge', tip, '--repo', repoSlug, '--disable-auto']);
-    if (r.code === 0) disarmed++;
-  });
-  if (disarmed > 0) console.log(`land-all: disarmed auto-merge on ${disarmed} constituent PR(s)`);
-  return disarmed;
-}
-
 /** Close constituent PRs still open after their batch merged. */
 async function closeSuperseded(tips: string[]): Promise<number> {
   let closed = 0;
@@ -1273,7 +1258,8 @@ async function cleanup(
   let removed = 0;
   for (const b of merged) {
     if (b === current || b === base || b === 'main') continue;
-    if (landedNow.has(b) && !cleanupLanded && !forceLanded && !b.startsWith('agent/land-batch-')) continue;
+    if (landedNow.has(b) && !cleanupLanded && !forceLanded && !b.startsWith('agent/land-batch-'))
+      continue;
     const dir = wts.get(b);
     if (dir) {
       if (!(await isClean(dir))) continue;
