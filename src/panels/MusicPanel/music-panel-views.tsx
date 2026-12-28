@@ -1,0 +1,393 @@
+/** Music panel queue, playlist, browse and lyrics views (split from ../MusicPanel.tsx). */
+import { Disc3, ListPlus, MonitorPlay, Play, Plus, Sparkles } from 'lucide-react';
+import { MusicPlaylistView, MusicQueueView } from '@/components/music/music-queue-playlist-views';
+import { MusicSmartPlaylistBuilder } from '@/components/music/music-smart-playlist';
+import { toast } from '@/components/ui/toast';
+import { activeLyricIndex, parseSyncedLyrics } from '@/lib/music-library';
+import { filterExplicit } from '@/lib/music-settings';
+import { parseSmartPlaylistRules } from '@/lib/music-smart-playlist';
+import { formatDuration } from './shared';
+import type { MusicPanelContext } from './use-music-panel';
+
+export function MusicPanelViews({ ctx }: { ctx: MusicPanelContext }) {
+  const {
+    t,
+    submitted,
+    setLink,
+    lyricsFor,
+    setLyricsFor,
+    youtubeFor,
+    setYoutubeFor,
+    audioRef,
+    queue,
+    setQueue,
+    view,
+    setView,
+    positionMs,
+    smartBuilder,
+    setSmartBuilder,
+    musicSettings,
+    catalogue,
+    lyrics,
+    youtube,
+    addToLibrary,
+    createPlaylist,
+    renamePlaylist,
+    deletePlaylist,
+    duplicatePlaylist,
+    setPlaylistTracks,
+    exportPlaylist,
+    createSmartPlaylist,
+    updateSmartRules,
+    previewSmart,
+    snapshotSmart,
+    invalidatePlaylists,
+    invalidateLibrary,
+    play,
+    queueItemFor,
+    playQueueItem,
+    playContext,
+    enqueue,
+    downloadExport,
+    activePlaylist,
+    activePlaylistIds,
+    activePlaylistTracks,
+  } = ctx;
+
+  return (
+    <>
+      {view === 'queue' && (
+        <MusicQueueView
+          queue={queue}
+          positionMs={positionMs}
+          onQueueChange={setQueue}
+          onPlayItem={(index, item) => {
+            setQueue({ ...queue, currentIndex: index });
+            playQueueItem(item);
+          }}
+          onSaveAsPlaylist={() =>
+            createPlaylist.mutate(
+              {
+                name: queue.contextLabel || t('music.queue'),
+                trackIds: queue.items
+                  .map((item) => item.trackId)
+                  .filter((id): id is number => id != null),
+              },
+              {
+                onSuccess: () => {
+                  toast.add({ type: 'success', title: t('music.savedAsPlaylist') });
+                  void invalidatePlaylists();
+                },
+              },
+            )
+          }
+          onBrowse={() => setView('browse')}
+        />
+      )}
+
+      {smartBuilder != null && (
+        <MusicSmartPlaylistBuilder
+          key={String(smartBuilder)}
+          initialName={typeof smartBuilder === 'number' ? (activePlaylist?.name ?? '') : ''}
+          initialRules={
+            typeof smartBuilder === 'number'
+              ? (parseSmartPlaylistRules(activePlaylist?.rules) ?? undefined)
+              : undefined
+          }
+          onPreview={async (rules) => (await previewSmart.mutateAsync({ rules })).count}
+          onCancel={() => setSmartBuilder(null)}
+          onSave={(name, rules) => {
+            if (typeof smartBuilder === 'number') {
+              updateSmartRules.mutate(
+                { id: smartBuilder, rules },
+                {
+                  onSuccess: () => {
+                    setSmartBuilder(null);
+                    void invalidatePlaylists();
+                  },
+                },
+              );
+            } else {
+              createSmartPlaylist.mutate(
+                { name, rules },
+                {
+                  onSuccess: (row) => {
+                    setSmartBuilder(null);
+                    setView(row.id);
+                    void invalidatePlaylists();
+                  },
+                },
+              );
+            }
+          }}
+        />
+      )}
+
+      {activePlaylist?.kind === 'smart' && (
+        <div className="mb-4 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+          <Sparkles className="size-4" />
+          <span>{t('music.smartLive')}</span>
+          <button
+            type="button"
+            className="text-xs underline"
+            onClick={() => setSmartBuilder(activePlaylist.id)}
+          >
+            {t('music.smartEditRules')}
+          </button>
+          <button
+            type="button"
+            className="text-xs underline"
+            onClick={() =>
+              snapshotSmart.mutate(
+                { id: activePlaylist.id },
+                { onSuccess: () => void invalidatePlaylists() },
+              )
+            }
+          >
+            {t('music.smartSnapshot')}
+          </button>
+        </div>
+      )}
+
+      {activePlaylist && (
+        <MusicPlaylistView
+          name={activePlaylist.name}
+          trackIds={activePlaylistIds}
+          tracks={activePlaylistTracks}
+          onPlay={(index) =>
+            playContext(
+              activePlaylistTracks.map(queueItemFor),
+              index,
+              activePlaylist.name,
+              'playlist',
+            )
+          }
+          onRename={() => {
+            const name = window.prompt(t('music.renamePlaylist'), activePlaylist.name);
+            if (name?.trim())
+              renamePlaylist.mutate(
+                { id: activePlaylist.id, name: name.trim() },
+                { onSuccess: () => void invalidatePlaylists() },
+              );
+          }}
+          onDuplicate={() =>
+            duplicatePlaylist.mutate(
+              { id: activePlaylist.id },
+              { onSuccess: () => void invalidatePlaylists() },
+            )
+          }
+          onDelete={() =>
+            deletePlaylist.mutate(
+              { id: activePlaylist.id },
+              {
+                onSuccess: () => {
+                  setView('browse');
+                  void invalidatePlaylists();
+                },
+              },
+            )
+          }
+          onSetTracks={(trackIds) =>
+            setPlaylistTracks.mutate(
+              { id: activePlaylist.id, trackIds },
+              { onSuccess: () => void invalidatePlaylists() },
+            )
+          }
+          onBrowse={() => setView('browse')}
+        />
+      )}
+
+      {activePlaylist && (
+        <div className="mb-4 flex gap-2">
+          {(['m3u8', 'csv', 'json'] as const).map((format) => (
+            <button
+              key={format}
+              type="button"
+              className="rounded-md border px-2 py-1 text-sm"
+              onClick={() =>
+                exportPlaylist.mutate(
+                  { id: activePlaylist.id, format },
+                  { onSuccess: (data) => downloadExport(data.filename, data.content) },
+                )
+              }
+            >
+              {t('music.exportPlaylist')} .{format}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {view === 'browse' && catalogue.isFetching && (
+        <p className="text-sm text-muted-foreground">Searching catalogue…</p>
+      )}
+      {view === 'browse' && submitted && catalogue.data?.length === 0 && !catalogue.isFetching && (
+        <p className="text-sm text-muted-foreground">No catalogue results for “{submitted}”.</p>
+      )}
+      <div className="flex flex-col gap-1">
+        {view === 'browse' &&
+          filterExplicit(catalogue.data ?? [], musicSettings.explicitFilter).map((track) => (
+            <div
+              key={track.isrc ?? `${track.title}|${track.artist}`}
+              className="flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-muted"
+            >
+              {track.artworkUrl ? (
+                <img src={track.artworkUrl} alt="" className="size-10 rounded" loading="lazy" />
+              ) : (
+                <Disc3 className="size-10 shrink-0 text-muted-foreground" />
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium">
+                  {track.title}
+                  {track.explicitness && (
+                    <span className="ml-2 rounded border px-1 text-[10px] uppercase text-muted-foreground">
+                      {track.explicitness === 'explicit'
+                        ? t('music.enrichExplicit')
+                        : t('music.enrichClean')}
+                    </span>
+                  )}
+                </p>
+                <p className="truncate text-xs text-muted-foreground">
+                  {track.artist}
+                  {track.album ? ` · ${track.album}` : ''} · {formatDuration(track.durationMs)} ·{' '}
+                  {track.providers.join(', ')}
+                </p>
+              </div>
+              {track.previewUrl && (
+                <button
+                  type="button"
+                  aria-label="Play preview"
+                  onClick={() =>
+                    play({
+                      title: track.title,
+                      artist: track.artist,
+                      artworkUrl: track.artworkUrl,
+                      url: track.previewUrl ?? '',
+                    })
+                  }
+                >
+                  <Play className="size-4" />
+                </button>
+              )}
+              <button
+                type="button"
+                aria-label="Lyrics"
+                className="text-xs underline"
+                onClick={() => setLyricsFor({ artist: track.artist, title: track.title })}
+              >
+                Lyrics
+              </button>
+              <button
+                type="button"
+                aria-label="Match on YouTube"
+                onClick={() => setYoutubeFor({ artist: track.artist, title: track.title })}
+              >
+                <MonitorPlay className="size-4" />
+              </button>
+              <button
+                type="button"
+                aria-label={t('music.addToQueue')}
+                onClick={() =>
+                  enqueue(
+                    {
+                      trackId: null,
+                      title: track.title,
+                      artist: track.artist,
+                      artworkUrl: track.artworkUrl,
+                      url: track.previewUrl,
+                      durationMs: track.durationMs,
+                    },
+                    false,
+                  )
+                }
+              >
+                <ListPlus className="size-4" />
+              </button>
+              <button
+                type="button"
+                aria-label="Add to library"
+                onClick={() =>
+                  addToLibrary.mutate(
+                    {
+                      title: track.title,
+                      artist: track.artist,
+                      album: track.album,
+                      durationMs: track.durationMs,
+                      isrc: track.isrc,
+                      artworkUrl: track.artworkUrl,
+                      previewUrl: track.previewUrl,
+                      externalRefs: track.externalRefs,
+                    },
+                    {
+                      onSuccess: () => {
+                        toast.add({ type: 'success', title: 'Added' });
+                        void invalidateLibrary();
+                      },
+                    },
+                  )
+                }
+              >
+                <Plus className="size-4" />
+              </button>
+            </div>
+          ))}
+      </div>
+
+      {youtubeFor && (
+        <section className="mt-4 rounded-lg border p-3">
+          <p className="mb-2 text-sm font-medium">
+            YouTube matches — {youtubeFor.artist} · {youtubeFor.title}
+          </p>
+          {youtube.isFetching && <p className="text-sm text-muted-foreground">Matching…</p>}
+          {youtube.error && <p className="text-sm text-destructive">{youtube.error.message}</p>}
+          {(youtube.data ?? []).map((candidate) => (
+            <div key={candidate.id} className="flex items-center gap-2 py-1 text-sm">
+              <span className="min-w-0 flex-1 truncate">
+                {candidate.title}{' '}
+                <span className="text-muted-foreground">
+                  ({candidate.channel}, score {candidate.score})
+                </span>
+              </span>
+              <a href={candidate.url} target="_blank" rel="noreferrer" className="underline">
+                Open
+              </a>
+              <button type="button" className="underline" onClick={() => setLink(candidate.url)}>
+                Import
+              </button>
+            </div>
+          ))}
+        </section>
+      )}
+
+      {lyricsFor && (
+        <section className="mt-4 rounded-lg border p-3">
+          <p className="mb-2 text-sm font-medium">
+            Lyrics — {lyricsFor.artist} · {lyricsFor.title}
+          </p>
+          {lyrics.isFetching && <p className="text-sm text-muted-foreground">Fetching lyrics…</p>}
+          {lyrics.data?.synced ? (
+            <div className="flex max-h-80 flex-col gap-1 overflow-y-auto">
+              {parseSyncedLyrics(lyrics.data.synced).map((line, index, lines) => (
+                <button
+                  key={`${line.atMs}-${line.text}`}
+                  type="button"
+                  className={`text-left text-sm ${index === activeLyricIndex(lines, positionMs) ? 'font-semibold text-primary' : 'text-muted-foreground'}`}
+                  onClick={() => {
+                    if (audioRef.current) audioRef.current.currentTime = line.atMs / 1000;
+                  }}
+                >
+                  {line.text || '♪'}
+                </button>
+              ))}
+            </div>
+          ) : lyrics.data?.plain ? (
+            <pre className="whitespace-pre-wrap font-sans text-sm">{lyrics.data.plain}</pre>
+          ) : (
+            !lyrics.isFetching && (
+              <p className="text-sm text-muted-foreground">No lyrics found on LRCLIB.</p>
+            )
+          )}
+        </section>
+      )}
+    </>
+  );
+}
