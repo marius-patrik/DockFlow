@@ -395,7 +395,7 @@ export function greasePencilMesh(
   data: BlenderGreasePencil,
   frame: number,
   includeGhosts = false,
-): import('./scene-types').BlenderMesh {
+): import('.././scene-types').BlenderMesh {
   const materials = new Map(data.materials.map((m) => [m.id, m]));
   const vertices: Vec3[] = [];
   const faces: number[][] = [];
