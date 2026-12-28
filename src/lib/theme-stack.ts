@@ -714,6 +714,13 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'update.channel',
   'extensions.autoUpdate',
   'extensions.ignoreRecommendations',
+  'git.openRepositoryInParentFolders',
+  'debug.toolBarLocation',
+  'debug.openDebug',
+  'security.workspace.trust.enabled',
+  'remote.autoForwardPorts',
+  'inlineChat.enabled',
+  'files.simpleDialog.enable',
   // video preferences (video.json layer)
   ...VIDEO_MANAGED_KEYS,
 ];
