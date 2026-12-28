@@ -59,7 +59,7 @@ function Toggle({
         aria-pressed={active}
         onClick={onClick}
         className={cn(
-          'rounded px-1 font-mono text-[11px] leading-5 text-muted-foreground hover:bg-accent',
+          'rounded px-1 font-mono text-caption leading-row text-muted-foreground hover:bg-accent',
           active && 'bg-accent text-accent-foreground outline outline-1 outline-ring',
         )}
       >
@@ -200,7 +200,7 @@ export function SearchEditorPanel(props: SearchEditorPanelProps) {
               if (event.key === 'Enter') submitSearch();
             }}
             placeholder={t('searchInWorkspace')}
-            className="h-8 pr-20 pl-7 text-[13px]"
+            className="h-8 pr-20 pl-7 text-sm"
             aria-required
             aria-invalid={queryError ? true : undefined}
             aria-describedby={queryError ? `${queryFieldId}-error` : undefined}
@@ -252,7 +252,7 @@ export function SearchEditorPanel(props: SearchEditorPanelProps) {
             className="h-7 min-w-40 flex-1 text-xs"
             aria-label={t('searchView.exclude')}
           />
-          <span className="flex shrink-0 items-center gap-1.5 text-[11px] text-muted-foreground">
+          <span className="flex shrink-0 items-center gap-1.5 text-caption text-muted-foreground">
             {t('searchEditor.contextLines')}
             <NumericInput
               id="search-editor-context-lines"
@@ -274,7 +274,7 @@ export function SearchEditorPanel(props: SearchEditorPanelProps) {
             {t('searchEditor.rerun')}
           </button>
           {query.length >= 2 && !search.isPending ? (
-            <span className="ml-auto text-[11px] text-[var(--search-results-info-foreground,var(--muted-foreground))]">
+            <span className="ml-auto text-caption text-[var(--search-results-info-foreground,var(--muted-foreground))]">
               {t('searchView.summary', { count: matchCount, files: fileCount })}
               {search.data?.truncated ? ' (truncated)' : ''}
             </span>

@@ -181,13 +181,10 @@ export function MusicStatsView(props: Props) {
 
           <p className="mb-1 mt-4 text-sm font-medium">{t('music.listeningClock')}</p>
           <div className="overflow-x-auto">
-            <div className="grid min-w-[560px] grid-cols-[2rem_repeat(24,minmax(0,1fr))] gap-0.5">
+            <div className="grid min-w-(--layout-music-stats-min-width) grid-cols-[2rem_repeat(24,minmax(0,1fr))] gap-0.5">
               <span />
               {Array.from({ length: 24 }, (_, hour) => hour).map((hour) => (
-                <span
-                  key={`hour-${hour}`}
-                  className="text-center text-[10px] text-muted-foreground"
-                >
+                <span key={`hour-${hour}`} className="text-center text-mini text-muted-foreground">
                   {hour % 3 === 0 ? hour : ''}
                 </span>
               ))}
@@ -226,7 +223,7 @@ export function MusicStatsView(props: Props) {
               <button
                 key={format}
                 type="button"
-                className="rounded-md border px-2 py-1 text-sm"
+                className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
                 onClick={() => props.onExportHistory(format)}
               >
                 {t('music.exportHistory')} .{format}
@@ -234,14 +231,14 @@ export function MusicStatsView(props: Props) {
             ))}
             <button
               type="button"
-              className="rounded-md border px-2 py-1 text-sm"
+              className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
               onClick={() => props.onDeleteHistory('before30d')}
             >
               {t('music.deleteOlder30d')}
             </button>
             <button
               type="button"
-              className="rounded-md border px-2 py-1 text-sm text-destructive"
+              className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm text-destructive"
               onClick={() => {
                 if (confirmClear) {
                   props.onDeleteHistory('all');
@@ -275,7 +272,7 @@ export function MusicStatsView(props: Props) {
               <button
                 key={format}
                 type="button"
-                className="rounded-md border px-2 py-1 text-sm"
+                className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
                 onClick={() => props.onExportLibrary(format)}
               >
                 {t('music.exportLibrary')} .{format}

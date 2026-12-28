@@ -106,7 +106,7 @@ const Thumbnail = memo(function Thumbnail({
       >
         <canvas ref={canvasRef} className="h-full w-full" />
       </span>
-      <span className="text-[11px] text-(--shell-foreground)/70">{pageNumber}</span>
+      <span className="text-caption text-(--shell-foreground)/70">{pageNumber}</span>
     </button>
   );
 });
@@ -154,7 +154,7 @@ function OutlineTree({
             <button
               type="button"
               disabled={item.page === null && !item.url}
-              className="min-w-0 flex-1 truncate text-left text-[13px] disabled:opacity-50"
+              className="min-w-0 flex-1 truncate text-left text-sm disabled:opacity-50"
               onClick={() => {
                 if (item.page !== null) onJumpToPage(item.page);
                 else if (item.url) window.open(item.url, '_blank', 'noopener');
@@ -163,7 +163,9 @@ function OutlineTree({
               {item.title}
             </button>
             {item.page !== null ? (
-              <span className="shrink-0 text-[11px] text-(--shell-foreground)/50">{item.page}</span>
+              <span className="shrink-0 text-caption text-(--shell-foreground)/50">
+                {item.page}
+              </span>
             ) : null}
           </div>
           {item.items.length > 0 && !collapsed.has(index) ? (
@@ -225,7 +227,7 @@ export function PdfSidebar({
             <HoverAnimatedIcon icon={icon} className="size-3.5" />
             <span className="truncate">{label}</span>
             {id === 'annotations' && annotations.length > 0 ? (
-              <span className="text-[10px] opacity-60">{annotations.length}</span>
+              <span className="text-mini opacity-60">{annotations.length}</span>
             ) : null}
           </Button>
         ))}
@@ -268,10 +270,10 @@ export function PdfSidebar({
                   className="min-w-0 flex-1 text-left"
                   onClick={() => onAnnotationJump(annotation)}
                 >
-                  <span className="block truncate text-[13px]">
+                  <span className="block truncate text-sm">
                     {annotation.text || t('pdf.untitledAnnotation', '(no text)')}
                   </span>
-                  <span className="block text-[11px] text-(--shell-foreground)/55">
+                  <span className="block text-caption text-(--shell-foreground)/55">
                     {t('pdf.pageOf', {
                       page: annotation.page,
                       defaultValue: `Page ${annotation.page}`,

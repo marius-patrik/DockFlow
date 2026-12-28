@@ -2,6 +2,10 @@
 import type { Board, BoardGraphic, BoardGraphicKind, DimensionPayload } from '../board';
 import { newUuid } from '../schematic';
 
+/** New board graphic text sizes (mm, board geometry). */
+export const BOARD_TEXT_FONT_SIZE_MM = 1.5;
+export const BOARD_TEXTBOX_FONT_SIZE_MM = 1.2;
+
 export type Point = [number, number];
 export const KINDS: BoardGraphicKind[] = [
   'line',

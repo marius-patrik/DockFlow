@@ -200,7 +200,7 @@ export function PrepressPanel({
           onBlur={(e) => onDoc({ ...doc, metadata: { ...doc.metadata, author: e.target.value } })}
         />
       </label>
-      <p className="text-[11px] text-muted-foreground">
+      <p className="text-caption text-muted-foreground">
         {String(stats.objects)} objects · {String(stats.paths)} paths · {String(stats.anchorPoints)}{' '}
         anchor points · fonts: {(stats.fonts as string[]).join(', ') || 'none'}
       </p>
@@ -239,7 +239,7 @@ export function PrepressPanel({
           </span>
         </label>
       ))}
-      <p className="text-[11px] text-muted-foreground">
+      <p className="text-caption text-muted-foreground">
         Max total ink {Math.round(sep.totalInkMax * 100)}% (limit 300%)
       </p>
 
@@ -534,20 +534,20 @@ export function PrepressPanel({
       </Button>
 
       <p className={panelHeading}>{t('vectorPrint.summary')}</p>
-      <p className="text-[11px] text-muted-foreground">
+      <p className="text-caption text-muted-foreground">
         {summary.pages} page(s) · {summary.media} · {summary.output} · {summary.copies} cop
         {summary.copies === 1 ? 'y' : 'ies'}
         {summary.collate ? ' collated' : ''} · {summary.summary.errors} error(s),{' '}
         {summary.summary.warnings} warning(s) · {summary.links.length} linked/placed image(s)
       </p>
       {summary.links.map((link) => (
-        <p key={link.nodeId} className="text-[11px] text-muted-foreground">
+        <p key={link.nodeId} className="text-caption text-muted-foreground">
           {link.name}: {link.embedded ? 'embedded' : link.path || '(no path)'} · {link.status} ·{' '}
           {link.effectivePpi} ppi effective
         </p>
       ))}
       {summary.separations.screening.map((row) => (
-        <p key={row.plate} className="text-[11px] text-muted-foreground">
+        <p key={row.plate} className="text-caption text-muted-foreground">
           {row.plate}: {row.frequencyLpi} lpi · {row.angle}° · {row.spotFunction} ·{' '}
           {row.resolutionDpi} dpi ({row.mode})
         </p>
@@ -637,12 +637,12 @@ export function PrepressPanel({
       ))}
 
       <p className={panelHeading}>{t('vectorPrint.flattenerPreview')}</p>
-      <p className="text-[11px] text-muted-foreground">{summary.flattener.report}</p>
+      <p className="text-caption text-muted-foreground">{summary.flattener.report}</p>
       {summary.flattener.regions.length === 0 ? (
         <p className="text-xs text-muted-foreground">No transparency regions.</p>
       ) : (
         summary.flattener.regions.map((region) => (
-          <p key={region.nodeId} className="text-[11px] text-muted-foreground">
+          <p key={region.nodeId} className="text-caption text-muted-foreground">
             {region.name}: {region.reasons.join(', ')} · complexity {region.complexity} · bounds{' '}
             {Math.round(region.bounds.width)}×{Math.round(region.bounds.height)}pt · fit zoom{' '}
             {region.fitZoom}×
@@ -653,7 +653,7 @@ export function PrepressPanel({
       <p className={panelHeading}>{t('vectorPrint.attributes')}</p>
       {attributes ? (
         <>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-caption text-muted-foreground">
             {attributes.name} ({attributes.kind})
             {attributes.imageMap ? ' · image-map area from URL' : ''}
           </p>
@@ -749,7 +749,7 @@ export function PrepressPanel({
           Open file…
         </Button>
       </div>
-      <p className="text-[11px] text-muted-foreground">
+      <p className="text-caption text-muted-foreground">
         .ai carries PDF-compatible artwork plus Dockflow private editing data, so reopening here is
         lossless. EPS/DXF/PDF import reports every conversion in the status line.
       </p>

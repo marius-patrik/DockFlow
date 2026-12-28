@@ -10,7 +10,7 @@ export function statusItemShedClass(priority: number | undefined, region: string
   if (region === 'sidebar') return '';
   const value = priority ?? 0;
   if (value >= 80) return '';
-  if (value >= 50) return 'max-[560px]:hidden';
-  if (value >= 20) return 'max-[760px]:hidden';
-  return 'max-[980px]:hidden';
+  if (value >= 50) return 'max-status-shed-sm:hidden';
+  if (value >= 20) return 'max-status-shed-md:hidden';
+  return 'max-status-shed-lg:hidden';
 }

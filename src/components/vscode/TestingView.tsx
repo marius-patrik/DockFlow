@@ -217,7 +217,7 @@ export function TestingView() {
                   type="button"
                   aria-label={`${t(`testingView.${mode}`)}: ${node.label}`}
                   onClick={() => runNode(node, mode)}
-                  className="rounded px-1 text-[11px] text-muted-foreground hover:bg-background hover:text-foreground"
+                  className="rounded px-1 text-caption text-muted-foreground hover:bg-background hover:text-foreground"
                 >
                   {mode === 'run' ? <Play className="size-3.5" /> : t(`testingView.${mode}Short`)}
                 </button>
@@ -263,7 +263,7 @@ export function TestingView() {
             aria-pressed={prefs.continuousRun}
             onClick={() => updatePrefs({ continuousRun: !prefs.continuousRun })}
             className={cn(
-              'rounded px-1.5 py-1 text-[11px] text-muted-foreground hover:bg-accent',
+              'rounded px-1.5 py-1 text-caption text-muted-foreground hover:bg-accent',
               prefs.continuousRun &&
                 'bg-accent text-accent-foreground outline outline-1 outline-ring',
             )}
@@ -275,7 +275,7 @@ export function TestingView() {
           type="button"
           aria-expanded={showOptions}
           onClick={() => setShowOptions((v) => !v)}
-          className="ml-auto rounded px-1.5 py-1 text-[11px] text-muted-foreground hover:bg-accent"
+          className="ml-auto rounded px-1.5 py-1 text-caption text-muted-foreground hover:bg-accent"
         >
           {prefs.runner}
         </button>
@@ -368,7 +368,7 @@ export function TestingView() {
           </label>
         </div>
       ) : null}
-      <p className="shrink-0 px-2 pb-1 text-[11px] text-muted-foreground" aria-live="polite">
+      <p className="shrink-0 px-2 pb-1 text-caption text-muted-foreground" aria-live="polite">
         {discovery.isLoading
           ? t('testingView.discovering')
           : t('testingView.summary', { total, skipped: counts.skipped })}

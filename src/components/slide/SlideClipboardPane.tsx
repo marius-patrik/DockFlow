@@ -67,7 +67,7 @@ export function SlideClipboardPane({
       <div className="flex gap-1">
         <button
           type="button"
-          className="flex-1 rounded-md border px-2 py-1 text-xs disabled:opacity-50"
+          className="flex-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs disabled:opacity-50"
           disabled={history.length === 0}
           onClick={onPasteAll}
         >
@@ -75,7 +75,7 @@ export function SlideClipboardPane({
         </button>
         <button
           type="button"
-          className="flex-1 rounded-md border px-2 py-1 text-xs disabled:opacity-50"
+          className="flex-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs disabled:opacity-50"
           disabled={history.length === 0}
           onClick={onClear}
         >
@@ -99,7 +99,7 @@ export function SlideClipboardPane({
       <button
         type="button"
         aria-pressed={painterArmed}
-        className={`flex items-center gap-2 rounded-md border px-2 py-1.5 text-sm ${painterArmed ? 'border-[var(--ring)] bg-accent' : ''}`}
+        className={`flex items-center gap-2 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm ${painterArmed ? 'border-[var(--ring)] bg-accent' : ''}`}
         onClick={() => onPainter(false)}
         onDoubleClick={() => onPainter(true)}
       >

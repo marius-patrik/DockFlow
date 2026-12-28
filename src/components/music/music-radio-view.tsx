@@ -47,7 +47,7 @@ function StationList({ rows, empty }: { rows: StationRow[]; empty: string }) {
           </span>
           <button
             type="button"
-            className="rounded-md border px-2 py-1"
+            className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
             aria-label={`${t('music.playAll')}: ${row.name}`}
             onClick={row.onPlay}
           >
@@ -56,7 +56,7 @@ function StationList({ rows, empty }: { rows: StationRow[]; empty: string }) {
           {row.onAdd && (
             <button
               type="button"
-              className="rounded-md border px-2 py-1"
+              className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
               aria-label={t('music.radioAdd')}
               onClick={row.onAdd}
             >
@@ -66,7 +66,7 @@ function StationList({ rows, empty }: { rows: StationRow[]; empty: string }) {
           {row.onFavourite && (
             <button
               type="button"
-              className="rounded-md border px-2 py-1"
+              className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
               aria-label={t('music.favourite')}
               aria-pressed={row.favourite}
               onClick={row.onFavourite}
@@ -77,7 +77,7 @@ function StationList({ rows, empty }: { rows: StationRow[]; empty: string }) {
           {row.onRemove && (
             <button
               type="button"
-              className="rounded-md border px-2 py-1"
+              className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
               aria-label={t('music.remove')}
               onClick={row.onRemove}
             >
@@ -221,7 +221,7 @@ export function MusicRadioView({
           />
           <button
             type="submit"
-            className="flex items-center gap-1 rounded-md border px-2 py-1 text-sm"
+            className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
           >
             <Search className="size-4" /> {t('music.radioSearch')}
           </button>
@@ -297,7 +297,7 @@ export function MusicRadioView({
           <button
             type="submit"
             disabled={addStation.isPending}
-            className="flex items-center gap-1 rounded-md border px-2 py-1 text-sm disabled:opacity-50"
+            className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm disabled:opacity-50"
           >
             <Plus className="size-4" /> {t('music.radioAdd')}
           </button>
@@ -370,13 +370,16 @@ function SeededRadio({
             required
           />
         )}
-        <button type="submit" className="rounded-md border px-2 py-1 text-sm">
+        <button
+          type="submit"
+          className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
+        >
           {t('music.radioGenerate')}
         </button>
         {(radio.data?.picks.length ?? 0) > 0 && (
           <button
             type="button"
-            className="flex items-center gap-1 rounded-md border px-2 py-1 text-sm"
+            className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
             onClick={() => onPlayLocalIds?.(radio.data!.picks.map((p) => p.id))}
           >
             <Play className="size-4" /> {t('music.radioPlay')}

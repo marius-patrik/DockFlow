@@ -37,6 +37,9 @@ export const FONT_FAMILIES: Array<{ name: string; kind: 'theme' | 'serif' | 'san
 export const FONT_SIZES_PT = [
   8, 9, 10, 10.5, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 48, 72,
 ] as const;
+/** Shrunk run size (enclose-shrink, combine-characters): em step
+ * relative to the surrounding document text. */
+export const SHRUNK_RUN_FONT_SIZE_EM = 0.85;
 export const MIN_FONT_SIZE_PT = 1;
 export const MAX_FONT_SIZE_PT = 1638;
 
@@ -400,7 +403,7 @@ export function characterFormatStyle(format: CharacterFormat): string {
       `padding: ${pad}`,
       'line-height: 1.2',
     );
-    if (format.encloseStyle === 'shrink') parts.push('font-size: 0.85em');
+    if (format.encloseStyle === 'shrink') parts.push(`font-size: ${SHRUNK_RUN_FONT_SIZE_EM}em`);
     if (format.enclose === 'circle') {
       parts.push('border: 0.75pt solid currentColor', 'border-radius: 50%');
     } else if (format.enclose === 'box') {
@@ -444,7 +447,7 @@ export function characterFormatStyle(format: CharacterFormat): string {
       'word-break: break-all',
       'line-height: 1',
       'text-align: center',
-      'font-size: 0.85em',
+      `font-size: ${SHRUNK_RUN_FONT_SIZE_EM}em`,
       'vertical-align: middle',
     );
   }

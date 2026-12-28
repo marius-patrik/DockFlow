@@ -24,6 +24,10 @@ import {
 } from '@/lib/slide-paragraph';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
+const btnClass =
+  'inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 text-xs font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50';
+const activeBtn =
+  'inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs bg-accent font-medium';
 /**
  * Stable React keys for editable rows whose model items carry no id and
  * are edited by position (a content key would remount the focused input
@@ -43,9 +47,6 @@ function usePositionalRowIds(ownerId: string | null, count: number): string[] {
   }
   return state.ids;
 }
-
-const btnClass = 'rounded-md border px-2 py-1 text-xs disabled:opacity-50';
-const activeBtn = 'rounded-md border px-2 py-1 text-xs bg-accent font-medium';
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   const id = useId();
@@ -152,7 +153,7 @@ function Ruler({
             style={{ left: pct(tick.posIn), height: tick.major ? 10 : 5 }}
           >
             {tick.label && (
-              <span className="absolute -top-3.5 left-0.5 text-[9px] text-muted-foreground">
+              <span className="absolute -top-3.5 left-0.5 text-micro text-muted-foreground">
                 {tick.label}
               </span>
             )}
@@ -160,7 +161,7 @@ function Ruler({
         ))}
         <Tip content="Left indent">
           <span
-            className="absolute top-0 text-[9px]"
+            className="absolute top-0 text-micro"
             style={{ left: pct(selected.marginLeftIn + selected.indentLeftIn) }}
           >
             ▽
@@ -168,7 +169,7 @@ function Ruler({
         </Tip>
         <Tip content="First line indent">
           <span
-            className="absolute top-0 text-[9px]"
+            className="absolute top-0 text-micro"
             style={{ left: pct(selected.marginLeftIn + selected.indentFirstLineIn) }}
           >
             △
@@ -179,10 +180,7 @@ function Ruler({
             key={`${stop.posIn}-${stop.align}`}
             content={`Tab stop ${stop.posIn}in (${stop.align})`}
           >
-            <span
-              className="absolute top-0 text-[10px] font-bold"
-              style={{ left: pct(stop.posIn) }}
-            >
+            <span className="absolute top-0 text-mini font-bold" style={{ left: pct(stop.posIn) }}>
               {stop.align === 'center' ? '⊥' : stop.align === 'right' ? '┘' : 'L'}
             </span>
           </Tip>

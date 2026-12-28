@@ -84,7 +84,7 @@ export function MusicPanelSidebar({ ctx }: { ctx: MusicPanelContext }) {
         <button
           type="button"
           disabled={!link || !attested || acquire.isPending}
-          className="mt-2 flex items-center gap-1 rounded-md border px-2 py-1 text-sm disabled:opacity-50"
+          className="mt-2 flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm disabled:opacity-50"
           onClick={() =>
             acquire.mutate(
               { input: link, attested: true },
@@ -112,7 +112,7 @@ export function MusicPanelSidebar({ ctx }: { ctx: MusicPanelContext }) {
               key={value}
               type="button"
               onClick={() => setResidency(value)}
-              className={`rounded-md border px-2 py-1 ${residency === value ? 'bg-muted font-medium' : ''}`}
+              className={`inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 ${residency === value ? 'bg-muted font-medium' : ''}`}
             >
               {value === 'server' ? 'Keep in DB' : 'Keep on this device'}
             </button>
@@ -128,7 +128,7 @@ export function MusicPanelSidebar({ ctx }: { ctx: MusicPanelContext }) {
         />
         <button
           type="button"
-          className="mt-2 rounded-md border px-2 py-1 text-sm"
+          className="mt-2 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
           onClick={() => fileRef.current?.click()}
         >
           Choose audio files…

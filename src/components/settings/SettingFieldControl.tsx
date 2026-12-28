@@ -91,7 +91,7 @@ export const SettingFieldControl = memo(function SettingFieldControl({
           view), while search still matches on it. */}
       <FieldContent className="min-w-0">
         <div className="flex items-center gap-1.5">
-          <Tip content={<span className="font-mono text-[11px]">{field.key}</span>}>
+          <Tip content={<span className="font-mono text-caption">{field.key}</span>}>
             <FieldLabel id={labelId} htmlFor={grouped ? undefined : id}>
               {field.label}
             </FieldLabel>

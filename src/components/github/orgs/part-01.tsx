@@ -105,7 +105,7 @@ export function OrgList({ navigate }: { navigate: (route: GitHubRoute) => void }
               >
                 <Avatar className="size-8 shrink-0 rounded-md">
                   <AvatarImage src={org.avatarUrl} alt="" />
-                  <AvatarFallback className="rounded-md text-[10px]">
+                  <AvatarFallback className="rounded-md text-mini">
                     {org.login.slice(0, 2).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>

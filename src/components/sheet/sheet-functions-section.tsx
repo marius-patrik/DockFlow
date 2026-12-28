@@ -95,7 +95,7 @@ export function SheetFunctionsSection({ snapshot, apply }: Props) {
         )}
       </div>
       {info && (
-        <div className="rounded-md border px-2 py-1.5 text-xs">
+        <div className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs">
           <p className="font-mono">{info.signature}</p>
           <p className="text-muted-foreground">{info.description}</p>
         </div>
@@ -109,7 +109,7 @@ export function SheetFunctionsSection({ snapshot, apply }: Props) {
         />
         <button
           type="button"
-          className="shrink-0 rounded-md border px-2 py-1 text-xs hover:bg-accent"
+          className="shrink-0 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs hover:bg-accent"
           onClick={insert}
         >
           {t('sheet.functions.insert')}

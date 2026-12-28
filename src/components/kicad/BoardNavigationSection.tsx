@@ -134,7 +134,7 @@ export function BoardNavigationSection({
             key={kind}
             size="sm"
             variant={kinds.includes(kind) ? 'default' : 'outline'}
-            className="h-6 px-1.5 text-[11px]"
+            className="h-6 px-1.5 text-caption"
             onClick={() =>
               setKinds((cur) =>
                 cur.includes(kind) ? cur.filter((k) => k !== kind) : [...cur, kind],
@@ -152,7 +152,7 @@ export function BoardNavigationSection({
         <Button
           size="sm"
           variant="outline"
-          className="h-6 px-1.5 text-[11px]"
+          className="h-6 px-1.5 text-caption"
           onClick={() => fit(boardCatalogueBounds(board))}
         >
           {t('kicadNavigation.fitBoard')}
@@ -160,7 +160,7 @@ export function BoardNavigationSection({
         <Button
           size="sm"
           variant="outline"
-          className="h-6 px-1.5 text-[11px]"
+          className="h-6 px-1.5 text-caption"
           disabled={!selectedItem}
           onClick={() => selectedItem && fit(selectedItem.bounds)}
         >
@@ -169,7 +169,7 @@ export function BoardNavigationSection({
         <Button
           size="sm"
           variant={snap ? 'default' : 'outline'}
-          className="h-6 px-1.5 text-[11px]"
+          className="h-6 px-1.5 text-caption"
           onClick={() => setSnap((cur) => !cur)}
         >
           {t('kicadNavigation.snap')}
@@ -181,7 +181,7 @@ export function BoardNavigationSection({
             key={key}
             size="sm"
             variant={visibility[key] ? 'default' : 'outline'}
-            className="h-6 px-1.5 text-[11px]"
+            className="h-6 px-1.5 text-caption"
             onClick={() => setVisibility((cur) => ({ ...cur, [key]: !cur[key] }))}
           >
             {t(`kicadNavigation.visibility.${key}`)}

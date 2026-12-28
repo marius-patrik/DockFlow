@@ -278,7 +278,7 @@ export function NodeGroupProperties({ document, material, selectedNode, onGroupO
           <button
             key={item.id}
             type="button"
-            className={`block w-full truncate rounded-md border px-2 py-1 text-left text-xs ${
+            className={`block w-full truncate inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-left text-xs ${
               group?.id === item.id ? 'border-primary' : 'border-border'
             }`}
             onClick={() => setSelectedGroupId(item.id)}

@@ -28,6 +28,10 @@ import {
 } from '@/lib/github-code';
 import { extractSymbols, findHighlightLine, parseGeoJson, parseStl } from '@/lib/github-repo-home';
 import type { GitHubRoute } from '@/lib/github-route';
+import {
+  GITHUB_GEOJSON_PREVIEW_STROKE_WIDTH,
+  GITHUB_STL_PREVIEW_STROKE_WIDTH,
+} from '@/lib/svg-preview-stroke-widths';
 import { useTRPC } from '@/lib/trpc';
 import { formatBytes, MarkdownBody, relativeTime, splitRepo, UserChip } from './shared';
 
@@ -212,7 +216,7 @@ export function FileDetail({
               key={`${symbol.name}-${symbol.line}`}
               size="sm"
               variant={targetLine === symbol.line ? 'secondary' : 'ghost'}
-              className="h-6 px-1.5 font-mono text-[11px]"
+              className="h-6 px-1.5 font-mono text-caption"
               aria-label={t('repository.code.symbolAria', {
                 kind: symbol.kind,
                 name: symbol.name,
@@ -234,7 +238,7 @@ export function FileDetail({
         </div>
       ) : null}
       {targetLine && mode !== 'blame' && mode !== 'history' ? (
-        <p className="px-3 pt-1 text-[11px] text-muted-foreground">
+        <p className="px-3 pt-1 text-caption text-muted-foreground">
           {t('repository.code.line', { line: targetLine })}
         </p>
       ) : null}
@@ -426,7 +430,7 @@ function GeoJsonPreviewView({ text }: { text: string }) {
               d={pathData}
               fill="none"
               stroke="currentColor"
-              strokeWidth={0.4}
+              strokeWidth={GITHUB_GEOJSON_PREVIEW_STROKE_WIDTH}
               className="text-primary"
             />
           ))}
@@ -491,7 +495,7 @@ function StlPreviewView({ contentBase64 }: { contentBase64: string }) {
               key={polygon.points}
               points={polygon.points}
               className="fill-primary stroke-background"
-              strokeWidth={0.08}
+              strokeWidth={GITHUB_STL_PREVIEW_STROKE_WIDTH}
               fillOpacity={polygon.shade}
             />
           ))}

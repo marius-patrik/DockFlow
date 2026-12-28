@@ -6,6 +6,7 @@ import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { applyCamTemplate, CAM_MACHINES, camToolsForDesign } from '@/lib/cad/cam';
+import { CAD_TOOLPATH_PREVIEW_STROKE_WIDTH_MM } from '@/lib/cad/canvas-stroke-widths';
 import { PHYSICAL_MATERIAL_LIBRARY } from '@/lib/cad/materials';
 import type {
   CadCamOperation,
@@ -617,7 +618,7 @@ export function CamSection({
                     points={points}
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth={0.4}
+                    strokeWidth={CAD_TOOLPATH_PREVIEW_STROKE_WIDTH_MM}
                   />
                 ))}
               </svg>

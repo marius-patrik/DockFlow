@@ -144,7 +144,7 @@ export function IllustratorSidebar({ ctx }: { ctx: IllustratorCtx }) {
               type="button"
               aria-pressed={sidebarTab === id}
               className={cn(
-                'flex-1 px-1 py-1.5 text-[11px] font-medium whitespace-nowrap',
+                'flex-1 px-1 py-1.5 text-caption font-medium whitespace-nowrap',
                 sidebarTab === id ? 'bg-accent' : 'text-muted-foreground',
               )}
               onClick={() => setSidebarTab(id)}

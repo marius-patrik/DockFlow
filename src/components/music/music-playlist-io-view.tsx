@@ -171,7 +171,7 @@ export function MusicPlaylistIoView() {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            className="rounded-md border px-2 py-1.5 text-sm"
+            className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
             onClick={() => fileRef.current?.click()}
           >
             {t('music.playlistChooseFile')}
@@ -245,7 +245,7 @@ export function MusicPlaylistIoView() {
           <button
             type="button"
             disabled={preview.isPending}
-            className="rounded-md border px-2 py-1.5 text-sm disabled:opacity-50"
+            className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm disabled:opacity-50"
             onClick={submitPreview}
           >
             {t('music.playlistPreview')}
@@ -329,7 +329,7 @@ export function MusicPlaylistIoView() {
               <button
                 type="button"
                 disabled={selectedId == null || exportFile.isPending}
-                className="flex items-center gap-1 rounded-md border px-2 py-1.5 text-sm disabled:opacity-50"
+                className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm disabled:opacity-50"
                 onClick={() => {
                   if (selectedId == null) return;
                   exportFile.mutate(
@@ -368,7 +368,7 @@ export function MusicPlaylistIoView() {
               <button
                 type="button"
                 disabled={selectedId == null || selected?.kind === 'smart' || dedupe.isPending}
-                className="rounded-md border px-2 py-1.5 text-sm disabled:opacity-50"
+                className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm disabled:opacity-50"
                 onClick={() => {
                   if (selectedId == null) return;
                   dedupe.mutate(
@@ -412,7 +412,7 @@ export function MusicPlaylistIoView() {
               <button
                 type="button"
                 disabled={selectedId == null || selected?.kind === 'smart' || sort.isPending}
-                className="rounded-md border px-2 py-1.5 text-sm disabled:opacity-50"
+                className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm disabled:opacity-50"
                 onClick={() => {
                   if (selectedId == null) return;
                   sort.mutate(
@@ -502,7 +502,7 @@ export function MusicPlaylistIoView() {
           <button
             type="button"
             disabled={merge.isPending}
-            className="rounded-md border px-2 py-1.5 text-sm disabled:opacity-50"
+            className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm disabled:opacity-50"
             onClick={submitMerge}
           >
             {t('music.playlistMergeAction')}

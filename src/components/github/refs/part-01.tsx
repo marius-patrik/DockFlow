@@ -173,7 +173,7 @@ export function BranchesTab({
               {branch.protected ? (
                 <Badge variant="outline">{t('repository.refs.protectedBadge')}</Badge>
               ) : null}
-              <span className="font-mono text-[11px] text-muted-foreground">
+              <span className="font-mono text-caption text-muted-foreground">
                 {branch.sha.slice(0, 7)}
               </span>
               <span className="ml-auto flex shrink-0 gap-1">
@@ -270,7 +270,7 @@ export function BranchesTab({
                 </p>
                 {compare.data.commits.map((commit) => (
                   <p key={commit.sha} className="truncate">
-                    <span className="font-mono text-[11px] text-muted-foreground">
+                    <span className="font-mono text-caption text-muted-foreground">
                       {commit.sha.slice(0, 7)}
                     </span>{' '}
                     {commit.message.split('\n')[0]}
@@ -491,7 +491,7 @@ export function CommitsTab({
                 ) : null}
               </span>
             </span>
-            <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
+            <span className="shrink-0 font-mono text-caption text-muted-foreground">
               {commit.sha.slice(0, 7)}
             </span>
           </button>

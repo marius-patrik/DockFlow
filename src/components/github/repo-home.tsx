@@ -87,7 +87,7 @@ export function RepoHomeSidebar({
         {topics.length ? (
           <span className="flex flex-wrap gap-1">
             {topics.map((topic) => (
-              <Badge key={topic} variant="secondary" className="px-1.5 text-[10px]">
+              <Badge key={topic} variant="secondary" className="px-1.5 text-mini">
                 {topic}
               </Badge>
             ))}
@@ -124,7 +124,7 @@ export function RepoHomeSidebar({
         ).map(([label, value]) => (
           <div key={label} className="flex min-w-0 items-center gap-1.5 text-xs">
             <span className="w-16 shrink-0 text-muted-foreground">{label}</span>
-            <code className="min-w-0 flex-1 truncate rounded bg-muted/50 px-1.5 py-0.5 font-mono text-[11px]">
+            <code className="min-w-0 flex-1 truncate rounded bg-muted/50 px-1.5 py-0.5 font-mono text-caption">
               {value}
             </code>
             <Button
@@ -464,7 +464,7 @@ export function CodeSearchBox({
           </p>
         ) : (
           <div className="grid gap-0.5">
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-caption text-muted-foreground">
               {t(
                 results.data.total === 1
                   ? 'repository.homePage.results'
@@ -493,7 +493,7 @@ export function CodeSearchBox({
                 {item.fragments.map((fragment) => (
                   <code
                     key={fragment}
-                    className="line-clamp-2 whitespace-pre-wrap font-mono text-[11px] text-muted-foreground"
+                    className="line-clamp-2 whitespace-pre-wrap font-mono text-caption text-muted-foreground"
                   >
                     {fragment.trim()}
                   </code>

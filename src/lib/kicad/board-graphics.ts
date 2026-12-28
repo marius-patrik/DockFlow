@@ -12,6 +12,8 @@
 export {
   analyseOutline,
   arcPoints,
+  BOARD_TEXT_FONT_SIZE_MM,
+  BOARD_TEXTBOX_FONT_SIZE_MM,
   barcodeModules,
   code39Modules,
   convertGraphicToOutline,

@@ -23,7 +23,7 @@ function Badge({ kind }: { kind: 'explicit' | 'clean' | null }) {
   const { t } = useTranslation();
   if (!kind) return null;
   return (
-    <span className="rounded border px-1 text-[10px] font-medium uppercase text-muted-foreground">
+    <span className="rounded border px-1 text-mini font-medium uppercase text-muted-foreground">
       {t(kind === 'explicit' ? 'music.enrichExplicit' : 'music.enrichClean')}
     </span>
   );
@@ -86,7 +86,7 @@ export function MusicEnrichmentView({
           if (artistInput.trim()) openArtist(artistInput.trim());
         }}
       >
-        <label className="flex min-w-56 flex-1 items-center gap-2 rounded-md border px-2 py-1.5">
+        <label className="flex min-w-56 flex-1 items-center gap-2 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50">
           <Search className="size-4 text-muted-foreground" />
           <input
             value={artistInput}
@@ -211,7 +211,7 @@ export function MusicEnrichmentView({
               </p>
               {data.bio && <p className="mt-1 text-sm">{data.bio}</p>}
               {(data.bioSource || data.source) && (
-                <p className="mt-1 text-[11px] text-muted-foreground">
+                <p className="mt-1 text-caption text-muted-foreground">
                   {[data.bioSource, data.imageSource, data.source].filter(Boolean).join(' · ')}
                 </p>
               )}
@@ -354,7 +354,7 @@ export function MusicEnrichmentView({
                         alt={image.types.join(', ')}
                         className="size-20 rounded object-cover"
                       />
-                      <span className="block max-w-20 truncate text-[11px] text-muted-foreground">
+                      <span className="block max-w-20 truncate text-caption text-muted-foreground">
                         {image.types.join(', ') || image.comment}
                       </span>
                     </a>

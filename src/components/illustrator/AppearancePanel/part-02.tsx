@@ -438,7 +438,7 @@ export function AppearanceStack({
           Reset default appearance
         </Button>
       </div>
-      <p className="text-[11px] text-muted-foreground">
+      <p className="text-caption text-muted-foreground">
         Drag rows to restack (Alt-drag duplicates). Group/layer fills and strokes paint over the
         contained artwork.
       </p>

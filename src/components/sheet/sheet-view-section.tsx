@@ -5,7 +5,8 @@ import { toast } from '@/components/ui/toast';
 import type { SheetWorkbook } from '@/lib/sheet-model';
 
 const headCls = 'px-1 pt-3 text-xs font-medium text-muted-foreground';
-const btnCls = 'rounded-md border px-2 py-1 text-xs hover:bg-accent';
+const btnCls =
+  'inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 text-xs font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50';
 const inputCls = 'w-full rounded-md border bg-transparent px-2 py-1 text-xs';
 
 export type ViewAction =

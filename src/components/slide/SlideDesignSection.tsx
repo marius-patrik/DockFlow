@@ -35,7 +35,8 @@ import type { Slide, SlideBackgroundFill, SlideDeck, SlideShape } from '@/lib/sl
 import { useTRPC } from '@/lib/trpc';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
-const buttonClass = 'rounded-md border px-2 py-1 text-left hover:bg-accent';
+const buttonClass =
+  'inline-flex h-7 w-full items-center justify-start gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 text-left text-xs font-medium whitespace-normal transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50';
 
 export interface SlideDesignSectionProps {
   deck: SlideDeck;
@@ -128,12 +129,12 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
                 style={{ background: theme.background, color: theme.text }}
               >
                 <span
-                  className="block truncate text-[11px] font-bold"
+                  className="block truncate text-caption font-bold"
                   style={{ fontFamily: theme.headingFont }}
                 >
                   {theme.name}
                 </span>
-                <span className="block truncate text-[10px]" style={{ fontFamily: theme.bodyFont }}>
+                <span className="block truncate text-mini" style={{ fontFamily: theme.bodyFont }}>
                   Aa
                 </span>
                 <span className="mt-0.5 block h-1 rounded" style={{ background: theme.accent }} />
@@ -259,7 +260,7 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
       </h4>
       <div className="grid grid-cols-2 gap-1">
         {THEME_COLOR_SLOTS.map((slot, i) => (
-          <div key={slot} className="flex flex-col gap-0.5 text-[11px] text-muted-foreground">
+          <div key={slot} className="flex flex-col gap-0.5 text-caption text-muted-foreground">
             {slot}
             <ColorPicker
               value={themeColors(deck.theme)[i] ?? '#000000'}
@@ -613,7 +614,10 @@ export function SlideDesignSection(props: SlideDesignSectionProps) {
         {t('slide.designIdeas', { defaultValue: 'Design ideas' })}
       </h4>
       {ideas.slice(0, 5).map((idea) => (
-        <div key={idea.id} className="rounded-md border px-2 py-1">
+        <div
+          key={idea.id}
+          className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+        >
           <p className="text-sm font-medium">{idea.title}</p>
           <p className="text-xs text-muted-foreground">{idea.detail}</p>
           <div className="mt-1 flex gap-1">

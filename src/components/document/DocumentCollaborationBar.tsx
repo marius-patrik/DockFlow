@@ -152,7 +152,7 @@ export function DocumentCollaborationBar({
         <span
           role="img"
           aria-label={author.name}
-          className="flex size-6 items-center justify-center rounded-full text-[10px] font-semibold text-white"
+          className="flex size-6 items-center justify-center rounded-full text-mini font-semibold text-white"
           style={{ background: author.colour }}
         >
           {author.name.slice(0, 2).toUpperCase()}

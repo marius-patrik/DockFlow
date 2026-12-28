@@ -224,14 +224,20 @@ export const videoExtensionProcedures = {
     }),
 };
 
+/** Remote-control page type sizes (px): standalone phone page, sized
+ * for touch rather than the UI type scale. */
+const REMOTE_PAGE_TITLE_FONT_SIZE_PX = 18;
+const REMOTE_PAGE_BUTTON_FONT_SIZE_PX = 16;
+const REMOTE_PAGE_STATUS_FONT_SIZE_PX = 14;
+
 const REMOTE_PAGE = (code: string, token: string) => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dockflow Video remote</title>
 <style>body{font-family:system-ui;background:#111;color:#eee;margin:0;padding:24px}
-h1{font-size:18px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:420px}
-button{padding:18px 8px;font-size:16px;border-radius:12px;border:1px solid #444;background:#222;color:#eee}
-button:active{background:#333}#status{margin-top:16px;color:#aaa;font-size:14px}</style></head>
+h1{font-size:${REMOTE_PAGE_TITLE_FONT_SIZE_PX}px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:420px}
+button{padding:18px 8px;font-size:${REMOTE_PAGE_BUTTON_FONT_SIZE_PX}px;border-radius:12px;border:1px solid #444;background:#222;color:#eee}
+button:active{background:#333}#status{margin-top:16px;color:#aaa;font-size:${REMOTE_PAGE_STATUS_FONT_SIZE_PX}px}</style></head>
 <body><h1>Dockflow Video remote · ${code}</h1>
 <div class="grid">
 <button data-cmd="previous">⏮ Prev</button><button data-cmd="toggle">⏯ Play/Pause</button><button data-cmd="next">Next ⏭</button>

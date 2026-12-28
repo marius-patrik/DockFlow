@@ -63,7 +63,7 @@ export function DiagramNodeView({ id, data, selected }: NodeProps<DNode>) {
               isGroup
                 ? 'items-start justify-start pt-2'
                 : 'items-center justify-center text-center',
-              data.shape === 'diamond' && 'px-[18%]',
+              data.shape === 'diamond' && 'px-(--diagram-diamond-inset)',
               data.shape === 'database' && 'pt-4',
             )}
           >

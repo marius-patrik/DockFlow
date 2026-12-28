@@ -2,6 +2,7 @@ import { Circle, Square, Trash2 } from 'lucide-react';
 import { type Dispatch, type MutableRefObject, type SetStateAction, useRef } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { CAD_SKETCH_ENTITY_STROKE_WIDTH_MM } from '@/lib/cad/canvas-stroke-widths';
 import { snapSketchPoint } from '@/lib/cad/customisation';
 import {
   type CadConstraint,
@@ -184,7 +185,7 @@ export function CadSketchCanvas({
                     r={entity.r}
                     fill="none"
                     stroke={stroke}
-                    strokeWidth={1.4}
+                    strokeWidth={CAD_SKETCH_ENTITY_STROKE_WIDTH_MM}
                     {...entityProps}
                   />
                 ) : entity.type === 'line' ? (
@@ -194,7 +195,7 @@ export function CadSketchCanvas({
                     x2={entity.x2}
                     y2={-entity.y2}
                     stroke={stroke}
-                    strokeWidth={1.4}
+                    strokeWidth={CAD_SKETCH_ENTITY_STROKE_WIDTH_MM}
                     {...entityProps}
                   />
                 ) : (
@@ -202,7 +203,7 @@ export function CadSketchCanvas({
                     d={`M ${entity.x1} ${-entity.y1} Q ${entity.xm} ${-entity.ym} ${entity.x2} ${-entity.y2}`}
                     fill="none"
                     stroke={stroke}
-                    strokeWidth={1.4}
+                    strokeWidth={CAD_SKETCH_ENTITY_STROKE_WIDTH_MM}
                     {...entityProps}
                   />
                 )}

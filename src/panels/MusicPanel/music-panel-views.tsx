@@ -208,7 +208,7 @@ export function MusicPanelViews({ ctx }: { ctx: MusicPanelContext }) {
             <button
               key={format}
               type="button"
-              className="rounded-md border px-2 py-1 text-sm"
+              className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
               onClick={() =>
                 exportPlaylist.mutate(
                   { id: activePlaylist.id, format },
@@ -249,7 +249,7 @@ export function MusicPanelViews({ ctx }: { ctx: MusicPanelContext }) {
                 <p className="truncate text-sm font-medium">
                   {track.title}
                   {track.explicitness && (
-                    <span className="ml-2 rounded border px-1 text-[10px] uppercase text-muted-foreground">
+                    <span className="ml-2 rounded border px-1 text-mini uppercase text-muted-foreground">
                       {track.explicitness === 'explicit'
                         ? t('music.enrichExplicit')
                         : t('music.enrichClean')}

@@ -72,7 +72,7 @@ export function StructurePanel({
   );
   const activeLayer =
     doc.layers.find((l) => l.id === doc.activeLayerId) ?? doc.layers[0] ?? defaultLayer();
-  const small = 'h-6 px-1.5 text-[11px]';
+  const small = 'h-6 px-1.5 text-caption';
   return (
     <div>
       <section className={panelSection} aria-label="Artboards">

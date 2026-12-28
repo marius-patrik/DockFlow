@@ -209,7 +209,7 @@ export function ProjectList({
         <Button size="sm" className="h-7" type="submit" disabled={create.isPending}>
           <Plus className="size-3.5" /> {t('repository.projectsPage.create')}
         </Button>
-        <span className="text-[11px] text-muted-foreground">
+        <span className="text-caption text-muted-foreground">
           {scope === 'repo'
             ? t('repository.projectsPage.createHintRepo')
             : scope === 'owner'
@@ -263,7 +263,7 @@ export function ProjectList({
               >
                 <span className="flex min-w-0 flex-wrap items-center gap-2">
                   <span className="min-w-0 truncate text-sm font-medium">{project.title}</span>
-                  <Badge variant="secondary" className="text-[10px]">
+                  <Badge variant="secondary" className="text-mini">
                     #{project.number}
                   </Badge>
                   {project.closed ? (
@@ -275,7 +275,7 @@ export function ProjectList({
                   {project.template ? (
                     <Badge variant="outline">{t('repository.projectsPage.templateBadge')}</Badge>
                   ) : null}
-                  <span className="ml-auto text-[11px] text-muted-foreground">
+                  <span className="ml-auto text-caption text-muted-foreground">
                     {t('repository.projectsPage.itemsUpdated', {
                       count: project.itemCount,
                       time: relativeTime(project.updatedAt),

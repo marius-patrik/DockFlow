@@ -179,7 +179,7 @@ export function ContextChips() {
         ))}
       </div>
       {expanded ? (
-        <pre className="max-h-48 overflow-auto rounded-md border border-border bg-muted/30 p-2 text-[11px] whitespace-pre-wrap">
+        <pre className="max-h-48 overflow-auto rounded-md border border-border bg-muted/30 p-2 text-caption whitespace-pre-wrap">
           {renderContextItems(chips.filter((chip) => chip.id === expanded))}
         </pre>
       ) : null}

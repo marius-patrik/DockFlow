@@ -127,6 +127,7 @@
     --dock-shadow: none;
     --menu-shadow: none;
     --popover-shadow: none;
+    --scroll-shadow-color: transparent;
   }
 
   /* Focus must survive colour forcing: a real outline, never a

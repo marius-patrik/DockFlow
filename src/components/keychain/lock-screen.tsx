@@ -178,7 +178,7 @@ export function LockScreen({
               autoFocus
               autoComplete="off"
               placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"
-              className="font-mono text-[13px]"
+              className="font-mono text-sm"
               value={recoveryKey}
               onChange={(event) => setRecoveryKey(event.target.value)}
             />

@@ -43,7 +43,8 @@ export function saveEditingPrefs(prefs: SlideEditingPrefs) {
 }
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
-const buttonClass = 'rounded-md border px-2 py-1 disabled:opacity-50';
+const buttonClass =
+  'inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 text-xs font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50';
 
 function Check({
   label,

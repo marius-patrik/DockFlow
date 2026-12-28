@@ -22,8 +22,10 @@ import type { Slide, SlideDeck, SlideShape } from '@/lib/slide-model';
 import type { AlignMode, ArrangeMode } from '@/lib/slide-operations';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
-const btnClass = 'rounded-md border px-2 py-1 text-xs disabled:opacity-50';
-const activeBtn = 'rounded-md border px-2 py-1 text-xs bg-accent font-medium';
+const btnClass =
+  'inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 text-xs font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50';
+const activeBtn =
+  'inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs bg-accent font-medium';
 const RECENT_KEY = 'dockflow-slide-recent-shapes';
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
@@ -174,7 +176,7 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
           <button
             key={entry.preset}
             type="button"
-            className="flex flex-col items-center gap-1 rounded-md border px-1 py-1.5 text-[10px] leading-tight"
+            className="flex flex-col items-center gap-1 rounded-md border px-1 py-1.5 text-mini leading-compact"
             onClick={() => insert(entry.preset)}
           >
             <span
@@ -205,7 +207,7 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
                   key={style.id}
                   type="button"
                   aria-pressed={selected.quickStyle === style.id}
-                  className={`flex flex-col items-center gap-1 rounded-md border px-1 py-1.5 text-[10px] leading-tight ${selected.quickStyle === style.id ? 'bg-accent font-medium' : ''}`}
+                  className={`flex flex-col items-center gap-1 rounded-md border px-1 py-1.5 text-mini leading-compact ${selected.quickStyle === style.id ? 'bg-accent font-medium' : ''}`}
                   onClick={() => shape(patch)}
                 >
                   <span
@@ -311,7 +313,7 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
             </>
           )}
           {selected.fillType === 'picture' && (
-            <label className="flex cursor-pointer items-center gap-2 rounded-md border px-2 py-1.5 text-sm">
+            <label className="flex cursor-pointer items-center gap-2 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm">
               Choose picture…
               <input
                 type="file"

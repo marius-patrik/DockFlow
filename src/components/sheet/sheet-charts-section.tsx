@@ -12,10 +12,12 @@ import {
   listCharts,
 } from '@/lib/sheet-charts';
 import type { SheetChart, SheetChartType, SheetWorkbook } from '@/lib/sheet-model';
+import { SHEET_CHART_LINE_STROKE_WIDTH } from '@/lib/svg-preview-stroke-widths';
 
 const inputCls = 'w-full rounded-md border bg-transparent px-2 py-1 text-xs';
 const headCls = 'px-1 pt-3 text-xs font-medium text-muted-foreground';
-const btnCls = 'rounded-md border px-2 py-1 text-xs hover:bg-accent';
+const btnCls =
+  'inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 text-xs font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50';
 /** Base icon-size token only (max-3-sizes rule). */
 const iconCls = 'size-4';
 
@@ -304,7 +306,7 @@ function CartesianPreview({ data, width, height, label }: PreviewProps) {
             d={path}
             fill="none"
             stroke={series.color}
-            strokeWidth={2}
+            strokeWidth={SHEET_CHART_LINE_STROKE_WIDTH}
           />,
         );
       if (family === 'scatter' || data.type === 'lineMarkers')
@@ -380,7 +382,7 @@ function ChartPreview({ data }: { data: ChartData }) {
   const legend =
     data.legend === 'none' ? null : (
       <div
-        className={`flex flex-wrap gap-2 text-[11px] ${
+        className={`flex flex-wrap gap-2 text-caption ${
           data.legend === 'left' || data.legend === 'right' ? 'flex-col' : 'justify-center'
         }`}
       >
@@ -415,7 +417,7 @@ function ChartPreview({ data }: { data: ChartData }) {
       {data.legend === 'bottom' ? legend : null}
       {data.series.map((series) =>
         series.trendline?.equation || series.trendline?.rSquared !== undefined ? (
-          <p key={series.name} className="text-[11px] text-muted-foreground">
+          <p key={series.name} className="text-caption text-muted-foreground">
             {series.name}: {series.trendline.equation ?? ''}
             {series.trendline.rSquared !== undefined
               ? ` R² = ${Math.round(series.trendline.rSquared * 10000) / 10000}`
@@ -511,7 +513,7 @@ export function SheetChartsSection(props: Props) {
   const toggle = (label: string, active: boolean, onClick: () => void) => (
     <button
       type="button"
-      className={`${btnCls} ${active ? 'bg-accent' : ''}`}
+      className={`${btnCls} ${active ? 'bg-(--highlight-fill)' : ''}`}
       aria-pressed={active}
       onClick={onClick}
     >

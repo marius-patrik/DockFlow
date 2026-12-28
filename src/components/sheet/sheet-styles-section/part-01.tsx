@@ -14,7 +14,8 @@ import { MergeControls, NamedStyleGallery, StyleGallery } from './part-02';
 
 export const inputCls = 'w-full rounded-md border bg-transparent px-2 py-1 text-xs';
 export const headCls = 'px-1 pt-3 text-xs font-medium text-muted-foreground';
-export const btnCls = 'rounded-md border px-2 py-1 text-xs hover:bg-accent';
+export const btnCls =
+  'inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 text-xs font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50';
 export const DENSITY_KEY = 'dockflow-sheet-styles-density';
 export const CATEGORIES = [
   'goodBadNeutral',

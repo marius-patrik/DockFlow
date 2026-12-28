@@ -175,8 +175,8 @@ export function ProjectItemCard({
       >
         {item.content.title}
       </button>
-      <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
-        <Badge variant="secondary" className="text-[10px]">
+      <div className="flex flex-wrap items-center gap-1.5 text-caption text-muted-foreground">
+        <Badge variant="secondary" className="text-mini">
           {projectKindLabel(t, item.content.kind)}
           {item.content.number ? ` #${item.content.number}` : ''}
         </Badge>

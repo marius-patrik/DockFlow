@@ -613,7 +613,7 @@ export function TerminalPanel() {
             aria-label={t('panelUx.terminalFind')}
             className="h-7 w-44 rounded-md border border-border bg-background px-2 text-xs outline-none focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50"
           />
-          <span role="status" className="min-w-14 text-center text-[11px] text-muted-foreground">
+          <span role="status" className="min-w-14 text-center text-caption text-muted-foreground">
             {findQuery
               ? findMatches.length > 0
                 ? t('panelUx.terminalFindCount', {

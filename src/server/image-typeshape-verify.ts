@@ -29,6 +29,9 @@ import {
 import type { ImageDocument } from './image-core';
 import { renderShapeLayer, renderTextLayer, wrapParagraph } from './image-type-shape';
 
+/** Character-metrics probe input size (px). */
+const CHARACTER_METRICS_PROBE_FONT_SIZE_PX = 20;
+
 export async function typeShapeReport(doc: ImageDocument) {
   const textLayers = doc.layers.filter((l) => l.kind === 'text' && l.text);
   const shapeLayers = doc.layers.filter((l) => l.kind === 'shape' && l.shape);
@@ -144,7 +147,7 @@ export function typeShapeProbe(id: string): ProbeResult {
       const m = characterMetrics({
         measuredWidth: 100,
         glyphCount: 5,
-        fontSize: 20,
+        fontSize: CHARACTER_METRICS_PROBE_FONT_SIZE_PX,
         tracking: 2,
         leadingMultiple: 1.5,
         baselineShift: 3,
@@ -159,7 +162,7 @@ export function typeShapeProbe(id: string): ProbeResult {
           near(m.leadingPx, 30) &&
           near(m.baselineY, 27) &&
           caps === 'Hello World' &&
-          near(capsFontSize(20, 'small'), 16),
+          near(capsFontSize(CHARACTER_METRICS_PROBE_FONT_SIZE_PX, 'small'), 16),
         `advance ${m.advance}, leading ${m.leadingPx}, baseline ${m.baselineY}, caps "${caps}"`,
       );
     }

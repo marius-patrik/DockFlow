@@ -309,11 +309,7 @@ function ReleaseCompare({
             ) : null}
             <div className="flex flex-wrap gap-1">
               {compare.data.files.slice(0, 30).map((file) => (
-                <Badge
-                  key={file.filename}
-                  variant="outline"
-                  className="px-1.5 font-mono text-[10px]"
-                >
+                <Badge key={file.filename} variant="outline" className="px-1.5 font-mono text-mini">
                   {file.filename} +{file.additions} −{file.deletions}
                 </Badge>
               ))}

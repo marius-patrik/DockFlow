@@ -198,7 +198,7 @@ export function DocumentSmartArtBar({ editor, onClose }: { editor: Editor; onClo
               className="min-h-0 w-full flex-1"
               src={`data:image/svg+xml;utf8,${encodeURIComponent(smartArtSvg(defaultSmartArt(entry.id)))}`}
             />
-            <span className="text-[10px] text-muted-foreground">{entry.id}</span>
+            <span className="text-mini text-muted-foreground">{entry.id}</span>
           </button>
         ))}
       </div>

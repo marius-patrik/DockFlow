@@ -49,7 +49,7 @@ export function MusicSidebarSection() {
     <div className="flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden">
       <div className="flex shrink-0 items-center gap-1 px-2 py-1">
         <Music2 className="size-4 shrink-0 text-muted-foreground" />
-        <span className="min-w-0 flex-1 truncate text-[13px]">
+        <span className="min-w-0 flex-1 truncate text-sm">
           {snapshot ? formatNowPlaying(snapshot) : t('music.shellNothingPlaying')}
         </span>
         <button
@@ -85,7 +85,7 @@ export function MusicSidebarSection() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={t('music.searchLibrary')}
-          className="w-full rounded-md border bg-background px-2 py-1 text-[13px]"
+          className="w-full rounded-md border bg-background px-2 py-1 text-sm"
         />
       </div>
       <ScrollArea className="min-h-0 min-w-0 flex-1">
@@ -103,10 +103,10 @@ export function MusicSidebarSection() {
                   openPanel('music');
                   requestMusicPlayback({ trackIds: [track.id], label: track.title });
                 }}
-                className="flex w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 text-left text-[13px] hover:bg-accent"
+                className="flex w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 text-left text-sm hover:bg-accent"
               >
                 <span className="min-w-0 flex-1 truncate">{track.title}</span>
-                <span className="min-w-0 truncate text-[11px] text-muted-foreground">
+                <span className="min-w-0 truncate text-caption text-muted-foreground">
                   {track.artist}
                 </span>
               </button>

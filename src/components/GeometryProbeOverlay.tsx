@@ -173,7 +173,7 @@ export function GeometryProbeOverlay({
         .map((m) => (
           <span
             key={m.id}
-            className="absolute -translate-x-1/2 -translate-y-1/2 rounded px-0.5 font-mono text-micro leading-tight font-semibold whitespace-nowrap"
+            className="absolute -translate-x-1/2 -translate-y-1/2 rounded px-0.5 font-mono text-micro leading-compact font-semibold whitespace-nowrap"
             style={{
               left: (m.segment.x1 + m.segment.x2) / 2,
               top: (m.segment.y1 + m.segment.y2) / 2,

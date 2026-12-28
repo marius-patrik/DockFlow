@@ -218,7 +218,7 @@ export function MusicCreationView() {
               <button
                 type="button"
                 disabled={busy || selectedTrackId === null}
-                className="flex items-center gap-1 rounded-md border px-2 py-1.5 text-sm disabled:opacity-50"
+                className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm disabled:opacity-50"
                 onClick={() => {
                   if (selectedTrackId === null) return;
                   clip.mutate(
@@ -243,7 +243,7 @@ export function MusicCreationView() {
               <button
                 type="button"
                 disabled={busy || selectedTrackId === null}
-                className="flex items-center gap-1 rounded-md border px-2 py-1.5 text-sm disabled:opacity-50"
+                className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm disabled:opacity-50"
                 onClick={() => {
                   if (selectedTrackId === null) return;
                   convert.mutate(
@@ -319,7 +319,7 @@ export function MusicCreationView() {
               <button
                 type="button"
                 disabled={busy || selectedPlaylistId === null}
-                className="flex items-center gap-1 rounded-md border px-2 py-1.5 text-sm disabled:opacity-50"
+                className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm disabled:opacity-50"
                 onClick={() => {
                   if (selectedPlaylistId === null) return;
                   mixtape.mutate(

@@ -86,7 +86,7 @@ export function JobDetail({ fullName, job }: { fullName: string; job: JobShape }
                 >
                   <Badge
                     variant={annotation.level === 'failure' ? 'destructive' : 'secondary'}
-                    className="mr-2 px-1.5 text-[10px]"
+                    className="mr-2 px-1.5 text-mini"
                   >
                     {annotation.level === 'failure'
                       ? t('repository.actions.levelFailure')
@@ -159,7 +159,7 @@ export function JobDetail({ fullName, job }: { fullName: string; job: JobShape }
                   })}
                 </p>
               ) : null}
-              <pre className="max-h-96 min-w-0 overflow-auto rounded-md bg-muted/50 p-2 font-mono text-[11px] break-all whitespace-pre-wrap">
+              <pre className="max-h-96 min-w-0 overflow-auto rounded-md bg-muted/50 p-2 font-mono text-caption break-all whitespace-pre-wrap">
                 {visibleLog || t('repository.actions.noMatchingLogLines')}
               </pre>
             </>

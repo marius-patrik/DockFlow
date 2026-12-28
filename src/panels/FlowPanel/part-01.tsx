@@ -668,7 +668,7 @@ export function FlowPanel() {
                     // same value/onChange, so the swap is seamless.
                     <textarea
                       aria-label="Diagram code"
-                      className="h-full w-full resize-none bg-transparent p-3 font-mono text-[13px] leading-5 outline-none"
+                      className="h-full w-full resize-none bg-transparent p-3 font-mono text-sm leading-row outline-none"
                       value={code}
                       spellCheck={false}
                       onChange={(event) => updateCurrent({ code: event.target.value })}

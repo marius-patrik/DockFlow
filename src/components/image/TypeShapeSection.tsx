@@ -11,7 +11,9 @@ const hexToRgb = (hex: string) => {
   return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
 };
 const inputCls = 'w-full rounded border bg-transparent px-1 py-0.5 text-xs';
-const labelCls = 'text-[11px] opacity-70';
+const labelCls = 'text-caption opacity-70';
+/** New text layer size (px, document content). */
+const DEFAULT_TEXT_LAYER_FONT_SIZE_PX = 48;
 
 /** Slice 6 panel section: type layers, shape layers, frames, work paths,
  * font/glyph browser. All rendering is server-side (image.* procedures). */
@@ -43,7 +45,7 @@ export function TypeShapeSection({
   const [textForm, setTextForm] = useState({
     text: 'Type here',
     fontFamily: 'Noto Sans',
-    fontSize: 48,
+    fontSize: DEFAULT_TEXT_LAYER_FONT_SIZE_PX,
     x: 40,
     y: 40,
     boxWidth: 0,

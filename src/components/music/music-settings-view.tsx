@@ -465,7 +465,7 @@ export function MusicSettingsView({
             <button
               type="button"
               onClick={() => onApplyEqPreset(preset.gains)}
-              className="min-w-0 flex-1 truncate rounded-md border px-2 py-1.5 text-left hover:bg-muted"
+              className="min-w-0 flex-1 truncate inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-left hover:bg-muted"
             >
               {preset.name}
             </button>

@@ -227,7 +227,7 @@ export function MusicQueueView({
               <span className="block truncate text-sm">
                 {item.title}
                 {prefs.showOriginBadges && item.origin === 'queued' && (
-                  <span className="ml-2 rounded-full border px-1.5 py-0.5 text-[10px] font-normal text-muted-foreground">
+                  <span className="ml-2 rounded-full border px-1.5 py-0.5 text-mini font-normal text-muted-foreground">
                     {t('music.queueQueuedBadge')}
                   </span>
                 )}

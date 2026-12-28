@@ -134,7 +134,7 @@ export function StyleGallery({ categories, cellStyles, styleName, onPick }: Styl
       ) : null}
       {categories.map((category) => (
         <div key={category} className="flex flex-col gap-1">
-          <p className="px-1 text-[11px] text-muted-foreground">{category}</p>
+          <p className="px-1 text-caption text-muted-foreground">{category}</p>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(72px,1fr))] gap-1">
             {cellStyles
               .filter((style) => style.category === category)

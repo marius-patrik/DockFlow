@@ -199,7 +199,10 @@ export function LibrariesPanel({ accountKey }: { accountKey: string }) {
         </div>
         <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-1">
           {(search.data ?? []).slice(0, 60).map((item) => (
-            <div key={item.libId} className="flex items-start gap-1 rounded-md border px-2 py-1.5">
+            <div
+              key={item.libId}
+              className="flex items-start gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+            >
               <button
                 type="button"
                 className="min-w-0 flex-1 text-left"
@@ -426,7 +429,7 @@ export function LibrariesPanel({ accountKey }: { accountKey: string }) {
           return (
             <div
               key={pkg.identifier}
-              className="flex items-center gap-2 rounded-md border px-2 py-1.5 text-sm"
+              className="flex items-center gap-2 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
             >
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium">

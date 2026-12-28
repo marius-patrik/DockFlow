@@ -389,7 +389,7 @@ export function NotificationsStatusElement({ region }: StatusElementProps) {
           {unread > 0 ? (
             <span
               data-notification-unread={unread}
-              className="absolute top-0.5 right-0.5 flex min-w-3.5 items-center justify-center rounded-full bg-primary px-0.5 text-micro leading-3.5 font-medium text-primary-foreground"
+              className="absolute top-0.5 right-0.5 flex min-w-3.5 items-center justify-center rounded-full bg-primary px-0.5 text-micro leading-badge font-medium text-primary-foreground"
             >
               {unread > 99 ? '99+' : unread}
             </span>

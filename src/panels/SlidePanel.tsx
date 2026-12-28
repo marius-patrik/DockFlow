@@ -289,7 +289,7 @@ export function SlidePanel() {
           >
             <div
               key={slide.id}
-              className="relative w-full max-w-[1600px] self-center"
+              className="relative w-full max-w-(--layout-slide-max-width) self-center"
               style={showZoom ? { transform: 'scale(1.6)', transformOrigin: 'center' } : undefined}
               onPointerDown={(e) => {
                 if (showTool !== 'pen' && showTool !== 'highlighter' && showTool !== 'eraser')
@@ -531,7 +531,7 @@ export function SlidePanel() {
         <div className="flex gap-1">
           <button
             type="button"
-            className="flex-1 rounded-md border px-2 py-1 text-xs"
+            className="flex-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs"
             onClick={() => {
               mutate({
                 ...deck,
@@ -548,7 +548,7 @@ export function SlidePanel() {
           </button>
           <button
             type="button"
-            className="flex-1 rounded-md border px-2 py-1 text-xs"
+            className="flex-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs"
             disabled={deck.slides.length <= 1}
             onClick={() => {
               mutate({ ...deck, slides: deck.slides.filter((_, i) => i !== slideIndex) });
@@ -558,7 +558,7 @@ export function SlidePanel() {
             Delete
           </button>
         </div>
-        <label className="mt-auto flex cursor-pointer items-center gap-2 rounded-md border px-2 py-1.5 text-sm">
+        <label className="mt-auto flex cursor-pointer items-center gap-2 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm">
           <ImagePlus className="h-4 w-4" /> Insert image
           <input
             type="file"

@@ -38,6 +38,21 @@
   /* Mirrors BREAKPOINT_MIN_WIDTH.standard (src/lib/responsive/resolve-breakpoint.ts):
      max-standard: sheds below the standard window width. */
   --breakpoint-standard: 960px;
+  /* Status-bar priority shedding tiers (status-item-shed-class.ts). */
+  --breakpoint-status-shed-sm: 560px;
+  --breakpoint-status-shed-md: 760px;
+  --breakpoint-status-shed-lg: 980px;
+  /* Named layout sizes: content-driven widths/heights that are not
+     spacing-scale steps. */
+  --layout-slide-max-width: 1600px;
+  --layout-music-stats-min-width: 560px;
+  --layout-projects-table-min-width: 640px;
+  --row-music-compact-height: 40px;
+  --row-music-height: 52px;
+  --qr-code-size: 120px;
+  --input-group-button-inset: -0.3rem;
+  --input-group-kbd-inset: -0.15rem;
+  --diagram-diamond-inset: 18%;
   --text-micro: calc(9 / 14 * 1rem);
   --text-mini: calc(10 / 14 * 1rem);
   --text-caption: calc(11 / 14 * 1rem);
@@ -59,6 +74,9 @@
   --text-4xl--line-height: 1.2;
   --text-display: calc(40 / 14 * 1rem);
   --text-display--line-height: 1.15;
+  /* Relative step for inline code / document header-footer text,
+     sized against the surrounding document text, not the UI root. */
+  --text-relative-sm: 0.85em;
   /* Weight / tracking / leading tokens: Tailwind's font-*, tracking-*
      and leading-* utilities resolve through these vars, so a profile
      layer or theme-editor override re-weights/re-tracks the whole UI
@@ -77,11 +95,20 @@
   --tracking-label: 0em;
   --tracking-body: 0em;
   --tracking-code: 0.2em;
+  --tracking-spread: 0.5em;
   --leading-ui: 1.4;
   --leading-prose: 1.625;
   --leading-code: 1.5;
   --leading-list: 1.45;
   --leading-flat: 1;
+  --leading-compact: 1.25;
+  --leading-kbd: 1.2;
+  /* Fixed badge/row line boxes: count badges and single-line rows
+     keep a stable height regardless of the text step inside. */
+  --leading-badge: 0.875rem;
+  --leading-badge-compact: 0.75rem;
+  --leading-caption: 1rem;
+  --leading-row: 1.25rem;
   --font-serif: Georgia, "Times New Roman", serif;
   --font-display: var(--font-sans);
   /* Icon scale: exactly three shared tokens (docs/plans/icon-size-tokens.md).
@@ -567,6 +594,8 @@ svg.lucide.size-4,
   --inspector-section-header-letter-spacing: 0.025em;
   --inspector-section-header-color: var(--muted-foreground);
   --inspector-label-font-size: 0.75rem;
+  --sidebar-menu-button-font-size: 0.8125rem;
+  --account-avatar-fallback-font-size: 0.625rem;
   --inspector-control-radius: var(--radius-sm);
   /* Sidebar material (§M): chains into the shell material; tint
      transparent = stock (shell background shows through). */
@@ -1587,7 +1616,7 @@ html[data-touch-mode="on"] {
   height: var(--list-row-height);
 }
 [data-sidebar="menu-button"] {
-  font-size: 0.8125rem;
+  font-size: var(--sidebar-menu-button-font-size);
 }
 [data-sidebar="menu-button"] > span {
   min-width: 0;
@@ -1813,7 +1842,7 @@ html[data-touch-mode="on"] {
 }
 [data-collapsible="icon"] [data-shell-element="account-menu"] [data-slot="avatar-fallback"] {
   border-radius: 999px;
-  font-size: 0.625rem;
+  font-size: var(--account-avatar-fallback-font-size);
 }
 /* Badges (git count / open dot) have no room in the rail; the tooltip
    and active state carry the information instead. */
@@ -1988,7 +2017,7 @@ html[data-touch-mode="on"] {
 ) {
   flex-wrap: nowrap;
   white-space: nowrap;
-  line-height: 1.25rem;
+  line-height: var(--leading-row);
 }
 :is(
     [data-slot="dropdown-menu-item"],
@@ -2978,7 +3007,7 @@ html[data-tab-style="pill"] {
      6px. */
   --tab-pill-pad: calc((var(--tab-pill-height) - 2 * var(--border-width) - 1rem) / 2);
   --tabbar-control-size: var(--tab-pill-height);
-  --tabbar-control-radius: var(--radius);
+  --tabbar-control-radius: var(--button-radius);
   --tabbar-control-gap: var(--shell-spacing);
 }
 /* Tab height density (editor.tabHeight): shift the pill/control one
@@ -4044,49 +4073,42 @@ html[data-highlight-style="glow"]
 }
 
 /* --- Dockview tab matrix: shape x highlight ---
-   fill + pill/filled: solid highlight surface (the shape's fill, in
-   the highlight colour with its contrast foreground).
-   fill + molded/flat: tinted fill.
-   non-fill + pill/filled: neutral secondary surface, so the line /
-   dot / border / glow is the indication (not a same-colour line on a
-   solid fill). non-fill + molded/flat keep the shape's own active
-   background and just gain the indicator above. */
+   fill + every tab shape: the one --highlight-fill token, identical
+   to sidebar/menu/command active surfaces. non-fill + every shape:
+   transparent surface, so the line/dot/border/glow is the indication,
+   identical to sidebar/menu. */
 html[data-tab-style="pill"]:is([data-highlight-style="fill"], :not([data-highlight-style]))
   :is(.dockview-theme-dark, .dockview-theme-light),
 html[data-tab-style="filled"]:is([data-highlight-style="fill"], :not([data-highlight-style]))
   :is(.dockview-theme-dark, .dockview-theme-light) {
-  --dv-activegroup-visiblepanel-tab-background-color: var(--highlight-color);
-  --dv-activegroup-visiblepanel-tab-color: var(--highlight-solid-foreground);
+  --dv-activegroup-visiblepanel-tab-background-color: var(--highlight-fill);
+  --dv-activegroup-visiblepanel-tab-color: var(--highlight-foreground);
 }
 html[data-tab-style="pill"]:is([data-highlight-style="fill"], :not([data-highlight-style]))
   :is(.dockview-theme-dark, .dockview-theme-light) {
-  --dv-inactivegroup-visiblepanel-tab-background-color: var(--highlight-color);
-  --dv-inactivegroup-visiblepanel-tab-color: var(--highlight-solid-foreground);
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--highlight-fill);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--highlight-foreground);
 }
 html[data-tab-style="filled"]:is([data-highlight-style="fill"], :not([data-highlight-style]))
   :is(.dockview-theme-dark, .dockview-theme-light) {
-  --dv-inactivegroup-visiblepanel-tab-background-color: color-mix(
-    in oklch,
-    var(--highlight-color) 55%,
-    var(--tab-active-background)
-  );
-  --dv-inactivegroup-visiblepanel-tab-color: var(--tab-active-foreground);
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--highlight-fill);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--highlight-foreground);
 }
 /* biome-ignore lint/style/noDescendingSpecificity: tab/highlight styles are mutually exclusive via html dataset attrs; no cascade conflict */
 html[data-tab-style="pill"]:is([data-highlight-style="fill"], :not([data-highlight-style]))
   .dv-tab.dv-active-tab {
-  border-color: var(--highlight-color);
+  border-color: transparent;
 }
 html[data-tab-style="filled"]:is([data-highlight-style="fill"], :not([data-highlight-style]))
   .dv-tab.dv-active-tab
   button:hover {
-  background-color: color-mix(in oklch, var(--highlight-solid-foreground) 22%, transparent);
+  background-color: color-mix(in oklch, var(--highlight-color) 10%, transparent);
 }
 html[data-tab-style="filled"]:is([data-highlight-style="fill"], :not([data-highlight-style]))
   .dv-groupview.dv-active-group
   .dv-tab.dv-active-tab
   [class~="bg-foreground/70"] {
-  background-color: var(--highlight-solid-foreground);
+  background-color: var(--highlight-foreground);
 }
 html[data-tab-style="filled"]:is([data-highlight-style="fill"], :not([data-highlight-style]))
   :is(.dockview-theme-dark, .dockview-theme-light)
@@ -4094,7 +4116,7 @@ html[data-tab-style="filled"]:is([data-highlight-style="fill"], :not([data-highl
   > .dv-tabs-and-actions-container
   .dv-tabs-container
   > .dv-tab.dv-inactive-tab:hover {
-  background-color: color-mix(in oklch, var(--highlight-color) 72%, var(--tab-active-background));
+  background-color: color-mix(in oklch, var(--highlight-color) 10%, transparent);
 }
 html:is([data-tab-style="molded"], [data-tab-style="flat"]):is(
     [data-highlight-style="fill"],
@@ -4110,10 +4132,10 @@ html:is([data-tab-style="pill"], [data-tab-style="filled"])[data-highlight-style
     [data-highlight-style="fill"]
   )
   :is(.dockview-theme-dark, .dockview-theme-light) {
-  --dv-activegroup-visiblepanel-tab-background-color: var(--secondary);
-  --dv-inactivegroup-visiblepanel-tab-background-color: var(--secondary);
-  --dv-activegroup-visiblepanel-tab-color: var(--secondary-foreground);
-  --dv-inactivegroup-visiblepanel-tab-color: var(--secondary-foreground);
+  --dv-activegroup-visiblepanel-tab-background-color: transparent;
+  --dv-inactivegroup-visiblepanel-tab-background-color: transparent;
+  --dv-activegroup-visiblepanel-tab-color: var(--highlight-foreground);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--highlight-foreground);
 }
 html[data-tab-style="pill"][data-highlight-style]:not([data-highlight-style="fill"])
   .dv-tab.dv-active-tab {
@@ -4132,9 +4154,8 @@ html[data-tab-style="filled"][data-highlight-style]:not([data-highlight-style="f
 }
 
 /* Activity bar surfaces: inactive icons dimmed, active icon full
-   foreground with an edge border (VS Code: 2px left, white), badge
-   colours from theme vars. Overrides the generic highlight fill for
-   this surface only, whichever highlight style is active. */
+   foreground; active background/indicator is the shared highlight
+   system above, same as every other surface. */
 [data-pinned-surface="activity-bar"] {
   border-right: var(--activitybar-border-width) solid var(--activitybar-border);
 }
@@ -4174,17 +4195,9 @@ html[data-tab-style="filled"][data-highlight-style]:not([data-highlight-style="f
   color: var(--activitybar-foreground);
   background-color: var(--activitybar-hover-background);
 }
-html[data-highlight-style] [data-pinned-surface="activity-bar"] button[data-highlight-active],
-[data-pinned-surface="activity-bar"] button[data-highlight-active] {
+[data-pinned-surface="activity-bar"] button[data-highlight-active],
+[data-pinned-surface="activity-bar-horizontal"] button[data-highlight-active] {
   color: var(--activitybar-foreground);
-  background-color: var(--activitybar-active-background);
-  /* biome-ignore lint/complexity/noImportantStyles: highlight :is() list specificity outranks surface rules */
-  background-image: none !important;
-  /* biome-ignore lint/complexity/noImportantStyles: highlight :is() list specificity outranks surface rules */
-  box-shadow: inset 2px 0 0 var(--activitybar-active-border) !important;
-}
-[data-pinned-surface="activity-bar"][data-side="right"] button[data-highlight-active] {
-  box-shadow: inset -2px 0 0 var(--activitybar-active-border);
 }
 [data-pinned-surface="activity-bar"] [data-activity-badge],
 [data-pinned-surface="activity-bar-horizontal"] [data-activity-badge] {
@@ -4260,7 +4273,7 @@ html[data-highlight-style] [data-pinned-surface="activity-bar"] button[data-high
   box-shadow: var(--popover-shadow);
   border-style: var(--border-style);
 }
-[data-slot="button"] {
+[data-slot="button"]:not([data-shape="pill"]) {
   border-radius: var(--button-radius);
   border-style: var(--border-style);
 }
@@ -4319,19 +4332,6 @@ html[data-tab-style] .dv-tab.dv-active-tab {
 [data-pinned-surface="activity-bar-horizontal"] button:hover {
   color: var(--activitybar-foreground);
   background-color: var(--activitybar-hover-background);
-}
-html[data-highlight-style]
-  [data-pinned-surface="activity-bar-horizontal"]
-  button[data-highlight-active] {
-  color: var(--activitybar-foreground);
-  background-color: var(--activitybar-active-background);
-  /* biome-ignore lint/complexity/noImportantStyles: highlight :is() list specificity outranks surface rules */
-  background-image: none !important;
-  /* biome-ignore lint/complexity/noImportantStyles: highlight :is() list specificity outranks surface rules */
-  box-shadow: inset 0 -2px 0 var(--activitybar-active-border) !important;
-}
-[data-pinned-surface="activity-bar-horizontal"][data-side="bottom"] button[data-highlight-active] {
-  box-shadow: inset 0 2px 0 var(--activitybar-active-border);
 }
 [data-sidebar-section-header] svg {
   display: var(--sidebar-header-icon-display, inline-block);
@@ -5174,7 +5174,7 @@ html[data-increase-contrast="on"] {
   box-shadow: var(--popover-shadow);
   border-style: var(--transient-border-style);
 }
-[data-slot="button"] {
+[data-slot="button"]:not([data-shape="pill"]) {
   border-radius: var(--button-radius);
   border-style: var(--border-style);
 }
@@ -5442,10 +5442,6 @@ html[data-preview-tab-italic="off"] [data-preview-tab] .italic {
 [data-slot="tabs-trigger"] {
   border-radius: var(--segmented-trigger-radius);
 }
-[data-slot="tabs-trigger"][data-active] {
-  background: var(--segmented-active-background);
-  color: var(--segmented-active-foreground);
-}
 
 /* Menubar items + layout-controls cluster (STYLING-ENGINE §L): font,
    radius and hover from vars in every region; trigger height stays the
@@ -5530,16 +5526,6 @@ html[data-terminal-tabs="off"] .dv-tab:has([data-ctx-panel-id="terminal"]) {
   color: var(--sidebar-section-header-foreground);
   border-bottom: 1px solid var(--sidebar-section-header-border);
 }
-[data-sidebar="menu-button"][data-active="true"] {
-  background-color: var(--list-active-selection-background);
-  color: var(--list-active-selection-foreground);
-}
-[data-sidebar="menu-button"]:hover {
-  background-color: var(--list-inactive-selection-background);
-}
-[data-sidebar="menu-button"]:focus-visible {
-  background-color: var(--list-focus-background);
-}
 [data-slot="input"] {
   background-color: var(--input-background);
 }
@@ -5554,25 +5540,6 @@ html[data-terminal-tabs="off"] .dv-tab:has([data-ctx-panel-id="terminal"]) {
 }
 [data-slot="button"][data-variant="default"]:hover {
   background-color: var(--button-hover-background);
-}
-:is(
-  [data-slot="dropdown-menu-item"],
-  [data-slot="dropdown-menu-checkbox-item"],
-  [data-slot="dropdown-menu-radio-item"],
-  [data-slot="dropdown-menu-sub-trigger"],
-  [data-slot="context-menu-item"],
-  [data-slot="context-menu-checkbox-item"],
-  [data-slot="context-menu-radio-item"],
-  [data-slot="context-menu-sub-trigger"],
-  [data-slot="menubar-item"],
-  [data-slot="menubar-checkbox-item"],
-  [data-slot="menubar-radio-item"],
-  [data-slot="menubar-sub-trigger"]
-)[data-highlighted]:not([data-variant="destructive"]) {
-  background-color: var(--menu-selection-background);
-}
-[data-slot="command-item"][data-selected="true"] {
-  background-color: var(--quick-input-list-focus-background);
 }
 [data-notification-center-header] {
   background-color: var(--notification-center-header-background);
@@ -5635,7 +5602,7 @@ html[data-window-controls="windows"] {
   padding-block: var(--tooltip-kbd-padding-y);
   font-family: var(--font-mono);
   font-size: var(--tooltip-kbd-font-size);
-  line-height: 1.2;
+  line-height: var(--leading-kbd);
   white-space: nowrap;
 }
 
