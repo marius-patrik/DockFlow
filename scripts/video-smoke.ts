@@ -2009,6 +2009,8 @@ check(
       'audioCodecsCatalogue' in videoRouter._def.procedures &&
       'audioCodecPlan' in videoRouter._def.procedures &&
       'audioTrackSelect' in videoRouter._def.procedures,
+  );
+  check(
     'chapters navigation + editions/ordered timeline (§14)',
     chapterNavigation(
       normalizeChapters(

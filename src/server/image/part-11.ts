@@ -1,6 +1,10 @@
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { exportExtrasSummary, searchExportExtrasCases } from '../../lib/image-export-extras';
+import {
+  exportExtrasSummary,
+  lutFormatStatus,
+  searchExportExtrasCases,
+} from '../../lib/image-export-extras';
 import { filtersSummary, searchFiltersCases } from '../../lib/image-filters/catalogue';
 import {
   generatorSummary,
@@ -295,6 +299,9 @@ export const imageProceduresPart11 = {
     .query(({ input }) => ({
       summary: exportExtrasSummary(),
       cases: searchExportExtrasCases(input?.query ?? ''),
+      lutFormats: (['cube', '3dl', 'look', 'icc'] as const).map((format) =>
+        lutFormatStatus(format),
+      ),
     })),
   exportColourLookup: protectedProcedure
     .input(
