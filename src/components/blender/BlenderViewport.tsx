@@ -15,6 +15,7 @@ import { evaluateModifiers } from '@/lib/blender/evaluate-modifiers';
 import { normalizePointCloud } from '@/lib/blender/evaluate-point-cloud';
 import { evaluateSurfaceMesh } from '@/lib/blender/evaluate-surface';
 import { evaluateVolumeMesh } from '@/lib/blender/evaluate-volume';
+import { greasePencilMesh } from '@/lib/blender/grease-pencil';
 import { compositePaintChannel } from '@/lib/blender/images';
 import { linearToHex, materialViewportParams, normalizeMaterials } from '@/lib/blender/materials';
 import { faceNormal, meshEdges } from '@/lib/blender/mesh-operators';
@@ -98,7 +99,9 @@ export function evaluatedMesh(
               object.volume &&
               (object.volume.display === 'mesh' || object.volume.display === 'wire')
             ? evaluateVolumeMesh(object.volume)
-            : null);
+            : object.kind === 'greasePencil' && object.greasePencil
+              ? greasePencilMesh(object.greasePencil, 1, true)
+              : null);
   if (!base) return null;
   if ((object.modifiers?.length ?? 0) === 0) return base;
   const evaluated = evaluateModifiers(base, object.modifiers, {
@@ -483,7 +486,7 @@ export function BlenderViewport(props: Props) {
         const particleSignature = JSON.stringify(
           (doc.particleSystems ?? []).filter((system) => system.objectId === object.id),
         );
-        const signature = `${stateRef.current.particleFrame ?? 30}:${particleSignature}:${editing}:${familySignature}:${latticeSignature}:${volumeSignature}:${JSON.stringify(object.curve ?? null)}:${JSON.stringify(object.surface ?? null)}:${JSON.stringify(object.empty ?? object.light ?? object.camera ?? object.speaker ?? null)}:${JSON.stringify(object.modifiers ?? [])}:${object.kind}:${object.primitive ?? ''}:${object.assetId ?? ''}:${object.color}:${JSON.stringify(object.materialSlots ?? [])}:${JSON.stringify(doc.materials ?? [])}:${JSON.stringify(doc.images ?? [])}:${object.id === selected}:${object.id === selected ? (stateRef.current.paintWeightGroup ?? '') : ''}:${palette.selection}:${palette.lightHelper}:${palette.cameraHelper}`;
+        const signature = `${stateRef.current.particleFrame ?? 30}:${particleSignature}:${editing}:${familySignature}:${latticeSignature}:${volumeSignature}:${JSON.stringify(object.curve ?? null)}:${JSON.stringify(object.surface ?? null)}:${JSON.stringify(object.greasePencil ?? null)}:${JSON.stringify(object.empty ?? object.light ?? object.camera ?? object.speaker ?? null)}:${JSON.stringify(object.modifiers ?? [])}:${object.kind}:${object.primitive ?? ''}:${object.assetId ?? ''}:${object.color}:${JSON.stringify(object.materialSlots ?? [])}:${JSON.stringify(doc.materials ?? [])}:${JSON.stringify(doc.images ?? [])}:${object.id === selected}:${object.id === selected ? (stateRef.current.paintWeightGroup ?? '') : ''}:${palette.selection}:${palette.lightHelper}:${palette.cameraHelper}`;
         if (node.userData.signature !== signature || node.userData.meshData !== object.mesh) {
           node.userData.signature = signature;
           node.userData.meshData = object.mesh;
