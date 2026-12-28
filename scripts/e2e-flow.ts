@@ -54,22 +54,44 @@ try {
   const bodyText = () => page.evaluate(() => document.body?.textContent ?? '').catch(() => '');
   const pageErrors: string[] = [];
   page.on('pageerror', (error: Error) => pageErrors.push(String(error).slice(0, 200)));
+  const authResponses: string[] = [];
+  page.on('response', (response: { url: () => string; status: () => number }) => {
+    if (response.url().includes('/api/auth/'))
+      authResponses.push(`${response.status()} ${response.url().split('/api/auth/')[1]}`);
+  });
 
   await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 180_000 });
   await page
     .getByRole('button', { name: 'Sign in', exact: true })
-    .last()
-    .waitFor({ timeout: 90_000 })
+    .first()
+    .waitFor({ state: 'attached', timeout: 90_000 })
     .catch(() => undefined);
   check('shell renders', (await bodyText()).includes('Dockflow'));
 
   // --- Sign in (create the fixed test account on first run) --------------
-  const signInButton = page.getByRole('button', { name: 'Sign in', exact: true }).last();
-  if (await signInButton.isVisible().catch(() => false)) {
+  // Several account-control variants mount at once (sidebar/bar/activity)
+  // and the layout hides all but one: .last() can be the hidden variant,
+  // which previously made this whole block skip and the signed-in check
+  // false-pass. Pick the visible Sign in button; DOM-click it (same
+  // handler, immune to overlay/HMR click loss).
+  const signInButtons = page.getByRole('button', { name: 'Sign in', exact: true });
+  let signInButton = signInButtons.first();
+  for (let i = 0; i < (await signInButtons.count().catch(() => 0)); i++) {
+    if (
+      await signInButtons
+        .nth(i)
+        .isVisible()
+        .catch(() => false)
+    ) {
+      signInButton = signInButtons.nth(i);
+      break;
+    }
+  }
+  if ((await signInButtons.count().catch(() => 0)) > 0) {
     // Click can be lost while the dev server recompiles (HMR churn);
     // retry until the lazy auth dialog mounts.
     for (let attempt = 0; attempt < 4; attempt++) {
-      await signInButton.click().catch(() => undefined);
+      await domClick(signInButton);
       const opened = await page
         .locator('#auth-email')
         .waitFor({ timeout: 20_000 })
@@ -80,7 +102,7 @@ try {
     }
     await page.locator('#auth-email').fill(EMAIL);
     await page.locator('#auth-password').fill(PASSWORD);
-    await domClick(page.locator('form button[type="submit"]').last());
+    await domClick(page.locator('form:has(#auth-email) button[type="submit"]').first());
     await page
       .locator('#auth-email')
       .waitFor({ state: 'hidden', timeout: 20_000 })
@@ -92,25 +114,36 @@ try {
         .catch(() => false)
     ) {
       // Account does not exist yet: switch to sign-up and create it.
-      await domClick(page.getByRole('button', { name: /Create account/i }).last());
+      await domClick(page.locator('[role="dialog"] button', { hasText: 'Create account' }).last());
       await page.waitForTimeout(800);
       const name = page.locator('#auth-name');
       if (await name.isVisible().catch(() => false)) await name.fill('E2E Test');
       await page.locator('#auth-email').fill(EMAIL);
       await page.locator('#auth-password').fill(PASSWORD);
-      await domClick(page.locator('form button[type="submit"]').last());
+      await domClick(page.locator('form:has(#auth-email) button[type="submit"]').first());
       await page
         .locator('#auth-email')
         .waitFor({ state: 'hidden', timeout: 30_000 })
         .catch(() => undefined);
     }
   }
-  const signedIn = !(await page
-    .getByRole('button', { name: 'Sign in', exact: true })
-    .last()
-    .isVisible()
-    .catch(() => false));
-  check('sign in with test account', signedIn);
+  let visibleSignIn = false;
+  for (let i = 0; i < (await signInButtons.count().catch(() => 0)); i++) {
+    if (
+      await signInButtons
+        .nth(i)
+        .isVisible()
+        .catch(() => false)
+    )
+      visibleSignIn = true;
+  }
+  const signedInBody = (await bodyText()).replace(/\s+/g, ' ');
+  const signedIn = !visibleSignIn && !signedInBody.includes('Sign in to browse files');
+  check(
+    'sign in with test account',
+    signedIn,
+    signedIn ? '' : `auth=[${authResponses.join(' | ')}] body=${signedInBody.slice(0, 300)}`,
+  );
 
   // --- Open panels ---------------------------------------------------------
   async function openPanel(name: string, probe: () => Promise<boolean>) {
@@ -118,15 +151,32 @@ try {
     // lazy panel chunks; the handler exercised is the same.
     let opened = false;
     for (let attempt = 0; attempt < 4 && !opened; attempt++) {
-      await page
-        .getByRole('button', { name, exact: true })
-        .first()
-        .evaluate((element: HTMLElement) => element.click())
-        .catch(() => undefined);
+      const button = page.getByRole('button', { name, exact: true }).first();
+      // count() does not wait: a missing button fails the probe in
+      // seconds instead of burning the 60s default timeout per attempt.
+      if ((await button.count().catch(() => 0)) > 0)
+        await button.evaluate((element: HTMLElement) => element.click()).catch(() => undefined);
       await page.waitForTimeout(4000);
       opened = await probe();
     }
     check(`open ${name} panel`, opened);
+    if (!opened) {
+      // Diagnostics: verify only surfaces FAIL lines, so state that
+      // explains the failure must ride on one.
+      const buttons = await page
+        .evaluate(() =>
+          [...document.querySelectorAll('button')]
+            .map((b) => b.getAttribute('aria-label') ?? b.textContent?.trim() ?? '')
+            .filter(Boolean)
+            .slice(0, 40)
+            .join(' | '),
+        )
+        .catch(() => '');
+      const body = (await bodyText()).replace(/\s+/g, ' ').slice(0, 600);
+      console.log(`FAIL diagnostic ${name}: buttons=[${buttons}]`);
+      console.log(`FAIL diagnostic ${name}: body=[${body}]`);
+      console.log(`FAIL diagnostic ${name}: pageErrors=[${pageErrors.join(' | ')}]`);
+    }
   }
 
   await openPanel('Explorer', async () => (await bodyText()).includes('package.json'));
