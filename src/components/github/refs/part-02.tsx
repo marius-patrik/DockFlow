@@ -461,13 +461,15 @@ export function TagsTab({ fullName }: { fullName: string }) {
                 variant="ghost"
                 className="ml-auto"
                 aria-label={t('repository.refs.deleteTagAria', { tag: tag.name })}
-                onClick={() => {
-                  void requestConfirm({
-                    title: t('repository.refs.deleteTagConfirm', { tag: tag.name }),
-                    destructive: true,
-                  }).then((ok) => {
-                    if (ok) remove.mutate({ ...base, tag: tag.name });
-                  });
+                onClick={async () => {
+                  if (
+                    await requestConfirm({
+                      title: t('repository.refs.deleteTagConfirm', { tag: tag.name }),
+                      actionLabel: t('repository.refs.deleteTagAria', { tag: tag.name }),
+                      destructive: true,
+                    })
+                  )
+                    remove.mutate({ ...base, tag: tag.name });
                 }}
               >
                 <Trash2 className="size-3.5" />

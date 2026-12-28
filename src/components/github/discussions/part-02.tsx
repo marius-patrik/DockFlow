@@ -322,13 +322,15 @@ export function DiscussionDetail({
             variant="ghost"
             className="h-7 px-1.5"
             disabled={deleteComment.isPending}
-            onClick={() => {
-              void requestConfirm({
-                title: t('repository.discussion.deleteCommentQuestion'),
-                destructive: true,
-              }).then((ok) => {
-                if (ok) deleteComment.mutate({ commentId: item.id });
-              });
+            onClick={async () => {
+              if (
+                await requestConfirm({
+                  title: t('repository.discussion.deleteCommentQuestion'),
+                  actionLabel: t('repository.discussion.deleteComment'),
+                  destructive: true,
+                })
+              )
+                deleteComment.mutate({ commentId: item.id });
             }}
           >
             {t('repository.discussion.deleteComment')}
@@ -421,13 +423,15 @@ export function DiscussionDetail({
             variant="ghost"
             className="h-7 px-1.5 text-destructive"
             disabled={setState.isPending}
-            onClick={() => {
-              void requestConfirm({
-                title: t('repository.discussion.deleteDiscussionQuestion'),
-                destructive: true,
-              }).then((ok) => {
-                if (ok) setState.mutate({ discussionId: data.id, action: 'delete' });
-              });
+            onClick={async () => {
+              if (
+                await requestConfirm({
+                  title: t('repository.discussion.deleteDiscussionQuestion'),
+                  actionLabel: t('repository.discussion.deleteDiscussion'),
+                  destructive: true,
+                })
+              )
+                setState.mutate({ discussionId: data.id, action: 'delete' });
             }}
           >
             {t('repository.discussion.deleteDiscussion')}

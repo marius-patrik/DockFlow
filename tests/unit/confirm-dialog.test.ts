@@ -33,6 +33,38 @@ describe('requestConfirm', () => {
     unsubscribe();
   });
 
+  test('outcome labels ride the pending request for the host to render', async () => {
+    resetConfirmForTests();
+    const seen: Array<{ action?: string; cancel?: string; destructive?: boolean }> = [];
+    const unsubscribe = subscribeConfirm((pending) => {
+      if (pending)
+        seen.push({
+          action: pending.actionLabel,
+          cancel: pending.cancelLabel,
+          destructive: pending.destructive,
+        });
+    });
+    const keepArtwork = requestConfirm({
+      title: 'Delete the artwork on this layer too?',
+      actionLabel: 'Delete artwork too',
+      cancelLabel: 'Keep artwork',
+      destructive: true,
+    });
+    expect(seen).toEqual([
+      { action: 'Delete artwork too', cancel: 'Keep artwork', destructive: true },
+    ]);
+    let visibleId = 0;
+    const capture = subscribeConfirm((pending) => {
+      if (pending) visibleId = pending.id;
+    });
+    // Picking the outcome-labelled dismissal resolves false, so the
+    // caller keeps the artwork while still deleting the layer.
+    resolveConfirm(visibleId, false);
+    await expect(keepArtwork).resolves.toBe(false);
+    capture();
+    unsubscribe();
+  });
+
   test('reset settles pending requests false (fail-closed)', async () => {
     resetConfirmForTests();
     const pending = requestConfirm({ title: 'Never answered?' });

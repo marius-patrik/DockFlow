@@ -92,7 +92,12 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
   );
   const invalidate = () => void queryClient.invalidateQueries({ queryKey: [['video', 'jobs']] });
   const onError = (error: unknown) =>
-    toast.error(error instanceof Error ? error.message : 'Video job failed');
+    toast.errorCopy({
+      what: 'The video job did not start',
+      why: error instanceof Error ? error.message : undefined,
+      action: 'Check the file and output folder, then try again',
+      preserved: 'Your source file is unchanged',
+    });
   const convert = useMutation(
     trpc.video.convert.mutationOptions({
       onSuccess: () => {

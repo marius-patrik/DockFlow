@@ -149,21 +149,20 @@ export function useVideoPanelControls(ctx: VideoPanelCore & VideoPanelOpen) {
   const showSnapshotPreview = useCallback(
     (preview: SnapshotPreview) => {
       setLastSnapshot(preview);
-      toast.add({
-        title: 'Snapshot saved',
-        description: preview.savedPath
-          ? `${preview.description} · ${preview.savedPath}`
-          : preview.description,
-        actionProps: preview.savedPath
-          ? {
-              children: 'Reveal',
-              onClick: () => openPanel('files'),
-            }
+      toast.successCopy(
+        {
+          done: 'Snapshot saved',
+          detail: preview.savedPath
+            ? `${preview.description} · ${preview.savedPath}`
+            : preview.description,
+        },
+        preview.savedPath
+          ? { label: 'Reveal snapshot', onClick: () => openPanel('files') }
           : {
-              children: 'Open',
+              label: 'Open snapshot',
               onClick: () => window.open(preview.url, '_blank', 'noopener'),
             },
-      });
+      );
     },
     [setLastSnapshot],
   );

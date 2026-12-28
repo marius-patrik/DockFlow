@@ -33,6 +33,9 @@ export interface ToolbarAction {
   label: string;
   icon?: ToolbarIcon | undefined;
   shortcut?: string | undefined;
+  /** What happens when the action runs; shown in its tooltip for
+   * destructive or surprising actions (UX checklist §4). */
+  consequence?: string | undefined;
   disabled?: boolean | undefined;
   /** Why the item is disabled, shown beside the label in menus (UX §2
    * honest menus; a disabled item cannot show a tooltip). Required

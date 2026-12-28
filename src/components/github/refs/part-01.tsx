@@ -199,15 +199,17 @@ export function BranchesTab({
                     size="sm"
                     variant="ghost"
                     aria-label={t('repository.refs.deleteBranchAria', { branch: branch.name })}
-                    onClick={() => {
-                      void requestConfirm({
-                        title: t('repository.refs.deleteBranchConfirm', {
-                          branch: branch.name,
-                        }),
-                        destructive: true,
-                      }).then((ok) => {
-                        if (ok) remove.mutate({ ...base, branch: branch.name });
-                      });
+                    onClick={async () => {
+                      if (
+                        await requestConfirm({
+                          title: t('repository.refs.deleteBranchConfirm', { branch: branch.name }),
+                          actionLabel: t('repository.refs.deleteBranchAria', {
+                            branch: branch.name,
+                          }),
+                          destructive: true,
+                        })
+                      )
+                        remove.mutate({ ...base, branch: branch.name });
                     }}
                   >
                     <Trash2 className="size-3.5" />

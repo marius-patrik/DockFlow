@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { proxyPaint, setProxyPaint } from '@/lib/illustrator/appearance';
 import {
   closeDecision,
@@ -126,7 +128,7 @@ export function useIllustratorFileOps(prev: ReturnType<typeof useIllustratorPoin
   };
   const save = async () => saveWith('save');
   saveRef.current = save;
-  const openDocument = (
+  const openDocument = async (
     next: VectorDocument,
     opts: { id: number | null; readOnly?: boolean; isCopy?: boolean },
   ) => {
@@ -140,11 +142,17 @@ export function useIllustratorFileOps(prev: ReturnType<typeof useIllustratorPoin
     });
     if (
       decision !== 'close' &&
-      !window.confirm(
-        decision === 'prompt-read-only'
-          ? 'Discard read-only session changes and open the other document?'
-          : 'Unsaved changes will be lost. Open the other document anyway?',
-      )
+      !(await requestConfirm({
+        title:
+          decision === 'prompt-read-only'
+            ? i18n.t('confirmDialog.discardReadOnlyTitle')
+            : i18n.t('confirmDialog.openAnywayTitle'),
+        description:
+          decision === 'prompt-read-only' ? undefined : i18n.t('confirmDialog.openAnywayBody'),
+        actionLabel: i18n.t('confirmDialog.openAnyway'),
+        cancelLabel: i18n.t('confirmDialog.keepEditing'),
+        destructive: true,
+      }))
     )
       return;
     undoRef.current = [];
