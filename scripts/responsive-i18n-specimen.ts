@@ -5,7 +5,7 @@
  * geometry, and EN/CS/SK plural rendering (1/3/5) from the shipped
  * locale bundles — screenshot evidence from the real logic, not a
  * claim. Usage: bun scripts/responsive-i18n-specimen.ts [--out <dir>]
- * Default out: ~/workspace/screenshots/todo-final-b
+ * Default out: ~/workspace/screenshots/todo-final6-spacing-responsive
  */
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -165,7 +165,7 @@ async function main(): Promise<void> {
   const outDir =
     outIdx >= 0 && process.argv[outIdx + 1]
       ? path.resolve(process.argv[outIdx + 1] as string)
-      : path.join(homedir(), 'workspace/screenshots/todo-final-b');
+      : path.join(homedir(), 'workspace/screenshots/todo-final6-spacing-responsive');
   mkdirSync(outDir, { recursive: true });
   const chrome = resolveChromeBin();
   const playwrightEntry = path.join(pwtestDir(), 'node_modules/playwright-core/index.mjs');
@@ -173,7 +173,7 @@ async function main(): Promise<void> {
     throw new Error(`playwright-core/chrome not found under ${pwtestDir()}`);
   const { chromium } = (await import(pathToFileURL(playwrightEntry).href)) as any;
   const browser = await chromium.launch({ executablePath: chrome, args: ['--no-sandbox'] });
-  const htmlPath = path.join(outDir, 'specimen.html');
+  const htmlPath = path.join(outDir, 'responsive-i18n-specimen.html');
   writeFileSync(htmlPath, await responsiveI18nSpecimenHtml());
   for (const [name, width, height] of [
     ['specimen-wide', 1600, 1200],
