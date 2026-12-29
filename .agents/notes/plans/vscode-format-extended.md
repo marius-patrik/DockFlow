@@ -151,6 +151,20 @@ Canonical document = VS Code file icon theme + extension:
   this format; the VS Code profile ships Seti-shaped data.
 - Selection pointer is the VS Code setting: `workbench.iconTheme`.
 
+File icon import/export is built: `parse-vscode-icon-theme.ts`
+imports every table (extensions, names incl. parent-path, languageIds,
+folder/root-folder names, light/highContrast variants) into mappings,
+keeps the document verbatim per account
+(`appearance.vscodeIconThemeDocuments`), and reports missing assets
+and preserved parts (font glyphs, fonts, hidesExplorerArrows,
+unknown keys); `serialize-vscode-file-icon-theme.ts` exports the
+VS Code document + `icons/*.svg` assets as a zip bundle, Dockflow-only
+mappings in the `dockflow` object, round-trip tested (unit + seeded
+property). Resolution follows VS Code order with variant fallthrough
+(`resolve-file-icon-mapping.ts`). Remaining: font-glyph rendering via
+`@font-face`, hidesExplorerArrows in the tree, mapping UI editing the
+document directly.
+
 ## 2. Product (UI) icon themes
 
 Canonical document = VS Code product icon theme + extension. VS Code
@@ -188,6 +202,13 @@ so the extension carries the rich form and export derives the font:
   alternatives: ship prebuilt font for built-ins only and export
   user themes glyph-less with a named warning — worse).
 - Selection pointer: `workbench.productIconTheme` (already a setting).
+
+Product icon import/export is built on the same document core:
+panel mappings ride in `dockflow.panelMappings`, preserved
+font-glyph definitions and `fonts` re-export verbatim so Codicons
+stay valid in VS Code, and SVG definitions travel inline for
+lossless Dockflow re-import. Remaining: glyph rendering and
+SVG→WOFF generation on export (decision D2).
 
 ## 3. Settings (`settings.json`)
 

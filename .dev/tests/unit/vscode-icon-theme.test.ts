@@ -1,0 +1,201 @@
+import { describe, expect, test } from 'bun:test';
+import { resolveFileIconMapping } from '@/lib/icon-pack/resolve-file-icon-mapping';
+import { parseVsCodeIconTheme } from '@/lib/vscode-format/parse-vscode-icon-theme';
+import { serializeVsCodeFileIconTheme } from '@/lib/vscode-format/serialize-vscode-file-icon-theme';
+import { serializeVsCodeProductIconTheme } from '@/lib/vscode-format/serialize-vscode-product-icon-theme';
+
+const svg = (body: string) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">${body}</svg>`;
+
+const fileTheme = {
+  name: 'Fixture',
+  iconDefinitions: {
+    _ts: { iconPath: './icons/ts.svg' },
+    _dts: { iconPath: './icons/dts.svg' },
+    _json: { iconPath: './icons/json.svg' },
+    _glyph: { fontCharacter: '\\E001', fontColor: '#519aba', fontId: 'seti' },
+    _missing: { iconPath: './icons/missing.svg' },
+  },
+  fonts: [{ id: 'seti', src: [{ path: './seti.woff', format: 'woff' }] }],
+  file: '_json',
+  rootFolder: '_json',
+  fileExtensions: { ts: '_ts', 'd.ts': '_dts', xyz: '_missing' },
+  fileNames: { 'package.json': '_json', 'packages/client/package.json': '_ts' },
+  languageIds: { typescript: '_ts' },
+  folderNames: { src: '_ts' },
+  rootFolderNames: { repo: '_json' },
+  hidesExplorerArrows: true,
+  light: { fileExtensions: { ts: '_json' } },
+  highContrast: { file: '_ts' },
+  someFutureKey: { nested: [1, 2, 3] },
+};
+
+const assets = [
+  { name: 'icons/ts.svg', text: svg('<path d="M1 1"/>') },
+  { name: 'icons/dts.svg', text: svg('<path d="M2 2"/>') },
+  { name: 'icons/json.svg', text: svg('<path d="M3 3"/>') },
+];
+
+describe('VS Code icon theme documents (vscode-format-extended §1–§2)', () => {
+  test('file theme import: every table maps, unknown/glyph/missing preserved', () => {
+    const theme = parseVsCodeIconTheme(fileTheme, 'fixture.json', assets);
+    expect(theme.kind).toBe('file');
+    expect(theme.fileMappings.ts).toEqual({ icon: 'custom:ts' });
+    expect(theme.fileMappings['d.ts']).toEqual({ icon: 'custom:dts' });
+    expect(theme.fileMappings['package.json']).toEqual({ icon: 'custom:json' });
+    expect(theme.fileMappings['language:typescript']).toEqual({ icon: 'custom:ts' });
+    expect(theme.fileMappings['folder:src']).toEqual({ icon: 'custom:ts' });
+    expect(theme.fileMappings['root-folder:repo']).toEqual({ icon: 'custom:json' });
+    expect(theme.fileMappings['root-folder']).toEqual({ icon: 'custom:json' });
+    expect(theme.fileMappings['light:ts']).toEqual({ icon: 'custom:json' });
+    expect(theme.fileMappings['highcontrast:file']).toEqual({ icon: 'custom:ts' });
+    expect(theme.fileMappings.xyz).toBeUndefined();
+    expect(theme.missingAssets).toEqual(['./icons/missing.svg']);
+    expect(theme.preserved.some((entry) => entry.includes('font glyph'))).toBe(true);
+    expect(theme.preserved.some((entry) => entry.includes('hidesExplorerArrows'))).toBe(true);
+    expect(theme.document).toEqual(fileTheme);
+  });
+
+  test('file theme export: round-trip keeps tables, unknown keys and glyphs', () => {
+    const theme = parseVsCodeIconTheme(fileTheme, 'fixture.json', assets);
+    const exported = serializeVsCodeFileIconTheme({
+      customIcons: theme.icons,
+      fileIconMappings: Object.fromEntries(
+        Object.entries(theme.fileMappings).map(([key, mapping]) => [key, mapping.icon]),
+      ),
+      preserved: theme.document,
+    });
+    const doc = exported.document;
+    expect(doc.someFutureKey).toEqual({ nested: [1, 2, 3] });
+    expect(doc.hidesExplorerArrows).toBe(true);
+    expect(doc.fonts).toEqual(fileTheme.fonts);
+    expect((doc.iconDefinitions as Record<string, unknown>)._glyph).toEqual(
+      fileTheme.iconDefinitions._glyph,
+    );
+    expect(doc.languageIds).toEqual({ typescript: 'ts' });
+    expect(doc.fileExtensions).toEqual({ ts: 'ts', 'd.ts': 'dts' });
+    expect(doc.fileNames).toEqual({
+      'package.json': 'json',
+      'packages/client/package.json': 'ts',
+    });
+    expect(doc.light).toEqual({ fileExtensions: { ts: 'json' } });
+    expect(doc.highContrast).toEqual({ file: 'ts' });
+    expect(exported.assets.map((asset) => asset.path).sort()).toEqual([
+      'icons/dts.svg',
+      'icons/json.svg',
+      'icons/ts.svg',
+    ]);
+    // Export → import is identity on mappings, even without asset files
+    // (dockflow.svgDefinitions carries the art inline).
+    const reimported = parseVsCodeIconTheme(doc, 'exported.json', []);
+    expect(reimported.fileMappings).toEqual(theme.fileMappings);
+    expect(reimported.icons.map((icon) => icon.id).sort()).toEqual(
+      theme.icons.map((icon) => icon.id).sort(),
+    );
+  });
+
+  test('dockflow-only mappings ride in the extension object and return', () => {
+    const exported = serializeVsCodeFileIconTheme({
+      customIcons: [{ id: 'a', name: 'A', svg: svg('<path d="M0 0"/>') }],
+      fileIconMappings: {
+        ts: 'custom:a',
+        md: 'brand:markdown',
+        rs: { icon: 'custom:a', color: '#dea584' },
+      },
+    });
+    expect(exported.dockflowOnly).toEqual(['md', 'rs']);
+    const reimported = parseVsCodeIconTheme(exported.document, 'x.json', []);
+    expect(reimported.fileMappings.ts).toEqual({ icon: 'custom:a' });
+    expect(reimported.fileMappings.md).toEqual({ icon: 'brand:markdown' });
+  });
+
+  test('product theme: panel mappings and preserved glyph definitions', () => {
+    const codicons = {
+      name: 'Codicons',
+      fonts: [{ id: 'codicon', src: [{ path: './codicon.ttf', format: 'truetype' }] }],
+      iconDefinitions: {
+        files: { fontCharacter: '\\ea83', fontId: 'codicon' },
+        'settings-gear': { fontCharacter: '\\ea76', fontId: 'codicon' },
+      },
+    };
+    const theme = parseVsCodeIconTheme(codicons, 'codicons.json', []);
+    expect(theme.kind).toBe('product');
+    expect(theme.icons).toEqual([]);
+    expect(theme.preserved).toHaveLength(3);
+    const exported = serializeVsCodeProductIconTheme({
+      customIcons: [{ id: 'mine', name: 'Mine', svg: svg('<path d="M0 0"/>') }],
+      panelIconMappings: { files: 'custom:mine', git: 'brand:git' },
+      preserved: theme.document,
+    });
+    expect(exported.dockflowOnly).toEqual(['git']);
+    const definitions = exported.document.iconDefinitions as Record<string, unknown>;
+    expect(definitions.files).toEqual(codicons.iconDefinitions.files);
+    expect(definitions.mine).toEqual({ iconPath: './icons/mine.svg' });
+    const reimported = parseVsCodeIconTheme(exported.document, 'x.json', []);
+    expect(reimported.panelMappings.files).toEqual({ icon: 'custom:mine' });
+    expect(reimported.panelMappings.git).toEqual({ icon: 'brand:git' });
+  });
+
+  test('resolution: filename, longest extension, language, variant fallthrough', () => {
+    const mappings = {
+      ts: { icon: 'custom:ts' },
+      'd.ts': { icon: 'custom:dts' },
+      'package.json': { icon: 'custom:json' },
+      'packages/client/package.json': { icon: 'custom:client-json' },
+      'language:typescript': { icon: 'custom:lang' },
+      'light:ts': { icon: 'custom:ts-light' },
+      file: { icon: 'custom:file' },
+    };
+    expect(resolveFileIconMapping(mappings, 'a.d.ts')?.icon).toBe('custom:dts');
+    expect(resolveFileIconMapping(mappings, 'a.ts')?.icon).toBe('custom:ts');
+    expect(resolveFileIconMapping(mappings, 'a.ts', { variant: 'light' })?.icon).toBe(
+      'custom:ts-light',
+    );
+    expect(resolveFileIconMapping(mappings, 'a.d.ts', { variant: 'light' })?.icon).toBe(
+      'custom:dts',
+    );
+    expect(
+      resolveFileIconMapping(mappings, 'package.json', {
+        path: 'packages/client/package.json',
+      })?.icon,
+    ).toBe('custom:client-json');
+    expect(resolveFileIconMapping(mappings, 'noext', { languageId: 'typescript' })?.icon).toBe(
+      'custom:lang',
+    );
+    expect(resolveFileIconMapping(mappings, 'noext')?.icon).toBe('custom:file');
+    expect(resolveFileIconMapping(mappings, 'noext', { includeGeneric: false })).toBeUndefined();
+  });
+
+  test('seeded round-trip: generated themes survive import → export → import', () => {
+    let seed = 42;
+    const rand = () => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return seed / 2147483648;
+    };
+    for (let round = 0; round < 25; round++) {
+      const definitions: Record<string, { iconPath: string }> = {};
+      const extensions: Record<string, string> = {};
+      const files: { name: string; text: string }[] = [];
+      const count = 1 + Math.floor(rand() * 8);
+      for (let i = 0; i < count; i++) {
+        definitions[`_icon${i}`] = { iconPath: `./icons/icon${i}.svg` };
+        extensions[`ext${i}`] = `_icon${i}`;
+        files.push({ name: `icons/icon${i}.svg`, text: svg(`<path d="M${i} ${i}"/>`) });
+      }
+      const doc = { iconDefinitions: definitions, fileExtensions: extensions };
+      const theme = parseVsCodeIconTheme(doc, 'gen.json', files);
+      const exported = serializeVsCodeFileIconTheme({
+        customIcons: theme.icons,
+        fileIconMappings: Object.fromEntries(
+          Object.entries(theme.fileMappings).map(([key, m]) => [key, m.icon]),
+        ),
+        preserved: theme.document,
+      });
+      const reimported = parseVsCodeIconTheme(exported.document, 'gen.json', []);
+      expect(reimported.fileMappings).toEqual(theme.fileMappings);
+      expect(Object.keys(exported.document.fileExtensions as object).sort()).toEqual(
+        Object.keys(extensions).sort(),
+      );
+    }
+  });
+});

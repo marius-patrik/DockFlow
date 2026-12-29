@@ -25,6 +25,12 @@ export interface ParsedIconPack {
   fileMappings: Record<string, IconPackMapping>;
   /** Human-readable reasons for definitions/mappings not imported. */
   skipped: string[];
+  /** VS Code theme document verbatim, for lossless re-export. */
+  document?: Record<string, unknown> | undefined;
+  /** Referenced assets not selected; definitions stay in `document`. */
+  missingAssets?: string[] | undefined;
+  /** Parts preserved in `document` but not rendered yet. */
+  preserved?: string[] | undefined;
 }
 
 export interface IconPackDocument {

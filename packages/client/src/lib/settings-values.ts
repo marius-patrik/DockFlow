@@ -152,6 +152,10 @@ export function mergeWithDefaults(rawValues: SettingsValues | null | undefined):
       // VS Code settings keys preserved verbatim from import for
       // lossless re-export (unknown/extension/language blocks).
       'general.vscodeSettingsPreserved',
+      // VS Code file/product icon theme documents preserved verbatim
+      // from import for lossless re-export (unknown keys, font
+      // glyphs, variants — vscode-format-extended.md §1–§2).
+      'appearance.vscodeIconThemeDocuments',
     ]) {
       if (extra in values) merged[extra] = values[extra];
     }

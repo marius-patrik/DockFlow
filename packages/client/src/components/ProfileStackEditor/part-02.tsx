@@ -69,6 +69,9 @@ import {
   THEME_LAYER_KINDS,
 } from '@/lib/theme-stack';
 import { useTRPC } from '@/lib/trpc';
+import { parseVsCodeIconThemeDocuments } from '@/lib/vscode-format/icon-theme-document';
+import { serializeVsCodeFileIconTheme } from '@/lib/vscode-format/serialize-vscode-file-icon-theme';
+import { serializeVsCodeProductIconTheme } from '@/lib/vscode-format/serialize-vscode-product-icon-theme';
 import { profileSyncInput } from './part-01';
 import { AddLayerRow } from './part-03';
 import { snapshotProfileLayers } from './snapshot-profile-layers';
@@ -408,12 +411,17 @@ export function ProfileStackEditor() {
 
   const onIconPack = async (list: FileList | null) => {
     if (!list || list.length === 0) return;
-    const files = await Promise.all(
-      Array.from(list).map(async (file) => ({
-        name: file.webkitRelativePath || file.name,
-        text: await file.text(),
-      })),
-    );
+    const files = (
+      await Promise.all(
+        Array.from(list).map(async (file) => {
+          if (/\.zip$/i.test(file.name)) {
+            const entries = await unzipFiles(file);
+            return Object.entries(entries).map(([name, text]) => ({ name, text }));
+          }
+          return [{ name: file.webkitRelativePath || file.name, text: await file.text() }];
+        }),
+      )
+    ).flat();
     const pack = parseIconPack(files);
     if (!pack) {
       toast.add({
@@ -430,6 +438,7 @@ export function ProfileStackEditor() {
           customIcons: current['appearance.customIcons'],
           panelIconMappings: current['appearance.panelIconMappings'],
           fileIconMappings: current['appearance.fileIconMappings'],
+          vscodeIconThemeDocuments: current['appearance.vscodeIconThemeDocuments'],
         },
         pack,
       ),
@@ -438,8 +447,14 @@ export function ProfileStackEditor() {
     toast.add({
       title: `Imported icon pack ${pack.label}`,
       description: `${pack.icons.length} icons, ${mappings} mappings${
-        pack.skipped.length > 0 ? `, ${pack.skipped.length} skipped (${pack.skipped[0]})` : ''
-      }`,
+        pack.missingAssets && pack.missingAssets.length > 0
+          ? `, ${pack.missingAssets.length} missing assets (definitions preserved)`
+          : ''
+      }${
+        pack.preserved && pack.preserved.length > 0
+          ? `, ${pack.preserved.length} preserved for re-export`
+          : ''
+      }${pack.skipped.length > 0 ? `, ${pack.skipped.length} skipped (${pack.skipped[0]})` : ''}`,
     });
   };
 
@@ -458,6 +473,40 @@ export function ProfileStackEditor() {
     anchor.download = 'dockflow-icon-pack.json';
     anchor.click();
     URL.revokeObjectURL(url);
+  };
+
+  const exportVsCodeIconTheme = (kind: 'file' | 'product') => {
+    const current = values();
+    const documents = parseVsCodeIconThemeDocuments(current['appearance.vscodeIconThemeDocuments']);
+    const serialized =
+      kind === 'file'
+        ? serializeVsCodeFileIconTheme({
+            customIcons: current['appearance.customIcons'],
+            fileIconMappings: current['appearance.fileIconMappings'],
+            preserved: documents.file,
+          })
+        : serializeVsCodeProductIconTheme({
+            customIcons: current['appearance.customIcons'],
+            panelIconMappings: current['appearance.panelIconMappings'],
+            preserved: documents.product,
+          });
+    const files: Record<string, string> = {
+      [`dockflow-${kind}-icon-theme.json`]: `${JSON.stringify(serialized.document, null, 2)}\n`,
+    };
+    for (const asset of serialized.assets) files[asset.path] = asset.text;
+    const url = URL.createObjectURL(zipFiles(files));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `dockflow-${kind}-icon-theme.zip`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+    toast.add({
+      title: `Exported VS Code ${kind} icon theme`,
+      description:
+        serialized.dockflowOnly.length > 0
+          ? `${serialized.dockflowOnly.length} Dockflow-only mappings kept in the dockflow extension object`
+          : 'Opens in VS Code; re-imports losslessly here',
+    });
   };
 
   const applyMapping = () => {
@@ -864,11 +913,17 @@ export function ProfileStackEditor() {
           <Button size="sm" variant="outline" onClick={exportIconPack}>
             <Download className="size-3.5" /> Export icon pack
           </Button>
+          <Button size="sm" variant="outline" onClick={() => exportVsCodeIconTheme('file')}>
+            <Download className="size-3.5" /> Export VS Code file icons
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => exportVsCodeIconTheme('product')}>
+            <Download className="size-3.5" /> Export VS Code product icons
+          </Button>
           <input
             ref={packInput}
             type="file"
             multiple
-            accept=".json,.svg,application/json,image/svg+xml"
+            accept=".json,.svg,.zip,application/json,image/svg+xml,application/zip"
             className="hidden"
             onChange={(event) => void onIconPack(event.target.files)}
           />

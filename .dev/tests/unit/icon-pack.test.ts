@@ -105,10 +105,15 @@ describe('icon pack (STYLING-ENGINE §F)', () => {
     expect(pack?.fileMappings.folder).toEqual({ icon: 'custom:folder' });
     expect(pack?.fileMappings['folder-open']).toEqual({ icon: 'custom:folder-open' });
     expect(pack?.skipped.some((entry) => entry.includes('_missing'))).toBe(true);
-    expect(pack?.skipped.some((entry) => entry.includes('languageId'))).toBe(true);
+    expect(pack?.fileMappings['language:typescript']).toEqual({
+      icon: 'custom:typescript',
+    });
+    expect(pack?.fileMappings['light:ts']).toEqual({ icon: 'custom:json' });
+    expect(pack?.missingAssets).toEqual(['./icons/missing.svg']);
+    expect(pack?.document?.languageIds).toEqual({ typescript: '_typescript' });
   });
 
-  test('VS Code product theme: panel aliases, font glyphs skipped plainly', () => {
+  test('VS Code product theme: panel aliases, font glyphs preserved', () => {
     const pack = parseIconPack([
       {
         name: 'codicons.json',
@@ -132,7 +137,7 @@ describe('icon pack (STYLING-ENGINE §F)', () => {
     expect(pack?.panelMappings.git).toEqual({ icon: 'custom:source-control' });
     expect(pack?.panelMappings.settings).toBeUndefined();
     expect(pack?.icons.some((icon) => icon.id === 'some-unknown')).toBe(true);
-    expect(pack?.skipped.some((entry) => entry.includes('font glyph'))).toBe(true);
+    expect(pack?.preserved?.some((entry) => entry.includes('font glyph'))).toBe(true);
   });
 
   test('unrecognisable selections return null', () => {
