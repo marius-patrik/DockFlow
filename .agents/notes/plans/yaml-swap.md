@@ -1,4 +1,4 @@
-# YAML swap (Patrik 2026-12-28: "swap all the json files to yaml")
+# YAML swap (Decision: "swap all the json files to yaml")
 
 ## Contract
 

@@ -5,7 +5,7 @@
 
 ## Context
 
-Landing queue saturated 2026-12-28 22:25 CET: 100 runs queued
+Landing queue saturated 2026-12-28: 100 runs queued
 (59 CI + 40 Up-to-date + 1 hygiene), 5 in progress hosted, desktop
 runner online idle. 93/100 queued runs were stack children
 (base = parent branch) that cannot merge to `dev` until retargeted,
@@ -14,7 +14,7 @@ starving dev-root PRs including landing batch #714.
 ## Decision
 
 - The desktop runs three runner instances sharing label
-  `dockflow-desktop` (services `patrik-desktop-dockflow{,-2,-3}`,
+  `dockflow-desktop` (services `dockflow-ci-runner{,-2,-3}`,
   fork-gate job-started hook on each).
 - Typecheck/Lint/Format/Dead code route to the desktop pool when
   the Changes probe sees a runner online, the variable is true and

@@ -1,6 +1,6 @@
 # VS Code format, extended — icons, settings, profiles
 
-Patrik, 2026-12-27 23:30–23:31: themes should be "just that format
+Decision: themes should be "just that format
 extended"; "same for icons and file icons"; "and settings and profiles".
 This plan extends the colour-theme plan to every customisation surface.
 **Approved 2026-12-28; implementation is PLAN BACKLOG rows 54-57**
@@ -357,7 +357,7 @@ Canonical document = VS Code profile export + extension:
    import-only; docs/PRD/parity updated; VS Code profile exact-match
    test re-run against documents (it should get *more* exact).
 
-## Decisions for Patrik
+## Decisions for the maintainer
 
 - **D1 Namespace:** extension object key `dockflow` + settings prefix
   `dockflow.*` (recommended) vs `$dockflow` / `dockflow.*` only.

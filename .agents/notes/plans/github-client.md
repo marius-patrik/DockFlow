@@ -6,7 +6,7 @@ the code is built against.
 
 ## Goal
 
-Dockflow contains a complete GitHub client. Every GitHub surface Patrik uses
+Dockflow contains a complete GitHub client. Every GitHub surface the maintainer uses
 — repositories, code, issues, pull requests, reviews, checks, Actions,
 releases, notifications, search, gists, organisations, projects — opens,
 reads, and writes inside the GitHub tab. The external website is an explicit
@@ -272,8 +272,8 @@ type GitHubRoute =
 - `scripts/github-smoke.ts`: pagination merge, URL→route parsing, markdown
   link routing, input validation — pure-logic, no credentials.
 - Headless: signed-out/connect states and, with a test account, panel
-  rendering; live data verified by Patrik's connected account (his token
-  never leaves the server; agents never use his credentials).
+  rendering; live data verified by a connected account (its token
+  never leaves the server; agents never use the user's credentials).
 - Parity boxes in `.agents/requirements/github.md` flip only after the item works
   end-to-end in the live client.
 

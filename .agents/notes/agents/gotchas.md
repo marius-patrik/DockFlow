@@ -3,8 +3,7 @@
 Do not regress these. Binding cores stay in `.agents/AGENTS.md`; this
 file holds the full mechanisms. Load before touching shell layout,
 settings, floating windows, Scramjet, terminal, or server guards.
-Keep current same-change. Live client is served from Patrik's
-Windows desktop (tailnet-only, auto-updating to `origin/dev`); the VM
+Keep current same-change. Live client is served from the serving host (tailnet-only, auto-updating to `origin/dev`); the VM
 serving stack is stopped/disabled and agents stay on the VM, so
 systemd/VM gotchas below apply to the agent VM and self-host installs.
 

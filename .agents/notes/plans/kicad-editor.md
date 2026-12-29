@@ -218,7 +218,7 @@ implemented
 2026-12-27; tracked in
 `.agents/requirements/kicad.md`. Positive statements only;
 this file is the contract the code is built against. Every dependency
-choice in §7 waits for Patrik's decision before installation.
+choice in §7 waits for the maintainer's decision before installation.
 
 ## Goal
 
@@ -436,10 +436,10 @@ markers, so the client state is always a reconciliation of server truth.
   correctly under co-authoring (own-changes undo).
 
 
-## 7. Dependency options — decisions for Patrik
+## 7. Dependency options — decisions for the maintainer
 
 Each row: options, trade-offs, recommendation. Installation waits for
-Patrik's pick, per the dependency rule. Licence notes matter here because
+the maintainer's pick, per the dependency rule. Licence notes matter here because
 KiCad itself is GPL-3.0: linking KiCad code into Dockflow carries copyleft
 obligations for the combined work, while reimplementing formats and
 behaviour (file formats are facts, and the s-expression grammar is
@@ -602,7 +602,7 @@ checklist header.
   simultaneous routing of the same net serialises through the assist
   tier with presence indicators.
 
-## 12. Open decisions for Patrik
+## 12. Open decisions for the maintainer
 
 1. Geometry kernel: Clipper2 WASM (recommended) vs custom TypeScript.
 2. Autorouter: defer to its slice with Freerouting/DSN leading

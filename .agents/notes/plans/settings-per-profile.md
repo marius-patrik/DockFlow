@@ -1,6 +1,6 @@
 # Settings per profile
 
-Patrik, 2026-12-27: "settings should be per profile". Switching profile
+Decision: "settings should be per profile". Switching profile
 restores that profile's settings; tweaks made in one profile never leak
 into another. General system, no profile special cases (hard rule): the
 mechanism is keyed by profile id only and works for built-in, user, and

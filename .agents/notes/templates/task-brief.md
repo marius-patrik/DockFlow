@@ -47,7 +47,7 @@ exactly when to stop and ask. See `.agents/notes/plans/autonomy.md`.
   `dev` (batch where applicable), verifies CI + live client, cleans
   branch/worktree, local branches match GitHub.
 - Stop and report when: spec/code conflict, dependency choice needed
-  (Patrik discusses deps first), budget exhausted, gate failure you
+  (dependency choices are discussed first), budget exhausted, gate failure you
   cannot fix without editing a gate/test you don't own.
 - Never: weaken tests, edit frozen acceptance, hand-edit
   lockfile/generated, restart services unless brief says so.

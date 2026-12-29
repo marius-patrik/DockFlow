@@ -5,7 +5,7 @@
 
 ## Context
 
-GitHub OAuth provider is wired but Patrik doesn't want to create an OAuth app. Device flow normally still needs a client ID; reusing another app's public client ID was considered and rejected as impersonation.
+GitHub OAuth provider is wired but the maintainer doesn't want to create an OAuth app. Device flow normally still needs a client ID; reusing another app's public client ID was considered and rejected as impersonation.
 
 ## Decision
 

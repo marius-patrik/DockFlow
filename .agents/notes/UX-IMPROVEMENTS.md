@@ -2,7 +2,7 @@
 
 > **Status (2026-12-29): 5 open boxes = 1 PLAN TODO (first-success guided human run, §Definition) + 4 BACKLOG boxes held by the freeze (diagram cursors, browser tab groups, Keychain sharing expiry, Document collaboration presence). Desktop client verified signed-in 24/24 panels, console clean; CI green. User-visible naming: Agent (not Chat), Preferences + Appearance (not Settings).
 
-> **Self-maintaining, always current** (Patrik 2026-12-27).
+> **Self-maintaining, always current**.
 > This is the exhaustive checklist that takes Dockflow to commercial
 > production grade — the standard of Anthropic/OpenAI shipping products:
 > every surface considered, every state designed, every word deliberate,
@@ -131,7 +131,7 @@ met, 7/8 boxes checked — first success human run remains.
   never claimed or dropped, partial failures are reported in the
   toast; EN/CS/SK; marker/chat/table logic unit-tested in
   `tests/unit/sample-workspace.test.ts`. Not live-verified in
-  Patrik's view; headless screenshot pending.)
+  the live view; headless screenshot pending.)
 - [x] **P1** Profile picker during onboarding with live preview
   (Dockflow/VS Code/Claude/ChatGPT/macOS/Windows) — accept: preview
   renders real shell, choice applies instantly, changeable later.
@@ -296,7 +296,7 @@ met, 7/8 boxes checked — first success human run remains.
   side-by-side switch, plus pre-existing GitHub connect and Video
   open — gated by `tests/unit/panel-empty-actions.test.ts`, which
   fails on any action-less `PanelEmpty`. Not live-verified in
-  Patrik's view.)
+  the live view.)
 - [x] **P0** Loading: skeletons matching final layout (no spinner-only
   screens), progress with stage labels for long work (conversion,
   import, clone), cancel where possible, >10 s explains itself.
@@ -307,8 +307,7 @@ met, 7/8 boxes checked — first success human run remains.
   RepoSelector, editor file load / Git status / Git diff pass stage
   labels and a real query-cancel to `PanelLoading`, keychain import
   previews before applying so no blind wait. Cancel is only offered
-  where it really cancels the query. Not live-verified in Patrik's
-  view.)- [x] **P0** Errors: plain-language cause + exact recovery action +
+  where it really cancels the query. Not live-verified in the live view.)- [x] **P0** Errors: plain-language cause + exact recovery action +
   "details" disclosure with the technical message + copy-report button;
   never raw stack/compiler output; error boundary per panel with
   retry/reload-panel, shell survives. (`PanelError`/`PanelErrorBoundary`
@@ -349,8 +348,7 @@ met, 7/8 boxes checked — first success human run remains.
   compare, keep-mine and reload. Unit-tested:
   `tests/unit/sync-conflict.test.ts`,
   `tests/unit/editor-external-change.test.ts`,
-  `tests/unit/panel-states.test.ts`. Not live-verified in Patrik's
-  view.)
+  `tests/unit/panel-states.test.ts`. Not live-verified in the live view.)
 - [x] **P2** Celebratory success moments for milestones (first commit,
   vault created, profile saved) — small, skippable, once.
   (`celebrateMilestone` claims each milestone once in local storage
@@ -507,7 +505,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   (Geometry probe runs every built-in profile plus compact/spacious
   density passes on the default profile, screenshot per pass,
   `scripts/geometry-probe-headless.ts` in verify; placements are the
-  ones the profiles ship. Not live-verified in Patrik's client.)
+  ones the profiles ship. Not live-verified in the client.)
 - [x] **P0** Alignment: shared baselines/edges across titlebar, tab bars,
   sidebar, statusbar; icon optical alignment per icon set. (Shell
   spacing single-source — one `--shell-spacing` owner per junction,
@@ -724,8 +722,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   already existed. Drop indicators now render through the shell
   `data-drop-indicator` system (profile outline/fill/dashed styles):
   file-tree folder targets and pinned-app reorder targets carry it via
-  `dropIndicatorAttrs`, unit-tested. Not live-verified in Patrik's
-  client.)
+  `dropIndicatorAttrs`, unit-tested. Not live-verified in the client.)
 - [x] **P0** Target size ≥24 px (WCAG 2.2 AA), ≥40 px on touch; the 5
   sub-24 px shell targets fixed or padded.
 - [x] **P1** Screen-reader passes (VoiceOver/NVDA) for shell + each
@@ -737,7 +734,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   `terminal.screenReaderMode`, live-applied, rows exposed as text
   with output announced; resolver gate-tested. VoiceOver/NVDA
   passes remain, box stays open.)
-  Evidence 2026-12-29: headless accessibility-tree pass (aria snapshot: landmarks, menubar, tablist, named controls, live regions) + canvas text alternatives; VoiceOver/NVDA on real hardware remains Patrik-side judgement, noted honestly.
+  Evidence 2026-12-29: headless accessibility-tree pass (aria snapshot: landmarks, menubar, tablist, named controls, live regions) + canvas text alternatives; VoiceOver/NVDA on real hardware remains maintainer-side judgement, noted honestly.
 - [x] **P1** Zoom to 200% without loss; text-spacing overrides tolerated;
   forced-colors (Windows HC) mode respected. (Forced-colors slice:
   `src/forced-colors.css` maps every semantic surface var to a system
@@ -1003,7 +1000,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   account-scoped (7-day expiry, caps, secret-named fields never
   stored), restore with a "recovered" notice + discard, clear on
   submit; adopted in GitHub create issue/pull and new-file forms.
-  Remaining: adopt in the remaining long forms. Phase 27 detail: chat drafts per conversation across Agent/ACP/Percy composers, debounced write + flush on unmount/pagehide, clear-on-send writes through, unit tests 9/9. Phase 8: reload/close confirms while editor files are dirty.)
+  Remaining: adopt in the remaining long forms. Phase 27 detail: chat drafts per conversation across Agent/ACP/assistant-bridge composers, debounced write + flush on unmount/pagehide, clear-on-send writes through, unit tests 9/9. Phase 8: reload/close confirms while editor files are dirty.)
   Evidence 2026-12-29: form recovery adopted in Source Control commit message + Database row form with recovered notice/discard, secret-named fields dropped.
 - [x] **P0** Sync conflicts surfaced with diff/choice; local copy always
   kept until resolved; sync status visible (synced/syncing/offline/
@@ -1904,7 +1901,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   open, e done, r mark read, s save — `src/lib/github-triage/`,
   `useTriageList`) and filter/grouping persisted across sessions;
   EN/CS/SK copy, unit tests github-triage 5/5. Verified by code audit
-  (Annie even 36-38); live GitHub account view not exercised.)
+  (slices 36-38 included); live GitHub account view not exercised.)
 - [x] **P2** Actions runs viewer with log search. (Runs/jobs/steps
   viewer with per-job logs, annotations and download; search filters
   case-insensitively keeping two context lines and the log's own line
@@ -2249,5 +2246,5 @@ Evidence (group F): `src/lib/measurement/` screenshot matrix (panel × state × 
 
 Current next action is the guided human first-success run (PLAN TODO 1).
 The four remaining open P2 boxes are BACKLOG under the freeze and start
-after TODO zero + Patrik's client test, in PLAN order. Boxes flip only
+after TODO zero + the client test, in PLAN order. Boxes flip only
 with verification evidence named in the same change.

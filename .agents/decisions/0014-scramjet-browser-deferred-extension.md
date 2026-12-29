@@ -9,7 +9,7 @@ Browser tab must render real sites in native iframes, 'perfect', no engine fallb
 
 ## Decision
 
-Scramjet rewriting proxy (core-only 2.1, so minimal controller + server-mediated transport built; auth-gated wisp endpoint implemented for a future TLS transport), native iframe rendering, history/bookmarks/downloads/session persisted, private tabs, blocklist, keychain bridge. Companion extension (strips frame-blocking headers in Patrik's real browser → real-origin iframes, DRM/passkeys/antibot native) agreed as the unlock, then deferred by Patrik: 'defer the extension for now well build it later tho full thing otherwise'. Detection stub only.
+Scramjet rewriting proxy (core-only 2.1, so minimal controller + server-mediated transport built; auth-gated wisp endpoint implemented for a future TLS transport), native iframe rendering, history/bookmarks/downloads/session persisted, private tabs, blocklist, keychain bridge. Companion extension (strips frame-blocking headers in the user's real browser → real-origin iframes, DRM/passkeys/antibot native) agreed as the unlock, then deferred by the maintainer: 'defer the extension for now well build it later tho full thing otherwise'. Detection stub only.
 
 ## Consequences
 

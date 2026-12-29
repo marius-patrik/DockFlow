@@ -1,6 +1,6 @@
 # Music — Spotify + Apple Music Parity (and more) Checklist
 
-> **Status (2026-12-29): parity deferred.** Freeze until PLAN TODO is zero and Patrik has tested the client; open boxes below are the BACKLOG inventory, not the current queue. `.agents/PLAN.md` is canonical for sequencing. A box flips only when implemented + verified.
+> **Status (2026-12-29): parity deferred.** Freeze until PLAN TODO is zero and the maintainer has tested the client; open boxes below are the BACKLOG inventory, not the current queue. `.agents/PLAN.md` is canonical for sequencing. A box flips only when implemented + verified.
 
 > **Parity = every box checked + verified.** A box is checked only when the
 > feature works end-to-end and has been verified against Spotify / Apple
@@ -8,7 +8,7 @@
 > merely when UI exists. Implementation works through this list
 > **top-down**; update boxes as each item lands.
 >
-> Scope rule (Patrik, 2026-12-27): OSS/free based. The library lives
+> Scope rule: OSS/free based. The library lives
 > **on the client device, in the server DB/storage, or both** — one
 > logical library over every copy. Full catalogue search for any song
 > (metadata/lyrics), stream/download from free providers, paste-a-magnet
@@ -19,7 +19,7 @@
 > podcasts, and the user's own servers (Subsonic/Navidrome, Jellyfin,
 > WebDAV, S3).
 
-## Architecture (Patrik rule)
+## Architecture (maintainer rule)
 
 > **All processing is server-side; the client is frontend only** (playback rendering, visualizers, and custody of client-resident files are the client exceptions, like terminal rendering).
 - Library scanning decisions, tag parsing/writing, artwork extraction/thumbnails, fingerprinting, loudness/BPM/key analysis, transcoding, stem separation, lyrics fetching, catalogue matching, acquisition jobs, and recommendation computation run on the server.

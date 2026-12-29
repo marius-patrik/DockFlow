@@ -1,6 +1,6 @@
 # Sheet slice 20 — Data Tools: What-If, Consolidate, Flash Fill
 
-Contract (plan first, Patrik rule). Parity: `.agents/requirements/sheet.md`
+Contract (plan first, maintainer rule). Parity: `.agents/requirements/sheet.md`
 Data Tools + Calculation Data Table recalculation integration.
 
 ## Scope

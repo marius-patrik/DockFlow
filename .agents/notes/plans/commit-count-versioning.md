@@ -1,12 +1,11 @@
 # Commit-count versioning
 
-Patrik 2026-12-27 23:24, after asking how semver resets work: "I dont
-want it to I want to always add up to the number of commits".
+Decision: semver parts always add up to the number of commits,
+never resetting.
 
 ## Contract
 
-- **Semver parts sum to the total git commit count, never resetting**
-  (Patrik 2026-12-29): commit 6347 can be `3.6340.4`
+- **Semver parts sum to the total git commit count, never resetting**: commit 6347 can be `3.6340.4`
   (3 + 6340 + 4 = 6347). Major increments on `main` promotion; dev
   merges increment minor or patch by PR tag; patch is the remainder
   so the parts always add up to the exact count

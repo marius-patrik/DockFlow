@@ -1,6 +1,6 @@
 # CAD bodies & components in modelling (Fusion parity §4)
 
-Slice: `agent/annie-cad-33-bodies` (task slice 33; §6 form already
+Slice: `agent/cad-33-bodies` (task slice 33; §6 form already
 landed on dev under that number, §5 surfaces is open draft PR #86 —
 this slice is independent of both).
 

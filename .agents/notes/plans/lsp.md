@@ -1,6 +1,6 @@
 # LSP — plan & contract (editor + agents)
 
-Status: slice 0+1 shipped 2026-12-27 (Patrik approved native
+Status: slice 0+1 shipped 2026-12-27 (the maintainer approved native
 MonacoLspClient + `vscode-languageserver-protocol` types). Decision
 record: ADR-0031. Shipped: host/session/document registry,
 push+pull diagnostics, TypeScript `tsc --lsp`, editor client +
@@ -24,7 +24,7 @@ typescript-language-server on the host, standard install locations
 probed for non-login PATH), remote document read/write + applyEdit
 broker, watched-files mtime polling, host-switch session teardown,
 editor client reconnect per workspace root; live-verified against
-Patrik's Mac (initialize/diagnostics/hover). Remaining: trust prompt, user-defined servers,
+a configured Mac (initialize/diagnostics/hover). Remaining: trust prompt, user-defined servers,
 multi-server sessions, per-server settings schemas, progress UI,
 remote managed installs, Windows desktop acceptance.
 
@@ -306,7 +306,7 @@ verbatim, so full server-specific customisation works.
 - Bundle: native Monaco client is already in monaco-editor; lazy-load
   the LSP client chunk on first code file (perf budget gate).
 
-## Dependency options (for Patrik)
+## Dependency options (for the maintainer)
 
 **Editor client**
 

@@ -1,6 +1,6 @@
 # Styling engine — interface inventory + shared parameter checklist
 
-Patrik, 2026-12-27: the dock must be as customisable as in any target
+Decision: the dock must be as customisable as in any target
 replicated system and more; build the complete list of how the
 interfaces are built, then from that a shared styling-engine checklist
 of every parameter that must exist.

@@ -1,6 +1,6 @@
 # Plan + contract: custom links for every API action
 
-Patrik, 2026-12-28 15:22 CET: "plan custom links for basically every api
+Decision: "plan custom links for basically every api
 action -> pick a look in setup opens settings but not profiles and themes
 tab".
 
@@ -123,12 +123,12 @@ Generated, everywhere the action already is:
 - Preferences → Links (later slice): link history, revoke for signed
   links, scheme-handler status.
 
-## Native scheme registration (dependency decision for Patrik)
+## Native scheme registration (dependency decision for the maintainer)
 
 Tauri deep links need `tauri-plugin-deep-link` (official plugin) in
 `apps/native`, plus per-OS registration (macOS bundle URL types,
 Windows registry via installer, Linux `.desktop` MimeType). That is a
-new dependency + installer surface: **flagged for Patrik's pick** before
+new dependency + installer surface: **flagged for the maintainer's pick** before
 the native slice. The HTTPS form needs no dependency and ships first;
 the scheme is a spelling, not a separate system.
 
@@ -142,12 +142,12 @@ the scheme is a spelling, not a separate system.
    every API action" guarantee, enforced like MCP projection).
 2. **Copy-link affordances:** context menu, palette secondary action,
    settings tab/field; setup checklist steps become stored links.
-3. **Native scheme:** `tauri-plugin-deep-link` (pending Patrik pick),
+3. **Native scheme:** `tauri-plugin-deep-link` (pending maintainer pick),
    single-instance focus + link queue when app was closed.
 4. **Signed share links:** after the invite/host-login
    rethink settles; expiry + revoke.
 
-## Decisions for Patrik
+## Open decisions for the maintainer
 
 Review verdict: the projection design is right — one
 registry, three spellings, safety classes inherited from

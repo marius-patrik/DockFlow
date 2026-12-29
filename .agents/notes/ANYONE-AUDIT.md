@@ -1,151 +1,66 @@
-# Anyone audit — where Dockflow is not designed for anyone
+# Anyone audit — Dockflow for any owner, host and user
 
-> **Status (2026-12-29): dated audit snapshot, not the current queue.** Assistant-bridge generalisation, account/workspace roles and workspace invites have landed since; remaining anyone work is PLAN BACKLOG (per-user workspace data/SSH, admin roles, ownership transfer, parameterised ops origin, locale/timezone). Anyone invites are **not approved** — host login is the gate, invite mechanism to be rethought. Counts/findings below describe 2026-12-27 `dev` unless marked fixed.
+Dockflow is designed for anyone to self-host: any owner, on any
+configured host, for any user. This note records where the product
+already works that way and the remaining gaps, with current status.
+Remaining work is tracked as individual PLAN BACKLOG rows
+(per-user workspace data, per-user SSH, admin roles, invite flow,
+ownership transfer, parameterised ops origin, locale/timezone).
 
-2026-12-27 23:10, Patrik: audit places the app is not designed for
-anyone (hardcoded Patrik/Percy/Mac/tailnet/account/host/paths,
-single-user assumptions, owner-only, locale/timezone defaults).
-Method: grep counts over `src ops profiles scripts settings.json
-package.json` on `dev` (7246ede9), then manual classification.
-Docs/history mentions are not findings; shipped code, defaults,
-ops and fixtures are.
+## Anyone-shaped today
 
-## Counts (code, not docs)
+- **Assistant bridge is general.** Any owner can connect their own
+  assistant agent: conversation kind `assistant`, display name from
+  per-install config (`DOCKFLOW_ASSISTANT_NAME`, default
+  "Assistant"), mailbox and owner email from `ASSISTANT_BRIDGE_*`
+  env. Legacy identifiers remain functional during migration and
+  are described as legacy wherever they appear: the
+  `PERCY_BRIDGE_EMAIL` / `PERCY_BRIDGE_DIR` env names are accepted
+  as fallbacks, and stored conversation rows with the legacy
+  `'percy'` kind value are read as `assistant`.
+- **Accounts and workspaces.** Registration is open, host access
+  is off by default, and settings, layouts and notes are
+  per-account. Account/workspace roles and workspace invites
+  (hashed, single-use, expiring tokens; owner/admin issue, admin
+  invites are member-only, never grant owner) are in place.
+- **Per-user credentials.** GitHub tokens are encrypted per user,
+  managed Tailscale is per account, OAuth providers are env-gated,
+  and a secret-scan gate keeps credentials out of the repo.
+- **Customisation has no person special cases.** The profile/theme
+  system, settings schema and shell layout are general mechanisms
+  usable by every profile and user.
+- **First-run defaults follow the user.** i18n detects
+  `navigator.languages` among the shipped locales (EN/CS/SK, with
+  parity tests), review-author and SSH-username defaults are
+  generic, and outbound user-agent strings identify the product
+  (`Dockflow/0.1`) rather than an operator account.
+- **Context bus** defaults to the Agent destination.
 
-| Term | Files | Hits |
-| --- | ---: | ---: |
-| Percy | 35 | 219 |
-| Patrik | 27 | 59 |
-| `/home/hatch` | 13 | 21 |
-| `127.0.0.1:5173` | 8 | 11 |
-| lptop / patrik-mac | 5 | 18 |
-| marius | 4 | 7 |
-| Bratislava | 2 | 5 |
-| tailnet hostname | 0 | 0 |
+## Remaining gaps
 
-## P0 — product identity: Percy is a hardcoded person
+| Area | Current state | Next step |
+| --- | --- | --- |
+| Per-user workspace data | DB rows are owner-scoped, but the workspace root is the server process working directory: file explorer, git, terminal, search and several `data/` stores are one shared tree for host-access accounts | Per-user workspace roots and data dirs (PLAN BACKLOG) |
+| Host access | A boolean on the user, granted by the owner; no per-host or per-path grants and no per-user sandbox root | Capability grants instead of one boolean |
+| Per-user SSH | SSH hosts read the server process's own `~/.ssh/config` and key, so hosts belong to the operator rather than each user | Per-user SSH identity and host lists (PLAN BACKLOG) |
+| Owner and admin roles | The machine-owner rule is the configured owner email or the first registered user, and it also gates host-access administration, internal DB tables, settings and the MCP owner session; there is no separate admin role or ownership transfer | Explicit owner/admin/member roles, assigned rather than inferred, plus ownership transfer (PLAN BACKLOG) |
+| Invite flow | Workspace invites exist; open anyone-invites are not approved — host login is the gate and the invite mechanism is to be rethought before it widens | Decide the invite mechanism (PLAN BACKLOG) |
+| MCP identity | The MCP token acts as the owner account (single shared token) | Per-user MCP tokens |
+| Parameterised ops | Some ops defaults still assume one install layout: absolute home-directory paths in ops defaults, a fixed dev origin (`http://127.0.0.1:5173`) for auth defaults and trusted origins, and a local gateway default for the model router | Generate ops units from `$HOME`/prefix at install time, derive the origin from setup, and discover server binaries via env/PATH/bundled tools with a setup check (PLAN BACKLOG) |
+| Locale, region, timezone | Shipped locales are EN/CS/SK; some document defaults assume a fixed language/region, vendor components format with fixed locales in places, and there is no account timezone setting, so server-side formatting uses the host zone | Locale/region/timezone as account settings seeded from the browser, `Intl` formatting with the account locale everywhere (PLAN BACKLOG) |
+| Examples and fixtures | Sample content and smoke fixtures use generic example values (`example-org/example-repo`, `host.example.ts.net`, `$HOME` forms) as they are touched; any remaining operator-flavoured fixture data is renamed on contact | Rename on touch; examples always read as examples |
 
-The assistant is not "the user's agent", it is literally Percy:
+## How this stays true
 
-- Conversation kind `'percy'` in DB schema, tRPC router
-  (`percyRouter`, `client.percy.*`), context-bus destination kind,
-  chat UI (pinned conversation, composer destination, empty state,
-  toasts, placeholders), i18n keys, settings descriptions.
-- `src/server/percy.ts`: file-mailbox bridge to one named agent;
-  `PERCY_BRIDGE_EMAIL` / `PERCY_BRIDGE_DIR` env; default mailbox
-  path derived from this repo's location in a Muse workspace.
-- Owner rule `isPercyOwner` = env email **or first registered
-  user**, and that one rule also gates: host-access administration
-  (`admin.ts`), internal DB tables, settings, MCP owner session.
-  So "machine owner", "first account" and "Percy's human" are the
-  same concept everywhere — a second deployment's first registrant
-  silently becomes owner; there is no admin role, invite flow, or
-  transfer.
-- Context-bus default destination was Percy (fixed in this slice:
-  now Agent).
-
-Fix direction (PLAN BACKLOG): generalise to a configurable
-assistant bridge (name/avatar/transport per deployment or per
-user), conversation kind `assistant`, env `ASSISTANT_BRIDGE_*`
-with legacy aliases during migration, and a real `role`
-(owner/admin/member) separate from the bridge. The parallel
-"remove Percy special case" slice owns the rename; this audit is
-the inventory it should be checked against.
-
-## P0 — single shared machine/workspace for every account
-
-- Workspace root is `process.cwd()` in 33 server files; file
-  explorer, git, terminal, search, downloads, image/music/video
-  data dirs (`data/…` under cwd) are one shared tree. Per-user
-  isolation exists for DB rows (156 server files scope by userId)
-  but not for the filesystem: any host-access account sees the
-  same home, repos and `data/`; non-host accounts still share
-  several `data/` stores.
-- Host access is a boolean on the user, granted by the one owner;
-  no per-host/per-path grants, no sandbox root per user.
-- SSH hosts read the server process's own `~/.ssh/config` and key;
-  "hosts" are the operator's machines, not each user's.
-- MCP token acts as the owner account (single shared token).
-
-Fix direction: per-user workspace roots + data dirs, capability
-grants instead of one boolean, per-user SSH identity, per-user
-MCP tokens. Large; queue as its own programme.
-
-## P1 — operator's machine baked into ops and defaults
-
-- `ops/systemd/*.service`, `ops/ensure-stack.sh`: absolute
-  `/home/hatch/workspace/projects/dockflow`, HOME, tool paths.
-- `ops/tunnel.sh`: reverse tunnel to SSH alias `patrik-mac`,
-  fixed port 5173. This is Patrik's dev rig, shipped as product
-  ops. (No tailnet hostname in code — good; it lives in env/docs.)
-- Server binary lookup falls back to `/home/hatch/workspace/tools`
-  (`document-tools.ts`, `cad-kernel.ts`, ngspice) — another
-  install silently misses pandoc/typst/OCCT unless env is set.
-- Auth defaults: `BETTER_AUTH_URL` and trusted origins default to
-  `http://127.0.0.1:5173` (+3001); OAuth callbacks assume that
-  origin. Fine for local dev, wrong-by-default for any deployment;
-  no setup-time origin detection/warning.
-- LiteLLM gateway default `127.0.0.1:4000`, model list in
-  `ops/litellm/config.yaml` is one operator's providers/keys.
-- GitHub/Google scopes request broad service access
-  (repo/workflow, Drive/Calendar/Gmail read) for every user at
-  sign-in — product decision, but it is Patrik's "use the APIs"
-  requirement applied to anyone.
-
-Fix direction: parameterise ops (install script generates units
-from `$HOME`/prefix), tunnel as an example not a service, binary
-discovery via env/PATH/bundled tools with a setup check, origin
-from request/setup wizard.
-
-## P1 — locale, timezone, regional defaults
-
-- i18n initialised `lng: 'en'` with no browser detection and only
-  EN/CS/SK shipped (fixed in this slice: detect
-  `navigator.languages` among shipped locales). Language choice
-  persistence/settings exist, but first run ignored the user.
-- Document defaults: dictation `en-GB`, run language `en-GB`,
-  date locale derived only from cs/sk/en.
-- Sample/fixture content assumes the operator: review author
-  default `Patrik` (fixed: empty), SSH username placeholder
-  `patrik` (fixed: `username`), image-metadata probe author/
-  copyright/contact `Patrik / patrik@example.eu / Bratislava`,
-  merge-field example city Bratislava, mermaid sample actor
-  Patrik, MusicBrainz-style user-agent pointing at
-  `github.com/marius-patrik` (fixed: plain `Dockflow/0.1`).
-- Vendor Hairline components hardcode `en-US`/`en-GB` formatting
-  in places (exempt vendor dir, but visible if reused as product
-  UI); amount-field defaults USD/en-US.
-- No timezone setting: everything uses browser/server local time
-  implicitly; server-side formatting (exports, schedules) uses
-  the host's zone, not the user's.
-
-Fix direction: locale/region/timezone as account settings seeded
-from browser, Intl everywhere with the account locale, generic
-sample data.
-
-## P2 — fixtures and tests name the operator
-
-Smoke scripts use `marius-patrik/dockflow`, `patrik-mac`,
-`/home/hatch/.ssh/...` as fixture data. Harmless functionally,
-but they leak the operator's setup into a public repo and make
-examples read as personal. Rename to `example-org/example-repo`,
-`my-mac`, `$HOME` forms when touched.
-
-## What is already anyone-shaped
-
-- Registration open, host access off by default, per-account
-  settings/layouts/notes, encrypted per-user GitHub token,
-  per-account managed Tailscale, profile/theme system with no
-  per-person branches, EN/CS/SK i18n with parity tests, env-gated
-  OAuth providers, secret-scan gate. The bones are multi-user;
-  the identity, filesystem and ops layers are not.
-
-## Fixed in this slice
-
-- Context-bus default destination Percy → Agent.
-- Review author default `Patrik` → empty (both call sites).
-- SSH username placeholder `patrik` → `username`.
-- Music metadata user-agent personal GitHub URL → `Dockflow/0.1`.
-- i18n first-run language detection from `navigator.languages`.
-
-Remaining items are tracked as individual PLAN BACKLOG rows.
+- New surfaces go through the general customisation, account and
+  host-config mechanisms; a name, hostname, path, locale or device
+  that only fits one install is a defect to generalise, not a
+  default to ship.
+- Example hostnames use `host.example.ts.net`, example accounts
+  use `example-org/example-repo`, and paths are written relative
+  to `$HOME` or the install prefix.
+- Re-audit by searching shipped code, defaults, ops and fixtures
+  for personal names, tailnet hostnames, absolute home paths and
+  single-user assumptions, then classify each hit: functional
+  legacy identifier (kept, labelled legacy), repository URL
+  (kept), or gap (recorded above with its PLAN row).

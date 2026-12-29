@@ -5,7 +5,7 @@
 
 ## Context
 
-Patrik: "the pinned apps should be an activity bar/dock it should be
+The maintainer: "the pinned apps should be an activity bar/dock it should be
 able to be in the sidebar as we have it an activity bar like vscode
 placement options and a dock either floating or on edge for windows
 and mac". Layout themes/profiles (VS Code, macOS, Windows, Dockflow)

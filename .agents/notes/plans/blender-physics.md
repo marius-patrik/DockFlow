@@ -8,7 +8,7 @@ First-class physics on scene objects: a rigid-body world with
 force fields, collision, constraints and a deterministic bake
 cache — evaluated server-side from the scene document, echoed in
 the panel with the same pure engine. No new dependencies (a
-physics library pick is a Patrik decision; the engine is pure
+physics library pick is a maintainer decision; the engine is pure
 TypeScript in `src/lib/blender/physics.ts`, shared by server
 evaluation (authoritative) and the client readout, exactly like
 particles and geometry nodes).

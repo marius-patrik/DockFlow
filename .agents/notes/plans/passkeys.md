@@ -1,6 +1,6 @@
 # Passkey support (WebAuthn) — plan
 
-Status: implemented 2026-12-28 — Patrik approved D1 (install
+Status: implemented 2026-12-28 — the maintainer approved D1 (install
 `@better-auth/passkey@1.7.32`) + D2.1 (env RP ID/origin). PLAN BACKLOG rows 111-112 (enrol/verify on desktop, optional): RP config also derives from the deployment's single https
 trusted origin (desktop Tailscale Serve origin enables passkeys with
 zero extra env) or a localhost PUBLIC_URL, explicit env validated
@@ -16,14 +16,14 @@ verify ceremony on the desktop origin outstanding.
 Feasible with Better Auth, one new dependency: **`@better-auth/passkey`**
 (official plugin, SimpleWebAuthn underneath; not in the installed
 `better-auth@^1.7.32` package — its plugin list has no passkey).
-Per the standing dependency rule this install is Patrik's decision
+Per the standing dependency rule this install is the maintainer's decision
 (D1 below); everything else in this plan is ready to build the
 moment he says go. Hand-rolling WebAuthn verification from the
 keychain's cbor-x/noble pieces was considered and rejected:
 attestation/assertion verification is exactly the code that must
 not be bespoke.
 
-## Decisions for Patrik
+## Decisions for the maintainer
 
 - **D1 Dependency**: install `@better-auth/passkey` (recommended;
   official, tracks Better Auth releases, SimpleWebAuthn-verified)
@@ -31,7 +31,7 @@ not be bespoke.
 - **D2 RP ID / origin strategy** (the hard one): a passkey is bound
   to one RP ID (registrable domain). Dockflow today is reached at
   `http://127.0.0.1:5173` (tunnel) and
-  `https://mac.taildbbf82.ts.net:8443` (Tailscale Serve). Passkeys
+  `https://host.example.ts.net:8443` (Tailscale Serve). Passkeys
   enrolled under one host do not work on the other, and neither is
   a stable public domain. Options:
   1. **Env-configured, off until set** (recommended): plugin only

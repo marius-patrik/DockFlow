@@ -1,6 +1,6 @@
 # Plan + contract: Illustrator-parity vector editor panel
 
-Status: slices 1-10 landed 2026-12-27 (Patrik picked WebGPU custom renderer +
+Status: slices 1-10 landed 2026-12-27 (the maintainer picked WebGPU custom renderer +
 Clipper2 + HarfBuzz + MuPDF): panel `illustrator` (display name Vector),
 scene model `src/lib/illustrator/` (document version 2: appearance stacks
 with multiple fills/strokes, solid/gradient/pattern paints, per-item
@@ -395,9 +395,9 @@ Remaining slices
 per §7 (polish/co-editing). Positive statements only; this file is the
 contract the code is built against. Feature scope is the checklist in
 `.agents/requirements/illustrator.md` (714 boxes, 28 sections); parity means every
-box checked + verified. Dependency picks marked **DECISION (Patrik)**
+box checked + verified. Dependency picks marked **DECISION (maintainer)**
 follow the standing rule: options with trade-offs first, install after
-Patrik picks. This plan installs nothing and implements nothing.
+The maintainer picks. This plan installs nothing and implements nothing.
 
 ## Goal
 
@@ -605,7 +605,7 @@ type Colour =
   positioned glyph runs, raster tiles for effects/placed images at
   preview resolution); client composites with pan/zoom/rotation of the
   view transform locally at display refresh rate.
-- **DECISION (Patrik) — canvas renderer**: options in §5.1. The contract
+- **DECISION (maintainer) — canvas renderer**: options in §5.1. The contract
   either way: renderer is a pure function of (display list, view
   transform, selection/tool overlay state); overlays (anchors, handles,
   guides, smart-guide hints, bounding box) render in a separate pass
@@ -653,7 +653,7 @@ Interactive path editing is the latency-critical surface; tiers:
   client receives subsets/rendered output (glyph runs, swatch colours,
   thumbnails), keeping the panel chunk inside bundle budgets.
 
-## 5. Dependency options — DECISIONS for Patrik
+## 5. Dependency options — DECISIONS for the maintainer
 
 Nothing below is installed by this plan. Each entry: options, trade-offs,
 and a recommendation to react to. Sizes are order-of-magnitude for the
@@ -670,7 +670,7 @@ panel chunk (lazy, prefetched; shell budget untouched).
 Recommendation: **Canvas2D first** (fastest correct slice, overlay/hit
 machinery is renderer-agnostic), renderer behind an interface so a
 WebGL backend slots in when object-count fixtures demand it. SVG DOM
-only if Patrik values free a11y/hit-testing over scale.
+only if the maintainer values free a11y/hit-testing over scale.
 
 ### 5.2 Scene graph / editor framework: Paper.js vs custom vs Fabric/Konva
 
@@ -683,7 +683,7 @@ only if Patrik values free a11y/hit-testing over scale.
 Recommendation: **custom scene graph** shared client/server (one
 TypeScript model package inside the repo), borrowing algorithms, not
 frameworks. Paper.js only as a geometry reference/prototype spike if
-Patrik wants a faster first demo over model fidelity.
+The maintainer wants a faster first demo over model fidelity.
 
 ### 5.3 Boolean / offset / stroke geometry
 
@@ -704,14 +704,14 @@ fixtures (§8).
 
 | Option | Strengths | Costs |
 |---|---|---|
-| Ghostscript | Full PostScript/EPS interpretation, PDF rendering, separations, ink coverage; the prepress reference | AGPL licence — distribution/commercial terms need Patrik's call; heavyweight binary; output is rendered/converted, editable-artwork extraction is indirect (via PDF intermediate) |
+| Ghostscript | Full PostScript/EPS interpretation, PDF rendering, separations, ink coverage; the prepress reference | AGPL licence — distribution/commercial terms need the maintainer's call; heavyweight binary; output is rendered/converted, editable-artwork extraction is indirect (via PDF intermediate) |
 | Poppler (`pdftocairo`/`pdftohtml`/`pdftotext`) | PDF rendering + text/vector extraction paths, widely packaged | GPL; extraction fidelity for editable artwork is partial; no PostScript |
-| MuPDF (`mutool draw`) | Fast, high-quality PDF/EPS/XPS rendering, structured text/vector output (`stext`/SVG) | AGPL/commercial dual licence — same Patrik call as Ghostscript |
+| MuPDF (`mutool draw`) | Fast, high-quality PDF/EPS/XPS rendering, structured text/vector output (`stext`/SVG) | AGPL/commercial dual licence — same maintainer call as Ghostscript |
 | pdf.js (already in stack) | In-repo precedent, text extraction server-side today | Rendering/extraction depth below prepress tools; no EPS/PostScript; spot/overprint handling limited |
 | qpdf / pdf-lib (pdf-lib already server-side) | Structural PDF manipulation, page boxes, metadata, write path | No rendering/interpretation; complements, never replaces, an interpreter |
 
 Recommendation: **MuPDF or Ghostscript as the server interpreter**
-(licence decision is Patrik's; both AGPL — fine for personal use,
+(licence decision is the maintainer's; both AGPL — fine for personal use,
 commercial distribution needs the commercial licence or a swap),
 pdf-lib/qpdf for structural write, pdf.js retained for lightweight
 preview/text. EPS always converts through the interpreter to PDF
@@ -859,7 +859,7 @@ slices.
 - A box flips to `- [x]` only in the change that lands + verifies it,
   with the verification named inline.
 
-## 9. Open decisions for Patrik (summary)
+## 9. Open decisions for the maintainer (summary)
 
 1. Renderer: Canvas2D-first (recommended) vs SVG DOM vs WebGL-first.
 2. Scene graph: custom shared model (recommended) vs Paper.js vs

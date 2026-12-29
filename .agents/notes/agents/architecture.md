@@ -6,8 +6,8 @@ current same-change.
 
 ## Architecture notes
 
-- Serving: live client from Patrik's Windows desktop, tailnet-only
-  `https://desktop.taildbbf82.ts.net:8443` (Tailscale Serve to desktop
+- Serving: live client from the serving host, tailnet-only
+  `https://host.example.ts.net:8443` (Tailscale Serve to desktop
   `127.0.0.1:5173`), auto-updating to `origin/dev`; agents stay on the
   VM and the VM serving stack is stopped/disabled. Self-hosting is the
   target and the server runs anywhere. Desktop verified signed-in
@@ -91,7 +91,7 @@ current same-change.
   `git.discard` endpoint: worktree/staged/untracked modes.
 - Agent: AI SDK → LiteLLM; ACP agents stdio, fs/terminal restricted to project
   root; Assistant bridge via `~/workspace/assistant-bridge/{inbox,outbox,processed}`
-  (protocol `ops/assistant-bridge.md`) — inbox messages are Patrik's own
+  (protocol `ops/assistant-bridge.md`) — inbox messages are the owner's own
   authenticated messages.
 - Browser: Scramjet rewriting proxy, native iframes, SW scope `/scramjet/`,
   server-mediated transport, auth-gated wisp endpoint. Hard limits accepted:
@@ -117,7 +117,7 @@ current same-change.
   rendering/search, redaction-box drawing + page rasterisation, and
   outline/plain-text UI derivation. Shared contract types:
   `src/lib/document-types.ts` (import-free, server-safe).
-  Full Word parity is not achievable custom — gaps documented to Patrik.
+  Full Word parity is not achievable custom — gaps documented to the maintainer.
 - Database: Postgres/MySQL/SQLite, saved connections, AES-256-GCM encrypted
   passwords, SQL console read-only toggle default ON (engine-enforced).
 - Auth: Better Auth email/password live. GitHub via `gh` CLI device flow

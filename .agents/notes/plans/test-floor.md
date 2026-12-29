@@ -42,5 +42,5 @@ guarantees, and how new tests join it.
   (`scripts/ci-seed-e2e.ts`), then runs
   `bun run verify -- --require-headless`: missing Chrome/server fails
   instead of skipping, so a green run always includes unit + e2e.
-  The Verify job is a required status check on `main` (Patrik
-  2026-12-27: merge to main only with green CI, tests included).
+  The Verify job is a required status check on `main` (merge to main
+  only with green CI, tests included).

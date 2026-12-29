@@ -37,7 +37,7 @@ Slice 19 adds the missing §19 handlers in the same keydown surface:
 word/double underline, clear character/paragraph formatting,
 grow/shrink font, alignment, hanging indent, line spacing, space
 before, Normal/Heading/List styles, F5 Go To, Shift+F5 last-edit
-Alignment defaults are shell-aware (TODO 55, Patrik 2026-12-28):
+Alignment defaults are shell-aware (TODO 55):
 Word Mod+L/E/R/J in the native shell, Mod+Alt+Shift+L/E/R/J on the
 web where Mod+L/J are browser-reserved; catalogue `webBinding` +
 `defaultBinding(shortcut, shell)` is the general mechanism, user
@@ -62,7 +62,7 @@ localStorage per template name.
 Unit tests for catalogue coverage (every §19 box represented),
 normalization/mac mapping, event binding, assign/remove/reset,
 conflicts, print listing, keytips. Scoped biome + unit run; full
-Verify after landing drain per Patrik.
+Verify after landing drain per the maintainer.
 # Document keyboard shortcuts (Word parity §19) — contract
 Canonical catalogue: `src/lib/document/keyboard-shortcuts.ts` — every §19
 command as data `{id, category, binding, labels{en,cs,sk}, native}`.

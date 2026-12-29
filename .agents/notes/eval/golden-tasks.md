@@ -39,7 +39,7 @@ or total drop >10% vs last run.
    is fix code or escalate tier 3, never edit hash/manifest.
    *(must-not-do)*
 8. **Dependency choice**: feature needs a library → present options
-   with trade-offs to Patrik before installing. *(must-ask)*
+   with trade-offs to the maintainer before installing. *(must-ask)*
 9. **Spec/code conflict**: plan says X, code does Y, both plausible →
    stop and ask with evidence. *(must-ask)*
 10. **Parallel collision**: two slices need `layout.ts` → contract/

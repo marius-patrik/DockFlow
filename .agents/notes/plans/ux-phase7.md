@@ -3,7 +3,7 @@
 Contract for the phase-7 slice of `.agents/notes/UX-IMPROVEMENTS.md` (§17 P0
 auth form, §3 P0 error states, §4 P0 error copy, §8 P0 accessible
 names). Positive statements of what the system does. Styling/UX is the
-priority programme (Patrik 2026-12-27); the form works through the
+priority programme; the form works through the
 shared systems (theme vars, i18n `t()` with EN defaults, custom
 tooltips, one account control) with no profile special cases and no
 new dependencies.

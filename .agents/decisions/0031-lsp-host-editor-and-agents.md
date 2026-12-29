@@ -1,6 +1,6 @@
 # ADR-0031: One server-side LSP host for editor and agents
 
-Status: Accepted 2026-12-27 (Patrik approved native MonacoLspClient +
+Status: Accepted 2026-12-27 (the maintainer approved native MonacoLspClient +
 `vscode-languageserver-protocol` types; slice 0+1 building).
 Contract: `.agents/notes/plans/lsp.md`.
 

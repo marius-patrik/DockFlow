@@ -1,10 +1,10 @@
-# CI up-to-date branches + easy rebasing (Patrik 2026-12-28)
+# CI up-to-date branches + easy rebasing
 
 Contract: batch (`agent/land-*`/`agent/batch-*`) and promotion
 (`dev` -> `main`) PRs merge only when the head contains the current
 tip of the base. `dev` itself is direct-push by the integrator with
 no required-check gate; dev branch protection is deferred
-(PLAN DECISIONS row 159, Patrik 2026-12-28). Per-slice PRs skip CI
+(PLAN DECISIONS row 159). Per-slice PRs skip CI
 and up-to-date gating (local preflight + targeted tests prove the
 slice; its batch/dev push proves the tree).
 
@@ -21,7 +21,7 @@ slice; its batch/dev push proves the tree).
 
 ## Easy updating (`.github/workflows/update-branches.yml`)
 
-- Push to `dev`/`main` (Patrik 2026-12-28 01:40): every open non-draft
+- Push to `dev`/`main`: every open non-draft
   same-repo PR targeting that base whose head is behind is rebased onto
   the base tip by `github-actions[bot]` (`scripts/update-pr-branches.ts`,
   conflict-free only, pushed `--force-with-lease` guarded by the listed
@@ -47,7 +47,7 @@ slice; its batch/dev push proves the tree).
 - Every `dev` merge updates all open PR heads, which re-runs CI on each.
   That is the price of strict up-to-date; drafts and `no-auto-update`
   are the pressure valves. Merge queue would remove the churn but changes
-  the landing model — Patrik decision if the storm hurts.
+  the landing model — maintainer decision if the storm hurts.
 - `dev` does not require Verify green yet (CI-red backlog would brick
   landing, including the CI-fix PRs); only up-to-date is required there.
   Add Verify/Typecheck/Lint/Format/Dead code to `dev` once CI is green.

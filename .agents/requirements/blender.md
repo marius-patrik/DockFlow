@@ -1,6 +1,6 @@
 # Blender — Blender Parity Checklist
 
-> **Status (2026-12-29): parity deferred.** Freeze until PLAN TODO is zero and Patrik has tested the client; open boxes below are the BACKLOG inventory, not the current queue. `.agents/PLAN.md` is canonical for sequencing. A box flips only when implemented + verified.
+> **Status (2026-12-29): parity deferred.** Freeze until PLAN TODO is zero and the maintainer has tested the client; open boxes below are the BACKLOG inventory, not the current queue. `.agents/PLAN.md` is canonical for sequencing. A box flips only when implemented + verified.
 
 > **Parity = every box below checked + verified.** Not "mostly works", not
 > "looks similar": each item is implemented, exercised end-to-end in the live
@@ -15,7 +15,7 @@
 > lands + verifies the item, and note the verification method/date if it is
 > not obvious (e.g. `— verified 2026-12-27 vs Blender glTF fixture`).
 
-## Architecture (Patrik rule)
+## Architecture (maintainer rule)
 
 - **Authoritative processing is server-side; the client is frontend only.**
   Scene state, history, dependency-graph evaluation, geometry kernels,
@@ -866,7 +866,7 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 
 ## 21. Performance & Large Scenes
 
-- [ ] Viewport frame budget: 60 fps orbit on reference scene (1M tris, PBR materials) on Patrik's Mac browser (slice 39: frame-budget model (target fps, 1M-tri reference, documented cost coefficients, within/over verdict); live 60 fps measurement on Patrik's Mac remains; compound box stays open)
+- [ ] Viewport frame budget: 60 fps orbit on reference scene (1M tris, PBR materials) on a configured Mac browser (slice 39: frame-budget model (target fps, 1M-tri reference, documented cost coefficients, within/over verdict); live 60 fps measurement on a configured Mac remains; compound box stays open)
 - [ ] Instancing renders 100k instances without per-instance draw calls (slice 39: instance groups by shared geometry signature — 100k instances collapse to 1 draw call in statistics/estimate (unit-tested); GPU instanced rendering remains viewport; compound box stays open)
 - [ ] Evaluated-geometry streaming: per-object buffer diffs, compression, level-of-detail proxies while editing (slice 39: per-object chunk plan (chunk size, gzip/brotli estimate), LOD distance bands + proxy bytes; socket streaming remains runtime; compound box stays open)
 - [ ] Simplify settings: subdiv levels, texture size limit, child particles, AO/volume steps, cull camera-frustum objects (slice 39: simplify model + plan — viewport/render subdiv caps, texture size limit applied per image, child-particle ratio, AO/volume steps, frustum-cull factor live; compound box stays open)

@@ -18,7 +18,7 @@ decision are catalogued with an honest status and refused plainly
   (binary + ASCII mesh body), OBJ (mesh body, groups/materials),
   PLY (ASCII + binary mesh body), 3MF (mesh body with
   colour/material data, components + build transforms).
-- **Status only** (decoder decision for Patrik): SAT/ACIS, Parasolid,
+- **Status only** (decoder decision for the maintainer): SAT/ACIS, Parasolid,
   Fusion archive (.f3d/.f3z), Inventor/SolidWorks/CATIA/NX/Creo
   native, DWG (binary; DXF is the interchange path), Rhino .3dm,
   SketchUp .skp. The catalogue states why and what would unlock it.

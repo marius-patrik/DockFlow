@@ -4,7 +4,7 @@ Slice-by-slice live-feature inventories for the parity programmes.
 Binding rule stays in `.agents/AGENTS.md`: parity means every checklist
 box in `.agents/requirements/` checked + verified. Keep current same-change.
 **Status (2026-12-29): parity deferred** under the freeze until PLAN
-TODO is zero and Patrik has tested the client; inventories below are
+TODO is zero and the maintainer has tested the client; inventories below are
 BACKLOG reference, not the current queue. Counts measured 2026-12-29.
 
 - Office parity: Sheet (Excel), Slide (PowerPoint), Document (Word) feature
@@ -37,8 +37,8 @@ glTF/VRML, symbol + footprint editors: wizards/checkers/pad arrays, SPICE simula
   motion links, interference/clearance/BOM), history/configurations,
   materials/appearance, simulation, generative SIMP outcomes, CAM
   setups/tools/2D+3D/turning/probing/additive/cutting/inspection/
-  simulation/posts, drawings, render/animation, electronics, customisation, accessibility/i18n, verification harness, documents/projects templates/library/properties/settings/recovery, versioning/branching/merge/reference-pins, collaboration, import STEP/IGES/DXF/SVG/STL/OBJ/PLY/3MF base features + standard parts, export STEP AP203/214/242 XCAF names/colours + IGES/STL/3MF/OBJ/glTF/USD/PLY, selection/batch, BOM/parameters/reports, viewport, sketch geometry + hosts/roles/text/projection/dimensions/glyphs/inference, hole/thread + dress-up depth, patterns/mirror, surfaces creation+boundary (slice 32, 535/718). Bodies/components (§4, `agent/annie-cad-33-bodies`): many bodies per component (New Body = compound solids, kernel per-body split), per-body name/material/properties, body↔component conversion, active-component feature stamping, ground/rigid groups, independent component origins (`cad.bodies.*`, BodiesSection). Custom LM solver in place; planegcs adoption is PLAN BACKLOG.
-- **Code quality (Patrik 2026-12-27, binding):** DRY; self-explanatory names
+  simulation/posts, drawings, render/animation, electronics, customisation, accessibility/i18n, verification harness, documents/projects templates/library/properties/settings/recovery, versioning/branching/merge/reference-pins, collaboration, import STEP/IGES/DXF/SVG/STL/OBJ/PLY/3MF base features + standard parts, export STEP AP203/214/242 XCAF names/colours + IGES/STL/3MF/OBJ/glTF/USD/PLY, selection/batch, BOM/parameters/reports, viewport, sketch geometry + hosts/roles/text/projection/dimensions/glyphs/inference, hole/thread + dress-up depth, patterns/mirror, surfaces creation+boundary (slice 32, 535/718). Bodies/components (§4, `agent/cad-33-bodies`): many bodies per component (New Body = compound solids, kernel per-body split), per-body name/material/properties, body↔component conversion, active-component feature stamping, ground/rigid groups, independent component origins (`cad.bodies.*`, BodiesSection). Custom LM solver in place; planegcs adoption is PLAN BACKLOG.
+- **Code quality (binding):** DRY; self-explanatory names
   — a function is named for exactly what it does, no vague
   `handle/process/do/getData/utils` names; **one function per file, file
   named same as the function** (kebab-case file, e.g. `parse-css-color.ts`

@@ -1,6 +1,6 @@
 # Video Player — VLC Parity Checklist (and more)
 
-> **Status (2026-12-29): parity deferred.** Freeze until PLAN TODO is zero and Patrik has tested the client; open boxes below are the BACKLOG inventory, not the current queue. `.agents/PLAN.md` is canonical for sequencing. A box flips only when implemented + verified.
+> **Status (2026-12-29): parity deferred.** Freeze until PLAN TODO is zero and the maintainer has tested the client; open boxes below are the BACKLOG inventory, not the current queue. `.agents/PLAN.md` is canonical for sequencing. A box flips only when implemented + verified.
 
 > **Parity = every box below checked + verified.** Not "plays an mp4":
 > each item is implemented, exercised end-to-end in the live client, and
@@ -21,7 +21,7 @@
 > (server ffmpeg pipeline), verified by behaviour, not by VLC branding.
 > "And more" items (§32) are Dockflow extensions beyond VLC.
 
-## Architecture (Patrik rule)
+## Architecture (maintainer rule)
 
 - **All processing is server-side; the client is frontend only.** Probing,
   demuxing decisions, remuxing, transcoding, subtitle conversion/burn-in,

@@ -2,7 +2,7 @@
 
 Status: **plan only, review complete 2026-12-29, approval deferred**
 (PLAN DECISIONS rows 151-155; do not implement until approved)
-(Patrik 2026-12-28 15:50 CET: "plan cordis based plugin system
+(Decision: "plan cordis based plugin system
 so we eliminate as much boilerplate as possible new features
 are super easy to add and each package that is supposed to end
 up in the plugins folder is an actually removable part of the
@@ -272,7 +272,7 @@ Each step shippable as one direct-push batch to `dev`
    Bun server both run a two-plugin toy (provider/consumer,
    disable provider → consumer unloads → re-enable →
    consumer reloads), bundle cost measured, `@cordisjs/hmr`
-   evaluated. Report numbers; Patrik approves dependency
+   evaluated. Report numbers; the maintainer approves dependency
    (dependency rule) before step 1.
 1. **Facade + kernel services.** `@dockflow/lib/plugin`
    (`definePlugin`, re-exported types) and kernel services
@@ -339,7 +339,7 @@ Each step shippable as one direct-push batch to `dev`
 - **Persisted-state breakage** → tombstones + frozen keys +
   absent-plugin smoke over saved layouts.
 
-## Decisions for Patrik
+## Decisions for the maintainer
 
 Review verdict: the architecture is sound and matches the
 standing rules (everything configurable, manifest projection

@@ -4,7 +4,7 @@ Contract for the phase-5 slice of `.agents/notes/UX-IMPROVEMENTS.md` (§9 P0:
 "`prefers-reduced-motion` + in-app toggle honoured everywhere (icons,
 dock magnification, panel transitions, chat streaming)"). Positive
 statements of what the system does. Styling/UX is the priority
-programme (Patrik 2026-12-27); everything works through the shared
+programme; everything works through the shared
 systems (settings, theme vars) with no profile special cases.
 
 ## One resolver for every motion decision

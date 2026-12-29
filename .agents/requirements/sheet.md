@@ -1,6 +1,6 @@
 # Sheet — Excel Parity Checklist
 
-> **Status (2026-12-29): parity deferred.** Freeze until PLAN TODO is zero and Patrik has tested the client; open boxes below are the BACKLOG inventory, not the current queue. `.agents/PLAN.md` is canonical for sequencing. A box flips only when implemented + verified.
+> **Status (2026-12-29): parity deferred.** Freeze until PLAN TODO is zero and the maintainer has tested the client; open boxes below are the BACKLOG inventory, not the current queue. `.agents/PLAN.md` is canonical for sequencing. A box flips only when implemented + verified.
 
 > **Parity = every box checked + verified.** A box is checked only when the
 > feature works end-to-end and has been verified against Excel behaviour
@@ -9,7 +9,7 @@
 > item lands. Do not skip ahead to lower sections while earlier items are
 > unchecked without noting why.
 
-## Architecture (Patrik rule)
+## Architecture (maintainer rule)
 
 - **All processing is server-side; the client is frontend only.**
 - Sheet formula engine / calculation runs on the server.

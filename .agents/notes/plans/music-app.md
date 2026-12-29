@@ -401,9 +401,9 @@ music_playlists/music_acquisitions (db:push applied), server objects in
 data/music/objects + range stream /api/music/stream/:id, client-device
 registration + local playback, catalogue search/lyrics/YouTube match,
 acquisition magnet/YouTube/HTTP with rights attestation. Verified
-scripts/music-smoke.ts incl. live Yzomandias catalogue + LRCLIB lyrics. Checklist: `.agents/requirements/music.md` (488 boxes, all unchecked). Dependency choices D1–D16 below need Patrik's picks before
+scripts/music-smoke.ts incl. live Yzomandias catalogue + LRCLIB lyrics. Checklist: `.agents/requirements/music.md` (488 boxes, all unchecked). Dependency choices D1–D16 below need the maintainer's picks before
 slice 1 (standing rule: discuss dependencies before adding features).
-Patrik decisions recorded 2026-12-27: the library lives **either on the
+Decisions recorded: the library lives **either on the
 client device or in the server DB/storage, both first-class** (§2.1);
 full catalogue search for any song with metadata/lyrics, streaming and
 downloading from free providers, paste-a-magnet / paste-a-YouTube-link
@@ -473,7 +473,7 @@ not in licensed content.
   shell bindings win conflicts; global media keys always active.
 - Explorer integration: open-with for audio files/folders, send-to
   Music library; context-bus item kinds for track/playlist (send to
-  Chat/Percy/ACP).
+  Agent/assistant-bridge/ACP).
 - Persistence: library catalogue/queue/playlists/history in Postgres
   per account + localStorage mirror ("data everywhere"); audio bytes
   live wherever their source lives (client device, server object
@@ -537,7 +537,7 @@ Rules:
   transcode → free-provider stream → online owner-device relay →
   YouTube embed. Quality preference and data-saver settings reorder
   the middle of that list; unavailable locations explain themselves
-  ("on Patrik's Mac — device offline", "permission needed").
+  ("on a configured Mac — device offline", "permission needed").
 - Metadata overrides live in the DB; tag write-back to files is an
   explicit, host-gated, undoable operation — scanning never mutates
   files.
@@ -553,7 +553,7 @@ Rules:
   and history exactly like local tracks.
 - Schema versioned; migrations forward-only, one step per version.
 
-### 2.1 Residency: client device ⇄ server DB (Patrik, 2026-12-27)
+### 2.1 Residency: client device ⇄ server DB
 
 Both residencies are equal, mixable per source and per track, and
 interconvertible. One library UI over all of them; every track/album
@@ -756,7 +756,7 @@ Latency tiers:
 - Source plugin API: a source implements `search/browse/resolveStream/
   licence` so new legal catalogues land without core changes.
 
-### 6.1 Acquisition pipeline (Patrik, 2026-12-27)
+### 6.1 Acquisition pipeline
 
 Paste a magnet link, a YouTube link, a free-provider link, or pick
 "download" on a free-provider/catalogue match → one pipeline:
@@ -808,7 +808,7 @@ diacritics-insensitive search (folded + exact ranking), alias/“feat.”
 handling, MusicBrainz + Discogs + Deezer + iTunes merged results,
 LRCLIB/Genius lyrics. Acceptance test in §9 (Yzomandias).
 
-## 7. Dependency options (Patrik picks; recommendations first)
+## 7. Dependency options (the maintainer picks; recommendations first)
 
 ### D1. Client audio engine
 - **Recommended: raw WebAudio + `<audio>` elements** — full control of
@@ -835,7 +835,7 @@ LRCLIB/Genius lyrics. Acceptance test in §9 (Yzomandias).
 
 ### D4. Fingerprinting / identification
 - **Recommended: Chromaprint `fpcalc` binary** + AcoustID/MusicBrainz
-  lookup — dedupe, auto-tag, identify. Free API key needed (Patrik).
+  lookup — dedupe, auto-tag, identify. Free API key needed (maintainer-provided).
 - Essentia — richer analysis (BPM/key/mood), AGPL; see D6.
 
 ### D5. Lyrics source
@@ -878,7 +878,7 @@ LRCLIB/Genius lyrics. Acceptance test in §9 (Yzomandias).
 
 ### D12. Scrobbling/stats
 - **Recommended: ListenBrainz** (open, no key friction) + Last.fm
-  optional (API key, Patrik's account).
+  optional (API key, maintainer account).
 
 ### D13. YouTube / link acquisition
 - **Recommended: yt-dlp binary** in `~/workspace/tools/` (Unlicense,
@@ -887,7 +887,7 @@ LRCLIB/Genius lyrics. Acceptance test in §9 (Yzomandias).
   matter (YouTube changes often) — pinned version + update check in
   setup status.
 - YouTube Data API v3 (official search/match + embed; quota + API key,
-  Patrik's) for **matching/search**, yt-dlp only for user-pasted-link
+  maintainer-provided) for **matching/search**, yt-dlp only for user-pasted-link
   download. Recommended combination: API for match, yt-dlp for fetch;
   yt-dlp `ytsearch` as no-key fallback.
 - youtubei.js (Innertube client) — no binary, breaks with YouTube
@@ -958,7 +958,7 @@ LRCLIB/Genius lyrics. Acceptance test in §9 (Yzomandias).
   queue ops, stream range + transcode profile, MCP tool projection.
 - Headless: panel browse, play/pause/seek with test account, queue
   persistence across reload, mini player after panel close.
-- **Acceptance (Patrik, 2026-12-27): catalogue search finds
+- **Acceptance: catalogue search finds
   Yzomandias** (Czech rapper) — searching `yzomandias` and the
   diacritics-folded variants returns the artist with discography
   (MusicBrainz/Discogs/Deezer/iTunes merged), a track page shows
@@ -971,13 +971,13 @@ LRCLIB/Genius lyrics. Acceptance test in §9 (Yzomandias).
   `.agents/requirements/music.md` once added to its parity list (slice 1).
 - Bundle budget: panel + visualizers lazy; shell initial JS unchanged.
 
-## 10. Risks / open questions for Patrik
+## 10. Risks / open questions for the maintainer
 
 - D1–D12 picks (recommendations above are the proposed defaults).
 - AcoustID + Last.fm + Jamendo API keys (free) — needed at slices 3–5,
   stored in `.env`, never chat.
 - ffmpeg build licence (LGPL vs GPL codecs) if Dockflow commercialises.
-- Library residency answered (Patrik, 2026-12-27): client device
+- Library residency answered: client device
   and/or server DB, both first-class (§2.1) — no single home folder
   assumed; each device registers its own client sources.
 - Acquisition legality posture (§6.1): attestation copy, seeding

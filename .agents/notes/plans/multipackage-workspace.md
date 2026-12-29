@@ -2,7 +2,7 @@
 
 Status: **plan only, review complete 2026-12-29, approval deferred**
 (PLAN DECISIONS rows 135-139; do not implement until approved)
-(rewritten 2026-12-28 to Patrik's shape, replacing the
+(rewritten 2026-12-28 to the decided shape, replacing the
 2026-12-27 coarse apps+engines draft). Nothing has migrated
 except `apps/native` (Tauri, moved 2026-12-28). Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
@@ -10,7 +10,7 @@ Plugin runtime/lifecycle/cooperation contract:
 with any plugin absent, manifest projection, typed services.
 Form follows function.
 
-## Decided shape (Patrik, 2026-12-28)
+## Decided shape
 
 ```text
 apps/
@@ -279,7 +279,7 @@ and agent slices that stop colliding in one manifest.
   script, bundle size measured and reported (no arbitrary
   budgets), verify, health green, headless root +
   the moved panel actually rendering (panels, not just
-  shell), hard-reload note for Patrik.
+  shell), hard-reload note for the maintainer.
 - Singleton check: react/zustand/i18next resolve to one path
   per app. Install-from-clean check in CI for steps touching
   native deps. MCP tool count and panel list identical
@@ -353,7 +353,7 @@ pack ids unchanged, `apps/native` already moved and proven.
 
 ## Decisions
 
-Settled by Patrik 2026-12-28: the tree above, plugins not
+Decision: the tree above, plugins not
 packages for domains, components/functions, one file per
 feature, db in server, contracts in lib, translations per
 resourcepack, i18n init in lib, no cli/mcp apps for now,

@@ -96,7 +96,7 @@ host, OS scheduler, or serving origin.
    list in the shipped Tauri updater flow (stable +
    `none` already work).
 
-## Decisions for Patrik
+## Decisions for the maintainer
 
 Review verdict: the contract is sound and half the client
 half already ships, which settles the old D3 (Tauri

@@ -2,8 +2,7 @@
 
 Contract for the phase-4 slice of `.agents/notes/UX-IMPROVEMENTS.md` (§16 P0
 help surface, §2 P0 menus complete and honest). Positive statements of
-what the system does. Styling/UX is the priority programme (Patrik
-2026-12-27); every piece works through the shared systems (keybinding
+what the system does. Styling/UX is the priority programme; every piece works through the shared systems (keybinding
 registry, command palette, theme vars, i18n EN/CS/SK) with no profile
 special cases.
 

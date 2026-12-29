@@ -1,6 +1,6 @@
 # Declarative layout JSON — plan & contract
 
-Status: slice 1 landed 2026-12-28 (schema + parser + diagnostics + v8 seed in `src/lib/declarative-layout/`, unit-tested; renderer not wired yet). Remaining renderer/tree/profiles/edit-mode work is PLAN BACKLOG rows 36-39. Patrik: "the layout should also be a json
+Status: slice 1 landed 2026-12-28 (schema + parser + diagnostics + v8 seed in `src/lib/declarative-layout/`, unit-tested; renderer not wired yet). Remaining renderer/tree/profiles/edit-mode work is PLAN BACKLOG rows 36-39. The maintainer: "the layout should also be a json
 file allowing its composition to be fully declarable with the app just
 having the elements its made from."
 
@@ -232,7 +232,7 @@ User layouts saved under v8 migrate losslessly (regions, instances,
 styles, hidden regions -> omitted nodes with the elements preserved in
 a `detached` list so unhiding/editing can restore them).
 
-## Decisions for Patrik
+## Decisions for the maintainer
 
 - D1: user structural edits stored as diff vs profile base (recommended,
   consistent with all layers) vs full tree copy per user.

@@ -127,7 +127,7 @@ clamped.
 ## Honest scope
 
 Acoustic fingerprint identification (Chromaprint/AcoustID) needs a
-binary + API key decision with Patrik and stays annotated. Tag
+binary + API key decision with the maintainer and stays annotated. Tag
 write-back covers the containers ffmpeg can remux with metadata
 (MP3/ID3, FLAC/Ogg/Opus Vorbis comments, M4A atoms, WAV/AIFF, APE-tag
 carriers where the muxer supports them); anything else reports

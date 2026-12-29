@@ -8,8 +8,7 @@ server package as `RELEASE.md` (`scripts/package-server.ts`).
 
 ## Version contract
 
-- **Semver parts sum to the total git commit count, never resetting**
-  (Patrik 2026-12-29): commit 6347 can be `3.6340.4`. Major
+- **Semver parts sum to the total git commit count, never resetting**: commit 6347 can be `3.6340.4`. Major
   increments on `main` promotion; dev merges increment minor or
   patch by PR tag. Contract: `commit-count-versioning.md`.
 - Human/tag form: `v<count>`. Release title: `Dockflow v<count>`.

@@ -1,6 +1,6 @@
 # Setup modal + panel menu redesign
 
-Patrik verdict (relayed 2026-12-27): the Setup surface and the panel
+Verdict: the Setup surface and the panel
 menu (Explorer / Source Control / … list) look ugly. Redesign both to
 production commercial polish.
 
@@ -47,7 +47,7 @@ Setup: plain surface (no card-in-dialog), title + count header,
 progress bar, step rows with per-step icon chips, done state (check
 chip), the first unfinished step carries the "Next" pill and the
 only hint text, chevron affordance, footer with dismiss. Readable
-density (Patrik 2026-12-27: the compact cut was unreadable): 36rem
+density (Decision: the compact cut was unreadable): 36rem
 wide, measured 19px title, 16px step labels, 14px hint at 1.5
 line-height in `--setup-hint-foreground` (80% foreground mix, not
 muted), short hints, generous row padding. Note the root rem
@@ -67,7 +67,7 @@ Headless screenshot of the live client (welcome setup card + sidebar
 panel menu) and the Setup dialog; unit tests for theme registry
 coverage of the new vars; Biome on touched files; theme-var usage
 index regenerated.
-Setup: one flat list, no card (Patrik 2026-12-27: nested card in the
+Setup: one flat list, no card (Decision: nested card in the
 dialog, too much text together). The dialog adds only its surface and
 padding (title is screen-reader-only; the checklist heading is the one
 visible title). Header is title + "n of 5" and a thin progress line.
