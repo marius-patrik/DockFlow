@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { currentPrompt, resolvePrompt } from '../../../packages/client/src/lib/prompt/prompt-store';
 import { promptText } from '../../../packages/client/src/lib/prompt/prompt-text';
@@ -27,17 +28,51 @@ describe('shared prompt dialog queue', () => {
     expect(await second).toBe('done');
   });
 
-  test('migrated rename sites no longer call native window.prompt', () => {
-    for (const file of [
-      'packages/client/src/panels/MusicPanel/music-panel-views.tsx',
-      'packages/client/src/components/video/VideoPlaylistSection.tsx',
-      'packages/client/src/components/github/refs/part-01.tsx',
-      'packages/client/src/components/illustrator/SelectionPanel.tsx',
-    ]) {
-      const source = readFileSync(file, 'utf8');
-      expect(source).not.toContain('window.prompt');
-      expect(source).toContain('promptText');
-    }
+  test('options pass through exactly (labels, placeholder, description, inputMode)', async () => {
+    const pending = promptText({
+      title: 'Offset',
+      initialValue: '10',
+      confirmLabel: 'Apply',
+      cancelLabel: 'Skip',
+      placeholder: 'pt',
+      description: 'Negative insets',
+      inputMode: 'decimal',
+    });
+    const head = currentPrompt();
+    expect({
+      title: head?.title,
+      initialValue: head?.initialValue,
+      confirmLabel: head?.confirmLabel,
+      cancelLabel: head?.cancelLabel,
+      placeholder: head?.placeholder,
+      description: head?.description,
+      inputMode: head?.inputMode,
+    }).toEqual({
+      title: 'Offset',
+      initialValue: '10',
+      confirmLabel: 'Apply',
+      cancelLabel: 'Skip',
+      placeholder: 'pt',
+      description: 'Negative insets',
+      inputMode: 'decimal',
+    });
+    resolvePrompt(head?.id ?? -1, '12');
+    expect(await pending).toBe('12');
+  });
+
+  test('tree-wide: zero native prompt/confirm/alert call sites in client source', () => {
+    const scan = spawnSync(
+      'git',
+      [
+        'grep',
+        '-lE',
+        'window\\.(prompt|confirm|alert)[[:space:]]*\\(',
+        '--',
+        'packages/client/src',
+      ],
+      { encoding: 'utf8' },
+    );
+    expect(scan.stdout.trim().split('\n').filter(Boolean)).toEqual([]);
     const app = readFileSync('packages/client/src/App.tsx', 'utf8');
     expect(app).toContain('<PromptDialogHost />');
   });

@@ -5,6 +5,7 @@ import { boundingBoxTransform } from '@/lib/illustrator/selection-transform';
 import { cycleShapeCornerType } from '@/lib/illustrator/shape-widgets';
 import { dragShapeBounds, tildeDuplicateOffsets } from '@/lib/illustrator/shapes';
 import { activeArtboard, createArtboard } from '@/lib/illustrator/structure';
+import { promptText } from '@/lib/prompt/prompt-text';
 import type { useIllustratorPointerMove } from './illustrator-pointer-move';
 
 /** Canvas pointer-up drag completion.
@@ -286,16 +287,19 @@ export function useIllustratorPointerUp(prev: ReturnType<typeof useIllustratorPo
       const end = snappedPoint(toCanvas(event));
       const width = Math.abs(end.x - drag.start.x);
       const height = Math.abs(end.y - drag.start.y);
-      const text = window.prompt(width > 10 && height > 10 ? 'Area type text' : 'Type text');
-      if (text) {
+      const start = drag.start;
+      void promptText({
+        title: width > 10 && height > 10 ? 'Area type text' : 'Type text',
+      }).then((text) => {
+        if (!text) return;
         if (width > 10 && height > 10)
           void addText(
             text,
-            { x: Math.min(drag.start.x, end.x), y: Math.min(drag.start.y, end.y) },
+            { x: Math.min(start.x, end.x), y: Math.min(start.y, end.y) },
             { mode: 'area', width, height },
           );
-        else void addText(text, drag.start, { mode: 'point' });
-      }
+        else void addText(text, start, { mode: 'point' });
+      });
       dragRef.current = null;
     } else if (drag?.creating) {
       const end = snappedPoint(toCanvas(event));

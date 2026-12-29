@@ -13,6 +13,7 @@ import {
 } from '@/lib/illustrator/model';
 import type { PathfinderOptions } from '@/lib/illustrator/path-operations';
 import { type Matrix, transformNode } from '@/lib/illustrator/path-ops';
+import { promptText } from '@/lib/prompt/prompt-text';
 import type { useTRPCClient } from '@/lib/trpc';
 
 export type PathfinderOp =
@@ -66,8 +67,12 @@ export function useVectorOps(ctx: VectorOpsContext) {
   };
   const transformSelection = (label: string, matrix: (nodes: VectorNode[]) => Matrix) =>
     applyToSelection(label, (nodes) => nodes.map((n) => transformNode(n, matrix(nodes))), matrix);
-  const promptNumber = (label: string, fallback: number): number | null => {
-    const raw = window.prompt(label, String(fallback));
+  const promptNumber = async (label: string, fallback: number): Promise<number | null> => {
+    const raw = await promptText({
+      title: label,
+      initialValue: String(fallback),
+      inputMode: 'decimal',
+    });
     if (raw === null) return null;
     const value = Number(raw);
     return Number.isFinite(value) ? value : null;
@@ -134,7 +139,7 @@ export function useVectorOps(ctx: VectorOpsContext) {
     }
   };
   const offsetSelection = async () => {
-    const delta = promptNumber('Offset path by (pt, negative = inset)', 10);
+    const delta = await promptNumber('Offset path by (pt, negative = inset)', 10);
     if (delta === null) return;
     const nodes = selection.length ? selection : selected ? [selected] : [];
     if (!nodes.length) return;
