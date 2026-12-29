@@ -85,8 +85,7 @@ function areaOf(path: string): string {
   if (path.startsWith('src/')) return 'src-other';
   if (path.startsWith('tests/')) return 'tests';
   if (path.startsWith('scripts/')) return 'scripts';
-  if (path.startsWith('.agents/') || ['.agents/PLAN.md', 'PLAN.md'].includes(path))
-    return 'docs';
+  if (path.startsWith('.agents/') || ['.agents/PLAN.md', 'PLAN.md'].includes(path)) return 'docs';
   if (path.startsWith('.data/resourcepacks/')) return 'resourcepacks';
   return 'root-other';
 }
