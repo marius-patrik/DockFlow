@@ -21,9 +21,11 @@ import { existsSync, globSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { checklistDuplicateTitles } from './checklist-duplicate-titles';
 import { resolveChromeBin } from './chrome-bin';
 import { collectParityCounts, totalParityCounts } from './parity-count';
 import { sectionsForShard, type VerifySection } from './verify-shards';
+import { manifestVersions } from './version-manifests';
 
 const root = path.resolve(import.meta.dir, '../..');
 const quick = process.argv.includes('--quick');
@@ -50,7 +52,7 @@ function record(name: string, status: Status, detail = '') {
 async function run(
   name: string,
   cmd: string[],
-  opts: { timeoutMs?: number; cwd?: string; echo?: RegExp } = {},
+  opts: { timeoutMs?: number; cwd?: string; echo?: RegExp; allowFail?: boolean } = {},
 ): Promise<boolean> {
   const started = Date.now();
   try {
@@ -79,8 +81,17 @@ async function run(
       }
       return true;
     }
-    record(name, 'fail', `exit ${code}, ${secs}s`);
+    // Report-only gates (measured every run, flip to failing at
+    // their named zero/baseline condition) record warn, not fail,
+    // and still echo their measured lines.
+    record(name, opts.allowFail ? 'warn' : 'fail', `exit ${code}, ${secs}s`);
     const lines = `${out}\n${err}`.trim().split('\n');
+    if (opts.allowFail && opts.echo) {
+      for (const line of lines) {
+        if (opts.echo.test(line)) console.log(`    ${line}`);
+      }
+      return false;
+    }
     // Failure lines first (smoke FAILs / tsc errors sit far above the
     // tail), then the tail for context.
     const failures = lines.filter((l) => /^(FAIL|.*\(fail\))|error TS\d+/.test(l)).slice(0, 40);
@@ -119,6 +130,50 @@ if (inSection('docs')) {
   }
   const total = totalParityCounts(counts);
   record('parity: total', 'pass', `${total.done}/${total.total} checked (${total.open} open)`);
+}
+
+// --- Version manifest drift: one scheme, every manifest in
+// version-manifests.ts carries the root version. ------------------
+if (inSection('docs')) {
+  const versions = manifestVersions(root);
+  const entries = Object.entries(versions);
+  const rootVersion = versions['package.json'];
+  const drift = entries.filter(([, version]) => version !== rootVersion);
+  record(
+    'version manifests unified',
+    drift.length === 0 ? 'pass' : 'fail',
+    drift.length === 0
+      ? `${entries.length} manifests at ${rootVersion}`
+      : drift.map(([manifest, version]) => `${manifest}=${version}`).join(', '),
+  );
+}
+
+// --- Checklist duplicate titles (PLAN row 46): measured across
+// every requirements checklist, warn until zero — duplicates hide
+// real remaining work, but the parity files carry known repeats
+// that need editorial dedupe, not a red gate today. ux.md stays
+// hard-gated at zero by its unit test. -----------------------------
+if (inSection('docs')) {
+  const reqDir = path.join(root, '.agents/notes/requirements');
+  const files = existsSync(reqDir)
+    ? globSync('*.md', { cwd: reqDir }).filter((f) => f !== 'README.md')
+    : [];
+  let dupKeys = 0;
+  const dupFiles: string[] = [];
+  for (const file of files) {
+    const dupes = checklistDuplicateTitles(readFileSync(path.join(reqDir, file), 'utf8'));
+    if (dupes.length > 0) {
+      dupKeys += dupes.length;
+      dupFiles.push(`${file}:${dupes.length}`);
+    }
+  }
+  record(
+    'checklist duplicate titles',
+    dupKeys === 0 ? 'pass' : 'warn',
+    dupKeys === 0
+      ? `0 duplicate items across ${files.length} checklists`
+      : `${dupKeys} duplicate item keys in ${dupFiles.join(', ')} (flip to fail at zero)`,
+  );
 }
 
 // --- Code checks ----------------------------------------------------------
@@ -174,6 +229,20 @@ if (inSection('docs')) await run('merge artefacts', ['bun', '.dev/scripts/merge-
 // Styling zero gate: hardcoded typography/spacing/icon values that
 // bypass the shared tokens must be zero; no baseline.
 if (inSection('static')) await run('styling zero gate', ['bun', '.dev/scripts/styling-ratchet.ts']);
+// Panel density audit (PLAN row 46): report mode every verify so
+// the fixed-height bypass count is measured, not folklore;
+// --strict is the flip condition for the per-panel density box.
+if (inSection('static'))
+  await run('density audit (report)', ['bun', '.dev/scripts/density-audit.ts'], {
+    echo: /^density audit:/,
+  });
+// Strict-plus flags (PLAN row 46): all adopted in tsconfig.json, so
+// this is instant and fails if a flag is dropped while its error
+// count is nonzero (then it measures via tsc, heavy-gate locally).
+if (inSection('static'))
+  await run('strict-plus adopted flags', ['bun', '.dev/scripts/strict-plus.ts'], {
+    echo: /^ok strict-plus/,
+  });
 // Settings dead keys: every settings.yaml key must be consumed in packages/client/src/
 // outside definition/defaults/i18n, or allowlisted with a reason in
 // settings-dead-keys.yaml (only shrinks; stale entries fail).
@@ -337,6 +406,20 @@ if (inSection('headless') && noHeadless) {
       timeoutMs: 300_000,
       echo: /^(ok\s|FAIL|load shell|latency-check:)/,
     });
+    // Visual regression vs reviewed baselines (PLAN row 46):
+    // measured every headless verify, warn on drift until the
+    // baselines are re-reviewed current, then flip to failing.
+    // Captures go to a temp dir so verify never dirties the tree.
+    await run(
+      'visual regression (report)',
+      [
+        'bun',
+        '.dev/scripts/visual-regression.ts',
+        '--out-dir',
+        path.join(tmpdir(), 'dockflow-visual'),
+      ],
+      { timeoutMs: 600_000, allowFail: true, echo: /^visual-regression:/ },
+    );
     // Geometry assertions (STYLING-ENGINE §Y) per built-in profile plus
     // the signed-in shell: junction spacing, region insets, dock
     // offset = setting, rail pitch = button + surface gap, min target.
