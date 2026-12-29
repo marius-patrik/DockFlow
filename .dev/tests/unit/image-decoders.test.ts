@@ -7,6 +7,7 @@ import { promisify } from 'node:util';
 import sharp from 'sharp';
 import {
   decodeExternalImage,
+  decoderBin,
   decoderPlan,
   needsExternalDecoder,
 } from '../../../packages/server/src/image-decoders';
@@ -30,6 +31,17 @@ describe('server image decoders (row 56)', () => {
     }
     expect(needsExternalDecoder('png')).toBe(false);
     expect(needsExternalDecoder(null)).toBe(false);
+  });
+
+  test('bin resolution: env wins, managed tools copy next, PATH last', () => {
+    const env = { repoDir: '/srv/dockflow', home: '/home/someone' };
+    expect(
+      decoderBin('heic', { DOCKFLOW_HEIF_CONVERT: '/opt/heif-convert' }, env, () => false),
+    ).toBe('/opt/heif-convert');
+    expect(decoderBin('raw', {}, env, (c) => c === '/srv/dockflow/tools/libraw/dcraw_emu')).toBe(
+      '/srv/dockflow/tools/libraw/dcraw_emu',
+    );
+    expect(decoderBin('jxl', {}, env, () => false)).toBe('ffmpeg');
   });
 
   test('missing tool fails plainly, never fakes', async () => {

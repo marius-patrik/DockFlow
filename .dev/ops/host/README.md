@@ -22,6 +22,16 @@ macOS/Linux:
 - `update` applies the same ff-only, restart-only-what-changed
   classification as Windows.
 
+Decoder tools: the host scaffold provisions the image/CAD decoder
+binaries (libheif `heif-convert`, ffmpeg with libjxl/exr, LibRaw
+`dcraw_emu`, LibreDWG `dwg2dxf`) into `tools/<dir>/` via
+`.dev/scripts/provision-tools.ts` — pinned, SHA-256-verified
+downloads on Windows (ffmpeg via winget), distro-package check on
+macOS/Linux, fail-soft at start; `bun .dev/scripts/provision-tools.ts
+--check` reports each tool's source and version, `--install` repairs
+a missing one. The server resolves env override, then `tools/`, then
+PATH, and a missing decoder fails plainly in-product.
+
 Health: `GET /api/health` answers `{ ok, database }` — 200/`ok:true`
 only when `database:'connected'`, otherwise 503/`ok:false`. The
 supervisor probe (`.dev/scripts/health-check.ts`) requires 2xx +

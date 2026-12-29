@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { toolCandidates } from './tool-path';
+import { resolveTool } from './tool-path';
 
 /**
  * DWG read via LibreDWG `dwg2dxf` (TODO row 57; decided
@@ -40,9 +40,7 @@ export function dwg2dxfBin(
   envValue: string | undefined = process.env.DWG2DXF_BIN,
   exists: (candidate: string) => boolean = existsSync,
 ): string {
-  if (envValue) return envValue;
-  const managed = toolCandidates(['libredwg', 'dwg2dxf']).find((candidate) => exists(candidate));
-  return managed ?? 'dwg2dxf';
+  return resolveTool(['libredwg', 'dwg2dxf'], envValue, {}, exists);
 }
 
 /** Convert DWG bytes to DXF text. `bin` is injectable for tests. */
@@ -100,7 +98,7 @@ function runDwg2dxf(bin: string, args: string[], cwd: string): Promise<void> {
         error.code === 'ENOENT'
           ? new DwgConvertError(
               'missing',
-              'LibreDWG dwg2dxf is not installed on this server (set DWG2DXF_BIN or install libredwg-tools); DWG import is unavailable until then',
+              'LibreDWG dwg2dxf is not installed on this server (set DWG2DXF_BIN, run bun .dev/scripts/provision-tools.ts --install, or install libredwg-tools); DWG import is unavailable until then',
             )
           : new DwgConvertError('failed', `dwg2dxf failed to start: ${error.message}`),
       );

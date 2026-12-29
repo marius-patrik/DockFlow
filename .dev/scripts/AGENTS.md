@@ -25,7 +25,8 @@ The exceptions run from a checkout on the serving/self-host
 machine, never from the packaged archive: `db-embedded.ts`,
 `db-push.ts` and `db-roles.ts` (host scaffold database + RLS role provisioning), `backup.ts`/`restore.ts`
 (+ `backup-core.ts`, `backup-drill.ts`), `classify-update.ts`
-(host scaffold update classification), `health-check.ts`
+(host scaffold update classification), `provision-tools.ts`
+(host scaffold decoder-binary provisioning into `tools/`), `health-check.ts`
 (host scaffold supervisor health probe: 2xx + `ok:true` +
 `database:'connected'`, rollback-compatible), and the admin
 `delete-test-accounts.ts`. The packaged server takes

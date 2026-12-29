@@ -23,6 +23,12 @@ BETTER_AUTH_TRUSTED_ORIGINS=http://127.0.0.1:5173
 EOF
   log "generated .env"
 }
+ensure_tools() {
+  # Image/CAD decoder binaries: distro packages provide them on
+  # macOS/Linux; verify + name the missing package, fail-soft like
+  # the Windows scaffold (decoders report plainly in-product).
+  for tool in heif-convert ffmpeg dcraw_emu dwg2dxf; do command -v "$tool" >/dev/null 2>&1 || { "$BUN" run .dev/scripts/provision-tools.ts --check || log "provision-tools: decoder tools missing (see above)"; return; }; done
+}
 start_one() { # name args...
   name=$1; shift
   if [ -f "$LOGDIR/$name.pid" ] && kill -0 "$(cat "$LOGDIR/$name.pid")" 2>/dev/null; then return; fi
@@ -30,10 +36,10 @@ start_one() { # name args...
   echo $! > "$LOGDIR/$name.pid"; log "started $name pid $!"
 }
 stop_one() { [ -f "$LOGDIR/$1.pid" ] && kill "$(cat "$LOGDIR/$1.pid")" 2>/dev/null; rm -f "$LOGDIR/$1.pid"; }
-start_stack() { ensure_env; start_one db run .dev/scripts/db-embedded.ts; sleep 5; start_one api run packages/server/src/index.ts; start_one dev run dev; }
+start_stack() { ensure_env; ensure_tools; start_one db run .dev/scripts/db-embedded.ts; sleep 5; start_one api run packages/server/src/index.ts; start_one dev run dev; }
 stop_stack() { stop_one dev; stop_one api; stop_one db; }
 case "${1:-status}" in
-  install) ensure_env; "$BUN" install; start_one db run .dev/scripts/db-embedded.ts; sleep 8; "$BUN" run db:push; stop_one db; log "install done (not running)" ;;
+  install) ensure_env; ensure_tools; "$BUN" install; start_one db run .dev/scripts/db-embedded.ts; sleep 8; "$BUN" run db:push; stop_one db; log "install done (not running)" ;;
   start) start_stack ;;
   stop) stop_stack ;;
   restart) stop_stack; sleep 2; start_stack ;;
