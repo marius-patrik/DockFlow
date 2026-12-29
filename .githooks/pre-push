@@ -1,10 +1,10 @@
 #!/bin/sh
-# Preflight enforcement (Patrik 2026-12-28, lever C): a push of a
+# Preflight enforcement: a push of a
 # non-protected branch runs the changed-files format/lint gate
 # first, so CI never finds what preflight catches in seconds.
 # Deletions and dev/main (PR-only) skip. Explicit escape:
-# DOCKFLOW_SKIP_PREFLIGHT=1 git push (loud). On the Muse VM hooks
-# are wiped by the git wrapper; .dev/scripts/github-push.ts carries the
+# DOCKFLOW_SKIP_PREFLIGHT=1 git push (loud). Where hooks are
+# unavailable (e.g. a wrapped git), .dev/scripts/github-push.ts carries the
 # same gate there. Install: bun .dev/scripts/install-hooks.ts.
 [ -n "$DOCKFLOW_SKIP_PREFLIGHT" ] && { echo "pre-push: WARNING preflight skipped explicitly" >&2; exit 0; }
 while read -r _local_ref local_sha remote_ref _remote_sha; do

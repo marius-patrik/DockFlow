@@ -31,12 +31,12 @@ function vaultItem(item: ImportedItem, trashedAt: string | null = null): Decrypt
 
 describe('analyseImport (import report with conflicts)', () => {
   test('classifies new, exact duplicate and changed-password conflict', () => {
-    const existing = [vaultItem(login('GitHub', 'patrik', 'old-pass'))];
+    const existing = [vaultItem(login('GitHub', 'user', 'old-pass'))];
     const report = analyseImport(
       [
-        login('GitHub', 'patrik', 'old-pass'),
-        login('GitHub', 'patrik', 'new-pass'),
-        login('GitLab', 'patrik', 'gl-pass'),
+        login('GitHub', 'user', 'old-pass'),
+        login('GitHub', 'user', 'new-pass'),
+        login('GitLab', 'user', 'gl-pass'),
       ],
       existing,
     );
@@ -49,16 +49,16 @@ describe('analyseImport (import report with conflicts)', () => {
 
   test('duplicates inside the same file collide with the first copy', () => {
     const report = analyseImport(
-      [login('Bank', 'patrik', 'a'), login('Bank', 'patrik', 'a'), login('Bank', 'patrik', 'b')],
+      [login('Bank', 'user', 'a'), login('Bank', 'user', 'a'), login('Bank', 'user', 'b')],
       [],
     );
     expect(report.entries.map((entry) => entry.status)).toEqual(['new', 'duplicate', 'conflict']);
   });
 
   test('trashed vault items and different usernames stay importable', () => {
-    const existing = [vaultItem(login('GitHub', 'patrik', 'old-pass'), '2026-12-01T00:00:00Z')];
+    const existing = [vaultItem(login('GitHub', 'user', 'old-pass'), '2026-12-01T00:00:00Z')];
     const report = analyseImport(
-      [login('GitHub', 'patrik', 'old-pass'), login('GitHub', 'work', 'old-pass')],
+      [login('GitHub', 'user', 'old-pass'), login('GitHub', 'work', 'old-pass')],
       existing,
     );
     expect(report.fresh).toBe(2);

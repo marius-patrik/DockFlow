@@ -29,10 +29,10 @@
         {
           "key": "general.timeZone",
           "label": "Time zone",
-          "description": "IANA time zone for dates and times (for example Europe/Prague). Blank uses this device's time zone.",
+          "description": "IANA time zone for dates and times (for example Europe/London). Blank uses this device's time zone.",
           "type": "text",
           "default": "",
-          "placeholder": "Europe/Prague"
+          "placeholder": "Europe/London"
         },
         {
           "key": "general.autosave",

@@ -116,15 +116,15 @@ describe('slide review engine', () => {
       ...deck,
       slides: [deck.slides[0], blankSlide('Two')],
     });
-    deck = newReviewComment(deck, 1, 'Annie', 'Check this');
+    deck = newReviewComment(deck, 1, 'Sam', 'Check this');
     expect(nextComment(deck, 0, 1)?.slideIndex).toBe(1);
     const other = changeSpelling(deck, 'Welcome', 'Hello', true);
     expect(compareDecks(deck, other).length).toBeGreaterThan(0);
-    deck = startCompare(deck, other, 'Annie');
+    deck = startCompare(deck, other, 'Sam');
     expect(deck.reviewSettings.compareTracking).toBe(true);
     deck = resolveAllRevisions(deck, false);
     expect(deck.slides[0]!.shapes[0]!.text).toContain('Welcome');
-    deck = startCompare(deck, other, 'Annie');
+    deck = startCompare(deck, other, 'Sam');
     deck = endReview(deck);
     expect(deck.reviewSettings.compareTracking).toBe(false);
     expect(deck.slides[0]!.shapes[0]!.text).toContain('Hello');
@@ -140,7 +140,7 @@ describe('slide review engine', () => {
       }),
     };
     expect(canEditReview(deck, 'Mallory')).toBe(false);
-    expect(canEditReview(deck, 'Patrik')).toBe(true);
+    expect(canEditReview(deck, 'Alex')).toBe(true);
   });
 
   test('editor scores, inspect clean and summary', () => {

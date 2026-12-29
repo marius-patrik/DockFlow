@@ -18,7 +18,7 @@ export interface AlignKeyEvent {
 }
 
 /**
- * Paragraph alignment shortcut (Patrik 2026-12-28, TODO 55): the
+ * Paragraph alignment shortcut (2026-12-28, TODO 55): the
  * Word bindings Mod+L/E/R/J in the native shell, remapped to
  * Mod+Alt+Shift+L/E/R/J on the web, where Mod+L (address bar) and
  * Mod+J (downloads) are browser-reserved and never reach the page.

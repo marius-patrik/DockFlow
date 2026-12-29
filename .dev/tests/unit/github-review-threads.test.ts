@@ -124,10 +124,10 @@ describe('review comment actions (slice 46)', () => {
   });
 
   test('own-comment gate is case-insensitive and null-safe', () => {
-    expect(isOwnReviewComment('Patrik', 'patrik')).toBe(true);
-    expect(isOwnReviewComment('patrik', 'someone')).toBe(false);
-    expect(isOwnReviewComment(null, 'patrik')).toBe(false);
-    expect(isOwnReviewComment('patrik', null)).toBe(false);
+    expect(isOwnReviewComment('Username', 'username')).toBe(true);
+    expect(isOwnReviewComment('username', 'someone')).toBe(false);
+    expect(isOwnReviewComment(null, 'username')).toBe(false);
+    expect(isOwnReviewComment('username', null)).toBe(false);
     expect(isOwnReviewComment(undefined, undefined)).toBe(false);
   });
 });

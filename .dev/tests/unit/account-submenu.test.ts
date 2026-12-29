@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { readSourceWithParts } from './read-source-with-parts';
 
 /**
- * Patrik 2026-12-28 (screenshot of the Dockflow sidebar footer):
+ * 2026-12-28 (screenshot of the Dockflow sidebar footer):
  * Settings, Language and Edit shell layout belong in the account
  * submenu, not as separate rows above the account row. The account
  * dropdown is shared by every placement (sidebar/bar/activity), so

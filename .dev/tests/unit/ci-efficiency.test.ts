@@ -42,7 +42,7 @@ describe('verify shard partition', () => {
 describe('docs-only classification', () => {
   test('all-Markdown change is docs-only', () => {
     expect(isDocsOnly(['.agents/PLAN.md'])).toBe(true);
-    expect(isDocsOnly(['README.md', '.agents/notes/plans/x.md', 'src/lib/AGENTS.md'])).toBe(true);
+    expect(isDocsOnly(['README.md', '.agents/plans/x.md', 'src/lib/AGENTS.md'])).toBe(true);
   });
 
   test('any non-Markdown file, or no files, is full CI', () => {
@@ -92,8 +92,8 @@ describe('desktop runner pool routing (named jobs)', () => {
   const base = {
     variable: 'true',
     eventName: 'pull_request',
-    headRepo: 'marius-patrik/DockFlow',
-    repository: 'marius-patrik/DockFlow',
+    headRepo: 'example-org/example-repo',
+    repository: 'example-org/example-repo',
     runnerOnline: true,
   };
   test('opted in, online, non-fork routes to the desktop', () => {
@@ -108,7 +108,7 @@ describe('desktop runner pool routing (named jobs)', () => {
     expect(typecheckRunner({ ...base, runnerOnline: false }).labels).toEqual(UBUNTU_RUNNER);
   });
   test('fork head routes to ubuntu', () => {
-    expect(typecheckRunner({ ...base, headRepo: 'someone/DockFlow' }).labels).toEqual(
+    expect(typecheckRunner({ ...base, headRepo: 'someone/example-repo' }).labels).toEqual(
       UBUNTU_RUNNER,
     );
   });

@@ -1,6 +1,6 @@
 /**
  * `window.menuBarVisibility` resolved with the stock fallback
- * (docs/plans/vscode-workbench-chrome.md): classic row of menus,
+ * (.agents/plans/vscode-workbench-chrome.md): classic row of menus,
  * compact single hamburger menu, toggle (Alt shows/hides), hidden.
  * Junk/missing values resolve to `classic`, today's behaviour.
  */

@@ -4,7 +4,7 @@
  * RawSettings path each control drives. Client-safe (no server imports);
  * the develop engine is src/server/image-raw.ts and the per-panel
  * verification is src/server/image-raw-verification.ts. Contract:
- * docs/plans/image-raw-verification.md.
+ * .agents/plans/image-raw-verification.md.
  */
 
 export interface RawPanelControl {

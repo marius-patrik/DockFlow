@@ -1,5 +1,5 @@
 #!/bin/sh
-# Local half of automatic branch hygiene (Patrik 2026-12-28).
+# Local half of automatic branch hygiene.
 # Runs from a dedicated clean runner worktree pinned to origin/dev,
 # never the live (possibly dirty/behind) checkout, and self-updates
 # before each run so merged hygiene fixes apply without a restart.

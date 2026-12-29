@@ -20,7 +20,7 @@ import { resolveRemoteServerEndpoints } from '../../../src/lib/remote-servers/re
 const mac: RemoteServerEntry = {
   id: 'mac',
   name: 'Mac',
-  origin: 'https://mac.example.ts.net:8443',
+  origin: 'https://host.example.ts.net:8443',
   authMethod: 'ssh-key',
   transport: 'tailscale',
   ssh: null,
@@ -47,21 +47,21 @@ describe('active endpoint plumbing', () => {
 
   test('every endpoint derives from the active entry origin', () => {
     setActiveRemoteServer(mac);
-    expect(endpointUrl('/api/trpc')).toBe('https://mac.example.ts.net:8443/api/trpc');
+    expect(endpointUrl('/api/trpc')).toBe('https://host.example.ts.net:8443/api/trpc');
     expect(endpointUrl('/api/pdf/file?path=a%20b')).toBe(
-      'https://mac.example.ts.net:8443/api/pdf/file?path=a%20b',
+      'https://host.example.ts.net:8443/api/pdf/file?path=a%20b',
     );
-    expect(endpointWsUrl('/api/terminal')).toBe('wss://mac.example.ts.net:8443/api/terminal');
+    expect(endpointWsUrl('/api/terminal')).toBe('wss://host.example.ts.net:8443/api/terminal');
     expect(endpointWsUrl('/api/lsp/ws?server=typescript')).toBe(
-      'wss://mac.example.ts.net:8443/api/lsp/ws?server=typescript',
+      'wss://host.example.ts.net:8443/api/lsp/ws?server=typescript',
     );
     expect(endpointCredentials()).toBe('include');
     const endpoints = resolveRemoteServerEndpoints(mac);
-    expect(endpoints.authUrl).toBe('https://mac.example.ts.net:8443/api/auth');
-    expect(endpoints.agentUrl).toBe('https://mac.example.ts.net:8443/api/agent');
-    expect(endpoints.acpEventsUrl).toBe('https://mac.example.ts.net:8443/api/acp/events');
+    expect(endpoints.authUrl).toBe('https://host.example.ts.net:8443/api/auth');
+    expect(endpoints.agentUrl).toBe('https://host.example.ts.net:8443/api/agent');
+    expect(endpoints.acpEventsUrl).toBe('https://host.example.ts.net:8443/api/acp/events');
     expect(endpoints.apiUrl('/api/music/radio/1')).toBe(
-      'https://mac.example.ts.net:8443/api/music/radio/1',
+      'https://host.example.ts.net:8443/api/music/radio/1',
     );
     setActiveRemoteServer(desktop);
     expect(endpointWsUrl('/api/watch')).toBe('ws://192.168.1.5:5173/api/watch');
@@ -114,7 +114,7 @@ describe('active endpoint plumbing', () => {
       { method: 'GET' },
       'https://dockflow.local',
     );
-    expect(moved.input).toBe('https://mac.example.ts.net:8443/api/auth/get-session?x=1');
+    expect(moved.input).toBe('https://host.example.ts.net:8443/api/auth/get-session?x=1');
     expect(moved.init?.credentials).toBe('include');
     const thirdParty = rewriteEndpointRequest(
       'https://api.github.com/user',
@@ -136,7 +136,7 @@ describe('remote server handshake', () => {
     let seenCredentials: string | undefined;
     const result = await handshakeRemoteServer(mac, {
       fetchFn: async (url, init) => {
-        expect(url).toBe('https://mac.example.ts.net:8443/api/health');
+        expect(url).toBe('https://host.example.ts.net:8443/api/health');
         seenCredentials = init.credentials;
         return { status: 200, json: async () => ({ ok: true, database: true }) };
       },

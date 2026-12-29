@@ -1,10 +1,10 @@
 /**
  * Auto-rebase open PR branches onto their base + bot formatting
- * (Patrik 2026-12-28 01:40: "make it so ci automatically rebases dev
+ * (2026-12-28 01:40: "make it so ci automatically rebases dev
  * based branches if no conflicts", "via bot push", "and formatting
  * should also bot push").
  *
- * Contract: .agents/notes/plans/ci-up-to-date-branches.md
+ * Contract: .agents/plans/ci-up-to-date-branches.md
  * Usage: bun .dev/scripts/update-pr-branches.ts --base dev|main|all [--pr N]
  *        [--force] [--dry-run]
  * Env: GITHUB_TOKEN, GITHUB_REPOSITORY (owner/repo).

@@ -15,14 +15,14 @@
  * code/dead-code sections run as CI's named required-check jobs).
  * Nothing here
  * writes to the repo except build output (dist/) and a temp
- * screenshot. See .agents/notes/plans/test-floor.md.
+ * screenshot. See .agents/plans/test-floor.md.
  */
 import { createHash } from 'node:crypto';
 import { existsSync, globSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { parseYaml } from '../../src/lib/parse-yaml';
+import { parseYaml } from '../../../src/lib/parse-yaml';
 import { resolveChromeBin } from './chrome-bin';
 import { collectParityCounts, totalParityCounts } from './parity-count';
 import { sectionsForShard, type VerifySection } from './verify-shards';
@@ -95,8 +95,8 @@ async function run(
   }
 }
 
-// --- Docs presence (no freshness gate: arbitrary commit count, Patrik 2026-12-29) -------------------------------------------
-// Notes live in .agents/notes/ (root symlinks removed 2026-12-28).
+// --- Docs presence (no freshness gate: arbitrary commit count, 2026-12-29) -------------------------------------------
+// Artefacts live under .agents/ (decisions, plans, requirements, templates).
 const docFiles = [
   '.agents/AGENTS.md',
   '.agents/PRD.md',
@@ -138,7 +138,7 @@ if (inSection('code')) {
 if (inSection('tests'))
   await run('unit tests (bun test)', ['bun', 'test', './.dev/tests/unit'], { timeoutMs: 300_000 });
 
-// --- Frozen acceptance tests (.agents/notes/plans/autonomy.md): spec-derived,
+// --- Frozen acceptance tests (.agents/plans/autonomy.md): spec-derived,
 // hash-pinned in .dev/tests/acceptance/manifest.yaml; editing them or the
 // manifest is risk tier 3. Hash mismatch fails before they even run. ---
 if (inSection('tests')) {
@@ -170,7 +170,7 @@ if (inSection('tests')) {
 }
 
 // --- Quality zero gates + docs drift -------------------------------------
-// Defect counts must be zero; no ratchet baselines (Patrik 2026-12-29).
+// Defect counts must be zero; no ratchet baselines (2026-12-29).
 if (inSection('docs')) await run('quality zero gates', ['bun', '.dev/scripts/ratchets.ts']);
 if (inSection('static'))
   await run('theme registry/CSS drift', ['bun', '.dev/scripts/theme-drift.ts']);
@@ -210,13 +210,13 @@ if (inSection('static'))
 
 // --- Dead code (knip, zero required) -------------------------------
 // Logic lives in .dev/scripts/dead-code.ts so the CI "Dead code" job and this
-// gate run the identical check (Patrik 2026-12-27).
+// gate run the identical check (2026-12-27).
 if (inSection('dead-code')) await run('dead code (knip)', ['bun', '.dev/scripts/dead-code.ts']);
 
 if (inSection('build') && quick) record('build', 'skip', '--quick');
 else if (inSection('build')) await run('build', ['bun', 'run', 'build']);
 
-// --- Initial bundle measurement (report only, no budget: Patrik
+// --- Initial bundle measurement (report only, no budget:
 // 2026-12-29, budgets are arbitrary numbers; do the best and report
 // the real sizes). Heavy editors staying in async chunks is an
 // architectural zero, still gated. -------------------------------
@@ -345,8 +345,8 @@ if (inSection('headless') && noHeadless) {
       timeoutMs: 600_000,
     });
     // Automated client smoke: every menu, every panel, safe-click
-    // every labelled button; console/network blockers fail. Patrik
-    // hand-tests only what needs his judgement.
+    // every labelled button; console/network blockers fail. The owner
+    // hand-tests only what needs their judgement.
     await run(
       'headless client smoke (menus/panels/buttons)',
       ['bun', 'run', '.dev/scripts/client-smoke.ts'],

@@ -8,7 +8,7 @@
  * by construction and safe to run server-side against the document
  * model. VBA project parts in .docm/.dotm files are detected and
  * preserved on round-trip, never executed and never silently stripped.
- * Contract: .agents/notes/plans/document-macros.md.
+ * Contract: .agents/plans/document-macros.md.
  * Form follows function.
  */
 

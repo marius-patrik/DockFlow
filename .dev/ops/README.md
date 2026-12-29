@@ -1,7 +1,7 @@
 # Dockflow ops — running the stack on any host
 
-Current deployment: the live client is served from a personal
-Windows desktop running the host scaffold in `.dev/ops/host/`
+Current deployment shape: the live client is served from a
+configured host running the host scaffold in `.dev/ops/host/`
 (auto-updating to `origin/dev` about every 5 minutes, exposed
 tailnet-only via Tailscale Serve); agents and development run on
 a separate VM, where the systemd serving stack below is stopped

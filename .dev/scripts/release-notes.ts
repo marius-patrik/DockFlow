@@ -1,5 +1,5 @@
 /**
- * Generate GitHub release notes (docs/plans/release-assets.md):
+ * Generate GitHub release notes (.agents/plans/release-assets.md):
  * commit subjects since the previous v<count> tag, asset table,
  * install/run instructions, checksum verification, signing status.
  * Usage:
@@ -23,6 +23,7 @@ export interface ReleaseNotesInput {
 }
 
 const MAX_SUBJECTS = 200;
+const repoSlug = process.env.DOCKFLOW_GITHUB_REPO ?? 'marius-patrik/DockFlow';
 
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -104,7 +105,7 @@ sha256sum -c SHA256SUMS    # macOS: shasum -a 256 -c SHA256SUMS
 \`\`\`
 
 Assets also carry a GitHub build-provenance attestation
-(\`gh attestation verify <asset> --repo marius-patrik/DockFlow\`).
+(\`gh attestation verify <asset> --repo ${repoSlug}\`).
 
 ## Signing status
 

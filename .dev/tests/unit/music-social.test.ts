@@ -149,13 +149,13 @@ describe('music social', () => {
       artist: 'Yzomandias & friends',
       album: 'Zhůra',
       kind: 'track',
-      ownerName: 'Patrik',
+      ownerName: 'Alex',
       startSec: 90,
       artworkDataUri: null,
     });
     expect(svg).toContain('&lt;very&gt;');
     expect(svg).toContain('starts at 1:30');
-    expect(svg).toContain('Shared by Patrik');
+    expect(svg).toContain('Shared by Alex');
     expect(shareCardHues('same')).toEqual(shareCardHues('same'));
     expect(wrapCardText('one two three four five', 7, 2)).toEqual(['one two', 'three…']);
   });

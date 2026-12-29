@@ -1,6 +1,6 @@
 /**
  * Lever B landing automation — pure decisions shared by land-all,
- * branch-hygiene, dispatch and merge-queue (Patrik 2026-12-28:
+ * branch-hygiene, dispatch and merge-queue (2026-12-28:
  * landing/cleanup/sync automatic end-to-end, no manual
  * orchestration). Everything here is deterministic and unit-tested;
  * the scripts own the git/gh side effects.
@@ -252,7 +252,7 @@ export function restPrToPr(raw: Record<string, unknown>): {
     labels: ((raw.labels as { name: string }[] | undefined) ?? []).map((l) => ({ name: l.name })),
     autoMergeRequest: raw.auto_merge ?? null,
     // Outside PR (fork head, or author not owner/member/collaborator):
-    // allowed to exist, never auto-merged; Patrik approves (2026-12-29).
+    // allowed to exist, never auto-merged; the owner approves (2026-12-29).
     isExternal:
       (head?.repo?.full_name !== undefined &&
         base?.repo?.full_name !== undefined &&

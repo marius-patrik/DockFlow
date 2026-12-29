@@ -7,7 +7,7 @@
  * deterministic SVG rendering. Pure — shared by the Draw bar, the
  * drawing node view and the server document.draw.* procedures
  * (auto-MCP; recognition runs server-side). Contract:
- * docs/plans/document-draw.md.
+ * .agents/plans/document-draw.md.
  */
 
 export const PEN_KINDS = ['ballpoint', 'pencil', 'highlighter', 'brush', 'markup'] as const;

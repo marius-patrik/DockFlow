@@ -14,7 +14,7 @@ import {
 import { protectedProcedure } from './procedure';
 
 /**
- * Insert > Tables procedures (slice 13, docs/plans/sheet-tables.md),
+ * Insert > Tables procedures (slice 13, .agents/plans/sheet-tables.md),
  * spread into the sheet router; auto-project as MCP tools.
  */
 const workbookInput = { workbook: sheetWorkbookSchema };

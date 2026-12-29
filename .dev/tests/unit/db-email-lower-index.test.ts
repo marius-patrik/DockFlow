@@ -6,7 +6,7 @@ import { user } from '../../../src/db/auth-schema';
  * DB parity §6 (row 130): email identity is case-insensitive.
  * The plain `email` unique constraint is case-sensitive in
  * Postgres; the lower(email) expression unique index is what
- * stops Patrik@… and patrik@… registering as two accounts.
+ * stops User@… and user@… registering as two accounts.
  */
 describe('user lower(email) unique index', () => {
   test('exists, is unique, and indexes the lower() expression', () => {

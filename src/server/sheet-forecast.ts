@@ -9,7 +9,7 @@ import { type CellValue, SheetCalculator, withComputedValues } from './sheet-cal
 import { parseSheetRef } from './sheet-what-if';
 
 /**
- * Data > Forecast (slice 21, docs/plans/sheet-forecast.md): additive
+ * Data > Forecast (slice 21, .agents/plans/sheet-forecast.md): additive
  * Holt-Winters ETS with SSE-fitted smoothing parameters, seasonality
  * detection, missing-point completion and duplicate aggregation —
  * Excel FORECAST.ETS semantics. All processing server-side.

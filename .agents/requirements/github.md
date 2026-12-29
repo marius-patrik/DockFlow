@@ -1,20 +1,93 @@
 # GitHub — Full Client Parity Checklist
 
-> **Status (2026-12-29): parity deferred.** Freeze until PLAN TODO is zero and Patrik has tested the client; open boxes below are the BACKLOG inventory, not the current queue. `.agents/PLAN.md` is canonical for sequencing. A box flips only when implemented + verified.
+## Implemented requirements
+
+Status: partial (PRD §5.4), parity 171/176 in the requirements
+checklist; the remaining boxes and the personal-access-token
+connection option are the open gaps. Panel id `github` in the
+`PANEL_IDS` registry (`src/lib/layout/panel-ids.ts`).
+
+### Purpose and scope
+
+Repository is a full in-app GitHub client: every accessible repo and
+the surfaces around it — code, issues, pull requests, Actions,
+releases, security, Projects, Insights, Packages, wiki, discussions,
+gists, orgs/teams, notifications, global search, and Explore — read
+and written inside the tab. Local git work belongs to Source Control.
+
+### User-visible behaviour
+
+- Repo list with full pagination, search, sort, and filter; repo
+  detail with README, files, branches, commits, issues, pull
+  requests, Actions, and releases.
+- Issue/PR view, comment, create, close/reopen, merge, review
+  submission, and pending reviews; revert/cherry-pick through real
+  git; Codespaces and Copilot settings; EN/CS/SK throughout.
+- Links open in-app; "Open in browser tab" is an explicit context
+  action targeting Dockflow's Browser tab.
+- The repo selector offers clone-and-open or open-in-Repository for
+  uncloned repos, and the active repo drives this panel's selection.
+
+### API, data, and persistence
+
+- Server procedures: the `integrations` tRPC namespace (GitHub
+  procedure groups) plus `githubAuth` and `repos`; Octokit runs
+  server-side. Every procedure projects as an MCP tool.
+- Connection state persists per account in `github_connections`;
+  tokens are AES-256-GCM encrypted at rest with per-user `gh`
+  configuration. Last route and panel state persist per account in
+  localStorage and Postgres.
+
+### Configuration
+
+Connection options: the `gh` CLI device flow (live, including GitHub
+Enterprise hostname), an own OAuth app enabled by host configuration,
+and a personal access token as backlog direction (PRD §7). Interface
+language follows `general.language`.
+
+### Invariants and security
+
+- Tokens stay server-side, encrypted at rest, and reach git through
+  askpass environment — outside argv, URLs, and config files.
+- Enterprise hostnames validate server-side, with loopback and
+  private literals refused.
+- Destructive operations carry typed or explicit confirmation in the
+  UI and two-step confirmation as MCP tools.
+
+### Verification
+
+`.dev/scripts/github-smoke.ts`, `.dev/scripts/repo-selector-smoke.ts`,
+`.dev/scripts/client-smoke.ts`, and `bun run verify`; parity boxes flip
+only with end-to-end verification.
+
+### Links
+
+- [PRD §5.4](../PRD.md) · [GitHub requirements](github.md)
+- Plans: [GitHub client](../plans/github-client.md),
+  [repo selector](../plans/repo-selector.md),
+  [Codespaces/Copilot](../plans/github-codespaces-copilot.md),
+  [i18n](../plans/github-i18n.md)
+- Decisions: [0018 gh device flow](../decisions/0018-github-gh-device-flow.md),
+  [0017 server processing](../decisions/0017-server-processing-client-frontend.md),
+  [0022 parity checklists](../decisions/0022-parity-checklists.md)
+
+## Parity checklist
+
+> **Status (2026-12-29): parity deferred.** Freeze until PLAN TODO is zero and the maintainer has tested the client; open boxes below are the BACKLOG inventory, not the current queue. `.agents/PLAN.md` is canonical for sequencing. A box flips only when implemented + verified.
 
 > **Parity = every box below checked + verified.** Each item works
 > end-to-end in the live client, in-app. Nothing opens an external website
 > by default; "Open in browser tab" is an explicit context-menu choice that
 > targets Dockflow's own Browser tab.
 >
-> Contract: `.agents/notes/plans/github-client.md`. Flip boxes in the same change
+> Contract: `.agents/plans/github-client.md`. Flip boxes in the same change
 > that lands + verifies the item, with verification method/date.
 > All processing is server-side (Octokit + device-flow token); the client
 > is frontend only.
 
 ## 1. Account / connection
 
-- [x] Connect via `gh` device flow (own OAuth client_id and PAT are also supported sign-in options; see ADR-0018 amendment) — verified 2026-12-27 (Patrik)
+- [x] Connect via `gh` device flow (own OAuth client_id and PAT are also supported sign-in options; see ADR-0018 amendment) — verified 2026-12-27
 - [x] Disconnect (local token removal)
 - [x] Viewer identity (login, avatar) in panel + status bar
 - [x] Viewer profile page (bio, company, location, links, pinned repos) — slice 4
@@ -93,7 +166,7 @@
 - [x] Create issue (title/body) — slice 1
 - [x] Issue templates / forms support — slice 14 (.github/ISSUE_TEMPLATE markdown + YAML forms with fields/required/dropdown/checkboxes, config.yml blank-issues + contact links, labels/assignees applied, GitHub-style ### body rendering)
 - [x] Comment on issue — slice 1
-- [x] Edit/delete own comments, edit issue title/body — slice 6; slice 47 minimize/hide comments with reason (spam/abuse/off-topic/outdated/duplicate/resolved) + unhide across issue/PR, inline review and discussion comments/replies, minimized state via GraphQL Minimizable, collapsed rendering with peek (`.agents/notes/plans/github-comment-minimize.md`)
+- [x] Edit/delete own comments, edit issue title/body — slice 6; slice 47 minimize/hide comments with reason (spam/abuse/off-topic/outdated/duplicate/resolved) + unhide across issue/PR, inline review and discussion comments/replies, minimized state via GraphQL Minimizable, collapsed rendering with peek (`.agents/plans/github-comment-minimize.md`)
 - [x] Close/reopen issue — slice 1
 - [x] Close as completed/not planned, reopen reasons — slice 6
 - [x] Labels: apply/remove, create/edit/delete labels — slice 6
@@ -119,7 +192,7 @@
 - [x] Edit PR title/body, close/reopen, convert to draft / ready for review — slice 6
 - [x] Changed files list with patches — slice 1
 - [x] Full diff view (split/unified, whitespace toggle, file tree, viewed checkboxes) — slice 20 (pure diff engine src/lib/github-diff.ts, file tree + filter, viewed state synced via markFileAsViewed/viewerViewedState, collapse on viewed, progress)
-- [x] Inline review comments (create via pending review/reply) — slice 2; slice 43 thread resolution state (GraphQL reviewThreads: resolved/outdated badges, resolve/unresolve) and suggested changes (insert template in the inline composer, preview, apply as a commit on the PR head branch — server re-derives the suggestion from the comment and refuses when the head has moved); slice 46 comment edit/delete on own comments (viewer-gated, edited marker) + 8-reaction bar with add/remove (`.agents/notes/plans/github-review-comment-actions.md`)
+- [x] Inline review comments (create via pending review/reply) — slice 2; slice 43 thread resolution state (GraphQL reviewThreads: resolved/outdated badges, resolve/unresolve) and suggested changes (insert template in the inline composer, preview, apply as a commit on the PR head branch — server re-derives the suggestion from the comment and refuses when the head has moved); slice 46 comment edit/delete on own comments (viewer-gated, edited marker) + 8-reaction bar with add/remove (`.agents/plans/github-review-comment-actions.md`)
 - [x] Reviews list (state, author) — slice 1
 - [x] Submit review: comment/approve/request changes, pending review batching — slice 2
 - [x] Request reviewers (users/teams), re-request — slice 2; slice 43 Request Copilot review button (REST bot reviewer login)
@@ -200,7 +273,7 @@
 ## 14. Discussions / wiki
 
 - [x] Discussion categories + list, detail, comments/replies, mark answer — slice 2
-- [x] Create/edit discussion — slice 2; polls/reactions/labels slice 42 (label picker add/remove via GraphQL labelable mutations, 8-reaction bar add/remove, upvote toggle, poll display with percentages + vote via addDiscussionPollVote, close/reopen/delete gated on viewerCan*; poll creation has no GraphQL mutation, stated in plan); slice 45 comment/reply reactions + upvote toggles and comment edit/delete gated on viewerCanUpdate/Delete (`.agents/notes/plans/github-discussion-comments.md`)
+- [x] Create/edit discussion — slice 2; polls/reactions/labels slice 42 (label picker add/remove via GraphQL labelable mutations, 8-reaction bar add/remove, upvote toggle, poll display with percentages + vote via addDiscussionPollVote, close/reopen/delete gated on viewerCan*; poll creation has no GraphQL mutation, stated in plan); slice 45 comment/reply reactions + upvote toggles and comment edit/delete gated on viewerCanUpdate/Delete (`.agents/plans/github-discussion-comments.md`)
 - [x] Wiki pages list/view/edit/history — slice 22 (no wiki API exists: server clones <repo>.wiki.git per account, fetch+reset before reads, commit+push edits with viewer identity, token via askpass env only; page list with Home/sidebar/footer/header, rendered view with [[wiki-link]] navigation, full-text search, create/edit/rename/delete, first-page creation, per-page history + revision view; wiki URLs route in-app)
 
 ## 15. Security / quality
@@ -233,7 +306,7 @@
 - [x] Toolbar follows focused route (new issue/PR, notifications, refresh) — slice 17 (back/forward, new issue/PR for the route's repo, notifications with unread count, clone, refresh, route status readout)
 - [x] Keybindings: back/forward navigation, new issue, notifications — slice 17 (rebindable github.back/forward/new-issue/notifications, active-panel gated)
 - [x] Deep links: github.com URLs pasted/opened route into GitHub tab — slice 17 (paste anywhere in the panel outside text fields, omnibar submit; markdown/notification links already routed)
-- [x] Send issue/PR/repo to Chat/Percy/ACP (context bus) — slice 17 (producer fetches full thread/repo server-side: body, comments, branch/checks summary, README)
+- [x] Send issue/PR/repo to Agent/assistant-bridge/ACP (context bus) — slice 17 (producer fetches full thread/repo server-side: body, comments, branch/checks summary, README)
 - [x] Source Control integration: branch PR status, create PR from branch, checks — context-bus work (GitHubSection branch card with PR state/checks/review, create-PR dialog, send-failing-checks), evidenced slice 17
 - [x] Clone repo into workspace from GitHub tab — slice 17 (repos.clone via toolbar/context action; local + SSH host, activates and opens Files)
 - [x] Persist last route/repo per account — slice 17 (per-account localStorage key, validated restore on panel open)

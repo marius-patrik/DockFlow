@@ -10,7 +10,7 @@ import { checkAccessibility } from '../lib/sheet-workbook-file';
 
 /**
  * Review > Comments / Notes / Statistics / Accessibility (slice 22,
- * docs/plans/sheet-review.md). Pure workbook transforms; procedures in
+ * .agents/plans/sheet-review.md). Pure workbook transforms; procedures in
  * sheet-review-procedures.ts auto-project as MCP tools.
  */
 const now = () => new Date().toISOString();
@@ -20,7 +20,7 @@ const uid = (prefix: string) =>
 export function parseMentions(text: string): string[] {
   // A mention starts at a word boundary that is not part of an email
   // address (foo@bar.com is not a mention of bar.com), and trailing
-  // sentence punctuation is not part of the name (@pmarius. -> pmarius).
+  // sentence punctuation is not part of the name (@alex. -> alex).
   const pattern = /(?:^|[^\w.+-])@([\w]+(?:[.+_-][\w]+)*(?:@[\w-]+(?:\.[\w-]+)+)?)/g;
   return [...new Set([...text.matchAll(pattern)].flatMap((m) => (m[1] ? [m[1]] : [])))];
 }

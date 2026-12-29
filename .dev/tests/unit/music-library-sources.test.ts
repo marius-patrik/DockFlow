@@ -132,7 +132,7 @@ describe('music library sources', () => {
   test('remote source validation redacts and builds endpoints', () => {
     const ok = validateRemoteSource('subsonic', {
       url: 'https://music.example.com',
-      username: 'patrik',
+      username: 'user',
       password: 'secret',
     });
     expect(ok.ok).toBe(true);

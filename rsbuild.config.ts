@@ -5,7 +5,7 @@ import { defineConfig } from '@rsbuild/core';
 import { pluginReact } from '@rsbuild/plugin-react';
 
 /**
- * Commit-count version (docs/plans/commit-count-versioning.md): third
+ * Commit-count version (.agents/plans/commit-count-versioning.md): third
  * number = total git commit count, never resets. Injected at dev/build
  * start so the displayed version equals the commit built from; merges
  * restart the dev server, which recomputes it. No .git (packaged

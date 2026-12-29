@@ -1,12 +1,11 @@
 /**
  * Canonical PLAN table merge (`.agents/PLAN.md`, symlinked `PLAN.md`):
  * TODO, BACKLOG and DECISIONS are sections in one file, each section
- * containing only its table, all frontmatter at the top (Patrik
- * 2026-12-28 15:02 CET). Legacy split files (`.agents/TODO.md`,
+ * containing only its table, all frontmatter at the top (2026-12-28). Legacy split files (`.agents/TODO.md`,
  * `.agents/BACKLOG.md`, `.agents/DECISIONS.md`) stay recognised so old
  * branches merge cleanly into PLAN sections.
  *
- * Format (Patrik 2026-12-28): Item | Priority | Active | Branch | Files |
+ * Format (2026-12-28): Item | Priority | Active | Branch | Files |
  * Status/counts — the row number is merged into Item (`1. Name`), there
  * is no Section column (the PLAN section is the section), and Related
  * artefacts is called Files. The parser also accepts the legacy 8-cell
@@ -45,14 +44,14 @@ export const isPlanPath = (p: string) =>
 /**
  * Explicit approval marker in a row's Status/counts cell. Planning is
  * active TODO work only while the plan is being written; once the plan
- * is written and the remaining step is Patrik's approval, the row
- * carries this marker and lives in DECISIONS (Patrik 2026-12-28
- * 16:58 CET). The marker is a structural field, so the gate checks
+ * is written and the remaining step is the owner's approval, the row
+ * carries this marker and lives in DECISIONS (2026-12-28). The
+ * marker is a structural field, so the gate checks
  * placement mechanically — approved direction with implementation
  * remaining carries no marker and stays in TODO.
  */
-export const NEEDS_PATRIK_APPROVAL_MARKER =
-  'Needs Patrik approval — do not implement until approved';
+export const NEEDS_MAINTAINER_APPROVAL_MARKER =
+  'Needs maintainer approval — do not implement until approved';
 
 export const NEW_IMPLEMENTATION_MARKER = 'New implementation — BACKLOG until TODO fixes clear';
 
@@ -60,28 +59,31 @@ export function todoRowIsNewImplementation(cells: string[]): boolean {
   return (cells[5] ?? '').includes(NEW_IMPLEMENTATION_MARKER);
 }
 
-export function todoRowNeedsPatrikApproval(cells: string[]): boolean {
+export function todoRowNeedsMaintainerApproval(cells: string[]): boolean {
   const status = cells[5] ?? '';
-  return status.includes(NEEDS_PATRIK_APPROVAL_MARKER) || status.includes('needs-patrik-approval');
+  return (
+    status.includes(NEEDS_MAINTAINER_APPROVAL_MARKER) ||
+    status.includes('needs-maintainer-approval')
+  );
 }
 
 /**
- * Section rule (Patrik 2026-12-28): DECISIONS holds decisions awaiting
- * Patrik (every approval-marker row, whatever its priority), BACKLOG
+ * Section rule (2026-12-28): DECISIONS holds decisions awaiting
+ * the owner (every approval-marker row, whatever its priority), BACKLOG
  * holds new implementation (marker rows, 17:09 CET: fixes first,
- * nothing new started until TODO clears and Patrik tests the client),
+ * nothing new started until TODO clears and the owner tests the client),
  * frozen parity plus every P2/P3 row, TODO holds fixes/audits/infra/
  * landing/verification/completing implemented surfaces and the rest
  * (P0/P1 active/priority work). With no Section column, a P0/P1 row's
  * home is whichever section it already lives in; only P2/P3 rows are
  * forced to BACKLOG and approval-marker rows to DECISIONS. Numbers
  * are sequential position 1..N in file order across all sections
- * (Patrik 2026-12-28 15:54 CET): every add/remove/move/reorder
+ * (2026-12-28): every add/remove/move/reorder
  * renumbers in the same change (`bun run plan:renumber`); the
  * merge-artefacts gate enforces it.
  */
 export function todoSectionForRow(cells: string[], current: PlanSection = 'TODO'): PlanSection {
-  if (todoRowNeedsPatrikApproval(cells)) return 'DECISIONS';
+  if (todoRowNeedsMaintainerApproval(cells)) return 'DECISIONS';
   if (todoRowIsNewImplementation(cells)) return 'BACKLOG';
   const priority = cells[1];
   if (priority === 'P2' || priority === 'P3') return 'BACKLOG';
@@ -135,7 +137,7 @@ export function parseTodoRows(text: string): TodoRow[] {
   return rows;
 }
 
-/** Sequential position numbers 1..N in file order (Patrik 2026-12-28). */
+/** Sequential position numbers 1..N in file order (2026-12-28). */
 export function renumberPlanText(text: string): string {
   let next = 1;
   return text
@@ -187,7 +189,7 @@ export function mergeTodoRowsWithSections(
       status,
     ];
     // Approval/new-implementation marker rows are never active work.
-    if (todoRowNeedsPatrikApproval(cells) || todoRowIsNewImplementation(cells)) cells[2] = 'no';
+    if (todoRowNeedsMaintainerApproval(cells) || todoRowIsNewImplementation(cells)) cells[2] = 'no';
     return {
       first,
       section: todoSectionForRow(cells, rows[0]!.section),

@@ -89,7 +89,7 @@ export const CAD_IMPORT_FORMATS: CadImportFormat[] = [
     kind: 'status',
     decoder: 'No ACIS kernel in the stack',
     statusNote:
-      'Proprietary format, status-only by decision (Patrik 2026-12-28: open formats STEP/IGES/STL + LibreDWG); STEP is the interchange path.',
+      'Proprietary format, status-only by decision 2026-12-28 (open formats STEP/IGES/STL + LibreDWG); STEP is the interchange path.',
   },
   {
     id: 'parasolid',
@@ -98,7 +98,7 @@ export const CAD_IMPORT_FORMATS: CadImportFormat[] = [
     kind: 'status',
     decoder: 'No Parasolid kernel in the stack',
     statusNote:
-      'Proprietary format, status-only by decision (Patrik 2026-12-28); STEP is the interchange path.',
+      'Proprietary format, status-only by decision 2026-12-28; STEP is the interchange path.',
   },
   {
     id: 'fusion-archive',
@@ -107,7 +107,7 @@ export const CAD_IMPORT_FORMATS: CadImportFormat[] = [
     kind: 'status',
     decoder: 'Proprietary Fusion container',
     statusNote:
-      'Proprietary container, status-only by decision (Patrik 2026-12-28); export STEP from Fusion and import that.',
+      'Proprietary container, status-only by decision 2026-12-28; export STEP from Fusion and import that.',
   },
   {
     id: 'native-cad',
@@ -116,7 +116,7 @@ export const CAD_IMPORT_FORMATS: CadImportFormat[] = [
     kind: 'status',
     decoder: 'Proprietary native formats',
     statusNote:
-      'Proprietary native formats, status-only by decision (Patrik 2026-12-28, no licensed SDKs); STEP works today.',
+      'Proprietary native formats, status-only by decision 2026-12-28 (no licensed SDKs); STEP works today.',
   },
   {
     id: 'dwg',
@@ -125,7 +125,7 @@ export const CAD_IMPORT_FORMATS: CadImportFormat[] = [
     kind: 'status',
     decoder: 'Binary DWG needs a decoder library',
     statusNote:
-      'LibreDWG server-side decided (Patrik 2026-12-28, GPLv3/AGPL-compatible, row 57); DXF import covers the same geometry today.',
+      'LibreDWG runs server-side (decision 2026-12-28, GPLv3/AGPL-compatible); DXF import covers the same geometry today.',
   },
   {
     id: 'rhino',
@@ -134,7 +134,7 @@ export const CAD_IMPORT_FORMATS: CadImportFormat[] = [
     kind: 'status',
     decoder: 'openNURBS not in the stack',
     statusNote:
-      'Status-only under the open-formats decision (Patrik 2026-12-28); STEP/IGES from Rhino import today.',
+      'Status-only under the open-formats decision 2026-12-28; STEP/IGES from Rhino import today.',
   },
   {
     id: 'sketchup',
@@ -143,7 +143,7 @@ export const CAD_IMPORT_FORMATS: CadImportFormat[] = [
     kind: 'status',
     decoder: 'Proprietary SketchUp container',
     statusNote:
-      'Proprietary container, status-only by decision (Patrik 2026-12-28); export STL/OBJ/3MF from SketchUp and import that.',
+      'Proprietary container, status-only by decision 2026-12-28; export STL/OBJ/3MF from SketchUp and import that.',
   },
 ];
 

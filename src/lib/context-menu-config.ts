@@ -334,7 +334,7 @@ function scopeConfig(config: ContextMenuConfig, scope: string): ContextMenuTarge
 /**
  * Resolve the section layout for one scope: canonical order reordered by
  * the config's `sections`, minus `hiddenSections`, each flagged root vs
- * submenu. Clipboard is invariant (Patrik 2026-12-28): always present,
+ * submenu. Clipboard is invariant (2026-12-28): always present,
  * always at root, in every profile — config cannot hide or demote it.
  */
 export function resolveContextMenuSections(

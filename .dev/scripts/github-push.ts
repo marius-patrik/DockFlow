@@ -1,12 +1,12 @@
 /**
- * Push commits straight to GitHub (Patrik 2026-12-27 22:55: every
+ * Push commits straight to GitHub (2026-12-27 22:55: every
  * commit goes straight to GitHub). Usage:
  *   bun .dev/scripts/github-push.ts [branch ...]   (default: current branch)
  *   bun .dev/scripts/github-push.ts --all          (every local branch)
  * Tries a direct `git push origin` first. The VM has no GitHub
  * credentials, so on failure it bundles the refs, copies the bundle
- * to Patrik's Mac over Tailscale SSH, and pushes from a bare mirror
- * there using the Mac's authenticated `gh` credential helper.
+ * to the push host (DOCKFLOW_PUSH_HOST) over SSH, and pushes from a
+ * bare mirror there using its authenticated `gh` credential helper.
  * Never force-pushes; a rejected push is reported, not overridden.
  * Preflight enforcement (lever C): pushing the checked-out branch
  * runs `bun run preflight` first and fails closed — CI never finds
@@ -21,7 +21,8 @@ const root = path.resolve(import.meta.dir, '../..');
 const args = process.argv.slice(2);
 const sshConfig = path.join(homedir(), '.ssh/config');
 const macHost = process.env.DOCKFLOW_PUSH_HOST ?? 'dockflow-host';
-const remoteUrl = 'https://github.com/marius-patrik/DockFlow.git';
+const repoSlug = process.env.DOCKFLOW_GITHUB_REPO ?? 'marius-patrik/DockFlow';
+const remoteUrl = `https://github.com/${repoSlug}.git`;
 
 async function run(
   cmd: string[],

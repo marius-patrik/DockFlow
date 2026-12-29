@@ -24,7 +24,7 @@ const loginForm = [
 ];
 
 const matches = [
-  { id: 'a', title: 'Example', username: 'patrik@example.com' },
+  { id: 'a', title: 'Example', username: 'user@example.com' },
   { id: 'b', title: 'Example work', username: 'work@example.com' },
 ];
 
@@ -51,7 +51,7 @@ describe('autofillPromptFor', () => {
       dismissedHosts: new Set(),
     });
     expect(prompt?.usernameField).toBeNull();
-    expect(prompt && autofillFieldSpecs(prompt, 'patrik@example.com', 'secret')).toEqual([
+    expect(prompt && autofillFieldSpecs(prompt, 'user@example.com', 'secret')).toEqual([
       { autocomplete: 'current-password', type: 'password', value: 'secret' },
     ]);
   });
@@ -63,13 +63,13 @@ describe('autofillPromptFor', () => {
       matches,
       dismissedHosts: new Set(),
     });
-    expect(prompt && autofillFieldSpecs(prompt, 'patrik@example.com', 'secret')).toEqual([
+    expect(prompt && autofillFieldSpecs(prompt, 'user@example.com', 'secret')).toEqual([
       {
         selector: '#login-email',
         autocomplete: 'username',
         name: 'email',
         type: 'email',
-        value: 'patrik@example.com',
+        value: 'user@example.com',
       },
       {
         selector: '#login-password',

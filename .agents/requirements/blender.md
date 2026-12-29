@@ -1,6 +1,95 @@
 # Blender — Blender Parity Checklist
 
-> **Status (2026-12-29): parity deferred.** Freeze until PLAN TODO is zero and Patrik has tested the client; open boxes below are the BACKLOG inventory, not the current queue. `.agents/PLAN.md` is canonical for sequencing. A box flips only when implemented + verified.
+## Implemented requirements
+
+Status: partial (PRD §5.18). Panel id `blender`, component
+`src/panels/BlenderPanel.tsx`. Blender parity checklist
+[`blender.md`](blender.md) carries 731
+compound boxes, flipping only when every clause in a box verifies;
+parity work is deferred behind the client-working freeze.
+
+### Purpose
+
+A Blender-parity 3D editor inside the Dockflow shell: modelling,
+sculpting, shading, animation, simulation and rendering for anyone,
+with heavy evaluation on the server and the client as viewport and
+controls.
+
+### Behaviour
+
+- WebGPU viewport with object and edit modes; server mesh operators;
+  modifier and constraint stacks evaluated server-side.
+- Curve, metaball, text, NURBS-surface, lattice, volume and
+  point-cloud objects; sculpt and paint modes with a full brush
+  system; UV unwrapping and editing.
+- Shading and materials with a shader node graph, texture paint and
+  baking, geometry nodes, particles and hair, rigid-body physics.
+- Rigging and armature, animation (actions, F-curves, NLA, drivers,
+  shape keys), grease pencil, motion tracking and masking, a video
+  sequencer.
+- Rendering and compositor settings with pass catalogues; scripting
+  and add-ons through a sandboxed Python-subset interpreter.
+- Tools live in the global toolbar, menus, keybindings and omnibar
+  contributions; the panel body stays content-focused. The panel
+  renders its own toolbar only when the global toolbar is unplaced.
+
+### API / data
+
+- tRPC router `blender` (`src/server/blender.ts` plus the
+  `src/server/blender-*.ts` procedure modules), session-gated and
+  owner-scoped; every procedure is auto-projected as an MCP tool, so
+  agents drive the same operations as the UI.
+- Scenes persist per account in Postgres (`blender_scenes`,
+  `src/db/tables/blender-scenes.ts`) with a localStorage mirror; the
+  newer copy wins on sign-in.
+- Mesh, modifier, physics and render evaluation runs server-side;
+  the client sends edits and renders results.
+
+### Configuration
+
+- No dedicated `settings.yaml` section today; scene, workspace and
+  tool state persist with the scene and per account.
+- Shell-wide keys (density, motion, icon sizes, toolbar placement)
+  apply to this panel like every other. A new key lands only with a
+  live consumer in this panel — a setting that changes nothing is a
+  bug.
+
+### Invariants
+
+- Server evaluation is authoritative: the viewport shows the
+  evaluated result, never a client-side approximation presented as
+  final.
+- A parity box flips only on end-to-end verification of every clause.
+- Panel failure stays inside its error boundary; corrupt saved
+  layouts skip unknown panels instead of breaking the shell.
+- Human and agent paths share procedures, permissions and
+  confirmation gates.
+
+### Verification
+
+- `.dev/scripts/blender-smoke.ts` exercises procedures and MCP projection;
+  unit tests run under `bun test ./.dev/tests/unit`.
+- The signed-in client smoke renders the panel with a clean console.
+- UI changes carry screenshots; behaviour changes flip the matching
+  requirements box in the same change.
+
+### Links
+
+- PRD §5.18: [`../PRD.md`](../PRD.md)
+- Requirements: [`blender.md`](blender.md)
+- Plan: [`../plans/blender-editor.md`](../plans/blender-editor.md)
+  (slice plans alongside it: `blender-animation.md`,
+  `blender-armature.md`, `blender-geometry-nodes.md`,
+  `blender-grease-pencil.md`, `blender-node-groups.md`,
+  `blender-particles.md`, `blender-physics.md`,
+  `blender-world-light.md`)
+- Decisions: [`../decisions/0022-parity-checklists.md`](../decisions/0022-parity-checklists.md),
+  [`../decisions/0017-server-processing-client-frontend.md`](../decisions/0017-server-processing-client-frontend.md),
+  [`../decisions/0028-entire-app-api-as-mcp.md`](../decisions/0028-entire-app-api-as-mcp.md)
+
+## Parity checklist
+
+> **Status (2026-12-29): parity deferred.** Freeze until PLAN TODO is zero and the maintainer has tested the client; open boxes below are the BACKLOG inventory, not the current queue. `.agents/PLAN.md` is canonical for sequencing. A box flips only when implemented + verified.
 
 > **Parity = every box below checked + verified.** Not "mostly works", not
 > "looks similar": each item is implemented, exercised end-to-end in the live
@@ -15,7 +104,7 @@
 > lands + verifies the item, and note the verification method/date if it is
 > not obvious (e.g. `— verified 2026-12-27 vs Blender glTF fixture`).
 
-## Architecture (Patrik rule)
+## Architecture (maintainer rule)
 
 - **Authoritative processing is server-side; the client is frontend only.**
   Scene state, history, dependency-graph evaluation, geometry kernels,
@@ -29,7 +118,7 @@
   operators and sculpt strokes; debounced/coalesced operator batches over
   websocket; streamed evaluated-geometry diffs for server-originated change
   (modifier re-evaluation, simulation frames, co-author edits). Full split,
-  interaction tiers and measured latency (no budget gate): `.agents/notes/plans/blender-editor.md`.
+  interaction tiers and measured latency (no budget gate): `.agents/plans/blender-editor.md`.
 - Corollaries: offline = queued operators replayed on reconnect (the client
   keeps a view model, the engine stays server-side); large scenes stream
   evaluated buffers per object/collection; render/simulation jobs run as
@@ -866,7 +955,7 @@ the editable mesh model; smoke-verified in `.dev/scripts/blender-smoke.ts`.
 
 ## 21. Performance & Large Scenes
 
-- [ ] Viewport frame budget: 60 fps orbit on reference scene (1M tris, PBR materials) on Patrik's Mac browser (slice 39: frame-budget model (target fps, 1M-tri reference, documented cost coefficients, within/over verdict); live 60 fps measurement on Patrik's Mac remains; compound box stays open)
+- [ ] Viewport frame budget: 60 fps orbit on reference scene (1M tris, PBR materials) on a configured Mac browser (slice 39: frame-budget model (target fps, 1M-tri reference, documented cost coefficients, within/over verdict); live 60 fps measurement on a configured Mac remains; compound box stays open)
 - [ ] Instancing renders 100k instances without per-instance draw calls (slice 39: instance groups by shared geometry signature — 100k instances collapse to 1 draw call in statistics/estimate (unit-tested); GPU instanced rendering remains viewport; compound box stays open)
 - [ ] Evaluated-geometry streaming: per-object buffer diffs, compression, level-of-detail proxies while editing (slice 39: per-object chunk plan (chunk size, gzip/brotli estimate), LOD distance bands + proxy bytes; socket streaming remains runtime; compound box stays open)
 - [ ] Simplify settings: subdiv levels, texture size limit, child particles, AO/volume steps, cull camera-frustum objects (slice 39: simplify model + plan — viewport/render subdiv caps, texture size limit applied per image, child-particle ratio, AO/volume steps, frustum-cull factor live; compound box stays open)

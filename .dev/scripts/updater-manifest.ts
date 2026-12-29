@@ -36,7 +36,8 @@ const PLATFORMS: Record<string, { key: string; suffix: string }> = {
   'linux-arm64': { key: 'linux-aarch64', suffix: '.AppImage' },
 };
 
-const RELEASE_BASE = 'https://github.com/marius-patrik/DockFlow/releases/download';
+const repoSlug = process.env.DOCKFLOW_GITHUB_REPO ?? 'marius-patrik/DockFlow';
+const RELEASE_BASE = `https://github.com/${repoSlug}/releases/download`;
 
 /**
  * Build the manifest from asset names + signature contents. Pure:

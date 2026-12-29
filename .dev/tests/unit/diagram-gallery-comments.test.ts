@@ -54,7 +54,7 @@ describe('diagram comments', () => {
   const comment: DiagramComment = {
     id: 'c1',
     nodeId: 'decision',
-    author: 'Patrik',
+    author: 'Alex',
     text: 'Check the "No" path | twice',
     createdAt: '2026-12-29T06:00:00.000Z',
     resolved: false,

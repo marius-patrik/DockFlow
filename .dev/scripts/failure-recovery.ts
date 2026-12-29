@@ -1,5 +1,5 @@
 /**
- * Failure recovery (docs/plans/autonomy.md item 15): retry the step,
+ * Failure recovery (.agents/plans/autonomy.md item 15): retry the step,
  * not the run. Classifies a failed step, decides whether another
  * attempt is allowed, and — when the budget is exhausted or the
  * failure is permanent — emits a dead-letter record with a reason.
@@ -62,7 +62,7 @@ const PERMANENT: [RegExp, string][] = [
   [/\b(401|403)\b|unauthorized|forbidden|permission denied|EACCES/i, 'auth/permission'],
   [/spec(ification)? (conflict|contradiction)|conflicts? with (the )?spec/i, 'spec conflict'],
   [
-    /dependency (approval|decision)|needs? (patrik|human) (approval|decision|pick)/i,
+    /dependency (approval|decision)|needs? (maintainer|owner|human) (approval|decision|pick)/i,
     'human decision',
   ],
   [/no such (file|directory).*\.env|missing (api key|credential|secret)/i, 'missing credential'],

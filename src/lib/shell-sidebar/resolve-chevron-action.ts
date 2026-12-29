@@ -1,5 +1,5 @@
 /**
- * Placeable chevron action (TODO row 9, Patrik 2026-12-28): decorative
+ * Placeable chevron action (TODO row 9, 2026-12-28): decorative
  * by default — a chevron collapses the sidebar only when its action is
  * explicitly set to a toggle in the layout inspector. Unknown or
  * missing actions resolve to decorative, never to a toggle.

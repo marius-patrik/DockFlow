@@ -16,7 +16,7 @@ function check(name: string, condition: boolean) {
   }
 }
 
-check('owner/repo valid', isValidOwnerRepo('marius-patrik', 'dockflow'));
+check('owner/repo valid', isValidOwnerRepo('example-org', 'example-repo'));
 check('owner traversal rejected', !isValidOwnerRepo('..', 'dockflow'));
 check('repo traversal rejected', !isValidOwnerRepo('owner', '..'));
 check('repo slash rejected', !isValidOwnerRepo('owner', 'a/b'));

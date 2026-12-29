@@ -5,7 +5,7 @@ import { protectedProcedure, t } from './procedure';
 
 /**
  * Patterns & mirror procedures (Fusion parity §4, slice 30;
- * contract docs/plans/cad-patterns.md): catalogue and feature
+ * contract .agents/plans/cad-patterns.md): catalogue and feature
  * resolution. Auto-MCP (dockflow_cad_pattern_*).
  */
 

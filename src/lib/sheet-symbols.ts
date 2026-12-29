@@ -2,7 +2,7 @@ import { parseA1Range } from './sheet-a1-range';
 import type { SheetWorkbook } from './sheet-model';
 
 /**
- * Insert > Symbols engine (docs/plans/sheet-links-symbols.md):
+ * Insert > Symbols engine (.agents/plans/sheet-links-symbols.md):
  * searchable symbol/emoji catalogue grouped by subset, recently used
  * tracking on the workbook, insert into a cell. Pure over
  * SheetWorkbook; procedures run it server-side.

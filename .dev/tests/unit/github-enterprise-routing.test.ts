@@ -33,9 +33,9 @@ describe('enterprise deep-link routing (slice 41)', () => {
     expect(parseGitHubUrl(`https://${GHES}/notifications`, GHES)).toEqual({
       kind: 'notifications',
     });
-    expect(parseGitHubUrl(`https://${GHES}/patrik`, GHES)).toEqual({
+    expect(parseGitHubUrl(`https://${GHES}/username`, GHES)).toEqual({
       kind: 'profile',
-      login: 'patrik',
+      login: 'username',
     });
   });
 
@@ -63,7 +63,7 @@ describe('enterprise deep-link routing (slice 41)', () => {
       repo: 'acme/app',
       number: 5,
     });
-    expect(parseGitHubUrl(`https://${GHES}/gist/patrik/0123456789abcdef`, GHES)).toEqual({
+    expect(parseGitHubUrl(`https://${GHES}/gist/username/0123456789abcdef`, GHES)).toEqual({
       kind: 'gist',
       id: '0123456789abcdef',
     });

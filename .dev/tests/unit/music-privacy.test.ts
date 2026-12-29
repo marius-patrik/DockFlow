@@ -74,8 +74,8 @@ describe('client manifest paths', () => {
     });
   });
   test('absolute, drive and traversal refused', () => {
-    expect(validateClientRelPath('/Users/patrik/Music/song.mp3').ok).toBe(false);
-    expect(validateClientRelPath('C:\\Users\\patrik\\song.mp3').ok).toBe(false);
+    expect(validateClientRelPath('/Users/user/Music/song.mp3').ok).toBe(false);
+    expect(validateClientRelPath('C:\\Users\\user\\song.mp3').ok).toBe(false);
     expect(validateClientRelPath('../secret.mp3').ok).toBe(false);
     expect(validateClientRelPath('a/../../b.mp3').ok).toBe(false);
     expect(validateClientRelPath('').ok).toBe(false);

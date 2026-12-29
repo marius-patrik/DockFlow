@@ -16,7 +16,7 @@ function workbook(): SheetWorkbook {
   sheet.name = 'Data';
   sheet.cellData = {
     '0': { '0': { v: 'Site', t: 1 }, '1': { v: 'https://example.com/docs', t: 1 } },
-    '1': { '0': { v: 'Mail', t: 1 }, '1': { v: 'patrik@example.com', t: 1 } },
+    '1': { '0': { v: 'Mail', t: 1 }, '1': { v: 'user@example.com', t: 1 } },
     '2': {
       '0': {
         v: '=HYPERLINK("https://example.org","Org")',
@@ -67,12 +67,12 @@ describe('sheet links', () => {
     const { workbook: wb } = setHyperlink(workbook(), {
       range: 'B2',
       kind: 'email',
-      target: 'patrik@example.com',
+      target: 'user@example.com',
       subject: 'Hello world',
     });
     expect(resolveHyperlink(wb, { cell: 'B2' }).action).toEqual({
       type: 'email',
-      address: 'patrik@example.com',
+      address: 'user@example.com',
       subject: 'Hello world',
     });
   });
@@ -163,7 +163,7 @@ describe('sheet links', () => {
     });
     expect(resolveHyperlink(detected.workbook, { cell: 'B2' }).action).toEqual({
       type: 'email',
-      address: 'patrik@example.com',
+      address: 'user@example.com',
     });
   });
 });

@@ -1,7 +1,7 @@
 /**
  * Shared Document contract types (client + server). Pure types and
  * constants with no imports, so the server can use them without pulling
- * browser code in. Contract: docs/plans/server-processing-phase-1.md.
+ * browser code in. Contract: .agents/plans/server-processing-phase-1.md.
  */
 
 /** Three-zone header/footer text; field tokens: {page} {pages} {title} {author} {chapter} {date} {time}. */
@@ -32,7 +32,7 @@ export interface PageNumberSettings {
 }
 
 /**
- * Insert > Header & Footer model (docs/plans/document-header-footer.md).
+ * Insert > Header & Footer model (.agents/plans/document-header-footer.md).
  * `header`/`footer`/`pageNumbers` on PageSetup stay as the synced
  * legacy summary (centre zones + enablement).
  */
@@ -48,7 +48,7 @@ export interface HeaderFooterConfig {
   pageNumber: PageNumberSettings;
 }
 
-/** Layout > Columns (docs/plans/document-layout.md). */
+/** Layout > Columns (.agents/plans/document-layout.md). */
 export interface ColumnSettings {
   count: number;
   spacingCm: number;
@@ -75,7 +75,7 @@ export interface HyphenationSettings {
   hyphenateCaps: boolean;
 }
 
-/** Word Design tab model (docs/plans/document-design.md). */
+/** Word Design tab model (.agents/plans/document-design.md). */
 export interface ThemeColours {
   text: string;
   background: string;
@@ -170,7 +170,7 @@ export interface PageSetup {
   design?: DocumentDesign | undefined;
 }
 
-/** How a section starts (docs/plans/document-sections.md, §12). */
+/** How a section starts (.agents/plans/document-sections.md, §12). */
 export type SectionStartType = 'next-page' | 'continuous' | 'even-page' | 'odd-page';
 
 /**

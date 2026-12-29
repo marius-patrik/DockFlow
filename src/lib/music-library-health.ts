@@ -2,7 +2,7 @@ import { foldDiacritics } from './music-accessibility';
 
 /**
  * Music library health engine (slice 30, contract
- * docs/plans/music-library-health.md): duplicate detection with a
+ * .agents/plans/music-library-health.md): duplicate detection with a
  * scored keep-best pick, missing/corrupt classification, relink
  * suggestions, per-source usage against a quota, and the versioned
  * library backup format with a merge-restore plan. Pure — the server

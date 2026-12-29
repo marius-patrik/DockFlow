@@ -21,22 +21,22 @@ const ctx = (): FieldContext => ({
   section: 2,
   counts: { words: 1234, chars: 5678, pages: 9, sectionPages: 4 },
   properties: {
-    author: 'Patrik',
+    author: 'Alex',
     title: 'Dockflow',
     filename: 'doc.docx',
-    filePath: '/home/patrik/doc.docx',
+    filePath: '/home/user/doc.docx',
     fileSize: 2048,
     revNum: 7,
     createDate: '2026-01-02T03:04:05Z',
   },
-  customProperties: { Client: 'Marius' },
-  user: { name: 'Patrik Marius', initials: 'PM', address: 'Bratislava' },
+  customProperties: { Client: 'Morgan' },
+  user: { name: 'Alex Morgan', initials: 'AM', address: 'Bratislava' },
   bookmarks: { Intro: { text: 'Introduction', page: 2, paragraphNumber: '1.2' } },
   variables: { Greeting: 'Ahoj' },
   mergeRecord: {
     City: 'Bratislava',
-    FirstName: 'Patrik',
-    LastName: 'Marius',
+    FirstName: 'Alex',
+    LastName: 'Morgan',
     Address: 'Hlavná 1',
     PostalCode: '811 01',
   },
@@ -122,13 +122,13 @@ describe('evaluation', () => {
     expect(evaluateField('PAGE \\* Roman', context)).toBe('III');
     expect(evaluateField('NUMPAGES', context)).toBe('9');
     expect(evaluateField('NUMWORDS \\# "#,##0"', context)).toBe('1,234');
-    expect(evaluateField('AUTHOR \\* Upper', context)).toBe('PATRIK');
-    expect(evaluateField('FILENAME \\p', context)).toBe('/home/patrik/doc.docx');
+    expect(evaluateField('AUTHOR \\* Upper', context)).toBe('ALEX');
+    expect(evaluateField('FILENAME \\p', context)).toBe('/home/user/doc.docx');
     expect(evaluateField('FILESIZE \\k', context)).toBe('2');
-    expect(evaluateField('DOCPROPERTY Client', context)).toBe('Marius');
+    expect(evaluateField('DOCPROPERTY Client', context)).toBe('Morgan');
     expect(evaluateField('DOCVARIABLE Greeting', context)).toBe('Ahoj');
-    expect(evaluateField('USERNAME', context)).toBe('Patrik Marius');
-    expect(evaluateField('USERINITIALS', context)).toBe('PM');
+    expect(evaluateField('USERNAME', context)).toBe('Alex Morgan');
+    expect(evaluateField('USERINITIALS', context)).toBe('AM');
   });
 
   test('references, style refs, notes, hyperlinks', () => {
@@ -176,7 +176,7 @@ describe('evaluation', () => {
     const context = ctx();
     expect(evaluateField('MERGEFIELD City', context)).toBe('Bratislava');
     expect(evaluateField('MERGEREC', context)).toBe('5');
-    expect(evaluateField('GREETINGLINE', context)).toBe('Dear Patrik Marius,');
+    expect(evaluateField('GREETINGLINE', context)).toBe('Dear Alex Morgan,');
     expect(evaluateField('ADDRESSBLOCK', context)).toContain('Hlavná 1');
     expect(evaluateField('NEXT', context)).toBe('');
   });
@@ -223,7 +223,7 @@ describe('document operations', () => {
           { type: 'field', attrs: { instruction: 'PAGE', result: 'old', locked: true } },
           {
             type: 'field',
-            attrs: { instruction: 'AUTHOR \\* MERGEFORMAT', result: 'PATRIK', locked: false },
+            attrs: { instruction: 'AUTHOR \\* MERGEFORMAT', result: 'ALEX', locked: false },
           },
         ],
       },
@@ -233,7 +233,7 @@ describe('document operations', () => {
   test('collect, update all respecting locks and mergeformat case', () => {
     expect(collectFields(doc)).toHaveLength(4);
     const { doc: updated, report } = updateAllFields(doc, ctx());
-    expect(report.map((entry) => entry.after)).toEqual(['1', '2', 'old', 'PATRIK']);
+    expect(report.map((entry) => entry.after)).toEqual(['1', '2', 'old', 'ALEX']);
     expect(collectFields(updated)[2]?.field.locked).toBe(true);
     // Original untouched.
     expect(collectFields(doc)[0]?.field.result).toBe('');
@@ -252,8 +252,8 @@ describe('document operations', () => {
     expect(fieldTypst({ instruction: 'PAGE', result: '3', locked: false })).toContain(
       'counter(page)',
     );
-    expect(fieldTypst({ instruction: 'AUTHOR', result: 'Patrik #1', locked: false })).toBe(
-      '#text("Patrik #1")',
+    expect(fieldTypst({ instruction: 'AUTHOR', result: 'Alex #1', locked: false })).toBe(
+      '#text("Alex #1")',
     );
   });
 });

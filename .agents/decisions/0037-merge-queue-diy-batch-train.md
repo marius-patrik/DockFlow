@@ -1,6 +1,6 @@
 # ADR-0037: Merge queue = DIY batch train, policy-encoded triggers
 
-- Status: Accepted 2026-12-28 (Patrik approved lever C process work)
+- Status: Accepted 2026-12-28 (the maintainer approved lever C process work)
 - Date: 2026-12-28
 
 ## Context
@@ -61,4 +61,4 @@ with tests, not in chat.
 
 ## Amendment (2026-12-29)
 
-Superseded in part (2026-12-29): `dev` is direct-push — strict PR protection / up-to-date invalidation above is historical, and the WIP cap number is deferred (production is capped by landing rate). The DIY batch train remains the landing mechanism for batches; external PRs are never auto-merged and need Patrik's approval.
+Superseded in part (2026-12-29): `dev` is direct-push — strict PR protection / up-to-date invalidation above is historical, and the WIP cap number is deferred (production is capped by landing rate). The DIY batch train remains the landing mechanism for batches; external PRs are never auto-merged and need the maintainer's approval.

@@ -1,6 +1,105 @@
 # Document — Microsoft Word Parity Checklist
 
-> **Status (2026-12-29): parity deferred.** Freeze until PLAN TODO is zero and Patrik has tested the client; open boxes below are the BACKLOG inventory, not the current queue. `.agents/PLAN.md` is canonical for sequencing. A box flips only when implemented + verified.
+## Implemented requirements
+
+## Document
+
+Status: partial (PRD §5.11). One editor for any document file type is
+live; Word parity stands at 560/800 in
+[requirements/document.md](document.md), and parity
+work resumes after the client-working freeze (PRD §10). Open gaps
+include exact pagination, track-changes round-trip depth, and the
+remaining checklist clauses (fields, SmartArt, macros).
+
+### Purpose
+
+The `document` panel edits office documents, source text, and PDFs in
+one surface, so a file opens in the mode that fits it and converts
+between formats on the server. Form follows function: content fills
+the panel, tools register in the chrome.
+
+### Behaviour and interfaces
+
+- Modes: Tiptap WYSIWYG (styles, tables, tasks, images, links, shapes
+  and icons, SmartArt, charts, header/footer galleries with page
+  numbering, text boxes, Quick Parts, WordArt, drop cap, signature
+  line, embedded objects, character/paragraph/list formatting, symbols
+  and equations, find/replace, outline, comments, word count), Typst
+  source with server-compiled PDF preview, LaTeX, and Markdown, with a
+  WYSIWYG↔Typst serializer. Document-type files route here from
+  Explorer; per-file document tabs are dynamic tabs.
+- PDF mode renders and annotates with pdf.js; form fill, merge, split,
+  reorder, and redaction run on the server.
+- Templates, page setup with header/footer, and autosave to workspace
+  and account. Save runs through the File menu and Cmd+S.
+- Tools contribute through the global toolbar (mode and formatting are
+  toolbar contributions, focused-target text actions first), the
+  omnibar, context menus, and rebindable keybindings; EN/CS/SK
+  throughout.
+
+### API, data and persistence
+
+- tRPC `document.*` (`src/server/document.ts`, procedure parts under
+  `src/server/document/`): per-user document state CRUD (mode, Tiptap
+  JSON, source text, page setup, comments, styles) as the autosave
+  target alongside the workspace file, workspace `readFile` /
+  `writeFile` / `upload`, `convert`, `compileTypst`, `pdf.*`, and
+  `typst.*`. Every procedure is an MCP tool automatically
+  (`dockflow_document_*`, ADR-0028).
+- Conversion DOCX/MD/LaTeX/HTML/ODT runs server-side through sandboxed
+  pandoc; PDF export goes through Typst. Document state persists in
+  Postgres (`document_states`) with a localStorage mirror per account,
+  through the revisioned save queue (ADR-0027); the newer copy wins on
+  sign-in.
+
+### Configuration
+
+`document.*` settings (`settings.yaml`): `document.defaultMode`,
+`document.autosave` and `document.autosaveInterval`,
+`document.pdfDefaultZoom`, `document.pdfInvertInDarkMode`, and
+`document.warnLossyExport`. Page setup, styles, and style sets live in
+the document state; appearance follows the shell theme registry.
+Every formatting value the panel applies is user-configurable through
+these mechanisms, with no profile special cases.
+
+### Invariants and security
+
+- All conversion, compilation, and PDF processing run on the server;
+  the client renders and sends edits (ADR-0017).
+- File access passes the shared workspace-path guard: requested and
+  symlink-resolved targets are both checked, and `.env*`, `.git`,
+  `.postgres-data`, and path escapes are refused. Every procedure
+  requires a session and is scoped to the signed-in account.
+- Lossy exports warn before writing when `document.warnLossyExport`
+  is on; autosave never overwrites a newer account copy silently
+  (optimistic concurrency in the save queue).
+
+### Verification
+
+`.dev/scripts/document-smoke.ts` exercises conversion, Typst compile, PDF
+operations, and state round-trips; `bun run verify` covers unit
+tests, format, and screenshots for UI changes. A parity box flips only
+when its clause verifies end-to-end in the live client (ADR-0022).
+
+### Links
+
+- Product: [PRD §5.11](../PRD.md); requirements:
+  [requirements/document.md](document.md)
+- Decisions: [ADR-0016 Tiptap + Typst + pandoc](../decisions/0016-document-tiptap-typst-pandoc.md),
+  [ADR-0017 server processing](../decisions/0017-server-processing-client-frontend.md),
+  [ADR-0022 parity checklists](../decisions/0022-parity-checklists.md),
+  [ADR-0027 save queue](../decisions/0027-async-ownership-save-queue-account-epoch.md),
+  [ADR-0028 API as MCP](../decisions/0028-entire-app-api-as-mcp.md)
+- Plans: the `document-*.md` slice contracts in
+  [plans/](../plans/) (design, layout, arrange, tables,
+  charts, fields, references, review, collaboration, content controls,
+  file formats, printing, accessibility, and the insert/draw/view
+  slices), [server-processing-phase-1](../plans/server-processing-phase-1.md)
+- Sibling contracts: [shell.md](shell.md)
+
+## Parity checklist
+
+> **Status (2026-12-29): parity deferred.** Freeze until PLAN TODO is zero and the maintainer has tested the client; open boxes below are the BACKLOG inventory, not the current queue. `.agents/PLAN.md` is canonical for sequencing. A box flips only when implemented + verified.
 
 > **Parity = every box below checked + verified.** Not "mostly works", not
 > "looks similar": each item is implemented, exercised end-to-end in the live
@@ -15,7 +114,7 @@
 > lands + verifies the item, and note the verification method/date if it is
 > not obvious (e.g. `— verified 2026-12-27 vs Word docx fixture`).
 
-## Architecture (Patrik rule)
+## Architecture (maintainer rule)
 
 - **All processing is server-side; the client is frontend only.** No document
   logic, conversion, layout computation, proofing, merge, or compile runs in
@@ -311,7 +410,7 @@
 
 ## 4. Draw
 
-- [x] Drawing canvas insert — Insert > Drawing canvas, `documentDrawing` atom node, edit-in-place (.agents/notes/plans/document-draw.md)
+- [x] Drawing canvas insert — Insert > Drawing canvas, `documentDrawing` atom node, edit-in-place (.agents/plans/document-draw.md)
 - [x] Pens: ballpoint, pencil, highlighter, brush variants — pen kinds with distinct rendering (pencil texture, highlighter multiply, brush pressure)
 - [x] Pen colour, thickness, custom pen set (add/remove pens) — persisted pen set, colour/thickness/opacity per pen
 - [x] Eraser: stroke eraser, point eraser, segment eraser
@@ -392,7 +491,7 @@
 
 ### Arrange
 
-> Landed 2026-12-27 (`.agents/notes/plans/document-arrange.md`): shared
+> Landed 2026-12-27 (`.agents/plans/document-arrange.md`): shared
 > `ObjectArrange` engine (`src/lib/document/arrange.ts`) on every object
 > kind, Arrange section in the Layout bar, Selection pane, floating
 > Layout Options button, `document.arrange.*` auto-MCP, Typst
@@ -723,7 +822,7 @@
 
 ## 12. Sections, Headers & Footers
 
-Built 2026-12-27 (`.agents/notes/plans/document-sections.md`, engine
+Built 2026-12-27 (`.agents/plans/document-sections.md`, engine
 `src/lib/document/sections.ts`, Layout → Breaks, `document.sections.*`).
 
 - [x] Section model: each section own margins/orientation/size/columns/header-footer/line numbers/page numbering
@@ -892,7 +991,7 @@ Built 2026-12-27 (`.agents/notes/plans/document-sections.md`, engine
 - [ ] File: Ctrl+N/O/S/P/W, F12 Save As, Ctrl+F12 Open, Alt+F4 close app equivalent — partial: catalogue + Save/Print wired; New/Open/Close are shell file commands
 - [x] Editing: Ctrl+X/C/V, Ctrl+Z/Y, F4 repeat, Ctrl+A, Ctrl+F/H/G, Shift+F4 find next
 - [ ] Formatting: Ctrl+B/I/U, Ctrl+Shift+W word underline, Ctrl+Shift+D double underline — word underline approximates words-only with single underline style
-> Landed 2026-12-28 (`.agents/notes/plans/document-keyboard-shortcuts.md`): one
+> Landed 2026-12-28 (`.agents/plans/document-keyboard-shortcuts.md`): one
 > catalogue (`src/lib/document/keyboard-shortcut-catalogue.ts`, 131
 > commands EN/CS/SK) registered in the shell keybinding registry,
 > capture-phase editor dispatch merging `keybindings.overrides` with
@@ -979,7 +1078,7 @@ Built 2026-12-27 (`.agents/notes/plans/document-sections.md`, engine
 > Slice 22 (2026-12-28): format registry + content sniffing +
 > compatibility checker + fidelity matrix + txt encodings live
 > (`src/lib/document/file-formats.ts`, Formats bar in View menu,
-> contract `.agents/notes/plans/document-file-formats.md`, unit 17/17).
+> contract `.agents/plans/document-file-formats.md`, unit 17/17).
 > Conversion runs server-side (pandoc/Typst). Boxes below flip only
 > where the behaviour is real today; partial = engine path exists,
 > fidelity/dialog wiring still open.

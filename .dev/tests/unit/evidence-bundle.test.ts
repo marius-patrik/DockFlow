@@ -92,7 +92,7 @@ describe('buildBundle', () => {
       branch: 'agent/d',
       base: 'main',
       commits: [],
-      files: [{ path: '.agents/notes/plans/x.md', added: 3, deleted: 0 }],
+      files: [{ path: '.agents/plans/x.md', added: 3, deleted: 0 }],
       diff: '+hello\n',
     });
     expect(bundle.tier).toBe(0);

@@ -1,7 +1,7 @@
 # ADR-0024: Stacking themes and profile folders
 
 - Status: Accepted 2026-12-27
-- Context: Patrik wants ultracustomizable theming: multiple maintained
+- Context: the maintainer wants ultracustomizable theming: multiple maintained
   themes that stack, separate layout/colour/UI-icon/file-icon themes,
   built-in VS Code / Claude / ChatGPT / Dockflow / macOS / Windows
   profiles, full icon management, and profiles as folders of JSONs.
@@ -23,8 +23,8 @@
   variable; icon mappings merge per entry) → user overrides. User
   tweaks are the diff between stored values and the last resolved stack
   snapshot (`base`), and built-ins are never mutated.
-- **Settings are per profile** (Patrik 2026-12-27,
-  `.agents/notes/plans/settings-per-profile.md`): the profile state carries a
+- **Settings are per profile** (
+  `.agents/plans/settings-per-profile.md`): the profile state carries a
   settings snapshot per profile bucket inside the same settings record
   (localStorage + Postgres); a switch captures the outgoing profile's
   live values and restores the incoming profile's, first visit inherits
@@ -44,7 +44,7 @@
   and a taskbar-like status bar for Windows.
 
 - **Inheritance + keybindings layer** (2026-12-27,
-  `.agents/notes/plans/styling-profile-inheritance.md`): a manifest may
+  `.agents/plans/styling-profile-inheritance.md`): a manifest may
   `extends` another profile — activation stacks the parent chain's
   layers first, the child overrides per key, cycles/missing parents
   stop the walk. `keybindings.json` is a sixth layer kind setting

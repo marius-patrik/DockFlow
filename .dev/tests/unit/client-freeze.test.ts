@@ -28,7 +28,10 @@ describe('client-working freeze', () => {
       true,
     );
     expect(
-      freezeAllowsPr(pr({ number: 587, headRefName: 'agent/annie-land-trackb-1612' }), freeze),
+      freezeAllowsPr(
+        pr({ number: 587, headRefName: 'agent/coordinator-land-trackb-1612' }),
+        freeze,
+      ),
     ).toBe(true);
     expect(freezeAllowsPr(pr({ headRefName: 'agent/land-batch-202612281700-1' }), freeze)).toBe(
       true,
@@ -63,7 +66,7 @@ describe('client-working freeze', () => {
         freeze,
         prs: [
           pr({ number: 576, headRefName: 'agent/p0-ux-wave-land', ...armed }),
-          pr({ number: 587, headRefName: 'agent/annie-land-trackb-1612', ...armed }),
+          pr({ number: 587, headRefName: 'agent/coordinator-land-trackb-1612', ...armed }),
           pr({ number: 596, headRefName: 'agent/p0-anyone-invite-102', ...armed }),
           pr({ number: 600, headRefName: 'agent/p0-ux56-forms', ...armed }),
           pr({ number: 601, headRefName: 'agent/p0-new-feature' }),

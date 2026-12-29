@@ -4,7 +4,7 @@
  * engines over the existing sharp stack (model registry below pins the
  * engine/version per operation for reproducibility). Hosted-model
  * generative quality (Firefly-class) remains a dependency decision for
- * Patrik; these engines are the local, offline, deterministic baseline
+ * the maintainer; these engines are the local, offline, deterministic baseline
  * behind the same procedures, so swapping in a gateway/local ONNX model
  * later changes the engine, not the API. */
 

@@ -79,7 +79,7 @@ export interface StackLayerRef {
 /**
  * One profile's settings snapshot: schema keys differing from schema
  * defaults, plus every non-schema extra present in the live record.
- * See docs/plans/settings-per-profile.md.
+ * See .agents/plans/settings-per-profile.md.
  */
 export type ProfileSettingsSnapshot = Record<string, unknown>;
 

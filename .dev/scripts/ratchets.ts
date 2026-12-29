@@ -1,6 +1,5 @@
 /**
- * Quality zero gates: defect counts must be zero in CI (Patrik
- * 2026-12-29: drop ratchets, CI requires zero). No baselines — a
+ * Quality zero gates: defect counts must be zero in CI (2026-12-29: drop ratchets, CI requires zero). No baselines — a
  * nonzero count is a TODO item to fix, not a number to pin. Scope:
  * src/ minus vendored hairline/react-bits.
  *
@@ -30,7 +29,7 @@ export const PATTERNS: Record<string, RegExp> = {
   silentDisabledSubmits: /disabled=\{[^}]*\.trim\(\)/g,
   rawNumberInputs: /type="number"/g,
   eslintDisable: /eslint-disable/g,
-  // Customisation audit (docs/CUSTOMIZATION-AUDIT.md): styling goes
+  // Customisation audit (.agents/requirements/customization.md): styling goes
   // through theme vars/settings/profile layers. Tailwind palette classes
   // bypass every profile; profile-identity branches are forbidden
   // outright (hard rule) — both counts must be zero.

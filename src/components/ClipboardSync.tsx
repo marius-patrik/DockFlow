@@ -18,7 +18,7 @@ export function ClipboardSync() {
 
   useEffect(() => {
     // Mirror ownership follows the account: swap history to this
-    // account's copy before any sync (docs/plans/async-ownership.md).
+    // account's copy before any sync (.agents/plans/async-ownership.md).
     const epoch = setCurrentAccount(userId);
     setClipboardAccount(userId);
     if (!userId) {

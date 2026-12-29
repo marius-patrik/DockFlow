@@ -14,7 +14,7 @@ import {
 const PROPS = {
   title: 'Quarterly Report',
   subtitle: 'Q4 results',
-  author: 'Patrik',
+  author: 'Alex',
   date: '27 December 2026',
   company: 'Dockflow',
 };

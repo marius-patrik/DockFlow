@@ -22,11 +22,11 @@ import {
 import { protectedProcedure } from './procedure';
 
 /**
- * Cells structural operations procedures (docs/plans/sheet-structure.md),
+ * Cells structural operations procedures (.agents/plans/sheet-structure.md),
  * spread into the sheet router; auto-project as MCP tools.
  */
 export const sheetStructureProcedures = {
-  /** Cells structural operations (docs/plans/sheet-structure.md). */
+  /** Cells structural operations (.agents/plans/sheet-structure.md). */
   insertCells: protectedProcedure
     .input(
       z.object({

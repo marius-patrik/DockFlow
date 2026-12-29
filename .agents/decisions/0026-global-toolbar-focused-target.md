@@ -5,7 +5,7 @@
 
 ## Context
 
-Patrik: "there should be a global toolbar component placed in the
+The maintainer: "there should be a global toolbar component placed in the
 titlebar by default that all tabs use based on focused target never
 have toolbars in tabs". The toolbar hook registry (ADR-0007) already
 collected per-panel actions and the `toolbar-actions` shell element
@@ -13,7 +13,7 @@ rendered them, but no default layout or profile placed the element, so
 panel actions were invisible; contributions keyed on the active panel
 only, with no layer for the thing focused inside a panel; and Browser,
 Document (mode bar + WYSIWYG formatting bar) and PDF still carried
-in-panel bars. Plan + contract: `.agents/notes/plans/global-toolbar.md`.
+in-panel bars. Plan + contract: `.agents/plans/global-toolbar.md`.
 
 ## Decision
 

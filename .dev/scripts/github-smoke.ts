@@ -40,8 +40,8 @@ function check(name: string, condition: boolean) {
 
 check(
   'repo url',
-  JSON.stringify(parseGitHubUrl('https://github.com/marius-patrik/dockflow')) ===
-    JSON.stringify({ kind: 'repo', repo: 'marius-patrik/dockflow', tab: 'overview' }),
+  JSON.stringify(parseGitHubUrl('https://github.com/example-org/example-repo')) ===
+    JSON.stringify({ kind: 'repo', repo: 'example-org/example-repo', tab: 'overview' }),
 );
 check(
   'issue url',
@@ -175,8 +175,8 @@ check(
 
 check(
   'profile url',
-  JSON.stringify(parseGitHubUrl('https://github.com/marius-patrik')) ===
-    JSON.stringify({ kind: 'profile', login: 'marius-patrik' }),
+  JSON.stringify(parseGitHubUrl('https://github.com/example-user')) ===
+    JSON.stringify({ kind: 'profile', login: 'example-user' }),
 );
 check(
   'explore path routes in-app',
@@ -440,8 +440,8 @@ check(
   'project urls route in-app',
   JSON.stringify(parseGitHubUrl('https://github.com/orgs/acme/projects/3')) ===
     JSON.stringify({ kind: 'project', owner: 'acme', number: 3 }) &&
-    JSON.stringify(parseGitHubUrl('https://github.com/users/patrik/projects')) ===
-      JSON.stringify({ kind: 'projects', scope: 'owner', owner: 'patrik' }) &&
+    JSON.stringify(parseGitHubUrl('https://github.com/users/username/projects')) ===
+      JSON.stringify({ kind: 'projects', scope: 'owner', owner: 'username' }) &&
     JSON.stringify(parseGitHubUrl('https://github.com/acme/app/projects')) ===
       JSON.stringify({ kind: 'repo', repo: 'acme/app', tab: 'projects' }),
 );

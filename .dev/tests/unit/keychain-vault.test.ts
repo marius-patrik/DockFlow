@@ -74,7 +74,7 @@ describe('import parsers (barrel)', () => {
             favorite: true,
             notes: 'a note',
             login: {
-              username: 'patrik',
+              username: 'user',
               password: 'hunter2',
               uris: [{ uri: 'https://example.com' }, { uri: null }],
             },
@@ -93,7 +93,7 @@ describe('import parsers (barrel)', () => {
     expect(items[0]).toMatchObject({
       type: 'login',
       title: 'Example',
-      username: 'patrik',
+      username: 'user',
       urls: ['https://example.com'],
       folder: 'Work',
       favourite: true,
@@ -114,13 +114,13 @@ describe('import parsers (barrel)', () => {
   });
 
   test('parseCsvImport recognises headers and parseImport dispatches by content', () => {
-    const csv = 'name,username,password,url,favorite\nExample,patrik,hunter2,https://example.com,1';
+    const csv = 'name,username,password,url,favorite\nExample,user,hunter2,https://example.com,1';
     const items = parseCsvImport(csv);
     expect(items).toHaveLength(1);
     expect(items[0]).toMatchObject({
       type: 'login',
       title: 'Example',
-      username: 'patrik',
+      username: 'user',
       favourite: true,
       payload: { password: 'hunter2', totp: null },
     });
@@ -137,7 +137,7 @@ describe('plaintext export (barrel)', () => {
         id: '1',
         type: 'login',
         title: 'Ex,ample',
-        username: 'patrik',
+        username: 'user',
         urls: ['https://example.com'],
         folder: 'Work',
         favourite: true,
@@ -152,7 +152,7 @@ describe('plaintext export (barrel)', () => {
     const csv = toPlaintextCsv([login, trashed]);
     expect(csv.split('\n')).toEqual([
       'name,username,password,url,notes,totp,folder,favorite',
-      '"Ex,ample",patrik,hunter2,https://example.com,"say ""hi""",,Work,1',
+      '"Ex,ample",user,hunter2,https://example.com,"say ""hi""",,Work,1',
     ]);
   });
 });

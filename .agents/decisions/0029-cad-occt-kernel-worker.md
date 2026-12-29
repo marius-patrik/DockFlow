@@ -1,6 +1,6 @@
 # ADR-0029: CAD kernel — server-native OpenCascade worker
 
-Status: Accepted 2026-12-27 (Patrik chose the recommended Fusion stack:
+Status: Accepted 2026-12-27 (the maintainer chose the recommended Fusion stack:
 OpenCascade native + planegcs solver + CalculiX; three.js viewport).
 
 ## Decision

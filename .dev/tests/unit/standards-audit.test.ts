@@ -3,7 +3,7 @@ import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 /**
- * Patrik standards gate (2026-12-28): neutral OLED default with no purple,
+ * Standards gate (2026-12-28): neutral OLED default with no purple,
  * no page titles, exactly one shell sidebar, dead settings forbidden, and
  * legacy icon classes bucketed into the three shared icon-size tokens.
  * Adjustable settings/theme vars stay adjustable — this pins only defaults.

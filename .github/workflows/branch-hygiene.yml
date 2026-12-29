@@ -1,5 +1,4 @@
-# Automatic branch cleanup / landing / sync (Patrik 2026-12-28:
-# "we dont want to do this again"). Remote half of
+# Automatic branch cleanup / landing / sync. Remote half of
 # .dev/scripts/branch-hygiene.ts; the VM timer runs the local half.
 # Every 30 min + on dev/main push + PR close: delete merged /
 # ancestor / duplicate branches, draft-PR orphan tips, arm

@@ -67,7 +67,7 @@ describe('files.watcherExclude', () => {
 
 const PORCELAIN = [
   `${'a'.repeat(40)} 1 1 2`,
-  'author Patrik',
+  'author Alex',
   'author-mail <p@example.com>',
   'author-time 1700000000',
   'summary first commit',
@@ -87,8 +87,8 @@ describe('git blame', () => {
   test('parses porcelain incl. repeated-commit and uncommitted lines', () => {
     const lines = parseBlamePorcelain(PORCELAIN);
     expect(lines).toHaveLength(3);
-    expect(lines[0]).toMatchObject({ line: 1, author: 'Patrik', summary: 'first commit' });
-    expect(lines[1]).toMatchObject({ line: 2, author: 'Patrik', time: 1700000000 });
+    expect(lines[0]).toMatchObject({ line: 1, author: 'Alex', summary: 'first commit' });
+    expect(lines[1]).toMatchObject({ line: 2, author: 'Alex', time: 1700000000 });
     expect(lines[2]?.hash).toBe('0'.repeat(40));
     expect(parseBlamePorcelain('')).toEqual([]);
     expect(parseBlamePorcelain('garbage\n\tnope')).toEqual([]);
@@ -97,13 +97,13 @@ describe('git blame', () => {
   test('formats decoration text', () => {
     const lines = parseBlamePorcelain(PORCELAIN);
     expect(formatBlameDecoration(lines[0], 1700000000 + 7200)).toBe(
-      'Patrik, 2 hours ago • first commit',
+      'Alex, 2 hours ago • first commit',
     );
     expect(formatBlameDecoration(lines[0], 1700000000 + 86400 * 3, 'cs')).toBe(
-      'Patrik, před 3 dny • first commit',
+      'Alex, před 3 dny • first commit',
     );
     expect(formatBlameDecoration(lines[0], 1700000000 + 86400 * 3, 'sk')).toBe(
-      'Patrik, pred 3 dňami • first commit',
+      'Alex, pred 3 dňami • first commit',
     );
     expect(formatBlameDecoration(lines[2], 1700001000)).toBe('Not committed yet');
     expect(formatBlameDecoration(lines[2], 1700001000, 'cs', 'Zatím nepotvrzeno')).toBe(

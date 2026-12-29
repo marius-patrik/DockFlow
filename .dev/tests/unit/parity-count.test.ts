@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import {
@@ -28,30 +28,33 @@ describe('countCheckboxes', () => {
 });
 
 describe('collectParityCounts', () => {
-  test('discovers every parity file plus styling/UX checklists', () => {
+  test('discovers every requirements checklist', () => {
     const root = mkdtempSync(path.join(tmpdir(), 'parity-count-'));
     mkdirSync(path.join(root, '.agents/requirements'), { recursive: true });
-    mkdirSync(path.join(root, '.agents/notes'), { recursive: true });
     writeFileSync(path.join(root, '.agents/requirements/alpha.md'), '- [x] a\n- [ ] b\n');
     writeFileSync(path.join(root, '.agents/requirements/beta.md'), '- [ ] c\n');
     writeFileSync(path.join(root, '.agents/requirements/notes.txt'), '- [x] ignored\n');
-    writeFileSync(path.join(root, '.agents/notes/STYLING-ENGINE.md'), '- [x] s\n- [x] t\n');
-    // UX-IMPROVEMENTS.md absent: skipped, not an error.
+    writeFileSync(path.join(root, '.agents/requirements/styling-engine.md'), '- [x] s\n- [x] t\n');
     const counts = collectParityCounts(root);
     expect(counts.map((c) => c.file)).toEqual([
       '.agents/requirements/alpha.md',
       '.agents/requirements/beta.md',
-      '.agents/notes/STYLING-ENGINE.md',
+      '.agents/requirements/styling-engine.md',
     ]);
     expect(totalParityCounts(counts)).toEqual({ file: 'total', done: 3, open: 2, total: 5 });
   });
 
-  test('real repo: all fifteen parity files + styling + UX counted', () => {
+  test('real repo: all requirements checklists counted', () => {
     const root = path.resolve(import.meta.dir, '../../..');
     const counts = collectParityCounts(root);
-    expect(counts.filter((c) => c.file.startsWith('.agents/requirements/'))).toHaveLength(15);
-    expect(counts.some((c) => c.file === '.agents/notes/STYLING-ENGINE.md')).toBe(true);
-    expect(counts.some((c) => c.file === '.agents/notes/UX-IMPROVEMENTS.md')).toBe(true);
+    const discovered = readdirSync(path.join(root, '.agents/requirements')).filter(
+      (f) => f.endsWith('.md') && f !== 'README.md',
+    );
+    expect(counts.map((c) => c.file).sort()).toEqual(
+      discovered.map((f) => `.agents/requirements/${f}`).sort(),
+    );
+    expect(counts.some((c) => c.file === '.agents/requirements/styling-engine.md')).toBe(true);
+    expect(counts.some((c) => c.file === '.agents/requirements/ux.md')).toBe(true);
     for (const c of counts) expect(c.total).toBe(c.done + c.open);
   });
 });

@@ -2,7 +2,7 @@
  * Automated client smoke: `bun run test:smoke` (also run by
  * `bun run verify` headless shard, so CI gates on it).
  *
- * Patrik hand-tests only what needs his judgement. This clicks
+ * The owner hand-tests only what needs their judgement. This clicks
  * everything else: signs in with the fixed test account, opens every
  * menubar menu, opens every registered panel (.dev/scripts/e2e-panels.ts,
  * kept in sync with PANEL_IDS by unit test), and safe-clicks every
@@ -13,9 +13,9 @@
  * panel/menu/button that produced them.
  *
  * Target: DOCKFLOW_URL (default http://127.0.0.1:5173/). Desktop:
- * DOCKFLOW_URL=https://desktop.taildbbf82.ts.net:8443/ bun run test:smoke
+ * DOCKFLOW_URL=https://host.example.ts.net:8443/ bun run test:smoke
  * (extra Chrome args via DOCKFLOW_CHROME_ARGS, report JSON via
- * DOCKFLOW_SMOKE_REPORT). Test account only, never Patrik's.
+ * DOCKFLOW_SMOKE_REPORT). Test account only, never a real user's.
  */
 import { existsSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

@@ -9,7 +9,7 @@ import { getToolRegistry } from './registry';
 /**
  * Build an MCP server bound to one authenticated session: every
  * tRPC procedure as a tool, state as resources, workflows as prompts
- * (docs/plans/mcp-app-api.md).
+ * (.agents/plans/mcp-app-api.md).
  */
 export async function createDockflowMcpServer(ctx: Context): Promise<McpServer> {
   const server = new McpServer(

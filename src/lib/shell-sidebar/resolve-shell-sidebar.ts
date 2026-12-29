@@ -1,5 +1,5 @@
 /**
- * Shell sidebars (.agents/notes/plans/one-shell-sidebar.md): one
+ * Shell sidebars (.agents/plans/one-shell-sidebar.md): one
  * primary shell sidebar — the activity rail is a section of it, not a
  * separate surface — plus the secondary tab sidebar, which is
  * independent: its own side (`general.secondarySidebarSide`) and width

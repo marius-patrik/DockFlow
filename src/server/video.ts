@@ -1,10 +1,10 @@
 /**
- * Video server (docs/plans/video-player.md): ffprobe probing, pipeline
+ * Video server (.agents/plans/video-player.md): ffprobe probing, pipeline
  * decision, ffmpeg HLS segment cache, snapshots/storyboard, tRPC router
  * and the plain-HTTP streaming surface. Implementation is split one
  * function per file under ./video/; this barrel keeps the public API.
  *
- * Video slice 1 (docs/plans/video-player.md): server probes with ffprobe,
+ * Video slice 1 (.agents/plans/video-player.md): server probes with ffprobe,
  * decides direct / remux / audio-transcode / transcode from the client's
  * decode capabilities, and prepares every byte the client decodes —
  * Range-served file for direct play, ffmpeg HLS (fMP4) segment cache for
@@ -12,7 +12,7 @@
  * subtitles (JASSUB renders ASS client-side). Every procedure is
  * auto-projected as an MCP tool (ADR-0028); file sources are host-gated.
  *
- * Engine choice (researched, Patrik approved 2026-12-27): Shaka Player
+ * Engine choice (researched, approved 2026-12-27): Shaka Player
  * over hls.js — one engine for HLS + DASH + multi-DRM + offline, where
  * hls.js is HLS-only and would force a second engine later; JASSUB
  * (libass WASM, the mpv renderer) over ass.js — main-thread ass.js

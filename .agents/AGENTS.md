@@ -8,17 +8,17 @@ updated: 2026-12-29
 
 # AGENTS.md — Dockflow
 
-**Self-maintaining:** this file holds binding rules only; every agent updates it in the same change when a rule, convention or gotcha changes, replacing stale lines so it stays short, accurate and positive-only. Product = `.agents/PRD.md`; orchestration/work list = `.agents/PLAN.md` (root `PLAN.md` symlink); Patrik's verbatim asks = `.agents/requests/`. Secrets/personal data stay out.
+**Self-maintaining:** this file holds binding rules only; every agent updates it in the same change when a rule, convention or gotcha changes, replacing stale lines so it stays short, accurate and positive-only. Product = `.agents/PRD.md`; orchestration/work list = `.agents/PLAN.md` (root `PLAN.md` symlink); the maintainer's verbatim asks = `.agents/requests/`; detailed plans = `.agents/plans/`; task brief template = `.agents/templates/`; skills = `.agents/skills/`; agent definitions = `.agents/agents/`; decisions, plans and requirements each live in their own `.agents/` directory — there is no notes directory. Secrets/personal data stay out.
 
 ## What this is
 
-Dockflow: desktop-style web app for anyone (Tauri native shell in `apps/native/`, never Electron), AGPL-3.0-only (`LICENSE`; dual licence later), public repo. Owner: Patrik (Europe/Prague). Agents/dev run on Muse's VM; the live client is served from Patrik's Windows desktop, tailnet-only `https://desktop.taildbbf82.ts.net:8443` (Tailscale Serve), auto-updating to `origin/dev`. Landing rules: § Landing.
+Dockflow: desktop-style web app for anyone (Tauri native shell in `apps/native/`, never Electron), AGPL-3.0-only (`LICENSE`; dual licence later), public repo. Agents/dev run on a development VM; the live client is served from the configured serving host (`.dev/ops/host/`, tailnet-only via Tailscale Serve where configured), auto-updating to `origin/dev`. Landing rules: § Landing.
 
 ## Stack
 
-Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockview, i18next (EN/CS/SK), Zustand, PostgreSQL (plain, never Supabase; embedded cluster, data `.postgres-data/`) + Drizzle, tRPC + TanStack Query, Better Auth, Tailwind 4 + shadcn Base UI Nova (toast/field are the Base UI forms), Biome, Monaco, xterm.js (Bun PTY). Feature libraries (icons, virtual/table, React Flow, git, mermaid, AI/ACP, Scramjet, document, keychain) are in `package.json`. Vendor UI: Hairline `src/components/hairline/`, React Bits `src/components/react-bits/` (both lint-exempt). Binaries in `~/workspace/tools/`. Dev-only trees live under `.dev/`: `.dev/tests/`, `.dev/scripts/` (dev/CI tooling + host-admin exceptions) and `.dev/ops/` (checkout deployment, not shipped); runtime code the server spawns lives under `src/server/` (`.dev/AGENTS.md`).
+Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; the agent VM has none), Dockview, i18next (EN/CS/SK), Zustand, PostgreSQL (plain, never Supabase; embedded cluster, data `.postgres-data/`) + Drizzle, tRPC + TanStack Query, Better Auth, Tailwind 4 + shadcn Base UI Nova (toast/field are the Base UI forms), Biome, Monaco, xterm.js (Bun PTY). Feature libraries (icons, virtual/table, React Flow, git, mermaid, AI/ACP, Scramjet, document, keychain) are in `package.json`. Vendor UI: Hairline `src/components/hairline/`, React Bits `src/components/react-bits/` (both lint-exempt). Binaries in `~/workspace/tools/`. Dev-only trees live under `.dev/`: `.dev/tests/`, `.dev/scripts/` (dev/CI tooling + host-admin exceptions) and `.dev/ops/` (checkout deployment, not shipped); runtime code the server spawns lives under `src/server/` (`.dev/AGENTS.md`).
 
-## Rules from Patrik (binding)
+## Binding rules
 
 - **This codebase is entirely the agents'**: do anything to
   make it better; never be scared to delete or rewrite anything. No legacy
@@ -35,18 +35,19 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockvi
 - **No profile or person special cases** (hard rule; app is for anyone, no hardcoded assistant/owner identity — per-install config e.g. `DOCKFLOW_ASSISTANT_NAME`): everything
   goes through the customisation system; no profile gets special-case
   components or `if (profile === …)` branches. If a profile look (e.g.
-  VS Code exact match, `.agents/notes/plans/vscode-profile.md`) needs something,
+  VS Code exact match, `.agents/plans/vscode-profile.md`) needs something,
   add a general customisation option usable by all profiles.
 - **Plan first, proper contracts**: before building a
-  feature/system, write the plan + contract (types, APIs, JSON schemas,
-  hook interfaces, persistence, migration); build against the contract;
-  update the contract when reality changes. Every implemented panel and
-  system has a current contract in `.agents/contracts/` (index
-  `.agents/contracts/README.md`, coverage gate-tested against the panel
-  registry); detailed slice contracts stay in `.agents/notes/plans/` and
-  are linked from the owning contract. Architecture decisions live in
-  `.agents/decisions/`; feature requirements checklists live in
-  `.agents/requirements/`.
+  feature/system, write the plan + contract in `.agents/plans/` (types,
+  APIs, JSON schemas, hook interfaces, persistence, migration); build
+  against it. Implemented behaviour is requirements: every implemented
+  panel and system has current requirements in `.agents/requirements/`
+  (index `.agents/requirements/README.md`, coverage gate-tested against
+  the panel registry), updated in the same change when reality changes,
+  linking the detailed future plans in `.agents/plans/`. There is no
+  contracts directory: a contract is either a plan (future) or
+  requirements (implemented). Architecture decisions live in
+  `.agents/decisions/`.
 - **Docs positive-only and always current**: PLAN, PRD,
   AGENTS, README, notes and plans state what the system is and does, with
   current facts and next actions. Past info that is useless now is removed,
@@ -54,7 +55,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockvi
   reports, raw evidence dumps or superseded sections in artefacts — git
   history is the record. Stale/negative framing gets rewritten in the same
   change, never appended to. Agents apply this by judgement in the same change; no string-matching gate.
-- **`.agents/PLAN.md` is the canonical work list** (root `PLAN.md` symlink): TODO, BACKLOG and DECISIONS are sections in one file, each section containing only its table, all frontmatter (rules + orchestration) at the top. Columns Item (number merged in, `1. Name`) | Priority | Active | Branch | Files | Status/counts — no Section column, the PLAN section is the section. Section rule: DECISIONS = decisions awaiting Patrik (planning is TODO only while the plan is being written; plan written + approval pending carries the `Needs Patrik approval — do not implement until approved` marker, Active: no, and lives in DECISIONS — gate-enforced); TODO = fixes, audits, infra, landing, verification and completing/repairing already-implemented surfaces, client fully working — all planned fixes get done and nothing new is started, then Patrik tests the client — freeze until TODO zero; BACKLOG = everything else: new implementation, new apps/parity, new features and plans for new things, carrying the `New implementation — BACKLOG until TODO fixes clear` marker, Active: no, gate-enforced — backlog rows move into TODO one programme at a time only after TODO clears and Patrik has tested the client, marker off same-change. Priority P0/P1/P2/P3 shared; numbers are sequential position 1..N in file order across all sections (every add/remove/move/reorder renumbers same-change via `bun run plan:renumber`). Every completion/merge/request/decision updates the owning PLAN row same-change; todo answers read PLAN complete, no sample. Active: yes only with live evidence (existing Branch or open PR linked in Status/counts), otherwise Active: no + Branch: —. **One row is one task**: no umbrella, programme or consolidated rows in any section — a row names one deliverable one agent can finish and verify, anything bigger explodes into constituent task rows same-change; Item titles stay short and list-free (gate: at most 72 characters, no semicolon list), detail in Status/counts. Merge driver renumbers on merge; merge-artefacts gate enforces section placement, sequential 1..N, active-with-evidence and single-task titles.
+- **`.agents/PLAN.md` is the canonical work list** (root `PLAN.md` symlink): TODO, BACKLOG and DECISIONS are sections in one file, each section containing only its table, all frontmatter (rules + orchestration) at the top. Columns Item (number merged in, `1. Name`) | Priority | Active | Branch | Files | Status/counts — no Section column, the PLAN section is the section. Section rule: DECISIONS = decisions awaiting the maintainer (planning is TODO only while the plan is being written; plan written + approval pending carries the `Needs maintainer approval — do not implement until approved` marker, Active: no, and lives in DECISIONS — gate-enforced); TODO = fixes, audits, infra, landing, verification and completing/repairing already-implemented surfaces, client fully working — all planned fixes get done and nothing new is started, then the maintainer/first user tests the client — freeze until TODO zero; BACKLOG = everything else: new implementation, new apps/parity, new features and plans for new things, carrying the `New implementation — BACKLOG until TODO fixes clear` marker, Active: no, gate-enforced — backlog rows move into TODO one programme at a time only after TODO clears and the maintainer/first user has tested the client, marker off same-change. Priority P0/P1/P2/P3 shared; rows order within each section by priority band, then dependency/efficiency sequence (unblockers and near-complete work first, programme groups together, separate tracks last in their band — sequence in PLAN frontmatter Order), and a new/moved row inserts at its sequence position; numbers are sequential position 1..N in file order across all sections (every add/remove/move/reorder renumbers same-change via `bun run plan:renumber`). Every completion/merge/request/decision updates the owning PLAN row same-change; todo answers read PLAN complete, no sample. Active: yes only with live evidence (existing Branch or open PR linked in Status/counts), otherwise Active: no + Branch: —. **One row is one task**: no umbrella, programme or consolidated rows in any section — a row names one deliverable one agent can finish and verify, anything bigger explodes into constituent task rows same-change; Item titles stay short and list-free (gate: at most 72 characters, no semicolon list), detail in Status/counts. Merge driver renumbers on merge; merge-artefacts gate enforces section placement, sequential 1..N, active-with-evidence and single-task titles.
 - **Entire app API as MCP**: AI features work by
   exposing the whole app API (tRPC procedures + panel actions) as an MCP
   server; agents get exactly human-level control through the same API,
@@ -69,7 +70,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockvi
 - **Production commercial grade**: Dockflow targets
   Anthropic/OpenAI-grade production quality in UX, polish, reliability,
   onboarding, error/empty/loading states, microcopy and accessibility.
-  `.agents/notes/UX-IMPROVEMENTS.md` is the exhaustive prioritised checklist; forms never silently disable submit for invalid input (visible label, inline + summary errors, focus first invalid).
+  `.agents/requirements/ux.md` is the exhaustive prioritised checklist; forms never silently disable submit for invalid input (visible label, inline + summary errors, focus first invalid).
 - **Consistent, polished, unified, powerful**: every
   surface follows the same systems (hooks, spacing token, highlight style,
   context targets, omnibar contributions); polish is a requirement, not a
@@ -85,7 +86,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockvi
   (`src/components/Tip.tsx`, never native `title=`), omnibar contributions
   (`useOmnibarContribution`). Shell-aware defaults: `detectShellKind()` is the only Tauri probe; browser-reserved Word bindings carry a catalogue `webBinding` remap (align Mod+L/E/R/J native → Mod+Alt+Shift+L/E/R/J web), overrides win both shells.
 - **One global toolbar for every tab** (ADR-0026,
-  contract `.agents/notes/plans/global-toolbar.md`): `GlobalToolbar` component,
+  contract `.agents/plans/global-toolbar.md`): `GlobalToolbar` component,
   shell element `toolbar-actions`, titlebar right in profiles
   (shell-layout v3 migration appends it once to saved layouts),
   movable in edit mode, overflow menu, `general.toolbarLabels`
@@ -136,7 +137,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockvi
   only from a click inside that panel's content (`data-panel-id` ancestry) or its tab,
   never the active panel.
 - Apps may have their own sidebars, consistent with the main sidebar.
-- Everything persists localStorage + Postgres per account ("data everywhere"); DB contract `.agents/notes/plans/database-design.md` (owner-scoped + FK-indexed tables enforced by `.dev/scripts/db-audit.ts`, UUIDv7 for new user-visible tables via `uuidv7PrimaryKey()` (`src/db/uuidv7.ts`; legacy serial PKs are defects to migrate, § Database design), jsonb payloads + promoted columns). App tables live one-per-file in `src/db/tables/` (re-exported by `src/db/schema.ts`); db-audit, db-migrations and db-uuidv7 scanners all include `src/db/tables/*.ts` — a scanner that only reads `*-schema.ts` silently drops tables. Workspace invites (`workspace_invites`): hashed single-use expiring tokens, owner/admin issue, admin invites member-only, never grants owner.
+- Everything persists localStorage + Postgres per account ("data everywhere"); DB contract `.agents/plans/database-design.md` (owner-scoped + FK-indexed tables enforced by `.dev/scripts/db-audit.ts`, UUIDv7 for new user-visible tables via `uuidv7PrimaryKey()` (`src/db/uuidv7.ts`; legacy serial PKs are defects to migrate, § Database design), jsonb payloads + promoted columns). App tables live one-per-file in `src/db/tables/` (re-exported by `src/db/schema.ts`); db-audit, db-migrations and db-uuidv7 scanners all include `src/db/tables/*.ts` — a scanner that only reads `*-schema.ts` silently drops tables. Workspace invites (`workspace_invites`): hashed single-use expiring tokens, owner/admin issue, admin invites member-only, never grants owner.
 - Save via File menu / Cmd+S. One account control only (sidebar footer); saved popouts restore as floating windows.
 - Unified chrome: sidebar/titlebar/statusbar one shell surface, no borders
   between them, main area rounded inset card, **one uniform gap on all sides**
@@ -193,12 +194,12 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockvi
   without being mobile-first, and no grayscale/no-purple palette is imposed.
   No page titles (`<h1>` in app surfaces), one shell sidebar. The user-visible
   name for chat is **Agent**.
-- Motion/focus contract (`.agents/notes/plans/motion-and-focus.md`): durations/easings
+- Motion/focus contract (`.agents/plans/motion-and-focus.md`): durations/easings
   from `--motion-*` tokens only; `appearance.motion`
   (system/full/reduced/off, theme-managed) stamps `html[data-motion]`;
   reduced/off + OS query collapse all durations app-wide and gate JS
   motion (dock magnification, icons) via `src/lib/motion-preference.ts`
-  (`useReducedMotion`, `.agents/notes/plans/ux-phase5.md`); one 2px
+  (`useReducedMotion`, `.agents/plans/ux-phase5.md`); one 2px
   `var(--ring)` keyboard ring everywhere (global `:focus-visible` fallback
   in index.css); colour/opacity/transform transitions only, panel switches
   instant. UX foundations (`src/ux-foundations.css`): pressed feedback, concentric radii, pixel-snapped hairlines (`src/lib/pixel-snap/`), touch/density reaching panel controls (audit `.dev/scripts/density-audit.ts --strict`, 0 bypasses), `--border-width` hairline as sole 1px owner (border/divide/ring/outline + hardcoded CSS sites), elevation tokens as sole shadow owner, colour-vision presets, scheduled theme switch and editor/terminal font picker — gate `.dev/tests/unit/ux-foundations.test.ts`.
@@ -211,21 +212,21 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockvi
   client renders UI, sends edits, receives results/diffs. Exceptions by
   design: keychain vault crypto (client-side, zero-knowledge) and UI state.
 - Parity: Sheet/Slide/Document (Office), Database, KiCad PCB,
-  Blender 3D, Fusion 360 CAD — checklists in `.agents/requirements/`, contracts in
-  `.agents/contracts/` with detailed slice contracts in `.agents/notes/plans/` (`kicad-editor`, `blender-editor`, `fusion360-editor`),
-  inventories in `.agents/notes/agents/parity-status.md` (deferred under the
+  Blender 3D, Fusion 360 CAD — implemented requirements and checklists in `.agents/requirements/`,
+  detailed future slice plans in `.agents/plans/` (`kicad-editor`, `blender-editor`, `fusion360-editor`),
+  inventories in `.agents/requirements/parity-status.md` (deferred under the
   freeze, PLAN BACKLOG). Parity means every checklist
   box checked + verified. KiCad stack Clipper2/custom router/ngspice/three.js/OCCT,
   `kicad.*` auto-MCP, `.dev/scripts/kicad-smoke.ts`; Blender server-side `src/lib/blender/`;
   Fusion OCCT worker. Document includes code mode + content
   controls (contracts `document-code-merge.md`, `document-content-controls.md` in plans/).
-- **Record Patrik's Dockflow messages verbatim**:
-  every Dockflow-related message appended same-turn to
+- **Record the maintainer's Dockflow messages verbatim**:
+  every Dockflow-related message from the maintainer appended same-turn to
   `.agents/requests/YYYY-MM-DD.md` (format + redaction rules in its
   README; skill `record_dockflow_requests`). Source of truth for asks.
 - Dockflow-owned repo config/data is YAML (profile layers ship
   `context-menu.yaml`/`keybindings.yaml`);
-  tool-mandated JSON stays (`.agents/notes/plans/yaml-swap.md`).
+  tool-mandated JSON stays (`.agents/plans/yaml-swap.md`).
 
 ## Performance (lag/input latency first, load second)
 
@@ -241,9 +242,9 @@ Measure and report real numbers (`.dev/scripts/latency-check.ts` medians/frame g
 
 ## Gotchas
 
-Architecture reference detail: [`.agents/notes/agents/architecture.md`](notes/agents/architecture.md) (update same-change); this file holds binding rules + gotchas.
+Architecture reference detail: [`.agents/requirements/architecture.md`](requirements/architecture.md) (update same-change); this file holds binding rules + gotchas.
 
-Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotchas.md) — load it before touching shell layout, settings, floating windows, Scramjet, terminal, or server guards; add new gotchas there same-change. The binding cores that stay here:
+Full list with mechanisms: [`.agents/requirements/gotchas.md`](requirements/gotchas.md) — load it before touching shell layout, settings, floating windows, Scramjet, terminal, or server guards; add new gotchas there same-change. The binding cores that stay here:
 
 - **Path/SSRF guards are shared, never re-implemented per panel:**
   `src/server/workspace-path.ts` (requested + symlink-resolved targets,
@@ -264,8 +265,8 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
 - `<p>` phrasing only: AnimatedIcon/HoverAnimatedIcon/ui/skeleton in `<p>` = hydration error (lucide-animated renders `<div><svg/></div>`); icon+text rows are `<div>`. Gate: `.dev/tests/unit/p-nesting.test.ts`.
 - systemd services inherit no proxy and no HOME: units pin the egress
   proxy + `HOME`/tool paths, `.dev/ops/ensure-stack.sh` syncs units to /etc.
-  The VM serving stack stays stopped — the desktop serves the live client
-  (§ What this is); agents stay on the VM.
+  The VM serving stack stays stopped — the configured serving host serves
+  the live client (§ What this is); agents stay on the VM.
   Settings schema is `settings.yaml` only. Base UI variants are
   `data-horizontal:`; cmdk uses `data-[selected=true]`.
 
@@ -277,7 +278,7 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   zero dead files/deps/exports), smoke tests (`.dev/scripts/*-smoke.ts`, app run
   in a container in CI), headless screenshot/DOM + flow tests
   (`.dev/scripts/e2e-flow.ts`, `bun run test:e2e`) when Chrome + dev server are
-  available. Contract: `.agents/notes/plans/test-floor.md`. Exit 1 on any
+  available. Contract: `.agents/plans/test-floor.md`. Exit 1 on any
   failure; report failures honestly, never silently skip. Test-local rules:
   `.dev/tests/AGENTS.md`; script-local rules: `.dev/scripts/AGENTS.md`.
 - **Preflight before every push:** `bun run preflight` (changed-files
@@ -306,13 +307,13 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   `.dev/scripts/verify.ts`, never workflow YAML; never edit gates to pass.
 - **Screenshots for any UI change:** capture the changed surfaces (headless,
   `~/workspace/tools/pwtest/` against `http://127.0.0.1:5173`, test account
-  only, never Patrik's credentials) and attach them as evidence on the slice;
+  only, never a real user's credentials) and attach them as evidence on the slice;
   when a PR exists, `.github/workflows/pr-screenshots.yml` (non-required)
   plans surfaces from the diff (`.dev/scripts/pr-screenshots.ts --plan`, capped,
   omitted named), captures as the e2e account, uploads an artifact and
   upserts an inline-image comment for same-repo heads (`screenshots` branch;
   forks artifact-only). Drafts/behind-base/non-UI PRs skip client setup.
-  Patrik reviews judgement, not click-throughs: error hunting is automated
+  The maintainer reviews judgement, not click-throughs: error hunting is automated
   (e2e/visual/headless gates). Measure geometry instead of guessing.
 - **Gates: mechanism where mechanical, judgement where semantic.** A
   gate/test may check parse/types, zero-defect counts, duplicates, links,
@@ -365,8 +366,8 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   no shared checkout). One agent = one slot/worktree/branch/port/schema.
   Direct `dev`/`main` commits are blocked by `.dev/scripts/worktree-guard.ts` +
   `.githooks/pre-commit` (escape `DOCKFLOW_ALLOW_MAIN_COMMIT=1`).
-- **Integrator batch-merges locally:** Annie and Percy are both coordinators
-  of subagents; Percy is the single integrator for `dev`. The integrator
+- **Integrator batch-merges locally:** coordinators dispatch subagents;
+  one designated integrator is the single integrator for `dev`. The integrator
   merges ready slice branches into `dev` locally, serially, 3-way (ort;
   conflicts resolved once in the batch; union only for append-only files,
   never line-dedupe code), verifies once per batch (preflight + targeted
@@ -377,7 +378,7 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   vendor merge queue.
 - **PRs only** for `dev`->`main` promotion, external contributions, and
   risky schema/auth/deps/gate changes needing review. External PRs may be
-  created but are never auto-merged or batch-landed — Patrik approves any
+  created but are never auto-merged or batch-landed — the maintainer approves any
   outside PR. Opening a PR is not done.
 - **Done** = merged to `dev`, pushed, CI green on the `dev` push, cleaned
   up, and verified live on the client. Production is capped by landing
@@ -394,7 +395,7 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
 
 ## Autonomy & gates
 
-Plan: `.agents/notes/plans/autonomy.md`. Bottleneck is
+Plan: `.agents/plans/autonomy.md`. Bottleneck is
 verification/integration: deterministic gates first, LLM review second,
 human only for irreversible risk.
 
@@ -408,8 +409,8 @@ human only for irreversible risk.
   slot finishes, and partition work by files so slices land without
   colliding. `bun .dev/scripts/dispatch.ts --check --running <n>` exits 1 with
   concrete refill assignments while below cap. Status counts are measured
-  and reconciled before quoting — Percy's and Annie's running counts both,
-  exact, partitioned; running/queued/planned/stale stay distinct and sum to
+  and reconciled before quoting — every coordinator's running count,
+  exact, partitioned by coordinator; running/queued/planned/stale stay distinct and sum to
   the total.
 - Heavy commands via semaphore: `bun .dev/scripts/heavy-gate.ts -- <cmd>`
   (detail: `.dev/scripts/AGENTS.md`).

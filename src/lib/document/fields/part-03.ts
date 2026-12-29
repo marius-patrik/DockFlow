@@ -348,7 +348,7 @@ export function defaultFieldInstruction(name: string): string {
     REF: 'REF Bookmark \\h',
     PAGEREF: 'PAGEREF Bookmark \\h',
     SEQ: 'SEQ Figure \\* ARABIC',
-    IF: 'IF { MERGEFIELD City } = "Bratislava" "home" "away"',
+    IF: 'IF { MERGEFIELD City } = "Example City" "home" "away"',
     FORMULA: '=SUM(ABOVE) \\# "#,##0.00"',
     HYPERLINK: 'HYPERLINK "https://example.com" "Example"',
     MERGEFIELD: 'MERGEFIELD FirstName',

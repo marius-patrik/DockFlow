@@ -1,5 +1,5 @@
 /**
- * Branch protection policy (Patrik 2026-12-28: do whatever makes it
+ * Branch protection policy (2026-12-28: do whatever makes it
  * better — per-slice PRs + strict up-to-date made landing the
  * bottleneck: 201 open PRs, 0 clean roots, 59% CI cancelled).
  *
@@ -19,6 +19,8 @@
  * Without --apply this reports drift and exits 1 on any; --apply
  * writes the policy to GitHub and re-reads it.
  */
+const repoSlug = process.env.DOCKFLOW_GITHUB_REPO ?? 'marius-patrik/DockFlow';
+
 export const REQUIRED_CHECKS = [
   'Verify',
   'Typecheck',
@@ -93,10 +95,7 @@ async function gh(args: string[], input?: string): Promise<{ code: number; out: 
 }
 
 async function protectionFor(branch: string): Promise<Protection> {
-  const { code, out } = await gh([
-    'api',
-    `repos/marius-patrik/DockFlow/branches/${branch}/protection`,
-  ]);
+  const { code, out } = await gh(['api', `repos/${repoSlug}/branches/${branch}/protection`]);
   if (code !== 0) throw new Error(`gh api failed for ${branch}:\n${out}`);
   return JSON.parse(out) as Protection;
 }
@@ -126,14 +125,7 @@ async function apply(policy: BranchPolicy): Promise<void> {
     allow_fork_syncing: false,
   };
   const { code, out } = await gh(
-    [
-      'api',
-      '-X',
-      'PUT',
-      `repos/marius-patrik/DockFlow/branches/${policy.branch}/protection`,
-      '--input',
-      '-',
-    ],
+    ['api', '-X', 'PUT', `repos/${repoSlug}/branches/${policy.branch}/protection`, '--input', '-'],
     JSON.stringify(body),
   );
   if (code !== 0) throw new Error(`apply failed for ${policy.branch}:\n${out}`);

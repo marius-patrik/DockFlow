@@ -5,7 +5,7 @@
 
 ## Context
 
-Patrik: panels/apps are content-focused; tools must not become secondary headers/toolbars inside panels, or every app invents its own chrome.
+The maintainer: panels/apps are content-focused; tools must not become secondary headers/toolbars inside panels, or every app invents its own chrome.
 
 ## Decision
 

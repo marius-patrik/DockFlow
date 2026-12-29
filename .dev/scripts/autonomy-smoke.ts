@@ -1,5 +1,5 @@
 /**
- * Smoke: autonomy gates (docs/plans/autonomy.md) — risk tiers, CI
+ * Smoke: autonomy gates (.agents/plans/autonomy.md) — risk tiers, CI
  * classification/fingerprint/no-weaken, heavy-gate serialisation,
  * slot claim/release. Auto-wired into verify via the smoke glob.
  */
@@ -29,7 +29,7 @@ function check(name: string, ok: boolean, detail = '') {
 }
 
 // Risk tiers
-check('docs-only is tier 0', classifyRisk(['docs/plans/x.md']).tier === 0);
+check('docs-only is tier 0', classifyRisk(['.agents/plans/x.md']).tier === 0);
 check('ordinary code is tier 1', classifyRisk(['src/panels/FilesPanel.tsx']).tier === 1);
 check('schema is tier 2', classifyRisk(['src/db/schema.ts']).tier === 2);
 check('deps are tier 2', classifyRisk(['package.json']).tier === 2);
@@ -312,7 +312,7 @@ check(
   const entry = {
     file: '.dev/tests/unit/x.test.ts',
     test: 'flaky',
-    owner: 'percy',
+    owner: 'maintainer',
     reason: 'smoke',
     added: '2026-12-01',
     expires: '2026-12-20',

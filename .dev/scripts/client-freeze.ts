@@ -1,5 +1,5 @@
 /**
- * Client-working freeze (Patrik 2026-12-28 17:06 CET: "the app
+ * Client-working freeze (2026-12-28 17:06 CET: "the app
  * with what is implemented to be fully working before we start
  * implementing more, I cant use the client rn").
  *
@@ -56,8 +56,9 @@ export function loadClientFreeze(root: string): ClientFreeze {
 
 /** Batch/landing branches: completing already-implemented work. */
 export const isBatchBranch = (branch: string | undefined): boolean =>
-  /(?:^|\/)(?:land-batch-|mega-batch|annie-land-|land-track|land-speculative)/.test(branch ?? '') ||
-  /wave-land(?:-|$)/.test(branch ?? '');
+  /(?:^|\/)(?:land-batch-|mega-batch|coordinator-land-|land-track|land-speculative)/.test(
+    branch ?? '',
+  ) || /wave-land(?:-|$)/.test(branch ?? '');
 
 const ALLOWED_LABELS = new Set(['freeze-allowed', 'fix', 'process', 'client']);
 const ALLOWED_TITLE = /^(fix|ci|chore|docs|test|perf|revert)(\([^)]*\))?!?:/i;

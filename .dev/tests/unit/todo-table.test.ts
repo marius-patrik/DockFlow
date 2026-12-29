@@ -4,13 +4,13 @@ import path from 'node:path';
 import { scanTodoTable } from '../../scripts/merge-artefacts';
 import {
   mergeTodoTables,
-  NEEDS_PATRIK_APPROVAL_MARKER,
+  NEEDS_MAINTAINER_APPROVAL_MARKER,
   NEW_IMPLEMENTATION_MARKER,
   parseTodoRows,
   todoFileForRow,
   todoItemName,
   todoRowIsNewImplementation,
-  todoRowNeedsPatrikApproval,
+  todoRowNeedsMaintainerApproval,
   todoRowNumber,
   todoSectionForRow,
 } from '../../scripts/todo-table';
@@ -77,22 +77,22 @@ describe('todo-table merge', () => {
       'yes',
       '—',
       '—',
-      `plan written · ${NEEDS_PATRIK_APPROVAL_MARKER}`,
+      `plan written · ${NEEDS_MAINTAINER_APPROVAL_MARKER}`,
     ];
-    expect(todoRowNeedsPatrikApproval(gated)).toBe(true);
+    expect(todoRowNeedsMaintainerApproval(gated)).toBe(true);
     expect(todoSectionForRow(gated, 'TODO')).toBe('DECISIONS');
     expect(todoSectionForRow(gated, 'BACKLOG')).toBe('DECISIONS');
     expect(todoFileForRow(gated, '.agents/TODO.md')).toBe('.agents/DECISIONS.md');
     // Approved direction with implementation remaining: no marker, stays TODO.
-    const approved = ['1. Build', 'P0', 'yes', '—', '—', 'Approved by Patrik · D1-D6 pending'];
-    expect(todoRowNeedsPatrikApproval(approved)).toBe(false);
+    const approved = ['1. Build', 'P0', 'yes', '—', '—', 'Approved by owner · D1-D6 pending'];
+    expect(todoRowNeedsMaintainerApproval(approved)).toBe(false);
     expect(todoSectionForRow(approved, 'TODO')).toBe('TODO');
     const plan = [
       '## TODO',
       '',
       '| Item | Priority | Active | Branch | Files | Status/counts |',
       '|---|---|---|---|---|---|',
-      `| 1. Plan | P0 | yes | — | — | plan written · ${NEEDS_PATRIK_APPROVAL_MARKER} · Issue #1 |`,
+      `| 1. Plan | P0 | yes | — | — | plan written · ${NEEDS_MAINTAINER_APPROVAL_MARKER} · Issue #1 |`,
       '',
       '## BACKLOG',
       '',

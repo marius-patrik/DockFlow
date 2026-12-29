@@ -1,6 +1,105 @@
 # Slide — PowerPoint Parity Checklist
 
-> **Status (2026-12-29): parity deferred.** Freeze until PLAN TODO is zero and Patrik has tested the client; open boxes below are the BACKLOG inventory, not the current queue. `.agents/PLAN.md` is canonical for sequencing. A box flips only when implemented + verified.
+## Implemented requirements
+
+## Slide
+
+Status: partial (PRD §5.13). The canvas presentation editor is live;
+PowerPoint parity stands at 267/596 in
+[requirements/slide.md](slide.md) and resumes after
+the freeze (PRD §10). Open gaps include handwriting recognition for
+ink-to-text/math (awaiting an OCR dependency decision) and the
+remaining checklist clauses.
+
+### Purpose
+
+The `slide` panel builds and presents decks — slides, shapes, tables,
+charts, ink, transitions, animations — with PPTX import/export on the
+server, so a deck round-trips between Dockflow and PowerPoint files.
+
+### Behaviour and interfaces
+
+- Slide list and sorter, drag/resize shapes, text/shape/image/table/
+  chart/ink insertion, layouts, themes, slide sizes, transitions,
+  entrance animations, hidden slides/shapes, find and replace,
+  undo/redo, a format inspector, notes, templates, and present mode
+  with click-stepped animations, auto-advance, hidden-slide skipping,
+  and black/white screen.
+- File depth: document properties, recent presentations with pinning,
+  rename, Save a Copy / Save As (.pptx or server-rendered PDF), mark
+  as final (read-only until unmarked), a Document Inspector report,
+  and AutoRecover snapshots while dirty.
+- Coordinates are inches, origin top-left — the PPTX unit. Tools
+  register through the global toolbar, focused-target actions,
+  omnibar, context menus, and rebindable keybindings (F5/Shift+F5
+  present); EN/CS/SK throughout.
+
+### API, data and persistence
+
+- Deck model `src/lib/slide-model.ts`, shared client/server and
+  zod-validated: `SlideDeck` (title, size, theme, footer options,
+  properties, final flag, slides), `Slide` (background, notes, layout,
+  hidden, transition, shapes), `SlideShape` (kind, geometry in inches,
+  text and format fields, table/chart/image/ink payloads). Fields
+  added after slice 1 carry zod defaults, so older decks parse
+  unchanged.
+- tRPC `presentations.*` (`src/server/presentations.ts`):
+  list/get/create/update/delete, duplicate, templates, statistics,
+  `exportPptx` (PptxGenJS plus transition/animation/hidden/alt-text
+  XML injection), `importPptx` (PresentationML parse: shapes, tables,
+  charts, notes, transitions, animations), and PDF export. Every
+  procedure is an MCP tool automatically (`dockflow_presentations_*`).
+- Decks persist in Postgres `presentations` (per account, deck JSON,
+  optimistic concurrency via `baseUpdatedAt`) with a localStorage
+  mirror; AutoRecover snapshots live in localStorage while dirty.
+
+### Configuration
+
+Deck-level configuration (theme, layout set, slide size, footer/date/
+slide-number, properties) lives in the deck model; panel behaviour
+follows the shell settings, theme registry, and profile layers. There
+is no dedicated `slide` namespace in `settings.yaml` today; adding
+one follows the schema-driven settings contract when panel-level
+preferences land.
+
+### Invariants and security
+
+- Import, export, and PDF rendering run on the server (ADR-0017); the
+  client edits the validated deck model and sends whole-deck saves
+  with optimistic concurrency, so a stale save never overwrites a
+  newer deck silently.
+- A deck marked final rejects content updates server-side except
+  unmarking. Every procedure requires a session and is scoped to the
+  owning account.
+- PPTX round-trip preserves the modelled subset (geometry, format,
+  tables, charts, notes, transitions, animations, ink as freeform);
+  unmodelled PresentationML stays out rather than being faked.
+
+### Verification
+
+`.dev/scripts/slide-smoke.ts` verifies deck operations and PPTX
+round-trips (notes, hyperlink, chart, table, transition, animation,
+ink); `bun run verify` gates unit tests, format, and UI screenshots.
+Parity boxes flip only on end-to-end verification (ADR-0022).
+
+### Links
+
+- Product: [PRD §5.13](../PRD.md); requirements:
+  [requirements/slide.md](slide.md)
+- Decisions: [ADR-0017 server processing](../decisions/0017-server-processing-client-frontend.md),
+  [ADR-0022 parity checklists](../decisions/0022-parity-checklists.md),
+  [ADR-0028 API as MCP](../decisions/0028-entire-app-api-as-mcp.md)
+- Plans: [slide-app](../plans/slide-app.md) (master plan +
+  contract), [slide-show](../plans/slide-show.md),
+  [slide-transitions](../plans/slide-transitions.md),
+  [slide-review](../plans/slide-review.md),
+  [slide-record](../plans/slide-record.md)
+- Sibling contracts: [shell.md](shell.md), [sheet.md](sheet.md),
+  [document.md](document.md)
+
+## Parity checklist
+
+> **Status (2026-12-29): parity deferred.** Freeze until PLAN TODO is zero and the maintainer has tested the client; open boxes below are the BACKLOG inventory, not the current queue. `.agents/PLAN.md` is canonical for sequencing. A box flips only when implemented + verified.
 
 > **Parity = every box checked + verified.** A feature is not done because it
 > exists in some form; it is done when it behaves like Microsoft PowerPoint
@@ -12,7 +111,7 @@
 > round-trip; leave a short note (PR/commit/test file) next to checked items
 > where useful. Do not check boxes for partial, stub, or demo-only work.
 
-## Architecture (Patrik rule)
+## Architecture (maintainer rule)
 
 - **All processing is server-side; the client is frontend only.**
 - Slide `.pptx` (and other format) parsing happens on the server.
@@ -349,7 +448,7 @@
 ## 8. Slide Show
 
 - [x] Start: From Beginning (F5), From Current Slide (Shift+F5) (slice 2, slide-smoke)
-- [ ] Start: Present in Teams / present online (slice 18: partial — see .agents/notes/plans/slide-show.md)
+- [ ] Start: Present in Teams / present online (slice 18: partial — see .agents/plans/slide-show.md)
 - [x] Custom Slide Show: create named show (slide subset/order), edit, copy, remove, show (slice 18)
 - [x] Set Up Slide Show: presented by speaker (full screen) / browsed by individual (window) / browsed at kiosk (full screen, loop, Esc only) (slice 18)
 - [x] Set Up: show options (loop continuously until Esc, show without narration, show without animation, disable hardware graphics acceleration) (slice 18)
@@ -358,7 +457,7 @@
 - [x] Set Up: multiple monitors (show on, presenter view toggle, resolution) (slice 18)
 - [x] Hide Slide (excluded from show, still navigable by hyperlink/number) (slice 18)
 - [x] Rehearse Timings: timer toolbar, pause, restart, next, slide/total time, keep/discard timings (slice 18)
-- [ ] Record Slide Show entry (see §9) (slice 18: partial — see .agents/notes/plans/slide-show.md)
+- [ ] Record Slide Show entry (see §9) (slice 18: partial — see .agents/plans/slide-show.md)
 - [x] Play narrations / use timings / show media controls toggles (slice 18)
 - [x] Monitor / display selection, swap presenter and slideshow views (slice 18)
 - [x] Presenter View: current slide, next slide preview, notes, timer/clock, slide thumbnails grid (slice 18)
@@ -371,12 +470,12 @@
 - [x] Slideshow: laser pointer (Ctrl+click hold), pen (Ctrl+P), highlighter, arrow (Ctrl+A), eraser (Ctrl+E), hide pointer (Ctrl+H/U) (slice 18)
 - [x] Slideshow: black screen (B/.), white screen (W/,), pause (S/+), resume (slice 18)
 - [x] Slideshow: ink annotations keep/discard on exit (slice 18)
-- [ ] Slideshow: media controls on hover, volume, seek; action buttons / hyperlinks / triggers / Zoom return (slice 18: partial — see .agents/notes/plans/slide-show.md)
-- [ ] Subtitles: live captions from speech (microphone), subtitle language, spoken language, more options (position, font size/style) (slice 18: partial — see .agents/notes/plans/slide-show.md)
-- [ ] Captions for embedded media during show (see §3.6) (slice 18: partial — see .agents/notes/plans/slide-show.md)
-- [ ] Cameo live camera during presentation (slice 18: partial — see .agents/notes/plans/slide-show.md)
-- [ ] Slide show on second screen without presenter view; mirrored display handling (slice 18: partial — see .agents/notes/plans/slide-show.md)
-- [ ] Reading view as lightweight show (see §11) (slice 18: partial — see .agents/notes/plans/slide-show.md)
+- [ ] Slideshow: media controls on hover, volume, seek; action buttons / hyperlinks / triggers / Zoom return (slice 18: partial — see .agents/plans/slide-show.md)
+- [ ] Subtitles: live captions from speech (microphone), subtitle language, spoken language, more options (position, font size/style) (slice 18: partial — see .agents/plans/slide-show.md)
+- [ ] Captions for embedded media during show (see §3.6) (slice 18: partial — see .agents/plans/slide-show.md)
+- [ ] Cameo live camera during presentation (slice 18: partial — see .agents/plans/slide-show.md)
+- [ ] Slide show on second screen without presenter view; mirrored display handling (slice 18: partial — see .agents/plans/slide-show.md)
+- [ ] Reading view as lightweight show (see §11) (slice 18: partial — see .agents/plans/slide-show.md)
 - [x] Accessibility during show: screen reader announcements, keyboard-only navigation (slice 18)
 
 
@@ -390,7 +489,7 @@
 - [x] Teleprompter view for notes while recording (slice 19)
 - [x] Pause/resume/stop recording; slide advance while recording (slice 19)
 - [x] Export recording to video (quality 1080p/720p/480p, use recorded timings/narrations, seconds per slide) (slice 19)
-- [ ] Export to MP4 / WMV; export progress + cancel (slice 19: partial — MP4/WebM by browser codec, WMV recorded in plan only, see .agents/notes/plans/slide-record.md)
+- [ ] Export to MP4 / WMV; export progress + cancel (slice 19: partial — MP4/WebM by browser codec, WMV recorded in plan only, see .agents/plans/slide-record.md)
 - [ ] Screenshot / screen recording entry (see §3.1, §3.6) (slice 19: partial — screen recording entry built, screenshot stays §3)
 - [x] Audio recording insert (see §3.6) (slice 19)
 - [x] Cameo recording: record with camera overlay into video export (slice 19)
@@ -400,7 +499,7 @@
 
 ## 10. Review
 
-- [ ] Spelling check (F7): dialog, ignore once/all, add to dictionary, change/change all, AutoCorrect entry (slice 20: partial — built-in dictionary + suggestions, ignore/add/change/AutoCorrect built, see .agents/notes/plans/slide-review.md)
+- [ ] Spelling check (F7): dialog, ignore once/all, add to dictionary, change/change all, AutoCorrect entry (slice 20: partial — built-in dictionary + suggestions, ignore/add/change/AutoCorrect built, see .agents/plans/slide-review.md)
 - [ ] Thesaurus (Shift+F7): synonyms, antonyms, look up, insert (slice 20: partial — built-in thesaurus, insert/replace built)
 - [x] Word count / slide count statistics (words, characters, paragraphs, slides, notes) (slice 20)
 - [x] Accessibility checker pane: errors/warnings/tips, fix suggestions, keep checker running (slice 20)

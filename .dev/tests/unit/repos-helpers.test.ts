@@ -54,7 +54,7 @@ describe('repos helpers', () => {
   });
 
   test('assertOwnerRepo and ownerRepoInput bounds', () => {
-    expect(() => assertOwnerRepo('marius-patrik', 'dockflow')).not.toThrow();
+    expect(() => assertOwnerRepo('example-org', 'example-repo')).not.toThrow();
     expect(() => assertOwnerRepo('../etc', 'passwd')).toThrow('Invalid repository');
     expect(ownerRepoInput.safeParse({ owner: ' a ', repo: 'b' }).success).toBe(true);
     expect(ownerRepoInput.safeParse({ owner: '', repo: 'b' }).success).toBe(false);

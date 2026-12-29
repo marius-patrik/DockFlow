@@ -21,25 +21,25 @@ describe('sheet review (slice 22)', () => {
     const { comment } = addComment(wb, {
       sheetId: 'sheet-1',
       ref: 'b2',
-      author: 'Patrik',
-      text: 'Check this @annie@example.com and @pmarius',
+      author: 'Alex',
+      text: 'Check this @teammate@example.com and @username',
     });
     expect(comment.ref).toBe('B2');
-    expect(comment.messages[0]!.mentions).toEqual(['annie@example.com', 'pmarius']);
+    expect(comment.messages[0]!.mentions).toEqual(['teammate@example.com', 'username']);
     setCommentResolved(wb, { id: comment.id, resolved: true });
     expect(wb.comments[0]!.resolved).toBe(true);
-    replyComment(wb, { id: comment.id, author: 'Annie', text: 'Fixed' });
+    replyComment(wb, { id: comment.id, author: 'Sam', text: 'Fixed' });
     expect(wb.comments[0]!.resolved).toBe(false);
     expect(wb.comments[0]!.messages).toHaveLength(2);
     expect(parseMentions('no mentions')).toEqual([]);
   });
 
   test('mentions ignore email addresses and trailing sentence punctuation', () => {
-    expect(parseMentions('hi @pmarius. mail foo@bar.com cc (@annie@example.com),')).toEqual([
-      'pmarius',
-      'annie@example.com',
+    expect(parseMentions('hi @username. mail foo@bar.com cc (@teammate@example.com),')).toEqual([
+      'username',
+      'teammate@example.com',
     ]);
-    expect(parseMentions('@pmarius+tag and @pmarius+tag again')).toEqual(['pmarius+tag']);
+    expect(parseMentions('@username+tag and @username+tag again')).toEqual(['username+tag']);
   });
 
   test('previous/next navigation wraps in reading order', () => {
@@ -127,12 +127,12 @@ describe('sheet review (slice 22)', () => {
   });
 
   test('mentions ignore plain emails and trailing sentence punctuation', () => {
-    expect(parseMentions('mail bob@example.com, ask @patrik.')).toEqual(['patrik']);
-    expect(parseMentions('@annie@example.com hi @pmarius,')).toEqual([
-      'annie@example.com',
-      'pmarius',
+    expect(parseMentions('mail bob@example.com, ask @username.')).toEqual(['username']);
+    expect(parseMentions('@teammate@example.com hi @username,')).toEqual([
+      'teammate@example.com',
+      'username',
     ]);
-    expect(parseMentions('@patrik @patrik')).toEqual(['patrik']);
+    expect(parseMentions('@username @username')).toEqual(['username']);
   });
 
   test('whitespace-only chart alt text still flags, and is stored trimmed', () => {

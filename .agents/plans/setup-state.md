@@ -1,0 +1,53 @@
+# Setup state + sync status (IMPROVEMENTS P0 #1, #2 element)
+
+Status: implemented 2026-12-27 (setup checklist, setup-status and
+sync-status shell elements). Backup/restore and production serving from
+P0 #2 remain open in `.agents/requirements/improvements.md`.
+
+## Contract: `setup.status`
+
+Public tRPC query (session optional; signed-out is a row, not an error).
+Returns `{ items, attention }` where each item is:
+
+```ts
+{
+  id: 'account' | 'github' | 'chat' | 'browser' | 'vault' | 'backup' | 'providers',
+  label: string,
+  state: 'ok' | 'attention' | 'unknown',
+  detail: string,               // plain-language, no secrets, no env values
+  action: { kind: 'sign-in' } | { kind: 'panel', panel: PanelId } | null,
+}
+```
+
+`attention` counts items whose state is `attention`. Server checks, in
+order: session present; GitHub device-flow connection row (or linked
+GitHub account); LiteLLM gateway reachable (`fetchGatewayModels`, 1.5 s
+cap) and a provider key present in server env (presence only, names
+from `.dev/ops/litellm/config.yaml`); Scramjet assets present on disk
+(`public/scramjet/sw.js` + `inject.js`); keychain vault row for the
+account; newest file under `data/backups/` (mtime) when present;
+social providers configured (`configuredProviders`).
+
+Every check degrades to `unknown` on error — setup status never throws
+and never blocks the shell. Query is cheap and cacheable (client
+staleTime 30 s).
+
+## Surfaces
+
+- Empty workspace renders `SetupChecklist` (one-click fix per row:
+  sign-in dialog or the owning panel) under the existing actions.
+- `setup-status` shell element (status bar by default, movable):
+  badge = attention count; click opens the same checklist in a dialog.
+  Shell-layout v5 migration appends it once to saved layouts.
+- `sync-status` shell element (status bar by default, movable):
+  saved / syncing / offline / conflict from `src/lib/sync-status.ts`.
+  Layout + settings save queues report start/success/failure; a
+  `CONFLICT` tRPC error maps to conflict, other failures to offline.
+  Browser online/offline events feed the same store. Shell-layout v6
+  migration appends it once.
+
+## Verification
+
+`.dev/scripts/setup-status-smoke.ts` exercises the pure item builders
+(signed-out, all-ok, attention counting). Headless: empty workspace
+shows the checklist; status bar shows both elements.

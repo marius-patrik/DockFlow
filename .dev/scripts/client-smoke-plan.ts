@@ -1,6 +1,6 @@
 /**
  * Safe-click classification for the automated client smoke
- * (.dev/scripts/client-smoke.ts). Patrik should only hand-test what needs
+ * (.dev/scripts/client-smoke.ts). The owner should only hand-test what needs
  * his judgement; "click everything and see if it throws" is this
  * machine's job. A control is clicked only when it is labelled,
  * enabled, visible, not a submit, and its label carries no

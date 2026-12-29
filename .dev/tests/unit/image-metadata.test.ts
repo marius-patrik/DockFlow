@@ -27,11 +27,11 @@ import {
 
 const info = normaliseFileInfo({
   title: 'Žluťoučký & <kůň>',
-  author: 'Patrik',
+  author: 'Alex',
   keywords: ['Praha', 'praha', 'kůň'],
   copyrightStatus: 'copyrighted',
   copyrightNotice: '© 2026',
-  contactEmail: 'patrik@example.eu',
+  contactEmail: 'user@example.eu',
   rating: 9,
   cameraMake: 'Canon',
   cameraModel: 'EOS R5',
@@ -62,10 +62,10 @@ describe('XMP', () => {
   test('round-trip with diacritics and entities', () => {
     const parsed = parseXmpPacket(buildXmpPacket(info));
     expect(parsed.title).toBe(info.title);
-    expect(parsed.author).toBe('Patrik');
+    expect(parsed.author).toBe('Alex');
     expect(parsed.keywords).toEqual(['Praha', 'kůň']);
     expect(parsed.copyrightStatus).toBe('copyrighted');
-    expect(parsed.contactEmail).toBe('patrik@example.eu');
+    expect(parsed.contactEmail).toBe('user@example.eu');
   });
   test('attribute-form packets parse', () => {
     const parsed = parseXmpPacket(
@@ -144,7 +144,7 @@ describe('policy, template, provenance', () => {
   test('export policies keep the right field sets', () => {
     expect(policyKeptFields(info, 'none')).toEqual([]);
     expect(applyMetadataPolicy(info, 'copyright').contactEmail).toBeUndefined();
-    expect(applyMetadataPolicy(info, 'contact').contactEmail).toBe('patrik@example.eu');
+    expect(applyMetadataPolicy(info, 'contact').contactEmail).toBe('user@example.eu');
     expect(applyMetadataPolicy(info, 'all').gpsLatitude).toBeCloseTo(-33.8568);
     expect(applyMetadataPolicy(info, 'contact').gpsLatitude).toBeUndefined();
   });

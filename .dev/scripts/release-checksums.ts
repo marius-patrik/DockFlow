@@ -1,6 +1,6 @@
 /**
  * Write SHA256SUMS for a directory of release assets
- * (docs/plans/release-assets.md). Usage:
+ * (.agents/plans/release-assets.md). Usage:
  *   bun .dev/scripts/release-checksums.ts <assets-dir>
  * Lines are `<sha256>  <name>`, sorted by name, so the file verifies
  * with `sha256sum -c SHA256SUMS` / `shasum -a 256 -c SHA256SUMS`.

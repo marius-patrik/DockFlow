@@ -594,7 +594,7 @@ const wb15 = blankWorkbook('Slice15');
 const sheet15 = wb15.sheets[wb15.sheetOrder[0]!]!;
 sheet15.cellData = {
   '0': { '0': { v: 'Docs', t: 1 }, '1': { v: 'https://example.com/docs', t: 1 } },
-  '1': { '0': { v: 'Mail', t: 1 }, '1': { v: 'patrik@example.com', t: 1 } },
+  '1': { '0': { v: 'Mail', t: 1 }, '1': { v: 'user@example.com', t: 1 } },
 };
 let linked15 = setHyperlink(wb15, {
   range: 'A1',
@@ -605,7 +605,7 @@ let linked15 = setHyperlink(wb15, {
 linked15 = setHyperlink(linked15, {
   range: 'A2',
   kind: 'email',
-  target: 'patrik@example.com',
+  target: 'user@example.com',
   subject: 'Hi',
 }).workbook;
 const detected15 = detectHyperlinks(linked15);
@@ -624,7 +624,7 @@ assert(
   'slice15 web hyperlink xlsx round-trips',
 );
 assert(
-  rtLinks.some((l) => l.kind === 'email' && l.target.startsWith('mailto:patrik@example.com')),
+  rtLinks.some((l) => l.kind === 'email' && l.target.startsWith('mailto:user@example.com')),
   'slice15 email hyperlink xlsx round-trips',
 );
 assert(
@@ -725,7 +725,7 @@ assert(
 console.log('sheet slice17 smoke: all ok');
 
 // Slice 15: Home Styles cell styles.
-// Home Styles: named cell styles core (docs/plans/sheet-cell-styles.md).
+// Home Styles: named cell styles core (.agents/plans/sheet-cell-styles.md).
 import {
   applyCellStyle as applyCellStyle15,
   applyCellStyle as applyNamedCellStyle,
@@ -790,7 +790,7 @@ import {
   console.log('sheet slice15 smoke: all ok');
 }
 
-// Home Styles: cell styles core (docs/plans/sheet-cell-styles.md).
+// Home Styles: cell styles core (.agents/plans/sheet-cell-styles.md).
 let wbStyles = blankWorkbook('CellStyles');
 wbStyles.sheets[wbStyles.sheetOrder[0]!]!.cellData = {
   '0': { '0': { v: 'x', t: 1 }, '1': { v: 2, t: 2 } },

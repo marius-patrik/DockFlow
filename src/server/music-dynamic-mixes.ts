@@ -16,7 +16,7 @@ import { ownedTrackIds } from './music/owned-track-ids';
 import { protectedProcedure, requireDb } from './procedure';
 
 /**
- * Dynamic mixes (slice 38, docs/plans/music-dynamic-mixes.md):
+ * Dynamic mixes (slice 38, .agents/plans/music-dynamic-mixes.md):
  * daily/weekly/on-repeat/repeat-rewind/discover/release-radar/blend/
  * time-capsule/mood/smart-shuffle generated server-side from the
  * caller's library + history. All auto-projected as MCP tools.

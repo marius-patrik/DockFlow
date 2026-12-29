@@ -13,7 +13,7 @@
 # GitHub cache steps run on hosted runners only: a self-hosted
 # runner's disk persists (warm ~/.bun install cache), and
 # actions/cache save fails there anyway (Git tar broken pipe on
-# the Windows desktop runner, trial run 52327091575).
+# the self-hosted Windows runner, trial run 52327091575).
 name: Bun + dependencies
 description: Set up Bun, restore node_modules or install frozen dependencies.
 
@@ -49,7 +49,7 @@ runs:
           ${{ runner.os }}-${{ runner.arch }}-bun-${{ inputs.bun-version }}-
 
     # `shell: bash` on Windows resolves to the WSL stub (no distro
-    # on the desktop runner) and fails; PowerShell runs bun fine.
+    # on the self-hosted runner) and fails; PowerShell runs bun fine.
     - name: Install dependencies
       if: steps.node-modules.outputs.cache-hit != 'true' && runner.os != 'Windows'
       shell: bash

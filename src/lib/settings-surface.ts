@@ -1,5 +1,5 @@
 /**
- * Settings surfaces (Patrik 2026-12-28): the Appearance tab owns every
+ * Settings surfaces (2026-12-28): the Appearance tab owns every
  * appearance setting — Layout + Appearance form sections, Profiles &
  * themes, Theme variables, Pinned panels, Window rules and shell-layout
  * editing. Preferences owns everything else. The partition is total and

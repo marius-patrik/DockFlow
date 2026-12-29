@@ -105,7 +105,7 @@ import {
  * (`user_settings` table via the `settings` tRPC router). Settings are
  * scoped per profile: the record holds the active profile's live values
  * plus every profile's snapshot inside `appearance.profileState`
- * (docs/plans/settings-per-profile.md).
+ * (.agents/plans/settings-per-profile.md).
  */
 
 // --- reactive current values -------------------------------------------------

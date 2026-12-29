@@ -104,19 +104,19 @@ describe('hyperlink normalisation', () => {
   });
 
   test('email with subject, display defaults to the address', () => {
-    const link = normalizeHyperlink({ address: 'patrik@example.com', subject: 'Hi there' });
+    const link = normalizeHyperlink({ address: 'user@example.com', subject: 'Hi there' });
     expect(link.kind).toBe('email');
-    expect(link.href).toBe('mailto:patrik@example.com?subject=Hi%20there');
-    expect(link.displayText).toBe('patrik@example.com');
+    expect(link.href).toBe('mailto:user@example.com?subject=Hi%20there');
+    expect(link.displayText).toBe('user@example.com');
     expect(normalizeHyperlink({ kind: 'email', address: 'not-an-email' }).ok).toBe(false);
   });
 
   test('file: windows, posix and relative paths', () => {
-    expect(
-      normalizeHyperlink({ kind: 'file', address: 'C:\\Users\\Patrik\\my file.pdf' }).href,
-    ).toBe('file:///C:/Users/Patrik/my%20file.pdf');
-    expect(normalizeHyperlink({ kind: 'file', address: '/home/patrik/a b.txt' }).href).toBe(
-      'file:///home/patrik/a%20b.txt',
+    expect(normalizeHyperlink({ kind: 'file', address: 'C:\\Users\\user\\my file.pdf' }).href).toBe(
+      'file:///C:/Users/user/my%20file.pdf',
+    );
+    expect(normalizeHyperlink({ kind: 'file', address: '/home/user/a b.txt' }).href).toBe(
+      'file:///home/user/a%20b.txt',
     );
     expect(normalizeHyperlink({ kind: 'file', address: 'docs/my file.pdf' }).href).toBe(
       'docs/my%20file.pdf',
@@ -148,8 +148,8 @@ describe('hyperlink normalisation', () => {
     const url = findAutoLink('visit www.example.com,');
     expect(url?.href).toBe('https://www.example.com/');
     expect(url?.from).toBe(6);
-    const email = findAutoLink('mail patrik@example.com');
-    expect(email?.href).toBe('mailto:patrik@example.com');
+    const email = findAutoLink('mail user@example.com');
+    expect(email?.href).toBe('mailto:user@example.com');
     expect(findAutoLink('just some words')).toBeNull();
   });
 });

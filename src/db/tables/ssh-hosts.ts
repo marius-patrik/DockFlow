@@ -2,7 +2,7 @@ import { sql } from 'drizzle-orm';
 import { check, index, integer, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 
-/** SSH host registry (docs/plans/ssh-hosts.md). Key/agent auth only. */
+/** SSH host registry (.agents/plans/ssh-hosts.md). Key/agent auth only. */
 export const sshHosts = pgTable(
   'ssh_hosts',
   {

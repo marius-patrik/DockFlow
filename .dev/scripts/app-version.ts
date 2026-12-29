@@ -1,5 +1,5 @@
 /**
- * Commit-count version (docs/plans/commit-count-versioning.md):
+ * Commit-count version (.agents/plans/commit-count-versioning.md):
  * `MAJOR.MINOR.<total git commit count>`, never resetting.
  *
  *   bun .dev/scripts/app-version.ts           print the current version

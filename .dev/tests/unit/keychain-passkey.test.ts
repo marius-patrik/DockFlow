@@ -15,8 +15,8 @@ describe('passkey authenticator (barrel)', () => {
       rpId: 'example.com',
       rpName: 'Example',
       userHandle: 'dXNlcg',
-      userName: 'patrik',
-      userDisplayName: 'Patrik',
+      userName: 'user',
+      userDisplayName: 'User',
       challenge: 'Y2hhbGxlbmdl',
       origin: 'https://example.com',
     });
@@ -43,8 +43,8 @@ describe('passkey authenticator (barrel)', () => {
       rpId: 'example.com',
       rpName: 'Example',
       userHandle: 'dXNlcg',
-      userName: 'patrik',
-      userDisplayName: 'Patrik',
+      userName: 'user',
+      userDisplayName: 'User',
       challenge: 'Y2hhbGxlbmdl',
       origin: 'https://example.com',
     });

@@ -43,7 +43,7 @@ describe('app version display', () => {
   });
 
   test('semver parts sum to commit count, never reset', () => {
-    // Patrik 2026-12-29 example: commit 6347 -> 3.6340.4.
+    // 2026-12-29 example: commit 6347 -> 3.6340.4.
     expect(versionForCommitCount('3.6340.0', 6347)).toBe('3.6340.4');
     expect(versionForCommitCount('0.1.0', 2314)).toBe('0.1.2313');
     expect(versionForCommitCount('1.0.2314', 2315)).toBe('1.0.2314');

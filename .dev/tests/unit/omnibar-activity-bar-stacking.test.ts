@@ -8,7 +8,7 @@ const bar = readFileSync(join(root, 'src/components/PinnedApps/part-02.tsx'), 'u
 const omnibar = readFileSync(join(root, 'src/components/Omnibar.tsx'), 'utf8');
 
 /**
- * Regression (Patrik 2026-12-28 screenshot): typing in the bottom
+ * Regression (2026-12-28 screenshot): typing in the bottom
  * activity-bar omnibar showed only a sliver of the suggestions
  * dropdown above the pill — the bar's rail-overflow mode clipped it
  * (`overflow: hidden` in menu mode, `overflow-x: auto` in scroll

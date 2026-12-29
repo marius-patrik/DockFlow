@@ -1,4 +1,4 @@
-/** Tokenizer for when-clause expressions (docs/plans/vscode-when-clauses.md). */
+/** Tokenizer for when-clause expressions (.agents/plans/vscode-when-clauses.md). */
 
 export type WhenClauseToken =
   | { kind: 'identifier'; value: string }

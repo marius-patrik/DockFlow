@@ -110,12 +110,12 @@ describe('convertedDiscussionBody', () => {
   test('carries attribution, body and comment pointer', () => {
     const body = convertedDiscussionBody({
       issueUrl: 'https://github.com/acme/app/issues/3',
-      authorLogin: 'patrik',
+      authorLogin: 'username',
       body: 'How do I…?',
       commentCount: 2,
     });
     expect(body).toContain('Converted from https://github.com/acme/app/issues/3');
-    expect(body).toContain('@patrik');
+    expect(body).toContain('@username');
     expect(body).toContain('How do I…?');
     expect(body).toContain('2 comments');
   });

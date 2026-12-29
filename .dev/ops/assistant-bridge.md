@@ -10,7 +10,7 @@ and the Agent panel polls for the reply.
 ## Locations
 
 Base directory resolution (`src/server/assistant-bridge-dir.ts`):
-`ASSISTANT_BRIDGE_DIR` in Dockflow's `.env` (legacy
+`ASSISTANT_BRIDGE_DIR` in Dockflow's `.env` (the legacy alias
 `PERCY_BRIDGE_DIR` also works) wins; otherwise a legacy mailbox at
 `../../assistant-bridge/` relative to the checkout is used when its
 `inbox/` already exists; otherwise `data/assistant-bridge/` inside
@@ -33,7 +33,7 @@ Owner-only. The bridge speaks to the assistant as the machine owner,
 so Dockflow only enables it for the owner account: the account with
 the stored `owner` role; until a stored owner exists, the bootstrap
 fallback is the email in `DOCKFLOW_OWNER_EMAIL` (legacy
-`ASSISTANT_BRIDGE_EMAIL` / `PERCY_BRIDGE_EMAIL` also work), or —
+`ASSISTANT_BRIDGE_EMAIL`, or its legacy alias `PERCY_BRIDGE_EMAIL`, also work), or —
 when unset — the first registered user. `assistant.status` reports
 `{available: boolean, name: string}`; `assistant.send` /
 `assistant.poll` return FORBIDDEN for anyone else.

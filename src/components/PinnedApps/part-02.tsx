@@ -571,7 +571,7 @@ export function PinnedActivityBarHorizontal({ position }: { position: 'top' | 'b
             : undefined,
       }}
     >
-      {/* Command (start) button left of the omnibar (Patrik 2026-12-28). */}
+      {/* Command (start) button left of the omnibar (2026-12-28). */}
       {startButton ? (
         <ExtraButton
           label="Apps / command palette"

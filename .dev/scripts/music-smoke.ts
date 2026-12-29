@@ -55,7 +55,7 @@ const merged = mergeCatalogueTracks(
 );
 assert(merged.length === 1 && merged[0]?.providers.length === 2, 'ISRC dedupe merge');
 
-// Live acceptance (Patrik): catalogue finds Yzomandias with metadata + lyrics.
+// Live acceptance: catalogue finds Yzomandias with metadata + lyrics.
 // Network-dependent: skipped with a note when providers are unreachable.
 try {
   const results = await searchCatalogue('Yzomandias', 25);

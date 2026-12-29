@@ -7,7 +7,7 @@ const md = [
   '| 1. Client working | P0 | yes | `agent/client` | `src/App.tsx` | verifying |',
   '| 2. UX forms | P0 | no | — | `src/forms.ts` | next |',
   '| 3. Shell polish | P0 | no | — | `src/App.tsx` | next |',
-  '| 4. Cordis | P0 | no | — | `docs/x.md` | Needs Patrik approval — do not implement |',
+  '| 4. Cordis | P0 | no | — | `docs/x.md` | Needs maintainer approval — do not implement |',
   '| 5. Parity thing | P2 | no | — | `src/y.ts` | frozen |',
 ].join('\n');
 
@@ -16,16 +16,22 @@ describe('capacity watchdog', () => {
     const rows = parseTodoRows(md);
     expect(rows).toHaveLength(5);
     const plan = planCapacity({ rows, running: 8, cap: 8, loadOk: true });
-    expect(plan.counts).toEqual({ todo: 5, active: 1, unclaimed: 2, percy: 1, annie: 1 });
+    expect(plan.counts).toEqual({
+      todo: 5,
+      active: 1,
+      unclaimed: 2,
+      integrator: 1,
+      coordinator: 1,
+    });
     expect(plan.atMax).toBe(true);
   });
 
-  test('below cap produces refill assignments partitioned percy/annie', () => {
+  test('below cap produces refill assignments partitioned integrator/coordinator', () => {
     const plan = planCapacity({ rows: parseTodoRows(md), running: 6, cap: 8, loadOk: true });
     expect(plan.shortfall).toBe(2);
     expect(plan.assignments.map((a) => [a.row, a.owner])).toEqual([
-      [2, 'annie'],
-      [3, 'percy'],
+      [2, 'coordinator'],
+      [3, 'integrator'],
     ]);
     expect(plan.atMax).toBe(false);
   });
@@ -49,7 +55,7 @@ describe('capacity watchdog', () => {
       running: 0,
       cap: 8,
       loadOk: true,
-      owner: 'annie',
+      owner: 'coordinator',
     });
     expect(plan.assignments.map((a) => a.row)).toEqual([2]);
   });

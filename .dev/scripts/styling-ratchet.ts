@@ -1,6 +1,6 @@
 /**
  * Styling zero gate: hardcoded styling values that bypass the
- * shared tokens must be zero in CI (Patrik 2026-12-29: drop
+ * shared tokens must be zero in CI (2026-12-29: drop
  * ratchets, CI requires zero). No baseline — a nonzero count is a
  * TODO item to fix, not a number to pin.
  *

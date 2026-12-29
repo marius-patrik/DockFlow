@@ -27,7 +27,7 @@ import { useTRPCClient } from '@/lib/trpc';
  * selected its Word formatting — size + lock aspect + reset, crop,
  * corrections, colour, border, alt text, change picture, compress.
  * Engine: src/lib/document/picture-format.ts; contract
- * docs/plans/document-insert-pictures.md.
+ * .agents/plans/document-insert-pictures.md.
  */
 
 type TrpcClient = ReturnType<typeof useTRPCClient>;

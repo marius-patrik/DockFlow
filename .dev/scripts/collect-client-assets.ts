@@ -1,6 +1,6 @@
 /**
  * Collect Tauri bundle outputs into release asset names
- * (docs/plans/release-assets.md). Usage:
+ * (.agents/plans/release-assets.md). Usage:
  *   bun .dev/scripts/collect-client-assets.ts --bundle-dir <dir> \
  *     --name-prefix dockflow-client-v2348-macos-arm64 --out-dir <dir>
  */

@@ -1,5 +1,5 @@
 /**
- * Typecheck without the local OOM (Patrik 2026-12-28, lever C).
+ * Typecheck without the local OOM (2026-12-28, lever C).
  *
  * Full `tsc --noEmit` over src+.dev/scripts+.dev/tests (4,561 TS files at
  * adoption) peaks past the VM's free RAM under parallel agent load

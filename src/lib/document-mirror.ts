@@ -22,10 +22,10 @@ const documentMirrorSchema = z.object({
     header: z.string(),
     footer: z.string(),
     pageNumbers: z.boolean(),
-    // Header & Footer config (docs/plans/document-header-footer.md);
+    // Header & Footer config (.agents/plans/document-header-footer.md);
     // normalised on restore, absent in older mirrors.
     headerFooter: z.unknown().optional(),
-    // Design tab config (docs/plans/document-design.md); normalised
+    // Design tab config (.agents/plans/document-design.md); normalised
     // on restore, absent in older mirrors.
     design: z.unknown().optional(),
   }),

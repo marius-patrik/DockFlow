@@ -36,7 +36,7 @@ describe('image + video form adoption', () => {
 
   test('provider credentials save with any one value', () => {
     expect(subtitleProviderErrors({ apiKey: 'key', username: '', password: '' })).toEqual([]);
-    expect(subtitleProviderErrors({ apiKey: '', username: 'patrik', password: '' })).toEqual([]);
+    expect(subtitleProviderErrors({ apiKey: '', username: 'user', password: '' })).toEqual([]);
     expect(subtitleProviderErrors({ apiKey: '', username: '', password: 'secret' })).toEqual([]);
   });
 

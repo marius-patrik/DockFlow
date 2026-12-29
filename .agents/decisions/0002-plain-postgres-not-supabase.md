@@ -5,7 +5,7 @@
 
 ## Context
 
-A caveat about the VM having 'no Docker/Postgres' briefly led to Supabase being suggested. Patrik corrected: Postgres simply wasn't installed yet — install it.
+A caveat about the VM having 'no Docker/Postgres' briefly led to Supabase being suggested. The maintainer corrected: Postgres simply wasn't installed yet — install it.
 
 ## Decision
 
@@ -17,4 +17,4 @@ Full control, no vendor auth/storage coupling; we own backups/ops. Embedded-Post
 
 ## Amendment (2026-12-29)
 
-Plain PostgreSQL + Drizzle remains governing. Deployment is self-hosting with the server able to run anywhere (live client currently served from Patrik's Windows desktop); the embedded-VM-cluster detail above is historical. DB wiring is BACKLOG after PLAN TODO zero.
+Plain PostgreSQL + Drizzle remains governing. Deployment is self-hosting with the server able to run anywhere (live client currently served from the serving host); the embedded-VM-cluster detail above is historical. DB wiring is BACKLOG after PLAN TODO zero.

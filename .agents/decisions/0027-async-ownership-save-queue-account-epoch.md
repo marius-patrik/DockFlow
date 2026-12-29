@@ -14,7 +14,7 @@ the next. The vault store kept its key and decrypted items across a
 vault change, and async completions could repopulate plaintext after
 a lock. Every settings write regenerated the seeded shell layout with
 fresh instance ids, remounting the shell. Plan + contract:
-`.agents/notes/plans/async-ownership.md`.
+`.agents/plans/async-ownership.md`.
 
 ## Decision
 

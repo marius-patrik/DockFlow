@@ -56,7 +56,7 @@ import {
 } from './shared';
 
 export const documentProceduresPart03 = {
-  /** Lists & multilevel (docs/plans/document-lists.md). */
+  /** Lists & multilevel (.agents/plans/document-lists.md). */
   lists: t.router({
     catalogue: protectedProcedure.query(() => ({
       gallery: MULTILEVEL_GALLERY,
@@ -476,12 +476,12 @@ export const documentProceduresPart03 = {
       }
       throw new TRPCError({ code: 'CONFLICT', message: 'Could not find a free upload name' });
     }),
-  /** Sections, Headers & Footers (docs/plans/document-sections.md); pure. */
+  /** Sections, Headers & Footers (.agents/plans/document-sections.md); pure. */
   sections: sectionsProcedures,
-  /** Printing §18 (docs/plans/document-printing.md); auto-MCP. */
+  /** Printing §18 (.agents/plans/document-printing.md); auto-MCP. */
   printing: printingProcedures,
-  /** References §7 (docs/plans/document-references.md). */
+  /** References §7 (.agents/plans/document-references.md). */
   references: referencesProcedures,
-  /** Design tab themes/background (docs/plans/document-design.md). */
+  /** Design tab themes/background (.agents/plans/document-design.md). */
   design: designProcedures,
 };

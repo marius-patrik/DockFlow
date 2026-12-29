@@ -1,5 +1,5 @@
 /**
- * Automatic branch cleanup / landing / sync (Patrik 2026-12-28:
+ * Automatic branch cleanup / landing / sync (2026-12-28:
  * "we dont want to do this again so make it so this will be
  * automatic from now on" — after 341 branches piled up).
  *

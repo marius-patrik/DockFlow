@@ -1,10 +1,10 @@
 # Project Management — Jira + Linear + Asana + ClickUp + MS Project Parity Checklist
 
-> **Status (2026-12-29): parity deferred.** Freeze until PLAN TODO is zero and Patrik has tested the client; open boxes below are the BACKLOG inventory, not the current queue. `.agents/PLAN.md` is canonical for sequencing. A box flips only when implemented + verified.
+> **Status (2026-12-29): parity deferred.** Freeze until PLAN TODO is zero and the maintainer has tested the client; open boxes below are the BACKLOG inventory, not the current queue. `.agents/PLAN.md` is canonical for sequencing. A box flips only when implemented + verified.
 
 > **Parity = every box checked + verified.** Checked only when working
 > end-to-end and verified against reference behaviour, not UI-only.
-> Work top-down by slice (plan: `.agents/notes/plans/project-management.md`).
+> Work top-down by slice (plan: `.agents/plans/project-management.md`).
 > Reference union: Jira (issues/workflows/boards/reports), Linear
 > (speed/keyboard/cycles/triage), Asana (tasks/timeline/portfolios/goals),
 > ClickUp (custom fields/views/docs), MS Project (scheduling/Gantt/EVM),

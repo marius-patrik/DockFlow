@@ -24,7 +24,7 @@ export function useLayoutSync() {
   const userId = session?.user.id ?? null;
   const appliedFor = useRef<string | null>(null);
   // Layout writes sequence through one revisioned queue; the debounce
-  // only decides when to enqueue (docs/plans/async-ownership.md).
+  // only decides when to enqueue (.agents/plans/async-ownership.md).
   const layoutQueueRef = useRef(createRevisionedSaveQueue());
   const layoutBaseRef = useRef<string | undefined>(undefined);
   // Canonical JSON of the blob the server is already known to hold for

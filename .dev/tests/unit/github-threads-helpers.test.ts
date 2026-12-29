@@ -66,8 +66,8 @@ describe('github threads helpers', () => {
       dueOn: '2027-01-01T00:00:00Z',
     });
     expect(
-      mapReaction({ id: 1, content: 'heart', user: { login: 'patrik', avatar_url: 'a.png' } }),
-    ).toEqual({ id: 1, content: 'heart', user: { login: 'patrik', avatarUrl: 'a.png' } });
+      mapReaction({ id: 1, content: 'heart', user: { login: 'username', avatar_url: 'a.png' } }),
+    ).toEqual({ id: 1, content: 'heart', user: { login: 'username', avatarUrl: 'a.png' } });
     expect(mapReaction({ id: 2, content: '+1', user: null }).user).toBeNull();
     expect(
       mapThreadRef({
@@ -92,7 +92,7 @@ describe('github threads helpers', () => {
   test('input schemas keep their bounds and transforms', () => {
     expect(threadInput.safeParse({ owner: 'o', repo: 'r', number: 1 }).success).toBe(true);
     expect(threadInput.safeParse({ owner: 'o', repo: 'r', number: 0 }).success).toBe(false);
-    expect(loginInput.parse(' marius-patrik ')).toBe('marius-patrik');
+    expect(loginInput.parse(' example-user ')).toBe('example-user');
     expect(loginInput.safeParse('bad login').success).toBe(false);
     expect(colorInput.parse('#D73A4A')).toBe('d73a4a');
     expect(colorInput.safeParse('red').success).toBe(false);

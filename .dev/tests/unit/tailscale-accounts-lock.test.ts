@@ -9,13 +9,13 @@ import { parseTailscaleStatus } from '../../../src/lib/tailscale/parse-tailscale
 describe('tailscale accounts/lock/route-approval (slice 4)', () => {
   test('switch --list table with current marker', () => {
     const accounts = parseTailscaleAccounts(
-      'ID    Tailnet        Account\n1234  example.com    patrik@example.com\n*5678  other.ts.net   work@example.com\n',
+      'ID    Tailnet        Account\n1234  example.com    user@example.com\n*5678  other.ts.net   work@example.com\n',
     );
     expect(accounts).toHaveLength(2);
     expect(accounts[0]).toEqual({
       id: '1234',
       tailnet: 'example.com',
-      account: 'patrik@example.com',
+      account: 'user@example.com',
       current: false,
     });
     expect(accounts[1]?.current).toBe(true);

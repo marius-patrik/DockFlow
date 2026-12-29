@@ -74,7 +74,7 @@ const svg = shareCardSvg({
   artist: 'Yzomandias',
   album: 'Zhůra',
   kind: 'track',
-  ownerName: 'Patrik',
+  ownerName: 'Alex',
   startSec: 42,
   artworkDataUri: null,
 });

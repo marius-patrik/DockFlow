@@ -16,7 +16,7 @@ describe('misc shell/panels form adoption', () => {
   test('signature line signs with a typed name', () => {
     expect(
       validateRequiredText(
-        [{ fieldId: 'document-sign-name', label: 'Type name to sign', value: 'Patrik' }],
+        [{ fieldId: 'document-sign-name', label: 'Type name to sign', value: 'Alex' }],
         'required-msg',
       ),
     ).toEqual([]);

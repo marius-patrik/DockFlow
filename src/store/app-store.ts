@@ -40,7 +40,7 @@ export interface LayoutBlob {
   };
   /** Same meta for the secondary sidebar edge group (see `secondary`). */
   /** Desktop window-manager meta (workspaces/float geometry/minimized/
-   * always-on-top/tiling layout; docs/plans/desktop-tiling.md). */
+   * always-on-top/tiling layout; .agents/plans/desktop-tiling.md). */
   windows?: unknown;
   secondarySidebar?: {
     open: boolean;
@@ -52,7 +52,7 @@ export interface LayoutBlob {
 
 export type OmnibarLocation = 'header' | 'statusbar' | 'activity-bar' | 'hidden' | 'floating';
 
-/** Active repo (repo selector, docs/plans/repo-selector.md). */
+/** Active repo (repo selector, .agents/plans/repo-selector.md). */
 export interface ActiveRepo {
   id: string;
   label: string;

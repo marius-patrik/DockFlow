@@ -103,7 +103,7 @@ describe('backstage §1 properties', () => {
     const props = {
       ...emptyDocumentProperties(),
       title: 'Keep',
-      author: 'Patrik',
+      author: 'Alex',
       manager: 'Boss',
       company: 'ACME',
     };
@@ -139,7 +139,7 @@ describe('backstage §1 inspect document', () => {
     };
     const findings = inspectDocument(
       doc,
-      { ...emptyDocumentProperties(), author: 'Patrik' },
+      { ...emptyDocumentProperties(), author: 'Alex' },
       [],
       'Header text',
     );

@@ -7,7 +7,7 @@
      integration branch). PRs are for `dev` -> `main` promotion,
      external contributions, and risky schema/auth/deps/gate
      changes needing review. External PRs are never auto-merged
-     or batch-landed; Patrik approves any outside PR. -->
+     or batch-landed; the maintainer approves any outside PR. -->
 
 - TODO row / issue:
 - Base branch: `dev` (promotion PRs: `main`)
@@ -31,7 +31,7 @@
       or marked not verified live
 - [ ] Owning `.agents/PLAN.md` row updated in this change (status/counts/branch)
 - [ ] Docs updated in this change (`README.md` / `.agents/AGENTS.md` /
-      `.agents/notes/`) where behaviour, architecture, or conventions changed
+      `.agents/requirements/`, `.agents/plans/`, `.agents/requirements/`) where behaviour, architecture, or conventions changed
 - [ ] No secrets, tokens, or `.env` values in the diff
 - [ ] Licence: my contribution is licensed under AGPL-3.0-only, the
       same licence as Dockflow itself (see `LICENSE`; inbound =

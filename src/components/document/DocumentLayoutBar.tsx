@@ -26,7 +26,7 @@ import {
 import type { PageSetup, SectionStartType } from '@/lib/document-types';
 
 /**
- * Transient Layout bar (docs/plans/document-layout.md): Page Setup
+ * Transient Layout bar (.agents/plans/document-layout.md): Page Setup
  * (margins/paper/layout tabs), Columns, Breaks, Line Numbers,
  * Hyphenation and Layout-tab paragraph numeric controls. One section
  * per document, so apply-to resolves whole-document (stated in UI).

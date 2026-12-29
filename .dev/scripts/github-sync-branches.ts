@@ -1,12 +1,12 @@
 /**
- * Make local and GitHub branch sets match (Patrik 2026-12-28:
+ * Make local and GitHub branch sets match (2026-12-28:
  * "local and remote should match"), without force-pushing or losing work.
  *
  *   bun .dev/scripts/github-sync-branches.ts [--dry-run] [--prune-merged] [--strict] [--repeat=N]
  *
  * Rules:
  * - Push every local branch that is missing on GitHub or strictly ahead
- *   of it (direct push, else bundle via Patrik's Mac mirror, same route
+ *   of it (direct push, else bundle via the push-host mirror, same route
  *   as .dev/scripts/github-push.ts). Never force-pushes: a diverged or
  *   remote-ahead branch is reported and left alone.
  * - Remote-only branches: deleted from GitHub when already merged into
@@ -38,7 +38,8 @@ const pruneMerged = args.has('--prune-merged');
 const strict = args.has('--strict');
 const sshConfig = path.join(homedir(), '.ssh/config');
 const macHost = process.env.DOCKFLOW_PUSH_HOST ?? 'dockflow-host';
-const remoteUrl = 'https://github.com/marius-patrik/DockFlow.git';
+const repoSlug = process.env.DOCKFLOW_GITHUB_REPO ?? 'marius-patrik/DockFlow';
+const remoteUrl = `https://github.com/${repoSlug}.git`;
 const PROTECTED = new Set(['main', 'dev']);
 const isExternal = (b: string) => b.startsWith('df-');
 const SAFE = /^[A-Za-z0-9][A-Za-z0-9._/-]*$/;
@@ -188,7 +189,7 @@ async function pushAndDelete(push: string[], del: string[]): Promise<boolean> {
   }
 }
 
-// CI enforcement mode (Patrik 2026-12-28: local=remote "its supposed
+// CI enforcement mode (2026-12-28: local=remote "its supposed
 // to be enforced"): a CI checkout has no meaningful local branch set,
 // so instead fail when GitHub still carries branches already merged
 // (into dev, or head of a merged PR on any base — stack children)
@@ -240,7 +241,7 @@ const mergedHeads = await mergedPrHeads();
 const isMergedHead = (branch: string, sha: string | undefined) =>
   sha !== undefined && mergedHeads.get(branch)?.oid === sha;
 // Classify differing branches in parallel: local-ahead pushes,
-// remote-ahead (e.g. Annie's VM) fast-forwards the local copy when
+// remote-ahead (e.g. another coordinator's VM) fast-forwards the local copy when
 // it is not checked out, diverged is reported and left alone.
 await Promise.all(
   [...local].map(async ([branch, sha]) => {

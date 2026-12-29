@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 
 /**
- * Row 193 (Patrik 2026-12-28): agent editor/tab renamed to Agent.
+ * Row 193 (2026-12-28): agent editor/tab renamed to Agent.
  * User-visible labels say Agent; persisted ids (`agent` panel id,
  * conversation kind, theme var ids) stay stable so layouts, saved
  * state and profiles keep working.

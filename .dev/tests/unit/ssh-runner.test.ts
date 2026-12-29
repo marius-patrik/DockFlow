@@ -121,7 +121,7 @@ describe('ssh runner helpers', () => {
     const calls: [string, Record<string, unknown>][] = [];
     const runner = createTauriSshRunner(async (command, args) => {
       calls.push([command, args]);
-      if (command === 'ssh_probe') return { exitCode: 0, stdout: 'patrik\n', stderr: '' };
+      if (command === 'ssh_probe') return { exitCode: 0, stdout: 'user\n', stderr: '' };
       return null;
     });
     const plan = {
@@ -137,7 +137,7 @@ describe('ssh runner helpers', () => {
       remotePort: 5173,
       settings: DEFAULT_SSH_LOGIN_SETTINGS,
     } satisfies SshBootstrapPlan;
-    expect(await runner.probe(plan)).toEqual({ exitCode: 0, stdout: 'patrik\n', stderr: '' });
+    expect(await runner.probe(plan)).toEqual({ exitCode: 0, stdout: 'user\n', stderr: '' });
     expect(await runner.startTunnel(plan)).toEqual({ serverId: 'box', localForwardPort: 15173 });
     await runner.stopTunnel('box');
     expect(calls.map(([command]) => command)).toEqual([

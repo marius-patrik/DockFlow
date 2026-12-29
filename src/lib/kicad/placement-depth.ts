@@ -1,5 +1,5 @@
 /**
- * PCB placement depth (slice 37, docs/plans/kicad-placement-depth.md):
+ * PCB placement depth (slice 37, .agents/plans/kicad-placement-depth.md):
  * footprint properties/flags, update-from-library + change footprint,
  * item locks (tracks/vias/graphics), groups, ratsnest views and
  * courtyard halos. Pure functions over the board model; the panel

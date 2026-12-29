@@ -78,7 +78,7 @@ function flattenHeadings(
  * fix guidance, document title/language, alt-text editor with
  * generated descriptions, heading-structure navigation, reading
  * order, Read Aloud, check-on-save/export + high-contrast +
- * announcement settings. Contract: docs/plans/document-accessibility.md.
+ * announcement settings. Contract: .agents/plans/document-accessibility.md.
  */
 export function DocumentAccessibilityBar({
   editor,

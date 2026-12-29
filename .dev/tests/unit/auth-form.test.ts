@@ -10,7 +10,7 @@ describe('auth form validation', () => {
   test('email: required, shape, whitespace', () => {
     expect(validateAuthEmail('')).toContain('Enter your email');
     expect(validateAuthEmail('  ')).toContain('Enter your email');
-    expect(validateAuthEmail('patrik')).toContain('name@example.com');
+    expect(validateAuthEmail('user')).toContain('name@example.com');
     expect(validateAuthEmail('a@b')).toContain('name@example.com');
     expect(validateAuthEmail('a b@example.com')).toContain('name@example.com');
     expect(validateAuthEmail(' name@example.com ')).toBeNull();

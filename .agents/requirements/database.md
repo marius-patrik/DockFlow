@@ -1,6 +1,6 @@
 # DB programme — PostgreSQL + Drizzle checklist
 
-> **Status (2026-12-29): parity deferred.** Freeze until PLAN TODO is zero and Patrik has tested the client; open boxes below are the BACKLOG inventory, not the current queue. `.agents/PLAN.md` is canonical for sequencing. A box flips only when implemented + verified.
+> **Status (2026-12-29): parity deferred.** Freeze until PLAN TODO is zero and the maintainer has tested the client; open boxes below are the BACKLOG inventory, not the current queue. `.agents/PLAN.md` is canonical for sequencing. A box flips only when implemented + verified.
 
 > **Done = every box below checked + verified.** Each item is implemented
 > in the schema/server/ops code and verified against a real PostgreSQL
@@ -80,7 +80,7 @@ search, blobs, audit/outbox, backup, DB tests).
 - [x] Git objects stay in real git (bare/working repos on disk via simple-git/dugite), never reimplemented as PG rows
 - [ ] Git metadata mirrored in PG: `git_repos` + `git_refs(name → oid)`, PRs/issues normalized if built in-app
 - [x] Chat: `conversations` + append-only `chat_messages` with `parts` JSONB round-tripping AI SDK UIMessage parts
-- [ ] Chat participants table (`conversation_participants`: role, `last_read_seq`, muted) — today conversations are single-user (`user_id` owner, AI/ACP/Percy kinds), no multi-user DM/group model
+- [ ] Chat participants table (`conversation_participants`: role, `last_read_seq`, muted) — today conversations are single-user (`user_id` owner, AI/ACP/assistant kinds (legacy stored value `'percy'`)), no multi-user DM/group model
 - [ ] Per-conversation message `seq` from a counter on the conversation row + `UNIQUE(conversation_id, seq)` + keyset pagination on `(conversation_id, seq DESC)` (today serial id + `created_at` ordering)
 - [ ] Files domain: `nodes` kind=file/folder + `file_versions` (today workspace files live on disk; DB rows reference them by path/`file_key` string)
 - [x] Settings/layouts persisted per account in Postgres as JSONB (`user_settings`, `layouts`), localStorage + Postgres "data everywhere"

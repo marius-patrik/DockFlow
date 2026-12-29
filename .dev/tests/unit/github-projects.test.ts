@@ -59,7 +59,7 @@ function item(
       state,
       repo: 'acme/app',
       url: '',
-      assignees: [{ login: 'patrik', avatarUrl: '' }],
+      assignees: [{ login: 'username', avatarUrl: '' }],
       labels: [{ name: 'bug', color: 'red' }],
     },
     fieldValues: values.map(([field, value]) => ({

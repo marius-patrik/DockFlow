@@ -376,8 +376,6 @@ export default {
     working: 'Pracujem…',
   },
   none: 'žiadny',
-  percy: 'Assistant',
-  percyUnavailable: 'Asistent nie je pre tento účet dostupný.',
   workbenchCommands: {
     runTask: 'Spustiť úlohu: {{label}}',
     symbol: 'Symbol: {{name}}',

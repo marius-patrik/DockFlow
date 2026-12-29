@@ -18,8 +18,8 @@ describe('github split helpers', () => {
   });
 
   test('mappers convert users and labels', () => {
-    expect(mapUser({ login: 'patrik', avatar_url: 'a' })).toEqual({
-      login: 'patrik',
+    expect(mapUser({ login: 'username', avatar_url: 'a' })).toEqual({
+      login: 'username',
       avatarUrl: 'a',
     });
     expect(mapUser(null)).toBeNull();
@@ -38,7 +38,7 @@ describe('github split helpers', () => {
   });
 
   test('input schemas keep their bounds', () => {
-    expect(ownerRepoInput.safeParse({ owner: 'marius-patrik', repo: 'DockFlow' }).success).toBe(
+    expect(ownerRepoInput.safeParse({ owner: 'example-org', repo: 'example-repo' }).success).toBe(
       true,
     );
     expect(ownerRepoInput.safeParse({ owner: 'bad owner', repo: 'x' }).success).toBe(false);

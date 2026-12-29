@@ -44,7 +44,7 @@ import { SaveLoginPrompt } from './save-login-prompt';
  * The one host for every page→vault request (legacy dockflow-keychain
  * postMessages + Browser-panel credentials-request relays). Mounted once
  * in the shell, lazy chunk. Binding contract:
- * docs/plans/browser-keychain-trust-boundary.md — source resolves in the
+ * .agents/plans/browser-keychain-trust-boundary.md — source resolves in the
  * browser-frame registry, page identity comes from the panel-known URL,
  * rpId/autofill host validate against that host, the vault is unlocked,
  * and the user confirms every secret release.

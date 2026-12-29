@@ -15,10 +15,9 @@ server-side processing. This file states what the product is, what it
 does now, and its intended direction. Rules and conventions live in
 `.agents/AGENTS.md`; the work list and orchestration live in
 `.agents/PLAN.md` (root `PLAN.md` symlink); architecture decisions live
-in `.agents/decisions/`; feature-by-feature parity detail lives in
-`.agents/requirements/`; implemented-surface contracts live in
-`.agents/contracts/`, with detailed slice contracts in
-`.agents/notes/plans/`. Every change that adds or removes a panel or
+in `.agents/decisions/`; implemented-surface requirements and feature-by-feature parity detail
+live in `.agents/requirements/`; detailed future slice plans live in
+`.agents/plans/`. Every change that adds or removes a panel or
 feature, or changes a requirement or product status, updates this file
 in the same change. Statuses are honest: `done` = implemented and
 verified in the live client, `partial` = implemented with named gaps,
@@ -52,7 +51,7 @@ running Dockflow can open it on their own devices. A hosted instance is
 future backlog direction, not a primary target. Access is gated by the
 host's login; an invite mechanism is under rethink and is not approved
 product direction, so new access paths wait for that decision (§10).
-Patrik (Hradec Králové, Europe/Prague) is the first user; locale,
+The maintainer is the first user; locale,
 region, and timezone are per-account product settings, with EN/CS/SK
 shipped today.
 
@@ -91,7 +90,7 @@ shipped today.
    empty/loading/error/success/offline states on every surface,
    deliberate microcopy, WCAG 2.2 AA, full keyboard operation,
    undo/data-loss protection, and in-app help. The prioritised
-   checklist is `.agents/notes/UX-IMPROVEMENTS.md`; boxes flip only
+   checklist is `.agents/requirements/ux.md`; boxes flip only
    with verification. Polish works across all profiles, themes, and
    placements and never removes customisation.
 8. **Parity means verified.** A feature or parity box is done only
@@ -120,12 +119,12 @@ indication, consistently across the whole UI (ADR-0010).
 | Secondary sidebar tab area: Dockview edge group left/right, side independent of the main sidebar, toggle element + `mod+alt+b` + View menu, drag tabs to/from main and secondary panel, +/layout controls, hover-only centred sash, uniform gaps, corners follow the main card, persisted per account, close-X closes tabs and collapses; side/width/toggle-location settings; a same-side conflict flips the other area | done |
 | Default Dockflow layout: titlebar menubar, repo selector, separator, omnibar (location selector + chevron inside it), then the global toolbar, version, and layout controls; pinned apps and file tree in the sidebar with the account menu at its bottom; git/setup/sync status and sidebar toggle in the statusbar. Every element stays movable and removable | done |
 | Host selector in the account menu by default, placeable as a shell element instead; location selector and chevron are part of the omnibar in the titlebar after the separator, before the global toolbar (`general.omnibarLocationSelector`; selector icon position configurable, left by default) | done |
-| Desktop window manager: first-class tiling (columns/rows/grid/main+stack/spiral/monocle, directional focus/swap/resize, equalize) and first-class floating (drag/resize, z-order, always-on-top, snap halves/quarters/full with drag preview, picture-in-picture, minimize/restore) as peers; tile⇄float preserves geometry; workspaces (create/switch/move window, per-workspace layout and tiling memory, overview mini-map thumbnails); window overview; drag a tiled header to swap/snap; floating keyboard resize/move; window rules (panel glob → floating/tiled/snap/always-on-top/workspace, applied on open, Appearance → Window rules editor with match tester); workspace rename/reorder/next-previous/move-and-follow; floating cascade/centre/cycle; sticky windows, show-desktop, duplicate workspace, floating grid arrange; scratchpad/special workspace; commands, keybindings, and context menu for all of it; settings and theme variables, profile defaults as data (contract `.agents/notes/plans/desktop-tiling.md`) | done |
+| Desktop window manager: first-class tiling (columns/rows/grid/main+stack/spiral/monocle, directional focus/swap/resize, equalize) and first-class floating (drag/resize, z-order, always-on-top, snap halves/quarters/full with drag preview, picture-in-picture, minimize/restore) as peers; tile⇄float preserves geometry; workspaces (create/switch/move window, per-workspace layout and tiling memory, overview mini-map thumbnails); window overview; drag a tiled header to swap/snap; floating keyboard resize/move; window rules (panel glob → floating/tiled/snap/always-on-top/workspace, applied on open, Appearance → Window rules editor with match tester); workspace rename/reorder/next-previous/move-and-follow; floating cascade/centre/cycle; sticky windows, show-desktop, duplicate workspace, floating grid arrange; scratchpad/special workspace; commands, keybindings, and context menu for all of it; settings and theme variables, profile defaults as data (contract `.agents/plans/desktop-tiling.md`) | done |
 | Layout remember/recover (localStorage + Postgres), corrupt blobs pruned, reset closes all; saved pop-out layouts restore as floating windows | done |
 | Pinned sidebar (not "Panels"), collapsed icon rail exactly centred, click empty rail expands, width 180–480 by drag and slider, sidebar left/right, toggle icon flips with side and matches the panel-toggle style | done |
 | Pinned apps placement: sidebar / activity bar (left/right/top/bottom/hidden, independent of sidebar side) / macOS floating dock (magnification) / Windows bottom activity bar as taskbar (centred, start button, omnibar search, titlebar/statusbar hidden), drag-reorder, context Placement submenu, highlight style, profile defaults (VS Code/macOS/Windows/Dockflow), persisted per account, live switch (ADR-0025) | done |
 | Global toolbar: one titlebar toolbar for every tab (shell element `toolbar-actions`, movable in edit mode, overflow menu, icons/labels setting, per-action hide/order), focused-target actions first (file/folder, database cell, diagram node/edge, git change, document text), then the active panel's actions. Browser navigation, Document mode/formatting, and PDF page controls are toolbar contributions. When the global toolbar is not placed or visible, each app renders its own toolbar from the same contributions | done |
-| Repo selector: titlebar dropdown (shell element `repo-selector`) over workspace folders and clones, all of the user's GitHub repos (full pagination), and public GitHub search; uncloned repos offer clone-and-open or open in an in-app Repository tab; the active repo drives Explorer, Source Control, Repository selection, and new-terminal working directory; persisted per account with a recent list (`.agents/notes/plans/repo-selector.md`) | done |
+| Repo selector: titlebar dropdown (shell element `repo-selector`) over workspace folders and clones, all of the user's GitHub repos (full pagination), and public GitHub search; uncloned repos offer clone-and-open or open in an in-app Repository tab; the active repo drives Explorer, Source Control, Repository selection, and new-terminal working directory; persisted per account with a recent list (`.agents/plans/repo-selector.md`) | done |
 | Sidebar lower-section dropdown: Explorer / Source Control / Repository / Outline / Search; tab and sidebar views are unified components differing only in density | done |
 | One merged titlebar; titlebar/statusbar/sidebar placement settings; layout controls in every tab bar; no decorative window-control buttons | done |
 | Shell layout edit mode: 34 element types movable between titlebar/statusbar/sidebar, inspector (flex/align/style), add-element palette, reset; reachable from the View menu, `Cmd+Shift+L`, Appearance, the account menu, right-click on chrome, and the palette | done |
@@ -183,7 +182,7 @@ YAML, Taplo, Bash, Marksman) resolved workspace-local, then managed
 pinned install, then bundled, then PATH. Preferences → Language
 Servers browses the registry with state/source/version, diagnostics
 totals, logs, explicit install, restart, and stop. Contract
-`.agents/notes/plans/lsp.md`, ADR-0031.
+`.agents/plans/lsp.md`, ADR-0031.
 
 ### 5.3 Source Control — done
 
@@ -206,7 +205,7 @@ support, Codespaces and Copilot settings, and EN/CS/SK throughout.
 Links open in-app; "Open in browser tab" is an explicit context action
 targeting Dockflow's Browser tab. Parity 171/176
 (`.agents/requirements/github.md`); contract
-`.agents/notes/plans/github-client.md`. Connection options are in §7.
+`.agents/plans/github-client.md`. Connection options are in §7.
 
 ### 5.5 Terminal — done
 
@@ -268,7 +267,7 @@ Assistant conversation in one surface with a conversation sidebar.
   rendering, caps, and sensitive-content exclusion. Source Control
   adds a branch card (PR state/checks/review), a create-PR dialog,
   branch-from-issue, send-failing-checks, and per-hunk accept/reject.
-  Contract `.agents/notes/plans/context-bus.md`, ADR-0030.
+  Contract `.agents/plans/context-bus.md`, ADR-0030.
 
 ### 5.9 Browser — partial
 
@@ -328,7 +327,7 @@ bound tables with structured references, outline groups and subtotals,
 hyperlinks and symbols), xlsx/CSV/TSV round-trip, templates, and
 Postgres persistence. Excel parity 240/865
 (`.agents/requirements/sheet.md`); contract
-`.agents/notes/plans/sheet-app.md`.
+`.agents/plans/sheet-app.md`.
 
 ### 5.13 Slide — partial
 
@@ -341,7 +340,7 @@ PPTX (including transition/animation XML) and imports PresentationML
 (tables, charts, notes, transitions, animations); persistence is
 Postgres plus localStorage. PowerPoint parity 267/596
 (`.agents/requirements/slide.md`); contract
-`.agents/notes/plans/slide-app.md`.
+`.agents/plans/slide-app.md`.
 
 ### 5.14 Image — partial
 
@@ -357,7 +356,7 @@ prepress, metadata and ICC colour management, and broad format
 support including PSD. Photoshop parity checklist
 `.agents/requirements/photoshop.md` (748 compound boxes, flipping as
 each clause verifies); plan and contract
-`.agents/notes/plans/photoshop-editor.md`.
+`.agents/plans/photoshop-editor.md`.
 
 ### 5.15 Vector — partial
 
@@ -372,7 +371,7 @@ trace/perspective/data/automation, 3D and web export, formats and
 print/prepress depth, a view system (rulers/grid/guides/zoom/
 navigator), and a full preferences catalogue. Illustrator parity
 491/718 (`.agents/requirements/illustrator.md`); contract
-`.agents/notes/plans/illustrator-editor.md`.
+`.agents/plans/illustrator-editor.md`.
 
 ### 5.16 PCB — partial
 
@@ -388,7 +387,7 @@ formats, Python scripting and a headless CLI, project lifecycle with
 autosave/backups/recovery, and file-format round-trip fidelity for
 `.kicad_sch`/`.kicad_pcb`/`.kicad_pro`/`.kicad_sym`/`.kicad_mod`.
 KiCad parity 456/531 (`.agents/requirements/kicad.md`); contract
-`.agents/notes/plans/kicad-editor.md`.
+`.agents/plans/kicad-editor.md`.
 
 ### 5.17 CAD — partial
 
@@ -406,7 +405,7 @@ share links and presence, and broad import/export (STEP, IGES, STL,
 3MF, OBJ, glTF, DXF, and more) through a server-side OpenCascade
 kernel. Fusion 360 parity 627/749
 (`.agents/requirements/fusion360.md`); contract
-`.agents/notes/plans/fusion360-editor.md`, ADR-0029.
+`.agents/plans/fusion360-editor.md`, ADR-0029.
 
 ### 5.18 3D Model — partial
 
@@ -422,7 +421,7 @@ settings with pass catalogues, motion tracking and masking, a video
 sequencer, and scripting/add-ons with a sandboxed Python-subset
 interpreter. Blender parity checklist
 `.agents/requirements/blender.md` (731 compound boxes, flipping as
-each clause verifies); contract `.agents/notes/plans/blender-editor.md`.
+each clause verifies); contract `.agents/plans/blender-editor.md`.
 
 ### 5.19 Music — partial
 
@@ -439,7 +438,7 @@ controls, multi-device remote control, offline downloads with quality
 tiers, free and legal remote sources with licence badges, library
 health tools, and accessibility including voice commands and podcast
 transcripts. Parity 364/492 (`.agents/requirements/music.md`);
-contract `.agents/notes/plans/music-app.md`. Full MIDI parity is later
+contract `.agents/plans/music-app.md`. Full MIDI parity is later
 direction (§10).
 
 ### 5.20 Video — partial
@@ -456,7 +455,7 @@ VLC hotkeys, privacy and safety controls, effects and filters, an
 encoding matrix, and stated hard limits (DRM/EME, proprietary audio
 formats, disc protection) with live client probe verdicts and
 workarounds. Parity 382/474 (`.agents/requirements/video.md`);
-contract `.agents/notes/plans/video-player.md`.
+contract `.agents/plans/video-player.md`.
 
 ### 5.21 Problems — done
 
@@ -473,7 +472,7 @@ whois, account switching, Tailnet Lock status, route-approval readout,
 SSH-server toggle, daemon health warnings, certificate domains, and
 per-peer connection detail (direct/DERP/traffic/last-seen). Anyone
 running Dockflow can open it on any of their tailnet devices. Contract
-`.agents/notes/plans/remote-tailscale.md`, ADR-0032. A host-update
+`.agents/plans/remote-tailscale.md`, ADR-0032. A host-update
 mechanism is under review (§10).
 
 ### 5.23 Appearance, Preferences, and Layout editor — done
@@ -508,7 +507,7 @@ session cookie or a host-configured bearer token; destructive and
 secret tools are two-step confirmation-gated. Model conversations
 consume the tools through search/call meta-tools, coding agents through
 `mcpServers`, and the Assistant bridge through its payload. Contract
-`.agents/notes/plans/mcp-app-api.md`, ADR-0028.
+`.agents/plans/mcp-app-api.md`, ADR-0028.
 
 Per-user API keys (AI providers, media services) belong in the
 Keychain, encrypted per user; `.env` holds server secrets only. That
@@ -574,14 +573,14 @@ memoized; server search is debounced.
 
 Current phase: a client-working freeze until TODO reaches zero. The
 one remaining TODO is a human-run first-success check; new
-implementation waits until it clears and Patrik has tested the client
+implementation waits until it clears and the maintainer/first user has tested the client
 on judgement and input. The work list itself lives in
 `.agents/PLAN.md`; this section records the product direction that
 list implements.
 
 - **After TODO zero:** database-foundations wiring (workspace
   tenancy, identity, search projection, and the contracts in
-  `.agents/notes/plans/database-contracts.md`), then backlog
+  `.agents/plans/database-contracts.md`), then backlog
   programmes one at a time. Parity programmes are deferred until then;
   the checklists in `.agents/requirements/` remain the record.
 - **Under review, approval deferred:** the Cordis plugin system (each

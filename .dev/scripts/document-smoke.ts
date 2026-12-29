@@ -160,14 +160,14 @@ check(
   fields.length === 2 && fields.some((f) => f.name === 'full-name' && f.type === 'text'),
   fields.map((f) => `${f.name}:${f.type}`).join(', '),
 );
-const filled = await fillPdfForm(formPdf, { 'full-name': 'Patrik', agree: 'true' });
+const filled = await fillPdfForm(formPdf, { 'full-name': 'Alex', agree: 'true' });
 const filledFields = await listPdfFormFields(filled);
 check(
   'pdf-lib fill form',
-  filledFields.find((f) => f.name === 'full-name')?.value === 'Patrik' &&
+  filledFields.find((f) => f.name === 'full-name')?.value === 'Alex' &&
     filledFields.find((f) => f.name === 'agree')?.value === 'true',
 );
-const flattened = await fillPdfForm(formPdf, { 'full-name': 'Patrik' }, true);
+const flattened = await fillPdfForm(formPdf, { 'full-name': 'Alex' }, true);
 check('pdf-lib flatten form', (await listPdfFormFields(flattened)).length === 0);
 
 // Redaction

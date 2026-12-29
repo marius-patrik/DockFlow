@@ -16,7 +16,7 @@ import type {
  * rigid-body world with force fields, sphere-proxy collision,
  * iterative constraints and a bake cache. Pure and shared by the
  * server evaluation (authoritative) and the panel echo. Contract:
- * docs/plans/blender-physics.md. */
+ * .agents/plans/blender-physics.md. */
 
 export const FORCE_FIELD_TYPES: BlenderForceFieldType[] = [
   'force',

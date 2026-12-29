@@ -1,5 +1,5 @@
 /**
- * Land everything with one command (Patrik 2026-12-28: "cant you do
+ * Land everything with one command (2026-12-28: "cant you do
  * that with like one script"). Serially lands every unmerged stack
  * tip into dev through a PR:
  *
@@ -9,11 +9,11 @@
  *   bun run land --limit 5  # land at most 5 stacks
  *   bun run land --only agent/foo,agent/bar
  *   bun run land --no-cleanup --skip-verify
- *   bun run land --batches 8   # max efficiency (Patrik 2026-12-28)
+ *   bun run land --batches 8   # max efficiency (2026-12-28)
  *   bun run land --no-speculative  # serial batch order (opt out)
  *   bun run land --speculative-threshold 12
  *
- * Batch mode is the DEFAULT (Patrik 2026-12-28 efficiency): serial
+ * Batch mode is the DEFAULT (2026-12-28 efficiency): serial
  * landing under strict dev invalidates every other PR per merge and
  * each re-runs full CI (median 5.7m). Adaptive default: 1 batch per
  * ~10 tips, capped at 4 (1-2 typical — each batch is a serial CI
@@ -40,13 +40,13 @@
  *   3. verify: no conflict markers, changed JSON parses, Biome
  *      check on changed files (when available);
  *   4. push (.dev/scripts/github-push.ts) and create+merge the PR into
- *      dev via `gh` on Patrik's Mac (VM gh is unauthenticated;
+ *      dev via `gh` on the push host (VM gh is unauthenticated;
  *      local gh is used when it works). Merge commit, never squash,
  *      so stack ancestry survives. Retries the whole
  *      update-merge-push cycle if dev moved underneath;
  *   5. fetch the new origin/dev and continue with the next tip.
  *
- * Speculative by default (Patrik 2026-12-28 16:57: "waiting
+ * Speculative by default (2026-12-28 16:57: "waiting
  * isnt gonan get it done faster"; 16:58 apply improvements to
  * the process, not manual mega-batches): above the threshold
  * (default 8 ready tips) land-all graph-colours tips by changed
@@ -78,7 +78,7 @@
  * A merged batch closes its constituent PRs automatically
  * (exact recorded head sha; advanced constituents stay open),
  * and branch hygiene repeats the sweep every 30 min.
- * Stack-aware (Patrik 2026-12-28, native GitHub PR stacks,
+ * Stack-aware (2026-12-28, native GitHub PR stacks,
  * .dev/scripts/pr-stack.ts): open PRs form base-branch chains; only roots
  * (base = dev) land, bottom-up — a child tip is held (named, with its
  * parent) instead of collapsing the stack into dev over its open
@@ -260,7 +260,7 @@ const batchesRequested = batchesArg === undefined ? null : Number(batchesArg) ||
 let batches = 0; // resolved in main() once tip count is known
 const sshConfig = path.join(homedir(), '.ssh/config');
 const macHost = process.env.DOCKFLOW_PUSH_HOST ?? 'dockflow-host';
-const repoSlug = 'marius-patrik/DockFlow';
+const repoSlug = process.env.DOCKFLOW_GITHUB_REPO ?? 'marius-patrik/DockFlow';
 
 // ---------- pure conflict resolvers (unit-tested) ----------
 
@@ -997,8 +997,8 @@ async function closeBatchPr(batch: BatchResult, reason: string) {
 const supersededClosed = new Set<string>();
 
 /**
- * A merged batch supersedes its constituent PRs (Patrik
- * 2026-12-28: automatic). Close each constituent PR still open at
+ * A merged batch supersedes its constituent PRs (2026-12-28:
+ * automatic). Close each constituent PR still open at
  * the exact head sha the batch pre-merged; one that advanced since
  * has new work and stays open. Branch hygiene repeats this every
  * 30 min from the batch PR body, so a dead land-all still drains.

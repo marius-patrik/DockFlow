@@ -1,6 +1,6 @@
 /**
  * Hole + thread depth engine (Fusion parity §4, slice 28; contract
- * docs/plans/cad-hole-thread.md). Pure catalogue + resolution shared
+ * .agents/plans/cad-hole-thread.md). Pure catalogue + resolution shared
  * by the panel, the cad.holeThread.* procedures (auto-MCP) and the
  * recompute stamping that feeds the OCCT kernel. Units are mm.
  */

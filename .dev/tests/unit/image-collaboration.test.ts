@@ -104,11 +104,11 @@ describe('comments, presence, lock (§24)', () => {
       authorName: 'Ana',
       x: 1.4,
       y: -0.2,
-      body: 'Tighten this crop @owner@example.com and @patrik',
+      body: 'Tighten this crop @owner@example.com and @username',
       now,
     });
     expect(state.comments[0]).toMatchObject({ x: 1, y: 0, resolved: false });
-    expect(extractMentions(state.comments[0]!.body)).toEqual(['owner@example.com', 'patrik']);
+    expect(extractMentions(state.comments[0]!.body)).toEqual(['owner@example.com', 'username']);
     state = replyToComment(state, 'c-1', {
       id: 'r-1',
       authorId: 'owner-1',

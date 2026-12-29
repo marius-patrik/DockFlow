@@ -93,7 +93,7 @@ describe('UX checklist F (§21 trust, §23 measurement)', () => {
     expect(
       validateHeuristicReview({
         date: '2026-12-28',
-        reviewer: 'Percy',
+        reviewer: 'Alex',
         findings: [{ heuristic: 1, box: 'Show sync state in status bar' }],
       }),
     ).toEqual([]);
