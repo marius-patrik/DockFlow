@@ -235,9 +235,13 @@ checked — that is the flip condition for these boxes).
   diagrams, tables, sites) in one switcher (`mod+tab`-style hold UI).
   (MRU hold switcher lists open panels most-recent-first; favourites
   pin to the top in MRU order, toggled by star button or F while
-  open, persisted — `src/lib/switcher/`, unit-tested. Remaining:
-  closed-entity recents — files/chats/diagrams/tables/sites not
-  currently open as panels.)
+  open, persisted — `src/lib/switcher/`, unit-tested. Closed recent
+  files (persisted recent-files, already-open excluded) and Agent
+  conversations (local mirror, selected/archived/trashed excluded)
+  now follow the open panels in the same switcher, reopen on commit,
+  and favourite/pin like panels — `buildSwitcherCandidates`,
+  unit-tested. Remaining: closed diagrams/tables/sites, which have
+  no recents registry yet.)
 - [x] **P1** Settings discoverability: every setting searchable by synonym
   ("dark", "font size", "dock"), deep-linkable, "changed from default"
   indicator + per-setting reset.

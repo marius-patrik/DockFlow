@@ -494,6 +494,9 @@ export default {
     unsaved: 'Unsaved changes',
     favourite: 'Add to favourites',
     unfavourite: 'Remove from favourites',
+    recentFile: 'Recent file',
+    recentChat: 'Recent chat',
+    untitledChat: 'Untitled conversation',
   },
   pcbCanvas: {
     title: 'Canvas',

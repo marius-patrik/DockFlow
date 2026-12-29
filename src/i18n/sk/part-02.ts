@@ -494,6 +494,9 @@ export default {
     unsaved: 'Neuložené zmeny',
     favourite: 'Pridať do obľúbených',
     unfavourite: 'Odobrať z obľúbených',
+    recentFile: 'Nedávny súbor',
+    recentChat: 'Nedávna konverzácia',
+    untitledChat: 'Konverzácia bez názvu',
   },
   pcbCanvas: {
     title: 'Plátno',

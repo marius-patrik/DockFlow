@@ -6,10 +6,18 @@ import { TruncatedText } from '@/components/TruncatedText';
 import { Button } from '@/components/ui/button';
 import { editorInTabOrder } from '@/lib/editor-tab-cycle';
 import { useKeyCommand } from '@/lib/keybindings';
-import { activatePanelById, panelTitle, pathFromPanelId } from '@/lib/layout';
+import { loadMirror, saveMirror } from '@/components/agent/api';
+import {
+  activatePanelById,
+  openFileInEditor,
+  openPanel,
+  panelTitle,
+  pathFromPanelId,
+} from '@/lib/layout';
 import { cycleMruIndex } from '@/lib/mru-tabs';
 import { loadSwitcherFavourites } from '@/lib/switcher/load-switcher-favourites';
-import { orderSwitcherCandidates } from '@/lib/switcher/order-switcher-candidates';
+import { buildSwitcherCandidates } from '@/lib/switcher/build-switcher-candidates';
+import type { SwitcherCandidate } from '@/lib/switcher/switcher-candidate';
 import { saveSwitcherFavourites } from '@/lib/switcher/save-switcher-favourites';
 import { toggleSwitcherFavourite } from '@/lib/switcher/toggle-switcher-favourite';
 import { useAppStore } from '@/store/app-store';
@@ -19,14 +27,16 @@ import { useAppStore } from '@/store/app-store';
  * style, general to every profile: hold the modifier and keep tapping
  * Tab to cycle the highlight through open panels most-recent-first;
  * releasing the modifier (or Enter / click) activates the highlighted
- * panel, Esc cancels. Favourites (star button or F while open) pin
- * to the top in MRU order and persist. Commands are rebindable in
+ * panel, Esc cancels. Closed recent files and Agent conversations
+ * follow the open panels and reopen on commit. Favourites (star
+ * button or F while open) pin to the top and persist. Commands are
+ * rebindable in
  * Settings → Keybindings like every other command.
  */
 export function MruSwitcher() {
   const { t } = useTranslation();
   const dirtyFiles = useAppStore((state) => state.dirtyFiles);
-  const [candidates, setCandidates] = useState<string[] | null>(null);
+  const [candidates, setCandidates] = useState<SwitcherCandidate[] | null>(null);
   const [index, setIndex] = useState(0);
   const [favourites, setFavourites] = useState<string[]>(loadSwitcherFavourites);
   const stateRef = useRef({ candidates, index, favourites });
@@ -41,8 +51,13 @@ export function MruSwitcher() {
   const commit = useCallback(() => {
     const { candidates: list, index: selected } = stateRef.current;
     setCandidates(null);
-    const id = list?.[selected];
-    if (id) activatePanelById(id);
+    const row = list?.[selected];
+    if (!row) return;
+    if (row.kind === 'file') openFileInEditor(row.target, { permanent: true });
+    else if (row.kind === 'chat') {
+      saveMirror({ selectedId: Number(row.target) });
+      openPanel('agent');
+    } else activatePanelById(row.target);
   }, []);
 
   const cycle = useCallback((delta: number) => {
@@ -52,12 +67,19 @@ export function MruSwitcher() {
       return;
     }
     const store = useAppStore.getState();
-    const next = orderSwitcherCandidates(
-      store.panelIds,
-      store.panelMru,
-      store.activePanelId,
-      stateRef.current.favourites,
-    );
+    const mirror = loadMirror();
+    const next = buildSwitcherCandidates({
+      openIds: store.panelIds,
+      mru: store.panelMru,
+      activeId: store.activePanelId,
+      favourites: stateRef.current.favourites,
+      recentFiles: store.recentFiles,
+      openFiles: store.openFiles,
+      conversations: mirror.conversations
+        .filter((conversation) => !conversation.archivedAt && !conversation.deletedAt)
+        .map((conversation) => ({ id: conversation.id, title: conversation.title })),
+      selectedConversationId: mirror.selectedId,
+    });
     if (next.length === 0) return;
     setCandidates(next);
     setIndex(delta < 0 ? next.length - 1 : 0);
@@ -121,8 +143,8 @@ export function MruSwitcher() {
       } else if (event.key.toLowerCase() === 'f' && !event.metaKey && !event.ctrlKey) {
         event.preventDefault();
         event.stopPropagation();
-        const id = stateRef.current.candidates?.[stateRef.current.index];
-        if (id) toggleFavourite(id);
+        const row = stateRef.current.candidates?.[stateRef.current.index];
+        if (row) toggleFavourite(row.id);
       } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault();
         event.stopPropagation();
@@ -146,10 +168,17 @@ export function MruSwitcher() {
       className="fixed left-1/2 top-[12%] z-[90] w-[min(30rem,calc(100vw-2rem))] -translate-x-1/2 overflow-hidden rounded-[var(--palette-radius,var(--dialog-radius))] border border-border bg-popover text-popover-foreground shadow-[var(--palette-shadow,var(--dialog-shadow))]"
     >
       <ul className="max-h-[50vh] overflow-y-auto p-1">
-        {candidates.map((id, i) => {
-          const path = pathFromPanelId(id);
+        {candidates.map((row, i) => {
+          const id = row.id;
+          const path = row.kind === 'panel' ? pathFromPanelId(id) : null;
           const dirty = path ? Boolean(dirtyFiles[path]) : false;
           const favourite = favourites.includes(id);
+          const label =
+            row.kind === 'panel'
+              ? panelTitle(id)
+              : row.label ||
+                t('mruSwitcher.untitledChat', { defaultValue: 'Untitled conversation' });
+          const detail = row.kind === 'file' ? row.detail : path;
           return (
             <li
               key={id}
@@ -166,10 +195,17 @@ export function MruSwitcher() {
                 onMouseEnter={() => setIndex(i)}
                 onClick={commit}
               >
-                <TruncatedText text={panelTitle(id)} className="flex-1" />
-                {path ? (
+                <TruncatedText text={label} className="flex-1" />
+                {row.kind !== 'panel' ? (
+                  <span className="shrink-0 text-xs text-muted-foreground">
+                    {t(row.kind === 'file' ? 'mruSwitcher.recentFile' : 'mruSwitcher.recentChat', {
+                      defaultValue: row.kind === 'file' ? 'Recent file' : 'Recent chat',
+                    })}
+                  </span>
+                ) : null}
+                {detail ? (
                   <TruncatedText
-                    text={path}
+                    text={detail}
                     className="max-w-[55%] text-xs text-muted-foreground"
                   />
                 ) : null}
