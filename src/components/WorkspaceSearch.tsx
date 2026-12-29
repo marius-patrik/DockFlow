@@ -61,7 +61,7 @@ export function WorkspaceSearchResults({
   replacePreview?:
     | {
         replacement: string;
-        onReplaceSingle?: (result: SearchMatchResult) => undefined | undefined;
+        onReplaceSingle?: (result: SearchMatchResult) => void | undefined;
       }
     | undefined;
 }) {

@@ -36,7 +36,7 @@ updated: 2026-12-29
 
 | Item | Priority | Active | Branch | Files | Status/counts |
 |---|---|---|---|---|---|
-| 1. Close UX checklist section: production-grade bar | P0 | no | — | `.agents/notes/requirements/ux.md` | 1 open box: first-success guided human run (headless timed, script 8/8 criteria met) · Issue #206 |
+| 1. Close UX checklist section: production-grade bar | P0 | no | — | `.agents/notes/requirements/ux.md` | 1 open box: first-success guided human run re-run after verdict fixes landed (account/settings/tabs/explorer/search/picker/vector/diagram/palette/tabbar/wallpaper/profile); headless timed, script 8/8 criteria met · Issue #206 |
 | 2. GitHub sign-in gh device flow option | P0 | no | — | `.agents/notes/plans/github-without-gh-cli.md` | Support all options, current flow kept · Issue #509 |
 | 3. GitHub sign-in PAT option | P0 | no | — | `.agents/notes/plans/github-without-gh-cli.md` | Support all options · Issue #509 |
 | 4. GitHub sign-in own OAuth app | P0 | no | — | `.agents/notes/plans/github-without-gh-cli.md` | Support all options (own OAuth public client_id, PAT, gh device flow) · Issue #509 |
