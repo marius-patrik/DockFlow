@@ -12,7 +12,7 @@ updated: 2026-12-29
 
 ## What this is
 
-Dockflow: desktop-style web app for anyone (Tauri native shell in `apps/native/`, never Electron), AGPL-3.0-only (`LICENSE`; dual licence later), public repo. Agents/dev run on a development VM; the live client is served from the configured serving host (`.dev/ops/host/`, tailnet-only via Tailscale Serve where configured), auto-updating to `origin/dev`. Landing rules: § Landing.
+Dockflow: desktop-style web app for anyone (Tauri native shell in `apps/native/`, never Electron; Rust CLI bootstrap in `apps/cli/` with clap, Rust TUI bootstrap in `apps/tui/` with ratatui), AGPL-3.0-only (`LICENSE`; dual licence later), public repo. Agents/dev run on a development VM; the live client is served from the configured serving host (`.dev/ops/host/`, tailnet-only via Tailscale Serve where configured), auto-updating to `origin/dev`. Landing rules: § Landing.
 
 ## Stack
 
@@ -55,7 +55,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
   reports, raw evidence dumps or superseded sections in artefacts — git
   history is the record. Stale/negative framing gets rewritten in the same
   change, never appended to. Agents apply this by judgement in the same change; no string-matching gate.
-- **`.agents/PLAN.md` is the canonical work list** (root `PLAN.md` symlink): TODO, BACKLOG and DECISIONS are sections in one file, each section containing only its table, all frontmatter (rules + orchestration) at the top. Columns Item (number merged in, `1. Name`) | Priority | Active | Branch | Files | Status/counts — no Section column, the PLAN section is the section. Section rule: DECISIONS = decisions awaiting the maintainer (planning is TODO only while the plan is being written; plan written + approval pending carries the `Needs maintainer approval — do not implement until approved` marker, Active: no, and lives in DECISIONS — gate-enforced); TODO = fixes, audits, infra, landing, verification and completing/repairing already-implemented surfaces, client fully working — all planned fixes get done and nothing new is started, then the maintainer/first user tests the client — freeze until TODO zero; BACKLOG = everything else: new implementation, new apps/parity, new features and plans for new things, carrying the `New implementation — BACKLOG until TODO fixes clear` marker, Active: no, gate-enforced — backlog rows move into TODO one programme at a time only after TODO clears and the maintainer/first user has tested the client, marker off same-change. Priority P0/P1/P2/P3 shared; rows order within each section by priority band, then dependency/efficiency sequence (unblockers and near-complete work first, programme groups together, separate tracks last in their band — sequence in PLAN frontmatter Order), and a new/moved row inserts at its sequence position; numbers are sequential position 1..N in file order across all sections (every add/remove/move/reorder renumbers same-change via `bun run plan:renumber`). Every completion/merge/request/decision updates the owning PLAN row same-change; todo answers read PLAN complete, no sample. Active: yes only with live evidence (existing Branch or open PR linked in Status/counts), otherwise Active: no + Branch: —. **One row is one task**: no umbrella, programme or consolidated rows in any section — a row names one deliverable one agent can finish and verify, anything bigger explodes into constituent task rows same-change; Item titles stay short and list-free (gate: at most 72 characters, no semicolon list), detail in Status/counts. Merge driver renumbers on merge; merge-artefacts gate enforces section placement, sequential 1..N, active-with-evidence and single-task titles.
+- **`.agents/PLAN.md` is the canonical work list** (root `PLAN.md` symlink): TODO, BACKLOG and DECISIONS are sections in one file, each section containing only its table, all frontmatter (rules + orchestration) at the top. Columns Item (number merged in, `1. Name`) | Priority | Active | Branch | Files | Status/counts — no Section column, the PLAN section is the section. Section rule: TODO = everything that is not editor parity checklist work, explicitly later work (companion browser extension, hosted instance, dual licence), or approval-gated, whatever its priority; BACKLOG = editor parity checklist work plus explicitly later work, carrying the `Editor parity checklist — BACKLOG` or `Later — BACKLOG` marker, Active: no, gate-enforced; DECISIONS = decisions awaiting the maintainer (planning is TODO only while the plan is being written; plan written + approval pending carries the `Needs maintainer approval — do not implement until approved` marker, Active: no, and lives in DECISIONS — gate-enforced). Priority P0/P1/P2/P3 shared; rows order within each section by priority band, then dependency/efficiency sequence (unblockers and near-complete work first, programme groups together, separate tracks last in their band — sequence in PLAN frontmatter Order), and a new/moved row inserts at its sequence position; numbers are sequential position 1..N in file order across all sections (every add/remove/move/reorder renumbers same-change via `bun run plan:renumber`). Every completion/merge/request/decision updates the owning PLAN row same-change; todo answers read PLAN complete, no sample. Active: yes only with live evidence (existing Branch or open PR linked in Status/counts), otherwise Active: no + Branch: —. **One row is one task**: no umbrella, programme or consolidated rows in any section — a row names one deliverable one agent can finish and verify, anything bigger explodes into constituent task rows same-change; Item titles stay short and list-free (gate: at most 72 characters, no semicolon list), detail in Status/counts. Merge driver renumbers on merge; merge-artefacts gate enforces section placement, sequential 1..N, active-with-evidence and single-task titles.
 - **Entire app API as MCP**: AI features work by
   exposing the whole app API (tRPC procedures + panel actions) as an MCP
   server; agents get exactly human-level control through the same API,
@@ -214,8 +214,8 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
 - Parity: Sheet/Slide/Document (Office), Database, KiCad PCB,
   Blender 3D, Fusion 360 CAD — implemented requirements and checklists in `.agents/notes/requirements/`,
   detailed future slice plans in `.agents/notes/plans/` (`kicad-editor`, `blender-editor`, `fusion360-editor`),
-  inventories in `.agents/notes/requirements/parity-status.md` (deferred under the
-  freeze, PLAN BACKLOG). Parity means every checklist
+  inventories in `.agents/notes/requirements/parity-status.md` (editor parity
+  checklist work lives in PLAN BACKLOG; everything else is TODO). Parity means every checklist
   box checked + verified. KiCad stack Clipper2/custom router/ngspice/three.js/OCCT,
   `kicad.*` auto-MCP, `.dev/scripts/kicad-smoke.ts`; Blender server-side `packages/client/src/lib/blender/`;
   Fusion OCCT worker. Document includes code mode + content
@@ -384,8 +384,8 @@ Full list with mechanisms: [`.agents/notes/requirements/gotchas.md`](notes/requi
   up, and verified live on the client. Production is capped by landing
   rate: a new slice starts only when WIP (unmerged slice branches) is under
   the cap in `.dev/scripts/dispatch.ts`; max load means max landed, not max
-  started. Freeze until TODO zero (PLAN rule above): no new implementation
-  starts while TODO fix work remains.
+  started. Editor parity checklist work stays in BACKLOG (PLAN rule above);
+  everything else is TODO.
 - **Hygiene is automatic:** merged branches and their clean worktrees are
   deleted, superseded branches closed out, local branches always match
   GitHub — every commit pushed straight to GitHub, enforced by
@@ -405,7 +405,7 @@ human only for irreversible risk.
   agent drafts). Never edit gates, CI, `.dev/tests/acceptance/` to make your own
   change pass. PR use and external-PR approval: § Landing.
 - **Capacity:** coordinators keep running at the load-aware cap (default
-  8/VM) within the freeze and the landing WIP cap, refill in the same turn a
+  8/VM) within the PLAN section rule and the landing WIP cap, refill in the same turn a
   slot finishes, and partition work by files so slices land without
   colliding. `bun .dev/scripts/dispatch.ts --check --running <n>` exits 1 with
   concrete refill assignments while below cap. Status counts are measured

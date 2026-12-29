@@ -1,9 +1,8 @@
 # Improvements — current candidates
 
-`.agents/PLAN.md` is the canonical queue: TODO holds the freeze work
-(first-success human run), everything else is BACKLOG until TODO is
-zero and the maintainer has tested the client, and DECISIONS holds
-approval-gated rows. This file keeps only improvement candidates that
+`.agents/PLAN.md` is the canonical queue: TODO holds everything
+except editor parity checklist work, BACKLOG holds editor parity
+checklist work only, and DECISIONS holds approval-gated rows. This file keeps only improvement candidates that
 are not yet PLAN rows; when one starts, it becomes a PLAN row (plus a
 plan/contract in `.agents/notes/plans/` where needed) and leaves here.
 
@@ -16,7 +15,7 @@ global toolbar; app search inputs are a separate preference),
 direct-push `dev`, CI green with defect counts at zero and no
 budgets/baselines/ratchets — measure and report real numbers.
 
-## Candidates (BACKLOG, in rough order)
+## Candidates (not yet PLAN rows, in rough order)
 
 1. **Customisation matrix completion.** Fonts, editor cursor, motion
    scale, panel status items, notification placement/duration and

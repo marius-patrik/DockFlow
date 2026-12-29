@@ -53,10 +53,23 @@ export const isPlanPath = (p: string) =>
 export const NEEDS_MAINTAINER_APPROVAL_MARKER =
   'Needs maintainer approval — do not implement until approved';
 
-export const NEW_IMPLEMENTATION_MARKER = 'New implementation — BACKLOG until TODO fixes clear';
+export const EDITOR_PARITY_MARKER = 'Editor parity checklist — BACKLOG';
+export const BACKLOG_LATER_MARKER = 'Later — BACKLOG';
 
-export function todoRowIsNewImplementation(cells: string[]): boolean {
-  return (cells[5] ?? '').includes(NEW_IMPLEMENTATION_MARKER);
+/** Pre-2026-12-29 marker, recognised so old branches merge into BACKLOG. */
+const LEGACY_BACKLOG_MARKER = 'New implementation — BACKLOG until TODO fixes clear';
+
+export function todoRowIsEditorParity(cells: string[]): boolean {
+  const status = cells[5] ?? '';
+  return status.includes(EDITOR_PARITY_MARKER) || status.includes(LEGACY_BACKLOG_MARKER);
+}
+
+export function todoRowIsBacklogLater(cells: string[]): boolean {
+  return (cells[5] ?? '').includes(BACKLOG_LATER_MARKER);
+}
+
+export function todoRowIsBacklog(cells: string[]): boolean {
+  return todoRowIsEditorParity(cells) || todoRowIsBacklogLater(cells);
 }
 
 export function todoRowNeedsMaintainerApproval(cells: string[]): boolean {
@@ -68,26 +81,20 @@ export function todoRowNeedsMaintainerApproval(cells: string[]): boolean {
 }
 
 /**
- * Section rule (2026-12-28): DECISIONS holds decisions awaiting
- * the owner (every approval-marker row, whatever its priority), BACKLOG
- * holds new implementation (marker rows, 17:09 CET: fixes first,
- * nothing new started until TODO clears and the owner tests the client),
- * frozen parity plus every P2/P3 row, TODO holds fixes/audits/infra/
- * landing/verification/completing implemented surfaces and the rest
- * (P0/P1 active/priority work). With no Section column, a P0/P1 row's
- * home is whichever section it already lives in; only P2/P3 rows are
- * forced to BACKLOG and approval-marker rows to DECISIONS. Numbers
- * are sequential position 1..N in file order across all sections
- * (2026-12-28): every add/remove/move/reorder
- * renumbers in the same change (`bun run plan:renumber`); the
- * merge-artefacts gate enforces it.
+ * Section rule (2026-12-29): TODO holds everything that is not editor
+ * parity checklist work, explicitly later work, or approval-gated,
+ * whatever its priority. BACKLOG holds editor parity checklist rows
+ * and explicitly later rows (marker rows).
+ * DECISIONS holds decisions awaiting the owner (every approval-marker
+ * row, whatever its priority). Numbers are sequential position 1..N in
+ * file order across all sections (2026-12-28): every
+ * add/remove/move/reorder renumbers in the same change
+ * (`bun run plan:renumber`); the merge-artefacts gate enforces it.
  */
-export function todoSectionForRow(cells: string[], current: PlanSection = 'TODO'): PlanSection {
+export function todoSectionForRow(cells: string[], _current: PlanSection = 'TODO'): PlanSection {
   if (todoRowNeedsMaintainerApproval(cells)) return 'DECISIONS';
-  if (todoRowIsNewImplementation(cells)) return 'BACKLOG';
-  const priority = cells[1];
-  if (priority === 'P2' || priority === 'P3') return 'BACKLOG';
-  return current === 'BACKLOG' ? 'TODO' : current;
+  if (todoRowIsBacklog(cells)) return 'BACKLOG';
+  return 'TODO';
 }
 
 /** Legacy split-file home for a row, kept for old-branch merges. */
@@ -188,8 +195,8 @@ export function mergeTodoRowsWithSections(
       unionValues(cs.map((c) => c[4] ?? '')),
       status,
     ];
-    // Approval/new-implementation marker rows are never active work.
-    if (todoRowNeedsMaintainerApproval(cells) || todoRowIsNewImplementation(cells)) cells[2] = 'no';
+    // Approval/backlog marker rows are never active work.
+    if (todoRowNeedsMaintainerApproval(cells) || todoRowIsBacklog(cells)) cells[2] = 'no';
     return {
       first,
       section: todoSectionForRow(cells, rows[0]!.section),
