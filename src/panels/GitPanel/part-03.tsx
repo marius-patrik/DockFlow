@@ -162,7 +162,11 @@ export function DiffView({ selected, view }: { selected: SelectedDiff; view: 'si
           >
             {(hunks) => hunks.map((hunk) => <Hunk key={hunk.content} hunk={hunk} />)}
           </Diff>
-          <HunkReview path={selected.path} staged={selected.staged} ignoreWhitespace={ignoreWhitespace} />
+          <HunkReview
+            path={selected.path}
+            staged={selected.staged}
+            ignoreWhitespace={ignoreWhitespace}
+          />
         </div>
       </ScrollArea>
     );

@@ -678,7 +678,7 @@ export function SourceControl({
                   amend.mutate(message.trim() ? { message: message.trim() } : undefined)
                 }
               >
-                Amend last commit
+                {t('contextBus.amendCommit')}
               </Button>
               <Button
                 size="sm"
@@ -699,7 +699,7 @@ export function SourceControl({
                   undoCommit.mutate();
                 }}
               >
-                Undo last commit
+                {t('contextBus.undoCommit')}
               </Button>
             </div>
           </div>
@@ -733,37 +733,37 @@ export function SourceControl({
                           className="flex min-w-0 items-stretch gap-2 rounded-md px-2 py-1.5 hover:bg-accent"
                         >
                           {historyGraph ? (
-                          <span
-                            aria-hidden
-                            data-commit-graph
-                            className="relative shrink-0"
-                            style={{ width: `${laneWidth * 12}px` }}
-                          >
-                            {row?.throughLanes.map((lane) => (
-                              <span
-                                key={lane}
-                                className="absolute top-0 bottom-0 w-px bg-border"
-                                style={{ left: `${lane * 12 + 5}px` }}
-                              />
-                            ))}
-                            {row && row.parentLane !== null ? (
-                              <span
-                                className="absolute top-1/2 bottom-0 w-px bg-border"
-                                style={{ left: `${row.parentLane * 12 + 5}px` }}
-                              />
-                            ) : null}
-                            {row?.mergeLanes.map((lane) => (
-                              <span
-                                key={`merge-${lane}`}
-                                className="absolute top-1/2 bottom-0 w-px bg-border"
-                                style={{ left: `${lane * 12 + 5}px` }}
-                              />
-                            ))}
                             <span
-                              className="absolute top-1/2 size-2 -translate-y-1/2 rounded-full bg-primary"
-                              style={{ left: `${(row?.lane ?? 0) * 12 + 2}px` }}
-                            />
-                          </span>
+                              aria-hidden
+                              data-commit-graph
+                              className="relative shrink-0"
+                              style={{ width: `${laneWidth * 12}px` }}
+                            >
+                              {row?.throughLanes.map((lane) => (
+                                <span
+                                  key={lane}
+                                  className="absolute top-0 bottom-0 w-px bg-border"
+                                  style={{ left: `${lane * 12 + 5}px` }}
+                                />
+                              ))}
+                              {row && row.parentLane !== null ? (
+                                <span
+                                  className="absolute top-1/2 bottom-0 w-px bg-border"
+                                  style={{ left: `${row.parentLane * 12 + 5}px` }}
+                                />
+                              ) : null}
+                              {row?.mergeLanes.map((lane) => (
+                                <span
+                                  key={`merge-${lane}`}
+                                  className="absolute top-1/2 bottom-0 w-px bg-border"
+                                  style={{ left: `${lane * 12 + 5}px` }}
+                                />
+                              ))}
+                              <span
+                                className="absolute top-1/2 size-2 -translate-y-1/2 rounded-full bg-primary"
+                                style={{ left: `${(row?.lane ?? 0) * 12 + 2}px` }}
+                              />
+                            </span>
                           ) : null}
                           <span className="min-w-0">
                             <span className="block truncate text-sm">{item.message}</span>
