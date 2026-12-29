@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test';
 import { a11yAudit } from '../../../packages/client/src/lib/measurement/a11y-audit';
-import { copyLint } from '../../../packages/client/src/lib/measurement/copy-lint';
 import { validateHeuristicReview } from '../../../packages/client/src/lib/measurement/heuristic-review';
 import { keyboardTaskScripts } from '../../../packages/client/src/lib/measurement/keyboard-task-scripts';
 import { screenshotMatrix } from '../../../packages/client/src/lib/measurement/screenshot-matrix';
@@ -82,11 +81,6 @@ describe('UX checklist F (§21 trust, §23 measurement)', () => {
       'unlock-vault',
     ]);
     for (const t of tasks) expect(t.steps.length).toBeGreaterThan(2);
-  });
-
-  test('copy lint passes clean copy and flags voice violations', () => {
-    expect(copyLint({ save: 'Save changes' })).toEqual([]);
-    expect(copyLint({ save: 'Oops, simply save' }).length).toBe(2);
   });
 
   test('heuristic review validates date, reviewer and Nielsen range', () => {

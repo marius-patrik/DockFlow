@@ -21,6 +21,8 @@ import { siGithub } from '@/lib/brand-icons';
 import { writeClipboardText } from '@/lib/clipboard';
 import { BrandIcon } from '@/lib/file-icons';
 import { normalizeGithubHostname } from '@/lib/github-enterprise';
+import { githubPatCreateUrl } from '@/lib/github-pat/github-pat-create-url';
+import { normalizeGithubPat } from '@/lib/github-pat/normalize-github-pat';
 import { flowProgress } from '@/lib/multi-step-flow/flow-progress';
 import { githubConnectStepId } from '@/lib/multi-step-flow/github-connect-step-id';
 import { previousStepId } from '@/lib/multi-step-flow/previous-step-id';
@@ -48,6 +50,9 @@ export function GitHubConnectDialog({
   const [cancelled, setCancelled] = useState(false);
   const [hostname, setHostname] = useState('github.com');
   const [hostnameError, setHostnameError] = useState<string | null>(null);
+  const [method, setMethod] = useState<'device' | 'pat'>('device');
+  const [pat, setPat] = useState('');
+  const [patError, setPatError] = useState<string | null>(null);
   const startedRef = useRef(false);
   const toastedLoginRef = useRef<string | null>(null);
 
@@ -67,6 +72,21 @@ export function GitHubConnectDialog({
       onSuccess: (data) => {
         queryClient.setQueryData(trpc.githubAuth.status.queryKey(), data);
       },
+    }),
+  );
+  const connectPat = useMutation(
+    trpc.githubAuth.connectPat.mutationOptions({
+      onSuccess: (data) => {
+        queryClient.setQueryData(trpc.githubAuth.status.queryKey(), data);
+        if (data.state === 'connected') {
+          setPat('');
+          setPatError(null);
+          invalidate();
+        } else {
+          setPatError(data.error);
+        }
+      },
+      onError: (error) => setPatError(error.message),
     }),
   );
   const cancel = useMutation(
@@ -254,6 +274,17 @@ export function GitHubConnectDialog({
                         hostname: data?.hostname,
                       })}
                 </span>
+                {data?.authMethod ? (
+                  <span className="text-xs text-muted-foreground">
+                    {t(
+                      data.authMethod === 'pat'
+                        ? 'repository.connectDialog.methodPat'
+                        : data.authMethod === 'oauth'
+                          ? 'repository.connectDialog.methodOauth'
+                          : 'repository.connectDialog.methodDevice',
+                    )}
+                  </span>
+                ) : null}
                 {data?.scopes ? (
                   <span className="text-xs text-muted-foreground">
                     {t('repository.connectDialog.scopes', { scopes: data.scopes })}
@@ -282,6 +313,14 @@ export function GitHubConnectDialog({
                 setHostname(next);
                 setHostnameError(null);
               }}
+              method={method}
+              onMethodChange={setMethod}
+              pat={pat}
+              patError={patError}
+              onPatChange={(next) => {
+                setPat(next);
+                setPatError(null);
+              }}
             />
           </div>
         ) : (
@@ -297,6 +336,14 @@ export function GitHubConnectDialog({
               onHostnameChange={(next) => {
                 setHostname(next);
                 setHostnameError(null);
+              }}
+              method={method}
+              onMethodChange={setMethod}
+              pat={pat}
+              patError={patError}
+              onPatChange={(next) => {
+                setPat(next);
+                setPatError(null);
               }}
             />
           </div>
@@ -330,7 +377,7 @@ export function GitHubConnectDialog({
                 {t('repository.connectDialog.close')}
               </Button>
               <Button
-                disabled={start.isPending}
+                disabled={start.isPending || connectPat.isPending}
                 onClick={() => {
                   let normalized: string;
                   try {
@@ -346,13 +393,30 @@ export function GitHubConnectDialog({
                   }
                   setHostname(normalized);
                   setCancelled(false);
+                  if (method === 'pat') {
+                    try {
+                      normalizeGithubPat(pat);
+                    } catch (error) {
+                      setPatError(
+                        error instanceof Error
+                          ? error.message
+                          : t('repository.connectDialog.patInvalid'),
+                      );
+                      document.getElementById('github-pat')?.focus();
+                      return;
+                    }
+                    connectPat.mutate({ token: pat.trim(), hostname: normalized });
+                    return;
+                  }
                   start.mutate({ hostname: normalized });
                 }}
               >
                 <RefreshCw className="size-4" />
-                {state === 'not-connected'
-                  ? t('repository.connectDialog.title')
-                  : t('repository.connectDialog.tryAgain')}
+                {method === 'pat'
+                  ? t('repository.connectDialog.connectWithPat')
+                  : state === 'not-connected'
+                    ? t('repository.connectDialog.title')
+                    : t('repository.connectDialog.tryAgain')}
               </Button>
             </>
           )}
@@ -371,10 +435,20 @@ function HostnameField({
   hostname,
   hostnameError,
   onHostnameChange,
+  method,
+  onMethodChange,
+  pat,
+  patError,
+  onPatChange,
 }: {
   hostname: string;
   hostnameError: string | null;
   onHostnameChange: (hostname: string) => void;
+  method: 'device' | 'pat';
+  onMethodChange: (method: 'device' | 'pat') => void;
+  pat: string;
+  patError: string | null;
+  onPatChange: (pat: string) => void;
 }) {
   const { t } = useTranslation();
   return (
@@ -406,6 +480,65 @@ function HostnameField({
           {hostnameError}
         </p>
       ) : null}
+      <fieldset className="grid gap-1.5">
+        <legend className="text-sm font-medium">{t('repository.connectDialog.method')}</legend>
+        <div className="flex gap-2">
+          <Button
+            size="sm"
+            variant={method === 'device' ? 'default' : 'outline'}
+            aria-pressed={method === 'device'}
+            onClick={() => onMethodChange('device')}
+          >
+            {t('repository.connectDialog.methodDevice')}
+          </Button>
+          <Button
+            size="sm"
+            variant={method === 'pat' ? 'default' : 'outline'}
+            aria-pressed={method === 'pat'}
+            onClick={() => onMethodChange('pat')}
+          >
+            {t('repository.connectDialog.methodPat')}
+          </Button>
+        </div>
+      </fieldset>
+      {method === 'pat' ? (
+        <div className="grid gap-1.5">
+          <Label htmlFor="github-pat">
+            {t('repository.connectDialog.patLabel')}
+            <span aria-hidden="true" className="text-destructive">
+              {' *'}
+            </span>
+          </Label>
+          <Input
+            id="github-pat"
+            type="password"
+            value={pat}
+            onChange={(event) => onPatChange(event.target.value)}
+            placeholder="github_pat_…"
+            autoComplete="off"
+            spellCheck={false}
+            aria-required="true"
+            aria-invalid={patError ? 'true' : undefined}
+            aria-describedby={patError ? 'github-pat-error' : 'github-pat-hint'}
+          />
+          <p id="github-pat-hint" className="text-xs text-muted-foreground">
+            {t('repository.connectDialog.patHint')}{' '}
+            <a
+              className="underline"
+              href={githubPatCreateUrl(hostname.trim() || 'github.com')}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {t('repository.connectDialog.patCreate')}
+            </a>
+          </p>
+          {patError ? (
+            <p id="github-pat-error" role="alert" className="text-sm text-destructive">
+              {patError}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
       <MultiStepSummary
         title={t('multiStepFlow.summaryTitle')}
         rows={[
@@ -415,7 +548,10 @@ function HostnameField({
           },
           {
             label: t('repository.connectDialog.summaryAuthorisation'),
-            value: t('repository.connectDialog.summaryAuthorisationValue'),
+            value:
+              method === 'pat'
+                ? t('repository.connectDialog.methodPat')
+                : t('repository.connectDialog.summaryAuthorisationValue'),
           },
           {
             label: t('repository.connectDialog.summaryToken'),

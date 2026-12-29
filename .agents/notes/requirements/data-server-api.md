@@ -62,10 +62,11 @@ its operator chooses.
   embedded PostgreSQL cluster keeps its data in `.postgres-data/`.
   Schema changes ship through Drizzle; production migrations use
   generate + migrate with expand–contract changes.
-- Per-user API keys (AI providers, media services) belong in the
-  Keychain, encrypted per user; `.env` holds server secrets only.
-  That wiring is backlog direction; today provider keys are host
-  configuration.
+- Per-user API keys (AI providers, media services) live in Keychain
+  → Service keys (`service_keys` table, encrypted per account,
+  status-only API, plan `service-keys.md`); `.env` holds server
+  secrets only, with env keys as host fallback where a service has
+  one.
 
 ## Configuration
 

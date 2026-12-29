@@ -299,7 +299,7 @@ CREATE POLICY tenant_isolation ON nodes
   Postgres, fresh non-owner NOBYPASSRLS role): membership inside
   policies is answered by the SECURITY DEFINER helper
   `dockflow_private.has_workspace_role` (`packages/server/src/db/rls-helpers.ts`,
-  migration `0008_workspace_rls_helpers`), because a policy subquery
+  migration `0009_workspace_rls_helpers`), because a policy subquery
   on `workspace_members` recurses infinitely; invite acceptance
   exposes exactly the presented token hash via the
   `app.invite_token_hash` GUC. Composite-FK cases arrive with

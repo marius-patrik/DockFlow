@@ -11,7 +11,7 @@ const root = path.resolve(import.meta.dir, '../../..');
 const TOKENS = ['--icon-size-sm', '--icon-size', '--icon-size-lg'];
 
 function sourceFiles(): string[] {
-  return globSync('{src,profiles,.data/resourcepacks}/**/*.{ts,tsx,css,json,yaml}', {
+  return globSync('{packages/client/src,.data/resourcepacks}/**/*.{ts,tsx,css,json,yaml}', {
     cwd: root,
   }).filter(
     (file) => !file.includes('components/hairline/') && !file.includes('components/react-bits/'),
@@ -42,7 +42,9 @@ describe('icon size tokens', () => {
 
   test('no surface-specific variable, scaled token or non-canonical literal returns', () => {
     const offenders: string[] = [];
-    for (const file of sourceFiles()) {
+    const files = sourceFiles();
+    expect(files.length).toBeGreaterThan(0);
+    for (const file of files) {
       const text = readFileSync(path.join(root, file), 'utf8');
       // Cheap guards first: most files mention no icon-size var at all.
       if (

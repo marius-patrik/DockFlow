@@ -1,3 +1,4 @@
+import { acoustidProcedures } from './music/acoustid-procedures';
 import { musicAcquisitionProcedures } from './music/acquisition-procedures';
 import { musicCatalogueProcedures } from './music/catalogue-procedures';
 import { musicHistoryProcedures } from './music/history-procedures';
@@ -94,4 +95,5 @@ export const musicRouter = t.router({
   ...musicHistoryProcedures,
   ...musicStatisticsProcedures,
   ...musicAcquisitionProcedures,
+  ...acoustidProcedures,
 });
