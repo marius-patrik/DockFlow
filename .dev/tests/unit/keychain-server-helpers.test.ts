@@ -27,6 +27,8 @@ describe('keychain server helpers', () => {
       'hibp.range',
       'serviceKeys.list',
       'serviceKeys.set',
+      'serviceKeys.scrobbleAuthStart',
+      'serviceKeys.scrobbleAuthFinish',
       'serviceKeys.remove',
       'shares.create',
       'shares.list',
