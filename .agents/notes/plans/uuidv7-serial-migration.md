@@ -31,7 +31,8 @@ children's FK columns have uuid counterparts:
 
 - **Leaves (expand any time):** blender_scenes, browser_bookmarks,
   browser_downloads, browser_history, cad_designs, chat_messages (expand done,
-  migration 0022), clipboard_items, db_connections, diagrams, document_states,
+  migration 0022), clipboard_items, db_connections, diagrams (expand done,
+  migration 0023), document_states,
   illustrator_documents, music_acquisitions, music_blocks,
   music_follows, music_history, music_podcast_bookmarks,
   music_reports, music_share_likes, music_stations, pdf_annotations,
