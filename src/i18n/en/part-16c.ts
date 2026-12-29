@@ -268,6 +268,15 @@ export default {
       continue: 'Open vault',
       key: 'Recovery key',
       rotate: 'New recovery key…',
+      rotateConfirmTitle: 'Replace your recovery key?',
+      rotateConfirmBody:
+        'Your current recovery key stops working immediately. The new key is shown once — if you do not save it, it cannot be shown again.',
+      rotateConfirmAction: 'Replace recovery key',
+      rotateFailed: 'The recovery key was not replaced. Your current key still works.',
+      passwordTooShort: 'Use at least {{count}} characters.',
+      passwordRequired: 'Enter a new vault password.',
+      passwordConfirmRequired: 'Repeat the new vault password.',
+      passwordMismatch: 'Passwords do not match.',
       rotatedDescription:
         'Your old recovery key no longer works. This new key is shown once — store it somewhere safe, offline.',
       saveDescription:

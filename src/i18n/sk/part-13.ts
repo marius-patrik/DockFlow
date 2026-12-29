@@ -456,4 +456,30 @@ export default {
       'Prihláste sa znova, aby synchronizácia pokračovala — otvorené panely a neuložená práca zostanú bez zmeny.',
     signInAgain: 'Prihlásiť sa znova',
   },
+  accountSecurity: {
+    passwordTitle: 'Heslo účtu',
+    passwordDescription:
+      'Zmení heslo pre prihlásenie e-mailom. Prístupové kľúče a autentizačná aplikácia fungujú ďalej; heslo trezoru je samostatné.',
+    currentPassword: 'Súčasné heslo',
+    newPassword: 'Nové heslo',
+    confirmPassword: 'Potvrďte nové heslo',
+    revokeOtherSessions: 'Odhlásiť ostatné zariadenia',
+    revokeOtherSessionsHint:
+      'Ostatné prihlásené zariadenia sa budú musieť prihlásiť znova novým heslom. Toto zariadenie zostáva prihlásené.',
+    changePassword: 'Zmeniť heslo účtu',
+    passwordChanged: 'Heslo účtu bolo zmenené.',
+    currentRequired: 'Zadajte svoje súčasné heslo.',
+    newRequired: 'Zadajte nové heslo.',
+    newTooShort: 'Použite aspoň {{count}} znakov.',
+    newSameAsCurrent: 'Nové heslo sa musí líšiť od súčasného.',
+    confirmRequired: 'Zopakujte nové heslo.',
+    confirmMismatch: 'Heslá sa nezhodujú.',
+    wrongCurrent: 'Súčasné heslo nebolo prijaté. Skontrolujte ho a skúste to znova.',
+    noPassword:
+      'Tento účet zatiaľ nemá heslo — prihlasuje sa cez poskytovateľa alebo prístupový kľúč, takže nie je čo meniť.',
+    changeFailed: 'Heslo sa nepodarilo zmeniť. Skúste to znova.',
+    passkeyFirst: 'Prihlásiť sa prístupovým kľúčom',
+    passkeyFallback: 'Na tomto zariadení nie je prístupový kľúč? Použite e-mail nižšie.',
+    orWithEmail: 'alebo e-mailom',
+  },
 };
