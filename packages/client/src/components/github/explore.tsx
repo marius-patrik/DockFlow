@@ -34,12 +34,12 @@ import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import {
   MARKETPLACE_CATEGORIES,
   parseImportSource,
+  type SocialPreviewValidation,
   sniffSocialPreviewFormat,
   TRENDING_WINDOWS,
-  validateSocialPreviewImage,
-  type SocialPreviewValidation,
   type TrendingWindow,
   topicSearchQuery,
+  validateSocialPreviewImage,
 } from '@/lib/github-discovery';
 import type { GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';

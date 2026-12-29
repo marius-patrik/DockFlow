@@ -8,10 +8,10 @@ import {
   socialPreviewSettingsUrl,
   socialPreviewUploadPlan,
   socialPreviewUrl,
-  validateSocialPreviewImage,
   topicSearchQuery,
   trendingQuery,
   validatePinnedSelection,
+  validateSocialPreviewImage,
 } from '../../../packages/client/src/lib/github-discovery';
 
 describe('github discovery', () => {
