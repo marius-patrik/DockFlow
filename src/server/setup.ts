@@ -116,7 +116,7 @@ export function buildSetupItems(facts: SetupFacts): SetupItem[] {
       state: facts.browserAssetsPresent ? 'ok' : 'attention',
       detail: facts.browserAssetsPresent
         ? 'Scramjet service worker and inject script are in place.'
-        : 'Scramjet assets are missing from public/scramjet/.',
+        : 'Scramjet assets are missing from packages/client/assets/scramjet/.',
       action: { kind: 'panel', panel: 'browser' },
     },
     vaultItem(facts),
@@ -202,8 +202,12 @@ async function gatherFacts(userId: string | null): Promise<SetupFacts> {
     gatewayUp: gateway.gateway === 'up',
     providerKeyPresent: PROVIDER_KEY_ENV.some((name) => Boolean(process.env[name])),
     browserAssetsPresent:
-      existsSync(path.join(root, 'public/scramjet/sw.js')) &&
-      existsSync(path.join(root, 'public/scramjet/inject.js')),
+      // Source checkout (client-package assets) or packaged install
+      // (build copies them to dist/scramjet/, the served root).
+      (existsSync(path.join(root, 'packages/client/assets/scramjet/sw.js')) &&
+        existsSync(path.join(root, 'packages/client/assets/scramjet/inject.js'))) ||
+      (existsSync(path.join(root, 'dist/scramjet/sw.js')) &&
+        existsSync(path.join(root, 'dist/scramjet/inject.js'))),
     vaultExists,
     lastBackupAt,
     providers: configuredProviders,

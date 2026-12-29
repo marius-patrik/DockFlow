@@ -78,7 +78,10 @@ describe('desktop console errors', () => {
   });
 
   test('scramjet masks its own asset paths, query strings included', () => {
-    for (const file of ['public/scramjet/inject.js', 'public/scramjet/sw.js']) {
+    for (const file of [
+      'packages/client/assets/scramjet/inject.js',
+      'packages/client/assets/scramjet/sw.js',
+    ]) {
       const source = read(file);
       expect(source).toContain("'/scramjet/transport.js'");
       expect(source).toContain("'/scramjet/inject.js'");

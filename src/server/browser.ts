@@ -9,7 +9,7 @@
  * epoxy-transport) are separate packages that are NOT installed, and
  * bare-mux likewise needs a transport module. Without one, a browser
  * cannot speak TLS over a wisp TCP stream. So the ProxyTransport the
- * scramjet client/SW use (public/scramjet/transport.js) calls this
+ * scramjet client/SW use (packages/client/assets/scramjet/transport.js) calls this
  * server, which fetches upstream with Bun fetch / WebSocket. The wisp
  * endpoint below is fully implemented and auth-gated so a libcurl/epoxy
  * transport can be dropped in later without server changes.

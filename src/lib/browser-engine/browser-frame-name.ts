@@ -7,7 +7,7 @@
  * "YOU NEED TO USE `new ScramjetFrame()`! DIRECT IFRAMES WILL NOT WORK"
  * and returns null frame names — the controller package's
  * ScramjetFrame exists largely to set this name; our custom controller
- * (public/scramjet/sw.js) needs the same wiring. Must be non-empty and
+ * (packages/client/assets/scramjet/sw.js) needs the same wiring. Must be non-empty and
  * unique per browser tab so `_top` resolves to the right frame.
  */
 export function browserFrameName(tabId: string): string {

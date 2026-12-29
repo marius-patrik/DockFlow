@@ -27,7 +27,7 @@ Positive contract: this document states what the system does.
   `url`/`origin`/`host` fields from the page are advisory and get
   replaced by registry values before any validation or release.
 
-## Bridge contract (`src/lib/browser-bridge.ts`, `public/scramjet/inject.js`)
+## Bridge contract (`src/lib/browser-bridge.ts`, `packages/client/assets/scramjet/inject.js`)
 
 - Command ids are `crypto.randomUUID()` values.
 - Command results resolve only when `event.origin === location.origin`

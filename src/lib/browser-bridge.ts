@@ -1,6 +1,6 @@
 /**
  * Bridge between the Browser panel (parent) and proxied documents
- * (public/scramjet/inject.js). Also the keychain agent's integration
+ * (packages/client/assets/scramjet/inject.js). Also the keychain agent's integration
  * surface — this file is the protocol contract.
  *
  * Panel -> page (iframe.contentWindow.postMessage):

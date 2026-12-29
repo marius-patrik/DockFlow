@@ -82,7 +82,11 @@ systemd/VM gotchas below apply to the agent VM and self-host installs.
 - Button-based cards/rows inherit `whitespace-nowrap shrink-0` — override
   with `min-w-0 shrink whitespace-normal` or text spills over neighbours;
   bare `grid` columns size to min-content — use `minmax(0,1fr)`.
-- Scramjet SW: `URL.createObjectURL` doesn't exist in
+- Scramjet SW/inject/transport source lives in
+  `packages/client/assets/scramjet/`; Rsbuild `server.publicDir`
+  copies the client assets dir verbatim to the served root, so the
+  SW still registers from `/scramjet/sw.js` with scope `/scramjet/`.
+  `URL.createObjectURL` doesn't exist in
   ServiceWorkerGlobalScope (stub before importScripts);
   `navigator.serviceWorker.ready`/`.controller` never settle/apply for
   the panel page outside scope `/scramjet/` — message

@@ -12,7 +12,7 @@ import type { UpstreamFetchResult } from './upstream-fetch';
  * parser enforces, so the dev-server proxy (and any Node-based hop)
  * fails the whole fetch with a header-overflow 500/502 even though
  * the upstream fetch succeeded. Body framing has no such ceiling.
- * The transport (public/scramjet/transport.js) parses this frame and
+ * The transport (packages/client/assets/scramjet/transport.js) parses this frame and
  * still understands the legacy headers for mixed-version deploys.
  */
 export function frameFetchResult(result: UpstreamFetchResult): Uint8Array<ArrayBuffer> {

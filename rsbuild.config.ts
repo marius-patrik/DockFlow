@@ -92,6 +92,14 @@ export default defineConfig({
     },
   },
   server: {
+    // Client-package static assets are copied verbatim to the served
+    // root on build (and served in dev), so packages/client/assets/
+    // scramjet/sw.js is /scramjet/sw.js — the service-worker scope.
+    publicDir: {
+      name: 'packages/client/assets',
+      copyOnBuild: true,
+      watch: true,
+    },
     host: '127.0.0.1',
     port: 5173,
     strictPort: true,
