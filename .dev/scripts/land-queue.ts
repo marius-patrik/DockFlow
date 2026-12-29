@@ -308,15 +308,19 @@ function daemonInfo(dir: string): { pid: number; alive: boolean; heartbeatAt?: s
   }
 }
 
-function integratorWorktree(): string {
-  return (
-    process.env.DOCKFLOW_LAND_QUEUE_WORKTREE ??
-    path.join(path.dirname(root), 'dockflow-wt', 'integrator')
-  );
+async function integratorWorktree(): Promise<string> {
+  if (process.env.DOCKFLOW_LAND_QUEUE_WORKTREE) return process.env.DOCKFLOW_LAND_QUEUE_WORKTREE;
+  // Derive from the git common dir (main checkout), not the script
+  // location: the daemon may run from any worktree, and the
+  // integrator worktree is always the main checkout's sibling.
+  const common = (await git(['rev-parse', '--git-common-dir'], root)).out.trim();
+  const commonAbs = path.isAbsolute(common) ? common : path.resolve(root, common);
+  const mainRoot = path.dirname(commonAbs);
+  return path.join(path.dirname(mainRoot), 'dockflow-wt', 'integrator');
 }
 
 async function ensureIntegrator(): Promise<string> {
-  const dir = integratorWorktree();
+  const dir = await integratorWorktree();
   if (!existsSync(dir)) {
     mkdirSync(path.dirname(dir), { recursive: true });
     const branchExists =
@@ -433,6 +437,7 @@ async function cleanupMerged(): Promise<void> {
   for (const branch of [...new Set([...merged, ...remoteMerged])]) {
     const dir = wts.get(branch);
     if (dir) {
+      if (path.resolve(dir) === path.resolve(process.cwd())) continue; // daemon's own tree
       if ((await git(['status', '--porcelain'], dir)).out.trim()) continue;
       if ((await git(['worktree', 'remove', dir], root)).code !== 0) continue;
     }
@@ -637,7 +642,9 @@ async function daemon(dir: string): Promise<number> {
       try {
         await cycle(dir);
       } catch (error) {
-        log(`cycle error: ${error instanceof Error ? error.message : String(error)}`);
+        log(
+          `cycle error: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`,
+        );
       }
       if (args.includes('--once')) return 0;
       if (scriptHash() !== startHash) {
@@ -662,8 +669,12 @@ async function ensureDaemon(dir: string): Promise<void> {
   }
   mkdirSync(dir, { recursive: true });
   const logFd = openSync(path.join(dir, 'daemon.log'), 'a');
-  const child = spawn('bun', [import.meta.path, 'daemon'], {
-    cwd: root,
+  const integrator = await integratorWorktree();
+  const script = existsSync(path.join(integrator, '.dev/scripts/land-queue.ts'))
+    ? path.join(integrator, '.dev/scripts/land-queue.ts')
+    : import.meta.path;
+  const child = spawn('bun', [script, 'daemon'], {
+    cwd: existsSync(integrator) ? integrator : root,
     detached: true,
     stdio: ['ignore', logFd, logFd],
     env: process.env,
