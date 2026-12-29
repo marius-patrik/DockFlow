@@ -474,7 +474,11 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
                 )
               }
             >
-              <img src={img.dataUrl} alt={img.title} className="w-full rounded border" />
+              <img
+                src={img.dataUrl}
+                alt={img.title}
+                className="aspect-[8/5] w-full rounded border object-cover"
+              />
             </Button>
           </Tip>
         ))}
@@ -528,7 +532,17 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
                 )
               }
             >
-              <img src={result.thumbnail} alt={result.title} className="w-full rounded border" />
+              <img
+                src={result.thumbnail}
+                alt={result.title}
+                className="w-full rounded border object-cover"
+                style={{
+                  aspectRatio:
+                    result.width > 0 && result.height > 0
+                      ? `${result.width} / ${result.height}`
+                      : '8 / 5',
+                }}
+              />
             </Button>
           </Tip>
         ))}

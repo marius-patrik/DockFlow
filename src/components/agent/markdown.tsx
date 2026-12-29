@@ -65,7 +65,7 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
             key={key}
             src={imageUrl}
             alt={imageAlt ?? ''}
-            className="my-1 max-h-80 max-w-full rounded-md border border-border object-contain"
+            className="my-1 aspect-[4/3] max-h-80 w-full max-w-xl rounded-md border border-border object-contain"
           />
         ) : (
           (imageAlt ?? '')

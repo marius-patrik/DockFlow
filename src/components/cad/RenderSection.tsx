@@ -473,7 +473,13 @@ export function RenderSection({
             <img
               src={preview}
               alt="Render preview"
-              className="w-full rounded-md border border-border"
+              className="w-full rounded-md border border-border object-contain"
+              style={{
+                aspectRatio:
+                  scene && scene.resolution.width > 0 && scene.resolution.height > 0
+                    ? `${scene.resolution.width} / ${scene.resolution.height}`
+                    : '8 / 5',
+              }}
             />
           )}
         </div>

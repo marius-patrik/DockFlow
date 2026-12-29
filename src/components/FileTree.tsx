@@ -590,7 +590,7 @@ export function FileTree({
           ) : null}
           {decorationsBadges && decorationFor(entry.path) ? (
             <span
-              className="ml-auto shrink-0 font-mono text-mini"
+              className="ml-auto w-3 shrink-0 text-center font-mono text-mini"
               style={{ color: GIT_DECORATION_COLORS[decorationFor(entry.path) ?? 'M'] }}
             >
               {decorationFor(entry.path)}

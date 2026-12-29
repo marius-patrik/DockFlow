@@ -272,15 +272,21 @@ export function AgentComposer({
       setMentionFiles([`@${query}`]);
       return;
     }
+    // Caret path (§10): typing echoes locally at once; the mention
+    // search debounces off the keystroke path, previous results stay
+    // visible while it runs, and stale answers never land.
     let cancelled = false;
-    void client.context.mentions
-      .query({ query })
-      .then((result) => {
-        if (!cancelled) setMentionFiles(result.files.slice(0, 8));
-      })
-      .catch(() => {});
+    const timer = setTimeout(() => {
+      void client.context.mentions
+        .query({ query })
+        .then((result) => {
+          if (!cancelled) setMentionFiles(result.files.slice(0, 8));
+        })
+        .catch(() => {});
+    }, 150);
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
   }, [mentionQuery, client]);
   const pickSpecialMention = async (kind: string) => {
