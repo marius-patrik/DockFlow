@@ -392,8 +392,10 @@ function ServiceKeyCard({ status }: { status: ServiceKeyStatus }) {
             />
             <Button
               size="sm"
-              disabled={authFinish.isPending || !authToken.trim()}
+              disabled={authFinish.isPending}
+              title={authToken.trim() ? undefined : t('keychain.serviceKeys.scrobble.connectHint')}
               onClick={() =>
+                authToken.trim() &&
                 authFinish.mutate({ service: status.service, token: authToken.trim() })
               }
             >
