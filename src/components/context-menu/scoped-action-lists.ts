@@ -2,6 +2,7 @@ import { Command, PanelBottom, PanelLeft, Redo2, Save, Undo2 } from 'lucide-reac
 import { LayoutGrid, RotateCcw, Search, Settings } from '@/components/AnimatedIcon';
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
+import { buildPanelMenuActions } from '@/lib/discoverability/build-panel-menu-actions';
 import { bindingLabel } from '@/lib/keybindings';
 import {
   openPanel,
@@ -13,7 +14,6 @@ import {
   toggleSecondaryPanel,
   toggleSecondarySidebar,
 } from '@/lib/layout';
-import { buildPanelMenuActions } from '@/lib/discoverability/build-panel-menu-actions';
 import type { ToolbarAction } from '@/lib/toolbar';
 
 const shortcutLabel = (commandId: string) => bindingLabel(commandId) || undefined;

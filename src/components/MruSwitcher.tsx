@@ -2,11 +2,11 @@ import { cn } from 'cn';
 import { Star } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { loadMirror, saveMirror } from '@/components/agent/api';
 import { TruncatedText } from '@/components/TruncatedText';
 import { Button } from '@/components/ui/button';
 import { editorInTabOrder } from '@/lib/editor-tab-cycle';
 import { useKeyCommand } from '@/lib/keybindings';
-import { loadMirror, saveMirror } from '@/components/agent/api';
 import {
   activatePanelById,
   openFileInEditor,
@@ -15,10 +15,10 @@ import {
   pathFromPanelId,
 } from '@/lib/layout';
 import { cycleMruIndex } from '@/lib/mru-tabs';
-import { loadSwitcherFavourites } from '@/lib/switcher/load-switcher-favourites';
 import { buildSwitcherCandidates } from '@/lib/switcher/build-switcher-candidates';
-import type { SwitcherCandidate } from '@/lib/switcher/switcher-candidate';
+import { loadSwitcherFavourites } from '@/lib/switcher/load-switcher-favourites';
 import { saveSwitcherFavourites } from '@/lib/switcher/save-switcher-favourites';
+import type { SwitcherCandidate } from '@/lib/switcher/switcher-candidate';
 import { toggleSwitcherFavourite } from '@/lib/switcher/toggle-switcher-favourite';
 import { useAppStore } from '@/store/app-store';
 

@@ -50,7 +50,6 @@ import {
 } from '@/components/ui/sidebar';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
-import { buildPanelMenuActions } from '@/lib/discoverability/build-panel-menu-actions';
 import {
   getLastEditable,
   insertIntoEditable,
@@ -62,6 +61,7 @@ import {
   writeClipboardText,
 } from '@/lib/clipboard';
 import { ctxAttrs } from '@/lib/context-target';
+import { buildPanelMenuActions } from '@/lib/discoverability/build-panel-menu-actions';
 import { contextualHelpTopic } from '@/lib/help/contextual-help';
 import { LATEST_WHATS_NEW_DATE } from '@/lib/help/latest-whats-new-date';
 import {
