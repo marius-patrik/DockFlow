@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { COACH_MARK_IDS } from '@/lib/coach-marks/coach-mark-registry';
+import { COACH_MARK_IDS, COACH_MARK_STORAGE_KEY } from '@/lib/coach-marks/coach-mark-registry';
 import { markCoachMarkSeen } from '@/lib/coach-marks/mark-coach-mark-seen';
 import { nextCoachMark } from '@/lib/coach-marks/next-coach-mark';
 import { parseSeenCoachMarks } from '@/lib/coach-marks/parse-seen-coach-marks';
@@ -9,7 +9,6 @@ import { placeCoachMark } from '@/lib/coach-marks/place-coach-mark';
 import { useReducedMotion } from '@/lib/motion-preference';
 import { useAppStore } from '@/store/app-store';
 
-const STORAGE_KEY = 'dockflow-coach-marks-v1';
 const CARD_WIDTH = 320;
 
 interface AnchorRect {
@@ -33,7 +32,7 @@ export function CoachMarks() {
   const zenMode = useAppStore((state) => state.zenMode);
   const shellEditMode = useAppStore((state) => state.shellEditMode);
   const [seen, setSeen] = useState<string[]>(() =>
-    parseSeenCoachMarks(localStorage.getItem(STORAGE_KEY)),
+    parseSeenCoachMarks(localStorage.getItem(COACH_MARK_STORAGE_KEY)),
   );
   const [ready, setReady] = useState(false);
   const [anchorRect, setAnchorRect] = useState<AnchorRect | null>(null);
@@ -49,7 +48,7 @@ export function CoachMarks() {
 
   const persist = useCallback((next: string[]) => {
     setSeen(next);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    localStorage.setItem(COACH_MARK_STORAGE_KEY, JSON.stringify(next));
   }, []);
 
   // Let the shell settle before the first mark appears.
