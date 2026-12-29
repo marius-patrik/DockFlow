@@ -6,7 +6,7 @@ OpenCascade native + planegcs solver + CalculiX; three.js viewport).
 ## Decision
 
 The CAD editor's B-rep kernel is OpenCascade (OCCT) running server-side
-in a crash-isolated worker process (`ops/cad/kernel.py`, OCP bindings in
+in a crash-isolated worker process (`src/server/cad/kernel.py`, OCP bindings in
 `~/workspace/tools/cad-venv`), spoken to over JSON lines from
 `src/server/cad-kernel.ts`. The design document is a feature program
 (sketch + extrude features, `src/lib/cad-types.ts`) persisted per account

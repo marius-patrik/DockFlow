@@ -197,7 +197,7 @@ API:
   (`claude-code-acp`, from `@zed-industries/claude-code-acp`), Codex
   (`codex-acp`, from `@zed-industries/codex-acp`), Gemini CLI
   (`gemini --experimental-acp`), and a bundled mock agent
-  (`scripts/acp-mock-agent.ts`, no keys needed — good for testing).
+  (`src/server/acp/mock-agent.ts`, no keys needed — good for testing).
   Commands resolve on PATH; override with `ACP_CLAUDE_CODE_COMMAND` /
   `ACP_CODEX_COMMAND` / `ACP_GEMINI_COMMAND`. Agents get an allowlisted env
   (`PATH`, `HOME`, plus `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` /

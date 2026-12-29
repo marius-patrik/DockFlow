@@ -10,6 +10,15 @@ and only the branch sync/hygiene/capacity timers run
 Linux serving/recovery path for any host that runs Dockflow
 itself.
 
+Classification: `ops/` is deployment, not dev tooling and not
+shipped code. The host scaffold (`ops/host/`), `ensure-stack.sh`,
+the api/db/dev/litellm/tunnel units, backup units and
+`ops/litellm/config.yaml` run a self-hosted Dockflow from a
+checkout; the branch-hygiene, branch-sync and capacity timers are
+development/agent infrastructure on the checkout host. Runtime
+code the server itself spawns lives under `src/server/` and ships
+in the server archive; `ops/` does not ship in that archive.
+
 The systemd units in `ops/systemd/` are **templates**: every
 host/user/path/port is a placeholder rendered by
 `ops/ensure-stack.sh` from environment variables defined in

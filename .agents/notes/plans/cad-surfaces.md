@@ -3,7 +3,7 @@
 Contract for the Fusion 360 §5 boxes: sweep surface with rails, patch
 with tangent/curvature edge conditions, patch with internal guides,
 ruled surface direction types, trim, untrim, extend. No new
-dependencies; the OCCT kernel (`ops/cad/kernel.py`) stays the geometry
+dependencies; the OCCT kernel (`src/server/cad/kernel.py`) stays the geometry
 authority and `src/lib/cad/surfaces.ts` is the pure catalogue /
 resolution engine shared by panel, server procedures (auto-MCP) and
 tests. Based on `dev` (slice 31 has no branch/scope in the repo yet —
@@ -69,7 +69,7 @@ unchanged when absent):
   `sweepSections(feature)` (section polylines the kernel lofts),
   `patchRingBlend(condition)` shared with tests.
 
-## Kernel (`ops/cad/kernel.py`)
+## Kernel (`src/server/cad/kernel.py`)
 
 - Sweep: loft (`BRepOffsetAPI_ThruSections`, ruled) through the
   rail-blended sections.

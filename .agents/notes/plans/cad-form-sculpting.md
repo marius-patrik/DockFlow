@@ -34,7 +34,7 @@ closed/boundary, star points (extraordinary valence), T-junctions,
 self-intersection pairs (triangle test, bounded), area, signed
 volume, bbox. Warnings, never throws.
 
-## Kernel (`ops/cad/kernel.py`)
+## Kernel (`src/server/cad/kernel.py`)
 
 Re-derives the net from the same fields, sews quad/triangle faces
 into a shell, makes a solid when closed and convert=solid (default),

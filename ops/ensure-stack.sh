@@ -256,7 +256,7 @@ WRAPPER
   rm -rf "$aria2_tmp"
 fi
 
-# CAD kernel venv (TODO row 64): ops/cad/kernel.py runs in
+# CAD kernel venv (TODO row 64): src/server/cad/kernel.py runs in
 # $DOCKFLOW_CAD_VENV_DIR (src/server/cad-kernel.ts). Rebuild only when
 # the interpreter is missing or OCP no longer imports (VM replacement,
 # python upgrade); the pip install is large, so this is the one

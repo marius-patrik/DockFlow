@@ -3,6 +3,7 @@
   "entry": [
     "src/index.tsx",
     "src/server/index.ts",
+    "src/server/acp/mock-agent.ts",
     "src/panels/*.tsx",
     "scripts/*.ts",
     "tests/**/*.test.ts",

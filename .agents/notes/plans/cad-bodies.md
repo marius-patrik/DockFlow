@@ -32,7 +32,7 @@ this slice is independent of both).
   applies one delta to every member, grounded member blocks),
   component origin planes/axes, per-body properties with material
   mass, validation diagnostics, catalogue.
-- Kernel (`ops/cad/kernel.py`): `body_properties(shape)` splits the
+- Kernel (`src/server/cad/kernel.py`): `body_properties(shape)` splits the
   recomputed compound into solids (shells/faces for sheets) and
   reports per-body volume/area/centroid/inertia/bbox; included in
   recompute + assembly instance results. Multiple disjoint solids

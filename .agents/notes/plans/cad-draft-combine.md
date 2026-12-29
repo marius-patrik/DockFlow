@@ -1,7 +1,7 @@
 # CAD draft / combine / move / align depth (parity §4, slice 31)
 
 Contract for the Fusion 360 §4 dress-up/modify remainder. No new
-dependencies; OCCT kernel (`ops/cad/kernel.py`) stays geometry
+dependencies; OCCT kernel (`src/server/cad/kernel.py`) stays geometry
 authority, `src/lib/cad/modify.ts` is the pure catalogue/resolution
 engine shared by panel, `cad.modify.*` procedures (auto-MCP) and
 tests. Basic draft (vertical faces, +Z pull, base parting plane) and

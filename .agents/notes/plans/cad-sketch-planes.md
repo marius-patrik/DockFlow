@@ -73,7 +73,7 @@ solver follow-up.
 - `importCurvesIntoSketch(format, text)` — DXF/SVG via the
   existing `cad/import` parsers, entities ready to append.
 
-## Kernel (`ops/cad/kernel.py`)
+## Kernel (`src/server/cad/kernel.py`)
 
 `sketch_frame` resolves origin planes, planar-face and
 tangent-cylinder hosts and orientation exactly as the engine;

@@ -29,3 +29,23 @@ This file adds only script-local gotchas; keep it short.
 - Client handoff is mechanical: `bun run client:ready <base-url>`
   with signed-in panel/console/latency evidence exits 1 naming every
   blocker until the client is ready for Patrik testing.
+
+## Classification: dev tooling, with host-admin exceptions
+
+`scripts/` is dev/CI tooling: verify gates and audits, the
+`*-smoke.ts` suite, e2e/client evidence, landing/branch/agent
+infrastructure, and release/build generators. Nothing under
+`src/` imports or spawns a path under `scripts/` (guarded by
+`tests/unit/runtime-files.test.ts`); runtime code the server
+spawns as a process lives under `src/server/` and ships in the
+server archive (`scripts/package-server.ts` `RUNTIME_FILES`:
+CAD kernel, mock ACP agent).
+
+The exceptions run from a checkout on the serving/self-host
+machine, never from the packaged archive: `db-embedded.ts` and
+`db-push.ts` (host scaffold database), `backup.ts`/`restore.ts`
+(+ `backup-core.ts`, `backup-drill.ts`), `classify-update.ts`
+(host scaffold update classification), and the admin
+`delete-test-accounts.ts`. The packaged server takes
+`DATABASE_URL` from its environment; schema push and backup are
+checkout/host operations.

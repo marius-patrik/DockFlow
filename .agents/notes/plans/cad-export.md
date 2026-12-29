@@ -57,7 +57,7 @@ refused plainly (never faked):
   (body appearance, per-component material's synced appearance);
   names from component instances / root body.
 
-## Kernel (`ops/cad/kernel.py`)
+## Kernel (`src/server/cad/kernel.py`)
 
 - `exportStep` gains `schema` (AP203/AP214/AP242), `name`, and
   XCAF writing: each body becomes a labelled, coloured XCAF shape

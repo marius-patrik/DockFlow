@@ -84,7 +84,7 @@ mesh ≤ 150k triangles stored (binary base64); sketch entities ≤ 20k per impo
   generated as ordinary features (primitive + hole + pattern), so a
   catalogue part is editable, not a dumb solid.
 
-## Kernel (`ops/cad/kernel.py`)
+## Kernel (`src/server/cad/kernel.py`)
 
 - `importIges` op beside `importStep`; both share the shape-result
   path. `apply_feature` handles `kind: 'import'`: STEP/IGES bytes →

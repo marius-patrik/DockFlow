@@ -33,7 +33,7 @@ form, validation: star points / T-junctions (valence + non-manifold
 report), self-intersection warning (triangle-pair test on the
 triangulated net, bounding-box pruned), closed/open + Euler readout.
 
-## Kernel (`ops/cad/kernel.py`)
+## Kernel (`src/server/cad/kernel.py`)
 
 `form` feature: Catmull-Clark subdivide `subdivision` levels
 (crease edges stay sharp), facet quads to triangular OCCT faces,

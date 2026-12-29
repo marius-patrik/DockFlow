@@ -41,6 +41,16 @@ export const SERVER_EXTERNAL_PACKAGES = [
   '@napi-rs/canvas', // pdfjs optional native canvas
 ] as const;
 
+/** Runtime files the server spawns as separate processes: they live
+ *  under src/server/ (runtime code, never scripts/ or ops/) and ship
+ *  beside server.js at the archive-relative path the resolvers in
+ *  src/server/cad-kernel.ts and src/server/acp/mock-agent-path.ts
+ *  probe. [repo-relative source, archive-relative destination] */
+export const RUNTIME_FILES = [
+  ['src/server/cad/kernel.py', 'cad/kernel.py'],
+  ['src/server/acp/mock-agent.ts', 'acp/mock-agent.ts'],
+] as const;
+
 export interface SidecarClosure {
   /** Package names to copy from node_modules, sorted. */
   packages: string[];
@@ -128,7 +138,10 @@ if (import.meta.main) {
   if (!isWindows) chmodSync(launcherPath, 0o755);
 
   copyIfExists(path.join(root, 'dist'), path.join(staging, 'dist'), missing);
-  copyIfExists(path.join(root, 'profiles'), path.join(staging, 'profiles'), missing);
+  for (const [from, to] of RUNTIME_FILES) {
+    mkdirSync(path.join(staging, path.dirname(to)), { recursive: true });
+    copyIfExists(path.join(root, from), path.join(staging, to), missing);
+  }
   copyIfExists(path.join(root, 'settings.json'), path.join(staging, 'settings.json'), missing);
   copyIfExists(path.join(root, '.env.example'), path.join(staging, '.env.example'), missing);
   copyIfExists(path.join(root, 'README.md'), path.join(staging, 'README.md'), missing);
@@ -139,7 +152,10 @@ if (import.meta.main) {
   );
 
   const modulesDir = path.join(root, 'node_modules');
-  const closure = collectSidecarClosure(modulesDir);
+  const closure = collectSidecarClosure(modulesDir, [
+    ...SERVER_EXTERNAL_PACKAGES,
+    '@agentclientprotocol/sdk',
+  ]);
   for (const pkg of closure.packages) {
     copyIfExists(path.join(modulesDir, pkg), path.join(staging, 'node_modules', pkg), missing);
   }

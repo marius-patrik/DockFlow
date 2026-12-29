@@ -1,7 +1,7 @@
 # CAD dress-up depth: fillet + chamfer (parity §4, slice 29)
 
 Contract for the Fusion 360 §4 dress-up boxes. No new dependencies;
-the OCCT kernel (`ops/cad/kernel.py`) stays the geometry authority and
+the OCCT kernel (`src/server/cad/kernel.py`) stays the geometry authority and
 `src/lib/cad/dress-up.ts` is the pure catalogue/resolution engine
 shared by panel, server procedures (auto-MCP) and tests. Stacked on
 slice 28 (hole/thread); merging the tip lands 26+27+28+29.
@@ -52,7 +52,7 @@ slice 28 (hole/thread); merging the tip lands 26+27+28+29.
 - `radiusAtStation(law, at)`: interpolated radius for readouts/tests.
 - Junk-tolerant throughout: non-finite numbers fall back, never throw.
 
-## Kernel (`ops/cad/kernel.py`)
+## Kernel (`src/server/cad/kernel.py`)
 
 - Edge selection gains tangent-chain expansion: adjacency through
   shared vertices where end tangents are parallel (smooth chain),

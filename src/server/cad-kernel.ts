@@ -6,7 +6,8 @@ import { resolveTool } from './tool-path';
 
 /**
  * OCCT kernel worker pool (slice 1: one warm worker, crash-isolated).
- * The worker is ops/cad/kernel.py running in ~/workspace/tools/cad-venv
+ * The worker is src/server/cad/kernel.py (runtime code, shipped in
+ * the server archive) running in the cad-venv tool directory
  * (OCP = OpenCascade bindings). JSON-lines protocol, per-request timeout,
  * output cap. A kernel crash fails one recompute, never the API.
  */
@@ -36,8 +37,17 @@ function kernelPython(): string {
   return resolveTool(cadKernelPythonCandidates()[0] ?? ['cad-venv', 'bin', 'python']);
 }
 
+/** Runtime worker file, shipped beside the server (package-server
+ *  RUNTIME_FILES); candidates cover checkout (src/server/) and the
+ *  packaged archive (bundled server.js at the root, cad/ beside it). */
+export function kernelScriptCandidates(dir: string = import.meta.dir): string[] {
+  return [join(dir, 'cad', 'kernel.py'), join(dir, 'kernel.py')];
+}
+
 function kernelScript(): string {
-  return join(import.meta.dir, '../../ops/cad/kernel.py');
+  if (process.env.CAD_KERNEL_SCRIPT) return process.env.CAD_KERNEL_SCRIPT;
+  const candidates = kernelScriptCandidates();
+  return candidates.find((candidate) => existsSync(candidate)) ?? candidates[0] ?? 'kernel.py';
 }
 
 interface Pending {

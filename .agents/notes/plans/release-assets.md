@@ -63,8 +63,11 @@ and `SHA256SUMS` covering every asset. Names:
 (`bun`/`bun.exe`), the bundled `server.js`, a `dockflow-server`
 launcher (`.cmd` on Windows) that runs it from the archive
 directory, `dist/`
-(web client — the server serves it same-origin, see below),
-`profiles/`, `settings.json`, `.env.example`, `README.md`, this plan
+(web client — the server serves it same-origin, see below), the
+runtime files the server spawns (`cad/kernel.py`,
+`acp/mock-agent.ts` — `RUNTIME_FILES` in
+`scripts/package-server.ts`, sources under `src/server/`),
+`settings.json`, `.env.example`, `README.md`, this plan
 as `RELEASE.md`, and the native/binary sidecars Bun cannot embed in
 a compiled executable, copied from the platform's installed
 `node_modules`: `@parcel/watcher` (+ platform package), `sharp`

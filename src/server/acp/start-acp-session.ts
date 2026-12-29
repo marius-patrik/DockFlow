@@ -46,14 +46,14 @@ export async function startAcpSession(options: {
     root = pwd.stdout.trim();
   }
   const command = preset.id === 'mock' ? process.execPath : preset.command;
-  const args = preset.id === 'mock' ? ['run', 'scripts/acp-mock-agent.ts'] : preset.args;
+  const args = preset.args;
   // Remote: agent binary runs on the selected host over system OpenSSH;
   // provider keys stay in the remote login environment, never in argv.
   const spawnCommand = remote ? 'ssh' : command;
   const spawnArgs = remote
     ? [
         ...sshArgs(remote),
-        `cd ${shellQuote(root)} && exec ${[preset.command, ...preset.args].map(shellQuote).join(' ')}`,
+        `cd ${shellQuote(root)} && exec ${[preset.command, ...(preset.id === 'mock' ? ['run', 'src/server/acp/mock-agent.ts'] : preset.args)].map(shellQuote).join(' ')}`,
       ]
     : args;
   const proc = spawn(spawnCommand, spawnArgs, {

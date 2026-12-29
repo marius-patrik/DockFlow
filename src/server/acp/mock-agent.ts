@@ -6,7 +6,7 @@
  * tool_call + tool_call_update, asks the client for permission, reports the
  * outcome, and finishes with stopReason 'end_turn'.
  *
- * Run directly: bun run scripts/acp-mock-agent.ts
+ * Run directly: bun run src/server/acp/mock-agent.ts
  * (or pick "Mock agent (test)" in the Agent panel).
  */
 import { randomUUID } from 'node:crypto';

@@ -5,7 +5,7 @@ import type { CadDesign, CadSheetEdge, CadSheetMetalRule, CadSketchEntity } from
  * deduction, flat-pattern generation from the feature program, DXF and
  * bend-table export, stock nesting, and bend-feasibility warnings.
  * Pure and server-safe — the kernel builds the folded solid with the
- * same geometry definitions (ops/cad/kernel.py), this module derives
+ * same geometry definitions (src/server/cad/kernel.py), this module derives
  * the developed blank. Units are millimetres, angles degrees.
  */
 
