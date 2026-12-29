@@ -772,7 +772,7 @@ export function FileTree({
             'flex w-full min-w-0 items-center text-left hover:bg-(--list-inactive-selection-background)',
             selectedPaths.size > 1 &&
               selectedPaths.has(entry.path) &&
-              'outline outline-1 -outline-offset-1 outline-ring',
+              'outline outline-(length:--border-width) -outline-offset-1 outline-ring',
           )}
           style={{
             paddingLeft: `${depth * workbench.treeIndent + (nested.length > 0 ? 8 : 22)}px`,

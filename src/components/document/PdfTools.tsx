@@ -88,7 +88,7 @@ export function RedactOverlay({
       ).map(({ key, item: rect }) => (
         <div
           key={key}
-          className="absolute bg-black/85 outline outline-1 outline-destructive"
+          className="absolute bg-black/85 outline outline-(length:--border-width) outline-destructive"
           style={{
             left: `${rect.x * 100}%`,
             top: `${rect.y * 100}%`,

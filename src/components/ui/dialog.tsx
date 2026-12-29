@@ -100,7 +100,7 @@ function DialogFooter({
         // wrapped labels is in index.css): a long label wraps inside
         // its button / onto its own row instead of pushing the footer
         // past the dialog edge; negative margins track --dialog-padding.
-        '-mx-(--dialog-padding) -mb-(--dialog-padding) flex min-w-0 flex-col-reverse flex-wrap gap-2 rounded-b-xl border-t bg-muted/50 p-(--dialog-padding) sm:flex-row sm:justify-end [&_[data-slot=button]]:max-w-full [&_[data-slot=button]]:min-w-0 [&_[data-slot=button]]:shrink [&_[data-slot=button]]:whitespace-normal',
+        '-mx-(--dialog-padding) -mb-(--dialog-padding) flex min-w-0 flex-col-reverse flex-wrap gap-2 rounded-b-(--dialog-radius) border-t bg-muted/50 p-(--dialog-padding) sm:flex-row sm:justify-end [&_[data-slot=button]]:max-w-full [&_[data-slot=button]]:min-w-0 [&_[data-slot=button]]:shrink [&_[data-slot=button]]:whitespace-normal',
         className,
       )}
       {...props}

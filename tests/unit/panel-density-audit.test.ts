@@ -13,6 +13,15 @@ describe('panelDensityAudit', () => {
     expect(verdict?.fixedHeights).toBe(0);
   });
 
+  test('shared-control heights map across long handler props', () => {
+    const handlers = Array.from({ length: 24 }, (_, i) => `  data-line-${i}="x"`).join('\n');
+    const [verdict] = panelDensityAudit([
+      { path: 'Panel.tsx', source: `<Input\n${handlers}\n  className="h-7"\n/>` },
+    ]);
+    expect(verdict?.mappedHeights).toBe(1);
+    expect(verdict?.fixedHeights).toBe(0);
+  });
+
   test('raw-element fixed heights count as bypasses', () => {
     const [verdict] = panelDensityAudit([
       { path: 'Panel.tsx', source: '<div className="flex h-9 items-center" />' },

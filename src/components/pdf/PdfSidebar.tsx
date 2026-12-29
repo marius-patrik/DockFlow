@@ -105,7 +105,7 @@ const Thumbnail = memo(function Thumbnail({
     >
       <span
         aria-hidden="true"
-        className="block w-full overflow-hidden rounded-sm bg-white shadow ring-1 ring-black/10"
+        className="block w-full overflow-hidden rounded-sm bg-white shadow ring-(length:--border-width) ring-black/10"
         style={{ aspectRatio: `1 / ${aspect}` }}
       >
         <canvas ref={canvasRef} className="h-full w-full" />
@@ -270,7 +270,7 @@ export function PdfSidebar({
                 className="group flex items-start gap-1.5 rounded-md px-1.5 py-1.5 hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground)"
               >
                 <span
-                  className="mt-1 size-2.5 shrink-0 rounded-full ring-1 ring-black/15"
+                  className="mt-1 size-2.5 shrink-0 rounded-full ring-(length:--border-width) ring-black/15"
                   style={{ backgroundColor: highlightColorCss(annotation.color) }}
                 />
                 <Button

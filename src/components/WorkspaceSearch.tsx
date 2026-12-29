@@ -168,7 +168,7 @@ export function WorkspaceSearchResults({
       return segment.match ? (
         <mark
           key={key}
-          className="rounded-xs bg-[var(--search-match-background)] text-[var(--search-match-foreground,inherit)] outline outline-1 outline-[var(--search-match-border,transparent)]"
+          className="rounded-xs bg-[var(--search-match-background)] text-[var(--search-match-foreground,inherit)] outline outline-(length:--border-width) outline-[var(--search-match-border,transparent)]"
         >
           {segment.text}
         </mark>

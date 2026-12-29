@@ -233,7 +233,7 @@ export function ColourPanel({
                 onClick={(event) => applySwatch(swatch, event.altKey ? 'stroke' : 'fill')}
               >
                 {swatch.global && (
-                  <span className="absolute right-0 bottom-0 size-1.5 rounded-full bg-white ring-1 ring-black/40" />
+                  <span className="absolute right-0 bottom-0 size-1.5 rounded-full bg-white ring-(length:--border-width) ring-black/40" />
                 )}
                 {swatch.registration && (
                   <span className="absolute inset-0 grid place-items-center text-mini font-bold text-white mix-blend-difference">

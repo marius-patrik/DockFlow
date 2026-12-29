@@ -583,7 +583,7 @@ export function SlidePanel() {
             Delete
           </Button>
         </div>
-        <label className="mt-auto flex cursor-pointer items-center gap-2 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm">
+        <label className="mt-auto flex cursor-pointer items-center gap-2 inline-flex h-(--density-control-height-sm) items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm">
           <ImagePlus className="h-4 w-4" /> Insert image
           <input
             type="file"

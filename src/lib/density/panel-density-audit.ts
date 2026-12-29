@@ -37,9 +37,12 @@ export function panelDensityAudit(sources: PanelDensitySource[]): PanelDensityVe
     lines.forEach((line, index) => {
       const heights = line.match(HEIGHT_CLASS)?.length ?? 0;
       if (heights === 0) return;
-      // The owning element may open several lines above its className.
-      const context = lines.slice(Math.max(0, index - 16), index + 1).join('\n');
-      const owner = context.slice(context.lastIndexOf('<'));
+      // The owning element may open many lines above its className
+      // (long handler props); scan back to the enclosing JSX tag open,
+      // ignoring comparison/generic '<' that does not start a tag.
+      const context = lines.slice(Math.max(0, index - 64), index + 1).join('\n');
+      const tagOpens = [...context.matchAll(/<[A-Za-z][\w.]*/g)];
+      const owner = context.slice(tagOpens.at(-1)?.index ?? 0);
       if (MAPPED_SLOT.test(owner) || SHARED_CONTROL.test(owner)) mappedHeights += heights;
       else fixedHeights += heights;
     });

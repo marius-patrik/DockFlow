@@ -2,6 +2,7 @@ import { Play, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { filterCommandHistory } from '@/lib/terminal-history/record-command-history';
 
 /**
@@ -30,9 +31,9 @@ export function CommandHistoryOverlay({
   const active = Math.min(selected, Math.max(0, matches.length - 1));
 
   return (
-    <div className="absolute top-3 left-1/2 z-10 flex max-h-[70%] w-[min(34rem,92%)] -translate-x-1/2 flex-col rounded-md border bg-background/95 shadow-sm backdrop-blur">
+    <div className="absolute top-3 left-1/2 z-10 flex max-h-[70%] w-[min(34rem,92%)] -translate-x-1/2 flex-col rounded-(--popover-radius) border bg-background/95 shadow-(--popover-shadow) backdrop-blur">
       <div className="flex items-center gap-1 border-b px-2 py-1.5">
-        <input
+        <Input
           ref={(element) => element?.focus()}
           value={query}
           onChange={(event) => {
@@ -55,7 +56,7 @@ export function CommandHistoryOverlay({
           }}
           placeholder={t('terminalPanel.historyPlaceholder')}
           aria-label={t('terminalPanel.history')}
-          className="h-7 min-w-0 flex-1 rounded-md border border-border bg-background px-2 text-xs outline-none focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50"
+          className="h-7 min-w-0 flex-1 bg-background px-2 text-xs"
         />
         <Button
           variant="ghost"

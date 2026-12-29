@@ -241,7 +241,7 @@ function DiagramVisualEditorInner({
           {statusKey ? (
             <div
               role="status"
-              className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-md border bg-background/90 px-2.5 py-1.5 text-xs shadow-sm backdrop-blur"
+              className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-(--popover-radius) border bg-background/90 px-2.5 py-1.5 text-xs shadow-(--popover-shadow) backdrop-blur"
             >
               {t(statusKey)}
             </div>

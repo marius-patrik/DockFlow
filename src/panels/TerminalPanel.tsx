@@ -20,6 +20,7 @@ import { useTranslation } from 'react-i18next';
 import { Terminal as TerminalAnimated } from '@/components/AnimatedIcon';
 import { PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import i18n from '@/i18n';
 import { createBellAnnouncer } from '@/lib/accessibility/create-bell-announcer';
 import { resolveTerminalScreenReaderMode } from '@/lib/accessibility/resolve-terminal-screen-reader-mode';
@@ -829,14 +830,14 @@ export function TerminalPanel(props?: TerminalPanelProps) {
             setBellCount(0);
             terminalRef.current?.focus();
           }}
-          className="absolute top-3 right-3 flex items-center gap-1.5 rounded-md border bg-background/90 px-2.5 py-1.5 text-xs shadow-sm backdrop-blur"
+          className="absolute top-3 right-3 flex items-center gap-1.5 rounded-(--popover-radius) border bg-background/90 px-2.5 py-1.5 text-xs shadow-(--popover-shadow) backdrop-blur"
         >
           <Bell className="size-3.5" /> {t('panelUx.terminalBell')}
         </Button>
       ) : null}
       {findOpen ? (
-        <div className="absolute top-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-md border bg-background/95 px-2 py-1.5 shadow-sm backdrop-blur">
-          <input
+        <div className="absolute top-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-(--popover-radius) border bg-background/95 px-2 py-1.5 shadow-(--popover-shadow) backdrop-blur">
+          <Input
             ref={(element) => element?.focus()}
             value={findQuery}
             onChange={(event) => {
@@ -852,7 +853,7 @@ export function TerminalPanel(props?: TerminalPanelProps) {
             }}
             placeholder={t('panelUx.terminalFindPlaceholder')}
             aria-label={t('panelUx.terminalFind')}
-            className="h-7 w-44 rounded-md border border-border bg-background px-2 text-xs outline-none focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50"
+            className="h-7 w-44 bg-background px-2 text-xs"
           />
           <span role="status" className="min-w-14 text-center text-caption text-muted-foreground">
             {findQuery
@@ -942,7 +943,7 @@ export function TerminalPanel(props?: TerminalPanelProps) {
       {integrationState.cwd ? (
         <div
           role="status"
-          className="absolute bottom-3 left-3 flex max-w-[70%] items-center gap-2 rounded-md border bg-background/90 px-2.5 py-1.5 text-xs shadow-(--shadow-sm) backdrop-blur"
+          className="absolute bottom-3 left-3 flex max-w-[70%] items-center gap-2 rounded-(--popover-radius) border bg-background/90 px-2.5 py-1.5 text-xs shadow-(--popover-shadow) backdrop-blur"
         >
           <span className="truncate font-mono">{integrationState.cwd}</span>
           {integrationState.lastExitCode !== null ? (
@@ -973,7 +974,7 @@ function TerminalConnectionBadge({
   return (
     <div
       role="status"
-      className="absolute right-3 bottom-3 flex items-center gap-2 rounded-md border bg-background/90 px-2.5 py-1.5 text-xs shadow-(--shadow-sm) backdrop-blur"
+      className="absolute right-3 bottom-3 flex items-center gap-2 rounded-(--popover-radius) border bg-background/90 px-2.5 py-1.5 text-xs shadow-(--popover-shadow) backdrop-blur"
     >
       <span
         className={

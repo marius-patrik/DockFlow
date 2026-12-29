@@ -494,10 +494,19 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   `scripts/geometry-probe-headless.ts` in verify; placements are the
   ones the profiles ship. Not live-verified in Patrik's client.)
 - [ ] **P0** Alignment: shared baselines/edges across titlebar, tab bars,
-  sidebar, statusbar; icon optical alignment per icon set.
+  sidebar, statusbar; icon optical alignment per icon set. (Chrome/tab
+  geometry is derived from `--chrome-element-height` + `--shell-spacing`
+  for every tab style, icon sizes bucket into the three `--icon-size*`
+  tokens, geometry probe asserts junctions in verify. Remaining: icon
+  optical alignment per icon set is not audited.)
 - [ ] **P0** Every surface uses the same component vocabulary (buttons,
   rows, cards, menus, dialogs, toasts, badges) — no one-off variants;
-  vendor components restyled to the system or removed.
+  vendor components restyled to the system or removed. (Raw `<button>`
+  outside ui/vendor: 0; terminal find/history fields are the shared
+  `Input`, floating panel overlays consume popover/sheet radius+shadow
+  tokens. Remaining: 38 raw `<input>` outside ui/vendor, mostly
+  file/hidden/colour/range specialisations, plus a few text fields in
+  blender/illustrator/kicad property editors.)
 - [ ] **P1** Density (compact/comfortable/spacious) verified per panel,
   not just shell; touch density auto on coarse pointers. (Touch half
   done 2026-12-28: coarse pointers adopt ≥40px row/control density at
@@ -512,9 +521,13 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   onto the density control scale in `src/ux-foundations.css`, list
   rows opt in via `data-list-row` (Editor recent files adopted), PDF
   search bar consumes --density-control-height-lg;
-  `bun scripts/density-audit.ts --strict` measures 76 panel files,
-  27 mapped heights, 0 fixed-height bypasses. Screenshot-per-panel
-  evidence remains, box stays open.)
+  `bun scripts/density-audit.ts --strict` measures 80 panel files,
+  40 mapped heights, 0 fixed-height bypasses (re-audited 2026-12-29:
+  terminal find/history raw inputs became the shared `Input`, the
+  slide insert label rides `--density-control-height-sm`, and the
+  audit owner scan covers long handler props). Specimen screenshot
+  at `~/workspace/screenshots/todo-batch2-spacing/` (labelled, not
+  live); screenshot-per-panel evidence remains, box stays open.)
 - [ ] **P1** Scrollbars: styled, overlay where appropriate, never shift
   layout; scroll shadows/fades indicate more content. (Never-shift:
   stable gutter + constant hover width, `src/scrollbars.css`, row 42;
@@ -552,8 +565,12 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   `--menu-radius`/`--menu-item-radius` concentric, `--input-radius`,
   `--toast-radius`, `--badge-radius`, palette `--radius-inner-xl`
   items) instead of fixed rounded-* steps, so one theme setting moves
-  every surface. Remaining nested panel surfaces keep the box open.)
-- [ ] **P2** Pixel-snapping audit at fractional device-pixel ratios
+  every surface. Adoption extended 2026-12-29: tooltip/kbd, dialog
+  and alert-dialog footers (concentric `--dialog-radius`), sidebar
+  menu-button, command input group and floating panel overlays
+  consume their semantic radius tokens. Remaining nested panel
+  surfaces (scale-step `rounded-md` etc.) keep the box open.)
+- [x] **P2** Pixel-snapping audit at fractional device-pixel ratios
   (125%/150% scaling) — no blurry hairlines or 1 px seams.
   (Mechanism landed TODO row 41: `src/lib/pixel-snap/` publishes
   `--df-hairline` = one device pixel, re-snapped on display/zoom
@@ -561,8 +578,14 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   Plain Tailwind border/divide utilities and the dialog/popover/menu
   ring hairlines now consume `--border-width` too
   (`src/ux-foundations.css`), so panel borders snap with the shell
-  instead of rendering 1.25/1.5 device px. Remaining: screenshot
-  evidence at 125%/150%, box stays open.)
+  instead of rendering 1.25/1.5 device px. Completed 2026-12-29:
+  the remaining hardcoded 1px CSS borders/outlines (pill tabs, tab
+  strip, sidebar section header, Monaco minimap/search match,
+  keyboard-nav mark, tooltip kbd) and every component
+  `ring-1`/`outline-1` consume `--border-width`; specimen screenshots
+  at deviceScaleFactor 1.25/1.5 in
+  `~/workspace/screenshots/todo-batch2-spacing/` (labelled specimen,
+  not the live client).)
 
 ## 7. Colour, contrast & theming
 

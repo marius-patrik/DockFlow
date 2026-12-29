@@ -55,7 +55,8 @@ function Toggle({
         onClick={onClick}
         className={cn(
           'rounded px-1 font-mono text-caption leading-row text-muted-foreground hover:bg-accent',
-          active && 'bg-accent text-accent-foreground outline outline-1 outline-ring',
+          active &&
+            'bg-accent text-accent-foreground outline outline-(length:--border-width) outline-ring',
         )}
       >
         {label}

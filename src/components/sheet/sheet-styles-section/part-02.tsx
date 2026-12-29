@@ -150,7 +150,7 @@ export function StyleGallery({ categories, cellStyles, styleName, onPick }: Styl
                   key={style.name}
                   type="button"
                   className={`min-w-0 shrink truncate rounded-md border px-1.5 py-1 text-xs whitespace-normal hover:bg-accent ${
-                    styleName === style.name ? 'ring-1 ring-ring' : ''
+                    styleName === style.name ? 'ring-(length:--border-width) ring-ring' : ''
                   }`}
                   style={previewStyle(style)}
                   onClick={() => onPick(style)}
