@@ -371,6 +371,12 @@ export default {
       noSocial: 'No social accounts linked.',
       socialUrlAria: 'Social account URL',
       addLink: 'Add link',
+      sessionsTitle: 'Sessions & security log',
+      sessionsDescription: 'Where GitHub shows signed-in sessions and account security events.',
+      sessionsNote:
+        'GitHub has no user-token API for sessions or the security log, so Dockflow cannot list or revoke them here. Open them on {{hostname}} — revoking a session there signs that device out everywhere.',
+      sessionsOpen: 'Open sessions on GitHub',
+      securityLogOpen: 'Open security log on GitHub',
       tokensNote:
         'Personal access tokens and sessions/security log have no user-token API on GitHub, so they cannot be managed here — Dockflow itself connects with a device-flow token you can revoke by disconnecting GitHub.',
     },

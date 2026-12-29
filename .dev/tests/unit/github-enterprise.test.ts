@@ -5,6 +5,8 @@ import {
   githubDeviceUrl,
   githubGraphqlUrl,
   githubHostLabel,
+  githubSecurityLogUrl,
+  githubSessionsUrl,
   githubWebOrigin,
   githubWikiCloneUrl,
   isEnterpriseHostname,
@@ -54,6 +56,8 @@ describe('derived URLs', () => {
     expect(githubApiBaseUrl('github.com')).toBe('https://api.github.com');
     expect(githubGraphqlUrl('github.com')).toBe('https://api.github.com/graphql');
     expect(githubDeviceUrl('github.com')).toBe('https://github.com/login/device');
+    expect(githubSessionsUrl('github.com')).toBe('https://github.com/settings/sessions');
+    expect(githubSecurityLogUrl('github.com')).toBe('https://github.com/settings/security-log');
     expect(githubHostLabel('github.com')).toBe('github.com');
   });
   test('GHES layout', () => {
@@ -63,6 +67,10 @@ describe('derived URLs', () => {
     expect(githubApiBaseUrl(host)).toBe('https://github.example.com:8443/api/v3');
     expect(githubGraphqlUrl(host)).toBe('https://github.example.com:8443/api/graphql');
     expect(githubDeviceUrl(host)).toBe('https://github.example.com:8443/login/device');
+    expect(githubSessionsUrl(host)).toBe('https://github.example.com:8443/settings/sessions');
+    expect(githubSecurityLogUrl(host)).toBe(
+      'https://github.example.com:8443/settings/security-log',
+    );
     expect(githubCloneUrl(host, 'acme', 'app')).toBe(
       'https://github.example.com:8443/acme/app.git',
     );
