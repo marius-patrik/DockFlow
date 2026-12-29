@@ -3,6 +3,7 @@ import { cn } from 'cn';
 import type * as React from 'react';
 
 import { Button } from '@/components/ui/button';
+import { applyDialogOrigin } from '@/lib/motion-origin/apply-dialog-origin';
 
 function AlertDialog({ ...props }: AlertDialogPrimitive.Root.Props) {
   return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />;
@@ -37,6 +38,7 @@ function AlertDialogContent({
       <AlertDialogOverlay />
       <AlertDialogPrimitive.Popup
         data-slot="alert-dialog-content"
+        ref={applyDialogOrigin}
         data-size={size}
         className={cn(
           // Same overflow contract as DialogContent: minmax(0,1fr)

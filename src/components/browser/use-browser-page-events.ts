@@ -10,6 +10,7 @@ import {
   syncBrowserKeybindings,
 } from '@/lib/browser-bridge';
 import { openBrowserTab } from '@/lib/browser-engine';
+import type { SitePermissions } from '@/lib/browser-permissions/site-permission-keys';
 import { faviconUrlFor, hostnameOf } from '@/lib/browser-url';
 import {
   type ClipboardContextProvider,
@@ -34,6 +35,9 @@ interface BrowserPageEventsOptions {
   recordTab: (url: string, title: string) => void;
   setExtensionPresent: Dispatch<SetStateAction<boolean>>;
   setLoading: Dispatch<SetStateAction<boolean>>;
+  setLoadError: Dispatch<SetStateAction<string | null>>;
+  /** Effective per-site permissions for the current page. */
+  permissions: SitePermissions;
   setTitle: Dispatch<SetStateAction<string>>;
   setUrl: Dispatch<SetStateAction<string>>;
   t: TFunction;
@@ -62,6 +66,8 @@ export function useBrowserPageEvents(options: BrowserPageEventsOptions) {
     recordTab,
     setExtensionPresent,
     setLoading,
+    setLoadError,
+    permissions,
     setTitle,
     setUrl,
     t,
@@ -82,12 +88,14 @@ export function useBrowserPageEvents(options: BrowserPageEventsOptions) {
           // (Re)sync shell keybindings into the document so shortcuts
           // like Cmd+J work while the page is focused.
           void syncBrowserKeybindings(iframeRef.current, listActiveBindings());
+          setLoadError(null);
           setUrl(event.url);
           if (event.title) setTitle(event.title);
           if (event.event === 'load') {
             setLoading(false);
             if (zoom !== 1) void sendBrowserCommand(iframeRef.current, 'zoom', { factor: zoom });
-            if (keychainAutofill) void installCredentialsOverride(iframeRef.current);
+            if (keychainAutofill && permissions.autofill)
+              void installCredentialsOverride(iframeRef.current);
           }
           panelApi?.setTitle(event.title || hostnameOf(event.url) || t('browser.title'));
           recordTab(event.url, event.title);
@@ -106,23 +114,26 @@ export function useBrowserPageEvents(options: BrowserPageEventsOptions) {
           break;
         }
         case 'popup':
-          openBrowserTab({ url: event.url, private: isPrivate });
+          if (permissions.popups) openBrowserTab({ url: event.url, private: isPrivate });
+          else toast.add({ title: t('browser.popupBlocked'), description: event.url });
           break;
         case 'pdf':
           if (pdfHandoff) dispatchOpenPdf(event.url);
           else navigate(event.url);
           break;
         case 'download':
-          void downloadUrl(event.url, event.filename);
+          if (permissions.downloads) void downloadUrl(event.url, event.filename);
+          else toast.add({ title: t('browser.downloadBlocked'), description: event.url });
           break;
         case 'error':
           setLoading(false);
-          toast.add({ title: t('browser.loadFailed'), description: event.message });
+          setLoadError(event.message || t('browser.loadFailed'));
           break;
         case 'extension':
           setExtensionPresent(event.present);
           break;
         case 'autofill-opportunity':
+          if (!permissions.autofill) break;
           window.dispatchEvent(
             new CustomEvent('dockflow:keychain-autofill-opportunity', {
               detail: { ...event, iframe: iframeRef.current, tabId },
@@ -242,6 +253,7 @@ export function useBrowserPageEvents(options: BrowserPageEventsOptions) {
           handleBinding(event.binding, event.typing);
           break;
         case 'credentials-request':
+          if (!permissions.autofill) break;
           window.dispatchEvent(
             new CustomEvent('dockflow:keychain-credentials-request', {
               detail: { ...event, iframe: iframeRef.current, tabId },
@@ -265,6 +277,8 @@ export function useBrowserPageEvents(options: BrowserPageEventsOptions) {
     zoom,
     frameNonce,
     setLoading,
+    setLoadError,
+    permissions,
     setUrl,
     setExtensionPresent,
     setTitle,

@@ -10,6 +10,7 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { frameTraceStats } from '../src/lib/perf/frame-trace-stats';
 import { latencyMedian } from '../src/lib/perf/latency-median';
 import type { LayoutShiftEntry } from '../src/lib/perf/sum-layout-shift';
 import { pwtestDir, resolveChromeBin } from './chrome-bin';
@@ -99,8 +100,11 @@ try {
   // Frame-gap recorder for the whole interaction sequence below:
   // load under normal use is the gaps between paints while panels
   // open, tabs switch and the palette filters, not shell timing.
+  // Marks segment the trace per transition (UX §9 frame-time trace:
+  // panel/tab/menu transitions at 60 fps, reported in verify).
   await page.evaluate(() => {
     const gaps: number[] = [];
+    const marks: { name: string; frame: number }[] = [];
     let last = performance.now();
     const tick = (now: number) => {
       gaps.push(now - last);
@@ -108,8 +112,22 @@ try {
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
-    Object.assign(window, { __dockflowFrameGaps: gaps });
+    Object.assign(window, {
+      __dockflowFrameGaps: gaps,
+      __dockflowFrameMarks: marks,
+      __dockflowMarkFrame: (name: string) => marks.push({ name, frame: gaps.length }),
+    });
   });
+  const markFrame = (name: string) =>
+    page
+      .evaluate(
+        (mark: string) =>
+          (
+            window as unknown as { __dockflowMarkFrame?: (name: string) => void }
+          ).__dockflowMarkFrame?.(mark),
+        name,
+      )
+      .catch(() => undefined);
 
   // Measure click → second animation frame (paint) in-page. A missing
   // target yields NaN, which fails the check — never a no-op paint.
@@ -128,6 +146,7 @@ try {
       .catch(() => Number.NaN);
 
   // Panel open: pinned Explorer button (first open may compile in dev).
+  await markFrame('panel-open');
   const panelSamples: number[] = [];
   for (let i = 0; i < 3; i++) {
     panelSamples.push(await measureClick('files'));
@@ -136,6 +155,7 @@ try {
   report('panel open', panelSamples);
 
   // Tab switch: Explorer <-> Appearance, both default-pinned.
+  await markFrame('tab-switch');
   await measureClick('appearance');
   await page.waitForTimeout(800);
   const tabSamples: number[] = [];
@@ -194,6 +214,15 @@ try {
   }
   report('settings section open', sectionSamples);
 
+  // Menu transition: right-click opens the context menu (transient
+  // layer enter), Escape closes it (exit). Segmented for the §9 trace.
+  await markFrame('menu-open');
+  await page.mouse.click(800, 500, { button: 'right' });
+  await page.waitForTimeout(700);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(400);
+  await markFrame('menu-close');
+
   // Palette keystroke: Ctrl+K opens, typing filters → paint. Measured
   // in-page (native value setter + input event) so playwright transport
   // overhead stays out of the number.
@@ -239,6 +268,33 @@ try {
           `p95 ${p95?.toFixed(0)}ms, max ${Math.max(...gaps).toFixed(0)}ms`
         : 'no frames recorded (client unobserved)'),
   );
+
+  // Per-transition frame-time trace (UX §9): each marked segment's
+  // gaps summarised — median/p95/max, implied fps, share of frames
+  // inside a 60 fps budget. Report only, no budget; a segment with
+  // no frames is a failure (transition unobserved).
+  const marks: { name: string; frame: number }[] = await page
+    .evaluate(
+      () =>
+        (window as unknown as { __dockflowFrameMarks?: { name: string; frame: number }[] })
+          .__dockflowFrameMarks ?? [],
+    )
+    .catch(() => [] as { name: string; frame: number }[]);
+  for (let i = 0; i < marks.length; i++) {
+    const mark = marks[i];
+    if (!mark) continue;
+    const end = marks[i + 1]?.frame ?? gaps.length;
+    const stats = frameTraceStats(gaps.slice(mark.frame, end));
+    if (stats.frames === 0) failures++;
+    console.log(
+      `${stats.frames ? 'ok  ' : 'FAIL'} frame trace ${mark.name} — ` +
+        (stats.frames
+          ? `${stats.frames} frames, median ${stats.medianMs.toFixed(1)}ms, ` +
+            `p95 ${stats.p95Ms.toFixed(0)}ms, max ${stats.maxMs.toFixed(0)}ms, ` +
+            `${stats.fps.toFixed(0)} fps median, ${Math.round(stats.smoothShare * 100)}% within 60fps`
+          : 'no frames recorded (transition unobserved)'),
+    );
+  }
 
   const shifts: LayoutShiftEntry[] | null = await page
     .evaluate(

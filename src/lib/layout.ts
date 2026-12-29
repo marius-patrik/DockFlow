@@ -68,6 +68,7 @@ export {
   maximizeActivePanel,
   maximizePanelById,
   moveActivePanelToSecondarySidebar,
+  openDocumentFile,
   openFileInEditor,
   openPanel,
   openPanelInGroup,

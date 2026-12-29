@@ -1,13 +1,20 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { BrowserBookmarksBar } from '@/components/browser/BrowserBookmarksBar';
 import { BrowserClearDataDialog } from '@/components/browser/BrowserClearDataDialog';
 import { BrowserClearHistoryDialog } from '@/components/browser/BrowserClearHistoryDialog';
+import {
+  BrowserDownloadShelf,
+  type ShelfDownload,
+} from '@/components/browser/BrowserDownloadShelf';
 import { BrowserFindBar } from '@/components/browser/BrowserFindBar';
 import { BrowserFrameContent } from '@/components/browser/BrowserFrameContent';
 import { BrowserSidebar, type BrowserSidebarTab } from '@/components/browser/BrowserSidebar';
+import { BrowserSitePermissionsDialog } from '@/components/browser/BrowserSitePermissionsDialog';
 import type { BrowserPanelProps } from '@/components/browser/browser-panel-props';
 import { buildBrowserToolbarContributions } from '@/components/browser/build-browser-toolbar-contributions';
+import { BrowserIcons } from '@/components/browser/icons';
 import { settingBool } from '@/components/browser/setting-bool';
 import { settingString } from '@/components/browser/setting-string';
 import { useBrowserAddress } from '@/components/browser/use-browser-address';
@@ -15,6 +22,7 @@ import { useBrowserKeybindings } from '@/components/browser/use-browser-keybindi
 import { useBrowserPageEvents } from '@/components/browser/use-browser-page-events';
 import { ZOOM_STEPS } from '@/components/browser/zoom-steps';
 import { isUnauthorized, PanelLoading, SignInRequired } from '@/components/PanelStates';
+import { Progress } from '@/components/ui/progress';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import {
@@ -36,6 +44,18 @@ import {
   recordLocalBrowserTab,
 } from '@/lib/browser-engine';
 import { registerBrowserFrame } from '@/lib/browser-frame-registry';
+import { iframeAllow } from '@/lib/browser-permissions/iframe-allow';
+import { parseSitePermissions } from '@/lib/browser-permissions/parse-site-permissions';
+import { recordSitePermission } from '@/lib/browser-permissions/record-site-permission';
+import { resolveSitePermissions } from '@/lib/browser-permissions/resolve-site-permissions';
+import type {
+  SitePermissionKey,
+  SitePermissions,
+} from '@/lib/browser-permissions/site-permission-keys';
+import { addReadingListEntry } from '@/lib/browser-reading-list/add-reading-list-entry';
+import { parseReadingList } from '@/lib/browser-reading-list/parse-reading-list';
+import type { ReadingListEntry } from '@/lib/browser-reading-list/reading-list-entry';
+import { updateReadingListEntry } from '@/lib/browser-reading-list/update-reading-list-entry';
 import {
   displayUrl,
   faviconUrlFor,
@@ -46,12 +66,16 @@ import {
 import { parseSiteZoom } from '@/lib/browser-zoom/parse-site-zoom';
 import { recordSiteZoom } from '@/lib/browser-zoom/record-site-zoom';
 import { resolveSiteZoom } from '@/lib/browser-zoom/resolve-site-zoom';
+import { isDocumentPath } from '@/lib/document';
 import { listActiveBindings, useKeybindingsVersion } from '@/lib/keybindings';
+import { openDocumentFile, openFileInEditor, openPanel } from '@/lib/layout';
 import { useOmnibarContribution } from '@/lib/omnibar';
+import { promptText } from '@/lib/prompt/prompt-text';
 import { endpointCredentials, endpointUrl } from '@/lib/remote-servers/active-endpoint';
 import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPCClient } from '@/lib/trpc';
+import { useAppStore } from '@/store/app-store';
 
 /**
  * Browser panel: one Dockview tab per page (browser:<id>, singleton
@@ -81,6 +105,10 @@ export function BrowserPanel(props: BrowserPanelProps) {
   const pdfHandoff = settingBool(useSetting('browser.pdfHandoff'), true);
   const restoreSession = settingBool(useSetting('browser.restoreSession'), true);
   const keychainAutofill = settingBool(useSetting('browser.keychainAutofill'), true);
+  const showBookmarksBar = settingBool(useSetting('browser.bookmarksBar'), true);
+  const showDownloadShelf = settingBool(useSetting('browser.downloadShelf'), true);
+  const showPrivateBanner = settingBool(useSetting('browser.privateBanner'), true);
+  const showLoadProgress = settingBool(useSetting('browser.loadProgress'), true);
   const defaultZoom = useSetting('browser.defaultZoom');
   const zoomDefault = typeof defaultZoom === 'number' && defaultZoom > 0 ? defaultZoom : 1;
 
@@ -117,6 +145,20 @@ export function BrowserPanel(props: BrowserPanelProps) {
   });
   const [clearHistoryConfirm, setClearHistoryConfirm] = useState(false);
   const [extensionPresent, setExtensionPresent] = useState(() => detectDockflowExtension().present);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [permissionsOpen, setPermissionsOpen] = useState(false);
+  const [permissionOverrides, setPermissionOverrides] = useState<
+    Record<string, Partial<SitePermissions>>
+  >(() =>
+    isPrivate
+      ? {}
+      : parseSitePermissions(localStorage.getItem('dockflow-browser-site-permissions')),
+  );
+  const [shelfDownloads, setShelfDownloads] = useState<ShelfDownload[]>([]);
+  const readingListKey = `dockflow-browser-reading-list:${session?.user?.id ?? 'local'}`;
+  const [readingList, setReadingList] = useState<ReadingListEntry[]>(() =>
+    parseReadingList(localStorage.getItem(readingListKey)),
+  );
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const urlRef = useRef(url);
   urlRef.current = url;
@@ -149,6 +191,30 @@ export function BrowserPanel(props: BrowserPanelProps) {
   const bookmarks = bookmarksQuery.data ?? [];
   const downloads = downloadsQuery.data ?? [];
   const isBookmarked = bookmarks.some((bookmark) => bookmark.url === url);
+  const permissions = resolveSitePermissions(permissionOverrides, url);
+  const changePermission = useCallback(
+    (key: SitePermissionKey, allowed: boolean) => {
+      setPermissionOverrides((previous) => {
+        const next = recordSitePermission(previous, url, key, allowed);
+        if (!isPrivate) {
+          localStorage.setItem('dockflow-browser-site-permissions', JSON.stringify(next));
+        }
+        return next;
+      });
+    },
+    [isPrivate, url],
+  );
+  // Session resolves after first render: reload the account's list then.
+  useEffect(() => {
+    setReadingList(parseReadingList(localStorage.getItem(readingListKey)));
+  }, [readingListKey]);
+  const persistReadingList = useCallback(
+    (next: ReadingListEntry[]) => {
+      setReadingList(next);
+      localStorage.setItem(readingListKey, JSON.stringify(next));
+    },
+    [readingListKey],
+  );
   const savedSessionTabs: BrowserTabState[] = useMemo(() => {
     const local = loadLocalBrowserSession();
     const remote = (sessionQuery.data?.tabs ?? []).map((tab) => ({
@@ -227,6 +293,15 @@ export function BrowserPanel(props: BrowserPanelProps) {
 
   const downloadUrl = useCallback(
     async (target: string, filename?: string) => {
+      const shelfId = `${Date.now()}-${target}`;
+      setShelfDownloads((previous) => [
+        {
+          id: shelfId,
+          filename: filename || target.split('/').pop() || target,
+          status: 'downloading' as const,
+        },
+        ...previous,
+      ]);
       try {
         const result = await api.downloads.create.mutate({
           url: target,
@@ -235,11 +310,35 @@ export function BrowserPanel(props: BrowserPanelProps) {
           allowLocalNetwork,
         });
         invalidate('downloads');
+        setShelfDownloads((previous) =>
+          previous.map((entry) =>
+            entry.id === shelfId
+              ? {
+                  ...entry,
+                  status: 'complete' as const,
+                  filename: result.filename,
+                  path: result.path,
+                  sizeBytes: result.sizeBytes,
+                }
+              : entry,
+          ),
+        );
         toast.add({
           title: t('browser.downloadComplete'),
           description: result.path,
         });
       } catch (error) {
+        setShelfDownloads((previous) =>
+          previous.map((entry) =>
+            entry.id === shelfId
+              ? {
+                  ...entry,
+                  status: 'failed' as const,
+                  error: error instanceof Error ? error.message : undefined,
+                }
+              : entry,
+          ),
+        );
         toast.add({
           title: t('browser.downloadFailed'),
           description: error instanceof Error ? error.message : undefined,
@@ -288,6 +387,7 @@ export function BrowserPanel(props: BrowserPanelProps) {
         return;
       }
       setSourceText(null);
+      setLoadError(null);
       setUrl(normalized);
       setTitle('');
       setLoading(normalized !== 'about:newtab');
@@ -331,6 +431,7 @@ export function BrowserPanel(props: BrowserPanelProps) {
 
   const reload = useCallback(() => {
     if (url === 'about:newtab') return;
+    setLoadError(null);
     setLoading(true);
     setFrameNonce((nonce) => nonce + 1);
   }, [url]);
@@ -360,6 +461,46 @@ export function BrowserPanel(props: BrowserPanelProps) {
       });
     }
   }, [api, bookmarks, invalidate, t, title, url]);
+
+  const bookmarkToFolder = useCallback(async () => {
+    if (url === 'about:newtab') return;
+    const existing = bookmarks.find((bookmark) => bookmark.url === url);
+    const folder = await promptText({
+      title: t('browser.bookmarkFolderPrompt'),
+      initialValue: existing?.folder ?? '',
+      confirmLabel: t('browser.bookmark'),
+    });
+    if (folder === null) return;
+    try {
+      if (existing) await api.bookmarks.update.mutate({ id: existing.id, folder: folder.trim() });
+      else {
+        await api.bookmarks.add.mutate({
+          url,
+          title: title || displayUrl(url),
+          faviconUrl: faviconUrlFor(url),
+          folder: folder.trim(),
+        });
+      }
+      invalidate('bookmarks');
+    } catch (error) {
+      toast.add({
+        title: t('browser.bookmarkFailed'),
+        description: error instanceof Error ? error.message : undefined,
+      });
+    }
+  }, [api, bookmarks, invalidate, t, title, url]);
+
+  const addToReadingList = useCallback(() => {
+    if (url === 'about:newtab') return;
+    if (isPrivate) {
+      toast.add({ title: t('browser.readingListPrivate') });
+      return;
+    }
+    persistReadingList(
+      addReadingListEntry(readingList, { url, title: title || displayUrl(url) }, Date.now()),
+    );
+    toast.add({ title: t('browser.readingListAdded') });
+  }, [isPrivate, persistReadingList, readingList, t, title, url]);
 
   const toggleEruda = useCallback(async () => {
     if (!erudaSourceRef.current) {
@@ -492,6 +633,8 @@ export function BrowserPanel(props: BrowserPanelProps) {
     recordTab,
     setExtensionPresent,
     setLoading,
+    setLoadError,
+    permissions,
     setTitle,
     setUrl,
     t,
@@ -518,6 +661,20 @@ export function BrowserPanel(props: BrowserPanelProps) {
     modeLabel: t('browser.title'),
     privateLabel: t('browser.privateTab'),
     isPrivate,
+    labels: {
+      identity: {
+        secure: t('browser.identity.secure'),
+        insecure: t('browser.identity.insecure'),
+        local: t('browser.identity.local'),
+        internal: t('browser.identity.internal'),
+        unknown: t('browser.identity.unknown'),
+      },
+      openUrl: t('browser.openUrl'),
+      searchFor: t('browser.searchFor'),
+      bookmarks: t('browser.bookmarks'),
+      history: t('browser.history'),
+      search: t('browser.search'),
+    },
   });
   useOmnibarContribution([panelId, browserPanelId(tabId)], session ? address.contribution : null);
 
@@ -571,6 +728,9 @@ export function BrowserPanel(props: BrowserPanelProps) {
       stop,
       t,
       toggleBookmark,
+      bookmarkToFolder,
+      addToReadingList,
+      setPermissionsOpen,
       toggleEruda,
       toggleSidebar,
       url,
@@ -599,6 +759,13 @@ export function BrowserPanel(props: BrowserPanelProps) {
             history={isPrivate ? [] : history}
             bookmarks={bookmarks}
             downloads={downloads}
+            readingList={readingList}
+            onToggleRead={(target, read) =>
+              persistReadingList(updateReadingListEntry(readingList, target, read))
+            }
+            onRemoveReading={(target) =>
+              persistReadingList(updateReadingListEntry(readingList, target, null))
+            }
             loading={historyQuery.isPending || bookmarksQuery.isPending}
             onNavigate={(target) => navigate(target)}
             onOpenInNewTab={(target) => openBrowserTab({ url: target, private: isPrivate })}
@@ -622,6 +789,30 @@ export function BrowserPanel(props: BrowserPanelProps) {
       ) : null}
 
       <section className="flex min-w-0 flex-1 flex-col">
+        {isPrivate && showPrivateBanner ? (
+          <div
+            role="status"
+            className="flex shrink-0 items-center gap-2 border-b border-border bg-(--shell-accent) px-3 py-1.5 text-xs text-(--shell-accent-foreground)"
+          >
+            <BrowserIcons.privateTab className="size-4 shrink-0" />
+            <span className="font-medium">{t('browser.privateTab')}</span>
+            <span className="min-w-0 truncate opacity-80">{t('browser.privateDescription')}</span>
+          </div>
+        ) : null}
+        {showBookmarksBar && !isPrivate ? (
+          <BrowserBookmarksBar
+            bookmarks={bookmarks}
+            onNavigate={(target) => navigate(target)}
+            onOpenInNewTab={(target) => openBrowserTab({ url: target, private: isPrivate })}
+          />
+        ) : null}
+        {loading && showLoadProgress && url !== 'about:newtab' ? (
+          <Progress
+            aria-label={t('browser.loadingPage')}
+            value={null}
+            className="h-0.5 shrink-0 gap-0"
+          />
+        ) : null}
         {findOpen ? (
           <BrowserFindBar
             findQuery={findQuery}
@@ -651,13 +842,54 @@ export function BrowserPanel(props: BrowserPanelProps) {
             }}
             savedSessionTabs={restoreSession && !isPrivate ? savedSessionTabs : []}
             setLoading={setLoading}
+            loadError={loadError}
+            onRetry={reload}
+            frameAllow={iframeAllow(permissions)}
             sourceText={sourceText}
             tabId={tabId}
             title={title}
             url={url}
           />
         </div>
+        {showDownloadShelf ? (
+          <BrowserDownloadShelf
+            downloads={shelfDownloads}
+            onOpen={(download) => {
+              if (!download.path) return;
+              if (isDocumentPath(download.path)) openDocumentFile(download.path);
+              else openFileInEditor(download.path);
+            }}
+            onReveal={(download) => {
+              if (!download.path) return;
+              useAppStore.getState().setSelectedFile(download.path);
+              openPanel('files');
+            }}
+            onDismiss={(id) =>
+              setShelfDownloads((previous) => previous.filter((entry) => entry.id !== id))
+            }
+            onClear={() => setShelfDownloads([])}
+          />
+        ) : null}
       </section>
+
+      <BrowserSitePermissionsDialog
+        open={permissionsOpen}
+        onOpenChange={setPermissionsOpen}
+        url={url}
+        isPrivate={isPrivate}
+        permissions={permissions}
+        onChange={changePermission}
+        onReset={() => {
+          setPermissionOverrides((previous) => {
+            const next = { ...previous };
+            delete next[new URL(url).origin];
+            if (!isPrivate) {
+              localStorage.setItem('dockflow-browser-site-permissions', JSON.stringify(next));
+            }
+            return next;
+          });
+        }}
+      />
 
       <BrowserClearDataDialog
         clearChoices={clearChoices}

@@ -46,6 +46,7 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'appearance.dropTargetStyle',
   'appearance.menuMotion',
   'appearance.dialogMotion',
+  'appearance.panelMotion',
   'appearance.toastMotion',
   'general.pinnedDockAttention',
   'appearance.windowMinimizeEffect',

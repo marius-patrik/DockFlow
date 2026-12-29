@@ -16,6 +16,7 @@ import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types
 import type { CapturedFormatting, DocumentStyle, DocumentStyleKind } from '@/lib/document/styles';
 import type { OutlineEntry } from '@/lib/document-outline';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
+import { DocumentPagePreview } from './DocumentPagePreview';
 import { DocumentStylesPane } from './DocumentStylesPane';
 
 /**
@@ -304,6 +305,7 @@ export function DocumentSidebar({
 
         {tab === 'page' ? (
           <div className="grid gap-3 p-1.5">
+            <DocumentPagePreview pageSetup={pageSetup} />
             <div className="grid gap-1">
               <Label className="text-caption">{t('document.paper', 'Paper size')}</Label>
               <select

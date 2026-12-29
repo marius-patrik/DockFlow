@@ -4593,7 +4593,7 @@ html[data-menu-motion="fade-zoom"]
     [data-slot="select-content"],
     [data-slot="tooltip-content"]
   )[data-open] {
-  animation: transient-zoom-in var(--motion-duration-fast) var(--motion-ease-emphasized);
+  animation: transient-zoom-in var(--motion-duration-enter) var(--motion-ease-enter);
 }
 html[data-menu-motion="fade-zoom"]
   :is(
@@ -4605,7 +4605,7 @@ html[data-menu-motion="fade-zoom"]
     [data-slot="select-content"],
     [data-slot="tooltip-content"]
   )[data-closed] {
-  animation: transient-zoom-out var(--motion-duration-fast) var(--motion-ease-standard);
+  animation: transient-zoom-out var(--motion-duration-exit) var(--motion-ease-exit);
 }
 html[data-menu-motion="fade"]
   :is(
@@ -4617,7 +4617,7 @@ html[data-menu-motion="fade"]
     [data-slot="select-content"],
     [data-slot="tooltip-content"]
   )[data-open] {
-  animation: transient-fade-in var(--motion-duration-fast) var(--motion-ease-emphasized);
+  animation: transient-fade-in var(--motion-duration-enter) var(--motion-ease-enter);
 }
 html[data-menu-motion="fade"]
   :is(
@@ -4629,7 +4629,7 @@ html[data-menu-motion="fade"]
     [data-slot="select-content"],
     [data-slot="tooltip-content"]
   )[data-closed] {
-  animation: transient-fade-out var(--motion-duration-fast) var(--motion-ease-standard);
+  animation: transient-fade-out var(--motion-duration-exit) var(--motion-ease-exit);
 }
 html[data-menu-motion="slide"]
   :is(
@@ -4641,7 +4641,7 @@ html[data-menu-motion="slide"]
     [data-slot="select-content"],
     [data-slot="tooltip-content"]
   )[data-open] {
-  animation: transient-slide-in var(--motion-duration-fast) var(--motion-ease-emphasized);
+  animation: transient-slide-in var(--motion-duration-enter) var(--motion-ease-enter);
 }
 html[data-menu-motion="slide"]
   :is(
@@ -4653,7 +4653,7 @@ html[data-menu-motion="slide"]
     [data-slot="select-content"],
     [data-slot="tooltip-content"]
   )[data-closed] {
-  animation: transient-slide-out var(--motion-duration-fast) var(--motion-ease-standard);
+  animation: transient-slide-out var(--motion-duration-exit) var(--motion-ease-exit);
 }
 html[data-menu-motion="none"]
   :is(
@@ -4669,27 +4669,27 @@ html[data-menu-motion="none"]
 }
 html[data-dialog-motion="fade-zoom"]
   :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])[data-open] {
-  animation: transient-zoom-in var(--motion-duration-fast) var(--motion-ease-emphasized);
+  animation: transient-zoom-in var(--motion-duration-enter) var(--motion-ease-enter);
 }
 html[data-dialog-motion="fade-zoom"]
   :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])[data-closed] {
-  animation: transient-zoom-out var(--motion-duration-fast) var(--motion-ease-standard);
+  animation: transient-zoom-out var(--motion-duration-exit) var(--motion-ease-exit);
 }
 html[data-dialog-motion="fade"]
   :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])[data-open] {
-  animation: transient-fade-in var(--motion-duration-fast) var(--motion-ease-emphasized);
+  animation: transient-fade-in var(--motion-duration-enter) var(--motion-ease-enter);
 }
 html[data-dialog-motion="fade"]
   :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])[data-closed] {
-  animation: transient-fade-out var(--motion-duration-fast) var(--motion-ease-standard);
+  animation: transient-fade-out var(--motion-duration-exit) var(--motion-ease-exit);
 }
 html[data-dialog-motion="slide"]
   :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])[data-open] {
-  animation: transient-slide-in var(--motion-duration-fast) var(--motion-ease-emphasized);
+  animation: transient-slide-in var(--motion-duration-enter) var(--motion-ease-enter);
 }
 html[data-dialog-motion="slide"]
   :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])[data-closed] {
-  animation: transient-slide-out var(--motion-duration-fast) var(--motion-ease-standard);
+  animation: transient-slide-out var(--motion-duration-exit) var(--motion-ease-exit);
 }
 html[data-dialog-motion="none"]
   :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {

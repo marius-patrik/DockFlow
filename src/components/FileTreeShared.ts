@@ -50,6 +50,11 @@ export type DialogState =
 /** Drag-and-drop move wiring shared by every tree row. */
 export interface TreeDragAndDrop {
   dropTargetPath: string | null;
+  /** Folder hovered during a drag that cannot accept the entry (UX §9
+   * invalid-target highlight, distinct from the valid indicator). */
+  invalidDropTargetPath: string | null;
+  /** Path currently being dragged; its row renders as the lifted ghost. */
+  dragPath: string | null;
   onDragStartEntry: (event: React.DragEvent, entry: FileEntry) => void;
   onDragOverFolder: (event: React.DragEvent, path: string) => void;
   onDragLeaveFolder: (path: string) => void;

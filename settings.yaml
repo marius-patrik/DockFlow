@@ -1431,6 +1431,20 @@ sections:
             value: slide
           - label: None
             value: none
+      - key: appearance.panelMotion
+        label: Panel motion
+        description: Entrance and exit animation for panels. Panels grow from the dock icon, tab or button that opened them and shrink back into their tab on close. Duration, easing, scale and offset come from the Motion theme variables; reduced motion always wins.
+        type: select
+        default: fade-zoom
+        options:
+          - label: Fade + zoom
+            value: fade-zoom
+          - label: Fade
+            value: fade
+          - label: Slide
+            value: slide
+          - label: None
+            value: none
       - key: appearance.toastMotion
         label: Toast motion
         description: "Entrance and exit animation for toasts: slide in from the edge (stock), fade, zoom, or none."
@@ -2843,6 +2857,26 @@ sections:
         min: 0.25
         max: 3
         step: 0.05
+      - key: browser.bookmarksBar
+        label: Bookmarks bar
+        description: Show bookmarks and bookmark folders as a bar at the top of the Browser panel.
+        type: boolean
+        default: true
+      - key: browser.downloadShelf
+        label: Download shelf
+        description: Show this tab's downloads with progress, open and reveal actions at the bottom of the Browser panel.
+        type: boolean
+        default: true
+      - key: browser.privateBanner
+        label: Private tab banner
+        description: Show an unmistakable banner in private tabs explaining that nothing is saved to history.
+        type: boolean
+        default: true
+      - key: browser.loadProgress
+        label: Page load progress
+        description: Show a progress bar at the top of the Browser panel while a page loads.
+        type: boolean
+        default: true
   - id: agent
     title: Agent
     description: AI agent, ACP agents and Percy. Model requests go through the server-side LiteLLM gateway; provider keys live in the server .env, never in the browser.
@@ -2952,6 +2986,11 @@ sections:
         description: Invert PDF page colours while the shell is in dark mode.
         type: boolean
         default: false
+      - key: document.warnLossyExport
+        label: Warn before lossy export
+        description: Before exporting, list document features the target format will flatten or drop and ask for confirmation.
+        type: boolean
+        default: true
   - id: diagram
     title: Diagram
     description: Diagram editor and export preferences.

@@ -242,7 +242,10 @@ export function usePinnedDragReorder(pinnedPanels: string[]) {
     dragId,
     propsFor: (id: PanelId) => ({
       draggable: true,
-      ...dropIndicatorAttrs(id, dragId, overId),
+      // Insertion line on the landing edge: the live reorder inserts
+      // the dragged icon immediately before the hovered one (UX §9).
+      ...dropIndicatorAttrs(id, dragId, overId, { placement: 'before-inline' }),
+      'data-drag-ghost': dragId === id || undefined,
       onDragStart: (event: React.DragEvent) => {
         dragging.current = id;
         setDragId(id);

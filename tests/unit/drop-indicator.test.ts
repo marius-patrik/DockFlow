@@ -3,7 +3,27 @@ import { dropIndicatorAttrs } from '../../src/lib/accessibility/drop-indicator-a
 
 describe('dropIndicatorAttrs (TODO row 43 visible drop indicators)', () => {
   test('hovered target during a drag carries the indicator', () => {
-    expect(dropIndicatorAttrs('files', 'code', 'files')).toEqual({ 'data-drop-indicator': '' });
+    expect(dropIndicatorAttrs('files', 'code', 'files')).toEqual({
+      'data-drop-indicator': '',
+      'data-drop-validity': 'valid',
+      'data-drop-placement': undefined,
+    });
+  });
+
+  test('invalid target and insertion placement ride along (UX §9)', () => {
+    expect(dropIndicatorAttrs('files', 'code', 'files', { valid: false })).toEqual({
+      'data-drop-indicator': '',
+      'data-drop-validity': 'invalid',
+      'data-drop-placement': undefined,
+    });
+    expect(
+      dropIndicatorAttrs('files', 'code', 'files', { placement: 'before-inline' })[
+        'data-drop-placement'
+      ],
+    ).toBe('before-inline');
+    expect(
+      dropIndicatorAttrs('code', 'code', 'code', { valid: false })['data-drop-validity'],
+    ).toBeUndefined();
   });
 
   test('dragged item itself and idle state carry no indicator', () => {

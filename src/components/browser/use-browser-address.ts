@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { BrowserIcons } from '@/components/browser/icons';
 import type { BrowserBookmark, BrowserHistoryEntry } from '@/lib/browser-client';
-import { displayUrl, normalizeOmniboxInput, searchUrl } from '@/lib/browser-url';
+import { displayUrl, normalizeOmniboxInput, searchUrl, siteIdentity } from '@/lib/browser-url';
 import type { OmnibarContribution, OmnibarSuggestion } from '@/lib/omnibar';
 
 /**
@@ -23,6 +23,15 @@ export interface UseBrowserAddressOptions {
   modeLabel: string;
   privateLabel?: string;
   isPrivate?: boolean;
+  /** Localised identity + suggestion labels (lock state, search vs URL). */
+  labels?: {
+    identity: Record<string, string>;
+    openUrl: string;
+    searchFor: string;
+    bookmarks: string;
+    history: string;
+    search: string;
+  };
 }
 
 export function useBrowserAddress(options: UseBrowserAddressOptions): {
@@ -52,7 +61,7 @@ export function useBrowserAddress(options: UseBrowserAddressOptions): {
             description: displayUrl(bookmark.url),
             icon: BrowserIcons.bookmarked,
             value: bookmark.url,
-            group: 'Bookmarks',
+            group: options.labels?.bookmarks ?? 'Bookmarks',
           });
         }
         for (const entry of history.slice(0, 6)) {
@@ -62,7 +71,7 @@ export function useBrowserAddress(options: UseBrowserAddressOptions): {
             description: displayUrl(entry.url),
             icon: BrowserIcons.history,
             value: entry.url,
-            group: 'History',
+            group: options.labels?.history ?? 'History',
           });
         }
         return results;
@@ -72,7 +81,7 @@ export function useBrowserAddress(options: UseBrowserAddressOptions): {
         results.push({
           id: 'url-direct',
           label: displayUrl(normalized),
-          description: normalized,
+          description: `${options.labels?.openUrl ?? 'Open'} · ${normalized}`,
           icon: BrowserIcons.earth,
           value: normalized,
         });
@@ -87,7 +96,7 @@ export function useBrowserAddress(options: UseBrowserAddressOptions): {
             description: displayUrl(bookmark.url),
             icon: BrowserIcons.bookmarked,
             value: bookmark.url,
-            group: 'Bookmarks',
+            group: options.labels?.bookmarks ?? 'Bookmarks',
           });
         }
       }
@@ -101,21 +110,21 @@ export function useBrowserAddress(options: UseBrowserAddressOptions): {
             description: displayUrl(entry.url),
             icon: BrowserIcons.history,
             value: entry.url,
-            group: 'History',
+            group: options.labels?.history ?? 'History',
           });
         }
       }
       results.push({
         id: 'search',
-        label: trimmed,
+        label: `${options.labels?.searchFor ?? 'Search for'} “${trimmed}”`,
         description: searchUrl(trimmed, searchEngine),
         icon: BrowserIcons.search,
         value: searchUrl(trimmed, searchEngine),
-        group: 'Search',
+        group: options.labels?.search ?? 'Search',
       });
       return results;
     },
-    [bookmarks, history, searchEngine],
+    [bookmarks, history, searchEngine, options.labels],
   );
 
   const submit = useCallback(
@@ -127,11 +136,24 @@ export function useBrowserAddress(options: UseBrowserAddressOptions): {
     [onNavigate, searchEngine],
   );
 
+  const identity = siteIdentity(url);
+  const identityLabel = options.labels?.identity[identity.kind];
   return {
     contribution: {
       placeholder,
-      modeLabel: options.isPrivate && options.privateLabel ? options.privateLabel : modeLabel,
-      icon: options.isPrivate ? BrowserIcons.privateTab : BrowserIcons.earth,
+      modeLabel:
+        options.isPrivate && options.privateLabel
+          ? `${options.privateLabel}${identity.host ? ` · ${identity.host}` : ''}`
+          : identity.host && identityLabel
+            ? `${modeLabel} · ${identity.host} · ${identityLabel}`
+            : modeLabel,
+      icon: options.isPrivate
+        ? BrowserIcons.privateTab
+        : identity.kind === 'secure'
+          ? BrowserIcons.lock
+          : identity.kind === 'insecure'
+            ? BrowserIcons.clear
+            : BrowserIcons.earth,
       value: draft ?? (url === 'about:newtab' ? '' : displayUrl(url)),
       onChange: setDraft,
       onSubmit: submit,

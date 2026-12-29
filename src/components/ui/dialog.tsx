@@ -5,6 +5,7 @@ import { cn } from 'cn';
 import { XIcon } from 'lucide-react';
 import type * as React from 'react';
 import { Button } from '@/components/ui/button';
+import { applyDialogOrigin } from '@/lib/motion-origin/apply-dialog-origin';
 
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;
@@ -44,6 +45,7 @@ function DialogContent({
       <DialogOverlay className={overlayClassName} style={overlayStyle} />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
+        ref={applyDialogOrigin}
         className={cn(
           // grid-cols-[minmax(0,1fr)] is load-bearing: a bare `grid`
           // column is minmax(auto,1fr), so one nowrap/shrink-0 child
