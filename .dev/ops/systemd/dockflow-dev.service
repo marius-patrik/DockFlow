@@ -3,7 +3,7 @@
 # this file into /etc/systemd/system unrendered; see .dev/ops/README.md.
 [Unit]
 StartLimitIntervalSec=0
-Description=Dockflow Rsbuild dev server (HMR)
+Description=Dockflow Rsbuild dev server (HMR, dev serving mode only)
 After=dockflow-api.service
 
 [Service]

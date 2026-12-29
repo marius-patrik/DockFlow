@@ -104,3 +104,18 @@ DOCKFLOW_PUBLIC_URL=${DOCKFLOW_PUBLIC_URL:-${PUBLIC_URL:-}}
 # PITR (WAL archiving, .dev/ops/backup.md): base backups + WAL archive.
 DOCKFLOW_PITR_DIR=${DOCKFLOW_PITR_DIR:-$DOCKFLOW_HOME/workspace/backups/dockflow-pitr}
 DOCKFLOW_PITR_RETENTION_DAYS=${DOCKFLOW_PITR_RETENTION_DAYS:-14}
+
+# Serving mode (PLAN row 26): dev (default) runs the Rsbuild dev
+# server with HMR on 5173, which is how the auto-updating live host
+# serves today; production builds the client once in ensure-stack.sh
+# and the API server serves dist/ same-origin (serve-web-client.ts)
+# under NODE_ENV=production, with no dev client unit in the stack.
+# Any other value is refused by ensure-stack.sh (--check,
+# --render-only and install all fail closed); the derivation below
+# only picks the dev shape so sourcing defaults never breaks
+# unrelated tooling (tunnel.sh) before that validation runs.
+DOCKFLOW_SERVING_MODE=${DOCKFLOW_SERVING_MODE:-dev}
+case "$DOCKFLOW_SERVING_MODE" in
+  production) DOCKFLOW_NODE_ENV=production ;;
+  *) DOCKFLOW_NODE_ENV=development ;;
+esac

@@ -18,6 +18,9 @@
 # Overrides: DOCKFLOW_HOME, DOCKFLOW_PROJECT_DIR, DOCKFLOW_TOOLS_DIR,
 # DOCKFLOW_BUN_BIN, DOCKFLOW_EGRESS_PROXY (empty = direct outbound),
 # DOCKFLOW_TUNNEL_HOST, … — full table in .dev/ops/README.md.
+# DOCKFLOW_SERVING_MODE=production (default dev): build the client,
+# API serves dist/ same-origin under NODE_ENV=production, no dev
+# client unit; requires DOCKFLOW_PUBLIC_URL (see --check).
 set -eu
 OPS_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 # shellcheck source=.dev/ops/defaults.sh
@@ -29,7 +32,13 @@ PROJECT=${DOCKFLOW_PROJECT_DIR:-$(dirname -- "$(dirname -- "$OPS_DIR")")}
 DOCKFLOW_PROJECT_DIR=$PROJECT
 DOCKFLOW_ENV_FILE=${DOCKFLOW_ENV_FILE:-$PROJECT/.env}
 DOCKFLOW_LITELLM_BIN=${DOCKFLOW_LITELLM_BIN:-$PROJECT/.venv-litellm/bin/litellm}
-UNITS="dockflow-db dockflow-api dockflow-dev dockflow-tunnel dockflow-litellm"
+# Production has no dev client unit: the API serves the built client
+# same-origin, so dockflow-dev is neither rendered nor started there.
+if [ "$DOCKFLOW_SERVING_MODE" = production ]; then
+  UNITS="dockflow-db dockflow-api dockflow-tunnel dockflow-litellm"
+else
+  UNITS="dockflow-db dockflow-api dockflow-dev dockflow-tunnel dockflow-litellm"
+fi
 
 # Escape a value for use as a sed replacement (delimiter |).
 sed_escape() {
@@ -70,6 +79,7 @@ render_unit() {
     -e "s|@DOCKFLOW_PUBLIC_URL@|$(sed_escape "$DOCKFLOW_PUBLIC_URL")|g" \
     -e "s|@DOCKFLOW_PITR_DIR@|$(sed_escape "$DOCKFLOW_PITR_DIR")|g" \
     -e "s|@DOCKFLOW_PITR_RETENTION_DAYS@|$(sed_escape "$DOCKFLOW_PITR_RETENTION_DAYS")|g" \
+    -e "s|@DOCKFLOW_NODE_ENV@|$(sed_escape "$DOCKFLOW_NODE_ENV")|g" \
     "$1"
 }
 
@@ -154,11 +164,28 @@ setup_check() {
   case "$DOCKFLOW_PITR_RETENTION_DAYS" in
     ''|*[!0-9]*) echo "invalid: DOCKFLOW_PITR_RETENTION_DAYS must be a positive integer"; missing=1 ;;
   esac
+  case "$DOCKFLOW_SERVING_MODE" in
+    dev) ;;
+    production)
+      # Auth cookies/callbacks bind to the public origin; a production
+      # host without one would silently derive a wrong origin. The
+      # origin must reach the API port (it serves the client too),
+      # not the dev client port.
+      case "$DOCKFLOW_PUBLIC_URL" in
+        https://*|http://127.0.0.1*|http://localhost*) ;;
+        *) echo "missing: production serving requires DOCKFLOW_PUBLIC_URL=https://<origin> (http://127.0.0.1… only for a local-only host)"; missing=1 ;;
+      esac
+      if [ "$DOCKFLOW_TUNNEL_LOCAL_PORT" = 5173 ]; then
+        echo "note: tunnel local port is 5173 (dev client); production serves from the API port, set DOCKFLOW_TUNNEL_LOCAL_PORT if you use the tunnel"
+      fi
+      ;;
+    *) echo "invalid: DOCKFLOW_SERVING_MODE must be dev or production, got $DOCKFLOW_SERVING_MODE"; missing=1 ;;
+  esac
   if [ "$missing" -ne 0 ]; then
     echo "setup check FAILED: fix the items above, then re-run"
     return 1
   fi
-  echo "setup check ok: home=$DOCKFLOW_HOME project=$PROJECT bun=$DOCKFLOW_BUN_BIN origin=${DOCKFLOW_PUBLIC_URL:-derived}"
+  echo "setup check ok: home=$DOCKFLOW_HOME project=$PROJECT bun=$DOCKFLOW_BUN_BIN mode=$DOCKFLOW_SERVING_MODE origin=${DOCKFLOW_PUBLIC_URL:-derived}"
 }
 
 if [ "${1:-}" = "--check" ]; then
@@ -173,6 +200,10 @@ if [ "${1:-}" = "--hygiene-only" ]; then
 fi
 
 if [ "${1:-}" = "--render-only" ]; then
+  case "$DOCKFLOW_SERVING_MODE" in
+    dev|production) ;;
+    *) echo "invalid: DOCKFLOW_SERVING_MODE must be dev or production, got $DOCKFLOW_SERVING_MODE" >&2; exit 1 ;;
+  esac
   out=${2:?usage: ensure-stack.sh --render-only DIR}
   mkdir -p "$out"
   for unit in $UNITS; do
@@ -186,8 +217,27 @@ if [ "${1:-}" = "--render-only" ]; then
   for unit in dockflow-backup.service dockflow-backup.timer dockflow-pitr.service dockflow-pitr.timer; do
     render_unit "$OPS_DIR/backup/$unit" > "$out/$unit"
   done
-  echo "rendered units to $out (project=$PROJECT home=$DOCKFLOW_HOME tunnel=$DOCKFLOW_TUNNEL_HOST)"
+  echo "rendered units to $out (project=$PROJECT home=$DOCKFLOW_HOME mode=$DOCKFLOW_SERVING_MODE tunnel=$DOCKFLOW_TUNNEL_HOST)"
   exit 0
+fi
+
+case "$DOCKFLOW_SERVING_MODE" in
+  dev|production) ;;
+  *) echo "invalid: DOCKFLOW_SERVING_MODE must be dev or production, got $DOCKFLOW_SERVING_MODE" >&2; exit 1 ;;
+esac
+
+# Production serving (PLAN row 26): build the client before touching
+# any unit, so a failed build leaves the running stack exactly as it
+# was. The API server then serves dist/ same-origin
+# (packages/server/src/serve-web-client.ts); there is no separate
+# production client server and no Rsbuild preview in the stack.
+if [ "$DOCKFLOW_SERVING_MODE" = production ]; then
+  echo "production serving: building client (bun run build)"
+  (cd "$PROJECT" && "$DOCKFLOW_BUN_BIN" run build)
+  if [ ! -f "$PROJECT/dist/index.html" ]; then
+    echo "production build produced no dist/index.html; stack untouched" >&2
+    exit 1
+  fi
 fi
 
 # Embedded Postgres drops from root to a postgres user: it needs o+x
@@ -222,6 +272,14 @@ fi
 # shellcheck disable=SC2086
 "$DOCKFLOW_SYSTEMCTL_BIN" enable --now $unit_files >/dev/null 2>&1 || \
   "$DOCKFLOW_SYSTEMCTL_BIN" start $unit_files
+if [ "$DOCKFLOW_SERVING_MODE" = production ]; then
+  # Stop a dev client left over from a dev-mode install so 5173 does
+  # not keep serving HMR beside the production API, and restart the
+  # API so the rebuilt dist/ and current server code are what serve
+  # even when no unit file changed.
+  "$DOCKFLOW_SYSTEMCTL_BIN" disable --now dockflow-dev.service >/dev/null 2>&1 || true
+  "$DOCKFLOW_SYSTEMCTL_BIN" restart dockflow-api.service
+fi
 
 # Local=remote enforcement + automatic branch hygiene timers;
 # see install_branch_timers above.

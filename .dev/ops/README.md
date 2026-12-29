@@ -79,6 +79,18 @@ unrendered — systemd would see literal placeholders.
 | `DOCKFLOW_LITELLM_HOST` / `DOCKFLOW_LITELLM_PORT` | `127.0.0.1` / `4000` | LiteLLM bind; keep `LITELLM_BASE_URL` in `.env` in sync |
 | `DOCKFLOW_PUBLIC_URL` | empty = derive from HOST/PORT | public origin rendered into the api unit as `PUBLIC_URL` |
 | `DOCKFLOW_PITR_DIR` / `DOCKFLOW_PITR_RETENTION_DAYS` | `$DOCKFLOW_HOME/workspace/backups/dockflow-pitr` / `14` | PITR base backups + WAL archive (`.dev/ops/backup.md` § PITR), daily `dockflow-pitr.timer` |
+| `DOCKFLOW_SERVING_MODE` | `dev` | `dev` = Rsbuild HMR dev server on 5173 (auto-updating live host); `production` = ensure-stack builds the client and the API serves `dist/` same-origin under `NODE_ENV=production`, no dev client unit; any other value is refused. Production requires `DOCKFLOW_PUBLIC_URL` (`--check` enforces it) |
+
+Production serving: `DOCKFLOW_SERVING_MODE=production DOCKFLOW_PUBLIC_URL=https://<origin> .dev/ops/ensure-stack.sh`
+builds the client before touching any unit (a failed build leaves the
+running stack untouched), renders `NODE_ENV=production` into the API
+unit, stops any leftover dev client unit, and restarts the API so the
+rebuilt `dist/` and current server code are what serve. The public
+origin (reverse proxy, Tailscale Serve, tunnel) must reach the API
+port — the API serves the client same-origin in production, there is
+no separate client server on 5173; tunnel users set
+`DOCKFLOW_TUNNEL_LOCAL_PORT` to the API port. Re-running ensure-stack
+is the production update path.
 
 Example — another user/host, direct outbound, no tunnel host alias:
 

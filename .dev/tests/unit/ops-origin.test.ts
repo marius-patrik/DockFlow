@@ -1,7 +1,7 @@
 // biome-ignore-all lint/style/useNamingConvention: env var names are the fixture
 import { describe, expect, test } from 'bun:test';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -65,6 +65,90 @@ describe('parameterised ops origin (TODO row 47)', () => {
       expect(good.status).toBe(0);
       expect(good.stdout).toContain('setup check ok');
       expect(good.stdout).toContain('origin=https://dockflow.example.ts.net:8443');
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
+});
+
+/** Production serving (PLAN row 26): DOCKFLOW_SERVING_MODE=production
+ * renders no dev client unit and NODE_ENV=production on the API
+ * (which serves dist/ same-origin), dev stays the HMR default, and
+ * the setup check fails closed on a bad mode or a production host
+ * with no public origin. */
+describe('production serving mode (PLAN row 26)', () => {
+  function render(mode: string): { dev: string | null; api: string } {
+    const out = mkdtempSync(path.join(tmpdir(), 'ops-render-mode-'));
+    try {
+      const result = spawnSync('sh', [ensureStack, '--render-only', out], {
+        encoding: 'utf8',
+        env: {
+          ...process.env,
+          HOME: '/home/alice',
+          DOCKFLOW_HOME: '/home/alice',
+          DOCKFLOW_BUN_BIN: '/home/alice/.bun/bin/bun',
+          DOCKFLOW_SERVING_MODE: mode,
+          DOCKFLOW_PUBLIC_URL: 'https://dockflow.example.ts.net:8443',
+        },
+      });
+      expect(result.status).toBe(0);
+      const devUnit = path.join(out, 'dockflow-dev.service');
+      return {
+        dev: existsSync(devUnit) ? readFileSync(devUnit, 'utf8') : null,
+        api: readFileSync(path.join(out, 'dockflow-api.service'), 'utf8'),
+      };
+    } finally {
+      rmSync(out, { recursive: true, force: true });
+    }
+  }
+
+  test('production renders no dev client unit, API in production mode', () => {
+    const { dev, api } = render('production');
+    expect(dev).toBeNull();
+    expect(api).toContain('Environment=NODE_ENV=production');
+  }, 60_000);
+
+  test('dev mode keeps the HMR dev server unit', () => {
+    const { dev, api } = render('dev');
+    expect(dev).toContain('ExecStart=/home/alice/.bun/bin/bun run dev');
+    expect(api).toContain('Environment=NODE_ENV=development');
+  }, 60_000);
+
+  test('setup check refuses a bad mode and production without a public origin', () => {
+    const home = mkdtempSync(path.join(tmpdir(), 'ops-home-mode-'));
+    try {
+      const envFile = path.join(home, '.env');
+      writeFileSync(envFile, 'placeholder=1\n');
+      const baseEnv = {
+        ...process.env,
+        HOME: home,
+        DOCKFLOW_HOME: home,
+        DOCKFLOW_ENV_FILE: envFile,
+      };
+      const badMode = spawnSync('sh', [ensureStack, '--check'], {
+        encoding: 'utf8',
+        env: { ...baseEnv, DOCKFLOW_SERVING_MODE: 'prod', DOCKFLOW_PUBLIC_URL: '' },
+      });
+      expect(badMode.status).toBe(1);
+      expect(badMode.stdout).toContain('invalid: DOCKFLOW_SERVING_MODE');
+
+      const noOrigin = spawnSync('sh', [ensureStack, '--check'], {
+        encoding: 'utf8',
+        env: { ...baseEnv, DOCKFLOW_SERVING_MODE: 'production', DOCKFLOW_PUBLIC_URL: '' },
+      });
+      expect(noOrigin.status).toBe(1);
+      expect(noOrigin.stdout).toContain('production serving requires DOCKFLOW_PUBLIC_URL');
+
+      const good = spawnSync('sh', [ensureStack, '--check'], {
+        encoding: 'utf8',
+        env: {
+          ...baseEnv,
+          DOCKFLOW_SERVING_MODE: 'production',
+          DOCKFLOW_PUBLIC_URL: 'https://dockflow.example.ts.net:8443',
+        },
+      });
+      expect(good.status).toBe(0);
+      expect(good.stdout).toContain('mode=production');
     } finally {
       rmSync(home, { recursive: true, force: true });
     }
