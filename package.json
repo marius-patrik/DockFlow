@@ -56,7 +56,8 @@
     "screenshots:pr": "bun run .dev/scripts/pr-screenshots.ts",
     "client:ready": "bun run .dev/scripts/client-readiness-check.ts",
     "capacity": "bun run .dev/scripts/capacity-watchdog.ts",
-    "test:mutation": "bun .dev/scripts/mutation-status.ts"
+    "test:mutation": "bun .dev/scripts/mutation-status.ts",
+    "land:queue": "bun run .dev/scripts/land-queue.ts"
   },
   "type": "module",
   "version": "0.1.2235",

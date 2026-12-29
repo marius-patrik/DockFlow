@@ -368,9 +368,12 @@ Full list with mechanisms: [`.agents/notes/requirements/gotchas.md`](notes/requi
   no shared checkout). One agent = one slot/worktree/branch/port/schema.
   Direct `dev`/`main` commits are blocked by `.dev/scripts/worktree-guard.ts` +
   `.githooks/pre-commit` (escape `DOCKFLOW_ALLOW_MAIN_COMMIT=1`).
-- **Integrator batch-merges locally:** coordinators dispatch subagents;
-  one designated integrator is the single integrator for `dev`. The integrator
-  merges ready slice branches into `dev` locally, serially, 3-way (ort;
+- **Integrator batch-merges locally, automated:** coordinators dispatch
+  subagents; the land-queue daemon (`.dev/scripts/land-queue.ts`,
+  `bun run land:queue`) is the single integrator for `dev` — post-commit
+  enqueues every pushed slice branch and ensures the daemon, which claims
+  batches under a claim lock, merges ready slice branches into `dev`
+  locally, serially, 3-way (ort;
   conflicts resolved once in the batch; union only for append-only files,
   never line-dedupe code), verifies once per batch (preflight + targeted
   tests + the verify sections the batch touches; a batch that changes a
