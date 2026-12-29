@@ -179,7 +179,7 @@ export const isEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(norm
 export function extractMentions(body: string): string[] {
   const found = new Set<string>();
   for (const match of body.matchAll(/@([\w.+-]+(?:@[\w-]+\.[\w.]+)?)/g)) {
-    const mention = match[1]!.toLowerCase();
+    const mention = (match[1] ?? '').toLowerCase();
     if (mention.length >= 2) found.add(mention);
   }
   return [...found].slice(0, 20);
@@ -198,7 +198,7 @@ export const PRESENCE_COLORS = [
 export function presenceColor(userId: string): string {
   let hash = 0;
   for (const ch of userId) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
-  return PRESENCE_COLORS[hash % PRESENCE_COLORS.length]!;
+  return PRESENCE_COLORS[hash % PRESENCE_COLORS.length] ?? '#e5484d';
 }
 
 /** FNV-1a checksum for version entries (deterministic, content-derived). */
@@ -440,11 +440,17 @@ export function effectiveRole(
 ): CollabRole | null {
   if (user.id === state.ownerId) return 'owner';
   const email = user.email ? normalizeEmail(user.email) : null;
-  const invite = state.invites.find(
-    (i) =>
-      i.status === 'accepted' && (i.userId === user.id || (email !== null && i.email === email)),
-  );
-  return invite?.role ?? null;
+  // Highest accepted role wins: a user invited first as viewer and
+  // later as editor (or matched by both id and email) must not be
+  // pinned to whichever invite happens to be first in the list.
+  const rank: Record<InviteRole, number> = { viewer: 1, commenter: 2, editor: 3 };
+  let best: InviteRole | null = null;
+  for (const invite of state.invites) {
+    if (invite.status !== 'accepted') continue;
+    if (invite.userId !== user.id && (email === null || invite.email !== email)) continue;
+    if (best === null || rank[invite.role] > rank[best]) best = invite.role;
+  }
+  return best;
 }
 
 export function upsertInvite(
