@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { NumericInput } from '@/components/NumericInput';
+import { SshIdentitySettings } from '@/components/SshIdentitySettings';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import {
@@ -41,8 +42,8 @@ import { useAppStore } from '@/store/app-store';
  * placeable in any bar instead):
  * one button + menu for the SSH host every host-bound feature follows
  * (.agents/notes/plans/ssh-hosts.md). Local is the built-in default; the menu's
- * Manage item configures hosts: add/edit/delete/test, import
- * ~/.ssh/config.
+ * Manage item configures hosts: add/edit/delete/test, and the
+ * account's own SSH identity (config import + keys).
  */
 function useHosts() {
   const { t } = useTranslation();
@@ -242,15 +243,6 @@ function ManageHostsDialog({
       onError: (error) => toast.add({ title: error.message }),
     }),
   );
-  const importConfig = useMutation(
-    trpc.hosts.importSshConfig.mutationOptions({
-      onSuccess: (result) => {
-        void invalidate();
-        toast.add({ title: t('hosts.imported', { count: result.imported }) });
-      },
-      onError: (error) => toast.add({ title: error.message }),
-    }),
-  );
   const field = (key: keyof typeof form, label: string, placeholder: string) => {
     const required = key === 'name' || key === 'hostname' || key === 'port';
     const error = errorFor(key);
@@ -333,10 +325,10 @@ function ManageHostsDialog({
             {field('defaultPath', t('hosts.defaultPath'), '~/projects')}
           </div>
         </div>
+        <div className="max-h-[50vh] overflow-y-auto pr-1">
+          <SshIdentitySettings />
+        </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => importConfig.mutate()}>
-            {t('hosts.importConfig')}
-          </Button>
           <Button
             disabled={create.isPending}
             onClick={() => {
