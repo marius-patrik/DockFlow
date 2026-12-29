@@ -457,7 +457,7 @@ export default {
     connectDialog: {
       title: 'Connect GitHub',
       description:
-        'Authorise Dockflow with a one-time device code — no OAuth app or callback URL needed. The token is stored encrypted on the server.',
+        'Authorise Dockflow with this install’s own OAuth app, a one-time device code, or a personal access token. The token is stored encrypted on the server.',
       disconnected: 'GitHub disconnected',
       disconnectFailed: 'Could not disconnect GitHub',
       connectedAs: 'GitHub connected as @{{login}}',
@@ -480,8 +480,7 @@ export default {
       hostnameHint: 'github.com, or your GitHub Enterprise Server hostname.',
       ghMissing:
         'The GitHub CLI (gh) is not available on the server. Install it or set GH_BIN to its path, then try again.',
-      notConnectedYet:
-        'Not connected yet. Choose the host, then start the device flow to get a one-time code.',
+      notConnectedYet: 'Not connected yet. Choose the host and a sign-in method to connect.',
       cancel: 'Cancel',
       disconnect: 'Disconnect account',
       done: 'Done',
@@ -505,6 +504,13 @@ export default {
       patCreate: 'Create a token with the scopes Dockflow needs',
       patInvalid: 'That token is not valid.',
       connectWithPat: 'Connect with token',
+      connectWithOauth: 'Connect with OAuth app',
+      oauthHint:
+        'Uses the OAuth app registered for this Dockflow install (public client ID only, no secret). You will get a one-time code to enter on GitHub.',
+      oauthNotConfiguredTitle: 'OAuth app not configured on this install',
+      oauthNotConfigured:
+        'Register an OAuth app on {{hostname}}, enable device flow on it, set its public client ID in the server environment below and restart Dockflow. No client secret is needed. Until then, use the device code or a personal access token.',
+      oauthRegisterApp: 'Register an OAuth app',
     },
     relations: {
       subIssueAdded: 'Sub-issue added',

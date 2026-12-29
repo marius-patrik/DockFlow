@@ -460,7 +460,7 @@ export default {
     connectDialog: {
       title: 'Připojit GitHub',
       description:
-        'Autorizujte Dockflow jednorázovým kódem zařízení — žádná OAuth aplikace ani callback URL není potřeba. Token je na serveru uložen šifrovaně.',
+        'Autorizujte Dockflow vlastní OAuth aplikací této instalace, jednorázovým kódem zařízení nebo osobním přístupovým tokenem. Token je na serveru uložen šifrovaně.',
       disconnected: 'GitHub odpojen',
       disconnectFailed: 'GitHub se nepodařilo odpojit',
       connectedAs: 'GitHub připojen jako @{{login}}',
@@ -483,8 +483,7 @@ export default {
       hostnameHint: 'github.com, nebo název hostitele vašeho GitHub Enterprise Serveru.',
       ghMissing:
         'GitHub CLI (gh) není na serveru k dispozici. Nainstalujte ho nebo nastavte GH_BIN na jeho cestu a zkuste to znovu.',
-      notConnectedYet:
-        'Zatím nepřipojeno. Vyberte hostitele a spusťte tok zařízení pro jednorázový kód.',
+      notConnectedYet: 'Zatím nepřipojeno. Vyberte hostitele a způsob přihlášení.',
       cancel: 'Zrušit',
       disconnect: 'Odpojit účet',
       done: 'Hotovo',
@@ -508,6 +507,13 @@ export default {
       patCreate: 'Vytvořit token s rozsahy, které Dockflow potřebuje',
       patInvalid: 'Tento token není platný.',
       connectWithPat: 'Připojit tokenem',
+      connectWithOauth: 'Připojit OAuth aplikací',
+      oauthHint:
+        'Použije OAuth aplikaci zaregistrovanou pro tuto instalaci Dockflow (jen veřejné client ID, žádný secret). Dostanete jednorázový kód k zadání na GitHubu.',
+      oauthNotConfiguredTitle: 'OAuth aplikace není na této instalaci nastavená',
+      oauthNotConfigured:
+        'Zaregistrujte OAuth aplikaci na {{hostname}}, povolte na ní tok zařízení, nastavte její veřejné client ID v prostředí serveru níže a restartujte Dockflow. Žádný client secret není potřeba. Do té doby použijte kód zařízení nebo osobní přístupový token.',
+      oauthRegisterApp: 'Zaregistrovat OAuth aplikaci',
     },
     relations: {
       subIssueAdded: 'Podúkol přidán',

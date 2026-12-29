@@ -29,12 +29,14 @@ import { previousStepId } from '@/lib/multi-step-flow/previous-step-id';
 import { useTRPC } from '@/lib/trpc';
 
 /**
- * Connect GitHub via the GitHub CLI device flow (server:
- * packages/server/src/github-auth.ts). Opening the dialog starts the flow: the
- * server spawns `gh auth login --web` and returns a one-time code to
- * enter at github.com/login/device. No GitHub OAuth app or callback URL
- * is involved. Status is polled while pending; the token never reaches
- * the client.
+ * Connect GitHub (server: packages/server/src/github-auth.ts) with
+ * any supported option: the install's own OAuth app (public
+ * client_id device flow over HTTPS, no secret), the GitHub CLI
+ * device flow, or a personal access token. Device-code options
+ * return a one-time code to enter at <host>/login/device; status
+ * is polled while pending and the token never reaches the client.
+ * When no OAuth app is configured on the host, the OAuth option
+ * shows honest setup guidance instead of a dead button.
  */
 export function GitHubConnectDialog({
   open,
@@ -50,7 +52,7 @@ export function GitHubConnectDialog({
   const [cancelled, setCancelled] = useState(false);
   const [hostname, setHostname] = useState('github.com');
   const [hostnameError, setHostnameError] = useState<string | null>(null);
-  const [method, setMethod] = useState<'device' | 'pat'>('device');
+  const [method, setMethod] = useState<'device' | 'pat' | 'oauth'>('device');
   const [pat, setPat] = useState('');
   const [patError, setPatError] = useState<string | null>(null);
   const startedRef = useRef(false);
@@ -69,6 +71,13 @@ export function GitHubConnectDialog({
 
   const start = useMutation(
     trpc.githubAuth.start.mutationOptions({
+      onSuccess: (data) => {
+        queryClient.setQueryData(trpc.githubAuth.status.queryKey(), data);
+      },
+    }),
+  );
+  const startOauth = useMutation(
+    trpc.githubAuth.startOauth.mutationOptions({
       onSuccess: (data) => {
         queryClient.setQueryData(trpc.githubAuth.status.queryKey(), data);
       },
@@ -125,7 +134,12 @@ export function GitHubConnectDialog({
     setCopied(false);
     setHostnameError(null);
     if (status.data?.hostname) setHostname(status.data.hostname);
-  }, [open, status.isPending, status.data?.hostname]);
+    // Start on an option this host actually offers: own OAuth app
+    // when configured, else the gh device flow, else a token.
+    if (status.data?.oauthConfigured) setMethod('oauth');
+    else if (status.data && !status.data.deviceFlowEnabled) setMethod('pat');
+    else setMethod('device');
+  }, [open, status.isPending, status.data]);
 
   const data = status.data ?? start.data;
   const state = cancelled ? 'not-connected' : (data?.state ?? 'starting');
@@ -315,6 +329,7 @@ export function GitHubConnectDialog({
               }}
               method={method}
               onMethodChange={setMethod}
+              oauthConfigured={data?.oauthConfigured ?? false}
               pat={pat}
               patError={patError}
               onPatChange={(next) => {
@@ -326,7 +341,7 @@ export function GitHubConnectDialog({
         ) : (
           <div className="grid gap-3 py-2">
             <p className="text-sm text-muted-foreground">
-              {data && !data.ghAvailable
+              {data && !data.ghAvailable && method === 'device'
                 ? t('repository.connectDialog.ghMissing')
                 : t('repository.connectDialog.notConnectedYet')}
             </p>
@@ -339,6 +354,7 @@ export function GitHubConnectDialog({
               }}
               method={method}
               onMethodChange={setMethod}
+              oauthConfigured={data?.oauthConfigured ?? false}
               pat={pat}
               patError={patError}
               onPatChange={(next) => {
@@ -350,6 +366,9 @@ export function GitHubConnectDialog({
         )}
 
         {start.isError ? <p className="text-sm text-destructive">{start.error.message}</p> : null}
+        {startOauth.isError ? (
+          <p className="text-sm text-destructive">{startOauth.error.message}</p>
+        ) : null}
 
         <DialogFooter>
           {state === 'pending' || state === 'starting' ? (
@@ -377,7 +396,12 @@ export function GitHubConnectDialog({
                 {t('repository.connectDialog.close')}
               </Button>
               <Button
-                disabled={start.isPending || connectPat.isPending}
+                disabled={
+                  start.isPending ||
+                  startOauth.isPending ||
+                  connectPat.isPending ||
+                  (method === 'oauth' && !(data?.oauthConfigured ?? false))
+                }
                 onClick={() => {
                   let normalized: string;
                   try {
@@ -408,15 +432,21 @@ export function GitHubConnectDialog({
                     connectPat.mutate({ token: pat.trim(), hostname: normalized });
                     return;
                   }
+                  if (method === 'oauth') {
+                    startOauth.mutate({ hostname: normalized });
+                    return;
+                  }
                   start.mutate({ hostname: normalized });
                 }}
               >
                 <RefreshCw className="size-4" />
                 {method === 'pat'
                   ? t('repository.connectDialog.connectWithPat')
-                  : state === 'not-connected'
-                    ? t('repository.connectDialog.title')
-                    : t('repository.connectDialog.tryAgain')}
+                  : method === 'oauth'
+                    ? t('repository.connectDialog.connectWithOauth')
+                    : state === 'not-connected'
+                      ? t('repository.connectDialog.title')
+                      : t('repository.connectDialog.tryAgain')}
               </Button>
             </>
           )}
@@ -437,6 +467,7 @@ function HostnameField({
   onHostnameChange,
   method,
   onMethodChange,
+  oauthConfigured,
   pat,
   patError,
   onPatChange,
@@ -444,8 +475,9 @@ function HostnameField({
   hostname: string;
   hostnameError: string | null;
   onHostnameChange: (hostname: string) => void;
-  method: 'device' | 'pat';
-  onMethodChange: (method: 'device' | 'pat') => void;
+  method: 'device' | 'pat' | 'oauth';
+  onMethodChange: (method: 'device' | 'pat' | 'oauth') => void;
+  oauthConfigured: boolean;
   pat: string;
   patError: string | null;
   onPatChange: (pat: string) => void;
@@ -482,7 +514,15 @@ function HostnameField({
       ) : null}
       <fieldset className="grid gap-1.5">
         <legend className="text-sm font-medium">{t('repository.connectDialog.method')}</legend>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Button
+            size="sm"
+            variant={method === 'oauth' ? 'default' : 'outline'}
+            aria-pressed={method === 'oauth'}
+            onClick={() => onMethodChange('oauth')}
+          >
+            {t('repository.connectDialog.methodOauth')}
+          </Button>
           <Button
             size="sm"
             variant={method === 'device' ? 'default' : 'outline'}
@@ -501,6 +541,33 @@ function HostnameField({
           </Button>
         </div>
       </fieldset>
+      {method === 'oauth' ? (
+        oauthConfigured ? (
+          <p className="text-xs text-muted-foreground">{t('repository.connectDialog.oauthHint')}</p>
+        ) : (
+          <div className="grid gap-1.5 rounded-md border bg-muted px-3 py-2">
+            <p className="text-sm font-medium">
+              {t('repository.connectDialog.oauthNotConfiguredTitle')}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {t('repository.connectDialog.oauthNotConfigured', {
+                hostname: hostname.trim() || 'github.com',
+              })}{' '}
+              <a
+                className="underline"
+                href={`https://${hostname.trim() || 'github.com'}/settings/applications/new`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {t('repository.connectDialog.oauthRegisterApp')}
+              </a>
+            </p>
+            <code className="font-mono text-xs">
+              DOCKFLOW_GITHUB_OAUTH_CLIENT_ID=&lt;client ID&gt;
+            </code>
+          </div>
+        )
+      ) : null}
       {method === 'pat' ? (
         <div className="grid gap-1.5">
           <Label htmlFor="github-pat">
@@ -551,7 +618,9 @@ function HostnameField({
             value:
               method === 'pat'
                 ? t('repository.connectDialog.methodPat')
-                : t('repository.connectDialog.summaryAuthorisationValue'),
+                : method === 'oauth'
+                  ? t('repository.connectDialog.methodOauth')
+                  : t('repository.connectDialog.summaryAuthorisationValue'),
           },
           {
             label: t('repository.connectDialog.summaryToken'),

@@ -22,6 +22,10 @@ import {
   type GithubDeviceFlowConfig,
   resolveDeviceFlowConfig,
 } from './github-device-flow/resolve-device-flow-config';
+import type { OauthHttpPost } from './github-oauth/oauth-http';
+import { pollAccessToken } from './github-oauth/poll-access-token';
+import { requestDeviceCode } from './github-oauth/request-device-code';
+import { type GithubOauthConfig, resolveOauthConfig } from './github-oauth/resolve-oauth-config';
 import { protectedProcedure, requireDb, t } from './procedure';
 import { stripAnsiEscapes } from './strip-ansi-escapes';
 
@@ -63,6 +67,15 @@ import { stripAnsiEscapes } from './strip-ansi-escapes';
  * hostname) via resolve-device-flow-config.ts; status reports
  * `deviceFlowEnabled` so clients can offer the other sign-in
  * options when a host turns this one off.
+ *
+ * Own OAuth app (`startOauth`): the same device-code UX over plain
+ * HTTPS with the install's own registered OAuth app — public
+ * client_id only, no secret anywhere (resolve-oauth-config.ts).
+ * The server requests the code, polls honouring interval/slow_down
+ * until expiry, confirms identity and stores the token encrypted
+ * with authMethod 'oauth'. Status reports `oauthConfigured` so
+ * the client can show honest setup guidance when no client_id is
+ * configured on the host.
  */
 
 const ROOT = process.cwd();
@@ -85,6 +98,11 @@ export interface GithubAuthStatus {
   ghAvailable: boolean;
   /** Host allows the gh device-flow option (DOCKFLOW_GITHUB_DEVICE_FLOW). */
   deviceFlowEnabled: boolean;
+  /**
+   * Own OAuth app option is configured on this host (public
+   * client_id present and not disabled); false = show setup guidance.
+   */
+  oauthConfigured: boolean;
   /** How the stored token was obtained; null when not connected. */
   authMethod: 'device' | 'pat' | 'oauth' | null;
   /** Connected (or connecting) host: github.com or GHES hostname. */
@@ -92,8 +110,14 @@ export interface GithubAuthStatus {
 }
 
 interface Flow {
+  /** 'device' = gh CLI process; 'oauth' = own OAuth app over HTTPS. */
+  kind: 'device' | 'oauth';
   hostname: string;
   proc: ChildProcess | null;
+  /** OAuth polling credential; server-only, never in status. */
+  deviceCode: string | null;
+  pollTimer: ReturnType<typeof setTimeout> | null;
+  pollIntervalMs: number;
   state: 'pending' | 'connected' | 'expired' | 'error';
   code: string | null;
   url: string;
@@ -123,6 +147,15 @@ const startLocks = new Map<string, Promise<GithubAuthStatus>>();
 function deviceFlowConfig(): { config: GithubDeviceFlowConfig } | { error: string } {
   try {
     return { config: resolveDeviceFlowConfig() };
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : String(error) };
+  }
+}
+
+/** Own-OAuth-app host configuration, or the error naming the variable. */
+function oauthConfig(): { config: GithubOauthConfig } | { error: string } {
+  try {
+    return { config: resolveOauthConfig() };
   } catch (error) {
     return { error: error instanceof Error ? error.message : String(error) };
   }
@@ -197,6 +230,37 @@ function egressProxy(): string | null {
 function ghEnv(configDir: string): NodeJS.ProcessEnv {
   return ghEnvironment({ configDir, env: process.env, proxy: egressProxy() });
 }
+
+/**
+ * JSON POST for the OAuth device endpoints through the one upstream
+ * fetch (SSRF guard, body cap, egress proxy). Form-encoded body with
+ * only the public client_id — no secret is sent or exists.
+ */
+const oauthHttpPost: OauthHttpPost = async (url, params) => {
+  const result = await fetchUpstream(
+    url,
+    omitUndefined({
+      method: 'POST',
+      headers: [
+        ['accept', 'application/json'],
+        ['content-type', 'application/x-www-form-urlencoded'],
+        ['user-agent', 'Dockflow'],
+      ] as [string, string][],
+      body: new TextEncoder().encode(new URLSearchParams(params).toString()),
+      maxBytes: 64 * 1024,
+      timeoutMs: 15_000,
+      proxy: egressProxy() ?? undefined,
+    }),
+  );
+  let json: Record<string, unknown> | null = null;
+  try {
+    const parsed: unknown = JSON.parse(Buffer.from(result.body).toString('utf8'));
+    if (parsed && typeof parsed === 'object') json = parsed as Record<string, unknown>;
+  } catch {
+    json = null;
+  }
+  return { status: result.status, json };
+};
 
 /** Run a short gh subcommand (token/logout); stdout is never logged. */
 function runGh(
@@ -378,6 +442,7 @@ async function statusShape(
 ): Promise<GithubAuthStatus> {
   const resolved = deviceFlowConfig();
   const config = 'config' in resolved ? resolved.config : null;
+  const oauth = oauthConfig();
   return {
     login: null,
     avatarUrl: null,
@@ -388,6 +453,7 @@ async function statusShape(
     error: null,
     ghAvailable: await ghAvailable(),
     deviceFlowEnabled: config?.enabled ?? false,
+    oauthConfigured: 'config' in oauth && oauth.config.enabled && oauth.config.clientId !== null,
     authMethod: null,
     hostname: config?.defaultHostname ?? GH_HOSTNAME,
     ...partial,
@@ -404,7 +470,7 @@ function flowStatus(flow: Flow): Promise<GithubAuthStatus> {
     url: flow.state === 'pending' ? flow.url : null,
     expiresAt: flow.state === 'pending' ? new Date(flow.expiresAt).toISOString() : null,
     error: flow.error,
-    authMethod: 'device',
+    authMethod: flow.kind === 'oauth' ? 'oauth' : 'device',
     hostname: flow.hostname,
   });
 }
@@ -524,8 +590,12 @@ async function doStart(userId: string, hostname: string): Promise<GithubAuthStat
 
   const configDir = await ensureConfigDir(userId);
   const flow: Flow = {
+    kind: 'device',
     hostname,
     proc: null,
+    deviceCode: null,
+    pollTimer: null,
+    pollIntervalMs: 0,
     state: 'pending',
     code: null,
     url: githubDeviceUrl(hostname),
@@ -658,9 +728,181 @@ function cancelFlow(userId: string) {
   if (!flow) return;
   flow.cancelled = true;
   if (flow.expiryTimer) clearTimeout(flow.expiryTimer);
+  if (flow.pollTimer) clearTimeout(flow.pollTimer);
+  flow.deviceCode = null;
   killFlow(flow);
   flows.delete(userId);
   wakeCodeWaiters(flow);
+}
+
+/** Setup guidance returned (fail-closed) when no client_id is configured. */
+function oauthNotConfiguredMessage(hostname: string): string {
+  return (
+    `No GitHub OAuth app is configured on this Dockflow install. Register an OAuth app on ${hostname} ` +
+    '(Settings → Developer settings → OAuth Apps), enable device flow on it, then set ' +
+    'DOCKFLOW_GITHUB_OAUTH_CLIENT_ID to its public client ID in the server environment and restart. ' +
+    'No client secret is needed. Until then, use the device-code or personal-access-token option.'
+  );
+}
+
+/**
+ * Poll the OAuth token endpoint until authorised, denied or expired.
+ * Honours the server interval and `slow_down` (interval grows);
+ * transient network errors keep polling until the code expires,
+ * protocol errors end the flow. The device code never leaves here.
+ */
+function scheduleOauthPoll(userId: string, flow: Flow, clientId: string) {
+  flow.pollTimer = setTimeout(() => {
+    void (async () => {
+      if (flow.cancelled || flow.state !== 'pending' || !flow.deviceCode) return;
+      if (Date.now() >= flow.expiresAt) {
+        flow.state = 'expired';
+        flow.error = 'The one-time code expired. Start again to get a new code.';
+        flow.code = null;
+        flow.deviceCode = null;
+        return;
+      }
+      let outcome: Awaited<ReturnType<typeof pollAccessToken>>;
+      try {
+        outcome = await pollAccessToken(oauthHttpPost, {
+          hostname: flow.hostname,
+          clientId,
+          deviceCode: flow.deviceCode,
+        });
+      } catch {
+        // Transient network failure: keep polling until expiry.
+        scheduleOauthPoll(userId, flow, clientId);
+        return;
+      }
+      if (flow.cancelled || flows.get(userId) !== flow) return;
+      switch (outcome.kind) {
+        case 'pending':
+          scheduleOauthPoll(userId, flow, clientId);
+          return;
+        case 'slow-down':
+          flow.pollIntervalMs = Math.max(
+            flow.pollIntervalMs + 5_000,
+            (outcome.intervalSeconds ?? 0) * 1000,
+          );
+          scheduleOauthPoll(userId, flow, clientId);
+          return;
+        case 'expired':
+          flow.state = 'expired';
+          flow.error = 'The one-time code expired. Start again to get a new code.';
+          break;
+        case 'denied':
+          flow.state = 'error';
+          flow.error = 'Authorisation was denied on GitHub. Start again to retry.';
+          break;
+        case 'error':
+          flow.state = 'error';
+          flow.error = outcome.message;
+          break;
+        case 'token': {
+          flow.finalizing = true;
+          try {
+            const identity = await fetchIdentity(outcome.accessToken, flow.hostname);
+            if (flow.cancelled || flows.get(userId) !== flow) return;
+            await persistConnection(userId, outcome.accessToken, identity, flow.hostname, 'oauth');
+            flow.state = 'connected';
+            flow.login = identity.login;
+            flow.avatarUrl = identity.avatarUrl;
+            flow.scopes = identity.scopes ?? outcome.scopes;
+            flow.error = null;
+          } catch (error) {
+            flow.state = 'error';
+            flow.error = error instanceof Error ? error.message : 'Could not finish GitHub login';
+          } finally {
+            flow.finalizing = false;
+          }
+          break;
+        }
+      }
+      flow.code = null;
+      flow.deviceCode = null;
+      if (flow.expiryTimer) clearTimeout(flow.expiryTimer);
+    })();
+  }, flow.pollIntervalMs);
+  flow.pollTimer.unref?.();
+}
+
+async function doStartOauth(userId: string, hostname: string): Promise<GithubAuthStatus> {
+  const existing = flows.get(userId);
+  if (existing?.state === 'pending') {
+    await waitForCode(existing);
+    return flowStatus(existing);
+  }
+  const resolved = oauthConfig();
+  if ('error' in resolved) {
+    return statusShape({ state: 'error', hostname, error: resolved.error });
+  }
+  if (!resolved.config.enabled) {
+    return statusShape({
+      state: 'error',
+      hostname,
+      error:
+        'The GitHub OAuth app option is disabled on this host ' +
+        '(DOCKFLOW_GITHUB_OAUTH=off). Use another GitHub sign-in option.',
+    });
+  }
+  if (!resolved.config.clientId) {
+    return statusShape({
+      state: 'error',
+      hostname,
+      error: oauthNotConfiguredMessage(hostname),
+    });
+  }
+  const status = await currentStatus(userId);
+  if (status.state === 'connected') return status;
+
+  let issued: Awaited<ReturnType<typeof requestDeviceCode>>;
+  try {
+    issued = await requestDeviceCode(oauthHttpPost, {
+      hostname,
+      clientId: resolved.config.clientId,
+      scopes: resolved.config.scopes,
+    });
+  } catch (error) {
+    return statusShape({
+      state: 'error',
+      hostname,
+      error: error instanceof Error ? error.message : 'Could not start GitHub OAuth login',
+    });
+  }
+
+  const flow: Flow = {
+    kind: 'oauth',
+    hostname,
+    proc: null,
+    deviceCode: issued.deviceCode,
+    pollTimer: null,
+    pollIntervalMs: issued.intervalSeconds * 1000,
+    state: 'pending',
+    code: issued.userCode,
+    url: issued.verificationUri,
+    expiresAt: Date.now() + issued.expiresInSeconds * 1000,
+    login: null,
+    avatarUrl: null,
+    scopes: null,
+    error: null,
+    outputTail: '',
+    cancelled: false,
+    finalizing: false,
+    expiryTimer: null,
+    codeWaiters: [],
+  };
+  flows.set(userId, flow);
+  flow.expiryTimer = setTimeout(() => {
+    if (flow.state !== 'pending' || flow.finalizing) return;
+    flow.state = 'expired';
+    flow.error = 'The one-time code expired. Start again to get a new code.';
+    flow.code = null;
+    flow.deviceCode = null;
+    if (flow.pollTimer) clearTimeout(flow.pollTimer);
+  }, issued.expiresInSeconds * 1000);
+  flow.expiryTimer.unref?.();
+  scheduleOauthPoll(userId, flow, resolved.config.clientId);
+  return flowStatus(flow);
 }
 
 export const githubAuthRouter = t.router({
@@ -693,6 +935,34 @@ export const githubAuthRouter = t.router({
       const inFlight = startLocks.get(userId);
       if (inFlight) return inFlight;
       const promise = doStart(userId, hostname).finally(() => startLocks.delete(userId));
+      startLocks.set(userId, promise);
+      return promise;
+    }),
+
+  /**
+   * Start (or join) the own-OAuth-app device flow over HTTPS with
+   * the install's public client_id (no secret). Fails closed with
+   * setup guidance when no OAuth app is configured on this host.
+   */
+  startOauth: protectedProcedure
+    .input(z.object({ hostname: z.string().trim().max(300).optional() }).optional())
+    .mutation(async ({ ctx, input }) => {
+      const userId = ctx.session.user.id;
+      let hostname: string;
+      try {
+        const resolved = deviceFlowConfig();
+        hostname = normalizeGithubHostname(
+          input?.hostname ?? ('config' in resolved ? resolved.config.defaultHostname : undefined),
+        );
+      } catch (error) {
+        return statusShape({
+          state: 'error',
+          error: error instanceof Error ? error.message : 'Invalid hostname',
+        });
+      }
+      const inFlight = startLocks.get(userId);
+      if (inFlight) return inFlight;
+      const promise = doStartOauth(userId, hostname).finally(() => startLocks.delete(userId));
       startLocks.set(userId, promise);
       return promise;
     }),
@@ -748,7 +1018,7 @@ export const githubAuthRouter = t.router({
       });
     }),
 
-  /** Cancel a pending device flow (kills the gh process). */
+  /** Cancel a pending flow (kills the gh process / stops OAuth polling). */
   cancel: protectedProcedure.mutation(async ({ ctx }) => {
     cancelFlow(ctx.session.user.id);
     return currentStatus(ctx.session.user.id);
@@ -770,7 +1040,9 @@ export const githubAuthRouter = t.router({
     cancelFlow(userId);
 
     const configDir = configDirFor(userId);
-    if (await ghAvailable()) {
+    // gh only holds a token for the device-flow option; OAuth/PAT
+    // connections never touched its config.
+    if ((row?.authMethod ?? 'device') === 'device' && (await ghAvailable())) {
       const args = [
         'auth',
         'logout',

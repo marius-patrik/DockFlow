@@ -1,0 +1,173 @@
+import { describe, expect, test } from 'bun:test';
+import { githubAuthRouter } from '../../../packages/server/src/github-auth';
+import type { OauthHttpPost } from '../../../packages/server/src/github-oauth/oauth-http';
+import { pollAccessToken } from '../../../packages/server/src/github-oauth/poll-access-token';
+import { requestDeviceCode } from '../../../packages/server/src/github-oauth/request-device-code';
+import { resolveOauthConfig } from '../../../packages/server/src/github-oauth/resolve-oauth-config';
+
+const CLIENT_ID = 'Ov23liTestClientId00';
+
+function fakePost(
+  responses: Array<{ status: number; json: Record<string, unknown> | null }>,
+  calls: Array<{ url: string; params: Record<string, string> }> = [],
+): OauthHttpPost {
+  return async (url, params) => {
+    calls.push({ url, params });
+    const next = responses.shift();
+    if (!next) throw new Error('unexpected extra POST');
+    return next;
+  };
+}
+
+describe('github own OAuth app option', () => {
+  test('unconfigured by default; own client_id wins, social client_id is the fallback', () => {
+    expect(resolveOauthConfig({})).toEqual({
+      clientId: null,
+      clientIdSource: null,
+      enabled: true,
+      scopes: ['repo', 'read:org', 'gist', 'workflow', 'read:user', 'user:email', 'project'],
+    });
+    expect(resolveOauthConfig({ GITHUB_CLIENT_ID: CLIENT_ID }).clientIdSource).toBe(
+      'GITHUB_CLIENT_ID',
+    );
+    const own = resolveOauthConfig({
+      DOCKFLOW_GITHUB_OAUTH_CLIENT_ID: CLIENT_ID,
+      GITHUB_CLIENT_ID: 'Ov23liSocialClient00',
+      DOCKFLOW_GITHUB_OAUTH_SCOPES: 'repo, read:user,repo',
+    });
+    expect(own.clientId).toBe(CLIENT_ID);
+    expect(own.clientIdSource).toBe('DOCKFLOW_GITHUB_OAUTH_CLIENT_ID');
+    expect(own.scopes).toEqual(['repo', 'read:user']);
+    expect(resolveOauthConfig({ DOCKFLOW_GITHUB_OAUTH: 'off' }).enabled).toBe(false);
+  });
+
+  test('invalid host configuration fails closed naming the variable', () => {
+    expect(() => resolveOauthConfig({ DOCKFLOW_GITHUB_OAUTH: 'maybe' })).toThrow(
+      'DOCKFLOW_GITHUB_OAUTH must be on or off',
+    );
+    expect(() =>
+      resolveOauthConfig({ DOCKFLOW_GITHUB_OAUTH_CLIENT_ID: 'not a client id!' }),
+    ).toThrow('DOCKFLOW_GITHUB_OAUTH_CLIENT_ID is not a valid GitHub OAuth client_id');
+    expect(() => resolveOauthConfig({ DOCKFLOW_GITHUB_OAUTH_SCOPES: 'repo;rm' })).toThrow(
+      'DOCKFLOW_GITHUB_OAUTH_SCOPES contains an invalid scope',
+    );
+  });
+
+  test('device code request sends only the public client_id and parses the reply', async () => {
+    const calls: Array<{ url: string; params: Record<string, string> }> = [];
+    const issued = await requestDeviceCode(
+      fakePost(
+        [
+          {
+            status: 200,
+            json: {
+              device_code: 'device-code-secret',
+              user_code: 'ABCD-1234',
+              verification_uri: 'https://github.example.com/login/device',
+              expires_in: 900,
+              interval: 5,
+            },
+          },
+        ],
+        calls,
+      ),
+      { hostname: 'github.example.com', clientId: CLIENT_ID, scopes: ['repo', 'read:user'] },
+    );
+    expect(calls).toEqual([
+      {
+        url: 'https://github.example.com/login/device/code',
+        params: { client_id: CLIENT_ID, scope: 'repo read:user' },
+      },
+    ]);
+    expect(issued).toEqual({
+      deviceCode: 'device-code-secret',
+      userCode: 'ABCD-1234',
+      verificationUri: 'https://github.example.com/login/device',
+      expiresInSeconds: 900,
+      intervalSeconds: 5,
+    });
+  });
+
+  test('device code refusal explains the app setup to check', async () => {
+    await expect(
+      requestDeviceCode(fakePost([{ status: 404, json: { error: 'Not Found' } }]), {
+        hostname: 'github.com',
+        clientId: CLIENT_ID,
+        scopes: ['repo'],
+      }),
+    ).rejects.toThrow('device flow enabled');
+  });
+
+  test('polling maps every GitHub outcome, token carries scopes', async () => {
+    const input = { hostname: 'github.com', clientId: CLIENT_ID, deviceCode: 'dc' };
+    const calls: Array<{ url: string; params: Record<string, string> }> = [];
+    expect(
+      await pollAccessToken(
+        fakePost([{ status: 200, json: { error: 'authorization_pending' } }], calls),
+        input,
+      ),
+    ).toEqual({ kind: 'pending' });
+    expect(calls[0]?.url).toBe('https://github.com/login/oauth/access_token');
+    expect(calls[0]?.params).toEqual({
+      client_id: CLIENT_ID,
+      device_code: 'dc',
+      grant_type: 'urn:ietf:params:oauth:grant-type:device_code',
+    });
+    expect(
+      await pollAccessToken(
+        fakePost([{ status: 200, json: { error: 'slow_down', interval: 10 } }]),
+        input,
+      ),
+    ).toEqual({ kind: 'slow-down', intervalSeconds: 10 });
+    expect(
+      await pollAccessToken(fakePost([{ status: 200, json: { error: 'expired_token' } }]), input),
+    ).toEqual({ kind: 'expired' });
+    expect(
+      await pollAccessToken(fakePost([{ status: 200, json: { error: 'access_denied' } }]), input),
+    ).toEqual({ kind: 'denied' });
+    expect(
+      await pollAccessToken(
+        fakePost([{ status: 200, json: { access_token: 'access-token-value', scope: 'repo,read:user' } }]),
+        input,
+      ),
+    ).toEqual({ kind: 'token', accessToken: 'access-token-value', scopes: 'repo, read:user' });
+    const failed = await pollAccessToken(fakePost([{ status: 500, json: null }]), input);
+    expect(failed.kind).toBe('error');
+  });
+
+  test('router reports unconfigured honestly and startOauth fails closed with setup guidance', async () => {
+    const keys = [
+      'DOCKFLOW_GITHUB_OAUTH_CLIENT_ID',
+      'GITHUB_CLIENT_ID',
+      'DOCKFLOW_GITHUB_OAUTH',
+    ] as const;
+    const previous = keys.map((key) => process.env[key]);
+    for (const key of keys) delete process.env[key];
+    try {
+      const caller = githubAuthRouter.createCaller({
+        session: { user: { id: 'oauth-test-user' } },
+        headers: new Headers(),
+      } as Parameters<typeof githubAuthRouter.createCaller>[0]);
+      const status = await caller.status();
+      expect(status.oauthConfigured).toBe(false);
+      const started = await caller.startOauth({});
+      expect(started.state).toBe('error');
+      expect(started.oauthConfigured).toBe(false);
+      expect(started.error).toContain('DOCKFLOW_GITHUB_OAUTH_CLIENT_ID');
+      expect(started.error).toContain('No client secret is needed');
+      expect(started.code).toBeNull();
+
+      process.env.DOCKFLOW_GITHUB_OAUTH_CLIENT_ID = CLIENT_ID;
+      process.env.DOCKFLOW_GITHUB_OAUTH = 'off';
+      const disabled = await caller.startOauth({});
+      expect(disabled.state).toBe('error');
+      expect(disabled.error).toContain('disabled on this host');
+      expect((await caller.status()).oauthConfigured).toBe(false);
+    } finally {
+      keys.forEach((key, index) => {
+        if (previous[index] === undefined) delete process.env[key];
+        else process.env[key] = previous[index];
+      });
+    }
+  });
+});
