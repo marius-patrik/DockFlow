@@ -11,6 +11,7 @@ import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Check, Copy, GripVertical, Plus, RotateCcw, X } from '@/components/AnimatedIcon';
 import { ColorPicker } from '@/components/ColorPicker';
+import { DeclarativeLayoutEditor } from '@/components/declarative-layout/DeclarativeLayoutEditor';
 import { GeometryProbeOverlay, type GeometryProbeReading } from '@/components/GeometryProbeOverlay';
 import { NumericInput } from '@/components/NumericInput';
 import {
@@ -718,6 +719,7 @@ export function ShellEditPanel() {
             <Inspector />
             <RegionList />
             <Palette />
+            <DeclarativeLayoutEditor />
             <GeometryProbeSection />
           </>
         ) : activeTab === 'tab-bar' ? (

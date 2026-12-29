@@ -1,6 +1,6 @@
 # Declarative layout JSON — plan & contract
 
-Status: slice 1 landed 2026-12-28 (schema + parser + diagnostics + v8 seed in `packages/client/src/lib/declarative-layout/`, unit-tested) and slice 2 whole-shell tree landed (`whole-shell-layout-document.ts`: sidebar/secondary splits, pinned placements, inset/full bars, floating omnibar/dock, overlay layer, placement settings as recorded migration seeds, hidden surfaces detached losslessly). Remaining renderer/profiles/edit-mode work is PLAN TODO rows. The maintainer: "the layout should also be a json
+Status: schema + parser + diagnostics + v8 seed and the whole-shell tree are in `packages/client/src/lib/declarative-layout/` (sidebar/secondary splits, pinned placements, inset/full bars, floating omnibar/dock, overlay layer, placement settings as recorded migration seeds, hidden surfaces detached losslessly). The renderer (`components/declarative-layout/LayoutNodeView.tsx`: containers/splits/elements/window-area, when-clauses, `$setting:`/`$context:` bindings, unknown-element placeholder in edit mode) and edit mode on the tree (`edit-layout-document.ts` add/move/remove/restore/props, catalogue with every panel as `panel:<id>`, editor section in the layout panel persisting `general.declarativeLayout` per account) are built and unit-tested; profiles-as-trees remains a PLAN TODO row. The maintainer: "the layout should also be a json
 file allowing its composition to be fully declarable with the app just
 having the elements its made from."
 

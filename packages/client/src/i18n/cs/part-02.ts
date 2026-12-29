@@ -694,6 +694,8 @@ export default {
     importApply: 'Importovat',
     importCancel: 'Zrušit',
     importUndo: 'Vrátit import',
+    exportVscode: 'Exportovat settings.json',
+    exportVscodeDone: 'Exportováno {{count}} nastavení do settings.json',
     importApplied: 'Import použit',
     importUndone: 'Import vrácen',
     importFailed: 'Import se nezdařil',

@@ -250,6 +250,10 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   if (!('general.shellLayout' in values) && 'general.shellLayout' in currentValues) {
     merged['general.shellLayout'] = currentValues['general.shellLayout'];
   }
+  // Same for the declarative layout document.
+  if (!('general.declarativeLayout' in values) && 'general.declarativeLayout' in currentValues) {
+    merged['general.declarativeLayout'] = currentValues['general.declarativeLayout'];
+  }
   // Same for the sidebar section view: a patch that doesn't mention it
   // (e.g. Settings form state captured before a switch) must not reset
   // the lower sidebar section back to Files.

@@ -722,6 +722,8 @@ export default {
     importApply: 'Import',
     importCancel: 'Cancel',
     importUndo: 'Undo import',
+    exportVscode: 'Export settings.json',
+    exportVscodeDone: 'Exported {{count}} settings to settings.json',
     importApplied: 'Import applied',
     importUndone: 'Import undone',
     importFailed: 'Import failed',

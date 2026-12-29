@@ -146,6 +146,12 @@ export function mergeWithDefaults(rawValues: SettingsValues | null | undefined):
       // Global-toolbar action order/visibility (written by the
       // toolbar's own Customise menu).
       'general.toolbarActionCustomisation',
+      // Declarative layout document (layout.json tree, written by
+      // the layout editor's declarative section).
+      'general.declarativeLayout',
+      // VS Code settings keys preserved verbatim from import for
+      // lossless re-export (unknown/extension/language blocks).
+      'general.vscodeSettingsPreserved',
     ]) {
       if (extra in values) merged[extra] = values[extra];
     }

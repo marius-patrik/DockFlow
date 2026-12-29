@@ -1,12 +1,18 @@
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { convertColorCustomizations } from './convert-color-customizations';
 import { parseJsonc } from './parse-jsonc';
+import { VSCODE_TO_DOCKFLOW_KEYS } from './vscode-settings-key-map';
 
 /**
  * VS Code `settings.json` → Dockflow settings patch (UX §1 import,
- * contract .agents/notes/plans/import-migrate.md). Pure: the caller
- * previews `mapped`/`skipped`, applies `patch`, and undoes by
- * restoring the prior values of the patch keys.
+ * contracts .agents/notes/plans/import-migrate.md and
+ * vscode-format-extended.md §3). Pure: the caller previews
+ * `mapped`/`skipped`, applies `patch`, and undoes by restoring
+ * the prior values of the patch keys. Keys Dockflow cannot apply
+ * (unknown/extension keys, language blocks, theme pointer) are
+ * kept verbatim in `preserved` so a later export re-emits them
+ * unchanged — nothing is dropped. Dockflow's own `dockflow.*`
+ * export namespace imports back to the Dockflow key.
  */
 
 export interface VscodeSettingsImport {
@@ -16,45 +22,9 @@ export interface VscodeSettingsImport {
   mapped: { from: string; to: string; value: unknown }[];
   /** Keys not applied, each with the reason shown in the preview. */
   skipped: { key: string; reason: string }[];
+  /** Unapplied keys kept verbatim for lossless re-export. */
+  preserved: Record<string, unknown>;
 }
-
-/** VS Code key → Dockflow key where the names differ. */
-const RENAMED: Record<string, string> = {
-  'editor.minimap.enabled': 'editor.minimap',
-  'editor.stickyScroll.enabled': 'editor.stickyScroll',
-  'editor.bracketPairColorization.enabled': 'editor.bracketPairColorization',
-  'editor.guides.indentation': 'editor.guidesIndentation',
-  'editor.guides.bracketPairs': 'editor.guidesBracketPairs',
-  'editor.inlineSuggest.enabled': 'editor.inlineSuggestEnabled',
-  'editor.unicodeHighlight.ambiguousCharacters': 'editor.unicodeHighlightAmbiguous',
-  'editor.unicodeHighlight.invisibleCharacters': 'editor.unicodeHighlightInvisible',
-  'breadcrumbs.enabled': 'breadcrumbs.enabled',
-  'terminal.integrated.fontSize': 'terminal.fontSize',
-  'terminal.integrated.cursorStyle': 'terminal.cursorStyle',
-  'terminal.integrated.cursorBlinking': 'terminal.cursorBlink',
-  'terminal.integrated.scrollback': 'terminal.scrollback',
-  'workbench.tree.indent': 'workbench.treeIndent',
-  'workbench.tree.renderIndentGuides': 'workbench.treeRenderIndentGuides',
-  'workbench.tree.expandMode': 'workbench.treeExpandMode',
-  'workbench.list.horizontalScrolling': 'workbench.listHorizontalScrolling',
-  'workbench.list.keyboardNavigation': 'workbench.listKeyboardNavigation',
-  'window.menuBarVisibility': 'window.menuBarVisibility',
-  'window.commandCenter': 'window.commandCenter',
-  'window.titleBarStyle': 'window.titleBarStyle',
-  'git.autofetch': 'git.autofetch',
-  'files.autoSave': 'files.autoSave',
-  'files.autoSaveDelay': 'files.autoSaveDelay',
-  'files.trimTrailingWhitespace': 'files.trimTrailingWhitespace',
-  'files.insertFinalNewline': 'files.insertFinalNewline',
-  'files.eol': 'files.eol',
-  'files.encoding': 'files.encoding',
-  'explorer.confirmDelete': 'explorer.confirmDelete',
-  'explorer.confirmDragAndDrop': 'explorer.confirmDragAndDrop',
-  'explorer.compactFolders': 'explorer.compactFolders',
-  'search.useIgnoreFiles': 'search.useIgnoreFiles',
-  'search.followSymlinks': 'search.followSymlinks',
-  'search.smartCase': 'search.smartCase',
-};
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -86,34 +56,43 @@ export function parseVscodeSettings(
   const patch: Record<string, unknown> = {};
   const mapped: VscodeSettingsImport['mapped'] = [];
   const skipped: VscodeSettingsImport['skipped'] = [];
+  const preserved: Record<string, unknown> = {};
+  const skip = (key: string, value: unknown, reason: string) => {
+    skipped.push({ key, reason });
+    preserved[key] = value;
+  };
 
   for (const [key, value] of Object.entries(doc)) {
     if (key === 'workbench.colorTheme') {
-      skipped.push({
-        key,
-        reason: 'theme name only — import the theme JSON file to bring its colours',
-      });
+      skip(key, value, 'theme name only — import the theme JSON file to bring its colours');
       continue;
     }
     if (key === 'workbench.colorCustomizations' && isRecord(value)) {
       const converted = convertColorCustomizations(value, current);
       if (!converted) {
-        skipped.push({ key, reason: 'no recognised colour keys' });
+        skip(key, value, 'no recognised colour keys');
       } else {
         patch['appearance.themeVars'] = converted.themeVars;
         mapped.push({ from: key, to: 'appearance.themeVars', value: converted.label });
+        // The original block also travels verbatim: themeVars is
+        // the applied view, this is the lossless source.
+        preserved[key] = value;
       }
       continue;
     }
     // Language-scoped overrides ([typescript] etc.) have no Dockflow
-    // equivalent yet.
+    // equivalent yet; preserved verbatim for re-export.
     if (key.startsWith('[')) {
-      skipped.push({ key, reason: 'language-scoped overrides are not imported' });
+      skip(key, value, 'language-scoped overrides are preserved for export');
       continue;
     }
-    const target = RENAMED[key] ?? (key in SETTING_DEFAULTS ? key : null);
+    const dockflowKey = key.startsWith('dockflow.') ? key.slice('dockflow.'.length) : null;
+    const target =
+      VSCODE_TO_DOCKFLOW_KEYS[key] ??
+      (key in SETTING_DEFAULTS ? key : null) ??
+      (dockflowKey && dockflowKey in SETTING_DEFAULTS ? dockflowKey : null);
     if (!target) {
-      skipped.push({ key, reason: 'no Dockflow equivalent' });
+      skip(key, value, 'no Dockflow equivalent — preserved for export');
       continue;
     }
     // A few VS Code values need coercion to the Dockflow shape.
@@ -130,12 +109,12 @@ export function parseVscodeSettings(
       coerced = value === 'true';
     }
     if (!typeMatches(target, coerced)) {
-      skipped.push({ key, reason: `value does not match ${target}` });
+      skip(key, value, `value does not match ${target}`);
       continue;
     }
     patch[target] = coerced;
     mapped.push({ from: key, to: target, value: coerced });
   }
 
-  return { patch, mapped, skipped };
+  return { patch, mapped, skipped, preserved };
 }
