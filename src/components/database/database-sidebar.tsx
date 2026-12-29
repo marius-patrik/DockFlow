@@ -14,6 +14,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import i18n from '@/i18n';
 import { ctxAttrs } from '@/lib/context-target';
+import { beginPointerDrag } from '@/lib/drag/begin-pointer-drag';
 import { formatCount } from '@/lib/number-format/format-count';
 import { databaseConnectionState } from '@/lib/panel-ux/database-connection-state';
 import { filterSchemaEntries } from '@/lib/panel-ux/filter-schema-entries';
@@ -300,18 +301,24 @@ export function DatabaseSidebar({
       <div
         className="w-1 shrink-0 cursor-col-resize touch-none hover:bg-(--shell-accent)"
         onPointerDown={(event) => {
+          if (event.button !== 0) return;
           const startX = event.clientX;
+          const aside = event.currentTarget.previousElementSibling as HTMLElement | null;
           const startWidth = width;
-          const move = (moveEvent: PointerEvent) => {
-            const next = Math.min(420, Math.max(160, startWidth + moveEvent.clientX - startX));
-            onWidthChange(next);
-          };
-          const up = () => {
-            window.removeEventListener('pointermove', move);
-            window.removeEventListener('pointerup', up);
-          };
-          window.addEventListener('pointermove', move);
-          window.addEventListener('pointerup', up);
+          const widthAt = (clientX: number) =>
+            Math.min(420, Math.max(160, startWidth + clientX - startX));
+          beginPointerDrag(event.currentTarget, event.pointerId, {
+            onMove: (clientX) => {
+              if (aside) aside.style.width = `${widthAt(clientX)}px`;
+            },
+            onEnd: (clientX) => {
+              if (aside) aside.style.width = '';
+              onWidthChange(widthAt(clientX));
+            },
+            onCancel: () => {
+              if (aside) aside.style.width = '';
+            },
+          });
         }}
       />
     </>

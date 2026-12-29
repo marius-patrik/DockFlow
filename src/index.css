@@ -742,6 +742,30 @@ html[data-floating-corners="straight"] .dv-resize-container,
 html[data-floating-corners="straight"] .dv-resize-container > .dv-grid-view {
   border-radius: 0;
 }
+
+/* Dragging (windows, tabs, splitters, rails, lists — one state,
+   stamped by beginPointerDrag / Dockview drag start): the pointer
+   owns geometry, so nothing animates against it, backdrop blur
+   stops repainting the moving surface, and embedded frames stop
+   stealing hit-tests mid-drag. Restored on release. */
+html[data-dragging] {
+  user-select: none;
+  cursor: grabbing;
+}
+html[data-dragging] [data-slot="sidebar-gap"],
+html[data-dragging] [data-slot="sidebar-container"] {
+  transition: none;
+}
+html[data-dragging] * {
+  /* biome-ignore lint/complexity/noImportantStyles: drag state must beat material surfaces */
+  backdrop-filter: none !important;
+}
+html[data-dragging] iframe {
+  pointer-events: none;
+}
+html[data-dragging] .dv-floating-overlay-host .dv-resize-container {
+  will-change: transform;
+}
 .dockview-theme-dark .dv-tabs-and-actions-container,
 .dockview-theme-light .dv-tabs-and-actions-container {
   align-items: stretch;

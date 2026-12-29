@@ -24,6 +24,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ctxAttrs } from '@/lib/context-target';
+import { beginPointerDrag } from '@/lib/drag/begin-pointer-drag';
 import type { GatewayModels } from './agent-view';
 import { type AcpAgent, type Conversation, conversationTitle } from './api';
 
@@ -352,20 +353,26 @@ export function ConversationSidebar(props: ConversationSidebarProps) {
       <div
         className="w-1 shrink-0 cursor-col-resize touch-none hover:bg-(--shell-accent)"
         onPointerDown={(event) => {
+          if (event.button !== 0) return;
           const startX = event.clientX;
-          const startWidth =
-            event.currentTarget.previousElementSibling?.clientWidth ?? sidebarWidth;
-          const move = (moveEvent: PointerEvent) => {
-            const next = Math.min(420, Math.max(180, startWidth + moveEvent.clientX - startX));
-            setSidebarWidth(next);
-            localStorage.setItem('dockflow-chat-sidebar-width', String(next));
-          };
-          const up = () => {
-            window.removeEventListener('pointermove', move);
-            window.removeEventListener('pointerup', up);
-          };
-          window.addEventListener('pointermove', move);
-          window.addEventListener('pointerup', up);
+          const aside = event.currentTarget.previousElementSibling as HTMLElement | null;
+          const startWidth = aside?.clientWidth ?? sidebarWidth;
+          const widthAt = (clientX: number) =>
+            Math.min(420, Math.max(180, startWidth + clientX - startX));
+          beginPointerDrag(event.currentTarget, event.pointerId, {
+            onMove: (clientX) => {
+              if (aside) aside.style.width = `${widthAt(clientX)}px`;
+            },
+            onEnd: (clientX) => {
+              const next = widthAt(clientX);
+              if (aside) aside.style.width = '';
+              setSidebarWidth(next);
+              localStorage.setItem('dockflow-chat-sidebar-width', String(next));
+            },
+            onCancel: () => {
+              if (aside) aside.style.width = '';
+            },
+          });
         }}
       />
     </>
