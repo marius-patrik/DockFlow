@@ -455,6 +455,60 @@ export async function verifyTree(dir: string, fromRef: string): Promise<string |
   return null;
 }
 
+/**
+ * Batch verification gate shared by the manual integrators: run
+ * the checkout's own preflight (changed-files format/lint/marker
+ * checks) against the remote dev base, exactly as the land-queue
+ * daemon does, so `bun run land` and merge-queue verify the batch
+ * once before the direct push instead of pushing unverified.
+ * Checkouts without a preflight script (temp repos) pass.
+ */
+export function batchPreflightGate(
+  remote: string,
+): (dir: string) => Promise<string | null> {
+  return async (dir) => {
+    const pkgPath = path.join(dir, 'package.json');
+    if (!existsSync(pkgPath)) return null;
+    let scripts: Record<string, string> | undefined;
+    try {
+      scripts = (JSON.parse(readFileSync(pkgPath, 'utf8')) as { scripts?: typeof scripts })
+        .scripts;
+    } catch {
+      return 'package.json does not parse; batch held unpushed';
+    }
+    if (!scripts?.preflight) return null;
+    const proc = Bun.spawn(['bun', 'run', 'preflight', '--', '--base', `${remote}/dev`], {
+      cwd: dir,
+      stdout: 'pipe',
+      stderr: 'pipe',
+    });
+    const out =
+      (await new Response(proc.stdout).text()) + (await new Response(proc.stderr).text());
+    return (await proc.exited) === 0 ? null : `batch preflight failed:\n${out.slice(-3000)}`;
+  };
+}
+
+/**
+ * Delete a merged branch on the remote only when the remote tip is
+ * still the exact commit that landed. A remote branch that gained
+ * commits after landing is kept and reported, never force-deleted
+ * out from under its owner.
+ */
+export async function deleteRemoteBranchIfUnchanged(
+  root: string,
+  remote: string,
+  branch: string,
+  expectedSha: string,
+): Promise<'deleted' | 'kept' | 'absent'> {
+  const ls = await git(['ls-remote', remote, `refs/heads/${branch}`], root);
+  if (ls.code !== 0) return 'kept';
+  const tip = ls.out.trim().split(/\s+/)[0];
+  if (!tip) return 'absent';
+  if (tip !== expectedSha) return 'kept';
+  const del = await git(['push', remote, `:refs/heads/${branch}`], root);
+  return del.code === 0 ? 'deleted' : 'kept';
+}
+
 // ---------- serial integrator landing ----------
 
 export interface LandResult {
@@ -535,6 +589,10 @@ export async function landBranches(opts: LandOptions): Promise<LandResult> {
         const problem = await verifyTree(root, remoteDev);
         if (problem) return `verify after merging ${remoteDev}: ${problem}`;
       }
+      if (opts.beforePush) {
+        const gateFailure = await opts.beforePush(root);
+        if (gateFailure) return `gate after merging ${remoteDev}: ${gateFailure}`;
+      }
     }
     return 'push dev kept being rejected (dev kept moving); re-run to retry';
   };
@@ -563,6 +621,13 @@ export async function landBranches(opts: LandOptions): Promise<LandResult> {
         const problem = await verifyTree(root, remoteDev);
         if (problem)
           return fail(`verify of ahead ${target}: ${problem}; fix in ${target}, then re-run`);
+      }
+      if (opts.beforePush) {
+        const gateFailure = await opts.beforePush(root);
+        if (gateFailure)
+          return fail(
+            `gate failed on ahead ${target}: ${gateFailure}; batch stays local and unpushed, fix or revert deliberately, then re-run`,
+          );
       }
       const pushError = await pushDev();
       if (pushError) return fail(pushError);
