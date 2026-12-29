@@ -4,7 +4,7 @@ import path from 'node:path';
 
 /**
  * Row 121 / issue #337: production migrations. Every pgTable in
- * src/db must be created by a checked-in migration in drizzle/, so a
+ * src/db must be created by a checked-in migration in src/server/db/migrations/, so a
  * schema change without `bun run db:generate` fails here instead of
  * silently relying on db:push in production.
  */
@@ -28,10 +28,10 @@ function schemaTables(): string[] {
 }
 
 function migrationSql(): string {
-  return readdirSync(path.join(root, 'drizzle'))
+  return readdirSync(path.join(root, 'src/server/db/migrations'))
     .filter((f) => f.endsWith('.sql'))
     .sort()
-    .map((f) => readFileSync(path.join(root, 'drizzle', f), 'utf8'))
+    .map((f) => readFileSync(path.join(root, 'src/server/db/migrations', f), 'utf8'))
     .join('\n');
 }
 
@@ -44,9 +44,9 @@ describe('db migrations', () => {
 
   test('journal entries match migration files', () => {
     const journal = JSON.parse(
-      readFileSync(path.join(root, 'drizzle/meta/_journal.json'), 'utf8'),
+      readFileSync(path.join(root, 'src/server/db/migrations/meta/_journal.json'), 'utf8'),
     ) as { entries: { tag: string }[] };
-    const files = readdirSync(path.join(root, 'drizzle'))
+    const files = readdirSync(path.join(root, 'src/server/db/migrations'))
       .filter((f) => f.endsWith('.sql'))
       .map((f) => f.replace(/\.sql$/, ''))
       .sort();

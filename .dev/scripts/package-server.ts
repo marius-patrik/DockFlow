@@ -41,14 +41,16 @@ export const SERVER_EXTERNAL_PACKAGES = [
   '@napi-rs/canvas', // pdfjs optional native canvas
 ] as const;
 
-/** Runtime files the server spawns as separate processes: they live
- *  under src/server/ (runtime code, never .dev/scripts/ or .dev/ops/) and ship
- *  beside server.js at the archive-relative path the resolvers in
- *  src/server/cad-kernel.ts and src/server/acp/mock-agent-path.ts
- *  probe. [repo-relative source, archive-relative destination] */
+/** Runtime files beside the bundled server.js: spawned processes
+ *  (cad kernel, mock ACP agent — resolvers in src/server/cad-kernel.ts
+ *  and src/server/acp/mock-agent-path.ts probe these archive paths)
+ *  and the checked-in DB migrations a packaged host applies. They
+ *  live under src/server/ (runtime, never .dev/scripts/ or .dev/ops/).
+ *  [repo-relative source, archive-relative destination] */
 export const RUNTIME_FILES = [
   ['src/server/cad/kernel.py', 'cad/kernel.py'],
   ['src/server/acp/mock-agent.ts', 'acp/mock-agent.ts'],
+  ['src/server/db/migrations', 'db/migrations'],
 ] as const;
 
 export interface SidecarClosure {

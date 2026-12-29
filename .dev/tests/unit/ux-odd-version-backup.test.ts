@@ -60,7 +60,7 @@ describe('chat trash (§12)', () => {
     expect(procedures).toContain('restore: protectedProcedure');
     expect(procedures).toContain('deleteForever: protectedProcedure');
     expect(read('src/db/tables/conversations.ts')).toContain('deletedAt');
-    expect(read('drizzle/0005_conversation_trash.sql')).toContain('deleted_at');
+    expect(read('src/server/db/migrations/0005_conversation_trash.sql')).toContain('deleted_at');
     expect(read('src/components/agent/conversation-sidebar.tsx')).toContain('trashedConversations');
     expect(read('src/panels/AgentPanel.tsx')).toContain('conversationTrashed');
   });

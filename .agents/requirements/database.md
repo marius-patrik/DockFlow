@@ -37,11 +37,11 @@ blender_scenes/cad_designs`; chat `conversations/chat_messages`; music
 Shape: 33 `serial` PKs, 27 `jsonb` columns, 71 of 83 `timestamp` columns
 `timestamptz` (the 12 zone-less ones are all Better Auth tables), 54 FKs
 (53 `ON DELETE CASCADE`, 1 `SET NULL`), 16 indexes + 4 unique indexes,
-0 `CHECK` constraints, 0 `workspace_id` columns, no `drizzle/` migrations
+0 `CHECK` constraints, 0 `workspace_id` columns, no `src/server/db/migrations/` migrations
 directory, driver `drizzle-orm/node-postgres` + `pg` Pool
 (`drizzle-orm ^0.45.4`, `drizzle-kit ^0.31.11`).
 
-**Counts (measured 2026-12-29): 33 checked / 158 open / 191 total.** DB wiring is BACKLOG after TODO zero; foundations merged since the audit (workspace/role/invite schema, `drizzle/` migrations, backup/restore, audit/outbox/blob/idempotency foundations) keep their boxes open until wired + verified end-to-end.
+**Counts (measured 2026-12-29): 33 checked / 158 open / 191 total.** DB wiring is BACKLOG after TODO zero; foundations merged since the audit (workspace/role/invite schema, `src/server/db/migrations/` migrations, backup/restore, audit/outbox/blob/idempotency foundations) keep their boxes open until wired + verified end-to-end.
 Per section (checked/open): §1 9/25 · §2 3/7 · §3 3/6 · §4 2/3 ·
 §5 1/10 · §6 1/7 · §7 1/2 · §8 0/7 · §9 2/8 · §10 1/5 · §11 1/5 ·
 §12 1/4 · §13 1/5 · §14 2/8 · §15 0/8 · §16 1/4 · §17 1/3 · §18 0/6 ·
@@ -125,7 +125,7 @@ search, blobs, audit/outbox, backup, DB tests).
 ## 5. Migrations (Drizzle)
 
 - [x] `db:generate` / `db:migrate` / `db:push` / `db:studio` scripts defined
-- [ ] Committed migration history: `drizzle/` directory with generated SQL reviewed + committed (foundation: committed `drizzle/*.sql` exists; production generate+migrate flow remains PLAN BACKLOG, so the box stays open)
+- [ ] Committed migration history: `src/server/db/migrations/` directory with generated SQL reviewed + committed (foundation: committed `src/server/db/migrations/*.sql` exists; production generate+migrate flow remains PLAN BACKLOG, so the box stays open)
 - [ ] `push` restricted to local dev; production/team flow is generate → review → commit → migrate
 - [ ] Rename safety: `strict: true` prompting + hand-written rename migrations (no drop+add data loss)
 - [ ] Custom SQL migrations for RLS policies, triggers, extensions, `CREATE INDEX CONCURRENTLY`

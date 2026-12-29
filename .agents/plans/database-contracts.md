@@ -26,7 +26,7 @@ directions are the load-bearing part). Plain PostgreSQL stays
   one-row-per-user jsonb; music/video are partially normalized with
   jsonb extension columns; bytes live on disk (`data/music/objects`,
   video paths) with path strings in rows.
-- Schema changes ship via `db:push`; no `drizzle/` migrations
+- Schema changes ship via `db:push`; no `src/server/db/migrations/` migrations
   directory exists yet. Indexes are sparse (music tracks,
   document_states, auth). Save conflicts use the `baseUpdatedAt`
   precondition (async-ownership contract). Timestamps are
@@ -642,7 +642,7 @@ every step).
 
 | Slice | Scope | Acceptance |
 |---|---|---|
-| DB-1 Migrations baseline | `drizzle/` baseline from current schema; advisory-lock migrator; `ensure-stack` runs migrate; `pg_stat_statements`; auth timestamps → timestamptz; `updated_at` trigger; roles created (app still connects as today until DB-3) | Fresh cluster + live cluster converge; schema-only dump diff empty; CI migrate-from-empty |
+| DB-1 Migrations baseline | `src/server/db/migrations/` baseline from current schema; advisory-lock migrator; `ensure-stack` runs migrate; `pg_stat_statements`; auth timestamps → timestamptz; `updated_at` trigger; roles created (app still connects as today until DB-3) | Fresh cluster + live cluster converge; schema-only dump diff empty; CI migrate-from-empty |
 | DB-2 Workspaces | `workspaces`/`workspace_members`; personal workspace per user (hook + backfill); `workspace_id` added nullable → backfilled → `NOT NULL` on workspace-owned tables (§2.1); composite-FK uniques where parents exist | Every existing row owned by its user's personal workspace; counts reconcile; export/erasure job skeleton tested |
 | DB-3 RLS | `withWorkspace` helper; app connects as `dockflow_app`; policies on all tenant + user tables; auth-path definer function; CI isolation suite | Cross-workspace attempts fail in CI; unset context returns zero rows; live client unaffected |
 | DB-4 Nodes core | `nodes` + root folders; node registry (kinds/extractors); Explorer/desktop read nodes; trash/restore/purge; `node_versions` | Folder tree CRUD + trash lifecycle end-to-end; sibling-name + cycle guards tested |

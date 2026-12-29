@@ -20,6 +20,7 @@ describe('classifyUpdate', () => {
   });
   test('schema pushes db and restarts api; deps install', () => {
     expect(classifyUpdate(['src/db/schema.ts']).dbPush).toBe(true);
+    expect(classifyUpdate(['src/server/db/migrations/0006_next.sql']).dbPush).toBe(true);
     expect(classifyUpdate(['bun.lock']).install).toBe(true);
     expect(classifyUpdate(['rsbuild.config.ts']).devRestart).toBe(true);
   });

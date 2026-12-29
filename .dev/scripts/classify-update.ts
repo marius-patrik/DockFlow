@@ -16,7 +16,9 @@ export interface UpdateClass {
 export function classifyUpdate(changedFiles: string[]): UpdateClass {
   const files = changedFiles.map((f) => f.replaceAll('\\', '/').trim()).filter(Boolean);
   const install = files.some((f) => f === 'package.json' || f === 'bun.lock');
-  const dbPush = files.some((f) => f.startsWith('src/db/'));
+  const dbPush = files.some(
+    (f) => f.startsWith('src/db/') || f.startsWith('src/server/db/migrations/'),
+  );
   const devRestart = files.some(
     (f) => f === 'rsbuild.config.ts' || f === 'tsconfig.json' || f.startsWith('rsbuild.'),
   );

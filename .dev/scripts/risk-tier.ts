@@ -25,7 +25,7 @@ const TIER3: [RegExp, string][] = [
 
 const TIER2: [RegExp, string][] = [
   [/^src\/db\//, 'database schema'],
-  [/^drizzle\//, 'migration'],
+  [/^src\/server\/db\/migrations\//, 'migration'],
   [/auth/i, 'auth surface'],
   [/keychain/i, 'keychain/crypto'],
   [/^(package\.json|bun\.lock)$/, 'dependency change'],
