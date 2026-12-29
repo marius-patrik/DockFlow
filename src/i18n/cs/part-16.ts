@@ -306,6 +306,9 @@ export default {
     newDefault: 'Nový terminál: Výchozí',
     clear: 'Vyčistit terminál',
     exitCode: 'návratový kód {{code}}',
+    commandFinished: 'Příkaz v terminálu dokončen',
+    commandFailed: 'Příkaz v terminálu selhal',
+    openTerminal: 'Otevřít terminál',
   },
   pdf: {
     addNote: 'Přidat poznámku',

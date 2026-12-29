@@ -13,6 +13,7 @@ import { createBellAnnouncer } from '@/lib/accessibility/create-bell-announcer';
 import { resolveTerminalScreenReaderMode } from '@/lib/accessibility/resolve-terminal-screen-reader-mode';
 import { terminalBellAnnouncement } from '@/lib/accessibility/terminal-bell-announcement';
 import { useSession } from '@/lib/auth-client';
+import { notifyBackgroundTask } from '@/lib/background-notifications/notify-background-task';
 import { openBrowserTab } from '@/lib/browser-engine';
 import { readClipboardText, registerClipboardProvider, writeClipboardText } from '@/lib/clipboard';
 import { closeSocketQuietly } from '@/lib/close-socket-quietly';
@@ -276,15 +277,46 @@ export function TerminalPanel() {
     }, 0);
 
     // Shell integration (OSC 633 + OSC 7): cwd / last exit readout.
+    // A long command finishing notifies with a deep link when the
+    // user is elsewhere (§13): Enter starts the clock, OSC 633 D
+    // (command finished) stops it; the threshold setting filters
+    // quick runs, and watching the terminal is its own notification.
     setIntegrationState(EMPTY_SHELL_INTEGRATION_STATE);
+    let integration = EMPTY_SHELL_INTEGRATION_STATE;
+    let commandStartedAt: number | null = null;
     const oscDisposables = shellIntegration
       ? [
           terminal.parser.registerOscHandler(633, (payload) => {
-            setIntegrationState((state) => applyShellIntegrationOsc(state, payload));
+            const wasPromptSeen = integration.promptSeen;
+            integration = applyShellIntegrationOsc(integration, payload);
+            setIntegrationState(integration);
+            if ((payload === 'D' || payload.startsWith('D;')) && wasPromptSeen) {
+              const startedAt = commandStartedAt;
+              commandStartedAt = null;
+              if (startedAt !== null && integration.lastExitCode !== null) {
+                const failed = integration.lastExitCode !== 0;
+                notifyBackgroundTask({
+                  panelId: 'terminal',
+                  outcome: failed ? 'failed' : 'complete',
+                  title: i18n.t(
+                    failed ? 'terminalPanel.commandFailed' : 'terminalPanel.commandFinished',
+                  ),
+                  description: [
+                    i18n.t('terminalPanel.exitCode', { code: integration.lastExitCode }),
+                    integration.cwd ?? undefined,
+                  ]
+                    .filter(Boolean)
+                    .join(' · '),
+                  openLabel: i18n.t('terminalPanel.openTerminal'),
+                  durationMs: Date.now() - startedAt,
+                });
+              }
+            }
             return true;
           }),
           terminal.parser.registerOscHandler(7, (payload) => {
-            setIntegrationState((state) => applyOsc7Cwd(state, payload));
+            integration = applyOsc7Cwd(integration, payload);
+            setIntegrationState(integration);
             return true;
           }),
         ]
@@ -320,6 +352,7 @@ export function TerminalPanel() {
       },
     });
     const dataDisposable = terminal.onData((data) => {
+      if (data.includes('\r') && commandStartedAt === null) commandStartedAt = Date.now();
       if (!socket || socket.readyState !== WebSocket.OPEN) return;
       // Focus trap: while a modal (palette/dialog) is open, keystrokes
       // must never reach the PTY even if the terminal kept focus.

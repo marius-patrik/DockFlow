@@ -17,6 +17,10 @@ export interface NotificationPreferences {
   quietHoursStart: number;
   /** Local hour 0-23 the quiet window ends (exclusive). */
   quietHoursEnd: number;
+  /** Agent/background completion + permission toasts when away (UX §13). */
+  backgroundTasks: boolean;
+  /** Terminal commands shorter than this stay silent; 0 = every run. */
+  backgroundTaskMinSeconds: number;
 }
 
 export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {
@@ -27,4 +31,6 @@ export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {
   quietHours: false,
   quietHoursStart: 22,
   quietHoursEnd: 7,
+  backgroundTasks: true,
+  backgroundTaskMinSeconds: 10,
 };

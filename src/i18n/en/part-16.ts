@@ -306,6 +306,9 @@ export default {
     newDefault: 'New terminal: Default',
     clear: 'Clear terminal',
     exitCode: 'exit {{code}}',
+    commandFinished: 'Terminal command finished',
+    commandFailed: 'Terminal command failed',
+    openTerminal: 'Open terminal',
   },
   pdf: {
     addNote: 'Add sticky note',

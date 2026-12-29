@@ -16,10 +16,7 @@ import {
 } from '@/components/ui/empty';
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
-import {
-  type AgentNotificationKind,
-  resolveAgentNotification,
-} from '@/lib/agent-notifications/resolve-agent-notification';
+import { notifyBackgroundTask } from '@/lib/background-notifications/notify-background-task';
 import { useContextBus } from '@/lib/context-bus';
 import { openPanel } from '@/lib/layout/panels';
 import { formatCount } from '@/lib/number-format/format-count';
@@ -71,27 +68,19 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
   const agentLabel = agent?.label ?? conversation.agentId ?? 'Agent';
 
   /** Toast with an Open deep link when the user is not looking here (§13). */
-  const notifyAgentEvent = (kind: AgentNotificationKind, toolTitle?: string) => {
-    const decision = resolveAgentNotification({
-      kind,
-      documentHidden: typeof document !== 'undefined' && document.hidden,
-      panelActive: useAppStore.getState().activePanelId === 'agent',
-    });
-    if (!decision) return;
-    toast.add({
-      type: decision.type,
-      ...(decision.timeoutMs !== undefined ? { timeout: decision.timeoutMs } : {}),
+  const notifyAgentEvent = (kind: 'complete' | 'permission', toolTitle?: string) => {
+    notifyBackgroundTask({
+      panelId: 'agent',
+      outcome: kind,
       title:
         kind === 'permission'
           ? t('panelUx.agentPermissionWaiting', { agent: agentLabel })
           : t('panelUx.agentTurnComplete', { agent: agentLabel }),
       description: kind === 'permission' ? (toolTitle ?? conversation.title) : conversation.title,
-      actionProps: {
-        children: t('panelUx.agentNotificationOpen'),
-        onClick: () => {
-          useAppStore.getState().requestConversation(conversation.id);
-          openPanel('agent');
-        },
+      openLabel: t('panelUx.agentNotificationOpen'),
+      onOpen: () => {
+        useAppStore.getState().requestConversation(conversation.id);
+        openPanel('agent');
       },
     });
   };

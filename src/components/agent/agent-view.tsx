@@ -25,10 +25,13 @@ import {
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
+import { notifyBackgroundTask } from '@/lib/background-notifications/notify-background-task';
 import { useContextBus } from '@/lib/context-bus';
+import { openPanel } from '@/lib/layout/panels';
 import { quoteMessage } from '@/lib/panel-ux/quote-message';
 import { endpointCredentials, endpointUrl } from '@/lib/remote-servers/active-endpoint';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { useAppStore } from '@/store/app-store';
 import {
   type Conversation,
   mirroredMessages,
@@ -288,6 +291,21 @@ function AgentConversation({
     onFinish: ({ message, messages, isAbort, isError }) => {
       if (isError) return; // onError reports; nothing persisted for a failed turn
       void persist(message, messages, isAbort);
+      // Background completion (§13): a finished turn notifies with a
+      // deep link when the user has moved on; watching is enough.
+      if (!isAbort) {
+        notifyBackgroundTask({
+          panelId: 'agent',
+          outcome: 'complete',
+          title: t('panelUx.agentTurnComplete', { agent: 'Agent' }),
+          description: conversation.title,
+          openLabel: t('panelUx.agentNotificationOpen'),
+          onOpen: () => {
+            useAppStore.getState().requestConversation(conversation.id);
+            openPanel('agent');
+          },
+        });
+      }
     },
     onError: (agentError) => {
       const parsed = parseAgentError(agentError);

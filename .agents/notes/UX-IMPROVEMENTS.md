@@ -893,17 +893,21 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   labelled "Needs your decision" in the bell, and resolved only
   when the action runs from toast or bell; dismissing the toast
   leaves the decision owed. Remaining: screenshot evidence.)
-- [ ] **P1** Agent/background task completion notifies with deep link;
-  permission requests queue visibly with context. (Deep-link mechanism:
-  `toast.add({ data: { panelId } })` records a bell entry that opens
-  that panel, unit-tested. TODO row 49 slice: ACP turn completion
-  and each new permission request toast only when the window is
-  hidden or another panel is active (`resolveAgentNotification`);
-  completion is transient, permission waits; both carry an
-  Open-conversation action deep-linking via `conversationRequest` +
-  `openPanel('chat')`, and 2+ waiting requests show a queue count
-  above the cards. Remaining: non-ACP background tasks, screenshot
-  evidence.)
+- [x] **P1** Agent/background task completion notifies with deep link;
+  permission requests queue visibly with context. (One mechanism,
+  `src/lib/background-notifications/`: away-only (hidden window or
+  another panel active), gated by `general.backgroundTaskNotifications`
+  plus the category/quiet-hours toast gate, Open action on the toast
+  and a bell record deep-linking via `data: { panelId }`. ACP and
+  built-in agent turn completion and each new ACP permission request
+  (transient completion, waiting permission, Open-conversation via
+  `conversationRequest` + `openPanel('agent')`, 2+ waiting requests
+  show a queue count above the cards); long terminal commands notify
+  on finish/failure past the configurable
+  `general.backgroundTaskMinSeconds` threshold (0 = every command)
+  with exit code + cwd, deep-linking to the Terminal panel. Pure
+  resolver unit-tested in `tests/unit/background-notification.test.ts`;
+  screenshot evidence in `~/workspace/screenshots/ux-notifications/`.)
 - [x] **P1** Notification preferences per category; quiet hours; badge
   counts accurate and clearable. (Phases 23+26,
   .agents/notes/plans/ux-phase23.md: per-category toggles
