@@ -185,8 +185,10 @@ export default {
     branchDeleted: 'Deleted branch {{branch}}',
     noOtherBranches: 'No other local branches to delete.',
     switchDirtyTitle: 'Switch branch with uncommitted changes?',
-    switchDirtyBody:
-      '{{count}} changed file(s) will travel with you if they do not conflict with {{branch}}. Stash them first to switch with a clean tree.',
+    switchDirtyBody_one: '{{count}} changed file will travel with you if it does not conflict with {{branch}}. Stash it first to switch with a clean tree.',
+    switchDirtyBody_few: '{{count}} changed file(s) will travel with you if they do not conflict with {{branch}}. Stash them first to switch with a clean tree.',
+    switchDirtyBody_many: '{{count}} changed file(s) will travel with you if they do not conflict with {{branch}}. Stash them first to switch with a clean tree.',
+    switchDirtyBody_other: '{{count}} changed file(s) will travel with you if they do not conflict with {{branch}}. Stash them first to switch with a clean tree.',
     stashAndSwitch: 'Stash & switch',
     switchAnyway: 'Switch anyway',
     fetching: 'Fetching…',

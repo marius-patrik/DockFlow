@@ -355,7 +355,8 @@ export function useGitHubBrowser({
             id: 'github.notifications',
             label: unreadCount
               ? t('repository.notificationsCount', {
-                  count: `${unreadCount}${unread.data?.capped ? '+' : ''}`,
+                  count: unreadCount,
+                  suffix: unread.data?.capped ? '+' : '',
                 })
               : t('repository.notifications'),
             icon: Bell,

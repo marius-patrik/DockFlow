@@ -122,7 +122,7 @@ export function JobDetail({ fullName, job }: { fullName: string; job: JobShape }
               <>
                 <span className="text-xs text-muted-foreground" role="status">
                   {t('repository.actions.logMatchCount', {
-                    count: formatCount(filteredLog.matchCount, i18n.language),
+                    count: filteredLog.matchCount,
                     total: formatCount(filteredLog.totalLines, i18n.language),
                   })}
                 </span>
@@ -155,7 +155,7 @@ export function JobDetail({ fullName, job }: { fullName: string; job: JobShape }
               {logs.data.truncated ? (
                 <p className="text-xs text-muted-foreground">
                   {t('repository.actions.logTruncated', {
-                    count: formatCount(logs.data.totalChars, i18n.language),
+                    count: logs.data.totalChars,
                   })}
                 </p>
               ) : null}

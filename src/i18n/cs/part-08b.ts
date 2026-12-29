@@ -184,8 +184,10 @@ export default {
     branchDeleted: 'Větev smazána: {{branch}}',
     noOtherBranches: 'Žádné další lokální větve ke smazání.',
     switchDirtyTitle: 'Přepnout větev s necommitnutými změnami?',
-    switchDirtyBody:
-      '{{count}} změněných souborů půjde s vámi, pokud nebudou v konfliktu s {{branch}}. Uložte je nejdřív do stashe pro čistý strom.',
+    switchDirtyBody_one: '{{count}} změněný soubor půjde s vámi, pokud nebude v konfliktu s {{branch}}. Uložte ho nejdřív do stashe pro čistý strom.',
+    switchDirtyBody_few: '{{count}} změněné soubory půjdou s vámi, pokud nebudou v konfliktu s {{branch}}. Uložte je nejdřív do stashe pro čistý strom.',
+    switchDirtyBody_many: '{{count}} změněných souborů půjde s vámi, pokud nebudou v konfliktu s {{branch}}. Uložte je nejdřív do stashe pro čistý strom.',
+    switchDirtyBody_other: '{{count}} změněných souborů půjde s vámi, pokud nebudou v konfliktu s {{branch}}. Uložte je nejdřív do stashe pro čistý strom.',
     stashAndSwitch: 'Stash a přepnout',
     switchAnyway: 'Přepnout i tak',
     fetching: 'Stahuji…',
