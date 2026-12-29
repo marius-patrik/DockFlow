@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { nodeBounds, type VectorDocument } from '@/lib/illustrator/model';
 import { resolveProgress } from '@/lib/perf/resolve-progress';
 import { ExportPanelSections } from './export-panel-sections';
@@ -195,7 +196,7 @@ export function ExportPanel(props: ExportPanelProps) {
                           checked={showBatchFile}
                           onChange={(e) => {
                             setShowBatchFile(e.target.checked);
-                            localStorage.setItem(
+                            writeScopedMirror(
                               'dockflow:illustrator:batch-show-file',
                               e.target.checked ? '1' : '0',
                             );

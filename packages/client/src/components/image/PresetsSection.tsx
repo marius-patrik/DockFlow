@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import type { PresetContentType, ThumbnailSize } from '@/lib/image-presets';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
@@ -67,11 +68,8 @@ export function PresetsSection({ doc, onDone }: { doc: Doc; onDone: () => void }
 
   useEffect(() => {
     if (state) {
-      try {
-        localStorage.setItem('dockflow-image-presets-v1', JSON.stringify(state));
-      } catch {
-        // mirror is best-effort; server copy is authoritative
-      }
+      // Mirror is best-effort; the server copy stays authoritative.
+      writeScopedMirror('dockflow-image-presets-v1', JSON.stringify(state));
     }
   }, [state]);
 

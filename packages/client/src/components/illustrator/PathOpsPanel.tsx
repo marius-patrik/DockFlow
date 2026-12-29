@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   type CompoundShapeOp,
   nodeSubpaths,
@@ -42,9 +45,14 @@ const PATHFINDERS: [PathfinderOp, string][] = [
 function loadOptions(): PathfinderOptions {
   try {
     return normalizePathfinderOptions(
-      JSON.parse(localStorage.getItem('dockflow:illustrator:pathfinder') ?? 'null'),
+      JSON.parse(readScopedMirror('dockflow:illustrator:pathfinder') ?? 'null'),
     );
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'illustrator pathfinder options',
+      error,
+      'corrupt persisted prefs fall back to defaults',
+    );
     return defaultPathfinderOptions();
   }
 }
@@ -89,11 +97,7 @@ export function PathOpsPanel({
   const direction = selected ? pathDirection(nodeSubpaths(selected)) : null;
 
   useEffect(() => {
-    try {
-      localStorage.setItem('dockflow:illustrator:pathfinder', JSON.stringify(options));
-    } catch {
-      // storage unavailable; options still apply this session
-    }
+    writeScopedMirror('dockflow:illustrator:pathfinder', JSON.stringify(options));
   }, [options]);
 
   const simplifyPreview = useMemo(() => {
