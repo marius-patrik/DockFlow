@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { classifyRlsEnforcement } from '../../../packages/server/src/database/classify-rls-enforcement';
 import { INTERNAL_TABLES } from '../../../packages/server/src/database/internal-tables';
@@ -145,13 +145,19 @@ describe('rlsEnforcementSql', () => {
   });
 
   test('checked-in migration carries the canonical enforcement SQL', () => {
-    const migration = readFileSync(
-      path.join(
-        import.meta.dir,
-        '../../../packages/server/src/db/migrations/0013_app_role_rls_enforcement.sql',
-      ),
-      'utf8',
-    );
+    // Applied migrations are never edited, so canonical SQL changes ship
+    // as a new forward migration: some checked-in migration must carry
+    // the current canonical body exactly, or migrate-path databases
+    // never receive the update.
+    const migrationsDir = path.join(import.meta.dir, '../../../packages/server/src/db/migrations');
+    const canonical = rlsEnforcementSql(DEFAULT_RLS_ROLE_NAMES).trim();
+    const carriers = readdirSync(migrationsDir)
+      .filter((name) => name.endsWith('.sql'))
+      .sort()
+      .map((name) => readFileSync(path.join(migrationsDir, name), 'utf8'))
+      .filter((sql) => sql.replaceAll('--> statement-breakpoint', '').includes(canonical));
+    expect(carriers.length).toBeGreaterThan(0);
+    const migration = carriers.at(-1) ?? '';
     expect(migration).toContain('workspaces_owner_transfer');
     expect(migration).toContain('force row level security');
     expect(migration).toContain('grant "dockflow_panel" to "dockflow_app"');
