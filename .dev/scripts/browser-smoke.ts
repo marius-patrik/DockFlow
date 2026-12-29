@@ -1,7 +1,7 @@
 /**
  * Browser panel smoke checks (no DB, no server restart):
  *  - scramjet/eruda assets exist and are servable via the asset route
- *  - public SW/inject/transport files exist
+ *  - client-asset SW/inject/transport files exist
  *  - wisp + fetch routes reject unauthenticated requests
  *  - ad/tracker blocklist matcher (incl. subdomains, no false positives)
  *  - omnibox normalisation + proxy codec round-trip
@@ -45,11 +45,11 @@ for (const asset of browserAssetPaths()) {
   check(`asset exists: ${asset.name}`, existsSync(asset.path), asset.path);
 }
 for (const file of [
-  'public/scramjet/sw.js',
-  'public/scramjet/inject.js',
-  'public/scramjet/transport.js',
+  'packages/client/assets/scramjet/sw.js',
+  'packages/client/assets/scramjet/inject.js',
+  'packages/client/assets/scramjet/transport.js',
 ]) {
-  check(`public file exists: ${file}`, existsSync(path.join(process.cwd(), file)));
+  check(`client asset exists: ${file}`, existsSync(path.join(process.cwd(), file)));
 }
 const assetResponse = await handleBrowserRequest(
   new Request('http://localhost/api/browser/assets/scramjet.wasm'),

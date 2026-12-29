@@ -18,6 +18,7 @@ export * from './tables/cad-designs';
 export * from './tables/conversations';
 export * from './tables/db-connections';
 export * from './tables/diagrams';
+export * from './tables/host-capability-grants';
 export * from './tables/illustrator-documents';
 export * from './tables/layouts';
 export * from './tables/music-acquisitions';

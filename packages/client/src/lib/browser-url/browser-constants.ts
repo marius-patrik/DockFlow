@@ -1,6 +1,6 @@
 /**
  * Scramjet proxy prefix constants shared by panel, service worker and
- * inject script (the plain-JS copies in public/scramjet/ must match).
+ * inject script (the plain-JS copies in packages/client/assets/scramjet/ must match).
  *
  * Proxied documents live under the service-worker scope:
  *   normal profile:  /scramjet/p/<codec-encoded url>
