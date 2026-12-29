@@ -6,9 +6,11 @@ This file adds only component-local gotchas; keep it short.
 Form follows function.
 
 - No secondary headers/toolbars inside panels; tools go through the
-  titlebar hook systems (toolbar registry, context-menu
+  titlebar hook systems (global toolbar registry, context-menu
   contributions, keybinding registry, custom tooltips — never native
-  `title=`). Panel-toolbar fallback is the same registry/renderer.
+  `title=`). When the global toolbar is not placed/visible, panels
+  render the same registry through `PanelToolbar`
+  (`general.panelToolbar` auto|always|never).
 - No profile special cases: no `if (profile === …)` branches.
   Dimensions/colours/icons/menus are layer data over shared
   components; inexpressible looks become a general customisation

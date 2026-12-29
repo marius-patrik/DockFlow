@@ -4,8 +4,8 @@ Logical backups of the PostgreSQL database: `pg_dump` custom format plus a
 JSON manifest sidecar with the dump's SHA-256. Restore verifies the manifest,
 size, checksum and archive table of contents before it touches the target,
 and refuses unsafe targets by default. Issues: #341 (backup/restore +
-production serving), #337 (PITR drill slice — this is the logical-backup
-half; WAL archiving / true PITR is not set up yet, see "Limits").
+production serving), #337 (production migrations / PITR; this is the
+logical-backup half — see "Limits").
 
 ## Requirement: PostgreSQL client tools
 
@@ -99,19 +99,28 @@ without client tools must fail the drill loudly, not skip it silently.
 
 Templates in `ops/backup/` (`dockflow-backup.service` + `.timer`, daily,
 `Persistent=true`) follow the `ops/systemd/` placeholder convention
-(`@DOCKFLOW_…@`, see `ops/README.md`) and are rendered, installed and
-enabled by `ops/ensure-stack.sh` alongside the branch-sync/hygiene
-timers (#341): it creates `$DOCKFLOW_BACKUP_DIR` (default
+(`@DOCKFLOW_…@`, see `ops/README.md`). A full `ops/ensure-stack.sh` run
+renders, installs and enables them (#341): it creates
+`$DOCKFLOW_BACKUP_DIR` (default
 `$DOCKFLOW_HOME/workspace/backups/dockflow`, `ops/defaults.sh`), renders
-that path into the service, and `enable --now`s the timer. The service
-takes `DATABASE_URL` from the project `.env`; `scripts/backup.ts` still
-refuses to run without a source. Preview with
-`ops/ensure-stack.sh --render-only DIR` (includes both backup units).
+that path into the service, and `enable --now`s the timer. The
+`--hygiene-only` mode installs only the branch/capacity timers and
+leaves backup scheduling untouched. The service takes `DATABASE_URL`
+from the project `.env`; `scripts/backup.ts` still refuses to run
+without a source. Preview with `ops/ensure-stack.sh --render-only DIR`
+(includes both backup units).
+
+On a host served by the `ops/host/` scaffold (the current desktop
+deployment), schedule `bun scripts/backup.ts --out <dir>` with the
+host's own scheduler (Task Scheduler / launchd / cron) against that
+host's database — the scaffold does not run backups, and a backup
+timer on another machine only covers the database it can reach.
 
 ## Limits (honest scope)
 
-- Logical backup only: restore point = backup time. No WAL archiving, no
-  point-in-time recovery yet (#337 remainder).
+- Logical backup only: restore point = backup time. WAL archiving /
+  point-in-time recovery is the #337 remainder, scheduled after the
+  current fix freeze.
 - One database per backup; roles/grants are not dumped (`--no-owner
   --no-acl`), so the target role must already exist.
 - Backups are unencrypted files containing full database contents; store

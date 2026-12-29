@@ -1,8 +1,8 @@
 # Security policy
 
-Dockflow is in active development and has no stable release yet.
-Security fixes land on `dev` and are promoted to `main`; there are
-no maintained release branches to backport to.
+Dockflow is in active development. Security fixes land on `dev`
+(the integration branch) and reach `main` through promotion;
+there are no maintained release branches to backport to.
 
 ## Reporting a vulnerability
 
@@ -28,5 +28,15 @@ public disclosure.
 - Unsigned desktop builds are the current default until signing
   certificates are configured; verify release assets against the
   published `SHA256SUMS` and build provenance attestations.
+- Secrets split by owner: `.env` holds server secrets only (auth
+  secret, database URL, provider credentials the server itself
+  uses); per-user API keys and passwords live in the Keychain,
+  encrypted per user — the server stores ciphertext plus list
+  metadata, never the plaintext vault contents.
+- Sign-in today: email/password, passkeys (WebAuthn, enrolled per
+  user), and GitHub (OAuth app, personal access token, or the
+  `gh` CLI device flow). Google and Apple sign-in are deferred in
+  the current deployment and stay disabled until their server
+  credentials are configured in `.env`.
 - Never commit secrets or `.env` values. If you find a committed
   secret, report it privately as above so it can be rotated.

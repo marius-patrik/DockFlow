@@ -18,7 +18,8 @@ against it.
   value is replaced with `[redacted]` and the redaction noted.
 - Recording happens the same turn the message arrives and never blocks
   the work; entries commit with the next atomic commit on a branch off
-  `dev`, pushed and landed via PR like everything else.
+  `dev`, pushed to GitHub and landed by the integrator like everything
+  else (batch-merged into `dev`, pushed directly).
 
 Skill: `~/workspace/custom-skills/record_dockflow_requests/SKILL.md`
 (Percy's Muse custom skill) mirrors this spec.
