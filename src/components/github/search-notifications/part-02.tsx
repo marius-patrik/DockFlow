@@ -2,7 +2,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { BellOff, Bookmark, BookmarkCheck, Check, CircleDot, GitPullRequest } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { type KeyboardEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
@@ -18,6 +18,9 @@ import {
   type NotificationGroupBy,
   parseSavedNotificationIds,
 } from '@/lib/github-search';
+import { parseInboxPrefs } from '@/lib/github-triage/parse-inbox-prefs';
+import { serializeInboxPrefs } from '@/lib/github-triage/serialize-inbox-prefs';
+import { INBOX_PREFS_KEY, TRIAGE_CORE_ACTIONS } from '@/lib/github-triage/triage-types';
 import { useTRPC } from '@/lib/trpc';
 import {
   githubErrorToast,
@@ -27,6 +30,7 @@ import {
   ToggleChips,
   useInvalidateGitHub,
 } from '../shared';
+import { useTriageList } from '../use-triage-list';
 import type { NotificationFilter } from './part-01';
 import { BUCKET_KEYS, reasonLabel, SAVED_NOTIFICATIONS_KEY } from './part-01';
 
@@ -34,9 +38,31 @@ export function Notifications({ navigate }: { navigate: (route: GitHubRoute) => 
   const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
-  const [filter, setFilter] = useState<NotificationFilter>('unread');
+  const [initialPrefs] = useState(() => {
+    try {
+      return parseInboxPrefs(localStorage.getItem(INBOX_PREFS_KEY));
+    } catch {
+      return parseInboxPrefs(null);
+    }
+  });
+  const [filter, setFilterState] = useState<NotificationFilter>(initialPrefs.filter);
   const [search, setSearch] = useState('');
-  const [groupBy, setGroupBy] = useState<NotificationGroupBy>('repo');
+  const [groupBy, setGroupByState] = useState<NotificationGroupBy>(initialPrefs.groupBy);
+  const persistPrefs = (next: { filter: NotificationFilter; groupBy: NotificationGroupBy }) => {
+    try {
+      localStorage.setItem(INBOX_PREFS_KEY, serializeInboxPrefs(next));
+    } catch {
+      // ignore
+    }
+  };
+  const setFilter = (next: NotificationFilter) => {
+    setFilterState(next);
+    persistPrefs({ filter: next, groupBy });
+  };
+  const setGroupBy = (next: NotificationGroupBy) => {
+    setGroupByState(next);
+    persistPrefs({ filter, groupBy: next });
+  };
   const [savedIds, setSavedIds] = useState<string[]>(() => {
     try {
       return parseSavedNotificationIds(localStorage.getItem(SAVED_NOTIFICATIONS_KEY));
@@ -117,6 +143,27 @@ export function Notifications({ navigate }: { navigate: (route: GitHubRoute) => 
     }
   };
 
+  const flatItems = useMemo(() => groups.flatMap((group) => group.items), [groups]);
+  const openItem = useCallback(
+    (item: (typeof flatItems)[number]) => {
+      if (item.unread) markRead.mutate({ threadId: item.id });
+      navigate(notificationRoute(item));
+    },
+    [markRead, navigate],
+  );
+  const triage = useTriageList({
+    count: flatItems.length,
+    supported: [...TRIAGE_CORE_ACTIONS, 'done', 'read', 'save'],
+    onAction: (action, index) => {
+      const item = flatItems[index];
+      if (!item) return;
+      if (action === 'open') openItem(item);
+      else if (action === 'done') markDone.mutate({ threadId: item.id });
+      else if (action === 'read' && item.unread) markRead.mutate({ threadId: item.id });
+      else if (action === 'save') toggleSaved(item.id);
+    },
+  });
+
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <div className="grid gap-2 border-b p-3">
@@ -153,6 +200,7 @@ export function Notifications({ navigate }: { navigate: (route: GitHubRoute) => 
             {t('repository.inbox.markAllRead')}
           </Button>
         </div>
+        <p className="text-[11px] text-muted-foreground">{t('repository.inbox.triageHint')}</p>
         <Input
           value={search}
           onChange={(event) => setSearch(event.target.value)}
@@ -164,7 +212,7 @@ export function Notifications({ navigate }: { navigate: (route: GitHubRoute) => 
         ) : null}
       </div>
       <ScrollArea className="min-h-0 min-w-0 flex-1">
-        <div className="grid gap-0.5 p-2">
+        <div ref={triage.containerRef} className="grid gap-0.5 p-2">
           {notifications.isPending ? (
             <Skeleton className="h-24 w-full" />
           ) : notifications.isError ? (
@@ -187,87 +235,134 @@ export function Notifications({ navigate }: { navigate: (route: GitHubRoute) => 
                     {BUCKET_KEYS[group.label] ? t(BUCKET_KEYS[group.label] as string) : group.label}
                   </p>
                 ) : null}
-                {group.items.map((item) => (
-                  <div
-                    key={item.id}
-                    className={cn(
-                      'group flex min-w-0 items-start gap-2 rounded-md px-2 py-2 hover:bg-accent',
-                      item.unread && 'bg-accent/50',
-                    )}
-                  >
-                    <button
-                      type="button"
-                      className="flex min-w-0 flex-1 items-start gap-2 text-left"
-                      onClick={() => {
-                        if (item.unread) markRead.mutate({ threadId: item.id });
-                        navigate(notificationRoute(item));
-                      }}
-                    >
-                      {item.subjectType === 'PullRequest' ? (
-                        <GitPullRequest className="mt-0.5 size-4 shrink-0 text-(--terminal-magenta)" />
-                      ) : (
-                        <CircleDot className="mt-0.5 size-4 shrink-0 text-success" />
-                      )}
-                      <span className="min-w-0 flex-1">
-                        <span
-                          className={cn(
-                            'block truncate text-sm',
-                            item.unread ? 'font-semibold' : 'font-medium',
-                          )}
-                        >
-                          {item.subjectTitle}
-                        </span>
-                        <span className="text-xs text-muted-foreground">
-                          {item.repoFullName} · {reasonLabel(t, item.reason)} ·{' '}
-                          {relativeTime(item.updatedAt)}
-                        </span>
-                      </span>
-                      {item.unread ? (
-                        <span className="mt-1.5 size-2 shrink-0 rounded-full bg-info" />
-                      ) : null}
-                    </button>
-                    <span className="flex shrink-0 gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100">
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="h-7 px-1.5 text-xs"
-                        onClick={() => toggleSaved(item.id)}
-                      >
-                        {savedIds.includes(item.id) ? (
-                          <BookmarkCheck className="size-3.5" />
-                        ) : (
-                          <Bookmark className="size-3.5" />
-                        )}
-                        {savedIds.includes(item.id)
-                          ? t('repository.inbox.saved')
-                          : t('repository.inbox.save')}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="h-7 px-1.5 text-xs"
-                        disabled={markDone.isPending}
-                        onClick={() => markDone.mutate({ threadId: item.id })}
-                      >
-                        <Check className="size-3.5" /> {t('repository.inbox.done')}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="h-7 px-1.5 text-xs"
-                        disabled={unsubscribe.isPending}
-                        onClick={() => unsubscribe.mutate({ threadId: item.id })}
-                      >
-                        <BellOff className="size-3.5" /> {t('repository.inbox.unsubscribe')}
-                      </Button>
-                    </span>
-                  </div>
-                ))}
+                {group.items.map((item) => {
+                  const triageIndex = flatItems.indexOf(item);
+                  return (
+                    <NotificationRow
+                      key={item.id}
+                      item={item}
+                      triageIndex={triageIndex}
+                      selected={triageIndex === triage.index}
+                      saved={savedIds.includes(item.id)}
+                      donePending={markDone.isPending}
+                      unsubscribePending={unsubscribe.isPending}
+                      onFocus={() => triage.setIndex(triageIndex)}
+                      onKeyDown={triage.onKeyDown}
+                      onOpen={() => openItem(item)}
+                      onToggleSaved={() => toggleSaved(item.id)}
+                      onDone={() => markDone.mutate({ threadId: item.id })}
+                      onUnsubscribe={() => unsubscribe.mutate({ threadId: item.id })}
+                    />
+                  );
+                })}
               </div>
             ))
           )}
         </div>
       </ScrollArea>
+    </div>
+  );
+}
+
+type NotificationItem = {
+  id: string;
+  unread: boolean;
+  reason: string;
+  updatedAt: string;
+  subjectTitle: string;
+  subjectType: string;
+  repoFullName: string;
+};
+
+function NotificationRow({
+  item,
+  triageIndex,
+  selected,
+  saved,
+  donePending,
+  unsubscribePending,
+  onFocus,
+  onKeyDown,
+  onOpen,
+  onToggleSaved,
+  onDone,
+  onUnsubscribe,
+}: {
+  item: NotificationItem;
+  triageIndex: number;
+  selected: boolean;
+  saved: boolean;
+  donePending: boolean;
+  unsubscribePending: boolean;
+  onFocus: () => void;
+  onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
+  onOpen: () => void;
+  onToggleSaved: () => void;
+  onDone: () => void;
+  onUnsubscribe: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div
+      aria-current={selected || undefined}
+      className={cn(
+        'group flex min-w-0 items-start gap-2 rounded-md px-2 py-2 hover:bg-accent',
+        item.unread && 'bg-accent/50',
+        selected && 'bg-accent ring-1 ring-ring',
+      )}
+    >
+      <Button
+        variant="plain"
+        size="none"
+        type="button"
+        data-triage-row={triageIndex}
+        tabIndex={selected ? 0 : -1}
+        onFocus={onFocus}
+        onKeyDown={onKeyDown}
+        className="flex min-w-0 flex-1 items-start gap-2 text-left focus-visible:outline-none"
+        onClick={onOpen}
+      >
+        {item.subjectType === 'PullRequest' ? (
+          <GitPullRequest className="mt-0.5 size-4 shrink-0 text-(--terminal-magenta)" />
+        ) : (
+          <CircleDot className="mt-0.5 size-4 shrink-0 text-success" />
+        )}
+        <span className="min-w-0 flex-1">
+          <span
+            className={cn('block truncate text-sm', item.unread ? 'font-semibold' : 'font-medium')}
+          >
+            {item.subjectTitle}
+          </span>
+          <span className="text-xs text-muted-foreground">
+            {item.repoFullName} · {reasonLabel(t, item.reason)} · {relativeTime(item.updatedAt)}
+          </span>
+        </span>
+        {item.unread ? <span className="mt-1.5 size-2 shrink-0 rounded-full bg-info" /> : null}
+      </Button>
+      <span className="flex shrink-0 gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100">
+        <Button size="sm" variant="ghost" className="h-7 px-1.5 text-xs" onClick={onToggleSaved}>
+          {saved ? <BookmarkCheck className="size-3.5" /> : <Bookmark className="size-3.5" />}
+          {saved ? t('repository.inbox.saved') : t('repository.inbox.save')}
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="h-7 px-1.5 text-xs"
+          disabled={donePending}
+          onClick={onDone}
+        >
+          <Check className="size-3.5" /> {t('repository.inbox.done')}
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="h-7 px-1.5 text-xs"
+          disabled={unsubscribePending}
+          onClick={onUnsubscribe}
+        >
+          <BellOff className="size-3.5" /> {t('repository.inbox.unsubscribe')}
+        </Button>
+      </span>
     </div>
   );
 }

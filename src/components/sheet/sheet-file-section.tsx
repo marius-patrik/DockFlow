@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import type {
   SheetCustomProperty,
@@ -96,9 +97,9 @@ export function SheetFileSection({
   return (
     <div className="flex flex-col gap-1.5 px-1">
       <p className={headCls}>{t('sheet.file.title')}</p>
-      <button type="button" className={btnCls} onClick={refresh}>
+      <Button variant="outline" size="sm" type="button" className={btnCls} onClick={refresh}>
         {t('sheet.file.refresh')}
-      </button>
+      </Button>
       {loaded && (
         <>
           {isFinal && (
@@ -124,13 +125,15 @@ export function SheetFileSection({
               <span className="min-w-0 flex-1 truncate">
                 {prop.name} ({prop.type}): {String(prop.value)}
               </span>
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 className={btnCls}
                 onClick={() => setCustom(custom.filter((_, j) => j !== i))}
               >
                 {t('sheet.file.remove')}
-              </button>
+              </Button>
             </div>
           ))}
           <input
@@ -160,7 +163,9 @@ export function SheetFileSection({
               aria-label={t('sheet.file.customValue')}
             />
           </div>
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className={btnCls}
             onClick={() => {
@@ -174,20 +179,44 @@ export function SheetFileSection({
             }}
           >
             {t('sheet.file.addCustom')}
-          </button>
-          <button type="button" className={btnCls} onClick={applyProperties}>
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            type="button"
+            className={btnCls}
+            onClick={applyProperties}
+          >
             {t('sheet.file.applyProperties')}
-          </button>
+          </Button>
           <div className="flex flex-wrap gap-1.5">
-            <button type="button" className={btnCls} onClick={() => check('inspect')}>
+            <Button
+              variant="outline"
+              size="sm"
+              type="button"
+              className={btnCls}
+              onClick={() => check('inspect')}
+            >
               {t('sheet.file.inspect')}
-            </button>
-            <button type="button" className={btnCls} onClick={() => check('accessibility')}>
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              type="button"
+              className={btnCls}
+              onClick={() => check('accessibility')}
+            >
               {t('sheet.file.accessibility')}
-            </button>
-            <button type="button" className={btnCls} onClick={() => check('compatibility')}>
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              type="button"
+              className={btnCls}
+              onClick={() => check('compatibility')}
+            >
               {t('sheet.file.compatibility')}
-            </button>
+            </Button>
           </div>
           {findings !== null && (
             <div className="max-h-48 overflow-y-auto inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs">
@@ -205,7 +234,9 @@ export function SheetFileSection({
               )}
             </div>
           )}
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className={btnCls}
             onClick={() => {
@@ -222,8 +253,10 @@ export function SheetFileSection({
             }}
           >
             {t('sheet.file.removePersonal')}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
             type="button"
             className={btnCls}
             disabled={workbookId === null}
@@ -239,7 +272,7 @@ export function SheetFileSection({
             }
           >
             {isFinal ? t('sheet.file.unmarkFinal') : t('sheet.file.markFinal')}
-          </button>
+          </Button>
           <div className="flex gap-1.5">
             <input
               className={inputCls}
@@ -247,7 +280,9 @@ export function SheetFileSection({
               onChange={(e) => setSaveAsName(e.target.value)}
               aria-label={t('sheet.file.saveAs')}
             />
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className={`${btnCls} shrink-0`}
               onClick={() => {
@@ -260,7 +295,7 @@ export function SheetFileSection({
               }}
             >
               {t('sheet.file.saveAs')}
-            </button>
+            </Button>
           </div>
         </>
       )}

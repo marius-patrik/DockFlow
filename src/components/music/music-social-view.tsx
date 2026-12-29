@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Ban, Copy, Heart, ImageDown, Link2, Trash2, UserPlus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import {
   formatTimestamp,
@@ -241,13 +242,15 @@ export function MusicSocialView() {
           onChange={(event) => setPrivacy({ ...privacy, bio: event.target.value })}
           className="rounded-md border bg-background px-2 py-1.5 text-sm"
         />
-        <button
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           className="w-fit rounded-md border px-3 py-1.5 text-sm"
           onClick={() => updateProfile.mutate(privacy)}
         >
           {t('music.socialSaveProfile')}
-        </button>
+        </Button>
       </section>
 
       <section className="flex flex-col gap-2">
@@ -335,13 +338,15 @@ export function MusicSocialView() {
             onChange={(event) => setExpiryDays(event.target.value)}
             className="w-52 rounded-md border bg-background px-2 py-1.5 text-sm"
           />
-          <button
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             className="flex items-center gap-1 rounded-md border px-3 py-1.5 text-sm"
             onClick={submitShare}
           >
             <Link2 className="size-4" /> {t('music.socialCreate')}
-          </button>
+          </Button>
         </div>
       </section>
 
@@ -364,7 +369,9 @@ export function MusicSocialView() {
                 {entry.revoked ? ` · ${t('music.socialRevoked')}` : ''}
               </span>
             </span>
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs"
               onClick={async () => {
@@ -373,22 +380,26 @@ export function MusicSocialView() {
               }}
             >
               <Copy className="size-3.5" /> {t('music.socialCopyLink')}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs"
               onClick={() => shareCard.mutate({ token: entry.token })}
             >
               <ImageDown className="size-3.5" /> {t('music.socialCard')}
-            </button>
+            </Button>
             {!entry.revoked && (
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs"
                 onClick={() => revokeShare.mutate({ token: entry.token })}
               >
                 {t('music.socialRevoke')}
-              </button>
+              </Button>
             )}
           </div>
         ))}
@@ -410,9 +421,14 @@ export function MusicSocialView() {
             onChange={(event) => setOpenInput(event.target.value)}
             className="min-w-0 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
           />
-          <button type="submit" className="rounded-md border px-3 py-1.5 text-sm">
+          <Button
+            variant="plain"
+            size="none"
+            type="submit"
+            className="rounded-md border px-3 py-1.5 text-sm"
+          >
             {t('music.socialOpen')}
-          </button>
+          </Button>
         </form>
         {opened.isError && <p className="text-sm text-destructive">{opened.error.message}</p>}
         {share && (
@@ -439,30 +455,38 @@ export function MusicSocialView() {
               ))}
             </ol>
             <div className="flex flex-wrap gap-2">
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs"
                 onClick={() => likeShare.mutate({ token: share.token, like: !share.likedByMe })}
               >
                 <Heart className={`size-3.5 ${share.likedByMe ? 'fill-current' : ''}`} />
                 {share.likedByMe ? t('music.socialLiked') : t('music.socialLike')} ({share.likes})
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs"
                 onClick={() => saveShared.mutate({ token: share.token })}
               >
                 {t('music.socialSaveToLibrary')}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs"
                 onClick={() => shareCard.mutate({ token: share.token })}
               >
                 {t('music.socialCard')}
-              </button>
+              </Button>
               {!share.isOwner && (
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   type="button"
                   className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs"
                   onClick={() =>
@@ -470,7 +494,7 @@ export function MusicSocialView() {
                   }
                 >
                   {t('music.socialReport')}
-                </button>
+                </Button>
               )}
             </div>
             <h4 className="text-sm font-medium">{t('music.socialComments')}</h4>
@@ -480,13 +504,15 @@ export function MusicSocialView() {
                   <span className="font-medium">{entry.authorName}</span> {entry.body}
                 </span>
                 {(entry.mine || share.isOwner) && (
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="default"
                     type="button"
                     aria-label={t('music.socialDeleteComment')}
                     onClick={() => deleteComment.mutate({ commentId: entry.id })}
                   >
                     <Trash2 className="size-3.5" />
-                  </button>
+                  </Button>
                 )}
               </div>
             ))}
@@ -506,9 +532,14 @@ export function MusicSocialView() {
                 onChange={(event) => setComment(event.target.value)}
                 className="min-w-0 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
               />
-              <button type="submit" className="rounded-md border px-3 py-1.5 text-sm">
+              <Button
+                variant="plain"
+                size="none"
+                type="submit"
+                className="rounded-md border px-3 py-1.5 text-sm"
+              >
                 {t('music.socialComment')}
-              </button>
+              </Button>
             </form>
           </div>
         )}
@@ -520,7 +551,9 @@ export function MusicSocialView() {
           <p className="text-sm text-muted-foreground">{t('music.socialFeedEmpty')}</p>
         )}
         {(feed.data?.entries ?? []).map((entry) => (
-          <button
+          <Button
+            variant="plain"
+            size="none"
             key={`${entry.userId}|${entry.atMs}|${entry.kind}|${entry.title}`}
             type="button"
             disabled={!entry.token}
@@ -531,7 +564,7 @@ export function MusicSocialView() {
             {entry.kind === 'share' ? t('music.socialShared') : t('music.socialPlayed')}{' '}
             {entry.artist ? `${entry.artist} — ` : ''}
             {entry.title}
-          </button>
+          </Button>
         ))}
       </section>
 
@@ -540,14 +573,18 @@ export function MusicSocialView() {
         {(directory.data ?? []).map((account) => (
           <div key={account.id} className="flex flex-wrap items-center gap-2 rounded-md border p-2">
             <span className="min-w-0 flex-1 truncate text-sm">{account.name}</span>
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs"
               onClick={() => setProfileUserId(account.id)}
             >
               {t('music.socialViewProfile')}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs"
               disabled={account.blocked}
@@ -557,15 +594,17 @@ export function MusicSocialView() {
             >
               <UserPlus className="size-3.5" />
               {account.following ? t('music.socialFollowingAccount') : t('music.socialFollow')}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs"
               onClick={() => blockAccount.mutate({ userId: account.id, block: !account.blocked })}
             >
               <Ban className="size-3.5" />
               {account.blocked ? t('music.socialUnblock') : t('music.socialBlock')}
-            </button>
+            </Button>
           </div>
         ))}
         {page && (
@@ -607,14 +646,16 @@ export function MusicSocialView() {
               <>
                 <h4 className="text-sm font-medium">{t('music.socialPublicPlaylists')}</h4>
                 {page.publicPlaylists.map((entry) => (
-                  <button
+                  <Button
+                    variant="plain"
+                    size="none"
                     key={entry.token}
                     type="button"
                     className="truncate rounded-md border p-2 text-left text-sm"
                     onClick={() => setOpenToken(entry.token)}
                   >
                     {entry.title} · {t('music.socialTracksCount', { count: entry.trackCount })}
-                  </button>
+                  </Button>
                 ))}
               </>
             )}

@@ -10,6 +10,7 @@ import { Tip } from '@/components/Tip';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
+import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
 import type { SelectedDiff } from './part-01';
 import { languageFor } from './part-01';
@@ -43,10 +44,31 @@ export function DiffView({
   onViewChange: (view: 'side' | 'word') => void;
 }) {
   const monacoTheme = useMonacoTheme();
-  const monacoOptions = useMonacoOptions({ readOnly: true, renderSideBySide: true });
+  const ignoreWhitespace = useSetting<boolean>('git.diff.ignoreWhitespace') === true;
+  const monacoOptions = useMonacoOptions({
+    readOnly: true,
+    renderSideBySide: true,
+    ignoreTrimWhitespace: ignoreWhitespace,
+  });
   const trpc = useTRPC();
+  const isImage = /\.(png|jpe?g|gif|webp|bmp|avif|svg|ico)$/i.test(selected.path);
+  const imageBefore = useQuery({
+    ...trpc.git.imageAt.queryOptions({ path: selected.path, ref: 'HEAD' }),
+    enabled: isImage,
+  });
+  const imageAfter = useQuery({
+    ...trpc.git.imageAt.queryOptions({
+      path: selected.path,
+      ref: selected.staged ? 'index' : 'worktree',
+    }),
+    enabled: isImage,
+  });
   const diff = useQuery(
-    trpc.git.diff.queryOptions({ path: selected.path, staged: selected.staged }),
+    trpc.git.diff.queryOptions({
+      path: selected.path,
+      staged: selected.staged,
+      ignoreWhitespace,
+    }),
   );
   const original = useQuery({
     ...trpc.git.show.queryOptions({ path: selected.path, ref: 'HEAD' }),
@@ -78,6 +100,40 @@ export function DiffView({
       return null;
     }
   }, [diff.data]);
+
+  if (isImage) {
+    if (imageBefore.isPending || imageAfter.isPending)
+      return <PanelLoading label="Loading image diff…" />;
+    const pane = (label: string, dataUrl: string | null | undefined) => (
+      <figure className="grid min-w-0 content-start gap-1">
+        <figcaption className="text-caption font-medium tracking-wide text-muted-foreground uppercase">
+          {label}
+        </figcaption>
+        {dataUrl ? (
+          <img
+            src={dataUrl}
+            alt={`${label}: ${selected.path}`}
+            className="max-h-[70vh] w-full rounded-md border border-border object-contain"
+          />
+        ) : (
+          <p className="rounded-md border border-dashed border-border p-4 text-xs text-muted-foreground">
+            No image on this side (added, deleted, too large, or SSH workspace).
+          </p>
+        )}
+      </figure>
+    );
+    return (
+      <ScrollArea className="h-full">
+        <div className="grid grid-cols-2 gap-3 p-3 pb-8" data-image-diff>
+          {pane('Before (HEAD)', imageBefore.data?.dataUrl)}
+          {pane(
+            selected.staged ? 'After (staged)' : 'After (working tree)',
+            imageAfter.data?.dataUrl,
+          )}
+        </div>
+      </ScrollArea>
+    );
+  }
 
   if (view === 'word') {
     if (diff.isPending) return <PanelLoading label="Loading diff…" />;

@@ -260,6 +260,7 @@ export default {
       reasonSubscribed: 'odebíráno',
       reasonTeamMention: 'zmínka týmu',
       reasonApprovalRequested: 'vyžádáno schválení',
+      triageHint: 'j/k pohyb · Enter otevřít · e hotovo · r označit jako přečtené · s uložit',
     },
     accountPage: {
       sshTitle: 'SSH klíče',
@@ -328,7 +329,7 @@ export default {
       listing: 'Vaše sponzorská nabídka je',
       live: 'aktivní',
       notSetUp: 'nenastavena',
-      sponsorsSummary: '{{sponsors}} sponzor(ů) · sponzorujete {{sponsoring}}',
+      sponsorsSummary: 'Sponzoři: {{sponsors}} · sponzorujete {{sponsoring}}',
       private: 'soukromé',
       yourSponsors: 'Vaši sponzoři:',
       customAmount: 'Vlastní částka',

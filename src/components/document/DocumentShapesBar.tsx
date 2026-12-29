@@ -52,7 +52,9 @@ function Thumb({
   onClick: () => void;
 }) {
   return (
-    <button
+    <Button
+      variant="outline"
+      size="xl"
       type="button"
       aria-label={label}
       className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-border p-1 hover:bg-accent"
@@ -63,7 +65,7 @@ function Thumb({
         className="h-full w-full"
         src={`data:image/svg+xml;utf8,${encodeURIComponent(shapeSvg(shape))}`}
       />
-    </button>
+    </Button>
   );
 }
 
@@ -146,7 +148,9 @@ export function DocumentShapesBar({
     shape ? (
       <span key={field} className="relative flex items-center gap-1 text-xs text-muted-foreground">
         {label}
-        <button
+        <Button
+          variant="outline"
+          size="xs"
           type="button"
           aria-label={label}
           className="h-6 w-8 rounded border border-border"

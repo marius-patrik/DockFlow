@@ -187,7 +187,9 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
                   <SectionHeading>{t('launchpad.recentFiles')}</SectionHeading>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                     {launchpad.files.map((path) => (
-                      <button
+                      <Button
+                        variant="outline"
+                        size="default"
                         key={path}
                         type="button"
                         className={cardClass}
@@ -200,7 +202,7 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
                         <span className="w-full truncate text-xs text-muted-foreground">
                           {fileFolder(path) || path}
                         </span>
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 </section>
@@ -210,7 +212,9 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
                   <SectionHeading>{t('launchpad.recentConversations')}</SectionHeading>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                     {launchpad.conversations.map((conversation) => (
-                      <button
+                      <Button
+                        variant="outline"
+                        size="default"
                         key={conversation.id}
                         type="button"
                         className={cardClass}
@@ -229,7 +233,7 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
                             ? ''
                             : dateFormat.format(new Date(conversation.updatedAt))}
                         </span>
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 </section>
@@ -241,7 +245,9 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
                     {launchpad.pinned.map((id) => {
                       const Icon = PANEL_ICONS[id as PanelId];
                       return (
-                        <button
+                        <Button
+                          variant="outline"
+                          size="default"
                           key={id}
                           type="button"
                           className="pointer-events-auto flex min-w-0 items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm text-card-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-ring"
@@ -249,7 +255,7 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
                         >
                           {Icon ? <Icon className="size-4" animateOnHover /> : null}
                           <span className="truncate">{panelTitle(id)}</span>
-                        </button>
+                        </Button>
                       );
                     })}
                   </div>

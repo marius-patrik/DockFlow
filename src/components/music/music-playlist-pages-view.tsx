@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Disc3, Folder, Pin, Play, Radio, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import type { PlaylistFolderNode } from '@/lib/music-playlist-depth';
 import { filterPlaylistTracks, PLAYLIST_SORT_FIELDS } from '@/lib/music-playlist-tools';
 import { requestMusicPlayback } from '@/lib/music-shell';
@@ -31,7 +32,9 @@ function FolderRows({
             {node.name}
           </div>
           {node.playlistIds.map((id) => (
-            <button
+            <Button
+              variant="plain"
+              size="none"
               key={id}
               type="button"
               className="block py-0.5 text-left text-sm hover:underline"
@@ -39,7 +42,7 @@ function FolderRows({
               onClick={() => onOpen(id)}
             >
               {names.get(id) ?? id}
-            </button>
+            </Button>
           ))}
           <FolderRows nodes={node.children} depth={depth + 1} names={names} onOpen={onOpen} />
         </div>
@@ -174,7 +177,9 @@ export function MusicPlaylistPagesView() {
       <p className="mb-3 text-xs text-muted-foreground">{t('music.playlistPagesHint')}</p>
       <div className="mb-3">
         {(folders.data?.tree.rootIds ?? []).map((id) => (
-          <button
+          <Button
+            variant="plain"
+            size="none"
             key={id}
             type="button"
             className="flex items-center gap-1 py-0.5 text-left text-sm hover:underline"
@@ -184,7 +189,7 @@ export function MusicPlaylistPagesView() {
               <Pin className="size-3.5" />
             )}
             {names.get(id) ?? id}
-          </button>
+          </Button>
         ))}
         <FolderRows
           nodes={folders.data?.tree.folders ?? []}
@@ -200,14 +205,16 @@ export function MusicPlaylistPagesView() {
         <div className="mb-3">
           <p className="text-xs font-medium">{t('music.playlistCollaborative')}</p>
           {collaborative.data?.map((playlist) => (
-            <button
+            <Button
+              variant="plain"
+              size="none"
               key={playlist.id}
               type="button"
               className="block py-0.5 text-left text-sm hover:underline"
               onClick={() => open(playlist.id)}
             >
               {playlist.name} · {playlist.access}
-            </button>
+            </Button>
           ))}
         </div>
       )}
@@ -241,7 +248,9 @@ export function MusicPlaylistPagesView() {
                   ` · ${details.collaborators.map((c) => c.name).join(', ')}`}
               </p>
               <div className="mt-1 flex flex-wrap gap-2">
-                <button
+                <Button
+                  variant="plain"
+                  size="none"
                   type="button"
                   className="flex items-center gap-1 text-xs underline"
                   onClick={() =>
@@ -249,22 +258,28 @@ export function MusicPlaylistPagesView() {
                   }
                 >
                   <Play className="size-3" /> {t('music.playAll')}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="plain"
+                  size="none"
                   type="button"
                   className="flex items-center gap-1 text-xs underline"
                   onClick={() => radio.mutate(openId)}
                 >
                   <Radio className="size-3" /> {t('music.playlistRadio')}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="plain"
+                  size="none"
                   type="button"
                   className="text-xs underline"
                   onClick={() => updateDetails.mutate({ id: openId, pinned: !details.pinned })}
                 >
                   {details.pinned ? t('music.playlistUnpin') : t('music.playlistPin')}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="plain"
+                  size="none"
                   type="button"
                   className="text-xs underline"
                   onClick={() =>
@@ -275,14 +290,16 @@ export function MusicPlaylistPagesView() {
                   }
                 >
                   {t('music.playlistToggleVisibility')}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="plain"
+                  size="none"
                   type="button"
                   className="flex items-center gap-1 text-xs underline"
                   onClick={() => trash.mutate({ id: openId })}
                 >
                   <Trash2 className="size-3" /> {t('music.playlistTrash')}
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -314,7 +331,9 @@ export function MusicPlaylistPagesView() {
                 onChange={(event) => setCoverUrl(event.target.value)}
               />
             </label>
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs"
               onClick={() =>
@@ -327,7 +346,7 @@ export function MusicPlaylistPagesView() {
               }
             >
               {t('music.playlistSave')}
-            </button>
+            </Button>
           </div>
 
           <div className="mb-2 flex flex-wrap items-center gap-2">
@@ -360,15 +379,19 @@ export function MusicPlaylistPagesView() {
               ))}
             </select>
             {undoIds && (
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 className="text-xs underline"
                 onClick={() => undoSort.mutate({ id: openId, trackIds: undoIds })}
               >
                 {t('music.playlistUndoSort')}
-              </button>
+              </Button>
             )}
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               className="text-xs underline"
               disabled={selected.size === 0}
@@ -378,8 +401,10 @@ export function MusicPlaylistPagesView() {
               }}
             >
               {t('music.playlistRemoveSelected')} ({selected.size})
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               className="text-xs underline"
               disabled={selected.size === 0}
@@ -388,7 +413,7 @@ export function MusicPlaylistPagesView() {
               }
             >
               {t('music.playlistMoveTop')}
-            </button>
+            </Button>
           </div>
 
           <ul className="mb-3">
@@ -407,7 +432,9 @@ export function MusicPlaylistPagesView() {
                       setSelected(next);
                     }}
                   />
-                  <button
+                  <Button
+                    variant="plain"
+                    size="none"
                     type="button"
                     className="min-w-0 flex-1 truncate text-left text-sm hover:underline"
                     onClick={() =>
@@ -418,7 +445,7 @@ export function MusicPlaylistPagesView() {
                     }
                   >
                     {track.title} — {track.artist}
-                  </button>
+                  </Button>
                   <span className="text-xs text-muted-foreground">
                     {formatMusicDuration(track.durationMs)}
                   </span>
@@ -444,7 +471,9 @@ export function MusicPlaylistPagesView() {
                 onChange={(event) => setAddAlbum(event.target.value)}
               />
             </label>
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               type="button"
               className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs"
               disabled={!addArtist && !addAlbum}
@@ -458,7 +487,7 @@ export function MusicPlaylistPagesView() {
               }
             >
               {t('music.playlistAddSelection')}
-            </button>
+            </Button>
           </div>
 
           {(enhance.data ?? []).filter((s) => !rejected.has(s.trackId)).length > 0 && (
@@ -475,7 +504,9 @@ export function MusicPlaylistPagesView() {
                         ({suggestion.reasons.join(', ')})
                       </span>
                     </span>
-                    <button
+                    <Button
+                      variant="plain"
+                      size="none"
                       type="button"
                       className="text-xs underline"
                       onClick={() =>
@@ -483,14 +514,16 @@ export function MusicPlaylistPagesView() {
                       }
                     >
                       {t('music.playlistAccept')}
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="plain"
+                      size="none"
                       type="button"
                       className="text-xs underline"
                       onClick={() => setRejected(new Set([...rejected, suggestion.trackId]))}
                     >
                       {t('music.playlistReject')}
-                    </button>
+                    </Button>
                   </div>
                 ))}
             </div>
@@ -549,13 +582,15 @@ export function MusicPlaylistPagesView() {
                     {version.diff &&
                       ` (+${version.diff.added.length} −${version.diff.removed.length}${version.diff.reordered ? ' ↕' : ''})`}
                   </span>
-                  <button
+                  <Button
+                    variant="plain"
+                    size="none"
                     type="button"
                     className="underline"
                     onClick={() => restoreVersion.mutate({ id: openId, index: version.index })}
                   >
                     {t('music.playlistRestoreVersion')}
-                  </button>
+                  </Button>
                 </div>
               ))}
             </div>
@@ -571,20 +606,24 @@ export function MusicPlaylistPagesView() {
               <span className="min-w-0 flex-1 truncate">
                 {playlist.name} · {playlist.trash.daysLeft} {t('music.playlistTrashDays')}
               </span>
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 className="text-xs underline"
                 onClick={() => restore.mutate({ id: playlist.id })}
               >
                 {t('music.playlistRestore')}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 className="text-xs underline"
                 onClick={() => purge.mutate({ id: playlist.id })}
               >
                 {t('music.playlistPurge')}
-              </button>
+              </Button>
             </div>
           ))}
         </div>

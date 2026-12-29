@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Disc3, Heart, Search, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { addToWishlist, parseWishlist, type WishlistEntry } from '@/lib/music-catalogue-depth';
 import { useTRPC } from '@/lib/trpc';
 
@@ -95,9 +96,14 @@ export function MusicCatalogueView() {
           placeholder={t('music.catalogueArtistPlaceholder')}
           className="min-w-0 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
         />
-        <button type="submit" className="flex items-center gap-1 rounded-md border px-2 text-sm">
+        <Button
+          variant="plain"
+          size="none"
+          type="submit"
+          className="flex items-center gap-1 rounded-md border px-2 text-sm"
+        >
           <Search className="size-4" /> {t('music.search')}
-        </button>
+        </Button>
       </form>
 
       {artist.data?.artist && (
@@ -126,7 +132,9 @@ export function MusicCatalogueView() {
                   {artist.data.discography[group].map((entry) => (
                     <li key={entry.id} className="flex items-center gap-2 py-0.5 text-sm">
                       <Disc3 className="size-4 shrink-0" />
-                      <button
+                      <Button
+                        variant="plain"
+                        size="none"
                         type="button"
                         className="min-w-0 flex-1 truncate text-left underline-offset-2 hover:underline"
                         onClick={() =>
@@ -141,8 +149,10 @@ export function MusicCatalogueView() {
                         {entry.secondaryTypes.length > 0
                           ? ` · ${entry.secondaryTypes.join(', ')}`
                           : ''}
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="default"
                         type="button"
                         aria-label={t('music.catalogueAddWishlist')}
                         onClick={() =>
@@ -150,7 +160,7 @@ export function MusicCatalogueView() {
                         }
                       >
                         <Heart className="size-4" />
-                      </button>
+                      </Button>
                     </li>
                   ))}
                 </ul>
@@ -195,7 +205,9 @@ export function MusicCatalogueView() {
                     {String(Math.floor((track.lengthMs % 60000) / 1000)).padStart(2, '0')}
                   </span>
                 )}
-                <button
+                <Button
+                  variant="ghost"
+                  size="default"
                   type="button"
                   aria-label={t('music.catalogueAddWishlist')}
                   onClick={() =>
@@ -207,7 +219,7 @@ export function MusicCatalogueView() {
                   }
                 >
                   <Heart className="size-4" />
-                </button>
+                </Button>
               </li>
             ))}
           </ol>
@@ -235,7 +247,9 @@ export function MusicCatalogueView() {
                     ? t('music.catalogueOwned')
                     : t('music.catalogueWanted')}
                 </span>
-                <button
+                <Button
+                  variant="ghost"
+                  size="default"
                   type="button"
                   aria-label={t('music.catalogueRemoveWishlist')}
                   onClick={() =>
@@ -243,7 +257,7 @@ export function MusicCatalogueView() {
                   }
                 >
                   <Trash2 className="size-4" />
-                </button>
+                </Button>
               </li>
             ))}
           </ul>

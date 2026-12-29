@@ -170,111 +170,115 @@ export function GitHubBrowser({
       ) : (
         <span className="font-medium">GitHub</span>
       )}
-      <span className="ml-auto flex shrink-0 items-center gap-1">
-        <Button
-          size="sm"
-          variant="ghost"
-          className="h-7 px-1.5"
-          aria-label={t('repository.back')}
-          disabled={!canMoveRouteHistory(history, -1)}
-          onClick={() => goHistory(-1)}
-        >
-          <ArrowLeft className="size-3.5" />
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          className="h-7 px-1.5"
-          aria-label={t('repository.forward')}
-          disabled={!canMoveRouteHistory(history, 1)}
-          onClick={() => goHistory(1)}
-        >
-          <ArrowRight className="size-3.5" />
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          className="h-7 px-1.5"
-          onClick={() => navigate({ kind: 'home' })}
-        >
-          <Home className="size-3.5" /> {t('repository.repositories')}
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          className="h-7 px-1.5"
-          onClick={() => navigate({ kind: 'notifications' })}
-        >
-          <Bell className="size-3.5" /> {t('repository.notifications')}
-          {unreadCount ? (
-            <span className="rounded-full bg-primary px-1 text-micro leading-badge text-primary-foreground">
-              {unreadCount}
-              {unread.data?.capped ? '+' : ''}
-            </span>
-          ) : null}
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          className="h-7 px-1.5"
-          onClick={() => navigate({ kind: 'search' })}
-        >
-          <Search className="size-3.5" /> {t('repository.search')}
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          className="h-7 px-1.5"
-          onClick={() => navigate({ kind: 'explore' })}
-        >
-          <Compass className="size-3.5" /> {t('repository.explore')}
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          className="h-7 px-1.5"
-          onClick={() => navigate({ kind: 'gists' })}
-        >
-          <Code2 className="size-3.5" /> {t('repository.gists')}
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          className="h-7 px-1.5"
-          onClick={() => navigate({ kind: 'orgs' })}
-        >
-          <Building2 className="size-3.5" /> {t('repository.orgs')}
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          className="h-7 px-1.5"
-          onClick={() => navigate({ kind: 'projects' })}
-        >
-          <KanbanSquare className="size-3.5" /> {t('repository.projects')}
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          className="h-7 px-1.5"
-          onClick={() => navigate({ kind: 'profile', login: githubAuth.data?.login ?? '' })}
-        >
-          <UserRound className="size-3.5" /> {t('repository.profile')}
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          className="h-7 px-1.5"
-          onClick={() => navigate({ kind: 'account' })}
-        >
-          <Settings className="size-3.5" /> {t('repository.account')}
-        </Button>
-        {compact && onOpenPanel ? (
-          <Button size="sm" variant="ghost" className="h-7 px-1.5" onClick={onOpenPanel}>
-            {t('repository.openTab')}
+      {/* Non-compact: navigation lives in the global toolbar; the
+          compact sidebar variant keeps its row as sidebar content. */}
+      {compact ? (
+        <span className="ml-auto flex shrink-0 items-center gap-1">
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-7 px-1.5"
+            aria-label={t('repository.back')}
+            disabled={!canMoveRouteHistory(history, -1)}
+            onClick={() => goHistory(-1)}
+          >
+            <ArrowLeft className="size-3.5" />
           </Button>
-        ) : null}
-      </span>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-7 px-1.5"
+            aria-label={t('repository.forward')}
+            disabled={!canMoveRouteHistory(history, 1)}
+            onClick={() => goHistory(1)}
+          >
+            <ArrowRight className="size-3.5" />
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-7 px-1.5"
+            onClick={() => navigate({ kind: 'home' })}
+          >
+            <Home className="size-3.5" /> {t('repository.repositories')}
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-7 px-1.5"
+            onClick={() => navigate({ kind: 'notifications' })}
+          >
+            <Bell className="size-3.5" /> {t('repository.notifications')}
+            {unreadCount ? (
+              <span className="rounded-full bg-primary px-1 text-micro leading-badge text-primary-foreground">
+                {unreadCount}
+                {unread.data?.capped ? '+' : ''}
+              </span>
+            ) : null}
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-7 px-1.5"
+            onClick={() => navigate({ kind: 'search' })}
+          >
+            <Search className="size-3.5" /> {t('repository.search')}
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-7 px-1.5"
+            onClick={() => navigate({ kind: 'explore' })}
+          >
+            <Compass className="size-3.5" /> {t('repository.explore')}
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-7 px-1.5"
+            onClick={() => navigate({ kind: 'gists' })}
+          >
+            <Code2 className="size-3.5" /> {t('repository.gists')}
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-7 px-1.5"
+            onClick={() => navigate({ kind: 'orgs' })}
+          >
+            <Building2 className="size-3.5" /> {t('repository.orgs')}
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-7 px-1.5"
+            onClick={() => navigate({ kind: 'projects' })}
+          >
+            <KanbanSquare className="size-3.5" /> {t('repository.projects')}
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-7 px-1.5"
+            onClick={() => navigate({ kind: 'profile', login: githubAuth.data?.login ?? '' })}
+          >
+            <UserRound className="size-3.5" /> {t('repository.profile')}
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-7 px-1.5"
+            onClick={() => navigate({ kind: 'account' })}
+          >
+            <Settings className="size-3.5" /> {t('repository.account')}
+          </Button>
+          {onOpenPanel ? (
+            <Button size="sm" variant="ghost" className="h-7 px-1.5" onClick={onOpenPanel}>
+              {t('repository.openTab')}
+            </Button>
+          ) : null}
+        </span>
+      ) : null}
     </div>
   );
 

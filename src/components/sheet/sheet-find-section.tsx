@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import type { SheetFindHit, SheetGoToSpecialKind } from '@/lib/sheet-find-replace';
 import type { SheetWorkbook } from '@/lib/sheet-model';
@@ -117,7 +118,9 @@ export function SheetFindSection({ snapshot, apply, find, replace, goTo, goToSpe
         <option value="formulas">{t('sheet.find.formulas')}</option>
       </select>
       <div className="flex gap-1.5">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -132,8 +135,10 @@ export function SheetFindSection({ snapshot, apply, find, replace, goTo, goToSpe
           }
         >
           {t('sheet.find.findAll')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -148,7 +153,7 @@ export function SheetFindSection({ snapshot, apply, find, replace, goTo, goToSpe
           }
         >
           {t('sheet.find.replaceAll')}
-        </button>
+        </Button>
       </div>
       <p className={headCls}>{t('sheet.find.goTo')}</p>
       <div className="flex gap-1.5">
@@ -158,7 +163,9 @@ export function SheetFindSection({ snapshot, apply, find, replace, goTo, goToSpe
           onChange={(e) => setTarget(e.target.value)}
           aria-label={t('sheet.find.goTo')}
         />
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={`${btnCls} shrink-0`}
           onClick={() =>
@@ -170,7 +177,7 @@ export function SheetFindSection({ snapshot, apply, find, replace, goTo, goToSpe
           }
         >
           {t('sheet.find.go')}
-        </button>
+        </Button>
       </div>
       <select
         className={inputCls}
@@ -184,7 +191,9 @@ export function SheetFindSection({ snapshot, apply, find, replace, goTo, goToSpe
           </option>
         ))}
       </select>
-      <button
+      <Button
+        variant="outline"
+        size="sm"
         type="button"
         className={btnCls}
         onClick={() =>
@@ -196,7 +205,7 @@ export function SheetFindSection({ snapshot, apply, find, replace, goTo, goToSpe
         }
       >
         {t('sheet.find.special')}
-      </button>
+      </Button>
       {results.length > 0 && (
         <div className="max-h-48 overflow-y-auto inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs">
           {results.slice(0, 200).map((r) => (

@@ -35,6 +35,13 @@ describe('biome-ignore named allowlist', () => {
     expect(verdict.stale).toEqual([stale]);
   });
 
+  test('count covers that many identical suppressions, no more', () => {
+    const verdict = judgeBiomeIgnores([entry, entry, entry], [{ ...entry, count: 2 }]);
+    expect(verdict.justified).toEqual([entry, entry]);
+    expect(verdict.unlisted).toEqual([entry]);
+    expect(verdict.stale).toEqual([]);
+  });
+
   test('suppression without a reason is unlisted even if file and rule match', () => {
     const verdict = judgeBiomeIgnores([{ ...entry, reason: '' }], [entry]);
     expect(verdict.unlisted).toEqual([{ ...entry, reason: '' }]);

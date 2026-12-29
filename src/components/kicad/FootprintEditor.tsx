@@ -117,7 +117,9 @@ export function FootprintEditor({
                 {group.library}.pretty
               </div>
               {group.footprints.map((entry) => (
-                <button
+                <Button
+                  variant="secondary"
+                  size="default"
                   key={entry.libId}
                   type="button"
                   onClick={() => {
@@ -130,7 +132,7 @@ export function FootprintEditor({
                   <span className="shrink-0 text-xs text-muted-foreground">
                     {entry.padCount} pads
                   </span>
-                </button>
+                </Button>
               ))}
             </div>
           ))}

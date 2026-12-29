@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bot, Pause, Play, SkipForward, Sparkles, Trash2, Webhook } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import {
   MUSIC_AUTOMATION_EVENTS,
@@ -69,7 +70,9 @@ export function MusicAutomationView() {
                 : t('music.automationNoDevice')}
             </p>
           </div>
-          <button
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             className="rounded-md border p-2"
             aria-label={nowPlaying.data?.playing ? t('music.devicesPause') : t('music.devicesPlay')}
@@ -81,8 +84,10 @@ export function MusicAutomationView() {
             }
           >
             {nowPlaying.data?.playing ? <Pause className="size-4" /> : <Play className="size-4" />}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             className="rounded-md border p-2"
             aria-label={t('music.automationNext')}
@@ -94,7 +99,7 @@ export function MusicAutomationView() {
             }
           >
             <SkipForward className="size-4" />
-          </button>
+          </Button>
         </div>
       </section>
 
@@ -118,9 +123,14 @@ export function MusicAutomationView() {
             placeholder={t('music.automationSmartPlaceholder')}
             className="min-w-0 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
           />
-          <button type="submit" className="rounded-md border px-3 py-1.5 text-sm">
+          <Button
+            variant="plain"
+            size="none"
+            type="submit"
+            className="rounded-md border px-3 py-1.5 text-sm"
+          >
             {t('music.automationPreview')}
-          </button>
+          </Button>
         </form>
         {preview && (
           <div className="mt-2 rounded-md border p-3 text-sm">
@@ -133,7 +143,9 @@ export function MusicAutomationView() {
               ))}
             </ul>
             {!preview.playlist && (
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 className="mt-2 rounded-md border px-3 py-1.5"
                 onClick={() =>
@@ -150,7 +162,7 @@ export function MusicAutomationView() {
                 }
               >
                 {t('music.automationCreatePlaylist')}
-              </button>
+              </Button>
             )}
           </div>
         )}
@@ -191,9 +203,14 @@ export function MusicAutomationView() {
             placeholder="https://…"
             className="min-w-64 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
           />
-          <button type="submit" className="rounded-md border px-3 py-1.5 text-sm">
+          <Button
+            variant="plain"
+            size="none"
+            type="submit"
+            className="rounded-md border px-3 py-1.5 text-sm"
+          >
             {t('music.create')}
-          </button>
+          </Button>
         </form>
         <div className="mt-2 flex flex-wrap gap-2">
           {MUSIC_AUTOMATION_EVENTS.map((eventType) => (
@@ -227,7 +244,9 @@ export function MusicAutomationView() {
                   {hook.url} · {hook.events.join(', ')}
                 </p>
               </div>
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs"
                 onClick={() =>
@@ -250,8 +269,10 @@ export function MusicAutomationView() {
                 }
               >
                 {t('music.automationTest')}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 className="rounded-md border p-1.5"
                 aria-label={t('music.automationDeleteHook')}
@@ -260,7 +281,7 @@ export function MusicAutomationView() {
                 }
               >
                 <Trash2 className="size-4" />
-              </button>
+              </Button>
             </div>
           ))}
           {hooks.data?.length === 0 && (

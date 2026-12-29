@@ -93,7 +93,18 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockvi
   its panel is inactive, focused ids win dedupe), then the active
   panel's `actions`. Status readouts are `status` contributions.
   Sidebars/composers/find bars/pagination/canvas palettes+inspectors
-  are content and stay in-panel.
+  are content and stay in-panel. No app renders its own toolbar row:
+  tools register as contributions (Patrik 2026-12-29); the toolbar is
+  configurable (placement, labels, per-action hide/order) and
+  `general.panelToolbar` auto gives apps their own only when the
+  global toolbar is not placed/visible. App search inputs are a
+  separate preference (`general.appSearchInputs` auto|always|never,
+  `useAppSearchInputVisible`): always = omnibar and app inputs both.
+  Dockflow layout: titlebar menubar, repo selector, separator,
+  omnibar (location selector + chevron inside it,
+  `general.omnibarLocationSelector`), global toolbar, version, layout
+  controls; host selector in the account menu (sidebar bottom),
+  placeable as a shell element instead.
 - **Context menu is target-aware** (`src/lib/context-target.ts`): actions
   depend on WHAT was clicked, not just the active panel. Elements declare
   `{...ctxAttrs('file', { path, name, label })}` (`data-ctx-type` + payload);
@@ -146,6 +157,12 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockvi
   `--highlight-fill`/`--highlight-foreground` (hover = 10% highlight mix);
   no surface-specific active background, bar or solid pill (gate
   `tests/unit/highlight-token.test.ts`).
+- One button system: every app button is the canonical `Button`
+  (`src/components/ui/button.tsx`, variants default/outline/secondary/
+  ghost/destructive/link/row/plain, `--button-radius`); raw `<button>`
+  outside vendor dirs is zero (gate `tests/unit/raw-buttons.test.ts`).
+  `plain` + `size="none"` is for cards/tiles/rows/canvas controls whose
+  form is not button chrome; layout stays in className.
 - Tab pill spacing: equal gaps edge→icon→text→close→edge; solid button
   variables, no alpha tints; radius = button radius, not fully rounded.
 - Animated icons everywhere an equivalent exists (`AnimatedIcon.tsx`);

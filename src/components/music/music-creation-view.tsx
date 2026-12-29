@@ -3,6 +3,7 @@ import { Disc3, Download, Scissors } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import {
   formatExportDuration,
@@ -215,7 +216,9 @@ export function MusicCreationView() {
               </label>
             </div>
             <div className="flex flex-wrap gap-2">
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 disabled={busy || selectedTrackId === null}
                 className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm disabled:opacity-50"
@@ -239,8 +242,10 @@ export function MusicCreationView() {
                 }}
               >
                 <Download className="size-4" /> {t('music.creationExportClip')}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 disabled={busy || selectedTrackId === null}
                 className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm disabled:opacity-50"
@@ -261,7 +266,7 @@ export function MusicCreationView() {
                 }}
               >
                 <Download className="size-4" /> {t('music.creationConvert')}
-              </button>
+              </Button>
             </div>
           </>
         )}
@@ -316,7 +321,9 @@ export function MusicCreationView() {
                   ))}
                 </select>
               </label>
-              <button
+              <Button
+                variant="outline"
+                size="sm"
                 type="button"
                 disabled={busy || selectedPlaylistId === null}
                 className="flex items-center gap-1 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm disabled:opacity-50"
@@ -344,7 +351,7 @@ export function MusicCreationView() {
                 }}
               >
                 <Download className="size-4" /> {t('music.creationExportMixtape')}
-              </button>
+              </Button>
             </div>
             {lastMixtape && (
               <div className="flex flex-col gap-1 text-sm">

@@ -54,7 +54,9 @@ export function VideoHomeSection({
         home.data?.continueWatching.map((item) => (
           <div key={item.id} className="space-y-1 text-xs">
             <div className="flex items-center gap-1">
-              <button
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 className="min-w-0 flex-1 truncate text-left hover:bg-accent"
                 onClick={() => onPlay(item.path, item.positionSec)}
@@ -68,14 +70,16 @@ export function VideoHomeSection({
                     ? ` · ${Math.ceil(item.remainingSec / 60)}m ${t('video.home.left')}`
                     : ''}
                 </span>
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 aria-label={t('video.home.remove')}
                 onClick={() => remove.mutate({ id: item.id })}
               >
                 <Trash2 className="size-3.5" />
-              </button>
+              </Button>
             </div>
             {item.progressPct !== null ? (
               <div className="h-1 rounded bg-muted">
@@ -83,13 +87,15 @@ export function VideoHomeSection({
               </div>
             ) : null}
             {item.nextUp ? (
-              <button
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 className="text-muted-foreground hover:bg-accent"
                 onClick={() => item.nextUp && onPlay(item.nextUp.path, 0)}
               >
                 {t('video.home.nextUp')}: S{item.nextUp.season}E{item.nextUp.episode}
-              </button>
+              </Button>
             ) : null}
           </div>
         ))

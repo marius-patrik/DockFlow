@@ -275,7 +275,9 @@ export function NodeGroupProperties({ document, material, selectedNode, onGroupO
       )}
       <div className="space-y-1">
         {groups.map((item) => (
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             key={item.id}
             type="button"
             className={`block w-full truncate inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-left text-xs ${
@@ -289,7 +291,7 @@ export function NodeGroupProperties({ document, material, selectedNode, onGroupO
               · {users.get(item.id) ?? 0} users{item.fakeUser ? ' · fake user' : ''}
               {item.linked ? ` · linked (${item.linked.source})` : ''}
             </span>
-          </button>
+          </Button>
         ))}
         {groups.length === 0 && (
           <p className="text-xs text-muted-foreground">

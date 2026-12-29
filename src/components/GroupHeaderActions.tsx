@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Maximize, Minimize, Plus, X } from '@/components/AnimatedIcon';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -61,14 +62,16 @@ function NewTabMenu({
       <Tip content="New tab">
         <DropdownMenuTrigger
           render={
-            <button
+            <Button
+              variant="ghost"
+              size="default"
               type="button"
               aria-label="New tab"
               className="flex size-(--tabbar-control-size) shrink-0 items-center justify-center rounded-(--tabbar-control-radius) text-(--group-control-foreground) transition-colors outline-none hover:bg-(--group-control-hover-background) hover:text-(--group-control-hover-foreground) focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50 active:bg-(--group-control-active-background) data-popup-open:bg-(--group-control-active-background)"
               onPointerDown={(event) => event.stopPropagation()}
             >
               <Plus className="size-4" />
-            </button>
+            </Button>
           }
         />
       </Tip>
@@ -127,14 +130,16 @@ function TabOverflowMenu({ panels }: { panels: IDockviewHeaderActionsProps['pane
       <Tip content={t('panelUx.allTabs')}>
         <DropdownMenuTrigger
           render={
-            <button
+            <Button
+              variant="ghost"
+              size="default"
               type="button"
               aria-label={t('panelUx.allTabs')}
               className="flex size-(--tabbar-control-size) shrink-0 items-center justify-center rounded-(--tabbar-control-radius) text-(--group-control-foreground) transition-colors outline-none hover:bg-(--group-control-hover-background) hover:text-(--group-control-hover-foreground) focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50 data-popup-open:bg-(--group-control-active-background)"
               onPointerDown={(event) => event.stopPropagation()}
             >
               <List className="size-4" />
-            </button>
+            </Button>
           }
         />
       </Tip>
@@ -265,7 +270,9 @@ export function GroupHeaderActions(props: IDockviewHeaderActionsProps) {
     options: { disabled?: boolean; active?: boolean; destructive?: boolean } = {},
   ) => (
     <Tip content={label}>
-      <button
+      <Button
+        variant="ghost"
+        size="default"
         type="button"
         aria-label={label}
         aria-pressed={options.active || undefined}
@@ -287,7 +294,7 @@ export function GroupHeaderActions(props: IDockviewHeaderActionsProps) {
         }}
       >
         {icon}
-      </button>
+      </Button>
     </Tip>
   );
 

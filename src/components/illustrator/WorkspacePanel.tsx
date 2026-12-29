@@ -169,7 +169,9 @@ export function WorkspacePanel({
               <Button size="sm" variant="outline" onClick={() => applyPreset(workspace)}>
                 {workspace.label}
               </Button>
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 aria-label={`Delete ${workspace.label}`}
                 className="text-xs"
@@ -178,7 +180,7 @@ export function WorkspacePanel({
                 }
               >
                 ✕
-              </button>
+              </Button>
             </span>
           ))}
         </div>
@@ -368,7 +370,9 @@ export function WorkspacePanel({
             <div key={section.id} className="space-y-1">
               <div className="flex items-center justify-between">
                 <h4 className="text-xs font-medium">{section.label}</h4>
-                <button
+                <Button
+                  variant="plain"
+                  size="none"
                   type="button"
                   className="text-xs text-muted-foreground"
                   onClick={() =>
@@ -379,7 +383,7 @@ export function WorkspacePanel({
                   }
                 >
                   Reset
-                </button>
+                </Button>
               </div>
               {visible.map((field) => (
                 <PreferenceControl

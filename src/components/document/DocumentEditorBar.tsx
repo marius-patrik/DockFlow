@@ -130,13 +130,15 @@ export function DocumentEditorBar({ editor, onClose }: { editor: Editor; onClose
           <span className="w-24 shrink-0 opacity-60">
             {t(`document.proofingCategory.${issue.category}`, issue.category)}
           </span>
-          <button
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             className="min-w-0 flex-1 truncate text-left hover:underline"
             onClick={() => select(issue)}
           >
             {issue.message} <span className="opacity-60">…{issue.excerpt}…</span>
-          </button>
+          </Button>
           {issue.fix !== undefined ? (
             <Button
               size="sm"

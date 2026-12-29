@@ -211,14 +211,16 @@ export function DocumentPrintBar({
         <Button type="button" size="sm" onClick={print} disabled={!plan.selectedPages.length}>
           {t('document.printButton', 'Print')}
         </Button>
-        <button
+        <Button
+          variant="ghost"
+          size="icon-sm"
           type="button"
           aria-label={t('document.close', 'Close')}
           onClick={onClose}
           className="rounded p-1 hover:bg-muted"
         >
           <HoverAnimatedIcon icon={XIcon} className="size-3.5" />
-        </button>
+        </Button>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">

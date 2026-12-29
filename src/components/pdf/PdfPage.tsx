@@ -2,6 +2,7 @@ import { MessageSquareIcon } from 'lucide-animated';
 import { memo, type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
+import { Button } from '@/components/ui/button';
 import { highlightColorCss, type PdfAnnotation, type PdfRect, rotateRect } from '@/lib/pdf';
 import { type PDFDocumentProxy, TextLayer } from '@/lib/pdf-engine';
 
@@ -207,7 +208,9 @@ export const PdfPage = memo(function PdfPage({
       </div>
       <div ref={textRef} className="textLayer" />
       {notePlacement ? (
-        <button
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           aria-label={t('pdf.clickToPlaceNote', 'Click on the page to place a note')}
           className="absolute inset-0 z-[2] cursor-crosshair"
@@ -234,7 +237,9 @@ export const PdfPage = memo(function PdfPage({
             const anchor = annotation.rects[0] ?? { x: 0, y: 0, w: 0, h: 0 };
             const point = rotateRect(anchor, annotation.rotation, rotation);
             return (
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 key={annotation.id}
                 type="button"
                 aria-label={annotation.text || 'Note'}
@@ -250,7 +255,7 @@ export const PdfPage = memo(function PdfPage({
                 }}
               >
                 <HoverAnimatedIcon icon={MessageSquareIcon} className="size-3.5 text-black/80" />
-              </button>
+              </Button>
             );
           })}
       </div>

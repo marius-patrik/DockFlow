@@ -71,7 +71,9 @@ function settingFieldControl(
         {field.options.map((option) => {
           const active = selected.includes(option.value);
           return (
-            <button
+            <Button
+              variant="default"
+              size="default"
               key={option.value}
               type="button"
               aria-pressed={active}
@@ -89,7 +91,7 @@ function settingFieldControl(
               }
             >
               {option.label}
-            </button>
+            </Button>
           );
         })}
       </div>

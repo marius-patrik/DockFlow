@@ -96,9 +96,15 @@ export function SyncStatusElement() {
     <>
       <Tip content={label}>
         {conflict ? (
-          <button type="button" aria-label={label} onClick={() => setOpen(true)}>
+          <Button
+            variant="ghost"
+            size="default"
+            type="button"
+            aria-label={label}
+            onClick={() => setOpen(true)}
+          >
             {indicator}
-          </button>
+          </Button>
         ) : (
           indicator
         )}

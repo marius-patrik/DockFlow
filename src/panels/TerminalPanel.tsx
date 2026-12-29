@@ -2,7 +2,19 @@ import '@xterm/xterm/css/xterm.css';
 import { FitAddon } from '@xterm/addon-fit';
 import { WebglAddon } from '@xterm/addon-webgl';
 import { Terminal } from '@xterm/xterm';
-import { Bell, ChevronDown, ChevronUp, Eraser, Search, X } from 'lucide-react';
+import {
+  Bell,
+  Blocks,
+  ChevronDown,
+  ChevronUp,
+  Columns2,
+  Eraser,
+  History,
+  Plus,
+  Rows2,
+  Search,
+  X,
+} from 'lucide-react';
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Terminal as TerminalAnimated } from '@/components/AnimatedIcon';
@@ -16,12 +28,25 @@ import { useSession } from '@/lib/auth-client';
 import { openBrowserTab } from '@/lib/browser-engine';
 import { readClipboardText, registerClipboardProvider, writeClipboardText } from '@/lib/clipboard';
 import { closeSocketQuietly } from '@/lib/close-socket-quietly';
+import { openTerminalSession } from '@/lib/layout/panels';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { terminalFindMatches } from '@/lib/panel-ux/terminal-find-matches';
 import { terminalLinkRanges } from '@/lib/panel-ux/terminal-link-ranges';
 import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
 import { endpointWsUrl } from '@/lib/remote-servers/active-endpoint';
 import { useSetting } from '@/lib/settings';
+import {
+  type CommandBlock,
+  type CommandBlockTracking,
+  EMPTY_COMMAND_BLOCK_TRACKING,
+  foldCommandBlock,
+} from '@/lib/terminal-blocks/fold-command-block';
+import { commandHistoryStorageKey } from '@/lib/terminal-history/command-history-storage-key';
+import {
+  parseCommandHistory,
+  recordCommandHistory,
+} from '@/lib/terminal-history/record-command-history';
+import { trackCommandLine } from '@/lib/terminal-history/track-command-line';
 import { parseTerminalProfiles } from '@/lib/terminal-profiles/parse-terminal-profiles';
 import { resolveTerminalFont } from '@/lib/terminal-profiles/resolve-terminal-font';
 import { resolveTerminalLaunch } from '@/lib/terminal-profiles/resolve-terminal-profile';
@@ -34,9 +59,23 @@ import {
 import { parseScrollback } from '@/lib/terminal-scrollback/parse-scrollback';
 import { scrollbackStorageKey } from '@/lib/terminal-scrollback/scrollback-storage-key';
 import { serializeScrollback } from '@/lib/terminal-scrollback/serialize-scrollback';
+import {
+  isTerminalPanelId,
+  terminalSessionNumber,
+} from '@/lib/terminal-sessions/is-terminal-panel-id';
+import { terminalTabTitle } from '@/lib/terminal-sessions/terminal-tab-title';
 import { computedThemeVar, themeColorHex } from '@/lib/theme';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useAppStore } from '@/store/app-store';
+import { CommandBlocksDrawer } from './terminal-panel/CommandBlocksDrawer';
+import { CommandHistoryOverlay } from './terminal-panel/CommandHistoryOverlay';
+
+/** Dockview props: instance id/title for `terminal:<n>` sessions and the
+ * profile a session tab was opened with (persisted in layout params). */
+export interface TerminalPanelProps {
+  api?: { id: string; setTitle: (title: string) => void } | undefined;
+  params?: { profile?: string | undefined } | undefined;
+}
 
 /** Terminal geometry vars (STYLING-ENGINE §T) as xterm options. */
 function terminalGeometry() {
@@ -75,7 +114,9 @@ function terminalTheme() {
   };
 }
 
-export function TerminalPanel() {
+export function TerminalPanel(props?: TerminalPanelProps) {
+  const panelId = props?.api?.id ?? 'terminal';
+  const sessionNumber = terminalSessionNumber(panelId);
   const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const terminalRef = useRef<Terminal | null>(null);
@@ -99,12 +140,15 @@ export function TerminalPanel() {
   const profilesSetting = useSetting<string>('terminal.profiles');
   const defaultProfile = useSetting<string>('terminal.defaultProfile');
   const shellIntegration = useSetting<boolean>('terminal.shellIntegration') === true;
+  const tabTitleMode = useSetting<string>('terminal.tabTitle');
+  const commandBlocksEnabled = useSetting<boolean>('terminal.commandBlocks') !== false;
+  const commandHistoryEnabled = useSetting<boolean>('terminal.commandHistory') !== false;
   const screenReaderMode = resolveTerminalScreenReaderMode(
     useSetting<boolean>('terminal.screenReaderMode'),
   );
   const screenReaderModeRef = useRef(screenReaderMode);
   screenReaderModeRef.current = screenReaderMode;
-  const [pickedProfile, setPickedProfile] = useState<string | null>(null);
+  const [pickedProfile] = useState<string | null>(props?.params?.profile ?? null);
   const [bell, setBell] = useState(false);
   const [bellCount, setBellCount] = useState(0);
   const bellAnnounce = useSetting<boolean>('terminal.bellAnnounce') === true;
@@ -115,6 +159,67 @@ export function TerminalPanel() {
   const [integrationState, setIntegrationState] = useState<ShellIntegrationState>(
     EMPTY_SHELL_INTEGRATION_STATE,
   );
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [blocksOpen, setBlocksOpen] = useState(false);
+  const [commandHistory, setCommandHistory] = useState<string[]>([]);
+  const [blockTracking, setBlockTracking] = useState<CommandBlockTracking>(
+    EMPTY_COMMAND_BLOCK_TRACKING,
+  );
+  const blockTrackingRef = useRef(blockTracking);
+  blockTrackingRef.current = blockTracking;
+  const cwdRef = useRef<string | null>(null);
+  cwdRef.current = integrationState.cwd;
+  const historyEnabledRef = useRef(commandHistoryEnabled);
+  historyEnabledRef.current = commandHistoryEnabled;
+  const blocksEnabledRef = useRef(commandBlocksEnabled);
+  blocksEnabledRef.current = commandBlocksEnabled;
+  const userIdRef = useRef(userId);
+  userIdRef.current = userId;
+
+  // One submission path for history + blocks: input tracker, OSC 633
+  // `E`, omnibar and re-run all land here; dedupe folds double reports.
+  const recordSubmitted = useCallback((command: string) => {
+    const trimmed = command.trim();
+    if (!trimmed) return;
+    if (historyEnabledRef.current) {
+      setCommandHistory((history) => {
+        const next = recordCommandHistory(history, trimmed);
+        if (next !== history) {
+          try {
+            window.localStorage.setItem(
+              commandHistoryStorageKey(userIdRef.current),
+              JSON.stringify(next),
+            );
+          } catch {
+            // Quota/private mode: history simply does not persist.
+          }
+        }
+        return next;
+      });
+    }
+    if (blocksEnabledRef.current) {
+      setBlockTracking((state) =>
+        foldCommandBlock(state, {
+          type: 'command',
+          command: trimmed,
+          cwd: cwdRef.current,
+          at: Date.now(),
+        }),
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!userId) return;
+    try {
+      setCommandHistory(
+        parseCommandHistory(window.localStorage.getItem(commandHistoryStorageKey(userId))),
+      );
+    } catch {
+      setCommandHistory([]);
+    }
+  }, [userId]);
+
   const profiles = useMemo(() => parseTerminalProfiles(profilesSetting), [profilesSetting]);
   const launch = useMemo(
     () =>
@@ -126,7 +231,28 @@ export function TerminalPanel() {
       }),
     [profiles, pickedProfile, defaultProfile, shell],
   );
-  const launchKey = JSON.stringify([launch.shell, launch.args, shellIntegration]);
+  const launchKey = JSON.stringify([
+    launch.shell,
+    launch.args,
+    launch.cwd,
+    launch.env,
+    shellIntegration,
+  ]);
+
+  // cwd in the tab title (terminal.tabTitle); the panel owns its title
+  // so layout retitling never clobbers the live folder.
+  const setPanelTitle = props?.api?.setTitle;
+  useEffect(() => {
+    if (!setPanelTitle) return;
+    setPanelTitle(
+      terminalTabTitle({
+        baseName: launch.profileName ?? t('terminal'),
+        sessionNumber,
+        cwd: integrationState.cwd,
+        mode: tabTitleMode,
+      }),
+    );
+  }, [setPanelTitle, launch.profileName, sessionNumber, integrationState.cwd, tabTitleMode, t]);
   const fontFamilySetting = useSetting<string>('terminal.fontFamily');
   const editorFontFamilySetting = useSetting<string>('editor.fontFamily');
   const copyOnSelection = useSetting<boolean>('terminal.copyOnSelection') === true;
@@ -189,7 +315,11 @@ export function TerminalPanel() {
     // Crash/reload recovery (UX §12): replay the previous session's
     // plain-text scrollback (account-scoped, capped, expiring), then
     // keep it updated while output arrives.
-    const scrollbackKey = scrollbackStorageKey(userId);
+    // Each session tab keeps its own recovered scrollback.
+    const scrollbackKey =
+      panelId === 'terminal'
+        ? scrollbackStorageKey(userId)
+        : `${scrollbackStorageKey(userId)}:${panelId}`;
     try {
       const recovered = parseScrollback(window.localStorage.getItem(scrollbackKey), Date.now());
       if (recovered.length > 0) {
@@ -222,6 +352,8 @@ export function TerminalPanel() {
     const params = new URLSearchParams();
     if (launch.shell) params.set('shell', launch.shell);
     if (launch.args.length > 0) params.set('args', JSON.stringify(launch.args));
+    if (launch.cwd) params.set('cwd', launch.cwd);
+    if (Object.keys(launch.env).length > 0) params.set('env', JSON.stringify(launch.env));
     if (shellIntegration) params.set('shellIntegration', '1');
     const terminalHost = sessionStorage.getItem('dockflow-terminal-host');
     if (terminalHost) params.set('hostId', terminalHost);
@@ -275,20 +407,51 @@ export function TerminalPanel() {
       };
     }, 0);
 
-    // Shell integration (OSC 633 + OSC 7): cwd / last exit readout.
+    // Shell integration (OSC 633 + OSC 7): cwd / last exit readout,
+    // command history and blocks. Parsing is always on (shells that
+    // emit OSC 7/633 natively work without injection); the
+    // terminal.shellIntegration setting only controls hook injection.
     setIntegrationState(EMPTY_SHELL_INTEGRATION_STATE);
-    const oscDisposables = shellIntegration
-      ? [
-          terminal.parser.registerOscHandler(633, (payload) => {
-            setIntegrationState((state) => applyShellIntegrationOsc(state, payload));
-            return true;
-          }),
-          terminal.parser.registerOscHandler(7, (payload) => {
-            setIntegrationState((state) => applyOsc7Cwd(state, payload));
-            return true;
-          }),
-        ]
-      : [];
+    setBlockTracking((state) => ({ ...state, pending: null, promptLine: null }));
+    const bufferLine = () => terminal.buffer.active.baseY + terminal.buffer.active.cursorY;
+    const oscDisposables = [
+      terminal.parser.registerOscHandler(633, (payload) => {
+        setIntegrationState((state) => applyShellIntegrationOsc(state, payload));
+        if (blocksEnabledRef.current && (payload === 'A' || payload.startsWith('A;'))) {
+          const line = bufferLine();
+          setBlockTracking((state) => foldCommandBlock(state, { type: 'prompt', line }));
+        } else if (payload === 'D' || payload.startsWith('D;')) {
+          const raw = payload.slice(2);
+          const exit = raw === '' ? 0 : Number.parseInt(raw, 10);
+          const tracking = blockTrackingRef.current;
+          if (blocksEnabledRef.current && tracking.pending) {
+            const start = (tracking.promptLine ?? bufferLine()) + 1;
+            const end = bufferLine();
+            const lines: string[] = [];
+            for (let line = start; line <= end; line += 1) {
+              lines.push(terminal.buffer.active.getLine(line)?.translateToString(true) ?? '');
+            }
+            setBlockTracking((state) =>
+              foldCommandBlock(state, {
+                type: 'finish',
+                exitCode: Number.isNaN(exit) ? null : exit,
+                at: Date.now(),
+                output: lines.join('\n'),
+              }),
+            );
+          }
+        } else if (payload.startsWith('E;')) {
+          recordSubmitted(
+            applyShellIntegrationOsc(EMPTY_SHELL_INTEGRATION_STATE, payload).lastCommand ?? '',
+          );
+        }
+        return true;
+      }),
+      terminal.parser.registerOscHandler(7, (payload) => {
+        setIntegrationState((state) => applyOsc7Cwd(state, payload));
+        return true;
+      }),
+    ];
 
     const encoder = new TextEncoder();
     const selectionDisposable = terminal.onSelectionChange(() => {
@@ -319,8 +482,12 @@ export function TerminalPanel() {
         );
       },
     });
+    let typedLine = '';
     const dataDisposable = terminal.onData((data) => {
       if (!socket || socket.readyState !== WebSocket.OPEN) return;
+      const tracked = trackCommandLine(typedLine, data);
+      typedLine = tracked.line;
+      for (const committed of tracked.committed) recordSubmitted(committed);
       // Focus trap: while a modal (palette/dialog) is open, keystrokes
       // must never reach the PTY even if the terminal kept focus.
       if (document.querySelector('[data-slot="dialog-content"]')) return;
@@ -447,11 +614,20 @@ export function TerminalPanel() {
   ]);
 
   // Custom context-menu shell actions: openPanel('terminal') then this
-  // event; queue briefly if the PTY socket is still connecting.
+  // event; queue briefly if the PTY socket is still connecting. With
+  // several sessions open only the active terminal runs it (the plain
+  // `terminal` panel is the fallback the action opened).
   useEffect(() => {
     const onRun = (event: Event) => {
       const command = (event as CustomEvent<{ command?: string | undefined }>).detail?.command;
       if (!command) return;
+      const activePanelId = useAppStore.getState().activePanelId;
+      if (
+        activePanelId !== panelId &&
+        !(panelId === 'terminal' && !isTerminalPanelId(activePanelId))
+      )
+        return;
+      recordSubmitted(command);
       let attempts = 0;
       const send = () => {
         const socket = socketRef.current;
@@ -465,11 +641,11 @@ export function TerminalPanel() {
     };
     window.addEventListener('dockflow:terminal-run', onRun);
     return () => window.removeEventListener('dockflow:terminal-run', onRun);
-  }, []);
+  }, [panelId, recordSubmitted]);
 
   // Omnibar command input: submit writes the line + CR to the PTY as one
   // input frame (echoes in the terminal on submit, not while typing).
-  useOmnibarContribution('terminal', {
+  useOmnibarContribution(panelId, {
     placeholder: t('omnibar.terminalPlaceholder', {
       defaultValue: 'Run command in terminal…',
     }),
@@ -481,6 +657,7 @@ export function TerminalPanel() {
     onSubmit: (value) => {
       const socket = socketRef.current;
       if (socket?.readyState === WebSocket.OPEN) {
+        recordSubmitted(value);
         socket.send(new TextEncoder().encode(`${value}\r`));
       }
     },
@@ -507,6 +684,65 @@ export function TerminalPanel() {
     terminal.scrollToLine(match.line);
     terminal.select(match.column, match.line, match.length);
   };
+  const sendToTerminal = (text: string) => {
+    const socket = socketRef.current;
+    if (socket?.readyState === WebSocket.OPEN) {
+      socket.send(new TextEncoder().encode(text));
+    }
+    terminalRef.current?.focus();
+  };
+  const runCommand = (command: string) => {
+    recordSubmitted(command);
+    sendToTerminal(`${command.replace(/\n/g, ' ')}\r`);
+  };
+  const newTabAction = {
+    id: 'terminal.newTab',
+    label: t('terminalPanel.newTab'),
+    icon: Plus,
+    disabled: !session,
+    onSelect: () => openTerminalSession({ fromPanelId: panelId }),
+  };
+  const splitRightAction = {
+    id: 'terminal.splitRight',
+    label: t('terminalPanel.splitRight'),
+    icon: Columns2,
+    disabled: !session,
+    onSelect: () => openTerminalSession({ direction: 'right', fromPanelId: panelId }),
+  };
+  const splitBelowAction = {
+    id: 'terminal.splitBelow',
+    label: t('terminalPanel.splitBelow'),
+    icon: Rows2,
+    disabled: !session,
+    onSelect: () => openTerminalSession({ direction: 'below', fromPanelId: panelId }),
+  };
+  const historyAction = {
+    id: 'terminal.history',
+    label: t('terminalPanel.history'),
+    icon: History,
+    disabled: !session || !commandHistoryEnabled,
+    onSelect: () => {
+      // Reload: another session tab may have recorded since mount.
+      try {
+        setCommandHistory(
+          parseCommandHistory(
+            window.localStorage.getItem(commandHistoryStorageKey(userIdRef.current)),
+          ),
+        );
+      } catch {
+        // Keep the in-memory list.
+      }
+      setHistoryOpen(true);
+    },
+  };
+  const blocksAction = {
+    id: 'terminal.blocks',
+    label: t('terminalPanel.blocks'),
+    icon: Blocks,
+    disabled: !session,
+    checked: blocksOpen,
+    onSelect: () => setBlocksOpen((open) => !open),
+  };
   const findAction = {
     id: 'terminal.find',
     label: t('panelUx.terminalFind'),
@@ -522,7 +758,7 @@ export function TerminalPanel() {
     onSelect: () => terminalRef.current?.clear(),
   };
   // One launcher per defined profile (terminal.profiles); picking one
-  // reconnects with it, Default clears the pick.
+  // opens a new terminal tab running it, Default opens a plain one.
   const profileActions =
     profiles.length === 0
       ? []
@@ -534,10 +770,7 @@ export function TerminalPanel() {
             disabled: !session,
             checked: pickedProfile === null,
             separatorBefore: true,
-            onSelect: () => {
-              setPickedProfile(null);
-              setReconnectNonce((n) => n + 1);
-            },
+            onSelect: () => openTerminalSession({ fromPanelId: panelId }),
           },
           ...profiles.map((profile) => ({
             id: `terminal.profile.${profile.name}`,
@@ -545,21 +778,25 @@ export function TerminalPanel() {
             icon: TerminalAnimated,
             disabled: !session,
             checked: launch.profileName === profile.name,
-            onSelect: () => {
-              setPickedProfile(profile.name);
-              setReconnectNonce((n) => n + 1);
-            },
+            onSelect: () => openTerminalSession({ fromPanelId: panelId, profile: profile.name }),
           })),
         ];
-  useToolbarContributions('terminal', {
+  const sessionActions = [
+    newTabAction,
+    splitRightAction,
+    splitBelowAction,
+    historyAction,
+    ...(commandBlocksEnabled ? [blocksAction] : []),
+  ];
+  useToolbarContributions(panelId, {
     menus: {
       panel: {
         label: 'Terminal',
-        items: [findAction, clearAction, ...profileActions],
+        items: [...sessionActions, findAction, clearAction, ...profileActions],
       },
     },
-    context: [findAction, clearAction, ...profileActions],
-    actions: [findAction, clearAction],
+    context: [...sessionActions, findAction, clearAction, ...profileActions],
+    actions: [newTabAction, splitRightAction, historyAction, findAction, clearAction],
   });
 
   if (isPending) return <PanelLoading label="Loading terminal…" />;
@@ -581,7 +818,9 @@ export function TerminalPanel() {
         {terminalBellAnnouncement(bellAnnounce, bellCount, t('panelUx.terminalBell'))}
       </span>
       {bell ? (
-        <button
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           onClick={() => {
             setBell(false);
@@ -591,7 +830,7 @@ export function TerminalPanel() {
           className="absolute top-3 right-3 flex items-center gap-1.5 rounded-md border bg-background/90 px-2.5 py-1.5 text-xs shadow-sm backdrop-blur"
         >
           <Bell className="size-3.5" /> {t('panelUx.terminalBell')}
-        </button>
+        </Button>
       ) : null}
       {findOpen ? (
         <div className="absolute top-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-md border bg-background/95 px-2 py-1.5 shadow-sm backdrop-blur">
@@ -623,23 +862,29 @@ export function TerminalPanel() {
                 : t('panelUx.terminalFindNone')
               : ''}
           </span>
-          <button
+          <Button
+            variant="ghost"
+            size="icon-xs"
             type="button"
             aria-label={t('panelUx.terminalFindPrevious')}
             onClick={() => runFind(findQuery, findIndex - 1)}
             className="flex size-6 items-center justify-center rounded-md hover:bg-accent"
           >
             <ChevronUp className="size-3.5" />
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-xs"
             type="button"
             aria-label={t('panelUx.terminalFindNext')}
             onClick={() => runFind(findQuery, findIndex + 1)}
             className="flex size-6 items-center justify-center rounded-md hover:bg-accent"
           >
             <ChevronDown className="size-3.5" />
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-xs"
             type="button"
             aria-label={t('panelUx.terminalFindClose')}
             onClick={() => {
@@ -649,14 +894,50 @@ export function TerminalPanel() {
             className="flex size-6 items-center justify-center rounded-md hover:bg-accent"
           >
             <X className="size-3.5" />
-          </button>
+          </Button>
         </div>
+      ) : null}
+      {historyOpen ? (
+        <CommandHistoryOverlay
+          history={commandHistory}
+          onInsert={(command) => {
+            setHistoryOpen(false);
+            sendToTerminal(command.replace(/\n/g, ' '));
+          }}
+          onRun={(command) => {
+            setHistoryOpen(false);
+            runCommand(command);
+          }}
+          onClose={() => {
+            setHistoryOpen(false);
+            terminalRef.current?.focus();
+          }}
+        />
+      ) : null}
+      {blocksOpen && commandBlocksEnabled ? (
+        <CommandBlocksDrawer
+          blocks={blockTracking.blocks}
+          runningCommand={blockTracking.pending?.command ?? null}
+          shellIntegration={shellIntegration}
+          onCopy={(text) => {
+            if (text) void writeClipboardText(text, { source: 'Terminal' });
+          }}
+          onRerun={runCommand}
+          onScrollTo={(block: CommandBlock) => {
+            terminalRef.current?.scrollToLine(block.startLine);
+            terminalRef.current?.focus();
+          }}
+          onClose={() => {
+            setBlocksOpen(false);
+            terminalRef.current?.focus();
+          }}
+        />
       ) : null}
       <TerminalConnectionBadge
         connection={connection}
         onReconnect={() => setReconnectNonce((n) => n + 1)}
       />
-      {shellIntegration && integrationState.cwd ? (
+      {integrationState.cwd ? (
         <div
           role="status"
           className="absolute bottom-3 left-3 flex max-w-[70%] items-center gap-2 rounded-md border bg-background/90 px-2.5 py-1.5 text-xs shadow-(--shadow-sm) backdrop-blur"

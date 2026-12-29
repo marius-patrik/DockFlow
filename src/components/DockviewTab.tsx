@@ -6,6 +6,7 @@ import { Lock, X } from '@/components/AnimatedIcon';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { Tip } from '@/components/Tip';
 import { TruncatedText } from '@/components/TruncatedText';
+import { Button } from '@/components/ui/button';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { disambiguatedTabLabel } from '@/lib/disambiguated-tab-label';
 import { FileTypeIcon } from '@/lib/file-icons';
@@ -43,14 +44,16 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
   const readonly = useAppStore((state) =>
     filePath ? state.readonlyFiles.includes(filePath) : false,
   );
-  const iconId = props.api.id.startsWith('browser:')
-    ? 'browser'
-    : props.api.id.startsWith('document:') ||
-        props.api.id.startsWith('pdf:') ||
-        props.api.id === 'editor' ||
-        props.api.id === 'pdf'
-      ? 'document'
-      : props.api.id;
+  const iconId = props.api.id.startsWith('terminal:')
+    ? 'terminal'
+    : props.api.id.startsWith('browser:')
+      ? 'browser'
+      : props.api.id.startsWith('document:') ||
+          props.api.id.startsWith('pdf:') ||
+          props.api.id === 'editor' ||
+          props.api.id === 'pdf'
+        ? 'document'
+        : props.api.id;
   const PanelIcon = PANEL_ICONS[iconId as PanelId];
   const showIcon = tabDisplay !== 'text';
   const showText = tabDisplay !== 'icon';
@@ -87,7 +90,7 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
     }
     // Terminal sessions do not survive panel close: warn first (§20).
     if (
-      props.api.id === 'terminal' &&
+      (props.api.id === 'terminal' || props.api.id.startsWith('terminal:')) &&
       !(await requestConfirm({
         title: t('panelUx.terminalCloseTitle'),
         description: t('panelUx.terminalCloseBody'),
@@ -181,7 +184,9 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
             />
           ) : null}
           {pinned && !dirty ? null : (
-            <button
+            <Button
+              variant="ghost"
+              size="icon-xs"
               type="button"
               aria-label={t('panelUx.closeTab', { label })}
               /* Dirty swap is CSS-driven (index.css [data-dirty-close]):
@@ -195,7 +200,7 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
               }}
             >
               <X className="size-3" />
-            </button>
+            </Button>
           )}
         </span>
       </div>

@@ -30,6 +30,7 @@ import type { GitHubTab } from '@/components/GitHubBrowser';
 import { PanelError } from '@/components/PanelStates';
 import { SearchView } from '@/components/SearchView';
 import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -294,7 +295,9 @@ export function SidebarSection() {
         <Tip content={t('sidebarSection.switch', { defaultValue: 'Switch sidebar view' })}>
           <DropdownMenuTrigger
             render={
-              <button
+              <Button
+                variant="secondary"
+                size="default"
                 type="button"
                 aria-label={t('sidebarSection.switch', {
                   defaultValue: 'Switch sidebar view',
@@ -307,7 +310,7 @@ export function SidebarSection() {
                   {t(active.labelKey, { defaultValue: active.label })}
                 </span>
                 <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
-              </button>
+              </Button>
             }
           />
         </Tip>
@@ -432,7 +435,9 @@ function StackedSection({
         dropTarget && 'shadow-[inset_0_2px_0_0_var(--color-ring)]',
       )}
     >
-      <button
+      <Button
+        variant="row"
+        size="sm"
         type="button"
         draggable
         aria-expanded={open}
@@ -473,7 +478,7 @@ function StackedSection({
         <Chevron className="size-3.5 shrink-0" />
         <span className="min-w-0 flex-1 truncate">{title}</span>
         <GripVertical className="size-3.5 shrink-0 opacity-0 group-hover/section:opacity-60" />
-      </button>
+      </Button>
       {open ? <div className="flex min-h-0 flex-1 flex-col overflow-hidden">{children}</div> : null}
     </div>
   );
@@ -509,7 +514,9 @@ function OpenEditorsView() {
               path === activeFile && 'bg-accent text-accent-foreground',
             )}
           >
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               onClick={() => openFile(path)}
               className="flex min-w-0 flex-1 items-center gap-1.5 text-left"
@@ -517,14 +524,16 @@ function OpenEditorsView() {
               <FileTypeIcon name={path.split('/').pop() ?? path} />
               <span className="min-w-0 truncate">{path.split('/').pop()}</span>
               <span className="min-w-0 truncate text-caption text-muted-foreground">{path}</span>
-            </button>
+            </Button>
             {dirtyFiles[path] ? (
               <span className="size-2 shrink-0 rounded-full bg-current">
                 <span className="sr-only">Unsaved changes</span>
               </span>
             ) : null}
             <Tip content={t('close', { defaultValue: 'Close' })}>
-              <button
+              <Button
+                variant="ghost"
+                size="default"
                 type="button"
                 aria-label={`Close ${path}`}
                 onClick={() => closePanelById(`editor:${path}`)}
@@ -532,7 +541,7 @@ function OpenEditorsView() {
                 className="shrink-0 rounded-sm p-0.5 opacity-0 hover:bg-accent group-hover:opacity-100"
               >
                 <X className="size-3.5" />
-              </button>
+              </Button>
             </Tip>
           </div>
         ))}
@@ -745,7 +754,9 @@ function OutlineView() {
             </p>
           ) : (
             symbols.map((symbol) => (
-              <button
+              <Button
+                variant="row"
+                size="sm"
                 key={`${symbol.line}-${symbol.name}`}
                 type="button"
                 onClick={() => {
@@ -761,7 +772,7 @@ function OutlineView() {
                 <span className="shrink-0 text-mini text-muted-foreground">
                   {symbol.kind} · {symbol.line}
                 </span>
-              </button>
+              </Button>
             ))
           )}
         </div>

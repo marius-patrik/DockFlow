@@ -2183,14 +2183,24 @@ html[data-touch-mode="on"] {
    data-status-segment (host switcher when an SSH host is active,
    setup badge when items need attention). Defaults chain into the
    palette, so local/complete states look stock. */
-[data-shell-region="statusbar"] > [data-shell-element] button {
+/* The omnibar owns its hover paint (--omnibar-hover-background on the
+   rounded bar itself): this blanket rule painted its inner global-mode
+   button square inside the rounded pill (Patrik 2026-12-29). Its inner
+   controls keep --omnibar-chip-radius, not the status item radius. */
+[data-shell-region="statusbar"] > [data-shell-element]:not([data-shell-element="omnibar"]) button {
   border-radius: var(--statusbar-item-radius);
 }
-[data-shell-region="statusbar"] > [data-shell-element] button:hover {
+[data-shell-region="statusbar"]
+  > [data-shell-element]:not([data-shell-element="omnibar"])
+  button:hover {
   background-color: var(--statusbar-item-hover-background);
 }
-[data-shell-region="statusbar"] > [data-shell-element] button[aria-expanded="true"],
-[data-shell-region="statusbar"] > [data-shell-element] button[aria-pressed="true"] {
+[data-shell-region="statusbar"]
+  > [data-shell-element]:not([data-shell-element="omnibar"])
+  button[aria-expanded="true"],
+[data-shell-region="statusbar"]
+  > [data-shell-element]:not([data-shell-element="omnibar"])
+  button[aria-pressed="true"] {
   background-color: var(--statusbar-item-active-background);
 }
 [data-status-segment="remote"] {
@@ -5225,9 +5235,13 @@ html[data-increase-contrast="on"] {
   [data-slot="dropdown-menu-separator"],
   [data-slot="context-menu-separator"],
   [data-slot="menubar-separator"],
-  [data-slot="select-separator"]
+  [data-slot="select-separator"],
+  [data-slot="command-separator"]
 ) {
+  /* Equal block margins centre the hairline between rows; inline
+     negative margin bleeds it to the menu edge at any menu padding. */
   margin-block: var(--menu-separator-spacing);
+  margin-inline: calc(-1 * var(--menu-padding));
   height: var(--menu-separator-height);
   background: var(--menu-separator-color);
 }
@@ -5444,6 +5458,10 @@ html[data-preview-tab-italic="off"] [data-preview-tab] .italic {
 }
 [data-slot="tabs-trigger"] {
   border-radius: var(--segmented-trigger-radius);
+}
+[data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-trigger"][data-active] {
+  background: var(--segmented-active-background);
+  color: var(--segmented-active-foreground);
 }
 
 /* Menubar items + layout-controls cluster (STYLING-ENGINE §L): font,

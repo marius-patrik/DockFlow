@@ -452,13 +452,15 @@ function BlockedUsersSection({ navigate }: { navigate: (route: GitHubRoute) => v
           user ? (
             <div key={user.login} className="flex items-center gap-2 text-sm">
               <ShieldBan className="size-4 shrink-0 text-muted-foreground" />
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 className="min-w-0 flex-1 text-left"
                 onClick={() => navigate({ kind: 'profile', login: user.login })}
               >
                 <UserChip user={user} />
-              </button>
+              </Button>
               <Button
                 size="sm"
                 variant="outline"
@@ -527,13 +529,15 @@ function SponsorsSection({ navigate }: { navigate: (route: GitHubRoute) => void 
           {sponsors.data.sponsoring.map((entry) => (
             <div key={entry.login} className="flex items-center gap-2 text-sm">
               <Heart className="size-4 shrink-0 text-muted-foreground" />
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 type="button"
                 className="min-w-0 flex-1 text-left"
                 onClick={() => navigate({ kind: 'profile', login: entry.login })}
               >
                 <UserChip user={{ login: entry.login, avatarUrl: entry.avatarUrl }} />
-              </button>
+              </Button>
               <span className="text-xs text-muted-foreground">
                 {entry.tierName ? `${entry.tierName} · ` : ''}
                 {entry.monthlyPriceInDollars
@@ -552,13 +556,15 @@ function SponsorsSection({ navigate }: { navigate: (route: GitHubRoute) => void 
               </span>
               {sponsors.data.sponsors.map((user) =>
                 user ? (
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="default"
                     key={user.login}
                     type="button"
                     onClick={() => navigate({ kind: 'profile', login: user.login })}
                   >
                     <UserChip user={user} />
-                  </button>
+                  </Button>
                 ) : null,
               )}
             </p>

@@ -3,12 +3,14 @@ import { CircleAlert, CircleCheck, Info, RefreshCw, TriangleAlert } from 'lucide
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isUnauthorized, PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useSession } from '@/lib/auth-client';
 import { openFileInEditor } from '@/lib/layout';
 import { requestLineReveal } from '@/lib/outline';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
+import { useAppSearchInputVisible } from '@/lib/use-app-search-input';
 
 /**
  * Problems panel (docs/plans/lsp.md slice 2): every diagnostic from the
@@ -32,6 +34,7 @@ export function ProblemsPanel() {
   const { data: session } = useSession();
   const [filter, setFilter] = useState<SeverityFilter>('all');
   const [search, setSearch] = useState('');
+  const showSearchInput = useAppSearchInputVisible() || search.length > 0;
   const diagnostics = useQuery({
     ...trpc.lsp.diagnostics.queryOptions({ severity: 'all' }),
     enabled: Boolean(session),
@@ -99,14 +102,16 @@ export function ProblemsPanel() {
   const total = files.reduce((sum, file) => sum + file.diagnostics.length, 0);
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="p-2">
-        <Input
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder={t('problems.search')}
-          aria-label={t('problems.search')}
-        />
-      </div>
+      {showSearchInput ? (
+        <div className="p-2">
+          <Input
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder={t('problems.search')}
+            aria-label={t('problems.search')}
+          />
+        </div>
+      ) : null}
       {total === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-2 text-sm text-muted-foreground">
           <CircleCheck className="size-5" />
@@ -124,7 +129,9 @@ export function ProblemsPanel() {
               {file.diagnostics.map((item) => {
                 const Icon = SEVERITY_ICON[item.severity as 1 | 2 | 3 | 4] ?? Info;
                 return (
-                  <button
+                  <Button
+                    variant="row"
+                    size="sm"
                     key={`${file.path}:${item.range.start.line}:${item.range.start.character}:${item.code ?? ''}:${item.message}`}
                     type="button"
                     className="flex w-full items-start gap-2 px-3 py-1 text-left text-sm hover:bg-accent"
@@ -148,7 +155,7 @@ export function ProblemsPanel() {
                       {item.code ? `(${item.code}) ` : ''}[{item.range.start.line + 1},{' '}
                       {item.range.start.character + 1}]
                     </span>
-                  </button>
+                  </Button>
                 );
               })}
             </div>

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumericInput, OptionalNumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import type { SheetPageSetup, SheetPaperSize, SheetWorkbook } from '@/lib/sheet-model';
 import {
@@ -201,14 +202,16 @@ export function SheetPageSetupSection(props: Props) {
       <p className={headCls}>{t('sheet.pageSetup.margins')}</p>
       <div className="flex gap-1.5">
         {(['normal', 'wide', 'narrow'] as MarginPreset[]).map((preset) => (
-          <button
+          <Button
+            variant="outline"
+            size="sm"
             key={preset}
             type="button"
             className={btnCls}
             onClick={() => run((wb) => props.applyMarginPreset(wb, preset))}
           >
             {t(`sheet.pageSetup.margin_${preset}`)}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="grid grid-cols-3 gap-1.5">
@@ -281,7 +284,9 @@ export function SheetPageSetupSection(props: Props) {
         placeholder={`${t('sheet.pageSetup.printArea')}${info.printAreaRefs.length ? `: ${info.printAreaRefs.join(', ')}` : ''}`}
       />
       <div className="flex gap-1.5">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() =>
@@ -297,14 +302,16 @@ export function SheetPageSetupSection(props: Props) {
           }
         >
           {t('sheet.pageSetup.setPrintArea')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() => run((wb) => props.setPrintArea(wb, []))}
         >
           {t('sheet.pageSetup.clearPrintArea')}
-        </button>
+        </Button>
       </div>
       <div className="flex gap-1.5">
         <input
@@ -322,7 +329,9 @@ export function SheetPageSetupSection(props: Props) {
           placeholder={`${t('sheet.pageSetup.repeatColumns')}${titles.columns ? `: ${titles.columns}` : ''}`}
         />
       </div>
-      <button
+      <Button
+        variant="outline"
+        size="sm"
         type="button"
         className={btnCls}
         onClick={() =>
@@ -332,7 +341,7 @@ export function SheetPageSetupSection(props: Props) {
         }
       >
         {t('sheet.pageSetup.setPrintTitles')}
-      </button>
+      </Button>
       <div className="flex gap-1.5">
         <OptionalNumericInput
           className="h-7 px-2 text-xs"
@@ -354,7 +363,9 @@ export function SheetPageSetupSection(props: Props) {
         />
       </div>
       <div className="flex gap-1.5">
-        <button
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() => {
@@ -366,14 +377,16 @@ export function SheetPageSetupSection(props: Props) {
           }}
         >
           {t('sheet.pageSetup.insertBreak')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           type="button"
           className={btnCls}
           onClick={() => run((wb) => props.resetPageBreaks(wb))}
         >
           {t('sheet.pageSetup.resetBreaks')}
-        </button>
+        </Button>
       </div>
       {(info.rowBreaks.length > 0 || setup.columnBreaks.length > 0) && (
         <p className="px-1 text-xs text-muted-foreground">
@@ -415,9 +428,15 @@ export function SheetPageSetupSection(props: Props) {
         <option value="dash">{t('sheet.pageSetup.errorsDash')}</option>
         <option value="na">{t('sheet.pageSetup.errorsNa')}</option>
       </select>
-      <button type="button" className={btnCls} onClick={() => run((wb) => props.copyPageSetup(wb))}>
+      <Button
+        variant="outline"
+        size="sm"
+        type="button"
+        className={btnCls}
+        onClick={() => run((wb) => props.copyPageSetup(wb))}
+      >
         {t('sheet.pageSetup.copyToAllSheets')}
-      </button>
+      </Button>
     </div>
   );
 }

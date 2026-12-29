@@ -59,6 +59,7 @@ import {
   removeShellElementInstance,
   updateShellInstance,
 } from '@/lib/shell-layout-actions';
+import { useToolbarContributions } from '@/lib/toolbar';
 import { useAppStore } from '@/store/app-store';
 
 function PaletteItem({ elementId }: { elementId: string }) {
@@ -89,7 +90,9 @@ function PaletteItem({ elementId }: { elementId: string }) {
         placed ? 'opacity-40' : ''
       } ${isDragging ? 'opacity-40' : ''}`}
     >
-      <button
+      <Button
+        variant="plain"
+        size="none"
         type="button"
         aria-label={`Drag ${def.label} into a region`}
         className="cursor-grab text-muted-foreground active:cursor-grabbing disabled:cursor-default"
@@ -98,7 +101,7 @@ function PaletteItem({ elementId }: { elementId: string }) {
         {...listeners}
       >
         <GripVertical className="size-3.5" />
-      </button>
+      </Button>
       <span className="min-w-0 flex-1">
         <span className="block truncate font-medium">{def.label}</span>
         <span className="block truncate text-mini text-muted-foreground">
@@ -440,7 +443,9 @@ function RegionElementRow({
         selected ? 'bg-(--highlight-fill)' : 'hover:bg-muted/60'
       }`}
     >
-      <button
+      <Button
+        variant="plain"
+        size="none"
         type="button"
         aria-label={`Drag ${def?.label ?? instance.elementId}`}
         className="cursor-grab text-muted-foreground active:cursor-grabbing"
@@ -448,8 +453,10 @@ function RegionElementRow({
         {...listeners}
       >
         <GripVertical className="size-3.5" />
-      </button>
-      <button
+      </Button>
+      <Button
+        variant="plain"
+        size="none"
         type="button"
         aria-pressed={selected}
         className={`flex min-w-0 flex-1 items-center gap-2 py-0.5 text-left text-xs ${
@@ -459,7 +466,7 @@ function RegionElementRow({
       >
         <span className="min-w-0 flex-1 truncate">{def?.label ?? instance.elementId}</span>
         <span className="truncate text-mini">{instance.elementId}</span>
-      </button>
+      </Button>
     </div>
   );
 }
@@ -514,7 +521,9 @@ function RegionList() {
           </div>
         </div>
       ))}
-      <button
+      <Button
+        variant="default"
+        size="sm"
         type="button"
         aria-pressed={selectedId === TAB_BAR_SELECTION_ID}
         className={`rounded-lg border px-2.5 py-2 text-left text-xs font-medium ${
@@ -528,7 +537,7 @@ function RegionList() {
         <span className="ml-1.5 font-normal text-muted-foreground">
           tab settings + theme variables
         </span>
-      </button>
+      </Button>
     </div>
   );
 }
@@ -639,38 +648,39 @@ export function ShellEditPanel() {
   // Selecting the tab bar (clicking it, or its region-list row) opens
   // its inspector tab.
   const activeTab: EditTabId = selectedId === TAB_BAR_SELECTION_ID ? 'tab-bar' : tab;
+  // Tools live in the global toolbar (PanelToolbar fallback when it is
+  // not placed); no in-panel header row.
+  useToolbarContributions('layout', {
+    actions: [
+      {
+        id: 'layout-reset',
+        label: 'Reset layout',
+        icon: RotateCcw,
+        onSelect: () => {
+          updateSettingsValues({ 'general.shellLayout': null });
+          useAppStore.getState().setSelectedShellInstance(null);
+        },
+      },
+      {
+        id: 'layout-done',
+        label: 'Done editing layout',
+        icon: Check,
+        onSelect: () => setEditMode(false),
+      },
+      {
+        id: 'layout-exit',
+        label: 'Exit edit mode',
+        icon: X,
+        onSelect: () => setEditMode(false),
+      },
+    ],
+  });
   return (
     <section
       aria-label="Edit shell layout"
       data-shell-edit-panel=""
       className="flex h-full min-h-0 flex-col overflow-hidden bg-popover text-popover-foreground"
     >
-      <div className="flex items-center gap-2 border-b border-border px-3 py-2">
-        <p className="flex-1 text-sm font-semibold">Edit layout</p>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-7 text-xs"
-          onClick={() => {
-            updateSettingsValues({ 'general.shellLayout': null });
-            useAppStore.getState().setSelectedShellInstance(null);
-          }}
-        >
-          <RotateCcw className="size-3.5" /> Reset
-        </Button>
-        <Button size="sm" className="h-7 text-xs" onClick={() => setEditMode(false)}>
-          <Check className="size-3.5" /> Done
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="size-7"
-          aria-label="Exit edit mode"
-          onClick={() => setEditMode(false)}
-        >
-          <X className="size-4" />
-        </Button>
-      </div>
       <div
         role="tablist"
         aria-label="Layout editor sections"
@@ -678,7 +688,9 @@ export function ShellEditPanel() {
         className="flex gap-1 border-b border-border px-3 py-2"
       >
         {EDIT_TABS.map((entry) => (
-          <button
+          <Button
+            variant="ghost"
+            size="sm"
             key={entry.id}
             type="button"
             role="tab"
@@ -697,7 +709,7 @@ export function ShellEditPanel() {
             }}
           >
             {entry.label}
-          </button>
+          </Button>
         ))}
       </div>
       <div className="grid min-h-0 content-start gap-4 overflow-y-auto p-3">

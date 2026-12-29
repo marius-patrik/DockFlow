@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
+import { Button } from '@/components/ui/button';
 import {
   type DrawTool,
   INK_WIDTHS_PT,
@@ -103,7 +104,9 @@ export function SlideDrawSection(props: {
       <h3 className="font-medium">{t('slide.draw', { defaultValue: 'Draw' })}</h3>
       <div className="flex flex-wrap gap-1">
         {TOOLS.map((tool) => (
-          <button
+          <Button
+            variant="secondary"
+            size="default"
             key={tool.id}
             type="button"
             aria-pressed={draw.tool === tool.id}
@@ -120,7 +123,7 @@ export function SlideDrawSection(props: {
             }
           >
             {t(tool.labelKey, { defaultValue: tool.label })}
-          </button>
+          </Button>
         ))}
       </div>
       {draw.tool && (
@@ -135,7 +138,9 @@ export function SlideDrawSection(props: {
         aria-label={t('slide.drawPenSets', { defaultValue: 'Pen sets' })}
       >
         {[...PEN_PRESETS, ...draw.customPens].map((pen) => (
-          <button
+          <Button
+            variant="secondary"
+            size="default"
             key={pen.id}
             type="button"
             aria-pressed={draw.pen.id === pen.id}
@@ -152,7 +157,7 @@ export function SlideDrawSection(props: {
               }}
             />
             {pen.label}
-          </button>
+          </Button>
         ))}
       </fieldset>
       <div className="flex items-center gap-2">
@@ -186,7 +191,9 @@ export function SlideDrawSection(props: {
             </option>
           ))}
         </select>
-        <button
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           className={`rounded-md border ${pad}`}
           onClick={() =>
@@ -207,15 +214,17 @@ export function SlideDrawSection(props: {
           }
         >
           {t('slide.drawAddPen', { defaultValue: 'Add pen' })}
-        </button>
+        </Button>
         {draw.customPens.length > 0 && (
-          <button
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             className={`rounded-md border ${pad}`}
             onClick={() => props.onDraw({ ...draw, customPens: draw.customPens.slice(0, -1) })}
           >
             {t('slide.drawRemovePen', { defaultValue: 'Remove pen' })}
-          </button>
+          </Button>
         )}
       </div>
       <label className="flex items-center gap-2 text-sm">
@@ -257,7 +266,9 @@ export function SlideDrawSection(props: {
       </label>
 
       <div className="flex flex-wrap gap-1">
-        <button
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           className={`rounded-md border ${pad}`}
           disabled={!inkShapes.length}
@@ -267,8 +278,10 @@ export function SlideDrawSection(props: {
             count: inkShapes.length,
             defaultValue: `Erase all ink (${inkShapes.length})`,
           })}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           className={`rounded-md border ${pad}`}
           disabled={!selected || !isInk(selected)}
@@ -283,7 +296,7 @@ export function SlideDrawSection(props: {
           {recognised
             ? ` (${recognised})`
             : t('slide.drawOrFreeform', { defaultValue: ' / Freeform' })}
-        </button>
+        </Button>
       </div>
 
       {selected && isInk(selected) && (
@@ -350,7 +363,9 @@ export function SlideDrawSection(props: {
           {duration ? ` · ${(duration / 1000).toFixed(1)}s` : ''}
         </span>
         <div className="flex flex-wrap items-center gap-1">
-          <button
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             className={`rounded-md border ${pad}`}
             disabled={!duration}
@@ -363,7 +378,7 @@ export function SlideDrawSection(props: {
             {playing
               ? t('slide.drawPause', { defaultValue: 'Pause' })
               : t('slide.drawPlay', { defaultValue: 'Play' })}
-          </button>
+          </Button>
           <select
             aria-label={t('slide.drawReplaySpeed', { defaultValue: 'Replay speed' })}
             className="rounded-md border bg-transparent px-2 py-1 text-sm"
@@ -376,7 +391,9 @@ export function SlideDrawSection(props: {
               </option>
             ))}
           </select>
-          <button
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             className={`rounded-md border ${pad}`}
             disabled={draw.replayAtMs === null}
@@ -386,7 +403,7 @@ export function SlideDrawSection(props: {
             }}
           >
             {t('slide.drawShowAll', { defaultValue: 'Show all' })}
-          </button>
+          </Button>
         </div>
         {draw.replayAtMs !== null && duration > 0 && (
           <input

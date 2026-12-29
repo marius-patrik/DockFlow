@@ -7,6 +7,7 @@ import { Music2, Pause, Play, SkipForward } from 'lucide-react';
 import { useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
 import { openPanel } from '@/lib/layout';
 import {
   formatNowPlaying,
@@ -30,7 +31,9 @@ export function MusicStatusElement() {
         {label}
       </span>
       <Tip content={label}>
-        <button
+        <Button
+          variant="plain"
+          size="none"
           type="button"
           className="flex min-w-0 items-center gap-1.5 text-xs"
           aria-label={`${t('music.shellNowPlaying')}: ${label}`}
@@ -38,24 +41,28 @@ export function MusicStatusElement() {
         >
           <Music2 className="size-4 shrink-0" />
           <span className="max-w-44 truncate">{label}</span>
-        </button>
+        </Button>
       </Tip>
-      <button
+      <Button
+        variant="plain"
+        size="none"
         type="button"
         className="flex size-6 items-center justify-center"
         aria-label={snapshot.playing ? t('music.shellPause') : t('music.shellPlay')}
         onClick={() => runMusicShellCommand('toggle')}
       >
         {snapshot.playing ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
-      </button>
-      <button
+      </Button>
+      <Button
+        variant="plain"
+        size="none"
         type="button"
         className="flex size-6 items-center justify-center"
         aria-label={t('music.next')}
         onClick={() => runMusicShellCommand('next')}
       >
         <SkipForward className="size-3.5" />
-      </button>
+      </Button>
     </span>
   );
 }

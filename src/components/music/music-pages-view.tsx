@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Folder, Play } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import {
   alphabetJumpIndex,
   applyFilterChips,
@@ -38,14 +39,16 @@ function FolderRows({ nodes, depth }: { nodes: FolderNode[]; depth: number }) {
             <Folder className="size-4 shrink-0 text-muted-foreground" />
             <span className="min-w-0 flex-1 truncate">{node.name}</span>
             <span className="text-xs text-muted-foreground">{node.trackCount}</span>
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               aria-label={t('music.pagesPlayFolder')}
               className="rounded-md border px-1.5 py-0.5"
               onClick={() => requestMusicPlayback({ trackIds: node.trackIds, label: node.name })}
             >
               <Play className="size-3.5" />
-            </button>
+            </Button>
           </div>
           <FolderRows nodes={node.children} depth={depth + 1} />
         </div>
@@ -137,35 +140,41 @@ export function MusicPagesView() {
 
       <div className="flex flex-wrap items-center gap-1">
         {(['album', 'track'] as const).map((value) => (
-          <button
+          <Button
+            variant="secondary"
+            size="sm"
             key={value}
             type="button"
             onClick={() => setMode(value)}
             className={`rounded-full border px-2 py-0.5 text-xs ${mode === value ? 'bg-muted font-medium' : ''}`}
           >
             {t(value === 'album' ? 'music.pagesAlbumArtists' : 'music.pagesTrackArtists')}
-          </button>
+          </Button>
         ))}
         <span className="mx-1 text-xs text-muted-foreground">|</span>
         {CHIPS.map((chip) => (
-          <button
+          <Button
+            variant="secondary"
+            size="sm"
             key={chip}
             type="button"
             onClick={() => toggleChip(chip)}
             className={`rounded-full border px-2 py-0.5 text-xs ${chips.includes(chip) ? 'bg-muted font-medium' : ''}`}
           >
             {t(`music.pagesChip_${chip}`)}
-          </button>
+          </Button>
         ))}
         {decades.map((value) => (
-          <button
+          <Button
+            variant="secondary"
+            size="sm"
             key={value}
             type="button"
             onClick={() => setDecade(decade === value ? null : value)}
             className={`rounded-full border px-2 py-0.5 text-xs ${decade === value ? 'bg-muted font-medium' : ''}`}
           >
             {value}s
-          </button>
+          </Button>
         ))}
         <select
           aria-label={t('music.pagesDensity')}
@@ -208,7 +217,9 @@ export function MusicPagesView() {
       <div className="flex gap-3">
         <div ref={listRef} className="max-h-96 min-w-0 flex-1 overflow-y-auto">
           {(artists.data ?? []).map((group, index) => (
-            <button
+            <Button
+              variant="row"
+              size="sm"
               key={group.name}
               type="button"
               data-jump-index={index}
@@ -227,7 +238,7 @@ export function MusicPagesView() {
               <span className="text-xs text-muted-foreground">
                 {group.albumCount} · {group.trackCount}
               </span>
-            </button>
+            </Button>
           ))}
           {(artists.data ?? []).length === 0 && (
             <p className="text-sm text-muted-foreground">{t('music.pagesEmpty')}</p>
@@ -235,7 +246,9 @@ export function MusicPagesView() {
         </div>
         <div className="flex flex-col gap-0.5">
           {jump.map((entry) => (
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
               key={entry.letter}
               type="button"
               className="rounded px-1 text-xs text-muted-foreground hover:bg-muted"
@@ -246,7 +259,7 @@ export function MusicPagesView() {
               }
             >
               {entry.letter}
-            </button>
+            </Button>
           ))}
         </div>
       </div>
@@ -265,7 +278,9 @@ export function MusicPagesView() {
           ))}
           <p className="mt-2 text-xs font-medium">{t('music.pagesAlbums')}</p>
           {[...artist.data.albums, ...artist.data.singlesAndEps].map((entry) => (
-            <button
+            <Button
+              variant="plain"
+              size="none"
               key={entry.album}
               type="button"
               className="block text-left text-sm hover:underline"
@@ -274,7 +289,7 @@ export function MusicPagesView() {
               }
             >
               {entry.album} {entry.year ? `(${entry.year})` : ''} · {entry.trackCount}
-            </button>
+            </Button>
           ))}
           {artist.data.appearsOn.length > 0 && (
             <>
@@ -338,14 +353,16 @@ export function MusicPagesView() {
           </p>
           {page.kind === 'genre' &&
             genre.data?.albums.map((entry) => (
-              <button
+              <Button
+                variant="plain"
+                size="none"
                 key={`${entry.artist}-${entry.album}`}
                 type="button"
                 className="block text-left text-sm hover:underline"
                 onClick={() => setPage({ kind: 'album', album: entry.album, artist: entry.artist })}
               >
                 {entry.album} — {entry.artist}
-              </button>
+              </Button>
             ))}
           {page.kind === 'composer' &&
             composer.data?.works.map((work) => (
@@ -375,15 +392,19 @@ export function MusicPagesView() {
                   {columns.map((column) => (
                     <td key={column} className="max-w-48 truncate px-2 py-0.5">
                       {column === 'artist' ? (
-                        <button
+                        <Button
+                          variant="plain"
+                          size="none"
                           type="button"
                           className="hover:underline"
                           onClick={() => setPage({ kind: 'artist', name: track.artist })}
                         >
                           {browsingColumnValue(track, column)}
-                        </button>
+                        </Button>
                       ) : column === 'album' ? (
-                        <button
+                        <Button
+                          variant="plain"
+                          size="none"
                           type="button"
                           className="hover:underline"
                           onClick={() =>
@@ -391,7 +412,7 @@ export function MusicPagesView() {
                           }
                         >
                           {browsingColumnValue(track, column)}
-                        </button>
+                        </Button>
                       ) : (
                         browsingColumnValue(track, column)
                       )}

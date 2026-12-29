@@ -3,6 +3,7 @@ import { File as FileIcon, Plus } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { X } from '@/components/AnimatedIcon';
 import { type ComposerStatus, PromptComposer } from '@/components/hairline/prompt-composer';
+import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import {
   captureContext,
@@ -127,14 +128,16 @@ export function AttachmentChips({
                 {(attachment.size / 1024).toFixed(0)} KB
               </span>
             ) : null}
-            <button
+            <Button
+              variant="ghost"
+              size="default"
               type="button"
               aria-label={`Remove ${attachment.name}`}
               className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
               onClick={() => onRemove(index)}
             >
               <X className="size-3.5" />
-            </button>
+            </Button>
           </span>
         ),
       )}
@@ -160,21 +163,25 @@ export function ContextChips() {
             key={chip.id}
             className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/40 py-1 pr-1 pl-2 text-xs"
           >
-            <button
+            <Button
+              variant="plain"
+              size="none"
               type="button"
               className="max-w-52 truncate"
               onClick={() => setExpanded(expanded === chip.id ? null : chip.id)}
             >
               {chip.label} <span className="text-muted-foreground">[{chip.kind}]</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
+              size="default"
               type="button"
               aria-label={`Remove ${chip.label}`}
               className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
               onClick={() => removeChip(chip.id)}
             >
               <X className="size-3.5" />
-            </button>
+            </Button>
           </span>
         ))}
       </div>
@@ -356,14 +363,16 @@ export function AgentComposer({
         {mentionFiles.length > 0 ? (
           <div className="mb-1.5 flex flex-col rounded-md border border-border bg-popover p-1 text-xs shadow">
             {mentionFiles.map((file) => (
-              <button
+              <Button
+                variant="ghost"
+                size="default"
                 key={file}
                 type="button"
                 className="rounded px-2 py-1 text-left hover:bg-muted"
                 onClick={() => pickMention(file)}
               >
                 @{file}
-              </button>
+              </Button>
             ))}
           </div>
         ) : null}

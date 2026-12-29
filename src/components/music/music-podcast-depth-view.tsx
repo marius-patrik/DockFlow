@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 import {
   autoDownloadPlan,
   episodeQueuePlan,
@@ -71,7 +72,9 @@ export function MusicPodcastDepthSection({
       <ul className="flex flex-col">
         {hits.map((hit) => (
           <li key={`${hit.cueIndex}-${hit.startSec}`}>
-            <button
+            <Button
+              variant="row"
+              size="sm"
               type="button"
               className="w-full rounded-md px-2 py-1 text-left text-sm hover:bg-muted"
               onClick={() => onSeek(hit.startSec)}
@@ -82,7 +85,7 @@ export function MusicPodcastDepthSection({
               </span>{' '}
               {hit.speaker ? `${hit.speaker}: ` : ''}
               {hit.snippet}
-            </button>
+            </Button>
           </li>
         ))}
       </ul>
@@ -101,13 +104,15 @@ export function MusicPodcastDepthSection({
           .filter((chapter) => chapter.toc)
           .map((chapter) => (
             <li key={chapter.startSec}>
-              <button
+              <Button
+                variant="row"
+                size="sm"
                 type="button"
                 className="w-full rounded-md px-2 py-1 text-left text-sm hover:bg-muted"
                 onClick={() => onSeek(chapter.startSec)}
               >
                 {chapter.title || `${Math.floor(chapter.startSec)}s`}
-              </button>
+              </Button>
             </li>
           ))}
       </ul>

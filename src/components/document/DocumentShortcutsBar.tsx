@@ -301,14 +301,16 @@ export function DocumentShortcutsBar({
           <RotateCcw size={ICON_SIZE} aria-hidden />
           {t('document.shortcutsResetAll', 'Reset all')}
         </Button>
-        <button
+        <Button
+          variant="ghost"
+          size="icon-sm"
           type="button"
           aria-label={t('document.close', 'Close')}
           onClick={onClose}
           className="rounded p-1 hover:bg-muted"
         >
           <HoverAnimatedIcon icon={XIcon} size={ICON_SIZE} />
-        </button>
+        </Button>
       </div>
 
       {showKeytips ? (
@@ -387,7 +389,9 @@ export function DocumentShortcutsBar({
                     {categoryLabel(shortcut.category)}
                   </td>
                   <td className="py-0.5 pr-2">
-                    <button
+                    <Button
+                      variant="outline"
+                      size="default"
                       type="button"
                       className="rounded border border-border px-1 py-0.5 font-mono"
                       aria-label={`${t('document.shortcutsAssign', 'Assign')}: ${shortcutLabel(shortcut, i18n.language)}`}
@@ -398,7 +402,7 @@ export function DocumentShortcutsBar({
                         : binding
                           ? formatShortcutBinding(binding, platform)
                           : t('document.shortcutsUnassigned', 'Unassigned')}
-                    </button>
+                    </Button>
                     {binding ? (
                       <span className="ml-1 text-muted-foreground">
                         (
@@ -421,7 +425,9 @@ export function DocumentShortcutsBar({
                   </td>
                   <td className="py-0.5">
                     <span className="flex gap-1">
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
                         type="button"
                         className="rounded p-1 hover:bg-muted"
                         aria-label={t('document.shortcutsRun', 'Run {{command}}', {
@@ -430,8 +436,10 @@ export function DocumentShortcutsBar({
                         onClick={() => onRun(shortcut.slug)}
                       >
                         <Play size={ICON_SIZE} aria-hidden />
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
                         type="button"
                         className="rounded p-1 hover:bg-muted"
                         aria-label={`${t('document.shortcutsRemove', 'Remove')}: ${shortcutLabel(shortcut, i18n.language)}`}
@@ -440,15 +448,17 @@ export function DocumentShortcutsBar({
                         }
                       >
                         <Trash2 size={ICON_SIZE} aria-hidden />
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
                         type="button"
                         className="rounded p-1 hover:bg-muted"
                         aria-label={`${t('reset', 'Reset')}: ${shortcutLabel(shortcut, i18n.language)}`}
                         onClick={() => persist(resetShortcutBinding(layerOverrides(), shortcut.id))}
                       >
                         <RotateCcw size={ICON_SIZE} aria-hidden />
-                      </button>
+                      </Button>
                     </span>
                   </td>
                 </tr>

@@ -17,7 +17,9 @@ import {
   Sparkles,
 } from '@/components/AnimatedIcon';
 import { FormErrorSummary, RequiredMark } from '@/components/FormErrorSummary';
+import { LocationSwitcher } from '@/components/LocationSwitcher';
 import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
 import { Kbd, KbdGroup } from '@/components/ui/kbd';
 import {
   SidebarMenu,
@@ -41,7 +43,11 @@ import {
   useOmnibarMode,
 } from '@/lib/omnibar';
 import { useSetting } from '@/lib/settings';
-import { isShellElementPlaced, type ShellRegionId } from '@/lib/shell-layout';
+import {
+  isShellElementPlaced,
+  isShellElementVisible,
+  type ShellRegionId,
+} from '@/lib/shell-layout';
 import { activeFilePathFromPanelId, useAppStore } from '@/store/app-store';
 
 /**
@@ -78,6 +84,24 @@ function SuggestionIcon({ icon }: { icon: OmnibarSuggestion['icon'] }) {
 
 function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
   const pinnedPlacement = useSetting<string>('general.pinnedPlacement');
+  // Location selector + chevron are part of the omnibar by default
+  // (Patrik 2026-12-29); general.omnibarLocationSelector hides the
+  // segment, and placing the location-switcher element separately
+  // replaces it (no duplicates).
+  const showLocationSelector = useSetting<boolean>('general.omnibarLocationSelector') !== false;
+  const locationPlacedSeparately = useAppStore((state) =>
+    isShellElementVisible(state.shellLayout, 'location-switcher'),
+  );
+  const locationSegment =
+    showLocationSelector && !locationPlacedSeparately && variant !== 'activity-bar' ? (
+      <>
+        <LocationSwitcher embedded />
+        <ChevronRight
+          aria-hidden="true"
+          className="pointer-events-none size-3.5 shrink-0 text-muted-foreground"
+        />
+      </>
+    ) : null;
   const { t } = useTranslation();
   const binding = usePaletteBinding();
   const active = useActiveOmnibarContribution();
@@ -274,7 +298,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
       'h-[var(--chrome-element-height)] min-w-[var(--chrome-element-height)]',
   );
   const barClass = cn(
-    'relative flex min-w-0 items-center gap-[var(--shell-spacing)] rounded-(--omnibar-radius) border border-(--omnibar-border,var(--border)) bg-(--omnibar-background,var(--background)) px-[calc(var(--shell-spacing)-1px)] text-foreground shadow-none transition-colors focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30',
+    'relative flex min-w-0 items-center gap-[var(--shell-spacing)] rounded-(--omnibar-radius) border border-(--omnibar-border,var(--border)) bg-(--omnibar-background,var(--background)) px-[calc(var(--shell-spacing)-1px)] hover:bg-(--omnibar-hover-background) text-foreground shadow-none transition-colors focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30',
     // Basis widths are the non-growing size; grow/shrink/basis-auto lets
     // the shell element's flex settings (wrapper + inner flex-1 in
     // ShellLayout) actually stretch or compress the bar in any region.
@@ -299,8 +323,11 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
     const canReturn = Boolean(active);
     return (
       <div className={barClass}>
+        {locationSegment}
         <Search className="size-3.5 shrink-0 text-muted-foreground" />
-        <button
+        <Button
+          variant="plain"
+          size="none"
           ref={globalButtonRef}
           type="button"
           className="flex min-w-0 flex-1 items-center gap-[var(--shell-spacing)] text-left text-muted-foreground"
@@ -323,7 +350,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
           <KbdGroup className="shrink-0">
             <Kbd className={badgeClass}>{binding}</Kbd>
           </KbdGroup>
-        </button>
+        </Button>
       </div>
     );
   }
@@ -369,6 +396,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
 
   return (
     <div className={cn(barClass, showDropdown && 'z-50')}>
+      {locationSegment}
       <ModeIcon className="size-3.5 shrink-0 text-muted-foreground" />
       {multiline ? (
         <label htmlFor={inputId} className="sr-only">
@@ -403,7 +431,9 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
       )}
       {showSubmit ? (
         <Tip content={contribution.submitLabel ?? t('omnibar.open', { defaultValue: 'Open' })}>
-          <button
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             aria-label={contribution.submitLabel ?? t('omnibar.open', { defaultValue: 'Open' })}
             className="group flex shrink-0 items-center justify-center rounded-(--omnibar-chip-radius) px-0 text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-40"
@@ -414,7 +444,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
             <span className="flex size-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] items-center justify-center rounded-(--omnibar-chip-radius) transition-colors group-hover:bg-accent group-hover:text-accent-foreground">
               <SubmitIcon className="size-3.5" />
             </span>
-          </button>
+          </Button>
         </Tip>
       ) : (
         <KbdGroup className="shrink-0">
@@ -468,7 +498,9 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
                       {groupHeading}
                     </p>
                   ) : null}
-                  <button
+                  <Button
+                    variant="secondary"
+                    size="default"
                     id={`${listboxId}-${index}`}
                     type="button"
                     role="option"
@@ -492,7 +524,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
                         </span>
                       ) : null}
                     </span>
-                  </button>
+                  </Button>
                 </div>
               );
             })
@@ -555,7 +587,9 @@ export function ActivityBarOmnibar({
   if (orientation === 'vertical') {
     return (
       <Tip content={`${t('search')} (${binding})`} side="right">
-        <button
+        <Button
+          variant="ghost"
+          size="default"
           type="button"
           aria-label={t('search')}
           onClick={openGlobalPalette}
@@ -566,7 +600,7 @@ export function ActivityBarOmnibar({
           }}
         >
           <Search className="size-5" animateOnHover />
-        </button>
+        </Button>
       </Tip>
     );
   }
@@ -619,7 +653,9 @@ export function FloatingOmnibar() {
       className="fixed z-40 flex w-80 items-center gap-1 rounded-(--omnibar-radius) border border-border bg-popover py-0.5 pr-2 pl-1 text-popover-foreground shadow-(--popover-shadow)"
       style={{ left: pos.x, top: pos.y }}
     >
-      <button
+      <Button
+        variant="ghost"
+        size="icon-sm"
         type="button"
         aria-label="Drag omnibar"
         className="flex h-8 w-6 shrink-0 cursor-grab touch-none items-center justify-center rounded-(--omnibar-chip-radius) text-muted-foreground hover:bg-accent active:cursor-grabbing"
@@ -652,7 +688,7 @@ export function FloatingOmnibar() {
         }}
       >
         <GripVertical className="size-4" />
-      </button>
+      </Button>
       <OmnibarBar variant="floating" />
     </div>
   );
@@ -703,19 +739,23 @@ export function CommandCentre() {
         className="flex h-[calc(var(--chrome-element-height)-2*var(--shell-spacing))] w-full max-w-xl min-w-0 items-center justify-center gap-0.5 rounded-(--omnibar-radius) border border-(--omnibar-border) bg-(--omnibar-background) px-2 text-sm text-muted-foreground"
       >
         <Tip content={searchLabel} shortcut={binding}>
-          <button
+          <Button
+            variant="ghost"
+            size="icon-sm"
             type="button"
             onClick={() => openGlobalPalette()}
             aria-label={searchLabel}
             className="flex shrink-0 items-center rounded-md p-1 hover:text-foreground"
           >
             <Search className="size-3.5" />
-          </button>
+          </Button>
         </Tip>
         {crumbs.map((crumb, index) => (
           <span key={crumb.id} className="flex min-w-0 items-center gap-0.5">
             {index > 0 ? <ChevronRight className="size-3.5 shrink-0" aria-hidden /> : null}
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
               type="button"
               aria-current={crumb.current ? 'page' : undefined}
               onClick={() => {
@@ -727,20 +767,22 @@ export function CommandCentre() {
               }`}
             >
               {crumb.label}
-            </button>
+            </Button>
           </span>
         ))}
       </nav>
       {agentEnabled ? (
         <Tip content={t('agent', { defaultValue: 'Agent' })}>
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             type="button"
             onClick={() => openPanel('agent')}
             aria-label={t('agent', { defaultValue: 'Agent' })}
             className="flex size-(--chrome-element-height) shrink-0 items-center justify-center rounded-(--radius) text-muted-foreground hover:bg-accent hover:text-accent-foreground"
           >
             <Sparkles className="size-4" />
-          </button>
+          </Button>
         </Tip>
       ) : null}
     </div>

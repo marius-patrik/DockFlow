@@ -18,7 +18,6 @@ import { KeychainSidebar } from '@/components/keychain/keychain-sidebar';
 import { LockScreen } from '@/components/keychain/lock-screen';
 import { WatchtowerSummary } from '@/components/keychain/watchtower-summary';
 import { isUnauthorized, PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
-import { Tip } from '@/components/Tip';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -37,6 +36,8 @@ import { vaultHealth } from '@/lib/keychain-guidance/vault-health';
 import type { LoginPayload, VaultItemRecord } from '@/lib/keychain-types';
 import type { KeychainCategory } from '@/lib/keychain-vault';
 import { confirmDestructiveEnabled } from '@/lib/settings';
+import { useToolbarFocus } from '@/lib/toolbar-focus';
+import { useAppSearchInputVisible } from '@/lib/use-app-search-input';
 import { useKeychainPanel } from './KeychainPanel/use-keychain-panel';
 
 /**
@@ -49,6 +50,7 @@ import { useKeychainPanel } from './KeychainPanel/use-keychain-panel';
  * vault key + decrypted payloads exist only in memory while unlocked.
  */
 export function KeychainPanel() {
+  const showSearchInput = useAppSearchInputVisible();
   const core = useKeychainPanel();
   const {
     t,
@@ -110,6 +112,73 @@ export function KeychainPanel() {
     checkBreaches,
     checkPasswordBreach,
   } = core;
+  // Selected-item tools live in the global toolbar focus layer
+  // (PanelToolbar fallback when not placed), not a detail header row.
+  useToolbarFocus(
+    selected && selectedRecord && !draft
+      ? {
+          panelId: 'keychain',
+          key: `keychain:${selectedRecord.id}`,
+          type: 'vault item',
+          label: selectedRecord.title,
+          actions: [
+            {
+              id: 'keychain.favourite',
+              label: selectedRecord.favourite
+                ? t('keychain.unfavourite', { defaultValue: 'Remove favourite' })
+                : t('keychain.favourite', { defaultValue: 'Favourite' }),
+              icon: Star,
+              checked: selectedRecord.favourite,
+              onSelect: () => void toggleFavourite(selectedRecord),
+            },
+            ...(selectedRecord.type === 'login'
+              ? [
+                  {
+                    id: 'keychain.check-breach',
+                    label: t('keychain.hibp.check', { defaultValue: 'Check breach' }),
+                    icon: ShieldCheck,
+                    onSelect: () => void checkBreaches([selected]),
+                  },
+                ]
+              : []),
+            ...(selectedRecord.trashedAt
+              ? [
+                  {
+                    id: 'keychain.restore',
+                    label: t('keychain.restore', { defaultValue: 'Restore' }),
+                    icon: RotateCcw,
+                    onSelect: () => void trashOrRestore(selectedRecord),
+                  },
+                  {
+                    id: 'keychain.delete-forever',
+                    label: t('keychain.deleteForever', { defaultValue: 'Delete forever' }),
+                    icon: Trash2,
+                    destructive: true,
+                    onSelect: () =>
+                      confirmDestructiveEnabled()
+                        ? setDeleteTarget(selectedRecord)
+                        : void deleteForever(selectedRecord),
+                  },
+                ]
+              : [
+                  {
+                    id: 'keychain.edit',
+                    label: t('keychain.edit', { defaultValue: 'Edit' }),
+                    icon: SquarePen,
+                    onSelect: () => setDraft(draftFromItem(selected)),
+                  },
+                  {
+                    id: 'keychain.trash',
+                    label: t('keychain.moveToTrash', { defaultValue: 'Move to trash' }),
+                    icon: Trash2,
+                    destructive: true,
+                    onSelect: () => void trashOrRestore(selectedRecord),
+                  },
+                ]),
+          ],
+        }
+      : null,
+  );
   if (sessionPending || (loading && status === 'unknown')) {
     return (
       <PanelLoading
@@ -181,7 +250,9 @@ export function KeychainPanel() {
     const subtitle = record.username || record.urls[0] || '';
     const breach = breachCounts[record.id];
     return (
-      <button
+      <Button
+        variant="row"
+        size="sm"
         key={record.id}
         type="button"
         {...ctxAttrs('keychain-item', { id: record.id, label: record.title })}
@@ -210,7 +281,7 @@ export function KeychainPanel() {
           </Badge>
         ) : null}
         {record.favourite ? <Star className="size-3.5 shrink-0 fill-current" /> : null}
-      </button>
+      </Button>
     );
   };
 
@@ -222,17 +293,19 @@ export function KeychainPanel() {
 
       <section className="flex w-72 shrink-0 flex-col border-r border-border">
         <div className="shrink-0 p-2 pb-1">
-          <div className="relative">
-            <span className="pointer-events-none absolute top-1/2 left-2 -translate-y-1/2 text-muted-foreground">
-              <Search className="size-3.5" />
-            </span>
-            <Input
-              value={search.query}
-              onChange={(event) => search.setQuery(event.target.value)}
-              placeholder={t('keychain.searchPlaceholder', { defaultValue: 'Search vault…' })}
-              className="h-7 pl-7 text-xs"
-            />
-          </div>
+          {showSearchInput || search.query ? (
+            <div className="relative">
+              <span className="pointer-events-none absolute top-1/2 left-2 -translate-y-1/2 text-muted-foreground">
+                <Search className="size-3.5" />
+              </span>
+              <Input
+                value={search.query}
+                onChange={(event) => search.setQuery(event.target.value)}
+                placeholder={t('keychain.searchPlaceholder', { defaultValue: 'Search vault…' })}
+                className="h-7 pl-7 text-xs"
+              />
+            </div>
+          ) : null}
           <AutoLockCountdown deadlineMs={autoLockDeadline} />
           <WatchtowerSummary
             health={vaultHealth(
@@ -331,75 +404,6 @@ export function KeychainPanel() {
                   </Badge>
                 )
               ) : null}
-              <Tip
-                content={
-                  selectedRecord.favourite
-                    ? t('keychain.unfavourite', { defaultValue: 'Remove favourite' })
-                    : t('keychain.favourite', { defaultValue: 'Favourite' })
-                }
-              >
-                <Button
-                  size="icon-sm"
-                  variant="ghost"
-                  className="size-7"
-                  onClick={() => void toggleFavourite(selectedRecord)}
-                  aria-label="Toggle favourite"
-                >
-                  <Star className={cn('size-4', selectedRecord.favourite && 'fill-current')} />
-                </Button>
-              </Tip>
-              {selectedRecord.type === 'login' ? (
-                <Button size="sm" variant="outline" onClick={() => void checkBreaches([selected])}>
-                  <ShieldCheck className="size-3.5" />
-                  {t('keychain.hibp.check', { defaultValue: 'Check breach' })}
-                </Button>
-              ) : null}
-              {selectedRecord.trashedAt ? (
-                <>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => void trashOrRestore(selectedRecord)}
-                  >
-                    <RotateCcw className="size-3.5" />
-                    {t('keychain.restore', { defaultValue: 'Restore' })}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="destructive"
-                    onClick={() =>
-                      confirmDestructiveEnabled()
-                        ? setDeleteTarget(selectedRecord)
-                        : void deleteForever(selectedRecord)
-                    }
-                  >
-                    <Trash2 className="size-3.5" />
-                    {t('keychain.deleteForever', { defaultValue: 'Delete forever' })}
-                  </Button>
-                </>
-              ) : (
-                <>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setDraft(draftFromItem(selected))}
-                  >
-                    <SquarePen className="size-3.5" />
-                    {t('keychain.edit', { defaultValue: 'Edit' })}
-                  </Button>
-                  <Tip content={t('keychain.moveToTrash', { defaultValue: 'Move to trash' })}>
-                    <Button
-                      size="icon-sm"
-                      variant="ghost"
-                      className="size-7"
-                      onClick={() => void trashOrRestore(selectedRecord)}
-                      aria-label={t('keychain.moveToTrash', { defaultValue: 'Move to trash' })}
-                    >
-                      <Trash2 className="size-4" />
-                    </Button>
-                  </Tip>
-                </>
-              )}
             </div>
             <ItemView
               item={selected}

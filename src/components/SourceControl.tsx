@@ -40,6 +40,7 @@ import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
+import { commitGraphLanes } from '@/lib/git/commit-graph-lanes';
 import { validateCommitMessage } from '@/lib/git/validate-commit-message';
 import type { GitDiffSelection } from '@/lib/git-diff-request';
 import { applyOptimisticStage } from '@/lib/git-status/apply-optimistic-stage';
@@ -186,6 +187,29 @@ export function SourceControl({
   );
   const smartCommit = useSetting<boolean>('git.enableSmartCommit') === true;
   const confirmSync = useSetting<boolean>('git.confirmSync') !== false;
+  const amend = useMutation(
+    trpc.git.amendCommit.mutationOptions({
+      onSuccess: async () => {
+        setMessage('');
+        toast.successCopy({ done: 'Amended last commit' });
+        await invalidateGit();
+      },
+      onError,
+    }),
+  );
+  const undoCommit = useMutation(
+    trpc.git.undoCommit.mutationOptions({
+      onSuccess: async (data) => {
+        setMessage(data.subject);
+        toast.successCopy({
+          done: 'Undid last commit',
+          detail: 'Its changes are staged again; nothing was lost.',
+        });
+        await invalidateGit();
+      },
+      onError,
+    }),
+  );
   const pull = useMutation(trpc.git.pull.mutationOptions(mutationOptions));
   const push = useMutation(trpc.git.push.mutationOptions(mutationOptions));
   const commit = useMutation(
@@ -401,7 +425,9 @@ export function SourceControl({
           content={<span className="font-mono text-caption break-all">{path}</span>}
           side="right"
         >
-          <button
+          <Button
+            variant="plain"
+            size="none"
             type="button"
             className={cn(
               'flex min-w-0 flex-1 items-center gap-1.5 text-left',
@@ -422,7 +448,7 @@ export function SourceControl({
             <Badge variant="outline" className="ml-auto shrink-0 px-1 font-mono text-mini">
               {statusLabel}
             </Badge>
-          </button>
+          </Button>
         </Tip>
         <Tip content={stageVerb}>
           <Button
@@ -607,7 +633,9 @@ export function SourceControl({
                 </p>
               ))}
               <div className="flex items-center justify-between gap-2">
-                <button
+                <Button
+                  variant="ghost"
+                  size="default"
                   type="button"
                   className="rounded px-1 py-0.5 text-caption text-muted-foreground hover:bg-accent"
                   onClick={() =>
@@ -619,7 +647,7 @@ export function SourceControl({
                   }
                 >
                   Insert template
-                </button>
+                </Button>
                 <span className="font-mono text-caption text-muted-foreground">
                   {(message.split('\n')[0] ?? '').length}/72
                 </span>
@@ -645,6 +673,40 @@ export function SourceControl({
                   ? ` all ${changedCount} file(s)`
                   : ''}
             </Button>
+            <div className="flex gap-1">
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-7 flex-1"
+                disabled={amend.isPending}
+                onClick={() =>
+                  amend.mutate(message.trim() ? { message: message.trim() } : undefined)
+                }
+              >
+                Amend last commit
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-7 flex-1"
+                disabled={undoCommit.isPending}
+                onClick={async () => {
+                  if (
+                    confirmDestructiveEnabled() &&
+                    !(await requestConfirm({
+                      title: 'Undo last commit?',
+                      description:
+                        'The commit is removed and its changes return to the staged list. Nothing is deleted.',
+                      actionLabel: 'Undo commit',
+                    }))
+                  )
+                    return;
+                  undoCommit.mutate();
+                }}
+              >
+                Undo last commit
+              </Button>
+            </div>
           </div>
 
           {!compact ? (
@@ -663,15 +725,59 @@ export function SourceControl({
                     No commits yet. Stage files and make the first commit above.
                   </p>
                 ) : (
-                  log.data.commits.map((item) => (
-                    <div key={item.hash} className="min-w-0 rounded-md px-2 py-1.5 hover:bg-accent">
-                      <p className="truncate text-sm">{item.message}</p>
-                      <p className="text-xs text-muted-foreground">
-                        <span className="font-mono">{item.shortHash}</span> · {item.author} ·{' '}
-                        {new Date(item.date ?? '').toLocaleDateString()}
-                      </p>
-                    </div>
-                  ))
+                  (() => {
+                    const lanes = commitGraphLanes(log.data.commits);
+                    const laneWidth = Math.max(1, ...lanes.map((row) => row.laneCount));
+                    return log.data.commits.map((item, index) => {
+                      const row = lanes[index];
+                      return (
+                        <div
+                          key={item.hash}
+                          className="flex min-w-0 items-stretch gap-2 rounded-md px-2 py-1.5 hover:bg-accent"
+                        >
+                          <span
+                            aria-hidden
+                            data-commit-graph
+                            className="relative shrink-0"
+                            style={{ width: `${laneWidth * 12}px` }}
+                          >
+                            {row?.throughLanes.map((lane) => (
+                              <span
+                                key={lane}
+                                className="absolute top-0 bottom-0 w-px bg-border"
+                                style={{ left: `${lane * 12 + 5}px` }}
+                              />
+                            ))}
+                            {row && row.parentLane !== null ? (
+                              <span
+                                className="absolute top-1/2 bottom-0 w-px bg-border"
+                                style={{ left: `${row.parentLane * 12 + 5}px` }}
+                              />
+                            ) : null}
+                            {row?.mergeLanes.map((lane) => (
+                              <span
+                                key={`merge-${lane}`}
+                                className="absolute top-1/2 bottom-0 w-px bg-border"
+                                style={{ left: `${lane * 12 + 5}px` }}
+                              />
+                            ))}
+                            <span
+                              className="absolute top-1/2 size-2 -translate-y-1/2 rounded-full bg-primary"
+                              style={{ left: `${(row?.lane ?? 0) * 12 + 2}px` }}
+                            />
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block truncate text-sm">{item.message}</span>
+                            <span className="block text-xs text-muted-foreground">
+                              <span className="font-mono">{item.shortHash}</span> · {item.author} ·{' '}
+                              {new Date(item.date ?? '').toLocaleDateString()}
+                              {item.parents.length > 1 ? ' · merge' : ''}
+                            </span>
+                          </span>
+                        </div>
+                      );
+                    });
+                  })()
                 )}
               </div>
             </>

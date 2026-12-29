@@ -21,7 +21,9 @@ import { handleMcpRequest } from './mcp/http';
 import { handleMusicArtwork, handleMusicStream } from './music';
 import { handleMusicPodcastEpisode } from './music-podcast';
 import { handleMusicRadioStream } from './music-radio';
+import { parseTerminalEnvParam } from './parse-terminal-env-param';
 import { handlePdfRequest } from './pdf';
+import { resolveTerminalCwd } from './resolve-terminal-cwd';
 import { serveWebClient } from './serve-web-client';
 import { parseTerminalArgsParam, shellIntegrationLaunch } from './shell-integration';
 import { buildTerminalEnv } from './terminal-env';
@@ -47,8 +49,11 @@ type SocketData =
       /** terminal.shellIntegration: inject OSC 633 prompt hooks. */
       shellIntegration?: boolean | undefined;
       shellIntegrationCleanup?: (() => void) | undefined;
-      /** Active-repo root for new terminal sessions (repo selector). */
+      /** Active-repo root for new terminal sessions (repo selector),
+       * overridden by a profile cwd when it resolves to a directory. */
       cwd?: string | undefined;
+      /** Profile environment additions (validated, local terminals). */
+      profileEnv?: Record<string, string> | undefined;
       /** SSH argv when the selected host is remote (docs/plans/ssh-hosts.md). */
       sshCommand?: string[] | undefined;
       sshEnv?: Record<string, string> | undefined;
@@ -190,7 +195,13 @@ const server = Bun.serve<SocketData>({
       const shell = url.searchParams.get('shell') ?? undefined;
       const shellArgs = parseTerminalArgsParam(url.searchParams.get('args'));
       const shellIntegration = url.searchParams.get('shellIntegration') === '1';
-      const cwd = kind === 'terminal' ? await activeRepoRoot(session.user.id) : undefined;
+      const repoRoot = kind === 'terminal' ? await activeRepoRoot(session.user.id) : undefined;
+      // Profile cwd/env apply to local terminals; SSH sessions keep the
+      // host's default path and environment.
+      const cwd =
+        kind === 'terminal' ? resolveTerminalCwd(url.searchParams.get('cwd'), repoRoot) : undefined;
+      const profileEnv =
+        kind === 'terminal' ? parseTerminalEnvParam(url.searchParams.get('env')) : undefined;
       // SSH-first: a remote selected host makes new terminals ssh sessions.
       const requestedHostId = Number(url.searchParams.get('hostId'));
       const host =
@@ -218,6 +229,7 @@ const server = Bun.serve<SocketData>({
           shellArgs,
           shellIntegration,
           cwd,
+          profileEnv,
           sshCommand,
           sshEnv: materialised?.env,
           sshCleanup: materialised?.cleanup,
@@ -429,7 +441,12 @@ const server = Bun.serve<SocketData>({
       const proc = Bun.spawn(command, {
         cwd: ws.data.cwd ?? process.cwd(),
         // allowlist — never server secrets; integration adds its flag
-        env: { ...buildTerminalEnv(), ...(integration?.env ?? {}), ...(ws.data.sshEnv ?? {}) },
+        env: {
+          ...buildTerminalEnv(),
+          ...(ws.data.sshCommand ? {} : (ws.data.profileEnv ?? {})),
+          ...(integration?.env ?? {}),
+          ...(ws.data.sshEnv ?? {}),
+        },
         terminal,
       });
       ws.data.terminal = terminal;
