@@ -5,7 +5,13 @@
  * server-side at call time. Adding a service is one catalogue entry
  * plus its consumer; storage, UI status and MCP gating are shared.
  */
-export const SERVICE_KEY_SERVICES = ['ai-provider', 'acoustid'] as const;
+export const SERVICE_KEY_SERVICES = [
+  'ai-provider',
+  'acoustid',
+  'lastfm',
+  'listenbrainz',
+  'librefm',
+] as const;
 export type ServiceKeyService = (typeof SERVICE_KEY_SERVICES)[number];
 
 export function isServiceKeyService(value: string): value is ServiceKeyService {

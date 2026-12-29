@@ -635,7 +635,7 @@ discovery and listening history, for anyone.
 - [x] Explicit content filter — `music.explicitFilter` hides explicit-marked catalogue results (slice 20)
 - [x] Autoplay similar after queue ends toggle — automatic queue end with repeat off fetches `music.autoplaySimilar` (seeded by queue tail, ranked with reasons, explicit filter honoured), appends and plays (slice 27)
 - [x] Notifications settings — `music.notifications` gates track-change notifications (slice 20)
-- [ ] Scrobble service connections — Last.fm/ListenBrainz/Libre.fm config + readiness in Music → Settings (slice 20); token flow + scrobble submission remain (keys)
+- [x] Scrobble service connections — Last.fm/ListenBrainz/Libre.fm keys in Keychain → Service keys (per-account encrypted; audioscrobbler web-auth token flow stores the session key), `music.scrobble` master toggle + per-service enable/base-URL, submission on every recorded play with per-service results; private listening never scrobbles
 - [x] Storage/cache limits — `music.storageLimitMb` + offline cap/eviction (slices 19–20)
 - [x] Keyboard shortcut customisation (via shell registry) — 14 Music commands in the central rebindable registry (transport, shuffle/repeat, queue/lyrics/now-playing, favourite-current, volume, mute, seek ±10 s), palette-visible, edited in Settings → Keybindings (slices 21+27)
 - [x] Theme/profile integration (artwork accent on/off) — `music.artworkAccent` toggle; profile theme vars otherwise honoured (slice 20)

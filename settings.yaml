@@ -3395,6 +3395,11 @@ sections:
         description: Show a system notification on track change while Dockflow is in the background (browser permission required).
         type: boolean
         default: false
+      - key: music.scrobble
+        label: Scrobble plays
+        description: Send each recorded play to the scrobble services connected in Keychain → Service keys (Last.fm, ListenBrainz, Libre.fm). Private listening mode never scrobbles.
+        type: boolean
+        default: true
       - key: music.visualizerDefault
         label: Visualizer default
         description: Visualizer shown by default in Now Playing.

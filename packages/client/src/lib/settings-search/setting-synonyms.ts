@@ -7,6 +7,7 @@
  */
 export const SETTING_SYNONYMS: Record<string, string> = {
   'general.language': 'locale translation cesky slovensky english jazyk',
+  'music.scrobble': 'scrobble lastfm last.fm listenbrainz librefm listening history',
   'general.region': 'region country locale date format number format krajina region',
   'general.timeZone': 'timezone time zone clock region casove pasmo',
   'general.autosave': 'auto save automatically ukladanie ukladani',

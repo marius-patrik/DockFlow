@@ -25,6 +25,37 @@ export default {
         description:
           'Identifies tracks by acoustic fingerprint in Music. Free key from acoustid.org.',
       },
+      lastfm: {
+        title: 'Last.fm scrobbling',
+        description:
+          'Scrobbles recorded plays to Last.fm. Create an API account at last.fm/api, save its API key and shared secret, then connect to authorise Dockflow.',
+      },
+      listenbrainz: {
+        title: 'ListenBrainz scrobbling',
+        description:
+          'Submits recorded plays to ListenBrainz with your user token (listenbrainz.org → Settings → User token).',
+      },
+      librefm: {
+        title: 'Libre.fm scrobbling',
+        description:
+          'Scrobbles recorded plays to Libre.fm (or your own GNU FM instance via the base URL). Save the API key and shared secret, then connect to authorise Dockflow.',
+      },
+      scrobble: {
+        username: 'Username',
+        apiKey: 'API key',
+        sharedSecret: 'Shared secret',
+        token: 'User token',
+        baseUrl: 'Instance base URL (optional)',
+        baseUrlPlaceholder: 'Leave blank for the default service',
+        enabled: 'Scrobble to this service',
+        connected: 'Connected',
+        connect: 'Connect…',
+        connectHint:
+          'Authorise Dockflow on the service page that opens, then paste the token from the address it sends you to and finish.',
+        authToken: 'Authorisation token',
+        finishConnect: 'Finish connecting',
+        connectStarted: 'Authorisation page opened',
+      },
       aiProvider: {
         provider: 'Provider',
         baseUrl: 'Base URL',
