@@ -67,7 +67,7 @@ updated: 2026-12-29
 | 31. Close UX checklist section: Browser panel UX | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 4 open boxes, screenshot evidence per flip · Issue #206 |
 | 32. Close UX checklist section: Keychain panel UX | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 1 open boxes, screenshot evidence per flip · Issue #206 |
 | 33. Close UX checklist section: Document panel UX | P0 | no | — | `.agents/notes/UX-IMPROVEMENTS.md` | 4 open boxes, screenshot evidence per flip · Issue #206 |
-| 34. Run full verify on quiet tree | P0 | no | — | `scripts/verify.ts` | Verify/Typecheck/Lint/Format/Dead code green on dev · Issue #310 |
+| 34. Run full verify on quiet tree | P0 | no | — | `scripts/verify.ts` | Settled-CI blockers cleared 2026-12-29: lint type-aware 11, 5 unit fails (icon names, stale assertions, PLAN issue link); full verify + CI proof on quiet tree next · Issue #310 |
 
 ## BACKLOG
 
