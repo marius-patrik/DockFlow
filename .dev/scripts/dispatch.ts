@@ -18,10 +18,14 @@
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { admissionDecision, classifyBranches, refillDecision } from './branch-hygiene-classify';
-import { admissionDecision as pileAdmissionDecision, WIP_LIMIT } from './landing-policy';
 import { evaluateLoad, parseLoadThresholds, readLoadSample } from './load-aware';
 
 const root = path.resolve(import.meta.dir, '../..');
+/** Unlanded tips + dirty worktrees cap for new production slices.
+ * Landing itself is the land-queue daemon merging slice branches
+ * into dev serially and pushing dev directly (.agents/AGENTS.md
+ * § Landing); admission never keys off a ready-PR pile. */
+const WIP_LIMIT = 24;
 // Capacity check (2026-12-28 21:23): --check delegates to the
 // watchdog — exit 1 with refill assignments while running < cap.
 if (process.argv[2] === '--check') {
@@ -43,7 +47,7 @@ const prBase = stackOn ?? 'dev';
 // Admission (2026-12-28 16:57): production starts while
 // batches land; waiting for drain is not a mechanism. Pile size is
 // informational. Cap only by load headroom + CI queue depth; every
-// slice is auto-assigned to the next land batch. --check prints the
+// slice lands via the land-queue daemon. --check prints the
 // admission/refill decision as JSON (hygiene/cron refill check,
 // exit 0 admit/refill, 75 wait) without claiming a slot.
 const checkOnly = task === '--check';
@@ -158,40 +162,6 @@ let admission: ReturnType<typeof admissionDecision>;
       `dispatch: wait — WIP ${admission.wip} (tips ${tips.length} + dirty ${dirtyCount}) >= limit ${wipLimit}`,
     );
     process.exit(75);
-  }
-  // Admission freeze (lever C, ADR-0036): at mega ready-PR pile size
-  // new production slices only grow the invalidation blast radius,
-  // on top of the load/CI admission above. Integration tasks always
-  // dispatch; gh failure fails open with a warning (offline dispatch).
-  // Escape: DOCKFLOW_ALLOW_OVER_WIP=1 (record why in PLAN).
-  if (!process.env.DOCKFLOW_ALLOW_OVER_WIP) {
-    const gh = Bun.spawnSync(
-      [
-        'gh',
-        'pr',
-        'list',
-        '--base',
-        'dev',
-        '--state',
-        'open',
-        '--json',
-        'isDraft',
-        '--limit',
-        '200',
-      ],
-      { cwd: root, stdout: 'pipe', stderr: 'pipe' },
-    );
-    if (gh.exitCode === 0) {
-      const prs = JSON.parse(gh.stdout.toString()) as { isDraft: boolean }[];
-      const ready = prs.filter((pr) => !pr.isDraft).length;
-      const pile = pileAdmissionDecision({ readyPrs: ready, slug: task });
-      if (!pile.allowed) {
-        console.error(`dispatch: ${pile.reason}`);
-        process.exit(1);
-      }
-    } else {
-      console.error('dispatch: WARNING ready-PR count unavailable (gh), pile gate skipped');
-    }
   }
 }
 

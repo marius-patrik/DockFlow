@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { planAutoMerge } from '../../scripts/branch-hygiene-classify';
 import { freezeAllowsBranch, freezeAllowsPr, parseClientFreeze } from '../../scripts/client-freeze';
 
 const freeze = parseClientFreeze(
@@ -57,22 +56,5 @@ describe('client-working freeze', () => {
     expect(freezeAllowsBranch('agent/p0-ux-wave-land', freeze)).toBe(true);
     expect(freezeAllowsBranch('agent/console-errors-desktop', freeze)).toBe(true);
     expect(freezeAllowsBranch('agent/p0-anyone-invite-102', freeze)).toBe(false);
-  });
-
-  test('hygiene plan: batches stay armed, re-armed feature/held disarmed', () => {
-    const armed = { autoMergeRequest: { enabledAt: 'x' } };
-    expect(
-      planAutoMerge({
-        freeze,
-        prs: [
-          pr({ number: 576, headRefName: 'agent/p0-ux-wave-land', ...armed }),
-          pr({ number: 587, headRefName: 'agent/coordinator-land-trackb-1612', ...armed }),
-          pr({ number: 596, headRefName: 'agent/p0-anyone-invite-102', ...armed }),
-          pr({ number: 600, headRefName: 'agent/p0-ux56-forms', ...armed }),
-          pr({ number: 601, headRefName: 'agent/p0-new-feature' }),
-          pr({ number: 602, title: 'fix(client): blank panel' }),
-        ],
-      }),
-    ).toEqual({ arm: [602], disarm: [596, 600] });
   });
 });

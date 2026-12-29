@@ -9,8 +9,6 @@
  * agent branch at the dev tip is an ancestor of dev with no commits
  * of its own, and deleting it only makes local sync resurrect it.
  */
-import { type ClientFreeze, freezeAllowsPr, isBatchBranch, NO_FREEZE } from './client-freeze';
-import { stackRootsToArm } from './pr-stack';
 
 export const PROTECTED_BRANCHES = new Set(['dev', 'main', 'master']);
 
@@ -27,7 +25,7 @@ export interface BranchInfo {
 export interface Classification {
   deletableMerged: string[];
   deletableAncestor: string[];
-  /** Unmerged branch tips with no descendant: need a PR / landing. */
+  /** Unmerged branch tips with no descendant: awaiting the land queue. */
   tips: string[];
   kept: string[];
 }
@@ -129,123 +127,14 @@ export function syncExclusions(result: Classification): Set<string> {
   return new Set([...result.deletableMerged, ...result.deletableAncestor]);
 }
 
-/** land-all batch PRs: arming them is land-all's own safety net. */
-export const isBatchPr = (headRefName: string | undefined): boolean => isBatchBranch(headRefName);
-
-export interface AutoMergePr {
-  number: number;
-  headRefName?: string;
-  baseRefName: string;
-  isDraft: boolean;
-  labels: { name: string }[];
-  autoMergeRequest: unknown;
-  mergeStateStatus?: string | undefined;
-  title?: string;
-  /** Fork/outside PR: never auto-merge; the owner approves any outside PR (2026-12-29). */
-  isExternal?: boolean;
-}
-
-/**
- * How landable a regular PR is right now, from mergeStateStatus.
- * CLEAN/HAS_HOOKS can merge the moment armed; UNSTABLE/BLOCKED are
- * up to date and merge when pending required checks pass; UNKNOWN
- * is GitHub still computing. BEHIND/DIRTY can never merge under
- * strict protection until the branch is updated (new head, new CI),
- * so arming them only churns — they are never the keeper.
- */
-export function mergeableTier(mergeStateStatus: string | undefined): number {
-  switch (mergeStateStatus) {
-    case 'CLEAN':
-    case 'HAS_HOOKS':
-      return 0;
-    case 'UNSTABLE':
-    case 'BLOCKED':
-      return 1;
-    case 'UNKNOWN':
-    case undefined:
-      return 2;
-    default: // BEHIND, DIRTY, DRAFT, anything new: not landable as-is
-      return 3;
-  }
-}
-
-/**
- * Auto-merge plan (landing efficiency, 2026-12-28: 87 armed PRs
- * under strict protection — only the PR containing the dev tip can
- * ever merge, the rest just churn merge attempts and queue noise).
- * Keep armed: every eligible land-all batch PR (batch landing is
- * the mechanism that drains the pile, and an armed batch PR still
- * lands if the land-all process dies), the bottom PR of every PR
- * stack (each independent stream drains bottom-up; children are
- * never armed — auto-merge would merge them into their parent
- * branch), plus ONE regular PR — the oldest landable one
- * (mergeableTier, then lowest number), not merely the oldest,
- * which is usually BEHIND/DIRTY and unlandable.
- * Every other armed regular PR into dev is DISARMED, so the pile
- * armed before the cap existed drains instead of staying armed
- * forever. Hygiene runs every 30 min and on dev push, so the
- * single slot refills as PRs land; everything else lands via
- * land-all batches. PRs into other bases are never touched.
- */
-export function planAutoMerge(input: { prs: AutoMergePr[]; freeze?: ClientFreeze }): {
-  arm: number[];
-  disarm: number[];
-} {
-  const freeze = input.freeze ?? NO_FREEZE;
-  // Client-working freeze: only batch + fix/process/client PRs
-  // are eligible; feature/held PRs are never armed and are
-  // disarmed below if anything re-armed them.
-  const eligible = (pr: AutoMergePr) =>
-    pr.baseRefName === 'dev' &&
-    !pr.isExternal &&
-    !pr.isDraft &&
-    freezeAllowsPr(pr, freeze) &&
-    !pr.labels.some((l) => l.name === 'hold' || l.name === 'no-auto-merge');
-  const keeper = input.prs
-    .filter((pr) => eligible(pr) && !isBatchPr(pr.headRefName))
-    .filter((pr) => mergeableTier(pr.mergeStateStatus) < 3)
-    .sort(
-      (a, b) =>
-        mergeableTier(a.mergeStateStatus) - mergeableTier(b.mergeStateStatus) ||
-        a.number - b.number,
-    )[0];
-  const stackRoots = new Set(
-    stackRootsToArm(
-      input.prs.filter(
-        (pr): pr is AutoMergePr & { headRefName: string } => pr.headRefName !== undefined,
-      ),
-    ).map((pr) => pr.number),
-  );
-  const keepArmed = (pr: AutoMergePr) =>
-    (isBatchPr(pr.headRefName) && eligible(pr)) ||
-    pr.number === keeper?.number ||
-    (stackRoots.has(pr.number) && eligible(pr) && mergeableTier(pr.mergeStateStatus) < 3);
-  const arm = input.prs
-    .filter((pr) => eligible(pr) && !pr.autoMergeRequest)
-    .filter((pr) => keepArmed(pr))
-    .map((pr) => pr.number)
-    .sort((a, b) => a - b);
-  const disarm = input.prs
-    .filter((pr) => pr.baseRefName === 'dev' && pr.autoMergeRequest)
-    .filter((pr) => !keepArmed(pr))
-    .map((pr) => pr.number)
-    .sort((a, b) => a - b);
-  return { arm, disarm };
-}
-
-/** Ready PRs hygiene should arm auto-merge on (see planAutoMerge). */
-export function selectAutoMerge(input: { prs: AutoMergePr[]; freeze?: ClientFreeze }): number[] {
-  return planAutoMerge(input).arm;
-}
-
 /**
  * Admission (2026-12-28 16:57: waiting for the pile to drain
  * does not get it done faster): production starts while batches
  * land. The pile (unlanded tips + dirty) is informational, never a
  * blocker; admission is capped only by machine load headroom and
- * CI queue depth. Integration tasks always dispatch. Every new
- * slice is auto-assigned to the next land batch (land-all picks up
- * unmerged tips), so production never waits for a drain.
+ * CI queue depth. Integration tasks always dispatch. Every pushed
+ * slice branch is enqueued for the land-queue daemon, so production
+ * never waits for a drain.
  */
 export function admissionDecision(input: {
   slug: string;
@@ -258,7 +147,7 @@ export function admissionDecision(input: {
   dirty: number;
 }): { allowed: boolean; wip: number; batch: string; reason: string } {
   const wip = input.tips + input.dirty;
-  const batch = 'next-land-batch';
+  const batch = 'land-queue';
   if (/land|cleanup|hygiene|merge|sync/.test(input.slug)) {
     return { allowed: true, wip, batch, reason: 'integration task' };
   }
@@ -314,81 +203,6 @@ export function wipDecision(input: { tips: number; dirty: number; limit: number;
 } {
   const wip = input.tips + input.dirty;
   return { allowed: true, wip, reason: `pile ${wip} informational (admission by load/CI)` };
-}
-
-export interface BatchStack {
-  branch: string;
-  /** Constituent head sha recorded by land-all at batch build. */
-  sha?: string | undefined;
-}
-
-/** Parse the `Stacks:` list land-all writes into a batch PR body. */
-export function parseBatchStacks(body: string): BatchStack[] {
-  const out: BatchStack[] = [];
-  for (const line of body.split('\n')) {
-    const m = line.match(/^-\s+(\S+)(?:\s+@\s+([0-9a-f]{7,40}))?\s*$/);
-    if (m?.[1]) out.push({ branch: m[1], sha: m[2] });
-  }
-  return out;
-}
-
-export interface SupersededPr {
-  number: number;
-  headRefName: string;
-  headSha: string;
-  labels: { name: string }[];
-}
-
-/**
- * Superseded-close plan (2026-12-28: "close superseded now
- * no? and it should be automatic"). A constituent PR closes itself
- * once its content is in dev, proven mechanically — never by title
- * or age: its head sha is the exact sha a merged batch recorded,
- * its head is already an ancestor of the base, or every non-merge
- * commit is patch-equivalent in the base (`git cherry` clean) and
- * it was a merged batch's constituent (or a leftover batch branch
- * itself). A constituent that advanced after its batch merged has
- * new work and stays open; `hold`/`no-auto-merge` opts out.
- */
-export function planSupersededClose(input: {
-  openPrs: SupersededPr[];
-  mergedBatches: { number: number; stacks: BatchStack[] }[];
-  /** Open PR numbers whose head is an ancestor of the base. */
-  ancestorOfBase: Set<number>;
-  /** Open PR numbers with no patch-new commit vs the base. */
-  patchEquivalent: Set<number>;
-  dirty: Set<string>;
-}): { number: number; headRefName: string; reason: string }[] {
-  const recorded = new Map<string, { batch: number; sha?: string | undefined }>();
-  for (const b of input.mergedBatches)
-    for (const s of b.stacks) recorded.set(s.branch, { batch: b.number, sha: s.sha });
-  const out: { number: number; headRefName: string; reason: string }[] = [];
-  for (const pr of input.openPrs) {
-    if (pr.labels.some((l) => l.name === 'hold' || l.name === 'no-auto-merge')) continue;
-    if (input.dirty.has(pr.headRefName)) continue;
-    const rec = recorded.get(pr.headRefName);
-    if (rec?.sha && rec.sha === pr.headSha)
-      out.push({
-        number: pr.number,
-        headRefName: pr.headRefName,
-        reason: `constituent of merged batch #${rec.batch} at recorded head`,
-      });
-    else if (input.ancestorOfBase.has(pr.number))
-      out.push({
-        number: pr.number,
-        headRefName: pr.headRefName,
-        reason: 'head already merged into base',
-      });
-    else if (input.patchEquivalent.has(pr.number) && (rec || isBatchPr(pr.headRefName)))
-      out.push({
-        number: pr.number,
-        headRefName: pr.headRefName,
-        reason: rec
-          ? `constituent of merged batch #${rec.batch}, patch-equivalent in base`
-          : 'leftover batch branch, patch-equivalent in base',
-      });
-  }
-  return out.sort((a, b) => a.number - b.number);
 }
 
 /** Tips with no commit for `staleHours`: forgotten-work alarm. */

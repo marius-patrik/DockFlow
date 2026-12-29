@@ -1,7 +1,11 @@
 /**
- * Automatic branch cleanup / landing / sync (2026-12-28:
- * "we dont want to do this again so make it so this will be
- * automatic from now on" — after 341 branches piled up).
+ * Automatic branch cleanup / sync. Landing is the land-queue
+ * daemon merging pushed slice branches into dev serially and
+ * pushing dev directly (.agents/AGENTS.md § Landing); hygiene
+ * never creates, arms or closes PRs — PRs exist only for
+ * dev->main promotion, external contributions and risky changes
+ * needing review, and their head/base branches are protected
+ * from deletion here.
  *
  * Runs itself: .github/workflows/branch-hygiene.yml every 30 min
  * (remote side) + .dev/ops/systemd/dockflow-branch-hygiene.timer every
@@ -10,8 +14,7 @@
  *   bun run branches:hygiene --apply    # local + remote
  *   bun run branches:hygiene --apply --remote-only   # CI mode
  *   bun run branches:hygiene --apply --local-only
- * Flags: --min-age-minutes N (default 30), --no-fetch,
- *        --no-prs (skip draft-PR creation + auto-merge enabling)
+ * Flags: --min-age-minutes N (default 30), --no-fetch
  *
  * Each run, in order:
  *   1. fetch --prune; inventory local/remote branches, open PRs,
@@ -22,38 +25,15 @@
  *      deletable branches are excluded from sync so a merged
  *      local-only branch is never pushed back to GitHub;
  *   3. delete branches whose commits all survive elsewhere:
- *      merged-PR head at the merged oid (any base, stack parents
- *      included), merged into dev/main, ancestor of a descendant
- *      tip, or duplicate tip — local (clean worktree removed
- *      first) and remote, batched. Protected (dev/main), open-PR
- *      head/base, dirty and current branches are never deleted;
- *      merely-merged/ancestor deletion waits --min-age-minutes so
- *      a fresh branch at the dev tip or a just-finished slice is
- *      not evicted mid-handoff;
- *   4. every remaining unmerged tip older than the age gate with
- *      no open PR gets a DRAFT PR into dev (or onto its stacked
- *      parent PR) — orphan branches cannot be forgotten, and
- *      draft means unfinished work never lands itself;
- *   5. superseded constituent PRs of merged batches close
- *      automatically (recorded head sha / ancestor / patch-
- *      equivalent proof, planSupersededClose) and their clean
- *      branch/worktree is deleted in the same run;
- *   6. PR stacks (.dev/scripts/pr-stack.ts): orphan stack children whose
- *      parent merged away are retargeted to dev, becoming roots;
- *   7. auto-merge arming is capped (landing efficiency): every
- *      eligible land-all batch PR, the bottom PR of every stack
- *      (independent streams drain bottom-up; children never armed),
- *      plus at most the oldest ready PR into dev (merge commit,
- *      never squash; hold/no-auto-merge opts out) — arming the
- *      whole pile under strict protection only churns, land-all
- *      batches drain the rest.
- *      During the client-working freeze (.agents/freeze.json
- *      active) only batch + fix/process/client PRs arm;
- *      feature/held PRs are disarmed if re-armed
- *      (.dev/scripts/client-freeze.ts).
- *
- * Ready signal = PR marked ready-for-review. That is the one
- * human/agent action left; everything else is automatic.
+ *      merged-PR head at the merged oid (any base), merged into
+ *      dev/main, ancestor of a descendant tip, or duplicate tip —
+ *      local (clean worktree removed first) and remote, batched.
+ *      Protected (dev/main), open-PR head/base, dirty and current
+ *      branches are never deleted; merely-merged/ancestor
+ *      deletion waits --min-age-minutes so a fresh branch at the
+ *      dev tip or a just-finished slice is not evicted mid-handoff;
+ *   4. report the remaining unmerged tips (awaiting the land
+ *      queue) and the WIP pile, stale tips included.
  * Exit code is non-zero if any action failed (others still run).
  */
 import { existsSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -61,25 +41,18 @@ import path from 'node:path';
 import {
   type BranchInfo,
   classifyBranches,
-  isBatchPr,
   PROTECTED_BRANCHES,
-  parseBatchStacks,
-  planAutoMerge,
-  planSupersededClose,
   staleTips,
   syncExclusions,
   wipDecision,
 } from './branch-hygiene-classify';
-import { loadClientFreeze } from './client-freeze';
 import { restPrToPr, withRateLimitBackoff } from './landing-automation';
-import { buildStackGraph, retargetPlan } from './pr-stack';
 
 const root = path.resolve(import.meta.dir, '../..');
 const args = process.argv.slice(2);
 const apply = args.includes('--apply');
 const remoteOnly = args.includes('--remote-only');
 const localOnly = args.includes('--local-only');
-const noPrs = args.includes('--no-prs');
 const opt = (name: string) => {
   const i = args.indexOf(name);
   return i >= 0 ? args[i + 1] : undefined;
@@ -113,9 +86,6 @@ async function run(
   return { code, out: out + err };
 }
 
-const ghRun = (ghArgs: string[]) =>
-  withRateLimitBackoff(() => run(['gh', ...ghArgs]), { log: (m) => console.log(m) });
-
 async function gitLines(gitArgs: string[]): Promise<string[]> {
   const r = await run(['git', ...gitArgs]);
   if (r.code !== 0) throw new Error(`git ${gitArgs.join(' ')}: ${r.out.trim()}`);
@@ -141,16 +111,8 @@ const chunk = <T>(items: T[], size: number): T[][] => {
 };
 
 interface Pr {
-  number: number;
   headRefName: string;
-  headRefOid: string;
   baseRefName: string;
-  isDraft: boolean;
-  labels: { name: string }[];
-  autoMergeRequest: unknown;
-  mergeStateStatus?: string | undefined;
-  title?: string;
-  isExternal?: boolean;
 }
 
 async function openPrs(): Promise<Pr[]> {
@@ -461,214 +423,6 @@ async function deleteBranches(
   }
 }
 
-/** A draft PR that already exists (created since the open-PR list
- * was fetched) is the desired end state, not a failure. */
-export function draftPrAlreadyExists(out: string): boolean {
-  return out.includes('a pull request for branch') && out.includes('already exists');
-}
-
-/**
- * Close open PRs whose content already landed via a merged batch.
- * Evidence is mechanical (planSupersededClose); a constituent that
- * advanced after its batch merged stays open. Returns the PRs
- * still open; closed heads are deleted (clean worktree only) so
- * sync/classify cannot resurrect them as orphan tips.
- */
-async function closeSuperseded(prs: Pr[], dirty: Set<string>, wts: Worktree[]): Promise<Pr[]> {
-  const merged = await run([
-    'gh',
-    'pr',
-    'list',
-    '--repo',
-    repoSlug,
-    '--state',
-    'merged',
-    '--limit',
-    '100',
-    '--json',
-    'number,headRefName,body',
-  ]);
-  if (merged.code !== 0) {
-    warnings.push(
-      `superseded-close: cannot list merged batches: ${merged.out.trim().slice(0, 200)}`,
-    );
-    return prs;
-  }
-  const batches = (
-    JSON.parse(merged.out) as { number: number; headRefName: string; body: string }[]
-  )
-    .filter((b) => isBatchPr(b.headRefName))
-    .map((b) => ({ number: b.number, stacks: parseBatchStacks(b.body ?? '') }));
-  const ancestorOfBase = new Set<number>();
-  const patchEquivalent = new Set<number>();
-  await pool(prs, 16, async (pr) => {
-    const head = `origin/${pr.headRefName}`;
-    if ((await run(['git', 'rev-parse', '--verify', '--quiet', head])).code !== 0) return;
-    if (await isAncestor(head, 'origin/dev')) ancestorOfBase.add(pr.number);
-    const cherry = await run(['git', 'cherry', 'origin/dev', head]);
-    if (cherry.code === 0 && !cherry.out.split('\n').some((l) => l.startsWith('+')))
-      patchEquivalent.add(pr.number);
-  });
-  const plan = planSupersededClose({
-    openPrs: prs.map((p) => ({ ...p, headSha: p.headRefOid })),
-    mergedBatches: batches,
-    ancestorOfBase,
-    patchEquivalent,
-    dirty,
-  });
-  console.log(
-    `superseded-close ${apply ? '' : '(dry-run) '}${plan.length}` +
-      (plan.length ? `: ${plan.map((c) => `#${c.number} (${c.reason})`).join(', ')}` : ''),
-  );
-  if (!apply || plan.length === 0) return prs;
-  const closed = new Set<number>();
-  for (const c of plan) {
-    const r = await run([
-      'gh',
-      'pr',
-      'close',
-      String(c.number),
-      '--repo',
-      repoSlug,
-      '--delete-branch',
-      '--comment',
-      `Closed automatically by branch hygiene: superseded — ${c.reason}.`,
-    ]);
-    if (r.code === 0) closed.add(c.number);
-    else warnings.push(`superseded-close #${c.number}: ${r.out.trim().slice(0, 200)}`);
-  }
-  const heads = plan.filter((c) => closed.has(c.number)).map((c) => c.headRefName);
-  if (heads.length) {
-    const [local, remote] = await Promise.all([refs('refs/heads'), refs('refs/remotes/origin')]);
-    await deleteBranches(heads, local, remote, wts);
-  }
-  return prs.filter((p) => !closed.has(p.number));
-}
-
-async function ensureDraftPrs(
-  tips: string[],
-  branches: BranchInfo[],
-  prs: Pr[],
-  remote: Map<string, Ref>,
-) {
-  const prHeads = new Set(prs.map((p) => p.headRefName));
-  const byName = new Map(branches.map((b) => [b.name, b]));
-  const now = Date.now() / 1000;
-  const orphans = tips.filter(
-    (name) =>
-      remote.has(name) &&
-      !name.startsWith('df-main/') &&
-      !prHeads.has(name) &&
-      now - (byName.get(name)?.committerUnix ?? 0) >= minAgeMinutes * 60,
-  );
-  console.log(
-    `orphan tips needing draft PR: ${orphans.length}${orphans.length ? ` (${orphans.join(', ')})` : ''}`,
-  );
-  if (!apply || orphans.length === 0) return;
-  for (const name of orphans) {
-    // Stacked parent: deepest open-PR head contained in this tip.
-    let base = 'dev';
-    let bestAhead = -1;
-    for (const pr of prs) {
-      if (pr.headRefName === name || !remote.has(pr.headRefName)) continue;
-      if (!(await isAncestor(`origin/${pr.headRefName}`, `origin/${name}`))) continue;
-      const ahead = Number(
-        (
-          await gitLines(['rev-list', '--count', `origin/dev..origin/${pr.headRefName}`]).catch(
-            () => ['0'],
-          )
-        )[0],
-      );
-      if (ahead > bestAhead) {
-        bestAhead = ahead;
-        base = pr.headRefName;
-      }
-    }
-    const subject =
-      (await gitLines(['log', '-1', '--format=%s', `origin/${name}`]).catch(() => []))[0] ?? name;
-    const r = await ghRun([
-      'pr',
-      'create',
-      '--repo',
-      repoSlug,
-      '--draft',
-      '--base',
-      base,
-      '--head',
-      name,
-      '--title',
-      subject.slice(0, 120),
-      '--body',
-      'Opened automatically by branch hygiene so this tip cannot be forgotten. ' +
-        'Mark ready for review to land it (auto-merge then applies); ' +
-        'label `hold` to keep it out of auto-merge.',
-    ]);
-    if (r.code !== 0 && !draftPrAlreadyExists(r.out)) {
-      errors.push(`draft PR ${name}: ${r.out.trim().slice(0, 200)}`);
-    } else console.log(`draft PR present: ${name} -> ${base}`);
-  }
-}
-
-/** Stack children whose parent merged away become dev roots. */
-async function retargetOrphans(prs: Pr[]) {
-  const graph = buildStackGraph(prs);
-  const plan = retargetPlan(prs, new Set(graph.orphans.map((o) => o.baseRefName)));
-  for (const step of plan)
-    console.log(`stack retarget: #${step.number} ${step.headRefName} ${step.from} -> ${step.to}`);
-  if (!apply) return;
-  for (const step of plan) {
-    const r = await run([
-      'gh',
-      'pr',
-      'edit',
-      String(step.number),
-      '--repo',
-      repoSlug,
-      '--base',
-      step.to,
-    ]);
-    if (r.code !== 0) errors.push(`stack retarget #${step.number}: ${r.out.trim().slice(0, 200)}`);
-    else {
-      const pr = prs.find((p) => p.number === step.number);
-      if (pr) pr.baseRefName = step.to;
-    }
-  }
-}
-
-async function enableAutoMerge(prs: Pr[]) {
-  const freeze = loadClientFreeze(root);
-  if (freeze.active)
-    console.log(
-      `client-working freeze ACTIVE (.agents/freeze.json): arming only batch + fix/process/client PRs; ` +
-        `held ${freeze.heldPrNumbers.map((n) => `#${n}`).join(', ') || 'none'} disarmed if re-armed`,
-    );
-  const { arm, disarm } = planAutoMerge({ prs, freeze });
-  console.log(
-    `auto-merge: arm ${arm.length}${arm.length ? ` (${arm.map((n) => `#${n}`).join(', ')})` : ''}` +
-      ` (batch PRs + oldest landable), disarm excess ${disarm.length}` +
-      `${
-        disarm.length
-          ? ` (${disarm
-              .slice(0, 20)
-              .map((n) => `#${n}`)
-              .join(', ')}${disarm.length > 20 ? ', …' : ''})`
-          : ''
-      }`,
-  );
-  if (!apply) return;
-  // Pooled: disarming the pre-cap pile (87 armed) serially would
-  // take minutes of gh round-trips every hygiene run.
-  await pool(disarm, 8, async (n) => {
-    const r = await ghRun(['pr', 'merge', String(n), '--repo', repoSlug, '--disable-auto']);
-    // A PR that merged/closed mid-run is the goal state, not an error.
-    if (r.code !== 0) warnings.push(`disarm auto-merge #${n}: ${r.out.trim().slice(0, 200)}`);
-  });
-  await pool(arm, 8, async (n) => {
-    const r = await ghRun(['pr', 'merge', String(n), '--repo', repoSlug, '--auto', '--merge']);
-    if (r.code !== 0) errors.push(`auto-merge #${n}: ${r.out.trim().slice(0, 200)}`);
-  });
-}
-
 function reportWip(tips: string[], branches: BranchInfo[], dirty: Set<string>) {
   const wip = wipDecision({ tips: tips.length, dirty: dirty.size, limit: 0, slug: 'report' });
   const stale = staleTips(branches, tips, Math.floor(Date.now() / 1000));
@@ -711,7 +465,7 @@ async function main() {
       }
       if (fetch.code !== 0) throw new Error(`fetch failed: ${fetch.out.trim()}`);
     }
-    let prs = await openPrs();
+    const prs = await openPrs();
     const wts = remoteOnly ? [] : await worktrees();
     const dirty = new Set(
       wts.filter((w) => (w.dirty || w.locked) && w.branch).map((w) => w.branch as string),
@@ -722,7 +476,6 @@ async function main() {
         `${localOnly ? ' local-only' : ''} open PRs=${prs.length} dirty=${dirty.size} min-age=${minAgeMinutes}m`,
     );
 
-    if (!noPrs && !localOnly) prs = await closeSuperseded(prs, dirty, wts);
     let diverged = new Set<string>();
     if (!remoteOnly) {
       const [local, remote] = await Promise.all([refs('refs/heads'), refs('refs/remotes/origin')]);
@@ -751,7 +504,7 @@ async function main() {
     if (!remoteOnly) {
       await sync(local, remote, dirty, syncExclusions(result));
       if (apply) {
-        // Refresh refs so delete/draft-PR steps see what sync pushed.
+        // Refresh refs so the delete step sees what sync pushed.
         await run(['git', 'fetch', '--prune', 'origin', '+refs/heads/*:refs/remotes/origin/*']);
         [local, remote] = await Promise.all([refs('refs/heads'), refs('refs/remotes/origin')]);
       }
@@ -762,11 +515,10 @@ async function main() {
       remote,
       wts,
     );
-    if (!noPrs && !localOnly) {
-      await ensureDraftPrs(result.tips, branches, prs, remote);
-      await retargetOrphans(prs);
-      await enableAutoMerge(prs);
-    }
+    console.log(
+      `tips awaiting land queue: ${result.tips.length}` +
+        (result.tips.length ? ` (${result.tips.join(', ')})` : ''),
+    );
     if (apply) {
       const [l2, r2] = await Promise.all([refs('refs/heads'), refs('refs/remotes/origin')]);
       console.log(`after: local=${l2.size} remote=${r2.size}`);
