@@ -25,5 +25,5 @@ Contract, top-down after slice 34 (history depth merged, dev 607 checked / 142 o
 Engine `src/lib/cad/viewport-interaction.ts` (pure, server-side processing
 per architecture rule), procedures on `cad.viewport.*` (auto-MCP), panel
 surface in `ViewportSection`, EN/CS/SK i18n, unit tests
-`tests/unit/cad-viewport-interaction.test.ts`, requirements/TODO/requests updated
+`.dev/tests/unit/cad-viewport-interaction.test.ts`, requirements/TODO/requests updated
 same change. Form follows function.

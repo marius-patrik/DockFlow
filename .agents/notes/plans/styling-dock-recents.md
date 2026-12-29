@@ -39,6 +39,6 @@ taskbar labels off).
 
 ## Verification
 
-Unit tests `tests/unit/dock-recents.test.ts`: recents ordering/cap/
+Unit tests `.dev/tests/unit/dock-recents.test.ts`: recents ordering/cap/
 junk, separator matrix, labels mode legacy booleans + when-full
 fit/full boundary, settings schema/defaults/profile data.

@@ -235,7 +235,7 @@ groups/floating/serialisation compatibility; a WM library for floating
     boundaries cumulatively so parts+gaps sum to the area exactly;
     nested BSP/spiral no longer drift past the edge, spiral tail
     never negative (gap shrinks in tiny areas). Invariant test
-    `tests/unit/tiling-rects-exact.test.ts` (9 layouts x counts
+    `.dev/tests/unit/tiling-rects-exact.test.ts` (9 layouts x counts
     1-24 x gaps x odd areas).
 14. Next: multi-monitor/Tauri native window parity when desktop
     build lands.

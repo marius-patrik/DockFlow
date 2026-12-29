@@ -137,7 +137,7 @@ relevant part of this test in the live client, with method/date noted.
 
 ## Slices
 
-0. Verify parity counter includes `vscode` (scripts/verify.ts list).
+0. Verify parity counter includes `vscode` (.dev/scripts/verify.ts list).
 1. Metrics + zero-gap flush shell via settings; geometry assertions.
 2. Dark Modern colour layer complete (§29 keys); colour sampling.
 3. Codicon + Seti icon packs as layers; icon slot audit.

@@ -86,7 +86,7 @@ and theme layers remain the outer customisation layer; a dedicated
 
 ## Verification
 
-`scripts/image-smoke.ts` runs the end-to-end flows (including the
+`.dev/scripts/image-smoke.ts` runs the end-to-end flows (including the
 multi-account collaboration flow), unit tests cover the slice
 engines, and verification matrices check blend modes, adjustments,
 filters, tools, and export formats against reference cases.

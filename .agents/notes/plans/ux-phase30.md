@@ -42,6 +42,6 @@ behaviour.
 
 ## Verification
 
-Unit tests (`tests/unit/form-errors.test.ts`): collection filters
+Unit tests (`.dev/tests/unit/form-errors.test.ts`): collection filters
 null/blank messages, preserves field order, trims, de-duplicates by
 field; first-error selection incl. the valid-form null case.

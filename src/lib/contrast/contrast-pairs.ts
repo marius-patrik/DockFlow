@@ -5,7 +5,7 @@
  * itself, else `--background`. Text pairs must meet WCAG AA 4.5:1;
  * inactive/muted/placeholder/disabled tiers and the focus ring meet 3:1.
  * The same declaration drives the theme-editor warnings and the verify
- * audit (`scripts/contrast-audit.ts`), so the two never disagree.
+ * audit (`.dev/scripts/contrast-audit.ts`), so the two never disagree.
  */
 export interface ContrastPair {
   foreground: string;

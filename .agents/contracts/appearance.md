@@ -80,10 +80,10 @@ choices, never product doctrine.
 
 ## Verification
 
-- `scripts/theme-stack-smoke.ts`, `scripts/theme-var-usage.ts`,
-  `scripts/theme-drift.ts` and `scripts/settings-dead-keys.ts` check
+- `.dev/scripts/theme-stack-smoke.ts`, `.dev/scripts/theme-var-usage.ts`,
+  `.dev/scripts/theme-drift.ts` and `.dev/scripts/settings-dead-keys.ts` check
   the registry, usage and live consumers; unit tests run under
-  `bun test tests/unit`.
+  `bun test ./.dev/tests/unit`.
 - The signed-in client smoke renders the panel with a clean console;
   UI changes carry screenshots across profiles.
 

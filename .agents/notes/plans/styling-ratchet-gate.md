@@ -2,9 +2,9 @@
 
 Audit at dev `ebd8889e` (2026-12-28). Scope: `src/**.{ts,tsx,css}`
 minus vendored `hairline/` + `react-bits/` and i18n copy
-(2,061 files, 458 tsx). Gate: `scripts/styling-ratchet.ts`, wired
-into `scripts/verify.ts` next to the quality ratchets; baseline
-`scripts/styling-ratchet-baseline.json` only shrinks
+(2,061 files, 458 tsx). Gate: `.dev/scripts/styling-ratchet.ts`, wired
+into `.dev/scripts/verify.ts` next to the quality ratchets; baseline
+`.dev/scripts/styling-ratchet-baseline.json` only shrinks
 (`--write-baseline` refuses to raise any count).
 
 ## What is already DRY
@@ -94,7 +94,7 @@ decrease = warn to shrink baseline, baseline never raises):
 
 Legal forms are never counted: token utilities, `var(--…)` /
 `calc()` over tokens, `size-(--icon-size…)`. Comment lines exempt
-(same convention as `scripts/ratchets.ts`, whose shell-only
+(same convention as `.dev/scripts/ratchets.ts`, whose shell-only
 `shellArbitraryPx` this complements repo-wide). Known limits:
 regex-based (no AST), `size={expr}` and template-literal classes
 escape counting, document-content font sizes are ratcheted rather

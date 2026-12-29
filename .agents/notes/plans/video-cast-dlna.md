@@ -100,11 +100,11 @@ casts the current file with the auto profile (fallback transcode).
 
 ## Verification
 
-Unit tests `tests/unit/video-cast.test.ts` (SSDP build/classify/dedupe,
+Unit tests `.dev/tests/unit/video-cast.test.ts` (SSDP build/classify/dedupe,
 SOAP builders/parsers/fault, sink parsing, playback decision matrix,
 device description + DIDL browse round-trip through the slice-15
 `parseDidlLite`, mime/class mapping). Smoke additions in
-`scripts/video-smoke.ts`: procedure presence + MCP projection, SSDP
+`.dev/scripts/video-smoke.ts`: procedure presence + MCP projection, SSDP
 discover returns cleanly (empty on the VM is fine), DLNA share token
 lifecycle against the HTTP handler with a fixture library row is
 covered at handler level where DB is available, else token refusal.

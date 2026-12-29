@@ -52,7 +52,7 @@ to the stock default, never throws.
 
 ## Verification
 
-Unit tests `tests/unit/vscode-settings-batch3.test.ts`: resolvers,
+Unit tests `.dev/tests/unit/vscode-settings-batch3.test.ts`: resolvers,
 preferred-theme mode inference, hot-exit prompt predicate,
 schema/defaults/theme-managed contract for all six keys. Biome
 error-level clean on touched files, bun-build syntax on touched

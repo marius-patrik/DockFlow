@@ -11,7 +11,7 @@
 
 - TODO row / issue:
 - Base branch: `dev` (promotion PRs: `main`)
-- Risk tier (`bun scripts/risk-tier.ts`, see `.agents/AGENTS.md`):
+- Risk tier (`bun .dev/scripts/risk-tier.ts`, see `.agents/AGENTS.md`):
 
 ## Scope
 

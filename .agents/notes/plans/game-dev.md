@@ -86,7 +86,7 @@ my-game/
   prefabs/*.prefab.yaml
   assets/                   # source assets, untouched
   assets.meta/*.yaml        # import settings per asset (stable GUIDs)
-  scripts/                  # TypeScript gameplay/tool code
+  .dev/scripts/                  # TypeScript gameplay/tool code
   data/                     # tables, dialogue, quests (YAML/CSV/SQLite)
   resourcepacks/<pack>/     # languages, themes, icons, UI layouts
   build/                    # generated, gitignored
@@ -183,7 +183,7 @@ where formats are proprietary.
 
 ## 9. Play, debug, profile
 
-- Play-in-editor: same runtime, hot reload of scripts/assets/scenes,
+- Play-in-editor: same runtime, hot reload of .dev/scripts/assets/scenes,
   pause/step/slow-motion, entity inspector live-editing.
 - Standalone play window + device/remote play via Remote hosts.
 - Profiler: frame time breakdown (sim/render/physics/audio/UI), draw

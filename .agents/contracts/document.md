@@ -78,7 +78,7 @@ these mechanisms, with no profile special cases.
 
 ## Verification
 
-`scripts/document-smoke.ts` exercises conversion, Typst compile, PDF
+`.dev/scripts/document-smoke.ts` exercises conversion, Typst compile, PDF
 operations, and state round-trips; `bun run verify` covers unit
 tests, format, and screenshots for UI changes. A parity box flips only
 when its clause verifies end-to-end in the live client (ADR-0022).

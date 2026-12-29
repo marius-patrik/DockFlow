@@ -12,7 +12,7 @@ the work list lives in `.agents/PLAN.md`; binding rules live in
 A change that adds a panel or system, or changes its behaviour, API,
 persistence, or configuration, updates its contract in the same
 change. Coverage is gate-tested against the panel registry
-(`tests/unit/contracts-coverage.test.ts`).
+(`.dev/tests/unit/contracts-coverage.test.ts`).
 
 ## Panels
 

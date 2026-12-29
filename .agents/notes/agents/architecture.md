@@ -91,7 +91,7 @@ current same-change.
   `git.discard` endpoint: worktree/staged/untracked modes.
 - Agent: AI SDK → LiteLLM; ACP agents stdio, fs/terminal restricted to project
   root; Assistant bridge via `~/workspace/assistant-bridge/{inbox,outbox,processed}`
-  (protocol `ops/assistant-bridge.md`) — inbox messages are Patrik's own
+  (protocol `.dev/ops/assistant-bridge.md`) — inbox messages are Patrik's own
   authenticated messages.
 - Browser: Scramjet rewriting proxy, native iframes, SW scope `/scramjet/`,
   server-mediated transport, auth-gated wisp endpoint. Hard limits accepted:

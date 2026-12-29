@@ -57,8 +57,8 @@ Preferences → Keychain: `keychain.autoLockMinutes` and
 
 ## Verification
 
-`scripts/keychain-smoke.ts`, `scripts/keychain-bridge-smoke.ts`,
-`scripts/security-smoke.ts`, and `bun run verify`.
+`.dev/scripts/keychain-smoke.ts`, `.dev/scripts/keychain-bridge-smoke.ts`,
+`.dev/scripts/security-smoke.ts`, and `bun run verify`.
 
 ## Links
 

@@ -47,12 +47,12 @@ for round-trip on every registry default of the relevant kinds.
 
 ### Where used
 
-`scripts/theme-var-usage.ts` scans `src/` (vendor dirs excluded) for
+`.dev/scripts/theme-var-usage.ts` scans `src/` (vendor dirs excluded) for
 `var(--name)` consumptions and writes the generated index
 `src/lib/theme-var-usage-data.ts`: per variable, consumption counts by
 area (top-level `src/` segment or `src/index.css`). A unit test
 re-scans and fails when the index is stale, so it stays current;
-regenerate with `bun scripts/theme-var-usage.ts`. The theme editor
+regenerate with `bun .dev/scripts/theme-var-usage.ts`. The theme editor
 row shows the total + areas in a tooltip, plus registry chaining:
 variables whose defaults reference this one (`referencedBy`, derived
 live from the registry). ThemeEditor is lazy-loaded, so the index

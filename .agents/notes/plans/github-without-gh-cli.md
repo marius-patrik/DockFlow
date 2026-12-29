@@ -22,8 +22,8 @@ Three dependency surfaces remain:
 ### 1. Product auth — the big one
 
 `src/server/github-auth.ts` spawns `gh auth login --web` (GH_BIN env,
-default `/usr/bin/gh`, wired through `ops/defaults.sh`,
-`ops/ensure-stack.sh`, `ops/systemd/dockflow-api.service`) with a
+default `/usr/bin/gh`, wired through `.dev/ops/defaults.sh`,
+`.dev/ops/ensure-stack.sh`, `.dev/ops/systemd/dockflow-api.service`) with a
 per-user `GH_CONFIG_DIR`, parses the device code from stdout, polls via
 the gh process, reads the token back with `gh auth token`, disconnects
 with `gh auth logout`. This exists because it needs no OAuth app:
@@ -34,14 +34,14 @@ i18n strings tell the user to install gh when the binary is missing.
 
 ### 2. Repo tooling scripts
 
-- `scripts/land-all.ts`, `scripts/merge-queue.ts`: `gh pr create/merge`
+- `.dev/scripts/land-all.ts`, `.dev/scripts/merge-queue.ts`: `gh pr create/merge`
   (+ Mac-mirror fallback over SSH using the Mac's gh auth).
-- `scripts/branch-hygiene.ts`: `gh pr merge --auto`, PR listing.
-- `scripts/github-sync-branches.ts`: `gh pr list`, `gh auth setup-git`.
-- `scripts/github-push.ts`, `scripts/cleanup-branches.ts`:
+- `.dev/scripts/branch-hygiene.ts`: `gh pr merge --auto`, PR listing.
+- `.dev/scripts/github-sync-branches.ts`: `gh pr list`, `gh auth setup-git`.
+- `.dev/scripts/github-push.ts`, `.dev/scripts/cleanup-branches.ts`:
   `gh auth setup-git`, `gh repo edit`, Mac-mirror gh fallback.
-- `scripts/branch-protection.ts`: `gh api` for protection rules.
-- `scripts/ci-changes.ts`: gh invocation for changed-files/CI queries.
+- `.dev/scripts/branch-protection.ts`: `gh api` for protection rules.
+- `.dev/scripts/ci-changes.ts`: gh invocation for changed-files/CI queries.
 
 All of these are thin wrappers over REST endpoints Octokit already
 covers; the only real service gh provides here is credential storage
@@ -89,20 +89,20 @@ handling, 15-min expiry), code+URL returned to client exactly as
 today, token verified via `GET /user`, scopes from `x-oauth-scopes`,
 stored encrypted in `github_connections` unchanged. Deletes:
 child-process management, stdout parsing, per-user GH_CONFIG_DIR,
-plaintext hosts.yml, GH_BIN plumbing in ops/systemd, gh-missing i18n.
+plaintext hosts.yml, GH_BIN plumbing in .dev/ops/systemd, gh-missing i18n.
 GHES: device endpoints are host-relative, keep `github-enterprise`
 helpers. Fail-closed: expired/denied/slow_down surface as states,
 never a half-connected row.
 
 ### Scripts
 
-One shared `scripts/github-api.ts` (Octokit, already a dependency):
+One shared `.dev/scripts/github-api.ts` (Octokit, already a dependency):
 token resolution order `GH_TOKEN`/`GITHUB_TOKEN` env → Dockflow
 connection token is product data, not tooling, so tooling uses env or
 a token file under `~/.config/dockflow/` (0600), never the DB.
 Replace per script: PR create/merge/list, repo edit, protection API,
 compare, release ops. Git push credential: `git credential` helper
-script shipped in repo (`scripts/git-credential-dockflow.ts`) reading
+script shipped in repo (`.dev/scripts/git-credential-dockflow.ts`) reading
 the same token source, replacing `gh auth setup-git`; HTTPS remote
 with `x-access-token`. Mac-mirror fallbacks deleted once VM/desktop
 token path is verified — no SSH-to-Mac for GitHub operations.
@@ -119,7 +119,7 @@ where release upload needs it.
 
 ## Migration order (each step shippable, PR to dev)
 
-1. `scripts/github-api.ts` + token resolution + credential helper;
+1. `.dev/scripts/github-api.ts` + token resolution + credential helper;
    switch read-only scripts first (sync-branches list, ci-changes).
 2. Write scripts: land-all, merge-queue, branch-hygiene,
    cleanup-branches, github-push, branch-protection; delete
@@ -130,7 +130,7 @@ where release upload needs it.
    GH_BIN ops plumbing, i18n strings. Existing connections untouched
    (token format identical).
 5. Gate: verify/ratchet fails if `gh` is spawned anywhere in
-   src/scripts/ops/workflows (allowlist: docs, copyable clone text,
+   src/.dev/scripts/.dev/ops/workflows (allowlist: docs, copyable clone text,
    secret-scan regex). Update AGENTS/PRD/ops README same change.
 
 ## Risks

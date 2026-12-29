@@ -56,7 +56,7 @@ with an existing name is only discovered on submit.
 
 ## Verification
 
-Unit tests (`tests/unit/smart-defaults.test.ts`): slug folding,
+Unit tests (`.dev/tests/unit/smart-defaults.test.ts`): slug folding,
 uniquify numbering/case/skips, majority extension + tie-break +
 active-file fallback + collision, folder naming, branch prefix
 styles (conventional, repo style, changed-path, fallback) +

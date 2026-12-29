@@ -3,7 +3,7 @@
  * docs/plans/music-app.md): diacritics-insensitive in-library search,
  * sorting, album/artist grouping, library statistics, LRC synced-lyrics
  * parsing and playlist export. Shared by the panel, the server
- * statistics procedure and scripts/music-library-smoke.ts.
+ * statistics procedure and .dev/scripts/music-library-smoke.ts.
  */
 import { deriveSortName } from './music-metadata-depth/derive-sort-name';
 import { normalizeExtendedMetadata } from './music-metadata-depth/normalize-extended-metadata';

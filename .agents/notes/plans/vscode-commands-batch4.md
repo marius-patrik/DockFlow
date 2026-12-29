@@ -80,7 +80,7 @@ Snippets/sync/updates are unbound in VS Code and stay unbound.
 
 ## Verification
 
-Unit tests `tests/unit/vscode-commands-batch4.test.ts`: task/snippet/
+Unit tests `.dev/tests/unit/vscode-commands-batch4.test.ts`: task/snippet/
 symbol parsers (incl. junk), dynamic-command replacement, catalogue
 contains the seven ids and still excludes the debug seven, keymap
 entries resolve. i18n parity, Biome on touched files, bun-build

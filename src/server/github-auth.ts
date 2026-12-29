@@ -152,7 +152,7 @@ async function ensureConfigDir(userId: string): Promise<string> {
  * handshake"); interactive shells get HTTPS_PROXY from the runtime but
  * the systemd API service inherits nothing, which broke device login
  * with a bare "GitHub CLI login failed". The units now set the proxy
- * (ops/systemd/), and this fallback covers runs without it. Override
+ * (.dev/ops/systemd/), and this fallback covers runs without it. Override
  * with DOCKFLOW_EGRESS_PROXY; set it empty to disable the fallback.
  */
 function egressProxy(): string | null {

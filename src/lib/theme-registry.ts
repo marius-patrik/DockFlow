@@ -165,7 +165,7 @@ export const THEME_PRESETS: ThemePreset[] = [
  * same-name entries in THEME_VARIABLES and append the rest. The
  * surface-specific icon-size entries in the same tail were dropped:
  * they were deliberately deleted by the three-icon-token collapse
- * (tests/unit/icon-size-tokens.test.ts). Fold back
+ * (.dev/tests/unit/icon-size-tokens.test.ts). Fold back
  * into THEME_VARIABLES when touching them; never union-merge this file.
  */
 const RECOVERED_THEME_VARIABLES: ThemeVariable[] = [

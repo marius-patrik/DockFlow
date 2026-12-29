@@ -109,7 +109,7 @@ strings in parity.
 
 ## Verification
 
-Unit tests `tests/unit/document-design.test.ts`: catalogue coverage,
+Unit tests `.dev/tests/unit/document-design.test.ts`: catalogue coverage,
 normalisation junk repair, apply operations, style overrides,
 spacing/style-set effects, thmx XML round-trip + foreign parse,
 saved-theme normalisation, CSS variables, Typst emission incl.

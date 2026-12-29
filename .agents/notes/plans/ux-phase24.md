@@ -70,7 +70,7 @@ never announce a notification the user asked to suppress.
 
 ## Verification
 
-Unit tests (`tests/unit/sound-cues.test.ts`): stock defaults are
+Unit tests (`.dev/tests/unit/sound-cues.test.ts`): stock defaults are
 silent, junk resolves to stock, volume clamps, category→event
 mapping incl. loading silence, per-event toggles, quiet hours
 silence every category, burst coalescing with error override,

@@ -13,7 +13,7 @@ Plain PostgreSQL everywhere: embedded cluster on the VM (data `.postgres-data/`,
 
 ## Consequences
 
-Full control, no vendor auth/storage coupling; we own backups/ops. Embedded-Postgres-as-root quirks are handled in `ops/ensure-stack.sh` (user recreation, perms).
+Full control, no vendor auth/storage coupling; we own backups/ops. Embedded-Postgres-as-root quirks are handled in `.dev/ops/ensure-stack.sh` (user recreation, perms).
 
 ## Amendment (2026-12-29)
 

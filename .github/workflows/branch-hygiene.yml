@@ -1,6 +1,6 @@
 # Automatic branch cleanup / landing / sync (Patrik 2026-12-28:
 # "we dont want to do this again"). Remote half of
-# scripts/branch-hygiene.ts; the VM timer runs the local half.
+# .dev/scripts/branch-hygiene.ts; the VM timer runs the local half.
 # Every 30 min + on dev/main push + PR close: delete merged /
 # ancestor / duplicate branches, draft-PR orphan tips, arm
 # auto-merge (capped: batch PRs + oldest ready PR). See script header.
@@ -60,7 +60,7 @@ jobs:
           # Remote deletes are lease-guarded to the classified sha,
           # so snapshot refs cannot delete a branch that moved.
           if [ "$APPLY" = "true" ]; then
-            bun scripts/branch-hygiene.ts --apply --remote-only --no-fetch
+            bun .dev/scripts/branch-hygiene.ts --apply --remote-only --no-fetch
           else
-            bun scripts/branch-hygiene.ts --remote-only --no-fetch
+            bun .dev/scripts/branch-hygiene.ts --remote-only --no-fetch
           fi

@@ -50,7 +50,7 @@ no grouping, and units exist only inside some labels ("(px)",
 
 ## Verification
 
-Unit tests (`tests/unit/numeric-input.test.ts`): parsing
+Unit tests (`.dev/tests/unit/numeric-input.test.ts`): parsing
 (grouping, decimal comma, both separators, sign, magnitude,
 unit conversion both ways, junk → null), formatting (locale
 grouping/decimal, step decimals), commit (clamp, snap anchored

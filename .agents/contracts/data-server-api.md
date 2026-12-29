@@ -94,7 +94,7 @@ opt in explicitly.
 
 ## Verification
 
-`bun run verify` runs unit tests, smoke tests (`scripts/*-smoke.ts`,
+`bun run verify` runs unit tests, smoke tests (`.dev/scripts/*-smoke.ts`,
 the app in a container in CI), db audits (owner-scoped and FK-indexed
 tables, migrations, UUIDv7), MCP and streaming-caps smokes, and e2e
 flows. Health is `GET /api/health` locally and on the serving host.

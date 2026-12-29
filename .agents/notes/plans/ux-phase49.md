@@ -42,7 +42,7 @@ versions/PDF/releases. This wave touches none of those files.
 
 ## Verification
 
-- Wiring pins in `tests/unit/form-adoption.test.ts` (union-merge
+- Wiring pins in `.dev/tests/unit/form-adoption.test.ts` (union-merge
   with waves 45–48 pins on the same path).
 - Biome clean on touched files; bun-build syntax ok.
 - Manual: 3D Model → brush shelf → Save empty (explained, focus),

@@ -45,7 +45,7 @@ Data Tools + Calculation Data Table recalculation integration.
 
 ## Verification
 
-- `tests/unit/sheet-what-if.test.ts`: goal seek linear + non-linear +
+- `.dev/tests/unit/sheet-what-if.test.ts`: goal seek linear + non-linear +
   unsolvable, data table 1-var column/row + 2-var, scenario
   add/show/delete/merge/summary, consolidate labels + links, flash fill
   substring/concat/case + unmatched reporting.

@@ -6,7 +6,7 @@ import { frecencyBoost, type PaletteUsage } from './palette-usage';
  * bounded frecency boost, best first. An empty query scores every
  * item by frecency alone, so the resting palette suggests what this
  * user actually opens. Pure, so the 50-intent acceptance list in
- * `tests/unit/palette-intents.test.ts` ranks exactly as the UI does.
+ * `.dev/tests/unit/palette-intents.test.ts` ranks exactly as the UI does.
  */
 export function rankPaletteItems<T>(
   items: readonly T[],

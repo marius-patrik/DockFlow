@@ -153,7 +153,7 @@ Resources read through the same session-scoped caller as tools.
 
 ### Verification
 
-`scripts/mcp-smoke.ts`: builds the registry from the real router,
+`.dev/scripts/mcp-smoke.ts`: builds the registry from the real router,
 asserts tool count/coverage (every procedure except `mcp.*`), schema
 flattening, gate two-step (blocked → token → executes → replay
 rejected → input-change rejected), UI queue enqueue/ack/expiry, and a

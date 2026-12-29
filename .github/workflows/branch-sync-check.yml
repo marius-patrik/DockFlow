@@ -31,4 +31,4 @@ jobs:
       - name: Fail on stale merged remote branches
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bun scripts/github-sync-branches.ts --ci-stale-check
+        run: bun .dev/scripts/github-sync-branches.ts --ci-stale-check

@@ -35,7 +35,7 @@ export interface PanelStateCell {
  * to the shared surface for its state. The registry wraps every panel
  * in the error boundary and loading skeleton, and panels adopt the
  * remaining shared surfaces, so no cell is undesigned. Rendered as
- * screenshot evidence by `scripts/state-matrix-specimen.ts`.
+ * screenshot evidence by `.dev/scripts/state-matrix-specimen.ts`.
  */
 export function panelStateMatrix(): PanelStateCell[] {
   return PANEL_IDS.flatMap((panelId) =>

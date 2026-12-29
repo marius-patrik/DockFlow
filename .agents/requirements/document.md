@@ -1065,7 +1065,7 @@ Built 2026-12-27 (`.agents/notes/plans/document-sections.md`, engine
 ## 24. Verification
 
 - [x] Fixture corpus: Word-authored documents covering every section above — §24 Verification slice, manifest fixture corpus `verification.ts` one fixture per §1–§24, coverage proven exactly-once, unit-tested 2026-12-28 (manifest-generated; Word-authored binaries join the same manifest shape)
-- [x] Round-trip diff harness: docx → Dockflow → docx, XML-level comparison — §24 Verification slice, canonicalised OOXML part diff `diffXmlParts` + `scripts/document-verification.ts` real pandoc docx→md→docx run, all 24 fixtures markers survive, unit-tested 2026-12-28
+- [x] Round-trip diff harness: docx → Dockflow → docx, XML-level comparison — §24 Verification slice, canonicalised OOXML part diff `diffXmlParts` + `.dev/scripts/document-verification.ts` real pandoc docx→md→docx run, all 24 fixtures markers survive, unit-tested 2026-12-28
 - [x] Visual diff harness: server PDF vs Word PDF page images — §24 Verification slice, RGBA page-image/page-set diff with channel tolerance + ratio threshold, unit-tested 2026-12-28 (Word-side pixels are an external input, no Word renderer on VM)
 - [x] Each box flipped only with a named verification (fixture/test/manual date) — §24 Verification slice, `auditParityChecklist` gate + Verification bar rule, unit-tested 2026-12-28 (audit reports 148 pre-existing checked boxes without named evidence as follow-up)
 - [x] Regression run on every engine change (server-side test suite) — §24 Verification slice, `selectRegressionSuites` fail-closed suite selection + verification script runner, unit-tested 2026-12-28

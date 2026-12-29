@@ -51,7 +51,7 @@ One pattern everywhere:
 
 ## Consequences
 
-- `scripts/async-ownership-smoke.ts` (30 checks) covers queue
+- `.dev/scripts/async-ownership-smoke.ts` (30 checks) covers queue
   ordering/coalescing/tombstone/failure, deterministic shell ids,
   account epoch and vault epoch transitions; verify runs it.
 - Server input changes (`baseUpdatedAt`) need an API restart to go

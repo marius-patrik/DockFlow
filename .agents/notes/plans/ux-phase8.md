@@ -42,7 +42,7 @@ workspace and dirty-file state every other surface reads.
 
 ## Verification
 
-- `tests/unit/window-title.test.ts`: title composition (dirty dot,
+- `.dev/tests/unit/window-title.test.ts`: title composition (dirty dot,
   empty/duplicate segments), dirty counting (false flags ignored),
   favicon SVG (dirty dot present/absent, colour injection escaped).
 - Biome clean on touched files; bun build syntax check.

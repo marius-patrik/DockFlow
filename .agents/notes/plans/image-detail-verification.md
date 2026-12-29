@@ -101,7 +101,7 @@ server probes and unit tests share one implementation.
 
 ## Verification
 
-Unit tests (`tests/unit/image-detail.test.ts`) over the pure engine,
-`scripts/image-smoke.ts` slice-26 checks (catalogue, search, probes
+Unit tests (`.dev/tests/unit/image-detail.test.ts`) over the pure engine,
+`.dev/scripts/image-smoke.ts` slice-26 checks (catalogue, search, probes
 all-pass, report over a real document, `.act` round-trip, MCP tool
 names), Biome on touched files, bun-build syntax for panel + server.

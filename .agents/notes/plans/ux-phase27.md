@@ -47,7 +47,7 @@ promises "drafts … are saved on this device" — today they are not.
 
 ## Verification
 
-Unit tests (`tests/unit/chat-drafts.test.ts`): parse junk/caps,
+Unit tests (`.dev/tests/unit/chat-drafts.test.ts`): parse junk/caps,
 upsert add/update/remove-on-empty, cap eviction keeps newest,
 storage round-trip with an injected fake, account key scoping,
 clear-on-send does not resurrect.

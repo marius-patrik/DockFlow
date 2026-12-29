@@ -143,7 +143,7 @@ export function isCurrentAccount(epoch: number): boolean;
 
 ## Verification
 
-- `scripts/async-ownership-smoke.ts`: queue ordering/coalescing/
+- `.dev/scripts/async-ownership-smoke.ts`: queue ordering/coalescing/
   tombstone/failure, deterministic shell ids, vault epoch transitions,
   account epoch transitions. Pure logic, runs under `bun run verify`.
 - Typecheck, Biome, build on the touched files; full verify reported

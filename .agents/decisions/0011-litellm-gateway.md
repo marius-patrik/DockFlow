@@ -9,7 +9,7 @@ Chat must support any provider (OpenAI/Anthropic/Gemini/OpenRouter/Ollama…) wi
 
 ## Decision
 
-LiteLLM proxy (`litellm[proxy]`, systemd `dockflow-litellm`, 127.0.0.1:4000, `ops/litellm/config.yaml`, keys via env, master key in `.env`) exposes one OpenAI-compatible API; server `POST /api/chat` uses AI SDK `streamText` + openai-compatible provider. Gateway starts with zero provider keys; UI explains how to add one.
+LiteLLM proxy (`litellm[proxy]`, systemd `dockflow-litellm`, 127.0.0.1:4000, `.dev/ops/litellm/config.yaml`, keys via env, master key in `.env`) exposes one OpenAI-compatible API; server `POST /api/chat` uses AI SDK `streamText` + openai-compatible provider. Gateway starts with zero provider keys; UI explains how to add one.
 
 ## Consequences
 

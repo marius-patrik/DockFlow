@@ -52,7 +52,7 @@ bypassing the phase-19 engine.
 
 ## Verification
 
-- Unit tests `tests/unit/number-format.test.ts`: grouping differs
+- Unit tests `.dev/tests/unit/number-format.test.ts`: grouping differs
   en vs cs/sk, fractional rounding, non-finite placeholder,
   percent decimal separator + pre-`%` space in cs/sk, fraction
   digit control, negative/zero handling.

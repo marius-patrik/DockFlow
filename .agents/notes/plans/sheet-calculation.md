@@ -99,7 +99,7 @@ written into `xl/workbook.xml` on export and read back on import.
 
 ## Verification
 
-Unit tests `tests/unit/sheet-calculation.test.ts`: manual stale
+Unit tests `.dev/tests/unit/sheet-calculation.test.ts`: manual stale
 detection + Calculate Now/Sheet/Full, auto-except-data-tables
 skipping TABLE cells on auto trigger, iterative convergence
 (A1=B1/2+1 style fixed point) and non-convergence cap, volatile

@@ -3,7 +3,7 @@
 Status: **plan only, review complete 2026-12-29, approval
 deferred** (PLAN DECISIONS rows for host update D1-D2; do
 not implement until approved). Interim host scaffold:
-`ops/host/` (Windows Scheduled Task / macOS LaunchAgent /
+`.dev/ops/host/` (Windows Scheduled Task / macOS LaunchAgent /
 systemd user unit running `supervise` + 5-minute ff-only
 `dev` update with restart-only-what-changed classification).
 The desktop serving the live client runs that scaffold;
@@ -75,7 +75,7 @@ host, OS scheduler, or serving origin.
   git lock fails loudly instead of looping.
 - Autostart: the server registers itself (Windows
   Scheduled Task / macOS LaunchAgent / systemd user unit)
-  from Preferences, replacing `ops/host` registration;
+  from Preferences, replacing `.dev/ops/host` registration;
   uninstall removes it. Registration is explicit opt-in,
   never a side effect of install.
 
@@ -88,7 +88,7 @@ host, OS scheduler, or serving origin.
    verify, expand-only migrations, health gate,
    auto-rollback; auto-update interval setting.
 3. In-app autostart registration + dev-checkout switching;
-   delete the `ops/host/` scaffold. The desktop live
+   delete the `.dev/ops/host/` scaffold. The desktop live
    client migrates to the in-app mechanism in this slice,
    verified signed-in panel by panel before the scaffold
    goes.

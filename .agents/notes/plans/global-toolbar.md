@@ -146,5 +146,5 @@ export function useToolbarFocus(focus: ToolbarFocus | null): void;
 - Headless screenshots switching panels (Files → Database → Diagram →
   Browser → Document) showing the titlebar toolbar changing per panel
   and per focused target, and panels without in-panel toolbars.
-- `scripts/toolbar-focus-smoke.ts` covers focus merge/dedupe/stale-panel
+- `.dev/scripts/toolbar-focus-smoke.ts` covers focus merge/dedupe/stale-panel
   rules at the registry level where importable without DOM.

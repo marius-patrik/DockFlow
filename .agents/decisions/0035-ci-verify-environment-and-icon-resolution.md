@@ -24,7 +24,7 @@ non-manifold mesh (52 non-manifold edges vs 0 for Noto).
 - Every default panel icon name resolves in both the animated and
   static packs, and icon resolution falls back through the other
   pack to a plain glyph instead of ever rendering undefined.
-  `tests/unit/panel-icons.test.ts` gates the invariant.
+  `.dev/tests/unit/panel-icons.test.ts` gates the invariant.
 - CI provisions the fonts the server type engine defaults to
   (`fonts-noto-core` in the Verify job), the same way it provisions
   Postgres, Chrome, pandoc and typst. Environment parity is a

@@ -61,9 +61,9 @@ jobs:
           PR: ${{ inputs.pr }}
         run: |
           if [ -n "$PR" ]; then
-            bun scripts/update-pr-branches.ts --pr "$PR"
+            bun .dev/scripts/update-pr-branches.ts --pr "$PR"
           else
-            bun scripts/update-pr-branches.ts --base "$BASE"
+            bun .dev/scripts/update-pr-branches.ts --base "$BASE"
           fi
 
   command:
@@ -94,4 +94,4 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR: ${{ github.event.issue.number }}
-        run: bun scripts/update-pr-branches.ts --pr "$PR" --force
+        run: bun .dev/scripts/update-pr-branches.ts --pr "$PR" --force

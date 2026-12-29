@@ -23,7 +23,7 @@ Returns `{ items, attention }` where each item is:
 order: session present; GitHub device-flow connection row (or linked
 GitHub account); LiteLLM gateway reachable (`fetchGatewayModels`, 1.5 s
 cap) and a provider key present in server env (presence only, names
-from `ops/litellm/config.yaml`); Scramjet assets present on disk
+from `.dev/ops/litellm/config.yaml`); Scramjet assets present on disk
 (`public/scramjet/sw.js` + `inject.js`); keychain vault row for the
 account; newest file under `data/backups/` (mtime) when present;
 social providers configured (`configuredProviders`).
@@ -48,6 +48,6 @@ staleTime 30 s).
 
 ## Verification
 
-`scripts/setup-status-smoke.ts` exercises the pure item builders
+`.dev/scripts/setup-status-smoke.ts` exercises the pure item builders
 (signed-out, all-ok, attention counting). Headless: empty workspace
 shows the checklist; status bar shows both elements.

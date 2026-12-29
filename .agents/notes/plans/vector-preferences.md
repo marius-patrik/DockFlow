@@ -50,7 +50,7 @@ nor reachable over MCP.
 
 ## Verification
 
-Unit tests `tests/unit/illustrator-preferences.test.ts`, illustrator
+Unit tests `.dev/tests/unit/illustrator-preferences.test.ts`, illustrator
 smoke checks, Biome error-level on touched files, bun-build panel +
 server router. Full tsc/headless under parallel load is the standing
 caveat; check after merge + hard-reload via Workspace → Preferences.

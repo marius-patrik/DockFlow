@@ -19,7 +19,7 @@ DIRTY/BEHIND heads). Queue options researched 2026-12-28:
   which is the cost strict dev already imposes — adopting one adds
   a service to operate for negative expected CI savings today.
 - Kodiak: mature but serial-only; serial is the failure mode.
-- DIY batch train (already built): `scripts/land-all.ts`
+- DIY batch train (already built): `.dev/scripts/land-all.ts`
   size-balanced batches off dev, union conflict resolution,
   split-on-fail bisect, auto-merge armed, fail-fast on required
   checks; branch hygiene caps armed auto-merge to batch PRs +
@@ -34,21 +34,21 @@ trigger table, not a call.
 - The DIY batch train is the merge queue. Revisit native queue if
   the repo moves to an organization; revisit self-hosted batching
   only if batch-train CI waste is measured above its operating cost.
-- Trigger table in `scripts/landing-policy.ts` (unit-tested),
+- Trigger table in `.dev/scripts/landing-policy.ts` (unit-tested),
   consumed by dispatch/merge-queue/land defaults:
   ready PRs into dev <= 4 serial oldest-first; 5-12 batch train
   (`bun run land`); >= 13 mega batch (`bun run land --batches 8`)
-  and production admission frozen in `scripts/dispatch.ts`
+  and production admission frozen in `.dev/scripts/dispatch.ts`
   (integration slugs exempt) until the pile drops below 13.
-  `scripts/merge-queue.ts` refuses serial merges in mega mode
+  `.dev/scripts/merge-queue.ts` refuses serial merges in mega mode
   (`--force-serial` override, recorded in TODO).
 - Admission caps stay: WIP limit 24 unlanded tips + dirty
   worktrees (dispatch), auto-merge cap batch PRs + oldest
   (branch hygiene), one tip per stack.
 - Local typecheck is sharded + incremental with identical options
-  and coverage (`scripts/typecheck.ts`); CI keeps the single
+  and coverage (`.dev/scripts/typecheck.ts`); CI keeps the single
   full-program gate. Preflight is enforced on push
-  (`.githooks/pre-push`, `scripts/github-push.ts` gate), explicit
+  (`.githooks/pre-push`, `.dev/scripts/github-push.ts` gate), explicit
   skip only.
 
 ## Consequences

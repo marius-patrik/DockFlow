@@ -77,7 +77,7 @@ preferences land.
 
 ## Verification
 
-`scripts/sheet-smoke.ts` exercises calculation, rules evaluation, and
+`.dev/scripts/sheet-smoke.ts` exercises calculation, rules evaluation, and
 xlsx round-trip; `bun run verify` gates unit tests, format, and UI
 screenshots. Parity boxes flip only on end-to-end verification
 (ADR-0022).

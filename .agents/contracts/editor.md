@@ -86,9 +86,9 @@ processing on the server.
 
 ## Verification
 
-- `scripts/lsp-smoke.ts` and `scripts/monaco-theme-smoke.ts`
+- `.dev/scripts/lsp-smoke.ts` and `.dev/scripts/monaco-theme-smoke.ts`
   exercise the host, editor client and theming; unit tests run
-  under `bun test tests/unit`.
+  under `bun test ./.dev/tests/unit`.
 - The signed-in client smoke renders editor tabs with a clean
   console; UI changes carry screenshots.
 

@@ -66,8 +66,8 @@ link, fill direction, series type/step, AutoSum function). EN/CS/SK
 
 ## Verification
 
-Unit tests `tests/unit/sheet-clipboard.test.ts` (copy/paste modes,
+Unit tests `.dev/tests/unit/sheet-clipboard.test.ts` (copy/paste modes,
 reference shifting with anchors/strings, operations, skip-blanks,
 transpose, paste link, cut overlap, fill four directions, series
 linear/growth/date/weekday/stop, AutoSum above/left/none);
-`scripts/sheet-smoke.ts` slice-9 checks; i18n parity.
+`.dev/scripts/sheet-smoke.ts` slice-9 checks; i18n parity.

@@ -8,13 +8,13 @@ import { resolveTool } from './tool-path';
  * Pandoc + Typst binary runners for the Document panel.
  *
  * Binaries are NOT npm deps: they live under ~/workspace/tools (installed
- * by ops/ensure-stack.sh — see /tmp/document-integration.md) and can be
+ * by .dev/ops/ensure-stack.sh — see /tmp/document-integration.md) and can be
  * overridden with PANDOC_BIN / TYPST_BIN. Every run gets a fresh temp
  * dir, a hard timeout and output caps; user content never reaches a
  * shell (argv spawn only) and Typst compiles with `--root` pinned to the
  * temp dir so `#import`/`#include` cannot read the workspace.
  *
- * Kept free of db/auth imports so scripts/document-smoke.ts can exercise
+ * Kept free of db/auth imports so .dev/scripts/document-smoke.ts can exercise
  * the exact code paths the router uses.
  */
 
@@ -118,7 +118,7 @@ function runBinary(
         new DocumentToolError(
           error.code === 'ENOENT' ? 'missing' : 'failed',
           error.code === 'ENOENT'
-            ? `${path.basename(bin)} binary not found at ${bin} (set ${bin.includes('pandoc') ? 'PANDOC_BIN' : 'TYPST_BIN'} or run ops/ensure-stack.sh / ops/host/dockflow-host.ps1 install)`
+            ? `${path.basename(bin)} binary not found at ${bin} (set ${bin.includes('pandoc') ? 'PANDOC_BIN' : 'TYPST_BIN'} or run .dev/ops/ensure-stack.sh / .dev/ops/host/dockflow-host.ps1 install)`
             : error.message,
         ),
       );

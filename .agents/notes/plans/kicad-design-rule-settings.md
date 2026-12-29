@@ -75,9 +75,9 @@ cases; ordinary panel content.
 
 ## Verification
 
-- `tests/unit/kicad-design-rule-settings.test.ts`: normalisation
+- `.dev/tests/unit/kicad-design-rule-settings.test.ts`: normalisation
   junk/clamps, teardrop precedence + plan geometry, tuning delay
   maths per layer + fallback, via protection merge, net display,
   validation problems.
-- `scripts/kicad-smoke.ts` slice-36 checks + MCP tool names.
+- `.dev/scripts/kicad-smoke.ts` slice-36 checks + MCP tool names.
 - Biome clean on touched files; bun-build panel + server.

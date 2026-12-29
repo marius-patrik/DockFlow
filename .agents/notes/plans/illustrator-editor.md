@@ -12,7 +12,7 @@ pen/shape/text/eyedropper tools, Layers/Appearance/Swatches/Styles
 inspector, server router `illustrator.*` (CRUD, Clipper2 boolean/offset,
 HarfBuzz shaping, SVG import/export with gradient/pattern defs + metadata
 round-trip, recolor/remap/harmony/used-colours) auto-exposed as MCP
-tools, smoke `scripts/illustrator-smoke.ts`. Slice-2 partials: appearance
+tools, smoke `.dev/scripts/illustrator-smoke.ts`. Slice-2 partials: appearance
 effects rows, drag reorder, gradient midpoint/annotator, pattern tilde
 transform, eyedropper options, swatch list view, colour-panel sliders.
 Slice 3 (path operations + transforms, parity 42/716): pure
@@ -854,7 +854,7 @@ slices.
 - Latency measurement headlessly per tier (§4) on the live-client path;
   numbers reported per slice, budgets from §3.
 - `bun run verify` gates (Biome, tsc, bundle budgets) plus
-  `scripts/illustrator-smoke.ts` covering command log, save queue
+  `.dev/scripts/illustrator-smoke.ts` covering command log, save queue
   preconditions, import/export round-trips.
 - A box flips to `- [x]` only in the change that lands + verifies it,
   with the verification named inline.

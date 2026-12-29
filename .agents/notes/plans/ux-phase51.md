@@ -44,7 +44,7 @@ of those files.
 
 ## Verification
 
-- Wiring pins in `tests/unit/form-adoption.test.ts` (union-merge
+- Wiring pins in `.dev/tests/unit/form-adoption.test.ts` (union-merge
   with waves 45–50 pins on the same path).
 - Biome clean on touched files; bun-build syntax ok.
 - Manual: Code untitled → Save as → clear the path, Enter and Save

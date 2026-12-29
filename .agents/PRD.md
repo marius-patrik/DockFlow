@@ -257,7 +257,7 @@ Assistant conversation in one surface with a conversation sidebar.
   smoke-tested; real-agent runs depend on the host's installed CLIs
   and keys.
 - **Assistant bridge:** a pinned conversation wired to the user's own
-  assistant agent through a file mailbox (`ops/assistant-bridge.md`),
+  assistant agent through a file mailbox (`.dev/ops/assistant-bridge.md`),
   with the display name and mailbox location as per-install
   configuration — a general mechanism any self-hoster can point at
   their own agent. ADR-0013.

@@ -56,8 +56,8 @@ autofill, local-network access).
 
 ## Verification
 
-`scripts/browser-smoke.ts`, `scripts/keychain-bridge-smoke.ts`,
-`scripts/security-smoke.ts`, and `bun run verify`; UI changes carry
+`.dev/scripts/browser-smoke.ts`, `.dev/scripts/keychain-bridge-smoke.ts`,
+`.dev/scripts/security-smoke.ts`, and `bun run verify`; UI changes carry
 PR screenshots of the live client.
 
 ## Links

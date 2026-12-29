@@ -4,7 +4,7 @@ Status: implemented; releases publish from `main` promotion
 (release v4121 published; unsigned releases are fine, signing
 secrets are PLAN DECISIONS rows 157-158, deferred).
 Workflow: `.github/workflows/release.yml`. This file ships in the
-server package as `RELEASE.md` (`scripts/package-server.ts`).
+server package as `RELEASE.md` (`.dev/scripts/package-server.ts`).
 
 ## Version contract
 
@@ -13,7 +13,7 @@ server package as `RELEASE.md` (`scripts/package-server.ts`).
   increments on `main` promotion; dev merges increment minor or
   patch by PR tag. Contract: `commit-count-versioning.md`.
 - Human/tag form: `v<count>`. Release title: `Dockflow v<count>`.
-- `scripts/release-version.ts` is the single source for release
+- `.dev/scripts/release-version.ts` is the single source for release
   count/version/tag/sha and validates a pushed tag against the
   count; stamping happens in the CI checkout only, never committed.
 
@@ -59,14 +59,14 @@ and `SHA256SUMS` covering every asset. Names:
 
 ### Server archive contents
 
-`scripts/package-server.ts` stages: the platform Bun binary
+`.dev/scripts/package-server.ts` stages: the platform Bun binary
 (`bun`/`bun.exe`), the bundled `server.js`, a `dockflow-server`
 launcher (`.cmd` on Windows) that runs it from the archive
 directory, `dist/`
 (web client — the server serves it same-origin, see below), the
 runtime files the server spawns (`cad/kernel.py`,
 `acp/mock-agent.ts` — `RUNTIME_FILES` in
-`scripts/package-server.ts`, sources under `src/server/`),
+`.dev/scripts/package-server.ts`, sources under `src/server/`),
 `settings.json`, `.env.example`, `README.md`, this plan
 as `RELEASE.md`, and the native/binary sidecars Bun cannot embed in
 a compiled executable, copied from the platform's installed
@@ -103,8 +103,8 @@ in the release notes, not hidden.
 
 - Build jobs are read-only; only the release job gets
   `contents: write` (+ `id-token`/`attestations` for provenance).
-- `scripts/release-checksums.ts` writes sorted `SHA256SUMS`.
-- `scripts/release-notes.ts` generates notes from the commit
+- `.dev/scripts/release-checksums.ts` writes sorted `SHA256SUMS`.
+- `.dev/scripts/release-notes.ts` generates notes from the commit
   subjects since the previous `v<count>` tag (capped, with count),
   the asset table with sizes, install/run instructions for server
   and client, checksum verification, and the signing status below.
@@ -121,8 +121,8 @@ in the release notes, not hidden.
   `apps/native/tauri.conf.json` (`plugins.updater`). The private key
   lives only in the `TAURI_SIGNING_PRIVATE_KEY` repo secret.
   Release builds pass `bundle.createUpdaterArtifacts` via
-  `scripts/tauri-release-config.ts` when the secret exists, collect
-  the `.sig` updater bundles, and `scripts/updater-manifest.ts`
+  `.dev/scripts/tauri-release-config.ts` when the secret exists, collect
+  the `.sig` updater bundles, and `.dev/scripts/updater-manifest.ts`
   writes `latest.json` (platform entries -> versioned release asset
   URLs). The manifest publishes on the release and mirrors to the
   rolling `updater` prerelease, which is the endpoint installed
@@ -139,7 +139,7 @@ in the release notes, not hidden.
   launch (right-click -> Open).
 - **Windows**: Authenticode activates when `WINDOWS_CERTIFICATE` +
   `WINDOWS_CERTIFICATE_PASSWORD` exist; the workflow imports the
-  cert and `scripts/tauri-release-config.ts` composes thumbprint +
+  cert and `.dev/scripts/tauri-release-config.ts` composes thumbprint +
   sha256 + RFC 3161 timestamp URL. Until then SmartScreen warns.
 - **Linux**: `.deb`/`.rpm` unsigned; AppImage updates through the
   signed updater. No repo (apt/dnf) publishing.

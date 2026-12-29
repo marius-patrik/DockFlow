@@ -71,7 +71,7 @@ theme, density); there is no dedicated `problems` namespace in
 
 ## Verification
 
-`scripts/lsp-smoke.ts` covers host spawn, diagnostics, and the
+`.dev/scripts/lsp-smoke.ts` covers host spawn, diagnostics, and the
 agent-facing procedures; `bun run verify` gates unit tests, format,
 and UI screenshots. Live verification is the signed-in client with a
 workspace open: diagnostics listed, filter and search narrowing,

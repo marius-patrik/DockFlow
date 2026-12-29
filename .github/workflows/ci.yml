@@ -1,16 +1,16 @@
 # CI runs the same verification entry point used locally
-# (scripts/verify.ts), sharded across parallel jobs (2026-12-28
+# (.dev/scripts/verify.ts), sharded across parallel jobs (2026-12-28
 # efficiency pass; measured before: median 5.7m wall, Verify job
-# ~4.8-5.7m of it sequential). scripts/verify-shards.ts partitions
+# ~4.8-5.7m of it sequential). .dev/scripts/verify-shards.ts partitions
 # verify's sections across the docs / static-tests / build /
 # headless shard jobs plus the named Typecheck/Lint/Format/Dead
 # code required-check jobs (identical package scripts, so those
 # sections run once, not twice). The Verify aggregator needs every
 # shard + named job: green Verify = full verify union, unit + e2e
 # included (--require-headless in the headless shard). Add or
-# change checks in scripts/verify.ts, not here.
+# change checks in .dev/scripts/verify.ts, not here.
 #
-# Docs-only changes (every file Markdown, scripts/ci-changes.ts)
+# Docs-only changes (every file Markdown, .dev/scripts/ci-changes.ts)
 # fast-path: only the dependency-free docs shard + aggregator run;
 # heavy shards and named jobs skip (skipped required checks pass,
 # and the aggregator enforces the docs shard actually succeeded).
@@ -114,7 +114,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           DESKTOP_RUNNER_VAR: ${{ vars.DOCKFLOW_DESKTOP_RUNNER }}
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
-        run: bun scripts/ci-changes.ts
+        run: bun .dev/scripts/ci-changes.ts
 
   docs:
     name: Verify (docs)
@@ -132,7 +132,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
         with:
-          # scripts/verify.ts checks documentation freshness from Git history.
+          # .dev/scripts/verify.ts checks documentation freshness from Git history.
           fetch-depth: 0
 
       - name: Set up Bun
@@ -142,7 +142,7 @@ jobs:
 
       # Dependency-free gates: no bun install, no cache restore.
       - name: Verify docs shard
-        run: bun scripts/verify.ts --shard=docs
+        run: bun .dev/scripts/verify.ts --shard=docs
 
   static-tests:
     name: Verify (static+tests)
@@ -168,7 +168,7 @@ jobs:
           bun-version: ${{ env.BUN_VERSION }}
 
       - name: Verify static+tests shard (unit + acceptance + coverage)
-        run: bun scripts/verify.ts --shard=static-tests
+        run: bun .dev/scripts/verify.ts --shard=static-tests
 
   build:
     name: Verify (build+smoke)
@@ -267,7 +267,7 @@ jobs:
         timeout-minutes: 5
 
       - name: Verify build shard (build + bundle measurement + smoke tests)
-        run: bun scripts/verify.ts --shard=build
+        run: bun .dev/scripts/verify.ts --shard=build
 
   headless:
     name: Verify (headless e2e)
@@ -371,12 +371,12 @@ jobs:
           exit 1
 
       - name: Seed e2e test account
-        run: bun run scripts/ci-seed-e2e.ts
+        run: bun run .dev/scripts/ci-seed-e2e.ts
 
       # --require-headless makes missing Chrome/server a failure, so
       # green always means the e2e flow tests actually ran.
       - name: Verify headless shard (screenshot + DOM + e2e + latency)
-        run: bun scripts/verify.ts --shard=headless --require-headless
+        run: bun .dev/scripts/verify.ts --shard=headless --require-headless
 
       - name: Upload server logs on failure
         if: failure()
@@ -404,7 +404,7 @@ jobs:
     # Desktop runner (Patrik's Windows PC, self-hosted
     # patrik-desktop-dockflow) is opt-in via the repo variable
     # DOCKFLOW_DESKTOP_RUNNER=true. Route is decided live by the
-    # Changes job (scripts/ci-changes.ts typecheckRunner): desktop
+    # Changes job (.dev/scripts/ci-changes.ts typecheckRunner): desktop
     # only when variable true AND runner online AND head non-fork;
     # variable false, runner offline, fork, or probe failure all
     # fall back to ubuntu. (2026-12-28: runs-on pinned at run
@@ -517,7 +517,7 @@ jobs:
           bun run typecheck; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           bunx biome --version; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           # .gitattributes forces eol=lf except declared eol=crlf
-          # files (ops/host/*.ps1); any other CRLF in the working
+          # files (.dev/ops/host/*.ps1); any other CRLF in the working
           # tree means the checkout did not honour it.
           $crlf = git ls-files --eol | Select-String 'w/crlf' |
             Where-Object { $_.Line -notmatch 'eol=crlf' } | Select-Object -First 20

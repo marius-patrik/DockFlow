@@ -47,7 +47,7 @@ special cases.
 
 ## Verification
 
-- `tests/unit/help-diagnostics.test.ts`: bundle shape, redaction of
+- `.dev/tests/unit/help-diagnostics.test.ts`: bundle shape, redaction of
   email/token/path, what's-new ordering.
 - Biome clean on touched files; scoped typecheck of new files.
 - Boxes in `.agents/notes/UX-IMPROVEMENTS.md` flip only for the verified

@@ -16,7 +16,7 @@ Dockflow: desktop-style web app for anyone (Tauri native shell in `apps/native/`
 
 ## Stack
 
-Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockview, i18next (EN/CS/SK), Zustand, PostgreSQL (plain, never Supabase; embedded cluster, data `.postgres-data/`) + Drizzle, tRPC + TanStack Query, Better Auth, Tailwind 4 + shadcn Base UI Nova (toast/field are the Base UI forms), Biome, Monaco, xterm.js (Bun PTY). Feature libraries (icons, virtual/table, React Flow, git, mermaid, AI/ACP, Scramjet, document, keychain) are in `package.json`. Vendor UI: Hairline `src/components/hairline/`, React Bits `src/components/react-bits/` (both lint-exempt). Binaries in `~/workspace/tools/`.
+Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockview, i18next (EN/CS/SK), Zustand, PostgreSQL (plain, never Supabase; embedded cluster, data `.postgres-data/`) + Drizzle, tRPC + TanStack Query, Better Auth, Tailwind 4 + shadcn Base UI Nova (toast/field are the Base UI forms), Biome, Monaco, xterm.js (Bun PTY). Feature libraries (icons, virtual/table, React Flow, git, mermaid, AI/ACP, Scramjet, document, keychain) are in `package.json`. Vendor UI: Hairline `src/components/hairline/`, React Bits `src/components/react-bits/` (both lint-exempt). Binaries in `~/workspace/tools/`. Dev-only trees live under `.dev/`: `.dev/tests/`, `.dev/scripts/` (dev/CI tooling + host-admin exceptions) and `.dev/ops/` (checkout deployment, not shipped); runtime code the server spawns lives under `src/server/` (`.dev/AGENTS.md`).
 
 ## Rules from Patrik (binding)
 
@@ -64,7 +64,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockvi
   interim that will be replaced.
 - **Commit per atomic change, push straight to GitHub**: every completed
   atomic change gets its own commit immediately, then
-  `bun scripts/github-push.ts` pushes the branch; working tree stays clean
+  `bun .dev/scripts/github-push.ts` pushes the branch; working tree stays clean
   between changes. Failed push = not done. Landing: § Landing.
 - **Production commercial grade**: Dockflow targets
   Anthropic/OpenAI-grade production quality in UX, polish, reliability,
@@ -136,7 +136,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockvi
   only from a click inside that panel's content (`data-panel-id` ancestry) or its tab,
   never the active panel.
 - Apps may have their own sidebars, consistent with the main sidebar.
-- Everything persists localStorage + Postgres per account ("data everywhere"); DB contract `.agents/notes/plans/database-design.md` (owner-scoped + FK-indexed tables enforced by `scripts/db-audit.ts`, UUIDv7 for new user-visible tables via `uuidv7PrimaryKey()` (`src/db/uuidv7.ts`; legacy serial PKs are defects to migrate, § Database design), jsonb payloads + promoted columns). App tables live one-per-file in `src/db/tables/` (re-exported by `src/db/schema.ts`); db-audit, db-migrations and db-uuidv7 scanners all include `src/db/tables/*.ts` — a scanner that only reads `*-schema.ts` silently drops tables. Workspace invites (`workspace_invites`): hashed single-use expiring tokens, owner/admin issue, admin invites member-only, never grants owner.
+- Everything persists localStorage + Postgres per account ("data everywhere"); DB contract `.agents/notes/plans/database-design.md` (owner-scoped + FK-indexed tables enforced by `.dev/scripts/db-audit.ts`, UUIDv7 for new user-visible tables via `uuidv7PrimaryKey()` (`src/db/uuidv7.ts`; legacy serial PKs are defects to migrate, § Database design), jsonb payloads + promoted columns). App tables live one-per-file in `src/db/tables/` (re-exported by `src/db/schema.ts`); db-audit, db-migrations and db-uuidv7 scanners all include `src/db/tables/*.ts` — a scanner that only reads `*-schema.ts` silently drops tables. Workspace invites (`workspace_invites`): hashed single-use expiring tokens, owner/admin issue, admin invites member-only, never grants owner.
 - Save via File menu / Cmd+S. One account control only (sidebar footer); saved popouts restore as floating windows.
 - Unified chrome: sidebar/titlebar/statusbar one shell surface, no borders
   between them, main area rounded inset card, **one uniform gap on all sides**
@@ -156,18 +156,18 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockvi
   menu, toolbar, pinned, menubar gaps all 1x). Tab bar inside the card
   keeps element + 2x. Theme-editor titlebar/statusbar height vars no
   longer size the bars. Density scales element heights, never the
-  spacing token. Ownership table: index.css "Shell spacing" block; live geometry probe (edit-mode toggle, `src/lib/geometry-probe/`) measures junctions vs the token, and verify's headless section asserts it per built-in profile (`scripts/geometry-probe-headless.ts`, screenshot per profile).
+  spacing token. Ownership table: index.css "Shell spacing" block; live geometry probe (edit-mode toggle, `src/lib/geometry-probe/`) measures junctions vs the token, and verify's headless section asserts it per built-in profile (`.dev/scripts/geometry-probe-headless.ts`, screenshot per profile).
 - Tab style = shape only; highlight style = active indication, consistent
   across the whole UI (enum setting); preview-tab label = `--tab-preview-*` vars.
   One highlight token: every active/selected/highlighted surface (tab,
   sidebar, menu, command, segmented, activity, group, status) defaults to
   `--highlight-fill`/`--highlight-foreground` (hover = 10% highlight mix);
   no surface-specific active background, bar or solid pill (gate
-  `tests/unit/highlight-token.test.ts`).
+  `.dev/tests/unit/highlight-token.test.ts`).
 - One button system: every app button is the canonical `Button`
   (`src/components/ui/button.tsx`, variants default/outline/secondary/
   ghost/destructive/link/row/plain, `--button-radius`); raw `<button>`
-  outside vendor dirs is zero (gate `tests/unit/raw-buttons.test.ts`).
+  outside vendor dirs is zero (gate `.dev/tests/unit/raw-buttons.test.ts`).
   `plain` + `size="none"` is for cards/tiles/rows/canvas controls whose
   form is not button chrome; layout stays in className.
 - Discoverability (UX §2): visible tab-group "+" menu, command palette
@@ -179,9 +179,9 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockvi
 - Tab pill spacing: equal gaps edge→icon→text→close→edge; solid button
   variables, no alpha tints; radius = button radius, not fully rounded.
 - Animated icons everywhere an equivalent exists (`AnimatedIcon.tsx`);
-  `appearance.animateIcons` toggle; respect reduced motion. Every default panel icon name resolves in BOTH animated+static packs (`panel-icons.tsx`, gate `tests/unit/panel-icons.test.ts`) — a missing name renders undefined and crashes the shell. Icon sizes:
+  `appearance.animateIcons` toggle; respect reduced motion. Every default panel icon name resolves in BOTH animated+static packs (`panel-icons.tsx`, gate `.dev/tests/unit/panel-icons.test.ts`) — a missing name renders undefined and crashes the shell. Icon sizes:
   exactly three shared tokens (`--icon-size-sm`/`--icon-size`/
-  `--icon-size-lg`, adjustable, gate `tests/unit/icon-size-tokens.test.ts`).
+  `--icon-size-lg`, adjustable, gate `.dev/tests/unit/icon-size-tokens.test.ts`).
 - Standards: fail-closed, no silent no-ops; honest not-done, live-verified
   before claiming done; positive tests (§ Verification); code merges 3-way,
   union for append-only files only, never line-dedupe code (§ Landing);
@@ -189,7 +189,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockvi
   PostgreSQL; canonical source projections. Configurability, dead settings
   and icon sizes: rules above. Theme and responsive layout are user/design
   choices (defaults adjustable via settings/theme vars, gate
-  `tests/unit/standards-audit.test.ts`); the desktop-style app is responsive
+  `.dev/tests/unit/standards-audit.test.ts`); the desktop-style app is responsive
   without being mobile-first, and no grayscale/no-purple palette is imposed.
   No page titles (`<h1>` in app surfaces), one shell sidebar. The user-visible
   name for chat is **Agent**.
@@ -201,7 +201,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockvi
   (`useReducedMotion`, `.agents/notes/plans/ux-phase5.md`); one 2px
   `var(--ring)` keyboard ring everywhere (global `:focus-visible` fallback
   in index.css); colour/opacity/transform transitions only, panel switches
-  instant. UX foundations (`src/ux-foundations.css`): pressed feedback, concentric radii, pixel-snapped hairlines (`src/lib/pixel-snap/`), touch/density reaching panel controls (audit `scripts/density-audit.ts --strict`, 0 bypasses), `--border-width` hairline as sole 1px owner (border/divide/ring/outline + hardcoded CSS sites), elevation tokens as sole shadow owner, colour-vision presets, scheduled theme switch and editor/terminal font picker — gate `tests/unit/ux-foundations.test.ts`.
+  instant. UX foundations (`src/ux-foundations.css`): pressed feedback, concentric radii, pixel-snapped hairlines (`src/lib/pixel-snap/`), touch/density reaching panel controls (audit `.dev/scripts/density-audit.ts --strict`, 0 bypasses), `--border-width` hairline as sole 1px owner (border/divide/ring/outline + hardcoded CSS sites), elevation tokens as sole shadow owner, colour-vision presets, scheduled theme switch and editor/terminal font picker — gate `.dev/tests/unit/ux-foundations.test.ts`.
 - react-colorful picker everywhere colours are edited (the one colour input). Files/Source Control tab and sidebar views share unified components.
 - Secrets stay out of chat: per-user API keys live in Keychain, encrypted
   per user; `.env` holds server secrets only and `.env` files are 403 via
@@ -216,7 +216,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockvi
   inventories in `.agents/notes/agents/parity-status.md` (deferred under the
   freeze, PLAN BACKLOG). Parity means every checklist
   box checked + verified. KiCad stack Clipper2/custom router/ngspice/three.js/OCCT,
-  `kicad.*` auto-MCP, `scripts/kicad-smoke.ts`; Blender server-side `src/lib/blender/`;
+  `kicad.*` auto-MCP, `.dev/scripts/kicad-smoke.ts`; Blender server-side `src/lib/blender/`;
   Fusion OCCT worker. Document includes code mode + content
   controls (contracts `document-code-merge.md`, `document-content-controls.md` in plans/).
 - **Record Patrik's Dockflow messages verbatim**:
@@ -229,7 +229,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (builds on Mac, no Rust on VM), Dockvi
 
 ## Performance (lag/input latency first, load second)
 
-Measure and report real numbers (`scripts/latency-check.ts` medians/frame gaps/CLS, initial bundle sizes in `bun run verify`); budgets: § Autonomy & gates. Panel open is instant from idle-prefetched chunk, skeleton immediately otherwise; shell interactive fast. Heavy editors stay out of the initial chunk (architectural zero, gated).
+Measure and report real numbers (`.dev/scripts/latency-check.ts` medians/frame gaps/CLS, initial bundle sizes in `bun run verify`); budgets: § Autonomy & gates. Panel open is instant from idle-prefetched chunk, skeleton immediately otherwise; shell interactive fast. Heavy editors stay out of the initial chunk (architectural zero, gated).
 
 - **Dragging writes DOM per frame, commits once**: every drag (windows/tabs/splitters via Dockview, rails, panel sidebars, floating omnibar, lists) goes through `src/lib/drag/begin-pointer-drag.ts` — pointer capture, rAF-coalesced moves writing transform/CSS-var/width straight to the DOM, one settings/state/persist commit on release, `html[data-dragging]` dropping transitions/backdrop-blur/iframe hit-tests. Never `updateSettingsValues`, `setState`, or localStorage per pointermove; Dockview layout-change sync is rAF-coalesced in `layout/blob.ts`.
 - **Interaction latency beats load time.** Shell re-renders stay off the keystroke path: subscriptions are per-key/per-slice (`useSetting` snapshots the value, Zustand selectors select primitives), list rows memoized (chat messages), server search debounced, typing state local.
@@ -253,17 +253,17 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   are refused + hidden; built-in DB internal tables stay hidden unless
   the owner enables `database.showInternalTables`; read-only SQL is
   single-statement engine-enforced on every engine.
-  Checks: `scripts/security-smoke.ts`.
+  Checks: `.dev/scripts/security-smoke.ts`.
 - **Caps before buffering, one upstream fetch:** every server body read
   goes through `readBodyWithCap`; `fetchUpstream`
   (`src/server/fetch-upstream.ts`) is the one upstream fetch (manual
   redirects, per-hop SSRF guard, credentials stripped on origin change/
   downgrade, declared content-length refused pre-read); request bodies
   capped at the edge; base64 length-checked pre-decode.
-  Checks: `scripts/streaming-caps-smoke.ts`.
-- `<p>` phrasing only: AnimatedIcon/HoverAnimatedIcon/ui/skeleton in `<p>` = hydration error (lucide-animated renders `<div><svg/></div>`); icon+text rows are `<div>`. Gate: `tests/unit/p-nesting.test.ts`.
+  Checks: `.dev/scripts/streaming-caps-smoke.ts`.
+- `<p>` phrasing only: AnimatedIcon/HoverAnimatedIcon/ui/skeleton in `<p>` = hydration error (lucide-animated renders `<div><svg/></div>`); icon+text rows are `<div>`. Gate: `.dev/tests/unit/p-nesting.test.ts`.
 - systemd services inherit no proxy and no HOME: units pin the egress
-  proxy + `HOME`/tool paths, `ops/ensure-stack.sh` syncs units to /etc.
+  proxy + `HOME`/tool paths, `.dev/ops/ensure-stack.sh` syncs units to /etc.
   The VM serving stack stays stopped — the desktop serves the live client
   (§ What this is); agents stay on the VM.
   Settings schema is `settings.yaml` only. Base UI variants are
@@ -271,24 +271,24 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
 
 ## Verification
 
-- `bun run verify` before reporting done (`scripts/verify.ts`; `--quick`
+- `bun run verify` before reporting done (`.dev/scripts/verify.ts`; `--quick`
   skips build + headless): docs presence, parity checkbox counts, format,
   lint, typecheck, unit tests, build, dead-code check (knip, `knip.json`;
-  zero dead files/deps/exports), smoke tests (`scripts/*-smoke.ts`, app run
+  zero dead files/deps/exports), smoke tests (`.dev/scripts/*-smoke.ts`, app run
   in a container in CI), headless screenshot/DOM + flow tests
-  (`scripts/e2e-flow.ts`, `bun run test:e2e`) when Chrome + dev server are
+  (`.dev/scripts/e2e-flow.ts`, `bun run test:e2e`) when Chrome + dev server are
   available. Contract: `.agents/notes/plans/test-floor.md`. Exit 1 on any
   failure; report failures honestly, never silently skip. Test-local rules:
-  `tests/AGENTS.md`; script-local rules: `scripts/AGENTS.md`.
+  `.dev/tests/AGENTS.md`; script-local rules: `.dev/scripts/AGENTS.md`.
 - **Preflight before every push:** `bun run preflight` (changed-files
   format/lint vs `origin/dev`, seconds) so CI never finds format/lint
   failures; `.githooks/pre-commit` runs it on staged files
   (`DOCKFLOW_NO_PREFLIGHT=1` opts out) and `.githooks/pre-push` +
   `github-push` enforce it on push, explicit skip only.
   `bun run typecheck` locally is sharded+incremental, same coverage/options
-  (`scripts/typecheck.ts`); CI/full runs the single program.
-- CI (`.github/workflows/ci.yml`) shards `scripts/verify.ts` sections
-  (`scripts/verify-shards.ts` partition, unit-tested: every section exactly
+  (`.dev/scripts/typecheck.ts`); CI/full runs the single program.
+- CI (`.github/workflows/ci.yml`) shards `.dev/scripts/verify.ts` sections
+  (`.dev/scripts/verify-shards.ts` partition, unit-tested: every section exactly
   once) across parallel docs/static-tests/build/headless jobs (`--shard=…`,
   headless `--require-headless`, Postgres/API/dev-server/Chrome only there)
   plus named Typecheck/Lint/Format/Dead code jobs running the identical
@@ -298,17 +298,17 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   job — local preflight + targeted tests prove the slice, the `dev` push
   proves the tree. Verify + Typecheck/Lint/Format/Dead code + Up-to-date are
   required on `main`; `dev` runs the same CI on push with no required-check
-  gate (§ Landing). Docs-only (all-Markdown, `scripts/ci-changes.ts`,
+  gate (§ Landing). Docs-only (all-Markdown, `.dev/scripts/ci-changes.ts`,
   fail-safe to full CI) runs only the dependency-free docs shard +
   aggregator; named checks are explicit jobs, never a matrix (a skipped
   matrix never expands, so required names would not report). PR runs cancel
   superseded pushes; `dev`/`main` pushes queue. Add/change checks in
-  `scripts/verify.ts`, never workflow YAML; never edit gates to pass.
+  `.dev/scripts/verify.ts`, never workflow YAML; never edit gates to pass.
 - **Screenshots for any UI change:** capture the changed surfaces (headless,
   `~/workspace/tools/pwtest/` against `http://127.0.0.1:5173`, test account
   only, never Patrik's credentials) and attach them as evidence on the slice;
   when a PR exists, `.github/workflows/pr-screenshots.yml` (non-required)
-  plans surfaces from the diff (`scripts/pr-screenshots.ts --plan`, capped,
+  plans surfaces from the diff (`.dev/scripts/pr-screenshots.ts --plan`, capped,
   omitted named), captures as the e2e account, uploads an artifact and
   upserts an inline-image comment for same-repo heads (`screenshots` branch;
   forks artifact-only). Drafts/behind-base/non-UI PRs skip client setup.
@@ -324,7 +324,7 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   agent, applied by judgement in the same change, reviewed on the diff, and
   audited periodically by reading. Replace a pin with a behavioural/property
   test or a general scanner, or delete it and let the rule + review carry it.
-  Merge-artefacts gate (`scripts/merge-artefacts-code.ts`) catches fused
+  Merge-artefacts gate (`.dev/scripts/merge-artefacts-code.ts`) catches fused
   duplicate TS declarations/imports/exports/object keys/methods/cases,
   duplicate YAML/TOML keys, malformed PLAN rows and repeated adjacent blocks.
 - **Tests prove what the app does:** a test asserts a positive
@@ -338,7 +338,7 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   output, the specific error. Null/empty results (`toBeNull`, `toEqual([])`)
   are positive outcomes for parsers/filters and stay. Every bug fix lands
   with a regression test; new pure lib gets unit + property tests where an
-  invariant exists (`tests/AGENTS.md`).
+  invariant exists (`.dev/tests/AGENTS.md`).
 - Releases (`.github/workflows/release.yml`): version is semver whose parts
   sum to the total commit count, only adding, never resetting (commit 6347
   can be 3.6340.4); major increments on `main` promotion, `dev` merges choose
@@ -358,12 +358,12 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
   admins incl.; no other merges to `main`). `dev` protection: no PR
   requirement, no strict up-to-date, no required status checks;
   force-push/deletion blocked, admins incl.
-  (`scripts/branch-protection.ts --apply` encodes both branches).
+  (`.dev/scripts/branch-protection.ts --apply` encodes both branches).
 - **Slices** are worktree commits off `dev` (dependent work branches off its
-  parent slice locally), dispatched via `bun scripts/dispatch.ts <task>`
+  parent slice locally), dispatched via `bun .dev/scripts/dispatch.ts <task>`
   (slot + worktree/branch + `.slot.env`; `--stack-on <branch>` for stacks;
   no shared checkout). One agent = one slot/worktree/branch/port/schema.
-  Direct `dev`/`main` commits are blocked by `scripts/worktree-guard.ts` +
+  Direct `dev`/`main` commits are blocked by `.dev/scripts/worktree-guard.ts` +
   `.githooks/pre-commit` (escape `DOCKFLOW_ALLOW_MAIN_COMMIT=1`).
 - **Integrator batch-merges locally:** Annie and Percy are both coordinators
   of subagents; Percy is the single integrator for `dev`. The integrator
@@ -382,7 +382,7 @@ Full list with mechanisms: [`.agents/notes/agents/gotchas.md`](notes/agents/gotc
 - **Done** = merged to `dev`, pushed, CI green on the `dev` push, cleaned
   up, and verified live on the client. Production is capped by landing
   rate: a new slice starts only when WIP (unmerged slice branches) is under
-  the cap in `scripts/dispatch.ts`; max load means max landed, not max
+  the cap in `.dev/scripts/dispatch.ts`; max load means max landed, not max
   started. Freeze until TODO zero (PLAN rule above): no new implementation
   starts while TODO fix work remains.
 - **Hygiene is automatic:** merged branches and their clean worktrees are
@@ -398,23 +398,23 @@ Plan: `.agents/notes/plans/autonomy.md`. Bottleneck is
 verification/integration: deterministic gates first, LLM review second,
 human only for irreversible risk.
 
-- Risk tiers (`bun scripts/risk-tier.ts` on your change): 0 docs-only,
+- Risk tiers (`bun .dev/scripts/risk-tier.ts` on your change): 0 docs-only,
   1 ordinary (agent review + skim), 2 schema/auth/deps/>25 files (human deep
   review), 3 gates/CI/secrets/AGENTS/ADR/frozen tests (human-only decision,
-  agent drafts). Never edit gates, CI, `tests/acceptance/` to make your own
+  agent drafts). Never edit gates, CI, `.dev/tests/acceptance/` to make your own
   change pass. PR use and external-PR approval: § Landing.
 - **Capacity:** coordinators keep running at the load-aware cap (default
   8/VM) within the freeze and the landing WIP cap, refill in the same turn a
   slot finishes, and partition work by files so slices land without
-  colliding. `bun scripts/dispatch.ts --check --running <n>` exits 1 with
+  colliding. `bun .dev/scripts/dispatch.ts --check --running <n>` exits 1 with
   concrete refill assignments while below cap. Status counts are measured
   and reconciled before quoting — Percy's and Annie's running counts both,
   exact, partitioned; running/queued/planned/stale stay distinct and sum to
   the total.
-- Heavy commands via semaphore: `bun scripts/heavy-gate.ts -- <cmd>`
-  (detail: `scripts/AGENTS.md`).
+- Heavy commands via semaphore: `bun .dev/scripts/heavy-gate.ts -- <cmd>`
+  (detail: `.dev/scripts/AGENTS.md`).
 - **No ratchets, no baselines, no budgets:** defect counts are zero in CI
-  (`scripts/ratchets.ts` any/as/suppressions, silent-disabled submits, raw
+  (`.dev/scripts/ratchets.ts` any/as/suppressions, silent-disabled submits, raw
   number inputs, profile-identity branches, shell hardcoded
   colours/arbitrary-px; styling literals and WCAG contrast failures
   likewise zero). A nonzero count is a TODO item to fix, never a baseline
@@ -422,6 +422,6 @@ human only for irreversible risk.
   budgets) do not exist — measure and report, do the best. Size/complexity
   limits warn only; one function per file is enforced. Docs update in the
   same change as behaviour (no docs-freshness count gate).
-- Strict-plus TS (`scripts/strict-plus.ts`): flags beyond `strict` are
+- Strict-plus TS (`.dev/scripts/strict-plus.ts`): flags beyond `strict` are
   adopted in `tsconfig.json` or their error count is zero, then they get
   adopted.

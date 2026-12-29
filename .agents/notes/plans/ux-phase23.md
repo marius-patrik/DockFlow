@@ -74,7 +74,7 @@ call-site changes.
 
 ## Verification
 
-Unit tests (`tests/unit/notification-preferences.test.ts`): category
+Unit tests (`.dev/tests/unit/notification-preferences.test.ts`): category
 mapping incl. untyped/loading/unknown, quiet-window wrap and
 start = end, junk preferences resolve to stock, category toggles,
 quiet hours hide success/info but never warning/error, disabled

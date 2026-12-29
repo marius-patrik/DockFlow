@@ -47,7 +47,7 @@ Status: implemented 2026-12-27 (code-review High 8–10).
 
 ## Verification
 
-`scripts/streaming-caps-smoke.ts`: stream cap cancels early, redirect
+`.dev/scripts/streaming-caps-smoke.ts`: stream cap cancels early, redirect
 credential stripping (cross-origin, downgrade, same-origin keep), SSRF
 embedded-IPv4 table under each policy, request-body cap, base64 cap,
 clipboard combined cap, ACP limit clamp.

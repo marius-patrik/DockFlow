@@ -90,7 +90,7 @@ API on port 3001.
 
 Self-hosting as a systemd stack (api/db/dev/tunnel/LiteLLM units) on
 any host: units are templates rendered from env vars by
-`ops/ensure-stack.sh` — see `ops/README.md` for every variable and its
+`.dev/ops/ensure-stack.sh` — see `.dev/ops/README.md` for every variable and its
 default, plus `BETTER_AUTH_URL` origin guidance. Patrik's live client
 serves from his Windows desktop over Tailscale and auto-updates to
 `dev`.
@@ -175,7 +175,7 @@ The Agent panel talks to three backends, all behind the session-gated
 API:
 
 - **Models (LiteLLM gateway).** A local [LiteLLM](https://docs.litellm.ai)
-  proxy (`ops/litellm/config.yaml`, Python venv in `.venv-litellm/`,
+  proxy (`.dev/ops/litellm/config.yaml`, Python venv in `.venv-litellm/`,
   `dockflow-litellm` systemd unit) serves every provider as one
   OpenAI-compatible API on `http://127.0.0.1:4000/v1`. The browser never
   sees provider keys or the gateway master key: `POST /api/chat` (AI SDK UI
@@ -187,7 +187,7 @@ API:
   `systemctl restart dockflow-litellm`. `LITELLM_MASTER_KEY` is required
   (generate with `openssl rand -hex 32`, prefix `sk-`);
   `LITELLM_DEFAULT_MODEL` optionally names the fallback model. Edit
-  `ops/litellm/config.yaml` to add/rename models. Conversations and
+  `.dev/ops/litellm/config.yaml` to add/rename models. Conversations and
   messages persist per user (`conversations` / `chat_messages` tables,
   `chat.conversations` / `chat.messages` routers; `kind` is
   `chat` | `acp` | `percy`).
@@ -209,10 +209,10 @@ API:
   file mailbox (`ASSISTANT_BRIDGE_DIR` in `.env` sets the directory).
   Owner-only: `ASSISTANT_BRIDGE_EMAIL` in `.env`, else the first
   registered user; legacy `PERCY_BRIDGE_*` names still work. Protocol
-  for both sides: `ops/assistant-bridge.md`.
+  for both sides: `.dev/ops/assistant-bridge.md`.
 
 Setup: `bun run db:push` (creates the conversation tables), make sure
-`LITELLM_MASTER_KEY` is in `.env`, and run `ops/ensure-stack.sh` (installs
+`LITELLM_MASTER_KEY` is in `.env`, and run `.dev/ops/ensure-stack.sh` (installs
 and starts `dockflow-litellm` alongside the other units; the venv is
 created with `python3 -m venv .venv-litellm && .venv-litellm/bin/pip install 'litellm[proxy]'`).
 
@@ -234,7 +234,7 @@ Before opening a PR:
 ```sh
 bun install
 bun run typecheck
-bun test tests/unit/<touched-area>.test.ts   # targeted tests
+bun test ./.dev/tests/unit/<touched-area>.test.ts   # targeted tests
 bun run lint                                 # Biome
 ```
 

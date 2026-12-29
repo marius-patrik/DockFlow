@@ -70,8 +70,8 @@ merge, number format + preview). EN/CS/SK `sheet.format.*`.
 
 ## Verification
 
-Unit tests `tests/unit/sheet-format.test.ts` (font/colour/border
+Unit tests `.dev/tests/unit/sheet-format.test.ts` (font/colour/border
 presets + diagonals, alignment/indent/orientation, merge modes,
 number presets + preview matrix, decimals, clear formats, style-id
-resolution, whole-column range); `scripts/sheet-smoke.ts` slice-11
+resolution, whole-column range); `.dev/scripts/sheet-smoke.ts` slice-11
 checks incl. xlsx style round-trip; i18n parity.

@@ -50,7 +50,7 @@ dangerous.
 
 ## Verification
 
-- Unit tests `tests/unit/dangerous-setting.test.ts`: entering the
+- Unit tests `.dev/tests/unit/dangerous-setting.test.ts`: entering the
   dangerous value prompts (boolean on, boolean off, number zero),
   leaving it does not, no-op does not, fields without `danger` never
   prompt.

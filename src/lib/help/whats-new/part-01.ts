@@ -105,7 +105,7 @@ export const WHATS_NEW_PART: WhatsNewEntry[] = [
     date: '2026-12-28',
     title:
       'Landing is parallel: bun run land --batches 8 pre-merges stack tips into size-balanced batch branches at once (union-resolved), then lands each batch through one PR',
-    surface: 'Repository → landing (scripts/land-all.ts)',
+    surface: 'Repository → landing (.dev/scripts/land-all.ts)',
   },
   {
     date: '2026-12-28',
@@ -539,7 +539,7 @@ export const WHATS_NEW_PART: WhatsNewEntry[] = [
     date: '2026-12-27',
     title:
       'Merge-conflict forecast for parallel agent work: every unmerged branch is rated clean/low/medium/high against main before integration, with pairwise branch collisions and a cleanest-first landing order',
-    surface: 'Autonomy tooling (scripts/merge-forecast.ts)',
+    surface: 'Autonomy tooling (.dev/scripts/merge-forecast.ts)',
   },
   {
     date: '2026-12-27',

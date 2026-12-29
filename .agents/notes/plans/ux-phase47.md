@@ -45,7 +45,7 @@ Three everyday small forms still fail silently:
 ## Verification
 
 - Wiring pins for the three forms in
-  `tests/unit/form-adoption.test.ts`.
+  `.dev/tests/unit/form-adoption.test.ts`.
 - Biome clean on touched files; bun-build syntax ok for touched
   components.
 - Manual: Database → table → Structure → Add column → submit with

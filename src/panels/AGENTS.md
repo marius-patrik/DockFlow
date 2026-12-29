@@ -27,7 +27,7 @@ Form follows function.
   done, not polish-later.
 - Check after landing: the serving host auto-updates to `dev`
   (client-only via HMR; API restart and `db:push` are classified
-  automatically, `scripts/classify-update.ts`) — hard-reload, open
+  automatically, `.dev/scripts/classify-update.ts`) — hard-reload, open
   the panel, exercise the new surface, confirm
   `curl -s http://127.0.0.1:5173/api/health` on the serving host.
 - Render reads are pure: sidebar sections call `snapshot()` during

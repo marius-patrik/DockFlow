@@ -52,8 +52,8 @@ EN/CS/SK `sheet.find.*`.
 
 ## Verification
 
-Unit tests `tests/unit/sheet-find-replace.test.ts` (wildcards, case,
+Unit tests `.dev/tests/unit/sheet-find-replace.test.ts` (wildcards, case,
 entire-cell, formulas vs values, row/column order, replace coercion,
 go-to name/sheet/range, special kinds incl. precedents/dependents and
-row/column differences); `scripts/sheet-smoke.ts` slice-7 checks;
+row/column differences); `.dev/scripts/sheet-smoke.ts` slice-7 checks;
 i18n parity.

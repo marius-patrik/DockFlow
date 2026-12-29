@@ -5,7 +5,7 @@
 # Protected dev/main are PR-only and skipped. Opt out for a single
 # commit with DOCKFLOW_NO_AUTO_PUSH=1 (tests, offline work) — the
 # sync script (bun run github:sync) still fails on any mismatch.
-# Install: bun scripts/install-hooks.ts (also runs via prepare).
+# Install: bun .dev/scripts/install-hooks.ts (also runs via prepare).
 [ -n "$DOCKFLOW_NO_AUTO_PUSH" ] && exit 0
 branch=$(git symbolic-ref --short -q HEAD) || exit 0
 case "$branch" in

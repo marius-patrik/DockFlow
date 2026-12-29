@@ -303,7 +303,7 @@ fullscreen, position heartbeat), server `video.*` tRPC
 tools, host-gated file sources), HTTP surface `/api/video/stream`
 (Range direct), `/api/video/hls` (ffmpeg fMP4 segment cache under
 `data/video-cache/`), `/api/video/sub` (WebVTT conversion + ASS
-extraction). Verified by `scripts/video-smoke.ts` (generated MKV
+extraction). Verified by `.dev/scripts/video-smoke.ts` (generated MKV
 H.264/AAC/ASS: probe, decision matrix, HLS segmenting, ASS->WebVTT).
 API restart + hard-reload to go live.
 
@@ -607,7 +607,7 @@ in slice 1–2.
 ### D2. Server media engine distribution
 | Option | Trade-offs |
 |---|---|
-| **System ffmpeg 9.1 subprocess** (recommended) | Already installed, full codec set incl. x264/x265/SVT-AV1/libass/libbluray; GPL build — subprocess invocation, licence review for commercial distribution (§10); VM-replacement reinstall must enter `ops/ensure-stack.sh`. |
+| **System ffmpeg 9.1 subprocess** (recommended) | Already installed, full codec set incl. x264/x265/SVT-AV1/libass/libbluray; GPL build — subprocess invocation, licence review for commercial distribution (§10); VM-replacement reinstall must enter `.dev/ops/ensure-stack.sh`. |
 | Static build (BtbN/jellyfin-ffmpeg) in `~/workspace/tools/` | Pinned version, jellyfin build adds tone-mapping/HW patches; ~80 MB binary to manage/update; same GPL terms. |
 | ffmpeg.wasm (client or server) | 25 MB+, single-thread-class speed, no HW; violates server-processing spirit on client. Rejected. |
 | GStreamer pipeline | Flexible graph model; second ecosystem, weaker codec breadth than ffmpeg here. |
@@ -655,7 +655,7 @@ the shared AI sourcing decision (Image D4), not separately.
 0. **Decisions + spikes**: Patrik picks D1–D7 load-bearing (D1, D2,
    D4); spike direct/remux/transcode start + seek latency, x264
    realtime factor at 720p/1080p on this VM, MKV→fMP4 remux seek
-   accuracy, JASSUB render check; extend `scripts/verify.ts` parity
+   accuracy, JASSUB render check; extend `.dev/scripts/verify.ts` parity
    counter to all `.agents/requirements/*.md` (today only sheet/slide/document
    — shared slice-0 debt). Exit: measured numbers recorded in §5.4.
 1. **Player core**: panel + routing, open file/URL, probe, direct +
@@ -707,11 +707,11 @@ the shared AI sourcing decision (Image D4), not separately.
 
 ## 11. Verification plan
 
-- **Fixture corpus** (`tests/fixtures/video/`): generated + collected
+- **Fixture corpus** (`.dev/tests/fixtures/video/`): generated + collected
   samples per container/codec/track/subtitle/HDR/interlace class
   (ffmpeg lavfi-generated where possible — no copyrighted media in
   repo); probe snapshot assertions per fixture.
-- **Pipeline matrix smoke** (`scripts/video-smoke.ts`, house pattern):
+- **Pipeline matrix smoke** (`.dev/scripts/video-smoke.ts`, house pattern):
   for each fixture × fake capability profile → expected pipeline kind;
   remux/transcode segment production; seek restart; subtitle
   conversion diff; snapshot; convert profile round-trip.

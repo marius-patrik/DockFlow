@@ -5,7 +5,7 @@
  * existing rules API, the automation event catalogue, webhook URL
  * validation, event envelopes and now-playing summarising. Shared by
  * the server procedures (auto-MCP), the panel Automation view and
- * scripts/music-automation-smoke.ts. No new dependencies.
+ * .dev/scripts/music-automation-smoke.ts. No new dependencies.
  */
 import { foldLibraryText } from './music-library';
 import type { SmartPlaylistRules, SmartRule } from './music-smart-playlist';

@@ -32,7 +32,7 @@ resourcepacks/
   dockflow/ vscode/ macos/ windows/ windows-xp/ claude/
   chatgpt/ zed/      each pack its own package, each with its
                      own translations (UI text differs per pack)
-.agents/ ops/ scripts/ tests/
+.agents/ .dev/ops/ .dev/scripts/ .dev/tests/
 package.json bun.lock
 ```
 
@@ -54,7 +54,7 @@ Every package and plugin is:
   components/        React components (client side only)
   functions/         pure + server functions, one file per
                      feature
-  tests/             unit tests colocated with what they test
+  .dev/tests/             unit tests colocated with what they test
 ```
 
 One file per feature. Components and functions, not views and
@@ -73,7 +73,7 @@ plugins (components)<- client
 client (built)      <- apps/native (frontendDist)
 server              <- nobody (client imports AppRouter type
                        only, through lib/contracts)
-scripts/ ops/       inspect/run the repo, depend on nothing
+.dev/scripts/ .dev/ops/       inspect/run the repo, depend on nothing
                        internal at runtime
 ```
 
@@ -174,7 +174,7 @@ only if affected/cached runs measurably matter.
 | `src/components/**` (shell, ui primitives, vendor hairline/react-bits), `src/lib/**` shared (shell layout, theme/settings engine, contracts/zod, i18n init, toolbar/context/keybinding registries) | `packages/lib` |
 | `src/panels/<X>Panel*` + `src/lib/<domain>/**` + `src/server/<domain>*` + domain components | `plugins/<domain>` (`components/` + `functions/`) |
 | `.data/resourcepacks/<pack>` + `src/i18n/{en,cs,sk}` strings | `resourcepacks/<pack>` (strings split per pack) |
-| `scripts/`, `ops/`, `tests/acceptance`, `.agents/` | stay root |
+| `.dev/scripts/`, `.dev/ops/`, `.dev/tests/acceptance`, `.agents/` | stay root |
 
 Plugin inventory (24) covers every current panel
 (`PANEL_IDS` in `src/lib/layout/panel-ids.ts`): explorer
@@ -212,12 +212,12 @@ landing, and plugin extraction rides touch order.
    file to its target package (unmapped = 0 required);
    baselines recorded (bundle JS/CSS, typecheck time/memory,
    verify duration, MCP tool count, panel list); import
-   codemod + dep-assignment scripts in `scripts/`;
+   codemod + dep-assignment scripts in `.dev/scripts/`;
    import-boundaries extended to package names; known leaks
    (`lib → store/components/i18n` edges) given proper homes.
 1. **Workspace skeleton.** Root workspaces + catalog with the
    current single package still in place. Prove `bun
-   install`, CI, the desktop host scaffold (`ops/host/`),
+   install`, CI, the desktop host scaffold (`.dev/ops/host/`),
    and the worktree flow survive workspaces before anything
    moves. The VM serving stack stays stopped; the desktop
    serves the live client.
@@ -239,7 +239,7 @@ landing, and plugin extraction rides touch order.
    resolves by package exports, not relative paths. Pack ids
    and persisted keys unchanged.
 4. **`packages/server`.** `src/server` + `src/db` move;
-   entry point, drizzle config, ops/host paths updated;
+   entry point, drizzle config, .dev/ops/host paths updated;
    MCP tool count before = after; health + one procedure per
    domain verified. Native deps (pg, sharp, dugite,
    embedded-postgres, parcel watcher) get their honest

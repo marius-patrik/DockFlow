@@ -68,6 +68,6 @@ duplicate, delete, nudge) unchanged.
 
 ## Verification
 
-Unit tests `tests/unit/kicad-schematic-editor.test.ts`; smoke checks
-in `scripts/kicad-smoke.ts` incl. MCP projection count; parity boxes
+Unit tests `.dev/tests/unit/kicad-schematic-editor.test.ts`; smoke checks
+in `.dev/scripts/kicad-smoke.ts` incl. MCP projection count; parity boxes
 flipped only for behaviour wired in the panel.

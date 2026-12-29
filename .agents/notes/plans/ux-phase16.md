@@ -48,7 +48,7 @@ Multi-word queries also had to match verbatim.
 
 ## Verification
 
-- Unit tests `tests/unit/settings-search.test.ts`: the three
+- Unit tests `.dev/tests/unit/settings-search.test.ts`: the three
   contract examples ("dark", "font size", "dock"), taskbar,
   diacritics-insensitive CS/SK terms, multi-token narrowing,
   option-label matching, ranking order, empty query, no-match.

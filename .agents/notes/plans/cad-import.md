@@ -117,8 +117,8 @@ standard-part picker with size fields. EN/CS/SK `cadImport.*`.
 
 ## Verification
 
-Unit tests (`tests/unit/cad-import.test.ts`): detection, every
+Unit tests (`.dev/tests/unit/cad-import.test.ts`): detection, every
 parser on generated fixtures, heal/analyse invariants, unit scales,
 DXF/SVG sketch output, 3MF colour/component transforms, standard
-parts. `scripts/cad-smoke.ts`: IGES round-trip through the kernel,
+parts. `.dev/scripts/cad-smoke.ts`: IGES round-trip through the kernel,
 mesh base feature recompute + downstream extrude join, MCP names.

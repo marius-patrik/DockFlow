@@ -88,8 +88,8 @@ tab colour, visibility). EN/CS/SK `sheet.structure.*`.
 
 ## Verification
 
-Unit tests `tests/unit/sheet-structure.test.ts` (insert/delete
+Unit tests `.dev/tests/unit/sheet-structure.test.ts` (insert/delete
 rows/columns/cells with formula, defined-name, merge, CF/DV and
 AutoFilter rewriting; `#REF!` cases; clear modes; AutoFit; hide;
 sheet insert/delete/rename/move/copy/tab-colour/visibility guards);
-`scripts/sheet-smoke.ts` slice-10 checks; i18n parity.
+`.dev/scripts/sheet-smoke.ts` slice-10 checks; i18n parity.

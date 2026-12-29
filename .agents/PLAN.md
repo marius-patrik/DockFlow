@@ -26,7 +26,7 @@ updated: 2026-12-29
 
 **Issues:** every open row has a GitHub issue labelled `backlog` + `section/*` + `priority/*`, linked in Status/counts.
 
-**Updates:** every slice/agent completion, merge, new request and decision updates the owning PLAN row in the same change. The merge driver (`scripts/todo-merge-driver.ts`, `.gitattributes`) merges rows by item and renumbers 1..N, and the merge-artefacts gate enforces section placement and sequential numbers.
+**Updates:** every slice/agent completion, merge, new request and decision updates the owning PLAN row in the same change. The merge driver (`.dev/scripts/todo-merge-driver.ts`, `.gitattributes`) merges rows by item and renumbers 1..N, and the merge-artefacts gate enforces section placement and sequential numbers.
 
 **Counts:** 162 open rows = 1 TODO + 127 BACKLOG + 34 DECISIONS. One row is one task: no umbrella rows, no programme rows, no consolidated rows — a row names one deliverable one agent can finish and verify; anything bigger explodes into its constituent tasks in the same change. Item titles are one short task name (gate: at most 72 characters, no semicolon list); detail lives in Status/counts.
 
@@ -59,7 +59,7 @@ updated: 2026-12-29
 | 18. DB checklist: concrete schema sketch tables | P1 | no | — | `.agents/requirements/database.md` | 12 open boxes · Issue #224 · New implementation — BACKLOG until TODO fixes clear |
 | 19. DB production migrations generate migrate | P1 | no | — | `.agents/notes/plans/database-design.md` | Expand-contract · Issue #337 · New implementation — BACKLOG until TODO fixes clear |
 | 20. DB WAL PITR backup restore | P1 | no | — | `.agents/notes/plans/database-design.md` | Issue #337 · New implementation — BACKLOG until TODO fixes clear |
-| 21. Production serving setup | P1 | no | — | `ops/ensure-stack.sh` | Backup/restore on dev (PR #446); production serving remains · Issue #341 · New implementation — BACKLOG until TODO fixes clear |
+| 21. Production serving setup | P1 | no | — | `.dev/ops/ensure-stack.sh` | Backup/restore on dev (PR #446); production serving remains · Issue #341 · New implementation — BACKLOG until TODO fixes clear |
 | 22. Layout edit: sidebar always editable | P1 | no | — | `.agents/notes/plans/layout-edit-everything.md` | Issue #225 · New implementation — BACKLOG until TODO fixes clear |
 | 23. Layout edit: draggable tab bar inspector | P1 | no | — | `.agents/notes/plans/layout-edit-everything.md` | Issue #225 · New implementation — BACKLOG until TODO fixes clear |
 | 24. Layout edit: generated settings forms | P1 | no | — | `.agents/notes/plans/layout-edit-everything.md` | Shell edit mode on dev · Issue #225 · New implementation — BACKLOG until TODO fixes clear |
@@ -148,7 +148,7 @@ updated: 2026-12-29
 | 107. GitHub sign-in own OAuth app | P0 | no | — | `.agents/notes/plans/github-without-gh-cli.md` | Support all options (own OAuth public client_id, PAT, gh device flow) · Issue #509 · New implementation — BACKLOG until TODO fixes clear |
 | 108. GitHub sign-in PAT option | P0 | no | — | `.agents/notes/plans/github-without-gh-cli.md` | Support all options · Issue #509 · New implementation — BACKLOG until TODO fixes clear |
 | 109. GitHub sign-in gh device flow option | P0 | no | — | `.agents/notes/plans/github-without-gh-cli.md` | Support all options, current flow kept · Issue #509 · New implementation — BACKLOG until TODO fixes clear |
-| 110. Hosted Dockflow instance | P3 | no | — | `ops/host/`, `ops/ensure-stack.sh` | Self-hosting is primary and the server runs anywhere; hosted instance is future work · Issue #341 · New implementation — BACKLOG until TODO fixes clear |
+| 110. Hosted Dockflow instance | P3 | no | — | `.dev/ops/host/`, `.dev/ops/ensure-stack.sh` | Self-hosting is primary and the server runs anywhere; hosted instance is future work · Issue #341 · New implementation — BACKLOG until TODO fixes clear |
 | 111. Enrol passkey on desktop | P3 | no | — | Better Auth passkey, `src/server/resolve-passkey-config.ts` | Ceremony on desktop origin outstanding · Issue #255 · Optional · New implementation — BACKLOG until TODO fixes clear |
 | 112. Verify passkey sign-in on desktop | P3 | no | — | Better Auth passkey, `src/server/resolve-passkey-config.ts` | Verify ceremony after enrolment · Issue #255 · Optional · New implementation — BACKLOG until TODO fixes clear |
 | 113. Language pack canonical payload | P2 | no | — | `.agents/notes/plans/language-pack-format.md` | Plan on dev · Issue #301 · Approved: runtime-editable locale files, compile-free; implementation in BACKLOG · New implementation — BACKLOG until TODO fixes clear |
@@ -182,8 +182,8 @@ updated: 2026-12-29
 | 137. Approve multipackage D3 publishing | P1 | no | — | `.agents/notes/plans/multipackage-workspace.md` | Approval deferred · Issue #319 · Needs Patrik approval — do not implement until approved |
 | 138. Approve multipackage D4 third-party plugins | P1 | no | — | `.agents/notes/plans/multipackage-workspace.md` | Approval deferred · Same decision as Cordis D2, decide once · Issue #319 · Needs Patrik approval — do not implement until approved |
 | 139. Approve multipackage workspace plan | P1 | no | — | `.agents/notes/plans/multipackage-workspace.md` | Approval deferred · Issue #319 · Needs Patrik approval — do not implement until approved |
-| 140. Approve host update D1 signing custody | P0 | no | — | `ops/host/`, `.agents/notes/plans/update-and-version-switching.md` | Issue #218 · Plan under review · Needs Patrik approval — do not implement until approved |
-| 141. Approve host update D2 auto-update defaults | P0 | no | — | `ops/host/`, `.agents/notes/plans/update-and-version-switching.md` | Issue #218 · Plan under review · Needs Patrik approval — do not implement until approved |
+| 140. Approve host update D1 signing custody | P0 | no | — | `.dev/ops/host/`, `.agents/notes/plans/update-and-version-switching.md` | Issue #218 · Plan under review · Needs Patrik approval — do not implement until approved |
+| 141. Approve host update D2 auto-update defaults | P0 | no | — | `.dev/ops/host/`, `.agents/notes/plans/update-and-version-switching.md` | Issue #218 · Plan under review · Needs Patrik approval — do not implement until approved |
 | 142. Approve Project Management app plan | P3 | no | — | `.agents/requirements/project-management.md`, `.agents/notes/plans/project-management.md` | 0 checked 175 open, 12 slices · Issue #300 · Needs Patrik approval — do not implement until approved · Deferred |
 | 143. Approve game-dev D1 decision | P3 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/requirements/game.md` | 0 checked 59 open · Issue #302 · Needs Patrik approval — do not implement until approved · Deferred |
 | 144. Approve game-dev D2 decision | P3 | no | — | `.agents/notes/plans/game-dev.md`, `.agents/requirements/game.md` | 0 checked 59 open · Issue #302 · Needs Patrik approval — do not implement until approved · Deferred |
@@ -200,8 +200,8 @@ updated: 2026-12-29
 | 155. Approve Cordis D5 cadence | P0 | no | — | `.agents/notes/plans/cordis-plugin-system.md` | Approval deferred · Issue #570 · Needs Patrik approval — do not implement until approved |
 | 156. Provide Apple signing secrets | P3 | no | — | `.github/workflows/release.yml`, `apps/native/` | Unsigned releases are the current route · Issue #338 · Needs Patrik approval — do not implement until approved · Deferred |
 | 157. Provide Windows signing secrets | P3 | no | — | `.github/workflows/release.yml`, `apps/native/` | Unsigned releases are the current route · Issue #338 · Needs Patrik approval — do not implement until approved · Deferred |
-| 158. Decide dev branch protection future | P1 | no | — | `scripts/branch-protection.ts` | Direct-push dev is current; protection revisit later · Issue #279 · Needs Patrik approval — do not implement until approved |
-| 159. Decide WIP cap number | P1 | no | — | `scripts/dispatch.ts` | Production capped by landing rate meanwhile · Issue #307 · Needs Patrik approval — do not implement until approved |
+| 158. Decide dev branch protection future | P1 | no | — | `.dev/scripts/branch-protection.ts` | Direct-push dev is current; protection revisit later · Issue #279 · Needs Patrik approval — do not implement until approved |
+| 159. Decide WIP cap number | P1 | no | — | `.dev/scripts/dispatch.ts` | Production capped by landing rate meanwhile · Issue #307 · Needs Patrik approval — do not implement until approved |
 | 160. Approve deep links D1 native scheme dependency | P2 | no | — | `.agents/notes/plans/custom-links.md` | Review complete, HTTPS first recommended · Issue #508 · Needs Patrik approval — do not implement until approved |
 | 161. Approve deep links D2 write confirmation | P2 | no | — | `.agents/notes/plans/custom-links.md` | Review complete, always confirm recommended · Issue #508 · Needs Patrik approval — do not implement until approved |
 | 162. Approve deep links D3 signed share links | P2 | no | — | `.agents/notes/plans/custom-links.md` | Review complete, defer until invite rethink settles · Issue #508 · Needs Patrik approval — do not implement until approved |

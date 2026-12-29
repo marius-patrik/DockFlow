@@ -79,9 +79,9 @@ peers — one general layout system for every profile and user.
 
 ## Verification
 
-- `scripts/e2e-default-layout.ts` checks the default layout;
-  `scripts/client-smoke.ts` renders the signed-in shell with a clean
-  console; unit tests run under `bun test tests/unit`.
+- `.dev/scripts/e2e-default-layout.ts` checks the default layout;
+  `.dev/scripts/client-smoke.ts` renders the signed-in shell with a clean
+  console; unit tests run under `bun test ./.dev/tests/unit`.
 - UI changes carry screenshots; drag interactions verify zero
   settings writes during drag, commit on release.
 

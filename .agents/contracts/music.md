@@ -71,9 +71,9 @@ discovery and listening history, for anyone.
 
 ## Verification
 
-- `scripts/music-smoke.ts` plus the `scripts/music-*-smoke.ts`
+- `.dev/scripts/music-smoke.ts` plus the `.dev/scripts/music-*-smoke.ts`
   slice smokes exercise procedures and MCP projection; unit tests
-  run under `bun test tests/unit`.
+  run under `bun test ./.dev/tests/unit`.
 - The signed-in client smoke renders the panel with a clean console.
 - UI changes carry screenshots; behaviour changes flip the matching
   requirements box in the same change.

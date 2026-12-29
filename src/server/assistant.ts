@@ -14,7 +14,7 @@ import { protectedProcedure, requireDb, t } from './procedure';
  * Assistant bridge: a file-based mailbox between Dockflow's Agent panel and
  * the user's own assistant agent (any agent that watches the mailbox). Dockflow writes inbox/<id>.json, Assistant
  * answers in outbox/<id>.json, finished exchanges move to processed/.
- * Full protocol: ops/assistant-bridge.md.
+ * Full protocol: .dev/ops/assistant-bridge.md.
  *
  * Owner-only: the bridge speaks as the machine owner, so only one account
  * may use it — DOCKFLOW_OWNER_EMAIL if set, otherwise the first registered

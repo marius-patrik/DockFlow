@@ -5,8 +5,8 @@
     "src/server/index.ts",
     "src/server/acp/mock-agent.ts",
     "src/panels/*.tsx",
-    "scripts/*.ts",
-    "tests/**/*.test.ts",
+    ".dev/scripts/*.ts",
+    ".dev/tests/**/*.test.ts",
     "rsbuild.config.ts",
     "drizzle.config.ts"
   ],
@@ -51,7 +51,7 @@
     "@types/three",
     "tw-animate-css"
   ],
-  "project": ["src/**/*.{ts,tsx}", "scripts/*.ts", "tests/**/*.ts"],
+  "project": ["src/**/*.{ts,tsx}", ".dev/scripts/*.ts", ".dev/tests/**/*.ts"],
   "ignoreExportsUsedInFile": true,
   "ignoreBinaries": ["useradd"]
 }

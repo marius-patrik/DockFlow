@@ -90,7 +90,7 @@ in settings.
 
 ## Verification
 
-`scripts/illustrator-smoke.ts` exercises the scene model, Pathfinder,
+`.dev/scripts/illustrator-smoke.ts` exercises the scene model, Pathfinder,
 shaping, and SVG round-trip; `bun run verify` gates unit tests,
 format, and UI screenshots. Parity boxes flip only on end-to-end
 verification (ADR-0022).

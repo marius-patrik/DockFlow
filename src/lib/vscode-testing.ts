@@ -184,7 +184,15 @@ export function buildTestCommand(options: {
   extraArgs?: string;
 }): string {
   const parts = [...RUNNER_BASE[options.runner], ...MODE_FLAGS[options.runner][options.mode]];
-  if (options.path) parts.push(shellQuote(options.path));
+  if (options.path) {
+    // Bun treats a bare `.dev/...` filter as a name pattern and matches
+    // nothing; a `./` prefix makes it a path.
+    const path =
+      options.runner === 'bun' && options.path.startsWith('.') && !options.path.startsWith('./')
+        ? `./${options.path}`
+        : options.path;
+    parts.push(shellQuote(path));
+  }
   if (options.name) {
     if (options.runner === 'bun') parts.push('--test-name-pattern', shellQuote(options.name));
     else if (options.runner === 'node') parts.push('--test-name-pattern', shellQuote(options.name));

@@ -40,7 +40,7 @@ steps are rejected before execution (`src/lib/document/macros.ts`).
 
 ## Verification
 
-`tests/unit/document-macros.test.ts` (10 tests): naming, step
+`.dev/tests/unit/document-macros.test.ts` (10 tests): naming, step
 allowlist rejection of code steps, recorder pause/resume/relative,
 organizer, all security levels + trust overrides, run order/error/cap,
 step-into, auto macros, .docm part preservation, persistence junk

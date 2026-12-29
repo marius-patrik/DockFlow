@@ -40,7 +40,7 @@ chat/GitHub, Keychain/Document, Database/Music, CAD/PDF/releases and
 
 ## Verification
 
-- Wiring pins in `tests/unit/form-adoption.test.ts` (union-merge
+- Wiring pins in `.dev/tests/unit/form-adoption.test.ts` (union-merge
   with waves 45–49 pins on the same path).
 - Biome clean on touched files; bun-build syntax ok.
 - Manual: Source Control → New branch → clear the name, Enter and

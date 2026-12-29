@@ -60,7 +60,7 @@ the same variant next.
 ## Verification
 
 - Adoption pins extended in
-  `tests/unit/numeric-input-adoption.test.ts`: the optional
+  `.dev/tests/unit/numeric-input-adoption.test.ts`: the optional
   variant exists with empty-commits-null wiring, Picture/Chart
   bars render the shared controls with no `type="number"` or
   keystroke `Number(event.target.value)` writes left, bounds

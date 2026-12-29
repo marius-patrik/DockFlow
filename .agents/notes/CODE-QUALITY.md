@@ -26,7 +26,7 @@ Measure and report real numbers; a nonzero count is a TODO item.
 Locale data (`src/i18n/*/part-*.ts`, ~840 lines each) is data, not
 logic; split per namespace when touched. Split oversized files when
 next touched, one panel/domain per change, behaviour identical,
-verified by the existing tests/smokes for that surface. Refactors are
+verified by the existing .dev/tests/smokes for that surface. Refactors are
 BACKLOG under the TODO freeze unless they fix a TODO defect.
 
 ## Naming

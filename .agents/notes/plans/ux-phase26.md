@@ -46,7 +46,7 @@ The centre recorded every toast `add` verbatim and nothing else:
 
 ## Verification
 
-Unit tests (`tests/unit/notifications.test.ts`): append/cap,
+Unit tests (`.dev/tests/unit/notifications.test.ts`): append/cap,
 upsert replace + move-to-front + re-unread, identical re-record
 no-op, distinct ids coexist, unread/mark-read/clear helpers,
 loading skipped and outcome recorded through the store.

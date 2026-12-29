@@ -77,7 +77,7 @@ Configure… edits them inline.
 
 - 2026-12-27: implemented. Parity 164 -> 170 checked / 481 open
   (6 §28 boxes flipped). Unit tests 6/6 new
-  (`tests/unit/workbench-behaviour.test.ts`) + settings-defaults and
+  (`.dev/tests/unit/workbench-behaviour.test.ts`) + settings-defaults and
   workbench-chrome suites green. Remaining slice 9: long-tail keys
   (debug/extensions/telemetry/update/trust/remote/chat, panel
   alignment, preferred themes, terminal tabs, git parent folders,

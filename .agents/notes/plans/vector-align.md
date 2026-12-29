@@ -39,5 +39,5 @@ distribute-with-spacing, snap-to-pixel-grid button. EN/CS/SK strings
 where the panel already localises; TransformPanel is currently
 English-labelled like its neighbours, so labels follow that surface.
 
-Verification: unit tests `tests/unit/illustrator-align-system.test.ts`,
+Verification: unit tests `.dev/tests/unit/illustrator-align-system.test.ts`,
 illustrator-smoke checks, Biome, bun-build panel+server.

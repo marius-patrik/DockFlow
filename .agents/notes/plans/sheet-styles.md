@@ -77,9 +77,9 @@ extras ref in `SheetPanel`, so styles survive grid edits and saves.
 
 ## Verification
 
-Unit tests `tests/unit/sheet-styles.test.ts` (catalogue completeness,
+Unit tests `.dev/tests/unit/sheet-styles.test.ts` (catalogue completeness,
 apply built-in/custom/Normal, modify-override + delete-restore,
 duplicate naming, new-from-selection capture, merge overwrite/skip,
 table gallery counts, banded/header/total/first-column application,
 filter buttons, custom table style lifecycle);
-`scripts/sheet-smoke.ts` slice-12 checks; i18n parity.
+`.dev/scripts/sheet-smoke.ts` slice-12 checks; i18n parity.

@@ -48,7 +48,7 @@ unmerged branch's diff).
 
 ## Verification
 
-- Wiring pins in `tests/unit/form-adoption.test.ts` (union-merge
+- Wiring pins in `.dev/tests/unit/form-adoption.test.ts` (union-merge
   with waves 45–51 pins on the same path).
 - Biome clean on touched files; bun-build syntax ok.
 - Manual: PCB → Fields → Add variant empty / duplicate / new

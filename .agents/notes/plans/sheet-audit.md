@@ -63,7 +63,7 @@ blocked every sheet import on dev.
 
 ## Verification
 
-Unit tests `tests/unit/sheet-audit.test.ts` (trace levels + defined
+Unit tests `.dev/tests/unit/sheet-audit.test.ts` (trace levels + defined
 names, dependents, error/number-as-text/empty-reference findings,
 circular + inconsistent detection, evaluate steps, watch/show
 persistence) plus `sheet-cell-styles` regression after the model

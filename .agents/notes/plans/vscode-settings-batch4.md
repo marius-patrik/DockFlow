@@ -61,7 +61,7 @@ repo-discovery plumbing), `debug.*` (no debug surface),
 
 ## Verification
 
-Unit tests `tests/unit/vscode-settings-batch4.test.ts`: resolvers,
+Unit tests `.dev/tests/unit/vscode-settings-batch4.test.ts`: resolvers,
 telemetry predicate, watcher path filtering, walkthrough gate
 predicate, schema/defaults/theme-managed contract for all six keys.
 i18n parity test, Biome format on touched files, bun-build syntax on

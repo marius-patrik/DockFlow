@@ -20,10 +20,10 @@ numbers are measured, timestamped, and reconciled before quoting.
 
 ## Behaviour and interfaces
 
-- `bun run verify` (`scripts/verify.ts`; `--quick` skips build and
+- `bun run verify` (`.dev/scripts/verify.ts`; `--quick` skips build and
   headless) runs docs presence, requirements checkbox counts, format,
   lint, typecheck, unit tests, build, dead-code check (knip; zero
-  dead files/deps/exports), smoke tests (`scripts/*-smoke.ts`, the app
+  dead files/deps/exports), smoke tests (`.dev/scripts/*-smoke.ts`, the app
   run in a container in CI), and headless screenshot/DOM plus flow
   tests when Chrome and a dev server are available. Exit 1 on any
   failure; failures are reported honestly and skips always carry a
@@ -40,7 +40,7 @@ numbers are measured, timestamped, and reconciled before quoting.
   skip CI, with local preflight and targeted tests proving the slice
   and the `dev` push proving the tree. Docs-only changes run the
   dependency-free docs shard plus aggregator. Checks are added in
-  `scripts/verify.ts`, never in workflow YAML.
+  `.dev/scripts/verify.ts`, never in workflow YAML.
 - Landing: `dev` is the direct-push integration branch; `main` is
   promotion-only by PR with strict up-to-date and full required
   checks. Slices are worktree commits off `dev`, one agent per
@@ -68,7 +68,7 @@ history is the record of the past.
 
 ## Configuration
 
-Risk tiers (`bun scripts/risk-tier.ts`) scale review: 0 docs-only,
+Risk tiers (`bun .dev/scripts/risk-tier.ts`) scale review: 0 docs-only,
 1 ordinary, 2 schema/auth/deps/large, 3 gates/CI/secrets/rules.
 Capacity is load-aware with a landing WIP cap — max load means max
 landed, not max started — and heavy commands run through the

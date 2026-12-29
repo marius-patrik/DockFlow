@@ -1,0 +1,109 @@
+import { describe, expect, test } from 'bun:test';
+import { getTableConfig } from 'drizzle-orm/pg-core';
+import { workspaceInvites } from '../../../src/db/workspace-schema';
+import { classifyTool } from '../../../src/server/mcp/classify-tool';
+import {
+  canInviteAtRole,
+  generateWorkspaceInviteToken,
+  hashWorkspaceInviteToken,
+  validateWorkspaceInviteInput,
+  workspaceInviteRejection,
+} from '../../../src/server/workspace-invites';
+
+/** TODO row 102: workspace invites — single-use, hashed, role-safe. */
+describe('workspace invite schema', () => {
+  test('RLS on, admin policy, role/token/email/expiry checks', () => {
+    const invites = getTableConfig(workspaceInvites);
+    expect(invites.name).toBe('workspace_invites');
+    expect(invites.enableRLS).toBe(true);
+    expect(invites.policies.map((p) => p.name)).toEqual(['workspace_invites_admin_all']);
+    expect(invites.checks.map((c) => c.name).sort()).toEqual([
+      'workspace_invites_email',
+      'workspace_invites_expiry',
+      'workspace_invites_role',
+      'workspace_invites_token_hash',
+    ]);
+  });
+});
+
+describe('workspace invite tokens', () => {
+  test('prefixed, unique, hash is sha256 hex and stable', () => {
+    const a = generateWorkspaceInviteToken();
+    const b = generateWorkspaceInviteToken();
+    expect(a.startsWith('dfinv_')).toBe(true);
+    expect(a).not.toBe(b);
+    expect(hashWorkspaceInviteToken(a)).toMatch(/^[0-9a-f]{64}$/);
+    expect(hashWorkspaceInviteToken(a)).toBe(hashWorkspaceInviteToken(` ${a} `));
+    expect(hashWorkspaceInviteToken(a)).not.toBe(hashWorkspaceInviteToken(b));
+  });
+});
+
+describe('workspace invite input', () => {
+  const now = new Date('2026-12-28T16:00:00Z');
+
+  test('normalises email, defaults 7-day expiry', () => {
+    const input = validateWorkspaceInviteInput(
+      { email: ' Person@Example.EU ', role: 'member' },
+      now,
+    );
+    expect(input.email).toBe('person@example.eu');
+    expect(input.expiresAt.toISOString()).toBe('2027-01-04T16:00:00.000Z');
+  });
+
+  test('open invite has no email; owner role and bad expiry rejected', () => {
+    expect(
+      validateWorkspaceInviteInput({ role: 'admin', expiresInDays: 30 }, now).email,
+    ).toBeNull();
+    expect(() => validateWorkspaceInviteInput({ role: 'owner' }, now)).toThrow();
+    expect(() => validateWorkspaceInviteInput({ role: 'member', expiresInDays: 0 }, now)).toThrow();
+    expect(() =>
+      validateWorkspaceInviteInput({ role: 'member', expiresInDays: 31 }, now),
+    ).toThrow();
+    expect(() =>
+      validateWorkspaceInviteInput({ email: 'not-an-email', role: 'member' }, now),
+    ).toThrow();
+  });
+});
+
+describe('who may invite whom', () => {
+  test('owner invites admin/member, admin member only, member nobody', () => {
+    expect(canInviteAtRole('owner', 'admin')).toBe(true);
+    expect(canInviteAtRole('owner', 'member')).toBe(true);
+    expect(canInviteAtRole('admin', 'admin')).toBe(false);
+    expect(canInviteAtRole('admin', 'member')).toBe(true);
+    expect(canInviteAtRole('member', 'member')).toBe(false);
+  });
+});
+
+describe('invite usability', () => {
+  const now = new Date('2026-12-28T16:00:00Z');
+  const base = {
+    email: 'person@example.eu',
+    expiresAt: new Date('2027-01-04T16:00:00Z'),
+    acceptedAt: null,
+    revokedAt: null,
+  };
+
+  test('usable for the invited email, case-insensitive', () => {
+    expect(workspaceInviteRejection(base, 'Person@Example.eu', now)).toBeNull();
+    expect(workspaceInviteRejection({ ...base, email: null }, 'anyone@example.eu', now)).toBeNull();
+  });
+
+  test('revoked, accepted, expired and wrong email all reject', () => {
+    expect(workspaceInviteRejection({ ...base, revokedAt: now }, base.email, now)).toBe('revoked');
+    expect(workspaceInviteRejection({ ...base, acceptedAt: now }, base.email, now)).toBe(
+      'accepted',
+    );
+    expect(workspaceInviteRejection({ ...base, expiresAt: now }, base.email, now)).toBe('expired');
+    expect(workspaceInviteRejection(base, 'other@example.eu', now)).toBe('email-mismatch');
+  });
+});
+
+describe('MCP gating', () => {
+  test('invite create/accept/revoke are confirmation-gated, list is read', () => {
+    expect(classifyTool('workspaces.createInvite', 'mutation')).toBe('gated');
+    expect(classifyTool('workspaces.acceptInvite', 'mutation')).toBe('gated');
+    expect(classifyTool('workspaces.revokeInvite', 'mutation')).toBe('gated');
+    expect(classifyTool('workspaces.list', 'query')).toBe('read');
+  });
+});

@@ -10,8 +10,8 @@ Every §20 box flips only on a named, runnable check with a stated
 tolerance. The harness is product surface, not test-only code: the
 same engine backs the panel Verification section, the
 `cad.verification*` tRPC procedures (auto-MCP, so agents run the
-identical regression), the unit tests and `scripts/cad-smoke.ts`
-(which `scripts/verify.ts` runs with every other smoke — the
+identical regression), the unit tests and `.dev/scripts/cad-smoke.ts`
+(which `.dev/scripts/verify.ts` runs with every other smoke — the
 regression-on-kernel/solver-change path).
 
 ## Engine — `src/lib/cad/verification.ts` (pure, server-safe)
@@ -99,11 +99,11 @@ EN/CS/SK (`cadVerify.*`).
 
 ## Verification of the harness itself
 
-- `tests/unit/cad-verification.test.ts`: fixture references are
+- `.dev/tests/unit/cad-verification.test.ts`: fixture references are
   self-consistent (analytic recomputation), pure harnesses all pass,
   a deliberately wrong mass fails `compareMassProperties`, report
   summary maths, catalogue completeness (every §20 harness present).
-- `scripts/cad-smoke.ts`: full `verificationRun` equivalent via the
+- `.dev/scripts/cad-smoke.ts`: full `verificationRun` equivalent via the
   kernel directly — all checks pass, MCP projection includes
   `dockflow_cad_verificationCatalogue/Run`.
 - Parity §20 boxes flip with the named check ids as evidence.

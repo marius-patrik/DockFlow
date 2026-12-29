@@ -1,0 +1,100 @@
+/**
+ * Tauri updater manifest (`latest.json`, TODO 111). The release job
+ * runs this over the collected assets: every signed updater bundle
+ * (`<asset>.sig` present) becomes one platform entry pointing at the
+ * versioned release asset; the manifest itself is published on the
+ * release and mirrored to the rolling `updater` release the app's
+ * endpoint reads. Usage:
+ *   bun .dev/scripts/updater-manifest.ts --assets-dir release-assets \
+ *     --version 0.0.4121 --tag v4121
+ * Writes `<assets-dir>/latest.json`, or nothing when no signatures
+ * exist (unsigned release: the endpoint keeps the previous signed
+ * manifest, clients simply see no newer signed update).
+ */
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+
+export interface UpdaterPlatform {
+  signature: string;
+  url: string;
+}
+
+export interface UpdaterManifest {
+  version: string;
+  notes: string;
+  pub_date: string;
+  platforms: Record<string, UpdaterPlatform>;
+}
+
+/** Release-asset label -> Tauri updater platform key + bundle suffix. */
+const PLATFORMS: Record<string, { key: string; suffix: string }> = {
+  'macos-arm64': { key: 'darwin-aarch64', suffix: '.app.tar.gz' },
+  'macos-x64': { key: 'darwin-x86_64', suffix: '.app.tar.gz' },
+  'windows-x64': { key: 'windows-x86_64', suffix: '-setup.exe' },
+  'windows-arm64': { key: 'windows-aarch64', suffix: '-setup.exe' },
+  'linux-x64': { key: 'linux-x86_64', suffix: '.AppImage' },
+  'linux-arm64': { key: 'linux-aarch64', suffix: '.AppImage' },
+};
+
+const RELEASE_BASE = 'https://github.com/marius-patrik/DockFlow/releases/download';
+
+/**
+ * Build the manifest from asset names + signature contents. Pure:
+ * `signatures` maps `<asset>.sig` file name to its contents.
+ */
+export function buildUpdaterManifest(input: {
+  version: string;
+  tag: string;
+  pubDate: string;
+  signatures: Record<string, string>;
+  notes?: string;
+}): UpdaterManifest | null {
+  const platforms: Record<string, UpdaterPlatform> = {};
+  for (const [label, { key, suffix }] of Object.entries(PLATFORMS)) {
+    const asset = `dockflow-client-${input.tag}-${label}${suffix}`;
+    const signature = input.signatures[`${asset}.sig`]?.trim();
+    if (!signature) continue;
+    platforms[key] = { signature, url: `${RELEASE_BASE}/${input.tag}/${asset}` };
+  }
+  if (Object.keys(platforms).length === 0) return null;
+  return {
+    version: input.version,
+    notes:
+      input.notes?.trim() || `Dockflow ${input.tag} — see the GitHub release for the changelog.`,
+    pub_date: input.pubDate,
+    platforms,
+  };
+}
+
+if (import.meta.main) {
+  const args = process.argv.slice(2);
+  const option = (name: string): string => {
+    const at = args.indexOf(name);
+    const value = at === -1 ? undefined : args[at + 1];
+    if (!value) throw new Error(`missing ${name}`);
+    return value;
+  };
+  const assetsDir = path.resolve(option('--assets-dir'));
+  const signatures: Record<string, string> = {};
+  if (existsSync(assetsDir)) {
+    for (const entry of readdirSync(assetsDir)) {
+      if (entry.endsWith('.sig')) {
+        signatures[entry] = readFileSync(path.join(assetsDir, entry), 'utf8');
+      }
+    }
+  }
+  const manifest = buildUpdaterManifest({
+    version: option('--version'),
+    tag: option('--tag'),
+    pubDate: new Date().toISOString(),
+    signatures,
+  });
+  if (!manifest) {
+    console.log('updater-manifest: no signed updater bundles, latest.json skipped');
+  } else {
+    writeFileSync(path.join(assetsDir, 'latest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+    console.log(
+      `updater-manifest: latest.json for ${Object.keys(manifest.platforms).sort().join(', ')}`,
+    );
+  }
+}

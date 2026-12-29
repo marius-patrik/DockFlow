@@ -11,7 +11,7 @@ systemd/VM gotchas below apply to the agent VM and self-host installs.
 - `<p>` holds phrasing content only: lucide-animated icons render
   `<div><svg/></div>`, so AnimatedIcon/HoverAnimatedIcon (and ui/skeleton)
   inside a `<p>` is a hydration error — icon+text rows are `<div>`.
-  Gate: `tests/unit/p-nesting.test.ts` (also covers p-rendering
+  Gate: `.dev/tests/unit/p-nesting.test.ts` (also covers p-rendering
   description primitives).
 - Base UI trigger wrappers overwrite `data-slot` — target
   `[data-sidebar="menu-button"]` etc., not `data-slot`, for sidebar CSS.
@@ -55,9 +55,9 @@ systemd/VM gotchas below apply to the agent VM and self-host installs.
   the unit sets it — this broke GitHub `gh` device login (and would hit
   Octokit, browser fetch, HIBP, LiteLLM providers). Units set
   unauthenticated `http://hatch-egress-proxy:3128` (works, cf.
-  `ops/tunnel.sh`); `github-auth.ts` also falls back to it for `gh` +
+  `.dev/ops/tunnel.sh`); `github-auth.ts` also falls back to it for `gh` +
   identity fetch (`DOCKFLOW_EGRESS_PROXY` override, empty disables).
-  After editing a canonical unit, `ops/ensure-stack.sh` syncs it to
+  After editing a canonical unit, `.dev/ops/ensure-stack.sh` syncs it to
   /etc and restarts the stack (watchdog does this within ~10 min).
 - **systemd services have no HOME** (`USER=root`, `homedir()` = `/root`):
   home-relative paths miss live while working in interactive shells —
@@ -154,7 +154,7 @@ systemd/VM gotchas below apply to the agent VM and self-host installs.
   engine: PG extended protocol + read-only txn, MySQL dedicated
   `multipleStatements:false` connection + read-only txn, SQLite
   separate readonly connection (ATTACH/load_extension refused).
-  Regression checks: `scripts/security-smoke.ts`.
+  Regression checks: `.dev/scripts/security-smoke.ts`.
 - **Caps before buffering, one upstream fetch** (2026-12-27, plan
   `.agents/notes/plans/streaming-caps.md`): every server body read goes through
   `readBodyWithCap` (streaming counter, cancels producer at cap);
@@ -168,7 +168,7 @@ systemd/VM gotchas below apply to the agent VM and self-host installs.
   classifies embedded-IPv4 IPv6 forms (mapped/compatible/NAT64/6to4/
   Teredo) by the embedded address. Clipboard item combined cap 2 MB,
   list byte budget 8 MB; ACP terminal output limit clamped 1 KB–4 MB
-  with byte-counted tail. Checks: `scripts/streaming-caps-smoke.ts`.
+  with byte-counted tail. Checks: `.dev/scripts/streaming-caps-smoke.ts`.
 - `/api/watch` socket (`src/lib/watch.ts`): settings read via ref so a
   `files.watcherExclude` change never reopens the socket; no `onerror`
   close (onclose owns reconnect); CONNECTING sockets close on open via
@@ -178,7 +178,7 @@ systemd/VM gotchas below apply to the agent VM and self-host installs.
   open-then-drop flaps keep backing off. Shell chrome mounts
   (`PinnedAppsHost` in App) sit inside `PanelErrorBoundary compact` —
   a dock crash shows a retry strip, never takes the shell down.
-  Gate: `tests/unit/watch-socket.test.ts`.
+  Gate: `.dev/tests/unit/watch-socket.test.ts`.
 - Panel sockets + audio graphs survive StrictMode remounts by
   deferring teardown a tick: TerminalPanel defers its WS connect
   (`setTimeout 0`, cleanup cancels + `closeSocketQuietly`) and Music
@@ -204,15 +204,15 @@ systemd/VM gotchas below apply to the agent VM and self-host installs.
   `saveWithConflictRetry` + monotonic `advanceSaveBase` (layout,
   diagrams; adopt current base when retries exhaust so the next save
   never re-sends the same stale base). User-initiated actions keep
-  real errors. Gate: `tests/unit/console-errors-desktop.test.ts`.
+  real errors. Gate: `.dev/tests/unit/console-errors-desktop.test.ts`.
 - `layouts.save` is idempotent for an identical blob; the client
   re-pushes only on a strictly newer timestamp with canonical-JSON
   dedupe (no 409 save loop). Sheet View validates refs/zoom
   fail-closed, syncs zoom/mode only to the window showing that sheet,
-  and offers custom zoom percent. Backup/restore (`ops/backup.md`,
+  and offers custom zoom percent. Backup/restore (`.dev/ops/backup.md`,
   pg_dump + sha256 manifest, fail-closed guards, drill) probes pg
   binaries honouring the passed env; `db:push` refuses production
-  (`scripts/db-push.ts`) and ensure-stack renders/installs/enables
+  (`.dev/scripts/db-push.ts`) and ensure-stack renders/installs/enables
   the daily backup timer.
 - Sheet review mentions ignore plain emails/trailing punctuation (one
   canonical `parseMentions`); note conversion is atomic; blank alt

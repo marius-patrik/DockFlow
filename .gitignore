@@ -18,7 +18,7 @@ data/
 
 __pycache__/
 
-tests/visual/*.current.png
-tests/visual/*.diff.png
+.dev/tests/visual/*.current.png
+.dev/tests/visual/*.diff.png
 .cache/
-tests/visual/switch-tour/
+.dev/tests/visual/switch-tour/

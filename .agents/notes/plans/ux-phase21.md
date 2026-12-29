@@ -53,7 +53,7 @@ construction.
 
 ## Verification
 
-Unit tests (`tests/unit/help-search.test.ts`): index covers
+Unit tests (`.dev/tests/unit/help-search.test.ts`): index covers
 sections/topics/tour/what's-new/shortcuts, keyword synonym finds
 Report, diacritics-folded query finds a topic, title outranks body,
 empty query returns nothing, limit respected, destinations carry

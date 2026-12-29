@@ -49,7 +49,7 @@ work.
 
 ## Verification
 
-Unit tests (`tests/unit/feature-tips.test.ts`): first pick is the
+Unit tests (`.dev/tests/unit/feature-tips.test.ts`): first pick is the
 first tip, same-day stability, next-day advance + wrap, dismissed
 tips skipped and never return, all-dismissed and opt-out yield null,
 junk state parses to defaults, every registry id has EN/CS/SK copy

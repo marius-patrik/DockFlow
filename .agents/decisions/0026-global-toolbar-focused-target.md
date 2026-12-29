@@ -56,7 +56,7 @@ the GitHub identity row is text-only.
 Every tab's tools are in one predictable place and follow focus inside
 the tab; panels gain vertical space and lose duplicated chrome. New
 panels register contributions + a focused target instead of building
-bars. `scripts/toolbar-focus-smoke.ts` covers registry merge rules;
+bars. `.dev/scripts/toolbar-focus-smoke.ts` covers registry merge rules;
 verify picks it up with the other smoke tests.
 
 ## Amendment (2026-12-29)

@@ -4,7 +4,7 @@
  * evaluation over library tracks enriched with play history, limit
  * selection and built-in templates. Shared by the server (live
  * evaluation, auto-MCP), the panel rule builder (preview) and
- * scripts/music-smart-playlist-smoke.ts. No new dependencies.
+ * .dev/scripts/music-smart-playlist-smoke.ts. No new dependencies.
  */
 import { foldLibraryText, type LibraryTrackLike } from './music-library';
 

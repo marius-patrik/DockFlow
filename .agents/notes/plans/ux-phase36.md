@@ -56,8 +56,8 @@ inputs, so every field behind them inherits the old behaviour:
 
 ## Verification
 
-Existing `tests/unit/numeric-input.test.ts` covers the engine;
-`tests/unit/numeric-input-adoption.test.ts` gains phase 36 wiring
+Existing `.dev/tests/unit/numeric-input.test.ts` covers the engine;
+`.dev/tests/unit/numeric-input-adoption.test.ts` gains phase 36 wiring
 pins (both helpers render `NumericInput` with `useId`, no raw
 `type="number"` or `Number(... ) || 0` remains in either file,
 Slide bounds present). Biome + bun-build syntax on touched files;

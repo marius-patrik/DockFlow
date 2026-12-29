@@ -49,7 +49,7 @@ and no timezone is ever shown.
 
 ## Verification
 
-- Unit tests `tests/unit/date-time.test.ts`: unit thresholds,
+- Unit tests `.dev/tests/unit/date-time.test.ts`: unit thresholds,
   now/yesterday/tomorrow, future, invalid/null, CS/SK output
   differs from EN and uses locale forms, absolute format carries
   a timezone, file-size units + locale decimal separator, clamps.

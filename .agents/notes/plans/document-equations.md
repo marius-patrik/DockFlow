@@ -83,5 +83,5 @@ convert-to-text inserts plain text. EN/CS/SK strings.
 
 ## Verification
 
-`tests/unit/document-equations.test.ts`, document smoke checks,
+`.dev/tests/unit/document-equations.test.ts`, document smoke checks,
 Biome, scoped build/typecheck as load allows.

@@ -38,7 +38,7 @@ things without knowing the change is live and reversible.
 
 ## Verification
 
-- Unit tests `tests/unit/surface-intro.test.ts`: junk-tolerant parse,
+- Unit tests `.dev/tests/unit/surface-intro.test.ts`: junk-tolerant parse,
   unknown-id drop, dedupe, mark-seen immutability.
 - i18n parity test stays green with the new keys in all locales.
 - Biome clean on touched files; bun build syntax check.

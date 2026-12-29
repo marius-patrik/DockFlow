@@ -54,7 +54,7 @@ not i18n strings), so no locale keys change.
 
 ## Verification
 
-`tests/unit/vscode-color-keys.test.ts` extended: every batch-5 key
+`.dev/tests/unit/vscode-color-keys.test.ts` extended: every batch-5 key
 maps to its dedicated var, the profile sets the exact Dark Modern
 hex, every mapped var is declared in `index.css`, and a theme-import
 fixture using batch-5 keys converts onto the dedicated vars. Biome

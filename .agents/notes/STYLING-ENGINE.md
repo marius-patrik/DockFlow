@@ -244,19 +244,19 @@ parameter values. Every row must be a Dockflow parameter:
   control points, filter amount, OpenType feature toggles, length
   expressions (number+unit / var reference / calc multiplier /
   keyword); Raw toggle keeps every CSS value expressible)
-- [x] Registry/CSS drift gate in verify (`scripts/theme-drift.ts`):
+- [x] Registry/CSS drift gate in verify (`.dev/scripts/theme-drift.ts`):
   generated defaults checked against the registry, hand-written
   registered defaults in unconditional `index.css` blocks fail,
   Tailwind `@theme` namespace values must mirror registry defaults,
   profile-layer vars must be registered; drift count is zero
 - [x] CSS defaults generated from the registry
-  (`scripts/generate-theme-css.ts`, `bun run theme:css` →
+  (`.dev/scripts/generate-theme-css.ts`, `bun run theme:css` →
   `src/theme-defaults.generated.css`: `:root` = every dark default,
   `.light` = light diffs; imported by `index.css`, which keeps only
   derived/unregistered vars and conditional mode bundles — density,
   material, tab style, colour vision — on top; freshness +
   no-hand-duplicate gated by `theme-drift.ts`, mechanism pinned by
-  `tests/unit/theme-css-generation.test.ts`), no unregistered `--*`
+  `.dev/tests/unit/theme-css-generation.test.ts`), no unregistered `--*`
   consumed in shell CSS, no registered var unconsumed — both halves
   gated 2026-12-28 (`theme-drift.ts`: consumed-but-unregistered-and-
   undefined vars fail, runtime/vendor `--available-*`/`--toast-*` exempt,
@@ -376,7 +376,7 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Form gap vars (`--form-field/-group/-section-gap` on field
   slots; control padding vars are §S)
 - [x] Geometry probe asserting equal junction spacing headlessly
-  (`scripts/geometry-probe-headless.ts`: e2e sign-in, live rect
+  (`.dev/scripts/geometry-probe-headless.ts`: e2e sign-in, live rect
   collection, shared §X engine, exit 1 on fail; per-profile runs
   remain §Y)
 
@@ -555,7 +555,7 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Reduced motion (setting + OS)
 - [x] Contrast checker over registered colour pairs in theme
   editor (summary + per-row badge, click-to-search) + verify report
-  (`scripts/contrast-audit.ts` on the same `src/lib/contrast/`
+  (`.dev/scripts/contrast-audit.ts` on the same `src/lib/contrast/`
   engine, output unchanged by the refactor)
 - [x] Reduce transparency / increase contrast switches (§D)
 - [x] Colour-blind safe accent presets (`appearance.accentPreset`:
@@ -896,7 +896,7 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Var search + "where used" in theme editor (search folds
   diacritics and matches editor kind; each row shows consumption
   counts by area from the generated `theme-var-usage-data.ts` index —
-  `scripts/theme-var-usage.ts`, staleness unit test — plus registry
+  `.dev/scripts/theme-var-usage.ts`, staleness unit test — plus registry
   chaining: vars whose defaults reference it)
 - [x] Import macOS/Windows/VS Code theme files into layers
   (VS Code colour-theme JSON, Windows `.theme` INI + colorization
@@ -915,16 +915,16 @@ parameter values. Every row must be a Dockflow parameter:
   reported with no budget/baseline gate
 - [x] Frozen acceptance tests + zero-defect gates
 - [x] Parity counter covers every `.agents/requirements/*.md` + this file
-  (`scripts/parity-count.ts` discovers parity files by listing, adds
+  (`.dev/scripts/parity-count.ts` discovers parity files by listing, adds
   this file + UX-IMPROVEMENTS; verify reports each + total)
 - [x] Headless screenshot diff per profile vs reference set
-  (`scripts/visual-regression.ts`: signed-out shell + every built-in
+  (`.dev/scripts/visual-regression.ts`: signed-out shell + every built-in
   profile seeded via profileState, reviewed reference images in
-  `tests/visual/shell-<profile>.png`, `--surface` filter; profile ids
+  `.dev/tests/visual/shell-<profile>.png`, `--surface` filter; profile ids
   pinned to resourcepack manifests by unit test)
 - [x] Geometry assertions: junction spacing equal, dock offset =
   setting, rail pitch = button + spacing, all profiles
-  (`scripts/geometry-probe-headless.ts` in verify's headless section:
+  (`.dev/scripts/geometry-probe-headless.ts` in verify's headless section:
   every built-in profile seeded signed-out via the anonymous settings
   mirror like visual-regression, `--profile <id>` narrows to one, plus
   the signed-in shell; §X probe engine over live rects, screenshot per

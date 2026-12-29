@@ -45,8 +45,8 @@ step consistently.
 
 ## Verification
 
-Existing `tests/unit/numeric-input.test.ts` covers the engine;
-new `tests/unit/numeric-input-adoption.test.ts` pins the wiring
+Existing `.dev/tests/unit/numeric-input.test.ts` covers the engine;
+new `.dev/tests/unit/numeric-input-adoption.test.ts` pins the wiring
 (shared component exists, Settings delegates, the three adoption
 sites render `NumericInput` with their bounds, no raw
 `type="number"` remains in the table bar).

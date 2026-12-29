@@ -59,7 +59,7 @@ formatting, and invalid text is swallowed.
 
 ## Verification
 
-- Adoption pins extended in `tests/unit/numeric-input-adoption.test.ts`:
+- Adoption pins extended in `.dev/tests/unit/numeric-input-adoption.test.ts`:
   each CAD section renders `NumericInput`, no
   `Number(event.target.value)` keystroke writes remain in the
   adopted files, bounds/steps pinned.

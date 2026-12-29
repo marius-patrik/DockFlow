@@ -5,7 +5,7 @@
  * detection (chromagram + Krumhansl profiles, Camelot notation),
  * energy/danceability/valence estimation, and silence/segment
  * detection over decoded mono PCM. Shared by the server analysis
- * procedures (auto-MCP) and scripts/music-analysis-smoke.ts.
+ * procedures (auto-MCP) and .dev/scripts/music-analysis-smoke.ts.
  * No new dependencies; estimation is heuristic and labelled as such.
  */
 

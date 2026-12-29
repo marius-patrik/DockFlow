@@ -17,7 +17,7 @@
 > (46 tables), `src/db/index.ts`, `drizzle.config.ts`, `package.json`
 > scripts, `src/server/settings.ts`, `src/server/bounded-json.ts`,
 > `src/server/database/internal-tables.ts`, `src/server/mcp/`,
-> `ops/ensure-stack.sh`, `scripts/db-embedded.ts`. Checked = verified in
+> `.dev/ops/ensure-stack.sh`, `.dev/scripts/db-embedded.ts`. Checked = verified in
 > that code; partial implementations stay open with the gap named.
 >
 > **Update boxes as landed:** flip `- [ ]` to `- [x]` in the same change
@@ -70,7 +70,7 @@ search, blobs, audit/outbox, backup, DB tests).
 - [ ] One schema folder per domain (`src/db/schema/{identity,workspace,nodes,docs,chat,media,git,system}.ts`) — today `browser/clipboard/document/github-auth/keychain/pdf` are split out but `src/db/schema.ts` still holds shell+creators+chat+music+video+ssh in one file
 - [ ] Drizzle relations declared next to tables for all domains (only auth relations exist)
 - [ ] Postgres namespaces (`app`, maybe `auth`/`system`) for privilege boundaries; everything is in `public` today
-- [x] Every FK indexed — `scripts/db-audit.ts` gate fails any FK column with no index starting with it (48 tables, 0 errors, 2026-12-28)
+- [x] Every FK indexed — `.dev/scripts/db-audit.ts` gate fails any FK column with no index starting with it (48 tables, 0 errors, 2026-12-28)
 - [ ] Documents domain: `documents` subtype with plaintext projection + word count columns
 - [ ] Sheets domain: `sheets` + `sheet_tabs` + sparse `cells(sheet_id, tab_id, row_key, col_key, input, value, format)` projection (today one `sheet_workbooks.workbook` JSONB snapshot)
 - [ ] Stable row/col order keys (fractional indexing) so insert doesn't renumber cells; same trick for playlists/kanban/layers/pins (today `music_playlists.track_ids` / `video_playlists.item_ids` JSONB arrays, `browser_bookmarks.sort_order` integer)
@@ -142,7 +142,7 @@ search, blobs, audit/outbox, backup, DB tests).
 - [ ] Index design from real queries with `EXPLAIN ANALYZE` evidence (equality first, then range/sort, matching direction)
 - [ ] Partial indexes for hot subsets (`WHERE deleted_at IS NULL`, `WHERE status='pending'`, outbox undelivered)
 - [ ] Covering `INCLUDE` indexes for hot list endpoints (index-only scans)
-- [ ] Expression indexes: JSONB hot keys, filename `lower(name)` (`lower(email)` unique index `user_email_lower_idx` landed 2026-12-28, gate `tests/unit/db-email-lower-index.test.ts`)
+- [ ] Expression indexes: JSONB hot keys, filename `lower(name)` (`lower(email)` unique index `user_email_lower_idx` landed 2026-12-28, gate `.dev/tests/unit/db-email-lower-index.test.ts`)
 - [ ] GIN for tsvector/JSONB/arrays/`pg_trgm`; GiST for ranges/ltree; BRIN for huge append-only tables; HNSW for vectors (§8)
 - [ ] Index audit via `pg_stat_user_indexes.idx_scan` over a representative window; unused indexes dropped
 - [ ] All RLS policy columns indexed with `workspace_id` first (with §15)

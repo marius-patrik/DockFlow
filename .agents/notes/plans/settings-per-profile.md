@@ -64,12 +64,12 @@ imported profiles alike.
 
 ## Verification
 
-- Unit tests (`tests/unit/theme-stack.test.ts`): switch away and back
+- Unit tests (`.dev/tests/unit/theme-stack.test.ts`): switch away and back
   restores tweaks per profile (managed + non-managed + extras), first
   visit inherits non-managed only, legacy migration seeds the active
   bucket, clear-stack round-trips through `__no_profile__`, snapshot
   diff form, parse drops malformed buckets.
-- `scripts/theme-stack-smoke.ts` covers the same round-trip end to end.
+- `.dev/scripts/theme-stack-smoke.ts` covers the same round-trip end to end.
 - Existing test "user tweak survives a profile switch" changes meaning:
   the tweak now survives by being restored when switching back, and the
   other profile shows its own value in between.

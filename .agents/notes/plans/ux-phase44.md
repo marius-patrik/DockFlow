@@ -57,7 +57,7 @@ itself, and the 3D panel transform grid.
 ## Verification
 
 - Adoption pins extended in
-  `tests/unit/numeric-input-adoption.test.ts`: the four touched
+  `.dev/tests/unit/numeric-input-adoption.test.ts`: the four touched
   files contain no `type="number"`, helpers render the shared
   control, resize no longer reads the DOM, bounds pinned.
 - Biome clean on touched files; bun-build syntax ok for touched

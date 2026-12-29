@@ -48,9 +48,9 @@ jobs:
       - id: version
         run: |
           if [ "${{ github.ref_type }}" = "tag" ]; then
-            bun scripts/release-version.ts --github-output --check-tag "${{ github.ref_name }}"
+            bun .dev/scripts/release-version.ts --github-output --check-tag "${{ github.ref_name }}"
           else
-            bun scripts/release-version.ts --github-output
+            bun .dev/scripts/release-version.ts --github-output
           fi
 
   server:
@@ -89,7 +89,7 @@ jobs:
             ${{ runner.os }}-${{ runner.arch }}-bun-
       - run: bun install --frozen-lockfile
       - name: Stamp version 0.0.<count>
-        run: bun scripts/release-version.ts --stamp
+        run: bun .dev/scripts/release-version.ts --stamp
       - name: Build web client
         run: bun run build
       - name: Bundle server + stage Bun runtime
@@ -97,7 +97,7 @@ jobs:
         run: |
           mkdir -p release-staging
           # Native/binary packages stay external and ship as sidecars
-          # (scripts/package-server.ts). A compiled executable cannot
+          # (.dev/scripts/package-server.ts). A compiled executable cannot
           # resolve externals at runtime, so the archive ships the
           # platform Bun binary + server.js bundle + sidecar closure.
           bun build src/server/index.ts --target=bun \
@@ -114,7 +114,7 @@ jobs:
       - name: Package server archive
         shell: bash
         run: |
-          bun scripts/package-server.ts \
+          bun .dev/scripts/package-server.ts \
             --server-js release-staging/server.js \
             --bun-binary release-staging/bun-binary \
             --name "dockflow-server-${{ needs.version.outputs.tag }}-${{ matrix.label }}" \
@@ -201,7 +201,7 @@ jobs:
             ${{ runner.os }}-${{ matrix.target }}-cargo-
       - run: bun install --frozen-lockfile
       - name: Stamp version 0.0.<count>
-        run: bun scripts/release-version.ts --stamp
+        run: bun .dev/scripts/release-version.ts --stamp
       # Signing is opt-in via secrets; absent secrets = unsigned build
       # (honest gaps in docs/plans/release-assets.md).
       - name: Import Apple signing certificate (when configured)
@@ -258,7 +258,7 @@ jobs:
           # Signing overrides compose from whichever secrets exist
           # (updater artifacts, Windows Authenticode + timestamp).
           config_args=()
-          config_json="$(bun scripts/tauri-release-config.ts)"
+          config_json="$(bun .dev/scripts/tauri-release-config.ts)"
           if [ -n "$config_json" ]; then
             config_args=(--config "$config_json")
           fi
@@ -267,7 +267,7 @@ jobs:
       - name: Collect client assets
         shell: bash
         run: |
-          bun scripts/collect-client-assets.ts \
+          bun .dev/scripts/collect-client-assets.ts \
             --bundle-dir "apps/native/target/${{ matrix.target }}/release/bundle" \
             --name-prefix "dockflow-client-${{ needs.version.outputs.tag }}-${{ matrix.label }}" \
             --out-dir release-assets
@@ -305,13 +305,13 @@ jobs:
           merge-multiple: true
       - name: Updater manifest (latest.json, when signed bundles exist)
         run: |
-          bun scripts/updater-manifest.ts --assets-dir release-assets \
+          bun .dev/scripts/updater-manifest.ts --assets-dir release-assets \
             --version "${{ needs.version.outputs.version }}" --tag "$TAG"
       - name: Checksums
-        run: bun scripts/release-checksums.ts release-assets
+        run: bun .dev/scripts/release-checksums.ts release-assets
       - name: Release notes
         run: |
-          bun scripts/release-notes.ts --tag "$TAG" \
+          bun .dev/scripts/release-notes.ts --tag "$TAG" \
             --assets-dir release-assets --out release-notes.md
           cat release-notes.md
       - name: Attest build provenance

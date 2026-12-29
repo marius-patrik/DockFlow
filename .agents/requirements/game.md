@@ -66,7 +66,7 @@
 - [ ] Sprite atlas slicing, 9-slice, pivot/origin rules
 
 ## 7. Play, debug, profile
-- [ ] Play-in-editor hot reload scripts/assets/scenes
+- [ ] Play-in-editor hot reload .dev/scripts/assets/scenes
 - [ ] Standalone + remote/device play via Remote hosts
 - [ ] Profiler: sim/render/physics/audio/UI, draw calls, memory
 - [ ] Deterministic replay headless in CI, state-hash asserts

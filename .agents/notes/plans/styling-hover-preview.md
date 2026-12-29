@@ -39,7 +39,7 @@ stock exactly (hover shows the plain title tooltip).
 
 ## Verification
 
-Unit tests `tests/unit/pinned-hover.test.ts`: mode junk repair,
+Unit tests `.dev/tests/unit/pinned-hover.test.ts`: mode junk repair,
 card state/action matrix (closed/open/active × pinned/unpinned ×
 badge), delay clamping, settings schema/defaults/theme-managed +
 shell-layout keys, profile data, theme vars registered with CSS

@@ -67,9 +67,9 @@ for anyone, with the geometry kernel on the server.
 
 ## Verification
 
-- `scripts/cad-smoke.ts` and `scripts/cad-solver-smoke.ts` exercise
+- `.dev/scripts/cad-smoke.ts` and `.dev/scripts/cad-solver-smoke.ts` exercise
   the kernel, solver and MCP projection; unit tests run under
-  `bun test tests/unit`.
+  `bun test ./.dev/tests/unit`.
 - The signed-in client smoke renders the panel with a clean console.
 - UI changes carry screenshots; behaviour changes flip the matching
   requirements box in the same change.

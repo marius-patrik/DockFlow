@@ -49,8 +49,8 @@ auto-save). Every value applies through the one settings system.
 
 ## Verification
 
-`scripts/client-smoke.ts`, `scripts/security-smoke.ts`,
-`scripts/repo-selector-smoke.ts`, and `bun run verify`; UI changes
+`.dev/scripts/client-smoke.ts`, `.dev/scripts/security-smoke.ts`,
+`.dev/scripts/repo-selector-smoke.ts`, and `bun run verify`; UI changes
 carry PR screenshots of the live client.
 
 ## Links

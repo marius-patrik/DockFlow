@@ -27,7 +27,7 @@ PR batch). Files verified untouched by open PRs into `dev`.
 
 ## Verification
 
-- Wiring pins in `tests/unit/form-adoption.test.ts`; preflight.
+- Wiring pins in `.dev/tests/unit/form-adoption.test.ts`; preflight.
 - Manual: Document new tab → Open path empty (explained, focus)
   → type path → opens; same URL. Styles pane → Save as set empty
   (explained) → type → saves.

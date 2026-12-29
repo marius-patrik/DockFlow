@@ -39,7 +39,7 @@ inside a fixed disc, not standalone UI icons.
 
 ## Enforcement
 
-`tests/unit/icon-size-tokens.test.ts` verifies that:
+`.dev/tests/unit/icon-size-tokens.test.ts` verifies that:
 
 - CSS and the theme registry expose exactly the three tokens;
 - no surface-specific icon-size variable returns in source or profiles;

@@ -65,8 +65,8 @@ probing and transcoding on the server.
 
 ## Verification
 
-- `scripts/video-smoke.ts` exercises procedures, probing and MCP
-  projection; unit tests run under `bun test tests/unit`.
+- `.dev/scripts/video-smoke.ts` exercises procedures, probing and MCP
+  projection; unit tests run under `bun test ./.dev/tests/unit`.
 - The signed-in client smoke renders the panel with a clean console.
 - UI changes carry screenshots; behaviour changes flip the matching
   requirements box in the same change.

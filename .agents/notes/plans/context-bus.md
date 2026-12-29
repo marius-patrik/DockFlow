@@ -17,7 +17,7 @@ agent produces lands as a reviewable PR without leaving Dockflow.
 
 - Chat tab: `chat` conversations (LiteLLM via AI SDK), `acp` conversations
   (ACP stdio agents, SSE events, permission queue), pinned `assistant`
-  conversation (file bridge `ops/assistant-bridge.md`, owner-only). Messages
+  conversation (file bridge `.dev/ops/assistant-bridge.md`, owner-only). Messages
   persist as AI SDK UIMessage `parts` jsonb (`conversations`,
   `chat_messages`); attachments are upload-only.
 - Context targets exist for right-click (`src/lib/context-target.ts`) and
@@ -258,7 +258,7 @@ GitHub section and the create-PR action explains itself in its tooltip.
 
 ### 8. Verification
 
-- `scripts/context-bus-smoke.ts`: item validation, caps/truncation,
+- `.dev/scripts/context-bus-smoke.ts`: item validation, caps/truncation,
   sensitive exclusion, canonical rendering, @mention hydration, send to
   each destination against mock ACP + bridge tmp dirs.
 - Headless flows: select code → Send to Assistant → chip + message in Chat;

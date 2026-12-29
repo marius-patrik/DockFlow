@@ -1,7 +1,7 @@
 # Styling slice: live geometry probe (§X authoring + §Y assertions)
 
 Status: implemented; headless per-profile assertions in verify's
-headless section (`scripts/geometry-probe-headless.ts`: every built-in
+headless section (`.dev/scripts/geometry-probe-headless.ts`: every built-in
 profile seeded signed-out plus the signed-in shell, screenshot per
 profile, coverage failures when a named assertion cannot run).
 Checklist: `.agents/notes/STYLING-ENGINE.md` §X/§Y.
@@ -10,7 +10,7 @@ Checklist: `.agents/notes/STYLING-ENGINE.md` §X/§Y.
 
 Spacing is a hard contract (one `--shell-spacing` token, one owner per
 junction, equal gaps everywhere), but until now it was verified by eye
-and by CSS token assertions (`tests/unit/spacing.test.ts`). A profile,
+and by CSS token assertions (`.dev/tests/unit/spacing.test.ts`). A profile,
 a density preset or a hand-edited layer can still produce a 2x junction
 or a fractional offset that nobody sees until it looks wrong. The probe
 measures the rendered shell and names every junction that disagrees

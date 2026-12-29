@@ -36,9 +36,9 @@ Dark Modern/registry values in the VS Code profile colour layer
 (`contrastBorder` is null/transparent in normal themes;
 `chart.line`/`charts.lines` share `--chart-line`).
 
-Also fixes `tests/unit/vscode-color-keys.test.ts` stale import
+Also fixes `.dev/tests/unit/vscode-color-keys.test.ts` stale import
 (`profiles/vscode/color.json` → resourcepack theme JSON).
 
-Verification: `tests/unit/vscode-settings-batch5.test.ts` +
+Verification: `.dev/tests/unit/vscode-settings-batch5.test.ts` +
 colour-keys batch-6 test. Parity 405 → 422 checked / 253 open
 (17 boxes: 10 settings + 7 colours).

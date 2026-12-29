@@ -54,8 +54,8 @@ language follows `general.language`.
 
 ## Verification
 
-`scripts/github-smoke.ts`, `scripts/repo-selector-smoke.ts`,
-`scripts/client-smoke.ts`, and `bun run verify`; parity boxes flip
+`.dev/scripts/github-smoke.ts`, `.dev/scripts/repo-selector-smoke.ts`,
+`.dev/scripts/client-smoke.ts`, and `bun run verify`; parity boxes flip
 only with end-to-end verification.
 
 ## Links

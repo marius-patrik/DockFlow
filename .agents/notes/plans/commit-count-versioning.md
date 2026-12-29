@@ -29,7 +29,7 @@ want it to I want to always add up to the number of commits".
   `package.json` version; `DOCKFLOW_COMMIT_COUNT` env overrides the
   count for packaged builds that know it.
 - **Stamp on promotion:** `bun run version:stamp`
-  (`scripts/app-version.ts --write`) writes the current version into
+  (`.dev/scripts/app-version.ts --write`) writes the current version into
   `package.json` + `apps/native/tauri.conf.json` as the release snapshot
   for packaged builds. Run it when promoting `dev` -> `main`. The
   stamp lags by its own commit; live derivation stays exact.
@@ -40,9 +40,9 @@ want it to I want to always add up to the number of commits".
 
 ## Verification
 
-- Unit: `tests/unit/app-version.test.ts` (no-reset, monotonic,
+- Unit: `.dev/tests/unit/app-version.test.ts` (no-reset, monotonic,
   fallback, Tauri sync, placement).
-- `bun scripts/app-version.ts` prints `0.1.<rev-list count>`.
+- `bun .dev/scripts/app-version.ts` prints `0.1.<rev-list count>`.
 - After merge + dev/API restart + hard-reload: Settings header and
   Dockflow title bar show `0.1.<count>`; merge another branch,
   restart, count has incremented by the merged commits.

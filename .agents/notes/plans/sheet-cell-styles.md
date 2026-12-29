@@ -100,10 +100,10 @@ gallery by name.
 
 ## Verification
 
-Unit tests `tests/unit/sheet-cell-styles.test.ts` (catalogue
+Unit tests `.dev/tests/unit/sheet-cell-styles.test.ts` (catalogue
 completeness, apply/modify/delete/duplicate semantics, Normal
 guards, from-selection capture, merge conflict policies, invalid
-names, model defaults). `scripts/sheet-smoke.ts` cell-styles checks
+names, model defaults). `.dev/scripts/sheet-smoke.ts` cell-styles checks
 incl. xlsx definition + assignment round-trip. i18n parity EN/CS/SK.
 Live-view check by Patrik still required before calling the gallery
 accepted.
@@ -191,6 +191,6 @@ completeness, apply + assignment, modify re-applies to assigned
 cells only, delete keeps direct formatting + tombstone, duplicate
 uniquified, Normal delete refused, from-selection capture,
 merge skip/overwrite/rename, invalid names, old-snapshot defaults);
-`scripts/sheet-smoke.ts` slice-15 checks incl. xlsx named-style
+`.dev/scripts/sheet-smoke.ts` slice-15 checks incl. xlsx named-style
 definition + assignment round-trip; i18n parity. Live-view check by
 Patrik remains the acceptance gate for the gallery UI.

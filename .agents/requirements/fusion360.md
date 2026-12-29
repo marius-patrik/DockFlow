@@ -759,7 +759,7 @@
 
 ### 3D milling
 
-Slice 13: strategies over analytic/heightfield target surfaces inside the operation boundary (`src/lib/cad/cam-surface.ts`), verified `tests/unit/cad-cam-advanced.test.ts` + `scripts/cad-smoke.ts`. B-rep face picking for CAM geometry remains.
+Slice 13: strategies over analytic/heightfield target surfaces inside the operation boundary (`src/lib/cad/cam-surface.ts`), verified `.dev/tests/unit/cad-cam-advanced.test.ts` + `.dev/scripts/cad-smoke.ts`. B-rep face picking for CAM geometry remains.
 
 - [x] 3D adaptive clearing (rest machining from previous stock)
 - [x] Pocket clearing / horizontal clearing
@@ -809,7 +809,7 @@ server projection from the recompute mesh in `src/lib/cad/drawings.ts`
 faces), tables/tolerances in `drawing-tables.ts`, SVG/layered-DXF/multi-page
 PDF in `drawing-export.ts`; `cad.drawingLibrary/Generate/Export/
 RenumberBalloons/PrintCheck` auto-MCP; panel Drawings section with preview.
-Verified `tests/unit/cad-drawings.test.ts` (8/8) + `scripts/cad-smoke.ts`.
+Verified `.dev/tests/unit/cad-drawings.test.ts` (8/8) + `.dev/scripts/cad-smoke.ts`.
 Exact-curve OCCT HLR (circles staying circles) remains the kernel upgrade
 path; tessellation edges are the current geometry source.
 
@@ -879,7 +879,7 @@ visibility/joint actions with easing, explode offsets, trail lines);
 queue with progress/cancel, turntable MP4/WebM/PNG-sequence and
 storyboard MP4/WebM publish via ffmpeg; panel Render & animation
 section with preview, gallery and timeline scrub. Verified
-`tests/unit/cad-render-animation.test.ts` (10/10) + `scripts/cad-smoke.ts`
+`.dev/tests/unit/cad-render-animation.test.ts` (10/10) + `.dev/scripts/cad-smoke.ts`
 (real PNG/MP4/PNG-sequence). Component transform/visibility actions
 sample exactly per component; frame rendering applies them as
 whole-model explode/opacity/camera because the recompute mesh carries
@@ -986,4 +986,4 @@ no per-instance attribution.
 - [x] CAM harness: toolpath bounds, stock-removal volume, no-gouge assertions — slice 18, `cam.*` canonical face/pocket/contour/drill setup, zero gouge cells
 - [x] Drawing harness: view geometry + dimension values vs model parameters — slice 18, `drawing.*` driven dimension/view edges/hole callout vs model
 - [x] Each box flipped only with a named verification (fixture/test/manual date) — slice 18, every check carries id + tolerance + analytic source in the report
-- [x] Regression run on every kernel/solver change (server-side test suite) — slice 18, `cad.verificationRun` auto-MCP + cad-smoke in `scripts/verify.ts` smoke set + unit tests
+- [x] Regression run on every kernel/solver change (server-side test suite) — slice 18, `cad.verificationRun` auto-MCP + cad-smoke in `.dev/scripts/verify.ts` smoke set + unit tests

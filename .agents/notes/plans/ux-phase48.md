@@ -47,7 +47,7 @@ Three everyday small forms still fail silently:
 ## Verification
 
 - Wiring pins for the three forms in
-  `tests/unit/form-adoption.test.ts`; i18n parity for the new key.
+  `.dev/tests/unit/form-adoption.test.ts`; i18n parity for the new key.
 - Biome clean on touched files; bun-build syntax ok.
 - Manual: Document → PDF tools → Split with empty range
   (summary + inline error, focus in field), type `1-3` (error

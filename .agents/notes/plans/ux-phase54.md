@@ -42,7 +42,7 @@ touches (verified against the file lists of all 19 open PRs into
 
 ## Verification
 
-- Wiring pins in `tests/unit/form-adoption.test.ts`.
+- Wiring pins in `.dev/tests/unit/form-adoption.test.ts`.
 - Biome clean on touched files; unit test file green.
 - Manual: issue/PR sidebar → New label empty → Enter/button
   (explained, focus) → type → creates; same for milestone.

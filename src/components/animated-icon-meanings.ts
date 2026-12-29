@@ -6,7 +6,7 @@
  * that rotates, a blink, a writing scribble. Pure wiggle (rotate
  * back-and-forth with no semantic direction) does not ship: Github
  * and MessageSquare were removed from ANIMATED_ICON_SET by this
- * audit and render static. Gate: tests/unit/icon-craft.test.ts
+ * audit and render static. Gate: .dev/tests/unit/icon-craft.test.ts
  * asserts this catalogue covers the animated set exactly.
  */
 export type IconAnimationMeaning =

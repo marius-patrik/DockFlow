@@ -14,7 +14,7 @@ instances, non-uniform scale, move/copy, parameters + expressions
 resolved server-side, timeline suppress/reorder/delete + feature
 inspector, inertia in mass properties; failing features record an
 error state and keep the previous body; 45 parity boxes checked,
-verified by analytic volumes in `scripts/cad-smoke.ts`); slice 4 landed
+verified by analytic volumes in `.dev/scripts/cad-smoke.ts`); slice 4 landed
 2026-12-27 (sweep along 3D polyline path, loft through scaled sketch
 sections at heights with ruled option, coil with taper/section
 shape/handedness, hollow pipe along path, split body by origin plane
@@ -649,7 +649,7 @@ updated in the same change, `bun run verify` green, atomic commit.
 
 ## Verification
 
-- **Fixture corpus** (`tests/fixtures/cad/`): canonical parts with
+- **Fixture corpus** (`.dev/tests/fixtures/cad/`): canonical parts with
   reference values — bracket, housing with fillets/shell, gear blank,
   sheet-metal enclosure, assembly with joints — each with volume, surface
   area, centroid, inertia, and (where relevant) flat-pattern dimensions
@@ -670,7 +670,7 @@ updated in the same change, `bun run verify` green, atomic commit.
   volume vs model, gouge check clean on fixtures.
 - **Headless client checks**: panel opens, viewport renders fixture part,
   sketch drag + dimension edit round-trips through server (pwtest pattern).
-- Smoke scripts (`scripts/cad-*-smoke.ts`) join `bun run verify` per slice,
+- Smoke scripts (`.dev/scripts/cad-*-smoke.ts`) join `bun run verify` per slice,
   following the existing smoke-test convention.
 
 ## Hard limits and the supported path through each

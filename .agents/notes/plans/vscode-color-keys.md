@@ -61,7 +61,7 @@ styling-engine work, not a mapping change. They stay unchecked.
 
 ## Verification
 
-- `tests/unit/vscode-color-keys.test.ts`: map size, every mapped var
+- `.dev/tests/unit/vscode-color-keys.test.ts`: map size, every mapped var
   is a known theme var (present in `src/index.css` or the registry),
   profile sets every flipped key's var, `vscodeThemeProfile` converts
   a fixture theme using new keys, junk values ignored.

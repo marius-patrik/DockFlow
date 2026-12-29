@@ -79,7 +79,7 @@ preferences land.
 
 ## Verification
 
-`scripts/slide-smoke.ts` verifies deck operations and PPTX
+`.dev/scripts/slide-smoke.ts` verifies deck operations and PPTX
 round-trips (notes, hyperlink, chart, table, transition, animation,
 ink); `bun run verify` gates unit tests, format, and UI screenshots.
 Parity boxes flip only on end-to-end verification (ADR-0022).

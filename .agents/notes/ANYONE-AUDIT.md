@@ -73,9 +73,9 @@ MCP tokens. Large; queue as its own programme.
 
 ## P1 — operator's machine baked into ops and defaults
 
-- `ops/systemd/*.service`, `ops/ensure-stack.sh`: absolute
+- `.dev/ops/systemd/*.service`, `.dev/ops/ensure-stack.sh`: absolute
   `/home/hatch/workspace/projects/dockflow`, HOME, tool paths.
-- `ops/tunnel.sh`: reverse tunnel to SSH alias `patrik-mac`,
+- `.dev/ops/tunnel.sh`: reverse tunnel to SSH alias `patrik-mac`,
   fixed port 5173. This is Patrik's dev rig, shipped as product
   ops. (No tailnet hostname in code — good; it lives in env/docs.)
 - Server binary lookup falls back to `/home/hatch/workspace/tools`
@@ -86,7 +86,7 @@ MCP tokens. Large; queue as its own programme.
   origin. Fine for local dev, wrong-by-default for any deployment;
   no setup-time origin detection/warning.
 - LiteLLM gateway default `127.0.0.1:4000`, model list in
-  `ops/litellm/config.yaml` is one operator's providers/keys.
+  `.dev/ops/litellm/config.yaml` is one operator's providers/keys.
 - GitHub/Google scopes request broad service access
   (repo/workflow, Drive/Calendar/Gmail read) for every user at
   sign-in — product decision, but it is Patrik's "use the APIs"

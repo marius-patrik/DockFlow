@@ -44,6 +44,6 @@ Labels in the connection/table dialogs are also unassociated
 
 ## Verification
 
-Unit tests (`tests/unit/form-adoption.test.ts`): each validator's
+Unit tests (`.dev/tests/unit/form-adoption.test.ts`): each validator's
 required/range/order behaviour incl. sqlite vs server engines and
 column ordering.

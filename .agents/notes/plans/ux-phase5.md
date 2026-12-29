@@ -38,7 +38,7 @@ systems (settings, theme vars) with no profile special cases.
 
 ## Verification
 
-- `tests/unit/motion-preference.test.ts`: full resolver truth table
+- `.dev/tests/unit/motion-preference.test.ts`: full resolver truth table
   (every setting × OS state, unknown setting values) and the
   animation-allowed predicate.
 - Biome clean on touched files; dock magnification and icon behaviour

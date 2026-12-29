@@ -57,7 +57,7 @@ over the shared stack machinery, never profile-identity branches.
 
 ## Verification
 
-Unit tests (`tests/unit/profile-inheritance.test.ts`): chain order,
+Unit tests (`.dev/tests/unit/profile-inheritance.test.ts`): chain order,
 cycle/missing/depth guards, activation stack parent-first with child
 winning per key, keybindings merge per command, user diff
 (rebind + deletion-as-unbind), parse sanitisation, folder

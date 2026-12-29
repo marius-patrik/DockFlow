@@ -82,7 +82,7 @@ Physical printer selection (host/Tauri), PostScript graphics options
 
 ## Verification
 
-Unit tests `tests/unit/illustrator-print-system.test.ts` +
+Unit tests `.dev/tests/unit/illustrator-print-system.test.ts` +
 package/preflight link cases in `illustrator-formats.test.ts`,
 illustrator smoke slice-35 checks, Biome + typecheck on touched files.
 Not verified in Patrik's live view until he confirms.

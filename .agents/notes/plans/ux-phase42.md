@@ -67,7 +67,7 @@ Seven raw `type="number"` sites remain in CAD:
 ## Verification
 
 - Adoption pins extended in
-  `tests/unit/numeric-input-adoption.test.ts`: CAD sections and
+  `.dev/tests/unit/numeric-input-adoption.test.ts`: CAD sections and
   `CadPanel` contain no `type="number"` and no keystroke
   `Number(event.target.value)` writes outside sliders/selects,
   optional-variant wiring and bounds pinned.

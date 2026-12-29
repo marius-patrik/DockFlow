@@ -3,7 +3,7 @@
 # evidence-based and nobody click-throughs the client hunting errors.
 #
 # Non-required by design: it never blocks landing or auto-merge.
-# The plan step (scripts/pr-screenshots.ts --plan, pure mapping)
+# The plan step (.dev/scripts/pr-screenshots.ts --plan, pure mapping)
 # runs first with no dependencies; PRs with no UI surface, draft
 # PRs, and behind-base heads skip the expensive client setup.
 # Same-repo PRs get an upserted comment with inline images (stored
@@ -71,7 +71,7 @@ jobs:
       # non-UI PRs finish here in seconds.
       - name: Plan changed surfaces
         id: plan
-        run: bun scripts/pr-screenshots.ts --plan
+        run: bun .dev/scripts/pr-screenshots.ts --plan
 
       - name: Bun + dependencies
         if: steps.plan.outputs.has_surfaces == 'true'
@@ -141,7 +141,7 @@ jobs:
 
       - name: Seed e2e test account
         if: steps.plan.outputs.has_surfaces == 'true'
-        run: bun run scripts/ci-seed-e2e.ts
+        run: bun run .dev/scripts/ci-seed-e2e.ts
 
       # Capture always; post inline only for same-repo heads (fork
       # tokens are read-only). A surface that fails to open still
@@ -154,9 +154,9 @@ jobs:
         run: |
           set -euo pipefail
           if [ "${{ github.event.pull_request.head.repo.full_name }}" = "${{ github.repository }}" ]; then
-            bun scripts/pr-screenshots.ts --post --out pr-screenshots
+            bun .dev/scripts/pr-screenshots.ts --post --out pr-screenshots
           else
-            bun scripts/pr-screenshots.ts --out pr-screenshots
+            bun .dev/scripts/pr-screenshots.ts --out pr-screenshots
           fi
 
       - name: Upload screenshots artifact

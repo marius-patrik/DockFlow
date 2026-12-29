@@ -20,6 +20,6 @@
     "exactOptionalPropertyTypes": true,
     "noUncheckedIndexedAccess": true
   },
-  "include": ["src", "scripts", "tests", "rsbuild.config.ts", "drizzle.config.ts"],
+  "include": ["src", ".dev/scripts", ".dev/tests", "rsbuild.config.ts", "drizzle.config.ts"],
   "exclude": ["src/components/hairline", "src/components/react-bits"]
 }

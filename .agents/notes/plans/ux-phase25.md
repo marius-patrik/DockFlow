@@ -73,7 +73,7 @@ that same gate so they can never announce a suppressed notification.
 
 ## Verification
 
-Unit tests (`tests/unit/os-notifications.test.ts`): stock defaults
+Unit tests (`.dev/tests/unit/os-notifications.test.ts`): stock defaults
 silent, junk resolves to stock, permission states, loading/empty
 title silence, quiet hours silence every category (wrap-aware),
 only-when-away vs always, payload truncation/tag stability/silent.

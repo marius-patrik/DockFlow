@@ -4,7 +4,7 @@ Status: slice 0+1 shipped 2026-12-27 (Patrik approved native
 MonacoLspClient + `vscode-languageserver-protocol` types). Decision
 record: ADR-0031. Shipped: host/session/document registry,
 push+pull diagnostics, TypeScript `tsc --lsp`, editor client +
-definition opener, agent `lsp.*` read tools, `scripts/lsp-smoke.ts`.
+definition opener, agent `lsp.*` read tools, `.dev/scripts/lsp-smoke.ts`.
 Slice 2 shipped 2026-12-27: agent rename/prepareRename/codeActions/
 applyCodeAction/format tools, applyEdit broker for editor-open buffers
 (through Monaco, undoable) + documentChanges resource operations,
@@ -371,7 +371,7 @@ approving the tier-1 list and install-on-demand model.
 
 ## Verification
 
-- `scripts/lsp-smoke.ts`: spawn host against a fixture workspace +
+- `.dev/scripts/lsp-smoke.ts`: spawn host against a fixture workspace +
   TS server, assert initialize/diagnostics/definition/rename edits;
   mock language server (scripted JSON-RPC) for deterministic
   protocol tests (framing, cancellation, applyEdit, pull diagnostics).

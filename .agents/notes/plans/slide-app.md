@@ -74,7 +74,7 @@ shape format (opacity, outline width/dash, flip, lock, exact
 position/size/rotation), arrange + align to slide, hyperlink + alt text,
 footer/date/slide-number, find & replace, undo/redo, sorter view, zoom,
 gridlines/snap, notes/hyperlink/chart/table/transition/animation pptx
-round-trip verified by `scripts/slide-smoke.ts`. Everything else stays
+round-trip verified by `.dev/scripts/slide-smoke.ts`. Everything else stays
 unchecked in the parity list.
 
 Slice 3 parity scope: built-in template gallery (6 templates, Business/

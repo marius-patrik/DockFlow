@@ -37,7 +37,7 @@ placement — one at a time, dismiss forever, respect reduced motion."
 
 ## Verification
 
-- Unit tests `tests/unit/coach-marks.test.ts`: registry order,
+- Unit tests `.dev/tests/unit/coach-marks.test.ts`: registry order,
   parse junk, mark seen canonical, next skips seen/unavailable,
   placement clamping above/below.
 - i18n parity green with new keys in all locales.

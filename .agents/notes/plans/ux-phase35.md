@@ -43,8 +43,8 @@ change handler.
 
 ## Verification
 
-Existing `tests/unit/numeric-input.test.ts` covers the engine;
-`tests/unit/numeric-input-adoption.test.ts` gains phase 35 wiring
+Existing `.dev/tests/unit/numeric-input.test.ts` covers the engine;
+`.dev/tests/unit/numeric-input-adoption.test.ts` gains phase 35 wiring
 pins (both Document bars and the OTP editor render `NumericInput`
 with their bounds, no raw `type="number"` remains in those files).
 Biome + bun-build syntax on touched files; full tsc/headless

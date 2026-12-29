@@ -54,7 +54,7 @@ Three everyday small forms still fail silently:
 ## Verification
 
 - Wiring pins for the three forms in
-  `tests/unit/form-adoption.test.ts` (new file; phase 45 adds its
+  `.dev/tests/unit/form-adoption.test.ts` (new file; phase 45 adds its
   own pins to the same path — union-merge keeps both suites);
   i18n parity for the new keys.
 - Biome clean on touched files; bun-build syntax ok for touched

@@ -52,7 +52,7 @@ gains a motion choice; every profile and user sets it as data.
 
 ## Verification
 
-Unit tests `tests/unit/window-minimize.test.ts`: effect junk
+Unit tests `.dev/tests/unit/window-minimize.test.ts`: effect junk
 repair, keyframe geometry (scale to target centre, in-place
 fallback, genie non-uniform squeeze + skew sign, restore is the
 exact reverse, degenerate rects stay finite), settings

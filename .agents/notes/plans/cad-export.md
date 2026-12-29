@@ -97,11 +97,11 @@ pattern/report shortcuts, catalogue with status notes. EN/CS/SK
 
 ## Verification
 
-Unit tests (`tests/unit/cad-export.test.ts`): catalogue status
+Unit tests (`.dev/tests/unit/cad-export.test.ts`): catalogue status
 honesty, STL binary/ASCII round-trip through the import parser,
 subdivision edge bound, OBJ/MTL, 3MF model XML, glTF structure +
 Y-up transform, USDA, PLY, sketch DXF layers/units/arc, BOM rows +
 CSV quoting, parameters table, filename sanitising, unit scaling.
-`scripts/cad-smoke.ts`: kernel `exportBodies` per-instance mass vs
+`.dev/scripts/cad-smoke.ts`: kernel `exportBodies` per-instance mass vs
 analytic, STEP AP203/AP214/AP242 FILE_SCHEMA + name/colour
 presence, selected-instance export volume, MCP names.

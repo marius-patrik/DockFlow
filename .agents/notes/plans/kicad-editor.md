@@ -585,7 +585,7 @@ checklist header.
 - **Visual diff:** schematic/board renders vs KiCad SVG/PDF exports.
 - **Engine tests:** connectivity, annotation, zone fill, clearance, and
   router unit suites server-side; smoke scripts follow the
-  `scripts/*-smoke.ts` pattern and join `bun run verify`.
+  `.dev/scripts/*-smoke.ts` pattern and join `bun run verify`.
 
 ## 11. Hard limits (contract boundaries)
 

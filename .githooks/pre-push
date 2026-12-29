@@ -4,8 +4,8 @@
 # first, so CI never finds what preflight catches in seconds.
 # Deletions and dev/main (PR-only) skip. Explicit escape:
 # DOCKFLOW_SKIP_PREFLIGHT=1 git push (loud). On the Muse VM hooks
-# are wiped by the git wrapper; scripts/github-push.ts carries the
-# same gate there. Install: bun scripts/install-hooks.ts.
+# are wiped by the git wrapper; .dev/scripts/github-push.ts carries the
+# same gate there. Install: bun .dev/scripts/install-hooks.ts.
 [ -n "$DOCKFLOW_SKIP_PREFLIGHT" ] && { echo "pre-push: WARNING preflight skipped explicitly" >&2; exit 0; }
 while read -r _local_ref local_sha remote_ref _remote_sha; do
   case "$remote_ref" in
@@ -16,6 +16,6 @@ while read -r _local_ref local_sha remote_ref _remote_sha; do
     *[!0]*) ;;
     *) continue ;;
   esac
-  exec bun run scripts/preflight.ts
+  exec bun run .dev/scripts/preflight.ts
 done
 exit 0

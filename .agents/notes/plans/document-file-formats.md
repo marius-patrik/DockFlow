@@ -55,4 +55,4 @@ Typst PDF compile).
   consume `planSaveAs`/`decodeText` next; engine + checker are live in
   the Formats bar now.
 
-Verified 2026-12-28: unit 17/17 (`tests/unit/document-file-formats.test.ts`).
+Verified 2026-12-28: unit 17/17 (`.dev/tests/unit/document-file-formats.test.ts`).

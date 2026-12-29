@@ -27,6 +27,6 @@ remainders of parity §5 "PCB canvas and navigation".
 - Flip mirrors rendering and pointer conversion about the board
   catalogue centre; footprint glyphs counter-mirror so pads stay true.
 
-Verification: `tests/unit/kicad-board-canvas.test.ts` (anchored-zoom
+Verification: `.dev/tests/unit/kicad-board-canvas.test.ts` (anchored-zoom
 invariant, flip round-trip, layer cycling/pair, box mode) plus the
 slice-40 navigation suite; parity §5 rows updated with evidence.

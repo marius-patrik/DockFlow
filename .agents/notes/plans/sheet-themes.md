@@ -100,9 +100,9 @@ across Univer snapshots (same mechanism as slice-12 styles).
 
 ## Verification
 
-Unit tests `tests/unit/sheet-themes.test.ts` (gallery shape, tint
+Unit tests `.dev/tests/unit/sheet-themes.test.ts` (gallery shape, tint
 math, remap across surfaces, custom save/delete, XML round-trip,
-junk-tolerant parse), smoke additions in `scripts/sheet-smoke.ts`
+junk-tolerant parse), smoke additions in `.dev/scripts/sheet-smoke.ts`
 (apply → xlsx export → import theme survives; `.thmx` export →
 import applies), scoped biome + build. Full `tsc` OOM caveat noted
 in the slice report.

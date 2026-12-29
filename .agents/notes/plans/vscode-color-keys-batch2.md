@@ -46,7 +46,7 @@ declared in `src/index.css` dark + light blocks.
 
 ## Verification
 
-`tests/unit/vscode-color-keys.test.ts` extended: every batch-2 key maps
+`.dev/tests/unit/vscode-color-keys.test.ts` extended: every batch-2 key maps
 to its dedicated var, the profile sets the exact Dark Modern hex, every
 mapped var is declared in `index.css`, and a theme-import fixture using
 batch-2 keys converts onto the dedicated vars. Biome error-level clean

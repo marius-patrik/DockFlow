@@ -32,7 +32,7 @@ text-muted-foreground`, `gap-0.5`, `rounded-sm`, `size-3` chevron).
 
 ## Verification
 
-Unit tests `tests/unit/breadcrumb-style.test.ts`: vars registered in
+Unit tests `.dev/tests/unit/breadcrumb-style.test.ts`: vars registered in
 the Editor group with stock defaults present in `index.css`,
 consumption rules reference every var, no hard-coded size/colour
 classes left in `EditorBreadcrumbs`, VS Code values as data in both

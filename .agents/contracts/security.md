@@ -87,7 +87,7 @@ reveal for built-in internal tables.
 
 ## Verification
 
-`scripts/security-smoke.ts` and `scripts/streaming-caps-smoke.ts` run
+`.dev/scripts/security-smoke.ts` and `.dev/scripts/streaming-caps-smoke.ts` run
 in `bun run verify` alongside unit tests for keychain crypto and the
 bridge boundary. A guard change lands with a regression test asserting
 the exact positive result — the set kept, the redacted output, the

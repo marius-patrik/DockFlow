@@ -36,7 +36,7 @@ every unmerged branch's diff).
 
 ## Verification
 
-- Wiring pins in `tests/unit/form-adoption.test.ts`.
+- Wiring pins in `.dev/tests/unit/form-adoption.test.ts`.
 - Biome clean on touched files; bun-build syntax ok.
 - Manual: Repository → Organizations → New team → clear name →
   Enter/Create (explained, focus) → type → creates. Settings →

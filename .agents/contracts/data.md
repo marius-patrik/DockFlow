@@ -51,7 +51,7 @@ SSL, and SQLite file path edited in the panel.
 
 ## Verification
 
-`scripts/security-smoke.ts`, `scripts/client-smoke.ts`, and
+`.dev/scripts/security-smoke.ts`, `.dev/scripts/client-smoke.ts`, and
 `bun run verify`; parity boxes flip only with end-to-end
 verification against the named engine.
 

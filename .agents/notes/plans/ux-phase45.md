@@ -56,7 +56,7 @@ field is empty — the submit button just sits disabled:
 
 - Unit tests: `validateRequiredText` (blank/whitespace/order/valid)
   plus wiring pins for the three dialogs in
-  `tests/unit/form-adoption.test.ts`; i18n parity for the new key.
+  `.dev/tests/unit/form-adoption.test.ts`; i18n parity for the new key.
 - Biome clean on touched files; bun-build syntax ok for touched
   components. Full tsc/headless screenshot under parallel load is
   the standing caveat.

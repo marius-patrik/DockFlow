@@ -72,7 +72,7 @@ auto-detect values keep working and now survive profile switches.
 
 - 2026-12-27: implemented. Parity 170 -> 173 checked / 478 open
   (3 §28 boxes flipped). Unit tests 5/5 new
-  (`tests/unit/panel-preferred-themes.test.ts`) + settings-defaults
+  (`.dev/tests/unit/panel-preferred-themes.test.ts`) + settings-defaults
   and long-tail contract suites green. Remaining slice 9:
   terminal tabs, git parent folders, debug/extensions/telemetry/
   update/trust/remote/inline-chat/simple-dialog keys (need their

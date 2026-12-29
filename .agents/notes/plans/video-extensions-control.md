@@ -106,12 +106,12 @@ position state beside the existing action handlers.
 
 ## Verification
 
-Unit tests `tests/unit/video-extensions.test.ts` (manifest validation
+Unit tests `.dev/tests/unit/video-extensions.test.ts` (manifest validation
 matrix incl. credential/file-access refusals, state normalisation,
 matcher specificity, RSS/JSON/M3U resolution, template encoding,
 filter allowlist, control catalogue coverage, media-session builders,
 remote command normalisation). Smoke additions in
-`scripts/video-smoke.ts`: procedure presence + MCP projection, remote
+`.dev/scripts/video-smoke.ts`: procedure presence + MCP projection, remote
 token refusal at the HTTP handler, extension resolve over a fixture
 feed body at engine level.
 

@@ -22,6 +22,6 @@ edits (server re-derives the single-hunk patch from the live diff).
   automatically (ADR-0028); destructive ones keep confirmation gates.
 - Repo identity resolves from the `origin` remote; non-GitHub remotes
   explain themselves instead of offering dead actions.
-- Verification: `scripts/context-bus-smoke.ts` (caps, rendering,
+- Verification: `.dev/scripts/context-bus-smoke.ts` (caps, rendering,
   sensitive exclusion, remote/prefill helpers, scratch-repo hunk
-  reject/accept), `tests/unit/context-bus-pr.test.ts`.
+  reject/accept), `.dev/tests/unit/context-bus-pr.test.ts`.

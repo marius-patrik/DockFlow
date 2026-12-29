@@ -47,7 +47,7 @@ canvas and Mermaid rendering with the rest of the shell.
 
 ## Verification
 
-`scripts/client-smoke.ts`, `scripts/async-ownership-smoke.ts`, and
+`.dev/scripts/client-smoke.ts`, `.dev/scripts/async-ownership-smoke.ts`, and
 `bun run verify`; UI changes carry PR screenshots of the live client.
 
 ## Links

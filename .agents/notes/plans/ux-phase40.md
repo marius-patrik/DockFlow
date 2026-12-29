@@ -51,7 +51,7 @@ and the 3D sidebar (phase 37, merge-pending) remain for later waves.
 ## Verification
 
 - Adoption pins extended in
-  `tests/unit/numeric-input-adoption.test.ts`: Music/Video files
+  `.dev/tests/unit/numeric-input-adoption.test.ts`: Music/Video files
   render `NumericInput` with no `type="number"` or keystroke
   `Number(event.target.value)` writes left, bounds pinned.
 - Biome clean on touched files; bun-build syntax ok for touched

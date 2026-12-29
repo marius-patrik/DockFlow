@@ -54,7 +54,7 @@ no-autocorrect behaviour. Individual call sites that remembered
 
 ## Verification
 
-Unit tests (`tests/unit/input-attributes.test.ts`): per-type
+Unit tests (`.dev/tests/unit/input-attributes.test.ts`): per-type
 defaults, identity-hint autocomplete allowlist vs mention-only
 fields, code-like text hygiene incl. password-as-text, plain and
 non-text types resolve empty, junk input resolves empty.

@@ -70,10 +70,10 @@ Positive contract: this document states what the system does.
 
 ## Verification
 
-- `scripts/keychain-bridge-smoke.ts` covers host matching, rpId
+- `.dev/scripts/keychain-bridge-smoke.ts` covers host matching, rpId
   validation, public suffixes, normalisation, and message-shape
   validation.
-- `scripts/keychain-smoke.ts` keeps covering the authenticator.
+- `.dev/scripts/keychain-smoke.ts` keeps covering the authenticator.
 
 ## Boundary notes
 

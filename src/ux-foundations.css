@@ -469,7 +469,7 @@ html[data-tab-style] .dv-tabs-overflow-dropdown-default {
    plan in src/lib/responsive/chrome-plan.ts is the one resolver; these
    rules are its CSS half, stepped at the same widths
    (compact <640, narrow <960, standard <1280, wide >=1280) and kept in
-   sync by tests/unit/responsive-chrome.test.ts. A profile/user theme
+   sync by .dev/tests/unit/responsive-chrome.test.ts. A profile/user theme
    override of --omnibar-min-width is stamped inline on <html> and wins
    over every step below, so the minimum stays configurable. */
 

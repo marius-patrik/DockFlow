@@ -89,7 +89,7 @@ serializer dropped, exactly as the client implementation reported.
 
 ## Verification
 
-- `scripts/document-smoke.ts` exercises the server modules directly
+- `.dev/scripts/document-smoke.ts` exercises the server modules directly
   (pdf-lib ops, serializer roundtrip, text extraction) — run by
   `bun run verify`.
 - Build passes; client bundle contains no pdf-lib.

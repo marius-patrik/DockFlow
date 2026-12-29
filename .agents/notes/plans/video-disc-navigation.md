@@ -87,12 +87,12 @@ IFO regions. Existing capture surface unchanged.
 
 ## Verification
 
-Unit tests `tests/unit/video-disc-navigation.test.ts`: hand-built
+Unit tests `.dev/tests/unit/video-disc-navigation.test.ts`: hand-built
 MPLS fixture (2 PlayItems, one multi-angle with 2 angles, subpath,
 2 marks) parse + plan per angle + junk tolerance; hand-built VMG/VTS
 IFO fixtures (region mask, TT_SRPT, PTT chapters, PGC with angle
 block cells) parse + title plan chapter times/angle cell selection +
-BCD time. Smoke additions in `scripts/video-smoke.ts`: build a
+BCD time. Smoke additions in `.dev/scripts/video-smoke.ts`: build a
 folder Blu-ray structure with generated M2TS clips + MPLS referencing
 them out of file order, inspect (playlist playable, order/duration/
 chapters), extract the playlist and probe the output duration;

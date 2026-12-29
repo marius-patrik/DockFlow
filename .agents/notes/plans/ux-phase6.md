@@ -35,6 +35,6 @@ with no profile special cases.
 
 ## Verification
 
-- `tests/unit/keybinding-conflict.test.ts`: replace unbinds every
+- `.dev/tests/unit/keybinding-conflict.test.ts`: replace unbinds every
   conflict, swap exchanges, inputs are not mutated, duplicate
   detection groups shared bindings and ignores unbound commands.

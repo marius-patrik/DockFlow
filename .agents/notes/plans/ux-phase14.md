@@ -44,7 +44,7 @@ the strongest first-run demonstration of the customisation system.
 
 ## Verification
 
-- Unit tests `tests/unit/profile-picker.test.ts`: canonical order,
+- Unit tests `.dev/tests/unit/profile-picker.test.ts`: canonical order,
   user profiles after built-ins, dedupe/blank drop, active marking,
   no active profile.
 - i18n parity test stays green with the new keys in all locales.

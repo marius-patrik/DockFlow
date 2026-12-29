@@ -19,13 +19,13 @@ Form follows function.
   `process.env`. `.env` holds server secrets only; per-user API
   keys/passwords live in the Keychain, encrypted per user
   (ciphertext server-side). Secrets never reach agent or logs.
-- Serving hosts: the desktop host scaffold (`ops/host/`) serves
+- Serving hosts: the desktop host scaffold (`.dev/ops/host/`) serves
   the live client and auto-updates to `dev`; the VM systemd stack
-  is stopped (timers only, `ops/ensure-stack.sh --hygiene-only`).
+  is stopped (timers only, `.dev/ops/ensure-stack.sh --hygiene-only`).
   systemd units have no HOME and no proxy env: resolve tool
   binaries relative to source, never `~/...`; outbound TLS needs
   the egress proxy the units set. After unit edits re-render with
-  `ops/ensure-stack.sh --render-only DIR` and verify the diff.
+  `.dev/ops/ensure-stack.sh --render-only DIR` and verify the diff.
 - Schema/procedure changes land on `dev` and the serving host
   classifies the update (API restart for server/db/deps,
   `db:push` for schema only; production schema changes go through
@@ -34,7 +34,7 @@ Form follows function.
 - Auth + server config are lazy (`getAuth()`/`getServerConfig()` in `auth.ts`): importing auth/the tRPC router never requires `DATABASE_URL`/`BETTER_AUTH_SECRET`, even in production (CI smokes enumerate procedures with no `.env`); construction/config throw without them, `index.ts` calls both at startup (fail fast).
 - Read-only SQL stays single-statement engine-enforced on every engine;
   internal tables hidden unless owner reveals them. Regression checks:
-  `scripts/security-smoke.ts`, `scripts/streaming-caps-smoke.ts`.
+  `.dev/scripts/security-smoke.ts`, `.dev/scripts/streaming-caps-smoke.ts`.
 - Server origin/config is env-only via `resolve-server-config.ts`
   (HOST/PORT/PUBLIC_URL/TRUSTED_ORIGINS, secret fail-fast, sign-up
   bootstrap guard, built client served from CLIENT_DIST); no

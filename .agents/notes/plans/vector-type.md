@@ -33,5 +33,5 @@ open (noted in parity).
   special cases, shared controls only.
 - i18n: panel strings follow existing TypePanel convention (hardcoded EN in
   this panel today); new keys only where the panel already localises.
-- Verification: `tests/unit/illustrator-type-system.test.ts`, smoke checks in
-  `scripts/illustrator-smoke.ts`, Biome + bun build on touched files.
+- Verification: `.dev/tests/unit/illustrator-type-system.test.ts`, smoke checks in
+  `.dev/scripts/illustrator-smoke.ts`, Biome + bun build on touched files.

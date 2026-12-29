@@ -537,7 +537,7 @@ export function selectRegressionSuites(changedFiles: string[]): RegressionSuite[
       suites.add('document-unit');
       suites.add('typecheck');
       suites.add('lint');
-    } else if (/^tests\/unit\/document-/.test(file)) {
+    } else if (/^\.dev\/tests\/unit\/document-/.test(file)) {
       suites.add('document-unit');
     } else if (/parity\/document\.md$/.test(file)) {
       suites.add('document-verification');

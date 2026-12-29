@@ -100,6 +100,6 @@ are native buttons/inputs/selects (keyboard operable). EN/CS/SK.
 
 ## Verification
 
-`tests/unit/document-accessibility.test.ts`, document smoke checks,
+`.dev/tests/unit/document-accessibility.test.ts`, document smoke checks,
 Biome on touched files, bun build of touched entry points; full
 tsc/headless noted honestly if load prevents it.

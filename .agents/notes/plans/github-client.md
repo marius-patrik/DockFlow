@@ -269,7 +269,7 @@ type GitHubRoute =
 
 ### 3. Verification
 
-- `scripts/github-smoke.ts`: pagination merge, URL→route parsing, markdown
+- `.dev/scripts/github-smoke.ts`: pagination merge, URL→route parsing, markdown
   link routing, input validation — pure-logic, no credentials.
 - Headless: signed-out/connect states and, with a test account, panel
   rendering; live data verified by Patrik's connected account (his token

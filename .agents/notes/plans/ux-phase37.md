@@ -46,8 +46,8 @@ formatting. Eleven copies also mean eleven places to fix.
 
 ## Verification
 
-Existing `tests/unit/numeric-input.test.ts` covers the engine;
-`tests/unit/numeric-input-adoption.test.ts` gains phase 37
+Existing `.dev/tests/unit/numeric-input.test.ts` covers the engine;
+`.dev/tests/unit/numeric-input-adoption.test.ts` gains phase 37
 wiring pins (shared component renders `NumericInput` with
 `useId`, none of the eleven files defines its own `NumberField`
 or contains a raw `type="number"` /

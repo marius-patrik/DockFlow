@@ -185,7 +185,7 @@ streaming-answer, tool-call) need a check.
 ### F10. No gate prevented any of this (fixed)
 
 Verify had no customisation checks. **Fix (this audit):** two zero-defect
-gates in `scripts/ratchets.ts` — `paletteColorClasses` and
+gates in `.dev/scripts/ratchets.ts` — `paletteColorClasses` and
 `profileIdentityBranches` (both must be zero; no baselines). Recommended next
 gates: profile layer vars ⊆ registry; registry defaults = CSS
 defaults (F8); new `text-[<n>px]` count.

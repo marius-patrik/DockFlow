@@ -120,7 +120,7 @@ extension's bundle.
   `ensureLanguage()`; ~18.7k lines across the three files, >700 keys
   (parity test floor), nested objects with some flat dotted keys mixed
   in, `{{name}}` interpolation, `fallbackLng: 'en'`.
-- `tests/unit/i18n-parity.test.ts` + `src/lib/i18n-parity/` enforce the
+- `.dev/tests/unit/i18n-parity.test.ts` + `src/lib/i18n-parity/` enforce the
   shipped locales carry the union of all keys, non-empty, with matching
   `{{placeholder}}` names. This gate becomes the pack validator's core
   (§5).
@@ -295,7 +295,7 @@ pre-rendered English, for anything a user reads.
 ## 5. Validation and safety
 
 Installing a pack runs the validator (also a CLI:
-`scripts/language-pack.ts validate|coverage|import|export`):
+`.dev/scripts/language-pack.ts validate|coverage|import|export`):
 
 - Manifest schema (standard fields + `dockflow.localization`),
   `languageId` is valid BCP-47, referenced paths exist inside the

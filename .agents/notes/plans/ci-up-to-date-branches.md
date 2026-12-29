@@ -23,7 +23,7 @@ slice; its batch/dev push proves the tree).
 
 - Push to `dev`/`main` (Patrik 2026-12-28 01:40): every open non-draft
   same-repo PR targeting that base whose head is behind is rebased onto
-  the base tip by `github-actions[bot]` (`scripts/update-pr-branches.ts`,
+  the base tip by `github-actions[bot]` (`.dev/scripts/update-pr-branches.ts`,
   conflict-free only, pushed `--force-with-lease` guarded by the listed
   head SHA — never a merge commit). Biome formatting of the files the PR
   changes is bot-committed in the same push (`style: biome format (bot)`);

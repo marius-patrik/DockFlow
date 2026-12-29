@@ -20,7 +20,7 @@ as an MCP tool (ADR-0028), so agents model with exactly human control.
 
 - Kernel install is a server venv (`cadquery-ocp` wheel); `TMPDIR` and
   pip cache must live under `~/workspace/tools/` because `/tmp` is a
-  512 MB tmpfs. `ops/ensure-stack.sh` recovery must reinstall it after a
+  512 MB tmpfs. `.dev/ops/ensure-stack.sh` recovery must reinstall it after a
   VM replacement (follow-up).
 - A kernel crash or timeout fails one recompute with a named error; the
   API process and document stay intact. Worker restarts lazily.

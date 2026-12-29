@@ -43,7 +43,7 @@ commas do not parse, and invalid text is swallowed or coerced.
 
 ## Verification
 
-- Adoption pins in `tests/unit/numeric-input-adoption.test.ts`
+- Adoption pins in `.dev/tests/unit/numeric-input-adoption.test.ts`
   extended with the phase-41 wiring (shared control present, no raw
   `type="number"` left in the adopted PCB/Image sections, bounds
   preserved); numeric engine + i18n-parity suites green.

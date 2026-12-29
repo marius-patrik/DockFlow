@@ -7,7 +7,7 @@ Form follows function.
 
 - Pure engines live here (one function per file, kebab-case filename
   = function name; no `utils/helpers/misc/common`). New pure lib
-  gets a unit test in `tests/unit/` in the same change, property
+  gets a unit test in `.dev/tests/unit/` in the same change, property
   tests where an invariant exists.
 - Shared lib must not runtime-import server/db/`node:` modules
   (import-boundaries gate in verify; type-only `AppRouter` contract

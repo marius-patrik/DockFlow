@@ -3,7 +3,7 @@
  * surfaces surfaced in Preferences → Labs with a per-feature toggle
  * and a feedback link. This registry is the source of truth; the
  * `labs` section in settings.yaml mirrors it field for field (sync
- * enforced by tests/unit/labs-flags.test.ts), and each flag's
+ * enforced by .dev/tests/unit/labs-flags.test.ts), and each flag's
  * setting key is what the surface itself reads — a flag with no
  * reader does not belong here.
  */

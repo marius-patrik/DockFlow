@@ -5,15 +5,15 @@ guarantees, and how new tests join it.
 
 ## Layers
 
-1. **Unit tests** (`tests/unit/*.test.ts`, `bun test`, `bun run test`):
+1. **Unit tests** (`.dev/tests/unit/*.test.ts`, `bun test`, `bun run test`):
    pure libraries with no DOM/network/DB — theme-stack resolution,
    context-menu config, colour parsing, shell-spacing CSS tokens,
    diagram Mermaid parse/generate, keychain crypto. Fast (<5 s), always
    run in `bun run verify` (including `--quick`).
-2. **Smoke tests** (`scripts/*-smoke.ts`): subsystem round-trips that may
+2. **Smoke tests** (`.dev/scripts/*-smoke.ts`): subsystem round-trips that may
    touch the filesystem/binaries (pandoc, typst, zip). Verify runs every
-   `scripts/*-smoke.ts` it finds.
-3. **Headless flow tests** (`scripts/e2e-flow.ts`, `bun run test:e2e`):
+   `.dev/scripts/*-smoke.ts` it finds.
+3. **Headless flow tests** (`.dev/scripts/e2e-flow.ts`, `bun run test:e2e`):
    real browser (playwright-core + chrome-headless-shell from
    `~/workspace/tools/pwtest`, no repo dependency) against the dev
    server: sign in with the fixed test account, open panels, change a
@@ -22,7 +22,7 @@ guarantees, and how new tests join it.
    records an explicit skip with reason otherwise; `--quick` /
    `--no-headless` skip it. Chrome resolves via `DOCKFLOW_CHROME_BIN`,
    else the pwtest layout under `DOCKFLOW_PWTEST`
-   (`scripts/chrome-bin.ts`).
+   (`.dev/scripts/chrome-bin.ts`).
 
 ## Contracts
 
@@ -35,11 +35,11 @@ guarantees, and how new tests join it.
   reads back — WebGL canvas text is not DOM-readable.
 - A failing test fails `bun run verify` (exit 1) with the test name in
   the summary. Skips always carry a reason.
-- New pure lib => new `tests/unit/<lib>.test.ts` in the same change.
-  New user-visible flow => extend `scripts/e2e-flow.ts`.
+- New pure lib => new `.dev/tests/unit/<lib>.test.ts` in the same change.
+  New user-visible flow => extend `.dev/scripts/e2e-flow.ts`.
 - CI (`.github/workflows/ci.yml`) provisions Postgres, the API + dev
   server, and Chrome, seeds the e2e account with host access
-  (`scripts/ci-seed-e2e.ts`), then runs
+  (`.dev/scripts/ci-seed-e2e.ts`), then runs
   `bun run verify -- --require-headless`: missing Chrome/server fails
   instead of skipping, so a green run always includes unit + e2e.
   The Verify job is a required status check on `main` (Patrik

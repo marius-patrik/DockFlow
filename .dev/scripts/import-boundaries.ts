@@ -1,0 +1,174 @@
+/**
+ * Import boundaries (docs/plans/autonomy.md item 4, no new dependency):
+ * the client/server split Patrik mandated ("everything through the
+ * server, client frontend only") enforced statically, so a stray
+ * runtime import cannot pull server code (secrets, fs, DB) into the
+ * browser bundle or client code into the API process.
+ *
+ * Zones by path under src/:
+ *   client  components/ panels/ store/ hooks/ i18n/ App.tsx index.tsx
+ *   server  server/
+ *   db      db/
+ *   lib     lib/ (shared; imported by both sides)
+ *
+ * Rules:
+ *   client  no runtime import of server/, db/, node:*, or bun;
+ *           type-only imports of server/ are the tRPC contract
+ *           (AppRouter) and stay legal.
+ *   server  no import (runtime or type) of client zones.
+ *   db      no import of client zones or server/.
+ *   lib     no runtime import of server/, db/, node:*, or bun —
+ *           a lib file using node: is server-only code in shared
+ *           clothing; existing cases live in the baseline allowlist
+ *           (import-boundaries-baseline.yaml) and may only shrink.
+ *
+ * Vendored hairline/react-bits are excluded (lint-exempt vendor).
+ * Usage: bun .dev/scripts/import-boundaries.ts [--write-baseline]
+ * Exit 1 on any violation beyond the baseline; stale baseline
+ * entries warn so the allowlist shrinks.
+ */
+import { existsSync, globSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { parseYaml } from '../../src/lib/parse-yaml';
+import { stringifyYaml } from '../../src/lib/stringify-yaml';
+
+const root = path.resolve(import.meta.dir, '../..');
+const baselinePath = path.join(root, 'import-boundaries-baseline.yaml');
+
+export type Zone = 'client' | 'server' | 'db' | 'lib' | 'other';
+
+export function zoneOf(file: string): Zone {
+  const rel = file.replaceAll('\\', '/').replace(/^\.?\//, '');
+  if (rel === 'src/App.tsx' || rel === 'src/index.tsx') return 'client';
+  const match = rel.match(/^src\/(components|panels|store|hooks|i18n|server|db|lib)\//);
+  if (!match) return 'other';
+  if (match[1] === 'server') return 'server';
+  if (match[1] === 'db') return 'db';
+  if (match[1] === 'lib') return 'lib';
+  return 'client';
+}
+
+export interface ImportRef {
+  specifier: string;
+  typeOnly: boolean;
+  line: number;
+}
+
+/** Extract static, re-export, side-effect and dynamic imports. */
+export function extractImports(text: string): ImportRef[] {
+  const refs: ImportRef[] = [];
+  const patterns: { re: RegExp; typeGroup?: number }[] = [
+    // import [type] ... from 'x'  /  export [type] ... from 'x'
+    { re: /\b(?:import|export)\s+(type\s+)?[^'";]*?\bfrom\s*['"]([^'"]+)['"]/g, typeGroup: 1 },
+    // import 'x' (side effect)
+    { re: /\bimport\s*['"]([^'"]+)['"]/g },
+    // import('x') / require('x')
+    { re: /\b(?:import|require)\s*\(\s*['"]([^'"]+)['"]\s*\)/g },
+  ];
+  for (const { re, typeGroup } of patterns) {
+    for (const match of text.matchAll(re)) {
+      const specifier = typeGroup ? match[2] : match[1];
+      if (!specifier) continue;
+      refs.push({
+        specifier,
+        typeOnly: typeGroup ? Boolean(match[1]) : false,
+        line: text.slice(0, match.index).split('\n').length,
+      });
+    }
+  }
+  return refs;
+}
+
+/** Resolve a specifier to a zone, or 'node'/'external'/'other'. */
+export function targetZone(fromFile: string, specifier: string): Zone | 'node' | 'external' {
+  if (specifier.startsWith('node:') || specifier === 'bun' || specifier.startsWith('bun:')) {
+    return 'node';
+  }
+  let rel: string;
+  if (specifier.startsWith('@/')) {
+    rel = `src/${specifier.slice(2)}`;
+  } else if (specifier.startsWith('.')) {
+    rel = path.posix.normalize(path.posix.join(path.posix.dirname(fromFile), specifier));
+  } else {
+    return 'external';
+  }
+  return zoneOf(`${rel}/_`);
+}
+
+export interface Violation {
+  file: string;
+  line: number;
+  specifier: string;
+  rule: string;
+}
+
+const RUNTIME_FORBIDDEN: Partial<Record<Zone, (Zone | 'node' | 'external')[]>> = {
+  client: ['server', 'db', 'node'],
+  lib: ['server', 'db', 'node'],
+};
+const ANY_FORBIDDEN: Partial<Record<Zone, (Zone | 'node' | 'external')[]>> = {
+  server: ['client'],
+  db: ['client', 'server'],
+};
+
+export function checkFile(file: string, text: string): Violation[] {
+  const zone = zoneOf(file);
+  if (zone === 'other') return [];
+  const violations: Violation[] = [];
+  for (const ref of extractImports(text)) {
+    const target = targetZone(file, ref.specifier);
+    const runtimeBad = !ref.typeOnly && (RUNTIME_FORBIDDEN[zone]?.includes(target) ?? false);
+    const anyBad = ANY_FORBIDDEN[zone]?.includes(target) ?? false;
+    const typeDbBad = zone === 'client' && ref.typeOnly && target === 'db';
+    if (runtimeBad || anyBad || typeDbBad) {
+      violations.push({
+        file,
+        line: ref.line,
+        specifier: ref.specifier,
+        rule: `${zone} ${ref.typeOnly ? 'type' : 'runtime'}-imports ${target}`,
+      });
+    }
+  }
+  return violations;
+}
+
+export function violationKey(v: Violation): string {
+  return `${v.file} -> ${v.specifier}`;
+}
+
+function scan(): Violation[] {
+  const files = globSync('src/**/*.{ts,tsx}', { cwd: root })
+    .filter(
+      (f) =>
+        !f.startsWith('src/components/hairline/') && !f.startsWith('src/components/react-bits/'),
+    )
+    .sort();
+  return files.flatMap((f) => checkFile(f, readFileSync(path.join(root, f), 'utf8')));
+}
+
+if (import.meta.main) {
+  const violations = scan();
+  if (process.argv.includes('--write-baseline')) {
+    const allow = [...new Set(violations.map(violationKey))].sort();
+    writeFileSync(baselinePath, stringifyYaml({ allow }));
+    console.log(`import-boundaries: baseline written (${allow.length} allowlisted)`);
+    process.exit(0);
+  }
+  const baseline: string[] = existsSync(baselinePath)
+    ? (parseYaml<{ allow?: string[] }>(readFileSync(baselinePath, 'utf8')).allow ?? [])
+    : [];
+  const allowed = new Set(baseline);
+  const fresh = violations.filter((v) => !allowed.has(violationKey(v)));
+  const seen = new Set(violations.map(violationKey));
+  const stale = baseline.filter((entry) => !seen.has(entry));
+  for (const v of fresh) {
+    console.log(`FAIL ${v.file}:${v.line} ${v.rule} (${v.specifier})`);
+  }
+  for (const entry of stale) {
+    console.log(`warn stale baseline entry, remove it: ${entry}`);
+  }
+  console.log(
+    `import-boundaries: ${fresh.length} violation(s), ${violations.length - fresh.length} allowlisted, ${stale.length} stale`,
+  );
+  process.exit(fresh.length ? 1 : 0);
+}

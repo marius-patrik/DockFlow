@@ -360,7 +360,7 @@ exact Drizzle/Bun API names to re-check against installed versions —
 drizzle-orm 0.45.4, pg 8.23). This doc is the contract: audit of the
 current schema against the research, decisions, and sliced migration.
 Plain PostgreSQL + Drizzle stays (never Supabase).
-## Audit (2026-12-28, `scripts/db-audit.ts`)
+## Audit (2026-12-28, `.dev/scripts/db-audit.ts`)
 46 tables across `src/db/schema.ts` + per-domain `*-schema.ts` modules.
 **Already aligned**
 - Shared schema, every app table owner-scoped by `user_id` FK
@@ -412,7 +412,7 @@ Plain PostgreSQL + Drizzle stays (never Supabase).
 - D2 IDs: UUIDv7 for every new user-visible table via
   `uuidv7PrimaryKey()` (`src/db/uuidv7.ts`); existing serial
   tables migrate only when touched for another reason (no big-bang).
-  Enforced by `scripts/db-audit.ts` in verify: the 33 legacy serial
+  Enforced by `.dev/scripts/db-audit.ts` in verify: the 33 legacy serial
   tables are an allowlist ratchet that only shrinks (issue #305).
 - D3 Nodes: new document-like types register in a `nodes` identity
   table + 1:1 subtype; existing types backfill opportunistically.
@@ -448,7 +448,7 @@ Plain PostgreSQL + Drizzle stays (never Supabase).
 1. **Done (this branch):** indexes on every FK/owner column +
    `(user_id, updated_at)` list indexes (23 tables, additive —
    `db:push` on merge); bounded pool with statement/idle-in-tx
-   timeouts, env-tunable; `scripts/db-audit.ts` gate (owner scoping,
+   timeouts, env-tunable; `.dev/scripts/db-audit.ts` gate (owner scoping,
    FK indexes, timestamptz; serial count reported as ratchet).
 2. `schema_version` on jsonb document tables + inside-JSONB test.
 3. `audit_events` + `outbox` tables and same-txn write helper.

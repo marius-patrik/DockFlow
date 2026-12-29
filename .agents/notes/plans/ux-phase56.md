@@ -42,7 +42,7 @@ open PRs into `dev`.
 
 ## Verification
 
-- Wiring pins in `tests/unit/form-adoption.test.ts`.
+- Wiring pins in `.dev/tests/unit/form-adoption.test.ts`.
 - `bun run preflight`; form-adoption + i18n-parity unit tests.
 - Manual: CAD → Viewport → Save view empty (explained, focus) →
   type → saves. Save set / Apply rename empty and with nothing

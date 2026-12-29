@@ -242,7 +242,7 @@ nodes(id uuid PK,                      -- UUIDv7
 ## 4. RLS: defense-in-depth with a fail-closed context
 
 Two database roles, created by the bootstrap migration (§7) and by
-`ops/ensure-stack.sh` on a fresh embedded cluster:
+`.dev/ops/ensure-stack.sh` on a fresh embedded cluster:
 
 - `dockflow_migrator` — owns tables, `BYPASSRLS`, used by migrations,
   backfills and audited maintenance jobs only.
@@ -375,7 +375,7 @@ and does not ship.
   from the current schema, verify it reproduces the live embedded
   cluster schema (`pg_dump --schema-only` diff empty), record it as
   applied on the live cluster without executing DDL, and make
-  `ops/ensure-stack.sh` run `migrate` on boot. From then on the
+  `.dev/ops/ensure-stack.sh` run `migrate` on boot. From then on the
   live cluster and a fresh cluster converge by the same path.
 - Custom SQL migrations (`generate --custom`) for: roles, RLS
   policies, triggers (`updated_at`), extensions, partial/expression

@@ -6,7 +6,7 @@ import { uuid } from 'drizzle-orm/pg-core';
  *
  * Existing serial tables migrate only when touched for another reason;
  * every new user-visible table uses `uuidv7PrimaryKey()` instead of
- * `serial('id')`. `scripts/db-audit.ts` enforces this: the 33 legacy
+ * `serial('id')`. `.dev/scripts/db-audit.ts` enforces this: the 33 legacy
  * serial tables are an allowlist ratchet that only shrinks.
  *
  * UUIDv7 (RFC 9562 §5.7) is client-generatable and time-sortable at

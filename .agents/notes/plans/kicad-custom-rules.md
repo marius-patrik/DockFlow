@@ -96,9 +96,9 @@ editor is ordinary panel content, tools stay in the titlebar.
 
 ## Verification
 
-- `tests/unit/kicad-custom-rules.test.ts`: parse/serialize
+- `.dev/tests/unit/kicad-custom-rules.test.ts`: parse/serialize
   round-trip, error reporting, condition evaluation (operators,
   functions, precedence), resolution order/provenance, DRC
   enforcement per constraint kind.
-- `scripts/kicad-smoke.ts` slice-35 checks + MCP tool names.
+- `.dev/scripts/kicad-smoke.ts` slice-35 checks + MCP tool names.
 - Biome clean on touched files; bun-build panel + server.

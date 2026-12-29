@@ -90,7 +90,7 @@ beyond `remote.autoForwardPorts`.
 
 ## Verification
 
-`scripts/remote-smoke.ts` and `scripts/hosts-smoke.ts` cover status
+`.dev/scripts/remote-smoke.ts` and `.dev/scripts/hosts-smoke.ts` cover status
 parsing, procedure gating, and host management; `bun run verify`
 gates unit tests, format, and UI screenshots. Live login against a
 real tailnet and the update-check readout are the named backlog

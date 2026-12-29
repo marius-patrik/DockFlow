@@ -51,7 +51,7 @@ opened a panel and navigated back to it.
 
 ## Verification
 
-- Unit tests `tests/unit/launchpad.test.ts`: recent-file
+- Unit tests `.dev/tests/unit/launchpad.test.ts`: recent-file
   dedupe/cap/blank filtering, conversation ordering by recency with
   invalid dates last + cap, pinned filtering to valid ids in pin
   order, returning-user detection.

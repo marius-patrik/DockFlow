@@ -46,7 +46,7 @@ Releases are reproducible, checksummed, and honest about signing.
   before download, checksums before apply, atomic swap beside the
   current version, `/api/health` check, and auto-rollback on failure.
   The same operations project to tRPC and MCP. This waits for
-  approval of the plan's decisions; the interim `ops/host/` scaffold
+  approval of the plan's decisions; the interim `.dev/ops/host/` scaffold
   (supervisor plus 5-minute fast-forward-only `dev` update) serves
   the live host until then and is deleted when the feature lands.
 

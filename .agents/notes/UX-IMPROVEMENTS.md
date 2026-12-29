@@ -47,7 +47,7 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 ## Definition of production grade (the bar)
 
-Measured by `bun scripts/production-bar.ts` (verify static report;
+Measured by `bun .dev/scripts/production-bar.ts` (verify static report;
 `--strict` exits 1 until every criterion's sections are fully
 checked). A box flips when its sections are fully checked and its
 own accept evidence exists; the first-success box additionally
@@ -57,7 +57,7 @@ met, 7/8 boxes checked — first success human run remains.
 - [ ] **P0** A first-time user reaches a first success (open a file, run
   a command, ask the Agent, save a password) within 60 seconds, guided,
   without reading documentation — accept: timed headless + human run.
-  (Headless half wired — `scripts/e2e-flow.ts` times
+  (Headless half wired — `.dev/scripts/e2e-flow.ts` times
   navigation start to Explorer showing real file content and checks
   the 60s target via `firstSuccessVerdict`; guided human run remains,
   so the box stays open.)
@@ -77,8 +77,8 @@ met, 7/8 boxes checked — first success human run remains.
   10/10; production-bar script reports the criterion met 17/17.)
 - [x] **P1** Interaction latency is measured and reported on every
   surface (§10) — accept: measured, in verify. (§10 fully checked
-  7/7; `bun scripts/production-bar.ts` reports this criterion met,
-  7/8 criteria overall; `scripts/latency-check.ts` reports real
+  7/7; `bun .dev/scripts/production-bar.ts` reports this criterion met,
+  7/8 criteria overall; `.dev/scripts/latency-check.ts` reports real
   medians, frame gaps and CLS in verify; specimen report screenshot
   `~/workspace/screenshots/todo15-production-bar/specimen-production-bar.png`,
   §10 specimen `~/workspace/screenshots/todo-ux-perf-perception/specimen.png`.)
@@ -88,10 +88,10 @@ met, 7/8 boxes checked — first success human run remains.
   `~/workspace/screenshots/todo-final-b/specimen-wide.png`.)
 - [x] **P1** The app explains itself in-app: help, shortcuts, what's new,
   contextual tips (§16) — no external docs needed for core tasks.
-  (§16 fully checked 5/5; `bun scripts/production-bar.ts` reports
+  (§16 fully checked 5/5; `bun .dev/scripts/production-bar.ts` reports
   this criterion met, 7/8 criteria overall. Help search verified in
   `src/components/CommandPalette.tsx` + `src/lib/help-search/`,
-  unit tests `tests/unit/help-search.test.ts` green; signed-out
+  unit tests `.dev/tests/unit/help-search.test.ts` green; signed-out
   shell screenshot `~/workspace/screenshots/ux-prodbar-0044/`.)
 - [x] **P2** Delight is present but tasteful: motion, empty-state art,
   success moments (§14) — never at the cost of latency or clarity.
@@ -130,7 +130,7 @@ met, 7/8 boxes checked — first success human run remains.
   removes folder + chat + table, a pre-existing `sample_tasks` is
   never claimed or dropped, partial failures are reported in the
   toast; EN/CS/SK; marker/chat/table logic unit-tested in
-  `tests/unit/sample-workspace.test.ts`. Not live-verified in
+  `.dev/tests/unit/sample-workspace.test.ts`. Not live-verified in
   Patrik's view; headless screenshot pending.)
 - [x] **P1** Profile picker during onboarding with live preview
   (Dockflow/VS Code/Claude/ChatGPT/macOS/Windows) — accept: preview
@@ -191,19 +191,19 @@ met, 7/8 boxes checked — first success human run remains.
   new-tab/menubar Panels menu, palette aliases, context View →
   Panels) and every settings field (visible form row, palette
   synonym haystack, context setting-row reset/copy-key actions) —
-  `tests/unit/feature-reachability.test.ts` + `palette-coverage.test.ts`.)
+  `.dev/tests/unit/feature-reachability.test.ts` + `palette-coverage.test.ts`.)
 - [x] **P0** Command palette: fuzzy ranking by recency/frequency, grouped
   results (commands/files/panels/settings), argument prompts, shortcut
   hints, empty-query suggestions — accept: top result correct for the
   50 most common intents (test list in verify). (Ranking extracted to
   `rankPaletteItems`, panel synonyms added — files/settings/chat/
   passwords — and the 50-intent list passes in
-  `tests/unit/palette-intents.test.ts`; empty query suggests by
+  `.dev/tests/unit/palette-intents.test.ts`; empty query suggests by
   frecency. Argument prompts: a command declaring `argument` collects
   its value inline as a palette second step — prompt chip, example
   placeholder, inline required error, Enter runs, Esc/Backspace goes
   back — wired for Open file by path and Find in files, unit-tested
-  in `tests/unit/palette-argument.test.ts`. TODO row 37.)
+  in `.dev/tests/unit/palette-argument.test.ts`. TODO row 37.)
 - [x] **P0** Menus (File/Edit/View/Window/Help) complete and honest: every
   item works, disabled items explain why in tooltip, shortcuts shown are
   the live bindings. (`ToolbarAction.disabledReason` renders beside the
@@ -248,7 +248,7 @@ met, 7/8 boxes checked — first success human run remains.
   the switcher; favourites pin in both sections, toggled by star
   button or F while open, persisted; `general.switcherRecents`
   caps or hides the recents section — `src/lib/switcher/`,
-  `tests/unit/switcher-recents.test.ts`.)
+  `.dev/tests/unit/switcher-recents.test.ts`.)
 - [x] **P1** Settings discoverability: every setting searchable by synonym
   ("dark", "font size", "dock"), deep-linkable, "changed from default"
   indicator + per-setting reset.
@@ -275,10 +275,10 @@ met, 7/8 boxes checked — first success human run remains.
   (Total in code: `panelStateMatrix()` crosses every registered panel
   with the nine matrix states, each cell resolving to its shared
   surface and recovery via `stateSurfaceFor`, unit-tested for
-  totality in `tests/unit/panel-states.test.ts`; the registry wraps
+  totality in `.dev/tests/unit/panel-states.test.ts`; the registry wraps
   every panel in the error boundary and loading skeleton and panels
   adopt the remaining shared surfaces, all theme/settings
-  configurable. Screenshot evidence: `scripts/state-matrix-specimen.ts`
+  configurable. Screenshot evidence: `.dev/scripts/state-matrix-specimen.ts`
   renders all 24 panels per state, nine PNGs in
   `~/workspace/screenshots/todo17-states-matrix/` (state-empty,
   state-loading, state-error, state-success, state-offline,
@@ -294,7 +294,7 @@ met, 7/8 boxes checked — first success human run remains.
   explore/search, Source Control/Git retry + Open Files, SQL Run,
   KiCad board/schematic tool actions, Git refresh, diff
   side-by-side switch, plus pre-existing GitHub connect and Video
-  open — gated by `tests/unit/panel-empty-actions.test.ts`, which
+  open — gated by `.dev/tests/unit/panel-empty-actions.test.ts`, which
   fails on any action-less `PanelEmpty`. Not live-verified in
   Patrik's view.)
 - [x] **P0** Loading: skeletons matching final layout (no spinner-only
@@ -347,9 +347,9 @@ met, 7/8 boxes checked — first success human run remains.
   effect until chosen; file changed on disk under a dirty buffer
   blocks saving behind `EditorExternalChangeBanner` with side-by-side
   compare, keep-mine and reload. Unit-tested:
-  `tests/unit/sync-conflict.test.ts`,
-  `tests/unit/editor-external-change.test.ts`,
-  `tests/unit/panel-states.test.ts`. Not live-verified in Patrik's
+  `.dev/tests/unit/sync-conflict.test.ts`,
+  `.dev/tests/unit/editor-external-change.test.ts`,
+  `.dev/tests/unit/panel-states.test.ts`. Not live-verified in Patrik's
   view.)
 - [x] **P2** Celebratory success moments for milestones (first commit,
   vault created, profile saved) — small, skippable, once.
@@ -390,7 +390,7 @@ label buttons with their outcomes; toasts are past tense and specific;
 personality only in low-stakes copy, never in errors or security. The
 mechanical half is the lint wordlist in
 `src/lib/microcopy/check-voice.ts` (blame, jargon, Yes/No outcomes),
-unit-tested in `tests/unit/microcopy.test.ts`.
+unit-tested in `.dev/tests/unit/microcopy.test.ts`.
 
 - [x] **P0** Voice guide: sentence case, verbs first, no blame, no jargon
   without explanation, consistent nouns (panel/tab/app/workspace),
@@ -402,7 +402,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   bookmark/station/rule, sheet comment/note, repository comment/
   package version/gist/page/member/repository, browser history entry/
   download, document selection/building block/shortcut, session
-  revoke; gate `tests/unit/destructive-labels.test.ts`.)
+  revoke; gate `.dev/tests/unit/destructive-labels.test.ts`.)
 - [x] **P0** Error copy template: what happened, why, what to do, what
   was preserved ("Your draft is saved"). (`errorCopy` +
   `toast.errorCopy` compose the four parts in order; every raw
@@ -468,10 +468,10 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   (Done 2026-12-28: every profile stack is system fonts ending in a
   generic family — SF Pro/SF Mono, Segoe UI/Cascadia, Georgia serif —
   so nothing downloads and nothing swaps; gate in
-  `tests/unit/ux-foundations.test.ts`.)
+  `.dev/tests/unit/ux-foundations.test.ts`.)
 - [x] **P1** Tabular numbers in tables/status/clocks; proper ellipsis,
   hyphenation and truncation with full-text tooltip. (Done 2026-12-28:
-  tabular via one base CSS rule + `tests/unit/tabular-numbers.test.ts`;
+  tabular via one base CSS rule + `.dev/tests/unit/tabular-numbers.test.ts`;
   `TruncatedText` measures clipping and tooltips full text only when
   clipped, adopted on tab labels + MRU rows; prose hyphenates via
   `src/text-flow.css`.)
@@ -489,7 +489,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   TODO row 41: one heading scale —
   `src/lib/typography/heading-scale-step.ts` mirrored as
   `--heading-*` vars in `src/ux-foundations.css`, gate
-  `tests/unit/heading-scale.test.ts`. Chat markdown headings render
+  `.dev/tests/unit/heading-scale.test.ts`. Chat markdown headings render
   `data-heading` steps, Settings section legends are step 3 and
   section descriptions take the 72ch `data-prose` measure, Document
   headings keep their em-relative page scale with monotonic sizes
@@ -506,17 +506,17 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   geometry script across profiles/densities/placements in verify.
   (Geometry probe runs every built-in profile plus compact/spacious
   density passes on the default profile, screenshot per pass,
-  `scripts/geometry-probe-headless.ts` in verify; placements are the
+  `.dev/scripts/geometry-probe-headless.ts` in verify; placements are the
   ones the profiles ship. Not live-verified in Patrik's client.)
 - [x] **P0** Alignment: shared baselines/edges across titlebar, tab bars,
   sidebar, statusbar; icon optical alignment per icon set. (Shell
   spacing single-source — one `--shell-spacing` owner per junction,
   icon pitch = button + 1x in every region — measured per built-in
   profile by the geometry probe in verify
-  (`scripts/geometry-probe-headless.ts`); three shared icon-size
+  (`.dev/scripts/geometry-probe-headless.ts`); three shared icon-size
   tokens with optical stroke (`src/lib/optical-icon-stroke.ts`,
   gate-tested). Specimen bars share left/right/icon edges within
-  0.5px at 100%/125%/150% — `scripts/ux-spacing-specimen.ts`,
+  0.5px at 100%/125%/150% — `.dev/scripts/ux-spacing-specimen.ts`,
   `~/workspace/screenshots/todo-final-a/` + `audit.json`.)
 - [x] **P0** Every surface uses the same component vocabulary (buttons,
   rows, cards, menus, dialogs, toasts, badges) — no one-off variants;
@@ -542,7 +542,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   onto the density control scale in `src/ux-foundations.css`, list
   rows opt in via `data-list-row` (Editor recent files adopted), PDF
   search bar consumes --density-control-height-lg;
-  `bun scripts/density-audit.ts --strict` measures 80 panel files,
+  `bun .dev/scripts/density-audit.ts --strict` measures 80 panel files,
   39 mapped heights, 0 fixed-height bypasses (Slide/Terminal/
   command-history raw inputs and the Slide label-button moved onto
   the shared Input/Button density scale). Density specimen at all
@@ -565,7 +565,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   for floating windows, menus, dialogs, dock. (Done 2026-12-28 audit:
   `--border-width` hairline token; `--shadow-sm/md/lg` scale consumed
   by menu/popover/dialog/dock/floating-window vars — gate in
-  `tests/unit/ux-foundations.test.ts`. Elevation adoption completed
+  `.dev/tests/unit/ux-foundations.test.ts`. Elevation adoption completed
   2026-12-28 (TODO row 41): `--shadow-xs` step added to the scale +
   theme registry, preview-card joins the popover shape/elevation
   rules, the generic separator joins the menu-separator hairline
@@ -575,7 +575,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   connection banner, omnibar, drag ghost, window-mode
   indicator/overview, diagram and shapes popovers, terminal chips)
   consume semantic elevation tokens instead of raw shadow utilities
-  — `tests/unit/elevation-scale.test.ts`.)
+  — `.dev/tests/unit/elevation-scale.test.ts`.)
 - [x] **P1** Corner-radius scale tied to theme; nested radii concentric.
   (Scale is theme-tied — `--radius` steps + menu/dialog/button/input
   radii derive from it; concentric inner tokens
@@ -601,7 +601,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   (`src/ux-foundations.css`), so panel borders snap with the shell
   instead of rendering 1.25/1.5 device px. Screenshot evidence at
   125%/150% device scale with alignment edges measured within
-  0.5px — `scripts/ux-spacing-specimen.ts`,
+  0.5px — `.dev/scripts/ux-spacing-specimen.ts`,
   `~/workspace/screenshots/todo-final-a/specimen-125.png` +
   `specimen-150.png` + `audit.json`.)
 
@@ -609,7 +609,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 
 - [x] **P0** WCAG 2.2 AA contrast (4.5:1 text, 3:1 large/UI) verified for
   every built-in profile, light + dark — accept: automated contrast
-  audit in verify over theme vars. (`scripts/contrast-audit.ts` in
+  audit in verify over theme vars. (`.dev/scripts/contrast-audit.ts` in
   verify, zero failures required, no pinned baseline; audits defaults
   plus every built-in profile's `profiles/color.yaml` colour layer and
   its `themes/<pack>.json` copy, light + dark, over the declared pairs
@@ -622,7 +622,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   `--accent`, `--success`/`--warning`/`--destructive`/`--info` +
   `--status-*` — configurable per profile/mode in the theme editor.
   Gates at zero: Tailwind palette classes and shell hardcoded colours
-  (`scripts/ratchets.ts`). Illustrator selection/navigator chrome now
+  (`.dev/scripts/ratchets.ts`). Illustrator selection/navigator chrome now
   paints `var(--ring)`/`var(--warning)`/`var(--background)`/
   `var(--muted-foreground)`; remaining raw hex in panel interiors is
   document/content colour data — user palettes, swatches, saved
@@ -649,7 +649,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   colour-layer settings — `appearance.theme`,
   `appearance.themeScheduleLightAt/DarkAt` in the managed keys,
   resolved through the stack, unit-tested in
-  `tests/unit/theme-stack.test.ts` + `theme-schedule.test.ts`:
+  `.dev/tests/unit/theme-stack.test.ts` + `theme-schedule.test.ts`:
   07:00/19:00 defaults, junk keeps defaults, inverted schedules wrap
   midnight, one timer at the exact next boundary. System follows
   `prefers-color-scheme` live; Monaco, xterm, diagram (Mermaid) and
@@ -671,7 +671,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   cyan/green; the focus ring keeps the accent hue with lightness
   clamped into the visible band per mode, so near-black/near-white
   accents paint a visible ring. Property test sweeps every hue in
-  `tests/unit/contrast.test.ts`; screenshot specimen in
+  `.dev/tests/unit/contrast.test.ts`; screenshot specimen in
   `~/workspace/screenshots/todo-ux-colour/`.)
 
 ## 8. Focus, keyboard & accessibility
@@ -686,7 +686,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   ring utilities previously hardcoded 2px/3px/1px, so the setting
   moved only some surfaces). Focusable elements carry scroll-margin
   so focus is not clipped/hidden (WCAG 2.4.11); gate
-  `tests/unit/ux-checklist-h-a11y.test.ts`. Box flips after the
+  `.dev/tests/unit/ux-checklist-h-a11y.test.ts`. Box flips after the
   screenshot set.)
   Evidence 2026-12-29: 40-stop keyboard walk, ring on every stop, screenshots `ux-odd-23-25-27/03-focus-ring-walk.png` + `04`.
 - [x] **P0** Logical tab order; roving tabindex in lists/menus/tabs;
@@ -742,7 +742,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   forced-colors (Windows HC) mode respected. (Forced-colors slice:
   `src/forced-colors.css` maps every semantic surface var to a system
   colour, removes shadow/blur depth cues, focus outline + selection +
-  GrayText disabled; gate `tests/unit/forced-colors.test.ts`. Zoom/
+  GrayText disabled; gate `.dev/tests/unit/forced-colors.test.ts`. Zoom/
   text-spacing part remains, box stays open. 2026-12-28:
   prose-bearing elements wrap under text-spacing overrides and
   keyboard focus scrolls clear of sticky chrome —
@@ -762,14 +762,14 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   their visible sibling text. Audit mechanism: `a11yAudit` voice-label
   rule (visible text starts the accessible name, diacritics folded) +
   scan-order rule (unique, DOM-monotonic), positive tests
-  `tests/unit/ux43-voice-labels.test.ts`. Live DOM collection:
+  `.dev/tests/unit/ux43-voice-labels.test.ts`. Live DOM collection:
   `collectAuditedElements` walks the rendered surface (name from
   aria-label/labelledby/label/title/text, visible text, target size,
   scan order from effective tab order so positive tabindex flags as
   backwards scanning; contrast stays with the theme audit), run from
   the palette as "Run accessibility audit on this surface" with a
   findings report copied to the clipboard, EN/CS/SK; positive tests
-  `tests/unit/collect-audited-elements.test.ts`. Remaining: the full
+  `.dev/tests/unit/collect-audited-elements.test.ts`. Remaining: the full
   voice/switch pass per panel using that report.)
   Evidence 2026-12-29: audit mechanism + walk names start with visible text; `audit.json`.
 
@@ -782,7 +782,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   role tokens in the theme registry, chaining to the fast/base/slow
   scale until a profile pins them; menu/dialog transient layers read
   enter/exit, drag/drop reads move; panel keyframes are
-  transform/opacity only, unit-tested. `scripts/latency-check.ts`
+  transform/opacity only, unit-tested. `.dev/scripts/latency-check.ts`
   segments its rAF trace per panel-open/tab-switch/menu-open
   transition and reports median/p95/max/fps/60fps-share in verify's
   headless shard (`frameTraceStats`, unit-tested).)
@@ -834,7 +834,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 
 - [x] **P0** Latency measured and reported: keystroke→paint, tab switch,
   panel open, shell interactive — real medians headlessly in verify,
-  no arbitrary budget. (`scripts/latency-check.ts` measures palette
+  no arbitrary budget. (`.dev/scripts/latency-check.ts` measures palette
   keystroke, tab switch, panel open, shell mount, frame gaps and CLS
   and reports the numbers; a missing target or unobserved client
   fails the check, never reads as fast.)
@@ -911,7 +911,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   overlay, omnibar minimum from the chrome plan (theme var wins when
   set, capped to 45vw), contributed status items shed label then
   whole item by priority tier. Evidence 2026-12-29: specimen
-  `scripts/responsive-i18n-specimen.ts`, screenshots
+  `.dev/scripts/responsive-i18n-specimen.ts`, screenshots
   `~/workspace/screenshots/todo-final-b/` at 320→2560 px widths,
   unit tests `responsive-chrome.test.ts`.)
 - [x] **P0** Empty-state and hint copy adapts to actual chrome ("pick a
@@ -919,12 +919,12 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   `emptyHintVariant` — workspace hint names the sidebar only while the
   sidebar region is visible, else the command palette; edge-area hint
   offers drag only at ≥300 px, else add-tab, localised EN/CS/SK;
-  positive tests `tests/unit/responsive-chrome.test.ts`.)
+  positive tests `.dev/tests/unit/responsive-chrome.test.ts`.)
 - [x] **P0** Narrow windows: panels stack/scroll internally, dialogs fit
   with margin, menus flip/shift on-screen, tooltips reposition.
   (Sheet/popover/preview-card/tooltip cap to available space and
   scroll; menu/select/menubar min-width floors yield to available
-  width — gate `tests/unit/transient-viewport-caps.test.ts`; below
+  width — gate `.dev/tests/unit/transient-viewport-caps.test.ts`; below
   640 px Dockview groups take min-width 0 so panels scroll
   internally and dialogs keep a spacing-token margin on every side,
   `src/ux-foundations.css`. Evidence 2026-12-29: narrow specimen
@@ -1016,7 +1016,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   genuine difference lists each disagreeing key with local/server
   values for Keep mine / Use server — neither side overwritten
   before the choice, EN/CS/SK, unit tests in
-  `tests/unit/sync-conflict.test.ts`. Remaining: layout diff/choice
+  `.dev/tests/unit/sync-conflict.test.ts`. Remaining: layout diff/choice
   and screenshot evidence, so the box stays open.)
   Evidence 2026-12-29: layout conflicts surface diff/choice (Keep mine / Use server), neither side overwritten before choice.
 - [x] **P1** Version history for documents/diagrams/settings/profiles
@@ -1031,7 +1031,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 - [x] **P1** Backup/export: one-click export of workspace data, settings,
   profiles, keychain (encrypted) with restore verification.
   (Server backup/restore with checksum manifest + drill in
-  `ops/backup.md`; keychain encrypted export/import exists.
+  `.dev/ops/backup.md`; keychain encrypted export/import exists.
   One-click in-app local export landed (TODO row 47): Help centre
   Export backup downloads every local Dockflow entry (settings,
   layout, profiles, panel state) as one dated JSON with a manifest;
@@ -1061,7 +1061,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   context-menu Previous/Next arrangement step through it, toasting the
   position or explaining at either end; stepped arrangements persist
   as current without re-recording. Unit tests in
-  `tests/unit/layout-history.test.ts`.)
+  `.dev/tests/unit/layout-history.test.ts`.)
 
 ## 13. Notifications & feedback
 
@@ -1081,7 +1081,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   error/warning announce urgently, action toasts (Undo/Retry) never
   auto-expire, explicit caller priority/timeout wins, auto-expired
   toasts clean their live mirrors via onRemove; unit tests in
-  `tests/unit/toast.test.ts`. Decision slice: error/warning toasts
+  `.dev/tests/unit/toast.test.ts`. Decision slice: error/warning toasts
   carrying an action are decisions (`isDecisionToast`) and also land
   in the notification centre inbox with their action — unread
   through read-all, retained through clear-all and the history cap,
@@ -1105,7 +1105,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   fail-closed on first sighting/cancelled/watching, failure waits as
   an inbox decision, category/quiet-hours preferences gate at the
   toast manager; unit tests in
-  `tests/unit/background-task-notification.test.ts`). Screenshot
+  `.dev/tests/unit/background-task-notification.test.ts`). Screenshot
   evidence: token specimen render at
   `~/workspace/screenshots/todo28-notifications-specimen.png`
   (live client unavailable to this agent).)
@@ -1146,13 +1146,13 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   strokeWidth via `--icon-stroke-width` instead of lucide-animated's
   hard-coded 2, so weight no longer jumps when the animated set swaps
   in for the static glyph — `src/lib/icon-stroke-style.ts`, unit tests
-  `tests/unit/icon-stroke-style.test.ts`. File icons at 14px: brand
+  `.dev/tests/unit/icon-stroke-style.test.ts`. File icons at 14px: brand
   colours now clamp into a luminance band holding ≥3:1 against both
   white and near-black surfaces, so near-black marks (Bun, Rust) stay
   visible on dark and pale marks (JavaScript, Drizzle) on light, hue
   preserved, explicit tints untouched —
   `src/lib/icon-pack/legible-icon-colour.ts`, unit tests
-  `tests/unit/legible-icon-colour.test.ts`. Optical sizes +
+  `.dev/tests/unit/legible-icon-colour.test.ts`. Optical sizes +
   consistent stroke: `appearance.iconStrokeWidth` now drives every
   shell icon (animated and static fallback alike — it previously
   reached only panel/file icons), optically adjusted per size token
@@ -1160,7 +1160,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   `src/lib/optical-icon-stroke.ts`, panel static pack included;
   animated set audited — every entry is the exact-name glyph, so
   animation is the glyph's own motion, no substitutions; unit tests
-  `tests/unit/ux-delight-auth.test.ts`. No screenshot run.)
+  `.dev/tests/unit/ux-delight-auth.test.ts`. No screenshot run.)
 - [x] **P1** Sound design (opt-in, off by default): subtle success/error/
   message cues with volume + per-event toggles. (Phase 24,
   .agents/notes/plans/ux-phase24.md: `general.soundEnabled` off by default,
@@ -1183,7 +1183,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   chatgpt/macos/windows/windows-xp/zed) resolves via
   `resolveProfileEgg` to one static muted line in the same
   empty-workspace slot, seasonal egg wins, user profiles get none,
-  EN/CS/SK; unit tests `tests/unit/ux-delight-auth.test.ts`. No
+  EN/CS/SK; unit tests `.dev/tests/unit/ux-delight-auth.test.ts`. No
   screenshot run.)
 - [x] **P2** Cursor affordances: resize/grab/text/not-allowed correct on
   every surface; custom cursors only in canvas editors. (TODO row 49:
@@ -1193,7 +1193,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   aria-disabled controls say not-allowed; shared Button/Input no longer
   hide the disabled cursor behind pointer-events-none. Utilities still
   win for menus/handles; canvas editors keep custom cursors. Unit tests
-  `tests/unit/cursor-affordances.test.ts`.)
+  `.dev/tests/unit/cursor-affordances.test.ts`.)
 
 ## 15. Preferences / Appearance UX
 
@@ -1214,7 +1214,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   to General, so they leave the Appearance panel; git/workspace-trust/
   remote-ports to Workspace; debug to Editor; chat command centre to
   Agent); dead-key gate measures 405/405 keys consumed, 0 dead
-  (`scripts/settings-dead-keys.ts`); unit tests settings-intent-group.
+  (`.dev/scripts/settings-dead-keys.ts`); unit tests settings-intent-group.
   Section-open latency measured 2026-12-29 as unit-level render timing
   (median of 9 interleaved `SettingsForm` server renders per section,
   VM load average 43–72 during measurement, so numbers are an upper
@@ -1227,7 +1227,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   history logic): `~/workspace/screenshots/todo-settings-ux/`.
   Grouping is configurable (`general.settingsNavGrouping`:
   intent/flat/alphabetical, unit tests ux-settings-help) and
-  `scripts/latency-check.ts` now measures live settings section open
+  `.dev/scripts/latency-check.ts` now measures live settings section open
   (click → paint, aria-current verified; dev median 354 ms under VM
   load 2026-12-29, samples 621/295/541/142/354). Live capture:
   `~/workspace/screenshots/ux-settings-help/preferences-ia.png`.)
@@ -1238,7 +1238,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   dot + per-field reset, inline errors; numeric commits now explain
   clamp/snap inline — `src/lib/numeric-input/explain-numeric-commit.ts`
   + shared `NumericInput` note, EN/CS/SK; unit tests in
-  `tests/unit/ux-checklist-d.test.ts`.)
+  `.dev/tests/unit/ux-checklist-d.test.ts`.)
 - [x] **P0** Dangerous settings (read-only SQL off, show internal tables,
   clipboard persist) carry consequence copy + confirm on enable.
   (Phase 9, .agents/notes/plans/ux-phase9.md: schema `danger: {when,
@@ -1281,7 +1281,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   secret-looking keys and the internal profile-state blob never
   record, legacy entries without a layer still parse, cap 100,
   Revert writes the previous value back through the form; EN/CS/SK,
-  unit tests `tests/unit/settings-history.test.ts` + ux-checklist-d.
+  unit tests `.dev/tests/unit/settings-history.test.ts` + ux-checklist-d.
   Screenshot evidence (specimen from real history records showing all
   three layers): `~/workspace/screenshots/todo-settings-ux/`. Form
   persist diffs against the last persisted snapshot (diffing live
@@ -1329,7 +1329,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   (diacritics-folded, empty state offers clear) — unit tests
   filter-help-list.
   PRD corpus now indexed too (TODO row 51): generated headings +
-  lead paragraphs (`scripts/generate-prd-help-corpus.ts`, operator
+  lead paragraphs (`.dev/scripts/generate-prd-help-corpus.ts`, operator
   sections excluded) ship offline, palette Help group + Help centre
   Docs section, unit tests 9/9 incl. shipped-corpus freshness pin
   against the current PRD (corpus regenerated 2026-12-29, 30 entries).
@@ -1654,7 +1654,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   clearing no longer commits 0, NaN or a fallback mid-edit.
   Remaining: 0 raw number fields. Close-out 2026-12-29 (TODO
   row 21): measured 0 raw `type="number"` in `src/` (pinned by
-  `tests/unit/forms-craft-close.test.ts`), gist Add-file filename
+  `.dev/tests/unit/forms-craft-close.test.ts`), gist Add-file filename
   smart-defaults from sibling extensions uniquified
   (`suggestFileName`), format-on-blur/Esc-undo/unit conversion in
   the shared control test-pinned; screenshot specimen
@@ -1689,7 +1689,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   `InlineAiAssist` component — Improve/Shorten/Expand, suggestion
   as redline diff, only Accept changes the field — adopted in the
   Source Control commit-message field, EN/CS/SK; unit tests in
-  `tests/unit/inline-ai-assist.test.ts`; screenshot specimen
+  `.dev/tests/unit/inline-ai-assist.test.ts`; screenshot specimen
   `~/workspace/screenshots/todo21-forms/`.)
 
 ## 19. i18n & localisation polish
@@ -1697,10 +1697,10 @@ unit-tested in `tests/unit/microcopy.test.ts`.
 - [x] **P0** EN/CS/SK complete: no missing keys, no English leakage,
   pluralisation + gender rules correct — accept: key-parity check in
   verify + screenshot pass per locale. (Key parity enforced via
-  `tests/unit/i18n-parity.test.ts`; every `{{count}}` string ships
+  `.dev/tests/unit/i18n-parity.test.ts`; every `{{count}}` string ships
   CLDR `_one/_few/_many/_other` forms in EN/CS/SK with gender-matched
   participles — 190 plural bases render 1/3/5 per locale in
-  `tests/unit/i18n-pluralisation.test.ts`, which also pins the exact
+  `.dev/tests/unit/i18n-pluralisation.test.ts`, which also pins the exact
   set of multi-word strings identical to EN (product/technical terms
   and cognates only); grouped counts ride `{{count, number}}` so
   plural selection stays numeric. Evidence 2026-12-29: per-locale
@@ -1714,7 +1714,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   menus size to content with a cap. `pseudoLocaliseString`
   (`src/lib/i18n-polish/`) expands every shipped EN string ~40%
   with placeholders intact — unit-tested over all 9,056 keys in
-  `tests/unit/i18n-polish.test.ts`. Screenshot proof still owed
+  `.dev/tests/unit/i18n-polish.test.ts`. Screenshot proof still owed
   with the per-locale pass above.)
 - [x] **P0** Dates/times/numbers/currency/file sizes localised; relative
   times with absolute tooltip; timezone shown where ambiguous.
@@ -1927,7 +1927,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   command history search overlay records submitted commands per
   account — input tracker plus OSC 633 `E` — with insert/run;
   `terminal.tabTitle` puts the cwd basename in the tab title from
-  OSC 633/7. EN/CS/SK, unit-tested in `tests/unit/terminal-ux.test.ts`;
+  OSC 633/7. EN/CS/SK, unit-tested in `.dev/tests/unit/terminal-ux.test.ts`;
   specimen `~/workspace/screenshots/terminal-ux-specimen.png`, CI
   pr-screenshots captures the live Terminal surface.)
 - [x] **P2** Command blocks (Warp-style) with per-command actions.
@@ -1935,7 +1935,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   code, duration, captured output — with copy command/output,
   re-run and scroll-to actions; `terminal.commandBlocks` toggles it,
   shell integration supplies exit/output boundaries, empty state
-  explains enabling it. Same tests/specimen as P1.)
+  explains enabling it. Same .dev/tests/specimen as P1.)
 
 ### Database
 - [x] **P0** Connection states (connecting/failed/SSL/read-only) explicit;
@@ -2017,7 +2017,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   the Diagram menu) and comments anchored to the whole diagram or one
   node with resolve/reopen/delete, persisted inside the diagram code
   so they sync with it (`diagram.showResolvedComments`); EN/CS/SK;
-  unit tests `tests/unit/diagram-gallery-comments.test.ts`; specimen
+  unit tests `.dev/tests/unit/diagram-gallery-comments.test.ts`; specimen
   screenshot `~/workspace/screenshots/todo-batch3-diagram-keychain/diagram-gallery-comments.png`.)
 - [ ] **P2** Real-time cursors when collaboration lands. (New
   implementation held by the TODO freeze: no collaboration transport
@@ -2032,7 +2032,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   finish and persist as a `data-usage` part, cost shown only when
   the gateway reports one — `src/lib/panel-ux/format-usage-label.ts`,
   `src/server/agent/agent-message-metadata.ts`, unit tests in
-  `tests/unit/agent-keychain-ux.test.ts`; specimen screenshot
+  `.dev/tests/unit/agent-keychain-ux.test.ts`; specimen screenshot
   `~/workspace/screenshots/ux-odd-agent-keychain/specimen-agent-keychain.png`.)
 - [x] **P0** Composer: attachments with previews/limits, @-context chips,
   draft persistence per conversation, send-key setting. (Image
@@ -2042,7 +2042,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   (`src/lib/agent-attachments/`, 2M-char persistence cap, 7-day
   expiry, send/clear removes the stored copy; larger files stay
   session-only with an explained notice EN/CS/SK); unit tests in
-  `tests/unit/agent-keychain-ux.test.ts`.)
+  `.dev/tests/unit/agent-keychain-ux.test.ts`.)
 - [x] **P1** Conversation search/rename/archive/export; message actions
   (copy, branch, quote); code blocks with copy/run/open-in-editor.
   (Search/rename/archive/export, copy/quote/branch and code-block
@@ -2050,14 +2050,14 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   confirms the exact interpreter command (confirm-destructive
   setting honoured) and runs it in the Terminal panel —
   `src/lib/panel-ux/code-block-run-command.ts`, EN/CS/SK, unit
-  tests in `tests/unit/agent-keychain-ux.test.ts`.)
+  tests in `.dev/tests/unit/agent-keychain-ux.test.ts`.)
 - [x] **P1** Agent permission requests: exact action, scope, remember
   choice, audit trail. (ACP requests show exact tool title + raw
   input and per-option scope/remembered state; answered decisions
   now record action, choice, scope and time in the persisted
   transcript and Markdown export —
   `src/lib/panel-ux/permission-decision-record.ts`, unit tests in
-  `tests/unit/agent-keychain-ux.test.ts`.)
+  `.dev/tests/unit/agent-keychain-ux.test.ts`.)
 - [x] **P2** Suggested prompts per context; voice input. (TODO row 63:
   empty chat/assistant/ACP conversations offer prompts matched to the
   attached context-chip kinds — diff/terminal/db/page/issue/image/text
@@ -2069,7 +2069,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   review and never sent, recognition locale follows the UI language,
   blocked/not-heard states explain themselves EN/CS/SK, no mic where
   recognition is absent; `src/components/chat/voice-dictation.tsx`,
-  unit tests in `tests/unit/panel-ux.test.ts`.)
+  unit tests in `.dev/tests/unit/panel-ux.test.ts`.)
 
 ### Browser
 - [x] **P0** Address bar: lock/identity, search vs URL clarity, history
@@ -2081,7 +2081,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   bridge and camera/mic/location/clipboard/fullscreen/autoplay via the
   iframe Permissions-Policy, persisted per origin, session-only in private
   tabs — `src/lib/browser-permissions/`, unit tests in
-  `tests/unit/browser-panel-ux.test.ts`.)
+  `.dev/tests/unit/browser-panel-ux.test.ts`.)
 - [x] **P0** Load progress, failure page with cause + retry + open
   externally; download shelf with progress/open/reveal. (Indeterminate
   load-progress bar, `browser.loadProgress`; load/engine failures render a
@@ -2119,7 +2119,7 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   unit-tested; breach warning runs debounced inside the editor as the
   password is typed — count shown with a Generate action, hash prefix only leaves
   the device, stale results never attach to a newer password;
-  `tests/unit/keychain-breach-warning.test.ts`.)
+  `.dev/tests/unit/keychain-breach-warning.test.ts`.)
 - [x] **P1** Autofill prompt clarity (which item, which site), passkey
   confirmation naming RP + account, import report with conflicts.
   (Import report landed as stack slice: parsed items classified
@@ -2178,15 +2178,15 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   activation patch carries the target profile and its resolved look;
   per-profile tweaks — editor font size, density, theme-var
   background — made on lap one are restored exactly on the reverse
-  lap, `tests/unit/theme-stack.test.ts`. Live switch-tour screenshot
+  lap, `.dev/tests/unit/theme-stack.test.ts`. Live switch-tour screenshot
   set automated: `bun run visual:switch-tour` clicks every profile
   card forward + reverse in one signed-out session, screenshots each
-  stop to `tests/visual/switch-tour/` and fails unless each stop is
+  stop to `.dev/tests/visual/switch-tour/` and fails unless each stop is
   active with its seeded per-profile tweak restored.)
 
 ## 21. Trust, privacy & safety UX
 
-Evidence (group F): `src/lib/trust/` permission-prompt catalogue (why/scope/revoke, EN/CS/SK), data-control categories with exact scope, privacy indicators derived from state, security-warning dismissal with reason; positive tests `tests/unit/ux-checklist-f.test.ts`.
+Evidence (group F): `src/lib/trust/` permission-prompt catalogue (why/scope/revoke, EN/CS/SK), data-control categories with exact scope, privacy indicators derived from state, security-warning dismissal with reason; positive tests `.dev/tests/unit/ux-checklist-f.test.ts`.
 
 - [x] **P0** Permission prompts (clipboard, notifications, camera/mic in
   browser, agent fs/terminal) explain why, scope, and how to revoke.
@@ -2226,7 +2226,7 @@ Evidence (group F): `src/lib/trust/` permission-prompt catalogue (why/scope/revo
 
 ## 23. Measurement & verification (how we know)
 
-Evidence (group F): `src/lib/measurement/` screenshot matrix (panel × state × profile × width, diff/update via `scripts/visual-regression.ts`), a11y audit (names/target/contrast), keyboard task scripts, copy lint wired into verify static (`scripts/copy-lint.ts`), heuristic-review record validator; positive tests `tests/unit/ux-checklist-f.test.ts`.
+Evidence (group F): `src/lib/measurement/` screenshot matrix (panel × state × profile × width, diff/update via `.dev/scripts/visual-regression.ts`), a11y audit (names/target/contrast), keyboard task scripts, copy lint wired into verify static (`.dev/scripts/copy-lint.ts`), heuristic-review record validator; positive tests `.dev/tests/unit/ux-checklist-f.test.ts`.
 
 - [x] **P0** Screenshot regression set: shell + every panel ×
   {empty, loaded, error} × {Dockflow, VS Code, Claude, macOS, Windows}
@@ -2236,7 +2236,7 @@ Evidence (group F): `src/lib/measurement/` screenshot matrix (panel × state × 
 - [x] **P0** Keyboard-only task scripts (sign in, open file, commit,
   send chat, unlock vault) pass headlessly.
 - [x] **P1** Latency traces per interaction (§10) measured in verify;
-  bundle/latency numbers reported, no budget gate. (`scripts/latency-check.ts` runs
+  bundle/latency numbers reported, no budget gate. (`.dev/scripts/latency-check.ts` runs
   in verify's headless section: palette keystroke, tab switch and
   panel-open medians reported in the same verify; heavy-editor leak
   checked, sizes reported not gated.)

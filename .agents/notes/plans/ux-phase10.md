@@ -51,7 +51,7 @@ the answer lives.
 
 ## Verification
 
-- Unit tests `tests/unit/contextual-help.test.ts`: the four complex
+- Unit tests `.dev/tests/unit/contextual-help.test.ts`: the four complex
   surfaces resolve, per-instance and topic-less panels resolve to
   `null`, topic ids are unique with a positive point count.
 - Biome clean on touched files; bun build syntax check for the

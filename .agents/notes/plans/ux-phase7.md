@@ -57,7 +57,7 @@ new dependencies.
 
 ## Verification
 
-- `tests/unit/auth-form.test.ts`: email/password validation matrix,
+- `.dev/tests/unit/auth-form.test.ts`: email/password validation matrix,
   strength ordering (common < long passphrase), error mapping incl.
   no-account-existence leak.
 - Biome clean on touched files; bun build syntax check.

@@ -86,7 +86,7 @@ its toast. Engine: `resolveAutofetchPeriodMs` in
 
 ## Verification
 
-Unit tests `tests/unit/vscode-settings-batch2.test.ts`: associations
+Unit tests `.dev/tests/unit/vscode-settings-batch2.test.ts`: associations
 parse/match/order/junk, encoding resolver, title-bar style resolver,
 show-tabs resolver, autofetch period clamp, schema/defaults/theme-managed
 contract for all six keys. Biome error-level clean on touched files,

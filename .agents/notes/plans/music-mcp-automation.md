@@ -100,9 +100,9 @@ other section.
 
 ## Verification
 
-Unit tests (`tests/unit/music-automation.test.ts`): NL parser across
+Unit tests (`.dev/tests/unit/music-automation.test.ts`): NL parser across
 EN/CS/SK, webhook URL validation, event envelope, now-playing
-summary, classify gating. Smoke (`scripts/music-automation-smoke.ts`):
+summary, classify gating. Smoke (`.dev/scripts/music-automation-smoke.ts`):
 procedure + MCP projection presence, NL preview/create against the
 fixture library, playback queue write, webhook delivery to a loopback
 receiver with signature check, resources/prompts registered.

@@ -57,8 +57,8 @@ today, with per-user Keychain keys as direction (PRD §6).
 
 ## Verification
 
-`scripts/context-bus-smoke.ts`, `scripts/mcp-smoke.ts`,
-`scripts/client-smoke.ts`, and `bun run verify`; the Mock ACP agent
+`.dev/scripts/context-bus-smoke.ts`, `.dev/scripts/mcp-smoke.ts`,
+`.dev/scripts/client-smoke.ts`, and `bun run verify`; the Mock ACP agent
 is the smoke-tested preset.
 
 ## Links

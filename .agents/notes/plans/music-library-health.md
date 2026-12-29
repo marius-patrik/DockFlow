@@ -80,6 +80,6 @@ restore from a backup file with a result readout. EN/CS/SK strings.
 ## Verification
 
 Unit tests for grouping/scoring/classification/suggestions/usage and
-the backup round-trip + restore plan; `scripts/music-library-health-smoke.ts`
+the backup round-trip + restore plan; `.dev/scripts/music-library-health-smoke.ts`
 exercises the engine plus a real ffprobe corrupt-file classification
 and procedure presence in the router (auto-MCP).

@@ -76,7 +76,7 @@ inline.
 
 - 2026-12-27: implemented. Parity 170 -> 175 checked / 476 open
   (5 §28 boxes flipped). Unit tests 6/6 new
-  (`tests/unit/workbench-chrome-2.test.ts`) + settings-defaults and
+  (`.dev/tests/unit/workbench-chrome-2.test.ts`) + settings-defaults and
   workbench-chrome/behaviour suites green. Remaining slice 9 after this batch: panel
   alignment, preferred dark/light themes, terminal tabs, git parent
   folders, debug/extensions/telemetry/update/trust/remote/inline-chat

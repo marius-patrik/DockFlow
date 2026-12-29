@@ -6,7 +6,7 @@ Date: 2026-12-28. Base: `dev` `ebd8889e`, branch `agent/db-audit`.
 Research: `~/workspace/research_notes/database-design-20261227-2302/report.md`
 (index-only evidence; recommendations, not verified facts).
 Method: static audit of `src/db/*.ts`, `src/server/**` (600 files),
-`scripts/`, `ops/`, `drizzle.config.ts`, `package.json`. Live DB was not
+`.dev/scripts/`, `.dev/ops/`, `drizzle.config.ts`, `package.json`. Live DB was not
 queried (no row counts, no `pg_stat_*`, no EXPLAIN); counts below are
 schema/code counts, reproducible by grep over the paths above.
 
@@ -105,8 +105,8 @@ github-auth, pdf 1 each.
   loss), no reviewable SQL, no expand–contract, no migration test from
   empty/previous release, no advisory lock, no separate migrator role.
 - **§18 Backup/DR — absent.** No `pg_dump`, WAL archiving, PITR,
-  restore drill, or per-user export/erasure job in `ops/` or
-  `scripts/`; single embedded cluster in `.postgres-data/` plus
+  restore drill, or per-user export/erasure job in `.dev/ops/` or
+  `.dev/scripts/`; single embedded cluster in `.postgres-data/` plus
   un-backed-up `data/` bytes (music objects, GitHub tokens, profile
   mirrors) that a DB-only backup would not cover anyway.
 - **§3/§10 JSONB & concurrency.** 27 JSONB columns, none with a
@@ -174,7 +174,7 @@ github-auth, pdf 1 each.
   only in the external-DB panel drivers), no PgBouncer, no
   `pg_stat_statements`, no slow-query/outbox/job metrics. Fine at
   current scale; invisible when it stops being fine.
-- **§20 Testing.** Only `tests/unit/database-helpers.test.ts` touches
+- **§20 Testing.** Only `.dev/tests/unit/database-helpers.test.ts` touches
   the DB area; no real-Postgres integration suite, migration test,
   cross-user isolation test, or JSONB-inside query test.
 - **Domain notes.** Sheets = workbook blob (no sparse `cells`

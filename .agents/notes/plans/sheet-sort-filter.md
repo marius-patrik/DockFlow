@@ -65,9 +65,9 @@ clear, remove duplicates, text-to-columns delimiter). EN/CS/SK
 
 ## Verification
 
-Unit tests `tests/unit/sheet-sort-filter.test.ts` (Excel ordering,
+Unit tests `.dev/tests/unit/sheet-sort-filter.test.ts` (Excel ordering,
 blanks last, multi-level, custom list, colour sort, headers,
 left-to-right, filter criteria kinds + hidden rows + clear, advanced
 filter OR/unique/copy-to, duplicates, text-to-columns delimited/
-fixed/qualifier/formats); `scripts/sheet-smoke.ts` slice-8 checks;
+fixed/qualifier/formats); `.dev/scripts/sheet-smoke.ts` slice-8 checks;
 i18n parity.

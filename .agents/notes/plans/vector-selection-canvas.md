@@ -66,6 +66,6 @@ identically by the panel and the server procedures (auto-MCP).
 
 ## Verification
 
-Unit tests `tests/unit/illustrator-direct-selection.test.ts`; smoke
-checks in `scripts/illustrator-smoke.ts`; parity §5 boxes flipped with
+Unit tests `.dev/tests/unit/illustrator-direct-selection.test.ts`; smoke
+checks in `.dev/scripts/illustrator-smoke.ts`; parity §5 boxes flipped with
 evidence; plan status + PRD + changelog same-change.

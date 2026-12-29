@@ -8,7 +8,7 @@ exactly when to stop and ask. See `.agents/notes/plans/autonomy.md`.
 # Task: <one-line outcome>
 
 - Id / slot / branch: <id> / slot <n> / agent/slot-<n>-<slug>
-- Risk tier: <0|1|2|3> (bun scripts/risk-tier.ts)
+- Risk tier: <0|1|2|3> (bun .dev/scripts/risk-tier.ts)
 - Spec/plan: <.agents/notes/plans/… or parity section + requirement ids>
 - Depends on / blocked by: <ids, or none>
 - Stack: <independent (base dev) | stacked on agent/<parent> via
@@ -38,8 +38,8 @@ exactly when to stop and ask. See `.agents/notes/plans/autonomy.md`.
 
 ## Done-command
 <exact command, heavy ones via heavy-gate, e.g.
- bun scripts/heavy-gate.ts -- bun run typecheck
- bun test tests/unit/<x>.test.ts && bun scripts/<x>-smoke.ts>
+ bun .dev/scripts/heavy-gate.ts -- bun run typecheck
+ bun test ./.dev/tests/unit/<x>.test.ts && bun .dev/scripts/<x>-smoke.ts>
 
 ## Scope & stop rule
 - Scope: <time/attempts>; checkpoint = atomic commit per slice.

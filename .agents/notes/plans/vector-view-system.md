@@ -38,7 +38,7 @@ for perspective-attached artwork.
 
 ## Verification
 
-Unit tests `tests/unit/illustrator-view-system.test.ts`, illustrator
+Unit tests `.dev/tests/unit/illustrator-view-system.test.ts`, illustrator
 smoke checks, Biome error-level on touched files, bun-build of panel +
 server router. Full tsc/headless under parallel load is the standing
 caveat; check after merge + hard-reload via the View tab.

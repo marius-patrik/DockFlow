@@ -72,7 +72,7 @@ plugins/<name>/
                       panels/toolbar/context/keybindings/…
   functions/          server entry: apply(ctx) registers
                       procedures/services/jobs/…
-  tests/
+  .dev/tests/
 ```
 
 There are two Cordis contexts — client `ctx` in

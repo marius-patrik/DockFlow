@@ -55,7 +55,7 @@ control, and invalid text silently becomes the fallback:
 ## Verification
 
 Unit tests: adoption pins extended in
-`tests/unit/numeric-input-adoption.test.ts` (each converted file
+`.dev/tests/unit/numeric-input-adoption.test.ts` (each converted file
 renders the shared control, no raw `type="number"` remains in them,
 bounds/units pinned). Biome + bun-build syntax on touched files.
 Full tsc/headless screenshot under parallel load remains

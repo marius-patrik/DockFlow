@@ -47,7 +47,7 @@ the build that has X?" is unanswerable in-app.
 
 ## Verification
 
-- Unit tests `tests/unit/whats-new.test.ts`: resolver accepts
+- Unit tests `.dev/tests/unit/whats-new.test.ts`: resolver accepts
   each target kind, rejects malformed/missing targets; every
   shipped entry target is well-formed; settings targets name a
   real section + field in `settings.json`; panel targets name a

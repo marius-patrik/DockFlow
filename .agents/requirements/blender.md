@@ -46,7 +46,7 @@
 - [ ] Auto-save toggle + interval; temporary-file location setting
 - [ ] Compress file on save toggle; relative/absolute path remapping on save
 - [ ] Load UI / load factory settings toggles on open
-- [ ] Trusted-file prompt for scripts/drivers on open (auto-run Python gate)
+- [ ] Trusted-file prompt for .dev/scripts/drivers on open (auto-run Python gate)
 - [ ] File metadata: author, title, description, keywords, licence fields
 - [ ] Multiple scenes per file: add, duplicate (link data / full copy), delete, rename
 - [ ] Scene switching; scene strip in sequencer references another scene
@@ -343,7 +343,7 @@ flip + recalculate normals, merge by distance, proportional vertex
 transform with falloffs, smooth vertices, mirror operator, shade
 smooth/flat, statistics (verts/edges/faces/area/volume/non-manifold).
 Operators run server-side (`blender.meshOperator`, MCP-exposed) over
-the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
+the editable mesh model; smoke-verified in `.dev/scripts/blender-smoke.ts`.
 
 ### Modes & selection
 

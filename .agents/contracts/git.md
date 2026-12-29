@@ -52,8 +52,8 @@ discovery).
 
 ## Verification
 
-`scripts/client-smoke.ts`, `scripts/context-bus-smoke.ts`,
-`scripts/security-smoke.ts`, and `bun run verify`; UI changes carry
+`.dev/scripts/client-smoke.ts`, `.dev/scripts/context-bus-smoke.ts`,
+`.dev/scripts/security-smoke.ts`, and `bun run verify`; UI changes carry
 PR screenshots of the live client.
 
 ## Links

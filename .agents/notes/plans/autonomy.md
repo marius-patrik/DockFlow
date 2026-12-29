@@ -25,37 +25,37 @@ main stays green — that is what makes max parallel survivable.)
 
 | Practice | Where |
 |---|---|
-| Heavy-command semaphore (max 2 tsc/build/e2e; stale-lock steal; EX_TEMPFAIL instead of running ungated) | `scripts/heavy-gate.ts` |
-| Slot allocator: slot = worktree/branch/port-block/DB-schema/scratch, atomic claim/release/gc | `scripts/agent-slot.ts` |
-| Risk tiers 0–3 deterministic classifier + gate text | `scripts/risk-tier.ts` |
-| CI failure fingerprint + classification (confidence; auto-draft ≥0.7) + test-weakening diff detector | `scripts/ci-classify.ts` |
-| Quality ratchets: `as any`/`: any`/suppressions + AGENTS.md lines only shrink | `scripts/ratchets.ts`, `ratchets-baseline.yaml`, in verify |
-| Docs drift: ADR index completeness + status, broken links in loaded docs | `scripts/docs-drift.ts`, in verify (caught ADR-0030 unindexed on first run) |
-| Frozen acceptance tests, hash-pinned, spec-derived | `tests/acceptance/` + manifest, in verify |
-| Property tests, seeded RNG, no new dep | `tests/unit/property.test.ts` |
+| Heavy-command semaphore (max 2 tsc/build/e2e; stale-lock steal; EX_TEMPFAIL instead of running ungated) | `.dev/scripts/heavy-gate.ts` |
+| Slot allocator: slot = worktree/branch/port-block/DB-schema/scratch, atomic claim/release/gc | `.dev/scripts/agent-slot.ts` |
+| Risk tiers 0–3 deterministic classifier + gate text | `.dev/scripts/risk-tier.ts` |
+| CI failure fingerprint + classification (confidence; auto-draft ≥0.7) + test-weakening diff detector | `.dev/scripts/ci-classify.ts` |
+| Quality ratchets: `as any`/`: any`/suppressions + AGENTS.md lines only shrink | `.dev/scripts/ratchets.ts`, `ratchets-baseline.yaml`, in verify |
+| Docs drift: ADR index completeness + status, broken links in loaded docs | `.dev/scripts/docs-drift.ts`, in verify (caught ADR-0030 unindexed on first run) |
+| Frozen acceptance tests, hash-pinned, spec-derived | `.dev/tests/acceptance/` + manifest, in verify |
+| Property tests, seeded RNG, no new dep | `.dev/tests/unit/property.test.ts` |
 | Dependency cooldown + tiered automerge config | `renovate.json` (activates on GitHub) |
 | Task brief template | `.agents/notes/templates/task-brief.md` |
 | Golden-task eval set + rubric | `.agents/notes/eval/golden-tasks.md` |
-| Worktree/branch lifetime audit (safe-remove/stale/orphan) | `scripts/worktree-audit.ts` |
-| Autonomy metrics (merge/revert/fix/conflict-repair rates, backlog) | `scripts/autonomy-metrics.ts` |
-| Merge-conflict forecast (clean/low/medium/high + landing order) | `scripts/merge-forecast.ts` |
-| Smoke for all of the above | `scripts/autonomy-smoke.ts` (verify glob) |
+| Worktree/branch lifetime audit (safe-remove/stale/orphan) | `.dev/scripts/worktree-audit.ts` |
+| Autonomy metrics (merge/revert/fix/conflict-repair rates, backlog) | `.dev/scripts/autonomy-metrics.ts` |
+| Merge-conflict forecast (clean/low/medium/high + landing order) | `.dev/scripts/merge-forecast.ts` |
+| Smoke for all of the above | `.dev/scripts/autonomy-smoke.ts` (verify glob) |
 | Rules in agent instructions | `.agents/AGENTS.md` § Autonomy & gates |
-| Worktree-by-default dispatch (branch off `dev`) + serial merge queue into `dev` + dev/main-commit guard/hook; `main` = release/promotion via PR dev -> main; GitHub `dev` protected (PR-merge only, no direct/force push, no deletion, admins included) | `scripts/dispatch.ts`, `scripts/merge-queue.ts`, `scripts/worktree-guard.ts`, `.githooks/pre-commit` |
+| Worktree-by-default dispatch (branch off `dev`) + serial merge queue into `dev` + dev/main-commit guard/hook; `main` = release/promotion via PR dev -> main; GitHub `dev` protected (PR-merge only, no direct/force push, no deletion, admins included) | `.dev/scripts/dispatch.ts`, `.dev/scripts/merge-queue.ts`, `.dev/scripts/worktree-guard.ts`, `.githooks/pre-commit` |
 | AGENTS.md split (rules+gotchas stay; reference just-in-time) | `.agents/notes/agents/architecture.md` |
-| Strict-plus TS per-flag error ratchet | `scripts/strict-plus.ts`, `strict-plus-baseline.json` |
-| Coverage floor ratchet (bun test --coverage, lcov weighted) | `scripts/coverage-ratchet.ts`, `coverage-baseline.json`, in verify |
-| Golden eval runner (validate/aggregate/regression/append) | `scripts/golden-eval.ts`, `.agents/notes/eval/runs.md` |
-| Visual regression, reviewed baselines only | `scripts/visual-regression.ts`, `tests/visual/` |
-| Import boundaries (client/server/db/lib zones, in verify) | `scripts/import-boundaries.ts`, `import-boundaries-baseline.json` |
-| Nested per-area AGENTS.md (minimal, root-pointer, line-capped by unit test) | `src/{server,components,lib,panels}/AGENTS.md`, `scripts/`, `tests/`, `.data/resourcepacks/` |
-| Secret scan (tracked in verify; `--history` pre-push sweep, redacted findings) | `scripts/secret-scan.ts`, `secret-scan-baseline.json` |
-| Hotspot rank (churn × complexity × coverage gap for debt slots) | `scripts/hotspot-rank.ts` |
-| Flaky-test quarantine (skips only via owner+reason+expiry registry, in verify) | `scripts/flaky-quarantine.ts`, `flaky-quarantine.json` |
-| Evidence bundle: deterministic review packet per branch (tier/gate, areas, same-change checks, blockers) | `scripts/evidence-bundle.ts` |
-| Failure recovery: transient/model-fixable/permanent/budget, changed-approach rule, dead-letter | `scripts/failure-recovery.ts` |
+| Strict-plus TS per-flag error ratchet | `.dev/scripts/strict-plus.ts`, `strict-plus-baseline.json` |
+| Coverage floor ratchet (bun test --coverage, lcov weighted) | `.dev/scripts/coverage-ratchet.ts`, `coverage-baseline.json`, in verify |
+| Golden eval runner (validate/aggregate/regression/append) | `.dev/scripts/golden-eval.ts`, `.agents/notes/eval/runs.md` |
+| Visual regression, reviewed baselines only | `.dev/scripts/visual-regression.ts`, `.dev/tests/visual/` |
+| Import boundaries (client/server/db/lib zones, in verify) | `.dev/scripts/import-boundaries.ts`, `import-boundaries-baseline.json` |
+| Nested per-area AGENTS.md (minimal, root-pointer, line-capped by unit test) | `src/{server,components,lib,panels}/AGENTS.md`, `.dev/scripts/`, `.dev/tests/`, `.data/resourcepacks/` |
+| Secret scan (tracked in verify; `--history` pre-push sweep, redacted findings) | `.dev/scripts/secret-scan.ts`, `secret-scan-baseline.json` |
+| Hotspot rank (churn × complexity × coverage gap for debt slots) | `.dev/scripts/hotspot-rank.ts` |
+| Flaky-test quarantine (skips only via owner+reason+expiry registry, in verify) | `.dev/scripts/flaky-quarantine.ts`, `flaky-quarantine.json` |
+| Evidence bundle: deterministic review packet per branch (tier/gate, areas, same-change checks, blockers) | `.dev/scripts/evidence-bundle.ts` |
+| Failure recovery: transient/model-fixable/permanent/budget, changed-approach rule, dead-letter | `.dev/scripts/failure-recovery.ts` |
 
-Existing strengths this builds on: `scripts/verify.ts` single gate
+Existing strengths this builds on: `.dev/scripts/verify.ts` single gate
 (format/lint/typecheck/unit/knip-baseline/build/bundle budgets/smoke/
 headless e2e+latency), atomic commits, plan-first contracts, parity
 checklists, ADR discipline, MCP app API, watchdog self-recovery.
@@ -72,7 +72,7 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
 - **Tier 3 — human-only decision, agent drafts:** gates/CI/verify,
   frozen tests + baselines, AGENTS.md, ADRs, secrets/env, service
   definitions, deleting a feature, spec changes.
-- Classifier: `bun scripts/risk-tier.ts [--files …] [--max-tier N]`.
+- Classifier: `bun .dev/scripts/risk-tier.ts [--files …] [--max-tier N]`.
   Reviewer ≠ author where possible; review against spec + diff +
   evidence bundle; findings cite file/line + failing scenario.
 
@@ -153,7 +153,7 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    Needs dependency approval; heavy-gate the runs.
 2. **fast-check** to replace hand-rolled property RNG (shrinking +
    seed replay). Dependency approval.
-3. **Strict-plus TS** — DONE (ratchet form): `scripts/strict-plus.ts`
+3. **Strict-plus TS** — DONE (ratchet form): `.dev/scripts/strict-plus.ts`
    measures per-flag tsc error counts vs `strict-plus-baseline.json`,
    only shrinking; flag at zero is enabled in `tsconfig.json`.
    verbatimModuleSyntax adopted in `tsconfig.json` 2026-12-27 (99 → 0;
@@ -258,7 +258,7 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    optional chaining, music smart-playlist fixture completed to
    LibraryTrackLike, webhook received snapshot through its declared
    type (closure assignment invisible to control-flow analysis),
-   catalogue explicitness fixtures. tests/acceptance chunk 0.
+   catalogue explicitness fixtures. .dev/tests/acceptance chunk 0.
    Baseline stays 347 until a quiet-tree full measurement shrinks
    it — never raised.
    Slice 10 2026-12-28: full-tree single-threaded measurement on dev
@@ -270,20 +270,20 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    noUncheckedIndexedAccess 13,286.
    Slice 11 2026-12-28: measured 19,486 tree-wide, 12,412 vendored
    (hairline 3,457 + react-bits 8,955). Adoption path: flag on in
-   tsconfig.app.json (src/scripts/tests, vendor excluded; imported
+   tsconfig.app.json (src/.dev/scripts/.dev/tests, vendor excluded; imported
    vendor subset still checked, 23), tsconfig.vendor.json checks
    vendor without the flag, strict-plus measures the app config.
    Non-vendor mass 7,074 by area: tests 1,481, cad 1,281,
    illustrator 1,335, scripts 930, rest ~2,047. Baseline shrinks
    from 13,286 to the app-config count; at zero the flag moves to
    tsconfig.json and typecheck runs app + vendor configs.
-   Area fixes (tests/cad/illustrator/scripts/document/server/lib/
+   Area fixes (.dev/tests/cad/illustrator/scripts/document/server/lib/
    components in parallel) took app config 7,097 -> 70 -> 4
    missing-module artefacts of a stale node_modules (deps declared
    in package.json); flag adopted in tsconfig.json with vendor
    excluded, baseline entry deleted, typecheck = app + vendor.
 4. **Type-aware lint + import boundaries** — boundaries DONE
-   2026-12-27 without a dependency: `scripts/import-boundaries.ts`
+   2026-12-27 without a dependency: `.dev/scripts/import-boundaries.ts`
    zones src/ into client/server/db/lib and fails verify on runtime
    server/db/`node:` imports from client or shared lib (type-only
    `AppRouter` contract stays legal), server importing client zones,
@@ -292,21 +292,21 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    `import-boundaries-baseline.json`, shrink-only. Type-aware lint
    spike DONE 2026-12-28 (Patrik approved): no new dependency —
    Biome's nursery `noFloatingPromises` (types domain) measured
-   7 findings across src/scripts/tests (3,745 files, ~24s), all 7
+   7 findings across src/.dev/scripts/.dev/tests (3,745 files, ~24s), all 7
    fixed (void IIFEs, exitFullscreen catch, illustrator renderer
    catch). Gate: `bun run lint:type-aware`
    (`biome.type-aware.json` extends base, rule = error), kept out
    of the default fast lint because type-aware analysis costs
    ~24s; typescript-eslint rejected (second linter + TS 7 has no
    JS compiler API). Wiring into CI verify is the follow-up.
-5. **Worktree-by-default dispatch** — DONE: `scripts/dispatch.ts`
+5. **Worktree-by-default dispatch** — DONE: `.dev/scripts/dispatch.ts`
    (slot + worktree + `.slot.env`, no shared-checkout mode; slot claim
    creates the worktree by default, `--no-worktree` explicit opt-out),
-   `scripts/merge-queue.ts` (integration lock, clean-main refusal,
-   merge → fast gates), `scripts/worktree-guard.ts` +
+   `.dev/scripts/merge-queue.ts` (integration lock, clean-main refusal,
+   merge → fast gates), `.dev/scripts/worktree-guard.ts` +
    `.githooks/pre-commit` blocking direct main commits
-   (`scripts/install-hooks.ts`, explicit integration escape).
-6. **Golden eval runner** — DONE 2026-12-27: `scripts/golden-eval.ts`
+   (`.dev/scripts/install-hooks.ts`, explicit integration escape).
+6. **Golden eval runner** — DONE 2026-12-27: `.dev/scripts/golden-eval.ts`
    parses the 20 tasks + must-not/must-ask tags from
    `.agents/notes/eval/golden-tasks.md`, validates a results JSON (every task
    × 3 attempts, 0–2 per dimension), aggregates total/dimensions/
@@ -316,17 +316,17 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    `.agents/notes/eval/runs.md` entry), `--template` emits the skeleton,
    `--append` records the run. Attempts themselves are dispatched
    per the golden-tasks protocol; the runner is the scorer of record.
-7. **Coverage ratchet** — DONE 2026-12-27: `scripts/coverage-ratchet.ts`
-   runs `bun test tests/unit --coverage` (no dep), parses lcov weighted
+7. **Coverage ratchet** — DONE 2026-12-27: `.dev/scripts/coverage-ratchet.ts`
+   runs `bun test ./.dev/tests/unit --coverage` (no dep), parses lcov weighted
    line/function coverage of the files unit tests import, and fails
    verify on a drop beyond 0.25pp vs `coverage-baseline.json`
    (initial floor lines 72.87%, functions 76.85%, 92 files); rises warn
    to raise the floor. Scope is tested files only — a regression guard,
    not a whole-repo claim or a target.
-8. **Visual regression** — DONE 2026-12-27: `scripts/visual-regression.ts`
+8. **Visual regression** — DONE 2026-12-27: `.dev/scripts/visual-regression.ts`
    captures the signed-out shell (1600×1000, reduced motion,
    chrome-headless-shell) and pixel-diffs it against the reviewed
-   baseline `tests/visual/shell-signed-out.png` (channel tolerance 8,
+   baseline `.dev/tests/visual/shell-signed-out.png` (channel tolerance 8,
    ≤2% pixels changed); PNG codec implemented in-script, no new
    dependency. Baseline updates require `--update --reviewed` after
    inspecting the emitted `.current.png`/`.diff.png` (gitignored) —
@@ -338,11 +338,11 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
 10. **AGENTS.md split/prune**: architecture notes →
     `.agents/notes/agents/architecture.md`; AGENTS.md holds binding
     rules + gotchas only, line ratchet baseline shrunk. Nested
-    per-area AGENTS.md: server/components/lib/panels/scripts/tests/
+    per-area AGENTS.md: server/components/lib/panels/.dev/scripts/.dev/tests/
     profiles, each ≤45 lines (unit-test capped), root rules stay
     binding, area files add local gotchas only — load just-in-time
     by area touched.
-11. **Secret scan** — DONE 2026-12-27: `scripts/secret-scan.ts`,
+11. **Secret scan** — DONE 2026-12-27: `.dev/scripts/secret-scan.ts`,
     no dependency. Tracked-files mode runs in verify (provider token
     formats, private-key material, high-entropy generic assignments,
     URL credentials, tracked `.env`/credential filenames; placeholders
@@ -354,7 +354,7 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
     mandatory pre-push check, run clean 2026-12-27 (11,867 blobs,
     0 findings) ahead of the public DockFlow push.
 14. **Worktree/branch lifetime audit** — DONE 2026-12-27:
-    `scripts/worktree-audit.ts`, no dependency. Classifies every
+    `.dev/scripts/worktree-audit.ts`, no dependency. Classifies every
     worktree + local branch against main (active / stale-unmerged /
     safe-remove = merged+clean / merged-dirty / orphan-merged /
     orphan-unmerged / prunable / detached) with age and ahead/behind;
@@ -368,7 +368,7 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
     hotspot-rank and flaky-quarantine, are built on unmerged
     branches; numbering to reconcile at merge.)
 16. **Merge-conflict forecast** — DONE 2026-12-27:
-    `scripts/merge-forecast.ts`, no dependency. For every unmerged
+    `.dev/scripts/merge-forecast.ts`, no dependency. For every unmerged
     `agent/*` branch, intersects files changed since merge-base
     with files main changed since the same base: clean (no overlap,
     land first), low (overlap only on union-resolve hot files —
@@ -381,10 +381,10 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
     gate — the forecast changes while agents run; file-level, not
     hunk-level, so it is a forecast, not a verdict. First live run
     correctly flagged all four unmerged autonomy branches colliding
-    on `scripts/autonomy-smoke.ts`. (Item 15, metrics, is built on
+    on `.dev/scripts/autonomy-smoke.ts`. (Item 15, metrics, is built on
     an unmerged branch; numbering to reconcile at merge.)
 
-12. **Hotspot rank** — DONE 2026-12-27: `scripts/hotspot-rank.ts`,
+12. **Hotspot rank** — DONE 2026-12-27: `.dev/scripts/hotspot-rank.ts`,
     no dependency. Ranks tracked `src`/`scripts` TS by churn
     (commits + changed lines, `git log --numstat`, default 30 days)
     × complexity (size + branch-token density proxy) × coverage gap
@@ -396,8 +396,8 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
     relative within a run only.
 
 13. **Flaky-test quarantine** — DONE 2026-12-27:
-    `scripts/flaky-quarantine.ts`, no dependency. The only legal way
-    to skip a test: a `.skip`/`.todo`/`xit`/`xdescribe` in `tests/`
+    `.dev/scripts/flaky-quarantine.ts`, no dependency. The only legal way
+    to skip a test: a `.skip`/`.todo`/`xit`/`xdescribe` in `.dev/tests/`
     must be registered in `flaky-quarantine.json` with owner, reason,
     added date and expiry at most 30 days out. Unregistered skips,
     expired entries, stale entries (skip removed, entry left),
@@ -411,7 +411,7 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
     (merge-pending at writing): churn × complexity × coverage-gap
     picker for the 1-in-5 debt slots.
 13. **Evidence bundle** — DONE 2026-12-27:
-    `scripts/evidence-bundle.ts [branch] [--base main] [--json]
+    `.dev/scripts/evidence-bundle.ts [branch] [--base main] [--json]
     [--check]`, no dependency. Deterministic review packet from
     merge-base diff: commits, diff size by area, risk tier + gate,
     same-change checks — tests touched, docs/TODO/what's-new
@@ -422,7 +422,7 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
     claims tests passed — verify decides; the bundle stops review
     capacity being spent re-deriving facts.
 15. **Failure recovery** — DONE 2026-12-27:
-    `scripts/failure-recovery.ts`, no dependency. Classifies a
+    `.dev/scripts/failure-recovery.ts`, no dependency. Classifies a
     failed step transient (429/5xx/network/resource — retry the
     step after capped exponential backoff 5s→300s) /
     model-fixable (type/test/lint/merge — retry only with a
@@ -436,7 +436,7 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
     flaky-quarantine and evidence/metrics/merge-forecast are built
     on unmerged branches; numbering to reconcile at merge.)
 15. **Autonomy metrics** — DONE 2026-12-27:
-    `scripts/autonomy-metrics.ts`, no dependency. The "metrics to
+    `.dev/scripts/autonomy-metrics.ts`, no dependency. The "metrics to
     watch" above computed from git history on a ref: merges/day,
     branches merged, revert rate (of merges), fix rate and
     conflict-repair rate (of non-merge commits, subject-classified
@@ -455,10 +455,10 @@ never edit gates/eval/frozen tests/CI to pass own change; never
 weaken tests; never hand-edit lockfile/generated; no new dependency
 without Patrik's discussion; stop and ask on spec/code conflict or
 budget exhaustion.
-| Worktree-by-default dispatch + serial merge queue + main-commit guard/hook | `scripts/dispatch.ts`, `scripts/merge-queue.ts`, `scripts/worktree-guard.ts`, `.githooks/pre-commit` |
-| Merge-artefact gate (conflict markers, fused whats-new, duplicate/invalid JSON; in verify, no baseline) | `scripts/merge-artefacts.ts` |
+| Worktree-by-default dispatch + serial merge queue + main-commit guard/hook | `.dev/scripts/dispatch.ts`, `.dev/scripts/merge-queue.ts`, `.dev/scripts/worktree-guard.ts`, `.githooks/pre-commit` |
+| Merge-artefact gate (conflict markers, fused whats-new, duplicate/invalid JSON; in verify, no baseline) | `.dev/scripts/merge-artefacts.ts` |
 17. **Merge-artefact gate** — DONE 2026-12-27:
-    `scripts/merge-artefacts.ts`, no dependency, in verify. Parallel
+    `.dev/scripts/merge-artefacts.ts`, no dependency, in verify. Parallel
     slices keep producing merges that succeed but leave fused content:
     conflict markers committed in a panel, two whats-new entries fused
     into one object (second date/title silently overwrites the first),

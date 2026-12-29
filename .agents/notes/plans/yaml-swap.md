@@ -4,7 +4,7 @@
 
 - Every Dockflow-owned JSON file in the repo becomes YAML (`.yaml`):
   `profiles/*/*.yaml` (56), `settings.yaml`, the ratchet/baseline files,
-  `flaky-quarantine.yaml`, `tests/acceptance/manifest.yaml`.
+  `flaky-quarantine.yaml`, `.dev/tests/acceptance/manifest.yaml`.
   67 of 75 tracked JSON files convert; conversion is scripted and each
   file round-trips deep-equal to its JSON original before the JSON is
   deleted.

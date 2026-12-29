@@ -68,8 +68,8 @@ through general mechanisms, identical for every profile and user.
 
 ## Verification
 
-- `scripts/settings-dead-keys.ts` checks every key has a consumer;
-  unit tests run under `bun test tests/unit`.
+- `.dev/scripts/settings-dead-keys.ts` checks every key has a consumer;
+  unit tests run under `bun test ./.dev/tests/unit`.
 - The signed-in client smoke renders the panel with a clean console;
   UI changes carry screenshots.
 
