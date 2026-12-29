@@ -37,7 +37,7 @@ export function definePlugin<Config = void>(
     // plugin fiber; returning it is the natural provider shape, so
     // normalize it away instead of letting Cordis read it as an
     // effect. Any other return value is an effect/disposer.
-    apply: (ctx, config) => {
+    apply: (ctx: PluginContext, config: Config) => {
       const result = definition.apply(ctx, config);
       return result instanceof Service ? undefined : result;
     },

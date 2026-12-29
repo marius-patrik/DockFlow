@@ -87,6 +87,7 @@ describe('splitFileDiff', () => {
   });
   test('single-hunk patch carries preamble + one hunk', () => {
     const patch = singleHunkPatch(splitFileDiff(diff), 1);
+    if (!patch) throw new Error('expected a single-hunk patch for hunk 1');
     expect(patch).toContain('diff --git a/a.ts b/a.ts');
     expect(patch).toContain('@@ -10,2 +10,3 @@');
     expect(patch!.split('\n').filter((line) => line.startsWith('+'))).toEqual([

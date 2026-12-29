@@ -76,7 +76,7 @@ describe('cordis facade', () => {
         '~standard': {
           version: 1,
           vendor: 'dockflow-test',
-          validate: (value) =>
+          validate: (value: unknown) =>
             typeof value === 'object' &&
             value !== null &&
             typeof (value as { count?: unknown }).count === 'number'
