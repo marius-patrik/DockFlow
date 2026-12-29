@@ -22,6 +22,22 @@
 # API serves dist/ same-origin under NODE_ENV=production, no dev
 # client unit; requires DOCKFLOW_PUBLIC_URL (see --check).
 set -eu
+# Fail closed on arguments before sourcing defaults or touching the
+# host: an unknown flag must never fall through to install + start.
+usage() { echo "usage: ensure-stack.sh [--check|--hygiene-only|--render-only DIR]" >&2; }
+case $# in
+  0) ;;
+  1)
+    case $1 in
+      --check|--hygiene-only) ;;
+      *) echo "unknown argument: $1" >&2; usage; exit 2 ;;
+    esac ;;
+  2)
+    if [ "$1" != --render-only ] || [ -z "$2" ]; then
+      echo "unknown arguments: $*" >&2; usage; exit 2
+    fi ;;
+  *) echo "unknown arguments: $*" >&2; usage; exit 2 ;;
+esac
 OPS_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 # shellcheck source=.dev/ops/defaults.sh
 . "$OPS_DIR/defaults.sh"
