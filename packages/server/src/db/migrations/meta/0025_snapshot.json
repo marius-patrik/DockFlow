@@ -1,5 +1,5 @@
 {
-  "id": "58190225-7b53-4f53-a374-8350c6c2915c",
+  "id": "fd8e2088-a9b4-4451-950f-461c1e49f82d",
   "prevId": "7ffa3b4d-cdb6-433d-a8aa-3d9247d3be8e",
   "version": "7",
   "dialect": "postgresql",
@@ -1892,8 +1892,7 @@
           "name": "workspace_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": false,
-          "default": "null"
+          "notNull": false
         },
         "file_key": {
           "name": "file_key",
@@ -2900,8 +2899,7 @@
           "name": "workspace_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": false,
-          "default": "null"
+          "notNull": false
         },
         "parent_id": {
           "name": "parent_id",
@@ -3305,8 +3303,13 @@
           "name": "workspace_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": false,
-          "default": "null"
+          "notNull": false
+        },
+        "node_id": {
+          "name": "node_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
         },
         "entity_type": {
           "name": "entity_type",
@@ -3427,6 +3430,37 @@
           "method": "gin",
           "with": {}
         },
+        "search_chunks_title_trgm_gin_idx": {
+          "name": "search_chunks_title_trgm_gin_idx",
+          "columns": [
+            {
+              "expression": "title",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last",
+              "opclass": "gin_trgm_ops"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "gin",
+          "with": {}
+        },
+        "search_chunks_node_idx": {
+          "name": "search_chunks_node_idx",
+          "columns": [
+            {
+              "expression": "node_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "search_chunks_user_entity_idx": {
           "name": "search_chunks_user_entity_idx",
           "columns": [
@@ -3464,6 +3498,15 @@
           "tableFrom": "search_chunks",
           "tableTo": "workspaces",
           "columnsFrom": ["workspace_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "search_chunks_node_id_nodes_id_fk": {
+          "name": "search_chunks_node_id_nodes_id_fk",
+          "tableFrom": "search_chunks",
+          "tableTo": "nodes",
+          "columnsFrom": ["node_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
@@ -3659,8 +3702,7 @@
           "name": "workspace_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": false,
-          "default": "null"
+          "notNull": false
         },
         "name": {
           "name": "name",
@@ -3799,8 +3841,7 @@
           "name": "workspace_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": false,
-          "default": "null"
+          "notNull": false
         },
         "name": {
           "name": "name",
@@ -3939,8 +3980,7 @@
           "name": "workspace_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": false,
-          "default": "null"
+          "notNull": false
         },
         "title": {
           "name": "title",
@@ -4147,8 +4187,7 @@
           "name": "workspace_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": false,
-          "default": "null"
+          "notNull": false
         },
         "name": {
           "name": "name",
@@ -4319,8 +4358,7 @@
           "name": "workspace_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": false,
-          "default": "null"
+          "notNull": false
         },
         "name": {
           "name": "name",
@@ -4613,8 +4651,7 @@
           "name": "workspace_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": false,
-          "default": "null"
+          "notNull": false
         },
         "name": {
           "name": "name",
@@ -4747,8 +4784,7 @@
           "name": "workspace_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": false,
-          "default": "null"
+          "notNull": false
         },
         "data": {
           "name": "data",
@@ -4853,8 +4889,7 @@
           "name": "workspace_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": false,
-          "default": "null"
+          "notNull": false
         },
         "kind": {
           "name": "kind",
@@ -5215,8 +5250,7 @@
           "name": "workspace_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": false,
-          "default": "null"
+          "notNull": false
         },
         "track_id": {
           "name": "track_id",
@@ -5464,8 +5498,7 @@
           "name": "workspace_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": false,
-          "default": "null"
+          "notNull": false
         },
         "name": {
           "name": "name",
@@ -5788,8 +5821,7 @@
           "name": "workspace_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": false,
-          "default": "null"
+          "notNull": false
         },
         "guid": {
           "name": "guid",
@@ -6006,8 +6038,7 @@
           "name": "workspace_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": false,
-          "default": "null"
+          "notNull": false
         },
         "feed_url": {
           "name": "feed_url",
@@ -6153,8 +6184,7 @@
           "name": "workspace_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": false,
-          "default": "null"
+          "notNull": false
         },
         "items": {
           "name": "items",
@@ -6878,8 +6908,7 @@
           "name": "workspace_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": false,
-          "default": "null"
+          "notNull": false
         },
         "name": {
           "name": "name",
@@ -7109,8 +7138,7 @@
           "name": "workspace_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": false,
-          "default": "null"
+          "notNull": false
         },
         "title": {
           "name": "title",
@@ -7691,8 +7719,7 @@
           "name": "workspace_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": false,
-          "default": "null"
+          "notNull": false
         },
         "name": {
           "name": "name",
@@ -7944,8 +7971,7 @@
           "name": "workspace_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": false,
-          "default": "null"
+          "notNull": false
         },
         "name": {
           "name": "name",
@@ -8084,8 +8110,7 @@
           "name": "workspace_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": false,
-          "default": "null"
+          "notNull": false
         },
         "name": {
           "name": "name",
@@ -8399,8 +8424,7 @@
           "name": "workspace_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": false,
-          "default": "null"
+          "notNull": false
         },
         "path": {
           "name": "path",
@@ -8539,8 +8563,7 @@
           "name": "workspace_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": false,
-          "default": "null"
+          "notNull": false
         },
         "path": {
           "name": "path",
@@ -8984,8 +9007,7 @@
           "name": "workspace_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": false,
-          "default": "null"
+          "notNull": false
         },
         "name": {
           "name": "name",

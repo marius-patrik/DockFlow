@@ -21,7 +21,7 @@ import { hasContractMarker, migrationGateFailures } from '../../scripts/db-migra
  * an omitted/null `workspace_id` to the row owner's personal
  * workspace (so no writer path — Drizzle, raw SQL, panel SQL,
  * backup restore — inserts without workspace resolution), migration
- * 0025 applies only the default, and the prepared flip SQL asserts
+ * 0026 applies only the default, and the prepared flip SQL asserts
  * zero nulls before altering and replays cleanly.
  */
 
@@ -67,9 +67,9 @@ describe('workspace_id NOT NULL flip preparation (row 21)', () => {
     expect(triggered).toEqual(WORKSPACE_BACKFILL_TABLES.map(({ table }) => table).sort());
   });
 
-  test('migration 0025 sets only the default, on contract tables exactly', () => {
+  test('migration 0026 sets only the default, on contract tables exactly', () => {
     const migration = readFileSync(
-      path.join(root, 'packages/server/src/db/migrations/0025_workspace-id-default-null.sql'),
+      path.join(root, 'packages/server/src/db/migrations/0026_workspace-id-default-null.sql'),
       'utf8',
     );
     const defaulted = [

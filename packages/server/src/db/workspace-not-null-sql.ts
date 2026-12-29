@@ -6,7 +6,7 @@ import { WORKSPACE_CONTRACT_TABLES } from './workspace-backfill-sql';
  * checked-in migration yet: the flip stays gated on the serving
  * host reporting zero nulls (`bun run db:backfill-workspaces
  * --check` READY after a deploy cycle on migration 0019's stamp
- * trigger + validated CHECKs and 0025's DEFAULT NULL). When the
+ * trigger + validated CHECKs and 0026's DEFAULT NULL). When the
  * gate passes, the flip change is mechanical:
  *
  * 1. `bun run db:backfill-workspaces --print-flip-sql` prints this
