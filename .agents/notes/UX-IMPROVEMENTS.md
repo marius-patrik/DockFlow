@@ -67,8 +67,13 @@ checked — that is the flip condition for these boxes, TODO row 35).
 - [ ] **P1** Interaction latency budgets hold on every surface (§10) —
   accept: measured, in verify.
 - [ ] **P1** One voice: microcopy passes the style guide (§4) in EN/CS/SK.
-- [ ] **P1** The app explains itself in-app: help, shortcuts, what's new,
+- [x] **P1** The app explains itself in-app: help, shortcuts, what's new,
   contextual tips (§16) — no external docs needed for core tasks.
+  (§16 fully checked 5/5; `bun scripts/production-bar.ts` reports
+  this criterion met, 1/8 overall. Help search verified in
+  `src/components/CommandPalette.tsx` + `src/lib/help-search/`,
+  unit tests `tests/unit/help-search.test.ts` green; signed-out
+  shell screenshot `~/workspace/screenshots/ux-prodbar-0044/`.)
 - [ ] **P2** Delight is present but tasteful: motion, empty-state art,
   success moments (§14) — never at the cost of latency or clarity.
 
@@ -1585,9 +1590,23 @@ unit-tested in `tests/unit/microcopy.test.ts`.
   HTTP(S) link detection opening the Browser tab, bell indicator, and
   a close warning because the session ends; copy/paste/selection/
   clear and disconnect-with-reconnect already shipped.)
-- [ ] **P1** Multiple terminals/tabs/splits, profiles (shell/cwd/env),
-  command history search UI, cwd in tab title.
-- [ ] **P2** Command blocks (Warp-style) with per-command actions.
+- [x] **P1** Multiple terminals/tabs/splits, profiles (shell/cwd/env),
+  command history search UI, cwd in tab title. (Extra sessions are
+  real Dockview tabs `terminal:<n>` with their own PTY, opened/split
+  from the Terminal menu; profiles gained `cwd=`/`env:KEY=value`
+  tokens applied to local terminals, profile picks open new tabs;
+  command history search overlay records submitted commands per
+  account — input tracker plus OSC 633 `E` — with insert/run;
+  `terminal.tabTitle` puts the cwd basename in the tab title from
+  OSC 633/7. EN/CS/SK, unit-tested in `tests/unit/terminal-ux.test.ts`;
+  specimen `~/workspace/screenshots/terminal-ux-specimen.png`, CI
+  pr-screenshots captures the live Terminal surface.)
+- [x] **P2** Command blocks (Warp-style) with per-command actions.
+  (Blocks drawer collects finished commands — command, cwd, exit
+  code, duration, captured output — with copy command/output,
+  re-run and scroll-to actions; `terminal.commandBlocks` toggles it,
+  shell integration supplies exit/output boundaries, empty state
+  explains enabling it. Same tests/specimen as P1.)
 
 ### Database
 - [x] **P0** Connection states (connecting/failed/SSL/read-only) explicit;
