@@ -68,6 +68,7 @@ export const EXPORT_FORMATS = [
   'gif',
   'avif',
   'psd',
+  'psb',
   'bmp',
   'tga',
   'ppm',
@@ -87,6 +88,7 @@ const MIME: Record<string, string> = {
   gif: 'image/gif',
   avif: 'image/avif',
   psd: 'image/vnd.adobe.photoshop',
+  psb: 'image/vnd.adobe.photoshop',
   bmp: 'image/bmp',
   tga: 'image/x-tga',
   ppm: 'image/x-portable-pixmap',
@@ -108,7 +110,7 @@ export async function exportDocumentFormat(
   quality = 90,
 ): Promise<{ name: string; mimeType: string; dataBase64: string; bytes: number }> {
   let buffer: Buffer;
-  if (format === 'psd') buffer = await savePsd(doc);
+  if (format === 'psd' || format === 'psb') buffer = await savePsd(doc, { psb: format === 'psb' });
   else if (['png', 'jpeg', 'webp', 'tiff', 'gif', 'avif'].includes(format)) {
     buffer = await exportImage(doc, format as 'png', quality, 1);
   } else {

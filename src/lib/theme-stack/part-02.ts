@@ -405,6 +405,7 @@ export function parseProfileFolder(raw: unknown): ProfileFolder | null {
       stack: stack.length > 0 ? stack : THEME_LAYER_KINDS.filter((kind) => layers[kind]),
     },
     layers,
+    codeProfile: isRecord(raw.codeProfile) ? raw.codeProfile : undefined,
   };
 }
 

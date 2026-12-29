@@ -20,7 +20,8 @@ import {
   recordProvenance,
   verifyProvenance,
 } from '../image-ai';
-import { exportPng } from '../image-core';
+import { generateImageWithProvider, imageAiProviderStatus } from '../image-ai-provider';
+import { exportPng, newId } from '../image-core';
 import {
   focusStackLayers,
   importRawImage,
@@ -328,7 +329,36 @@ export const imageProceduresPart03 = {
       }),
     ),
 
-  aiModels: protectedProcedure.query(() => ({ models: AI_MODELS, neuralFilters: NEURAL_FILTERS })),
+  aiModels: protectedProcedure.query(() => ({
+    models: AI_MODELS,
+    neuralFilters: NEURAL_FILTERS,
+    provider: imageAiProviderStatus(),
+  })),
+  aiProviderGenerate: protectedProcedure
+    .input(z.object({ id: z.string(), prompt: z.string().min(1).max(500) }))
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, async (doc) => {
+        const generated = await generateImageWithProvider(input.prompt);
+        const sharp = (await import('sharp')).default;
+        const png = await sharp(generated.png)
+          .resize(doc.width, doc.height, { fit: 'cover' })
+          .png()
+          .toBuffer();
+        doc.layers.push({
+          id: newId(),
+          name: `AI provider: ${input.prompt.slice(0, 40)}`,
+          visible: true,
+          opacity: 1,
+          blendMode: 'normal',
+          pngBase64: png.toString('base64'),
+        });
+        recordProvenance(doc, 'provider-generate', generated.model, {
+          prompt: input.prompt,
+          generated: true,
+        });
+        return doc;
+      }),
+    ),
   aiSelect: protectedProcedure
     .input(
       z.object({

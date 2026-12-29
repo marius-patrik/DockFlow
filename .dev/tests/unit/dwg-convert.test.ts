@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { chmod, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import {
@@ -69,4 +69,18 @@ describe('dwg-convert (row 57 LibreDWG)', () => {
       await cleanup();
     }
   });
+  // Row 69: real-file verification runs when a real DWG fixture and the
+  // provisioned dwg2dxf binary are present (DOCKFLOW_DWG_FIXTURE=/path.dwg);
+  // without them the missing-binary test above is the honest evidence.
+  test.skipIf(!process.env.DOCKFLOW_DWG_FIXTURE)(
+    'real DWG file converts to DXF with entities',
+    async () => {
+      const bytes = await readFile(process.env.DOCKFLOW_DWG_FIXTURE as string);
+      expect(isDwgBytes(bytes)).toBe(true);
+      const dxf = await convertDwgToDxf(bytes);
+      expect(dxf).toContain('SECTION');
+      expect(dxf).toContain('ENTITIES');
+    },
+  );
+
 });

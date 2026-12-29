@@ -11,7 +11,10 @@ import type {
 import { toBlend } from './part-01';
 import { exportPng } from './part-03';
 
-export async function savePsd(doc: ImageDocument): Promise<Buffer> {
+export async function savePsd(
+  doc: ImageDocument,
+  options: { psb?: boolean } = {},
+): Promise<Buffer> {
   const children: PsdLayer[] = [];
   for (const layer of doc.layers) {
     const { data, info } = await sharp(Buffer.from(layer.pngBase64, 'base64'))
@@ -35,12 +38,15 @@ export async function savePsd(doc: ImageDocument): Promise<Buffer> {
     .ensureAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
-  return writePsdBuffer({
-    width: doc.width,
-    height: doc.height,
-    children,
-    imageData: { width: info.width, height: info.height, data: new Uint8ClampedArray(data) },
-  });
+  return writePsdBuffer(
+    {
+      width: doc.width,
+      height: doc.height,
+      children,
+      imageData: { width: info.width, height: info.height, data: new Uint8ClampedArray(data) },
+    },
+    { psb: options.psb ?? false },
+  );
 }
 
 /** Slice 3: non-destructive stack compositor. Sequential raw compositing:

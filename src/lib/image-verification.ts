@@ -381,7 +381,7 @@ const EXPORT_EXTRAS: Record<string, Partial<ExportMatrixRow>> = {
   gif: { transparency: 'alpha', metadata: 'strip', bitDepths: [8] },
   tiff: { transparency: 'alpha', metadata: 'embed', bitDepths: [8] },
   psd: { transparency: 'alpha', metadata: 'embed', bitDepths: [8] },
-  psb: { transparency: 'status', icc: 'status', metadata: 'status', bitDepths: [] },
+  psb: { transparency: 'alpha', metadata: 'embed', bitDepths: [8] },
   pdf: { transparency: 'flattened', metadata: 'embed', bitDepths: [8] },
   svg: { transparency: 'alpha', metadata: 'strip', bitDepths: [] },
   eps: { transparency: 'status', icc: 'status', metadata: 'status', bitDepths: [] },

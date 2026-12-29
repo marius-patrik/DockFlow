@@ -67,6 +67,8 @@ export interface ProfileFolder {
   manifest: ProfileManifest;
   layers: Partial<Record<ThemeLayerKind, ThemeLayerDoc>>;
   builtin?: boolean;
+  /** Preserved .code-profile slots (snippets/tasks/extensions/globalState/extra). */
+  codeProfile?: Record<string, unknown> | undefined;
 }
 
 /** One entry in the active stack. `profileId` + `kind` identify the layer. */

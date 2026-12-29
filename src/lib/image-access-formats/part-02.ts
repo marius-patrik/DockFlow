@@ -136,9 +136,9 @@ export const FORMAT_REGISTRY: FormatEntry[] = [
     'psb',
     ['psb'],
     'Photoshop PSB (large document)',
-    'status-only',
-    'status-only',
-    'Documents over 30,000 px either side need PSB; surfaced by the fidelity report. ag-psd PSB write pending.',
+    'partial',
+    'partial',
+    'Layers/composite via ag-psd PSB read/write (documents over 30,000 px either side); same fidelity limits as PSD.',
   ),
   F(
     'tiff',
@@ -444,7 +444,7 @@ export function detectFormat(bytes: Uint8Array): string | null {
   const has = (offset: number, sig: number[]) => sig.every((b, i) => bytes[offset + i] === b);
   const ascii = (offset: number, text: string) =>
     [...text].every((c, i) => bytes[offset + i] === c.charCodeAt(0));
-  if (ascii(0, '8BPS')) return bytes[4] === 2 ? 'psb' : 'psd';
+  if (ascii(0, '8BPS')) return bytes[5] === 2 ? 'psb' : 'psd'; // version is uint16 BE at offset 4
   if (has(0, [0x89, 0x50, 0x4e, 0x47])) return 'png';
   if (has(0, [0xff, 0xd8, 0xff])) return 'jpeg';
   if (ascii(0, 'GIF8')) return 'gif';

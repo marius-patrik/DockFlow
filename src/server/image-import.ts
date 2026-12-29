@@ -26,7 +26,14 @@ import {
   scannerStatus,
 } from '../lib/image-import';
 import { fetchUpstream } from './fetch-upstream';
-import { createDocument, type ImageDocument, type ImageLayer, newId } from './image-core';
+import {
+  createDocument,
+  exportPng,
+  type ImageDocument,
+  type ImageLayer,
+  newId,
+  openPsd,
+} from './image-core';
 import { decodeExternalImage, needsExternalDecoder } from './image-decoders';
 
 const run = promisify(execFile);
@@ -112,6 +119,11 @@ export async function decodeImportSource(
     }
     png = await pipeline.png().toBuffer();
     note = plan.note;
+  } else if (format === 'psd' || format === 'psb') {
+    // ag-psd decodes PSD and PSB (8BPS version 2) alike, layers included.
+    const doc = await openPsd(name, buffer);
+    png = await exportPng(doc);
+    note = `${format.toUpperCase()} decoded server-side via ag-psd (${doc.layers.length} layers).`;
   } else if (needsExternalDecoder(format)) {
     const decoded = await decodeExternalImage(format, buffer);
     png = await sharp(decoded).ensureAlpha().png().toBuffer();
