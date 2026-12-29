@@ -1,10 +1,27 @@
+import { getDb } from '../../db';
+import { writeAuditAndOutbox } from '../audit-outbox';
+import { createRateLimiter } from '../create-rate-limiter';
 import { hasHostAccess } from '../host-access';
 import type { Context } from '../procedure';
 import { confirmationGate } from './confirmation-gate';
+import { mcpActor } from './mcp-actor';
 import { findTool } from './registry';
 import type { McpCallResult, McpToolDefinition } from './types';
 
 const MAX_RESULT_BYTES = 256 * 1024;
+
+/**
+ * Per-actor MCP rate limit (database.md §22): counters outside the
+ * main tables, generous by default for agent workloads, tunable via
+ * `DOCKFLOW_MCP_RATE_PER_MINUTE`.
+ */
+const mcpRateLimiter = createRateLimiter({
+  limit: (() => {
+    const parsed = Number.parseInt(process.env.DOCKFLOW_MCP_RATE_PER_MINUTE ?? '', 10);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 1200;
+  })(),
+  windowMs: 60_000,
+});
 
 function truncateResult(result: unknown): unknown {
   let text: string;
@@ -38,6 +55,14 @@ export async function callDockflowTool(
 ): Promise<McpCallResult> {
   const tool = await findTool(name);
   if (!tool) return { ok: false, error: `Unknown tool: ${name}` };
+  const actor = mcpActor(ctx.session);
+  const rate = mcpRateLimiter.take(actor ? `${actor.actorType}:${actor.actorId}` : 'anonymous');
+  if (!rate.allowed) {
+    return {
+      ok: false,
+      error: `MCP rate limit exceeded; retry after ${Math.ceil(rate.retryAfterMs / 1000)}s`,
+    };
+  }
   const { _confirm, ...rest } = args ?? {};
   const input =
     tool.inputKind === 'none' ? undefined : tool.inputKind === 'value' ? rest.value : rest;
@@ -62,6 +87,30 @@ export async function callDockflowTool(
 
   try {
     const result = await tool.execute(ctx, input);
+    // Every MCP write audits (database.md §22): token actors as
+    // actor_type='token' + token id, interactive sessions as the
+    // user. The audit row + outbox poke land after the write; an
+    // audit failure is logged loudly rather than failing a write
+    // that already committed (a retry would duplicate it).
+    if (tool.toolClass !== 'read' && actor) {
+      const db = getDb();
+      if (db) {
+        await writeAuditAndOutbox(db, {
+          userId: actor.userId,
+          actorType: actor.actorType,
+          actorId: actor.actorId,
+          action: `mcp.${tool.path}`,
+          entityType: 'mcp_tool',
+          entityId: tool.name,
+          metadata: { toolClass: tool.toolClass },
+          requestId: ctx.headers.get('x-request-id'),
+          topic: 'mcp.write',
+          payload: { tool: tool.name, actorId: actor.actorId },
+        }).catch((error: unknown) => {
+          console.error('[mcp] write audit failed:', error);
+        });
+      }
+    }
     return { ok: true, result: truncateResult(result) };
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : String(error) };

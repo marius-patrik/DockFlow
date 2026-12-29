@@ -5,6 +5,7 @@ import { userSettings } from '../db/schema';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { isMachineOwner } from './assistant';
 import { jsonObjectWithinBytes } from './bounded-json';
+import { notifyPayload } from './notify-payload';
 import { protectedProcedure, requireDb, t } from './procedure';
 import { settingsCache, settingsCacheKey } from './settings-cache';
 
@@ -76,7 +77,7 @@ export const settingsRouter = t.router({
       // Cross-instance invalidation poke (§17/§22); TTL bounds
       // staleness if the poke is missed.
       await db
-        .execute(sql`select pg_notify('dockflow_cache_invalidate', ${key})`)
+        .execute(sql`select pg_notify('dockflow_cache_invalidate', ${notifyPayload(key)})`)
         .catch((error: unknown) => {
           console.error('[cache] invalidation notify failed:', error);
         });
