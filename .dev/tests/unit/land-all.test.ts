@@ -168,6 +168,48 @@ describe('landing conflict resolution: 3-way, union only for named append-only f
     expect(prLandingRefusal(['--pr', '7'])).toContain('serial integrator direct-push');
     expect(prLandingRefusal(['--batches', '2'])).toContain('never auto-merged');
     expect(prLandingRefusal(['--auto-merge'])).toContain('never auto-merged');
+    expect(prLandingRefusal(['--base=main'])).toContain('promotion-only');
+    expect(prLandingRefusal(['--base=dev'])).toBeNull();
+    expect(prLandingRefusal(['--squash'])).toContain('serial integrator direct-push');
+    expect(prLandingRefusal(['--rebase'])).toContain('serial integrator direct-push');
+    expect(prLandingRefusal(['--merge-method=squash'])).toContain('never auto-merged');
+    expect(prLandingRefusal(['--head', 'agent/x'])).toContain('never auto-merged');
+  });
+
+  test('add/add requests log unions both entries; add/add code stays a conflict', () => {
+    const log = resolveConflict(
+      '.agents/notes/requests/2026-12-29.md',
+      '',
+      '# 2026-12-29\n\n> ours\n',
+      '# 2026-12-29\n\n> theirs\n',
+    );
+    expect(log.kind).toBe('resolved');
+    if (log.kind === 'resolved') {
+      expect(log.text).toContain('> ours');
+      expect(log.text).toContain('> theirs');
+    }
+    const code = resolveConflict(
+      'packages/client/src/lib/help/whats-new/part-99.ts',
+      '',
+      "export const P = [{ title: 'ours' }];\n",
+      "export const P = [{ title: 'theirs' }];\n",
+    );
+    expect(code.kind).toBe('conflict');
+  });
+
+  test('clean 3-way merge keeps marker-looking content lines', () => {
+    const base = '<<<<<<< HEAD\nquoted conflict\n=======\nend\n';
+    const result = resolveConflict(
+      'docs/conflicts.md',
+      base,
+      base.replace('quoted conflict', 'quoted conflict, ours'),
+      base.replace('end', 'end, theirs'),
+    );
+    expect(result).toEqual({
+      kind: 'resolved',
+      via: '3-way merge',
+      text: '<<<<<<< HEAD\nquoted conflict, ours\n=======\nend, theirs\n',
+    });
   });
 });
 

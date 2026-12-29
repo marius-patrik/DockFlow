@@ -53,6 +53,8 @@ export function isAppendOnlyPath(file: string): boolean {
 
 const PR_LANDING_FLAGS = [
   '--pr',
+  '--create-pr',
+  '--open-pr',
   '--auto-merge',
   '--batches',
   '--parallel',
@@ -60,6 +62,10 @@ const PR_LANDING_FLAGS = [
   '--no-speculative',
   '--serial',
   '--force-serial',
+  '--squash',
+  '--rebase',
+  '--merge-method',
+  '--head',
 ];
 
 /**
@@ -70,10 +76,15 @@ const PR_LANDING_FLAGS = [
  * maintainer\'s approval. Returns null when the args are clean.
  */
 export function prLandingRefusal(args: string[]): string | null {
-  const baseAt = args.indexOf('--base');
-  if (baseAt >= 0 && args[baseAt + 1] !== 'dev') {
+  const baseArg = args.find((a) => a === '--base' || a.startsWith('--base='));
+  const baseValue = baseArg?.startsWith('--base=')
+    ? baseArg.slice('--base='.length)
+    : baseArg
+      ? args[args.indexOf(baseArg) + 1]
+      : undefined;
+  if (baseArg && baseValue !== 'dev') {
     return (
-      `--base ${args[baseAt + 1] ?? ''} refused: this tooling lands into dev only, by direct push. ` +
+      `--base ${baseValue ?? ''} refused: this tooling lands into dev only, by direct push. ` +
       'main is promotion-only (PR dev -> main, maintainer merges); external and risky-review PRs ' +
       'are merged by the maintainer, never auto-merged here.'
     );
@@ -114,9 +125,8 @@ function mergeFile(ours: string, base: string, theirs: string): ResolveResult {
     } catch {
       return conflict('both sides changed the same lines differently (3-way conflict)');
     }
-    if (/^(<{7}|={7}|>{7}) /m.test(out)) {
-      return conflict('both sides changed the same lines differently (3-way conflict)');
-    }
+    // Exit 0 means git merged cleanly; marker-looking lines in the
+    // result are content (docs/tests quoting a conflict), kept as-is.
     return resolved(out, '3-way merge');
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -228,6 +238,14 @@ export function resolveConflict(
   if (theirs === base) return resolved(ours, 'only ours changed');
   if (isTodoPath(file)) return resolved(mergeTodoTables(ours, base, theirs), 'PLAN table merge');
   if (isAppendOnlyPath(file)) {
+    if (base === '') {
+      if (!file.endsWith('.md')) {
+        return conflict(
+          `${file} was created on both sides; code is never unioned, integrator merges the entries once`,
+        );
+      }
+      return resolved(appendUnion(base, ours, theirs), 'append-only union');
+    }
     if (!isPureAddition(base, ours) || !isPureAddition(base, theirs)) {
       return conflict(
         `${file} is append-only, but a side edited or deleted existing lines; union refused`,
