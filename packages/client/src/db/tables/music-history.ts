@@ -1,6 +1,6 @@
 import { index, integer, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
-import { workspaceIdColumn } from '../workspace-id-column';
+import { workspaceIdColumn, workspaceIdNotNullCheck } from '../workspace-id-column';
 
 /** Play history per account (music slice 3): snapshot title/artist so
  *  catalogue previews count too; trackId set for library tracks. */
@@ -22,6 +22,7 @@ export const musicHistory = pgTable(
   },
   (table) => [
     index('music_history_workspace_idx').on(table.workspaceId, table.userId),
+    workspaceIdNotNullCheck('music_history', table.workspaceId),
     index('music_history_user_played_idx').on(table.userId, table.playedAt),
   ],
 );

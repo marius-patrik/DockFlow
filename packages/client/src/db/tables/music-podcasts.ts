@@ -1,6 +1,6 @@
 import { index, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
-import { workspaceIdColumn } from '../workspace-id-column';
+import { workspaceIdColumn, workspaceIdNotNullCheck } from '../workspace-id-column';
 
 /** Podcast subscriptions per account (music slice 9): RSS/Atom feeds
  *  subscribed by URL or Apple directory search; episodes sync on refresh. */
@@ -24,6 +24,7 @@ export const musicPodcasts = pgTable(
   },
   (table) => [
     index('music_podcasts_workspace_idx').on(table.workspaceId, table.userId),
+    workspaceIdNotNullCheck('music_podcasts', table.workspaceId),
     index('music_podcasts_user_idx').on(table.userId),
   ],
 );

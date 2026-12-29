@@ -3,7 +3,7 @@ import { user } from '../auth-schema';
 import { jsonbGinIndex } from '../jsonb-gin-index';
 import { jsonbSizeCheck } from '../jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
-import { workspaceIdColumn } from '../workspace-id-column';
+import { workspaceIdColumn, workspaceIdNotNullCheck } from '../workspace-id-column';
 
 export const musicPlaylists = pgTable(
   'music_playlists',
@@ -28,6 +28,7 @@ export const musicPlaylists = pgTable(
   },
   (table) => [
     index('music_playlists_workspace_idx').on(table.workspaceId, table.userId),
+    workspaceIdNotNullCheck('music_playlists', table.workspaceId),
     index('music_playlists_user_updated_idx').on(table.userId, table.updatedAt),
     schemaVersionCheck('music_playlists', table.schemaVersion),
     jsonbSizeCheck('music_playlists', table.trackIds, 'list'),

@@ -10,9 +10,12 @@
  *    shared workspace.
  * 2. Every workspace-owned table's null `workspace_id` fills from the
  *    owner's personal workspace. Rows written by the previous app
- *    version (null) converge on the next run; dual-writing writers set
- *    it at insert. The contract step (`NOT NULL`) follows once every
- *    writer dual-writes.
+ *    version (null) converge on the next run; the stamp trigger
+ *    (`workspace-stamp-sql.ts`) fills new writes at insert, so no
+ *    writer can produce a fresh null. Contract tables below carry a
+ *    validated `workspace_id is not null` CHECK; the literal
+ *    `SET NOT NULL` flip is the final mechanical step once a deploy
+ *    cycle proves zero nulls via `bun run db:backfill-workspaces`.
  * 3. `workspaces.storage_bytes` reconciles from the logical bytes of
  *    `file_versions` + `media_derivatives` + `doc_versions` (contracts §10 D9).
  *
@@ -53,7 +56,19 @@ export const WORKSPACE_BACKFILL_TABLES: ReadonlyArray<{
   { table: 'outbox_events', ownerColumn: 'user_id' },
 ];
 
-export const WORKSPACE_BACKFILL_SQL = `
+/**
+ * Contract tables: owner column is NOT NULL, so every row belongs to
+ * exactly one personal workspace and `workspace_id` must end non-null
+ * (validated CHECK today, `SET NOT NULL` as the final flip).
+ * `audit_events`/`outbox_events` stay nullable by design: system/token
+ * actors have no user, and workspace erasure set-nulls the trail.
+ */
+export const WORKSPACE_CONTRACT_TABLES = WORKSPACE_BACKFILL_TABLES.filter(
+  ({ table }) => table !== 'audit_events' && table !== 'outbox_events',
+);
+
+/** Personal-workspace creation alone (step 1), for the backfill job. */
+export const PERSONAL_WORKSPACE_ENSURE_SQL = `
 insert into workspaces (id, owner_id, name, slug, kind)
 select gen_random_uuid(), u.id, 'Personal',
   case when exists (
@@ -70,7 +85,9 @@ insert into workspace_members (workspace_id, user_id, role)
 select w.id, w.owner_id, 'owner' from workspaces w
 where w.kind = 'personal' and w.deleted_at is null
 on conflict do nothing;
-${WORKSPACE_BACKFILL_TABLES.map(
+`;
+
+export const WORKSPACE_BACKFILL_SQL = `${PERSONAL_WORKSPACE_ENSURE_SQL}${WORKSPACE_BACKFILL_TABLES.map(
   ({ table, ownerColumn }) =>
     `update ${table} set workspace_id = w.id from workspaces w ` +
     `where w.owner_id = ${table}.${ownerColumn} and w.kind = 'personal' ` +

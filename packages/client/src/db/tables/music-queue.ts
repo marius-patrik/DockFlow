@@ -2,7 +2,7 @@ import { boolean, index, integer, jsonb, pgTable, text, timestamp } from 'drizzl
 import { user } from '../auth-schema';
 import { jsonbSizeCheck } from '../jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
-import { workspaceIdColumn } from '../workspace-id-column';
+import { workspaceIdColumn, workspaceIdNotNullCheck } from '../workspace-id-column';
 
 /** Persisted playback queue per account (music slice 2): item snapshots
  * (trackId + title/artist/artwork/url) so catalogue previews queue too. */
@@ -23,6 +23,7 @@ export const musicQueue = pgTable(
   },
   (table) => [
     index('music_queue_workspace_idx').on(table.workspaceId, table.userId),
+    workspaceIdNotNullCheck('music_queue', table.workspaceId),
     schemaVersionCheck('music_queue', table.schemaVersion),
     jsonbSizeCheck('music_queue', table.items, 'list'),
   ],
