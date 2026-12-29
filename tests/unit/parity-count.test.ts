@@ -31,6 +31,7 @@ describe('collectParityCounts', () => {
   test('discovers every parity file plus styling/UX checklists', () => {
     const root = mkdtempSync(path.join(tmpdir(), 'parity-count-'));
     mkdirSync(path.join(root, '.agents/requirements'), { recursive: true });
+    mkdirSync(path.join(root, '.agents/notes'), { recursive: true });
     writeFileSync(path.join(root, '.agents/requirements/alpha.md'), '- [x] a\n- [ ] b\n');
     writeFileSync(path.join(root, '.agents/requirements/beta.md'), '- [ ] c\n');
     writeFileSync(path.join(root, '.agents/requirements/notes.txt'), '- [x] ignored\n');

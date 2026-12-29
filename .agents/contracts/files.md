@@ -1,0 +1,65 @@
+# Explorer contract (`files`)
+
+Status: done (PRD §5.1). Panel id `files` in the `PANEL_IDS` registry
+(`src/lib/layout/panel-ids.ts`).
+
+## Purpose and scope
+
+Explorer is the workspace file surface: one shared file-tree component
+serves the full tab and the compact sidebar tree, driven by the active
+repo/workspace selection. It covers browsing, search, and real file
+CRUD; editing belongs to the per-file editor and Document tabs it opens.
+
+## User-visible behaviour
+
+- Tree with file-type icons, live filesystem updates, and a sidebar
+  highlight derived from the active panel that clears on close.
+- Ripgrep-backed search; document-type files open in a Document tab,
+  other files in editor tabs.
+- Tools live in the chrome: global toolbar, omnibar (files), context
+  menu, and keybindings, per the contribution systems.
+- The active repo from the repo selector drives the tree root.
+
+## API, data, and persistence
+
+- Server procedures: the `files` tRPC router (inspection, mutation,
+  search) plus `repos` for the active-repo selection; every procedure
+  projects as an MCP tool with the same permissions.
+- The filesystem on the serving host is the source of truth for file
+  content. Panel/layout/settings state persists per account in
+  localStorage and Postgres, newer copy winning on sign-in.
+
+## Configuration
+
+Preferences → Workspace: `explorer.*` (sort order, hidden files,
+compact folders, auto-reveal, decorations, favourites/tags, hover
+preview, inline editing, delete/drag confirmation, file nesting) and
+`files.*` (associations, exclude/watcher-exclude, encoding, EOL,
+auto-save). Every value applies through the one settings system.
+
+## Invariants and security
+
+- All file access passes the shared path-traversal and symlink guards;
+  client-supplied roots resolve through validated repo ids.
+- `.env` files are refused except `.env.example`; app-internal
+  directories (`data/`, `.git/`, `.postgres-data/`) stay unreachable
+  through this surface.
+- Sessions gate every procedure; destructive MCP tools stay two-step
+  confirmation-gated.
+
+## Verification
+
+`scripts/client-smoke.ts`, `scripts/security-smoke.ts`,
+`scripts/repo-selector-smoke.ts`, and `bun run verify`; UI changes
+carry PR screenshots of the live client.
+
+## Links
+
+- [PRD §5.1](../PRD.md) · [VS Code requirements](../requirements/vscode.md)
+- Plans: [repo selector](../notes/plans/repo-selector.md),
+  [file nesting](../notes/plans/vscode-file-nesting.md),
+  [global toolbar](../notes/plans/global-toolbar.md)
+- Decisions: [0007 hook/contribution systems](../decisions/0007-hook-contribution-systems.md),
+  [0008 omnibar contributions](../decisions/0008-omnibar-contributions.md),
+  [0017 server processing](../decisions/0017-server-processing-client-frontend.md),
+  [0026 global toolbar](../decisions/0026-global-toolbar-focused-target.md)
