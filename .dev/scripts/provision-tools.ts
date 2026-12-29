@@ -449,7 +449,17 @@ function installFfmpegWinget(tool: ProvisionTool, toolsDir: string): void {
   const target = path.join(toolsDir, tool.managedDir);
   const localAppData = process.env.LOCALAPPDATA ?? '';
   const wingetLinks = path.join(localAppData, 'Microsoft', 'WinGet', 'Links', 'ffmpeg.exe');
-  if (!existsSync(wingetLinks) && !onPath('ffmpeg.exe', process.env)) {
+  // lstat, not exists: the winget link is a symlink whose target a
+  // restricted session may not traverse, but its presence still
+  // proves the package is installed.
+  const linkPresent = (() => {
+    try {
+      return lstatSync(wingetLinks).isSymbolicLink() || existsSync(wingetLinks);
+    } catch {
+      return false;
+    }
+  })();
+  if (!linkPresent && !onPath('ffmpeg.exe', process.env)) {
     console.log(`  winget install ${tool.wingetId}`);
     const result = spawnSync(
       'winget',
@@ -463,8 +473,10 @@ function installFfmpegWinget(tool: ProvisionTool, toolsDir: string): void {
       ],
       { encoding: 'utf8', timeout: 600_000 },
     );
-    if (result.status !== 0) {
-      throw new Error(`winget install ${tool.wingetId} failed: ${result.stderr || result.stdout}`);
+    if (result.status !== 0 && !existsSync(wingetLinks)) {
+      throw new Error(
+        `winget install ${tool.wingetId} failed (exit ${result.status}): ${result.stderr || result.stdout || 'no output'}`,
+      );
     }
   }
   // Copy the real binary (winget Links is a symlink the server
