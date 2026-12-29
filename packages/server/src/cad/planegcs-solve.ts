@@ -11,8 +11,8 @@ import { DebugMode, make_gcs_wrapper } from '@salusoft89/planegcs';
  * planegcs (FreeCAD PlaneGCS WASM) sketch solve, server-side.
  * Falls back whole-solve to the custom LM solver when a constraint has
  * no faithful planegcs mapping or the WASM solve fails — never partial.
- * Diagnostics (DOF/redundant/conflicting) come from LM on the solved
- * pose until planegcs diagnostics are wired (row 53 remaining scope).
+ * Conflicting/redundant diagnostics come from planegcs when it reports
+ * them; DOF and the fallback diagnostics come from LM on the solved pose.
  */
 export async function solveSketchPlanegcs(
   entities: CadSketchEntity[],
