@@ -49,15 +49,11 @@
     },
     "deep-link": {
       "desktop": {
-        "schemes": [
-          "dockflow"
-        ]
+        "schemes": ["dockflow"]
       },
       "mobile": [
         {
-          "scheme": [
-            "dockflow"
-          ],
+          "scheme": ["dockflow"],
           "appLink": false
         }
       ]

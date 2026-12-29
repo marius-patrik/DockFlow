@@ -101,8 +101,7 @@ function readColor(
     );
   const valuesStart = start + 4;
   const typeOffset = valuesStart + count * 4;
-  if (typeOffset + 2 > end)
-    throw new Error(`ASE colour book is truncated (block ${block} values)`);
+  if (typeOffset + 2 > end) throw new Error(`ASE colour book is truncated (block ${block} values)`);
   const raw: number[] = [];
   for (let i = 0; i < count; i++) {
     const value = view.getFloat32(valuesStart + i * 4);

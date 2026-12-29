@@ -1,7 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  parseAseSwatchLibrary,
-} from '../../../packages/client/src/lib/illustrator/ase-swatch-library';
+import { parseAseSwatchLibrary } from '../../../packages/client/src/lib/illustrator/ase-swatch-library';
 import { importAseSwatchLibrary } from '../../../packages/client/src/lib/illustrator/colour-system';
 import { createDocument } from '../../../packages/client/src/lib/illustrator/model';
 
@@ -47,7 +45,9 @@ function colour(name: string, model: string, values: number[], type: number): Ui
   const view = new DataView(body.buffer);
   body.set(namePart);
   for (let i = 0; i < 4; i++) body[namePart.length + i] = model.charCodeAt(i);
-  values.forEach((value, i) => view.setFloat32(namePart.length + 4 + i * 4, value));
+  values.forEach((value, i) => {
+    view.setFloat32(namePart.length + 4 + i * 4, value);
+  });
   view.setUint16(namePart.length + 4 + values.length * 4, type);
   return block(0x0001, body);
 }

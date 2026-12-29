@@ -4,12 +4,7 @@
   "description": "Discovery reads manifest.json only; plugin code runs on enable, never to list. Folder presence in .data/plugins/ is availability. No marketplace, sandbox or signing gate (Cordis plan D2).",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "id",
-    "title",
-    "version",
-    "entry"
-  ],
+  "required": ["id", "title", "version", "entry"],
   "properties": {
     "id": {
       "type": "string",

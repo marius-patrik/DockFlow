@@ -42,5 +42,4 @@ describe('animateOnHover gate', () => {
     }
     expect(violations).toEqual([]);
   });
-
 });

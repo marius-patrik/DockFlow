@@ -67,8 +67,8 @@ describe('deep links current-host spellings (PLAN row 50)', () => {
         'https://h.example',
       ),
     ).toBe('refused');
-    expect(
-      registerWebProtocolHandler({ registerProtocolHandler: () => {} }, 'not a url'),
-    ).toBe('refused');
+    expect(registerWebProtocolHandler({ registerProtocolHandler: () => {} }, 'not a url')).toBe(
+      'refused',
+    );
   });
 });
