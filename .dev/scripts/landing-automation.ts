@@ -186,46 +186,6 @@ export async function withRateLimitBackoff(
   return result;
 }
 
-// ---------- constituent PRs: disarm + cancel duplicate CI ----------
-
-export interface ConstituentPr {
-  number: number;
-  headRefName: string;
-  isDraft: boolean;
-  autoMergeRequest: unknown;
-  labels?: { name: string }[];
-}
-
-export interface ConstituentPlan {
-  /** PR numbers whose auto-merge must be disarmed (batch supersedes). */
-  disarm: number[];
-  /** Branches whose queued/in-progress CI runs are duplicate work. */
-  cancelCiBranches: string[];
-}
-
-/**
- * When tips land via a batch, their own PRs must not also land or
- * burn CI: disarm armed constituent PRs and cancel their runs.
- * Drafts run no CI and cannot auto-merge, so they are left alone;
- * hold/no-auto-merge constituents are never touched.
- */
-export function planConstituentActions(prs: ConstituentPr[], tips: string[]): ConstituentPlan {
-  const tipSet = new Set(tips);
-  const mine = prs.filter(
-    (pr) =>
-      tipSet.has(pr.headRefName) &&
-      !pr.isDraft &&
-      !(pr.labels ?? []).some((l) => l.name === 'hold' || l.name === 'no-auto-merge'),
-  );
-  return {
-    disarm: mine
-      .filter((pr) => pr.autoMergeRequest)
-      .map((pr) => pr.number)
-      .sort((a, b) => a - b),
-    cancelCiBranches: [...new Set(mine.map((pr) => pr.headRefName))].sort(),
-  };
-}
-
 /** REST pulls payload -> the PR shape hygiene/land-all consume. */
 export function restPrToPr(raw: Record<string, unknown>): {
   number: number;
