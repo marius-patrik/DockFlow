@@ -8,6 +8,7 @@
  */
 export const SETTING_DEFAULTS: Record<string, unknown> = {
   'general.language': 'en',
+  'general.region': '',
   'general.layoutDirection': 'auto',
   'general.languagePackSourceUrl': '',
   'general.languagePackAutoUpdate': false,

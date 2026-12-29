@@ -33,8 +33,9 @@ export function StaleDataBadge(props: { updatedAt: number | null | undefined }) 
     info.labelKind === 'offlineSince'
       ? t('panelStates.staleOffline', {
           defaultValue: 'Offline — showing data from {{time}}',
+import { getAccountLocale } from '@/lib/date-time/account-locale';
           time: props.updatedAt
-            ? new Date(props.updatedAt).toLocaleTimeString()
+            ? new Date(props.updatedAt).toLocaleTimeString(getAccountLocale().locale, { timeZone: getAccountLocale().timeZone })
             : t('panelStates.staleUnknownTime', { defaultValue: 'earlier' }),
         })
       : info.labelKind === 'hoursAgo'

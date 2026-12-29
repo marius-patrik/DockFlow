@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import i18n from '@/i18n';
 import { ctxAttrs } from '@/lib/context-target';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
 import { nextListIndex, typeaheadIndex } from '@/lib/music-accessibility';
 import {
@@ -420,7 +421,11 @@ export function MusicLibraryView(props: Props) {
                     </span>
                   </span>
                   <span className="text-xs text-muted-foreground">
-                    {formatAbsoluteDateTime(entry.playedAt, i18n.language)}
+                    {formatAbsoluteDateTime(
+                      entry.playedAt,
+                      getAccountLocale().locale,
+                      getAccountLocale().timeZone,
+                    )}
                   </span>
                 </Button>
               ))}

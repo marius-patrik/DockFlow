@@ -3,6 +3,10 @@ import i18n, { ensureLanguage } from '@/i18n';
 import { resolveAccentPreset } from '@/lib/accessibility/resolve-accent-preset';
 import { resolveColourVisionPreset } from '@/lib/accessibility/resolve-colour-vision-preset';
 import { resolveFontSize } from '@/lib/accessibility/resolve-font-size';
+import { setAccountLocale } from '@/lib/date-time/account-locale';
+import { resolveAccountLocale } from '@/lib/date-time/resolve-account-locale';
+import { resolveTimeZone } from '@/lib/date-time/resolve-time-zone';
+import { seedAccountLocaleSettings } from '@/lib/date-time/seed-account-locale-settings';
 import {
   DENSITY_REGIONS,
   regionDensityKey,
@@ -234,7 +238,18 @@ function ensureHotExitGuard(): void {
 
 /** Apply every setting that has real app behaviour. */
 export function applySettings(unmigratedValues: SettingsValues): void {
-  const rawValues = migrateSettingKeys(unmigratedValues);
+  const migrated = migrateSettingKeys(unmigratedValues);
+  // Locale/region/timezone are account settings seeded from the
+  // browser (anyone programme): unset keys take this device's values
+  // and ride the next account sync as explicit settings.
+  const localeSeed =
+    typeof navigator === 'undefined'
+      ? {}
+      : seedAccountLocaleSettings(migrated, {
+          languages: navigator.languages,
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        });
+  const rawValues = { ...migrated, ...localeSeed };
   // Theme stack resolution: defaults -> stack layers -> user overrides
   // (diff vs the stack base). Everything below reads the effective values.
   const profileState = parseProfileState(rawValues['appearance.profileState']);
@@ -272,6 +287,14 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   const store = useAppStore.getState();
 
   setIcuMissingValue(merged['general.icuMissingValue']);
+  setAccountLocale({
+    locale: resolveAccountLocale(
+      merged['general.language'],
+      merged['general.region'],
+      typeof navigator === 'undefined' ? [] : navigator.languages,
+    ),
+    timeZone: resolveTimeZone(merged['general.timeZone']),
+  });
   const language = values['general.language'];
   if (typeof language === 'string' && language && i18n.language !== language) {
     void ensureLanguage(language);

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
@@ -276,7 +277,7 @@ export function RawSection({
             snapshot.mutate({
               id: doc.id,
               layerId: activeLayer,
-              name: `Snapshot ${new Date().toLocaleTimeString()}`,
+              name: `Snapshot ${new Date().toLocaleTimeString(getAccountLocale().locale, { timeZone: getAccountLocale().timeZone })}`,
             })
           }
         >

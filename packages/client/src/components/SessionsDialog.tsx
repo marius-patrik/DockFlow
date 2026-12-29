@@ -11,6 +11,7 @@ import {
 import { toast } from '@/components/ui/toast';
 import { listSessions, revokeSession, useSession } from '@/lib/auth-client';
 import { describeSessionDevice } from '@/lib/auth-form/describe-session-device';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
 
 interface SessionRow {
@@ -35,7 +36,7 @@ export function SessionsDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { data: session } = useSession();
   const [rows, setRows] = useState<SessionRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -117,7 +118,11 @@ export function SessionsDialog({
                     </p>
                     <p className="text-xs text-muted-foreground">
                       {t('sessions.since', {
-                        date: formatAbsoluteDateTime(new Date(row.createdAt), i18n.language),
+                        date: formatAbsoluteDateTime(
+                          new Date(row.createdAt),
+                          getAccountLocale().locale,
+                          getAccountLocale().timeZone,
+                        ),
                         defaultValue: 'Signed in {{date}}',
                       })}
                       {row.ipAddress ? ` · ${row.ipAddress}` : ''}

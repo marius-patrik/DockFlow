@@ -20,6 +20,7 @@ import type { DocumentLinksTab } from '@/components/document/DocumentLinksBar';
 import { TRACK_CHANGES_KEY } from '@/components/document/DocumentReviewBar';
 import type { DocumentSymbolsTab } from '@/components/document/DocumentSymbolsBar';
 import { type EditingRange, setEditingHighlight } from '@/components/document/document-editing';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { EXTEND_LEVELS, expandAutoText, extendRangeAt } from '@/lib/document/autocorrect';
 import { type ChangeCaseMode, changeCase } from '@/lib/document/change-case';
 import { growFontSize, normalizeCharacterFormat } from '@/lib/document/character-format';
@@ -472,9 +473,19 @@ export function useWysiwygEditorEffects({
         } else if (mod && event.shiftKey && event.code === 'Enter') {
           setPara({ columnBreakBefore: true });
         } else if (event.altKey && event.shiftKey && event.code === 'KeyD') {
-          insertField('DATE', new Date().toLocaleDateString());
+          insertField(
+            'DATE',
+            new Date().toLocaleDateString(getAccountLocale().locale, {
+              timeZone: getAccountLocale().timeZone,
+            }),
+          );
         } else if (event.altKey && event.shiftKey && event.code === 'KeyT') {
-          insertField('TIME', new Date().toLocaleTimeString());
+          insertField(
+            'TIME',
+            new Date().toLocaleTimeString(getAccountLocale().locale, {
+              timeZone: getAccountLocale().timeZone,
+            }),
+          );
         } else if (event.altKey && event.shiftKey && event.code === 'KeyP') {
           insertField('PAGE', '1');
         } else if (mod && event.altKey && event.code === 'KeyF') {

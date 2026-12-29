@@ -18,6 +18,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from '@/components/ui/toast';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import {
   MARKETPLACE_CATEGORIES,
@@ -70,10 +71,10 @@ function DiscoveryRepoRows({
           <span className="mt-0.5 flex flex-wrap items-center gap-3 text-caption text-muted-foreground">
             {repo.language ? <span>{repo.language}</span> : null}
             <span className="inline-flex items-center gap-0.5">
-              <Star className="size-3" /> {repo.stars.toLocaleString()}
+              <Star className="size-3" /> {repo.stars.toLocaleString(getAccountLocale().locale)}
             </span>
             <span className="inline-flex items-center gap-0.5">
-              <GitFork className="size-3" /> {repo.forks.toLocaleString()}
+              <GitFork className="size-3" /> {repo.forks.toLocaleString(getAccountLocale().locale)}
             </span>
             {repo.topics.slice(0, 4).map((topic) => (
               <Badge key={topic} variant="secondary" className="px-1 text-mini">

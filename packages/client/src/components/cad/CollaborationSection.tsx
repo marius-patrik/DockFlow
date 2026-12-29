@@ -12,6 +12,7 @@ import {
   cadCollaborationFormErrors,
 } from '@/lib/cad/cad-collaboration-form-errors';
 import type { CadDesign } from '@/lib/cad-types';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import type { FormFieldError } from '@/lib/form-errors/form-error-types';
 import { useTRPC } from '@/lib/trpc';
@@ -433,7 +434,7 @@ export function CollaborationSection({
                 <span>
                   {l.isPublic ? t('cadCollab.publicLink') : t(`cadCollab.roles.${l.role}`)}
                   {l.expiresAt &&
-                    ` · ${t('cadCollab.expires', { date: new Date(l.expiresAt).toLocaleDateString() })}`}
+                    ` · ${t('cadCollab.expires', { date: new Date(l.expiresAt).toLocaleDateString(getAccountLocale().locale, { timeZone: getAccountLocale().timeZone }) })}`}
                   {l.hasPassword && ` · ${t('cadCollab.passwordSet')}`}
                 </span>
                 <Button
@@ -460,7 +461,9 @@ export function CollaborationSection({
               <span>
                 {t('cadCollab.checkedOutBy', {
                   name: data.lock.userName,
-                  date: new Date(data.lock.expiresAt).toLocaleString(),
+                  date: new Date(data.lock.expiresAt).toLocaleString(getAccountLocale().locale, {
+                    timeZone: getAccountLocale().timeZone,
+                  }),
                 })}
               </span>
               <Button
@@ -729,7 +732,10 @@ export function CollaborationSection({
           <div className="text-xs font-medium text-muted-foreground">{t('cadCollab.activity')}</div>
           {data?.activity.slice(0, 10).map((entry) => (
             <div key={entry.id} className="text-xs text-muted-foreground">
-              {new Date(entry.createdAt).toLocaleString()} · {entry.summary}
+              {new Date(entry.createdAt).toLocaleString(getAccountLocale().locale, {
+                timeZone: getAccountLocale().timeZone,
+              })}{' '}
+              · {entry.summary}
             </div>
           ))}
         </div>

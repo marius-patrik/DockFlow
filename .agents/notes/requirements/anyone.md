@@ -29,8 +29,12 @@ mechanism is to be rethought.
   (`.dev/ops/defaults.sh`), with `.dev/ops/ensure-stack.sh --check`
   naming anything missing or invalid.
 - Locale, region, and timezone as account settings seeded from the
-  browser; formatting uses the account locale through `Intl`
-  everywhere, including server-side exports and schedules.
+  browser (`general.language` + `general.region` + `general.timeZone`,
+  seeded on first run by `seedAccountLocaleSettings`); formatting uses
+  the resolved account locale through `Intl` everywhere — the client
+  registry in `lib/date-time/account-locale.ts` feeds every date/number
+  surface, and server exports resolve the same settings per account
+  (`packages/server/src/account-locale.ts`).
 - Generic sample and fixture data: examples name no operator,
   machine, account, or home directory.
 - A configurable assistant bridge (name, avatar, transport per

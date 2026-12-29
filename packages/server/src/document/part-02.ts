@@ -134,6 +134,7 @@ import {
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import { accountLocaleFor } from '../account-locale';
 import { preparePicture } from '../document-picture';
 import { hostProcedure, protectedProcedure, t } from '../procedure';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-path';
@@ -203,13 +204,15 @@ export const documentProceduresPart02 = {
             .optional(),
         }),
       )
-      .mutation(({ input }) => {
+      .mutation(async ({ ctx, input }) => {
+        const accountLocale = await accountLocaleFor(ctx.session.user.id);
         const properties = normalizeCoverProperties(
           input.properties,
-          new Date().toLocaleDateString('en-GB', {
+          new Date().toLocaleDateString(accountLocale.locale, {
             day: 'numeric',
             month: 'long',
             year: 'numeric',
+            timeZone: accountLocale.timeZone,
           }),
         );
         return { properties, blocks: buildCoverPage(input.templateId, properties) };

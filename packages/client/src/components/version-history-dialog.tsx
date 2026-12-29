@@ -8,6 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
 import { loadVersions } from '@/lib/version-history/version-history-store';
 import type { VersionEntry } from '@/lib/version-history/version-history-types';
@@ -31,7 +32,7 @@ export function VersionHistoryDialog({
   id: string;
   onRestore: (entry: VersionEntry) => void;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [entries, setEntries] = useState<VersionEntry[]>([]);
   return (
     <Dialog
@@ -60,7 +61,11 @@ export function VersionHistoryDialog({
                 <div className="grid min-w-0 gap-0.5">
                   <p className="truncate text-sm font-medium">{entry.label}</p>
                   <p className="text-xs text-muted-foreground">
-                    {formatAbsoluteDateTime(entry.at, i18n.language)}
+                    {formatAbsoluteDateTime(
+                      entry.at,
+                      getAccountLocale().locale,
+                      getAccountLocale().timeZone,
+                    )}
                   </p>
                 </div>
                 <Button

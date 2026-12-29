@@ -6,6 +6,7 @@ import { HonestProgress } from '@/components/ui/progress';
 import { normalizePerformance, performanceReadout } from '@/lib/blender/performance';
 import type { PerformanceOperatorInput } from '@/lib/blender/performance-operators';
 import type { BlenderSceneDocument } from '@/lib/blender/scene-types';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 
 /** Performance section (slice 39, §21): scene statistics, frame
  * budget, simplify/streaming/renderer/collaboration controls, job
@@ -50,8 +51,9 @@ export function PerformanceProperties({ document, onOperator }: Props) {
     <div className="space-y-3 border-t border-border p-3">
       <p className="text-xs font-medium text-muted-foreground">
         {t('blenderPerformance.title')} · {stats.objects} {t('blenderPerformance.objects')} ·{' '}
-        {stats.triangles.toLocaleString()} {t('blenderPerformance.triangles')} ·{' '}
-        {stats.instancedDrawCalls}/{stats.naiveDrawCalls} {t('blenderPerformance.drawCalls')}
+        {stats.triangles.toLocaleString(getAccountLocale().locale)}{' '}
+        {t('blenderPerformance.triangles')} · {stats.instancedDrawCalls}/{stats.naiveDrawCalls}{' '}
+        {t('blenderPerformance.drawCalls')}
       </p>
       <p className="text-xs text-muted-foreground">
         {t('blenderPerformance.frameBudget')}: {budget.estimatedFrameMs} ms / {budget.budgetMs} ms (

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
 import { formatHistoryValue } from '@/lib/settings-history/settings-history';
 import { loadSettingsHistory } from '@/lib/settings-history/settings-history-store';
@@ -17,7 +18,7 @@ export function SettingsHistoryView({
 }: {
   onRevert: (key: string, value: unknown) => void;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [entries, setEntries] = useState<SettingsChange[]>(() => loadSettingsHistory());
   return (
     <div className="box-border w-full min-w-0 max-w-3xl space-y-3 px-6 pt-5 pb-10">
@@ -48,8 +49,12 @@ export function SettingsHistoryView({
               <div className="grid min-w-0 gap-0.5">
                 <p className="truncate font-mono text-sm">{entry.key}</p>
                 <p className="text-xs text-muted-foreground">
-                  {formatAbsoluteDateTime(entry.at, i18n.language)} ·{' '}
-                  {t(`settingsHistory.source.${entry.source}`, { defaultValue: entry.source })}
+                  {formatAbsoluteDateTime(
+                    entry.at,
+                    getAccountLocale().locale,
+                    getAccountLocale().timeZone,
+                  )}{' '}
+                  · {t(`settingsHistory.source.${entry.source}`, { defaultValue: entry.source })}
                   {entry.layer
                     ? ` · ${t(`settingsHistory.layer.${entry.layer}`, { defaultValue: entry.layer })}`
                     : ''}{' '}

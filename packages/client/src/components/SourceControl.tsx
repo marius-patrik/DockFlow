@@ -55,6 +55,7 @@ export {
   type GitDiffSelection,
 } from '@/lib/git-diff-request';
 
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { FileTypeIcon } from '@/lib/file-icons';
 import { useKeyCommand } from '@/lib/keybindings';
 import { celebrateMilestone } from '@/lib/panel-states/celebrate-milestone';
@@ -798,7 +799,10 @@ export function SourceControl({
                             <span className="block truncate text-sm">{item.message}</span>
                             <span className="block text-xs text-muted-foreground">
                               <span className="font-mono">{item.shortHash}</span> · {item.author} ·{' '}
-                              {new Date(item.date ?? '').toLocaleDateString()}
+                              {new Date(item.date ?? '').toLocaleDateString(
+                                getAccountLocale().locale,
+                                { timeZone: getAccountLocale().timeZone },
+                              )}
                               {item.parents.length > 1 ? ' · merge' : ''}
                             </span>
                           </span>

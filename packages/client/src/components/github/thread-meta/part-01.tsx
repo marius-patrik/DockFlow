@@ -36,6 +36,7 @@ export interface ThreadMetaProps {
   repo: string;
   number: number;
   kind: 'issue' | 'pull';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
   labels: Array<{ name: string; color: string }>;
   assignees: Array<GitHubUserRef | null>;
   milestoneTitle: string | null;
@@ -486,7 +487,7 @@ export function ThreadMeta(props: ThreadMetaProps) {
               })}
               {currentMilestone.dueOn
                 ? t('repository.thread.due', {
-                    date: new Date(currentMilestone.dueOn).toLocaleDateString(),
+                    date: new Date(currentMilestone.dueOn).toLocaleDateString(getAccountLocale().locale, { timeZone: getAccountLocale().timeZone }),
                   })
                 : ''}
             </span>

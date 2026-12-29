@@ -36,6 +36,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import type { GitHubRoute } from '@/lib/github-route';
@@ -285,7 +286,10 @@ export function ProfileView({ login, navigate }: { login: string; navigate: Navi
                 searchLimit: rateLimit.data.search.limit,
                 graphqlRemaining: rateLimit.data.graphql.remaining,
                 graphqlLimit: rateLimit.data.graphql.limit,
-                time: new Date(rateLimit.data.core.resetAt).toLocaleTimeString(),
+                time: new Date(rateLimit.data.core.resetAt).toLocaleTimeString(
+                  getAccountLocale().locale,
+                  { timeZone: getAccountLocale().timeZone },
+                ),
               })}
             </p>
           ) : null}

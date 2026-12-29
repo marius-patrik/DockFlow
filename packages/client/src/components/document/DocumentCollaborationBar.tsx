@@ -7,6 +7,7 @@ import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 import {
   type ActivityEvent,
   acquireLock,
@@ -395,7 +396,10 @@ export function DocumentCollaborationBar({
                 key={`${event.at}-${event.kind}-${event.detail}`}
                 className="text-xs text-muted-foreground"
               >
-                {new Date(event.at).toLocaleTimeString()} · {event.authorName} · {event.kind}
+                {new Date(event.at).toLocaleTimeString(getAccountLocale().locale, {
+                  timeZone: getAccountLocale().timeZone,
+                })}{' '}
+                · {event.authorName} · {event.kind}
                 {event.detail ? ` · ${event.detail}` : ''}
               </li>
             ))}

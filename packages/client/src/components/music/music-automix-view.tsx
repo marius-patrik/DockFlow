@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 import type { EnergyArc } from '@/lib/music-automix';
 import { useTRPC } from '@/lib/trpc';
 
@@ -105,7 +106,7 @@ export function MusicAutomixView({
               onClick={() =>
                 save.mutate(
                   {
-                    name: `${t('music.automix')} ${new Date().toLocaleDateString()}`,
+                    name: `${t('music.automix')} ${new Date().toLocaleDateString(getAccountLocale().locale, { timeZone: getAccountLocale().timeZone })}`,
                     trackIds: data.tracks.map((track) => track.id),
                   },
                   {

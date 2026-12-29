@@ -3,6 +3,7 @@ import { XIcon } from 'lucide-animated';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 import {
   compareDocuments,
   extractMentions,
@@ -408,7 +409,9 @@ export function DocumentReviewBar({
                 <div className="flex flex-wrap items-center gap-2">
                   <strong>{comment.author}</strong>
                   <span className="text-muted-foreground">
-                    {new Date(comment.createdAt).toLocaleString()}
+                    {new Date(comment.createdAt).toLocaleString(getAccountLocale().locale, {
+                      timeZone: getAccountLocale().timeZone,
+                    })}
                   </span>
                   {comment.resolved ? (
                     <span>{t('document.reviewResolved', 'Resolved')}</span>
@@ -595,7 +598,9 @@ export function DocumentReviewBar({
                 <strong>{revision.kind}</strong>
                 <span>{revision.author}</span>
                 <span className="text-muted-foreground">
-                  {new Date(revision.createdAt).toLocaleString()}
+                  {new Date(revision.createdAt).toLocaleString(getAccountLocale().locale, {
+                    timeZone: getAccountLocale().timeZone,
+                  })}
                 </span>
                 <span>“{revision.text}”</span>
                 <span className="flex-1" />

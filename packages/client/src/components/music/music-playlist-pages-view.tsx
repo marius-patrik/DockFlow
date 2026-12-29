@@ -3,6 +3,7 @@ import { Disc3, Folder, Pin, Play, Radio, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 import type { PlaylistFolderNode } from '@/lib/music-playlist-depth';
 import { filterPlaylistTracks, PLAYLIST_SORT_FIELDS } from '@/lib/music-playlist-tools';
 import { requestMusicPlayback } from '@/lib/music-shell';
@@ -580,8 +581,10 @@ export function MusicPlaylistPagesView() {
               {[...(history.data?.history ?? [])].reverse().map((version) => (
                 <div key={version.index} className="flex items-center gap-2 py-0.5 text-xs">
                   <span className="min-w-0 flex-1 truncate">
-                    {new Date(version.at).toLocaleString()} · {version.action} ·{' '}
-                    {version.trackIds.length}
+                    {new Date(version.at).toLocaleString(getAccountLocale().locale, {
+                      timeZone: getAccountLocale().timeZone,
+                    })}{' '}
+                    · {version.action} · {version.trackIds.length}
                     {version.diff &&
                       ` (+${version.diff.added.length} −${version.diff.removed.length}${version.diff.reordered ? ' ↕' : ''})`}
                   </span>

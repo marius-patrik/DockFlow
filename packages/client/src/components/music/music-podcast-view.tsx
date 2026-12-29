@@ -33,6 +33,7 @@ export interface PlayableEpisode {
 
 function formatClock(totalSec: number | null | undefined): string {
   if (!totalSec) return '';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
   const sec = Math.round(totalSec);
   const hours = Math.floor(sec / 3600);
   const minutes = Math.floor((sec % 3600) / 60);
@@ -361,7 +362,7 @@ export function MusicPodcastView({
                     <span className="block text-xs text-muted-foreground">
                       {[
                         episode.publishedAt
-                          ? new Date(episode.publishedAt).toLocaleDateString()
+                          ? new Date(episode.publishedAt).toLocaleDateString(getAccountLocale().locale, { timeZone: getAccountLocale().timeZone })
                           : '',
                         formatClock(episode.durationSec),
                         episode.state === 'in-progress'

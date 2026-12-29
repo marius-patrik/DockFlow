@@ -6,6 +6,7 @@ import {
   updateAllEditorFields,
 } from '@/components/document/DocumentFieldsBar';
 import { insertPageBreak } from '@/components/document/DocumentInsertBar';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { growFontSize, normalizeCharacterFormat } from '@/lib/document/character-format';
 import {
   hangingIndentAfter,
@@ -527,10 +528,22 @@ export function runDocumentShortcut(slug: string, ctx: ShortcutActionContext): b
       chain().splitBlock().updateAttributes(paraType(editor), { columnBreakBefore: true }).run();
       return true;
     case 'field-date':
-      insertField(editor, 'DATE', new Date().toLocaleDateString());
+      insertField(
+        editor,
+        'DATE',
+        new Date().toLocaleDateString(getAccountLocale().locale, {
+          timeZone: getAccountLocale().timeZone,
+        }),
+      );
       return true;
     case 'field-time':
-      insertField(editor, 'TIME', new Date().toLocaleTimeString());
+      insertField(
+        editor,
+        'TIME',
+        new Date().toLocaleTimeString(getAccountLocale().locale, {
+          timeZone: getAccountLocale().timeZone,
+        }),
+      );
       return true;
     case 'field-page':
       insertField(editor, 'PAGE', '1');
