@@ -1,12 +1,18 @@
-import { index, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
+import { index, pgTable, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { uuidv7ExpandColumn } from '../uuidv7';
 import { workspaceIdColumn, workspaceIdNotNullCheck } from '../workspace-id-column';
 
-/** Saved Mermaid diagrams, per user. */
+/** Saved Mermaid diagrams, per user. Serial PK is legacy
+ * (database.md §12): `uuid_id` is the expand-phase UUIDv7
+ * (migration 0023 backfills it from `created_at`; new rows mint it
+ * app-side). Contract — NOT NULL, PK swap, serial drop — lands only
+ * after dual-write is verified in production. */
 export const diagrams = pgTable(
   'diagrams',
   {
     id: serial('id').primaryKey(),
+    uuidId: uuidv7ExpandColumn(),
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
@@ -17,6 +23,7 @@ export const diagrams = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    uniqueIndex('diagrams_uuid_id_idx').on(table.uuidId),
     index('diagrams_workspace_idx').on(table.workspaceId, table.userId),
     workspaceIdNotNullCheck('diagrams', table.workspaceId),
     index('diagrams_user_updated_idx').on(table.userId, table.updatedAt),
