@@ -458,7 +458,7 @@ export default {
       roleMember: 'člen',
       roleMaintainer: 'správce',
       roleAdmin: 'admin',
-      remove: 'Odebrat',
+      removeTeamRepository: 'Odebrat repozitář',
       username: 'Uživatelské jméno',
       usernameToAdd: 'Uživatelské jméno k přidání',
       newMemberRole: 'Role nového člena',

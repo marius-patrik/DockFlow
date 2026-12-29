@@ -412,7 +412,7 @@ export function WikiTab({ fullName }: { fullName: string }) {
                 <Pencil className="size-4" /> {t('repository.edit')}
               </Button>
               <Button size="sm" variant="ghost" onClick={() => setDeleteOpen(true)}>
-                <Trash2 className="size-4" /> {t('repository.delete')}
+                <Trash2 className="size-4" /> {t('repository.wiki.deletePage')}
               </Button>
             </>
           ) : null}

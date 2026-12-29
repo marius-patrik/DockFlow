@@ -589,7 +589,10 @@ export function RowsTab({
                 <SquarePen className="size-3.5" />
               </Button>
             </Tip>
-            <Tip content={hasPk ? 'Delete row' : 'No primary key — delete via SQL'}>
+            <Tip
+              content={hasPk ? 'Delete row' : 'No primary key — delete via SQL'}
+              consequence={hasPk ? 'Undo stays available after deleting.' : undefined}
+            >
               <Button
                 size="icon"
                 aria-label="Delete row"
@@ -602,7 +605,8 @@ export function RowsTab({
                     description: `Delete the row with ${pkColumns
                       .map((name) => `${name} = ${formatValue(row.original[name])}`)
                       .join(', ')}?`,
-                    actionLabel: 'Delete',
+                    actionLabel: 'Delete row',
+                    cancelLabel: 'Keep row',
                     run: () => deleteWithUndo(row.original),
                   })
                 }
@@ -752,7 +756,8 @@ export function RowsTab({
                         description: `Delete the row with ${pkColumns
                           .map((name) => `${name} = ${formatValue(focusedCell.row[name])}`)
                           .join(', ')}?`,
-                        actionLabel: 'Delete',
+                        actionLabel: 'Delete row',
+                        cancelLabel: 'Keep row',
                         run: () => deleteWithUndo(focusedCell.row),
                       }),
                   },

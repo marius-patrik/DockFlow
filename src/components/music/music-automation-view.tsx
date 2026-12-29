@@ -121,6 +121,7 @@ export function MusicAutomationView() {
             value={request}
             onChange={(event) => setRequest(event.target.value)}
             placeholder={t('music.automationSmartPlaceholder')}
+            aria-label={t('music.automationSmartPlaceholder')}
             className="min-w-0 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
           />
           <Button
@@ -195,12 +196,14 @@ export function MusicAutomationView() {
             value={hookName}
             onChange={(event) => setHookName(event.target.value)}
             placeholder={t('music.automationHookName')}
+            aria-label={t('music.automationHookName')}
             className="rounded-md border bg-background px-2 py-1.5 text-sm"
           />
           <input
             value={hookUrl}
             onChange={(event) => setHookUrl(event.target.value)}
             placeholder="https://…"
+            aria-label="Webhook address"
             className="min-w-64 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm"
           />
           <Button

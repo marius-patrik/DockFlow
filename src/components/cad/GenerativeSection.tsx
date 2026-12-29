@@ -500,6 +500,7 @@ export function GenerativeSection({
                     size="none"
                     key={outcome.id}
                     type="button"
+                    aria-label={`${outcome.materialName} · ${outcome.method}`}
                     className={`rounded-md border p-1 text-left text-xs ${
                       detail?.id === outcome.id ? 'border-primary' : 'border-border'
                     }`}

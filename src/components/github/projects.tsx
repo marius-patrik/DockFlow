@@ -420,12 +420,14 @@ export function ProjectDetail({
               >
                 <Input
                   className="h-8 text-sm"
+                  persistentLabel={t('repository.projectsPage.draftTitleLabel')}
                   placeholder={t('repository.projectsPage.draftTitlePlaceholder')}
                   value={draftTitle}
                   onChange={(event) => setDraftTitle(event.target.value)}
                 />
                 <Textarea
                   rows={3}
+                  persistentLabel={t('repository.projectsPage.draftBodyLabel')}
                   placeholder={t('repository.projectsPage.draftBodyPlaceholder')}
                   value={draftBody}
                   onChange={(event) => setDraftBody(event.target.value)}

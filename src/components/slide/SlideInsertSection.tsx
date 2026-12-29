@@ -445,6 +445,7 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
         <input
           className={inputClass}
           placeholder={t('slide.searchStock', { defaultValue: 'Search stock…' })}
+          aria-label={t('slide.searchStock', { defaultValue: 'Search stock…' })}
           value={stockQuery}
           onChange={(e) => setStockQuery(e.target.value)}
         />
@@ -487,6 +488,7 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
         <input
           className={inputClass}
           placeholder="Creative Commons search…"
+          aria-label="Creative Commons search"
           value={onlineQuery}
           onChange={(e) => setOnlineQuery(e.target.value)}
           onKeyDown={(e) => {
@@ -640,12 +642,12 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
                     ⟳
                   </Button>
                 </Tip>
-                <Tip content="Remove">
+                <Tip content="Remove image" consequence="The image leaves the album selection.">
                   <Button
                     variant="ghost"
                     size="default"
                     type="button"
-                    aria-label="Remove"
+                    aria-label="Remove image"
                     onClick={() => setAlbumImages((all) => all.filter((_, j) => j !== i))}
                   >
                     ✕

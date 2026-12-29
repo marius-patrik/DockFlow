@@ -142,7 +142,7 @@ export function KeychainDialogs(props: KeychainDialogsProps) {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>
-              {t('keychain.cancel', { defaultValue: 'Cancel' })}
+              {t('keychain.keepItem', { defaultValue: 'Keep item' })}
             </AlertDialogCancel>
             <AlertDialogAction onClick={() => deleteTarget && void deleteForever(deleteTarget)}>
               {t('keychain.deleteForever', { defaultValue: 'Delete forever' })}
@@ -217,7 +217,7 @@ export function KeychainDialogs(props: KeychainDialogsProps) {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setChangePasswordOpen(false)}>
-              {t('keychain.cancel', { defaultValue: 'Cancel' })}
+              {t('keychain.keepItem', { defaultValue: 'Keep item' })}
             </Button>
             <Button
               disabled={busy}

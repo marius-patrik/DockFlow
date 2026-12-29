@@ -348,6 +348,7 @@ export function SlideInspector(props: SlideInspectorProps) {
           <input
             className={inputClass}
             placeholder="Footer text"
+            aria-label="Footer text"
             value={deck.footerText}
             onChange={(e) => props.onDeck({ footerText: e.target.value })}
           />
@@ -518,6 +519,7 @@ export function SlideInspector(props: SlideInspectorProps) {
             <input
               className={inputClass}
               placeholder="https://…"
+              aria-label="Hyperlink address"
               value={selected.hyperlink}
               onChange={(e) => shape({ hyperlink: e.target.value })}
             />

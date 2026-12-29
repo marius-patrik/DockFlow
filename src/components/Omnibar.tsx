@@ -17,6 +17,7 @@ import {
   Sparkles,
 } from '@/components/AnimatedIcon';
 import { FormErrorSummary, RequiredMark } from '@/components/FormErrorSummary';
+import { LocationSwitcher } from '@/components/LocationSwitcher';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Kbd, KbdGroup } from '@/components/ui/kbd';
@@ -42,7 +43,11 @@ import {
   useOmnibarMode,
 } from '@/lib/omnibar';
 import { useSetting } from '@/lib/settings';
-import { isShellElementPlaced, type ShellRegionId } from '@/lib/shell-layout';
+import {
+  isShellElementPlaced,
+  isShellElementVisible,
+  type ShellRegionId,
+} from '@/lib/shell-layout';
 import { activeFilePathFromPanelId, useAppStore } from '@/store/app-store';
 
 /**
@@ -79,6 +84,24 @@ function SuggestionIcon({ icon }: { icon: OmnibarSuggestion['icon'] }) {
 
 function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
   const pinnedPlacement = useSetting<string>('general.pinnedPlacement');
+  // Location selector + chevron are part of the omnibar by default
+  // (Patrik 2026-12-29); general.omnibarLocationSelector hides the
+  // segment, and placing the location-switcher element separately
+  // replaces it (no duplicates).
+  const showLocationSelector = useSetting<boolean>('general.omnibarLocationSelector') !== false;
+  const locationPlacedSeparately = useAppStore((state) =>
+    isShellElementVisible(state.shellLayout, 'location-switcher'),
+  );
+  const locationSegment =
+    showLocationSelector && !locationPlacedSeparately && variant !== 'activity-bar' ? (
+      <>
+        <LocationSwitcher embedded />
+        <ChevronRight
+          aria-hidden="true"
+          className="pointer-events-none size-3.5 shrink-0 text-muted-foreground"
+        />
+      </>
+    ) : null;
   const { t } = useTranslation();
   const binding = usePaletteBinding();
   const active = useActiveOmnibarContribution();
@@ -300,6 +323,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
     const canReturn = Boolean(active);
     return (
       <div className={barClass}>
+        {locationSegment}
         <Search className="size-3.5 shrink-0 text-muted-foreground" />
         <Button
           variant="plain"
@@ -372,6 +396,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
 
   return (
     <div className={cn(barClass, showDropdown && 'z-50')}>
+      {locationSegment}
       <ModeIcon className="size-3.5 shrink-0 text-muted-foreground" />
       {multiline ? (
         <label htmlFor={inputId} className="sr-only">
